@@ -60,6 +60,10 @@ struct RobotFrame {
     std::uint32_t gangColor{};  // 0 if no gang; shared by frames until population changes.
     sim::EntityId gang;  // Gang the robot belongs to, none if zero.
     std::uint32_t arrests{};
+    // The body the figure shows (task L, step L14): its five parts and what
+    // the robot holds.
+    sim::Body body;
+    std::vector<sim::HeldItem> held;
 };
 struct RobotInfo {
     std::string name;

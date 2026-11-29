@@ -298,7 +298,9 @@ void SimulationHost::Publish() {
                               .alightsAt = robot.alightsAt,
                               .gangColor = 0,
                               .gang = robot.gang,
-                              .arrests = robot.arrests};
+                              .arrests = robot.arrests,
+                              .body = robot.body,
+                              .held = robot.held};
         switch (robot.activity) {
             case sim::RobotActivity::Resting:
                 ++frame.resting;
