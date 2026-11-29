@@ -367,8 +367,14 @@ void World::Talk(Robot& first, Robot& second) {
               .topic = topic,
               .change = change});
     }
-    ChangeBond(first, second.id, change);
-    ChangeBond(second, first.id, change);
+    // A talk goes worse with a damaged head across the table (task L, step
+    // L11): each robot's bond falls by what its partner's head lacks.
+    const auto headLack = [&](const Robot& robot) {
+        return (kWholePart - Part(robot.body, BodyPart::Head).condition) /
+               static_cast<std::int32_t>(state_.settings.body.headTalkDivisor);
+    };
+    ChangeBond(first, second.id, change - headLack(second));
+    ChangeBond(second, first.id, change - headLack(first));
 }
 
 void World::ChangeBond(Robot& robot, EntityId other, std::int32_t change) {

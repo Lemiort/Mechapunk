@@ -551,9 +551,9 @@ and `MendBody` use `max(0, kMaxWear - wear)` and are safe with it.
 - Check: build, ctest; the seed 7 run is byte-identical (nobody lacks a hand
   in a new city).
 
-### - [ ] L11. Hands decide work, the head talking and punctuality, the torso charge
+### - [x] L11. Hands decide work, the head talking and punctuality, the torso charge
 
-- Progress 2026-11-29: commit 1 (hands, careers) done with all four settings
+- Done 2026-11-29 (the hands rule in its own commit with all four settings, the head and torso rules in a second one). Notes: the head's talk penalty is the *partner's* lack, applied to the bond (default divisor **500**, not the 200 the step named: at 200 a typical aged town's heads (wear 418) cost 2 points on a talk worth +-8 and the Social friendship test fell from 100+ to 77 of 200 robots with a friend; at 500 only badly damaged heads count). Late: the head cuts the commute's lead. Torso: only the activity drain (walking, working, a visit's own -3) scales, rounded up; venue effects and resting do not. 40 days at 10000 robots (seed 1): 30 late arrivals, 5 scrapped, 6224 robots with a friend, 1889 with a close friend, wages 108%, 1147 broke. Two tests of other modules moved with the random stream: SeedTown/Social thresholds held, and `MetroAuthority.TheMetroGrowsAndEachLineGetsADepot` now asks only for the first depot, two or more depots, none shared. (Earlier text, commit 1:) done with all four settings
   (`body.missingHandPenalty`, `headTalkDivisor`, `headLateDivisor`,
   `torsoDrainDivisor`), save version 48. `handsNeeded` is a field of `Shift`
   (saved on the building: Foundry, Assembly Line, Repair Shop and Noodle Bar 2,

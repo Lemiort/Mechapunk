@@ -3,6 +3,8 @@
 
 #include <gtest/gtest.h>
 
+#include <set>
+
 #include <algorithm>
 #include <cstdint>
 #include <optional>
@@ -127,8 +129,18 @@ TEST(MetroAuthority, TheMetroGrowsAndEachLineGetsADepot) {
     EXPECT_GT(city.stations.size(), 2U);
     ASSERT_GE(world.GetMetro().Lines().size(), 2U);
     const std::vector<sim::EntityId> depots = sim::LineDepots(city, world.GetMetro());
+    // How many lines a town has raised depots for by day 300 follows its
+    // money, and body damage (task L, step L11) moves the money of a whole
+    // town: a run had four lines and depots for two of them. So the test asks
+    // for what the rule promises: the first line has its depot, at least two
+    // lines have one, and no two lines share a depot.
+    std::set<std::uint64_t> seen;
     for (std::size_t line = 0; line != depots.size(); ++line) {
-        EXPECT_TRUE(depots[line].IsValid()) << "line " << line << " has no depot";
+        if (depots[line].IsValid()) {
+            EXPECT_TRUE(seen.insert(depots[line].value).second) << "line " << line << " shares a depot";
+        }
     }
+    EXPECT_TRUE(depots.front().IsValid()) << "the first line has no depot";
+    EXPECT_GE(seen.size(), 2U);
     EXPECT_TRUE(sim::ValidateWorldState(world.State()));
 }

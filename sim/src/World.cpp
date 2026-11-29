@@ -158,18 +158,28 @@ void World::RunFor(Tick minutes) {
 
 void World::UpdateNeeds() {
     for (Robot& robot : state_.robots) {
+        // A damaged torso drains the battery faster while the robot is not
+        // charging: only the drain of its activity scales (task L, step L11).
+        const std::int64_t drain =
+            100 + ((kWholePart - Part(robot.body, BodyPart::Torso).condition) /
+                   state_.settings.body.torsoDrainDivisor);
+        const auto drained = [&](NeedEffects effects) {
+            effects.charge = -static_cast<std::int32_t>(
+                (static_cast<std::int64_t>(-effects.charge) * drain + 99) / 100);
+            return effects;
+        };
         switch (robot.activity) {
             case RobotActivity::Resting:
                 Apply(robot.needs, kResting);
                 break;
             case RobotActivity::Walking:
-                Apply(robot.needs, kWalking);
+                Apply(robot.needs, drained(kWalking));
                 break;
             case RobotActivity::Working:
-                Apply(robot.needs, kWorking);
+                Apply(robot.needs, drained(kWorking));
                 break;
             case RobotActivity::Visiting: {
-                Apply(robot.needs, kVisiting);
+                Apply(robot.needs, drained(kVisiting));
                 const auto venue = rooms_.Find(robot.location);
                 if (const VenueRules* rules =
                         venue ? FindVenueRules(venue->room->kind) : nullptr) {

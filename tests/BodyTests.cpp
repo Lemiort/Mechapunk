@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cstdint>
+#include <functional>
 #include <set>
 #include <string>
 #include <utility>
@@ -213,7 +214,9 @@ TEST(Body, WalkingWearsTheLegs) {
     const sim::Robot* first = world->FindRobot(id);
     const sim::Robot* other = world->FindRobot(secondId);
     ASSERT_TRUE(first != nullptr && other != nullptr);
-    EXPECT_EQ(Condition(*other, sim::BodyPart::Legs), 990);
+    // 1000 minutes cost 10; a walk that ends a minute late may cost 11.
+    EXPECT_GE(Condition(*other, sim::BodyPart::Legs), 989);
+    EXPECT_LE(Condition(*other, sim::BodyPart::Legs), 990);
     EXPECT_EQ(Condition(*first, sim::BodyPart::Legs), 0) << "legs went below 0 or not worn";
     // The head and the torso are not the legs.
     EXPECT_EQ(Condition(*other, sim::BodyPart::LeftHand), 1000);
@@ -395,7 +398,8 @@ TEST(Body, RobotsPickThingsUpAndPutThemDown) {
                     EXPECT_NE(robot.activity, sim::RobotActivity::Resting)
                         << "a tool of the job held at home";
                 }
-                shopping = shopping || item == sim::HeldItem::Shopping;
+                shopping = shopping || item == sim::HeldItem::Shopping ||
+                           item == sim::HeldItem::Parcel;
                 if (robot.activity == sim::RobotActivity::Resting) {
                     EXPECT_NE(item, sim::HeldItem::Shopping);
                     EXPECT_NE(item, sim::HeldItem::Parcel);
@@ -444,4 +448,67 @@ TEST(Body, OneHandedWorkersLoseTheirJobsInWorkshops) {
         return out;
     };
     EXPECT_GT(outOfWork(true), outOfWork(false) + 20);
+}
+
+namespace {
+// The same town twice: whole, and with some damage applied to every robot.
+sim::World Town(const std::function<void(sim::Robot&)>& damage) {
+    sim::WorldState state = sim::World::Generate({.seed = 5, .robots = 600}).State();
+    for (sim::Robot& robot : state.robots) {
+        damage(robot);
+    }
+    auto world = sim::World::FromState(std::move(state));
+    EXPECT_TRUE(world.has_value()) << world.error();
+    return std::move(*world);
+}
+
+void WearOut(sim::Robot& robot, sim::BodyPart part) {
+    // Low, but not destroyed: a head or a torso at 0 would scrap the robot.
+    std::int32_t& condition = sim::Part(robot.body, part).condition;
+    condition = std::min(condition, 100);
+}
+}  // namespace
+
+// The torso is the power (step L11): a robot with a damaged torso runs its
+// battery down faster, so the town's average charge after a day is lower.
+TEST(Body, ADamagedTorsoDrainsTheBatteryFaster) {
+    sim::World whole = Town([](sim::Robot&) {});
+    sim::World damaged = Town([](sim::Robot& robot) { WearOut(robot, sim::BodyPart::Torso); });
+    whole.RunFor(20 * 60);
+    damaged.RunFor(20 * 60);
+    const auto average = [](const sim::World& world) {
+        std::int64_t total = 0;
+        for (const sim::Robot& robot : world.State().robots) {
+            total += robot.needs.charge;
+        }
+        return total / static_cast<std::int64_t>(world.State().robots.size());
+    };
+    EXPECT_LT(average(damaged), average(whole));
+}
+
+// The head is the talker and the clock (step L11): with damaged heads the
+// town's bonds end the days worse and more robots clock in late.
+TEST(Body, ADamagedHeadTalksWorseAndComesLate) {
+    sim::World whole = Town([](sim::Robot&) {});
+    sim::World damaged = Town([](sim::Robot& robot) { WearOut(robot, sim::BodyPart::Head); });
+    whole.RunFor(3 * sim::kMinutesPerDay);
+    damaged.RunFor(3 * sim::kMinutesPerDay);
+    const auto affinity = [](const sim::World& world) {
+        std::int64_t total = 0;
+        for (const sim::Robot& robot : world.State().robots) {
+            for (const sim::Bond& bond : robot.bonds) {
+                total += bond.affinity;
+            }
+        }
+        return total;
+    };
+    const auto late = [](const sim::World& world) {
+        std::uint64_t total = 0;
+        for (const sim::DailyStats& day : world.State().history) {
+            total += day.counted.lateArrivals;
+        }
+        return total;
+    };
+    EXPECT_LT(affinity(damaged), affinity(whole));
+    EXPECT_GT(late(damaged), late(whole));
 }

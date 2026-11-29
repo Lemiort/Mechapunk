@@ -260,9 +260,14 @@ void World::ScheduleNextCommute(Robot& robot) {
         return;
     }
     const Tick now = state_.tick;
-    const Tick lead = TravelMinutesFor(robot, robot.apartment, robot.workspace, false) +
-                      robot.punctualityMinutes +
-                      state_.random.UniformInt(0, static_cast<std::uint32_t>(state_.settings.behaviour.maxDailyExtraMinutes));
+    Tick lead = TravelMinutesFor(robot, robot.apartment, robot.workspace, false) +
+                robot.punctualityMinutes +
+                state_.random.UniformInt(0, static_cast<std::uint32_t>(state_.settings.behaviour.maxDailyExtraMinutes));
+    // A damaged head leaves later, so it arrives later (task L, step L11).
+    const auto late = static_cast<Tick>(
+        (kWholePart - Part(robot.body, BodyPart::Head).condition) /
+        static_cast<std::int32_t>(state_.settings.body.headLateDivisor));
+    lead -= std::min(lead, late);
     // The next working day's shift whose departure time is still ahead.
     const Tick start = NextShiftStart(robot, now + lead);
     robot.shiftStartsAt = start;

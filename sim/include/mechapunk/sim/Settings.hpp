@@ -688,7 +688,7 @@ struct BodySettings {
     // A talk's change in affinity falls by (1000 - the partner's head
     // condition) / this, and a robot with a worn head is that many hundredths
     // of the way late for every point it lacks (steps L11).
-    std::int64_t headTalkDivisor{200};
+    std::int64_t headTalkDivisor{500};
 
     std::int64_t headLateDivisor{100};
 

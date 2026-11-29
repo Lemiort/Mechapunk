@@ -20,6 +20,9 @@ enum class BodyPart : std::uint8_t { Head, Torso, LeftHand, RightHand, Legs };
 // What a robot can carry in a hand: one item per working hand.
 enum class HeldItem : std::uint8_t { Shopping, Parcel, Baton, Tool };
 
+// The condition of a part in perfect order.
+inline constexpr std::int32_t kWholePart = 1000;
+
 // A part's condition: 1000 whole and 0 destroyed. Nothing else: a part is
 // neither replaced nor reshaped by the rules that wear it, and only repairs
 // give condition back.
