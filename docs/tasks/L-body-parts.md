@@ -499,7 +499,13 @@ and `MendBody` use `max(0, kMaxWear - wear)` and are safe with it.
   with lost legs only goes to a clinic; a healthy robot behaves as before.
 - Check: build, ctest, 40-day numbers in the note.
 
-### - [ ] L9. Held items are saved state (bodies)
+### - [x] L9. Held items are saved state (bodies)
+
+- Done 2026-11-29 (save version 47, game 0.47.0). `FreeHands` takes the
+  `BodySettings` as a second argument. The validation rule counts the hands a
+  robot still has (not lost), not the working ones as the step said: a hand
+  that breaks (a fight, a shift) while it holds something must not make the
+  save unloadable; L10 drops what a broken hand cannot hold.
 
 - Module: bodies. Depends on: L1. Save change: yes.
 - Open: `sim/include/mechapunk/sim/Body.hpp`, `sim/src/Body.cpp`,

@@ -1,7 +1,7 @@
 {
    "format": "mechapunk-save",
-   "version": 46,
-   "gameVersion": "0.46.0",
+   "version": 47,
+   "gameVersion": "0.47.0",
    "world": {
       "tick": 28370,
       "seed": 33,
@@ -4690,6 +4690,7 @@
                ],
                "dominantHand": "rightHand"
             },
+            "held": [],
             "gang": 0,
             "arrests": 0,
             "rideFrom": 0,
@@ -4872,6 +4873,7 @@
                ],
                "dominantHand": "rightHand"
             },
+            "held": [],
             "gang": 0,
             "arrests": 0,
             "rideFrom": 0,
@@ -5042,6 +5044,7 @@
                ],
                "dominantHand": "rightHand"
             },
+            "held": [],
             "gang": 0,
             "arrests": 0,
             "rideFrom": 0,
@@ -5236,6 +5239,7 @@
                ],
                "dominantHand": "rightHand"
             },
+            "held": [],
             "gang": 0,
             "arrests": 0,
             "rideFrom": 0,
@@ -5394,6 +5398,7 @@
                ],
                "dominantHand": "rightHand"
             },
+            "held": [],
             "gang": 0,
             "arrests": 0,
             "rideFrom": 0,
@@ -5552,6 +5557,7 @@
                ],
                "dominantHand": "rightHand"
             },
+            "held": [],
             "gang": 0,
             "arrests": 0,
             "rideFrom": 0,
@@ -5746,6 +5752,7 @@
                ],
                "dominantHand": "rightHand"
             },
+            "held": [],
             "gang": 0,
             "arrests": 0,
             "rideFrom": 0,
@@ -5928,6 +5935,7 @@
                ],
                "dominantHand": "rightHand"
             },
+            "held": [],
             "gang": 0,
             "arrests": 0,
             "rideFrom": 0,
@@ -6104,6 +6112,7 @@
                ],
                "dominantHand": "leftHand"
             },
+            "held": [],
             "gang": 0,
             "arrests": 0,
             "rideFrom": 0,
@@ -6286,6 +6295,7 @@
                ],
                "dominantHand": "rightHand"
             },
+            "held": [],
             "gang": 0,
             "arrests": 0,
             "rideFrom": 0,
@@ -6449,6 +6459,7 @@
                ],
                "dominantHand": "rightHand"
             },
+            "held": [],
             "gang": 0,
             "arrests": 0,
             "rideFrom": 0,
@@ -6631,6 +6642,7 @@
                ],
                "dominantHand": "rightHand"
             },
+            "held": [],
             "gang": 0,
             "arrests": 0,
             "rideFrom": 0,
@@ -6801,6 +6813,7 @@
                ],
                "dominantHand": "rightHand"
             },
+            "held": [],
             "gang": 0,
             "arrests": 0,
             "rideFrom": 0,
@@ -6983,6 +6996,7 @@
                ],
                "dominantHand": "rightHand"
             },
+            "held": [],
             "gang": 0,
             "arrests": 0,
             "rideFrom": 0,
@@ -7147,6 +7161,7 @@
                ],
                "dominantHand": "rightHand"
             },
+            "held": [],
             "gang": 0,
             "arrests": 0,
             "rideFrom": 0,
@@ -7323,6 +7338,7 @@
                ],
                "dominantHand": "rightHand"
             },
+            "held": [],
             "gang": 0,
             "arrests": 0,
             "rideFrom": 0,
@@ -7512,6 +7528,7 @@
                ],
                "dominantHand": "rightHand"
             },
+            "held": [],
             "gang": 0,
             "arrests": 0,
             "rideFrom": 0,
@@ -7718,6 +7735,7 @@
                ],
                "dominantHand": "rightHand"
             },
+            "held": [],
             "gang": 0,
             "arrests": 0,
             "rideFrom": 0,
@@ -7882,6 +7900,7 @@
                ],
                "dominantHand": "leftHand"
             },
+            "held": [],
             "gang": 0,
             "arrests": 0,
             "rideFrom": 0,
@@ -8070,6 +8089,7 @@
                ],
                "dominantHand": "rightHand"
             },
+            "held": [],
             "gang": 0,
             "arrests": 0,
             "rideFrom": 0,
@@ -8276,6 +8296,7 @@
                ],
                "dominantHand": "rightHand"
             },
+            "held": [],
             "gang": 0,
             "arrests": 0,
             "rideFrom": 0,
@@ -8446,6 +8467,7 @@
                ],
                "dominantHand": "rightHand"
             },
+            "held": [],
             "gang": 0,
             "arrests": 0,
             "rideFrom": 0,
@@ -8616,6 +8638,7 @@
                ],
                "dominantHand": "rightHand"
             },
+            "held": [],
             "gang": 0,
             "arrests": 0,
             "rideFrom": 0,
@@ -8804,6 +8827,7 @@
                ],
                "dominantHand": "rightHand"
             },
+            "held": [],
             "gang": 0,
             "arrests": 0,
             "rideFrom": 0,
@@ -9004,6 +9028,7 @@
                ],
                "dominantHand": "rightHand"
             },
+            "held": [],
             "gang": 0,
             "arrests": 0,
             "rideFrom": 0,
@@ -9179,6 +9204,7 @@
                ],
                "dominantHand": "rightHand"
             },
+            "held": [],
             "gang": 0,
             "arrests": 0,
             "rideFrom": 0,
@@ -9349,6 +9375,7 @@
                ],
                "dominantHand": "rightHand"
             },
+            "held": [],
             "gang": 0,
             "arrests": 0,
             "rideFrom": 0,
@@ -9513,6 +9540,7 @@
                ],
                "dominantHand": "leftHand"
             },
+            "held": [],
             "gang": 0,
             "arrests": 0,
             "rideFrom": 0,
@@ -9701,6 +9729,7 @@
                ],
                "dominantHand": "rightHand"
             },
+            "held": [],
             "gang": 412,
             "arrests": 0,
             "rideFrom": 0,
@@ -9889,6 +9918,7 @@
                ],
                "dominantHand": "rightHand"
             },
+            "held": [],
             "gang": 412,
             "arrests": 0,
             "rideFrom": 0,
@@ -10059,6 +10089,7 @@
                ],
                "dominantHand": "rightHand"
             },
+            "held": [],
             "gang": 0,
             "arrests": 0,
             "rideFrom": 0,
@@ -10241,6 +10272,7 @@
                ],
                "dominantHand": "rightHand"
             },
+            "held": [],
             "gang": 0,
             "arrests": 0,
             "rideFrom": 0,
@@ -10417,6 +10449,7 @@
                ],
                "dominantHand": "rightHand"
             },
+            "held": [],
             "gang": 0,
             "arrests": 0,
             "rideFrom": 0,
@@ -10592,6 +10625,7 @@
                ],
                "dominantHand": "rightHand"
             },
+            "held": [],
             "gang": 0,
             "arrests": 0,
             "rideFrom": 0,
@@ -10750,6 +10784,7 @@
                ],
                "dominantHand": "rightHand"
             },
+            "held": [],
             "gang": 0,
             "arrests": 0,
             "rideFrom": 0,
@@ -10962,6 +10997,7 @@
                ],
                "dominantHand": "rightHand"
             },
+            "held": [],
             "gang": 0,
             "arrests": 0,
             "rideFrom": 0,
@@ -11098,6 +11134,7 @@
                ],
                "dominantHand": "rightHand"
             },
+            "held": [],
             "gang": 0,
             "arrests": 0,
             "rideFrom": 0,
@@ -11316,6 +11353,7 @@
                ],
                "dominantHand": "leftHand"
             },
+            "held": [],
             "gang": 0,
             "arrests": 0,
             "rideFrom": 0,
@@ -11492,6 +11530,7 @@
                ],
                "dominantHand": "rightHand"
             },
+            "held": [],
             "gang": 0,
             "arrests": 0,
             "rideFrom": 0,
@@ -11686,6 +11725,7 @@
                ],
                "dominantHand": "rightHand"
             },
+            "held": [],
             "gang": 0,
             "arrests": 0,
             "rideFrom": 0,
@@ -11868,6 +11908,7 @@
                ],
                "dominantHand": "rightHand"
             },
+            "held": [],
             "gang": 0,
             "arrests": 0,
             "rideFrom": 0,
@@ -12032,6 +12073,7 @@
                ],
                "dominantHand": "rightHand"
             },
+            "held": [],
             "gang": 0,
             "arrests": 0,
             "rideFrom": 0,
@@ -12238,6 +12280,7 @@
                ],
                "dominantHand": "rightHand"
             },
+            "held": [],
             "gang": 0,
             "arrests": 0,
             "rideFrom": 0,
@@ -12398,6 +12441,7 @@
                ],
                "dominantHand": "rightHand"
             },
+            "held": [],
             "gang": 0,
             "arrests": 0,
             "rideFrom": 0,
@@ -12549,6 +12593,7 @@
                ],
                "dominantHand": "rightHand"
             },
+            "held": [],
             "gang": 0,
             "arrests": 0,
             "rideFrom": 0,
@@ -12737,6 +12782,7 @@
                ],
                "dominantHand": "rightHand"
             },
+            "held": [],
             "gang": 0,
             "arrests": 0,
             "rideFrom": 0,
@@ -12918,6 +12964,7 @@
                ],
                "dominantHand": "leftHand"
             },
+            "held": [],
             "gang": 0,
             "arrests": 0,
             "rideFrom": 0,
@@ -13106,6 +13153,7 @@
                ],
                "dominantHand": "rightHand"
             },
+            "held": [],
             "gang": 0,
             "arrests": 0,
             "rideFrom": 0,
@@ -13276,6 +13324,7 @@
                ],
                "dominantHand": "rightHand"
             },
+            "held": [],
             "gang": 0,
             "arrests": 0,
             "rideFrom": 0,
@@ -13476,6 +13525,7 @@
                ],
                "dominantHand": "rightHand"
             },
+            "held": [],
             "gang": 0,
             "arrests": 0,
             "rideFrom": 0,
@@ -13652,6 +13702,7 @@
                ],
                "dominantHand": "rightHand"
             },
+            "held": [],
             "gang": 0,
             "arrests": 0,
             "rideFrom": 0,
@@ -13807,6 +13858,7 @@
                ],
                "dominantHand": "rightHand"
             },
+            "held": [],
             "gang": 0,
             "arrests": 0,
             "rideFrom": 0,
@@ -13950,6 +14002,7 @@
                ],
                "dominantHand": "rightHand"
             },
+            "held": [],
             "gang": 0,
             "arrests": 0,
             "rideFrom": 0,
@@ -14120,6 +14173,7 @@
                ],
                "dominantHand": "rightHand"
             },
+            "held": [],
             "gang": 0,
             "arrests": 0,
             "rideFrom": 0,
@@ -14296,6 +14350,7 @@
                ],
                "dominantHand": "rightHand"
             },
+            "held": [],
             "gang": 0,
             "arrests": 0,
             "rideFrom": 0,
@@ -14490,6 +14545,7 @@
                ],
                "dominantHand": "leftHand"
             },
+            "held": [],
             "gang": 0,
             "arrests": 0,
             "rideFrom": 0,
@@ -14666,6 +14722,7 @@
                ],
                "dominantHand": "rightHand"
             },
+            "held": [],
             "gang": 0,
             "arrests": 0,
             "rideFrom": 0,
@@ -14800,6 +14857,7 @@
                ],
                "dominantHand": "rightHand"
             },
+            "held": [],
             "gang": 0,
             "arrests": 0,
             "rideFrom": 0,
@@ -14964,6 +15022,7 @@
                ],
                "dominantHand": "rightHand"
             },
+            "held": [],
             "gang": 0,
             "arrests": 0,
             "rideFrom": 0,
@@ -15140,6 +15199,7 @@
                ],
                "dominantHand": "rightHand"
             },
+            "held": [],
             "gang": 0,
             "arrests": 0,
             "rideFrom": 0,
@@ -15310,6 +15370,7 @@
                ],
                "dominantHand": "rightHand"
             },
+            "held": [],
             "gang": 0,
             "arrests": 0,
             "rideFrom": 0,
@@ -15480,6 +15541,7 @@
                ],
                "dominantHand": "rightHand"
             },
+            "held": [],
             "gang": 0,
             "arrests": 0,
             "rideFrom": 0,
@@ -15650,6 +15712,7 @@
                ],
                "dominantHand": "rightHand"
             },
+            "held": [],
             "gang": 0,
             "arrests": 0,
             "rideFrom": 0,
@@ -15814,6 +15877,7 @@
                ],
                "dominantHand": "rightHand"
             },
+            "held": [],
             "gang": 0,
             "arrests": 0,
             "rideFrom": 0,
@@ -15996,6 +16060,7 @@
                ],
                "dominantHand": "rightHand"
             },
+            "held": [],
             "gang": 0,
             "arrests": 0,
             "rideFrom": 0,
@@ -16165,6 +16230,7 @@
                ],
                "dominantHand": "leftHand"
             },
+            "held": [],
             "gang": 0,
             "arrests": 0,
             "rideFrom": 0,
@@ -16329,6 +16395,7 @@
                ],
                "dominantHand": "rightHand"
             },
+            "held": [],
             "gang": 0,
             "arrests": 0,
             "rideFrom": 0,
@@ -16517,6 +16584,7 @@
                ],
                "dominantHand": "rightHand"
             },
+            "held": [],
             "gang": 0,
             "arrests": 0,
             "rideFrom": 0,
@@ -16681,6 +16749,7 @@
                ],
                "dominantHand": "rightHand"
             },
+            "held": [],
             "gang": 0,
             "arrests": 0,
             "rideFrom": 0,
@@ -16857,6 +16926,7 @@
                ],
                "dominantHand": "rightHand"
             },
+            "held": [],
             "gang": 0,
             "arrests": 0,
             "rideFrom": 0,
@@ -17027,6 +17097,7 @@
                ],
                "dominantHand": "rightHand"
             },
+            "held": [],
             "gang": 0,
             "arrests": 0,
             "rideFrom": 0,
@@ -17203,6 +17274,7 @@
                ],
                "dominantHand": "rightHand"
             },
+            "held": [],
             "gang": 0,
             "arrests": 0,
             "rideFrom": 0,
@@ -17379,6 +17451,7 @@
                ],
                "dominantHand": "rightHand"
             },
+            "held": [],
             "gang": 0,
             "arrests": 0,
             "rideFrom": 0,
@@ -17548,6 +17621,7 @@
                ],
                "dominantHand": "rightHand"
             },
+            "held": [],
             "gang": 0,
             "arrests": 0,
             "rideFrom": 0,
@@ -17718,6 +17792,7 @@
                ],
                "dominantHand": "rightHand"
             },
+            "held": [],
             "gang": 0,
             "arrests": 0,
             "rideFrom": 0,
@@ -17894,6 +17969,7 @@
                ],
                "dominantHand": "rightHand"
             },
+            "held": [],
             "gang": 0,
             "arrests": 0,
             "rideFrom": 0,
@@ -18076,6 +18152,7 @@
                ],
                "dominantHand": "rightHand"
             },
+            "held": [],
             "gang": 0,
             "arrests": 0,
             "rideFrom": 0,
@@ -18246,6 +18323,7 @@
                ],
                "dominantHand": "rightHand"
             },
+            "held": [],
             "gang": 0,
             "arrests": 0,
             "rideFrom": 0,
@@ -18422,6 +18500,7 @@
                ],
                "dominantHand": "rightHand"
             },
+            "held": [],
             "gang": 412,
             "arrests": 0,
             "rideFrom": 0,
@@ -18586,6 +18665,7 @@
                ],
                "dominantHand": "rightHand"
             },
+            "held": [],
             "gang": 0,
             "arrests": 0,
             "rideFrom": 0,
@@ -18768,6 +18848,7 @@
                ],
                "dominantHand": "rightHand"
             },
+            "held": [],
             "gang": 0,
             "arrests": 0,
             "rideFrom": 0,
@@ -18980,6 +19061,7 @@
                ],
                "dominantHand": "rightHand"
             },
+            "held": [],
             "gang": 0,
             "arrests": 0,
             "rideFrom": 0,
@@ -19162,6 +19244,7 @@
                ],
                "dominantHand": "rightHand"
             },
+            "held": [],
             "gang": 0,
             "arrests": 0,
             "rideFrom": 0,
@@ -19326,6 +19409,7 @@
                ],
                "dominantHand": "leftHand"
             },
+            "held": [],
             "gang": 0,
             "arrests": 0,
             "rideFrom": 0,
@@ -19508,6 +19592,7 @@
                ],
                "dominantHand": "rightHand"
             },
+            "held": [],
             "gang": 0,
             "arrests": 0,
             "rideFrom": 0,
@@ -19672,6 +19757,7 @@
                ],
                "dominantHand": "rightHand"
             },
+            "held": [],
             "gang": 0,
             "arrests": 0,
             "rideFrom": 0,
@@ -19841,6 +19927,7 @@
                ],
                "dominantHand": "rightHand"
             },
+            "held": [],
             "gang": 0,
             "arrests": 0,
             "rideFrom": 0,
@@ -19999,6 +20086,7 @@
                ],
                "dominantHand": "rightHand"
             },
+            "held": [],
             "gang": 0,
             "arrests": 0,
             "rideFrom": 0,
@@ -20175,6 +20263,7 @@
                ],
                "dominantHand": "rightHand"
             },
+            "held": [],
             "gang": 0,
             "arrests": 0,
             "rideFrom": 0,
@@ -20348,6 +20437,7 @@
                ],
                "dominantHand": "rightHand"
             },
+            "held": [],
             "gang": 0,
             "arrests": 0,
             "rideFrom": 0,
@@ -20554,6 +20644,7 @@
                ],
                "dominantHand": "rightHand"
             },
+            "held": [],
             "gang": 0,
             "arrests": 0,
             "rideFrom": 0,
@@ -20724,6 +20815,7 @@
                ],
                "dominantHand": "rightHand"
             },
+            "held": [],
             "gang": 0,
             "arrests": 0,
             "rideFrom": 0,
@@ -20882,6 +20974,7 @@
                ],
                "dominantHand": "rightHand"
             },
+            "held": [],
             "gang": 0,
             "arrests": 0,
             "rideFrom": 0,
@@ -21052,6 +21145,7 @@
                ],
                "dominantHand": "leftHand"
             },
+            "held": [],
             "gang": 0,
             "arrests": 0,
             "rideFrom": 0,
@@ -21222,6 +21316,7 @@
                ],
                "dominantHand": "rightHand"
             },
+            "held": [],
             "gang": 413,
             "arrests": 0,
             "rideFrom": 0,
@@ -21404,6 +21499,7 @@
                ],
                "dominantHand": "rightHand"
             },
+            "held": [],
             "gang": 0,
             "arrests": 0,
             "rideFrom": 0,
@@ -21574,6 +21670,7 @@
                ],
                "dominantHand": "rightHand"
             },
+            "held": [],
             "gang": 0,
             "arrests": 0,
             "rideFrom": 0,
@@ -21732,6 +21829,7 @@
                ],
                "dominantHand": "rightHand"
             },
+            "held": [],
             "gang": 0,
             "arrests": 0,
             "rideFrom": 0,
@@ -21883,6 +21981,7 @@
                ],
                "dominantHand": "leftHand"
             },
+            "held": [],
             "gang": 0,
             "arrests": 0,
             "rideFrom": 0,
@@ -21992,6 +22091,7 @@
                ],
                "dominantHand": "leftHand"
             },
+            "held": [],
             "gang": 0,
             "arrests": 0,
             "rideFrom": 0,
@@ -22264,7 +22364,8 @@
             "badPartDamage": 100,
             "slowLegsCondition": 500,
             "brokenLegsCondition": 100,
-            "crawlFactor": 500
+            "crawlFactor": 500,
+            "brokenHandCondition": 100
          }
       },
       "economy": {

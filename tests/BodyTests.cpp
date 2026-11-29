@@ -332,3 +332,48 @@ TEST(Body, RobotsWithoutLegsOnlyGoToClinics) {
     healthy.RunFor(3 * sim::kMinutesPerDay);
     EXPECT_GT(healthyOther, 0U);
 }
+
+// Hands hold things (step L9): a working hand holds one item.
+TEST(Body, FreeHandsAreWorkingHandsMinusWhatIsHeld) {
+    const sim::BodySettings settings;
+    sim::Robot robot;
+    EXPECT_EQ(sim::FreeHands(robot, settings), 2U);
+    robot.held.push_back(sim::HeldItem::Shopping);
+    EXPECT_EQ(sim::FreeHands(robot, settings), 1U);
+    // A hand in broken condition holds nothing, and a lost one is gone.
+    sim::Part(robot.body, sim::BodyPart::LeftHand).condition =
+        static_cast<std::int32_t>(settings.brokenHandCondition);
+    EXPECT_EQ(sim::FreeHands(robot, settings), 0U);
+    robot.held.clear();
+    EXPECT_EQ(sim::FreeHands(robot, settings), 1U);
+    sim::Part(robot.body, sim::BodyPart::RightHand).lost = true;
+    EXPECT_EQ(sim::FreeHands(robot, settings), 0U);
+    // More held than hands never wraps round.
+    robot.held = {sim::HeldItem::Tool, sim::HeldItem::Baton, sim::HeldItem::Parcel};
+    EXPECT_EQ(sim::FreeHands(robot, settings), 0U);
+}
+
+// What a robot holds is saved, written by name, and a robot cannot hold more
+// than it has hands.
+TEST(Body, HeldItemsSurviveASaveAndCannotOutnumberTheHands) {
+    sim::WorldState state = sim::World::Generate({.seed = 5, .robots = 20}).State();
+    state.robots.front().held = {sim::HeldItem::Parcel, sim::HeldItem::Baton};
+    auto encoded = sim::SerializeWorld(state);
+    ASSERT_TRUE(encoded.has_value()) << encoded.error();
+    EXPECT_NE(encoded->find("\"parcel\""), std::string::npos);
+    auto loaded = sim::DeserializeWorld(*encoded);
+    ASSERT_TRUE(loaded.has_value()) << loaded.error();
+    EXPECT_EQ(loaded->robots.front().held, state.robots.front().held);
+    auto world = sim::World::FromState(std::move(*loaded));
+    ASSERT_TRUE(world.has_value()) << world.error();
+
+    state.robots.front().held.push_back(sim::HeldItem::Tool);
+    auto refused = sim::World::FromState(state);
+    ASSERT_FALSE(refused.has_value());
+    EXPECT_NE(refused.error().find("holds 3 items with 2 hands"), std::string::npos)
+        << refused.error();
+    state.robots.front().held.pop_back();
+    sim::Part(state.robots.front().body, sim::BodyPart::LeftHand).lost = true;
+    sim::Part(state.robots.front().body, sim::BodyPart::LeftHand).condition = 0;
+    EXPECT_FALSE(sim::World::FromState(state).has_value());
+}

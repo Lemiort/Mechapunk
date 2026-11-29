@@ -199,6 +199,7 @@ const std::array kEntries{
     MECHAPUNK_SETTING(body, slowLegsCondition, 0, 1000),
     MECHAPUNK_SETTING(body, brokenLegsCondition, 0, 1000),
     MECHAPUNK_SETTING(body, crawlFactor, 100, 10000),
+    MECHAPUNK_SETTING(body, brokenHandCondition, 0, 1000),
     MECHAPUNK_SETTING(venues, priceStep, 0, 1000),
     MECHAPUNK_SETTING(venues, minPricePercent, 0, 500),
     MECHAPUNK_SETTING(venues, maxPricePercent, 0, 3000),

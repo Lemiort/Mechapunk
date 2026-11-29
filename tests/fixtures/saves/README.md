@@ -7,9 +7,9 @@ current version is kept.
 
 | File            | Version | How it was made                                                         |
 | --------------- | ------- | ----------------------------------------------------------------------- |
-| `v46-city.json` | 42      | `mechapunk-sim --seed 33 --robots 100 --minutes 28370 --save v46-city.json` (game 0.42.0) |
+| `v47-city.json` | 47      | `mechapunk-sim --seed 33 --robots 100 --minutes 28370 --save v47-city.json` (game 0.47.0) |
 
-`v46-city.json` stops on the third Saturday (Day 20, 16:50) in a town of 100
+`v47-city.json` stops on the third Saturday (Day 20, 16:50) in a town of 100
 robots, with every system of the game running: City Hall collecting taxes,
 venues with prices and rents moved, apartment classes, police and metro
 staff, gangs, a chronicle that names accounts, the city's free plots and
@@ -22,7 +22,8 @@ settings, since 35 the metro growth settings, since 36 the bank growth
 setting, since 37 the corporation growth setting, since 38 the price index in
 the daily statistics, since 39 the inflation target settings, since 40 the
 gang growth settings, since 41 the growth events of the chronicle); this one
-was made with the defaults. From version 42 every robot also carries its
+was made with the defaults. From version 47 every robot also carries the list of items it holds (empty when
+nothing is in its hands). From version 42 every robot also carries its
 five body parts: head, torso, left hand, right hand and legs, each with a
 condition from 0 to 1000 and a flag saying the part is lost, plus the hand
 the robot works with. The head and the torso carry what the robot's wear

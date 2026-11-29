@@ -79,6 +79,12 @@ struct glz::meta<mechapunk::sim::BodyPart> {
                   "rightHand", RightHand, "legs", Legs);
 };
 template <>
+struct glz::meta<mechapunk::sim::HeldItem> {
+    using enum mechapunk::sim::HeldItem;
+    static constexpr auto value =
+        enumerate("shopping", Shopping, "parcel", Parcel, "baton", Baton, "tool", Tool);
+};
+template <>
 struct glz::meta<mechapunk::sim::RobotActivity> {
     using enum mechapunk::sim::RobotActivity;
     static constexpr auto value =

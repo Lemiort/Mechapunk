@@ -96,6 +96,8 @@ struct Robot {
     // the robot is built, and capped by its wear there (step L3 caps it again
     // wherever wear grows).
     Body body;
+    // What the robot holds, at most one item per hand (task L, step L9).
+    std::vector<HeldItem> held;
     // Which gang the robot belongs to, none if zero; arrests for robbing.
     EntityId gang;
     std::uint32_t arrests{};

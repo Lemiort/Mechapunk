@@ -678,6 +678,9 @@ struct BodySettings {
 
     std::int64_t crawlFactor{500};
 
+    // A hand in this condition or worse cannot hold anything (step L9).
+    std::int64_t brokenHandCondition{100};
+
     bool operator==(const BodySettings&) const = default;
 };
 

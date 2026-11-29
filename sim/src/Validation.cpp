@@ -302,6 +302,15 @@ std::expected<void, std::string> ValidateWorldState(const WorldState& state) {
                                         partCap, robot.wear));
             }
         }
+        // A hand that breaks while it holds something keeps holding it until the
+        // robot puts it down, so the rule counts the hands a robot still has,
+        // not the ones that work (FreeHands counts those).
+        const auto hands = static_cast<std::size_t>(
+            !Part(robot.body, BodyPart::LeftHand).lost + !Part(robot.body, BodyPart::RightHand).lost);
+        if (robot.held.size() > hands) {
+            return fail(std::format("Robot '{}' holds {} items with {} hands", robot.name,
+                                    robot.held.size(), hands));
+        }
         if (robot.body.dominantHand != BodyPart::LeftHand &&
             robot.body.dominantHand != BodyPart::RightHand) {
             return fail(std::format("Robot '{}' works with a hand that is neither "

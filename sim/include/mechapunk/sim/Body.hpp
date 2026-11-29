@@ -17,6 +17,9 @@ struct BodySettings;
 
 enum class BodyPart : std::uint8_t { Head, Torso, LeftHand, RightHand, Legs };
 
+// What a robot can carry in a hand: one item per working hand.
+enum class HeldItem : std::uint8_t { Shopping, Parcel, Baton, Tool };
+
 // A part's condition: 1000 whole and 0 destroyed. Nothing else: a part is
 // neither replaced nor reshaped by the rules that wear it, and only repairs
 // give condition back.
@@ -64,6 +67,10 @@ void MendBody(Robot& robot, std::int32_t wearTaken) noexcept;
 // A head or a torso hurt down to 0 is destroyed and the robot is scrapped at
 // the next midnight (step L3b).
 void HurtBody(Robot& robot, std::int32_t amount, std::uint64_t tick) noexcept;
+
+// The hands a robot can hold something in: not lost, and in condition above
+// `body.brokenHandCondition`, minus the items it holds (step L9).
+[[nodiscard]] std::uint32_t FreeHands(const Robot& robot, const BodySettings& settings) noexcept;
 
 // What a walk costs for these legs, in percent of the minutes a healthy robot
 // needs: 100 at or above `body.slowLegsCondition`, rising linearly to 300 at
