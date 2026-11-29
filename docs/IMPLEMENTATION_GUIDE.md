@@ -27,7 +27,9 @@ individually).
    must never run at the same time: both would take the same next save
    version. Steps of tasks J to M name their **Depends on**; never start a step
    before those are ticked. The planned order is J, K, L, M. L4 needs J0, and
-   M1 reads `kWorkplaceTypes`, which K1 may have moved.
+   M1 reads `kWorkplaceTypes`, which K1 may have moved. Planned on 2026-11-29:
+   N (tracks), then O (routes, which needs N up to N6b), then P (items, which
+   needs neither); J2 and J3 are to be re-read after N5 rewrites `Metro::Route`.
 6. **Recipe: making room** when a step would push a module over 25k (the
    step says so, or `ContextBudget` fails): move whole functions, by topic,
    into a new file. Add the file to `sim/CMakeLists.txt` (or the root
@@ -290,6 +292,10 @@ Do them in this order; each file lists its steps and which are done.
 | K. A city that grows from one dormitory: newcomers, buildings, metro, banks, corporations, gangs (done; user to check in game) | `docs/tasks/K-growing-city.md` | generation, validation, money, life-cycle, construction, metro, careers, view-core, property, gangs, chronicle, statistics, runner | done (v30 to v41) |
 | L. Body parts (done; user to check in game: the figure and the robot page were not looked at) (head, torso, hands, legs): walking, holding things, working, injuries, replacement parts | `docs/tasks/L-body-parts.md` | bodies (new), saves, world, life-cycle, metro, units, careers, social, money, gangs, chronicle, view-robots, robot-pages, statistics | done (v42 to v51) |
 | M. Skins: basic chameleon coverage on every body part; own colours, dress codes on duty, gang colours | `docs/tasks/M-skins.md` | skins (new), saves, careers, gangs, units, view-robots, rendering, robot-pages | yes |
+| N. Tracks: a saved guideway of Bézier track segments; lines as paths that turn, branch and share track; a timetable that keeps trains apart; growth lays track round corners | `docs/tasks/N-tracks.md` | guideway (new), track-laying (new), timetable (new), saves, validation, metro, view-tracks (new), view-metro, line-lists (new), inspector | yes |
+| O. Routes: every walk a saved, booked list of steps (rooms, stairs, elevator cars, streets, platforms, a place in a train car, its doors); elevators and trains fill up | `docs/tasks/O-routes.md` | walks (new), routes (new), elevators (new), boarding (new), saves, validation, ui, view-routes (new), floor-plans, metro-authority, route-lists (new), robot-pages, statistics | yes |
+| P. Items, phase 1: plates, cups, bottles, meals, batteries, tools, weapons as saved objects with material, quality and wear; venues serve from stock and run out; meshes and item pages | `docs/tasks/P-items.md` | arrivals (new), items (new), item-uses (new), saves, validation, bodies, careers, gangs, rendering, ui, view-core, view-interiors, item-lists (new), inspector, statistics | yes |
+| Q. Items, phase 2: production, skills, trade and hauling (**draft, not to be dispatched before it is re-planned**) | `docs/tasks/Q-production.md` | - | yes |
 
 ## 9. Detail pages (the pattern from task A)
 

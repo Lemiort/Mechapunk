@@ -1,0 +1,563 @@
+# Task N: tracks (a guideway graph for the metro)
+
+Status: planned on 2026-11-29, nothing done. Save version 51, game 0.51.0.
+Steps that change saved state take the next free save version (52 first) and
+raise `kOldestSupportedSaveVersion` with it (no migrations, as in task L).
+Two steps with a save change never run at the same time (guide, 1.7). Settings
+follow the guide's "adding a setting" recipe.
+
+Every step has: **Module**, **Depends on**, **Save change**, **Open** (the only
+files to read in full), **Do**, **Tests**, **Check**. Do one step, commit, push,
+tick it, and stop. Steps that change results say so; all others leave the seed
+7 headless log byte-identical (guide section 2).
+
+**The settings files**, in a step's Open list, means one group of
+`sim/include/mechapunk/sim/Settings.hpp` as the pattern
+(`rg -n "struct MetroSettings" -A 14 sim/include/mechapunk/sim/Settings.hpp`)
+and its entries (`rg -n "MECHAPUNK_SETTING\(metro" sim/src/Settings.cpp`), never
+the two whole files (they are 13k tokens together).
+
+## What and why
+
+Today a metro line is a row or a column of stations (`Metro::Metro` in
+`sim/src/Metro.cpp` derives the lines from the stations every time), its track
+is a straight deck from end to end drawn by the view, its timetable is a
+formula of the meters between stations, and a town can open a station only on
+the row or column of one that stands (`World::ReviewTransit`). Nothing can turn
+a corner, branch or share track.
+
+This task gives the city a **guideway**: a saved graph of track nodes and track
+segments, each a cubic Bézier curve with its length in whole millimetres.
+Lines become saved paths over that graph, trains run wherever segments
+connect, the timetable is built from the paths and keeps trains of different
+lines apart where they share track, and a growing town lays track along its
+streets, round corners, onto other lines' track and off it again. The graph is
+written for any vehicle on a fixed way: task O makes trains carry riders in
+places of their cars, and trams or vans could reuse it later.
+
+## Decisions (the user, 2026-11-29)
+
+1. Robots' trips are planned and booked by the simulation, with capacity
+   (task O). This task only has to give O trains with cars and stops.
+2. Tracks run **elevated over streets**, curve at intersections, and may
+   **branch, loop and join**: lines share track, and the timetable keeps
+   trains apart on shared blocks.
+3. Only metro trains run on the guideway for now, but its code knows nothing
+   of the metro: nodes, segments, moves and paths. Vehicles of other kinds can
+   use it later.
+
+## Design fixed for the implementer (2026-11-29)
+
+- **Units.** Saved geometry is in whole millimetres (`std::int32_t`), on the
+  city's axes: x east, z south, y up from the street. A city node at
+  `(x, z)` meters is `(x * 1000, 0, z * 1000)`. A segment's **length is computed
+  once, when it is laid** (`LayLength`, 64 samples of the curve in double
+  precision, rounded to the millimetre) **and saved**, so timetables are
+  built only from saved integers and never depend on how a machine samples a
+  curve (guide rule 1).
+- **Nodes have two sides.** A segment end is attached to side A or side B of a
+  node. A vehicle arriving at a node through one side leaves through the other
+  side, on any segment attached there: two segments on one side are a switch.
+  It never leaves through the side it came in, except at a **reversal**, a
+  stop where the driver changes ends. This is exact and integer: no angle test
+  decides where a train may go.
+- **A move** is a segment and a direction: `TrackMove{segment, forward}`, forward
+  meaning from its `from` end to its `to` end.
+- **Levels.** A line runs on one of two levels: level 0 at a deck height of
+  8000 mm (today's rows) or level 1 at 14000 mm (today's columns), so lines on
+  different levels cross freely and can run one above the other on one street.
+  Two tracks of one level that cross in plan without a node are recorded as a
+  `TrackCrossing`, and the timetable treats both as one block.
+- **Double track, right-hand running.** On a straight block along a street
+  with direction of travel `along`, the up track lies 1800 mm to the right of
+  the up direction and the down track 1800 mm to the left, which is where the
+  view puts them today (`SideOf` in `app/CityViewInternal.hpp`: up track at
+  across `-1`; `AcrossOf` is `-z` for rows and `+x` for columns; `AlongOf` is `+x`
+  for rows and `+z` for columns).
+- **Platforms** belong to a station and a segment: centred `centerMm` along the
+  segment, on its right (`side = +1`) or left (`-1`) of the segment's forward
+  direction, `kPlatformMeters` = 28 long (today's `2 * kPlatformHalfLength`). A
+  platform stands on straight track: track never turns at a station.
+- **Turning back.** At each end of a line that is not a loop, the track runs on
+  past the end station: the arriving track to 40 m (`kTailMeters`) where a
+  crossover leaves it back towards the station, to the other track at 20 m,
+  and both tracks end at 53.5 m (40 m plus `kTrainHalfMeters` 13.5) at a
+  bumper, which is where the view draws them today. A train runs into the
+  tail, stands `kReverseMinutes` at the crossover's node while its driver
+  changes ends (a **reversal stop**, a stop with no platform), and runs out
+  over the crossover.
+- **Lines are saved** (`City::lines`): which stations they serve in order, their
+  level, and their **cycle**: the moves of one round trip from the first stop
+  back to it, with the stops on it. The cycle is laid together with the track
+  (generation, growth) and checked on load; nothing searches for it at run time.
+- **The timetable is not saved**: the `Metro` cache builds it from the
+  guideway and the lines whenever the city changes, as today. Trains still
+  leave every `kTargetHeadwayMinutes` (4) from `kServiceStartMinute` to
+  `kServiceEndMinute`. Blocks are segments, plus each `TrackCrossing` pair, plus
+  each switch node with its segments' first and last 30 m. Lines are built in
+  line order and trains in train order; a train that would enter a block
+  another train holds waits at its last stop until the block is clear plus 0.5
+  minutes, and runs late from there. With no shared track nothing waits, so a
+  grid city's timetable is today's.
+- **Curves** at a turning intersection are quarter arcs: the street centre line
+  turns on a radius of 15 m, a track offset `o` to the right of the direction of
+  travel has radius `15 m - o` on a right turn and `15 m + o` on a left turn,
+  and trains run curves at 200 m a minute against 500 on the straight. A
+  quarter arc is a cubic Bézier with handles 0.5523 of its radius long.
+
+## Budget and order
+
+Module sizes on 2026-11-29 (tokens, `python scripts/context_budget.py`): metro
+17.4k, view-metro 21.8k, view-core 24.2k, construction 24.8k, generation 21.9k,
+validation 18.7k, metro-authority 11.5k, saves 12.9k. `City.hpp` is in many
+modules: this task adds at most 1500 bytes to it, and puts every new type in
+the new header `sim/include/mechapunk/sim/Guideway.hpp` instead. Step N0 makes
+room before anything grows.
+
+Order: N0, N1, N2a, N2b, N3, N4, N5, N6a, N6b, N7a, N7b, N7c, N8, N9. Task J's
+steps J2 and J3 change `Metro::Route`, which step N5 rewrites: do J1 and J5
+whenever you like, but re-read J2 and J3 against the new `Metro` after N5.
+
+## Steps
+
+### - [ ] N0. Make room (bookkeeping only)
+
+- Module: none (`scripts/context_budget.py` and `docs/MODULES.md`). Depends on:
+  none. Save change: no.
+- Open: `scripts/context_budget.py` (the `MODULES` table).
+- Do:
+  1. Move `app/CityLights.cpp` out of `view-core` into a new module
+     `view-lights`: `["app/CityView.hpp", "app/CityViewInternal.hpp",
+     "app/CityLights.cpp"]`.
+  2. Move `tests/SiteOfficeTests.cpp` out of `construction` into a new module
+     `site-office`: `[I + "Construction.hpp", "sim/src/Construction.cpp",
+     "sim/src/ConstructionRules.hpp", I + "World.hpp", "tests/SiteOfficeTests.cpp"]`.
+  3. Regenerate the table in `docs/MODULES.md` with
+     `python scripts/context_budget.py --markdown`.
+- Tests: `ContextBudget` passes. No code moves, so nothing else can change.
+- Check: `python scripts/context_budget.py`.
+
+### - [ ] N1. The guideway's geometry (new module `guideway`)
+
+- Module: guideway (new: `sim/include/mechapunk/sim/Guideway.hpp`,
+  `sim/src/Guideway.cpp`, `tests/GuidewayTests.cpp`). Depends on: N0. Save
+  change: no (nothing holds a guideway yet).
+- Open: `sim/include/mechapunk/sim/Ids.hpp`, `sim/CMakeLists.txt`,
+  `tests/CMakeLists.txt`, `scripts/context_budget.py`.
+- Do: in `Guideway.hpp`, namespace `mechapunk::sim`, with a header comment that
+  says what the design section above says about units, sides and moves:
+  1. Types:
+     `struct TrackPoint { std::int32_t x{}, y{}, z{}; bool operator==(const TrackPoint&) const = default; };`
+     `enum class NodeSide : std::uint8_t { A, B };`
+     `struct TrackEnd { std::uint32_t node{}; NodeSide side{NodeSide::A}; ... == default; };`
+     `struct TrackSegment { TrackEnd from, to; TrackPoint control1, control2; std::uint32_t lengthMm{}; std::uint32_t metersPerMinute{500}; ... == default; };`
+     `struct TrackCrossing { std::uint32_t first{}, second{}; ... };` (segment indices)
+     `struct Platform { std::uint32_t station{}; std::uint32_t segment{}; std::uint32_t centerMm{}; std::int8_t side{1}; ... };`
+     `struct Guideway { std::vector<TrackPoint> nodes; std::vector<TrackSegment> segments; std::vector<TrackCrossing> crossings; std::vector<Platform> platforms; ... };`
+     `struct TrackMove { std::uint32_t segment{}; bool forward{true}; ... };`
+     Constants: `kPlatformMeters = 28`, `kCurveRadiusMm = 15000`,
+     `kCurveMetersPerMinute = 200`, `kHandleFraction = 0.5523`,
+     `kLevelDeckMm = std::array{8000, 14000}`, `kTrackOffsetMm = 1800`.
+  2. `std::uint32_t LayLength(TrackPoint a, TrackPoint c1, TrackPoint c2, TrackPoint b)`:
+     64 straight pieces of the Bézier, summed in `double`, rounded to the mm.
+  3. `TrackSegment Straight(const Guideway&, TrackEnd from, TrackEnd to)`: handles
+     at a third and two thirds, length laid, 500 m a minute.
+  4. `TrackSegment QuarterArc(const Guideway&, TrackEnd from, TrackEnd to, std::int32_t radiusMm)`:
+     from and to must be the tangent points of a quarter circle; the handles
+     point along the incoming and outgoing directions (from's direction is
+     the street the arc comes from, given by the caller as the two points),
+     each `kHandleFraction * radiusMm` long; 200 m a minute. Give the function
+     the incoming direction and the outgoing direction as unit steps
+     (`std::array<std::int32_t, 2>` in x and z, each one of the four street
+     directions) so it never guesses.
+  5. `struct TrackPose { double x, y, z; double dx, dy, dz; };` (meters, unit
+     tangent in the move's direction) and
+     `TrackPose PoseAt(const Guideway&, TrackMove, double mm)`: the point
+     `mm` along the move by arc length (64-sample table, linear between
+     samples). Only the view and tests call it; the simulation never does.
+  6. `std::vector<TrackMove> NextMoves(const Guideway&, TrackMove)`: the moves
+     that leave the node this move ends at through the other side from the one
+     it arrived by, in segment order. `TrackMove Reversed(TrackMove)`.
+  7. `std::optional<std::vector<TrackMove>> FindPath(const Guideway&, TrackMove start, std::uint32_t targetSegment)`:
+     the shortest chain of moves by `lengthMm` from the end of `start` until it
+     runs along `targetSegment` (either direction), never reversing;
+     Dijkstra over moves, ties broken by segment index.
+- Tests (`GuidewayTests.cpp`, a new file in `sim_tests`): a straight segment's
+  length is its distance; a 15 m quarter arc is within 0.1% of `15000 * pi / 2`
+  and its pose at both ends has the tangents of the two streets; `NextMoves`
+  at a node with two segments on side B offers both and never the way back;
+  `FindPath` round a hand-built square loop finds the short way.
+- Check: build, ctest, `ContextBudget` (register the module `guideway`:
+  `Guideway.hpp`, `Guideway.cpp`, `GuidewayTests.cpp`). Headless log
+  untouched: nothing calls it.
+
+### - [ ] N2a. Lay today's grid lines as track (new module `track-laying`)
+
+- Module: track-laying (new: `sim/src/TrackLaying.hpp`, `sim/src/TrackLaying.cpp`,
+  `tests/TrackLayingTests.cpp`). Depends on: N1. Save change: no.
+- Open: `sim/include/mechapunk/sim/Guideway.hpp`, `sim/include/mechapunk/sim/Metro.hpp`
+  (the constants and `MetroLine`), `sim/src/Metro.cpp` (the constructor only:
+  `rg -n "Metro::Metro" -A 70 sim/src/Metro.cpp`),
+  `sim/include/mechapunk/sim/City.hpp` (`City`, `Station`, `CityNode`).
+- Do:
+  1. In `Guideway.hpp` add the saved line:
+     `struct LineStop { std::uint32_t move{}; std::uint32_t atMm{}; std::uint32_t platform{kNoPlatform}; ... };`
+     (`kNoPlatform = UINT32_MAX` marks a reversal stop; `move` indexes the
+     cycle, `atMm` is along that move in its direction) and
+     `struct TransitLine { std::vector<std::uint32_t> stations; std::uint8_t level{}; std::vector<TrackMove> cycle; std::vector<LineStop> stops; ... };`
+     The stops are in cycle order, the first is the first station's up
+     platform, and the cycle ends where it began.
+  2. `struct LaidNetwork { Guideway guideway; std::vector<TransitLine> lines; };`
+     and `LaidNetwork LayGridTracks(const City& city)` in `TrackLaying.hpp`: the
+     same lines in the same order as `Metro::Metro` (rows by z then columns by
+     x, stations sorted along, lines of two stations or more), rows on level
+     0 and columns on level 1. Per line, with `L` the meters from its first to
+     its last station: up-track nodes at `-53.5`, `-20`, every station, `L + 40`,
+     `L + 53.5`; down-track nodes at `-53.5`, `-40`, every station, `L + 20`,
+     `L + 53.5` (meters along the line from its first station; points as the
+     design section says). Straight segments between neighbouring nodes of
+     each track, node sides A towards the line's start and B towards its end;
+     the far crossover from the up track's `L + 40` node (side A) to the down
+     track's `L + 20` node (side B), the near crossover from the down track's
+     `-40` node (side B) to the up track's `-20` node (side A). A platform per
+     station per track: on the segment that ends at the station's node, at
+     `centerMm = lengthMm`, on the outside of its track (up: `-1` side of the
+     line; down: `+1`).
+  3. The cycle: up moves from the first station to the up `L + 40` node, a
+     reversal stop there, the far crossover forwards (from its up end to its down
+     end), down moves to the down `-40` node, a reversal stop there, the near
+     crossover forwards (from its down end to its up end), and up moves to the
+     first station. One stop per platform on the
+     way, in order.
+- Tests: for a generated city of 2000 robots (seed 3), `LayGridTracks` gives
+  as many lines as `Metro(city).Lines()`, each with the same stations; every
+  move of every cycle continues into the next (`NextMoves`, or a reversal
+  stop at that node); every platform's position is within 1 mm of its
+  station's node plus `kTrackOffsetMm` across; the far turn's moves add up to
+  within 0.5 m of 80 m.
+- Check: build, ctest, `ContextBudget` (module `track-laying`:
+  `Guideway.hpp`, `City.hpp`, `TrackLaying.hpp`, `TrackLaying.cpp`,
+  `TrackLayingTests.cpp`).
+
+### - [ ] N2b. The guideway and the lines are saved (saves, generation)
+
+- Module: saves, with one call in generation and one in the metro module.
+  Depends on: N2a. **Save change: yes** (next free version; `City` gains
+  `guideway` and `lines`).
+- Open: `sim/include/mechapunk/sim/City.hpp` (`struct City`), `sim/src/Save.cpp`
+  (the `glz::meta` blocks at the top), `sim/include/mechapunk/sim/Save.hpp`,
+  the end of `GenerateCity` (`rg -n "return city;" sim/src/City.cpp` and the 30
+  lines above it),
+  `sim/src/TransitGrowth.cpp` (where it adds stations: `rg -n "stations.push_back" sim/src/TransitGrowth.cpp`),
+  the fixture test (`rg -n "CurrentVersionFixtureLoadsAndRoundTrips" -A 80 tests/SaveTests.cpp`),
+  `tests/fixtures/saves/README.md`.
+- Do:
+  1. `City` gains `Guideway guideway;` and `std::vector<TransitLine> lines;`
+     (include `Guideway.hpp`). `NodeSide`'s names in `Save.cpp` (`"a"`, `"b"`).
+  2. `GenerateCity` ends with `LaidNetwork laid = LayGridTracks(city);` moved
+     into `city.guideway` and `city.lines`. `ReviewTransit` does the same after
+     it adds stations (the grid rule still holds there until step N7c).
+  3. Bump the save and game versions and raise `kOldestSupportedSaveVersion`
+     with them; new fixture by the guide's command; its README row; point
+     `CurrentVersionFixtureLoadsAndRoundTrips` at it and check its city has as
+     many lines as `Metro` derives.
+- Tests: the fixture test above; a save round trip keeps the guideway equal.
+- Check: build, ctest. Nothing reads the guideway yet: the seed 7 log stays
+  byte-identical, the save differs by the new keys.
+
+### - [ ] N3. The guideway is checked on load (validation)
+
+- Module: validation. Depends on: N2b. Save change: no.
+- Open: `sim/src/Validation.cpp` (the end of `ValidateWorldState`),
+  `sim/include/mechapunk/sim/Guideway.hpp`, `tests/ValidationTests.cpp`.
+- Do: a block `ValidateGuideway(const City&)` (in `Validation.cpp`'s anonymous
+  namespace) refusing, each with a message naming the index: a segment end or
+  a crossing naming a node or segment that does not exist; a segment shorter
+  than the straight distance between its ends minus 1 mm, or longer than
+  twice it plus 1 m; a platform on a missing segment, beyond its length, or
+  naming a missing station; a line with fewer than two stations, a level
+  other than 0 or 1, an empty cycle, a stop's move or `atMm` out of range,
+  stops out of cycle order, or a move that neither continues into the next
+  (`NextMoves`) nor meets it at a reversal stop on that node; a cycle that
+  does not end where it began.
+- Tests: the save of a new city with one thing broken for each rule is
+  refused with its message; the unbroken save loads.
+- Check: build, ctest.
+
+### - [ ] N4. A timetable over the guideway (new module `timetable`)
+
+- Module: timetable (new: `sim/include/mechapunk/sim/Timetable.hpp`,
+  `sim/src/Timetable.cpp`, `tests/TimetableTests.cpp`). Depends on: N3. Save
+  change: no.
+- Open: `sim/include/mechapunk/sim/Guideway.hpp`, `sim/include/mechapunk/sim/Metro.hpp`
+  (constants, `Leg`, `DriverRun`, `TrainState`), `sim/src/Metro.cpp` (read
+  `RideOnDay`, `TrainOnDay`, `NextStopAt` and `PlanDriverRun` with `rg -n`; they are
+  the behaviour to keep).
+- Do: a class `Timetable` built from `(const Guideway&, const std::vector<TransitLine>&)`:
+  1. Per line, the **run profile**: for each stop of the cycle the minutes
+     from the cycle's start to its arrival and departure. Time on a move is
+     its `lengthMm / 1000 / metersPerMinute`; a platform stop stands
+     `kDwellMinutes`, a reversal stop `kReverseMinutes`, and the first stop's
+     arrival is 0. Add the time between stops in the same order today's
+     constructor does (one division per move, summed), so a grid line's
+     numbers come out as today's to within the crossover's extra 0.16 m.
+  2. Trains: `max(1, ceil(roundTrip / kTargetHeadwayMinutes))` per line, as now;
+     train `t`'s first run starts at `day + kServiceStartMinute + t * headway` and
+     its runs follow back to back until one would start after
+     `kServiceEndMinute`, as today.
+  3. **Runs** for one service day: `struct Run { std::uint32_t train{}; std::vector<double> arrives, departs; };`
+     (one per stop, minutes from the day's start), per line sorted by start.
+     Build them line by line, train by train, run by run; reserve each
+     block's interval (see the design section) in a sorted list per block; a
+     run that would enter a held block holds at its previous stop until the
+     block is clear plus 0.5 minutes, and every later time of that run and of
+     that train's next runs moves by the same amount (a next run never starts
+     before the previous one ended).
+  4. Queries, each the same contract as today's function of the same name in
+     `Metro`: `Ride(line, fromStation, toStation, readyAt)` (the first run whose
+     doors open at `fromStation` at or after `readyAt` and that reaches
+     `toStation` later in the same run; on a **loop line** - a cycle with no
+     reversal stop - the ride may run on into the same train's next run),
+     `TrainAt(line, train, time)` and `NextStopAt` / `PlanDriverRun`. A `Leg`
+     gains `std::uint32_t run{}, fromStop{}, toStop{}` (indices into the line's
+     runs and stops). `TrainState` gains `std::uint32_t move{}` and `double
+     alongMm{}` (where on the cycle a running train's middle is), filled
+     besides today's fields.
+  5. The day's runs repeat every day: queries shift by whole days the way
+     today's `TrainAt` does.
+- Tests: for a generated city of 2000 robots (seed 3), every line's arrivals
+  and departures equal `Metro`'s `upArrives`, `upDeparts`, `downArrives` and
+  `downDeparts` to within 0.01 minute, and a ride between any two stations of
+  a line leaves and arrives within 0.02 minute of `Metro::Ride`; a hand-built Y
+  (two lines sharing a trunk of three segments) never has two trains in one
+  block at once, and the later line's trains hold; a hand-built loop line's
+  ride from its last stop to its second runs on into the next run.
+- Check: build, ctest, `ContextBudget` (module `timetable`: `Guideway.hpp`,
+  `Metro.hpp`, `Timetable.hpp`, `Timetable.cpp`, `TimetableTests.cpp`).
+
+### - [ ] N5. The metro runs on the timetable (metro)
+
+- Module: metro. Depends on: N4. **Changes results** a little (each turn is
+  0.0003 minutes longer, which moves some rounded ticks). Save change: no.
+- Open: `sim/include/mechapunk/sim/Metro.hpp`, `sim/src/Metro.cpp`,
+  `sim/include/mechapunk/sim/Timetable.hpp`, `tests/MetroTests.cpp`.
+- Do:
+  1. `Metro(const City&)` builds a `Timetable` from `city.guideway` and
+     `city.lines` and keeps it; `Ride`, `TrainAt`, `TrainsAt`, `PlanDriverRun`
+     ask it. `MetroLine` keeps its fields, filled from `city.lines`: `stations`
+     as saved, `meters` and `axis` from the stations' nodes while a line is
+     straight (all are, until N7c), the four time arrays from the run
+     profile, so the view and the Metro Authority read them unchanged.
+  2. `Route` goes over lines rather than axes: one ride on any line through
+     both stations, or two rides changing at any station both lines serve,
+     the earliest arrival, ties to the lower line number. `LineOf` and
+     `Crossing` stay for the view (straight lines only) until step N6b.
+  3. Delete the formula code the timetable replaced (`RideOnDay`,
+     `TrainOnDay`, the profile arrays' computation).
+- Tests: the `Metro.*` tests pass (loosen a time comparison by 0.01 minute where
+  one fails by the crossover's length, and say so in the test);
+  `Metro.TheCrewsShiftsLeaveNoTrainWithoutADriver` unchanged.
+- Check: build, ctest, the 40-day headless run (seed 1, 10000 robots): metro
+  rides, late arrivals and wages within 2% of the numbers before; put both in
+  the step's note.
+
+### - [ ] N6a. The view draws the guideway (new module `view-tracks`)
+
+- Module: view-tracks (new: `app/CityTracks.cpp`). Depends on: N5. Save
+  change: no.
+- Open: `app/CityMetro.cpp` (`AddElevatedLines`, `AddTrackSlab`, `AddRails`,
+  `AddSwitchRails`, `AddBumper`, `TrainPoseOf`: `rg -n` each),
+  `app/CityMetroInternal.hpp`, `app/CityStatic.cpp` (`AddStaticModel` only,
+  for how a rotated box is batched), `sim/include/mechapunk/sim/Guideway.hpp`.
+  Declare new members in `app/CityView.hpp` next to the metro ones.
+- Do:
+  1. `void AddStaticBeam(vec3 from, vec3 to, float width, float height, vec3 color)`:
+     one box of the cube mesh from `from` to `to` (centres of its bottom face),
+     turned by the yaw and pitch between them, batched like
+     `AddStaticModel`'s parts.
+  2. `AddGuideway()` replaces the body of `AddElevatedLines` (keep
+     `AddDepot(index, frame)` there): for each segment, samples every 2 m with
+     `sim::PoseAt`; between samples a deck beam 3.6 m wide (one per track;
+     today's deck is 7.2 m for both) 0.7 m deep under the rails, two rail
+     beams at `±kRailGauge / 2`, and a column to the ground every 20 m of
+     segment, skipped within 3 m of a column already placed (tracks of one
+     line share their columns). A bumper box at every node with segments on
+     one side only.
+  3. `TrainPoseOf`: a running train's pose is `PoseAt(move, alongMm)` from the
+     `TrainState` fields of step N4. Depot phases stay as they are.
+  4. Each of the two cars is posed on its own, 6.75 m ahead of and behind the
+     train's middle along the cycle (`PoseOnCycle(guideway, cycle, move,
+     alongMm, offsetMm)`, a helper in `Guideway.cpp` that walks into the next
+     or the previous move when the offset passes a move's end), so the cars
+     follow a curve. `TrainPose` gains `std::array<CarPose, 2> cars` (position
+     and forward of each car's middle, car 0 the one ahead in the direction of
+     travel); `PlaceAboard`, `DoorFor` and `SubmitTrains` use the car's pose.
+- Tests: none without a renderer. Check: build, ctest, `ContextBudget`
+  (module `view-tracks`: `CityView.hpp`, `CityViewInternal.hpp`,
+  `CityMetroInternal.hpp`, `CityTracks.cpp`, `Guideway.hpp`). Not seen in the game:
+  say so in the commit, and name the decks, rails, crossovers and columns as
+  what the user should look at.
+
+### - [ ] N6b. Stations and riders by platform (view-metro)
+
+- Module: view-metro. Depends on: N6a. Save change: no.
+- Open: `app/CityMetro.cpp` (`StairsOf`, `PlatformSpot`, `AddStations`, `DoorFor`,
+  `PlaceAboard`), `app/CityRobots.cpp` (the metro part of `RobotPosition`: lines
+  ~262-365), `sim/include/mechapunk/sim/Guideway.hpp`.
+- Do:
+  1. A station is drawn per platform: centre, along and across from
+     `PoseAt` at the platform's `centerMm` and its `side`; the same boxes as
+     today, rotated with `AddStaticBeam`. Stairs at **both** ends of each
+     platform (task O sends riders to the nearer one); the M sign at the foot
+     of each.
+  2. `StairsOf(platform, end)` and `PlatformSpot(robot, platform)` take a
+     platform index; `Leg`'s `fromStop` and `toStop` name the stops, whose
+     platforms give them. `RobotPosition` uses the end of the platform nearer
+     the street path it walks.
+  3. Nothing in `app/` reads `MetroLine::axis`, `LineOf` or `Crossing` any more,
+     except `FrameOf` for the depots (step N8 ends that). Leave a comment there.
+- Tests: none without a renderer. Check: build, ctest. Not seen in the game.
+
+### - [ ] N7a. Paths for new track along the streets (track-laying)
+
+- Module: track-laying. Depends on: N5. Save change: no.
+- Open: `sim/src/TrackLaying.hpp`, `sim/src/TrackLaying.cpp`,
+  `sim/include/mechapunk/sim/Guideway.hpp`, `sim/include/mechapunk/sim/City.hpp`
+  (`CityNode`, `CityEdge`, `City`), `tests/TrackLayingTests.cpp`.
+- Do: `std::vector<NodeId> PlanTrackPath(const City&, NodeId from, NodeId before, NodeId to, std::uint8_t level)`:
+  the street nodes from `from` (a line's end station) to `to`, leaving `from`
+  away from `before` (the station before it on the line), by Dijkstra over
+  `(node, the node it came from)` on `city.edges`, cost the meters plus 200 per
+  turn, ties by node id. Rules:
+  1. No U-turns. A turn only at a node with no station.
+  2. A block (an edge) is free, or carries track of the other level (track
+     runs above or below it), or carries track of this level, which the new
+     line will share.
+  3. At a node, the path may not run straight across track of this level
+     running across it unless that track turns into the path's own blocks
+     there (a flat crossing of two lines is refused; a junction is fine).
+  Track on a block or through a node is found from the guideway's segments:
+  a straight segment of a level lies over the edge whose two nodes its ends
+  sit beside (within 2 m of the street centre plus `kTrackOffsetMm`).
+  Empty when no path exists.
+- Tests: on a hand-built 4x4 street grid with one row line at level 0, a path
+  at level 0 from its end to a node two blocks south turns once at a node
+  without a station; a path at level 0 that would cross a column line of
+  level 0 straight is refused and goes round, while at level 1 it crosses;
+  a turn at a station node is never taken.
+- Check: build, ctest.
+
+### - [ ] N7b. Lay track along a path, curves and junctions included (track-laying)
+
+- Module: track-laying. Depends on: N7a. Save change: no (the function is not
+  called by the game yet).
+- Open: as N7a.
+- Do: `void ExtendLine(City&, std::uint32_t line, bool atEnd, const std::vector<NodeId>& path, std::uint32_t station)`:
+  1. Remove the line's tail, crossovers and bumpers at that end, and the
+     moves of that turn from its cycle (nodes and segments no other line's
+     cycle uses are erased; indices of later segments and nodes are renumbered
+     everywhere, platforms, crossings and cycles included: write one
+     `EraseSegments(Guideway&, std::vector<TransitLine>&, ...)` helper and test it).
+  2. Lay both tracks block by block along the path at the line's level: a
+     straight segment per block; at each turning node a `QuarterArc` for each
+     track (radius as the design section says), with the straight segments
+     shortened to its tangent points. Where a block already carries this
+     level's track, use it: split the existing segment at the junction
+     point if no node is there (`SplitSegment`, renumbering as in 1), and
+     attach the new segments to the right sides.
+  3. Platforms of the new station on both tracks, on the segments ending at
+     its node; a new tail beyond it, as in N2a.
+  4. The cycle: the up moves of the new track, the new far turn, the down
+     moves back, in place of the old turn; stops for the new platforms; the
+     station appended to (or put in front of) `stations`.
+  5. `TrackCrossing`s: for each new segment and each other segment of the
+     same level (deck heights within 3 m) that is not attached to it at a
+     node, sample both every 2 m; any two samples closer than 1.5 m make
+     them a crossing.
+  6. `std::uint32_t OpenLine(City&, NodeId first, const std::vector<NodeId>& path, std::uint32_t firstStation, std::uint32_t lastStation, std::uint8_t level)`:
+     a new line laid the same way, both tails included.
+- Tests: extending a straight line round a corner gives a cycle that
+  validates (call the N3 checks through `World::FromState` on a state built
+  around it, or expose `ValidateGuideway` for tests); a branch that shares a
+  block gets a split segment and a junction, and the `Timetable` built on it
+  holds the second line's trains; a laid curve's segments have the curve speed.
+- Check: build, ctest, `ContextBudget` (split `TrackLaying.cpp` by topic if it
+  passes 10k tokens: grid laying, paths, extension).
+
+### - [ ] N7c. A growing town lays track round its streets (metro)
+
+- Module: metro (`TransitGrowth.cpp`), with the Metro Authority's depot rule.
+  Depends on: N6b, N7b. **Changes results.** Save change: no.
+- Open: `sim/src/TransitGrowth.cpp`, `sim/src/TrackLaying.hpp`,
+  `sim/src/MetroAuthority.cpp` (where it uses `OnLineStreet`),
+  `sim/src/Metro.cpp` (`OnLineStreet`, `LineDepots`), `tests/TransitGrowthTests.cpp`,
+  the settings files.
+- Do:
+  1. `ReviewTransit` may open a station at any node in reach (drop
+     `sharesLine`), scoring nodes as now.
+  2. Then it connects it: for every end of every line (lines in order, the
+     last end before the first), `PlanTrackPath` at the line's level; the
+     shortest path in meters wins and `ExtendLine` lays it. When no line can
+     reach it and there are at least two stations, `OpenLine` from the
+     nearest station by street at level 0, else at level 1, else the station
+     waits unconnected and the next night tries again. The first two stations
+     of a town open a line between them.
+  3. City Hall pays `metro.trackCostPerBlock` (new setting, 500, range 0 to
+     100000) for every block laid, the way it pays for stations; it lays
+     nothing it cannot pay for. Settings recipe: **save change** for the new
+     setting.
+  4. `OnLineStreet(city, line, node)` becomes "the node is on a block or a
+     turn the line's cycle runs over", read from the cycle's segments, so the
+     Metro Authority's depot rule needs no axis. `MetroLine::axis` is gone;
+     the view's `FrameOf` uses the line's first platform's pose (N6b left it).
+- Tests: a seed town grown 60 days opens a station off every existing row
+  and column and its line turns a corner; the money adds up
+  (`TransitGrowth.TheMoneyAddsUpAndTrainsCarryRobots`); every saved state of
+  the run validates.
+- Check: build, ctest, a 60-day town run (`--town --days 60 --quiet`): stations,
+  lines and track blocks in the note.
+
+### - [ ] N8. Depot track in the simulation (track-laying, then view-metro)
+
+- Module: track-laying, then view-metro as a second commit. Depends on: N7c.
+  **Save change: yes** (`TransitLine` gains `depot` and `fromDepot`).
+- Open: `app/CityDepots.cpp` (how the view lays the curve into the shed today:
+  `FindDepot`, `DepotCurvePoint`, `DepotWay`), `sim/src/TrackLaying.cpp`,
+  `sim/src/MetroAuthority.cpp`, `sim/include/mechapunk/sim/Guideway.hpp`; then
+  `app/CityMetro.cpp` (`TrainPoseOf`).
+- Do:
+  1. `TransitLine` gains `EntityId depot;` and `std::vector<TrackMove> fromDepot;`
+     (the moves from the shed's siding to the first stop's platform). When
+     the Metro Authority raises a depot (or generation places one), the
+     track-laying code lays the spur the view draws today - a junction off
+     the up track, a curve up onto the shed's deck, one siding per train -
+     and fills both fields. `LineDepots` reads `depot`.
+  2. `TrainState`'s depot phases carry `move` and `alongMm` on `fromDepot`, at
+     the same `kDepotMinutes`; the timetable reserves the spur's blocks.
+  3. The view draws the spur from the guideway and stops drawing its own
+     curve; `DepotWay` becomes `PoseAt` along `fromDepot`. The shed stays as is.
+- Tests: a town with a depot has a spur that validates and trains that leave
+  by it; `MetroAuthority.*` pass.
+- Check: build, ctest, new fixture.
+
+### - [ ] N9. Lines in the inspector (new module `line-lists`, then inspector)
+
+- Module: line-lists (new: `app/LineLists.hpp`, `app/LineLists.cpp`,
+  `tests/LineListsTests.cpp` in `mechapunk_layout`), then inspector. Depends on:
+  N7c. Save change: no.
+- Open: `app/OrganizationLists.hpp`, `app/OrganizationLists.cpp` and
+  `tests/OrganizationListsTests.cpp` (the pattern), then `app/Inspector.cpp`,
+  `app/Links.hpp`, `app/Links.cpp`, `app/InspectorInternal.hpp`.
+- Do (guide section 9): a line page - its stations in order (links), level,
+  length in km, curves, shared blocks and with which lines, trains, round
+  trip and headway, its depot (link) - and a station page listing its
+  platforms and lines; `LineLink` and `StationLink`; the robot page's "riding"
+  line names become links. The rows come from plain functions in
+  `LineLists`, tested on a frame of a generated city, never skipping.
+- Check: build, ctest. Not seen in the game.
+
+## Done when
+
+- [ ] N0-N9 are ticked, a town's metro turns corners and shares track, the
+      timetable keeps trains apart, every line can be inspected, and the
+      guide's table marks N done.
