@@ -530,7 +530,7 @@ void World::ConsiderCrime(Robot& first, Robot& second,
             ChangeBond(first, second.id, -30);
             ChangeBond(second, first.id, -30);
 
-            // Fight at 1%: both gain wear 20.
+            // Fight at 1%: both gain wear (crime.fightWear).
             if (state_.random.UniformInt(1, 100) <= 1) {
                 ++state_.today.fights;
                 Emit({.tick = state_.tick,
@@ -539,8 +539,9 @@ void World::ConsiderCrime(Robot& first, Robot& second,
                       .room = first.location,
                       .otherRobot = second.id});
 
-                first.wear += 20;
-                second.wear += 20;
+                const auto fightWear = static_cast<std::int32_t>(state_.settings.crime.fightWear);
+                first.wear += fightWear;
+                second.wear += fightWear;
                 // The wear a fight adds caps the head and the torso of both
                 // fighters (task L, step L3).
                 CapBody(first);
@@ -548,8 +549,14 @@ void World::ConsiderCrime(Robot& first, Robot& second,
                 // B4 said a fight also costs condition. B7 thought Robot has
                 // no condition field: it lives in Robot.needs.condition, on
                 // the 0..1000 needs scale, so a fight cuts it by 100.
-                first.needs.condition = std::max(0, first.needs.condition - 100);
-                second.needs.condition = std::max(0, second.needs.condition - 100);
+                const auto conditionLoss =
+                    static_cast<std::int32_t>(state_.settings.crime.fightConditionLoss);
+                first.needs.condition = std::max(0, first.needs.condition - conditionLoss);
+                second.needs.condition = std::max(0, second.needs.condition - conditionLoss);
+                // And one part of each body takes a blow (task L, step L6).
+                const auto blow = static_cast<std::int32_t>(state_.settings.crime.fightPartDamage);
+                HurtBody(first, blow, state_.tick);
+                HurtBody(second, blow, state_.tick);
             }
         }
     }

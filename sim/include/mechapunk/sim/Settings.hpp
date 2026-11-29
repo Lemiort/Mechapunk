@@ -30,6 +30,15 @@ struct CrimeSettings {
     // shift in the room turns such an attempt into an arrest (B5).
     std::int64_t robberyPercent{3};
 
+    // L6: what a fight between rival gang members costs each fighter: lasting
+    // wear, condition of the upkeep need (the one repair shops restore), and
+    // condition of one body part.
+    std::int64_t fightWear{20};
+
+    std::int64_t fightConditionLoss{100};
+
+    std::int64_t fightPartDamage{150};
+
     // B14b: percent of a member's outings that hang round a gang. Members used to
     // pick their outing out of the city's ~484 venues as if they were not in a
     // gang, so two rival members shared a room barely at all and the 1% fight roll
@@ -653,6 +662,10 @@ struct BodySettings {
     std::int64_t handWearPerShift{2};
 
     std::int64_t dominantHandPercent{70};
+
+    // Condition a dodgy part from the black market takes from one part of
+    // the body, besides the wear it causes (step L6).
+    std::int64_t badPartDamage{100};
 
     bool operator==(const BodySettings&) const = default;
 };

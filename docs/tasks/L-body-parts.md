@@ -424,7 +424,16 @@ and `MendBody` use `max(0, kMaxWear - wear)` and are safe with it.
 - Tests: after 10 shifts the dominant hand has lost more than the other.
 - Check: build, ctest, seed 7 byte-identical except the new keys.
 
-### - [ ] L6. Fights and bad parts hurt one part (gangs, then world)
+### - [x] L6. Fights and bad parts hurt one part (gangs, then world)
+
+- Done 2026-11-29 in one commit (both modules; save version 45, game 0.45.0):
+  `HurtBody` in `Body.cpp`, the `crime.fight*` settings, `body.badPartDamage`.
+  **The log is not byte-identical, contrary to the draft below:** an injury
+  takes a basic part below its cap, and a head or torso at 0 scraps the robot
+  at midnight, which is the rule working (it was the draft that was wrong).
+  So the head and the torso are now only *at most* `kMaxWear - wear`, and
+  `LifeCycle.TheBasicPartsFollowTheWearBothWays` runs with injuries off.
+  `YoungCity` in `WorldTests.cpp` also resets the body of its robots.
 
 - Module: gangs, then world (the black market's bad part, in `Arrive`) as a
   second commit. Depends on: L1, L3. Save change: settings only.

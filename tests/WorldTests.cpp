@@ -36,6 +36,10 @@ sim::World YoungCity(const sim::WorldParams& params) {
     for (sim::Robot& robot : state.robots) {
         robot.age = 0;
         robot.wear = 0;
+        // A new body: generation capped the head and the torso to the wear
+        // this robot had before it was made young, and an injury (task L,
+        // step L6) could destroy a part that low and scrap the robot.
+        robot.body = sim::Body{.dominantHand = robot.body.dominantHand};
     }
     auto world = sim::World::FromState(std::move(state));
     EXPECT_TRUE(world.has_value()) << world.error();

@@ -23,6 +23,9 @@ struct Entry {
 
 const std::array kEntries{
     MECHAPUNK_SETTING(crime, robberyPercent, 0, 100),
+    MECHAPUNK_SETTING(crime, fightWear, 0, 1000),
+    MECHAPUNK_SETTING(crime, fightConditionLoss, 0, 1000),
+    MECHAPUNK_SETTING(crime, fightPartDamage, 0, 1000),
     MECHAPUNK_SETTING(crime, gangOutingPercent, 0, 100),
     MECHAPUNK_SETTING(crime, turfReachMeters, 0, 100000),
     MECHAPUNK_SETTING(crime, patrolReachMinutes, 0, 1440),
@@ -192,6 +195,7 @@ const std::array kEntries{
     MECHAPUNK_SETTING(body, legWearPerHundredMinutes, 0, 1000),
     MECHAPUNK_SETTING(body, handWearPerShift, 0, 1000),
     MECHAPUNK_SETTING(body, dominantHandPercent, 0, 100),
+    MECHAPUNK_SETTING(body, badPartDamage, 0, 1000),
     MECHAPUNK_SETTING(venues, priceStep, 0, 1000),
     MECHAPUNK_SETTING(venues, minPricePercent, 0, 500),
     MECHAPUNK_SETTING(venues, maxPricePercent, 0, 3000),

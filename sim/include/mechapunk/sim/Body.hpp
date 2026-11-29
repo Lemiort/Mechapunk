@@ -57,4 +57,11 @@ void CapBody(Robot& robot) noexcept;
 // step L12's rule and gives nothing back here.
 void MendBody(Robot& robot, std::int32_t wearTaken) noexcept;
 
+// An injury: takes `amount` condition from one part of the body, never below
+// 0. The part is picked by `(robot.id + tick) % 5`, not drawn, so the
+// simulation's random stream does not move. A lost part has nothing to hurt.
+// A head or a torso hurt down to 0 is destroyed and the robot is scrapped at
+// the next midnight (step L3b).
+void HurtBody(Robot& robot, std::int32_t amount, std::uint64_t tick) noexcept;
+
 }  // namespace mechapunk::sim

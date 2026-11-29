@@ -1,7 +1,7 @@
 {
    "format": "mechapunk-save",
-   "version": 44,
-   "gameVersion": "0.44.0",
+   "version": 45,
+   "gameVersion": "0.45.0",
    "world": {
       "tick": 28370,
       "seed": 33,
@@ -4684,7 +4684,7 @@
                      "lost": false
                   },
                   {
-                     "condition": 994,
+                     "condition": 894,
                      "lost": false
                   }
                ],
@@ -5226,7 +5226,7 @@
                      "lost": false
                   },
                   {
-                     "condition": 974,
+                     "condition": 874,
                      "lost": false
                   },
                   {
@@ -5922,7 +5922,7 @@
                      "lost": false
                   },
                   {
-                     "condition": 997,
+                     "condition": 897,
                      "lost": false
                   }
                ],
@@ -6090,7 +6090,7 @@
                      "lost": false
                   },
                   {
-                     "condition": 974,
+                     "condition": 874,
                      "lost": false
                   },
                   {
@@ -7708,7 +7708,7 @@
                      "lost": false
                   },
                   {
-                     "condition": 972,
+                     "condition": 872,
                      "lost": false
                   },
                   {
@@ -7872,7 +7872,7 @@
                      "lost": false
                   },
                   {
-                     "condition": 1000,
+                     "condition": 900,
                      "lost": false
                   },
                   {
@@ -8052,7 +8052,7 @@
                      "lost": false
                   },
                   {
-                     "condition": 876,
+                     "condition": 796,
                      "lost": false
                   },
                   {
@@ -8782,7 +8782,7 @@
             "body": {
                "parts": [
                   {
-                     "condition": 562,
+                     "condition": 534,
                      "lost": false
                   },
                   {
@@ -8790,7 +8790,7 @@
                      "lost": false
                   },
                   {
-                     "condition": 1000,
+                     "condition": 900,
                      "lost": false
                   },
                   {
@@ -9495,11 +9495,11 @@
                      "lost": false
                   },
                   {
-                     "condition": 723,
+                     "condition": 643,
                      "lost": false
                   },
                   {
-                     "condition": 974,
+                     "condition": 874,
                      "lost": false
                   },
                   {
@@ -10223,7 +10223,7 @@
                      "lost": false
                   },
                   {
-                     "condition": 241,
+                     "condition": 161,
                      "lost": false
                   },
                   {
@@ -10744,7 +10744,7 @@
                      "lost": false
                   },
                   {
-                     "condition": 996,
+                     "condition": 896,
                      "lost": false
                   }
                ],
@@ -10956,7 +10956,7 @@
                      "lost": false
                   },
                   {
-                     "condition": 996,
+                     "condition": 896,
                      "lost": false
                   }
                ],
@@ -11846,7 +11846,7 @@
             "body": {
                "parts": [
                   {
-                     "condition": 662,
+                     "condition": 588,
                      "lost": false
                   },
                   {
@@ -12022,7 +12022,7 @@
                      "lost": false
                   },
                   {
-                     "condition": 974,
+                     "condition": 874,
                      "lost": false
                   },
                   {
@@ -12232,7 +12232,7 @@
                      "lost": false
                   },
                   {
-                     "condition": 997,
+                     "condition": 897,
                      "lost": false
                   }
                ],
@@ -13092,11 +13092,11 @@
                      "lost": false
                   },
                   {
-                     "condition": 1000,
+                     "condition": 900,
                      "lost": false
                   },
                   {
-                     "condition": 974,
+                     "condition": 774,
                      "lost": false
                   },
                   {
@@ -13462,7 +13462,7 @@
                      "lost": false
                   },
                   {
-                     "condition": 1000,
+                     "condition": 900,
                      "lost": false
                   },
                   {
@@ -14480,7 +14480,7 @@
                      "lost": false
                   },
                   {
-                     "condition": 1000,
+                     "condition": 900,
                      "lost": false
                   },
                   {
@@ -18236,7 +18236,7 @@
                      "lost": false
                   },
                   {
-                     "condition": 974,
+                     "condition": 874,
                      "lost": false
                   },
                   {
@@ -19490,7 +19490,7 @@
                      "lost": false
                   },
                   {
-                     "condition": 390,
+                     "condition": 260,
                      "lost": false
                   },
                   {
@@ -21394,7 +21394,7 @@
                      "lost": false
                   },
                   {
-                     "condition": 974,
+                     "condition": 874,
                      "lost": false
                   },
                   {
@@ -22052,6 +22052,9 @@
       "settings": {
          "crime": {
             "robberyPercent": 3,
+            "fightWear": 20,
+            "fightConditionLoss": 100,
+            "fightPartDamage": 150,
             "gangOutingPercent": 50,
             "turfReachMeters": 40,
             "patrolReachMinutes": 10,
@@ -22257,7 +22260,8 @@
          "body": {
             "legWearPerHundredMinutes": 1,
             "handWearPerShift": 2,
-            "dominantHandPercent": 70
+            "dominantHandPercent": 70,
+            "badPartDamage": 100
          }
       },
       "economy": {

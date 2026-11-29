@@ -218,7 +218,7 @@ TEST(Save, MigrationsRunInOrderAndReportGaps) {
 // tests/fixtures/saves/README.md).
 TEST(Save, CurrentVersionFixtureLoadsAndRoundTrips) {
     const std::filesystem::path path =
-        kFixtureDirectory / "saves" / "v44-city.json";
+        kFixtureDirectory / "saves" / "v45-city.json";
     const std::string fixture = ReadText(path);
     ASSERT_FALSE(fixture.empty()) << "missing " << path.string();
 
@@ -396,8 +396,10 @@ TEST(Save, CurrentVersionFixtureLoadsAndRoundTrips) {
                 std::max<std::int32_t>(0, sim::kMaxWear - robot.wear);
             const std::int32_t head =
                 sim::Part(robot.body, sim::BodyPart::Head).condition;
-            EXPECT_EQ(head, cap) << robot.name;
-            EXPECT_EQ(sim::Part(robot.body, sim::BodyPart::Torso).condition, cap)
+            // Never above the cap; an injury (step L6) can leave a basic part
+            // below it, so it is no longer exactly the cap.
+            EXPECT_LE(head, cap) << robot.name;
+            EXPECT_LE(sim::Part(robot.body, sim::BodyPart::Torso).condition, cap)
                 << robot.name;
             EXPECT_GE(head, 0);
             EXPECT_LE(head, 1000);

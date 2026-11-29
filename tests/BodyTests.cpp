@@ -223,7 +223,11 @@ TEST(Body, WalkingWearsTheLegs) {
 // town at work, every robot with a job has lost more in its dominant hand than
 // in the other, and robots without a job lost nothing.
 TEST(Body, WorkWearsTheDominantHandMore) {
-    sim::World city = sim::World::Generate({.seed = 5, .robots = 200});
+    // Injuries (fights, dodgy parts) hurt a hand too, so they are off here.
+    sim::SimSettings settings;
+    settings.body.badPartDamage = 0;
+    settings.crime.fightPartDamage = 0;
+    sim::World city = sim::World::Generate({.seed = 5, .robots = 200, .settings = settings});
     city.RunFor(10 * 1440);
     std::size_t workers = 0;
     for (const sim::Robot& robot : city.State().robots) {
@@ -237,4 +241,57 @@ TEST(Body, WorkWearsTheDominantHandMore) {
         }
     }
     EXPECT_GT(workers, 20U) << "nobody finished a shift in ten nights";
+}
+
+// An injury takes condition from the one part `(id + tick) % 5` names, never
+// below 0, and a lost part has nothing to hurt (step L6).
+TEST(Body, HurtBodyHurtsOnePartPickedWithoutADraw) {
+    sim::Robot robot;
+    robot.id = sim::EntityId{7};
+    // 7 + 3 = 10, so the head (part 0) takes the blow.
+    sim::HurtBody(robot, 150, 3);
+    EXPECT_EQ(Condition(robot, sim::BodyPart::Head), 850);
+    for (const sim::BodyPart part : {sim::BodyPart::Torso, sim::BodyPart::LeftHand,
+                                     sim::BodyPart::RightHand, sim::BodyPart::Legs}) {
+        EXPECT_EQ(Condition(robot, part), 1000);
+    }
+    // 7 + 7 = 14: the legs, which cannot fall below 0.
+    sim::HurtBody(robot, 5000, 7);
+    EXPECT_EQ(Condition(robot, sim::BodyPart::Legs), 0);
+    // 7 + 5 = 12: the left hand is lost, so there is nothing to hurt.
+    sim::Part(robot.body, sim::BodyPart::RightHand).lost = true;
+    sim::Part(robot.body, sim::BodyPart::RightHand).condition = 0;
+    sim::HurtBody(robot, 100, 6);  // 13: the right hand (part 3), lost.
+    EXPECT_EQ(Condition(robot, sim::BodyPart::RightHand), 0);
+    EXPECT_TRUE(sim::Part(robot.body, sim::BodyPart::RightHand).lost);
+}
+
+// A fight hurts one part of each fighter (step L6). With everything else that
+// wears a body switched off and a blow that destroys a part, a town with
+// fights has robots whose hands or legs are gone to 0; one without wears
+// nothing at all.
+TEST(Body, FightsHurtOnePartOfEachFighter) {
+    sim::SimSettings settings;
+    settings.body.legWearPerHundredMinutes = 0;
+    settings.body.handWearPerShift = 0;
+    settings.body.badPartDamage = 0;
+    settings.crime.fightPartDamage = 1000;
+    settings.crime.fightWear = 0;
+    sim::World world = sim::World::Generate({.seed = 1, .robots = 6000, .settings = settings});
+    for (sim::Tick minute = 0; minute < 40 * sim::kMinutesPerDay; ++minute) {
+        world.Step();
+    }
+    std::uint64_t fights = 0;
+    for (const sim::DailyStats& day : world.State().history) {
+        fights += day.counted.fights;
+    }
+    ASSERT_GE(fights, 20U);
+    std::size_t hurt = 0;
+    for (const sim::Robot& robot : world.State().robots) {
+        for (const sim::BodyPart part : {sim::BodyPart::LeftHand, sim::BodyPart::RightHand,
+                                         sim::BodyPart::Legs}) {
+            hurt += Condition(robot, part) < 1000 ? 1 : 0;
+        }
+    }
+    EXPECT_GT(hurt, 0U);
 }

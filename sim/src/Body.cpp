@@ -53,4 +53,11 @@ void MendBody(Robot& robot, std::int32_t wearTaken) noexcept {
     }
 }
 
+void HurtBody(Robot& robot, std::int32_t amount, std::uint64_t tick) noexcept {
+    PartState& part = Part(robot.body, static_cast<BodyPart>((robot.id.value + tick) % 5));
+    if (!part.lost) {
+        part.condition = std::max<std::int32_t>(0, part.condition - amount);
+    }
+}
+
 }  // namespace mechapunk::sim

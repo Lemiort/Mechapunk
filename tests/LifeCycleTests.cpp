@@ -216,7 +216,12 @@ TEST(LifeCycle, WornOutRobotsAreScrappedAndReplaced) {
 // parts instead of on the wear number and needs this to land on the same night
 // (task L, step L3a).
 TEST(LifeCycle, TheBasicPartsFollowTheWearBothWays) {
-    sim::World world = sim::World::Generate({.seed = 9, .robots = 300});
+    // Injuries (fights, dodgy parts) hurt a basic part below its cap and are
+    // off here: this test is about wear alone.
+    sim::SimSettings settings;
+    settings.body.badPartDamage = 0;
+    settings.crime.fightPartDamage = 0;
+    sim::World world = sim::World::Generate({.seed = 9, .robots = 300, .settings = settings});
     for (int nights = 0; nights < 4; ++nights) {
         world.RunFor(10 * sim::kMinutesPerDay);
         EXPECT_TRUE(sim::ValidateWorldState(world.State()));
