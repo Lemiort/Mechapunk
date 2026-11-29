@@ -667,6 +667,17 @@ struct BodySettings {
     // the body, besides the wear it causes (step L6).
     std::int64_t badPartDamage{100};
 
+    // Legs at or above this condition walk at full speed; between it and the
+    // broken condition walks take up to three times as long. At or below the
+    // broken condition a robot can only go by metro (and a walk of more than
+    // ten minutes is out of the question), and with legs lost it crawls, a
+    // walk taking this many percent of the minutes (steps L7 and L8).
+    std::int64_t slowLegsCondition{500};
+
+    std::int64_t brokenLegsCondition{100};
+
+    std::int64_t crawlFactor{500};
+
     bool operator==(const BodySettings&) const = default;
 };
 

@@ -325,6 +325,11 @@ public:
     // Minutes door to door between two rooms, the fastest way.
     [[nodiscard]] std::uint32_t TravelMinutes(EntityId fromRoom,
                                               EntityId toRoom);
+    // The same for this robot's legs (step L7): the minutes spent walking are
+    // scaled by `WalkFactorPercent`, those underground are not, and a robot
+    // with broken legs gets `kCannotTravel` for a walk of more than ten minutes.
+    [[nodiscard]] std::uint32_t TravelMinutesFor(const Robot& robot, EntityId fromRoom,
+                                                 EntityId toRoom);
 
     // Receives every event produced by later steps.
     void SetEventSink(EventSink sink) { sink_ = std::move(sink); }

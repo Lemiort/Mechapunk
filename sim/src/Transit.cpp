@@ -110,4 +110,21 @@ std::uint32_t World::TravelMinutes(EntityId fromRoom, EntityId toRoom) {
     return PlanTrip(fromRoom, toRoom).minutes;
 }
 
+std::uint32_t World::TravelMinutesFor(const Robot& robot, EntityId fromRoom, EntityId toRoom) {
+    const Trip trip = PlanTrip(fromRoom, toRoom);
+    const BodySettings& settings = state_.settings.body;
+    const std::uint32_t factor = WalkFactorPercent(robot.body, settings);
+    // Walking is all of the trip but the minutes underground.
+    const std::uint32_t walking = trip.minutes - trip.minutesUnderground;
+    const PartState& legs = Part(robot.body, BodyPart::Legs);
+    constexpr std::uint32_t kLongestBrokenWalk = 10;
+    if (!trip.metro && !legs.lost && legs.condition <= settings.brokenLegsCondition &&
+        walking > kLongestBrokenWalk) {
+        return kCannotTravel;
+    }
+    return static_cast<std::uint32_t>(
+               (static_cast<std::uint64_t>(walking) * factor + 99) / 100) +
+           trip.minutesUnderground;
+}
+
 }  // namespace mechapunk::sim

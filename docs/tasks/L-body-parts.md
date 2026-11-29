@@ -449,7 +449,11 @@ and `MendBody` use `max(0, kMaxWear - wear)` and are safe with it.
 - Tests: a fight hurts one part of each fighter; a bad part hurts one part.
 - Check: build, ctest, seed 7 byte-identical except the new keys.
 
-### - [ ] L7. One trip time for a body (metro)
+### - [x] L7. One trip time for a body (metro)
+
+- Done 2026-11-29 (save version 46, game 0.46.0). `WalkFactorPercent` takes the
+  `BodySettings` as a second argument, because settings are never global;
+  `kCannotTravel` lives in `Body.hpp`. The walking minutes are rounded up.
 
 - Module: metro (`Transit.cpp`). Depends on: L1. Save change: settings only.
 - Open: `sim/src/Transit.cpp`, `sim/include/mechapunk/sim/Body.hpp`.

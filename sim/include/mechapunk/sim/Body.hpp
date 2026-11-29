@@ -13,6 +13,7 @@ namespace mechapunk::sim {
 
 // The robot itself; `CapBody` needs it and World.hpp defines it.
 struct Robot;
+struct BodySettings;
 
 enum class BodyPart : std::uint8_t { Head, Torso, LeftHand, RightHand, Legs };
 
@@ -63,5 +64,14 @@ void MendBody(Robot& robot, std::int32_t wearTaken) noexcept;
 // A head or a torso hurt down to 0 is destroyed and the robot is scrapped at
 // the next midnight (step L3b).
 void HurtBody(Robot& robot, std::int32_t amount, std::uint64_t tick) noexcept;
+
+// What a walk costs for these legs, in percent of the minutes a healthy robot
+// needs: 100 at or above `body.slowLegsCondition`, rising linearly to 300 at
+// `body.brokenLegsCondition`, and `body.crawlFactor` when the legs are lost
+// (step L7).
+[[nodiscard]] std::uint32_t WalkFactorPercent(const Body& body, const BodySettings& settings) noexcept;
+
+// What `World::TravelMinutesFor` returns for a trip the robot cannot make.
+inline constexpr std::uint32_t kCannotTravel = UINT32_MAX;
 
 }  // namespace mechapunk::sim

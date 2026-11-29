@@ -6,6 +6,7 @@
 #include <set>
 #include <utility>
 
+#include "mechapunk/sim/Body.hpp"
 #include "mechapunk/sim/GameTime.hpp"
 #include "mechapunk/sim/World.hpp"
 
@@ -122,4 +123,58 @@ TEST(Transit, RidersPayAndBrokeRobotsWalk) {
     EXPECT_GT(paidRides, 0U);
     EXPECT_EQ(brokeRides, 0U);
     EXPECT_TRUE(sim::ValidateWorldState(world.State()));
+}
+
+// One trip time for a body (task L, step L7): healthy legs get today's
+// minutes, slow legs stretch the minutes spent walking but not the ones
+// underground, broken legs cannot walk far, and a robot with no legs crawls.
+TEST(Transit, TravelMinutesForFollowTheLegs) {
+    sim::World world = sim::World::Generate({.seed = 3, .robots = 300});
+    const sim::BodySettings& settings = world.State().settings.body;
+    bool walkedFar = false;
+    bool rode = false;
+    for (const sim::Robot& original : world.State().robots) {
+        if (!original.workspace.IsValid()) {
+            continue;
+        }
+        const sim::Trip trip = world.PlanTrip(original.apartment, original.workspace);
+        const std::uint32_t walking = trip.minutes - trip.minutesUnderground;
+        sim::Robot robot = original;
+        EXPECT_EQ(world.TravelMinutesFor(robot, robot.apartment, robot.workspace), trip.minutes);
+
+        sim::Part(robot.body, sim::BodyPart::Legs).condition =
+            static_cast<std::int32_t>(settings.brokenLegsCondition);
+        const std::uint32_t broken =
+            world.TravelMinutesFor(robot, robot.apartment, robot.workspace);
+        if (trip.metro) {
+            rode = true;
+            EXPECT_EQ(broken, 3 * walking + trip.minutesUnderground);
+        } else if (walking > 10) {
+            walkedFar = true;
+            EXPECT_EQ(broken, sim::kCannotTravel);
+        }
+
+        sim::Part(robot.body, sim::BodyPart::Legs).lost = true;
+        sim::Part(robot.body, sim::BodyPart::Legs).condition = 0;
+        EXPECT_EQ(world.TravelMinutesFor(robot, robot.apartment, robot.workspace),
+                  (walking * 5) + trip.minutesUnderground);
+    }
+    EXPECT_TRUE(walkedFar);
+    EXPECT_TRUE(rode);
+}
+
+TEST(Transit, WalkFactorRisesLinearlyBetweenSlowAndBroken) {
+    sim::BodySettings settings;
+    sim::Body body;
+    EXPECT_EQ(sim::WalkFactorPercent(body, settings), 100U);
+    sim::Part(body, sim::BodyPart::Legs).condition = 500;
+    EXPECT_EQ(sim::WalkFactorPercent(body, settings), 100U);
+    sim::Part(body, sim::BodyPart::Legs).condition = 300;
+    EXPECT_EQ(sim::WalkFactorPercent(body, settings), 200U);
+    sim::Part(body, sim::BodyPart::Legs).condition = 100;
+    EXPECT_EQ(sim::WalkFactorPercent(body, settings), 300U);
+    sim::Part(body, sim::BodyPart::Legs).condition = 0;
+    EXPECT_EQ(sim::WalkFactorPercent(body, settings), 300U);
+    sim::Part(body, sim::BodyPart::Legs).lost = true;
+    EXPECT_EQ(sim::WalkFactorPercent(body, settings), 500U);
 }

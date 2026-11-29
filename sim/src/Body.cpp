@@ -60,4 +60,20 @@ void HurtBody(Robot& robot, std::int32_t amount, std::uint64_t tick) noexcept {
     }
 }
 
+std::uint32_t WalkFactorPercent(const Body& body, const BodySettings& settings) noexcept {
+    const PartState& legs = Part(body, BodyPart::Legs);
+    if (legs.lost) {
+        return static_cast<std::uint32_t>(settings.crawlFactor);
+    }
+    const std::int64_t slow = settings.slowLegsCondition;
+    const std::int64_t broken = settings.brokenLegsCondition;
+    if (legs.condition >= slow) {
+        return 100;
+    }
+    if (legs.condition <= broken || slow <= broken) {
+        return 300;
+    }
+    return static_cast<std::uint32_t>(100 + 200 * (slow - legs.condition) / (slow - broken));
+}
+
 }  // namespace mechapunk::sim

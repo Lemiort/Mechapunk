@@ -1,7 +1,7 @@
 {
    "format": "mechapunk-save",
-   "version": 45,
-   "gameVersion": "0.45.0",
+   "version": 46,
+   "gameVersion": "0.46.0",
    "world": {
       "tick": 28370,
       "seed": 33,
@@ -22261,7 +22261,10 @@
             "legWearPerHundredMinutes": 1,
             "handWearPerShift": 2,
             "dominantHandPercent": 70,
-            "badPartDamage": 100
+            "badPartDamage": 100,
+            "slowLegsCondition": 500,
+            "brokenLegsCondition": 100,
+            "crawlFactor": 500
          }
       },
       "economy": {
