@@ -14,7 +14,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 
 | Module | Tokens | Files |
 |---|---:|---|
-| world | 23k | `World.hpp`, `WorldInternal.hpp`, `World.cpp`, `Behaviour.cpp`, `Residents.cpp`, `WorldTests.cpp` |
+| world | 24k | `World.hpp`, `WorldInternal.hpp`, `World.cpp`, `Behaviour.cpp`, `Residents.cpp`, `WorldTests.cpp` |
 | officer-patrols | 16k | `World.hpp`, `WorldInternal.hpp`, `BehaviourPatrols.cpp`, `WorldTests.cpp` |
 | generation | 21k | `World.hpp`, `WorldInternal.hpp`, `Generation.cpp`, `City.hpp`, `City.cpp`, `Names.hpp`, `CityTests.cpp` |
 | city-buildings | 9k | `City.hpp`, `CityInternal.hpp`, `CityBuildings.cpp`, `CityTests.cpp` |
@@ -28,10 +28,11 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | property | 24k | `World.hpp`, `Economy.hpp`, `EconomyInternal.hpp`, `Founding.cpp`, `Banks.cpp`, `Corporations.cpp`, `Property.cpp`, `HousingTests.cpp`, `BanksTests.cpp` |
 | units | 15k | `World.hpp`, `Economy.hpp`, `EconomyInternal.hpp`, `Units.cpp`, `VenueTests.cpp` |
 | statistics | 22k | `Economy.hpp`, `EconomyInternal.hpp`, `EconomyStatistics.cpp`, `Statistics.hpp`, `StatisticsInternal.hpp`, `Statistics.cpp`, `StatisticsChronicle.cpp`, `StatisticsConstruction.cpp` |
-| careers | 24k | `World.hpp`, `Careers.hpp`, `Construction.hpp`, `Careers.cpp`, `Venues.hpp`, `Venues.cpp`, `CareersTests.cpp` |
+| careers | 22k | `World.hpp`, `Careers.hpp`, `Construction.hpp`, `Careers.cpp`, `Venues.hpp`, `Venues.cpp`, `CareersTests.cpp` |
+| careers-homes | 10k | `World.hpp`, `Careers.hpp`, `CareersHomes.cpp` |
 | social | 21k | `World.hpp`, `Social.hpp`, `Social.cpp`, `SocialTests.cpp` |
-| life-cycle | 15k | `World.hpp`, `Construction.hpp`, `LifeCycle.cpp`, `LifeCycleTests.cpp` |
-| bodies | 10k | `Body.hpp`, `World.hpp`, `Body.cpp`, `BodyTests.cpp` |
+| life-cycle | 17k | `World.hpp`, `Construction.hpp`, `LifeCycle.cpp`, `LifeCycleTests.cpp` |
+| bodies | 12k | `Body.hpp`, `World.hpp`, `Body.cpp`, `BodyTests.cpp` |
 | metro | 16k | `Metro.hpp`, `Metro.cpp`, `Transit.cpp`, `TransitGrowth.cpp`, `MetroTests.cpp`, `TransitTests.cpp`, `TransitGrowthTests.cpp` |
 | saves | 12k | `Save.hpp`, `Save.cpp`, `Migrations.hpp`, `Migrations.cpp`, `SaveTests.cpp` |
 | settings | 14k | `Settings.hpp`, `Settings.cpp`, `SettingsTests.cpp` |
@@ -52,7 +53,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | robot-pages | 9k | `InspectorRobot.cpp`, `InspectorInternal.hpp`, `Links.hpp`, `Inspector.hpp` |
 | project-pages | 6k | `InspectorProject.cpp`, `InspectorInternal.hpp`, `Links.hpp`, `ProjectLists.hpp`, `Inspector.hpp` |
 | chronicle-pages | 8k | `InspectorHistory.cpp`, `InspectorChronicle.cpp`, `ChroniclePagesInternal.hpp`, `InspectorInternal.hpp`, `Links.hpp`, `ChronicleLists.hpp`, `Inspector.hpp` |
-| gangs | 18k | `Gangs.hpp`, `Gangs.cpp`, `GangRosterTests.cpp`, `GangCrimeTests.cpp`, `GangGrowthTests.cpp` |
+| gangs | 19k | `Gangs.hpp`, `Gangs.cpp`, `GangRosterTests.cpp`, `GangCrimeTests.cpp`, `GangGrowthTests.cpp` |
 | gang-officer | 8k | `Gangs.hpp`, `GangOfficerTests.cpp` |
 | gang-lists | 5k | `GangLists.hpp`, `GangLists.cpp`, `GangListsTests.cpp` |
 | chronicle-lists | 9k | `ChronicleLists.hpp`, `ChronicleLists.cpp`, `ChronicleListsTests.cpp` |
@@ -84,7 +85,8 @@ anonymous namespace. `docs/MODULES.md` says which files to open for a task.
 | `City.hpp/.cpp` | Streets, stations, buildings, rooms, `RoomKind`, `ApartmentClass`, `BuildingStyle`, free plots (`CityLot`, `City::lots`), `GenerateCity`, `RoomIndex`, `RoutePlanner` |
 | `CityStyle.cpp` | `StyleOf`: the massing each kind of building may have, and the hash of a building's id, kind and floor count that picks one |
 | `Venues.hpp/.cpp` | `VenueRules` per venue kind (hours, price, effects, capacity), `StaffRules` (also police and crew rooms, and a site's office), `FindStaffRules`, `StaffPerShift`, `JobsAt`, `ShiftSlot` |
-| `Careers.hpp/.cpp` | Wages, promotions, firing, `ReviewJobs`, `ReviewHomes` (eviction, moving up, friends moving in together), `JobShift`, `JobKey`, `OpeningsFor` (a site's office is an opening, its other rooms are not) |
+| `Careers.hpp/.cpp` | Wages, promotions, firing, `ReviewJobs`, `JobShift`, `JobKey`, `OpeningsFor` (a site's office is an opening, its other rooms are not) |
+| `CareersHomes.cpp` | `ReviewHomes`: eviction, moving up, friends moving in together |
 | `Gangs.hpp` | Gangs (`Stance`, `GangRelation`, `Gang`) |
 | `Chronicle.hpp` | The saved story (`ChronicleEntry`, `kChronicleCap`) |
 | `Chronicle.cpp` | `World::Chronicle`: which events `Emit` keeps in the chronicle |

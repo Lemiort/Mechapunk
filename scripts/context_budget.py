@@ -54,6 +54,7 @@ MODULES = {
                    "app/StatisticsChronicle.cpp", "app/StatisticsConstruction.cpp"],
     "careers": [I + "World.hpp", I + "Careers.hpp", I + "Construction.hpp", "sim/src/Careers.cpp",
                 I + "Venues.hpp", "sim/src/Venues.cpp", "tests/CareersTests.cpp"],
+    "careers-homes": [I + "World.hpp", I + "Careers.hpp", "sim/src/CareersHomes.cpp"],
     "social": [I + "World.hpp", I + "Social.hpp", "sim/src/Social.cpp",
                "tests/SocialTests.cpp"],
     "life-cycle": [I + "World.hpp", I + "Construction.hpp", "sim/src/LifeCycle.cpp",
