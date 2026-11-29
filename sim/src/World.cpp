@@ -204,6 +204,8 @@ void World::UpdateNeeds() {
                         // is all used up (task L, step L3a).
                         MendBody(robot, wearBefore - robot.wear);
                     }
+                    MendParts(robot, venue->room->kind,
+                              static_cast<std::int32_t>(state_.settings.body.mendPerPeriod));
                 }
                 break;
             }

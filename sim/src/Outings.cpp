@@ -13,6 +13,15 @@
 namespace mechapunk::sim {
 namespace {
 
+// What a robot's body adds to its liking for a venue: a clinic for surgery or
+// a new part, the black market for a used one, a repair shop for tired limbs.
+std::int64_t BodyUrge(RoomKind kind, bool clinicWork, bool usedPart, bool tiredLimbs, std::int64_t urge) {
+    const bool wanted = (kind == RoomKind::Clinic && clinicWork) ||
+                        (kind == RoomKind::BlackMarket && usedPart) ||
+                        (kind == RoomKind::RepairShop && tiredLimbs);
+    return wanted ? urge : 0;
+}
+
 // How much a need wants attention: grows with the square of what is
 // missing, from 0 when full to 1000 when empty.
 std::int64_t Urgency(std::int32_t need) {
@@ -48,6 +57,19 @@ void World::Decide(Robot& robot) {
     // does not reach.
     const bool crawling = Part(robot.body, BodyPart::Legs).lost;
     const bool handsFull = FreeHands(robot, state_.settings.body) == 0;
+    // What its body would get from a venue (task L, step L12): a new torso, a
+    // part to replace a lost one, or a mend for hands and legs that are going.
+    const BodySettings& bodyRules = state_.settings.body;
+    const std::int64_t means = robot.credits + robot.savings;
+    const bool lostHand = Part(robot.body, BodyPart::LeftHand).lost ||
+                          Part(robot.body, BodyPart::RightHand).lost;
+    const bool wantsSurgery = robot.wear > bodyRules.surgeryWear && means >= bodyRules.surgeryPrice;
+    std::int32_t worstLimb = kWholePart;
+    for (const BodyPart part : {BodyPart::LeftHand, BodyPart::RightHand, BodyPart::Legs}) {
+        if (!Part(robot.body, part).lost) {
+            worstLimb = std::min(worstLimb, Part(robot.body, part).condition);
+        }
+    }
 
     std::int64_t bestScore =
         static_cast<std::int64_t>(state_.settings.behaviour.homeComfort) + Relief(robot.needs, kResting, static_cast<std::int32_t>(state_.settings.behaviour.homePeriods));
@@ -130,6 +152,9 @@ void World::Decide(Robot& robot) {
                 (kind == hereKind ? static_cast<std::int64_t>(state_.settings.behaviour.sameKindPenalty) : 0) +
                 (kind == RoomKind::Clinic ? robot.wear / static_cast<std::int64_t>(state_.settings.behaviour.wearPerClinicPoint) : 0) +
                 CompanyAt(robot, room.id) +
+                BodyUrge(kind, wantsSurgery || (lostHand && means >= bodyRules.newPartPrice),
+                         lostHand && means >= bodyRules.usedPartPrice, worstLimb <= bodyRules.slowLegsCondition,
+                         bodyRules.bodyUrge) +
                 state_.random.UniformInt(0, static_cast<std::uint32_t>(state_.settings.behaviour.maxWhim));
             if (score > bestScore) {
                 bestScore = score;

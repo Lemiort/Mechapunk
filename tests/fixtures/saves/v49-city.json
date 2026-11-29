@@ -1,7 +1,7 @@
 {
    "format": "mechapunk-save",
-   "version": 48,
-   "gameVersion": "0.48.0",
+   "version": 49,
+   "gameVersion": "0.49.0",
    "world": {
       "tick": 28370,
       "seed": 33,
@@ -4663,11 +4663,11 @@
                      "lost": false
                   },
                   {
-                     "condition": 874,
+                     "condition": 994,
                      "lost": false
                   },
                   {
-                     "condition": 994,
+                     "condition": 998,
                      "lost": false
                   }
                ],
@@ -4858,11 +4858,11 @@
                      "lost": false
                   },
                   {
-                     "condition": 974,
+                     "condition": 1000,
                      "lost": false
                   },
                   {
-                     "condition": 998,
+                     "condition": 1000,
                      "lost": false
                   }
                ],
@@ -5053,11 +5053,11 @@
                      "lost": false
                   },
                   {
-                     "condition": 972,
+                     "condition": 998,
                      "lost": false
                   },
                   {
-                     "condition": 991,
+                     "condition": 1000,
                      "lost": false
                   }
                ],
@@ -5242,11 +5242,11 @@
                      "lost": false
                   },
                   {
-                     "condition": 974,
+                     "condition": 994,
                      "lost": false
                   },
                   {
-                     "condition": 992,
+                     "condition": 999,
                      "lost": false
                   }
                ],
@@ -5407,11 +5407,11 @@
                      "lost": false
                   },
                   {
-                     "condition": 972,
+                     "condition": 996,
                      "lost": false
                   },
                   {
-                     "condition": 998,
+                     "condition": 999,
                      "lost": false
                   }
                ],
@@ -5572,11 +5572,11 @@
                      "lost": false
                   },
                   {
-                     "condition": 970,
+                     "condition": 1000,
                      "lost": false
                   },
                   {
-                     "condition": 997,
+                     "condition": 1000,
                      "lost": false
                   }
                ],
@@ -5785,11 +5785,11 @@
                      "lost": false
                   },
                   {
-                     "condition": 970,
+                     "condition": 1000,
                      "lost": false
                   },
                   {
-                     "condition": 989,
+                     "condition": 1000,
                      "lost": false
                   }
                ],
@@ -5956,11 +5956,11 @@
                      "lost": false
                   },
                   {
-                     "condition": 974,
+                     "condition": 996,
                      "lost": false
                   },
                   {
-                     "condition": 997,
+                     "condition": 999,
                      "lost": false
                   }
                ],
@@ -6115,11 +6115,11 @@
                      "lost": false
                   },
                   {
-                     "condition": 972,
+                     "condition": 1000,
                      "lost": false
                   },
                   {
-                     "condition": 999,
+                     "condition": 1000,
                      "lost": false
                   }
                ],
@@ -6150,7 +6150,7 @@
             "daysOff": 24,
             "commuteAt": 28034,
             "needs": {
-               "charge": 259,
+               "charge": 293,
                "condition": 213,
                "social": 347,
                "fun": 645
@@ -6320,7 +6320,7 @@
                      "lost": false
                   },
                   {
-                     "condition": 240,
+                     "condition": 295,
                      "lost": false
                   },
                   {
@@ -6328,11 +6328,11 @@
                      "lost": false
                   },
                   {
-                     "condition": 974,
+                     "condition": 1000,
                      "lost": false
                   },
                   {
-                     "condition": 996,
+                     "condition": 1000,
                      "lost": false
                   }
                ],
@@ -6361,7 +6361,7 @@
             "shiftStartsAt": 27780,
             "punctualityMinutes": 13,
             "daysOff": 24,
-            "commuteAt": 27765,
+            "commuteAt": 27764,
             "needs": {
                "charge": 509,
                "condition": 480,
@@ -6487,7 +6487,7 @@
             "body": {
                "parts": [
                   {
-                     "condition": 535,
+                     "condition": 601,
                      "lost": false
                   },
                   {
@@ -6499,11 +6499,11 @@
                      "lost": false
                   },
                   {
-                     "condition": 972,
+                     "condition": 998,
                      "lost": false
                   },
                   {
-                     "condition": 998,
+                     "condition": 999,
                      "lost": false
                   }
                ],
@@ -6676,11 +6676,11 @@
                      "lost": false
                   },
                   {
-                     "condition": 972,
+                     "condition": 992,
                      "lost": false
                   },
                   {
-                     "condition": 998,
+                     "condition": 999,
                      "lost": false
                   }
                ],
@@ -6841,11 +6841,11 @@
                      "lost": false
                   },
                   {
-                     "condition": 970,
+                     "condition": 998,
                      "lost": false
                   },
                   {
-                     "condition": 997,
+                     "condition": 1000,
                      "lost": false
                   }
                ],
@@ -7000,11 +7000,11 @@
                      "lost": false
                   },
                   {
-                     "condition": 974,
+                     "condition": 998,
                      "lost": false
                   },
                   {
-                     "condition": 998,
+                     "condition": 1000,
                      "lost": false
                   }
                ],
@@ -7177,11 +7177,11 @@
                      "lost": false
                   },
                   {
-                     "condition": 970,
+                     "condition": 990,
                      "lost": false
                   },
                   {
-                     "condition": 898,
+                     "condition": 900,
                      "lost": false
                   }
                ],
@@ -7352,11 +7352,11 @@
                      "lost": false
                   },
                   {
-                     "condition": 976,
+                     "condition": 1000,
                      "lost": false
                   },
                   {
-                     "condition": 997,
+                     "condition": 1000,
                      "lost": false
                   }
                ],
@@ -7553,11 +7553,11 @@
                      "lost": false
                   },
                   {
-                     "condition": 972,
+                     "condition": 998,
                      "lost": false
                   },
                   {
-                     "condition": 995,
+                     "condition": 999,
                      "lost": false
                   }
                ],
@@ -7713,7 +7713,7 @@
                      "lost": false
                   },
                   {
-                     "condition": 872,
+                     "condition": 898,
                      "lost": false
                   },
                   {
@@ -7721,7 +7721,7 @@
                      "lost": false
                   },
                   {
-                     "condition": 998,
+                     "condition": 1000,
                      "lost": false
                   }
                ],
@@ -7888,7 +7888,7 @@
                      "lost": false
                   },
                   {
-                     "condition": 974,
+                     "condition": 1000,
                      "lost": false
                   },
                   {
@@ -8053,11 +8053,11 @@
                      "lost": false
                   },
                   {
-                     "condition": 974,
+                     "condition": 980,
                      "lost": false
                   },
                   {
-                     "condition": 994,
+                     "condition": 995,
                      "lost": false
                   }
                ],
@@ -8236,11 +8236,11 @@
                      "lost": false
                   },
                   {
-                     "condition": 970,
+                     "condition": 1000,
                      "lost": false
                   },
                   {
-                     "condition": 999,
+                     "condition": 1000,
                      "lost": false
                   }
                ],
@@ -8401,11 +8401,11 @@
                      "lost": false
                   },
                   {
-                     "condition": 970,
+                     "condition": 996,
                      "lost": false
                   },
                   {
-                     "condition": 995,
+                     "condition": 999,
                      "lost": false
                   }
                ],
@@ -8560,11 +8560,11 @@
                      "lost": false
                   },
                   {
-                     "condition": 972,
+                     "condition": 1000,
                      "lost": false
                   },
                   {
-                     "condition": 999,
+                     "condition": 1000,
                      "lost": false
                   }
                ],
@@ -8919,11 +8919,11 @@
                      "lost": false
                   },
                   {
-                     "condition": 972,
+                     "condition": 996,
                      "lost": false
                   },
                   {
-                     "condition": 993,
+                     "condition": 997,
                      "lost": false
                   }
                ],
@@ -9096,11 +9096,11 @@
                      "lost": false
                   },
                   {
-                     "condition": 974,
+                     "condition": 990,
                      "lost": false
                   },
                   {
-                     "condition": 897,
+                     "condition": 980,
                      "lost": false
                   }
                ],
@@ -9279,11 +9279,11 @@
                      "lost": false
                   },
                   {
-                     "condition": 972,
+                     "condition": 998,
                      "lost": false
                   },
                   {
-                     "condition": 996,
+                     "condition": 1000,
                      "lost": false
                   }
                ],
@@ -9464,15 +9464,15 @@
                      "lost": false
                   },
                   {
-                     "condition": 974,
+                     "condition": 1000,
                      "lost": false
                   },
                   {
-                     "condition": 900,
+                     "condition": 1000,
                      "lost": false
                   },
                   {
-                     "condition": 997,
+                     "condition": 999,
                      "lost": false
                   }
                ],
@@ -9645,11 +9645,11 @@
                      "lost": false
                   },
                   {
-                     "condition": 972,
+                     "condition": 1000,
                      "lost": false
                   },
                   {
-                     "condition": 998,
+                     "condition": 1000,
                      "lost": false
                   }
                ],
@@ -9816,11 +9816,11 @@
                      "lost": false
                   },
                   {
-                     "condition": 970,
+                     "condition": 1000,
                      "lost": false
                   },
                   {
-                     "condition": 996,
+                     "condition": 1000,
                      "lost": false
                   }
                ],
@@ -10011,11 +10011,11 @@
                      "lost": false
                   },
                   {
-                     "condition": 974,
+                     "condition": 1000,
                      "lost": false
                   },
                   {
-                     "condition": 999,
+                     "condition": 1000,
                      "lost": false
                   }
                ],
@@ -10182,11 +10182,11 @@
                      "lost": false
                   },
                   {
-                     "condition": 974,
+                     "condition": 994,
                      "lost": false
                   },
                   {
-                     "condition": 993,
+                     "condition": 999,
                      "lost": false
                   }
                ],
@@ -10345,11 +10345,11 @@
                      "lost": false
                   },
                   {
-                     "condition": 974,
+                     "condition": 1000,
                      "lost": false
                   },
                   {
-                     "condition": 999,
+                     "condition": 1000,
                      "lost": false
                   }
                ],
@@ -10534,11 +10534,11 @@
                      "lost": false
                   },
                   {
-                     "condition": 972,
+                     "condition": 1000,
                      "lost": false
                   },
                   {
-                     "condition": 997,
+                     "condition": 1000,
                      "lost": false
                   }
                ],
@@ -10699,11 +10699,11 @@
                      "lost": false
                   },
                   {
-                     "condition": 974,
+                     "condition": 996,
                      "lost": false
                   },
                   {
-                     "condition": 993,
+                     "condition": 999,
                      "lost": false
                   }
                ],
@@ -10894,11 +10894,11 @@
                      "lost": false
                   },
                   {
-                     "condition": 970,
+                     "condition": 996,
                      "lost": false
                   },
                   {
-                     "condition": 996,
+                     "condition": 1000,
                      "lost": false
                   }
                ],
@@ -11043,11 +11043,11 @@
                      "lost": false
                   },
                   {
-                     "condition": 974,
+                     "condition": 986,
                      "lost": false
                   },
                   {
-                     "condition": 999,
+                     "condition": 1000,
                      "lost": false
                   }
                ],
@@ -11222,7 +11222,7 @@
                      "lost": false
                   },
                   {
-                     "condition": 874,
+                     "condition": 1000,
                      "lost": false
                   },
                   {
@@ -11230,7 +11230,7 @@
                      "lost": false
                   },
                   {
-                     "condition": 997,
+                     "condition": 999,
                      "lost": false
                   }
                ],
@@ -11385,11 +11385,11 @@
                      "lost": false
                   },
                   {
-                     "condition": 974,
+                     "condition": 1000,
                      "lost": false
                   },
                   {
-                     "condition": 998,
+                     "condition": 1000,
                      "lost": false
                   }
                ],
@@ -11757,11 +11757,11 @@
                      "lost": false
                   },
                   {
-                     "condition": 874,
+                     "condition": 958,
                      "lost": false
                   },
                   {
-                     "condition": 997,
+                     "condition": 998,
                      "lost": false
                   }
                ],
@@ -11948,15 +11948,15 @@
                      "lost": false
                   },
                   {
-                     "condition": 900,
-                     "lost": false
-                  },
-                  {
-                     "condition": 972,
+                     "condition": 1000,
                      "lost": false
                   },
                   {
                      "condition": 998,
+                     "lost": false
+                  },
+                  {
+                     "condition": 999,
                      "lost": false
                   }
                ],
@@ -12127,11 +12127,11 @@
                      "lost": false
                   },
                   {
-                     "condition": 980,
+                     "condition": 998,
                      "lost": false
                   },
                   {
-                     "condition": 997,
+                     "condition": 999,
                      "lost": false
                   }
                ],
@@ -12293,15 +12293,15 @@
                      "lost": false
                   },
                   {
-                     "condition": 900,
+                     "condition": 1000,
                      "lost": false
                   },
                   {
-                     "condition": 974,
+                     "condition": 1000,
                      "lost": false
                   },
                   {
-                     "condition": 995,
+                     "condition": 1000,
                      "lost": false
                   }
                ],
@@ -12453,11 +12453,11 @@
                      "lost": false
                   },
                   {
-                     "condition": 974,
+                     "condition": 1000,
                      "lost": false
                   },
                   {
-                     "condition": 998,
+                     "condition": 1000,
                      "lost": false
                   }
                ],
@@ -12644,7 +12644,7 @@
                      "lost": false
                   },
                   {
-                     "condition": 900,
+                     "condition": 980,
                      "lost": false
                   },
                   {
@@ -12771,7 +12771,7 @@
                      "lost": false
                   },
                   {
-                     "condition": 976,
+                     "condition": 1000,
                      "lost": false
                   },
                   {
@@ -12779,7 +12779,7 @@
                      "lost": false
                   },
                   {
-                     "condition": 994,
+                     "condition": 1000,
                      "lost": false
                   }
                ],
@@ -12964,11 +12964,11 @@
                      "lost": false
                   },
                   {
-                     "condition": 874,
+                     "condition": 1000,
                      "lost": false
                   },
                   {
-                     "condition": 896,
+                     "condition": 999,
                      "lost": false
                   }
                ],
@@ -13147,11 +13147,11 @@
                      "lost": false
                   },
                   {
-                     "condition": 970,
+                     "condition": 1000,
                      "lost": false
                   },
                   {
-                     "condition": 995,
+                     "condition": 1000,
                      "lost": false
                   }
                ],
@@ -13318,11 +13318,11 @@
                      "lost": false
                   },
                   {
-                     "condition": 974,
+                     "condition": 998,
                      "lost": false
                   },
                   {
-                     "condition": 997,
+                     "condition": 1000,
                      "lost": false
                   }
                ],
@@ -13501,11 +13501,11 @@
                      "lost": false
                   },
                   {
-                     "condition": 972,
+                     "condition": 998,
                      "lost": false
                   },
                   {
-                     "condition": 997,
+                     "condition": 1000,
                      "lost": false
                   }
                ],
@@ -13651,11 +13651,11 @@
                      "lost": false
                   },
                   {
-                     "condition": 974,
+                     "condition": 996,
                      "lost": false
                   },
                   {
-                     "condition": 997,
+                     "condition": 999,
                      "lost": false
                   }
                ],
@@ -13852,11 +13852,11 @@
                      "lost": false
                   },
                   {
-                     "condition": 980,
+                     "condition": 998,
                      "lost": false
                   },
                   {
-                     "condition": 996,
+                     "condition": 998,
                      "lost": false
                   }
                ],
@@ -14023,11 +14023,11 @@
                      "lost": false
                   },
                   {
-                     "condition": 974,
+                     "condition": 998,
                      "lost": false
                   },
                   {
-                     "condition": 995,
+                     "condition": 1000,
                      "lost": false
                   }
                ],
@@ -14200,11 +14200,11 @@
                      "lost": false
                   },
                   {
-                     "condition": 972,
+                     "condition": 1000,
                      "lost": false
                   },
                   {
-                     "condition": 997,
+                     "condition": 999,
                      "lost": false
                   }
                ],
@@ -14421,7 +14421,7 @@
                      "lost": false
                   },
                   {
-                     "condition": 976,
+                     "condition": 1000,
                      "lost": false
                   },
                   {
@@ -14429,7 +14429,7 @@
                      "lost": false
                   },
                   {
-                     "condition": 894,
+                     "condition": 1000,
                      "lost": false
                   }
                ],
@@ -14626,11 +14626,11 @@
                      "lost": false
                   },
                   {
-                     "condition": 972,
+                     "condition": 998,
                      "lost": false
                   },
                   {
-                     "condition": 997,
+                     "condition": 999,
                      "lost": false
                   }
                ],
@@ -14761,7 +14761,7 @@
                      "lost": false
                   },
                   {
-                     "condition": 974,
+                     "condition": 976,
                      "lost": false
                   },
                   {
@@ -14920,11 +14920,11 @@
                      "lost": false
                   },
                   {
-                     "condition": 972,
+                     "condition": 1000,
                      "lost": false
                   },
                   {
-                     "condition": 993,
+                     "condition": 1000,
                      "lost": false
                   }
                ],
@@ -15103,11 +15103,11 @@
                      "lost": false
                   },
                   {
-                     "condition": 972,
+                     "condition": 994,
                      "lost": false
                   },
                   {
-                     "condition": 992,
+                     "condition": 998,
                      "lost": false
                   }
                ],
@@ -15286,11 +15286,11 @@
                      "lost": false
                   },
                   {
-                     "condition": 972,
+                     "condition": 1000,
                      "lost": false
                   },
                   {
-                     "condition": 994,
+                     "condition": 1000,
                      "lost": false
                   }
                ],
@@ -15445,11 +15445,11 @@
                      "lost": false
                   },
                   {
-                     "condition": 972,
+                     "condition": 1000,
                      "lost": false
                   },
                   {
-                     "condition": 996,
+                     "condition": 1000,
                      "lost": false
                   }
                ],
@@ -15610,11 +15610,11 @@
                      "lost": false
                   },
                   {
-                     "condition": 970,
+                     "condition": 994,
                      "lost": false
                   },
                   {
-                     "condition": 996,
+                     "condition": 999,
                      "lost": false
                   }
                ],
@@ -15775,11 +15775,11 @@
                      "lost": false
                   },
                   {
-                     "condition": 974,
+                     "condition": 1000,
                      "lost": false
                   },
                   {
-                     "condition": 999,
+                     "condition": 1000,
                      "lost": false
                   }
                ],
@@ -15946,11 +15946,11 @@
                      "lost": false
                   },
                   {
-                     "condition": 972,
+                     "condition": 994,
                      "lost": false
                   },
                   {
-                     "condition": 995,
+                     "condition": 1000,
                      "lost": false
                   }
                ],
@@ -16119,7 +16119,7 @@
                      "lost": false
                   },
                   {
-                     "condition": 974,
+                     "condition": 998,
                      "lost": false
                   },
                   {
@@ -16127,7 +16127,7 @@
                      "lost": false
                   },
                   {
-                     "condition": 999,
+                     "condition": 1000,
                      "lost": false
                   }
                ],
@@ -16288,11 +16288,11 @@
                      "lost": false
                   },
                   {
-                     "condition": 974,
+                     "condition": 998,
                      "lost": false
                   },
                   {
-                     "condition": 999,
+                     "condition": 1000,
                      "lost": false
                   }
                ],
@@ -16507,7 +16507,7 @@
                      "lost": false
                   },
                   {
-                     "condition": 976,
+                     "condition": 994,
                      "lost": false
                   },
                   {
@@ -16672,11 +16672,11 @@
                      "lost": false
                   },
                   {
-                     "condition": 974,
+                     "condition": 1000,
                      "lost": false
                   },
                   {
-                     "condition": 999,
+                     "condition": 1000,
                      "lost": false
                   }
                ],
@@ -16861,11 +16861,11 @@
                      "lost": false
                   },
                   {
-                     "condition": 974,
+                     "condition": 1000,
                      "lost": false
                   },
                   {
-                     "condition": 994,
+                     "condition": 1000,
                      "lost": false
                   }
                ],
@@ -17038,11 +17038,11 @@
                      "lost": false
                   },
                   {
-                     "condition": 974,
+                     "condition": 1000,
                      "lost": false
                   },
                   {
-                     "condition": 897,
+                     "condition": 1000,
                      "lost": false
                   }
                ],
@@ -17197,11 +17197,11 @@
                      "lost": false
                   },
                   {
-                     "condition": 972,
+                     "condition": 1000,
                      "lost": false
                   },
                   {
-                     "condition": 997,
+                     "condition": 1000,
                      "lost": false
                   }
                ],
@@ -17374,11 +17374,11 @@
                      "lost": false
                   },
                   {
-                     "condition": 972,
+                     "condition": 1000,
                      "lost": false
                   },
                   {
-                     "condition": 995,
+                     "condition": 999,
                      "lost": false
                   }
                ],
@@ -17536,7 +17536,7 @@
             "body": {
                "parts": [
                   {
-                     "condition": 610,
+                     "condition": 674,
                      "lost": false
                   },
                   {
@@ -17548,7 +17548,7 @@
                      "lost": false
                   },
                   {
-                     "condition": 976,
+                     "condition": 990,
                      "lost": false
                   },
                   {
@@ -17731,11 +17731,11 @@
                      "lost": false
                   },
                   {
-                     "condition": 972,
+                     "condition": 1000,
                      "lost": false
                   },
                   {
-                     "condition": 996,
+                     "condition": 1000,
                      "lost": false
                   }
                ],
@@ -17908,11 +17908,11 @@
                      "lost": false
                   },
                   {
-                     "condition": 972,
+                     "condition": 998,
                      "lost": false
                   },
                   {
-                     "condition": 994,
+                     "condition": 1000,
                      "lost": false
                   }
                ],
@@ -18010,11 +18010,11 @@
                      "lost": false
                   },
                   {
-                     "condition": 974,
+                     "condition": 1000,
                      "lost": false
                   },
                   {
-                     "condition": 995,
+                     "condition": 1000,
                      "lost": false
                   }
                ],
@@ -18187,11 +18187,11 @@
                      "lost": false
                   },
                   {
-                     "condition": 974,
+                     "condition": 1000,
                      "lost": false
                   },
                   {
-                     "condition": 997,
+                     "condition": 1000,
                      "lost": false
                   }
                ],
@@ -18339,11 +18339,11 @@
                      "lost": false
                   },
                   {
-                     "condition": 974,
+                     "condition": 1000,
                      "lost": false
                   },
                   {
-                     "condition": 994,
+                     "condition": 1000,
                      "lost": false
                   }
                ],
@@ -18502,11 +18502,11 @@
                      "lost": false
                   },
                   {
-                     "condition": 972,
+                     "condition": 998,
                      "lost": false
                   },
                   {
-                     "condition": 989,
+                     "condition": 998,
                      "lost": false
                   }
                ],
@@ -18695,7 +18695,7 @@
                      "lost": false
                   },
                   {
-                     "condition": 390,
+                     "condition": 454,
                      "lost": false
                   },
                   {
@@ -18703,11 +18703,11 @@
                      "lost": false
                   },
                   {
-                     "condition": 976,
+                     "condition": 1000,
                      "lost": false
                   },
                   {
-                     "condition": 997,
+                     "condition": 1000,
                      "lost": false
                   }
                ],
@@ -18886,11 +18886,11 @@
                      "lost": false
                   },
                   {
-                     "condition": 970,
+                     "condition": 994,
                      "lost": false
                   },
                   {
-                     "condition": 998,
+                     "condition": 1000,
                      "lost": false
                   }
                ],
@@ -19069,11 +19069,11 @@
                      "lost": false
                   },
                   {
-                     "condition": 976,
+                     "condition": 998,
                      "lost": false
                   },
                   {
-                     "condition": 997,
+                     "condition": 1000,
                      "lost": false
                   }
                ],
@@ -19252,11 +19252,11 @@
                      "lost": false
                   },
                   {
-                     "condition": 974,
+                     "condition": 1000,
                      "lost": false
                   },
                   {
-                     "condition": 995,
+                     "condition": 1000,
                      "lost": false
                   }
                ],
@@ -19413,7 +19413,7 @@
                      "lost": false
                   },
                   {
-                     "condition": 974,
+                     "condition": 998,
                      "lost": false
                   },
                   {
@@ -19421,7 +19421,7 @@
                      "lost": false
                   },
                   {
-                     "condition": 995,
+                     "condition": 1000,
                      "lost": false
                   }
                ],
@@ -19588,11 +19588,11 @@
                      "lost": false
                   },
                   {
-                     "condition": 972,
+                     "condition": 994,
                      "lost": false
                   },
                   {
-                     "condition": 998,
+                     "condition": 999,
                      "lost": false
                   }
                ],
@@ -19771,11 +19771,11 @@
                      "lost": false
                   },
                   {
-                     "condition": 974,
+                     "condition": 998,
                      "lost": false
                   },
                   {
-                     "condition": 998,
+                     "condition": 1000,
                      "lost": false
                   }
                ],
@@ -19954,11 +19954,11 @@
                      "lost": false
                   },
                   {
-                     "condition": 874,
+                     "condition": 1000,
                      "lost": false
                   },
                   {
-                     "condition": 994,
+                     "condition": 1000,
                      "lost": false
                   }
                ],
@@ -20113,11 +20113,11 @@
                      "lost": false
                   },
                   {
-                     "condition": 874,
+                     "condition": 1000,
                      "lost": false
                   },
                   {
-                     "condition": 996,
+                     "condition": 1000,
                      "lost": false
                   }
                ],
@@ -20296,11 +20296,11 @@
                      "lost": false
                   },
                   {
-                     "condition": 980,
+                     "condition": 998,
                      "lost": false
                   },
                   {
-                     "condition": 999,
+                     "condition": 1000,
                      "lost": false
                   }
                ],
@@ -20491,11 +20491,11 @@
                      "lost": false
                   },
                   {
-                     "condition": 976,
+                     "condition": 998,
                      "lost": false
                   },
                   {
-                     "condition": 998,
+                     "condition": 1000,
                      "lost": false
                   }
                ],
@@ -20686,11 +20686,11 @@
                      "lost": false
                   },
                   {
-                     "condition": 974,
+                     "condition": 994,
                      "lost": false
                   },
                   {
-                     "condition": 999,
+                     "condition": 1000,
                      "lost": false
                   }
                ],
@@ -20863,11 +20863,11 @@
                      "lost": false
                   },
                   {
-                     "condition": 974,
+                     "condition": 994,
                      "lost": false
                   },
                   {
-                     "condition": 994,
+                     "condition": 1000,
                      "lost": false
                   }
                ],
@@ -21022,11 +21022,11 @@
                      "lost": false
                   },
                   {
-                     "condition": 972,
+                     "condition": 998,
                      "lost": false
                   },
                   {
-                     "condition": 995,
+                     "condition": 999,
                      "lost": false
                   }
                ],
@@ -21195,7 +21195,7 @@
                      "lost": false
                   },
                   {
-                     "condition": 970,
+                     "condition": 1000,
                      "lost": false
                   },
                   {
@@ -21203,7 +21203,7 @@
                      "lost": false
                   },
                   {
-                     "condition": 992,
+                     "condition": 1000,
                      "lost": false
                   }
                ],
@@ -21358,11 +21358,11 @@
                      "lost": false
                   },
                   {
-                     "condition": 970,
+                     "condition": 1000,
                      "lost": false
                   },
                   {
-                     "condition": 991,
+                     "condition": 999,
                      "lost": false
                   }
                ],
@@ -21666,7 +21666,7 @@
                      "lost": false
                   },
                   {
-                     "condition": 990,
+                     "condition": 1000,
                      "lost": false
                   },
                   {
@@ -21955,7 +21955,7 @@
                      "lost": false
                   },
                   {
-                     "condition": 996,
+                     "condition": 998,
                      "lost": false
                   },
                   {
@@ -22243,7 +22243,16 @@
             "missingHandPenalty": 5,
             "headTalkDivisor": 500,
             "headLateDivisor": 100,
-            "torsoDrainDivisor": 10
+            "torsoDrainDivisor": 10,
+            "mendPerPeriod": 20,
+            "newPartPrice": 300,
+            "usedPartPrice": 80,
+            "usedPartWear": 300,
+            "surgeryWear": 700,
+            "surgeryPrice": 2000,
+            "surgeryMinutes": 240,
+            "surgeryWearRemoved": 500,
+            "bodyUrge": 300
          }
       },
       "economy": {

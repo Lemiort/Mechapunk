@@ -101,4 +101,25 @@ void PutDown(Robot& robot, HeldItem first, HeldItem second) {
     std::erase_if(robot.held, [&](HeldItem item) { return item == first || item == second; });
 }
 
+void MendParts(Robot& robot, RoomKind venue, std::int32_t amount) noexcept {
+    if (venue == RoomKind::RepairShop) {
+        PartState* worst = nullptr;
+        for (const BodyPart part : {BodyPart::LeftHand, BodyPart::RightHand, BodyPart::Legs}) {
+            PartState& state = Part(robot.body, part);
+            if (!state.lost && (worst == nullptr || state.condition < worst->condition)) {
+                worst = &state;
+            }
+        }
+        if (worst != nullptr) {
+            worst->condition = std::min(kWholePart, worst->condition + amount);
+        }
+    } else if (venue == RoomKind::Clinic) {
+        const std::int32_t cap = std::max<std::int32_t>(0, kMaxWear - robot.wear);
+        for (const BodyPart part : kCappedParts) {
+            PartState& state = Part(robot.body, part);
+            state.condition = std::max(state.condition, std::min(cap, state.condition + amount));
+        }
+    }
+}
+
 }  // namespace mechapunk::sim

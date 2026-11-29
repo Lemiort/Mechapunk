@@ -4,6 +4,7 @@ add_library(mechapunk_sim STATIC
     src/Careers.cpp
     src/CareersHomes.cpp
     src/Body.cpp
+    src/BodyRepairs.cpp
     src/Chronicle.cpp
     src/Construction.cpp
     src/Corporations.cpp

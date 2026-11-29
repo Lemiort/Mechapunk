@@ -310,10 +310,13 @@ TEST(Body, RobotsWithoutLegsOnlyGoToClinics) {
     }
     auto crawling = sim::World::FromState(std::move(state));
     ASSERT_TRUE(crawling.has_value()) << crawling.error();
+    // A clinic fits new legs (step L12), so only the first venue of each robot
+    // is a crawl: after it the robot walks wherever it likes.
+    std::set<std::uint64_t> seen;
     std::size_t clinicVisits = 0;
     std::size_t otherVisits = 0;
     crawling->SetEventSink([&](const sim::SimEvent& event) {
-        if (event.kind != sim::EventKind::ArrivedAtVenue) {
+        if (event.kind != sim::EventKind::ArrivedAtVenue || !seen.insert(event.robot.value).second) {
             return;
         }
         const auto room = crawling->Rooms().Find(event.room);
@@ -431,6 +434,9 @@ TEST(Body, PickUpFillsFreeHandsAndPutDownEmptiesTheNamedItems) {
 TEST(Body, OneHandedWorkersLoseTheirJobsInWorkshops) {
     const auto outOfWork = [](bool loseAHand) {
         sim::WorldState state = sim::World::Generate({.seed = 5, .robots = 600}).State();
+        // A lost hand stays lost: no part is affordable (step L12 fits them).
+        state.settings.body.newPartPrice = 100000;
+        state.settings.body.usedPartPrice = 100000;
         for (sim::Robot& robot : state.robots) {
             if (loseAHand) {
                 sim::PartState& hand = sim::Part(robot.body, sim::BodyPart::LeftHand);
@@ -511,4 +517,101 @@ TEST(Body, ADamagedHeadTalksWorseAndComesLate) {
     };
     EXPECT_LT(affinity(damaged), affinity(whole));
     EXPECT_GT(late(damaged), late(whole));
+}
+
+namespace {
+// A town one minute before its first robot walks into a venue of this kind,
+// with the robot made to need it: `prepare` edits the robot (and its credits).
+struct Visit {
+    sim::World world;
+    sim::EntityId robot;
+    sim::EntityId venue;
+};
+
+Visit AtAVenue(sim::RoomKind kind, const std::function<void(sim::WorldState&, sim::Robot&)>& prepare) {
+    sim::World start = sim::World::Generate({.seed = 5, .robots = 1000});
+    sim::WorldState state = start.State();
+    const auto venues = start.Rooms().RoomsOfKind(kind);
+    EXPECT_FALSE(venues.empty());
+    sim::Robot& robot = state.robots.front();
+    robot.activity = sim::RobotActivity::Walking;
+    robot.destination = venues.front().room->id;
+    robot.rideFrom = robot.rideVia = robot.rideTo = 0;
+    robot.boardsAt = robot.alightsAt = 0;
+    robot.departedAt = state.tick;
+    robot.nextActionAt = state.tick + 1;
+    prepare(state, robot);
+    const sim::EntityId id = robot.id;
+    auto world = sim::World::FromState(std::move(state));
+    EXPECT_TRUE(world.has_value()) << world.error();
+    return {std::move(*world), id, venues.front().room->id};
+}
+}  // namespace
+
+// A clinic fits a lost hand as good as new, for the price (step L12), and the
+// money adds up.
+TEST(Body, AClinicFitsANewHand) {
+    Visit visit = AtAVenue(sim::RoomKind::Clinic, [](sim::WorldState& state, sim::Robot& robot) {
+        sim::SetCredits(state, robot, 5000);
+        sim::Part(robot.body, sim::BodyPart::RightHand).lost = true;
+        sim::Part(robot.body, sim::BodyPart::RightHand).condition = 0;
+        robot.wear = 0;
+        sim::CapBody(robot);
+    });
+    visit.world.RunFor(2);
+    const sim::Robot* robot = visit.world.FindRobot(visit.robot);
+    ASSERT_TRUE(robot != nullptr);
+    EXPECT_FALSE(sim::Part(robot->body, sim::BodyPart::RightHand).lost);
+    EXPECT_EQ(Condition(*robot, sim::BodyPart::RightHand), 1000);
+    EXPECT_TRUE(sim::ValidateEconomy(visit.world.State()));
+}
+
+// The black market sells a used part: cheaper, and worn from the start.
+TEST(Body, TheBlackMarketSellsAUsedHand) {
+    Visit visit = AtAVenue(sim::RoomKind::BlackMarket, [](sim::WorldState& state, sim::Robot& robot) {
+        sim::SetCredits(state, robot, 5000);
+        sim::Part(robot.body, sim::BodyPart::LeftHand).lost = true;
+        sim::Part(robot.body, sim::BodyPart::LeftHand).condition = 0;
+    });
+    visit.world.RunFor(2);
+    const sim::Robot* robot = visit.world.FindRobot(visit.robot);
+    ASSERT_TRUE(robot != nullptr);
+    EXPECT_FALSE(sim::Part(robot->body, sim::BodyPart::LeftHand).lost);
+    EXPECT_EQ(Condition(*robot, sim::BodyPart::LeftHand), 700);
+    EXPECT_TRUE(sim::ValidateEconomy(visit.world.State()));
+}
+
+// A worn robot that can pay has its torso exchanged: wear falls by what the
+// surgery removes, the torso is as good as the new wear allows, the head keeps
+// its condition, and the visit takes the surgery's minutes.
+TEST(Body, TorsoSurgeryGivesANewTorso) {
+    Visit visit = AtAVenue(sim::RoomKind::Clinic, [](sim::WorldState& state, sim::Robot& robot) {
+        sim::SetCredits(state, robot, 5000);
+        robot.wear = 800;
+        sim::CapBody(robot);
+    });
+    visit.world.RunFor(2);
+    const sim::Robot* robot = visit.world.FindRobot(visit.robot);
+    ASSERT_TRUE(robot != nullptr);
+    EXPECT_LE(robot->wear, 300 + 10) << "surgery took no wear away";
+    EXPECT_GE(Condition(*robot, sim::BodyPart::Torso), sim::kMaxWear - 300 - 10);
+    EXPECT_LE(Condition(*robot, sim::BodyPart::Head), 200 + 20) << "the head is not exchanged";
+    EXPECT_GE(robot->nextActionAt, visit.world.State().tick + 230);
+    EXPECT_TRUE(sim::ValidateEconomy(visit.world.State()));
+    EXPECT_TRUE(sim::ValidateWorldState(visit.world.State()));
+}
+
+// A repair shop mends the worst of the hands and the legs while the robot stays.
+TEST(Body, ARepairShopMendsTheWorstLimb) {
+    Visit visit = AtAVenue(sim::RoomKind::RepairShop, [](sim::WorldState& state, sim::Robot& robot) {
+        sim::SetCredits(state, robot, 5000);
+        sim::Part(robot.body, sim::BodyPart::Legs).condition = 300;
+        sim::Part(robot.body, sim::BodyPart::LeftHand).condition = 800;
+        robot.nextActionAt = state.tick + 1;
+    });
+    visit.world.RunFor(62);
+    const sim::Robot* robot = visit.world.FindRobot(visit.robot);
+    ASSERT_TRUE(robot != nullptr);
+    EXPECT_GT(Condition(*robot, sim::BodyPart::Legs), 300);
+    EXPECT_EQ(Condition(*robot, sim::BodyPart::LeftHand), 800) << "only the worst is mended";
 }

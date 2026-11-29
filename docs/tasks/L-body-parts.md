@@ -580,7 +580,20 @@ and `MendBody` use `max(0, kMaxWear - wear)` and are safe with it.
   exactly as before.
 - Check: build, ctest, 40-day numbers in the note.
 
-### - [ ] L12. Repairs, replacement parts and torso surgery (venues, then outings)
+### - [x] L12. Repairs, replacement parts and torso surgery (venues, then outings)
+
+- Done 2026-11-29 in one commit (save version 49, game 0.49.0; nine settings:
+  `body.mendPerPeriod` 20, `newPartPrice`, `usedPartPrice`, `usedPartWear`,
+  `surgeryWear`, `surgeryPrice`, `surgeryMinutes`, `surgeryWearRemoved`, and
+  `bodyUrge` 300, the liking a venue gets for a robot whose body wants it).
+  The code is `TendBody` in the new `BodyRepairs.cpp` (called from `Arrive`,
+  one part a visit, surgery first) and `MendParts` in `Body.cpp` (called every
+  ten minutes of a stay from `UpdateNeeds`); `Decide` adds `BodyUrge`. The
+  black market's dodgy part is the old `badPartPercent` roll. A robot with lost
+  legs crawls to a clinic (L8) and is fitted legs there, so after that it walks
+  anywhere. 40 days at 10000 robots (seed 1): 9 scrapped (5 before), 204
+  dodgy parts, 1684 clinic and 2614 repair shop visits, 8282 robots with a
+  friend, wages 110%, 1137 broke.
 
 - Module: the venue code that applies repairs (find it: `rg -n
   "clinicWearRepair|RepairShop|Clinic" sim/src`), then outings for `Decide`.

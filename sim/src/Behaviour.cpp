@@ -175,6 +175,7 @@ void World::Arrive(Robot& robot) {
         state_.today.venueSales += luxury;
     }
     ++state_.today.visits;
+    const Tick surgeryStay = TendBody(robot, *venue->room);
     if (venue->room->kind == RoomKind::BlackMarket &&
         state_.random.UniformInt(1, 100) <= static_cast<std::uint32_t>(state_.settings.behaviour.badPartPercent)) {
         robot.wear = std::min(robot.wear + static_cast<std::int32_t>(state_.settings.behaviour.badPartWear), kMaxWear);
@@ -191,7 +192,7 @@ void World::Arrive(Robot& robot) {
                                          rules->maxVisitMinutes);
     stay = std::min<Tick>(stay, MinutesUntilClose(*rules, MinuteOfDay(now)));
     stay = latestLeave > now ? std::min(stay, latestLeave - now) : 1;
-    stay = std::max<Tick>(stay, 1);
+    stay = std::max<Tick>({stay, Tick{1}, surgeryStay});
     robot.nextActionAt = now + stay;
     Emit({.tick = now,
           .kind = EventKind::ArrivedAtVenue,

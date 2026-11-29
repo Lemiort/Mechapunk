@@ -139,6 +139,9 @@ TEST(LifeCycle, ClinicsTakeWearAway) {
     sim::Part(robot.body, sim::BodyPart::Legs).condition = 300;
     robot.nextActionAt = state.tick + 120;  // Stays two more hours.
     const sim::EntityId id = robot.id;
+    // The clinic also mends the head by itself (step L12), which would hide
+    // the head following the wear, so that mend is off here.
+    state.settings.body.mendPerPeriod = 0;
     sim::World clinic = Load(std::move(state));
     clinic.RunFor(60);
     const sim::Robot* patientRobot = clinic.FindRobot(id);

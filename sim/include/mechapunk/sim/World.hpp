@@ -517,6 +517,9 @@ private:
     void PayWage(Robot& robot);
     // Takes up to `amount` of a robot's savings out of its bank.
     void Withdraw(Robot& robot, std::int64_t amount);
+    // Parts and surgery bought at a clinic or the black market; the minutes
+    // the visit takes at least.
+    std::uint32_t TendBody(Robot& robot, const Room& venue);
     // Pocket money kept out of the bank.
     [[nodiscard]] std::int64_t PocketOf(const Robot& robot) const;
     [[nodiscard]] std::int64_t PriceOf(const Room& apartment) const;

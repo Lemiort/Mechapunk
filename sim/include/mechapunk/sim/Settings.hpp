@@ -696,6 +696,35 @@ struct BodySettings {
     // what it drains today while the robot is not charging.
     std::int64_t torsoDrainDivisor{10};
 
+    // Repairs, replacement parts and torso surgery (step L12). Every ten
+    // minutes at a repair shop the worst of the hands and legs gains
+    // mendPerPeriod condition; at a clinic the head and the torso do, up to
+    // what the robot's wear allows.
+    std::int64_t mendPerPeriod{20};
+
+    // A lost hand or lost legs are replaced at a clinic for newPartPrice, or at
+    // the black market for usedPartPrice, a part that starts with usedPartWear
+    // condition lost (and may be dodgy, behaviour.badPartPercent).
+    std::int64_t newPartPrice{300};
+
+    std::int64_t usedPartPrice{80};
+
+    std::int64_t usedPartWear{300};
+
+    // A torso exchange: once wear passes surgeryWear and the robot can pay
+    // surgeryPrice, a clinic visit of surgeryMinutes takes surgeryWearRemoved
+    // wear away and gives a new torso, as good as the wear allows.
+    std::int64_t surgeryWear{700};
+
+    std::int64_t surgeryPrice{2000};
+
+    std::int64_t surgeryMinutes{240};
+
+    std::int64_t surgeryWearRemoved{500};
+
+    // What a venue that would mend its body adds to a robot's liking for it.
+    std::int64_t bodyUrge{300};
+
     bool operator==(const BodySettings&) const = default;
 };
 
