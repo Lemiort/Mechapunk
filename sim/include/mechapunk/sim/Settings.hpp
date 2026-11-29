@@ -39,6 +39,9 @@ struct CrimeSettings {
 
     std::int64_t fightPartDamage{150};
 
+    // L13: what a robbery takes from one part of the victim's body.
+    std::int64_t robberyDamage{60};
+
     // B14b: percent of a member's outings that hang round a gang. Members used to
     // pick their outing out of the city's ~484 venues as if they were not in a
     // gang, so two rival members shared a room barely at all and the 1% fight roll

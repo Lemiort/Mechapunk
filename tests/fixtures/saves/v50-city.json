@@ -1,7 +1,7 @@
 {
    "format": "mechapunk-save",
-   "version": 49,
-   "gameVersion": "0.49.0",
+   "version": 50,
+   "gameVersion": "0.50.0",
    "world": {
       "tick": 28370,
       "seed": 33,
@@ -8871,6 +8871,12 @@
                },
                {
                   "tick": 21420,
+                  "kind": "injured",
+                  "robot": 343,
+                  "room": 3
+               },
+               {
+                  "tick": 21420,
                   "kind": "wasRobbed",
                   "robot": 343,
                   "room": 3
@@ -11007,6 +11013,12 @@
                },
                {
                   "tick": 14370,
+                  "kind": "injured",
+                  "robot": 343,
+                  "room": 92
+               },
+               {
+                  "tick": 14370,
                   "kind": "wasRobbed",
                   "robot": 343,
                   "room": 92
@@ -11047,7 +11059,7 @@
                      "lost": false
                   },
                   {
-                     "condition": 1000,
+                     "condition": 940,
                      "lost": false
                   }
                ],
@@ -19735,6 +19747,12 @@
                },
                {
                   "tick": 27250,
+                  "kind": "injured",
+                  "robot": 367,
+                  "room": 284
+               },
+               {
+                  "tick": 27250,
                   "kind": "wasRobbed",
                   "robot": 367,
                   "room": 284
@@ -19767,7 +19785,7 @@
                      "lost": false
                   },
                   {
-                     "condition": 1000,
+                     "condition": 940,
                      "lost": false
                   },
                   {
@@ -22029,6 +22047,7 @@
             "fightWear": 20,
             "fightConditionLoss": 100,
             "fightPartDamage": 150,
+            "robberyDamage": 60,
             "gangOutingPercent": 50,
             "turfReachMeters": 40,
             "patrolReachMinutes": 10,

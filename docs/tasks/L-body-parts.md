@@ -617,7 +617,15 @@ and `MendBody` use `max(0, kMaxWear - wear)` and are safe with it.
 - Tests: each of the four above; the money adds up.
 - Check: build, ctest, 40-day numbers in the note.
 
-### - [ ] L13. Robberies hurt, injuries are remembered (gangs, then social)
+### - [x] L13. Robberies hurt, injuries are remembered (gangs, then social)
+
+- Done 2026-11-29 in one commit (save version 50, game 0.50.0): `crime.robberyDamage`
+  (60), `MemoryKind::Injured` ("injured" in the save, an ordinary memory, not a
+  rap-sheet one), a robber with no free hand does not rob (checked before the
+  roll, so a robber with full hands draws nothing). Only a robbery that goes
+  through hurts: an arrest instead hurts nobody. `LifeCycle.TheBasicPartsFollowTheWearBothWays`
+  now also switches robbery damage and torso surgery off (surgery leaves the
+  head below the new cap).
 
 - Module: gangs, then social (`MemoryKind`) as a second commit. Depends on:
   L6. **Changes results.** Save change: yes (a new `MemoryKind` name).

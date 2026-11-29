@@ -83,6 +83,7 @@ enum class MemoryKind : std::uint8_t {
     RobbedSomeone,  // credits: what it took; otherRobot: victim; room: where.
     Arrested,       // room: the venue; otherRobot: the arresting officer.
     ArrestedSomeone,  // The officer's side of an arrest; robot: the robber.
+    Injured,          // A robbery hurt a part of the body; robot: the robber.
 };
 
 struct Memory {

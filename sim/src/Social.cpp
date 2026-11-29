@@ -232,6 +232,10 @@ std::string MemoryText(MemoryKind kind, std::string_view other,
             return at(other.empty() ? std::string{"arrested someone"}
                                     : std::format("arrested {}", other),
                       "at");
+        case MemoryKind::Injured:
+            return at(other.empty() ? std::string{"was hurt"}
+                                    : std::format("was hurt by {}", other),
+                      "at");
     }
     return "remembered something";
 }

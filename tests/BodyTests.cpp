@@ -615,3 +615,46 @@ TEST(Body, ARepairShopMendsTheWorstLimb) {
     EXPECT_GT(Condition(*robot, sim::BodyPart::Legs), 300);
     EXPECT_EQ(Condition(*robot, sim::BodyPart::LeftHand), 800) << "only the worst is mended";
 }
+
+// A robbery hurts the victim in one part and the victim remembers it; a robber
+// needs a free hand (step L13). Same town as the gangs' own population test
+// (seed 1, 6000 robots, 20 days), once as it is and once with no robber able
+// to hold anything.
+TEST(Body, RobberiesHurtAndRobbersNeedAHand) {
+    const auto run = [](bool handless) {
+        sim::SimSettings settings;
+        settings.crime.robberyDamage = 1000;
+        // A lost hand stays lost: no part is affordable (step L12 fits them).
+        settings.body.newPartPrice = 100000;
+        settings.body.usedPartPrice = 100000;
+        sim::WorldState state =
+            sim::World::Generate({.seed = 1, .robots = 6000, .settings = settings}).State();
+        if (handless) {
+            for (sim::Robot& robot : state.robots) {
+                for (const sim::BodyPart hand : {sim::BodyPart::LeftHand, sim::BodyPart::RightHand}) {
+                    sim::Part(robot.body, hand).lost = true;
+                    sim::Part(robot.body, hand).condition = 0;
+                }
+            }
+        }
+        auto world = sim::World::FromState(std::move(state));
+        EXPECT_TRUE(world.has_value());
+        world->RunFor(20 * sim::kMinutesPerDay);
+        std::uint64_t robberies = 0;
+        for (const sim::DailyStats& day : world->State().history) {
+            robberies += day.counted.robberies;
+        }
+        std::size_t injured = 0;
+        for (const sim::Robot& robot : world->State().robots) {
+            for (const sim::Memory& memory : robot.memories) {
+                injured += memory.kind == sim::MemoryKind::Injured ? 1 : 0;
+            }
+        }
+        return std::pair{robberies, injured};
+    };
+    const auto [robberies, injured] = run(false);
+    EXPECT_GT(robberies, 0U);
+    EXPECT_GT(injured, 0U) << "nobody remembers being hurt";
+    // A newcomer has hands, so a few robberies are still possible.
+    EXPECT_LT(run(true).first, robberies / 10) << "robbers without hands robbed";
+}

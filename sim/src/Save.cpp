@@ -120,7 +120,7 @@ struct glz::meta<mechapunk::sim::MemoryKind> {
         "inherited", Inherited, "movedInTogether", MovedInTogether,
         "joinedGang", JoinedGang, "leftGang", LeftGang, "wasRobbed",
         WasRobbed, "robbedSomeone", RobbedSomeone, "arrested", Arrested,
-        "arrestedSomeone", ArrestedSomeone);
+        "arrestedSomeone", ArrestedSomeone, "injured", Injured);
 };
 template <>
 struct glz::meta<mechapunk::sim::OrganizationKind> {

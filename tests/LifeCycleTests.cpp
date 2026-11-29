@@ -224,6 +224,9 @@ TEST(LifeCycle, TheBasicPartsFollowTheWearBothWays) {
     sim::SimSettings settings;
     settings.body.badPartDamage = 0;
     settings.crime.fightPartDamage = 0;
+    settings.crime.robberyDamage = 0;
+    // And so is torso surgery (step L12), which leaves the head below the cap.
+    settings.body.surgeryPrice = 1000000;
     sim::World world = sim::World::Generate({.seed = 9, .robots = 300, .settings = settings});
     for (int nights = 0; nights < 4; ++nights) {
         world.RunFor(10 * sim::kMinutesPerDay);

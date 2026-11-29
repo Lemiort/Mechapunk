@@ -26,6 +26,7 @@ const std::array kEntries{
     MECHAPUNK_SETTING(crime, fightWear, 0, 1000),
     MECHAPUNK_SETTING(crime, fightConditionLoss, 0, 1000),
     MECHAPUNK_SETTING(crime, fightPartDamage, 0, 1000),
+    MECHAPUNK_SETTING(crime, robberyDamage, 0, 1000),
     MECHAPUNK_SETTING(crime, gangOutingPercent, 0, 100),
     MECHAPUNK_SETTING(crime, turfReachMeters, 0, 100000),
     MECHAPUNK_SETTING(crime, patrolReachMinutes, 0, 1440),

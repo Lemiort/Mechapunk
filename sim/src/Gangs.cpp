@@ -608,6 +608,10 @@ void World::ConsiderCrime(Robot& first, Robot& second,
     if (!canRob || !robber || !victim) {
         return;
     }
+    // A robber needs a free hand to take something (task L, step L13).
+    if (FreeHands(*robber, state_.settings.body) == 0) {
+        return;
+    }
 
     // The pair roll (B4): only 3 percent of the pairs where a member could
     // take something try it. One roll per pair decides both what follows:
@@ -645,6 +649,9 @@ void World::ConsiderCrime(Robot& first, Robot& second,
               .credits = loot,
               .otherRobot = robber->id});
 
+        // The victim is hurt in one part, and remembers it.
+        HurtBody(*victim, static_cast<std::int32_t>(state_.settings.crime.robberyDamage), state_.tick);
+        Remember(*victim, MemoryKind::Injured, robber->id, victim->location);
         Remember(*victim, MemoryKind::WasRobbed, robber->id, victim->location);
         Remember(*robber, MemoryKind::RobbedSomeone, victim->id, robber->location);
         ChangeBond(*victim, robber->id, -60);
