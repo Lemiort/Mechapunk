@@ -264,6 +264,33 @@ TEST(Validation, RejectsABrokenLine) {
     RejectsTracks(EditTracks(world, [](sim::SaveDocument& town) {
         town["lines"][0]["cycle"][1]["forward"] = false;
     }), "line 0's cycle move 0 neither continues into move 1");
+    // A reversal is allowed only where the track turns: laying the next move
+    // back over the one the train came in on is refused once the line's
+    // reversal stop - the one with no platform - is pulled back to that move's
+    // start, away from the node where a driver would change ends. Glaze's
+    // `operator[]` takes a forwarding reference, so an index must be a value.
+    std::size_t turn = city.lines[0].stops.size();
+    for (std::size_t stop = 0; stop != city.lines[0].stops.size(); ++stop) {
+        if (city.lines[0].stops[stop].platform == sim::kNoPlatform) {
+            turn = stop;
+        }
+    }
+    ASSERT_LT(turn, city.lines[0].stops.size());
+    const std::size_t reverseAt = city.lines[0].stops[turn].move;
+    ASSERT_GE(city.lines[0].cycle.size(), reverseAt + 2u);
+    const sim::TrackMove back = city.lines[0].cycle[reverseAt];
+    RejectsTracks(
+        EditTracks(world, [=](sim::SaveDocument& town) {
+            auto& line = town["lines"][0];
+            line["cycle"][reverseAt + 1]["segment"] =
+                std::uint64_t{back.segment};
+            line["cycle"][reverseAt + 1]["forward"] = !back.forward;
+            line["stops"][static_cast<std::size_t>(turn)]["atMm"] =
+                std::int64_t{0};
+        }),
+        std::string("line 0's cycle move ") + std::to_string(reverseAt) +
+            " neither continues into move " +
+            std::to_string(reverseAt + 1u));
     // The last move of the cycle left out: the round trip stops short of the
     // platform it began at.
     RejectsTracks(EditTracks(world, [](sim::SaveDocument& town) {

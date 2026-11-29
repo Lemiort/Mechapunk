@@ -176,7 +176,8 @@ std::expected<void, std::string> ValidateGuideway(const City& city) {
         // Where the cycle may go on: a move leaves the node it arrives at
         // through the other side than it arrived by (see Guideway.hpp), and
         // `NextMoves` lists exactly those moves; the one exception is a
-        // reversal stop, a saved stop with no platform, where the driver
+        // reversal stop, a saved stop with no platform that stands at the
+        // far end of the move - the node the two moves meet - where the driver
         // changes ends and the train continues back over the segment it came
         // in on.
         const auto continues = [&](std::size_t step, std::size_t next) {
@@ -189,7 +190,8 @@ std::expected<void, std::string> ValidateGuideway(const City& city) {
                 return false;
             }
             return std::ranges::any_of(line.stops, [&](const LineStop& stop) {
-                return stop.move == step && stop.platform == kNoPlatform;
+                return stop.move == step && stop.platform == kNoPlatform &&
+                       stop.atMm == guideway.segments[here.segment].lengthMm;
             });
         };
         for (std::size_t step = 0; step + 1u != line.cycle.size(); ++step) {
