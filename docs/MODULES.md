@@ -14,7 +14,8 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 
 | Module | Tokens | Files |
 |---|---:|---|
-| world | 24k | `World.hpp`, `WorldInternal.hpp`, `World.cpp`, `Behaviour.cpp`, `Residents.cpp`, `WorldTests.cpp` |
+| world | 22k | `World.hpp`, `WorldInternal.hpp`, `World.cpp`, `Behaviour.cpp`, `Residents.cpp`, `WorldTests.cpp` |
+| outings | 17k | `World.hpp`, `WorldInternal.hpp`, `Outings.cpp`, `WorldTests.cpp` |
 | officer-patrols | 16k | `World.hpp`, `WorldInternal.hpp`, `BehaviourPatrols.cpp`, `WorldTests.cpp` |
 | generation | 21k | `World.hpp`, `WorldInternal.hpp`, `Generation.cpp`, `City.hpp`, `City.cpp`, `Names.hpp`, `CityTests.cpp` |
 | city-buildings | 9k | `City.hpp`, `CityInternal.hpp`, `CityBuildings.cpp`, `CityTests.cpp` |
@@ -34,7 +35,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | careers-homes | 10k | `World.hpp`, `Careers.hpp`, `CareersHomes.cpp` |
 | social | 21k | `World.hpp`, `Social.hpp`, `Social.cpp`, `SocialTests.cpp` |
 | life-cycle | 18k | `World.hpp`, `Construction.hpp`, `LifeCycle.cpp`, `LifeCycleTests.cpp` |
-| bodies | 14k | `Body.hpp`, `World.hpp`, `Body.cpp`, `BodyTests.cpp` |
+| bodies | 15k | `Body.hpp`, `World.hpp`, `Body.cpp`, `BodyTests.cpp` |
 | metro | 17k | `Metro.hpp`, `Metro.cpp`, `Transit.cpp`, `TransitGrowth.cpp`, `MetroTests.cpp`, `TransitTests.cpp`, `TransitGrowthTests.cpp` |
 | saves | 12k | `Save.hpp`, `Save.cpp`, `Migrations.hpp`, `Migrations.cpp`, `SaveTests.cpp` |
 | settings | 15k | `Settings.hpp`, `Settings.cpp`, `SettingsTests.cpp` |
@@ -78,7 +79,8 @@ anonymous namespace. `docs/MODULES.md` says which files to open for a task.
 | --- | --- |
 | `World.hpp` | `Robot`, `WorldState`, `EventKind`/`SimEvent`, gangs (`Gang`, `Stance`), the chronicle (`ChronicleEntry`, declared in `Chronicle.hpp`), the `World` class (every member, grouped by the file implementing it) |
 | `World.cpp` | Construction, `FromState`, `Step` (the midnight order), `RunFor`, `UpdateNeeds`, `IsGuestTrip`, `WalkOf` |
-| `Behaviour.cpp` | A robot's day: `Act`, `Arrive`, `Decide`, `StartWalk`, commutes, `PlanAtHome` |
+| `Behaviour.cpp` | A robot's day: `Act`, `Arrive`, `StartWalk`, commutes, `PlanAtHome` |
+| `Outings.cpp` | `Decide`: where a robot goes in its time off (the venues scored by relief, walk, price and company) |
 | `BehaviourPatrols.cpp` | An officer on shift: `NextPatrolAt`, `Patrol` (which venue an officer walks out to, and back) |
 | `Generation.cpp` | `World::Generate`, `AssignDorm`, `AssignJob`, robot names |
 | `Residents.cpp` | `RentOf`, `ResidentsOf`, `CountResidents`, `CollectRent` |
@@ -150,7 +152,8 @@ anonymous namespace. `docs/MODULES.md` says which files to open for a task.
 
 | Task | Module | Start at |
 | --- | --- | --- |
-| How a robot acts, walks, commutes, visits | world | `Behaviour.cpp` (`Act`, `Arrive`, `Decide`) |
+| How a robot acts, walks, commutes, visits | world | `Behaviour.cpp` (`Act`, `Arrive`) |
+| Where a robot goes in its time off | outings | `Outings.cpp` (`Decide`) |
 | An officer on shift going to a venue that was robbed | officer-patrols | `BehaviourPatrols.cpp` (`Patrol`) |
 | Needs, the minute step, the midnight order | world | `World.cpp` (`Step`, `UpdateNeeds`) |
 | Rent collection, who lives where | world | `Residents.cpp` |
