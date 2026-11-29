@@ -67,6 +67,7 @@ MODULES = {
     "body-repairs": [I + "Body.hpp", I + "World.hpp", "sim/src/BodyRepairs.cpp"],
     "metro": [I + "Metro.hpp", "sim/src/Metro.cpp", "sim/src/Transit.cpp", "sim/src/TransitGrowth.cpp",
               "tests/MetroTests.cpp", "tests/TransitTests.cpp", "tests/TransitGrowthTests.cpp"],
+    "guideway": [I + "Guideway.hpp", "sim/src/Guideway.cpp", "tests/GuidewayTests.cpp"],
     "saves": [I + "Save.hpp", "sim/src/Save.cpp", "sim/src/Migrations.hpp", "sim/src/Migrations.cpp",
               "tests/SaveTests.cpp"],
     "settings": [I + "Settings.hpp", "sim/src/Settings.cpp", "tests/SettingsTests.cpp"],

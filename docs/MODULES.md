@@ -38,6 +38,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | bodies | 19k | `Body.hpp`, `World.hpp`, `Body.cpp`, `BodyTests.cpp` |
 | body-repairs | 10k | `Body.hpp`, `World.hpp`, `BodyRepairs.cpp` |
 | metro | 17k | `Metro.hpp`, `Metro.cpp`, `Transit.cpp`, `TransitGrowth.cpp`, `MetroTests.cpp`, `TransitTests.cpp`, `TransitGrowthTests.cpp` |
+| guideway | 7k | `Guideway.hpp`, `Guideway.cpp`, `GuidewayTests.cpp` |
 | saves | 12k | `Save.hpp`, `Save.cpp`, `Migrations.hpp`, `Migrations.cpp`, `SaveTests.cpp` |
 | settings | 16k | `Settings.hpp`, `Settings.cpp`, `SettingsTests.cpp` |
 | basics | 4k | `GameTime.hpp`, `Ids.hpp`, `Random.hpp`, `Weather.hpp`, `GameTime.cpp`, `Random.cpp`, `Weather.cpp`, `RandomTests.cpp`, `WeatherTests.cpp` |
@@ -112,6 +113,7 @@ anonymous namespace. `docs/MODULES.md` says which files to open for a task.
 | `LifeCycle.cpp` | Aging, wear, `Scrap` (with `Bequeath`), `AddNewcomer` (whose home skips a site's) |
 | `Body.hpp/.cpp` | The five body parts (`BodyPart`, `PartState`, `Body`), which part of a robot `Part` names, and `CapBody`, the cap that holds the head and the torso to what its wear allows |
 | `Transit.cpp`, `Metro.hpp/.cpp` | Trip planning, the metro network, timetable, trains, `PlanDriverRun` |
+| `Guideway.hpp/.cpp` | The guideway graph (`TrackPoint`, `NodeSide`, `TrackEnd`, `TrackSegment`, `TrackCrossing`, `Platform`, `TrackMove`, `Guideway`) and what the graph answers: `LayLength`, `Straight`, `QuarterArc`, `PoseAt`, `NextMoves`, `Reversed`, `FindPath` (task N, step N1) |
 | `Weather.*`, `Random.*`, `GameTime.*`, `Ids.hpp` | As named |
 | `Save.hpp/.cpp` | glaze JSON, enum names, the migration list, the oldest supported version |
 | `Migrations.cpp` | The migrations of supported versions (none now; version 30 is the oldest): append new ones here |
@@ -179,6 +181,7 @@ anonymous namespace. `docs/MODULES.md` says which files to open for a task.
 | Aging, wear, scrapping, newcomers moving in | life-cycle | `LifeCycle.cpp` |
 | A robot's body parts, what they wear from, what it holds | bodies | `Body.hpp`, `Body.cpp` |
 | Timetable, trains, trips, driver runs | metro | `Metro.cpp`, `Transit.cpp` |
+| The guideway's nodes, segments, sides and moves | guideway | `Guideway.cpp` (`NextMoves`, `FindPath`) |
 | Any change to saved state (new version, migration, fixture) | saves | `Save.cpp` (`kMigrations`, enum names) |
 | The headless runner's report | runner | `tools/sim_runner/main.cpp` |
 | What the city looks like from outside; lights | view-core | `CityStatic.cpp`, `CityLights.cpp` |

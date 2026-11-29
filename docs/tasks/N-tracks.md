@@ -137,7 +137,7 @@ whenever you like, but re-read J2 and J3 against the new `Metro` after N5.
 - Tests: `ContextBudget` passes. No code moves, so nothing else can change.
 - Check: `python scripts/context_budget.py`.
 
-### - [ ] N1. The guideway's geometry (new module `guideway`)
+### - [x] N1. The guideway's geometry (new module `guideway`)
 
 - Module: guideway (new: `sim/include/mechapunk/sim/Guideway.hpp`,
   `sim/src/Guideway.cpp`, `tests/GuidewayTests.cpp`). Depends on: N0. Save
