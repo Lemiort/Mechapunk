@@ -89,7 +89,8 @@ std::expected<void, std::string> ValidateWorldState(const WorldState& state) {
                         }) &&
             (building.shift.startMinute >= kMinutesPerDay ||
              building.shift.lengthMinutes == 0 ||
-             building.shift.lengthMinutes >= kMinutesPerDay)) {
+             building.shift.lengthMinutes >= kMinutesPerDay ||
+             building.shift.handsNeeded > 2)) {
             return fail(std::format("Workplace '{}' has an invalid shift",
                                     building.name));
         }

@@ -681,6 +681,21 @@ struct BodySettings {
     // A hand in this condition or worse cannot hold anything (step L9).
     std::int64_t brokenHandCondition{100};
 
+    // A shift worked with fewer working hands than the job needs loses this
+    // much performance (step L11).
+    std::int64_t missingHandPenalty{5};
+
+    // A talk's change in affinity falls by (1000 - the partner's head
+    // condition) / this, and a robot with a worn head is that many hundredths
+    // of the way late for every point it lacks (steps L11).
+    std::int64_t headTalkDivisor{200};
+
+    std::int64_t headLateDivisor{100};
+
+    // The battery drains by 100 + (1000 - torso condition) / this percent of
+    // what it drains today while the robot is not charging.
+    std::int64_t torsoDrainDivisor{10};
+
     bool operator==(const BodySettings&) const = default;
 };
 

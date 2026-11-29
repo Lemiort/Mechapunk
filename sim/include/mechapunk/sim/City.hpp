@@ -126,6 +126,8 @@ struct Shift {
     std::uint32_t startMinute{};  // Minute of the day the shift starts.
     std::uint32_t lengthMinutes{};
     std::uint32_t wage{};  // Credits paid at the end of each shift.
+    // Working hands the job needs: offices 1, workshops 2 (task L, step L11).
+    std::uint32_t handsNeeded{1};
 };
 
 struct Building {

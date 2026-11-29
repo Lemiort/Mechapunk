@@ -553,6 +553,12 @@ and `MendBody` use `max(0, kMaxWear - wear)` and are safe with it.
 
 ### - [ ] L11. Hands decide work, the head talking and punctuality, the torso charge
 
+- Progress 2026-11-29: commit 1 (hands, careers) done with all four settings
+  (`body.missingHandPenalty`, `headTalkDivisor`, `headLateDivisor`,
+  `torsoDrainDivisor`), save version 48. `handsNeeded` is a field of `Shift`
+  (saved on the building: Foundry, Assembly Line, Repair Shop and Noodle Bar 2,
+  Corp Tower and Data Farm 1, staff rooms and site offices 1).
+
 - Module: careers (hands), then social (head talks), then world (punctuality
   and charge), as three commits. Depends on: L1. **Changes results.** Save
   change: settings only.

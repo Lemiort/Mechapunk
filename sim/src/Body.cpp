@@ -77,12 +77,17 @@ std::uint32_t WalkFactorPercent(const Body& body, const BodySettings& settings) 
     return static_cast<std::uint32_t>(100 + 200 * (slow - legs.condition) / (slow - broken));
 }
 
-std::uint32_t FreeHands(const Robot& robot, const BodySettings& settings) noexcept {
-    std::size_t working = 0;
+std::uint32_t WorkingHands(const Robot& robot, const BodySettings& settings) noexcept {
+    std::uint32_t working = 0;
     for (const BodyPart hand : {BodyPart::LeftHand, BodyPart::RightHand}) {
         const PartState& part = Part(robot.body, hand);
         working += !part.lost && part.condition > settings.brokenHandCondition ? 1 : 0;
     }
+    return working;
+}
+
+std::uint32_t FreeHands(const Robot& robot, const BodySettings& settings) noexcept {
+    const std::uint32_t working = WorkingHands(robot, settings);
     return working > robot.held.size() ? static_cast<std::uint32_t>(working - robot.held.size()) : 0;
 }
 

@@ -7,9 +7,9 @@ current version is kept.
 
 | File            | Version | How it was made                                                         |
 | --------------- | ------- | ----------------------------------------------------------------------- |
-| `v47-city.json` | 47      | `mechapunk-sim --seed 33 --robots 100 --minutes 28370 --save v47-city.json` (game 0.47.0) |
+| `v48-city.json` | 48      | `mechapunk-sim --seed 33 --robots 100 --minutes 28370 --save v48-city.json` (game 0.48.0) |
 
-`v47-city.json` stops on the third Saturday (Day 20, 16:50) in a town of 100
+`v48-city.json` stops on the third Saturday (Day 20, 16:50) in a town of 100
 robots, with every system of the game running: City Hall collecting taxes,
 venues with prices and rents moved, apartment classes, police and metro
 staff, gangs, a chronicle that names accounts, the city's free plots and

@@ -420,3 +420,28 @@ TEST(Body, PickUpFillsFreeHandsAndPutDownEmptiesTheNamedItems) {
     sim::PutDown(robot, sim::HeldItem::Baton, sim::HeldItem::Tool);
     EXPECT_TRUE(robot.held.empty());
 }
+
+// A job that needs two hands, done with one, goes badly (step L11): a town of
+// robots that each lost a hand has far more robots out of work after a week
+// than the same town with its hands, and a job that needs one does not mind.
+TEST(Body, OneHandedWorkersLoseTheirJobsInWorkshops) {
+    const auto outOfWork = [](bool loseAHand) {
+        sim::WorldState state = sim::World::Generate({.seed = 5, .robots = 600}).State();
+        for (sim::Robot& robot : state.robots) {
+            if (loseAHand) {
+                sim::PartState& hand = sim::Part(robot.body, sim::BodyPart::LeftHand);
+                hand.lost = true;
+                hand.condition = 0;
+            }
+        }
+        auto world = sim::World::FromState(std::move(state));
+        EXPECT_TRUE(world.has_value());
+        world->RunFor(8 * sim::kMinutesPerDay);
+        std::size_t out = 0;
+        for (const sim::Robot& robot : world->State().robots) {
+            out += robot.workspace.IsValid() ? 0 : 1;
+        }
+        return out;
+    };
+    EXPECT_GT(outOfWork(true), outOfWork(false) + 20);
+}

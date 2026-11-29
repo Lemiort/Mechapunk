@@ -136,6 +136,10 @@ void World::ScoreArrivalAtWork(Robot& robot) {
     if (neglected || needs.charge < static_cast<std::int32_t>(state_.settings.careers.fitCharge)) {
         robot.performance -= static_cast<std::int32_t>(state_.settings.careers.wornDownPenalty);
     }
+    // A job that needs two hands done with one (task L, step L11).
+    if (WorkingHands(robot, state_.settings.body) < ShiftOf(robot).handsNeeded) {
+        robot.performance -= static_cast<std::int32_t>(state_.settings.body.missingHandPenalty);
+    }
     if (needs.fun < static_cast<std::int32_t>(state_.settings.careers.contentNeed) || needs.social < static_cast<std::int32_t>(state_.settings.careers.contentNeed)) {
         robot.performance -= static_cast<std::int32_t>(state_.settings.careers.miserablePenalty);
     }
