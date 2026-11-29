@@ -295,3 +295,40 @@ TEST(Body, FightsHurtOnePartOfEachFighter) {
     }
     EXPECT_GT(hurt, 0U);
 }
+
+// A robot with lost legs crawls to a clinic and goes nowhere else for its
+// outings (step L8); a town of healthy robots visits every kind of venue.
+TEST(Body, RobotsWithoutLegsOnlyGoToClinics) {
+    sim::WorldState state = sim::World::Generate({.seed = 5, .robots = 1000}).State();
+    for (sim::Robot& robot : state.robots) {
+        sim::PartState& legs = sim::Part(robot.body, sim::BodyPart::Legs);
+        legs.lost = true;
+        legs.condition = 0;
+    }
+    auto crawling = sim::World::FromState(std::move(state));
+    ASSERT_TRUE(crawling.has_value()) << crawling.error();
+    std::size_t clinicVisits = 0;
+    std::size_t otherVisits = 0;
+    crawling->SetEventSink([&](const sim::SimEvent& event) {
+        if (event.kind != sim::EventKind::ArrivedAtVenue) {
+            return;
+        }
+        const auto room = crawling->Rooms().Find(event.room);
+        ASSERT_TRUE(room.has_value());
+        ++(room->room->kind == sim::RoomKind::Clinic ? clinicVisits : otherVisits);
+    });
+    crawling->RunFor(3 * sim::kMinutesPerDay);
+    EXPECT_EQ(otherVisits, 0U);
+    EXPECT_GT(clinicVisits, 0U);
+
+    sim::World healthy = sim::World::Generate({.seed = 5, .robots = 1000});
+    std::size_t healthyOther = 0;
+    healthy.SetEventSink([&](const sim::SimEvent& event) {
+        if (event.kind == sim::EventKind::ArrivedAtVenue &&
+            healthy.Rooms().Find(event.room)->room->kind != sim::RoomKind::Clinic) {
+            ++healthyOther;
+        }
+    });
+    healthy.RunFor(3 * sim::kMinutesPerDay);
+    EXPECT_GT(healthyOther, 0U);
+}

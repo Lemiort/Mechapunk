@@ -110,21 +110,29 @@ std::uint32_t World::TravelMinutes(EntityId fromRoom, EntityId toRoom) {
     return PlanTrip(fromRoom, toRoom).minutes;
 }
 
-std::uint32_t World::TravelMinutesFor(const Robot& robot, EntityId fromRoom, EntityId toRoom) {
+Trip ScaledForLegs(Trip trip, std::uint32_t factorPercent) noexcept {
+    const auto scaled = [&](std::uint32_t minutes) {
+        return static_cast<std::uint32_t>((static_cast<std::uint64_t>(minutes) * factorPercent + 99) / 100);
+    };
+    const std::uint32_t walking = trip.minutes - trip.minutesUnderground;
+    trip.minutes = scaled(walking) + trip.minutesUnderground;
+    // The walk to the station is the first part of the walking, so it is
+    // scaled the same way and never ends later than the whole trip does.
+    trip.minutesToStation = scaled(trip.minutesToStation);
+    return trip;
+}
+
+std::uint32_t World::TravelMinutesFor(const Robot& robot, EntityId fromRoom, EntityId toRoom,
+                                      bool strict) {
     const Trip trip = PlanTrip(fromRoom, toRoom);
     const BodySettings& settings = state_.settings.body;
-    const std::uint32_t factor = WalkFactorPercent(robot.body, settings);
-    // Walking is all of the trip but the minutes underground.
-    const std::uint32_t walking = trip.minutes - trip.minutesUnderground;
     const PartState& legs = Part(robot.body, BodyPart::Legs);
     constexpr std::uint32_t kLongestBrokenWalk = 10;
-    if (!trip.metro && !legs.lost && legs.condition <= settings.brokenLegsCondition &&
-        walking > kLongestBrokenWalk) {
+    if (strict && !trip.metro && !legs.lost && legs.condition <= settings.brokenLegsCondition &&
+        trip.minutes > kLongestBrokenWalk) {
         return kCannotTravel;
     }
-    return static_cast<std::uint32_t>(
-               (static_cast<std::uint64_t>(walking) * factor + 99) / 100) +
-           trip.minutesUnderground;
+    return ScaledForLegs(trip, WalkFactorPercent(robot.body, settings)).minutes;
 }
 
 }  // namespace mechapunk::sim

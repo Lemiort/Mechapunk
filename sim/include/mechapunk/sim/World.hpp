@@ -124,6 +124,9 @@ struct Trip {
     std::uint32_t minutesUnderground{};
 };
 
+// The trip with its walking minutes scaled by `factorPercent`, rounded up.
+[[nodiscard]] Trip ScaledForLegs(Trip trip, std::uint32_t factorPercent) noexcept;
+
 // Fare of a metro ride; a robot that cannot pay it all pays what it has.
 inline constexpr std::uint32_t kMetroFare = 4;
 
@@ -325,11 +328,9 @@ public:
     // Minutes door to door between two rooms, the fastest way.
     [[nodiscard]] std::uint32_t TravelMinutes(EntityId fromRoom,
                                               EntityId toRoom);
-    // The same for this robot's legs (step L7): the minutes spent walking are
-    // scaled by `WalkFactorPercent`, those underground are not, and a robot
-    // with broken legs gets `kCannotTravel` for a walk of more than ten minutes.
+    // The same for this robot's legs; strict: broken legs give kCannotTravel.
     [[nodiscard]] std::uint32_t TravelMinutesFor(const Robot& robot, EntityId fromRoom,
-                                                 EntityId toRoom);
+                                                 EntityId toRoom, bool strict = true);
 
     // Receives every event produced by later steps.
     void SetEventSink(EventSink sink) { sink_ = std::move(sink); }

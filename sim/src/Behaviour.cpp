@@ -197,7 +197,7 @@ void World::Arrive(Robot& robot) {
 
     // Stay a while, but leave by closing time and in time to rest.
     const Tick latestLeave = LatestHomeTick(robot) -
-                             TravelMinutes(robot.location, robot.apartment);
+                             TravelMinutesFor(robot, robot.location, robot.apartment, false);
     Tick stay = state_.random.UniformInt(rules->minVisitMinutes,
                                          rules->maxVisitMinutes);
     stay = std::min<Tick>(stay, MinutesUntilClose(*rules, MinuteOfDay(now)));
@@ -216,8 +216,12 @@ void World::Arrive(Robot& robot) {
 void World::Decide(Robot& robot) {
     const Tick now = state_.tick;
     const Tick latestHome = LatestHomeTick(robot);
-    const std::uint32_t walkHome = TravelMinutes(robot.location,
-                                                  robot.apartment);
+    const std::uint32_t walkHome =
+        TravelMinutesFor(robot, robot.location, robot.apartment, false);
+    // Legs that are lost carry a robot to a clinic and nowhere else (task L,
+    // step L8); legs too broken to walk far keep it off the venues the metro
+    // does not reach.
+    const bool crawling = Part(robot.body, BodyPart::Legs).lost;
 
     std::int64_t bestScore =
         static_cast<std::int64_t>(state_.settings.behaviour.homeComfort) + Relief(robot.needs, kResting, static_cast<std::int32_t>(state_.settings.behaviour.homePeriods));
@@ -240,6 +244,9 @@ void World::Decide(Robot& robot) {
     // as it always was.
     const std::vector<EntityId> gangOuting = GangOuting(robot);
     for (const RoomKind kind : VenueKinds()) {
+        if (crawling && kind != RoomKind::Clinic) {
+            continue;
+        }
         const VenueRules& rules = *FindVenueRules(kind);
         // Within what it can pay, and what it means to spend today. A worn
         // robot pays for repairs out of its savings, budget or not.
@@ -265,10 +272,13 @@ void World::Decide(Robot& robot) {
                 reserved_[room.id.value] >= room.capacity) {
                 continue;
             }
-            const std::uint32_t walk = TravelMinutes(robot.location, room.id);
+            const std::uint32_t walk = TravelMinutesFor(robot, robot.location, room.id);
+            if (walk == kCannotTravel) {
+                continue;
+            }
             const Tick arrival = now + walk;
             const std::uint32_t arrivalMinute = MinuteOfDay(arrival);
-            const Tick walkBack = TravelMinutes(room.id, robot.apartment);
+            const Tick walkBack = TravelMinutesFor(robot, room.id, robot.apartment, false);
             if (!IsOpen(rules, arrivalMinute) ||
                 MinutesUntilClose(rules, arrivalMinute) <
                     rules.minVisitMinutes ||
@@ -311,6 +321,8 @@ void World::StartWalk(Robot& robot, EntityId destination) {
                           RentOf(robot) + robot.rentOwed) {
         trip = PlanTrip(robot.location, destination, false);
     }
+    // The legs set the pace of the walking minutes (step L8).
+    trip = ScaledForLegs(trip, WalkFactorPercent(robot.body, state_.settings.body));
     robot.activity = RobotActivity::Walking;
     robot.destination = destination;
     robot.departedAt = state_.tick;
@@ -360,7 +372,7 @@ void World::ScheduleNextCommute(Robot& robot) {
         return;
     }
     const Tick now = state_.tick;
-    const Tick lead = TravelMinutes(robot.apartment, robot.workspace) +
+    const Tick lead = TravelMinutesFor(robot, robot.apartment, robot.workspace, false) +
                       robot.punctualityMinutes +
                       state_.random.UniformInt(0, static_cast<std::uint32_t>(state_.settings.behaviour.maxDailyExtraMinutes));
     // The next working day's shift whose departure time is still ahead.
@@ -422,7 +434,7 @@ Tick World::NextShiftStart(const Robot& robot, Tick after) const {
 }
 
 Tick World::MaxCommuteLead(const Robot& robot) {
-    return TravelMinutes(robot.apartment, robot.workspace) +
+    return TravelMinutesFor(robot, robot.apartment, robot.workspace, false) +
            robot.punctualityMinutes + static_cast<std::uint32_t>(state_.settings.behaviour.maxDailyExtraMinutes);
 }
 

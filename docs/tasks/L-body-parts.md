@@ -475,7 +475,16 @@ and `MendBody` use `max(0, kMaxWear - wear)` and are safe with it.
 - Check: build, ctest, seed 7 byte-identical: nobody calls the new function
   yet.
 
-### - [ ] L8. Robots walk as their legs let them (outings, then world)
+### - [x] L8. Robots walk as their legs let them (outings, then world)
+
+- Done 2026-11-29 in one commit, no save change. `Decide` and `StartWalk` are
+  in `Behaviour.cpp` (there is no `Outings.cpp`). Only the walk to a venue
+  can be "cannot" (`TravelMinutesFor`'s default); the way home, to work and
+  back from a venue never is (`strict` false), or a robot with broken legs
+  would be stranded. `ScaledForLegs` also scales the walk to the station.
+  A healthy town's seed 7 log and save are byte-identical (factor 100), so
+  there are no 40-day numbers to report: nobody's legs wear below 500 before
+  L12 fits new ones except in a long game.
 
 - Module: outings (`Decide`), then world (`StartWalk`, `LatestHomeTick`) as a
   second commit. Depends on: L7, J0. **Changes results.** Save change: no.
