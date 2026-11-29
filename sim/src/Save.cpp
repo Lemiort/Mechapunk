@@ -18,6 +18,7 @@
 
 #include "mechapunk/sim/Body.hpp"
 #include "mechapunk/sim/City.hpp"
+#include "mechapunk/sim/Guideway.hpp"
 #include "mechapunk/sim/Ids.hpp"
 #include "mechapunk/sim/Social.hpp"
 #include "mechapunk/sim/World.hpp"
@@ -159,6 +160,15 @@ struct glz::meta<mechapunk::sim::EventKind> {
         "robbed", Robbed, "arrested", Arrested, "fought", Fought, "joinedGang",
         JoinedGang, "leftGang", LeftGang, "stationOpened", StationOpened, "bankFounded",
         BankFounded, "corporationFounded", CorporationFounded, "gangFormed", GangFormed);
+};
+
+// A segment's end attaches to one of a node's two sides (see Guideway.hpp);
+// the names spell out which, so the graph of a saved city cannot be turned
+// inside out by a rename.
+template <>
+struct glz::meta<mechapunk::sim::NodeSide> {
+    using enum mechapunk::sim::NodeSide;
+    static constexpr auto value = enumerate("a", A, "b", B);
 };
 
 namespace mechapunk::sim {

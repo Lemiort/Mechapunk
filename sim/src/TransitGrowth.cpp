@@ -7,10 +7,12 @@
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
+#include <utility>
 #include <vector>
 
 #include "CityInternal.hpp"
 #include "mechapunk/sim/Construction.hpp"
+#include "mechapunk/sim/TrackLaying.hpp"
 #include "mechapunk/sim/World.hpp"
 
 namespace mechapunk::sim {
@@ -110,6 +112,14 @@ void World::ReviewTransit() {
         Emit({.tick = state_.tick, .kind = EventKind::StationOpened,
               .credits = static_cast<std::int64_t>(index)});
     }
+    // The town's stations still stand on the row or column of a station that
+    // already stands, so their track is the same grid generation lays: relaid
+    // whole from the stations and saved with the city (task N, step N2b;
+    // step N7c replaces this with laying track along the streets). Drawing
+    // no random numbers, it leaves the night's outcome where it was.
+    LaidNetwork laid = LayGridTracks(city);
+    city.guideway = std::move(laid.guideway);
+    city.lines = std::move(laid.lines);
     metro_ = Metro(city);
     nearestStation_.clear();
     metersToStation_.clear();

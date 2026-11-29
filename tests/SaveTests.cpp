@@ -218,7 +218,7 @@ TEST(Save, MigrationsRunInOrderAndReportGaps) {
 // tests/fixtures/saves/README.md).
 TEST(Save, CurrentVersionFixtureLoadsAndRoundTrips) {
     const std::filesystem::path path =
-        kFixtureDirectory / "saves" / "v51-city.json";
+        kFixtureDirectory / "saves" / "v52-city.json";
     const std::string fixture = ReadText(path);
     ASSERT_FALSE(fixture.empty()) << "missing " << path.string();
 
@@ -422,10 +422,75 @@ TEST(Save, CurrentVersionFixtureLoadsAndRoundTrips) {
         EXPECT_EQ(hands.size(), 2U);
     }
 
+    // And from version 52 the city saves its guideway and its metro lines
+    // (task N, step N2b): the track of the elevated metro as nodes and Bézier
+    // segments with their laid lengths, crossings and platforms, and one
+    // saved line per row and column of stations, each a cycle of moves with
+    // its stops. The round trip above is what proves the keys are written and
+    // read back; what is checked here is that this town really has track, that
+    // its lines are the ones `Metro` derives from the stations in the same
+    // order and on the level of their axis, and that every station a line
+    // serves has a platform on each of its tracks. Step N3 is what will check
+    // a loaded guideway against the rules, so these checks stay light.
+    {
+        const sim::City& city = state->city;
+        const sim::Metro metro(city);
+        ASSERT_FALSE(metro.Lines().empty());
+        ASSERT_EQ(city.lines.size(), metro.Lines().size());
+        EXPECT_FALSE(city.guideway.segments.empty());
+        std::size_t servedStops = 0;
+        for (std::size_t index = 0; index != city.lines.size(); ++index) {
+            EXPECT_EQ(city.lines[index].stations, metro.Lines()[index].stations)
+                << index;
+            EXPECT_EQ(static_cast<unsigned>(city.lines[index].level),
+                      metro.Lines()[index].axis == sim::LineAxis::Row ? 0U : 1U)
+                << index;
+            EXPECT_FALSE(city.lines[index].cycle.empty()) << index;
+            EXPECT_FALSE(city.lines[index].stops.empty()) << index;
+            for (const sim::LineStop& stop : city.lines[index].stops) {
+                EXPECT_LT(stop.move, city.lines[index].cycle.size()) << index;
+            }
+            servedStops += city.lines[index].stations.size();
+        }
+        EXPECT_EQ(city.guideway.platforms.size(), 2 * servedStops)
+            << "a platform per station per track";
+        for (const sim::Platform& platform : city.guideway.platforms) {
+            EXPECT_LT(platform.station, city.stations.size());
+            EXPECT_LT(platform.segment, city.guideway.segments.size());
+        }
+    }
+
     auto world = sim::World::FromState(std::move(*state));
     ASSERT_TRUE(world.has_value()) << world.error();
     world->RunFor(sim::kMinutesPerDay);
     EXPECT_TRUE(sim::ValidateWorldState(world->State()));
+}
+
+// The guideway and the lines are saved state, not something a load re-lays
+// from the stations: writing a generated city and reading it back gives the
+// same graph of nodes, segments, crossings and platforms and the same lines
+// with their cycles and stops, and the node sides are written by name (task
+// N, step N2b).
+TEST(Save, GuidewayAndLinesSurviveASaveRoundTrip) {
+    const sim::World world = sim::World::Generate({.seed = 3, .robots = 300});
+    const sim::WorldState& made = world.State();
+    ASSERT_FALSE(made.city.lines.empty());
+    EXPECT_FALSE(made.city.guideway.segments.empty());
+
+    const std::string json = Serialize(made);
+    EXPECT_NE(json.find("\"side\": \"a\""), std::string::npos)
+        << "a segment end does not name the side of its node";
+    auto loaded = sim::DeserializeWorld(json);
+    ASSERT_TRUE(loaded.has_value()) << loaded.error();
+    EXPECT_EQ(loaded->city.guideway, made.city.guideway);
+    EXPECT_EQ(loaded->city.lines, made.city.lines);
+
+    // And what loaded still runs: the metro is derived as it was, so the
+    // city's trains are where they were.
+    auto again = sim::World::FromState(std::move(*loaded));
+    ASSERT_TRUE(again.has_value()) << again.error();
+    EXPECT_EQ(again->State().city.guideway, made.city.guideway);
+    EXPECT_EQ(again->State().city.lines, made.city.lines);
 }
 
 // The new kind reads and writes both ways: a save that names one room

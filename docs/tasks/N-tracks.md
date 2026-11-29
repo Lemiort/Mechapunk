@@ -239,7 +239,7 @@ whenever you like, but re-read J2 and J3 against the new `Metro` after N5.
   `Guideway.hpp`, `City.hpp`, `TrackLaying.hpp`, `TrackLaying.cpp`,
   `TrackLayingTests.cpp`).
 
-### - [ ] N2b. The guideway and the lines are saved (saves, generation)
+### - [x] N2b. The guideway and the lines are saved (saves, generation)
 
 - Module: saves, with one call in generation and one in the metro module.
   Depends on: N2a. **Save change: yes** (next free version; `City` gains

@@ -7,6 +7,7 @@
 #include <unordered_map>
 #include <vector>
 
+#include "mechapunk/sim/Guideway.hpp"
 #include "mechapunk/sim/Ids.hpp"
 #include "mechapunk/sim/Settings.hpp"
 #include "mechapunk/sim/Random.hpp"
@@ -188,6 +189,15 @@ struct City {
     // each node that no building stands on, out of `kCornersPerNode`
     // corners per node.
     std::vector<CityLot> lots;
+    // The elevated metro laid as track over the city, and the metro lines
+    // as round trips over that track. Laid from `stations` whenever they
+    // change (generation, and `World::ReviewTransit` while a town grows) and
+    // saved with the city, so the timetables and the view read the same
+    // geometry on every machine and after a load, and a line that later
+    // turns a corner or shares a block keeps the track it was laid with
+    // instead of being re-derived from the stations (task N, step N2b).
+    Guideway guideway;
+    std::vector<TransitLine> lines;
 
     [[nodiscard]] const Building* FindBuilding(EntityId id) const noexcept;
 };

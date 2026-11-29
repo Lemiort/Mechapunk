@@ -19,6 +19,7 @@
 
 #include "CityInternal.hpp"
 #include "mechapunk/sim/Metro.hpp"
+#include "mechapunk/sim/TrackLaying.hpp"
 #include "mechapunk/sim/Venues.hpp"
 
 namespace mechapunk::sim {
@@ -400,6 +401,15 @@ City GenerateCity(const CityParams& requested, Pcg32& random,
                                  .corner = corner});
         }
     }
+    // The metro's track, laid from the stations this city just placed: the
+    // guideway graph and one saved line per grid line, in `Metro`'s order.
+    // Generation and a growing town both lay the grid this way, so the track
+    // is saved state rather than something derived again at load (task N,
+    // step N2b); nothing reads it before step N5, and laying it draws no
+    // random numbers, so the simulation and the headless log do not move.
+    LaidNetwork laid = LayGridTracks(city);
+    city.guideway = std::move(laid.guideway);
+    city.lines = std::move(laid.lines);
     return city;
 }
 

@@ -5,11 +5,11 @@ supported: their migrations, fixtures and tests were removed, and the game
 refuses them with "Save version N is not supported". Only the fixture of the
 current version is kept.
 
-| File            | Version | How it was made                                                         |
-| --------------- | ------- | ----------------------------------------------------------------------- |
-| `v51-city.json` | 51      | `mechapunk-sim --seed 33 --robots 100 --minutes 28370 --save v51-city.json` (game 0.51.0) |
+| File            | Version | How it was made                                                           |
+| --------------- | ------- | ------------------------------------------------------------------------- |
+| `v52-city.json` | 52      | `mechapunk-sim --seed 33 --robots 100 --minutes 28370 --save v52-city.json` (game 0.52.0) |
 
-`v51-city.json` stops on the third Saturday (Day 20, 16:50) in a town of 100
+`v52-city.json` stops on the third Saturday (Day 20, 16:50) in a town of 100
 robots, with every system of the game running: City Hall collecting taxes,
 venues with prices and rents moved, apartment classes, police and metro
 staff, gangs, a chronicle that names accounts, the city's free plots and
@@ -30,7 +30,13 @@ the robot works with. The head and the torso carry what the robot's wear
 allows today - `kMaxWear - wear`, never below 0 - rather than a value fixed
 at birth, because step L3a caps and mends them wherever wear moves: this
 town's oldest robots sit well below whole and its most worn robot sits at
-0 and is scrapped at the next midnight. `CurrentVersionFixtureLoadsAndRoundTrips`
+0 and is scrapped at the next midnight. From version 52 the city also
+saves its metro as laid track: the guideway's nodes, its Bézier segments with
+the length each was laid at, its crossings and its platforms, and one line
+per row and column of stations as a saved cycle of moves with its stops, so
+a load never re-derives the metro from the stations (task N, step N2b); this
+town's track is still the grid its stations alone imply, and step N7c is
+what lays track that turns a corner. `CurrentVersionFixtureLoadsAndRoundTrips`
 loads it, checks that saving it again reproduces it byte for byte, and
 runs a day.
 
