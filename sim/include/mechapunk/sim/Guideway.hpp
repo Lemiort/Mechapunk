@@ -22,6 +22,7 @@
 
 #include <array>
 #include <cstdint>
+#include <limits>
 #include <optional>
 #include <vector>
 
@@ -68,7 +69,9 @@ struct TrackCrossing {
 
 // A station's platform: `kPlatformMeters` long, centred `centerMm` along
 // `segment`, on its right (`side` +1) or left (-1) of the segment's forward
-// direction. Track never turns at a station.
+// direction. Track never turns at a station. Laid track puts a platform outside
+// its track, on the right of the train that stops there (trains keep right),
+// centred on the station's node.
 struct Platform {
     std::uint32_t station{};
     std::uint32_t segment{};
@@ -94,6 +97,40 @@ struct Guideway {
     std::vector<Platform> platforms;
 
     bool operator==(const Guideway&) const = default;
+};
+
+// No platform: what `LineStop::platform` holds at a reversal stop, where the
+// driver changes ends. Larger than any platform index.
+inline constexpr std::uint32_t kNoPlatform =
+    std::numeric_limits<std::uint32_t>::max();
+
+// A stop on a line's cycle: `move` indexes the cycle (the move the train
+// arrives on) and `atMm` is where along that move, measured in its direction of
+// travel. `platform` is the platform the train stops at, or `kNoPlatform` for a
+// **reversal stop** in a tail, where the driver changes ends and no rider is
+// there.
+struct LineStop {
+    std::uint32_t move{};
+    std::uint32_t atMm{};
+    std::uint32_t platform{kNoPlatform};
+
+    bool operator==(const LineStop&) const = default;
+};
+
+// A metro line as saved in the city: the stations it serves in order along
+// itself, the level its deck stands on (`kLevelDeckMm`'s index), and its
+// **cycle**: the moves of one round trip, which end where they began, with the
+// stops on them in cycle order. The first stop is the first station's platform
+// at the cycle's start, so a train's first arrival there is minute 0 of its
+// round trip; the cycle turns in both tails, reversing in each (nothing on a
+// loop line, which is why a ride can run on into the same train's next run).
+struct TransitLine {
+    std::vector<std::uint32_t> stations;
+    std::uint8_t level{};
+    std::vector<TrackMove> cycle;
+    std::vector<LineStop> stops;
+
+    bool operator==(const TransitLine&) const = default;
 };
 
 // A platform is 28 m long: today's 2 * kPlatformHalfLength in the view.

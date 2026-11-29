@@ -191,9 +191,9 @@ whenever you like, but re-read J2 and J3 against the new `Metro` after N5.
   `Guideway.hpp`, `Guideway.cpp`, `GuidewayTests.cpp`). Headless log
   untouched: nothing calls it.
 
-### - [ ] N2a. Lay today's grid lines as track (new module `track-laying`)
+### - [x] N2a. Lay today's grid lines as track (new module `track-laying`)
 
-- Module: track-laying (new: `sim/src/TrackLaying.hpp`, `sim/src/TrackLaying.cpp`,
+- Module: track-laying (new: `sim/include/mechapunk/sim/TrackLaying.hpp`, `sim/src/TrackLaying.cpp`,
   `tests/TrackLayingTests.cpp`). Depends on: N1. Save change: no.
 - Open: `sim/include/mechapunk/sim/Guideway.hpp`, `sim/include/mechapunk/sim/Metro.hpp`
   (the constants and `MetroLine`), `sim/src/Metro.cpp` (the constructor only:

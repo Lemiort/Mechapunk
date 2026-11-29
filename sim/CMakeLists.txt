@@ -23,6 +23,7 @@ add_library(mechapunk_sim STATIC
     src/CityStyle.cpp
     src/GameTime.cpp
     src/Guideway.cpp
+    src/TrackLaying.cpp
     src/LifeCycle.cpp
     src/Metro.cpp
     src/Random.cpp
