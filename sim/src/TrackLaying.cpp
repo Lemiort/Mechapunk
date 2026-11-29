@@ -29,6 +29,8 @@
 
 #include "mechapunk/sim/City.hpp"
 #include "mechapunk/sim/Guideway.hpp"
+#include <map>
+
 #include "mechapunk/sim/Metro.hpp"
 
 namespace mechapunk::sim {
@@ -40,10 +42,10 @@ namespace {
 constexpr std::array<std::array<std::int32_t, 2>, 2> kAlongOf{
     std::array<std::int32_t, 2>{1, 0}, std::array<std::int32_t, 2>{0, 1}};
 
-void LayLine(LaidNetwork& laid, const City& city, const MetroLine& metroLine) {
+void LayLine(LaidNetwork& laid, const City& city, const GridLine& metroLine) {
   TransitLine line;
   line.stations = metroLine.stations;
-  line.level = metroLine.axis == LineAxis::Row ? 0U : 1U;
+  line.level = metroLine.level;
   const auto along = kAlongOf[line.level];
   const auto level = static_cast<std::int32_t>(line.level);
   const auto& firstNode =
@@ -196,10 +198,43 @@ void LayLine(LaidNetwork& laid, const City& city, const MetroLine& metroLine) {
 
 }  // namespace
 
+std::vector<GridLine> DeriveGridLines(const City& city) {
+  std::map<std::int32_t, std::vector<std::uint32_t>> rows;
+  std::map<std::int32_t, std::vector<std::uint32_t>> columns;
+  for (std::uint32_t station = 0; station < city.stations.size(); ++station) {
+    const CityNode& node = city.nodes.at(city.stations[station].node.value);
+    rows[node.z].push_back(station);
+    columns[node.x].push_back(station);
+  }
+  std::vector<GridLine> lines;
+  const auto add = [&](std::uint8_t level, std::vector<std::uint32_t> stations) {
+    if (stations.size() < 2) {
+      return;
+    }
+    const auto along = [&](std::uint32_t station) {
+      const CityNode& node = city.nodes.at(city.stations[station].node.value);
+      return level == 0 ? node.x : node.z;
+    };
+    std::ranges::sort(stations, {}, along);
+    GridLine line{.level = level, .stations = std::move(stations)};
+    const std::int32_t origin = along(line.stations.front());
+    for (const std::uint32_t station : line.stations) {
+      line.meters.push_back(static_cast<double>(along(station) - origin));
+    }
+    lines.push_back(std::move(line));
+  };
+  for (auto& [z, stations] : rows) {
+    add(0, std::move(stations));
+  }
+  for (auto& [x, stations] : columns) {
+    add(1, std::move(stations));
+  }
+  return lines;
+}
+
 LaidNetwork LayGridTracks(const City& city) {
   LaidNetwork laid;
-  const Metro metro(city);
-  for (const auto& metroLine : metro.Lines()) {
+  for (const GridLine& metroLine : DeriveGridLines(city)) {
     LayLine(laid, city, metroLine);
   }
   return laid;

@@ -209,15 +209,14 @@ TEST(TrackLaying, GridLinesMatchTheDerivedMetroLines) {
     sim::EntityIdAllocator ids;
     const sim::City city = sim::GenerateCity(params, random, ids);
     const sim::LaidNetwork laid = sim::LayGridTracks(city);
-    const sim::Metro metro(city);
+    const std::vector<sim::GridLine> grid = sim::DeriveGridLines(city);
 
-    ASSERT_FALSE(metro.Lines().empty());
-    ASSERT_EQ(laid.lines.size(), metro.Lines().size());
+    ASSERT_FALSE(grid.empty());
+    ASSERT_EQ(laid.lines.size(), grid.size());
     for (std::size_t index = 0; index < laid.lines.size(); ++index) {
-        EXPECT_EQ(laid.lines[index].stations, metro.Lines()[index].stations)
-            << index;
+        EXPECT_EQ(laid.lines[index].stations, grid[index].stations) << index;
         EXPECT_EQ(static_cast<unsigned>(laid.lines[index].level),
-                  metro.Lines()[index].axis == sim::LineAxis::Row ? 0U : 1U)
+                  static_cast<unsigned>(grid[index].level))
             << index;
         ExpectLaidLine(city, laid, index, "line " + std::to_string(index));
     }
@@ -230,13 +229,12 @@ TEST(TrackLaying, HandBuiltGridLaysEveryLineItsOwnTrack) {
     const sim::City city =
         MakeGridCity({{0, 0}, {40, 0}, {0, 40}, {40, 40}, {80, 0}, {80, 40}});
     const sim::LaidNetwork laid = sim::LayGridTracks(city);
-    const sim::Metro metro(city);
+    const std::vector<sim::GridLine> grid = sim::DeriveGridLines(city);
 
     ASSERT_EQ(laid.lines.size(), 5U);
-    EXPECT_EQ(laid.lines.size(), metro.Lines().size());
+    EXPECT_EQ(laid.lines.size(), grid.size());
     for (std::size_t index = 0; index < laid.lines.size(); ++index) {
-        EXPECT_EQ(laid.lines[index].stations, metro.Lines()[index].stations)
-            << index;
+        EXPECT_EQ(laid.lines[index].stations, grid[index].stations) << index;
         ExpectLaidLine(city, laid, index, "line " + std::to_string(index));
     }
     // Each tail runs 13.5 m further than its crossover and ends there: the

@@ -1,4 +1,5 @@
 #include "mechapunk/sim/Metro.hpp"
+#include "mechapunk/sim/TrackLaying.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -34,27 +35,9 @@ double DoorsOpen(double since, double until) {
 Metro::Metro(const City& city)
     : rowLine_(city.stations.size()),
       columnLine_(city.stations.size()) {
-    std::map<std::int32_t, std::vector<std::uint32_t>> rows;
-    std::map<std::int32_t, std::vector<std::uint32_t>> columns;
-    for (std::uint32_t station = 0; station < city.stations.size(); ++station) {
-        const CityNode& node = city.nodes.at(city.stations[station].node.value);
-        rows[node.z].push_back(station);
-        columns[node.x].push_back(station);
-    }
-    const auto add = [&](LineAxis axis, std::vector<std::uint32_t> stations) {
-        if (stations.size() < 2) {
-            return;
-        }
-        const auto along = [&](std::uint32_t station) {
-            const CityNode& node = city.nodes.at(city.stations[station].node.value);
-            return axis == LineAxis::Row ? node.x : node.z;
-        };
-        std::ranges::sort(stations, {}, along);
-        MetroLine line{.axis = axis, .stations = std::move(stations)};
-        const std::int32_t origin = along(line.stations.front());
-        for (const std::uint32_t station : line.stations) {
-            line.meters.push_back(static_cast<double>(along(station) - origin));
-        }
+    for (GridLine& grid : DeriveGridLines(city)) {
+        const LineAxis axis = grid.level == 0 ? LineAxis::Row : LineAxis::Column;
+        MetroLine line{.axis = axis, .stations = std::move(grid.stations), .meters = std::move(grid.meters)};
         // Up: stop at each station in turn; then turn in the far tail, and
         // stop at each again on the way down; then turn in the near tail.
         const std::size_t count = line.stations.size();
@@ -88,12 +71,6 @@ Metro::Metro(const City& city)
             (axis == LineAxis::Row ? rowLine_ : columnLine_).at(station) = number;
         }
         lines_.push_back(std::move(line));
-    };
-    for (auto& [z, stations] : rows) {
-        add(LineAxis::Row, std::move(stations));
-    }
-    for (auto& [x, stations] : columns) {
-        add(LineAxis::Column, std::move(stations));
     }
 }
 

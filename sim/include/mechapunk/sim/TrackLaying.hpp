@@ -22,6 +22,22 @@
 
 namespace mechapunk::sim {
 
+// A straight line of stations of the grid, found from the city alone: the
+// stations on one row of intersections (level 0) or one column (level 1),
+// two or more of them. `Metro` and the laying of track both start from these.
+struct GridLine {
+    std::uint8_t level{0};  // 0 a row, 1 a column, as TransitLine::level.
+    // Indices into City::stations, in order along the line (west to east for
+    // rows, north to south for columns).
+    std::vector<std::uint32_t> stations;
+    // Meters along the line from its first station.
+    std::vector<double> meters;
+};
+
+// Rows by z, then columns by x, in order; only lines of two or more stations.
+// No random numbers.
+[[nodiscard]] std::vector<GridLine> DeriveGridLines(const City& city);
+
 // The metro laid as a guideway: its nodes, segments, crossings and
 // platforms, and its lines, in the same order as `Metro::Lines`.
 struct LaidNetwork {

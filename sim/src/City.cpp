@@ -284,9 +284,8 @@ City GenerateCity(const CityParams& requested, Pcg32& random,
     // line both start at the inner corner), so count them individually. The
     // builder cap of four corners then applies to habitats, workplaces and
     // depots alike, and no building is ever pushed outside its block.
-    Metro metro(city);
     std::vector<std::uint32_t> depotNodes;
-    for (const MetroLine& line : metro.Lines()) {
+    for (const GridLine& line : DeriveGridLines(city)) {
         depotNodes.push_back(city.stations.at(line.stations.front()).node.value);
     }
     std::vector<std::uint32_t> buildingsAt(city.nodes.size(), 0);
@@ -363,6 +362,9 @@ City GenerateCity(const CityParams& requested, Pcg32& random,
     // FindStaffRules, so the building carries no shift of its own. Its corner
     // was reserved in buildingsAt before the other buildings were placed.
     std::uint32_t depots = 0;
+    // (The crew room's size needs the train count, which only a Metro knows
+    // until step N5b gives that to the timetable.)
+    const Metro metro(city);
     for (const MetroLine& line : metro.Lines()) {
         const NodeId depotNode{city.stations.at(line.stations.front()).node};
         Building depot{.id = ids.Allocate(),

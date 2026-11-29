@@ -335,7 +335,13 @@ whenever you like, but re-read J2 and J3 against the new `Metro` after N5b.
 - Check: build, ctest, `ContextBudget` (module `timetable`: `Guideway.hpp`,
   `Metro.hpp`, `Timetable.hpp`, `Timetable.cpp`, `TimetableTests.cpp`).
 
-### - [ ] N5a. The grid lines are found without a `Metro` (track-laying)
+### - [x] N5a. The grid lines are found without a `Metro` (track-laying)
+
+- Done 2026-11-30, a pure move (seed 7 log and save byte-identical).
+  `GridLine::stations` holds station indices (`uint32_t`, as `MetroLine`), not
+  ids. `GenerateCity` reserves its depot corners from `DeriveGridLines`, but its
+  later depot loop still builds a `Metro` for each line's train count (the
+  crew room's size): N5b must give that to the timetable or compute it there.
 
 - Module: track-laying, with the two callers in generation and in the
   track-laying tests. Depends on: N4. Save change: no. **Pure move**: no
