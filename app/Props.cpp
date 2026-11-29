@@ -431,6 +431,13 @@ const PropModel& Prop(PropKind kind) {
 }
 
 PropModel RobotFigure(Pose pose, float phase, vec3 accent, Carried carried) {
+    return RobotFigure(pose, phase, accent,
+                       FigureBody{.shopping = carried == Carried::ShoppingBag,
+                                  .parcel = carried == Carried::Parcel});
+}
+
+PropModel RobotFigure(Pose pose, float phase, vec3 accent, const FigureBody& body) {
+    const auto dented = [&](std::size_t part) { return ((body.dents >> part) & 1U) != 0; };
     const float swing = pose == Pose::Walking ? std::sin(phase) * 28.0F : 0.0F;
     PropModel m;
     const auto limb = [](vec3 pivot, float length, float thickness,
@@ -454,36 +461,88 @@ PropModel RobotFigure(Pose pose, float phase, vec3 accent, Carried carried) {
         }
         m.push_back(Box(0, kHip + 0.65F, 0, 0.3F, 0.28F, 0.3F, kChrome));
         m.push_back(Box(0, kHip + 0.73F, 0.15F, 0.24F, 0.07F, 0.03F, kNeonCyan));
+        if (dented(0)) {
+            m.push_back(Box(0.08F, kHip + 0.78F, 0.1F, 0.1F, 0.1F, 0.1F, kBlack));
+        }
+        if (dented(1)) {
+            m.push_back(Box(-0.1F, kHip + 0.3F, 0.12F, 0.14F, 0.14F, 0.06F, kBlack));
+        }
         return m;
     }
     // Standing, walking, and lying (the standing figure tipped onto its
     // back by whoever places it).
     m.push_back(Box(0, 0.85F, 0, 0.46F, 0.62F, 0.28F, accent));
     for (const float side : {-0.11F, 0.11F}) {
-        const float legSwing = side < 0.0F ? swing : -swing;
+        // A limp halves the swing of the left leg.
+        const float legSwing = (side < 0.0F ? swing : -swing) * (side < 0.0F && body.limp ? 0.5F : 1.0F);
         m.push_back(limb({side, 0.85F, 0}, 0.85F, 0.17F, legSwing, kDarkMetal));
         m.push_back(
             limb({side * 2.7F, 1.45F, 0}, 0.62F, 0.11F, -legSwing, kChrome));
     }
     m.push_back(Box(0, 1.5F, 0, 0.3F, 0.28F, 0.3F, kChrome));
     m.push_back(Box(0, 1.58F, 0.15F, 0.24F, 0.07F, 0.03F, kNeonCyan));
-    if (carried == Carried::ShoppingBag) {
+    // The hands, one at the end of each arm; a lost hand leaves the arm bare.
+    // The right arm swings with the old shopping bag's angle, the left one
+    // against it.
+    const vec3 rightShoulder{0.11F * 2.7F, 1.45F, 0.0F};
+    const vec3 leftShoulder{-0.11F * 2.7F, 1.45F, 0.0F};
+    m.push_back(limb(rightShoulder, 0.5F, 0.09F, swing, kChrome));
+    m.push_back(limb(leftShoulder, 0.5F, 0.09F, -swing, kChrome));
+    if (body.rightHand) {
+        m.push_back(PropPart{.pivot = rightShoulder, .base = {0.0F, -0.56F, 0.0F},
+                             .size = {0.11F, 0.1F, 0.11F}, .angleX = swing, .color = kDarkMetal});
+    }
+    if (body.leftHand) {
+        m.push_back(PropPart{.pivot = leftShoulder, .base = {0.0F, -0.56F, 0.0F},
+                             .size = {0.11F, 0.1F, 0.11F}, .angleX = -swing, .color = kDarkMetal});
+    }
+    if (body.shopping) {
         // Hanging from the right hand, swinging with the arm.
-        const vec3 hand{0.11F * 2.7F, 1.45F, 0.0F};
-        m.push_back(PropPart{.pivot = hand,
+        m.push_back(PropPart{.pivot = rightShoulder,
                              .base = {0.0F, -0.98F, 0.0F},
                              .size = {0.12F, 0.32F, 0.3F},
                              .angleX = swing,
                              .color = kPaperBag});
-        m.push_back(PropPart{.pivot = hand,
+        m.push_back(PropPart{.pivot = rightShoulder,
                              .base = {0.0F, -0.68F, 0.0F},
                              .size = {0.02F, 0.08F, 0.16F},
                              .angleX = swing,
                              .color = kPaperBag});
-    } else if (carried == Carried::Parcel) {
+    }
+    if (body.parcel) {
         // Under the left arm.
         m.push_back(Box(-0.3F, 1.0F, 0.04F, 0.2F, 0.24F, 0.36F, kParcel));
         m.push_back(Box(-0.3F, 1.1F, 0.04F, 0.21F, 0.03F, 0.37F, kYellow));
+    }
+    if (body.baton) {
+        // A baton held forward in the right hand.
+        m.push_back(PropPart{.pivot = rightShoulder, .base = {0.0F, -0.6F, 0.2F},
+                             .size = {0.04F, 0.04F, 0.45F}, .angleX = swing, .color = kBlack});
+    }
+    if (body.tool) {
+        // A tool in the left hand.
+        m.push_back(PropPart{.pivot = leftShoulder, .base = {0.0F, -0.7F, 0.0F},
+                             .size = {0.07F, 0.22F, 0.07F}, .angleX = -swing, .color = kYellow});
+    }
+    // Dents on the parts that are badly damaged.
+    if (dented(0)) {
+        m.push_back(Box(0.08F, 1.6F, 0.1F, 0.1F, 0.1F, 0.1F, kBlack));
+    }
+    if (dented(1)) {
+        m.push_back(Box(-0.1F, 0.95F, 0.12F, 0.14F, 0.14F, 0.06F, kBlack));
+    }
+    if (dented(2)) {
+        m.push_back(PropPart{.pivot = leftShoulder, .base = {0.0F, -0.3F, 0.0F},
+                             .size = {0.11F, 0.1F, 0.11F}, .angleX = -swing, .color = kBlack});
+    }
+    if (dented(3)) {
+        m.push_back(PropPart{.pivot = rightShoulder, .base = {0.0F, -0.3F, 0.0F},
+                             .size = {0.11F, 0.1F, 0.11F}, .angleX = swing, .color = kBlack});
+    }
+    if (dented(4)) {
+        m.push_back(PropPart{.pivot = {-0.11F, 0.85F, 0.0F}, .base = {0.0F, -0.5F, 0.0F},
+                             .size = {0.19F, 0.12F, 0.19F}, .angleX = swing * (body.limp ? 0.5F : 1.0F),
+                             .color = kBlack});
     }
     return m;
 }

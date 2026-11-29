@@ -90,7 +90,7 @@ MODULES = {
                     "app/InteriorHomes.cpp", "app/InteriorStores.cpp",
                     "app/InteriorWorkplaces.cpp", "tests/LayoutTests.cpp"],
     "rendering": ["app/GameRenderer.hpp", "app/GameRenderer.cpp", "app/Props.hpp",
-                  "app/Props.cpp", "app/Rain.hpp", "app/Rain.cpp", "app/OrbitCamera.hpp"],
+                  "app/Props.cpp", "tests/FigureTests.cpp", "app/Rain.hpp", "app/Rain.cpp", "app/OrbitCamera.hpp"],
     "ui": ["app/main.cpp", "app/SimulationHost.hpp", "app/SimulationHost.cpp"],
     "organization-lists": ["app/OrganizationLists.hpp", "app/OrganizationLists.cpp",
                            "tests/OrganizationListsTests.cpp"],
