@@ -640,6 +640,16 @@ struct MetroSettings {
     bool operator==(const MetroSettings&) const = default;
 };
 
+// How a robot's body parts wear and what they cost (task L).
+struct BodySettings {
+    // Condition the legs lose for every hundred minutes a robot is on a walk
+    // (a ride on the metro is part of the walk). Nothing reads leg condition
+    // before step L8.
+    std::int64_t legWearPerHundredMinutes{1};
+
+    bool operator==(const BodySettings&) const = default;
+};
+
 struct SimSettings {
     CrimeSettings crime;
     ConstructionSettings construction;
@@ -651,6 +661,7 @@ struct SimSettings {
     SocialSettings social;
     VenuesSettings venues;
     MetroSettings metro;
+    BodySettings body;
 
     bool operator==(const SimSettings&) const = default;
 };

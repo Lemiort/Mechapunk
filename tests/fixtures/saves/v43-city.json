@@ -1,7 +1,7 @@
 {
    "format": "mechapunk-save",
-   "version": 42,
-   "gameVersion": "0.42.0",
+   "version": 43,
+   "gameVersion": "0.43.0",
    "world": {
       "tick": 28370,
       "seed": 33,
@@ -22253,6 +22253,9 @@
             "stationReachMeters": 400,
             "minBuildings": 0,
             "stationCost": 2000
+         },
+         "body": {
+            "legWearPerHundredMinutes": 1
          }
       },
       "economy": {

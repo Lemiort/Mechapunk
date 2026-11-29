@@ -178,3 +178,43 @@ TEST(Body, BodySurvivesASaveRoundTrip) {
     ASSERT_TRUE(world.has_value()) << world.error();
     EXPECT_TRUE(sim::ValidateWorldState(world->State()));
 }
+
+// Walking wears the legs: one condition point for every hundred minutes on
+// the way (step L4). Nothing reads leg condition yet, so the walk is the only
+// thing the test needs to see.
+TEST(Body, WalkingWearsTheLegs) {
+    // A new city starts at tick 0, too early for a walk of 1000 minutes.
+    sim::World city = sim::World::Generate({.seed = 5, .robots = 20});
+    city.RunFor(1500);
+    sim::WorldState state = city.State();
+    ASSERT_GE(state.tick, 1000U);
+    ASSERT_EQ(state.settings.body.legWearPerHundredMinutes, 1);
+    sim::Robot& walker = state.robots.front();
+    const sim::EntityId id = walker.id;
+    walker.activity = sim::RobotActivity::Walking;
+    walker.destination = walker.apartment;
+    walker.rideFrom = walker.rideVia = walker.rideTo = 0;
+    walker.boardsAt = walker.alightsAt = 0;
+    walker.nextActionAt = state.tick + 1;
+    walker.departedAt = walker.nextActionAt - 1000;  // A walk of 1000 minutes.
+    sim::Part(walker.body, sim::BodyPart::Legs).condition = 5;  // To see the floor.
+    sim::Robot& second = state.robots[1];
+    const sim::EntityId secondId = second.id;
+    second.activity = sim::RobotActivity::Walking;
+    second.destination = second.apartment;
+    second.rideFrom = second.rideVia = second.rideTo = 0;
+    second.boardsAt = second.alightsAt = 0;
+    second.nextActionAt = state.tick + 1;
+    second.departedAt = second.nextActionAt - 1000;
+
+    auto world = sim::World::FromState(std::move(state));
+    ASSERT_TRUE(world.has_value()) << world.error();
+    world->RunFor(2);
+    const sim::Robot* first = world->FindRobot(id);
+    const sim::Robot* other = world->FindRobot(secondId);
+    ASSERT_TRUE(first != nullptr && other != nullptr);
+    EXPECT_EQ(Condition(*other, sim::BodyPart::Legs), 990);
+    EXPECT_EQ(Condition(*first, sim::BodyPart::Legs), 0) << "legs went below 0 or not worn";
+    // The head and the torso are not the legs.
+    EXPECT_EQ(Condition(*other, sim::BodyPart::LeftHand), 1000);
+}

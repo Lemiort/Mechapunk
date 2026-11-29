@@ -387,8 +387,12 @@ and `MendBody` use `max(0, kMaxWear - wear)` and are safe with it.
   two days later).
 - Check: build, ctest, seed 7 byte-identical.
 
-### - [ ] L4. Walking wears the legs (world)
+### - [x] L4. Walking wears the legs (world)
 
+- Done 2026-11-29: save version 43, game 0.43.0 (the new `body` settings group
+  starts here; `kOldestSupportedSaveVersion` rose with it and the fixture is
+  `v43-city.json`). The walk counts from `departedAt` to the arrival minute,
+  a metro ride included.
 - Module: world. Depends on: L1, J0 (room in `world`). Save change:
   settings only. The log stays byte-identical, because nothing reads leg
   condition until L8.

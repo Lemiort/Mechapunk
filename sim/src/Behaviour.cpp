@@ -93,6 +93,13 @@ void World::Arrive(Robot& robot) {
     const Tick now = state_.tick;
     robot.location = robot.destination;
     robot.destination = EntityId{};
+    // The walk that ends here wore the legs, a ride on the metro included (L4).
+    if (now > robot.departedAt) {
+        auto& legs = Part(robot.body, BodyPart::Legs);
+        const auto worn = static_cast<std::int64_t>(now - robot.departedAt) *
+                          state_.settings.body.legWearPerHundredMinutes / 100;
+        legs.condition = static_cast<std::int32_t>(std::max<std::int64_t>(0, legs.condition - worn));
+    }
     robot.rideFrom = 0;
     robot.rideVia = 0;
     robot.rideTo = 0;
