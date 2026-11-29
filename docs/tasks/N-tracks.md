@@ -120,7 +120,7 @@ whenever you like, but re-read J2 and J3 against the new `Metro` after N5.
 
 ## Steps
 
-### - [ ] N0. Make room (bookkeeping only)
+### - [x] N0. Make room (bookkeeping only)
 
 - Module: none (`scripts/context_budget.py` and `docs/MODULES.md`). Depends on:
   none. Save change: no.
