@@ -24,7 +24,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | seed-town | 7k | `City.hpp`, `SeedTownTests.cpp` |
 | city-streets | 12k | `World.hpp`, `City.hpp`, `CityStreetTests.cpp` |
 | city-styles | 12k | `City.hpp`, `City.cpp`, `CityStyle.cpp`, `CityStyleTests.cpp` |
-| validation | 18k | `World.hpp`, `Validation.cpp`, `Describe.cpp`, `ValidationTests.cpp` |
+| validation | 24k | `World.hpp`, `Validation.cpp`, `Describe.cpp`, `ValidationTests.cpp` |
 | money | 21k | `World.hpp`, `Economy.hpp`, `EconomyInternal.hpp`, `Economy.cpp`, `Money.cpp`, `EconomyTests.cpp` |
 | settlement | 14k | `World.hpp`, `Economy.hpp`, `EconomyInternal.hpp`, `Settlement.cpp` |
 | property | 18k | `World.hpp`, `Economy.hpp`, `EconomyInternal.hpp`, `Property.cpp`, `HousingTests.cpp` |
@@ -40,6 +40,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | metro | 17k | `Metro.hpp`, `Metro.cpp`, `Transit.cpp`, `TransitGrowth.cpp`, `MetroTests.cpp`, `TransitTests.cpp`, `TransitGrowthTests.cpp` |
 | guideway | 7k | `Guideway.hpp`, `Guideway.cpp`, `GuidewayTests.cpp` |
 | track-laying | 12k | `Guideway.hpp`, `City.hpp`, `TrackLaying.hpp`, `TrackLaying.cpp`, `TrackLayingTests.cpp` |
+| timetable | 21k | `Guideway.hpp`, `Metro.hpp`, `Timetable.hpp`, `Timetable.cpp`, `TimetableTests.cpp` |
 | saves | 14k | `Save.hpp`, `Save.cpp`, `Migrations.hpp`, `Migrations.cpp`, `SaveTests.cpp` |
 | settings | 16k | `Settings.hpp`, `Settings.cpp`, `SettingsTests.cpp` |
 | basics | 4k | `GameTime.hpp`, `Ids.hpp`, `Random.hpp`, `Weather.hpp`, `GameTime.cpp`, `Random.cpp`, `Weather.cpp`, `RandomTests.cpp`, `WeatherTests.cpp` |
@@ -48,7 +49,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | view-lights | 11k | `CityView.hpp`, `CityViewInternal.hpp`, `CityLights.cpp` |
 | view-massing | 17k | `CityView.hpp`, `CityViewInternal.hpp`, `Massing.hpp`, `Massing.cpp`, `CityMassing.cpp`, `MassingTests.cpp` |
 | site-style | 10k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `City.hpp`, `SiteStyleTests.cpp` |
-| view-robots | 19k | `CityView.hpp`, `CityViewInternal.hpp`, `CityRobots.cpp`, `CityDrivers.cpp`, `Metro.hpp` |
+| view-robots | 20k | `CityView.hpp`, `CityViewInternal.hpp`, `CityRobots.cpp`, `CityDrivers.cpp`, `Metro.hpp` |
 | view-metro | 21k | `CityView.hpp`, `CityViewInternal.hpp`, `CityMetroInternal.hpp`, `CityMetro.cpp`, `CityDepots.cpp`, `Metro.hpp` |
 | view-interiors | 14k | `CityView.hpp`, `CityViewInternal.hpp`, `CityInteriors.cpp`, `Interior.hpp` |
 | floor-plans | 19k | `Interior.hpp`, `InteriorKit.hpp`, `Interior.cpp`, `InteriorHomes.cpp`, `InteriorStores.cpp`, `InteriorWorkplaces.cpp`, `LayoutTests.cpp` |
@@ -71,7 +72,6 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | site-office | 18k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `World.hpp`, `SiteOfficeTests.cpp` |
 | site-supplies | 16k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `World.hpp`, `SiteSuppliesTests.cpp` |
 | construction-counters | 16k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `World.hpp`, `ConstructionCountersTests.cpp` |
-
 ## What lives where
 
 ### Simulation library (`sim/`, namespace `mechapunk::sim`)
@@ -183,6 +183,7 @@ anonymous namespace. `docs/MODULES.md` says which files to open for a task.
 | A robot's body parts, what they wear from, what it holds | bodies | `Body.hpp`, `Body.cpp` |
 | Timetable, trains, trips, driver runs | metro | `Metro.cpp`, `Transit.cpp` |
 | The guideway's nodes, segments, sides and moves | guideway | `Guideway.cpp` (`NextMoves`, `FindPath`) |
+| When every train runs, the guideway's blocks and where trains hold | timetable | `Timetable.hpp`, `Timetable.cpp` |
 | Any change to saved state (new version, migration, fixture) | saves | `Save.cpp` (`kMigrations`, enum names) |
 | The headless runner's report | runner | `tools/sim_runner/main.cpp` |
 | What the city looks like from outside; lights | view-core | `CityStatic.cpp`, `CityLights.cpp` |

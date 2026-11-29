@@ -284,7 +284,7 @@ whenever you like, but re-read J2 and J3 against the new `Metro` after N5.
   refused with its message; the unbroken save loads.
 - Check: build, ctest.
 
-### - [ ] N4. A timetable over the guideway (new module `timetable`)
+### - [x] N4. A timetable over the guideway (new module `timetable`)
 
 - Module: timetable (new: `sim/include/mechapunk/sim/Timetable.hpp`,
   `sim/src/Timetable.cpp`, `tests/TimetableTests.cpp`). Depends on: N3. Save
