@@ -377,3 +377,46 @@ TEST(Body, HeldItemsSurviveASaveAndCannotOutnumberTheHands) {
     sim::Part(state.robots.front().body, sim::BodyPart::LeftHand).condition = 0;
     EXPECT_FALSE(sim::World::FromState(state).has_value());
 }
+
+// Things in the hands (step L10): shopping and parcels come home with the
+// robot and are put down there, a baton or a tool never sits in the hands of
+// a robot at rest, and nobody holds more than it has hands. (A generated city
+// of this size has no police station, so the baton is tested by PickUp below.)
+TEST(Body, RobotsPickThingsUpAndPutThemDown) {
+    sim::SimSettings settings;
+    sim::World city = sim::World::Generate({.seed = 5, .robots = 1500, .settings = settings});
+    bool shopping = false;
+    for (int tenMinutes = 0; tenMinutes < 3 * 144; ++tenMinutes) {
+        city.RunFor(10);
+        for (const sim::Robot& robot : city.State().robots) {
+            ASSERT_LE(robot.held.size(), 2U);
+            for (const sim::HeldItem item : robot.held) {
+                if (item == sim::HeldItem::Baton || item == sim::HeldItem::Tool) {
+                    EXPECT_NE(robot.activity, sim::RobotActivity::Resting)
+                        << "a tool of the job held at home";
+                }
+                shopping = shopping || item == sim::HeldItem::Shopping;
+                if (robot.activity == sim::RobotActivity::Resting) {
+                    EXPECT_NE(item, sim::HeldItem::Shopping);
+                    EXPECT_NE(item, sim::HeldItem::Parcel);
+                }
+            }
+        }
+    }
+    EXPECT_TRUE(shopping);
+    EXPECT_TRUE(sim::ValidateWorldState(city.State()));
+}
+
+TEST(Body, PickUpFillsFreeHandsAndPutDownEmptiesTheNamedItems) {
+    const sim::BodySettings settings;
+    sim::Robot robot;
+    sim::PickUp(robot, sim::HeldItem::Baton, settings);
+    sim::PickUp(robot, sim::HeldItem::Shopping, settings);
+    sim::PickUp(robot, sim::HeldItem::Parcel, settings);  // No third hand.
+    ASSERT_EQ(robot.held.size(), 2U);
+    sim::PutDown(robot, sim::HeldItem::Shopping, sim::HeldItem::Parcel);
+    ASSERT_EQ(robot.held.size(), 1U);
+    EXPECT_EQ(robot.held.front(), sim::HeldItem::Baton);
+    sim::PutDown(robot, sim::HeldItem::Baton, sim::HeldItem::Tool);
+    EXPECT_TRUE(robot.held.empty());
+}

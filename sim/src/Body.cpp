@@ -7,6 +7,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <vector>
 
 #include "mechapunk/sim/World.hpp"
 
@@ -83,6 +84,16 @@ std::uint32_t FreeHands(const Robot& robot, const BodySettings& settings) noexce
         working += !part.lost && part.condition > settings.brokenHandCondition ? 1 : 0;
     }
     return working > robot.held.size() ? static_cast<std::uint32_t>(working - robot.held.size()) : 0;
+}
+
+void PickUp(Robot& robot, HeldItem item, const BodySettings& settings) {
+    if (FreeHands(robot, settings) > 0) {
+        robot.held.push_back(item);
+    }
+}
+
+void PutDown(Robot& robot, HeldItem first, HeldItem second) {
+    std::erase_if(robot.held, [&](HeldItem item) { return item == first || item == second; });
 }
 
 }  // namespace mechapunk::sim

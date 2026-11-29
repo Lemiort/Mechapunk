@@ -58,6 +58,14 @@ void World::Act(Robot& robot) {
         case RobotActivity::Visiting:
             --reserved_[robot.location.value];
             --guests_[robot.location.value];
+            // What it bought is in its hands as it leaves (task L, step L10).
+            if (const auto shop = rooms_.Find(robot.location)) {
+                if (shop->room->kind == RoomKind::Shop) {
+                    PickUp(robot, HeldItem::Shopping, state_.settings.body);
+                } else if (shop->room->kind == RoomKind::BlackMarket) {
+                    PickUp(robot, HeldItem::Parcel, state_.settings.body);
+                }
+            }
             Decide(robot);
             break;
     }
@@ -102,6 +110,12 @@ void World::Arrive(Robot& robot) {
     if (robot.workspace.IsValid() && robot.location == robot.workspace) {
         robot.activity = RobotActivity::Working;
         const auto workplace = rooms_.Find(robot.workspace);
+        // The tools of the job are in its hands for the shift (task L, step L10).
+        if (workplace && workplace->room->kind == RoomKind::PoliceStation) {
+            PickUp(robot, HeldItem::Baton, state_.settings.body);
+        } else if (workplace && workplace->room->kind == RoomKind::SiteOffice) {
+            PickUp(robot, HeldItem::Tool, state_.settings.body);
+        }
         if (workplace && workplace->room->kind == RoomKind::PoliceStation) {
             // An officer wakes every hour to patrol, not only at shift end.
             robot.nextActionAt = std::min(
@@ -126,6 +140,7 @@ void World::Arrive(Robot& robot) {
         return;
     }
     if (robot.location == robot.apartment) {
+        PutDown(robot, HeldItem::Shopping, HeldItem::Parcel);
         robot.activity = RobotActivity::Resting;
         Emit({.tick = now,
               .kind = EventKind::ArrivedHome,

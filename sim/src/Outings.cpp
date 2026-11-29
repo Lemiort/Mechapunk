@@ -47,6 +47,7 @@ void World::Decide(Robot& robot) {
     // step L8); legs too broken to walk far keep it off the venues the metro
     // does not reach.
     const bool crawling = Part(robot.body, BodyPart::Legs).lost;
+    const bool handsFull = FreeHands(robot, state_.settings.body) == 0;
 
     std::int64_t bestScore =
         static_cast<std::int64_t>(state_.settings.behaviour.homeComfort) + Relief(robot.needs, kResting, static_cast<std::int32_t>(state_.settings.behaviour.homePeriods));
@@ -70,6 +71,10 @@ void World::Decide(Robot& robot) {
     const std::vector<EntityId> gangOuting = GangOuting(robot);
     for (const RoomKind kind : VenueKinds()) {
         if (crawling && kind != RoomKind::Clinic) {
+            continue;
+        }
+        // Nothing to carry shopping or a parcel in, until it has been home.
+        if (handsFull && (kind == RoomKind::Shop || kind == RoomKind::BlackMarket)) {
             continue;
         }
         const VenueRules& rules = *FindVenueRules(kind);

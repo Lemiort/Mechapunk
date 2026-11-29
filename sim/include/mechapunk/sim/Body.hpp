@@ -72,6 +72,12 @@ void HurtBody(Robot& robot, std::int32_t amount, std::uint64_t tick) noexcept;
 // `body.brokenHandCondition`, minus the items it holds (step L9).
 [[nodiscard]] std::uint32_t FreeHands(const Robot& robot, const BodySettings& settings) noexcept;
 
+// Takes `item` in a free hand, and does nothing when no hand is free.
+void PickUp(Robot& robot, HeldItem item, const BodySettings& settings);
+
+// Puts down everything the robot holds of these two kinds.
+void PutDown(Robot& robot, HeldItem first, HeldItem second);
+
 // What a walk costs for these legs, in percent of the minutes a healthy robot
 // needs: 100 at or above `body.slowLegsCondition`, rising linearly to 300 at
 // `body.brokenLegsCondition`, and `body.crawlFactor` when the legs are lost

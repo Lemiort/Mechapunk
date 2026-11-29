@@ -525,7 +525,15 @@ and `MendBody` use `max(0, kMaxWear - wear)` and are safe with it.
 - Tests: `FreeHands` for two hands, one hand, one hand holding shopping.
 - Check: build, ctest, new fixture.
 
-### - [ ] L10. Robots pick things up and put them down (world, then careers)
+### - [x] L10. Robots pick things up and put them down (world, then careers)
+
+- Done 2026-11-29 in one commit (no save change; the step's "byte-identical" was
+  wrong, because two items fill two hands and a robot with full hands skips
+  shops and the black market until it has been home). `Decide` moved to
+  `Outings.cpp` first (module `outings`, own commit, byte-identical).
+  `PickUp` and `PutDown` are in `Body.cpp`. The baton is picked up when an
+  officer clocks in and put down by `EndShift`; a generated city of 1500 robots
+  has no police station, so the baton is tested with `PickUp` alone.
 
 - Module: world, then careers as a second commit. Depends on: L9. **Changes
   results** only where a hand is missing. Save change: no.
