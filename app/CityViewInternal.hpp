@@ -110,6 +110,31 @@ inline float SunHeight(double minuteOfDay) {
     return static_cast<float>(std::sin(phase * std::numbers::pi));
 }
 
+// What a robot's body shows on its figure (task L, step L14): the parts and
+// the held items the frame carries, instead of a guess from the room it left.
+inline FigureBody FigureBodyOf(const RobotFrame& robot, const sim::BodySettings& settings) {
+    const auto part = [&](sim::BodyPart which) -> const sim::PartState& {
+        return sim::Part(robot.body, which);
+    };
+    FigureBody look;
+    look.limp = !part(sim::BodyPart::Legs).lost &&
+                part(sim::BodyPart::Legs).condition < settings.slowLegsCondition;
+    look.leftHand = !part(sim::BodyPart::LeftHand).lost;
+    look.rightHand = !part(sim::BodyPart::RightHand).lost;
+    for (std::size_t index = 0; index < robot.body.parts.size(); ++index) {
+        if (!robot.body.parts[index].lost && robot.body.parts[index].condition < kDentCondition) {
+            look.dents = static_cast<std::uint8_t>(look.dents | (1U << index));
+        }
+    }
+    for (const sim::HeldItem item : robot.held) {
+        look.shopping = look.shopping || item == sim::HeldItem::Shopping;
+        look.parcel = look.parcel || item == sim::HeldItem::Parcel;
+        look.baton = look.baton || item == sim::HeldItem::Baton;
+        look.tool = look.tool || item == sim::HeldItem::Tool;
+    }
+    return look;
+}
+
 inline vec3 Accent(sim::EntityId robot, std::uint32_t gangColor) {
     if (gangColor != 0) {
         return vec3{

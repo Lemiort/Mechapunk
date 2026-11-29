@@ -641,7 +641,16 @@ and `MendBody` use `max(0, kMaxWear - wear)` and are safe with it.
   free hand does not rob.
 - Check: build, ctest, new fixture.
 
-### - [ ] L14. The figure shows the body (ui, then rendering, then view-core)
+### - [x] L14. The figure shows the body (ui, then rendering, then view-core)
+
+- Done 2026-11-29 in three commits, no save change. `RobotFrame` has `body` and
+  `held`; the figure's limp comes from `frame.settings.body.slowLegsCondition`
+  (no `limping` field). `RobotFigure(pose, phase, accent, FigureBody)` is the
+  new form (the `Carried` overload stays and forwards); figures now have
+  arms and hands, which they did not before. `FigureBodyOf` is in
+  `CityViewInternal.hpp`. `tests/FigureTests.cpp` counts the parts. Not seen
+  in the game: nobody drove the window (CLAUDE.md), so the placement of the
+  arms, dents and tools is unchecked by eye.
 
 - Module: ui (`RobotFrame`, `Publish`), then rendering (`Props.cpp`), then
   view-core (`CityView.cpp`), as three commits. Depends on: L9, L10. Save

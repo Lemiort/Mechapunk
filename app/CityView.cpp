@@ -582,18 +582,10 @@ void CityView::Submit(RenderQueue& queue, const WorldFrame& frame,
             (renderTick - static_cast<double>(robot.departedAt)) * 75.0);
         const float phase = walked / 0.75F * std::numbers::pi_v<float>;
         const float yaw = glm::degrees(std::atan2(direction.x, direction.z));
-        // Shopping comes home in a bag; the black market wraps it up.
-        Carried carried = Carried::Nothing;
-        if (const auto left = rooms_.Find(robot.location)) {
-            if (left->room->kind == sim::RoomKind::Shop) {
-                carried = Carried::ShoppingBag;
-            } else if (left->room->kind == sim::RoomKind::BlackMarket) {
-                carried = Carried::Parcel;
-            }
-        }
+        // The simulation says what the robot holds and how its body is.
         SubmitModel(queue, RobotFigure(placed->riding ? Pose::Standing : Pose::Walking,
                                        phase, selected ? kSelected : Accent(robot.id, robot.gangColor),
-                                       carried),
+                                       FigureBodyOf(robot, frame.settings.body)),
                     position, yaw, 0.0F, vec3(1.0F),
                     scale * (selected ? 1.2F : 1.0F));
         robotMarkers_.push_back(
