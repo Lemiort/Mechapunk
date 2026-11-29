@@ -96,8 +96,14 @@ void World::Arrive(Robot& robot) {
     // The walk that ends here wore the legs, a ride on the metro included (L4).
     if (now > robot.departedAt) {
         auto& legs = Part(robot.body, BodyPart::Legs);
-        const auto worn = static_cast<std::int64_t>(now - robot.departedAt) *
-                          state_.settings.body.legWearPerHundredMinutes / 100;
+        // A short walk would round to nothing every time, so the part of a
+        // hundred minutes it did not use is settled by the robot and the
+        // minute, not by a draw: the same wear on average, and no random draw
+        // moves.
+        const auto worn = (static_cast<std::int64_t>(now - robot.departedAt) *
+                               state_.settings.body.legWearPerHundredMinutes +
+                           static_cast<std::int64_t>((robot.id.value + now) % 100)) /
+                          100;
         legs.condition = static_cast<std::int32_t>(std::max<std::int64_t>(0, legs.condition - worn));
     }
     robot.rideFrom = 0;

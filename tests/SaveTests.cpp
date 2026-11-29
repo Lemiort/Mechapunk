@@ -218,7 +218,7 @@ TEST(Save, MigrationsRunInOrderAndReportGaps) {
 // tests/fixtures/saves/README.md).
 TEST(Save, CurrentVersionFixtureLoadsAndRoundTrips) {
     const std::filesystem::path path =
-        kFixtureDirectory / "saves" / "v43-city.json";
+        kFixtureDirectory / "saves" / "v44-city.json";
     const std::string fixture = ReadText(path);
     ASSERT_FALSE(fixture.empty()) << "missing " << path.string();
 
@@ -386,6 +386,7 @@ TEST(Save, CurrentVersionFixtureLoadsAndRoundTrips) {
     // proves the keys are written and read back at all.
     {
         bool capped = false;
+        bool worn = false;
         std::set<sim::BodyPart> hands;
         for (const sim::Robot& robot : state->robots) {
             EXPECT_EQ(robot.body.parts.size(), 5U);
@@ -404,13 +405,17 @@ TEST(Save, CurrentVersionFixtureLoadsAndRoundTrips) {
             for (const sim::BodyPart part :
                 {sim::BodyPart::LeftHand, sim::BodyPart::RightHand,
                  sim::BodyPart::Legs}) {
-                EXPECT_EQ(sim::Part(robot.body, part).condition, 1000)
-                    << robot.name;
+                // Walking and work wear them (steps L4 and L5); only the
+                // head and the torso are pinned to the wear.
+                EXPECT_GE(sim::Part(robot.body, part).condition, 0) << robot.name;
+                EXPECT_LE(sim::Part(robot.body, part).condition, 1000) << robot.name;
+                worn = worn || sim::Part(robot.body, part).condition < 1000;
                 EXPECT_FALSE(sim::Part(robot.body, part).lost) << robot.name;
             }
             hands.insert(robot.body.dominantHand);
         }
         EXPECT_TRUE(capped);
+        EXPECT_TRUE(worn) << "nobody's hands or legs wore in nineteen days";
         // One robot in ten works with its left hand, so both names occur here.
         EXPECT_EQ(hands.size(), 2U);
     }

@@ -647,6 +647,13 @@ struct BodySettings {
     // before step L8.
     std::int64_t legWearPerHundredMinutes{1};
 
+    // Condition the hands lose together at the end of every shift, and the
+    // share of it, in percent and rounded up, that the dominant hand takes.
+    // The other hand takes the rest. Nothing reads hand condition before L10.
+    std::int64_t handWearPerShift{2};
+
+    std::int64_t dominantHandPercent{70};
+
     bool operator==(const BodySettings&) const = default;
 };
 

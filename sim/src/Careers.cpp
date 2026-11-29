@@ -142,6 +142,22 @@ void World::ScoreArrivalAtWork(Robot& robot) {
 }
 
 void World::EndShift(Robot& robot) {
+    // A shift wears the hands, the dominant one more (task L, step L5). A lost
+    // hand has nothing left to wear.
+    const std::int64_t wearPerShift = state_.settings.body.handWearPerShift;
+    const std::int64_t dominantShare =
+        (wearPerShift * state_.settings.body.dominantHandPercent + 99) / 100;
+    const BodyPart otherHand = robot.body.dominantHand == BodyPart::LeftHand
+                                   ? BodyPart::RightHand
+                                   : BodyPart::LeftHand;
+    for (const auto& [hand, wear] :
+         {std::pair{robot.body.dominantHand, dominantShare},
+          std::pair{otherHand, wearPerShift - dominantShare}}) {
+        PartState& part = Part(robot.body, hand);
+        if (!part.lost) {
+            part.condition = static_cast<std::int32_t>(std::max<std::int64_t>(0, part.condition - wear));
+        }
+    }
     const auto score =
         static_cast<std::int32_t>(state_.random.UniformInt(0, static_cast<std::uint32_t>(state_.settings.careers.bestShift)));
     robot.performance = std::clamp(robot.performance + score, static_cast<std::int32_t>(state_.settings.careers.firingPerformance),

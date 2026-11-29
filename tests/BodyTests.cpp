@@ -218,3 +218,23 @@ TEST(Body, WalkingWearsTheLegs) {
     // The head and the torso are not the legs.
     EXPECT_EQ(Condition(*other, sim::BodyPart::LeftHand), 1000);
 }
+
+// Work wears the hands, the dominant one more (step L5): after ten nights of a
+// town at work, every robot with a job has lost more in its dominant hand than
+// in the other, and robots without a job lost nothing.
+TEST(Body, WorkWearsTheDominantHandMore) {
+    sim::World city = sim::World::Generate({.seed = 5, .robots = 200});
+    city.RunFor(10 * 1440);
+    std::size_t workers = 0;
+    for (const sim::Robot& robot : city.State().robots) {
+        const sim::BodyPart other = robot.body.dominantHand == sim::BodyPart::LeftHand
+                                        ? sim::BodyPart::RightHand
+                                        : sim::BodyPart::LeftHand;
+        const int dominant = Condition(robot, robot.body.dominantHand);
+        EXPECT_LE(dominant, Condition(robot, other)) << robot.id.value;
+        if (dominant < 1000) {
+            ++workers;
+        }
+    }
+    EXPECT_GT(workers, 20U) << "nobody finished a shift in ten nights";
+}

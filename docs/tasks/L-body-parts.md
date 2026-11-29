@@ -403,7 +403,16 @@ and `MendBody` use `max(0, kMaxWear - wear)` and are safe with it.
 - Tests: a robot that walks 1000 minutes has 10 less leg condition.
 - Check: build, ctest, seed 7 byte-identical except the new keys.
 
-### - [ ] L5. Work wears the hands (careers)
+### - [x] L5. Work wears the hands (careers)
+
+- Done 2026-11-29: save version 44, game 0.44.0 (fixture `v44-city.json`).
+  `ReviewHomes` moved to `CareersHomes.cpp` first (module `careers-homes`,
+  its own commit, byte-identical). Settings `body.handWearPerShift` (2) and
+  `body.dominantHandPercent` (70); a lost hand is not worn. **Changed in L4
+  too:** a walk's leg wear is `(minutes x setting + (id + tick) % 100) / 100`,
+  not `minutes x setting / 100`, because a walk under 100 minutes truncated to
+  no wear at all and the legs never wore; the remainder is settled by the robot
+  and the minute, so no random draw moves and the average is the same.
 
 - Module: careers (23979 of 25000: make room first, as its own commit).
   Depends on: L1. Save change: settings only. Byte-identical log, because

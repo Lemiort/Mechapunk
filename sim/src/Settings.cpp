@@ -190,6 +190,8 @@ const std::array kEntries{
     MECHAPUNK_SETTING(metro, minBuildings, 0, 1000),
     MECHAPUNK_SETTING(metro, stationCost, 0, 1000000),
     MECHAPUNK_SETTING(body, legWearPerHundredMinutes, 0, 1000),
+    MECHAPUNK_SETTING(body, handWearPerShift, 0, 1000),
+    MECHAPUNK_SETTING(body, dominantHandPercent, 0, 100),
     MECHAPUNK_SETTING(venues, priceStep, 0, 1000),
     MECHAPUNK_SETTING(venues, minPricePercent, 0, 500),
     MECHAPUNK_SETTING(venues, maxPricePercent, 0, 3000),
