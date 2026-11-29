@@ -1,7 +1,8 @@
 // A save that breaks one of the body's invariants is refused by a load that
 // names the rule it broke: the invariants of step L2a and the wear cap of
 // step L2b. The save is the game's own, with one number or one flag in one
-// robot's body changed.
+// robot's body changed. The tests at the end do the same for the guideway and
+// the metro lines of step N3.
 
 #include <gtest/gtest.h>
 
@@ -46,6 +47,39 @@ void RejectsBody(const std::string& json, std::string_view reason) {
 // Reads such a save back and expects it: a rule must not refuse a state the
 // game itself writes, so the boundary of a rule is checked on both sides.
 void AcceptsBody(const std::string& json) {
+    auto state = sim::DeserializeWorld(json);
+    ASSERT_TRUE(state.has_value()) << state.error();
+    auto world = sim::World::FromState(std::move(*state));
+    if (!world) {
+        ADD_FAILURE() << world.error();
+    }
+}
+
+// The save of a new city, with `edit` applied to the saved city - its guideway
+// or its metro lines - and nothing else touched, so a refusal can only be about
+// the track the metro runs on.
+std::string EditTracks(const sim::World& world,
+                       std::function<void(sim::SaveDocument&)> edit) {
+    auto json = sim::SerializeWorld(world.State());
+    EXPECT_TRUE(json.has_value());
+    sim::SaveDocument document;
+    EXPECT_FALSE(glz::read_json(document, json.value_or("")));
+    edit(document["world"]["city"]);
+    return glz::write_json(document).value_or("");
+}
+
+// Reads such a save back: the load must fail, and say which track rule broke.
+void RejectsTracks(const std::string& json, std::string_view reason) {
+    auto state = sim::DeserializeWorld(json);
+    ASSERT_TRUE(state.has_value()) << state.error();
+    auto world = sim::World::FromState(std::move(*state));
+    ASSERT_FALSE(world);
+    EXPECT_NE(world.error().find(reason), std::string::npos)
+        << world.error();
+}
+
+// Reads such a save back and expects it, as AcceptsBody does for a body.
+void AcceptsTracks(const std::string& json) {
     auto state = sim::DeserializeWorld(json);
     ASSERT_TRUE(state.has_value()) << state.error();
     auto world = sim::World::FromState(std::move(*state));
@@ -136,4 +170,111 @@ TEST(Validation, RejectsBasicPartsAboveTheWearCap) {
         body["parts"][0]["condition"] = std::int64_t{cap};
         body["parts"][1]["condition"] = std::int64_t{cap};
     }));
+}
+
+// Step N3, part 1: the guideway is a graph of parts that exist. Every index a
+// segment's end, a crossing or a platform names, and the station a platform
+// belongs to, must be there, or the timetable and the view would read past the
+// end of an array.
+TEST(Validation, RejectsTrackNamingPartsTheCityDoesNotHave) {
+    const sim::World world = sim::World::Generate({.seed = 3, .robots = 100});
+    const auto city = world.State().city;
+    ASSERT_LT(std::size_t{1}, city.guideway.segments.size());
+    ASSERT_FALSE(city.guideway.platforms.empty());
+    ASSERT_FALSE(city.lines.empty());
+
+    RejectsTracks(EditTracks(world, [](sim::SaveDocument& town) {
+        town["guideway"]["segments"][0]["from"]["node"] = std::int64_t{999999};
+    }), "segment 0 ends at node 999999");
+    RejectsTracks(EditTracks(world, [](sim::SaveDocument& town) {
+        town["guideway"]["segments"][0]["to"]["node"] = std::int64_t{999999};
+    }), "segment 0 ends at node 0 or 999999");
+    // A crossing of two tracks is saved as the pair of segments that cross; a
+    // grid city has none, because its rows and its columns are on different
+    // levels, so the pair is added broken.
+    RejectsTracks(EditTracks(world, [](sim::SaveDocument& town) {
+        sim::SaveDocument crossing = sim::SaveDocument::object_t{};
+        crossing["first"] = std::uint64_t{0};
+        crossing["second"] = std::int64_t{999999};
+        auto& saved = town["guideway"]["crossings"].get_array();
+        saved.push_back(std::move(crossing));
+    }), "crossing 0 names segment 0 or 999999");
+    RejectsTracks(EditTracks(world, [](sim::SaveDocument& town) {
+        town["guideway"]["platforms"][0]["segment"] = std::int64_t{999999};
+    }), "Platform 0 stands on segment 999999");
+    RejectsTracks(EditTracks(world, [](sim::SaveDocument& town) {
+        town["guideway"]["platforms"][0]["station"] = std::int64_t{999999};
+    }), "Platform 0 belongs to station 999999");
+}
+
+// Step N3, part 2: a laid length is a measurement of the curve between the
+// segment's two nodes, so it cannot be shorter than the straight between them
+// nor longer than that straight doubled plus a metre; and a platform stands
+// within its segment.
+TEST(Validation, RejectsTrackOfAnImpossibleShape) {
+    const sim::World world = sim::World::Generate({.seed = 3, .robots = 100});
+    ASSERT_LT(std::size_t{1}, world.State().city.guideway.segments.size());
+
+    RejectsTracks(EditTracks(world, [](sim::SaveDocument& town) {
+        town["guideway"]["segments"][0]["lengthMm"] = std::int64_t{0};
+    }), "segment 0 is 0 mm long, less than the");
+    RejectsTracks(EditTracks(world, [](sim::SaveDocument& town) {
+        town["guideway"]["segments"][0]["lengthMm"] = std::int64_t{999999999};
+    }), "segment 0 is 999999999 mm long, more than twice the");
+    RejectsTracks(EditTracks(world, [](sim::SaveDocument& town) {
+        town["guideway"]["platforms"][0]["centerMm"] = std::int64_t{999999};
+    }), "Platform 0 is centred 999999 mm along a");
+}
+
+// Step N3, part 3: a line is a round trip over the guideway: two stations or
+// more, on a level the guideway has a deck for, a cycle of moves that runs on
+// and closes, and stops that lie within the cycle in the order a train reaches
+// them.
+TEST(Validation, RejectsABrokenLine) {
+    const sim::World world = sim::World::Generate({.seed = 3, .robots = 100});
+    const auto city = world.State().city;
+    ASSERT_FALSE(city.lines.empty());
+    ASSERT_LT(std::size_t{2}, city.lines[0].cycle.size());
+    ASSERT_LT(std::size_t{1}, city.lines[0].stops.size());
+
+    RejectsTracks(EditTracks(world, [](sim::SaveDocument& town) {
+        town["lines"][0]["stations"].get_array().clear();
+    }), "line 0 has 0 stations, fewer than the two a line needs");
+    RejectsTracks(EditTracks(world, [](sim::SaveDocument& town) {
+        town["lines"][0]["level"] = std::int64_t{7};
+    }), "line 0 is on level 7");
+    RejectsTracks(EditTracks(world, [](sim::SaveDocument& town) {
+        town["lines"][0]["cycle"].get_array().clear();
+    }), "line 0 has an empty cycle");
+    RejectsTracks(EditTracks(world, [](sim::SaveDocument& town) {
+        town["lines"][0]["stops"][0]["move"] = std::int64_t{999999};
+    }), "line 0's stop 0 stands at cycle move 999999");
+    RejectsTracks(EditTracks(world, [](sim::SaveDocument& town) {
+        town["lines"][0]["stops"][1]["atMm"] = std::int64_t{999999};
+    }), "line 0's stop 1 stands 999999 mm along a");
+    // The first two stops both at the cycle's start, where the cycle's second
+    // stop should already be further along: a train would stop twice in one
+    // place, so the order is refused.
+    RejectsTracks(EditTracks(world, [](sim::SaveDocument& town) {
+        town["lines"][0]["stops"][1]["move"] = std::int64_t{0};
+        town["lines"][0]["stops"][1]["atMm"] = std::int64_t{0};
+    }), "line 0's stop 1 is not later in the cycle than stop 0");
+    // The second move run backwards: a train reversing in mid-line, where the
+    // cycle has no reversal stop there and no driver changes ends.
+    RejectsTracks(EditTracks(world, [](sim::SaveDocument& town) {
+        town["lines"][0]["cycle"][1]["forward"] = false;
+    }), "line 0's cycle move 0 neither continues into move 1");
+    // The last move of the cycle left out: the round trip stops short of the
+    // platform it began at.
+    RejectsTracks(EditTracks(world, [](sim::SaveDocument& town) {
+        town["lines"][0]["cycle"].get_array().pop_back();
+    }), "line 0's cycle does not end where it began");
+}
+
+// The rules above must not refuse the track the game lays itself: the guideway
+// and the lines of a new city, written to a save and read back untouched, load.
+TEST(Validation, LoadsTheTrackTheCityLaidItself) {
+    const sim::World world = sim::World::Generate({.seed = 3, .robots = 100});
+    ASSERT_FALSE(world.State().city.lines.empty());
+    AcceptsTracks(EditTracks(world, [](sim::SaveDocument&) {}));
 }

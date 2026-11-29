@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <array>
 #include <bit>
+#include <cmath>
 #include <cstdint>
 #include <expected>
 #include <format>
@@ -17,6 +18,7 @@
 #include <utility>
 #include <vector>
 #include "Names.hpp"
+#include "mechapunk/sim/Guideway.hpp"
 #include "mechapunk/sim/Venues.hpp"
 
 #include "WorldInternal.hpp"
@@ -33,6 +35,183 @@ constexpr std::int32_t kMaxPartCondition = 1000;
 // (Save.cpp), so a message can name the part it found broken.
 constexpr std::string_view kPartNames[] = {"head", "torso", "leftHand",
                                            "rightHand", "legs"};
+
+namespace {
+
+// The guideway and the metro lines: the graph the metro trains run on. Every
+// index a segment's end, a crossing, a platform or a line's cycle names must
+// exist, a saved length must be one a curve between those two nodes could have,
+// and a line's cycle must be a walk that closes at the platform its first train
+// starts from. A save that breaks any of this would send the timetable or the
+// view past the end of an array or drive a train through a wall, so the load
+// refuses it instead.
+std::expected<void, std::string> ValidateGuideway(const City& city) {
+    const auto fail = [](std::string message) {
+        return std::unexpected(std::move(message));
+    };
+    const Guideway& guideway = city.guideway;
+    const auto segmentCount = guideway.segments.size();
+    // A segment's two ends name nodes that exist, and its laid length fits the
+    // points it joins: a cubic Bézier is never shorter than the straight
+    // between its ends (1 mm of rounding allowed), and never longer than that
+    // straight doubled plus 1 m, which is further than the city's 15 m curves
+    // and the laid tails in a line's ends measure.
+    for (std::size_t index = 0; index != segmentCount; ++index) {
+        const TrackSegment& segment = guideway.segments[index];
+        if (segment.from.node >= guideway.nodes.size() ||
+            segment.to.node >= guideway.nodes.size()) {
+            return fail(std::format(
+                "Track segment {} ends at node {} or {}, of only {} nodes",
+                index, segment.from.node, segment.to.node,
+                guideway.nodes.size()));
+        }
+        const TrackPoint& from = guideway.nodes[segment.from.node];
+        const TrackPoint& to = guideway.nodes[segment.to.node];
+        const double dx = static_cast<double>(from.x) -
+                          static_cast<double>(to.x);
+        const double dy = static_cast<double>(from.y) -
+                          static_cast<double>(to.y);
+        const double dz = static_cast<double>(from.z) -
+                          static_cast<double>(to.z);
+        const auto chordMm = static_cast<std::int64_t>(
+            std::lround(std::sqrt(dx * dx + dy * dy + dz * dz)));
+        const auto lengthMm = static_cast<std::int64_t>(segment.lengthMm);
+        if (lengthMm < chordMm - 1) {
+            return fail(std::format(
+                "Track segment {} is {} mm long, less than the {} mm straight "
+                "between its ends", index, lengthMm, chordMm));
+        }
+        if (lengthMm > 2 * chordMm + 1000) {
+            return fail(std::format(
+                "Track segment {} is {} mm long, more than twice the {} mm "
+                "between its ends plus 1 m", index, lengthMm, chordMm));
+        }
+    }
+    // A crossing names two segments of this guideway: the timetable holds the
+    // pair as one block, so both must be track that is laid.
+    for (std::size_t index = 0; index != guideway.crossings.size(); ++index) {
+        const TrackCrossing& crossing = guideway.crossings[index];
+        if (crossing.first >= segmentCount || crossing.second >= segmentCount) {
+            return fail(std::format(
+                "Track crossing {} names segment {} or {}, of only {} segments",
+                index, crossing.first, crossing.second, segmentCount));
+        }
+    }
+    // A platform stands on a segment of this guideway, within its length, and
+    // belongs to a station of this city: a rider is walked to a platform of a
+    // station that stands somewhere.
+    for (std::size_t index = 0; index != guideway.platforms.size(); ++index) {
+        const Platform& platform = guideway.platforms[index];
+        if (platform.segment >= segmentCount) {
+            return fail(std::format(
+                "Platform {} stands on segment {}, which the guideway does "
+                "not have", index, platform.segment));
+        }
+        if (platform.centerMm > guideway.segments[platform.segment].lengthMm) {
+            return fail(std::format(
+                "Platform {} is centred {} mm along a {} mm segment", index,
+                platform.centerMm,
+                guideway.segments[platform.segment].lengthMm));
+        }
+        if (platform.station >= city.stations.size()) {
+            return fail(std::format(
+                "Platform {} belongs to station {}, which the city does not "
+                "have", index, platform.station));
+        }
+    }
+    // A line is a round trip over this guideway: two stations or more, on a
+    // level the guideway has a deck for, and a cycle of moves that runs on.
+    for (std::size_t index = 0; index != city.lines.size(); ++index) {
+        const TransitLine& line = city.lines[index];
+        if (line.stations.size() < 2u) {
+            return fail(std::format(
+                "Metro line {} has {} stations, fewer than the two "
+                "a line needs", index, line.stations.size()));
+        }
+        if (line.level >= kLevelDeckMm.size()) {
+            return fail(std::format(
+                "Metro line {} is on level {}, which the guideway has no deck "
+                "for", index, line.level));
+        }
+        if (line.cycle.empty()) {
+            return fail(std::format("Metro line {} has an empty cycle", index));
+        }
+        // A cycle move names a segment of this guideway before its continuity
+        // and its stops can be read.
+        for (std::size_t step = 0; step != line.cycle.size(); ++step) {
+            if (line.cycle[step].segment >= segmentCount) {
+                return fail(std::format(
+                    "Metro line {}'s cycle move {} names segment {}, which the "
+                    "guideway does not have", index, step,
+                    line.cycle[step].segment));
+            }
+        }
+        // A stop lies on a move of the cycle and within it, and the stops come
+        // in cycle order: a train reaches them in the order they are saved.
+        for (std::size_t stop = 0; stop != line.stops.size(); ++stop) {
+            const LineStop& step = line.stops[stop];
+            if (step.move >= line.cycle.size()) {
+                return fail(std::format(
+                    "Metro line {}'s stop {} stands at cycle move {}, which "
+                    "the line does not have", index, stop, step.move));
+            }
+            if (step.atMm >
+                guideway.segments[line.cycle[step.move].segment].lengthMm) {
+                return fail(std::format(
+                    "Metro line {}'s stop {} stands {} mm along a {} mm move",
+                    index, stop, step.atMm,
+                    guideway.segments[line.cycle[step.move].segment].lengthMm));
+            }
+            if (stop > 0) {
+                const LineStop& previous = line.stops[stop - 1u];
+                if (step.move < previous.move ||
+                    (step.move == previous.move &&
+                     step.atMm <= previous.atMm)) {
+                    return fail(std::format(
+                        "Metro line {}'s stop {} is not later in the "
+                        "cycle than stop {}", index, stop, stop - 1u));
+                }
+            }
+        }
+        // Where the cycle may go on: a move leaves the node it arrives at
+        // through the other side than it arrived by (see Guideway.hpp), and
+        // `NextMoves` lists exactly those moves; the one exception is a
+        // reversal stop, a saved stop with no platform, where the driver
+        // changes ends and the train continues back over the segment it came
+        // in on.
+        const auto continues = [&](std::size_t step, std::size_t next) {
+            const TrackMove& here = line.cycle[step];
+            const auto onward = NextMoves(guideway, here);
+            if (std::ranges::find(onward, line.cycle[next]) != onward.end()) {
+                return true;
+            }
+            if (line.cycle[next] != Reversed(here)) {
+                return false;
+            }
+            return std::ranges::any_of(line.stops, [&](const LineStop& stop) {
+                return stop.move == step && stop.platform == kNoPlatform;
+            });
+        };
+        for (std::size_t step = 0; step + 1u != line.cycle.size(); ++step) {
+            if (!continues(step, step + 1u)) {
+                return fail(std::format(
+                    "Metro line {}'s cycle move {} neither continues into move "
+                    "{} nor reverses there", index, step, step + 1u));
+            }
+        }
+        // The cycle is a round trip: it ends at the node its first move starts
+        // at, so a train standing at the line's first platform got there the
+        // way the timetable says it did.
+        if (!continues(line.cycle.size() - 1u, 0u)) {
+            return fail(std::format(
+                "Metro line {}'s cycle does not end where it began: move "
+                "{} does not meet move 0", index, line.cycle.size() - 1u));
+        }
+    }
+    return {};
+}
+
+}  // namespace
 
 std::expected<void, std::string> ValidateWorldState(const WorldState& state) {
     const auto fail = [](std::string message) {
@@ -436,6 +615,11 @@ std::expected<void, std::string> ValidateWorldState(const WorldState& state) {
                                         project.costSoFar));
             }
         }
+    }
+    // The guideway and the lines the metro runs on, checked last of the city's
+    // state: their platforms name stations, so those must exist first.
+    if (auto tracks = ValidateGuideway(city); !tracks) {
+        return fail(std::move(tracks.error()));
     }
     return ValidateSocial(state);
 }

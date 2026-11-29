@@ -265,7 +265,7 @@ whenever you like, but re-read J2 and J3 against the new `Metro` after N5.
 - Check: build, ctest. Nothing reads the guideway yet: the seed 7 log stays
   byte-identical, the save differs by the new keys.
 
-### - [ ] N3. The guideway is checked on load (validation)
+### - [x] N3. The guideway is checked on load (validation)
 
 - Module: validation. Depends on: N2b. Save change: no.
 - Open: `sim/src/Validation.cpp` (the end of `ValidateWorldState`),
