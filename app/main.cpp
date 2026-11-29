@@ -80,7 +80,7 @@ struct Options {
     // A robot to select and follow from the start, by id; 0 for none.
     std::uint64_t follow{0};
     // --town: a seed town that grows (sim::TownSettings), 30 robots unless --robots says.
-    bool town{false};
+    bool town{true};
     bool robotsGiven{false};
 };
 
