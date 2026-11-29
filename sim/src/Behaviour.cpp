@@ -181,7 +181,9 @@ void World::Arrive(Robot& robot) {
         robot.wear = std::min(robot.wear + static_cast<std::int32_t>(state_.settings.behaviour.badPartWear), kMaxWear);
         // A dodgy part's lasting damage caps the head and the torso too.
         CapBody(robot);
-        HurtBody(robot, static_cast<std::int32_t>(state_.settings.body.badPartDamage), state_.tick);
+        ++state_.today.injuries;
+        state_.today.partsLost +=
+            HurtBody(robot, static_cast<std::int32_t>(state_.settings.body.badPartDamage), state_.tick) ? 1 : 0;
         Remember(robot, MemoryKind::GotBadPart, {}, robot.location);
     }
 

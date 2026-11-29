@@ -555,8 +555,9 @@ void World::ConsiderCrime(Robot& first, Robot& second,
                 second.needs.condition = std::max(0, second.needs.condition - conditionLoss);
                 // And one part of each body takes a blow (task L, step L6).
                 const auto blow = static_cast<std::int32_t>(state_.settings.crime.fightPartDamage);
-                HurtBody(first, blow, state_.tick);
-                HurtBody(second, blow, state_.tick);
+                state_.today.injuries += 2;
+                state_.today.partsLost += HurtBody(first, blow, state_.tick) ? 1 : 0;
+                state_.today.partsLost += HurtBody(second, blow, state_.tick) ? 1 : 0;
             }
         }
     }
@@ -650,7 +651,9 @@ void World::ConsiderCrime(Robot& first, Robot& second,
               .otherRobot = robber->id});
 
         // The victim is hurt in one part, and remembers it.
-        HurtBody(*victim, static_cast<std::int32_t>(state_.settings.crime.robberyDamage), state_.tick);
+        ++state_.today.injuries;
+        state_.today.partsLost +=
+            HurtBody(*victim, static_cast<std::int32_t>(state_.settings.crime.robberyDamage), state_.tick) ? 1 : 0;
         Remember(*victim, MemoryKind::Injured, robber->id, victim->location);
         Remember(*victim, MemoryKind::WasRobbed, robber->id, victim->location);
         Remember(*robber, MemoryKind::RobbedSomeone, victim->id, robber->location);

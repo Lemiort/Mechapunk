@@ -35,6 +35,7 @@ std::uint32_t World::TendBody(Robot& robot, const Room& venue) {
         // cannot be exchanged, keeps what it has.
         Part(robot.body, BodyPart::Torso).condition = std::max(0, kMaxWear - robot.wear);
         minimumStay = static_cast<std::uint32_t>(settings.surgeryMinutes);
+        ++state_.today.torsoSurgeries;
     }
     const std::int64_t price = clinic ? settings.newPartPrice : settings.usedPartPrice;
     const std::int32_t condition =
@@ -46,6 +47,7 @@ std::uint32_t World::TendBody(Robot& robot, const Room& venue) {
             pay(price);
             state.lost = false;
             state.condition = condition;
+            ++state_.today.partsFitted;
             break;  // One part a visit.
         }
     }

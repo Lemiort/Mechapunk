@@ -241,6 +241,18 @@ void DrawSociety(const std::vector<sim::DailyStats>& history) {
     }
     PlotCount("Metro rides", history, [](const auto& d) { return d.counted.metroRides; });
     PlotCount("Venue visits", history, [](const auto& d) { return d.counted.visits; });
+    // What happens to bodies (task L, step L16).
+    ImGui::SeparatorText("Bodies");
+    if (BeginFacts("bodies")) {
+        Row("Injuries", std::format("{}", counted.injuries));
+        Row("Hands or legs lost", std::format("{}", counted.partsLost));
+        Row("Parts fitted", std::format("{}", counted.partsFitted));
+        Row("Torso surgeries", std::format("{}", counted.torsoSurgeries));
+        ImGui::EndTable();
+    }
+    PlotCount("Injuries", history, [](const auto& d) { return d.counted.injuries; });
+    PlotCount("Parts fitted", history, [](const auto& d) { return d.counted.partsFitted; });
+    PlotCount("Torso surgeries", history, [](const auto& d) { return d.counted.torsoSurgeries; });
 }
 
 // Draws the Property tab. The Construction section's links report what the

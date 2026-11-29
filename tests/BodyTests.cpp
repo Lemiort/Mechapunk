@@ -261,12 +261,21 @@ TEST(Body, HurtBodyHurtsOnePartPickedWithoutADraw) {
     // 7 + 7 = 14: the legs, which cannot fall below 0.
     sim::HurtBody(robot, 5000, 7);
     EXPECT_EQ(Condition(robot, sim::BodyPart::Legs), 0);
-    // 7 + 5 = 12: the left hand is lost, so there is nothing to hurt.
+    // The legs hurt to 0 are lost, and the blow says so.
+    EXPECT_TRUE(sim::Part(robot.body, sim::BodyPart::Legs).lost);
+    // 7 + 6 = 13: the right hand (part 3), already lost: nothing to hurt.
     sim::Part(robot.body, sim::BodyPart::RightHand).lost = true;
     sim::Part(robot.body, sim::BodyPart::RightHand).condition = 0;
-    sim::HurtBody(robot, 100, 6);  // 13: the right hand (part 3), lost.
+    EXPECT_FALSE(sim::HurtBody(robot, 100, 6));
     EXPECT_EQ(Condition(robot, sim::BodyPart::RightHand), 0);
     EXPECT_TRUE(sim::Part(robot.body, sim::BodyPart::RightHand).lost);
+    // A head hurt to 0 is not lost: the robot is scrapped instead.
+    sim::Robot head;
+    head.id = sim::EntityId{5};
+    sim::Part(head.body, sim::BodyPart::Head).condition = 50;
+    EXPECT_FALSE(sim::HurtBody(head, 500, 0));  // 5 + 0 = 5: part 0, the head.
+    EXPECT_EQ(Condition(head, sim::BodyPart::Head), 0);
+    EXPECT_FALSE(sim::Part(head.body, sim::BodyPart::Head).lost);
 }
 
 // A fight hurts one part of each fighter (step L6). With everything else that
@@ -563,6 +572,7 @@ TEST(Body, AClinicFitsANewHand) {
     ASSERT_TRUE(robot != nullptr);
     EXPECT_FALSE(sim::Part(robot->body, sim::BodyPart::RightHand).lost);
     EXPECT_EQ(Condition(*robot, sim::BodyPart::RightHand), 1000);
+    EXPECT_EQ(visit.world.State().today.partsFitted, 1);
     EXPECT_TRUE(sim::ValidateEconomy(visit.world.State()));
 }
 
@@ -597,6 +607,7 @@ TEST(Body, TorsoSurgeryGivesANewTorso) {
     EXPECT_GE(Condition(*robot, sim::BodyPart::Torso), sim::kMaxWear - 300 - 10);
     EXPECT_LE(Condition(*robot, sim::BodyPart::Head), 200 + 20) << "the head is not exchanged";
     EXPECT_GE(robot->nextActionAt, visit.world.State().tick + 230);
+    EXPECT_EQ(visit.world.State().today.torsoSurgeries, 1);
     EXPECT_TRUE(sim::ValidateEconomy(visit.world.State()));
     EXPECT_TRUE(sim::ValidateWorldState(visit.world.State()));
 }
@@ -644,6 +655,13 @@ TEST(Body, RobberiesHurtAndRobbersNeedAHand) {
         for (const sim::DailyStats& day : world->State().history) {
             robberies += day.counted.robberies;
         }
+        std::int64_t injuries = 0;
+        for (const sim::DailyStats& day : world->State().history) {
+            injuries += day.counted.injuries;
+        }
+        // Every robbery that goes through hurts its victim, and the day's
+        // counters say so (step L16).
+        EXPECT_GE(injuries, static_cast<std::int64_t>(robberies));
         std::size_t injured = 0;
         for (const sim::Robot& robot : world->State().robots) {
             for (const sim::Memory& memory : robot.memories) {

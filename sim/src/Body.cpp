@@ -54,11 +54,20 @@ void MendBody(Robot& robot, std::int32_t wearTaken) noexcept {
     }
 }
 
-void HurtBody(Robot& robot, std::int32_t amount, std::uint64_t tick) noexcept {
-    PartState& part = Part(robot.body, static_cast<BodyPart>((robot.id.value + tick) % 5));
-    if (!part.lost) {
-        part.condition = std::max<std::int32_t>(0, part.condition - amount);
+bool HurtBody(Robot& robot, std::int32_t amount, std::uint64_t tick) noexcept {
+    const auto which = static_cast<BodyPart>((robot.id.value + tick) % 5);
+    PartState& part = Part(robot.body, which);
+    if (part.lost) {
+        return false;
     }
+    part.condition = std::max<std::int32_t>(0, part.condition - amount);
+    // The head and the torso at 0 scrap the robot instead (step L3b); a hand
+    // or the legs at 0 are gone, to be fitted again (step L12).
+    if (part.condition == 0 && which != BodyPart::Head && which != BodyPart::Torso) {
+        part.lost = true;
+        return true;
+    }
+    return false;
 }
 
 std::uint32_t WalkFactorPercent(const Body& body, const BodySettings& settings) noexcept {

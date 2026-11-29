@@ -70,7 +70,8 @@ void MendBody(Robot& robot, std::int32_t wearTaken) noexcept;
 // simulation's random stream does not move. A lost part has nothing to hurt.
 // A head or a torso hurt down to 0 is destroyed and the robot is scrapped at
 // the next midnight (step L3b).
-void HurtBody(Robot& robot, std::int32_t amount, std::uint64_t tick) noexcept;
+// A hand or the legs hurt to 0 are lost; true when that happened.
+bool HurtBody(Robot& robot, std::int32_t amount, std::uint64_t tick) noexcept;
 
 // The hands a robot can hold something in: not lost, and in condition above
 // `body.brokenHandCondition`, minus the items it holds (step L9).

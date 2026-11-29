@@ -148,6 +148,13 @@ struct DayCounters {
     std::int64_t arrivals{};
     std::int64_t scrapped{};
     std::int64_t badParts{};
+    // Bodies (task L, step L16): parts hurt by a fight, a robbery or a dodgy
+    // part, hands and legs a blow took altogether, parts a clinic or the black
+    // market fitted, and torsos exchanged.
+    std::int64_t injuries{};
+    std::int64_t partsLost{};
+    std::int64_t partsFitted{};
+    std::int64_t torsoSurgeries{};
     // Gangs and crime.
     std::int64_t robberies{};
     std::int64_t robbedCredits{};

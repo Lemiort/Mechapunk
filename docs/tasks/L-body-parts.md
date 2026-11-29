@@ -8,7 +8,9 @@ L2b - see why under L2a), L2b1 to L2b5 - the first five of the parts L2b was
 split into on 2026-11-28 - done the same day (no save change; part L2b5 rewrote
 the body values of the v42 fixture in place, at the same version 42), L2b6 - the
 last of those parts - done the same day too (no save change: the rule is four
-lines of `Validation.cpp` and a test), the rest still planned.
+lines of `Validation.cpp` and a test). L4 to L16 were done on 2026-11-29: all
+steps are done (save version 51, game 0.51.0), the notes under each step say what
+changed from the draft.
 Revised
 again on 2026-11-28 for the save rule: the game was at save version 41 and
 `kOldestSupportedSaveVersion` is 41 too, so **no step of this task adds a
@@ -687,7 +689,15 @@ and `MendBody` use `max(0, kMaxWear - wear)` and are safe with it.
   (guide section 9.4), and never skip a test.
 - Check: build, ctest.
 
-### - [ ] L16. Injuries and parts in the statistics (statistics)
+### - [x] L16. Injuries and parts in the statistics (statistics)
+
+- Done 2026-11-29 (save version 51, game 0.51.0). `DayCounters` gains
+  `injuries`, `partsLost`, `partsFitted`, `torsoSurgeries`; the Society tab has a
+  Bodies section with their rows and plots. **A rule was missing for
+  `partsLost`:** nothing made a hand or the legs lost, so `HurtBody` now loses a
+  hand or the legs hurt to 0 (it returns true), counting each; the head and the
+  torso at 0 still scrap the robot. Wear alone (walking, shifts) does not lose
+  a part.
 
 - Module: statistics. Depends on: L12, L13. Save change: yes (`DayCounters`
   fields: `world.today` and every `world.history[i].counted`).
@@ -701,6 +711,6 @@ and `MendBody` use `max(0, kMaxWear - wear)` and are safe with it.
 
 ## Done when
 
-- [ ] L1-L16 are ticked, robots' parts wear, break, slow, limit and are
+- [x] L1-L16 are ticked, robots' parts wear, break, slow, limit and are
       repaired, the head and torso decide life, and the guide's table marks
       L done.

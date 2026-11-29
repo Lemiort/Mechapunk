@@ -4,7 +4,7 @@ How to continue the game without earlier conversations. Written for models
 with a small context (about 57k tokens): everything is split so one step of
 one task needs only this guide, one task file and one module.
 
-State as of 2026-11-28: save version 50, game version 0.50.0, all tests
+State as of 2026-11-28: save version 51, game version 0.51.0, all tests
 passing (`sim_tests`, `layout_tests` and `ContextBudget`; ctest counts them
 individually).
 
@@ -96,7 +96,7 @@ python scripts/context_budget.py                                                
 
 1. **Determinism.** The same `WorldState` and the same `SimSettings` give the
    same future on every machine. Settings (`sim/include/mechapunk/sim/Settings.hpp`)
-   are the knobs of the simulation (184 of them: crime, construction,
+   are the knobs of the simulation (226 of them: crime, construction,
    behaviour, careers, the city's layout, money, population, social life,
    venues; defaults = the game's values; `mechapunk-sim --list-settings`) - passed with the seed to
    `World::Generate` (`WorldParams::settings`) or to `World::FromState`, set
@@ -288,7 +288,7 @@ Do them in this order; each file lists its steps and which are done.
 | I. Architecture: more building types (done; user to check in game) | `docs/tasks/I-architecture.md` | generation, saves, view-core, construction, inspector, statistics | yes (v27) |
 | J. Performance: snapshots at render rate, cheaper trips, trip planning on all cores | `docs/tasks/J-performance.md` | ui, world, metro, city-streets, threads (new) | no |
 | K. A city that grows from one dormitory: newcomers, buildings, metro, banks, corporations, gangs (done; user to check in game) | `docs/tasks/K-growing-city.md` | generation, validation, money, life-cycle, construction, metro, careers, view-core, property, gangs, chronicle, statistics, runner | done (v30 to v41) |
-| L. Body parts (head, torso, hands, legs): walking, holding things, working, injuries, replacement parts | `docs/tasks/L-body-parts.md` | bodies (new), saves, world, life-cycle, metro, units, careers, social, money, gangs, chronicle, view-robots, robot-pages, statistics | yes |
+| L. Body parts (done; user to check in game: the figure and the robot page were not looked at) (head, torso, hands, legs): walking, holding things, working, injuries, replacement parts | `docs/tasks/L-body-parts.md` | bodies (new), saves, world, life-cycle, metro, units, careers, social, money, gangs, chronicle, view-robots, robot-pages, statistics | done (v42 to v51) |
 | M. Skins: basic chameleon coverage on every body part; own colours, dress codes on duty, gang colours | `docs/tasks/M-skins.md` | skins (new), saves, careers, gangs, units, view-robots, rendering, robot-pages | yes |
 
 ## 9. Detail pages (the pattern from task A)
