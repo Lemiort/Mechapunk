@@ -114,9 +114,9 @@ modules: this task adds at most 1500 bytes to it, and puts every new type in
 the new header `sim/include/mechapunk/sim/Guideway.hpp` instead. Step N0 makes
 room before anything grows.
 
-Order: N0, N1, N2a, N2b, N3, N4, N5, N6a, N6b, N7a, N7b, N7c, N8, N9. Task J's
-steps J2 and J3 change `Metro::Route`, which step N5 rewrites: do J1 and J5
-whenever you like, but re-read J2 and J3 against the new `Metro` after N5.
+Order: N0, N1, N2a, N2b, N3, N4, N5a, N5b, N6a, N6b, N7a, N7b, N7c, N8, N9. Task J's
+steps J2 and J3 change `Metro::Route`, which step N5b rewrites: do J1 and J5
+whenever you like, but re-read J2 and J3 against the new `Metro` after N5b.
 
 ## Steps
 
@@ -335,35 +335,92 @@ whenever you like, but re-read J2 and J3 against the new `Metro` after N5.
 - Check: build, ctest, `ContextBudget` (module `timetable`: `Guideway.hpp`,
   `Metro.hpp`, `Timetable.hpp`, `Timetable.cpp`, `TimetableTests.cpp`).
 
-### - [ ] N5. The metro runs on the timetable (metro)
+### - [ ] N5a. The grid lines are found without a `Metro` (track-laying)
 
-- Module: metro. Depends on: N4. **Changes results** a little (each turn is
+- Module: track-laying, with the two callers in generation and in the
+  track-laying tests. Depends on: N4. Save change: no. **Pure move**: no
+  result may change.
+- Why on its own: `Metro` must read the timetable, and the timetable needs
+  `city.lines`, but two places build a `Metro` before `city.lines` exists -
+  `sim/src/City.cpp:287` (reserving depot corners from `metro.Lines()`) and
+  `sim/src/TrackLaying.cpp:201` (`LayGridTracks` laying one line per
+  `metro.Lines()`) - so finding the lines has to stop needing a `Metro`.
+- Open: `sim/src/Metro.cpp` (the discovery loop: `rg -n "Metro::Metro" -A 70`),
+  `sim/include/mechapunk/sim/Metro.hpp` (`MetroLine`: `axis`, `stations`,
+  `meters`), `sim/include/mechapunk/sim/TrackLaying.hpp`,
+  `sim/src/TrackLaying.cpp`, `sim/src/City.cpp` (`rg -n "Metro metro" -A 8`),
+  `tests/TrackLayingTests.cpp` (`rg -n "Metro metro" -B 6 -A 24`).
+- Do:
+  1. `struct GridLine` in `TrackLaying.hpp`: `std::uint8_t level` (0 a row,
+     1 a column, as `TransitLine::level`), `std::vector<EntityId> stations`
+     sorted along it, `std::vector<double> meters` (the same along-street
+     metres `MetroLine::meters` holds today);
+     `std::vector<GridLine> DeriveGridLines(const City&)` in
+     `sim/src/TrackLaying.cpp`, holding today's loop exactly: rows by z then
+     columns by x, only lines of two or more stations, no random numbers.
+     It carries `level`, not `LineAxis`, so `Metro.hpp` stays out of the
+     `track-laying` module.
+  2. `LayGridTracks` walks `DeriveGridLines(city)` instead of the `Metro`
+     at `sim/src/TrackLaying.cpp:201`.
+  3. `GenerateCity` reserves the depot corners from `DeriveGridLines(city)`
+     instead of `Metro metro(city)` at `sim/src/City.cpp:287`.
+  4. `Metro(const City&)` calls `DeriveGridLines` and keeps computing its own
+     times: this step moves discovery only, the formulas go in N5b.
+  5. `tests/TrackLayingTests.cpp` compares `DeriveGridLines` with `laid.lines`
+     where it builds a `Metro` over an unlaid city today.
+- Tests: `Metro.*`, `TrackLaying.*` and `City.*` unchanged in behaviour.
+- Check: build, ctest, `ContextBudget` (no new file). The guide's pure-move
+  replay: the seed 7 log and the save byte-identical.
+
+### - [ ] N5b. The metro runs on the timetable (metro)
+
+- Module: metro. Depends on: N5a. **Changes results** a little (each turn is
   0.0003 minutes longer, which moves some rounded ticks). Save change: no.
 - Open: `sim/include/mechapunk/sim/Metro.hpp`, `sim/src/Metro.cpp`,
-  `sim/include/mechapunk/sim/Timetable.hpp`, `tests/MetroTests.cpp`.
+  `sim/include/mechapunk/sim/Timetable.hpp`, `tests/MetroTests.cpp`,
+  `sim/src/TransitGrowth.cpp` (`rg -n "metro_ = Metro" -B 4 -A 2`),
+  `app/CityView.cpp` (`rg -n "metro_ = sim::Metro" -B 6 -A 4`).
 - Do:
-  1. `Metro(const City&)` builds a `Timetable` from `city.guideway` and
-     `city.lines` and keeps it; `Ride`, `TrainAt`, `TrainsAt`, `PlanDriverRun`
-     ask it. `MetroLine` keeps its fields, filled from `city.lines`: `stations`
-     as saved, `meters` and `axis` from the stations' nodes while a line is
-     straight (all are, until N7c), the four time arrays from the run
-     profile, so the view and the Metro Authority read them unchanged.
-  2. `Route` goes over lines rather than axes: one ride on any line through
+  1. `Metro` holds `std::unique_ptr<Timetable>` built from `city.guideway`
+     and `city.lines`. `Timetable.hpp` includes `Metro.hpp`, so `Metro.hpp`
+     only forward-declares `class Timetable;` and `~Metro()` goes out of line
+     in `Metro.cpp`. That destructor makes `Metro` move-only, and two places
+     re-assign it (`sim/src/TransitGrowth.cpp:123`,
+     `app/CityView.cpp:328`), so `Metro.hpp` has to default the move
+     constructor and move assignment.
+  2. `MetroLine` keeps its fields, filled from `city.lines`: `stations` as
+     saved, `axis` and the per-station `meters` from the stations' nodes while
+     a line is straight (all are, until N7c), `trains` and the four time
+     arrays from the run profile - `TransitLine::stops[i].platform` says which
+     station (a `kNoPlatform` stop is a reversal), the first visit is up and
+     the second down, so the view and the Metro Authority read them unchanged.
+  3. `Ride`, `TrainAt`, `TrainsAt`, `NextStopAt` and `PlanDriverRun` ask
+     the timetable. `TrainState` gains `move` and `alongMm` besides today's
+     `meters`, `side`, `towardEnd`, `cab`, `doors` and `progress`: the view
+     moves to `PoseAt` in N6a, so until then `Metro` keeps a per-line table of
+     where each cycle move starts along the street, its direction and side,
+     `cab` sliding over `kReverseMinutes` at a reversal stop and depot phases
+     from the run's start and end, the way `TrainOnDay` (`sim/src/Metro.cpp:218-345`)
+     decides today.
+  4. `Route` goes over lines rather than axes: one ride on any line through
      both stations, or two rides changing at any station both lines serve,
-     the earliest arrival, ties to the lower line number. `LineOf` and
+     the earliest arrival, ties to the lower line number; `Leg::direction`
+     keeps `IndexOn(to) > IndexOn(from) ? Up : Down`, because `app/CityRobots.cpp`
+     and `app/InspectorRobot.cpp` read it as the platform side.
+  5. Delete the formula code the timetable replaced (`RideOnDay`,
+     `TrainOnDay`, the profile arrays' computation). `LineOf` and
      `Crossing` stay for the view (straight lines only) until step N6b.
-  3. Delete the formula code the timetable replaced (`RideOnDay`,
-     `TrainOnDay`, the profile arrays' computation).
-- Tests: the `Metro.*` tests pass (loosen a time comparison by 0.01 minute where
-  one fails by the crossover's length, and say so in the test);
-  `Metro.TheCrewsShiftsLeaveNoTrainWithoutADriver` unchanged.
+- Tests: the `Metro.*` tests pass (loosen a time comparison by 0.01 minute
+  only where the crossover's extra 0.16 m shifts it, and say so in the test);
+  `Metro.TheCrewsShiftsLeaveNoTrainWithoutADriver` unchanged; each test's
+  city is a laid one, since an unlaid city gives an empty timetable.
 - Check: build, ctest, the 40-day headless run (seed 1, 10000 robots): metro
-  rides, late arrivals and wages within 2% of the numbers before; put both in
-  the step's note.
+  rides, late arrivals and wages within 2% of the numbers before; put both
+  numbers in this step's note.
 
 ### - [ ] N6a. The view draws the guideway (new module `view-tracks`)
 
-- Module: view-tracks (new: `app/CityTracks.cpp`). Depends on: N5. Save
+- Module: view-tracks (new: `app/CityTracks.cpp`). Depends on: N5b. Save
   change: no.
 - Open: `app/CityMetro.cpp` (`AddElevatedLines`, `AddTrackSlab`, `AddRails`,
   `AddSwitchRails`, `AddBumper`, `TrainPoseOf`: `rg -n` each),
@@ -420,8 +477,8 @@ whenever you like, but re-read J2 and J3 against the new `Metro` after N5.
 
 ### - [ ] N7a. Paths for new track along the streets (track-laying)
 
-- Module: track-laying. Depends on: N5. Save change: no.
-- Open: `sim/src/TrackLaying.hpp`, `sim/src/TrackLaying.cpp`,
+- Module: track-laying. Depends on: N5b. Save change: no.
+- Open: `sim/include/mechapunk/sim/TrackLaying.hpp`, `sim/src/TrackLaying.cpp`,
   `sim/include/mechapunk/sim/Guideway.hpp`, `sim/include/mechapunk/sim/City.hpp`
   (`CityNode`, `CityEdge`, `City`), `tests/TrackLayingTests.cpp`.
 - Do: `std::vector<NodeId> PlanTrackPath(const City&, NodeId from, NodeId before, NodeId to, std::uint8_t level)`:
@@ -488,7 +545,7 @@ whenever you like, but re-read J2 and J3 against the new `Metro` after N5.
 
 - Module: metro (`TransitGrowth.cpp`), with the Metro Authority's depot rule.
   Depends on: N6b, N7b. **Changes results.** Save change: no.
-- Open: `sim/src/TransitGrowth.cpp`, `sim/src/TrackLaying.hpp`,
+- Open: `sim/src/TransitGrowth.cpp`, `sim/include/mechapunk/sim/TrackLaying.hpp`,
   `sim/src/MetroAuthority.cpp` (where it uses `OnLineStreet`),
   `sim/src/Metro.cpp` (`OnLineStreet`, `LineDepots`), `tests/TransitGrowthTests.cpp`,
   the settings files.
