@@ -18,6 +18,7 @@
 
 #include <imgui.h>
 
+#include "BodyLists.hpp"
 #include "Links.hpp"
 
 #include "mechapunk/sim/Careers.hpp"
@@ -149,6 +150,35 @@ void DrawWear(const RobotFrame& robot) {
         "Lasting damage. Condition can't go above %d; clinics take some wear "
         "away, and at %d the robot is scrapped.",
         sim::kMaxWear - robot.wear, sim::kMaxWear);
+}
+
+// The five parts of the body, each a bar of its condition (the hands with what
+// they hold), and what the body means for the robot (task L, step L15). The
+// rows and the sentences come from BodyLists.
+void DrawBody(const RobotFrame& robot, const sim::BodySettings& settings) {
+    ImGui::SeparatorText("Body");
+    for (const BodyRow& row : BodyRows(robot)) {
+        ImGui::TextUnformatted(row.part.c_str());
+        ImGui::SameLine(kNeedLabelWidth);
+        const bool low = !row.lost && row.condition < kLowNeed;
+        if (low) {
+            ImGui::PushStyleColor(ImGuiCol_PlotHistogram, kLowBar);
+        }
+        std::string text = row.lost ? std::string{"lost"} : std::to_string(row.condition);
+        if (!row.held.empty()) {
+            text += ", holds " + row.held;
+        }
+        ImGui::ProgressBar(row.lost ? 0.0F
+                                    : static_cast<float>(row.condition) /
+                                          static_cast<float>(sim::kWholePart),
+                           ImVec2{-1.0F, 0.0F}, text.c_str());
+        if (low) {
+            ImGui::PopStyleColor();
+        }
+    }
+    for (const std::string& sentence : BodySentences(robot, settings)) {
+        ImGui::BulletText("%s", sentence.c_str());
+    }
 }
 
 // How the robot is doing at work: a bar toward the next promotion, red
@@ -319,6 +349,7 @@ std::optional<InspectorRequest> DrawRobot(const RobotFrame& robot,
     NeedBar("Social", robot.needs.social);
     NeedBar("Fun", robot.needs.fun);
     DrawWear(robot);
+    DrawBody(robot, frame.settings.body);
     ImGui::Text("Credits: %lld", static_cast<long long>(robot.credits));
     if (robot.rentOwed > 0) {
         ImGui::TextColored(kWarning, "Behind on rent: owes %lld cr",

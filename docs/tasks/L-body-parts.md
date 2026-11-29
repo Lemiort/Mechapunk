@@ -667,7 +667,12 @@ and `MendBody` use `max(0, kMaxWear - wear)` and are safe with it.
   3. The view passes `held` and stops guessing from the room the robot left.
 - Tests: none without a renderer. Check: build, ctest, `ContextBudget`.
 
-### - [ ] L15. The body on the robot page (robot-pages, new module `body-lists`)
+### - [x] L15. The body on the robot page (robot-pages, new module `body-lists`)
+
+- Done 2026-11-29 in one commit, no save change: `app/BodyLists.*`, `tests/BodyListsTests.cpp`,
+  a Body section in `InspectorRobot.cpp` (`DrawBody`, after the wear bar). The
+  rows' held items go to the dominant hand first. `BodySentences` takes the
+  settings. Not looked at in the game.
 
 - Module: body-lists (new: `app/BodyLists.hpp`, `app/BodyLists.cpp`,
   `tests/BodyListsTests.cpp`, in `mechapunk_layout`), then robot-pages. Depends
