@@ -1,7 +1,7 @@
 {
    "format": "mechapunk-save",
-   "version": 57,
-   "gameVersion": "0.57.0",
+   "version": 58,
+   "gameVersion": "0.58.0",
    "world": {
       "tick": 28370,
       "seed": 33,
@@ -24680,6 +24680,7 @@
             "streakNights": 7,
             "habitatFloors": 6,
             "workplaceFloors": 4,
+            "zoning": 1,
             "siteBuilders": 6,
             "siteSuppliesNight": 200,
             "freeBedsPercent": 0,

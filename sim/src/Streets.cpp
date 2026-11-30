@@ -11,6 +11,7 @@
 #include <vector>
 
 #include "mechapunk/sim/City.hpp"
+#include "mechapunk/sim/Construction.hpp"
 #include "mechapunk/sim/World.hpp"
 
 namespace mechapunk::sim {
@@ -18,8 +19,17 @@ namespace mechapunk::sim {
 void World::ReviewStreets() {
     City& city = state_.city;
     const auto freePlotsMin = static_cast<std::size_t>(state_.settings.city.freePlotsMin);
-    if (freePlotsMin == 0 || city.lots.size() >= freePlotsMin || city.nodes.empty() ||
-        city.edges.empty()) {
+    // With zoning, each side counts its own plots: a ring is laid when either
+    // homes or workplaces run out of land on their side.
+    const Zoning zoning = ZoningOf(city);
+    const bool zoned = state_.settings.construction.zoning != 0;
+    const auto plotsFor = [&](BuildingKind kind) {
+        return static_cast<std::size_t>(std::ranges::count_if(city.lots, [&](const CityLot& lot) {
+            return !zoned || zoning.Allows(kind, city.nodes[lot.node.value]);
+        }));
+    };
+    if (freePlotsMin == 0 || city.nodes.empty() || city.edges.empty() ||
+        std::min(plotsFor(BuildingKind::Habitat), plotsFor(BuildingKind::Workplace)) >= freePlotsMin) {
         return;
     }
     // The grid: its bounds and its block length, read off the saved nodes and

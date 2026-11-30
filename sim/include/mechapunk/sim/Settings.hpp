@@ -106,6 +106,12 @@ struct ConstructionSettings {
     // Floors above the ground floor of a new workplace (a habitat: see above).
     std::int64_t workplaceFloors{4};
 
+    // Zoning: 1 raises workplaces on the free plots nearest the middle of the
+    // city and homes only beyond its farthest workplace, so robots commute from
+    // the homes round the edge into a district of work; 0 puts every new
+    // building on the plot nearest the middle, homes and work mixed.
+    std::int64_t zoning{1};
+
     // Builders a site's office holds: the crew that raises its floors while the
     // project is up, the jobs step D3c gives out. Until that step lands nobody
     // works there, and the capacity only has to be the non-zero number

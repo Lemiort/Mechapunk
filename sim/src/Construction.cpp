@@ -48,30 +48,31 @@ void World::ReviewConstruction() {
     // at a node hold its first slots in id order), so consuming that one
     // lot keeps the saved plots true.
     constexpr std::size_t noPlot = std::numeric_limits<std::size_t>::max();
-    const auto nearestLot = [this]() -> std::size_t {
+    const auto nearestLot = [this](BuildingKind kind) -> std::size_t {
         if (state_.city.nodes.empty()) {
             return noPlot;
         }
-        std::int64_t centreX = 0;
-        std::int64_t centreZ = 0;
-        for (const CityNode& node : state_.city.nodes) {
-            centreX += node.x;
-            centreZ += node.z;
-        }
-        const std::int64_t count = static_cast<std::int64_t>(state_.city.nodes.size());
-        centreX /= count;
-        centreZ /= count;
+        // Zoning: homes on the west side, workplaces on the east, while plots
+        // there are left; each side fills from the middle out.
+        const Zoning zoning = ZoningOf(state_.city);
+        const bool zoned = state_.settings.construction.zoning != 0;
         std::size_t best = noPlot;
         std::int64_t bestDistance = 0;
-        for (std::size_t index = 0; index != state_.city.lots.size(); ++index) {
-            // A node id is its position in `City::nodes` (Ids.hpp).
-            const CityNode& node = state_.city.nodes[state_.city.lots[index].node.value];
-            const std::int64_t dx = node.x - centreX;
-            const std::int64_t dz = node.z - centreZ;
-            const std::int64_t distance = (dx * dx) + (dz * dz);
-            if (best == noPlot || distance < bestDistance) {
-                best = index;
-                bestDistance = distance;
+        for (const bool keepOut : {zoned, false}) {
+            for (std::size_t index = 0; index != state_.city.lots.size(); ++index) {
+                // A node id is its position in `City::nodes` (Ids.hpp).
+                const CityNode& node = state_.city.nodes[state_.city.lots[index].node.value];
+                if (keepOut && !zoning.Allows(kind, node)) {
+                    continue;
+                }
+                const std::int64_t distance = zoning.DistanceSquared(node);
+                if (best == noPlot || distance < bestDistance) {
+                    best = index;
+                    bestDistance = distance;
+                }
+            }
+            if (best != noPlot) {
+                break;
             }
         }
         return best;
@@ -85,7 +86,7 @@ void World::ReviewConstruction() {
                                                std::uint32_t floors,
                                                std::string_view prefix,
                                                ProjectReason reason) {
-        const std::size_t plot = nearestLot();
+        const std::size_t plot = nearestLot(kind);
         if (plot == noPlot) {
             return;
         }
@@ -352,6 +353,21 @@ void World::ReviewConstruction() {
         rooms_ = RoomIndex(state_.city);
         ++cityVersion_;
     }
+}
+
+Zoning ZoningOf(const City& city) {
+    Zoning zoning;
+    if (city.nodes.empty()) {
+        return zoning;
+    }
+    for (const CityNode& node : city.nodes) {
+        zoning.x += node.x;
+        zoning.z += node.z;
+    }
+    const auto count = static_cast<std::int64_t>(city.nodes.size());
+    zoning.x /= count;
+    zoning.z /= count;
+    return zoning;
 }
 
 }  // namespace mechapunk::sim

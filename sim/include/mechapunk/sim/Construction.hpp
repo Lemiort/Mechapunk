@@ -5,6 +5,7 @@
 #include <functional>
 #include <vector>
 
+#include "mechapunk/sim/City.hpp"
 #include "mechapunk/sim/Ids.hpp"
 
 namespace mechapunk::sim {
@@ -51,6 +52,22 @@ struct Project {
 // apartment does the same in step D2c2 (LifeCycle.cpp). `WorldState` keeps the
 // projects sorted by building id, so the lookup is a binary search; callers ask
 // per room and never iterate the list.
+// Zoning (construction.zoning): the city's homes stand west of its middle
+// and its workplaces east of it, the middle column open to both, as a
+// generated city lays them out; so robots commute across the city, and the
+// farther the more it grows. The middle is the mean of the intersections.
+struct Zoning {
+    std::int64_t x{}, z{};
+
+    [[nodiscard]] std::int64_t DistanceSquared(const CityNode& node) const {
+        return ((node.x - x) * (node.x - x)) + ((node.z - z) * (node.z - z));
+    }
+    [[nodiscard]] bool Allows(BuildingKind kind, const CityNode& node) const {
+        return kind == BuildingKind::Habitat ? node.x <= x : node.x >= x;
+    }
+};
+[[nodiscard]] Zoning ZoningOf(const City& city);
+
 [[nodiscard]] inline bool IsUnderConstruction(const std::vector<Project>& projects,
                                               EntityId building) noexcept {
     const auto found =

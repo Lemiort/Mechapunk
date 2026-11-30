@@ -12,6 +12,8 @@
 
 #include <gtest/gtest.h>
 
+#include <cstdlib>
+
 #include <algorithm>
 #include <array>
 #include <cstdint>
@@ -21,6 +23,7 @@
 #include <vector>
 
 #include "mechapunk/sim/Careers.hpp"
+#include "mechapunk/sim/Metro.hpp"
 #include "mechapunk/sim/City.hpp"
 #include "mechapunk/sim/Construction.hpp"
 #include "mechapunk/sim/Economy.hpp"
@@ -513,3 +516,48 @@ TEST(Construction, RunsTheSameWayTwice) {
     EXPECT_EQ(first, second);
     EXPECT_NE(first, run(6)) << "a different seed still gives a different city";
 }
+
+// Zoning (construction.zoning): a growing town raises its homes west of its
+// middle and its workplaces east of it, so its robots commute across it, and
+// farther than in the same town with zoning off, where every building takes the
+// plot nearest the middle.
+TEST(Construction, ZoningKeepsHomesAndWorkApart) {
+    const auto commute = [](std::int64_t zoning, bool checkSides) {
+        sim::SimSettings settings = sim::TownSettings();
+        settings.construction.zoning = zoning;
+        sim::World world = sim::World::Generate({.seed = 1, .robots = 30, .settings = settings});
+        world.RunFor(150 * sim::kMinutesPerDay);
+        const sim::City& city = world.State().city;
+        const sim::Zoning sides = sim::ZoningOf(city);
+        if (checkSides) {
+            // The seed town's own two buildings stand at its middle; every one
+            // raised since is on its side.
+            std::size_t wrong = 0;
+            for (std::size_t index = 2; index < city.buildings.size(); ++index) {
+                const sim::Building& building = city.buildings[index];
+                if (!sim::IsDepot(building) && !sides.Allows(building.kind, city.nodes[building.entrance.value])) {
+                    ++wrong;
+                }
+            }
+            EXPECT_EQ(wrong, 0U) << "of " << city.buildings.size() << " buildings";
+        }
+        const sim::RoomIndex rooms(city);
+        std::int64_t meters = 0;
+        std::int64_t robots = 0;
+        for (const sim::Robot& robot : world.State().robots) {
+            const auto home = rooms.Find(robot.apartment);
+            const auto work = rooms.Find(robot.workspace);
+            if (home && work) {
+                const sim::CityNode& a = city.nodes[home->building->entrance.value];
+                const sim::CityNode& b = city.nodes[work->building->entrance.value];
+                meters += std::abs(a.x - b.x) + std::abs(a.z - b.z);
+                ++robots;
+            }
+        }
+        return robots > 0 ? static_cast<double>(meters) / static_cast<double>(robots) : 0.0;
+    };
+    const double zoned = commute(1, true);
+    const double mixed = commute(0, false);
+    EXPECT_GT(zoned, mixed) << "zoned " << zoned << " m, mixed " << mixed << " m";
+}
+
