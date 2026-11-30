@@ -279,34 +279,39 @@ TEST(Body, HurtBodyHurtsOnePartPickedWithoutADraw) {
 }
 
 // A fight hurts one part of each fighter (step L6). With everything else that
-// wears a body switched off, a blow that destroys a part and every meeting of
-// rivals a fight, a town with
-// fights has robots whose hands or legs are gone to 0; one without wears
-// nothing at all.
+// wears or hurts a body switched off (walking, shifts, dodgy parts,
+// robberies), a blow that destroys a part and every meeting of rivals a fight,
+// a town with fights has robots whose hands or legs are gone; the same town
+// with blows that do no harm has none, so only the fights can have done it.
 TEST(Body, FightsHurtOnePartOfEachFighter) {
-    sim::SimSettings settings;
-    settings.body.legWearPerHundredMinutes = 0;
-    settings.body.handWearPerShift = 0;
-    settings.body.badPartDamage = 0;
-    settings.crime.fightPartDamage = 1000;
-    settings.crime.fightWear = 0;
-    // Every meeting of rivals is a fight, so a small town sees some in days.
-    settings.crime.fightPercent = 100;
-    sim::World world = sim::World::Generate({.seed = 1, .robots = 1500, .settings = settings});
-    world.RunFor(20 * sim::kMinutesPerDay);  // 18 fights, measured on 2026-11-30.
-    std::uint64_t fights = 0;
-    for (const sim::DailyStats& day : world.State().history) {
-        fights += day.counted.fights;
-    }
-    ASSERT_GE(fights, 5U);
-    std::size_t hurt = 0;
-    for (const sim::Robot& robot : world.State().robots) {
-        for (const sim::BodyPart part : {sim::BodyPart::LeftHand, sim::BodyPart::RightHand,
-                                         sim::BodyPart::Legs}) {
-            hurt += Condition(robot, part) < 1000 ? 1 : 0;
+    const auto run = [](std::int64_t blow) {
+        sim::SimSettings settings;
+        settings.body.legWearPerHundredMinutes = 0;
+        settings.body.handWearPerShift = 0;
+        settings.body.badPartDamage = 0;
+        settings.crime.robberyDamage = 0;
+        settings.crime.fightPartDamage = blow;
+        settings.crime.fightWear = 0;
+        // Every meeting of rivals is a fight, so a small town sees some in days.
+        settings.crime.fightPercent = 100;
+        sim::World world = sim::World::Generate({.seed = 1, .robots = 1500, .settings = settings});
+        world.RunFor(20 * sim::kMinutesPerDay);  // 18 fights, measured on 2026-11-30.
+        std::uint64_t fights = 0;
+        for (const sim::DailyStats& day : world.State().history) {
+            fights += day.counted.fights;
         }
-    }
-    EXPECT_GT(hurt, 0U);
+        EXPECT_GE(fights, 5U);
+        std::size_t hurt = 0;
+        for (const sim::Robot& robot : world.State().robots) {
+            for (const sim::BodyPart part : {sim::BodyPart::LeftHand, sim::BodyPart::RightHand,
+                                             sim::BodyPart::Legs}) {
+                hurt += Condition(robot, part) < 1000 ? 1 : 0;
+            }
+        }
+        return hurt;
+    };
+    EXPECT_GT(run(1000), 0U);
+    EXPECT_EQ(run(0), 0U) << "something besides the fights hurt a hand or the legs";
 }
 
 // A robot with lost legs crawls to a clinic and goes nowhere else for its

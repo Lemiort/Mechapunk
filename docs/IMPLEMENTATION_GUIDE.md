@@ -235,7 +235,12 @@ Which file holds what: `docs/MODULES.md`.
   for longer: `crime.fightPercent` and `crime.robberyPercent` at 100 show in
   a 1500 to 4000 robot town in 5 to 20 days what took 6000 robots 40 days
   (`Gangs.RivalMembersMeetAtGangOutings` is the example: both ways of a rule,
-  ten days each). Arrests need a police station, which a town under about
+  ten days each). **Run such a test both ways**: with the rule off (its
+  setting at 0, or a control run where the cause is switched off) it must
+  fail, or the raised rate is doing the work instead of the rule - at
+  `crime.robberyPercent` 100 officers make as many arrests without the
+  patrol rule as with it, so `World.OfficersPatrolWhereTheCityWasRobbed`
+  keeps the default rates. Arrests need a police station, which a town under about
   4000 robots does not have. Keep every test under about 15 seconds.
 - Thresholds in population tests move when the random stream changes (a new
   random draw anywhere shifts every later draw). Leave margin.

@@ -147,6 +147,7 @@ TEST(Social, KeepsItsRapSheetAsLongAsItFits) {
 
     std::uint32_t arrestedRobots = 0;
     std::uint32_t forgotten = 0;
+    std::uint32_t oldRuleWouldForget = 0;
     for (const sim::Robot& robot : world.State().robots) {
         EXPECT_LE(robot.memories.size(), 24U);
         std::uint32_t crimes = 0;
@@ -171,9 +172,25 @@ TEST(Social, KeepsItsRapSheetAsLongAsItFits) {
         // (the guide's "leave margin": a city whose story moved put one robot
         // exactly on the cap, where its arrest is legitimately gone).
         if (crimes < 12 && !remembersArrest) ++forgotten;
+        // What the old single store of twelve would have done: an arrest with
+        // twelve or more memories of any kind after it was pushed out. Such
+        // robots must exist, or the run proves nothing about the two shares.
+        for (const sim::Memory& memory : robot.memories) {
+            if (memory.kind != sim::MemoryKind::Arrested) {
+                continue;
+            }
+            const auto newer = std::ranges::count_if(robot.memories, [&](const sim::Memory& other) {
+                return other.tick > memory.tick;
+            });
+            if (newer >= 12) {
+                ++oldRuleWouldForget;
+                break;
+            }
+        }
     }
     EXPECT_GT(arrestedRobots, 0U) << "somebody gets arrested in a week";
     EXPECT_EQ(forgotten, 0U) << "an arrested robot names its arrest";
+    EXPECT_GT(oldRuleWouldForget, 0U) << "no arrest here would have been lost under the old rule";
     EXPECT_TRUE(sim::ValidateWorldState(world.State()));
 }
 

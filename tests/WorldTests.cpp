@@ -540,22 +540,29 @@ TEST(World, OfficersPatrolWhereTheCityWasRobbed) {
     // Population level, nobody scripted: an officer's venue pick follows
     // the chronicle's recent robberies (B14), which is what makes the hour
     // rule of `PatrolArrests` (B13) fire where the criminals are standing.
-    // This exact run (seed 1, 4000 robots, 20 days) gives 1 arrest without
-    // the rule and 38 with it (measured both ways); the bound of 10 bites
-    // from both sides with room. Before the rule an arrest needed an officer
-    // to visit the crime's venue by luck out of ~484 (9 in 40 days at
-    // 10000 robots, B13's number). Every eligible pair now tries a robbery
-    // (`crime.robberyPercent` 100), which brings the same arrests in five
-    // days: 21 with it measured on 2026-11-30. 4000 robots, because a smaller
-    // town has no police station.
-    sim::SimSettings settings;
-    settings.crime.robberyPercent = 100;
-    sim::World world = sim::World::Generate({.seed = 1, .robots = 4000, .settings = settings});
-    world.RunFor(5 * sim::kMinutesPerDay);
-    int arrests = 0;
-    for (const sim::DailyStats& day : world.State().history) {
-        arrests += static_cast<int>(day.counted.arrests);
-    }
-    EXPECT_GE(arrests, 10);
-    EXPECT_TRUE(sim::ValidateWorldState(world.State()));
+    // At 4000 robots for 20 days this gave 1 arrest without the rule and 38
+    // with it. The test now runs half as long, both ways round, so it fails
+    // if the rule stops mattering: seed 1, 4000 robots, 10 days gave 16
+    // arrests with the rule and 7 without (`crime.crimeLookbackMinutes` 0,
+    // measured on 2026-11-30). A higher robbery rate does not help here: at
+    // `crime.robberyPercent` 100 officers stand among robbers anywhere and
+    // the rule made no difference (21 arrests with it, 23 without), so the
+    // rates stay at their defaults. 4000 robots, because a smaller town has no
+    // police station.
+    const auto arrests = [](std::int64_t lookbackMinutes) {
+        sim::SimSettings settings;
+        settings.crime.crimeLookbackMinutes = lookbackMinutes;
+        sim::World world = sim::World::Generate({.seed = 1, .robots = 4000, .settings = settings});
+        world.RunFor(10 * sim::kMinutesPerDay);
+        int count = 0;
+        for (const sim::DailyStats& day : world.State().history) {
+            count += static_cast<int>(day.counted.arrests);
+        }
+        EXPECT_TRUE(sim::ValidateWorldState(world.State()));
+        return count;
+    };
+    const int withRule = arrests(sim::SimSettings{}.crime.crimeLookbackMinutes);
+    const int withoutRule = arrests(0);
+    EXPECT_GE(withRule, 10);
+    EXPECT_GE(2 * withRule, 3 * withoutRule) << "officers catch as many robbers without the rule";
 }
