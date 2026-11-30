@@ -362,8 +362,18 @@ City GenerateCity(const CityParams& requested, Pcg32& random,
     // FindStaffRules, so the building carries no shift of its own. Its corner
     // was reserved in buildingsAt before the other buildings were placed.
     std::uint32_t depots = 0;
-    // (The crew room's size needs the train count, which only a Metro knows
-    // until step N5b gives that to the timetable.)
+    // The metro's track, laid from the stations this city just placed: the
+    // guideway graph and one saved line per grid line, in `Metro`'s order.
+    // Generation and a growing town both lay the grid this way, so the track
+    // is saved state rather than something derived again at load (task N,
+    // step N2b). It is laid before the depots because the crew room's size is
+    // the line's train count, which the timetable over this track gives.
+    // Laying draws no random numbers.
+    {
+        LaidNetwork laid = LayGridTracks(city);
+        city.guideway = std::move(laid.guideway);
+        city.lines = std::move(laid.lines);
+    }
     const Metro metro(city);
     for (const MetroLine& line : metro.Lines()) {
         const NodeId depotNode{city.stations.at(line.stations.front()).node};
@@ -403,15 +413,6 @@ City GenerateCity(const CityParams& requested, Pcg32& random,
                                  .corner = corner});
         }
     }
-    // The metro's track, laid from the stations this city just placed: the
-    // guideway graph and one saved line per grid line, in `Metro`'s order.
-    // Generation and a growing town both lay the grid this way, so the track
-    // is saved state rather than something derived again at load (task N,
-    // step N2b); nothing reads it before step N5, and laying it draws no
-    // random numbers, so the simulation and the headless log do not move.
-    LaidNetwork laid = LayGridTracks(city);
-    city.guideway = std::move(laid.guideway);
-    city.lines = std::move(laid.lines);
     return city;
 }
 

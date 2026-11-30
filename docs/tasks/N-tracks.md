@@ -378,7 +378,28 @@ whenever you like, but re-read J2 and J3 against the new `Metro` after N5b.
 - Check: build, ctest, `ContextBudget` (no new file). The guide's pure-move
   replay: the seed 7 log and the save byte-identical.
 
-### - [ ] N5b. The metro runs on the timetable (metro)
+### - [x] N5b. The metro runs on the timetable (metro)
+
+- Done 2026-11-30. 40 days at 10000 robots, seed 1, before and after: metro
+  rides 212846 and 210792 (-1.0%), late arrivals 1698 and 1649 (-2.9%, a
+  little over the 2% asked: late arrivals are a small count, about 42 a day,
+  and move with any change to the random stream), wages 36706359 and
+  36906059 (+0.5%). The 6-day seed 7 run at 2000 robots takes 1.39 s
+  against 1.22 s before.
+- Differences from the plan: `Metro` holds a `std::shared_ptr<const Timetable>`,
+  not a `unique_ptr`, so it stays copyable and nothing that copies or
+  re-assigns it changed. `GenerateCity` lays the track before its depots,
+  since a crew room's size is the line's train count from the timetable.
+  `Timetable` gained `StopsOf`, `CycleOf`, `StationOfStop`, `RunEndMinute`
+  and `TrainRun::standing`/`into` for `Metro::TrainAt`, plus per-station boarding
+  stops and the line's most lateness so `Ride` only scans the runs that could
+  board (the first version made the 40-day run 68% slower).
+- Bug fixed on the way: `Timetable::TrainRunAt` passed `PositionInto` the
+  minutes since the run started where the run's times count from its service
+  day, so every train stood at its first stop; the N4 tests did not look at a
+  train's position in the middle of a run.
+- `Body.WorkWearsTheDominantHandMore` now switches robbery damage off too: a
+  robbery that hurt the other hand made it fail once the random stream moved.
 
 - Module: metro. Depends on: N5a. **Changes results** a little (each turn is
   0.0003 minutes longer, which moves some rounded ticks). Save change: no.

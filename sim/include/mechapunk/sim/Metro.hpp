@@ -2,6 +2,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <memory>
 #include <optional>
 #include <vector>
 
@@ -106,6 +107,12 @@ struct TrainState {
     double doors{};
 };
 
+class Timetable;
+
+// The metro as the city's saved guideway and lines run it: the timetable
+// (Timetable.hpp) says when every train is where, and `Metro` answers in
+// the shape the rest of the game uses: stations, lines and a train's place
+// along its street. A city whose guideway has not been laid has no lines.
 class Metro {
 public:
     explicit Metro(const City& city);
@@ -156,15 +163,22 @@ private:
     // arrival there before the depot.
     [[nodiscard]] std::optional<double> NextStopAt(std::uint32_t line, std::uint32_t train,
                                                    double after) const;
-    [[nodiscard]] std::optional<Leg> RideOnDay(std::uint32_t line,
-                                               std::size_t from, std::size_t to,
-                                               double readyAt, double day) const;
-    [[nodiscard]] std::optional<TrainState> TrainOnDay(std::uint32_t line,
-                                                       std::uint32_t train,
-                                                       double time,
-                                                       double day) const;
+    // Where a cycle move starts and ends along its line's street, in meters
+    // from the first station, and on which side of the street (-1 up track,
+    // +1 down track); a crossover runs between the two sides.
+    struct MoveFrame {
+        double from{}, to{}, sideFrom{}, sideTo{};
+        double lengthMm{};
+    };
 
     std::vector<MetroLine> lines_;
+    // Immutable, shared by the copies of a Metro.
+    std::shared_ptr<const Timetable> timetable_;
+    std::vector<std::vector<MoveFrame>> frames_;  // Per line, per cycle move.
+    // Per station: the lines that serve it, in line order, and its place on
+    // each of them (the same order).
+    std::vector<std::vector<std::uint32_t>> linesAt_;
+    std::vector<std::vector<std::uint32_t>> indexAt_;
     // Per station: its row line and column line, if any.
     std::vector<std::optional<std::uint32_t>> rowLine_;
     std::vector<std::optional<std::uint32_t>> columnLine_;

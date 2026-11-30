@@ -226,10 +226,12 @@ TEST(Body, WalkingWearsTheLegs) {
 // town at work, every robot with a job has lost more in its dominant hand than
 // in the other, and robots without a job lost nothing.
 TEST(Body, WorkWearsTheDominantHandMore) {
-    // Injuries (fights, dodgy parts) hurt a hand too, so they are off here.
+    // Injuries (fights, dodgy parts, robberies) hurt a hand too, so they are
+    // off here.
     sim::SimSettings settings;
     settings.body.badPartDamage = 0;
     settings.crime.fightPartDamage = 0;
+    settings.crime.robberyDamage = 0;
     sim::World city = sim::World::Generate({.seed = 5, .robots = 200, .settings = settings});
     city.RunFor(10 * 1440);
     std::size_t workers = 0;

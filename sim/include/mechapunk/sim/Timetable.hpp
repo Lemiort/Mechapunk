@@ -92,6 +92,11 @@ public:
         std::int64_t dayStart{};
         double starts{}, ends{};
         std::optional<Position> at{};
+        // The stop of the cycle the train stands at when `time` falls between
+        // its arrival and its departure there, else nothing; `into` is the
+        // minutes since its service day's start, as the run's times count.
+        std::optional<std::uint32_t> standing{};
+        double into{};
     };
 
     // The blocks a run is on and the interval of its service day it is on each
@@ -102,6 +107,24 @@ public:
         std::uint32_t block{};
         double enters{}, leaves{};
     };
+
+    // The stops and the cycle of a saved line, and which station each stop's
+    // platform belongs to (`kNoPlatform` at a reversal): what `Metro` reads to
+    // tell the view where a train is.
+    [[nodiscard]] const std::vector<LineStop>& StopsOf(std::uint32_t line) const {
+        return lines_.at(line).stops;
+    }
+    [[nodiscard]] const std::vector<TrackMove>& CycleOf(std::uint32_t line) const {
+        return lines_.at(line).cycle;
+    }
+    [[nodiscard]] std::uint32_t StationOfStop(std::uint32_t line, std::size_t stop) const {
+        return lines_.at(line).stationOfStop.at(stop);
+    }
+    // When a run ends, minutes from its service day's start: back at the
+    // cycle's first stop, which is when the same train's next run starts.
+    [[nodiscard]] double RunEndMinute(std::uint32_t line, std::uint32_t run) const {
+        return RunEnd(line, run);
+    }
 
     // How many lines the timetable runs: one per saved `TransitLine`, in the
     // order they are saved.
@@ -172,6 +195,13 @@ private:
         std::vector<std::uint32_t> stationOfStop;
         std::vector<Run> runs;
         bool loop{};  // A cycle with no reversal stop: a ride may run on.
+        // The most any run of the day arrives at a stop later than its profile
+        // says, from waiting for shared blocks: how far back `Ride` looks.
+        double maxLateMinutes{};
+        // Per station index: the stops of the cycle at it, and the latest of
+        // their profile arrivals - where `Ride` may board.
+        std::vector<std::vector<std::uint32_t>> stopsAtStation;
+        std::vector<double> latestOffsetAt;
     };
     // A leg's piece, measured along its segment rather than along the move, so
     // the blocks of that segment can be found: `from` and `to` are the segment's

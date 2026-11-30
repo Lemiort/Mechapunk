@@ -39,6 +39,27 @@ Timetable::Timetable(const Guideway& guideway, const std::vector<TransitLine>& l
     // blocks never reach across a day.
     for (std::uint32_t line = 0; line != lines_.size(); ++line) {
         PlaceLine(line);
+        auto& data = lines_[line];
+        for (std::uint32_t stop = 0; stop != data.stops.size(); ++stop) {
+            const std::uint32_t station = data.stationOfStop[stop];
+            if (station == kNoPlatform) {
+                continue;
+            }
+            if (station >= data.stopsAtStation.size()) {
+                data.stopsAtStation.resize(station + 1);
+                data.latestOffsetAt.resize(station + 1, 0.0);
+            }
+            data.stopsAtStation[station].push_back(stop);
+            data.latestOffsetAt[station] =
+                std::max(data.latestOffsetAt[station], data.profile.stops[stop].arrives);
+        }
+        for (const auto& run : data.runs) {
+            for (std::size_t stop = 0; stop != run.arrives.size(); ++stop) {
+                data.maxLateMinutes = std::max(
+                    data.maxLateMinutes,
+                    run.arrives[stop] - run.arrives.front() - data.profile.stops[stop].arrives);
+            }
+        }
     }
     held_.clear();
     held_.shrink_to_fit();
@@ -431,8 +452,21 @@ std::optional<Timetable::Boarding> Timetable::Ride(std::uint32_t line, std::uint
     const auto today = std::floor(readyAt / kDay) * kDay;
     // The service day that began yesterday may still run after midnight;
     // tomorrow's trains come if none of today's will take the rider.
+    // The stops of the cycle at the boarding station, the only ones a ride can
+    // start from.
+    if (fromStation >= data.stopsAtStation.size() || data.stopsAtStation[fromStation].empty()) {
+        return std::nullopt;
+    }
+    const auto& boardingStops = data.stopsAtStation[fromStation];
+    const double latestOffset = data.latestOffsetAt[fromStation];
     for (const double dayStart : {today - kDay, today, today + kDay}) {
-        for (std::size_t index = 0; index != data.runs.size(); ++index) {
+        // Runs are sorted by start, and none reaches a stop later than its
+        // profile plus the most any run waits: skip the ones that are long gone.
+        const double earliestStart =
+            readyAt - dayStart - latestOffset - data.maxLateMinutes - (2.0 * kSlack);
+        auto index = static_cast<std::size_t>(std::ranges::lower_bound(
+            data.runs, earliestStart, {}, [](const Run& run) { return run.arrives.front(); }) - data.runs.begin());
+        for (; index != data.runs.size(); ++index) {
             const auto& run = data.runs[index];
             if (run.arrives.front() >= kServiceEndMinute) {
                 continue;  // As today, no run of the day starts after service ends.
@@ -472,9 +506,8 @@ std::optional<Timetable::Boarding> Timetable::Ride(std::uint32_t line, std::uint
                 }
                 return std::nullopt;
             };
-            for (std::size_t from = 0; from != data.stops.size(); ++from) {
-                if (data.stationOfStop[from] != fromStation ||
-                    run.arrives[from] + dayStart + kSlack < readyAt) {
+            for (const std::size_t from : boardingStops) {
+                if (run.arrives[from] + dayStart + kSlack < readyAt) {
                     continue;  // The doors are not open at or after `readyAt`.
                 }
                 const auto where = alight(from);
@@ -520,7 +553,16 @@ std::optional<Timetable::TrainRun> Timetable::TrainRunAt(std::uint32_t line, std
                                         .dayStart = static_cast<std::int64_t>(dayStart),
                                         .starts = starts,
                                         .ends = ends,
-                                        .at = PositionInto(line, index, time - starts)};
+                                        // A run's times count from its day's start.
+                                        .at = PositionInto(line, index, time - dayStart),
+                                        .into = time - dayStart};
+            const auto& current = data.runs[index];
+            for (std::size_t stop = 0; stop != current.arrives.size(); ++stop) {
+                if (time - dayStart >= current.arrives[stop] && time - dayStart <= current.departs[stop]) {
+                    found->standing = static_cast<std::uint32_t>(stop);
+                    break;
+                }
+            }
         }
     }
     return found;
