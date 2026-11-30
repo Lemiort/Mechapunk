@@ -109,35 +109,75 @@ void TakeUpDepotTrack(City& city, std::uint32_t line) {
     EraseSegments(guideway, city.lines, erase);
 }
 
-void LayDepotTrack(City& city, std::uint32_t line) {
-    TransitLine& saved = city.lines.at(line);
+namespace {
+
+// Lays the depot track of `line` into `depot` in `guideway` and `lines`
+// (the city's own, or copies to try a plot), reading the rest of `city`.
+void Lay(const City& city, Guideway& guideway, std::vector<TransitLine>& lines, std::uint32_t line,
+         const Building& depot) {
+    TransitLine& saved = lines.at(line);
     saved.fromDepot.clear();
-    const Building* depot = saved.depot.IsValid() ? city.FindBuilding(saved.depot) : nullptr;
-    if (depot == nullptr || saved.cycle.empty()) {
+    if (saved.cycle.empty()) {
         return;
     }
-    Guideway& guideway = city.guideway;
     // The frame: the first station's middle, and the way its up track leaves.
-    const TrackSegment& first = guideway.segments.at(saved.cycle.front().segment);
-    const TrackPoint& start = guideway.nodes.at(first.from.node);
-    const TrackPoint& next = guideway.nodes.at(first.to.node);
-    const Step along{(next.x > start.x) - (next.x < start.x), (next.z > start.z) - (next.z < start.z)};
+    const std::uint32_t platformNode = guideway.segments.at(saved.cycle.front().segment).from.node;
+    const TrackPoint start = guideway.nodes.at(platformNode);
+    const TrackPoint next = guideway.nodes.at(guideway.segments.at(saved.cycle.front().segment).to.node);
+    Step along{(next.x > start.x) - (next.x < start.x), (next.z > start.z) - (next.z < start.z)};
     if ((along[0] != 0) == (along[1] != 0)) {
         return;  // The cycle does not leave the station along a street.
     }
-    const Step left{along[1], -along[0]};
+    Step left{along[1], -along[0]};
     const CityNode& station = city.nodes.at(city.stations.at(saved.stations.front()).node.value);
-    const double ox = station.x * 1000.0;
-    const double oz = station.z * 1000.0;
-    const std::int32_t deck = start.y;
+    double ox = station.x * 1000.0;
+    double oz = station.z * 1000.0;
+    std::int32_t deck = start.y;
+    // A line that turns may have its depot on another of its streets: then the
+    // frame is that street's, at the depot's intersection, along the line's
+    // outbound track there (the moves before its first reversal).
+    const CityNode& entrance = city.nodes.at(depot.entrance.value);
+    const auto acrossOf = [&](double x, double z) { return ((x - ox) * left[0]) + ((z - oz) * left[1]); };
+    const bool onFirstStreet = std::abs(acrossOf(entrance.x * 1000.0, entrance.z * 1000.0)) <= 100.0;
+    if (!onFirstStreet) {
+        bool found = false;
+        for (const TrackMove& move : saved.cycle) {
+            const TrackSegment& piece = guideway.segments[move.segment];
+            if (&move != saved.cycle.data() &&
+                std::ranges::any_of(saved.stops, [&](const LineStop& stop) {
+                    return stop.platform == kNoPlatform && stop.move < static_cast<std::uint32_t>(&move - saved.cycle.data());
+                })) {
+                break;  // Past the first reversal.
+            }
+            const TrackPoint& a = guideway.nodes[move.forward ? piece.from.node : piece.to.node];
+            const TrackPoint& b = guideway.nodes[move.forward ? piece.to.node : piece.from.node];
+            const Step d{(b.x > a.x) - (b.x < a.x), (b.z > a.z) - (b.z < a.z)};
+            if (piece.metersPerMinute == kCurveMetersPerMinute || (d[0] != 0) == (d[1] != 0)) {
+                continue;
+            }
+            const Step l{d[1], -d[0]};
+            const double offset = ((entrance.x * 1000.0 - a.x) * l[0]) + ((entrance.z * 1000.0 - a.z) * l[1]);
+            if (std::abs(offset - kTrackOffsetMm) <= 100.0) {
+                along = d;
+                left = l;
+                ox = entrance.x * 1000.0;
+                oz = entrance.z * 1000.0;
+                deck = a.y;
+                found = true;
+                break;
+            }
+        }
+        if (!found) {
+            return;  // The depot stands on none of the line's outbound streets.
+        }
+    }
     const auto point = [&](double meters, double across) {
         return TrackPoint{.x = static_cast<std::int32_t>(std::lround(ox + (along[0] * meters) + (left[0] * across))),
                           .y = deck,
                           .z = static_cast<std::int32_t>(std::lround(oz + (along[1] * meters) + (left[1] * across)))};
     };
     // Where the depot stands, in the frame.
-    const CityNode& entrance = city.nodes.at(depot->entrance.value);
-    const auto plot = PlotCenterMm(city, *depot);
+    const auto plot = PlotCenterMm(city, depot);
     const double corner = ((entrance.x * 1000.0 - ox) * along[0]) + ((entrance.z * 1000.0 - oz) * along[1]);
     const double offsetAlong = ((plot[0] - entrance.x * 1000.0) * along[0]) + ((plot[1] - entrance.z * 1000.0) * along[1]);
     const double offsetAcross = ((plot[0] - entrance.x * 1000.0) * left[0]) + ((plot[1] - entrance.z * 1000.0) * left[1]);
@@ -147,7 +187,7 @@ void LayDepotTrack(City& city, std::uint32_t line) {
     const double half = (along[0] != 0 ? kFootprintXMm : kFootprintZMm) * 0.5;
     const double lead = at + (alongSign * (half - kSidingInsetMm));
     const std::uint32_t trains = [&] {
-        const Timetable table(guideway, city.lines);
+        const Timetable table(guideway, lines);
         return std::max<std::uint32_t>(1, table.ProfileOf(line).trains);
     }();
     // The junction on the up track, and the up track's straight pieces through it.
@@ -195,11 +235,14 @@ void LayDepotTrack(City& city, std::uint32_t line) {
     if (!jointNode) {
         for (const std::uint32_t segment : upTrack) {
             if (onSegment(segment, joint)) {
-                jointNode = SplitSegment(guideway, city.lines, segment, joint);
+                jointNode = SplitSegment(guideway, lines, segment, joint);
                 upTrack.push_back(static_cast<std::uint32_t>(guideway.segments.size() - 1));  // Its second part.
                 break;
             }
         }
+    }
+    if (!jointNode && !onFirstStreet) {
+        return;
     }
     if (!jointNode) {
         // Past the end of the up track: on from its last node toward the joint.
@@ -226,11 +269,28 @@ void LayDepotTrack(City& city, std::uint32_t line) {
         extension.push_back(static_cast<std::uint32_t>(guideway.segments.size() - 1));
         upTrack.push_back(extension.back());
     }
-    // From the joint along the up track to the first platform: each step the
+    // From the joint back along the outbound moves of the cycle that reach it,
+    // to the first platform; or, past the end of the up track, each step the
     // piece from the current node that brings it nearer the station.
-    const std::uint32_t platformNode = first.from.node;
     std::vector<TrackMove> toPlatform;
-    for (std::uint32_t current = *jointNode; current != platformNode;) {
+    for (std::uint32_t move = 0; move < saved.cycle.size(); ++move) {
+        const TrackSegment& piece = guideway.segments[saved.cycle[move].segment];
+        if ((saved.cycle[move].forward ? piece.to.node : piece.from.node) == *jointNode) {
+            for (std::uint32_t back = move + 1; back-- > 0;) {
+                toPlatform.push_back(Reversed(saved.cycle[back]));
+            }
+            break;
+        }
+        if (std::ranges::any_of(saved.stops, [&](const LineStop& stop) {
+                return stop.platform == kNoPlatform && stop.move == move;
+            })) {
+            break;
+        }
+    }
+    if (toPlatform.empty() && !onFirstStreet) {
+        return;
+    }
+    for (std::uint32_t current = toPlatform.empty() ? *jointNode : platformNode; current != platformNode;) {
         const TrackPoint& here = guideway.nodes[current];
         const double m = ((here.x - ox) * along[0]) + ((here.z - oz) * along[1]);
         std::optional<TrackMove> step;
@@ -301,6 +361,32 @@ void LayDepotTrack(City& city, std::uint32_t line) {
         saved.fromDepot.push_back(std::move(way));
     }
     (void)extension;
+}
+
+}  // namespace
+
+void LayDepotTrack(City& city, std::uint32_t line) {
+    const TransitLine& saved = city.lines.at(line);
+    const Building* depot = saved.depot.IsValid() ? city.FindBuilding(saved.depot) : nullptr;
+    if (depot == nullptr) {
+        city.lines.at(line).fromDepot.clear();
+        return;
+    }
+    const Building copy = *depot;
+    Lay(city, city.guideway, city.lines, line, copy);
+}
+
+bool DepotTrackFits(const City& city, std::uint32_t line, NodeId node) {
+    Guideway guideway = city.guideway;
+    std::vector<TransitLine> lines = city.lines;
+    // A depot raised now: the newest building at its intersection.
+    EntityId newest;
+    for (const Building& building : city.buildings) {
+        newest = std::max(newest, building.id);
+    }
+    const Building depot{.id = EntityId{newest.value + 1}, .entrance = node, .floors = 1};
+    Lay(city, guideway, lines, line, depot);
+    return !lines.at(line).fromDepot.empty();
 }
 
 }  // namespace mechapunk::sim

@@ -3,11 +3,13 @@
 // by a switch, and each train's way out to the first platform.
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <cmath>
 #include <cstdint>
 
 #include "mechapunk/sim/Guideway.hpp"
 #include "mechapunk/sim/Metro.hpp"
+#include "mechapunk/sim/Settings.hpp"
 #include "mechapunk/sim/TrackLaying.hpp"
 #include "mechapunk/sim/World.hpp"
 
@@ -83,6 +85,52 @@ TEST(DepotTrack, TakingTheTrackUpLeavesTheLinesOwnTrack) {
         sim::TakeUpDepotTrack(city, line);
         sim::LayDepotTrack(city, line);
         EXPECT_EQ(city.guideway.segments.size(), laid) << "line " << line;
+    }
+}
+
+// In a town whose lines turn, a depot is raised only where its track can
+// join the line, and that track ends in its own building: every node of a
+// depot way off the line's street lies in its depot's footprint, in no other
+// building's (a play-test found a line's sidings in a block of flats, its
+// depot standing on a street the line had turned off).
+TEST(DepotTrack, ATownsDepotTrackEndsInItsOwnDepot) {
+    sim::World world = sim::World::Generate({.seed = 1, .robots = 30, .settings = sim::TownSettings()});
+    const auto done = [&] {
+        const sim::City& city = world.State().city;
+        return city.lines.size() >= 2 && std::ranges::all_of(city.lines, [](const sim::TransitLine& line) {
+                   return line.depot.IsValid();
+               });
+    };
+    for (int day = 1; day <= 300 && !done(); ++day) {
+        world.RunFor(sim::kMinutesPerDay);
+    }
+    ASSERT_TRUE(done()) << "the town raised no depot for its second line";
+    const sim::City& city = world.State().city;
+    for (std::uint32_t line = 0; line < city.lines.size(); ++line) {
+        const sim::TransitLine& saved = city.lines[line];
+        ASSERT_FALSE(saved.fromDepot.empty()) << "line " << line << " has a depot but no track to it";
+        for (const auto& way : saved.fromDepot) {
+            // The siding, its switch link, the lead: all on the roof.
+            for (std::size_t step = 0; step < 3; ++step) {
+                const sim::TrackSegment& piece = city.guideway.segments[way[step].segment];
+                for (const std::uint32_t node : {piece.from.node, piece.to.node}) {
+                    const sim::TrackPoint& point = city.guideway.nodes[node];
+                    for (const sim::Building& building : city.buildings) {
+                        const auto plot = sim::PlotCenterMm(city, building);
+                        const bool inside = std::abs(point.x - plot[0]) < 13000.0 && std::abs(point.z - plot[1]) < 11000.0;
+                        if (building.id == saved.depot) {
+                            // The shed runs on across the yard behind it; its
+                            // mouth, where a siding leaves its switch, is on the roof.
+                            if (step == 0 && node == piece.to.node) {
+                                EXPECT_TRUE(inside) << "line " << line << "'s siding starts outside its depot";
+                            }
+                        } else {
+                            EXPECT_FALSE(inside) << "line " << line << "'s depot track runs into " << building.name;
+                        }
+                    }
+                }
+            }
+        }
     }
 }
 

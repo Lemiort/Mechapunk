@@ -325,7 +325,11 @@ private:
     // A train's way from its parked place to the first platform, on the up track.
     [[nodiscard]] std::vector<glm::vec3> DepotWay(std::uint32_t line, std::uint32_t train) const;
     // A line's depot: on its building's roof, or beyond the city's edge.
-    void AddDepot(std::uint32_t index, const LineFrame& frame);
+    void AddDepot(std::uint32_t index, const LineFrame& lineFrame);
+    // For a line whose depot track the simulation laid: a frame on the depot's
+    // own street (its middle at the lead, across pointing out to the shed) and
+    // the depot measured in it, read off the laid track.
+    [[nodiscard]] std::optional<std::pair<LineFrame, Depot>> LaidDepot(std::uint32_t line) const;
     // The whole metro, lines and stations, as batches of its own: drawn again
     // whenever stations open, the grid grows or a depot is built.
     void DrawMetro();

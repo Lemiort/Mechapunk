@@ -143,6 +143,9 @@ struct TrackConnection {
 // moves each train takes out of the shed (`fromDepot`). Nothing when the line
 // has no depot or its up track does not run past the depot's street.
 void LayDepotTrack(City& city, std::uint32_t line);
+// Whether a depot raised now at `node` (its newest building) would get depot
+// track: its plot lies beside the line's up track, near enough to join it.
+[[nodiscard]] bool DepotTrackFits(const City& city, std::uint32_t line, NodeId node);
 // Takes a line's depot track up again (before its ends are laid anew).
 void TakeUpDepotTrack(City& city, std::uint32_t line);
 

@@ -70,7 +70,8 @@ void World::ReviewMetroAuthority() {
         for (auto plot = state_.city.lots.begin(); plot != state_.city.lots.end(); ++plot) {
             // A node id is its position in City::nodes (Ids.hpp).
             const CityNode& at = state_.city.nodes[plot->node.value];
-            if (!OnLineStreet(state_.city, static_cast<std::uint32_t>(line), plot->node)) {
+            if (!OnLineStreet(state_.city, static_cast<std::uint32_t>(line), plot->node) ||
+                !DepotTrackFits(state_.city, static_cast<std::uint32_t>(line), plot->node)) {
                 continue;
             }
             const std::int64_t distance = std::abs(static_cast<std::int64_t>(at.x) - first.x) +

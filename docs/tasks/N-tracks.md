@@ -747,6 +747,13 @@ whenever you like, but re-read J2 and J3 against the new `Metro` after N5b.
   track comes in by (`ArrivesFrom`). With that, every station in four
   300-day towns (seeds 1-4) is served, every line has depot track, and no
   crossings are recorded.
+- Play-test fix (2026-11-30): a turning line's depot could stand on a street
+  the line had turned off (`OnLineStreet` takes an end station's whole
+  street), and its track was laid as if on the first station's street, into
+  a neighbour's building. Now the depot is raised only where
+  `DepotTrackFits` (a dry run of the laying on copies), and the track is laid
+  in the frame of the street the depot stands on, joining the line's
+  outbound track there; the view draws the shed in that frame (`LaidDepot`).
 - Tests: `DepotTrack.*` (every generated line leaves its depot by track,
   ways end at the first platform; a leaving train is on the depot way;
   taking the track up and laying it again changes nothing).

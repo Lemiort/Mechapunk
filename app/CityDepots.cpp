@@ -16,6 +16,7 @@
 #include <cstdint>
 #include <numbers>
 #include <optional>
+#include <utility>
 #include <vector>
 #include <glm/geometric.hpp>
 
@@ -160,7 +161,42 @@ std::vector<vec3> CityView::DepotWay(std::uint32_t line, std::uint32_t train) co
     return way;
 }
 
-void CityView::AddDepot(std::uint32_t index, const LineFrame& frame) {
+std::optional<std::pair<CityView::LineFrame, CityView::Depot>> CityView::LaidDepot(std::uint32_t line) const {
+    if (line >= city_.lines.size() || city_.lines[line].fromDepot.empty() || line >= depots_.size() ||
+        !depots_[line]) {
+        return std::nullopt;
+    }
+    const sim::Guideway& guideway = city_.guideway;
+    const auto at = [&](std::uint32_t node) {
+        const sim::TrackPoint& point = guideway.nodes.at(node);
+        return vec3{static_cast<float>(point.x), static_cast<float>(point.y), static_cast<float>(point.z)} *
+               (kS / 1000.0F);
+    };
+    const auto flat = [](vec3 v) { return vec3{v.x, 0.0F, v.z}; };
+    const auto& ways = city_.lines[line].fromDepot;
+    const sim::TrackSegment& siding = guideway.segments.at(ways.front().at(0).segment);
+    const sim::TrackSegment& lead = guideway.segments.at(ways.front().at(2).segment);
+    const sim::TrackSegment& curve = guideway.segments.at(ways.front().at(3).segment);
+    const vec3 across = glm::normalize(flat(at(siding.from.node) - at(siding.to.node)));
+    vec3 along = flat(at(lead.to.node) - at(curve.to.node));
+    along = glm::normalize(along - (across * glm::dot(along, across)));
+    const vec3 throat = at(lead.from.node);
+    LineFrame frame{.origin = throat - (across * (kThroatFrom * kS)), .along = along, .across = across};
+    Depot depot{.building = depots_[line]->building, .alongSign = 1.0F, .acrossSign = 1.0F, .lead = 0.0F};
+    for (const auto& way : ways) {
+        const vec3 end = at(guideway.segments.at(way.at(0).segment).from.node);
+        depot.sidings.push_back(glm::dot(end - frame.origin, along) / kS);
+    }
+    return std::pair{frame, depot};
+}
+
+void CityView::AddDepot(std::uint32_t index, const LineFrame& lineFrame) {
+    // Track the simulation laid (task N, step N8b) is drawn with the rest of
+    // the guideway; only the deck under the throat and the shed are left here,
+    // where that track leads.
+    const auto fromTrack = LaidDepot(index);
+    const bool laid = fromTrack.has_value();
+    const LineFrame frame = laid ? fromTrack->first : lineFrame;
     const sim::MetroLine& line = metro_.Lines().at(index);
     const float deck = kDeckThickness * kS;
     const float height = frame.origin.y;
@@ -210,13 +246,10 @@ void CityView::AddDepot(std::uint32_t index, const LineFrame& frame) {
 
     // On the roof. The up track ends at its tail like the down track, or runs
     // on beyond either tail to the curve.
-    const Depot& depot = *depots_[index];
+    const Depot& depot = laid ? fromTrack->second : *depots_[index];
     const float out = depot.acrossSign;
     const float junction = DepotJunction(depot);
     const float length = static_cast<float>(line.meters.back());
-    // Track the simulation laid (task N, step N8b) is drawn with the rest of
-    // the guideway; only the deck under the throat and the shed are left here.
-    const bool laid = index < city_.lines.size() && !city_.lines[index].fromDepot.empty();
     const auto extend = [&](float from, float to, float end, float facing) {
         AddTrackSlab(frame, from, to, -kDeckHalf, kDeckHalf, height - deck, height, kTrackSteel);
         AddRails(frame, from, to, -kTrackOffset);
