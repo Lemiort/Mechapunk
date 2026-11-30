@@ -1,6 +1,6 @@
 # Task N: tracks (a guideway graph for the metro)
 
-Status: planned on 2026-11-29, nothing done. Save version 51, game 0.51.0.
+Status: planned on 2026-11-29; N0-N9 done on 2026-11-29/30 (save version 55, game 0.55.0) except N8b, split off for a reason given there.
 Steps that change saved state take the next free save version (52 first) and
 raise `kOldestSupportedSaveVersion` with it (no migrations, as in task L).
 Two steps with a save change never run at the same time (guide, 1.7). Settings
