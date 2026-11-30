@@ -32,6 +32,12 @@ Step RightOf(Step d) { return {-d[1], d[0]}; }
 
 Step Opposite(Step d) { return {-d[0], -d[1]}; }
 
+// A section's deck follows its direction: east-west track on level 0 (8 m),
+// north-south track on level 1 (14 m), as generation lays rows and columns. So
+// two tracks that cross at right angles always pass one over the other, and a
+// line that turns climbs or drops between the two on the curve.
+std::int32_t DeckOf(Step along) { return kLevelDeckMm[along[0] != 0 ? 0 : 1]; }
+
 Step StepOf(const City& city, NodeId from, NodeId to) {
     const CityNode& a = city.nodes.at(from.value);
     const CityNode& b = city.nodes.at(to.value);
@@ -48,7 +54,6 @@ constexpr double kSampleMm = 2000.0;
 // Laying into one city's guideway at one level.
 struct Layer {
     City& city;
-    std::int32_t y{};
 
     Guideway& guideway() { return city.guideway; }
 
@@ -57,7 +62,7 @@ struct Layer {
         const CityNode& at = city.nodes.at(node.value);
         const Step right = RightOf(along);
         return {.x = (at.x * 1000) + (along[0] * alongMm) + (right[0] * acrossMm),
-                .y = y,
+                .y = DeckOf(along),
                 .z = (at.z * 1000) + (along[1] * alongMm) + (right[1] * acrossMm)};
     }
     std::uint32_t Node(TrackPoint point) {
@@ -244,7 +249,7 @@ void EraseSegments(Guideway& guideway, std::vector<TransitLine>& lines,
 void ExtendLine(City& city, std::uint32_t line, bool atEnd, const std::vector<NodeId>& path,
                 std::uint32_t station) {
     TransitLine& saved = city.lines.at(line);
-    Layer layer{.city = city, .y = kLevelDeckMm.at(saved.level)};
+    Layer layer{.city = city};
     Guideway& guideway = city.guideway;
     const auto firstNew = static_cast<std::uint32_t>(guideway.segments.size());
     const Step outward = StepOf(city, path[path.size() - 2], path.back());
@@ -389,8 +394,8 @@ void ExtendLine(City& city, std::uint32_t line, bool atEnd, const std::vector<No
 }
 
 std::uint32_t OpenLine(City& city, const std::vector<NodeId>& path, std::uint32_t firstStation,
-                       std::uint32_t lastStation, std::uint8_t level) {
-    Layer layer{.city = city, .y = kLevelDeckMm.at(level)};
+                       std::uint32_t lastStation) {
+    Layer layer{.city = city};
     Guideway& guideway = city.guideway;
     const auto firstNew = static_cast<std::uint32_t>(guideway.segments.size());
     const Step first = StepOf(city, path[0], path[1]);
@@ -401,7 +406,10 @@ std::uint32_t OpenLine(City& city, const std::vector<NodeId>& path, std::uint32_
     const auto far = layer.Tail(path.back(), last, lastUp, lastDown);
     auto [down, firstDown] = layer.Track(Reversed(path), lastDown, std::nullopt);
     const auto near = layer.Tail(path.front(), Opposite(first), firstDown, firstUp);
-    TransitLine line{.stations = {firstStation, lastStation}, .level = level};
+    // A line's level is its first section's; a turned line changes level on
+    // its curves.
+    TransitLine line{.stations = {firstStation, lastStation},
+                     .level = static_cast<std::uint8_t>(first[0] != 0 ? 0 : 1)};
     line.stops.push_back(PlatformStop(guideway, firstStation, 0, up.front(), true));
     line.cycle = Moves(up);
     line.stops.push_back(PlatformStop(guideway, lastStation, static_cast<std::uint32_t>(line.cycle.size()) - 1,

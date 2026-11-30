@@ -182,7 +182,7 @@ std::optional<TrackConnection> PlanConnection(const City& city, std::uint32_t st
             const std::uint32_t end = atEnd ? each.stations.back() : each.stations.front();
             const std::uint32_t before = atEnd ? each.stations[each.stations.size() - 2] : each.stations[1];
             auto path = PlanTrackPath(city, city.stations[end].node, city.stations[before].node, node,
-                                      each.level, false);
+                                      false);
             if (path.size() >= 2 && (!best || meters(path) < bestMeters)) {
                 bestMeters = meters(path);
                 best = TrackConnection{.extend = true, .line = line, .atEnd = atEnd, .path = std::move(path)};
@@ -192,25 +192,19 @@ std::optional<TrackConnection> PlanConnection(const City& city, std::uint32_t st
     if (best) {
         return best;
     }
-    // A new line from the nearest other station by street, on level 0 if it
-    // can be laid there, else on level 1; the first two stations of a town
-    // open a line between them.
-    for (const std::uint8_t level : {std::uint8_t{0}, std::uint8_t{1}}) {
-        for (std::uint32_t other = 0; other < city.stations.size(); ++other) {
-            if (other == station) {
-                continue;
-            }
-            auto path = PlanTrackPath(city, city.stations[other].node, NodeId{UINT32_MAX}, node, level, false);
-            if (path.size() >= 2 && (!best || meters(path) < bestMeters)) {
-                bestMeters = meters(path);
-                best = TrackConnection{.extend = false, .level = level, .from = other, .path = std::move(path)};
-            }
+    // A new line from the nearest other station by street; the first two
+    // stations of a town open a line between them.
+    for (std::uint32_t other = 0; other < city.stations.size(); ++other) {
+        if (other == station) {
+            continue;
         }
-        if (best) {
-            return best;
+        auto path = PlanTrackPath(city, city.stations[other].node, NodeId{UINT32_MAX}, node, false);
+        if (path.size() >= 2 && (!best || meters(path) < bestMeters)) {
+            bestMeters = meters(path);
+            best = TrackConnection{.extend = false, .from = other, .path = std::move(path)};
         }
     }
-    return std::nullopt;  // No way there yet.
+    return best;  // Nothing when there is no way there yet.
 }
 
 bool World::ConnectStation(std::uint32_t station) {
@@ -234,7 +228,7 @@ bool World::ConnectStation(std::uint32_t station) {
     if (plan->extend) {
         ExtendLine(city, plan->line, plan->atEnd, plan->path, station);
     } else {
-        OpenLine(city, plan->path, plan->from, station, plan->level);
+        OpenLine(city, plan->path, plan->from, station);
     }
     return true;
 }

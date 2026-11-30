@@ -610,6 +610,17 @@ whenever you like, but re-read J2 and J3 against the new `Metro` after N5b.
 - Check: build, ctest, `ContextBudget` (split `TrackLaying.cpp` by topic if it
   passes 10k tokens: grid laying, paths, extension).
 
+- Changed 2026-11-30 at the user's request: a section's level follows its
+  direction, east-west track on level 0 (8 m) and north-south on level 1
+  (14 m), as generation already lays rows and columns; a line that turns
+  climbs or drops 6 m on its 15 m curve (steep, about 25%: a ramp over a
+  longer approach would reach into the platform a block from the corner).
+  Two tracks at right angles never meet on one level, so `PlanTrackPath` lost
+  its `level` and its flat-crossing rule, and `OpenLine` its `level`. The
+  300-day town still records 43 crossings: lines that serve one station in
+  the same direction lay their own track side by side there (N7d), and a
+  tail is not yet checked against other track.
+
 ### - [ ] N7d. Lines share track: a branch off another line's trunk (track-extension)
 
 - Module: track-extension. Depends on: N7b. Save change: no. Added on

@@ -1,9 +1,10 @@
 // N7a (task N): where new track runs over the streets. A growing town lays
 // track from a line's end along its streets to a new station, or between two
 // stations for a new line; this finds the street nodes it runs over. The
-// track already laid is read from the guideway: a straight segment of a level
-// runs over the street blocks (edges) whose two nodes lie beside it, within
-// `kTrackOffsetMm` and 2 m of its line.
+// track already laid is read from the guideway: a straight segment runs over
+// the street blocks (edges) whose two nodes lie beside it, within
+// `kTrackOffsetMm` and 2 m of its line. East-west track stands on level 0 and
+// north-south track on level 1, so no two tracks ever cross on one level.
 
 #include <algorithm>
 #include <cmath>
@@ -30,12 +31,6 @@ constexpr double kBesideMm = static_cast<double>(kTrackOffsetMm) + 2000.0;
 // of almost the same length.
 constexpr std::uint32_t kTurnMeters = 200;
 
-// The level a segment's deck stands on: the nearest of `kLevelDeckMm`.
-std::uint8_t LevelOf(const Guideway& guideway, const TrackSegment& segment) {
-    const std::int32_t y = guideway.nodes.at(segment.from.node).y;
-    return std::abs(y - kLevelDeckMm[0]) <= std::abs(y - kLevelDeckMm[1]) ? 0 : 1;
-}
-
 // Whether a street node lies under a segment: beside its line and within it.
 bool Under(const TrackPoint& a, const TrackPoint& b, const CityNode& node) {
     const double ax = a.x, az = a.z;
@@ -57,13 +52,15 @@ bool Under(const TrackPoint& a, const TrackPoint& b, const CityNode& node) {
     return across <= kBesideMm;
 }
 
-// The street blocks (edge indices) that carry track of `level`.
-std::vector<bool> BlocksWithTrack(const City& city, std::uint8_t level) {
+// The street blocks (edge indices) that carry track along them: a straight
+// segment beside both their nodes. Track across a block runs on the other
+// level and is no part of it.
+std::vector<bool> BlocksWithTrack(const City& city) {
     std::vector<bool> carries(city.edges.size(), false);
     const Guideway& guideway = city.guideway;
     for (const TrackSegment& segment : guideway.segments) {
-        if (LevelOf(guideway, segment) != level) {
-            continue;
+        if (segment.metersPerMinute == kCurveMetersPerMinute) {
+            continue;  // A curve rounds a corner: it runs along no block.
         }
         const TrackPoint& a = guideway.nodes.at(segment.from.node);
         const TrackPoint& b = guideway.nodes.at(segment.to.node);
@@ -80,7 +77,7 @@ std::vector<bool> BlocksWithTrack(const City& city, std::uint8_t level) {
 }  // namespace
 
 std::vector<NodeId> PlanTrackPath(const City& city, NodeId from, NodeId before, NodeId to,
-                                  std::uint8_t level, bool shareTrack) {
+                                  bool shareTrack) {
     const std::size_t count = city.nodes.size();
     if (from.value >= count || to.value >= count) {
         return {};
@@ -97,7 +94,7 @@ std::vector<NodeId> PlanTrackPath(const City& city, NodeId from, NodeId before, 
     for (auto& around : next) {
         std::ranges::sort(around);
     }
-    const std::vector<bool> carries = BlocksWithTrack(city, level);
+    const std::vector<bool> carries = BlocksWithTrack(city);
     std::vector<bool> station(count, false);
     for (const Station& each : city.stations) {
         station.at(each.node.value) = true;
@@ -106,16 +103,6 @@ std::vector<NodeId> PlanTrackPath(const City& city, NodeId from, NodeId before, 
         const CityNode& p = city.nodes[a];
         const CityNode& q = city.nodes[b];
         return std::pair{(q.x > p.x) - (q.x < p.x), (q.z > p.z) - (q.z < p.z)};
-    };
-    // Whether this level's track crosses `node` on blocks other than the two
-    // a straight way through it uses.
-    const auto crossedAt = [&](std::uint32_t node, std::uint32_t inEdge, std::uint32_t outEdge) {
-        for (const auto& [other, edge] : next[node]) {
-            if (edge != inEdge && edge != outEdge && carries[edge]) {
-                return true;
-            }
-        }
-        return false;
     };
     // Dijkstra over (node, the node it came from); `count` stands for none.
     const auto none = static_cast<std::uint32_t>(count);
@@ -139,15 +126,6 @@ std::vector<NodeId> PlanTrackPath(const City& city, NodeId from, NodeId before, 
             reached = here;
             break;
         }
-        // The block it came over, to tell a straight way from a turn.
-        std::optional<std::uint32_t> inEdge;
-        if (previous != none) {
-            for (const auto& [other, edge] : next[node]) {
-                if (other == previous) {
-                    inEdge = edge;
-                }
-            }
-        }
         for (const auto& [onward, edge] : next[node]) {
             if (onward == previous) {
                 continue;  // No turning back.
@@ -162,14 +140,6 @@ std::vector<NodeId> PlanTrackPath(const City& city, NodeId from, NodeId before, 
                 }
                 if (turns && station[node]) {
                     continue;  // Track never turns at a station.
-                }
-                // A flat crossing: straight on across this level's track,
-                // which runs on the node's other blocks. Turning onto that
-                // track instead is a junction, and allowed. (The path's own
-                // blocks may carry track already - a line's tail runs on past
-                // its end station - so they do not make a crossing a junction.)
-                if (!turns && inEdge && crossedAt(node, *inEdge, edge)) {
-                    continue;
                 }
             }
             // Without sharing, track of this level keeps the path off its

@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <array>
 #include <cstdint>
+#include <cstdlib>
 #include <optional>
 #include <vector>
 
@@ -70,12 +71,12 @@ std::uint32_t Turns(const sim::City& city, const std::vector<sim::NodeId>& path)
 // The first street node, by id, a path from `from` (away from `before`) to
 // it turns at least once to reach, at a node with no station.
 std::optional<std::vector<sim::NodeId>> TurningPath(const sim::City& city, sim::NodeId from,
-                                                    sim::NodeId before, std::uint8_t level) {
+                                                    sim::NodeId before) {
     for (const sim::CityNode& node : city.nodes) {
         if (HasStation(city, node.id)) {
             continue;
         }
-        const auto path = sim::PlanTrackPath(city, from, before, node.id, level);
+        const auto path = sim::PlanTrackPath(city, from, before, node.id);
         if (path.size() >= 3 && Turns(city, path) >= 1) {
             return path;
         }
@@ -112,13 +113,27 @@ TEST(TrackExtension, ALineExtendedRoundACornerAtItsEndRuns) {
     const sim::TransitLine& line = city.lines.front();
     const std::uint32_t last = line.stations.back();
     const std::uint32_t before = line.stations[line.stations.size() - 2];
-    const auto path = TurningPath(city, city.stations[last].node, city.stations[before].node, line.level);
+    const auto path = TurningPath(city, city.stations[last].node, city.stations[before].node);
     ASSERT_TRUE(path.has_value());
     city.stations.push_back({.node = path->back(), .name = "New"});
     const auto station = static_cast<std::uint32_t>(city.stations.size() - 1);
     sim::ExtendLine(city, 0, true, *path, station);
     EXPECT_EQ(city.lines.front().stations.back(), station);
     EXPECT_TRUE(HasCurves(city.guideway)) << "a laid curve runs at the curve speed";
+    // East-west track on level 0, north-south on level 1, climbing on the curves.
+    for (const sim::TrackSegment& segment : city.guideway.segments) {
+        const sim::TrackPoint& a = city.guideway.nodes[segment.from.node];
+        const sim::TrackPoint& b = city.guideway.nodes[segment.to.node];
+        if (segment.metersPerMinute == sim::kCurveMetersPerMinute) {
+            EXPECT_NE(a.y, b.y) << "a curve turns from one level to the other";
+        } else if (std::abs(b.x - a.x) > std::abs(b.z - a.z) * 4) {
+            EXPECT_EQ(a.y, sim::kLevelDeckMm[0]);
+            EXPECT_EQ(b.y, sim::kLevelDeckMm[0]);
+        } else if (std::abs(b.z - a.z) > std::abs(b.x - a.x) * 4) {
+            EXPECT_EQ(a.y, sim::kLevelDeckMm[1]);
+            EXPECT_EQ(b.y, sim::kLevelDeckMm[1]);
+        }
+    }
     ExpectRuns(city, 0, city.lines.front().stations.front(), station);
 }
 
@@ -127,7 +142,7 @@ TEST(TrackExtension, ALineExtendedAtItsStartRuns) {
     const sim::TransitLine& line = city.lines.front();
     const std::uint32_t first = line.stations.front();
     const std::uint32_t second = line.stations[1];
-    const auto path = TurningPath(city, city.stations[first].node, city.stations[second].node, line.level);
+    const auto path = TurningPath(city, city.stations[first].node, city.stations[second].node);
     ASSERT_TRUE(path.has_value());
     city.stations.push_back({.node = path->back(), .name = "New"});
     const auto station = static_cast<std::uint32_t>(city.stations.size() - 1);
@@ -146,7 +161,7 @@ TEST(TrackExtension, ANewLineOpensBetweenTwoStations) {
         if (HasStation(city, node.id)) {
             continue;
         }
-        path = TurningPath(city, node.id, sim::NodeId{UINT32_MAX}, level);
+        path = TurningPath(city, node.id, sim::NodeId{UINT32_MAX});
         if (path) {
             break;
         }
@@ -156,7 +171,7 @@ TEST(TrackExtension, ANewLineOpensBetweenTwoStations) {
     city.stations.push_back({.node = path->back(), .name = "B"});
     const auto a = static_cast<std::uint32_t>(city.stations.size() - 2);
     const auto b = static_cast<std::uint32_t>(city.stations.size() - 1);
-    const std::uint32_t line = sim::OpenLine(city, *path, a, b, level);
+    const std::uint32_t line = sim::OpenLine(city, *path, a, b);
     ExpectRuns(city, line, a, b);
 }
 

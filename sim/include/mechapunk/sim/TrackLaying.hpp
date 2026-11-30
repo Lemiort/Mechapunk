@@ -48,20 +48,20 @@ struct LaidNetwork {
     std::vector<TransitLine> lines;
 };
 
-// The street nodes a new stretch of track at `level` runs over, from `from` (a
-// line's end station, or a new line's first) to `to`: leaving `from` away
-// from `before` (the station before it on the line; an invalid id for a new
-// line), by the shortest way in meters plus 200 for each turn, ties by node
-// id. It never turns back, turns only at a node with no station, and never
-// runs straight across track of its own level that crosses its way at a node
-// (a flat crossing) unless that track runs on its own blocks there (a
-// junction). Track of the other level is no obstacle: it runs above or below.
-// Both ends are included; empty when no path exists (task N, step N7a).
-// With `shareTrack` false it keeps off every block that carries track of its
-// level, but the first one from `from` when `before` is given: a line's own
-// tail runs over that block, and is taken up when the line is laid on.
+// The street nodes a new stretch of track runs over, from `from` (a line's
+// end station, or a new line's first) to `to`: leaving `from` away from
+// `before` (the station before it on the line; an invalid id for a new line),
+// by the shortest way in meters plus 200 for each turn, ties by node id. It
+// never turns back and turns only at a node with no station. Track crossing
+// its way is no obstacle: east-west track runs on level 0 and north-south
+// track on level 1, so crossing tracks pass one over the other. Both ends are
+// included; empty when no path exists (task N, step N7a).
+// With `shareTrack` false it keeps off every block that already carries
+// track along it, but the first one from `from` when `before` is given: a
+// line's own tail runs over that block, and is taken up when the line is
+// laid on.
 [[nodiscard]] std::vector<NodeId> PlanTrackPath(const City& city, NodeId from, NodeId before,
-                                                NodeId to, std::uint8_t level, bool shareTrack = true);
+                                                NodeId to, bool shareTrack = true);
 
 // N7b: laying track for a growing town, on streets that carry no track of
 // the line's level (a shared trunk with a junction is step N7d).
@@ -75,9 +75,10 @@ void ExtendLine(City& city, std::uint32_t line, bool atEnd, const std::vector<No
                 std::uint32_t station);
 
 // A new line between two stations along `path` (from the first station's
-// node to the last's) at `level`, both tails included; its index.
+// node to the last's), both tails included; its index. Track runs east-west
+// on level 0 and north-south on level 1, climbing on the curves between.
 std::uint32_t OpenLine(City& city, const std::vector<NodeId>& path, std::uint32_t firstStation,
-                       std::uint32_t lastStation, std::uint8_t level);
+                       std::uint32_t lastStation);
 
 // Removes these segments (any order) from the guideway, and every node no
 // segment uses any more, renumbering what is left everywhere: segment ends,
@@ -93,8 +94,7 @@ struct TrackConnection {
     bool extend{};
     std::uint32_t line{};  // extend: the line, and which of its ends.
     bool atEnd{};
-    std::uint8_t level{};  // a new line: its level and its first station.
-    std::uint32_t from{};
+    std::uint32_t from{};  // a new line: its first station.
     std::vector<NodeId> path;
 };
 [[nodiscard]] std::optional<TrackConnection> PlanConnection(const City& city, std::uint32_t station);
