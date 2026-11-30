@@ -289,3 +289,18 @@ TEST(Metro, ARideNamesThePlatformsItUses) {
         }
     }
 }
+
+// The driver walks from the front to the back of the train while it stands
+// reversing, measured along the way the train is posed: the cab is at the
+// front while it runs, and reaches the back as the train leaves the reversal
+// (where its next move runs the other way, so that back is the new front).
+TEST(Metro, TheCabWalksToTheBackWhileTheTrainReverses) {
+    const sim::Metro metro(City().State().city);
+    const sim::MetroLine& line = metro.Lines().front();
+    double lowest = 1.0;
+    for (double time = kNoon; time < kNoon + line.roundTripMinutes; time += 0.01) {
+        const sim::TrainState state = metro.TrainAt(0, 0, time);
+        lowest = std::min(lowest, state.cabAhead);
+    }
+    EXPECT_LT(lowest, -0.9) << "the driver never reached the back";
+}

@@ -105,6 +105,13 @@ void CityView::AddGuideway() {
     }
 }
 
+vec3 CityView::TrainPose::EndPoint(double cabAhead, float meters, float unitsPerMeter) const {
+    const float beyond = (meters - kCarOffsets.back()) * unitsPerMeter;
+    const vec3 front = cars[1].position + (cars[1].forward * beyond);
+    const vec3 back = cars[0].position - (cars[0].forward * beyond);
+    return glm::mix(back, front, static_cast<float>((std::clamp(cabAhead, -1.0, 1.0) + 1.0) * 0.5));
+}
+
 CityView::CarPose CityView::CarOnCycle(const sim::TrainState& train, float offsetMeters) const {
     const sim::TrackPose pose =
         sim::PoseOnCycle(city_.guideway, city_.lines.at(train.line).cycle, train.move, train.alongMm,

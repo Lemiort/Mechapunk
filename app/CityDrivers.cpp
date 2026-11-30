@@ -165,9 +165,9 @@ bool CityView::DriverAway(const RobotFrame& robot, double renderTick) const {
 vec3 CityView::CabOf(std::uint32_t line, const sim::TrainState& state) const {
     // Standing at the driving end, which moves to the other end while the
     // train reverses: the driver walks through it.
+    (void)line;
     const TrainPose pose = TrainPoseOf(state);
-    return pose.position + (FrameOf(line).along * (static_cast<float>(state.cab) * kCabMeters * kS)) +
-           vec3{0.0F, kCarFloorMeters * kS, 0.0F};
+    return pose.EndPoint(state.cabAhead, kCabMeters, kS) + vec3{0.0F, kCarFloorMeters * kS, 0.0F};
 }
 
 std::optional<CityView::Placement> CityView::DriverPlacement(const RobotFrame& robot,
@@ -238,7 +238,7 @@ std::optional<CityView::Placement> CityView::DriverPlacement(const RobotFrame& r
         // Driving: in the cab for every round trip until the handover.
         const sim::TrainState state = metro_.TrainAt(plan->line, run.train, renderTick);
         return Placement{.position = CabOf(plan->line, state),
-                         .direction = TrainPoseOf(state).forward,
+                         .direction = TrainPoseOf(state).forward * (state.cabAhead >= 0.0 ? 1.0F : -1.0F),
                          .building = {},
                          .aboard = true,
                          .riding = true};

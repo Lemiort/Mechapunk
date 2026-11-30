@@ -250,6 +250,7 @@ TrainState Metro::TrainAt(std::uint32_t line, std::uint32_t train, double time) 
                 state.side += (onward.sideTo - state.side) * cross;
                 state.towardEnd = since < half ? outward > 0.0 : outward < 0.0;
                 state.cab = outward * (1.0 - (2.0 * since / kReverseMinutes));
+                state.cabAhead = std::clamp(1.0 - (2.0 * since / kReverseMinutes), -1.0, 1.0);
             }
         }
         return state;

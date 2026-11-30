@@ -296,14 +296,18 @@ void CityView::SubmitTrains(RenderQueue& queue, double renderTick) {
         // Headlights at the driving end and tail lights at the other, out of
         // the depot; a train reversing in a tail track changes them over.
         if (state.phase != sim::TrainState::Phase::InDepot) {
-            const vec3 ahead =
-                running ? frame.along * (state.cab >= 0.0 ? 1.0F : -1.0F) : train.forward;
+            // On the end cars themselves, so they follow a ramp or a curve.
+            const bool frontDrives = state.cabAhead >= 0.0;
+            const CarPose& head = train.cars.at(frontDrives ? 1 : 0);
+            const CarPose& tail = train.cars.at(frontDrives ? 0 : 1);
+            const vec3 ahead = frontDrives ? head.forward : -head.forward;
+            const vec3 behind = frontDrives ? tail.forward : -tail.forward;
             const float aheadYaw = glm::degrees(std::atan2(ahead.x, ahead.z));
-            const vec3 end = ahead * ((kCarOffsets.back() + kCarEndMeters) * kS);
-            SubmitModel(queue, Prop(PropKind::TrainHeadlights), train.position + end, aheadYaw,
-                        0.0F, vec3(1.0F), kS);
-            SubmitModel(queue, Prop(PropKind::TrainTailLights), train.position - end, aheadYaw,
-                        0.0F, vec3(1.0F), kS);
+            const float behindYaw = glm::degrees(std::atan2(behind.x, behind.z));
+            SubmitModel(queue, Prop(PropKind::TrainHeadlights),
+                        head.position + (ahead * (kCarEndMeters * kS)), aheadYaw, 0.0F, vec3(1.0F), kS);
+            SubmitModel(queue, Prop(PropKind::TrainTailLights),
+                        tail.position - (behind * (kCarEndMeters * kS)), behindYaw, 0.0F, vec3(1.0F), kS);
         }
     }
 }

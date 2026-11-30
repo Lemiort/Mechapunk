@@ -109,6 +109,11 @@ struct TrainState {
     // and how far along it in millimetres (Guideway.hpp's PoseAt).
     std::uint32_t move{};
     double alongMm{};
+    // The driving end along the way the train is posed (its move's direction
+    // of travel): +1 at the front, -1 at the back. It slides from front to
+    // back while the train stands reversing, so the cab and the lights move
+    // with the driver through the train.
+    double cabAhead{1.0};
     // Running and standing at a platform: how far its doors are open, from 0
     // (shut) to 1. They slide open over kDoorMinutes after it stops and shut
     // over the same time before it leaves.
