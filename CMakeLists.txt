@@ -23,6 +23,7 @@ add_library(mechapunk_layout STATIC
     app/BodyLists.cpp
     app/ChronicleLists.cpp
     app/GangLists.cpp
+    app/LineLists.cpp
     app/Interior.cpp
     app/InteriorHomes.cpp
     app/InteriorStores.cpp

@@ -55,6 +55,7 @@ add_executable(
     ChronicleListsTests.cpp
     FigureTests.cpp
     GangListsTests.cpp
+    LineListsTests.cpp
     LayoutTests.cpp
     MassingTests.cpp
     OrganizationListsTests.cpp
