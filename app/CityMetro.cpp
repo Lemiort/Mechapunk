@@ -27,6 +27,7 @@
 #include "mechapunk/sim/Venues.hpp"
 
 #include "CityMetroInternal.hpp"
+#include "Sockets.hpp"
 
 namespace mechapunk {
 namespace {
@@ -269,7 +270,6 @@ std::pair<vec3, vec3> CityView::DoorFor(sim::EntityId robot, const TrainPose& tr
 void CityView::SubmitTrains(RenderQueue& queue, double renderTick) {
     for (const sim::TrainState& state : metro_.TrainsAt(renderTick)) {
         const TrainPose train = TrainPoseOf(state);
-        const float yaw = glm::degrees(std::atan2(train.forward.x, train.forward.z));
         const bool running = state.phase == sim::TrainState::Phase::Running;
         const LineFrame frame = FrameOf(state.line);
         // The doors on the platform's side slide open while it stands there.
@@ -277,37 +277,39 @@ void CityView::SubmitTrains(RenderQueue& queue, double renderTick) {
         const float platform =
             glm::dot(frame.across * static_cast<float>(state.side), right) > 0.0F ? 1.0F : -1.0F;
         const float slide = running ? static_cast<float>(state.doors) * kDoorSlideMeters : 0.0F;
-        // Each car on its own pose, so the cars follow a curve.
+        // Each car on its own pose, so the cars follow a curve and tilt up a
+        // ramp; doors and lights hang on sockets of their car (Sockets.hpp).
         for (const CarPose& car : train.cars) {
-            const float carYaw = glm::degrees(std::atan2(car.forward.x, car.forward.z));
-            const vec3 carRight = RightOf(car.forward);
-            SubmitModel(queue, Prop(PropKind::TrainCar), car.position, carYaw, 0.0F, vec3(1.0F), kS);
+            const PropFrame body{.origin = car.position, .forward = car.forward};
+            SubmitModel(queue, Prop(PropKind::TrainCar), body.origin, body.YawDegrees(), body.TiltDegrees(),
+                        vec3(1.0F), kS);
             for (const float side : {-1.0F, 1.0F}) {
                 const float open = side == platform ? slide : 0.0F;
                 for (const float leaf : {-1.0F, 1.0F}) {
                     const float along = leaf * ((kDoorLeafMeters * 0.5F) + open);
-                    SubmitModel(queue, Prop(PropKind::TrainDoor),
-                                car.position + (car.forward * (along * kS)) +
-                                    (carRight * (side * kDoorPlaneMeters * kS)),
-                                carYaw, 0.0F, vec3(1.0F), kS);
+                    // The model's +x is the car's left: a right-hand door sits at -x.
+                    const PropFrame door =
+                        body.Attach(Socket{.offset = {-side * kDoorPlaneMeters, 0.0F, along}}, kS);
+                    SubmitModel(queue, Prop(PropKind::TrainDoor), door.origin, door.YawDegrees(),
+                                door.TiltDegrees(), vec3(1.0F), kS);
                 }
             }
         }
         // Headlights at the driving end and tail lights at the other, out of
         // the depot; a train reversing in a tail track changes them over.
         if (state.phase != sim::TrainState::Phase::InDepot) {
-            // On the end cars themselves, so they follow a ramp or a curve.
             const bool frontDrives = state.cabAhead >= 0.0;
-            const CarPose& head = train.cars.at(frontDrives ? 1 : 0);
-            const CarPose& tail = train.cars.at(frontDrives ? 0 : 1);
-            const vec3 ahead = frontDrives ? head.forward : -head.forward;
-            const vec3 behind = frontDrives ? tail.forward : -tail.forward;
-            const float aheadYaw = glm::degrees(std::atan2(ahead.x, ahead.z));
-            const float behindYaw = glm::degrees(std::atan2(behind.x, behind.z));
-            SubmitModel(queue, Prop(PropKind::TrainHeadlights),
-                        head.position + (ahead * (kCarEndMeters * kS)), aheadYaw, 0.0F, vec3(1.0F), kS);
-            SubmitModel(queue, Prop(PropKind::TrainTailLights),
-                        tail.position - (behind * (kCarEndMeters * kS)), behindYaw, 0.0F, vec3(1.0F), kS);
+            const float ends = frontDrives ? 1.0F : -1.0F;
+            const CarPose& headCar = train.cars.at(frontDrives ? 1 : 0);
+            const CarPose& tailCar = train.cars.at(frontDrives ? 0 : 1);
+            const PropFrame head = PropFrame{.origin = headCar.position, .forward = headCar.forward}.Attach(
+                Socket{.offset = {0.0F, 0.0F, ends * kCarEndMeters}, .facesBack = !frontDrives}, kS);
+            const PropFrame tail = PropFrame{.origin = tailCar.position, .forward = tailCar.forward}.Attach(
+                Socket{.offset = {0.0F, 0.0F, -ends * kCarEndMeters}, .facesBack = !frontDrives}, kS);
+            SubmitModel(queue, Prop(PropKind::TrainHeadlights), head.origin, head.YawDegrees(),
+                        head.TiltDegrees(), vec3(1.0F), kS);
+            SubmitModel(queue, Prop(PropKind::TrainTailLights), tail.origin, tail.YawDegrees(),
+                        tail.TiltDegrees(), vec3(1.0F), kS);
         }
     }
 }

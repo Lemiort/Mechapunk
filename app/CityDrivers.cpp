@@ -26,6 +26,7 @@
 #include "mechapunk/sim/Venues.hpp"
 
 #include "CityViewInternal.hpp"
+#include "Sockets.hpp"
 
 namespace mechapunk {
 namespace {
@@ -140,8 +141,27 @@ std::optional<CityView::DriverPlan> CityView::PlanDriver(const RobotFrame& robot
         if (run) {
             // Out of the room in time to be on the platform a little before
             // the doors open; back in it before the shift ends.
-            const double leaves =
-                std::max(clockIn, run->boards - kDriverEarlyMinutes - kDriverWalkMinutes);
+            double leaves = std::max(clockIn, run->boards - kDriverEarlyMinutes - kDriverWalkMinutes);
+            // The day's first run of its train starts in the depot's shed, and
+            // its last ends there: the driver takes the train out and puts it
+            // away, walking between the crew room and the cab, when the shift
+            // leaves time for it.
+            double fromShed = -1.0;
+            double intoShed = -1.0;
+            const auto phaseAt = [&](double time) {
+                return metro_.TrainAt(*line, run->train, time).phase;
+            };
+            const double out = run->boards - sim::kDepotMinutes;
+            if (phaseAt(out + (sim::kDepotMinutes * 0.5)) == sim::TrainState::Phase::LeavingDepot &&
+                std::max(clockIn, out - kDriverEarlyMinutes - kDriverWalkMinutes) + kDriverWalkMinutes <= out) {
+                fromShed = out;
+                leaves = std::max(clockIn, out - kDriverEarlyMinutes - kDriverWalkMinutes);
+            }
+            const double home = run->alights + sim::kDwellMinutes;
+            if (phaseAt(home + (sim::kDepotMinutes * 0.5)) == sim::TrainState::Phase::EnteringDepot &&
+                home + sim::kDepotMinutes + kDriverWalkMinutes <= shiftEnd) {
+                intoShed = home + sim::kDepotMinutes;
+            }
             plan = DriverPlan{.line = *line,
                               .station = metro.stations.front(),
                               .platform = city_.lines.at(*line).stops.front().platform,
@@ -150,7 +170,10 @@ std::optional<CityView::DriverPlan> CityView::PlanDriver(const RobotFrame& robot
                               .leaves = leaves,
                               .onPlatform = leaves + kDriverWalkMinutes,
                               .run = *run,
-                              .back = run->alights + sim::kDwellMinutes + kDriverWalkMinutes};
+                              .back = (intoShed >= 0.0 ? intoShed : run->alights + sim::kDwellMinutes) +
+                                      kDriverWalkMinutes,
+                              .fromShed = fromShed,
+                              .intoShed = intoShed};
         }
     }
     driverPlans_[robot.id.value] = {.clockIn = clockIn, .rank = rank->second, .plan = plan};
@@ -165,9 +188,16 @@ bool CityView::DriverAway(const RobotFrame& robot, double renderTick) const {
 vec3 CityView::CabOf(std::uint32_t line, const sim::TrainState& state) const {
     // Standing at the driving end, which moves to the other end while the
     // train reverses: the driver walks through it.
+    // A cab socket in each end car, on its floor: the driver tilts and turns
+    // with the car, never off it.
     (void)line;
     const TrainPose pose = TrainPoseOf(state);
-    return pose.EndPoint(state.cabAhead, kCabMeters, kS) + vec3{0.0F, kCarFloorMeters * kS, 0.0F};
+    const float beyond = kCabMeters - kCarOffsets.back();
+    const PropFrame front{.origin = pose.cars[1].position, .forward = pose.cars[1].forward};
+    const PropFrame back{.origin = pose.cars[0].position, .forward = pose.cars[0].forward};
+    const vec3 ahead = front.At({0.0F, kCarFloorMeters, beyond}, kS);
+    const vec3 behind = back.At({0.0F, kCarFloorMeters, -beyond}, kS);
+    return glm::mix(behind, ahead, static_cast<float>((std::clamp(state.cabAhead, -1.0, 1.0) + 1.0) * 0.5));
 }
 
 std::optional<CityView::Placement> CityView::DriverPlacement(const RobotFrame& robot,
@@ -219,6 +249,40 @@ std::optional<CityView::Placement> CityView::DriverPlacement(const RobotFrame& r
         exact(CabOf(plan->line, state));
     };
     const sim::DriverRun& run = plan->run;
+    // In the cab of a train in or out of the shed: from the crew room up to
+    // the roof and along the siding to its cab, or back the same way.
+    const auto toShed = [&](double inShed) {
+        if (const RoomWays* ways = WaysOf(plan->room)) {
+            const Walk& way = ways->fromDoor;
+            walk_.insert(walk_.end(), way.begin(), way.end());
+        }
+        const vec3 cab = CabOf(plan->line, metro_.TrainAt(plan->line, run.train, inShed));
+        exact(vec3{cab.x, kStreetHeight, cab.z});
+        exact(cab);
+    };
+    const auto driving = [&](double time) {
+        const sim::TrainState state = metro_.TrainAt(plan->line, run.train, time);
+        return Placement{.position = CabOf(plan->line, state),
+                         .direction = TrainPoseOf(state).forward * (state.cabAhead >= 0.0 ? 1.0F : -1.0F),
+                         .building = {},
+                         .aboard = true,
+                         .riding = true};
+    };
+    if (plan->fromShed >= 0.0 && renderTick < run.alights) {
+        if (renderTick < plan->onPlatform) {
+            toShed(plan->fromShed - 0.01);
+            return FollowWalk(robot, plan->leaves, plan->onPlatform, renderTick, false);
+        }
+        return driving(renderTick);  // Waits in the cab, takes the train out and on.
+    }
+    if (plan->intoShed >= 0.0 && renderTick >= run.alights) {
+        if (renderTick < plan->intoShed) {
+            return driving(renderTick);  // Puts the train away.
+        }
+        toShed(plan->intoShed + 0.01);
+        std::ranges::reverse(walk_);
+        return FollowWalk(robot, plan->intoShed, plan->back, renderTick, false);
+    }
     if (renderTick < plan->onPlatform) {
         toPlatform();
         return FollowWalk(robot, plan->leaves, plan->onPlatform, renderTick, false);

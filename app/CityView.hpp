@@ -231,9 +231,6 @@ private:
         // (the one behind the train's middle first): on a curve they follow
         // the track rather than the train's middle.
         std::array<CarPose, 2> cars{};
-        // A point `meters` from the train's middle toward its front (cabAhead
-        // +1) or its back (-1), on the car there, following a curve.
-        [[nodiscard]] glm::vec3 EndPoint(double cabAhead, float meters, float unitsPerMeter) const;
     };
 
     [[nodiscard]] glm::vec3 NodePosition(sim::NodeId node) const;
@@ -365,6 +362,10 @@ private:
         double onPlatform{};  // Waiting for the doors to open.
         sim::DriverRun run;
         double back{};        // In the crew room again.
+        // Takes its train out of the shed then (the day's first run), and puts
+        // it away, standing in its siding, then (the last); -1 for neither.
+        double fromShed{-1.0};
+        double intoShed{-1.0};
     };
     struct CachedDriverPlan {
         double clockIn{};
