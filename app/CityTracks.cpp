@@ -94,8 +94,8 @@ void CityView::AddGuideway() {
     // bumper where that track carries on.
     std::vector<vec3> carriedOn;
     for (std::uint32_t index = 0; index < metro_.Lines().size() && index < depots_.size(); ++index) {
-        if (!depots_[index]) {
-            continue;
+        if (!depots_[index] || (index < city_.lines.size() && !city_.lines[index].fromDepot.empty())) {
+            continue;  // No depot, or depot track the guideway draws itself.
         }
         const LineFrame frame = FrameOf(index);
         const float end = TrackEndMeters();
@@ -167,6 +167,26 @@ CityView::TrainPose CityView::TrainPoseOf(const sim::TrainState& train) const {
         TrainPose pose{.position = middle.position, .forward = middle.forward};
         for (std::size_t car = 0; car < kCarOffsets.size(); ++car) {
             pose.cars.at(car) = CarOnCycle(train, kCarOffsets.at(car));
+        }
+        return pose;
+    }
+    // In or out of its depot by the depot track the simulation laid: posed on
+    // the train's way out of its siding, facing the way it is driven.
+    if (train.onDepotWay && train.line < city_.lines.size() && !city_.lines[train.line].fromDepot.empty()) {
+        const auto& ways = city_.lines[train.line].fromDepot;
+        const auto& way = ways[std::min<std::size_t>(train.train, ways.size() - 1)];
+        const auto at = [&](float offsetMeters) {
+            const sim::TrackPose pose = sim::PoseOnCycle(city_.guideway, way, train.move, train.alongMm,
+                                                         static_cast<double>(offsetMeters) * 1000.0, false);
+            return CarPose{.position = ToView(pose), .forward = ForwardOf(pose)};
+        };
+        const float facing = train.depotBackward ? -1.0F : 1.0F;
+        const CarPose middle = at(0.0F);
+        TrainPose pose{.position = middle.position, .forward = middle.forward * facing};
+        for (std::size_t car = 0; car < kCarOffsets.size(); ++car) {
+            CarPose placed = at(kCarOffsets.at(car) * facing);
+            placed.forward = placed.forward * facing;
+            pose.cars.at(car) = placed;
         }
         return pose;
     }

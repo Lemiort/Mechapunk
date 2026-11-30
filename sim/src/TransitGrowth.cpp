@@ -8,6 +8,7 @@
 // station it could not join yet waits for the next night.
 
 #include <algorithm>
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <cstdlib>
@@ -172,6 +173,43 @@ bool MayShare(const City& city, const std::vector<NodeId>& path, std::optional<s
     }
     return ShareablePath(city, path, shared);
 }
+// The street node a line's track comes into its end station from: the far end
+// of the block beside the station that carries a straight of the line's own
+// cycle, not of its tail. The line may have turned between its last two
+// stations, so the station before is no guide (a path from the end must not
+// turn at the station).
+NodeId ArrivesFrom(const City& city, std::uint32_t line, std::uint32_t station,
+                   const std::vector<std::uint32_t>& tail) {
+    const NodeId end = city.stations[station].node;
+    const CityNode& at = city.nodes[end.value];
+    const Guideway& guideway = city.guideway;
+    for (const CityEdge& street : city.edges) {
+        if (street.from != end && street.to != end) {
+            continue;
+        }
+        const NodeId other = street.from == end ? street.to : street.from;
+        const CityNode& far = city.nodes[other.value];
+        const double dx = (far.x - at.x) * 1000.0;
+        const double dz = (far.z - at.z) * 1000.0;
+        const double length = std::hypot(dx, dz);
+        for (const TrackMove& move : city.lines[line].cycle) {
+            const TrackSegment& piece = guideway.segments[move.segment];
+            if (piece.metersPerMinute == kCurveMetersPerMinute || std::ranges::contains(tail, move.segment)) {
+                continue;
+            }
+            const TrackPoint& a = guideway.nodes[piece.from.node];
+            const TrackPoint& b = guideway.nodes[piece.to.node];
+            const double mx = ((a.x + b.x) * 0.5) - (at.x * 1000.0);
+            const double mz = ((a.z + b.z) * 0.5) - (at.z * 1000.0);
+            const double along = ((mx * dx) + (mz * dz)) / length;
+            const double across = std::abs((mx * dz) - (mz * dx)) / length;
+            if (along > 0.0 && along < length && across <= kTrackOffsetMm + 100.0) {
+                return other;
+            }
+        }
+    }
+    return NodeId{UINT32_MAX};
+}
 }  // namespace
 
 std::optional<TrackConnection> PlanConnection(const City& city, std::uint32_t station) {
@@ -202,7 +240,7 @@ std::optional<TrackConnection> PlanConnection(const City& city, std::uint32_t st
         const TransitLine& each = city.lines[line];
         for (const bool atEnd : {true, false}) {
             const std::uint32_t end = atEnd ? each.stations.back() : each.stations.front();
-            const std::uint32_t before = atEnd ? each.stations[each.stations.size() - 2] : each.stations[1];
+            const NodeId before = ArrivesFrom(city, line, end, TailSegments(city, line, atEnd));
             // The line's own tail at that end is taken up when it is laid
             // on, so it is no obstacle; the new tail beyond the station must
             // find its blocks free.
@@ -210,8 +248,7 @@ std::optional<TrackConnection> PlanConnection(const City& city, std::uint32_t st
             // Along free streets first; then sharing another line's track,
             // where that is the shorter way (task N, step N7d).
             for (const bool share : {false, true}) {
-                auto path = PlanTrackPath(city, city.stations[end].node, city.stations[before].node,
-                                          node, share, tail);
+                auto path = PlanTrackPath(city, city.stations[end].node, before, node, share, tail);
                 if (path.size() >= 2 && TailFits(city, path.back(), path[path.size() - 2], tail) &&
                     (!share || MayShare(city, path, line, tail)) && (!best || meters(path) < bestMeters)) {
                     bestMeters = meters(path);
@@ -262,7 +299,11 @@ bool World::ConnectStation(std::uint32_t station) {
     state_.today.supplies += cost;
     state_.today.publicSpending += cost;
     if (plan->extend) {
+        // The depot track joins the line's ends; it is laid again around the
+        // new ones, with a siding for every train the longer line runs.
+        TakeUpDepotTrack(city, plan->line);
         ExtendLine(city, plan->line, plan->atEnd, plan->path, station);
+        LayDepotTrack(city, plan->line);
     } else {
         OpenLine(city, plan->path, plan->from, station);
     }

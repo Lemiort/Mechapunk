@@ -1,6 +1,6 @@
 # Task N: tracks (a guideway graph for the metro)
 
-Status: planned on 2026-11-29; N0-N9 done on 2026-11-29/30 (save version 55, game 0.55.0) except N8b, split off for a reason given there.
+Status: planned on 2026-11-29; done on 2026-11-29/30 (save version 56, game 0.56.0).
 Steps that change saved state take the next free save version (52 first) and
 raise `kOldestSupportedSaveVersion` with it (no migrations, as in task L).
 Two steps with a save change never run at the same time (guide, 1.7). Settings
@@ -719,7 +719,37 @@ whenever you like, but re-read J2 and J3 against the new `Metro` after N5b.
   validation refuses a depot that is no depot building or two lines sharing
   one. Test `MetroAuthority.EachLineSavesItsOwnDepot`.
 
-### - [ ] N8b. Depot track in the simulation (track-laying, then view-metro) - split from N8
+### - [x] N8b. Depot track in the simulation (track-laying, then view-metro) - split from N8
+
+- Done 2026-11-30 (save version 56, game 0.56.0). **Not seen in the game.**
+  New module `depot-track` (`sim/src/DepotTrack.cpp`): `PlotCenterMm` is the
+  view's plot geometry in the simulation (the same corner order and 19.6 m /
+  17.6 m offsets; the view keeps its own copy for drawing buildings);
+  `LayDepotTrack` lays the view's old geometry as guideway - per train a
+  siding and a switch link to the throat, the lead, an 8.5 m quarter arc
+  onto the up track joined at a node made by `SplitSegment` (or a straight
+  laid on past the up track's end) - and fills `TransitLine::fromDepot`, one
+  way per train from its siding to the first platform. Called after
+  generation places buildings, when the Metro Authority raises a depot, and
+  around `ExtendLine` (`TakeUpDepotTrack` first, rejoining a stub the
+  junction split). `EraseSegments` and `SplitSegment` moved to
+  `sim/src/TrackEdits.cpp` (module `track-edits`) for the budget and keep
+  `fromDepot` pointing at the right segments. `TrainState` gained
+  `onDepotWay`/`depotBackward` with `move`/`alongMm` on the way;
+  `PoseOnCycle(..., wrap=false)` poses the cars on it; the view stops
+  drawing its own curve, lead and siding rails for such a line (the shed and
+  the deck under the throat stay). Not done: the timetable does not reserve
+  the spur's blocks (trains use them only outside service, as before).
+- Found on the way: `PlanConnection` passed the line's second-to-last station
+  as the node before its end, so a line that had turned between its last two
+  stations could be extended with a turn at the end station, laid as a 67 m
+  diagonal straight (seed 3 town). It now finds the block the line's own
+  track comes in by (`ArrivesFrom`). With that, every station in four
+  300-day towns (seeds 1-4) is served, every line has depot track, and no
+  crossings are recorded.
+- Tests: `DepotTrack.*` (every generated line leaves its depot by track,
+  ways end at the first platform; a leaving train is on the depot way;
+  taking the track up and laying it again changes nothing).
 
 - **Why split:** the spur, the throat and the sidings are drawn by the view
   from the building's plot (`PlotCenter`: which corner of its block a building

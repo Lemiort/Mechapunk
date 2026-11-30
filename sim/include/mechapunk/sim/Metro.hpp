@@ -114,6 +114,11 @@ struct TrainState {
     // back while the train stands reversing, so the cab and the lights move
     // with the driver through the train.
     double cabAhead{1.0};
+    // In or out of its depot by laid depot track (TransitLine::fromDepot): the
+    // train's middle is `alongMm` along move `move` of its way out of the shed,
+    // driven toward the line, or back toward the shed when `depotBackward`.
+    bool onDepotWay{false};
+    bool depotBackward{false};
     // Running and standing at a platform: how far its doors are open, from 0
     // (shut) to 1. They slide open over kDoorMinutes after it stops and shut
     // over the same time before it leaves.
@@ -176,6 +181,9 @@ private:
     // arrival there before the depot.
     [[nodiscard]] std::optional<double> NextStopAt(std::uint32_t line, std::uint32_t train,
                                                    double after) const;
+    // Puts a train in or out of its depot onto the laid depot track, `progress`
+    // from 0 (the shed) to 1 (the first platform), or the other way back.
+    void PlaceOnDepotWay(TrainState& state, double progress, bool backward) const;
     // Where a cycle move starts and ends along its line's street, in meters
     // from the first station, and on which side of the street (-1 up track,
     // +1 down track); a crossover runs between the two sides.
@@ -188,6 +196,8 @@ private:
     // Immutable, shared by the copies of a Metro.
     std::shared_ptr<const Timetable> timetable_;
     std::vector<std::vector<MoveFrame>> frames_;  // Per line, per cycle move.
+    // Per line and train: the lengths of the moves of its way out of the depot.
+    std::vector<std::vector<std::vector<double>>> depotWays_;
     // Per station: the lines that serve it, in line order, and its place on
     // each of them (the same order).
     std::vector<std::vector<std::uint32_t>> linesAt_;

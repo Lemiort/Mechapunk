@@ -17,6 +17,7 @@
 #include <format>
 
 #include "mechapunk/sim/Construction.hpp"
+#include "mechapunk/sim/TrackLaying.hpp"
 #include "mechapunk/sim/World.hpp"
 
 namespace mechapunk::sim {
@@ -106,9 +107,11 @@ void World::ReviewMetroAuthority() {
         // The new id is the highest there is, so the list stays sorted.
         state_.city.buildings.push_back(std::move(depot));
         state_.city.lines.at(line).depot = id;
+        LayDepotTrack(state_.city, static_cast<std::uint32_t>(line));
         changed = true;
     }
     if (changed) {
+        metro_ = Metro(state_.city);  // The new depot's track: trains leave by it.
         rooms_ = RoomIndex(state_.city);
         ++cityVersion_;
     }

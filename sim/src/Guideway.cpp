@@ -216,7 +216,7 @@ std::vector<TrackMove> NextMoves(const Guideway& guideway, TrackMove move) {
 TrackMove Reversed(TrackMove move) { return {move.segment, !move.forward}; }
 
 TrackPose PoseOnCycle(const Guideway& guideway, const std::vector<TrackMove>& cycle,
-                      std::uint32_t move, double alongMm, double offsetMm) {
+                      std::uint32_t move, double alongMm, double offsetMm, bool wrap) {
     const auto length = [&](std::uint32_t index) {
         return static_cast<double>(guideway.segments[cycle[index].segment].lengthMm);
     };
@@ -236,6 +236,9 @@ TrackPose PoseOnCycle(const Guideway& guideway, const std::vector<TrackMove>& cy
     std::uint32_t at = move;
     for (std::uint32_t steps = 0; steps < count && mm > length(at); ++steps) {
         const std::uint32_t next = (at + 1) % count;
+        if (!wrap && next == 0) {
+            return onward(at, length(at), mm - length(at));
+        }
         if (turnsBack(PoseAt(guideway, cycle[at], length(at)), PoseAt(guideway, cycle[next], 0.0))) {
             return onward(at, length(at), mm - length(at));
         }
@@ -244,6 +247,9 @@ TrackPose PoseOnCycle(const Guideway& guideway, const std::vector<TrackMove>& cy
     }
     for (std::uint32_t steps = 0; steps < count && mm < 0.0; ++steps) {
         const std::uint32_t previous = (at + count - 1) % count;
+        if (!wrap && at == 0) {
+            return onward(at, 0.0, mm);
+        }
         if (turnsBack(PoseAt(guideway, cycle[previous], length(previous)), PoseAt(guideway, cycle[at], 0.0))) {
             return onward(at, 0.0, mm);
         }

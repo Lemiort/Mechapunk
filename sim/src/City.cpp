@@ -415,6 +415,10 @@ City GenerateCity(const CityParams& requested, Pcg32& random,
                                  .corner = corner});
         }
     }
+    // Every line's depot track, now that every building has its corner.
+    for (std::uint32_t line = 0; line < city.lines.size(); ++line) {
+        LayDepotTrack(city, line);
+    }
     return city;
 }
 

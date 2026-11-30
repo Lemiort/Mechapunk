@@ -14,6 +14,7 @@
 // both crossover nodes, which is where the cycle stands a reversal stop
 // (`kNoPlatform`) and where a down train meets its up train.
 
+#include <array>
 #include <cstdint>
 #include <expected>
 #include <optional>
@@ -128,6 +129,22 @@ struct TrackConnection {
     std::vector<NodeId> path;
 };
 [[nodiscard]] std::optional<TrackConnection> PlanConnection(const City& city, std::uint32_t station);
+
+// Where a building stands: the middle of its plot, in millimetres on the
+// city's axes. A node's buildings take its corners in id order, (+x,+z),
+// (-x,+z), (+x,-z), (-x,-z), 19.6 m along x and 17.6 m along z from the
+// intersection; a fifth and later one moves across the block (three times as
+// far). The view draws every building there (task N, step N8b).
+[[nodiscard]] std::array<double, 2> PlotCenterMm(const City& city, const Building& building);
+
+// Lays line `line`'s depot track into the building `TransitLine::depot`
+// names: one siding per train under the shed on its roof, the throat, the lead
+// and a curve onto the line's up track, joining it with a switch, and the
+// moves each train takes out of the shed (`fromDepot`). Nothing when the line
+// has no depot or its up track does not run past the depot's street.
+void LayDepotTrack(City& city, std::uint32_t line);
+// Takes a line's depot track up again (before its ends are laid anew).
+void TakeUpDepotTrack(City& city, std::uint32_t line);
 
 // The checks a load runs on the guideway and the metro lines (Validation.cpp),
 // for the tests of laying track.

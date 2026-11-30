@@ -214,6 +214,9 @@ void CityView::AddDepot(std::uint32_t index, const LineFrame& frame) {
     const float out = depot.acrossSign;
     const float junction = DepotJunction(depot);
     const float length = static_cast<float>(line.meters.back());
+    // Track the simulation laid (task N, step N8b) is drawn with the rest of
+    // the guideway; only the deck under the throat and the shed are left here.
+    const bool laid = index < city_.lines.size() && !city_.lines[index].fromDepot.empty();
     const auto extend = [&](float from, float to, float end, float facing) {
         AddTrackSlab(frame, from, to, -kDeckHalf, kDeckHalf, height - deck, height, kTrackSteel);
         AddRails(frame, from, to, -kTrackOffset);
@@ -222,19 +225,20 @@ void CityView::AddDepot(std::uint32_t index, const LineFrame& frame) {
             column(meters, 0.0F);
         }
     };
-    if (junction < -tail) {
+    if (laid) {
+    } else if (junction < -tail) {
         extend(junction - 4.0F, -tail, junction - 4.0F, -1.0F);
     } else {
         AddBumper(frame, -tail, -kTrackOffset, -1.0F);
     }
-    if (junction > length + tail) {
+    if (!laid && junction > length + tail) {
         extend(length + tail, junction + 4.0F, junction + 4.0F, 1.0F);
     }
     // The curve off the up track, in short straight pieces: the deck along
     // the track's circle, each rail along its own, so the pieces of the outer
     // rail meet as those of the inner one do. Then the lead track on to the
     // throat.
-    for (int step = 0; step < kCurveSteps; ++step) {
+    for (int step = 0; step < kCurveSteps && !laid; ++step) {
         const float from = static_cast<float>(step) / static_cast<float>(kCurveSteps);
         const float to = static_cast<float>(step + 1) / static_cast<float>(kCurveSteps);
         AddTrackBetween(DepotCurvePoint(frame, depot, from), DepotCurvePoint(frame, depot, to),
@@ -247,8 +251,10 @@ void CityView::AddDepot(std::uint32_t index, const LineFrame& frame) {
             AddStaticBeam(a - overlap, b + overlap, 0.16F * kS, 0.2F * kS, kRail);
         }
     }
-    AddTrackBetween(DepotCurvePoint(frame, depot, 1.0F),
-                    LinePoint(frame, depot.lead, out * kThroatFrom));
+    if (!laid) {
+        AddTrackBetween(DepotCurvePoint(frame, depot, 1.0F),
+                        LinePoint(frame, depot.lead, out * kThroatFrom));
+    }
     // The throat and the sidings on one deck from end to end of the building,
     // a switch out to each siding, and a buffer at its end.
     const auto [lowest, highest] = std::ranges::minmax(depot.sidings);
@@ -257,6 +263,9 @@ void CityView::AddDepot(std::uint32_t index, const LineFrame& frame) {
     AddTrackSlab(frame, low, high, out * kThroatFrom, out * kShedTo, height - deck, height,
                  kTrackSteel);
     for (const float siding : depot.sidings) {
+        if (laid) {
+            continue;
+        }
         AddSwitchRails(frame, depot.lead, out * kThroatFrom, siding, out * kSidingsFrom);
         AddRailsBetween(LinePoint(frame, siding, out * kSidingsFrom),
                         LinePoint(frame, siding, out * kSidingsTo));

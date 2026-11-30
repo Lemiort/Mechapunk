@@ -139,6 +139,15 @@ std::expected<void, std::string> ValidateGuideway(const City& city) {
         if (line.cycle.empty()) {
             return fail(std::format("Metro line {} has an empty cycle", index));
         }
+        // Its depot ways run over segments this guideway has (step N8b).
+        for (const auto& way : line.fromDepot) {
+            for (const TrackMove& move : way) {
+                if (move.segment >= segmentCount) {
+                    return fail(std::format("Metro line {}'s depot way names segment {}, which the "
+                                            "guideway does not have", index, move.segment));
+                }
+            }
+        }
         // A line's depot is a depot building no other line has (step N8a).
         if (line.depot.IsValid()) {
             const Building* depot = city.FindBuilding(line.depot);

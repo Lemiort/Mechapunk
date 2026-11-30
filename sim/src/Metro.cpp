@@ -100,6 +100,15 @@ Metro::Metro(const City& city)
                                        .sideTo = side(b),
                                        .lengthMm = static_cast<double>(segment.lengthMm)});
         }
+        // The way each train takes out of its depot, as move lengths.
+        depotWays_.emplace_back();
+        for (const auto& way : saved.fromDepot) {
+            std::vector<double> lengths;
+            for (const TrackMove& move : way) {
+                lengths.push_back(static_cast<double>(guideway.segments.at(move.segment).lengthMm));
+            }
+            depotWays_.back().push_back(std::move(lengths));
+        }
         lines_.push_back(std::move(line));
     }
 }
@@ -282,10 +291,12 @@ TrainState Metro::TrainAt(std::uint32_t line, std::uint32_t train, double time) 
             state.phase = TrainState::Phase::LeavingDepot;
             state.progress = (time - leaves) / kDepotMinutes;
             state.cab = 1.0;
+            PlaceOnDepotWay(state, state.progress, false);
         } else if (time >= home) {
             state.phase = TrainState::Phase::EnteringDepot;
             state.progress = (time - home) / kDepotMinutes;
             state.cab = -1.0;
+            PlaceOnDepotWay(state, state.progress, true);
         } else if (time >= back) {
             state.phase = TrainState::Phase::Running;
             state.meters = 0.0;
@@ -298,7 +309,34 @@ TrainState Metro::TrainAt(std::uint32_t line, std::uint32_t train, double time) 
         }
         return state;
     }
+    PlaceOnDepotWay(state, 0.0, false);  // Standing in the shed.
     return state;
+}
+
+void Metro::PlaceOnDepotWay(TrainState& state, double progress, bool backward) const {
+    if (state.line >= depotWays_.size() || depotWays_[state.line].empty()) {
+        return;  // No depot track: the view draws the old way.
+    }
+    const auto& ways = depotWays_[state.line];
+    const auto& way = ways[std::min<std::size_t>(state.train, ways.size() - 1)];
+    double total = 0.0;
+    for (const double length : way) {
+        total += length;
+    }
+    // From the middle of its siding to the first platform.
+    const double start = way.empty() ? 0.0 : way.front() * 0.5;
+    const double t = std::clamp(progress, 0.0, 1.0);
+    double distance = start + ((total - start) * (backward ? 1.0 - t : t));
+    state.onDepotWay = true;
+    state.depotBackward = backward;
+    for (std::uint32_t move = 0; move < way.size(); ++move) {
+        if (distance <= way[move] || move + 1 == way.size()) {
+            state.move = move;
+            state.alongMm = std::min(distance, way[move]);
+            return;
+        }
+        distance -= way[move];
+    }
 }
 
 std::vector<TrainState> Metro::TrainsAt(double time) const {

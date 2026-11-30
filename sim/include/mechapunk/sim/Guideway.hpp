@@ -135,6 +135,11 @@ struct TransitLine {
     // trains (task N, step N8a); none until one is raised. Saved, so a line
     // keeps its depot when lines open and are numbered anew.
     EntityId depot;
+    // For each train, the moves from the end of its siding in the depot's
+    // shed to the line's first platform (task N, step N8b): out of the shed,
+    // round the curve onto the up track and along it. Empty while the line
+    // has no depot track (no depot yet, or one its spur cannot reach).
+    std::vector<std::vector<TrackMove>> fromDepot;
 
     bool operator==(const TransitLine&) const = default;
 };
@@ -194,8 +199,10 @@ TrackPose PoseAt(const Guideway& guideway, TrackMove move, double mm);
 // offset passes a move's end. Where the cycle reverses there (a train changes
 // ends), the track runs on past that node, so the pose goes on straight along
 // the end's tangent instead. Only the view calls it, to pose each car.
+// With `wrap` false the moves are a way with two ends (a train's way out of its
+// depot), and the pose goes on straight past either end.
 TrackPose PoseOnCycle(const Guideway& guideway, const std::vector<TrackMove>& cycle,
-                      std::uint32_t move, double alongMm, double offsetMm);
+                      std::uint32_t move, double alongMm, double offsetMm, bool wrap = true);
 
 // The moves that leave the node `move` ends at through the other side than
 // the one it arrived by, in segment order; empty at a bumper.
