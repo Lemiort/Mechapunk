@@ -101,6 +101,10 @@ struct TrainState {
     double cab{1.0};
     // LeavingDepot and EnteringDepot: how far, 0 to 1, from the depot.
     double progress{};
+    // Running: the move of its line's saved cycle the train's middle is on,
+    // and how far along it in millimetres (Guideway.hpp's PoseAt).
+    std::uint32_t move{};
+    double alongMm{};
     // Running and standing at a platform: how far its doors are open, from 0
     // (shut) to 1. They slide open over kDoorMinutes after it stops and shut
     // over the same time before it leaves.

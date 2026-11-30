@@ -15,7 +15,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | Module | Tokens | Files |
 |---|---:|---|
 | world | 23k | `World.hpp`, `WorldInternal.hpp`, `World.cpp`, `Behaviour.cpp`, `Residents.cpp`, `WorldTests.cpp` |
-| outings | 17k | `World.hpp`, `WorldInternal.hpp`, `Outings.cpp`, `WorldTests.cpp` |
+| outings | 18k | `World.hpp`, `WorldInternal.hpp`, `Outings.cpp`, `WorldTests.cpp` |
 | officer-patrols | 16k | `World.hpp`, `WorldInternal.hpp`, `BehaviourPatrols.cpp`, `WorldTests.cpp` |
 | generation | 22k | `World.hpp`, `WorldInternal.hpp`, `Generation.cpp`, `City.hpp`, `City.cpp`, `Names.hpp`, `CityTests.cpp` |
 | city-buildings | 9k | `City.hpp`, `CityInternal.hpp`, `CityBuildings.cpp`, `CityTests.cpp` |
@@ -35,12 +35,12 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | careers-homes | 10k | `World.hpp`, `Careers.hpp`, `CareersHomes.cpp` |
 | social | 21k | `World.hpp`, `Social.hpp`, `Social.cpp`, `SocialTests.cpp` |
 | life-cycle | 18k | `World.hpp`, `Construction.hpp`, `LifeCycle.cpp`, `LifeCycleTests.cpp` |
-| bodies | 19k | `Body.hpp`, `World.hpp`, `Body.cpp`, `BodyTests.cpp` |
+| bodies | 20k | `Body.hpp`, `World.hpp`, `Body.cpp`, `BodyTests.cpp` |
 | body-repairs | 10k | `Body.hpp`, `World.hpp`, `BodyRepairs.cpp` |
 | metro | 17k | `Metro.hpp`, `Metro.cpp`, `Transit.cpp`, `TransitGrowth.cpp`, `MetroTests.cpp`, `TransitTests.cpp`, `TransitGrowthTests.cpp` |
-| guideway | 7k | `Guideway.hpp`, `Guideway.cpp`, `GuidewayTests.cpp` |
-| track-laying | 12k | `Guideway.hpp`, `City.hpp`, `TrackLaying.hpp`, `TrackLaying.cpp`, `TrackLayingTests.cpp` |
-| timetable | 21k | `Guideway.hpp`, `Metro.hpp`, `Timetable.hpp`, `Timetable.cpp`, `TimetableTests.cpp` |
+| guideway | 8k | `Guideway.hpp`, `Guideway.cpp`, `GuidewayTests.cpp` |
+| track-laying | 13k | `Guideway.hpp`, `City.hpp`, `TrackLaying.hpp`, `TrackLaying.cpp`, `TrackLayingTests.cpp` |
+| timetable | 22k | `Guideway.hpp`, `Metro.hpp`, `Timetable.hpp`, `Timetable.cpp`, `TimetableTests.cpp` |
 | saves | 14k | `Save.hpp`, `Save.cpp`, `Migrations.hpp`, `Migrations.cpp`, `SaveTests.cpp` |
 | settings | 16k | `Settings.hpp`, `Settings.cpp`, `SettingsTests.cpp` |
 | basics | 4k | `GameTime.hpp`, `Ids.hpp`, `Random.hpp`, `Weather.hpp`, `GameTime.cpp`, `Random.cpp`, `Weather.cpp`, `RandomTests.cpp`, `WeatherTests.cpp` |
@@ -51,6 +51,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | site-style | 10k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `City.hpp`, `SiteStyleTests.cpp` |
 | view-robots | 20k | `CityView.hpp`, `CityViewInternal.hpp`, `CityRobots.cpp`, `CityDrivers.cpp`, `Metro.hpp` |
 | view-metro | 21k | `CityView.hpp`, `CityViewInternal.hpp`, `CityMetroInternal.hpp`, `CityMetro.cpp`, `CityDepots.cpp`, `Metro.hpp` |
+| view-tracks | 14k | `CityView.hpp`, `CityViewInternal.hpp`, `CityMetroInternal.hpp`, `CityTracks.cpp`, `Guideway.hpp` |
 | view-interiors | 14k | `CityView.hpp`, `CityViewInternal.hpp`, `CityInteriors.cpp`, `Interior.hpp` |
 | floor-plans | 19k | `Interior.hpp`, `InteriorKit.hpp`, `Interior.cpp`, `InteriorHomes.cpp`, `InteriorStores.cpp`, `InteriorWorkplaces.cpp`, `LayoutTests.cpp` |
 | rendering | 15k | `GameRenderer.hpp`, `GameRenderer.cpp`, `Props.hpp`, `Props.cpp`, `FigureTests.cpp`, `Rain.hpp`, `Rain.cpp`, `OrbitCamera.hpp` |
@@ -127,7 +128,8 @@ anonymous namespace. `docs/MODULES.md` says which files to open for a task.
 | `CityView.hpp` | The `CityView` class: everything drawn |
 | `CityView.cpp` | Construction, `UpdateCity` (redrawing buildings a project raised or dropped, `AddBuilding`/`RemoveBuilding`), `Submit` (the frame: robots, signs, trains, interior), picking, routes |
 | `CityStatic.cpp` | Static batches: buildings, facades, parks, street lamps, and the batches of one new building (`BatchStaticsFor`) |
-| `CityMetro.cpp` | Elevated lines and track pieces, stations, stairs, platforms, trains with their sliding doors and lights, `TrainPoseOf`, `LegsOf`, `StationRoute` |
+| `CityMetro.cpp` | Track pieces for the depots, stations, stairs, platforms, trains with their sliding doors and lights, `LegsOf`, `StationRoute` |
+| `CityTracks.cpp` | The guideway drawn from the saved track (decks, rails, columns, bumpers), `TrainPoseOf`, `CarOnCycle` (each car posed on the cycle) |
 | `CityDepots.cpp` | Metro depots: the shed on a depot building's roof and the curve into it (`FindDepot`, `AddDepot`), the old shed beyond the edge, `DepotWay` |
 | `CityMetroInternal.hpp` | Sizes and colors the metro's drawing shares |
 | `CityRobots.cpp` | Spots in rooms, ways out of rooms, `RobotPosition`, `FollowWalk` |
@@ -189,6 +191,7 @@ anonymous namespace. `docs/MODULES.md` says which files to open for a task.
 | What the city looks like from outside; lights | view-core | `CityStatic.cpp`, `CityLights.cpp` |
 | Where a robot is drawn; drivers | view-robots | `CityRobots.cpp`, `CityDrivers.cpp` |
 | Metro lines, stations, depots, trains | view-metro | `CityMetro.cpp`, `CityDepots.cpp` |
+| How the track and the trains on it are drawn | view-tracks | `CityTracks.cpp` |
 | Drawing the open floor of a building | view-interiors | `CityInteriors.cpp` |
 | Furniture and layout of a room kind | floor-plans | `InteriorStores.cpp`, `InteriorHomes.cpp`, `InteriorWorkplaces.cpp` |
 | Prop models, rain, renderer | rendering | `Props.cpp` |

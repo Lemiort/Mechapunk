@@ -1,5 +1,7 @@
 #pragma once
 
+#include <array>
+
 #include <cstddef>
 #include <cstdint>
 #include <functional>
@@ -214,9 +216,17 @@ private:
     };
     // Where a train is: the middle of its two cars on the track, and the
     // way it faces.
+    struct CarPose {
+        glm::vec3 position;
+        glm::vec3 forward;
+    };
     struct TrainPose {
         glm::vec3 position;
         glm::vec3 forward;
+        // Each car's middle and the way it faces, in the order of kCarOffsets
+        // (the one behind the train's middle first): on a curve they follow
+        // the track rather than the train's middle.
+        std::array<CarPose, 2> cars{};
     };
 
     [[nodiscard]] glm::vec3 NodePosition(sim::NodeId node) const;
@@ -258,7 +268,11 @@ private:
     // A box turned to run from one point to another.
     void AddStaticBeam(glm::vec3 from, glm::vec3 to, float width, float height,
                        glm::vec3 color);
-    void AddElevatedLines();
+    // The guideway as track: decks, rails, columns and bumpers, one beam
+    // between samples every 2 m of each segment (CityTracks.cpp).
+    void AddGuideway();
+    // A car's pose `offsetMeters` along a running train's cycle.
+    [[nodiscard]] CarPose CarOnCycle(const sim::TrainState& train, float offsetMeters) const;
     // Track pieces in a line's frame: meters along it, across it to its side.
     void AddTrackSlab(const LineFrame& frame, float from, float to, float acrossFrom,
                       float acrossTo, float bottom, float top, glm::vec3 color,

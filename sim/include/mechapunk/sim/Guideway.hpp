@@ -183,6 +183,14 @@ struct TrackPose {
 // linear between samples; clamped to the move's ends).
 TrackPose PoseAt(const Guideway& guideway, TrackMove move, double mm);
 
+// The pose `offsetMm` ahead of (negative: behind) a point `alongMm` along
+// move `move` of a cycle, walking into the next or the previous move when the
+// offset passes a move's end. Where the cycle reverses there (a train changes
+// ends), the track runs on past that node, so the pose goes on straight along
+// the end's tangent instead. Only the view calls it, to pose each car.
+TrackPose PoseOnCycle(const Guideway& guideway, const std::vector<TrackMove>& cycle,
+                      std::uint32_t move, double alongMm, double offsetMm);
+
 // The moves that leave the node `move` ends at through the other side than
 // the one it arrived by, in segment order; empty at a bumper.
 std::vector<TrackMove> NextMoves(const Guideway& guideway, TrackMove move);

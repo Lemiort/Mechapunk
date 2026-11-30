@@ -445,7 +445,17 @@ whenever you like, but re-read J2 and J3 against the new `Metro` after N5b.
   rides, late arrivals and wages within 2% of the numbers before; put both
   numbers in this step's note.
 
-### - [ ] N6a. The view draws the guideway (new module `view-tracks`)
+### - [x] N6a. The view draws the guideway (new module `view-tracks`)
+
+- Done 2026-11-30. **Not seen in the game.** `AddStaticBeam` already existed.
+  `TrainState` gained `move` and `alongMm` here (N5b had not added them).
+  `TrainPose::cars` is in `kCarOffsets` order (the car behind the middle first),
+  not "car 0 ahead", so `PlaceAboard` and `DoorFor` keep picking a car by
+  `hash & 1`. `PoseOnCycle` goes on straight along the tangent where the cycle
+  reverses, so a turning train's front car stands in the tail past the
+  crossover; tested in `TrackLaying.CarsArePosedAlongTheCycle`. A bumper stands
+  at every track end, including the up track's far end where today's depot
+  track joins it (step N8 lays depot track).
 
 - Module: view-tracks (new: `app/CityTracks.cpp`). Depends on: N5b. Save
   change: no.

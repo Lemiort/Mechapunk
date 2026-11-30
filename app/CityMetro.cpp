@@ -172,7 +172,7 @@ void CityView::DrawMetro() {
         depots_.push_back(FindDepot(line, depots[line]));
     }
     BatchApart(kMetroBatch, [this] {
-        AddElevatedLines();
+        AddGuideway();
         AddStations();
     });
 }
@@ -224,100 +224,23 @@ void CityView::AddBumper(const LineFrame& frame, float meters, float across, flo
                  height + (1.0F * kS), kBumper, true);
 }
 
-void CityView::AddElevatedLines() {
-    const float deck = kDeckThickness * kS;
-    const float tail = static_cast<float>(sim::kTailMeters);
-    const float end = TrackEndMeters();
-    for (std::uint32_t index = 0; index < metro_.Lines().size(); ++index) {
-        const sim::MetroLine& line = metro_.Lines()[index];
-        const LineFrame frame = FrameOf(index);
-        const float length = static_cast<float>(line.meters.back());
-        const float height = frame.origin.y;
-
-        // The deck from end to end, and the tracks on it: on past each tail's
-        // crossover, far enough for a whole train turning there.
-        AddTrackSlab(frame, -end, length + end, -kDeckHalf, kDeckHalf, height - deck, height,
-                     kTrackSteel);
-        AddRails(frame, -end, length + end, -kTrackOffset);
-        AddRails(frame, -end, length + end, kTrackOffset);
-        // Crossovers in the tails, where trains change ends and tracks.
-        AddSwitchRails(frame, length + tail, -kTrackOffset, length + (tail * 0.5F), kTrackOffset);
-        AddSwitchRails(frame, -tail, kTrackOffset, -tail * 0.5F, -kTrackOffset);
-        // The up track runs on past the far tail to a depot beyond it.
-        const std::optional<Depot>& depot = depots_.at(index);
-        if (!depot || DepotJunction(*depot) <= length + end) {
-            AddBumper(frame, length + end, -kTrackOffset, 1.0F);
-        }
-        AddBumper(frame, length + end, kTrackOffset, 1.0F);
-        AddBumper(frame, -end, kTrackOffset, -1.0F);
-        // Columns under the middle of every block, and the ends.
-        for (float meters = -40.0F; meters <= length + 40.0F + 1.0F; meters += 80.0F) {
-            AddTrackSlab(frame, meters - 0.45F, meters + 0.45F, -0.45F, 0.45F, 0.0F,
-                         height - deck, kTrackSteel);
-        }
-        for (const float meters : {-end + 1.0F, length + end - 1.0F}) {
-            AddTrackSlab(frame, meters - 0.45F, meters + 0.45F, -0.45F, 0.45F, 0.0F,
-                         height - deck, kTrackSteel);
-        }
-        AddDepot(index, frame);
-    }
-}
-
-CityView::TrainPose CityView::TrainPoseOf(const sim::TrainState& train) const {
-    const LineFrame frame = FrameOf(train.line);
-    if (train.phase == sim::TrainState::Phase::Running) {
-        return {.position = LinePoint(frame, static_cast<float>(train.meters),
-                                      static_cast<float>(train.side) * kTrackOffset),
-                .forward = train.towardEnd ? frame.along : -frame.along};
-    }
-    // Parked in its siding; or out of it to the first platform, or back the
-    // same way.
-    const std::vector<vec3> way = DepotWay(train.line, train.train);
-    const auto heading = [&](std::size_t index) {
-        const vec3 step = way[index] - way[index - 1];
-        return glm::length(step) > 0.0F ? glm::normalize(step) : frame.along;
-    };
-    if (train.phase == sim::TrainState::Phase::InDepot) {
-        return {.position = way.front(), .forward = heading(1)};
-    }
-    const bool leaving = train.phase == sim::TrainState::Phase::LeavingDepot;
-    const float t = std::clamp(static_cast<float>(leaving ? train.progress : 1.0 - train.progress),
-                               0.0F, 1.0F);
-    float total = 0.0F;
-    for (std::size_t index = 1; index < way.size(); ++index) {
-        total += glm::distance(way[index - 1], way[index]);
-    }
-    float remaining = t * total;
-    for (std::size_t index = 1; index < way.size(); ++index) {
-        const float length = glm::distance(way[index - 1], way[index]);
-        if (remaining <= length || index + 1 == way.size()) {
-            const vec3 forward = heading(index);
-            return {.position = glm::mix(way[index - 1], way[index],
-                                         length > 0.0F ? std::min(remaining / length, 1.0F) : 1.0F),
-                    .forward = leaving ? forward : -forward};
-        }
-        remaining -= length;
-    }
-    return {.position = way.front(), .forward = heading(1)};
-}
-
 vec3 CityView::PlaceAboard(sim::EntityId robot, const TrainPose& train) const {
     const std::uint64_t hash = robot.value * 0x9E3779B97F4A7C15ULL;
-    const float car = kCarOffsets.at(hash & 1U);
+    const CarPose& car = train.cars.at(hash & 1U);
     const float along = ((static_cast<float>((hash >> 8U) & 0xFFU) / 255.0F) * 2.0F - 1.0F) *
                         kAboardAlongMeters;
     const float side = ((hash >> 16U) & 1U) != 0 ? kAboardSideMeters : -kAboardSideMeters;
-    return train.position + (train.forward * ((car + along) * kS)) +
-           (RightOf(train.forward) * (side * kS)) + vec3{0.0F, kCarFloorMeters * kS, 0.0F};
+    return car.position + (car.forward * (along * kS)) + (RightOf(car.forward) * (side * kS)) +
+           vec3{0.0F, kCarFloorMeters * kS, 0.0F};
 }
 
 std::pair<vec3, vec3> CityView::DoorFor(sim::EntityId robot, const TrainPose& train,
                                         vec3 from) const {
     const std::uint64_t hash = robot.value * 0x9E3779B97F4A7C15ULL;
-    const float car = kCarOffsets.at(hash & 1U);
-    const vec3 right = RightOf(train.forward);
-    const float side = glm::dot(from - train.position, right) >= 0.0F ? 1.0F : -1.0F;
-    const vec3 middle = train.position + (train.forward * (car * kS));
+    const CarPose& car = train.cars.at(hash & 1U);
+    const vec3 right = RightOf(car.forward);
+    const float side = glm::dot(from - car.position, right) >= 0.0F ? 1.0F : -1.0F;
+    const vec3 middle = car.position;
     const vec3 floor{0.0F, kCarFloorMeters * kS, 0.0F};
     return {middle + (right * (side * kDoorOutsideMeters * kS)),
             middle + (right * (side * kDoorInsideMeters * kS)) + floor};
@@ -334,18 +257,19 @@ void CityView::SubmitTrains(RenderQueue& queue, double renderTick) {
         const float platform =
             glm::dot(frame.across * static_cast<float>(state.side), right) > 0.0F ? 1.0F : -1.0F;
         const float slide = running ? static_cast<float>(state.doors) * kDoorSlideMeters : 0.0F;
-        for (const float car : kCarOffsets) {
-            SubmitModel(queue, Prop(PropKind::TrainCar),
-                        train.position + (train.forward * (car * kS)), yaw, 0.0F,
-                        vec3(1.0F), kS);
+        // Each car on its own pose, so the cars follow a curve.
+        for (const CarPose& car : train.cars) {
+            const float carYaw = glm::degrees(std::atan2(car.forward.x, car.forward.z));
+            const vec3 carRight = RightOf(car.forward);
+            SubmitModel(queue, Prop(PropKind::TrainCar), car.position, carYaw, 0.0F, vec3(1.0F), kS);
             for (const float side : {-1.0F, 1.0F}) {
                 const float open = side == platform ? slide : 0.0F;
                 for (const float leaf : {-1.0F, 1.0F}) {
-                    const float along = car + (leaf * ((kDoorLeafMeters * 0.5F) + open));
+                    const float along = leaf * ((kDoorLeafMeters * 0.5F) + open);
                     SubmitModel(queue, Prop(PropKind::TrainDoor),
-                                train.position + (train.forward * (along * kS)) +
-                                    (right * (side * kDoorPlaneMeters * kS)),
-                                yaw, 0.0F, vec3(1.0F), kS);
+                                car.position + (car.forward * (along * kS)) +
+                                    (carRight * (side * kDoorPlaneMeters * kS)),
+                                carYaw, 0.0F, vec3(1.0F), kS);
                 }
             }
         }

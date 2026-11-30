@@ -90,6 +90,8 @@ MODULES = {
                     "app/CityDrivers.cpp", I + "Metro.hpp"],
     "view-metro": ["app/CityView.hpp", "app/CityViewInternal.hpp", "app/CityMetroInternal.hpp",
                    "app/CityMetro.cpp", "app/CityDepots.cpp", I + "Metro.hpp"],
+    "view-tracks": ["app/CityView.hpp", "app/CityViewInternal.hpp", "app/CityMetroInternal.hpp",
+                    "app/CityTracks.cpp", I + "Guideway.hpp"],
     "view-interiors": ["app/CityView.hpp", "app/CityViewInternal.hpp", "app/CityInteriors.cpp",
                        "app/Interior.hpp"],
     "floor-plans": ["app/Interior.hpp", "app/InteriorKit.hpp", "app/Interior.cpp",

@@ -223,6 +223,8 @@ TrainState Metro::TrainAt(std::uint32_t line, std::uint32_t train, double time) 
     };
     if (run && run->at && (time >= run->starts || !firstOfDay(run->run))) {
         state.phase = TrainState::Phase::Running;
+        state.move = run->at->move;
+        state.alongMm = run->at->alongMm;
         const auto& frame = frames.at(run->at->move);
         const double fraction = frame.lengthMm > 0.0 ? run->at->alongMm / frame.lengthMm : 0.0;
         state.meters = frame.from + ((frame.to - frame.from) * fraction);

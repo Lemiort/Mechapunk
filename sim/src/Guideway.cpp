@@ -215,6 +215,44 @@ std::vector<TrackMove> NextMoves(const Guideway& guideway, TrackMove move) {
 
 TrackMove Reversed(TrackMove move) { return {move.segment, !move.forward}; }
 
+TrackPose PoseOnCycle(const Guideway& guideway, const std::vector<TrackMove>& cycle,
+                      std::uint32_t move, double alongMm, double offsetMm) {
+    const auto length = [&](std::uint32_t index) {
+        return static_cast<double>(guideway.segments[cycle[index].segment].lengthMm);
+    };
+    const auto count = static_cast<std::uint32_t>(cycle.size());
+    // Straight on past a move's end along its tangent there.
+    const auto onward = [&](std::uint32_t index, double atMm, double beyondMm) {
+        TrackPose pose = PoseAt(guideway, cycle[index], atMm);
+        pose.x += pose.dx * beyondMm / 1000.0;
+        pose.y += pose.dy * beyondMm / 1000.0;
+        pose.z += pose.dz * beyondMm / 1000.0;
+        return pose;
+    };
+    const auto turnsBack = [&](const TrackPose& end, const TrackPose& start) {
+        return (end.dx * start.dx) + (end.dy * start.dy) + (end.dz * start.dz) < 0.0;
+    };
+    double mm = alongMm + offsetMm;
+    std::uint32_t at = move;
+    for (std::uint32_t steps = 0; steps < count && mm > length(at); ++steps) {
+        const std::uint32_t next = (at + 1) % count;
+        if (turnsBack(PoseAt(guideway, cycle[at], length(at)), PoseAt(guideway, cycle[next], 0.0))) {
+            return onward(at, length(at), mm - length(at));
+        }
+        mm -= length(at);
+        at = next;
+    }
+    for (std::uint32_t steps = 0; steps < count && mm < 0.0; ++steps) {
+        const std::uint32_t previous = (at + count - 1) % count;
+        if (turnsBack(PoseAt(guideway, cycle[previous], length(previous)), PoseAt(guideway, cycle[at], 0.0))) {
+            return onward(at, 0.0, mm);
+        }
+        at = previous;
+        mm += length(at);
+    }
+    return PoseAt(guideway, cycle[at], mm);
+}
+
 std::optional<std::vector<TrackMove>> FindPath(const Guideway& guideway,
                                                TrackMove start,
                                                std::uint32_t targetSegment) {

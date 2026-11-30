@@ -45,6 +45,7 @@ add_executable(mechapunk
     app/CityLights.cpp
     app/CityMassing.cpp
     app/CityMetro.cpp
+    app/CityTracks.cpp
     app/CityDepots.cpp
     app/CityRobots.cpp
     app/CityStatic.cpp

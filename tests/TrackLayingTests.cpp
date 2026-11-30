@@ -274,3 +274,38 @@ TEST(TrackLaying, StationsThatMakeNoLineLayNoTrack) {
     EXPECT_TRUE(laid.guideway.platforms.empty());
     EXPECT_TRUE(sim::LayGridTracks(sim::City{}).lines.empty());
 }
+
+// A car is posed along its train's cycle (task N, step N6a): within a move it
+// is where PoseAt puts it, past a move's end it goes on into the next move, and
+// where the cycle reverses it goes on straight past the node instead, into the
+// tail beyond the crossover, as a turning train's front car does.
+TEST(TrackLaying, CarsArePosedAlongTheCycle) {
+    const sim::City city = MakeGridCity({{0, 0}, {40, 0}});
+    const sim::LaidNetwork laid = sim::LayGridTracks(city);
+    ASSERT_EQ(laid.lines.size(), 1U);
+    const auto& cycle = laid.lines[0].cycle;
+    const auto& guideway = laid.guideway;
+    const auto length = [&](std::uint32_t move) {
+        return static_cast<double>(guideway.segments[cycle[move].segment].lengthMm);
+    };
+    const auto near = [](const sim::TrackPose& a, const sim::TrackPose& b) {
+        return std::abs(a.x - b.x) < 1e-6 && std::abs(a.y - b.y) < 1e-6 && std::abs(a.z - b.z) < 1e-6;
+    };
+    ASSERT_GT(length(0), 3000.0);
+    EXPECT_TRUE(near(sim::PoseOnCycle(guideway, cycle, 0, 1000.0, 2000.0),
+                     sim::PoseAt(guideway, cycle[0], 3000.0)));
+    // Into the next move where the track runs on.
+    EXPECT_TRUE(near(sim::PoseOnCycle(guideway, cycle, 0, length(0) - 500.0, 1500.0),
+                     sim::PoseAt(guideway, cycle[1], 1000.0)));
+    // Straight on past a reversal stop's node.
+    const auto reversal = std::ranges::find_if(laid.lines[0].stops, [](const sim::LineStop& stop) {
+        return stop.platform == sim::kNoPlatform;
+    });
+    ASSERT_NE(reversal, laid.lines[0].stops.end());
+    const std::uint32_t move = reversal->move;
+    const sim::TrackPose end = sim::PoseAt(guideway, cycle[move], length(move));
+    const sim::TrackPose beyond = sim::PoseOnCycle(guideway, cycle, move, length(move), 5000.0);
+    EXPECT_NEAR(beyond.x, end.x + (end.dx * 5.0), 1e-6);
+    EXPECT_NEAR(beyond.z, end.z + (end.dz * 5.0), 1e-6);
+    EXPECT_NEAR(std::hypot(beyond.x - end.x, beyond.z - end.z), 5.0, 1e-6);
+}
