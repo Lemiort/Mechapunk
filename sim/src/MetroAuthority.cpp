@@ -24,7 +24,7 @@ namespace mechapunk::sim {
 
 void World::ReviewMetroAuthority() {
     const std::vector<MetroLine>& lines = metro_.Lines();
-    if (lines.empty() || state_.settings.metro.minBuildings == 0) {
+    if (lines.empty() || (state_.settings.metro.minBuildings == 0 && state_.settings.city.plannedMetro == 0)) {
         return;
     }
     Economy& economy = state_.economy;

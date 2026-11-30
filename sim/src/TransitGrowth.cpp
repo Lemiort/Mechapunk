@@ -1,13 +1,15 @@
-// World::ReviewTransit: a growing town opens metro stations where buildings
-// stand out of reach of every station. A line needs two stations, so a town
-// with none opens two at once; later ones are opened one at a time, anywhere,
-// and joined by track laid along the streets (task N, step N7c): from the end
-// of the line nearest by street, round its corners, or as a new line from the
-// nearest station when no line can reach. City Hall pays for each station and
-// for each block of track; it opens and lays nothing it cannot pay for, and a
-// station it could not join yet waits for the next night.
+// World::ReviewTransit: a growing town plans its metro every night by the
+// travel time it saves its commuters (NetworkPlan.hpp): a new straight line
+// along a street, or stations straight on from a line's end, whatever saves the
+// most minutes for the credits it costs. City Hall pays for each station and
+// each block of track and builds nothing it cannot pay for. Stations opened by
+// the rule of earlier versions that still wait for track are joined first
+// (PlanConnection: from the end of the line nearest by street, round its
+// corners, or as a new line from the nearest station).
 
 #include <algorithm>
+#include <map>
+#include <cstdio>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
@@ -18,6 +20,7 @@
 
 #include "CityInternal.hpp"
 #include "mechapunk/sim/Construction.hpp"
+#include "mechapunk/sim/NetworkPlan.hpp"
 #include "mechapunk/sim/TrackLaying.hpp"
 #include "mechapunk/sim/World.hpp"
 
@@ -25,7 +28,7 @@ namespace mechapunk::sim {
 
 void World::ReviewTransit() {
     const MetroSettings& settings = state_.settings.metro;
-    if (settings.minBuildings == 0) {
+    if (settings.minBuildings == 0 && state_.settings.city.plannedMetro == 0) {
         return;
     }
     City& city = state_.city;
@@ -34,136 +37,89 @@ void World::ReviewTransit() {
     for (std::uint32_t station = 0; station < city.stations.size(); ++station) {
         laid = ConnectStation(station) || laid;
     }
-    const std::int64_t reach = settings.stationReachMeters;
-    const auto near = [&](NodeId first, NodeId second) {
-        const CityNode& a = city.nodes[first.value];
-        const CityNode& b = city.nodes[second.value];
-        const std::int64_t dx = a.x - b.x;
-        const std::int64_t dz = a.z - b.z;
-        return (dx * dx) + (dz * dz) <= reach * reach;
-    };
-    // The buildings that stand (not the ones going up) out of reach of every station.
-    std::vector<NodeId> stations;
-    for (const Station& station : city.stations) {
-        stations.push_back(station.node);
+    // Nothing before the town has the buildings for it.
+    if (city.buildings.size() < static_cast<std::size_t>(settings.minBuildings)) {
+        if (laid) {
+            RefreshTransit();
+        }
+        return;
     }
-    std::vector<NodeId> uncovered;
-    for (const Building& building : city.buildings) {
-        if (IsUnderConstruction(state_.projects, building.id)) {
+    // The night's commutes: robots by where they live and where they work.
+    std::map<std::pair<std::uint32_t, std::uint32_t>, std::uint32_t> counted;
+    for (const Robot& robot : state_.robots) {
+        const auto home = rooms_.Find(robot.apartment);
+        const auto work = rooms_.Find(robot.workspace);
+        if (home && work && home->building->entrance != work->building->entrance) {
+            ++counted[{home->building->entrance.value, work->building->entrance.value}];
+        }
+    }
+    std::vector<Commute> commutes;
+    for (const auto& [pair, robots] : counted) {
+        commutes.push_back({.home = NodeId{pair.first}, .work = NodeId{pair.second}, .robots = robots});
+    }
+    const auto step = PlanNetwork(city, commutes, settings);
+    if (step && BuildNetworkStep(*step)) {
+        laid = true;
+    }
+    if (laid) {
+        RefreshTransit();
+    }
+}
+
+void World::RefreshTransit() {
+    metro_ = Metro(state_.city);
+    nearestStation_.clear();
+    metersToStation_.clear();
+    IndexStations();
+    ++cityVersion_;
+}
+
+bool World::BuildNetworkStep(const NetworkStep& step) {
+    City& city = state_.city;
+    // City Hall pays the supply market, as it does for public works, or builds nothing.
+    Organization* hall = MutableOrganization(cityHall_);
+    if (hall == nullptr || hall->credits < step.cost) {
+        return false;
+    }
+    hall->credits -= step.cost;
+    hall->today.supplies += step.cost;
+    state_.economy.supplyMarket += step.cost;
+    state_.today.supplies += step.cost;
+    state_.today.publicSpending += step.cost;
+    // A station at every stop that has none.
+    std::vector<std::uint32_t> stations;
+    for (const NodeId node : step.stops) {
+        const auto found = std::ranges::find_if(city.stations, [&](const Station& station) { return station.node == node; });
+        if (found != city.stations.end()) {
+            stations.push_back(static_cast<std::uint32_t>(found - city.stations.begin()));
             continue;
         }
-        if (std::ranges::none_of(stations, [&](NodeId station) {
-                return near(building.entrance, station);
-            })) {
-            uncovered.push_back(building.entrance);
-        }
+        const auto index = static_cast<std::uint32_t>(city.stations.size());
+        city.stations.push_back({.node = node, .name = city_build::StationName(index)});
+        Emit({.tick = state_.tick, .kind = EventKind::StationOpened, .credits = static_cast<std::int64_t>(index)});
+        stations.push_back(index);
     }
-    const auto refresh = [&] {
-        metro_ = Metro(city);
-        nearestStation_.clear();
-        metersToStation_.clear();
-        IndexStations();
-        ++cityVersion_;
+    // The track, stop by stop along the path.
+    const auto stretch = [&](NodeId from, NodeId to) {
+        const auto a = std::ranges::find(step.path, from);
+        const auto b = std::ranges::find(step.path, to);
+        return std::vector<NodeId>(a, b + 1);
     };
-    if (uncovered.size() < static_cast<std::size_t>(settings.minBuildings)) {
-        if (laid) {
-            refresh();
+    if (step.extend) {
+        TakeUpDepotTrack(city, step.line);
+        NodeId from = step.path.front();
+        for (std::size_t index = 0; index != step.stops.size(); ++index) {
+            ExtendLine(city, step.line, step.atEnd, stretch(from, step.stops[index]), stations[index]);
+            from = step.stops[index];
         }
-        return;
+        LayDepotTrack(city, step.line);
+        return true;
     }
-
-    // Stations to open: two for a town with fewer than two, else one.
-    const std::size_t wanted = stations.size() < 2 ? 2 - stations.size() : 1;
-    std::vector<NodeId> chosen;
-    for (std::size_t round = 0; round != wanted; ++round) {
-        const bool completesLine = stations.size() + chosen.size() == 1;
-        std::vector<NodeId> all = stations;
-        all.insert(all.end(), chosen.begin(), chosen.end());
-        // A station stands on straight track only: never where a line turns.
-        const auto turnsAt = [&](NodeId node) {
-            const CityNode& at = city.nodes[node.value];
-            return std::ranges::any_of(city.guideway.segments, [&](const TrackSegment& segment) {
-                const TrackPoint& a = city.guideway.nodes[segment.from.node];
-                const TrackPoint& b = city.guideway.nodes[segment.to.node];
-                const auto near = [&](const TrackPoint& p) {
-                    return std::abs(p.x - (at.x * 1000)) <= kCurveRadiusMm + kTrackOffsetMm &&
-                           std::abs(p.z - (at.z * 1000)) <= kCurveRadiusMm + kTrackOffsetMm;
-                };
-                return segment.metersPerMinute == kCurveMetersPerMinute && near(a) && near(b);
-            });
-        };
-        const auto taken = [&](NodeId node) { return std::ranges::contains(all, node) || turnsAt(node); };
-        bool found = false;
-        NodeId best;
-        std::size_t bestScore = 0;
-        for (const CityNode& node : city.nodes) {
-            if (taken(node.id)) {
-                continue;
-            }
-            const auto score = static_cast<std::size_t>(std::ranges::count_if(
-                uncovered, [&](NodeId entrance) { return near(entrance, node.id); }));
-            if (!found || score > bestScore) {
-                found = true;
-                best = node.id;
-                bestScore = score;
-            }
-        }
-        // The first station of a line must serve someone; the one that completes
-        // a line is opened wherever it serves most, even nobody new.
-        if (!found || (bestScore == 0 && !completesLine)) {
-            break;
-        }
-        chosen.push_back(best);
-        std::erase_if(uncovered, [&](NodeId entrance) { return near(entrance, best); });
+    const std::uint32_t line = OpenLine(city, stretch(step.stops[0], step.stops[1]), stations[0], stations[1]);
+    for (std::size_t index = 2; index < step.stops.size(); ++index) {
+        ExtendLine(city, line, true, stretch(step.stops[index - 1], step.stops[index]), stations[index]);
     }
-    if (chosen.empty() || (stations.size() + chosen.size() < 2)) {
-        if (laid) {
-            refresh();
-        }
-        return;
-    }
-    // The new stations, and the track that joins each to a line: planned first,
-    // so City Hall opens nothing it cannot also join. A station no track can
-    // reach yet still opens, and waits for its track.
-    const std::size_t firstNew = city.stations.size();
-    for (const NodeId node : chosen) {
-        city.stations.push_back(
-            {.node = node,
-             .name = city_build::StationName(static_cast<std::uint32_t>(city.stations.size()))});
-    }
-    std::int64_t trackCost = 0;
-    {
-        // Plans against the lines as they will stand: the first of two new
-        // stations needs none, the second opens a line to it.
-        const auto plan = PlanConnection(city, static_cast<std::uint32_t>(city.stations.size() - 1));
-        if (plan) {
-            trackCost = state_.settings.metro.trackCostPerBlock * static_cast<std::int64_t>(plan->path.size() - 1);
-        }
-    }
-    // City Hall pays the supply market, as it does for public works.
-    Organization* hall = MutableOrganization(cityHall_);
-    const std::int64_t cost = settings.stationCost * static_cast<std::int64_t>(chosen.size());
-    if (hall == nullptr || hall->credits < cost + trackCost) {
-        city.stations.resize(firstNew);
-        if (laid) {
-            refresh();
-        }
-        return;
-    }
-    hall->credits -= cost;
-    hall->today.supplies += cost;
-    state_.economy.supplyMarket += cost;
-    state_.today.supplies += cost;
-    state_.today.publicSpending += cost;
-    for (std::size_t index = firstNew; index != city.stations.size(); ++index) {
-        Emit({.tick = state_.tick, .kind = EventKind::StationOpened,
-              .credits = static_cast<std::int64_t>(index)});
-    }
-    // Each new station joined by track; one it cannot be joined yet waits.
-    for (std::size_t index = firstNew; index != city.stations.size(); ++index) {
-        ConnectStation(static_cast<std::uint32_t>(index));
-    }
-    refresh();
+    return true;
 }
 
 namespace {
@@ -186,11 +142,8 @@ bool MayShare(const City& city, const std::vector<NodeId>& path, std::optional<s
     }
     return ShareablePath(city, path, shared);
 }
-// The street node a line's track comes into its end station from: the far end
-// of the block beside the station that carries a straight of the line's own
-// cycle, not of its tail. The line may have turned between its last two
-// stations, so the station before is no guide (a path from the end must not
-// turn at the station).
+}  // namespace
+
 NodeId ArrivesFrom(const City& city, std::uint32_t line, std::uint32_t station,
                    const std::vector<std::uint32_t>& tail) {
     const NodeId end = city.stations[station].node;
@@ -223,7 +176,6 @@ NodeId ArrivesFrom(const City& city, std::uint32_t line, std::uint32_t station,
     }
     return NodeId{UINT32_MAX};
 }
-}  // namespace
 
 std::optional<TrackConnection> PlanConnection(const City& city, std::uint32_t station) {
     const auto serves = [&](std::uint32_t index) {

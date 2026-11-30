@@ -38,6 +38,7 @@
 #include "Scene.hpp"
 #include "Screenshot.hpp"
 #include "SimulationHost.hpp"
+#include "Startup.hpp"
 #include "imgui.h"
 #include "mechapunk/sim/GameTime.hpp"
 #include "mechapunk/sim/Save.hpp"
@@ -71,85 +72,6 @@ constexpr float kMaxFigureScale = 6.0F;
 // UI font shipped with the imgui package, copied next to the game.
 constexpr const char* kUiFont = "fonts/Roboto-Medium.ttf";
 constexpr float kUiFontSize = 17.0F;
-
-struct Options {
-    bool startNew{false};
-    std::uint64_t seed{1};
-    std::uint32_t robots{10000};
-    std::filesystem::path savePath{"mechapunk-save.json"};
-    // A robot to select and follow from the start, by id; 0 for none.
-    std::uint64_t follow{0};
-    // --town: a seed town that grows (sim::TownSettings), 30 robots unless --robots says.
-    bool town{true};
-    bool robotsGiven{false};
-};
-
-std::optional<Options> ParseOptions(std::span<char*> arguments) {
-    Options options;
-    for (std::size_t index = 1; index < arguments.size(); ++index) {
-        const std::string_view name = arguments[index];
-        const bool hasValue = index + 1 < arguments.size();
-        const auto parse = [&](auto& value) {
-            const std::string_view text = arguments[++index];
-            const auto [end, error] =
-                std::from_chars(text.data(), text.data() + text.size(), value);
-            return error == std::errc{} && end == text.data() + text.size();
-        };
-        if (name == "--new") {
-            options.startNew = true;
-        } else if (name == "--seed" && hasValue && parse(options.seed)) {
-            options.startNew = true;
-        } else if (name == "--town") {
-            options.town = true;
-            options.startNew = true;
-        } else if (name == "--robots" && hasValue && parse(options.robots) &&
-                   options.robots > 0) {
-            options.startNew = true;
-            options.robotsGiven = true;
-        } else if (name == "--save" && hasValue) {
-            options.savePath = arguments[++index];
-        } else if (name == "--follow" && hasValue && parse(options.follow)) {
-        } else {
-            spdlog::error(
-                "Usage: mechapunk [--new] [--town] [--seed N] [--robots N] "
-                "[--save FILE] [--follow ROBOT_ID]");
-            return std::nullopt;
-        }
-    }
-    if (options.town && !options.robotsGiven) {
-        options.robots = sim::kTownRobots;
-    }
-    return options;
-}
-
-// Continues the saved world when there is one, otherwise starts a new city.
-sim::World LoadOrCreateWorld(const Options& options) {
-    if (!options.startNew && std::filesystem::exists(options.savePath)) {
-        auto state = sim::LoadWorldFromFile(options.savePath);
-        std::expected<sim::World, std::string> world =
-            state ? sim::World::FromState(std::move(*state))
-                  : std::unexpected(state.error());
-        if (world) {
-            spdlog::info("Continuing {} at {}", options.savePath.string(),
-                         sim::FormatTime(world->CurrentTick()));
-            return std::move(*world);
-        }
-        // Keep the unreadable save for inspection instead of overwriting it.
-        std::filesystem::path broken = options.savePath;
-        broken += ".broken";
-        std::error_code renameError;
-        std::filesystem::rename(options.savePath, broken, renameError);
-        spdlog::error(
-            "Cannot continue {}: {}. Moved it to {} and started a new city.",
-            options.savePath.string(), world.error(), broken.string());
-    }
-    spdlog::info("Starting a new city: seed {}, {} robots", options.seed,
-                 options.robots);
-    return sim::World::Generate(
-        {.seed = options.seed,
-         .robots = options.robots,
-         .settings = options.town ? sim::TownSettings() : sim::SimSettings{}});
-}
 
 class Game {
 public:
@@ -569,7 +491,6 @@ private:
             }
             jumpTo_ = {};
         }
-        // A train the inspector's Look at chose: moved to once, then followed.
         if (trainFollowed_) {
             if (const auto position = city_.TrainPosition((*trainFollowed_)[0], (*trainFollowed_)[1], renderTick)) {
                 if (trainJump_) {
@@ -793,8 +714,7 @@ private:
     bool following_{false};
     // Robot to move the camera to once it has been drawn.
     sim::EntityId jumpTo_;
-    // The train the camera rides along with (line, train), and whether it has
-    // still to move there.
+    // The train the camera follows (line, train), and whether to jump there.
     std::optional<std::array<std::uint32_t, 2>> trainFollowed_;
     bool trainJump_{false};
     bool screenshotRequested_{false};

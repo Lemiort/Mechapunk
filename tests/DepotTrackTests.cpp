@@ -93,18 +93,20 @@ TEST(DepotTrack, TakingTheTrackUpLeavesTheLinesOwnTrack) {
 // depot way off the line's street lies in its depot's footprint, in no other
 // building's (a play-test found a line's sidings in a block of flats, its
 // depot standing on a street the line had turned off).
-TEST(DepotTrack, ATownsDepotTrackEndsInItsOwnDepot) {
-    sim::World world = sim::World::Generate({.seed = 1, .robots = 30, .settings = sim::TownSettings()});
+TEST(DepotTrack, APlannedCitysDepotTrackEndsInItsOwnDepot) {
+    sim::SimSettings settings;
+    settings.city.plannedMetro = 1;
+    sim::World world = sim::World::Generate({.seed = 1, .robots = 3000, .settings = settings});
     const auto done = [&] {
         const sim::City& city = world.State().city;
         return city.lines.size() >= 2 && std::ranges::all_of(city.lines, [](const sim::TransitLine& line) {
                    return line.depot.IsValid();
                });
     };
-    for (int day = 1; day <= 300 && !done(); ++day) {
+    for (int day = 1; day <= 40 && !done(); ++day) {
         world.RunFor(sim::kMinutesPerDay);
     }
-    ASSERT_TRUE(done()) << "the town raised no depot for its second line";
+    ASSERT_TRUE(done()) << "the city raised no depot for its second line";
     const sim::City& city = world.State().city;
     for (std::uint32_t line = 0; line < city.lines.size(); ++line) {
         const sim::TransitLine& saved = city.lines[line];

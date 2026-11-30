@@ -20,6 +20,8 @@ TEST(GrowthChronicle, ATownTellsItsGrowth) {
     settings.construction.streakNights = 2;
     settings.construction.freeBedsPercent = 10;
     settings.metro.minBuildings = 6;
+    // Any line that saves a minute: a test town is too small to pay for one.
+    settings.metro.minutesPerThousandCredits = 0;
     settings.economy.robotsPerBank = 60;
     settings.economy.workplacesPerCorporation = 2;
     settings.crime.minGangs = 0;

@@ -546,6 +546,10 @@ private:
     void ReviewTransit();
     // Lays track to a station no line serves; whether it did (TransitGrowth.cpp).
     bool ConnectStation(std::uint32_t station);
+    // Builds a step of the network plan if City Hall can pay for it; whether it did.
+    bool BuildNetworkStep(const struct NetworkStep& step);
+    // The metro, its station index and the city's version, after track changed.
+    void RefreshTransit();
     // Founds the Metro Authority and a crew room for each line of a town's metro.
     void ReviewMetroAuthority();
     [[nodiscard]] std::int64_t UpkeepOf(const Room& apartment) const;

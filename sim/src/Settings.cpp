@@ -112,6 +112,7 @@ const std::array kEntries{
     MECHAPUNK_SETTING(city, towerJobs, 0, 6000),
     MECHAPUNK_SETTING(city, stationSpacing, 1, 1000),
     MECHAPUNK_SETTING(city, stationOffset, 0, 1000),
+    MECHAPUNK_SETTING(city, plannedMetro, 0, 1),
     MECHAPUNK_SETTING(city, seedTown, 0, 1),
     MECHAPUNK_SETTING(city, seedGridSize, 3, 9),
     MECHAPUNK_SETTING(city, seedDormFloors, 2, 12),
@@ -191,8 +192,10 @@ const std::array kEntries{
     MECHAPUNK_SETTING(social, friendPull, 0, 25000),
     MECHAPUNK_SETTING(social, closeFriendPull, 0, 50000),
     MECHAPUNK_SETTING(social, rivalPush, 0, 20000),
-    MECHAPUNK_SETTING(metro, stationReachMeters, 1, 100000),
     MECHAPUNK_SETTING(metro, minBuildings, 0, 1000),
+    MECHAPUNK_SETTING(metro, stationSpacingMeters, 1, 100000),
+    MECHAPUNK_SETTING(metro, lineSpacingMeters, 1, 100000),
+    MECHAPUNK_SETTING(metro, minutesPerThousandCredits, 0, 1000000),
     MECHAPUNK_SETTING(metro, stationCost, 0, 1000000),
     MECHAPUNK_SETTING(metro, trackCostPerBlock, 0, 100000),
     MECHAPUNK_SETTING(body, legWearPerHundredMinutes, 0, 1000),
@@ -343,12 +346,6 @@ SimSettings TownSettings() {
     settings.population.immigration = 1;
     settings.construction.freeBedsPercent = 10;
     settings.metro.minBuildings = 6;
-    // A station serves its own block's corners and the next intersections
-    // (80 m, or 113 m across a block) but not two blocks away: a station about
-    // every second intersection, as a generated city has them, so the metro
-    // grows and gains lines with the town instead of waiting for it to span a
-    // kilometre.
-    settings.metro.stationReachMeters = 120;
     settings.economy.robotsPerBank = 400;
     settings.economy.workplacesPerCorporation = 3;
     settings.economy.inflationTarget = 1;

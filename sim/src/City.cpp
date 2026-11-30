@@ -238,7 +238,8 @@ City GenerateCity(const CityParams& requested, Pcg32& random,
     // Stations at every second intersection, one in from the edge, so no
     // corner of the city is far from one. A seed town has none: its metro
     // opens when the town has spread (task K).
-    for (std::uint32_t row = static_cast<std::uint32_t>(params.city.stationOffset); !seedTown && row < size; row += static_cast<std::uint32_t>(params.city.stationSpacing)) {
+    const bool planned = seedTown || params.city.plannedMetro != 0;
+    for (std::uint32_t row = static_cast<std::uint32_t>(params.city.stationOffset); !planned && row < size; row += static_cast<std::uint32_t>(params.city.stationSpacing)) {
         for (std::uint32_t column = static_cast<std::uint32_t>(params.city.stationOffset); column < size;
              column += static_cast<std::uint32_t>(params.city.stationSpacing)) {
             const auto number = static_cast<std::uint32_t>(city.stations.size());

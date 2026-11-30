@@ -330,6 +330,11 @@ struct CitySettings {
 
     std::int64_t stationOffset{1};
 
+    // 1: a generated city is laid without a metro, and its City Hall plans one
+    // night by night (NetworkPlan.hpp), as a growing town does; 0: the
+    // generated grid of lines.
+    std::int64_t plannedMetro{0};
+
     // 1 generates a seed town instead of a full city: one dormitory and one
     // workshop on a small grid, with no metro. It grows on its own (task K).
     std::int64_t seedTown{0};
@@ -643,13 +648,19 @@ struct VenuesSettings {
 
 // How the metro grows with a town (task K, step K11).
 struct MetroSettings {
-    // A building farther than this from every station is out of the metro's reach.
-    std::int64_t stationReachMeters{400};
-
-    // When at least this many buildings are out of reach, City Hall opens a
-    // station (two when there is no line yet). 0 turns it off, as in a full city,
-    // whose stations are all laid out at the start; a town sets 6.
+    // A town plans its metro (NetworkPlan.hpp) once it has this many
+    // buildings. 0 turns it off, as in a full city, whose stations are all laid
+    // out at the start; a town sets 6.
     std::int64_t minBuildings{0};
+
+    // About this far apart a line's stations stand, and at least this far a new
+    // line keeps from a parallel one.
+    std::int64_t stationSpacingMeters{240};
+    std::int64_t lineSpacingMeters{240};
+
+    // City Hall builds the planner's best step only if it saves the commutes at
+    // least this many minutes a day for every thousand credits it costs.
+    std::int64_t minutesPerThousandCredits{2};
 
     // Credits City Hall pays the supply market for each station it opens.
     std::int64_t stationCost{2000};

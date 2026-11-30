@@ -1,7 +1,7 @@
 {
    "format": "mechapunk-save",
-   "version": 56,
-   "gameVersion": "0.56.0",
+   "version": 57,
+   "gameVersion": "0.57.0",
    "world": {
       "tick": 28370,
       "seed": 33,
@@ -24753,6 +24753,7 @@
             "towerJobs": 60,
             "stationSpacing": 2,
             "stationOffset": 1,
+            "plannedMetro": 0,
             "seedTown": 0,
             "seedGridSize": 3,
             "seedDormFloors": 4,
@@ -24865,8 +24866,10 @@
             "maxWorkspaceStaff": 10
          },
          "metro": {
-            "stationReachMeters": 400,
             "minBuildings": 0,
+            "stationSpacingMeters": 240,
+            "lineSpacingMeters": 240,
+            "minutesPerThousandCredits": 2,
             "stationCost": 2000,
             "trackCostPerBlock": 500
          },

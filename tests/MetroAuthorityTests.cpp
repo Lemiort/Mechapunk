@@ -26,6 +26,8 @@ sim::SimSettings Town() {
     settings.construction.streakNights = 2;
     settings.construction.freeBedsPercent = 10;
     settings.metro.minBuildings = 6;
+    // Any line that saves a minute: a test town is too small to pay for one.
+    settings.metro.minutesPerThousandCredits = 0;
     return settings;
 }
 
@@ -119,12 +121,13 @@ TEST(MetroAuthority, RaisesADepotOnTheLinesStreet) {
     EXPECT_TRUE(sim::ValidateWorldState(world.State()));
 }
 
-// The metro grows with the town: by day 300 a seed town has more than the two
-// stations it opened with and a second line, each line with a depot on its
-// street that no other line has.
+// The metro grows with the city: a city that plans its metro has a few lines
+// within days, each with a depot on its street that no other line has.
 TEST(MetroAuthority, TheMetroGrowsAndEachLineGetsADepot) {
-    sim::World world = sim::World::Generate({.seed = 1, .robots = 30, .settings = sim::TownSettings()});
-    world.RunFor(300 * sim::kMinutesPerDay);
+    sim::SimSettings settings;
+    settings.city.plannedMetro = 1;
+    sim::World world = sim::World::Generate({.seed = 1, .robots = 3000, .settings = settings});
+    world.RunFor(20 * sim::kMinutesPerDay);
     const sim::City& city = world.State().city;
     EXPECT_GT(city.stations.size(), 2U);
     ASSERT_GE(world.GetMetro().Lines().size(), 2U);

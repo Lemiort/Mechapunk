@@ -1,10 +1,14 @@
-// The metro grows with a town (task K, step K11): stations open where
-// buildings are out of reach, two at first so that there is a line.
+// A city's metro planned night by night by the time it saves its commuters
+// (NetworkPlan.hpp): a grid of straight lines along the station lattice, every
+// two crossing lines meeting at a station.
 
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <cstdint>
+#include <set>
 
+#include "mechapunk/sim/Guideway.hpp"
 #include "mechapunk/sim/Save.hpp"
 #include "mechapunk/sim/World.hpp"
 
@@ -21,35 +25,31 @@ sim::SimSettings Town(std::int64_t minBuildings) {
     settings.construction.streakNights = 2;
     settings.construction.freeBedsPercent = 10;
     settings.metro.minBuildings = minBuildings;
+    // Any line that saves a minute: a test town is too small to pay for one.
+    settings.metro.minutesPerThousandCredits = 0;
     return settings;
+}
+sim::SimSettings Planned() {
+    sim::SimSettings settings;
+    settings.city.plannedMetro = 1;
+    return settings;
+}
+
+// A line's axis: whether its stations all stand on one row (true) or one column.
+bool AlongX(const sim::City& city, const sim::TransitLine& line) {
+    const sim::CityNode& first = city.nodes[city.stations[line.stations.front()].node.value];
+    return std::ranges::all_of(line.stations, [&](std::uint32_t station) {
+        return city.nodes[city.stations[station].node.value].z == first.z;
+    });
 }
 }  // namespace
 
-TEST(TransitGrowth, ATownOpensItsFirstStations) {
-    sim::World world = sim::World::Generate({.seed = 1, .robots = 30, .settings = Town(6)});
+// A town of today's size is crossed on foot in under ten minutes: no line
+// saves its commuters enough to be worth building, so it walks.
+TEST(TransitGrowth, ASmallTownWalks) {
+    sim::World world = sim::World::Generate({.seed = 1, .robots = 30, .settings = sim::TownSettings()});
+    world.RunFor(60 * sim::kMinutesPerDay);
     EXPECT_TRUE(world.State().city.stations.empty());
-    std::size_t stationsBefore = 0;
-    bool grew = false;
-    for (int day = 1; day <= 150; ++day) {
-        world.RunFor(sim::kMinutesPerDay);
-        const std::size_t now = world.State().city.stations.size();
-        if (!grew && now > 0) {
-            grew = true;
-            EXPECT_EQ(now, 2U) << "the first two open together";
-            EXPECT_FALSE(world.GetMetro().Lines().empty());
-        }
-        EXPECT_GE(now, stationsBefore);
-        stationsBefore = now;
-        ASSERT_TRUE(sim::ValidateWorldState(world.State())) << "day " << day;
-    }
-    EXPECT_TRUE(grew) << "no station in 150 days";
-    EXPECT_TRUE(sim::ValidateEconomy(world.State()));
-    // A save round trip keeps the stations.
-    auto json = sim::SerializeWorld(world.State());
-    ASSERT_TRUE(json.has_value()) << json.error();
-    auto loaded = sim::DeserializeWorld(*json);
-    ASSERT_TRUE(loaded.has_value()) << loaded.error();
-    EXPECT_EQ(loaded->city.stations.size(), world.State().city.stations.size());
 }
 
 TEST(TransitGrowth, AFullCityAndADefaultTownOpenNone) {
@@ -58,48 +58,76 @@ TEST(TransitGrowth, AFullCityAndADefaultTownOpenNone) {
     EXPECT_TRUE(world.State().city.stations.empty());
 }
 
-TEST(TransitGrowth, TheMoneyAddsUpAndTrainsCarryRobots) {
-    sim::World world = sim::World::Generate({.seed = 3, .robots = 30, .settings = Town(6)});
-    std::int64_t rides = 0;
-    for (int day = 1; day <= 200; ++day) {
+// A generated city laid without a metro plans one: straight lines along the
+// lattice's rows and columns, each crossing of two lines a station of both,
+// trains that carry robots, money that adds up and a state that saves and loads.
+TEST(TransitGrowth, APlannedCityGrowsAGridOfLines) {
+    sim::World world = sim::World::Generate({.seed = 1, .robots = 3000, .settings = Planned()});
+    EXPECT_TRUE(world.State().city.stations.empty());
+    for (int day = 1; day <= 15 && world.State().city.lines.size() < 4; ++day) {
         world.RunFor(sim::kMinutesPerDay);
+        ASSERT_TRUE(sim::ValidateWorldState(world.State())) << "day " << day;
     }
+    const sim::City& city = world.State().city;
+    ASSERT_GE(city.lines.size(), 3U);
+    std::set<bool> axes;
+    for (const sim::TransitLine& line : city.lines) {
+        for (const sim::TrackMove& move : line.cycle) {
+            EXPECT_NE(city.guideway.segments[move.segment].metersPerMinute, sim::kCurveMetersPerMinute)
+                << "a planned line runs straight";
+        }
+        axes.insert(AlongX(city, line));
+    }
+    EXPECT_EQ(axes.size(), 2U) << "lines both ways";
+    // Where a row line and a column line cross, both stop.
+    for (const sim::TransitLine& row : city.lines) {
+        for (const sim::TransitLine& column : city.lines) {
+            if (!AlongX(city, row) || AlongX(city, column)) {
+                continue;
+            }
+            const auto coordinates = [&](const sim::TransitLine& line, bool x) {
+                std::vector<std::int32_t> values;
+                for (const std::uint32_t station : line.stations) {
+                    const sim::CityNode& node = city.nodes[city.stations[station].node.value];
+                    values.push_back(x ? node.x : node.z);
+                }
+                return std::pair{std::ranges::min(values), std::ranges::max(values)};
+            };
+            const std::int32_t z = city.nodes[city.stations[row.stations.front()].node.value].z;
+            const std::int32_t x = city.nodes[city.stations[column.stations.front()].node.value].x;
+            const auto [west, east] = coordinates(row, true);
+            const auto [north, south] = coordinates(column, false);
+            if (x < west || x > east || z < north || z > south) {
+                continue;
+            }
+            const auto stopsAt = [&](const sim::TransitLine& line) {
+                return std::ranges::any_of(line.stations, [&](std::uint32_t station) {
+                    const sim::CityNode& node = city.nodes[city.stations[station].node.value];
+                    return node.x == x && node.z == z;
+                });
+            };
+            EXPECT_TRUE(stopsAt(row) && stopsAt(column)) << "lines cross at (" << x << ", " << z << ") without a station";
+        }
+    }
+    std::int64_t rides = 0;
     for (const sim::DailyStats& day : world.State().history) {
         rides += day.counted.metroRides;
     }
+    EXPECT_GT(rides, 0);
     EXPECT_TRUE(sim::ValidateEconomy(world.State()));
-    EXPECT_FALSE(world.State().city.stations.empty());
-    EXPECT_GE(rides, 0);  // May be none: a small town walks.
+    auto json = sim::SerializeWorld(world.State());
+    ASSERT_TRUE(json.has_value()) << json.error();
+    auto loaded = sim::DeserializeWorld(*json);
+    ASSERT_TRUE(loaded.has_value()) << loaded.error();
+    EXPECT_EQ(loaded->city.lines.size(), city.lines.size());
 }
 
-// A growing town lays its track along the streets (task N, step N7c): it
-// opens a station off the row and the column of every station that stands,
-// a line turns a corner to reach it, and every night's state still loads.
-TEST(TransitGrowth, ATownLaysTrackRoundItsCorners) {
-    sim::World world = sim::World::Generate({.seed = 1, .robots = 30, .settings = sim::TownSettings()});
-    bool offGrid = false;
-    bool curves = false;
-    const auto grown = [&] { return world.State().city.stations.size() >= 3; };
-    for (int day = 1; day <= 300 && !(offGrid && curves && grown()); ++day) {
-        world.RunFor(sim::kMinutesPerDay);
-        const sim::City& city = world.State().city;
-        ASSERT_TRUE(sim::ValidateWorldState(world.State())) << "day " << day;
-        for (const sim::Station& station : city.stations) {
-            const sim::CityNode& node = city.nodes[station.node.value];
-            offGrid = offGrid || std::ranges::none_of(city.stations, [&](const sim::Station& other) {
-                const sim::CityNode& there = city.nodes[other.node.value];
-                return other.node != station.node && (there.x == node.x || there.z == node.z);
-            });
-        }
-        curves = std::ranges::any_of(city.guideway.segments, [](const sim::TrackSegment& segment) {
-            return segment.metersPerMinute == sim::kCurveMetersPerMinute;
-        });
-    }
-    EXPECT_TRUE(offGrid) << "no station off every other's row and column; " << world.State().city.stations.size()
-                         << " stations, " << world.State().city.lines.size() << " lines";
-    EXPECT_TRUE(curves) << "no line turned a corner";
-    EXPECT_TRUE(grown()) << "the town opened no third station to join";
-    // Every station is served by a line, or waits for track the town can reach.
-    EXPECT_FALSE(world.State().city.lines.empty());
-    EXPECT_TRUE(sim::ValidateEconomy(world.State()));
+// The same city with the bar set out of reach builds nothing: the planner
+// builds only what saves enough for what it costs.
+TEST(TransitGrowth, NothingIsBuiltThatSavesTooLittle) {
+    sim::SimSettings settings = Planned();
+    settings.metro.minutesPerThousandCredits = 1000000;
+    sim::World world = sim::World::Generate({.seed = 1, .robots = 3000, .settings = settings});
+    world.RunFor(3 * sim::kMinutesPerDay);
+    EXPECT_TRUE(world.State().city.stations.empty());
 }

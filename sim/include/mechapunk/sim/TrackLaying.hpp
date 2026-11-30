@@ -128,6 +128,13 @@ struct TrackConnection {
     std::uint32_t from{};  // a new line: its first station.
     std::vector<NodeId> path;
 };
+// The street node a line's track comes into its end station from: the far end
+// of the block beside the station that carries a straight of the line's own
+// cycle, not of `tail` (its turn there). The line may have turned between its
+// last two stations, so the station before is no guide. UINT32_MAX for none.
+[[nodiscard]] NodeId ArrivesFrom(const City& city, std::uint32_t line, std::uint32_t station,
+                                 const std::vector<std::uint32_t>& tail);
+
 [[nodiscard]] std::optional<TrackConnection> PlanConnection(const City& city, std::uint32_t station);
 
 // Where a building stands: the middle of its plot, in millimetres on the
