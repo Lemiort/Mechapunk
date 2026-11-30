@@ -31,6 +31,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | founding | 18k | `World.hpp`, `Economy.hpp`, `EconomyInternal.hpp`, `Founding.cpp`, `Banks.cpp`, `Corporations.cpp`, `BanksTests.cpp` |
 | units | 16k | `World.hpp`, `Economy.hpp`, `EconomyInternal.hpp`, `Units.cpp`, `VenueTests.cpp` |
 | statistics | 22k | `Economy.hpp`, `EconomyInternal.hpp`, `EconomyStatistics.cpp`, `Statistics.hpp`, `StatisticsInternal.hpp`, `Statistics.cpp`, `StatisticsChronicle.cpp`, `StatisticsConstruction.cpp` |
+| statistics-transport | 3k | `StatisticsInternal.hpp`, `StatisticsTransport.cpp`, `LineLists.hpp` |
 | careers | 23k | `World.hpp`, `Careers.hpp`, `Construction.hpp`, `Careers.cpp`, `Venues.hpp`, `Venues.cpp`, `CareersTests.cpp` |
 | careers-homes | 10k | `World.hpp`, `Careers.hpp`, `CareersHomes.cpp` |
 | social | 21k | `World.hpp`, `Social.hpp`, `Social.cpp`, `SocialTests.cpp` |

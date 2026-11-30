@@ -62,6 +62,7 @@ add_executable(mechapunk
     app/Links.cpp
     app/StatisticsChronicle.cpp
     app/StatisticsConstruction.cpp
+    app/StatisticsTransport.cpp
     app/Statistics.cpp
     app/Rain.cpp
     app/SimulationHost.cpp

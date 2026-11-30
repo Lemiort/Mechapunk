@@ -102,4 +102,10 @@ void DrawConstruction(const std::vector<sim::DailyStats>& history,
                       const WorldFrame& frame, const CityView& city,
                       std::optional<InspectorRequest>* request);
 
+// The Transport tab, drawn in StatisticsTransport.cpp: walks and metro rides
+// by day, the share that ride and the fares; the lines, and the riders setting
+// out from and heading for each station now, each a link to its page.
+void DrawTransport(const std::vector<sim::DailyStats>& history, const WorldFrame& frame,
+                   const CityView& city, std::optional<InspectorRequest>* request);
+
 }  // namespace mechapunk

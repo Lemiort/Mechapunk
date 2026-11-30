@@ -341,7 +341,8 @@ std::optional<InspectorRequest> DrawOrganizations(StatisticsView& view, const Wo
     std::optional<InspectorRequest> request;
     constexpr ImGuiTableFlags kFlags = ImGuiTableFlags_RowBg | ImGuiTableFlags_ScrollY |
                                        ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_Resizable;
-    if (ImGui::BeginTable("organizations", 8, kFlags, ImVec2{0.0F, 260.0F})) {
+    // The whole tab: nothing else is drawn under it.
+    if (ImGui::BeginTable("organizations", 8, kFlags, ImVec2{0.0F, -FLT_MIN})) {
         ImGui::TableSetupScrollFreeze(0, 1);
         ImGui::TableSetupColumn("Name", ImGuiTableColumnFlags_WidthStretch, 3.0F);
         for (const char* column : {"Sector", "Credits", "Owes", "Revenue", "Wages", "Dividends",
@@ -584,6 +585,10 @@ std::optional<InspectorRequest> DrawStatistics(StatisticsView& view, const World
             }
             if (ImGui::BeginTabItem("Property")) {
                 DrawProperty(history, frame, city, &request);
+                ImGui::EndTabItem();
+            }
+            if (ImGui::BeginTabItem("Transport")) {
+                DrawTransport(history, frame, city, &request);
                 ImGui::EndTabItem();
             }
             if (ImGui::BeginTabItem("Organizations")) {

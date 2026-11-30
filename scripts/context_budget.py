@@ -56,6 +56,7 @@ MODULES = {
                    "sim/src/EconomyStatistics.cpp", "app/Statistics.hpp",
                    "app/StatisticsInternal.hpp", "app/Statistics.cpp",
                    "app/StatisticsChronicle.cpp", "app/StatisticsConstruction.cpp"],
+    "statistics-transport": ["app/StatisticsInternal.hpp", "app/StatisticsTransport.cpp", "app/LineLists.hpp"],
     "careers": [I + "World.hpp", I + "Careers.hpp", I + "Construction.hpp", "sim/src/Careers.cpp",
                 I + "Venues.hpp", "sim/src/Venues.cpp", "tests/CareersTests.cpp"],
     "careers-homes": [I + "World.hpp", I + "Careers.hpp", "sim/src/CareersHomes.cpp"],
