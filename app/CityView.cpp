@@ -321,10 +321,15 @@ void CityView::UpdateCity(const sim::City& city) {
         routeCache_.clear();
         AddGrownStreets(firstEdge);
     }
-    // Stations the metro opened (task K, step K11), or a grid that grew and moved
-    // the city's edge, where the depots stand: the whole metro is drawn again.
-    if (grew || city.stations.size() != city_.stations.size()) {
+    // Stations the metro opened (task K, step K11), track it laid to them (task
+    // N, step N7c: a station can wait nights for its track), or a grid that grew
+    // and moved the city's edge, where the depots stand: the whole metro is
+    // drawn again, from the city's track as it now stands.
+    if (grew || city.stations.size() != city_.stations.size() || city.lines != city_.lines ||
+        city.guideway != city_.guideway) {
         city_.stations = city.stations;
+        city_.guideway = city.guideway;
+        city_.lines = city.lines;
         metro_ = sim::Metro(city_);
         stationRoutes_.clear();
         rideLegs_.clear();
