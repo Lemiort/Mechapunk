@@ -266,3 +266,26 @@ TEST(Metro, DoorsOpenOnlyWhileATrainStandsAtAPlatform) {
     EXPECT_EQ(metro.TrainAt(0, ride->train, ride->departs + 0.05).phase,
               sim::TrainState::Phase::Running);
 }
+
+// A ride names the stops of its line's cycle it boards and leaves at, and
+// their platforms are the two stations' (task N, step N6b: the view puts a
+// rider on that platform).
+TEST(Metro, ARideNamesThePlatformsItUses) {
+    const auto world = City();
+    const sim::City& city = world.State().city;
+    const sim::Metro metro(city);
+    for (std::uint32_t line = 0; line < metro.Lines().size(); ++line) {
+        const auto& stations = metro.Lines()[line].stations;
+        for (const bool up : {true, false}) {
+            const std::uint32_t from = up ? stations.front() : stations.back();
+            const std::uint32_t to = up ? stations.back() : stations.front();
+            const auto leg = metro.Ride(line, from, to, kNoon);
+            ASSERT_TRUE(leg.has_value());
+            const auto& stops = city.lines.at(line).stops;
+            ASSERT_LT(leg->fromStop, stops.size());
+            ASSERT_LT(leg->toStop, stops.size());
+            EXPECT_EQ(city.guideway.platforms.at(stops[leg->fromStop].platform).station, from);
+            EXPECT_EQ(city.guideway.platforms.at(stops[leg->toStop].platform).station, to);
+        }
+    }
+}

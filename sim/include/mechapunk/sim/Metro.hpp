@@ -71,6 +71,10 @@ struct Leg {
     // Which train, and the start of its round trip.
     std::uint32_t train{};
     double roundTripStart{};
+    // The stops of the line's saved cycle the ride boards and leaves at:
+    // their platforms are where a rider waits and gets off.
+    std::uint32_t fromStop{};
+    std::uint32_t toStop{};
 };
 
 // A metro driver's run in one shift: the train it takes over at its line's

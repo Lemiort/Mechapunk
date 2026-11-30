@@ -492,7 +492,19 @@ whenever you like, but re-read J2 and J3 against the new `Metro` after N5b.
   say so in the commit, and name the decks, rails, crossovers and columns as
   what the user should look at.
 
-### - [ ] N6b. Stations and riders by platform (view-metro)
+### - [x] N6b. Stations and riders by platform (view-metro)
+
+- Done 2026-11-30. **Not seen in the game.** `Leg` gained `fromStop` and
+  `toStop` (tested in `Metro.ARideNamesThePlatformsItUses`). New view helpers:
+  `PlatformFrameOf`, `NearerEnd`, `PlatformOf`. The platform boxes stay upright
+  to the axes, because a platform stands on straight track along a street; a
+  diagonal platform would need `AddStaticBeam` boxes. A rider takes the stairs
+  at the end nearer the point its street route comes from (the station's
+  corner when it changes lines); a driver the end nearer its depot's route.
+  `DriverPlan` holds the first stop's platform instead of `axis`. Trains still
+  open their doors on the right of travel, where right-hand running puts
+  every platform today. Left reading `MetroLine::axis`: `FrameOf` and
+  `CityDepots.cpp` (step N8).
 
 - Module: view-metro. Depends on: N6a. Save change: no.
 - Open: `app/CityMetro.cpp` (`StairsOf`, `PlatformSpot`, `AddStations`, `DoorFor`,

@@ -144,7 +144,7 @@ std::optional<CityView::DriverPlan> CityView::PlanDriver(const RobotFrame& robot
                 std::max(clockIn, run->boards - kDriverEarlyMinutes - kDriverWalkMinutes);
             plan = DriverPlan{.line = *line,
                               .station = metro.stations.front(),
-                              .axis = metro.axis,
+                              .platform = city_.lines.at(*line).stops.front().platform,
                               .room = robot.workspace,
                               .building = crew->building->id,
                               .leaves = leaves,
@@ -178,9 +178,11 @@ std::optional<CityView::Placement> CityView::DriverPlacement(const RobotFrame& r
         return std::nullopt;
     }
     walk_.clear();
-    const float side = SideOf(sim::Direction::Up);
-    const vec3 platform = PlatformSpot(robot.id, plan->station, plan->axis, side);
-    const Stairs stairs = StairsOf(plan->station, plan->axis, side);
+    const vec3 platform = PlatformSpot(robot.id, plan->platform);
+    const std::vector<vec3>& route = StationRoute(plan->building, plan->station);
+    const Stairs stairs = StairsOf(
+        plan->platform, NearerEnd(plan->platform, route.size() >= 2 ? route[route.size() - 2]
+                                                                     : NodePosition(city_.stations.at(plan->station).node)));
     const auto exact = [&](vec3 point) {
         walk_.push_back({.position = point, .spread = 0.0F, .building = {}, .floor = 0});
     };
@@ -224,7 +226,7 @@ std::optional<CityView::Placement> CityView::DriverPlacement(const RobotFrame& r
     if (renderTick < run.boards) {
         // Waiting on the platform, facing the track.
         return Placement{.position = platform,
-                         .direction = AcrossOf(plan->axis) * -side,
+                         .direction = -PlatformFrameOf(plan->platform).out,
                          .building = {}};
     }
     if (renderTick < run.departs) {

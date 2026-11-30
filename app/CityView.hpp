@@ -251,13 +251,22 @@ private:
     // A point `meters` along a line and `across` meters to its side.
     [[nodiscard]] glm::vec3 LinePoint(const LineFrame& frame, float meters,
                                       float across) const;
-    // The stairs of a station's platform beside one track (side -1 up, +1
-    // down) of its row or column line.
-    [[nodiscard]] Stairs StairsOf(std::uint32_t station, sim::LineAxis axis,
-                                  float side) const;
-    // Where a robot waits for its train on that platform.
-    [[nodiscard]] glm::vec3 PlatformSpot(sim::EntityId robot, std::uint32_t station,
-                                         sim::LineAxis axis, float side) const;
+    // A platform of the guideway: its middle on its track's top, the way
+    // along it, and the way out from the track to it.
+    struct PlatformFrame {
+        glm::vec3 middle;
+        glm::vec3 along;
+        glm::vec3 out;
+    };
+    [[nodiscard]] PlatformFrame PlatformFrameOf(std::uint32_t platform) const;
+    // The stairs at one end of a platform (end -1 or +1 along it).
+    [[nodiscard]] Stairs StairsOf(std::uint32_t platform, float end) const;
+    // The end of a platform whose stairs come down nearer a point.
+    [[nodiscard]] float NearerEnd(std::uint32_t platform, glm::vec3 point) const;
+    // Where a robot waits for its train on a platform.
+    [[nodiscard]] glm::vec3 PlatformSpot(sim::EntityId robot, std::uint32_t platform) const;
+    // The platform of a leg's boarding stop, or of the stop it leaves at.
+    [[nodiscard]] std::uint32_t PlatformOf(const sim::Leg& leg, bool boarding) const;
     // A depot siding's offset across its line.
     [[nodiscard]] static float SidingOffset(const sim::MetroLine& line,
                                             std::uint32_t train);
@@ -338,7 +347,7 @@ private:
     struct DriverPlan {
         std::uint32_t line{};
         std::uint32_t station{};
-        sim::LineAxis axis{};
+        std::uint32_t platform{};  // Its first stop's: the first station, up track.
         sim::EntityId room;
         sim::EntityId building;
         double leaves{};      // Out of the crew room.

@@ -159,7 +159,9 @@ std::optional<Leg> Metro::Ride(std::uint32_t line, std::uint32_t fromStation,
                .departs = boarding->fromDeparts,
                .arrives = boarding->toArrives,
                .train = boarding->train,
-               .roundTripStart = static_cast<double>(boarding->dayStart) + run.arrives.front()};
+               .roundTripStart = static_cast<double>(boarding->dayStart) + run.arrives.front(),
+               .fromStop = boarding->fromStop,
+               .toStop = boarding->toStop};
 }
 
 std::vector<Leg> Metro::Route(std::uint32_t fromStation, std::uint32_t toStation,
