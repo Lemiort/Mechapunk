@@ -89,8 +89,35 @@ void CityView::AddGuideway() {
             ++sides.at(end.node).at(end.side == sim::NodeSide::A ? 0 : 1);
         }
     }
+    // Where a line's depot stands beyond one of its ends, the view lays the
+    // up track on from that end to the depot's curve (CityDepots.cpp): no
+    // bumper where that track carries on.
+    std::vector<vec3> carriedOn;
+    for (std::uint32_t index = 0; index < metro_.Lines().size() && index < depots_.size(); ++index) {
+        if (!depots_[index]) {
+            continue;
+        }
+        const LineFrame frame = FrameOf(index);
+        const float end = TrackEndMeters();
+        const float length = static_cast<float>(metro_.Lines()[index].meters.back());
+        const float junction = DepotJunction(*depots_[index]);
+        if (junction < -static_cast<float>(sim::kTailMeters)) {
+            carriedOn.push_back(LinePoint(frame, -end, -kTrackOffset));
+        }
+        if (junction > length + static_cast<float>(sim::kTailMeters)) {
+            carriedOn.push_back(LinePoint(frame, length + end, -kTrackOffset));
+        }
+    }
     for (std::size_t node = 0; node < guideway.nodes.size(); ++node) {
         if ((sides[node][0] == 0) == (sides[node][1] == 0)) {
+            continue;
+        }
+        const sim::TrackPoint& end = guideway.nodes[node];
+        const vec3 here = vec3{static_cast<float>(end.x), static_cast<float>(end.y),
+                               static_cast<float>(end.z)} * (kS / 1000.0F);
+        if (std::ranges::any_of(carriedOn, [&](const vec3& point) {
+                return glm::distance(vec3{point.x, 0.0F, point.z}, vec3{here.x, 0.0F, here.z}) < 3.0F * kS;
+            })) {
             continue;
         }
         const sim::TrackPoint& point = guideway.nodes[node];

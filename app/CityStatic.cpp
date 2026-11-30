@@ -270,12 +270,17 @@ void CityView::AddStreetLamps(std::size_t firstEdge) {
 }
 
 void CityView::AddStaticBeam(vec3 from, vec3 to, float width, float height, vec3 color) {
+    // Turned to the span's heading, and tilted to its slope, so a beam up a
+    // ramp climbs with it instead of standing level (the cube's local x
+    // rotation comes first: a negative pitch lifts its +z end).
     const vec3 span = to - from;
+    const float length = glm::length(span);
+    const float pitch = length > 0.0F ? -glm::degrees(std::asin(span.y / length)) : 0.0F;
     statics_.push_back(
         {.mesh = assets_.cube.get(),
          .transform = {.position = (from + to) * 0.5F,
-                       .rotationDegrees = {0.0F, glm::degrees(std::atan2(span.x, span.z)), 0.0F},
-                       .scale = {width, height, glm::length(vec3{span.x, 0.0F, span.z})}},
+                       .rotationDegrees = {pitch, glm::degrees(std::atan2(span.x, span.z)), 0.0F},
+                       .scale = {width, height, length}},
          .material = assets_.palette->Get(color)});
 }
 
