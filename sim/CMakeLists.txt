@@ -25,6 +25,7 @@ add_library(mechapunk_sim STATIC
     src/Guideway.cpp
     src/TrackLaying.cpp
     src/TrackPaths.cpp
+    src/TrackExtension.cpp
     src/LifeCycle.cpp
     src/Metro.cpp
     src/Timetable.cpp

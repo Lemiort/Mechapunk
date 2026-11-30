@@ -70,6 +70,8 @@ MODULES = {
     "guideway": [I + "Guideway.hpp", "sim/src/Guideway.cpp", "tests/GuidewayTests.cpp"],
     "track-laying": [I + "Guideway.hpp", I + "City.hpp", I + "TrackLaying.hpp",
                      "sim/src/TrackLaying.cpp", "tests/TrackLayingTests.cpp"],
+    "track-extension": [I + "Guideway.hpp", I + "City.hpp", I + "TrackLaying.hpp",
+                        "sim/src/TrackExtension.cpp", "tests/TrackExtensionTests.cpp"],
     "track-paths": [I + "Guideway.hpp", I + "City.hpp", I + "TrackLaying.hpp",
                     "sim/src/TrackPaths.cpp", "tests/TrackPathsTests.cpp"],
     "timetable": [I + "Guideway.hpp", I + "Metro.hpp", I + "Timetable.hpp",

@@ -6,6 +6,7 @@ add_executable(sim_tests
     GuidewayTests.cpp
     TrackLayingTests.cpp
     TrackPathsTests.cpp
+    TrackExtensionTests.cpp
     TimetableTests.cpp
     ValidationTests.cpp
     GangRosterTests.cpp

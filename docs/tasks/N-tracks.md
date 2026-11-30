@@ -560,7 +560,20 @@ whenever you like, but re-read J2 and J3 against the new `Metro` after N5b.
   a turn at a station node is never taken.
 - Check: build, ctest.
 
-### - [ ] N7b. Lay track along a path, curves and junctions included (track-laying)
+### - [x] N7b. Lay track along a path, curves and junctions included (track-laying)
+
+- Done 2026-11-30 **without shared track**: `ExtendLine` (both ends),
+  `OpenLine` and `EraseSegments` in a new file `sim/src/TrackExtension.cpp`
+  (module `track-extension`, tests `tests/TrackExtensionTests.cpp`). Track is
+  laid on streets with no track of the line's level; using another line's
+  track (a split segment and a junction) became step **N7d**, because the
+  geometry of joining a line already laid (which of its two tracks, which
+  side of a node) is a step of its own. `ValidateGuideway` is declared in
+  `TrackLaying.hpp` for the tests. Extending at the front keeps the cycle
+  starting at the new first station's up platform; the old first station's
+  up stop stays on its segment's start, one stretch later in the cycle.
+  `TrackCrossing`s are recorded for new segments (samples every 2 m closer
+  than 1.5 m, decks within 3 m).
 
 - Module: track-laying. Depends on: N7a. Save change: no (the function is not
   called by the game yet).
@@ -596,6 +609,22 @@ whenever you like, but re-read J2 and J3 against the new `Metro` after N5b.
   holds the second line's trains; a laid curve's segments have the curve speed.
 - Check: build, ctest, `ContextBudget` (split `TrackLaying.cpp` by topic if it
   passes 10k tokens: grid laying, paths, extension).
+
+### - [ ] N7d. Lines share track: a branch off another line's trunk (track-extension)
+
+- Module: track-extension. Depends on: N7b. Save change: no. Added on
+  2026-11-30, split from N7b.
+- Open: `sim/src/TrackExtension.cpp`, `sim/src/TrackPaths.cpp`,
+  `sim/include/mechapunk/sim/TrackLaying.hpp`, `sim/include/mechapunk/sim/Guideway.hpp`,
+  `tests/TrackExtensionTests.cpp`.
+- Do: where a path's block already carries track of the line's level, use it:
+  the track whose direction of travel matches (right-hand running: the one on
+  the right of the path's direction), split at the junction point with
+  `SplitSegment` (renumbering as `EraseSegments` does) when no node is there,
+  and attach the new segments to the sides that let `NextMoves` offer both
+  ways (a switch). `PlanTrackPath`'s `shareTrack` (N7c) then becomes true.
+- Tests: a branch that shares a block gets a split segment and a junction,
+  and the `Timetable` built on it holds both lines' trains apart on it.
 
 ### - [ ] N7c. A growing town lays track round its streets (metro)
 

@@ -1,0 +1,431 @@
+// N7b (task N): a growing town lays track along its streets. A line is
+// extended from an end station along a street path, or a new line is opened
+// along one: both tracks block by block, a quarter arc at each turning
+// corner, a tail beyond each end station as `LayGridTracks` lays them, and the
+// line's cycle, stops and platforms rebuilt around the new stretch.
+//
+// Conventions, as in TrackLaying.cpp: every segment is laid in the direction
+// trains run on it, its `from` end at a node's side A and its `to` end at side
+// B, so `NextMoves` continues through every node; a track lies
+// `kTrackOffsetMm` to the right of its direction of travel; a stub beyond a
+// crossover is attached at the side a train arrives by, so it is never offered.
+
+#include <algorithm>
+#include <array>
+#include <cmath>
+#include <cstdint>
+#include <optional>
+#include <utility>
+#include <vector>
+
+#include "mechapunk/sim/City.hpp"
+#include "mechapunk/sim/Guideway.hpp"
+#include "mechapunk/sim/TrackLaying.hpp"
+
+namespace mechapunk::sim {
+
+namespace {
+
+using Step = std::array<std::int32_t, 2>;
+
+Step RightOf(Step d) { return {-d[1], d[0]}; }
+
+Step Opposite(Step d) { return {-d[0], -d[1]}; }
+
+Step StepOf(const City& city, NodeId from, NodeId to) {
+    const CityNode& a = city.nodes.at(from.value);
+    const CityNode& b = city.nodes.at(to.value);
+    return {(b.x > a.x) - (b.x < a.x), (b.z > a.z) - (b.z < a.z)};
+}
+
+constexpr std::int32_t kTailMm = 40000;   // kTailMeters: the crossover node.
+constexpr std::int32_t kBackMm = 20000;   // Where the crossover meets the other track.
+constexpr std::int32_t kStubMm = 53500;   // Each track ends half a train beyond.
+// Two tracks of one level closer than this at any sample cross in plan.
+constexpr double kCrossingMm = 1500.0;
+constexpr double kSampleMm = 2000.0;
+
+// Laying into one city's guideway at one level.
+struct Layer {
+    City& city;
+    std::int32_t y{};
+
+    Guideway& guideway() { return city.guideway; }
+
+    // A point `acrossMm` to the right of `along` and `alongMm` on from a street node.
+    TrackPoint At(NodeId node, Step along, std::int32_t alongMm, std::int32_t acrossMm) const {
+        const CityNode& at = city.nodes.at(node.value);
+        const Step right = RightOf(along);
+        return {.x = (at.x * 1000) + (along[0] * alongMm) + (right[0] * acrossMm),
+                .y = y,
+                .z = (at.z * 1000) + (along[1] * alongMm) + (right[1] * acrossMm)};
+    }
+    std::uint32_t Node(TrackPoint point) {
+        guideway().nodes.push_back(point);
+        return static_cast<std::uint32_t>(guideway().nodes.size() - 1u);
+    }
+    std::uint32_t AddStraight(std::uint32_t from, std::uint32_t to) {
+        guideway().segments.push_back(Straight(guideway(), {.node = from, .side = NodeSide::A},
+                                               {.node = to, .side = NodeSide::B}));
+        return static_cast<std::uint32_t>(guideway().segments.size() - 1u);
+    }
+    // A stub on the side a train arrives by, which no move ever takes.
+    void AddStub(std::uint32_t at, std::uint32_t end) {
+        guideway().segments.push_back(Straight(guideway(), {.node = at, .side = NodeSide::B},
+                                               {.node = end, .side = NodeSide::A}));
+    }
+
+    // One track along `path` (street nodes) in its direction of travel, on its
+    // right: from node `start` (on the track, beside path[0]) to a node beside
+    // the path's last node, `end` if given, else a new one. Turning corners get
+    // a quarter arc on the 15 m street curve, offset by the track.
+    std::pair<std::vector<std::uint32_t>, std::uint32_t> Track(const std::vector<NodeId>& path,
+                                                               std::uint32_t start,
+                                                               std::optional<std::uint32_t> end) {
+        std::vector<std::uint32_t> segments;
+        std::uint32_t at = start;
+        for (std::size_t index = 1; index + 1 < path.size(); ++index) {
+            const Step in = StepOf(city, path[index - 1], path[index]);
+            const Step out = StepOf(city, path[index], path[index + 1]);
+            if (in == out) {
+                continue;  // Straight on: no node needed.
+            }
+            const bool right = out == RightOf(in);
+            const std::int32_t radius = kCurveRadiusMm + (right ? -kTrackOffsetMm : kTrackOffsetMm);
+            const std::uint32_t enters = Node(At(path[index], in, -kCurveRadiusMm, kTrackOffsetMm));
+            const std::uint32_t leaves = Node(At(path[index], out, kCurveRadiusMm, kTrackOffsetMm));
+            segments.push_back(AddStraight(at, enters));
+            guideway().segments.push_back(QuarterArc(guideway(), {.node = enters, .side = NodeSide::A},
+                                                     {.node = leaves, .side = NodeSide::B}, radius, in, out));
+            segments.push_back(static_cast<std::uint32_t>(guideway().segments.size() - 1u));
+            at = leaves;
+        }
+        const Step last = StepOf(city, path[path.size() - 2], path.back());
+        const std::uint32_t finish = end ? *end : Node(At(path.back(), last, 0, kTrackOffsetMm));
+        segments.push_back(AddStraight(at, finish));
+        return {segments, finish};
+    }
+
+    // The turn at an end station: the arriving track runs on 40 m to a
+    // crossover node, the crossover takes the train 20 m back onto the other
+    // track, and that track runs back to the station; both end 53.5 m out.
+    // `outward` points away from the line. The segments in cycle order.
+    std::array<std::uint32_t, 3> Tail(NodeId station, Step outward, std::uint32_t arriving,
+                                      std::uint32_t departing) {
+        const std::uint32_t crossover = Node(At(station, outward, kTailMm, kTrackOffsetMm));
+        const std::uint32_t back = Node(At(station, outward, kBackMm, -kTrackOffsetMm));
+        const std::array<std::uint32_t, 3> moves{AddStraight(arriving, crossover),
+                                                 AddStraight(crossover, back),
+                                                 AddStraight(back, departing)};
+        AddStub(crossover, Node(At(station, outward, kStubMm, kTrackOffsetMm)));
+        AddStub(back, Node(At(station, outward, kStubMm, -kTrackOffsetMm)));
+        return moves;
+    }
+};
+
+std::uint32_t LengthOf(const Guideway& guideway, std::uint32_t segment) {
+    return guideway.segments.at(segment).lengthMm;
+}
+
+// A platform for a stop at the end of a segment (or its start), and the stop.
+LineStop PlatformStop(Guideway& guideway, std::uint32_t station, std::uint32_t move,
+                      std::uint32_t segment, bool atStart) {
+    const std::uint32_t at = atStart ? 0U : LengthOf(guideway, segment);
+    guideway.platforms.push_back({.station = station, .segment = segment, .centerMm = at, .side = 1});
+    return {.move = move, .atMm = at, .platform = static_cast<std::uint32_t>(guideway.platforms.size() - 1u)};
+}
+
+std::vector<TrackMove> Moves(const std::vector<std::uint32_t>& segments) {
+    std::vector<TrackMove> moves;
+    for (const std::uint32_t segment : segments) {
+        moves.push_back({.segment = segment, .forward = true});
+    }
+    return moves;
+}
+
+// Records where each of these new segments crosses another of its level in plan
+// without meeting it at a node.
+void AddCrossings(Guideway& guideway, std::uint32_t firstNew) {
+    const auto samples = [&](std::uint32_t segment) {
+        std::vector<TrackPose> points;
+        const double length = static_cast<double>(guideway.segments[segment].lengthMm);
+        const auto count = static_cast<std::size_t>(std::max(1.0, std::ceil(length / kSampleMm)));
+        for (std::size_t index = 0; index <= count; ++index) {
+            points.push_back(PoseAt(guideway, {.segment = segment, .forward = true},
+                                    length * static_cast<double>(index) / static_cast<double>(count)));
+        }
+        return points;
+    };
+    const auto meets = [&](const TrackSegment& a, const TrackSegment& b) {
+        return a.from.node == b.from.node || a.from.node == b.to.node || a.to.node == b.from.node ||
+               a.to.node == b.to.node;
+    };
+    const auto total = static_cast<std::uint32_t>(guideway.segments.size());
+    for (std::uint32_t mine = firstNew; mine != total; ++mine) {
+        const auto ours = samples(mine);
+        for (std::uint32_t other = 0; other != total; ++other) {
+            if (other == mine || (other >= firstNew && other < mine) ||
+                meets(guideway.segments[mine], guideway.segments[other]) ||
+                std::abs(guideway.nodes[guideway.segments[mine].from.node].y -
+                         guideway.nodes[guideway.segments[other].from.node].y) > 3000) {
+                continue;
+            }
+            bool crosses = false;
+            for (const TrackPose& point : samples(other)) {
+                for (const TrackPose& ourPoint : ours) {
+                    if (std::hypot(point.x - ourPoint.x, point.z - ourPoint.z) * 1000.0 < kCrossingMm) {
+                        crosses = true;
+                    }
+                }
+            }
+            if (crosses) {
+                guideway.crossings.push_back({.first = std::min(mine, other), .second = std::max(mine, other)});
+            }
+        }
+    }
+}
+
+std::vector<NodeId> Reversed(std::vector<NodeId> path) {
+    std::ranges::reverse(path);
+    return path;
+}
+
+}  // namespace
+
+void EraseSegments(Guideway& guideway, std::vector<TransitLine>& lines,
+                   std::vector<std::uint32_t> segments) {
+    std::ranges::sort(segments);
+    constexpr std::uint32_t kGone = UINT32_MAX;
+    std::vector<std::uint32_t> segmentTo(guideway.segments.size(), kGone);
+    std::vector<TrackSegment> kept;
+    for (std::uint32_t index = 0; index != guideway.segments.size(); ++index) {
+        if (!std::ranges::binary_search(segments, index)) {
+            segmentTo[index] = static_cast<std::uint32_t>(kept.size());
+            kept.push_back(guideway.segments[index]);
+        }
+    }
+    // The nodes still used, renumbered in order.
+    std::vector<bool> used(guideway.nodes.size(), false);
+    for (const TrackSegment& segment : kept) {
+        used[segment.from.node] = true;
+        used[segment.to.node] = true;
+    }
+    std::vector<std::uint32_t> nodeTo(guideway.nodes.size(), kGone);
+    std::vector<TrackPoint> nodes;
+    for (std::uint32_t index = 0; index != guideway.nodes.size(); ++index) {
+        if (used[index]) {
+            nodeTo[index] = static_cast<std::uint32_t>(nodes.size());
+            nodes.push_back(guideway.nodes[index]);
+        }
+    }
+    for (TrackSegment& segment : kept) {
+        segment.from.node = nodeTo[segment.from.node];
+        segment.to.node = nodeTo[segment.to.node];
+    }
+    std::vector<TrackCrossing> crossings;
+    for (const TrackCrossing& crossing : guideway.crossings) {
+        if (segmentTo[crossing.first] != kGone && segmentTo[crossing.second] != kGone) {
+            crossings.push_back({.first = segmentTo[crossing.first], .second = segmentTo[crossing.second]});
+        }
+    }
+    for (Platform& platform : guideway.platforms) {
+        platform.segment = segmentTo.at(platform.segment);
+    }
+    for (TransitLine& line : lines) {
+        for (TrackMove& move : line.cycle) {
+            move.segment = segmentTo.at(move.segment);
+        }
+    }
+    guideway.nodes = std::move(nodes);
+    guideway.segments = std::move(kept);
+    guideway.crossings = std::move(crossings);
+}
+
+void ExtendLine(City& city, std::uint32_t line, bool atEnd, const std::vector<NodeId>& path,
+                std::uint32_t station) {
+    TransitLine& saved = city.lines.at(line);
+    Layer layer{.city = city, .y = kLevelDeckMm.at(saved.level)};
+    Guideway& guideway = city.guideway;
+    const auto firstNew = static_cast<std::uint32_t>(guideway.segments.size());
+    const Step outward = StepOf(city, path[path.size() - 2], path.back());
+    // The platform stops of the station extended from: the first visit is on
+    // the up track, the second on the down track.
+    const std::uint32_t endStation = atEnd ? saved.stations.back() : saved.stations.front();
+    std::vector<std::size_t> visits;
+    for (std::size_t stop = 0; stop != saved.stops.size(); ++stop) {
+        if (saved.stops[stop].platform != kNoPlatform &&
+            guideway.platforms[saved.stops[stop].platform].station == endStation) {
+            visits.push_back(stop);
+        }
+    }
+    const auto end = [&](std::uint32_t segment, bool to) {
+        return to ? guideway.segments[segment].to.node : guideway.segments[segment].from.node;
+    };
+    std::vector<std::uint32_t> erase;
+    if (atEnd) {
+        // Up the line to the end station's up platform at move `up`; the turn
+        // runs from the next move to the move arriving at its down platform.
+        const LineStop upStop = saved.stops.at(visits.at(0));
+        const LineStop downStop = saved.stops.at(visits.at(1));
+        const std::uint32_t upNode = end(saved.cycle[upStop.move].segment, true);
+        const std::uint32_t downNode = end(saved.cycle[downStop.move].segment, true);
+        for (std::uint32_t move = upStop.move + 1; move <= downStop.move; ++move) {
+            erase.push_back(saved.cycle[move].segment);
+        }
+        // Up the new stretch, the new turn, and down it back to the old station.
+        auto [up, newUp] = layer.Track(path, upNode, std::nullopt);
+        const std::uint32_t newDown = layer.Node(layer.At(path.back(), outward, 0, -kTrackOffsetMm));
+        const auto tail = layer.Tail(path.back(), outward, newUp, newDown);
+        const auto down = layer.Track(Reversed(path), newDown, downNode).first;
+        // The new cycle's middle, with its stops.
+        std::vector<TrackMove> middle = Moves(up);
+        std::vector<LineStop> stops;
+        const auto base = static_cast<std::uint32_t>(upStop.move + 1);
+        stops.push_back(PlatformStop(guideway, station, base + static_cast<std::uint32_t>(middle.size()) - 1,
+                                     up.back(), false));
+        middle.push_back({tail[0], true});
+        stops.push_back({.move = base + static_cast<std::uint32_t>(middle.size()) - 1,
+                         .atMm = LengthOf(guideway, tail[0]), .platform = kNoPlatform});
+        middle.push_back({tail[1], true});
+        middle.push_back({tail[2], true});
+        stops.push_back(PlatformStop(guideway, station, base + static_cast<std::uint32_t>(middle.size()) - 1,
+                                     tail[2], false));
+        for (const std::uint32_t segment : down) {
+            middle.push_back({segment, true});
+        }
+        // The old station's down platform moves onto the new track arriving there.
+        LineStop moved = downStop;
+        moved.move = base + static_cast<std::uint32_t>(middle.size()) - 1;
+        moved.atMm = LengthOf(guideway, down.back());
+        guideway.platforms[moved.platform].segment = down.back();
+        guideway.platforms[moved.platform].centerMm = moved.atMm;
+        stops.push_back(moved);
+        const auto removed = static_cast<std::int64_t>(downStop.move - upStop.move);
+        const auto shift = static_cast<std::int64_t>(middle.size()) - removed;
+        std::vector<TrackMove> cycle(saved.cycle.begin(), saved.cycle.begin() + base);
+        cycle.insert(cycle.end(), middle.begin(), middle.end());
+        cycle.insert(cycle.end(), saved.cycle.begin() + downStop.move + 1, saved.cycle.end());
+        std::vector<LineStop> allStops(saved.stops.begin(), saved.stops.begin() + static_cast<std::ptrdiff_t>(visits[0]) + 1);
+        allStops.insert(allStops.end(), stops.begin(), stops.end());
+        for (std::size_t stop = visits[1] + 1; stop < saved.stops.size(); ++stop) {
+            LineStop later = saved.stops[stop];
+            later.move = static_cast<std::uint32_t>(static_cast<std::int64_t>(later.move) + shift);
+            allStops.push_back(later);
+        }
+        saved.cycle = std::move(cycle);
+        saved.stops = std::move(allStops);
+        saved.stations.push_back(station);
+    } else {
+        // Down the line to the first station's down platform at the end of move
+        // `down`; the near turn is every move after it, back to move 0.
+        const LineStop downStop = saved.stops.at(visits.at(1));
+        const std::uint32_t downNode = end(saved.cycle[downStop.move].segment, true);
+        const std::uint32_t upNode = end(saved.cycle.front().segment, false);
+        for (std::uint32_t move = downStop.move + 1; move < saved.cycle.size(); ++move) {
+            erase.push_back(saved.cycle[move].segment);
+        }
+        // Down the new stretch outward, the new turn, and up it back.
+        auto [down, newDown] = layer.Track(path, downNode, std::nullopt);
+        const std::uint32_t newUp = layer.Node(layer.At(path.back(), outward, 0, -kTrackOffsetMm));
+        const auto tail = layer.Tail(path.back(), outward, newDown, newUp);
+        const auto up = layer.Track(Reversed(path), newUp, upNode).first;
+        const auto shift = static_cast<std::uint32_t>(up.size());
+        // The new first station's up platform starts the cycle; the old first
+        // station's stays where it is, one stretch later in the cycle.
+        std::vector<TrackMove> cycle = Moves(up);
+        std::vector<LineStop> stops{PlatformStop(guideway, station, 0, up.front(), true)};
+        for (std::size_t stop = 0; stop <= visits[1]; ++stop) {
+            LineStop later = saved.stops[stop];
+            later.move += shift;
+            stops.push_back(later);
+        }
+        cycle.insert(cycle.end(), saved.cycle.begin(), saved.cycle.begin() + downStop.move + 1);
+        for (const std::uint32_t segment : down) {
+            cycle.push_back({segment, true});
+        }
+        stops.push_back(PlatformStop(guideway, station, static_cast<std::uint32_t>(cycle.size()) - 1,
+                                     down.back(), false));
+        cycle.push_back({tail[0], true});
+        stops.push_back({.move = static_cast<std::uint32_t>(cycle.size()) - 1,
+                         .atMm = LengthOf(guideway, tail[0]), .platform = kNoPlatform});
+        cycle.push_back({tail[1], true});
+        cycle.push_back({tail[2], true});
+        saved.cycle = std::move(cycle);
+        saved.stops = std::move(stops);
+        saved.stations.insert(saved.stations.begin(), station);
+    }
+    // The old tail's stubs go with it: every segment not in any cycle that
+    // touches a node only the erased segments used.
+    std::vector<bool> keeps(guideway.nodes.size(), false);
+    std::vector<bool> inCycle(guideway.segments.size(), false);
+    for (const TransitLine& each : city.lines) {
+        for (const TrackMove& move : each.cycle) {
+            inCycle[move.segment] = true;
+        }
+    }
+    for (std::uint32_t segment = 0; segment != guideway.segments.size(); ++segment) {
+        if (inCycle[segment]) {
+            keeps[guideway.segments[segment].from.node] = true;
+            keeps[guideway.segments[segment].to.node] = true;
+        }
+    }
+    for (const std::uint32_t segment : std::vector<std::uint32_t>(erase)) {
+        for (const std::uint32_t node : {guideway.segments[segment].from.node, guideway.segments[segment].to.node}) {
+            if (keeps[node]) {
+                continue;
+            }
+            for (std::uint32_t stub = 0; stub != guideway.segments.size(); ++stub) {
+                if (!inCycle[stub] && (guideway.segments[stub].from.node == node ||
+                                       guideway.segments[stub].to.node == node)) {
+                    erase.push_back(stub);
+                }
+            }
+        }
+    }
+    std::ranges::sort(erase);
+    erase.erase(std::ranges::unique(erase).begin(), erase.end());
+    AddCrossings(guideway, firstNew);
+    EraseSegments(guideway, city.lines, erase);
+}
+
+std::uint32_t OpenLine(City& city, const std::vector<NodeId>& path, std::uint32_t firstStation,
+                       std::uint32_t lastStation, std::uint8_t level) {
+    Layer layer{.city = city, .y = kLevelDeckMm.at(level)};
+    Guideway& guideway = city.guideway;
+    const auto firstNew = static_cast<std::uint32_t>(guideway.segments.size());
+    const Step first = StepOf(city, path[0], path[1]);
+    const Step last = StepOf(city, path[path.size() - 2], path.back());
+    const std::uint32_t firstUp = layer.Node(layer.At(path.front(), first, 0, kTrackOffsetMm));
+    auto [up, lastUp] = layer.Track(path, firstUp, std::nullopt);
+    const std::uint32_t lastDown = layer.Node(layer.At(path.back(), last, 0, -kTrackOffsetMm));
+    const auto far = layer.Tail(path.back(), last, lastUp, lastDown);
+    auto [down, firstDown] = layer.Track(Reversed(path), lastDown, std::nullopt);
+    const auto near = layer.Tail(path.front(), Opposite(first), firstDown, firstUp);
+    TransitLine line{.stations = {firstStation, lastStation}, .level = level};
+    line.stops.push_back(PlatformStop(guideway, firstStation, 0, up.front(), true));
+    line.cycle = Moves(up);
+    line.stops.push_back(PlatformStop(guideway, lastStation, static_cast<std::uint32_t>(line.cycle.size()) - 1,
+                                      up.back(), false));
+    line.cycle.push_back({far[0], true});
+    line.stops.push_back({.move = static_cast<std::uint32_t>(line.cycle.size()) - 1,
+                          .atMm = LengthOf(guideway, far[0]), .platform = kNoPlatform});
+    line.cycle.push_back({far[1], true});
+    line.cycle.push_back({far[2], true});
+    line.stops.push_back(PlatformStop(guideway, lastStation, static_cast<std::uint32_t>(line.cycle.size()) - 1,
+                                      far[2], false));
+    for (const std::uint32_t segment : down) {
+        line.cycle.push_back({segment, true});
+    }
+    line.stops.push_back(PlatformStop(guideway, firstStation, static_cast<std::uint32_t>(line.cycle.size()) - 1,
+                                      down.back(), false));
+    line.cycle.push_back({near[0], true});
+    line.stops.push_back({.move = static_cast<std::uint32_t>(line.cycle.size()) - 1,
+                          .atMm = LengthOf(guideway, near[0]), .platform = kNoPlatform});
+    line.cycle.push_back({near[1], true});
+    line.cycle.push_back({near[2], true});
+    city.lines.push_back(std::move(line));
+    AddCrossings(guideway, firstNew);
+    return static_cast<std::uint32_t>(city.lines.size() - 1u);
+}
+
+}  // namespace mechapunk::sim

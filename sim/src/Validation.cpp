@@ -1,5 +1,6 @@
 // ValidateWorldState: checks a loaded or running world for broken invariants.
 
+#include "mechapunk/sim/TrackLaying.hpp"
 #include "mechapunk/sim/World.hpp"
 #include <algorithm>
 #include <array>
@@ -45,6 +46,8 @@ namespace {
 // starts from. A save that breaks any of this would send the timetable or the
 // view past the end of an array or drive a train through a wall, so the load
 // refuses it instead.
+}  // namespace
+
 std::expected<void, std::string> ValidateGuideway(const City& city) {
     const auto fail = [](std::string message) {
         return std::unexpected(std::move(message));
@@ -212,6 +215,8 @@ std::expected<void, std::string> ValidateGuideway(const City& city) {
     }
     return {};
 }
+
+namespace {
 
 }  // namespace
 

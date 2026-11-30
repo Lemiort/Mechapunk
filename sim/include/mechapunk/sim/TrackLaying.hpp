@@ -15,6 +15,8 @@
 // (`kNoPlatform`) and where a down train meets its up train.
 
 #include <cstdint>
+#include <expected>
+#include <string>
 #include <vector>
 
 #include "mechapunk/sim/City.hpp"
@@ -56,6 +58,33 @@ struct LaidNetwork {
 // Both ends are included; empty when no path exists (task N, step N7a).
 [[nodiscard]] std::vector<NodeId> PlanTrackPath(const City& city, NodeId from, NodeId before,
                                                 NodeId to, std::uint8_t level);
+
+// N7b: laying track for a growing town, on streets that carry no track of
+// the line's level (a shared trunk with a junction is step N7d).
+//
+// Extends line `line` at its last station (`atEnd`) or its first along
+// `path` (from that station to the new one, as PlanTrackPath gives it) to
+// `station`: the tail at that end is taken up, both tracks are laid block by
+// block with a quarter arc at each turn, a new tail beyond the new station,
+// and the line's cycle, stops and stations take the new stretch in.
+void ExtendLine(City& city, std::uint32_t line, bool atEnd, const std::vector<NodeId>& path,
+                std::uint32_t station);
+
+// A new line between two stations along `path` (from the first station's
+// node to the last's) at `level`, both tails included; its index.
+std::uint32_t OpenLine(City& city, const std::vector<NodeId>& path, std::uint32_t firstStation,
+                       std::uint32_t lastStation, std::uint8_t level);
+
+// Removes these segments (any order) from the guideway, and every node no
+// segment uses any more, renumbering what is left everywhere: segment ends,
+// crossings (a pair with an erased segment goes), platforms and every line's
+// cycle. No platform and no cycle may stand on an erased segment.
+void EraseSegments(Guideway& guideway, std::vector<TransitLine>& lines,
+                   std::vector<std::uint32_t> segments);
+
+// The checks a load runs on the guideway and the metro lines (Validation.cpp),
+// for the tests of laying track.
+[[nodiscard]] std::expected<void, std::string> ValidateGuideway(const City& city);
 
 // The guideway and lines of `city`'s metro: the same lines, in the same
 // order, as deriving them with Metro.
