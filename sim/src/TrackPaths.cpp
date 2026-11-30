@@ -80,7 +80,7 @@ std::vector<bool> BlocksWithTrack(const City& city, std::uint8_t level) {
 }  // namespace
 
 std::vector<NodeId> PlanTrackPath(const City& city, NodeId from, NodeId before, NodeId to,
-                                  std::uint8_t level) {
+                                  std::uint8_t level, bool shareTrack) {
     const std::size_t count = city.nodes.size();
     if (from.value >= count || to.value >= count) {
         return {};
@@ -171,6 +171,12 @@ std::vector<NodeId> PlanTrackPath(const City& city, NodeId from, NodeId before, 
                 if (!turns && inEdge && crossedAt(node, *inEdge, edge)) {
                     continue;
                 }
+            }
+            // Without sharing, track of this level keeps the path off its
+            // block, but a line's own tail on the first block it lays on.
+            const bool ownTail = node == from.value && previous != none;
+            if (!shareTrack && carries[edge] && !ownTail) {
+                continue;
             }
             const std::uint64_t length = city.edges[edge].lengthMeters + (turns ? kTurnMeters : 0);
             const State there{onward, node};

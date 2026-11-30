@@ -626,7 +626,23 @@ whenever you like, but re-read J2 and J3 against the new `Metro` after N5b.
 - Tests: a branch that shares a block gets a split segment and a junction,
   and the `Timetable` built on it holds both lines' trains apart on it.
 
-### - [ ] N7c. A growing town lays track round its streets (metro)
+### - [x] N7c. A growing town lays track round its streets (metro)
+
+- Done 2026-11-30 (save version 54, game 0.54.0, setting
+  `metro.trackCostPerBlock` 500). `PlanConnection` (TrackLaying.hpp) plans the
+  join, `World::ConnectStation` pays and lays it; City Hall opens a station only
+  when it can pay for the station and its track together, and a station no
+  track reaches yet waits and is tried again each night. `PlanTrackPath` gained
+  `shareTrack` (false here until N7d). **Not done as planned:** `MetroLine::axis`
+  and `LineOf`/`Crossing` stay (the depots' drawing still needs them, step N8);
+  `OnLineStreet` takes a line index and is true under the line's track or on
+  the street an end station's track leaves along, either way, so a depot can
+  still stand past a tail. A 300-day town (`--town --seed 1`): 5 stations, 4
+  lines, 64 segments, 8 of them curves, **62 crossings** - lines opened from a
+  station that another line of the same level serves lay their own track
+  beside that line's at the station, which records as crossings. Sharing that
+  track is what N7d is for; until then the timetable keeps those trains apart
+  as blocks. A 60-day town has no station yet.
 
 - Module: metro (`TransitGrowth.cpp`), with the Metro Authority's depot rule.
   Depends on: N6b, N7b. **Changes results.** Save change: no.

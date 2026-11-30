@@ -654,6 +654,10 @@ struct MetroSettings {
     // Credits City Hall pays the supply market for each station it opens.
     std::int64_t stationCost{2000};
 
+    // Credits City Hall pays the supply market for each street block of track
+    // it lays to join a new station to a line (task N, step N7c).
+    std::int64_t trackCostPerBlock{500};
+
     bool operator==(const MetroSettings&) const = default;
 };
 

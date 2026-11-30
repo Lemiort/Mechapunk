@@ -194,6 +194,7 @@ const std::array kEntries{
     MECHAPUNK_SETTING(metro, stationReachMeters, 1, 100000),
     MECHAPUNK_SETTING(metro, minBuildings, 0, 1000),
     MECHAPUNK_SETTING(metro, stationCost, 0, 1000000),
+    MECHAPUNK_SETTING(metro, trackCostPerBlock, 0, 100000),
     MECHAPUNK_SETTING(body, legWearPerHundredMinutes, 0, 1000),
     MECHAPUNK_SETTING(body, handWearPerShift, 0, 1000),
     MECHAPUNK_SETTING(body, dominantHandPercent, 0, 100),

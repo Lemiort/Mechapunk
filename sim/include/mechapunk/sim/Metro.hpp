@@ -196,9 +196,9 @@ private:
 // generation at a line's first station or by a town's Metro Authority.
 [[nodiscard]] bool IsDepot(const Building& building) noexcept;
 
-// Whether an intersection is on a line's street: its row for a row line, its
-// column for a column line.
-[[nodiscard]] bool OnLineStreet(const City& city, const MetroLine& line, NodeId node);
+// Whether an intersection is on a line's way: under a block or a turn its
+// saved cycle runs over (task N, step N7c), wherever the line has turned.
+[[nodiscard]] bool OnLineStreet(const City& city, std::uint32_t line, NodeId node);
 
 // Each line's depot, by line: in line order, each line takes the first depot
 // in id order on its street that no line before it took. An invalid id: the

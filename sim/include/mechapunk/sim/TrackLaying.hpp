@@ -16,6 +16,7 @@
 
 #include <cstdint>
 #include <expected>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -56,8 +57,11 @@ struct LaidNetwork {
 // (a flat crossing) unless that track runs on its own blocks there (a
 // junction). Track of the other level is no obstacle: it runs above or below.
 // Both ends are included; empty when no path exists (task N, step N7a).
+// With `shareTrack` false it keeps off every block that carries track of its
+// level, but the first one from `from` when `before` is given: a line's own
+// tail runs over that block, and is taken up when the line is laid on.
 [[nodiscard]] std::vector<NodeId> PlanTrackPath(const City& city, NodeId from, NodeId before,
-                                                NodeId to, std::uint8_t level);
+                                                NodeId to, std::uint8_t level, bool shareTrack = true);
 
 // N7b: laying track for a growing town, on streets that carry no track of
 // the line's level (a shared trunk with a junction is step N7d).
@@ -81,6 +85,19 @@ std::uint32_t OpenLine(City& city, const std::vector<NodeId>& path, std::uint32_
 // cycle. No platform and no cycle may stand on an erased segment.
 void EraseSegments(Guideway& guideway, std::vector<TransitLine>& lines,
                    std::vector<std::uint32_t> segments);
+
+// How a station no line serves is joined to one (task N, step N7c): on from
+// the end of a line, nearest by street, or a new line from the nearest other
+// station. Nothing when a line serves it already or no track can reach it.
+struct TrackConnection {
+    bool extend{};
+    std::uint32_t line{};  // extend: the line, and which of its ends.
+    bool atEnd{};
+    std::uint8_t level{};  // a new line: its level and its first station.
+    std::uint32_t from{};
+    std::vector<NodeId> path;
+};
+[[nodiscard]] std::optional<TrackConnection> PlanConnection(const City& city, std::uint32_t station);
 
 // The checks a load runs on the guideway and the metro lines (Validation.cpp),
 // for the tests of laying track.

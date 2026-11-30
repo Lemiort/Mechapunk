@@ -71,3 +71,35 @@ TEST(TransitGrowth, TheMoneyAddsUpAndTrainsCarryRobots) {
     EXPECT_FALSE(world.State().city.stations.empty());
     EXPECT_GE(rides, 0);  // May be none: a small town walks.
 }
+
+// A growing town lays its track along the streets (task N, step N7c): it
+// opens a station off the row and the column of every station that stands,
+// a line turns a corner to reach it, and every night's state still loads.
+TEST(TransitGrowth, ATownLaysTrackRoundItsCorners) {
+    sim::World world = sim::World::Generate({.seed = 1, .robots = 30, .settings = sim::TownSettings()});
+    bool offGrid = false;
+    bool curves = false;
+    const auto grown = [&] { return world.State().city.stations.size() >= 3; };
+    for (int day = 1; day <= 300 && !(offGrid && curves && grown()); ++day) {
+        world.RunFor(sim::kMinutesPerDay);
+        const sim::City& city = world.State().city;
+        ASSERT_TRUE(sim::ValidateWorldState(world.State())) << "day " << day;
+        for (const sim::Station& station : city.stations) {
+            const sim::CityNode& node = city.nodes[station.node.value];
+            offGrid = offGrid || std::ranges::none_of(city.stations, [&](const sim::Station& other) {
+                const sim::CityNode& there = city.nodes[other.node.value];
+                return other.node != station.node && (there.x == node.x || there.z == node.z);
+            });
+        }
+        curves = std::ranges::any_of(city.guideway.segments, [](const sim::TrackSegment& segment) {
+            return segment.metersPerMinute == sim::kCurveMetersPerMinute;
+        });
+    }
+    EXPECT_TRUE(offGrid) << "no station off every other's row and column; " << world.State().city.stations.size()
+                         << " stations, " << world.State().city.lines.size() << " lines";
+    EXPECT_TRUE(curves) << "no line turned a corner";
+    EXPECT_TRUE(grown()) << "the town opened no third station to join";
+    // Every station is served by a line, or waits for track the town can reach.
+    EXPECT_FALSE(world.State().city.lines.empty());
+    EXPECT_TRUE(sim::ValidateEconomy(world.State()));
+}

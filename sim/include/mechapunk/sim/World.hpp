@@ -544,6 +544,8 @@ private:
     void ReviewStreets();
     // Opens metro stations where buildings are out of reach of every station.
     void ReviewTransit();
+    // Lays track to a station no line serves; whether it did (TransitGrowth.cpp).
+    bool ConnectStation(std::uint32_t station);
     // Founds the Metro Authority and a crew room for each line of a town's metro.
     void ReviewMetroAuthority();
     [[nodiscard]] std::int64_t UpkeepOf(const Room& apartment) const;

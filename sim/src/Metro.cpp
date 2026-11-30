@@ -330,10 +330,65 @@ bool IsDepot(const Building& building) noexcept {
                                [](const Room& room) { return room.kind == RoomKind::CrewRoom; });
 }
 
-bool OnLineStreet(const City& city, const MetroLine& line, NodeId node) {
-    const CityNode& first = city.nodes.at(city.stations.at(line.stations.front()).node.value);
+bool OnLineStreet(const City& city, std::uint32_t line, NodeId node) {
+    if (line >= city.lines.size()) {
+        return false;
+    }
+    const Guideway& guideway = city.guideway;
     const CityNode& at = city.nodes.at(node.value);
-    return line.axis == LineAxis::Row ? at.z == first.z : at.x == first.x;
+    const double px = static_cast<double>(at.x) * 1000.0;
+    const double pz = static_cast<double>(at.z) * 1000.0;
+    // On the street an end station's track runs along, either way past it -
+    // where its tail runs out and a depot stands (a straight grid line's whole
+    // row or column).
+    const TransitLine& saved = city.lines[line];
+    for (const std::uint32_t station : {saved.stations.front(), saved.stations.back()}) {
+        const CityNode& end = city.nodes.at(city.stations.at(station).node.value);
+        // The street's axis there: the way the line's track leaves the station.
+        for (const TrackMove& step : saved.cycle) {
+            const TrackSegment& segment = guideway.segments.at(step.segment);
+            const TrackPoint& a = guideway.nodes.at(segment.from.node);
+            const TrackPoint& b = guideway.nodes.at(segment.to.node);
+            const bool fromHere = std::hypot(a.x - (end.x * 1000.0), a.z - (end.z * 1000.0)) <=
+                                  static_cast<double>(kTrackOffsetMm) + 100.0;
+            if (!fromHere || segment.metersPerMinute == kCurveMetersPerMinute) {
+                continue;
+            }
+            const bool alongX = std::abs(b.x - a.x) > std::abs(b.z - a.z);
+            if (alongX ? at.z == end.z : at.x == end.x) {
+                return true;
+            }
+            break;
+        }
+    }
+    // Beside a straight piece of the cycle, within its track's offset and 2 m;
+    // at a turn, the corner the curve rounds.
+    constexpr double kBesideMm = static_cast<double>(kTrackOffsetMm) + 2000.0;
+    constexpr double kCornerMm = static_cast<double>(kCurveRadiusMm + kTrackOffsetMm) + 2000.0;
+    for (const TrackMove& move : city.lines[line].cycle) {
+        const TrackSegment& segment = guideway.segments.at(move.segment);
+        const TrackPoint& a = guideway.nodes.at(segment.from.node);
+        const TrackPoint& b = guideway.nodes.at(segment.to.node);
+        if (segment.metersPerMinute == kCurveMetersPerMinute) {
+            if (std::hypot(px - a.x, pz - a.z) <= kCornerMm && std::hypot(px - b.x, pz - b.z) <= kCornerMm) {
+                return true;
+            }
+            continue;
+        }
+        const double dx = static_cast<double>(b.x) - a.x;
+        const double dz = static_cast<double>(b.z) - a.z;
+        const double length = std::hypot(dx, dz);
+        if (length <= 0.0) {
+            continue;
+        }
+        const double t = (((px - a.x) * dx) + ((pz - a.z) * dz)) / (length * length);
+        const double slack = kBesideMm / length;
+        if (t >= -slack && t <= 1.0 + slack &&
+            std::abs(((px - a.x) * dz) - ((pz - a.z) * dx)) / length <= kBesideMm) {
+            return true;
+        }
+    }
+    return false;
 }
 
 std::vector<EntityId> LineDepots(const City& city, const Metro& metro) {
@@ -343,7 +398,7 @@ std::vector<EntityId> LineDepots(const City& city, const Metro& metro) {
         for (std::size_t index = 0; index != city.buildings.size(); ++index) {
             const Building& building = city.buildings[index];
             if (!claimed[index] && IsDepot(building) &&
-                OnLineStreet(city, metro.Lines()[line], building.entrance)) {
+                OnLineStreet(city, static_cast<std::uint32_t>(line), building.entrance)) {
                 claimed[index] = true;
                 depots[line] = building.id;
                 break;
