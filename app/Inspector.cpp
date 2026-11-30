@@ -304,7 +304,8 @@ std::optional<InspectorRequest> DrawInspector(const Selection& selection,
     // opens one; a project alone is a page the same way.
     if (!selection.organization.IsValid() && !selection.building.IsValid() &&
         !selection.robot.IsValid() && !selection.room.IsValid() &&
-        !selection.gang.IsValid() && !selection.project.IsValid()) {
+        !selection.gang.IsValid() && !selection.project.IsValid() &&
+        selection.line == UINT32_MAX && selection.station == UINT32_MAX) {
         return std::nullopt;
     }
     const ImGuiViewport& viewport = *ImGui::GetMainViewport();
@@ -342,6 +343,10 @@ std::optional<InspectorRequest> DrawInspector(const Selection& selection,
             clicked = DrawGangPage(selection, frame, city);
         } else if (selection.project.IsValid()) {
             clicked = DrawProject(selection, frame, city);
+        } else if (selection.line != UINT32_MAX) {
+            clicked = DrawLine(selection, city);
+        } else if (selection.station != UINT32_MAX) {
+            clicked = DrawStation(selection, city);
         } else {
             clicked = DrawBuilding(selection, frame, city, host);
         }

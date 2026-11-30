@@ -113,6 +113,8 @@ MODULES = {
     "inspector": ["app/Inspector.hpp", "app/Inspector.cpp", "app/Links.hpp",
                   "app/Links.cpp", "app/InspectorInternal.hpp",
                   "app/InspectorOrganization.cpp", "app/InspectorGang.cpp"],
+    "line-pages": ["app/InspectorLine.cpp", "app/InspectorInternal.hpp", "app/Links.hpp",
+                   "app/LineLists.hpp", "app/Inspector.hpp"],
     "robot-pages": ["app/InspectorRobot.cpp", "app/InspectorInternal.hpp",
                     "app/Links.hpp", "app/Inspector.hpp"],
     "project-pages": ["app/InspectorProject.cpp", "app/InspectorInternal.hpp",

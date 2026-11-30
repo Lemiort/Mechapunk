@@ -55,6 +55,10 @@ struct Selection {
     // is raising it (see sim::Project), set by a project link; the camera and
     // the cutaway ignore it, as they ignore the gang.
     sim::EntityId project;
+    // A metro line or a station shown in the inspector, by index (task N,
+    // step N9); UINT32_MAX when none.
+    std::uint32_t line{UINT32_MAX};
+    std::uint32_t station{UINT32_MAX};
 };
 
 // What a click hit: a robot, a room of the open building, or a building.

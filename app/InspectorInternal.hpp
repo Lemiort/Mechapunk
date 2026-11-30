@@ -94,6 +94,11 @@ inline std::string SectorLabel(sim::Sector sector) {
 
 // The construction project's page in the inspector, in InspectorProject.cpp:
 // `selection.project` is the building the project raises (see sim::Project).
+// A metro line's page and a station's page (InspectorLine.cpp, task N, N9).
+[[nodiscard]] std::optional<InspectorRequest> DrawLine(const Selection& selection,
+                                                       const CityView& city);
+[[nodiscard]] std::optional<InspectorRequest> DrawStation(const Selection& selection,
+                                                          const CityView& city);
 [[nodiscard]] std::optional<InspectorRequest> DrawProject(
     const Selection& selection, const WorldFrame& frame, const CityView& city);
 

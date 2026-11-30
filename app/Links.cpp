@@ -3,6 +3,7 @@
 #include <format>
 #include <unordered_map>
 
+#include "LineLists.hpp"
 #include "ProjectLists.hpp"
 
 #include "mechapunk/sim/Gangs.hpp"
@@ -65,6 +66,25 @@ bool Link(const std::string& label, ImGuiSelectableFlags flags = 0) {
 }
 
 }  // namespace
+
+std::optional<InspectorRequest> LineLink(std::uint32_t line, std::string_view prefix) {
+    const std::string label = std::format("{}{}##line{}", prefix, LineName(line), line);
+    if (Link(label)) {
+        return InspectorRequest{.selection = {.line = line}};
+    }
+    return std::nullopt;
+}
+
+std::optional<InspectorRequest> StationLink(const CityView& city, std::uint32_t station,
+                                            std::string_view prefix) {
+    const auto& stations = city.City().stations;
+    const std::string name = station < stations.size() ? stations[station].name : "a station";
+    const std::string label = std::format("{}{} station##station{}", prefix, name, station);
+    if (Link(label)) {
+        return InspectorRequest{.selection = {.station = station}};
+    }
+    return std::nullopt;
+}
 
 std::string RoomLabel(const CityView& city, sim::EntityId room) {
     const auto found = city.Rooms().Find(room);

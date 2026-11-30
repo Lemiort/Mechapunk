@@ -338,6 +338,13 @@ std::optional<InspectorRequest> DrawRobot(const RobotFrame& robot,
                 }
             }
             ImGui::Text("%s, arrives %s", doing.c_str(), Clock(robot.nextActionAt).c_str());
+            // The lines of the ride, each a link to its page.
+            for (std::size_t index = 0; index < legs.size(); ++index) {
+                if (index > 0) {
+                    ImGui::SameLine();
+                }
+                follow(LineLink(legs[index].line, index == 0 ? "by " : "then "));
+            }
             follow(RoomLink(city, robot.destination, "to "));
             break;
         }

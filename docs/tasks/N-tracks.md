@@ -720,7 +720,15 @@ whenever you like, but re-read J2 and J3 against the new `Metro` after N5b.
   by it; `MetroAuthority.*` pass.
 - Check: build, ctest, new fixture.
 
-### - [ ] N9. Lines in the inspector (new module `line-lists`, then inspector)
+### - [x] N9. Lines in the inspector (new module `line-lists`, then inspector)
+
+- Done 2026-11-30 in two commits. **Not seen in the game.** `Selection` gained
+  `line` and `station` (indices, `UINT32_MAX` for none); pages in
+  `app/InspectorLine.cpp` (module `line-pages`); `LineLink` and `StationLink`
+  in `Links.cpp`; the robot page lists the lines of a ride as links after its
+  "Walking ... / On the train ..." line. Nothing yet opens a line page from
+  the 3D view (a click on a train or a station picks the building or the
+  robot as before).
 
 - Module: line-lists (new: `app/LineLists.hpp`, `app/LineLists.cpp`,
   `tests/LineListsTests.cpp` in `mechapunk_layout`), then inspector. Depends on:

@@ -53,6 +53,7 @@ add_executable(mechapunk
     app/GameRenderer.cpp
     app/Inspector.cpp
     app/InspectorGang.cpp
+    app/InspectorLine.cpp
     app/InspectorHistory.cpp
     app/InspectorChronicle.cpp
     app/InspectorOrganization.cpp

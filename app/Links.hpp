@@ -27,6 +27,13 @@ namespace mechapunk {
 // `GangSwatch`, which every window that draws a gang's colour should use
 // instead of calling `ImGui::ColorButton` itself.
 
+// A metro line's name ("Line 3"); a click shows its page.
+std::optional<InspectorRequest> LineLink(std::uint32_t line, std::string_view prefix);
+
+// A metro station's name; a click shows its page.
+std::optional<InspectorRequest> StationLink(const CityView& city, std::uint32_t station,
+                                            std::string_view prefix);
+
 // A room's name with its building, so text reads as a place.
 std::string RoomLabel(const CityView& city, sim::EntityId room);
 
