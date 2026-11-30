@@ -94,6 +94,22 @@ void ExtendLine(City& city, std::uint32_t line, bool atEnd, const std::vector<No
 std::uint32_t OpenLine(City& city, const std::vector<NodeId>& path, std::uint32_t firstStation,
                        std::uint32_t lastStation);
 
+// Splits a straight segment at a point on it: the first part keeps its index,
+// the second is appended; platforms, crossings and every line's cycle and
+// stops follow. The new node, from-side A and to-side B as laying lays them.
+std::uint32_t SplitSegment(Guideway& guideway, std::vector<TransitLine>& lines,
+                           std::uint32_t segment, TrackPoint point);
+
+// For each block of `path`, whether another line's track (straight, in its
+// cycle) runs along it, which a line laid there shares (task N, step N7d).
+[[nodiscard]] std::vector<bool> SharedBlocks(const City& city, const std::vector<NodeId>& path,
+                                             std::optional<std::uint32_t> self);
+// Whether a path may share those blocks: never its first or last block (its
+// stations stand on track of their own), and each shared stretch joined and
+// left on a turn.
+[[nodiscard]] bool ShareablePath(const City& city, const std::vector<NodeId>& path,
+                                 const std::vector<bool>& shared);
+
 // Removes these segments (any order) from the guideway, and every node no
 // segment uses any more, renumbering what is left everywhere: segment ends,
 // crossings (a pair with an erased segment goes), platforms and every line's

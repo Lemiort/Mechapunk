@@ -152,6 +152,28 @@ void World::ReviewTransit() {
     refresh();
 }
 
+namespace {
+// Whether a path that may share track does so only where it can: every block
+// with track along it carries another line's straight track (no tail, stub or
+// curve), and each shared stretch is joined and left on a turn.
+bool MayShare(const City& city, const std::vector<NodeId>& path, std::optional<std::uint32_t> self,
+              const std::vector<std::uint32_t>& ignore) {
+    const std::vector<bool> shared = SharedBlocks(city, path, self);
+    const std::vector<bool> carries = BlocksWithTrack(city, ignore);
+    for (std::size_t block = 0; block + 1 < path.size(); ++block) {
+        for (std::size_t edge = 0; edge != city.edges.size(); ++edge) {
+            const CityEdge& street = city.edges[edge];
+            if (((street.from == path[block] && street.to == path[block + 1]) ||
+                 (street.to == path[block] && street.from == path[block + 1])) &&
+                carries[edge] && !shared[block]) {
+                return false;
+            }
+        }
+    }
+    return ShareablePath(city, path, shared);
+}
+}  // namespace
+
 std::optional<TrackConnection> PlanConnection(const City& city, std::uint32_t station) {
     const auto serves = [&](std::uint32_t index) {
         return std::ranges::any_of(city.lines, [&](const TransitLine& line) {
@@ -185,12 +207,16 @@ std::optional<TrackConnection> PlanConnection(const City& city, std::uint32_t st
             // on, so it is no obstacle; the new tail beyond the station must
             // find its blocks free.
             const std::vector<std::uint32_t> tail = TailSegments(city, line, atEnd);
-            auto path = PlanTrackPath(city, city.stations[end].node, city.stations[before].node, node,
-                                      false, tail);
-            if (path.size() >= 2 && TailFits(city, path.back(), path[path.size() - 2], tail) &&
-                (!best || meters(path) < bestMeters)) {
-                bestMeters = meters(path);
-                best = TrackConnection{.extend = true, .line = line, .atEnd = atEnd, .path = std::move(path)};
+            // Along free streets first; then sharing another line's track,
+            // where that is the shorter way (task N, step N7d).
+            for (const bool share : {false, true}) {
+                auto path = PlanTrackPath(city, city.stations[end].node, city.stations[before].node,
+                                          node, share, tail);
+                if (path.size() >= 2 && TailFits(city, path.back(), path[path.size() - 2], tail) &&
+                    (!share || MayShare(city, path, line, tail)) && (!best || meters(path) < bestMeters)) {
+                    bestMeters = meters(path);
+                    best = TrackConnection{.extend = true, .line = line, .atEnd = atEnd, .path = std::move(path)};
+                }
             }
         }
     }
@@ -203,12 +229,15 @@ std::optional<TrackConnection> PlanConnection(const City& city, std::uint32_t st
         if (other == station) {
             continue;
         }
-        auto path = PlanTrackPath(city, city.stations[other].node, NodeId{UINT32_MAX}, node, false);
-        // Both of the new line's tails must find their blocks free.
-        if (path.size() >= 2 && TailFits(city, path.back(), path[path.size() - 2]) &&
-            TailFits(city, path.front(), path[1]) && (!best || meters(path) < bestMeters)) {
-            bestMeters = meters(path);
-            best = TrackConnection{.extend = false, .from = other, .path = std::move(path)};
+        for (const bool share : {false, true}) {
+            auto path = PlanTrackPath(city, city.stations[other].node, NodeId{UINT32_MAX}, node, share);
+            // Both of the new line's tails must find their blocks free.
+            if (path.size() >= 2 && TailFits(city, path.back(), path[path.size() - 2]) &&
+                TailFits(city, path.front(), path[1]) &&
+                (!share || MayShare(city, path, std::nullopt, {})) && (!best || meters(path) < bestMeters)) {
+                bestMeters = meters(path);
+                best = TrackConnection{.extend = false, .from = other, .path = std::move(path)};
+            }
         }
     }
     return best;  // Nothing when there is no way there yet.

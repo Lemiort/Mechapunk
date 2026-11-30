@@ -8,6 +8,8 @@
 #include <cstdint>
 #include <cstdlib>
 #include <optional>
+#include <set>
+#include <utility>
 #include <vector>
 
 #include "mechapunk/sim/Guideway.hpp"
@@ -193,4 +195,56 @@ TEST(TrackExtension, ErasingSegmentsRenumbersTheRest) {
     EXPECT_EQ(city.guideway.nodes.size(), nodes - 1) << "the stub's bumper node goes with it";
     const auto valid = sim::ValidateGuideway(city);
     EXPECT_TRUE(valid.has_value()) << valid.error();
+}
+
+// A new line shares a block of another line's track (task N, step N7d): it
+// turns onto the row line's street, runs on its track for a block, and turns
+// off again. The row line's segment is split at both junctions, both lines
+// validate and run, and the timetable keeps their trains apart on the shared
+// block.
+TEST(TrackExtension, ANewLineSharesABlockOfAnotherLinesTrack) {
+    sim::City city = GridCity({{40, 80}, {160, 80}});
+    const std::size_t segmentsBefore = city.guideway.segments.size();
+    const auto at = [](std::int32_t x, std::int32_t z) {
+        return sim::NodeId{static_cast<std::uint32_t>((z / 40 * 6) + (x / 40))};
+    };
+    const std::vector<sim::NodeId> path{at(80, 0), at(80, 40), at(80, 80), at(120, 80), at(120, 120),
+                                        at(120, 160)};
+    const auto shared = sim::SharedBlocks(city, path, std::nullopt);
+    ASSERT_EQ(shared, (std::vector<bool>{false, false, true, false, false}));
+    ASSERT_TRUE(sim::ShareablePath(city, path, shared));
+    city.stations.push_back({.node = path.front(), .name = "A"});
+    city.stations.push_back({.node = path.back(), .name = "B"});
+    const auto a = static_cast<std::uint32_t>(city.stations.size() - 2);
+    const auto b = static_cast<std::uint32_t>(city.stations.size() - 1);
+    const std::uint32_t line = sim::OpenLine(city, path, a, b);
+    // The two lines run over common segments.
+    std::set<std::uint32_t> rowSegments;
+    for (const sim::TrackMove& move : city.lines[0].cycle) {
+        rowSegments.insert(move.segment);
+    }
+    const auto common = std::ranges::count_if(city.lines[line].cycle, [&](const sim::TrackMove& move) {
+        return rowSegments.contains(move.segment);
+    });
+    EXPECT_EQ(common, 2) << "one shared block each way";
+    EXPECT_GT(city.guideway.segments.size(), segmentsBefore);
+    ExpectRuns(city, line, a, b);
+    ExpectRuns(city, 0, city.lines[0].stations.front(), city.lines[0].stations.back());
+    // No two trains on one block at once.
+    const sim::Timetable table(city.guideway, city.lines);
+    std::vector<std::vector<std::pair<double, double>>> held;
+    for (std::uint32_t each = 0; each < table.LineCount(); ++each) {
+        for (std::uint32_t run = 0; run < table.RunsOf(each).size(); ++run) {
+            for (const auto& span : table.Occupied(each, run)) {
+                if (span.block >= held.size()) {
+                    held.resize(span.block + 1);
+                }
+                for (const auto& [enters, leaves] : held[span.block]) {
+                    EXPECT_FALSE(span.enters < leaves - 1e-6 && enters < span.leaves - 1e-6)
+                        << "block " << span.block;
+                }
+                held[span.block].push_back({span.enters, span.leaves});
+            }
+        }
+    }
 }

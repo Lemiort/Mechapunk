@@ -632,7 +632,21 @@ whenever you like, but re-read J2 and J3 against the new `Metro` after N5b.
   300-day town: 5 stations, 3 lines, no crossings (one station waits for a
   way to be joined).
 
-### - [ ] N7d. Lines share track: a branch off another line's trunk (track-extension)
+### - [x] N7d. Lines share track: a branch off another line's trunk (track-extension)
+
+- Done 2026-11-30. A path may run on another line's straight track where that
+  is the shorter way: `SharedBlocks` marks its shared blocks, `ShareablePath`
+  allows a shared stretch only between two turns and never on a path's
+  first or last block (stations keep track of their own), and `PlanConnection`
+  tries each way without sharing first, then with. `SplitSegment` (append the
+  second half, so nothing is renumbered; platforms, crossings, cycles and
+  stops follow) makes the junction nodes where the new line's curves meet
+  the shared track: merging arrives at side B beside the shared track's own
+  arriving segment, diverging leaves from side A, so `NextMoves` offers both
+  ways. Test `TrackExtension.ANewLineSharesABlockOfAnotherLinesTrack`: both
+  lines validate and run and the timetable holds their trains apart on the
+  shared block. A line never shares its own track. Four 300-day towns
+  (seeds 1-4): no crossings recorded, 0/0/0/0 segments shared.
 
 - Module: track-extension. Depends on: N7b. Save change: no. Added on
   2026-11-30, split from N7b.
