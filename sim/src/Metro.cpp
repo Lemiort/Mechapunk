@@ -393,17 +393,13 @@ bool OnLineStreet(const City& city, std::uint32_t line, NodeId node) {
 }
 
 std::vector<EntityId> LineDepots(const City& city, const Metro& metro) {
+    // Each line's own depot, as saved; none when the building is gone.
     std::vector<EntityId> depots(metro.Lines().size());
-    std::vector<bool> claimed(city.buildings.size(), false);
-    for (std::size_t line = 0; line != metro.Lines().size(); ++line) {
-        for (std::size_t index = 0; index != city.buildings.size(); ++index) {
-            const Building& building = city.buildings[index];
-            if (!claimed[index] && IsDepot(building) &&
-                OnLineStreet(city, static_cast<std::uint32_t>(line), building.entrance)) {
-                claimed[index] = true;
-                depots[line] = building.id;
-                break;
-            }
+    for (std::size_t line = 0; line != depots.size() && line != city.lines.size(); ++line) {
+        const EntityId depot = city.lines[line].depot;
+        if (const Building* building = depot.IsValid() ? city.FindBuilding(depot) : nullptr;
+            building != nullptr && IsDepot(*building)) {
+            depots[line] = depot;
         }
     }
     return depots;

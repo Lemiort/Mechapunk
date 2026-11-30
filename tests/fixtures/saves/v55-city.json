@@ -1,7 +1,7 @@
 {
    "format": "mechapunk-save",
-   "version": 54,
-   "gameVersion": "0.54.0",
+   "version": 55,
+   "gameVersion": "0.55.0",
    "world": {
       "tick": 28370,
       "seed": 33,
@@ -5988,7 +5988,8 @@
                      "atMm": 40000,
                      "platform": 4294967295
                   }
-               ]
+               ],
+               "depot": 304
             },
             {
                "stations": [
@@ -6061,7 +6062,8 @@
                      "atMm": 40000,
                      "platform": 4294967295
                   }
-               ]
+               ],
+               "depot": 306
             },
             {
                "stations": [
@@ -6134,7 +6136,8 @@
                      "atMm": 40000,
                      "platform": 4294967295
                   }
-               ]
+               ],
+               "depot": 308
             },
             {
                "stations": [
@@ -6207,7 +6210,8 @@
                      "atMm": 40000,
                      "platform": 4294967295
                   }
-               ]
+               ],
+               "depot": 310
             }
          ]
       },

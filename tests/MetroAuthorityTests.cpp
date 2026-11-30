@@ -144,3 +144,27 @@ TEST(MetroAuthority, TheMetroGrowsAndEachLineGetsADepot) {
     EXPECT_GE(seen.size(), 2U);
     EXPECT_TRUE(sim::ValidateWorldState(world.State()));
 }
+
+// Each line keeps its own depot, saved with it (task N, step N8a): a generated
+// city gives every line the depot at its first station, no two the same, and a
+// save that names a building that is no depot is refused.
+TEST(MetroAuthority, EachLineSavesItsOwnDepot) {
+    sim::World world = sim::World::Generate({.seed = 3, .robots = 1000});
+    const sim::City& city = world.State().city;
+    ASSERT_FALSE(city.lines.empty());
+    const std::vector<sim::EntityId> depots = sim::LineDepots(city, world.GetMetro());
+    std::set<std::uint64_t> seen;
+    for (std::size_t line = 0; line != city.lines.size(); ++line) {
+        ASSERT_TRUE(city.lines[line].depot.IsValid()) << line;
+        EXPECT_EQ(depots[line], city.lines[line].depot);
+        EXPECT_TRUE(seen.insert(city.lines[line].depot.value).second);
+        const sim::Building* depot = city.FindBuilding(city.lines[line].depot);
+        ASSERT_NE(depot, nullptr);
+        EXPECT_EQ(depot->entrance, city.stations[city.lines[line].stations.front()].node);
+    }
+    sim::WorldState broken = world.State();
+    broken.city.lines.front().depot = broken.city.buildings.front().id;  // A habitat, say.
+    if (!sim::IsDepot(broken.city.buildings.front())) {
+        EXPECT_FALSE(sim::World::FromState(std::move(broken)).has_value());
+    }
+}

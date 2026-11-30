@@ -205,10 +205,8 @@ private:
 // saved cycle runs over (task N, step N7c), wherever the line has turned.
 [[nodiscard]] bool OnLineStreet(const City& city, std::uint32_t line, NodeId node);
 
-// Each line's depot, by line: in line order, each line takes the first depot
-// in id order on its street that no line before it took. An invalid id: the
-// line has none. The Metro Authority and the view both go by this, so they
-// agree which line a depot serves after lines open and are numbered anew.
+// Each line's depot, by line: the one saved with the line (TransitLine::depot),
+// when that building still stands. An invalid id: the line has none yet.
 [[nodiscard]] std::vector<EntityId> LineDepots(const City& city, const Metro& metro);
 
 }  // namespace mechapunk::sim

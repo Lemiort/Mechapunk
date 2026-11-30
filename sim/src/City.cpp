@@ -375,7 +375,8 @@ City GenerateCity(const CityParams& requested, Pcg32& random,
         city.lines = std::move(laid.lines);
     }
     const Metro metro(city);
-    for (const MetroLine& line : metro.Lines()) {
+    for (std::uint32_t index = 0; index < metro.Lines().size(); ++index) {
+        const MetroLine& line = metro.Lines()[index];
         const NodeId depotNode{city.stations.at(line.stations.front()).node};
         Building depot{.id = ids.Allocate(),
                        .name = std::format("Metro Depot {}", ++depots),
@@ -393,6 +394,7 @@ City GenerateCity(const CityParams& requested, Pcg32& random,
         // A depot is one floor high, so it is dressed as a plain box or as
         // a single-storey workshop with roof lights.
         depot.style = StyleOf(depot.kind, depot.id, depot.floors);
+        city.lines.at(index).depot = depot.id;
         city.buildings.push_back(std::move(depot));
     }
 

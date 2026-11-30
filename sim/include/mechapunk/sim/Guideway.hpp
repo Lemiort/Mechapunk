@@ -26,6 +26,8 @@
 #include <optional>
 #include <vector>
 
+#include "mechapunk/sim/Ids.hpp"
+
 namespace mechapunk::sim {
 
 // A point of the guideway in whole millimetres, city axes.
@@ -129,6 +131,10 @@ struct TransitLine {
     std::uint8_t level{};
     std::vector<TrackMove> cycle;
     std::vector<LineStop> stops;
+    // The building whose crew room runs the line and whose roof shed keeps its
+    // trains (task N, step N8a); none until one is raised. Saved, so a line
+    // keeps its depot when lines open and are numbered anew.
+    EntityId depot;
 
     bool operator==(const TransitLine&) const = default;
 };

@@ -139,6 +139,20 @@ std::expected<void, std::string> ValidateGuideway(const City& city) {
         if (line.cycle.empty()) {
             return fail(std::format("Metro line {} has an empty cycle", index));
         }
+        // A line's depot is a depot building no other line has (step N8a).
+        if (line.depot.IsValid()) {
+            const Building* depot = city.FindBuilding(line.depot);
+            if (depot == nullptr || !IsDepot(*depot)) {
+                return fail(std::format("Metro line {}'s depot {} is no depot building", index,
+                                        line.depot.value));
+            }
+            for (std::size_t other = 0; other != index; ++other) {
+                if (city.lines[other].depot == line.depot) {
+                    return fail(std::format("Metro lines {} and {} share depot {}", other, index,
+                                            line.depot.value));
+                }
+            }
+        }
         // A cycle move names a segment of this guideway before its continuity
         // and its stops can be read.
         for (std::size_t step = 0; step != line.cycle.size(); ++step) {

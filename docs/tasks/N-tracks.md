@@ -697,7 +697,23 @@ whenever you like, but re-read J2 and J3 against the new `Metro` after N5b.
 - Check: build, ctest, a 60-day town run (`--town --days 60 --quiet`): stations,
   lines and track blocks in the note.
 
-### - [ ] N8. Depot track in the simulation (track-laying, then view-metro)
+### - [x] N8a. Each line saves its depot (split from N8 on 2026-11-30)
+
+- Done 2026-11-30, save version 55: `TransitLine::depot` (generation sets it to
+  the depot at the line's first station, the Metro Authority to the one it
+  raises), `LineDepots` reads it instead of matching depots to streets, and
+  validation refuses a depot that is no depot building or two lines sharing
+  one. Test `MetroAuthority.EachLineSavesItsOwnDepot`.
+
+### - [ ] N8b. Depot track in the simulation (track-laying, then view-metro) - split from N8
+
+- **Why split:** the spur, the throat and the sidings are drawn by the view
+  from the building's plot (`PlotCenter`: which corner of its block a building
+  stands on is the view's numbering), so a spur the simulation lays would
+  have to copy the view's corner table to meet the shed the view draws. Do it
+  together with moving the plot geometry (`kQuadrants`, `kQuadrantOffset`)
+  into the simulation, which other plans (task O's walks into buildings) want
+  as well. The rest of N8 below stands as written.
 
 - Module: track-laying, then view-metro as a second commit. Depends on: N7c.
   **Save change: yes** (`TransitLine` gains `depot` and `fromDepot`).

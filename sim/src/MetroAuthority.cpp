@@ -105,6 +105,7 @@ void World::ReviewMetroAuthority() {
         depot.rooms.push_back(std::move(crew));
         // The new id is the highest there is, so the list stays sorted.
         state_.city.buildings.push_back(std::move(depot));
+        state_.city.lines.at(line).depot = id;
         changed = true;
     }
     if (changed) {
