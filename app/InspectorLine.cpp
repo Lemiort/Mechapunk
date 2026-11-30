@@ -71,6 +71,10 @@ std::optional<InspectorRequest> DrawLine(const Selection& selection, const CityV
         ImGui::Text("%zu.", index + 1);
         ImGui::SameLine();
         follow(StationLink(city, facts.stations[index], ""));
+        ImGui::SameLine();
+        if (ImGui::SmallButton(std::format("Look at##station{}", index).c_str())) {
+            result = InspectorRequest{.selection = selection, .jumpToStation = facts.stations[index]};
+        }
     }
     return result;
 }
@@ -88,6 +92,10 @@ std::optional<InspectorRequest> DrawStation(const Selection& selection, const Ci
         return result;
     }
     Title(std::format("{} station", map.stations[selection.station].name));
+    if (ImGui::SmallButton("Look at")) {
+        result = InspectorRequest{.selection = selection, .jumpToStation = selection.station};
+    }
+    ImGui::SetItemTooltip("Move the camera to the station's platforms");
     const auto lines = LinesAt(map, selection.station);
     if (lines.empty()) {
         ImGui::TextDisabled("No line stops here yet: its track waits to be laid.");

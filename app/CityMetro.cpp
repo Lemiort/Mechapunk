@@ -348,4 +348,19 @@ const std::vector<vec3>& CityView::StationRoute(sim::EntityId building,
     return stationRoutes_.emplace(key, std::move(points)).first->second;
 }
 
+vec3 CityView::StationPosition(std::uint32_t station) const {
+    vec3 sum{0.0F};
+    float count = 0.0F;
+    for (std::uint32_t platform = 0; platform < city_.guideway.platforms.size(); ++platform) {
+        if (city_.guideway.platforms[platform].station == station) {
+            sum += PlatformFrameOf(platform).middle;
+            count += 1.0F;
+        }
+    }
+    if (count > 0.0F) {
+        return sum / count;
+    }
+    return station < city_.stations.size() ? NodePosition(city_.stations[station].node) : vec3{0.0F};
+}
+
 }  // namespace mechapunk

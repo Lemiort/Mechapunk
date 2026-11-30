@@ -535,6 +535,10 @@ private:
                 if (trainJump_) {
                     following_ = false;
                 }
+                if (next->jumpToStation) {
+                    following_ = false;
+                    camera_.Focus(city_.StationPosition(*next->jumpToStation), kRobotViewDistance * 2.0F);
+                }
                 if (next->jumpToRobot) {
                     jumpTo_ = next->selection.robot;
                 } else if (next->selection.robot.IsValid()) {
