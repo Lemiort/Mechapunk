@@ -117,7 +117,9 @@ TEST(TrackPaths, WithoutSharingItKeepsOffTrackAlongABlock) {
     const auto shared = sim::PlanTrackPath(city, At(40, 40), At(0, 40), At(80, 80), true);
     ASSERT_FALSE(shared.empty());
     EXPECT_TRUE(along(shared));
-    const auto apart = sim::PlanTrackPath(city, At(40, 40), At(0, 40), At(120, 80), false);
+    // The row line's own tail east of x = 40 is taken up when it is laid on.
+    const auto apart = sim::PlanTrackPath(city, At(40, 40), At(0, 40), At(120, 80), false,
+                                          sim::TailSegments(city, 0, true));
     ASSERT_FALSE(apart.empty());
     EXPECT_FALSE(along(apart));
     Turns(city, apart);
@@ -135,4 +137,16 @@ TEST(TrackPaths, NeverTurnsAtAStation) {
     const auto fresh = sim::PlanTrackPath(city, At(80, 40), sim::NodeId{999}, At(0, 120));
     ASSERT_FALSE(fresh.empty());
     Turns(city, fresh);
+}
+
+// A tail needs its blocks free: 53.5 m on past the station, the next block
+// and part of the one after.
+TEST(TrackPaths, ATailNeedsItsBlocksFree) {
+    const sim::City city = GridCity({{0, 40}, {40, 40}, {80, 0}, {80, 120}});
+    // West of x = 80 along z = 80 nothing runs; south along x = 80 the column does.
+    EXPECT_TRUE(sim::TailFits(city, At(40, 80), At(80, 80)));
+    EXPECT_FALSE(sim::TailFits(city, At(80, 40), At(80, 0)));
+    // The row's own tail east of its end is free once it is taken up.
+    EXPECT_FALSE(sim::TailFits(city, At(40, 40), At(0, 40)));
+    EXPECT_TRUE(sim::TailFits(city, At(40, 40), At(0, 40), sim::TailSegments(city, 0, true)));
 }

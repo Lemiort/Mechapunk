@@ -621,6 +621,17 @@ whenever you like, but re-read J2 and J3 against the new `Metro` after N5b.
   the same direction lay their own track side by side there (N7d), and a
   tail is not yet checked against other track.
 
+- Fixed 2026-11-30 (seen in the game by the user): lines laid duplicate track
+  along a street another line already ran on, because a block counted as
+  carrying track only when one straight segment covered both of its nodes,
+  and a block beside a curve never was. `BlocksWithTrack` (now public) counts
+  any straight piece running a metre or more along a block, and a curve as
+  the two blocks it joins. A tail must find its blocks free too (`TailFits`),
+  and a line laid on from an end ignores its own old tail there
+  (`TailSegments`), instead of the "first block is free" exception. The
+  300-day town: 5 stations, 3 lines, no crossings (one station waits for a
+  way to be joined).
+
 ### - [ ] N7d. Lines share track: a branch off another line's trunk (track-extension)
 
 - Module: track-extension. Depends on: N7b. Save change: no. Added on

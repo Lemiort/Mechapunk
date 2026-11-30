@@ -181,9 +181,14 @@ std::optional<TrackConnection> PlanConnection(const City& city, std::uint32_t st
         for (const bool atEnd : {true, false}) {
             const std::uint32_t end = atEnd ? each.stations.back() : each.stations.front();
             const std::uint32_t before = atEnd ? each.stations[each.stations.size() - 2] : each.stations[1];
+            // The line's own tail at that end is taken up when it is laid
+            // on, so it is no obstacle; the new tail beyond the station must
+            // find its blocks free.
+            const std::vector<std::uint32_t> tail = TailSegments(city, line, atEnd);
             auto path = PlanTrackPath(city, city.stations[end].node, city.stations[before].node, node,
-                                      false);
-            if (path.size() >= 2 && (!best || meters(path) < bestMeters)) {
+                                      false, tail);
+            if (path.size() >= 2 && TailFits(city, path.back(), path[path.size() - 2], tail) &&
+                (!best || meters(path) < bestMeters)) {
                 bestMeters = meters(path);
                 best = TrackConnection{.extend = true, .line = line, .atEnd = atEnd, .path = std::move(path)};
             }
@@ -199,7 +204,9 @@ std::optional<TrackConnection> PlanConnection(const City& city, std::uint32_t st
             continue;
         }
         auto path = PlanTrackPath(city, city.stations[other].node, NodeId{UINT32_MAX}, node, false);
-        if (path.size() >= 2 && (!best || meters(path) < bestMeters)) {
+        // Both of the new line's tails must find their blocks free.
+        if (path.size() >= 2 && TailFits(city, path.back(), path[path.size() - 2]) &&
+            TailFits(city, path.front(), path[1]) && (!best || meters(path) < bestMeters)) {
             bestMeters = meters(path);
             best = TrackConnection{.extend = false, .from = other, .path = std::move(path)};
         }

@@ -246,8 +246,66 @@ void EraseSegments(Guideway& guideway, std::vector<TransitLine>& lines,
     guideway.crossings = std::move(crossings);
 }
 
+std::vector<std::uint32_t> TailSegments(const City& city, std::uint32_t line, bool atEnd) {
+    const TransitLine& saved = city.lines.at(line);
+    const Guideway& guideway = city.guideway;
+    const std::uint32_t endStation = atEnd ? saved.stations.back() : saved.stations.front();
+    std::vector<std::size_t> visits;
+    for (std::size_t stop = 0; stop != saved.stops.size(); ++stop) {
+        if (saved.stops[stop].platform != kNoPlatform &&
+            guideway.platforms[saved.stops[stop].platform].station == endStation) {
+            visits.push_back(stop);
+        }
+    }
+    std::vector<std::uint32_t> turn;
+    if (visits.size() < 2) {
+        return turn;
+    }
+    if (atEnd) {
+        for (std::uint32_t move = saved.stops[visits[0]].move + 1; move <= saved.stops[visits[1]].move; ++move) {
+            turn.push_back(saved.cycle[move].segment);
+        }
+    } else {
+        for (std::uint32_t move = saved.stops[visits[1]].move + 1; move < saved.cycle.size(); ++move) {
+            turn.push_back(saved.cycle[move].segment);
+        }
+    }
+    // The stubs: segments of no cycle at a node only the turn's segments use.
+    std::vector<bool> inCycle(guideway.segments.size(), false);
+    for (const TransitLine& each : city.lines) {
+        for (const TrackMove& move : each.cycle) {
+            inCycle[move.segment] = true;
+        }
+    }
+    std::vector<bool> kept(guideway.nodes.size(), false);
+    for (std::uint32_t segment = 0; segment != guideway.segments.size(); ++segment) {
+        if (inCycle[segment] && !std::ranges::contains(turn, segment)) {
+            kept[guideway.segments[segment].from.node] = true;
+            kept[guideway.segments[segment].to.node] = true;
+        }
+    }
+    std::vector<std::uint32_t> all = turn;
+    for (const std::uint32_t segment : turn) {
+        for (const std::uint32_t node : {guideway.segments[segment].from.node, guideway.segments[segment].to.node}) {
+            if (kept[node]) {
+                continue;
+            }
+            for (std::uint32_t stub = 0; stub != guideway.segments.size(); ++stub) {
+                if (!inCycle[stub] && (guideway.segments[stub].from.node == node ||
+                                       guideway.segments[stub].to.node == node)) {
+                    all.push_back(stub);
+                }
+            }
+        }
+    }
+    std::ranges::sort(all);
+    all.erase(std::ranges::unique(all).begin(), all.end());
+    return all;
+}
+
 void ExtendLine(City& city, std::uint32_t line, bool atEnd, const std::vector<NodeId>& path,
                 std::uint32_t station) {
+    const std::vector<std::uint32_t> oldTail = TailSegments(city, line, atEnd);
     TransitLine& saved = city.lines.at(line);
     Layer layer{.city = city};
     Guideway& guideway = city.guideway;
@@ -266,7 +324,7 @@ void ExtendLine(City& city, std::uint32_t line, bool atEnd, const std::vector<No
     const auto end = [&](std::uint32_t segment, bool to) {
         return to ? guideway.segments[segment].to.node : guideway.segments[segment].from.node;
     };
-    std::vector<std::uint32_t> erase;
+    std::vector<std::uint32_t> turnMoves;  // As TailSegments found them.
     if (atEnd) {
         // Up the line to the end station's up platform at move `up`; the turn
         // runs from the next move to the move arriving at its down platform.
@@ -275,7 +333,7 @@ void ExtendLine(City& city, std::uint32_t line, bool atEnd, const std::vector<No
         const std::uint32_t upNode = end(saved.cycle[upStop.move].segment, true);
         const std::uint32_t downNode = end(saved.cycle[downStop.move].segment, true);
         for (std::uint32_t move = upStop.move + 1; move <= downStop.move; ++move) {
-            erase.push_back(saved.cycle[move].segment);
+            turnMoves.push_back(saved.cycle[move].segment);
         }
         // Up the new stretch, the new turn, and down it back to the old station.
         auto [up, newUp] = layer.Track(path, upNode, std::nullopt);
@@ -327,7 +385,7 @@ void ExtendLine(City& city, std::uint32_t line, bool atEnd, const std::vector<No
         const std::uint32_t downNode = end(saved.cycle[downStop.move].segment, true);
         const std::uint32_t upNode = end(saved.cycle.front().segment, false);
         for (std::uint32_t move = downStop.move + 1; move < saved.cycle.size(); ++move) {
-            erase.push_back(saved.cycle[move].segment);
+            turnMoves.push_back(saved.cycle[move].segment);
         }
         // Down the new stretch outward, the new turn, and up it back.
         auto [down, newDown] = layer.Track(path, downNode, std::nullopt);
@@ -359,36 +417,7 @@ void ExtendLine(City& city, std::uint32_t line, bool atEnd, const std::vector<No
         saved.stops = std::move(stops);
         saved.stations.insert(saved.stations.begin(), station);
     }
-    // The old tail's stubs go with it: every segment not in any cycle that
-    // touches a node only the erased segments used.
-    std::vector<bool> keeps(guideway.nodes.size(), false);
-    std::vector<bool> inCycle(guideway.segments.size(), false);
-    for (const TransitLine& each : city.lines) {
-        for (const TrackMove& move : each.cycle) {
-            inCycle[move.segment] = true;
-        }
-    }
-    for (std::uint32_t segment = 0; segment != guideway.segments.size(); ++segment) {
-        if (inCycle[segment]) {
-            keeps[guideway.segments[segment].from.node] = true;
-            keeps[guideway.segments[segment].to.node] = true;
-        }
-    }
-    for (const std::uint32_t segment : std::vector<std::uint32_t>(erase)) {
-        for (const std::uint32_t node : {guideway.segments[segment].from.node, guideway.segments[segment].to.node}) {
-            if (keeps[node]) {
-                continue;
-            }
-            for (std::uint32_t stub = 0; stub != guideway.segments.size(); ++stub) {
-                if (!inCycle[stub] && (guideway.segments[stub].from.node == node ||
-                                       guideway.segments[stub].to.node == node)) {
-                    erase.push_back(stub);
-                }
-            }
-        }
-    }
-    std::ranges::sort(erase);
-    erase.erase(std::ranges::unique(erase).begin(), erase.end());
+    std::vector<std::uint32_t> erase = oldTail;
     AddCrossings(guideway, firstNew);
     EraseSegments(guideway, city.lines, erase);
 }

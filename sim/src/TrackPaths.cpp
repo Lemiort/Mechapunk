@@ -31,53 +31,110 @@ constexpr double kBesideMm = static_cast<double>(kTrackOffsetMm) + 2000.0;
 // of almost the same length.
 constexpr std::uint32_t kTurnMeters = 200;
 
-// Whether a street node lies under a segment: beside its line and within it.
-bool Under(const TrackPoint& a, const TrackPoint& b, const CityNode& node) {
-    const double ax = a.x, az = a.z;
-    const double dx = static_cast<double>(b.x) - ax;
-    const double dz = static_cast<double>(b.z) - az;
-    const double length2 = (dx * dx) + (dz * dz);
-    if (length2 <= 0.0) {
+// Whether a straight piece of track from `a` to `b` runs along a block for a
+// metre or more: both the block's nodes lie on its line (within the track's
+// offset and 2 m) and the two overlap along it.
+bool Along(double ax, double az, double bx, double bz, const CityNode& u, const CityNode& v) {
+    const double dx = bx - ax;
+    const double dz = bz - az;
+    const double length = std::hypot(dx, dz);
+    if (length <= 0.0) {
         return false;
     }
-    const double px = static_cast<double>(node.x) * 1000.0 - ax;
-    const double pz = static_cast<double>(node.z) * 1000.0 - az;
-    const double t = ((px * dx) + (pz * dz)) / length2;
-    const double length = std::sqrt(length2);
-    const double slack = kBesideMm / length;
-    if (t < -slack || t > 1.0 + slack) {
+    const auto across = [&](const CityNode& node) {
+        const double px = (static_cast<double>(node.x) * 1000.0) - ax;
+        const double pz = (static_cast<double>(node.z) * 1000.0) - az;
+        return std::abs((px * dz) - (pz * dx)) / length;
+    };
+    const auto along = [&](const CityNode& node) {
+        return (((static_cast<double>(node.x) * 1000.0) - ax) * dx +
+                ((static_cast<double>(node.z) * 1000.0) - az) * dz) / length;
+    };
+    if (across(u) > kBesideMm || across(v) > kBesideMm) {
         return false;
     }
-    const double across = std::abs((px * dz) - (pz * dx)) / length;
-    return across <= kBesideMm;
-}
-
-// The street blocks (edge indices) that carry track along them: a straight
-// segment beside both their nodes. Track across a block runs on the other
-// level and is no part of it.
-std::vector<bool> BlocksWithTrack(const City& city) {
-    std::vector<bool> carries(city.edges.size(), false);
-    const Guideway& guideway = city.guideway;
-    for (const TrackSegment& segment : guideway.segments) {
-        if (segment.metersPerMinute == kCurveMetersPerMinute) {
-            continue;  // A curve rounds a corner: it runs along no block.
-        }
-        const TrackPoint& a = guideway.nodes.at(segment.from.node);
-        const TrackPoint& b = guideway.nodes.at(segment.to.node);
-        for (std::size_t edge = 0; edge != city.edges.size(); ++edge) {
-            if (!carries[edge] && Under(a, b, city.nodes.at(city.edges[edge].from.value)) &&
-                Under(a, b, city.nodes.at(city.edges[edge].to.value))) {
-                carries[edge] = true;
-            }
-        }
-    }
-    return carries;
+    const double low = std::max(0.0, std::min(along(u), along(v)));
+    const double high = std::min(length, std::max(along(u), along(v)));
+    return high - low >= 1000.0;
 }
 
 }  // namespace
 
+std::vector<bool> BlocksWithTrack(const City& city, const std::vector<std::uint32_t>& ignore) {
+    std::vector<bool> carries(city.edges.size(), false);
+    const Guideway& guideway = city.guideway;
+    const auto mark = [&](double ax, double az, double bx, double bz) {
+        for (std::size_t edge = 0; edge != city.edges.size(); ++edge) {
+            if (!carries[edge] && Along(ax, az, bx, bz, city.nodes.at(city.edges[edge].from.value),
+                                        city.nodes.at(city.edges[edge].to.value))) {
+                carries[edge] = true;
+            }
+        }
+    };
+    for (std::uint32_t index = 0; index != guideway.segments.size(); ++index) {
+        if (std::ranges::contains(ignore, index)) {
+            continue;
+        }
+        const TrackSegment& segment = guideway.segments[index];
+        const TrackPoint& a = guideway.nodes.at(segment.from.node);
+        const TrackPoint& b = guideway.nodes.at(segment.to.node);
+        if (segment.metersPerMinute != kCurveMetersPerMinute) {
+            mark(a.x, a.z, b.x, b.z);
+            continue;
+        }
+        // A curve runs along the two blocks it joins, 15 m into each: as two
+        // straight pieces through the corner it rounds, the one of (a.x, b.z)
+        // and (b.x, a.z) its handles point to.
+        const double c1x = segment.control1.x - a.x;
+        const double c1z = segment.control1.z - a.z;
+        const bool alongX = std::abs(c1x) > std::abs(c1z);
+        const double cx = alongX ? b.x : a.x;
+        const double cz = alongX ? a.z : b.z;
+        mark(a.x, a.z, cx, cz);
+        mark(cx, cz, b.x, b.z);
+    }
+    return carries;
+}
+
+bool TailFits(const City& city, NodeId station, NodeId from, const std::vector<std::uint32_t>& ignore) {
+    // The tail runs 53.5 m on past the station: the next block and part of
+    // the one after it, both of which must be free of track along them.
+    const std::vector<bool> carries = BlocksWithTrack(city, ignore);
+    const CityNode& end = city.nodes.at(station.value);
+    const CityNode& back = city.nodes.at(from.value);
+    const std::int32_t dx = (end.x > back.x) - (end.x < back.x);
+    const std::int32_t dz = (end.z > back.z) - (end.z < back.z);
+    NodeId at = station;
+    for (int block = 0; block < 2; ++block) {
+        const CityNode& here = city.nodes.at(at.value);
+        bool found = false;
+        for (std::size_t edge = 0; edge != city.edges.size(); ++edge) {
+            const CityEdge& street = city.edges[edge];
+            const NodeId other = street.from == at ? street.to : street.to == at ? street.from : NodeId{UINT32_MAX};
+            if (other.value == UINT32_MAX) {
+                continue;
+            }
+            const CityNode& there = city.nodes.at(other.value);
+            if (((there.x > here.x) - (there.x < here.x)) == dx && ((there.z > here.z) - (there.z < here.z)) == dz) {
+                if (carries[edge]) {
+                    return false;
+                }
+                at = other;
+                found = true;
+                break;
+            }
+        }
+        if (!found) {
+            return true;  // The street ends: the tail runs over open ground.
+        }
+    }
+    return true;
+}
+
+
+
 std::vector<NodeId> PlanTrackPath(const City& city, NodeId from, NodeId before, NodeId to,
-                                  bool shareTrack) {
+                                  bool shareTrack, const std::vector<std::uint32_t>& ignore) {
     const std::size_t count = city.nodes.size();
     if (from.value >= count || to.value >= count) {
         return {};
@@ -94,7 +151,7 @@ std::vector<NodeId> PlanTrackPath(const City& city, NodeId from, NodeId before, 
     for (auto& around : next) {
         std::ranges::sort(around);
     }
-    const std::vector<bool> carries = BlocksWithTrack(city);
+    const std::vector<bool> carries = BlocksWithTrack(city, ignore);
     std::vector<bool> station(count, false);
     for (const Station& each : city.stations) {
         station.at(each.node.value) = true;
@@ -142,10 +199,8 @@ std::vector<NodeId> PlanTrackPath(const City& city, NodeId from, NodeId before, 
                     continue;  // Track never turns at a station.
                 }
             }
-            // Without sharing, track of this level keeps the path off its
-            // block, but a line's own tail on the first block it lays on.
-            const bool ownTail = node == from.value && previous != none;
-            if (!shareTrack && carries[edge] && !ownTail) {
+            // Without sharing, track along a block keeps the path off it.
+            if (!shareTrack && carries[edge]) {
                 continue;
             }
             const std::uint64_t length = city.edges[edge].lengthMeters + (turns ? kTurnMeters : 0);

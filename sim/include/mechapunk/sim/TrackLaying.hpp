@@ -57,11 +57,25 @@ struct LaidNetwork {
 // track on level 1, so crossing tracks pass one over the other. Both ends are
 // included; empty when no path exists (task N, step N7a).
 // With `shareTrack` false it keeps off every block that already carries
-// track along it, but the first one from `from` when `before` is given: a
-// line's own tail runs over that block, and is taken up when the line is
-// laid on.
+// track along it. Segments in `ignore` count as no track: the tail a line
+// extended from its end takes up.
 [[nodiscard]] std::vector<NodeId> PlanTrackPath(const City& city, NodeId from, NodeId before,
-                                                NodeId to, bool shareTrack = true);
+                                                NodeId to, bool shareTrack = true,
+                                                const std::vector<std::uint32_t>& ignore = {});
+
+// The street blocks (edge indices) that carry track along them for a metre
+// or more, curves included (each runs 15 m into the two blocks it joins).
+[[nodiscard]] std::vector<bool> BlocksWithTrack(const City& city,
+                                              const std::vector<std::uint32_t>& ignore = {});
+
+// Whether the 53.5 m tail beyond an end `station`, reached from street node
+// `from`, runs over blocks free of track along them.
+[[nodiscard]] bool TailFits(const City& city, NodeId station, NodeId from,
+                            const std::vector<std::uint32_t>& ignore = {});
+
+// The segments of a line's turn at one end, stubs included: what ExtendLine
+// takes up there.
+[[nodiscard]] std::vector<std::uint32_t> TailSegments(const City& city, std::uint32_t line, bool atEnd);
 
 // N7b: laying track for a growing town, on streets that carry no track of
 // the line's level (a shared trunk with a junction is step N7d).
