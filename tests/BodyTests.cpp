@@ -279,7 +279,8 @@ TEST(Body, HurtBodyHurtsOnePartPickedWithoutADraw) {
 }
 
 // A fight hurts one part of each fighter (step L6). With everything else that
-// wears a body switched off and a blow that destroys a part, a town with
+// wears a body switched off, a blow that destroys a part and every meeting of
+// rivals a fight, a town with
 // fights has robots whose hands or legs are gone to 0; one without wears
 // nothing at all.
 TEST(Body, FightsHurtOnePartOfEachFighter) {
@@ -289,15 +290,15 @@ TEST(Body, FightsHurtOnePartOfEachFighter) {
     settings.body.badPartDamage = 0;
     settings.crime.fightPartDamage = 1000;
     settings.crime.fightWear = 0;
-    sim::World world = sim::World::Generate({.seed = 1, .robots = 6000, .settings = settings});
-    for (sim::Tick minute = 0; minute < 40 * sim::kMinutesPerDay; ++minute) {
-        world.Step();
-    }
+    // Every meeting of rivals is a fight, so a small town sees some in days.
+    settings.crime.fightPercent = 100;
+    sim::World world = sim::World::Generate({.seed = 1, .robots = 1500, .settings = settings});
+    world.RunFor(20 * sim::kMinutesPerDay);  // 18 fights, measured on 2026-11-30.
     std::uint64_t fights = 0;
     for (const sim::DailyStats& day : world.State().history) {
         fights += day.counted.fights;
     }
-    ASSERT_GE(fights, 20U);
+    ASSERT_GE(fights, 5U);
     std::size_t hurt = 0;
     for (const sim::Robot& robot : world.State().robots) {
         for (const sim::BodyPart part : {sim::BodyPart::LeftHand, sim::BodyPart::RightHand,
@@ -628,18 +629,20 @@ TEST(Body, ARepairShopMendsTheWorstLimb) {
 }
 
 // A robbery hurts the victim in one part and the victim remembers it; a robber
-// needs a free hand (step L13). Same town as the gangs' own population test
-// (seed 1, 6000 robots, 20 days), once as it is and once with no robber able
-// to hold anything.
+// needs a free hand (step L13). A small town (1500 robots, 10 days) with ten
+// times the robbery attempts, once as it is and once with no robber able to
+// hold anything.
 TEST(Body, RobberiesHurtAndRobbersNeedAHand) {
     const auto run = [](bool handless) {
         sim::SimSettings settings;
         settings.crime.robberyDamage = 1000;
+        // Ten times as many robbery attempts, so a small town has plenty.
+        settings.crime.robberyPercent = 30;
         // A lost hand stays lost: no part is affordable (step L12 fits them).
         settings.body.newPartPrice = 100000;
         settings.body.usedPartPrice = 100000;
         sim::WorldState state =
-            sim::World::Generate({.seed = 1, .robots = 6000, .settings = settings}).State();
+            sim::World::Generate({.seed = 1, .robots = 1500, .settings = settings}).State();
         if (handless) {
             for (sim::Robot& robot : state.robots) {
                 for (const sim::BodyPart hand : {sim::BodyPart::LeftHand, sim::BodyPart::RightHand}) {
@@ -650,7 +653,7 @@ TEST(Body, RobberiesHurtAndRobbersNeedAHand) {
         }
         auto world = sim::World::FromState(std::move(state));
         EXPECT_TRUE(world.has_value());
-        world->RunFor(20 * sim::kMinutesPerDay);
+        world->RunFor(10 * sim::kMinutesPerDay);
         std::uint64_t robberies = 0;
         for (const sim::DailyStats& day : world->State().history) {
             robberies += day.counted.robberies;

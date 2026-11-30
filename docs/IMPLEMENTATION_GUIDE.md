@@ -4,7 +4,7 @@ How to continue the game without earlier conversations. Written for models
 with a small context (about 57k tokens): everything is split so one step of
 one task needs only this guide, one task file and one module.
 
-State as of 2026-11-29: save version 52, game version 0.52.0, all tests
+State as of 2026-11-29: save version 53, game version 0.53.0, all tests
 passing (`sim_tests`, `layout_tests` and `ContextBudget`; ctest counts them
 individually).
 
@@ -52,7 +52,7 @@ Windows, LLVM-MinGW clang, Conan, CMake. From the repo root:
 conan install . --output-folder=build --build=missing --build=editable -pr:a mingw   # once
 cmake --build build/build/Release                                                    # everything
 cmake --build build/build/Release --target sim_tests mechapunk-sim                   # sim only, faster
-ctest --test-dir build/build/Release                                                 # all tests
+ctest --test-dir build/build/Release -j 8                                            # all tests, 8 at a time (about 25 s)
 build/build/Release/tests/sim_tests.exe --gtest_brief=1 --gtest_filter=Economy.*     # some tests
 python scripts/context_budget.py                                                     # module sizes
 ```
@@ -98,7 +98,7 @@ python scripts/context_budget.py                                                
 
 1. **Determinism.** The same `WorldState` and the same `SimSettings` give the
    same future on every machine. Settings (`sim/include/mechapunk/sim/Settings.hpp`)
-   are the knobs of the simulation (226 of them: crime, construction,
+   are the knobs of the simulation (227 of them: crime, construction,
    behaviour, careers, the city's layout, money, population, social life,
    venues; defaults = the game's values; `mechapunk-sim --list-settings`) - passed with the seed to
    `World::Generate` (`WorldParams::settings`) or to `World::FromState`, set
@@ -230,6 +230,13 @@ Which file holds what: `docs/MODULES.md`.
   robots), or set the exact state a minute before midnight and run one
   minute. A test that picks "the first robot such that" must pick one whose
   next event is soon, or days off change everything.
+- A population test that waits for something rare (a fight, a robbery, an
+  arrest) should raise its rate with a setting rather than run a bigger city
+  for longer: `crime.fightPercent` and `crime.robberyPercent` at 100 show in
+  a 1500 to 4000 robot town in 5 to 20 days what took 6000 robots 40 days
+  (`Gangs.RivalMembersMeetAtGangOutings` is the example: both ways of a rule,
+  ten days each). Arrests need a police station, which a town under about
+  4000 robots does not have. Keep every test under about 15 seconds.
 - Thresholds in population tests move when the random stream changes (a new
   random draw anywhere shifts every later draw). Leave margin.
 - Integer money: small percentages round to zero on small amounts.

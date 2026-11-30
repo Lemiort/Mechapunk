@@ -1,7 +1,7 @@
 {
    "format": "mechapunk-save",
-   "version": 52,
-   "gameVersion": "0.52.0",
+   "version": 53,
+   "gameVersion": "0.53.0",
    "world": {
       "tick": 28370,
       "seed": 33,
@@ -23739,6 +23739,7 @@
       "settings": {
          "crime": {
             "robberyPercent": 3,
+            "fightPercent": 1,
             "fightWear": 20,
             "fightConditionLoss": 100,
             "fightPartDamage": 150,

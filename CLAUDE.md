@@ -11,7 +11,7 @@ The code is split into modules that each fit a small model's context: see
 `docs/MODULES.md` for which files to open for a task, and open only those.
 
 Quick reference:
-- Build: `cmake --build build/build/Release`; test: `ctest --test-dir build/build/Release`.
+- Build: `cmake --build build/build/Release`; test: `ctest --test-dir build/build/Release -j 8`.
 - Headless check: `build/build/Release/mechapunk-sim.exe --seed 1 --robots 10000 --days 40 --quiet`.
 - Any change to saved state: bump the save version and replace the fixture
   and tests; saves older than `kOldestSupportedSaveVersion` are not

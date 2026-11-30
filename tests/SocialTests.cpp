@@ -134,11 +134,16 @@ TEST(Social, FriendshipsAndRivalriesFormOverWeeks) {
 // of arrest" on 2026-11-22. Population test (guide 5: nothing scripted):
 // the arrest counter is durable, so a robot whose whole rap sheet fits in
 // the store must still show its arrest. At 4000 robots for 40 days 66 robots
-// are arrested, 11 of them had lost the memory under the old rule and none
-// under this one, so the bound bites from both sides.
+// were arrested, 11 of them had lost the memory under the old rule and none
+// under this one. Every eligible pair now tries a robbery
+// (`crime.robberyPercent` 100), so a week brings as many arrests and fuller
+// rap sheets than those 40 days did; 4000 robots, because a smaller town has
+// no police station.
 TEST(Social, KeepsItsRapSheetAsLongAsItFits) {
-    sim::World world = sim::World::Generate({.seed = 1, .robots = 4000});
-    world.RunFor(40 * sim::kMinutesPerDay);
+    sim::SimSettings settings;
+    settings.crime.robberyPercent = 100;
+    sim::World world = sim::World::Generate({.seed = 1, .robots = 4000, .settings = settings});
+    world.RunFor(7 * sim::kMinutesPerDay);
 
     std::uint32_t arrestedRobots = 0;
     std::uint32_t forgotten = 0;
@@ -167,7 +172,7 @@ TEST(Social, KeepsItsRapSheetAsLongAsItFits) {
         // exactly on the cap, where its arrest is legitimately gone).
         if (crimes < 12 && !remembersArrest) ++forgotten;
     }
-    EXPECT_GT(arrestedRobots, 0U) << "somebody gets arrested in 40 days";
+    EXPECT_GT(arrestedRobots, 0U) << "somebody gets arrested in a week";
     EXPECT_EQ(forgotten, 0U) << "an arrested robot names its arrest";
     EXPECT_TRUE(sim::ValidateWorldState(world.State()));
 }

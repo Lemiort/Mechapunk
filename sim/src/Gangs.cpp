@@ -530,8 +530,8 @@ void World::ConsiderCrime(Robot& first, Robot& second,
             ChangeBond(first, second.id, -30);
             ChangeBond(second, first.id, -30);
 
-            // Fight at 1%: both gain wear (crime.fightWear).
-            if (state_.random.UniformInt(1, 100) <= 1) {
+            // Fight at crime.fightPercent: both gain wear (crime.fightWear).
+            if (static_cast<std::int64_t>(state_.random.UniformInt(1, 100)) <= state_.settings.crime.fightPercent) {
                 ++state_.today.fights;
                 Emit({.tick = state_.tick,
                       .kind = EventKind::Fought,

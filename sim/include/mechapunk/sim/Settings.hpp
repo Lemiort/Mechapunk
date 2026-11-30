@@ -30,6 +30,11 @@ struct CrimeSettings {
     // shift in the room turns such an attempt into an arrest (B5).
     std::int64_t robberyPercent{3};
 
+    // Percent of the meetings of two rival gang members, in one room at one
+    // check, that come to a fight. A test raises it to see fights in a small
+    // town instead of running a big one for weeks.
+    std::int64_t fightPercent{1};
+
     // L6: what a fight between rival gang members costs each fighter: lasting
     // wear, condition of the upkeep need (the one repair shops restore), and
     // condition of one body part.

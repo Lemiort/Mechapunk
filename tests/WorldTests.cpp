@@ -544,11 +544,14 @@ TEST(World, OfficersPatrolWhereTheCityWasRobbed) {
     // the rule and 38 with it (measured both ways); the bound of 10 bites
     // from both sides with room. Before the rule an arrest needed an officer
     // to visit the crime's venue by luck out of ~484 (9 in 40 days at
-    // 10000 robots, B13's number).
-    sim::World world = sim::World::Generate({.seed = 1, .robots = 4000});
-    for (sim::Tick minute = 0; minute < 20 * sim::kMinutesPerDay; ++minute) {
-        world.Step();
-    }
+    // 10000 robots, B13's number). Every eligible pair now tries a robbery
+    // (`crime.robberyPercent` 100), which brings the same arrests in five
+    // days: 21 with it measured on 2026-11-30. 4000 robots, because a smaller
+    // town has no police station.
+    sim::SimSettings settings;
+    settings.crime.robberyPercent = 100;
+    sim::World world = sim::World::Generate({.seed = 1, .robots = 4000, .settings = settings});
+    world.RunFor(5 * sim::kMinutesPerDay);
     int arrests = 0;
     for (const sim::DailyStats& day : world.State().history) {
         arrests += static_cast<int>(day.counted.arrests);

@@ -471,24 +471,33 @@ TEST(Gangs, OfficerTurnsTheRobberyIntoAnArrest) {
 // one of them chosen by lot - which is what rivals do to each other and what
 // puts the two of them in the same rooms.
 //
-// Population level, nobody scripted (guide §5). This exact run (seed 1, 6000
-// robots, 40 days) gives 9 fights without the rule and 32 with it, measured
-// both ways, so the bound of 20 bites from both sides. Robberies stay where
-// they were (914 before, 857 after): the members mix more, the city does not
-// turn crime-heavy.
+// Population level, nobody scripted (guide §5). At the defaults, seed 1 at
+// 6000 robots for 40 days gave 9 fights without the rule and 32 with it.
+// Every meeting of rivals now comes to a fight (`crime.fightPercent` 100), so a
+// town half that size shows the same in ten days, both ways round: 29 fights
+// with the rule and 6 without it (measured on 2026-11-30). Robberies stay
+// where they were (23 and 19): the members mix more, the city does not turn
+// crime-heavy.
 TEST(Gangs, RivalMembersMeetAtGangOutings) {
-    sim::World world = sim::World::Generate({.seed = 1, .robots = 6000});
-    for (sim::Tick minute = 0; minute < 40 * sim::kMinutesPerDay; ++minute) {
-        world.Step();
-    }
-    int fights = 0;
-    int robberies = 0;
-    for (const sim::DailyStats& day : world.State().history) {
-        fights += static_cast<int>(day.counted.fights);
-        robberies += static_cast<int>(day.counted.robberies);
-    }
-    EXPECT_GE(fights, 20);
-    EXPECT_LT(robberies, 1200);
-    EXPECT_TRUE(sim::ValidateWorldState(world.State()));
-    EXPECT_TRUE(sim::ValidateEconomy(world.State()).has_value());
+    const auto run = [](std::int64_t outingPercent) {
+        sim::SimSettings settings;
+        settings.crime.fightPercent = 100;
+        settings.crime.gangOutingPercent = outingPercent;
+        sim::World world = sim::World::Generate({.seed = 1, .robots = 3000, .settings = settings});
+        world.RunFor(10 * sim::kMinutesPerDay);
+        int fights = 0;
+        int robberies = 0;
+        for (const sim::DailyStats& day : world.State().history) {
+            fights += static_cast<int>(day.counted.fights);
+            robberies += static_cast<int>(day.counted.robberies);
+        }
+        EXPECT_TRUE(sim::ValidateWorldState(world.State()));
+        EXPECT_TRUE(sim::ValidateEconomy(world.State()).has_value());
+        return std::pair{fights, robberies};
+    };
+    const auto [fights, robberies] = run(sim::SimSettings{}.crime.gangOutingPercent);
+    const auto [fightsWithout, robberiesWithout] = run(0);
+    EXPECT_GE(fights, 15);
+    EXPECT_GT(fights, 2 * fightsWithout) << "the outings do not bring rivals together";
+    EXPECT_LT(robberies, 2 * robberiesWithout + 10);
 }
