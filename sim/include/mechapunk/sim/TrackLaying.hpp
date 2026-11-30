@@ -45,6 +45,18 @@ struct LaidNetwork {
     std::vector<TransitLine> lines;
 };
 
+// The street nodes a new stretch of track at `level` runs over, from `from` (a
+// line's end station, or a new line's first) to `to`: leaving `from` away
+// from `before` (the station before it on the line; an invalid id for a new
+// line), by the shortest way in meters plus 200 for each turn, ties by node
+// id. It never turns back, turns only at a node with no station, and never
+// runs straight across track of its own level that crosses its way at a node
+// (a flat crossing) unless that track runs on its own blocks there (a
+// junction). Track of the other level is no obstacle: it runs above or below.
+// Both ends are included; empty when no path exists (task N, step N7a).
+[[nodiscard]] std::vector<NodeId> PlanTrackPath(const City& city, NodeId from, NodeId before,
+                                                NodeId to, std::uint8_t level);
+
 // The guideway and lines of `city`'s metro: the same lines, in the same
 // order, as deriving them with Metro.
 [[nodiscard]] LaidNetwork LayGridTracks(const City& city);

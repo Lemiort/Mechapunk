@@ -524,7 +524,14 @@ whenever you like, but re-read J2 and J3 against the new `Metro` after N5b.
      except `FrameOf` for the depots (step N8 ends that). Leave a comment there.
 - Tests: none without a renderer. Check: build, ctest. Not seen in the game.
 
-### - [ ] N7a. Paths for new track along the streets (track-laying)
+### - [x] N7a. Paths for new track along the streets (track-laying)
+
+- Done 2026-11-30 in a new file `sim/src/TrackPaths.cpp` (module `track-paths`,
+  tests `tests/TrackPathsTests.cpp`). Rule 3 as built: a straight way through
+  a node is refused whenever another block at that node carries track of the
+  path's level; turning onto that track is allowed (the junction). The
+  path's own blocks carrying track do **not** make a straight way a junction,
+  because a line's tail already runs one block on past its end station.
 
 - Module: track-laying. Depends on: N5b. Save change: no.
 - Open: `sim/include/mechapunk/sim/TrackLaying.hpp`, `sim/src/TrackLaying.cpp`,
