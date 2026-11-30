@@ -79,7 +79,20 @@ void World::ReviewTransit() {
         const bool completesLine = stations.size() + chosen.size() == 1;
         std::vector<NodeId> all = stations;
         all.insert(all.end(), chosen.begin(), chosen.end());
-        const auto taken = [&](NodeId node) { return std::ranges::contains(all, node); };
+        // A station stands on straight track only: never where a line turns.
+        const auto turnsAt = [&](NodeId node) {
+            const CityNode& at = city.nodes[node.value];
+            return std::ranges::any_of(city.guideway.segments, [&](const TrackSegment& segment) {
+                const TrackPoint& a = city.guideway.nodes[segment.from.node];
+                const TrackPoint& b = city.guideway.nodes[segment.to.node];
+                const auto near = [&](const TrackPoint& p) {
+                    return std::abs(p.x - (at.x * 1000)) <= kCurveRadiusMm + kTrackOffsetMm &&
+                           std::abs(p.z - (at.z * 1000)) <= kCurveRadiusMm + kTrackOffsetMm;
+                };
+                return segment.metersPerMinute == kCurveMetersPerMinute && near(a) && near(b);
+            });
+        };
+        const auto taken = [&](NodeId node) { return std::ranges::contains(all, node) || turnsAt(node); };
         bool found = false;
         NodeId best;
         std::size_t bestScore = 0;

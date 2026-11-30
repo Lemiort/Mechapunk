@@ -121,6 +121,37 @@ std::expected<void, std::string> ValidateGuideway(const City& city) {
                 "Platform {} belongs to station {}, which the city does not "
                 "have", index, platform.station));
         }
+        // Platforms stand on straight, level track along a street.
+        const TrackSegment& under = guideway.segments[platform.segment];
+        if (under.from.node < guideway.nodes.size() && under.to.node < guideway.nodes.size()) {
+            const TrackPoint& a = guideway.nodes[under.from.node];
+            const TrackPoint& b = guideway.nodes[under.to.node];
+            if (under.metersPerMinute == kCurveMetersPerMinute || a.y != b.y || (a.x != b.x && a.z != b.z)) {
+                return fail(std::format("Platform {} stands on a curve, a ramp or a diagonal", index));
+            }
+        }
+    }
+    // No line turns at a station: a curve never rounds a station's corner.
+    for (const TrackSegment& segment : guideway.segments) {
+        if (segment.metersPerMinute != kCurveMetersPerMinute || segment.from.node >= guideway.nodes.size() ||
+            segment.to.node >= guideway.nodes.size()) {
+            continue;
+        }
+        const TrackPoint& a = guideway.nodes[segment.from.node];
+        const TrackPoint& b = guideway.nodes[segment.to.node];
+        for (const Station& station : city.stations) {
+            if (station.node.value >= city.nodes.size()) {
+                continue;
+            }
+            const CityNode& at = city.nodes[station.node.value];
+            const auto near = [&](const TrackPoint& p) {
+                return std::abs(p.x - (at.x * 1000)) <= kCurveRadiusMm + kTrackOffsetMm &&
+                       std::abs(p.z - (at.z * 1000)) <= kCurveRadiusMm + kTrackOffsetMm;
+            };
+            if (near(a) && near(b)) {
+                return fail(std::format("Track turns at {} station", station.name));
+            }
+        }
     }
     // A line is a round trip over this guideway: two stations or more, on a
     // level the guideway has a deck for, and a cycle of moves that runs on.
