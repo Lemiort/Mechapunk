@@ -5,6 +5,7 @@
 #include "InspectorInternal.hpp"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
@@ -338,6 +339,17 @@ std::optional<InspectorRequest> DrawRobot(const RobotFrame& robot,
                 }
             }
             ImGui::Text("%s, arrives %s", doing.c_str(), Clock(robot.nextActionAt).c_str());
+            // On a train, or waiting for one: the camera can go to it.
+            for (const sim::Leg& leg : legs) {
+                if (now >= static_cast<double>(robot.boardsAt) && now < leg.arrives) {
+                    if (ImGui::SmallButton("Look at the train")) {
+                        result = InspectorRequest{.selection = ShowRobot(frame, city, robot.id),
+                                                  .jumpToTrain = std::array<std::uint32_t, 2>{leg.line, leg.train}};
+                    }
+                    ImGui::SetItemTooltip("Move the camera to the train and ride along until you move it");
+                    break;
+                }
+            }
             // The lines of the ride, each a link to its page.
             for (std::size_t index = 0; index < legs.size(); ++index) {
                 if (index > 0) {

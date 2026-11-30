@@ -5,6 +5,8 @@
 
 #include "InspectorInternal.hpp"
 
+#include <array>
+#include <cstdint>
 #include <format>
 #include <optional>
 #include <string>
@@ -53,6 +55,16 @@ std::optional<InspectorRequest> DrawLine(const Selection& selection, const CityV
             ImGui::SameLine();
             follow(LineLink(other, ""));
         }
+    }
+    ImGui::SeparatorText("Trains");
+    for (std::uint32_t train = 0; train < facts.trains; ++train) {
+        ImGui::Text("Train %u", train + 1);
+        ImGui::SameLine();
+        if (ImGui::SmallButton(std::format("Look at##train{}", train).c_str())) {
+            result = InspectorRequest{.selection = selection,
+                                      .jumpToTrain = std::array<std::uint32_t, 2>{selection.line, train}};
+        }
+        ImGui::SetItemTooltip("Move the camera to this train and ride along until you move it");
     }
     ImGui::SeparatorText("Stations");
     for (std::size_t index = 0; index < facts.stations.size(); ++index) {

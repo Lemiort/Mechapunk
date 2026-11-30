@@ -315,6 +315,7 @@ private:
         if (right != 0.0F || forward != 0.0F) {
             camera_.Pan(right, forward);
             following_ = false;  // Moving the camera away stops following.
+            trainFollowed_.reset();
         }
 
         double x = 0.0;
@@ -529,6 +530,11 @@ private:
             if (const auto next = DrawInspector(selection_, *frame, city_,
                                                 host_, following_)) {
                 ApplySelection(next->selection);
+                trainFollowed_ = next->jumpToTrain;
+                trainJump_ = next->jumpToTrain.has_value();
+                if (trainJump_) {
+                    following_ = false;
+                }
                 if (next->jumpToRobot) {
                     jumpTo_ = next->selection.robot;
                 } else if (next->selection.robot.IsValid()) {
@@ -558,6 +564,17 @@ private:
                 camera_.Focus(*position, kRobotViewDistance);
             }
             jumpTo_ = {};
+        }
+        // A train the inspector's Look at chose: moved to once, then followed.
+        if (trainFollowed_) {
+            if (const auto position = city_.TrainPosition((*trainFollowed_)[0], (*trainFollowed_)[1], renderTick)) {
+                if (trainJump_) {
+                    camera_.Focus(*position, kRobotViewDistance * 2.0F);
+                } else {
+                    camera_.FocusTarget(*position);
+                }
+            }
+            trainJump_ = false;
         }
         if (following_) {
             if (const auto position =
@@ -772,6 +789,10 @@ private:
     bool following_{false};
     // Robot to move the camera to once it has been drawn.
     sim::EntityId jumpTo_;
+    // The train the camera rides along with (line, train), and whether it has
+    // still to move there.
+    std::optional<std::array<std::uint32_t, 2>> trainFollowed_;
+    bool trainJump_{false};
     bool screenshotRequested_{false};
     Selection selection_;
     StatisticsView statistics_;

@@ -10,6 +10,7 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <vector>
 
 #include <glm/geometric.hpp>
@@ -214,5 +215,12 @@ CityView::TrainPose CityView::TrainPoseOf(const sim::TrainState& train) const {
     return straight({.position = way.front(), .forward = heading(1)});
 }
 
+
+std::optional<vec3> CityView::TrainPosition(std::uint32_t line, std::uint32_t train, double renderTick) const {
+    if (line >= metro_.Lines().size() || train >= metro_.Lines()[line].trains) {
+        return std::nullopt;
+    }
+    return TrainPoseOf(metro_.TrainAt(line, train, renderTick)).position;
+}
 
 }  // namespace mechapunk

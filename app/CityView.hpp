@@ -120,6 +120,9 @@ public:
     // Takes on rooms that opened, closed or changed hands in the simulation.
     void UpdateCity(const sim::City& city);
     [[nodiscard]] const sim::Metro& Transit() const noexcept { return metro_; }
+    // Where train `train` of line `line` is drawn at `renderTick`: its middle.
+    [[nodiscard]] std::optional<glm::vec3> TrainPosition(std::uint32_t line, std::uint32_t train,
+                                                         double renderTick) const;
     [[nodiscard]] const sim::RoomIndex& Rooms() const noexcept {
         return rooms_;
     }
