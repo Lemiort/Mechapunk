@@ -127,3 +127,49 @@ if(NOT MECHAPUNK_UI_FONT)
     message(FATAL_ERROR "Roboto-Medium.ttf not found in the imgui package")
 endif()
 file(COPY "${MECHAPUNK_UI_FONT}" DESTINATION ${CMAKE_CURRENT_BINARY_DIR}/fonts)
+
+# ---- Release bundle -------------------------------------------------------
+# `cmake --build <dir> --target bundle` makes <dir>/dist/Mechapunk-<version>/
+# (game, assets, compiler runtime DLLs, launcher) and a .zip beside it.
+# The game loads assets relative to the working directory, so players start
+# it through Mechapunk.bat, which changes to its own folder first.
+set(MECHAPUNK_VERSION "0.1.0" CACHE STRING "Version used in the bundle name")
+set(MECHAPUNK_BUNDLE_NAME "Mechapunk-${MECHAPUNK_VERSION}")
+set(MECHAPUNK_BUNDLE_DIR "${CMAKE_BINARY_DIR}/dist/${MECHAPUNK_BUNDLE_NAME}")
+
+install(TARGETS mechapunk mechapunk-sim RUNTIME DESTINATION .)
+foreach(dir shaders fonts models textures)
+    install(DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/${dir}" DESTINATION .)
+endforeach()
+
+# Compiler runtime DLLs (LLVM-MinGW: libc++, libunwind; GCC: libstdc++ ...)
+# live next to the compiler. Ship the ones that exist.
+get_filename_component(MECHAPUNK_COMPILER_DIR "${CMAKE_CXX_COMPILER}" DIRECTORY)
+set(MECHAPUNK_RUNTIME_DLLS)
+foreach(dll libc++.dll libunwind.dll libwinpthread-1.dll libstdc++-6.dll
+            libgcc_s_seh-1.dll)
+    if(EXISTS "${MECHAPUNK_COMPILER_DIR}/${dll}")
+        list(APPEND MECHAPUNK_RUNTIME_DLLS "${MECHAPUNK_COMPILER_DIR}/${dll}")
+    endif()
+endforeach()
+if(MECHAPUNK_RUNTIME_DLLS)
+    install(FILES ${MECHAPUNK_RUNTIME_DLLS} DESTINATION .)
+endif()
+
+file(WRITE "${CMAKE_BINARY_DIR}/bundle/Mechapunk.bat"
+    "@echo off\r\ncd /d \"%~dp0\"\r\nstart \"\" \"%~dp0mechapunk.exe\" %*\r\n")
+install(FILES "${CMAKE_BINARY_DIR}/bundle/Mechapunk.bat" DESTINATION .)
+install(FILES README.md DESTINATION .)
+install(FILES "${NEE_ASSET_DIR}/LICENSE" DESTINATION . OPTIONAL)
+
+add_custom_target(bundle
+    COMMAND ${CMAKE_COMMAND} -E rm -rf "${MECHAPUNK_BUNDLE_DIR}"
+    COMMAND ${CMAKE_COMMAND} --install "${CMAKE_BINARY_DIR}"
+            --prefix "${MECHAPUNK_BUNDLE_DIR}"
+    COMMAND ${CMAKE_COMMAND} -E tar cf
+            "${CMAKE_BINARY_DIR}/dist/${MECHAPUNK_BUNDLE_NAME}.zip"
+            --format=zip "${MECHAPUNK_BUNDLE_NAME}"
+    WORKING_DIRECTORY "${CMAKE_BINARY_DIR}/dist"
+    DEPENDS mechapunk mechapunk-sim
+    COMMENT "Packing ${MECHAPUNK_BUNDLE_NAME}"
+    VERBATIM)
