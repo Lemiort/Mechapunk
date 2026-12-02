@@ -159,7 +159,7 @@ endif()
 file(WRITE "${CMAKE_BINARY_DIR}/bundle/Mechapunk.bat"
     "@echo off\r\ncd /d \"%~dp0\"\r\nstart \"\" \"%~dp0mechapunk.exe\" %*\r\n")
 install(FILES "${CMAKE_BINARY_DIR}/bundle/Mechapunk.bat" DESTINATION .)
-install(FILES README.md DESTINATION .)
+install(FILES docs/PLAYER_README.md DESTINATION . RENAME README.md)
 install(FILES "${NEE_ASSET_DIR}/LICENSE" DESTINATION . OPTIONAL)
 
 add_custom_target(bundle

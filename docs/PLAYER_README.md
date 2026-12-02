@@ -1,0 +1,66 @@
+# Mechapunk
+
+A cyberpunk city of robots that live, work and spend their evenings on their
+own. You don't control them: you watch, follow and look inside their lives.
+
+## Starting
+
+Double-click **Mechapunk.bat**. Keep the whole folder together; the game reads
+its shaders, models and textures from it.
+
+- Needs Windows 10 or 11 (64-bit) and a graphics driver with **OpenGL 4.6**.
+- The first start makes a new city. After that the game continues your city
+  from `mechapunk-save.json` in this folder. It saves when you quit, and F5
+  saves at any time.
+- Delete `mechapunk-save.json` to start over, or see the options below.
+
+## Controls
+
+| Input                          | Action                                          |
+| ------------------------------ | ----------------------------------------------- |
+| Click                          | Open a building; pick a room or a robot inside  |
+| Double-click a robot or its name | Move the camera to the robot                  |
+| F                              | Follow the selected robot                       |
+| Q / E (or PgDn / PgUp)         | Floor down / up in an open building             |
+| Drag (either mouse button)     | Orbit the camera                                |
+| Mouse wheel                    | Zoom                                            |
+| W A S D / arrow keys           | Move the camera                                 |
+| Space                          | Pause or resume                                 |
+| N                              | Step one minute while paused (hold to repeat)   |
+| 1 to 5                         | Game speed, from slowest to fastest             |
+| T                              | Statistics window                               |
+| F5                             | Save now                                        |
+| F12                            | Screenshot, saved in `screenshots/`             |
+| Esc                            | Close the selection; press again to save and quit |
+
+The **City** window shows the time, speed and how many robots are resting,
+working or out. Its *Display* section has exposure, tone mapping and bloom.
+Window positions are kept in `mechapunk-ui.ini`.
+
+## Options
+
+Start the game from a command prompt in this folder to use them:
+
+```
+mechapunk.exe --new                 start a new city, ignoring the save
+mechapunk.exe --town                start a small town that grows over time
+mechapunk.exe --seed 42             a new city from a chosen seed
+mechapunk.exe --robots 2000         a new city with that many robots
+mechapunk.exe --save other.json     use another save file
+mechapunk.exe --follow 17           follow robot 17 from the start
+```
+
+The default city has 10000 robots. With fewer robots the game runs lighter on
+slower machines.
+
+## Problems
+
+- **Window does not open or closes at once:** update your graphics driver;
+  OpenGL 4.6 is required.
+- **A save cannot be read:** the game renames it to `mechapunk-save.json.broken`
+  and starts a new city, so nothing is overwritten.
+- **Saves from older game versions** are not supported; start a new city after
+  updating.
+
+`mechapunk-sim.exe` is a command-line runner that simulates a city without
+graphics; most players can ignore it.
