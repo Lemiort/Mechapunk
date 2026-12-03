@@ -239,11 +239,14 @@ its stops).
 - Tests: the fixture test. Check: build, ctest; seed 7 log byte-identical
   (the route only mirrors what the fields say), the save gains the key.
 
-### - [ ] O3b. Routes are checked on load (validation)
+### - [x] O3b. Routes are checked on load (validation)
 
 - Module: validation. Depends on: O3a. Save change: no.
 - Open: `sim/src/Validation.cpp` (the robot loop), `sim/include/mechapunk/sim/Route.hpp`,
-  `tests/ValidationTests.cpp`.
+  `tests/ValidationTests.cpp` — the checks and their tests went to
+  `sim/src/ValidationRoutes.cpp` and `tests/ValidationRouteTests.cpp`, new module
+  `route-validation` (the `validation` module was 22k of its 25k budget), listed
+  in `scripts/context_budget.py` and in `docs/MODULES.md`.
 - Do: a walking robot has a non-empty `Continuous` route starting at its
   `departedAt` and whose `ArrivalTick` is its `nextActionAt`; a robot not
   walking has none; every step's building, room, node, platform, line, run

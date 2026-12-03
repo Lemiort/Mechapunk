@@ -18,6 +18,19 @@ int Condition(const sim::Robot& robot, sim::BodyPart part) {
     return sim::Part(robot.body, part).condition;
 }
 
+// The steps of the walk a test says a robot is in the middle of. A load now
+// refuses a walking robot that has no steps of its trip (task O, step O3b),
+// while these tests read only what the walk wears of the robot's legs, which
+// the simulation takes from `departedAt` and the minute the walk ends: one
+// street step, from the city's first node to that same node, spans the walk.
+void WalksForAWhile(sim::Robot& robot, const sim::City& city) {
+    robot.route = {sim::RouteStep{.kind = sim::StepKind::Street,
+                                  .starts = static_cast<double>(robot.departedAt),
+                                  .ends = static_cast<double>(robot.nextActionAt),
+                                  .fromNode = city.nodes.front().id,
+                                  .toNode = city.nodes.front().id}};
+}
+
 TEST(Body, CapBodyCapsHeadAndTorsoOnly) {
     sim::Robot robot;
     robot.wear = 400;
@@ -198,6 +211,7 @@ TEST(Body, WalkingWearsTheLegs) {
     walker.boardsAt = walker.alightsAt = 0;
     walker.nextActionAt = state.tick + 1;
     walker.departedAt = walker.nextActionAt - 1000;  // A walk of 1000 minutes.
+    WalksForAWhile(walker, state.city);
     sim::Part(walker.body, sim::BodyPart::Legs).condition = 5;  // To see the floor.
     sim::Robot& second = state.robots[1];
     const sim::EntityId secondId = second.id;
@@ -207,6 +221,7 @@ TEST(Body, WalkingWearsTheLegs) {
     second.boardsAt = second.alightsAt = 0;
     second.nextActionAt = state.tick + 1;
     second.departedAt = second.nextActionAt - 1000;
+    WalksForAWhile(second, state.city);
 
     auto world = sim::World::FromState(std::move(state));
     ASSERT_TRUE(world.has_value()) << world.error();
@@ -557,6 +572,7 @@ Visit AtAVenue(sim::RoomKind kind, const std::function<void(sim::WorldState&, si
     robot.boardsAt = robot.alightsAt = 0;
     robot.departedAt = state.tick;
     robot.nextActionAt = state.tick + 1;
+    WalksForAWhile(robot, state.city);
     prepare(state, robot);
     const sim::EntityId id = robot.id;
     auto world = sim::World::FromState(std::move(state));

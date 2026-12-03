@@ -28,6 +28,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | city-styles | 12k | `City.hpp`, `City.cpp`, `CityStyle.cpp`, `CityStyleTests.cpp` |
 | validation | 21k | `World.hpp`, `Validation.cpp`, `Describe.cpp`, `ValidationTests.cpp` |
 | guideway-validation | 12k | `Guideway.hpp`, `TrackLaying.hpp`, `City.hpp`, `ValidationGuideway.cpp` |
+| route-validation | 17k | `World.hpp`, `Route.hpp`, `ValidationRoutes.cpp`, `ValidationRouteTests.cpp` |
 | money | 22k | `World.hpp`, `Economy.hpp`, `EconomyInternal.hpp`, `Economy.cpp`, `Money.cpp`, `EconomyTests.cpp` |
 | settlement | 15k | `World.hpp`, `Economy.hpp`, `EconomyInternal.hpp`, `Settlement.cpp` |
 | property | 18k | `World.hpp`, `Economy.hpp`, `EconomyInternal.hpp`, `Property.cpp`, `HousingTests.cpp` |
@@ -108,6 +109,7 @@ anonymous namespace. `docs/MODULES.md` says which files to open for a task.
 | `Describe.cpp` | `Describe`, `DescribeRoom`: event and room text |
 | `Validation.cpp` | `ValidateWorldState` |
 | `ValidationGuideway.cpp` | `ValidateGuideway`: the track's segments, crossings and platforms and the metro lines' cycles and depots, checked on load |
+| `ValidationRoutes.cpp` | `ValidateRoutes`: the steps of a robot's saved trip, that they join up to the walk it is in and name only what the city has |
 | `City.hpp/.cpp` | Streets, stations, buildings, rooms, `RoomKind`, `ApartmentClass`, `BuildingStyle`, free plots (`CityLot`, `City::lots`), `GenerateCity`, `RoomIndex`, `RoutePlanner` |
 | `CityStyle.cpp` | `StyleOf`: the massing each kind of building may have, and the hash of a building's id, kind and floor count that picks one |
 | `Venues.hpp/.cpp` | `VenueRules` per venue kind (hours, price, effects, capacity), `StaffRules` (also police and crew rooms, and a site's office), `FindStaffRules`, `StaffPerShift`, `JobsAt`, `ShiftSlot` |
@@ -191,6 +193,7 @@ anonymous namespace. `docs/MODULES.md` says which files to open for a task.
 | Streets that grow: a ring of streets when plots run out (`World::ReviewStreets`) | streets | `Streets.cpp` |
 | A new invariant, a validation error | validation | `Validation.cpp` |
 | A rule of the laid track or of a saved line refusing a save | guideway-validation | `ValidationGuideway.cpp` |
+| A saved trip whose steps are not the walk its robot is in the middle of | route-validation | `ValidationRoutes.cpp` |
 | Event text in the log | validation | `Describe.cpp` |
 | Payments, loans, wages, what robots can afford | money | `Money.cpp` |
 | Nightly settlement, City Hall, taxes, the central bank | settlement | `Settlement.cpp` |

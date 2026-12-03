@@ -614,6 +614,10 @@ private:
 // Checks references and invariants of a state; describes the first problem.
 [[nodiscard]] std::expected<void, std::string> ValidateWorldState(
     const WorldState& state);
+// The steps of the walks the robots are in, checked by `ValidateWorldState`
+// after the guideway those steps name: `ValidateRoutes` (task O, step O3b).
+[[nodiscard]] std::expected<void, std::string> ValidateRoutes(
+    const WorldState& state);
 // For tests and tools: sets a robot's credits, as if the central bank had
 // created or destroyed the difference, so the money still adds up.
 void SetCredits(WorldState& state, Robot& robot, std::int64_t credits);

@@ -450,6 +450,11 @@ std::expected<void, std::string> ValidateWorldState(const WorldState& state) {
     if (auto tracks = ValidateGuideway(city); !tracks) {
         return fail(std::move(tracks.error()));
     }
+    // The steps of the walks the robots are in the middle of, checked after the
+    // track they name: a ride step counts a run of a line's service day.
+    if (auto steps = ValidateRoutes(state); !steps) {
+        return fail(std::move(steps.error()));
+    }
     return ValidateSocial(state);
 }
 
