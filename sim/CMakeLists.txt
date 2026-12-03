@@ -53,6 +53,7 @@ add_library(mechapunk_sim STATIC
     src/Generation.cpp
     src/Residents.cpp
     src/Validation.cpp
+    src/ValidationGuideway.cpp
 )
 add_library(mechapunk::sim ALIAS mechapunk_sim)
 target_include_directories(mechapunk_sim PUBLIC include)

@@ -16,28 +16,29 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 |---|---:|---|
 | world | 23k | `World.hpp`, `WorldInternal.hpp`, `World.cpp`, `Behaviour.cpp`, `Residents.cpp`, `WorldTests.cpp` |
 | outings | 18k | `World.hpp`, `WorldInternal.hpp`, `Outings.cpp`, `WorldTests.cpp` |
-| officer-patrols | 16k | `World.hpp`, `WorldInternal.hpp`, `BehaviourPatrols.cpp`, `WorldTests.cpp` |
-| walks | 16k | `World.hpp`, `WorldInternal.hpp`, `Walks.cpp`, `Transit.cpp`, `TransitTests.cpp` |
+| officer-patrols | 17k | `World.hpp`, `WorldInternal.hpp`, `BehaviourPatrols.cpp`, `WorldTests.cpp` |
+| walks | 17k | `World.hpp`, `WorldInternal.hpp`, `Walks.cpp`, `Transit.cpp`, `TransitTests.cpp` |
 | routes | 4k | `Ids.hpp`, `Route.hpp`, `Route.cpp`, `RouteTests.cpp` |
-| generation | 22k | `World.hpp`, `WorldInternal.hpp`, `Generation.cpp`, `City.hpp`, `City.cpp`, `Names.hpp`, `CityTests.cpp` |
+| generation | 23k | `World.hpp`, `WorldInternal.hpp`, `Generation.cpp`, `City.hpp`, `City.cpp`, `Names.hpp`, `CityTests.cpp` |
 | city-buildings | 9k | `City.hpp`, `CityInternal.hpp`, `CityBuildings.cpp`, `CityTests.cpp` |
 | metro-authority | 12k | `World.hpp`, `MetroAuthority.cpp`, `MetroAuthorityTests.cpp` |
 | streets | 5k | `City.hpp`, `Streets.cpp`, `StreetsTests.cpp` |
 | seed-town | 7k | `City.hpp`, `SeedTownTests.cpp` |
 | city-streets | 13k | `World.hpp`, `City.hpp`, `CityStreetTests.cpp` |
 | city-styles | 12k | `City.hpp`, `City.cpp`, `CityStyle.cpp`, `CityStyleTests.cpp` |
-| validation | 24k | `World.hpp`, `Validation.cpp`, `Describe.cpp`, `ValidationTests.cpp` |
-| money | 21k | `World.hpp`, `Economy.hpp`, `EconomyInternal.hpp`, `Economy.cpp`, `Money.cpp`, `EconomyTests.cpp` |
+| validation | 21k | `World.hpp`, `Validation.cpp`, `Describe.cpp`, `ValidationTests.cpp` |
+| guideway-validation | 12k | `Guideway.hpp`, `TrackLaying.hpp`, `City.hpp`, `ValidationGuideway.cpp` |
+| money | 22k | `World.hpp`, `Economy.hpp`, `EconomyInternal.hpp`, `Economy.cpp`, `Money.cpp`, `EconomyTests.cpp` |
 | settlement | 15k | `World.hpp`, `Economy.hpp`, `EconomyInternal.hpp`, `Settlement.cpp` |
 | property | 18k | `World.hpp`, `Economy.hpp`, `EconomyInternal.hpp`, `Property.cpp`, `HousingTests.cpp` |
 | founding | 18k | `World.hpp`, `Economy.hpp`, `EconomyInternal.hpp`, `Founding.cpp`, `Banks.cpp`, `Corporations.cpp`, `BanksTests.cpp` |
 | units | 16k | `World.hpp`, `Economy.hpp`, `EconomyInternal.hpp`, `Units.cpp`, `VenueTests.cpp` |
 | statistics | 22k | `Economy.hpp`, `EconomyInternal.hpp`, `EconomyStatistics.cpp`, `Statistics.hpp`, `StatisticsInternal.hpp`, `Statistics.cpp`, `StatisticsChronicle.cpp`, `StatisticsConstruction.cpp` |
 | statistics-transport | 3k | `StatisticsInternal.hpp`, `StatisticsTransport.cpp`, `LineLists.hpp` |
-| careers | 23k | `World.hpp`, `Careers.hpp`, `Construction.hpp`, `Careers.cpp`, `Venues.hpp`, `Venues.cpp`, `CareersTests.cpp` |
-| careers-homes | 10k | `World.hpp`, `Careers.hpp`, `CareersHomes.cpp` |
-| social | 21k | `World.hpp`, `Social.hpp`, `Social.cpp`, `SocialTests.cpp` |
-| life-cycle | 18k | `World.hpp`, `Construction.hpp`, `LifeCycle.cpp`, `LifeCycleTests.cpp` |
+| careers | 24k | `World.hpp`, `Careers.hpp`, `Construction.hpp`, `Careers.cpp`, `Venues.hpp`, `Venues.cpp`, `CareersTests.cpp` |
+| careers-homes | 11k | `World.hpp`, `Careers.hpp`, `CareersHomes.cpp` |
+| social | 22k | `World.hpp`, `Social.hpp`, `Social.cpp`, `SocialTests.cpp` |
+| life-cycle | 19k | `World.hpp`, `Construction.hpp`, `LifeCycle.cpp`, `LifeCycleTests.cpp` |
 | bodies | 20k | `Body.hpp`, `World.hpp`, `Body.cpp`, `BodyTests.cpp` |
 | body-repairs | 10k | `Body.hpp`, `World.hpp`, `BodyRepairs.cpp` |
 | metro | 23k | `Metro.hpp`, `Metro.cpp`, `Transit.cpp`, `TransitGrowth.cpp`, `MetroTests.cpp`, `TransitTests.cpp`, `TransitGrowthTests.cpp` |
@@ -106,6 +107,7 @@ anonymous namespace. `docs/MODULES.md` says which files to open for a task.
 | `Residents.cpp` | `RentOf`, `ResidentsOf`, `CountResidents`, `CollectRent` |
 | `Describe.cpp` | `Describe`, `DescribeRoom`: event and room text |
 | `Validation.cpp` | `ValidateWorldState` |
+| `ValidationGuideway.cpp` | `ValidateGuideway`: the track's segments, crossings and platforms and the metro lines' cycles and depots, checked on load |
 | `City.hpp/.cpp` | Streets, stations, buildings, rooms, `RoomKind`, `ApartmentClass`, `BuildingStyle`, free plots (`CityLot`, `City::lots`), `GenerateCity`, `RoomIndex`, `RoutePlanner` |
 | `CityStyle.cpp` | `StyleOf`: the massing each kind of building may have, and the hash of a building's id, kind and floor count that picks one |
 | `Venues.hpp/.cpp` | `VenueRules` per venue kind (hours, price, effects, capacity), `StaffRules` (also police and crew rooms, and a site's office), `FindStaffRules`, `StaffPerShift`, `JobsAt`, `ShiftSlot` |
@@ -188,6 +190,7 @@ anonymous namespace. `docs/MODULES.md` says which files to open for a task.
 | The seed town (a small start for a growing city) | city-buildings | `MakeSeedDormitory`, `MakeSeedWorkshop` in `CityBuildings.cpp`; `GenerateCity` in `City.cpp` |
 | Streets that grow: a ring of streets when plots run out (`World::ReviewStreets`) | streets | `Streets.cpp` |
 | A new invariant, a validation error | validation | `Validation.cpp` |
+| A rule of the laid track or of a saved line refusing a save | guideway-validation | `ValidationGuideway.cpp` |
 | Event text in the log | validation | `Describe.cpp` |
 | Payments, loans, wages, what robots can afford | money | `Money.cpp` |
 | Nightly settlement, City Hall, taxes, the central bank | settlement | `Settlement.cpp` |

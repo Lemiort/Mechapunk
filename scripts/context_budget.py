@@ -45,6 +45,8 @@ MODULES = {
                     "tests/CityStyleTests.cpp"],
     "validation": [I + "World.hpp", "sim/src/Validation.cpp", "sim/src/Describe.cpp",
                    "tests/ValidationTests.cpp"],
+    "guideway-validation": [I + "Guideway.hpp", I + "TrackLaying.hpp",
+                            I + "City.hpp", "sim/src/ValidationGuideway.cpp"],
     "money": [I + "World.hpp", I + "Economy.hpp", "sim/src/EconomyInternal.hpp",
               "sim/src/Economy.cpp", "sim/src/Money.cpp", "tests/EconomyTests.cpp"],
     "settlement": [I + "World.hpp", I + "Economy.hpp", "sim/src/EconomyInternal.hpp",
