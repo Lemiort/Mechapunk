@@ -1,6 +1,6 @@
 # Task O: routes (robots plan and book every step of a trip)
 
-Status: planned on 2026-11-29; O0 and O1 done on 2026-12-03 (no save change
+Status: planned on 2026-11-29; O0, O1 and O2 done on 2026-12-03 (no save change
 yet). Task N came first and took versions of its own, and other work has
 taken more since: the save is at version 58 now, so the next step that changes
 saved state takes 59. Steps that change saved state take the next free save
@@ -160,7 +160,16 @@ its stops).
 - Check: build, ctest, `ContextBudget` (module `routes`: `Ids.hpp`, `Route.hpp`,
   `Route.cpp`, `RouteTests.cpp`).
 
-### - [ ] O2. PlanRoute gives today's trips as steps (walks)
+### - [x] O2. PlanRoute gives today's trips as steps (walks)
+
+- Done 2026-12-03, no save change; the seed 7 log and save replay byte-
+  for-byte identical (nothing calls `PlanRoute` yet). `PlanRoute` lives in
+  `Walks.cpp`: with the steps in `Transit.cpp` the `metro` module (which
+  also holds `Transit.cpp` and `TransitTests.cpp`) passed 25k. `Leg` gained
+  `run` (N4 planned it; the implementation had kept only `train`), filled
+  in `Metro::Ride`, so a Ride step can name its run. The in-building minute
+  today's `PlanTrip` charges even next door goes to a `Stairs` step whose
+  two floors are equal.
 
 - Module: walks. Depends on: O1, N5. Save change: no.
 - Open: `sim/src/Walks.cpp`, `sim/src/Transit.cpp`, `sim/include/mechapunk/sim/Route.hpp`,

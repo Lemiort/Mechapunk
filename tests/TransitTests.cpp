@@ -163,6 +163,71 @@ TEST(Transit, TravelMinutesForFollowTheLegs) {
     EXPECT_TRUE(rode);
 }
 
+// Step O2: a route is today's trip cut into steps - the same arrival minute,
+// steps that join up, a wait opening when the robot reaches the platform,
+// and rides on the very legs `PlanTrip` chose.
+TEST(Transit, PlanRouteCutsTodaysTrips) {
+    sim::World world = sim::World::Generate({.seed = 3, .robots = 2000});
+    std::vector<sim::EntityId> rooms;
+    for (const sim::RoomKind kind : {sim::RoomKind::Apartment, sim::RoomKind::Workspace,
+                                     sim::RoomKind::Bar, sim::RoomKind::Diner,
+                                     sim::RoomKind::Shop, sim::RoomKind::Arcade}) {
+        for (const sim::RoomRef& room : world.Rooms().RoomsOfKind(kind)) {
+            rooms.push_back(room.room->id);
+        }
+    }
+    ASSERT_FALSE(rooms.empty());
+    const sim::Metro metro(world.State().city);
+    const sim::Robot& robot = world.State().robots.front();
+    const sim::Tick tick = world.State().tick;
+    sim::Pcg32 random = sim::Pcg32::FromSeed(3, 1);
+    std::uint32_t byMetro = 0;
+    for (std::size_t n = 0; n < 2000; ++n) {
+        const sim::EntityId from =
+            rooms.at(random.UniformInt(0, static_cast<std::uint32_t>(rooms.size()) - 1));
+        const sim::EntityId to =
+            rooms.at(random.UniformInt(0, static_cast<std::uint32_t>(rooms.size()) - 1));
+        sim::Trip plan = world.PlanTrip(from, to);
+        plan = sim::ScaledForLegs(plan, sim::WalkFactorPercent(robot.body,
+                                                               world.State().settings.body));
+        const std::vector<sim::RouteStep> route = world.PlanRoute(robot, from, to);
+        EXPECT_TRUE(sim::Continuous(route)) << "trip " << n;
+        EXPECT_EQ(sim::ArrivalTick(route), tick + plan.minutes) << "trip " << n;
+        std::vector<sim::RouteStep> rides;
+        const sim::RouteStep* wait = nullptr;
+        for (const sim::RouteStep& step : route) {
+            if (step.kind == sim::StepKind::Ride) {
+                rides.push_back(step);
+            } else if (step.kind == sim::StepKind::Wait) {
+                wait = &step;
+            }
+        }
+        if (plan.metro) {
+            ++byMetro;
+            EXPECT_FALSE(rides.empty());
+            ASSERT_NE(wait, nullptr);
+            EXPECT_NEAR(wait->starts, static_cast<double>(tick + plan.minutesToStation), 1e-6);
+            // The legs `PlanTrip` chose: the same stations, asked of the
+            // timetable at the same ready minute it asked them.
+            const sim::Trip raw = world.PlanTrip(from, to);
+            const std::vector<sim::Leg> legs = metro.Route(
+                raw.fromStation, raw.toStation,
+                static_cast<double>(tick + raw.minutesToStation));
+            ASSERT_EQ(legs.size(), rides.size()) << "trip " << n;
+            for (std::size_t k = 0; k < legs.size(); ++k) {
+                EXPECT_EQ(rides[k].line, legs[k].line) << "trip " << n;
+                EXPECT_EQ(rides[k].run, legs[k].run) << "trip " << n;
+                EXPECT_EQ(rides[k].fromStop, legs[k].fromStop) << "trip " << n;
+                EXPECT_EQ(rides[k].toStop, legs[k].toStop) << "trip " << n;
+            }
+        } else {
+            EXPECT_TRUE(rides.empty());
+            EXPECT_EQ(wait, nullptr);
+        }
+    }
+    EXPECT_GT(byMetro, 0U);
+}
+
 TEST(Transit, WalkFactorRisesLinearlyBetweenSlowAndBroken) {
     sim::BodySettings settings;
     sim::Body body;

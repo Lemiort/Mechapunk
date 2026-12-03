@@ -24,6 +24,7 @@
 #include "mechapunk/sim/Ids.hpp"
 #include "mechapunk/sim/Metro.hpp"
 #include "mechapunk/sim/Random.hpp"
+#include "mechapunk/sim/Route.hpp"
 #include "mechapunk/sim/Social.hpp"
 #include "mechapunk/sim/Venues.hpp"
 #include "mechapunk/sim/Weather.hpp"
@@ -333,6 +334,12 @@ public:
     // The same for this robot's legs; strict: broken legs give kCannotTravel.
     [[nodiscard]] std::uint32_t TravelMinutesFor(const Robot& robot, EntityId fromRoom,
                                                  EntityId toRoom, bool strict = true);
+    // Today's trip for this robot's legs, cut into route steps: indoors
+    // (lengthless for now), stairs and streets sharing the walking minutes,
+    // the station's stairs, the wait, and the rides on the very runs of the
+    // timetable `PlanTrip` chose. Books nothing (task O, step O2).
+    [[nodiscard]] std::vector<RouteStep> PlanRoute(const Robot& robot, EntityId fromRoom,
+                                                   EntityId toRoom, bool metroAllowed = true);
 
     // Receives every event produced by later steps.
     void SetEventSink(EventSink sink) { sink_ = std::move(sink); }

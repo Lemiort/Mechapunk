@@ -168,6 +168,7 @@ std::optional<Leg> Metro::Ride(std::uint32_t line, std::uint32_t fromStation,
                .departs = boarding->fromDeparts,
                .arrives = boarding->toArrives,
                .train = boarding->train,
+               .run = boarding->run,
                .roundTripStart = static_cast<double>(boarding->dayStart) + run.arrives.front(),
                .fromStop = boarding->fromStop,
                .toStop = boarding->toStop};

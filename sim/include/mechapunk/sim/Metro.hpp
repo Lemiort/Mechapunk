@@ -68,8 +68,11 @@ struct Leg {
     std::uint32_t toStation{};
     double departs{};
     double arrives{};
-    // Which train, and the start of its round trip.
+    // Which train, which run of its service day carries the ride, and the
+    // start of that run's round trip. A route step names its train by run
+    // (task O, step O2), so a leg has to say which run it boards.
     std::uint32_t train{};
+    std::uint32_t run{};
     double roundTripStart{};
     // The stops of the line's saved cycle the ride boards and leaves at:
     // their platforms are where a rider waits and gets off.
