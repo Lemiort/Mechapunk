@@ -92,6 +92,14 @@ struct glz::meta<mechapunk::sim::RobotActivity> {
         enumerate("resting", Resting, "walking", Walking, "working", Working,
                   "visiting", Visiting);
 };
+template <>
+struct glz::meta<mechapunk::sim::StepKind> {
+    using enum mechapunk::sim::StepKind;
+    static constexpr auto value =
+        enumerate("indoors", Indoors, "stairs", Stairs, "elevator", Elevator,
+                  "street", Street, "stationStairs", StationStairs, "wait", Wait,
+                  "ride", Ride, "transfer", Transfer);
+};
 
 template <>
 struct glz::meta<mechapunk::sim::BondLevel> {

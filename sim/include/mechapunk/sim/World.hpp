@@ -112,6 +112,15 @@ struct Robot {
     std::uint32_t rideTo{};
     Tick boardsAt{};
     Tick alightsAt{};
+    // The same trip as the steps the simulation planned for it (task O, step
+    // O3a): out of its room and down its building's stairs, along the streets,
+    // up the station's stairs, a wait on the platform, one step per ride and
+    // per change of line, then on into the room it is going to. Planned by
+    // `PlanRoute` when the robot sets off, and empty whenever it is not walking
+    // the fields above agree with it: the last step ends at the minute
+    // `nextActionAt` names. Step O3d retires those fields and keeps these steps
+    // as what the view, the inspector and the trains' capacity read.
+    std::vector<RouteStep> route;
 };
 
 // How to get from one room to another: on foot, or partly by metro.

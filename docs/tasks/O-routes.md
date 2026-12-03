@@ -1,10 +1,10 @@
 # Task O: routes (robots plan and book every step of a trip)
 
-Status: planned on 2026-11-29; O0, O1 and O2 done on 2026-12-03 (no save change
-yet). Task N came first and took versions of its own, and other work has
-taken more since: the save is at version 58 now, so the next step that changes
-saved state takes 59. Steps that change saved state take the next free save
-version and raise
+Status: planned on 2026-11-29; O0, O1 and O2 done on 2026-12-03, O3a done on
+2026-12-03 as well (save version 59, game 0.59.0). Task N came first and took
+versions of its own, and other work has taken more since: the next step that
+changes saved state takes 60. Steps that change saved state take the next free
+save version and raise
 `kOldestSupportedSaveVersion` with it (no migrations). Two steps with a save
 change never run at the same time. Settings follow the guide's recipe.
 
@@ -192,7 +192,38 @@ its stops).
   the legs `PlanTrip` chose.
 - Check: build, ctest. The headless log is untouched.
 
-### - [ ] O3a. Routes are saved (saves, walks)
+### - [x] O3a. Routes are saved (saves, walks)
+
+- Done 2026-12-03, save version 59 and game 0.59.0 with
+  `kOldestSupportedSaveVersion` raised to 59 (no migration), the fixture
+  `tests/fixtures/saves/v59-city.json` replacing v58's. `Robot` gained
+  `std::vector<RouteStep> route` (written for every robot: an empty array for
+  one that is not walking), `StepKind`'s names are in `Save.cpp`,
+  `StartWalk` now remembers whether metro stayed allowed after the fare rule
+  and fills the route with `PlanRoute(robot, robot.location, destination,
+  metroAllowed)` - the same calls, so the steps split the very minutes the
+  five ride fields say - and `Arrive` clears it with those fields. Nothing
+  reads the route yet: the view keeps following the fields until step O3c.
+- Room had to be made first, and on its own commit: `ContextBudget` was already
+  failing on `master` with module `validation` at 25106 of 25000 tokens, and
+  `Robot` is in `World.hpp`, which that module counts. Per the guide's recipe
+  1.6 `ValidateGuideway` moved by topic into a new `sim/src/ValidationGuideway.cpp`
+  (module `guideway-validation`, 12200; `validation` back to 21747, `world`
+  23897 with the new field), added to `sim/CMakeLists.txt` and to the
+  regenerated `docs/MODULES.md` table with its "what lives where" and
+  "which module" rows. That move was checked as a pure move: the seed 7
+  replay's save byte-identical and its log identical bar the last two lines.
+- Checks: the seed 7 replay (`--seed 7 --robots 2000 --days 6 --all`) gives an
+  identical log (290991 lines) and a save that differs only by `version`
+  58 to 59, `gameVersion` 0.58.0 to 0.59.0 and one added `"route"` key per
+  robot (10705113 to 10843045 bytes). 316 ctest tests pass, `ContextBudget`
+  included. The headless check (`--seed 1 --robots 10000 --days 40 --quiet`)
+  printed 482 lines both times, identical but for its timing line: 55502
+  walks and 19 late on Day 40, 5803 trips by metro (23212 cr fares), wages
+  1024976 at 110%, money 5162555 - the route only mirrors what the five
+  ride fields already say, and `PlanRoute` draws no random number and asks
+  the timetable the same questions `PlanTrip` asked, so the city does not
+  notice it (380.8 s against 330.4 s, which is the machine, not the sim).
 
 - Module: saves, and the walks module's `StartWalk` and `Arrive`'s reset.
   Depends on: O2. **Save change: yes** (`Robot::route`).

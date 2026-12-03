@@ -102,7 +102,7 @@ anonymous namespace. `docs/MODULES.md` says which files to open for a task.
 | `Behaviour.cpp` | A robot's day: `Act`, `Arrive`, commutes, `PlanAtHome` |
 | `Outings.cpp` | `Decide`: where a robot goes in its time off (the venues scored by relief, walk, price and company) |
 | `BehaviourPatrols.cpp` | An officer on shift: `NextPatrolAt`, `Patrol` (which venue an officer walks out to, and back) |
-| `Walks.cpp` | `StartWalk`: the trip a robot sets off on (walk or metro, the fare, the ride's fields, the `Departed` event) |
+| `Walks.cpp` | `StartWalk`: the trip a robot sets off on (walk or metro, the fare, the ride's fields, the route's steps, the `Departed` event) |
 | `Generation.cpp` | `World::Generate`, `AssignDorm`, `AssignJob`, robot names |
 | `Residents.cpp` | `RentOf`, `ResidentsOf`, `CountResidents`, `CollectRent` |
 | `Describe.cpp` | `Describe`, `DescribeRoom`: event and room text |

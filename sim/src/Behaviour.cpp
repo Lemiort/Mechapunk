@@ -93,6 +93,10 @@ void World::Arrive(Robot& robot) {
     robot.rideTo = 0;
     robot.boardsAt = 0;
     robot.alightsAt = 0;
+    // The route is the steps of the walk that just ended: nobody follows a
+    // finished trip, and a robot not walking must not be read as one (step
+    // O3b makes validation refuse a robot that keeps a route it is done with).
+    robot.route.clear();
     if (robot.patrol.IsValid() && robot.location == robot.patrol) {
         // A patrol leg is over; the officer stays on the clock throughout.
         robot.activity = RobotActivity::Working;

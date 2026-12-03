@@ -1,7 +1,7 @@
 {
    "format": "mechapunk-save",
-   "version": 58,
-   "gameVersion": "0.58.0",
+   "version": 59,
+   "gameVersion": "0.59.0",
    "world": {
       "tick": 28370,
       "seed": 33,
@@ -7375,7 +7375,8 @@
             "rideVia": 0,
             "rideTo": 0,
             "boardsAt": 0,
-            "alightsAt": 0
+            "alightsAt": 0,
+            "route": []
          },
          {
             "id": 313,
@@ -7552,7 +7553,8 @@
             "rideVia": 0,
             "rideTo": 0,
             "boardsAt": 0,
-            "alightsAt": 0
+            "alightsAt": 0,
+            "route": []
          },
          {
             "id": 314,
@@ -7723,7 +7725,8 @@
             "rideVia": 0,
             "rideTo": 0,
             "boardsAt": 0,
-            "alightsAt": 0
+            "alightsAt": 0,
+            "route": []
          },
          {
             "id": 315,
@@ -7912,7 +7915,8 @@
             "rideVia": 0,
             "rideTo": 0,
             "boardsAt": 0,
-            "alightsAt": 0
+            "alightsAt": 0,
+            "route": []
          },
          {
             "id": 316,
@@ -8089,7 +8093,8 @@
             "rideVia": 0,
             "rideTo": 0,
             "boardsAt": 0,
-            "alightsAt": 0
+            "alightsAt": 0,
+            "route": []
          },
          {
             "id": 317,
@@ -8260,7 +8265,8 @@
             "rideVia": 0,
             "rideTo": 0,
             "boardsAt": 0,
-            "alightsAt": 0
+            "alightsAt": 0,
+            "route": []
          },
          {
             "id": 318,
@@ -8449,7 +8455,8 @@
             "rideVia": 0,
             "rideTo": 0,
             "boardsAt": 0,
-            "alightsAt": 0
+            "alightsAt": 0,
+            "route": []
          },
          {
             "id": 319,
@@ -8632,7 +8639,8 @@
             "rideVia": 0,
             "rideTo": 0,
             "boardsAt": 0,
-            "alightsAt": 0
+            "alightsAt": 0,
+            "route": []
          },
          {
             "id": 320,
@@ -8809,7 +8817,8 @@
             "rideVia": 0,
             "rideTo": 0,
             "boardsAt": 0,
-            "alightsAt": 0
+            "alightsAt": 0,
+            "route": []
          },
          {
             "id": 321,
@@ -8974,7 +8983,8 @@
             "rideVia": 0,
             "rideTo": 0,
             "boardsAt": 0,
-            "alightsAt": 0
+            "alightsAt": 0,
+            "route": []
          },
          {
             "id": 322,
@@ -9150,7 +9160,8 @@
             "rideVia": 0,
             "rideTo": 0,
             "boardsAt": 0,
-            "alightsAt": 0
+            "alightsAt": 0,
+            "route": []
          },
          {
             "id": 323,
@@ -9351,7 +9362,8 @@
             "rideVia": 0,
             "rideTo": 0,
             "boardsAt": 0,
-            "alightsAt": 0
+            "alightsAt": 0,
+            "route": []
          },
          {
             "id": 324,
@@ -9522,7 +9534,8 @@
             "rideVia": 0,
             "rideTo": 0,
             "boardsAt": 0,
-            "alightsAt": 0
+            "alightsAt": 0,
+            "route": []
          },
          {
             "id": 325,
@@ -9705,7 +9718,8 @@
             "rideVia": 0,
             "rideTo": 0,
             "boardsAt": 0,
-            "alightsAt": 0
+            "alightsAt": 0,
+            "route": []
          },
          {
             "id": 326,
@@ -9857,7 +9871,8 @@
             "rideVia": 0,
             "rideTo": 0,
             "boardsAt": 0,
-            "alightsAt": 0
+            "alightsAt": 0,
+            "route": []
          },
          {
             "id": 327,
@@ -10040,7 +10055,8 @@
             "rideVia": 0,
             "rideTo": 0,
             "boardsAt": 0,
-            "alightsAt": 0
+            "alightsAt": 0,
+            "route": []
          },
          {
             "id": 328,
@@ -10227,7 +10243,8 @@
             "rideVia": 0,
             "rideTo": 0,
             "boardsAt": 0,
-            "alightsAt": 0
+            "alightsAt": 0,
+            "route": []
          },
          {
             "id": 329,
@@ -10410,7 +10427,8 @@
             "rideVia": 0,
             "rideTo": 0,
             "boardsAt": 0,
-            "alightsAt": 0
+            "alightsAt": 0,
+            "route": []
          },
          {
             "id": 330,
@@ -10593,7 +10611,8 @@
             "rideVia": 0,
             "rideTo": 0,
             "boardsAt": 0,
-            "alightsAt": 0
+            "alightsAt": 0,
+            "route": []
          },
          {
             "id": 331,
@@ -10770,7 +10789,8 @@
             "rideVia": 0,
             "rideTo": 0,
             "boardsAt": 0,
-            "alightsAt": 0
+            "alightsAt": 0,
+            "route": []
          },
          {
             "id": 332,
@@ -10971,7 +10991,8 @@
             "rideVia": 0,
             "rideTo": 0,
             "boardsAt": 0,
-            "alightsAt": 0
+            "alightsAt": 0,
+            "route": []
          },
          {
             "id": 333,
@@ -11154,7 +11175,8 @@
             "rideVia": 0,
             "rideTo": 0,
             "boardsAt": 0,
-            "alightsAt": 0
+            "alightsAt": 0,
+            "route": []
          },
          {
             "id": 334,
@@ -11343,7 +11365,8 @@
             "rideVia": 0,
             "rideTo": 0,
             "boardsAt": 0,
-            "alightsAt": 0
+            "alightsAt": 0,
+            "route": []
          },
          {
             "id": 335,
@@ -11502,7 +11525,8 @@
             "rideVia": 0,
             "rideTo": 0,
             "boardsAt": 0,
-            "alightsAt": 0
+            "alightsAt": 0,
+            "route": []
          },
          {
             "id": 336,
@@ -11673,7 +11697,8 @@
             "rideVia": 0,
             "rideTo": 0,
             "boardsAt": 0,
-            "alightsAt": 0
+            "alightsAt": 0,
+            "route": []
          },
          {
             "id": 337,
@@ -11856,7 +11881,8 @@
             "rideVia": 0,
             "rideTo": 0,
             "boardsAt": 0,
-            "alightsAt": 0
+            "alightsAt": 0,
+            "route": []
          },
          {
             "id": 338,
@@ -12045,7 +12071,8 @@
             "rideVia": 0,
             "rideTo": 0,
             "boardsAt": 0,
-            "alightsAt": 0
+            "alightsAt": 0,
+            "route": []
          },
          {
             "id": 339,
@@ -12222,7 +12249,8 @@
             "rideVia": 0,
             "rideTo": 0,
             "boardsAt": 0,
-            "alightsAt": 0
+            "alightsAt": 0,
+            "route": []
          },
          {
             "id": 340,
@@ -12411,7 +12439,8 @@
             "rideVia": 0,
             "rideTo": 0,
             "boardsAt": 0,
-            "alightsAt": 0
+            "alightsAt": 0,
+            "route": []
          },
          {
             "id": 341,
@@ -12606,7 +12635,8 @@
             "rideVia": 0,
             "rideTo": 0,
             "boardsAt": 0,
-            "alightsAt": 0
+            "alightsAt": 0,
+            "route": []
          },
          {
             "id": 342,
@@ -12777,7 +12807,8 @@
             "rideVia": 0,
             "rideTo": 0,
             "boardsAt": 0,
-            "alightsAt": 0
+            "alightsAt": 0,
+            "route": []
          },
          {
             "id": 343,
@@ -12942,7 +12973,8 @@
             "rideVia": 0,
             "rideTo": 0,
             "boardsAt": 0,
-            "alightsAt": 0
+            "alightsAt": 0,
+            "route": []
          },
          {
             "id": 344,
@@ -13119,7 +13151,8 @@
             "rideVia": 0,
             "rideTo": 0,
             "boardsAt": 0,
-            "alightsAt": 0
+            "alightsAt": 0,
+            "route": []
          },
          {
             "id": 345,
@@ -13290,7 +13323,8 @@
             "rideVia": 0,
             "rideTo": 0,
             "boardsAt": 0,
-            "alightsAt": 0
+            "alightsAt": 0,
+            "route": []
          },
          {
             "id": 346,
@@ -13473,7 +13507,8 @@
             "rideVia": 0,
             "rideTo": 0,
             "boardsAt": 0,
-            "alightsAt": 0
+            "alightsAt": 0,
+            "route": []
          },
          {
             "id": 348,
@@ -13668,7 +13703,8 @@
             "rideVia": 0,
             "rideTo": 0,
             "boardsAt": 0,
-            "alightsAt": 0
+            "alightsAt": 0,
+            "route": []
          },
          {
             "id": 349,
@@ -13806,7 +13842,8 @@
             "rideVia": 0,
             "rideTo": 0,
             "boardsAt": 0,
-            "alightsAt": 0
+            "alightsAt": 0,
+            "route": []
          },
          {
             "id": 350,
@@ -14001,7 +14038,8 @@
             "rideVia": 0,
             "rideTo": 0,
             "boardsAt": 0,
-            "alightsAt": 0
+            "alightsAt": 0,
+            "route": []
          },
          {
             "id": 351,
@@ -14172,7 +14210,8 @@
             "rideVia": 0,
             "rideTo": 0,
             "boardsAt": 0,
-            "alightsAt": 0
+            "alightsAt": 0,
+            "route": []
          },
          {
             "id": 352,
@@ -14349,7 +14388,8 @@
             "rideVia": 0,
             "rideTo": 0,
             "boardsAt": 0,
-            "alightsAt": 0
+            "alightsAt": 0,
+            "route": []
          },
          {
             "id": 353,
@@ -14544,7 +14584,8 @@
             "rideVia": 0,
             "rideTo": 0,
             "boardsAt": 0,
-            "alightsAt": 0
+            "alightsAt": 0,
+            "route": []
          },
          {
             "id": 354,
@@ -14727,7 +14768,8 @@
             "rideVia": 0,
             "rideTo": 0,
             "boardsAt": 0,
-            "alightsAt": 0
+            "alightsAt": 0,
+            "route": []
          },
          {
             "id": 355,
@@ -14910,7 +14952,8 @@
             "rideVia": 0,
             "rideTo": 0,
             "boardsAt": 0,
-            "alightsAt": 0
+            "alightsAt": 0,
+            "route": []
          },
          {
             "id": 356,
@@ -15075,7 +15118,8 @@
             "rideVia": 0,
             "rideTo": 0,
             "boardsAt": 0,
-            "alightsAt": 0
+            "alightsAt": 0,
+            "route": []
          },
          {
             "id": 358,
@@ -15239,7 +15283,8 @@
             "rideVia": 0,
             "rideTo": 0,
             "boardsAt": 0,
-            "alightsAt": 0
+            "alightsAt": 0,
+            "route": []
          },
          {
             "id": 359,
@@ -15416,7 +15461,8 @@
             "rideVia": 0,
             "rideTo": 0,
             "boardsAt": 0,
-            "alightsAt": 0
+            "alightsAt": 0,
+            "route": []
          },
          {
             "id": 360,
@@ -15579,7 +15625,8 @@
             "rideVia": 0,
             "rideTo": 0,
             "boardsAt": 0,
-            "alightsAt": 0
+            "alightsAt": 0,
+            "route": []
          },
          {
             "id": 361,
@@ -15774,7 +15821,8 @@
             "rideVia": 0,
             "rideTo": 0,
             "boardsAt": 0,
-            "alightsAt": 0
+            "alightsAt": 0,
+            "route": []
          },
          {
             "id": 362,
@@ -15909,7 +15957,8 @@
             "rideVia": 0,
             "rideTo": 0,
             "boardsAt": 0,
-            "alightsAt": 0
+            "alightsAt": 0,
+            "route": []
          },
          {
             "id": 363,
@@ -16086,7 +16135,8 @@
             "rideVia": 0,
             "rideTo": 0,
             "boardsAt": 0,
-            "alightsAt": 0
+            "alightsAt": 0,
+            "route": []
          },
          {
             "id": 364,
@@ -16269,7 +16319,8 @@
             "rideVia": 0,
             "rideTo": 0,
             "boardsAt": 0,
-            "alightsAt": 0
+            "alightsAt": 0,
+            "route": []
          },
          {
             "id": 365,
@@ -16399,7 +16450,8 @@
             "rideVia": 0,
             "rideTo": 0,
             "boardsAt": 0,
-            "alightsAt": 0
+            "alightsAt": 0,
+            "route": []
          },
          {
             "id": 367,
@@ -16576,7 +16628,8 @@
             "rideVia": 0,
             "rideTo": 0,
             "boardsAt": 0,
-            "alightsAt": 0
+            "alightsAt": 0,
+            "route": []
          },
          {
             "id": 368,
@@ -16740,7 +16793,8 @@
             "rideVia": 0,
             "rideTo": 0,
             "boardsAt": 0,
-            "alightsAt": 0
+            "alightsAt": 0,
+            "route": []
          },
          {
             "id": 369,
@@ -16911,7 +16965,8 @@
             "rideVia": 0,
             "rideTo": 0,
             "boardsAt": 0,
-            "alightsAt": 0
+            "alightsAt": 0,
+            "route": []
          },
          {
             "id": 370,
@@ -17100,7 +17155,8 @@
             "rideVia": 0,
             "rideTo": 0,
             "boardsAt": 0,
-            "alightsAt": 0
+            "alightsAt": 0,
+            "route": []
          },
          {
             "id": 371,
@@ -17265,7 +17321,8 @@
             "rideVia": 0,
             "rideTo": 0,
             "boardsAt": 0,
-            "alightsAt": 0
+            "alightsAt": 0,
+            "route": []
          },
          {
             "id": 372,
@@ -17442,7 +17499,8 @@
             "rideVia": 0,
             "rideTo": 0,
             "boardsAt": 0,
-            "alightsAt": 0
+            "alightsAt": 0,
+            "route": []
          },
          {
             "id": 373,
@@ -17607,7 +17665,8 @@
             "rideVia": 0,
             "rideTo": 0,
             "boardsAt": 0,
-            "alightsAt": 0
+            "alightsAt": 0,
+            "route": []
          },
          {
             "id": 374,
@@ -17784,7 +17843,8 @@
             "rideVia": 0,
             "rideTo": 0,
             "boardsAt": 0,
-            "alightsAt": 0
+            "alightsAt": 0,
+            "route": []
          },
          {
             "id": 375,
@@ -17949,7 +18009,8 @@
             "rideVia": 0,
             "rideTo": 0,
             "boardsAt": 0,
-            "alightsAt": 0
+            "alightsAt": 0,
+            "route": []
          },
          {
             "id": 376,
@@ -18126,7 +18187,8 @@
             "rideVia": 0,
             "rideTo": 0,
             "boardsAt": 0,
-            "alightsAt": 0
+            "alightsAt": 0,
+            "route": []
          },
          {
             "id": 377,
@@ -18291,7 +18353,8 @@
             "rideVia": 0,
             "rideTo": 0,
             "boardsAt": 0,
-            "alightsAt": 0
+            "alightsAt": 0,
+            "route": []
          },
          {
             "id": 378,
@@ -18442,7 +18505,8 @@
             "rideVia": 0,
             "rideTo": 0,
             "boardsAt": 0,
-            "alightsAt": 0
+            "alightsAt": 0,
+            "route": []
          },
          {
             "id": 379,
@@ -18607,7 +18671,8 @@
             "rideVia": 0,
             "rideTo": 0,
             "boardsAt": 0,
-            "alightsAt": 0
+            "alightsAt": 0,
+            "route": []
          },
          {
             "id": 380,
@@ -18778,7 +18843,97 @@
             "rideVia": 0,
             "rideTo": 0,
             "boardsAt": 0,
-            "alightsAt": 0
+            "alightsAt": 0,
+            "route": [
+               {
+                  "kind": "indoors",
+                  "starts": 28367,
+                  "ends": 28367,
+                  "building": 242,
+                  "room": 273,
+                  "fromFloor": 0,
+                  "toFloor": 0,
+                  "fromNode": 0,
+                  "toNode": 0,
+                  "platform": 0,
+                  "end": 0,
+                  "up": false,
+                  "line": 0,
+                  "run": 0,
+                  "fromStop": 0,
+                  "toStop": 0,
+                  "car": 0,
+                  "place": 0,
+                  "door": 0,
+                  "alightDoor": 0
+               },
+               {
+                  "kind": "stairs",
+                  "starts": 28367,
+                  "ends": 28369.41935483871,
+                  "building": 0,
+                  "room": 0,
+                  "fromFloor": 6,
+                  "toFloor": 0,
+                  "fromNode": 0,
+                  "toNode": 0,
+                  "platform": 0,
+                  "end": 0,
+                  "up": false,
+                  "line": 0,
+                  "run": 0,
+                  "fromStop": 0,
+                  "toStop": 0,
+                  "car": 0,
+                  "place": 0,
+                  "door": 0,
+                  "alightDoor": 0
+               },
+               {
+                  "kind": "street",
+                  "starts": 28369.41935483871,
+                  "ends": 28372,
+                  "building": 0,
+                  "room": 0,
+                  "fromFloor": 0,
+                  "toFloor": 0,
+                  "fromNode": 13,
+                  "toNode": 8,
+                  "platform": 0,
+                  "end": 0,
+                  "up": false,
+                  "line": 0,
+                  "run": 0,
+                  "fromStop": 0,
+                  "toStop": 0,
+                  "car": 0,
+                  "place": 0,
+                  "door": 0,
+                  "alightDoor": 0
+               },
+               {
+                  "kind": "indoors",
+                  "starts": 28372,
+                  "ends": 28372,
+                  "building": 91,
+                  "room": 92,
+                  "fromFloor": 0,
+                  "toFloor": 0,
+                  "fromNode": 0,
+                  "toNode": 0,
+                  "platform": 0,
+                  "end": 0,
+                  "up": false,
+                  "line": 0,
+                  "run": 0,
+                  "fromStop": 0,
+                  "toStop": 0,
+                  "car": 0,
+                  "place": 0,
+                  "door": 0,
+                  "alightDoor": 0
+               }
+            ]
          },
          {
             "id": 381,
@@ -18943,7 +19098,8 @@
             "rideVia": 0,
             "rideTo": 0,
             "boardsAt": 0,
-            "alightsAt": 0
+            "alightsAt": 0,
+            "route": []
          },
          {
             "id": 382,
@@ -19138,7 +19294,8 @@
             "rideVia": 0,
             "rideTo": 0,
             "boardsAt": 0,
-            "alightsAt": 0
+            "alightsAt": 0,
+            "route": []
          },
          {
             "id": 383,
@@ -19309,7 +19466,8 @@
             "rideVia": 0,
             "rideTo": 0,
             "boardsAt": 0,
-            "alightsAt": 0
+            "alightsAt": 0,
+            "route": []
          },
          {
             "id": 384,
@@ -19468,7 +19626,8 @@
             "rideVia": 0,
             "rideTo": 0,
             "boardsAt": 0,
-            "alightsAt": 0
+            "alightsAt": 0,
+            "route": []
          },
          {
             "id": 385,
@@ -19645,7 +19804,8 @@
             "rideVia": 0,
             "rideTo": 0,
             "boardsAt": 0,
-            "alightsAt": 0
+            "alightsAt": 0,
+            "route": []
          },
          {
             "id": 386,
@@ -19810,7 +19970,8 @@
             "rideVia": 0,
             "rideTo": 0,
             "boardsAt": 0,
-            "alightsAt": 0
+            "alightsAt": 0,
+            "route": []
          },
          {
             "id": 387,
@@ -19999,7 +20160,8 @@
             "rideVia": 0,
             "rideTo": 0,
             "boardsAt": 0,
-            "alightsAt": 0
+            "alightsAt": 0,
+            "route": []
          },
          {
             "id": 388,
@@ -20194,7 +20356,8 @@
             "rideVia": 0,
             "rideTo": 0,
             "boardsAt": 0,
-            "alightsAt": 0
+            "alightsAt": 0,
+            "route": []
          },
          {
             "id": 389,
@@ -20371,7 +20534,8 @@
             "rideVia": 0,
             "rideTo": 0,
             "boardsAt": 0,
-            "alightsAt": 0
+            "alightsAt": 0,
+            "route": []
          },
          {
             "id": 391,
@@ -20548,7 +20712,8 @@
             "rideVia": 0,
             "rideTo": 0,
             "boardsAt": 0,
-            "alightsAt": 0
+            "alightsAt": 0,
+            "route": []
          },
          {
             "id": 393,
@@ -20731,7 +20896,8 @@
             "rideVia": 0,
             "rideTo": 0,
             "boardsAt": 0,
-            "alightsAt": 0
+            "alightsAt": 0,
+            "route": []
          },
          {
             "id": 394,
@@ -20890,7 +21056,8 @@
             "rideVia": 0,
             "rideTo": 0,
             "boardsAt": 0,
-            "alightsAt": 0
+            "alightsAt": 0,
+            "route": []
          },
          {
             "id": 395,
@@ -21044,7 +21211,8 @@
             "rideVia": 0,
             "rideTo": 0,
             "boardsAt": 0,
-            "alightsAt": 0
+            "alightsAt": 0,
+            "route": []
          },
          {
             "id": 396,
@@ -21215,7 +21383,8 @@
             "rideVia": 0,
             "rideTo": 0,
             "boardsAt": 0,
-            "alightsAt": 0
+            "alightsAt": 0,
+            "route": []
          },
          {
             "id": 397,
@@ -21386,7 +21555,8 @@
             "rideVia": 0,
             "rideTo": 0,
             "boardsAt": 0,
-            "alightsAt": 0
+            "alightsAt": 0,
+            "route": []
          },
          {
             "id": 398,
@@ -21575,7 +21745,8 @@
             "rideVia": 0,
             "rideTo": 0,
             "boardsAt": 0,
-            "alightsAt": 0
+            "alightsAt": 0,
+            "route": []
          },
          {
             "id": 399,
@@ -21758,7 +21929,8 @@
             "rideVia": 0,
             "rideTo": 0,
             "boardsAt": 0,
-            "alightsAt": 0
+            "alightsAt": 0,
+            "route": []
          },
          {
             "id": 400,
@@ -21923,7 +22095,8 @@
             "rideVia": 0,
             "rideTo": 0,
             "boardsAt": 0,
-            "alightsAt": 0
+            "alightsAt": 0,
+            "route": []
          },
          {
             "id": 401,
@@ -22100,7 +22273,8 @@
             "rideVia": 0,
             "rideTo": 0,
             "boardsAt": 0,
-            "alightsAt": 0
+            "alightsAt": 0,
+            "route": []
          },
          {
             "id": 402,
@@ -22265,7 +22439,8 @@
             "rideVia": 0,
             "rideTo": 0,
             "boardsAt": 0,
-            "alightsAt": 0
+            "alightsAt": 0,
+            "route": []
          },
          {
             "id": 403,
@@ -22442,7 +22617,8 @@
             "rideVia": 0,
             "rideTo": 0,
             "boardsAt": 0,
-            "alightsAt": 0
+            "alightsAt": 0,
+            "route": []
          },
          {
             "id": 404,
@@ -22613,7 +22789,8 @@
             "rideVia": 0,
             "rideTo": 0,
             "boardsAt": 0,
-            "alightsAt": 0
+            "alightsAt": 0,
+            "route": []
          },
          {
             "id": 405,
@@ -22790,7 +22967,8 @@
             "rideVia": 0,
             "rideTo": 0,
             "boardsAt": 0,
-            "alightsAt": 0
+            "alightsAt": 0,
+            "route": []
          },
          {
             "id": 406,
@@ -22924,7 +23102,8 @@
             "rideVia": 0,
             "rideTo": 0,
             "boardsAt": 0,
-            "alightsAt": 0
+            "alightsAt": 0,
+            "route": []
          },
          {
             "id": 407,
@@ -23119,7 +23298,75 @@
             "rideVia": 0,
             "rideTo": 0,
             "boardsAt": 0,
-            "alightsAt": 0
+            "alightsAt": 0,
+            "route": [
+               {
+                  "kind": "indoors",
+                  "starts": 28369,
+                  "ends": 28369,
+                  "building": 242,
+                  "room": 243,
+                  "fromFloor": 0,
+                  "toFloor": 0,
+                  "fromNode": 0,
+                  "toNode": 0,
+                  "platform": 0,
+                  "end": 0,
+                  "up": false,
+                  "line": 0,
+                  "run": 0,
+                  "fromStop": 0,
+                  "toStop": 0,
+                  "car": 0,
+                  "place": 0,
+                  "door": 0,
+                  "alightDoor": 0
+               },
+               {
+                  "kind": "street",
+                  "starts": 28369,
+                  "ends": 28372,
+                  "building": 0,
+                  "room": 0,
+                  "fromFloor": 0,
+                  "toFloor": 0,
+                  "fromNode": 13,
+                  "toNode": 8,
+                  "platform": 0,
+                  "end": 0,
+                  "up": false,
+                  "line": 0,
+                  "run": 0,
+                  "fromStop": 0,
+                  "toStop": 0,
+                  "car": 0,
+                  "place": 0,
+                  "door": 0,
+                  "alightDoor": 0
+               },
+               {
+                  "kind": "indoors",
+                  "starts": 28372,
+                  "ends": 28372,
+                  "building": 91,
+                  "room": 93,
+                  "fromFloor": 0,
+                  "toFloor": 0,
+                  "fromNode": 0,
+                  "toNode": 0,
+                  "platform": 0,
+                  "end": 0,
+                  "up": false,
+                  "line": 0,
+                  "run": 0,
+                  "fromStop": 0,
+                  "toStop": 0,
+                  "car": 0,
+                  "place": 0,
+                  "door": 0,
+                  "alightDoor": 0
+               }
+            ]
          },
          {
             "id": 408,
@@ -23296,7 +23543,8 @@
             "rideVia": 0,
             "rideTo": 0,
             "boardsAt": 0,
-            "alightsAt": 0
+            "alightsAt": 0,
+            "route": []
          },
          {
             "id": 409,
@@ -23461,7 +23709,8 @@
             "rideVia": 0,
             "rideTo": 0,
             "boardsAt": 0,
-            "alightsAt": 0
+            "alightsAt": 0,
+            "route": []
          },
          {
             "id": 410,
@@ -23644,7 +23893,8 @@
             "rideVia": 0,
             "rideTo": 0,
             "boardsAt": 0,
-            "alightsAt": 0
+            "alightsAt": 0,
+            "route": []
          },
          {
             "id": 411,
@@ -23803,7 +24053,8 @@
             "rideVia": 0,
             "rideTo": 0,
             "boardsAt": 0,
-            "alightsAt": 0
+            "alightsAt": 0,
+            "route": []
          },
          {
             "id": 442,
@@ -23961,7 +24212,8 @@
             "rideVia": 0,
             "rideTo": 0,
             "boardsAt": 0,
-            "alightsAt": 0
+            "alightsAt": 0,
+            "route": []
          },
          {
             "id": 455,
@@ -24126,7 +24378,8 @@
             "rideVia": 0,
             "rideTo": 0,
             "boardsAt": 0,
-            "alightsAt": 0
+            "alightsAt": 0,
+            "route": []
          },
          {
             "id": 468,
@@ -24291,7 +24544,8 @@
             "rideVia": 0,
             "rideTo": 0,
             "boardsAt": 0,
-            "alightsAt": 0
+            "alightsAt": 0,
+            "route": []
          },
          {
             "id": 471,
@@ -24449,7 +24703,8 @@
             "rideVia": 0,
             "rideTo": 0,
             "boardsAt": 0,
-            "alightsAt": 0
+            "alightsAt": 0,
+            "route": []
          },
          {
             "id": 479,
@@ -24608,7 +24863,8 @@
             "rideVia": 0,
             "rideTo": 0,
             "boardsAt": 0,
-            "alightsAt": 0
+            "alightsAt": 0,
+            "route": []
          }
       ],
       "departed": [

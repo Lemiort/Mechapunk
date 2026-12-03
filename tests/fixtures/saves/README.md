@@ -7,9 +7,9 @@ current version is kept.
 
 | File            | Version | How it was made                                                           |
 | --------------- | ------- | ------------------------------------------------------------------------- |
-| `v58-city.json` | 58      | `mechapunk-sim --seed 33 --robots 100 --minutes 28370 --save v58-city.json` (game 0.58.0) |
+| `v59-city.json` | 59      | `mechapunk-sim --seed 33 --robots 100 --minutes 28370 --save v59-city.json` (game 0.59.0) |
 
-`v58-city.json` stops on the third Saturday (Day 20, 16:50) in a town of 100
+`v59-city.json` stops on the third Saturday (Day 20, 16:50) in a town of 100
 robots, with every system of the game running: City Hall collecting taxes,
 venues with prices and rents moved, apartment classes, police and metro
 staff, gangs, a chronicle that names accounts, the city's free plots and
@@ -36,7 +36,15 @@ the length each was laid at, its crossings and its platforms, and one line
 per row and column of stations as a saved cycle of moves with its stops, so
 a load never re-derives the metro from the stations (task N, step N2b); this
 town's track is still the grid its stations alone imply, and step N7c is
-what lays track that turns a corner. `CurrentVersionFixtureLoadsAndRoundTrips`
+what lays track that turns a corner. From version 59 a robot that was walking
+when the save was written carries the steps of its trip (task O, step O3a):
+each names its kind - indoors, stairs, street, the station's stairs, a wait,
+a ride, a change of line - the minutes it starts and ends, and the room, node
+or platform it passes or the line, run and stops it rides; the last step ends
+at the minute `nextActionAt` names, and a robot at rest, at work or in a venue
+carries no steps. Several robots are walking at this minute, so the fixture
+has routes to read and write, and the rides' stops name platforms of that
+saved guideway. `CurrentVersionFixtureLoadsAndRoundTrips`
 loads it, checks that saving it again reproduces it byte for byte, and
 runs a day.
 

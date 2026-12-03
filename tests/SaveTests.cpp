@@ -218,7 +218,7 @@ TEST(Save, MigrationsRunInOrderAndReportGaps) {
 // tests/fixtures/saves/README.md).
 TEST(Save, CurrentVersionFixtureLoadsAndRoundTrips) {
     const std::filesystem::path path =
-        kFixtureDirectory / "saves" / "v58-city.json";
+        kFixtureDirectory / "saves" / "v59-city.json";
     const std::string fixture = ReadText(path);
     ASSERT_FALSE(fixture.empty()) << "missing " << path.string();
 
@@ -458,6 +458,29 @@ TEST(Save, CurrentVersionFixtureLoadsAndRoundTrips) {
             EXPECT_LT(platform.station, city.stations.size());
             EXPECT_LT(platform.segment, city.guideway.segments.size());
         }
+    }
+    // And from version 59 a robot that was walking when this save was written
+    // carries the steps of its trip (task O, step O3a): the route is what the
+    // view and the inspector will follow in step O3c, so it must be there and
+    // end at the minute `nextActionAt` names, while a robot at rest or at work
+    // has none. The round trip above is what proves the keys - the kind of
+    // step by name, its two times, the rooms, nodes and platforms it names
+    // and the run, the stops and the line of a ride - read and write at all;
+    // step O3b is what will check a loaded route against the rules.
+    {
+        std::size_t walking = 0;
+        for (const sim::Robot& robot : state->robots) {
+            if (robot.activity == sim::RobotActivity::Walking) {
+                ++walking;
+                EXPECT_FALSE(robot.route.empty()) << robot.name;
+                EXPECT_EQ(sim::ArrivalTick(robot.route), robot.nextActionAt)
+                    << robot.name;
+            } else {
+                EXPECT_TRUE(robot.route.empty()) << robot.name;
+            }
+        }
+        EXPECT_GT(walking, 0U)
+            << "nobody was walking at the minute this save was taken";
     }
 
     auto world = sim::World::FromState(std::move(*state));

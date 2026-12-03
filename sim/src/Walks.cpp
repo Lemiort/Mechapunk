@@ -41,9 +41,11 @@ double StairShare(std::uint32_t minutes, std::uint32_t meters, std::uint32_t flo
 void World::StartWalk(Robot& robot, EntityId destination) {
     Trip trip = PlanTrip(robot.location, destination);
     // A robot walks rather than miss tonight's rent for a fare.
+    bool metroAllowed = true;
     if (trip.metro && robot.credits - static_cast<std::int64_t>(kMetroFare) <
                           RentOf(robot) + robot.rentOwed) {
         trip = PlanTrip(robot.location, destination, false);
+        metroAllowed = false;
     }
     // The legs set the pace of the walking minutes (step L8).
     trip = ScaledForLegs(trip, WalkFactorPercent(robot.body, state_.settings.body));
@@ -72,6 +74,13 @@ void World::StartWalk(Robot& robot, EntityId destination) {
         robot.boardsAt = 0;
         robot.alightsAt = 0;
     }
+    // The steps of this very trip (task O, step O3a), asked from the same
+    // `PlanRoute` step O2 wrote with the same arguments, so the route splits
+    // the same minutes between the same stairs, streets and legs: its last
+    // step ends at `nextActionAt` and its rides name the runs, the stops and
+    // the line the five fields above name. Nothing books a place yet, and the
+    // view keeps following the fields until step O3c reads the route.
+    robot.route = PlanRoute(robot, robot.location, destination, metroAllowed);
     if (IsGuestTrip(robot, destination)) {
         ++reserved_[destination.value];
     }
