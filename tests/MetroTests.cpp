@@ -290,6 +290,29 @@ TEST(Metro, ARideNamesThePlatformsItUses) {
     }
 }
 
+// A leg of a ride says which train carries it and which run of the line's
+// service day that is; the run numbering is the timetable's, so a route step -
+// which names its train by its run - can be turned back into a train (task O,
+// step O3c2b: the view poses the car a rider booked).
+TEST(Metro, ARideNamesItsRunAndTrain) {
+    const auto world = City();
+    const sim::Metro metro(world.State().city);
+    ASSERT_FALSE(metro.Lines().empty());
+    for (std::uint32_t line = 0; line < metro.Lines().size(); ++line) {
+        const std::vector<std::uint32_t>& stations = metro.Lines()[line].stations;
+        const auto first = metro.Ride(line, stations.front(), stations.back(), kNoon);
+        ASSERT_TRUE(first.has_value()) << "line " << line;
+        EXPECT_EQ(metro.TrainOfRun(first->line, first->run), first->train);
+        // The next ride of the same station pair is on another run, and that
+        // run names its own train.
+        const auto second =
+            metro.Ride(line, stations.front(), stations.back(), first->departs + 1.0);
+        ASSERT_TRUE(second.has_value()) << "line " << line;
+        EXPECT_NE(second->run, first->run);
+        EXPECT_EQ(metro.TrainOfRun(second->line, second->run), second->train);
+    }
+}
+
 // The driver walks from the front to the back of the train while it stands
 // reversing, measured along the way the train is posed: the cab is at the
 // front while it runs, and reaches the back as the train leaves the reversal

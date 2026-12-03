@@ -269,6 +269,11 @@ private:
     [[nodiscard]] glm::vec3 PlotCenter(const sim::Building& building) const;
     // Intersections walked through between two buildings' doors.
     const std::vector<glm::vec3>& Route(sim::EntityId from, sim::EntityId to);
+    // The intersections walked through between two street nodes: what a route
+    // step's street leg goes over (task O), and what `Route` and `StationRoute`
+    // are built from. Planned once per pair of nodes, however many robots walk
+    // that way.
+    const std::vector<glm::vec3>& NodesBetween(sim::NodeId from, sim::NodeId to);
     // A line's frame: its first station's deck, the way it runs and the
     // way across it, and how far (meters, negative) back to the city's edge.
     struct LineFrame {
@@ -530,6 +535,9 @@ private:
     std::map<std::pair<std::uint64_t, std::uint32_t>, FloorPlan> plans_;
     std::map<std::pair<std::uint64_t, std::uint64_t>, std::vector<glm::vec3>>
         routeCache_;
+    // Per pair of street nodes: the intersections walked between them.
+    std::map<std::pair<std::uint32_t, std::uint32_t>, std::vector<glm::vec3>>
+        nodeRoutes_;
     std::map<std::pair<std::uint64_t, std::uint32_t>, std::vector<glm::vec3>>
         stationRoutes_;
     std::map<std::uint64_t, RoomWays> roomWays_;

@@ -165,6 +165,12 @@ public:
     // One train of a line at `time`.
     [[nodiscard]] TrainState TrainAt(std::uint32_t line, std::uint32_t train,
                                      double time) const;
+    // Which train of a line runs one of its service day's runs, numbered as the
+    // timetable numbers them (0 is the one that starts first). A route step names
+    // the run it rides, so the view has to ask which train that run belongs to
+    // before it can pose the car (task O, step O3c2b). 0 when the line has no
+    // such run.
+    [[nodiscard]] std::uint32_t TrainOfRun(std::uint32_t line, std::uint32_t run) const;
     // The run of a train's driver ready at the line's first station at
     // `readyAt`: on at the train's first stop there from then, off at its
     // first stop there from `handoverAt` (where the next driver gets on), or

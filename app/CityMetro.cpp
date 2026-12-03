@@ -300,10 +300,9 @@ const std::vector<vec3>& CityView::StationRoute(sim::EntityId building,
     std::vector<vec3> points;
     const sim::Building* found = city_.FindBuilding(building);
     if (found != nullptr && station < city_.stations.size()) {
-        for (const sim::NodeId node :
-             routes_.Path(found->entrance, city_.stations[station].node)) {
-            points.push_back(NodePosition(node));
-        }
+        // The street way from the building's door to the station's node,
+        // planned once per pair of nodes by `NodesBetween`.
+        points = NodesBetween(found->entrance, city_.stations[station].node);
     }
     return stationRoutes_.emplace(key, std::move(points)).first->second;
 }

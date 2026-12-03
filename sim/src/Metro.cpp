@@ -218,6 +218,17 @@ std::vector<Leg> Metro::Route(std::uint32_t fromStation, std::uint32_t toStation
     return best;
 }
 
+// The run of a line's service day: the timetable keeps them sorted by the minute
+// they start, so a run index is a place in that list and carries the train the
+// day assigned to it.
+std::uint32_t Metro::TrainOfRun(std::uint32_t line, std::uint32_t run) const {
+    if (line >= lines_.size()) {
+        return 0;
+    }
+    const std::vector<Timetable::Run>& runs = timetable_->RunsOf(line);
+    return run < runs.size() ? runs[run].train : 0;
+}
+
 TrainState Metro::TrainAt(std::uint32_t line, std::uint32_t train, double time) const {
     TrainState state{.line = line, .train = train};  // In the depot.
     if (line >= lines_.size()) {

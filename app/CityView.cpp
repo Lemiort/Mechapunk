@@ -319,6 +319,7 @@ void CityView::UpdateCity(const sim::City& city) {
         city_.edges = city.edges;
         routes_ = sim::RoutePlanner(city_);
         routeCache_.clear();
+        nodeRoutes_.clear();
         AddGrownStreets(firstEdge);
     }
     // Stations the metro opened (task K, step K11), track it laid to them (task
@@ -696,6 +697,18 @@ vec3 CityView::NodePosition(sim::NodeId node) const {
             static_cast<float>(cityNode.z) * kUnitsPerMeter};
 }
 
+const std::vector<vec3>& CityView::NodesBetween(sim::NodeId from, sim::NodeId to) {
+    const auto key = std::make_pair(from.value, to.value);
+    if (const auto cached = nodeRoutes_.find(key); cached != nodeRoutes_.end()) {
+        return cached->second;
+    }
+    std::vector<vec3> points;
+    for (const sim::NodeId node : routes_.Path(from, to)) {
+        points.push_back(NodePosition(node));
+    }
+    return nodeRoutes_.emplace(key, std::move(points)).first->second;
+}
+
 const std::vector<vec3>& CityView::Route(sim::EntityId from, sim::EntityId to) {
     const auto key = std::make_pair(from.value, to.value);
     if (const auto cached = routeCache_.find(key); cached != routeCache_.end()) {
@@ -706,10 +719,7 @@ const std::vector<vec3>& CityView::Route(sim::EntityId from, sim::EntityId to) {
     const sim::Building* destination = city_.FindBuilding(to);
     // Inside one building the way runs along its front, not round the block.
     if (origin != nullptr && destination != nullptr && from != to) {
-        for (const sim::NodeId node :
-             routes_.Path(origin->entrance, destination->entrance)) {
-            points.push_back(NodePosition(node));
-        }
+        points = NodesBetween(origin->entrance, destination->entrance);
     }
     return routeCache_.emplace(key, std::move(points)).first->second;
 }

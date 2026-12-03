@@ -1,6 +1,6 @@
 # Task O: routes (robots plan and book every step of a trip)
 
-Status: planned on 2026-11-29; O0, O1, O2, O3a, O3b, O3c1 and O3c2a done on
+Status: planned on 2026-11-29; O0, O1, O2, O3a, O3b, O3c1, O3c2a and O3c2b done on
 2026-12-03 (save version 59, game 0.59.0): step O3c was split into O3c1 and O3c2,
 and O3c2 into O3c2a, O3c2b and O3c2c (see their notes). Task N came first and took
 versions of its own, and other work has taken
@@ -348,8 +348,35 @@ its stops).
   to 22.7k. Nothing in `sim/` changed, so no log or save can move. **Not seen
   in the game.**
 
-### - [ ] O3c2b. The train of a run, and the nodes between two nodes
+### - [x] O3c2b. The train of a run, and the nodes between two nodes
 
+- Done 2026-12-03, no save change. `Metro::TrainOfRun(line, run)` answers from
+  `Timetable::RunsOf`: the timetable keeps a line's service-day runs sorted by
+  the minute they start, so a run index is a place in that list and carries the
+  train the day assigned; the query returns 0 when the line has no such run.
+  `CityView::NodesBetween(from, to)` plans `routes_.Path` over the two nodes once
+  and caches it in a new `nodeRoutes_` (a `std::map` by node pair), cleared where
+  the streets grow, next to `routeCache_.clear()`. `Route` and `StationRoute` keep
+  their own caches and behaviour and fill them from it, so a street way shared by
+  many robots is planned once; `routes_.Path` is called nowhere else in `app/`.
+  Nothing calls `TrainOfRun` yet: step O3c2c's `FollowRoute` will.
+- The step's test for the nodes cannot run as written: `CityView` needs a
+  `RenderAssets` and its `City*.cpp` are in the `mechapunk` target, not the
+  `mechapunk_layout` `layout_tests` link (step O3c2a's note). `Metro.ARideNamesItsRunAndTrain`
+  covers the run query for both rides of every line of a generated city;
+  `RouteWalks.AStreetLegWalksOverWholeBlocks` checks the intersections a `Street`
+  step's two nodes walk through begin at its `from` node, end at its `to` node and
+  move over one street block at a time - the guarantee `NodesBetween` inherits and
+  rule 4 needs.
+- Module sizes after: `metro` 23654 (the step said 23.0k of 25k),
+  `view-core` 22907, `view-metro` 22939, `view-robots` 22987, `route-walks` 8979;
+  `ContextBudget` passes (largest module: `careers` 24318). 327 ctest tests pass.
+  The seed 7 replay (`--seed 7 --robots 2000 --days 6 --all`) is unchanged: its log
+  is identical but for the timing line and its save byte for byte
+  (10843045 bytes), since nothing in `Metro`'s answers changed. The headless check
+  (`--seed 1 --robots 10000 --days 40 --quiet`, 398 s) equals step O3a's numbers
+  line for line: 55502 walks (6 min average) and 19 late, 5803 trips by metro
+  (23212 cr fares), wages 1024976 at 110%, money 5162555.
 - Module: metro (the query; the module is 23.0k of its 25k), and the view's
   caches. Depends on: O3c2a. Save change: no.
 - Open: `sim/include/mechapunk/sim/Metro.hpp`, `sim/src/Metro.cpp`

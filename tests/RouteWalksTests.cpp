@@ -7,6 +7,9 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdint>
+#include <unordered_set>
+#include <vector>
 
 #include <glm/ext/vector_float3.hpp>
 #include <glm/geometric.hpp>
@@ -117,4 +120,36 @@ TEST(RouteWalks, ABoardingRobotRidesOneCarOfItsTrain) {
     EXPECT_TRUE(&route::RiderCar(sim::EntityId{41}, train) == &train.cars[0] ||
                 &route::RiderCar(sim::EntityId{41}, train) == &train.cars[1]);
     EXPECT_NE(&route::RiderCar(sim::EntityId{1}, train), &route::RiderCar(sim::EntityId{2}, train));
+}
+
+// A Street step names two nodes; the view walks the intersections between them
+// (`CityView::NodesBetween` caches the city's street planner's path per pair of
+// nodes, task O, step O3c2b). The way has to run over whole blocks, or a robot
+// following its steps would jump a street it never crossed.
+TEST(RouteWalks, AStreetLegWalksOverWholeBlocks) {
+    const sim::World world = sim::World::Generate({.seed = 3, .robots = 1000});
+    const sim::City& city = world.State().city;
+    ASSERT_FALSE(city.stations.empty());
+    std::unordered_set<std::uint64_t> blocks;
+    const auto key = [](sim::NodeId from, sim::NodeId to) {
+        return (static_cast<std::uint64_t>(from.value) << 32U) | to.value;
+    };
+    for (const sim::CityEdge& edge : city.edges) {
+        blocks.insert(key(edge.from, edge.to));
+        blocks.insert(key(edge.to, edge.from));
+    }
+    sim::RoutePlanner routes(city);
+    const sim::NodeId to = city.stations.front().node;
+    for (std::size_t index = 0; index < 5 && index < city.buildings.size(); ++index) {
+        const sim::NodeId from = city.buildings[index].entrance;
+        const std::vector<sim::NodeId> nodes = routes.Path(from, to);
+        ASSERT_FALSE(nodes.empty()) << "no street way to the station";
+        EXPECT_EQ(nodes.front(), from);
+        EXPECT_EQ(nodes.back(), to);
+        for (std::size_t step = 1; step < nodes.size(); ++step) {
+            EXPECT_NE(nodes[step], nodes[step - 1]);
+            EXPECT_TRUE(blocks.contains(key(nodes[step - 1], nodes[step])))
+                << nodes[step - 1].value << " to " << nodes[step].value;
+        }
+    }
 }
