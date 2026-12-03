@@ -9,6 +9,7 @@ add_executable(sim_tests
     DepotTrackTests.cpp
     TrackExtensionTests.cpp
     TimetableTests.cpp
+    RouteTests.cpp
     ValidationTests.cpp
     GangRosterTests.cpp
     GangCrimeTests.cpp

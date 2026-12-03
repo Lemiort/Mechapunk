@@ -1,8 +1,10 @@
 # Task O: routes (robots plan and book every step of a trip)
 
-Status: planned on 2026-11-29, nothing done. Save version 51 when planned;
-task N comes first and takes versions of its own. Steps that change saved
-state take the next free save version and raise
+Status: planned on 2026-11-29; O0 and O1 done on 2026-12-03 (no save change
+yet). Task N came first and took versions of its own, and other work has
+taken more since: the save is at version 58 now, so the next step that changes
+saved state takes 59. Steps that change saved state take the next free save
+version and raise
 `kOldestSupportedSaveVersion` with it (no migrations). Two steps with a save
 change never run at the same time. Settings follow the guide's recipe.
 
@@ -124,7 +126,16 @@ its stops).
 - Tests: none new. Check: build, ctest, the seed 7 log and save byte for byte
   (a pure move).
 
-### - [ ] O1. Route steps as data (new module `routes`)
+### - [x] O1. Route steps as data (new module `routes`)
+
+- Done 2026-12-03. Module `routes` is 4.3k tokens (`Ids.hpp`, `Route.hpp`,
+  `Route.cpp`, `RouteTests.cpp`). `ArrivalTick` drops one ten-billionth of a
+  minute before rounding up - the slack `Continuous` checks its joins with:
+  steps' minutes are summed from scaled walking and riding times, so a step
+  that should end on a whole tick lands a rounding error over it and would
+  otherwise cost the robot a minute it does not need. Nothing calls the new
+  code yet: the seed 7 replay's log (ignoring the timing and save-path lines)
+  and save are byte-identical.
 
 - Module: routes (new: `sim/include/mechapunk/sim/Route.hpp`, `sim/src/Route.cpp`,
   `tests/RouteTests.cpp`). Depends on: O0. Save change: no.
