@@ -18,6 +18,7 @@
 #include "mechapunk/sim/Chronicle.hpp"
 #include "mechapunk/sim/Construction.hpp"
 #include "mechapunk/sim/Gangs.hpp"
+#include "mechapunk/sim/Route.hpp"
 #include "mechapunk/sim/World.hpp"
 
 namespace mechapunk {
@@ -57,6 +58,11 @@ struct RobotFrame {
     std::uint32_t rideTo{};
     sim::Tick boardsAt{};
     sim::Tick alightsAt{};
+    // The steps of this walk, as the robot saved them when it set off (task O,
+    // step O3a): the view follows them instead of inventing the way (step O3c2).
+    // Shared by every frame of the same walk, so a frame copies a pointer rather
+    // than the steps; null for a robot that is not walking.
+    std::shared_ptr<const std::vector<sim::RouteStep>> route;
     std::uint32_t gangColor{};  // 0 if no gang; shared by frames until population changes.
     sim::EntityId gang;  // Gang the robot belongs to, none if zero.
     std::uint32_t arrests{};
@@ -225,6 +231,16 @@ private:
     // only code that changes the list and it runs at midnight, so the list
     // changes exactly when the day does.
     sim::Tick projectsDay_{};
+    // The steps of a robot's current walk, shared by the frames of that walk:
+    // a route is written when the robot sets off and cleared when it arrives,
+    // so `departedAt` says exactly when the steps have to be copied again
+    // (task O, step O3c). Nothing is read for a robot that is not walking, and
+    // one entry per robot is all the table ever grows to.
+    struct CachedRoute {
+        sim::Tick departedAt{};
+        std::shared_ptr<const std::vector<sim::RouteStep>> steps;
+    };
+    std::unordered_map<std::uint64_t, CachedRoute> routes_;
     // Written by the worker in its event sink, read by the render thread.
     mutable std::mutex logMutex_;
     std::unordered_map<std::uint64_t, std::deque<std::string>> log_;

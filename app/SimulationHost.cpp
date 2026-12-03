@@ -334,6 +334,18 @@ void SimulationHost::Publish() {
                 }
             }
         }
+        // The steps of the walk, as the robot saved them when it set off (task
+        // O, step O3a). They do not change until the robot sets off again, so
+        // one copy is made per walk and every frame of that walk shares it
+        // (step O3c1); a robot that is not walking has none.
+        if (!robot.route.empty()) {
+            auto& entry = routes_[robot.id.value];
+            if (entry.departedAt != robot.departedAt) {
+                auto steps = std::make_shared<std::vector<sim::RouteStep>>(robot.route);
+                entry = CachedRoute{.departedAt = robot.departedAt, .steps = std::move(steps)};
+            }
+            robotFrame.route = entry.steps;
+        }
         frame.robots.push_back(robotFrame);
     }
     frames_.Publish(static_cast<double>(frame.tick), std::move(frame));

@@ -1,10 +1,10 @@
 # Task O: routes (robots plan and book every step of a trip)
 
-Status: planned on 2026-11-29; O0, O1 and O2 done on 2026-12-03, O3a done on
-2026-12-03 as well (save version 59, game 0.59.0). Task N came first and took
-versions of its own, and other work has taken more since: the next step that
-changes saved state takes 60. Steps that change saved state take the next free
-save version and raise
+Status: planned on 2026-11-29; O0, O1, O2, O3a and O3b done on 2026-12-03 (save
+version 59, game 0.59.0), and O3c1 too: step O3c was split into O3c1 and O3c2 (see
+its note). Task N came first and took versions of its own, and other work has taken
+more since: the next step that changes saved state takes 60. Steps that change
+saved state take the next free save version and raise
 `kOldestSupportedSaveVersion` with it (no migrations). Two steps with a save
 change never run at the same time. Settings follow the guide's recipe.
 
@@ -108,7 +108,7 @@ and puts every new type in new headers (`Route.hpp`, `Elevators.hpp`,
 `Boarding.hpp`). New `World` members: `PlanRoute`, `ReleaseRoute`, and the two
 caches; nothing else. Step O0 makes room in the world module first.
 
-Order: O0, O1, O2, O3a, O3b, O3c, O3d, O4, O5, O6a, O6b, O7, O8, O9, O10,
+Order: O0, O1, O2, O3a, O3b, O3c1, O3c2, O3d, O4, O5, O6a, O6b, O7, O8, O9, O10,
 O11, O12. Depends on task N up to N6b (platforms with two ends, `Leg::run` and
 its stops).
 
@@ -254,39 +254,99 @@ its stops).
 - Tests: one broken rule each is refused with a message naming the robot.
 - Check: build, ctest.
 
-### - [ ] O3c. The view follows the route (ui, then new module `view-routes`)
+### - [x] O3c1. A frame carries the robot's steps (ui) - split from O3c on 2026-12-03
 
-- Module: ui (`RobotFrame`), then view-routes (new: `app/CityRoutes.cpp`) as a
-  second commit. Depends on: O3a, N6b. Save change: no.
-- Open (one commit's files at a time): `app/SimulationHost.hpp` (`RobotFrame`)
-  and `app/SimulationHost.cpp` (`Publish`); then `app/CityRobots.cpp` (`RobotPosition`, `FollowWalk`),
+- Done 2026-12-03, no save change. `RobotFrame` gained the shared steps pointer and
+  `SimulationHost` a `routes_` table (robot id, the walk's `departedAt`, the steps):
+  `Publish` copies a walking robot's steps once, at the minute it set off, and every
+  frame of that walk shares them. Nothing reads the field yet: the view still follows
+  the five ride fields, until step O3c2. No new test - `Publish` is private to a host
+  that steps a whole World on a thread and `layout_tests` build frames by hand
+  (`tests/OrganizationListsTests.cpp`); what the field is for is tested in O3c2. Nothing
+  in `sim/` changed, so `mechapunk-sim.exe` does not even relink and no log can move.
+  `ui` is 16.5k of its 25k; 321 ctest tests pass with `ContextBudget`.
+- Module: ui (`app/SimulationHost.hpp`'s `RobotFrame`, `app/SimulationHost.cpp`'s
+  `Publish`). Depends on: O3a. Save change: no.
+- Open: `app/SimulationHost.hpp`, `app/SimulationHost.cpp` (the robot loop of
+  `Publish`: `rg -n "void SimulationHost::Publish" -A 160`).
+- Do: `RobotFrame` gains
+  `std::shared_ptr<const std::vector<sim::RouteStep>> route;` (null for a robot that is
+  not walking) and `Publish` keeps one shared copy per robot and walk: a map from robot
+  id to its `departedAt` and the steps, recopied only when `departedAt` moves on, so a
+  frame copies a pointer, not the steps.
+- Tests: none new. Check: build, ctest, `ContextBudget`.
+
+### - [ ] O3c2. The view follows the route (new modules `view-routes`, `route-walks`)
+
+- **Why O3c was split on 2026-12-03:** its `layout_tests` check cannot run against
+  the code as O3c described it. The points come from `CityView` members (`StairsOf`,
+  `PlatformSpot`, `PlaceAboard`, `TrainPoseOf`); a `CityView` needs a `RenderAssets`
+  (`app/GameRenderer.hpp`) to exist at all, and its `City*.cpp` files are in the `mechapunk`
+  target, not in `mechapunk_layout` (root `CMakeLists.txt`) that `layout_tests` links.
+  The guide's pitfall is the way out: put the logic in plain functions with tests.
+- **Both needed by this step, found while splitting:** a `Ride` step names its **run**,
+  not its train, and `Metro` answers only `TrainAt(line, train, time)` (`Leg` kept both
+  indices), so `Metro.hpp`/`Metro.cpp` need a small query for the train of a line's run
+  (`Metro::TrainOfRun`); the `metro` module is 23.0k of 25k, room for it. And
+  `CityView::Route(from, to)` takes **building** ids, so a `Street` step's two nodes
+  need the view's `sim::RoutePlanner routes_` (`Path(fromNode, toNode)`) cached per node
+  pair, next to `routeCache_`.
+- Module: view-routes (new: `app/CityRoutes.cpp`), with the step's geometry in a new
+  header-only `app/RouteWalks.hpp` added to `mechapunk_layout` (module `route-walks`: that
+  header, `CityViewInternal.hpp`, `CityMetroInternal.hpp`, `Route.hpp`, `Interior.hpp`,
+  `tests/RouteWalksTests.cpp`). Depends on: O3c1, O3a, N6b. Save change: no.
+- Open (one commit's files at a time): `app/SimulationHost.hpp` (`RobotFrame`, the field
+  O3c1 added); then `app/CityRobots.cpp` (`RobotPosition`, `FollowWalk`),
   `app/CityMetro.cpp` (`StairsOf`, `PlatformSpot`, `DoorFor`, `PlaceAboard` only, by
-  `rg -n`), `app/CityView.hpp` (the robot position members).
+  `rg -n`), `app/CityView.hpp` (the robot position members and the caches),
+  `app/Interior.hpp` (`WayOut`, `NavPoint`), `app/CityViewInternal.hpp` and
+  `app/CityMetroInternal.hpp` (the constants those helpers use), and the metro module
+  for the run query (`sim/include/mechapunk/sim/Metro.hpp`,
+  `sim/src/Metro.cpp`: `rg -n "Metro::TrainAt" -A 20`).
 - Do:
-  1. `RobotFrame` gains `std::shared_ptr<const std::vector<sim::RouteStep>> route;`.
-     `Publish` keeps one shared copy per robot and walk (a map from robot id to
-     its `departedAt` and the pointer), so a frame copies a pointer, not the
-     steps.
-  2. `CityView::FollowRoute(const RobotFrame&, double renderTick)` in
-     `CityRoutes.cpp` finds the step under way (`sim::StepAt`) and builds the
-     points of that step only, followed from its `starts` to its `ends` with
-     `FollowWalk`: Indoors from the spot to the core (the view's `WayOut` up to
-     the core hall) or back; Stairs as today's flights; Street by `Route`
-     between the two nodes; StationStairs by `StairsOf(platform, end)`; Wait
-     on `PlatformSpot`; Ride on `PlaceAboard` in the train of the step's run;
-     Transfer down and up. `RobotPosition` calls it for every walking robot
-     except drivers on shift.
-  3. Delete the old metro branch of `RobotPosition`.
-- Tests: `layout_tests`: for a frame of a generated city run 60 minutes,
-  every walking robot's position at its step boundaries is continuous
-  (within 0.5 m from just before to just after each boundary).
-- Check: build, ctest, `ContextBudget` (module `view-routes`: `CityView.hpp`,
-  `CityViewInternal.hpp`, `CityMetroInternal.hpp`, `CityRoutes.cpp`, `Route.hpp`,
-  `Interior.hpp`). Not seen in the game.
+  1. **Move by topic first, as its own commit (guide recipe 1.6):** the point picking of
+     a step - the slices of `RoomWays::fromSpot` (today's `WayOut` nav points, cut where
+     the point's `floor` changes), the street nodes between two nodes, and the platform
+     geometry of `PlatformFrameOf`, `StairsOf`, `NearerEnd`, `PlatformSpot`, `PlaceAboard`
+     and `DoorFor` - becomes free functions in `app/RouteWalks.hpp` taking plain data (the
+     `sim::City` and its guideway, the step, the room's way out in world points, a `CarPose`,
+     the view's constants). `CityView`'s members stay thin wrappers over them, so
+     `CityMetro.cpp` and the drawing code do not change. A pure move, checked by the
+     guide's replay: `mechapunk-sim` does not build these files, so the seed 7 log and
+     save cannot move.
+  2. `CityView::FollowRoute(const RobotFrame&, double renderTick)` in `CityRoutes.cpp`:
+     the step under way (`sim::StepAt`) and **its** points only, then
+     `FollowWalk(robot, step.starts, step.ends, renderTick, aboard)`: `Indoors` the way
+     out of `step.room` up to that floor's core, or back in (by whether `step.room` is
+     the robot's `location` or its `destination`); `Stairs` the flight between the two
+     floors' cores of that same way, out to the pavement and on to the building's
+     entrance node; `Street` the nodes from `step.fromNode` to `step.toNode`, starting
+     at the street point the step before ended at so no join leaves a gap; `StationStairs`
+     `StairsOf(step.platform, step.end == 1 ? 1.0F : -1.0F)`, up or down (`step.up`);
+     `Wait` on `PlatformSpot(robot.id, step.platform)` facing the track; `Ride` `PlaceAboard`
+     in the train of `step.run` (the run query above), and at its ends the `DoorFor` pair
+     on the boarding and the alighting platform's side; `Transfer` down at one
+     platform's stairs and up at the other's. `RobotPosition` calls it for every walking
+     robot except one with a `driverRank_` entry, and today's metro branch goes with the
+     `LegsOf` and `rideLegs_` re-planning only it used (`routeCache_` and `StationRoute`
+     stay: `CityDrivers.cpp` uses the latter).
+  3. Register `view-routes` (`CityView.hpp`, `CityViewInternal.hpp`,
+     `CityMetroInternal.hpp`, `CityRoutes.cpp`, `Route.hpp`, `Interior.hpp`) and `route-walks`
+     in `scripts/context_budget.py`, and regenerate `docs/MODULES.md`.
+- Tests: `layout_tests`, `tests/RouteWalksTests.cpp`: a generated city run 60 minutes
+  into a frame (the `MakeWorldFrame` pattern of `tests/OrganizationListsTests.cpp`);
+  for **every** walking robot and **every** boundary of its route, the last point the step
+  before ends at and the first the step after starts at are within 0.5 m, metro steps
+  included - a robot never jumps between its room, its stairs, its platform, its car and
+  its door (rule 4). Assert the frame has walking robots rather than skip.
+- Check: build, ctest, `ContextBudget`. Not seen in the game: say so, and name what the
+  user should look at - a robot climbing the platform's stairs at the end its route
+  says, walking to the car and the door it booked, and nothing jumping when one step
+  ends and the next begins.
 
 ### - [ ] O3d. The five ride fields go (walks, then ui and robot-pages)
 
-- Module: walks, then the app files that read the fields. Depends on: O3c.
+- Module: walks, then the app files that read the fields. Depends on: O3c2.
   **Save change: yes** (keys removed).
 - Open: `rg -n "rideFrom|rideVia|rideTo|boardsAt|alightsAt" sim app tests --glob "!*.json"`
   lists every use (about 70 lines in 13 files on 2026-11-29); open each at
