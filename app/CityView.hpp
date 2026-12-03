@@ -68,6 +68,40 @@ struct Pick {
     sim::EntityId robot;
 };
 
+// Plain geometry the view draws and the code that follows a robot's route
+// (RouteWalks.hpp) picks points from: where a train and its cars are, a
+// platform of the guideway and the stairs at one of its ends. Namespace types,
+// so both can share them without a CityView, which needs a renderer to exist.
+// Units are kUnitsPerMeter per meter, y up from the street.
+struct CarPose {
+    glm::vec3 position;
+    glm::vec3 forward;
+};
+
+struct TrainPose {
+    glm::vec3 position;
+    glm::vec3 forward;
+    // Each car's middle and the way it faces, in the order of kCarOffsets
+    // (the one behind the train's middle first): on a curve they follow
+    // the track rather than the train's middle.
+    std::array<CarPose, 2> cars{};
+};
+
+// A platform of the guideway: its middle on its track's top, the way along it,
+// and the way out from the track to it.
+struct PlatformFrame {
+    glm::vec3 middle;
+    glm::vec3 along;
+    glm::vec3 out;
+};
+
+// The stairs at one end of a platform: the top beside its edge and the bottom
+// on the pavement past its end.
+struct Stairs {
+    glm::vec3 top;
+    glm::vec3 bottom;
+};
+
 // Turns the simulated city into render commands at real-world scale: streets,
 // buildings with windows, robots walking outside, and the open building as a
 // cutaway with walls, doors, windows, furniture and robots in their rooms.
@@ -225,19 +259,9 @@ private:
         bool riding{false};
     };
     // Where a train is: the middle of its two cars on the track, and the
-    // way it faces.
-    struct CarPose {
-        glm::vec3 position;
-        glm::vec3 forward;
-    };
-    struct TrainPose {
-        glm::vec3 position;
-        glm::vec3 forward;
-        // Each car's middle and the way it faces, in the order of kCarOffsets
-        // (the one behind the train's middle first): on a curve they follow
-        // the track rather than the train's middle.
-        std::array<CarPose, 2> cars{};
-    };
+    // way it faces. Namespace types shared with the route code.
+    using CarPose = mechapunk::CarPose;
+    using TrainPose = mechapunk::TrainPose;
 
     [[nodiscard]] glm::vec3 NodePosition(sim::NodeId node) const;
     // The middle of a building's plot on the ground: the corner of its
@@ -253,21 +277,14 @@ private:
         glm::vec3 across;
         float edge{};
     };
-    struct Stairs {
-        glm::vec3 top;
-        glm::vec3 bottom;
-    };
+    using Stairs = mechapunk::Stairs;
     [[nodiscard]] LineFrame FrameOf(std::uint32_t line) const;
     // A point `meters` along a line and `across` meters to its side.
     [[nodiscard]] glm::vec3 LinePoint(const LineFrame& frame, float meters,
                                       float across) const;
     // A platform of the guideway: its middle on its track's top, the way
     // along it, and the way out from the track to it.
-    struct PlatformFrame {
-        glm::vec3 middle;
-        glm::vec3 along;
-        glm::vec3 out;
-    };
+    using PlatformFrame = mechapunk::PlatformFrame;
     [[nodiscard]] PlatformFrame PlatformFrameOf(std::uint32_t platform) const;
     // The stairs at one end of a platform (end -1 or +1 along it).
     [[nodiscard]] Stairs StairsOf(std::uint32_t platform, float end) const;

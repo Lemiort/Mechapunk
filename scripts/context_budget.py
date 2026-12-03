@@ -110,6 +110,8 @@ MODULES = {
                     "app/CityDrivers.cpp", I + "Metro.hpp"],
     "view-metro": ["app/CityView.hpp", "app/CityViewInternal.hpp", "app/CityMetroInternal.hpp",
                    "app/CityMetro.cpp", "app/CityDepots.cpp", I + "Metro.hpp"],
+    "route-walks": ["app/RouteWalks.hpp", "app/CityViewInternal.hpp", "app/CityMetroInternal.hpp",
+                    "app/Interior.hpp", I + "Route.hpp", "tests/RouteWalksTests.cpp"],
     "view-tracks": ["app/CityView.hpp", "app/CityViewInternal.hpp", "app/CityMetroInternal.hpp",
                     "app/CityTracks.cpp", I + "Guideway.hpp"],
     "view-interiors": ["app/CityView.hpp", "app/CityViewInternal.hpp", "app/CityInteriors.cpp",

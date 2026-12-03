@@ -1,8 +1,9 @@
 # Task O: routes (robots plan and book every step of a trip)
 
-Status: planned on 2026-11-29; O0, O1, O2, O3a and O3b done on 2026-12-03 (save
-version 59, game 0.59.0), and O3c1 too: step O3c was split into O3c1 and O3c2 (see
-its note). Task N came first and took versions of its own, and other work has taken
+Status: planned on 2026-11-29; O0, O1, O2, O3a, O3b, O3c1 and O3c2a done on
+2026-12-03 (save version 59, game 0.59.0): step O3c was split into O3c1 and O3c2,
+and O3c2 into O3c2a, O3c2b and O3c2c (see their notes). Task N came first and took
+versions of its own, and other work has taken
 more since: the next step that changes saved state takes 60. Steps that change
 saved state take the next free save version and raise
 `kOldestSupportedSaveVersion` with it (no migrations). Two steps with a save
@@ -276,33 +277,35 @@ its stops).
   frame copies a pointer, not the steps.
 - Tests: none new. Check: build, ctest, `ContextBudget`.
 
-### - [ ] O3c2. The view follows the route (new modules `view-routes`, `route-walks`)
+### - [x] O3c2a. The route's platform and car points as free functions (new module `route-walks`) - split from O3c2 on 2026-12-03
 
+- **Why O3c2 was split on 2026-12-03:** as written it is three commits - the
+  move of the point picking, the two queries the following code needs, and the
+  following code itself - and only the first fits one small context. O3c2a does
+  the move, O3c2b the queries, O3c2c the following.
 - **Why O3c was split on 2026-12-03:** its `layout_tests` check cannot run against
   the code as O3c described it. The points come from `CityView` members (`StairsOf`,
   `PlatformSpot`, `PlaceAboard`, `TrainPoseOf`); a `CityView` needs a `RenderAssets`
   (`app/GameRenderer.hpp`) to exist at all, and its `City*.cpp` files are in the `mechapunk`
   target, not in `mechapunk_layout` (root `CMakeLists.txt`) that `layout_tests` links.
   The guide's pitfall is the way out: put the logic in plain functions with tests.
-- **Both needed by this step, found while splitting:** a `Ride` step names its **run**,
+- **Both things step O3c2b needs, found while splitting:** a `Ride` step names its **run**,
   not its train, and `Metro` answers only `TrainAt(line, train, time)` (`Leg` kept both
   indices), so `Metro.hpp`/`Metro.cpp` need a small query for the train of a line's run
   (`Metro::TrainOfRun`); the `metro` module is 23.0k of 25k, room for it. And
   `CityView::Route(from, to)` takes **building** ids, so a `Street` step's two nodes
   need the view's `sim::RoutePlanner routes_` (`Path(fromNode, toNode)`) cached per node
   pair, next to `routeCache_`.
-- Module: view-routes (new: `app/CityRoutes.cpp`), with the step's geometry in a new
-  header-only `app/RouteWalks.hpp` added to `mechapunk_layout` (module `route-walks`: that
-  header, `CityViewInternal.hpp`, `CityMetroInternal.hpp`, `Route.hpp`, `Interior.hpp`,
-  `tests/RouteWalksTests.cpp`). Depends on: O3c1, O3a, N6b. Save change: no.
-- Open (one commit's files at a time): `app/SimulationHost.hpp` (`RobotFrame`, the field
-  O3c1 added); then `app/CityRobots.cpp` (`RobotPosition`, `FollowWalk`),
-  `app/CityMetro.cpp` (`StairsOf`, `PlatformSpot`, `DoorFor`, `PlaceAboard` only, by
-  `rg -n`), `app/CityView.hpp` (the robot position members and the caches),
-  `app/Interior.hpp` (`WayOut`, `NavPoint`), `app/CityViewInternal.hpp` and
-  `app/CityMetroInternal.hpp` (the constants those helpers use), and the metro module
-  for the run query (`sim/include/mechapunk/sim/Metro.hpp`,
-  `sim/src/Metro.cpp`: `rg -n "Metro::TrainAt" -A 20`).
+- Module: `route-walks` (new: header-only `app/RouteWalks.hpp` added to
+  `mechapunk_layout`, `tests/RouteWalksTests.cpp`). Depends on: O3c1, O3a, N6b.
+  Save change: no. The `view-routes` module (`app/CityRoutes.cpp`) comes with
+  step O3c2c.
+- Open: `app/CityMetro.cpp` (`PlatformFrameOf`, `StairsOf`, `NearerEnd`,
+  `PlatformSpot`, `PlaceAboard`, `DoorFor` by `rg -n`), `app/CityView.hpp`,
+  `app/CityViewInternal.hpp`, `app/CityMetroInternal.hpp`,
+  `sim/include/mechapunk/sim/Guideway.hpp`, `app/CityTracks.cpp` (`CityView::CarPose`
+  uses), `scripts/context_budget.py`, `tests/CMakeLists.txt`,
+  `tests/LineListsTests.cpp` (the layout test pattern).
 - Do:
   1. **Move by topic first, as its own commit (guide recipe 1.6):** the point picking of
      a step - the slices of `RoomWays::fromSpot` (today's `WayOut` nav points, cut where
@@ -314,6 +317,76 @@ its stops).
      `CityMetro.cpp` and the drawing code do not change. A pure move, checked by the
      guide's replay: `mechapunk-sim` does not build these files, so the seed 7 log and
      save cannot move.
+- Done 2026-12-03: `PlatformFrameOf`, `StairsOf`, `NearerEnd`, `PlatformSpot`,
+  `PlaceAboard` and `DoorFor` went from `app/CityMetro.cpp` into `inline` free
+  functions in the new `app/RouteWalks.hpp` (namespace
+  `mechapunk::route_detail`) taking the saved `sim::City` and a platform index,
+  or a car's pose; the car a rider rides became `RiderCar(robot, train)`, so one
+  rider's place and its door still come from the same car as they did, and the
+  rider-place constants moved with them. `CityView`'s members are thin wrappers
+  and the drawing code is untouched. The **slices of `RoomWays::fromSpot` and
+  the street nodes between two nodes did not move here**: nothing uses them
+  before `FollowRoute` exists, so they join step O3c2c. Found on the way: the
+  free functions cannot name `CityView`'s private nested `CarPose`, `TrainPose`,
+  `PlatformFrame` and `Stairs`, so those four types moved to namespace scope
+  in `app/CityView.hpp` with `using` aliases inside `CityView`; every earlier
+  use keeps compiling, `CityView::CarPose` in `CityTracks.cpp` included.
+- Tests: `tests/RouteWalksTests.cpp` in `layout_tests` (a line in
+  `tests/CMakeLists.txt`), on a generated city of seed 3 and 1000 robots:
+  a platform's deck stands 8 or 14 m over the street; its stairs at both ends
+  are 28 m apart along it, their bottoms at street height and `kStairsAcross`
+  out from the track, 1.5 m further along for every meter they climb; `NearerEnd`
+  names the end nearer a foot; a robot waits inside the platform between its
+  edges and clear of both, and two robots not in one another; a place aboard
+  lies within 4.5 m of a car's middle and 0.7 m to a side, on the car's floor,
+  and the door pair stands outside the wall and inside at the floor on the
+  side its rider comes from, the other side's doors when it comes from there;
+  robots spread over both cars of their train. It asserts the city has
+  platforms rather than skip.
+- Check: build, ctest (325 tests, `ContextBudget` among them), `python
+  scripts/context_budget.py`: `route-walks` 8.5k, `view-metro` back from 23.2k
+  to 22.7k. Nothing in `sim/` changed, so no log or save can move. **Not seen
+  in the game.**
+
+### - [ ] O3c2b. The train of a run, and the nodes between two nodes
+
+- Module: metro (the query; the module is 23.0k of its 25k), and the view's
+  caches. Depends on: O3c2a. Save change: no.
+- Open: `sim/include/mechapunk/sim/Metro.hpp`, `sim/src/Metro.cpp`
+  (`rg -n "Metro::TrainAt" -A 20`, where `Metro::Ride` fills `Leg`'s `train`
+  and `run`), `app/CityView.hpp` (the caches by `routeCache_`), `app/CityView.cpp`
+  (`rg -n "CityView::Route" -A 25`), `app/CityMetro.cpp` (`StationRoute`),
+  `tests/MetroTests.cpp`.
+- Do:
+  1. `std::uint32_t Metro::TrainOfRun(std::uint32_t line, std::uint32_t run) const`:
+     which train of the line runs that run, as the timetable numbers them.
+  2. `const std::vector<glm::vec3>& CityView::NodesBetween(sim::NodeId from,
+     sim::NodeId to)`: `routes_.Path(from, to)` cached per **node** pair next
+     to `routeCache_`, so a `Street` step's two nodes get the intersections
+     walked through them; `Route` and `StationRoute` keep their behaviour
+     (they may call it).
+- Tests: `Metro.ARideNamesItsRunAndTrain` - for a ride `Metro::Ride` plans,
+  `TrainOfRun(leg.line, leg.run)` is `leg.train`; and the cached nodes are
+  the intersections today's `StationRoute` gives for the same building and
+  station.
+- Check: build, ctest, `ContextBudget`.
+
+### - [ ] O3c2c. The view follows the route (new module `view-routes`)
+
+- Module: view-routes (new: `app/CityRoutes.cpp`). Depends on: O3c2a, O3c2b.
+  Save change: no.
+- Open: `app/SimulationHost.hpp` (`RobotFrame`, the field O3c1 added); then
+  `app/CityRobots.cpp` (`RobotPosition`, `FollowWalk`), `app/CityMetro.cpp`
+  (`StairsOf`, `PlatformSpot`, `DoorFor`, `PlaceAboard` only, by `rg -n`),
+  `app/CityView.hpp` (the robot position members and the caches),
+  `app/Interior.hpp` (`WayOut`, `NavPoint`), `app/CityViewInternal.hpp` and
+  `app/CityMetroInternal.hpp` (the constants those helpers use),
+  `app/RouteWalks.hpp`, `tests/OrganizationListsTests.cpp` (the frame pattern).
+- Do:
+  1. The point picking left: the slices of `RoomWays::fromSpot` (today's `WayOut`
+     nav points, cut where the point's `floor` changes) and the street nodes
+     between two nodes become free functions in `app/RouteWalks.hpp` taking
+     plain data (the room's way out in world points, the step's two nodes).
   2. `CityView::FollowRoute(const RobotFrame&, double renderTick)` in `CityRoutes.cpp`:
      the step under way (`sim::StepAt`) and **its** points only, then
      `FollowWalk(robot, step.starts, step.ends, renderTick, aboard)`: `Indoors` the way
@@ -324,15 +397,16 @@ its stops).
      at the street point the step before ended at so no join leaves a gap; `StationStairs`
      `StairsOf(step.platform, step.end == 1 ? 1.0F : -1.0F)`, up or down (`step.up`);
      `Wait` on `PlatformSpot(robot.id, step.platform)` facing the track; `Ride` `PlaceAboard`
-     in the train of `step.run` (the run query above), and at its ends the `DoorFor` pair
+     in the train of `step.run` (step O3c2b's run query), and at its ends the `DoorFor` pair
      on the boarding and the alighting platform's side; `Transfer` down at one
      platform's stairs and up at the other's. `RobotPosition` calls it for every walking
      robot except one with a `driverRank_` entry, and today's metro branch goes with the
      `LegsOf` and `rideLegs_` re-planning only it used (`routeCache_` and `StationRoute`
      stay: `CityDrivers.cpp` uses the latter).
   3. Register `view-routes` (`CityView.hpp`, `CityViewInternal.hpp`,
-     `CityMetroInternal.hpp`, `CityRoutes.cpp`, `Route.hpp`, `Interior.hpp`) and `route-walks`
-     in `scripts/context_budget.py`, and regenerate `docs/MODULES.md`.
+     `CityMetroInternal.hpp`, `CityRoutes.cpp`, `Route.hpp`, `Interior.hpp`) in
+     `scripts/context_budget.py` (`route-walks` is step O3c2a's), and regenerate
+     `docs/MODULES.md`.
 - Tests: `layout_tests`, `tests/RouteWalksTests.cpp`: a generated city run 60 minutes
   into a frame (the `MakeWorldFrame` pattern of `tests/OrganizationListsTests.cpp`);
   for **every** walking robot and **every** boundary of its route, the last point the step

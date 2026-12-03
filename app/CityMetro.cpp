@@ -27,6 +27,7 @@
 #include "mechapunk/sim/Venues.hpp"
 
 #include "CityMetroInternal.hpp"
+#include "RouteWalks.hpp"
 #include "Sockets.hpp"
 
 namespace mechapunk {
@@ -43,10 +44,6 @@ constexpr float kDoorSlideMeters = 1.25F;
 // A car's end from its middle, where the lamps sit.
 constexpr float kCarEndMeters = 6.52F;
 
-// Rider places: up to 4.5 m either way of a car's middle, 0.7 m either side.
-constexpr float kAboardAlongMeters = 4.5F;
-
-constexpr float kAboardSideMeters = 0.7F;
 
 }  // namespace
 
@@ -68,46 +65,21 @@ CityView::LineFrame CityView::FrameOf(std::uint32_t line) const {
 }
 
 CityView::PlatformFrame CityView::PlatformFrameOf(std::uint32_t platform) const {
-    const sim::Platform& saved = city_.guideway.platforms.at(platform);
-    const sim::TrackPose pose = sim::PoseAt(city_.guideway, {.segment = saved.segment, .forward = true},
-                                            static_cast<double>(saved.centerMm));
-    vec3 along{static_cast<float>(pose.dx), 0.0F, static_cast<float>(pose.dz)};
-    along = glm::length(along) > 0.0F ? glm::normalize(along) : vec3{1.0F, 0.0F, 0.0F};
-    return {.middle = vec3{static_cast<float>(pose.x), static_cast<float>(pose.y), static_cast<float>(pose.z)} * kS,
-            .along = along,
-            .out = RightOf(along) * static_cast<float>(saved.side)};
+    // The guideway's own geometry (RouteWalks.hpp): the pose of the platform's
+    // segment at its centre.
+    return route_detail::PlatformFrameOf(city_, platform);
 }
 
 CityView::Stairs CityView::StairsOf(std::uint32_t platform, float end) const {
-    // Along the pavement past the platform's end, a step of 1.5 m for each
-    // meter they climb.
-    const PlatformFrame frame = PlatformFrameOf(platform);
-    const float height = frame.middle.y;
-    const vec3 base = vec3{frame.middle.x, 0.0F, frame.middle.z} +
-                      (frame.out * (kStairsAcross - (kTrackOffset * kS)));
-    const vec3 top = base + (frame.along * (end * kPlatformHalfLength * kS)) + vec3{0.0F, height, 0.0F};
-    return {.top = top,
-            .bottom = base + (frame.along * (end * ((kPlatformHalfLength * kS) + (1.5F * height)))) +
-                      vec3{0.0F, kStreetHeight, 0.0F}};
+    return route_detail::StairsOf(city_, platform, end);
 }
 
 float CityView::NearerEnd(std::uint32_t platform, vec3 point) const {
-    return glm::distance(StairsOf(platform, -1.0F).bottom, point) <
-                   glm::distance(StairsOf(platform, 1.0F).bottom, point)
-               ? -1.0F
-               : 1.0F;
+    return route_detail::NearerEnd(city_, platform, point);
 }
 
 vec3 CityView::PlatformSpot(sim::EntityId robot, std::uint32_t platform) const {
-    // Somewhere along the platform under its canopy, clear of the edge.
-    const PlatformFrame frame = PlatformFrameOf(platform);
-    const std::uint64_t hash = robot.value * 2654435761ULL;
-    const float along = ((static_cast<float>(hash & 0xFFU) / 255.0F) * 2.0F - 1.0F) * 11.0F;
-    const float across = kPlatformInner + 0.6F +
-                         ((static_cast<float>((hash >> 8U) & 0xFFU) / 255.0F) *
-                          (kPlatformOuter - kPlatformInner - 1.0F)) -
-                         kTrackOffset;
-    return frame.middle + (frame.along * (along * kS)) + (frame.out * (across * kS));
+    return route_detail::PlatformSpot(robot, city_, platform);
 }
 
 std::uint32_t CityView::PlatformOf(const sim::Leg& leg, bool boarding) const {
@@ -246,25 +218,13 @@ void CityView::AddBumper(const LineFrame& frame, float meters, float across, flo
 }
 
 vec3 CityView::PlaceAboard(sim::EntityId robot, const TrainPose& train) const {
-    const std::uint64_t hash = robot.value * 0x9E3779B97F4A7C15ULL;
-    const CarPose& car = train.cars.at(hash & 1U);
-    const float along = ((static_cast<float>((hash >> 8U) & 0xFFU) / 255.0F) * 2.0F - 1.0F) *
-                        kAboardAlongMeters;
-    const float side = ((hash >> 16U) & 1U) != 0 ? kAboardSideMeters : -kAboardSideMeters;
-    return car.position + (car.forward * (along * kS)) + (RightOf(car.forward) * (side * kS)) +
-           vec3{0.0F, kCarFloorMeters * kS, 0.0F};
+    // The car of the route's step, and the place in it (RouteWalks.hpp).
+    return route_detail::PlaceAboard(robot, route_detail::RiderCar(robot, train));
 }
 
 std::pair<vec3, vec3> CityView::DoorFor(sim::EntityId robot, const TrainPose& train,
                                         vec3 from) const {
-    const std::uint64_t hash = robot.value * 0x9E3779B97F4A7C15ULL;
-    const CarPose& car = train.cars.at(hash & 1U);
-    const vec3 right = RightOf(car.forward);
-    const float side = glm::dot(from - car.position, right) >= 0.0F ? 1.0F : -1.0F;
-    const vec3 middle = car.position;
-    const vec3 floor{0.0F, kCarFloorMeters * kS, 0.0F};
-    return {middle + (right * (side * kDoorOutsideMeters * kS)),
-            middle + (right * (side * kDoorInsideMeters * kS)) + floor};
+    return route_detail::DoorFor(route_detail::RiderCar(robot, train), from);
 }
 
 void CityView::SubmitTrains(RenderQueue& queue, double renderTick) {

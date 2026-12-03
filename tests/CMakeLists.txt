@@ -63,6 +63,7 @@ add_executable(
     MassingTests.cpp
     OrganizationListsTests.cpp
     ProjectListsTests.cpp
+    RouteWalksTests.cpp
     SocketsTests.cpp
 )
 target_link_libraries(layout_tests PRIVATE mechapunk_layout GTest::gtest_main)
