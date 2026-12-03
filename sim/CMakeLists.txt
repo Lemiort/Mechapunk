@@ -47,6 +47,7 @@ add_library(mechapunk_sim STATIC
     src/Behaviour.cpp
     src/Outings.cpp
     src/BehaviourPatrols.cpp
+    src/Walks.cpp
     src/Describe.cpp
     src/Generation.cpp
     src/Residents.cpp

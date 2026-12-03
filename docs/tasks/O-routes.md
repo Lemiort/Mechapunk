@@ -112,7 +112,7 @@ its stops).
 
 ## Steps
 
-### - [ ] O0. Make room: walks get their own file (new module `walks`)
+### - [x] O0. Make room: walks get their own file (new module `walks`)
 
 - Module: walks (new: `sim/src/Walks.cpp`). Depends on: none. Save change: no.
 - Open: `sim/src/Behaviour.cpp` (`StartWalk`: `rg -n "void World::StartWalk" -A 50`),
