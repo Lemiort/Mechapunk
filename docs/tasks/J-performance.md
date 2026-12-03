@@ -45,7 +45,17 @@ Do not accept "a small difference".
 
 ## Steps
 
-### - [ ] J0. Make room in the world module (world)
+### - [x] J0. Make room in the world module (world)
+
+- Done 2026-11-29 in commit 15ece63 ("Move Decide out of Behaviour.cpp
+  into Outings.cpp"): `World::Decide` and the `Urgency` and `Relief`
+  helpers only it uses are in `sim/src/Outings.cpp`, listed in
+  `sim/CMakeLists.txt`, and the module `outings` exists in
+  `scripts/context_budget.py` and `docs/MODULES.md`. The split was done
+  while task N was prepared and the box was simply never ticked; no
+  shared helper needed moving to `WorldInternal.hpp`. (A later split
+  also moved patrols to `BehaviourPatrols.cpp`, module `officer-patrols`.)
+  Sizes now: world 23.8k, outings 18.1k, so J6 has room.
 
 - Module: world (23979 of 25000, too full for J6). Depends on: none. Save
   change: no.
