@@ -33,6 +33,7 @@ add_library(mechapunk_sim STATIC
     src/Timetable.cpp
     src/Route.cpp
     src/Elevators.cpp
+    src/Boarding.cpp
     src/Random.cpp
     src/Migrations.cpp
     src/Save.cpp

@@ -644,7 +644,16 @@ its stops).
 - Tests: `layout_tests`: positions continuous across an Elevator step's ends.
 - Check: build, ctest. Not seen in the game.
 
-### - [ ] O7. Places in train cars (new module `boarding`)
+### - [x] O7. Places in train cars (new module `boarding`)
+
+- Done 2026-12-04, no save change, nothing calls it yet. Module `boarding` is 10.2k tokens.
+  Deviations: bookings are keyed `(line, run, day)`, not `(line, run)`, since a run
+  number is run again every service day: `Book`, `Release` take the day (the caller
+  works it out from the run's own times, step O8) and `Forget(day)` drops days before
+  it; `Book` also takes the run's stop count, `Rebuild` the city and a `dayOf` callback.
+  A ride that does not run forward from one stop of the run to a later one
+  (`toStop <= fromStop`, a loop line's ride into the same train's next run) books
+  nothing and returns none: step O8 decides what such a leg does.
 
 - Module: boarding (new: `sim/include/mechapunk/sim/Boarding.hpp`,
   `sim/src/Boarding.cpp`, `tests/BoardingTests.cpp`). Depends on: O1, N4. Save
