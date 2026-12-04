@@ -115,8 +115,13 @@ TEST(Transit, RidersPayAndBrokeRobotsWalk) {
         }
         const sim::Robot* robot = world.FindRobot(event.robot);
         ASSERT_NE(robot, nullptr);
-        EXPECT_LT(robot->boardsAt, robot->alightsAt);
-        EXPECT_LE(robot->alightsAt, robot->nextActionAt);
+        // The ride is in the steps the robot saved with the trip (step O3d
+        // took the five ride fields away): it gets onto a train after reaching
+        // its platform and off again no later than the minute it next acts.
+        const auto span = sim::RideOf(robot->route);
+        ASSERT_TRUE(span.has_value()) << robot->name;
+        EXPECT_LT(span->boardsAt, span->alightsAt);
+        EXPECT_LE(span->alightsAt, static_cast<double>(robot->nextActionAt));
     });
     // The first commute, before anyone has earned a wage.
     world.RunFor(12 * 60);

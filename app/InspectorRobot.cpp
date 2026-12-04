@@ -25,6 +25,7 @@
 #include "mechapunk/sim/Careers.hpp"
 #include "mechapunk/sim/City.hpp"
 #include "mechapunk/sim/GameTime.hpp"
+#include "mechapunk/sim/Route.hpp"
 #include "mechapunk/sim/Social.hpp"
 #include "mechapunk/sim/Venues.hpp"
 
@@ -129,6 +130,68 @@ std::optional<InspectorRequest> DrawBonds(const RobotSocial& social,
     }
     ImGui::EndTable();
     return result;
+}
+
+// The rides of the walk this robot is in, read from the steps it saved when it
+// set off (task O, step O3d took the frame's copy of the ride away, so the
+// steps are what the page has to ask): one leg per ride step, in the order the
+// trip takes them, filled as the metro would have answered with it - the two
+// stations of its stops, the train that run of the line's service day belongs
+// to, and on which side of its line it runs, which is where its platform is.
+// A ride step whose stop has no platform of the city is skipped: the page
+// would have nothing to name.
+std::vector<sim::Leg> RidingLegs(const RobotFrame& robot, const sim::City& map,
+                                 const sim::Metro& metro) {
+    std::vector<sim::Leg> legs;
+    if (!robot.route) {
+        return legs;
+    }
+    // Which station a stop of the line's saved cycle stands at: its platform
+    // names the station it was built for (task N laid one per station per
+    // track, and none at a reversal).
+    const auto stationOf = [&](std::uint32_t line,
+                               std::uint32_t stop) -> std::optional<std::uint32_t> {
+        if (line >= map.lines.size() || stop >= map.lines[line].stops.size()) {
+            return {};
+        }
+        const std::uint32_t platform = map.lines[line].stops[stop].platform;
+        if (platform == sim::kNoPlatform ||
+            platform >= map.guideway.platforms.size()) {
+            return {};
+        }
+        const std::uint32_t station = map.guideway.platforms[platform].station;
+        if (station >= map.stations.size()) {
+            return {};
+        }
+        return station;
+    };
+    for (const sim::RouteStep& step : *robot.route) {
+        if (step.kind != sim::StepKind::Ride) {
+            continue;
+        }
+        const auto from = stationOf(step.line, step.fromStop);
+        const auto to = stationOf(step.line, step.toStop);
+        if (!from || !to) {
+            continue;
+        }
+        // Up runs from a line's first station to its last: the same test the
+        // metro's own legs use, so the page names the same train end.
+        const auto boardAt = metro.IndexOn(step.line, *from);
+        const auto alightAt = metro.IndexOn(step.line, *to);
+        legs.push_back(sim::Leg{.line = step.line,
+                                .direction = boardAt && alightAt && *alightAt > *boardAt
+                                                ? sim::Direction::Up
+                                                : sim::Direction::Down,
+                                .fromStation = *from,
+                                .toStation = *to,
+                                .departs = step.starts,
+                                .arrives = step.ends,
+                                .train = metro.TrainOfRun(step.line, step.run),
+                                .run = step.run,
+                                .fromStop = step.fromStop,
+                                .toStop = step.toStop});
+    }
+    return legs;
 }
 
 // How worn the robot is: wear caps its condition, and at the end of the bar
@@ -293,33 +356,39 @@ std::optional<InspectorRequest> DrawRobot(const RobotFrame& robot,
         case sim::RobotActivity::Walking: {
             const auto& stations = city.City().stations;
             const sim::Metro& metro = city.Transit();
-            const bool rides = robot.alightsAt > robot.boardsAt &&
-                               robot.rideFrom < stations.size() &&
-                               robot.rideTo < stations.size();
-            const std::vector<sim::Leg> legs =
-                rides ? metro.Route(robot.rideFrom, robot.rideTo,
-                                    static_cast<double>(robot.boardsAt))
-                      : std::vector<sim::Leg>{};
+            // The metro part of the walk comes from the steps the robot saved
+            // when it set off (step O3d took the frame's copy of the ride away
+            // with it): the rides it is taking, and with `RideOf` the minute it
+            // stepped onto its boarding platform, which is when it stopped being
+            // a robot on foot.
+            const std::vector<sim::Leg> legs = RidingLegs(robot, city.City(), metro);
+            const auto span =
+                robot.route ? sim::RideOf(*robot.route)
+                            : std::optional<sim::RideSpan>{};
             const auto name = [&](std::uint32_t station) -> const std::string& {
                 return stations[station].name;
             };
             // A train is named after the end of the line it runs to.
             const auto toward = [&](const sim::Leg& leg) -> const std::string& {
                 const auto& line = metro.Lines()[leg.line].stations;
-                return name(leg.direction == sim::Direction::Up ? line.back() : line.front());
+                return name(leg.direction == sim::Direction::Up ? line.back()
+                                                                   : line.front());
             };
             const auto now = static_cast<double>(frame.tick);
             std::string doing;
-            if (legs.empty()) {
+            if (legs.empty() || !span) {
                 doing = "Walking";
-            } else if (now < static_cast<double>(robot.boardsAt)) {
-                doing = std::format("Walking to {} station, metro to {}", name(robot.rideFrom),
-                                    name(robot.rideTo));
+            } else if (now < span->boardsAt) {
+                doing = std::format("Walking to {} station, metro to {}",
+                                    name(legs.front().fromStation),
+                                    name(legs.back().toStation));
                 if (legs.size() > 1) {
-                    doing += std::format(" changing at {}", name(legs.front().toStation));
+                    doing += std::format(" changing at {}",
+                                         name(legs.front().toStation));
                 }
             } else {
-                doing = std::format("Walking from {} station", name(robot.rideTo));
+                doing = std::format("Walking from {} station",
+                                    name(legs.back().toStation));
                 for (std::size_t index = 0; index < legs.size(); ++index) {
                     const sim::Leg& leg = legs[index];
                     if (now < leg.departs - sim::kDwellMinutes) {
@@ -341,7 +410,7 @@ std::optional<InspectorRequest> DrawRobot(const RobotFrame& robot,
             ImGui::Text("%s, arrives %s", doing.c_str(), Clock(robot.nextActionAt).c_str());
             // On a train, or waiting for one: the camera can go to it.
             for (const sim::Leg& leg : legs) {
-                if (now >= static_cast<double>(robot.boardsAt) && now < leg.arrives) {
+                if (span && now >= span->boardsAt && now < leg.arrives) {
                     if (ImGui::SmallButton("Look at the train")) {
                         result = InspectorRequest{.selection = ShowRobot(frame, city, robot.id),
                                                   .jumpToTrain = std::array<std::uint32_t, 2>{leg.line, leg.train}};

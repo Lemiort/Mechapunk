@@ -223,15 +223,13 @@ std::expected<void, std::string> ValidateWorldState(const WorldState& state) {
                 case RobotActivity::Visiting:
                     return IsVenue(location->room->kind);
                 case RobotActivity::Walking:
+                    // The metro part of the walk lives in the steps `ValidateRoutes`
+                    // checks below - it refuses a walking robot that has none, and
+                    // one whose steps do not span exactly this walk - so what is left
+                    // here is that the walk ends at a room the city has and spans
+                    // its minutes in the right order.
                     return rooms.Find(robot.destination).has_value() &&
-                           robot.departedAt <= robot.nextActionAt &&
-                           (robot.alightsAt == 0 ||
-                            (robot.departedAt <= robot.boardsAt &&
-                             robot.boardsAt <= robot.alightsAt &&
-                             robot.alightsAt <= robot.nextActionAt &&
-                             robot.rideFrom < city.stations.size() &&
-                             robot.rideVia < city.stations.size() &&
-                             robot.rideTo < city.stations.size()));
+                           robot.departedAt <= robot.nextActionAt;
             }
             return false;
         }();
@@ -246,10 +244,6 @@ std::expected<void, std::string> ValidateWorldState(const WorldState& state) {
                 return fail(std::format("Robot '{}' patrols without being an officer on it",
                                         robot.name));
             }
-        }
-        if (robot.activity != RobotActivity::Walking && robot.alightsAt != 0) {
-            return fail(std::format("Robot '{}' rides the metro without walking",
-                                    robot.name));
         }
         if (!consistent) {
             return fail(std::format("Robot '{}' is in a room that does not "

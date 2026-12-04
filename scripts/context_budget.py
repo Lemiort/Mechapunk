@@ -93,7 +93,7 @@ MODULES = {
     "timetable": [I + "Guideway.hpp", I + "Metro.hpp", I + "Timetable.hpp",
                   "sim/src/Timetable.cpp", "tests/TimetableTests.cpp"],
     "saves": [I + "Save.hpp", "sim/src/Save.cpp", "sim/src/Migrations.hpp", "sim/src/Migrations.cpp",
-              "tests/SaveTests.cpp"],
+              "tests/SaveTests.cpp", "tests/SaveFixtureTests.cpp"],
     "settings": [I + "Settings.hpp", "sim/src/Settings.cpp", "tests/SettingsTests.cpp"],
     "basics": [I + "GameTime.hpp", I + "Ids.hpp", I + "Random.hpp", I + "Weather.hpp",
                "sim/src/GameTime.cpp", "sim/src/Random.cpp", "sim/src/Weather.cpp",

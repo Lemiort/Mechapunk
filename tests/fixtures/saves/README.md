@@ -7,9 +7,9 @@ current version is kept.
 
 | File            | Version | How it was made                                                           |
 | --------------- | ------- | ------------------------------------------------------------------------- |
-| `v59-city.json` | 59      | `mechapunk-sim --seed 33 --robots 100 --minutes 28370 --save v59-city.json` (game 0.59.0) |
+| `v60-city.json` | 60      | `mechapunk-sim --seed 33 --robots 100 --minutes 28370 --save v60-city.json` (game 0.60.0) |
 
-`v59-city.json` stops on the third Saturday (Day 20, 16:50) in a town of 100
+`v60-city.json` stops on the third Saturday (Day 20, 16:50) in a town of 100
 robots, with every system of the game running: City Hall collecting taxes,
 venues with prices and rents moved, apartment classes, police and metro
 staff, gangs, a chronicle that names accounts, the city's free plots and
@@ -42,9 +42,17 @@ each names its kind - indoors, stairs, street, the station's stairs, a wait,
 a ride, a change of line - the minutes it starts and ends, and the room, node
 or platform it passes or the line, run and stops it rides; the last step ends
 at the minute `nextActionAt` names, and a robot at rest, at work or in a venue
-carries no steps. Several robots are walking at this minute, so the fixture
-has routes to read and write, and the rides' stops name platforms of that
-saved guideway. `CurrentVersionFixtureLoadsAndRoundTrips`
+carries no steps. From version 60 a robot saves no copy of a ride of its walk
+of the metro any more: the five fields `rideFrom`, `rideVia`, `rideTo`,
+`boardsAt` and `alightsAt` went, and the ride steps of those same saved steps
+say which line, which run of that line's service day and which two stops it
+rides, with the first `Wait` step of the route naming the minute it stepped
+onto its boarding platform (task O, step O3d), so this fixture's JSON has no
+`rideFrom` key in it. Two robots are walking at this minute, so the fixture
+has routes to read and write - a hundred-robot town walks more than it rides,
+and neither of them is on a train at the minute it was written - and the
+guideway those steps would name a ride at is the saved one above.
+`CurrentVersionFixtureLoadsAndRoundTrips`
 loads it, checks that saving it again reproduces it byte for byte, and
 runs a day.
 

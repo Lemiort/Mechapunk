@@ -41,9 +41,9 @@ std::expected<void, std::string> ValidateRoutes(const WorldState& state) {
     std::optional<Timetable> timetable{};
     for (const Robot& robot : state.robots) {
         if (robot.activity != RobotActivity::Walking) {
-            // Nobody follows a finished trip: `Arrive` clears the steps with the
-            // five ride fields, so a robot at rest or at work that keeps a
-            // route is a state the simulation never writes.
+            // Nobody follows a finished trip: `Arrive` clears the steps when
+            // the walk ends, so a robot at rest or at work that keeps a route
+            // is a state the simulation never writes.
             if (!robot.route.empty()) {
                 return fail(std::format(
                     "Robot '{}' keeps the {} steps of a trip it is no longer "

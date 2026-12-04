@@ -55,11 +55,6 @@ void World::StartWalk(Robot& robot, EntityId destination) {
     robot.nextActionAt = state_.tick + trip.minutes;
     std::int64_t fare = 0;
     if (trip.metro) {
-        robot.rideFrom = trip.fromStation;
-        robot.rideVia = trip.viaStation;
-        robot.rideTo = trip.toStation;
-        robot.boardsAt = state_.tick + trip.minutesToStation;
-        robot.alightsAt = robot.boardsAt + trip.minutesUnderground;
         // A town's metro runs free until its Metro Authority is founded (K12).
         fare = transit_.IsValid() ? std::min<std::int64_t>(kMetroFare, robot.credits) : 0;
         if (fare > 0) {
@@ -67,19 +62,14 @@ void World::StartWalk(Robot& robot, EntityId destination) {
         }
         state_.today.fares += fare;
         ++state_.today.metroRides;
-    } else {
-        robot.rideFrom = 0;
-        robot.rideVia = 0;
-        robot.rideTo = 0;
-        robot.boardsAt = 0;
-        robot.alightsAt = 0;
     }
     // The steps of this very trip (task O, step O3a), asked from the same
     // `PlanRoute` step O2 wrote with the same arguments, so the route splits
     // the same minutes between the same stairs, streets and legs: its last
-    // step ends at `nextActionAt` and its rides name the runs, the stops and
-    // the line the five fields above name. Nothing books a place yet, and the
-    // view keeps following the fields until step O3c reads the route.
+    // step ends at `nextActionAt`, and its ride steps name the line, the run
+    // of that run and the two stops of every train the robot takes - since
+    // step O3d that is all anyone knows of the ride. Nothing books a place
+    // yet: the car, the place and the doors come in step O8.
     robot.route = PlanRoute(robot, robot.location, destination, metroAllowed);
     if (IsGuestTrip(robot, destination)) {
         ++reserved_[destination.value];
@@ -108,8 +98,7 @@ void World::StartWalk(Robot& robot, EntityId destination) {
 // the walking minutes are shared between stairs and streets at the rates
 // today charges them, and the wait and the rides are `PlanTrip`'s offsets
 // from the minute the robot reaches the platform, moved to start at the
-// scaled `boardsAt` the robot will really have (as the five ride fields do
-// today, `alightsAt` included).
+// scaled minute it really reaches it.
 std::vector<RouteStep> World::PlanRoute(const Robot& robot, EntityId fromRoomId,
                                         EntityId toRoomId, bool metroAllowed) {
     Trip trip = PlanTrip(fromRoomId, toRoomId, metroAllowed);
@@ -204,10 +193,9 @@ std::vector<RouteStep> World::PlanRoute(const Robot& robot, EntityId fromRoomId,
             .stops.at(boarding ? leg.fromStop : leg.toStop)
             .platform;
     };
-    // The robot reaches the platform at the scaled minute `boardsAt`, as
-    // today's `Robot::boardsAt` says; every wait and ride is counted from
-    // there, and the last ride runs to the end of the minute its train
-    // arrives in - `minutesUnderground` counts to that, as today's does.
+    // The robot reaches the platform at the scaled minute `boardsAt`: every
+    // wait and ride is counted from there, and the last ride runs to the end
+    // of the minute its train arrives in - `minutesUnderground` counts to that.
     const double boardsAt = t + static_cast<double>(trip.minutesToStation);
     const auto rideStart = [&](std::size_t leg) {
         return boardsAt + (legs[leg].departs - rawOnPlatform);

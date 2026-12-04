@@ -1,10 +1,10 @@
 # Task O: routes (robots plan and book every step of a trip)
 
-Status: planned on 2026-11-29; O0, O1, O2, O3a, O3b, O3c1, O3c2a and O3c2b done on
-2026-12-03 (save version 59, game 0.59.0): step O3c was split into O3c1 and O3c2,
-and O3c2 into O3c2a, O3c2b and O3c2c (see their notes). Task N came first and took
-versions of its own, and other work has taken
-more since: the next step that changes saved state takes 60. Steps that change
+Status: planned on 2026-11-29; O0, O1, O2, O3a, O3b, O3c1, O3c2a, O3c2b, O3c2c and
+O3d done, the last on 2026-12-04 (save version 60, game 0.60.0): step O3c was split
+into O3c1 and O3c2, and O3c2 into O3c2a, O3c2b and O3c2c (see their notes). Task N
+came first and took versions of its own, and other work has taken more since: the
+next step that changes saved state takes 61. Steps that change
 saved state take the next free save version and raise
 `kOldestSupportedSaveVersion` with it (no migrations). Two steps with a save
 change never run at the same time. Settings follow the guide's recipe.
@@ -445,7 +445,61 @@ its stops).
   says, walking to the car and the door it booked, and nothing jumping when one step
   ends and the next begins.
 
-### - [ ] O3d. The five ride fields go (walks, then ui and robot-pages)
+### - [x] O3d. The five ride fields go (walks, then ui and robot-pages)
+- Done 2026-12-04: save version 60, game 0.60.0, `kOldestSupportedSaveVersion`
+  raised with them (no migration), and `tests/fixtures/saves/v60-city.json`
+  written by the README's command replaces `v59-city.json`, whose fixture is
+  deleted as unsupported. `Robot` loses `rideFrom`, `rideVia`, `rideTo`,
+  `boardsAt`, `alightsAt` and `RobotFrame` the four of them it carried; `sim::RideOf`
+  (declared in `Route.hpp`, defined in `Route.cpp`) answers a trip's metro part
+  from its steps instead.
+- Deviations from the plan, worth knowing for the next step:
+  1. `RideSpan` names **stops**, not stations: a route step knows its line, its
+     run of the service day and its two stops, and a station comes only from
+     the city - the stop's `platform` in `City::lines[line].stops`, whose
+     `Platform::station` names it. The two app readers that want a station
+     (`StatisticsTransport.cpp` and `InspectorRobot.cpp`) each look that up
+     themselves; `Metro` and `Timetable` did not grow a query, since the
+     `metro` module sits at 23.7k of its 25k. `RideSpan`'s `boardsAt` is the
+     minute the route's first `Wait` step begins - today's `Robot::boardsAt`
+     meant the platform, not the train - and `alightsAt` the last ride's end,
+     so the statistics' "riding now / on a train" counts what it counted.
+  2. `InspectorRobot.cpp` gets its legs from the ride steps it is riding
+     (`RidingLegs`, a file-local helper), not by asking `Metro::Route` again:
+     a later step's full train makes the route the only answer that is right,
+     and the page's text, its "Look at the train" button and its line links
+     are unchanged.
+  3. `tests/SaveTests.cpp` was over the 10k-token file budget once the new
+     fixture checks were added, so the current-version fixture test moved to
+     a new file `tests/SaveFixtureTests.cpp` (guide recipe 1.6), registered in
+     `tests/CMakeLists.txt`, in the `saves` module of `scripts/context_budget.py`
+     and in `docs/MODULES.md`. Committed with the step, not before it: the
+     file was already at the limit, so the move had to follow the check that
+     filled it.
+  4. The step's "validation keeps the ride fields' rules" is now `ValidateRoutes`
+     alone: `Validation.cpp`'s walking case no longer looks at a ride (it asked
+     whether the station indices were in range and the minutes in order), and
+     the "rides the metro without walking" rule went, since a non-walking robot
+     with steps is refused as keeping "the steps of a trip it is no longer
+     walking".
+- What the task file got wrong or left unclear: it says the readers ask the
+  route for the "stations" of the first and last ride, which the saved steps
+  cannot give (they name stops); and the v59 fixture's README sentence
+  "several robots are walking at this minute ... the rides' stops name
+  platforms" is not true of that save - two robots walk there and neither rides,
+  so `CurrentVersionFixtureLoadsAndRoundTrips` checks the five keys are gone
+  and that any span a route does name lies inside its walk.
+- Numbers: the seed 7 replay (`--seed 7 --robots 2000 --days 6 --all`) has a
+  byte-identical log but for its timing and save-path lines, and its save is
+  266000 bytes smaller with `rideFrom` and `boardsAt` named 2000 times fewer
+  each (five keys per robot, version 59 to 60). The 40-day headless run
+  (`--seed 1 --robots 10000 --days 40 --quiet`, 394 s) equals step O3c2b's
+  line for line: 55502 walks (6 min average) and 19 late, 5803 trips by metro
+  (23212 cr fares), wages 1024976 at 110%, money 5162555. 329 ctest tests pass,
+  `ContextBudget` among them. **Not seen in the game:** the robot page and the
+  Transport statistics tab read the steps now - look at a walking robot's
+  "Waiting at ... for the ... train toward ..." line and at "Riding now / on a
+  train" in the transport tab, which count the same robots as before.
 
 - Module: walks, then the app files that read the fields. Depends on: O3c2.
   **Save change: yes** (keys removed).

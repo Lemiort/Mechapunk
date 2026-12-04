@@ -207,8 +207,6 @@ TEST(Body, WalkingWearsTheLegs) {
     const sim::EntityId id = walker.id;
     walker.activity = sim::RobotActivity::Walking;
     walker.destination = walker.apartment;
-    walker.rideFrom = walker.rideVia = walker.rideTo = 0;
-    walker.boardsAt = walker.alightsAt = 0;
     walker.nextActionAt = state.tick + 1;
     walker.departedAt = walker.nextActionAt - 1000;  // A walk of 1000 minutes.
     WalksForAWhile(walker, state.city);
@@ -217,8 +215,6 @@ TEST(Body, WalkingWearsTheLegs) {
     const sim::EntityId secondId = second.id;
     second.activity = sim::RobotActivity::Walking;
     second.destination = second.apartment;
-    second.rideFrom = second.rideVia = second.rideTo = 0;
-    second.boardsAt = second.alightsAt = 0;
     second.nextActionAt = state.tick + 1;
     second.departedAt = second.nextActionAt - 1000;
     WalksForAWhile(second, state.city);
@@ -568,8 +564,6 @@ Visit AtAVenue(sim::RoomKind kind, const std::function<void(sim::WorldState&, si
     sim::Robot& robot = state.robots.front();
     robot.activity = sim::RobotActivity::Walking;
     robot.destination = venues.front().room->id;
-    robot.rideFrom = robot.rideVia = robot.rideTo = 0;
-    robot.boardsAt = robot.alightsAt = 0;
     robot.departedAt = state.tick;
     robot.nextActionAt = state.tick + 1;
     WalksForAWhile(robot, state.city);

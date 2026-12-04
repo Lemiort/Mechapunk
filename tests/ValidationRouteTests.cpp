@@ -51,15 +51,15 @@ std::size_t IndexOfKind(const std::vector<sim::RouteStep>& route,
 
 // The kinds of robot the tests of a route need, because they are only worth
 // testing on a city that really has one: a robot on its feet and not on a train,
-// so the five ride fields stay out of the way; one that both climbs its building
-// and walks a street, which is what the stairs and street steps of a route need;
+// so its steps name no ride; one that both climbs its building and walks a
+// street, which is what the stairs and street steps of a route need;
 // one that set off from the home it stands in, so the test can write it resting
 // again without contradicting where it is; and one riding the metro, whose steps
 // are the only ones to name a line, a run of that line's service day, a
 // platform and two of its stops.
 bool WalksOnFoot(const sim::Robot& robot) {
     return robot.activity == sim::RobotActivity::Walking &&
-           !robot.route.empty() && robot.alightsAt == 0;
+           !robot.route.empty() && !HasStepOf(robot, sim::StepKind::Ride);
 }
 
 bool WalksAcrossTheCity(const sim::Robot& robot) {

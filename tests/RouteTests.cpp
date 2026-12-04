@@ -173,3 +173,59 @@ TEST(Route, StepsCompareByWhatTheyDo) {
     elevator.kind = sim::StepKind::Elevator;
     EXPECT_NE(elevator, ride);
 }
+
+// The metro part of a trip, read back from its steps (task O, step O3d retired
+// the separate copy of the ride, so the view, the statistics and the inspector
+// all ask this). A ride step says line, run and the two stops it boards and
+// leaves at; the two minutes are the wait's start and the last ride's end.
+TEST(Route, RideOfReadsTheRideBackFromTheSteps) {
+    const auto span = sim::RideOf(HandTrip());
+    ASSERT_TRUE(span.has_value());
+    EXPECT_EQ(span->line, 1U);
+    EXPECT_EQ(span->run, 4U);
+    EXPECT_EQ(span->fromStop, 0U);
+    EXPECT_EQ(span->alightLine, 1U);
+    EXPECT_EQ(span->alightRun, 4U);
+    EXPECT_EQ(span->toStop, 3U);
+    // Onto the boarding platform when the wait step begins, off the train when
+    // the ride ends.
+    EXPECT_DOUBLE_EQ(span->boardsAt, 113.0);
+    EXPECT_DOUBLE_EQ(span->alightsAt, 157.5);
+
+    // Changing line: the first ride says where the robot got on and the last
+    // where it gets off, and the minutes span both trains and the change.
+    const std::vector<sim::RouteStep> change{
+        HandTrip()[4],
+        HandTrip()[5],
+        sim::RouteStep{.kind = sim::StepKind::Transfer,
+                       .starts = 157.5,
+                       .ends = 160.0,
+                       .platform = 5,
+                       .end = 0},
+        sim::RouteStep{.kind = sim::StepKind::Ride,
+                       .starts = 160.0,
+                       .ends = 190.0,
+                       .line = 3,
+                       .run = 9,
+                       .fromStop = 7,
+                       .toStop = 8},
+    };
+    const auto changed = sim::RideOf(change);
+    ASSERT_TRUE(changed.has_value());
+    EXPECT_EQ(changed->line, 1U);
+    EXPECT_EQ(changed->fromStop, 0U);
+    EXPECT_EQ(changed->alightLine, 3U);
+    EXPECT_EQ(changed->alightRun, 9U);
+    EXPECT_EQ(changed->toStop, 8U);
+    EXPECT_DOUBLE_EQ(changed->boardsAt, 113.0);
+    EXPECT_DOUBLE_EQ(changed->alightsAt, 190.0);
+
+    // A route whose wait is no wait at all boards the minute its train leaves.
+    const std::vector<sim::RouteStep> noWait{HandTrip()[5]};
+    EXPECT_DOUBLE_EQ(sim::RideOf(noWait)->boardsAt, 120.0);
+
+    // Walking the whole way rides nothing.
+    EXPECT_FALSE(sim::RideOf(std::vector<sim::RouteStep>{}).has_value());
+    const std::vector<sim::RouteStep> onFoot{HandTrip()[2], HandTrip()[3]};
+    EXPECT_FALSE(sim::RideOf(onFoot).has_value());
+}

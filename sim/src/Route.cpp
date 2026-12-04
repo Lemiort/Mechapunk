@@ -55,4 +55,40 @@ constexpr double kMinuteSlack = 1e-9;
     return true;
 }
 
+// The metro part of a route: the ride steps it begins and ends with, and the
+// two minutes from the boarding platform to the last arrival. A ride step says
+// only which run of which line it takes and at which stops it gets on and off,
+// which is what `RideSpan` passes on; the minutes are asked as the robot's own
+// times, so a ride that had to wait for a full train is read as the longer one
+// it really is. The first `Wait` step of the route marks the minute it stepped
+// onto the platform, since that is when the robot stopped being one on foot.
+[[nodiscard]] std::optional<RideSpan> RideOf(const std::vector<RouteStep>& route) {
+    const RouteStep* first{};
+    const RouteStep* last{};
+    const RouteStep* waiting{};
+    for (const RouteStep& step : route) {
+        if (step.kind != StepKind::Ride) {
+            if (step.kind == StepKind::Wait && !waiting) {
+                waiting = &step;
+            }
+            continue;
+        }
+        if (!first) {
+            first = &step;
+        }
+        last = &step;
+    }
+    if (!first) {
+        return {};
+    }
+    return RideSpan{.line = first->line,
+                    .run = first->run,
+                    .fromStop = first->fromStop,
+                    .alightLine = last->line,
+                    .alightRun = last->run,
+                    .toStop = last->toStop,
+                    .boardsAt = waiting ? waiting->starts : first->starts,
+                    .alightsAt = last->ends};
+}
+
 }  // namespace mechapunk::sim

@@ -51,15 +51,10 @@ struct RobotFrame {
     std::int32_t performance{};
     std::uint32_t age{};
     std::int32_t wear{};
-    // A metro ride on this walk between stations (indices into
-    // City::stations): on the platform from boardsAt, on the train until
-    // alightsAt. Zero when on foot.
-    std::uint32_t rideFrom{};
-    std::uint32_t rideTo{};
-    sim::Tick boardsAt{};
-    sim::Tick alightsAt{};
     // The steps of this walk, as the robot saved them when it set off (task O,
-    // step O3a): the view follows them instead of inventing the way (step O3c2).
+    // step O3a): the view follows them instead of inventing the way (step O3c2),
+    // and the metro part of the trip is read back from them with `sim::RideOf`
+    // (step O3d removed the separate copy of the ride a frame used to carry).
     // Shared by every frame of the same walk, so a frame copies a pointer rather
     // than the steps; null for a robot that is not walking.
     std::shared_ptr<const std::vector<sim::RouteStep>> route;

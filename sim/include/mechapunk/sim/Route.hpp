@@ -23,6 +23,7 @@
 // record of what the robot means to do, not of who holds what.
 
 #include <cstdint>
+#include <optional>
 #include <vector>
 
 #include "mechapunk/sim/GameTime.hpp"
@@ -113,5 +114,31 @@ struct RouteStep {
 // within a rounding error of a minute. An empty route and a route of one
 // step join up.
 [[nodiscard]] bool Continuous(const std::vector<RouteStep>& route);
+
+// The metro part of a walk, read back from its steps: the train the robot
+// first gets on and the train it leaves by, and the two minutes between the
+// platform and the last arrival (task O, step O3d). A route of more than one
+// ride step means a change of line, and only the two ends of the ride matter
+// to a reader: how crowded the platforms look, which stations a trip goes
+// between, when the robot stops being one on foot. The steps name a ride by
+// line, run and stop, so `fromStop` and `toStop` are stops of a line's cycle
+// and a reader that wants a station looks the stop up in the city's line -
+// a stop's platform names the station it stands at. `boardsAt` is the minute
+// the robot steps onto its boarding platform, where its first `Wait` step
+// begins (a route that waits nowhere boards the minute its first train leaves
+// with it), and `alightsAt` the minute the last ride ends. Nothing when the
+// route has no ride step, which is a walk entirely on foot.
+struct RideSpan {
+    std::uint32_t line{};
+    std::uint32_t run{};
+    std::uint32_t fromStop{};
+    std::uint32_t alightLine{};
+    std::uint32_t alightRun{};
+    std::uint32_t toStop{};
+    double boardsAt{};
+    double alightsAt{};
+};
+
+[[nodiscard]] std::optional<RideSpan> RideOf(const std::vector<RouteStep>& route);
 
 }  // namespace mechapunk::sim

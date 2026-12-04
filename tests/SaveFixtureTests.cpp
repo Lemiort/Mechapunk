@@ -1,0 +1,344 @@
+#include <gtest/gtest.h>
+
+#include <algorithm>
+#include <cstdint>
+#include <fstream>
+#include <filesystem>
+#include <iterator>
+#include <set>
+#include <string>
+#include <utility>
+
+#include "mechapunk/sim/GameTime.hpp"
+#include "mechapunk/sim/Metro.hpp"
+#include "mechapunk/sim/Route.hpp"
+#include "mechapunk/sim/Save.hpp"
+#include "mechapunk/sim/World.hpp"
+
+namespace sim = mechapunk::sim;
+
+namespace {
+// The fixture tests' two helpers, moved with them (task O, step O3d: the save
+// fixture tests got their own file to keep SaveTests.cpp inside the budget).
+std::string Serialize(const sim::WorldState& state) {
+    auto json = sim::SerializeWorld(state);
+    EXPECT_TRUE(json.has_value());
+    return json.value_or("");
+}
+
+std::string ReadText(const std::filesystem::path& path) {
+    std::ifstream file(path, std::ios::binary);
+    std::string text{std::istreambuf_iterator<char>(file),
+                     std::istreambuf_iterator<char>()};
+    std::erase(text, '\r');
+    return text;
+}
+
+const std::filesystem::path kFixtureDirectory{MECHAPUNK_FIXTURE_DIR};
+}  // namespace
+
+// The committed fixture was written by the current save version. Saving it
+// again must reproduce it byte for byte; when the format changes on purpose,
+// bump kCurrentSaveVersion and kGameVersion, raise kOldestSupportedSaveVersion
+// with them and replace the fixture, writing no migration (see
+// tests/fixtures/saves/README.md).
+TEST(Save, CurrentVersionFixtureLoadsAndRoundTrips) {
+    const std::filesystem::path path =
+        kFixtureDirectory / "saves" / "v60-city.json";
+    const std::string fixture = ReadText(path);
+    ASSERT_FALSE(fixture.empty()) << "missing " << path.string();
+
+    auto state = sim::DeserializeWorld(fixture);
+    ASSERT_TRUE(state.has_value()) << state.error();
+    EXPECT_EQ(Serialize(*state), fixture);
+    // From version 28 the simulation's settings are saved with the city; this
+    // fixture was made with the defaults.
+    EXPECT_EQ(state->settings, sim::SimSettings{});
+    // Saved with City Hall collecting taxes,
+    EXPECT_GT(state->history.back().counted.wageTax, 0);
+    // Saved with venues asking more and less than usual, rents moved,
+    EXPECT_TRUE(std::ranges::any_of(state->city.buildings, [](const sim::Building& building) {
+        return std::ranges::any_of(building.rooms, [](const sim::Room& room) {
+            return sim::IsVenue(room.kind) && room.pricePercent != 100;
+        });
+    }));
+    EXPECT_TRUE(std::ranges::any_of(state->economy.rentPercent,
+                                    [](std::int64_t percent) { return percent != 100; }));
+    // robots still in dorms and others moved on,
+    std::set<sim::ApartmentClass> lived;
+    for (const sim::Robot& robot : state->robots) {
+        for (const sim::Building& building : state->city.buildings) {
+            for (const sim::Room& room : building.rooms) {
+                if (room.id == robot.apartment) {
+                    lived.insert(room.apartmentClass);
+                }
+            }
+        }
+    }
+    EXPECT_TRUE(lived.contains(sim::ApartmentClass::Dorm));
+    EXPECT_GE(lived.size(), 2U);
+    // venue staff,
+    EXPECT_TRUE(std::ranges::any_of(state->robots, [&](const sim::Robot& robot) {
+        for (const sim::Building& building : state->city.buildings) {
+            for (const sim::Room& room : building.rooms) {
+                if (room.id == robot.workspace && sim::IsVenue(room.kind)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }));
+    // tenants, savers, robots and a corporation in debt, scrapped
+    // robots still remembered, and days of statistics.
+    EXPECT_TRUE(std::ranges::any_of(state->robots, [&](const sim::Robot& robot) {
+        for (const sim::Building& building : state->city.buildings) {
+            for (const sim::Room& room : building.rooms) {
+                if (room.id == robot.apartment && room.owner != robot.id) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }));
+    EXPECT_TRUE(std::ranges::any_of(state->robots,
+                                    [](const sim::Robot& robot) { return robot.savings > 0; }));
+    EXPECT_GT(state->economy.loans.size(), 1U);
+    EXPECT_FALSE(state->departed.empty());
+    EXPECT_GT(state->history.size(), 10U);
+    EXPECT_FALSE(state->economy.emissions.empty());
+    // The fixture carries friendships and memories.
+    EXPECT_TRUE(std::ranges::any_of(state->robots, [](const sim::Robot& robot) {
+        return !robot.bonds.empty() && !robot.memories.empty();
+    }));
+    EXPECT_GT(state->weather.spells, 10U);
+    // Police stations and metro depots with crew rooms; officers here can
+    // walk a patrol leg, so this asserts nothing about who happens to be
+    // mid patrol at the saved minute.
+    EXPECT_TRUE(std::ranges::any_of(state->city.buildings, [](const sim::Building& building) {
+        return std::ranges::any_of(building.rooms, [](const sim::Room& room) {
+            return room.kind == sim::RoomKind::PoliceStation ||
+                   room.kind == sim::RoomKind::CrewRoom;
+        });
+    }));
+    // Saved in a city that has gangs, and a chronicle that already tells a
+    // story: the recording step exists, so notable events were kept while
+    // this fixture ran. The round trip above is what proves the save
+    // carries the keys at all.
+    EXPECT_FALSE(state->gangs.empty());
+    EXPECT_FALSE(state->chronicle.empty());
+    // And from version 21 the story names accounts: an entry for an
+    // emission or for a unit opening or closing carries the account its
+    // money moved for, so the fixture's chronicle has at least one entry
+    // with a valid account.
+    EXPECT_TRUE(std::ranges::any_of(state->chronicle,
+                                    [](const sim::ChronicleEntry& entry) {
+                                        return entry.account.IsValid();
+                                    }));
+    // And from version 22 the city saves its free plots: the corners of its
+    // intersections no building stands on, so the fixture has plots and
+    // none of them is a corner a building already occupies.
+    EXPECT_FALSE(state->city.lots.empty());
+    {
+        std::vector<std::uint32_t> taken(state->city.nodes.size(), 0);
+        for (const sim::Building& building : state->city.buildings) {
+            ++taken.at(building.entrance.value);
+        }
+        for (const sim::CityLot& lot : state->city.lots) {
+            EXPECT_LT(lot.corner, sim::kCornersPerNode);
+            EXPECT_GE(lot.corner, taken.at(lot.node.value));
+        }
+    }
+    // And from version 23 the world saves its projects: buildings under
+    // construction. The nightly review (step D2b) ran through this fixture's
+    // twenty days but never saw a shortage last seven nights, so its list
+    // is empty; the round trip above is what proves the save carries the key
+    // at all.
+    EXPECT_TRUE(state->projects.empty());
+    // And from version 24 rooms may be site offices of a building going up
+    // (step D3a): nothing raises one until step D3b, so this fixture has
+    // none, and the hand-written save in `SiteOfficeRoomKindRoundTrips` is
+    // what proves the new kind name reads and writes.
+    EXPECT_TRUE(std::ranges::none_of(state->city.buildings, [](const sim::Building& building) {
+        return std::ranges::any_of(building.rooms, [](const sim::Room& room) {
+            return room.kind == sim::RoomKind::SiteOffice;
+        });
+    }));
+    // And from version 25 a project carries the credits its site has paid
+    // for its supplies and the shortage that started it (step D5b2). This
+    // fixture raised no site, so its list is empty and the hand-written save
+    // in `ProjectCostAndReasonRoundTrips` is what proves the keys read and
+    // write.
+    // And from version 26 the daily statistics count construction (step D5e2):
+    // the sites the review started and ended in a day, and the robots whose
+    // job is a site office. This fixture ran the review through its twenty
+    // days and raised no site, so today's books and every saved day count
+    // none; the round trip above is what proves the save carries the keys
+    // at all.
+    EXPECT_EQ(state->today.projectsStarted, 0);
+    EXPECT_EQ(state->today.projectsFinished, 0);
+    for (const sim::DailyStats& day : state->history) {
+        EXPECT_EQ(day.counted.projectsStarted, 0);
+        EXPECT_EQ(day.counted.projectsFinished, 0);
+        EXPECT_EQ(day.buildersEmployed, 0);
+    }
+    // And from version 27 every building names the style it is dressed in
+    // (task I, step I1b): its massing and its roof, which change nothing a
+    // robot does. The round trip above is what proves the key is written and
+    // read back; what is checked here is that the fixture's town wears more
+    // than one style and that each building carries the one its own id, kind
+    // and floor count give it.
+    {
+        std::set<sim::BuildingStyle> styles;
+        for (const sim::Building& building : state->city.buildings) {
+            EXPECT_EQ(building.style,
+                      sim::StyleOf(building.kind, building.id,
+                                   building.floors))
+                << building.name;
+            styles.insert(building.style);
+        }
+        EXPECT_GE(styles.size(), 2U);
+    }
+    // And from version 42 every robot carries its five body parts (task L,
+    // step L1): head, torso, left hand, right hand and legs, each with a
+    // condition from 0 to 1000 and a lost flag, plus the hand it works with,
+    // written by name. A robot this game built starts with whole hands and
+    // legs and nothing lost, and its head and its torso follow its wear in
+    // both directions (step L3a caps them wherever wear grows and mends them
+    // where a clinic takes wear away), so each of the two carries exactly
+    // `max(0, kMaxWear - wear)`: this fixture's oldest robots sit well below
+    // whole, and the one robot whose wear reached `kMaxWear` sits at 0 and is
+    // scrapped at the next midnight, which is the day this test then runs.
+    // Nothing wears a part by itself yet, so the round trip above is what
+    // proves the keys are written and read back at all.
+    {
+        bool capped = false;
+        bool worn = false;
+        std::set<sim::BodyPart> hands;
+        for (const sim::Robot& robot : state->robots) {
+            EXPECT_EQ(robot.body.parts.size(), 5U);
+            // The cap step L3a holds in every state this game writes, and the
+            // rule part L2b6 adds to `ValidateWorldState` refuses more.
+            const std::int32_t cap =
+                std::max<std::int32_t>(0, sim::kMaxWear - robot.wear);
+            const std::int32_t head =
+                sim::Part(robot.body, sim::BodyPart::Head).condition;
+            // Never above the cap; an injury (step L6) can leave a basic part
+            // below it, so it is no longer exactly the cap.
+            EXPECT_LE(head, cap) << robot.name;
+            EXPECT_LE(sim::Part(robot.body, sim::BodyPart::Torso).condition, cap)
+                << robot.name;
+            EXPECT_GE(head, 0);
+            EXPECT_LE(head, 1000);
+            capped = capped || head < 1000;
+            for (const sim::BodyPart part :
+                {sim::BodyPart::LeftHand, sim::BodyPart::RightHand,
+                 sim::BodyPart::Legs}) {
+                // Walking and work wear them (steps L4 and L5); only the
+                // head and the torso are pinned to the wear.
+                EXPECT_GE(sim::Part(robot.body, part).condition, 0) << robot.name;
+                EXPECT_LE(sim::Part(robot.body, part).condition, 1000) << robot.name;
+                worn = worn || sim::Part(robot.body, part).condition < 1000;
+                EXPECT_FALSE(sim::Part(robot.body, part).lost) << robot.name;
+            }
+            hands.insert(robot.body.dominantHand);
+        }
+        EXPECT_TRUE(capped);
+        EXPECT_TRUE(worn) << "nobody's hands or legs wore in nineteen days";
+        // One robot in ten works with its left hand, so both names occur here.
+        EXPECT_EQ(hands.size(), 2U);
+    }
+
+    // And from version 52 the city saves its guideway and its metro lines
+    // (task N, step N2b): the track of the elevated metro as nodes and Bézier
+    // segments with their laid lengths, crossings and platforms, and one
+    // saved line per row and column of stations, each a cycle of moves with
+    // its stops. The round trip above is what proves the keys are written and
+    // read back; what is checked here is that this town really has track, that
+    // its lines are the ones `Metro` derives from the stations in the same
+    // order and on the level of their axis, and that every station a line
+    // serves has a platform on each of its tracks. Step N3 is what will check
+    // a loaded guideway against the rules, so these checks stay light.
+    {
+        const sim::City& city = state->city;
+        const sim::Metro metro(city);
+        ASSERT_FALSE(metro.Lines().empty());
+        ASSERT_EQ(city.lines.size(), metro.Lines().size());
+        EXPECT_FALSE(city.guideway.segments.empty());
+        std::size_t servedStops = 0;
+        for (std::size_t index = 0; index != city.lines.size(); ++index) {
+            EXPECT_EQ(city.lines[index].stations, metro.Lines()[index].stations)
+                << index;
+            EXPECT_EQ(static_cast<unsigned>(city.lines[index].level),
+                      metro.Lines()[index].axis == sim::LineAxis::Row ? 0U : 1U)
+                << index;
+            EXPECT_FALSE(city.lines[index].cycle.empty()) << index;
+            EXPECT_FALSE(city.lines[index].stops.empty()) << index;
+            for (const sim::LineStop& stop : city.lines[index].stops) {
+                EXPECT_LT(stop.move, city.lines[index].cycle.size()) << index;
+            }
+            servedStops += city.lines[index].stations.size();
+        }
+        EXPECT_EQ(city.guideway.platforms.size(), 2 * servedStops)
+            << "a platform per station per track";
+        for (const sim::Platform& platform : city.guideway.platforms) {
+            EXPECT_LT(platform.station, city.stations.size());
+            EXPECT_LT(platform.segment, city.guideway.segments.size());
+        }
+    }
+    // And from version 59 a robot that was walking when this save was written
+    // carries the steps of its trip (task O, step O3a): the route is what the
+    // view and the inspector will follow in step O3c, so it must be there and
+    // end at the minute `nextActionAt` names, while a robot at rest or at work
+    // has none. The round trip above is what proves the keys - the kind of
+    // step by name, its two times, the rooms, nodes and platforms it names
+    // and the run, the stops and the line of a ride - read and write at all;
+    // step O3b is what will check a loaded route against the rules.
+    {
+        std::size_t walking = 0;
+        for (const sim::Robot& robot : state->robots) {
+            if (robot.activity == sim::RobotActivity::Walking) {
+                ++walking;
+                EXPECT_FALSE(robot.route.empty()) << robot.name;
+                EXPECT_EQ(sim::ArrivalTick(robot.route), robot.nextActionAt)
+                    << robot.name;
+            } else {
+                EXPECT_TRUE(robot.route.empty()) << robot.name;
+            }
+        }
+        EXPECT_GT(walking, 0U)
+            << "nobody was walking at the minute this save was taken";
+    }
+    // And from version 60 a robot saves no copy of the metro ride of its walk:
+    // the five fields `rideFrom`, `rideVia`, `rideTo`, `boardsAt` and
+    // `alightsAt` went (task O, step O3d), and `sim::RideOf` answers a trip's
+    // metro part from its steps instead - the line, the run and the two stops
+    // of the first and the last ride, the minute it stepped onto its boarding
+    // platform and the minute it left the last train. What proves the format
+    // here is that this fixture's JSON names none of the old keys, since a
+    // hundred-robot town walks more than it rides and no robot was on a train
+    // at the minute it was written; what is checked of every robot is that a
+    // span, when its steps do name a ride, lies inside its walk on a line of
+    // this city.
+    EXPECT_EQ(fixture.find("\"rideFrom\""), std::string::npos);
+    EXPECT_EQ(fixture.find("\"rideVia\""), std::string::npos);
+    EXPECT_EQ(fixture.find("\"rideTo\""), std::string::npos);
+    EXPECT_EQ(fixture.find("\"boardsAt\""), std::string::npos);
+    EXPECT_EQ(fixture.find("\"alightsAt\""), std::string::npos);
+    for (const sim::Robot& robot : state->robots) {
+        const auto span = sim::RideOf(robot.route);
+        if (!span) {
+            continue;
+        }
+        EXPECT_EQ(robot.activity, sim::RobotActivity::Walking) << robot.name;
+        EXPECT_LT(span->alightsAt, static_cast<double>(robot.nextActionAt) + 1.0)
+            << robot.name;
+        EXPECT_LT(span->line, state->city.lines.size()) << robot.name;
+        EXPECT_LT(span->alightLine, state->city.lines.size()) << robot.name;
+    }
+
+    auto world = sim::World::FromState(std::move(*state));
+    ASSERT_TRUE(world.has_value()) << world.error();
+    world->RunFor(sim::kMinutesPerDay);
+    EXPECT_TRUE(sim::ValidateWorldState(world->State()));
+}
+

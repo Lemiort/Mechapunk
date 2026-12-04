@@ -188,8 +188,6 @@ Stage MakeStage(std::uint32_t seed, std::uint32_t robots, std::size_t crowdSize,
         robot.location = room;
         robot.destination = sim::EntityId{};
         robot.patrol = sim::EntityId{};
-        robot.boardsAt = 0;
-        robot.alightsAt = 0;
         robot.nextActionAt = stay;
         // Start exactly at the wear cap: LifeCycle can then only cost what
         // the wear itself costs (20 a fight), which leaves the fight's own
@@ -201,8 +199,6 @@ Stage MakeStage(std::uint32_t seed, std::uint32_t robots, std::size_t crowdSize,
         robot.activity = sim::RobotActivity::Working;
         robot.patrol = room;  // On shift: officers on a patrol leg count.
         robot.location = room;
-        robot.boardsAt = 0;
-        robot.alightsAt = 0;
         robot.nextActionAt = stay;
     }
     return {std::move(state), room, std::move(crowd), officer};

@@ -88,11 +88,6 @@ void World::Arrive(Robot& robot) {
                           100;
         legs.condition = static_cast<std::int32_t>(std::max<std::int64_t>(0, legs.condition - worn));
     }
-    robot.rideFrom = 0;
-    robot.rideVia = 0;
-    robot.rideTo = 0;
-    robot.boardsAt = 0;
-    robot.alightsAt = 0;
     // The route is the steps of the walk that just ended: nobody follows a
     // finished trip, and a robot not walking must not be read as one (step
     // O3b makes validation refuse a robot that keeps a route it is done with).

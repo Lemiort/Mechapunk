@@ -1,7 +1,7 @@
 {
    "format": "mechapunk-save",
-   "version": 59,
-   "gameVersion": "0.59.0",
+   "version": 60,
+   "gameVersion": "0.60.0",
    "world": {
       "tick": 28370,
       "seed": 33,
@@ -7371,11 +7371,6 @@
             "held": [],
             "gang": 0,
             "arrests": 0,
-            "rideFrom": 0,
-            "rideVia": 0,
-            "rideTo": 0,
-            "boardsAt": 0,
-            "alightsAt": 0,
             "route": []
          },
          {
@@ -7549,11 +7544,6 @@
             "held": [],
             "gang": 0,
             "arrests": 0,
-            "rideFrom": 0,
-            "rideVia": 0,
-            "rideTo": 0,
-            "boardsAt": 0,
-            "alightsAt": 0,
             "route": []
          },
          {
@@ -7721,11 +7711,6 @@
             "held": [],
             "gang": 0,
             "arrests": 0,
-            "rideFrom": 0,
-            "rideVia": 0,
-            "rideTo": 0,
-            "boardsAt": 0,
-            "alightsAt": 0,
             "route": []
          },
          {
@@ -7911,11 +7896,6 @@
             "held": [],
             "gang": 0,
             "arrests": 0,
-            "rideFrom": 0,
-            "rideVia": 0,
-            "rideTo": 0,
-            "boardsAt": 0,
-            "alightsAt": 0,
             "route": []
          },
          {
@@ -8089,11 +8069,6 @@
             "held": [],
             "gang": 0,
             "arrests": 0,
-            "rideFrom": 0,
-            "rideVia": 0,
-            "rideTo": 0,
-            "boardsAt": 0,
-            "alightsAt": 0,
             "route": []
          },
          {
@@ -8261,11 +8236,6 @@
             "held": [],
             "gang": 0,
             "arrests": 0,
-            "rideFrom": 0,
-            "rideVia": 0,
-            "rideTo": 0,
-            "boardsAt": 0,
-            "alightsAt": 0,
             "route": []
          },
          {
@@ -8451,11 +8421,6 @@
             "held": [],
             "gang": 0,
             "arrests": 0,
-            "rideFrom": 0,
-            "rideVia": 0,
-            "rideTo": 0,
-            "boardsAt": 0,
-            "alightsAt": 0,
             "route": []
          },
          {
@@ -8635,11 +8600,6 @@
             "held": [],
             "gang": 0,
             "arrests": 0,
-            "rideFrom": 0,
-            "rideVia": 0,
-            "rideTo": 0,
-            "boardsAt": 0,
-            "alightsAt": 0,
             "route": []
          },
          {
@@ -8813,11 +8773,6 @@
             "held": [],
             "gang": 0,
             "arrests": 0,
-            "rideFrom": 0,
-            "rideVia": 0,
-            "rideTo": 0,
-            "boardsAt": 0,
-            "alightsAt": 0,
             "route": []
          },
          {
@@ -8979,11 +8934,6 @@
             "held": [],
             "gang": 0,
             "arrests": 0,
-            "rideFrom": 0,
-            "rideVia": 0,
-            "rideTo": 0,
-            "boardsAt": 0,
-            "alightsAt": 0,
             "route": []
          },
          {
@@ -9156,11 +9106,6 @@
             "held": [],
             "gang": 0,
             "arrests": 0,
-            "rideFrom": 0,
-            "rideVia": 0,
-            "rideTo": 0,
-            "boardsAt": 0,
-            "alightsAt": 0,
             "route": []
          },
          {
@@ -9358,11 +9303,6 @@
             "held": [],
             "gang": 0,
             "arrests": 0,
-            "rideFrom": 0,
-            "rideVia": 0,
-            "rideTo": 0,
-            "boardsAt": 0,
-            "alightsAt": 0,
             "route": []
          },
          {
@@ -9530,11 +9470,6 @@
             "held": [],
             "gang": 0,
             "arrests": 0,
-            "rideFrom": 0,
-            "rideVia": 0,
-            "rideTo": 0,
-            "boardsAt": 0,
-            "alightsAt": 0,
             "route": []
          },
          {
@@ -9714,11 +9649,6 @@
             "held": [],
             "gang": 0,
             "arrests": 0,
-            "rideFrom": 0,
-            "rideVia": 0,
-            "rideTo": 0,
-            "boardsAt": 0,
-            "alightsAt": 0,
             "route": []
          },
          {
@@ -9867,11 +9797,6 @@
             "held": [],
             "gang": 0,
             "arrests": 0,
-            "rideFrom": 0,
-            "rideVia": 0,
-            "rideTo": 0,
-            "boardsAt": 0,
-            "alightsAt": 0,
             "route": []
          },
          {
@@ -10051,11 +9976,6 @@
             "held": [],
             "gang": 0,
             "arrests": 0,
-            "rideFrom": 0,
-            "rideVia": 0,
-            "rideTo": 0,
-            "boardsAt": 0,
-            "alightsAt": 0,
             "route": []
          },
          {
@@ -10239,11 +10159,6 @@
             "held": [],
             "gang": 0,
             "arrests": 0,
-            "rideFrom": 0,
-            "rideVia": 0,
-            "rideTo": 0,
-            "boardsAt": 0,
-            "alightsAt": 0,
             "route": []
          },
          {
@@ -10423,11 +10338,6 @@
             "held": [],
             "gang": 0,
             "arrests": 0,
-            "rideFrom": 0,
-            "rideVia": 0,
-            "rideTo": 0,
-            "boardsAt": 0,
-            "alightsAt": 0,
             "route": []
          },
          {
@@ -10607,11 +10517,6 @@
             "held": [],
             "gang": 0,
             "arrests": 0,
-            "rideFrom": 0,
-            "rideVia": 0,
-            "rideTo": 0,
-            "boardsAt": 0,
-            "alightsAt": 0,
             "route": []
          },
          {
@@ -10785,11 +10690,6 @@
             "held": [],
             "gang": 0,
             "arrests": 0,
-            "rideFrom": 0,
-            "rideVia": 0,
-            "rideTo": 0,
-            "boardsAt": 0,
-            "alightsAt": 0,
             "route": []
          },
          {
@@ -10987,11 +10887,6 @@
             "held": [],
             "gang": 0,
             "arrests": 0,
-            "rideFrom": 0,
-            "rideVia": 0,
-            "rideTo": 0,
-            "boardsAt": 0,
-            "alightsAt": 0,
             "route": []
          },
          {
@@ -11171,11 +11066,6 @@
             "held": [],
             "gang": 0,
             "arrests": 0,
-            "rideFrom": 0,
-            "rideVia": 0,
-            "rideTo": 0,
-            "boardsAt": 0,
-            "alightsAt": 0,
             "route": []
          },
          {
@@ -11361,11 +11251,6 @@
             "held": [],
             "gang": 0,
             "arrests": 0,
-            "rideFrom": 0,
-            "rideVia": 0,
-            "rideTo": 0,
-            "boardsAt": 0,
-            "alightsAt": 0,
             "route": []
          },
          {
@@ -11521,11 +11406,6 @@
             "held": [],
             "gang": 0,
             "arrests": 0,
-            "rideFrom": 0,
-            "rideVia": 0,
-            "rideTo": 0,
-            "boardsAt": 0,
-            "alightsAt": 0,
             "route": []
          },
          {
@@ -11693,11 +11573,6 @@
             "held": [],
             "gang": 0,
             "arrests": 0,
-            "rideFrom": 0,
-            "rideVia": 0,
-            "rideTo": 0,
-            "boardsAt": 0,
-            "alightsAt": 0,
             "route": []
          },
          {
@@ -11877,11 +11752,6 @@
             "held": [],
             "gang": 0,
             "arrests": 0,
-            "rideFrom": 0,
-            "rideVia": 0,
-            "rideTo": 0,
-            "boardsAt": 0,
-            "alightsAt": 0,
             "route": []
          },
          {
@@ -12067,11 +11937,6 @@
             "held": [],
             "gang": 0,
             "arrests": 0,
-            "rideFrom": 0,
-            "rideVia": 0,
-            "rideTo": 0,
-            "boardsAt": 0,
-            "alightsAt": 0,
             "route": []
          },
          {
@@ -12245,11 +12110,6 @@
             "held": [],
             "gang": 0,
             "arrests": 0,
-            "rideFrom": 0,
-            "rideVia": 0,
-            "rideTo": 0,
-            "boardsAt": 0,
-            "alightsAt": 0,
             "route": []
          },
          {
@@ -12435,11 +12295,6 @@
             "held": [],
             "gang": 0,
             "arrests": 0,
-            "rideFrom": 0,
-            "rideVia": 0,
-            "rideTo": 0,
-            "boardsAt": 0,
-            "alightsAt": 0,
             "route": []
          },
          {
@@ -12631,11 +12486,6 @@
             "held": [],
             "gang": 412,
             "arrests": 0,
-            "rideFrom": 0,
-            "rideVia": 0,
-            "rideTo": 0,
-            "boardsAt": 0,
-            "alightsAt": 0,
             "route": []
          },
          {
@@ -12803,11 +12653,6 @@
             "held": [],
             "gang": 0,
             "arrests": 0,
-            "rideFrom": 0,
-            "rideVia": 0,
-            "rideTo": 0,
-            "boardsAt": 0,
-            "alightsAt": 0,
             "route": []
          },
          {
@@ -12969,11 +12814,6 @@
             "held": [],
             "gang": 0,
             "arrests": 0,
-            "rideFrom": 0,
-            "rideVia": 0,
-            "rideTo": 0,
-            "boardsAt": 0,
-            "alightsAt": 0,
             "route": []
          },
          {
@@ -13147,11 +12987,6 @@
             "held": [],
             "gang": 0,
             "arrests": 0,
-            "rideFrom": 0,
-            "rideVia": 0,
-            "rideTo": 0,
-            "boardsAt": 0,
-            "alightsAt": 0,
             "route": []
          },
          {
@@ -13319,11 +13154,6 @@
             "held": [],
             "gang": 0,
             "arrests": 0,
-            "rideFrom": 0,
-            "rideVia": 0,
-            "rideTo": 0,
-            "boardsAt": 0,
-            "alightsAt": 0,
             "route": []
          },
          {
@@ -13503,11 +13333,6 @@
             "held": [],
             "gang": 0,
             "arrests": 0,
-            "rideFrom": 0,
-            "rideVia": 0,
-            "rideTo": 0,
-            "boardsAt": 0,
-            "alightsAt": 0,
             "route": []
          },
          {
@@ -13699,11 +13524,6 @@
             "held": [],
             "gang": 0,
             "arrests": 0,
-            "rideFrom": 0,
-            "rideVia": 0,
-            "rideTo": 0,
-            "boardsAt": 0,
-            "alightsAt": 0,
             "route": []
          },
          {
@@ -13838,11 +13658,6 @@
             "held": [],
             "gang": 0,
             "arrests": 0,
-            "rideFrom": 0,
-            "rideVia": 0,
-            "rideTo": 0,
-            "boardsAt": 0,
-            "alightsAt": 0,
             "route": []
          },
          {
@@ -14034,11 +13849,6 @@
             "held": [],
             "gang": 0,
             "arrests": 0,
-            "rideFrom": 0,
-            "rideVia": 0,
-            "rideTo": 0,
-            "boardsAt": 0,
-            "alightsAt": 0,
             "route": []
          },
          {
@@ -14206,11 +14016,6 @@
             "held": [],
             "gang": 0,
             "arrests": 0,
-            "rideFrom": 0,
-            "rideVia": 0,
-            "rideTo": 0,
-            "boardsAt": 0,
-            "alightsAt": 0,
             "route": []
          },
          {
@@ -14384,11 +14189,6 @@
             "held": [],
             "gang": 0,
             "arrests": 0,
-            "rideFrom": 0,
-            "rideVia": 0,
-            "rideTo": 0,
-            "boardsAt": 0,
-            "alightsAt": 0,
             "route": []
          },
          {
@@ -14580,11 +14380,6 @@
             "held": [],
             "gang": 0,
             "arrests": 0,
-            "rideFrom": 0,
-            "rideVia": 0,
-            "rideTo": 0,
-            "boardsAt": 0,
-            "alightsAt": 0,
             "route": []
          },
          {
@@ -14764,11 +14559,6 @@
             "held": [],
             "gang": 0,
             "arrests": 0,
-            "rideFrom": 0,
-            "rideVia": 0,
-            "rideTo": 0,
-            "boardsAt": 0,
-            "alightsAt": 0,
             "route": []
          },
          {
@@ -14948,11 +14738,6 @@
             "held": [],
             "gang": 0,
             "arrests": 0,
-            "rideFrom": 0,
-            "rideVia": 0,
-            "rideTo": 0,
-            "boardsAt": 0,
-            "alightsAt": 0,
             "route": []
          },
          {
@@ -15114,11 +14899,6 @@
             "held": [],
             "gang": 0,
             "arrests": 0,
-            "rideFrom": 0,
-            "rideVia": 0,
-            "rideTo": 0,
-            "boardsAt": 0,
-            "alightsAt": 0,
             "route": []
          },
          {
@@ -15279,11 +15059,6 @@
             "held": [],
             "gang": 0,
             "arrests": 0,
-            "rideFrom": 0,
-            "rideVia": 0,
-            "rideTo": 0,
-            "boardsAt": 0,
-            "alightsAt": 0,
             "route": []
          },
          {
@@ -15457,11 +15232,6 @@
             "held": [],
             "gang": 0,
             "arrests": 0,
-            "rideFrom": 0,
-            "rideVia": 0,
-            "rideTo": 0,
-            "boardsAt": 0,
-            "alightsAt": 0,
             "route": []
          },
          {
@@ -15621,11 +15391,6 @@
             "held": [],
             "gang": 0,
             "arrests": 0,
-            "rideFrom": 0,
-            "rideVia": 0,
-            "rideTo": 0,
-            "boardsAt": 0,
-            "alightsAt": 0,
             "route": []
          },
          {
@@ -15817,11 +15582,6 @@
             "held": [],
             "gang": 0,
             "arrests": 0,
-            "rideFrom": 0,
-            "rideVia": 0,
-            "rideTo": 0,
-            "boardsAt": 0,
-            "alightsAt": 0,
             "route": []
          },
          {
@@ -15953,11 +15713,6 @@
             "held": [],
             "gang": 0,
             "arrests": 0,
-            "rideFrom": 0,
-            "rideVia": 0,
-            "rideTo": 0,
-            "boardsAt": 0,
-            "alightsAt": 0,
             "route": []
          },
          {
@@ -16131,11 +15886,6 @@
             "held": [],
             "gang": 0,
             "arrests": 0,
-            "rideFrom": 0,
-            "rideVia": 0,
-            "rideTo": 0,
-            "boardsAt": 0,
-            "alightsAt": 0,
             "route": []
          },
          {
@@ -16315,11 +16065,6 @@
             "held": [],
             "gang": 0,
             "arrests": 0,
-            "rideFrom": 0,
-            "rideVia": 0,
-            "rideTo": 0,
-            "boardsAt": 0,
-            "alightsAt": 0,
             "route": []
          },
          {
@@ -16446,11 +16191,6 @@
             "held": [],
             "gang": 0,
             "arrests": 0,
-            "rideFrom": 0,
-            "rideVia": 0,
-            "rideTo": 0,
-            "boardsAt": 0,
-            "alightsAt": 0,
             "route": []
          },
          {
@@ -16624,11 +16364,6 @@
             "held": [],
             "gang": 0,
             "arrests": 0,
-            "rideFrom": 0,
-            "rideVia": 0,
-            "rideTo": 0,
-            "boardsAt": 0,
-            "alightsAt": 0,
             "route": []
          },
          {
@@ -16789,11 +16524,6 @@
             "held": [],
             "gang": 0,
             "arrests": 0,
-            "rideFrom": 0,
-            "rideVia": 0,
-            "rideTo": 0,
-            "boardsAt": 0,
-            "alightsAt": 0,
             "route": []
          },
          {
@@ -16961,11 +16691,6 @@
             "held": [],
             "gang": 0,
             "arrests": 0,
-            "rideFrom": 0,
-            "rideVia": 0,
-            "rideTo": 0,
-            "boardsAt": 0,
-            "alightsAt": 0,
             "route": []
          },
          {
@@ -17151,11 +16876,6 @@
             "held": [],
             "gang": 0,
             "arrests": 0,
-            "rideFrom": 0,
-            "rideVia": 0,
-            "rideTo": 0,
-            "boardsAt": 0,
-            "alightsAt": 0,
             "route": []
          },
          {
@@ -17317,11 +17037,6 @@
             "held": [],
             "gang": 0,
             "arrests": 0,
-            "rideFrom": 0,
-            "rideVia": 0,
-            "rideTo": 0,
-            "boardsAt": 0,
-            "alightsAt": 0,
             "route": []
          },
          {
@@ -17495,11 +17210,6 @@
             "held": [],
             "gang": 0,
             "arrests": 0,
-            "rideFrom": 0,
-            "rideVia": 0,
-            "rideTo": 0,
-            "boardsAt": 0,
-            "alightsAt": 0,
             "route": []
          },
          {
@@ -17661,11 +17371,6 @@
             "held": [],
             "gang": 0,
             "arrests": 0,
-            "rideFrom": 0,
-            "rideVia": 0,
-            "rideTo": 0,
-            "boardsAt": 0,
-            "alightsAt": 0,
             "route": []
          },
          {
@@ -17839,11 +17544,6 @@
             "held": [],
             "gang": 0,
             "arrests": 0,
-            "rideFrom": 0,
-            "rideVia": 0,
-            "rideTo": 0,
-            "boardsAt": 0,
-            "alightsAt": 0,
             "route": []
          },
          {
@@ -18005,11 +17705,6 @@
             "held": [],
             "gang": 0,
             "arrests": 0,
-            "rideFrom": 0,
-            "rideVia": 0,
-            "rideTo": 0,
-            "boardsAt": 0,
-            "alightsAt": 0,
             "route": []
          },
          {
@@ -18183,11 +17878,6 @@
             "held": [],
             "gang": 0,
             "arrests": 0,
-            "rideFrom": 0,
-            "rideVia": 0,
-            "rideTo": 0,
-            "boardsAt": 0,
-            "alightsAt": 0,
             "route": []
          },
          {
@@ -18349,11 +18039,6 @@
             "held": [],
             "gang": 0,
             "arrests": 0,
-            "rideFrom": 0,
-            "rideVia": 0,
-            "rideTo": 0,
-            "boardsAt": 0,
-            "alightsAt": 0,
             "route": []
          },
          {
@@ -18501,11 +18186,6 @@
             "held": [],
             "gang": 0,
             "arrests": 0,
-            "rideFrom": 0,
-            "rideVia": 0,
-            "rideTo": 0,
-            "boardsAt": 0,
-            "alightsAt": 0,
             "route": []
          },
          {
@@ -18667,11 +18347,6 @@
             "held": [],
             "gang": 0,
             "arrests": 0,
-            "rideFrom": 0,
-            "rideVia": 0,
-            "rideTo": 0,
-            "boardsAt": 0,
-            "alightsAt": 0,
             "route": []
          },
          {
@@ -18839,11 +18514,6 @@
             "held": [],
             "gang": 0,
             "arrests": 0,
-            "rideFrom": 0,
-            "rideVia": 0,
-            "rideTo": 0,
-            "boardsAt": 0,
-            "alightsAt": 0,
             "route": [
                {
                   "kind": "indoors",
@@ -19094,11 +18764,6 @@
             "held": [],
             "gang": 0,
             "arrests": 0,
-            "rideFrom": 0,
-            "rideVia": 0,
-            "rideTo": 0,
-            "boardsAt": 0,
-            "alightsAt": 0,
             "route": []
          },
          {
@@ -19290,11 +18955,6 @@
             "held": [],
             "gang": 0,
             "arrests": 0,
-            "rideFrom": 0,
-            "rideVia": 0,
-            "rideTo": 0,
-            "boardsAt": 0,
-            "alightsAt": 0,
             "route": []
          },
          {
@@ -19462,11 +19122,6 @@
             "held": [],
             "gang": 0,
             "arrests": 0,
-            "rideFrom": 0,
-            "rideVia": 0,
-            "rideTo": 0,
-            "boardsAt": 0,
-            "alightsAt": 0,
             "route": []
          },
          {
@@ -19622,11 +19277,6 @@
             "held": [],
             "gang": 0,
             "arrests": 0,
-            "rideFrom": 0,
-            "rideVia": 0,
-            "rideTo": 0,
-            "boardsAt": 0,
-            "alightsAt": 0,
             "route": []
          },
          {
@@ -19800,11 +19450,6 @@
             "held": [],
             "gang": 0,
             "arrests": 0,
-            "rideFrom": 0,
-            "rideVia": 0,
-            "rideTo": 0,
-            "boardsAt": 0,
-            "alightsAt": 0,
             "route": []
          },
          {
@@ -19966,11 +19611,6 @@
             "held": [],
             "gang": 0,
             "arrests": 0,
-            "rideFrom": 0,
-            "rideVia": 0,
-            "rideTo": 0,
-            "boardsAt": 0,
-            "alightsAt": 0,
             "route": []
          },
          {
@@ -20156,11 +19796,6 @@
             "held": [],
             "gang": 0,
             "arrests": 0,
-            "rideFrom": 0,
-            "rideVia": 0,
-            "rideTo": 0,
-            "boardsAt": 0,
-            "alightsAt": 0,
             "route": []
          },
          {
@@ -20352,11 +19987,6 @@
             "held": [],
             "gang": 0,
             "arrests": 0,
-            "rideFrom": 0,
-            "rideVia": 0,
-            "rideTo": 0,
-            "boardsAt": 0,
-            "alightsAt": 0,
             "route": []
          },
          {
@@ -20530,11 +20160,6 @@
             "held": [],
             "gang": 0,
             "arrests": 0,
-            "rideFrom": 0,
-            "rideVia": 0,
-            "rideTo": 0,
-            "boardsAt": 0,
-            "alightsAt": 0,
             "route": []
          },
          {
@@ -20708,11 +20333,6 @@
             "held": [],
             "gang": 0,
             "arrests": 0,
-            "rideFrom": 0,
-            "rideVia": 0,
-            "rideTo": 0,
-            "boardsAt": 0,
-            "alightsAt": 0,
             "route": []
          },
          {
@@ -20892,11 +20512,6 @@
             "held": [],
             "gang": 0,
             "arrests": 0,
-            "rideFrom": 0,
-            "rideVia": 0,
-            "rideTo": 0,
-            "boardsAt": 0,
-            "alightsAt": 0,
             "route": []
          },
          {
@@ -21052,11 +20667,6 @@
             "held": [],
             "gang": 0,
             "arrests": 0,
-            "rideFrom": 0,
-            "rideVia": 0,
-            "rideTo": 0,
-            "boardsAt": 0,
-            "alightsAt": 0,
             "route": []
          },
          {
@@ -21207,11 +20817,6 @@
             "held": [],
             "gang": 0,
             "arrests": 0,
-            "rideFrom": 0,
-            "rideVia": 0,
-            "rideTo": 0,
-            "boardsAt": 0,
-            "alightsAt": 0,
             "route": []
          },
          {
@@ -21379,11 +20984,6 @@
             "held": [],
             "gang": 0,
             "arrests": 0,
-            "rideFrom": 0,
-            "rideVia": 0,
-            "rideTo": 0,
-            "boardsAt": 0,
-            "alightsAt": 0,
             "route": []
          },
          {
@@ -21551,11 +21151,6 @@
             "held": [],
             "gang": 0,
             "arrests": 0,
-            "rideFrom": 0,
-            "rideVia": 0,
-            "rideTo": 0,
-            "boardsAt": 0,
-            "alightsAt": 0,
             "route": []
          },
          {
@@ -21741,11 +21336,6 @@
             "held": [],
             "gang": 0,
             "arrests": 0,
-            "rideFrom": 0,
-            "rideVia": 0,
-            "rideTo": 0,
-            "boardsAt": 0,
-            "alightsAt": 0,
             "route": []
          },
          {
@@ -21925,11 +21515,6 @@
             "held": [],
             "gang": 0,
             "arrests": 0,
-            "rideFrom": 0,
-            "rideVia": 0,
-            "rideTo": 0,
-            "boardsAt": 0,
-            "alightsAt": 0,
             "route": []
          },
          {
@@ -22091,11 +21676,6 @@
             "held": [],
             "gang": 0,
             "arrests": 0,
-            "rideFrom": 0,
-            "rideVia": 0,
-            "rideTo": 0,
-            "boardsAt": 0,
-            "alightsAt": 0,
             "route": []
          },
          {
@@ -22269,11 +21849,6 @@
             "held": [],
             "gang": 0,
             "arrests": 0,
-            "rideFrom": 0,
-            "rideVia": 0,
-            "rideTo": 0,
-            "boardsAt": 0,
-            "alightsAt": 0,
             "route": []
          },
          {
@@ -22435,11 +22010,6 @@
             "held": [],
             "gang": 0,
             "arrests": 0,
-            "rideFrom": 0,
-            "rideVia": 0,
-            "rideTo": 0,
-            "boardsAt": 0,
-            "alightsAt": 0,
             "route": []
          },
          {
@@ -22613,11 +22183,6 @@
             "held": [],
             "gang": 0,
             "arrests": 0,
-            "rideFrom": 0,
-            "rideVia": 0,
-            "rideTo": 0,
-            "boardsAt": 0,
-            "alightsAt": 0,
             "route": []
          },
          {
@@ -22785,11 +22350,6 @@
             "held": [],
             "gang": 0,
             "arrests": 0,
-            "rideFrom": 0,
-            "rideVia": 0,
-            "rideTo": 0,
-            "boardsAt": 0,
-            "alightsAt": 0,
             "route": []
          },
          {
@@ -22963,11 +22523,6 @@
             "held": [],
             "gang": 0,
             "arrests": 0,
-            "rideFrom": 0,
-            "rideVia": 0,
-            "rideTo": 0,
-            "boardsAt": 0,
-            "alightsAt": 0,
             "route": []
          },
          {
@@ -23098,11 +22653,6 @@
             "held": [],
             "gang": 0,
             "arrests": 0,
-            "rideFrom": 0,
-            "rideVia": 0,
-            "rideTo": 0,
-            "boardsAt": 0,
-            "alightsAt": 0,
             "route": []
          },
          {
@@ -23294,11 +22844,6 @@
             "held": [],
             "gang": 0,
             "arrests": 0,
-            "rideFrom": 0,
-            "rideVia": 0,
-            "rideTo": 0,
-            "boardsAt": 0,
-            "alightsAt": 0,
             "route": [
                {
                   "kind": "indoors",
@@ -23539,11 +23084,6 @@
             "held": [],
             "gang": 0,
             "arrests": 0,
-            "rideFrom": 0,
-            "rideVia": 0,
-            "rideTo": 0,
-            "boardsAt": 0,
-            "alightsAt": 0,
             "route": []
          },
          {
@@ -23705,11 +23245,6 @@
             "held": [],
             "gang": 0,
             "arrests": 0,
-            "rideFrom": 0,
-            "rideVia": 0,
-            "rideTo": 0,
-            "boardsAt": 0,
-            "alightsAt": 0,
             "route": []
          },
          {
@@ -23889,11 +23424,6 @@
             "held": [],
             "gang": 0,
             "arrests": 0,
-            "rideFrom": 0,
-            "rideVia": 0,
-            "rideTo": 0,
-            "boardsAt": 0,
-            "alightsAt": 0,
             "route": []
          },
          {
@@ -24049,11 +23579,6 @@
             "held": [],
             "gang": 0,
             "arrests": 0,
-            "rideFrom": 0,
-            "rideVia": 0,
-            "rideTo": 0,
-            "boardsAt": 0,
-            "alightsAt": 0,
             "route": []
          },
          {
@@ -24208,11 +23733,6 @@
             "held": [],
             "gang": 0,
             "arrests": 0,
-            "rideFrom": 0,
-            "rideVia": 0,
-            "rideTo": 0,
-            "boardsAt": 0,
-            "alightsAt": 0,
             "route": []
          },
          {
@@ -24374,11 +23894,6 @@
             "held": [],
             "gang": 0,
             "arrests": 0,
-            "rideFrom": 0,
-            "rideVia": 0,
-            "rideTo": 0,
-            "boardsAt": 0,
-            "alightsAt": 0,
             "route": []
          },
          {
@@ -24540,11 +24055,6 @@
             "held": [],
             "gang": 0,
             "arrests": 0,
-            "rideFrom": 0,
-            "rideVia": 0,
-            "rideTo": 0,
-            "boardsAt": 0,
-            "alightsAt": 0,
             "route": []
          },
          {
@@ -24699,11 +24209,6 @@
             "held": [],
             "gang": 0,
             "arrests": 0,
-            "rideFrom": 0,
-            "rideVia": 0,
-            "rideTo": 0,
-            "boardsAt": 0,
-            "alightsAt": 0,
             "route": []
          },
          {
@@ -24859,11 +24364,6 @@
             "held": [],
             "gang": 0,
             "arrests": 0,
-            "rideFrom": 0,
-            "rideVia": 0,
-            "rideTo": 0,
-            "boardsAt": 0,
-            "alightsAt": 0,
             "route": []
          }
       ],

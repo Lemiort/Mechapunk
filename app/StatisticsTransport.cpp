@@ -31,6 +31,26 @@ double RideShare(const sim::DayCounters& day) {
 
 std::string Share(double perMille) { return std::format("{:.1f}%", perMille / 10.0); }
 
+// The station a ride's stop stands at: the platform of that stop of the line's
+// saved cycle names it (task N laid them). Nothing when the line, the stop or
+// the platform is not there, or when the stop is a reversal, which has no
+// platform and no station to count.
+std::optional<std::uint32_t> StationOfStop(const sim::City& city, std::uint32_t line,
+                                          std::uint32_t stop) {
+    if (line >= city.lines.size() || stop >= city.lines[line].stops.size()) {
+        return {};
+    }
+    const std::uint32_t platform = city.lines[line].stops[stop].platform;
+    if (platform == sim::kNoPlatform || platform >= city.guideway.platforms.size()) {
+        return {};
+    }
+    const std::uint32_t station = city.guideway.platforms[platform].station;
+    if (station >= city.stations.size()) {
+        return {};
+    }
+    return station;
+}
+
 }  // namespace
 
 void DrawTransport(const std::vector<sim::DailyStats>& history, const WorldFrame& frame,
@@ -38,20 +58,33 @@ void DrawTransport(const std::vector<sim::DailyStats>& history, const WorldFrame
     const sim::DayCounters& today = frame.economy->today;
     static const sim::DayCounters kNone{};
     const sim::DayCounters& yesterday = history.empty() ? kNone : history.back().counted;
-    // Riding now: on the way to a station, waiting there or on a train.
+    // Riding now: on the way to a station, waiting there or on a train. The
+    // robot's own steps say which trains it takes and when it is on them
+    // (step O3d took the frame's copy of the ride away), so the stations a
+    // trip goes between come from the stops of its first and its last ride.
     const sim::City& map = city.City();
     std::vector<std::uint32_t> from(map.stations.size(), 0);
     std::vector<std::uint32_t> to(map.stations.size(), 0);
     std::uint32_t onTrains = 0;
     std::uint32_t riding = 0;
+    const auto now = static_cast<double>(frame.tick);
     for (const RobotFrame& robot : frame.robots) {
-        if (robot.rideFrom == robot.rideTo || robot.rideFrom >= from.size() || robot.rideTo >= to.size()) {
+        if (!robot.route) {
+            continue;
+        }
+        const auto span = sim::RideOf(*robot.route);
+        if (!span) {
+            continue;
+        }
+        const auto board = StationOfStop(map, span->line, span->fromStop);
+        const auto alight = StationOfStop(map, span->alightLine, span->toStop);
+        if (!board || !alight || *board == *alight) {
             continue;
         }
         ++riding;
-        ++from[robot.rideFrom];
-        ++to[robot.rideTo];
-        if (frame.tick >= robot.boardsAt && frame.tick < robot.alightsAt) {
+        ++from[*board];
+        ++to[*alight];
+        if (now >= span->boardsAt && now < span->alightsAt) {
             ++onTrains;
         }
     }
