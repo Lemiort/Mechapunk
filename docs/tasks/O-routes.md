@@ -1,7 +1,7 @@
 # Task O: routes (robots plan and book every step of a trip)
 
-Status: planned on 2026-11-29; O0, O1, O2, O3a, O3b, O3c1, O3c2a, O3c2b, O3c2c and
-O3d done, the last on 2026-12-04 (save version 60, game 0.60.0): step O3c was split
+Status: planned on 2026-11-29; O0, O1, O2, O3a, O3b, O3c1, O3c2a, O3c2b, O3c2c,
+O3d and O4 done, the last on 2026-12-04 (save version 60, game 0.60.0): step O3c was split
 into O3c1 and O3c2, and O3c2 into O3c2a, O3c2b and O3c2c (see their notes). Task N
 came first and took versions of its own, and other work has taken more since: the
 next step that changes saved state takes 61. Steps that change
@@ -513,7 +513,13 @@ its stops).
 - Tests: all pass. Check: build, ctest, new fixture; seed 7 log
   byte-identical, the save loses five keys per robot.
 
-### - [ ] O4. Elevators (new module `elevators`)
+### - [x] O4. Elevators (new module `elevators`)
+
+- Done 2026-12-04, no save change, nothing calls it yet. Module `elevators` is 9.8k tokens.
+  Deviation: `Release` and `Rebuild` also take the building's floor count (`Rebuild` the
+  `City`) and the rules, since a step does not record its cycle and it is derived from
+  the step's end; a pass is keyed `(building, car, cycle, up)` and holds a mask of taken
+  places per floor interval. A car arrives at floor 0 at minute 0 of its first cycle.
 
 - Module: elevators (new: `sim/include/mechapunk/sim/Elevators.hpp`,
   `sim/src/Elevators.cpp`, `tests/ElevatorTests.cpp`). Depends on: O1. Save
