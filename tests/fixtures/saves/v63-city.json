@@ -1,7 +1,7 @@
 {
    "format": "mechapunk-save",
-   "version": 62,
-   "gameVersion": "0.62.0",
+   "version": 63,
+   "gameVersion": "0.63.0",
    "world": {
       "tick": 28370,
       "seed": 33,
@@ -6799,7 +6799,10 @@
                         "forward": true
                      }
                   ]
-               ]
+               ],
+               "trains": 0,
+               "crowdedToday": 0,
+               "crowdedYesterday": 0
             },
             {
                "stations": [
@@ -6923,7 +6926,10 @@
                         "forward": false
                      }
                   ]
-               ]
+               ],
+               "trains": 0,
+               "crowdedToday": 0,
+               "crowdedYesterday": 0
             },
             {
                "stations": [
@@ -7047,7 +7053,10 @@
                         "forward": true
                      }
                   ]
-               ]
+               ],
+               "trains": 0,
+               "crowdedToday": 0,
+               "crowdedYesterday": 0
             },
             {
                "stations": [
@@ -7171,7 +7180,10 @@
                         "forward": false
                      }
                   ]
-               ]
+               ],
+               "trains": 0,
+               "crowdedToday": 0,
+               "crowdedYesterday": 0
             }
          ]
       },
@@ -24571,6 +24583,8 @@
             "seatsPerCar": 16,
             "standingPerCar": 24,
             "maxRunsWaited": 6,
+            "crowdedPerTrain": 20,
+            "trainCost": 3000,
             "stationCost": 2000,
             "trackCostPerBlock": 500
          },

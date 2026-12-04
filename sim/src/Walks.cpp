@@ -259,6 +259,7 @@ std::vector<RouteStep> World::PlanRoute(const Robot& robot, EntityId fromRoomId,
             // Full: the robot lets this train go and takes the next of the
             // line. The legs after it are asked again from that minute.
             ++state_.today.leftOnPlatform;
+            ++state_.city.lines.at(ride.line).crowdedToday;
             if (waited + 1 > static_cast<std::uint32_t>(metroSettings.maxRunsWaited)) {
                 giveUp = true;
                 break;

@@ -7,9 +7,9 @@ current version is kept.
 
 | File            | Version | How it was made                                                           |
 | --------------- | ------- | ------------------------------------------------------------------------- |
-| `v62-city.json` | 62      | `mechapunk-sim --seed 33 --robots 100 --minutes 28370 --save v62-city.json` (game 0.62.0) |
+| `v63-city.json` | 63      | `mechapunk-sim --seed 33 --robots 100 --minutes 28370 --save v63-city.json` (game 0.63.0) |
 
-`v62-city.json` stops on the third Saturday (Day 20, 16:50) in a town of 100
+`v63-city.json` stops on the third Saturday (Day 20, 16:50) in a town of 100
 robots, with every system of the game running: City Hall collecting taxes,
 venues with prices and rents moved, apartment classes, police and metro
 staff, gangs, a chronicle that names accounts, the city's free plots and
@@ -48,7 +48,7 @@ of the metro any more: the five fields `rideFrom`, `rideVia`, `rideTo`,
 say which line, which run of that line's service day and which two stops it
 rides, with the first `Wait` step of the route naming the minute it stepped
 onto its boarding platform (task O, step O3d), so this fixture's JSON has no
-`rideFrom` key in it. From version 62 the settings also have the metro's `seatsPerCar`, `standingPerCar` and `maxRunsWaited` and the day's counters `leftOnPlatform` (task O, step O8): a ride step names the car and the place it holds and the doors it uses, and a robot that found a train full waited for the next run. From version 61 the settings have a `nav` group (task O, step O5): the elevators' sweep, the stairs' pace and the seconds a robot spends indoors between a room and its core; a route may hold `elevator` steps naming a building, a car and a place, and its indoor steps take those seconds. Two robots are walking at this minute, so the fixture
+`rideFrom` key in it. From version 63 every metro line also saves how many trains run it (0: as many as the headway rule gives), the robots full trains left on its platforms today and yesterday, and the settings `crowdedPerTrain` and `trainCost` (task O, step O10). From version 62 the settings also have the metro's `seatsPerCar`, `standingPerCar` and `maxRunsWaited` and the day's counters `leftOnPlatform` (task O, step O8): a ride step names the car and the place it holds and the doors it uses, and a robot that found a train full waited for the next run. From version 61 the settings have a `nav` group (task O, step O5): the elevators' sweep, the stairs' pace and the seconds a robot spends indoors between a room and its core; a route may hold `elevator` steps naming a building, a car and a place, and its indoor steps take those seconds. Two robots are walking at this minute, so the fixture
 has routes to read and write - a hundred-robot town walks more than it rides,
 and neither of them is on a train at the minute it was written - and the
 guideway those steps would name a ride at is the saved one above.

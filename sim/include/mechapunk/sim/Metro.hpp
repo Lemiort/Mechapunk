@@ -34,6 +34,9 @@ inline constexpr double kDoorMinutes = 0.05;       // Doors sliding open or shut
 inline constexpr double kTargetHeadwayMinutes = 4.0;
 inline constexpr std::uint32_t kServiceStartMinute = 5 * 60;
 inline constexpr std::uint32_t kServiceEndMinute = 25 * 60;
+// The minute of day the Metro Authority changes a line's trains: after service
+// ends (01:00) and before the depot runs begin (04:58).
+inline constexpr std::uint32_t kTrainReviewMinute = 3 * 60;
 // A driver's walk between its crew room and its line's first platform. The
 // crew's shifts (Venues.cpp) overlap by enough for this and a round trip, so
 // a driver going off hands its train to the next shift's at that platform.

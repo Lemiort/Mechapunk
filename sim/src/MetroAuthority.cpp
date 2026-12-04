@@ -22,6 +22,55 @@
 
 namespace mechapunk::sim {
 
+void World::ReviewTrains() {
+    Organization* hall = MutableOrganization(cityHall_);
+    const std::vector<MetroLine>& lines = metro_.Lines();
+    if (hall == nullptr || lines.empty()) {
+        return;
+    }
+    const MetroSettings& settings = state_.settings.metro;
+    bool changed = false;
+    for (std::size_t index = 0; index < lines.size() && index < state_.city.lines.size(); ++index) {
+        TransitLine& line = state_.city.lines[index];
+        const std::uint32_t trains = lines[index].trains;
+        const bool crowded = static_cast<std::int64_t>(line.crowdedYesterday) >
+                             settings.crowdedPerTrain * static_cast<std::int64_t>(trains);
+        // The headway the extra train leaves, at least 1.5 minutes.
+        const bool room = lines[index].roundTripMinutes / static_cast<double>(trains + 1) > 1.5;
+        if (!crowded || !room || hall->credits < settings.trainCost) {
+            continue;
+        }
+        // City Hall pays the supply market, as it does for stations.
+        hall->credits -= settings.trainCost;
+        hall->today.supplies += settings.trainCost;
+        state_.economy.supplyMarket += settings.trainCost;
+        state_.today.supplies += settings.trainCost;
+        state_.today.publicSpending += settings.trainCost;
+        line.trains = trains + 1;
+        line.crowdedYesterday = 0;
+        // A siding for the new train, and a place in the crew room for its driver.
+        if (line.depot.IsValid()) {
+            TakeUpDepotTrack(state_.city, static_cast<std::uint32_t>(index));
+            LayDepotTrack(state_.city, static_cast<std::uint32_t>(index));
+            for (Building& building : state_.city.buildings) {
+                if (building.id != line.depot) {
+                    continue;
+                }
+                for (Room& room : building.rooms) {
+                    if (room.kind == RoomKind::CrewRoom) {
+                        room.capacity = std::max<std::uint32_t>(2, line.trains);
+                    }
+                }
+            }
+        }
+        changed = true;
+    }
+    if (changed) {
+        RefreshTransit();
+        rooms_ = RoomIndex(state_.city);
+    }
+}
+
 void World::ReviewMetroAuthority() {
     const std::vector<MetroLine>& lines = metro_.Lines();
     if (lines.empty() || (state_.settings.metro.minBuildings == 0 && state_.settings.city.plannedMetro == 0)) {

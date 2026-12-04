@@ -140,6 +140,13 @@ struct TransitLine {
     // round the curve onto the up track and along it. Empty while the line
     // has no depot track (no depot yet, or one its spur cannot reach).
     std::vector<std::vector<TrackMove>> fromDepot;
+    // How many trains run the line; 0 means as many as the headway rule gives
+    // (task O, step O10: the Metro Authority adds one to a crowded line at 03:00,
+    // when no train runs). Robots left on the line's platforms by full trains
+    // today and yesterday: yesterday's decide the night's review.
+    std::uint32_t trains{};
+    std::uint32_t crowdedToday{};
+    std::uint32_t crowdedYesterday{};
 
     bool operator==(const TransitLine&) const = default;
 };

@@ -286,6 +286,10 @@ void World::SettleEconomy() {
         organization.today = {};
     }
     state_.today = {};
+    for (TransitLine& line : state_.city.lines) {
+        line.crowdedYesterday = line.crowdedToday;
+        line.crowdedToday = 0;
+    }
     // A run of the day before yesterday has ended, and so have its riders.
     trains_.Forget(static_cast<std::int64_t>(state_.tick / kMinutesPerDay) - 1);
 }

@@ -146,6 +146,11 @@ void World::Step() {
         ReviewMetroAuthority();
         ReviewConstruction();
     }
+    // Service has ended and the depot runs have not begun: the one time a
+    // line may change its trains without moving a run under a rider.
+    if (MinuteOfDay(state_.tick) == kTrainReviewMinute) {
+        ReviewTrains();
+    }
     // Robots act in id order, so random draws happen in a fixed order.
     for (Robot& robot : state_.robots) {
         if (robot.nextActionAt <= state_.tick) {

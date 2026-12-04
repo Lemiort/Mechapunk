@@ -676,6 +676,13 @@ struct MetroSettings {
     std::int64_t standingPerCar{24};
     std::int64_t maxRunsWaited{6};
 
+    // A line whose platforms left robots behind by full trains more than this
+    // many times a train in a day gets one more train that night, while its
+    // headway stays above 1.5 minutes, and City Hall pays the supply market
+    // this much for it.
+    std::int64_t crowdedPerTrain{20};
+    std::int64_t trainCost{3000};
+
     // Credits City Hall pays the supply market for each station it opens.
     std::int64_t stationCost{2000};
 

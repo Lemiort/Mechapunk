@@ -1,10 +1,10 @@
 # Task O: routes (robots plan and book every step of a trip)
 
 Status: planned on 2026-11-29; O0, O1, O2, O3a, O3b, O3c1, O3c2a, O3c2b, O3c2c,
-O3d, O4, O5, O7 and O8 done, the last on 2026-12-04 (save version 62, game 0.62.0): step O3c was split
+O3d, O4, O5, O7, O8 and O10 done, the last on 2026-12-04 (save version 63, game 0.63.0): step O3c was split
 into O3c1 and O3c2, and O3c2 into O3c2a, O3c2b and O3c2c (see their notes). Task N
 came first and took versions of its own, and other work has taken more since: the
-next step that changes saved state takes 63. Steps that change
+next step that changes saved state takes 64. Steps that change
 saved state take the next free save version and raise
 `kOldestSupportedSaveVersion` with it (no migrations). Two steps with a save
 change never run at the same time. Settings follow the guide's recipe.
@@ -759,7 +759,25 @@ its stops).
 - Tests: `layout_tests` continuity across Wait, Ride and StationStairs.
 - Check: build, ctest. Not seen in the game.
 
-### - [ ] O10. Crowded lines get more trains (metro-authority)
+### - [x] O10. Crowded lines get more trains (metro-authority)
+
+- Done 2026-12-04, **changes results** (only in a city whose platforms crowd), save
+  version 63 and game 0.63.0 (`v63-city.json`). `TransitLine` saves `trains` (0:
+  the headway rule, read in `Timetable::BuildLine`), `crowdedToday` and
+  `crowdedYesterday` (rolled at midnight in `Settlement.cpp`; `PlanRoute` counts a
+  full leg against its line). `World::ReviewTrains` runs at 03:00
+  (`kTrainReviewMinute`): a line with more than `metro.crowdedPerTrain` (20) robots
+  left behind per train yesterday and a headway that stays above 1.5 minutes gets a
+  train, City Hall paying `metro.trainCost` (3000) to the supply market as it does
+  for stations; the siding is laid again, the crew room grows to the train count and
+  `RefreshTransit` rebuilds the metro. A robot already walking at 03:00 with a ride
+  planned on the next service day keeps its times but its run number may now be
+  another train's (the timetable's run numbering moves): nothing validates it
+  against times, and nobody is on a train then.
+- Tests: `MetroAuthority.ACrowdedLineGetsATrainAtThreeInTheMorning` (no change at
+  01:00, a train and a shorter headway after 03:00, the money adds up, the world
+  validates). 347 ctest tests pass with `ContextBudget`. No 40-day run (the step
+  asks only build, ctest and the fixture).
 
 - Module: metro-authority. Depends on: O8, N7c. **Changes results.** **Save
   change: yes** (`TransitLine::trains`, a setting pair).

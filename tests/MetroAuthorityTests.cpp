@@ -171,3 +171,42 @@ TEST(MetroAuthority, EachLineSavesItsOwnDepot) {
         EXPECT_FALSE(sim::World::FromState(std::move(broken)).has_value());
     }
 }
+
+// Step O10: a line whose platforms left robots behind all day gets one more
+// train at 03:00, when no train runs, paid for by City Hall.
+TEST(MetroAuthority, ACrowdedLineGetsATrainAtThreeInTheMorning) {
+    sim::World world = sim::World::Generate({.seed = 3, .robots = 1500});
+    world.RunFor((3 * sim::kMinutesPerDay) + 5);
+    sim::WorldState state = world.State();
+    const auto& lines = world.GetMetro().Lines();
+    ASSERT_FALSE(lines.empty());
+    std::size_t crowded = lines.size();
+    for (std::size_t line = 0; line < lines.size(); ++line) {
+        if (lines[line].roundTripMinutes / static_cast<double>(lines[line].trains + 1) > 1.5) {
+            crowded = line;
+            break;
+        }
+    }
+    ASSERT_LT(crowded, lines.size()) << "no line with room for another train";
+    const std::uint32_t trains = lines[crowded].trains;
+    const double headway = lines[crowded].headwayMinutes;
+    state.city.lines[crowded].crowdedYesterday = 100000;
+    auto next = sim::World::FromState(std::move(state));
+    ASSERT_TRUE(next.has_value());
+    std::int64_t hall = 0;
+    for (const sim::Organization& o : next->State().economy.organizations) {
+        if (o.kind == sim::OrganizationKind::Government) {
+            hall = o.credits;
+        }
+    }
+    ASSERT_GE(hall, 3000) << "City Hall cannot pay for a train in the test city";
+    // Two hours before 03:00, nothing has changed; an hour after it, a train.
+    next->RunFor(2 * 60);
+    EXPECT_EQ(next->GetMetro().Lines()[crowded].trains, trains);
+    next->RunFor(61 + 60);
+    EXPECT_EQ(next->GetMetro().Lines()[crowded].trains, trains + 1);
+    EXPECT_LT(next->GetMetro().Lines()[crowded].headwayMinutes, headway);
+    EXPECT_EQ(next->State().city.lines[crowded].trains, trains + 1);
+    EXPECT_TRUE(sim::ValidateEconomy(next->State()).has_value());
+    EXPECT_TRUE(sim::ValidateWorldState(next->State()));
+}

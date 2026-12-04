@@ -192,8 +192,10 @@ void Timetable::BuildLine(const Guideway& guideway, const TransitLine& saved) {
     }
     time += line.legs.back().minutes;  // Back to the first stop: a round trip.
     profile.roundTripMinutes = time;
-    profile.trains = std::max<std::uint32_t>(
-        1, static_cast<std::uint32_t>(std::ceil(time / kTargetHeadwayMinutes)));
+    profile.trains = saved.trains > 0
+                         ? saved.trains
+                         : std::max<std::uint32_t>(
+                               1, static_cast<std::uint32_t>(std::ceil(time / kTargetHeadwayMinutes)));
     profile.headwayMinutes = time / static_cast<double>(profile.trains);
 }
 
