@@ -21,6 +21,7 @@
 
 #include "BodyLists.hpp"
 #include "Links.hpp"
+#include "RouteLists.hpp"
 
 #include "mechapunk/sim/Careers.hpp"
 #include "mechapunk/sim/City.hpp"
@@ -272,6 +273,66 @@ void DrawPerformance(const RobotFrame& robot, const sim::SimSettings& settings) 
 
 // What the robot remembers, newest first. A memory of a robot still in the
 // city links to it, else a memory of a place links to the room.
+// The saved route as a table: its times, what each step is, and a link for each
+// building, room, line and station it names; the step under way is marked
+// (task O, step O11; the rows come from RouteLists.cpp).
+std::optional<InspectorRequest> DrawRoute(const RobotFrame& robot, const CityView& city,
+                                          double now) {
+    std::optional<InspectorRequest> result;
+    const std::vector<RouteRow> rows = RouteRows(robot, city.City(), now);
+    if (rows.empty() ||
+        !ImGui::TreeNode(std::format("Route ({} steps)##route", rows.size()).c_str())) {
+        return result;
+    }
+    const float height =
+        (std::min(static_cast<float>(rows.size()), 8.0F) + 1.0F) * ImGui::GetFrameHeightWithSpacing();
+    if (ImGui::BeginTable("route", 3, ImGuiTableFlags_RowBg | ImGuiTableFlags_ScrollY,
+                          ImVec2{0.0F, height})) {
+        ImGui::TableSetupScrollFreeze(0, 1);
+        ImGui::TableSetupColumn("Time", ImGuiTableColumnFlags_WidthFixed, 90.0F);
+        ImGui::TableSetupColumn("Step");
+        ImGui::TableSetupColumn("Names");
+        ImGui::TableHeadersRow();
+        for (std::size_t index = 0; index < rows.size(); ++index) {
+            const RouteRow& row = rows[index];
+            ImGui::PushID(static_cast<int>(index));
+            ImGui::TableNextRow();
+            if (row.current) {
+                ImGui::TableSetBgColor(ImGuiTableBgTarget_RowBg1,
+                                       ImGui::GetColorU32(ImGuiCol_HeaderActive));
+            }
+            ImGui::TableNextColumn();
+            ImGui::Text("%s", Clock(static_cast<sim::Tick>(row.starts)).c_str());
+            ImGui::TableNextColumn();
+            ImGui::TextUnformatted(row.text.c_str());
+            ImGui::TableNextColumn();
+            const auto follow = [&](std::optional<InspectorRequest> link) {
+                if (link) {
+                    result = link;
+                }
+                ImGui::SameLine();
+            };
+            if (row.building.IsValid()) {
+                follow(BuildingLink(city, row.building, ""));
+            }
+            if (row.room.IsValid()) {
+                follow(RoomLink(city, row.room, ""));
+            }
+            if (row.station) {
+                follow(StationLink(city, *row.station, ""));
+            }
+            if (row.line) {
+                follow(LineLink(*row.line, ""));
+            }
+            ImGui::NewLine();
+            ImGui::PopID();
+        }
+        ImGui::EndTable();
+    }
+    ImGui::TreePop();
+    return result;
+}
+
 std::optional<InspectorRequest> DrawMemories(const RobotSocial& social, const WorldFrame& frame,
                                              const CityView& city) {
     std::optional<InspectorRequest> result;
@@ -427,6 +488,7 @@ std::optional<InspectorRequest> DrawRobot(const RobotFrame& robot,
                 follow(LineLink(legs[index].line, index == 0 ? "by " : "then "));
             }
             follow(RoomLink(city, robot.destination, "to "));
+            follow(DrawRoute(robot, city, now));
             break;
         }
     }

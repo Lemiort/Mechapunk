@@ -130,6 +130,7 @@ MODULES = {
     "ui": ["app/main.cpp", "app/SimulationHost.hpp", "app/SimulationHost.cpp"],
     "startup": ["app/Startup.hpp", "app/Startup.cpp"],
     "body-lists": ["app/BodyLists.hpp", "app/BodyLists.cpp", "tests/BodyListsTests.cpp"],
+    "route-lists": ["app/RouteLists.hpp", "app/RouteLists.cpp", "tests/RouteListsTests.cpp"],
     "sockets": ["app/Sockets.hpp", "tests/SocketsTests.cpp"],
     "line-lists": ["app/LineLists.hpp", "app/LineLists.cpp", "tests/LineListsTests.cpp"],
     "organization-lists": ["app/OrganizationLists.hpp", "app/OrganizationLists.cpp",

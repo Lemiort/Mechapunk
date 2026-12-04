@@ -202,13 +202,13 @@ game:
 
 - Indoor walks avoid walls (checked by `layout_tests`) but can clip through
   furniture in some rooms, such as charging bays with no aisle.
-- Everyone takes the stairs; the elevator is decoration (task O, planned).
+- ~~Everyone takes the stairs~~ Done (task O): buildings of four floors or more have one or two booked elevator cars.
 - The fifth building at an intersection sits a block away, and its walk to
   the intersection cuts diagonally.
 - Shopping bags show only while walking straight out of the shop.
 - Not yet seen in the running game: bags, bar bottles, robots on the
   stairs.
-- Trains have no limit on riders (task O, planned), and lines only run
+- ~~Trains have no limit on riders~~ Done (task O: booked places, left-on-platform counts, crowded lines get a train). Lines only run
   straight along a row or a column of stations (task N, planned). Saves from before version 17 have no
   metro depots, so their trains never get drivers.
 - Robots never change jobs: a robot looks for work only while it has none,

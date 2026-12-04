@@ -1,7 +1,7 @@
 # Task O: routes (robots plan and book every step of a trip)
 
 Status: planned on 2026-11-29; O0, O1, O2, O3a, O3b, O3c1, O3c2a, O3c2b, O3c2c,
-O3d, O4, O5, O7, O8 and O10 done, the last on 2026-12-04 (save version 63, game 0.63.0): step O3c was split
+O3d, O4, O5, O6, O7, O8, O9, O10, O11 and O12 done (all of O), the last on 2026-12-04 (save version 63, game 0.63.0): step O3c was split
 into O3c1 and O3c2, and O3c2 into O3c2a, O3c2b and O3c2c (see their notes). Task N
 came first and took versions of its own, and other work has taken more since: the
 next step that changes saved state takes 64. Steps that change
@@ -827,7 +827,9 @@ its stops).
   rebuild (there is none on a train); the money adds up.
 - Check: build, ctest, new fixture.
 
-### - [ ] O11. The route on the robot page (new module `route-lists`, then robot-pages)
+### - [x] O11. The route on the robot page (new module `route-lists`, then robot-pages)
+
+- Done 2026-12-04, no save change. New module route-lists: `RouteRows(robot, city, now)` gives one `RouteRow` per saved step (words, times, the current step, and the building, room, line and station it names; two Waits in a row on one platform read as "left on the platform by a full train"). The robot page's walking section has a "Route" tree with a clipped table, each name a link, the current row highlighted. Not seen in the game.
 
 - Module: route-lists (new: `app/RouteLists.hpp`, `app/RouteLists.cpp`,
   `tests/RouteListsTests.cpp` in `mechapunk_layout`), then robot-pages. Depends
@@ -858,7 +860,7 @@ its stops).
 
 ## Done when
 
-- [ ] O0-O12 are ticked, every walk is a saved route of steps, elevators and
+- [x] O0-O12 are ticked, every walk is a saved route of steps, elevators and
       trains fill up, the view follows the steps, the robot page shows them,
       the two ROADMAP gaps ("Everyone takes the stairs", "Trains have no limit
       on riders") are struck, and the guide's table marks O done.

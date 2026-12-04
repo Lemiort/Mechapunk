@@ -59,6 +59,7 @@ gtest_discover_tests(sim_tests)
 add_executable(
     layout_tests
     BodyListsTests.cpp
+    RouteListsTests.cpp
     ChronicleListsTests.cpp
     FigureTests.cpp
     GangListsTests.cpp
