@@ -38,6 +38,7 @@
 #include "CityMetroInternal.hpp"
 #include "Interior.hpp"
 #include "SimulationHost.hpp"
+#include "mechapunk/sim/Boarding.hpp"
 #include "mechapunk/sim/City.hpp"
 #include "mechapunk/sim/Guideway.hpp"
 #include "mechapunk/sim/Ids.hpp"
@@ -127,6 +128,46 @@ constexpr float kAboardSideMeters = 0.7F;
     const float side = ((hash >> 16U) & 1U) != 0 ? kAboardSideMeters : -kAboardSideMeters;
     return car.position + (car.forward * (along * kS)) +
            (RightOf(car.forward) * (side * kS)) + vec3{0.0F, kCarFloorMeters * kS, 0.0F};
+}
+
+// ---------------------------------------------------------------------------
+// The booked place (task O, step O9): the simulation says which car of the
+// train, which place of it and which doors, so the view stands the robot where
+// the booking says rather than where a hash of its id says.
+
+// The view's car for the simulation's car number: car 0 is the one ahead in the
+// direction of travel, which `TrainPose::cars` lists last (kCarOffsets).
+[[nodiscard]] inline const CarPose& BookedCar(std::uint32_t car, const TrainPose& train) {
+    return train.cars.at(car == 0U ? 1U : 0U);
+}
+
+// A car's seats and standing places as the settings default them: the view reads
+// no settings (a changed `metro.seatsPerCar` moves the booked places, not the
+// drawn ones' spacing).
+inline constexpr std::uint32_t kDrawnSeats = 16;
+inline constexpr std::uint32_t kDrawnStanding = 24;
+
+// Where place `place` of a car is: its point in the car's coordinates (along the
+// train, ahead positive, and across it, right positive, in millimetres), on the
+// car's floor.
+[[nodiscard]] inline vec3 PlaceAboardAt(std::uint32_t place, const CarPose& car) {
+    const sim::PlacePoint point = sim::PlaceOf(place, kDrawnSeats, kDrawnStanding);
+    return car.position + (car.forward * (static_cast<float>(point.alongMm) * 0.001F * kS)) +
+           (RightOf(car.forward) * (static_cast<float>(point.acrossMm) * 0.001F * kS)) +
+           vec3{0.0F, kCarFloorMeters * kS, 0.0F};
+}
+
+// The outside and the inside of the car's door `door` (0 and 1 left, 2 and 3
+// right, behind first): kDoorAlongMm ahead of or behind the car's middle.
+[[nodiscard]] inline std::pair<vec3, vec3> DoorAt(const CarPose& car, std::uint32_t door) {
+    const vec3 right = RightOf(car.forward);
+    const float side = door < sim::kDoorsPerCarSide ? -1.0F : 1.0F;
+    const float along = (door % 2U == 0U ? -1.0F : 1.0F) *
+                        static_cast<float>(sim::kDoorAlongMm) * 0.001F * kS;
+    const vec3 floor{0.0F, kCarFloorMeters * kS, 0.0F};
+    const vec3 base = car.position + (car.forward * along);
+    return {base + (right * (side * kDoorOutsideMeters * kS)),
+            base + (right * (side * kDoorInsideMeters * kS)) + floor};
 }
 
 // The outside and the inside of the car's door on the side a point is on: the
@@ -310,6 +351,28 @@ inline bool StandsOn(const sim::City& city, std::uint32_t platform) {
     return platform < city.guideway.platforms.size();
 }
 
+// Where a robot waits for the door of the ride it is about to board to stop: on
+// the platform beside the car's door, the car's middle 6.8 m from the train's, 1 m
+// back from the platform's edge and spread a little by its id.
+[[nodiscard]] inline vec3 PlatformSpotFor(sim::EntityId robot, const sim::City& city,
+                                          const sim::RouteStep& ride) {
+    const PlatformFrame frame = PlatformFrameOf(city, PlatformOf(city, ride, true));
+    // The train runs along the platform's segment when its end ahead is the
+    // segment's forward end, and the other way when it is not.
+    const float direction = sim::AheadEndOfStop(city, ride.line, ride.fromStop) == 1U ? 1.0F : -1.0F;
+    const float carSign = ride.car == 0U ? 1.0F : -1.0F;
+    const float doorSign = ride.door % 2U == 0U ? -1.0F : 1.0F;
+    const std::uint64_t hash = robot.value * 2654435761ULL;
+    const float spreadAlong = ((static_cast<float>(hash & 0xFFU) / 255.0F) - 0.5F) * 1.2F;
+    const float spreadAcross = (static_cast<float>((hash >> 8U) & 0xFFU) / 255.0F) * 0.8F;
+    const float along =
+        (direction * ((carSign * (-kCarOffsets[0])) +
+                      (doorSign * static_cast<float>(sim::kDoorAlongMm) * 0.001F))) +
+        spreadAlong;
+    const float across = kPlatformInner + 1.0F + spreadAcross - kTrackOffset;
+    return frame.middle + (frame.along * (along * kS)) + (frame.out * (across * kS));
+}
+
 // The step's own points, from where it begins to where it ends: which floor's
 // core an indoor step reaches, which platform a station step climbs and which
 // car a ride boards all come out of the step's own fields.
@@ -398,8 +461,16 @@ void OwnPoints(std::vector<WalkPoint>& walk, const sim::City& city,
             break;
         }
         case sim::StepKind::Wait: {
-            // The place the robot waits on the platform for its train.
-            PushDeck(walk, PlatformSpot(robot.id, city, step.platform));
+            // The place the robot waits on the platform for its train: beside
+            // the door of the car it booked when that door stops (a route that
+            // books no ride keeps the old spot along the platform).
+            if (index + 1U < route.size() && route[index + 1U].kind == sim::StepKind::Ride &&
+                NamesStop(city, route[index + 1U]) &&
+                StandsOn(city, PlatformOf(city, route[index + 1U], true))) {
+                PushDeck(walk, PlatformSpotFor(robot.id, city, route[index + 1U]));
+            } else {
+                PushDeck(walk, PlatformSpot(robot.id, city, step.platform));
+            }
             break;
         }
         case sim::StepKind::Ride: {
@@ -411,16 +482,14 @@ void OwnPoints(std::vector<WalkPoint>& walk, const sim::City& city,
             // the point the step begins at is on - to its own place in the
             // car, and out by the doors on the side of the platform it leaves
             // at, down to that platform's stairs.
-            const vec3 boarding =
-                walk.empty() ? car.position : walk.back().position;
-            const auto [outside, inside] = DoorFor(car, boarding);
+            const auto [outside, inside] = DoorAt(car, step.door);
             PushDeck(walk, outside);
             PushDeck(walk, inside);
-            PushDeck(walk, PlaceAboard(robot.id, car));
+            PushDeck(walk, PlaceAboardAt(step.place, car));
             const Stairs alight =
                 StairsOf(city, PlatformOf(city, step, false),
                          AlightingEndOf(route, index));
-            const auto [leaveOutside, leaveInside] = DoorFor(car, alight.top);
+            const auto [leaveOutside, leaveInside] = DoorAt(car, step.alightDoor);
             PushDeck(walk, leaveInside);
             PushDeck(walk, leaveOutside);
             PushDeck(walk, alight.top);

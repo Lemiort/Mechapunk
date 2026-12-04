@@ -347,16 +347,20 @@ TEST(RouteWalks, EveryStepOfASavedRouteBeginsWhereTheStepBeforeEnds) {
                     break;
                 }
                 case sim::StepKind::Wait:
-                    if (step.platform < city.guideway.platforms.size()) {
-                        EXPECT_TRUE(stands(walk, route::PlatformSpot(frame.id, city, step.platform)))
+                    if (step.platform < city.guideway.platforms.size() &&
+                        index + 1U < steps.size() &&
+                        steps[index + 1U].kind == sim::StepKind::Ride &&
+                        route::NamesStop(city, steps[index + 1U]) &&
+                        route::StandsOn(city, route::PlatformOf(city, steps[index + 1U], true))) {
+                        EXPECT_TRUE(stands(walk, route::PlatformSpotFor(frame.id, city, steps[index + 1U])))
                             << "robot " << robot.id.value
-                            << " does not wait at its own place on the platform";
+                            << " does not wait beside its booked door on the platform";
                     }
                     break;
                 case sim::StepKind::Ride:
                     if (car.has_value() && step.line < city.lines.size() &&
                         step.toStop < city.lines.at(step.line).stops.size()) {
-                        EXPECT_TRUE(stands(walk, route::PlaceAboard(frame.id, *car)))
+                        EXPECT_TRUE(stands(walk, route::PlaceAboardAt(step.place, *car)))
                             << "robot " << robot.id.value << " step " << index
                             << " misses its place in the car";
                         // Out by the doors of the platform it leaves at, down
@@ -369,7 +373,7 @@ TEST(RouteWalks, EveryStepOfASavedRouteBeginsWhereTheStepBeforeEnds) {
                                 : -1.0F;
                         const auto stairs = route::StairsOf(
                             city, city.lines.at(step.line).stops.at(step.toStop).platform, end);
-                        EXPECT_TRUE(stands(walk, route::DoorFor(*car, stairs.top).second))
+                        EXPECT_TRUE(stands(walk, route::DoorAt(*car, step.alightDoor).second))
                             << "robot " << robot.id.value << " step " << index
                             << " does not step out by the alighting platform's doors";
                         EXPECT_NEAR(glm::distance(walk.back().position, stairs.top), 0.0F, 1e-4F)

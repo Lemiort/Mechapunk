@@ -107,7 +107,7 @@ std::optional<CityView::Placement> CityView::FollowRoute(const RobotFrame& robot
                 TrainPoseOf(metro_.TrainAt(step.line,
                                           metro_.TrainOfRun(step.line, step.run),
                                           renderTick));
-            car = route_detail::RiderCar(robot.id, pose);
+            car = route_detail::BookedCar(step.car, pose);
         }
     }
     walk_ = route_detail::StepPoints(city_, steps, robot,

@@ -771,7 +771,9 @@ its stops).
 - Check: build, ctest, new fixture, the 40-day run: rides, robots left on
   platforms, late arrivals in the note.
 
-### - [ ] O9. The view boards by the right door (view-routes)
+### - [x] O9. The view boards by the right door (view-routes)
+
+- Done 2026-12-04, no save change. `route_detail::BookedCar`, `PlaceAboardAt`, `DoorAt` and `PlatformSpotFor` stand the robot where the booking says: the step's car (car 0 is the train's leading car), its place (`sim::PlaceOf` at the default seats and standing places) and its boarding and alighting doors; the Wait step stands beside the door's car on the platform. `RiderCar`, `PlaceAboard` and `DoorFor` stay for the drivers and old callers. The whole-city test reads the booked places. Not seen in the game.
 
 - Module: view-routes. Depends on: O8. Save change: no.
 - Open: `app/CityRoutes.cpp`, `app/CityMetro.cpp` (`PlaceAboard`, `DoorFor`,
