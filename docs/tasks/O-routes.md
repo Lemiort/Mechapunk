@@ -642,7 +642,24 @@ its stops).
   is today's stair part of `WayOut` from floor 3.
 - Check: build, ctest.
 
-### - [ ] O6b. The view rides the elevator (view-routes)
+### - [x] O6b. The view rides the elevator (view-routes)
+
+- Done 2026-12-04, no save change. `RouteWalks` gained `elevators` (one
+  `ElevatorWalk` per Elevator step: its car's doors and a place inside the shaft at
+  both floors, in world points; `CityView::FollowRoute` builds them from
+  `ElevatorDoor` and `ToWorld`). The Elevator step walks to the doors (and in from
+  the pavement through the lobby from the ground floor), into the shaft, up or down it
+  and out (and out through the lobby to the street when it ends on the ground floor);
+  Indoors steps end at, and begin from, the landing of an Elevator step's floor as of a
+  Stairs step's. The robot stands at the doors until
+  `sim::BoardingMinute` (the step's end less the ride, which is what `PassAt` gives), and
+  only then rides the shaft over the rest of the step. `sim::CarFloorAt` gives a car's
+  place at any minute; `SubmitInterior` draws each car as a box in its shaft at that
+  height when the open floor is within a floor of it, and the shafts are now glass so the
+  car shows. Deviation: the view has no settings, so it reads the elevator rules at their
+  defaults (a changed `nav` setting moves the real sweep but not the drawn one). Tests:
+  `RouteWalks.AnElevatorStepWalksThroughItsShaft` (hand-made route; the old whole-city
+  test supplies no shafts, so its Elevator steps add no points). Not seen in the game.
 
 - Module: view-routes. Depends on: O5, O6a. Save change: no.
 - Open: `app/CityRoutes.cpp`, `app/Interior.hpp`, `sim/include/mechapunk/sim/Elevators.hpp`.

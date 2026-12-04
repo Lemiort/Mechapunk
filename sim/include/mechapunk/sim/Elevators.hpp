@@ -55,6 +55,17 @@ struct ElevatorRules {
                             std::uint32_t floor, bool goingUp, double after,
                             const ElevatorRules& rules) noexcept;
 
+// The minute an Elevator step's doors close at its first floor: the step ends
+// when the car reaches the last, after riding every floor between. A robot waits
+// at the car's doors until then.
+[[nodiscard]] double BoardingMinute(const RouteStep& step,
+                                    const ElevatorRules& rules) noexcept;
+
+// Where a car is at `time`, in floors above the ground floor (fractional while
+// it moves): the sweep the bookings follow, for the view to draw.
+[[nodiscard]] double CarFloorAt(std::uint32_t floors, std::uint32_t car, double time,
+                                const ElevatorRules& rules) noexcept;
+
 // What a booking gives: the car and its place, the minute the doors close at
 // the floor the robot gets in at, and the minute the car arrives at the floor
 // it gets out at.

@@ -309,15 +309,18 @@ inline void Core(FloorPlan& plan) {
     if (plan.elevatorCars == 1) {
         plan.boxes.push_back({.minimum = {-12.4F, 0.0F, -5.2F},
                               .maximum = {-8.6F, kWallHeightMeters, -1.75F},
-                              .color = kShaft});
+                              .color = kShaft,
+                              .glass = true});
         Place(plan, PropKind::ElevatorDoors, {-10.5F, 0.0F, -1.7F}, {0.0F, 1.0F});
     } else if (plan.elevatorCars >= 2) {
         plan.boxes.push_back({.minimum = {-12.4F, 0.0F, -5.2F},
                               .maximum = {-10.5F, kWallHeightMeters, -1.75F},
-                              .color = kShaft});
+                              .color = kShaft,
+                              .glass = true});
         plan.boxes.push_back({.minimum = {-10.5F, 0.0F, -5.2F},
                               .maximum = {-8.6F, kWallHeightMeters, -1.75F},
-                              .color = kShaft});
+                              .color = kShaft,
+                              .glass = true});
         Place(plan, PropKind::ElevatorDoors, {-11.45F, 0.0F, -1.7F}, {0.0F, 1.0F});
         Place(plan, PropKind::ElevatorDoors, {-9.55F, 0.0F, -1.7F}, {0.0F, 1.0F});
     }

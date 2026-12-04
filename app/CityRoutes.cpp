@@ -18,6 +18,8 @@
 
 #include "CityView.hpp"
 #include "RouteWalks.hpp"
+#include "Interior.hpp"
+#include "mechapunk/sim/Elevators.hpp"
 #include "mechapunk/sim/Metro.hpp"
 #include "mechapunk/sim/Route.hpp"
 
@@ -63,6 +65,38 @@ std::optional<CityView::Placement> CityView::FollowRoute(const RobotFrame& robot
             streets.push_back(NodesBetween(step.fromNode, step.toNode));
         }
     }
+    // The shaft points of every Elevator step: the doors of the car it books on
+    // both floors and the place inside, as floor-plan points of the building.
+    std::vector<route_detail::ElevatorWalk> elevators;
+    for (const sim::RouteStep& step : steps) {
+        if (step.kind != sim::StepKind::Elevator) {
+            continue;
+        }
+        route_detail::ElevatorWalk walk;
+        const sim::Building* building = city_.FindBuilding(step.building);
+        const auto shape = shapes_.find(step.building.value);
+        if (building != nullptr && shape != shapes_.end()) {
+            const std::uint32_t cars = sim::CarsOf(building->floors, sim::ElevatorRules{});
+            const auto point = [&](std::uint32_t floor, float z) {
+                NavPoint front = ElevatorDoor(cars, std::min(step.car, cars - 1U), floor);
+                front.position.z = z;
+                return WalkPoint{.position = ToWorld(shape->second, floor, front.position),
+                                 .spread = 0.0F,
+                                 .building = building->id,
+                                 .floor = floor};
+            };
+            // The doors stand at z -1.7 in the core; the car is 1.0 m in front
+            // of them and 0.9 m inside.
+            constexpr float kFront = -1.0F;
+            constexpr float kInside = -2.6F;
+            walk = {.valid = cars > 0U,
+                    .doorFrom = point(step.fromFloor, kFront),
+                    .insideFrom = point(step.fromFloor, kInside),
+                    .insideTo = point(step.toFloor, kInside),
+                    .doorTo = point(step.toFloor, kFront)};
+        }
+        elevators.push_back(walk);
+    }
     // The car of the ride the robot is on: the last ride of the route whose
     // start this minute has reached, posed as the view draws its train.
     std::optional<CarPose> car;
@@ -80,10 +114,35 @@ std::optional<CityView::Placement> CityView::FollowRoute(const RobotFrame& robot
                                      route_detail::RouteWalks{.outWay = outWay,
                                                              .inWay = inWay,
                                                              .streets = streets,
-                                                             .car = car},
+                                                             .car = car,
+                                                             .elevators = elevators},
                                      static_cast<std::size_t>(current - steps.data()));
     if (walk_.empty()) {
         return std::nullopt;
+    }
+    if (current->kind == sim::StepKind::Elevator) {
+        // At the car's doors until they close, then up or down the shaft.
+        std::size_t ordinal = 0;
+        for (const sim::RouteStep* step = steps.data(); step != current; ++step) {
+            ordinal += step->kind == sim::StepKind::Elevator ? 1U : 0U;
+        }
+        if (ordinal < elevators.size() && elevators[ordinal].valid) {
+            const double boards = std::clamp(
+                sim::BoardingMinute(*current, sim::ElevatorRules{}), current->starts,
+                current->ends);
+            const glm::vec3 door = elevators[ordinal].doorFrom.position;
+            std::size_t at = 0;
+            while (at + 1 < walk_.size() && glm::distance(walk_[at].position, door) > 1e-3F) {
+                ++at;
+            }
+            if (renderTick < boards) {
+                walk_.resize(at + 1);
+                return FollowWalk(robot, current->starts,
+                                  std::min(boards, current->starts + 0.5), renderTick, false);
+            }
+            walk_.erase(walk_.begin(), walk_.begin() + static_cast<std::ptrdiff_t>(at));
+            return FollowWalk(robot, boards, current->ends, renderTick, false);
+        }
     }
     auto placed = FollowWalk(robot, current->starts, current->ends, renderTick,
                              current->kind == sim::StepKind::Ride);

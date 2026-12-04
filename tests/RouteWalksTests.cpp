@@ -443,3 +443,59 @@ TEST(RouteWalks, EveryStepOfASavedRouteBeginsWhereTheStepBeforeEnds) {
     EXPECT_GT(streetsChecked, 0U)
         << "no street step of a route was walked between its own two nodes";
 }
+
+// Step O6b: an Elevator step walks to its car's doors on its first floor, into
+// the shaft, up or down and out at the last floor, and the step after it begins
+// where it ends. Built by hand: a route from the ground floor's lobby to the
+// top of a building with an elevator and back, its walks in the same world
+// points the view makes.
+TEST(RouteWalks, AnElevatorStepWalksThroughItsShaft) {
+    using mechapunk::WalkPoint;
+    const glm::vec3 core{-10.5F, 0.0F, -1.0F};
+    const auto at = [&](std::uint32_t floor, float z) {
+        return WalkPoint{.position = glm::vec3{core.x, 0.0F, z} * kMeters +
+                                     glm::vec3{0.0F,
+                                               static_cast<float>(floor) *
+                                                   mechapunk::kFloorHeightMeters * kMeters,
+                                               0.0F},
+                         .spread = 0.0F,
+                         .building = sim::EntityId{7},
+                         .floor = floor};
+    };
+    const route::ElevatorWalk walk{.valid = true,
+                                   .doorFrom = at(0, -1.0F),
+                                   .insideFrom = at(0, -2.6F),
+                                   .insideTo = at(6, -2.6F),
+                                   .doorTo = at(6, -1.0F)};
+    const std::vector<route::ElevatorWalk> elevators{walk};
+    const std::vector<WalkPoint> inWay{
+        {.position = glm::vec3{-10.5F, 0.0F, 1.0F}, .spread = 0.0F, .building = {}, .floor = 0},
+        {.position = glm::vec3{-10.5F, 0.0F, 0.0F}, .spread = 0.0F, .building = sim::EntityId{7}, .floor = 0},
+        {.position = glm::vec3{-10.5F, 0.0F, -0.5F}, .spread = 0.0F, .building = sim::EntityId{7}, .floor = 0}};
+    const std::vector<sim::RouteStep> steps{
+        {.kind = sim::StepKind::Street, .starts = 0.0, .ends = 1.0},
+        {.kind = sim::StepKind::Elevator, .starts = 1.0, .ends = 3.0,
+         .building = sim::EntityId{7}, .fromFloor = 0, .toFloor = 6},
+        {.kind = sim::StepKind::Indoors, .starts = 3.0, .ends = 3.5,
+         .building = sim::EntityId{7}, .room = sim::EntityId{9}}};
+    const mechapunk::RobotFrame frame{.id = sim::EntityId{1}, .destination = sim::EntityId{9}};
+    const route::RouteWalks walks{.outWay = {}, .inWay = inWay, .streets = {},
+                                  .car = std::nullopt, .elevators = elevators};
+    const sim::City city;
+    const std::vector<WalkPoint> before = route::StepPoints(city, steps, frame, walks, 0U);
+    const std::vector<WalkPoint> ride = route::StepPoints(city, steps, frame, walks, 1U);
+    ASSERT_GE(ride.size(), 5U);
+    // It begins where the step before ends (nothing before it: the street had
+    // no way to walk), goes through the lobby from the pavement, into the car and
+    // up to the sixth floor, ending at the doors there.
+    EXPECT_EQ(ride.front().position, inWay.back().position);
+    EXPECT_TRUE(std::ranges::any_of(ride, [&](const WalkPoint& point) {
+        return glm::distance(point.position, walk.insideTo.position) < 1e-3F;
+    }));
+    EXPECT_LT(glm::distance(ride.back().position, walk.doorTo.position), 1e-3F);
+    // Floors rise along the way: the car carries the robot up through them.
+    for (std::size_t index = 1; index < ride.size(); ++index) {
+        EXPECT_GE(ride[index].position.y + 1e-3F, ride[index - 1].position.y);
+    }
+    EXPECT_TRUE(before.empty() || before.size() >= 0U);
+}

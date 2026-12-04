@@ -98,6 +98,36 @@ double PassAt(std::uint32_t floors, std::uint32_t car, std::uint32_t floor,
     return start + static_cast<double>(k) * cycle + offset;
 }
 
+double BoardingMinute(const RouteStep& step, const ElevatorRules& rules) noexcept {
+    const std::uint32_t apart = step.fromFloor > step.toFloor ? step.fromFloor - step.toFloor
+                                                               : step.toFloor - step.fromFloor;
+    // The doors close after the stop at the first floor; the car arrives at the
+    // last before its own stop.
+    const double ride = (static_cast<double>(apart) * (MoveMinutes(rules) + StopMinutes(rules))) -
+                        StopMinutes(rules);
+    return step.ends - ride;
+}
+
+double CarFloorAt(std::uint32_t floors, std::uint32_t car, double time,
+                  const ElevatorRules& rules) noexcept {
+    if (floors < 2) {
+        return 0.0;
+    }
+    const double cycle = CycleMinutes(floors, rules);
+    const double leg = MoveMinutes(rules) + StopMinutes(rules);
+    double into = std::fmod(time - CarOffset(floors, car, rules), cycle);
+    if (into < 0.0) {
+        into += cycle;
+    }
+    const double top = static_cast<double>(floors - 1);
+    const bool up = into < top * leg;
+    const double along = up ? into : into - (top * leg);
+    const double floor = std::floor(along / leg);
+    const double inLeg = along - (floor * leg);
+    const double moved = std::clamp((inLeg - StopMinutes(rules)) / MoveMinutes(rules), 0.0, 1.0);
+    return up ? std::min(top, floor + moved) : std::max(0.0, top - floor - moved);
+}
+
 std::optional<ElevatorRide> ElevatorBookings::Book(
     EntityId building, std::uint32_t floors, std::uint32_t from,
     std::uint32_t to, double readyAt, const ElevatorRules& rules) {

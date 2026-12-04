@@ -152,6 +152,18 @@ constexpr float kAboardSideMeters = 0.7F;
 // jump between its room, its stairs, its platform, its car and its door
 // (rule 4).
 
+// The points of one Elevator step in world points: in front of its car's doors
+// on the floor it gets in at, inside the shaft there, inside the shaft at the
+// floor it gets out at, and in front of the doors there. `valid` is false for
+// a building the view has no shape for.
+struct ElevatorWalk {
+    bool valid{false};
+    WalkPoint doorFrom{};
+    WalkPoint insideFrom{};
+    WalkPoint insideTo{};
+    WalkPoint doorTo{};
+};
+
 // What one robot's trip needs, as plain data.
 struct RouteWalks {
     // The way out of the room the robot left, and out of the room it is going
@@ -172,6 +184,9 @@ struct RouteWalks {
     // The car of the train the route's ride the robot is on books, posed at
     // this frame; nothing while no ride of the route is under way.
     std::optional<CarPose> car{};
+    // For every Elevator step of the route, in the route's order of them: the
+    // points of its car's doors and of its place in the shaft, at both floors.
+    std::span<const ElevatorWalk> elevators;
 };
 
 // The points of the step at `index` of `route`: the step's own points, begun
@@ -309,14 +324,16 @@ void OwnPoints(std::vector<WalkPoint>& walk, const sim::City& city,
             if (step.room == robot.destination) {
                 // Back in: from that floor's landing down the way to its spot.
                 const std::uint32_t floor =
-                    index > 0U && route[index - 1U].kind == sim::StepKind::Stairs
+                    index > 0U && (route[index - 1U].kind == sim::StepKind::Stairs ||
+                                   route[index - 1U].kind == sim::StepKind::Elevator)
                         ? route[index - 1U].toFloor
                         : 0U;
                 PushWay(walk, walks.inWay, LandingOf(walks.inWay, floor), 0U, true);
             } else {
                 const std::uint32_t floor =
                     index + 1U < route.size() &&
-                    route[index + 1U].kind == sim::StepKind::Stairs
+                    (route[index + 1U].kind == sim::StepKind::Stairs ||
+                     route[index + 1U].kind == sim::StepKind::Elevator)
                         ? route[index + 1U].fromFloor
                         : 0U;
                 PushWay(walk, walks.outWay, 0U, LandingOf(walks.outWay, floor), false);
@@ -429,10 +446,37 @@ void OwnPoints(std::vector<WalkPoint>& walk, const sim::City& city,
             }
             break;
         }
-        case sim::StepKind::Elevator:
-            // An elevator car has no steps of its own until step O4 gives
-            // buildings cars; the robot stands where it already does.
+        case sim::StepKind::Elevator: {
+            // To the car's doors on the floor it gets in at, into the shaft,
+            // up or down it, and out at the other floor: in from the pavement
+            // through the lobby when it starts on the ground floor, and out to
+            // the pavement through it when it ends there.
+            std::size_t ordinal = 0U;
+            for (std::size_t point = 0U; point < index; ++point) {
+                if (route[point].kind == sim::StepKind::Elevator) {
+                    ++ordinal;
+                }
+            }
+            if (ordinal >= walks.elevators.size() || !walks.elevators[ordinal].valid) {
+                break;
+            }
+            const ElevatorWalk& car = walks.elevators[ordinal];
+            if (step.fromFloor < step.toFloor && step.fromFloor == 0U &&
+                walks.inWay.size() >= 2U) {
+                PushWay(walk, walks.inWay, walks.inWay.size() - 2U,
+                        walks.inWay.size() - 1U, true);
+            }
+            PushPoint(walk, car.doorFrom);
+            PushPoint(walk, car.insideFrom);
+            PushPoint(walk, car.insideTo);
+            PushPoint(walk, car.doorTo);
+            if (step.fromFloor > step.toFloor && step.toFloor == 0U &&
+                walks.outWay.size() >= 2U) {
+                PushWay(walk, walks.outWay, walks.outWay.size() - 2U,
+                        walks.outWay.size() - 1U, false);
+            }
             break;
+        }
         default:
             break;
     }

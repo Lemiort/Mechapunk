@@ -21,6 +21,7 @@
 #include <glm/ext/matrix_transform.hpp>
 #include <glm/geometric.hpp>
 #include <glm/trigonometric.hpp>
+#include "mechapunk/sim/Elevators.hpp"
 #include "mechapunk/sim/GameTime.hpp"
 #include "mechapunk/sim/Random.hpp"
 #include "mechapunk/sim/Venues.hpp"
@@ -173,6 +174,23 @@ void CityView::SubmitInterior(RenderQueue& queue, const WorldFrame& frame,
     for (const WallBox& box : plan.boxes) {
         const auto [minimum, maximum] = worldBox(box.minimum, box.maximum);
         SubmitBox(queue, minimum, maximum, box.color, box.glass);
+    }
+    // The elevator cars in their glass shafts, each where its sweep has it at
+    // this minute (the simulation's own formula, so a robot riding one stands
+    // in the car it is drawn in).
+    for (std::uint32_t car = 0; car < plan.elevatorCars; ++car) {
+        const double floor =
+            sim::CarFloorAt(shape.floors, car, renderTick, sim::ElevatorRules{});
+        const float lift = static_cast<float>(floor - static_cast<double>(current)) *
+                           kFloorHeightMeters;
+        if (lift < -kFloorHeightMeters || lift > kFloorHeightMeters) {
+            continue;
+        }
+        const float middle = plan.elevatorCars == 1 ? -10.5F : (car == 0 ? -11.45F : -9.55F);
+        const float half = plan.elevatorCars == 1 ? 0.9F : 0.7F;
+        const auto [minimum, maximum] =
+            worldBox({middle - half, lift, -4.9F}, {middle + half, lift + 2.4F, -2.3F});
+        SubmitBox(queue, minimum, maximum, vec3{0.55F, 0.58F, 0.62F}, false);
     }
     for (const PlacedProp& prop : plan.props) {
         SubmitModel(queue, Prop(prop.kind), ToWorld(shape, current, prop.position),
