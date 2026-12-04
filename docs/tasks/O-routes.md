@@ -1,10 +1,10 @@
 # Task O: routes (robots plan and book every step of a trip)
 
 Status: planned on 2026-11-29; O0, O1, O2, O3a, O3b, O3c1, O3c2a, O3c2b, O3c2c,
-O3d and O4 done, the last on 2026-12-04 (save version 60, game 0.60.0): step O3c was split
+O3d, O4 and O5 done, the last on 2026-12-04 (save version 61, game 0.61.0): step O3c was split
 into O3c1 and O3c2, and O3c2 into O3c2a, O3c2b and O3c2c (see their notes). Task N
 came first and took versions of its own, and other work has taken more since: the
-next step that changes saved state takes 61. Steps that change
+next step that changes saved state takes 62. Steps that change
 saved state take the next free save version and raise
 `kOldestSupportedSaveVersion` with it (no migrations). Two steps with a save
 change never run at the same time. Settings follow the guide's recipe.
@@ -552,7 +552,36 @@ its stops).
 - Check: build, ctest, `ContextBudget` (module `elevators`: `City.hpp`,
   `Route.hpp`, `Elevators.hpp`, `Elevators.cpp`, `ElevatorTests.cpp`).
 
-### - [ ] O5. Robots take the stairs or the elevator (walks, settings)
+### - [x] O5. Robots take the stairs or the elevator (walks, settings)
+
+- Done 2026-12-04, **changes results**, save version 61 and game 0.61.0 with
+  `kOldestSupportedSaveVersion` raised (settings group `nav`; fixture
+  `v61-city.json` replaces v60's). `PlanRoute` now plans every floor change both
+  ways and books the elevator through `World::elevators_` (rebuilt in the
+  constructor, `ReleaseRoute` from `Scrap` and `Arrive`); the metro legs are asked
+  at the minute the robot reaches the platform, and a missing train (none left that
+  night) makes the route plan on foot. `StartWalk` takes its `nextActionAt`, fare,
+  event minutes and `metro` flag from the route.
+- Deviations: (1) `PlanRoute` and the route's `finish` never end a walk before
+  `PlanTrip`'s estimate (scaled for the legs): `Decide` times departures for the
+  estimate (a venue opens when the robot gets there, the rent is paid by then) and
+  a quicker route broke two `WorldTests`; a route longer than the estimate stays
+  longer. So an elevator ride only pays when it is quicker than the estimate's
+  rounded minutes. (2) `ReleaseRoute` takes the steps, not the robot. (3) Ground
+  floor venues have no indoor length (street door); every other room takes
+  `nav.indoorSeconds`. (4) The estimate counts a floor change as the faster of
+  stairs and (cycle / 2 cars) + the ride, in whole minutes (`FloorMinutes` in
+  `Transit.cpp`). (5) Tests: `PlanRouteCutsTodaysTrips` became
+  `PlanRouteCutsTrips` (arrival is no longer today's); new
+  `tests/NavigationTests.cpp` (tall floors by elevator, broken legs, no place booked
+  twice, saved-and-loaded world runs on identically); `ValidationRouteTests` look at
+  the city four times a day and shift later steps when they pull the indoor steps
+  out; `Banks.ATownFoundsABank...` takes seed 2 (with seed 1 the town's first bank
+  lost every owner - a robot with no heir - after the changed walking times).
+- 40-day run (seed 1, 10000 robots, 407 s): 55185 walks (6 min average), 37 late
+  (was 19), 6116 trips by metro (24464 cr fares), wages 1002993 at 106% (was
+  1024976 at 110%), money 5202384 (was 5162555).
+
 
 - Module: walks. Depends on: O3d, O4. **Changes results.** **Save change:
   yes** (a new settings group `nav`).

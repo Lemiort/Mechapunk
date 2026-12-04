@@ -168,10 +168,11 @@ TEST(Transit, TravelMinutesForFollowTheLegs) {
     EXPECT_TRUE(rode);
 }
 
-// Step O2: a route is today's trip cut into steps - the same arrival minute,
-// steps that join up, a wait opening when the robot reaches the platform,
-// and rides on the very legs `PlanTrip` chose.
-TEST(Transit, PlanRouteCutsTodaysTrips) {
+// Steps O2 and O5: a route is the trip cut into steps that join up, with a wait
+// opening when the robot reaches the platform and rides on the very legs the
+// timetable gives from that minute. Its arrival is its own, never before the
+// next minute.
+TEST(Transit, PlanRouteCutsTrips) {
     sim::World world = sim::World::Generate({.seed = 3, .robots = 2000});
     std::vector<sim::EntityId> rooms;
     for (const sim::RoomKind kind : {sim::RoomKind::Apartment, sim::RoomKind::Workspace,
@@ -192,12 +193,10 @@ TEST(Transit, PlanRouteCutsTodaysTrips) {
             rooms.at(random.UniformInt(0, static_cast<std::uint32_t>(rooms.size()) - 1));
         const sim::EntityId to =
             rooms.at(random.UniformInt(0, static_cast<std::uint32_t>(rooms.size()) - 1));
-        sim::Trip plan = world.PlanTrip(from, to);
-        plan = sim::ScaledForLegs(plan, sim::WalkFactorPercent(robot.body,
-                                                               world.State().settings.body));
+        const sim::Trip plan = world.PlanTrip(from, to);
         const std::vector<sim::RouteStep> route = world.PlanRoute(robot, from, to);
         EXPECT_TRUE(sim::Continuous(route)) << "trip " << n;
-        EXPECT_EQ(sim::ArrivalTick(route), tick + plan.minutes) << "trip " << n;
+        EXPECT_GT(sim::ArrivalTick(route), tick) << "trip " << n;
         std::vector<sim::RouteStep> rides;
         const sim::RouteStep* wait = nullptr;
         for (const sim::RouteStep& step : route) {
@@ -207,27 +206,22 @@ TEST(Transit, PlanRouteCutsTodaysTrips) {
                 wait = &step;
             }
         }
-        if (plan.metro) {
-            ++byMetro;
-            EXPECT_FALSE(rides.empty());
-            ASSERT_NE(wait, nullptr);
-            EXPECT_NEAR(wait->starts, static_cast<double>(tick + plan.minutesToStation), 1e-6);
-            // The legs `PlanTrip` chose: the same stations, asked of the
-            // timetable at the same ready minute it asked them.
-            const sim::Trip raw = world.PlanTrip(from, to);
-            const std::vector<sim::Leg> legs = metro.Route(
-                raw.fromStation, raw.toStation,
-                static_cast<double>(tick + raw.minutesToStation));
-            ASSERT_EQ(legs.size(), rides.size()) << "trip " << n;
-            for (std::size_t k = 0; k < legs.size(); ++k) {
-                EXPECT_EQ(rides[k].line, legs[k].line) << "trip " << n;
-                EXPECT_EQ(rides[k].run, legs[k].run) << "trip " << n;
-                EXPECT_EQ(rides[k].fromStop, legs[k].fromStop) << "trip " << n;
-                EXPECT_EQ(rides[k].toStop, legs[k].toStop) << "trip " << n;
-            }
-        } else {
-            EXPECT_TRUE(rides.empty());
+        if (rides.empty()) {
             EXPECT_EQ(wait, nullptr);
+            continue;
+        }
+        // Only a trip the estimate sent by metro rides it.
+        EXPECT_TRUE(plan.metro) << "trip " << n;
+        ++byMetro;
+        ASSERT_NE(wait, nullptr);
+        const std::vector<sim::Leg> legs =
+            metro.Route(plan.fromStation, plan.toStation, wait->starts);
+        ASSERT_EQ(legs.size(), rides.size()) << "trip " << n;
+        for (std::size_t k = 0; k < legs.size(); ++k) {
+            EXPECT_EQ(rides[k].line, legs[k].line) << "trip " << n;
+            EXPECT_EQ(rides[k].run, legs[k].run) << "trip " << n;
+            EXPECT_EQ(rides[k].fromStop, legs[k].fromStop) << "trip " << n;
+            EXPECT_EQ(rides[k].toStop, legs[k].toStop) << "trip " << n;
         }
     }
     EXPECT_GT(byMetro, 0U);

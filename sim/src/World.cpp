@@ -59,6 +59,7 @@ World::World(WorldState state)
       metro_(state_.city) {
     IndexEconomy();
     CountResidents();
+    elevators_.Rebuild(state_.robots, state_.city, RulesOf(state_.settings.nav));
     for (const Robot& robot : state_.robots) {
         if (robot.activity == RobotActivity::Visiting) {
             ++reserved_[robot.location.value];

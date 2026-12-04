@@ -20,6 +20,7 @@
 #include "mechapunk/sim/Settings.hpp"
 #include "mechapunk/sim/Ids.hpp"
 #include "mechapunk/sim/Economy.hpp"
+#include "mechapunk/sim/Elevators.hpp"
 #include "mechapunk/sim/GameTime.hpp"
 #include "mechapunk/sim/Ids.hpp"
 #include "mechapunk/sim/Metro.hpp"
@@ -335,12 +336,17 @@ public:
     // The same for this robot's legs; strict: broken legs give kCannotTravel.
     [[nodiscard]] std::uint32_t TravelMinutesFor(const Robot& robot, EntityId fromRoom,
                                                  EntityId toRoom, bool strict = true);
-    // Today's trip for this robot's legs, cut into route steps: indoors
-    // (lengthless for now), stairs and streets sharing the walking minutes,
-    // the station's stairs, the wait, and the rides on the very runs of the
-    // timetable `PlanTrip` chose. Books nothing (task O, step O2).
+    // The robot's trip as the steps it will take, booked: indoors, the
+    // stairs or a place in an elevator car (whichever arrives first), the
+    // streets, the station's stairs, the wait and the rides on the metro
+    // `PlanTrip` found worth taking. Its arrival is its own, which may be
+    // later than the estimate. The elevator places stay booked until
+    // `ReleaseRoute` gives them back (task O, step O5).
     [[nodiscard]] std::vector<RouteStep> PlanRoute(const Robot& robot, EntityId fromRoom,
                                                    EntityId toRoom, bool metroAllowed = true);
+
+    // Gives back the elevator places the route of `robot` holds.
+    void ReleaseRoute(const std::vector<RouteStep>& route);
 
     // Receives every event produced by later steps.
     void SetEventSink(EventSink sink) { sink_ = std::move(sink); }
@@ -576,6 +582,8 @@ private:
     RoutePlanner routes_;
     RoomIndex rooms_;
     Metro metro_;
+    // The places booked in the elevators: a cache of the saved routes.
+    ElevatorBookings elevators_;
     // Robots in or heading to each venue room, for capacity checks.
     std::unordered_map<std::uint64_t, std::uint32_t> reserved_;
     // Robots inside each venue room.

@@ -6,6 +6,7 @@
 #include <bit>
 #include <cmath>
 
+#include "mechapunk/sim/Settings.hpp"
 #include "mechapunk/sim/World.hpp"
 
 namespace mechapunk::sim {
@@ -63,6 +64,15 @@ std::uint64_t PlacesMask(std::uint32_t places) {
 }
 
 }  // anonymous namespace
+
+ElevatorRules RulesOf(const NavSettings& nav) noexcept {
+    return ElevatorRules{
+        .minFloors = static_cast<std::uint32_t>(nav.minElevatorFloors),
+        .floorsPerCar = static_cast<std::uint32_t>(nav.floorsPerElevator),
+        .places = static_cast<std::uint32_t>(nav.elevatorPlaces),
+        .floorsPerMinute = static_cast<std::uint32_t>(nav.elevatorFloorsPerMinute),
+        .stopSeconds = static_cast<std::uint32_t>(nav.elevatorStopSeconds)};
+}
 
 std::uint32_t CarsOf(std::uint32_t floors, const ElevatorRules& rules) noexcept {
     if (floors < rules.minFloors) {

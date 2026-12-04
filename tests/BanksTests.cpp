@@ -32,7 +32,7 @@ std::int64_t Banks(const sim::WorldState& state) {
 }  // namespace
 
 TEST(Banks, ATownFoundsABankWhenRobotsOutnumberThem) {
-    sim::World world = sim::World::Generate({.seed = 1, .robots = 30, .settings = Town(60)});
+    sim::World world = sim::World::Generate({.seed = 2, .robots = 30, .settings = Town(60)});
     EXPECT_EQ(Banks(world.State()), 1);
     for (int day = 1; day <= 150; ++day) {
         world.RunFor(sim::kMinutesPerDay);

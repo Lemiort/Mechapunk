@@ -1,9 +1,10 @@
-// A robot setting off: the trip it takes (walk or metro), the fare it pays,
-// the ride it books, and the counters and event that record it leaving its
-// room. Moved out of Behaviour.cpp to make room (task O, step O0); `Arrive`,
-// which ends the trip, stays with `Act` there. `PlanRoute` (step O2) cuts
-// the same trip into route steps for the robot to follow.
+// A robot setting off: the trip it takes (walk or metro), the fare it pays, the
+// route it books, and the counters and event that record it leaving its room.
+// Moved out of Behaviour.cpp to make room (task O, step O0); `Arrive`, which
+// ends the trip, stays with `Act` there. `PlanRoute` cuts the trip into route
+// steps for the robot to follow and books its places in elevator cars.
 #include <algorithm>
+#include <cmath>
 #include <cstdint>
 #include <stdexcept>
 
@@ -13,29 +14,7 @@
 namespace mechapunk::sim {
 
 namespace {
-constexpr std::uint32_t kWalkingMetersPerMinute = 75;
-constexpr std::uint32_t kFloorsPerMinute = 3;
-
-std::uint32_t WalkMinutes(std::uint32_t meters) {
-    return (meters + kWalkingMetersPerMinute - 1) / kWalkingMetersPerMinute;
-}
-
-std::uint32_t StairMinutes(std::uint32_t floors) {
-    return (floors + kFloorsPerMinute - 1) / kFloorsPerMinute;
-}
-
-// The part of a walk's minutes its stairs take, so a route can share the
-// minutes `PlanTrip` charges a walk between its stairs at 1/3 minute a floor
-// and its streets at 1/75 minute a metre. A walk that measures neither (the
-// minute `PlanTrip` charges even next door) has no stairs to pay.
-double StairShare(std::uint32_t minutes, std::uint32_t meters, std::uint32_t floors) {
-    const double street = static_cast<double>(meters) / kWalkingMetersPerMinute;
-    const double stairs = static_cast<double>(floors) / kFloorsPerMinute;
-    if (stairs + street == 0.0) {
-        return 0.0;
-    }
-    return static_cast<double>(minutes) * stairs / (stairs + street);
-}
+constexpr double kWalkingMetersPerMinute = 75.0;
 }  // namespace
 
 void World::StartWalk(Robot& robot, EntityId destination) {
@@ -47,14 +26,16 @@ void World::StartWalk(Robot& robot, EntityId destination) {
         trip = PlanTrip(robot.location, destination, false);
         metroAllowed = false;
     }
-    // The legs set the pace of the walking minutes (step L8).
-    trip = ScaledForLegs(trip, WalkFactorPercent(robot.body, state_.settings.body));
     robot.activity = RobotActivity::Walking;
     robot.destination = destination;
     robot.departedAt = state_.tick;
-    robot.nextActionAt = state_.tick + trip.minutes;
+    // The route is the trip: its arrival is its own, which a full elevator
+    // or a missed train may put later than the estimate that chose it.
+    robot.route = PlanRoute(robot, robot.location, destination, metroAllowed);
+    robot.nextActionAt = ArrivalTick(robot.route);
+    const bool byMetro = RideOf(robot.route).has_value();
     std::int64_t fare = 0;
-    if (trip.metro) {
+    if (byMetro) {
         // A town's metro runs free until its Metro Authority is founded (K12).
         fare = transit_.IsValid() ? std::min<std::int64_t>(kMetroFare, robot.credits) : 0;
         if (fare > 0) {
@@ -63,14 +44,6 @@ void World::StartWalk(Robot& robot, EntityId destination) {
         state_.today.fares += fare;
         ++state_.today.metroRides;
     }
-    // The steps of this very trip (task O, step O3a), asked from the same
-    // `PlanRoute` step O2 wrote with the same arguments, so the route splits
-    // the same minutes between the same stairs, streets and legs: its last
-    // step ends at `nextActionAt`, and its ride steps name the line, the run
-    // of that run and the two stops of every train the robot takes - since
-    // step O3d that is all anyone knows of the ride. Nothing books a place
-    // yet: the car, the place and the doors come in step O8.
-    robot.route = PlanRoute(robot, robot.location, destination, metroAllowed);
     if (IsGuestTrip(robot, destination)) {
         ++reserved_[destination.value];
     }
@@ -80,176 +53,191 @@ void World::StartWalk(Robot& robot, EntityId destination) {
           .robot = robot.id,
           .room = robot.location,
           .otherRoom = destination,
-          .minutes = trip.minutes,
+          .minutes = static_cast<std::uint32_t>(robot.nextActionAt - state_.tick),
           .credits = fare,
-          .metro = trip.metro,
-          .fromStation = trip.fromStation,
-          .viaStation = trip.viaStation,
-          .toStation = trip.toStation});
+          .metro = byMetro,
+          .fromStation = byMetro ? trip.fromStation : 0,
+          .viaStation = byMetro ? trip.viaStation : 0,
+          .toStation = byMetro ? trip.toStation : 0});
 }
 
-// Today's trip for this robot's legs, cut into the steps of a route (task O,
-// step O2): out of its room, down its building's stairs, along the streets,
-// up the station's stairs, a wait on the platform, the rides on the very runs
-// of the timetable `PlanTrip` chose, and on into the room it is going to.
-// Nothing is booked yet: each ride says on which run of which line it boards
-// and at which stops, and the car, the place and the doors come in step O8.
-// The arrival is today's minute exactly: the indoor steps have no length,
-// the walking minutes are shared between stairs and streets at the rates
-// today charges them, and the wait and the rides are `PlanTrip`'s offsets
-// from the minute the robot reaches the platform, moved to start at the
-// scaled minute it really reaches it.
+void World::ReleaseRoute(const std::vector<RouteStep>& route) {
+    const ElevatorRules rules = RulesOf(state_.settings.nav);
+    for (const RouteStep& step : route) {
+        if (step.kind != StepKind::Elevator) {
+            continue;
+        }
+        if (const Building* building = state_.city.FindBuilding(step.building)) {
+            elevators_.Release(step, building->floors, rules);
+        }
+    }
+}
+
+// The trip of this robot as steps, the elevator places booked. Indoors steps
+// take `nav.indoorSeconds` (none from a ground floor venue, which has a street
+// door); a floor change is the stairs at `nav.stairFloorsPerMinute` scaled by
+// the legs, or the building's elevator at its booked wait and ride, whichever
+// arrives first (a robot with broken legs takes the elevator whenever there is
+// one); streets are walked at 75 metres a minute scaled by the legs; the metro
+// is asked for its legs at the minute the robot reaches the platform.
 std::vector<RouteStep> World::PlanRoute(const Robot& robot, EntityId fromRoomId,
                                         EntityId toRoomId, bool metroAllowed) {
-    Trip trip = PlanTrip(fromRoomId, toRoomId, metroAllowed);
-    trip = ScaledForLegs(trip, WalkFactorPercent(robot.body, state_.settings.body));
+    const Trip estimate = PlanTrip(fromRoomId, toRoomId, metroAllowed);
     const auto from = rooms_.Find(fromRoomId);
     const auto to = rooms_.Find(toRoomId);
+    const NavSettings& nav = state_.settings.nav;
+    const ElevatorRules rules = RulesOf(nav);
+    const double factor =
+        static_cast<double>(WalkFactorPercent(robot.body, state_.settings.body)) / 100.0;
+    const PartState& legs = Part(robot.body, BodyPart::Legs);
+    const bool brokenLegs =
+        !legs.lost && legs.condition <= state_.settings.body.brokenLegsCondition;
+
     std::vector<RouteStep> route;
     double t = static_cast<double>(state_.tick);
-    const auto indoor = [&](EntityId building, EntityId room) {
-        // Across one floor between a room and its core: no length until
-        // step O4 gives the walk its indoor seconds.
+    const auto indoor = [&](const Building& building, const RoomRef& ref) {
+        const bool streetDoor = ref.room->floor == 0 && IsVenue(ref.room->kind);
         RouteStep step;
         step.kind = StepKind::Indoors;
         step.starts = t;
-        step.ends = t;
-        step.building = building;
-        step.room = room;
+        step.ends = t + (streetDoor ? 0.0 : static_cast<double>(nav.indoorSeconds) / 60.0);
+        step.building = building.id;
+        step.room = ref.room->id;
         route.push_back(step);
+        t = step.ends;
     };
-    indoor(from->building->id, fromRoomId);
-    const auto stairs = [&](std::uint32_t fromFloor, std::uint32_t toFloor,
-                            double minutes) {
-        RouteStep step;
-        step.kind = StepKind::Stairs;
-        step.starts = t;
-        step.ends = t + minutes;
-        step.fromFloor = fromFloor;
-        step.toFloor = toFloor;
-        route.push_back(step);
-        t += minutes;
-    };
-    const auto street = [&](NodeId fromNode, NodeId toNode, double minutes) {
+    const auto street = [&](NodeId fromNode, NodeId toNode, std::uint32_t meters) {
         RouteStep step;
         step.kind = StepKind::Street;
         step.starts = t;
-        step.ends = t + minutes;
+        step.ends = t + static_cast<double>(meters) / kWalkingMetersPerMinute * factor;
         step.fromNode = fromNode;
         step.toNode = toNode;
         route.push_back(step);
-        t += minutes;
+        t = step.ends;
     };
-    if (from->building == to->building) {
-        // Today's `PlanTrip` spends an in-building trip on stairs: at least
-        // a minute even next door, three floors a minute beyond. The whole
-        // thing goes to one stair step, up or down, even when the floors
-        // match and the minute belongs to no flight at all.
-        stairs(from->room->floor, to->room->floor, static_cast<double>(trip.minutes));
-        indoor(to->building->id, toRoomId);
-        return route;
-    }
-    const NodeId start = from->building->entrance;
-    const NodeId end = to->building->entrance;
+    // The stairs or the elevator, whichever arrives first.
+    const auto change = [&](const Building& building, std::uint32_t fromFloor,
+                            std::uint32_t toFloor) {
+        if (fromFloor == toFloor) {
+            return;
+        }
+        const std::uint32_t floors =
+            fromFloor > toFloor ? fromFloor - toFloor : toFloor - fromFloor;
+        const double stairs = static_cast<double>(floors) /
+                              static_cast<double>(nav.stairFloorsPerMinute) * factor;
+        const auto ride = elevators_.Book(building.id, building.floors, fromFloor,
+                                          toFloor, t, rules);
+        const bool elevator =
+            ride && (brokenLegs || ride->arrivesAt < t + stairs - 1e-9);
+        RouteStep step;
+        step.starts = t;
+        if (ride) {
+            step.kind = StepKind::Elevator;
+            step.ends = ride->arrivesAt;
+            step.building = building.id;
+            step.car = ride->car;
+            step.place = ride->place;
+            if (!elevator) {
+                elevators_.Release(step, building.floors, rules);
+            }
+        }
+        if (!elevator) {
+            step = RouteStep{};
+            step.kind = StepKind::Stairs;
+            step.starts = t;
+            step.ends = t + stairs;
+        }
+        step.fromFloor = fromFloor;
+        step.toFloor = toFloor;
+        route.push_back(step);
+        t = step.ends;
+    };
+    // `Decide` timed the departure for the estimate's minutes (a venue opens
+    // when the robot gets there, the rent is paid by then), so a walk never
+    // ends before it: a route that is quicker than the estimate lingers in its
+    // last room. Even next door takes a minute.
+    const Tick earliest =
+        state_.tick +
+        ScaledForLegs(estimate, WalkFactorPercent(robot.body, state_.settings.body)).minutes;
+    const auto finish = [&]() {
+        if (ArrivalTick(route) < earliest) {
+            route.back().ends = static_cast<double>(earliest);
+        }
+    };
+
+    const Building& fromBuilding = *from->building;
+    const Building& toBuilding = *to->building;
     const std::uint32_t outFloor = from->room->floor;
     const std::uint32_t inFloor = to->room->floor;
-    if (!trip.metro) {
-        const std::uint32_t meters = routes_.DistanceMeters(start, end).value_or(0);
-        const double share = StairShare(trip.minutes, meters, outFloor + inFloor);
-        const double floors = static_cast<double>(outFloor + inFloor);
-        // The stair share splits between the two flights in proportion to
-        // their floors, so the route measures the walking as today does.
-        const double down = floors == 0.0
-                                ? 0.0
-                                : share * static_cast<double>(outFloor) / floors;
-        if (outFloor > 0) {
-            stairs(outFloor, 0, down);
-        }
-        street(start, end, static_cast<double>(trip.minutes) - share);
-        if (inFloor > 0) {
-            stairs(0, inFloor, share - down);
-        }
-        indoor(to->building->id, toRoomId);
+    indoor(fromBuilding, *from);
+    if (from->building == to->building) {
+        change(fromBuilding, outFloor, inFloor);
+        indoor(toBuilding, *to);
+        finish();
         return route;
     }
-    // By metro: the same approach and onward walk around a wait and rides
-    // on the legs `PlanTrip` chose, asked from the timetable at the same
-    // ready minute it asked them (no state changes in between, so the legs
-    // come back identical; a city that changed under the robot is a bug).
-    const std::uint32_t boardMeters = metersToStation_.at(start.value);
-    const std::uint32_t alightMeters = metersToStation_.at(end.value);
-    const std::uint32_t rawToStation = WalkMinutes(boardMeters) + StairMinutes(outFloor);
-    const double rawOnPlatform = t + static_cast<double>(rawToStation);
-    const std::vector<Leg> legs =
-        metro_.Route(trip.fromStation, trip.toStation, rawOnPlatform);
-    if (legs.empty()) {
-        throw std::logic_error("Trip by metro without a route");
+    change(fromBuilding, outFloor, 0);
+    const NodeId start = fromBuilding.entrance;
+    const NodeId end = toBuilding.entrance;
+    if (!estimate.metro) {
+        street(start, end, routes_.DistanceMeters(start, end).value_or(0));
+        change(toBuilding, 0, inFloor);
+        indoor(toBuilding, *to);
+        finish();
+        return route;
     }
-    const NodeId boardNode = state_.city.stations.at(trip.fromStation).node;
-    const NodeId alightNode = state_.city.stations.at(trip.toStation).node;
-    // The platform of the stop a leg boards at or leaves by.
+    // By metro. The robot reaches its platform at `boardsAt`; the timetable
+    // answers with the trains it can take from then.
+    const NodeId boardNode = state_.city.stations.at(estimate.fromStation).node;
+    const NodeId alightNode = state_.city.stations.at(estimate.toStation).node;
+    street(start, boardNode, metersToStation_.at(start.value));
+    const double boardsAt = t;
+    const std::vector<Leg> legs2 = metro_.Route(estimate.fromStation, estimate.toStation, boardsAt);
+    if (legs2.empty()) {
+        // No train to take at that minute: walk, and give back what was booked.
+        ReleaseRoute(route);
+        return PlanRoute(robot, fromRoomId, toRoomId, false);
+    }
     const auto platformOf = [&](const Leg& leg, bool boarding) {
         return state_.city.lines.at(leg.line)
             .stops.at(boarding ? leg.fromStop : leg.toStop)
             .platform;
     };
-    // The robot reaches the platform at the scaled minute `boardsAt`: every
-    // wait and ride is counted from there, and the last ride runs to the end
-    // of the minute its train arrives in - `minutesUnderground` counts to that.
-    const double boardsAt = t + static_cast<double>(trip.minutesToStation);
-    const auto rideStart = [&](std::size_t leg) {
-        return boardsAt + (legs[leg].departs - rawOnPlatform);
-    };
-    const auto rideEnd = [&](std::size_t leg) {
-        return leg + 1 == legs.size()
-                   ? boardsAt + static_cast<double>(trip.minutesUnderground)
-                   : boardsAt + (legs[leg].arrives - rawOnPlatform);
-    };
-    const double preShare = StairShare(trip.minutesToStation, boardMeters, outFloor);
-    if (outFloor > 0) {
-        stairs(outFloor, 0, preShare);
-    }
-    street(start, boardNode, boardsAt - t);
-    t = boardsAt;
     {
         RouteStep step;
         step.kind = StepKind::StationStairs;
         step.starts = t;
         step.ends = t;
-        step.platform = platformOf(legs.front(), true);
+        step.platform = platformOf(legs2.front(), true);
         step.up = true;
-        // Which of the platform's two ends the stairs stand at is chosen
-        // with the car and door, in step O8; no booking yet.
-        step.end = 0;
         route.push_back(step);
+        RouteStep wait;
+        wait.kind = StepKind::Wait;
+        wait.starts = t;
+        wait.ends = legs2.front().departs;
+        wait.platform = step.platform;
+        route.push_back(wait);
+        t = wait.ends;
     }
-    {
-        RouteStep step;
-        step.kind = StepKind::Wait;
-        step.starts = t;
-        step.ends = rideStart(0);
-        step.platform = platformOf(legs.front(), true);
-        step.end = 0;
-        route.push_back(step);
-    }
-    for (std::size_t leg = 0; leg < legs.size(); ++leg) {
+    for (std::size_t leg = 0; leg < legs2.size(); ++leg) {
         RouteStep step;
         step.kind = StepKind::Ride;
-        step.starts = rideStart(leg);
-        step.ends = rideEnd(leg);
-        step.line = legs[leg].line;
-        step.run = legs[leg].run;
-        step.fromStop = legs[leg].fromStop;
-        step.toStop = legs[leg].toStop;
-        // Car 0, place 0, doors 0: booked with capacity in step O8.
+        step.starts = legs2[leg].departs;
+        step.ends = legs2[leg].arrives;
+        step.line = legs2[leg].line;
+        step.run = legs2[leg].run;
+        step.fromStop = legs2[leg].fromStop;
+        step.toStop = legs2[leg].toStop;
         route.push_back(step);
-        t = rideEnd(leg);
-        if (leg + 1 < legs.size()) {
-            RouteStep change;
-            change.kind = StepKind::Transfer;
-            change.starts = t;
-            change.ends = rideStart(leg + 1);
-            route.push_back(change);
+        t = step.ends;
+        if (leg + 1 < legs2.size()) {
+            RouteStep changeLine;
+            changeLine.kind = StepKind::Transfer;
+            changeLine.starts = t;
+            changeLine.ends = legs2[leg + 1].departs;
+            route.push_back(changeLine);
+            t = changeLine.ends;
         }
     }
     {
@@ -257,19 +245,14 @@ std::vector<RouteStep> World::PlanRoute(const Robot& robot, EntityId fromRoomId,
         step.kind = StepKind::StationStairs;
         step.starts = t;
         step.ends = t;
-        step.platform = platformOf(legs.back(), false);
+        step.platform = platformOf(legs2.back(), false);
         step.up = false;
-        step.end = 0;
         route.push_back(step);
     }
-    const std::uint32_t postWalk =
-        trip.minutes - trip.minutesUnderground - trip.minutesToStation;
-    const double postShare = StairShare(postWalk, alightMeters, inFloor);
-    street(alightNode, end, static_cast<double>(postWalk) - postShare);
-    if (inFloor > 0) {
-        stairs(0, inFloor, postShare);
-    }
-    indoor(to->building->id, toRoomId);
+    street(alightNode, end, metersToStation_.at(end.value));
+    change(toBuilding, 0, inFloor);
+    indoor(toBuilding, *to);
+    finish();
     return route;
 }
 

@@ -130,6 +130,7 @@ void World::Scrap(EntityId id) {
         if (IsGuestTrip(robot, robot.destination)) {
             --reserved_[robot.destination.value];
         }
+        ReleaseRoute(robot.route);
     }
     Emit({.tick = state_.tick,
           .kind = EventKind::Scrapped,

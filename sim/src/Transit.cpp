@@ -14,7 +14,6 @@ namespace mechapunk::sim {
 
 namespace {
 constexpr std::uint32_t kWalkingMetersPerMinute = 75;
-constexpr std::uint32_t kFloorsPerMinute = 3;
 // Trains run at 30 km/h along the elevated lines.
 constexpr double kRideMetersPerMinute = 500.0;
 
@@ -22,8 +21,25 @@ std::uint32_t WalkMinutes(std::uint32_t meters) {
     return (meters + kWalkingMetersPerMinute - 1) / kWalkingMetersPerMinute;
 }
 
-std::uint32_t StairMinutes(std::uint32_t floors) {
-    return (floors + kFloorsPerMinute - 1) / kFloorsPerMinute;
+// Minutes to change `floors` floors in a building of `buildingFloors`: the
+// stairs, or where the building has an elevator, half a pass's wait (a car
+// passes a floor once a cycle in each direction, and two cars halve that) and
+// the ride, if that is quicker. An estimate: the route books the real one.
+std::uint32_t FloorMinutes(const NavSettings& nav, std::uint32_t buildingFloors,
+                           std::uint32_t floors) {
+    const auto perMinute = static_cast<std::uint32_t>(nav.stairFloorsPerMinute);
+    const std::uint32_t stairs = (floors + perMinute - 1) / perMinute;
+    const ElevatorRules rules = RulesOf(nav);
+    const std::uint32_t cars = CarsOf(buildingFloors, rules);
+    if (floors == 0 || cars == 0) {
+        return stairs;
+    }
+    const double perFloor = 1.0 / static_cast<double>(rules.floorsPerMinute) +
+                            static_cast<double>(rules.stopSeconds) / 60.0;
+    const double ride = CycleMinutes(buildingFloors, rules) /
+                            (2.0 * static_cast<double>(cars)) +
+                        static_cast<double>(floors) * perFloor;
+    return std::min(stairs, static_cast<std::uint32_t>(std::ceil(ride)));
 }
 }  // namespace
 
@@ -58,7 +74,8 @@ Trip World::PlanTrip(EntityId fromRoom, EntityId toRoom, bool metroAllowed) {
                                          ? from->room->floor - to->room->floor
                                          : to->room->floor - from->room->floor;
         // Even next door takes a minute.
-        trip.minutes = std::max<std::uint32_t>(1, StairMinutes(floors));
+        trip.minutes = std::max<std::uint32_t>(
+            1, FloorMinutes(state_.settings.nav, from->building->floors, floors));
         return trip;
     }
     const NodeId start = from->building->entrance;
@@ -69,7 +86,8 @@ Trip World::PlanTrip(EntityId fromRoom, EntityId toRoom, bool metroAllowed) {
     }
     trip.minutes = std::max<std::uint32_t>(
         1, WalkMinutes(*meters) +
-               StairMinutes(from->room->floor + to->room->floor));
+               FloorMinutes(state_.settings.nav, from->building->floors, from->room->floor) +
+               FloorMinutes(state_.settings.nav, to->building->floors, to->room->floor));
 
     IndexStations();
     if (!metroAllowed || nearestStation_.empty()) {
@@ -81,7 +99,8 @@ Trip World::PlanTrip(EntityId fromRoom, EntityId toRoom, bool metroAllowed) {
         return trip;
     }
     const std::uint32_t toStation =
-        WalkMinutes(metersToStation_.at(start.value)) + StairMinutes(from->room->floor);
+        WalkMinutes(metersToStation_.at(start.value)) +
+        FloorMinutes(state_.settings.nav, from->building->floors, from->room->floor);
     const Tick onPlatform = state_.tick + toStation;
     const std::vector<Leg> legs =
         metro_.Route(board, alight, static_cast<double>(onPlatform));
@@ -92,7 +111,8 @@ Trip World::PlanTrip(EntityId fromRoom, EntityId toRoom, bool metroAllowed) {
     const auto off = static_cast<Tick>(std::ceil(legs.back().arrives));
     const auto underground = static_cast<std::uint32_t>(off - onPlatform);
     const std::uint32_t fromStation =
-        WalkMinutes(metersToStation_.at(end.value)) + StairMinutes(to->room->floor);
+        WalkMinutes(metersToStation_.at(end.value)) +
+        FloorMinutes(state_.settings.nav, to->building->floors, to->room->floor);
     const std::uint32_t byMetro = toStation + underground + fromStation;
     if (byMetro < trip.minutes) {
         trip = {.minutes = byMetro,

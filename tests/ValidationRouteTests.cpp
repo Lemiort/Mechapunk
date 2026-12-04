@@ -8,6 +8,7 @@
 #include <gtest/gtest.h>
 
 #include <algorithm>
+#include <cmath>
 #include <expected>
 #include <functional>
 #include <limits>
@@ -95,8 +96,10 @@ std::size_t FindWalker(const sim::World& city,
 sim::World WalkedCity(std::uint32_t robots,
                       const std::function<bool(const sim::Robot&)>& wanted) {
     sim::World city = sim::World::Generate({.seed = 3, .robots = robots});
-    for (std::uint32_t day = 0; day != 8; ++day) {
-        city.RunFor(sim::kMinutesPerDay);
+    // Looked at four times a day: a walk is short, and few robots are on their
+    // way at any one minute.
+    for (std::uint32_t quarter = 0; quarter != 8 * 4; ++quarter) {
+        city.RunFor(sim::kMinutesPerDay / 4);
         if (FindWalker(city, wanted) != kNobody) {
             return city;
         }
@@ -242,11 +245,28 @@ TEST(ValidationRoutes, RejectsARouteNamingWhatTheCityDoesNotHave) {
     RejectsRoute(
         city, walker,
         EditRobot(city, walker, [=](sim::SaveDocument& saved) {
+            // The indoor steps take time: pulling them out moves every later
+            // step back by what they took, so the rest still joins up and the
+            // route is only missing its rooms.
             auto& steps = saved["route"].get_array();
+            double removed = 0.0;
+            std::vector<std::size_t> gone(rooms);
+            for (std::size_t index = 0; index != steps.size(); ++index) {
+                const double starts = steps[index]["starts"].as<double>();
+                const double ends = steps[index]["ends"].as<double>();
+                if (std::ranges::find(gone, index) != gone.end()) {
+                    removed += ends - starts;
+                    continue;
+                }
+                steps[index]["starts"] = starts - removed;
+                steps[index]["ends"] = ends - removed;
+            }
             for (auto index = rooms.rbegin(); index != rooms.rend(); ++index) {
                 steps.erase(steps.begin() +
                             static_cast<std::ptrdiff_t>(*index));
             }
+            saved["nextActionAt"] = static_cast<std::uint64_t>(
+                std::ceil(steps.back()["ends"].as<double>() - 1e-9));
         }),
         "without a building of the city to climb in");
     // A street step over a node outside the city's grid.

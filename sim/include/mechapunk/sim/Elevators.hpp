@@ -25,6 +25,7 @@
 namespace mechapunk::sim {
 
 struct Robot;
+struct NavSettings;
 
 // The five numbers the sweep depends on (the `nav.*` settings).
 struct ElevatorRules {
@@ -34,6 +35,9 @@ struct ElevatorRules {
     std::uint32_t floorsPerMinute{20};
     std::uint32_t stopSeconds{6};
 };
+
+// The rules a world's `nav` settings give.
+[[nodiscard]] ElevatorRules RulesOf(const NavSettings& nav) noexcept;
 
 // How many cars a building of `floors` floors has: none below `minFloors`,
 // one up to `floorsPerCar`, else two.

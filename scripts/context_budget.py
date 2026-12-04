@@ -34,7 +34,7 @@ MODULES = {
     "routes": [I + "Ids.hpp", I + "Route.hpp", "sim/src/Route.cpp",
                "tests/RouteTests.cpp"],
     "elevators": [I + "City.hpp", I + "Route.hpp", I + "Elevators.hpp", "sim/src/Elevators.cpp",
-                  "tests/ElevatorTests.cpp"],
+                  "tests/ElevatorTests.cpp", "tests/NavigationTests.cpp"],
     "generation": [I + "World.hpp", "sim/src/WorldInternal.hpp", "sim/src/Generation.cpp",
                    I + "City.hpp", "sim/src/City.cpp", "sim/src/Names.hpp", "tests/CityTests.cpp"],
     "city-buildings": [I + "City.hpp", "sim/src/CityInternal.hpp", "sim/src/CityBuildings.cpp",

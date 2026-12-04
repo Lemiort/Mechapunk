@@ -679,6 +679,26 @@ struct MetroSettings {
 };
 
 // How a robot's body parts wear and what they cost (task L).
+// How robots move inside buildings (task O, step O5): the stairs, the
+// elevators' sweep and the indoor walk between a room and its core.
+struct NavSettings {
+    // A building of at least this many floors has an elevator car, and from
+    // `floorsPerElevator` + 1 floors up it has two.
+    std::int64_t minElevatorFloors{4};
+    std::int64_t floorsPerElevator{10};
+    // Riders a car holds at once between any two floors.
+    std::int64_t elevatorPlaces{8};
+    // A car's speed, and how long its doors stay open at every floor.
+    std::int64_t elevatorFloorsPerMinute{20};
+    std::int64_t elevatorStopSeconds{6};
+    // Floors a robot climbs a minute on foot (before its legs' factor).
+    std::int64_t stairFloorsPerMinute{3};
+    // Seconds from a room to the core of its floor, or back.
+    std::int64_t indoorSeconds{20};
+
+    bool operator==(const NavSettings&) const = default;
+};
+
 struct BodySettings {
     // Condition the legs lose for every hundred minutes a robot is on a walk
     // (a ride on the metro is part of the walk). Nothing reads leg condition
@@ -768,6 +788,7 @@ struct SimSettings {
     SocialSettings social;
     VenuesSettings venues;
     MetroSettings metro;
+    NavSettings nav;
     BodySettings body;
 
     bool operator==(const SimSettings&) const = default;
