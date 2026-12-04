@@ -93,11 +93,15 @@ void DrawTransport(const std::vector<sim::DailyStats>& history, const WorldFrame
         Row("Yesterday: walks / metro rides", std::format("{} / {}", yesterday.walks, yesterday.metroRides));
         Row("Trips by metro yesterday", Share(RideShare(yesterday)));
         Row("Fares today / yesterday", std::format("{} / {}", Credits(today.fares), Credits(yesterday.fares)));
+        Row("Left on platforms today / yesterday",
+            std::format("{} / {}", today.leftOnPlatform, yesterday.leftOnPlatform));
         Row("Riding now / on a train", std::format("{} / {}", riding, onTrains));
         Row("Lines / stations", std::format("{} / {}", map.lines.size(), map.stations.size()));
         ImGui::EndTable();
     }
     PlotCount("Metro rides", history, [](const auto& d) { return d.counted.metroRides; });
+    PlotCount("Left on platforms by full trains", history,
+              [](const auto& d) { return d.counted.leftOnPlatform; });
     PlotCount("Walks", history, [](const auto& d) { return d.counted.walks; });
     Plot("Trips by metro", history, [](const auto& d) { return RideShare(d.counted); }, Share);
     Plot("Fares", history, [](const auto& d) { return static_cast<double>(d.counted.fares); },

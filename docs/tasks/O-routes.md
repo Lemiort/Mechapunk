@@ -814,7 +814,11 @@ its stops).
 - Tests: rows of a walking robot of a generated city, never skipping.
 - Check: build, ctest. Not seen in the game.
 
-### - [ ] O12. Crowding in the statistics (statistics)
+### - [x] O12. Crowding in the statistics (statistics)
+
+- Done 2026-12-04, no save change: the counter was already in `DailyStats::counted`
+  (O8), so the Transport tab gets a "Left on platforms today / yesterday" row and a
+  plot beside "Metro rides". Not seen in the game.
 
 - Module: statistics. Depends on: O8. Save change: no (the counter is O8's).
 - Open: `app/Statistics.cpp` (the Overview tab's metro rows),
