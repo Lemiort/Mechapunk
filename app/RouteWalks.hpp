@@ -10,20 +10,38 @@
 // CityView's members stay thin wrappers over these, so the drawing of stations,
 // trains and riders is unchanged by the move.
 //
+// The second half (step O3c2c) is the whole of the view's following of a
+// route: `RouteWalksOf` cuts the steps a robot saved (Route.hpp) into the
+// walk of the step under way, and CityView's FollowRoute (CityRoutes.cpp)
+// only feeds it the plain data it owns: the two rooms' ways out in world
+// points, the street paths it caches, and the pose of the train the robot's
+// Ride step booked. A step's points start where the step before ended, so
+// the joins never leave a robot a jump between its room, its stairs, its
+// platform, its car and its door (rule 4).
+//
 // Positions are world units: kUnitsPerMeter (0.05) of a meter per unit, y up
 // from the street; the saved geometry is in whole millimetres (Guideway.hpp).
 // A platform's frame gives the way along its track and the way out from the
 // track to the platform, which is the side its stairs stand on.
 
+#include <algorithm>
+#include <cstdint>
+#include <cstring>
+#include <optional>
+#include <span>
 #include <utility>
+#include <vector>
 
 #include <glm/geometric.hpp>
 
 #include "CityViewInternal.hpp"
 #include "CityMetroInternal.hpp"
+#include "Interior.hpp"
+#include "SimulationHost.hpp"
 #include "mechapunk/sim/City.hpp"
 #include "mechapunk/sim/Guideway.hpp"
 #include "mechapunk/sim/Ids.hpp"
+#include "mechapunk/sim/Route.hpp"
 
 namespace mechapunk {
 namespace route_detail {
@@ -120,6 +138,326 @@ constexpr float kAboardSideMeters = 0.7F;
     const vec3 floor{0.0F, kCarFloorMeters * kS, 0.0F};
     return {car.position + (right * (side * kDoorOutsideMeters * kS)),
             car.position + (right * (side * kDoorInsideMeters * kS)) + floor};
+}
+
+// ---------------------------------------------------------------------------
+// Following a robot's saved route (task O, step O3c2c). The whole of the
+// view's point picking lives here as free functions over plain data, so
+// `CityView::FollowRoute` (CityRoutes.cpp) only collects the plain data it
+// owns - the ways out of the trip's two rooms in world points, the street
+// paths it caches per pair of nodes, and the pose at this frame of the car
+// the route's ride is on - and the layout tests can follow a generated
+// city's steps without a renderer. A step's points begin at the point the
+// step before ends at, so no boundary between two steps leaves a robot a
+// jump between its room, its stairs, its platform, its car and its door
+// (rule 4).
+
+// What one robot's trip needs, as plain data.
+struct RouteWalks {
+    // The way out of the room the robot left, and out of the room it is going
+    // to: the `CityView::RoomWays` points built from `WayOut` and `ToWorld`,
+    // each beginning at the spot its robot takes in that room. A way runs
+    // from that spot out through the room's door and the floor's core, down
+    // one flight a floor at a time, to the pavement in front of the lobby -
+    // so its last point labelled with a floor is that floor's landing, and
+    // the ground floor's is the pavement.
+    std::span<const WalkPoint> outWay;
+    std::span<const WalkPoint> inWay;
+    // For every Street step of the route, in the route's order of its Street
+    // steps: the intersections walked between the step's two nodes
+    // (`CityView::NodesBetween`), beginning at the step's `fromNode`. Borrowed
+    // from the view's per-node-pair cache rather than copied: a frame asks this
+    // of every walking robot.
+    std::span<const std::span<const glm::vec3>> streets;
+    // The car of the train the route's ride the robot is on books, posed at
+    // this frame; nothing while no ride of the route is under way.
+    std::optional<CarPose> car{};
+};
+
+// The points of the step at `index` of `route`: the step's own points, begun
+// at the point the step before ends at. Empty only for an out-of-range step.
+[[nodiscard]] std::vector<WalkPoint> StepPoints(const sim::City& city,
+                                                const std::vector<sim::RouteStep>& route,
+                                                const RobotFrame& robot,
+                                                const RouteWalks& walks,
+                                                std::size_t index);
+
+namespace {
+
+// The last point of `way` labelled with `floor`: that floor's landing at the
+// building's core, or the pavement where the way stands for the ground floor.
+inline std::size_t LandingOf(const std::span<const WalkPoint>& way,
+                             std::uint32_t floor) {
+    std::size_t last = way.empty() ? 0U : way.size() - 1U;
+    for (std::size_t point = 0U; point < way.size(); ++point) {
+        if (way[point].floor == floor) {
+            last = point;
+        }
+    }
+    return last;
+}
+
+// Adds a point to a walk, skipping one where the walk already stands, so a
+// step that begins where the one before ended adds no doubled point.
+inline void PushPoint(std::vector<WalkPoint>& walk, WalkPoint point) {
+    if (!walk.empty() &&
+        glm::distance(walk.back().position, point.position) < 1e-3F) {
+        return;
+    }
+    walk.push_back(point);
+}
+
+// A point on the pavement: robots spread across the street there.
+inline void PushNode(std::vector<WalkPoint>& walk, glm::vec3 position) {
+    PushPoint(walk, {.position = position,
+                     .spread = 1.0F,
+                     .building = sim::EntityId{},
+                     .floor = 0U});
+}
+
+// A point walked exactly: inside a building, on a platform, in a car.
+inline void PushDeck(std::vector<WalkPoint>& walk, glm::vec3 position) {
+    PushPoint(walk, {.position = position,
+                     .spread = 0.0F,
+                     .building = sim::EntityId{},
+                     .floor = 0U});
+}
+
+// The points of `way` from one index to the other, both ends walked, out of
+// the room or back in. An empty way - a room the view does not know - adds
+// nothing.
+inline void PushWay(std::vector<WalkPoint>& walk,
+                    const std::span<const WalkPoint>& way, std::size_t first,
+                    std::size_t second, bool reversed) {
+    if (way.empty()) {
+        return;
+    }
+    const std::size_t low = std::min(std::min(first, second), way.size() - 1U);
+    const std::size_t high = std::min(std::max(first, second), way.size() - 1U);
+    if (reversed) {
+        for (std::size_t point = high + 1U; point-- > low;) {
+            PushPoint(walk, way[point]);
+        }
+        return;
+    }
+    for (std::size_t point = low; point <= high; ++point) {
+        PushPoint(walk, way[point]);
+        if (point == high) {
+            break;
+        }
+    }
+}
+
+// The platform of a ride's stop it boards at or leaves by, as the step's own
+// line and stops name it.
+inline std::uint32_t PlatformOf(const sim::City& city, const sim::RouteStep& ride,
+                               bool boarding) {
+    return city.lines.at(ride.line).stops.at(boarding ? ride.fromStop : ride.toStop).platform;
+}
+
+// The end of the boarding platform's stairs a ride's robot comes in from:
+// the end the StationStairs step before it names, the one behind the
+// platform's segment while nothing says otherwise.
+inline float BoardingEndOf(const std::vector<sim::RouteStep>& route,
+                           std::size_t index) {
+    if (index == 0U || route[index - 1U].kind != sim::StepKind::StationStairs) {
+        return -1.0F;
+    }
+    return route[index - 1U].end == 1U ? 1.0F : -1.0F;
+}
+
+// The end of the alighting platform's stairs a ride goes out by: the end the
+// step after it names, the one behind the platform's segment while a transfer
+// or nothing follows.
+inline float AlightingEndOf(const std::vector<sim::RouteStep>& route,
+                            std::size_t index) {
+    const std::size_t next = index + 1U;
+    if (next >= route.size() || route[next].kind != sim::StepKind::StationStairs) {
+        return -1.0F;
+    }
+    return route[next].end == 1U ? 1.0F : -1.0F;
+}
+
+// Whether a ride's step names stops of the city as it now stands: a city that
+// grew or had its guideway rebuilt under a robot's walk leaves its steps
+// pointing out of range.
+inline bool NamesStop(const sim::City& city, const sim::RouteStep& ride) {
+    if (ride.line >= city.lines.size()) {
+        return false;
+    }
+    const auto& stops = city.lines[ride.line].stops;
+    return ride.fromStop < stops.size() && ride.toStop < stops.size();
+}
+
+// A station step's platform, too: a platform index comes from the city the
+// steps were planned in.
+inline bool StandsOn(const sim::City& city, std::uint32_t platform) {
+    return platform < city.guideway.platforms.size();
+}
+
+// The step's own points, from where it begins to where it ends: which floor's
+// core an indoor step reaches, which platform a station step climbs and which
+// car a ride boards all come out of the step's own fields.
+void OwnPoints(std::vector<WalkPoint>& walk, const sim::City& city,
+               const std::vector<sim::RouteStep>& route, const RobotFrame& robot,
+               const RouteWalks& walks, std::size_t index) {
+    const sim::RouteStep& step = route.at(index);
+    switch (step.kind) {
+        case sim::StepKind::Indoors: {
+            // Across one floor of a building between a room and its core:
+            // out of the room the robot is in, or into the one it is going to.
+            if (step.room == robot.destination) {
+                // Back in: from that floor's landing down the way to its spot.
+                const std::uint32_t floor =
+                    index > 0U && route[index - 1U].kind == sim::StepKind::Stairs
+                        ? route[index - 1U].toFloor
+                        : 0U;
+                PushWay(walk, walks.inWay, LandingOf(walks.inWay, floor), 0U, true);
+            } else {
+                const std::uint32_t floor =
+                    index + 1U < route.size() &&
+                    route[index + 1U].kind == sim::StepKind::Stairs
+                        ? route[index + 1U].fromFloor
+                        : 0U;
+                PushWay(walk, walks.outWay, 0U, LandingOf(walks.outWay, floor), false);
+            }
+            break;
+        }
+        case sim::StepKind::Stairs: {
+            // A flight of the building, both of its landings walked. Down runs
+            // along the way out of the room the robot left, and as far as the
+            // pavement when the step's other floor is the ground one; up runs
+            // back up the way into the room it is going to.
+            if (step.fromFloor == step.toFloor) {
+                break;  // A minute the trip charged to no flight at all.
+            }
+            if (step.fromFloor > step.toFloor) {
+                const auto& way = walks.outWay;
+                PushWay(walk, way, LandingOf(way, step.fromFloor),
+                        LandingOf(way, step.toFloor), false);
+            } else {
+                const auto& way = walks.inWay;
+                PushWay(walk, way, LandingOf(way, step.fromFloor),
+                        LandingOf(way, step.toFloor), true);
+            }
+            break;
+        }
+        case sim::StepKind::Street: {
+            // The intersections between the step's two nodes, in the way the
+            // street planner gives them: from `fromNode` to `toNode`.
+            std::size_t street = 0U;
+            for (std::size_t point = 0U; point < index; ++point) {
+                if (route[point].kind == sim::StepKind::Street) {
+                    ++street;
+                }
+            }
+            if (street >= walks.streets.size()) {
+                break;
+            }
+            const std::span<const glm::vec3> path = walks.streets[street];
+            for (const glm::vec3& position : path) {
+                // On the pavement's own height, where a station's stairs come
+                // down: a robot walked along the streets neither sinks to the
+                // road's level nor floats above the pavement.
+                PushNode(walk, position + glm::vec3{0.0F, kStreetHeight, 0.0F});
+            }
+            break;
+        }
+        case sim::StepKind::StationStairs: {
+            // The stairs at the step's end of the platform, up to the platform
+            // or down from it.
+            if (!StandsOn(city, step.platform)) {
+                break;  // A guideway the steps were not planned in.
+            }
+            const Stairs stairs =
+                StairsOf(city, step.platform, step.end == 1U ? 1.0F : -1.0F);
+            if (step.up) {
+                PushDeck(walk, stairs.bottom);
+                PushDeck(walk, stairs.top);
+            } else {
+                PushDeck(walk, stairs.top);
+                PushDeck(walk, stairs.bottom);
+            }
+            break;
+        }
+        case sim::StepKind::Wait: {
+            // The place the robot waits on the platform for its train.
+            PushDeck(walk, PlatformSpot(robot.id, city, step.platform));
+            break;
+        }
+        case sim::StepKind::Ride: {
+            if (!walks.car.has_value() || step.line >= city.lines.size()) {
+                break;  // No train booked to walk to.
+            }
+            const CarPose& car = *walks.car;
+            // In by the doors on the side of the boarding platform - the side
+            // the point the step begins at is on - to its own place in the
+            // car, and out by the doors on the side of the platform it leaves
+            // at, down to that platform's stairs.
+            const vec3 boarding =
+                walk.empty() ? car.position : walk.back().position;
+            const auto [outside, inside] = DoorFor(car, boarding);
+            PushDeck(walk, outside);
+            PushDeck(walk, inside);
+            PushDeck(walk, PlaceAboard(robot.id, car));
+            const Stairs alight =
+                StairsOf(city, PlatformOf(city, step, false),
+                         AlightingEndOf(route, index));
+            const auto [leaveOutside, leaveInside] = DoorFor(car, alight.top);
+            PushDeck(walk, leaveInside);
+            PushDeck(walk, leaveOutside);
+            PushDeck(walk, alight.top);
+            break;
+        }
+        case sim::StepKind::Transfer: {
+            // Changing line at the station: down the stairs of the platform
+            // the ride before leaves at, along to the stairs of the platform
+            // the next ride boards at, and up them.
+            if (index > 0U && route[index - 1U].kind == sim::StepKind::Ride) {
+                const Stairs down =
+                    StairsOf(city, PlatformOf(city, route[index - 1U], false),
+                             AlightingEndOf(route, index - 1U));
+                PushDeck(walk, down.bottom);
+            }
+            if (index + 1U < route.size() &&
+                route[index + 1U].kind == sim::StepKind::Ride) {
+                const Stairs up =
+                    StairsOf(city, PlatformOf(city, route[index + 1U], true),
+                             BoardingEndOf(route, index + 1U));
+                PushDeck(walk, up.bottom);
+                PushDeck(walk, up.top);
+            }
+            break;
+        }
+        case sim::StepKind::Elevator:
+            // An elevator car has no steps of its own until step O4 gives
+            // buildings cars; the robot stands where it already does.
+            break;
+        default:
+            break;
+    }
+}
+
+}  // namespace
+
+// The step's own points, begun at the point the step before ends at - which
+// is why walking the steps one at a time never leaves a robot a jump.
+[[nodiscard]] inline std::vector<WalkPoint> StepPoints(const sim::City& city,
+                                  const std::vector<sim::RouteStep>& route,
+                                  const RobotFrame& robot, const RouteWalks& walks,
+                                  std::size_t index) {
+    std::vector<WalkPoint> walk;
+    if (index >= route.size()) {
+        return walk;
+    }
+    if (index > 0U) {
+        const std::vector<WalkPoint> before = StepPoints(city, route, robot, walks, index - 1U);
+        if (!before.empty()) {
+            PushPoint(walk, before.back());
+        }
+    }
+    OwnPoints(walk, city, route, robot, walks, index);
+    return walk;
 }
 
 }  // namespace route_detail

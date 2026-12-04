@@ -274,23 +274,6 @@ void CityView::SubmitTrains(RenderQueue& queue, double renderTick) {
     }
 }
 
-const std::vector<sim::Leg>& CityView::LegsOf(const RobotFrame& robot) {
-    RideLegs& ride = rideLegs_[robot.id.value];
-    if (!ride.known || ride.boardsAt != robot.boardsAt || ride.from != robot.rideFrom ||
-        ride.to != robot.rideTo) {
-        // The same trains the simulation planned the ride on.
-        ride = {.known = true,
-                .boardsAt = robot.boardsAt,
-                .from = robot.rideFrom,
-                .to = robot.rideTo,
-                .legs = robot.rideFrom < city_.stations.size() && robot.rideTo < city_.stations.size()
-                            ? metro_.Route(robot.rideFrom, robot.rideTo,
-                                           static_cast<double>(robot.boardsAt))
-                            : std::vector<sim::Leg>{}};
-    }
-    return ride.legs;
-}
-
 const std::vector<vec3>& CityView::StationRoute(sim::EntityId building,
                                                 std::uint32_t station) {
     const auto key = std::make_pair(building.value, station);

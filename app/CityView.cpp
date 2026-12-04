@@ -333,7 +333,6 @@ void CityView::UpdateCity(const sim::City& city) {
         city_.lines = city.lines;
         metro_ = sim::Metro(city_);
         stationRoutes_.clear();
-        rideLegs_.clear();
         DrawMetro();
     }
     // Plots taken by a project or added by a ring of streets: the parks follow.

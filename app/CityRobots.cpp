@@ -1,6 +1,8 @@
 // Where a robot is drawn: its spot in a room, the ways out of rooms, and its
-// position along a walk or a metro ride. Never teleports: every position
-// follows a walk.
+// position along a walk. A walking robot's trip is the steps the simulation
+// saved for it (task O): `RobotPosition` asks `FollowRoute` (CityRoutes.cpp)
+// and never invents a metro ride of its own again. Never teleports: every
+// position follows a walk.
 
 #include "CityView.hpp"
 #include <algorithm>
@@ -216,6 +218,15 @@ std::optional<CityView::Placement> CityView::RobotPosition(const RobotFrame& rob
     if (driverRank_.contains(robot.id.value)) {
         return DriverPlacement(robot, renderTick);
     }
+    // A robot whose trip the simulation planned walks the steps it saved for
+    // it: stairs, streets, platforms, cars and doors all come from the route
+    // (task O, step O3c2c).
+    if (const auto place = FollowRoute(robot, renderTick)) {
+        return place;
+    }
+    // Without saved steps, a walk from before routes existed: from the
+    // robot's spot in the room it left, along the street route to the
+    // building it is going to, and on to the spot it will take there.
     const auto street = [&](const std::vector<vec3>& points, bool reversed) {
         const auto add = [&](vec3 point) {
             walk_.push_back({.position = point + vec3{0.0F, kStreetHeight, 0.0F},
@@ -232,149 +243,31 @@ std::optional<CityView::Placement> CityView::RobotPosition(const RobotFrame& rob
     const auto exact = [&](vec3 point) {
         walk_.push_back({.position = point, .spread = 0.0F, .building = {}, .floor = 0});
     };
-    // From the robot's spot in the room it left, and on to the spot it will
-    // take where it is going.
-    const auto leave = [&] {
-        if (const RoomWays* ways = WaysOf(robot.location)) {
-            const std::size_t spot =
-                SpotFor(robot.id, robot.location, ways->home, ways->fromSpot.size(),
-                        static_cast<double>(robot.departedAt), ways->staffSpots,
-                        robot.workspace == robot.location);
-            const Walk& way = ways->fromSpot.empty() ? ways->fromDoor : ways->fromSpot[spot];
-            walk_.insert(walk_.end(), way.begin(), way.end());
-        } else if (const auto shape = shapes_.find(robot.from.value);
-                   shape != shapes_.end()) {
-            exact(shape->second.center);
-        }
-    };
-    const auto arrive = [&] {
-        if (const RoomWays* ways = WaysOf(robot.destination)) {
-            const std::size_t spot =
-                SpotFor(robot.id, robot.destination, ways->home, ways->fromSpot.size(),
-                        static_cast<double>(robot.arrivesAt), ways->staffSpots,
-                        robot.workspace == robot.destination);
-            const Walk& way = ways->fromSpot.empty() ? ways->fromDoor : ways->fromSpot[spot];
-            walk_.insert(walk_.end(), way.rbegin(), way.rend());
-        } else if (const auto shape = shapes_.find(robot.to.value);
-                   shape != shapes_.end()) {
-            exact(shape->second.center);
-        }
-    };
-
-    // On foot the whole way, or up to a platform, on the train, and down
-    // from the other platform.
-    double start = static_cast<double>(robot.departedAt);
-    double end = static_cast<double>(robot.arrivesAt);
-    bool boarding = false;
-    if (robot.alightsAt > robot.boardsAt) {
-        const std::vector<sim::Leg>& legs = LegsOf(robot);
-        if (legs.empty()) {
-            return std::nullopt;  // No train to ride: a ride from an old save.
-        }
-        // A leg's platforms are those of the stops it boards and leaves at;
-        // their stairs are taken at the end nearer the way the robot walks.
-        const auto spotFor = [&](const sim::Leg& leg, bool boarding) {
-            return PlatformSpot(robot.id, PlatformOf(leg, boarding));
-        };
-        const auto stairsFor = [&](const sim::Leg& leg, bool boarding, vec3 near) {
-            const std::uint32_t platform = PlatformOf(leg, boarding);
-            return StairsOf(platform, NearerEnd(platform, near));
-        };
-        // Where a walk along a street route comes to a station from.
-        const auto approach = [&](const std::vector<vec3>& route, std::uint32_t station) {
-            return route.size() >= 2 ? route[route.size() - 2]
-                                     : NodePosition(city_.stations.at(station).node);
-        };
-        const auto trainOf = [&](const sim::Leg& leg, double time) {
-            return TrainPoseOf(metro_.TrainAt(leg.line, leg.train, time));
-        };
-        // Up the stairs to the platform of a leg's first station.
-        const auto upTo = [&](const sim::Leg& leg, vec3 near) {
-            const Stairs stairs = stairsFor(leg, true, near);
-            exact(stairs.bottom);
-            exact(stairs.top);
-            exact(spotFor(leg, true));
-        };
-        // Out of the train standing at a leg's last station, and down.
-        const auto offAndDown = [&](const sim::Leg& leg, vec3 near) {
-            const TrainPose train = trainOf(leg, leg.arrives + 0.01);
-            const Stairs stairs = stairsFor(leg, false, near);
-            const auto [outside, inside] = DoorFor(robot.id, train, stairs.top);
-            exact(PlaceAboard(robot.id, train));
-            exact(inside);
-            exact(outside);
-            exact(stairs.top);
-            exact(stairs.bottom);
-        };
-        if (renderTick < static_cast<double>(robot.boardsAt)) {
-            leave();
-            const std::vector<vec3>& route = StationRoute(robot.from, legs.front().fromStation);
-            street(route, false);
-            upTo(legs.front(), approach(route, legs.front().fromStation));
-            end = static_cast<double>(robot.boardsAt);
-        } else {
-            for (std::size_t index = 0; index < legs.size(); ++index) {
-                const sim::Leg& leg = legs[index];
-                const double doors = leg.departs - sim::kDwellMinutes;
-                if (renderTick < doors) {
-                    // On the platform, facing the track.
-                    return Placement{.position = spotFor(leg, true),
-                                     .direction = -PlatformFrameOf(PlatformOf(leg, true)).out,
-                                     .building = {}};
-                }
-                if (renderTick < leg.departs) {
-                    // Into the standing train: to the nearer door and a place.
-                    const TrainPose train = trainOf(leg, renderTick);
-                    const vec3 spot = spotFor(leg, true);
-                    const auto [outside, inside] = DoorFor(robot.id, train, spot);
-                    exact(spot);
-                    exact(outside);
-                    exact(inside);
-                    exact(PlaceAboard(robot.id, train));
-                    start = doors;
-                    end = leg.departs;
-                    boarding = true;
-                    break;
-                }
-                if (renderTick < leg.arrives) {
-                    const TrainPose train = trainOf(leg, renderTick);
-                    return Placement{.position = PlaceAboard(robot.id, train),
-                                     .direction = RightOf(train.forward),
-                                     .building = {},
-                                     .aboard = true,
-                                     .riding = true};
-                }
-                if (index + 1 < legs.size()) {
-                    // Changing lines: down to the street and up to the
-                    // other line's platform, then wait there.
-                    const sim::Leg& next = legs[index + 1];
-                    const double changed = std::min(leg.arrives + sim::kTransferMinutes,
-                                                    next.departs - sim::kDwellMinutes);
-                    if (renderTick < changed) {
-                        const vec3 corner = NodePosition(city_.stations.at(leg.toStation).node);
-                        offAndDown(leg, corner);
-                        exact(corner + vec3{0.0F, kStreetHeight, 0.0F});
-                        upTo(next, corner);
-                        start = leg.arrives;
-                        end = changed;
-                        break;
-                    }
-                    continue;
-                }
-                const std::vector<vec3>& home = StationRoute(robot.to, leg.toStation);
-                offAndDown(leg, approach(home, leg.toStation));
-                street(home, true);
-                arrive();
-                start = leg.arrives;
-                break;
-            }
-        }
-    } else {
-        leave();
-        street(Route(robot.from, robot.to), false);
-        arrive();
+    if (const RoomWays* ways = WaysOf(robot.location)) {
+        const std::size_t spot =
+            SpotFor(robot.id, robot.location, ways->home, ways->fromSpot.size(),
+                    static_cast<double>(robot.departedAt), ways->staffSpots,
+                    robot.workspace == robot.location);
+        const Walk& way = ways->fromSpot.empty() ? ways->fromDoor : ways->fromSpot[spot];
+        walk_.insert(walk_.end(), way.begin(), way.end());
+    } else if (const auto shape = shapes_.find(robot.from.value);
+               shape != shapes_.end()) {
+        exact(shape->second.center);
     }
-    return FollowWalk(robot, start, end, renderTick, boarding);
+    street(Route(robot.from, robot.to), false);
+    if (const RoomWays* ways = WaysOf(robot.destination)) {
+        const std::size_t spot =
+            SpotFor(robot.id, robot.destination, ways->home, ways->fromSpot.size(),
+                    static_cast<double>(robot.arrivesAt), ways->staffSpots,
+                    robot.workspace == robot.destination);
+        const Walk& way = ways->fromSpot.empty() ? ways->fromDoor : ways->fromSpot[spot];
+        walk_.insert(walk_.end(), way.rbegin(), way.rend());
+    } else if (const auto shape = shapes_.find(robot.to.value);
+               shape != shapes_.end()) {
+        exact(shape->second.center);
+    }
+    return FollowWalk(robot, static_cast<double>(robot.departedAt),
+                      static_cast<double>(robot.arrivesAt), renderTick, false);
 }
 
 std::optional<CityView::Placement> CityView::FollowWalk(const RobotFrame& robot, double start,

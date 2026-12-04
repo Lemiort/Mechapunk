@@ -3,12 +3,18 @@
 // spot a rider waits at, its place in a car, and the door it steps through.
 // RouteWalks.hpp leans on the view's internal constants, so this test reads the
 // same numbers the geometry does.
+// Step O3c2c's test at the end follows whole routes: every step of a robot's
+// saved steps begins where the step before ends, so the view draws a robot
+// walked, never jumped.
 #include <gtest/gtest.h>
 
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
+#include <optional>
+#include <span>
 #include <unordered_set>
+#include <unordered_map>
 #include <vector>
 
 #include <glm/ext/vector_float3.hpp>
@@ -152,4 +158,288 @@ TEST(RouteWalks, AStreetLegWalksOverWholeBlocks) {
                 << nodes[step - 1].value << " to " << nodes[step].value;
         }
     }
+}
+
+// A robot's walk is the steps it saved when it set off (task O, step O3c2c),
+// and the view draws it from the points of the step under way, begun where the
+// step before ends at. A generated city is run two days, and at six of those
+// minutes every step of every walking robot's route is walked - its room, the
+// building's stairs, the streets, the station's stairs, the platform, the car
+// and its doors - and no boundary may leave the robot anywhere but where it
+// stood (rule 4). Each step is also checked to name the places its own fields
+// give it, so a robot is drawn at its spot, at its node, at its platform's
+// stairs, at its place in the car.
+TEST(RouteWalks, EveryStepOfASavedRouteBeginsWhereTheStepBeforeEnds) {
+    using mechapunk::CarPose;
+    using mechapunk::FloorPlan;
+    using mechapunk::NavPoint;
+    using mechapunk::PlanFloor;
+    using mechapunk::RobotFrame;
+    using mechapunk::WalkPoint;
+    using mechapunk::WayOut;
+
+    sim::World world = sim::World::Generate({.seed = 3, .robots = 2000});
+
+    // A room's way out in world points, as the view's own plan gives it: its
+    // building at the origin and unturned, one floor height a floor up. Only
+    // the joins of a route's steps are read, so where a building stands on
+    // its lot does not matter as long as one room's way is one polyline.
+    std::unordered_map<std::uint64_t, std::vector<WalkPoint>> ways;
+    const auto wayOf = [&](sim::EntityId room) -> std::vector<WalkPoint> {
+        if (const auto cached = ways.find(room.value); cached != ways.end()) {
+            return cached->second;
+        }
+        std::vector<WalkPoint> way;
+        if (const auto ref = world.Rooms().Find(room); ref) {
+            const sim::Building* building = world.State().city.FindBuilding(ref->building->id);
+            if (building != nullptr) {
+                const FloorPlan plan = PlanFloor(*building, ref->room->floor);
+                const mechapunk::RoomPlan* found = nullptr;
+                for (const mechapunk::RoomPlan& candidate : plan.rooms) {
+                    if (candidate.room == room) {
+                        found = &candidate;
+                    }
+                }
+                if (found != nullptr) {
+                    // Spot 0, or the room's door when it has no spots at all.
+                    const std::vector<NavPoint> nav = WayOut(*found, 0U, ref->room->floor);
+                    for (const NavPoint& point : nav) {
+                        way.push_back({.position =
+                                           glm::vec3{point.position.x, point.position.y,
+                                                    point.position.z} *
+                                               kMeters +
+                                           glm::vec3{0.0F,
+                                                    static_cast<float>(point.floor) *
+                                                        mechapunk::kFloorHeightMeters * kMeters,
+                                                    0.0F},
+                                         .spread = 0.0F,
+                                         .building = point.outside ? sim::EntityId{}
+                                                                  : ref->building->id,
+                                         .floor = point.floor});
+                    }
+                }
+            }
+        }
+        ways[room.value] = way;
+        return way;
+    };
+    // A street intersection, where the view places it: the saved city's
+    // millimetres of x and z at world scale, on the ground.
+    const auto nodePosition = [&](sim::NodeId node) {
+        const sim::CityNode& saved = world.State().city.nodes.at(node.value);
+        return glm::vec3{static_cast<float>(saved.x) * kMeters, 0.0F,
+                         static_cast<float>(saved.z) * kMeters};
+    };
+    // Whether a walk is stood at a point, exactly as the route put it there.
+    const auto stands = [](const std::vector<WalkPoint>& walk, glm::vec3 position) {
+        return std::ranges::any_of(walk, [&](const WalkPoint& point) {
+            return glm::distance(point.position, position) < 1e-3F;
+        });
+    };
+
+    std::size_t walking = 0;
+    std::size_t boundaries = 0;
+    std::size_t metroBoundaries = 0;
+    std::size_t ridden = 0;
+    std::size_t streetsChecked = 0;
+
+    // One robot's whole route, step by step.
+    const auto follow = [&](const sim::Robot& robot, const sim::City& city,
+                            sim::RoutePlanner& routes) {
+        if (robot.activity != sim::RobotActivity::Walking || robot.route.empty()) {
+            return;
+        }
+        const std::vector<sim::RouteStep>& steps = robot.route;
+        const RobotFrame frame{.id = robot.id,
+                               .activity = robot.activity,
+                               .location = robot.location,
+                               .destination = robot.destination,
+                               .departedAt = robot.departedAt,
+                               .arrivesAt = sim::ArrivalTick(steps),
+                               .workspace = robot.workspace};
+        const std::vector<WalkPoint> outWay = wayOf(robot.location);
+        const std::vector<WalkPoint> inWay = wayOf(robot.destination);
+        // One street way per Street step, in the route's order: the intersections
+        // the city's street planner walks between the step's two nodes, handed
+        // to the route code as spans over their own storage, as the view hands
+        // it its cache.
+        std::vector<std::vector<glm::vec3>> paths;
+        std::vector<std::span<const glm::vec3>> streets;
+        // A city that grew or had its grid rebuilt under a walk leaves the walk's
+        // steps naming nodes the street planner no longer joins: the view then
+        // has no way to draw for that step, and the test asks nothing of it.
+        std::vector<bool> walkableAt(steps.size(), false);
+        for (std::size_t point = 0U; point < steps.size(); ++point) {
+            const sim::RouteStep& step = steps[point];
+            if (step.kind != sim::StepKind::Street) {
+                continue;
+            }
+            const std::vector<sim::NodeId> nodes = routes.Path(step.fromNode, step.toNode);
+            walkableAt[point] = !nodes.empty() && nodes.front() == step.fromNode &&
+                                nodes.back() == step.toNode;
+            std::vector<glm::vec3> path;
+            for (const sim::NodeId node : nodes) {
+                path.push_back(nodePosition(node));
+            }
+            paths.push_back(std::move(path));
+            streets.push_back(paths.back());
+        }
+        // The car of the ride's train, posed on the platform its first ride
+        // boards at: the view poses it as it draws its train, and a step's
+        // doors are read against the car the step names.
+        std::optional<CarPose> car;
+        for (const sim::RouteStep& step : steps) {
+            if (step.kind != sim::StepKind::Ride || step.line >= city.lines.size()) {
+                continue;
+            }
+            const std::uint32_t platform =
+                city.lines.at(step.line).stops.at(step.fromStop).platform;
+            if (platform >= city.guideway.platforms.size()) {
+                break;
+            }
+            const auto pose = route::PlatformFrameOf(city, platform);
+            car = CarPose{.position = pose.middle + (pose.out * (2.0F * kMeters)),
+                          .forward = pose.along};
+            break;
+        }
+        const route::RouteWalks walks{.outWay = std::span<const WalkPoint>(outWay),
+                                      .inWay = std::span<const WalkPoint>(inWay),
+                                      .streets = streets,
+                                      .car = car};
+        for (const sim::RouteStep& step : steps) {
+            ridden += step.kind == sim::StepKind::Ride ? 1U : 0U;
+        }
+        std::vector<WalkPoint> before;
+        for (std::size_t index = 0; index < steps.size(); ++index) {
+            const std::vector<WalkPoint> walk =
+                route::StepPoints(city, steps, frame, walks, index);
+            ASSERT_FALSE(walk.empty())
+                << "robot " << robot.id.value << " has no points for step " << index;
+            const sim::RouteStep& step = steps[index];
+            // The step is walked through the places its own fields name.
+            switch (step.kind) {
+                case sim::StepKind::Street:
+                    if (walkableAt[index]) {
+                        ++streetsChecked;
+                        // The route code walks a street step on the pavement's
+                        // own height, where a station's stairs come down.
+                        const auto kerb = glm::vec3{0.0F, mechapunk::kStreetHeight, 0.0F};
+                        EXPECT_TRUE(stands(walk, nodePosition(step.fromNode) + kerb))
+                            << "robot " << robot.id.value << " step " << index
+                            << " does not start at its first node";
+                        EXPECT_TRUE(stands(walk, nodePosition(step.toNode) + kerb))
+                            << "robot " << robot.id.value << " step " << index
+                            << " does not reach its last node";
+                    }
+                    break;
+                case sim::StepKind::StationStairs: {
+                    if (step.platform >= city.guideway.platforms.size()) {
+                        break;
+                    }
+                    const auto stairs =
+                        route::StairsOf(city, step.platform, step.end == 1U ? 1.0F : -1.0F);
+                    EXPECT_TRUE(stands(walk, stairs.bottom))
+                        << "robot " << robot.id.value << " step " << index
+                        << " misses its platform's stairs foot";
+                    EXPECT_TRUE(stands(walk, stairs.top))
+                        << "robot " << robot.id.value << " step " << index
+                        << " misses its platform's stairs top";
+                    break;
+                }
+                case sim::StepKind::Wait:
+                    if (step.platform < city.guideway.platforms.size()) {
+                        EXPECT_TRUE(stands(walk, route::PlatformSpot(frame.id, city, step.platform)))
+                            << "robot " << robot.id.value
+                            << " does not wait at its own place on the platform";
+                    }
+                    break;
+                case sim::StepKind::Ride:
+                    if (car.has_value() && step.line < city.lines.size() &&
+                        step.toStop < city.lines.at(step.line).stops.size()) {
+                        EXPECT_TRUE(stands(walk, route::PlaceAboard(frame.id, *car)))
+                            << "robot " << robot.id.value << " step " << index
+                            << " misses its place in the car";
+                        // Out by the doors of the platform it leaves at, down
+                        // to that platform's stairs, which is where the step
+                        // ends and the step after begins.
+                        const float end =
+                            index + 1U < steps.size() &&
+                                    steps[index + 1U].kind == sim::StepKind::StationStairs
+                                ? static_cast<float>(steps[index + 1U].end == 1U ? 1 : -1)
+                                : -1.0F;
+                        const auto stairs = route::StairsOf(
+                            city, city.lines.at(step.line).stops.at(step.toStop).platform, end);
+                        EXPECT_TRUE(stands(walk, route::DoorFor(*car, stairs.top).second))
+                            << "robot " << robot.id.value << " step " << index
+                            << " does not step out by the alighting platform's doors";
+                        EXPECT_NEAR(glm::distance(walk.back().position, stairs.top), 0.0F, 1e-4F)
+                            << "robot " << robot.id.value << " step " << index
+                            << " does not end at its alighting platform's stairs";
+                    }
+                    break;
+                case sim::StepKind::Indoors:
+                    if (step.room == frame.location && !outWay.empty()) {
+                        EXPECT_TRUE(stands(walk, outWay.front().position))
+                            << "robot " << robot.id.value << " does not set off from its spot";
+                    }
+                    if (step.room == frame.destination && !inWay.empty()) {
+                        EXPECT_TRUE(stands(walk, inWay.front().position))
+                            << "robot " << robot.id.value << " step " << index
+                            << " does not reach its spot where it is going";
+                    }
+                    break;
+                case sim::StepKind::Stairs:
+                    if (step.fromFloor > step.toFloor && step.toFloor == 0U && !outWay.empty()) {
+                        // Down to the ground floor ends on the pavement in front
+                        // of the lobby: the way's own last point.
+                        EXPECT_NEAR(glm::distance(walk.back().position, outWay.back().position),
+                                    0.0F, 1e-4F)
+                            << "robot " << robot.id.value << " step " << index
+                            << " does not end on its building's pavement";
+                    }
+                    break;
+                default:
+                    break;
+            }
+            if (index > 0) {
+                ++boundaries;
+                if (step.kind == sim::StepKind::Ride ||
+                    step.kind == sim::StepKind::StationStairs ||
+                    steps[index - 1].kind == sim::StepKind::Ride ||
+                    steps[index - 1].kind == sim::StepKind::StationStairs) {
+                    ++metroBoundaries;
+                }
+                // Half a metre, in the world units the view works in: a robot
+                // never jumps where one step ends and the next begins.
+                EXPECT_LE(glm::distance(before.back().position, walk.front().position),
+                          0.5F * kMeters)
+                    << "robot " << robot.id.value << " jumps between step " << index - 1
+                    << " and " << index;
+            }
+            before = walk;
+        }
+        ++walking;
+    };
+
+    // Two days of the city, asking at six minutes of it: at any one minute few
+    // robots are mid-trip, and only some of those ride the metro.
+    for (int minute = 1; minute <= 2880; ++minute) {
+        world.Step();
+        if (minute % 480 != 0) {
+            continue;
+        }
+        sim::RoutePlanner routes(world.State().city);
+        for (const sim::Robot& robot : world.State().robots) {
+            follow(robot, world.State().city, routes);
+        }
+    }
+    ASSERT_GT(walking, 0U)
+        << "two days of a generated city leave no robot walking with a route";
+    EXPECT_GT(boundaries, 0U);
+    ASSERT_GT(ridden, 0U)
+        << "two days of a generated city leave no walking robot riding the metro";
+    EXPECT_GT(metroBoundaries, 0U)
+        << "no metro step of a route was walked up to another";
+    EXPECT_GT(streetsChecked, 0U)
+        << "no street step of a route was walked between its own two nodes";
 }

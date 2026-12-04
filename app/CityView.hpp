@@ -102,6 +102,17 @@ struct Stairs {
     glm::vec3 bottom;
 };
 
+// A point of a robot's walk. Indoor points belong to a building floor.
+// Namespace type, so the route-following code (RouteWalks.hpp) and the
+// layout tests can build walks without a CityView; `CityView` keeps a
+// `WalkPoint` alias over it.
+struct WalkPoint {
+    glm::vec3 position;
+    float spread;  // How far robots fan out across the street, 0 to 1.
+    sim::EntityId building;  // None outdoors.
+    std::uint32_t floor;
+};
+
 // Turns the simulated city into render commands at real-world scale: streets,
 // buildings with windows, robots walking outside, and the open building as a
 // cutaway with walls, doors, windows, furniture and robots in their rooms.
@@ -233,13 +244,8 @@ private:
         glm::vec3 position;
         glm::vec3 color;
     };
-    // A point of a robot's walk. Indoor points belong to a building floor.
-    struct WalkPoint {
-        glm::vec3 position;
-        float spread;  // How far robots fan out across the street, 0 to 1.
-        sim::EntityId building;  // None outdoors.
-        std::uint32_t floor;
-    };
+    // A point of a robot's walk; namespace type shared with the route code.
+    using WalkPoint = mechapunk::WalkPoint;
     using Walk = std::vector<WalkPoint>;
     // The ways out of a room to the pavement in front of its building.
     struct RoomWays {
@@ -304,8 +310,6 @@ private:
                                             std::uint32_t train);
     // Where a train of the timetable is drawn.
     [[nodiscard]] TrainPose TrainPoseOf(const sim::TrainState& train) const;
-    // The trains a rider takes, planned again from its ride.
-    const std::vector<sim::Leg>& LegsOf(const RobotFrame& robot);
     // A box turned to run from one point to another.
     void AddStaticBeam(glm::vec3 from, glm::vec3 to, float width, float height,
                        glm::vec3 color);
@@ -414,8 +418,12 @@ private:
     [[nodiscard]] std::optional<Placement> FollowWalk(const RobotFrame& robot, double start,
                                                       double end, double renderTick,
                                                       bool boarding) const;
-    // Position along the walk and the direction of travel; nothing while
-    // the robot rides the metro.
+    // Where a walking robot is, following the steps it saved when it set off
+    // (task O, step O3c2c): the step under way at `renderTick`, its points,
+    // and the robot's place along them. Nothing while its route is empty.
+    [[nodiscard]] std::optional<Placement> FollowRoute(const RobotFrame& robot,
+                                                        double renderTick);
+    // Position along the walk and the direction of travel.
     [[nodiscard]] std::optional<Placement> RobotPosition(const RobotFrame& robot,
                                                          double renderTick);
     // The ways out of a room, made once; nothing for an unknown room.
@@ -508,14 +516,6 @@ private:
     sim::RoomIndex rooms_;
     sim::RoutePlanner routes_;
     sim::Metro metro_;
-    struct RideLegs {
-        bool known{false};
-        sim::Tick boardsAt{};
-        std::uint32_t from{};
-        std::uint32_t to{};
-        std::vector<sim::Leg> legs;
-    };
-    std::unordered_map<std::uint64_t, RideLegs> rideLegs_;
     std::unordered_map<std::uint64_t, std::size_t> residentIndex_;
     sim::Tick residentsTick_{};
     RenderAssets& assets_;

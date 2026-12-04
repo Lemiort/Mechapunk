@@ -398,7 +398,7 @@ its stops).
   station.
 - Check: build, ctest, `ContextBudget`.
 
-### - [ ] O3c2c. The view follows the route (new module `view-routes`)
+### - [x] O3c2c. The view follows the route (new module `view-routes`)
 
 - Module: view-routes (new: `app/CityRoutes.cpp`). Depends on: O3c2a, O3c2b.
   Save change: no.
