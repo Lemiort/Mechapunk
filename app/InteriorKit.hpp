@@ -304,10 +304,23 @@ inline void Core(FloorPlan& plan) {
     FloorFinish(plan, {-kHalfWidth, -kHalfDepth}, {kCoreEdge, kHalfDepth},
                 kCorridorFloor);
     Place(plan, PropKind::Stairs, {-10.5F, 0.0F, 5.8F}, {0.0F, 1.0F});
-    plan.boxes.push_back({.minimum = {-12.4F, 0.0F, -5.2F},
-                          .maximum = {-8.6F, kWallHeightMeters, -1.75F},
-                          .color = kShaft});
-    Place(plan, PropKind::ElevatorDoors, {-10.5F, 0.0F, -1.7F}, {0.0F, 1.0F});
+    // One shaft across the core, or two of 1.9 m side by side; none in a
+    // building too low for an elevator.
+    if (plan.elevatorCars == 1) {
+        plan.boxes.push_back({.minimum = {-12.4F, 0.0F, -5.2F},
+                              .maximum = {-8.6F, kWallHeightMeters, -1.75F},
+                              .color = kShaft});
+        Place(plan, PropKind::ElevatorDoors, {-10.5F, 0.0F, -1.7F}, {0.0F, 1.0F});
+    } else if (plan.elevatorCars >= 2) {
+        plan.boxes.push_back({.minimum = {-12.4F, 0.0F, -5.2F},
+                              .maximum = {-10.5F, kWallHeightMeters, -1.75F},
+                              .color = kShaft});
+        plan.boxes.push_back({.minimum = {-10.5F, 0.0F, -5.2F},
+                              .maximum = {-8.6F, kWallHeightMeters, -1.75F},
+                              .color = kShaft});
+        Place(plan, PropKind::ElevatorDoors, {-11.45F, 0.0F, -1.7F}, {0.0F, 1.0F});
+        Place(plan, PropKind::ElevatorDoors, {-9.55F, 0.0F, -1.7F}, {0.0F, 1.0F});
+    }
     HangLamp(plan, {-10.5F, 0.0F, 1.2F}, {});
     for (const float sign : {-1.0F, 1.0F}) {
         Wall(plan, {kCoreEdge, sign * kCorridorHalf}, {kCoreEdge, sign * kHalfDepth},

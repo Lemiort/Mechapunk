@@ -14,6 +14,7 @@
 #include <glm/ext/vector_float2.hpp>
 #include <glm/trigonometric.hpp>
 
+#include "mechapunk/sim/Elevators.hpp"
 #include "mechapunk/sim/Venues.hpp"
 
 #include "InteriorKit.hpp"
@@ -35,12 +36,17 @@ constexpr vec3 kLobby{-10.5F, 0.0F, kHalfDepth - 0.8F};
 
 constexpr vec3 kLobbyOutside{-10.5F, 0.0F, kHalfDepth + 0.8F};
 
+// The elevator doors' x for two cars (west, east) and for one, and the z they
+// stand at.
+constexpr float kShaftDoorX[3]{-11.45F, -9.55F, -10.5F};
+constexpr float kShaftDoorZ = -1.7F;
+
 }  // namespace
 
 // namespace
 
-std::vector<NavPoint> WayOut(const RoomPlan& room, std::size_t spot,
-                             std::uint32_t floor) {
+std::vector<NavPoint> WayToCore(const RoomPlan& room, std::size_t spot,
+                                std::uint32_t floor) {
     std::vector<NavPoint> way;
     const auto add = [&](vec3 position, std::uint32_t level, bool outside = false) {
         way.push_back({.position = position, .floor = level, .outside = outside});
@@ -55,25 +61,61 @@ std::vector<NavPoint> WayOut(const RoomPlan& room, std::size_t spot,
     for (std::size_t index = room.entry.size(); index-- > 0;) {
         add(room.entry[index], floor, room.streetDoor && index == 0);
     }
+    if (!room.streetDoor) {
+        add(kCoreHall, floor);
+    }
+    return way;
+}
+
+std::vector<NavPoint> Flights(std::uint32_t from, std::uint32_t to) {
+    std::vector<NavPoint> way;
+    const auto add = [&](vec3 position, std::uint32_t level) {
+        way.push_back({.position = position, .floor = level, .outside = false});
+    };
+    if (from == to) {
+        return way;
+    }
+    // Down: off each flight at its foot, round it to the landing, and down the
+    // next. Up is the same points the other way.
+    const std::uint32_t top = std::max(from, to);
+    const std::uint32_t bottom = std::min(from, to);
+    add(kStairsLanding, top);
+    for (std::uint32_t level = top; level-- > bottom;) {
+        add(kStairsFoot, level);
+        if (level > bottom) {
+            add(kBesideFoot, level);
+            add(kBesideLanding, level);
+            add(kStairsLanding, level);
+        }
+    }
+    if (from < to) {
+        std::ranges::reverse(way);
+    }
+    return way;
+}
+
+NavPoint ElevatorDoor(std::uint32_t cars, std::uint32_t car, std::uint32_t floor) {
+    const float x = cars >= 2 ? (car == 0 ? kShaftDoorX[0] : kShaftDoorX[1]) : kShaftDoorX[2];
+    return {.position = {x, 0.0F, kShaftDoorZ + 0.7F}, .floor = floor, .outside = false};
+}
+
+std::vector<NavPoint> WayOut(const RoomPlan& room, std::size_t spot,
+                             std::uint32_t floor) {
+    std::vector<NavPoint> way = WayToCore(room, spot, floor);
+    const auto add = [&](vec3 position, std::uint32_t level, bool outside = false) {
+        way.push_back({.position = position, .floor = level, .outside = outside});
+    };
     if (room.streetDoor) {
         // Along the shop fronts to the lobby door.
         add(kLobbyOutside, 0, true);
         return way;
     }
-    // Through the core and down one flight a floor: off each flight at its
-    // foot, round it to the landing, and down the next.
-    add(kCoreHall, floor);
+    // Through the core and down one flight a floor.
     if (floor == 0) {
         add(kBesideFoot, 0);
     } else {
-        add(kStairsLanding, floor);
-        for (std::uint32_t level = floor; level-- > 0;) {
-            add(kStairsFoot, level);
-            if (level > 0) {
-                add(kBesideFoot, level);
-                add(kBesideLanding, level);
-                add(kStairsLanding, level);
-            }
+        for (const NavPoint& point : Flights(floor, 0)) {
+            way.push_back(point);
         }
     }
     add(kLobby, 0);
@@ -89,6 +131,7 @@ FloorPlan PlanFloor(const sim::Building& building, std::uint32_t floor) {
         }
     }
     FloorPlan plan;
+    plan.elevatorCars = sim::CarsOf(building.floors, sim::ElevatorRules{});
     if (building.kind == sim::BuildingKind::Workplace) {
         WorkplaceFloor(plan, rooms, floor == 0);
     } else if (floor == 0) {

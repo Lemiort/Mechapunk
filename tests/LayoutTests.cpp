@@ -9,6 +9,7 @@
 #include <glm/ext/vector_float3.hpp>
 
 #include "Interior.hpp"
+#include "mechapunk/sim/Elevators.hpp"
 #include "mechapunk/sim/World.hpp"
 
 namespace sim = mechapunk::sim;
@@ -145,4 +146,66 @@ TEST(Layout, VenuesInWorkplacesHaveStreetDoors) {
         }
     }
     EXPECT_GT(checked, 20U);
+}
+
+// Step O6a: a building has as many shafts and elevator doors as the simulation
+// gives it cars, the stair points of a way out are the ones between floors, and
+// the point before a car's doors stands in the core, clear of its shaft.
+TEST(Layout, ShaftsFollowTheCarsOfTheBuilding) {
+    const sim::World world = sim::World::Generate({.seed = 5, .robots = 600});
+    std::size_t tall = 0;
+    for (const sim::Building& building : world.State().city.buildings) {
+        const std::uint32_t cars = sim::CarsOf(building.floors, sim::ElevatorRules{});
+        for (std::uint32_t floor = 0; floor < building.floors; ++floor) {
+            const FloorPlan plan = mechapunk::PlanFloor(building, floor);
+            EXPECT_EQ(plan.elevatorCars, cars);
+            const auto doors = static_cast<std::uint32_t>(std::ranges::count_if(
+                plan.props, [](const mechapunk::PlacedProp& prop) {
+                    return prop.kind == mechapunk::PropKind::ElevatorDoors;
+                }));
+            EXPECT_EQ(doors, cars) << building.name;
+            for (std::uint32_t car = 0; car < cars; ++car) {
+                const NavPoint front = mechapunk::ElevatorDoor(cars, car, floor);
+                for (const WallBox& box : plan.boxes) {
+                    const bool inside = front.position.x > box.minimum.x &&
+                                        front.position.x < box.maximum.x &&
+                                        front.position.z > box.minimum.z &&
+                                        front.position.z < box.maximum.z &&
+                                        box.maximum.y > kChest;
+                    EXPECT_FALSE(inside && box.color.x == 0.2F) << building.name;
+                }
+            }
+        }
+        tall += cars == 2 ? 1 : 0;
+    }
+    EXPECT_GT(tall, 0U) << "no building of 11 floors in the test city";
+}
+
+TEST(Layout, FlightsAreTheStairPartOfAWayOut) {
+    EXPECT_TRUE(mechapunk::Flights(2, 2).empty());
+    const std::vector<NavPoint> down = mechapunk::Flights(3, 0);
+    const std::vector<NavPoint> up = mechapunk::Flights(0, 3);
+    ASSERT_EQ(down.size(), up.size());
+    for (std::size_t index = 0; index < down.size(); ++index) {
+        EXPECT_EQ(down[index].position, up[down.size() - 1 - index].position);
+        EXPECT_EQ(down[index].floor, up[down.size() - 1 - index].floor);
+    }
+    const sim::World world = sim::World::Generate({.seed = 5, .robots = 300});
+    for (const sim::Building& building : world.State().city.buildings) {
+        if (building.floors < 4 || building.kind != sim::BuildingKind::Habitat) {
+            continue;
+        }
+        const FloorPlan plan = mechapunk::PlanFloor(building, 3);
+        for (const RoomPlan& room : plan.rooms) {
+            const std::vector<NavPoint> way = mechapunk::WayOut(room, 0, 3);
+            const std::vector<NavPoint> toCore = mechapunk::WayToCore(room, 0, 3);
+            ASSERT_GE(way.size(), toCore.size() + down.size() + 2);
+            for (std::size_t index = 0; index < down.size(); ++index) {
+                EXPECT_EQ(way[toCore.size() + index].position, down[index].position);
+                EXPECT_EQ(way[toCore.size() + index].floor, down[index].floor);
+            }
+            return;
+        }
+    }
+    ADD_FAILURE() << "no home of four floors in the test city";
 }

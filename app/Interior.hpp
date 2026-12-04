@@ -84,6 +84,9 @@ struct FloorPlan {
     std::vector<PlacedProp> props;
     std::vector<RoomPlan> rooms;
     std::vector<Lamp> lamps;
+    // How many elevator cars the building has (0, 1 or 2): the core draws
+    // that many shafts and doors. Set before the floor is laid out.
+    std::uint32_t elevatorCars{0};
 };
 
 [[nodiscard]] FloorPlan PlanFloor(const sim::Building& building,
@@ -94,5 +97,22 @@ struct FloorPlan {
 // A spot past the last starts at the room's door.
 [[nodiscard]] std::vector<NavPoint> WayOut(const RoomPlan& room, std::size_t spot,
                                            std::uint32_t floor);
+
+// The way from spot `spot` of `room` to the core of its floor: through the
+// room's door and the corridor to the core hall, which `WayOut` goes on from
+// (a room with its own street door goes to the pavement instead and has no
+// core to reach).
+[[nodiscard]] std::vector<NavPoint> WayToCore(const RoomPlan& room, std::size_t spot,
+                                              std::uint32_t floor);
+
+// The stair points between two floors, down from the first to the second or up
+// from it: off the landing of `from`, round each flight to the next. Nothing
+// when the floors are the same.
+[[nodiscard]] std::vector<NavPoint> Flights(std::uint32_t from, std::uint32_t to);
+
+// The point in front of car `car`'s doors on a floor of a building with `cars`
+// cars (one car's doors stand mid-core, two cars' doors apart).
+[[nodiscard]] NavPoint ElevatorDoor(std::uint32_t cars, std::uint32_t car,
+                                    std::uint32_t floor);
 
 }  // namespace mechapunk

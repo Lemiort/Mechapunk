@@ -615,7 +615,17 @@ its stops).
   late arrivals and wages in the note, and the elevator share of floor
   changes (count it in the test, not in the save).
 
-### - [ ] O6a. Two elevator shafts in the core (floor-plans)
+### - [x] O6a. Two elevator shafts in the core (floor-plans)
+
+- Done 2026-12-04, no save change. `FloorPlan` gained `elevatorCars` (set by
+  `PlanFloor` from `sim::CarsOf` with the default rules before the floor is laid
+  out), so `Core(plan)` keeps its signature and draws 0, 1 or 2 shafts and door pairs
+  (a building below four floors now has no shaft at all, as the simulation says).
+  `ElevatorDoor(cars, car, floor)` takes the car count too (one car's doors stand
+  at x -10.5, two cars' at -11.45 and -9.55), 0.7 m before the door. `WayToCore`,
+  `Flights` and `WayOut` as the step says; `WayOut` is today's points exactly.
+  Tests: `Layout.ShaftsFollowTheCarsOfTheBuilding`, `Layout.FlightsAreTheStairPartOfAWayOut`;
+  the wall checks of `WaysOutPassThroughDoors` pass with two shafts. Not seen in the game.
 
 - Module: floor-plans. Depends on: O4. Save change: no.
 - Open: `app/InteriorKit.hpp` (`Core`), `app/Interior.hpp`, `app/Interior.cpp`
