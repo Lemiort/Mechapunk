@@ -668,6 +668,14 @@ struct MetroSettings {
     // least this many minutes a day for every thousand credits it costs.
     std::int64_t minutesPerThousandCredits{2};
 
+    // The places of a train car (task O, step O8): seats, then standing
+    // places, at most 64 together. A car with none takes nobody and robots
+    // walk. A robot that finds a train full waits for the next of its line,
+    // up to this many runs, and then walks.
+    std::int64_t seatsPerCar{16};
+    std::int64_t standingPerCar{24};
+    std::int64_t maxRunsWaited{6};
+
     // Credits City Hall pays the supply market for each station it opens.
     std::int64_t stationCost{2000};
 

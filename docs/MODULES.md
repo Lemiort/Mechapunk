@@ -14,12 +14,12 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 
 | Module | Tokens | Files |
 |---|---:|---|
-| world | 23k | `World.hpp`, `WorldInternal.hpp`, `World.cpp`, `Behaviour.cpp`, `Residents.cpp`, `WorldTests.cpp` |
+| world | 24k | `World.hpp`, `WorldInternal.hpp`, `World.cpp`, `Behaviour.cpp`, `Residents.cpp`, `WorldTests.cpp` |
 | outings | 18k | `World.hpp`, `WorldInternal.hpp`, `Outings.cpp`, `WorldTests.cpp` |
 | officer-patrols | 17k | `World.hpp`, `WorldInternal.hpp`, `BehaviourPatrols.cpp`, `WorldTests.cpp` |
-| walks | 17k | `World.hpp`, `WorldInternal.hpp`, `Walks.cpp`, `Transit.cpp`, `TransitTests.cpp` |
+| walks | 18k | `World.hpp`, `WorldInternal.hpp`, `Walks.cpp`, `Transit.cpp`, `TransitTests.cpp` |
 | routes | 5k | `Ids.hpp`, `Route.hpp`, `Route.cpp`, `RouteTests.cpp` |
-| elevators | 11k | `City.hpp`, `Route.hpp`, `Elevators.hpp`, `Elevators.cpp`, `ElevatorTests.cpp`, `NavigationTests.cpp` |
+| elevators | 13k | `City.hpp`, `Route.hpp`, `Elevators.hpp`, `Elevators.cpp`, `ElevatorTests.cpp`, `NavigationTests.cpp` |
 | boarding | 10k | `Timetable.hpp`, `Route.hpp`, `Boarding.hpp`, `Boarding.cpp`, `BoardingTests.cpp` |
 | generation | 23k | `World.hpp`, `WorldInternal.hpp`, `Generation.cpp`, `City.hpp`, `City.cpp`, `Names.hpp`, `CityTests.cpp` |
 | city-buildings | 9k | `City.hpp`, `CityInternal.hpp`, `CityBuildings.cpp`, `CityTests.cpp` |
@@ -33,7 +33,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | route-validation | 18k | `World.hpp`, `Route.hpp`, `ValidationRoutes.cpp`, `ValidationRouteTests.cpp` |
 | money | 22k | `World.hpp`, `Economy.hpp`, `EconomyInternal.hpp`, `Economy.cpp`, `Money.cpp`, `EconomyTests.cpp` |
 | settlement | 15k | `World.hpp`, `Economy.hpp`, `EconomyInternal.hpp`, `Settlement.cpp` |
-| property | 18k | `World.hpp`, `Economy.hpp`, `EconomyInternal.hpp`, `Property.cpp`, `HousingTests.cpp` |
+| property | 19k | `World.hpp`, `Economy.hpp`, `EconomyInternal.hpp`, `Property.cpp`, `HousingTests.cpp` |
 | founding | 18k | `World.hpp`, `Economy.hpp`, `EconomyInternal.hpp`, `Founding.cpp`, `Banks.cpp`, `Corporations.cpp`, `BanksTests.cpp` |
 | units | 16k | `World.hpp`, `Economy.hpp`, `EconomyInternal.hpp`, `Units.cpp`, `VenueTests.cpp` |
 | statistics | 22k | `Economy.hpp`, `EconomyInternal.hpp`, `EconomyStatistics.cpp`, `Statistics.hpp`, `StatisticsInternal.hpp`, `Statistics.cpp`, `StatisticsChronicle.cpp`, `StatisticsConstruction.cpp` |
@@ -44,7 +44,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | life-cycle | 19k | `World.hpp`, `Construction.hpp`, `LifeCycle.cpp`, `LifeCycleTests.cpp` |
 | bodies | 21k | `Body.hpp`, `World.hpp`, `Body.cpp`, `BodyTests.cpp` |
 | body-repairs | 10k | `Body.hpp`, `World.hpp`, `BodyRepairs.cpp` |
-| metro | 23k | `Metro.hpp`, `Metro.cpp`, `Transit.cpp`, `TransitGrowth.cpp`, `MetroTests.cpp`, `TransitTests.cpp`, `TransitGrowthTests.cpp` |
+| metro | 24k | `Metro.hpp`, `Metro.cpp`, `Transit.cpp`, `TransitGrowth.cpp`, `MetroTests.cpp`, `TransitTests.cpp`, `TransitGrowthTests.cpp` |
 | guideway | 8k | `Guideway.hpp`, `Guideway.cpp`, `GuidewayTests.cpp` |
 | track-laying | 15k | `Guideway.hpp`, `City.hpp`, `TrackLaying.hpp`, `TrackLaying.cpp`, `TrackLayingTests.cpp` |
 | track-extension | 20k | `Guideway.hpp`, `City.hpp`, `TrackLaying.hpp`, `TrackExtension.cpp`, `TrackExtensionTests.cpp` |
@@ -54,7 +54,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | track-paths | 13k | `Guideway.hpp`, `City.hpp`, `TrackLaying.hpp`, `TrackPaths.cpp`, `TrackPathsTests.cpp` |
 | timetable | 23k | `Guideway.hpp`, `Metro.hpp`, `Timetable.hpp`, `Timetable.cpp`, `TimetableTests.cpp` |
 | saves | 15k | `Save.hpp`, `Save.cpp`, `Migrations.hpp`, `Migrations.cpp`, `SaveTests.cpp`, `SaveFixtureTests.cpp` |
-| settings | 16k | `Settings.hpp`, `Settings.cpp`, `SettingsTests.cpp` |
+| settings | 17k | `Settings.hpp`, `Settings.cpp`, `SettingsTests.cpp` |
 | basics | 4k | `GameTime.hpp`, `Ids.hpp`, `Random.hpp`, `Weather.hpp`, `GameTime.cpp`, `Random.cpp`, `Weather.cpp`, `RandomTests.cpp`, `WeatherTests.cpp` |
 | runner | 14k | `World.hpp`, `main.cpp` |
 | view-core | 22k | `CityView.hpp`, `CityViewInternal.hpp`, `CityView.cpp`, `CityStatic.cpp` |

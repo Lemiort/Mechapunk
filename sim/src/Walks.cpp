@@ -64,11 +64,14 @@ void World::StartWalk(Robot& robot, EntityId destination) {
 void World::ReleaseRoute(const std::vector<RouteStep>& route) {
     const ElevatorRules rules = RulesOf(state_.settings.nav);
     for (const RouteStep& step : route) {
-        if (step.kind != StepKind::Elevator) {
-            continue;
-        }
-        if (const Building* building = state_.city.FindBuilding(step.building)) {
-            elevators_.Release(step, building->floors, rules);
+        if (step.kind == StepKind::Ride && step.line < state_.city.lines.size()) {
+            trains_.Release(
+                step, metro_.ServiceDayOf(step.line, step.run, step.fromStop, step.starts),
+                static_cast<std::uint32_t>(state_.city.lines[step.line].stops.size()));
+        } else if (step.kind == StepKind::Elevator) {
+            if (const Building* building = state_.city.FindBuilding(step.building)) {
+                elevators_.Release(step, building->floors, rules);
+            }
         }
     }
 }
@@ -89,9 +92,9 @@ std::vector<RouteStep> World::PlanRoute(const Robot& robot, EntityId fromRoomId,
     const ElevatorRules rules = RulesOf(nav);
     const double factor =
         static_cast<double>(WalkFactorPercent(robot.body, state_.settings.body)) / 100.0;
-    const PartState& legs = Part(robot.body, BodyPart::Legs);
+    const PartState& bodyLegs = Part(robot.body, BodyPart::Legs);
     const bool brokenLegs =
-        !legs.lost && legs.condition <= state_.settings.body.brokenLegsCondition;
+        !bodyLegs.lost && bodyLegs.condition <= state_.settings.body.brokenLegsCondition;
 
     std::vector<RouteStep> route;
     double t = static_cast<double>(state_.tick);
@@ -188,65 +191,137 @@ std::vector<RouteStep> World::PlanRoute(const Robot& robot, EntityId fromRoomId,
         return route;
     }
     // By metro. The robot reaches its platform at `boardsAt`; the timetable
-    // answers with the trains it can take from then.
+    // answers with the trains it can take from then. The robot enters the
+    // station by the end of the platform nearer where it came from, and rides
+    // the car nearer the end it will leave by; a leg whose car is full lets the
+    // train go and takes the next run of the line, up to
+    // `metro.maxRunsWaited` runs, after which the robot walks.
     const NodeId boardNode = state_.city.stations.at(estimate.fromStation).node;
     const NodeId alightNode = state_.city.stations.at(estimate.toStation).node;
     street(start, boardNode, metersToStation_.at(start.value));
     const double boardsAt = t;
-    const std::vector<Leg> legs2 = metro_.Route(estimate.fromStation, estimate.toStation, boardsAt);
-    if (legs2.empty()) {
-        // No train to take at that minute: walk, and give back what was booked.
+    std::vector<Leg> legs = metro_.Route(estimate.fromStation, estimate.toStation, boardsAt);
+    const MetroSettings& metroSettings = state_.settings.metro;
+    const auto seats = static_cast<std::uint32_t>(metroSettings.seatsPerCar);
+    const auto standing = static_cast<std::uint32_t>(metroSettings.standingPerCar);
+    const auto platformOfStop = [&](std::uint32_t line, std::uint32_t stop) {
+        return state_.city.lines.at(line).stops.at(stop).platform;
+    };
+    const CityNode& endNode = state_.city.nodes.at(end.value);
+    const CityNode& startNode = state_.city.nodes.at(start.value);
+    std::vector<RouteStep> rides;
+    bool giveUp = legs.empty();
+    for (std::size_t leg = 0; leg < legs.size() && !giveUp; ++leg) {
+        for (std::uint32_t waited = 0;; ++waited) {
+            const bool last = leg + 1 == legs.size();
+            const Leg& ride = legs[leg];
+            const auto stopCount = static_cast<std::uint32_t>(state_.city.lines.at(ride.line).stops.size());
+            // The end it leaves by: toward the street it walks on to, and
+            // whichever end of the platform's segment a change of line has.
+            const std::uint32_t alightPlatform = platformOfStop(ride.line, ride.toStop);
+            const std::uint8_t exitEnd =
+                last ? NearerPlatformEnd(state_.city, alightPlatform, endNode.x, endNode.z)
+                     : 0;
+            const std::uint32_t car =
+                exitEnd == AheadEndOfStop(state_.city, ride.line, ride.toStop) ? 0U : 1U;
+            const std::int64_t day =
+                metro_.ServiceDayOf(ride.line, ride.run, ride.fromStop, ride.departs);
+            RouteStep step;
+            step.kind = StepKind::Ride;
+            step.starts = ride.departs;
+            step.ends = ride.arrives;
+            step.line = ride.line;
+            step.run = ride.run;
+            step.fromStop = ride.fromStop;
+            step.toStop = ride.toStop;
+            // A ride the booking does not know (it does not run forward from
+            // one stop of its run to a later one) keeps car 0, place 0.
+            const bool bookable = ride.fromStop < ride.toStop;
+            bool placed = !bookable;
+            if (bookable) {
+                const auto booking = trains_.Book(ride.line, ride.run, day, ride.fromStop,
+                                                  ride.toStop, stopCount, car, seats, standing);
+                if (booking) {
+                    placed = true;
+                    step.car = booking->car;
+                    step.place = booking->place;
+                    const PlacePoint point = PlaceOf(booking->place, seats, standing);
+                    step.door = DoorOf(point, PlatformSideOfStop(state_.city, ride.line,
+                                                                 ride.fromStop));
+                    step.alightDoor =
+                        DoorOf(point, PlatformSideOfStop(state_.city, ride.line, ride.toStop));
+                }
+            }
+            if (placed) {
+                rides.push_back(step);
+                break;
+            }
+            // Full: the robot lets this train go and takes the next of the
+            // line. The legs after it are asked again from that minute.
+            ++state_.today.leftOnPlatform;
+            if (waited + 1 > static_cast<std::uint32_t>(metroSettings.maxRunsWaited)) {
+                giveUp = true;
+                break;
+            }
+            std::vector<Leg> later = metro_.Route(ride.fromStation, estimate.toStation,
+                                                  ride.departs + 1e-6);
+            if (later.empty()) {
+                giveUp = true;
+                break;
+            }
+            legs.erase(legs.begin() + static_cast<std::ptrdiff_t>(leg), legs.end());
+            legs.insert(legs.end(), later.begin(), later.end());
+        }
+    }
+    if (giveUp) {
+        // No train to take at that minute, or none with a place: walk, and
+        // give back everything booked for the way by metro.
+        ReleaseRoute(rides);
         ReleaseRoute(route);
         return PlanRoute(robot, fromRoomId, toRoomId, false);
     }
-    const auto platformOf = [&](const Leg& leg, bool boarding) {
-        return state_.city.lines.at(leg.line)
-            .stops.at(boarding ? leg.fromStop : leg.toStop)
-            .platform;
-    };
+    const std::uint32_t boardPlatform = platformOfStop(legs.front().line, legs.front().fromStop);
+    const std::uint8_t enterEnd =
+        NearerPlatformEnd(state_.city, boardPlatform, startNode.x, startNode.z);
     {
         RouteStep step;
         step.kind = StepKind::StationStairs;
         step.starts = t;
         step.ends = t;
-        step.platform = platformOf(legs2.front(), true);
+        step.platform = boardPlatform;
         step.up = true;
+        step.end = enterEnd;
         route.push_back(step);
         RouteStep wait;
         wait.kind = StepKind::Wait;
         wait.starts = t;
-        wait.ends = legs2.front().departs;
-        wait.platform = step.platform;
+        wait.ends = legs.front().departs;
+        wait.platform = boardPlatform;
+        wait.end = enterEnd;
         route.push_back(wait);
         t = wait.ends;
     }
-    for (std::size_t leg = 0; leg < legs2.size(); ++leg) {
-        RouteStep step;
-        step.kind = StepKind::Ride;
-        step.starts = legs2[leg].departs;
-        step.ends = legs2[leg].arrives;
-        step.line = legs2[leg].line;
-        step.run = legs2[leg].run;
-        step.fromStop = legs2[leg].fromStop;
-        step.toStop = legs2[leg].toStop;
-        route.push_back(step);
-        t = step.ends;
-        if (leg + 1 < legs2.size()) {
+    for (std::size_t leg = 0; leg < rides.size(); ++leg) {
+        route.push_back(rides[leg]);
+        t = rides[leg].ends;
+        if (leg + 1 < rides.size()) {
             RouteStep changeLine;
             changeLine.kind = StepKind::Transfer;
             changeLine.starts = t;
-            changeLine.ends = legs2[leg + 1].departs;
+            changeLine.ends = rides[leg + 1].starts;
             route.push_back(changeLine);
             t = changeLine.ends;
         }
     }
     {
+        const std::uint32_t alightPlatform = platformOfStop(legs.back().line, legs.back().toStop);
         RouteStep step;
         step.kind = StepKind::StationStairs;
         step.starts = t;
         step.ends = t;
-        step.platform = platformOf(legs2.back(), false);
+        step.platform = alightPlatform;
         step.up = false;
+        step.end = NearerPlatformEnd(state_.city, alightPlatform, endNode.x, endNode.z);
         route.push_back(step);
     }
     street(alightNode, end, metersToStation_.at(end.value));

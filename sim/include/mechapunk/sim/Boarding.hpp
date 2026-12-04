@@ -49,6 +49,20 @@ struct PlacePoint {
 // (doors 0 behind and 1 ahead) and +1 for the right (2 behind and 3 ahead).
 [[nodiscard]] std::uint32_t DoorOf(const PlacePoint& point, std::int8_t side);
 
+// Which end of a platform stands nearer a point of the city, in street
+// coordinates: 0 the end behind the platform's segment, 1 the end ahead along
+// it. The stairs stand at both ends of every platform.
+[[nodiscard]] std::uint8_t NearerPlatformEnd(const City& city, std::uint32_t platform,
+                                             std::int32_t x, std::int32_t z);
+
+// The end of the platform at a line's stop that is ahead of the train
+// stopped there (the end of its segment it runs toward), and which side of
+// that train the platform is on: -1 its left, +1 its right.
+[[nodiscard]] std::uint8_t AheadEndOfStop(const City& city, std::uint32_t line,
+                                          std::uint32_t stop);
+[[nodiscard]] std::int8_t PlatformSideOfStop(const City& city, std::uint32_t line,
+                                             std::uint32_t stop);
+
 struct TrainBooking {
     std::uint32_t car{};
     std::uint32_t place{};

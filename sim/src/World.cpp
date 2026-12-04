@@ -60,6 +60,9 @@ World::World(WorldState state)
     IndexEconomy();
     CountResidents();
     elevators_.Rebuild(state_.robots, state_.city, RulesOf(state_.settings.nav));
+    trains_.Rebuild(state_.robots, state_.city, [this](const RouteStep& step) {
+        return metro_.ServiceDayOf(step.line, step.run, step.fromStop, step.starts);
+    });
     for (const Robot& robot : state_.robots) {
         if (robot.activity == RobotActivity::Visiting) {
             ++reserved_[robot.location.value];

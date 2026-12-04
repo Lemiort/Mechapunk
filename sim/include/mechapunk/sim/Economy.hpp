@@ -114,6 +114,8 @@ struct DayCounters {
     std::int64_t rent{};
     std::int64_t upkeep{};
     std::int64_t fares{};
+    // Robots that found the train full and let it go (task O, step O8).
+    std::int64_t leftOnPlatform{};
     std::int64_t supplies{};
     std::int64_t dividends{};
     std::int64_t interest{};

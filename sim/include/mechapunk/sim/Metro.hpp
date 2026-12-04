@@ -171,6 +171,10 @@ public:
     // before it can pose the car (task O, step O3c2b). 0 when the line has no
     // such run.
     [[nodiscard]] std::uint32_t TrainOfRun(std::uint32_t line, std::uint32_t run) const;
+    // The service day (whole days since Day 1 00:00) whose run `run` of `line`
+    // leaves its `stop` at `time`: a run's number comes again every day.
+    [[nodiscard]] std::int64_t ServiceDayOf(std::uint32_t line, std::uint32_t run,
+                                            std::uint32_t stop, double time) const;
     // The run of a train's driver ready at the line's first station at
     // `readyAt`: on at the train's first stop there from then, off at its
     // first stop there from `handoverAt` (where the next driver gets on), or

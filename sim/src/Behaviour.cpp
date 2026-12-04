@@ -91,6 +91,7 @@ void World::Arrive(Robot& robot) {
     // The route is the steps of the walk that just ended: nobody follows a
     // finished trip, and a robot not walking must not be read as one (step
     // O3b makes validation refuse a robot that keeps a route it is done with).
+    const EntityId origin = robot.route.empty() ? EntityId{} : robot.route.front().room;
     ReleaseRoute(robot.route);
     robot.route.clear();
     if (robot.patrol.IsValid() && robot.location == robot.patrol) {
@@ -129,6 +130,13 @@ void World::Arrive(Robot& robot) {
             now > robot.shiftStartsAt ? now - robot.shiftStartsAt : 0);
         if (late > 0) {
             robot.performance -= static_cast<std::int32_t>(state_.settings.behaviour.latePerformance);
+            // A walk that took longer than its estimate - a full train, a
+            // wait for a car - teaches the robot to leave a minute earlier
+            // from now on (task O, step O8).
+            if (origin.IsValid() && now - robot.departedAt > TravelMinutesFor(robot, origin, robot.workspace, false) &&
+                robot.punctualityMinutes < static_cast<std::uint32_t>(state_.settings.population.maxPunctuality)) {
+                ++robot.punctualityMinutes;
+            }
         }
         ScoreArrivalAtWork(robot);
         state_.today.lateArrivals += late > 0 ? 1 : 0;

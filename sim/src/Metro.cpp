@@ -229,6 +229,19 @@ std::uint32_t Metro::TrainOfRun(std::uint32_t line, std::uint32_t run) const {
     return run < runs.size() ? runs[run].train : 0;
 }
 
+std::int64_t Metro::ServiceDayOf(std::uint32_t line, std::uint32_t run, std::uint32_t stop,
+                                double time) const {
+    constexpr double kDay = 1440.0;
+    if (line >= lines_.size()) {
+        return static_cast<std::int64_t>(std::floor(time / kDay));
+    }
+    const std::vector<Timetable::Run>& runs = timetable_->RunsOf(line);
+    if (run >= runs.size() || stop >= runs[run].departs.size()) {
+        return static_cast<std::int64_t>(std::floor(time / kDay));
+    }
+    return std::llround((time - runs[run].departs[stop]) / kDay);
+}
+
 TrainState Metro::TrainAt(std::uint32_t line, std::uint32_t train, double time) const {
     TrainState state{.line = line, .train = train};  // In the depot.
     if (line >= lines_.size()) {

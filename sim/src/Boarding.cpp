@@ -89,6 +89,34 @@ std::uint32_t DoorOf(const PlacePoint& point, std::int8_t side) {
     return first + (point.alongMm < 0 ? 0U : 1U);
 }
 
+std::uint8_t NearerPlatformEnd(const City& city, std::uint32_t platform, std::int32_t x,
+                             std::int32_t z) {
+    const Guideway& guideway = city.guideway;
+    if (platform >= guideway.platforms.size()) {
+        return 0;
+    }
+    const Platform& saved = guideway.platforms[platform];
+    const TrackSegment& segment = guideway.segments.at(saved.segment);
+    const TrackPoint& from = guideway.nodes.at(segment.from.node);
+    const TrackPoint& to = guideway.nodes.at(segment.to.node);
+    const CityNode& station = city.nodes.at(city.stations.at(saved.station).node.value);
+    const double along = static_cast<double>(to.x - from.x) * static_cast<double>(x - station.x) +
+                         static_cast<double>(to.z - from.z) * static_cast<double>(z - station.z);
+    return along >= 0.0 ? 1 : 0;
+}
+
+std::uint8_t AheadEndOfStop(const City& city, std::uint32_t line, std::uint32_t stop) {
+    const TransitLine& saved = city.lines.at(line);
+    return saved.cycle.at(saved.stops.at(stop).move).forward ? 1 : 0;
+}
+
+std::int8_t PlatformSideOfStop(const City& city, std::uint32_t line, std::uint32_t stop) {
+    const TransitLine& saved = city.lines.at(line);
+    const LineStop& at = saved.stops.at(stop);
+    const std::int8_t side = city.guideway.platforms.at(at.platform).side;
+    return saved.cycle.at(at.move).forward ? side : static_cast<std::int8_t>(-side);
+}
+
 std::optional<TrainBooking> TrainBookings::Book(
     std::uint32_t line, std::uint32_t run, std::int64_t day, std::uint32_t fromStop,
     std::uint32_t toStop, std::uint32_t stopCount, std::uint32_t preferredCar,

@@ -7,6 +7,7 @@
 #include <utility>
 #include <vector>
 
+#include "mechapunk/sim/Boarding.hpp"
 #include "mechapunk/sim/Save.hpp"
 #include "mechapunk/sim/World.hpp"
 
@@ -155,4 +156,123 @@ TEST(Navigation, ASavedWorldRunsOnLikeTheOneThatWasNot) {
     const auto actual = sim::SerializeWorld(loaded->State());
     ASSERT_TRUE(expected.has_value() && actual.has_value());
     EXPECT_TRUE(*expected == *actual) << "the loaded world went another way";
+}
+
+namespace {
+
+// The rooms of a city a robot may ride between, with a route by metro from the
+// first to the second, found among random pairs.
+struct MetroTrip {
+    sim::EntityId from, to;
+};
+
+std::vector<MetroTrip> MetroTrips(sim::World& world, std::size_t wanted) {
+    const std::vector<sim::RoomRef> rooms = AllRooms(world);
+    const sim::Robot& robot = world.State().robots.front();
+    sim::Pcg32 random = sim::Pcg32::FromSeed(5, 1);
+    std::vector<MetroTrip> trips;
+    for (int attempt = 0; attempt < 4000 && trips.size() < wanted; ++attempt) {
+        const sim::EntityId from =
+            rooms.at(random.UniformInt(0, static_cast<std::uint32_t>(rooms.size()) - 1)).room->id;
+        const sim::EntityId to =
+            rooms.at(random.UniformInt(0, static_cast<std::uint32_t>(rooms.size()) - 1)).room->id;
+        const auto route = world.PlanRoute(robot, from, to);
+        const bool rides = HasStep(route, sim::StepKind::Ride);
+        world.ReleaseRoute(route);
+        if (rides) {
+            trips.push_back({from, to});
+        }
+    }
+    return trips;
+}
+
+}  // namespace
+
+// Step O8: a train of two cars of two places takes four of six waiting robots;
+// the other two let it go and board the next run.
+TEST(Navigation, AFullTrainLeavesTheRestForTheNextRun) {
+    sim::SimSettings settings;
+    settings.metro.seatsPerCar = 2;
+    settings.metro.standingPerCar = 0;
+    sim::World world = sim::World::Generate({.seed = 3, .robots = 1500, .settings = settings});
+    world.RunFor(7 * 60);
+    const sim::Robot& robot = world.State().robots.front();
+    const std::vector<MetroTrip> trips = MetroTrips(world, 1);
+    ASSERT_FALSE(trips.empty()) << "no metro trip in the test city";
+    std::vector<sim::RouteStep> rides;
+    for (int rider = 0; rider < 6; ++rider) {
+        for (const sim::RouteStep& step : world.PlanRoute(robot, trips[0].from, trips[0].to)) {
+            if (step.kind == sim::StepKind::Ride) {
+                rides.push_back(step);
+                break;
+            }
+        }
+    }
+    ASSERT_EQ(rides.size(), 6U);
+    std::uint32_t onFirstRun = 0;
+    for (const sim::RouteStep& ride : rides) {
+        onFirstRun += ride.run == rides[0].run && ride.line == rides[0].line ? 1U : 0U;
+        EXPECT_LT(ride.place, 2U);
+    }
+    EXPECT_EQ(onFirstRun, 4U);
+    EXPECT_GT(rides[5].starts, rides[0].starts);
+    EXPECT_GE(world.State().today.leftOnPlatform, 2);
+}
+
+// A robot that gets off where the exit is ahead of its train rides car 0.
+TEST(Navigation, TheCarIsTheOneNearerTheExit) {
+    sim::World world = sim::World::Generate({.seed = 3, .robots = 1500});
+    world.RunFor(7 * 60);
+    const sim::Robot& robot = world.State().robots.front();
+    const std::vector<MetroTrip> trips = MetroTrips(world, 150);
+    ASSERT_FALSE(trips.empty());
+    std::uint32_t checked = 0;
+    for (const MetroTrip& trip : trips) {
+        const auto route = world.PlanRoute(robot, trip.from, trip.to);
+        std::vector<const sim::RouteStep*> rides;
+        for (const sim::RouteStep& step : route) {
+            if (step.kind == sim::StepKind::Ride) {
+                rides.push_back(&step);
+            }
+        }
+        if (rides.size() == 1) {
+            const sim::RouteStep& ride = *rides[0];
+            const sim::RouteStep* out = nullptr;
+            for (const sim::RouteStep& step : route) {
+                if (step.kind == sim::StepKind::StationStairs && !step.up) {
+                    out = &step;
+                }
+            }
+            ASSERT_NE(out, nullptr);
+            const std::uint8_t ahead =
+                sim::AheadEndOfStop(world.State().city, ride.line, ride.toStop);
+            EXPECT_EQ(ride.car, out->end == ahead ? 0U : 1U);
+            EXPECT_LT(ride.door, 4U);
+            EXPECT_LT(ride.alightDoor, 4U);
+            ++checked;
+        }
+        world.ReleaseRoute(route);
+    }
+    EXPECT_GT(checked, 0U);
+}
+
+// A crowded line costs money to nobody: the economy still adds up, and the
+// world a save loads runs on like the one that was not saved.
+TEST(Navigation, ACrowdedMorningKeepsTheMoneyAndTheSave) {
+    sim::SimSettings settings;
+    settings.metro.seatsPerCar = 1;
+    settings.metro.standingPerCar = 1;
+    sim::World world = sim::World::Generate({.seed = 3, .robots = 800, .settings = settings});
+    world.RunFor(8 * 60);
+    EXPECT_TRUE(sim::ValidateEconomy(world.State()).has_value());
+    const auto saved = sim::SerializeWorld(world.State());
+    ASSERT_TRUE(saved.has_value());
+    auto state = sim::DeserializeWorld(*saved);
+    ASSERT_TRUE(state.has_value());
+    auto loaded = sim::World::FromState(std::move(*state));
+    ASSERT_TRUE(loaded.has_value());
+    world.RunFor(sim::kMinutesPerDay);
+    loaded->RunFor(sim::kMinutesPerDay);
+    EXPECT_TRUE(*sim::SerializeWorld(world.State()) == *sim::SerializeWorld(loaded->State()));
+    EXPECT_TRUE(sim::ValidateEconomy(world.State()).has_value());
 }

@@ -1,10 +1,10 @@
 # Task O: routes (robots plan and book every step of a trip)
 
 Status: planned on 2026-11-29; O0, O1, O2, O3a, O3b, O3c1, O3c2a, O3c2b, O3c2c,
-O3d, O4 and O5 done, the last on 2026-12-04 (save version 61, game 0.61.0): step O3c was split
+O3d, O4, O5, O7 and O8 done, the last on 2026-12-04 (save version 62, game 0.62.0): step O3c was split
 into O3c1 and O3c2, and O3c2 into O3c2a, O3c2b and O3c2c (see their notes). Task N
 came first and took versions of its own, and other work has taken more since: the
-next step that changes saved state takes 62. Steps that change
+next step that changes saved state takes 63. Steps that change
 saved state take the next free save version and raise
 `kOldestSupportedSaveVersion` with it (no migrations). Two steps with a save
 change never run at the same time. Settings follow the guide's recipe.
@@ -684,7 +684,36 @@ its stops).
 - Check: build, ctest, `ContextBudget` (module `boarding`: `Timetable.hpp`,
   `Route.hpp`, `Boarding.hpp`, `Boarding.cpp`, `BoardingTests.cpp`).
 
-### - [ ] O8. Robots board with a place, or wait for the next train (walks)
+### - [x] O8. Robots board with a place, or wait for the next train (walks)
+
+- Done 2026-12-04, **changes results**, save version 62 and game 0.62.0
+  (`v62-city.json` replaces v61's): settings `metro.seatsPerCar` 16,
+  `standingPerCar` 24, `maxRunsWaited` 6 and `DayCounters::leftOnPlatform`.
+  `PlanRoute` books every leg in `World::trains_` (rebuilt in the constructor,
+  released by `ReleaseRoute`, `Forget`ting days before yesterday at midnight); a
+  full leg lets the train go (counted) and the legs from there are asked again
+  from the platform's departure, up to `maxRunsWaited` runs, then the trip is
+  planned on foot. The runner prints the day's robots left on platforms.
+- Deviations: (1) bookings are keyed by service day as well (see O7);
+  `Metro::ServiceDayOf` names the day of a ride. (2) Which end: the sim has no
+  geometry of the platform, so `NearerPlatformEnd` compares the platform
+  segment's direction with the direction from the station to the point the robot
+  comes from (boarding: the building it set off from) or goes to (leaving: the
+  destination building); a change of line leaves by end 0. `AheadEndOfStop` and
+  `PlatformSideOfStop` (in `Boarding.hpp`) say which end is ahead of the train
+  and which side of it the platform is; car 0 is the car at the exit end when
+  that end is the one ahead. Doors come from the place and that side. (3) A leg
+  that does not run forward within one run (a loop line's ride into the next run)
+  is not booked: car 0, place 0, doors 0. (4) The punctuality step: a robot late
+  for work whose walk took longer than `TravelMinutesFor` its route's first room
+  to its workplace leaves a minute earlier from then on, up to
+  `population.maxPunctuality`. (5) `Gangs.RivalMembersMeetAtGangOutings` was a
+  2x claim on counts of 6 to 29; it is now 1.2x (23 fights with the rule, 17
+  without, seed 1: no other seed of that town has gangs to fight).
+- 40-day run (seed 1, 10000 robots, 401 s): 55363 walks (6 min average), 20 late
+  (O5: 37, before O5: 19), 6180 trips by metro (24720 cr fares), wages 1028382 at
+  110%, money 5187576; the first twelve days leave 50 to 80 robots a day on
+  platforms by full trains (about 1.3% of the rides).
 
 - Module: walks. Depends on: O5, O7. **Changes results.** **Save change:
   yes** (settings and `DayCounters::leftOnPlatform`).

@@ -19,6 +19,7 @@
 #include "mechapunk/sim/Gangs.hpp"
 #include "mechapunk/sim/Settings.hpp"
 #include "mechapunk/sim/Ids.hpp"
+#include "mechapunk/sim/Boarding.hpp"
 #include "mechapunk/sim/Economy.hpp"
 #include "mechapunk/sim/Elevators.hpp"
 #include "mechapunk/sim/GameTime.hpp"
@@ -345,7 +346,7 @@ public:
     [[nodiscard]] std::vector<RouteStep> PlanRoute(const Robot& robot, EntityId fromRoom,
                                                    EntityId toRoom, bool metroAllowed = true);
 
-    // Gives back the elevator places the route of `robot` holds.
+    // Gives back the elevator and train places a route holds.
     void ReleaseRoute(const std::vector<RouteStep>& route);
 
     // Receives every event produced by later steps.
@@ -584,6 +585,8 @@ private:
     Metro metro_;
     // The places booked in the elevators: a cache of the saved routes.
     ElevatorBookings elevators_;
+    // The places booked in train cars: a cache of the saved routes too.
+    TrainBookings trains_;
     // Robots in or heading to each venue room, for capacity checks.
     std::unordered_map<std::uint64_t, std::uint32_t> reserved_;
     // Robots inside each venue room.

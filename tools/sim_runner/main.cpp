@@ -341,10 +341,13 @@ void PrintSummary(std::uint64_t day, const sim::World& world,
         wear += robot.wear;
     }
     std::println(
-        "   {} trips by metro ({} cr fares); {} scrapped, {} arrived, {} "
+        "   {} trips by metro ({} cr fares, {} left on platforms by full trains); "
+        "{} scrapped, {} arrived, {} "
         "friends lost, {} dodgy parts; {} robots, average age {} days, "
         "average wear {}",
-        stats.metroRides, stats.fares, stats.scrapped, stats.arrived, memories(sim::MemoryKind::LostFriend),
+        stats.metroRides, stats.fares,
+        world.State().history.empty() ? 0 : world.State().history.back().counted.leftOnPlatform,
+        stats.scrapped, stats.arrived, memories(sim::MemoryKind::LostFriend),
         memories(sim::MemoryKind::GotBadPart), world.State().robots.size(),
         age / count, wear / count);
     // Rain spells are counted on the day they start, for their whole length.
