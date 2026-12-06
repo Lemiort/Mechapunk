@@ -267,6 +267,32 @@ void World::AddNewcomer() {
     ++populationVersion_;
     CountResidents();
     Robot& arrived = state_.robots.back();
+    // The kit of its new home: plates and cups by the `items` settings, as
+    // `StockCity` stocks an apartment's, plain and without a draw, owned by
+    // the room's owner (task P, step P2c). The item ids come after every
+    // item's already in the city, so `items` stays sorted.
+    if (const auto apartment = rooms_.Find(arrived.apartment)) {
+        const ItemSettings& cfg = state_.settings.items;
+        const std::uint64_t sleepers = Sleeps(apartment->room->apartmentClass);
+        const auto addKit = [&](ItemKind kind, std::uint64_t count) {
+            if (count == 0) {
+                return;
+            }
+            Item item;
+            item.id = state_.itemIds.Allocate();
+            item.kind = kind;
+            item.material = RulesOf(kind).materials[0];
+            item.quality = Quality::Plain;
+            item.count = static_cast<std::uint32_t>(count);
+            item.condition = 1000;
+            item.owner = apartment->room->owner;
+            item.place = ItemPlace::Room;
+            item.where = arrived.apartment;
+            state_.items.push_back(std::move(item));
+        };
+        addKit(ItemKind::Plate, static_cast<std::uint64_t>(cfg.homePlates) * sleepers);
+        addKit(ItemKind::Cup, static_cast<std::uint64_t>(cfg.homeCups) * sleepers);
+    }
     ++state_.today.arrivals;
     // It brings its savings from outside: new money in the city.
     ChangeMoney(arrived.id, savings, EmissionReason::NewcomerSavings);

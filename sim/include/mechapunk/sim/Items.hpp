@@ -169,10 +169,11 @@ struct WorldState;
 // Fills `WorldState::items` with a city's stock (task P, step P2b): plates
 // and cups in every apartment, the equipment and stock of every venue by the
 // `items` settings, and one tool of its kind per shift seat of every
-// workplace that needs one. Ids come from `state.ids`, so the items are
-// sorted by id; qualities are drawn from `Pcg32::FromSeed(seed, kItemStream)`,
-// a fixed stream, so the same seed stocks the same city on every machine
-// (guide rule 1). Nothing calls it yet: step P2c hooks it into generation.
+// workplace that needs one. Ids come from `state.itemIds`, the city's own
+// item counter, so the items are sorted by id; qualities are drawn from
+// `Pcg32::FromSeed(seed, kItemStream)`, a fixed stream, so the same seed
+// stocks the same city on every machine (guide rule 1). Generation calls it
+// (task P, step P2c), so a new city starts stocked.
 void StockCity(WorldState& state, std::uint64_t seed);
 
 }  // namespace mechapunk::sim

@@ -319,7 +319,7 @@ void StockCity(WorldState& state, std::uint64_t seed) {
     // sorted by id, and the draws fall in the same order on every machine.
     const auto make = [&](ItemKind kind, const Room& room, Quality quality) {
         Item item;
-        item.id = state.ids.Allocate();
+        item.id = state.itemIds.Allocate();
         item.kind = kind;
         item.material = RulesOf(kind).materials[0];
         item.quality = quality;

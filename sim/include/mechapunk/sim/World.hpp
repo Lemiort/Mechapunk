@@ -144,6 +144,14 @@ struct DepartedRobot {
     Tick scrappedAt{};
 };
 
+// Item ids start far above any entity id (task P, step P2c): the city's
+// items get their own counter, `WorldState::itemIds`, so that stocking a
+// city never shifts the ids of the entities allocated after it - building
+// styles, floor plates and hands are read off entity ids, and a shifted id
+// re-dresses the city and moves its story. 2^48 entities is far more than
+// any city holds, so an item id can never meet an entity id.
+inline constexpr std::uint64_t kItemIdsBase = 1ULL << 48;
+
 // Everything that defines a running world. This is exactly what a save
 // contains; caches such as routes and room lookups are rebuilt after
 // loading. Robots are kept sorted by id.
@@ -151,6 +159,10 @@ struct WorldState {
     Tick tick{};
     std::uint64_t seed{};
     EntityIdAllocator ids;
+    // The item ids, from their own counter at kItemIdsBase so they never
+    // collide with entity ids and never shift them; saved with the world,
+    // so a load keeps the counter (task P, step P2c).
+    EntityIdAllocator itemIds{kItemIdsBase};
     Pcg32 random;
     City city;
     std::vector<Robot> robots;

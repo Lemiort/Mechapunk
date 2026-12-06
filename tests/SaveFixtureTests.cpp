@@ -44,7 +44,7 @@ const std::filesystem::path kFixtureDirectory{MECHAPUNK_FIXTURE_DIR};
 // tests/fixtures/saves/README.md).
 TEST(Save, CurrentVersionFixtureLoadsAndRoundTrips) {
     const std::filesystem::path path =
-        kFixtureDirectory / "saves" / "v66-city.json";
+        kFixtureDirectory / "saves" / "v67-city.json";
     const std::string fixture = ReadText(path);
     ASSERT_FALSE(fixture.empty()) << "missing " << path.string();
 
@@ -338,11 +338,30 @@ TEST(Save, CurrentVersionFixtureLoadsAndRoundTrips) {
     // And from version 66 the city saves its items (task P, step P2b): the
     // plates, cups, tools and weapons of the city, sorted by id, each with
     // its kind, material, quality, count, condition, owner and place named
-    // by name. `StockCity` in Items.cpp fills the list but nothing calls it
-    // yet (step P2c), so this fixture's list is empty; the round trip above
-    // is what proves the key - and the item's enum names - read and write at
-    // all.
-    EXPECT_TRUE(state->items.empty());
+    // by name. Generation stocks the city with them (step P2c), so this
+    // town's list is full: the homes hold their plates and cups, the venues
+    // their equipment and stock and the workplaces their tools, all in
+    // rooms - nobody holds an item until task P4. The items' ids come from
+    // their own counter (version 67, step P2c), raised to kItemIdsBase so
+    // they never meet an entity's id and never shift one; the byte-for-byte
+    // round trip above is what proves they survive a save and a load.
+    EXPECT_FALSE(state->items.empty());
+    {
+        const sim::RoomIndex rooms(state->city);
+        std::set<sim::RoomKind> stocked;
+        for (const sim::Item& item : state->items) {
+            ASSERT_EQ(item.place, sim::ItemPlace::Room) << item.id.value;
+            ASSERT_GE(item.id.value, sim::kItemIdsBase) << item.id.value;
+            const auto where = rooms.Find(item.where);
+            ASSERT_TRUE(where.has_value()) << item.id.value;
+            stocked.insert(where->room->kind);
+        }
+        EXPECT_TRUE(stocked.contains(sim::RoomKind::Apartment));
+        EXPECT_TRUE(std::ranges::any_of(stocked, [](sim::RoomKind kind) {
+            return sim::IsVenue(kind);
+        }));
+        EXPECT_TRUE(stocked.contains(sim::RoomKind::Workspace));
+    }
 
     auto world = sim::World::FromState(std::move(*state));
     ASSERT_TRUE(world.has_value()) << world.error();

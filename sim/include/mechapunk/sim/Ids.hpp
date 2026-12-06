@@ -7,7 +7,9 @@ namespace mechapunk::sim {
 
 // Stable identifier of a simulated entity (building, robot, ...). Ids are
 // allocated from one counter per world and never reused, so references
-// between entities stay valid across saving, loading and removals.
+// between entities stay valid across saving, loading and removals. Items
+// have a counter of their own (`WorldState::itemIds`, task P step P2c),
+// raised to `kItemIdsBase`, so stocking a city never shifts an entity's id.
 // Zero is never allocated and means "none".
 struct EntityId {
     std::uint64_t value{};

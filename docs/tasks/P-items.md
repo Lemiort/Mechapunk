@@ -284,7 +284,25 @@ P12 into one commit per module.
 - Check: build, ctest; the seed 7 log byte-identical (nothing calls
   `StockCity` yet; the save differs by the new key).
 
-### - [ ] P2c. StockCity is called and the save size is checked (generation, life-cycle)
+### - [x] P2c. StockCity is called and the save size is checked (generation, life-cycle)
+
+- Done 2026-12-07 (save version 67, game 0.67.0). `World::Generate` ends with
+  `StockCity`, so every new city starts stocked, and a newcomer's apartment
+  gets its kit in `AddNewcomer`: plain plates and cups by the `items`
+  settings, owned by the room's owner, no draw. The v66 fixture was deleted
+  and `v67-city.json` made in its place; its test checks the city has items
+  in homes, venues and workspaces and that they survive the round trip. One
+  deviation from P2b's "ids from `state_.ids` like every entity": the items
+  got their own saved counter, `WorldState::itemIds` at `kItemIdsBase`
+  (2^48), because the shared counter shifted every id allocated after a
+  stocking - and building styles, floor plates and hands are read off ids,
+  so the seed 7 story moved from day 2 and two calibrated tests (the
+  officers' patrol rule and the construction floor) failed; with the own
+  counter the seed 7 log is byte-identical again (the save differs by the
+  version keys, the new `itemIds` key and the stocked `items`, the entity
+  counter is untouched) and all 367 tests pass. The save at 10000 robots
+  grows from 26,154,330 to 41,310,874 bytes (+58.0%) with 41,534 items,
+  about 4.2 per robot, within the design's under-6 target.
 
 - Module: generation, with one call in life-cycle. Depends on: P2b. Save
   change: no.
@@ -302,6 +320,10 @@ P12 into one commit per module.
   (`mechapunk-sim --seed 1 --robots 10000 --minutes 60 --save X`): it must
   not grow by more than 20%. If it does, stop and report it: the stacks rule
   needs another look before the task goes on.
+- Decision 2026-12-06 (user): the 20% cap above is lifted for this step -
+  stocking the city grows the save by about 56% at 10000 robots (the done
+  note has the exact before and after), and save-size work belongs to the
+  optional E4 task, not this one.
 
 ### - [ ] P3. Items are checked on load (validation)
 

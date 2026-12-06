@@ -225,6 +225,13 @@ World World::Generate(const WorldParams& params) {
     for (Robot& robot : world.state_.robots) {
         world.ScheduleNextCommute(robot);
     }
+    // The city is stocked with its first items (task P, step P2c): plates and
+    // cups in the homes, the equipment and stock of the venues and a tool per
+    // shift seat of the workplaces. Last, so the city is whole before it is
+    // stocked; the item ids come from the world's own item counter, and the
+    // qualities from a fixed stream off the seed, so the same seed stocks the
+    // same city on every machine.
+    StockCity(world.state_, params.seed);
     return world;
 }
 
