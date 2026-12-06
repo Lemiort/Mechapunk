@@ -2,6 +2,8 @@
 // signs and the robots inside.
 
 #include "CityView.hpp"
+#include "Plates.hpp"
+#include "mechapunk/sim/BuildingForm.hpp"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -150,21 +152,42 @@ void CityView::SubmitInterior(RenderQueue& queue, const WorldFrame& frame,
     const float halfDepth = kFootprintDepthMeters * 0.5F;
     const float yawOffset = shape.turned ? 180.0F : 0.0F;
 
-    // Floors below are solid; the one being looked at stands on its slab.
-    if (current > 0) {
-        SubmitBox(queue,
-                  shape.center - vec3{kBuildingWidth * 0.5F, 0.0F, kBuildingDepth * 0.5F},
-                  shape.center + vec3{kBuildingWidth * 0.5F,
-                                      static_cast<float>(current) * kFloorHeight,
-                                      kBuildingDepth * 0.5F},
-                  kConcrete, false);
-    }
+    // The cutaway (task R, step R4): the building's own walls up to the open
+    // floor, nothing above it, and the open floor standing on a slab the
+    // shape of its plate.
+    const sim::Building* building = city_.FindBuilding(selection.building);
     const auto worldBox = [&](vec3 minimum, vec3 maximum) {
         const vec3 a = ToWorld(shape, current, minimum);
         const vec3 b = ToWorld(shape, current, maximum);
         return std::make_pair(glm::min(a, b), glm::max(a, b));
     };
-    {
+    if (building != nullptr) {
+        const std::shared_ptr<const Material> walls =
+            building->kind == sim::BuildingKind::Habitat ? assets_.habitat : assets_.workplace;
+        for (const MassBox& box : MassingOf(*building)) {
+            if (box.firstFloor >= current) {
+                continue;
+            }
+            const float first = static_cast<float>(box.firstFloor) * kFloorHeight;
+            const float end = static_cast<float>(std::min(box.endFloor, current)) * kFloorHeight;
+            const float x = (box.x0 + box.x1) * 0.5F;
+            const float z = (box.z0 + box.z1) * 0.5F;
+            const vec3 middle = shape.turned ? vec3{-x, 0.0F, -z} : vec3{x, 0.0F, z};
+            queue.SubmitOpaqueMesh(
+                *assets_.cube,
+                Transform{.position = shape.center + (middle * kS) + vec3{0.0F, first, 0.0F},
+                          .rotationDegrees = vec3(0.0F),
+                          .scale = {(box.x1 - box.x0) * kS, end - first,
+                                    (box.z1 - box.z0) * kS}},
+                walls);
+        }
+        for (const PlateRect& rect : RectsOf(sim::PlateOf(*building, current),
+                                             sim::CoreOf(building->style))) {
+            const auto [minimum, maximum] =
+                worldBox({rect.x0, -kSlabMeters, rect.z0}, {rect.x1, 0.0F, rect.z1});
+            SubmitBox(queue, minimum, maximum, kConcrete, false);
+        }
+    } else {
         const auto [minimum, maximum] =
             worldBox({-halfWidth, -kSlabMeters, -halfDepth}, {halfWidth, 0.0F, halfDepth});
         SubmitBox(queue, minimum, maximum, kConcrete, false);
@@ -186,7 +209,6 @@ void CityView::SubmitInterior(RenderQueue& queue, const WorldFrame& frame,
         if (lift < -kFloorHeightMeters || lift > kFloorHeightMeters) {
             continue;
         }
-        const sim::Building* building = city_.FindBuilding(selection.building);
         const float middle =
             ElevatorDoor(plan.elevatorCars, car, current,
                          building != nullptr ? sim::CoreOf(building->style) : sim::CorePlace::West)

@@ -308,6 +308,7 @@ Do them in this order; each file lists its steps and which are done.
 | O. Routes (done; user to check in game: the elevator and train views were not looked at): every walk a saved, booked list of steps (rooms, stairs, elevator cars, streets, platforms, a place in a train car, its doors); elevators and trains fill up | `docs/tasks/O-routes.md` | walks (new), routes (new), elevators (new), boarding (new), saves, validation, ui, view-routes (new), floor-plans, metro-authority, route-lists (new), robot-pages, statistics | done (v57 to v63) |
 | P. Items, phase 1: plates, cups, bottles, meals, batteries, tools, weapons as saved objects with material, quality and wear; venues serve from stock and run out; meshes and item pages | `docs/tasks/P-items.md` | arrivals (new), items (new), item-uses (new), saves, validation, bodies, careers, gangs, rendering, ui, view-core, view-interiors, item-lists (new), inspector, statistics | yes |
 | Q. Items, phase 2: production, skills, trade and hauling (**draft, not to be dispatched before it is re-planned**) | `docs/tasks/Q-production.md` | - | yes |
+| R. Buildings: ten styles (slab, setback, terraced, deck-access, stacked, staggered, point tower, skyscraper, twin towers, shed) whose floor plates shape both the outside and the floor plans; cutaway of the open floor (done; user to check in game) | `docs/tasks/R-buildings.md` | building-form (new), plates (new), floor-shell (new), city-buildings, construction, saves, view-massing, floor-plans, view-interiors | done (v64) |
 
 ## 9. Detail pages (the pattern from task A)
 

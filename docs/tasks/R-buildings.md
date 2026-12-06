@@ -119,8 +119,16 @@ stores and workspaces per arm, galleries, plant floors. `WayOut`, `Flights`,
   `sim::CorePlace`; `LayoutStyleTests.cpp` builds every style, class and
   workplace at 2 to 30 floors and walks every way out.
 
-### - [ ] R4. The cutaway (view-interiors)
+### - [x] R4. The cutaway (view-interiors)
 Opening a building: the shell of the floors below (not one concrete box), the
 open floor's slab by its plate, nothing above. City view draws no interiors.
+- Done 2026-12-06. `SubmitInterior` draws the `MassingOf` boxes cut at the
+  open floor in the building's wall material, and the slab as the plate's
+  `RectsOf`. Floors above were already hidden with the building's batch
+  (blocks, facade and roof), and the city view never drew interiors.
 
 ### - [ ] R5. Docs, budget, check in the game
+- Docs and budget done 2026-12-06 (guide task table, MODULES: building-form,
+  plates, floor-shell). Left: look at every style in the game, outside and
+  opened, by day and night, and both facings (turned buildings). Nothing of
+  R2 to R4 has been seen on screen yet.
