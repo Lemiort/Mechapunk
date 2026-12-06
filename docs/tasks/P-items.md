@@ -436,7 +436,8 @@ bags and parcels, item 3). Each ends in a commit that builds and passes.
      snake case, from a `PropName(PropKind)` table), the renderer draws that
      mesh, tinted by the prop's first part's colour, instead of the boxes.
      Write the convention into `assets/models/props/README.md`: metres, base
-     on y = 0, front +z, one material.
+     on y = 0, front +z, one material. The files are made with Forma (guide
+     section 2: its axes differ from the game's).
 - Tests: `tests/FigureTests.cpp` style: every new kind has at least one part
   and fits a 1 m box; `PropName` is unique.
 - Check: build, ctest. Not seen in the game.

@@ -101,6 +101,19 @@ python scripts/context_budget.py                                                
   the game), shows one building of the building kit (`app/BuildingKit.*`)
   with every parameter of its generation in its window. It is where
   building shapes are tried before the game uses them.
+- **Model files are made with Forma** (`D:\Projects\forma`, a headless
+  modeling engine; `forma.exe` and `forma-mcp.exe` in its
+  `target/release`, the MCP server `forma` in Claude Code). It is for props
+  and parts that are meshes (task P's step P9: `models/props/<name>.obj`),
+  not for buildings, which the building kit makes in code. Forma is Z up and
+  in meters; the game is Y up, base on y = 0, front +z. Build the part with
+  its base on z = 0 and its front toward **-y**, and end with
+  `rot(-90, 0, 0)`: Forma's z becomes the game's y and -y its +z (checked
+  2026-12-06 on an `.obj` export, which keeps Forma's axes as they are).
+  Example: `printf 'cup = cyl(0.04, 0.09) | align_z0(0) | rot(-90, 0, 0)\n' |
+  forma.exe eval --out cup.obj --render cup.png -`. Exports are checked
+  watertight (`--strict`, the default; never pass `--no-strict`); look at the
+  `--render` PNG before using a model. `forma spec` lists every operation.
 - **Do not drive or screenshot the game window unless the user says the
   machine is free.** `tools/drive-game.ps1` activates the window and clicks
   can land in other applications; a screen capture may show the user's
