@@ -4,6 +4,7 @@ include(GoogleTest)
 add_executable(sim_tests
     BodyTests.cpp
     GuidewayTests.cpp
+    ItemTests.cpp
     TrackLayingTests.cpp
     TrackPathsTests.cpp
     DepotTrackTests.cpp

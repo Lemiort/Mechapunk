@@ -100,6 +100,8 @@ MODULES = {
                     "sim/src/TrackPaths.cpp", "tests/TrackPathsTests.cpp"],
     "timetable": [I + "Guideway.hpp", I + "Metro.hpp", I + "Timetable.hpp",
                   "sim/src/Timetable.cpp", "tests/TimetableTests.cpp"],
+    "items": [I + "Items.hpp", "sim/src/Items.cpp", "tests/ItemTests.cpp",
+              I + "Ids.hpp"],
     "saves": [I + "Save.hpp", "sim/src/Save.cpp", "sim/src/Migrations.hpp", "sim/src/Migrations.cpp",
               "tests/SaveTests.cpp", "tests/SaveFixtureTests.cpp"],
     "settings": [I + "Settings.hpp", "sim/src/Settings.cpp", "tests/SettingsTests.cpp"],

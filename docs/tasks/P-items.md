@@ -156,7 +156,17 @@ P12 into one commit per module.
   as `inline`. Regenerate `docs/MODULES.md`.
 - Check: build, ctest, the seed 7 log and save byte for byte.
 
-### - [ ] P1. Items as data (new module `items`)
+### - [x] P1. Items as data (new module `items`)
+
+- Done 2026-12-06. Module `items`: `Items.hpp`, `Items.cpp`, `ItemTests.cpp`
+  (registered in both CMakeLists and `context_budget.py`, `docs/MODULES.md`
+  regenerated). The quality ladder follows the design section's fixed names
+  (`xjunk steel knifex`, `steel knife`, `+steel knife+`, ...): the quality is
+  its marks, not a word, except junk's; this step's `"+fine glass cup+"`
+  example does not carry a word, so the design section won. Wear truncates
+  (a steel cup wears 2, not 2.5 rounded), and a kind that wears never wears
+  less than 1. Nothing calls the module yet: no save change, the seed 7 log
+  and the quick run are untouched.
 
 - Module: items (new: `sim/include/mechapunk/sim/Items.hpp`, `sim/src/Items.cpp`,
   `tests/ItemTests.cpp`). Depends on: none. Save change: no.

@@ -24,6 +24,7 @@ add_library(mechapunk_sim STATIC
     src/BuildingForm.cpp
     src/GameTime.cpp
     src/Guideway.cpp
+    src/Items.cpp
     src/TrackLaying.cpp
     src/TrackPaths.cpp
     src/TrackExtension.cpp
