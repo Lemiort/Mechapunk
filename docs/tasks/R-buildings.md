@@ -1,0 +1,100 @@
+# Task R: buildings from one generator
+
+Status: planned 2026-12-06, built by Claude in the main session (not
+dispatched). Save version before: 63.
+
+## What and why
+
+A building's outside (`Massing.cpp`: boxes per style inside one 26 x 22 m
+footprint) and its inside (`PlanFloor`: always the full rectangle, the core
+fixed at the west end) do not match: a setback or twin-tower building has a
+rectangular interior. This task makes **one description of a building** - its
+floor plates - that the simulation, the outside, the interiors and the robots'
+ways all read, so inside and outside always agree, and makes the styles
+modern / neo-noir, skyscrapers included.
+
+User decisions (2026-12-06):
+- The shape **sets the rooms** (option b): a floor that is smaller holds fewer
+  homes or workspaces. The simulation changes; the headless log changes.
+- Right angles only, no curves: neo-noir, dystopian. Skyscrapers supported.
+- Claude builds it here.
+
+## The model (shared by sim and view)
+
+Local meters, x along the street, +z toward the street (the plan turns half
+way round when the street is to the north, as before). Envelope 26 x 22.
+
+- **Bay**: 3.5 m along x. A home is 9.8 m deep from the corridor edge
+  (z = +-1.2) to the outside wall (z = +-11). Dorm 1 bay, studio 2, one-bedroom
+  3, two-bedroom 6, penthouse the whole floor (as before: 34, 69, 103, 206 m2).
+- **Corridor**: always along x at z = 0, 2.4 m wide, from the core.
+- **Core**: a 5 m strip of stairs and lifts across the whole depth, the same on
+  every floor; `CorePlace::West` (x -13..-8, one arm east of 6 bays) or
+  `CorePlace::Middle` (x -2.5..2.5, arms east and west of 3 bays). The lobby
+  door is in the core's street wall. A **slim core** (twin towers) is pulled in
+  to z -5.5..8.9 above the podium.
+- **Plate** of a floor: bays on each side of each arm, `[east front, east back,
+  west front, west back]`; a side of 0 bays leaves the corridor on the outside
+  wall (a gallery). `plant` floors hold machines, no rooms (skyscrapers).
+- Ground floor: always every arm full on both sides (stores, lobby).
+- Workplace plates: each arm's two sides are equal or one is 0, so a
+  workspace is a rectangle.
+- Capacity: homes of a class = sum over sides of bays / bays of the class
+  (penthouse: 1 when the floor has 6 bays or more); a class that does not fit
+  falls to the next smaller one. Workspaces: 2 per arm of 5+ bays, else 1
+  (capped by the `workspacesPerFloor` settings; towers 1 per arm). Stores:
+  2/3 of the arm's bays per arm.
+
+Styles (`BuildingStyle`, saved; picked by the hash `StyleOf` as before):
+Slab, Setback, Terraced, Gallery, Stacked, Staggered, PointTower, Skyscraper,
+TwinTowers, Shed (workshops, sawtooth roof lights). Gabled and the old Plinth,
+Stepped, Tower go.
+
+## Steps
+
+### - [x] R1. Plates in the simulation (generation, construction, saves)
+New `sim/include/mechapunk/sim/BuildingForm.hpp`, `sim/src/BuildingForm.cpp`:
+`CoreOf`, `PlateOf(kind, style, id, floors, floor)`, `HomesOn`, `FitClass`,
+`WorkspacesOn`, `StoresOn`. New style enum and `StyleOf` tables. Generation
+(`CityBuildings.cpp`) and `Construction.cpp` fill floors by plate. Save 64,
+oldest 64, fixture replaced. Tests: every style and height gives valid plates;
+ground floor full; workplace sides equal or 0; generation fills floors by plate.
+- Done 2026-12-06. Save 64, game 0.64.0, fixture `v64-city.json`.
+  `ApartmentsPerFloor` is gone: `HomesOn(PlateOf(...), class)` replaces it.
+  A workplace's height is the lowest whose plates hold its workspaces
+  (`FloorsFor` in `CityBuildings.cpp`), so its style is read at that height.
+  The seed town's dormitory is always a slab (its beds are counted on twelve a
+  floor). `GridSizeFor` counts 8 dorm beds and 3.5 other beds a floor.
+  Styles: Setback from 2 floors, Terraced, Stacked and Staggered from 3,
+  Gallery 2 to 16, PointTower and TwinTowers from 8, Skyscraper from 16 at
+  weight 2, Shed 1 to 3; workplaces never TwinTowers.
+- Tests re-seeded because the city changed (each says so in a comment):
+  `TransitGrowth.APlannedCityGrowsAGridOfLines` (seed 2),
+  `Gangs.RivalMembersMeetAtGangOutings` (seed 1),
+  `Gangs.OfficerCoolsTheBondToAMember` (seed 69, 100 minutes),
+  `Construction.ZoningKeepsHomesAndWorkApart` (seed 2).
+  `ASiteTakesTheFreePlotNearestTheMiddle` now picks the middle plot the way
+  zoning does; `BuyersSkipSiteHomes` allows the robots who already lived in
+  the site; `BrokenHandsAndLegsDoNotScrap` lets a repair mend a part (L12).
+- Fixed on the way: a newcomer with `population.newcomerInterests` above the
+  number of interests looped forever (`LifeCycle.cpp`).
+- The view still draws the old massing and full-rectangle interiors until R2
+  and R3; `Massing.cpp` only maps the new style names for now.
+
+### - [ ] R2. The outside from the plates (view-massing)
+`MassingOf(building)` from plate runs (turned with the plan), facades per
+style kit (ribbon, punched, curtain glass, fins, plant louvres), roofs on every
+top (parapets, terraces, clutter, crowns and spires, sawtooth for Shed),
+`SignHeightMeters` from the plates.
+
+### - [ ] R3. Interiors from the plates (floor-plans)
+Core at its place, arms and sides, outside walls traced from the plate's
+outline with windows per bay, homes per side, penthouse over any plate,
+stores and workspaces per arm, galleries, plant floors. `WayOut`, `Flights`,
+`ElevatorDoor` take the core's place. Layout tests over every style.
+
+### - [ ] R4. The cutaway (view-interiors)
+Opening a building: the shell of the floors below (not one concrete box), the
+open floor's slab by its plate, nothing above. City view draws no interiors.
+
+### - [ ] R5. Docs, budget, check in the game

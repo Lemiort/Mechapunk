@@ -148,11 +148,12 @@ std::uint32_t GridSizeFor(std::uint32_t residents, const CitySettings& cfg) {
         ((static_cast<std::uint32_t>(cfg.minWorkplaceJobs) + static_cast<std::uint32_t>(cfg.maxWorkplaceJobs)) / 2.0) +
         ((((static_cast<std::uint32_t>(cfg.minCentralJobs) + static_cast<std::uint32_t>(cfg.maxCentralJobs)) -
            (static_cast<std::uint32_t>(cfg.minWorkplaceJobs) + static_cast<std::uint32_t>(cfg.maxWorkplaceJobs))) / 2.0) * averageCentrality);
-    // Dormitories sleep 12 a floor, other habitats about 5.
+    // Dormitories sleep about 8 a floor and other habitats about 3.5, over the
+    // shapes their floors take (BuildingForm.cpp): 12 and 5 on a whole slab.
     constexpr double kBuildingsPerNode = 3.0;
-    const double habitats = std::ceil(residents / (12.0 * averageFloors)) +
+    const double habitats = std::ceil(residents / (8.0 * averageFloors)) +
                             std::ceil(residents * (static_cast<std::uint32_t>(cfg.marketHomesPercent) / 100.0) /
-                                      (5.0 * averageFloors));
+                                      (3.5 * averageFloors));
     const double buildings = habitats + std::ceil(residents / averageJobs);
     const auto size =
         static_cast<std::uint32_t>(std::ceil(std::sqrt(buildings / kBuildingsPerNode)));
@@ -509,18 +510,6 @@ std::string_view ApartmentClassName(ApartmentClass kind) noexcept {
         case ApartmentClass::None: break;
     }
     return "";
-}
-
-std::uint32_t ApartmentsPerFloor(ApartmentClass kind) noexcept {
-    switch (kind) {
-        case ApartmentClass::Dorm: return 12;
-        case ApartmentClass::Studio: return 6;
-        case ApartmentClass::OneBedroom: return 4;
-        case ApartmentClass::TwoBedroom: return 2;
-        case ApartmentClass::Penthouse: return 1;
-        case ApartmentClass::None: break;
-    }
-    return 0;
 }
 
 std::uint32_t Sleeps(ApartmentClass kind) noexcept {

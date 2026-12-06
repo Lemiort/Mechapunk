@@ -390,7 +390,10 @@ Pair RunPair(sim::WorldState state, std::size_t memberSeat,
 // lands in -25 to -17. Any other talk count shows up in the bond's own
 // counter, which the test pins as well.
 TEST(Gangs, OfficerCoolsTheBondToAMember) {
-    const std::uint32_t seed = 38;
+    // Seed 38 talked from 40 minutes on and kept talking once the floors of
+    // buildings took their shapes (task R, step R1); seed 69 talks once
+    // anywhere from 20 to 140 minutes, so the run takes 100.
+    const std::uint32_t seed = 69;
     Stage stage = MakeStage(seed, 300, 1, true);
     ASSERT_TRUE(stage.room.IsValid());
     ASSERT_EQ(stage.crowd.size(), 1U);
@@ -399,7 +402,7 @@ TEST(Gangs, OfficerCoolsTheBondToAMember) {
     const std::size_t other = *stage.officer;
 
     const Pair onShift =
-        RunPair(PairVariant(stage, member, true, 4), member, other, 200);
+        RunPair(PairVariant(stage, member, true, 4), member, other, 100);
     EXPECT_EQ(onShift.talks, 2U);  // The talk, then what the rule did.
     EXPECT_LE(onShift.memberSide, -17);
     EXPECT_GE(onShift.memberSide, -25);

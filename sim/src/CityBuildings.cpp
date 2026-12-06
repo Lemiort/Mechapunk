@@ -9,6 +9,7 @@
 #include <vector>
 
 #include "CityInternal.hpp"
+#include "mechapunk/sim/BuildingForm.hpp"
 #include "mechapunk/sim/Venues.hpp"
 
 namespace mechapunk::sim::city_build {
@@ -49,6 +50,42 @@ std::string_view RoomLabel(ApartmentClass kind) {
         default: return "Apartment";
     }
 }
+// The height of a workplace of `kind` and `id` that holds `count`
+// workspaces: the lowest whose floors, shaped by the style that height gets,
+// have room for them all. `perFloor` says how many one floor holds.
+template <typename PerFloor>
+std::uint32_t FloorsFor(BuildingKind kind, EntityId id, std::size_t count,
+                        PerFloor perFloor) {
+    // No floor holds more than one with both arms whole does, so the search
+    // starts at the height that many would need.
+    const std::size_t most =
+        std::max<std::size_t>(1, perFloor(FloorPlate{.bays = {6, 6, 3, 3}}));
+    const auto lowest = static_cast<std::uint32_t>(std::max<std::size_t>(1, count / most));
+    for (std::uint32_t floors = lowest;; ++floors) {
+        const BuildingStyle style = StyleOf(kind, id, floors);
+        std::size_t room = 0;
+        for (std::uint32_t floor = 0; floor < floors; ++floor) {
+            room += perFloor(PlateOf(kind, style, id, floors, floor));
+        }
+        if (room >= count) {
+            return floors;
+        }
+    }
+}
+
+// Puts the workspaces, in order, on the floors of `building` (its height and
+// style already set), filling each floor before the next.
+template <typename PerFloor>
+void PlaceWorkspaces(Building& building, std::vector<Room>& workspaces, PerFloor perFloor) {
+    std::size_t next = 0;
+    for (std::uint32_t floor = 0; floor < building.floors && next < workspaces.size(); ++floor) {
+        const std::uint32_t here = perFloor(PlateOf(building, floor));
+        for (std::uint32_t index = 0; index < here && next < workspaces.size(); ++index) {
+            workspaces[next].floor = floor;
+            building.rooms.push_back(std::move(workspaces[next++]));
+        }
+    }
+}
 }  // namespace
 
 // Ground-floor stores and homes above. A dormitory is dorm rooms on every
@@ -73,24 +110,30 @@ Building MakeHabitat(const CityParams& params, Pcg32& random,
         Centrality(building.entrance, params.gridSize) * Urbanity(params.residents);
     const std::uint32_t floors = random.UniformInt(Lerp(static_cast<std::uint32_t>(params.city.minFloors), static_cast<std::uint32_t>(params.city.minCentralFloors), centrality),
                                                    Lerp(static_cast<std::uint32_t>(params.city.maxFloors), static_cast<std::uint32_t>(params.city.maxCentralFloors), centrality));
+    // The style comes first: its plates decide what each floor holds.
+    building.floors = floors + 1;
+    building.style = StyleOf(building.kind, building.id, building.floors);
     std::vector<ApartmentClass> classes;
+    std::vector<std::uint32_t> homes;
     const bool luxury = !dormitory && centrality >= kLuxuryCentrality;
     for (std::uint32_t floor = 1; floor <= floors; ++floor) {
+        ApartmentClass wanted = ApartmentClass::TwoBedroom;
         if (dormitory) {
-            classes.push_back(ApartmentClass::Dorm);
+            wanted = ApartmentClass::Dorm;
         } else if (luxury && floor + 2 > floors) {
-            classes.push_back(ApartmentClass::Penthouse);
+            wanted = ApartmentClass::Penthouse;
         } else if (floor * 3 <= floors) {
-            classes.push_back(ApartmentClass::Studio);
+            wanted = ApartmentClass::Studio;
         } else if (floor * 3 <= floors * 2) {
-            classes.push_back(ApartmentClass::OneBedroom);
-        } else {
-            classes.push_back(ApartmentClass::TwoBedroom);
+            wanted = ApartmentClass::OneBedroom;
         }
+        const FloorPlate plate = PlateOf(building, floor);
+        classes.push_back(FitClass(plate, wanted));
+        homes.push_back(HomesOn(plate, classes.back()));
     }
     std::uint32_t residents = 0;
-    for (const ApartmentClass kind : classes) {
-        residents += ApartmentsPerFloor(kind) * Sleeps(kind);
+    for (std::size_t index = 0; index < classes.size(); ++index) {
+        residents += homes[index] * Sleeps(classes[index]);
     }
     const std::uint32_t stores = random.UniformInt(static_cast<std::uint32_t>(params.city.minStores), static_cast<std::uint32_t>(params.city.maxStores)) +
                                  (residents >= static_cast<std::uint32_t>(params.city.residentsForExtraStore) ? 1 : 0);
@@ -98,7 +141,10 @@ Building MakeHabitat(const CityParams& params, Pcg32& random,
     const double capacityScale =
         std::max(1.0, (static_cast<double>(residents) * kAverageStores) /
                           (kTypicalResidents * static_cast<double>(stores)));
-    for (std::uint32_t store = 0; store < stores; ++store) {
+    // The ground floor has room for so many side by side; the draws above are
+    // made all the same.
+    const std::uint32_t opened = std::min(stores, StoresOn(PlateOf(building, 0)));
+    for (std::uint32_t store = 0; store < opened; ++store) {
         const RoomKind kind = kStoreOrder.at(storeRotation++ % kStoreOrder.size());
         const VenueRules& rules = *FindVenueRules(kind);
         const std::uint32_t capacity =
@@ -114,7 +160,7 @@ Building MakeHabitat(const CityParams& params, Pcg32& random,
     const std::uint32_t baseRent = random.UniformInt(static_cast<std::uint32_t>(params.city.minBaseRent), static_cast<std::uint32_t>(params.city.maxBaseRent));
     for (std::uint32_t floor = 1; floor <= floors; ++floor) {
         const ApartmentClass kind = classes[floor - 1];
-        const std::uint32_t perFloor = ApartmentsPerFloor(kind);
+        const std::uint32_t perFloor = homes[floor - 1];
         for (std::uint32_t index = 0; index < perFloor; ++index) {
             building.rooms.push_back(
                 {.id = ids.Allocate(),
@@ -129,8 +175,6 @@ Building MakeHabitat(const CityParams& params, Pcg32& random,
                  .apartmentClass = kind});
         }
     }
-    building.floors = floors + 1;
-    building.style = StyleOf(building.kind, building.id, building.floors);
     return building;
 }
 
@@ -155,23 +199,30 @@ Building MakeWorkplace(const CityParams& params, Pcg32& random,
     const std::uint32_t jobs =
         random.UniformInt(Lerp(static_cast<std::uint32_t>(params.city.minWorkplaceJobs), static_cast<std::uint32_t>(params.city.minCentralJobs), centrality),
                           Lerp(static_cast<std::uint32_t>(params.city.maxWorkplaceJobs), static_cast<std::uint32_t>(params.city.maxCentralJobs), centrality));
+    std::vector<Room> workspaces;
     std::uint32_t staffed = 0;
     for (std::uint32_t index = 0; staffed < jobs; ++index) {
         const std::uint32_t size = std::min(
             jobs - staffed,
             random.UniformInt(static_cast<std::uint32_t>(params.city.minWorkspaceSize), static_cast<std::uint32_t>(params.city.maxWorkspaceSize)));
-        const std::uint32_t floor =
-            index / (jobs >= static_cast<std::uint32_t>(params.city.towerJobs) ? 1 : static_cast<std::uint32_t>(params.city.workspacesPerFloor));
-        building.rooms.push_back(
-            {.id = ids.Allocate(),
-             .name = std::format("{} {}", type.workspace, index + 1),
-             .kind = RoomKind::Workspace,
-             .floor = floor,
-             .capacity = size});
-        building.floors = floor + 1;
+        workspaces.push_back({.id = ids.Allocate(),
+                              .name = std::format("{} {}", type.workspace, index + 1),
+                              .kind = RoomKind::Workspace,
+                              .floor = 0,
+                              .capacity = size});
         staffed += size;
     }
+    // An office tower gives each workspace a whole wing; other workplaces
+    // put as many on a floor as it holds, up to the setting.
+    const bool tower = jobs >= static_cast<std::uint32_t>(params.city.towerJobs);
+    const auto perFloor = [&](const FloorPlate& plate) {
+        return tower ? WingsOn(plate)
+                     : std::min(WorkspacesOn(plate),
+                                static_cast<std::uint32_t>(params.city.workspacesPerFloor));
+    };
+    building.floors = FloorsFor(building.kind, building.id, workspaces.size(), perFloor);
     building.style = StyleOf(building.kind, building.id, building.floors);
+    PlaceWorkspaces(building, workspaces, perFloor);
     return building;
 }
 
@@ -196,9 +247,12 @@ Building MakeSeedDormitory(const CityParams& params, Pcg32& random,
              .floor = 0,
              .capacity = random.UniformInt(rules.minCapacity, rules.maxCapacity)});
     }
+    // A new town's first block is a plain slab: its beds are counted on
+    // twelve dorm rooms a floor.
+    building.style = BuildingStyle::Slab;
     for (std::uint32_t floor = 1; floor <= floors; ++floor) {
-        for (std::uint32_t index = 0; index < ApartmentsPerFloor(ApartmentClass::Dorm);
-             ++index) {
+        const std::uint32_t rooms = HomesOn(PlateOf(building, floor), ApartmentClass::Dorm);
+        for (std::uint32_t index = 0; index < rooms; ++index) {
             building.rooms.push_back(
                 {.id = ids.Allocate(),
                  .name = std::format("{} {}-{:02}", RoomLabel(ApartmentClass::Dorm), floor,
@@ -210,7 +264,6 @@ Building MakeSeedDormitory(const CityParams& params, Pcg32& random,
                  .apartmentClass = ApartmentClass::Dorm});
         }
     }
-    building.style = StyleOf(building.kind, building.id, building.floors);
     return building;
 }
 
@@ -228,21 +281,24 @@ Building MakeSeedWorkshop(const CityParams& params, Pcg32& random,
                       .floors = 1,
                       .shift = type.shift,
                       .rooms = {}};
-    const auto workspaces = static_cast<std::uint32_t>(params.city.seedWorkspaces);
-    for (std::uint32_t index = 0; index < workspaces; ++index) {
-        const std::uint32_t floor =
-            index / static_cast<std::uint32_t>(params.city.workspacesPerFloor);
-        building.rooms.push_back(
-            {.id = ids.Allocate(),
-             .name = std::format("{} {}", type.workspace, index + 1),
-             .kind = RoomKind::Workspace,
-             .floor = floor,
-             .capacity = random.UniformInt(
-                 static_cast<std::uint32_t>(params.city.minWorkspaceSize),
-                 static_cast<std::uint32_t>(params.city.maxWorkspaceSize))});
-        building.floors = floor + 1;
+    const auto count = static_cast<std::uint32_t>(params.city.seedWorkspaces);
+    std::vector<Room> workspaces;
+    for (std::uint32_t index = 0; index < count; ++index) {
+        workspaces.push_back({.id = ids.Allocate(),
+                              .name = std::format("{} {}", type.workspace, index + 1),
+                              .kind = RoomKind::Workspace,
+                              .floor = 0,
+                              .capacity = random.UniformInt(
+                                  static_cast<std::uint32_t>(params.city.minWorkspaceSize),
+                                  static_cast<std::uint32_t>(params.city.maxWorkspaceSize))});
     }
+    const auto perFloor = [&](const FloorPlate& plate) {
+        return std::min(WorkspacesOn(plate),
+                        static_cast<std::uint32_t>(params.city.workspacesPerFloor));
+    };
+    building.floors = FloorsFor(building.kind, building.id, workspaces.size(), perFloor);
     building.style = StyleOf(building.kind, building.id, building.floors);
+    PlaceWorkspaces(building, workspaces, perFloor);
     return building;
 }
 

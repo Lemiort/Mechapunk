@@ -7,6 +7,7 @@
 #include <cstdint>
 #include <vector>
 
+#include "mechapunk/sim/BuildingForm.hpp"
 #include "mechapunk/sim/City.hpp"
 #include "mechapunk/sim/Random.hpp"
 #include "mechapunk/sim/Settings.hpp"
@@ -55,7 +56,13 @@ TEST(SeedTown, HasTheRoomsAskedFor) {
     const sim::City city = SeedTown(2, settings);
     EXPECT_EQ(Count(city, sim::RoomKind::ChargingBay), 1U);
     EXPECT_EQ(Count(city, sim::RoomKind::Diner), 1U);
-    EXPECT_EQ(Count(city, sim::RoomKind::Apartment), 6U * 12U);
+    // Six floors of dorm rooms, as many on each as its shape holds.
+    std::uint32_t beds = 0;
+    for (std::uint32_t floor = 1; floor <= 6; ++floor) {
+        beds += sim::HomesOn(sim::PlateOf(city.buildings.front(), floor), sim::ApartmentClass::Dorm);
+    }
+    EXPECT_EQ(Count(city, sim::RoomKind::Apartment), beds);
+    EXPECT_GE(beds, 6U * 6U);
     EXPECT_EQ(Count(city, sim::RoomKind::Workspace), 3U);
     // Floors of homes plus the ground floor.
     EXPECT_EQ(city.buildings.front().floors, 7U);

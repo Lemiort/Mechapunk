@@ -129,7 +129,7 @@ std::vector<MassBox> MassingOf(sim::BuildingStyle style, std::uint32_t floors) {
                         Inset(kSetbackMeters, kSetbackMeters, floors - top, floors)};
             }
             break;
-        case sim::BuildingStyle::Stepped:
+        case sim::BuildingStyle::Terraced:
             if (floors >= 3) {
                 const std::uint32_t top = std::max(1U, floors / 3);
                 const std::uint32_t base = floors - (2 * top);
@@ -146,16 +146,16 @@ std::vector<MassBox> MassingOf(sim::BuildingStyle style, std::uint32_t floors) {
                         {kTwinGapHalfMeters, kHalfWidth, -kHalfDepth, kHalfDepth, base, floors, 1U << 2U}};
             }
             break;
-        case sim::BuildingStyle::Plinth:
+        case sim::BuildingStyle::Gallery:
             if (floors >= 3) {
                 return {Inset(0.0F, 0.0F, 0, 2), Inset(2.5F, 2.0F, 2, floors)};
             }
             break;
-        case sim::BuildingStyle::Tower:
+        case sim::BuildingStyle::PointTower:
             return {whole, {-4.0F, 4.0F, -4.0F, 4.0F, floors, floors + 1}};
-        case sim::BuildingStyle::Plain:
-        case sim::BuildingStyle::Gabled:
-        case sim::BuildingStyle::Sawtooth:
+        case sim::BuildingStyle::Slab:
+        case sim::BuildingStyle::Stacked:
+        case sim::BuildingStyle::Shed:
             break;
     }
     return {whole};
@@ -164,9 +164,9 @@ std::vector<MassBox> MassingOf(sim::BuildingStyle style, std::uint32_t floors) {
 std::vector<RoofPiece> RoofOf(sim::BuildingStyle style, std::uint32_t floors) {
     const float top = static_cast<float>(floors) * kFloorHeightMeters;
     switch (style) {
-        case sim::BuildingStyle::Gabled:
+        case sim::BuildingStyle::Stacked:
             return GabledRoof(top);
-        case sim::BuildingStyle::Sawtooth:
+        case sim::BuildingStyle::Shed:
             return SawtoothRoof(top);
         default:
             return {};
@@ -175,17 +175,17 @@ std::vector<RoofPiece> RoofOf(sim::BuildingStyle style, std::uint32_t floors) {
 
 WindowRhythm WindowRhythmOf(sim::BuildingStyle style) {
     switch (style) {
-        case sim::BuildingStyle::Gabled:
+        case sim::BuildingStyle::Stacked:
             return {.spacingMeters = 2.8F};
-        case sim::BuildingStyle::Sawtooth:
+        case sim::BuildingStyle::Shed:
             return {.spacingMeters = 4.5F};
         case sim::BuildingStyle::Setback:
-        case sim::BuildingStyle::Stepped:
+        case sim::BuildingStyle::Terraced:
         case sim::BuildingStyle::TwinTowers:
-        case sim::BuildingStyle::Plinth:
-        case sim::BuildingStyle::Tower:
+        case sim::BuildingStyle::Gallery:
+        case sim::BuildingStyle::PointTower:
             return {.spacingMeters = 3.5F, .bandEvery = 3};
-        case sim::BuildingStyle::Plain:
+        case sim::BuildingStyle::Slab:
             break;
     }
     return {};
@@ -193,11 +193,11 @@ WindowRhythm WindowRhythmOf(sim::BuildingStyle style) {
 
 std::vector<RoofPiece> DetailOf(sim::BuildingStyle style, std::uint32_t floors, std::uint64_t id) {
     std::vector<RoofPiece> pieces;
-    if (style == sim::BuildingStyle::Plain) {
+    if (style == sim::BuildingStyle::Slab) {
         return pieces;
     }
     const std::vector<MassBox> boxes = MassingOf(style, floors);
-    const bool flat = style != sim::BuildingStyle::Gabled && style != sim::BuildingStyle::Sawtooth;
+    const bool flat = style != sim::BuildingStyle::Stacked && style != sim::BuildingStyle::Shed;
     for (const MassBox& box : boxes) {
         const float top = static_cast<float>(box.endFloor) * kFloorHeightMeters;
         // A ledge under every roof, which is also the setback of the box above.
@@ -208,7 +208,7 @@ std::vector<RoofPiece> DetailOf(sim::BuildingStyle style, std::uint32_t floors, 
     }
     // Bay windows on both street faces, every second floor of the first
     // box, at a third and two thirds of its width.
-    if (style == sim::BuildingStyle::Setback || style == sim::BuildingStyle::Gabled) {
+    if (style == sim::BuildingStyle::Setback || style == sim::BuildingStyle::Stacked) {
         const MassBox& box = boxes.front();
         for (std::uint32_t floor = 1; floor < box.endFloor; floor += 2) {
             for (const float side : {1.0F, -1.0F}) {
@@ -223,7 +223,7 @@ std::vector<RoofPiece> DetailOf(sim::BuildingStyle style, std::uint32_t floors, 
         }
     }
     // Columns along the ground floor of a plinth.
-    if (style == sim::BuildingStyle::Plinth) {
+    if (style == sim::BuildingStyle::Gallery) {
         for (const float side : {1.0F, -1.0F}) {
             for (int column = -2; column <= 2; ++column) {
                 pieces.push_back({.x = static_cast<float>(column) * 5.0F,
@@ -238,7 +238,7 @@ std::vector<RoofPiece> DetailOf(sim::BuildingStyle style, std::uint32_t floors, 
     // with a beacon and a dish. A tower's crown takes the middle, so its
     // clutter goes to the sides.
     if (flat) {
-        const MassBox& roof = style == sim::BuildingStyle::Tower
+        const MassBox& roof = style == sim::BuildingStyle::PointTower
                                   ? boxes.front()
                                   : *std::ranges::max_element(
                                         boxes, {}, &MassBox::endFloor);
@@ -246,7 +246,7 @@ std::vector<RoofPiece> DetailOf(sim::BuildingStyle style, std::uint32_t floors, 
         const auto spot = [&](std::uint32_t salt) {
             const float side = (Hash(id, salt) % 2 == 0) ? 1.0F : -1.0F;
             const float across = static_cast<float>(Hash(id, salt + 50) % 100) / 100.0F;
-            const float x = style == sim::BuildingStyle::Tower
+            const float x = style == sim::BuildingStyle::PointTower
                                 ? side * (6.0F + (across * ((roof.x1 - 1.5F) - 6.0F)))
                                 : roof.x0 + 1.5F + (across * ((roof.x1 - roof.x0) - 3.0F));
             const float z = roof.z0 + 1.5F +

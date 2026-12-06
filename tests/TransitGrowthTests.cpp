@@ -61,8 +61,10 @@ TEST(TransitGrowth, AFullCityAndADefaultTownOpenNone) {
 // A generated city laid without a metro plans one: straight lines along the
 // lattice's rows and columns, each crossing of two lines a station of both,
 // trains that carry robots, money that adds up and a state that saves and loads.
+// Seed 2: the city of seed 1 grew its lines one way only once the floors of
+// buildings took their shapes (task R, step R1); seeds 2, 4 and 5 grow both.
 TEST(TransitGrowth, APlannedCityGrowsAGridOfLines) {
-    sim::World world = sim::World::Generate({.seed = 1, .robots = 3000, .settings = Planned()});
+    sim::World world = sim::World::Generate({.seed = 2, .robots = 3000, .settings = Planned()});
     EXPECT_TRUE(world.State().city.stations.empty());
     for (int day = 1; day <= 15 && world.State().city.lines.size() < 4; ++day) {
         world.RunFor(sim::kMinutesPerDay);

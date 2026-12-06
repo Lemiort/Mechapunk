@@ -45,9 +45,10 @@ template <>
 struct glz::meta<mechapunk::sim::BuildingStyle> {
     using enum mechapunk::sim::BuildingStyle;
     static constexpr auto value =
-        enumerate("plain", Plain, "setback", Setback, "stepped", Stepped,
-                  "twinTowers", TwinTowers, "plinth", Plinth, "gabled", Gabled,
-                  "sawtooth", Sawtooth, "tower", Tower);
+        enumerate("slab", Slab, "setback", Setback, "terraced", Terraced,
+                  "gallery", Gallery, "stacked", Stacked, "staggered", Staggered,
+                  "pointTower", PointTower, "skyscraper", Skyscraper,
+                  "twinTowers", TwinTowers, "shed", Shed);
 };
 template <>
 struct glz::meta<mechapunk::sim::RoomKind> {

@@ -246,7 +246,11 @@ void World::AddNewcomer() {
     const std::uint32_t firstDayOff = random.UniformInt(0, kDaysPerWeek - 1);
     robot.daysOff = static_cast<std::uint8_t>((1U << firstDayOff) |
                                               (1U << ((firstDayOff + 1) % kDaysPerWeek)));
-    while (std::popcount(robot.interests) < static_cast<int>(static_cast<std::uint32_t>(state_.settings.population.newcomerInterests))) {
+    // No more interests than there are: a setting above that would never be
+    // reached and the loop would never end.
+    const int interests = static_cast<int>(std::min<std::int64_t>(
+        state_.settings.population.newcomerInterests, kInterestCount));
+    while (std::popcount(robot.interests) < interests) {
         robot.interests = static_cast<std::uint8_t>(
             robot.interests | (1U << random.UniformInt(0, kInterestCount - 1)));
     }

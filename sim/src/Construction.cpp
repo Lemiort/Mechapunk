@@ -18,6 +18,7 @@
 
 #include "ConstructionRules.hpp"
 #include "mechapunk/sim/City.hpp"
+#include "mechapunk/sim/BuildingForm.hpp"
 #include "mechapunk/sim/Construction.hpp"
 #include "mechapunk/sim/Economy.hpp"
 #include "mechapunk/sim/World.hpp"
@@ -147,13 +148,16 @@ void World::ReviewConstruction() {
         // The height the site will reach: the floors standing plus the
         // nights it has left, one floor a night.
         const std::uint32_t floors = building.floors + project.daysLeft;
+        // The floor's shape at the height the building will reach.
+        const FloorPlate plate =
+            PlateOf(building.kind, building.style, building.id, floors, floor);
         building.floors += 1;
         ++project.floorsDone;
         if (building.kind == BuildingKind::Habitat) {
             const bool dormitory = IsDormitorySite(building);
-            const ApartmentClass kind =
-                dormitory ? ApartmentClass::Dorm : HomeClassFor(floor, floors);
-            const std::uint32_t perFloor = ApartmentsPerFloor(kind);
+            const ApartmentClass kind = FitClass(
+                plate, dormitory ? ApartmentClass::Dorm : HomeClassFor(floor, floors));
+            const std::uint32_t perFloor = HomesOn(plate, kind);
             for (std::uint32_t index = 0; index != perFloor; ++index) {
                 building.rooms.push_back({
                     .id = state_.ids.Allocate(),
@@ -170,7 +174,10 @@ void World::ReviewConstruction() {
                 });
             }
         } else {
-            for (std::uint32_t index = 0; index != static_cast<std::uint32_t>(state_.settings.construction.workspacesPerFloor); ++index) {
+            const std::uint32_t workspaces =
+                std::min(WorkspacesOn(plate),
+                         static_cast<std::uint32_t>(state_.settings.construction.workspacesPerFloor));
+            for (std::uint32_t index = 0; index != workspaces; ++index) {
                 building.rooms.push_back({
                     .id = state_.ids.Allocate(),
                     .name = std::format("Work Floor {}",

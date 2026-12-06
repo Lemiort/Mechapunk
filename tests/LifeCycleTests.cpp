@@ -301,8 +301,8 @@ TEST(LifeCycle, DestroyedHeadOrTorsoScrapsAtMidnight) {
 
 // A hand or the legs at 0 takes work and walking away but never ends a life
 // (decision 2 of task L): only the head and the torso scrap a robot, so a robot
-// with both hands and its legs gone lives on, and nothing mends or worsens a
-// part yet - step L4 onwards wears legs and L12 fits new parts.
+// with both hands and its legs gone lives on (a repair may mend them since
+// step L12).
 TEST(LifeCycle, BrokenHandsAndLegsDoNotScrap) {
     sim::World start = sim::World::Generate({.seed = 7, .robots = 150});
     start.RunFor(sim::kMinutesPerDay + (23 * 60));  // Day 2, 23:00.
@@ -319,10 +319,11 @@ TEST(LifeCycle, BrokenHandsAndLegsDoNotScrap) {
     world.RunFor(2 * sim::kMinutesPerDay);  // Past two midnights.
     const sim::Robot* living = world.FindRobot(id);
     ASSERT_TRUE(living != nullptr) << "a robot with broken hands and legs was scrapped";
+    // The parts may have been mended at a repair since (step L12); a part
+    // never falls below 0.
     for (const sim::BodyPart part :
         {sim::BodyPart::LeftHand, sim::BodyPart::RightHand, sim::BodyPart::Legs}) {
-        EXPECT_EQ(sim::Part(living->body, part).condition, 0)
-            << "part " << static_cast<std::uint8_t>(part) << " changed on its own";
+        EXPECT_GE(sim::Part(living->body, part).condition, 0);
     }
     EXPECT_TRUE(sim::ValidateWorldState(world.State()));
 }

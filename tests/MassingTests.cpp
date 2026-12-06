@@ -16,21 +16,21 @@ using mechapunk::SignHeightMeters;
 namespace {
 
 constexpr sim::BuildingStyle kStyles[] = {
-    sim::BuildingStyle::Plain,      sim::BuildingStyle::Setback, sim::BuildingStyle::Stepped,
-    sim::BuildingStyle::TwinTowers, sim::BuildingStyle::Plinth,  sim::BuildingStyle::Gabled,
-    sim::BuildingStyle::Sawtooth,   sim::BuildingStyle::Tower};
+    sim::BuildingStyle::Slab,      sim::BuildingStyle::Setback, sim::BuildingStyle::Terraced,
+    sim::BuildingStyle::TwinTowers, sim::BuildingStyle::Gallery,  sim::BuildingStyle::Stacked,
+    sim::BuildingStyle::Shed,   sim::BuildingStyle::PointTower};
 
 }  // namespace
 
 TEST(Massing, PlainIsTheWholeFootprint) {
     for (std::uint32_t floors = 1; floors <= 12; ++floors) {
-        const auto boxes = MassingOf(sim::BuildingStyle::Plain, floors);
+        const auto boxes = MassingOf(sim::BuildingStyle::Slab, floors);
         ASSERT_EQ(boxes.size(), 1U);
         EXPECT_FLOAT_EQ(boxes[0].x1 - boxes[0].x0, mechapunk::kFootprintWidthMeters);
         EXPECT_FLOAT_EQ(boxes[0].z1 - boxes[0].z0, mechapunk::kFootprintDepthMeters);
         EXPECT_EQ(boxes[0].firstFloor, 0U);
         EXPECT_EQ(boxes[0].endFloor, floors);
-        EXPECT_TRUE(RoofOf(sim::BuildingStyle::Plain, floors).empty());
+        EXPECT_TRUE(RoofOf(sim::BuildingStyle::Slab, floors).empty());
     }
 }
 
@@ -54,7 +54,7 @@ TEST(Massing, EveryStyleStaysInsideTheFootprintAndStandsOnTheGround) {
                 highest = std::max(highest, box.endFloor);
             }
             // Only the tower's crown rises above the building's floors.
-            EXPECT_EQ(highest, style == sim::BuildingStyle::Tower ? floors + 1 : floors);
+            EXPECT_EQ(highest, style == sim::BuildingStyle::PointTower ? floors + 1 : floors);
             for (const auto& piece : RoofOf(style, floors)) {
                 EXPECT_GE(piece.x - (piece.sizeX * 0.5F), -mechapunk::kFootprintWidthMeters * 0.55F);
                 EXPECT_LE(piece.x + (piece.sizeX * 0.5F), mechapunk::kFootprintWidthMeters * 0.55F);
@@ -68,14 +68,14 @@ TEST(Massing, EveryStyleStaysInsideTheFootprintAndStandsOnTheGround) {
 
 TEST(Massing, StylesLookDifferent) {
     EXPECT_EQ(MassingOf(sim::BuildingStyle::Setback, 9).size(), 2U);
-    EXPECT_EQ(MassingOf(sim::BuildingStyle::Stepped, 9).size(), 3U);
+    EXPECT_EQ(MassingOf(sim::BuildingStyle::Terraced, 9).size(), 3U);
     EXPECT_EQ(MassingOf(sim::BuildingStyle::TwinTowers, 9).size(), 3U);
-    EXPECT_EQ(MassingOf(sim::BuildingStyle::Plinth, 9).size(), 2U);
-    EXPECT_EQ(MassingOf(sim::BuildingStyle::Tower, 9).size(), 2U);
-    EXPECT_FALSE(RoofOf(sim::BuildingStyle::Gabled, 4).empty());
-    EXPECT_FALSE(RoofOf(sim::BuildingStyle::Sawtooth, 2).empty());
+    EXPECT_EQ(MassingOf(sim::BuildingStyle::Gallery, 9).size(), 2U);
+    EXPECT_EQ(MassingOf(sim::BuildingStyle::PointTower, 9).size(), 2U);
+    EXPECT_FALSE(RoofOf(sim::BuildingStyle::Stacked, 4).empty());
+    EXPECT_FALSE(RoofOf(sim::BuildingStyle::Shed, 2).empty());
     // A style the floor count cannot carry is a plain box, not a crash.
-    EXPECT_EQ(MassingOf(sim::BuildingStyle::Plinth, 2).size(), 1U);
+    EXPECT_EQ(MassingOf(sim::BuildingStyle::Gallery, 2).size(), 1U);
 }
 
 TEST(Massing, DetailIsSettledByTheIdAndSpreads) {
@@ -94,14 +94,14 @@ TEST(Massing, DetailIsSettledByTheIdAndSpreads) {
             }
         }
     }
-    EXPECT_TRUE(DetailOf(sim::BuildingStyle::Plain, 8, 1).empty());
+    EXPECT_TRUE(DetailOf(sim::BuildingStyle::Slab, 8, 1).empty());
     // Clutter differs from building to building.
     bool differs = false;
     for (std::uint64_t id = 2; id <= 12; ++id) {
-        differs = differs || DetailOf(sim::BuildingStyle::Tower, 8, id).size() !=
-                                 DetailOf(sim::BuildingStyle::Tower, 8, 1).size() ||
-                  DetailOf(sim::BuildingStyle::Tower, 8, id).back().x !=
-                      DetailOf(sim::BuildingStyle::Tower, 8, 1).back().x;
+        differs = differs || DetailOf(sim::BuildingStyle::PointTower, 8, id).size() !=
+                                 DetailOf(sim::BuildingStyle::PointTower, 8, 1).size() ||
+                  DetailOf(sim::BuildingStyle::PointTower, 8, id).back().x !=
+                      DetailOf(sim::BuildingStyle::PointTower, 8, 1).back().x;
     }
     EXPECT_TRUE(differs);
 }
@@ -109,14 +109,14 @@ TEST(Massing, DetailIsSettledByTheIdAndSpreads) {
 TEST(Massing, RhythmAndTrimDifferByStyle) {
     using mechapunk::DetailOf;
     using mechapunk::WindowRhythmOf;
-    EXPECT_LT(WindowRhythmOf(sim::BuildingStyle::Gabled).spacingMeters,
-              WindowRhythmOf(sim::BuildingStyle::Plain).spacingMeters);
-    EXPECT_NE(WindowRhythmOf(sim::BuildingStyle::Tower).bandEvery, 0U);
+    EXPECT_LT(WindowRhythmOf(sim::BuildingStyle::Stacked).spacingMeters,
+              WindowRhythmOf(sim::BuildingStyle::Slab).spacingMeters);
+    EXPECT_NE(WindowRhythmOf(sim::BuildingStyle::PointTower).bandEvery, 0U);
     const auto twin = MassingOf(sim::BuildingStyle::TwinTowers, 6);
     EXPECT_NE(twin[1].blankFaces, 0U);
     EXPECT_NE(twin[2].blankFaces, 0U);
     // Plinth has its arcade, Setback its bays.
-    EXPECT_GT(DetailOf(sim::BuildingStyle::Plinth, 6, 1).size(),
-              DetailOf(sim::BuildingStyle::Tower, 6, 1).size() - 20);
+    EXPECT_GT(DetailOf(sim::BuildingStyle::Gallery, 6, 1).size(),
+              DetailOf(sim::BuildingStyle::PointTower, 6, 1).size() - 20);
     EXPECT_FALSE(DetailOf(sim::BuildingStyle::Setback, 6, 1).empty());
 }

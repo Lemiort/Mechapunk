@@ -1,8 +1,6 @@
-// A building's architectural style: the massing each kind of building may
-// have, and the hash of its own data that picks one. Purely decorative - it
-// changes no room, no job, no price and no walk - and derived from facts a
-// save already holds, so `Migrations.cpp` can read the style of an old
-// building exactly as the generator reads the style of a new one. The
+// A building's style: the styles each kind of building may have, and the
+// hash of its own data that picks one. The style gives the plates of its
+// floors (BuildingForm.cpp), which decide what each floor holds. The
 // streets, buildings and rooms of the city are in City.cpp.
 
 #include "mechapunk/sim/City.hpp"
@@ -15,35 +13,39 @@ namespace mechapunk::sim {
 
 namespace {
 
-// The massing a building may have, each with the floors it needs: a setback
-// needs a top third to pull in, a step needs two of them, a plinth two floors
-// of base under a narrower shaft, a crown a tall block to crown it, and the
-// two roof styles need nothing but the block itself, since a one floor
-// workshop with roof lights or a one floor house with a pitched roof is
-// ordinary. A habitat never has the sawtooth lights of a workshop; a workplace
-// never a gabled home roof nor a crowned tower. The order is the order the
-// styles are counted in below, so it is part of the style a given building
-// gets.
+// The styles a building may have, each with the floors it needs and the
+// most it may have, and its weight in the pick: a skyscraper needs a tall
+// building and is picked twice as often as any other style once it can be, so the middle of a big city grows a skyline; a shed stays low. A
+// habitat is never a shed; a workplace never a deck-access gallery block or
+// a staggered block. The order is the order the styles are counted in below,
+// so it is part of the style a given building gets.
 struct Massing {
     BuildingStyle style;
     std::uint32_t minFloors;
+    std::uint32_t maxFloors{1000};
+    std::uint32_t weight{1};
 };
-constexpr std::array<Massing, 7> kHabitatMassing{
-    Massing{.style = BuildingStyle::Plain, .minFloors = 1},
-    Massing{.style = BuildingStyle::Setback, .minFloors = 3},
-    Massing{.style = BuildingStyle::Stepped, .minFloors = 6},
-    Massing{.style = BuildingStyle::TwinTowers, .minFloors = 2},
-    Massing{.style = BuildingStyle::Plinth, .minFloors = 3},
-    Massing{.style = BuildingStyle::Gabled, .minFloors = 1},
-    Massing{.style = BuildingStyle::Tower, .minFloors = 6},
+constexpr std::array<Massing, 9> kHabitatMassing{
+    Massing{.style = BuildingStyle::Slab, .minFloors = 1},
+    Massing{.style = BuildingStyle::Setback, .minFloors = 2},
+    Massing{.style = BuildingStyle::Terraced, .minFloors = 3},
+    Massing{.style = BuildingStyle::Gallery, .minFloors = 3, .maxFloors = 16},
+    Massing{.style = BuildingStyle::Stacked, .minFloors = 3},
+    Massing{.style = BuildingStyle::Staggered, .minFloors = 4},
+    Massing{.style = BuildingStyle::PointTower, .minFloors = 8},
+    Massing{.style = BuildingStyle::Skyscraper, .minFloors = 16, .weight = 3},
+    Massing{.style = BuildingStyle::TwinTowers, .minFloors = 8},
 };
-constexpr std::array<Massing, 6> kWorkplaceMassing{
-    Massing{.style = BuildingStyle::Plain, .minFloors = 1},
-    Massing{.style = BuildingStyle::Setback, .minFloors = 3},
-    Massing{.style = BuildingStyle::Stepped, .minFloors = 6},
-    Massing{.style = BuildingStyle::TwinTowers, .minFloors = 2},
-    Massing{.style = BuildingStyle::Plinth, .minFloors = 3},
-    Massing{.style = BuildingStyle::Sawtooth, .minFloors = 1},
+constexpr std::array<Massing, 9> kWorkplaceMassing{
+    Massing{.style = BuildingStyle::Slab, .minFloors = 1},
+    Massing{.style = BuildingStyle::Setback, .minFloors = 2},
+    Massing{.style = BuildingStyle::Terraced, .minFloors = 3},
+    Massing{.style = BuildingStyle::Gallery, .minFloors = 2, .maxFloors = 16},
+    Massing{.style = BuildingStyle::Stacked, .minFloors = 3},
+    Massing{.style = BuildingStyle::Staggered, .minFloors = 3},
+    Massing{.style = BuildingStyle::PointTower, .minFloors = 8},
+    Massing{.style = BuildingStyle::Skyscraper, .minFloors = 16, .weight = 2},
+    Massing{.style = BuildingStyle::Shed, .minFloors = 1, .maxFloors = 3},
 };
 
 // A hash of the three facts the style is read from, written out rather than
@@ -67,22 +69,16 @@ std::uint64_t StyleHash(BuildingKind kind, EntityId id,
 
 std::string_view StyleName(BuildingStyle style) noexcept {
     switch (style) {
-        case BuildingStyle::Plain:
-            return "plain block";
-        case BuildingStyle::Setback:
-            return "setback block";
-        case BuildingStyle::Stepped:
-            return "stepped block";
-        case BuildingStyle::TwinTowers:
-            return "pair of twin towers";
-        case BuildingStyle::Plinth:
-            return "tower on a plinth";
-        case BuildingStyle::Gabled:
-            return "gabled block";
-        case BuildingStyle::Sawtooth:
-            return "sawtooth yard";
-        case BuildingStyle::Tower:
-            return "crowned tower";
+        case BuildingStyle::Slab: return "slab block";
+        case BuildingStyle::Setback: return "setback block";
+        case BuildingStyle::Terraced: return "terraced block";
+        case BuildingStyle::Gallery: return "deck-access megablock";
+        case BuildingStyle::Stacked: return "stack of shifted bars";
+        case BuildingStyle::Staggered: return "staggered block";
+        case BuildingStyle::PointTower: return "point tower";
+        case BuildingStyle::Skyscraper: return "skyscraper";
+        case BuildingStyle::TwinTowers: return "pair of twin towers";
+        case BuildingStyle::Shed: return "sawtooth shed";
     }
     return "block";
 }
@@ -96,26 +92,27 @@ BuildingStyle StyleOf(BuildingKind kind, EntityId id,
     const std::span<const Massing> allowed =
         kind == BuildingKind::Habitat ? std::span<const Massing>{kHabitatMassing}
                                       : std::span<const Massing>{kWorkplaceMassing};
+    const auto fits = [floors](const Massing& massing) {
+        return floors >= massing.minFloors && floors <= massing.maxFloors;
+    };
     std::uint32_t room = 0;
     for (const Massing& massing : allowed) {
-        if (floors >= massing.minFloors) {
-            ++room;
-        }
+        room += fits(massing) ? massing.weight : 0;
     }
-    // A plain box needs one floor, which every building has, so `room` is
-    // never zero and the modulo below is safe.
+    // A slab needs one floor and allows any, so `room` is never zero and the
+    // modulo below is safe.
     std::uint32_t pick =
         static_cast<std::uint32_t>(StyleHash(kind, id, floors) % room);
     for (const Massing& massing : allowed) {
-        if (floors < massing.minFloors) {
+        if (!fits(massing)) {
             continue;
         }
-        if (pick == 0) {
+        if (pick < massing.weight) {
             return massing.style;
         }
-        --pick;
+        pick -= massing.weight;
     }
-    return BuildingStyle::Plain;
+    return BuildingStyle::Slab;
 }
 
 }  // namespace mechapunk::sim

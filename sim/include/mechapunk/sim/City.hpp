@@ -38,19 +38,21 @@ struct Station {
 
 enum class BuildingKind : std::uint8_t { Habitat, Workplace };
 
-// How a building is dressed: its massing and its roof, and nothing else.
-// Purely architectural - it changes no room, no job, no price, no money and
-// no walk - and saved with the building, so one city looks the same on every
-// run and after a save round trip.
+// How a building is built: the shape of each of its floors (the plates of
+// BuildingForm.hpp) and its roof. The shape sets how many homes, workspaces
+// and stores a floor holds, and the view draws the walls, the interiors and
+// the robots' ways from the same plates. Saved with the building.
 enum class BuildingStyle : std::uint8_t {
-    Plain,      // The box as it is today: one slab to the flat roof.
-    Setback,    // The top third of the floors pulled in from the street.
-    Stepped,    // Pulled in twice, a ziggurat against the sky.
-    TwinTowers, // Two shafts with a gap between them.
-    Plinth,     // A wide base two floors high under a narrower shaft.
-    Gabled,     // A pitched roof, the homes' style.
-    Sawtooth,   // A row of angled roof lights, the workshops' style.
-    Tower,      // A slim crown raised on the top floor.
+    Slab,        // A block off a core at one end, the same on every floor.
+    Setback,     // The top third pulled in.
+    Terraced,    // Stepping back band by band: terraces over the street.
+    Gallery,     // A deck-access megablock: the corridor open on the street face.
+    Stacked,     // Bars of a few floors, shifted front and back in turn.
+    Staggered,   // Wings off a middle core that swap sides band by band.
+    PointTower,  // A slim tower round a middle core, its top pulled in.
+    Skyscraper,  // Podium, shaft and a narrowing crown, machine floors on the way.
+    TwinTowers,  // Two shafts joined by a glass core and sky bridges.
+    Shed,        // A low workshop under sawtooth roof lights.
 };
 
 enum class RoomKind : std::uint8_t {
@@ -89,8 +91,6 @@ enum class ApartmentClass : std::uint8_t {
 
 // "dorm room", "studio", "one-bedroom flat", ...
 [[nodiscard]] std::string_view ApartmentClassName(ApartmentClass kind) noexcept;
-// Apartments of a class on one floor: 12 dorm rooms down to 1 penthouse.
-[[nodiscard]] std::uint32_t ApartmentsPerFloor(ApartmentClass kind) noexcept;
 // Robots an apartment sleeps: one a bedroom; dorm rooms and studios one.
 [[nodiscard]] std::uint32_t Sleeps(ApartmentClass kind) noexcept;
 // Floor area in square meters.
@@ -138,7 +138,7 @@ struct Building {
     NodeId entrance;
     std::uint32_t floors{1};
     // How the block is dressed and roofed; see `StyleOf` below.
-    BuildingStyle style{BuildingStyle::Plain};
+    BuildingStyle style{BuildingStyle::Slab};
     // Used by workplaces only.
     Shift shift;
     // Sorted by id.
@@ -150,15 +150,12 @@ struct Building {
 [[nodiscard]] std::string_view StyleName(BuildingStyle style) noexcept;
 
 // The style of a building, read off the three facts the city already has:
-// its id, its kind and its saved floor count (the ground floor counted). A
-// hash of them picks the massing that kind may have and that this many floors
-// can carry - a habitat never gets the sawtooth lights of a workshop, a
-// workplace never gets a gabled roof or a crowned tower, and a one floor
-// depot is a plain box or a single-storey workshop with roof lights. Never
-// a draw from the city's random stream: the layout, the rooms and the story
-// of a city do not move when the styles are read, so the headless log stays
-// byte for byte identical, and one seed dresses the city the same way on
-// every machine.
+// its id, its kind and its final floor count (the ground floor counted). A
+// hash of them picks a style that kind may have and that this many floors
+// can carry - a skyscraper needs height, a shed stays low and holds only
+// workshops. Never a draw from the city's random stream, so one seed builds
+// the city the same way on every machine. The style is settled before the
+// floors are filled, since the plates it gives decide what each floor holds.
 [[nodiscard]] BuildingStyle StyleOf(BuildingKind kind, EntityId id,
                                     std::uint32_t floors) noexcept;
 

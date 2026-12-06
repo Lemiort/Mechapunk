@@ -66,9 +66,11 @@ TEST(City, StyleIsSettledAndSpreads) {
 
 TEST(City, EveryStyleHasItsOwnName) {
     constexpr sim::BuildingStyle kAll[] = {
-        sim::BuildingStyle::Plain,      sim::BuildingStyle::Setback, sim::BuildingStyle::Stepped,
-        sim::BuildingStyle::TwinTowers, sim::BuildingStyle::Plinth,  sim::BuildingStyle::Gabled,
-        sim::BuildingStyle::Sawtooth,   sim::BuildingStyle::Tower};
+        sim::BuildingStyle::Slab,       sim::BuildingStyle::Setback,
+        sim::BuildingStyle::Terraced,   sim::BuildingStyle::Gallery,
+        sim::BuildingStyle::Stacked,    sim::BuildingStyle::Staggered,
+        sim::BuildingStyle::PointTower, sim::BuildingStyle::Skyscraper,
+        sim::BuildingStyle::TwinTowers, sim::BuildingStyle::Shed};
     std::set<std::string_view> names;
     for (const sim::BuildingStyle style : kAll) {
         EXPECT_FALSE(sim::StyleName(style).empty());

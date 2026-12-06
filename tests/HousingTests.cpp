@@ -7,6 +7,7 @@
 #include <set>
 #include <vector>
 
+#include "mechapunk/sim/BuildingForm.hpp"
 #include "mechapunk/sim/City.hpp"
 #include "mechapunk/sim/GameTime.hpp"
 #include "mechapunk/sim/World.hpp"
@@ -40,7 +41,7 @@ TEST(Housing, CitiesHaveEveryClassOfHome) {
             EXPECT_LE(std::ranges::count_if(building.rooms, [&](const sim::Room& room) {
                           return room.floor == floor && room.kind == sim::RoomKind::Apartment;
                       }),
-                      sim::ApartmentsPerFloor(*classes.begin()));
+                      sim::HomesOn(sim::PlateOf(building, floor), *classes.begin()));
         }
     }
     EXPECT_GE(beds[sim::ApartmentClass::Dorm], 3000U);
@@ -261,6 +262,13 @@ TEST(Housing, BuyersSkipSiteHomes) {
     for (sim::Robot& robot : state.robots) {
         robot.gang = sim::EntityId{0};
     }
+    // Who already lives there; nobody may move in while it goes up.
+    std::set<std::uint64_t> before;
+    for (const sim::Robot& robot : state.robots) {
+        if (InBuilding(state, site, robot.apartment)) {
+            before.insert(robot.id.value);
+        }
+    }
     sim::World world = Load(std::move(state));
     std::uint64_t sales = 0;
     world.SetEventSink([&](const sim::SimEvent& event) {
@@ -274,7 +282,8 @@ TEST(Housing, BuyersSkipSiteHomes) {
     // The market was bought into, and none of it onto the site.
     EXPECT_GT(sales, 0U) << "no robot bought a home in twenty nights";
     for (const sim::Robot& robot : world.State().robots) {
-        EXPECT_FALSE(InBuilding(world.State(), site, robot.apartment))
+        EXPECT_TRUE(!InBuilding(world.State(), site, robot.apartment) ||
+                    before.contains(robot.id.value))
             << "a robot bought into a building going up";
     }
     EXPECT_TRUE(sim::ValidateWorldState(world.State()));
