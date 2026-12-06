@@ -227,7 +227,22 @@ P12 into one commit per module.
   empty range; no min/max pair among them).
 - Check: build, ctest, the seed 7 log byte-identical.
 
-### - [ ] P2b. The city's items are saved and StockCity fills them (saves, items)
+### - [x] P2b. The city's items are saved and StockCity fills them (saves, items)
+
+- Done 2026-12-06 (save version 66, game 0.66.0). `WorldState::items` (sorted
+  by id) with the four item enums named in `Save.cpp`; `StockCity` in
+  `Items.cpp` (declared in `Items.hpp` over a `WorldState` forward declaration)
+  stocks apartments, bars, diners, shops, clinics, black markets and the
+  workspaces, site offices, clinics and police stations that keep tools, with
+  qualities drawn from `Pcg32::FromSeed(seed, kItemStream)` (11). The v65
+  fixture was deleted and `v66-city.json` made in its place. Two notes on the
+  plan: the design section's "plain quality, every `fineEvery`-th fine" lost
+  to this step's drawn ladder (5% junk, 80% plain, 10% fine, 4% superior, 1%
+  exceptional; black market batteries are junk), so `fineEvery` waits for the
+  nightly restock (P8); and the tools of a site office, clinic and police
+  station are one per seat (their `capacity`), the way a workspace's are. The
+  seed 7 log is byte-identical and the save differs by the new `items` key
+  only; all 367 tests pass.
 
 - Module: saves, with the rule in items. Depends on: P2a. **Save change:
   yes** (`WorldState::items`; the next free version).

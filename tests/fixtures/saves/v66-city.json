@@ -1,7 +1,7 @@
 {
    "format": "mechapunk-save",
-   "version": 65,
-   "gameVersion": "0.65.0",
+   "version": 66,
+   "gameVersion": "0.66.0",
    "world": {
       "tick": 28370,
       "seed": 33,
@@ -31707,6 +31707,7 @@
             "account": 0
          }
       ],
-      "projects": []
+      "projects": [],
+      "items": []
    }
 }

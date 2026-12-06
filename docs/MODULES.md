@@ -1,4 +1,4 @@
-# Modules: what to open for a task
+﻿# Modules: what to open for a task
 
 Mechapunk is split so that any one task fits a small model's context (about
 57k tokens). A **module** is what a task needs open at once: its sources, the
@@ -55,11 +55,11 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | depot-track | 16k | `Guideway.hpp`, `City.hpp`, `TrackLaying.hpp`, `DepotTrack.cpp`, `DepotTrackTests.cpp` |
 | track-paths | 13k | `Guideway.hpp`, `City.hpp`, `TrackLaying.hpp`, `TrackPaths.cpp`, `TrackPathsTests.cpp` |
 | timetable | 23k | `Guideway.hpp`, `Metro.hpp`, `Timetable.hpp`, `Timetable.cpp`, `TimetableTests.cpp` |
-| items | 5k | `Items.hpp`, `Items.cpp`, `ItemTests.cpp`, `Ids.hpp` |
-| saves | 15k | `Save.hpp`, `Save.cpp`, `Migrations.hpp`, `Migrations.cpp`, `SaveTests.cpp`, `SaveFixtureTests.cpp` |
+| items | 23k | `Items.hpp`, `Items.cpp`, `ItemTests.cpp`, `Ids.hpp`, `Random.hpp`, `City.hpp`, `World.hpp`, `Save.hpp`, `CityInternal.hpp` |
+| saves | 16k | `Save.hpp`, `Save.cpp`, `Migrations.hpp`, `Migrations.cpp`, `SaveTests.cpp`, `SaveFixtureTests.cpp` |
 | settings | 17k | `Settings.hpp`, `Settings.cpp`, `SettingsTests.cpp` |
 | basics | 4k | `GameTime.hpp`, `Ids.hpp`, `Random.hpp`, `Weather.hpp`, `GameTime.cpp`, `Random.cpp`, `Weather.cpp`, `RandomTests.cpp`, `WeatherTests.cpp` |
-| runner | 14k | `World.hpp`, `main.cpp` |
+| runner | 15k | `World.hpp`, `main.cpp` |
 | view-core | 21k | `CityView.hpp`, `CityViewInternal.hpp`, `CityView.cpp`, `CityStatic.cpp` |
 | view-lights | 13k | `CityView.hpp`, `CityViewInternal.hpp`, `CityLights.cpp`, `CitySky.cpp` |
 | view-massing | 21k | `CityView.hpp`, `CityViewInternal.hpp`, `Massing.hpp`, `Plates.hpp`, `Massing.cpp`, `CityMassing.cpp`, `MassingTests.cpp` |

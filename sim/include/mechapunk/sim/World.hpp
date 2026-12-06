@@ -24,6 +24,7 @@
 #include "mechapunk/sim/Elevators.hpp"
 #include "mechapunk/sim/GameTime.hpp"
 #include "mechapunk/sim/Ids.hpp"
+#include "mechapunk/sim/Items.hpp"
 #include "mechapunk/sim/Metro.hpp"
 #include "mechapunk/sim/Random.hpp"
 #include "mechapunk/sim/Route.hpp"
@@ -169,6 +170,10 @@ struct WorldState {
     std::vector<ChronicleEntry> chronicle;
     // Buildings under construction, sorted by building id.
     std::vector<Project> projects;
+    // The city's items (task P, step P2b): plates, cups, tools and weapons
+    // in rooms, in robots' hands and inside bags, sorted by id. `StockCity`
+    // in Items.cpp fills it; nothing reads it yet.
+    std::vector<Item> items;
 };
 
 struct WorldParams {

@@ -44,7 +44,7 @@ const std::filesystem::path kFixtureDirectory{MECHAPUNK_FIXTURE_DIR};
 // tests/fixtures/saves/README.md).
 TEST(Save, CurrentVersionFixtureLoadsAndRoundTrips) {
     const std::filesystem::path path =
-        kFixtureDirectory / "saves" / "v65-city.json";
+        kFixtureDirectory / "saves" / "v66-city.json";
     const std::string fixture = ReadText(path);
     ASSERT_FALSE(fixture.empty()) << "missing " << path.string();
 
@@ -335,6 +335,14 @@ TEST(Save, CurrentVersionFixtureLoadsAndRoundTrips) {
         EXPECT_LT(span->line, state->city.lines.size()) << robot.name;
         EXPECT_LT(span->alightLine, state->city.lines.size()) << robot.name;
     }
+    // And from version 66 the city saves its items (task P, step P2b): the
+    // plates, cups, tools and weapons of the city, sorted by id, each with
+    // its kind, material, quality, count, condition, owner and place named
+    // by name. `StockCity` in Items.cpp fills the list but nothing calls it
+    // yet (step P2c), so this fixture's list is empty; the round trip above
+    // is what proves the key - and the item's enum names - read and write at
+    // all.
+    EXPECT_TRUE(state->items.empty());
 
     auto world = sim::World::FromState(std::move(*state));
     ASSERT_TRUE(world.has_value()) << world.error();

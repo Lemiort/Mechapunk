@@ -20,6 +20,7 @@
 #include "mechapunk/sim/City.hpp"
 #include "mechapunk/sim/Guideway.hpp"
 #include "mechapunk/sim/Ids.hpp"
+#include "mechapunk/sim/Items.hpp"
 #include "mechapunk/sim/Social.hpp"
 #include "mechapunk/sim/World.hpp"
 
@@ -178,6 +179,40 @@ template <>
 struct glz::meta<mechapunk::sim::NodeSide> {
     using enum mechapunk::sim::NodeSide;
     static constexpr auto value = enumerate("a", A, "b", B);
+};
+
+// The items' enums (task P, step P2b), named by the same words Items.cpp
+// shows, so a save never depends on an enumerator's number.
+template <>
+struct glz::meta<mechapunk::sim::ItemKind> {
+    using enum mechapunk::sim::ItemKind;
+    static constexpr auto value = enumerate(
+        "plate", Plate, "cup", Cup, "bottle", Bottle, "meal", Meal, "snack",
+        Snack, "coolant", Coolant, "battery", Battery, "wrench", Wrench,
+        "welder", Welder, "scanner", Scanner, "baton", Baton, "knife", Knife,
+        "pipe", Pipe, "pistol", Pistol, "bag", Bag, "parcel", Parcel);
+};
+template <>
+struct glz::meta<mechapunk::sim::Material> {
+    using enum mechapunk::sim::Material;
+    static constexpr auto value = enumerate("plastic", Plastic, "glass", Glass,
+                                            "ceramic", Ceramic, "steel", Steel,
+                                            "copper", Copper, "carbon", Carbon,
+                                            "synthfood", Synthfood);
+};
+template <>
+struct glz::meta<mechapunk::sim::Quality> {
+    using enum mechapunk::sim::Quality;
+    static constexpr auto value = enumerate("junk", Junk, "plain", Plain,
+                                            "fine", Fine, "superior", Superior,
+                                            "exceptional", Exceptional,
+                                            "masterwork", Masterwork);
+};
+template <>
+struct glz::meta<mechapunk::sim::ItemPlace> {
+    using enum mechapunk::sim::ItemPlace;
+    static constexpr auto value =
+        enumerate("room", Room, "held", Held, "inside", Inside);
 };
 
 namespace mechapunk::sim {

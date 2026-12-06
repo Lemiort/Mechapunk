@@ -1,9 +1,14 @@
 #include <gtest/gtest.h>
 
 #include <cstdint>
+#include <set>
 #include <vector>
 
+#include "mechapunk/sim/City.hpp"
 #include "mechapunk/sim/Items.hpp"
+#include "mechapunk/sim/Random.hpp"
+#include "mechapunk/sim/Save.hpp"
+#include "mechapunk/sim/World.hpp"
 
 namespace sim = mechapunk::sim;
 
@@ -123,4 +128,123 @@ TEST(Items, ItemIndexFindsPlacesInIdOrder) {
     ASSERT_NE(firstCup, nullptr);
     EXPECT_EQ(firstCup->id, Id(20));
     EXPECT_EQ(index.First(Id(5), sim::ItemKind::Battery), nullptr);
+}
+
+namespace {
+
+// The rooms whose stock the step's table fixes: every apartment its plates
+// and cups, and each of these venues its equipment or stock (a charging bay,
+// a repair shop and an arcade keep none).
+bool StocksAt(sim::RoomKind kind) {
+    switch (kind) {
+        case sim::RoomKind::Apartment:
+        case sim::RoomKind::Bar:
+        case sim::RoomKind::Diner:
+        case sim::RoomKind::Shop:
+        case sim::RoomKind::Clinic:
+        case sim::RoomKind::BlackMarket:
+            return true;
+        default:
+            return false;
+    }
+}
+
+// The workspaces that keep a tool: their name starts with the workspace of
+// an industry whose tool is not none (step P2b's list).
+bool WorkspaceKeepsTool(const std::string& name) {
+    static const std::vector<std::string> kTools{"Smelting Bay", "Assembly Cell",
+                                                 "Service Bay", "Server Hall"};
+    for (const std::string& workspace : kTools) {
+        if (name.starts_with(workspace)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+}  // namespace
+
+// StockCity fills a generated city's stock: every apartment its plates and
+// cups, every bar, diner, shop, clinic and black market its equipment, every
+// workspace that keeps a tool one tool per seat, the items sorted by id, and
+// the count under six per robot. A save round trip keeps them all.
+TEST(Items, StockCityStocksVenuesHomesAndWorkplaces) {
+    sim::CityParams params;
+    params.residents = 2000;
+    sim::Pcg32 random = sim::Pcg32::FromSeed(3);
+    sim::EntityIdAllocator ids;
+    sim::WorldState state;
+    state.ids = ids;
+    state.city = sim::GenerateCity(params, random, ids);
+    ASSERT_FALSE(state.city.buildings.empty());
+    sim::StockCity(state, 3);
+
+    // Sorted by id, with no id twice: the ids come from the city's counter,
+    // which had moved past every room before the first item was made.
+    std::uint64_t lastId = 0;
+    for (const sim::Item& item : state.items) {
+        EXPECT_TRUE(item.id.IsValid());
+        EXPECT_GT(item.id.value, lastId) << "items are sorted by id";
+        lastId = item.id.value;
+        EXPECT_EQ(item.place, sim::ItemPlace::Room);
+        EXPECT_GE(item.condition, 0);
+        EXPECT_LE(item.condition, 1000);
+    }
+    ASSERT_LT(state.items.size(), 6U * params.residents)
+        << "stacks keep the count small";
+
+    std::set<sim::EntityId> stocked;
+    for (const sim::Item& item : state.items) {
+        stocked.insert(item.where);
+    }
+    std::size_t stockedVenues = 0;
+    std::size_t stockedApartments = 0;
+    std::size_t stockedWorkspaces = 0;
+    for (const sim::Building& building : state.city.buildings) {
+        for (const sim::Room& room : building.rooms) {
+            if (StocksAt(room.kind)) {
+                ++stockedVenues;
+                EXPECT_TRUE(stocked.contains(room.id)) << room.name;
+                if (room.kind == sim::RoomKind::Apartment) {
+                    ++stockedApartments;
+                    // Its plates are a stack of homePlates per sleeper.
+                    std::size_t plates = 0;
+                    for (const sim::Item& item : state.items) {
+                        if (item.where == room.id &&
+                            item.kind == sim::ItemKind::Plate) {
+                            EXPECT_EQ(item.count,
+                                      static_cast<std::uint32_t>(
+                                          state.settings.items.homePlates *
+                                          sim::Sleeps(room.apartmentClass)));
+                            ++plates;
+                        }
+                    }
+                    EXPECT_EQ(plates, 1U) << room.name << " has one plate stack";
+                }
+            } else if (room.kind == sim::RoomKind::Workspace &&
+                       WorkspaceKeepsTool(room.name)) {
+                ++stockedWorkspaces;
+                EXPECT_TRUE(stocked.contains(room.id)) << room.name;
+            }
+        }
+    }
+    EXPECT_GT(stockedVenues, 0U);
+    EXPECT_GT(stockedApartments, 0U);
+    EXPECT_GT(stockedWorkspaces, 0U) << "a 2000-robot city has workplaces";
+
+    // The same seed stocks the same city, and a save round trip keeps every
+    // item exactly. A fresh id counter gives the second city the same ids.
+    sim::EntityIdAllocator fresh;
+    sim::Pcg32 freshRandom = sim::Pcg32::FromSeed(3);
+    sim::WorldState again;
+    again.ids = fresh;
+    again.city = sim::GenerateCity(params, freshRandom, fresh);
+    sim::StockCity(again, 3);
+    EXPECT_EQ(again.items, state.items);
+
+    auto json = sim::SerializeWorld(state);
+    ASSERT_TRUE(json.has_value()) << json.error();
+    auto loaded = sim::DeserializeWorld(*json);
+    ASSERT_TRUE(loaded.has_value()) << loaded.error();
+    EXPECT_EQ(loaded->items, state.items);
 }
