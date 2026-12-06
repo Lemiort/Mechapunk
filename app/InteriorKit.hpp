@@ -18,6 +18,8 @@
 #include <glm/common.hpp>
 #include <glm/ext/vector_float2.hpp>
 #include <glm/trigonometric.hpp>
+#include "Plates.hpp"
+#include "mechapunk/sim/BuildingForm.hpp"
 #include "mechapunk/sim/Venues.hpp"
 
 namespace mechapunk {
@@ -33,10 +35,10 @@ constexpr float kHalfWidth = kFootprintWidthMeters * 0.5F;
 constexpr float kHalfDepth = kFootprintDepthMeters * 0.5F;
 
 // 11 m
-// The stair and elevator core fills the west end, up to this x.
-constexpr float kCoreEdge = -8.0F;
+constexpr float kCorridorHalf = kCorridorHalfMeters;
 
-constexpr float kCorridorHalf = 1.2F;
+// A home or a one-sided room, from the corridor wall to the outside wall.
+constexpr float kUnitDepth = kHalfDepth - kCorridorHalf;
 
 constexpr float kExteriorThickness = 0.3F;
 
@@ -55,11 +57,6 @@ constexpr float kWindowWidth = 1.6F;
 constexpr float kWindowSpacing = 3.5F;
 
 constexpr float kFinish = 0.02F;
-
-// The way through the core: in from the corridor, past the stairs, which
-// climb towards -z from their foot to the landing of the floor above, and
-// out of the lobby door to the pavement.
-constexpr vec3 kCorridorMouth{kCoreEdge + 0.4F, 0.0F, 0.0F};
 
 constexpr vec3 kConcrete{0.42F, 0.44F, 0.48F};
 
@@ -299,65 +296,72 @@ inline RoomPlan AreaOf(const sim::Room& room, const Frame& frame, float width,
             .maximum = glm::max(a, b)};
 }
 
-// Stairs, the elevator shaft and the core's floor, west of kCoreEdge.
-inline void Core(FloorPlan& plan) {
-    FloorFinish(plan, {-kHalfWidth, -kHalfDepth}, {kCoreEdge, kHalfDepth},
-                kCorridorFloor);
-    Place(plan, PropKind::Stairs, {-10.5F, 0.0F, 5.8F}, {0.0F, 1.0F});
-    // One shaft across the core, or two of 1.9 m side by side; none in a
-    // building too low for an elevator.
-    if (plan.elevatorCars == 1) {
-        plan.boxes.push_back({.minimum = {-12.4F, 0.0F, -5.2F},
-                              .maximum = {-8.6F, kWallHeightMeters, -1.75F},
-                              .color = kShaft,
-                              .glass = true});
-        Place(plan, PropKind::ElevatorDoors, {-10.5F, 0.0F, -1.7F}, {0.0F, 1.0F});
-    } else if (plan.elevatorCars >= 2) {
-        plan.boxes.push_back({.minimum = {-12.4F, 0.0F, -5.2F},
-                              .maximum = {-10.5F, kWallHeightMeters, -1.75F},
-                              .color = kShaft,
-                              .glass = true});
-        plan.boxes.push_back({.minimum = {-10.5F, 0.0F, -5.2F},
-                              .maximum = {-8.6F, kWallHeightMeters, -1.75F},
-                              .color = kShaft,
-                              .glass = true});
-        Place(plan, PropKind::ElevatorDoors, {-11.45F, 0.0F, -1.7F}, {0.0F, 1.0F});
-        Place(plan, PropKind::ElevatorDoors, {-9.55F, 0.0F, -1.7F}, {0.0F, 1.0F});
-    }
-    HangLamp(plan, {-10.5F, 0.0F, 1.2F}, {});
-    for (const float sign : {-1.0F, 1.0F}) {
-        Wall(plan, {kCoreEdge, sign * kCorridorHalf}, {kCoreEdge, sign * kHalfDepth},
-             kInteriorThickness, {}, kPlaster);
-    }
-}
+// The shape of the floor being laid out (task R, step R3): its plate and
+// where its core stands. Arms run from the core, bays counted out from it.
+struct Layout {
+    sim::FloorPlate plate;
+    sim::CorePlace core{sim::CorePlace::West};
 
-inline void Exterior(FloorPlan& plan, const std::vector<float>& cutsX,
-              const std::vector<Opening>& northDoors) {
-    Wall(plan, {-kHalfWidth, kHalfDepth}, {kHalfWidth, kHalfDepth},
-         kExteriorThickness, WithWindows(-kHalfWidth, kHalfWidth, cutsX, northDoors),
-         kConcrete);
-    Wall(plan, {-kHalfWidth, -kHalfDepth}, {kHalfWidth, -kHalfDepth},
-         kExteriorThickness, WithWindows(-kHalfWidth, kHalfWidth, cutsX, {}),
-         kConcrete);
-    for (const float x : {-kHalfWidth, kHalfWidth}) {
-        Wall(plan, {x, -kHalfDepth}, {x, kHalfDepth}, kExteriorThickness,
-             WithWindows(-kHalfDepth, kHalfDepth, {-kCorridorHalf, kCorridorHalf}, {}),
-             kConcrete);
+    // How far east of a west core's the core's stairs, shafts and hall stand.
+    [[nodiscard]] float Shift() const {
+        return CoreMiddle(core) - CoreMiddle(sim::CorePlace::West);
     }
-}
+    // The core's front and back faces: pulled in on a slim core.
+    [[nodiscard]] float CoreFront() const { return plate.slimCore ? kSlimCoreFront : kHalfDepth; }
+    [[nodiscard]] float CoreBack() const { return plate.slimCore ? kSlimCoreBack : -kHalfDepth; }
+    // Bays of an arm on the front (side > 0) or the back side, and its length.
+    [[nodiscard]] std::uint32_t Bays(std::uint32_t arm, float side) const {
+        return plate.bays.at((arm * 2) + (side > 0.0F ? 0U : 1U));
+    }
+    [[nodiscard]] std::uint32_t ArmLength(std::uint32_t arm) const {
+        return sim::ArmBays(plate, arm);
+    }
+    // The x of the edge after `bay` bays of an arm, out from the core.
+    [[nodiscard]] float BayX(std::uint32_t arm, std::uint32_t bay) const {
+        return ArmStart(core, arm) +
+               (ArmDirection(arm) * static_cast<float>(bay) * kBayMeters);
+    }
+    // Where the corridor of an arm leaves the core: every way in or out of a
+    // room on that arm passes here.
+    [[nodiscard]] vec3 Mouth(std::uint32_t arm) const {
+        return {ArmStart(core, arm) + (ArmDirection(arm) * 0.4F), 0.0F, 0.0F};
+    }
+};
+
+// `count` rooms over two arms with room for `first` and `second`: shared in
+// proportion, never more than an arm holds unless both are full.
+[[nodiscard]] std::pair<std::uint32_t, std::uint32_t> ArmShare(std::size_t count,
+                                                               std::uint32_t first,
+                                                               std::uint32_t second);
+// `bays` split into `count` whole parts, the longer first.
+[[nodiscard]] std::vector<std::uint32_t> SplitBays(std::uint32_t bays, std::uint32_t count);
+
+// Stairs, the elevator shafts and the core's floor at the core's place, and
+// the walls between it and the arms (InteriorShell.cpp).
+void Core(FloorPlan& plan, const Layout& layout);
+// The floor and lamps of an arm's corridor.
+void Corridor(FloorPlan& plan, const Layout& layout, std::uint32_t arm, vec3 floor,
+              sim::EntityId room = {});
+// The outside walls along the outline of the plate, with a window in each
+// bay, slits on the core and `streetDoors` (x spans) in the street face.
+void Exterior(FloorPlan& plan, const Layout& layout, const std::vector<Opening>& streetDoors);
+// A floor of machines: no rooms, bare concrete, plant along the walls.
+void PlantFloor(FloorPlan& plan, const Layout& layout);
 
 // Defined in the part files, used across them.
 // A floor of homes of the class of its first apartment; studios for a floor
 // without any.
-void HomeFloor(FloorPlan& plan, const std::vector<const sim::Room*>& rooms);
+void HomeFloor(FloorPlan& plan, const Layout& layout,
+               const std::vector<const sim::Room*>& rooms);
 
 // Stores fill the ground floor of a habitat, side by side behind glass.
 void Store(FloorPlan& plan, const sim::Room& room, const Frame& f, float width);
 
-void StoreFloor(FloorPlan& plan, const std::vector<const sim::Room*>& rooms);
+void StoreFloor(FloorPlan& plan, const Layout& layout,
+                const std::vector<const sim::Room*>& rooms);
 
-void WorkplaceFloor(FloorPlan& plan, const std::vector<const sim::Room*>& rooms,
-                    bool ground);
+void WorkplaceFloor(FloorPlan& plan, const Layout& layout,
+                    const std::vector<const sim::Room*>& rooms, bool ground);
 
 }  // namespace interior_detail
 using namespace interior_detail;

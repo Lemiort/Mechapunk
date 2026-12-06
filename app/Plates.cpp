@@ -4,7 +4,6 @@
 
 #include <algorithm>
 #include <cmath>
-#include <map>
 #include <set>
 #include <vector>
 
@@ -171,9 +170,28 @@ std::vector<float> WindowsAlong(const OutsideWall& wall, sim::CorePlace core) {
         }
         return middles;
     }
-    const int count = std::max(1, static_cast<int>(std::lround(length / kBayMeters)));
-    for (int index = 0; index < count; ++index) {
-        middles.push_back(length * (static_cast<float>(index) + 0.5F) / static_cast<float>(count));
+    // Evenly between the places where corridor walls meet a wall along z,
+    // so no window falls on one.
+    std::vector<float> cuts{start, end};
+    if (!alongX) {
+        for (const float z : {-kGalleryFace, kGalleryFace}) {
+            if (z > start + 0.5F && z < end - 0.5F) {
+                cuts.push_back(z);
+            }
+        }
+        std::ranges::sort(cuts);
+    }
+    for (std::size_t piece = 1; piece < cuts.size(); ++piece) {
+        const float from = cuts[piece - 1];
+        const float span = cuts[piece] - from;
+        if (span < 1.8F) {
+            continue;
+        }
+        const int count = std::max(1, static_cast<int>(std::lround(span / kBayMeters)));
+        for (int index = 0; index < count; ++index) {
+            middles.push_back((from - start) + (span * (static_cast<float>(index) + 0.5F) /
+                                                static_cast<float>(count)));
+        }
     }
     return middles;
 }

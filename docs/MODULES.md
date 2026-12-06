@@ -69,7 +69,8 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | route-walks | 21k | `RouteWalks.hpp`, `CityViewInternal.hpp`, `CityMetroInternal.hpp`, `Interior.hpp`, `Route.hpp`, `RouteWalksTests.cpp` |
 | view-tracks | 16k | `CityView.hpp`, `CityViewInternal.hpp`, `CityMetroInternal.hpp`, `CityTracks.cpp`, `Guideway.hpp` |
 | view-interiors | 15k | `CityView.hpp`, `CityViewInternal.hpp`, `CityInteriors.cpp`, `Interior.hpp` |
-| floor-plans | 21k | `Interior.hpp`, `InteriorKit.hpp`, `Interior.cpp`, `InteriorHomes.cpp`, `InteriorStores.cpp`, `InteriorWorkplaces.cpp`, `LayoutTests.cpp` |
+| floor-plans | 23k | `Interior.hpp`, `InteriorKit.hpp`, `Interior.cpp`, `InteriorHomes.cpp`, `InteriorStores.cpp`, `InteriorWorkplaces.cpp`, `LayoutTests.cpp` |
+| floor-shell | 13k | `Interior.hpp`, `InteriorKit.hpp`, `Plates.hpp`, `BuildingForm.hpp`, `InteriorShell.cpp`, `Interior.cpp`, `LayoutStyleTests.cpp` |
 | rendering | 15k | `GameRenderer.hpp`, `GameRenderer.cpp`, `Props.hpp`, `Props.cpp`, `FigureTests.cpp`, `Rain.hpp`, `Rain.cpp`, `OrbitCamera.hpp` |
 | ui | 16k | `main.cpp`, `SimulationHost.hpp`, `SimulationHost.cpp` |
 | startup | 1k | `Startup.hpp`, `Startup.cpp` |
@@ -166,11 +167,12 @@ anonymous namespace. `docs/MODULES.md` says which files to open for a task.
 | `CityInteriors.cpp` | The open floor: `PlanOf`, `SubmitInterior`, props, unit signs |
 | `CityLights.cpp` | `AddLights`, `UpdateLights` |
 | `CityViewInternal.hpp` | Constants and helpers shared by the `City*.cpp` files (colours, `Accent`, sizes) |
-| `Interior.cpp` | `PlanFloor` (which plan a floor gets), `WayOut` paths |
-| `InteriorKit.hpp` | Sizes, walls, windows, `Frame`, spots, lamps: the pieces of every plan |
-| `InteriorHomes.cpp` | Dorm rooms, studios, flats, penthouses |
+| `Interior.cpp` | `PlanFloor` (which plan a floor gets, from the floor's plate), `WayOut` paths through the core at its place |
+| `InteriorKit.hpp` | Sizes, walls, windows, `Frame`, spots, lamps, `Layout` (the plate and core of the floor): the pieces of every plan |
+| `InteriorShell.cpp` | The core at its place, arm corridors, outside walls along the plate's outline with a window a bay, plant floors |
+| `InteriorHomes.cpp` | Dorm rooms, studios, flats along every side of every arm; penthouses over any plate |
 | `InteriorStores.cpp` | Ground-floor stores: venues, empty units, police stations, crew rooms |
-| `InteriorWorkplaces.cpp` | Workspaces fitted out for their trade |
+| `InteriorWorkplaces.cpp` | Workspaces fitted out for their trade, across an arm or along one side of its corridor |
 | `Props` | Box models of every prop and the robot figure. |
 | `Inspector` | The inspector window itself, the room page and the building page; a building going up says "Being built" with its site's link and lists its builders. |
 | `InspectorRobot.cpp` | The robot's page in the inspector: what it is doing now, its needs, wear, money, bank and landlord, its gang, its home and work with the site it is building, the people it knows and what it remembers. |
@@ -232,6 +234,7 @@ anonymous namespace. `docs/MODULES.md` says which files to open for a task.
 | How the track and the trains on it are drawn | view-tracks | `CityTracks.cpp` |
 | The points of a robot's route: platforms, stairs, a car's places and doors | route-walks | `RouteWalks.hpp` |
 | Drawing the open floor of a building | view-interiors | `CityInteriors.cpp` |
+| The core, corridors and outside walls of a floor plan | floor-shell | `InteriorShell.cpp` |
 | Furniture and layout of a room kind | floor-plans | `InteriorStores.cpp`, `InteriorHomes.cpp`, `InteriorWorkplaces.cpp` |
 | Prop models, rain, renderer | rendering | `Props.cpp` |
 | The inspector window, its room and building pages, and its clickable names | inspector | `Inspector.cpp`, `Links.cpp` |

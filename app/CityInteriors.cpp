@@ -186,7 +186,11 @@ void CityView::SubmitInterior(RenderQueue& queue, const WorldFrame& frame,
         if (lift < -kFloorHeightMeters || lift > kFloorHeightMeters) {
             continue;
         }
-        const float middle = plan.elevatorCars == 1 ? -10.5F : (car == 0 ? -11.45F : -9.55F);
+        const sim::Building* building = city_.FindBuilding(selection.building);
+        const float middle =
+            ElevatorDoor(plan.elevatorCars, car, current,
+                         building != nullptr ? sim::CoreOf(building->style) : sim::CorePlace::West)
+                .position.x;
         const float half = plan.elevatorCars == 1 ? 0.9F : 0.7F;
         const auto [minimum, maximum] =
             worldBox({middle - half, lift, -4.9F}, {middle + half, lift + 2.4F, -2.3F});

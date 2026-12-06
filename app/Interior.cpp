@@ -41,12 +41,15 @@ constexpr vec3 kLobbyOutside{-10.5F, 0.0F, kHalfDepth + 0.8F};
 constexpr float kShaftDoorX[3]{-11.45F, -9.55F, -10.5F};
 constexpr float kShaftDoorZ = -1.7F;
 
+// A point of a west core moved to where `core` stands.
+vec3 AtCore(vec3 point, sim::CorePlace core) {
+    return point + vec3{CoreMiddle(core) - CoreMiddle(sim::CorePlace::West), 0.0F, 0.0F};
+}
+
 }  // namespace
 
-// namespace
-
 std::vector<NavPoint> WayToCore(const RoomPlan& room, std::size_t spot,
-                                std::uint32_t floor) {
+                                std::uint32_t floor, sim::CorePlace core) {
     std::vector<NavPoint> way;
     const auto add = [&](vec3 position, std::uint32_t level, bool outside = false) {
         way.push_back({.position = position, .floor = level, .outside = outside});
@@ -62,15 +65,15 @@ std::vector<NavPoint> WayToCore(const RoomPlan& room, std::size_t spot,
         add(room.entry[index], floor, room.streetDoor && index == 0);
     }
     if (!room.streetDoor) {
-        add(kCoreHall, floor);
+        add(AtCore(kCoreHall, core), floor);
     }
     return way;
 }
 
-std::vector<NavPoint> Flights(std::uint32_t from, std::uint32_t to) {
+std::vector<NavPoint> Flights(std::uint32_t from, std::uint32_t to, sim::CorePlace core) {
     std::vector<NavPoint> way;
     const auto add = [&](vec3 position, std::uint32_t level) {
-        way.push_back({.position = position, .floor = level, .outside = false});
+        way.push_back({.position = AtCore(position, core), .floor = level, .outside = false});
     };
     if (from == to) {
         return way;
@@ -94,16 +97,19 @@ std::vector<NavPoint> Flights(std::uint32_t from, std::uint32_t to) {
     return way;
 }
 
-NavPoint ElevatorDoor(std::uint32_t cars, std::uint32_t car, std::uint32_t floor) {
+NavPoint ElevatorDoor(std::uint32_t cars, std::uint32_t car, std::uint32_t floor,
+                      sim::CorePlace core) {
     const float x = cars >= 2 ? (car == 0 ? kShaftDoorX[0] : kShaftDoorX[1]) : kShaftDoorX[2];
-    return {.position = {x, 0.0F, kShaftDoorZ + 0.7F}, .floor = floor, .outside = false};
+    return {.position = AtCore({x, 0.0F, kShaftDoorZ + 0.7F}, core),
+            .floor = floor,
+            .outside = false};
 }
 
 std::vector<NavPoint> WayOut(const RoomPlan& room, std::size_t spot,
-                             std::uint32_t floor) {
-    std::vector<NavPoint> way = WayToCore(room, spot, floor);
+                             std::uint32_t floor, sim::CorePlace core) {
+    std::vector<NavPoint> way = WayToCore(room, spot, floor, core);
     const auto add = [&](vec3 position, std::uint32_t level, bool outside = false) {
-        way.push_back({.position = position, .floor = level, .outside = outside});
+        way.push_back({.position = AtCore(position, core), .floor = level, .outside = outside});
     };
     if (room.streetDoor) {
         // Along the shop fronts to the lobby door.
@@ -114,7 +120,7 @@ std::vector<NavPoint> WayOut(const RoomPlan& room, std::size_t spot,
     if (floor == 0) {
         add(kBesideFoot, 0);
     } else {
-        for (const NavPoint& point : Flights(floor, 0)) {
+        for (const NavPoint& point : Flights(floor, 0, core)) {
             way.push_back(point);
         }
     }
@@ -132,12 +138,16 @@ FloorPlan PlanFloor(const sim::Building& building, std::uint32_t floor) {
     }
     FloorPlan plan;
     plan.elevatorCars = sim::CarsOf(building.floors, sim::ElevatorRules{});
-    if (building.kind == sim::BuildingKind::Workplace) {
-        WorkplaceFloor(plan, rooms, floor == 0);
+    const Layout layout{.plate = sim::PlateOf(building, floor),
+                        .core = sim::CoreOf(building.style)};
+    if (layout.plate.plant) {
+        PlantFloor(plan, layout);
+    } else if (building.kind == sim::BuildingKind::Workplace) {
+        WorkplaceFloor(plan, layout, rooms, floor == 0);
     } else if (floor == 0) {
-        StoreFloor(plan, rooms);
+        StoreFloor(plan, layout, rooms);
     } else {
-        HomeFloor(plan, rooms);
+        HomeFloor(plan, layout, rooms);
     }
     return plan;
 }

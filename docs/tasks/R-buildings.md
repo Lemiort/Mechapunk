@@ -99,11 +99,25 @@ top (parapets, terraces, clutter, crowns and spires, sawtooth for Shed),
   plans (`Place`), as `ToWorld` turns the interiors.
 - Not seen in the game yet (no screenshots without the user's say-so).
 
-### - [ ] R3. Interiors from the plates (floor-plans)
+### - [x] R3. Interiors from the plates (floor-plans)
 Core at its place, arms and sides, outside walls traced from the plate's
 outline with windows per bay, homes per side, penthouse over any plate,
 stores and workspaces per arm, galleries, plant floors. `WayOut`, `Flights`,
 `ElevatorDoor` take the core's place. Layout tests over every style.
+- Done 2026-12-06. `InteriorKit.hpp` has `Layout` (plate, core, bays, the
+  mouth of each arm's corridor); `InteriorShell.cpp` the core at its place
+  (everything of a west core moved by `Layout::Shift`), arm corridors, outside
+  walls from `OutlineOf` with windows from `WindowsAlong` (the facade's
+  places, so a window outside is a window inside) and plant floors. Homes go
+  along every side in plate order (east front, east back, west front, west
+  back); bays no whole home fits in are a locked store room. Penthouses: a
+  flat on sides of 3+ bays, a suite on shorter ones, a bar on a long back
+  side. Stores and workspaces are whole bays wide (`SplitBays`), shared over
+  the arms by `ArmShare`; a one-sided workplace arm has a corridor and rooms
+  9.8 m deep, and workspace furniture fits its width and depth.
+- `WayOut`, `WayToCore`, `Flights` and `ElevatorDoor` take the
+  `sim::CorePlace`; `LayoutStyleTests.cpp` builds every style, class and
+  workplace at 2 to 30 floors and walks every way out.
 
 ### - [ ] R4. The cutaway (view-interiors)
 Opening a building: the shell of the floors below (not one concrete box), the

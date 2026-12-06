@@ -303,26 +303,47 @@ void Store(FloorPlan& plan, const sim::Room& room, const Frame& f, float width) 
     plan.rooms.push_back(std::move(area));
 }
 
-void StoreFloor(FloorPlan& plan, const std::vector<const sim::Room*>& rooms) {
-    Core(plan);
-    const float span = kHalfWidth - kCoreEdge;
-    const auto count = static_cast<float>(std::max<std::size_t>(rooms.size(), 1));
-    const float width = span / count;
-    std::vector<float> cuts{kCoreEdge};
-    std::vector<Opening> doors{DoorAt(-10.5F, 2.0F)};  // Lobby entrance.
-    for (std::size_t index = 0; index < rooms.size(); ++index) {
-        const float left = kCoreEdge + (width * static_cast<float>(index));
-        const Frame frame{.x0 = left, .mx = 1.0F, .z0 = -kHalfDepth, .sz = 1.0F};
-        FloorFinish(plan, {left, -kHalfDepth}, {left + width, kHalfDepth}, kStoreFloor);
-        if (index > 0) {
-            Wall(plan, {left, -kHalfDepth}, {left, kHalfDepth}, kInteriorThickness, {},
-                 kPlaster);
-            cuts.push_back(left);
+void StoreFloor(FloorPlan& plan, const Layout& layout,
+                const std::vector<const sim::Room*>& rooms) {
+    Core(plan, layout);
+    // Two stores for every three bays of an arm, each a whole number of bays
+    // wide so the shop windows fall between its walls.
+    const auto [first, second] = ArmShare(rooms.size(), (layout.ArmLength(0) * 2) / 3,
+                                          (layout.ArmLength(1) * 2) / 3);
+    std::vector<Opening> doors{DoorAt(CoreMiddle(layout.core), 2.0F)};  // Lobby entrance.
+    std::size_t index = 0;
+    for (std::uint32_t arm = 0; arm < 2; ++arm) {
+        const std::uint32_t bays = layout.ArmLength(arm);
+        if (bays == 0) {
+            continue;
         }
-        doors.push_back(DoorAt(left + (width * 0.5F), 1.8F));
-        Store(plan, *rooms[index], frame, width);
+        const std::uint32_t count = arm == 0 ? first : second;
+        if (count == 0) {
+            FloorFinish(plan, {layout.BayX(arm, 0), -kHalfDepth},
+                        {layout.BayX(arm, bays), kHalfDepth}, kStoreFloor);
+            continue;
+        }
+        std::uint32_t from = 0;
+        for (const std::uint32_t width : SplitBays(bays, count)) {
+            const float near = layout.BayX(arm, from);
+            const float far = layout.BayX(arm, from + width);
+            const float left = std::min(near, far);
+            const float right = std::max(near, far);
+            const Frame frame{.x0 = left, .mx = 1.0F, .z0 = -kHalfDepth, .sz = 1.0F};
+            FloorFinish(plan, {left, -kHalfDepth}, {right, kHalfDepth}, kStoreFloor);
+            if (from > 0) {
+                Wall(plan, {near, -kHalfDepth}, {near, kHalfDepth}, kInteriorThickness, {},
+                     kPlaster);
+            }
+            doors.push_back(DoorAt((left + right) * 0.5F, 1.8F));
+            if (index < rooms.size()) {
+                Store(plan, *rooms[index], frame, right - left);
+            }
+            ++index;
+            from += width;
+        }
     }
-    Exterior(plan, cuts, doors);
+    Exterior(plan, layout, doors);
 }
 
 }  // namespace interior_detail

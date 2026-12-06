@@ -82,11 +82,12 @@ const CityView::RoomWays* CityView::WaysOf(sim::EntityId room) {
         }
         return walk;
     };
+    const sim::CorePlace core = sim::CoreOf(ref->building->style);
     RoomWays ways{.home = roomPlan->home, .staffSpots = roomPlan->staffSpots};
     for (std::size_t spot = 0; spot < roomPlan->spots.size(); ++spot) {
-        ways.fromSpot.push_back(toWorld(WayOut(*roomPlan, spot, floor)));
+        ways.fromSpot.push_back(toWorld(WayOut(*roomPlan, spot, floor, core)));
     }
-    ways.fromDoor = toWorld(WayOut(*roomPlan, roomPlan->spots.size(), floor));
+    ways.fromDoor = toWorld(WayOut(*roomPlan, roomPlan->spots.size(), floor, core));
     return &roomWays_.emplace(room.value, std::move(ways)).first->second;
 }
 

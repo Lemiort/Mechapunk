@@ -21,11 +21,8 @@
 namespace mechapunk {
 namespace {
 
-// Floor finish thickness.
-// Apartments: three per side of the corridor, 7 m wide and 9.8 m deep.
+// Studios: two bays wide and 9.8 m deep.
 constexpr float kUnitWidth = 7.0F;
-
-constexpr float kUnitDepth = kHalfDepth - kCorridorHalf;
 
 constexpr vec3 kWoodFloor{0.5F, 0.36F, 0.24F};
 
@@ -43,7 +40,7 @@ void DoorLeaf(FloorPlan& plan, vec3 hinge, vec2 along) {
 
 // One apartment: bathroom by the door, bedroom and living room with kitchen
 // towards the windows.
-void Apartment(FloorPlan& plan, const Frame& f, const sim::Room* room) {
+void Apartment(FloorPlan& plan, const Frame& f, const sim::Room* room, vec3 mouth) {
     // Floors: tiles in the bathroom, wood elsewhere.
     FloorFinish(plan, f.At2(0.0F, 0.0F), f.At2(2.6F, 3.2F), kTileFloor);
     FloorFinish(plan, f.At2(2.6F, 0.0F), f.At2(kUnitWidth, 3.2F), kWoodFloor);
@@ -93,7 +90,7 @@ void Apartment(FloorPlan& plan, const Frame& f, const sim::Room* room) {
 
     RoomPlan area = AreaOf(*room, f, kUnitWidth, kUnitDepth);
     area.home = true;
-    area.entry = {kCorridorMouth, vec3{f.At(4.6F, 0.0F).x, 0.0F, 0.0F}, f.At(4.6F, 0.7F)};
+    area.entry = {mouth, vec3{f.At(4.6F, 0.0F).x, 0.0F, 0.0F}, f.At(4.6F, 0.7F)};
     // Lying on the bed with the head on the pillow, then the sofa, then the
     // kitchen.
     area.spots.push_back(Via(MakeSpot(f, 1.5F, 7.75F, {0.0F, -1.0F}, Pose::Lying, 0.67F),
@@ -109,7 +106,7 @@ void Apartment(FloorPlan& plan, const Frame& f, const sim::Room* room) {
 
 // A dorm room, 3.5 m wide: a bed by the window, a desk and a chair, a
 // wardrobe and a washbasin by the door.
-void DormRoom(FloorPlan& plan, const Frame& f, const sim::Room* room) {
+void DormRoom(FloorPlan& plan, const Frame& f, const sim::Room* room, vec3 mouth) {
     constexpr float kWidth = 3.5F;
     FloorFinish(plan, f.At2(0.0F, 0.0F), f.At2(kWidth, kUnitDepth), kWoodFloor);
     DoorLeaf(plan, f.At(1.3F, 0.08F), f.Dir(0.0F, 1.0F));
@@ -126,7 +123,7 @@ void DormRoom(FloorPlan& plan, const Frame& f, const sim::Room* room) {
     HangLamp(plan, f.At(1.75F, 5.6F), room->id);
     RoomPlan area = AreaOf(*room, f, kWidth, kUnitDepth);
     area.home = true;
-    area.entry = {kCorridorMouth, vec3{f.At(1.75F, 0.0F).x, 0.0F, 0.0F}, f.At(1.75F, 0.7F)};
+    area.entry = {mouth, vec3{f.At(1.75F, 0.0F).x, 0.0F, 0.0F}, f.At(1.75F, 0.7F)};
     area.spots.push_back(Via(MakeSpot(f, 0.95F, 7.8F, {0.0F, -1.0F}, Pose::Lying, 0.67F),
                              {f.At(2.0F, 6.9F)}));
     area.spots.push_back(Via(MakeSpot(f, 2.35F, 5.2F, {1.0F, 0.0F}, Pose::Sitting),
@@ -246,65 +243,97 @@ void Flat(FloorPlan& plan, const Frame& f, const sim::Room& room, float width, i
                                kitchen));
 }
 
-// Floors of one class of home, side by side on both sides of the corridor.
+// A bedroom of a penthouse on a short side, one or two bays: a bed by the
+// window and, with room for it, a sofa. No walls: it opens onto the hall.
+void Suite(FloorPlan& plan, const Frame& f, const sim::Room& room, float width,
+           HomeSpots& spots, const std::vector<vec3>& via) {
+    FloorFinish(plan, f.At2(0.0F, 0.0F), f.At2(width, kUnitDepth), kWoodFloor);
+    const vec3 fabric = Fabric(room.id.value + 5);
+    Place(plan, PropKind::Bed, f.At(1.5F, 8.6F), f.Dir(0, -1), fabric);
+    Place(plan, PropKind::Nightstand, f.At(0.35F, 9.4F), f.Dir(0, -1));
+    HangLamp(plan, f.At(1.75F, 5.6F), room.id);
+    std::vector<vec3> bed = via;
+    bed.push_back(f.At(2.4F, 6.9F));
+    spots.beds.push_back(
+        Via(MakeSpot(f, 1.5F, 7.75F, {0.0F, -1.0F}, Pose::Lying, 0.67F), bed));
+    if (width >= 6.0F) {
+        Place(plan, PropKind::Sofa, f.At(width - 0.5F, 5.0F), f.Dir(-1, 0), fabric);
+        Place(plan, PropKind::Plant, f.At(width - 0.5F, 9.4F), f.Dir(0, -1));
+        std::vector<vec3> seat = via;
+        seat.push_back(f.At(width - 1.3F, 3.0F));
+        spots.seats.push_back(
+            Via(MakeSpot(f, width - 0.55F, 5.0F, {-1.0F, 0.0F}, Pose::Sitting), seat));
+    }
+}
+
+// Floors of one class of home, side by side along every side of every arm.
 struct UnitStyle {
     float width{};
     float doorFrom{};  // The front door, in the unit's local x.
     float doorTo{};
-    std::vector<float> wallsX;  // Interior walls meeting the outside wall.
-    std::function<void(FloorPlan&, const Frame&, const sim::Room*)> furnish;
+    std::function<void(FloorPlan&, const Frame&, const sim::Room*, vec3)> furnish;
 };
 
-void UnitsFloor(FloorPlan& plan, const std::vector<const sim::Room*>& rooms,
+void UnitsFloor(FloorPlan& plan, const Layout& layout, const std::vector<const sim::Room*>& rooms,
                 const UnitStyle& style) {
-    Core(plan);
-    FloorFinish(plan, {kCoreEdge, -kCorridorHalf}, {kHalfWidth, kCorridorHalf},
-                kCorridorFloor);
-    for (int lamp = 0; lamp < 3; ++lamp) {
-        HangLamp(plan,
-                 {kCoreEdge + (kUnitWidth * (static_cast<float>(lamp) + 0.5F)), 0.0F,
-                  0.0F},
-                 {});
-    }
-    const int perSide = static_cast<int>(std::round((kHalfWidth - kCoreEdge) / style.width));
-    std::vector<float> cuts{kCoreEdge};
-    std::array<std::vector<Opening>, 2> corridorDoors;
-    for (int row = 0; row < 2; ++row) {
-        const float side = row == 0 ? 1.0F : -1.0F;
-        for (int slot = 0; slot < perSide; ++slot) {
-            const float left = kCoreEdge + (style.width * static_cast<float>(slot));
-            const bool mirrored = slot % 2 == 1;
-            const Frame frame{.x0 = mirrored ? left + style.width : left,
-                              .mx = mirrored ? -1.0F : 1.0F,
-                              .z0 = side * kCorridorHalf,
-                              .sz = side};
-            const auto index = static_cast<std::size_t>((row * perSide) + slot);
-            style.furnish(plan, frame, index < rooms.size() ? rooms[index] : nullptr);
-            corridorDoors.at(static_cast<std::size_t>(row))
-                .push_back(frame.SpanX(style.doorFrom, style.doorTo, {.top = kDoorTop}));
-            if (row == 0) {
-                for (const float wall : style.wallsX) {
-                    cuts.push_back(frame.At2(wall, 0.0F).x);
-                }
-            }
-            if (slot > 0) {
-                Wall(plan, {left, side * kCorridorHalf}, {left, side * kHalfDepth},
-                     kInteriorThickness, {}, kPlaster);
-                if (row == 0) {
-                    cuts.push_back(left);
-                }
-            }
+    Core(plan, layout);
+    const auto unitBays =
+        std::max<std::uint32_t>(1, static_cast<std::uint32_t>(std::lround(style.width / kBayMeters)));
+    // Rooms go to the sides in the plate's order: east front, east back, west
+    // front, west back.
+    std::size_t index = 0;
+    for (std::uint32_t arm = 0; arm < 2; ++arm) {
+        if (layout.ArmLength(arm) == 0) {
+            continue;
         }
-        Wall(plan, {kCoreEdge, side * kCorridorHalf}, {kHalfWidth, side * kCorridorHalf},
-             kInteriorThickness, corridorDoors.at(static_cast<std::size_t>(row)),
-             kPlaster);
+        Corridor(plan, layout, arm, kCorridorFloor);
+        const vec3 mouth = layout.Mouth(arm);
+        const float direction = ArmDirection(arm);
+        for (const float side : {1.0F, -1.0F}) {
+            const std::uint32_t bays = layout.Bays(arm, side);
+            if (bays == 0) {
+                continue;
+            }
+            const std::uint32_t units = bays / unitBays;
+            std::vector<Opening> doors;
+            for (std::uint32_t slot = 0; slot < units; ++slot) {
+                const float near = layout.BayX(arm, slot * unitBays);
+                const float far = layout.BayX(arm, (slot + 1) * unitBays);
+                // Every other unit mirrored, so neighbours share their plumbing.
+                const bool mirrored = slot % 2 == 1;
+                const Frame frame{.x0 = mirrored ? far : near,
+                                  .mx = mirrored ? -direction : direction,
+                                  .z0 = side * kCorridorHalf,
+                                  .sz = side};
+                style.furnish(plan, frame, index < rooms.size() ? rooms[index] : nullptr, mouth);
+                ++index;
+                doors.push_back(frame.SpanX(style.doorFrom, style.doorTo, {.top = kDoorTop}));
+                if (slot > 0) {
+                    Wall(plan, {near, side * kCorridorHalf}, {near, side * kHalfDepth},
+                         kInteriorThickness, {}, kPlaster);
+                }
+            }
+            // Bays no whole home fits in: a locked store room.
+            if (units * unitBays < bays) {
+                const float end = layout.BayX(arm, units * unitBays);
+                if (units > 0) {
+                    Wall(plan, {end, side * kCorridorHalf}, {end, side * kHalfDepth},
+                         kInteriorThickness, {}, kPlaster);
+                }
+                FloorFinish(plan, {end, side * kCorridorHalf},
+                            {layout.BayX(arm, bays), side * kHalfDepth}, kCorridorFloor);
+            }
+            Wall(plan, {ArmStart(layout.core, arm), side * kCorridorHalf},
+                 {layout.BayX(arm, bays), side * kCorridorHalf}, kInteriorThickness, doors,
+                 kPlaster);
+        }
     }
-    Exterior(plan, cuts, {});
+    Exterior(plan, layout, {});
 }
 
 // A flat behind a corridor door, as one sim room.
 void FlatUnit(FloorPlan& plan, const Frame& f, const sim::Room* room, float width,
-              int bedrooms) {
+              int bedrooms, vec3 mouth) {
     if (room == nullptr) {
         FloorFinish(plan, f.At2(0.0F, 0.0F), f.At2(width, kUnitDepth), kWoodFloor);
         DoorLeaf(plan, f.At(4.1F, 0.08F), f.Dir(0.0F, 1.0F));
@@ -315,58 +344,83 @@ void FlatUnit(FloorPlan& plan, const Frame& f, const sim::Room* room, float widt
     Flat(plan, f, *room, width, bedrooms, spots, {});
     RoomPlan area = AreaOf(*room, f, width, kUnitDepth);
     area.home = true;
-    area.entry = {kCorridorMouth, vec3{f.At(4.6F, 0.0F).x, 0.0F, 0.0F}, f.At(4.6F, 0.7F)};
+    area.entry = {mouth, vec3{f.At(4.6F, 0.0F).x, 0.0F, 0.0F}, f.At(4.6F, 0.7F)};
     spots.AppendTo(area.spots);
     plan.rooms.push_back(std::move(area));
 }
 
-// A penthouse takes the whole floor: two-bedroom flats' worth on the north
-// side, a third bedroom and a bar on the south, and the corridor between
-// them open as a hall.
-void PenthouseFloor(FloorPlan& plan, const sim::Room* room) {
-    Core(plan);
-    const float width = kHalfWidth - kCoreEdge;
-    FloorFinish(plan, {kCoreEdge, -kCorridorHalf}, {kHalfWidth, kCorridorHalf}, kWoodFloor);
-    if (room == nullptr) {
-        Exterior(plan, {kCoreEdge}, {});
-        return;
-    }
-    const Frame north{.x0 = kCoreEdge, .mx = 1.0F, .z0 = kCorridorHalf, .sz = 1.0F};
-    const Frame south{.x0 = kCoreEdge, .mx = 1.0F, .z0 = -kCorridorHalf, .sz = -1.0F};
-    HomeSpots northSpots;
-    HomeSpots southSpots;
-    Flat(plan, north, *room, width, 2, northSpots, {north.At(4.6F, 0.7F)});
-    Flat(plan, south, *room, width, 1, southSpots, {south.At(4.6F, 0.7F)});
-    // The bar along the far end of the south side, and the hall.
-    const vec3 fabric = Fabric(room->id.value + 11);
-    Place(plan, PropKind::BottleShelf, south.At(width - 3.0F, kUnitDepth - 0.3F), south.Dir(0, -1));
-    Place(plan, PropKind::BarCounter, south.At(width - 3.0F, kUnitDepth - 2.2F), south.Dir(0, -1));
-    for (int stool = 0; stool < 3; ++stool) {
-        Place(plan, PropKind::Stool,
-              south.At(width - 4.0F + static_cast<float>(stool), kUnitDepth - 3.1F),
-              south.Dir(0, 1), fabric);
-    }
-    for (const float x : {9.0F, width - 1.0F}) {
-        Place(plan, PropKind::Plant, {kCoreEdge + x, 0.0F, 0.0F}, {0.0F, 1.0F});
-    }
-    for (int lamp = 0; lamp < 3; ++lamp) {
-        HangLamp(plan, {kCoreEdge + (width * (static_cast<float>(lamp) + 0.5F) / 3.0F), 0.0F, 0.0F},
-                 room->id);
-    }
-    RoomPlan area{.room = room->id,
-                  .minimum = {kCoreEdge, 0.0F, -kHalfDepth},
-                  .maximum = {kHalfWidth, kWallHeightMeters, kHalfDepth}};
-    area.home = true;
-    area.entry = {kCorridorMouth, vec3{kCoreEdge + 1.5F, 0.0F, 0.0F}};
+// A penthouse takes the whole floor, whatever its shape: a flat on every
+// long side, a bedroom suite on every short one, a bar where a whole side is
+// spare, and the corridors between them open as one hall.
+void PenthouseFloor(FloorPlan& plan, const Layout& layout, const sim::Room* room) {
+    Core(plan, layout);
     HomeSpots all;
-    for (const HomeSpots* half : {&northSpots, &southSpots}) {
-        all.beds.insert(all.beds.end(), half->beds.begin(), half->beds.end());
-        all.seats.insert(all.seats.end(), half->seats.begin(), half->seats.end());
-        all.extras.insert(all.extras.end(), half->extras.begin(), half->extras.end());
+    float west = CoreWest(layout.core);
+    float east = CoreEast(layout.core);
+    std::vector<vec3> entry;
+    for (std::uint32_t arm = 0; arm < 2; ++arm) {
+        const std::uint32_t length = layout.ArmLength(arm);
+        if (length == 0) {
+            continue;
+        }
+        const float direction = ArmDirection(arm);
+        const float start = ArmStart(layout.core, arm);
+        west = std::min(west, layout.BayX(arm, length));
+        east = std::max(east, layout.BayX(arm, length));
+        Corridor(plan, layout, arm, kWoodFloor, room != nullptr ? room->id : sim::EntityId{});
+        // Into the hall of this arm from the core.
+        const vec3 hall{start + (direction * 1.5F), 0.0F, 0.0F};
+        if (entry.empty()) {
+            entry = {layout.Mouth(arm), hall};
+        }
+        for (const float side : {1.0F, -1.0F}) {
+            const std::uint32_t bays = layout.Bays(arm, side);
+            if (bays == 0) {
+                continue;
+            }
+            const float width = static_cast<float>(bays) * kBayMeters;
+            const Frame f{.x0 = start, .mx = direction, .z0 = side * kCorridorHalf, .sz = side};
+            if (room == nullptr) {
+                FloorFinish(plan, f.At2(0.0F, 0.0F), f.At2(width, kUnitDepth), kWoodFloor);
+                continue;
+            }
+            HomeSpots spots;
+            const std::vector<vec3> via{hall, f.At(4.6F, 0.7F)};
+            if (bays >= 6) {
+                Flat(plan, f, *room, width, side > 0.0F ? 2 : 1, spots, via);
+            } else if (bays >= 3) {
+                Flat(plan, f, *room, width, 1, spots, via);
+            } else {
+                Suite(plan, f, *room, width, spots, {hall});
+            }
+            if (bays >= 6 && side < 0.0F) {
+                // The bar along the far end of a long back side.
+                const vec3 fabric = Fabric(room->id.value + 11);
+                Place(plan, PropKind::BottleShelf, f.At(width - 3.0F, kUnitDepth - 0.3F),
+                      f.Dir(0, -1));
+                Place(plan, PropKind::BarCounter, f.At(width - 3.0F, kUnitDepth - 2.2F),
+                      f.Dir(0, -1));
+                for (int stool = 0; stool < 3; ++stool) {
+                    Place(plan, PropKind::Stool,
+                          f.At(width - 4.0F + static_cast<float>(stool), kUnitDepth - 3.1F),
+                          f.Dir(0, 1), fabric);
+                }
+            }
+            all.beds.insert(all.beds.end(), spots.beds.begin(), spots.beds.end());
+            all.seats.insert(all.seats.end(), spots.seats.begin(), spots.seats.end());
+            all.extras.insert(all.extras.end(), spots.extras.begin(), spots.extras.end());
+        }
     }
-    all.AppendTo(area.spots);
-    plan.rooms.push_back(std::move(area));
-    Exterior(plan, {kCoreEdge, kCoreEdge + 3.4F, kHalfWidth - 3.4F}, {});
+    if (room != nullptr) {
+        RoomPlan area{.room = room->id,
+                      .minimum = {west, 0.0F, -kHalfDepth},
+                      .maximum = {east, kWallHeightMeters, kHalfDepth}};
+        area.home = true;
+        area.entry = entry;
+        all.AppendTo(area.spots);
+        plan.rooms.push_back(std::move(area));
+    }
+    Exterior(plan, layout, {});
 }
 
 }  // namespace
@@ -375,35 +429,36 @@ namespace interior_detail {
 
 // A floor of homes of the class of its first apartment; studios for a floor
 // without any.
-void HomeFloor(FloorPlan& plan, const std::vector<const sim::Room*>& rooms) {
+void HomeFloor(FloorPlan& plan, const Layout& layout, const std::vector<const sim::Room*>& rooms) {
     const sim::ApartmentClass kind =
-        rooms.empty() ? sim::ApartmentClass::Studio : rooms.front()->apartmentClass;
+        rooms.empty() ? sim::FitClass(layout.plate, sim::ApartmentClass::Studio)
+                      : rooms.front()->apartmentClass;
     switch (kind) {
         case sim::ApartmentClass::Dorm:
-            UnitsFloor(plan, rooms, {.width = 3.5F, .doorFrom = 1.3F, .doorTo = 2.2F,
-                                     .wallsX = {}, .furnish = DormRoom});
+            UnitsFloor(plan, layout, rooms,
+                       {.width = 3.5F, .doorFrom = 1.3F, .doorTo = 2.2F, .furnish = DormRoom});
             return;
         case sim::ApartmentClass::OneBedroom:
-            UnitsFloor(plan, rooms,
-                       {.width = 10.5F, .doorFrom = 4.1F, .doorTo = 5.1F, .wallsX = {3.4F},
-                        .furnish = [](FloorPlan& p, const Frame& f, const sim::Room* r) {
-                            FlatUnit(p, f, r, 10.5F, 1);
+            UnitsFloor(plan, layout, rooms,
+                       {.width = 10.5F, .doorFrom = 4.1F, .doorTo = 5.1F,
+                        .furnish = [](FloorPlan& p, const Frame& f, const sim::Room* r, vec3 m) {
+                            FlatUnit(p, f, r, 10.5F, 1, m);
                         }});
             return;
         case sim::ApartmentClass::TwoBedroom:
-            UnitsFloor(plan, rooms,
+            UnitsFloor(plan, layout, rooms,
                        {.width = 21.0F, .doorFrom = 4.1F, .doorTo = 5.1F,
-                        .wallsX = {3.4F, 17.6F},
-                        .furnish = [](FloorPlan& p, const Frame& f, const sim::Room* r) {
-                            FlatUnit(p, f, r, 21.0F, 2);
+                        .furnish = [](FloorPlan& p, const Frame& f, const sim::Room* r, vec3 m) {
+                            FlatUnit(p, f, r, 21.0F, 2, m);
                         }});
             return;
         case sim::ApartmentClass::Penthouse:
-            PenthouseFloor(plan, rooms.empty() ? nullptr : rooms.front());
+            PenthouseFloor(plan, layout, rooms.empty() ? nullptr : rooms.front());
             return;
         default:
-            UnitsFloor(plan, rooms, {.width = kUnitWidth, .doorFrom = 4.1F, .doorTo = 5.1F,
-                                     .wallsX = {3.4F}, .furnish = Apartment});
+            UnitsFloor(plan, layout, rooms,
+                       {.width = kUnitWidth, .doorFrom = 4.1F, .doorTo = 5.1F,
+                        .furnish = Apartment});
             return;
     }
 }

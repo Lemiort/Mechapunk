@@ -8,6 +8,7 @@
 #include <glm/ext/vector_float3.hpp>
 
 #include "Props.hpp"
+#include "mechapunk/sim/BuildingForm.hpp"
 #include "mechapunk/sim/City.hpp"
 
 namespace mechapunk {
@@ -76,7 +77,9 @@ struct NavPoint {
 };
 
 // The interior of one floor: walls with doors and windows, furniture, and the
-// sim rooms laid out on it. Coordinates are meters from the building's center
+// sim rooms laid out on it, in the shape of the floor's plate
+// (sim/BuildingForm.hpp): the core at its place, rooms along the sides of
+// its arms, outside walls along its outline. Coordinates are meters from the building's center
 // with y = 0 on the floor. The same building and floor always give the same
 // plan, so nothing about it needs saving.
 struct FloorPlan {
@@ -94,25 +97,28 @@ struct FloorPlan {
 
 // The way from spot `spot` of `room`, on `floor`, out through its door, the
 // corridor and down the stairs to the pavement in front of the lobby door.
-// A spot past the last starts at the room's door.
+// A spot past the last starts at the room's door. `core` is where the
+// building's core stands (sim::CoreOf its style): the stairs and the lobby
+// are there.
 [[nodiscard]] std::vector<NavPoint> WayOut(const RoomPlan& room, std::size_t spot,
-                                           std::uint32_t floor);
+                                           std::uint32_t floor, sim::CorePlace core);
 
 // The way from spot `spot` of `room` to the core of its floor: through the
 // room's door and the corridor to the core hall, which `WayOut` goes on from
 // (a room with its own street door goes to the pavement instead and has no
 // core to reach).
 [[nodiscard]] std::vector<NavPoint> WayToCore(const RoomPlan& room, std::size_t spot,
-                                              std::uint32_t floor);
+                                              std::uint32_t floor, sim::CorePlace core);
 
 // The stair points between two floors, down from the first to the second or up
 // from it: off the landing of `from`, round each flight to the next. Nothing
 // when the floors are the same.
-[[nodiscard]] std::vector<NavPoint> Flights(std::uint32_t from, std::uint32_t to);
+[[nodiscard]] std::vector<NavPoint> Flights(std::uint32_t from, std::uint32_t to,
+                                            sim::CorePlace core);
 
 // The point in front of car `car`'s doors on a floor of a building with `cars`
 // cars (one car's doors stand mid-core, two cars' doors apart).
 [[nodiscard]] NavPoint ElevatorDoor(std::uint32_t cars, std::uint32_t car,
-                                    std::uint32_t floor);
+                                    std::uint32_t floor, sim::CorePlace core);
 
 }  // namespace mechapunk
