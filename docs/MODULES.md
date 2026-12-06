@@ -14,8 +14,9 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 
 | Module | Tokens | Files |
 |---|---:|---|
-| world | 24k | `World.hpp`, `WorldInternal.hpp`, `World.cpp`, `Behaviour.cpp`, `Residents.cpp`, `WorldTests.cpp` |
-| outings | 18k | `World.hpp`, `WorldInternal.hpp`, `Outings.cpp`, `WorldTests.cpp` |
+| world | 22k | `World.hpp`, `WorldInternal.hpp`, `World.cpp`, `Behaviour.cpp`, `Residents.cpp`, `WorldTests.cpp` |
+| arrivals | 19k | `World.hpp`, `WorldInternal.hpp`, `Arrivals.cpp`, `WorldTests.cpp` |
+| outings | 19k | `World.hpp`, `WorldInternal.hpp`, `Outings.cpp`, `WorldTests.cpp` |
 | officer-patrols | 17k | `World.hpp`, `WorldInternal.hpp`, `BehaviourPatrols.cpp`, `WorldTests.cpp` |
 | walks | 18k | `World.hpp`, `WorldInternal.hpp`, `Walks.cpp`, `Transit.cpp`, `TransitTests.cpp` |
 | routes | 5k | `Ids.hpp`, `Route.hpp`, `Route.cpp`, `RouteTests.cpp` |
@@ -24,7 +25,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | generation | 23k | `World.hpp`, `WorldInternal.hpp`, `Generation.cpp`, `City.hpp`, `City.cpp`, `Names.hpp`, `CityTests.cpp` |
 | city-buildings | 11k | `City.hpp`, `BuildingForm.hpp`, `CityInternal.hpp`, `CityBuildings.cpp`, `CityTests.cpp` |
 | building-form | 8k | `City.hpp`, `BuildingForm.hpp`, `BuildingForm.cpp`, `BuildingFormTests.cpp` |
-| metro-authority | 13k | `World.hpp`, `MetroAuthority.cpp`, `MetroAuthorityTests.cpp` |
+| metro-authority | 14k | `World.hpp`, `MetroAuthority.cpp`, `MetroAuthorityTests.cpp` |
 | streets | 5k | `City.hpp`, `Streets.cpp`, `StreetsTests.cpp` |
 | seed-town | 7k | `City.hpp`, `SeedTownTests.cpp` |
 | city-streets | 13k | `World.hpp`, `City.hpp`, `CityStreetTests.cpp` |
@@ -47,7 +48,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | body-repairs | 10k | `Body.hpp`, `World.hpp`, `BodyRepairs.cpp` |
 | metro | 24k | `Metro.hpp`, `Metro.cpp`, `Transit.cpp`, `TransitGrowth.cpp`, `MetroTests.cpp`, `TransitTests.cpp`, `TransitGrowthTests.cpp` |
 | guideway | 8k | `Guideway.hpp`, `Guideway.cpp`, `GuidewayTests.cpp` |
-| track-laying | 16k | `Guideway.hpp`, `City.hpp`, `TrackLaying.hpp`, `TrackLaying.cpp`, `TrackLayingTests.cpp` |
+| track-laying | 15k | `Guideway.hpp`, `City.hpp`, `TrackLaying.hpp`, `TrackLaying.cpp`, `TrackLayingTests.cpp` |
 | track-extension | 20k | `Guideway.hpp`, `City.hpp`, `TrackLaying.hpp`, `TrackExtension.cpp`, `TrackExtensionTests.cpp` |
 | track-edits | 10k | `Guideway.hpp`, `TrackLaying.hpp`, `TrackEdits.cpp`, `TrackExtensionTests.cpp` |
 | network-plan | 14k | `NetworkPlan.hpp`, `City.hpp`, `TrackLaying.hpp`, `NetworkPlan.cpp`, `TransitGrowthTests.cpp` |
@@ -58,17 +59,17 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | settings | 17k | `Settings.hpp`, `Settings.cpp`, `SettingsTests.cpp` |
 | basics | 4k | `GameTime.hpp`, `Ids.hpp`, `Random.hpp`, `Weather.hpp`, `GameTime.cpp`, `Random.cpp`, `Weather.cpp`, `RandomTests.cpp`, `WeatherTests.cpp` |
 | runner | 14k | `World.hpp`, `main.cpp` |
-| view-core | 22k | `CityView.hpp`, `CityViewInternal.hpp`, `CityView.cpp`, `CityStatic.cpp` |
-| view-lights | 14k | `CityView.hpp`, `CityViewInternal.hpp`, `CityLights.cpp`, `CitySky.cpp` |
+| view-core | 21k | `CityView.hpp`, `CityViewInternal.hpp`, `CityView.cpp`, `CityStatic.cpp` |
+| view-lights | 13k | `CityView.hpp`, `CityViewInternal.hpp`, `CityLights.cpp`, `CitySky.cpp` |
 | view-massing | 21k | `CityView.hpp`, `CityViewInternal.hpp`, `Massing.hpp`, `Plates.hpp`, `Massing.cpp`, `CityMassing.cpp`, `MassingTests.cpp` |
-| plates | 6k | `BuildingForm.hpp`, `Plates.hpp`, `Plates.cpp`, `Massing.hpp`, `MassingTests.cpp` |
+| plates | 7k | `BuildingForm.hpp`, `Plates.hpp`, `Plates.cpp`, `Massing.hpp`, `MassingTests.cpp` |
 | site-style | 10k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `City.hpp`, `SiteStyleTests.cpp` |
 | view-robots | 21k | `CityView.hpp`, `CityViewInternal.hpp`, `CityRobots.cpp`, `CityDrivers.cpp`, `Metro.hpp` |
-| view-metro | 22k | `CityView.hpp`, `CityViewInternal.hpp`, `CityMetroInternal.hpp`, `CityMetro.cpp`, `CityDepots.cpp`, `Metro.hpp` |
-| view-routes | 15k | `CityView.hpp`, `CityViewInternal.hpp`, `CityMetroInternal.hpp`, `CityRoutes.cpp`, `Route.hpp`, `Interior.hpp` |
+| view-metro | 23k | `CityView.hpp`, `CityViewInternal.hpp`, `CityMetroInternal.hpp`, `CityMetro.cpp`, `CityDepots.cpp`, `Metro.hpp` |
+| view-routes | 16k | `CityView.hpp`, `CityViewInternal.hpp`, `CityMetroInternal.hpp`, `CityRoutes.cpp`, `Route.hpp`, `Interior.hpp` |
 | route-walks | 21k | `RouteWalks.hpp`, `CityViewInternal.hpp`, `CityMetroInternal.hpp`, `Interior.hpp`, `Route.hpp`, `RouteWalksTests.cpp` |
 | view-tracks | 16k | `CityView.hpp`, `CityViewInternal.hpp`, `CityMetroInternal.hpp`, `CityTracks.cpp`, `Guideway.hpp` |
-| view-interiors | 15k | `CityView.hpp`, `CityViewInternal.hpp`, `CityInteriors.cpp`, `Interior.hpp` |
+| view-interiors | 16k | `CityView.hpp`, `CityViewInternal.hpp`, `CityInteriors.cpp`, `Interior.hpp` |
 | floor-plans | 23k | `Interior.hpp`, `InteriorKit.hpp`, `Interior.cpp`, `InteriorHomes.cpp`, `InteriorStores.cpp`, `InteriorWorkplaces.cpp`, `LayoutTests.cpp` |
 | building-kit | 10k | `BuildingKit.hpp`, `BuildingKit.cpp`, `Plates.hpp`, `BuildingForm.hpp`, `BuildingKitTests.cpp` |
 | building-lab | 10k | `BuildingKit.hpp`, `BuildingLab.cpp`, `GameRenderer.hpp`, `OrbitCamera.hpp` |
@@ -76,7 +77,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | rendering | 15k | `GameRenderer.hpp`, `GameRenderer.cpp`, `Props.hpp`, `Props.cpp`, `FigureTests.cpp`, `Rain.hpp`, `Rain.cpp`, `OrbitCamera.hpp` |
 | ui | 16k | `main.cpp`, `SimulationHost.hpp`, `SimulationHost.cpp` |
 | startup | 1k | `Startup.hpp`, `Startup.cpp` |
-| ui-theme | 2k | `UiTheme.hpp`, `UiTheme.cpp` |
+| ui-theme | 5k | `UiTheme.hpp`, `UiTheme.cpp`, `UiPanels.cpp` |
 | body-lists | 2k | `BodyLists.hpp`, `BodyLists.cpp`, `BodyListsTests.cpp` |
 | route-lists | 2k | `RouteLists.hpp`, `RouteLists.cpp`, `RouteListsTests.cpp` |
 | sockets | 1k | `Sockets.hpp`, `SocketsTests.cpp` |
@@ -85,7 +86,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | project-lists | 5k | `ProjectLists.hpp`, `ProjectLists.cpp`, `ProjectListsTests.cpp` |
 | inspector | 19k | `Inspector.hpp`, `Inspector.cpp`, `Links.hpp`, `Links.cpp`, `InspectorInternal.hpp`, `InspectorOrganization.cpp`, `InspectorGang.cpp` |
 | line-pages | 5k | `InspectorLine.cpp`, `InspectorInternal.hpp`, `Links.hpp`, `LineLists.hpp`, `Inspector.hpp` |
-| robot-pages | 12k | `InspectorRobot.cpp`, `InspectorInternal.hpp`, `Links.hpp`, `Inspector.hpp` |
+| robot-pages | 11k | `InspectorRobot.cpp`, `InspectorInternal.hpp`, `Links.hpp`, `Inspector.hpp` |
 | project-pages | 6k | `InspectorProject.cpp`, `InspectorInternal.hpp`, `Links.hpp`, `ProjectLists.hpp`, `Inspector.hpp` |
 | chronicle-pages | 9k | `InspectorHistory.cpp`, `InspectorChronicle.cpp`, `ChroniclePagesInternal.hpp`, `InspectorInternal.hpp`, `Links.hpp`, `ChronicleLists.hpp`, `Inspector.hpp` |
 | gangs | 19k | `Gangs.hpp`, `Gangs.cpp`, `GangRosterTests.cpp`, `GangCrimeTests.cpp`, `GangGrowthTests.cpp` |
@@ -97,7 +98,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | construction | 23k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `World.hpp`, `ConstructionTests.cpp` |
 | site-office | 19k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `World.hpp`, `SiteOfficeTests.cpp` |
 | site-supplies | 17k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `World.hpp`, `SiteSuppliesTests.cpp` |
-| construction-counters | 17k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `World.hpp`, `ConstructionCountersTests.cpp` |
+| construction-counters | 18k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `World.hpp`, `ConstructionCountersTests.cpp` |
 
 ### Simulation library (`sim/`, namespace `mechapunk::sim`)
 
@@ -110,7 +111,8 @@ anonymous namespace. `docs/MODULES.md` says which files to open for a task.
 | --- | --- |
 | `World.hpp` | `Robot`, `WorldState`, `EventKind`/`SimEvent`, gangs (`Gang`, `Stance`), the chronicle (`ChronicleEntry`, declared in `Chronicle.hpp`), the `World` class (every member, grouped by the file implementing it) |
 | `World.cpp` | Construction, `FromState`, `Step` (the midnight order), `RunFor`, `UpdateNeeds`, `IsGuestTrip`, `WalkOf` |
-| `Behaviour.cpp` | A robot's day: `Act`, `Arrive`, commutes, `PlanAtHome` |
+| `Behaviour.cpp` | A robot's day: commutes (`ScheduleNextCommute`, `NextShiftStart`, `MaxCommuteLead`), `PlanAtHome`, `IsDayOff`, `LatestHomeTick` |
+| `Arrivals.cpp` | A robot's arrival: `Act` (acting when its time comes) and `Arrive` (what a walk's end does) |
 | `Outings.cpp` | `Decide`: where a robot goes in its time off (the venues scored by relief, walk, price and company) |
 | `BehaviourPatrols.cpp` | An officer on shift: `NextPatrolAt`, `Patrol` (which venue an officer walks out to, and back) |
 | `Walks.cpp` | `StartWalk`: the trip a robot sets off on (walk or metro, the fare, the ride's fields, the route's steps, the `Departed` event) |
@@ -198,7 +200,8 @@ anonymous namespace. `docs/MODULES.md` says which files to open for a task.
 
 | Task | Module | Start at |
 | --- | --- | --- |
-| How a robot acts, walks, commutes, visits | world | `Behaviour.cpp` (`Act`, `Arrive`) |
+| How a robot acts when its time comes and what a walk's end does | arrivals | `Arrivals.cpp` (`Act`, `Arrive`) |
+| How a robot commutes and plans its time at home | world | `Behaviour.cpp` (`ScheduleNextCommute`, `PlanAtHome`) |
 | Where a robot goes in its time off | outings | `Outings.cpp` (`Decide`) |
 | An officer on shift going to a venue that was robbed | officer-patrols | `BehaviourPatrols.cpp` (`Patrol`) |
 | Needs, the minute step, the midnight order | world | `World.cpp` (`Step`, `UpdateNeeds`) |

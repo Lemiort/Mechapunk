@@ -25,6 +25,8 @@ I = "sim/include/mechapunk/sim/"
 MODULES = {
     "world": [I + "World.hpp", "sim/src/WorldInternal.hpp", "sim/src/World.cpp",
               "sim/src/Behaviour.cpp", "sim/src/Residents.cpp", "tests/WorldTests.cpp"],
+    "arrivals": [I + "World.hpp", "sim/src/WorldInternal.hpp",
+                 "sim/src/Arrivals.cpp", "tests/WorldTests.cpp"],
     "outings": [I + "World.hpp", "sim/src/WorldInternal.hpp", "sim/src/Outings.cpp",
                 "tests/WorldTests.cpp"],
     "officer-patrols": [I + "World.hpp", "sim/src/WorldInternal.hpp",

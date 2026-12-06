@@ -134,7 +134,14 @@ P12 into one commit per module.
 
 ## Steps
 
-### - [ ] P0. Make room: a robot's arrival in its own file (world)
+### - [x] P0. Make room: a robot's arrival in its own file (world)
+
+- Done 2026-12-06: `Act` and `Arrive` moved unchanged into
+  `sim/src/Arrivals.cpp`, registered as the module `arrivals`, and
+  `docs/MODULES.md` regenerated (its stale tables came up to date too).
+  No helper of `Behaviour.cpp` was needed in `WorldInternal.hpp`: every
+  function there is a `World` member declared in `World.hpp`. Pure move:
+  the seed 7 log and save are byte-identical, all 361 tests pass.
 
 - Module: world (24.7k of 25k on 2026-12-06). Depends on: none. Save change: no.
 - Open: `sim/src/Behaviour.cpp` (`World::Act`, about lines 28 to 73, and
@@ -146,9 +153,7 @@ P12 into one commit per module.
   `Arrive`, and P4 changes both. Register a module `arrivals`: `World.hpp`,
   `sim/src/WorldInternal.hpp`, `sim/src/Arrivals.cpp`, `tests/WorldTests.cpp`.
   Helpers of `Behaviour.cpp` that both files need go into `WorldInternal.hpp`
-  as `inline`. and register a module `arrivals`: `World.hpp`,
-  `sim/src/WorldInternal.hpp`, `sim/src/Arrivals.cpp`, `tests/WorldTests.cpp`.
-  Regenerate `docs/MODULES.md`.
+  as `inline`. Regenerate `docs/MODULES.md`.
 - Check: build, ctest, the seed 7 log and save byte for byte.
 
 ### - [ ] P1. Items as data (new module `items`)
