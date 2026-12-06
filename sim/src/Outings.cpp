@@ -144,7 +144,7 @@ void World::Decide(Robot& robot) {
                 rules.socialGuestCap);
             const auto periods = static_cast<std::int32_t>(
                 (rules.minVisitMinutes + rules.maxVisitMinutes) / 2 /
-                kNeedPeriod);
+                kScoringPeriod);
             const std::int64_t score =
                 Relief(robot.needs, effects, periods) -
                 (static_cast<std::int64_t>(state_.settings.behaviour.walkCostPerMinute) * walk) -

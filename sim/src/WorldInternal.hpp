@@ -27,8 +27,18 @@
 namespace mechapunk::sim {
 namespace world_detail {
 
-// Needs change every this many minutes.
-constexpr Tick kNeedPeriod = 10;
+// Needs change every this many minutes (task E, step E2). Every need effect
+// in the game (activities, venues, clinic wear, mending) is written per ten
+// minutes; an update applies `kPeriodScale` times that, so a day's totals
+// stay what they were.
+constexpr Tick kNeedPeriod = 30;
+constexpr std::int32_t kPeriodScale = static_cast<std::int32_t>(kNeedPeriod / 10);
+
+// Robots talk every this many minutes, as before task E.
+constexpr Tick kSocialPeriod = 10;
+
+// How many minutes the scoring of outings counts effects in.
+constexpr Tick kScoringPeriod = 10;
 
 // Need changes per ten minutes of each activity; visits add venue effects.
 // Resting at home does not wear a robot down.

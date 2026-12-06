@@ -42,7 +42,7 @@ constexpr NeedEffects kVisiting{.charge = -3, .condition = -1, .social = -2,
 
 void Apply(Needs& needs, const NeedEffects& effects) {
     const auto add = [](std::int32_t& need, std::int32_t delta) {
-        need = std::clamp(need + delta, 0, Needs::kMax);
+        need = std::clamp(need + delta * kPeriodScale, 0, Needs::kMax);
     };
     add(needs.charge, effects.charge);
     add(needs.condition, effects.condition);
@@ -130,6 +130,9 @@ void World::Step() {
     }
     if (state_.tick % kNeedPeriod == 0) {
         UpdateNeeds();
+    }
+    // Talks keep their ten-minute rhythm: only the needs update less often.
+    if (state_.tick % kSocialPeriod == 0) {
         Socialize();
     }
     // Last, once tonight's new memories have pushed out old ones.
@@ -204,7 +207,7 @@ void World::UpdateNeeds() {
                     Apply(robot.needs, effects);
                     if (venue->room->kind == RoomKind::Clinic) {
                         const std::int32_t wearBefore = robot.wear;
-                        robot.wear = std::max(robot.wear - static_cast<std::int32_t>(state_.settings.behaviour.clinicWearRepair), 0);
+                        robot.wear = std::max(robot.wear - static_cast<std::int32_t>(state_.settings.behaviour.clinicWearRepair) * kPeriodScale, 0);
                         // The head and the torso follow the wear the clinic
                         // takes away: a dodgy part that pushed wear to
                         // `kMaxWear` one morning must not leave a destroyed
@@ -214,7 +217,7 @@ void World::UpdateNeeds() {
                         MendBody(robot, wearBefore - robot.wear);
                     }
                     MendParts(robot, venue->room->kind,
-                              static_cast<std::int32_t>(state_.settings.body.mendPerPeriod));
+                              static_cast<std::int32_t>(state_.settings.body.mendPerPeriod) * kPeriodScale);
                 }
                 break;
             }
