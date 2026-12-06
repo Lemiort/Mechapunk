@@ -1,14 +1,16 @@
 # Task M: skins (chameleon coverage)
 
-Status: planned on 2026-11-27 and revised the same day; nothing done. Save
-version 29, game 0.29.0. Skins are **colours only** and change nothing a
+Status: planned on 2026-11-27; nothing done. Reviewed against the code on
+2026-12-06 (save version 64, game 0.64.0): anchors and line numbers below
+are from that review; check them with `rg` before you edit. Skins are **colours only** and change nothing a
 robot can do; that is body parts, task L (`docs/tasks/L-body-parts.md`).
 
 Every step has: **Module**, **Depends on**, **Save change**, **Open** (the only
 files to read in full), **Do**, **Tests**, **Check**. Do one step, commit, push,
 tick it, and stop. No step may change the simulation's results: the seed 7
-headless log must stay byte-identical (guide section 2), and only the save
-may gain keys.
+headless log (`--seed 7 --robots 2000 --days 6 --all`) must stay
+byte-identical (guide section 2); the save differs only by the new keys.
+No step needs the 40 day run.
 
 ## What and why
 
@@ -63,93 +65,137 @@ shows:
 
 ## Steps
 
-### - [ ] M1. Own colours and the dress-code flag are saved state (new module `skins`)
+### - [ ] M1a. Own colours are saved state (new module `skins`)
 
 - Module: skins (new: `sim/include/mechapunk/sim/Skin.hpp`, `sim/src/Skin.cpp`,
   `tests/SkinTests.cpp`), plus the save files. Depends on: none. Save
   change: yes.
 - Open: `sim/include/mechapunk/sim/World.hpp` (`Robot` only:
-  `rg -n "struct Robot" -A 70`), `sim/include/mechapunk/sim/City.hpp` (`Building`
-  only), `sim/src/Save.cpp` (top), the end of `sim/src/Migrations.cpp`,
-  `sim/src/Migrations.hpp`, `sim/src/Generation.cpp`, `sim/src/LifeCycle.cpp`
-  (`AddNewcomer`), and the file holding `kWorkplaceTypes` (`rg -n
-  "kWorkplaceTypes" sim/src`).
+  `rg -n "struct Robot" -A 100`), `sim/src/Save.cpp` (top),
+  `sim/src/Generation.cpp` (where robots are made, about lines 150 to 184),
+  and `World::AddNewcomer` in `sim/src/LifeCycle.cpp` (about line 165; the
+  robot is pushed near line 266, next to `body.dominantHand`, which uses
+  the same id hash).
 - Do:
   1. `Skin.hpp`: `inline constexpr std::array<std::uint32_t, 16> kPalette{...}`
      (the design's list), `struct Skin { std::uint8_t primary{11}; std::uint8_t
-     secondary{5}; };`, and `std::uint8_t NearestPaletteIndex(std::uint32_t rgb)`.
-  2. Add `Skin skin;` to `Robot` and `bool dressCode{false};` to `Building`. Add
-     `bool dressCode` to `WorkplaceType`: true for the office-like types, false
-     for the workshop-like ones. List the types in the note with your choice.
-  3. Generation sets `Building::dressCode` from its type. A robot's own
-     colours: primary `6 + (id * 7) % 10`, secondary `(primary + 5) % 16`. That
-     is a hash, so no random draw moves; newcomers do the same.
-  4. Migration: every `world.robots[i]` gets that `skin`. Every
-     `world.city.buildings[i]` gets `dressCode`: true when its `name` starts
-     with an office-like type's name, false otherwise. Spell the list out in
-     the migration; this one-time read of names is how old saves learn it.
-  5. New fixture, the two fixture tests (rule 3).
+     secondary{5}; };`, `std::uint8_t NearestPaletteIndex(std::uint32_t rgb)`
+     and `std::array<std::uint8_t, 2> OrganizationColours(EntityId id)` (the
+     design's formula on `id.value`).
+  2. Add `Skin skin;` to `Robot`. Generation and `AddNewcomer` set it:
+     primary `6 + (id * 7) % 10`, secondary `(primary + 5) % 16`. That is a
+     hash, so no random draw moves.
+  3. Save change without a migration (guide rule 3): `kCurrentSaveVersion`
+     and `kOldestSupportedSaveVersion` to the next free version,
+     `kGameVersion` with it; replace the fixture
+     (`tests/fixtures/saves/vN-city.json`, its README row) and point the
+     fixture test in `tests/SaveFixtureTests.cpp` at it.
+  4. `ValidateWorldState`: both skin indices below 16 (rule 5).
+  5. Add `src/Skin.cpp` to `sim/CMakeLists.txt`, `SkinTests.cpp` to
+     `sim_tests` in `tests/CMakeLists.txt`, a module `skins` (`Skin.hpp`,
+     `World.hpp`, `Skin.cpp`, `SkinTests.cpp`) to
+     `scripts/context_budget.py`, and regenerate the table in
+     `docs/MODULES.md`.
 - Tests: `NearestPaletteIndex` of each palette colour is its own index; new
   robots have colours in range; a save round trip keeps them.
 - Check: build, ctest, seed 7 log byte-identical.
 
+### - [ ] M1b. The dress-code flag (city-buildings)
+
+- Module: city-buildings. Depends on: M1a. Save change: yes (next version,
+  no migration, new fixture, as in M1a).
+- Open: `sim/src/CityInternal.hpp` (`WorkplaceType`, `kWorkplaceTypes`),
+  `MakeWorkplace` and `MakeSeedWorkshop` in `sim/src/CityBuildings.cpp`,
+  `Building` in `sim/include/mechapunk/sim/City.hpp` (saved by reflection:
+  a new field is written without a `glz::meta` change).
+- Do: `bool dressCode{false};` on `WorkplaceType` and on `Building`.
+  `MakeWorkplace` copies it. True for "Corp Tower" and "Data Farm"; false
+  for "Foundry", "Assembly Line", "Repair Shop" and "Noodle Bar". The seed
+  town's workshop, the work yard (`Construction.cpp`) and the metro depots
+  (`MetroAuthority.cpp`) stay false.
+- Tests: a generated city has dress-code buildings, exactly those of the two
+  types.
+- Check: build, ctest, seed 7 log byte-identical.
+
 ### - [ ] M2. What a robot shows (skins)
 
-- Module: skins. Depends on: M1. Save change: settings only (the fixed
-  uniforms and `skin.venueStaffDressCode`, by the recipe).
+- Module: skins. Depends on: M1b. Save change: yes, settings (the recipe in
+  guide rule 3: a new group, next version, new fixture).
 - Open: `sim/src/Skin.cpp`, `sim/include/mechapunk/sim/World.hpp` (public
-  lookups only: `FindRobot`, `Rooms()`, `ShiftOf`; `rg -n "\[\[nodiscard\]\]" `
-  around them), `sim/include/mechapunk/sim/Gangs.hpp` (`Gang::color`).
-- Do: `struct ShownSkin { std::uint8_t primary; std::uint8_t secondary; bool
-  uniform; EntityId employer; };` and
-  `ShownSkin ShownColours(const World& world, const Robot& robot)`:
-  1. If the robot is working (`activity == Working` and in its workspace) and
-     its job has a dress code (design above), return the employer's colours
-     with `uniform` true. The employer is the workspace room's owner. Police,
-     crew and site rooms use the fixed uniform settings.
-  2. Otherwise return its own colours, and for a gang member the primary is
-     `NearestPaletteIndex(gang.color)`.
-- Tests: an officer at the station on shift shows police colours, and at home
-  its own; an office worker on shift shows its corporation's colours; a
-  workshop worker shows its own; a gang member at home shows its gang's
-  nearest colour.
-- Check: build, ctest, seed 7 byte-identical except the new keys.
+  lookups only: `FindRobot`, `Rooms()`, `State()`), `Gang::color` in
+  `sim/include/mechapunk/sim/Gangs.hpp`, `sim/include/mechapunk/sim/Settings.hpp`
+  and `kEntries` in `sim/src/Settings.cpp`.
+- Do:
+  1. Settings: a new group `SkinSettings skin` in `SimSettings` (with its
+     `operator==` like the others): `policePrimary{0}`, `policeSecondary{1}`,
+     `driverPrimary{2}`, `driverSecondary{3}`, `builderPrimary{4}`,
+     `builderSecondary{5}`, each 0 to 15, and `venueStaffDressCode{1}`, 0 to 1.
+  2. `struct ShownSkin { std::uint8_t primary; std::uint8_t secondary; bool
+     uniform; EntityId employer; };` and
+     `ShownSkin ShownColours(const World& world, const Robot& robot)`.
+  3. The robot is **working** when `activity == Working` and either
+     `location == workspace` or it is on patrol (`patrol.IsValid()`: an
+     officer on patrol is Working at a venue). Drivers on the line stay
+     Working in their crew room in the simulation, so they count.
+  4. Its job has a dress code (the design above; the flag is read from the
+     workspace's `RoomRef::building`). The colours: a police station uses
+     the police settings, a crew room the drivers', a site office the
+     builders'; a workspace or venue uses `OrganizationColours` of the
+     room's `owner`, which is also `employer`.
+  5. Otherwise its own colours; a gang member's primary is
+     `NearestPaletteIndex(gang.color)` (gangs: `world.State().gangs`).
+- Tests: an officer on shift at the station and on patrol shows police
+  colours, and at home its own; an office worker on shift shows its
+  corporation's colours; a workshop worker shows its own; a gang member at
+  home shows its gang's nearest colour. Find robots the way
+  `tests/GangOfficerTests.cpp` (`worksInPoliceStation`) and
+  `WorkingCity()` in `tests/CareersTests.cpp` do.
+- Check: build, ctest, seed 7 log byte-identical.
 
 ### - [ ] M3. The frame carries what robots show (ui)
 
 - Module: ui. Depends on: M2. Save change: no.
-- Open: `app/SimulationHost.hpp` (`RobotFrame`), `app/SimulationHost.cpp` (`Publish`).
+- Open: `app/SimulationHost.hpp` (`RobotFrame`), `app/SimulationHost.cpp`
+  (`Publish`, which has `world_`).
 - Do: `RobotFrame` gains `std::uint32_t skinPrimary, skinSecondary` (as RGB from
   `kPalette`), `bool uniform` and `sim::EntityId uniformOf`, filled by
-  `ShownColours` in `Publish`. Keep `gangColor` until M4 stops using it.
+  `sim::ShownColours(world_, robot)` in `Publish`. Keep `gangColor` and its
+  loop until M4 stops using them.
 - Check: build, ctest.
 
-### - [ ] M4. The figure is drawn in its skin (rendering, then view-robots)
+### - [ ] M4. The figure is drawn in its skin (rendering, then view-core and view-interiors)
 
-- Module: rendering (`Props.cpp`), then view-robots and view-core for the
-  callers, as separate commits. Depends on: M3. Save change: no.
-- Open: `app/Props.hpp`, `app/Props.cpp` (`RobotFigure`), then the callers of
-  `RobotFigure` and `Accent` (`rg -n "RobotFigure\(|Accent\(" app`).
+- Module: rendering (`Props.cpp`, with `tests/FigureTests.cpp` in the same
+  commit), then view-core (`CityView.cpp`) and view-interiors
+  (`CityInteriors.cpp`) for the callers, as separate commits. Depends on:
+  M3. Save change: no.
+- Open: `app/Props.hpp`, `app/Props.cpp` (`RobotFigure`), `tests/FigureTests.cpp`;
+  then the callers (`rg -n "RobotFigure\(|Accent\(" app`: `CityView.cpp`,
+  `CityInteriors.cpp`; `Accent` is in `CityViewInternal.hpp`).
 - Do: `RobotFigure` takes a primary and a secondary colour in place of
-  `accent`. It paints the torso and head in the primary and the arms and legs
-  in the secondary, and keeps the joints metal. The callers pass the
-  frame's colours. Remove `Accent` and `RobotFrame::gangColor` once nothing
-  uses them, and the selected-robot highlight stays as it is. If task L's
-  lost parts exist, a lost part is not drawn (L14 draws the stump).
-- Tests: none without a renderer. Check: build, ctest, `ContextBudget`.
+  `accent` (it already takes a `FigureBody`; lost hands are already not
+  drawn). Primary: torso, hip and head boxes. Secondary: arms, hands and
+  legs. Every other box keeps its colour. Today only the torso and hip take
+  the accent. The callers pass the frame's colours. Remove `Accent` and
+  `RobotFrame::gangColor` once nothing uses them; the selected-robot
+  highlight stays as it is.
+- Tests: update `FigureTests.cpp`'s calls; add one that the torso box has
+  the primary and a leg box the secondary. Check: build, ctest, `ContextBudget`.
 
 ### - [ ] M5. Skins on the robot and organization pages (robot-pages, then inspector)
 
 - Module: robot-pages, then inspector as a second commit. Depends on: M3.
   Save change: no.
-- Open: `app/InspectorRobot.cpp`, then `app/InspectorOrganization.cpp`, and
-  `app/Links.hpp` for the link functions.
+- Open: `app/InspectorRobot.cpp` (the gang section, `rg -n "Gang" `), then
+  `app/InspectorOrganization.cpp`, and `app/Links.hpp` (`OrganizationLink`,
+  `GangLink`).
 - Do:
-  1. The robot page shows two colour swatches for its own colours and,
-     when in uniform, "in <organization> colours, on shift" with
-     `OrganizationLink`. A gang member's primary swatch has its `GangLink`.
-  2. The organization page shows its two colours and whether its jobs have a
-     dress code.
+  1. The robot page shows two `ImGui::ColorButton` swatches for its own
+     colours (from `sim::kPalette`) and, when in uniform, "in <organization>
+     colours, on shift" with `OrganizationLink`. A gang member's primary
+     swatch is followed by its `GangLink`.
+  2. The organization page shows its two colours (`sim::OrganizationColours`)
+     and, in its property list, "dress code" on each room whose job has one.
 - Check: build, ctest.
 
 ## Not in this task
@@ -159,6 +205,6 @@ shows:
 
 ## Done when
 
-- [ ] M1-M5 are ticked: robots show their own, gang or uniform colours as
+- [ ] M1a-M5 are ticked: robots show their own, gang or uniform colours as
       the rules say, the game and the inspector show it, the simulation's
       results did not change, and the guide's table marks M done.

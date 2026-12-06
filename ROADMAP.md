@@ -1,6 +1,6 @@
 # Mechapunk roadmap
 
-Where the game and its engine stand, and what is left, as of 2026-11-19.
+Where the game and its engine stand, and what is left, as of 2026-12-06.
 Plans for every remaining task, cut into steps that fit a small model,
 are in `docs/tasks/`, indexed by `docs/IMPLEMENTATION_GUIDE.md`.
 The goal is a cyberpunk robot city at Dwarf Fortress level of detail: every
@@ -23,8 +23,8 @@ building, room, store and robot can be seen and inspected.
 - Saves are glaze JSON; only the current version loads (older migrations
   were removed). Any change to saved state bumps the save version and
   replaces the fixture (see
-  `tests/fixtures/saves/README.md`). The current save version is 17, game
-  version 0.17.0.
+  `tests/fixtures/saves/README.md`). The current save version is 64, game
+  version 0.64.0.
 
 ### Building and testing
 
@@ -43,6 +43,8 @@ The game build rebuilds `external/NEE/build/Release` first. Quit a running
   use `--new --save <scratch file>`.
 - `build/build/Release/mechapunk-sim.exe --seed N --robots N --days N --quiet`:
   headless run with daily statistics.
+- `build/build/Release/mechapunk-buildings.exe`: the building lab, one
+  building with every parameter of its generation in the UI.
 - In-game checks: `tools/drive-game.ps1` sends clicks, keys and F12
   screenshots to the running game. Its comments explain how. Screenshots
   land in `build/build/Release/screenshots/`.
@@ -56,7 +58,7 @@ The game build rebuilds `external/NEE/build/Release` first. Quit a running
 | M3 Needs and the economy | Done: charge, condition, social, fun; wages, rent, debt, venues, evenings out, days off |
 | M4 Social life | Done: interests, talks, bonds (friend, close friend, rival), memories. The "chronicle" is only the inspector's recent events, which are not saved |
 | M5 Atmosphere | Done: day and night, neon signs, street lamps, room lamps, walking animation, emissive surfaces, HDR, tone mapping, bloom, weather and rain |
-| M6 Scale and depth | **Partly done**: simulation on a worker thread, breakdowns and repairs (wear, clinics, black markets, scrapping, newcomers), a closed economy with banks, a central bank, corporations, property, venue staff, daily budgets and a market price for supplies, venues and workspaces opening and closing with demand, City Hall with taxes and support, a central bank rate, daily statistics, police officers who patrol venues, and metro drivers who walk to their trains and drive them. **Missing: organization pages and links everywhere in the interface, gangs, chronicle, construction, simulation level of detail** |
+| M6 Scale and depth | **Partly done**: simulation on a worker thread, breakdowns and repairs (wear, clinics, black markets, scrapping, newcomers), a closed economy with banks, a central bank, corporations, property, venue staff, daily budgets and a market price for supplies, venues and workspaces opening and closing with demand, City Hall with taxes and support, a central bank rate, daily statistics, police officers who patrol venues, and metro drivers who walk to their trains and drive them. Since then: organization pages and links everywhere (task A), gangs (B), the chronicle (C), construction and a town that grows from one dormitory (D, K), body parts (L), track as Bézier segments with a timetable (N), booked routes with elevators and train places (O), ten building styles from floor plates (R). **Open: items (P), performance (J), skins (M), the game's exteriors from the building lab's pieces (after R), unions (G)** |
 
 Also done since the plan was written:
 
@@ -169,32 +171,28 @@ game:
    as `RainEffect` around the camera's focus, sized by zoom, and dims the
    sun and sky while it rains. Wet streets could come later with a
    reflection or specular tweak, and robots could react to rain.
-5. Optionally, more point and spot lights: the game's lamp pool is 32 for
+5. **Sky.** A procedural sky with sun, moon, stars, the city's glow and
+   rain clouds, which the lights follow (NEE #72, open; the game points at
+   its branch until it is merged).
+6. Optionally, more point and spot lights: the game's lamp pool is 32 for
    the open floor. That would need instanced light volumes or clustered
    lighting.
 
-## Recommended next: M6 (scale and depth)
+## Recommended next
 
-- **Interface.** Organizations in the inspector with their property and
-  workers; every name, organization, building and room a link.
-- **Gangs.** Rival or friendly to each other, always rivals of the police;
-  members rob robots outside their gang. Unions later.
-- **Construction.** The city grows: new buildings on park corners as the
-  population grows, and building projects that employ robots.
-- **Simulation level of detail.** Cheaper updates for robots nobody is
-  looking at. 10000 robots simulate a day in about 1.5 s, so drawing is
-  the limit for now, and saves next (about 40 MB and 2 to 3 seconds at
-  10000 robots).
-- **Chronicle.** A saved city history of notable events (deaths,
-  friendships, firings), viewable in the UI.
+The open tasks and their order are in section 8 of
+`docs/IMPLEMENTATION_GUIDE.md`. In short: buildings that look built (the
+building lab's elemental pieces in the game, fewer and better styles), then
+items (P), then performance (J; saves are about 40 MB) and skins (M).
 
 ## Known gaps and rough edges
 
 - Tall habitats have bigger stores rather than more of them, so busy
   stores hold more guests than their seats and spots; a retail podium
   (stores on the first floor too) would fix it.
-- Facade windows are opaque boxes; the plan is see-through glass showing
-  the rooms behind, or a cube map inside each window. The lit windows do
+- Building outsides are boxes with window panes on them. The building lab
+  (`app/BuildingKit.cpp`) builds them from slabs, piers, sills, lintels,
+  recessed glass and fins instead; the game does not use it yet. The lit windows do
   not follow which apartments are really occupied.
 - Workplaces sit in the east half, where only the western edge is central,
   so office towers are lower than the tallest habitats.
@@ -208,9 +206,8 @@ game:
 - Shopping bags show only while walking straight out of the shop.
 - Not yet seen in the running game: bags, bar bottles, robots on the
   stairs.
-- ~~Trains have no limit on riders~~ Done (task O: booked places, left-on-platform counts, crowded lines get a train). Lines only run
-  straight along a row or a column of stations (task N, planned). Saves from before version 17 have no
-  metro depots, so their trains never get drivers.
+- ~~Trains have no limit on riders~~ Done (task O: booked places, left-on-platform counts, crowded lines get a train). Lines turn,
+  branch and share track (task N).
 - Robots never change jobs: a robot looks for work only while it has none,
   and takes a random opening (a place in a crew room first, so the trains
   get drivers); newcomers arrive only while there are openings and free dorm

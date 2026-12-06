@@ -1,6 +1,12 @@
 # Task G: unions
 
-Status: after gangs (B). Save change.
+Status: optional, not planned in detail: the steps below are an outline.
+Before dispatching, cut them into the step form of task P (Module, Depends
+on, Save change, Open, Do, Tests, Check). Each saved change takes the next
+save version without a migration (guide rule 3). Anchors checked
+2026-12-06: the pay step is the `payPercent` change in `SettleEconomy`
+(`sim/src/Settlement.cpp`, about lines 221 to 225); `ScheduleNextCommute` is
+in `sim/src/Behaviour.cpp`.
 
 ## Steps (money, careers)
 

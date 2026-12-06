@@ -4,9 +4,9 @@ How to continue the game without earlier conversations. Written for models
 with a small context (about 57k tokens): everything is split so one step of
 one task needs only this guide, one task file and one module.
 
-State as of 2026-11-29: save version 55, game version 0.55.0, all tests
+State as of 2026-12-06: save version 64, game version 0.64.0, 361 tests
 passing (`sim_tests`, `layout_tests` and `ContextBudget`; ctest counts them
-individually).
+individually, the slowest is a settings sweep of about a minute).
 
 ## 1. How to work with a small context
 
@@ -17,20 +17,18 @@ individually).
 3. Open only the files of that step's module, as listed in
    `docs/MODULES.md`. Do not read other big files whole: find a function
    with `rg -n "FunctionName" sim app` and read just those lines.
-4. Do one step, build, run the checks in section 2, commit, push. Then start
+4. Do one step, build, run the checks the step names (section 2 says which
+   check fits which change), commit, push. Then start
    the next step fresh: the commit and the task file carry everything over.
    Tick the step in the task file (`- [x]`) in the same commit.
 5. If a step does not fit (a compile error leads into a third module, say),
    stop, commit what builds, and split the step in the task file.
-7. **Dispatching steps to several models at once:** run `git pull` before
+6. **Dispatching steps to several models at once:** run `git pull` before
    starting a step and again before pushing. Two steps with a save change
    must never run at the same time: both would take the same next save
-   version. Steps of tasks J to M name their **Depends on**; never start a step
-   before those are ticked. The planned order is J, K, L, M. L4 needs J0, and
-   M1 reads `kWorkplaceTypes`, which K1 may have moved. Planned on 2026-11-29:
-   N (tracks), then O (routes, which needs N up to N6b), then P (items, which
-   needs neither); J2 and J3 are to be re-read after N5 rewrites `Metro::Route`.
-6. **Recipe: making room** when a step would push a module over 25k (the
+   version. Steps name their **Depends on**; never start a step before those
+   are ticked. The open tasks and their order are in section 8.
+7. **Recipe: making room** when a step would push a module over 25k (the
    step says so, or `ContextBudget` fails): move whole functions, by topic,
    into a new file. Add the file to `sim/CMakeLists.txt` (or the root
    `CMakeLists.txt` for `app/`, `tests/CMakeLists.txt` for tests), to a module in
@@ -60,13 +58,28 @@ python scripts/context_budget.py                                                
 - The build tree is `build/build/Release`. A running `mechapunk.exe` or
   `mechapunk-sim.exe` locks its exe and the link fails with "Permission
   denied": stop it first.
-- The headless runner is the main check for simulation changes:
-  `build/build/Release/mechapunk-sim.exe --seed 1 --robots 10000 --days 40 --quiet`.
-  Each day it prints walks, visits, careers, metro and weather, then
-  `economy:`, `wealth:`, `city hall:` and `homes:` lines. 40 days at
-  10000 robots take about 4 to 7 minutes: run it in the background and read
-  its output file. `--all` prints every event, `--minutes N --save FILE`
-  writes a save. Never print a whole `--all` log into your context: grep it.
+- **Which check for which change.** Run the check that fits the change, not
+  the biggest one there is:
+
+  | Change | Check |
+  | --- | --- |
+  | View, interface, tools, docs (`app/`, `tools/`, `docs/`) | build, ctest. No headless run: it does not run that code. The user looks in the game. |
+  | Pure move of code (a split, a rename) | build, ctest, and the seed 7 replay below, byte for byte. |
+  | A simulation rule (`sim/`) | build, ctest, a test of the rule, and the quick run: `build/build/Release/mechapunk-sim.exe --seed 1 --robots 2000 --days 6 --quiet` (about 2 s). |
+  | The long-run balance of the economy, crime or growth (prices, wages, rates, who gets built) | the above, plus the long run the step asks for: `--seed 1 --robots 10000 --days 40 --quiet` (4 to 7 minutes) or `--town --days N --quiet`. |
+  | Speed | the measurement the step names. |
+
+  The long run is not a stress test and not a routine check: it answers
+  whether a balance holds after weeks (do wages drift, does crime settle). A
+  step that needs it says so in its **Check** line, with the numbers to
+  write down; do not add it to other steps. Run it in the background and
+  read its output file.
+- The headless runner prints, each day, walks, visits, careers, metro and
+  weather, then `economy:`, `wealth:`, `city hall:`, `homes:` and `crime:`
+  lines. **Money adds up** when every `economy:` line has `money` equal to
+  `in all` minus `destroyed`.
+  `--all` prints every event, `--minutes N --save FILE` writes a save. Never
+  print a whole `--all` log into your context: grep it.
 - A pure move of code (a split, a rename of a file) must not change
   anything: run `--seed 7 --robots 2000 --days 6 --all --save X.json`
   before and after and compare both files byte for byte, ignoring the last
@@ -84,6 +97,10 @@ python scripts/context_budget.py                                                
   way, with `-WorkingDirectory build/build/Release`. The headless runner needs
   no assets, so the `mechapunk-sim.exe` commands above do run from the repo
   root.
+- The building lab, `mechapunk-buildings.exe` (same working directory as
+  the game), shows one building of the building kit (`app/BuildingKit.*`)
+  with every parameter of its generation in its window. It is where
+  building shapes are tried before the game uses them.
 - **Do not drive or screenshot the game window unless the user says the
   machine is free.** `tools/drive-game.ps1` activates the window and clicks
   can land in other applications; a screen capture may show the user's
@@ -194,8 +211,9 @@ python scripts/context_budget.py                                                
 ## 4. How the simulation runs
 
 `World::Step` advances one minute: robots whose `nextActionAt` has come
-act in id order (`Act` in `Behaviour.cpp`), needs change every 10
-minutes, and at midnight (`MinuteOfDay == 0`):
+act in id order (`Act` in `Behaviour.cpp`), needs change every 30
+minutes (`kNeedPeriod`; effects are written per ten minutes and scaled by
+`kPeriodScale`, `WorldInternal.hpp`), and at midnight (`MinuteOfDay == 0`):
 `CollectRent` → `AgeRobots` → `ReviewHomes` → `ReviewJobs` → `FadeBonds`
 → `ForgetDeparted` → `TradeProperty` → `SettleEconomy` → `ReviewBanks` → `ReviewStreets` → `ReviewTransit` → `ReviewMetroAuthority` → `ReviewConstruction`
 (last, after the books roll over, so a site's supplies count into the new day).
@@ -246,9 +264,11 @@ Which file holds what: `docs/MODULES.md`.
   random draw anywhere shifts every later draw). Leave margin.
 - Integer money: small percentages round to zero on small amounts.
 - Small towns (60 to 400 robots) lack some classes of home and venue.
-- Economy changes need a 30 to 40 day run at 10000 robots before trusting
-  them. Watch: `created` per day (small), `wages at N%`, debts, Gini,
-  broke robots, homes.
+- A change to the economy's balance (a price, wage, rent or interest rule)
+  shows only over weeks: such a step asks for the 40 day run at 10000
+  robots. Watch: `created` per day (small), `wages at N%`, debts, Gini,
+  broke robots, homes. A rule that only moves money correctly from one
+  place to another is checked by its test and the quick run.
 - Dear ImGui needs unique ids: two robots can share a name, so every
   clickable label ends in `##<kind><id>`.
 - A test must never skip itself (`GTEST_SKIP`) because it found no data:
@@ -284,10 +304,21 @@ social life, the metro with right-hand double tracks and depots, the closed
 economy with banks, a central bank, City Hall, property and apartment
 classes, venues opening and closing, statistics, police officers who patrol
 venues hourly, and metro drivers who walk to their trains and drive them.
+Then tasks A to D, I, K, L, N, O and R (section 8): organizations and links,
+gangs, the chronicle, construction, a town that grows from one dormitory,
+body parts, track as Bézier segments with a timetable, every walk a booked
+route through rooms, elevators and trains, and ten building styles from
+floor plates. Most of the view side of these was never looked at in the
+game: the "user to check in game" notes in section 8.
 
 ## 8. Tasks
 
-Do them in this order; each file lists its steps and which are done.
+Each file lists its steps and which are done. **Open, in this order:**
+R's follow-up (the building lab, then the game's exteriors from its pieces,
+and removing the Stacked and Staggered styles; planned here with the user,
+not dispatched), then P (items), then J (performance) and M (skins). E4, F
+and G are optional; Q is a draft. Read a task's status line first: some
+were written before later tasks changed the code they name, and say so.
 
 | Task | File | Modules | Save change |
 | --- | --- | --- | --- |
@@ -295,7 +326,7 @@ Do them in this order; each file lists its steps and which are done.
 | B. Gangs (B1-B11d done, all steps) | `docs/tasks/B-gangs.md` | gangs, inspector, statistics | done (v18) |
 | C. Chronicle (done; user to check in game) | `docs/tasks/C-chronicle.md` | chronicle-lists, statistics, inspector | yes (v21) |
 | D. Construction (done; user to check in game) | `docs/tasks/D-construction.md` | generation, saves, construction, site-supplies, careers, life-cycle, property, view-core, ui, project-lists, construction-counters, statistics, project-pages, inspector, robot-pages | yes (v25, and v26 for step D5e2a's counters) |
-| E. Simulation level of detail (E1 and E3 moved to J) | `docs/tasks/E-level-of-detail.md` | world | maybe |
+| E. Simulation level of detail (E2 done; E1 and E3 moved to J; E4 open) | `docs/tasks/E-level-of-detail.md` | world | maybe |
 | F. See-through windows | `docs/tasks/F-windows.md` | view-core, view-interiors | no |
 | G. Unions | `docs/tasks/G-unions.md` | money, careers | yes |
 | H. Engine (NEE, pull requests only) | `docs/tasks/H-engine.md` | external | no |
@@ -303,12 +334,12 @@ Do them in this order; each file lists its steps and which are done.
 | J. Performance: snapshots at render rate, cheaper trips, trip planning on all cores | `docs/tasks/J-performance.md` | ui, world, metro, city-streets, threads (new) | no |
 | K. A city that grows from one dormitory: newcomers, buildings, metro, banks, corporations, gangs (done; user to check in game) | `docs/tasks/K-growing-city.md` | generation, validation, money, life-cycle, construction, metro, careers, view-core, property, gangs, chronicle, statistics, runner | done (v30 to v41) |
 | L. Body parts (done; user to check in game: the figure and the robot page were not looked at) (head, torso, hands, legs): walking, holding things, working, injuries, replacement parts | `docs/tasks/L-body-parts.md` | bodies (new), saves, world, life-cycle, metro, units, careers, social, money, gangs, chronicle, view-robots, robot-pages, statistics | done (v42 to v51) |
-| M. Skins: basic chameleon coverage on every body part; own colours, dress codes on duty, gang colours | `docs/tasks/M-skins.md` | skins (new), saves, careers, gangs, units, view-robots, rendering, robot-pages | yes |
-| N. Tracks: a saved guideway of Bézier track segments; lines as paths that turn, branch and share track; a timetable that keeps trains apart; growth lays track round corners | `docs/tasks/N-tracks.md` | guideway (new), track-laying (new), timetable (new), saves, validation, metro, view-tracks (new), view-metro, line-lists (new), inspector | yes |
+| M. Skins: basic chameleon coverage on every body part; own colours, dress codes on duty, gang colours | `docs/tasks/M-skins.md` | skins (new), city-buildings, settings, ui, rendering, view-core, view-interiors, robot-pages, inspector | yes |
+| N. Tracks (done; user to check in game): a saved guideway of Bézier track segments; lines as paths that turn, branch and share track; a timetable that keeps trains apart; growth lays track round corners | `docs/tasks/N-tracks.md` | guideway, track-laying, timetable, saves, validation, metro, view-tracks, view-metro, line-lists, inspector | done (v52 to v56) |
 | O. Routes (done; user to check in game: the elevator and train views were not looked at): every walk a saved, booked list of steps (rooms, stairs, elevator cars, streets, platforms, a place in a train car, its doors); elevators and trains fill up | `docs/tasks/O-routes.md` | walks (new), routes (new), elevators (new), boarding (new), saves, validation, ui, view-routes (new), floor-plans, metro-authority, route-lists (new), robot-pages, statistics | done (v57 to v63) |
 | P. Items, phase 1: plates, cups, bottles, meals, batteries, tools, weapons as saved objects with material, quality and wear; venues serve from stock and run out; meshes and item pages | `docs/tasks/P-items.md` | arrivals (new), items (new), item-uses (new), saves, validation, bodies, careers, gangs, rendering, ui, view-core, view-interiors, item-lists (new), inspector, statistics | yes |
 | Q. Items, phase 2: production, skills, trade and hauling (**draft, not to be dispatched before it is re-planned**) | `docs/tasks/Q-production.md` | - | yes |
-| R. Buildings: ten styles (slab, setback, terraced, deck-access, stacked, staggered, point tower, skyscraper, twin towers, shed) whose floor plates shape both the outside and the floor plans; cutaway of the open floor (done; user to check in game) | `docs/tasks/R-buildings.md` | building-form (new), plates (new), floor-shell (new), city-buildings, construction, saves, view-massing, floor-plans, view-interiors | done (v64) |
+| R. Buildings: ten styles (slab, setback, terraced, deck-access, stacked, staggered, point tower, skyscraper, twin towers, shed) whose floor plates shape both the outside and the floor plans; cutaway of the open floor (R1-R4 done, R5 left: user to check in game; follow-up in its "After R" section) | `docs/tasks/R-buildings.md` | building-form (new), plates (new), floor-shell (new), city-buildings, construction, saves, view-massing, floor-plans, view-interiors | done (v64) |
 
 ## 9. Detail pages (the pattern from task A)
 

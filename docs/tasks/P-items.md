@@ -1,21 +1,33 @@
 # Task P: items (plates, bottles, food, batteries, tools, weapons)
 
-Status: planned on 2026-11-29, nothing done. Save version 51 when planned;
-tasks N and O take versions first if they run before. Steps that change
-saved state take the next free save version and raise
+Status: planned on 2026-11-29, nothing done. Reviewed against the code on
+2026-12-06 (save version 64, after tasks N, O, R and E2): anchors and line
+numbers below are from that review; check them with `rg` before you edit.
+Steps that change saved state take the next free save version and raise
 `kOldestSupportedSaveVersion` with it (no migrations). Two steps with a save
 change never run at the same time. Settings follow the guide's recipe.
 
 Every step has: **Module**, **Depends on**, **Save change**, **Open**, **Do**,
 **Tests**, **Check**. Do one step, commit, push, tick it, and stop. Steps that
 change results say so; all others leave the seed 7 headless log
-byte-identical.
+byte-identical. Checks: the guide's section 2. The quick run
+(`--seed 1 --robots 2000 --days 6 --quiet`, compared with the same run before
+the step) is enough for steps that change results; only P8 asks for a long
+run, for the crime balance of P5 to P8 together.
+
+**Needs are updated every 30 minutes** (`kNeedPeriod`, task E2): a setting
+"per period" is written per ten minutes and multiplied by `kPeriodScale`
+where it is applied, as `World.cpp` does for the other effects.
+
+**Leaving home** has one hook for every step that needs it (P7, P8):
+`World::StartWalk` (`sim/src/Walks.cpp`) when `robot.location ==
+robot.apartment`. Coming home is `Arrive` at the apartment.
 
 **The settings files**, in a step's Open list, means one group of
 `sim/include/mechapunk/sim/Settings.hpp` as the pattern
 (`rg -n "struct MetroSettings" -A 14 sim/include/mechapunk/sim/Settings.hpp`)
 and its entries (`rg -n "MECHAPUNK_SETTING\(metro" sim/src/Settings.cpp`), never
-the two whole files (they are 13k tokens together).
+the two whole files (the settings module is 17k tokens).
 
 ## What and why
 
@@ -117,18 +129,24 @@ The world module is at 23.5k: step P0 makes room.
 
 Order: P0, P1, P2, P3, P4, P5, P6, P7, P8, P9, P10, P11, P12, P13. P9 to
 P11 (meshes and drawing) may run beside P5 to P8, which are simulation only,
-once P4 is done. Task O is not needed; if O runs first, P4's `Arrive` change
-lands in `Behaviour.cpp` as written either way.
+once P4 is done. P2 and P4 are cut in two (P2a/P2b, P4a/P4b/P4c), P9 and
+P12 into one commit per module.
 
 ## Steps
 
 ### - [ ] P0. Make room: a robot's arrival in its own file (world)
 
-- Module: world. Depends on: none. Save change: no.
-- Open: `sim/src/Behaviour.cpp` (`World::Arrive`: `rg -n "void World::Arrive" -A 90`),
-  `sim/CMakeLists.txt`, `scripts/context_budget.py`.
-- Do: move `World::Arrive`, unchanged, into a new `sim/src/Arrivals.cpp` (first
-  line: what it holds), and register a module `arrivals`: `World.hpp`,
+- Module: world (24.7k of 25k on 2026-12-06). Depends on: none. Save change: no.
+- Open: `sim/src/Behaviour.cpp` (`World::Act`, about lines 28 to 73, and
+  `World::Arrive`, about lines 74 to 214), `sim/CMakeLists.txt`,
+  `scripts/context_budget.py`.
+- Do: move `World::Act` and `World::Arrive`, unchanged, into a new
+  `sim/src/Arrivals.cpp` (first line: what it holds). Both move because the
+  shop and black-market pick-ups are in `Act`'s `Visiting` case, not in
+  `Arrive`, and P4 changes both. Register a module `arrivals`: `World.hpp`,
+  `sim/src/WorldInternal.hpp`, `sim/src/Arrivals.cpp`, `tests/WorldTests.cpp`.
+  Helpers of `Behaviour.cpp` that both files need go into `WorldInternal.hpp`
+  as `inline`. and register a module `arrivals`: `World.hpp`,
   `sim/src/WorldInternal.hpp`, `sim/src/Arrivals.cpp`, `tests/WorldTests.cpp`.
   Regenerate `docs/MODULES.md`.
 - Check: build, ctest, the seed 7 log and save byte for byte.
@@ -140,9 +158,11 @@ lands in `Behaviour.cpp` as written either way.
 - Open: `sim/include/mechapunk/sim/Ids.hpp`, `sim/include/mechapunk/sim/GameTime.hpp`,
   `sim/include/mechapunk/sim/City.hpp` (`RoomKind` only).
 - Do:
+  0. Add the files to `sim/CMakeLists.txt` and `sim_tests`, the module
+     `items` to `scripts/context_budget.py`, and regenerate `docs/MODULES.md`.
   1. Enums `ItemKind` (the table's order), `Material`, `Quality`, `ItemPlace`.
   2. `struct Item { EntityId id; ItemKind kind{}; Material material{}; Quality quality{Quality::Plain}; std::uint32_t count{1}; std::int32_t condition{1000}; std::int32_t charge{}; EntityId owner; ItemPlace place{}; EntityId where; EntityId maker; Tick madeAt{}; bool operator==(const Item&) const = default; };`
-     (`charge`: a battery's stored charge, 0 to `Needs::kMax`; an open bottle's
+     (`charge`: a battery's stored charge, 0 to `Needs::kMax` from `Venues.hpp`; an open bottle's
      drinks left; `maker` and `madeAt` stay empty until task Q).
   3. `struct ItemRules { std::string_view name; bool stacks; std::array<Material, 3> materials; std::uint8_t materialCount; std::uint32_t basePrice; std::int32_t wearPerUse; };`,
      `const ItemRules& RulesOf(ItemKind)` with the table above,
@@ -163,16 +183,22 @@ lands in `Behaviour.cpp` as written either way.
 
 ### - [ ] P2. The city's items are saved and a new city is stocked (saves, items)
 
+Do it as two commits, each with its own save version and fixture:
+**P2a** (items, settings): the `items` settings group (saved, so a version
+bump) and `StockCity` with its tests, called by nothing yet. **P2b** (saves):
+`WorldState::items`, `StockCity` called by generation and `AddNewcomer`,
+the save-size check.
+
 - Module: saves and items. Depends on: P1. **Save change: yes**
   (`WorldState::items`, the `items` settings group).
 - Open: `sim/include/mechapunk/sim/World.hpp` (`struct WorldState`),
   `sim/src/Save.cpp`, `sim/include/mechapunk/sim/Save.hpp`, `sim/src/Items.cpp`,
-  where `World::Generate` ends (`rg -n "World::Generate" -A 60 sim/src/Generation.cpp`),
-  `AddNewcomer` (`rg -n "void World::AddNewcomer" -A 60 sim/src/LifeCycle.cpp`),
+  where `World::Generate` ends (`rg -n "World::Generate" -A 90 sim/src/Generation.cpp`),
+  `AddNewcomer` (`rg -n "void World::AddNewcomer" -A 115 sim/src/LifeCycle.cpp`),
   one settings group as the pattern (`rg -n "struct MetroSettings" -A 14
   sim/include/mechapunk/sim/Settings.hpp`) and its entries
   (`rg -n "MECHAPUNK_SETTING\(metro" sim/src/Settings.cpp`), the fixture test
-  (`rg -n "CurrentVersionFixtureLoadsAndRoundTrips" -A 80 tests/SaveTests.cpp`), `tests/fixtures/saves/README.md`.
+  (`rg -n "CurrentVersionFixture" -A 80 tests/SaveFixtureTests.cpp`), `tests/fixtures/saves/README.md`.
 - Do:
   1. `std::vector<Item> items;` in `WorldState`, sorted by id; ids from
      `state_.ids` like every entity. Enum names in `Save.cpp`.
@@ -184,12 +210,22 @@ lands in `Behaviour.cpp` as written either way.
      at the end of `World::Generate`: per apartment `homePlates` and
      `homeCups` per sleeper, owned by the apartment's owner, as two stacks;
      per venue its equipment and stock by the table's "used by" column and
-     the settings, scaled by its capacity, owned by the venue's owner; per
-     workspace and staff room one tool of its kind per place of a shift
-     (foundry: welder; assembly line, repair shop, site office: wrench;
-     clinic, data farm: scanner; police station: baton; corp tower, noodle
-     bar kitchen, crew room: none); the black market's knives (3), pipes (5)
-     and junk batteries (3). Qualities from `Pcg32::FromSeed(seed, 11)`
+     the settings, scaled by its capacity, owned by the venue's owner
+     (Bar: cups and bottles; Diner: plates and meals; Shop: snacks, coolant,
+     batteries, plates and cups, `shopGoods` of each; ChargingBay,
+     RepairShop, Arcade: none; Clinic: scanners as tools, below); per
+     workspace and staff room one tool of its kind per place of a shift.
+     There is one `RoomKind::Workspace` for every industry: the industry is
+     the room's name, which starts with its type's `workspace` in
+     `kWorkplaceTypes` (`sim/src/CityInternal.hpp`): "Smelting Bay"
+     (foundry): welder; "Assembly Cell" and "Service Bay": wrench; the data
+     farm's workspace: scanner; the corp tower's and the noodle bar
+     kitchen's: none. `SiteOffice`: wrench; `Clinic`: scanner;
+     `PoliceStation`: baton; `CrewRoom`: none. The black market: knives
+     (3), pipes (5) and junk batteries (3). Qualities from
+     `Pcg32::FromSeed(seed, kItemStream)` with `constexpr std::uint64_t
+     kItemStream = 11;` in `Items.cpp` (11 is free; do not copy another
+     stream number, 7 is used twice already)
      (5% junk, 80% plain, 10% fine, 4% superior, 1% exceptional). A
      newcomer's apartment gets its kit in `AddNewcomer` without a draw (plain).
   4. Bump the versions, new fixture, its test checks the city has items in
@@ -218,13 +254,21 @@ lands in `Behaviour.cpp` as written either way.
 
 ### - [ ] P4. What a robot holds is items (bodies, arrivals, careers)
 
+Too big for one commit: **P4a** (bodies, saves, validation: `held` becomes
+ids, `PickUp`/`PutDown`, items 1, 4 and 5 below, the save change),
+**P4b** (arrivals and careers: tools on shift, item 2), **P4c** (arrivals:
+bags and parcels, item 3). Each ends in a commit that builds and passes.
+
 - Module: bodies, with the call sites in arrivals and careers. Depends on:
   P0, P3. **Changes results** a little (a bag holds what the shop sold, see
   3). **Save change: yes** (`Robot::held` holds item ids).
 - Open: `sim/include/mechapunk/sim/Body.hpp`, `sim/src/Body.cpp` (`PickUp`,
   `PutDown`, `FreeHands`), `sim/src/Arrivals.cpp` (the pick-ups), `sim/src/Careers.cpp`
   (`EndShift`), `app/SimulationHost.cpp` (where `held` is copied into the frame),
-  `rg -n "HeldItem" sim app tests` for the rest.
+  `sim/src/Save.cpp` (the `HeldItem` names, about line 87),
+  `rg -n "HeldItem" sim app tests` for the rest. Today a tool is picked up
+  only at a `SiteOffice` (wrench as `Tool`) and a `PoliceStation` (baton),
+  in `Arrive`.
 - Do:
   1. `Robot::held` becomes `std::vector<EntityId>`. `PickUp(Robot&, Item&, settings)`
      moves an item into a free hand (`place = Held`, `where = robot.id`);
@@ -251,7 +295,8 @@ lands in `Behaviour.cpp` as written either way.
 - Tests: an officer holds the station's baton on shift and the station has
   it back after; a shopper arrives home and its apartment has the bought
   item; `L`'s tests of holding pass.
-- Check: build, ctest, new fixture, the 40-day run's numbers in the note.
+- Check: build, ctest, new fixture, the quick run before and after in the
+  note.
 
 ### - [ ] P5. Venues use their stock and run out (new module `item-uses`)
 
@@ -261,7 +306,8 @@ lands in `Behaviour.cpp` as written either way.
   `items.outOfStockPercent` 50 and `items.outOfStockPenalty` 200, the field
   `Robot::unserved`, and the counters `DayCounters::mealsServed`, `drinksServed`,
   `itemsBroken`, `outOfStock`).
-- Open: `sim/src/Arrivals.cpp` (the venue part of `Arrive`), `sim/src/World.cpp`
+- Open: `sim/src/Arrivals.cpp` (the venue part of `Arrive`: `rg -n
+  "RobotActivity::Visiting;" sim/src`), `sim/src/World.cpp`
   (`UpdateNeeds`, `Step`'s midnight order), `sim/src/Outings.cpp` (where a venue
   is scored), `sim/include/mechapunk/sim/Items.hpp`,
   `sim/include/mechapunk/sim/Economy.hpp` (`DayCounters`, `Books`).
@@ -287,13 +333,17 @@ lands in `Behaviour.cpp` as written either way.
   owner who paid half its supplies gets half; the money adds up exactly as
   before (`ValidateEconomy` and the totals equal a run with items switched
   off by setting every stock to 0).
-- Check: build, ctest, new fixture, the 40-day run.
+- Check: build, ctest, new fixture, the quick run before and after in the
+  note.
 
 ### - [ ] P6. Work needs its tool, tools wear and break (careers)
 
-- Module: careers. Depends on: P5. **Changes results.** **Save change: yes**
+- Module: careers (24.6k of 25k: put the rule in `ItemUses.cpp` as
+  `World::UseTool(robot)` and add only its call to `Careers.cpp`). Depends
+  on: P5. **Changes results.** **Save change: yes**
   (setting `items.missingToolPenalty` 4, 0 to 100).
-- Open: `sim/src/Careers.cpp` (`EndShift`, where performance is scored),
+- Open: `sim/src/Careers.cpp` (only `EndShift` and the performance scoring
+  near it, about lines 137 to 168),
   `sim/src/ItemUses.cpp`, `sim/include/mechapunk/sim/Items.hpp`.
 - Do: a shift ended without the job's tool in hand loses
   `missingToolPenalty` performance; a tool used for a shift wears by `WearOf`
@@ -308,33 +358,38 @@ lands in `Behaviour.cpp` as written either way.
 
 - Module: item-uses. Depends on: P5. **Changes results.** **Save change:
   yes** (settings `items.takeBatteryBelow` 500, `items.swapBatteryBelow` 200,
-  `items.batteryChargePerPeriod` 40, each 0 to 1000; counter
+  `items.batteryChargePer10Minutes` 40, each 0 to 1000; counter
   `DayCounters::batterySwaps`).
 - Open: `sim/src/ItemUses.cpp`, `sim/src/World.cpp` (`UpdateNeeds`),
-  `sim/src/Walks.cpp` or `sim/src/Behaviour.cpp` (where a robot leaves home:
-  `rg -n "StartWalk\(" sim/src`), `sim/include/mechapunk/sim/Items.hpp`.
+  `World::StartWalk` in `sim/src/Walks.cpp` (the leaving-home hook above),
+  `sim/include/mechapunk/sim/Items.hpp`.
 - Do: a robot leaving home with its charge below `takeBatteryBelow` takes its
   most charged battery from home in a free hand; away from home, when its
   charge falls below `swapBatteryBelow`, it swaps: its charge rises by the
   battery's `charge` (up to `Needs::kMax`), the battery's falls to what did not
   fit, and the battery wears by `WearOf`; home again it puts the battery down,
-  and a battery at home charges by `batteryChargePerPeriod` every ten minutes
-  while the robot rests there. New batteries come charged.
+  and a battery at home charges by `batteryChargePer10Minutes` times
+  `kPeriodScale` at each needs update while the robot rests there
+  (`activity == Resting` and `location == apartment`). New batteries come charged.
 - Tests: a robot with a charged battery out late does not fall below the
   swap line; the battery is home and charging the next morning.
 - Check: build, ctest, new fixture.
 
 ### - [ ] P8. Weapons in robberies and fights (gangs)
 
-- Module: gangs. Depends on: P4. **Changes results.** **Save change: yes**
+- Module: gangs. Depends on: P4, P6 (the baton restock). **Changes results.** **Save change: yes**
   (settings `crime.knifePercent` 150, `crime.pipePercent` 130,
   `crime.pistolPercent` 200, each 100 to 1000; counter
   `DayCounters::armedRobberies`).
-- Open: `sim/src/Gangs.cpp` (`ConsiderCrime`: the robbery at ~656 and the fight
-  at ~543), `sim/include/mechapunk/sim/Items.hpp`, the settings files.
+- Open: `sim/src/Gangs.cpp` (`ConsiderCrime`: the fight from about line 534,
+  the robbery's hurt at about 656, the robber's free hand at about 613,
+  `officerInRoom` at about 630; `PatrolArrests` at about 499), `sim/include/mechapunk/sim/Items.hpp`, the settings files.
 - Do: a gang member picks up the weapon it owns when it leaves home (it goes
-  back down at home, like a battery); a robber holding a weapon hurts by
-  `robberyDamage` times the weapon's percent and a fighter's blow by the same;
+  back down at home, like a battery; the hook above); a robber holding a
+  weapon hurts by `robberyDamage` times the weapon's percent, and a fighter's
+  blow does `crime.fightPartDamage` and `fightWear` times its weapon's
+  percent; the weapon takes one hand, so a robber needs its other hand free
+  for the loot (today's free-hand check);
   the weapon wears by `WearOf` each time; a robbery also takes one item from
   the victim's hands (a bag first) into a free hand of the robber, who owns
   it from then on. Arrests have no roll today: an officer on shift in the room
@@ -346,7 +401,10 @@ lands in `Behaviour.cpp` as written either way.
   bag ends up in the robber's hand; an officer with no baton does not stop an
   armed robber but does stop an unarmed one; a gang without weapons robs as
   today.
-- Check: build, ctest, new fixture, the 40-day run's crime numbers.
+- Check: build, ctest, new fixture, and the one long run of this task: seed 1,
+  10000 robots, 40 days, `--quiet`, in the background (or 4000 robots for
+  20 days). Write robberies, armed robberies, arrests, fights, items broken
+  and guests not served, and the same numbers from before P5, in the note.
 
 ### - [ ] P9. Round shapes and item props (rendering)
 
@@ -359,9 +417,14 @@ lands in `Behaviour.cpp` as written either way.
      (default `Box`). A unit cylinder model `assets/models/cylinder.obj`
      (16 sides, radius 0.5, height 1, base on y = 0 like the cube, with
      normals), copied by the root `CMakeLists.txt`'s asset loop
-     (`assets/models` is a new folder: check the loop copies it), loaded into
+     (`assets/models` is a new folder; the loop near `CMakeLists.txt` line 126
+     already copies it when it exists, so no CMake change), loaded into
      `assets_.cylinder`; every place that turns a `PropPart` into a draw picks
-     the mesh by `shape`.
+     the mesh by `shape`: `CityInteriors.cpp` (`ForEachPart`/`SubmitModel`,
+     view-interiors), `CityStatic.cpp` (`AddStaticModel`, view-core) and
+     `BuildingLab.cpp` (building-lab). One commit per module: rendering
+     first, then each caller. The model-file override (item 3) is its own
+     commit after them.
   2. New `PropKind`s, each 1 to 6 parts, sized to real objects: `Plate` (a
      flat cylinder 0.24 m), `PlateStack` (five), `Cup`, `Bottle` (cylinder body
      and neck), `Battery` (a box with a glowing charge strip), `Wrench`, `Welder`
@@ -385,7 +448,9 @@ lands in `Behaviour.cpp` as written either way.
 - Open: `app/SimulationHost.hpp` and `app/SimulationHost.cpp`; then
   `app/Props.hpp` (`FigureBody`), `app/Props.cpp` (`RobotFigure`),
   `app/CityViewInternal.hpp` (`FigureBodyOf`).
-- Do: `RobotFrame` gains `std::vector<sim::ItemKind> heldKinds` (hand order);
+- Do: `RobotFrame` gains `std::vector<sim::ItemKind> heldKinds` (hand order;
+  the `RobotFigure(..., Carried)` overload and the `Carried` enum go with
+  the four flags);
   `FigureBody`'s four flags become `std::array<std::optional<PropKind>, 2> inHand`
   (left, right), filled by `FigureBodyOf` from the kinds (dominant hand
   first, as `BodyLists` does); `RobotFigure` draws that prop in that hand,
@@ -399,7 +464,10 @@ lands in `Behaviour.cpp` as written either way.
   P5, P9. Save change: no.
 - Open: `app/SimulationHost.hpp` and `.cpp` (where the economy frame is filled
   every ten minutes); then `app/CityInteriors.cpp` (`SubmitInterior`, props and
-  spot items), `app/Interior.hpp` (`Spot::item`).
+  spot items), `app/Interior.hpp` (`Spot::item`). The shelves and counters
+  themselves are placed by the floor plans (`InteriorStores.cpp`,
+  `InteriorHomes.cpp`, floor-plans module): a third commit if their places
+  must change.
 - Do: the frame carries the open building's items only (by room, refreshed
   every ten minutes with the economy frame; never the whole city's). A
   venue's goods shelves and bottle shelves show as many bottles, plates or
@@ -418,9 +486,10 @@ lands in `Behaviour.cpp` as written either way.
   robot-pages. Depends on: P11. Save change: no.
 - Open (one commit's files at a time): `app/OrganizationLists.hpp`,
   `app/OrganizationLists.cpp` and `tests/OrganizationListsTests.cpp` (the
-  pattern), then `app/Inspector.cpp`, `app/Links.hpp`, `app/Links.cpp`,
-  `app/InspectorInternal.hpp`, `app/CityView.hpp` (`Selection`), then
-  `app/InspectorRobot.cpp`.
+  pattern) for **P12a**; then `app/Inspector.cpp` (`DrawRoom`), `app/Links.hpp`,
+  `app/Links.cpp`, `app/InspectorInternal.hpp`, `app/CityView.hpp`
+  (`Selection`) and `app/InspectorOrganization.cpp` for **P12b**; then
+  `app/InspectorRobot.cpp` for **P12c**.
 - Do (guide section 9): `Selection::item`; an item page (its name as Dwarf
   Fortress writes it, kind, material, quality, condition as a bar, charge or
   drinks left, count, value, owner, where it is, what is inside it, and maker
