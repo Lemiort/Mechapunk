@@ -98,6 +98,8 @@ public:
     [[nodiscard]] const BloomSettings& GetBloom() const {
         return deferredPipeline_->GetBloom();
     }
+    // The sky behind everything; off (black) until set.
+    void SetSky(const SkySettings& sky) { deferredPipeline_->SetSky(sky); }
     // What the last frame drew and culled of the opaque geometry.
     [[nodiscard]] const RenderStatistics& GetStatistics() const {
         return deferredPipeline_->GetStatistics();
@@ -119,6 +121,7 @@ private:
     std::shared_ptr<Shader> toneMapShader_;
     std::shared_ptr<Shader> bloomDownsampleShader_;
     std::shared_ptr<Shader> bloomUpsampleShader_;
+    std::shared_ptr<Shader> skyShader_;
     std::shared_ptr<Shader> particleUpdateShader_;
     std::shared_ptr<Shader> particleShader_;
     std::shared_ptr<GBuffer> gBuffer_;

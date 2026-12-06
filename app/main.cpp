@@ -82,8 +82,13 @@ public:
           city_(host_.City(), host_.Seed(), renderer_.Assets()),
           camera_(city_.Center(), city_.Extent() * 1.1F),
           rain_(renderer_.MakeRain(CityView::kUnitsPerMeter)),
-          lastFrameAt_(glfwGetTime()) {
+          lastFrameAt_(glfwGetTime()),
+          looks_(options.lookAt) {
         city_.AddLights(scene_);
+        if (!looks_.empty()) {
+            // Low, to show the sky over the whole city.
+            camera_.SetPitch(OrbitCamera::kMinPitch);
+        }
         if (options.follow != 0) {
             selection_.robot = sim::EntityId{options.follow};
             following_ = true;
@@ -123,8 +128,15 @@ public:
                 return EXIT_FAILURE;
             }
             HandleHeldInput(seconds);
+            if (!looks_.empty() && !StepLook()) {
+                break;
+            }
             if (width_ > 0 && height_ > 0) {
                 RenderFrame();
+                if (lookShot_) {
+                    lookShot_ = false;
+                    SaveLookShot();
+                }
                 if (screenshotRequested_) {
                     // Read the finished frame before it is swapped away.
                     screenshotRequested_ = false;
@@ -506,17 +518,23 @@ private:
                 camera_.FocusTarget(*position);
             }
         }
+        // The time of day and cloud the city is lit as (--look-at sets them).
+        const double dayMinute = dayMinuteOverride_.value_or(
+            std::fmod(renderTick, static_cast<double>(sim::kMinutesPerDay)));
         rain_->Update(
             frameSeconds, frame != nullptr ? frame->rain : 0, camera_.Target(),
             camera_.MakeCamera(width_, height_).GetPos(), camera_.Distance(),
-            CityView::DaylightAt(std::fmod(
-                renderTick, static_cast<double>(sim::kMinutesPerDay))));
+            CityView::DaylightAt(dayMinute));
         rain_->Submit(queue_);
+        const float overcast = overcastOverride_.value_or(rain_->Level());
         city_.SyncLights(scene_);
         city_.UpdateLights(
             scene_,
-            std::fmod(renderTick, static_cast<double>(sim::kMinutesPerDay)),
-            selection_, camera_.Target(), rain_->Level());
+            dayMinute,
+            selection_, camera_.Target(), overcast);
+        renderer_.SetSky(CityView::SkyAt(
+            dayMinute,
+            overcast));
         renderer_.Render(scene_, queue_, camera_.MakeCamera(width_, height_));
         overlay_->Render();
     }
@@ -632,6 +650,41 @@ private:
         theme::EndPanel();
     }
 
+    // Sets the lighting and camera for the current --look-at shot; false once
+    // every shot is taken.
+    bool StepLook() {
+        constexpr int kSettleFrames = 30;
+        if (lookIndex_ >= looks_.size() * 2) {
+            return false;
+        }
+        const LookAt& look = looks_[lookIndex_ / 2];
+        const bool toward = lookIndex_ % 2 == 0;
+        dayMinuteOverride_ = look.minuteOfDay;
+        overcastOverride_ = look.rain ? 1.0F : 0.0F;
+        glm::vec3 sun = CityView::TowardSun(look.minuteOfDay);
+        sun.y = 0.0F;
+        camera_.LookAlong(toward ? sun : -sun);
+        if (++lookFrames_ >= kSettleFrames) {
+            lookFrames_ = 0;
+            lookShot_ = true;
+        }
+        return true;
+    }
+
+    void SaveLookShot() {
+        const LookAt& look = looks_[lookIndex_ / 2];
+        const auto minute = static_cast<int>(look.minuteOfDay);
+        const std::filesystem::path path =
+            std::format("screenshots/look-{:02}{:02}{}-{}.png", minute / 60, minute % 60,
+                        look.rain ? "r" : "", lookIndex_ % 2 == 0 ? "toward" : "away");
+        if (auto saved = SaveScreenshot(path, width_, height_); !saved) {
+            spdlog::error("Screenshot failed: {}", saved.error());
+        } else {
+            spdlog::info("Saved {}", path.string());
+        }
+        ++lookIndex_;
+    }
+
     void TakeScreenshot() {
         auto path = TimestampedScreenshotPath("screenshots");
         if (!path) {
@@ -694,6 +747,14 @@ private:
     std::optional<std::array<std::uint32_t, 2>> trainFollowed_;
     bool trainJump_{false};
     bool screenshotRequested_{false};
+    // --look-at: the shots to take, the one being set up, and the lighting it
+    // overrides.
+    std::vector<LookAt> looks_;
+    std::size_t lookIndex_{};
+    int lookFrames_{};
+    bool lookShot_{false};
+    std::optional<double> dayMinuteOverride_;
+    std::optional<float> overcastOverride_;
     Selection selection_;
     StatisticsView statistics_;
     std::uint64_t cityVersion_{};

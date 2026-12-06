@@ -33,9 +33,11 @@ namespace {
 // pavement.
 constexpr float kNeonPower = 0.03F;
 
-constexpr vec3 kSunColor{1.0F, 0.86F, 0.7F};
-
-constexpr vec3 kDaySky{0.45F, 0.47F, 0.55F};
+// The sun light at noon is about 1.1 (the sky model's sunlight is 20).
+constexpr float kSunlightScale = 0.058F;
+// The sky model's sky is darker than the light it gives a street walled by
+// buildings that reflect it; brought up to the old fill's brightness.
+constexpr float kSkyLightScale = 1.3F;
 
 constexpr vec3 kNightSky{0.04F, 0.04F, 0.1F};
 
@@ -135,22 +137,20 @@ void CityView::SyncLights(Scene& scene) {
 void CityView::UpdateLights(Scene& scene, double minuteOfDay,
                             const Selection& selection, vec3 focus,
                             float overcast) const {
-    const float sunHeight = SunHeight(minuteOfDay);
     const float daylight = DaylightAt(minuteOfDay);
-    // Clouds hide most of the sun and gray the sky.
+    // The sun's light is what comes through the air (red and dim near the
+    // horizon) less what the clouds hide; the sky light is the drawn sky's
+    // mean color, never darker than the night sky.
     const float sun = 1.0F - (0.75F * overcast);
-    const float sky = 1.0F - (0.35F * overcast);
     const auto directional = scene.GetDirectionalLights();
     if (directional.size() >= 3) {
-        // The sun travels from east (+x) to west (-x) across the south.
-        const double phase = std::asin(std::clamp(sunHeight, -1.0F, 1.0F));
-        const bool morning = minuteOfDay < 13.0 * 60.0;
-        const auto horizontal =
-            static_cast<float>(std::cos(phase) * (morning ? 1.0 : -1.0));
-        directional[0].SetDirection(
-            -glm::normalize(vec3{horizontal, std::max(sunHeight, 0.05F), 0.35F}));
-        directional[0].SetColor(kSunColor * std::max(sunHeight, 0.0F) * 1.1F * sun);
-        directional[1].SetColor(glm::mix(kNightSky, kDaySky, daylight) * sky);
+        const SkySettings sky = SkyAt(minuteOfDay, overcast);
+        vec3 toward = sky.sun.direction;
+        toward.y = std::max(toward.y, 0.05F);
+        directional[0].SetDirection(-glm::normalize(toward));
+        directional[0].SetColor(LightThroughSky(sky, sky.sun) * kSunlightScale * sun);
+        directional[1].SetColor(glm::max(kNightSky * (1.0F - (0.35F * overcast)),
+                                         SkyLightOf(sky) * kSkyLightScale));
         // Brighter at night, when the sky no longer lights the rooms.
         directional[2].SetColor(selection.building.IsValid()
                                     ? kInspectionLight * (2.0F - daylight)

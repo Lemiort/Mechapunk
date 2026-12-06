@@ -59,7 +59,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | basics | 4k | `GameTime.hpp`, `Ids.hpp`, `Random.hpp`, `Weather.hpp`, `GameTime.cpp`, `Random.cpp`, `Weather.cpp`, `RandomTests.cpp`, `WeatherTests.cpp` |
 | runner | 14k | `World.hpp`, `main.cpp` |
 | view-core | 22k | `CityView.hpp`, `CityViewInternal.hpp`, `CityView.cpp`, `CityStatic.cpp` |
-| view-lights | 12k | `CityView.hpp`, `CityViewInternal.hpp`, `CityLights.cpp` |
+| view-lights | 14k | `CityView.hpp`, `CityViewInternal.hpp`, `CityLights.cpp`, `CitySky.cpp` |
 | view-massing | 21k | `CityView.hpp`, `CityViewInternal.hpp`, `Massing.hpp`, `Plates.hpp`, `Massing.cpp`, `CityMassing.cpp`, `MassingTests.cpp` |
 | plates | 6k | `BuildingForm.hpp`, `Plates.hpp`, `Plates.cpp`, `Massing.hpp`, `MassingTests.cpp` |
 | site-style | 10k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `City.hpp`, `SiteStyleTests.cpp` |
@@ -166,6 +166,7 @@ anonymous namespace. `docs/MODULES.md` says which files to open for a task.
 | `CityDrivers.cpp` | Metro drivers: `PlanDriver`, `DriverPlacement`, `CabOf` |
 | `CityInteriors.cpp` | The open floor: `PlanOf`, `SubmitInterior`, props, unit signs |
 | `CityLights.cpp` | `AddLights`, `UpdateLights` |
+| `CitySky.cpp` | `TowardSun`, `SkyAt`, `SkyLightOf`: the drawn sky (NEE's atmosphere model with a moon, stars, the city's glow and rain clouds), which the sun and sky lights follow |
 | `CityViewInternal.hpp` | Constants and helpers shared by the `City*.cpp` files (colours, `Accent`, sizes) |
 | `Interior.cpp` | `PlanFloor` (which plan a floor gets, from the floor's plate), `WayOut` paths through the core at its place |
 | `InteriorKit.hpp` | Sizes, walls, windows, `Frame`, spots, lamps, `Layout` (the plate and core of the floor): the pieces of every plan |

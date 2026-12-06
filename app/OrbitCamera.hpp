@@ -48,6 +48,10 @@ public:
     void SetPitch(float degrees) {
         pitch_ = std::clamp(degrees, kMinPitch, kMaxPitch);
     }
+    // Turns to look along a horizontal direction.
+    void LookAlong(glm::vec3 direction) {
+        yaw_ = glm::degrees(std::atan2(-direction.x, -direction.z));
+    }
     [[nodiscard]] float Distance() const noexcept { return distance_; }
     [[nodiscard]] glm::vec3 Target() const noexcept { return target_; }
 

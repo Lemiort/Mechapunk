@@ -16,6 +16,36 @@
 #include "mechapunk/sim/Settings.hpp"
 
 namespace mechapunk {
+namespace {
+// "HH:MM" or "HH:MMr", comma separated.
+std::optional<std::vector<LookAt>> ParseLookAt(std::string_view text) {
+    std::vector<LookAt> looks;
+    while (!text.empty()) {
+        const auto comma = text.find(',');
+        std::string_view item = text.substr(0, comma);
+        text = comma == std::string_view::npos ? std::string_view{} : text.substr(comma + 1);
+        LookAt look;
+        if (item.ends_with('r')) {
+            look.rain = true;
+            item.remove_suffix(1);
+        }
+        int hours = 0;
+        int minutes = 0;
+        if (item.size() != 5 || item[2] != ':' ||
+            std::from_chars(item.data(), item.data() + 2, hours).ec != std::errc{} ||
+            std::from_chars(item.data() + 3, item.data() + 5, minutes).ec != std::errc{} ||
+            hours < 0 || hours > 23 || minutes < 0 || minutes > 59) {
+            return std::nullopt;
+        }
+        look.minuteOfDay = (hours * 60.0) + minutes;
+        looks.push_back(look);
+    }
+    if (looks.empty()) {
+        return std::nullopt;
+    }
+    return looks;
+}
+}  // namespace
 
 std::optional<Options> ParseOptions(std::span<char*> arguments) {
     Options options;
@@ -46,10 +76,17 @@ std::optional<Options> ParseOptions(std::span<char*> arguments) {
         } else if (name == "--save" && hasValue) {
             options.savePath = arguments[++index];
         } else if (name == "--follow" && hasValue && parse(options.follow)) {
+        } else if (name == "--look-at" && hasValue) {
+            auto looks = ParseLookAt(arguments[++index]);
+            if (!looks) {
+                spdlog::error("--look-at takes times like 05:30,20:15r");
+                return std::nullopt;
+            }
+            options.lookAt = std::move(*looks);
         } else {
             spdlog::error(
                 "Usage: mechapunk [--new] [--town] [--plan-metro] [--seed N] [--robots N] "
-                "[--save FILE] [--follow ROBOT_ID]");
+                "[--save FILE] [--follow ROBOT_ID] [--look-at HH:MM[r],...]");
             return std::nullopt;
         }
     }

@@ -6,10 +6,17 @@
 #include <filesystem>
 #include <optional>
 #include <span>
+#include <vector>
 
 #include "mechapunk/sim/World.hpp"
 
 namespace mechapunk {
+
+// A time of day to light the city as, for --look-at.
+struct LookAt {
+    double minuteOfDay{};
+    bool rain{false};
+};
 
 struct Options {
     bool startNew{false};
@@ -24,6 +31,11 @@ struct Options {
     // --town: a seed town that grows (sim::TownSettings), 30 robots unless --robots says.
     bool town{true};
     bool robotsGiven{false};
+    // --look-at 05:30,12:00,20:15r: light the city as at each time (r: in
+    // rain), screenshot it toward the sun and away from it into
+    // screenshots/look-HHMM[r]-toward.png and -away.png, then quit. The
+    // simulation runs as usual; only the lighting and sky are set.
+    std::vector<LookAt> lookAt;
 };
 
 // The options, or nothing (and the usage logged) when an argument is wrong.

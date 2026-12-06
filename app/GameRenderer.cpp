@@ -159,6 +159,8 @@ GameRenderer::GameRenderer(int width, int height) {
     bloomUpsampleShader_ =
         LoadShader({{"shaders/fullscreen.vsh", ShaderType::Vertex},
                     {"shaders/bloom_upsample.fsh", ShaderType::Fragment}});
+    skyShader_ = LoadShader({{"shaders/sky.vsh", ShaderType::Vertex},
+                             {"shaders/sky.fsh", ShaderType::Fragment}});
 
     particleUpdateShader_ =
         LoadShader({{"shaders/particle_update.vsh", ShaderType::Vertex}});
@@ -186,6 +188,7 @@ GameRenderer::GameRenderer(int width, int height) {
             .toneMapShader = gsl_lite::not_null{toneMapShader_},
             .bloomDownsampleShader = gsl_lite::not_null{bloomDownsampleShader_},
             .bloomUpsampleShader = gsl_lite::not_null{bloomUpsampleShader_},
+            .skyShader = gsl_lite::not_null{skyShader_},
             .stencilMaterial = passMaterial(stencilShader_),
             .pointLightMaterial = passMaterial(pointLightShader_),
             .spotLightMaterial = passMaterial(spotLightShader_),

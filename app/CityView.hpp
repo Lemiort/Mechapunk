@@ -16,6 +16,7 @@
 
 #include <glm/ext/vector_float3.hpp>
 
+#include "Sky.hpp"
 #include "GameRenderer.hpp"
 #include "Interior.hpp"
 #include "Massing.hpp"
@@ -148,6 +149,14 @@ public:
                       float overcast) const;
     // 0 at night, 1 in full daylight, easing through dawn and dusk.
     [[nodiscard]] static float DaylightAt(double minuteOfDay);
+    // From the city toward the sun (unit length); below the horizon at night.
+    [[nodiscard]] static glm::vec3 TowardSun(double minuteOfDay);
+    // The sky drawn behind the city (NEE's atmosphere model): the sun where
+    // the sun light comes from, a moon opposite, stars, the city's glow at
+    // night and clouds in rain (`overcast`, 0 to 1).
+    [[nodiscard]] static SkySettings SkyAt(double minuteOfDay, float overcast);
+    // The sky's mean color, which the sky light takes.
+    [[nodiscard]] static glm::vec3 SkyLightOf(const SkySettings& sky);
 
     // Queues the city and robots for one frame and remembers where things
     // were drawn, for PickAt. Robots outdoors are drawn `streetFigureScale`
