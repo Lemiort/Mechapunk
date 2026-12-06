@@ -88,7 +88,7 @@ void DrawHeader(ImDrawList& draw, ImVec2 min, ImVec2 max, const char* title,
     draw.AddRectFilledMultiColor(min, ImVec2{max.x - kChamfer, bottom},
                                  Colour(kRed, 0.22F), Colour(kRed, 0.04F),
                                  Colour(kRed, 0.04F), Colour(kRed, 0.22F));
-    // The yellow block at the title's left, the title and a blinking cursor.
+    // The yellow block at the title's left, and the title.
     draw.AddRectFilled(ImVec2{min.x, min.y + 4.0F}, ImVec2{min.x + 4.0F, bottom - 4.0F},
                        Colour(kYellow));
     ImFont* font = ImGui::GetFont();
@@ -97,11 +97,6 @@ void DrawHeader(ImDrawList& draw, ImVec2 min, ImVec2 max, const char* title,
     const ImVec2 at{min.x + 14.0F, min.y + ((header - size) * 0.5F)};
     draw.AddText(font, size, at, Colour(kRed), text.c_str());
     const ImVec2 extent = font->CalcTextSizeA(size, 1.0e6F, 0.0F, text.c_str());
-    if (std::fmod(ImGui::GetTime(), 1.0) < 0.5) {
-        draw.AddRectFilled(ImVec2{at.x + extent.x + 5.0F, at.y + 3.0F},
-                           ImVec2{at.x + extent.x + 12.0F, at.y + size - 2.0F},
-                           Colour(kRed, 0.8F));
-    }
     // The tag, right-aligned before the close button.
     const std::string tag = Tag(title);
     const float tagSize = ImGui::GetFontSize() * 0.75F;
