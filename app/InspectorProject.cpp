@@ -20,6 +20,7 @@
 #include "mechapunk/sim/City.hpp"
 #include "mechapunk/sim/Construction.hpp"
 #include "mechapunk/sim/GameTime.hpp"
+#include "UiTheme.hpp"
 
 namespace mechapunk {
 
@@ -131,11 +132,11 @@ std::optional<InspectorRequest> DrawProject(
     // Progress: a site raises one floor a night, so the floors still to come
     // are exactly `daysLeft` and the whole building will be `floorsDone`
     // plus `daysLeft` floors. The bar fills as the floors go up.
-    ImGui::SeparatorText("Progress");
+    theme::Section("Progress");
     const std::uint32_t floorsTotal = project->floorsDone + project->daysLeft;
     const std::string overlay =
         std::format("{}/{}", project->floorsDone, floorsTotal);
-    ImGui::ProgressBar(static_cast<float>(project->floorsDone) /
+    theme::Bar(static_cast<float>(project->floorsDone) /
                            static_cast<float>(floorsTotal),
                        ImVec2{-1.0F, 0.0F}, overlay.c_str());
     ImGui::Text("%u floors done of %u, %u nights left",
@@ -147,12 +148,12 @@ std::optional<InspectorRequest> DrawProject(
 
     // Cost: what the site has paid for its supplies since the night it
     // started (step D5b2's `costSoFar`) and the ask every night pays.
-    ImGui::SeparatorText("Cost");
+    theme::Section("Cost");
     ImGui::Text("%s so far, %s asked a night", Credits(project->costSoFar).c_str(),
                 Credits(frame.settings.construction.siteSuppliesNight).c_str());
 
     // The shortage that started it, with the share the review reads.
-    ImGui::SeparatorText("Why it started");
+    theme::Section("Why it started");
     ImGui::TextUnformatted(ReasonOf(*project, frame.settings.construction).c_str());
 
     // The crew: every robot whose job is this site's office (ProjectLists'
@@ -161,7 +162,7 @@ std::optional<InspectorRequest> DrawProject(
     // every other list all the same.
     const std::vector<const RobotFrame*> builders =
         BuildersOf(frame, city.Rooms(), project->building);
-    ImGui::SeparatorText(
+    theme::Section(
         std::format("Builders: {}", builders.size()).c_str());
     if (builders.empty()) {
         ImGui::TextDisabled("Nobody works at the office now.");

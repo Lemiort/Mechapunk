@@ -24,6 +24,7 @@
 #include "mechapunk/sim/World.hpp"
 
 #include "SimulationHost.hpp"
+#include "UiTheme.hpp"
 
 namespace mechapunk {
 
@@ -101,7 +102,7 @@ void DrawChronicle(StatisticsView& view, const WorldFrame& frame,
             *request = *link;
         }
     };
-    ImGui::SeparatorText("Chronicle, newest first");
+    theme::Section("Chronicle, newest first");
 
     // The tab's controls, held in `view` so a filter outlives the frame it
     // was set in. A radio group picks one of the six `ChronicleGroup`s, or

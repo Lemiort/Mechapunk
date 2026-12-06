@@ -15,6 +15,7 @@
 
 #include "LineLists.hpp"
 #include "Links.hpp"
+#include "UiTheme.hpp"
 
 namespace mechapunk {
 
@@ -56,7 +57,7 @@ std::optional<InspectorRequest> DrawLine(const Selection& selection, const CityV
             follow(LineLink(other, ""));
         }
     }
-    ImGui::SeparatorText("Trains");
+    theme::Section("Trains");
     for (std::uint32_t train = 0; train < facts.trains; ++train) {
         ImGui::Text("Train %u", train + 1);
         ImGui::SameLine();
@@ -66,7 +67,7 @@ std::optional<InspectorRequest> DrawLine(const Selection& selection, const CityV
         }
         ImGui::SetItemTooltip("Move the camera to this train and ride along until you move it");
     }
-    ImGui::SeparatorText("Stations");
+    theme::Section("Stations");
     for (std::size_t index = 0; index < facts.stations.size(); ++index) {
         ImGui::Text("%zu.", index + 1);
         ImGui::SameLine();
@@ -106,7 +107,7 @@ std::optional<InspectorRequest> DrawStation(const Selection& selection, const Ci
             follow(LineLink(line, ""));
         }
     }
-    ImGui::SeparatorText("Platforms");
+    theme::Section("Platforms");
     for (const PlatformRow& row : PlatformsAt(map, selection.station)) {
         ImGui::Text("Platform %u, %.0f m up,", row.platform, row.deckMeters);
         ImGui::SameLine();

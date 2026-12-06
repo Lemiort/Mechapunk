@@ -78,7 +78,7 @@ void DrawOverview(const WorldFrame& frame, const std::vector<sim::DailyStats>& h
         employed += robot.workspace.IsValid() ? 1 : 0;
     }
     const auto population = static_cast<std::int64_t>(frame.robots.size());
-    ImGui::SeparatorText("Now");
+    theme::Section("Now");
     if (BeginFacts("now")) {
         Row("Robots", std::format("{} ({} with a job, {})", population, employed,
                                   Share(employed, population)));
@@ -94,7 +94,7 @@ void DrawOverview(const WorldFrame& frame, const std::vector<sim::DailyStats>& h
         return;
     }
     const sim::DailyStats& day = history.back();
-    ImGui::SeparatorText(std::format("End of day {}", day.day).c_str());
+    theme::Section(std::format("End of day {}", day.day).c_str());
     if (BeginFacts("yesterday")) {
         Row("Median wealth", Credits(day.medianWealth));
         Row("Wealth inequality (Gini)", PerMille(day.giniWealth));
@@ -120,14 +120,14 @@ void DrawEconomy(const std::vector<sim::DailyStats>& history) {
     }
     const sim::DailyStats& day = history.back();
     const sim::DayCounters& counted = day.counted;
-    ImGui::SeparatorText("Money");
+    theme::Section("Money");
     PlotCredits("Money in the city", history, [](const auto& d) { return d.moneySupply; });
     PlotCredits("Created that day", history, [](const auto& d) { return d.counted.created; });
     PlotCredits("Robots' credits", history, [](const auto& d) { return d.robotMoney; });
     PlotCredits("Robots' savings", history, [](const auto& d) { return d.robotSavings; });
     PlotCredits("Corporations' credits", history, [](const auto& d) { return d.corporationMoney; });
     PlotCredits("Banks' credits", history, [](const auto& d) { return d.bankMoney; });
-    ImGui::SeparatorText("Debts");
+    theme::Section("Debts");
     PlotCount("Central bank rate, 1/10000 a night", history,
               [](const auto& d) { return d.policyRate; });
     PlotCredits("Interest paid on savings", history,
@@ -135,7 +135,7 @@ void DrawEconomy(const std::vector<sim::DailyStats>& history) {
     PlotCredits("Robots owe", history, [](const auto& d) { return d.robotDebt; });
     PlotCredits("Corporations owe", history, [](const auto& d) { return d.corporationDebt; });
     PlotCredits("Banks owe the central bank", history, [](const auto& d) { return d.bankDebt; });
-    ImGui::SeparatorText(std::format("Flows on day {}", day.day).c_str());
+    theme::Section(std::format("Flows on day {}", day.day).c_str());
     if (BeginFacts("flows")) {
         Row("Wages", std::format("{} at {}% of base pay", Credits(counted.wages), day.averagePayPercent));
         Row("Venue sales", Credits(counted.venueSales));
@@ -149,7 +149,7 @@ void DrawEconomy(const std::vector<sim::DailyStats>& history) {
         Row("Written off", Credits(counted.writtenOff));
         ImGui::EndTable();
     }
-    ImGui::SeparatorText("City Hall");
+    theme::Section("City Hall");
     if (BeginFacts("city")) {
         Row("Wage / property / profit tax",
             std::format("{} / {} / {}", Credits(counted.wageTax), Credits(counted.propertyTax),
@@ -176,7 +176,7 @@ void DrawEconomy(const std::vector<sim::DailyStats>& history) {
     PlotCount("Venues open", history, [](const auto& d) { return d.openVenues; });
     PlotCount("Empty units", history, [](const auto& d) { return d.emptyUnits; });
     PlotCount("Price index (per mille)", history, [](const auto& d) { return d.priceIndex; });
-    ImGui::SeparatorText("Wealth");
+    theme::Section("Wealth");
     if (BeginFacts("wealth")) {
         Row("Credits: median / mean", std::format("{} / {}", Credits(day.medianCredits), Credits(day.meanCredits)));
         Row("Wealth: median / mean", std::format("{} / {}", Credits(day.medianWealth), Credits(day.meanWealth)));
@@ -199,7 +199,7 @@ void DrawSociety(const std::vector<sim::DailyStats>& history) {
     }
     const sim::DailyStats& day = history.back();
     const sim::DayCounters& counted = day.counted;
-    ImGui::SeparatorText("People");
+    theme::Section("People");
     if (BeginFacts("people")) {
         Row("Robots", std::format("{} ({} arrived, {} scrapped that day)", day.population,
                                   counted.arrivals, counted.scrapped));
@@ -215,12 +215,12 @@ void DrawSociety(const std::vector<sim::DailyStats>& history) {
     }
     PlotCount("Robots", history, [](const auto& d) { return d.population; });
     PlotCount("Out of work", history, [](const auto& d) { return d.unemployed; });
-    ImGui::SeparatorText("Wellbeing");
+    theme::Section("Wellbeing");
     PlotCount("Average charge", history, [](const auto& d) { return d.averageCharge; });
     PlotCount("Average condition", history, [](const auto& d) { return d.averageCondition; });
     PlotCount("Average social", history, [](const auto& d) { return d.averageSocial; });
     PlotCount("Average fun", history, [](const auto& d) { return d.averageFun; });
-    ImGui::SeparatorText("Relationships");
+    theme::Section("Relationships");
     if (BeginFacts("relationships")) {
         Row("With a friend / a close friend / a rival",
             std::format("{} / {} / {}", day.withFriend, day.withCloseFriend, day.withRival));
@@ -232,7 +232,7 @@ void DrawSociety(const std::vector<sim::DailyStats>& history) {
     }
     PlotCount("With a friend", history, [](const auto& d) { return d.withFriend; });
     PlotCount("With a rival", history, [](const auto& d) { return d.withRival; });
-    ImGui::SeparatorText("Getting about");
+    theme::Section("Getting about");
     if (BeginFacts("travel")) {
         Row("Walks / by metro", std::format("{} / {}", counted.walks, counted.metroRides));
         Row("Venue visits", std::format("{}", counted.visits));
@@ -243,7 +243,7 @@ void DrawSociety(const std::vector<sim::DailyStats>& history) {
     PlotCount("Metro rides", history, [](const auto& d) { return d.counted.metroRides; });
     PlotCount("Venue visits", history, [](const auto& d) { return d.counted.visits; });
     // What happens to bodies (task L, step L16).
-    ImGui::SeparatorText("Bodies");
+    theme::Section("Bodies");
     if (BeginFacts("bodies")) {
         Row("Injuries", std::format("{}", counted.injuries));
         Row("Hands or legs lost", std::format("{}", counted.partsLost));
@@ -288,7 +288,7 @@ void DrawProperty(const std::vector<sim::DailyStats>& history, const WorldFrame&
     PlotCount("In two-bedroom flats", history, [](const auto& d) { return d.residentsByClass[3]; });
     PlotCount("In penthouses", history, [](const auto& d) { return d.residentsByClass[4]; });
     PlotCount("Sharing a home", history, [](const auto& d) { return d.sharing; });
-    ImGui::SeparatorText("Rents asked");
+    theme::Section("Rents asked");
     PlotCredits("Dorm room", history, [](const auto& d) { return d.averageRent[0]; });
     PlotCredits("Studio", history, [](const auto& d) { return d.averageRent[1]; });
     PlotCredits("One-bedroom flat", history, [](const auto& d) { return d.averageRent[2]; });
@@ -302,7 +302,7 @@ void DrawProperty(const std::vector<sim::DailyStats>& history, const WorldFrame&
     // Buildings by style, habitats and workplaces apart, counted from the
     // city the view holds: the style is saved with each building, so there is
     // no counter of its own (task I, step I7).
-    ImGui::SeparatorText("Buildings by style (sites going up left out)");
+    theme::Section("Buildings by style (sites going up left out)");
     constexpr std::size_t kStyles = static_cast<std::size_t>(sim::BuildingStyle::Tower) + 1;
     std::array<std::array<std::uint32_t, 2>, kStyles> byStyle{};
     for (const sim::Building& building : city.City().buildings) {
@@ -403,7 +403,7 @@ void DrawCentralBank(const WorldFrame& frame, const std::vector<sim::DailyStats>
     }
     PlotCredits("Created per day", history, [](const auto& d) { return d.counted.created; });
     PlotCredits("Destroyed per day", history, [](const auto& d) { return d.counted.destroyed; });
-    ImGui::SeparatorText("Log, newest first");
+    theme::Section("Log, newest first");
     constexpr ImGuiTableFlags kFlags =
         ImGuiTableFlags_RowBg | ImGuiTableFlags_ScrollY | ImGuiTableFlags_BordersInnerV;
     if (ImGui::BeginTable("emissions", 4, kFlags, ImVec2{0.0F, 260.0F})) {
@@ -451,7 +451,7 @@ void DrawCrime(const std::vector<sim::DailyStats>& history, const WorldFrame& fr
     const sim::DailyStats& day = history.back();
     const sim::DayCounters& counted = day.counted;
 
-    ImGui::SeparatorText("Crime");
+    theme::Section("Crime");
     if (BeginFacts("crime")) {
         Row("Robberies", std::format("{} ({} cr)", counted.robberies, Credits(counted.robbedCredits)));
         Row("Arrests", std::format("{}", counted.arrests));
@@ -466,7 +466,7 @@ void DrawCrime(const std::vector<sim::DailyStats>& history, const WorldFrame& fr
     PlotCount("Arrests", history, [](const auto& d) { return d.counted.arrests; });
     PlotCount("Gang fights", history, [](const auto& d) { return d.counted.fights; });
 
-    ImGui::SeparatorText("Gangs");
+    theme::Section("Gangs");
     if (frame.gangs == nullptr || frame.gangs->empty()) {
         ImGui::TextDisabled("No gangs yet.");
     } else {
@@ -567,7 +567,7 @@ std::optional<InspectorRequest> DrawStatistics(StatisticsView& view, const World
     // Beside the City panel, leaving the right side to the inspector.
     ImGui::SetNextWindowPos(ImVec2{360.0F, 10.0F}, ImGuiCond_FirstUseEver);
     ImGui::SetNextWindowSize(ImVec2{760.0F, 720.0F}, ImGuiCond_FirstUseEver);
-    if (ImGui::Begin("Statistics", &view.open)) {
+    if (theme::BeginPanel("Statistics", &view.open)) {
         static const std::vector<sim::DailyStats> kNone;
         const std::vector<sim::DailyStats>& history =
             frame.economy->history != nullptr ? *frame.economy->history : kNone;
@@ -611,7 +611,7 @@ std::optional<InspectorRequest> DrawStatistics(StatisticsView& view, const World
             ImGui::EndTabBar();
         }
     }
-    ImGui::End();
+    theme::EndPanel();
     return request;
 }
 

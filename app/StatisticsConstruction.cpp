@@ -21,6 +21,7 @@
 #include "mechapunk/sim/City.hpp"
 #include "mechapunk/sim/Construction.hpp"
 #include "mechapunk/sim/Economy.hpp"
+#include "UiTheme.hpp"
 
 namespace mechapunk {
 
@@ -44,7 +45,7 @@ const char* KindOf(const sim::Building& building) {
 void DrawConstruction(const std::vector<sim::DailyStats>& history,
                       const WorldFrame& frame, const CityView& city,
                       std::optional<InspectorRequest>* request) {
-    ImGui::SeparatorText("Construction");
+    theme::Section("Construction");
     // By day: the sites the review started and ended that day - the review
     // runs after the books roll over, so a site counts into the day it ran
     // into, as Construction.cpp's comment records - and the builders at the

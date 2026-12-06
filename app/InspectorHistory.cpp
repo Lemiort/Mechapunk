@@ -20,6 +20,7 @@
 #include "mechapunk/sim/World.hpp"
 
 #include "SimulationHost.hpp"
+#include "UiTheme.hpp"
 
 namespace mechapunk {
 
@@ -50,7 +51,7 @@ void DrawRobotHistory(const RobotFrame& robot, const WorldFrame& frame,
         }
     };
     const auto about = EntriesAboutRobot(frame, robot.id);
-    ImGui::SeparatorText("History");
+    theme::Section("History");
     if (about.empty()) {
         ImGui::TextDisabled("Nothing recorded about this robot yet.");
         return;

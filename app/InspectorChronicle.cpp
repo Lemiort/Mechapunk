@@ -24,6 +24,7 @@
 #include "mechapunk/sim/World.hpp"
 
 #include "SimulationHost.hpp"
+#include "UiTheme.hpp"
 
 namespace mechapunk {
 
@@ -109,7 +110,7 @@ void DrawRoomChronicle(const WorldFrame& frame, const CityView& city,
                        sim::EntityId room,
                        std::optional<InspectorRequest>* request) {
     const auto rows = EntriesAboutRoom(frame, room);
-    ImGui::SeparatorText("What happened here");
+    theme::Section("What happened here");
     if (rows.empty()) {
         ImGui::TextDisabled("Nothing recorded about this room yet.");
         return;
@@ -125,7 +126,7 @@ void DrawBuildingChronicle(const WorldFrame& frame, const CityView& city,
                            sim::EntityId building,
                            std::optional<InspectorRequest>* request) {
     const auto rows = EntriesAboutBuilding(frame, building);
-    ImGui::SeparatorText("What happened here");
+    theme::Section("What happened here");
     if (rows.empty()) {
         ImGui::TextDisabled("Nothing recorded about this building yet.");
         return;
@@ -145,7 +146,7 @@ void DrawOrganizationHistory(const WorldFrame& frame, const CityView& city,
                              sim::EntityId organization,
                              std::optional<InspectorRequest>* request) {
     const auto rows = EntriesAboutOrganization(frame, organization);
-    ImGui::SeparatorText("History");
+    theme::Section("History");
     ImGui::TextDisabled(
         "What happened in a room it owns, to a robot that works for it, or money "
         "moved for its account.");

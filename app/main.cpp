@@ -525,7 +525,7 @@ private:
         constexpr float kMargin = 10.0F;
         ImGui::SetNextWindowPos(ImVec2{kMargin, kMargin},
                                 ImGuiCond_FirstUseEver);
-        if (ImGui::Begin("City", nullptr, ImGuiWindowFlags_AlwaysAutoResize)) {
+        if (theme::BeginPanel("City", nullptr, ImGuiWindowFlags_AlwaysAutoResize)) {
             const auto tick = static_cast<sim::Tick>(std::floor(renderTick));
             ImGui::TextUnformatted(sim::FormatTime(tick).c_str());
             if (frame != nullptr && frame->rain > 0) {
@@ -629,7 +629,7 @@ private:
                 ImGui::Text("Draw calls: %zu", statistics.drawCalls);
             }
         }
-        ImGui::End();
+        theme::EndPanel();
     }
 
     void TakeScreenshot() {

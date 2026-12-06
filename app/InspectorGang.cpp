@@ -146,7 +146,7 @@ std::optional<InspectorRequest> DrawGangPage(
                 ++friends;
             }
         }
-        ImGui::SeparatorText(
+        theme::Section(
             std::format("Relations: {} rivals, {} friendly", rivals, friends)
                 .c_str());
         if (ImGui::BeginTable("relations", 2, kListFlags,
@@ -191,7 +191,7 @@ std::optional<InspectorRequest> DrawGangPage(
         }
         if (member->arrests > 0) ++arrestedBefore;
     }
-    ImGui::SeparatorText(
+    theme::Section(
         std::format("Members: {}, {} out of work, {} in debt, {} arrested before",
                     members.size(), outOfWork, inDebt, arrestedBefore)
             .c_str());
@@ -244,7 +244,7 @@ std::optional<InspectorRequest> DrawGangPage(
 
     // Recent crimes from the members' memories, newest first.
     const std::vector<GangCrime> crimes = GangCrimes(frame, selection.gang);
-    ImGui::SeparatorText(
+    theme::Section(
         std::format("Recent crimes: {}", crimes.size()).c_str());
     if (!crimes.empty() && ImGui::BeginTable("crimes", 4, kListFlags, ListSize(crimes.size()))) {
         ImGui::TableSetupScrollFreeze(0, 1);
@@ -285,7 +285,7 @@ std::optional<InspectorRequest> DrawGangPage(
     // Rival gangs' robots standing in the turf building now.
     const std::vector<const RobotFrame*> intruders =
         RivalsInTurf(frame, selection.gang);
-    ImGui::SeparatorText(
+    theme::Section(
         std::format("Rivals in its turf: {}", intruders.size()).c_str());
     if (!intruders.empty() &&
         ImGui::BeginTable("intruders", 2, kListFlags, ListSize(intruders.size()))) {

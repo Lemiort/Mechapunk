@@ -57,7 +57,7 @@ void NeedBar(const char* name, std::int32_t value) {
         ImGui::PushStyleColor(ImGuiCol_PlotHistogram, kLowBar);
     }
     const std::string text = std::to_string(value);
-    ImGui::ProgressBar(static_cast<float>(value) /
+    theme::Bar(static_cast<float>(value) /
                            static_cast<float>(sim::Needs::kMax),
                        ImVec2{-1.0F, 0.0F}, text.c_str());
     if (low) {
@@ -124,7 +124,7 @@ std::optional<InspectorRequest> DrawBonds(const RobotSocial& social,
         ImGui::PushStyleColor(ImGuiCol_PlotHistogram,
                               bond->affinity < 0 ? kRivalBar : kFriendBar);
         const std::string value = std::to_string(bond->affinity);
-        ImGui::ProgressBar(static_cast<float>(std::abs(bond->affinity)) /
+        theme::Bar(static_cast<float>(std::abs(bond->affinity)) /
                                static_cast<float>(sim::Bond::kMaxAffinity),
                            ImVec2{-1.0F, 0.0F}, value.c_str());
         ImGui::PopStyleColor();
@@ -206,7 +206,7 @@ void DrawWear(const RobotFrame& robot) {
         ImGui::PushStyleColor(ImGuiCol_PlotHistogram, kLowBar);
     }
     const std::string text = std::format("{}, {} days old", robot.wear, robot.age);
-    ImGui::ProgressBar(static_cast<float>(robot.wear) /
+    theme::Bar(static_cast<float>(robot.wear) /
                            static_cast<float>(sim::kMaxWear),
                        ImVec2{-1.0F, 0.0F}, text.c_str());
     if (failing) {
@@ -222,7 +222,7 @@ void DrawWear(const RobotFrame& robot) {
 // they hold), and what the body means for the robot (task L, step L15). The
 // rows and the sentences come from BodyLists.
 void DrawBody(const RobotFrame& robot, const sim::BodySettings& settings) {
-    ImGui::SeparatorText("Body");
+    theme::Section("Body");
     for (const BodyRow& row : BodyRows(robot)) {
         ImGui::TextUnformatted(row.part.c_str());
         ImGui::SameLine(kNeedLabelWidth);
@@ -234,7 +234,7 @@ void DrawBody(const RobotFrame& robot, const sim::BodySettings& settings) {
         if (!row.held.empty()) {
             text += ", holds " + row.held;
         }
-        ImGui::ProgressBar(row.lost ? 0.0F
+        theme::Bar(row.lost ? 0.0F
                                     : static_cast<float>(row.condition) /
                                           static_cast<float>(sim::kWholePart),
                            ImVec2{-1.0F, 0.0F}, text.c_str());
@@ -254,7 +254,7 @@ void DrawPerformance(const RobotFrame& robot, const sim::SimSettings& settings) 
         const float risk = static_cast<float>(-robot.performance) /
                            static_cast<float>(-settings.careers.firingPerformance);
         ImGui::PushStyleColor(ImGuiCol_PlotHistogram, kLowBar);
-        ImGui::ProgressBar(risk, ImVec2{-1.0F, 0.0F},
+        theme::Bar(risk, ImVec2{-1.0F, 0.0F},
                            std::format("doing poorly ({})", robot.performance).c_str());
         ImGui::PopStyleColor();
         ImGui::SetItemTooltip("Fired at %d", settings.careers.firingPerformance);
@@ -265,7 +265,7 @@ void DrawPerformance(const RobotFrame& robot, const sim::SimSettings& settings) 
         return;
     }
     const std::int32_t target = sim::PromotionTarget(robot.jobLevel);
-    ImGui::ProgressBar(static_cast<float>(robot.performance) /
+    theme::Bar(static_cast<float>(robot.performance) /
                            static_cast<float>(target),
                        ImVec2{-1.0F, 0.0F},
                        std::format("{} / {} to promotion", robot.performance, target)
@@ -494,7 +494,7 @@ std::optional<InspectorRequest> DrawRobot(const RobotFrame& robot,
         }
     }
 
-    ImGui::SeparatorText("Needs");
+    theme::Section("Needs");
     NeedBar("Charge", robot.needs.charge);
     NeedBar("Condition", robot.needs.condition);
     NeedBar("Social", robot.needs.social);
@@ -568,7 +568,7 @@ std::optional<InspectorRequest> DrawRobot(const RobotFrame& robot,
             }
         }
         if (gang) {
-            ImGui::SeparatorText("Gang");
+            theme::Section("Gang");
             follow(GangLink(frame, gang->id, ""));
         }
     }
@@ -578,7 +578,7 @@ std::optional<InspectorRequest> DrawRobot(const RobotFrame& robot,
     }
 
     if (const RobotInfo* info = SimulationHost::FindRobotInfo(frame, robot.id)) {
-        ImGui::SeparatorText("Home and work");
+        theme::Section("Home and work");
         follow(RoomLink(city, robot.apartment, "Home: "));
         if (const auto home = city.Rooms().Find(robot.apartment)) {
             ImGui::TextDisabled("%u cr a night", home->room->rent);
@@ -629,11 +629,11 @@ std::optional<InspectorRequest> DrawRobot(const RobotFrame& robot,
     }
 
     if (const RobotSocial* social = SimulationHost::FindSocial(frame, robot.id)) {
-        ImGui::SeparatorText("Relationships");
+        theme::Section("Relationships");
         if (auto link = DrawBonds(*social, frame, city, host)) {
             result = link;
         }
-        ImGui::SeparatorText("Memories");
+        theme::Section("Memories");
         follow(DrawMemories(*social, frame, city));
     }
 
@@ -642,7 +642,7 @@ std::optional<InspectorRequest> DrawRobot(const RobotFrame& robot,
     // InspectorHistory.cpp, as this file is near its token budget.
     DrawRobotHistory(robot, frame, city, &result);
 
-    ImGui::SeparatorText("Recent");
+    theme::Section("Recent");
     const float recentHeight =
         std::max(ImGui::GetContentRegionAvail().y, kMinRecentHeight);
     if (ImGui::BeginChild("recent", ImVec2{0.0F, recentHeight},

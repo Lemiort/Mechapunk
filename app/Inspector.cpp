@@ -98,7 +98,7 @@ std::optional<InspectorRequest> DrawRoom(const Selection& selection,
     const std::size_t count =
         inside != occupants.end() ? inside->second.size() : 0;
     const std::string occupancy = std::format("{} of {}", count, room.capacity);
-    ImGui::ProgressBar(static_cast<float>(count) /
+    theme::Bar(static_cast<float>(count) /
                            static_cast<float>(std::max(room.capacity, 1U)),
                        ImVec2{-1.0F, 0.0F}, occupancy.c_str());
 
@@ -320,7 +320,7 @@ std::optional<InspectorRequest> DrawInspector(const Selection& selection,
 
     bool open = true;
     std::optional<InspectorRequest> result;
-    if (ImGui::Begin("Inspector", &open)) {
+    if (theme::BeginPanel("Inspector", &open)) {
         if ((selection.robot.IsValid() || selection.room.IsValid()) &&
             selection.building.IsValid()) {
             if (ImGui::SmallButton("< Back to floor")) {
@@ -355,7 +355,7 @@ std::optional<InspectorRequest> DrawInspector(const Selection& selection,
             result = clicked;
         }
     }
-    ImGui::End();
+    theme::EndPanel();
     if (!open) {
         return InspectorRequest{};
     }

@@ -18,6 +18,7 @@
 
 #include "mechapunk/sim/City.hpp"
 #include "mechapunk/sim/Economy.hpp"
+#include "UiTheme.hpp"
 
 namespace mechapunk {
 
@@ -108,7 +109,7 @@ void DrawTransport(const std::vector<sim::DailyStats>& history, const WorldFrame
          [](double value) { return Credits(static_cast<std::int64_t>(value)); });
 
     constexpr ImGuiTableFlags kFlags = ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerV;
-    ImGui::SeparatorText("Lines");
+    theme::Section("Lines");
     if (ImGui::BeginTable("lines", 5, kFlags)) {
         for (const char* column : {"Line", "Stations", "Trains", "Every", "Round trip"}) {
             ImGui::TableSetupColumn(column);
@@ -132,7 +133,7 @@ void DrawTransport(const std::vector<sim::DailyStats>& history, const WorldFrame
         }
         ImGui::EndTable();
     }
-    ImGui::SeparatorText("Stations: riders now");
+    theme::Section("Stations: riders now");
     if (ImGui::BeginTable("stations", 4, kFlags | ImGuiTableFlags_ScrollY, ImVec2{0.0F, -FLT_MIN})) {
         ImGui::TableSetupScrollFreeze(0, 1);
         for (const char* column : {"Station", "Lines", "Setting out", "Heading there"}) {

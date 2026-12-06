@@ -21,6 +21,7 @@
 #include "mechapunk/sim/Economy.hpp"
 #include "mechapunk/sim/GameTime.hpp"
 #include "mechapunk/sim/Venues.hpp"
+#include "UiTheme.hpp"
 
 namespace mechapunk {
 
@@ -134,7 +135,7 @@ std::optional<InspectorRequest> DrawOrganization(const Selection& selection,
     }
 
     // Owners and their shares.
-    ImGui::SeparatorText("Owners");
+    theme::Section("Owners");
     std::uint64_t shares = 0;
     for (const sim::Share& share : organization.owners) {
         shares += share.shares;
@@ -164,7 +165,7 @@ std::optional<InspectorRequest> DrawOrganization(const Selection& selection,
     for (const OwnedRoom& room : property) {
         byBuilding[room.building.value].push_back(&room);
     }
-    ImGui::SeparatorText(std::format("Property: {} rooms in {} buildings", property.size(),
+    theme::Section(std::format("Property: {} rooms in {} buildings", property.size(),
                                      byBuilding.size())
                              .c_str());
     for (const auto& [building, rooms] : byBuilding) {
@@ -216,7 +217,7 @@ std::optional<InspectorRequest> DrawOrganization(const Selection& selection,
     // Sites this organization is raising now: the buildings going up whose
     // owner it is, in the saved order (ProjectLists' `ProjectsOf`).
     const std::vector<const sim::Project*> sites = ProjectsOf(frame, organization.id);
-    ImGui::SeparatorText(
+    theme::Section(
         std::format("Building now: {}", sites.size()).c_str());
     if (sites.empty()) {
         ImGui::TextDisabled("Raises no building now.");
@@ -251,7 +252,7 @@ std::optional<InspectorRequest> DrawOrganization(const Selection& selection,
 
     // Everyone whose job room it owns.
     const std::vector<const RobotFrame*> workers = WorkersOf(frame, organization.id);
-    ImGui::SeparatorText(std::format("Workers: {}", workers.size()).c_str());
+    theme::Section(std::format("Workers: {}", workers.size()).c_str());
     if (workers.empty()) {
         ImGui::TextDisabled("Nobody works for it.");
     } else if (ImGui::BeginTable("workers", 5, kListFlags, ListSize(workers.size()))) {
@@ -298,7 +299,7 @@ std::optional<InspectorRequest> DrawOrganization(const Selection& selection,
         for (const sim::Loan* loan : loans) {
             lent += loan->owed;
         }
-        ImGui::SeparatorText(
+        theme::Section(
             std::format("Loans: {}, {} owed to it", loans.size(), Credits(lent)).c_str());
         if (!loans.empty() && ImGui::BeginTable("loans", 3, kListFlags, ListSize(loans.size()))) {
             ImGui::TableSetupScrollFreeze(0, 1);
@@ -330,7 +331,7 @@ std::optional<InspectorRequest> DrawOrganization(const Selection& selection,
                 saved += robot.savings;
             }
         }
-        ImGui::SeparatorText("Savings");
+        theme::Section("Savings");
         ImGui::Text("%u robots save %s here", savers, Credits(saved).c_str());
     }
 
