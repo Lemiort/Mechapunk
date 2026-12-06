@@ -30,6 +30,7 @@ add_library(mechapunk_layout STATIC
     app/InteriorStores.cpp
     app/InteriorWorkplaces.cpp
     app/InteriorShell.cpp
+    app/BuildingKit.cpp
     app/Massing.cpp
     app/Plates.cpp
     app/OrganizationLists.cpp
@@ -78,6 +79,15 @@ add_executable(mechapunk
 )
 target_link_libraries(mechapunk PRIVATE mechapunk_layout nee::nee mechapunk::sim)
 
+# The building lab: one building of the building kit, every parameter of its
+# generation in the UI.
+add_executable(mechapunk-buildings
+    app/BuildingLab.cpp
+    app/GameRenderer.cpp
+    app/Rain.cpp
+    app/UiTheme.cpp)
+target_link_libraries(mechapunk-buildings PRIVATE mechapunk_layout nee::nee mechapunk::sim)
+
 # While the engine is the editable checkout in external/NEE, rebuild it
 # before the game, so engine edits reach the game in one build.
 set(NEE_EDITABLE_BUILD "${CMAKE_CURRENT_SOURCE_DIR}/external/NEE/build/Release")
@@ -95,6 +105,7 @@ if(EXISTS "${NEE_EDITABLE_BUILD}/CMakeCache.txt")
         COMMENT "Building the NEE engine checkout"
         USES_TERMINAL)
     add_dependencies(mechapunk nee_engine)
+    add_dependencies(mechapunk-buildings nee_engine)
 endif()
 
 # Engine assets come from the package's resource directory: the checkout's

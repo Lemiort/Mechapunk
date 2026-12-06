@@ -67,6 +67,7 @@ add_executable(
     LineListsTests.cpp
     LayoutTests.cpp
     LayoutStyleTests.cpp
+    BuildingKitTests.cpp
     MassingTests.cpp
     OrganizationListsTests.cpp
     ProjectListsTests.cpp

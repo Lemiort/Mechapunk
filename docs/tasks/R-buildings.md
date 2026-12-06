@@ -132,3 +132,14 @@ open floor's slab by its plate, nothing above. City view draws no interiors.
   plates, floor-shell). Left: look at every style in the game, outside and
   opened, by day and night, and both facings (turned buildings). Nothing of
   R2 to R4 has been seen on screen yet.
+
+## After R: what the user asked for (2026-12-06)
+- Remove the Stacked and Staggered styles: the user does not like them.
+  Saved state changes, so bump the save version and replace the fixture
+  (guide, rule 3). Not started.
+- Exteriors as elemental blocks, not boxes with windows stuck on them:
+  slabs, piers, sills and lintels, recessed opaque glass with mullions,
+  fins, parapets. Tried out first in the building lab
+  (`mechapunk-buildings`, `app/BuildingKit.cpp`); the game does not use it
+  yet. The cutaway draws the floors below the open one with the same pieces,
+  not lit wall boxes.
