@@ -1,7 +1,7 @@
 {
    "format": "mechapunk-save",
-   "version": 64,
-   "gameVersion": "0.64.0",
+   "version": 65,
+   "gameVersion": "0.65.0",
    "world": {
       "tick": 28370,
       "seed": 33,
@@ -23957,6 +23957,17 @@
             "surgeryMinutes": 240,
             "surgeryWearRemoved": 500,
             "bodyUrge": 300
+         },
+         "items": {
+            "cupsPerSeat": 1,
+            "bottlesPerSeat": 2,
+            "drinksPerBottle": 5,
+            "platesPerSeat": 1,
+            "mealsPerSeat": 3,
+            "shopGoods": 20,
+            "homePlates": 2,
+            "homeCups": 2,
+            "fineEvery": 10
          }
       },
       "economy": {

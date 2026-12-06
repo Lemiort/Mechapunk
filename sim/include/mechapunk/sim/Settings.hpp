@@ -792,6 +792,38 @@ struct BodySettings {
     bool operator==(const BodySettings&) const = default;
 };
 
+// What a venue stocks and what a home owns (task P, step P2). These are the
+// targets of the nightly restock: a venue stocks up to its target times the
+// share of today's supplies its owner could pay, a home its plates and cups
+// per sleeper. Nothing reads them before step P2b stocks a new city and the
+// steps after it let the stock run out.
+struct ItemSettings {
+    // Cups and bottles a bar stocks per seat; one opened bottle pours
+    // `drinksPerBottle` drinks before the next is opened.
+    std::int64_t cupsPerSeat{1};
+    std::int64_t bottlesPerSeat{2};
+    std::int64_t drinksPerBottle{5};
+
+    // Plates and meals a diner or noodle bar stocks per seat.
+    std::int64_t platesPerSeat{1};
+    std::int64_t mealsPerSeat{3};
+
+    // Of each kind a shop stocks (snacks, coolant, batteries, plates and
+    // cups), scaled by its capacity.
+    std::int64_t shopGoods{20};
+
+    // Plates and cups per sleeper of an apartment, owned by the apartment's
+    // owner.
+    std::int64_t homePlates{2};
+    std::int64_t homeCups{2};
+
+    // Every `fineEvery`-th item, counted by its id, is stocked fine instead
+    // of plain.
+    std::int64_t fineEvery{10};
+
+    bool operator==(const ItemSettings&) const = default;
+};
+
 struct SimSettings {
     CrimeSettings crime;
     ConstructionSettings construction;
@@ -805,6 +837,7 @@ struct SimSettings {
     MetroSettings metro;
     NavSettings nav;
     BodySettings body;
+    ItemSettings items;
 
     bool operator==(const SimSettings&) const = default;
 };

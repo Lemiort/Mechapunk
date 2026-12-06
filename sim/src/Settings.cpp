@@ -249,6 +249,15 @@ const std::array kEntries{
     MECHAPUNK_SETTING(venues, minWorkspaceStaff, 0, 1000),
     MECHAPUNK_SETTING(venues, maxWorkspaceStaff, 0, 1000),
     MECHAPUNK_SETTING(behaviour, clinicWearRepair, 0, 1000),
+    MECHAPUNK_SETTING(items, cupsPerSeat, 0, 100),
+    MECHAPUNK_SETTING(items, bottlesPerSeat, 0, 100),
+    MECHAPUNK_SETTING(items, platesPerSeat, 0, 100),
+    MECHAPUNK_SETTING(items, mealsPerSeat, 0, 100),
+    MECHAPUNK_SETTING(items, shopGoods, 0, 100),
+    MECHAPUNK_SETTING(items, homePlates, 0, 100),
+    MECHAPUNK_SETTING(items, homeCups, 0, 100),
+    MECHAPUNK_SETTING(items, drinksPerBottle, 1, 100),
+    MECHAPUNK_SETTING(items, fineEvery, 1, 100),
 };
 
 #undef MECHAPUNK_SETTING

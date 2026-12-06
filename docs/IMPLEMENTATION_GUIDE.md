@@ -4,7 +4,7 @@ How to continue the game without earlier conversations. Written for models
 with a small context (about 57k tokens): everything is split so one step of
 one task needs only this guide, one task file and one module.
 
-State as of 2026-12-06: save version 64, game version 0.64.0, 361 tests
+State as of 2026-12-06: save version 65, game version 0.65.0, 366 tests
 passing (`sim_tests`, `layout_tests` and `ContextBudget`; ctest counts them
 individually, the slowest is a settings sweep of about a minute).
 
@@ -128,9 +128,9 @@ python scripts/context_budget.py                                                
 
 1. **Determinism.** The same `WorldState` and the same `SimSettings` give the
    same future on every machine. Settings (`sim/include/mechapunk/sim/Settings.hpp`)
-   are the knobs of the simulation (228 of them: crime, construction,
+   are the knobs of the simulation (237 of them: crime, construction,
    behaviour, careers, the city's layout, money, population, social life,
-   venues; defaults = the game's values; `mechapunk-sim --list-settings`) - passed with the seed to
+   venues, items' stock; defaults = the game's values; `mechapunk-sim --list-settings`) - passed with the seed to
    `World::Generate` (`WorldParams::settings`) or to `World::FromState`, set
    in a test with `ApplySetting` or `World::SetSettings`, and on the command
    line with `mechapunk-sim --set crime.robberyPercent=100`. They are **saved**

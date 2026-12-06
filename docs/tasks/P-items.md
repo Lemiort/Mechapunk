@@ -129,7 +129,7 @@ The world module is at 23.5k: step P0 makes room.
 
 Order: P0, P1, P2, P3, P4, P5, P6, P7, P8, P9, P10, P11, P12, P13. P9 to
 P11 (meshes and drawing) may run beside P5 to P8, which are simulation only,
-once P4 is done. P2 and P4 are cut in two (P2a/P2b, P4a/P4b/P4c), P9 and
+once P4 is done. P2 and P4 are cut smaller (P2a/P2b/P2c, P4a/P4b/P4c), P9 and
 P12 into one commit per module.
 
 ## Steps
@@ -196,58 +196,92 @@ P12 into one commit per module.
 - Check: build, ctest, `ContextBudget` (module `items`: `Items.hpp`, `Items.cpp`,
   `ItemTests.cpp`, `Ids.hpp`).
 
-### - [ ] P2. The city's items are saved and a new city is stocked (saves, items)
+### - [x] P2a. The `items` settings group (settings)
 
-Do it as two commits, each with its own save version and fixture:
-**P2a** (items, settings): the `items` settings group (saved, so a version
-bump) and `StockCity` with its tests, called by nothing yet. **P2b** (saves):
-`WorldState::items`, `StockCity` called by generation and `AddNewcomer`,
-the save-size check.
+- Done 2026-12-06 (save version 65, game 0.65.0). `ItemSettings` in
+  `Settings.hpp` with its nine numbers and their entries in `Settings.cpp`;
+  `kCurrentSaveVersion`, `kOldestSupportedSaveVersion` and `kGameVersion`
+  raised with them and no migration written; the v64 fixture deleted and a
+  `v65-city.json` made in its place, the fixture test and the fixtures README
+  up to date. Nothing reads the group yet: the seed 7 log is byte-identical
+  (only its timing line moves) and all 366 tests pass, including the settings
+  sweep at the limits of the new group.
+  **Split from P2 on the way:** `StockCity(WorldState&, seed)` writes
+  `WorldState::items`, which this plan had reserved for P2b, so the stocking
+  rule cannot land before the field does. P2b now takes the field and
+  `StockCity` with its tests, P2c the calls.
 
-- Module: saves and items. Depends on: P1. **Save change: yes**
-  (`WorldState::items`, the `items` settings group).
-- Open: `sim/include/mechapunk/sim/World.hpp` (`struct WorldState`),
-  `sim/src/Save.cpp`, `sim/include/mechapunk/sim/Save.hpp`, `sim/src/Items.cpp`,
-  where `World::Generate` ends (`rg -n "World::Generate" -A 90 sim/src/Generation.cpp`),
-  `AddNewcomer` (`rg -n "void World::AddNewcomer" -A 115 sim/src/LifeCycle.cpp`),
-  one settings group as the pattern (`rg -n "struct MetroSettings" -A 14
+- Module: settings. Depends on: P1. Save change: yes (the `items` group is
+  saved with the city).
+- Open: one settings group as the pattern (`rg -n "struct MetroSettings" -A 14
   sim/include/mechapunk/sim/Settings.hpp`) and its entries
-  (`rg -n "MECHAPUNK_SETTING\(metro" sim/src/Settings.cpp`), the fixture test
-  (`rg -n "CurrentVersionFixture" -A 80 tests/SaveFixtureTests.cpp`), `tests/fixtures/saves/README.md`.
+  (`rg -n "MECHAPUNK_SETTING\(metro" sim/src/Settings.cpp`),
+  `sim/include/mechapunk/sim/Save.hpp`, the fixture test
+  (`rg -n "CurrentVersionFixture" -A 80 tests/SaveFixtureTests.cpp`),
+  `tests/fixtures/saves/README.md`.
+- Do: the guide's "adding a setting" recipe for the nine stocking targets of
+  the design section: `cupsPerSeat` 1, `bottlesPerSeat` 2, `platesPerSeat` 1,
+  `mealsPerSeat` 3, `shopGoods` 20, `homePlates` 2, `homeCups` 2,
+  `drinksPerBottle` 5 and `fineEvery` 10 (each 0 to 100; `drinksPerBottle`
+  and `fineEvery` at least 1, so nothing divides by zero or draws from an
+  empty range; no min/max pair among them).
+- Check: build, ctest, the seed 7 log byte-identical.
+
+### - [ ] P2b. The city's items are saved and StockCity fills them (saves, items)
+
+- Module: saves, with the rule in items. Depends on: P2a. **Save change:
+  yes** (`WorldState::items`; the next free version).
+- Open: `sim/include/mechapunk/sim/World.hpp` (`struct WorldState`),
+  `sim/src/Save.cpp` (the `glz::meta` blocks at the top),
+  `sim/include/mechapunk/sim/Save.hpp`, `sim/include/mechapunk/sim/Items.hpp`,
+  `sim/src/Items.cpp`, `sim/include/mechapunk/sim/City.hpp` (`Room`,
+  `Building`, `Sleeps`), `sim/src/CityInternal.hpp` (`kWorkplaceTypes`),
+  the fixture test (`rg -n "CurrentVersionFixture" -A 80
+  tests/SaveFixtureTests.cpp`), `tests/fixtures/saves/README.md`.
 - Do:
   1. `std::vector<Item> items;` in `WorldState`, sorted by id; ids from
      `state_.ids` like every entity. Enum names in `Save.cpp`.
-  2. A settings group `items` (`struct ItemSettings`): `cupsPerSeat` 1,
-     `bottlesPerSeat` 2, `platesPerSeat` 1, `mealsPerSeat` 3, `shopGoods` 20,
-     `homePlates` 2, `homeCups` 2, `drinksPerBottle` 5, `fineEvery` 10 (each 0
-     to 100; `drinksPerBottle` and `fineEvery` at least 1).
-  3. `void StockCity(WorldState&, std::uint64_t seed)` in `Items.cpp`, called
-     at the end of `World::Generate`: per apartment `homePlates` and
-     `homeCups` per sleeper, owned by the apartment's owner, as two stacks;
-     per venue its equipment and stock by the table's "used by" column and
-     the settings, scaled by its capacity, owned by the venue's owner
-     (Bar: cups and bottles; Diner: plates and meals; Shop: snacks, coolant,
-     batteries, plates and cups, `shopGoods` of each; ChargingBay,
-     RepairShop, Arcade: none; Clinic: scanners as tools, below); per
-     workspace and staff room one tool of its kind per place of a shift.
-     There is one `RoomKind::Workspace` for every industry: the industry is
-     the room's name, which starts with its type's `workspace` in
-     `kWorkplaceTypes` (`sim/src/CityInternal.hpp`): "Smelting Bay"
-     (foundry): welder; "Assembly Cell" and "Service Bay": wrench; the data
-     farm's workspace: scanner; the corp tower's and the noodle bar
-     kitchen's: none. `SiteOffice`: wrench; `Clinic`: scanner;
-     `PoliceStation`: baton; `CrewRoom`: none. The black market: knives
-     (3), pipes (5) and junk batteries (3). Qualities from
-     `Pcg32::FromSeed(seed, kItemStream)` with `constexpr std::uint64_t
-     kItemStream = 11;` in `Items.cpp` (11 is free; do not copy another
-     stream number, 7 is used twice already)
-     (5% junk, 80% plain, 10% fine, 4% superior, 1% exceptional). A
-     newcomer's apartment gets its kit in `AddNewcomer` without a draw (plain).
-  4. Bump the versions, new fixture, its test checks the city has items in
-     homes, venues and workspaces.
-- Tests: a generated city of 2000 robots: every venue has stock, every
-  apartment its plates; the count of items is under 6 per robot; a save
-  round trip keeps them.
+  2. `void StockCity(WorldState&, std::uint64_t seed)` in `Items.cpp`,
+     called by nothing yet: per apartment `homePlates` and `homeCups` per
+     sleeper, owned by the apartment's owner, as two stacks; per venue its
+     equipment and stock by the table's "used by" column and the settings,
+     scaled by its capacity, owned by the venue's owner (Bar: cups and
+     bottles; Diner: plates and meals; Shop: snacks, coolant, batteries,
+     plates and cups, `shopGoods` of each; ChargingBay, RepairShop, Arcade:
+     none; Clinic: scanners as tools, below); per workspace and staff room
+     one tool of its kind per place of a shift. There is one
+     `RoomKind::Workspace` for every industry: the industry is the room's
+     name, which starts with its type's `workspace` in `kWorkplaceTypes`:
+     "Smelting Bay" (foundry): welder; "Assembly Cell" and "Service Bay":
+     wrench; the data farm's workspace: scanner; the corp tower's and the
+     noodle bar kitchen's: none. `SiteOffice`: wrench; `Clinic`: scanner;
+     `PoliceStation`: baton; `CrewRoom`: none. The black market: knives (3),
+     pipes (5) and junk batteries (3). Qualities from
+     `Pcg32::FromSeed(seed, kItemStream)` with
+     `constexpr std::uint64_t kItemStream = 11;` in `Items.cpp` (11 is free;
+     do not copy another stream number, 7 is used twice already)
+     (5% junk, 80% plain, 10% fine, 4% superior, 1% exceptional).
+  3. Bump the versions, new fixture; its test checks the `items` key
+     round-trips (an empty city until P2c calls `StockCity`).
+- Tests: a generated city of 2000 robots stocked by calling `StockCity`
+  directly in the test: every venue has stock, every apartment its plates;
+  the count of items is under 6 per robot; a save round trip keeps them.
+- Check: build, ctest; the seed 7 log byte-identical (nothing calls
+  `StockCity` yet; the save differs by the new key).
+
+### - [ ] P2c. StockCity is called and the save size is checked (generation, life-cycle)
+
+- Module: generation, with one call in life-cycle. Depends on: P2b. Save
+  change: no.
+- Open: where `World::Generate` ends (`rg -n "World::Generate" -A 90
+  sim/src/Generation.cpp`), `AddNewcomer` (`rg -n "void World::AddNewcomer"
+  -A 115 sim/src/LifeCycle.cpp`), the fixture test.
+- Do:
+  1. `StockCity` at the end of `World::Generate`; a newcomer's apartment gets
+     its kit in `AddNewcomer` without a draw (plain).
+  2. The fixture test checks the city has items in homes, venues and
+     workspaces.
+- Tests: the fixture test above; a save round trip keeps the items.
 - Check: build, ctest; the seed 7 log byte-identical (nothing uses items),
   and write in the note the save size at 10000 robots before and after
   (`mechapunk-sim --seed 1 --robots 10000 --minutes 60 --save X`): it must
