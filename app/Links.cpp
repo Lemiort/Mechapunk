@@ -8,6 +8,7 @@
 
 #include "mechapunk/sim/Gangs.hpp"
 #include "mechapunk/sim/Venues.hpp"
+#include "UiTheme.hpp"
 
 namespace mechapunk {
 
@@ -25,7 +26,7 @@ inline ImVec4 GangColour(std::uint32_t colour) {
 }
 
 // The colour of every clickable name, so the player sees what is a link.
-constexpr ImVec4 kLink{0.4F, 0.7F, 1.0F, 1.0F};
+constexpr ImVec4 kLink = theme::kLink;
 
 std::string BuildingName(const CityView& city, sim::EntityId building) {
     if (const sim::Building* found = city.City().FindBuilding(building)) {

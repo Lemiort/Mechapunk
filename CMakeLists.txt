@@ -70,6 +70,7 @@ add_executable(mechapunk
     app/SimulationHost.cpp
     app/main.cpp
     app/Startup.cpp
+    app/UiTheme.cpp
 )
 target_link_libraries(mechapunk PRIVATE mechapunk_layout nee::nee mechapunk::sim)
 

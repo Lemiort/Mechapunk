@@ -38,6 +38,7 @@
 #include "Scene.hpp"
 #include "Screenshot.hpp"
 #include "SimulationHost.hpp"
+#include "UiTheme.hpp"
 #include "Startup.hpp"
 #include "imgui.h"
 #include "mechapunk/sim/GameTime.hpp"
@@ -70,8 +71,6 @@ constexpr double kWorldDoubleClickSeconds = 0.4;
 constexpr float kFigureScalePerUnit = 0.12F;
 constexpr float kMaxFigureScale = 6.0F;
 // UI font shipped with the imgui package, copied next to the game.
-constexpr const char* kUiFont = "fonts/Roboto-Medium.ttf";
-constexpr float kUiFontSize = 17.0F;
 
 class Game {
 public:
@@ -99,7 +98,7 @@ public:
         // After the game's own callbacks: ImGui forwards events to them.
         overlay_ = std::make_unique<ImGuiOverlay>(
             window_, ImGuiOverlaySettings{.iniFile = "mechapunk-ui.ini"});
-        SetUpUiStyle();
+        theme::Apply();
     }
 
     ~Game() {
@@ -522,29 +521,6 @@ private:
         overlay_->Render();
     }
 
-    void SetUpUiStyle() {
-        ImGuiIO& io = ImGui::GetIO();
-        if (std::filesystem::exists(kUiFont)) {
-            if (ImFont* font =
-                    io.Fonts->AddFontFromFileTTF(kUiFont, kUiFontSize)) {
-                io.FontDefault = font;
-            }
-        } else {
-            spdlog::warn("UI font {} not found; using ImGui's default",
-                         kUiFont);
-        }
-        ImGuiStyle& style = ImGui::GetStyle();
-        style.WindowRounding = 6.0F;
-        style.FrameRounding = 4.0F;
-        style.GrabRounding = 4.0F;
-        style.Colors[ImGuiCol_WindowBg].w = 0.9F;
-        // Neon accents to match the city.
-        style.Colors[ImGuiCol_TitleBgActive] = ImVec4{0.45F, 0.1F, 0.4F, 1.0F};
-        style.Colors[ImGuiCol_PlotHistogram] = ImVec4{0.1F, 0.75F, 0.85F, 1.0F};
-        style.Colors[ImGuiCol_Header] = ImVec4{0.1F, 0.45F, 0.55F, 0.6F};
-        style.Colors[ImGuiCol_HeaderHovered] = ImVec4{0.1F, 0.55F, 0.65F, 0.8F};
-    }
-
     void DrawStatusWindow(const WorldFrame* frame, double renderTick) {
         constexpr float kMargin = 10.0F;
         ImGui::SetNextWindowPos(ImVec2{kMargin, kMargin},
@@ -555,7 +531,7 @@ private:
             if (frame != nullptr && frame->rain > 0) {
                 ImGui::SameLine();
                 ImGui::TextColored(
-                    ImVec4{0.55F, 0.75F, 1.0F, 1.0F}, "%s",
+                    theme::kInfo, "%s",
                     std::string{sim::RainName(frame->rain)}.c_str());
             }
 

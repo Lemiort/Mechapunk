@@ -22,13 +22,14 @@
 #include "mechapunk/sim/Gangs.hpp"
 
 #include "SimulationHost.hpp"
+#include "UiTheme.hpp"
 
 namespace mechapunk {
 
 namespace {
 
-constexpr ImVec4 kGood{0.45F, 0.9F, 0.55F, 1.0F};
-constexpr ImVec4 kBad{1.0F, 0.4F, 0.35F, 1.0F};
+constexpr ImVec4 kGood = theme::kGood;
+constexpr ImVec4 kBad = theme::kBad;
 
 std::string PerMille(std::int64_t value) {
     return std::format("{:.1f}%", static_cast<double>(value) / 10.0);

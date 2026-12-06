@@ -20,6 +20,7 @@
 #include "mechapunk/sim/GameTime.hpp"
 #include "mechapunk/sim/Gangs.hpp"
 #include "mechapunk/sim/Ids.hpp"
+#include "UiTheme.hpp"
 
 namespace mechapunk {
 
@@ -162,13 +163,13 @@ std::optional<InspectorRequest> DrawGangPage(
                 ImGui::TableNextColumn();
                 switch (rel.stance) {
                     case sim::Stance::Friendly:
-                        ImGui::TextColored(ImVec4{0.2F, 0.75F, 0.45F, 1.0F}, "friendly");
+                        ImGui::TextColored(theme::kGood, "friendly");
                         break;
                     case sim::Stance::Neutral:
                         ImGui::TextUnformatted("neutral");
                         break;
                     case sim::Stance::Rival:
-                        ImGui::TextColored(ImVec4{0.85F, 0.3F, 0.25F, 1.0F}, "rival");
+                        ImGui::TextColored(theme::kBad, "rival");
                         break;
                 }
                 ImGui::PopID();

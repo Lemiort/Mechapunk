@@ -129,6 +129,7 @@ MODULES = {
                   "app/Props.cpp", "tests/FigureTests.cpp", "app/Rain.hpp", "app/Rain.cpp", "app/OrbitCamera.hpp"],
     "ui": ["app/main.cpp", "app/SimulationHost.hpp", "app/SimulationHost.cpp"],
     "startup": ["app/Startup.hpp", "app/Startup.cpp"],
+    "ui-theme": ["app/UiTheme.hpp", "app/UiTheme.cpp"],
     "body-lists": ["app/BodyLists.hpp", "app/BodyLists.cpp", "tests/BodyListsTests.cpp"],
     "route-lists": ["app/RouteLists.hpp", "app/RouteLists.cpp", "tests/RouteListsTests.cpp"],
     "sockets": ["app/Sockets.hpp", "tests/SocketsTests.cpp"],

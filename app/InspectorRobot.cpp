@@ -29,6 +29,7 @@
 #include "mechapunk/sim/Route.hpp"
 #include "mechapunk/sim/Social.hpp"
 #include "mechapunk/sim/Venues.hpp"
+#include "UiTheme.hpp"
 
 namespace mechapunk {
 
@@ -38,10 +39,10 @@ constexpr float kNeedLabelWidth = 90.0F;
 constexpr std::int32_t kLowNeed = 250;
 constexpr std::int32_t kFailingWear = 750;
 constexpr std::size_t kRecentEvents = 30;
-constexpr ImVec4 kWarning{1.0F, 0.45F, 0.35F, 1.0F};
-constexpr ImVec4 kLowBar{0.85F, 0.25F, 0.2F, 1.0F};
-constexpr ImVec4 kFriendBar{0.3F, 0.75F, 0.45F, 1.0F};
-constexpr ImVec4 kRivalBar{0.85F, 0.3F, 0.25F, 1.0F};
+constexpr ImVec4 kWarning = theme::kWarning;
+constexpr ImVec4 kLowBar = theme::kMagenta;
+constexpr ImVec4 kFriendBar = theme::kGreen;
+constexpr ImVec4 kRivalBar = theme::kRed;
 constexpr float kFeelingWidth = 120.0F;
 constexpr float kAffinityWidth = 90.0F;
 // Rows of relationships shown before the table scrolls.

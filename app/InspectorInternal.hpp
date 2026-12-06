@@ -17,6 +17,7 @@
 #include "mechapunk/sim/Careers.hpp"
 #include "mechapunk/sim/GameTime.hpp"
 #include "SimulationHost.hpp"
+#include "UiTheme.hpp"
 
 namespace mechapunk {
 
@@ -64,8 +65,7 @@ inline std::map<std::uint64_t, std::vector<const RobotFrame*>> Occupy(
 
 // Section title styled.
 inline void Title(const std::string& text) {
-    constexpr ImVec4 kTitle{1.0F, 0.85F, 0.3F, 1.0F};
-    ImGui::PushStyleColor(ImGuiCol_Text, kTitle);
+    ImGui::PushStyleColor(ImGuiCol_Text, theme::kTitle);
     ImGui::TextUnformatted(text.c_str());
     ImGui::PopStyleColor();
 }

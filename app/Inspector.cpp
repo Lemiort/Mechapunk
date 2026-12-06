@@ -22,13 +22,14 @@
 
 #include "mechapunk/sim/GameTime.hpp"
 #include "mechapunk/sim/Venues.hpp"
+#include "UiTheme.hpp"
 
 namespace mechapunk {
 
 namespace {
 constexpr float kPanelWidth = 430.0F;
 constexpr float kMargin = 10.0F;
-constexpr ImVec4 kTitle{1.0F, 0.85F, 0.3F, 1.0F};
+constexpr ImVec4 kTitle = theme::kTitle;
 
 // Robots in each room right now, in id order.
 std::map<std::uint64_t, std::vector<const RobotFrame*>> Occupants(
