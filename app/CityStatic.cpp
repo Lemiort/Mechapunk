@@ -34,13 +34,6 @@ constexpr vec3 kGrass{0.16F, 0.32F, 0.17F};
 
 constexpr vec3 kPavement{0.36F, 0.36F, 0.38F};
 
-constexpr vec3 kFacadeGlass{0.13F, 0.17F, 0.24F};
-
-// Light from a lit window at night, and the share of windows that are lit.
-constexpr vec3 kWindowLight{0.55F, 0.42F, 0.25F};
-
-constexpr std::uint32_t kLitWindowsInTen = 4;
-
 // Street lamps: one every 60 m along each street, alternating sides, a
 // 6 m pole and a downward cone.
 constexpr float kStreetLampSpacing = 60.0F * kS;
@@ -161,80 +154,6 @@ void CityView::AddPark(vec3 center, sim::Pcg32& random) {
     }
     for (const float x : {-6.0F, 6.0F}) {
         AddStaticModel(Prop(PropKind::Bench), center + (vec3{x, 0.0F, 1.6F} * kS), 180.0F);
-    }
-}
-
-void CityView::AddFacade(vec3 center, std::span<const MassBox> boxes, sim::BuildingStyle style) {
-    const WindowRhythm rhythm = WindowRhythmOf(style);
-    // Windows every 3.5 m on every side and floor, standing a little proud
-    // of the wall so they read from a distance.
-    const std::shared_ptr<const Material> glass =
-        assets_.palette->Get(kFacadeGlass);
-    const std::shared_ptr<const Material> litGlass =
-        assets_.palette->GetGlowing(kFacadeGlass, kWindowLight);
-    // Which windows are lit is fixed per window, mixed from its place.
-    // `face` also tells the boxes of one building apart.
-    const auto lit = [&](std::uint32_t face, std::uint32_t floor, int window) {
-        std::uint32_t hash =
-            (static_cast<std::uint32_t>(std::lround(center.x)) * 73856093U) ^
-            (static_cast<std::uint32_t>(std::lround(center.z)) * 19349663U) ^
-            (face * 40503U) ^ (floor * 83492791U) ^
-            (static_cast<std::uint32_t>(window) * 2654435761U);
-        hash ^= hash >> 15U;
-        hash *= 2246822519U;
-        hash ^= hash >> 13U;
-        return hash % 10U < kLitWindowsInTen;
-    };
-    const float kSpacing = rhythm.spacingMeters * kS;
-    constexpr float kWidth = 1.6F * kS;
-    constexpr float kHeight = 1.4F * kS;
-    constexpr float kSill = 0.9F * kS;
-    constexpr float kProud = 0.06F * kS;
-    const auto side = [&](const MassBox& box, std::uint32_t index, float length, bool alongX,
-                          float offset) {
-        const vec3 middle =
-            center + vec3{(box.x0 + box.x1) * 0.5F * kS, 0.0F, (box.z0 + box.z1) * 0.5F * kS};
-        const int count = std::max(1, static_cast<int>(length / kSpacing));
-        const std::uint32_t face = (alongX ? 0U : 2U) + (offset > 0.0F ? 1U : 0U) + (4U * index);
-        if ((box.blankFaces & (1U << (face % 4U))) != 0) {
-            return;
-        }
-        for (std::uint32_t floor = box.firstFloor; floor < box.endFloor; ++floor) {
-            // A tower runs its windows in bands: every few floors stays blank.
-            if (rhythm.bandEvery != 0 && floor % rhythm.bandEvery == rhythm.bandEvery - 1) {
-                continue;
-            }
-            const float y = (static_cast<float>(floor) * kFloorHeight) + kSill;
-            for (int window = 0; window < count; ++window) {
-                const float along =
-                    (-length * 0.5F) +
-                    (length / static_cast<float>(count) *
-                     (static_cast<float>(window) + 0.5F));
-                Transform transform{.position = middle, .rotationDegrees = vec3(0.0F)};
-                if (alongX) {
-                    transform.position += vec3{along, y, offset};
-                    transform.scale = {kWidth, kHeight, kProud * 2.0F};
-                } else {
-                    transform.position += vec3{offset, y, along};
-                    transform.scale = {kProud * 2.0F, kHeight, kWidth};
-                }
-                statics_.push_back(
-                    {.mesh = assets_.cube.get(),
-                     .transform = transform,
-                     .material = lit(face, floor, window)
-                                     ? litGlass
-                                     : glass});
-            }
-        }
-    };
-    for (std::uint32_t index = 0; index < boxes.size(); ++index) {
-        const MassBox& box = boxes[index];
-        const float width = (box.x1 - box.x0) * kS;
-        const float depth = (box.z1 - box.z0) * kS;
-        side(box, index, width, true, depth * 0.5F);
-        side(box, index, width, true, -depth * 0.5F);
-        side(box, index, depth, false, width * 0.5F);
-        side(box, index, depth, false, -width * 0.5F);
     }
 }
 

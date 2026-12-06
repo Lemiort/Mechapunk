@@ -81,11 +81,23 @@ ground floor full; workplace sides equal or 0; generation fills floors by plate.
 - The view still draws the old massing and full-rectangle interiors until R2
   and R3; `Massing.cpp` only maps the new style names for now.
 
-### - [ ] R2. The outside from the plates (view-massing)
+### - [x] R2. The outside from the plates (view-massing)
 `MassingOf(building)` from plate runs (turned with the plan), facades per
 style kit (ribbon, punched, curtain glass, fins, plant louvres), roofs on every
 top (parapets, terraces, clutter, crowns and spires, sawtooth for Shed),
 `SignHeightMeters` from the plates.
+- Done 2026-12-06. `app/Plates.cpp` turns a plate into rectangles (core,
+  front, back, corridor), the outline of outside walls and the window places
+  (one a bay, lined up with the homes). `Massing.cpp`: `MassingOf(building)`
+  boxes are runs of the same rectangle over floors; `FacadeOf` gives panes
+  (punched, ribbon or curtain glass by style, slits on the core, louvres on
+  plant floors, rails on open galleries, shop glass at street level);
+  `RoofOf` gives parapets along every roof edge open to the sky (setbacks
+  too), planters on habitat terraces, a machine room, tank, vents, aerial,
+  dish, steel crowns on towers and a spire on skyscrapers; `DetailOf` and
+  `WindowRhythmOf` are gone. `CityMassing.cpp` turns all of it with the
+  plans (`Place`), as `ToWorld` turns the interiors.
+- Not seen in the game yet (no screenshots without the user's say-so).
 
 ### - [ ] R3. Interiors from the plates (floor-plans)
 Core at its place, arms and sides, outside walls traced from the plate's

@@ -485,14 +485,13 @@ private:
                    glm::vec3 color, bool glass);
     void SubmitInterior(RenderQueue& queue, const WorldFrame& frame,
                         double renderTick, const Selection& selection);
-    // Windows on every wall of the boxes a style makes of a building.
-    void AddFacade(glm::vec3 center, std::span<const MassBox> boxes,
-                   sim::BuildingStyle style);
-    // The wall blocks of a finished building by its style, and its roof
-    // (task I, step I2); CityMassing.cpp.
+    // The outside of a finished building from its plates (task R, step R2;
+    // CityMassing.cpp): its wall blocks, the panes on its walls and its roof,
+    // turned with its plans when it faces north.
     std::vector<StaticItem> MassingBlocks(const sim::Building& building,
-                                          glm::vec3 center) const;
-    void AddRoof(const sim::Building& building, glm::vec3 center);
+                                          const BuildingShape& shape) const;
+    void AddFacade(const sim::Building& building, const BuildingShape& shape);
+    void AddRoof(const sim::Building& building, const BuildingShape& shape);
     // The thin slab of every standing floor of a building going up.
     void AddScaffold(std::uint32_t floors, glm::vec3 center);
     // Groups statics_ and the building blocks into batches by building,

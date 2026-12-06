@@ -60,7 +60,8 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | runner | 14k | `World.hpp`, `main.cpp` |
 | view-core | 22k | `CityView.hpp`, `CityViewInternal.hpp`, `CityView.cpp`, `CityStatic.cpp` |
 | view-lights | 12k | `CityView.hpp`, `CityViewInternal.hpp`, `CityLights.cpp` |
-| view-massing | 18k | `CityView.hpp`, `CityViewInternal.hpp`, `Massing.hpp`, `Massing.cpp`, `CityMassing.cpp`, `MassingTests.cpp` |
+| view-massing | 21k | `CityView.hpp`, `CityViewInternal.hpp`, `Massing.hpp`, `Plates.hpp`, `Massing.cpp`, `CityMassing.cpp`, `MassingTests.cpp` |
+| plates | 6k | `BuildingForm.hpp`, `Plates.hpp`, `Plates.cpp`, `Massing.hpp`, `MassingTests.cpp` |
 | site-style | 10k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `City.hpp`, `SiteStyleTests.cpp` |
 | view-robots | 21k | `CityView.hpp`, `CityViewInternal.hpp`, `CityRobots.cpp`, `CityDrivers.cpp`, `Metro.hpp` |
 | view-metro | 22k | `CityView.hpp`, `CityViewInternal.hpp`, `CityMetroInternal.hpp`, `CityMetro.cpp`, `CityDepots.cpp`, `Metro.hpp` |
@@ -152,7 +153,7 @@ anonymous namespace. `docs/MODULES.md` says which files to open for a task.
 | `SimulationHost` | Runs the World on a worker thread; publishes an immutable `WorldFrame` after each step: `RobotFrame`s, shared `RobotSocial`, `RobotDirectory`, `EconomyFrame` (organizations, loans, emissions, history, room owners; refreshed every 10 minutes), the projects (the buildings going up; refreshed at midnight, where the review that changes them runs), and `city` + `cityVersion` when rooms changed. |
 | `CityView.hpp` | The `CityView` class: everything drawn |
 | `CityView.cpp` | Construction, `UpdateCity` (redrawing buildings a project raised or dropped, `AddBuilding`/`RemoveBuilding`), `Submit` (the frame: robots, signs, trains, interior), picking, routes |
-| `CityStatic.cpp` | Static batches: buildings, facades, parks, street lamps, and the batches of one new building (`BatchStaticsFor`) |
+| `CityStatic.cpp` | Static batches: buildings, parks, street lamps, and the batches of one new building (`BatchStaticsFor`) |
 | `CityMetro.cpp` | Track pieces for the depots, stations, stairs, platforms, trains with their sliding doors and lights, `LegsOf`, `StationRoute` |
 | `CityTracks.cpp` | The guideway drawn from the saved track (decks, rails, columns, bumpers), `TrainPoseOf`, `CarOnCycle` (each car posed on the cycle) |
 | `RouteWalks.hpp` | The points of a robot's route from the guideway and a train's cars, over plain data: `PlatformFrameOf`, `StairsOf`, `NearerEnd`, `PlatformSpot`, `RiderCar`, `PlaceAboard`, `DoorFor` |
@@ -198,6 +199,8 @@ anonymous namespace. `docs/MODULES.md` says which files to open for a task.
 | New city layout, buildings, depots, stations at start | generation | `City.cpp` (`GenerateCity`), `Generation.cpp` |
 | A building's architectural style | city-styles | `CityStyle.cpp` (`StyleOf`) |
 | The shape of each floor and what it holds | building-form | `BuildingForm.cpp` |
+| A floor plate as rectangles, outside walls and window places | plates | `Plates.cpp` |
+| A building's outside: wall blocks, windows, louvres, rails, parapets, crowns, roof clutter | view-massing | `Massing.cpp` (geometry), `CityMassing.cpp` (statics, turned to the street) |
 | How habitats and workplaces are made (`MakeHabitat`, `MakeWorkplace`, `kWorkplaceTypes`) | city-buildings | `CityBuildings.cpp`, `CityInternal.hpp` |
 | The seed town (a small start for a growing city) | city-buildings | `MakeSeedDormitory`, `MakeSeedWorkshop` in `CityBuildings.cpp`; `GenerateCity` in `City.cpp` |
 | Streets that grow: a ring of streets when plots run out (`World::ReviewStreets`) | streets | `Streets.cpp` |

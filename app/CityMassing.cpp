@@ -1,5 +1,6 @@
-// The walls and roof of a finished building by its style (task I, step I2).
-// The geometry itself is in Massing.cpp; this turns it into statics.
+// The walls, windows and roof of a finished building (task R, step R2). The
+// geometry itself is in Massing.cpp, read off the building's plates; this
+// turns it, with the plans, to face the street and makes statics of it.
 
 #include "CityViewInternal.hpp"
 #include "Massing.hpp"
@@ -13,27 +14,75 @@ constexpr vec3 kRoofLight{0.55F, 0.7F, 0.8F};
 constexpr vec3 kPaleConcrete{0.42F, 0.43F, 0.46F};
 constexpr vec3 kWindowGlass{0.13F, 0.17F, 0.24F};
 constexpr vec3 kBeaconRed{1.0F, 0.1F, 0.1F};
+constexpr vec3 kPlanter{0.16F, 0.3F, 0.15F};
+constexpr vec3 kFacadeGlass{0.13F, 0.17F, 0.24F};
+// Light from a lit window at night, and the share of windows that are lit.
+constexpr vec3 kWindowLight{0.55F, 0.42F, 0.25F};
+constexpr std::uint32_t kLitWindowsInTen = 4;
+constexpr vec3 kLouvre{0.2F, 0.21F, 0.23F};
+
+// A point of the plan (meters, unturned) in the world: the plans of a
+// building that faces north are turned half round, as ToWorld turns them.
+template <typename Shape>
+vec3 Place(const Shape& shape, float x, float y, float z) {
+    return shape.center + (vec3{shape.turned ? -x : x, y, shape.turned ? -z : z} * kS);
+}
 
 }  // namespace
 
 std::vector<CityView::StaticItem> CityView::MassingBlocks(const sim::Building& building,
-                                                          vec3 center) const {
+                                                          const BuildingShape& shape) const {
     const std::shared_ptr<const Material> material =
         building.kind == sim::BuildingKind::Habitat ? assets_.habitat : assets_.workplace;
     std::vector<StaticItem> blocks;
-    for (const MassBox& box : MassingOf(building.style, building.floors)) {
+    for (const MassBox& box : MassingOf(building)) {
         const float first = static_cast<float>(box.firstFloor) * kFloorHeight;
         const float end = static_cast<float>(box.endFloor) * kFloorHeight;
         blocks.push_back(
             {.mesh = assets_.cube.get(),
-             .transform = {.position = center + vec3{(box.x0 + box.x1) * 0.5F * kS, first,
-                                                     (box.z0 + box.z1) * 0.5F * kS},
+             .transform = {.position = Place(shape, (box.x0 + box.x1) * 0.5F, 0.0F,
+                                             (box.z0 + box.z1) * 0.5F) +
+                                       vec3{0.0F, first, 0.0F},
                            .rotationDegrees = vec3(0.0F),
                            .scale = {(box.x1 - box.x0) * kS, end - first,
                                      (box.z1 - box.z0) * kS}},
              .material = material});
     }
     return blocks;
+}
+
+void CityView::AddFacade(const sim::Building& building, const BuildingShape& shape) {
+    const std::shared_ptr<const Material> glass = assets_.palette->Get(kFacadeGlass);
+    const std::shared_ptr<const Material> litGlass =
+        assets_.palette->GetGlowing(kFacadeGlass, kWindowLight);
+    const std::shared_ptr<const Material> louvre = assets_.palette->Get(kLouvre);
+    const std::shared_ptr<const Material> rail = assets_.palette->Get(kSteel);
+    // Which windows are lit is fixed per window, mixed from the building, the
+    // floor and the window's place on it.
+    const auto lit = [&](const FacadePane& pane) {
+        std::uint32_t hash = (static_cast<std::uint32_t>(building.id.value) * 73856093U) ^
+                             (pane.floor * 83492791U) ^ (pane.index * 2654435761U);
+        hash ^= hash >> 15U;
+        hash *= 2246822519U;
+        hash ^= hash >> 13U;
+        return hash % 10U < kLitWindowsInTen;
+    };
+    for (const FacadePane& pane : FacadeOf(building)) {
+        std::shared_ptr<const Material> material = glass;
+        if (pane.kind == PaneKind::Louvre) {
+            material = louvre;
+        } else if (pane.kind == PaneKind::Rail) {
+            material = rail;
+        } else if (lit(pane)) {
+            material = litGlass;
+        }
+        statics_.push_back(
+            {.mesh = assets_.cube.get(),
+             .transform = {.position = Place(shape, pane.x, pane.y - (pane.sizeY * 0.5F), pane.z),
+                           .rotationDegrees = vec3(0.0F),
+                           .scale = vec3{pane.sizeX, pane.sizeY, pane.sizeZ} * kS},
+             .material = material});
+    }
 }
 
 // A building going up: its finished floors as bare concrete plates on columns,
@@ -116,7 +165,7 @@ void CityView::AddScaffold(std::uint32_t floors, vec3 center) {
     box(-1.0F, top + 1.2F, -0.6F, 1.0F, top + 2.0F, 0.6F, kPlank);
 }
 
-void CityView::AddRoof(const sim::Building& building, vec3 center) {
+void CityView::AddRoof(const sim::Building& building, const BuildingShape& shape) {
     const auto material = [this](RoofMaterial kind) -> std::shared_ptr<const Material> {
         switch (kind) {
             case RoofMaterial::Steel:
@@ -129,17 +178,17 @@ void CityView::AddRoof(const sim::Building& building, vec3 center) {
                 return assets_.palette->Get(kWindowGlass);
             case RoofMaterial::Beacon:
                 return assets_.palette->GetGlowing(kBeaconRed, kBeaconRed * kGlow);
+            case RoofMaterial::Planter:
+                return assets_.palette->Get(kPlanter);
             case RoofMaterial::Tile:
                 break;
         }
         return assets_.palette->Get(kTile);
     };
-    std::vector<RoofPiece> pieces = RoofOf(building.style, building.floors);
-    const std::vector<RoofPiece> detail =
-        DetailOf(building.style, building.floors, building.id.value);
-    pieces.insert(pieces.end(), detail.begin(), detail.end());
-    for (const RoofPiece& piece : pieces) {
-        const vec3 at = center + (vec3{piece.x, piece.y, piece.z} * kS);
+    // Turned half round, a tilt about x or z goes the other way.
+    const float turn = shape.turned ? -1.0F : 1.0F;
+    for (const RoofPiece& piece : RoofOf(building)) {
+        const vec3 at = Place(shape, piece.x, piece.y, piece.z);
         if (piece.material == RoofMaterial::Beacon) {
             // The aerial's red light, which shines with the other neon.
             neonSigns_.push_back({.position = at + vec3{0.0F, 0.5F * kS, 0.0F},
@@ -149,7 +198,8 @@ void CityView::AddRoof(const sim::Building& building, vec3 center) {
         statics_.push_back(
             {.mesh = assets_.cube.get(),
              .transform = {.position = at,
-                           .rotationDegrees = {piece.rollXDegrees, 0.0F, piece.rollZDegrees},
+                           .rotationDegrees = {piece.rollXDegrees * turn, 0.0F,
+                                               piece.rollZDegrees * turn},
                            .scale = vec3{piece.sizeX, piece.sizeY, piece.sizeZ} * kS},
              .material = material(piece.material)});
     }
