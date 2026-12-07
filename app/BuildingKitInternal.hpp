@@ -497,7 +497,7 @@ private:
     // The cyberpunk homes: concrete, and windows of their own (BuildingWindows.cpp).
     [[nodiscard]] bool Modern() const {
         using enum LabStyle;
-        return p_.style == Slab || p_.style == Setback || p_.style == Terraced;
+        return p_.style == Slab || p_.style == Setback || p_.style == Terraced || p_.style == Gallery;
     }
 
     void Fill(const Edge& edge, const Opening& opening, float s0, float s1, FacadeKit kit) {

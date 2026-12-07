@@ -248,6 +248,13 @@ open floor's slab by its plate, nothing above. City view draws no interiors.
   corners and AC units hang under the windows, never inside them. The dorm
   keeps the New York sash windows. Seen only in Forma renders of the
   pieces, not in the lab.
+- The user, 2026-12-07: deck access too - it is a cyberpunk home now; behind
+  its walkways it wears a flush window (bands or slits), so nothing stands
+  out onto the deck. The lab got a "Structure" section: a wireframe (every
+  block's edges, seen through, the solid building hidden) and block gizmos
+  (edges over the lit building, hidden behind nearer blocks), each kind its
+  own colour; hovering a block names its kind, ornament, floor, size and
+  place (`LabLines.cpp`).
 - Exteriors as elemental blocks, not boxes with windows stuck on them:
   slabs, piers, sills and lintels, recessed opaque glass with mullions,
   fins, parapets. Tried out first in the building lab

@@ -20,11 +20,13 @@
 #include <vector>
 
 #include <glm/ext/matrix_transform.hpp>
+#include <glm/matrix.hpp>
 #include <glm/ext/vector_float3.hpp>
 #include <glm/trigonometric.hpp>
 
 #include "BuildingKit.hpp"
 #include "GameRenderer.hpp"
+#include "LabLines.hpp"
 #include "ImGuiOverlay.hpp"
 #include "MeshBatch.hpp"
 #include "OrbitCamera.hpp"
@@ -50,6 +52,16 @@ constexpr std::array kPieceNames{"slab",  "wall",  "glass",   "spandrel", "frame
 constexpr std::array kNeon{glm::vec3{1.0F, 0.15F, 0.6F}, glm::vec3{0.1F, 0.9F, 1.0F}, glm::vec3{1.0F, 0.6F, 0.1F},
                            glm::vec3{0.6F, 0.25F, 1.0F}, glm::vec3{0.3F, 1.0F, 0.4F}};
 constexpr float kCutHeight = 1.3F;  // Walls of the open floor are cut here.
+
+// A bright colour for each kind of block's lines, round the colour wheel.
+vec3 KindColor(PieceKind kind) {
+    const float hue = static_cast<float>(kind) / static_cast<float>(kPieceKinds) * 6.0F;
+    const auto channel = [&](float offset) {
+        const float at = std::fmod(hue + offset, 6.0F);
+        return std::clamp(std::abs(at - 3.0F) - 1.0F, 0.0F, 1.0F);
+    };
+    return vec3{channel(0.0F), channel(4.0F), channel(2.0F)} * 0.85F + vec3(0.15F);
+}
 
 class Lab {
 public:
@@ -162,7 +174,79 @@ private:
         return Changed(ImGui::SliderInt(label, value, low, high));
     }
 
+    // The block under the mouse: the nearest box the mouse's ray enters.
+    void Hover() {
+        hovered_ = -1;
+        if (!(wireframe_ || gizmos_) || overlay_->WantsMouse() || shown_.empty()) {
+            return;
+        }
+        double x = 0.0;
+        double y = 0.0;
+        glfwGetCursorPos(&window_, &x, &y);
+        int windowWidth = 0;
+        int windowHeight = 0;
+        glfwGetWindowSize(&window_, &windowWidth, &windowHeight);
+        if (windowWidth <= 0 || windowHeight <= 0) {
+            return;
+        }
+        const glm::vec2 ndc{(2.0F * static_cast<float>(x) / static_cast<float>(windowWidth)) - 1.0F,
+                            1.0F - (2.0F * static_cast<float>(y) / static_cast<float>(windowHeight))};
+        const glm::mat4 inverse = glm::inverse(LotViewProjection());
+        const auto unproject = [&](float depth) {
+            const glm::vec4 point = inverse * glm::vec4{ndc, depth, 1.0F};
+            return vec3(point) / point.w;
+        };
+        const vec3 from = unproject(-1.0F);
+        const vec3 direction = unproject(1.0F) - from;
+        float nearest = 2.0F;
+        for (std::size_t index = 0; index < shown_.size(); ++index) {
+            const KitPiece& piece = shown_[index];
+            float enter = 0.0F;
+            float leave = 1.0F;
+            for (int axis = 0; axis < 3 && enter <= leave; ++axis) {
+                if (std::abs(direction[axis]) < 1e-9F) {
+                    if (from[axis] < piece.minimum[axis] || from[axis] > piece.maximum[axis]) {
+                        leave = -1.0F;
+                    }
+                    continue;
+                }
+                float t0 = (piece.minimum[axis] - from[axis]) / direction[axis];
+                float t1 = (piece.maximum[axis] - from[axis]) / direction[axis];
+                if (t0 > t1) {
+                    std::swap(t0, t1);
+                }
+                enter = std::max(enter, t0);
+                leave = std::min(leave, t1);
+            }
+            if (enter <= leave && enter < nearest) {
+                nearest = enter;
+                hovered_ = static_cast<int>(index);
+            }
+        }
+    }
+
+    // The camera's view and projection over the lot's meters.
+    [[nodiscard]] glm::mat4 LotViewProjection() const {
+        return camera_.MakeCamera(width_, height_).GetViewProjectionMatrix() * glm::scale(glm::mat4(1.0F), vec3(kS));
+    }
+
     void DrawUi() {
+        Hover();
+        if (hovered_ >= 0) {
+            const KitPiece& piece = shown_.at(static_cast<std::size_t>(hovered_));
+            const vec3 size = piece.maximum - piece.minimum;
+            ImGui::BeginTooltip();
+            ImGui::Text("%s", kPieceNames.at(static_cast<std::size_t>(piece.kind)));
+            if (piece.ornament != Ornament::None) {
+                ImGui::Text("ornament: %s (facing %u)", OrnamentName(piece.ornament), static_cast<unsigned>(piece.facing));
+            }
+            ImGui::Text("floor %u", piece.floor);
+            ImGui::Text("size %.2f x %.2f x %.2f m", static_cast<double>(size.x), static_cast<double>(size.y),
+                        static_cast<double>(size.z));
+            ImGui::Text("from %.2f, %.2f, %.2f", static_cast<double>(piece.minimum.x), static_cast<double>(piece.minimum.y),
+                        static_cast<double>(piece.minimum.z));
+            ImGui::EndTooltip();
+        }
         ImGui::SetNextWindowPos(ImVec2{10.0F, 10.0F}, ImGuiCond_FirstUseEver);
         ImGui::SetNextWindowSize(ImVec2{390.0F, 880.0F}, ImGuiCond_FirstUseEver);
         ImGui::Begin("Building generator");
@@ -225,6 +309,21 @@ private:
                 p_.crownSteps = static_cast<std::uint32_t>(steps);
             }
             ImGui::TextDisabled("Each style uses the ones its recipe needs.");
+        }
+        if (ImGui::CollapsingHeader("Structure", ImGuiTreeNodeFlags_DefaultOpen)) {
+            Changed(ImGui::Checkbox("wireframe", &wireframe_));
+            ImGui::SameLine();
+            ImGui::Checkbox("block gizmos", &gizmos_);
+            ImGui::TextDisabled("Each block's edges in its kind's colour; hover a block to name it.");
+            if (wireframe_ || gizmos_) {
+                for (int kind = 0; kind < kPieceKinds; ++kind) {
+                    const vec3 color = KindColor(static_cast<PieceKind>(kind));
+                    ImGui::TextColored(ImVec4{color.x, color.y, color.z, 1.0F}, "%s", kPieceNames.at(static_cast<std::size_t>(kind)));
+                    if (kind % 5 != 4) {
+                        ImGui::SameLine();
+                    }
+                }
+            }
         }
         if (ImGui::CollapsingHeader("Neon and clutter", ImGuiTreeNodeFlags_DefaultOpen)) {
             Changed(ImGui::Checkbox("neon corners and roof lines", &p_.neon));
@@ -316,6 +415,7 @@ private:
         std::map<std::pair<const Mesh*, const Material*>, Group> groups;
         const auto open = static_cast<std::uint32_t>(openFloor_);
         const float cut = (static_cast<float>(open) * p_.floorHeight) + p_.slabThickness + kCutHeight;
+        shown_.clear();
         for (KitPiece piece : pieces_) {
             const auto ornament = static_cast<std::size_t>(piece.ornament);
             const Mesh* mesh = ornament != 0 ? ornamentMeshes_.at(ornament).get() : nullptr;
@@ -328,6 +428,10 @@ private:
                     continue;
                 }
                 piece.maximum.y = std::min(piece.maximum.y, cut);
+            }
+            shown_.push_back(piece);
+            if (wireframe_) {
+                continue;  // Only the lines are drawn.
             }
             const vec3 color = colors_.at(static_cast<std::size_t>(piece.kind));
             std::shared_ptr<const Material> material = palette.Get(color);
@@ -392,6 +496,12 @@ private:
             line({0.0F, 0.05F, d * 0.5F}, {w + 0.4F, 0.05F, 0.4F}, edge);
             line({-(w * 0.5F), 0.05F, 0.0F}, {0.4F, 0.05F, d + 0.4F}, edge);
             line({w * 0.5F, 0.05F, 0.0F}, {0.4F, 0.05F, d + 0.4F}, edge);
+        }
+        boxes_.clear();
+        edges_.clear();
+        for (const KitPiece& piece : shown_) {
+            boxes_.push_back({piece.minimum, piece.maximum});
+            AddBoxEdges(boxes_.back(), KindColor(piece.kind), edges_);
         }
         batches_.clear();
         for (auto& [key, group] : groups) {
@@ -466,6 +576,19 @@ private:
         lights[2].SetColor(cutaway_ ? vec3{0.5F, 0.48F, 0.45F} : vec3(0.0F));
         assets.palette->SetGlow(1.0F - (0.75F * daylight_));
         renderer_.Render(scene_, queue_, camera_.MakeCamera(width_, height_));
+        if ((wireframe_ || gizmos_) && !edges_.empty()) {
+            if (!lines_) {
+                lines_ = std::make_unique<LabLines>();
+            }
+            const glm::mat4 viewProjection = LotViewProjection();
+            // A wireframe shows every edge; gizmos hide the ones behind blocks.
+            lines_->Draw(viewProjection, wireframe_ ? std::span<const LabBox>{} : std::span<const LabBox>{boxes_}, edges_);
+            if (hovered_ >= 0) {
+                std::vector<LabVertex> picked;
+                AddBoxEdges(boxes_.at(static_cast<std::size_t>(hovered_)), vec3(1.0F), picked);
+                lines_->Draw(viewProjection, {}, picked);
+            }
+        }
     }
 
     GLFWwindow& window_;
@@ -479,6 +602,14 @@ private:
     KitParams p_;
     std::vector<KitPiece> pieces_;
     std::vector<MeshBatch> batches_;
+    // The blocks drawn this frame (after the cutaway), their boxes and edges.
+    std::vector<KitPiece> shown_;
+    std::vector<LabBox> boxes_;
+    std::vector<LabVertex> edges_;
+    std::unique_ptr<LabLines> lines_;
+    bool wireframe_{false};
+    bool gizmos_{false};
+    int hovered_{-1};
     std::array<vec3, kPieceKinds> colors_{};
     bool dirty_{true};
     bool cutaway_{false};

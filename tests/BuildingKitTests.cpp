@@ -278,7 +278,7 @@ TEST(BuildingKit, AMegatowerTakesItsShape) {
 
 TEST(BuildingKit, CyberpunkHomesWearEveryKindOfWindow) {
     using mechapunk::HomeWindow;
-    for (const auto style : {LabStyle::Slab, LabStyle::Setback, LabStyle::Terraced}) {
+    for (const auto style : {LabStyle::Slab, LabStyle::Setback, LabStyle::Terraced, LabStyle::Gallery}) {
         for (int index = 1; index < mechapunk::kHomeWindows; ++index) {
             KitParams params = mechapunk::DefaultsOf(style);
             params.homeWindow = static_cast<HomeWindow>(index);
@@ -296,6 +296,15 @@ TEST(BuildingKit, CyberpunkHomesWearEveryKindOfWindow) {
     slab.homeWindow = HomeWindow::Bands;
     const auto bands = mechapunk::GenerateBuilding(slab);
     EXPECT_NE(pods.size(), bands.size());
+    // Nothing stands out onto a deck access block's walkways.
+    KitParams deck = mechapunk::DefaultsOf(LabStyle::Gallery);
+    deck.homeWindow = HomeWindow::Pods;
+    const float face = (static_cast<float>(mechapunk::Clamped(deck).lotDepth) * 0.5F) - 2.0F;
+    for (const auto& piece : mechapunk::GenerateBuilding(deck)) {
+        if (piece.kind == PieceKind::Glass) {
+            EXPECT_LT(piece.minimum.z, face + 0.05F);
+        }
+    }
 }
 
 TEST(BuildingKit, ADormHasNoBladeSigns) {

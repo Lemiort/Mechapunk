@@ -1,9 +1,12 @@
 // The windows of the cyberpunk homes (apartment slab, setback block,
-// terraced): glass pods standing out of the wall, bands of dark glass with
+// terraced, deck access): glass pods standing out of the wall, bands of dark glass with
 // a lit line under them, narrow slits deep in the concrete, and square
 // windows in deep concrete frames. Each building wears two of them, by a
 // rule: a slab the first on its long faces and the second on its ends; a
-// setback or terraced block changes from one to the other tier by tier.
+// setback or terraced block changes from one to the other tier by tier; a
+// deck access block wears the first at the back, the second on its ends, and
+// a flush one (bands or slits) behind its walkways, where nothing may stand
+// out.
 
 #include <algorithm>
 #include <cstdint>
@@ -30,6 +33,13 @@ HomeWindow Builder::WindowOf(const Edge& edge) const {
                                     : static_cast<std::uint32_t>(p_.homeWindow) - 1U;
     const std::uint32_t second = first + 1U + (Hash(p_.seed, 961U) % static_cast<std::uint32_t>(kKinds - 1));
     if (p_.style == LabStyle::Slab) {
+        return Nth(edge.alongX ? first : second);
+    }
+    if (p_.style == LabStyle::Gallery) {
+        if (edge.alongX && edge.out > 0.0F) {
+            const auto flush = [](HomeWindow window) { return window == HomeWindow::Bands || window == HomeWindow::Slits; };
+            return flush(Nth(first)) ? Nth(first) : flush(Nth(second)) ? Nth(second) : HomeWindow::Bands;
+        }
         return Nth(edge.alongX ? first : second);
     }
     return Nth(edge.mass % 2 == 0 ? first : second);

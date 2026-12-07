@@ -87,6 +87,7 @@ target_link_libraries(mechapunk PRIVATE mechapunk_layout nee::nee mechapunk::sim
 # generation in the UI.
 add_executable(mechapunk-buildings
     app/BuildingLab.cpp
+    app/LabLines.cpp
     app/GameRenderer.cpp
     app/Rain.cpp
     app/UiTheme.cpp)

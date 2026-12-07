@@ -106,7 +106,7 @@ struct StyleRules {
 enum class TowerShape : std::uint8_t { FromSeed, Level, Pyramid, Ramp, Spiral };
 
 // The windows of the cyberpunk homes (apartment slab, setback block,
-// terraced), in place of the tenements' sash windows. Each building wears
+// terraced, deck access), in place of the tenements' sash windows. Each building wears
 // two: the slab one on its long faces and the other on its ends; a setback
 // or terraced block changes from one to the other tier by tier.
 enum class HomeWindow : std::uint8_t {

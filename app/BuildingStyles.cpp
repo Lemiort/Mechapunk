@@ -392,7 +392,7 @@ KitParams DefaultsOf(LabStyle style) {
         case Hospital: params.windowWidth = 2.2F; params.wingWidth = 16; break;
         case Warehouse:
         case Factory: params.floorHeight = 4.5F; params.windowWidth = 2.4F; params.crownSteps = 0; break;
-        case Gallery: params.windowWidth = 1.2F; break;
+        case Gallery: params.windowWidth = 1.2F; params.crownSteps = 0; break;
         default: break;
     }
     return params;
