@@ -1,7 +1,9 @@
 // Where the rooms of a lab home go (LabInterior.hpp): the core, the
-// corridor, and the homes, shops and lobby cut along the facade's bays.
+// corridor, a dorm's shared rooms, shops and lobby, and the homes the
+// demand asks for, cut strip by strip as a bounded knapsack.
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstdint>
 #include <vector>
@@ -16,6 +18,12 @@ using kit::Floorplate;
 using kit::Hash;
 
 constexpr float kCorridorHalf = 0.8F;
+constexpr int kHomeTypes = 4;
+// The most a home grows past its least size before the bays left go to
+// another home.
+constexpr int kGrowth = 2;
+// Showers a dorm's shower room holds a bay.
+constexpr int kShowersPerBay = 3;
 
 // The tiles a floor stands on, as one rectangle (the home styles' floors
 // are rectangles); none when the floor is empty.
@@ -42,48 +50,245 @@ bool FloorRect(const std::vector<Mass>& masses, const KitParams& p, std::uint32_
     return any;
 }
 
-// How many bays each unit of a run of `count` bays takes: `corner` at an
-// end on the building's corner, `typical` between, the bays left over
-// spread one each from the middle out.
-std::vector<int> Split(int count, bool cornerFirst, bool cornerLast, int typical, int corner) {
+// Shops: two bays each, the bays left over spread from the middle.
+std::vector<int> ShopSizes(int count) {
     if (count <= 0) {
         return {};
     }
-    const int first = cornerFirst ? corner : 0;
-    const int last = cornerLast ? corner : 0;
-    if (first + last + std::min(typical, 1) > count) {
-        if (cornerFirst && cornerLast && count >= 2 * typical) {
-            return {count / 2, count - (count / 2)};
-        }
-        return {count};
-    }
-    const int middle = count - first - last;
-    const int units = middle / typical;
-    int left = middle % typical;
-    std::vector<int> sizes;
-    if (first > 0) {
-        sizes.push_back(first);
-    }
-    const auto start = static_cast<int>(sizes.size());
-    for (int unit = 0; unit < units; ++unit) {
-        sizes.push_back(typical);
-    }
-    if (last > 0) {
-        sizes.push_back(last);
-    }
-    if (units == 0 && sizes.empty()) {
-        return {count};
-    }
-    if (units == 0) {
-        // Too few between the corners: the corners take them.
-        sizes.front() += left;
-        return sizes;
-    }
-    for (int step = 0; left > 0; ++step, --left) {
-        const int index = start + (units / 2) + (((step % 2) == 0 ? 1 : -1) * ((step + 1) / 2));
-        sizes.at(static_cast<std::size_t>(std::clamp(index, start, start + units - 1))) += 1;
-    }
+    std::vector<int> sizes(static_cast<std::size_t>(std::max(1, count / 2)), 2);
+    sizes.front() += count - (2 * static_cast<int>(sizes.size()));
     return sizes;
+}
+
+// A run of bays between the corridor (or the walkway) and the outside wall.
+struct Strip {
+    int from;
+    int to;
+    float z0;
+    float z1;
+    bool doorOnPlusZ;
+    bool windowsOnPlusZ;
+};
+
+struct Home {
+    LabSpace kind;
+    int bays;
+};
+
+class Architect {
+public:
+    Architect(const KitParams& p, LabFloorPlan& plan, float bayWidth, bool top)
+        : p_(p), plan_(plan), bayWidth_(bayWidth), top_(top) {}
+
+    // The homes of a strip: as many still-wanted homes as fit (a bounded
+    // knapsack over the bays, each wanted home worth one), the bays left
+    // making them bigger or, past that, more homes of the most wanted type.
+    std::vector<Home> Homes(const Strip& strip, std::array<int, kHomeTypes>& remaining) const {
+        const int n = strip.to - strip.from;
+        const float depth = strip.z1 - strip.z0;
+        std::array<int, kHomeTypes> least{};
+        for (int type = 0; type < kHomeTypes; ++type) {
+            least[type] = 0;
+            for (int bays = 1; bays <= n; ++bays) {
+                LabUnit probe;
+                if (LayOutHome(HomeType(type), (static_cast<float>(bays) * bayWidth_) - 0.35F, depth, probe)) {
+                    least[type] = bays;
+                    break;
+                }
+            }
+        }
+        // The items: one for each home of a type still wanted that could fit.
+        struct Item {
+            int type;
+            int bays;
+            float value;
+        };
+        std::vector<Item> items;
+        for (int type = 0; type < kHomeTypes; ++type) {
+            if (least[type] == 0) {
+                continue;
+            }
+            const int copies = std::min(remaining[type], n / least[type]);
+            // Worth one; a little more for a bigger one (fewer bays wasted),
+            // and on the top floor big flats are worth more.
+            const float value = 1.0F + (0.01F * static_cast<float>(least[type])) + (top_ && type >= 2 ? 0.5F : 0.0F);
+            for (int copy = 0; copy < copies; ++copy) {
+                items.push_back({type, least[type], value});
+            }
+        }
+        // 0/1 knapsack: best[i] the most value with exactly i bays used.
+        constexpr float kNone = -1.0F;
+        std::vector<float> best(static_cast<std::size_t>(n + 1), kNone);
+        best[0] = 0.0F;
+        std::vector<std::vector<char>> took(items.size(), std::vector<char>(static_cast<std::size_t>(n + 1), 0));
+        for (std::size_t item = 0; item < items.size(); ++item) {
+            const int bays = items[item].bays;
+            for (int used = n; used >= bays; --used) {
+                const float before = best[static_cast<std::size_t>(used - bays)];
+                if (before >= 0.0F && before + items[item].value > best[static_cast<std::size_t>(used)] + 1e-4F) {
+                    best[static_cast<std::size_t>(used)] = before + items[item].value;
+                    took[item][static_cast<std::size_t>(used)] = 1;
+                }
+            }
+        }
+        int used = 0;
+        for (int bays = 0; bays <= n; ++bays) {
+            if (best[static_cast<std::size_t>(bays)] >= best[static_cast<std::size_t>(used)] - 1e-4F) {
+                used = bays;
+            }
+        }
+        std::vector<Home> homes;
+        for (int item = static_cast<int>(items.size()) - 1, at = used; item >= 0 && at > 0; --item) {
+            if (took[static_cast<std::size_t>(item)][static_cast<std::size_t>(at)] != 0) {
+                homes.push_back({HomeType(items[static_cast<std::size_t>(item)].type), items[static_cast<std::size_t>(item)].bays});
+                at -= items[static_cast<std::size_t>(item)].bays;
+            }
+        }
+        for (const Home& home : homes) {
+            remaining[static_cast<int>(home.kind) - static_cast<int>(LabSpace::Studio)] -= 1;
+        }
+        int left = n - used;
+        // Past what growing the homes takes: more homes of the most wanted
+        // type that fits (the demand is met here).
+        int fallback = -1;
+        for (int type = 0; type < kHomeTypes; ++type) {
+            if (least[type] > 0 && (fallback < 0 || p_.demand.at(static_cast<std::size_t>(type)) >
+                                                       p_.demand.at(static_cast<std::size_t>(fallback)))) {
+                fallback = type;
+            }
+        }
+        while (fallback >= 0 && left >= least[fallback] &&
+               (homes.empty() || left > kGrowth * static_cast<int>(homes.size()))) {
+            homes.push_back({HomeType(fallback), least[fallback]});
+            left -= least[fallback];
+        }
+        if (homes.empty()) {
+            // Too small for any home's rooms: one studio of what there is.
+            homes.push_back({LabSpace::Studio, n});
+            left = 0;
+        }
+        // The bays left make homes bigger, the biggest first.
+        std::ranges::sort(homes, [](const Home& a, const Home& b) { return a.bays > b.bays; });
+        for (std::size_t index = 0; left > 0; index = (index + 1) % homes.size(), --left) {
+            homes[index].bays += 1;
+        }
+        return homes;
+    }
+
+    // Puts units of `sizes` along the strip, the biggest on its corners.
+    void Place(const Strip& strip, std::vector<Home> homes) {
+        std::ranges::sort(homes, [](const Home& a, const Home& b) { return a.bays > b.bays; });
+        const bool cornerFirst = strip.from == 0;
+        const bool cornerLast = strip.to == Bays();
+        std::vector<Home> order;
+        if (cornerFirst && cornerLast) {
+            // The biggest at both ends, the smallest in the middle.
+            std::vector<Home> tail;
+            for (std::size_t index = 0; index < homes.size(); ++index) {
+                (index % 2 == 0 ? order : tail).push_back(homes[index]);
+            }
+            order.insert(order.end(), tail.rbegin(), tail.rend());
+        } else {
+            order = homes;
+            if (cornerLast) {
+                std::ranges::reverse(order);
+            }
+        }
+        int line = strip.from;
+        for (const Home& home : order) {
+            Add(strip, line, line + home.bays, home.kind);
+            line += home.bays;
+        }
+    }
+
+    void Add(const Strip& strip, int from, int to, LabSpace kind) {
+        LabUnit unit;
+        unit.kind = kind;
+        unit.rect = {At(from), At(to), strip.z0, strip.z1};
+        unit.bays = static_cast<std::uint32_t>(to - from);
+        unit.doorOnPlusZ = strip.doorOnPlusZ;
+        unit.windowsOnPlusZ = strip.windowsOnPlusZ;
+        // Shops and the lobby open in the middle; homes at the end nearer the core.
+        const float middle = (unit.rect.x0 + unit.rect.x1) * 0.5F;
+        const float coreMiddle = (plan_.core.x0 + plan_.core.x1) * 0.5F;
+        const bool centred = kind == LabSpace::Shop || kind == LabSpace::Lobby;
+        unit.doorX = centred ? middle : middle < coreMiddle ? unit.rect.x1 - 0.8F : unit.rect.x0 + 0.8F;
+        if (!IsHome(kind) || kind == LabSpace::DormRoom ||
+            !LayOutHome(kind, unit.rect.Width(), unit.rect.Depth(), unit)) {
+            unit.rooms = {{LabRoomKind::Whole, {0.0F, unit.rect.Width(), 0.0F, unit.rect.Depth()}}};
+            unit.walls.clear();
+        }
+        plan_.units.push_back(unit);
+    }
+
+    [[nodiscard]] int Bays() const { return static_cast<int>(plan_.bayLines.size()) - 1; }
+    [[nodiscard]] float At(int line) const {
+        if (line == 0) {
+            return plan_.inside.x0;
+        }
+        if (line == Bays()) {
+            return plan_.inside.x1;
+        }
+        return plan_.bayLines.at(static_cast<std::size_t>(line));
+    }
+
+private:
+    const KitParams& p_;
+    LabFloorPlan& plan_;
+    float bayWidth_;
+    bool top_;
+};
+
+// A dorm floor: rooms of a bay each, and beside the core as many shower
+// rooms and shared kitchens as its residents need.
+void DormFloor(const KitParams& p, Architect& architect, const std::vector<Strip>& strips, int core0, int core1) {
+    int bays = 0;
+    for (const Strip& strip : strips) {
+        bays += strip.to - strip.from;
+    }
+    const auto need = [&](int rooms) {
+        const int showers = (rooms + static_cast<int>(std::max(1U, p.dormPerShower)) - 1) / static_cast<int>(std::max(1U, p.dormPerShower));
+        const int kitchens = (rooms + static_cast<int>(std::max(1U, p.dormPerKitchen)) - 1) / static_cast<int>(std::max(1U, p.dormPerKitchen));
+        return std::pair{(showers + kShowersPerBay - 1) / kShowersPerBay, kitchens};
+    };
+    int shared = 0;
+    for (int round = 0; round < 8; ++round) {
+        const auto [showerBays, kitchenBays] = need(bays - shared);
+        if (showerBays + kitchenBays == shared) {
+            break;
+        }
+        shared = std::min(bays - 1, showerBays + kitchenBays);
+    }
+    const auto [showerBays, kitchenBays] = need(bays - shared);
+    // Bays nearest the core first, left and right in turn, back strips first.
+    struct Slot {
+        std::size_t strip;
+        int bay;
+        int distance;
+    };
+    std::vector<Slot> slots;
+    for (std::size_t index = 0; index < strips.size(); ++index) {
+        const Strip& strip = strips[index];
+        for (int bay = strip.from; bay < strip.to; ++bay) {
+            const int distance = bay < core0 ? core0 - 1 - bay : bay >= core1 ? bay - core1 : 0;
+            slots.push_back({index, bay, (distance * 2) + (strip.doorOnPlusZ ? 0 : 1000) + (bay < core0 ? 0 : 1)});
+        }
+    }
+    std::ranges::sort(slots, {}, &Slot::distance);
+    std::vector<std::vector<LabSpace>> kinds(strips.size());
+    for (std::size_t index = 0; index < strips.size(); ++index) {
+        kinds[index].assign(static_cast<std::size_t>(strips[index].to - strips[index].from), LabSpace::DormRoom);
+    }
+    for (int index = 0; index < showerBays + kitchenBays && index < static_cast<int>(slots.size()); ++index) {
+        const Slot& slot = slots[static_cast<std::size_t>(index)];
+        kinds[slot.strip][static_cast<std::size_t>(slot.bay - strips[slot.strip].from)] =
+            index < showerBays ? LabSpace::ShowerRoom : LabSpace::SharedKitchen;
+    }
+    for (std::size_t index = 0; index < strips.size(); ++index) {
+        for (int bay = strips[index].from; bay < strips[index].to; ++bay) {
+            architect.Add(strips[index], bay, bay + 1, kinds[index][static_cast<std::size_t>(bay - strips[index].from)]);
+        }
+    }
 }
 
 }  // namespace
@@ -94,9 +299,45 @@ const char* LabSpaceName(LabSpace space) {
         case LabSpace::Shop: return "shop";
         case LabSpace::DormRoom: return "dorm room";
         case LabSpace::Studio: return "studio";
-        case LabSpace::Flat: return "flat";
+        case LabSpace::OneBed: return "one bedroom";
+        case LabSpace::TwoBed: return "two bedrooms";
+        case LabSpace::ThreeBed: return "three bedrooms";
+        case LabSpace::SharedKitchen: return "shared kitchen";
+        case LabSpace::ShowerRoom: return "shower room";
     }
     return "?";
+}
+
+const char* LabRoomName(LabRoomKind kind) {
+    switch (kind) {
+        case LabRoomKind::Whole: return "whole";
+        case LabRoomKind::Entry: return "entry";
+        case LabRoomKind::Hall: return "hall";
+        case LabRoomKind::Bathroom: return "bathroom";
+        case LabRoomKind::Kitchen: return "kitchen";
+        case LabRoomKind::Living: return "living room";
+        case LabRoomKind::Bedroom: return "bedroom";
+    }
+    return "?";
+}
+
+LabRect LabFrame::World(const LabRect& local) const {
+    const float xa = X(local.x0);
+    const float xb = X(local.x1);
+    const float za = Z(local.z0);
+    const float zb = Z(local.z1);
+    return {std::min(xa, xb), std::max(xa, xb), std::min(za, zb), std::max(za, zb)};
+}
+
+LabFrame FrameOf(const LabUnit& unit) {
+    LabFrame frame;
+    frame.x0 = unit.rect.x0;
+    frame.width = unit.rect.Width();
+    frame.depth = unit.rect.Depth();
+    frame.doorZ = unit.doorOnPlusZ ? unit.rect.z1 : unit.rect.z0;
+    frame.sv = unit.doorOnPlusZ ? -1.0F : 1.0F;
+    frame.mirror = unit.doorX - unit.rect.x0 > frame.width * 0.5F;
+    return frame;
 }
 
 bool HasInterior(LabStyle style) {
@@ -138,8 +379,10 @@ LabInterior PlanInterior(const KitParams& p) {
     interior.lifts = rects.size() > 6U && !dorm ? 2U : 1U;
     // The corridor runs through the middle of the part every floor shares.
     const float corridorZ = (shared.z0 + shared.z1) * 0.5F;
-    const int typical = dorm ? 1 : 2 + static_cast<int>(Hash(p.seed, 1201U) % 2U);
-    const int corner = dorm ? 1 : 3;
+    std::array<int, kHomeTypes> remaining{};
+    for (int type = 0; type < kHomeTypes; ++type) {
+        remaining[type] = p.demand.at(static_cast<std::size_t>(type));
+    }
     for (std::uint32_t floor = 0; floor < rects.size(); ++floor) {
         const LabRect& outer = rects[floor];
         LabFloorPlan plan;
@@ -151,15 +394,6 @@ LabInterior PlanInterior(const KitParams& p) {
         for (int line = 0; line <= bays; ++line) {
             plan.bayLines.push_back(outer.x0 + (width * static_cast<float>(line) / static_cast<float>(bays)));
         }
-        const auto at = [&](int line) {
-            if (line == 0) {
-                return plan.inside.x0;
-            }
-            if (line == bays) {
-                return plan.inside.x1;
-            }
-            return plan.bayLines.at(static_cast<std::size_t>(line));
-        };
         // The core: two bays (three with two lifts) in the middle.
         const int coreBays = std::min(bays, interior.lifts == 2U ? 3 : 2);
         const int core0 = std::max(0, (bays - coreBays) / 2);
@@ -167,46 +401,33 @@ LabInterior PlanInterior(const KitParams& p) {
         plan.corridor = !deck;
         plan.corridorZ0 = corridorZ - kCorridorHalf;
         plan.corridorZ1 = corridorZ + kCorridorHalf;
-        plan.core = {at(core0), at(core1), plan.inside.z0, deck ? plan.inside.z1 : plan.corridorZ0};
-        const auto cut = [&](int from, int to, float z0, float z1, bool plusZDoor, bool windowsPlusZ, bool street) {
-            const std::vector<int> sizes =
-                street ? Split(to - from, from == 0, to == bays, 2, 2) : Split(to - from, from == 0, to == bays, typical, corner);
-            int line = from;
-            for (const int size : sizes) {
-                LabUnit unit;
-                unit.rect = {at(line), at(line + size), z0, z1};
-                unit.bays = static_cast<std::uint32_t>(size);
-                unit.kind = street ? LabSpace::Shop : dorm ? LabSpace::DormRoom : size <= 2 ? LabSpace::Studio : LabSpace::Flat;
-                unit.doorOnPlusZ = plusZDoor;
-                unit.windowsOnPlusZ = windowsPlusZ;
-                // Shops open in the middle; homes at the end nearer the core.
-                const float middle = (unit.rect.x0 + unit.rect.x1) * 0.5F;
-                const float coreMiddle = (plan.core.x0 + plan.core.x1) * 0.5F;
-                unit.doorX = street ? middle : middle < coreMiddle ? unit.rect.x1 - 0.8F : unit.rect.x0 + 0.8F;
-                plan.units.push_back(unit);
-                line += size;
+        Architect architect(p, plan, width / static_cast<float>(bays), floor + 1U == rects.size());
+        plan.core = {architect.At(core0), architect.At(core1), plan.inside.z0, deck ? plan.inside.z1 : plan.corridorZ0};
+        const float backZ1 = deck ? plan.inside.z1 : plan.corridorZ0;
+        std::vector<Strip> strips;
+        strips.push_back({0, core0, plan.inside.z0, backZ1, true, false});
+        strips.push_back({core1, bays, plan.inside.z0, backZ1, true, false});
+        const bool shopFloor = floor == 0 && shops && !deck;
+        if (shopFloor) {
+            const Strip west{0, core0, plan.corridorZ1, plan.inside.z1, true, true};
+            const Strip east{core1, bays, plan.corridorZ1, plan.inside.z1, true, true};
+            for (const Strip& strip : {west, east}) {
+                int line = strip.from;
+                for (const int size : ShopSizes(strip.to - strip.from)) {
+                    architect.Add(strip, line, line + size, LabSpace::Shop);
+                    line += size;
+                }
             }
-        };
-        if (deck) {
-            // Homes the whole depth, their doors on the walkway.
-            cut(0, core0, plan.inside.z0, plan.inside.z1, true, false, false);
-            cut(core1, bays, plan.inside.z0, plan.inside.z1, true, false, false);
+            architect.Add({core0, core1, plan.corridorZ1, plan.inside.z1, true, true}, core0, core1, LabSpace::Lobby);
+        } else if (!deck) {
+            strips.push_back({0, bays, plan.corridorZ1, plan.inside.z1, false, true});
+        }
+        std::erase_if(strips, [](const Strip& strip) { return strip.to <= strip.from; });
+        if (dorm) {
+            DormFloor(p, architect, strips, core0, core1);
         } else {
-            cut(0, core0, plan.inside.z0, plan.corridorZ0, true, false, false);
-            cut(core1, bays, plan.inside.z0, plan.corridorZ0, true, false, false);
-            if (floor == 0 && shops) {
-                cut(0, core0, plan.corridorZ1, plan.inside.z1, true, true, true);
-                cut(core1, bays, plan.corridorZ1, plan.inside.z1, true, true, true);
-                LabUnit lobby;
-                lobby.kind = LabSpace::Lobby;
-                lobby.rect = {plan.core.x0, plan.core.x1, plan.corridorZ1, plan.inside.z1};
-                lobby.bays = static_cast<std::uint32_t>(coreBays);
-                lobby.doorX = (plan.core.x0 + plan.core.x1) * 0.5F;
-                lobby.doorOnPlusZ = true;
-                lobby.windowsOnPlusZ = true;
-                plan.units.push_back(lobby);
-            } else {
-                cut(0, bays, plan.corridorZ1, plan.inside.z1, false, true, false);
+            for (const Strip& strip : strips) {
+                architect.Place(strip, architect.Homes(strip, remaining));
             }
         }
         interior.floors.push_back(plan);

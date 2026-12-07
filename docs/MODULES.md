@@ -76,10 +76,12 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | building-features | 13k | `BuildingKit.hpp`, `BuildingKitInternal.hpp`, `BuildingFeatures.cpp` |
 | building-ornaments | 12k | `BuildingKit.hpp`, `BuildingKitInternal.hpp`, `BuildingOrnaments.cpp` (meshes: `assets/forma/*.forma`) |
 | building-windows | 10k | `BuildingKit.hpp`, `BuildingKitInternal.hpp`, `BuildingWindows.cpp` |
-| building-lab | 10k | `BuildingKit.hpp`, `BuildingLab.cpp`, `GameRenderer.hpp`, `OrbitCamera.hpp`, `LabLines.hpp` |
+| building-lab | 10k | `BuildingKit.hpp`, `BuildingLab.cpp`, `GameRenderer.hpp`, `OrbitCamera.hpp`, `LabLines.hpp`, `LabPanels.hpp` |
 | lab-interior | 12k | `BuildingKit.hpp`, `LabInterior.hpp`, `LabInteriorPlan.cpp`, `LabInteriorWalls.cpp`, `LabInteriorTests.cpp` |
+| lab-homes | 8k | `LabInterior.hpp`, `BuildingKit.hpp`, `LabInteriorHomes.cpp` |
 | lab-rooms | 9k | `BuildingKit.hpp`, `LabInterior.hpp`, `LabInteriorRooms.cpp` (meshes: `assets/forma/*.forma`) |
 | lab-lines | 4k | `LabLines.hpp`, `LabLines.cpp` |
+| lab-panels | 9k | `BuildingKit.hpp`, `LabPanels.hpp`, `LabPanels.cpp` |
 | floor-shell | 13k | `Interior.hpp`, `InteriorKit.hpp`, `Plates.hpp`, `BuildingForm.hpp`, `InteriorShell.cpp`, `Interior.cpp`, `LayoutStyleTests.cpp` |
 | rendering | 15k | `GameRenderer.hpp`, `GameRenderer.cpp`, `Props.hpp`, `Props.cpp`, `FigureTests.cpp`, `Rain.hpp`, `Rain.cpp`, `OrbitCamera.hpp` |
 | ui | 16k | `main.cpp`, `SimulationHost.hpp`, `SimulationHost.cpp` |
@@ -189,10 +191,12 @@ anonymous namespace. `docs/MODULES.md` says which files to open for a task.
 | `BuildingFeatures.cpp` | Roof gear, signs, canopies, porticos, helipads; neon roof lines, blade signs, billboards, dishes and antennas (`CityMarks`); the docks, sawtooth roofs and chimneys of the industrial styles |
 | `BuildingStyles.cpp` | The lab's 18 styles (`RulesOf`: lot sizes, floors, facade), their defaults, and `MassingOf`: what each architect puts on the lot (block, tower on a podium, wings, lobby, hall), and the art deco ziggurat steps at the top of each block; megatowers (`MegaTower`): one mass of bodies welded round a machine core, sharing one rhythm of tiers and louvred waists, each body's height set by where it stands and the tower's shape (`Ranks`: level, pyramid, ramp, spiral) |
 | `BuildingLab.cpp` | `mechapunk-buildings`: one building of the kit on its lot, the tile grid and the street, every parameter in the UI, day/night, cutaway at any floor, a wireframe and block gizmos (hover a block to name it) |
-| `LabInterior.hpp` | Interiors of the lab's homes: `PlanInterior` (the core through every floor, the corridor, homes, shops and lobby cut on the facade's bays) and `BuildInterior` (their pieces) |
-| `LabInteriorPlan.cpp` | Where the core, corridor and units go on each floor; how a run of bays is split into homes |
-| `LabInteriorRooms.cpp` | The furniture of each unit in its own frame (dorm room, studio, flat with bedrooms behind partitions, shop, lobby), placed only where it fits; the furniture is Forma meshes with lit `_accent` parts |
+| `LabInterior.hpp` | Interiors of the lab's homes: `PlanInterior` (the core through every floor, the corridor, a dorm's shared kitchens and shower rooms, shops and lobby, then homes cut on the facade's bays against the demand for each type) and `BuildInterior` (their pieces) |
+| `LabInteriorPlan.cpp` | The architect: core, corridor and shared rooms first, then each strip of bays a bounded knapsack of the home types still wanted; bays left make homes bigger, big homes on the corners |
+| `LabInteriorHomes.cpp` | The rooms of each home type (studio, one to three bedrooms), each with a least width and area, and the walls between them |
+| `LabInteriorRooms.cpp` | The furniture, room by room in each unit's frame (bathroom, kitchen, living room, bedroom, dorm room, shared kitchen, shower room, shop, lobby), placed only where it fits; the furniture is Forma meshes with lit `_accent` parts |
 | `LabInteriorWalls.cpp` | Floor finishes, corridor walls with doors, party walls, the core's dog-leg stair and lift shafts |
+| `LabPanels.hpp` / `LabPanels.cpp` | The lab's parameter panels: massing, interiors (demand per home type, dorm residents per shower and kitchen), storey, facade, roof |
 | `LabLines.hpp` / `LabLines.cpp` | The lab's lines: block edges drawn over the lit frame, seen through (wireframe) or hidden behind the blocks' own depth (gizmos) |
 | `InteriorShell.cpp` | The core at its place, arm corridors, outside walls along the plate's outline with a window a bay, plant floors |
 | `InteriorHomes.cpp` | Dorm rooms, studios, flats along every side of every arm; penthouses over any plate |

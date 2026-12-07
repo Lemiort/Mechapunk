@@ -1,6 +1,7 @@
 // The walls of a lab home's interior (LabInterior.hpp): floor finishes,
-// the corridor's walls with a door into every home, party walls on the bay
-// lines, and the core: a dog-leg stair, lift shafts with their doors.
+// the corridor's walls with a door into every unit, party walls on the bay
+// lines, the walls between a home's rooms, and the core: a dog-leg stair,
+// lift shafts with their doors.
 
 #include <algorithm>
 #include <cmath>
@@ -36,13 +37,18 @@ public:
             Finish(unit.rect);
             // A party wall on the unit's east bay line.
             if (unit.rect.x1 < plan.inside.x1 - 0.01F) {
-                AlongZ(unit.rect.x1, unit.rect.z0, unit.rect.z1, kPartyWall, {});
+                AlongZ(unit.rect.x1, unit.rect.z0, unit.rect.z1, kPartyWall);
+            }
+            const LabFrame frame = FrameOf(unit);
+            for (const LabWall& wall : unit.walls) {
+                const LabRect box = frame.World(wall.local);
+                Add({box.x0, wall.lintel ? y0_ + kDoorTop : y0_, box.z0}, {box.x1, y1_, box.z1}, PieceKind::Partition);
             }
         }
         const LabRect& core = plan.core;
         Finish(core);
-        AlongZ(core.x0, core.z0, core.z1, kPartyWall, {});
-        AlongZ(core.x1, core.z0, core.z1, kPartyWall, {});
+        AlongZ(core.x0, core.z0, core.z1, kPartyWall);
+        AlongZ(core.x1, core.z0, core.z1, kPartyWall);
         const float coreMiddle = (core.x0 + core.x1) * 0.5F;
         if (plan.corridor) {
             Finish({plan.inside.x0, plan.inside.x1, plan.corridorZ0, plan.corridorZ1});
@@ -52,6 +58,8 @@ public:
                 const std::pair door{unit.doorX - (kDoorWidth * 0.5F), unit.doorX + (kDoorWidth * 0.5F)};
                 if (unit.kind == LabSpace::Lobby) {
                     front.emplace_back(unit.rect.x0, unit.rect.x1);  // Open to the corridor.
+                } else if (unit.kind == LabSpace::Shop) {
+                    continue;  // Shops open on the street.
                 } else if (unit.doorOnPlusZ && std::abs(unit.rect.z1 - plan.corridorZ0) < 0.01F) {
                     back.push_back(door);
                 } else if (!unit.doorOnPlusZ && std::abs(unit.rect.z0 - plan.corridorZ1) < 0.01F) {
@@ -89,7 +97,7 @@ private:
         }
         Add({cursor, y0_, z - (thick * 0.5F)}, {xb, y1_, z + (thick * 0.5F)}, PieceKind::Partition);
     }
-    void AlongZ(float x, float za, float zb, float thick, const std::vector<std::pair<float, float>>& /*gaps*/) {
+    void AlongZ(float x, float za, float zb, float thick) {
         Add({x - (thick * 0.5F), y0_, za}, {x + (thick * 0.5F), y1_, zb}, PieceKind::Partition);
     }
 

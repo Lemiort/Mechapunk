@@ -278,3 +278,13 @@ open floor's slab by its plate, nothing above. City view draws no interiors.
   (`mechapunk-buildings`, `app/BuildingKit.cpp`); the game does not use it
   yet. The cutaway draws the floors below the open one with the same pieces,
   not lit wall boxes.
+
+Interiors as an architect's problem (2026-12-07): each floor is solved on its
+own area. Core, corridor and (dorm) shared kitchens and shower rooms first,
+sized by the floor's residents (`dormPerShower`, `dormPerKitchen`); then each
+strip of bays is a bounded knapsack over the home types still wanted
+(`KitParams::demand`: studio, one, two, three bedrooms), a type's least bays
+coming from its rooms' least widths and areas at that strip's depth. Bays
+left make homes bigger; big homes take corners; the top floor favours big
+flats. Furniture is a layer laid out room by room. The lab sets the demand
+with sliders; the sim's housing market should set it later.

@@ -1,15 +1,22 @@
 #pragma once
 
 // Interiors of the building lab's homes (dorm, apartment slab, setback
-// block, terraced, deck access). A core of stairs and lifts stands in the
-// part of the footprint every floor shares, so it runs straight up the
-// building; a corridor runs along the floor through the core (deck access
-// has none: its homes open onto the walkways); the strips on either side
-// are cut into homes along the facade's bays, so every party wall meets the
-// outside wall between two windows. A dorm has a room a bay; other blocks
-// have a big flat on each corner and studios or flats between, two or three
-// bays by the seed. The ground floor of a block with a shopfront has shops
-// on the street and a lobby from the front door to the core.
+// block, terraced, deck access): an architect's problem, solved floor by
+// floor. First what the building must have: a core of stairs and lifts in
+// the part of the footprint every floor shares (so it runs straight up),
+// a corridor through it (deck access: homes open onto the walkways), shops
+// and a lobby on a shopfront's ground floor, and on a dorm's floors shared
+// kitchens and shower rooms for as many residents as the floor gets. Then
+// the homes, against the demand for each type (`KitParams::demand`): each
+// strip of bays between the corridor and the outside wall is a bounded
+// knapsack, homes as items of a whole number of bays, each worth one
+// while its type is still wanted, so as many wanted homes as fit are cut,
+// floor after floor, until the demand is met. A home type is a set of
+// rooms (`LabRoomKind`), each with a least width and area, so how many
+// bays a type needs depends on how deep the floor is: a deep tier fits
+// bigger homes than a shallow one. Bays left over make homes bigger; the
+// biggest homes take the corners, and the top floor favours big flats.
+// Party walls stand on the facade's bay lines, between two windows.
 //
 // Lot meters, as in BuildingKit.hpp (x along the street, z from the back of
 // the lot to the street, y up), not centred.
@@ -21,9 +28,31 @@
 
 namespace mechapunk {
 
-enum class LabSpace : std::uint8_t { Lobby, Shop, DormRoom, Studio, Flat };
-inline constexpr int kLabSpaces = 5;
+enum class LabSpace : std::uint8_t {
+    Lobby,
+    Shop,
+    DormRoom,
+    Studio,         // one room with a kitchenette and a bed, and a bathroom
+    OneBed,         // a living room, a bedroom, a kitchen, a bathroom
+    TwoBed,
+    ThreeBed,
+    SharedKitchen,  // a dorm's kitchen for its floor
+    ShowerRoom,     // a dorm's showers, toilets and basins for its floor
+};
+inline constexpr int kLabSpaces = 9;
 [[nodiscard]] const char* LabSpaceName(LabSpace space);
+// The types of home a demand is given for, Studio to ThreeBed.
+[[nodiscard]] constexpr LabSpace HomeType(int index) {
+    return static_cast<LabSpace>(static_cast<int>(LabSpace::Studio) + index);
+}
+[[nodiscard]] constexpr bool IsHome(LabSpace space) {
+    return space == LabSpace::DormRoom || (space >= LabSpace::Studio && space <= LabSpace::ThreeBed);
+}
+
+// The rooms of a home. A unit that is one room (a dorm room, a shop, the
+// lobby, a shared kitchen or shower room) has one `Whole`.
+enum class LabRoomKind : std::uint8_t { Whole, Entry, Hall, Bathroom, Kitchen, Living, Bedroom };
+[[nodiscard]] const char* LabRoomName(LabRoomKind kind);
 
 struct LabRect {
     float x0{};
@@ -34,6 +63,18 @@ struct LabRect {
     [[nodiscard]] float Depth() const { return z1 - z0; }
 };
 
+// A room or a wall inside a unit, in the unit's own frame: `x` (u) along
+// the unit from its end nearer the door, `z` (v) from the wall with its
+// door to the far wall (the windows of a home).
+struct LabRoom {
+    LabRoomKind kind{LabRoomKind::Whole};
+    LabRect local;
+};
+struct LabWall {
+    LabRect local;
+    bool lintel{false};  // Only over a door: from the door's head up.
+};
+
 struct LabUnit {
     LabSpace kind{LabSpace::Studio};
     LabRect rect;  // Between the lines of its walls.
@@ -41,7 +82,24 @@ struct LabUnit {
     float doorX{};          // The middle of its door.
     bool doorOnPlusZ{};     // Its door is in its +z wall (else its -z wall).
     bool windowsOnPlusZ{};  // Its outside wall, with the windows, is on +z.
+    std::vector<LabRoom> rooms;
+    std::vector<LabWall> walls;
 };
+
+// A unit's frame: from its local u, v to lot x, z.
+struct LabFrame {
+    float x0{};
+    float width{};
+    float depth{};
+    float doorZ{};
+    float sv{1.0F};       // +1 when v runs toward +z.
+    bool mirror{false};  // u runs toward -x.
+    [[nodiscard]] float X(float u) const { return mirror ? x0 + width - u : x0 + u; }
+    [[nodiscard]] float Z(float v) const { return doorZ + (sv * v); }
+    [[nodiscard]] LabRect World(const LabRect& local) const;
+    [[nodiscard]] float DoorU(float doorX) const { return mirror ? x0 + width - doorX : doorX - x0; }
+};
+[[nodiscard]] LabFrame FrameOf(const LabUnit& unit);
 
 struct LabFloorPlan {
     std::uint32_t floor{};
@@ -65,11 +123,13 @@ struct LabInterior {
 // The interior of a building (its params after `Clamped`); no floors for
 // styles without one.
 [[nodiscard]] LabInterior PlanInterior(const KitParams& params);
-// Its walls, doors, stairs, lifts and floor finishes, in lot meters.
+// The rooms and inner walls of a home of `kind` `width` by `depth` m
+// (LabInteriorHomes.cpp); false when its rooms do not fit.
+bool LayOutHome(LabSpace kind, float width, float depth, LabUnit& unit);
+// Its walls, doors, stairs, lifts and floor finishes, in lot meters; the
+// furniture too when the params' `ornaments` are on.
 void BuildInterior(const KitParams& params, const LabInterior& interior, std::vector<KitPiece>& pieces);
-// The furniture of every unit (LabInteriorRooms.cpp), with partitions
-// round bathrooms and bedrooms; part of `BuildInterior` when the
-// params' `ornaments` are on.
+// The furniture of every room (LabInteriorRooms.cpp).
 void FurnishInterior(const KitParams& params, const LabInterior& interior, std::vector<KitPiece>& pieces);
 
 }  // namespace mechapunk

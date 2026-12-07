@@ -28,6 +28,7 @@
 #include "BuildingKit.hpp"
 #include "GameRenderer.hpp"
 #include "LabLines.hpp"
+#include "LabPanels.hpp"
 #include "ImGuiOverlay.hpp"
 #include "MeshBatch.hpp"
 #include "OrbitCamera.hpp"
@@ -286,35 +287,9 @@ private:
             }
             ImGui::Checkbox("show the tile grid", &showGrid_);
         }
-        if (ImGui::CollapsingHeader("Massing", ImGuiTreeNodeFlags_DefaultOpen)) {
-            int podium = static_cast<int>(p_.podiumFloors);
-            if (Changed(ImGui::SliderInt("podium floors", &podium, 1, 8))) {
-                p_.podiumFloors = static_cast<std::uint32_t>(podium);
-            }
-            Changed(ImGui::SliderFloat("tower share of the lot", &p_.towerShare, 0.2F, 0.9F));
-            int shape = static_cast<int>(p_.towerShape);
-            if (Changed(ImGui::Combo("megatower shape", &shape, "from the seed\0level\0pyramid\0ramp\0spiral\0"))) {
-                p_.towerShape = static_cast<TowerShape>(shape);
-            }
-            int window = static_cast<int>(p_.homeWindow);
-            if (Changed(ImGui::Combo("cyberpunk homes' window", &window, "from the seed\0glass pods\0glass bands\0slits\0deep frames\0"))) {
-                p_.homeWindow = static_cast<HomeWindow>(window);
-            }
-            int every = static_cast<int>(p_.setbackEvery);
-            if (Changed(ImGui::SliderInt("setback every (floors)", &every, 1, 30))) {
-                p_.setbackEvery = static_cast<std::uint32_t>(every);
-            }
-            Changed(ImGui::SliderInt("setback step (m)", &p_.setbackStep, 1, 8));
-            Changed(ImGui::SliderInt("wing width (m)", &p_.wingWidth, 8, 30));
-            int steps = static_cast<int>(p_.crownSteps);
-            if (Changed(ImGui::SliderInt("ziggurat steps", &steps, 0, 4))) {
-                p_.crownSteps = static_cast<std::uint32_t>(steps);
-            }
-            ImGui::TextDisabled("Each style uses the ones its recipe needs.");
-        }
+        Changed(MassingPanel(p_));
         if (ImGui::CollapsingHeader("Structure", ImGuiTreeNodeFlags_DefaultOpen)) {
-            Changed(ImGui::Checkbox("interiors", &p_.interiors));
-            ImGui::SameLine();
+            Changed(InteriorPanel(p_));
             Changed(ImGui::Checkbox("wireframe", &wireframe_));
             ImGui::SameLine();
             ImGui::Checkbox("block gizmos", &gizmos_);
@@ -339,42 +314,7 @@ private:
             Changed(ImGui::Checkbox("framed windows with sills (Forma)", &p_.windowFrames));
             Changed(ImGui::Checkbox("bevelled towers (Forma)", &p_.bevels));
         }
-        if (ImGui::CollapsingHeader("Storey")) {
-            Changed(ImGui::SliderFloat("floor height", &p_.floorHeight, 2.8F, 8.0F, "%.2f m"));
-            Changed(ImGui::SliderFloat("slab thickness", &p_.slabThickness, 0.15F, 1.0F, "%.2f m"));
-            Changed(ImGui::SliderFloat("slab edge out", &p_.slabProjection, 0.0F, 1.0F, "%.2f m"));
-            Changed(ImGui::SliderFloat("wall thickness", &p_.wallThickness, 0.1F, 0.8F, "%.2f m"));
-        }
-        if (ImGui::CollapsingHeader("Facade")) {
-            Changed(ImGui::Checkbox("facade from the style", &p_.kitFromStyle));
-            if (!p_.kitFromStyle) {
-                int kit = static_cast<int>(p_.kit);
-                if (Changed(ImGui::Combo("facade", &kit,
-                                         "punched windows\0ribbon windows\0curtain wall\0structural grid\0glass with fins\0blank walls\0art deco piers\0"))) {
-                    p_.kit = static_cast<FacadeKit>(kit);
-                }
-            } else {
-                ImGui::Text("facade: %s", FacadeKitName(rules.kit));
-            }
-            Changed(ImGui::SliderFloat("bay width", &p_.bayWidth, 1.5F, 8.0F, "%.2f m"));
-            Changed(ImGui::SliderFloat("window width", &p_.windowWidth, 0.4F, 6.0F, "%.2f m"));
-            Changed(ImGui::SliderFloat("sill", &p_.sill, 0.0F, 1.5F, "%.2f m"));
-            Changed(ImGui::SliderFloat("head", &p_.head, 1.5F, 6.0F, "%.2f m"));
-            Changed(ImGui::SliderFloat("pier width", &p_.pierWidth, 0.1F, 1.5F, "%.2f m"));
-            Changed(ImGui::SliderFloat("pier depth (art deco)", &p_.pierDepth, 0.0F, 1.2F, "%.2f m"));
-            Changed(ImGui::SliderFloat("glass recess", &p_.glassRecess, 0.0F, 0.7F, "%.2f m"));
-            Changed(ImGui::SliderFloat("frame width", &p_.frameWidth, 0.02F, 0.3F, "%.2f m"));
-            Changed(ImGui::SliderFloat("mullion spacing", &p_.mullionSpacing, 0.0F, 4.0F, "%.2f m"));
-            Changed(ImGui::SliderFloat("fin depth", &p_.finDepth, 0.1F, 2.0F, "%.2f m"));
-            Changed(ImGui::SliderFloat("fin width", &p_.finWidth, 0.05F, 0.6F, "%.2f m"));
-            Changed(ImGui::SliderFloat("fin spacing", &p_.finSpacing, 0.6F, 5.0F, "%.2f m"));
-            Changed(ImGui::SliderFloat("shopfront head", &p_.shopfrontHead, 2.0F, 5.5F, "%.2f m"));
-        }
-        if (ImGui::CollapsingHeader("Roof")) {
-            Changed(ImGui::SliderFloat("parapet height", &p_.parapetHeight, 0.0F, 2.5F, "%.2f m"));
-            Changed(ImGui::Checkbox("roof gear", &p_.roofGear));
-            Changed(ImGui::SliderFloat("spire height", &p_.spireHeight, 0.0F, 80.0F, "%.0f m"));
-        }
+        Changed(DetailPanels(p_));
         if (ImGui::CollapsingHeader("Cutaway", ImGuiTreeNodeFlags_DefaultOpen)) {
             Changed(ImGui::Checkbox("open a floor", &cutaway_));
             if (cutaway_) {
@@ -423,10 +363,13 @@ private:
         for (KitPiece piece : pieces_) {
             const auto ornament = static_cast<std::size_t>(piece.ornament);
             const Mesh* mesh = ornament != 0 ? ornamentMeshes_.at(ornament).get() : nullptr;
-            if (cutaway_ && piece.floor >= open && mesh != nullptr) {
-                continue;  // An ornament cannot be cut; it goes with its floor.
+            // An ornament cannot be cut: it goes with its floor, but the open
+            // floor keeps its furniture.
+            if (cutaway_ && mesh != nullptr && (piece.floor > open || (piece.floor == open && piece.kind != PieceKind::Furniture))) {
+                continue;
             }
-            if (cutaway_ && piece.floor >= open) {
+            const bool openFurniture = piece.floor == open && piece.kind == PieceKind::Furniture;
+            if (cutaway_ && piece.floor >= open && !openFurniture) {
                 // The open floor is cut at sill height; everything above it goes.
                 if (piece.floor > open || piece.minimum.y >= cut) {
                     continue;

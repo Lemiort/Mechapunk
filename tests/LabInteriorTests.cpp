@@ -5,6 +5,7 @@
 #include <gtest/gtest.h>
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <iterator>
 #include <vector>
@@ -59,8 +60,21 @@ void ExpectSound(const KitParams& raw, const char* what) {
                 EXPECT_TRUE(face || bay) << what << " x " << x;
             }
             if (params.style == LabStyle::Dorm) {
-                EXPECT_TRUE(unit.kind == LabSpace::DormRoom || unit.kind == LabSpace::Shop || unit.kind == LabSpace::Lobby) << what;
+                EXPECT_TRUE(unit.kind == LabSpace::DormRoom || unit.kind == LabSpace::Shop || unit.kind == LabSpace::Lobby ||
+                            unit.kind == LabSpace::SharedKitchen || unit.kind == LabSpace::ShowerRoom)
+                    << what;
             }
+            // Its rooms fill the unit without overlapping.
+            float rooms = 0.0F;
+            for (std::size_t a = 0; a < unit.rooms.size(); ++a) {
+                const LabRect& room = unit.rooms[a].local;
+                EXPECT_TRUE(Inside(room, {0.0F, unit.rect.Width(), 0.0F, unit.rect.Depth()})) << what;
+                rooms += Area(room);
+                for (std::size_t b = a + 1; b < unit.rooms.size(); ++b) {
+                    EXPECT_FALSE(Overlap(room, unit.rooms[b].local)) << what << " " << mechapunk::LabSpaceName(unit.kind);
+                }
+            }
+            EXPECT_NEAR(rooms, Area(unit.rect), 0.5F) << what << " " << mechapunk::LabSpaceName(unit.kind);
             spaces.push_back(unit.rect);
         }
         float area = 0.0F;
@@ -97,13 +111,75 @@ TEST(LabInterior, EveryHomeIsCutCleanlyOnEveryLot) {
     }
 }
 
-TEST(LabInterior, BlocksHaveCornerFlatsAndADormHasRooms) {
-    const auto slab = mechapunk::PlanInterior(mechapunk::Clamped(mechapunk::DefaultsOf(LabStyle::Slab)));
-    const auto& upper = slab.floors.at(2);
-    const auto flats = std::ranges::count_if(upper.units, [](const auto& unit) { return unit.kind == LabSpace::Flat; });
-    EXPECT_GE(flats, 2);
-    const auto dorm = mechapunk::PlanInterior(mechapunk::Clamped(mechapunk::DefaultsOf(LabStyle::Dorm)));
-    EXPECT_GT(std::ranges::count_if(dorm.floors.at(1).units, [](const auto& unit) { return unit.kind == LabSpace::DormRoom; }), 6);
+namespace {
+
+std::array<int, mechapunk::kLabSpaces> Count(const mechapunk::LabInterior& interior) {
+    std::array<int, mechapunk::kLabSpaces> count{};
+    for (const auto& plan : interior.floors) {
+        for (const auto& unit : plan.units) {
+            count.at(static_cast<std::size_t>(unit.kind)) += 1;
+        }
+    }
+    return count;
+}
+int Of(const std::array<int, mechapunk::kLabSpaces>& count, LabSpace kind) { return count.at(static_cast<std::size_t>(kind)); }
+
+}  // namespace
+
+TEST(LabInterior, TheArchitectCutsWhatIsWanted) {
+    KitParams params = mechapunk::DefaultsOf(LabStyle::Slab);
+    params.demand = {500, 0, 0, 0};
+    const auto studios = Count(mechapunk::PlanInterior(mechapunk::Clamped(params)));
+    params.demand = {0, 0, 0, 500};
+    const auto big = Count(mechapunk::PlanInterior(mechapunk::Clamped(params)));
+    EXPECT_GT(Of(studios, LabSpace::Studio), 20);
+    EXPECT_EQ(Of(studios, LabSpace::ThreeBed), 0);
+    EXPECT_GT(Of(big, LabSpace::ThreeBed), 4);
+    EXPECT_EQ(Of(big, LabSpace::Studio), 0);
+    EXPECT_GT(Of(studios, LabSpace::Studio), 2 * Of(big, LabSpace::ThreeBed));
+    // A small demand is met and no more: the bays left make homes bigger.
+    params.demand = {0, 3, 2, 0};
+    const auto few = Count(mechapunk::PlanInterior(mechapunk::Clamped(params)));
+    EXPECT_EQ(Of(few, LabSpace::TwoBed), 2);
+    EXPECT_GE(Of(few, LabSpace::OneBed), 3);
+}
+
+TEST(LabInterior, FloorsOfOtherShapesGetOtherPlans) {
+    // A terraced block's tiers step back: its floors are not all alike.
+    KitParams params = mechapunk::DefaultsOf(LabStyle::Terraced);
+    params.demand = {20, 20, 20, 20};
+    const auto interior = mechapunk::PlanInterior(mechapunk::Clamped(params));
+    ASSERT_GT(interior.floors.size(), 2U);
+    std::vector<std::vector<int>> plans;
+    for (const auto& plan : interior.floors) {
+        std::vector<int> kinds;
+        for (const auto& unit : plan.units) {
+            kinds.push_back(static_cast<int>(unit.kind) * 100 + static_cast<int>(unit.bays));
+        }
+        std::ranges::sort(kinds);
+        plans.push_back(kinds);
+    }
+    std::ranges::sort(plans);
+    EXPECT_GT(std::ranges::distance(plans.begin(), std::ranges::unique(plans).begin()), 1);
+}
+
+TEST(LabInterior, ADormHasSharedRoomsForItsResidents) {
+    KitParams params = mechapunk::DefaultsOf(LabStyle::Dorm);
+    const auto dorm = mechapunk::PlanInterior(mechapunk::Clamped(params));
+    for (const auto& plan : dorm.floors) {
+        if (plan.floor == 0 && mechapunk::RulesOf(LabStyle::Dorm).shopfront) {
+            continue;
+        }
+        const auto has = [&](LabSpace kind) {
+            return std::ranges::count_if(plan.units, [&](const auto& unit) { return unit.kind == kind; });
+        };
+        EXPECT_GT(has(LabSpace::DormRoom), 6) << plan.floor;
+        EXPECT_GE(has(LabSpace::ShowerRoom), 1) << plan.floor;
+        EXPECT_GE(has(LabSpace::SharedKitchen), 1) << plan.floor;
+    }
+    params.dormPerShower = 2;
+    const auto crowded = Count(mechapunk::PlanInterior(mechapunk::Clamped(params)));
+    EXPECT_GT(Of(crowded, LabSpace::ShowerRoom), Of(Count(dorm), LabSpace::ShowerRoom));
 }
 
 TEST(LabInterior, OnlyHomesHaveInteriors) {
@@ -146,7 +222,7 @@ TEST(LabInterior, EveryHomeIsFurnishedAndNothingOverlaps) {
         // Every home has a bed in it; every shop a counter.
         for (const auto& plan : interior.floors) {
             for (const auto& unit : plan.units) {
-                const bool home = unit.kind == LabSpace::DormRoom || unit.kind == LabSpace::Studio || unit.kind == LabSpace::Flat;
+                const bool home = mechapunk::IsHome(unit.kind);
                 const auto in = [&](Ornament ornament) {
                     return std::ranges::any_of(furniture, [&](const auto& piece) {
                         const float x = (piece.minimum.x + piece.maximum.x) * 0.5F;

@@ -38,6 +38,7 @@ add_library(mechapunk_layout STATIC
     app/LabInteriorPlan.cpp
     app/LabInteriorWalls.cpp
     app/LabInteriorRooms.cpp
+    app/LabInteriorHomes.cpp
     app/Massing.cpp
     app/Plates.cpp
     app/OrganizationLists.cpp
@@ -91,6 +92,7 @@ target_link_libraries(mechapunk PRIVATE mechapunk_layout nee::nee mechapunk::sim
 add_executable(mechapunk-buildings
     app/BuildingLab.cpp
     app/LabLines.cpp
+    app/LabPanels.cpp
     app/GameRenderer.cpp
     app/Rain.cpp
     app/UiTheme.cpp)

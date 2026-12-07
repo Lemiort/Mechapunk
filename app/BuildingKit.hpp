@@ -15,6 +15,7 @@
 // of the lot (0) to the street (the lot's depth), y up. Pieces come out
 // centred on the lot.
 
+#include <array>
 #include <cstdint>
 #include <vector>
 
@@ -168,6 +169,11 @@ struct KitParams {
     bool windowFrames{true};      // Homes' windows framed, with sills (Forma).
     bool bevels{true};            // Megatowers' steps and overhangs sloped, not square.
     bool interiors{true};         // Rooms inside the homes (LabInterior.hpp).
+    // How many homes of each type are wanted: studio, one, two and three
+    // bedrooms (LabInterior.hpp).
+    std::array<std::uint16_t, 4> demand{30, 30, 12, 4};
+    std::uint32_t dormPerShower{6};   // Dorm residents a shower serves.
+    std::uint32_t dormPerKitchen{16};  // Dorm residents a shared kitchen serves.
 
     // The roof.
     float parapetHeight{1.0F};
