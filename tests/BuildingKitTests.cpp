@@ -139,12 +139,17 @@ TEST(BuildingKit, OrnamentsFaceOutOfTheirWalls) {
     };
     EXPECT_EQ(with(Ornament::Portal), 1);
     EXPECT_EQ(with(Ornament::Mask), 2);
-    EXPECT_GT(with(Ornament::Chevron), 0);
-    EXPECT_GT(with(Ornament::Relief), 0);
-    EXPECT_GT(with(Ornament::AirCon), 0);
-    EXPECT_GT(with(Ornament::WindowCross) + with(Ornament::WindowGrid) + with(Ornament::WindowFrench) +
-                  with(Ornament::WindowShutter),
-              0);
+    // Homes have sash windows under stone, and air conditioners.
+    EXPECT_GT(with(Ornament::SashOne) + with(Ornament::SashTwo) + with(Ornament::SashSix), 0);
+    EXPECT_EQ(with(Ornament::Surround), with(Ornament::SashOne) + with(Ornament::SashTwo) + with(Ornament::SashSix));
+    EXPECT_GT(with(Ornament::WindowUnit) + with(Ornament::AirCon), 0);
+    // An art deco facade has chevron friezes and relief panels.
+    KitParams deco = params;
+    deco.kitFromStyle = false;
+    deco.kit = mechapunk::FacadeKit::Deco;
+    const auto decoPieces = mechapunk::GenerateBuilding(deco);
+    EXPECT_GT(std::ranges::count(decoPieces, Ornament::Chevron, &mechapunk::KitPiece::ornament), 0);
+    EXPECT_GT(std::ranges::count(decoPieces, Ornament::Relief, &mechapunk::KitPiece::ornament), 0);
     for (const auto& piece : pieces) {
         if (piece.ornament == Ornament::Chevron || piece.ornament == Ornament::Relief) {
             // A flat ornament is thin along the way it faces.

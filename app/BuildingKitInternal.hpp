@@ -464,6 +464,8 @@ private:
         return p_.ornaments && p_.windowFrames && Residential() && floor_ > 0 && opening.y0 > 0.3F &&
                (kit == FacadeKit::Punched || kit == FacadeKit::Deco);
     }
+    // Sash windows for the homes of most buildings, in openings narrow enough.
+    [[nodiscard]] bool Sashed(float width) const { return width <= 2.3F && Hash(p_.seed, 901U) % 8U != 7U; }
     [[nodiscard]] bool Residential() const {
         using enum LabStyle;
         return p_.style == Dorm || p_.style == Slab || p_.style == Setback || p_.style == Terraced ||

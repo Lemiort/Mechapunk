@@ -174,6 +174,17 @@ open floor's slab by its plate, nothing above. City view draws no interiors.
   panes of 3 m or more, piece kind `Panorama`; homes get air conditioners
   hung at random (under a window, in it, beside it, some with a drain
   pipe), offices none.
+- The user, 2026-12-07, with photos of New York tenements: the wide steel
+  windows between deco piers looked like a factory. Homes (dorm, slab,
+  setback, terraced, deck access, point tower, twin towers) now use punched
+  walls with narrow tall openings (1.05 x 1.75 m) and Forma sash windows:
+  six over six, two over two or one over one (one kind a building; one
+  building in eight keeps casements / steel / French doors), a stone lintel
+  and sill (`surround`), bars on floors 1 and 2 at 55 % (3 % higher up);
+  most air conditioners stand in the raised sash with folding side panels
+  and a bracket (`window_unit`), some windows have a box fan, the rest
+  hang on the wall. Lab colours: brick walls, stone trim, dark steel
+  frames, off-white units. Deco stays a facade kit to pick in the lab.
   Open: interiors for lots other than the game's 26 x 22 (the cutaway shows
   the open floor cut at 1.3 m, without rooms), and the game's city on lots.
 - Exteriors as elemental blocks, not boxes with windows stuck on them:

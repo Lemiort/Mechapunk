@@ -19,7 +19,8 @@ namespace mechapunk {
 const char* OrnamentName(Ornament ornament) {
     static constexpr std::array<const char*, kOrnaments> kNames{
         "",      "sunburst", "chevron",     "relief",       "spire",          "portal", "mask",
-        "vent",  "window_cross", "window_grid", "window_french", "window_shutter", "aircon"};
+        "vent",  "window_cross", "window_grid", "window_french", "window_shutter", "aircon",
+        "sash_one", "sash_two", "sash_six", "surround", "grille", "window_unit", "box_fan"};
     return kNames.at(static_cast<std::size_t>(ornament));
 }
 
@@ -46,7 +47,19 @@ constexpr std::array<Modelled, kOrnaments> kModelled{{{.width = 1.0F, .height = 
                                                       {.width = 1.7F, .height = 1.8F, .depth = 0.41F},
                                                       {.width = 1.74F, .height = 1.93F, .depth = 0.57F},
                                                       {.width = 1.7F, .height = 1.8F, .depth = 0.45F},
-                                                      {.width = 0.8F, .height = 0.75F, .depth = 0.36F}}};
+                                                      {.width = 0.8F, .height = 0.75F, .depth = 0.36F},
+                                                      {.width = 1.0F, .height = 1.7F, .depth = 0.13F},
+                                                      {.width = 1.0F, .height = 1.7F, .depth = 0.13F},
+                                                      {.width = 1.0F, .height = 1.7F, .depth = 0.13F},
+                                                      {.width = 1.3F, .height = 2.06F, .depth = 0.2F},
+                                                      {.width = 1.0F, .height = 1.7F, .depth = 0.05F},
+                                                      {.width = 1.0F, .height = 0.72F, .depth = 0.62F},
+                                                      {.width = 0.5F, .height = 0.5F, .depth = 0.14F}}};
+
+// Sash windows, their grilles and surrounds were modelled round an opening
+// 1.0 x 1.7 m.
+constexpr float kSashWidth = 1.0F;
+constexpr float kSashHeight = 1.7F;
 
 // The windows were modelled round an opening 1.4 x 1.6 m whose bottom is
 // 0.12 m above the mesh's, with the wall's face 0.21 m in front of the
@@ -246,20 +259,40 @@ void Builder::Panorama(const Edge& edge, const Opening& opening, float s0, float
     }
 }
 
-// A home's window framed: its kind follows the building (casements, steel
-// panes or French doors behind a railing), with a shutter down here and
-// there; a wide opening between art deco piers takes steel panes.
+// A home's window framed. Most buildings have sash windows (six over six,
+// two over two or one over one, one kind a building) under a stone lintel
+// and over a stone sill, with bars on the lowest floors; some have
+// casements, steel panes or French doors with their own sill and hood, and
+// a shutter down here and there. A wide opening takes steel panes.
 void Builder::WindowFrame(const Edge& edge, const Opening& opening, float s0, float s1) {
     const auto column = static_cast<std::uint32_t>(edge.a0 + static_cast<int>(s0)) + (edge.alongX ? 0U : 5000U) +
                         (edge.out > 0.0F ? 0U : 10000U);
     const std::uint32_t pick = Hash(p_.seed, 900U + (column * 31U) + (floor_ * 7919U));
+    const float y0 = slabTop_ + opening.y0;
+    const float y1 = slabTop_ + opening.y1;
+    if (Sashed(s1 - s0)) {
+        const std::uint32_t kind = Hash(p_.seed, 901U) % 8U;
+        const Ornament sash = kind < 3U ? Ornament::SashSix : kind < 5U ? Ornament::SashTwo : Ornament::SashOne;
+        OrnamentAlong(edge, s0, s1, y0, y1, -kWindowFace, SizeOf(sash).depth - kWindowFace, sash, PieceKind::Rail);
+        const float sx = (s1 - s0) / kSashWidth;
+        const float sy = (y1 - y0) / kSashHeight;
+        const float middle = (s0 + s1) * 0.5F;
+        const Modelled stone = SizeOf(Ornament::Surround);
+        OrnamentAlong(edge, middle - (stone.width * sx * 0.5F), middle + (stone.width * sx * 0.5F), y0 - (0.1F * sy),
+                      y0 + (1.96F * sy), -0.06F, stone.depth - 0.06F, Ornament::Surround, PieceKind::Parapet);
+        const bool low = floor_ <= 2U;
+        if (pick % 100U < (low ? 55U : 3U)) {
+            OrnamentAlong(edge, s0, s1, y0, y1, -0.05F, 0.0F, Ornament::Grille, PieceKind::Rail);
+        }
+        return;
+    }
     Ornament ornament = Ornament::WindowCross;
-    switch (Hash(p_.seed, 901U) % 4U) {
-        case 2: ornament = Ornament::WindowGrid; break;
-        case 3: ornament = Ornament::WindowFrench; break;
+    switch (Hash(p_.seed, 902U) % 3U) {
+        case 1: ornament = Ornament::WindowGrid; break;
+        case 2: ornament = Ornament::WindowFrench; break;
         default: break;
     }
-    if (s1 - s0 > 2.3F && ornament == Ornament::WindowCross) {
+    if (s1 - s0 > 2.3F) {
         ornament = Ornament::WindowGrid;
     }
     if (pick % 100U < 12U) {
@@ -269,14 +302,15 @@ void Builder::WindowFrame(const Edge& edge, const Opening& opening, float s0, fl
     const float sx = (s1 - s0) / kWindowWidth;
     const float sy = (opening.y1 - opening.y0) / kWindowHeight;
     const float middle = (s0 + s1) * 0.5F;
-    const float bottom = slabTop_ + opening.y0 - (kWindowSill * sy);
+    const float bottom = y0 - (kWindowSill * sy);
     OrnamentAlong(edge, middle - (model.width * sx * 0.5F), middle + (model.width * sx * 0.5F), bottom,
                   bottom + (model.height * sy), -kWindowFace, model.depth - kWindowFace, ornament, PieceKind::Frame);
 }
 
-// Air conditioners hung on a home's wall without a plan: under a window,
-// off to one side, sticking out of the bottom of the window itself, now
-// and then with a drain pipe running down the wall.
+// Air conditioners on a home without a plan: most stand in the bottom of
+// a raised sash with folding panels to the sides and a bracket under them,
+// a few windows have a box fan instead, and some units hang on the wall
+// under a window or beside it, now and then with a drain pipe.
 void Builder::AirCons(const Edge& edge, const Mass& mass, const std::vector<Opening>& openings) {
     const auto key = static_cast<std::uint32_t>((edge.line * 131) + (edge.a0 * 7) + (edge.alongX ? 3 : 5) +
                                                 (edge.out > 0.0F ? 11 : 0));
@@ -289,10 +323,24 @@ void Builder::AirCons(const Edge& edge, const Mass& mass, const std::vector<Open
         if (opening.y0 < 0.5F || static_cast<float>(roll % 1000U) >= p_.clutter * 800.0F) {
             continue;
         }
+        const float wide = opening.s1 - opening.s0;
+        const float bottom = slabTop_ + opening.y0;
+        const float share = static_cast<float>(roll % 1000U) / (p_.clutter * 800.0F);
+        if (share < 0.6F && Sashed(wide) && Framed(KitOf(mass), opening)) {
+            const Modelled box = SizeOf(Ornament::WindowUnit);
+            OrnamentAlong(edge, opening.s0, opening.s1, bottom - 0.3F, bottom - 0.3F + box.height, -kWindowFace,
+                          box.depth - kWindowFace, Ornament::WindowUnit, PieceKind::Clutter);
+            continue;
+        }
+        if (share < 0.7F && Sashed(wide) && Framed(KitOf(mass), opening)) {
+            const float middle = (opening.s0 + opening.s1) * 0.5F;
+            OrnamentAlong(edge, middle - 0.25F, middle + 0.25F, bottom + 0.08F, bottom + 0.58F, -0.19F, -0.05F,
+                          Ornament::BoxFan, PieceKind::Clutter);
+            continue;
+        }
         const float size = 0.85F + (static_cast<float>((roll >> 10U) % 35U) / 100.0F);
         const float width = unit.width * size;
         const float height = unit.height * size;
-        const float wide = opening.s1 - opening.s0;
         const float shift = (static_cast<float>((roll >> 16U) % 100U) / 100.0F) - 0.5F;
         float middle = ((opening.s0 + opening.s1) * 0.5F) + (shift * std::max(0.0F, wide - width));
         float top = slabTop_ + opening.y0 - 0.25F;

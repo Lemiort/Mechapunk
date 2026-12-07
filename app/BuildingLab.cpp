@@ -60,11 +60,13 @@ public:
         scene_.AddDirectionalLight(DirectionalLight(0.3F, -1.0F, 0.5F, 0.0F, 0.0F, 0.0F));
         scene_.AddDirectionalLight(DirectionalLight(-0.4F, -0.6F, -0.3F, 0.0F, 0.0F, 0.0F));
         // Dark concrete and bronze: the city's art deco, under neon.
-        colors_ = {vec3{0.20F, 0.20F, 0.22F}, vec3{0.17F, 0.17F, 0.19F}, vec3{0.08F, 0.11F, 0.16F},
+        // Brick walls, stone trim, dark steel window frames, bronze ornaments,
+        // off-white air conditioners: the city's tenements, under neon.
+        colors_ = {vec3{0.20F, 0.20F, 0.22F}, vec3{0.27F, 0.15F, 0.12F}, vec3{0.08F, 0.11F, 0.16F},
                    vec3{0.10F, 0.08F, 0.06F}, vec3{0.36F, 0.26F, 0.13F}, vec3{0.30F, 0.22F, 0.12F},
-                   vec3{0.16F, 0.16F, 0.17F}, vec3{0.24F, 0.24F, 0.25F}, vec3{0.19F, 0.19F, 0.21F},
+                   vec3{0.16F, 0.16F, 0.17F}, vec3{0.12F, 0.15F, 0.14F}, vec3{0.42F, 0.41F, 0.38F},
                    vec3{0.13F, 0.13F, 0.14F}, vec3{1.0F, 0.1F, 0.1F},   vec3{1.0F, 0.2F, 0.6F},
-                   vec3{1.0F, 0.15F, 0.6F}, vec3{0.22F, 0.23F, 0.22F}, vec3{0.26F, 0.36F, 0.44F}};
+                   vec3{1.0F, 0.15F, 0.6F}, vec3{0.62F, 0.64F, 0.62F}, vec3{0.26F, 0.36F, 0.44F}};
         glfwSetWindowUserPointer(&window_, this);
         glfwSetScrollCallback(&window_, [](GLFWwindow* window, double, double y) {
             if (auto* lab = static_cast<Lab*>(glfwGetWindowUserPointer(window)); lab != nullptr) {

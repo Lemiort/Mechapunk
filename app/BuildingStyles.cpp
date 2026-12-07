@@ -16,21 +16,21 @@ using enum LabStyle;
 
 constexpr std::array<StyleRules, kLabStyles> kRules{{
     {.name = "dorm", .minWidth = 14, .maxWidth = 80, .minDepth = 10, .maxDepth = 16,
-     .minFloors = 2, .maxFloors = 12, .kit = FacadeKit::Deco, .shopfront = true},
+     .minFloors = 2, .maxFloors = 12, .kit = FacadeKit::Punched, .shopfront = true},
     {.name = "apartment slab", .minWidth = 24, .maxWidth = 96, .minDepth = 12, .maxDepth = 18,
-     .minFloors = 4, .maxFloors = 16, .kit = FacadeKit::Deco, .shopfront = true},
+     .minFloors = 4, .maxFloors = 16, .kit = FacadeKit::Punched, .shopfront = true},
     {.name = "setback block", .minWidth = 20, .maxWidth = 60, .minDepth = 18, .maxDepth = 32,
-     .minFloors = 6, .maxFloors = 24, .kit = FacadeKit::Deco, .shopfront = true},
+     .minFloors = 6, .maxFloors = 24, .kit = FacadeKit::Punched, .shopfront = true},
     {.name = "terraced", .minWidth = 16, .maxWidth = 60, .minDepth = 18, .maxDepth = 30,
-     .minFloors = 6, .maxFloors = 14, .kit = FacadeKit::Deco, .shopfront = true},
+     .minFloors = 6, .maxFloors = 14, .kit = FacadeKit::Punched, .shopfront = true},
     {.name = "deck access", .minWidth = 20, .maxWidth = 80, .minDepth = 12, .maxDepth = 16,
-     .minFloors = 3, .maxFloors = 10, .kit = FacadeKit::Deco, .deck = true},
+     .minFloors = 3, .maxFloors = 10, .kit = FacadeKit::Punched, .deck = true},
     {.name = "point tower", .minWidth = 22, .maxWidth = 40, .minDepth = 22, .maxDepth = 40,
-     .minFloors = 8, .maxFloors = 40, .kit = FacadeKit::Deco, .shopfront = true},
+     .minFloors = 8, .maxFloors = 40, .kit = FacadeKit::Punched, .shopfront = true},
     {.name = "skyscraper", .minWidth = 40, .maxWidth = 80, .minDepth = 40, .maxDepth = 80,
      .minFloors = 30, .maxFloors = 90, .kit = FacadeKit::Panoramic, .shopfront = true},
     {.name = "twin towers", .minWidth = 50, .maxWidth = 90, .minDepth = 30, .maxDepth = 50,
-     .minFloors = 20, .maxFloors = 60, .kit = FacadeKit::Deco, .shopfront = true},
+     .minFloors = 20, .maxFloors = 60, .kit = FacadeKit::Punched, .shopfront = true},
     {.name = "office tower", .minWidth = 24, .maxWidth = 60, .minDepth = 20, .maxDepth = 40,
      .minFloors = 8, .maxFloors = 30, .kit = FacadeKit::Panoramic, .shopfront = true},
     {.name = "workshop shed", .minWidth = 20, .maxWidth = 60, .minDepth = 20, .maxDepth = 40,
@@ -154,6 +154,22 @@ KitParams DefaultsOf(LabStyle style) {
     params.lotWidth = (rules.minWidth + rules.maxWidth) / 2;
     params.lotDepth = (rules.minDepth + rules.maxDepth) / 2;
     params.floors = (rules.minFloors + rules.maxFloors) / 2;
+    switch (style) {
+        case Dorm:
+        case Slab:
+        case Setback:
+        case Terraced:
+        case Gallery:
+        case PointTower:
+        case TwinTowers:
+            // Homes: narrow tall sash windows in a plain wall, a wide pier
+            // of wall between them.
+            params.windowWidth = 1.05F;
+            params.sill = 0.75F;
+            params.head = 2.5F;
+            break;
+        default: break;
+    }
     switch (style) {
         case Skyscraper:
             params.floorHeight = 3.6F;

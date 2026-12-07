@@ -1,0 +1,6 @@
+# Surround: a stone lintel over a window and a stone sill under it.
+# Modelled round an opening 1.0 x 1.7 m from y = 0, the wall's face at
+# z = 0.06 (the lintel stands 0.06 proud, the sill 0.12).
+surround = box(1.3, 0.26, 0.12, at=(0, 1.83, 0.06))
+  | add(box(1.2, 0.1, 0.18, at=(0, -0.05, 0.09)))
+  | add(box(1.24, 0.04, 0.2, at=(0, -0.08, 0.1)))

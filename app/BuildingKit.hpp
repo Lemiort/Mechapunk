@@ -195,8 +195,15 @@ enum class Ornament : std::uint8_t {
     WindowFrench,   // tall doors behind a Juliet railing
     WindowShutter,  // a roller shutter half down
     AirCon,         // an outdoor air conditioner on brackets
+    SashOne,        // a sash window, one pane over one
+    SashTwo,        // a sash window, two panes over two
+    SashSix,        // a sash window, six panes over six
+    Surround,       // a stone lintel and sill round a sash window
+    Grille,         // security bars across a window
+    WindowUnit,     // an air conditioner in a raised sash, folding panels, a bracket
+    BoxFan,         // a box fan standing in an open window
 };
-inline constexpr int kOrnaments = 13;
+inline constexpr int kOrnaments = 20;
 // The mesh's file name without the extension ("" for None).
 [[nodiscard]] const char* OrnamentName(Ornament ornament);
 
