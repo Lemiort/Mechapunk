@@ -377,6 +377,15 @@ private:
             }
         }
         Clutter(edge, mass, length, openings);
+        if (deco && p_.ornaments && floor_ > 0) {
+            // A relief panel under every window.
+            for (const Opening& opening : openings) {
+                if (opening.y0 > 0.6F) {
+                    OrnamentAlong(edge, opening.s0 + 0.05F, opening.s1 - 0.05F, slabTop_ + 0.08F,
+                                  slabTop_ + opening.y0 - 0.06F, -0.06F, 0.06F, Ornament::Relief, PieceKind::Frame);
+                }
+            }
+        }
         float cursor = 0.0F;
         for (const Opening& opening : openings) {
             const float s0 = std::clamp(opening.s0, 0.0F, length);
@@ -467,6 +476,14 @@ private:
     void BuildFactory();
     void Chimney(float x, float z, float half, float height);
     void CityMarks(const Mass* highest);
+    void Ornaments(const Mass* highest);
+    void Entrance();
+    void Parapets(const Mass& mass);
+    void Finials(const Mass& mass);
+    void Crowns(const Mass& mass, const Mass* highest);
+    void AddOrnament(vec3 a, vec3 b, Ornament ornament, PieceKind kind, std::uint8_t facing);
+    void OrnamentAlong(const Edge& edge, float s0, float s1, float y0, float y1, float d0, float d1, Ornament ornament,
+                       PieceKind kind);
     [[nodiscard]] std::vector<const Mass*> TopsOf() const;
     void Docks(const Mass& hall, float x0, float x1);
     void Crown(const Mass& mass);

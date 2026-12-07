@@ -74,6 +74,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | floor-plans | 23k | `Interior.hpp`, `InteriorKit.hpp`, `Interior.cpp`, `InteriorHomes.cpp`, `InteriorStores.cpp`, `InteriorWorkplaces.cpp`, `LayoutTests.cpp` |
 | building-kit | 13k | `BuildingKit.hpp`, `BuildingKitInternal.hpp`, `BuildingKit.cpp`, `BuildingStyles.cpp`, `BuildingKitTests.cpp` |
 | building-features | 13k | `BuildingKit.hpp`, `BuildingKitInternal.hpp`, `BuildingFeatures.cpp` |
+| building-ornaments | 12k | `BuildingKit.hpp`, `BuildingKitInternal.hpp`, `BuildingOrnaments.cpp` (meshes: `assets/forma/*.forma`) |
 | building-lab | 10k | `BuildingKit.hpp`, `BuildingLab.cpp`, `GameRenderer.hpp`, `OrbitCamera.hpp` |
 | floor-shell | 13k | `Interior.hpp`, `InteriorKit.hpp`, `Plates.hpp`, `BuildingForm.hpp`, `InteriorShell.cpp`, `Interior.cpp`, `LayoutStyleTests.cpp` |
 | rendering | 15k | `GameRenderer.hpp`, `GameRenderer.cpp`, `Props.hpp`, `Props.cpp`, `FigureTests.cpp`, `Rain.hpp`, `Rain.cpp`, `OrbitCamera.hpp` |
@@ -179,6 +180,7 @@ anonymous namespace. `docs/MODULES.md` says which files to open for a task.
 | `InteriorKit.hpp` | Sizes, walls, windows, `Frame`, spots, lamps, `Layout` (the plate and core of the floor): the pieces of every plan |
 | `BuildingKitInternal.hpp` | The lab's builder: a style's masses cut into floors on the lot's 1 m tiles, each floor built from elemental pieces (slabs, art deco piers and dark panels, sills, lintels, recessed glass, mullions, fins, decks, parapets, bolted-on AC units and pipes) along its tiles' outline |
 | `BuildingKit.cpp` | `GenerateBuilding`: runs the builder |
+| `BuildingOrnaments.cpp` | Where the art deco ornaments go (portal, sunburst, robot masks, chevron friezes, finials, arched crowns, spire, vents); the meshes are modelled in Forma, `assets/forma/<name>.forma` exported to `assets/models/deco/<name>.obj`, and the lab fits each into its piece's box |
 | `BuildingFeatures.cpp` | Roof gear, crowns, spires, signs, canopies, porticos, helipads; neon corners and roof lines, blade signs, billboards, dishes and antennas (`CityMarks`); the docks, sawtooth roofs and chimneys of the industrial styles |
 | `BuildingStyles.cpp` | The lab's 18 styles (`RulesOf`: lot sizes, floors, facade), their defaults, and `MassingOf`: what each architect puts on the lot (block, tower on a podium, wings, lobby, hall), and the art deco ziggurat steps at the top of each block |
 | `BuildingLab.cpp` | `mechapunk-buildings`: one building of the kit on its lot, the tile grid and the street, every parameter in the UI, day/night, cutaway at any floor |

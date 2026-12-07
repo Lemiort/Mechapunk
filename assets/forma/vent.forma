@@ -1,0 +1,11 @@
+# Vent: an exhaust stack with a cowl, bolted onto a roof.
+# Y-up as the game wants it: x along the wall, y up, z out of the wall
+# (its back on z = 0). The lab fits the mesh into the box the building
+# kit gives it, so only the proportions matter.
+vent = box(1.2, 0.4, 1.2, at=(0, 0.2, 0))
+  | add(cyl(0.35, 2.2, segs=12, axis=y, at=(0, 1.5, 0)))
+  | add(box(0.95, 0.25, 0.95, at=(0, 2.72, 0)))
+  | add(box(0.6, 0.12, 0.6, at=(0, 2.95, 0)))
+  | add(cyl(0.42, 0.08, segs=12, axis=y, at=(0, 1, 0)))
+  | add(cyl(0.42, 0.08, segs=12, axis=y, at=(0, 1.6, 0)))
+  | add(cyl(0.42, 0.08, segs=12, axis=y, at=(0, 2.2, 0)))

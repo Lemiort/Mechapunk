@@ -1,0 +1,12 @@
+# Spire: a stepped needle with fins for the top of a skyscraper.
+# Y-up as the game wants it: x along the wall, y up, z out of the wall
+# (its back on z = 0). The lab fits the mesh into the box the building
+# kit gives it, so only the proportions matter.
+spire = box(3.0, 2.0, 3.0, at=(0, 1.0, 0))
+  | add(box(2.2, 3.0, 2.2, at=(0, 3.5, 0)))
+  | add(box(1.5, 4.0, 1.5, at=(0, 7.0, 0)))
+  | add(box(0.9, 4.0, 0.9, at=(0, 11.0, 0)))
+  | add(box(0.16, 9.0, 3.4, at=(0, 6.5, 0)))
+  | add(box(3.4, 9.0, 0.16, at=(0, 6.5, 0)))
+  | add(box(0.3, 8.0, 0.3, at=(0, 17.0, 0)))
+  | add(box(0.5, 0.3, 0.5, at=(0, 13.2, 0)))

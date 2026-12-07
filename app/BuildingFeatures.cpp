@@ -183,7 +183,10 @@ void Builder::CityMarks(const Mass* highest) {
     const bool civic = p_.style == LabStyle::Theater || p_.style == LabStyle::Cinema ||
                        p_.style == LabStyle::Hospital || p_.style == LabStyle::PoliceStation ||
                        p_.style == LabStyle::MiniMarket || p_.style == LabStyle::Mall;
-    if (p_.billboards && highest != nullptr && !industry && !civic && highest->endFloor >= 3) {
+    // Nor on a roof that wears an art deco crown (Crowns).
+    const bool crowned = highest != nullptr && p_.ornaments && KitOf(*highest) == FacadeKit::Deco &&
+                         highest->endFloor >= 12;
+    if (p_.billboards && highest != nullptr && !industry && !civic && !crowned && highest->endFloor >= 3) {
         const float top = RoofOf(*highest);
         const auto x0 = static_cast<float>(highest->x0);
         const auto x1 = static_cast<float>(highest->x1);
@@ -271,6 +274,7 @@ void Builder::Features() {
         }
     }
     CityMarks(highest);
+    Ornaments(highest);
     using enum LabStyle;
     switch (p_.style) {
         case Shed: {
@@ -308,12 +312,18 @@ void Builder::Features() {
         if (mass == highest || tower) {
             RoofGear(*mass, static_cast<std::uint32_t>(mass - masses_.data()) * 100U);
         }
-        if (tower) {
+        // Art deco towers wear crowns modelled in Forma (Crowns), the rest
+        // steel fins.
+        const bool decoCrown = p_.ornaments && KitOf(*mass) == FacadeKit::Deco && mass->endFloor >= 12;
+        if (tower && !decoCrown) {
             Crown(*mass);
         }
     }
     switch (p_.style) {
         case Skyscraper: {
+            if (p_.ornaments) {
+                break;  // The spire is an ornament (Crowns).
+            }
             const float top = RoofOf(*highest) + 3.2F;
             const float cx = (static_cast<float>(highest->x0 + highest->x1)) * 0.5F;
             const float cz = (static_cast<float>(highest->z0 + highest->z1)) * 0.5F;

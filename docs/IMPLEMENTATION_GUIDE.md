@@ -105,7 +105,11 @@ python scripts/context_budget.py                                                
   modeling engine; `forma.exe` and `forma-mcp.exe` in its
   `target/release`, the MCP server `forma` in Claude Code). It is for props
   and parts that are meshes (task P's step P9: `models/props/<name>.obj`),
-  not for buildings, which the building kit makes in code. Forma is Z up and
+  and for the ornaments the building kit puts on its buildings
+  (`assets/forma/<name>.forma` to `assets/models/deco/<name>.obj`; those are
+  written straight in the game's axes, Y up and front +z, as a wall relief
+  is easiest drawn with `extrude2d` in the xy plane). The buildings
+  themselves the building kit makes in code. Forma is Z up and
   in meters; the game is Y up, base on y = 0, front +z. Build the part with
   its base on z = 0 and its front toward **-y**, and end with
   `rot(-90, 0, 0)`: Forma's z becomes the game's y and -y its +z (checked

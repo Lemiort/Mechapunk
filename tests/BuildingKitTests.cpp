@@ -127,3 +127,36 @@ TEST(BuildingKit, TerracesStartAboveTheBase) {
     EXPECT_EQ(masses.front().endFloor, params.podiumFloors);
     EXPECT_LT(masses.at(1).z1, params.lotDepth);
 }
+
+TEST(BuildingKit, OrnamentsFaceOutOfTheirWalls) {
+    using mechapunk::Ornament;
+    const KitParams params = mechapunk::Clamped(mechapunk::DefaultsOf(LabStyle::Setback));
+    const auto pieces = mechapunk::GenerateBuilding(params);
+    const auto with = [&](Ornament ornament) {
+        return std::ranges::count(pieces, ornament, &mechapunk::KitPiece::ornament);
+    };
+    EXPECT_EQ(with(Ornament::Portal), 1);
+    EXPECT_EQ(with(Ornament::Mask), 2);
+    EXPECT_GT(with(Ornament::Chevron), 0);
+    EXPECT_GT(with(Ornament::Relief), 0);
+    EXPECT_GT(with(Ornament::Finial), 0);
+    for (const auto& piece : pieces) {
+        if (piece.ornament == Ornament::Chevron || piece.ornament == Ornament::Relief) {
+            // A flat ornament is thin along the way it faces.
+            const glm::vec3 size = piece.maximum - piece.minimum;
+            EXPECT_EQ(size.z < size.x, piece.facing % 2U == 0U);
+        }
+    }
+    KitParams plain = params;
+    plain.ornaments = false;
+    EXPECT_EQ(std::ranges::count_if(mechapunk::GenerateBuilding(plain),
+                                    [](const auto& piece) { return piece.ornament != Ornament::None; }),
+              0);
+}
+
+TEST(BuildingKit, ASkyscraperWearsCrownsAndASpire) {
+    using mechapunk::Ornament;
+    const auto pieces = mechapunk::GenerateBuilding(mechapunk::DefaultsOf(LabStyle::Skyscraper));
+    EXPECT_EQ(std::ranges::count(pieces, Ornament::Spire, &mechapunk::KitPiece::ornament), 1);
+    EXPECT_GE(std::ranges::count(pieces, Ornament::Crown, &mechapunk::KitPiece::ornament), 4);
+}

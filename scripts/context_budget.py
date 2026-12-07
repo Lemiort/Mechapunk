@@ -140,6 +140,8 @@ MODULES = {
                      "app/BuildingStyles.cpp", "tests/BuildingKitTests.cpp"],
     "building-features": ["app/BuildingKit.hpp", "app/BuildingKitInternal.hpp",
                           "app/BuildingFeatures.cpp"],
+    "building-ornaments": ["app/BuildingKit.hpp", "app/BuildingKitInternal.hpp",
+                           "app/BuildingOrnaments.cpp"],
     "building-lab": ["app/BuildingKit.hpp", "app/BuildingLab.cpp", "app/GameRenderer.hpp",
                      "app/OrbitCamera.hpp"],
     "floor-shell": ["app/Interior.hpp", "app/InteriorKit.hpp", "app/Plates.hpp",

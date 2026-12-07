@@ -1,0 +1,13 @@
+# Relief panel: a spandrel under a window, fluted, with a diamond.
+# Y-up as the game wants it: x along the wall, y up, z out of the wall
+# (its back on z = 0). The lab fits the mesh into the box the building
+# kit gives it, so only the proportions matter.
+relief = box(1.2, 0.9, 0.03, at=(0, 0.45, 0.015))
+  | add(box(1.2, 0.07, 0.07, at=(0, 0.035, 0.035)))
+  | add(box(1.2, 0.07, 0.07, at=(0, 0.865, 0.035)))
+  | add(box(0.05, 0.76, 0.06, at=(-0.5, 0.45, 0.03)))
+  | add(box(0.05, 0.76, 0.06, at=(-0.38, 0.45, 0.03)))
+  | add(box(0.05, 0.76, 0.06, at=(0.38, 0.45, 0.03)))
+  | add(box(0.05, 0.76, 0.06, at=(0.5, 0.45, 0.03)))
+  | add(extrude2d([(0.000,0.150),(0.260,0.450),(0.000,0.750),(-0.260,0.450)], 0, 0.08))
+  | add(extrude2d([(0.000,0.280),(0.120,0.450),(0.000,0.620),(-0.120,0.450)], 0, 0.11))

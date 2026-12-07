@@ -139,6 +139,7 @@ struct KitParams {
     float clutter{0.5F};          // AC units and pipes bolted onto the walls (0 to 1).
     bool bladeSigns{true};        // Vertical signs standing out over the street.
     bool billboards{true};        // Billboards and dishes on the roofs.
+    bool ornaments{true};         // Art deco ornaments modelled in Forma.
 
     // The roof.
     float parapetHeight{1.0F};
@@ -175,12 +176,35 @@ inline constexpr int kPieceKinds = 14;
 // An axis-aligned block, in meters, centred on the lot. `floor` is the
 // floor it belongs to (a roof belongs to the floor under it), so a cutaway
 // can hide everything from a floor up; `index` tells window panes apart.
+// Ornaments modelled in Forma (`assets/forma/*.forma`, exported to
+// `assets/models/deco/<name>.obj`): a piece with one is that mesh fitted into
+// the piece's box, turned to face out of its wall.
+enum class Ornament : std::uint8_t {
+    None,
+    Sunburst,  // a fan of rays over a door
+    Chevron,   // a 2 m tile of a chevron frieze
+    Relief,    // a fluted spandrel panel with a diamond
+    Finial,    // a stepped pinnacle on a roof corner
+    Crown,     // one face of a tower top: nested arches with rays
+    Spire,     // a stepped needle with fins
+    Portal,    // a stepped frame round the front door
+    Mask,      // a robot face corbel
+    Vent,      // an exhaust stack on a roof
+};
+inline constexpr int kOrnaments = 10;
+// The mesh's file name without the extension ("" for None).
+[[nodiscard]] const char* OrnamentName(Ornament ornament);
+
 struct KitPiece {
     glm::vec3 minimum{0.0F};
     glm::vec3 maximum{0.0F};
     PieceKind kind{PieceKind::Wall};
     std::uint32_t floor{};
     std::uint32_t index{};
+    Ornament ornament{Ornament::None};
+    // Quarter turns of an ornament's front: 0 toward +z (the street), 1 +x,
+    // 2 -z, 3 -x.
+    std::uint8_t facing{};
 };
 
 [[nodiscard]] std::vector<KitPiece> GenerateBuilding(const KitParams& params);

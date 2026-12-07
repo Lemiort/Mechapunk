@@ -222,6 +222,7 @@ private:
             Changed(ImGui::SliderFloat("clutter (AC units, pipes)", &p_.clutter, 0.0F, 1.0F));
             Changed(ImGui::Checkbox("blade signs over the street", &p_.bladeSigns));
             Changed(ImGui::Checkbox("billboards and dishes", &p_.billboards));
+            Changed(ImGui::Checkbox("art deco ornaments (Forma)", &p_.ornaments));
         }
         if (ImGui::CollapsingHeader("Storey")) {
             Changed(ImGui::SliderFloat("floor height", &p_.floorHeight, 2.8F, 8.0F, "%.2f m"));
@@ -293,10 +294,23 @@ private:
         openFloor_ = std::clamp(openFloor_, 0, std::max(0, topFloor_ - 1));
         auto& palette = *renderer_.Assets().palette;
         const vec3 windowLight{0.55F, 0.42F, 0.25F};
-        std::map<const Material*, std::pair<std::shared_ptr<const Material>, std::vector<Transform>>> groups;
+        if (!ornamentsLoaded_) {
+            LoadOrnaments();
+        }
+        struct Group {
+            const Mesh* mesh{};
+            std::shared_ptr<const Material> material;
+            std::vector<Transform> transforms;
+        };
+        std::map<std::pair<const Mesh*, const Material*>, Group> groups;
         const auto open = static_cast<std::uint32_t>(openFloor_);
         const float cut = (static_cast<float>(open) * p_.floorHeight) + p_.slabThickness + kCutHeight;
         for (KitPiece piece : pieces_) {
+            const auto ornament = static_cast<std::size_t>(piece.ornament);
+            const Mesh* mesh = ornament != 0 ? ornamentMeshes_.at(ornament).get() : nullptr;
+            if (cutaway_ && piece.floor >= open && mesh != nullptr) {
+                continue;  // An ornament cannot be cut; it goes with its floor.
+            }
             if (cutaway_ && piece.floor >= open) {
                 // The open floor is cut at sill height; everything above it goes.
                 if (piece.floor > open || piece.minimum.y >= cut) {
@@ -321,12 +335,16 @@ private:
                     material = palette.GetGlowing(color, windowLight);
                 }
             }
-            auto& group = groups[material.get()];
-            group.first = material;
-            group.second.push_back({.position = vec3{(piece.minimum.x + piece.maximum.x) * 0.5F, piece.minimum.y,
-                                                     (piece.minimum.z + piece.maximum.z) * 0.5F} * kS,
-                                    .rotationDegrees = vec3(0.0F),
-                                    .scale = (piece.maximum - piece.minimum) * kS});
+            const Mesh* drawn = mesh != nullptr ? mesh : renderer_.Assets().cube.get();
+            auto& group = groups[{drawn, material.get()}];
+            group.mesh = drawn;
+            group.material = material;
+            group.transforms.push_back(mesh != nullptr ? FitOrnament(*mesh, piece)
+                                                       : Transform{.position = vec3{(piece.minimum.x + piece.maximum.x) * 0.5F,
+                                                                                    piece.minimum.y,
+                                                                                    (piece.minimum.z + piece.maximum.z) * 0.5F} * kS,
+                                                                   .rotationDegrees = vec3(0.0F),
+                                                                   .scale = (piece.maximum - piece.minimum) * kS});
         }
         // The tile grid round the lot (a line every meter, a stronger one
         // every five), and the lot's edge in a bright line.
@@ -334,9 +352,11 @@ private:
         const auto d = static_cast<float>(p_.lotDepth);
         const auto line = [&](vec3 centre, vec3 size, vec3 color) {
             const auto material = palette.GetGlowing(color, color * 0.6F);
-            auto& group = groups[material.get()];
-            group.first = material;
-            group.second.push_back({.position = centre * kS, .rotationDegrees = vec3(0.0F), .scale = size * kS});
+            const Mesh* cube = renderer_.Assets().cube.get();
+            auto& group = groups[{cube, material.get()}];
+            group.mesh = cube;
+            group.material = material;
+            group.transforms.push_back({.position = centre * kS, .rotationDegrees = vec3(0.0F), .scale = size * kS});
         };
         if (showGrid_) {
             constexpr int kMargin = 20;
@@ -364,8 +384,42 @@ private:
         }
         batches_.clear();
         for (auto& [key, group] : groups) {
-            batches_.emplace_back(*renderer_.Assets().cube, gsl_lite::not_null{group.first}, group.second);
+            batches_.emplace_back(*group.mesh, gsl_lite::not_null{group.material}, group.transforms);
         }
+    }
+
+    // The ornaments modelled in Forma; one that will not load is drawn as
+    // its box.
+    void LoadOrnaments() {
+        ornamentsLoaded_ = true;
+        for (int index = 1; index < kOrnaments; ++index) {
+            const std::string path =
+                std::string("models/deco/") + OrnamentName(static_cast<Ornament>(index)) + ".obj";
+            try {
+                ornamentMeshes_.at(static_cast<std::size_t>(index)) =
+                    std::make_unique<Mesh>(gsl_lite::not_null{renderer_.Assets().ground}, path);
+            } catch (const std::exception& error) {
+                spdlog::warn("ornament {} not loaded: {}", path, error.what());
+            }
+        }
+    }
+
+    // The mesh fitted into the piece's box, its front turned out of the wall.
+    static Transform FitOrnament(const Mesh& mesh, const KitPiece& piece) {
+        const Bounds& bounds = mesh.GetBounds();
+        const vec3 size = glm::max(bounds.max - bounds.min, vec3(1e-4F));
+        const vec3 box = piece.maximum - piece.minimum;
+        const bool turned = piece.facing % 2U == 1U;
+        const vec3 scale{(turned ? box.z : box.x) / size.x, box.y / size.y, (turned ? box.x : box.z) / size.z};
+        const float angle = 90.0F * static_cast<float>(piece.facing);
+        const vec3 local{(bounds.min.x + bounds.max.x) * 0.5F * scale.x, bounds.min.y * scale.y,
+                         (bounds.min.z + bounds.max.z) * 0.5F * scale.z};
+        const float cosine = std::cos(glm::radians(angle));
+        const float sine = std::sin(glm::radians(angle));
+        const vec3 moved{(local.x * cosine) + (local.z * sine), local.y, (-local.x * sine) + (local.z * cosine)};
+        const vec3 bottom{(piece.minimum.x + piece.maximum.x) * 0.5F, piece.minimum.y,
+                          (piece.minimum.z + piece.maximum.z) * 0.5F};
+        return {.position = (bottom - moved) * kS, .rotationDegrees = vec3{0.0F, angle, 0.0F}, .scale = scale * kS};
     }
 
     void Render() {
@@ -420,6 +474,8 @@ private:
     int openFloor_{0};
     bool showGrid_{true};
     bool neonFromSeed_{true};
+    bool ornamentsLoaded_{false};
+    std::array<std::unique_ptr<Mesh>, kOrnaments> ornamentMeshes_{};
     int topFloor_{1};
     float daylight_{1.0F};
     float sunHeight_{40.0F};
