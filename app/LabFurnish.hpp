@@ -126,6 +126,14 @@ private:
 
     // Quarter turns of the model's front (+z) to where it looks.
     [[nodiscard]] std::uint8_t Facing(Face face) const {
+        if (frame_.turned) {  // v along x, u along z.
+            switch (face) {
+                case Face::Window: return frame_.sv > 0.0F ? 1 : 3;
+                case Face::Door: return frame_.sv > 0.0F ? 3 : 1;
+                case Face::East: return frame_.mirror ? 2 : 0;
+                case Face::West: return frame_.mirror ? 0 : 2;
+            }
+        }
         switch (face) {
             case Face::Window: return frame_.sv > 0.0F ? 0 : 2;
             case Face::Door: return frame_.sv > 0.0F ? 2 : 0;

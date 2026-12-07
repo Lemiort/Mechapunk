@@ -315,17 +315,21 @@ theater's stage and its auditorium; seats rise row by row in blocks of
 18 with aisles. New Forma meshes: workbench, machine, rack, seat row,
 hospital bed. Seen only in Forma renders, not in the lab.
 
-Towers of homes (point tower, tower cluster; the user, 2026-12-07): the
-podium is open plan (a market on the street, a foyer, offices above with
-restrooms and a meeting room), machine floors plant. Above, each floor
-tries three layouts and keeps the one with the most homes: a ring (a
-corridor before the core and one behind, linked beside it), or one
-corridor before or behind the core, as far as the floor runs. From the
-corridor out to the windows, runs of the same depth go to the homes'
-architect (`CutHomes`, demand shared up the tower, big flats on the top
-floor). A run with no window at its far end, or too shallow for a studio,
-becomes tenants' store rooms of about 6 m; tiles no corridor reaches, shut
-risers. Known soft spots: on the spiral's L-shaped floors a wing out past
-the corridor's end is left as a riser, and homes there run up to about
-22 m deep (inner rows of rooms without windows). A core before its
-corridor is drawn turned round. Seen only in Forma renders.
+Towers of homes (point tower, tower cluster; the user, 2026-12-07;
+`LabInteriorTower.cpp`): the podium is open plan (a market on the street, a
+foyer, offices above with restrooms and a meeting room), machine floors
+plant. Above, the architect searches corridors at every depth before and
+behind the core (a spur from the core's face where one stands off it, a
+link beside the core joining two) and keeps the layout whose homes reach
+the windows without running deeper than 12 m, with the fewest store rooms
+taking windows; the core itself goes where the tower's floor shapes lay out
+best (the middle, corners or side middles of the tiles all floors share).
+From each corridor runs of the same depth go out to the windows and to the
+homes' architect (`CutHomes`, demand shared up the tower); a run at a
+corridor's end takes in the floor beyond it; a wing deeper than 12 m with
+windows down both sides gets a corridor down its middle and homes turned a
+quarter either side (`LabUnit::turned`: their frame runs u along z, v
+along x). Runs with no window at the far end become tenants' store rooms
+of about 6 m; the windowless middle of the 40 m deep cluster floor is all
+store rooms. A core before its corridor is drawn turned round. Seen only in
+Forma renders.

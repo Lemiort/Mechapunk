@@ -48,9 +48,20 @@ public:
                 Boxed(plan, unit);
                 continue;
             }
-            // A party wall on the unit's east bay line (the core has its own).
+            if (unit.turned) {
+                Turned(plan, unit);
+            } else {
+            // A party wall on the unit's east bay line (the core has its own),
+            // and on its west one where a link runs past it.
             if (unit.rect.x1 < plan.inside.x1 - 0.01F && std::abs(unit.rect.x1 - plan.core.x0) > 0.01F) {
                 AlongZ(unit.rect.x1, unit.rect.z0, unit.rect.z1, kPartyWall);
+            }
+            if (std::ranges::any_of(plan.halls, [&](const LabRect& hall) {
+                    return hall.Width() <= hall.Depth() && std::abs(hall.x1 - unit.rect.x0) < 0.01F && hall.z0 < unit.rect.z1 &&
+                           hall.z1 > unit.rect.z0;
+                })) {
+                AlongZ(unit.rect.x0, unit.rect.z0, unit.rect.z1, kPartyWall);
+            }
             }
             const LabFrame frame = FrameOf(unit);
             for (const LabWall& wall : unit.walls) {
@@ -76,7 +87,11 @@ public:
             std::vector<std::pair<float, float>> back;
             std::vector<std::pair<float, float>> front;
             // Open to the core's hall, on whichever side the core stands.
-            (core.z0 >= plan.corridorZ1 - 0.01F ? front : back).emplace_back(coreMiddle - 1.2F, coreMiddle + 1.2F);
+            if (std::abs(core.z0 - plan.corridorZ1) < 0.01F) {
+                front.emplace_back(coreMiddle - 1.2F, coreMiddle + 1.2F);
+            } else if (std::abs(core.z1 - plan.corridorZ0) < 0.01F) {
+                back.emplace_back(coreMiddle - 1.2F, coreMiddle + 1.2F);
+            }
             Links(plan, plan.corridorZ0, plan.corridorZ1, back, front);
             for (const LabUnit& unit : plan.units) {
                 const std::pair door{unit.doorX - (kDoorWidth * 0.5F), unit.doorX + (kDoorWidth * 0.5F)};
@@ -122,6 +137,26 @@ public:
     }
 
 private:
+    // A turned home's walls: its door's wall on the corridor along z, party
+    // walls across its ends (the one at -z where no turned home stands).
+    void Turned(const LabFloorPlan& plan, const LabUnit& unit) {
+        const LabRect& r = unit.rect;
+        const float x = unit.doorOnPlusZ ? r.x1 : r.x0;
+        const float d0 = unit.doorX - (kDoorWidth * 0.5F);
+        const float d1 = unit.doorX + (kDoorWidth * 0.5F);
+        const float half = kPartition * 0.5F;
+        Add({x - half, y0_, r.z0}, {x + half, y1_, d0}, PieceKind::Partition);
+        Add({x - half, y0_ + kDoorTop, d0}, {x + half, y1_, d1}, PieceKind::Partition);
+        Add({x - half, y0_, d1}, {x + half, y1_, r.z1}, PieceKind::Partition);
+        AlongX(r.z1, r.x0, r.x1, kPartyWall, {});
+        const bool shared = std::ranges::any_of(plan.units, [&](const LabUnit& other) {
+            return other.turned && std::abs(other.rect.z1 - r.z0) < 0.01F && other.rect.x0 < r.x1 && other.rect.x1 > r.x0;
+        });
+        if (!shared) {
+            AlongX(r.z0, r.x0, r.x1, kPartyWall, {});
+        }
+    }
+
     // Gaps where the links of a ring meet a corridor's walls.
     static void Links(const LabFloorPlan& plan, float z0, float z1, std::vector<std::pair<float, float>>& back,
                       std::vector<std::pair<float, float>>& front) {

@@ -13,10 +13,14 @@
 #include <array>
 #include <cmath>
 #include <cstdint>
+#include <map>
+#include <optional>
 #include <vector>
 
 #include "BuildingKitInternal.hpp"
 #include "LabInterior.hpp"
+#include "LabTowerHomes.hpp"
+#include "LabWorkGrid.hpp"
 
 namespace mechapunk {
 namespace {
@@ -133,8 +137,8 @@ public:
         }
         // A tower of homes stands on a podium, the first mass.
         podium_ = homes_ && !masses_.empty() ? masses_.front().endFloor : 0U;
-        for (int type = 0; type < 4; ++type) {
-            remaining_.at(static_cast<std::size_t>(type)) = p.demand.at(static_cast<std::size_t>(type));
+        if (homes_) {
+            tower_.emplace(p, kBarDepth);
         }
     }
 
@@ -163,6 +167,9 @@ public:
         Rect core{0, 0, 0, 0};
         if (floors.size() > 1) {
             core = PlaceCore(shared);
+            if (homes_ && core.x1 > core.x0) {
+                core = TowerCore(shared, floors, core);
+            }
         }
         for (const std::uint32_t floor : floors) {
             lastHomes_ = homes_ && floor >= podium_ ? floor : lastHomes_;
@@ -229,18 +236,16 @@ private:
         LabFloorPlan plan;
         plan.floor = floor;
         plan.inside = Bounds(room);
-        // Machine floors hold the plant and no rooms.
-        bool plant = false;
-        for (int z = 0; z < p_.lotDepth && !plant; ++z) {
-            for (int x = 0; x < p_.lotWidth && !plant; ++x) {
-                const int index = plate.At(x, z);
-                plant = index >= 0 && masses_[static_cast<std::size_t>(index)].ownFacade &&
-                        masses_[static_cast<std::size_t>(index)].facade == FacadeKit::Louvres;
-            }
-        }
+        const bool plant = PlantFloor(plate);
         if (homes_ && floor >= podium_ && !plant && core.x1 > core.x0) {
             plan.core = Inside(core, room);
-            HomeFloor(core, room, plan);
+            std::vector<char> mask(static_cast<std::size_t>(p_.lotWidth * p_.lotDepth), 0);
+            for (int z = 0; z < p_.lotDepth; ++z) {
+                for (int x = 0; x < p_.lotWidth; ++x) {
+                    mask[Cell(x, z)] = room(x, z) ? 1 : 0;
+                }
+            }
+            tower_->Floor(core, mask, plan, floor == lastHomes_);
             interior_.floors.push_back(plan);
             return;
         }
@@ -270,190 +275,37 @@ private:
         interior_.floors.push_back(plan);
     }
 
-    // A floor of a tower of homes, the best of three layouts. A ring, where
-    // the floor runs past the core on both sides: a corridor in front of the core and one behind
-    // it, linked beside it, homes from each out to the windows, tenants'
-    // homes beside the core too. Elsewhere one corridor past the core
-    // (in front, or behind where that runs longer), homes on both sides.
-    // Homes are cut on runs of the same depth by the homes' architect;
-    // tiles no corridor reaches are shut store rooms.
-    template <typename Room>
-    void HomeFloor(const Rect& core, Room room, LabFloorPlan& plan) {
-        // Tries each layout; keeps the one with the most homes, then the
-        // most room in them.
-        LabFloorPlan best;
-        std::array<int, 4> bestLeft{};
-        float bestScore = -1.0F;
-        for (const Layout layout : {Layout::Ring, Layout::Front, Layout::Back}) {
-            LabFloorPlan trial = plan;
-            std::array<int, 4> left = remaining_;
-            if (!HomeLayout(core, room, trial, layout, left)) {
+    // A tower's core: where its floors of homes lay out best.
+    Rect TowerCore(const std::vector<char>& shared, const std::vector<std::uint32_t>& floors, Rect core) {
+        std::map<std::vector<char>, int> shapes;
+        for (const std::uint32_t floor : floors) {
+            const Floorplate plate(masses_, p_.lotWidth, p_.lotDepth, floor);
+            if (floor < podium_ || PlantFloor(plate)) {
                 continue;
             }
-            float score = 0.0F;
-            for (const LabUnit& unit : trial.units) {
-                const float area = unit.rect.Width() * unit.rect.Depth();
-                score += IsHome(unit.kind) ? 1000.0F + area : -0.25F * area;
+            std::vector<char> mask(shared.size(), 0);
+            for (int z = 0; z < p_.lotDepth; ++z) {
+                for (int x = 0; x < p_.lotWidth; ++x) {
+                    mask[Cell(x, z)] = RoomTile(plate, floor, x, z) ? 1 : 0;
+                }
             }
-            if (score > bestScore) {
-                bestScore = score;
-                best = trial;
-                bestLeft = left;
-            }
+            ++shapes[mask];
         }
-        if (bestScore > -1.0F) {
-            plan = best;
-            remaining_ = bestLeft;
-        }
+        return tower_->Core(shared, shapes, core);
     }
 
-    enum class Layout : std::uint8_t { Ring, Front, Back };
-
-    template <typename Room>
-    bool HomeLayout(const Rect& core, Room room, LabFloorPlan& plan, Layout layout, std::array<int, 4>& remaining) {
-        constexpr int kCorridor = 2;
-        const auto band = [&](int z0) {
-            const auto open = [&](int x) {
-                for (int z = z0; z < z0 + kCorridor; ++z) {
-                    if (!room(x, z)) {
-                        return false;
-                    }
-                }
-                return true;
-            };
-            for (int x = core.x0; x < core.x1; ++x) {
-                if (!open(x)) {
-                    return std::pair{0, 0};
+    // A machine floor: it holds the plant and no rooms.
+    [[nodiscard]] bool PlantFloor(const Floorplate& plate) const {
+        for (int z = 0; z < p_.lotDepth; ++z) {
+            for (int x = 0; x < p_.lotWidth; ++x) {
+                const int index = plate.At(x, z);
+                if (index >= 0 && masses_[static_cast<std::size_t>(index)].ownFacade &&
+                    masses_[static_cast<std::size_t>(index)].facade == FacadeKit::Louvres) {
+                    return true;
                 }
             }
-            int x0 = core.x0;
-            int x1 = core.x1;
-            while (x0 > 0 && open(x0 - 1)) {
-                --x0;
-            }
-            while (x1 < p_.lotWidth && open(x1)) {
-                ++x1;
-            }
-            return std::pair{x0, x1};
-        };
-        std::vector<char> used(static_cast<std::size_t>(p_.lotWidth * p_.lotDepth), 0);
-        const auto take = [&](const Rect& r) {
-            for (int z = r.z0; z < r.z1; ++z) {
-                for (int x = r.x0; x < r.x1; ++x) {
-                    used[Cell(x, z)] = 1;
-                }
-            }
-        };
-        // Homes from a corridor at cz0 outward (dir -1: toward -z).
-        const auto strips = [&](int cz0, int rx0, int rx1, int dir) {
-            const int start = dir < 0 ? cz0 - 1 : cz0 + kCorridor;
-            const auto depth = [&](int x) {
-                int n = 0;
-                while (room(x, start + (dir * n)) && used[Cell(x, start + (dir * n))] == 0) {
-                    ++n;
-                }
-                return n;
-            };
-            for (int x = rx0; x < rx1;) {
-                const int n = depth(x);
-                int x1 = x + 1;
-                while (x1 < rx1 && depth(x1) == n) {
-                    ++x1;
-                }
-                if (n > 0) {
-                    const Rect strip = dir < 0 ? Rect{x, x1, start + 1 - n, start + 1} : Rect{x, x1, start, start + n};
-                    take(strip);
-                    const std::uint8_t facade = FacadeOf(strip, room);
-                    const LabRect rect = Inset(strip, facade);
-                    // Homes need windows at the far end, away from the corridor.
-                    const bool windows = (facade & (dir < 0 ? 4U : 8U)) != 0;
-                    if (!windows || !CutHomes(p_, plan, rect, dir < 0, plan.floor == lastHomes_, remaining)) {
-                        Lockers(rect, dir < 0, plan);
-                    }
-                }
-                x = x1;
-            }
-        };
-        take(core);
-        const auto front = band(core.z1);
-        const auto back = band(core.z0 - kCorridor);
-        const auto length = [](std::pair<int, int> run) { return run.second - run.first; };
-        const int width = core.x1 - core.x0;
-        const bool ring = layout == Layout::Ring;
-        if (ring && (length(front) < width + 8 || length(back) < width + 8 || core.x0 - 2 < front.first ||
-                     core.x1 + 2 > front.second || core.x0 - 2 < back.first || core.x1 + 2 > back.second)) {
-            return false;
         }
-        const bool before = layout != Layout::Back;
-        const auto [rx0, rx1] = before ? front : back;
-        if (rx1 <= rx0) {
-            return false;
-        }
-        const int cz0 = before ? core.z1 : core.z0 - kCorridor;
-        const Rect corridor{rx0, rx1, cz0, cz0 + kCorridor};
-        take(corridor);
-        const LabRect inside = Inside(corridor, room);
-        plan.corridor = true;
-        plan.corridorZ0 = static_cast<float>(cz0);
-        plan.corridorZ1 = static_cast<float>(cz0 + kCorridor);
-        plan.corridorX0 = inside.x0;
-        plan.corridorX1 = inside.x1;
-        if (ring) {
-            const Rect behind{back.first, back.second, core.z0 - kCorridor, core.z0};
-            take(behind);
-            plan.halls.push_back(Inside(behind, room));
-            for (const Rect& link : {Rect{core.x0 - 2, core.x0, core.z0, core.z1}, Rect{core.x1, core.x1 + 2, core.z0, core.z1}}) {
-                take(link);
-                plan.halls.push_back(Inset(link, 0U));
-            }
-            strips(cz0, rx0, rx1, 1);
-            strips(behind.z0, behind.x0, behind.x1, -1);
-            // Beside the links, between the corridors: homes off the front one.
-            strips(cz0, rx0, rx1, -1);
-        } else {
-            strips(cz0, rx0, rx1, -1);
-            strips(cz0, rx0, rx1, 1);
-        }
-        // Whatever no corridor reaches: shut rooms.
-        for (const Rect& rest : RectsWhere(p_.lotWidth, p_.lotDepth, [&](int x, int z) { return room(x, z) && used[Cell(x, z)] == 0; })) {
-            if (rest.x1 - rest.x0 >= 2 && rest.z1 - rest.z0 >= 2) {
-                Store(Inset(rest, FacadeOf(rest, room)), plan, false);
-            }
-        }
-        return true;
-    }
-
-    // Tenants' store rooms off a corridor, about 6 m wide each.
-    static void Lockers(const LabRect& rect, bool doorOnPlusZ, LabFloorPlan& plan) {
-        const int count = std::max(1, static_cast<int>(std::lround(rect.Width() / 6.0F)));
-        const float wide = rect.Width() / static_cast<float>(count);
-        for (int i = 0; i < count; ++i) {
-            LabRect part = rect;
-            part.x0 = rect.x0 + (wide * static_cast<float>(i));
-            part.x1 = part.x0 + wide;
-            const std::size_t before = plan.units.size();
-            Store(part, plan, rect.Depth() >= 1.5F);
-            if (plan.units.size() > before) {
-                plan.units.back().doorOnPlusZ = doorOnPlusZ;
-            }
-        }
-    }
-
-    // A store room: walled round; a tenants' one has a door onto the
-    // corridor on its +z side, a shut one (a riser) none.
-    static void Store(const LabRect& rect, LabFloorPlan& plan, bool door) {
-        if (rect.Width() < 1.0F || rect.Depth() < 1.0F) {
-            return;
-        }
-        LabUnit unit;
-        unit.kind = LabSpace::Stock;
-        unit.enclosure = LabEnclosure::Boxed;
-        unit.rect = rect;
-        unit.doorX = door ? (rect.x0 + rect.x1) * 0.5F : rect.x0 - 1.0F;
-        unit.doorOnPlusZ = true;
-        unit.windowsOnPlusZ = true;
-        unit.rooms = {{LabRoomKind::Whole, {0.0F, rect.Width(), 0.0F, rect.Depth()}}};
-        plan.units.push_back(unit);
+        return false;
     }
 
     // The closed rooms of a floor beside the core, east and west in turn,
@@ -594,35 +446,13 @@ private:
     // The core inside the outside walls where it meets them.
     template <typename Keep>
     [[nodiscard]] LabRect Inside(const Rect& r, Keep keep) const {
-        return Inset(r, FacadeOf(r, keep));
+        return workgrid::Inside(r, keep, p_.wallThickness);
     }
-
-    // Which sides of a rectangle of tiles face no tile where `keep` holds
-    // (most of the side): those stand on an outside wall.
     template <typename Keep>
     [[nodiscard]] static std::uint8_t FacadeOf(const Rect& r, Keep keep) {
-        const auto outside = [&](int count, auto tile) {
-            int out = 0;
-            for (int i = 0; i < count; ++i) {
-                out += keep(tile(i).first, tile(i).second) ? 0 : 1;
-            }
-            return out * 2 > count;
-        };
-        std::uint8_t sides = 0;
-        const int w = r.x1 - r.x0;
-        const int d = r.z1 - r.z0;
-        sides |= outside(d, [&](int i) { return std::pair{r.x0 - 1, r.z0 + i}; }) ? 1U : 0U;
-        sides |= outside(d, [&](int i) { return std::pair{r.x1, r.z0 + i}; }) ? 2U : 0U;
-        sides |= outside(w, [&](int i) { return std::pair{r.x0 + i, r.z0 - 1}; }) ? 4U : 0U;
-        sides |= outside(w, [&](int i) { return std::pair{r.x0 + i, r.z1}; }) ? 8U : 0U;
-        return sides;
+        return workgrid::FacadeOf(r, keep);
     }
-
-    [[nodiscard]] LabRect Inset(const Rect& r, std::uint8_t sides) const {
-        const float wall = p_.wallThickness;
-        return {static_cast<float>(r.x0) + ((sides & 1U) != 0 ? wall : 0.0F), static_cast<float>(r.x1) - ((sides & 2U) != 0 ? wall : 0.0F),
-                static_cast<float>(r.z0) + ((sides & 4U) != 0 ? wall : 0.0F), static_cast<float>(r.z1) - ((sides & 8U) != 0 ? wall : 0.0F)};
-    }
+    [[nodiscard]] LabRect Inset(const Rect& r, std::uint8_t sides) const { return workgrid::Inset(r, sides, p_.wallThickness); }
 
     // An open zone: one room, its frame the lot's (no door to keep clear).
     static void Open(LabUnit& unit) {
@@ -640,7 +470,7 @@ private:
     std::uint32_t top_{};
     std::uint32_t podium_{};
     std::uint32_t lastHomes_{};
-    std::array<int, 4> remaining_{};
+    std::optional<TowerHomes> tower_;  // A tower of homes' floors above the podium.
 };
 
 }  // namespace

@@ -170,7 +170,7 @@ TEST(LabWorkInterior, TowersOfHomesHaveHomesOffTheirCorridors) {
             float stores = 0.0F;
             for (const auto& plan : interior.floors) {
                 for (const auto& unit : plan.units) {
-                    if (unit.kind == LabSpace::Stock && unit.enclosure == LabEnclosure::Boxed) {
+                    if (unit.kind == LabSpace::Stock && unit.enclosure == LabEnclosure::Boxed && unit.facade != 0) {
                         stores += unit.rect.Width() * unit.rect.Depth();
                     }
                     if (!mechapunk::IsHome(unit.kind)) {
@@ -184,20 +184,24 @@ TEST(LabWorkInterior, TowersOfHomesHaveHomesOffTheirCorridors) {
                     std::vector<LabRect> corridors{{plan.corridorX0, plan.corridorX1, plan.corridorZ0, plan.corridorZ1}};
                     corridors.insert(corridors.end(), plan.halls.begin(), plan.halls.end());
                     const bool reached = std::ranges::any_of(corridors, [&](const LabRect& c) {
+                        if (unit.turned) {  // Its door on x, at doorX along z.
+                            const float x = unit.doorOnPlusZ ? unit.rect.x1 : unit.rect.x0;
+                            return std::abs(x - (unit.doorOnPlusZ ? c.x0 : c.x1)) < kTolerance && unit.doorX >= c.z0 - kTolerance &&
+                                   unit.doorX <= c.z1 + kTolerance;
+                        }
                         return std::abs(door - (unit.doorOnPlusZ ? c.z0 : c.z1)) < kTolerance && unit.doorX >= c.x0 - kTolerance &&
                                unit.doorX <= c.x1 + kTolerance;
                     });
                     EXPECT_TRUE(reached) << Name(p);
                     // Not much deeper than a home with inner rooms needs.
-                    EXPECT_LT(unit.rect.Depth(), 24.0F) << Name(p) << " shape " << static_cast<int>(shape) << " floor " << plan.floor;
-                    EXPECT_LT(unit.rect.Width(), 20.0F) << Name(p) << " shape " << static_cast<int>(shape) << " floor " << plan.floor;
+                    EXPECT_LT(unit.turned ? unit.rect.Width() : unit.rect.Depth(), 16.0F) << Name(p) << " shape " << static_cast<int>(shape) << " floor " << plan.floor;
+                    EXPECT_LT(unit.turned ? unit.rect.Depth() : unit.rect.Width(), 20.0F) << Name(p) << " shape " << static_cast<int>(shape) << " floor " << plan.floor;
                 }
             }
             EXPECT_GT(homes, 40) << Name(p) << " shape " << static_cast<int>(shape);
-            // Store rooms only where no corridor reaches or no window is: a
-            // small share on a full floor, more on the L-shaped ones.
-            const bool full = shape == mechapunk::TowerShape::Level || shape == mechapunk::TowerShape::Pyramid;
-            EXPECT_LT(stores, area * (full ? 0.15F : 0.45F)) << Name(p) << " shape " << static_cast<int>(shape) << " stores " << stores << " homes " << area;
+            // Store rooms fill the windowless middle of a deep floor; few
+            // take windows homes could have had.
+            EXPECT_LT(stores, area * 0.1F) << Name(p) << " shape " << static_cast<int>(shape) << " stores " << stores << " homes " << area;
         }
     }
 }

@@ -140,11 +140,16 @@ struct LabUnit {
     float doorX{};          // The middle of its door.
     bool doorOnPlusZ{};     // Its door is in its +z wall (else its -z wall).
     bool windowsOnPlusZ{};  // Its outside wall, with the windows, is on +z.
+    // A home turned a quarter: it opens on a corridor along z, so x and z
+    // swap in the three above (doorX is its door's z, doorOnPlusZ puts the
+    // door in its +x wall, windowsOnPlusZ the windows in its +x wall).
+    bool turned{false};
     std::vector<LabRoom> rooms;
     std::vector<LabWall> walls;
 };
 
-// A unit's frame: from its local u, v to lot x, z.
+// A unit's frame: from its local u, v to lot x, z (a turned unit's u runs
+// along z, its v along x; the names below are the unturned ones).
 struct LabFrame {
     float x0{};
     float width{};
@@ -152,6 +157,7 @@ struct LabFrame {
     float doorZ{};
     float sv{1.0F};       // +1 when v runs toward +z.
     bool mirror{false};  // u runs toward -x.
+    bool turned{false};
     [[nodiscard]] float X(float u) const { return mirror ? x0 + width - u : x0 + u; }
     [[nodiscard]] float Z(float v) const { return doorZ + (sv * v); }
     [[nodiscard]] LabRect World(const LabRect& local) const;
@@ -195,8 +201,10 @@ struct LabInterior {
 // corridor (its door side) to the windows, against the homes still wanted
 // (studio to three bedrooms); for the towers of homes. False, and nothing
 // cut, where the strip is too shallow for any home.
+// Turned: the strip runs along z from a corridor beside it (doorOnPlusZ:
+// the corridor is on its +x side), its homes turned.
 bool CutHomes(const KitParams& params, LabFloorPlan& plan, const LabRect& strip, bool doorOnPlusZ, bool top,
-              std::array<int, 4>& remaining);
+              std::array<int, 4>& remaining, bool turned = false);
 // The rooms and inner walls of a home of `kind` `width` by `depth` m, or
 // of a dorm's shower room (LabInteriorHomes.cpp); false when its rooms do not
 // fit. No room is much longer than it is wide: a deep flat gets a row of

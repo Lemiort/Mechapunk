@@ -361,11 +361,22 @@ LabRect LabFrame::World(const LabRect& local) const {
     const float xb = X(local.x1);
     const float za = Z(local.z0);
     const float zb = Z(local.z1);
-    return {std::min(xa, xb), std::max(xa, xb), std::min(za, zb), std::max(za, zb)};
+    const LabRect along{std::min(xa, xb), std::max(xa, xb), std::min(za, zb), std::max(za, zb)};
+    return turned ? LabRect{along.z0, along.z1, along.x0, along.x1} : along;
 }
 
 LabFrame FrameOf(const LabUnit& unit) {
     LabFrame frame;
+    if (unit.turned) {
+        frame.turned = true;
+        frame.x0 = unit.rect.z0;
+        frame.width = unit.rect.Depth();
+        frame.depth = unit.rect.Width();
+        frame.doorZ = unit.doorOnPlusZ ? unit.rect.x1 : unit.rect.x0;
+        frame.sv = unit.doorOnPlusZ ? -1.0F : 1.0F;
+        frame.mirror = unit.doorX - unit.rect.z0 > frame.width * 0.5F;
+        return frame;
+    }
     frame.x0 = unit.rect.x0;
     frame.width = unit.rect.Width();
     frame.depth = unit.rect.Depth();
@@ -384,15 +395,17 @@ static bool IsHomeStyle(LabStyle style) {
     return style == Dorm || style == Slab || style == Setback || style == Terraced || style == Gallery;
 }
 
-bool CutHomes(const KitParams& params, LabFloorPlan& plan, const LabRect& strip, bool doorOnPlusZ, bool top,
-              std::array<int, 4>& remaining) {
+bool CutHomes(const KitParams& params, LabFloorPlan& plan, const LabRect& world, bool doorOnPlusZ, bool top,
+              std::array<int, 4>& remaining, bool turned) {
+    // A turned strip is cut as if x and z swapped, then turned back.
+    const LabRect strip = turned ? LabRect{world.z0, world.z1, world.x0, world.x1} : world;
     LabUnit probe;
     if (!LayOutHome(LabSpace::Studio, strip.Width(), strip.Depth(), probe)) {
         return false;
     }
     LabFloorPlan scratch;
     scratch.floor = plan.floor;
-    scratch.core = plan.core;
+    scratch.core = turned ? LabRect{plan.core.z0, plan.core.z1, plan.core.x0, plan.core.x1} : plan.core;
     scratch.inside = strip;
     const int bays = std::max(1, static_cast<int>(std::lround(strip.Width() / std::max(params.bayWidth, 1.0F))));
     for (int line = 0; line <= bays; ++line) {
@@ -401,7 +414,13 @@ bool CutHomes(const KitParams& params, LabFloorPlan& plan, const LabRect& strip,
     Architect architect(params, scratch, strip.Width() / static_cast<float>(bays), top);
     const Strip run{0, bays, strip.z0, strip.z1, doorOnPlusZ, !doorOnPlusZ};
     architect.Place(run, architect.Homes(run, remaining));
-    plan.units.insert(plan.units.end(), scratch.units.begin(), scratch.units.end());
+    for (LabUnit& unit : scratch.units) {
+        if (turned) {
+            unit.rect = {unit.rect.z0, unit.rect.z1, unit.rect.x0, unit.rect.x1};
+            unit.turned = true;
+        }
+        plan.units.push_back(unit);
+    }
     return true;
 }
 
