@@ -193,8 +193,9 @@ anonymous namespace. `docs/MODULES.md` says which files to open for a task.
 | `BuildingLab.cpp` | `mechapunk-buildings`: one building of the kit on its lot, the tile grid and the street, every parameter in the UI, day/night, cutaway at any floor, a wireframe and block gizmos (hover a block to name it) |
 | `LabInterior.hpp` | Interiors of the lab's homes: `PlanInterior` (the core through every floor, the corridor, a dorm's shared kitchens and shower rooms, shops and lobby, then homes cut on the facade's bays against the demand for each type) and `BuildInterior` (their pieces) |
 | `LabInteriorPlan.cpp` | The architect: core, corridor and shared rooms first, then each strip of bays a bounded knapsack of the home types still wanted; bays left make homes bigger, big homes on the corners |
-| `LabInteriorHomes.cpp` | The rooms of each home type (studio, one to three bedrooms), each with a least width and area, and the walls between them |
+| `LabInteriorHomes.cpp` | The rooms of each home type (studio, one to three bedrooms) and of a dorm's shower room (toilet and shower cubicles), each room with a least and a most width, so wide homes get more rooms and deep ones rows of dining, dressing rooms and studies, never long thin rooms |
 | `LabInteriorRooms.cpp` | The furniture, room by room in each unit's frame (bathroom, kitchen, living room, bedroom, dorm room, shared kitchen, shower room, shop, lobby), placed only where it fits; the furniture is Forma meshes with lit `_accent` parts |
+| `scripts/export_forma.py` | Exports `assets/forma/*.forma` to `assets/models/deco/*.obj` with flat normals and box-projected UVs (without UVs the engine's tangents are zero and meshes render black) |
 | `LabInteriorWalls.cpp` | Floor finishes, corridor walls with doors, party walls, the core's dog-leg stair and lift shafts |
 | `LabPanels.hpp` / `LabPanels.cpp` | The lab's parameter panels: massing, interiors (demand per home type, dorm residents per shower and kitchen), storey, facade, roof |
 | `LabLines.hpp` / `LabLines.cpp` | The lab's lines: block edges drawn over the lit frame, seen through (wireframe) or hidden behind the blocks' own depth (gizmos) |

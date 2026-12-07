@@ -51,7 +51,24 @@ inline constexpr int kLabSpaces = 9;
 
 // The rooms of a home. A unit that is one room (a dorm room, a shop, the
 // lobby, a shared kitchen or shower room) has one `Whole`.
-enum class LabRoomKind : std::uint8_t { Whole, Entry, Hall, Bathroom, Kitchen, Living, Bedroom };
+// A deep flat puts a dining space before its living room and a dressing
+// room or study before each bedroom (`Dining`, `Storage`, `Study`); a
+// dorm's shower room is a washroom with toilet and shower cubicles.
+enum class LabRoomKind : std::uint8_t {
+    Whole,
+    Entry,
+    Hall,
+    Bathroom,
+    Kitchen,
+    Living,
+    Bedroom,
+    Dining,
+    Storage,
+    Study,
+    Washroom,
+    ToiletCubicle,
+    ShowerCubicle,
+};
 [[nodiscard]] const char* LabRoomName(LabRoomKind kind);
 
 struct LabRect {
@@ -73,6 +90,7 @@ struct LabRoom {
 struct LabWall {
     LabRect local;
     bool lintel{false};  // Only over a door: from the door's head up.
+    float height{};      // A cubicle's low partition this tall; 0: up to the ceiling.
 };
 
 struct LabUnit {
@@ -123,8 +141,11 @@ struct LabInterior {
 // The interior of a building (its params after `Clamped`); no floors for
 // styles without one.
 [[nodiscard]] LabInterior PlanInterior(const KitParams& params);
-// The rooms and inner walls of a home of `kind` `width` by `depth` m
-// (LabInteriorHomes.cpp); false when its rooms do not fit.
+// The rooms and inner walls of a home of `kind` `width` by `depth` m, or
+// of a dorm's shower room (LabInteriorHomes.cpp); false when its rooms do not
+// fit. No room is much longer than it is wide: a deep flat gets a row of
+// dining space and dressing rooms or studies, a wide one a second bathroom
+// and a storeroom.
 bool LayOutHome(LabSpace kind, float width, float depth, LabUnit& unit);
 // Its walls, doors, stairs, lifts and floor finishes, in lot meters; the
 // furniture too when the params' `ornaments` are on.

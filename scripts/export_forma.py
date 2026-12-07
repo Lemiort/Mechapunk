@@ -1,0 +1,86 @@
+"""Exports the Forma models (assets/forma/*.forma) to the game's OBJ files
+(assets/models/deco/*.obj) with flat face normals and box-projected UVs.
+
+Forma's OBJ export has positions and faces only. The engine builds tangents
+from UVs for its normal mapping, and without UVs the tangents are zero and the
+geometry pass normalises a zero vector: the mesh renders black. So every face
+gets its own normal (flat, boxy shading) and UVs projected along its main
+axis, one unit a meter.
+
+    python scripts/export_forma.py            # every model
+    python scripts/export_forma.py bed sofa   # some
+"""
+
+import pathlib
+import subprocess
+import sys
+import tempfile
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+FORMA = pathlib.Path("D:/Projects/forma/target/release/forma.exe")
+SOURCES = ROOT / "assets" / "forma"
+MODELS = ROOT / "assets" / "models" / "deco"
+
+
+def export(source: pathlib.Path, raw: pathlib.Path) -> None:
+    for strict in ("--strict", "--no-strict"):
+        result = subprocess.run([str(FORMA), "eval", strict, "--out", str(raw), str(source)],
+                                capture_output=True, text=True, check=False)
+        if result.returncode == 0:
+            return
+        if result.returncode != 3:
+            break
+    raise RuntimeError(f"{source.name}: {result.stdout}{result.stderr}")
+
+
+def finish(raw: pathlib.Path, target: pathlib.Path) -> None:
+    vertices = []
+    faces = []
+    for line in raw.read_text().splitlines():
+        parts = line.split()
+        if not parts:
+            continue
+        if parts[0] == "v":
+            vertices.append(tuple(float(value) for value in parts[1:4]))
+        elif parts[0] == "f":
+            faces.append([int(token.split("/")[0]) for token in parts[1:]])
+    lines = [f"# {target.stem}: exported from assets/forma by scripts/export_forma.py"]
+    lines += [f"v {x:.6g} {y:.6g} {z:.6g}" for x, y, z in vertices]
+    uvs = []
+    normals = []
+    out_faces = []
+    for face in faces:
+        a, b, c = (vertices[index - 1] for index in face[:3])
+        u = [b[axis] - a[axis] for axis in range(3)]
+        w = [c[axis] - a[axis] for axis in range(3)]
+        n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]]
+        length = sum(value * value for value in n) ** 0.5 or 1.0
+        n = [value / length for value in n]
+        normals.append(n)
+        main = max(range(3), key=lambda axis: abs(n[axis]))
+        first, second = [axis for axis in range(3) if axis != main]
+        corners = []
+        for index in face:
+            point = vertices[index - 1]
+            uvs.append((point[first], point[second]))
+            corners.append(f"{index}/{len(uvs)}/{len(normals)}")
+        out_faces.append("f " + " ".join(corners))
+    lines += [f"vt {s:.6g} {t:.6g}" for s, t in uvs]
+    lines += [f"vn {x:.6g} {y:.6g} {z:.6g}" for x, y, z in normals]
+    lines += out_faces
+    target.write_text("\n".join(lines) + "\n")
+
+
+def main() -> int:
+    names = sys.argv[1:] or sorted(path.stem for path in SOURCES.glob("*.forma"))
+    with tempfile.TemporaryDirectory() as scratch:
+        for name in names:
+            raw = pathlib.Path(scratch) / f"{name}.obj"
+            export(SOURCES / f"{name}.forma", raw)
+            finish(raw, MODELS / f"{name}.obj")
+            print(f"{name}: ok")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

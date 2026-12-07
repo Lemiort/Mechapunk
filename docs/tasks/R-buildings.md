@@ -288,3 +288,12 @@ coming from its rooms' least widths and areas at that strip's depth. Bays
 left make homes bigger; big homes take corners; the top floor favours big
 flats. Furniture is a layer laid out room by room. The lab sets the demand
 with sliders; the sim's housing market should set it later.
+
+Forma models: export them with `python scripts/export_forma.py [names]`, never
+`forma eval --out` alone: its OBJ has no UVs, the engine's tangents come out
+zero and the geometry pass turns the mesh black (only emissive parts show).
+Rooms have a most width as well as a least: extra width becomes more rooms
+(studies, a sleeping niche, storerooms), extra depth rows of dining space
+and dressing rooms or studies; a home that grew past its least takes the
+biggest type it fits. Tall furniture keeps 0.9 m off the windows. A dorm's
+shower room has toilet and shower cubicles (2 m partitions).

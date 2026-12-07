@@ -157,8 +157,7 @@ public:
                 fallback = type;
             }
         }
-        while (fallback >= 0 && left >= least[fallback] &&
-               (homes.empty() || left > kGrowth * static_cast<int>(homes.size()))) {
+        while (fallback >= 0 && left >= least[fallback]) {
             homes.push_back({HomeType(fallback), least[fallback]});
             left -= least[fallback];
         }
@@ -167,10 +166,24 @@ public:
             homes.push_back({LabSpace::Studio, n});
             left = 0;
         }
-        // The bays left make homes bigger, the biggest first.
+        // The bays left make homes bigger, the biggest first; a home grown
+        // wide enough for another bedroom gets it, so no room is stretched
+        // long.
         std::ranges::sort(homes, [](const Home& a, const Home& b) { return a.bays > b.bays; });
         for (std::size_t index = 0; left > 0; index = (index + 1) % homes.size(), --left) {
             homes[index].bays += 1;
+        }
+        for (Home& home : homes) {
+            // Only a home that grew: one cut at its least stays what was wanted.
+            if (home.bays <= least[static_cast<int>(home.kind) - static_cast<int>(LabSpace::Studio)]) {
+                continue;
+            }
+            for (int type = kHomeTypes - 1; type >= 0; --type) {
+                if (least[type] > 0 && least[type] <= home.bays) {
+                    home.kind = std::max(home.kind, HomeType(type));
+                    break;
+                }
+            }
         }
         return homes;
     }
@@ -213,8 +226,8 @@ public:
         const float coreMiddle = (plan_.core.x0 + plan_.core.x1) * 0.5F;
         const bool centred = kind == LabSpace::Shop || kind == LabSpace::Lobby;
         unit.doorX = centred ? middle : middle < coreMiddle ? unit.rect.x1 - 0.8F : unit.rect.x0 + 0.8F;
-        if (!IsHome(kind) || kind == LabSpace::DormRoom ||
-            !LayOutHome(kind, unit.rect.Width(), unit.rect.Depth(), unit)) {
+        const bool laidOut = (IsHome(kind) && kind != LabSpace::DormRoom) || kind == LabSpace::ShowerRoom;
+        if (!laidOut || !LayOutHome(kind, unit.rect.Width(), unit.rect.Depth(), unit)) {
             unit.rooms = {{LabRoomKind::Whole, {0.0F, unit.rect.Width(), 0.0F, unit.rect.Depth()}}};
             unit.walls.clear();
         }
@@ -317,6 +330,12 @@ const char* LabRoomName(LabRoomKind kind) {
         case LabRoomKind::Kitchen: return "kitchen";
         case LabRoomKind::Living: return "living room";
         case LabRoomKind::Bedroom: return "bedroom";
+        case LabRoomKind::Dining: return "dining";
+        case LabRoomKind::Storage: return "dressing room";
+        case LabRoomKind::Study: return "study";
+        case LabRoomKind::Washroom: return "washroom";
+        case LabRoomKind::ToiletCubicle: return "toilet";
+        case LabRoomKind::ShowerCubicle: return "shower";
     }
     return "?";
 }

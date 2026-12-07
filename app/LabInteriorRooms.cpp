@@ -28,6 +28,8 @@ public:
     Unit(const KitParams& p, const LabUnit& unit, std::uint32_t floor, std::vector<KitPiece>& pieces)
         : unit_(unit), frame_(FrameOf(unit)), floor_(floor), pieces_(pieces) {
         y0_ = (static_cast<float>(floor) * p.floorHeight) + p.slabThickness;
+        // Homes look out opposite their door; a shop onto the street it opens on.
+        windowV_ = unit.doorOnPlusZ != unit.windowsOnPlusZ ? frame_.depth : 0.0F;
         // Keep every way in clear: the unit's door and each door inside.
         const float door = frame_.DoorU(unit.doorX);
         taken_.push_back({door - 0.6F, door + 0.6F, 0.0F, 1.1F});
@@ -61,6 +63,14 @@ public:
         constexpr float kMargin = 0.07F;
         if (box.u0 < room_.x0 + kMargin || box.u1 > room_.x1 - kMargin || box.v0 < room_.z0 + kMargin ||
             box.v1 > room_.z1 - kMargin || std::ranges::any_of(taken_, [&](const Box& other) { return box.Overlaps(other); })) {
+            return false;
+        }
+        // Nobody stands a wardrobe, a fridge, shelves or a kitchen run against
+        // the windows.
+        constexpr float kWindowClear = 0.9F;
+        const bool tall = ornament == Ornament::Wardrobe || ornament == Ornament::Fridge ||
+                          ornament == Ornament::ShopShelf || ornament == Ornament::Kitchen;
+        if (tall && (windowV_ > 0.0F ? box.v1 > windowV_ - kWindowClear : box.v0 < kWindowClear)) {
             return false;
         }
         taken_.push_back(box);
@@ -97,6 +107,7 @@ private:
     std::vector<Box> taken_;
     LabRect room_;
     float y0_{};
+    float windowV_{};
     bool table_{false};
 };
 
@@ -167,7 +178,40 @@ void Bedroom(Unit& unit) {
             break;
         }
     }
-    unit.Place(Ornament::Wardrobe, r.x1 - 0.6F, r.z0 + 0.38F, Face::Window);
+    // A wardrobe against the hall wall, else against a side wall.
+    unit.Place(Ornament::Wardrobe, r.x1 - 0.6F, r.z0 + 0.38F, Face::Window) ||
+        unit.Place(Ornament::Wardrobe, r.x0 + 0.38F, r.z0 + 1.6F, Face::East) ||
+        unit.Place(Ornament::Wardrobe, r.x1 - 0.38F, r.z0 + 0.6F, Face::West);
+}
+
+// A table and chairs in the middle.
+void Dining(Unit& unit) {
+    const LabRect& r = unit.Room();
+    const float u = (r.x0 + r.x1) * 0.5F;
+    const float v = (r.z0 + r.z1) * 0.5F;
+    if (unit.Place(Ornament::Table, u, v, Face::Window)) {
+        unit.Place(Ornament::Chair, u - 0.4F, v - 0.65F, Face::Window);
+        unit.Place(Ornament::Chair, u + 0.4F, v - 0.65F, Face::Window);
+        unit.Place(Ornament::Chair, u - 0.4F, v + 0.65F, Face::Door);
+        unit.Place(Ornament::Chair, u + 0.4F, v + 0.65F, Face::Door);
+    }
+}
+
+// Wardrobes along the side walls, clear of the way through.
+void Storage(Unit& unit) {
+    const LabRect& r = unit.Room();
+    for (float v = r.z0 + 0.6F; v + 0.5F < r.z1; v += 1.05F) {
+        unit.Place(Ornament::Wardrobe, r.x1 - 0.32F, v, Face::West);
+    }
+}
+
+void Study(Unit& unit) {
+    const LabRect& r = unit.Room();
+    const float v = (r.z0 + r.z1) * 0.5F;
+    unit.Place(Ornament::Desk, r.x1 - 0.42F, v, Face::West);
+    unit.Place(Ornament::Chair, r.x1 - 1.1F, v, Face::East);
+    unit.Place(Ornament::Wardrobe, r.x0 + 0.32F, r.z1 - 0.6F, Face::East) ||
+        unit.Place(Ornament::Wardrobe, r.x0 + 0.32F, v, Face::East);
 }
 
 void DormRoom(Unit& unit) {
@@ -178,26 +222,29 @@ void DormRoom(Unit& unit) {
     unit.Place(Ornament::Wardrobe, r.x1 - 0.4F, r.z0 + 1.6F, Face::West);
 }
 
-// Showers along the far wall, toilets and basins along the side walls.
-void ShowerRoom(Unit& unit) {
+// The washroom's basins along its far side wall.
+void Washroom(Unit& unit) {
     const LabRect& r = unit.Room();
-    for (float u = r.x0 + 0.55F; u + 0.45F < r.x1; u += 1.0F) {
-        unit.Place(Ornament::Shower, u, r.z1 - 0.52F, Face::Door);
+    if (r.Width() < 1.4F) {
+        return;
     }
-    for (float v = r.z0 + 1.4F; v + 0.4F < r.z1 - 1.1F; v += 0.9F) {
-        unit.Place(Ornament::Toilet, r.x0 + 0.42F, v, Face::East);
+    for (float v = r.z0 + 1.5F; v + 0.3F < r.z1; v += 0.8F) {
         unit.Place(Ornament::Washbasin, r.x1 - 0.32F, v, Face::West);
     }
 }
 
-// Kitchen runs along the far wall and a side wall, tables in the middle.
+// A kitchen run and the fridge along a side wall, past the door; tables
+// down the room.
 void SharedKitchen(Unit& unit) {
     const LabRect& r = unit.Room();
-    const float run = std::min(3.0F, r.Width() - 0.4F);
-    unit.Place(Ornament::Kitchen, (r.x0 + r.x1) * 0.5F, r.z1 - 0.4F, Face::Door, run);
-    unit.Place(Ornament::Fridge, r.x1 - 0.45F, r.z0 + 1.6F, Face::West);
-    for (float v = r.z0 + 1.7F; v + 0.5F < r.z1 - 1.4F; v += 1.9F) {
-        const float u = (r.x0 + r.x1) * 0.5F - 0.2F;
+    const float start = r.z0 + 1.3F;
+    const float run = std::min(3.6F, r.z1 - 1.0F - start - 0.8F);
+    if (run >= 1.0F) {
+        unit.Place(Ornament::Kitchen, r.x0 + 0.4F, start + (run * 0.5F), Face::East, run);
+        unit.Place(Ornament::Fridge, r.x0 + 0.45F, start + run + 0.4F, Face::East);
+    }
+    for (float v = r.z0 + 1.6F; v + 0.75F < r.z1; v += 1.9F) {
+        const float u = (r.x0 + 0.75F + r.x1) * 0.5F;
         if (unit.Place(Ornament::Table, u, v, Face::East)) {
             unit.Place(Ornament::Chair, u - 0.7F, v - 0.35F, Face::East);
             unit.Place(Ornament::Chair, u - 0.7F, v + 0.35F, Face::East);
@@ -240,7 +287,6 @@ void Furnish(const KitParams& p, const LabFloorPlan& plan, const LabUnit& lab, s
             case LabRoomKind::Whole:
                 switch (lab.kind) {
                     case LabSpace::DormRoom: DormRoom(unit); break;
-                    case LabSpace::ShowerRoom: ShowerRoom(unit); break;
                     case LabSpace::SharedKitchen: SharedKitchen(unit); break;
                     case LabSpace::Shop: Shop(unit); break;
                     case LabSpace::Lobby: Lobby(unit); break;
@@ -250,13 +296,21 @@ void Furnish(const KitParams& p, const LabFloorPlan& plan, const LabUnit& lab, s
             case LabRoomKind::Bathroom: Bathroom(unit); break;
             case LabRoomKind::Kitchen: Kitchen(unit); break;
             case LabRoomKind::Bedroom: Bedroom(unit); break;
+            case LabRoomKind::Dining: Dining(unit); break;
+            case LabRoomKind::Storage: Storage(unit); break;
+            case LabRoomKind::Study: Study(unit); break;
+            case LabRoomKind::Washroom: Washroom(unit); break;
+            case LabRoomKind::ToiletCubicle: unit.Place(Ornament::Toilet, unit.Room().x0 + 0.42F, (unit.Room().z0 + unit.Room().z1) * 0.5F, Face::East); break;
+            case LabRoomKind::ShowerCubicle: unit.Place(Ornament::Shower, (unit.Room().x0 + unit.Room().x1) * 0.5F, (unit.Room().z0 + unit.Room().z1) * 0.5F, Face::Door); break;
             default: break;
         }
     }
     for (const LabRoom& room : lab.rooms) {
         if (room.kind == LabRoomKind::Living) {
             unit.In(room.local);
-            Living(unit, lab.kind == LabSpace::Studio);
+            // A studio sleeps in its room unless it has an alcove.
+            const bool alcove = std::ranges::any_of(lab.rooms, [](const LabRoom& other) { return other.kind == LabRoomKind::Bedroom; });
+            Living(unit, lab.kind == LabSpace::Studio && !alcove);
         }
     }
 }

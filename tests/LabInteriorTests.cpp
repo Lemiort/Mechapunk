@@ -136,12 +136,46 @@ TEST(LabInterior, TheArchitectCutsWhatIsWanted) {
     EXPECT_EQ(Of(studios, LabSpace::ThreeBed), 0);
     EXPECT_GT(Of(big, LabSpace::ThreeBed), 4);
     EXPECT_EQ(Of(big, LabSpace::Studio), 0);
-    EXPECT_GT(Of(studios, LabSpace::Studio), 2 * Of(big, LabSpace::ThreeBed));
-    // A small demand is met and no more: the bays left make homes bigger.
+    EXPECT_GT(Of(studios, LabSpace::Studio), Of(big, LabSpace::ThreeBed));
+    // A small demand is met; past it the bays make homes bigger, so more
+    // bedrooms rather than more studios.
     params.demand = {0, 3, 2, 0};
     const auto few = Count(mechapunk::PlanInterior(mechapunk::Clamped(params)));
-    EXPECT_EQ(Of(few, LabSpace::TwoBed), 2);
-    EXPECT_GE(Of(few, LabSpace::OneBed), 3);
+    EXPECT_GE(Of(few, LabSpace::TwoBed), 2);
+    EXPECT_GE(Of(few, LabSpace::OneBed) + Of(few, LabSpace::TwoBed) + Of(few, LabSpace::ThreeBed), 5);
+}
+
+TEST(LabInterior, NoRoomIsLongAndThin) {
+    using mechapunk::LabRoomKind;
+    for (const auto style : {LabStyle::Slab, LabStyle::Setback, LabStyle::Terraced, LabStyle::Gallery}) {
+        const auto& rules = mechapunk::RulesOf(style);
+        for (int size = 0; size < 3; ++size) {
+            for (const std::array<std::uint16_t, 4> demand : {std::array<std::uint16_t, 4>{200, 0, 0, 0},
+                                                              {0, 200, 0, 0}, {0, 0, 0, 200}, {3, 3, 3, 3}}) {
+                KitParams params = mechapunk::DefaultsOf(style);
+                params.demand = demand;
+                if (size != 1) {
+                    params.lotWidth = size == 0 ? rules.minWidth : rules.maxWidth;
+                    params.lotDepth = size == 0 ? rules.minDepth : rules.maxDepth;
+                }
+                for (const auto& plan : mechapunk::PlanInterior(mechapunk::Clamped(params)).floors) {
+                    for (const auto& unit : plan.units) {
+                        for (const auto& room : unit.rooms) {
+                            const bool lived = room.kind == LabRoomKind::Living || room.kind == LabRoomKind::Bedroom ||
+                                               room.kind == LabRoomKind::Kitchen || room.kind == LabRoomKind::Study;
+                            const float lo = std::min(room.local.Width(), room.local.Depth());
+                            const float hi = std::max(room.local.Width(), room.local.Depth());
+                            if (lived) {
+                                EXPECT_LE(hi, 2.6F * lo) << rules.name << " " << mechapunk::LabSpaceName(unit.kind) << " "
+                                                         << mechapunk::LabRoomName(room.kind) << " " << room.local.Width()
+                                                         << " x " << room.local.Depth();
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
 }
 
 TEST(LabInterior, FloorsOfOtherShapesGetOtherPlans) {
@@ -176,6 +210,13 @@ TEST(LabInterior, ADormHasSharedRoomsForItsResidents) {
         EXPECT_GT(has(LabSpace::DormRoom), 6) << plan.floor;
         EXPECT_GE(has(LabSpace::ShowerRoom), 1) << plan.floor;
         EXPECT_GE(has(LabSpace::SharedKitchen), 1) << plan.floor;
+        // Toilets each in a cubicle of its own.
+        for (const auto& unit : plan.units) {
+            if (unit.kind == LabSpace::ShowerRoom) {
+                EXPECT_TRUE(std::ranges::any_of(unit.rooms, [](const auto& room) { return room.kind == mechapunk::LabRoomKind::ToiletCubicle; }));
+                EXPECT_TRUE(std::ranges::any_of(unit.rooms, [](const auto& room) { return room.kind == mechapunk::LabRoomKind::ShowerCubicle; }));
+            }
+        }
     }
     params.dormPerShower = 2;
     const auto crowded = Count(mechapunk::PlanInterior(mechapunk::Clamped(params)));
@@ -237,6 +278,21 @@ TEST(LabInterior, EveryHomeIsFurnishedAndNothingOverlaps) {
                 }
                 if (unit.kind == LabSpace::Shop) {
                     EXPECT_TRUE(in(Ornament::ShopCounter)) << mechapunk::RulesOf(style).name;
+                }
+                // Nothing tall stands against a home's windows.
+                if (mechapunk::IsHome(unit.kind)) {
+                    const float window = unit.windowsOnPlusZ ? unit.rect.z1 : unit.rect.z0;
+                    for (const auto& piece : furniture) {
+                        const bool tall = piece.ornament == Ornament::Wardrobe || piece.ornament == Ornament::Fridge ||
+                                          piece.ornament == Ornament::Kitchen;
+                        const float x = (piece.minimum.x + piece.maximum.x) * 0.5F;
+                        const float z = (piece.minimum.z + piece.maximum.z) * 0.5F;
+                        if (tall && piece.floor == plan.floor && x > unit.rect.x0 && x < unit.rect.x1 && z > unit.rect.z0 &&
+                            z < unit.rect.z1) {
+                            EXPECT_GE(std::min(std::abs(piece.maximum.z - window), std::abs(piece.minimum.z - window)), 0.85F)
+                                << mechapunk::RulesOf(style).name << " " << mechapunk::OrnamentName(piece.ornament);
+                        }
+                    }
                 }
             }
         }

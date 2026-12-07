@@ -42,7 +42,8 @@ public:
             const LabFrame frame = FrameOf(unit);
             for (const LabWall& wall : unit.walls) {
                 const LabRect box = frame.World(wall.local);
-                Add({box.x0, wall.lintel ? y0_ + kDoorTop : y0_, box.z0}, {box.x1, y1_, box.z1}, PieceKind::Partition);
+                const float top = wall.height > 0.0F ? y0_ + wall.height : y1_;
+                Add({box.x0, wall.lintel ? y0_ + kDoorTop : y0_, box.z0}, {box.x1, top, box.z1}, PieceKind::Partition);
             }
         }
         const LabRect& core = plan.core;
