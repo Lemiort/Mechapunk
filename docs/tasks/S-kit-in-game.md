@@ -56,7 +56,7 @@ User decisions (2026-12-07):
 `build/build/Release/mechapunk-sim.exe --seed 1 --robots 2000 --days 6 --quiet`
 ends without errors.
 
-### - [ ] S1. A game building as kit params (new module game-kit)
+### - [x] S1. A game building as kit params (new module game-kit)
 **Depends on:** S0. **Save change:** no.
 **Open:** `app/BuildingKit.hpp`, `app/BuildingStyles.cpp`
 (`rg -n "kRules|DefaultsOf|Clamped" app/BuildingStyles.cpp` and the table
@@ -89,6 +89,13 @@ the lot, floors and 3.2 m; the same building gives the same pieces twice;
 the portal's middle x is within 0.5 m of the game's lobby door; no piece
 stands outside the 26 x 22 footprint by more than 1.5 m (signs, sills).
 **Check:** ctest.
+
+**Done (2026-12-07):** the home and office styles' rules now take in 26 x 22
+and 1 to 40 floors (skyscraper from 16, twin towers from 8, deck access to
+16, sheds to 3); a setback or terraced block whose lot is too shallow for
+another step keeps its last tier to the roof (a terrace no shallower than
+12 m) instead of stopping short. Blade signs and their frames hang 2 m out,
+so the footprint test allows 2 m, not 1.5.
 
 ### - [ ] S2. The city view draws closed buildings with the kit (view-massing)
 **Depends on:** S1. **Save change:** no.

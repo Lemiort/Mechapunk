@@ -69,6 +69,7 @@ add_executable(
     LayoutTests.cpp
     LayoutStyleTests.cpp
     BuildingKitTests.cpp
+    GameKitTests.cpp
     LabInteriorTests.cpp
     LabWorkInteriorTests.cpp
     MassingTests.cpp

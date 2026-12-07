@@ -17,6 +17,7 @@
 
 #include <array>
 #include <cstdint>
+#include <optional>
 #include <vector>
 
 #include <glm/ext/vector_float3.hpp>
@@ -125,6 +126,9 @@ struct KitParams {
     int lotDepth{14};  // Tiles back from it.
     std::uint32_t floors{6};
     std::uint64_t seed{1};
+    // Where the front door stands along the street (lot meters from the
+    // west end); unset, the middle of the front block.
+    std::optional<float> doorX;
 
     // The massing.
     std::uint32_t podiumFloors{3};

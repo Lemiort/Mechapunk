@@ -86,6 +86,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | lab-tower | 13k | `BuildingKit.hpp`, `LabInterior.hpp`, `LabWorkGrid.hpp`, `LabTowerHomes.hpp`, `LabInteriorTower.cpp` |
 | lab-work-rooms | 11k | `BuildingKit.hpp`, `LabInterior.hpp`, `LabFurnish.hpp`, `LabInteriorWorkRooms.cpp` (meshes: `assets/forma/*.forma`) |
 | lab-lines | 4k | `LabLines.hpp`, `LabLines.cpp` |
+| game-kit | 6k | `BuildingKit.hpp`, `GameKit.hpp`, `GameKit.cpp`, `GameKitTests.cpp` (a game building as kit params) |
 | lab-panels | 9k | `BuildingKit.hpp`, `LabPanels.hpp`, `LabPanels.cpp` |
 | floor-shell | 13k | `Interior.hpp`, `InteriorKit.hpp`, `Plates.hpp`, `BuildingForm.hpp`, `InteriorShell.cpp`, `Interior.cpp`, `LayoutStyleTests.cpp` |
 | rendering | 15k | `GameRenderer.hpp`, `GameRenderer.cpp`, `Props.hpp`, `Props.cpp`, `FigureTests.cpp`, `Rain.hpp`, `Rain.cpp`, `OrbitCamera.hpp` |

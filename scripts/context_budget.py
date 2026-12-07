@@ -147,6 +147,7 @@ MODULES = {
     "building-lab": ["app/BuildingKit.hpp", "app/BuildingLab.cpp", "app/GameRenderer.hpp",
                      "app/OrbitCamera.hpp", "app/LabLines.hpp", "app/LabPanels.hpp"],
     "lab-lines": ["app/LabLines.hpp", "app/LabLines.cpp"],
+    "game-kit": ["app/BuildingKit.hpp", "app/GameKit.hpp", "app/GameKit.cpp", "tests/GameKitTests.cpp"],
     "lab-panels": ["app/BuildingKit.hpp", "app/LabPanels.hpp", "app/LabPanels.cpp"],
     "lab-interior": ["app/BuildingKit.hpp", "app/LabInterior.hpp", "app/LabInteriorPlan.cpp",
                      "app/LabInteriorWalls.cpp", "tests/LabInteriorTests.cpp"],

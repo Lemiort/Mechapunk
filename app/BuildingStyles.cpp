@@ -14,27 +14,29 @@ namespace {
 
 using enum LabStyle;
 
+// The ranges of the home and office styles take in the game's lot (26 by 22)
+// and every floor count the game gives them (task S, step S1).
 constexpr std::array<StyleRules, kLabStyles> kRules{{
-    {.name = "dorm", .minWidth = 14, .maxWidth = 80, .minDepth = 10, .maxDepth = 16,
-     .minFloors = 2, .maxFloors = 12, .kit = FacadeKit::Punched, .shopfront = true},
-    {.name = "apartment slab", .minWidth = 24, .maxWidth = 96, .minDepth = 12, .maxDepth = 18,
-     .minFloors = 4, .maxFloors = 16, .kit = FacadeKit::Punched, .shopfront = true},
+    {.name = "dorm", .minWidth = 14, .maxWidth = 80, .minDepth = 10, .maxDepth = 22,
+     .minFloors = 1, .maxFloors = 40, .kit = FacadeKit::Punched, .shopfront = true},
+    {.name = "apartment slab", .minWidth = 24, .maxWidth = 96, .minDepth = 12, .maxDepth = 22,
+     .minFloors = 1, .maxFloors = 40, .kit = FacadeKit::Punched, .shopfront = true},
     {.name = "setback block", .minWidth = 20, .maxWidth = 60, .minDepth = 18, .maxDepth = 32,
-     .minFloors = 6, .maxFloors = 24, .kit = FacadeKit::Punched, .shopfront = true},
+     .minFloors = 2, .maxFloors = 40, .kit = FacadeKit::Punched, .shopfront = true},
     {.name = "terraced", .minWidth = 16, .maxWidth = 60, .minDepth = 18, .maxDepth = 30,
-     .minFloors = 6, .maxFloors = 14, .kit = FacadeKit::Punched, .shopfront = true},
-    {.name = "deck access", .minWidth = 20, .maxWidth = 80, .minDepth = 12, .maxDepth = 16,
-     .minFloors = 3, .maxFloors = 10, .kit = FacadeKit::Punched, .deck = true},
+     .minFloors = 3, .maxFloors = 40, .kit = FacadeKit::Punched, .shopfront = true},
+    {.name = "deck access", .minWidth = 20, .maxWidth = 80, .minDepth = 12, .maxDepth = 22,
+     .minFloors = 2, .maxFloors = 16, .kit = FacadeKit::Punched, .deck = true},
     {.name = "point tower", .minWidth = 22, .maxWidth = 40, .minDepth = 22, .maxDepth = 40,
      .minFloors = 8, .maxFloors = 40, .kit = FacadeKit::Punched, .shopfront = true},
-    {.name = "skyscraper", .minWidth = 40, .maxWidth = 80, .minDepth = 40, .maxDepth = 80,
-     .minFloors = 30, .maxFloors = 90, .kit = FacadeKit::Panoramic, .shopfront = true},
-    {.name = "tower cluster", .minWidth = 50, .maxWidth = 90, .minDepth = 30, .maxDepth = 50,
-     .minFloors = 20, .maxFloors = 60, .kit = FacadeKit::Punched, .shopfront = true},
+    {.name = "skyscraper", .minWidth = 26, .maxWidth = 80, .minDepth = 22, .maxDepth = 80,
+     .minFloors = 16, .maxFloors = 90, .kit = FacadeKit::Panoramic, .shopfront = true},
+    {.name = "tower cluster", .minWidth = 26, .maxWidth = 90, .minDepth = 22, .maxDepth = 50,
+     .minFloors = 8, .maxFloors = 60, .kit = FacadeKit::Punched, .shopfront = true},
     {.name = "office tower", .minWidth = 24, .maxWidth = 60, .minDepth = 20, .maxDepth = 40,
-     .minFloors = 8, .maxFloors = 30, .kit = FacadeKit::Panoramic, .shopfront = true},
+     .minFloors = 1, .maxFloors = 40, .kit = FacadeKit::Panoramic, .shopfront = true},
     {.name = "workshop shed", .minWidth = 20, .maxWidth = 60, .minDepth = 20, .maxDepth = 40,
-     .minFloors = 1, .maxFloors = 2, .kit = FacadeKit::Ribbon},
+     .minFloors = 1, .maxFloors = 3, .kit = FacadeKit::Ribbon},
     {.name = "mall", .minWidth = 60, .maxWidth = 120, .minDepth = 40, .maxDepth = 80,
      .minFloors = 2, .maxFloors = 4, .kit = FacadeKit::Blank},
     {.name = "mini-market", .minWidth = 10, .maxWidth = 18, .minDepth = 10, .maxDepth = 14,
@@ -429,12 +431,16 @@ std::vector<Mass> MassingOf(const KitParams& raw) {
             break;
         case Setback:
             // The street front steps back every few floors, the back by half.
+            // Once the lot is too shallow for another step, the last tier
+            // rises to the roof.
             for (std::uint32_t first = 0, tier = 0; first < f; first += p.setbackEvery, ++tier) {
-                const int in = p.setbackStep * static_cast<int>(tier);
-                if (d - in - (in / 2) < 10) {
+                int in = p.setbackStep * static_cast<int>(tier);
+                const bool last = tier > 0 && d - in - (in / 2) < 10;
+                in = last ? in - p.setbackStep : in;
+                m.Add(0, w, in / 2, d - in, first, last ? f : std::min(f, first + p.setbackEvery));
+                if (last) {
                     break;
                 }
-                m.Add(0, w, in / 2, d - in, first, std::min(f, first + p.setbackEvery));
             }
             break;
         case Terraced:
@@ -442,11 +448,13 @@ std::vector<Mass> MassingOf(const KitParams& raw) {
             // terraces every few floors.
             m.Add(0, w, 0, d, 0, podium);
             for (std::uint32_t first = podium, tier = 1; first < f; first += p.setbackEvery, ++tier) {
-                const int in = p.setbackStep * static_cast<int>(tier);
-                if (d - in < 8) {
+                int in = p.setbackStep * static_cast<int>(tier);
+                const bool last = d - in < 12;
+                in = last ? in - p.setbackStep : in;
+                m.Add(0, w, 0, d - in, first, last ? f : std::min(f, first + p.setbackEvery));
+                if (last) {
                     break;
                 }
-                m.Add(0, w, 0, d - in, first, std::min(f, first + p.setbackEvery));
             }
             break;
         case Gallery:

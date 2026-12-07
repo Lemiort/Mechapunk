@@ -212,7 +212,8 @@ void Builder::Entrance() {
     const float height = std::min(portal.height, p_.floorHeight * 1.3F);
     const float scale = height / portal.height;
     const float width = portal.width * scale;
-    const float middle = static_cast<float>(front->x1 - front->x0) * 0.5F;
+    const float middle = p_.doorX.has_value() ? *p_.doorX - static_cast<float>(front->x0)
+                                              : static_cast<float>(front->x1 - front->x0) * 0.5F;
     const float d0 = std::max(0.0F, p_.pierDepth - 0.4F);
     const float d1 = d0 + (portal.depth * scale) + 0.2F;
     OrnamentAlong(edge, middle - (width * 0.5F), middle + (width * 0.5F), 0.0F, height, d0, d1, Ornament::Portal,
