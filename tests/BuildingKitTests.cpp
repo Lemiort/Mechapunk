@@ -152,7 +152,14 @@ TEST(BuildingKit, OrnamentsFaceOutOfTheirWalls) {
     const auto sashes = inDorm(Ornament::SashOne) + inDorm(Ornament::SashTwo) + inDorm(Ornament::SashSix);
     EXPECT_GT(sashes, 0);
     EXPECT_EQ(inDorm(Ornament::Surround), sashes);
-    EXPECT_GT(inDorm(Ornament::WindowUnit) + inDorm(Ornament::AirCon), 0);
+    // Its walls are clean: no air conditioners, no pipes.
+    EXPECT_EQ(inDorm(Ornament::WindowUnit) + inDorm(Ornament::AirCon) + inDorm(Ornament::BoxFan), 0);
+    const KitParams dormParams = mechapunk::Clamped(mechapunk::DefaultsOf(LabStyle::Dorm));
+    const float roof = static_cast<float>(dormParams.floors) * dormParams.floorHeight;
+    EXPECT_EQ(std::ranges::count_if(dorm, [&](const auto& piece) {
+                  return piece.kind == PieceKind::Clutter && piece.minimum.y < roof - 0.5F;  // Roof gear may stay.
+              }),
+              0);
     // An art deco facade has chevron friezes and relief panels.
     KitParams deco = params;
     deco.kitFromStyle = false;

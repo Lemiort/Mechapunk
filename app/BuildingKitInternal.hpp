@@ -446,7 +446,8 @@ private:
     // What the years bolt onto a wall: an AC unit under some windows, and a
     // pipe running up some walls (the same place on every floor).
     void Clutter(const Edge& edge, const Mass& mass, float length, const std::vector<Opening>& openings) {
-        if (p_.clutter <= 0.0F || mass.kind == MassKind::Glass || floor_ == 0) {
+        // The dorm keeps its walls clean: no AC units, no pipes.
+        if (p_.clutter <= 0.0F || mass.kind == MassKind::Glass || floor_ == 0 || p_.style == LabStyle::Dorm) {
             return;
         }
         const auto key = static_cast<std::uint32_t>((edge.line * 131) + (edge.a0 * 7) + (edge.alongX ? 3 : 5) +
