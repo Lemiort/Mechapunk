@@ -17,6 +17,15 @@ how to make room in a module). One step, one commit; tick it in this file.
 
 ### - [ ] S3a. Split the plan from the pieces (building-kit, lab-*)
 **Depends on:** S2. **Save change:** no.
+**Manager's note (2026-12-07):** every anchor above verified by rg (the
+declaration lists of `BuildingKit.hpp` and `LabInterior.hpp` were compared
+against this step; the four planning functions added above and `kHomeWindows`
+were the gaps found). The six planning files hold no `KitPiece` at all, so
+nothing has to move to `LabInteriorWalls.cpp` except possibly nothing;
+`StairOf`/`StairWell` are defined in `LabInteriorWalls.cpp` (lines 394 and
+431) and move to `LabInteriorPlan.cpp`. The budget passes (largest module
+`lab-interior` 24.9k); splitting `BuildingKit.hpp` and `LabInterior.hpp`
+keeps each module's total the same when a module lists both halves.
 **Open:** `app/BuildingKit.hpp`, `app/LabInterior.hpp`; for
 `app/BuildingKitInternal.hpp` only lines 1-160 (`kit::Hash`, `Rect`,
 `Edge`, `Opening`, `Floorplate`, `RectsWhere`, `EdgesWhere`); the
@@ -25,22 +34,26 @@ include lines of `app/BuildingStyles.cpp`, `app/LabInteriorPlan.cpp`,
 `app/LabInteriorMall.cpp`, `app/LabInteriorHomes.cpp` (`rg -n "^#include|kit::|KitPiece|Builder" <file>`).
 **Do:**
 1. New `app/KitPlan.hpp`: move out of `BuildingKit.hpp` everything that is
-   not a piece: `LabStyle`, `kLabStyles`, `FacadeKit` and its count,
-   `StyleRules`, `RulesOf`, `TowerShape`, `HomeWindow`, `KitParams`,
-   `MassKind`, `Mass`, `DefaultsOf`, `Clamped`, `MassingOf` and the
-   facade kit's name function. No glm include in it. `BuildingKit.hpp`
-   includes it and keeps `PieceKind`, `Ornament`, `ModelSize`, `KitPiece`,
-   `GenerateBuilding`.
-2. New `app/KitFloorplate.hpp`: move `kit::Hash`, `kit::Rect`, `Keep`,
-   `kit::Floorplate` and `RectsWhere` out of `BuildingKitInternal.hpp`
-   (which includes it). `Edge`, `Opening`, `EdgesWhere` stay.
+   not a piece: `LabStyle`, `kLabStyles`, `FacadeKit` and `kFacadeKits`,
+   `StyleRules`, `RulesOf`, `TowerShape`, `HomeWindow` and `kHomeWindows`,
+   `KitParams`, `MassKind`, `Mass`, `DefaultsOf`, `Clamped`, `MassingOf`
+   and the facade kit's name function. No glm include in it.
+   `BuildingKit.hpp` includes it and keeps `PieceKind` and `kPieceKinds`,
+   `Ornament`, `ModelSize`, `KitPiece`, `GenerateBuilding`.
+2. New `app/KitFloorplate.hpp`: move `kit::Hash`, `kit::Rect`,
+   `kit::Floorplate` and `RectsWhere` (with its `Keep` template parameter)
+   out of `BuildingKitInternal.hpp` (which includes it). `Edge`,
+   `Opening`, `EdgesWhere` stay.
 3. New `app/LabPlan.hpp`: move out of `LabInterior.hpp` the plan's types
    and functions (`LabSpace`, `LabEnclosure`, `LabRect`, `LabRoomKind`,
    `LabRoom`, `LabWall`, `LabUnit`, `LabFrame`, `FrameOf`, `LabFloorPlan`,
    `LabInterior`, `PlanInterior`, `PlanWorkInterior`, `IsHome`, `IsShop`,
-   the name functions, `Stair`, `StairOf`, `StairWell`), including only
-   `KitPlan.hpp`. `LabInterior.hpp` includes it and keeps `BuildInterior`
-   and `FurnishInterior`.
+   `HomeType`, `HasInterior`, `CutHomes`, `LayOutHome`, the name
+   functions `LabSpaceName` and `LabRoomName`, `Stair`, `StairOf`,
+   `StairWell`), including only `KitPlan.hpp`. `LabInterior.hpp` includes
+   it and keeps `BuildInterior` and `FurnishInterior`. `app/BuildingKit.cpp`
+   includes `LabInterior.hpp` today for `HasInterior` (line 22): it
+   includes `LabPlan.hpp` after the move.
 4. The six planning files above include only `KitPlan.hpp`,
    `KitFloorplate.hpp`, `LabPlan.hpp` and their own headers
    (`LabTowerHomes.hpp`, `LabMall.hpp`, `LabWorkGrid.hpp`). A function in
