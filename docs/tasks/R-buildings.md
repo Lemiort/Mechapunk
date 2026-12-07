@@ -358,4 +358,8 @@ Stairs (the user, 2026-12-07): the core's dog-leg stair is the same on
 every floor (`StairOf`: in the core all floors share, never turned round
 with the lifts), its risers even so the second flight lands on the next
 floor, and each slab and floor finish has a well over the flights coming up
-from below (`StairWell`), so the stair climbs the building as one.
+from below (`StairWell`), so the stair climbs the building as one. No wall
+between the flights: handrails on posts along both flights' open sides, the
+half landing and round the well; a landing on the floor before its foot;
+its back to the core's wall away from the corridors (`Stair::flipped`), the
+lift shafts turned with it on every floor.

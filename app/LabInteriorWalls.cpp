@@ -143,7 +143,8 @@ public:
             AlongX(hall.z1, hall.x0, hall.x1, kPartition, front);
         }
         // A core in front of its corridor turns its stair and lifts round.
-        mirror_ = plan.corridor && core.z0 >= plan.corridorZ1 - 0.01F;
+        // (The same on every floor, with the stair, so the shafts stack.)
+        mirror_ = StairOf(p_, interior).flipped;
         Core(interior, core);
         mirror_ = false;
     }
@@ -291,6 +292,20 @@ private:
         }
         Add({cursor, y0_, z - (thick * 0.5F)}, {xb, y1_, z + (thick * 0.5F)}, PieceKind::Partition);
     }
+    // A railing on the line z from xa to xb standing on y: a handrail
+    // 0.9 m up on posts about 0.5 m apart.
+    void Balustrade(float xa, float xb, float z, float y) {
+        Add({xa, y + 0.88F, z - 0.03F}, {xb, y + 0.93F, z + 0.03F}, PieceKind::Rail);
+        for (float x = xa + 0.02F; x < xb - 0.01F; x += 0.5F) {
+            Add({x, y, z - 0.015F}, {x + 0.03F, y + 0.88F, z + 0.015F}, PieceKind::Rail);
+        }
+    }
+    void BalustradeZ(float x, float za, float zb, float y) {
+        Add({x - 0.03F, y + 0.88F, za}, {x + 0.03F, y + 0.93F, zb}, PieceKind::Rail);
+        for (float z = za + 0.02F; z < zb - 0.01F; z += 0.5F) {
+            Add({x - 0.015F, y, z}, {x + 0.015F, y + 0.88F, z + 0.03F}, PieceKind::Rail);
+        }
+    }
     void AlongZ(float x, float za, float zb, float thick) {
         Add({x - (thick * 0.5F), y0_, za}, {x + (thick * 0.5F), y1_, zb}, PieceKind::Partition);
     }
@@ -315,22 +330,37 @@ private:
     void Core(const LabInterior& interior, const LabRect& core) {
         const Stair stair = StairOf(p_, interior);
         if (stair.flight > 0) {
+            const float end = stair.x0 + stair.run;
+            const float hall = stair.flipped ? stair.z2 : stair.z2 + stair.band;          // Flight 2's open side.
+            const float inner1 = stair.flipped ? stair.z1 : stair.z1 + stair.band;        // Between the flights.
+            const float inner2 = stair.flipped ? stair.z2 + stair.band : stair.z2;
+            const float zLow = std::min(stair.z1, stair.z2);
+            const float zHigh = std::max(stair.z1, stair.z2) + stair.band;
             for (int step = 0; step < stair.flight; ++step) {
                 const float x = stair.x0 + (static_cast<float>(step) * kTread);
                 const float top = y0_ + (static_cast<float>(step + 1) * stair.rise);
-                Add({x, std::max(y0_, top - 0.3F), stair.zBack}, {x + kTread, top, stair.zBack + stair.band}, PieceKind::Slab);
-                const float back = stair.x0 + stair.run - (static_cast<float>(step + 1) * kTread);
+                Add({x, std::max(y0_, top - 0.3F), stair.z1}, {x + kTread, top, stair.z1 + stair.band}, PieceKind::Slab);
+                Balustrade(x, x + kTread, inner1, top);
+                const float back = end - (static_cast<float>(step + 1) * kTread);
                 const float upper = y0_ + (static_cast<float>(stair.flight + step + 1) * stair.rise);
-                Add({back, upper - 0.3F, stair.zFront}, {back + kTread, upper, stair.zFront + stair.band}, PieceKind::Slab);
+                Add({back, upper - 0.3F, stair.z2}, {back + kTread, upper, stair.z2 + stair.band}, PieceKind::Slab);
+                Balustrade(back, back + kTread, inner2, upper);
+                Balustrade(back, back + kTread, hall, upper);
             }
+            // The half landing, railed on its open sides.
             const float landing = y0_ + (static_cast<float>(stair.flight) * stair.rise);
-            Add({stair.x0 + stair.run, landing - 0.3F, stair.zBack}, {stair.x0 + stair.run + kLanding, landing, stair.zFront + stair.band},
-                PieceKind::Slab);
-            // The wall between the flights.
-            Add({stair.x0, y0_, stair.zBack + stair.band}, {stair.x0 + stair.run, y1_, stair.zFront}, PieceKind::Partition);
+            Add({end, landing - 0.3F, zLow}, {end + kLanding, landing, zHigh}, PieceKind::Slab);
+            Balustrade(end, end + kLanding, hall, landing);
+            BalustradeZ(end + kLanding, zLow, zHigh, landing);
+            // Round the well the stair comes up through: along its open side
+            // and across its far end.
+            if (well_.Width() > 0.0F) {
+                Balustrade(stair.x0 + 0.3F, end, hall, y0_);
+                BalustradeZ(end, std::min(stair.z2, stair.z2 + stair.band), std::max(stair.z2, stair.z2 + stair.band), y0_);
+            }
         }
         const float xs = core.x0 + 0.2F;
-        const float run = stair.run;
+        const float run = stair.x0 + stair.run - xs;
         for (std::uint32_t lift = 0; lift < interior.lifts; ++lift) {
             const float x1 = core.x1 - 0.2F - (static_cast<float>(lift) * (kShaft + 0.2F));
             const float x0 = x1 - kShaft;
@@ -382,9 +412,19 @@ Stair StairOf(const KitParams& p, const LabInterior& interior) {
     stair.rise = p.floorHeight / static_cast<float>(risers);
     stair.run = static_cast<float>(stair.flight) * kTread;
     stair.band = std::min(1.2F, (shared.Depth() - 0.3F) * 0.5F);
-    stair.x0 = shared.x0 + 0.2F;
-    stair.zBack = shared.z0 + 0.1F;
-    stair.zFront = stair.zBack + stair.band + 0.1F;
+    // Its foot past a landing on the floor at the west end, its back to the
+    // core's wall away from the corridors that reach it.
+    stair.x0 = shared.x0 + 0.2F + kLanding;
+    int behind = 0;
+    int before = 0;
+    for (const LabFloorPlan& plan : interior.floors) {
+        if (plan.corridor && plan.core.Width() >= 1.0F) {
+            (plan.core.z0 >= plan.corridorZ1 - 0.01F ? before : behind) += 1;
+        }
+    }
+    stair.flipped = before > behind;
+    stair.z1 = stair.flipped ? shared.z1 - 0.1F - stair.band : shared.z0 + 0.1F;
+    stair.z2 = stair.flipped ? stair.z1 - 0.1F - stair.band : stair.z1 + stair.band + 0.1F;
     return stair;
 }
 
@@ -394,7 +434,7 @@ LabRect StairWell(const KitParams& p, const LabInterior& interior, std::uint32_t
     if (floor == 0 || stair.flight == 0 || below == interior.floors.end() || below->core.Width() < 1.0F) {
         return {};
     }
-    return {stair.x0, stair.x0 + stair.run, stair.zBack, stair.zFront + stair.band};
+    return {stair.x0, stair.x0 + stair.run, std::min(stair.z1, stair.z2), std::max(stair.z1, stair.z2) + stair.band};
 }
 
 void BuildInterior(const KitParams& params, const LabInterior& interior, std::vector<KitPiece>& pieces) {

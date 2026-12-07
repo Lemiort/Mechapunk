@@ -225,16 +225,19 @@ bool LayOutHome(LabSpace kind, float width, float depth, LabUnit& unit);
 // Its walls, doors, stairs, lifts and floor finishes, in lot meters; the
 // furniture too when the params' `ornaments` are on.
 // The core's stair, the same on every floor: two flights of `flight`
-// risers, up along +x from x0 by the back wall (zBack) and back along -x in
-// front of it (zFront), each band wide; flight 0: no stair.
+// risers each band wide, up along +x from x0 against the core's wall (the
+// band from z1) and back along -x beside it (from z2) to x0 again, a
+// landing on the floor west of x0; flipped: against the +z wall, the second
+// flight toward -z. flight 0: no stair.
 struct Stair {
     int flight{0};
     float rise{};
     float run{};
     float band{};
     float x0{};
-    float zBack{};
-    float zFront{};
+    float z1{};
+    float z2{};
+    bool flipped{false};
 };
 [[nodiscard]] Stair StairOf(const KitParams& p, const LabInterior& interior);
 // The well left in a floor's slab for the stair coming up from the floor
