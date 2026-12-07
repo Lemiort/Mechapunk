@@ -319,6 +319,13 @@ private:
                     openings.push_back({middle - (width * 0.5F), middle + (width * 0.5F), p_.sill, p_.head, false});
                 }
                 break;
+            case FacadeKit::Deco:
+                for (const auto& [a, b] : Bays(length)) {
+                    if (b - a > p_.pierWidth + 0.6F) {
+                        openings.push_back({a + pier, b - pier, p_.sill, p_.head, true});
+                    }
+                }
+                break;
             case FacadeKit::Blank:
                 break;
         }
@@ -343,17 +350,33 @@ private:
             }
             return;
         }
-        if (!inside && !curtain) {
+        const bool deco = kit == FacadeKit::Deco && !inside;
+        if (!inside && !curtain && !deco) {
             AddAlong(edge, 0.0F, length, base_, slabTop_, 0.0F, p_.slabProjection, PieceKind::Slab);
         }
         std::vector<Opening> openings = Openings(edge, mass, length);
         std::ranges::sort(openings, {}, &Opening::s0);
         const float top = ceiling_;
+        // Art deco: dark panels between the piers, running over the slab edge,
+        // so nothing breaks the vertical lines.
+        const float from = deco ? base_ : bottom;
         const auto solid = [&](float s0, float s1, float y0, float y1) {
+            y0 = std::max(y0, from);
             if (s1 - s0 > 1e-3F && y1 - y0 > 1e-3F) {
-                AddAlong(edge, s0, s1, y0, y1, -thick, 0.0F, PieceKind::Wall);
+                AddAlong(edge, s0, s1, y0, y1, -thick, deco ? -0.06F : 0.0F, deco ? PieceKind::Spandrel : PieceKind::Wall);
             }
         };
+        if (deco) {
+            const float half = p_.pierWidth * 0.5F;
+            for (const auto& [a, b] : Bays(length)) {
+                const float at = std::max(a, half);
+                AddAlong(edge, at - half, at + half, base_, ceiling_, -thick, p_.pierDepth, PieceKind::Wall);
+                if (b >= length - 0.01F) {
+                    AddAlong(edge, length - (2.0F * half), length, base_, ceiling_, -thick, p_.pierDepth, PieceKind::Wall);
+                }
+            }
+        }
+        Clutter(edge, mass, length, openings);
         float cursor = 0.0F;
         for (const Opening& opening : openings) {
             const float s0 = std::clamp(opening.s0, 0.0F, length);
@@ -383,6 +406,32 @@ private:
             for (float s = 0.05F; s < length; s += 1.75F) {
                 AddAlong(edge, s, s + 0.06F, slabTop_, slabTop_ + 1.0F, kDeck - 0.07F, kDeck - 0.01F, PieceKind::Rail);
             }
+        }
+    }
+
+    // What the years bolt onto a wall: an AC unit under some windows, and a
+    // pipe running up some walls (the same place on every floor).
+    void Clutter(const Edge& edge, const Mass& mass, float length, const std::vector<Opening>& openings) {
+        if (p_.clutter <= 0.0F || mass.kind == MassKind::Glass || floor_ == 0) {
+            return;
+        }
+        const auto key = static_cast<std::uint32_t>((edge.line * 131) + (edge.a0 * 7) + (edge.alongX ? 3 : 5) +
+                                                    (edge.out > 0.0F ? 11 : 0));
+        const auto chance = static_cast<std::uint32_t>(p_.clutter * 1000.0F);
+        const float out = KitOf(mass) == FacadeKit::Deco ? p_.pierDepth : 0.0F;
+        if (Hash(p_.seed, key) % 1000U < chance / 2 && length > 4.0F) {
+            const float s = 1.0F + (static_cast<float>(Hash(p_.seed, key + 1) % 100U) / 100.0F * (length - 2.0F));
+            AddAlong(edge, s - 0.1F, s + 0.1F, base_, ceiling_, out + 0.05F, out + 0.25F, PieceKind::Clutter);
+        }
+        std::uint32_t index = 0;
+        for (const Opening& opening : openings) {
+            ++index;
+            if (opening.y0 < 0.5F || Hash(p_.seed, key + (floor_ * 977U) + (index * 31U)) % 1000U >= chance / 3) {
+                continue;
+            }
+            const float middle = (opening.s0 + opening.s1) * 0.5F;
+            const float y = slabTop_ + opening.y0;
+            AddAlong(edge, middle - 0.45F, middle + 0.45F, y - 0.75F, y - 0.1F, out, out + 0.55F, PieceKind::Clutter);
         }
     }
 
@@ -416,9 +465,9 @@ private:
     void RoofGear(const Mass& mass, std::uint32_t salt);
     void BuildWarehouse();
     void BuildFactory();
-    void BuildPlant();
     void Chimney(float x, float z, float half, float height);
-    void Tank(float x, float z, float radius, float height);
+    void CityMarks(const Mass* highest);
+    [[nodiscard]] std::vector<const Mass*> TopsOf() const;
     void Docks(const Mass& hall, float x0, float x1);
     void Crown(const Mass& mass);
     float RoofOf(const Mass& mass) const { return Base(mass.endFloor) + p_.slabThickness; }

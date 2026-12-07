@@ -16,45 +16,41 @@ using enum LabStyle;
 
 constexpr std::array<StyleRules, kLabStyles> kRules{{
     {.name = "dorm", .minWidth = 14, .maxWidth = 80, .minDepth = 10, .maxDepth = 16,
-     .minFloors = 2, .maxFloors = 12, .kit = FacadeKit::Punched, .shopfront = true},
+     .minFloors = 2, .maxFloors = 12, .kit = FacadeKit::Deco, .shopfront = true},
     {.name = "apartment slab", .minWidth = 24, .maxWidth = 96, .minDepth = 12, .maxDepth = 18,
-     .minFloors = 4, .maxFloors = 16, .kit = FacadeKit::Punched, .shopfront = true},
+     .minFloors = 4, .maxFloors = 16, .kit = FacadeKit::Deco, .shopfront = true},
     {.name = "setback block", .minWidth = 20, .maxWidth = 60, .minDepth = 18, .maxDepth = 32,
-     .minFloors = 6, .maxFloors = 24, .kit = FacadeKit::Grid, .shopfront = true},
-    {.name = "terraced", .minWidth = 16, .maxWidth = 60, .minDepth = 16, .maxDepth = 30,
-     .minFloors = 3, .maxFloors = 8, .kit = FacadeKit::Ribbon},
+     .minFloors = 6, .maxFloors = 24, .kit = FacadeKit::Deco, .shopfront = true},
+    {.name = "terraced", .minWidth = 16, .maxWidth = 60, .minDepth = 18, .maxDepth = 30,
+     .minFloors = 6, .maxFloors = 14, .kit = FacadeKit::Deco, .shopfront = true},
     {.name = "deck access", .minWidth = 20, .maxWidth = 80, .minDepth = 12, .maxDepth = 16,
-     .minFloors = 3, .maxFloors = 10, .kit = FacadeKit::Punched, .deck = true},
+     .minFloors = 3, .maxFloors = 10, .kit = FacadeKit::Deco, .deck = true},
     {.name = "point tower", .minWidth = 22, .maxWidth = 40, .minDepth = 22, .maxDepth = 40,
-     .minFloors = 8, .maxFloors = 40, .kit = FacadeKit::Curtain, .shopfront = true},
+     .minFloors = 8, .maxFloors = 40, .kit = FacadeKit::Deco, .shopfront = true},
     {.name = "skyscraper", .minWidth = 40, .maxWidth = 80, .minDepth = 40, .maxDepth = 80,
-     .minFloors = 30, .maxFloors = 90, .kit = FacadeKit::Fins, .shopfront = true},
+     .minFloors = 30, .maxFloors = 90, .kit = FacadeKit::Deco, .shopfront = true},
     {.name = "twin towers", .minWidth = 50, .maxWidth = 90, .minDepth = 30, .maxDepth = 50,
-     .minFloors = 20, .maxFloors = 60, .kit = FacadeKit::Curtain, .shopfront = true},
+     .minFloors = 20, .maxFloors = 60, .kit = FacadeKit::Deco, .shopfront = true},
     {.name = "office tower", .minWidth = 24, .maxWidth = 60, .minDepth = 20, .maxDepth = 40,
-     .minFloors = 8, .maxFloors = 30, .kit = FacadeKit::Curtain, .shopfront = true},
+     .minFloors = 8, .maxFloors = 30, .kit = FacadeKit::Fins, .shopfront = true},
     {.name = "workshop shed", .minWidth = 20, .maxWidth = 60, .minDepth = 20, .maxDepth = 40,
      .minFloors = 1, .maxFloors = 2, .kit = FacadeKit::Ribbon},
     {.name = "mall", .minWidth = 60, .maxWidth = 120, .minDepth = 40, .maxDepth = 80,
      .minFloors = 2, .maxFloors = 4, .kit = FacadeKit::Blank},
     {.name = "mini-market", .minWidth = 10, .maxWidth = 18, .minDepth = 10, .maxDepth = 14,
-     .minFloors = 1, .maxFloors = 2, .kit = FacadeKit::Punched, .shopfront = true},
+     .minFloors = 1, .maxFloors = 2, .kit = FacadeKit::Deco, .shopfront = true},
     {.name = "cinema", .minWidth = 30, .maxWidth = 40, .minDepth = 40, .maxDepth = 50,
      .minFloors = 3, .maxFloors = 4, .kit = FacadeKit::Blank},
     {.name = "theater", .minWidth = 32, .maxWidth = 40, .minDepth = 44, .maxDepth = 56,
-     .minFloors = 4, .maxFloors = 6, .kit = FacadeKit::Punched},
+     .minFloors = 4, .maxFloors = 6, .kit = FacadeKit::Deco},
     {.name = "police station", .minWidth = 30, .maxWidth = 30, .minDepth = 24, .maxDepth = 24,
-     .minFloors = 3, .maxFloors = 3, .kit = FacadeKit::Punched},
+     .minFloors = 3, .maxFloors = 3, .kit = FacadeKit::Deco},
     {.name = "hospital", .minWidth = 50, .maxWidth = 90, .minDepth = 40, .maxDepth = 70,
-     .minFloors = 4, .maxFloors = 12, .kit = FacadeKit::Grid},
-    {.name = "parking garage", .minWidth = 30, .maxWidth = 60, .minDepth = 30, .maxDepth = 60,
-     .minFloors = 2, .maxFloors = 8, .kit = FacadeKit::Blank},
+     .minFloors = 4, .maxFloors = 12, .kit = FacadeKit::Deco},
     {.name = "warehouse", .minWidth = 40, .maxWidth = 120, .minDepth = 40, .maxDepth = 90,
      .minFloors = 2, .maxFloors = 3, .kit = FacadeKit::Ribbon},
     {.name = "factory", .minWidth = 40, .maxWidth = 100, .minDepth = 40, .maxDepth = 80,
      .minFloors = 2, .maxFloors = 4, .kit = FacadeKit::Ribbon},
-    {.name = "power plant", .minWidth = 60, .maxWidth = 120, .minDepth = 50, .maxDepth = 100,
-     .minFloors = 3, .maxFloors = 5, .kit = FacadeKit::Grid},
 }};
 
 class Massing {
@@ -88,6 +84,45 @@ private:
 // The truck yard in front of a warehouse, in meters.
 constexpr int kYard = 18;
 
+// Art deco tops: the last floors of each block nothing stands on step in
+// on every side, two floors a step, `crownSteps` times, while the step
+// leaves at least 6 m.
+void Ziggurat(const KitParams& p, std::vector<Mass>& masses) {
+    if (p.crownSteps == 0) {
+        return;
+    }
+    const std::size_t count = masses.size();
+    for (std::size_t index = 0; index < count; ++index) {
+        Mass mass = masses[index];
+        if (mass.kind != MassKind::Block) {
+            continue;
+        }
+        const bool covered = std::ranges::any_of(masses, [&](const Mass& other) {
+            return other.firstFloor == mass.endFloor && other.x0 < mass.x1 && other.x1 > mass.x0 &&
+                   other.z0 < mass.z1 && other.z1 > mass.z0;
+        });
+        if (covered) {
+            continue;
+        }
+        std::uint32_t steps = 0;
+        while (steps < p.crownSteps && mass.endFloor - mass.firstFloor > (2 * (steps + 1)) + 2 &&
+               std::min(mass.x1 - mass.x0, mass.z1 - mass.z0) - (4 * static_cast<int>(steps + 1)) >= 6) {
+            ++steps;
+        }
+        if (steps == 0) {
+            continue;
+        }
+        const std::uint32_t top = mass.endFloor;
+        masses[index].endFloor = top - (2 * steps);
+        for (std::uint32_t step = 1; step <= steps; ++step) {
+            const int in = 2 * static_cast<int>(step);
+            const std::uint32_t first = top - (2 * (steps - step + 1));
+            masses.push_back({.x0 = mass.x0 + in, .x1 = mass.x1 - in, .z0 = mass.z0 + in, .z1 = mass.z1 - in,
+                              .firstFloor = first, .endFloor = first + 2, .kind = MassKind::Block});
+        }
+    }
+}
+
 int Share(int side, float share) {
     return std::max(8, static_cast<int>(std::lround(static_cast<float>(side) * share)));
 }
@@ -102,6 +137,7 @@ const char* FacadeKitName(FacadeKit kit) {
         case FacadeKit::Grid: return "structural grid";
         case FacadeKit::Fins: return "glass with fins";
         case FacadeKit::Blank: return "blank walls";
+        case FacadeKit::Deco: return "art deco piers";
     }
     return "?";
 }
@@ -129,18 +165,21 @@ KitParams DefaultsOf(LabStyle style) {
         case TwinTowers: params.podiumFloors = 3; params.towerShare = 0.7F; break;
         case OfficeTower: params.floorHeight = 3.6F; params.setbackStep = 4; break;
         case Setback: params.setbackEvery = 5; params.setbackStep = 3; break;
-        case Terraced: params.setbackEvery = 1; params.setbackStep = 3; break;
-        case Shed: params.floorHeight = 6.0F; params.floors = 1; break;
-        case Mall: params.floorHeight = 4.5F; break;
-        case MiniMarket: params.floorHeight = 3.6F; params.floors = 1; break;
-        case Cinema:
-        case Theater: params.floorHeight = 4.0F; break;
-        case PoliceStation: params.windowWidth = 0.6F; params.sill = 1.3F; break;
+        case Terraced:
+            params.podiumFloors = 4;
+            params.setbackEvery = 2;
+            params.setbackStep = 3;
+            params.crownSteps = 0;
+            break;
+        case Shed: params.floorHeight = 6.0F; params.floors = 1; params.crownSteps = 0; break;
+        case Mall: params.floorHeight = 4.5F; params.crownSteps = 0; break;
+        case MiniMarket: params.floorHeight = 3.6F; params.floors = 1; params.crownSteps = 0; break;
+        case Cinema: params.floorHeight = 4.0F; params.crownSteps = 0; break;
+        case Theater: params.floorHeight = 4.0F; params.crownSteps = 0; break;
+        case PoliceStation: params.windowWidth = 0.9F; params.sill = 1.2F; params.crownSteps = 1; break;
         case Hospital: params.windowWidth = 2.2F; params.wingWidth = 16; break;
-        case ParkingGarage: params.floorHeight = 3.0F; break;
         case Warehouse:
-        case Factory: params.floorHeight = 4.5F; params.windowWidth = 2.4F; break;
-        case Plant: params.floorHeight = 5.0F; params.windowWidth = 2.0F; break;
+        case Factory: params.floorHeight = 4.5F; params.windowWidth = 2.4F; params.crownSteps = 0; break;
         case Gallery: params.windowWidth = 1.2F; break;
         default: break;
     }
@@ -186,13 +225,15 @@ std::vector<Mass> MassingOf(const KitParams& raw) {
             }
             break;
         case Terraced:
-            // Each floor steps back from the street, leaving it a terrace.
-            for (std::uint32_t floor = 0; floor < f; ++floor) {
-                const int in = p.setbackStep * static_cast<int>(floor / p.setbackEvery);
-                if (d - in < 6) {
+            // A solid base on the street; above it, the floors step back in
+            // terraces every few floors.
+            m.Add(0, w, 0, d, 0, podium);
+            for (std::uint32_t first = podium, tier = 1; first < f; first += p.setbackEvery, ++tier) {
+                const int in = p.setbackStep * static_cast<int>(tier);
+                if (d - in < 8) {
                     break;
                 }
-                m.Add(0, w, 0, d - in, floor, floor + 1);
+                m.Add(0, w, 0, d - in, first, std::min(f, first + p.setbackEvery));
             }
             break;
         case Gallery:
@@ -270,9 +311,6 @@ std::vector<Mass> MassingOf(const KitParams& raw) {
             m.Centred(w / 2, d / 2, w - (2 * wing), wing, 1, f);
             break;
         }
-        case ParkingGarage:
-            m.Add(0, w, 0, d, 0, f, MassKind::Open);
-            break;
         case Warehouse:
             // A yard on the street for the trucks; the office in its corner
             // against the shed.
@@ -283,13 +321,8 @@ std::vector<Mass> MassingOf(const KitParams& raw) {
             m.Add(0, std::max(16, (w * 2) / 5), d - 10, d, 0, std::min(f + 1, 4U));
             m.Add(0, w, 0, d - 10, 0, f, MassKind::Hall);
             break;
-        case Plant:
-            // The control block on the street, the turbine hall behind it on
-            // the west; tanks, stacks and pipe racks fill the east (the kit).
-            m.Add(0, std::max(18, w / 3), d - 14, d, 0, 3);
-            m.Add(0, w / 2, 4, d - 20, 0, f, MassKind::Hall);
-            break;
     }
+    Ziggurat(p, masses);
     return masses;
 }
 

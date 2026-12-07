@@ -177,10 +177,10 @@ anonymous namespace. `docs/MODULES.md` says which files to open for a task.
 | `CityViewInternal.hpp` | Constants and helpers shared by the `City*.cpp` files (colours, `Accent`, sizes) |
 | `Interior.cpp` | `PlanFloor` (which plan a floor gets, from the floor's plate), `WayOut` paths through the core at its place |
 | `InteriorKit.hpp` | Sizes, walls, windows, `Frame`, spots, lamps, `Layout` (the plate and core of the floor): the pieces of every plan |
-| `BuildingKitInternal.hpp` | The lab's builder: a style's masses cut into floors on the lot's 1 m tiles, each floor built from elemental pieces (slabs, piers, sills, lintels, recessed glass, mullions, fins, decks, parapets) along its tiles' outline |
+| `BuildingKitInternal.hpp` | The lab's builder: a style's masses cut into floors on the lot's 1 m tiles, each floor built from elemental pieces (slabs, art deco piers and dark panels, sills, lintels, recessed glass, mullions, fins, decks, parapets, bolted-on AC units and pipes) along its tiles' outline |
 | `BuildingKit.cpp` | `GenerateBuilding`: runs the builder |
-| `BuildingFeatures.cpp` | Roof gear, crowns, spires, signs, canopies, porticos, helipads; the docks, sawtooth roofs, chimneys, tanks, pipe racks and transformers of the industrial styles |
-| `BuildingStyles.cpp` | The lab's 20 styles (`RulesOf`: lot sizes, floors, facade), their defaults, and `MassingOf`: what each architect puts on the lot (block, tower on a podium, wings, lobby, hall, parking deck) |
+| `BuildingFeatures.cpp` | Roof gear, crowns, spires, signs, canopies, porticos, helipads; neon corners and roof lines, blade signs, billboards, dishes and antennas (`CityMarks`); the docks, sawtooth roofs and chimneys of the industrial styles |
+| `BuildingStyles.cpp` | The lab's 18 styles (`RulesOf`: lot sizes, floors, facade), their defaults, and `MassingOf`: what each architect puts on the lot (block, tower on a podium, wings, lobby, hall), and the art deco ziggurat steps at the top of each block |
 | `BuildingLab.cpp` | `mechapunk-buildings`: one building of the kit on its lot, the tile grid and the street, every parameter in the UI, day/night, cutaway at any floor |
 | `InteriorShell.cpp` | The core at its place, arm corridors, outside walls along the plate's outline with a window a bay, plant floors |
 | `InteriorHomes.cpp` | Dorm rooms, studios, flats along every side of every arm; penthouses over any plate |

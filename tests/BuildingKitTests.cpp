@@ -104,7 +104,26 @@ TEST(BuildingKit, WindowsFollowTheFacade) {
         const auto glass = std::ranges::count(pieces, PieceKind::Glass, &mechapunk::KitPiece::kind);
         EXPECT_GT(glass, 20) << mechapunk::RulesOf(style).name;
     }
-    // A parking garage has no glass at all.
-    const auto garage = mechapunk::GenerateBuilding(mechapunk::DefaultsOf(LabStyle::ParkingGarage));
-    EXPECT_EQ(std::ranges::count(garage, PieceKind::Glass, &mechapunk::KitPiece::kind), 0);
+    // A warehouse is blind but for its office.
+    const auto warehouse = mechapunk::GenerateBuilding(mechapunk::DefaultsOf(LabStyle::Warehouse));
+    EXPECT_GT(std::ranges::count(warehouse, PieceKind::Glass, &mechapunk::KitPiece::kind), 0);
+}
+
+TEST(BuildingKit, ArtDecoTopsStepIn) {
+    KitParams params = mechapunk::Clamped(mechapunk::DefaultsOf(LabStyle::Slab));
+    params.crownSteps = 2;
+    const auto masses = mechapunk::MassingOf(params);
+    ASSERT_EQ(masses.size(), 3U);
+    EXPECT_EQ(masses.at(1).x0, masses.front().x0 + 2);
+    EXPECT_EQ(masses.at(2).x0, masses.front().x0 + 4);
+    EXPECT_EQ(masses.back().endFloor, params.floors);
+}
+
+TEST(BuildingKit, TerracesStartAboveTheBase) {
+    const KitParams params = mechapunk::Clamped(mechapunk::DefaultsOf(LabStyle::Terraced));
+    const auto masses = mechapunk::MassingOf(params);
+    ASSERT_GE(masses.size(), 2U);
+    EXPECT_EQ(masses.front().z1, params.lotDepth);
+    EXPECT_EQ(masses.front().endFloor, params.podiumFloors);
+    EXPECT_LT(masses.at(1).z1, params.lotDepth);
 }

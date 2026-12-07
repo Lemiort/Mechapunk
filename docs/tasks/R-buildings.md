@@ -145,7 +145,16 @@ open floor's slab by its plate, nothing above. City view draws no interiors.
   the architect decides the layout (a luxury tower stands in the middle of a
   podium that fills the lot). New styles the user asked for: mall,
   mini-market, cinema, theater, police station, hospital, and then
-  warehouse, factory and power plant; also office tower and parking garage. Done in the lab on 2026-12-07 (`BuildingStyles.cpp`).
+  warehouse and factory; also office tower. (Parking garage and power plant
+  were tried and removed on the user's word, 2026-12-07.)
+- The look (the user, 2026-12-07): buildings felt too human, even Soviet;
+  make every style art deco and cyberpunk. Terraces only above a solid base,
+  never from the first floor. Done in the lab: art deco piers standing out
+  the whole height with dark bronze panels between the windows, ziggurat
+  steps at the top of each block, bronze frames on dark concrete; neon up
+  the outside corners and round the roof lines (a colour per building),
+  blade signs over the street, billboards, dishes and antenna arrays, AC
+  units and pipes bolted onto the walls. Done in the lab on 2026-12-07 (`BuildingStyles.cpp`).
   Open: interiors for lots other than the game's 26 x 22 (the cutaway shows
   the open floor cut at 1.3 m, without rooms), and the game's city on lots.
 - Exteriors as elemental blocks, not boxes with windows stuck on them:

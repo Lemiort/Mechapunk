@@ -75,20 +75,6 @@ void Builder::Chimney(float x, float z, float half, float height) {
     Add({x - 0.2F, height + 0.6F, z - half - 0.1F}, {x + 0.2F, height + 0.9F, z - half + 0.3F}, PieceKind::Beacon);
 }
 
-// A round tank as an octagon of three boxes, with a ladder and a rim.
-void Builder::Tank(float x, float z, float radius, float height) {
-    const float side = radius * 0.414F;
-    Add({x - radius, 0.0F, z - side}, {x + radius, height, z + side}, PieceKind::Wall);
-    Add({x - side, 0.0F, z - radius}, {x + side, height, z + radius}, PieceKind::Wall);
-    const float diagonal = radius * 0.71F;
-    Add({x - diagonal, 0.0F, z - diagonal}, {x + diagonal, height, z + diagonal}, PieceKind::Wall);
-    Add({x - diagonal, height, z - diagonal}, {x + diagonal, height + 0.6F, z + diagonal}, PieceKind::Roof);
-    Add({x - 0.3F, 0.0F, z + radius}, {x + 0.3F, height + 1.0F, z + radius + 0.15F}, PieceKind::Rail);
-    for (float y = 3.0F; y < height; y += 3.0F) {
-        Add({x - radius - 0.05F, y, z - side}, {x + radius + 0.05F, y + 0.15F, z + side}, PieceKind::Frame);
-    }
-}
-
 void Builder::BuildWarehouse() {
     const Mass& office = masses_.front();
     const Mass& hall = masses_.back();
@@ -131,45 +117,115 @@ void Builder::BuildFactory() {
         PieceKind::Sign);
 }
 
-void Builder::BuildPlant() {
-    const Mass& control = masses_.front();
-    const Mass& hall = masses_.back();
-    const auto w = static_cast<float>(p_.lotWidth);
+// The city's marks on a building: neon up the outside corners of its
+// blocks and round their roofs, vertical signs over the street, and
+// billboards, dishes and antennas on the highest roof.
+void Builder::CityMarks(const Mass* highest) {
     const auto d = static_cast<float>(p_.lotDepth);
-    const float hallTop = RoofOf(hall);
-    RoofGear(control, 7);
-    // Two stacks behind the turbine hall.
-    Chimney(static_cast<float>(hall.x1) * 0.3F, 2.0F, 1.5F, 55.0F);
-    Chimney(static_cast<float>(hall.x1) * 0.7F, 2.0F, 1.5F, 55.0F);
-    // Tanks in the east of the lot, in a row.
-    const float east = static_cast<float>(hall.x1) + 4.0F;
-    const float radius = std::min(6.0F, (w - east - 4.0F) / 4.0F);
-    float z = 4.0F + radius;
-    for (int tank = 0; tank < 3 && z + radius < d - 16.0F; ++tank, z += (2.0F * radius) + 3.0F) {
-        Tank(w - 2.0F - radius, z, radius, 10.0F + (2.0F * static_cast<float>(tank % 2)));
+    const bool industry = p_.style == LabStyle::Warehouse || p_.style == LabStyle::Factory || p_.style == LabStyle::Shed;
+    if (p_.neon) {
+        for (const Mass& mass : masses_) {
+            if (mass.kind == MassKind::Open || mass.endFloor - mass.firstFloor < 2) {
+                continue;
+            }
+            const Floorplate plate = PlateAt(mass.firstFloor);
+            const float y0 = Base(mass.firstFloor) + (mass.firstFloor == 0 ? p_.floorHeight : 0.0F);
+            const float y1 = Base(mass.endFloor) + p_.slabThickness;
+            const float out = p_.pierDepth + 0.05F;
+            for (const int cx : {mass.x0, mass.x1}) {
+                for (const int cz : {mass.z0, mass.z1}) {
+                    const int ox = cx == mass.x0 ? cx - 1 : cx;
+                    const int oz = cz == mass.z0 ? cz - 1 : cz;
+                    if (plate.At(ox, oz) >= 0 || plate.At(ox, cz == mass.z0 ? cz : cz - 1) >= 0 ||
+                        plate.At(cx == mass.x0 ? cx : cx - 1, oz) >= 0) {
+                        continue;
+                    }
+                    const float sx = cx == mass.x0 ? -1.0F : 1.0F;
+                    const float sz = cz == mass.z0 ? -1.0F : 1.0F;
+                    const auto x = static_cast<float>(cx);
+                    const auto z = static_cast<float>(cz);
+                    Add({x + (sx * (out - 0.12F)), y0, z + (sz * (out - 0.12F))}, {x + (sx * out), y1, z + (sz * out)},
+                        PieceKind::Neon);
+                }
+            }
+        }
+        for (const Mass* mass : TopsOf()) {
+            const float y = RoofOf(*mass) + p_.parapetHeight + 0.08F;
+            const auto x0 = static_cast<float>(mass->x0);
+            const auto x1 = static_cast<float>(mass->x1);
+            const auto z0 = static_cast<float>(mass->z0);
+            const auto z1 = static_cast<float>(mass->z1);
+            Add({x0, y, z0 - 0.06F}, {x1, y + 0.1F, z0 + 0.06F}, PieceKind::Neon);
+            Add({x0, y, z1 - 0.06F}, {x1, y + 0.1F, z1 + 0.06F}, PieceKind::Neon);
+            Add({x0 - 0.06F, y, z0}, {x0 + 0.06F, y + 0.1F, z1}, PieceKind::Neon);
+            Add({x1 - 0.06F, y, z0}, {x1 + 0.06F, y + 0.1F, z1}, PieceKind::Neon);
+        }
     }
-    // A pipe rack from the hall to the tanks.
-    const float rackZ = static_cast<float>(hall.z1) - 6.0F;
-    for (float x = static_cast<float>(hall.x1); x < w - 2.0F; x += 6.0F) {
-        Add({x, 0.0F, rackZ - 0.15F}, {x + 0.3F, 6.0F, rackZ + 0.15F}, PieceKind::Frame);
-        Add({x, 0.0F, rackZ + 2.85F}, {x + 0.3F, 6.0F, rackZ + 3.15F}, PieceKind::Frame);
+    if (p_.bladeSigns && !industry) {
+        for (const Mass& mass : masses_) {
+            if (mass.kind != MassKind::Block || mass.z1 != p_.lotDepth || mass.endFloor < 3 || mass.firstFloor > 0) {
+                continue;
+            }
+            const std::uint32_t pick = Hash(p_.seed, 300U + static_cast<std::uint32_t>(mass.x0));
+            const float y0 = Base(1) + 0.8F;
+            const float y1 = std::min(Base(mass.endFloor) - 0.5F, y0 + (p_.floorHeight * (2.0F + static_cast<float>(pick % 4U))));
+            for (const float x : {static_cast<float>(mass.x0) + 2.2F, static_cast<float>(mass.x1) - 2.2F}) {
+                if ((pick & (x < static_cast<float>(mass.x0) + 3.0F ? 1U : 2U)) == 0U && mass.x1 - mass.x0 > 12) {
+                    continue;
+                }
+                Add({x - 0.12F, y0, d + p_.pierDepth}, {x + 0.12F, y1, d + 1.9F}, PieceKind::Sign);
+                Add({x - 0.05F, y0 - 0.3F, d}, {x + 0.05F, y1 + 0.3F, d + 2.0F}, PieceKind::Frame);
+            }
+        }
     }
-    for (int pipe = 0; pipe < 3; ++pipe) {
-        const float pz = rackZ + 0.4F + (static_cast<float>(pipe) * 0.9F);
-        Add({static_cast<float>(hall.x1), 6.0F, pz}, {w - 2.0F, 6.6F, pz + 0.6F}, PieceKind::Rail);
+    // Billboards go on homes and offices, not on the civic buildings that
+    // have signs of their own.
+    const bool civic = p_.style == LabStyle::Theater || p_.style == LabStyle::Cinema ||
+                       p_.style == LabStyle::Hospital || p_.style == LabStyle::PoliceStation ||
+                       p_.style == LabStyle::MiniMarket || p_.style == LabStyle::Mall;
+    if (p_.billboards && highest != nullptr && !industry && !civic && highest->endFloor >= 3) {
+        const float top = RoofOf(*highest);
+        const auto x0 = static_cast<float>(highest->x0);
+        const auto x1 = static_cast<float>(highest->x1);
+        const auto z1 = static_cast<float>(highest->z1);
+        const float width = std::min(12.0F, (x1 - x0) * 0.4F);
+        if (width > 4.0F) {
+            const float cx = x0 + 1.5F + (width * 0.5F);
+            const float z = z1 - 2.0F;
+            for (const float dx : {-width * 0.4F, width * 0.4F}) {
+                Add({cx + dx - 0.12F, top, z - 0.12F}, {cx + dx + 0.12F, top + 3.0F, z + 0.12F}, PieceKind::Frame);
+            }
+            Add({cx - (width * 0.5F), top + 3.0F, z - 0.1F}, {cx + (width * 0.5F), top + 3.0F + (width * 0.4F), z + 0.1F},
+                PieceKind::Sign);
+            Add({cx - (width * 0.5F), top + 2.8F, z - 0.6F}, {cx + (width * 0.5F), top + 2.95F, z + 0.6F}, PieceKind::Frame);
+        }
+        // Dishes and an antenna array at the back of the roof.
+        const auto zb = static_cast<float>(highest->z0) + 1.5F;
+        for (int dish = 0; dish < 2; ++dish) {
+            const float x = x1 - 2.0F - (static_cast<float>(dish) * 2.5F);
+            Add({x - 0.1F, top, zb - 0.1F}, {x + 0.1F, top + 1.2F, zb + 0.1F}, PieceKind::Frame);
+            Add({x - 0.8F, top + 1.2F, zb - 0.1F}, {x + 0.8F, top + 2.6F, zb + 0.15F}, PieceKind::Clutter);
+        }
+        for (int mast = 0; mast < 3; ++mast) {
+            const float x = x0 + 1.5F + (static_cast<float>(mast) * 0.9F);
+            const float h = 4.0F + (2.0F * static_cast<float>(mast));
+            Add({x - 0.05F, top, zb - 0.05F}, {x + 0.05F, top + h, zb + 0.05F}, PieceKind::Frame);
+            Add({x - 0.1F, top + h, zb - 0.1F}, {x + 0.1F, top + h + 0.2F, zb + 0.1F}, PieceKind::Beacon);
+        }
     }
-    // Transformers behind a fence by the control block.
-    const float yx = static_cast<float>(control.x1) + 4.0F;
-    for (float x = yx; x + 3.0F < w - 4.0F && x < yx + 20.0F; x += 6.0F) {
-        Add({x, 0.0F, d - 12.0F}, {x + 3.0F, 3.5F, d - 9.0F}, PieceKind::Roof);
-        Add({x + 0.5F, 3.5F, d - 11.5F}, {x + 2.5F, 5.0F, d - 11.2F}, PieceKind::Frame);
+}
+
+std::vector<const Mass*> Builder::TopsOf() const {
+    std::vector<const Mass*> tops;
+    for (const Mass& mass : masses_) {
+        const Floorplate above = PlateAt(mass.endFloor);
+        const int cx = (mass.x0 + mass.x1) / 2;
+        const int cz = (mass.z0 + mass.z1) / 2;
+        if (above.At(cx, cz) < 0 && mass.kind != MassKind::Open) {
+            tops.push_back(&mass);
+        }
     }
-    Add({yx - 1.0F, 0.0F, d - 4.0F}, {std::min(yx + 22.0F, w - 2.0F), 2.4F, d - 3.9F}, PieceKind::Rail);
-    // Cooling fans on the hall's roof.
-    for (float x = 4.0F; x + 4.0F < static_cast<float>(hall.x1); x += 6.0F) {
-        Add({x, hallTop, 8.0F}, {x + 4.0F, hallTop + 1.5F, 12.0F}, PieceKind::Roof);
-        Add({x + 0.5F, hallTop + 1.5F, 8.5F}, {x + 3.5F, hallTop + 1.6F, 11.5F}, PieceKind::Spandrel);
-    }
+    return tops;
 }
 
 void Builder::Crown(const Mass& mass) {
@@ -207,21 +263,14 @@ void Builder::Features() {
     const auto d = static_cast<float>(p_.lotDepth);
     const float fh = p_.floorHeight;
     // The tops of the masses nothing stands on.
-    std::vector<const Mass*> tops;
-    for (const Mass& mass : masses_) {
-        const Floorplate above = PlateAt(mass.endFloor);
-        const int cx = (mass.x0 + mass.x1) / 2;
-        const int cz = (mass.z0 + mass.z1) / 2;
-        if (above.At(cx, cz) < 0 && mass.kind != MassKind::Open) {
-            tops.push_back(&mass);
-        }
-    }
+    const std::vector<const Mass*> tops = TopsOf();
     const Mass* highest = nullptr;
     for (const Mass* mass : tops) {
         if (highest == nullptr || mass->endFloor > highest->endFloor) {
             highest = mass;
         }
     }
+    CityMarks(highest);
     using enum LabStyle;
     switch (p_.style) {
         case Shed: {
@@ -236,24 +285,6 @@ void Builder::Features() {
             }
             return;
         }
-        case ParkingGarage:
-            for (float x = 4.0F; x < w - 2.0F; x += 10.0F) {
-                for (float z = 4.0F; z < d - 2.0F; z += 10.0F) {
-                    const float top = Base(top_) - p_.floorHeight + p_.slabThickness;
-                    Add({x - 0.08F, top, z - 0.08F}, {x + 0.08F, top + 5.0F, z + 0.08F}, PieceKind::Frame);
-                    Add({x - 0.4F, top + 5.0F, z - 0.15F}, {x + 0.4F, top + 5.15F, z + 0.15F}, PieceKind::Sign);
-                }
-            }
-            return;
-        case Warehouse:
-            BuildWarehouse();
-            return;
-        case Factory:
-            BuildFactory();
-            return;
-        case Plant:
-            BuildPlant();
-            return;
         case MiniMarket: {
             // A canopy over the shopfront and a lit sign band above it.
             Add({0.0F, 3.0F, d}, {w, 3.25F, d + 2.5F}, PieceKind::Roof);
@@ -296,7 +327,7 @@ void Builder::Features() {
         }
         case Hospital: {
             // A helipad on the central bar, and a lit cross on the street wing.
-            const Mass& bar = masses_.back();
+            const Mass& bar = masses_.at(3);
             const float top = RoofOf(bar);
             const float cx = static_cast<float>(bar.x0 + bar.x1) * 0.5F;
             const float cz = static_cast<float>(bar.z0 + bar.z1) * 0.5F;

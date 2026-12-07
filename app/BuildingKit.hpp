@@ -39,12 +39,10 @@ enum class LabStyle : std::uint8_t {
     Theater,        // a colonnaded lobby, an auditorium and a fly tower
     PoliceStation,  // one fixed size: narrow windows, a mast
     Hospital,       // wings round a central bar, a helipad on top
-    ParkingGarage,  // open decks
     Warehouse,      // a tall shed behind a yard, loading docks, a small office
     Factory,        // a production hall with a sawtooth roof, offices, a chimney
-    Plant,          // a power plant: turbine hall, control block, stacks, tanks, pipe racks
 };
-inline constexpr int kLabStyles = 20;
+inline constexpr int kLabStyles = 18;
 
 // How the walls of a block are opened.
 enum class FacadeKit : std::uint8_t {
@@ -54,8 +52,10 @@ enum class FacadeKit : std::uint8_t {
     Grid,     // a pier at every bay edge: a deep frame
     Fins,     // curtain glass with vertical fins standing off it
     Blank,    // no windows
+    Deco,     // art deco: piers standing out the whole height, dark panels
+              // between the windows, so the building reads in vertical lines
 };
-inline constexpr int kFacadeKits = 6;
+inline constexpr int kFacadeKits = 7;
 [[nodiscard]] const char* FacadeKitName(FacadeKit kit);
 
 // What a mass of the building is.
@@ -131,6 +131,14 @@ struct KitParams {
     float finSpacing{1.75F};
     float shopfrontHead{2.9F};
     float louvreSpacing{0.3F};
+    float pierDepth{0.4F};  // How far art deco piers stand out of the wall.
+
+    // The city's marks on it.
+    std::uint32_t crownSteps{2};  // Ziggurat steps at the top of a block or tower.
+    bool neon{true};              // Neon up the corners and along the roof lines.
+    float clutter{0.5F};          // AC units and pipes bolted onto the walls (0 to 1).
+    bool bladeSigns{true};        // Vertical signs standing out over the street.
+    bool billboards{true};        // Billboards and dishes on the roofs.
 
     // The roof.
     float parapetHeight{1.0F};
@@ -158,9 +166,11 @@ enum class PieceKind : std::uint8_t {
     Parapet,
     Roof,      // roof slabs, canopies and roof gear
     Beacon,    // a red light on a mast or a spire
-    Sign,      // a lit sign band
+    Sign,      // a lit sign
+    Neon,      // neon tubes: the building's own colour
+    Clutter,   // AC units, pipes, dishes bolted on over the years
 };
-inline constexpr int kPieceKinds = 12;
+inline constexpr int kPieceKinds = 14;
 
 // An axis-aligned block, in meters, centred on the lot. `floor` is the
 // floor it belongs to (a roof belongs to the floor under it), so a cutaway

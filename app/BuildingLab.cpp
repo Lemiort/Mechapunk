@@ -44,8 +44,11 @@ constexpr int kWindowHeight = 900;
 constexpr float kS = 0.05F;
 constexpr double kOrbitDegreesPerPixel = 0.25;
 
-constexpr std::array kPieceNames{"slab",  "wall",  "glass",   "spandrel", "frame", "fin",
-                                 "louvre", "rail", "parapet", "roof",    "beacon", "sign"};
+constexpr std::array kPieceNames{"slab",  "wall",  "glass",   "spandrel", "frame", "fin",   "louvre",
+                                 "rail",  "parapet", "roof", "beacon",  "sign",  "neon",  "clutter"};
+// Neon colours a building may take, picked by its seed.
+constexpr std::array kNeon{glm::vec3{1.0F, 0.15F, 0.6F}, glm::vec3{0.1F, 0.9F, 1.0F}, glm::vec3{1.0F, 0.6F, 0.1F},
+                           glm::vec3{0.6F, 0.25F, 1.0F}, glm::vec3{0.3F, 1.0F, 0.4F}};
 constexpr float kCutHeight = 1.3F;  // Walls of the open floor are cut here.
 
 class Lab {
@@ -56,10 +59,12 @@ public:
         scene_.AddDirectionalLight(DirectionalLight(0.0F, -1.0F, 0.0F, 0.0F, 0.0F, 0.0F));
         scene_.AddDirectionalLight(DirectionalLight(0.3F, -1.0F, 0.5F, 0.0F, 0.0F, 0.0F));
         scene_.AddDirectionalLight(DirectionalLight(-0.4F, -0.6F, -0.3F, 0.0F, 0.0F, 0.0F));
-        colors_ = {vec3{0.36F, 0.37F, 0.40F}, vec3{0.30F, 0.31F, 0.34F}, vec3{0.10F, 0.13F, 0.18F},
-                   vec3{0.06F, 0.07F, 0.09F}, vec3{0.12F, 0.12F, 0.13F}, vec3{0.15F, 0.16F, 0.18F},
-                   vec3{0.20F, 0.21F, 0.23F}, vec3{0.18F, 0.18F, 0.19F}, vec3{0.33F, 0.34F, 0.37F},
-                   vec3{0.24F, 0.25F, 0.27F}, vec3{1.0F, 0.1F, 0.1F}, vec3{1.0F, 0.2F, 0.6F}};
+        // Dark concrete and bronze: the city's art deco, under neon.
+        colors_ = {vec3{0.20F, 0.20F, 0.22F}, vec3{0.17F, 0.17F, 0.19F}, vec3{0.08F, 0.11F, 0.16F},
+                   vec3{0.10F, 0.08F, 0.06F}, vec3{0.36F, 0.26F, 0.13F}, vec3{0.30F, 0.22F, 0.12F},
+                   vec3{0.16F, 0.16F, 0.17F}, vec3{0.24F, 0.24F, 0.25F}, vec3{0.19F, 0.19F, 0.21F},
+                   vec3{0.13F, 0.13F, 0.14F}, vec3{1.0F, 0.1F, 0.1F},   vec3{1.0F, 0.2F, 0.6F},
+                   vec3{1.0F, 0.15F, 0.6F}, vec3{0.22F, 0.23F, 0.22F}};
         glfwSetWindowUserPointer(&window_, this);
         glfwSetScrollCallback(&window_, [](GLFWwindow* window, double, double y) {
             if (auto* lab = static_cast<Lab*>(glfwGetWindowUserPointer(window)); lab != nullptr) {
@@ -205,7 +210,18 @@ private:
             }
             Changed(ImGui::SliderInt("setback step (m)", &p_.setbackStep, 1, 8));
             Changed(ImGui::SliderInt("wing width (m)", &p_.wingWidth, 8, 30));
+            int steps = static_cast<int>(p_.crownSteps);
+            if (Changed(ImGui::SliderInt("ziggurat steps", &steps, 0, 4))) {
+                p_.crownSteps = static_cast<std::uint32_t>(steps);
+            }
             ImGui::TextDisabled("Each style uses the ones its recipe needs.");
+        }
+        if (ImGui::CollapsingHeader("Neon and clutter", ImGuiTreeNodeFlags_DefaultOpen)) {
+            Changed(ImGui::Checkbox("neon corners and roof lines", &p_.neon));
+            Changed(ImGui::Checkbox("neon colour from the seed", &neonFromSeed_));
+            Changed(ImGui::SliderFloat("clutter (AC units, pipes)", &p_.clutter, 0.0F, 1.0F));
+            Changed(ImGui::Checkbox("blade signs over the street", &p_.bladeSigns));
+            Changed(ImGui::Checkbox("billboards and dishes", &p_.billboards));
         }
         if (ImGui::CollapsingHeader("Storey")) {
             Changed(ImGui::SliderFloat("floor height", &p_.floorHeight, 2.8F, 8.0F, "%.2f m"));
@@ -218,7 +234,7 @@ private:
             if (!p_.kitFromStyle) {
                 int kit = static_cast<int>(p_.kit);
                 if (Changed(ImGui::Combo("facade", &kit,
-                                         "punched windows\0ribbon windows\0curtain wall\0structural grid\0glass with fins\0blank walls\0"))) {
+                                         "punched windows\0ribbon windows\0curtain wall\0structural grid\0glass with fins\0blank walls\0art deco piers\0"))) {
                     p_.kit = static_cast<FacadeKit>(kit);
                 }
             } else {
@@ -229,6 +245,7 @@ private:
             Changed(ImGui::SliderFloat("sill", &p_.sill, 0.0F, 1.5F, "%.2f m"));
             Changed(ImGui::SliderFloat("head", &p_.head, 1.5F, 6.0F, "%.2f m"));
             Changed(ImGui::SliderFloat("pier width", &p_.pierWidth, 0.1F, 1.5F, "%.2f m"));
+            Changed(ImGui::SliderFloat("pier depth (art deco)", &p_.pierDepth, 0.0F, 1.2F, "%.2f m"));
             Changed(ImGui::SliderFloat("glass recess", &p_.glassRecess, 0.0F, 0.7F, "%.2f m"));
             Changed(ImGui::SliderFloat("frame width", &p_.frameWidth, 0.02F, 0.3F, "%.2f m"));
             Changed(ImGui::SliderFloat("mullion spacing", &p_.mullionSpacing, 0.0F, 4.0F, "%.2f m"));
@@ -289,7 +306,10 @@ private:
             }
             const vec3 color = colors_.at(static_cast<std::size_t>(piece.kind));
             std::shared_ptr<const Material> material = palette.Get(color);
-            if (piece.kind == PieceKind::Beacon || piece.kind == PieceKind::Sign) {
+            if (piece.kind == PieceKind::Neon) {
+                const vec3 neon = neonFromSeed_ ? kNeon.at(p_.seed % kNeon.size()) : color;
+                material = palette.GetGlowing(neon, neon * 3.0F);
+            } else if (piece.kind == PieceKind::Beacon || piece.kind == PieceKind::Sign) {
                 material = palette.GetGlowing(color, color * 3.0F);
             } else if (piece.kind == PieceKind::Glass) {
                 std::uint32_t hash = (piece.index * 2654435761U) ^ (piece.floor * 83492791U) ^
@@ -399,6 +419,7 @@ private:
     bool cutaway_{false};
     int openFloor_{0};
     bool showGrid_{true};
+    bool neonFromSeed_{true};
     int topFloor_{1};
     float daylight_{1.0F};
     float sunHeight_{40.0F};
