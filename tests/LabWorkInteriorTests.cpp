@@ -308,6 +308,36 @@ TEST(LabWorkInterior, AMallIsAShoppingCentre) {
     EXPECT_GT(count(Ornament::CafeTable), 30);
 }
 
+TEST(LabWorkInterior, StairsClimbThroughWellsInTheSlabs) {
+    for (const LabStyle style : {LabStyle::OfficeTower, LabStyle::PointTower, LabStyle::Slab, LabStyle::Mall}) {
+        const KitParams p = mechapunk::Clamped(mechapunk::DefaultsOf(style));
+        const auto interior = mechapunk::PlanInterior(p);
+        const mechapunk::Stair stair = mechapunk::StairOf(p, interior);
+        ASSERT_GT(stair.flight, 0) << Name(p);
+        // The two flights climb exactly one storey.
+        EXPECT_NEAR(static_cast<float>(2 * stair.flight) * stair.rise, p.floorHeight, 1e-3F) << Name(p);
+        const auto pieces = mechapunk::GenerateBuilding(p);
+        const float ox = -static_cast<float>(p.lotWidth) * 0.5F;
+        const float oz = -static_cast<float>(p.lotDepth) * 0.5F;
+        for (const auto& plan : interior.floors) {
+            const LabRect well = mechapunk::StairWell(p, interior, plan.floor);
+            if (well.Width() <= 0.0F) {
+                continue;
+            }
+            // Nothing of the floor covers the middle of the well.
+            const float x = ((well.x0 + well.x1) * 0.5F) + ox;
+            const float z = ((well.z0 + well.z1) * 0.5F) + oz;
+            const float y = (static_cast<float>(plan.floor) * p.floorHeight) + (p.slabThickness * 0.5F);
+            const bool covered = std::ranges::any_of(pieces, [&](const KitPiece& piece) {
+                return (piece.kind == PieceKind::Slab || piece.kind == PieceKind::Finish) && piece.floor == plan.floor && x > piece.minimum.x &&
+                       x < piece.maximum.x && z > piece.minimum.z && z < piece.maximum.z && y > piece.minimum.y - 0.05F &&
+                       y < piece.maximum.y + 0.05F;
+            });
+            EXPECT_FALSE(covered) << Name(p) << " floor " << plan.floor;
+        }
+    }
+}
+
 TEST(LabWorkInterior, ClosedRoomsAreWalledAndRestroomsHaveToilets) {
     const KitParams p = mechapunk::Clamped(mechapunk::DefaultsOf(LabStyle::OfficeTower));
     const auto interior = mechapunk::PlanInterior(p);

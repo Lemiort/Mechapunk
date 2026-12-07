@@ -224,6 +224,22 @@ bool CutHomes(const KitParams& params, LabFloorPlan& plan, const LabRect& strip,
 bool LayOutHome(LabSpace kind, float width, float depth, LabUnit& unit);
 // Its walls, doors, stairs, lifts and floor finishes, in lot meters; the
 // furniture too when the params' `ornaments` are on.
+// The core's stair, the same on every floor: two flights of `flight`
+// risers, up along +x from x0 by the back wall (zBack) and back along -x in
+// front of it (zFront), each band wide; flight 0: no stair.
+struct Stair {
+    int flight{0};
+    float rise{};
+    float run{};
+    float band{};
+    float x0{};
+    float zBack{};
+    float zFront{};
+};
+[[nodiscard]] Stair StairOf(const KitParams& p, const LabInterior& interior);
+// The well left in a floor's slab for the stair coming up from the floor
+// below (lot meters); empty where none comes up.
+[[nodiscard]] LabRect StairWell(const KitParams& p, const LabInterior& interior, std::uint32_t floor);
 void BuildInterior(const KitParams& params, const LabInterior& interior, std::vector<KitPiece>& pieces);
 // The furniture of every room (LabInteriorRooms.cpp).
 void FurnishInterior(const KitParams& params, const LabInterior& interior, std::vector<KitPiece>& pieces);

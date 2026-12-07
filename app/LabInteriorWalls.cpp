@@ -34,6 +34,7 @@ public:
     void Floor(const LabInterior& interior, const LabFloorPlan& plan) {
         floor_ = plan.floor;
         doors_.clear();
+        well_ = StairWell(p_, interior, plan.floor);
         y0_ = (static_cast<float>(plan.floor) * p_.floorHeight) + p_.slabThickness;
         y1_ = static_cast<float>(plan.floor + 1U) * p_.floorHeight;
         for (const LabUnit& unit : plan.units) {
@@ -259,8 +260,19 @@ private:
             pieces_.push_back({.minimum = a, .maximum = b, .kind = kind, .floor = floor_});
         }
     }
+    // A floor finish, round the stair's well.
     void Finish(const LabRect& rect) {
-        Add({rect.x0, y0_, rect.z0}, {rect.x1, y0_ + 0.02F, rect.z1}, PieceKind::Finish);
+        const LabRect& w = well_;
+        if (w.Width() <= 0.0F || w.x0 >= rect.x1 || w.x1 <= rect.x0 || w.z0 >= rect.z1 || w.z1 <= rect.z0) {
+            Add({rect.x0, y0_, rect.z0}, {rect.x1, y0_ + 0.02F, rect.z1}, PieceKind::Finish);
+            return;
+        }
+        const float z0 = std::max(rect.z0, w.z0);
+        const float z1 = std::min(rect.z1, w.z1);
+        Add({rect.x0, y0_, rect.z0}, {rect.x1, y0_ + 0.02F, z0}, PieceKind::Finish);
+        Add({rect.x0, y0_, z1}, {rect.x1, y0_ + 0.02F, rect.z1}, PieceKind::Finish);
+        Add({rect.x0, y0_, z0}, {std::max(rect.x0, w.x0), y0_ + 0.02F, z1}, PieceKind::Finish);
+        Add({std::min(rect.x1, w.x1), y0_, z0}, {rect.x1, y0_ + 0.02F, z1}, PieceKind::Finish);
     }
     // A wall on the line z from xa to xb, with gaps (doors up to the door
     // head; a gap as tall as the storey where it is wider than 2 m).
@@ -284,8 +296,10 @@ private:
     }
 
     // A dog-leg stair in the core's west end: up along +x by the back
-    // wall, a landing, back along -x in front of it; the lifts in the east
-    // end, their doors toward the hall.
+    // wall, a landing, back along -x in front of it, the same on every floor
+    // (in the core all floors share) so it climbs the tower through the
+    // wells in the slabs; the lifts in the east end, their doors toward the
+    // hall.
     // A piece of the core, turned round its middle across z when it faces -z.
     void CoreAdd(const LabRect& core, vec3 a, vec3 b, PieceKind kind) {
         if (mirror_) {
@@ -299,27 +313,24 @@ private:
     }
 
     void Core(const LabInterior& interior, const LabRect& core) {
-        const float height = p_.floorHeight;
-        const int risers = std::max(2, static_cast<int>(std::lround(height / kRiser)));
-        const int flight = risers / 2;
-        const float rise = height / static_cast<float>(risers);
-        const float run = static_cast<float>(flight) * kTread;
-        const float band = std::min(1.2F, (core.Depth() - 0.3F) * 0.5F);
-        const float xs = core.x0 + 0.2F;
-        const float zBack = core.z0 + 0.1F;
-        const float zFront = zBack + band + 0.1F;
-        for (int step = 0; step < flight; ++step) {
-            const float x = xs + (static_cast<float>(step) * kTread);
-            const float top = y0_ + (static_cast<float>(step + 1) * rise);
-            CoreAdd(core, {x, std::max(y0_, top - 0.3F), zBack}, {x + kTread, top, zBack + band}, PieceKind::Slab);
-            const float back = xs + run - (static_cast<float>(step + 1) * kTread);
-            const float upper = y0_ + (static_cast<float>(flight + step + 1) * rise);
-            CoreAdd(core, {back, upper - 0.3F, zFront}, {back + kTread, upper, zFront + band}, PieceKind::Slab);
+        const Stair stair = StairOf(p_, interior);
+        if (stair.flight > 0) {
+            for (int step = 0; step < stair.flight; ++step) {
+                const float x = stair.x0 + (static_cast<float>(step) * kTread);
+                const float top = y0_ + (static_cast<float>(step + 1) * stair.rise);
+                Add({x, std::max(y0_, top - 0.3F), stair.zBack}, {x + kTread, top, stair.zBack + stair.band}, PieceKind::Slab);
+                const float back = stair.x0 + stair.run - (static_cast<float>(step + 1) * kTread);
+                const float upper = y0_ + (static_cast<float>(stair.flight + step + 1) * stair.rise);
+                Add({back, upper - 0.3F, stair.zFront}, {back + kTread, upper, stair.zFront + stair.band}, PieceKind::Slab);
+            }
+            const float landing = y0_ + (static_cast<float>(stair.flight) * stair.rise);
+            Add({stair.x0 + stair.run, landing - 0.3F, stair.zBack}, {stair.x0 + stair.run + kLanding, landing, stair.zFront + stair.band},
+                PieceKind::Slab);
+            // The wall between the flights.
+            Add({stair.x0, y0_, stair.zBack + stair.band}, {stair.x0 + stair.run, y1_, stair.zFront}, PieceKind::Partition);
         }
-        const float landing = y0_ + (static_cast<float>(flight) * rise);
-        CoreAdd(core, {xs + run, landing - 0.3F, zBack}, {xs + run + kLanding, landing, zFront + band}, PieceKind::Slab);
-        // The wall between the flights.
-        CoreAdd(core, {xs, y0_, zBack + band}, {xs + run, y1_, zFront}, PieceKind::Partition);
+        const float xs = core.x0 + 0.2F;
+        const float run = stair.run;
         for (std::uint32_t lift = 0; lift < interior.lifts; ++lift) {
             const float x1 = core.x1 - 0.2F - (static_cast<float>(lift) * (kShaft + 0.2F));
             const float x0 = x1 - kShaft;
@@ -345,9 +356,46 @@ private:
     float y1_{};
     bool mirror_{false};
     std::vector<vec3> doors_;  // The middles of this floor's doors.
+    LabRect well_{};           // The stair's well in this floor.
 };
 
 }  // namespace
+
+Stair StairOf(const KitParams& p, const LabInterior& interior) {
+    // The core every floor with stairs shares.
+    Stair stair;
+    LabRect shared{-1e9F, 1e9F, -1e9F, 1e9F};
+    bool any = false;
+    for (const LabFloorPlan& plan : interior.floors) {
+        if (plan.core.Width() >= 1.0F) {
+            shared = {std::max(shared.x0, plan.core.x0), std::min(shared.x1, plan.core.x1), std::max(shared.z0, plan.core.z0),
+                      std::min(shared.z1, plan.core.z1)};
+            any = true;
+        }
+    }
+    if (!any || shared.Width() < 1.0F || shared.Depth() < 1.0F) {
+        return stair;
+    }
+    // An even count of risers, so the second flight ends on the floor above.
+    const int risers = 2 * std::max(1, static_cast<int>(std::lround(p.floorHeight / (2.0F * kRiser))));
+    stair.flight = risers / 2;
+    stair.rise = p.floorHeight / static_cast<float>(risers);
+    stair.run = static_cast<float>(stair.flight) * kTread;
+    stair.band = std::min(1.2F, (shared.Depth() - 0.3F) * 0.5F);
+    stair.x0 = shared.x0 + 0.2F;
+    stair.zBack = shared.z0 + 0.1F;
+    stair.zFront = stair.zBack + stair.band + 0.1F;
+    return stair;
+}
+
+LabRect StairWell(const KitParams& p, const LabInterior& interior, std::uint32_t floor) {
+    const auto below = std::ranges::find(interior.floors, floor - 1U, &LabFloorPlan::floor);
+    const Stair stair = StairOf(p, interior);
+    if (floor == 0 || stair.flight == 0 || below == interior.floors.end() || below->core.Width() < 1.0F) {
+        return {};
+    }
+    return {stair.x0, stair.x0 + stair.run, stair.zBack, stair.zFront + stair.band};
+}
 
 void BuildInterior(const KitParams& params, const LabInterior& interior, std::vector<KitPiece>& pieces) {
     Walls walls(params, pieces);

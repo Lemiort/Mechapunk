@@ -90,7 +90,7 @@ int WidthOf(LabSpace room) {
 
 // Wide enough for the stair's two flights and landing and the lifts beside it.
 int CoreWidth(const KitParams& p, std::uint32_t lifts) {
-    const int risers = std::max(2, static_cast<int>(std::lround(p.floorHeight / 0.18F)));
+    const int risers = 2 * std::max(1, static_cast<int>(std::lround(p.floorHeight / 0.36F)));
     const float run = static_cast<float>(risers / 2) * 0.28F;
     return static_cast<int>(std::ceil(0.2F + run + 1.2F + 0.2F + (static_cast<float>(lifts) * 2.4F) + 0.1F));
 }

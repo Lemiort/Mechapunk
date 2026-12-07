@@ -353,3 +353,9 @@ shops about 10 m wide with 8 m stock rooms behind. Shops have trades
 seed, open right across their fronts; the street shops under homes get
 trades the same way. New models: clothes_rack, cafe_table, stool,
 bar_counter, bar_shelf, food_counter. Seen only in Forma renders.
+
+Stairs (the user, 2026-12-07): the core's dog-leg stair is the same on
+every floor (`StairOf`: in the core all floors share, never turned round
+with the lifts), its risers even so the second flight lands on the next
+floor, and each slab and floor finish has a well over the flights coming up
+from below (`StairWell`), so the stair climbs the building as one.

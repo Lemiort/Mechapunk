@@ -225,11 +225,23 @@ private:
         ceiling_ = base_ + p_.floorHeight;
         const int w = p_.lotWidth;
         const int d = p_.lotDepth;
+        // The slab, round the well the stair comes up through.
+        const LabRect well = StairWell(p_, interior_, floor);
         for (const Rect& rect : RectsWhere(w, d, [&](int x, int z) {
                  return plate.At(x, z) >= 0 && !HallInside(plate.At(x, z), floor);
              })) {
-            Add({static_cast<float>(rect.x0), base_, static_cast<float>(rect.z0)},
-                {static_cast<float>(rect.x1), slabTop_, static_cast<float>(rect.z1)}, PieceKind::Slab);
+            const LabRect r{static_cast<float>(rect.x0), static_cast<float>(rect.x1), static_cast<float>(rect.z0), static_cast<float>(rect.z1)};
+            const bool cut = well.Width() > 0.0F && well.x0 < r.x1 && well.x1 > r.x0 && well.z0 < r.z1 && well.z1 > r.z0;
+            if (!cut) {
+                Add({r.x0, base_, r.z0}, {r.x1, slabTop_, r.z1}, PieceKind::Slab);
+                continue;
+            }
+            const float z0 = std::max(r.z0, well.z0);
+            const float z1 = std::min(r.z1, well.z1);
+            Add({r.x0, base_, r.z0}, {r.x1, slabTop_, z0}, PieceKind::Slab);
+            Add({r.x0, base_, z1}, {r.x1, slabTop_, r.z1}, PieceKind::Slab);
+            Add({r.x0, base_, z0}, {std::max(r.x0, well.x0), slabTop_, z1}, PieceKind::Slab);
+            Add({std::min(r.x1, well.x1), base_, z0}, {r.x1, slabTop_, z1}, PieceKind::Slab);
         }
         const auto occupied = [&](int x, int z) { return plate.At(x, z) >= 0; };
         const auto empty = [&](int x, int z) { return plate.At(x, z) < 0; };
