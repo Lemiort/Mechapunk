@@ -97,7 +97,7 @@ another step keeps its last tier to the roof (a terrace no shallower than
 12 m) instead of stopping short. Blade signs and their frames hang 2 m out,
 so the footprint test allows 2 m, not 1.5.
 
-### - [ ] S2. The city view draws closed buildings with the kit (view-massing)
+### - [x] S2. The city view draws closed buildings with the kit (view-massing)
 **Depends on:** S1. **Save change:** no.
 **Open:** `app/CityMassing.cpp`, `app/CityView.hpp` (`rg -n "MassingBlocks|AddFacade|AddRoof|BuildingShape" app/CityView.hpp`),
 `app/GameKit.hpp`, `app/BuildingLab.cpp` only for how pieces become draws
@@ -122,6 +122,19 @@ so the footprint test allows 2 m, not 1.5.
 most materials + ornament kinds). **Check:** ctest; the user looks at it in
 the game (no screenshots without their word); load time of seed 1 at 2000
 robots no more than 1.5 times what it was (time the start-up in the log).
+
+**Done (2026-12-07):** `KitLook` (module game-kit) holds the colours, the
+neon, the lit windows and the ornament fitting, used by the lab and the
+view; `LookOf` turns a building's pieces into draws. The view pushes them as
+statics owned by the building, so the existing batching makes one instanced
+draw per mesh and material a building (at most 27 for seed 1; the test
+holds every style to materials + ornament meshes and 40). Instancing, not
+merged meshes: the same vertices drawn, less memory. Seed 1 at 2000 robots:
+118 buildings, 142 000 pieces, 1 812 batches, 45 ms to generate and dress
+them all (measured in a test, not the game's log; the user times the game).
+The building's high sign panel went (it stood on the old massing); its neon
+light stays. `Massing.cpp` now only gives the cutaway's blocks and the sign
+height, until S3. Not seen in the game yet.
 
 ### S3 and later (planned, not dispatched; re-plan before writing steps)
 - **S3. One description.** Move the kit's `MassingOf` and the architect

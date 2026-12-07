@@ -62,7 +62,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | runner | 15k | `World.hpp`, `main.cpp` |
 | view-core | 21k | `CityView.hpp`, `CityViewInternal.hpp`, `CityView.cpp`, `CityStatic.cpp` |
 | view-lights | 13k | `CityView.hpp`, `CityViewInternal.hpp`, `CityLights.cpp`, `CitySky.cpp` |
-| view-massing | 21k | `CityView.hpp`, `CityViewInternal.hpp`, `Massing.hpp`, `Plates.hpp`, `Massing.cpp`, `CityMassing.cpp`, `MassingTests.cpp` |
+| view-massing | 22k | `CityView.hpp`, `CityViewInternal.hpp`, `Massing.hpp`, `Plates.hpp`, `Massing.cpp`, `CityMassing.cpp`, `GameKit.hpp`, `KitLook.hpp`, `MassingTests.cpp` |
 | plates | 7k | `BuildingForm.hpp`, `Plates.hpp`, `Plates.cpp`, `Massing.hpp`, `MassingTests.cpp` |
 | site-style | 10k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `City.hpp`, `SiteStyleTests.cpp` |
 | view-robots | 21k | `CityView.hpp`, `CityViewInternal.hpp`, `CityRobots.cpp`, `CityDrivers.cpp`, `Metro.hpp` |
@@ -76,7 +76,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | building-features | 13k | `BuildingKit.hpp`, `BuildingKitInternal.hpp`, `BuildingFeatures.cpp` |
 | building-ornaments | 12k | `BuildingKit.hpp`, `BuildingKitInternal.hpp`, `BuildingOrnaments.cpp` (meshes: `assets/forma/*.forma`) |
 | building-windows | 10k | `BuildingKit.hpp`, `BuildingKitInternal.hpp`, `BuildingWindows.cpp` |
-| building-lab | 10k | `BuildingKit.hpp`, `BuildingLab.cpp`, `GameRenderer.hpp`, `OrbitCamera.hpp`, `LabLines.hpp`, `LabPanels.hpp` |
+| building-lab | 11k | `BuildingKit.hpp`, `KitLook.hpp`, `BuildingLab.cpp`, `GameRenderer.hpp`, `OrbitCamera.hpp`, `LabLines.hpp`, `LabPanels.hpp` |
 | lab-interior | 20k | `BuildingKit.hpp`, `LabInterior.hpp`, `LabInteriorPlan.cpp`, `LabInteriorWalls.cpp`, `LabInteriorTests.cpp` |
 | lab-homes | 10k | `LabInterior.hpp`, `BuildingKit.hpp`, `LabInteriorHomes.cpp` |
 | lab-rooms | 11k | `BuildingKit.hpp`, `LabInterior.hpp`, `LabFurnish.hpp`, `LabInteriorRooms.cpp` (meshes: `assets/forma/*.forma`) |
@@ -86,7 +86,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | lab-tower | 13k | `BuildingKit.hpp`, `LabInterior.hpp`, `LabWorkGrid.hpp`, `LabTowerHomes.hpp`, `LabInteriorTower.cpp` |
 | lab-work-rooms | 11k | `BuildingKit.hpp`, `LabInterior.hpp`, `LabFurnish.hpp`, `LabInteriorWorkRooms.cpp` (meshes: `assets/forma/*.forma`) |
 | lab-lines | 4k | `LabLines.hpp`, `LabLines.cpp` |
-| game-kit | 6k | `BuildingKit.hpp`, `GameKit.hpp`, `GameKit.cpp`, `GameKitTests.cpp` (a game building as kit params) |
+| game-kit | 9k | `BuildingKit.hpp`, `GameKit.hpp`, `GameKit.cpp`, `KitLook.hpp`, `KitLook.cpp`, `GameKitTests.cpp` (a game building as kit params; how its pieces look) |
 | lab-panels | 9k | `BuildingKit.hpp`, `LabPanels.hpp`, `LabPanels.cpp` |
 | floor-shell | 13k | `Interior.hpp`, `InteriorKit.hpp`, `Plates.hpp`, `BuildingForm.hpp`, `InteriorShell.cpp`, `Interior.cpp`, `LayoutStyleTests.cpp` |
 | rendering | 15k | `GameRenderer.hpp`, `GameRenderer.cpp`, `Props.hpp`, `Props.cpp`, `FigureTests.cpp`, `Rain.hpp`, `Rain.cpp`, `OrbitCamera.hpp` |
@@ -246,7 +246,7 @@ anonymous namespace. `docs/MODULES.md` says which files to open for a task.
 | A building's architectural style | city-styles | `CityStyle.cpp` (`StyleOf`) |
 | The shape of each floor and what it holds | building-form | `BuildingForm.cpp` |
 | A floor plate as rectangles, outside walls and window places | plates | `Plates.cpp` |
-| A building's outside: wall blocks, windows, louvres, rails, parapets, crowns, roof clutter | view-massing | `Massing.cpp` (geometry), `CityMassing.cpp` (statics, turned to the street) |
+| A building's outside: the building kit's pieces in the city | view-massing | `GameKit.cpp` (params), `KitLook.cpp` (colours, lit windows, ornaments), `CityMassing.cpp` (statics, turned to the street); `Massing.cpp` is now only the cutaway's blocks and the sign height |
 | How habitats and workplaces are made (`MakeHabitat`, `MakeWorkplace`, `kWorkplaceTypes`) | city-buildings | `CityBuildings.cpp`, `CityInternal.hpp` |
 | The seed town (a small start for a growing city) | city-buildings | `MakeSeedDormitory`, `MakeSeedWorkshop` in `CityBuildings.cpp`; `GenerateCity` in `City.cpp` |
 | Streets that grow: a ring of streets when plots run out (`World::ReviewStreets`) | streets | `Streets.cpp` |

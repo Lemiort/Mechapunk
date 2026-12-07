@@ -19,6 +19,7 @@
 #include "Sky.hpp"
 #include "GameRenderer.hpp"
 #include "Interior.hpp"
+#include "KitLook.hpp"
 #include "Massing.hpp"
 #include "Light.hpp"
 #include "Material.hpp"
@@ -494,13 +495,13 @@ private:
                    glm::vec3 color, bool glass);
     void SubmitInterior(RenderQueue& queue, const WorldFrame& frame,
                         double renderTick, const Selection& selection);
-    // The outside of a finished building from its plates (task R, step R2;
-    // CityMassing.cpp): its wall blocks, the panes on its walls and its roof,
-    // turned with its plans when it faces north.
-    std::vector<StaticItem> MassingBlocks(const sim::Building& building,
-                                          const BuildingShape& shape) const;
-    void AddFacade(const sim::Building& building, const BuildingShape& shape);
-    void AddRoof(const sim::Building& building, const BuildingShape& shape);
+    // The outside of a finished building from the building kit (task S,
+    // step S2; CityMassing.cpp): every piece of GameKit's params as a box or
+    // an ornament's mesh, turned with its plans when it faces north. Batched
+    // under the building, a draw per mesh and material.
+    std::vector<StaticItem> KitItems(const sim::Building& building, const BuildingShape& shape);
+    // The ornaments' meshes, loaded once, on the first building drawn.
+    void LoadKitMeshes();
     // The thin slab of every standing floor of a building going up.
     void AddScaffold(std::uint32_t floors, glm::vec3 center);
     // Groups statics_ and the building blocks into batches by building,
@@ -516,9 +517,6 @@ private:
     // Appends the items just pushed into statics_ as batches owned by
     // `building`. statics_ is empty outside the constructor and one AddBuilding.
     void BatchStaticsFor(std::uint64_t building);
-    // The glowing panel of a sign, flat against the front wall and spanning
-    // x; its light hangs a little further out.
-    void AddSignPanel(glm::vec3 base, float width, float tall, glm::vec3 color);
 
     sim::City city_;
     sim::RoomIndex rooms_;
@@ -538,7 +536,12 @@ private:
         MeshBatch batch;
     };
     std::vector<StaticBatch> staticBatches_;
+    // The kit's pieces of each building, until BuildStaticBatches batches them.
     std::map<std::uint64_t, std::vector<StaticItem>> buildingBlocks_;
+    bool kitLoaded_{false};
+    KitMeshes kitMeshBounds_;
+    std::array<std::unique_ptr<Mesh>, kOrnaments> kitMeshes_{};
+    std::array<std::unique_ptr<Mesh>, kOrnaments> kitAccents_{};
     std::map<std::uint64_t, BuildingShape> shapes_;
     std::map<std::pair<std::uint64_t, std::uint32_t>, FloorPlan> plans_;
     std::map<std::pair<std::uint64_t, std::uint64_t>, std::vector<glm::vec3>>

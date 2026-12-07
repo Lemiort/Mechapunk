@@ -89,6 +89,7 @@ void CityView::BuildStaticBatches() {
             add(id, block);
         }
     }
+    buildingBlocks_.clear();
     staticBatches_.reserve(groups.size());
     for (auto& [key, group] : groups) {
         staticBatches_.push_back(

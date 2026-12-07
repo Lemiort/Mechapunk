@@ -223,19 +223,14 @@ CityView::CityView(const sim::City& city, std::uint64_t seed,
                        [&] { AddScaffold(building.floors, centerOnGround); });
             continue;
         }
-        buildingBlocks_.emplace(building.id.value, MassingBlocks(building, shape));
+        buildingBlocks_.emplace(building.id.value, KitItems(building, shape));
         // The sign hangs on the wall that reaches the street, not in the air
         // beside a setback or between twin towers.
         const float signY = SignHeightMeters(building) * kS;
 
-        // A sign high on the street side, and one per store at street level
-        // above its door.
+        // The building's neon lights the street from high on its front (the
+        // kit draws its signs); a sign per store at street level above its door.
         const float front = shape.turned ? -1.0F : 1.0F;
-        AddSignPanel(centerOnGround +
-                      vec3{0.0F, signY - (0.7F * kS),
-                           front * ((kBuildingDepth * 0.5F) + (0.075F * kS))},
-                  kBuildingWidth * 0.45F, 1.4F * kS,
-                  habitat ? kHabitatNeon : kWorkplaceNeon);
         neonSigns_.push_back(
             {.position = centerOnGround +
                          vec3{0.0F, signY,
@@ -265,15 +260,6 @@ CityView::CityView(const sim::City& city, std::uint64_t seed,
                                   .unit = units[index]->id});
         }
     }
-    for (const sim::Building& building : city_.buildings) {
-        const BuildingShape& shape = shapes_.at(building.id.value);
-        if (shape.scaffold) {
-            continue;
-        }
-        AddFacade(building, shape);
-        AddRoof(building, shape);
-    }
-
     // Corners without a building are small parks.
     DrawParks();
     BuildStaticBatches();
@@ -414,14 +400,9 @@ void CityView::AddBuilding(const sim::Building& building) {
     }
     const bool habitat = building.kind == sim::BuildingKind::Habitat;
     const BuildingShape& shape = shapes_.at(building.id.value);
-    buildingBlocks_.emplace(building.id.value, MassingBlocks(building, shape));
+    std::vector<StaticItem> kit = KitItems(building, shape);
     const float signY = SignHeightMeters(building) * kS;
     const float front = shape.turned ? -1.0F : 1.0F;
-    AddSignPanel(centerOnGround +
-                     vec3{0.0F, signY - (0.7F * kS),
-                          front * ((kBuildingDepth * 0.5F) + (0.075F * kS))},
-                 kBuildingWidth * 0.45F, 1.4F * kS,
-                 habitat ? kHabitatNeon : kWorkplaceNeon);
     neonSigns_.push_back(
         {.position = centerOnGround +
                      vec3{0.0F, signY,
@@ -450,21 +431,10 @@ void CityView::AddBuilding(const sim::Building& building) {
                               .building = building.id,
                               .unit = units[index]->id});
     }
-    AddFacade(building, shape);
-    AddRoof(building, shape);
+    // The kit's pieces, batched under the building with its signs so they
+    // hide while it is open.
+    statics_.insert(statics_.end(), kit.begin(), kit.end());
     BatchStaticsFor(building.id.value);
-    // The block itself, batched under the building so it hides while it is
-    // open, as BuildStaticBatches batches the generated ones.
-    std::vector<Transform> blockTransforms;
-    for (const StaticItem& block : buildingBlocks_.at(building.id.value)) {
-        blockTransforms.push_back(block.transform);
-    }
-    staticBatches_.push_back(
-        {.building = building.id.value,
-         .batch = MeshBatch(*assets_.cube.get(),
-                            gsl_lite::not_null{habitat ? assets_.habitat
-                                                      : assets_.workplace},
-                            blockTransforms)});
 }
 
 void CityView::RemoveBuilding(sim::EntityId building) {
@@ -485,15 +455,6 @@ void CityView::RemoveBuilding(sim::EntityId building) {
         const auto room = rooms_.Find(sign.room);
         return !room || room->building->id == building;
     });
-}
-
-void CityView::AddSignPanel(vec3 base, float width, float tall, vec3 color) {
-    statics_.push_back(
-        {.mesh = assets_.cube.get(),
-         .transform = {.position = base,
-                       .rotationDegrees = vec3(0.0F),
-                       .scale = {width, tall, 0.15F * kS}},
-         .material = assets_.palette->GetGlowing(color, color * kGlow)});
 }
 
 void CityView::IndexResidents(const WorldFrame& frame) {

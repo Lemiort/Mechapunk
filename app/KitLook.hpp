@@ -1,0 +1,66 @@
+#pragma once
+
+// How the building kit's pieces look (task S, step S2): the colour of each
+// kind of piece, the building's neon, which windows are lit at night, and
+// each piece as a draw - a box, or an ornament's mesh fitted into the
+// piece's box and turned out of its wall. Shared by the building lab and
+// the city view; lengths in meters on the lot, as the pieces.
+
+#include <array>
+#include <cstdint>
+#include <optional>
+#include <span>
+#include <vector>
+
+#include <glm/ext/vector_float3.hpp>
+
+#include "BuildingKit.hpp"
+#include "Transform.hpp"
+
+namespace mechapunk {
+
+// Light from a lit window at night, and the share of windows lit.
+inline constexpr glm::vec3 kKitWindowLight{0.55F, 0.42F, 0.25F};
+inline constexpr float kKitLitShare = 0.4F;
+
+// The colour a kind of piece is painted: brick walls, stone trim, dark steel
+// window frames, bronze ornaments, off-white air conditioners, under neon.
+[[nodiscard]] glm::vec3 PieceColor(PieceKind kind);
+// A bright colour for each kind's lines in the lab, round the colour wheel.
+[[nodiscard]] glm::vec3 KindLineColor(PieceKind kind);
+// The neon a building takes, picked by its seed.
+[[nodiscard]] glm::vec3 KitNeon(std::uint64_t seed);
+// Whether a window pane is lit, fixed per pane: a hash of the building, the
+// floor and the pane.
+[[nodiscard]] bool WindowLit(std::uint64_t seed, std::uint32_t floor, std::uint32_t index,
+                             float share = kKitLitShare);
+
+// An ornament mesh's box as it was loaded.
+struct KitMeshBounds {
+    glm::vec3 minimum{0.0F};
+    glm::vec3 maximum{1.0F};
+};
+// The ornament meshes there are: those not loaded are drawn as boxes; an
+// ornament with a lit part has an accent mesh drawn glowing over it.
+struct KitMeshes {
+    std::array<std::optional<KitMeshBounds>, kOrnaments> bounds{};
+    std::array<bool, kOrnaments> accent{};
+};
+
+// A piece as drawn: the cube (Ornament::None) or an ornament's mesh or its
+// accent, in a colour, glowing when `glow` is not black.
+struct KitDraw {
+    Ornament ornament{Ornament::None};
+    bool accent{false};
+    glm::vec3 color{0.0F};
+    glm::vec3 glow{0.0F};
+    Transform transform;  // Meters on the lot; the cube's base sits on y.
+};
+
+// The mesh fitted into the piece's box, its front turned out of the wall.
+[[nodiscard]] Transform FitOrnament(const KitMeshBounds& mesh, const KitPiece& piece);
+// Every piece of a building as draws; `seed` is its params' seed.
+[[nodiscard]] std::vector<KitDraw> LookOf(std::span<const KitPiece> pieces, std::uint64_t seed,
+                                          const KitMeshes& meshes, float litShare = kKitLitShare);
+
+}  // namespace mechapunk

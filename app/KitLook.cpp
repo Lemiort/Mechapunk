@@ -1,0 +1,118 @@
+// How the building kit's pieces look. See KitLook.hpp.
+
+#include "KitLook.hpp"
+
+#include <algorithm>
+#include <cmath>
+
+#include <glm/common.hpp>
+#include <glm/trigonometric.hpp>
+
+namespace mechapunk {
+namespace {
+
+using glm::vec3;
+
+constexpr std::array<vec3, kPieceKinds> kColors{
+    vec3{0.20F, 0.20F, 0.22F}, vec3{0.27F, 0.15F, 0.12F}, vec3{0.08F, 0.11F, 0.16F},
+    vec3{0.10F, 0.08F, 0.06F}, vec3{0.36F, 0.26F, 0.13F}, vec3{0.30F, 0.22F, 0.12F},
+    vec3{0.16F, 0.16F, 0.17F}, vec3{0.12F, 0.15F, 0.14F}, vec3{0.42F, 0.41F, 0.38F},
+    vec3{0.13F, 0.13F, 0.14F}, vec3{1.0F, 0.1F, 0.1F},    vec3{1.0F, 0.2F, 0.6F},
+    vec3{1.0F, 0.15F, 0.6F},   vec3{0.62F, 0.64F, 0.62F}, vec3{0.26F, 0.36F, 0.44F},
+    vec3{0.55F, 0.55F, 0.57F}, vec3{0.24F, 0.2F, 0.17F},  vec3{0.4F, 0.4F, 0.43F}};
+
+constexpr std::array kNeon{vec3{1.0F, 0.15F, 0.6F}, vec3{0.1F, 0.9F, 1.0F}, vec3{1.0F, 0.6F, 0.1F},
+                           vec3{0.6F, 0.25F, 1.0F}, vec3{0.3F, 1.0F, 0.4F}};
+
+// Furniture in a few dark finishes, one a piece.
+constexpr std::array kFinishes{vec3{1.0F}, vec3{1.6F, 0.7F, 0.7F}, vec3{0.6F, 1.1F, 1.2F},
+                               vec3{1.4F, 1.2F, 0.8F}, vec3{0.75F}};
+
+// Neon and lit signs shine this many times their colour, so they bloom.
+constexpr float kShine = 3.0F;
+
+}  // namespace
+
+vec3 PieceColor(PieceKind kind) {
+    return kColors.at(static_cast<std::size_t>(kind));
+}
+
+vec3 KindLineColor(PieceKind kind) {
+    const float hue = static_cast<float>(kind) / static_cast<float>(kPieceKinds) * 6.0F;
+    const auto channel = [&](float offset) {
+        const float at = std::fmod(hue + offset, 6.0F);
+        return std::clamp(std::abs(at - 3.0F) - 1.0F, 0.0F, 1.0F);
+    };
+    return (vec3{channel(0.0F), channel(4.0F), channel(2.0F)} * 0.85F) + vec3(0.15F);
+}
+
+vec3 KitNeon(std::uint64_t seed) {
+    return kNeon.at(seed % kNeon.size());
+}
+
+bool WindowLit(std::uint64_t seed, std::uint32_t floor, std::uint32_t index, float share) {
+    std::uint32_t hash = (index * 2654435761U) ^ (floor * 83492791U) ^ static_cast<std::uint32_t>(seed * 73856093U);
+    hash ^= hash >> 15U;
+    hash *= 2246822519U;
+    hash ^= hash >> 13U;
+    return static_cast<float>(hash % 1000U) < share * 1000.0F;
+}
+
+Transform FitOrnament(const KitMeshBounds& mesh, const KitPiece& piece) {
+    const vec3 size = glm::max(mesh.maximum - mesh.minimum, vec3(1e-4F));
+    const vec3 box = piece.maximum - piece.minimum;
+    const bool turned = piece.facing % 2U == 1U;
+    const vec3 scale{(turned ? box.z : box.x) / size.x, box.y / size.y, (turned ? box.x : box.z) / size.z};
+    const float angle = 90.0F * static_cast<float>(piece.facing);
+    const vec3 local{(mesh.minimum.x + mesh.maximum.x) * 0.5F * scale.x, mesh.minimum.y * scale.y,
+                     (mesh.minimum.z + mesh.maximum.z) * 0.5F * scale.z};
+    const float cosine = std::cos(glm::radians(angle));
+    const float sine = std::sin(glm::radians(angle));
+    const vec3 moved{(local.x * cosine) + (local.z * sine), local.y, (-local.x * sine) + (local.z * cosine)};
+    const vec3 bottom{(piece.minimum.x + piece.maximum.x) * 0.5F, piece.minimum.y,
+                      (piece.minimum.z + piece.maximum.z) * 0.5F};
+    return {.position = bottom - moved, .rotationDegrees = vec3{0.0F, angle, 0.0F}, .scale = scale};
+}
+
+std::vector<KitDraw> LookOf(std::span<const KitPiece> pieces, std::uint64_t seed, const KitMeshes& meshes,
+                            float litShare) {
+    std::vector<KitDraw> draws;
+    draws.reserve(pieces.size());
+    const vec3 neon = KitNeon(seed);
+    for (const KitPiece& piece : pieces) {
+        const auto ornament = static_cast<std::size_t>(piece.ornament);
+        const std::optional<KitMeshBounds>& mesh = meshes.bounds.at(ornament);
+        vec3 color = PieceColor(piece.kind);
+        vec3 glow{0.0F};
+        if (piece.kind == PieceKind::Furniture) {
+            color *= kFinishes.at(piece.index % kFinishes.size());
+        }
+        if (piece.kind == PieceKind::Neon) {
+            color = neon;
+            glow = neon * kShine;
+        } else if (piece.kind == PieceKind::Beacon || piece.kind == PieceKind::Sign) {
+            glow = color * kShine;
+        } else if ((piece.kind == PieceKind::Glass || piece.kind == PieceKind::Panorama) &&
+                   WindowLit(seed, piece.floor, piece.index, litShare)) {
+            glow = kKitWindowLight;
+        }
+        if (!mesh.has_value()) {
+            draws.push_back({.color = color,
+                             .glow = glow,
+                             .transform = {.position = vec3{(piece.minimum.x + piece.maximum.x) * 0.5F, piece.minimum.y,
+                                                            (piece.minimum.z + piece.maximum.z) * 0.5F},
+                                           .rotationDegrees = vec3(0.0F),
+                                           .scale = piece.maximum - piece.minimum}});
+            continue;
+        }
+        const Transform fitted = FitOrnament(*mesh, piece);
+        draws.push_back({.ornament = piece.ornament, .color = color, .glow = glow, .transform = fitted});
+        if (meshes.accent.at(ornament)) {
+            draws.push_back({.ornament = piece.ornament, .accent = true, .color = neon, .glow = neon * 2.0F,
+                             .transform = fitted});
+        }
+    }
+    return draws;
+}
+
+}  // namespace mechapunk

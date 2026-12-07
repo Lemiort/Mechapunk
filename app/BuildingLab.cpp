@@ -26,6 +26,7 @@
 #include <glm/trigonometric.hpp>
 
 #include "BuildingKit.hpp"
+#include "KitLook.hpp"
 #include "GameRenderer.hpp"
 #include "LabLines.hpp"
 #include "LabPanels.hpp"
@@ -50,20 +51,7 @@ constexpr double kOrbitDegreesPerPixel = 0.25;
 
 constexpr std::array kPieceNames{"slab",  "wall",  "glass",   "spandrel", "frame", "fin",   "louvre",
                                  "rail",  "parapet", "roof", "beacon",  "sign",  "neon",  "clutter", "panorama", "partition", "finish", "furniture"};
-// Neon colours a building may take, picked by its seed.
-constexpr std::array kNeon{glm::vec3{1.0F, 0.15F, 0.6F}, glm::vec3{0.1F, 0.9F, 1.0F}, glm::vec3{1.0F, 0.6F, 0.1F},
-                           glm::vec3{0.6F, 0.25F, 1.0F}, glm::vec3{0.3F, 1.0F, 0.4F}};
 constexpr float kCutHeight = 1.3F;  // Walls of the open floor are cut here.
-
-// A bright colour for each kind of block's lines, round the colour wheel.
-vec3 KindColor(PieceKind kind) {
-    const float hue = static_cast<float>(kind) / static_cast<float>(kPieceKinds) * 6.0F;
-    const auto channel = [&](float offset) {
-        const float at = std::fmod(hue + offset, 6.0F);
-        return std::clamp(std::abs(at - 3.0F) - 1.0F, 0.0F, 1.0F);
-    };
-    return vec3{channel(0.0F), channel(4.0F), channel(2.0F)} * 0.85F + vec3(0.15F);
-}
 
 class Lab {
 public:
@@ -73,15 +61,9 @@ public:
         scene_.AddDirectionalLight(DirectionalLight(0.0F, -1.0F, 0.0F, 0.0F, 0.0F, 0.0F));
         scene_.AddDirectionalLight(DirectionalLight(0.3F, -1.0F, 0.5F, 0.0F, 0.0F, 0.0F));
         scene_.AddDirectionalLight(DirectionalLight(-0.4F, -0.6F, -0.3F, 0.0F, 0.0F, 0.0F));
-        // Dark concrete and bronze: the city's art deco, under neon.
-        // Brick walls, stone trim, dark steel window frames, bronze ornaments,
-        // off-white air conditioners: the city's tenements, under neon.
-        colors_ = {vec3{0.20F, 0.20F, 0.22F}, vec3{0.27F, 0.15F, 0.12F}, vec3{0.08F, 0.11F, 0.16F},
-                   vec3{0.10F, 0.08F, 0.06F}, vec3{0.36F, 0.26F, 0.13F}, vec3{0.30F, 0.22F, 0.12F},
-                   vec3{0.16F, 0.16F, 0.17F}, vec3{0.12F, 0.15F, 0.14F}, vec3{0.42F, 0.41F, 0.38F},
-                   vec3{0.13F, 0.13F, 0.14F}, vec3{1.0F, 0.1F, 0.1F},   vec3{1.0F, 0.2F, 0.6F},
-                   vec3{1.0F, 0.15F, 0.6F}, vec3{0.62F, 0.64F, 0.62F}, vec3{0.26F, 0.36F, 0.44F},
-                   vec3{0.55F, 0.55F, 0.57F}, vec3{0.24F, 0.2F, 0.17F}, vec3{0.4F, 0.4F, 0.43F}};
+        for (std::size_t kind = 0; kind < colors_.size(); ++kind) {
+            colors_.at(kind) = PieceColor(static_cast<PieceKind>(kind));
+        }
         glfwSetWindowUserPointer(&window_, this);
         glfwSetScrollCallback(&window_, [](GLFWwindow* window, double, double y) {
             if (auto* lab = static_cast<Lab*>(glfwGetWindowUserPointer(window)); lab != nullptr) {
@@ -296,7 +278,7 @@ private:
             ImGui::TextDisabled("Each block's edges in its kind's colour; hover a block to name it.");
             if (wireframe_ || gizmos_) {
                 for (int kind = 0; kind < kPieceKinds; ++kind) {
-                    const vec3 color = KindColor(static_cast<PieceKind>(kind));
+                    const vec3 color = KindLineColor(static_cast<PieceKind>(kind));
                     ImGui::TextColored(ImVec4{color.x, color.y, color.z, 1.0F}, "%s", kPieceNames.at(static_cast<std::size_t>(kind)));
                     if (kind % 5 != 4) {
                         ImGui::SameLine();
@@ -347,7 +329,6 @@ private:
         }
         openFloor_ = std::clamp(openFloor_, 0, std::max(0, topFloor_ - 1));
         auto& palette = *renderer_.Assets().palette;
-        const vec3 windowLight{0.55F, 0.42F, 0.25F};
         if (!ornamentsLoaded_) {
             LoadOrnaments();
         }
@@ -389,18 +370,13 @@ private:
             }
             std::shared_ptr<const Material> material = palette.Get(color);
             if (piece.kind == PieceKind::Neon) {
-                const vec3 neon = neonFromSeed_ ? kNeon.at(p_.seed % kNeon.size()) : color;
+                const vec3 neon = neonFromSeed_ ? KitNeon(p_.seed) : color;
                 material = palette.GetGlowing(neon, neon * 3.0F);
             } else if (piece.kind == PieceKind::Beacon || piece.kind == PieceKind::Sign) {
                 material = palette.GetGlowing(color, color * 3.0F);
             } else if (piece.kind == PieceKind::Glass || piece.kind == PieceKind::Panorama) {
-                std::uint32_t hash = (piece.index * 2654435761U) ^ (piece.floor * 83492791U) ^
-                                     static_cast<std::uint32_t>(p_.seed * 73856093U);
-                hash ^= hash >> 15U;
-                hash *= 2246822519U;
-                hash ^= hash >> 13U;
-                if (static_cast<float>(hash % 1000U) < litShare_ * 1000.0F) {
-                    material = palette.GetGlowing(color, windowLight);
+                if (WindowLit(p_.seed, piece.floor, piece.index, litShare_)) {
+                    material = palette.GetGlowing(color, kKitWindowLight);
                 }
             }
             const Mesh* drawn = mesh != nullptr ? mesh : renderer_.Assets().cube.get();
@@ -408,7 +384,7 @@ private:
             group.mesh = drawn;
             group.material = material;
             if (const Mesh* accent = accentMeshes_.at(ornament).get(); mesh != nullptr && accent != nullptr) {
-                const vec3 neon = kNeon.at(p_.seed % kNeon.size());
+                const vec3 neon = KitNeon(p_.seed);
                 const auto glowing = palette.GetGlowing(neon, neon * 2.0F);
                 auto& lit = groups[{accent, glowing.get()}];
                 lit.mesh = accent;
@@ -462,7 +438,7 @@ private:
         edges_.clear();
         for (const KitPiece& piece : shown_) {
             boxes_.push_back({piece.minimum, piece.maximum});
-            AddBoxEdges(boxes_.back(), KindColor(piece.kind), edges_);
+            AddBoxEdges(boxes_.back(), KindLineColor(piece.kind), edges_);
         }
         batches_.clear();
         for (auto& [key, group] : groups) {
@@ -497,22 +473,13 @@ private:
         }
     }
 
-    // The mesh fitted into the piece's box, its front turned out of the wall.
+    // The mesh fitted into the piece's box (KitLook.hpp), at the game's scale.
     static Transform FitOrnament(const Mesh& mesh, const KitPiece& piece) {
         const Bounds& bounds = mesh.GetBounds();
-        const vec3 size = glm::max(bounds.max - bounds.min, vec3(1e-4F));
-        const vec3 box = piece.maximum - piece.minimum;
-        const bool turned = piece.facing % 2U == 1U;
-        const vec3 scale{(turned ? box.z : box.x) / size.x, box.y / size.y, (turned ? box.x : box.z) / size.z};
-        const float angle = 90.0F * static_cast<float>(piece.facing);
-        const vec3 local{(bounds.min.x + bounds.max.x) * 0.5F * scale.x, bounds.min.y * scale.y,
-                         (bounds.min.z + bounds.max.z) * 0.5F * scale.z};
-        const float cosine = std::cos(glm::radians(angle));
-        const float sine = std::sin(glm::radians(angle));
-        const vec3 moved{(local.x * cosine) + (local.z * sine), local.y, (-local.x * sine) + (local.z * cosine)};
-        const vec3 bottom{(piece.minimum.x + piece.maximum.x) * 0.5F, piece.minimum.y,
-                          (piece.minimum.z + piece.maximum.z) * 0.5F};
-        return {.position = (bottom - moved) * kS, .rotationDegrees = vec3{0.0F, angle, 0.0F}, .scale = scale * kS};
+        Transform fitted = mechapunk::FitOrnament({.minimum = bounds.min, .maximum = bounds.max}, piece);
+        fitted.position *= kS;
+        fitted.scale *= kS;
+        return fitted;
     }
 
     void Render() {

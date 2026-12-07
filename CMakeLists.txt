@@ -33,6 +33,7 @@ add_library(mechapunk_layout STATIC
     app/BuildingKit.cpp
     app/BuildingStyles.cpp
     app/GameKit.cpp
+    app/KitLook.cpp
     app/BuildingFeatures.cpp
     app/BuildingOrnaments.cpp
     app/BuildingWindows.cpp

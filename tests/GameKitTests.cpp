@@ -10,6 +10,7 @@
 #include "BuildingKit.hpp"
 #include "GameKit.hpp"
 #include "Interior.hpp"
+#include "KitLook.hpp"
 #include "Plates.hpp"
 #include "mechapunk/sim/BuildingForm.hpp"
 #include "mechapunk/sim/City.hpp"
@@ -109,6 +110,37 @@ TEST(GameKit, PiecesStayOnTheLotAndTheDoorAtTheLobby) {
         }
     }
     EXPECT_GT(portals, buildings / 4) << "the homes' fronts have their portals";
+}
+
+// A building costs the view a draw per mesh and material (task S, step
+// S2): no more than its materials and its ornaments' meshes, whatever its
+// style, with every ornament loaded and a lit part on every third.
+TEST(GameKit, ABuildingDrawsOncePerMaterialAndOrnament) {
+    KitMeshes meshes;
+    for (std::size_t ornament = 1; ornament < static_cast<std::size_t>(kOrnaments); ++ornament) {
+        meshes.bounds.at(ornament) = KitMeshBounds{};
+        meshes.accent.at(ornament) = ornament % 3 == 0;
+    }
+    for (const sim::Building& building : Buildings()) {
+        const KitParams params = KitOf(building);
+        const std::vector<KitPiece> pieces = GenerateBuilding(params);
+        const std::vector<KitDraw> draws = LookOf(pieces, params.seed, meshes);
+        using Look = std::tuple<float, float, float, float, float, float>;
+        std::set<std::tuple<int, bool, Look>> batches;
+        std::set<Look> materials;
+        std::set<std::pair<int, bool>> ornaments;
+        for (const KitDraw& draw : draws) {
+            const Look look{draw.color.x, draw.color.y, draw.color.z, draw.glow.x, draw.glow.y, draw.glow.z};
+            batches.insert({static_cast<int>(draw.ornament), draw.accent, look});
+            materials.insert(look);
+            if (draw.ornament != Ornament::None) {
+                ornaments.insert({static_cast<int>(draw.ornament), draw.accent});
+            }
+        }
+        EXPECT_LE(batches.size(), materials.size() + ornaments.size())
+            << RulesOf(params.style).name << " " << building.floors;
+        EXPECT_LE(batches.size(), 40U) << RulesOf(params.style).name << " " << building.floors;
+    }
 }
 
 }  // namespace
