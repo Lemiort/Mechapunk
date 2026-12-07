@@ -210,6 +210,10 @@ private:
             if (Changed(ImGui::Combo("megatower shape", &shape, "from the seed\0level\0pyramid\0ramp\0spiral\0"))) {
                 p_.towerShape = static_cast<TowerShape>(shape);
             }
+            int window = static_cast<int>(p_.homeWindow);
+            if (Changed(ImGui::Combo("cyberpunk homes' window", &window, "from the seed\0glass pods\0glass bands\0slits\0deep frames\0"))) {
+                p_.homeWindow = static_cast<HomeWindow>(window);
+            }
             int every = static_cast<int>(p_.setbackEvery);
             if (Changed(ImGui::SliderInt("setback every (floors)", &every, 1, 30))) {
                 p_.setbackEvery = static_cast<std::uint32_t>(every);

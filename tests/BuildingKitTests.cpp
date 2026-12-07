@@ -143,10 +143,16 @@ TEST(BuildingKit, OrnamentsFaceOutOfTheirWalls) {
     };
     EXPECT_EQ(with(Ornament::Portal), 1);
     EXPECT_EQ(with(Ornament::Mask), 2);
-    // Homes have sash windows under stone, and air conditioners.
-    EXPECT_GT(with(Ornament::SashOne) + with(Ornament::SashTwo) + with(Ornament::SashSix), 0);
-    EXPECT_EQ(with(Ornament::Surround), with(Ornament::SashOne) + with(Ornament::SashTwo) + with(Ornament::SashSix));
-    EXPECT_GT(with(Ornament::WindowUnit) + with(Ornament::AirCon), 0);
+    // Cyberpunk homes have no sash windows, but air conditioners on the walls.
+    EXPECT_EQ(with(Ornament::SashOne) + with(Ornament::SashTwo) + with(Ornament::SashSix), 0);
+    EXPECT_GT(with(Ornament::AirCon), 0);
+    // A dorm's homes have sash windows under stone.
+    const auto dorm = mechapunk::GenerateBuilding(mechapunk::DefaultsOf(LabStyle::Dorm));
+    const auto inDorm = [&](Ornament ornament) { return std::ranges::count(dorm, ornament, &mechapunk::KitPiece::ornament); };
+    const auto sashes = inDorm(Ornament::SashOne) + inDorm(Ornament::SashTwo) + inDorm(Ornament::SashSix);
+    EXPECT_GT(sashes, 0);
+    EXPECT_EQ(inDorm(Ornament::Surround), sashes);
+    EXPECT_GT(inDorm(Ornament::WindowUnit) + inDorm(Ornament::AirCon), 0);
     // An art deco facade has chevron friezes and relief panels.
     KitParams deco = params;
     deco.kitFromStyle = false;
@@ -268,4 +274,37 @@ TEST(BuildingKit, AMegatowerTakesItsShape) {
         const auto ramp = roofs(TowerShape::Ramp);
         EXPECT_EQ(ramp.front(), params.floors) << seed;
     }
+}
+
+TEST(BuildingKit, CyberpunkHomesWearEveryKindOfWindow) {
+    using mechapunk::HomeWindow;
+    for (const auto style : {LabStyle::Slab, LabStyle::Setback, LabStyle::Terraced}) {
+        for (int index = 1; index < mechapunk::kHomeWindows; ++index) {
+            KitParams params = mechapunk::DefaultsOf(style);
+            params.homeWindow = static_cast<HomeWindow>(index);
+            const auto pieces = mechapunk::GenerateBuilding(params);
+            EXPECT_GT(std::ranges::count(pieces, PieceKind::Glass, &mechapunk::KitPiece::kind), 20)
+                << mechapunk::RulesOf(style).name << " window " << index;
+            ExpectWhole(params, mechapunk::RulesOf(style).name);
+        }
+    }
+    // Two kinds a building: a slab's ends differ from its long faces.
+    KitParams slab = mechapunk::DefaultsOf(LabStyle::Slab);
+    slab.homeWindow = HomeWindow::Pods;
+    slab.neon = false;
+    const auto pods = mechapunk::GenerateBuilding(slab);
+    slab.homeWindow = HomeWindow::Bands;
+    const auto bands = mechapunk::GenerateBuilding(slab);
+    EXPECT_NE(pods.size(), bands.size());
+}
+
+TEST(BuildingKit, ADormHasNoBladeSigns) {
+    KitParams params = mechapunk::DefaultsOf(LabStyle::Dorm);
+    params.billboards = false;
+    const auto pieces = mechapunk::GenerateBuilding(params);
+    const float street = static_cast<float>(mechapunk::Clamped(params).lotDepth) * 0.5F;
+    EXPECT_EQ(std::ranges::count_if(pieces, [&](const auto& piece) {
+                  return piece.kind == PieceKind::Sign && piece.minimum.z > street && piece.maximum.y - piece.minimum.y > 3.0F;
+              }),
+              0);
 }

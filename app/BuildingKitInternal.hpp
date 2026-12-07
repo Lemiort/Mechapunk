@@ -318,6 +318,10 @@ private:
                 }
                 break;
             case FacadeKit::Punched:
+                if (Modern()) {
+                    ModernOpenings(WindowOf(edge), length, openings);
+                    break;
+                }
                 for (const auto& [a, b] : Bays(length)) {
                     const float width = std::min(p_.windowWidth, (b - a) - 0.4F);
                     const float middle = (a + b) * 0.5F;
@@ -367,7 +371,7 @@ private:
         // so nothing breaks the vertical lines.
         const float from = deco ? base_ : bottom;
         // Megatowers are grey concrete, not the tenements' brick.
-        const PieceKind concrete = mass.ownFacade ? PieceKind::Slab : PieceKind::Wall;
+        const PieceKind concrete = mass.ownFacade || Modern() ? PieceKind::Slab : PieceKind::Wall;
         const auto solid = [&](float s0, float s1, float y0, float y1) {
             y0 = std::max(y0, from);
             if (s1 - s0 > 1e-3F && y1 - y0 > 1e-3F) {
@@ -455,7 +459,9 @@ private:
         if (p_.ornaments && Residential()) {
             AirCons(edge, mass, openings);
             if (Hash(p_.seed, key) % 1000U < chance / 2 && length > 4.0F) {
-                const float s = 1.0F + (static_cast<float>(Hash(p_.seed, key + 1) % 100U) / 100.0F * (length - 2.0F));
+                // The cyberpunk homes' pipes run up a corner, clear of the windows.
+                const float s = Modern() ? (Hash(p_.seed, key + 1) % 2U == 0U ? 0.35F : length - 0.35F)
+                                         : 1.0F + (static_cast<float>(Hash(p_.seed, key + 1) % 100U) / 100.0F * (length - 2.0F));
                 AddAlong(edge, s - 0.1F, s + 0.1F, base_, ceiling_, out + 0.05F, out + 0.25F, PieceKind::Clutter);
             }
             return;
@@ -478,7 +484,7 @@ private:
 
     // A home's window gets a frame, a sill and a hood modelled in Forma.
     [[nodiscard]] bool Framed(FacadeKit kit, const Opening& opening) const {
-        return p_.ornaments && p_.windowFrames && Residential() && floor_ > 0 && opening.y0 > 0.3F &&
+        return p_.ornaments && p_.windowFrames && Residential() && !Modern() && floor_ > 0 && opening.y0 > 0.3F &&
                (kit == FacadeKit::Punched || kit == FacadeKit::Deco);
     }
     // Sash windows for the homes of most buildings, in openings narrow enough.
@@ -488,10 +494,19 @@ private:
         return p_.style == Dorm || p_.style == Slab || p_.style == Setback || p_.style == Terraced ||
                p_.style == Gallery || p_.style == PointTower || p_.style == TwinTowers;
     }
+    // The cyberpunk homes: concrete, and windows of their own (BuildingWindows.cpp).
+    [[nodiscard]] bool Modern() const {
+        using enum LabStyle;
+        return p_.style == Slab || p_.style == Setback || p_.style == Terraced;
+    }
 
     void Fill(const Edge& edge, const Opening& opening, float s0, float s1, FacadeKit kit) {
         if (kit == FacadeKit::Panoramic) {
             Panorama(edge, opening, s0, s1);
+            return;
+        }
+        if (kit == FacadeKit::Punched && Modern() && opening.y0 > 0.2F) {
+            ModernWindow(edge, opening, s0, s1, WindowOf(edge));
             return;
         }
         const float recess = std::min(p_.glassRecess, p_.wallThickness - 0.03F);
@@ -538,6 +553,9 @@ private:
     void Panorama(const Edge& edge, const Opening& opening, float s0, float s1);
     void WindowFrame(const Edge& edge, const Opening& opening, float s0, float s1);
     void AirCons(const Edge& edge, const Mass& mass, const std::vector<Opening>& openings);
+    [[nodiscard]] HomeWindow WindowOf(const Edge& edge) const;
+    void ModernOpenings(HomeWindow window, float length, std::vector<Opening>& openings) const;
+    void ModernWindow(const Edge& edge, const Opening& opening, float s0, float s1, HomeWindow window);
     void AddOrnament(vec3 a, vec3 b, Ornament ornament, PieceKind kind, std::uint8_t facing);
     void OrnamentAlong(const Edge& edge, float s0, float s1, float y0, float y1, float d0, float d1, Ornament ornament,
                        PieceKind kind);

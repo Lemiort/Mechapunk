@@ -105,6 +105,19 @@ struct StyleRules {
 // rising round the ring, each body a few floors above the one before.
 enum class TowerShape : std::uint8_t { FromSeed, Level, Pyramid, Ramp, Spiral };
 
+// The windows of the cyberpunk homes (apartment slab, setback block,
+// terraced), in place of the tenements' sash windows. Each building wears
+// two: the slab one on its long faces and the other on its ends; a setback
+// or terraced block changes from one to the other tier by tier.
+enum class HomeWindow : std::uint8_t {
+    FromSeed,
+    Pods,     // glass boxes standing out of the wall, a steel hood over each
+    Bands,    // a band of dark glass along each floor, a sunshade over it, a lit line under it
+    Slits,    // two tall narrow slots deep in the concrete in each bay
+    Portals,  // a square window in a deep concrete frame, some behind a shutter
+};
+inline constexpr int kHomeWindows = 5;
+
 struct KitParams {
     LabStyle style{LabStyle::Dorm};
     int lotWidth{24};  // Tiles along the street.
@@ -116,6 +129,7 @@ struct KitParams {
     std::uint32_t podiumFloors{3};
     float towerShare{0.5F};       // A tower's side as a share of the lot's.
     TowerShape towerShape{TowerShape::FromSeed};
+    HomeWindow homeWindow{HomeWindow::FromSeed};  // The cyberpunk homes' first window.
     std::uint32_t setbackEvery{5};
     int setbackStep{3};           // Meters a setback or terrace steps in.
     int wingWidth{14};

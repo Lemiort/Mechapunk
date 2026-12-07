@@ -136,7 +136,8 @@ void Builder::CityMarks(const Mass* highest) {
             Add({x1 - 0.06F, y, z0}, {x1 + 0.06F, y + 0.1F, z1}, PieceKind::Neon);
         }
     }
-    if (p_.bladeSigns && !industry) {
+    // The dorm keeps its windows clear of signs.
+    if (p_.bladeSigns && !industry && p_.style != LabStyle::Dorm) {
         for (const Mass& mass : masses_) {
             if (mass.kind != MassKind::Block || mass.z1 != p_.lotDepth || mass.endFloor < 3 || mass.firstFloor > 0) {
                 continue;

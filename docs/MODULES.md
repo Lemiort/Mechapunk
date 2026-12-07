@@ -75,6 +75,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | building-kit | 13k | `BuildingKit.hpp`, `BuildingKitInternal.hpp`, `BuildingKit.cpp`, `BuildingStyles.cpp`, `BuildingKitTests.cpp` |
 | building-features | 13k | `BuildingKit.hpp`, `BuildingKitInternal.hpp`, `BuildingFeatures.cpp` |
 | building-ornaments | 12k | `BuildingKit.hpp`, `BuildingKitInternal.hpp`, `BuildingOrnaments.cpp` (meshes: `assets/forma/*.forma`) |
+| building-windows | 10k | `BuildingKit.hpp`, `BuildingKitInternal.hpp`, `BuildingWindows.cpp` |
 | building-lab | 10k | `BuildingKit.hpp`, `BuildingLab.cpp`, `GameRenderer.hpp`, `OrbitCamera.hpp` |
 | floor-shell | 13k | `Interior.hpp`, `InteriorKit.hpp`, `Plates.hpp`, `BuildingForm.hpp`, `InteriorShell.cpp`, `Interior.cpp`, `LayoutStyleTests.cpp` |
 | rendering | 15k | `GameRenderer.hpp`, `GameRenderer.cpp`, `Props.hpp`, `Props.cpp`, `FigureTests.cpp`, `Rain.hpp`, `Rain.cpp`, `OrbitCamera.hpp` |
@@ -181,6 +182,7 @@ anonymous namespace. `docs/MODULES.md` says which files to open for a task.
 | `BuildingKitInternal.hpp` | The lab's builder: a style's masses cut into floors on the lot's 1 m tiles, each floor built from elemental pieces (slabs, art deco piers and dark panels, sills, lintels, recessed glass, mullions, fins, decks, parapets, bolted-on AC units and pipes) along its tiles' outline |
 | `BuildingKit.cpp` | `GenerateBuilding`: runs the builder |
 | `BuildingOrnaments.cpp` | Where the ornaments go (portal, sunburst, robot masks, chevron friezes, spire, vents), homes' framed windows (sash windows under stone lintels with bars low down; casements, steel panes, French doors, shutters) and air conditioners in windows and on walls at random, box fans, offices' panoramic glass; the meshes are modelled in Forma, `assets/forma/<name>.forma` exported to `assets/models/deco/<name>.obj`, and the lab fits each into its piece's box |
+| `BuildingWindows.cpp` | The cyberpunk homes' windows (apartment slab, setback block, terraced; `HomeWindow`): glass pods, bands of glass with a sunshade and a lit line, slits deep in the concrete, square windows in deep concrete frames with shutters; two a building, by face or by tier |
 | `BuildingFeatures.cpp` | Roof gear, signs, canopies, porticos, helipads; neon roof lines, blade signs, billboards, dishes and antennas (`CityMarks`); the docks, sawtooth roofs and chimneys of the industrial styles |
 | `BuildingStyles.cpp` | The lab's 18 styles (`RulesOf`: lot sizes, floors, facade), their defaults, and `MassingOf`: what each architect puts on the lot (block, tower on a podium, wings, lobby, hall), and the art deco ziggurat steps at the top of each block; megatowers (`MegaTower`): one mass of bodies welded round a machine core, sharing one rhythm of tiers and louvred waists, each body's height set by where it stands and the tower's shape (`Ranks`: level, pyramid, ramp, spiral) |
 | `BuildingLab.cpp` | `mechapunk-buildings`: one building of the kit on its lot, the tile grid and the street, every parameter in the UI, day/night, cutaway at any floor |

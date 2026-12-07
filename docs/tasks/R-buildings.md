@@ -234,6 +234,20 @@ open floor's slab by its plate, nothing above. City view draws no interiors.
   `BuildingStyles.cpp` gives each cell its steps under the tallest.
   Open: interiors for lots other than the game's 26 x 22 (the cutaway shows
   the open floor cut at 1.3 m, without rooms), and the game's city on lots.
+- The user, 2026-12-07: no vertical lit sign across the dorm's windows
+  (the dorm has no blade signs now; other styles keep them). The apartment
+  slab, setback block and terraced became cyberpunk homes: grey concrete,
+  no sash windows and no ziggurat top, and four windows of their own
+  (`HomeWindow`, `BuildingWindows.cpp`; lab combo "cyberpunk homes'
+  window"): glass pods 0.75 m out of the wall under a steel hood; bands of
+  dark glass along each floor with a sunshade blade over them and a neon
+  line under them; two narrow slits deep in each bay; square windows in
+  0.5 m concrete frames, one in five behind a steel shutter half down. Each
+  building wears two, by a rule: a slab the first on its long faces and the
+  second on its ends; setback and terraced tiers alternate. Pipes run up the
+  corners and AC units hang under the windows, never inside them. The dorm
+  keeps the New York sash windows. Seen only in Forma renders of the
+  pieces, not in the lab.
 - Exteriors as elemental blocks, not boxes with windows stuck on them:
   slabs, piers, sills and lintels, recessed opaque glass with mullions,
   fins, parapets. Tried out first in the building lab

@@ -463,7 +463,7 @@ void Builder::AirCons(const Edge& edge, const Mass& mass, const std::vector<Open
         float middle = ((opening.s0 + opening.s1) * 0.5F) + (shift * std::max(0.0F, wide - width));
         float top = slabTop_ + opening.y0 - 0.25F;
         float d0 = out;
-        switch ((roll >> 8U) % 10U) {
+        switch (Modern() ? 0U : (roll >> 8U) % 10U) {
             case 6:
             case 7:
                 // In the window: a smaller unit standing out of its bottom.
