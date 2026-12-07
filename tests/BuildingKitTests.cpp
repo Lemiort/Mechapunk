@@ -6,6 +6,8 @@
 
 #include <algorithm>
 #include <cstdint>
+#include <cstdlib>
+#include <vector>
 
 #include "BuildingKit.hpp"
 
@@ -198,6 +200,32 @@ TEST(BuildingKit, AMegatowerIsBodiesWeldedTogether) {
                 for (int z = mass.z0 + 3; z < mass.z1 - 3; ++z) {
                     EXPECT_TRUE(covered(x, z, mass.firstFloor - 1)) << seed;
                 }
+            }
+        }
+    }
+    // Bodies are mirrored left to right: each tier has its twin across the
+    // tower's middle, on the same floors with the same facade.
+    for (std::uint32_t seed = 1; seed <= 20; ++seed) {
+        for (const LabStyle style : {LabStyle::Skyscraper, LabStyle::PointTower, LabStyle::TwinTowers}) {
+            KitParams seeded = mechapunk::Clamped(mechapunk::DefaultsOf(style));
+            seeded.seed = seed;
+            std::vector<mechapunk::Mass> tiers;
+            for (const auto& mass : mechapunk::MassingOf(seeded)) {
+                if (mass.ownFacade) {
+                    tiers.push_back(mass);
+                }
+            }
+            ASSERT_FALSE(tiers.empty());
+            const int left = std::ranges::min(tiers, {}, &mechapunk::Mass::x0).x0;
+            const int right = std::ranges::max(tiers, {}, &mechapunk::Mass::x1).x1;
+            for (const auto& mass : tiers) {
+                const bool twin = std::ranges::any_of(tiers, [&](const auto& other) {
+                    return std::abs((other.x1 - right) + (mass.x0 - left)) <= 1 &&
+                           std::abs((other.x0 - left) + (mass.x1 - right)) <= 1 && other.z0 == mass.z0 &&
+                           other.z1 == mass.z1 && other.firstFloor == mass.firstFloor &&
+                           other.endFloor == mass.endFloor && other.facade == mass.facade;
+                });
+                EXPECT_TRUE(twin) << seed << " " << mechapunk::RulesOf(style).name;
             }
         }
     }

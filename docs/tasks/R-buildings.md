@@ -215,6 +215,15 @@ open floor's slab by its plate, nothing above. City view draws no interiors.
   faces moving 1 m at most from tier to tier; with 3 x 3 the middle cell
   is a machine core a floor above the rest. Shafts and the twin towers'
   bridge are gone; "twin towers" is now "tower cluster" in the lab.
+- The user, 2026-12-07: bodies' heights must follow a rule (symmetrical or
+  equal), not chance. All bodies now share one rhythm of tiers and waists
+  (the waists line up round the building); a body's height comes from
+  where it stands: the middle row or column of a 3-wide grid is tallest,
+  each step out ends a whole tier lower (3 x 3 corners two tiers); a
+  2 x 2 grid is level or, by the seed, its street row a tier lower. Grid
+  cuts are mirrored about the middle, and bodies standing alike share
+  facades and offsets, so every tower is mirrored left to right (a test
+  checks 20 seeds of three styles).
   Open: interiors for lots other than the game's 26 x 22 (the cutaway shows
   the open floor cut at 1.3 m, without rooms), and the game's city on lots.
 - Exteriors as elemental blocks, not boxes with windows stuck on them:

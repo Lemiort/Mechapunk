@@ -112,28 +112,26 @@ struct TowerSite {
     std::uint32_t end;
 };
 
-// Splits `length` into `parts` lengths of at least 8 m, each 80-120 % of
-// an even share.
+// Splits `length` into 2 halves or 3 parts mirrored about the middle:
+// two sides of 28-37 % each (at least 8 m) round a middle part.
 std::vector<int> Split(int length, int parts, const KitParams& p, std::uint32_t salt) {
-    std::vector<int> cuts{0};
-    for (int part = 1; part < parts; ++part) {
-        const int even = (length * part) / parts;
-        const int wobble = static_cast<int>(Pick(p.seed, salt + static_cast<std::uint32_t>(part)) % 5U) - 2;
-        cuts.push_back(std::clamp(even + ((wobble * length) / (parts * 10)), cuts.back() + 8, length - 8));
+    if (parts == 2) {
+        return {0, length / 2, length};
     }
-    cuts.push_back(length);
-    return cuts;
+    const int side = std::clamp((length * static_cast<int>(28U + (Pick(p.seed, salt) % 10U))) / 100, 8, (length - 8) / 2);
+    return {0, side, length - side, length};
 }
 
-// A megatower: one mass made of several bodies welded together round an
-// inner core, so it reads as a cluster of towers that is one building.
-// The footprint is cut into a grid (2 or 3 a side); with 3 x 3 the middle
-// cell is a machine core standing a floor above the rest. Every other cell
-// is a body of its own: tiers of 8 to 14 floors with a 2-floor machine
-// waist of louvres between them, set 2 m in; its outer faces stand up to
-// 1 m out or in (changing by 1 m at most from tier to tier), so the joints
-// between bodies show; its own height, up to six floors under the top; and
-// a facade of its own on each tier.
+// A megatower: one mass made of several bodies welded together, so it
+// reads as a cluster of towers that is one building. The footprint is cut
+// into a grid (2 or 3 a side, mirrored about the middle), each cell a body.
+// All bodies share one rhythm: tiers of 8 to 14 floors with 2-floor
+// louvred waists between them at the same floors, set 2 m in on outer
+// faces. A body's height follows where it stands, not chance: the middle
+// row or column of a 3-wide grid is tallest, each step out from it ends a
+// whole tier lower (a 3 x 3 grid's corners two tiers); a 2 x 2 grid is
+// level, or by the seed its street row a tier lower. Bodies standing alike
+// (same level, mirrored) share facades and their outer faces' 1 m moves.
 void MegaTower(const KitParams& p, Massing& m, const TowerSite& site, bool offices, std::uint32_t salt) {
     if (site.end <= site.first + 4U) {
         m.Centred(site.cx, site.cz, site.width, site.depth, site.first, site.end);
@@ -148,48 +146,55 @@ void MegaTower(const KitParams& p, Massing& m, const TowerSite& site, bool offic
     const std::array<FacadeKit, 3> kits =
         offices ? std::array{FacadeKit::Panoramic, FacadeKit::Ribbon, FacadeKit::Grid}
                 : std::array{FacadeKit::Ribbon, FacadeKit::Grid, FacadeKit::Ribbon};
-    const bool core = columns == 3 && rows == 3;
+    // The shared rhythm: solid tiers, a waist after each but the last.
+    struct Tier {
+        std::uint32_t first, end;
+    };
+    std::vector<Tier> tiers;
+    for (std::uint32_t floor = site.first; floor < site.end;) {
+        std::uint32_t height = 8U + (Pick(p.seed, salt + 20U + static_cast<std::uint32_t>(tiers.size())) % 7U);
+        if (site.end - floor < height + 8U) {
+            height = site.end - floor;
+        }
+        tiers.push_back({.first = floor, .end = floor + height});
+        floor += height + (floor + height < site.end ? 2U : 0U);
+    }
+    const bool streetStep = columns == 2 && rows == 2 && tiers.size() >= 2 && Pick(p.seed, salt + 30U) % 2U == 0U;
     for (int row = 0; row < rows; ++row) {
         for (int column = 0; column < columns; ++column) {
             const int cx0 = x0 + xs.at(static_cast<std::size_t>(column));
             const int cx1 = x0 + xs.at(static_cast<std::size_t>(column) + 1U);
             const int cz0 = z0 + zs.at(static_cast<std::size_t>(row));
             const int cz1 = z0 + zs.at(static_cast<std::size_t>(row) + 1U);
-            const auto body = static_cast<std::uint32_t>((row * columns) + column);
-            if (core && row == 1 && column == 1) {
-                m.AddFacade(cx0, cx1, cz0, cz1, site.first, site.end + 1U, FacadeKit::Louvres);
-                continue;
-            }
-            // Which faces are outside: only those move and step in.
             const bool west = column == 0;
             const bool east = column == columns - 1;
             const bool back = row == 0;
             const bool front = row == rows - 1;
-            const std::uint32_t top = site.end - (Pick(p.seed, salt + 50U + body) % 7U);
+            // Steps down from the tallest, by where the body stands.
+            const bool outX = columns == 3 && column != 1;
+            const bool outZ = rows == 3 && row != 1;
+            std::size_t drop = (outX ? 1U : 0U) + (outZ ? 1U : 0U) + (streetStep && front ? 1U : 0U);
+            drop = std::min(drop, tiers.size() - 1U);
+            // Bodies standing alike roll alike: the level and which way out.
+            const std::uint32_t kind = (static_cast<std::uint32_t>(drop) * 4U) + (outX ? 1U : 0U) + (outZ ? 2U : 0U);
+            const std::size_t count = tiers.size() - drop;
             int offset = 0;
             FacadeKit last = FacadeKit::Blank;
-            std::uint32_t floor = site.first;
-            for (std::uint32_t tier = 0; floor < top; ++tier) {
-                const std::uint32_t roll = Pick(p.seed, salt + 100U + (body * 37U) + tier);
-                std::uint32_t height = 8U + (roll % 7U);
-                if (top - floor < height + 6U) {
-                    height = top - floor;
-                }
-                offset = std::clamp(offset + static_cast<int>((roll >> 8U) % 3U) - 1, -1, 1);
+            for (std::size_t tier = 0; tier < count; ++tier) {
+                const std::uint32_t roll = Pick(p.seed, salt + 100U + (kind * 37U) + static_cast<std::uint32_t>(tier));
+                offset = std::clamp(offset + static_cast<int>(roll % 3U) - 1, -1, 1);
                 const auto out = [&](bool outside) { return outside ? offset : 0; };
-                FacadeKit kit = kits.at((roll >> 12U) % 3U);
+                FacadeKit kit = kits.at((roll >> 4U) % 3U);
                 if (kit == last) {
-                    kit = kits.at(((roll >> 12U) + 1U) % 3U);
+                    kit = kits.at(((roll >> 4U) + 1U) % 3U);
                 }
                 last = kit;
-                m.AddFacade(cx0 - out(west), cx1 + out(east), cz0 - out(back), cz1 + out(front), floor,
-                            floor + height, kit);
-                floor += height;
-                if (top - floor >= 8U) {
+                const Tier& t = tiers.at(tier);
+                m.AddFacade(cx0 - out(west), cx1 + out(east), cz0 - out(back), cz1 + out(front), t.first, t.end, kit);
+                if (tier + 1U < count) {
                     const auto in = [](bool outside) { return outside ? 2 : 0; };
-                    m.AddFacade(cx0 + in(west), cx1 - in(east), cz0 + in(back), cz1 - in(front), floor, floor + 2U,
-                                FacadeKit::Louvres);
-                    floor += 2U;
+                    m.AddFacade(cx0 + in(west), cx1 - in(east), cz0 + in(back), cz1 - in(front), t.end,
+                                tiers.at(tier + 1U).first, FacadeKit::Louvres);
                 }
             }
         }
