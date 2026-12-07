@@ -49,6 +49,12 @@ constexpr std::array<StyleRules, kLabStyles> kRules{{
      .minFloors = 4, .maxFloors = 12, .kit = FacadeKit::Grid},
     {.name = "parking garage", .minWidth = 30, .maxWidth = 60, .minDepth = 30, .maxDepth = 60,
      .minFloors = 2, .maxFloors = 8, .kit = FacadeKit::Blank},
+    {.name = "warehouse", .minWidth = 40, .maxWidth = 120, .minDepth = 40, .maxDepth = 90,
+     .minFloors = 2, .maxFloors = 3, .kit = FacadeKit::Ribbon},
+    {.name = "factory", .minWidth = 40, .maxWidth = 100, .minDepth = 40, .maxDepth = 80,
+     .minFloors = 2, .maxFloors = 4, .kit = FacadeKit::Ribbon},
+    {.name = "power plant", .minWidth = 60, .maxWidth = 120, .minDepth = 50, .maxDepth = 100,
+     .minFloors = 3, .maxFloors = 5, .kit = FacadeKit::Grid},
 }};
 
 class Massing {
@@ -78,6 +84,9 @@ private:
     int depth_;
     std::vector<Mass>& masses_;
 };
+
+// The truck yard in front of a warehouse, in meters.
+constexpr int kYard = 18;
 
 int Share(int side, float share) {
     return std::max(8, static_cast<int>(std::lround(static_cast<float>(side) * share)));
@@ -129,6 +138,9 @@ KitParams DefaultsOf(LabStyle style) {
         case PoliceStation: params.windowWidth = 0.6F; params.sill = 1.3F; break;
         case Hospital: params.windowWidth = 2.2F; params.wingWidth = 16; break;
         case ParkingGarage: params.floorHeight = 3.0F; break;
+        case Warehouse:
+        case Factory: params.floorHeight = 4.5F; params.windowWidth = 2.4F; break;
+        case Plant: params.floorHeight = 5.0F; params.windowWidth = 2.0F; break;
         case Gallery: params.windowWidth = 1.2F; break;
         default: break;
     }
@@ -260,6 +272,22 @@ std::vector<Mass> MassingOf(const KitParams& raw) {
         }
         case ParkingGarage:
             m.Add(0, w, 0, d, 0, f, MassKind::Open);
+            break;
+        case Warehouse:
+            // A yard on the street for the trucks; the office in its corner
+            // against the shed.
+            m.Add(0, 16, d - kYard, d - kYard + 9, 0, 2);
+            m.Add(0, w, 0, d - kYard, 0, f, MassKind::Hall);
+            break;
+        case Factory:
+            m.Add(0, std::max(16, (w * 2) / 5), d - 10, d, 0, std::min(f + 1, 4U));
+            m.Add(0, w, 0, d - 10, 0, f, MassKind::Hall);
+            break;
+        case Plant:
+            // The control block on the street, the turbine hall behind it on
+            // the west; tanks, stacks and pipe racks fill the east (the kit).
+            m.Add(0, std::max(18, w / 3), d - 14, d, 0, 3);
+            m.Add(0, w / 2, 4, d - 20, 0, f, MassKind::Hall);
             break;
     }
     return masses;

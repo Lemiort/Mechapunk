@@ -40,8 +40,11 @@ enum class LabStyle : std::uint8_t {
     PoliceStation,  // one fixed size: narrow windows, a mast
     Hospital,       // wings round a central bar, a helipad on top
     ParkingGarage,  // open decks
+    Warehouse,      // a tall shed behind a yard, loading docks, a small office
+    Factory,        // a production hall with a sawtooth roof, offices, a chimney
+    Plant,          // a power plant: turbine hall, control block, stacks, tanks, pipe racks
 };
-inline constexpr int kLabStyles = 17;
+inline constexpr int kLabStyles = 20;
 
 // How the walls of a block are opened.
 enum class FacadeKit : std::uint8_t {

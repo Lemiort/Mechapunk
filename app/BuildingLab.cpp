@@ -308,28 +308,39 @@ private:
                                     .rotationDegrees = vec3(0.0F),
                                     .scale = (piece.maximum - piece.minimum) * kS});
         }
-        // The lot's tiles: a line every meter, darker every five.
+        // The tile grid round the lot (a line every meter, a stronger one
+        // every five), and the lot's edge in a bright line.
         const auto w = static_cast<float>(p_.lotWidth);
         const auto d = static_cast<float>(p_.lotDepth);
+        const auto line = [&](vec3 centre, vec3 size, vec3 color) {
+            const auto material = palette.GetGlowing(color, color * 0.6F);
+            auto& group = groups[material.get()];
+            group.first = material;
+            group.second.push_back({.position = centre * kS, .rotationDegrees = vec3(0.0F), .scale = size * kS});
+        };
         if (showGrid_) {
-            for (int line = 0; line <= p_.lotWidth; ++line) {
-                const vec3 color = line % 5 == 0 ? vec3{0.35F, 0.5F, 0.55F} : vec3{0.16F, 0.2F, 0.22F};
-                const auto material = palette.Get(color);
-                auto& group = groups[material.get()];
-                group.first = material;
-                const float x = static_cast<float>(line) - (w * 0.5F);
-                group.second.push_back({.position = vec3{x, 0.0F, 0.0F} * kS, .rotationDegrees = vec3(0.0F),
-                                        .scale = vec3{0.05F, 0.01F, d} * kS});
+            constexpr int kMargin = 20;
+            const float x0 = -(w * 0.5F) - kMargin;
+            const float z0 = -(d * 0.5F) - kMargin;
+            const float spanX = w + (2.0F * kMargin);
+            const float spanZ = d + (2.0F * kMargin);
+            for (int index = 0; index <= p_.lotWidth + (2 * kMargin); ++index) {
+                const bool major = (index - kMargin) % 5 == 0;
+                line({x0 + static_cast<float>(index), 0.03F, z0 + (spanZ * 0.5F)},
+                     {major ? 0.35F : 0.15F, 0.03F, spanZ},
+                     major ? vec3{0.2F, 0.32F, 0.36F} : vec3{0.09F, 0.12F, 0.14F});
             }
-            for (int line = 0; line <= p_.lotDepth; ++line) {
-                const vec3 color = line % 5 == 0 ? vec3{0.35F, 0.5F, 0.55F} : vec3{0.16F, 0.2F, 0.22F};
-                const auto material = palette.Get(color);
-                auto& group = groups[material.get()];
-                group.first = material;
-                const float z = static_cast<float>(line) - (d * 0.5F);
-                group.second.push_back({.position = vec3{0.0F, 0.0F, z} * kS, .rotationDegrees = vec3(0.0F),
-                                        .scale = vec3{w, 0.01F, 0.05F} * kS});
+            for (int index = 0; index <= p_.lotDepth + (2 * kMargin); ++index) {
+                const bool major = (index - kMargin) % 5 == 0;
+                line({x0 + (spanX * 0.5F), 0.03F, z0 + static_cast<float>(index)},
+                     {spanX, 0.03F, major ? 0.35F : 0.15F},
+                     major ? vec3{0.2F, 0.32F, 0.36F} : vec3{0.09F, 0.12F, 0.14F});
             }
+            const vec3 edge{0.1F, 0.9F, 1.0F};
+            line({0.0F, 0.05F, -(d * 0.5F)}, {w + 0.4F, 0.05F, 0.4F}, edge);
+            line({0.0F, 0.05F, d * 0.5F}, {w + 0.4F, 0.05F, 0.4F}, edge);
+            line({-(w * 0.5F), 0.05F, 0.0F}, {0.4F, 0.05F, d + 0.4F}, edge);
+            line({w * 0.5F, 0.05F, 0.0F}, {0.4F, 0.05F, d + 0.4F}, edge);
         }
         batches_.clear();
         for (auto& [key, group] : groups) {
