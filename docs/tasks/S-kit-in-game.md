@@ -165,24 +165,16 @@ station); simple blocks such as dorms take any size from their least; the
 architect decides the layout (a luxury tower in the middle of a podium
 that fills the lot). The lab's `StyleRules` hold the ranges.
 
-**Outline (to be cut into steps, each with a dry run):**
-- **S3. The architect in the sim:** the planning half of the kit (masses,
-  `PlanInterior`, `PlanWorkInterior`, units and room rectangles) moves to
-  the sim library with plain structs instead of glm; pieces and furniture
-  stay in the app. A pure move: the lab looks the same.
-- **S4. Lots:** buildings on lots of varied size on the 1 m grid, each style
-  within its lot rules; plots can be joined for big styles. Save change.
-- **S5. Rooms from units:** a building's homes, dorm beds, shops and
-  workspaces come from the architect's units floor by floor; the home mix
-  from the housing market; the plates (`BuildingForm`, `HomesOn`) go.
-  Save change; the 40 day run at 10000 robots.
-- **S6. The inside view is the lab's cutaway:** walls, doors, stairs,
-  railings and furniture of the open floor, cut at sill height; robots
-  stand at the units' furniture and walk the plan's corridors, stairs and
-  lifts; the old `Interior*.cpp` and `Plates` go. Rooms (units) stay
-  pickable as now; architecture is not.
-- **S7. Demolition and redevelopment:** demolition as a project with a
-  price and nights; the owner's rule above; tenants and workers moved out;
-  a taller building raised in its place. Save change; the 40 day run.
-- **S8. New venue styles in the game:** mall, mini-market, cinema, theater,
-  police station, hospital, warehouse, factory, with the lab's interiors.
+**Steps:** cut on 2026-12-07 into their own files, in this order (each
+file's steps name what they depend on):
+- `docs/tasks/S3-architect-in-sim.md`: S3a split the plan from the pieces,
+  S3b move it into the sim.
+- `docs/tasks/S4-lots-and-rooms.md`: S4a lots, S5a dorm style, S5b homes
+  and stores from the plan, S5c workspaces from the plan.
+- `docs/tasks/S6-inside-view.md`: S6a cutaway, S6b robots at the
+  furniture, S6c ways, S6d old floor plans go.
+- `docs/tasks/S7-redevelopment.md`: S7a demolition, S7b moving out, S7c the
+  owner's rule.
+- **S8. New venue styles in the game** (mall, mini-market, cinema, theater,
+  police station, hospital, warehouse, factory, with the lab's interiors):
+  not cut yet; re-plan after S7, since big styles need joined plots.
