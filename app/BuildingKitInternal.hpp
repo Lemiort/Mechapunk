@@ -296,6 +296,7 @@ private:
         switch (kit) {
             case FacadeKit::Curtain:
             case FacadeKit::Fins:
+            case FacadeKit::Panoramic:
                 openings.push_back({0.0F, length, 0.0F, clear, true});
                 break;
             case FacadeKit::Ribbon:
@@ -339,7 +340,7 @@ private:
         const bool inside = HallInside(edge.mass, floor_);
         const float bottom = inside ? base_ : slabTop_;
         const FacadeKit kit = KitOf(mass);
-        const bool curtain = kit == FacadeKit::Curtain || kit == FacadeKit::Fins;
+        const bool curtain = kit == FacadeKit::Curtain || kit == FacadeKit::Fins || kit == FacadeKit::Panoramic;
         if (mass.kind == MassKind::Open) {
             // A parking deck: the slab edge and a parapet with a rail, open above.
             AddAlong(edge, 0.0F, length, base_, slabTop_, 0.0F, p_.slabProjection, PieceKind::Slab);
@@ -379,10 +380,13 @@ private:
         Clutter(edge, mass, length, openings);
         if (deco && p_.ornaments && floor_ > 0) {
             // A relief panel under every window.
+            // (under the sill when the window is framed).
             for (const Opening& opening : openings) {
-                if (opening.y0 > 0.6F) {
+                const float sill = Framed(kit, opening) ? 0.12F * (opening.y1 - opening.y0) / 1.6F : 0.0F;
+                if (opening.y0 - sill > 0.6F) {
                     OrnamentAlong(edge, opening.s0 + 0.05F, opening.s1 - 0.05F, slabTop_ + 0.08F,
-                                  slabTop_ + opening.y0 - 0.06F, -0.06F, 0.06F, Ornament::Relief, PieceKind::Frame);
+                                  slabTop_ + opening.y0 - sill - 0.06F, -0.06F, 0.06F, Ornament::Relief,
+                                  PieceKind::Frame);
                 }
             }
         }
@@ -393,7 +397,7 @@ private:
             solid(cursor, s0, bottom, top);
             solid(s0, s1, bottom, slabTop_ + opening.y0);
             solid(s0, s1, slabTop_ + opening.y1, top);
-            Fill(edge, opening, s0, s1);
+            Fill(edge, opening, s0, s1, kit);
             cursor = std::max(cursor, s1);
         }
         solid(cursor, length, bottom, top);
@@ -428,6 +432,17 @@ private:
                                                     (edge.out > 0.0F ? 11 : 0));
         const auto chance = static_cast<std::uint32_t>(p_.clutter * 1000.0F);
         const float out = KitOf(mass) == FacadeKit::Deco ? p_.pierDepth : 0.0F;
+        if (KitOf(mass) == FacadeKit::Panoramic) {
+            return;  // Offices keep their glass clear.
+        }
+        if (p_.ornaments && Residential()) {
+            AirCons(edge, mass, openings);
+            if (Hash(p_.seed, key) % 1000U < chance / 2 && length > 4.0F) {
+                const float s = 1.0F + (static_cast<float>(Hash(p_.seed, key + 1) % 100U) / 100.0F * (length - 2.0F));
+                AddAlong(edge, s - 0.1F, s + 0.1F, base_, ceiling_, out + 0.05F, out + 0.25F, PieceKind::Clutter);
+            }
+            return;
+        }
         if (Hash(p_.seed, key) % 1000U < chance / 2 && length > 4.0F) {
             const float s = 1.0F + (static_cast<float>(Hash(p_.seed, key + 1) % 100U) / 100.0F * (length - 2.0F));
             AddAlong(edge, s - 0.1F, s + 0.1F, base_, ceiling_, out + 0.05F, out + 0.25F, PieceKind::Clutter);
@@ -444,7 +459,22 @@ private:
         }
     }
 
-    void Fill(const Edge& edge, const Opening& opening, float s0, float s1) {
+    // A home's window gets a frame, a sill and a hood modelled in Forma.
+    [[nodiscard]] bool Framed(FacadeKit kit, const Opening& opening) const {
+        return p_.ornaments && p_.windowFrames && Residential() && floor_ > 0 && opening.y0 > 0.3F &&
+               (kit == FacadeKit::Punched || kit == FacadeKit::Deco);
+    }
+    [[nodiscard]] bool Residential() const {
+        using enum LabStyle;
+        return p_.style == Dorm || p_.style == Slab || p_.style == Setback || p_.style == Terraced ||
+               p_.style == Gallery || p_.style == PointTower || p_.style == TwinTowers;
+    }
+
+    void Fill(const Edge& edge, const Opening& opening, float s0, float s1, FacadeKit kit) {
+        if (kit == FacadeKit::Panoramic) {
+            Panorama(edge, opening, s0, s1);
+            return;
+        }
         const float recess = std::min(p_.glassRecess, p_.wallThickness - 0.03F);
         const float y0 = slabTop_ + opening.y0;
         const float y1 = slabTop_ + opening.y1;
@@ -459,6 +489,10 @@ private:
         const float frame = p_.frameWidth * 0.5F;
         for (std::size_t index = 1; index < cuts.size(); ++index) {
             AddAlong(edge, cuts[index - 1], cuts[index], y0, y1, -recess - 0.03F, -recess, PieceKind::Glass);
+        }
+        if (Framed(kit, opening)) {
+            WindowFrame(edge, opening, s0, s1);
+            return;
         }
         for (std::size_t index = 1; index + 1 < cuts.size(); ++index) {
             AddAlong(edge, cuts[index] - frame, cuts[index] + frame, y0, y1, -recess - 0.05F, -recess + 0.05F,
@@ -479,14 +513,15 @@ private:
     void Ornaments(const Mass* highest);
     void Entrance();
     void Parapets(const Mass& mass);
-    void Finials(const Mass& mass);
-    void Crowns(const Mass& mass, const Mass* highest);
+    void Spire(const Mass& mass);
+    void Panorama(const Edge& edge, const Opening& opening, float s0, float s1);
+    void WindowFrame(const Edge& edge, const Opening& opening, float s0, float s1);
+    void AirCons(const Edge& edge, const Mass& mass, const std::vector<Opening>& openings);
     void AddOrnament(vec3 a, vec3 b, Ornament ornament, PieceKind kind, std::uint8_t facing);
     void OrnamentAlong(const Edge& edge, float s0, float s1, float y0, float y1, float d0, float d1, Ornament ornament,
                        PieceKind kind);
     [[nodiscard]] std::vector<const Mass*> TopsOf() const;
     void Docks(const Mass& hall, float x0, float x1);
-    void Crown(const Mass& mass);
     float RoofOf(const Mass& mass) const { return Base(mass.endFloor) + p_.slabThickness; }
     float fhTop(const Mass& mass) const { return Base(mass.endFloor); }
 

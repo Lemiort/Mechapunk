@@ -54,8 +54,9 @@ enum class FacadeKit : std::uint8_t {
     Blank,    // no windows
     Deco,     // art deco: piers standing out the whole height, dark panels
               // between the windows, so the building reads in vertical lines
+    Panoramic,  // offices: clear glass floor to ceiling, flush, in wide panes
 };
-inline constexpr int kFacadeKits = 7;
+inline constexpr int kFacadeKits = 8;
 [[nodiscard]] const char* FacadeKitName(FacadeKit kit);
 
 // What a mass of the building is.
@@ -136,15 +137,15 @@ struct KitParams {
     // The city's marks on it.
     std::uint32_t crownSteps{2};  // Ziggurat steps at the top of a block or tower.
     bool neon{true};              // Neon up the corners and along the roof lines.
-    float clutter{0.5F};          // AC units and pipes bolted onto the walls (0 to 1).
+    float clutter{0.7F};          // AC units and pipes bolted onto the walls (0 to 1).
     bool bladeSigns{true};        // Vertical signs standing out over the street.
     bool billboards{true};        // Billboards and dishes on the roofs.
-    bool ornaments{true};         // Art deco ornaments modelled in Forma.
+    bool ornaments{true};         // Ornaments modelled in Forma.
+    bool windowFrames{true};      // Homes' windows framed, with sills (Forma).
 
     // The roof.
     float parapetHeight{1.0F};
     bool roofGear{true};
-    float crownHeight{3.5F};
     float spireHeight{24.0F};
 };
 
@@ -170,8 +171,9 @@ enum class PieceKind : std::uint8_t {
     Sign,      // a lit sign
     Neon,      // neon tubes: the building's own colour
     Clutter,   // AC units, pipes, dishes bolted on over the years
+    Panorama,  // clear office glass
 };
-inline constexpr int kPieceKinds = 14;
+inline constexpr int kPieceKinds = 15;
 
 // An axis-aligned block, in meters, centred on the lot. `floor` is the
 // floor it belongs to (a roof belongs to the floor under it), so a cutaway
@@ -181,17 +183,20 @@ inline constexpr int kPieceKinds = 14;
 // the piece's box, turned to face out of its wall.
 enum class Ornament : std::uint8_t {
     None,
-    Sunburst,  // a fan of rays over a door
-    Chevron,   // a 2 m tile of a chevron frieze
-    Relief,    // a fluted spandrel panel with a diamond
-    Finial,    // a stepped pinnacle on a roof corner
-    Crown,     // one face of a tower top: nested arches with rays
-    Spire,     // a stepped needle with fins
-    Portal,    // a stepped frame round the front door
-    Mask,      // a robot face corbel
-    Vent,      // an exhaust stack on a roof
+    Sunburst,       // a fan of rays over a door
+    Chevron,        // a 2 m tile of a chevron frieze
+    Relief,         // a fluted spandrel panel with a diamond
+    Spire,          // a stepped needle with fins
+    Portal,         // a stepped frame round the front door
+    Mask,           // a robot face corbel
+    Vent,           // an exhaust stack on a roof
+    WindowCross,    // a casement pair under top lights, with a sill and a hood
+    WindowGrid,     // a steel window of small panes
+    WindowFrench,   // tall doors behind a Juliet railing
+    WindowShutter,  // a roller shutter half down
+    AirCon,         // an outdoor air conditioner on brackets
 };
-inline constexpr int kOrnaments = 10;
+inline constexpr int kOrnaments = 13;
 // The mesh's file name without the extension ("" for None).
 [[nodiscard]] const char* OrnamentName(Ornament ornament);
 

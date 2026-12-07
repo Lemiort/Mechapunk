@@ -45,7 +45,7 @@ constexpr float kS = 0.05F;
 constexpr double kOrbitDegreesPerPixel = 0.25;
 
 constexpr std::array kPieceNames{"slab",  "wall",  "glass",   "spandrel", "frame", "fin",   "louvre",
-                                 "rail",  "parapet", "roof", "beacon",  "sign",  "neon",  "clutter"};
+                                 "rail",  "parapet", "roof", "beacon",  "sign",  "neon",  "clutter", "panorama"};
 // Neon colours a building may take, picked by its seed.
 constexpr std::array kNeon{glm::vec3{1.0F, 0.15F, 0.6F}, glm::vec3{0.1F, 0.9F, 1.0F}, glm::vec3{1.0F, 0.6F, 0.1F},
                            glm::vec3{0.6F, 0.25F, 1.0F}, glm::vec3{0.3F, 1.0F, 0.4F}};
@@ -64,7 +64,7 @@ public:
                    vec3{0.10F, 0.08F, 0.06F}, vec3{0.36F, 0.26F, 0.13F}, vec3{0.30F, 0.22F, 0.12F},
                    vec3{0.16F, 0.16F, 0.17F}, vec3{0.24F, 0.24F, 0.25F}, vec3{0.19F, 0.19F, 0.21F},
                    vec3{0.13F, 0.13F, 0.14F}, vec3{1.0F, 0.1F, 0.1F},   vec3{1.0F, 0.2F, 0.6F},
-                   vec3{1.0F, 0.15F, 0.6F}, vec3{0.22F, 0.23F, 0.22F}};
+                   vec3{1.0F, 0.15F, 0.6F}, vec3{0.22F, 0.23F, 0.22F}, vec3{0.26F, 0.36F, 0.44F}};
         glfwSetWindowUserPointer(&window_, this);
         glfwSetScrollCallback(&window_, [](GLFWwindow* window, double, double y) {
             if (auto* lab = static_cast<Lab*>(glfwGetWindowUserPointer(window)); lab != nullptr) {
@@ -222,7 +222,8 @@ private:
             Changed(ImGui::SliderFloat("clutter (AC units, pipes)", &p_.clutter, 0.0F, 1.0F));
             Changed(ImGui::Checkbox("blade signs over the street", &p_.bladeSigns));
             Changed(ImGui::Checkbox("billboards and dishes", &p_.billboards));
-            Changed(ImGui::Checkbox("art deco ornaments (Forma)", &p_.ornaments));
+            Changed(ImGui::Checkbox("ornaments (Forma)", &p_.ornaments));
+            Changed(ImGui::Checkbox("framed windows with sills (Forma)", &p_.windowFrames));
         }
         if (ImGui::CollapsingHeader("Storey")) {
             Changed(ImGui::SliderFloat("floor height", &p_.floorHeight, 2.8F, 8.0F, "%.2f m"));
@@ -258,7 +259,6 @@ private:
         if (ImGui::CollapsingHeader("Roof")) {
             Changed(ImGui::SliderFloat("parapet height", &p_.parapetHeight, 0.0F, 2.5F, "%.2f m"));
             Changed(ImGui::Checkbox("roof gear", &p_.roofGear));
-            Changed(ImGui::SliderFloat("crown height", &p_.crownHeight, 0.0F, 12.0F, "%.1f m"));
             Changed(ImGui::SliderFloat("spire height", &p_.spireHeight, 0.0F, 80.0F, "%.0f m"));
         }
         if (ImGui::CollapsingHeader("Cutaway", ImGuiTreeNodeFlags_DefaultOpen)) {
@@ -325,7 +325,7 @@ private:
                 material = palette.GetGlowing(neon, neon * 3.0F);
             } else if (piece.kind == PieceKind::Beacon || piece.kind == PieceKind::Sign) {
                 material = palette.GetGlowing(color, color * 3.0F);
-            } else if (piece.kind == PieceKind::Glass) {
+            } else if (piece.kind == PieceKind::Glass || piece.kind == PieceKind::Panorama) {
                 std::uint32_t hash = (piece.index * 2654435761U) ^ (piece.floor * 83492791U) ^
                                      static_cast<std::uint32_t>(p_.seed * 73856093U);
                 hash ^= hash >> 15U;

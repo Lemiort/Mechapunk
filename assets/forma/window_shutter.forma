@@ -1,0 +1,16 @@
+# Window: a roller shutter half down, its box over the head, a sill.
+# Y-up in the game's axes: x along the wall, y up, z out of it. Modelled
+# for an opening 1.4 x 1.6 m whose glass is 0.15 m behind the wall face:
+# z = 0 is just behind the glass, the wall face is at z = 0.21. The lab
+# fits it into the box the building kit gives the window.
+window_shutter = extrude2d([(-0.700,0.120),(0.700,0.120),(0.700,1.720),(-0.700,1.720)], 0, 0.12, holes=[[(-0.630,0.190),(-0.630,1.650),(0.630,1.650),(0.630,0.190)]])
+  | add(extrude2d([(-0.800,0.100),(0.800,0.100),(0.800,1.800),(-0.800,1.800)], 0.17, 0.25, holes=[[(-0.690,0.210),(-0.690,1.690),(0.690,1.690),(0.690,0.210)]]))
+  | add(box(1.7, 0.12, 0.33, at=(0, 0.06, 0.245)))
+  | add(box(1.6, 0.26, 0.3, at=(0, 1.66, 0.3)))
+  | add(box(1.38, 0.075, 0.03, at=(0, 1.500, 0.2)))
+  | add(box(1.38, 0.075, 0.03, at=(0, 1.410, 0.2)))
+  | add(box(1.38, 0.075, 0.03, at=(0, 1.320, 0.2)))
+  | add(box(1.38, 0.075, 0.03, at=(0, 1.230, 0.2)))
+  | add(box(1.38, 0.075, 0.03, at=(0, 1.140, 0.2)))
+  | add(box(1.38, 0.075, 0.03, at=(0, 1.050, 0.2)))
+  | add(box(1.38, 0.075, 0.03, at=(0, 0.960, 0.2)))

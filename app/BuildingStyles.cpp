@@ -28,11 +28,11 @@ constexpr std::array<StyleRules, kLabStyles> kRules{{
     {.name = "point tower", .minWidth = 22, .maxWidth = 40, .minDepth = 22, .maxDepth = 40,
      .minFloors = 8, .maxFloors = 40, .kit = FacadeKit::Deco, .shopfront = true},
     {.name = "skyscraper", .minWidth = 40, .maxWidth = 80, .minDepth = 40, .maxDepth = 80,
-     .minFloors = 30, .maxFloors = 90, .kit = FacadeKit::Deco, .shopfront = true},
+     .minFloors = 30, .maxFloors = 90, .kit = FacadeKit::Panoramic, .shopfront = true},
     {.name = "twin towers", .minWidth = 50, .maxWidth = 90, .minDepth = 30, .maxDepth = 50,
      .minFloors = 20, .maxFloors = 60, .kit = FacadeKit::Deco, .shopfront = true},
     {.name = "office tower", .minWidth = 24, .maxWidth = 60, .minDepth = 20, .maxDepth = 40,
-     .minFloors = 8, .maxFloors = 30, .kit = FacadeKit::Fins, .shopfront = true},
+     .minFloors = 8, .maxFloors = 30, .kit = FacadeKit::Panoramic, .shopfront = true},
     {.name = "workshop shed", .minWidth = 20, .maxWidth = 60, .minDepth = 20, .maxDepth = 40,
      .minFloors = 1, .maxFloors = 2, .kit = FacadeKit::Ribbon},
     {.name = "mall", .minWidth = 60, .maxWidth = 120, .minDepth = 40, .maxDepth = 80,
@@ -138,6 +138,7 @@ const char* FacadeKitName(FacadeKit kit) {
         case FacadeKit::Fins: return "glass with fins";
         case FacadeKit::Blank: return "blank walls";
         case FacadeKit::Deco: return "art deco piers";
+        case FacadeKit::Panoramic: return "panoramic glass";
     }
     return "?";
 }

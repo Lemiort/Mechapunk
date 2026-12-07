@@ -117,38 +117,13 @@ void Builder::BuildFactory() {
         PieceKind::Sign);
 }
 
-// The city's marks on a building: neon up the outside corners of its
-// blocks and round their roofs, vertical signs over the street, and
+// The city's marks on a building: neon round the roofs, vertical signs over the street, and
 // billboards, dishes and antennas on the highest roof.
 void Builder::CityMarks(const Mass* highest) {
     const auto d = static_cast<float>(p_.lotDepth);
     const bool industry = p_.style == LabStyle::Warehouse || p_.style == LabStyle::Factory || p_.style == LabStyle::Shed;
     if (p_.neon) {
-        for (const Mass& mass : masses_) {
-            if (mass.kind == MassKind::Open || mass.endFloor - mass.firstFloor < 2) {
-                continue;
-            }
-            const Floorplate plate = PlateAt(mass.firstFloor);
-            const float y0 = Base(mass.firstFloor) + (mass.firstFloor == 0 ? p_.floorHeight : 0.0F);
-            const float y1 = Base(mass.endFloor) + p_.slabThickness;
-            const float out = p_.pierDepth + 0.05F;
-            for (const int cx : {mass.x0, mass.x1}) {
-                for (const int cz : {mass.z0, mass.z1}) {
-                    const int ox = cx == mass.x0 ? cx - 1 : cx;
-                    const int oz = cz == mass.z0 ? cz - 1 : cz;
-                    if (plate.At(ox, oz) >= 0 || plate.At(ox, cz == mass.z0 ? cz : cz - 1) >= 0 ||
-                        plate.At(cx == mass.x0 ? cx : cx - 1, oz) >= 0) {
-                        continue;
-                    }
-                    const float sx = cx == mass.x0 ? -1.0F : 1.0F;
-                    const float sz = cz == mass.z0 ? -1.0F : 1.0F;
-                    const auto x = static_cast<float>(cx);
-                    const auto z = static_cast<float>(cz);
-                    Add({x + (sx * (out - 0.12F)), y0, z + (sz * (out - 0.12F))}, {x + (sx * out), y1, z + (sz * out)},
-                        PieceKind::Neon);
-                }
-            }
-        }
+        // Neon round the roof lines.
         for (const Mass* mass : TopsOf()) {
             const float y = RoofOf(*mass) + p_.parapetHeight + 0.08F;
             const auto x0 = static_cast<float>(mass->x0);
@@ -183,10 +158,7 @@ void Builder::CityMarks(const Mass* highest) {
     const bool civic = p_.style == LabStyle::Theater || p_.style == LabStyle::Cinema ||
                        p_.style == LabStyle::Hospital || p_.style == LabStyle::PoliceStation ||
                        p_.style == LabStyle::MiniMarket || p_.style == LabStyle::Mall;
-    // Nor on a roof that wears an art deco crown (Crowns).
-    const bool crowned = highest != nullptr && p_.ornaments && KitOf(*highest) == FacadeKit::Deco &&
-                         highest->endFloor >= 12;
-    if (p_.billboards && highest != nullptr && !industry && !civic && !crowned && highest->endFloor >= 3) {
+    if (p_.billboards && highest != nullptr && !industry && !civic && highest->endFloor >= 3) {
         const float top = RoofOf(*highest);
         const auto x0 = static_cast<float>(highest->x0);
         const auto x1 = static_cast<float>(highest->x1);
@@ -229,32 +201,6 @@ std::vector<const Mass*> Builder::TopsOf() const {
         }
     }
     return tops;
-}
-
-void Builder::Crown(const Mass& mass) {
-    const float top = RoofOf(mass);
-    const float h = p_.crownHeight;
-    if (h <= 0.1F) {
-        return;
-    }
-    const auto x0 = static_cast<float>(mass.x0);
-    const auto x1 = static_cast<float>(mass.x1);
-    const auto z0 = static_cast<float>(mass.z0);
-    const auto z1 = static_cast<float>(mass.z1);
-    for (float x = x0; x <= x1 + 0.01F; x += 1.2F) {
-        for (const float z : {z0, z1}) {
-            Add({x - 0.08F, top, z - 0.35F}, {x + 0.08F, top + h, z + 0.35F}, PieceKind::Fin);
-        }
-    }
-    for (float z = z0; z <= z1 + 0.01F; z += 1.2F) {
-        for (const float x : {x0, x1}) {
-            Add({x - 0.35F, top, z - 0.08F}, {x + 0.35F, top + h, z + 0.08F}, PieceKind::Fin);
-        }
-    }
-    Add({x0 - 0.35F, top + h - 0.3F, z0 - 0.35F}, {x1 + 0.35F, top + h, z0 + 0.35F}, PieceKind::Fin);
-    Add({x0 - 0.35F, top + h - 0.3F, z1 - 0.35F}, {x1 + 0.35F, top + h, z1 + 0.35F}, PieceKind::Fin);
-    Add({x0 - 0.35F, top + h - 0.3F, z0 - 0.35F}, {x0 + 0.35F, top + h, z1 + 0.35F}, PieceKind::Fin);
-    Add({x1 - 0.35F, top + h - 0.3F, z0 - 0.35F}, {x1 + 0.35F, top + h, z1 + 0.35F}, PieceKind::Fin);
 }
 
 void Builder::Features() {
@@ -312,17 +258,11 @@ void Builder::Features() {
         if (mass == highest || tower) {
             RoofGear(*mass, static_cast<std::uint32_t>(mass - masses_.data()) * 100U);
         }
-        // Art deco towers wear crowns modelled in Forma (Crowns), the rest
-        // steel fins.
-        const bool decoCrown = p_.ornaments && KitOf(*mass) == FacadeKit::Deco && mass->endFloor >= 12;
-        if (tower && !decoCrown) {
-            Crown(*mass);
-        }
     }
     switch (p_.style) {
         case Skyscraper: {
             if (p_.ornaments) {
-                break;  // The spire is an ornament (Crowns).
+                break;  // The spire is an ornament (Spire).
             }
             const float top = RoofOf(*highest) + 3.2F;
             const float cx = (static_cast<float>(highest->x0 + highest->x1)) * 0.5F;

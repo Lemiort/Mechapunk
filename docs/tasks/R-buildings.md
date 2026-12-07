@@ -164,6 +164,16 @@ open floor's slab by its plate, nothing above. City view draws no interiors.
   facing; the lab fits each mesh into the piece's box. Proportions of each
   mesh are in `kModelled`: change them with the model. Not seen in the lab
   window yet (checked by rendering the assembled building in Forma).
+- The user, 2026-12-07: corners and crowns did not help - removed (finials,
+  arched crowns, steel fin crowns, neon up the corners; the skyscraper
+  keeps its spire). What makes it Soviet is the plain square window. So:
+  homes' windows framed in Forma meshes with sills and hoods (casements,
+  steel panes, French doors behind a railing, one building one kind, about
+  one in eight with a roller shutter down); offices (office tower,
+  skyscraper) get the Panoramic kit: clear glass floor to ceiling, flush,
+  panes of 3 m or more, piece kind `Panorama`; homes get air conditioners
+  hung at random (under a window, in it, beside it, some with a drain
+  pipe), offices none.
   Open: interiors for lots other than the game's 26 x 22 (the cutaway shows
   the open floor cut at 1.3 m, without rooms), and the game's city on lots.
 - Exteriors as elemental blocks, not boxes with windows stuck on them:

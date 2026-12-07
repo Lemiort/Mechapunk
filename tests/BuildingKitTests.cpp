@@ -101,7 +101,9 @@ TEST(BuildingKit, ASkyscraperIsATowerOnAPodium) {
 TEST(BuildingKit, WindowsFollowTheFacade) {
     for (const auto style : {LabStyle::Dorm, LabStyle::OfficeTower, LabStyle::Hospital}) {
         const auto pieces = mechapunk::GenerateBuilding(mechapunk::DefaultsOf(style));
-        const auto glass = std::ranges::count(pieces, PieceKind::Glass, &mechapunk::KitPiece::kind);
+        const auto glass = std::ranges::count_if(pieces, [](const auto& piece) {
+            return piece.kind == PieceKind::Glass || piece.kind == PieceKind::Panorama;
+        });
         EXPECT_GT(glass, 20) << mechapunk::RulesOf(style).name;
     }
     // A warehouse is blind but for its office.
@@ -139,7 +141,10 @@ TEST(BuildingKit, OrnamentsFaceOutOfTheirWalls) {
     EXPECT_EQ(with(Ornament::Mask), 2);
     EXPECT_GT(with(Ornament::Chevron), 0);
     EXPECT_GT(with(Ornament::Relief), 0);
-    EXPECT_GT(with(Ornament::Finial), 0);
+    EXPECT_GT(with(Ornament::AirCon), 0);
+    EXPECT_GT(with(Ornament::WindowCross) + with(Ornament::WindowGrid) + with(Ornament::WindowFrench) +
+                  with(Ornament::WindowShutter),
+              0);
     for (const auto& piece : pieces) {
         if (piece.ornament == Ornament::Chevron || piece.ornament == Ornament::Relief) {
             // A flat ornament is thin along the way it faces.
@@ -154,9 +159,10 @@ TEST(BuildingKit, OrnamentsFaceOutOfTheirWalls) {
               0);
 }
 
-TEST(BuildingKit, ASkyscraperWearsCrownsAndASpire) {
+TEST(BuildingKit, OfficesHaveClearGlassAndNoAirConditioners) {
     using mechapunk::Ornament;
     const auto pieces = mechapunk::GenerateBuilding(mechapunk::DefaultsOf(LabStyle::Skyscraper));
     EXPECT_EQ(std::ranges::count(pieces, Ornament::Spire, &mechapunk::KitPiece::ornament), 1);
-    EXPECT_GE(std::ranges::count(pieces, Ornament::Crown, &mechapunk::KitPiece::ornament), 4);
+    EXPECT_GT(std::ranges::count(pieces, PieceKind::Panorama, &mechapunk::KitPiece::kind), 0);
+    EXPECT_EQ(std::ranges::count(pieces, Ornament::AirCon, &mechapunk::KitPiece::ornament), 0);
 }

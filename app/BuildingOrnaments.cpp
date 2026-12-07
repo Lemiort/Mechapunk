@@ -1,10 +1,11 @@
-// Where the building kit puts the art deco ornaments modelled in Forma
+// Where the building kit puts the ornaments modelled in Forma
 // (assets/forma/*.forma, exported to assets/models/deco): a portal, a
 // sunburst and robot masks at the front door, chevron friezes on the
-// parapets and over the ground floor, finials on open roof corners, arched
-// crowns and a spire on towers, vents on roofs. Each is a box the lab fits
-// the mesh into, turned to face out of its wall. Relief panels under the
-// windows are put by Builder::Wall.
+// parapets and over the ground floor, a spire on a skyscraper, vents on
+// roofs; homes' windows framed with sills and hoods, and air conditioners
+// hung all over their walls; offices' clear panoramic glass. Each is a box
+// the lab fits the mesh into, turned to face out of its wall. Relief panels
+// under the windows are put by Builder::Wall.
 
 #include <algorithm>
 #include <array>
@@ -17,7 +18,8 @@ namespace mechapunk {
 
 const char* OrnamentName(Ornament ornament) {
     static constexpr std::array<const char*, kOrnaments> kNames{
-        "", "sunburst", "chevron", "relief", "finial", "crown", "spire", "portal", "mask", "vent"};
+        "",      "sunburst", "chevron",     "relief",       "spire",          "portal", "mask",
+        "vent",  "window_cross", "window_grid", "window_french", "window_shutter", "aircon"};
     return kNames.at(static_cast<std::size_t>(ornament));
 }
 
@@ -36,12 +38,23 @@ constexpr std::array<Modelled, kOrnaments> kModelled{{{.width = 1.0F, .height = 
                                                       {.width = 4.6F, .height = 2.25F, .depth = 0.36F},
                                                       {.width = 2.0F, .height = 0.7F, .depth = 0.16F},
                                                       {.width = 1.2F, .height = 0.9F, .depth = 0.11F},
-                                                      {.width = 0.9F, .height = 3.6F, .depth = 0.9F},
-                                                      {.width = 10.4F, .height = 10.1F, .depth = 1.39F},
                                                       {.width = 3.4F, .height = 21.0F, .depth = 3.4F},
                                                       {.width = 4.4F, .height = 4.7F, .depth = 0.7F},
                                                       {.width = 1.3F, .height = 1.75F, .depth = 0.43F},
-                                                      {.width = 1.2F, .height = 3.0F, .depth = 1.2F}}};
+                                                      {.width = 1.2F, .height = 3.0F, .depth = 1.2F},
+                                                      {.width = 1.74F, .height = 1.93F, .depth = 0.41F},
+                                                      {.width = 1.7F, .height = 1.8F, .depth = 0.41F},
+                                                      {.width = 1.74F, .height = 1.93F, .depth = 0.57F},
+                                                      {.width = 1.7F, .height = 1.8F, .depth = 0.45F},
+                                                      {.width = 0.8F, .height = 0.75F, .depth = 0.36F}}};
+
+// The windows were modelled round an opening 1.4 x 1.6 m whose bottom is
+// 0.12 m above the mesh's, with the wall's face 0.21 m in front of the
+// mesh's back.
+constexpr float kWindowWidth = 1.4F;
+constexpr float kWindowHeight = 1.6F;
+constexpr float kWindowSill = 0.12F;
+constexpr float kWindowFace = 0.21F;
 
 Modelled SizeOf(Ornament ornament) { return kModelled.at(static_cast<std::size_t>(ornament)); }
 
@@ -95,12 +108,11 @@ void Builder::Ornaments(const Mass* highest) {
             continue;
         }
         Parapets(mass);
-        Finials(mass);
+    }
+    if (p_.style == Skyscraper && highest != nullptr) {
+        Spire(*highest);
     }
     for (const Mass* mass : TopsOf()) {
-        if (mass->kind == MassKind::Block && KitOf(*mass) == FacadeKit::Deco) {
-            Crowns(*mass, highest);
-        }
         if (mass->kind != MassKind::Block || mass->endFloor < 2) {
             continue;
         }
@@ -134,7 +146,7 @@ void Builder::Entrance() {
             front = &mass;
         }
     }
-    if (front == nullptr || front->x1 - front->x0 < 8) {
+    if (front == nullptr || front->x1 - front->x0 < 8 || KitOf(*front) == FacadeKit::Panoramic) {
         return;
     }
     floor_ = 0;
@@ -201,67 +213,113 @@ void Builder::Parapets(const Mass& mass) {
     }
 }
 
-// Finials on the corners of a roof that stand free.
-void Builder::Finials(const Mass& mass) {
-    if (mass.endFloor < 3) {
-        return;
-    }
-    const Floorplate below = PlateAt(mass.endFloor - 1);
-    const Floorplate above = PlateAt(mass.endFloor);
-    const Modelled finial = SizeOf(Ornament::Finial);
-    const float scale = mass.endFloor >= 15 ? 1.5F : 1.0F;
-    const float half = finial.width * scale * 0.5F;
+// A spire on a skyscraper's roof.
+void Builder::Spire(const Mass& mass) {
+    const Modelled spire = SizeOf(Ornament::Spire);
     const float roof = RoofOf(mass);
     floor_ = mass.endFloor - 1;
-    for (const int cx : {mass.x0, mass.x1 - 1}) {
-        for (const int cz : {mass.z0, mass.z1 - 1}) {
-            const int ox = cx == mass.x0 ? cx - 1 : cx + 1;
-            const int oz = cz == mass.z0 ? cz - 1 : cz + 1;
-            if (above.At(cx, cz) >= 0 || below.At(ox, cz) >= 0 || below.At(cx, oz) >= 0 || below.At(ox, oz) >= 0) {
-                continue;
-            }
-            const float x = cx == mass.x0 ? static_cast<float>(mass.x0) + half : static_cast<float>(mass.x1) - half;
-            const float z = cz == mass.z0 ? static_cast<float>(mass.z0) + half : static_cast<float>(mass.z1) - half;
-            AddOrnament({x - half, roof, z - half}, {x + half, roof + (finial.height * scale), z + half},
-                        Ornament::Finial, PieceKind::Frame, 0);
+    const float height = p_.spireHeight + 6.0F;
+    const float half = std::min(height * spire.width / spire.height,
+                                static_cast<float>(std::min(mass.x1 - mass.x0, mass.z1 - mass.z0)) / 3.0F) *
+                       0.5F;
+    const float cx = static_cast<float>(mass.x0 + mass.x1) * 0.5F;
+    const float cz = static_cast<float>(mass.z0 + mass.z1) * 0.5F;
+    AddOrnament({cx - half, roof, cz - half}, {cx + half, roof + height, cz + half}, Ornament::Spire, PieceKind::Frame,
+                0);
+    AddOrnament({cx - 0.3F, roof + height, cz - 0.3F}, {cx + 0.3F, roof + height + 0.6F, cz + 0.3F}, Ornament::None,
+                PieceKind::Beacon, 0);
+}
+
+// Office glass: clear, flush with the slab edges, in panes of 3 m or more
+// between slim mullions.
+void Builder::Panorama(const Edge& edge, const Opening& opening, float s0, float s1) {
+    const float y0 = slabTop_ + opening.y0;
+    const float y1 = slabTop_ + opening.y1;
+    const int panes = std::max(1, static_cast<int>((s1 - s0) / std::max(3.0F, p_.mullionSpacing)));
+    const float pane = (s1 - s0) / static_cast<float>(panes);
+    for (int index = 0; index < panes; ++index) {
+        const float a = s0 + (pane * static_cast<float>(index));
+        AddAlong(edge, a, a + pane, y0, y1, -0.06F, -0.03F, PieceKind::Panorama);
+        if (index > 0) {
+            AddAlong(edge, a - 0.025F, a + 0.025F, y0, y1, -0.07F, 0.0F, PieceKind::Frame);
         }
     }
 }
 
-// Arched crowns on every face of a tower's top, and a spire on a skyscraper.
-void Builder::Crowns(const Mass& mass, const Mass* highest) {
-    if (mass.endFloor < 12 || (mass.firstFloor == 0 && &mass != highest)) {
-        return;
+// A home's window framed: its kind follows the building (casements, steel
+// panes or French doors behind a railing), with a shutter down here and
+// there; a wide opening between art deco piers takes steel panes.
+void Builder::WindowFrame(const Edge& edge, const Opening& opening, float s0, float s1) {
+    const auto column = static_cast<std::uint32_t>(edge.a0 + static_cast<int>(s0)) + (edge.alongX ? 0U : 5000U) +
+                        (edge.out > 0.0F ? 0U : 10000U);
+    const std::uint32_t pick = Hash(p_.seed, 900U + (column * 31U) + (floor_ * 7919U));
+    Ornament ornament = Ornament::WindowCross;
+    switch (Hash(p_.seed, 901U) % 4U) {
+        case 2: ornament = Ornament::WindowGrid; break;
+        case 3: ornament = Ornament::WindowFrench; break;
+        default: break;
     }
-    const int index = static_cast<int>(&mass - masses_.data());
-    const Modelled crown = SizeOf(Ornament::Crown);
-    const float roof = RoofOf(mass);
-    floor_ = mass.endFloor - 1;
-    float tallest = 0.0F;
-    for (const Edge& edge : SidesOf(mass, index)) {
-        const auto length = static_cast<float>(edge.a1 - edge.a0);
-        const float width = std::min(length - 2.0F, 14.0F);
-        if (width < 6.0F) {
+    if (s1 - s0 > 2.3F && ornament == Ornament::WindowCross) {
+        ornament = Ornament::WindowGrid;
+    }
+    if (pick % 100U < 12U) {
+        ornament = Ornament::WindowShutter;
+    }
+    const Modelled model = SizeOf(ornament);
+    const float sx = (s1 - s0) / kWindowWidth;
+    const float sy = (opening.y1 - opening.y0) / kWindowHeight;
+    const float middle = (s0 + s1) * 0.5F;
+    const float bottom = slabTop_ + opening.y0 - (kWindowSill * sy);
+    OrnamentAlong(edge, middle - (model.width * sx * 0.5F), middle + (model.width * sx * 0.5F), bottom,
+                  bottom + (model.height * sy), -kWindowFace, model.depth - kWindowFace, ornament, PieceKind::Frame);
+}
+
+// Air conditioners hung on a home's wall without a plan: under a window,
+// off to one side, sticking out of the bottom of the window itself, now
+// and then with a drain pipe running down the wall.
+void Builder::AirCons(const Edge& edge, const Mass& mass, const std::vector<Opening>& openings) {
+    const auto key = static_cast<std::uint32_t>((edge.line * 131) + (edge.a0 * 7) + (edge.alongX ? 3 : 5) +
+                                                (edge.out > 0.0F ? 11 : 0));
+    const float out = KitOf(mass) == FacadeKit::Deco ? 0.02F : 0.0F;
+    const Modelled unit = SizeOf(Ornament::AirCon);
+    std::uint32_t index = 0;
+    for (const Opening& opening : openings) {
+        ++index;
+        const std::uint32_t roll = Hash(p_.seed, key + (floor_ * 977U) + (index * 31U));
+        if (opening.y0 < 0.5F || static_cast<float>(roll % 1000U) >= p_.clutter * 800.0F) {
             continue;
         }
-        const float height = width * crown.height / crown.width;
-        const float depth = width * crown.depth / crown.width;
-        tallest = std::max(tallest, height);
-        OrnamentAlong(edge, (length - width) * 0.5F, (length + width) * 0.5F, roof, roof + height, -depth - 0.3F,
-                      -0.3F, Ornament::Crown, PieceKind::Frame);
-    }
-    if (p_.style == LabStyle::Skyscraper && &mass == highest) {
-        const Modelled spire = SizeOf(Ornament::Spire);
-        const float height = p_.spireHeight + (tallest * 0.7F);
-        const float half = std::min(height * spire.width / spire.height,
-                                    static_cast<float>(std::min(mass.x1 - mass.x0, mass.z1 - mass.z0)) / 3.0F) *
-                           0.5F;
-        const float cx = static_cast<float>(mass.x0 + mass.x1) * 0.5F;
-        const float cz = static_cast<float>(mass.z0 + mass.z1) * 0.5F;
-        AddOrnament({cx - half, roof, cz - half}, {cx + half, roof + height, cz + half}, Ornament::Spire,
-                    PieceKind::Frame, 0);
-        AddOrnament({cx - 0.3F, roof + height, cz - 0.3F}, {cx + 0.3F, roof + height + 0.6F, cz + 0.3F},
-                    Ornament::None, PieceKind::Beacon, 0);
+        const float size = 0.85F + (static_cast<float>((roll >> 10U) % 35U) / 100.0F);
+        const float width = unit.width * size;
+        const float height = unit.height * size;
+        const float wide = opening.s1 - opening.s0;
+        const float shift = (static_cast<float>((roll >> 16U) % 100U) / 100.0F) - 0.5F;
+        float middle = ((opening.s0 + opening.s1) * 0.5F) + (shift * std::max(0.0F, wide - width));
+        float top = slabTop_ + opening.y0 - 0.25F;
+        float d0 = out;
+        switch ((roll >> 8U) % 10U) {
+            case 6:
+            case 7:
+                // In the window: a smaller unit standing out of its bottom.
+                top = slabTop_ + opening.y0 + (height * 0.7F) + 0.02F;
+                d0 = -0.2F;
+                break;
+            case 8:
+                // Beside the window, up by its head.
+                middle = opening.s1 + (width * 0.5F) + 0.1F;
+                top = slabTop_ + opening.y1;
+                break;
+            default: break;
+        }
+        const float scale = d0 < 0.0F ? 0.7F : 1.0F;
+        OrnamentAlong(edge, middle - (width * scale * 0.5F), middle + (width * scale * 0.5F), top - (height * scale), top,
+                      d0, d0 + (unit.depth * size), Ornament::AirCon, PieceKind::Clutter);
+        if ((roll >> 20U) % 3U == 0U && d0 >= 0.0F) {
+            const float drop = 0.4F + (static_cast<float>((roll >> 22U) % 10U) * 0.12F);
+            const float x = middle + (width * 0.35F);
+            AddAlong(edge, x - 0.02F, x + 0.02F, top - height - drop, top - height, d0 + 0.05F, d0 + 0.09F,
+                     PieceKind::Clutter);
+        }
     }
 }
 
