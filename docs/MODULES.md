@@ -17,7 +17,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | world | 22k | `World.hpp`, `WorldInternal.hpp`, `World.cpp`, `Behaviour.cpp`, `Residents.cpp`, `WorldTests.cpp` |
 | arrivals | 19k | `World.hpp`, `WorldInternal.hpp`, `Arrivals.cpp`, `WorldTests.cpp` |
 | outings | 19k | `World.hpp`, `WorldInternal.hpp`, `Outings.cpp`, `WorldTests.cpp` |
-| officer-patrols | 17k | `World.hpp`, `WorldInternal.hpp`, `BehaviourPatrols.cpp`, `WorldTests.cpp` |
+| officer-patrols | 18k | `World.hpp`, `WorldInternal.hpp`, `BehaviourPatrols.cpp`, `WorldTests.cpp` |
 | walks | 18k | `World.hpp`, `WorldInternal.hpp`, `Walks.cpp`, `Transit.cpp`, `TransitTests.cpp` |
 | routes | 5k | `Ids.hpp`, `Route.hpp`, `Route.cpp`, `RouteTests.cpp` |
 | elevators | 13k | `City.hpp`, `Route.hpp`, `Elevators.hpp`, `Elevators.cpp`, `ElevatorTests.cpp`, `NavigationTests.cpp` |
@@ -34,18 +34,18 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | guideway-validation | 12k | `Guideway.hpp`, `TrackLaying.hpp`, `City.hpp`, `ValidationGuideway.cpp` |
 | route-validation | 18k | `World.hpp`, `Route.hpp`, `ValidationRoutes.cpp`, `ValidationRouteTests.cpp` |
 | money | 22k | `World.hpp`, `Economy.hpp`, `EconomyInternal.hpp`, `Economy.cpp`, `Money.cpp`, `EconomyTests.cpp` |
-| settlement | 15k | `World.hpp`, `Economy.hpp`, `EconomyInternal.hpp`, `Settlement.cpp` |
+| settlement | 16k | `World.hpp`, `Economy.hpp`, `EconomyInternal.hpp`, `Settlement.cpp` |
 | property | 19k | `World.hpp`, `Economy.hpp`, `EconomyInternal.hpp`, `Property.cpp`, `HousingTests.cpp` |
 | founding | 19k | `World.hpp`, `Economy.hpp`, `EconomyInternal.hpp`, `Founding.cpp`, `Banks.cpp`, `Corporations.cpp`, `BanksTests.cpp` |
-| units | 16k | `World.hpp`, `Economy.hpp`, `EconomyInternal.hpp`, `Units.cpp`, `VenueTests.cpp` |
+| units | 17k | `World.hpp`, `Economy.hpp`, `EconomyInternal.hpp`, `Units.cpp`, `VenueTests.cpp` |
 | statistics | 22k | `Economy.hpp`, `EconomyInternal.hpp`, `EconomyStatistics.cpp`, `Statistics.hpp`, `StatisticsInternal.hpp`, `Statistics.cpp`, `StatisticsChronicle.cpp`, `StatisticsConstruction.cpp` |
 | statistics-transport | 3k | `StatisticsInternal.hpp`, `StatisticsTransport.cpp`, `LineLists.hpp` |
 | careers | 24k | `World.hpp`, `Careers.hpp`, `Construction.hpp`, `Careers.cpp`, `Venues.hpp`, `Venues.cpp`, `CareersTests.cpp` |
 | careers-homes | 11k | `World.hpp`, `Careers.hpp`, `CareersHomes.cpp` |
 | social | 22k | `World.hpp`, `Social.hpp`, `Social.cpp`, `SocialTests.cpp` |
-| life-cycle | 19k | `World.hpp`, `Construction.hpp`, `LifeCycle.cpp`, `LifeCycleTests.cpp` |
+| life-cycle | 20k | `World.hpp`, `Construction.hpp`, `LifeCycle.cpp`, `LifeCycleTests.cpp` |
 | bodies | 21k | `Body.hpp`, `World.hpp`, `Body.cpp`, `BodyTests.cpp` |
-| body-repairs | 10k | `Body.hpp`, `World.hpp`, `BodyRepairs.cpp` |
+| body-repairs | 11k | `Body.hpp`, `World.hpp`, `BodyRepairs.cpp` |
 | metro | 24k | `Metro.hpp`, `Metro.cpp`, `Transit.cpp`, `TransitGrowth.cpp`, `MetroTests.cpp`, `TransitTests.cpp`, `TransitGrowthTests.cpp` |
 | guideway | 8k | `Guideway.hpp`, `Guideway.cpp`, `GuidewayTests.cpp` |
 | track-laying | 15k | `Guideway.hpp`, `City.hpp`, `TrackLaying.hpp`, `TrackLaying.cpp`, `TrackLayingTests.cpp` |
@@ -55,14 +55,14 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | depot-track | 16k | `Guideway.hpp`, `City.hpp`, `TrackLaying.hpp`, `DepotTrack.cpp`, `DepotTrackTests.cpp` |
 | track-paths | 13k | `Guideway.hpp`, `City.hpp`, `TrackLaying.hpp`, `TrackPaths.cpp`, `TrackPathsTests.cpp` |
 | timetable | 23k | `Guideway.hpp`, `Metro.hpp`, `Timetable.hpp`, `Timetable.cpp`, `TimetableTests.cpp` |
-| items | 23k | `Items.hpp`, `Items.cpp`, `ItemTests.cpp`, `Ids.hpp`, `Random.hpp`, `City.hpp`, `World.hpp`, `Save.hpp`, `CityInternal.hpp` |
+| items | 24k | `Items.hpp`, `Items.cpp`, `ItemTests.cpp`, `Ids.hpp`, `Random.hpp`, `City.hpp`, `World.hpp`, `Save.hpp`, `CityInternal.hpp` |
 | saves | 16k | `Save.hpp`, `Save.cpp`, `Migrations.hpp`, `Migrations.cpp`, `SaveTests.cpp`, `SaveFixtureTests.cpp` |
 | settings | 17k | `Settings.hpp`, `Settings.cpp`, `SettingsTests.cpp` |
 | basics | 4k | `GameTime.hpp`, `Ids.hpp`, `Random.hpp`, `Weather.hpp`, `GameTime.cpp`, `Random.cpp`, `Weather.cpp`, `RandomTests.cpp`, `WeatherTests.cpp` |
 | runner | 15k | `World.hpp`, `main.cpp` |
 | view-core | 21k | `CityView.hpp`, `CityViewInternal.hpp`, `CityView.cpp`, `CityStatic.cpp` |
 | view-lights | 13k | `CityView.hpp`, `CityViewInternal.hpp`, `CityLights.cpp`, `CitySky.cpp` |
-| view-massing | 22k | `CityView.hpp`, `CityViewInternal.hpp`, `Massing.hpp`, `Plates.hpp`, `Massing.cpp`, `CityMassing.cpp`, `GameKit.hpp`, `KitLook.hpp`, `MassingTests.cpp` |
+| view-massing | 21k | `CityView.hpp`, `CityViewInternal.hpp`, `Massing.hpp`, `Plates.hpp`, `Massing.cpp`, `CityMassing.cpp`, `GameKit.hpp`, `KitLook.hpp`, `MassingTests.cpp` |
 | plates | 7k | `BuildingForm.hpp`, `Plates.hpp`, `Plates.cpp`, `Massing.hpp`, `MassingTests.cpp` |
 | site-style | 10k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `City.hpp`, `SiteStyleTests.cpp` |
 | view-robots | 21k | `CityView.hpp`, `CityViewInternal.hpp`, `CityRobots.cpp`, `CityDrivers.cpp`, `Metro.hpp` |
@@ -72,22 +72,23 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | view-tracks | 16k | `CityView.hpp`, `CityViewInternal.hpp`, `CityMetroInternal.hpp`, `CityTracks.cpp`, `Guideway.hpp` |
 | view-interiors | 16k | `CityView.hpp`, `CityViewInternal.hpp`, `CityInteriors.cpp`, `Interior.hpp` |
 | floor-plans | 23k | `Interior.hpp`, `InteriorKit.hpp`, `Interior.cpp`, `InteriorHomes.cpp`, `InteriorStores.cpp`, `InteriorWorkplaces.cpp`, `LayoutTests.cpp` |
-| building-kit | 13k | `BuildingKit.hpp`, `BuildingKitInternal.hpp`, `BuildingKit.cpp`, `BuildingStyles.cpp`, `BuildingKitTests.cpp` |
-| building-features | 13k | `BuildingKit.hpp`, `BuildingKitInternal.hpp`, `BuildingFeatures.cpp` |
-| building-ornaments | 12k | `BuildingKit.hpp`, `BuildingKitInternal.hpp`, `BuildingOrnaments.cpp` (meshes: `assets/forma/*.forma`) |
-| building-windows | 10k | `BuildingKit.hpp`, `BuildingKitInternal.hpp`, `BuildingWindows.cpp` |
-| building-lab | 11k | `BuildingKit.hpp`, `KitLook.hpp`, `BuildingLab.cpp`, `GameRenderer.hpp`, `OrbitCamera.hpp`, `LabLines.hpp`, `LabPanels.hpp` |
-| lab-interior | 20k | `BuildingKit.hpp`, `LabInterior.hpp`, `LabInteriorPlan.cpp`, `LabInteriorWalls.cpp`, `LabInteriorTests.cpp` |
-| lab-homes | 10k | `LabInterior.hpp`, `BuildingKit.hpp`, `LabInteriorHomes.cpp` |
-| lab-rooms | 11k | `BuildingKit.hpp`, `LabInterior.hpp`, `LabFurnish.hpp`, `LabInteriorRooms.cpp` (meshes: `assets/forma/*.forma`) |
-| lab-work | 20k | `BuildingKit.hpp`, `LabInterior.hpp`, `LabWorkGrid.hpp`, `LabTowerHomes.hpp`, `LabMall.hpp`, `LabInteriorWork.cpp`, `LabWorkInteriorTests.cpp` |
-| lab-mall | 11k | `BuildingKit.hpp`, `LabInterior.hpp`, `LabWorkGrid.hpp`, `LabMall.hpp`, `LabInteriorMall.cpp` |
-| lab-shops | 11k | `BuildingKit.hpp`, `LabInterior.hpp`, `LabFurnish.hpp`, `LabInteriorShops.cpp` (meshes: `assets/forma/*.forma`) |
-| lab-tower | 13k | `BuildingKit.hpp`, `LabInterior.hpp`, `LabWorkGrid.hpp`, `LabTowerHomes.hpp`, `LabInteriorTower.cpp` |
-| lab-work-rooms | 11k | `BuildingKit.hpp`, `LabInterior.hpp`, `LabFurnish.hpp`, `LabInteriorWorkRooms.cpp` (meshes: `assets/forma/*.forma`) |
-| lab-lines | 4k | `LabLines.hpp`, `LabLines.cpp` |
-| game-kit | 9k | `BuildingKit.hpp`, `GameKit.hpp`, `GameKit.cpp`, `KitLook.hpp`, `KitLook.cpp`, `GameKitTests.cpp` (a game building as kit params; how its pieces look) |
-| lab-panels | 9k | `BuildingKit.hpp`, `LabPanels.hpp`, `LabPanels.cpp` |
+| building-kit | 24k | `BuildingKit.hpp`, `KitPlan.hpp`, `KitFloorplate.hpp`, `BuildingKitInternal.hpp`, `BuildingKit.cpp`, `BuildingStyles.cpp`, `BuildingKitTests.cpp` |
+| building-features | 17k | `BuildingKit.hpp`, `KitPlan.hpp`, `KitFloorplate.hpp`, `BuildingKitInternal.hpp`, `BuildingFeatures.cpp` |
+| building-ornaments | 20k | `BuildingKit.hpp`, `KitPlan.hpp`, `KitFloorplate.hpp`, `BuildingKitInternal.hpp`, `BuildingOrnaments.cpp` (meshes: `assets/forma/*.forma`) |
+| building-windows | 14k | `BuildingKit.hpp`, `KitPlan.hpp`, `KitFloorplate.hpp`, `BuildingKitInternal.hpp`, `BuildingWindows.cpp` |
+| building-lab | 15k | `BuildingKit.hpp`, `KitPlan.hpp`, `KitLook.hpp`, `BuildingLab.cpp`, `GameRenderer.hpp`, `OrbitCamera.hpp`, `LabLines.hpp`, `LabPanels.hpp` |
+| lab-lines | 2k | `LabLines.hpp`, `LabLines.cpp` |
+| game-kit | 9k | `BuildingKit.hpp`, `KitPlan.hpp`, `GameKit.hpp`, `GameKit.cpp`, `KitLook.hpp`, `KitLook.cpp`, `GameKitTests.cpp` (a game building as kit params; how its pieces look) |
+| lab-panels | 6k | `BuildingKit.hpp`, `KitPlan.hpp`, `LabPanels.hpp`, `LabPanels.cpp` |
+| lab-plan | 13k | `KitPlan.hpp`, `KitFloorplate.hpp`, `LabPlan.hpp`, `LabInteriorPlan.cpp` |
+| lab-interior | 17k | `BuildingKit.hpp`, `KitPlan.hpp`, `LabInterior.hpp`, `LabPlan.hpp`, `LabInteriorWalls.cpp`, `LabInteriorTests.cpp` |
+| lab-rooms | 12k | `BuildingKit.hpp`, `KitPlan.hpp`, `LabPlan.hpp`, `LabFurnish.hpp`, `LabInteriorRooms.cpp` (meshes: `assets/forma/*.forma`) |
+| lab-work | 21k | `BuildingKit.hpp`, `KitPlan.hpp`, `KitFloorplate.hpp`, `LabInterior.hpp`, `LabPlan.hpp`, `LabWorkGrid.hpp`, `LabTowerHomes.hpp`, `LabMall.hpp`, `LabInteriorWork.cpp`, `LabWorkInteriorTests.cpp` |
+| lab-mall | 12k | `BuildingKit.hpp`, `KitPlan.hpp`, `KitFloorplate.hpp`, `LabPlan.hpp`, `LabWorkGrid.hpp`, `LabMall.hpp`, `LabInteriorMall.cpp` |
+| lab-shops | 11k | `BuildingKit.hpp`, `KitPlan.hpp`, `LabPlan.hpp`, `LabFurnish.hpp`, `LabInteriorShops.cpp` (meshes: `assets/forma/*.forma`) |
+| lab-tower | 14k | `BuildingKit.hpp`, `KitPlan.hpp`, `KitFloorplate.hpp`, `LabPlan.hpp`, `LabWorkGrid.hpp`, `LabTowerHomes.hpp`, `LabInteriorTower.cpp` |
+| lab-work-rooms | 12k | `BuildingKit.hpp`, `KitPlan.hpp`, `LabPlan.hpp`, `LabFurnish.hpp`, `LabInteriorWorkRooms.cpp` (meshes: `assets/forma/*.forma`) |
+| lab-homes | 7k | `LabPlan.hpp`, `LabInteriorHomes.cpp` |
 | floor-shell | 13k | `Interior.hpp`, `InteriorKit.hpp`, `Plates.hpp`, `BuildingForm.hpp`, `InteriorShell.cpp`, `Interior.cpp`, `LayoutStyleTests.cpp` |
 | rendering | 15k | `GameRenderer.hpp`, `GameRenderer.cpp`, `Props.hpp`, `Props.cpp`, `FigureTests.cpp`, `Rain.hpp`, `Rain.cpp`, `OrbitCamera.hpp` |
 | ui | 16k | `main.cpp`, `SimulationHost.hpp`, `SimulationHost.cpp` |
@@ -112,7 +113,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | construction-rules | 1k | `ConstructionRules.hpp`, `ConstructionRules.cpp` |
 | construction | 23k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `World.hpp`, `ConstructionTests.cpp` |
 | site-office | 19k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `World.hpp`, `SiteOfficeTests.cpp` |
-| site-supplies | 17k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `World.hpp`, `SiteSuppliesTests.cpp` |
+| site-supplies | 18k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `World.hpp`, `SiteSuppliesTests.cpp` |
 | construction-counters | 18k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `World.hpp`, `ConstructionCountersTests.cpp` |
 
 ### Simulation library (`sim/`, namespace `mechapunk::sim`)

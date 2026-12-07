@@ -15,8 +15,21 @@ how to make room in a module). One step, one commit; tick it in this file.
 
 ## Steps
 
-### - [ ] S3a. Split the plan from the pieces (building-kit, lab-*)
+### - [x] S3a. Split the plan from the pieces (building-kit, lab-*)
 **Depends on:** S2. **Save change:** no.
+**Done (2026-12-07):** `KitPlan.hpp`, `KitFloorplate.hpp` and `LabPlan.hpp`
+created as the step describes; `StairOf`/`StairWell` moved from
+`LabInteriorWalls.cpp` to `LabInteriorPlan.cpp` (nothing else had to move;
+the six planning files make no `KitPiece`s); `BuildingKit.cpp` now includes
+`LabPlan.hpp` for `HasInterior`; the helper headers include only
+`KitFloorplate.hpp` and `LabPlan.hpp`. `lab-interior` would have gone over
+25k with both halves listed, so `LabInteriorPlan.cpp` plus the three plan
+headers got their own module `lab-plan` (13k) and `lab-interior` (17k) keeps
+walls and tests. Throwaway dump (every piece's exact float bits, kind,
+floor, ornament, facing for `DefaultsOf` of all 18 styles, seeds 1-3):
+before SHA256 `CE84B1BB…F0855`, after the same, 42,179,883 bytes -
+byte-identical; the test was deleted. Build clean, ContextBudget passes,
+ctest 398/398. Nothing left.
 **Manager's note (2026-12-07):** every anchor above verified by rg (the
 declaration lists of `BuildingKit.hpp` and `LabInterior.hpp` were compared
 against this step; the four planning functions added above and `kHomeWindows`

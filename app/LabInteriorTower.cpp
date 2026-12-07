@@ -20,6 +20,8 @@
 #include <map>
 #include <vector>
 
+#include "KitFloorplate.hpp"
+#include "LabPlan.hpp"
 #include "LabTowerHomes.hpp"
 #include "LabWorkGrid.hpp"
 

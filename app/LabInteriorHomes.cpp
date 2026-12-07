@@ -19,7 +19,7 @@
 #include <utility>
 #include <vector>
 
-#include "LabInterior.hpp"
+#include "LabPlan.hpp"
 
 namespace mechapunk {
 namespace {

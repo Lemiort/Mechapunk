@@ -7,8 +7,8 @@
 #include <cstdint>
 #include <utility>
 
-#include "BuildingKitInternal.hpp"
-#include "LabInterior.hpp"
+#include "KitFloorplate.hpp"
+#include "LabPlan.hpp"
 
 namespace mechapunk::workgrid {
 

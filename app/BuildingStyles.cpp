@@ -7,7 +7,7 @@
 #include <cstdint>
 #include <vector>
 
-#include "BuildingKit.hpp"
+#include "KitPlan.hpp"
 
 namespace mechapunk {
 namespace {

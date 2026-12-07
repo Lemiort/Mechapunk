@@ -11,7 +11,9 @@
 
 #include <glm/geometric.hpp>
 
+#include "BuildingKit.hpp"
 #include "LabInterior.hpp"
+#include "LabPlan.hpp"
 
 namespace mechapunk {
 namespace {
@@ -22,7 +24,6 @@ constexpr float kDoorWidth = 0.9F;
 constexpr float kDoorTop = 2.2F;
 constexpr float kPartition = 0.12F;
 constexpr float kPartyWall = 0.2F;
-constexpr float kRiser = 0.18F;
 constexpr float kTread = 0.28F;
 constexpr float kLanding = 1.2F;
 constexpr float kShaft = 2.2F;
@@ -390,52 +391,6 @@ private:
 };
 
 }  // namespace
-
-Stair StairOf(const KitParams& p, const LabInterior& interior) {
-    // The core every floor with stairs shares.
-    Stair stair;
-    LabRect shared{-1e9F, 1e9F, -1e9F, 1e9F};
-    bool any = false;
-    for (const LabFloorPlan& plan : interior.floors) {
-        if (plan.core.Width() >= 1.0F) {
-            shared = {std::max(shared.x0, plan.core.x0), std::min(shared.x1, plan.core.x1), std::max(shared.z0, plan.core.z0),
-                      std::min(shared.z1, plan.core.z1)};
-            any = true;
-        }
-    }
-    if (!any || shared.Width() < 1.0F || shared.Depth() < 1.0F) {
-        return stair;
-    }
-    // An even count of risers, so the second flight ends on the floor above.
-    const int risers = 2 * std::max(1, static_cast<int>(std::lround(p.floorHeight / (2.0F * kRiser))));
-    stair.flight = risers / 2;
-    stair.rise = p.floorHeight / static_cast<float>(risers);
-    stair.run = static_cast<float>(stair.flight) * kTread;
-    stair.band = std::min(1.2F, (shared.Depth() - 0.3F) * 0.5F);
-    // Its foot past a landing on the floor at the west end, its back to the
-    // core's wall away from the corridors that reach it.
-    stair.x0 = shared.x0 + 0.2F + kLanding;
-    int behind = 0;
-    int before = 0;
-    for (const LabFloorPlan& plan : interior.floors) {
-        if (plan.corridor && plan.core.Width() >= 1.0F) {
-            (plan.core.z0 >= plan.corridorZ1 - 0.01F ? before : behind) += 1;
-        }
-    }
-    stair.flipped = before > behind;
-    stair.z1 = stair.flipped ? shared.z1 - 0.1F - stair.band : shared.z0 + 0.1F;
-    stair.z2 = stair.flipped ? stair.z1 - 0.1F - stair.band : stair.z1 + stair.band + 0.1F;
-    return stair;
-}
-
-LabRect StairWell(const KitParams& p, const LabInterior& interior, std::uint32_t floor) {
-    const auto below = std::ranges::find(interior.floors, floor - 1U, &LabFloorPlan::floor);
-    const Stair stair = StairOf(p, interior);
-    if (floor == 0 || stair.flight == 0 || below == interior.floors.end() || below->core.Width() < 1.0F) {
-        return {};
-    }
-    return {stair.x0, stair.x0 + stair.run, std::min(stair.z1, stair.z2), std::max(stair.z1, stair.z2) + stair.band};
-}
 
 void BuildInterior(const KitParams& params, const LabInterior& interior, std::vector<KitPiece>& pieces) {
     Walls walls(params, pieces);

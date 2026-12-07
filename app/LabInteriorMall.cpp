@@ -19,7 +19,9 @@
 #include <cstdint>
 #include <vector>
 
+#include "KitFloorplate.hpp"
 #include "LabMall.hpp"
+#include "LabPlan.hpp"
 #include "LabWorkGrid.hpp"
 
 namespace mechapunk {

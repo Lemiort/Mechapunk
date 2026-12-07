@@ -17,9 +17,9 @@
 #include <optional>
 #include <vector>
 
-#include "BuildingKitInternal.hpp"
-#include "LabInterior.hpp"
+#include "KitFloorplate.hpp"
 #include "LabMall.hpp"
+#include "LabPlan.hpp"
 #include "LabTowerHomes.hpp"
 #include "LabWorkGrid.hpp"
 

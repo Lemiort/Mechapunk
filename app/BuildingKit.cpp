@@ -9,6 +9,7 @@
 
 #include "BuildingKitInternal.hpp"
 #include "LabInterior.hpp"
+#include "LabPlan.hpp"
 
 namespace mechapunk {
 

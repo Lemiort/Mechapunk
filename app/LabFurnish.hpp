@@ -11,7 +11,8 @@
 #include <cstdint>
 #include <vector>
 
-#include "LabInterior.hpp"
+#include "BuildingKit.hpp"
+#include "LabPlan.hpp"
 
 namespace mechapunk::furnish {
 
