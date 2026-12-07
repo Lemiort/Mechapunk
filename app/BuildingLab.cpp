@@ -206,6 +206,10 @@ private:
                 p_.podiumFloors = static_cast<std::uint32_t>(podium);
             }
             Changed(ImGui::SliderFloat("tower share of the lot", &p_.towerShare, 0.2F, 0.9F));
+            int shape = static_cast<int>(p_.towerShape);
+            if (Changed(ImGui::Combo("megatower shape", &shape, "from the seed\0level\0pyramid\0ramp\0spiral\0"))) {
+                p_.towerShape = static_cast<TowerShape>(shape);
+            }
             int every = static_cast<int>(p_.setbackEvery);
             if (Changed(ImGui::SliderInt("setback every (floors)", &every, 1, 30))) {
                 p_.setbackEvery = static_cast<std::uint32_t>(every);

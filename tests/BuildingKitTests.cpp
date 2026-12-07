@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <cstdint>
 #include <cstdlib>
+#include <functional>
 #include <vector>
 
 #include "BuildingKit.hpp"
@@ -203,12 +204,13 @@ TEST(BuildingKit, AMegatowerIsBodiesWeldedTogether) {
             }
         }
     }
-    // Bodies are mirrored left to right: each tier has its twin across the
+    // A pyramid or a level tower is mirrored left to right: each tier has its twin across the
     // tower's middle, on the same floors with the same facade.
     for (std::uint32_t seed = 1; seed <= 20; ++seed) {
         for (const LabStyle style : {LabStyle::Skyscraper, LabStyle::PointTower, LabStyle::TwinTowers}) {
             KitParams seeded = mechapunk::Clamped(mechapunk::DefaultsOf(style));
             seeded.seed = seed;
+            seeded.towerShape = seed % 2U == 0U ? mechapunk::TowerShape::Pyramid : mechapunk::TowerShape::Level;
             std::vector<mechapunk::Mass> tiers;
             for (const auto& mass : mechapunk::MassingOf(seeded)) {
                 if (mass.ownFacade) {
@@ -231,4 +233,39 @@ TEST(BuildingKit, AMegatowerIsBodiesWeldedTogether) {
     }
     const auto pieces = mechapunk::GenerateBuilding(params);
     EXPECT_GT(std::ranges::count(pieces, PieceKind::Louvre, &mechapunk::KitPiece::kind), 0);
+}
+
+TEST(BuildingKit, AMegatowerTakesItsShape) {
+    using mechapunk::TowerShape;
+    KitParams params = mechapunk::Clamped(mechapunk::DefaultsOf(LabStyle::Skyscraper));
+    // The roofs of the bodies, highest first.
+    const auto roofs = [&](TowerShape shape) {
+        params.towerShape = shape;
+        std::vector<std::uint32_t> ends;
+        for (const auto& mass : mechapunk::MassingOf(params)) {
+            if (mass.ownFacade && mass.facade != mechapunk::FacadeKit::Louvres) {
+                ends.push_back(mass.endFloor);
+            }
+        }
+        std::ranges::sort(ends, std::greater{});
+        // Each body's roof is the end of its last tier: keep the tops.
+        std::vector<std::uint32_t> tops;
+        for (const auto end : ends) {
+            if (std::ranges::find(tops, end) == tops.end()) {
+                tops.push_back(end);
+            }
+        }
+        return tops;
+    };
+    for (std::uint64_t seed = 1; seed <= 10; ++seed) {
+        params.seed = seed;
+        EXPECT_EQ(roofs(TowerShape::Level).front(), params.floors);
+        // A spiral's bodies all end at different floors, a step apart.
+        const auto spiral = roofs(TowerShape::Spiral);
+        EXPECT_EQ(spiral.front(), params.floors) << seed;
+        EXPECT_GE(spiral.size(), 4U) << seed;
+        // A ramp is tallest at one side.
+        const auto ramp = roofs(TowerShape::Ramp);
+        EXPECT_EQ(ramp.front(), params.floors) << seed;
+    }
 }

@@ -122,16 +122,73 @@ std::vector<int> Split(int length, int parts, const KitParams& p, std::uint32_t 
     return {0, side, length - side, length};
 }
 
+// The rank of each cell of a megatower's grid (row by row, back first):
+// how many steps it ends under the tallest body, by the tower's shape.
+std::vector<int> Ranks(TowerShape shape, int columns, int rows, std::uint32_t roll) {
+    std::vector<int> ranks(static_cast<std::size_t>(columns * rows), 0);
+    const auto at = [&](int column, int row) -> int& { return ranks.at(static_cast<std::size_t>((row * columns) + column)); };
+    switch (shape) {
+        case TowerShape::FromSeed:
+        case TowerShape::Level: break;
+        case TowerShape::Pyramid:
+            for (int row = 0; row < rows; ++row) {
+                for (int column = 0; column < columns; ++column) {
+                    at(column, row) = (columns == 3 && column != 1 ? 1 : 0) + (rows == 3 && row != 1 ? 1 : 0);
+                }
+            }
+            break;
+        case TowerShape::Ramp: {
+            // Rising across the street or back from it; low end by the seed.
+            const bool alongX = roll % 2U == 0U;
+            const bool flip = (roll >> 1U) % 2U == 0U;
+            for (int row = 0; row < rows; ++row) {
+                for (int column = 0; column < columns; ++column) {
+                    const int step = alongX ? column : rows - 1 - row;
+                    const int last = alongX ? columns - 1 : rows - 1;
+                    at(column, row) = flip ? last - step : step;
+                }
+            }
+            break;
+        }
+        case TowerShape::Spiral: {
+            // The ring clockwise from a corner the seed picks, the last cell
+            // tallest; a 3 x 3 grid's middle stands above them all.
+            std::vector<std::pair<int, int>> ring;
+            for (int column = 0; column < columns; ++column) {
+                ring.emplace_back(column, 0);
+            }
+            for (int row = 1; row < rows; ++row) {
+                ring.emplace_back(columns - 1, row);
+            }
+            for (int column = columns - 2; column >= 0; --column) {
+                ring.emplace_back(column, rows - 1);
+            }
+            for (int row = rows - 2; row >= 1; --row) {
+                ring.emplace_back(0, row);
+            }
+            const auto cells = static_cast<int>(ring.size());
+            const int start = static_cast<int>(roll % static_cast<std::uint32_t>(cells));
+            const bool middle = columns == 3 && rows == 3;
+            for (int index = 0; index < cells; ++index) {
+                const auto [column, row] = ring.at(static_cast<std::size_t>((start + index) % cells));
+                at(column, row) = cells - index - (middle ? 0 : 1);
+            }
+            break;
+        }
+    }
+    return ranks;
+}
+
 // A megatower: one mass made of several bodies welded together, so it
 // reads as a cluster of towers that is one building. The footprint is cut
 // into a grid (2 or 3 a side, mirrored about the middle), each cell a body.
 // All bodies share one rhythm: tiers of 8 to 14 floors with 2-floor
 // louvred waists between them at the same floors, set 2 m in on outer
-// faces. A body's height follows where it stands, not chance: the middle
-// row or column of a 3-wide grid is tallest, each step out from it ends a
-// whole tier lower (a 3 x 3 grid's corners two tiers); a 2 x 2 grid is
-// level, or by the seed its street row a tier lower. Bodies standing alike
-// (same level, mirrored) share facades and their outer faces' 1 m moves.
+// faces. How high each body goes follows the tower's shape (`Ranks`): a
+// level, pyramid or ramp drops a whole tier a step; a spiral climbs a few
+// floors a step round the ring. Bodies of the same rank standing alike
+// share facades and their outer faces' 1 m moves, so a pyramid or a level
+// tower is mirrored.
 void MegaTower(const KitParams& p, Massing& m, const TowerSite& site, bool offices, std::uint32_t salt) {
     if (site.end <= site.first + 4U) {
         m.Centred(site.cx, site.cz, site.width, site.depth, site.first, site.end);
@@ -159,7 +216,15 @@ void MegaTower(const KitParams& p, Massing& m, const TowerSite& site, bool offic
         tiers.push_back({.first = floor, .end = floor + height});
         floor += height + (floor + height < site.end ? 2U : 0U);
     }
-    const bool streetStep = columns == 2 && rows == 2 && tiers.size() >= 2 && Pick(p.seed, salt + 30U) % 2U == 0U;
+    TowerShape shape = p.towerShape;
+    if (shape == TowerShape::FromSeed) {
+        shape = static_cast<TowerShape>(1U + (Pick(p.seed, salt + 30U) % 4U));
+    }
+    const std::vector<int> ranks = Ranks(shape, columns, rows, Pick(p.seed, salt + 31U));
+    const int highest = std::ranges::max(ranks);
+    // A spiral's step: the tower's height spread over its ranks, 2 to 5 floors.
+    const auto spiralStep =
+        std::clamp(static_cast<int>(site.end - site.first) / (2 * std::max(1, highest)), 2, 5);
     for (int row = 0; row < rows; ++row) {
         for (int column = 0; column < columns; ++column) {
             const int cx0 = x0 + xs.at(static_cast<std::size_t>(column));
@@ -170,17 +235,22 @@ void MegaTower(const KitParams& p, Massing& m, const TowerSite& site, bool offic
             const bool east = column == columns - 1;
             const bool back = row == 0;
             const bool front = row == rows - 1;
-            // Steps down from the tallest, by where the body stands.
+            const int rank = ranks.at(static_cast<std::size_t>((row * columns) + column));
+            // Where this body's roof is.
+            std::uint32_t top = site.end;
+            if (shape == TowerShape::Spiral) {
+                top = site.end - static_cast<std::uint32_t>(rank * spiralStep);
+            } else {
+                const std::size_t drop = std::min(static_cast<std::size_t>(rank), tiers.size() - 1U);
+                top = tiers.at(tiers.size() - 1U - drop).end;
+            }
+            // Bodies standing alike roll alike: the rank and which way out.
             const bool outX = columns == 3 && column != 1;
             const bool outZ = rows == 3 && row != 1;
-            std::size_t drop = (outX ? 1U : 0U) + (outZ ? 1U : 0U) + (streetStep && front ? 1U : 0U);
-            drop = std::min(drop, tiers.size() - 1U);
-            // Bodies standing alike roll alike: the level and which way out.
-            const std::uint32_t kind = (static_cast<std::uint32_t>(drop) * 4U) + (outX ? 1U : 0U) + (outZ ? 2U : 0U);
-            const std::size_t count = tiers.size() - drop;
+            const auto kind = (static_cast<std::uint32_t>(rank) * 4U) + (outX ? 1U : 0U) + (outZ ? 2U : 0U);
             int offset = 0;
             FacadeKit last = FacadeKit::Blank;
-            for (std::size_t tier = 0; tier < count; ++tier) {
+            for (std::size_t tier = 0; tier < tiers.size() && tiers.at(tier).first < top; ++tier) {
                 const std::uint32_t roll = Pick(p.seed, salt + 100U + (kind * 37U) + static_cast<std::uint32_t>(tier));
                 offset = std::clamp(offset + static_cast<int>(roll % 3U) - 1, -1, 1);
                 const auto out = [&](bool outside) { return outside ? offset : 0; };
@@ -190,8 +260,12 @@ void MegaTower(const KitParams& p, Massing& m, const TowerSite& site, bool offic
                 }
                 last = kit;
                 const Tier& t = tiers.at(tier);
-                m.AddFacade(cx0 - out(west), cx1 + out(east), cz0 - out(back), cz1 + out(front), t.first, t.end, kit);
-                if (tier + 1U < count) {
+                // The next tier goes on only if 3 floors of it fit under the
+                // roof; else this one rises to the roof over the waist.
+                const bool next = tier + 1U < tiers.size() && tiers.at(tier + 1U).first + 3U <= top;
+                const std::uint32_t end = next ? t.end : top;
+                m.AddFacade(cx0 - out(west), cx1 + out(east), cz0 - out(back), cz1 + out(front), t.first, end, kit);
+                if (next) {
                     const auto in = [](bool outside) { return outside ? 2 : 0; };
                     m.AddFacade(cx0 + in(west), cx1 - in(east), cz0 + in(back), cz1 - in(front), t.end,
                                 tiers.at(tier + 1U).first, FacadeKit::Louvres);

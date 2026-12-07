@@ -224,6 +224,14 @@ open floor's slab by its plate, nothing above. City view draws no interiors.
   cuts are mirrored about the middle, and bodies standing alike share
   facades and offsets, so every tower is mirrored left to right (a test
   checks 20 seeds of three styles).
+- The user, 2026-12-07: also linear rising and rising round the circle,
+  several shapes for one style. `KitParams::towerShape` (`TowerShape`;
+  lab combo "megatower shape", default from the seed): level, pyramid
+  (the mirrored rule above), ramp (rising a tier a step across the street
+  or back from it, low end by the seed), spiral (the ring of bodies
+  clockwise from a corner the seed picks, each 2-5 floors above the one
+  before; a 3 x 3 grid's middle highest). `Ranks` in
+  `BuildingStyles.cpp` gives each cell its steps under the tallest.
   Open: interiors for lots other than the game's 26 x 22 (the cutaway shows
   the open floor cut at 1.3 m, without rooms), and the game's city on lots.
 - Exteriors as elemental blocks, not boxes with windows stuck on them:

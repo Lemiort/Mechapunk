@@ -100,6 +100,11 @@ struct StyleRules {
 };
 [[nodiscard]] const StyleRules& RulesOf(LabStyle style);
 
+// How a megatower's bodies rise: one height; a pyramid, the middle
+// tallest and mirrored; a ramp rising from one side to the other; a spiral
+// rising round the ring, each body a few floors above the one before.
+enum class TowerShape : std::uint8_t { FromSeed, Level, Pyramid, Ramp, Spiral };
+
 struct KitParams {
     LabStyle style{LabStyle::Dorm};
     int lotWidth{24};  // Tiles along the street.
@@ -110,6 +115,7 @@ struct KitParams {
     // The massing.
     std::uint32_t podiumFloors{3};
     float towerShare{0.5F};       // A tower's side as a share of the lot's.
+    TowerShape towerShape{TowerShape::FromSeed};
     std::uint32_t setbackEvery{5};
     int setbackStep{3};           // Meters a setback or terrace steps in.
     int wingWidth{14};
