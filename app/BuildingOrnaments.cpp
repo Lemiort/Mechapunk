@@ -20,7 +20,8 @@ const char* OrnamentName(Ornament ornament) {
     static constexpr std::array<const char*, kOrnaments> kNames{
         "",      "sunburst", "chevron",     "relief",       "spire",          "portal", "mask",
         "vent",  "window_cross", "window_grid", "window_french", "window_shutter", "aircon",
-        "sash_one", "sash_two", "sash_six", "surround", "grille", "window_unit", "box_fan", "brace", "bevel_down", "bevel_up"};
+        "sash_one", "sash_two", "sash_six", "surround", "grille", "window_unit", "box_fan", "brace", "bevel_down", "bevel_up",
+        "bed", "bed_single", "sofa", "desk", "chair", "wardrobe", "kitchen", "fridge", "table", "toilet", "shower", "washbasin", "wall_screen", "shop_shelf", "shop_counter", "bench", "plant"};
     return kNames.at(static_cast<std::size_t>(ornament));
 }
 
@@ -57,7 +58,24 @@ constexpr std::array<Modelled, kOrnaments> kModelled{{{.width = 1.0F, .height = 
                                                       {.width = 0.5F, .height = 0.5F, .depth = 0.14F},
                                                       {.width = 0.4F, .height = 1.0F, .depth = 1.0F},
                                                       {.width = 1.0F, .height = 1.0F, .depth = 1.0F},
-                                                      {.width = 1.0F, .height = 1.0F, .depth = 1.0F}}};
+                                                      {.width = 1.0F, .height = 1.0F, .depth = 1.0F},
+                                                      {.width = 1.600F, .height = 1.000F, .depth = 2.100F},
+                                                      {.width = 0.950F, .height = 0.900F, .depth = 2.100F},
+                                                      {.width = 2.000F, .height = 0.735F, .depth = 0.860F},
+                                                      {.width = 1.400F, .height = 1.370F, .depth = 0.650F},
+                                                      {.width = 0.480F, .height = 0.930F, .depth = 0.495F},
+                                                      {.width = 1.000F, .height = 2.100F, .depth = 0.600F},
+                                                      {.width = 2.020F, .height = 2.200F, .depth = 0.620F},
+                                                      {.width = 0.700F, .height = 1.950F, .depth = 0.720F},
+                                                      {.width = 1.400F, .height = 0.750F, .depth = 0.800F},
+                                                      {.width = 0.400F, .height = 0.525F, .depth = 0.660F},
+                                                      {.width = 0.900F, .height = 2.075F, .depth = 0.900F},
+                                                      {.width = 0.600F, .height = 1.525F, .depth = 0.480F},
+                                                      {.width = 1.600F, .height = 0.950F, .depth = 0.040F},
+                                                      {.width = 1.800F, .height = 2.000F, .depth = 0.500F},
+                                                      {.width = 1.860F, .height = 1.300F, .depth = 0.660F},
+                                                      {.width = 1.600F, .height = 0.450F, .depth = 0.450F},
+                                                      {.width = 0.690F, .height = 1.370F, .depth = 0.640F}}};
 
 // Sash windows, their grilles and surrounds were modelled round an opening
 // 1.0 x 1.7 m.
@@ -490,4 +508,11 @@ void Builder::AirCons(const Edge& edge, const Mass& mass, const std::vector<Open
 }
 
 }  // namespace kit
+
+ModelSize ModelSizeOf(Ornament ornament) {
+    const auto& size = kit::kModelled.at(static_cast<std::size_t>(ornament));
+    const float lift = ornament == Ornament::Toilet ? 0.25F : ornament == Ornament::Washbasin ? 0.35F : 0.0F;
+    return {.width = size.width, .height = size.height, .depth = size.depth, .lift = lift};
+}
+
 }  // namespace mechapunk

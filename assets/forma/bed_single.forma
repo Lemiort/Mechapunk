@@ -1,0 +1,12 @@
+# A single bed with a padded headboard and a lit strip under it.
+# Y-up in the game's axes, front toward +z, back on z = 0, base on y = 0.
+_mattress = box(0.9, 0.2, 1.95) | bevel(all, 0.05) | move(0, 0.45, 1.1)
+_pillow = box(0.6, 0.12, 0.35) | bevel(all, 0.05) | move(0, 0.61, 0.32)
+_blanket = box(0.94, 0.05, 1.15) | bevel(all, 0.02) | move(0, 0.575, 1.5)
+_head = box(0.95, 0.9, 0.12) | bevel(all, 0.03) | move(0, 0.45, 0.06)
+bed_single = box(0.8, 0.1, 1.9, at=(0, 0.05, 1.05))
+  | add(box(0.95, 0.25, 2.1, at=(0, 0.225, 1.05)))
+  | add(_mattress)
+  | add(_pillow)
+  | add(_blanket)
+  | add(_head)

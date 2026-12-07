@@ -1,0 +1,3 @@
+# The lit parts of wardrobe.forma (drawn glowing in the lab).
+wardrobe_accent = box(0.02, 0.8, 0.02, at=(-0.05, 1.1, 0.61))
+  | add(box(0.02, 0.8, 0.02, at=(0.05, 1.1, 0.61)))

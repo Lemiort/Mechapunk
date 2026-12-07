@@ -1,0 +1,3 @@
+# The lit parts of wall_screen.forma (drawn glowing in the lab).
+wall_screen_accent = box(1.52, 0.87, 0.01, at=(0, 0.475, 0.045))
+

@@ -1,0 +1,5 @@
+# A wardrobe with two doors; lit pull strips.
+# Y-up in the game's axes, front toward +z, back on z = 0, base on y = 0.
+wardrobe = box(1, 2.1, 0.6, at=(0, 1.05, 0.3))
+  | cut(box(0.012, 2, 0.04, at=(0, 1.05, 0.6)))
+  | cut(box(0.96, 0.012, 0.04, at=(0, 0.06, 0.6)))

@@ -1,0 +1,6 @@
+# A tall fridge with a status display.
+# Y-up in the game's axes, front toward +z, back on z = 0, base on y = 0.
+_body = box(0.7, 1.95, 0.68) | bevel(all, 0.03) | move(0, 0.975, 0.34)
+fridge = _body
+  | add(box(0.03, 0.6, 0.04, at=(0.3, 1.5, 0.7)))
+  | cut(box(0.72, 0.012, 0.04, at=(0, 1.25, 0.68)))

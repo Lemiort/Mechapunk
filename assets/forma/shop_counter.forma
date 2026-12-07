@@ -1,0 +1,5 @@
+# A shop counter with a till; a lit band along its front and the till screen.
+# Y-up in the game's axes, front toward +z, back on z = 0, base on y = 0.
+shop_counter = box(1.8, 1, 0.6, at=(0, 0.5, 0.3))
+  | add(box(1.86, 0.05, 0.66, at=(0, 1.025, 0.3)))
+  | add(box(0.35, 0.25, 0.3, at=(0.5, 1.175, 0.2)))

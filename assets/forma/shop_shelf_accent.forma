@@ -1,0 +1,5 @@
+# The lit parts of shop_shelf.forma (drawn glowing in the lab).
+shop_shelf_accent = box(1.72, 0.015, 0.01, at=(0, 0.1, 0.495))
+  | add(box(1.72, 0.015, 0.01, at=(0, 0.6, 0.495)))
+  | add(box(1.72, 0.015, 0.01, at=(0, 1.1, 0.495)))
+  | add(box(1.72, 0.015, 0.01, at=(0, 1.6, 0.495)))

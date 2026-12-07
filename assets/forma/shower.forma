@@ -1,0 +1,7 @@
+# A shower: a tray, glass on two sides, a rain head; a lit niche.
+# Y-up in the game's axes, front toward +z, back on z = 0, base on y = 0.
+shower = box(0.9, 0.08, 0.9, at=(0, 0.04, 0.45))
+  | add(box(0.9, 1.95, 0.012, at=(0, 1.055, 0.894)))
+  | add(box(0.012, 1.95, 0.9, at=(0.444, 1.055, 0.45)))
+  | add(box(0.25, 0.02, 0.25, at=(0, 2.04, 0.3)))
+  | add(box(0.03, 0.03, 0.2, at=(0, 2.06, 0.1)))

@@ -1,0 +1,7 @@
+# A vanity with a basin, a tap and a mirror; a light over the mirror.
+# Y-up in the game's axes, front toward +z, back on z = 0, base on y = 0.
+washbasin = box(0.6, 0.5, 0.45, at=(0, 0.6, 0.225))
+  | add(box(0.6, 0.12, 0.48, at=(0, 0.91, 0.24)))
+  | add(box(0.03, 0.15, 0.03, at=(0, 1.04, 0.05)))
+  | add(box(0.55, 0.75, 0.02, at=(0, 1.5, 0.01)))
+  | cut(box(0.44, 0.1, 0.3, at=(0, 0.95, 0.27)))

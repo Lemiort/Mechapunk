@@ -1,0 +1,7 @@
+# A potted plant.
+# Y-up in the game's axes, front toward +z, back on z = 0, base on y = 0.
+_leaves = sphere(0.32) | scale(1, 1.4, 1) | move(0, 0.85, 0.25)
+_leaves2 = sphere(0.22) | move(0.15, 1.15, 0.2)
+plant = box(0.4, 0.45, 0.4, at=(0, 0.225, 0.25))
+  | add(_leaves)
+  | add(_leaves2)

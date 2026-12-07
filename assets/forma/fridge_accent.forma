@@ -1,0 +1,3 @@
+# The lit parts of fridge.forma (drawn glowing in the lab).
+fridge_accent = box(0.16, 0.08, 0.01, at=(-0.15, 1.55, 0.685))
+

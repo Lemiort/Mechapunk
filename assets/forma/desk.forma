@@ -1,0 +1,8 @@
+# A desk with a drawer pedestal and a monitor; the screen glows.
+# Y-up in the game's axes, front toward +z, back on z = 0, base on y = 0.
+desk = box(1.4, 0.04, 0.65, at=(0, 0.73, 0.325))
+  | add(box(0.04, 0.71, 0.6, at=(-0.68, 0.355, 0.33)))
+  | add(box(0.4, 0.71, 0.55, at=(0.48, 0.355, 0.32)))
+  | add(box(0.06, 0.25, 0.06, at=(0, 0.875, 0.12)))
+  | add(box(0.2, 0.02, 0.15, at=(0, 0.76, 0.12)))
+  | add(box(0.8, 0.44, 0.04, at=(0, 1.15, 0.1)))

@@ -1,0 +1,3 @@
+# A flat screen on the wall; the screen glows.
+# Y-up in the game's axes, front toward +z, back on z = 0, base on y = 0.
+wall_screen = box(1.6, 0.95, 0.04, at=(0, 0.475, 0.02))

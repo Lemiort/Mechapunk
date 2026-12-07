@@ -234,10 +234,37 @@ enum class Ornament : std::uint8_t {
     Brace,          // a steel truss propping an overhang
     BevelDown,      // a sloped skirt where a wall steps in
     BevelUp,        // a sloped underside where a block sits on a narrower floor
+    // Furniture of the interiors; most have lit parts in `<name>_accent.obj`.
+    Bed,            // a double bed with a padded headboard
+    BedSingle,      // a single bed
+    Sofa,           // a low sofa
+    Desk,           // a desk with a monitor
+    Chair,          // a chair
+    Wardrobe,       // a wardrobe
+    Kitchen,        // a kitchen run with wall cabinets
+    Fridge,         // a tall fridge
+    Table,          // a dining table
+    Toilet,         // a wall-hung toilet
+    Shower,         // a shower behind glass
+    Washbasin,      // a vanity basin under a mirror
+    WallScreen,     // a flat screen on a wall
+    ShopShelf,      // a stocked shop shelf
+    ShopCounter,    // a shop counter with a till
+    Bench,          // a lobby bench
+    Plant,          // a potted plant
 };
-inline constexpr int kOrnaments = 23;
+inline constexpr int kOrnaments = 40;
 // The mesh's file name without the extension ("" for None).
 [[nodiscard]] const char* OrnamentName(Ornament ornament);
+// The size a mesh was modelled at (m): width along x, height, depth along
+// z; `lift` is how far above the floor its lowest part hangs.
+struct ModelSize {
+    float width{1.0F};
+    float height{1.0F};
+    float depth{1.0F};
+    float lift{0.0F};
+};
+[[nodiscard]] ModelSize ModelSizeOf(Ornament ornament);
 
 struct KitPiece {
     glm::vec3 minimum{0.0F};

@@ -14,6 +14,7 @@
 #include <cstdint>
 #include <cstdlib>
 #include <exception>
+#include <filesystem>
 #include <map>
 #include <memory>
 #include <string>
@@ -436,7 +437,13 @@ private:
             if (wireframe_) {
                 continue;  // Only the lines are drawn.
             }
-            const vec3 color = colors_.at(static_cast<std::size_t>(piece.kind));
+            vec3 color = colors_.at(static_cast<std::size_t>(piece.kind));
+            if (piece.kind == PieceKind::Furniture) {
+                // Furniture in a few dark finishes, one a piece.
+                constexpr std::array kFinishes{vec3{1.0F}, vec3{1.6F, 0.7F, 0.7F}, vec3{0.6F, 1.1F, 1.2F},
+                                               vec3{1.4F, 1.2F, 0.8F}, vec3{0.75F}};
+                color *= kFinishes.at(piece.index % kFinishes.size());
+            }
             std::shared_ptr<const Material> material = palette.Get(color);
             if (piece.kind == PieceKind::Neon) {
                 const vec3 neon = neonFromSeed_ ? kNeon.at(p_.seed % kNeon.size()) : color;
@@ -457,6 +464,14 @@ private:
             auto& group = groups[{drawn, material.get()}];
             group.mesh = drawn;
             group.material = material;
+            if (const Mesh* accent = accentMeshes_.at(ornament).get(); mesh != nullptr && accent != nullptr) {
+                const vec3 neon = kNeon.at(p_.seed % kNeon.size());
+                const auto glowing = palette.GetGlowing(neon, neon * 2.0F);
+                auto& lit = groups[{accent, glowing.get()}];
+                lit.mesh = accent;
+                lit.material = glowing;
+                lit.transforms.push_back(FitOrnament(*mesh, piece));
+            }
             group.transforms.push_back(mesh != nullptr ? FitOrnament(*mesh, piece)
                                                        : Transform{.position = vec3{(piece.minimum.x + piece.maximum.x) * 0.5F,
                                                                                     piece.minimum.y,
@@ -524,6 +539,17 @@ private:
                     std::make_unique<Mesh>(gsl_lite::not_null{renderer_.Assets().ground}, path);
             } catch (const std::exception& error) {
                 spdlog::warn("ornament {} not loaded: {}", path, error.what());
+            }
+            // Lit parts, drawn glowing in the building's neon colour.
+            const std::string accent =
+                std::string("models/deco/") + OrnamentName(static_cast<Ornament>(index)) + "_accent.obj";
+            if (std::filesystem::exists(accent)) {
+                try {
+                    accentMeshes_.at(static_cast<std::size_t>(index)) =
+                        std::make_unique<Mesh>(gsl_lite::not_null{renderer_.Assets().ground}, accent);
+                } catch (const std::exception& error) {
+                    spdlog::warn("ornament {} not loaded: {}", accent, error.what());
+                }
             }
         }
     }
@@ -621,6 +647,7 @@ private:
     bool neonFromSeed_{true};
     bool ornamentsLoaded_{false};
     std::array<std::unique_ptr<Mesh>, kOrnaments> ornamentMeshes_{};
+    std::array<std::unique_ptr<Mesh>, kOrnaments> accentMeshes_{};
     int topFloor_{1};
     float daylight_{1.0F};
     float sunHeight_{40.0F};

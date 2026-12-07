@@ -1,0 +1,10 @@
+# A chair on a steel frame.
+# Y-up in the game's axes, front toward +z, back on z = 0, base on y = 0.
+_seat = box(0.48, 0.07, 0.48) | bevel(all, 0.02) | move(0, 0.46, 0.27)
+_back = box(0.48, 0.42, 0.05) | bevel(all, 0.02) | move(0, 0.72, 0.04)
+chair = _seat
+  | add(_back)
+  | add(box(0.04, 0.43, 0.04, at=(-0.2, 0.215, 0.07)))
+  | add(box(0.04, 0.43, 0.04, at=(0.2, 0.215, 0.07)))
+  | add(box(0.04, 0.43, 0.04, at=(-0.2, 0.215, 0.47)))
+  | add(box(0.04, 0.43, 0.04, at=(0.2, 0.215, 0.47)))

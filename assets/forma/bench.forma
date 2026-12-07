@@ -1,0 +1,6 @@
+# A lobby bench on two steel legs, lit underneath.
+# Y-up in the game's axes, front toward +z, back on z = 0, base on y = 0.
+_seat = box(1.6, 0.08, 0.45) | bevel(all, 0.02) | move(0, 0.41, 0.25)
+bench = _seat
+  | add(box(0.06, 0.37, 0.4, at=(-0.7, 0.185, 0.25)))
+  | add(box(0.06, 0.37, 0.4, at=(0.7, 0.185, 0.25)))

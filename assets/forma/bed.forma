@@ -1,0 +1,14 @@
+# A double bed: a low platform, a mattress, pillows and a blanket, a padded headboard; lit strips on the headboard and under the platform.
+# Y-up in the game's axes, front toward +z, back on z = 0, base on y = 0.
+_mattress = box(1.5, 0.2, 1.95) | bevel(all, 0.05) | move(0, 0.45, 1.1)
+_pillow1 = box(0.6, 0.12, 0.35) | bevel(all, 0.05) | move(-0.36, 0.61, 0.32)
+_pillow2 = box(0.6, 0.12, 0.35) | bevel(all, 0.05) | move(0.36, 0.61, 0.32)
+_blanket = box(1.54, 0.05, 1.15) | bevel(all, 0.02) | move(0, 0.575, 1.5)
+_head = box(1.6, 1, 0.12) | bevel(all, 0.03) | move(0, 0.5, 0.06)
+bed = box(1.4, 0.1, 1.9, at=(0, 0.05, 1.05))
+  | add(box(1.6, 0.25, 2.1, at=(0, 0.225, 1.05)))
+  | add(_mattress)
+  | add(_pillow1)
+  | add(_pillow2)
+  | add(_blanket)
+  | add(_head)

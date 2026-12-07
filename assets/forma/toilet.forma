@@ -1,0 +1,6 @@
+# A wall-hung toilet with its cistern.
+# Y-up in the game's axes, front toward +z, back on z = 0, base on y = 0.
+_bowl = box(0.38, 0.3, 0.48) | bevel(all, 0.06) | move(0, 0.4, 0.42)
+toilet = box(0.4, 0.35, 0.18, at=(0, 0.6, 0.09))
+  | add(_bowl)
+  | add(box(0.4, 0.03, 0.46, at=(0, 0.565, 0.42)))

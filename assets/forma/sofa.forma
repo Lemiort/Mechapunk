@@ -1,0 +1,13 @@
+# A low sofa: a plinth, two seat cushions, a back and arms; lit underneath.
+# Y-up in the game's axes, front toward +z, back on z = 0, base on y = 0.
+_seat1 = box(0.86, 0.18, 0.62) | bevel(all, 0.05) | move(-0.44, 0.34, 0.53)
+_seat2 = box(0.86, 0.18, 0.62) | bevel(all, 0.05) | move(0.44, 0.34, 0.53)
+_back = box(1.8, 0.45, 0.22) | bevel(all, 0.06) | move(0, 0.56, 0.14)
+_arm1 = box(0.14, 0.55, 0.86) | bevel(all, 0.05) | move(-0.93, 0.325, 0.43)
+_arm2 = box(0.14, 0.55, 0.86) | bevel(all, 0.05) | move(0.93, 0.325, 0.43)
+sofa = box(1.8, 0.2, 0.8, at=(0, 0.15, 0.42))
+  | add(_seat1)
+  | add(_seat2)
+  | add(_back)
+  | add(_arm1)
+  | add(_arm2)
