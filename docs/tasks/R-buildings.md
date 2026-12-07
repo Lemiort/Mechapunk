@@ -135,8 +135,19 @@ open floor's slab by its plate, nothing above. City view draws no interiors.
 
 ## After R: what the user asked for (2026-12-06)
 - Remove the Stacked and Staggered styles: the user does not like them.
-  Saved state changes, so bump the save version and replace the fixture
-  (guide, rule 3). Not started.
+  Done in the building lab on 2026-12-07 (its own style list has neither).
+  The game's `BuildingStyle` still has both until the game uses the lab's
+  generator; removing them there is a save change (guide rule 3).
+- Lots on a 1 m tile grid (the user, 2026-12-07): a building takes a
+  rectangle of tiles, like a lot in a city builder. Each style has a
+  minimum lot (no 1 x 1 buildings), and some one fixed size (the police
+  station); simple blocks such as dorms take any size from their minimum;
+  the architect decides the layout (a luxury tower stands in the middle of a
+  podium that fills the lot). New styles the user asked for: mall,
+  mini-market, cinema, theater, police station, hospital; also office tower
+  and parking garage. Done in the lab on 2026-12-07 (`BuildingStyles.cpp`).
+  Open: interiors for lots other than the game's 26 x 22 (the cutaway shows
+  the open floor cut at 1.3 m, without rooms), and the game's city on lots.
 - Exteriors as elemental blocks, not boxes with windows stuck on them:
   slabs, piers, sills and lintels, recessed opaque glass with mullions,
   fins, parapets. Tried out first in the building lab

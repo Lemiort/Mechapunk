@@ -1,6 +1,6 @@
-// The building lab's generator (BuildingKit.hpp): every style, kit and plate
-// gives whole pieces inside the footprint, glass in every storey, and a
-// roof on top.
+// The building lab's generator (BuildingKit.hpp): every style on every lot
+// it accepts gives whole pieces on its lot, glass where it has windows, and
+// a roof on top; lots are kept inside each style's rules.
 
 #include <gtest/gtest.h>
 
@@ -9,58 +9,102 @@
 
 #include "BuildingKit.hpp"
 
-namespace sim = mechapunk::sim;
-using mechapunk::FacadeKit;
 using mechapunk::KitParams;
+using mechapunk::LabStyle;
 using mechapunk::PieceKind;
 
-TEST(BuildingKit, EveryStyleAndKitBuildsWholePieces) {
-    for (int style = 0; style <= static_cast<int>(sim::BuildingStyle::Shed); ++style) {
-        for (int kit = 0; kit < mechapunk::kFacadeKits; ++kit) {
-            for (const std::uint32_t floors : {1U, 6U, 20U, 40U}) {
-                KitParams params;
-                params.style = static_cast<sim::BuildingStyle>(style);
-                params.kitFromStyle = false;
-                params.kit = static_cast<FacadeKit>(kit);
-                params.floors = floors;
-                const auto pieces = mechapunk::GenerateBuilding(params);
-                ASSERT_FALSE(pieces.empty());
-                std::uint32_t glass = 0;
-                float top = 0.0F;
-                for (const auto& piece : pieces) {
-                    EXPECT_LT(piece.minimum.x, piece.maximum.x);
-                    EXPECT_LT(piece.minimum.y, piece.maximum.y);
-                    EXPECT_LT(piece.minimum.z, piece.maximum.z);
-                    EXPECT_LT(piece.floor, floors);
-                    // Decks and fins stand out of the footprint by less than 2 m.
-                    EXPECT_GE(piece.minimum.x, -15.0F);
-                    EXPECT_LE(piece.maximum.x, 15.0F);
-                    EXPECT_GE(piece.minimum.z, -13.0F);
-                    EXPECT_LE(piece.maximum.z, 13.0F);
-                    glass += piece.kind == PieceKind::Glass ? 1U : 0U;
-                    top = std::max(top, piece.maximum.y);
-                }
-                EXPECT_GT(glass, floors) << style << " " << kit;
-                EXPECT_GT(top, static_cast<float>(floors) * params.floorHeight);
-            }
+namespace {
+
+void ExpectWhole(const KitParams& params, const char* what) {
+    const auto pieces = mechapunk::GenerateBuilding(params);
+    ASSERT_FALSE(pieces.empty()) << what;
+    const KitParams clamped = mechapunk::Clamped(params);
+    const float halfW = static_cast<float>(clamped.lotWidth) * 0.5F;
+    const float halfD = static_cast<float>(clamped.lotDepth) * 0.5F;
+    float top = 0.0F;
+    for (const auto& piece : pieces) {
+        ASSERT_LT(piece.minimum.x, piece.maximum.x) << what;
+        ASSERT_LT(piece.minimum.y, piece.maximum.y) << what;
+        ASSERT_LT(piece.minimum.z, piece.maximum.z) << what;
+        // Slab edges, fins, canopies and signs stand out of the lot a little;
+        // only canopies and marquees reach over the pavement.
+        ASSERT_GE(piece.minimum.x, -halfW - 1.0F) << what;
+        ASSERT_LE(piece.maximum.x, halfW + 1.0F) << what;
+        ASSERT_GE(piece.minimum.z, -halfD - 1.0F) << what;
+        ASSERT_LE(piece.maximum.z, halfD + 4.5F) << what;
+        top = std::max(top, piece.maximum.y);
+    }
+    EXPECT_GT(top, static_cast<float>(clamped.floors) * clamped.floorHeight - 0.01F) << what;
+}
+
+}  // namespace
+
+TEST(BuildingKit, EveryStyleBuildsOnTheSmallestAndBiggestLot) {
+    for (int index = 0; index < mechapunk::kLabStyles; ++index) {
+        const auto style = static_cast<LabStyle>(index);
+        const auto& rules = mechapunk::RulesOf(style);
+        for (const bool big : {false, true}) {
+            KitParams params = mechapunk::DefaultsOf(style);
+            params.lotWidth = big ? rules.maxWidth : rules.minWidth;
+            params.lotDepth = big ? rules.maxDepth : rules.minDepth;
+            params.floors = big ? rules.maxFloors : rules.minFloors;
+            ExpectWhole(params, rules.name);
         }
     }
 }
 
-TEST(BuildingKit, AnOwnPlateShapesTheUpperFloors) {
-    KitParams params;
-    params.customPlate = true;
-    params.core = sim::CorePlace::Middle;
-    params.bays[0] = 3;
-    params.bays[1] = 0;
-    params.bays[2] = 0;
-    params.bays[3] = 3;
-    params.floors = 5;
-    const auto pieces = mechapunk::GenerateBuilding(params);
-    // Upper floors stop short on the east back and the west front.
-    const bool eastBack = std::ranges::any_of(pieces, [](const mechapunk::KitPiece& piece) {
-        return piece.floor >= 1 && piece.kind == PieceKind::Wall && piece.minimum.x > 3.0F &&
-               piece.maximum.z < -2.0F;
-    });
-    EXPECT_FALSE(eastBack);
+TEST(BuildingKit, LotsStayInsideTheStyleRules) {
+    KitParams params = mechapunk::DefaultsOf(LabStyle::PoliceStation);
+    params.lotWidth = 5;
+    params.lotDepth = 500;
+    params.floors = 40;
+    const KitParams clamped = mechapunk::Clamped(params);
+    EXPECT_EQ(clamped.lotWidth, 30);
+    EXPECT_EQ(clamped.lotDepth, 24);
+    EXPECT_EQ(clamped.floors, 3U);
+    for (int index = 0; index < mechapunk::kLabStyles; ++index) {
+        const auto& rules = mechapunk::RulesOf(static_cast<LabStyle>(index));
+        EXPECT_GE(rules.minWidth, 10) << rules.name;  // No one-tile buildings.
+        EXPECT_GE(rules.minDepth, 10) << rules.name;
+        EXPECT_LE(rules.minWidth, rules.maxWidth) << rules.name;
+        EXPECT_LE(rules.minFloors, rules.maxFloors) << rules.name;
+    }
+}
+
+TEST(BuildingKit, MassesStayOnTheLot) {
+    for (int index = 0; index < mechapunk::kLabStyles; ++index) {
+        const KitParams params = mechapunk::Clamped(mechapunk::DefaultsOf(static_cast<LabStyle>(index)));
+        const auto masses = mechapunk::MassingOf(params);
+        ASSERT_FALSE(masses.empty()) << mechapunk::RulesOf(params.style).name;
+        for (const auto& mass : masses) {
+            EXPECT_GE(mass.x0, 0);
+            EXPECT_LE(mass.x1, params.lotWidth);
+            EXPECT_GE(mass.z0, 0);
+            EXPECT_LE(mass.z1, params.lotDepth);
+            EXPECT_LE(mass.endFloor, params.floors + 1);
+        }
+    }
+}
+
+TEST(BuildingKit, ASkyscraperIsATowerOnAPodium) {
+    KitParams params = mechapunk::DefaultsOf(LabStyle::Skyscraper);
+    params = mechapunk::Clamped(params);
+    const auto masses = mechapunk::MassingOf(params);
+    ASSERT_GE(masses.size(), 2U);
+    const auto& podium = masses.front();
+    EXPECT_EQ(podium.x1 - podium.x0, params.lotWidth);
+    const auto& tower = masses.at(1);
+    EXPECT_LT(tower.x1 - tower.x0, params.lotWidth);
+    EXPECT_EQ(tower.firstFloor, podium.endFloor);
+}
+
+TEST(BuildingKit, WindowsFollowTheFacade) {
+    for (const auto style : {LabStyle::Dorm, LabStyle::OfficeTower, LabStyle::Hospital}) {
+        const auto pieces = mechapunk::GenerateBuilding(mechapunk::DefaultsOf(style));
+        const auto glass = std::ranges::count(pieces, PieceKind::Glass, &mechapunk::KitPiece::kind);
+        EXPECT_GT(glass, 20) << mechapunk::RulesOf(style).name;
+    }
+    // A parking garage has no glass at all.
+    const auto garage = mechapunk::GenerateBuilding(mechapunk::DefaultsOf(LabStyle::ParkingGarage));
+    EXPECT_EQ(std::ranges::count(garage, PieceKind::Glass, &mechapunk::KitPiece::kind), 0);
 }

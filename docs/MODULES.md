@@ -72,7 +72,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | view-tracks | 16k | `CityView.hpp`, `CityViewInternal.hpp`, `CityMetroInternal.hpp`, `CityTracks.cpp`, `Guideway.hpp` |
 | view-interiors | 16k | `CityView.hpp`, `CityViewInternal.hpp`, `CityInteriors.cpp`, `Interior.hpp` |
 | floor-plans | 23k | `Interior.hpp`, `InteriorKit.hpp`, `Interior.cpp`, `InteriorHomes.cpp`, `InteriorStores.cpp`, `InteriorWorkplaces.cpp`, `LayoutTests.cpp` |
-| building-kit | 10k | `BuildingKit.hpp`, `BuildingKit.cpp`, `Plates.hpp`, `BuildingForm.hpp`, `BuildingKitTests.cpp` |
+| building-kit | 14k | `BuildingKit.hpp`, `BuildingKit.cpp`, `BuildingStyles.cpp`, `BuildingKitTests.cpp` |
 | building-lab | 10k | `BuildingKit.hpp`, `BuildingLab.cpp`, `GameRenderer.hpp`, `OrbitCamera.hpp` |
 | floor-shell | 13k | `Interior.hpp`, `InteriorKit.hpp`, `Plates.hpp`, `BuildingForm.hpp`, `InteriorShell.cpp`, `Interior.cpp`, `LayoutStyleTests.cpp` |
 | rendering | 15k | `GameRenderer.hpp`, `GameRenderer.cpp`, `Props.hpp`, `Props.cpp`, `FigureTests.cpp`, `Rain.hpp`, `Rain.cpp`, `OrbitCamera.hpp` |
@@ -176,8 +176,9 @@ anonymous namespace. `docs/MODULES.md` says which files to open for a task.
 | `CityViewInternal.hpp` | Constants and helpers shared by the `City*.cpp` files (colours, `Accent`, sizes) |
 | `Interior.cpp` | `PlanFloor` (which plan a floor gets, from the floor's plate), `WayOut` paths through the core at its place |
 | `InteriorKit.hpp` | Sizes, walls, windows, `Frame`, spots, lamps, `Layout` (the plate and core of the floor): the pieces of every plan |
-| `BuildingKit.cpp` | The building lab's generator: a building of elemental pieces (slabs, piers, sills, lintels, recessed glass, mullions, fins, louvres, decks, parapets, roof gear) along each plate's outline; every size a parameter (`KitParams`) |
-| `BuildingLab.cpp` | `mechapunk-buildings`: one building of the kit with all its parameters in the UI, day/night, cutaway with the game's floor plan |
+| `BuildingKit.cpp` | The building lab's generator: a style's masses cut into floors on the lot's 1 m tiles, each floor built from elemental pieces (slabs, piers, sills, lintels, recessed glass, mullions, fins, decks, parapets) along its tiles' outline, plus roof gear, crowns, spires, signs, canopies, porticos and helipads |
+| `BuildingStyles.cpp` | The lab's 17 styles (`RulesOf`: lot sizes, floors, facade), their defaults, and `MassingOf`: what each architect puts on the lot (block, tower on a podium, wings, lobby, hall, parking deck) |
+| `BuildingLab.cpp` | `mechapunk-buildings`: one building of the kit on its lot, the tile grid and the street, every parameter in the UI, day/night, cutaway at any floor |
 | `InteriorShell.cpp` | The core at its place, arm corridors, outside walls along the plate's outline with a window a bay, plant floors |
 | `InteriorHomes.cpp` | Dorm rooms, studios, flats along every side of every arm; penthouses over any plate |
 | `InteriorStores.cpp` | Ground-floor stores: venues, empty units, police stations, crew rooms |

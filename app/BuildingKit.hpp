@@ -1,51 +1,110 @@
 #pragma once
 
-// The building generator of the building lab (mechapunk-buildings): a
-// building built from elemental pieces - floor slabs, wall piers, sills and
-// lintels, recessed glass with mullions, fins, louvres, rails, parapets and
-// roof gear - along the outline of each floor's plate (sim/BuildingForm.hpp).
-// Every size is a parameter, so the lab can show what each one does. The game
-// does not use it yet.
+// The building generator of the building lab (mechapunk-buildings). A
+// building stands on a lot of 1 x 1 m tiles, a rectangle of the street
+// grid like a lot in a city builder. Its style is an architect's recipe:
+// the lot sizes it accepts (some styles take any size from a minimum, some
+// one fixed size), and the masses it puts on the lot - a block, a tower on a
+// base, wings, a glass lobby, a windowless hall, an open parking deck. The
+// masses are built from elemental pieces: floor slabs and their edges, wall
+// piers, sills and lintels, recessed glass with mullions, fins, louvres,
+// decks, parapets, signs and roof gear. Every size is a parameter, so the
+// lab can show what each one does. The game does not use it yet.
 //
-// Local meters: x along the street, +z toward it, y up from the ground. Floor
-// f's slab is from f * floorHeight up by slabThickness; its walls stand on
-// the slab up to the next floor.
+// Lot meters: x along the street (0 at the lot's west edge), z from the back
+// of the lot (0) to the street (the lot's depth), y up. Pieces come out
+// centred on the lot.
 
 #include <cstdint>
 #include <vector>
 
 #include <glm/ext/vector_float3.hpp>
 
-#include "mechapunk/sim/BuildingForm.hpp"
-#include "mechapunk/sim/City.hpp"
-
 namespace mechapunk {
 
-// How the walls are opened.
-enum class FacadeKit : std::uint8_t {
-    Punched,  // a window in each bay in a solid wall
-    Ribbon,   // a band of glass along each floor between slab edges
-    Curtain,  // glass from slab to slab, dark spandrel glass over the slabs
-    Grid,     // a pier at every bay edge and the slab edges: a deep frame
-    Fins,     // curtain glass with vertical fins standing off it
+enum class LabStyle : std::uint8_t {
+    Dorm,           // a plain block of small rooms, any size from its minimum
+    Slab,           // a long apartment block
+    Setback,        // a block that steps back from the street every few floors
+    Terraced,       // a terrace a floor on the street side
+    Gallery,        // deck access: open walkways along the street side
+    PointTower,     // a square tower on a low base
+    Skyscraper,     // a luxury tower on a podium, with setbacks, crown and spire
+    TwinTowers,     // two towers on one podium, joined by a skybridge
+    OfficeTower,    // a curtain-walled office block with a recessed top
+    Shed,           // a workshop: one tall hall with roof lights
+    Mall,           // a big box with a glass atrium and parking on the roof
+    MiniMarket,     // a small shop with a canopy and a sign
+    Cinema,         // a glass lobby before a windowless auditorium
+    Theater,        // a colonnaded lobby, an auditorium and a fly tower
+    PoliceStation,  // one fixed size: narrow windows, a mast
+    Hospital,       // wings round a central bar, a helipad on top
+    ParkingGarage,  // open decks
 };
-inline constexpr int kFacadeKits = 5;
+inline constexpr int kLabStyles = 17;
+
+// How the walls of a block are opened.
+enum class FacadeKit : std::uint8_t {
+    Punched,  // a window in each bay of a solid wall
+    Ribbon,   // a band of glass along each floor
+    Curtain,  // glass from slab to slab, dark glass over the slab edges
+    Grid,     // a pier at every bay edge: a deep frame
+    Fins,     // curtain glass with vertical fins standing off it
+    Blank,    // no windows
+};
+inline constexpr int kFacadeKits = 6;
 [[nodiscard]] const char* FacadeKitName(FacadeKit kit);
-// The kit a style gets when the lab does not choose one.
-[[nodiscard]] FacadeKit KitOfStyle(sim::BuildingStyle style);
+
+// What a mass of the building is.
+enum class MassKind : std::uint8_t {
+    Block,  // floors with the style's facade
+    Glass,  // a lobby or atrium: curtain glass
+    Hall,   // one tall room with no floors inside and no windows
+    Open,   // a parking deck: slabs and a parapet, open between
+};
+
+// A box of the building on the lot, in whole tiles: `x0`..`x1` and
+// `z0`..`z1` meters, floors `firstFloor` to `endFloor` (past the last).
+struct Mass {
+    int x0{};
+    int x1{};
+    int z0{};
+    int z1{};
+    std::uint32_t firstFloor{};
+    std::uint32_t endFloor{};
+    MassKind kind{MassKind::Block};
+};
+
+// What an architect may do with a style.
+struct StyleRules {
+    const char* name{};
+    // The lot: from the minimum to the maximum; a style of one fixed size has
+    // equal ends.
+    int minWidth{};
+    int maxWidth{};
+    int minDepth{};
+    int maxDepth{};
+    std::uint32_t minFloors{};
+    std::uint32_t maxFloors{};
+    FacadeKit kit{FacadeKit::Punched};
+    bool shopfront{false};  // Street glass on the ground floor.
+    bool deck{false};       // Open walkways along the street side.
+};
+[[nodiscard]] const StyleRules& RulesOf(LabStyle style);
 
 struct KitParams {
-    // The building: its plates come from the simulation's recipe for these.
-    sim::BuildingKind kind{sim::BuildingKind::Habitat};
-    sim::BuildingStyle style{sim::BuildingStyle::Slab};
-    std::uint32_t floors{8};
-    std::uint64_t id{1};
-    // One plate for every floor above the ground floor instead of the
-    // recipe's.
-    bool customPlate{false};
-    sim::CorePlace core{sim::CorePlace::West};
-    std::uint8_t bays[sim::kPlateSides]{6, 6, 0, 0};
-    bool slimCore{false};
+    LabStyle style{LabStyle::Dorm};
+    int lotWidth{24};  // Tiles along the street.
+    int lotDepth{14};  // Tiles back from it.
+    std::uint32_t floors{6};
+    std::uint64_t seed{1};
+
+    // The massing.
+    std::uint32_t podiumFloors{3};
+    float towerShare{0.5F};       // A tower's side as a share of the lot's.
+    std::uint32_t setbackEvery{5};
+    int setbackStep{3};           // Meters a setback or terrace steps in.
+    int wingWidth{14};
 
     // The storey.
     float floorHeight{3.2F};
@@ -57,18 +116,18 @@ struct KitParams {
     bool kitFromStyle{true};
     FacadeKit kit{FacadeKit::Punched};
     float windowWidth{1.6F};
-    float sill{0.9F};         // Above the slab.
-    float head{2.4F};         // Top of the openings, above the slab.
-    float pierWidth{0.5F};    // Grid and ribbon piers at the bay edges.
-    float glassRecess{0.15F}; // From the wall's face back to the glass.
+    float sill{0.9F};          // Above the slab.
+    float head{2.4F};          // Top of the openings, above the slab.
+    float bayWidth{3.5F};
+    float pierWidth{0.5F};
+    float glassRecess{0.15F};  // From the wall's face back to the glass.
     float frameWidth{0.06F};
     float mullionSpacing{1.75F};
     float finDepth{0.6F};
     float finWidth{0.12F};
     float finSpacing{1.75F};
-    float shopfrontHead{2.9F};  // Street glass on the ground floor.
-    float slitWidth{0.5F};      // Windows of the stair core.
-    float louvreSpacing{0.3F};  // Slats of plant floors.
+    float shopfrontHead{2.9F};
+    float louvreSpacing{0.3F};
 
     // The roof.
     float parapetHeight{1.0F};
@@ -77,24 +136,32 @@ struct KitParams {
     float spireHeight{24.0F};
 };
 
+// A style's own lot, floors, storey and facade, to start from.
+[[nodiscard]] KitParams DefaultsOf(LabStyle style);
+// The lot and floors brought inside the style's rules.
+[[nodiscard]] KitParams Clamped(KitParams params);
+// The masses the style puts on the lot (after `Clamped`).
+[[nodiscard]] std::vector<Mass> MassingOf(const KitParams& params);
+
 enum class PieceKind : std::uint8_t {
     Slab,      // floor slab and its edge
-    Wall,      // solid wall: piers, spandrels, lintels
+    Wall,      // solid wall: piers, spandrels, lintels, columns
     Glass,     // a window pane, opaque from outside
     Spandrel,  // dark glass over a slab edge on curtain walls
-    Frame,     // mullions and window frames
-    Fin,       // vertical fins and crown blades
-    Louvre,    // slats of a plant floor
-    Rail,      // the rail of an open gallery
+    Frame,     // mullions, window frames, copings, posts
+    Fin,       // vertical fins, crown blades, spires
+    Louvre,    // slats
+    Rail,      // walkway and parking rails
     Parapet,
-    Roof,      // roof slabs and roof gear
-    Beacon,    // a red light on an aerial or a spire
+    Roof,      // roof slabs, canopies and roof gear
+    Beacon,    // a red light on a mast or a spire
+    Sign,      // a lit sign band
 };
-inline constexpr int kPieceKinds = 11;
+inline constexpr int kPieceKinds = 12;
 
-// An axis-aligned block. `floor` is the floor it belongs to (pieces on a
-// roof belong to the floor under it), so a cutaway can hide everything from
-// a floor up; `index` tells window panes apart for lighting.
+// An axis-aligned block, in meters, centred on the lot. `floor` is the
+// floor it belongs to (a roof belongs to the floor under it), so a cutaway
+// can hide everything from a floor up; `index` tells window panes apart.
 struct KitPiece {
     glm::vec3 minimum{0.0F};
     glm::vec3 maximum{0.0F};
@@ -102,10 +169,6 @@ struct KitPiece {
     std::uint32_t floor{};
     std::uint32_t index{};
 };
-
-// The plate of a floor as the lab builds it.
-[[nodiscard]] sim::FloorPlate KitPlate(const KitParams& params, std::uint32_t floor);
-[[nodiscard]] sim::CorePlace KitCore(const KitParams& params);
 
 [[nodiscard]] std::vector<KitPiece> GenerateBuilding(const KitParams& params);
 

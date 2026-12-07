@@ -1,6 +1,6 @@
-// The building lab: one building from the building kit (BuildingKit.hpp) with
-// every parameter of its generation in the UI, lit by day or night, and cut
-// open at any floor to show that floor's plan. The game does not use the kit
+// The building lab: one building from the building kit (BuildingKit.hpp) on
+// its lot of 1 m tiles, with every parameter of its generation in the UI, lit
+// by day or night, and cut open at any floor. The game does not use the kit
 // yet; this is where it is tried out.
 
 #include <glad/gl.h>
@@ -26,15 +26,12 @@
 #include "BuildingKit.hpp"
 #include "GameRenderer.hpp"
 #include "ImGuiOverlay.hpp"
-#include "Interior.hpp"
 #include "MeshBatch.hpp"
 #include "OrbitCamera.hpp"
-#include "Props.hpp"
 #include "RenderQueue.hpp"
 #include "Scene.hpp"
 #include "UiTheme.hpp"
 #include "imgui.h"
-#include "mechapunk/sim/BuildingForm.hpp"
 
 namespace {
 
@@ -45,62 +42,16 @@ constexpr int kWindowWidth = 1600;
 constexpr int kWindowHeight = 900;
 // The game's scale: world units per meter.
 constexpr float kS = 0.05F;
-constexpr float kGlassOpacity = 0.3F;
 constexpr double kOrbitDegreesPerPixel = 0.25;
 
-constexpr std::array kStyles{
-    sim::BuildingStyle::Slab,       sim::BuildingStyle::Setback,    sim::BuildingStyle::Terraced,
-    sim::BuildingStyle::Gallery,    sim::BuildingStyle::Stacked,    sim::BuildingStyle::Staggered,
-    sim::BuildingStyle::PointTower, sim::BuildingStyle::Skyscraper, sim::BuildingStyle::TwinTowers,
-    sim::BuildingStyle::Shed};
-constexpr std::array kStyleNames{"slab",     "setback",     "terraced",   "deck access",
-                                 "stacked",  "staggered",   "point tower", "skyscraper",
-                                 "twin towers", "shed"};
-constexpr std::array kPieceNames{"slab",  "wall",    "glass",   "spandrel", "frame", "fin",
-                                 "louvre", "rail",   "parapet", "roof",     "beacon"};
-constexpr std::array kTrades{"Smelting", "Assembly", "Service", "Kitchen", "Server", "Office"};
-constexpr std::array kStores{sim::RoomKind::Bar,        sim::RoomKind::Diner,  sim::RoomKind::Shop,
-                             sim::RoomKind::ChargingBay, sim::RoomKind::Arcade, sim::RoomKind::Clinic};
-
-// A building of the lab's style filled the way the simulation fills one, so
-// the game's floor plans can be shown in the cutaway.
-sim::Building Filled(const KitParams& params) {
-    sim::Building building;
-    building.id = sim::EntityId{params.id};
-    building.kind = params.kind;
-    building.style = params.style;
-    building.floors = params.floors;
-    std::uint64_t next = 1000;
-    const auto add = [&](std::uint32_t floor, sim::RoomKind kind, std::string name, sim::ApartmentClass apartment) {
-        building.rooms.push_back({.id = sim::EntityId{next++}, .name = std::move(name), .kind = kind,
-                                  .floor = floor, .capacity = 4, .apartmentClass = apartment});
-    };
-    for (std::uint32_t floor = 0; floor < params.floors; ++floor) {
-        const sim::FloorPlate plate = sim::PlateOf(building, floor);
-        if (params.kind == sim::BuildingKind::Workplace) {
-            for (std::uint32_t index = 0; index < sim::WorkspacesOn(plate); ++index) {
-                add(floor, sim::RoomKind::Workspace,
-                    std::string(kTrades.at((floor + index) % kTrades.size())) + " floor", sim::ApartmentClass::None);
-            }
-        } else if (floor == 0) {
-            for (std::uint32_t index = 0; index < sim::StoresOn(plate); ++index) {
-                add(floor, kStores.at(index % kStores.size()), "Store", sim::ApartmentClass::None);
-            }
-        } else {
-            const auto wanted = static_cast<sim::ApartmentClass>(1 + ((floor + params.id) % 4));
-            const sim::ApartmentClass fit = sim::FitClass(plate, wanted);
-            for (std::uint32_t index = 0; index < sim::HomesOn(plate, fit); ++index) {
-                add(floor, sim::RoomKind::Apartment, "Home", fit);
-            }
-        }
-    }
-    return building;
-}
+constexpr std::array kPieceNames{"slab",  "wall",  "glass",   "spandrel", "frame", "fin",
+                                 "louvre", "rail", "parapet", "roof",    "beacon", "sign"};
+constexpr float kCutHeight = 1.3F;  // Walls of the open floor are cut here.
 
 class Lab {
 public:
     explicit Lab(GLFWwindow& window)
-        : window_(window), renderer_(kWindowWidth, kWindowHeight), camera_(vec3{0.0F, 0.6F, 0.0F}, 4.0F) {
+        : window_(window), renderer_(kWindowWidth, kWindowHeight), camera_(vec3{0.0F, 0.6F, 0.0F}, 5.0F) {
         // Sun, sky fill, and a light from the camera's side for the cutaway.
         scene_.AddDirectionalLight(DirectionalLight(0.0F, -1.0F, 0.0F, 0.0F, 0.0F, 0.0F));
         scene_.AddDirectionalLight(DirectionalLight(0.3F, -1.0F, 0.5F, 0.0F, 0.0F, 0.0F));
@@ -108,7 +59,7 @@ public:
         colors_ = {vec3{0.36F, 0.37F, 0.40F}, vec3{0.30F, 0.31F, 0.34F}, vec3{0.10F, 0.13F, 0.18F},
                    vec3{0.06F, 0.07F, 0.09F}, vec3{0.12F, 0.12F, 0.13F}, vec3{0.15F, 0.16F, 0.18F},
                    vec3{0.20F, 0.21F, 0.23F}, vec3{0.18F, 0.18F, 0.19F}, vec3{0.33F, 0.34F, 0.37F},
-                   vec3{0.24F, 0.25F, 0.27F}, vec3{1.0F, 0.1F, 0.1F}};
+                   vec3{0.24F, 0.25F, 0.27F}, vec3{1.0F, 0.1F, 0.1F}, vec3{1.0F, 0.2F, 0.6F}};
         glfwSetWindowUserPointer(&window_, this);
         glfwSetScrollCallback(&window_, [](GLFWwindow* window, double, double y) {
             if (auto* lab = static_cast<Lab*>(glfwGetWindowUserPointer(window)); lab != nullptr) {
@@ -196,68 +147,87 @@ private:
         return changed;
     }
 
+    bool SliderInt(const char* label, int* value, int low, int high) {
+        if (low >= high) {
+            ImGui::Text("%s: %d (fixed by the style)", label, low);
+            return false;
+        }
+        return Changed(ImGui::SliderInt(label, value, low, high));
+    }
+
     void DrawUi() {
         ImGui::SetNextWindowPos(ImVec2{10.0F, 10.0F}, ImGuiCond_FirstUseEver);
-        ImGui::SetNextWindowSize(ImVec2{380.0F, 860.0F}, ImGuiCond_FirstUseEver);
+        ImGui::SetNextWindowSize(ImVec2{390.0F, 880.0F}, ImGuiCond_FirstUseEver);
         ImGui::Begin("Building generator");
         ImGui::Text("%zu pieces", pieces_.size());
+        const StyleRules& rules = RulesOf(p_.style);
         if (ImGui::CollapsingHeader("Building", ImGuiTreeNodeFlags_DefaultOpen)) {
-            int style = 0;
-            for (std::size_t index = 0; index < kStyles.size(); ++index) {
-                style = kStyles[index] == p_.style ? static_cast<int>(index) : style;
-            }
-            if (Changed(ImGui::Combo("style", &style, kStyleNames.data(), static_cast<int>(kStyleNames.size())))) {
-                p_.style = kStyles.at(static_cast<std::size_t>(style));
-            }
-            int kind = p_.kind == sim::BuildingKind::Habitat ? 0 : 1;
-            if (Changed(ImGui::Combo("kind", &kind, "habitat\0workplace\0"))) {
-                p_.kind = kind == 0 ? sim::BuildingKind::Habitat : sim::BuildingKind::Workplace;
-            }
-            int floors = static_cast<int>(p_.floors);
-            if (Changed(ImGui::SliderInt("floors", &floors, 1, 60))) {
-                p_.floors = static_cast<std::uint32_t>(floors);
-            }
-            int id = static_cast<int>(p_.id);
-            if (Changed(ImGui::InputInt("seed (id)", &id))) {
-                p_.id = static_cast<std::uint64_t>(std::max(id, 1));
-            }
-            Changed(ImGui::Checkbox("own plate above the ground floor", &p_.customPlate));
-            if (p_.customPlate) {
-                int core = p_.core == sim::CorePlace::West ? 0 : 1;
-                if (Changed(ImGui::Combo("core", &core, "west end\0middle\0"))) {
-                    p_.core = core == 0 ? sim::CorePlace::West : sim::CorePlace::Middle;
-                }
-                const int most = p_.core == sim::CorePlace::West ? 6 : 3;
-                const std::array names{"east front bays", "east back bays", "west front bays", "west back bays"};
-                for (std::size_t side = 0; side < (p_.core == sim::CorePlace::West ? 2U : 4U); ++side) {
-                    int bays = p_.bays[side];
-                    if (Changed(ImGui::SliderInt(names.at(side), &bays, 0, most))) {
-                        p_.bays[side] = static_cast<std::uint8_t>(bays);
+            int style = static_cast<int>(p_.style);
+            if (ImGui::BeginCombo("style", rules.name)) {
+                for (int index = 0; index < kLabStyles; ++index) {
+                    if (ImGui::Selectable(RulesOf(static_cast<LabStyle>(index)).name, index == style)) {
+                        // A new style starts from its own lot, storey and facade.
+                        const std::uint64_t seed = p_.seed;
+                        p_ = DefaultsOf(static_cast<LabStyle>(index));
+                        p_.seed = seed;
+                        dirty_ = true;
                     }
                 }
-                Changed(ImGui::Checkbox("slim core", &p_.slimCore));
+                ImGui::EndCombo();
             }
+            if (ImGui::Button("style defaults")) {
+                const std::uint64_t seed = p_.seed;
+                p_ = DefaultsOf(p_.style);
+                p_.seed = seed;
+                dirty_ = true;
+            }
+            SliderInt("lot width (tiles)", &p_.lotWidth, rules.minWidth, rules.maxWidth);
+            SliderInt("lot depth (tiles)", &p_.lotDepth, rules.minDepth, rules.maxDepth);
+            int floors = static_cast<int>(p_.floors);
+            if (SliderInt("floors", &floors, static_cast<int>(rules.minFloors), static_cast<int>(rules.maxFloors))) {
+                p_.floors = static_cast<std::uint32_t>(floors);
+            }
+            int seed = static_cast<int>(p_.seed);
+            if (Changed(ImGui::InputInt("seed", &seed))) {
+                p_.seed = static_cast<std::uint64_t>(std::max(seed, 1));
+            }
+            ImGui::Checkbox("show the tile grid", &showGrid_);
         }
-        if (ImGui::CollapsingHeader("Storey", ImGuiTreeNodeFlags_DefaultOpen)) {
-            Changed(ImGui::SliderFloat("floor height", &p_.floorHeight, 2.8F, 6.0F, "%.2f m"));
+        if (ImGui::CollapsingHeader("Massing", ImGuiTreeNodeFlags_DefaultOpen)) {
+            int podium = static_cast<int>(p_.podiumFloors);
+            if (Changed(ImGui::SliderInt("podium floors", &podium, 1, 8))) {
+                p_.podiumFloors = static_cast<std::uint32_t>(podium);
+            }
+            Changed(ImGui::SliderFloat("tower share of the lot", &p_.towerShare, 0.2F, 0.9F));
+            int every = static_cast<int>(p_.setbackEvery);
+            if (Changed(ImGui::SliderInt("setback every (floors)", &every, 1, 30))) {
+                p_.setbackEvery = static_cast<std::uint32_t>(every);
+            }
+            Changed(ImGui::SliderInt("setback step (m)", &p_.setbackStep, 1, 8));
+            Changed(ImGui::SliderInt("wing width (m)", &p_.wingWidth, 8, 30));
+            ImGui::TextDisabled("Each style uses the ones its recipe needs.");
+        }
+        if (ImGui::CollapsingHeader("Storey")) {
+            Changed(ImGui::SliderFloat("floor height", &p_.floorHeight, 2.8F, 8.0F, "%.2f m"));
             Changed(ImGui::SliderFloat("slab thickness", &p_.slabThickness, 0.15F, 1.0F, "%.2f m"));
             Changed(ImGui::SliderFloat("slab edge out", &p_.slabProjection, 0.0F, 1.0F, "%.2f m"));
             Changed(ImGui::SliderFloat("wall thickness", &p_.wallThickness, 0.1F, 0.8F, "%.2f m"));
         }
-        if (ImGui::CollapsingHeader("Facade", ImGuiTreeNodeFlags_DefaultOpen)) {
+        if (ImGui::CollapsingHeader("Facade")) {
             Changed(ImGui::Checkbox("facade from the style", &p_.kitFromStyle));
             if (!p_.kitFromStyle) {
                 int kit = static_cast<int>(p_.kit);
                 if (Changed(ImGui::Combo("facade", &kit,
-                                         "punched windows\0ribbon windows\0curtain wall\0structural grid\0glass with fins\0"))) {
+                                         "punched windows\0ribbon windows\0curtain wall\0structural grid\0glass with fins\0blank walls\0"))) {
                     p_.kit = static_cast<FacadeKit>(kit);
                 }
             } else {
-                ImGui::Text("facade: %s", FacadeKitName(KitOfStyle(p_.style)));
+                ImGui::Text("facade: %s", FacadeKitName(rules.kit));
             }
-            Changed(ImGui::SliderFloat("window width", &p_.windowWidth, 0.5F, 3.3F, "%.2f m"));
+            Changed(ImGui::SliderFloat("bay width", &p_.bayWidth, 1.5F, 8.0F, "%.2f m"));
+            Changed(ImGui::SliderFloat("window width", &p_.windowWidth, 0.4F, 6.0F, "%.2f m"));
             Changed(ImGui::SliderFloat("sill", &p_.sill, 0.0F, 1.5F, "%.2f m"));
-            Changed(ImGui::SliderFloat("head", &p_.head, 1.5F, 5.5F, "%.2f m"));
+            Changed(ImGui::SliderFloat("head", &p_.head, 1.5F, 6.0F, "%.2f m"));
             Changed(ImGui::SliderFloat("pier width", &p_.pierWidth, 0.1F, 1.5F, "%.2f m"));
             Changed(ImGui::SliderFloat("glass recess", &p_.glassRecess, 0.0F, 0.7F, "%.2f m"));
             Changed(ImGui::SliderFloat("frame width", &p_.frameWidth, 0.02F, 0.3F, "%.2f m"));
@@ -266,10 +236,8 @@ private:
             Changed(ImGui::SliderFloat("fin width", &p_.finWidth, 0.05F, 0.6F, "%.2f m"));
             Changed(ImGui::SliderFloat("fin spacing", &p_.finSpacing, 0.6F, 5.0F, "%.2f m"));
             Changed(ImGui::SliderFloat("shopfront head", &p_.shopfrontHead, 2.0F, 5.5F, "%.2f m"));
-            Changed(ImGui::SliderFloat("core slit width", &p_.slitWidth, 0.2F, 1.5F, "%.2f m"));
-            Changed(ImGui::SliderFloat("louvre spacing", &p_.louvreSpacing, 0.1F, 1.0F, "%.2f m"));
         }
-        if (ImGui::CollapsingHeader("Roof", ImGuiTreeNodeFlags_DefaultOpen)) {
+        if (ImGui::CollapsingHeader("Roof")) {
             Changed(ImGui::SliderFloat("parapet height", &p_.parapetHeight, 0.0F, 2.5F, "%.2f m"));
             Changed(ImGui::Checkbox("roof gear", &p_.roofGear));
             Changed(ImGui::SliderFloat("crown height", &p_.crownHeight, 0.0F, 12.0F, "%.1f m"));
@@ -278,11 +246,9 @@ private:
         if (ImGui::CollapsingHeader("Cutaway", ImGuiTreeNodeFlags_DefaultOpen)) {
             Changed(ImGui::Checkbox("open a floor", &cutaway_));
             if (cutaway_) {
-                Changed(ImGui::SliderInt("open floor", &openFloor_, 0, static_cast<int>(p_.floors) - 1));
-                ImGui::Checkbox("the game's floor plan", &showPlan_);
-                if (p_.customPlate) {
-                    ImGui::TextWrapped("The game's plan follows the style's plates, not the own plate.");
-                }
+                Changed(ImGui::SliderInt("open floor", &openFloor_, 0, std::max(0, topFloor_ - 1)));
+                ImGui::TextWrapped("Floors above are hidden; the open floor's walls are cut at %.1f m.",
+                                   static_cast<double>(kCutHeight));
             }
         }
         if (ImGui::CollapsingHeader("Light")) {
@@ -301,28 +267,33 @@ private:
 
     void Regenerate() {
         dirty_ = false;
-        p_.floors = std::max(p_.floors, 1U);
-        openFloor_ = std::clamp(openFloor_, 0, static_cast<int>(p_.floors) - 1);
+        p_ = Clamped(p_);
         pieces_ = GenerateBuilding(p_);
+        topFloor_ = 0;
+        for (const KitPiece& piece : pieces_) {
+            topFloor_ = std::max(topFloor_, static_cast<int>(piece.floor) + 1);
+        }
+        openFloor_ = std::clamp(openFloor_, 0, std::max(0, topFloor_ - 1));
         auto& palette = *renderer_.Assets().palette;
         const vec3 windowLight{0.55F, 0.42F, 0.25F};
         std::map<const Material*, std::pair<std::shared_ptr<const Material>, std::vector<Transform>>> groups;
         const auto open = static_cast<std::uint32_t>(openFloor_);
-        for (const KitPiece& piece : pieces_) {
-            if (cutaway_) {
-                const float slabTop = (static_cast<float>(piece.floor) * p_.floorHeight) + p_.slabThickness;
-                const bool floorSlab = piece.kind == PieceKind::Slab && piece.maximum.y <= slabTop + 0.01F;
-                if (piece.floor > open || (piece.floor == open && !floorSlab)) {
+        const float cut = (static_cast<float>(open) * p_.floorHeight) + p_.slabThickness + kCutHeight;
+        for (KitPiece piece : pieces_) {
+            if (cutaway_ && piece.floor >= open) {
+                // The open floor is cut at sill height; everything above it goes.
+                if (piece.floor > open || piece.minimum.y >= cut) {
                     continue;
                 }
+                piece.maximum.y = std::min(piece.maximum.y, cut);
             }
             const vec3 color = colors_.at(static_cast<std::size_t>(piece.kind));
             std::shared_ptr<const Material> material = palette.Get(color);
-            if (piece.kind == PieceKind::Beacon) {
+            if (piece.kind == PieceKind::Beacon || piece.kind == PieceKind::Sign) {
                 material = palette.GetGlowing(color, color * 3.0F);
             } else if (piece.kind == PieceKind::Glass) {
                 std::uint32_t hash = (piece.index * 2654435761U) ^ (piece.floor * 83492791U) ^
-                                     static_cast<std::uint32_t>(p_.id * 73856093U);
+                                     static_cast<std::uint32_t>(p_.seed * 73856093U);
                 hash ^= hash >> 15U;
                 hash *= 2246822519U;
                 hash ^= hash >> 13U;
@@ -337,55 +308,32 @@ private:
                                     .rotationDegrees = vec3(0.0F),
                                     .scale = (piece.maximum - piece.minimum) * kS});
         }
+        // The lot's tiles: a line every meter, darker every five.
+        const auto w = static_cast<float>(p_.lotWidth);
+        const auto d = static_cast<float>(p_.lotDepth);
+        if (showGrid_) {
+            for (int line = 0; line <= p_.lotWidth; ++line) {
+                const vec3 color = line % 5 == 0 ? vec3{0.35F, 0.5F, 0.55F} : vec3{0.16F, 0.2F, 0.22F};
+                const auto material = palette.Get(color);
+                auto& group = groups[material.get()];
+                group.first = material;
+                const float x = static_cast<float>(line) - (w * 0.5F);
+                group.second.push_back({.position = vec3{x, 0.0F, 0.0F} * kS, .rotationDegrees = vec3(0.0F),
+                                        .scale = vec3{0.05F, 0.01F, d} * kS});
+            }
+            for (int line = 0; line <= p_.lotDepth; ++line) {
+                const vec3 color = line % 5 == 0 ? vec3{0.35F, 0.5F, 0.55F} : vec3{0.16F, 0.2F, 0.22F};
+                const auto material = palette.Get(color);
+                auto& group = groups[material.get()];
+                group.first = material;
+                const float z = static_cast<float>(line) - (d * 0.5F);
+                group.second.push_back({.position = vec3{0.0F, 0.0F, z} * kS, .rotationDegrees = vec3(0.0F),
+                                        .scale = vec3{w, 0.01F, 0.05F} * kS});
+            }
+        }
         batches_.clear();
         for (auto& [key, group] : groups) {
             batches_.emplace_back(*renderer_.Assets().cube, gsl_lite::not_null{group.first}, group.second);
-        }
-        plan_.reset();
-        if (cutaway_) {
-            plan_ = std::make_unique<FloorPlan>(PlanFloor(Filled(p_), open));
-        }
-    }
-
-    void SubmitPlan() {
-        if (!plan_ || !showPlan_) {
-            return;
-        }
-        auto& assets = renderer_.Assets();
-        const float y = (static_cast<float>(openFloor_) * p_.floorHeight) + p_.slabThickness;
-        const vec3 origin{0.0F, y, 0.0F};
-        for (const WallBox& box : plan_->boxes) {
-            const vec3 minimum = (box.minimum + origin) * kS;
-            const vec3 maximum = (box.maximum + origin) * kS;
-            const Transform transform{.position = {(minimum.x + maximum.x) * 0.5F, minimum.y, (minimum.z + maximum.z) * 0.5F},
-                                      .rotationDegrees = vec3(0.0F),
-                                      .scale = maximum - minimum};
-            const auto material = assets.palette->Get(box.color);
-            if (box.glass) {
-                queue_.SubmitTransparentMesh(*assets.cube, transform, material, kGlassOpacity);
-            } else {
-                queue_.SubmitOpaqueMesh(*assets.cube, transform, material);
-            }
-        }
-        for (const PlacedProp& prop : plan_->props) {
-            const vec3 at = (prop.position + origin) * kS;
-            const glm::mat4 base = glm::rotate(glm::translate(glm::mat4(1.0F), at), glm::radians(prop.yawDegrees),
-                                               vec3{0.0F, 1.0F, 0.0F});
-            for (const PropPart& part : Prop(prop.kind)) {
-                const glm::mat4 joint = glm::rotate(glm::translate(base, part.pivot * kS), glm::radians(part.angleX),
-                                                    vec3{1.0F, 0.0F, 0.0F});
-                const Transform transform{.position = vec3(joint * glm::vec4(part.base * kS, 1.0F)),
-                                          .rotationDegrees = {part.angleX, prop.yawDegrees, 0.0F},
-                                          .scale = part.size * kS};
-                const vec3 color = part.tinted ? prop.tint : part.color;
-                const auto material = part.glows ? assets.palette->GetGlowing(color, color * 3.0F)
-                                                 : assets.palette->Get(color);
-                if (part.glass) {
-                    queue_.SubmitTransparentMesh(*assets.cube, transform, material, kGlassOpacity);
-                } else {
-                    queue_.SubmitOpaqueMesh(*assets.cube, transform, material);
-                }
-            }
         }
     }
 
@@ -397,14 +345,19 @@ private:
                                 Transform{.position = {0.0F, -0.02F, 0.0F}, .rotationDegrees = vec3(0.0F),
                                           .scale = {12.0F, 0.02F, 12.0F}},
                                 assets.palette->Get(vec3{0.09F, 0.09F, 0.1F}));
+        // The street along the lot's front: a 3 m pavement and the road.
+        const float front = static_cast<float>(p_.lotDepth) * 0.5F;
         queue_.SubmitOpaqueMesh(*assets.cube,
-                                Transform{.position = {0.0F, -0.005F, 15.0F * kS}, .rotationDegrees = vec3(0.0F),
-                                          .scale = {12.0F, 0.006F, 6.0F * kS}},
+                                Transform{.position = {0.0F, -0.005F, (front + 1.5F) * kS}, .rotationDegrees = vec3(0.0F),
+                                          .scale = {12.0F, 0.012F, 3.0F * kS}},
+                                assets.palette->Get(vec3{0.14F, 0.14F, 0.15F}));
+        queue_.SubmitOpaqueMesh(*assets.cube,
+                                Transform{.position = {0.0F, -0.005F, (front + 9.0F) * kS}, .rotationDegrees = vec3(0.0F),
+                                          .scale = {12.0F, 0.006F, 12.0F * kS}},
                                 assets.palette->Get(vec3{0.05F, 0.05F, 0.06F}));
         for (const MeshBatch& batch : batches_) {
             queue_.SubmitOpaqueBatch(batch);
         }
-        SubmitPlan();
         // Light: the sun from its bearing and height, the sky's fill, and a
         // light into the cutaway.
         const float height = glm::radians(sunHeight_);
@@ -430,12 +383,12 @@ private:
     KitParams p_;
     std::vector<KitPiece> pieces_;
     std::vector<MeshBatch> batches_;
-    std::unique_ptr<FloorPlan> plan_;
     std::array<vec3, kPieceKinds> colors_{};
     bool dirty_{true};
     bool cutaway_{false};
     int openFloor_{0};
-    bool showPlan_{true};
+    bool showGrid_{true};
+    int topFloor_{1};
     float daylight_{1.0F};
     float sunHeight_{40.0F};
     float sunBearing_{140.0F};
