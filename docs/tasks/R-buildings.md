@@ -134,6 +134,8 @@ open floor's slab by its plate, nothing above. City view draws no interiors.
   R2 to R4 has been seen on screen yet.
 
 ## After R: what the user asked for (2026-12-06)
+The game's side of this is task S (`docs/tasks/S-kit-in-game.md`).
+
 - Remove the Stacked and Staggered styles: the user does not like them.
   Done in the building lab on 2026-12-07 (its own style list has neither).
   The game's `BuildingStyle` still has both until the game uses the lab's

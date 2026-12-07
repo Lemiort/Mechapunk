@@ -331,9 +331,8 @@ game: the "user to check in game" notes in section 8.
 ## 8. Tasks
 
 Each file lists its steps and which are done. **Open, in this order:**
-R's follow-up (the building lab, then the game's exteriors from its pieces,
-and removing the Stacked and Staggered styles; planned here with the user,
-not dispatched), then P (items), then J (performance) and M (skins). E4, F
+S (the game builds with the lab's kit: S0 removes the Stacked and Staggered
+styles, S1 and S2 the exteriors; planned with the user, not dispatched), then P (items), then J (performance) and M (skins). E4, F
 and G are optional; Q is a draft. Read a task's status line first: some
 were written before later tasks changed the code they name, and say so.
 
@@ -357,6 +356,7 @@ were written before later tasks changed the code they name, and say so.
 | P. Items, phase 1: plates, cups, bottles, meals, batteries, tools, weapons as saved objects with material, quality and wear; venues serve from stock and run out; meshes and item pages | `docs/tasks/P-items.md` | arrivals (new), items (new), item-uses (new), saves, validation, bodies, careers, gangs, rendering, ui, view-core, view-interiors, item-lists (new), inspector, statistics | yes |
 | Q. Items, phase 2: production, skills, trade and hauling (**draft, not to be dispatched before it is re-planned**) | `docs/tasks/Q-production.md` | - | yes |
 | R. Buildings: ten styles (slab, setback, terraced, deck-access, stacked, staggered, point tower, skyscraper, twin towers, shed) whose floor plates shape both the outside and the floor plans; cutaway of the open floor (R1-R4 done, R5 left: user to check in game; follow-up in its "After R" section) | `docs/tasks/R-buildings.md` | building-form (new), plates (new), floor-shell (new), city-buildings, construction, saves, view-massing, floor-plans, view-interiors | done (v64) |
+| S. The game builds with the lab's kit: no Stacked and Staggered, exteriors from kit pieces (S0-S2), then one description for sim and view, lots, new venue styles (planned) | `docs/tasks/S-kit-in-game.md` | generation, saves, view-massing, game-kit (new) | yes (v68 in S0) |
 
 ## 9. Detail pages (the pattern from task A)
 

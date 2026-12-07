@@ -1,0 +1,132 @@
+# Task S: the game builds with the lab's kit
+
+Status: planned 2026-12-07 with the user, not dispatched. Save version
+before: 67. Follows task R's "After R" section (`docs/tasks/R-buildings.md`).
+
+## What and why
+
+The building lab (`mechapunk-buildings`, `app/BuildingKit.hpp`) builds
+buildings from elemental pieces (slabs, piers, recessed glass, Forma
+windows, ornaments, neon) and plans their interiors as an architect's
+problem (`app/LabInterior.hpp`). The game still draws boxes with panes
+(`app/Massing.cpp`, `app/CityMassing.cpp`). This task brings the kit into
+the game in small steps, the sim untouched until the last phase.
+
+The one rule that shapes every step: **the outside, the inside and the
+robots' ways must agree** (task R's rule; guide rule "no teleporting
+robots"). Robots stand at points of the game's floor plans (`PlanFloor`,
+`WayOut`, `Flights`, `ElevatorDoor` in `app/Interior.hpp`), which come
+from the sim's plates (`sim/include/mechapunk/sim/BuildingForm.hpp`: 26 x 22 m, 3.2 m floors,
+3.5 m bays from the core). The kit works on a 1 m tile grid with its own
+floor heights. So:
+- The kit always builds game buildings at **3.2 m a floor**
+  (`kFloorHeightMeters`), whatever its style's default.
+- The kit's street door stands where the game's lobby door is (the core's
+  middle), so a robot walks in through a door, not a wall.
+- Until phase S3, a building that is **opened** (the cutaway) is drawn the
+  old way (R4); only closed buildings in the city view wear the kit. The
+  shape may change when a building is opened: accepted until S3.
+
+User decisions (2026-12-07):
+- Remove the Stacked and Staggered styles (a save change; old saves stop
+  loading, rule 3: no migration).
+- Exteriors first, then lots, then interiors from the architect, then the
+  new venue styles.
+
+## Steps
+
+### - [ ] S0. Remove Stacked and Staggered (generation, saves, view-massing)
+**Depends on:** nothing. **Save change:** yes, v68 (oldest 68).
+**Open:** `sim/include/mechapunk/sim/City.hpp` (`rg -n "enum class BuildingStyle" -A 12`),
+`sim/src/CityStyle.cpp`, `sim/src/BuildingForm.cpp`, `sim/src/Save.cpp`
+(`rg -n "BuildingStyle|kSaveVersion|kOldestSupported" sim/src/Save.cpp sim/include`),
+`app/Massing.cpp` (`rg -n "Stacked|Staggered" app`), and the tests
+`rg -ln "Stacked|Staggered" tests` lists.
+**Do:**
+1. Delete `Stacked` and `Staggered` from `BuildingStyle`, from both
+   tables in `CityStyle.cpp` (the other entries keep their weights), from
+   `StyleName`, from `Shape` and `CoreOf` in `BuildingForm.cpp`, from
+   the glaze meta in `Save.cpp` and from every `switch` in `app/`.
+2. Save version 68, `kOldestSupportedSaveVersion` 68, game version 0.68.0;
+   replace the fixture (`tests/fixtures/`, as R1 did with `v64-city.json`)
+   and the tests that name the old fixture.
+3. Tests that loop over styles lose the two; a test that changed because the
+   city changed is re-seeded with a comment saying so (as in R1).
+**Tests:** ctest. **Check:** the quick run
+`build/build/Release/mechapunk-sim.exe --seed 1 --robots 2000 --days 6 --quiet`
+ends without errors.
+
+### - [ ] S1. A game building as kit params (new module game-kit)
+**Depends on:** S0. **Save change:** no.
+**Open:** `app/BuildingKit.hpp`, `app/BuildingStyles.cpp`
+(`rg -n "kRules|DefaultsOf|Clamped" app/BuildingStyles.cpp` and the table
+above `RulesOf`), `app/Plates.hpp`, `sim/include/mechapunk/sim/BuildingForm.hpp`,
+`sim/include/mechapunk/sim/City.hpp` (`Building`, `Room`), `app/Interior.hpp`
+(`kFloorHeightMeters`).
+**Do:**
+1. New `app/GameKit.hpp` / `app/GameKit.cpp` in `mechapunk_layout`
+   (CMakeLists.txt), module "game-kit" in `docs/MODULES.md` and
+   `scripts/context_budget.py`: `KitParams KitOf(const sim::Building& building)`.
+2. Style: a habitat whose floor 1 holds dorm rooms is `LabStyle::Dorm`;
+   otherwise habitat Slab, Setback, Terraced, Gallery, PointTower,
+   Skyscraper, TwinTowers map to the lab style of the same name. Workplaces:
+   Shed to Shed, Skyscraper to Skyscraper, every other style to OfficeTower.
+3. Lot 26 x 22 (`lotWidth` 26 along the street, `lotDepth` 22),
+   `floors` the building's, `seed` its id, `floorHeight` 3.2 (the
+   constant, not a literal), `interiors` off, everything else the style's
+   `DefaultsOf`.
+4. Widen a style's lot or floor range in the rules table where `Clamped`
+   would change 26 x 22 or the game's floor count (the game's `StyleOf`
+   ranges are in `sim/src/CityStyle.cpp`).
+5. The street door: find where the kit puts the front door
+   (`rg -n "Portal" app/BuildingOrnaments.cpp app/BuildingKitInternal.hpp`).
+   Add `std::optional<float> doorX` to `KitParams` (lot meters, unset: the
+   kit's own choice) and use it there; `KitOf` sets it to
+   `CoreMiddle(sim::CoreOf(style))` moved into lot meters (+13).
+**Tests** (new `tests/GameKitTests.cpp` in `layout_tests`): for every style,
+kind and 1 to 40 floors that `StyleOf` can give: `Clamped(KitOf(b))` keeps
+the lot, floors and 3.2 m; the same building gives the same pieces twice;
+the portal's middle x is within 0.5 m of the game's lobby door; no piece
+stands outside the 26 x 22 footprint by more than 1.5 m (signs, sills).
+**Check:** ctest.
+
+### - [ ] S2. The city view draws closed buildings with the kit (view-massing)
+**Depends on:** S1. **Save change:** no.
+**Open:** `app/CityMassing.cpp`, `app/CityView.hpp` (`rg -n "MassingBlocks|AddFacade|AddRoof|BuildingShape" app/CityView.hpp`),
+`app/GameKit.hpp`, `app/BuildingLab.cpp` only for how pieces become draws
+(`rg -n "KindColor|Ornament|OrnamentName|LoadModel" app/BuildingLab.cpp`).
+**Do:**
+1. Move the lab's piece colours (`KindColor` and the neon colour) into
+   `app/KitLook.hpp` / `app/KitLook.cpp`, used by the lab and the game.
+2. For a finished building, `GenerateBuilding(KitOf(building))` replaces
+   `MassingBlocks`, `AddFacade` and `AddRoof`: each piece turned with
+   `Place` (pieces are centred on the lot with +z toward the street, as the
+   plans), ornaments as their meshes (`assets/models/deco/`, loaded once).
+   Lit windows at night: a hash of building, floor and piece index, as
+   `AddFacade` does now.
+3. Cost: a building has thousands of pieces. Merge each building's plain
+   boxes of one material into one mesh, and draw each ornament mesh
+   instanced, so a building costs at most one draw per material plus one
+   per ornament kind. Build a building's meshes once, when it is finished
+   (not every frame).
+4. Opened buildings (the cutaway, `SubmitInterior`) and sites under
+   construction stay as they are.
+**Tests:** a layout test counts draws per building for every style (at
+most materials + ornament kinds). **Check:** ctest; the user looks at it in
+the game (no screenshots without their word); load time of seed 1 at 2000
+robots no more than 1.5 times what it was (time the start-up in the log).
+
+### S3 and later (planned, not dispatched; re-plan before writing steps)
+- **S3. One description.** Move the kit's `MassingOf` and the architect
+  (`PlanInterior`) into the sim, so the sim's homes, workspaces and stores
+  come from the architect's units, and the game's floor plans and ways
+  (`PlanFloor`, `WayOut`, `Flights`, `ElevatorDoor`) from
+  `LabInterior`; the plates (`BuildingForm`) go. Save change; the 40 day
+  run at 10000 robots, since homes per building change. Demand comes from
+  the housing market instead of the lab's sliders. Then the cutaway is the
+  kit too.
+- **S4. Lots.** Buildings of varied size on the 1 m tile grid (R's "After
+  R" notes), each style within its lot rules.
+- **S5. New venue styles in the game:** mall, mini-market, cinema, theater,
+  police station, hospital, warehouse, factory, with the lab's interiors
+  for them.
