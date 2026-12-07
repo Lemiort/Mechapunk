@@ -136,17 +136,45 @@ The building's high sign panel went (it stood on the old massing); its neon
 light stays. `Massing.cpp` now only gives the cutaway's blocks and the sign
 height, until S3. Not seen in the game yet.
 
-### S3 and later (planned, not dispatched; re-plan before writing steps)
-- **S3. One description.** Move the kit's `MassingOf` and the architect
-  (`PlanInterior`) into the sim, so the sim's homes, workspaces and stores
-  come from the architect's units, and the game's floor plans and ways
-  (`PlanFloor`, `WayOut`, `Flights`, `ElevatorDoor`) from
-  `LabInterior`; the plates (`BuildingForm`) go. Save change; the 40 day
-  run at 10000 robots, since homes per building change. Demand comes from
-  the housing market instead of the lab's sliders. Then the cutaway is the
-  kit too.
-- **S4. Lots.** Buildings of varied size on the 1 m tile grid (R's "After
-  R" notes), each style within its lot rules.
-- **S5. New venue styles in the game:** mall, mini-market, cinema, theater,
-  police station, hospital, warehouse, factory, with the lab's interiors
-  for them.
+### S3 and later (decided 2026-12-07, steps not cut yet)
+
+**Decisions (the user, 2026-12-07):**
+- One description for sim and view: the architect's units are the sim's
+  rooms. The game's inside view becomes the lab's cutaway. It switches
+  when the sim's rooms come from the units, not before.
+- Lots of varied size come in the same pass as the rooms (the user left
+  it to Claude; chosen so homes per building are re-balanced once, not
+  twice).
+- The home mix of a new building comes from the housing market (what is
+  short), not the lab's sliders.
+- **Redevelopment:** an owner demolishes an old building and builds a
+  newer, higher one when it pays. Demolition and construction both cost
+  money. The rule: the extra rent the new building earns, while demand
+  for it holds, covers demolition, construction and the rent lost while
+  the plot stands empty and the new floors go up. Residents and workers
+  of the old building move out first.
+- Architecture is not selectable: no picking of walls, doors or
+  furniture. Robots and their belongings may become selectable later
+  (not now).
+
+**Outline (to be cut into steps, each with a dry run):**
+- **S3. The architect in the sim:** the planning half of the kit (masses,
+  `PlanInterior`, `PlanWorkInterior`, units and room rectangles) moves to
+  the sim library with plain structs instead of glm; pieces and furniture
+  stay in the app. A pure move: the lab looks the same.
+- **S4. Lots:** buildings on lots of varied size on the 1 m grid, each style
+  within its lot rules; plots can be joined for big styles. Save change.
+- **S5. Rooms from units:** a building's homes, dorm beds, shops and
+  workspaces come from the architect's units floor by floor; the home mix
+  from the housing market; the plates (`BuildingForm`, `HomesOn`) go.
+  Save change; the 40 day run at 10000 robots.
+- **S6. The inside view is the lab's cutaway:** walls, doors, stairs,
+  railings and furniture of the open floor, cut at sill height; robots
+  stand at the units' furniture and walk the plan's corridors, stairs and
+  lifts; the old `Interior*.cpp` and `Plates` go. Rooms (units) stay
+  pickable as now; architecture is not.
+- **S7. Demolition and redevelopment:** demolition as a project with a
+  price and nights; the owner's rule above; tenants and workers moved out;
+  a taller building raised in its place. Save change; the 40 day run.
+- **S8. New venue styles in the game:** mall, mini-market, cinema, theater,
+  police station, hospital, warehouse, factory, with the lab's interiors.
