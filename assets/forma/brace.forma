@@ -1,0 +1,7 @@
+# Brace: a steel truss in a right triangle, propping an overhang. Its
+# back stands on the wall below (z = 0), its top under the overhang (y = 1),
+# the strut runs from the wall's foot out to the overhang's edge (z = 1).
+_tri = extrude2d([(0,0),(1,1),(0,1)], -0.15, 0.15, holes=[[(0.09,0.3),(0.09,0.91),(0.7,0.91)]])
+brace = _tri | rot(0, -90, 0)
+  | add(box(0.4, 0.08, 1.0, at=(0, 0.96, 0.5)))
+  | add(box(0.4, 1.0, 0.08, at=(0, 0.5, 0.04)))

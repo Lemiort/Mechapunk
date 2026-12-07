@@ -264,7 +264,11 @@ private:
                 // glass; cinemas, theaters, warehouses and turbine halls are blind.
                 return p_.style == LabStyle::Shed || p_.style == LabStyle::Factory ? FacadeKit::Ribbon
                                                                                      : FacadeKit::Blank;
-            default: return p_.kitFromStyle ? rules_.kit : p_.kit;
+            default:
+                if (mass.ownFacade && p_.kitFromStyle) {
+                    return mass.facade;
+                }
+                return p_.kitFromStyle ? rules_.kit : p_.kit;
         }
     }
 
@@ -328,6 +332,7 @@ private:
                 }
                 break;
             case FacadeKit::Blank:
+            case FacadeKit::Louvres:
                 break;
         }
         return openings;
@@ -375,6 +380,16 @@ private:
                 if (b >= length - 0.01F) {
                     AddAlong(edge, length - (2.0F * half), length, base_, ceiling_, -thick, p_.pierDepth, PieceKind::Wall);
                 }
+            }
+        }
+        if (kit == FacadeKit::Louvres && !inside) {
+            // Machine floors: horizontal blades over a blind wall, steel
+            // posts every 3 m.
+            for (float y = slabTop_ + 0.15F; y + 0.06F < ceiling_ - 0.05F; y += std::max(0.25F, p_.louvreSpacing)) {
+                AddAlong(edge, 0.0F, length, y, y + 0.06F, 0.0F, 0.22F, PieceKind::Louvre);
+            }
+            for (float s = 0.0F; s < length; s += 3.0F) {
+                AddAlong(edge, s, s + 0.15F, base_, ceiling_, 0.0F, 0.28F, PieceKind::Frame);
             }
         }
         Clutter(edge, mass, length, openings);
@@ -515,7 +530,8 @@ private:
     void Ornaments(const Mass* highest);
     void Entrance();
     void Parapets(const Mass& mass);
-    void Spire(const Mass& mass);
+    void Braces(const Mass& mass);
+    void Beams(const Mass& highest);
     void Panorama(const Edge& edge, const Opening& opening, float s0, float s1);
     void WindowFrame(const Edge& edge, const Opening& opening, float s0, float s1);
     void AirCons(const Edge& edge, const Mass& mass, const std::vector<Opening>& openings);

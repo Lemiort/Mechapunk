@@ -55,8 +55,9 @@ enum class FacadeKit : std::uint8_t {
     Deco,     // art deco: piers standing out the whole height, dark panels
               // between the windows, so the building reads in vertical lines
     Panoramic,  // offices: clear glass floor to ceiling, flush, in wide panes
+    Louvres,    // machine floors: a blind wall behind horizontal blades
 };
-inline constexpr int kFacadeKits = 8;
+inline constexpr int kFacadeKits = 9;
 [[nodiscard]] const char* FacadeKitName(FacadeKit kit);
 
 // What a mass of the building is.
@@ -77,6 +78,9 @@ struct Mass {
     std::uint32_t firstFloor{};
     std::uint32_t endFloor{};
     MassKind kind{MassKind::Block};
+    // A block of a megatower wears its own facade, not its style's.
+    bool ownFacade{false};
+    FacadeKit facade{FacadeKit::Punched};
 };
 
 // What an architect may do with a style.
@@ -202,8 +206,9 @@ enum class Ornament : std::uint8_t {
     Grille,         // security bars across a window
     WindowUnit,     // an air conditioner in a raised sash, folding panels, a bracket
     BoxFan,         // a box fan standing in an open window
+    Brace,          // a steel truss propping an overhang
 };
-inline constexpr int kOrnaments = 20;
+inline constexpr int kOrnaments = 21;
 // The mesh's file name without the extension ("" for None).
 [[nodiscard]] const char* OrnamentName(Ornament ornament);
 

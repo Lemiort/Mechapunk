@@ -20,7 +20,7 @@ const char* OrnamentName(Ornament ornament) {
     static constexpr std::array<const char*, kOrnaments> kNames{
         "",      "sunburst", "chevron",     "relief",       "spire",          "portal", "mask",
         "vent",  "window_cross", "window_grid", "window_french", "window_shutter", "aircon",
-        "sash_one", "sash_two", "sash_six", "surround", "grille", "window_unit", "box_fan"};
+        "sash_one", "sash_two", "sash_six", "surround", "grille", "window_unit", "box_fan", "brace"};
     return kNames.at(static_cast<std::size_t>(ornament));
 }
 
@@ -54,7 +54,8 @@ constexpr std::array<Modelled, kOrnaments> kModelled{{{.width = 1.0F, .height = 
                                                       {.width = 1.3F, .height = 2.06F, .depth = 0.2F},
                                                       {.width = 1.0F, .height = 1.7F, .depth = 0.05F},
                                                       {.width = 1.0F, .height = 0.72F, .depth = 0.62F},
-                                                      {.width = 0.5F, .height = 0.5F, .depth = 0.14F}}};
+                                                      {.width = 0.5F, .height = 0.5F, .depth = 0.14F},
+                                                      {.width = 0.4F, .height = 1.0F, .depth = 1.0F}}};
 
 // Sash windows, their grilles and surrounds were modelled round an opening
 // 1.0 x 1.7 m.
@@ -122,8 +123,11 @@ void Builder::Ornaments(const Mass* highest) {
         }
         Parapets(mass);
     }
-    if (p_.style == Skyscraper && highest != nullptr) {
-        Spire(*highest);
+    for (const Mass& mass : masses_) {
+        Braces(mass);
+    }
+    if (highest != nullptr && highest->endFloor >= 20) {
+        Beams(*highest);
     }
     for (const Mass* mass : TopsOf()) {
         if (mass->kind != MassKind::Block || mass->endFloor < 2) {
@@ -226,21 +230,63 @@ void Builder::Parapets(const Mass& mass) {
     }
 }
 
-// A spire on a skyscraper's roof.
-void Builder::Spire(const Mass& mass) {
-    const Modelled spire = SizeOf(Ornament::Spire);
-    const float roof = RoofOf(mass);
-    floor_ = mass.endFloor - 1;
-    const float height = p_.spireHeight + 6.0F;
-    const float half = std::min(height * spire.width / spire.height,
-                                static_cast<float>(std::min(mass.x1 - mass.x0, mass.z1 - mass.z0)) / 3.0F) *
-                       0.5F;
-    const float cx = static_cast<float>(mass.x0 + mass.x1) * 0.5F;
-    const float cz = static_cast<float>(mass.z0 + mass.z1) * 0.5F;
-    AddOrnament({cx - half, roof, cz - half}, {cx + half, roof + height, cz + half}, Ornament::Spire, PieceKind::Frame,
-                0);
-    AddOrnament({cx - 0.3F, roof + height, cz - 0.3F}, {cx + 0.3F, roof + height + 0.6F, cz + 0.3F}, Ornament::None,
-                PieceKind::Beacon, 0);
+// Steel trusses under every overhang: where a block stands out past the
+// floor below it, a brace every 5 m from the wall below out to its edge.
+void Builder::Braces(const Mass& mass) {
+    if (mass.firstFloor == 0 || mass.kind == MassKind::Open) {
+        return;
+    }
+    const int index = static_cast<int>(&mass - masses_.data());
+    const Floorplate below = PlateAt(mass.firstFloor - 1);
+    const Floorplate here = PlateAt(mass.firstFloor);
+    const float base = Base(mass.firstFloor);
+    floor_ = mass.firstFloor;
+    for (const Edge& edge : SidesOf(mass, index)) {
+        const int length = edge.a1 - edge.a0;
+        for (int at = 2; at + 1 < length; at += 5) {
+            const int a = edge.a0 + at;
+            if (TileBy(here, edge, a, false) != index || TileBy(here, edge, a, true) >= 0) {
+                continue;  // Not an outside wall of this block here.
+            }
+            int reach = 0;
+            for (int step = 0; step < 10; ++step) {
+                const int line = edge.out > 0.0F ? edge.line - 1 - step : edge.line + step;
+                const int tile = edge.alongX ? below.At(a, line) : below.At(line, a);
+                if (tile >= 0) {
+                    reach = step;
+                    break;
+                }
+            }
+            if (reach < 2) {
+                continue;
+            }
+            const auto overhang = static_cast<float>(reach);
+            const float height = std::min(overhang * 1.1F, p_.floorHeight * 2.0F);
+            OrnamentAlong(edge, static_cast<float>(at), static_cast<float>(at) + 0.5F, base - height, base, -overhang,
+                          0.0F, Ornament::Brace, PieceKind::Frame);
+        }
+    }
+}
+
+// Beams of light from a tower's roof into the sky, ad panels hung on them.
+void Builder::Beams(const Mass& highest) {
+    if (!p_.neon) {
+        return;
+    }
+    const float roof = RoofOf(highest);
+    floor_ = highest.endFloor - 1;
+    const std::uint32_t count = 1U + (Hash(p_.seed, 800U) % 2U);
+    for (std::uint32_t beam = 0; beam < count; ++beam) {
+        const float x = beam == 0 ? static_cast<float>(highest.x0) + 1.5F : static_cast<float>(highest.x1) - 1.5F;
+        const float z = static_cast<float>(highest.z0 + highest.z1) * 0.5F;
+        const float height = 40.0F + static_cast<float>(Hash(p_.seed, 801U + beam) % 50U);
+        AddOrnament({x - 0.25F, roof, z - 0.25F}, {x + 0.25F, roof + height, z + 0.25F}, Ornament::None,
+                    PieceKind::Neon, 0);
+        for (const float share : {0.45F, 0.8F}) {
+            const float y = roof + (height * share);
+            AddOrnament({x - 2.0F, y, z - 0.1F}, {x + 2.0F, y + 5.0F, z + 0.1F}, Ornament::None, PieceKind::Sign, 0);
+        }
+    }
 }
 
 // Office glass: clear, flush with the slab edges, in panes of 3 m or more

@@ -185,6 +185,19 @@ open floor's slab by its plate, nothing above. City view draws no interiors.
   and a bracket (`window_unit`), some windows have a box fan, the rest
   hang on the wall. Lab colours: brick walls, stone trim, dark steel
   frames, off-white units. Deco stays a facade kit to pick in the lab.
+- The user, 2026-12-07, with megacity concept art: NY windows for low
+  buildings only; towers need another shape, not only other glass. The
+  point tower, skyscraper, office tower and twin towers are now megatowers
+  (`MegaTower` in `BuildingStyles.cpp`): blocks of 6 to 12 floors stacked,
+  each 60-100 % of the tower's width and depth and shifted off the one
+  below, so upper blocks overhang; 2-floor machine floors of louvres
+  (`FacadeKit::Louvres`) between blocks, half as wide; one or two service
+  shafts beside the tower rising 3 floors past it; each block its own
+  facade (`Mass::ownFacade`): offices panoramic / strips / concrete grid,
+  homes strips / grid. Steel trusses (Forma `brace`) prop every overhang;
+  towers of 20+ floors send one or two beams of light up with ad panels.
+  Twin towers keep their bridge, shafts front and back. Kept original:
+  generic shapes, no logos or buildings copied from the art.
   Open: interiors for lots other than the game's 26 x 22 (the cutaway shows
   the open floor cut at 1.3 m, without rooms), and the game's city on lots.
 - Exteriors as elemental blocks, not boxes with windows stuck on them:

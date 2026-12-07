@@ -81,7 +81,8 @@ TEST(BuildingKit, MassesStayOnTheLot) {
             EXPECT_LE(mass.x1, params.lotWidth);
             EXPECT_GE(mass.z0, 0);
             EXPECT_LE(mass.z1, params.lotDepth);
-            EXPECT_LE(mass.endFloor, params.floors + 1);
+            // A mall's roof deck stands one floor up, a megatower's shafts three.
+            EXPECT_LE(mass.endFloor, params.floors + 3);
         }
     }
 }
@@ -167,7 +168,19 @@ TEST(BuildingKit, OrnamentsFaceOutOfTheirWalls) {
 TEST(BuildingKit, OfficesHaveClearGlassAndNoAirConditioners) {
     using mechapunk::Ornament;
     const auto pieces = mechapunk::GenerateBuilding(mechapunk::DefaultsOf(LabStyle::Skyscraper));
-    EXPECT_EQ(std::ranges::count(pieces, Ornament::Spire, &mechapunk::KitPiece::ornament), 1);
     EXPECT_GT(std::ranges::count(pieces, PieceKind::Panorama, &mechapunk::KitPiece::kind), 0);
     EXPECT_EQ(std::ranges::count(pieces, Ornament::AirCon, &mechapunk::KitPiece::ornament), 0);
+}
+
+TEST(BuildingKit, AMegatowerStacksBlocksOverMachineFloors) {
+    const KitParams params = mechapunk::Clamped(mechapunk::DefaultsOf(LabStyle::Skyscraper));
+    const auto masses = mechapunk::MassingOf(params);
+    const auto own = std::ranges::count(masses, true, &mechapunk::Mass::ownFacade);
+    const auto louvres = std::ranges::count(masses, mechapunk::FacadeKit::Louvres, &mechapunk::Mass::facade);
+    EXPECT_GE(own, 5);
+    EXPECT_GE(louvres, 2);
+    // A shaft rises past the roof.
+    EXPECT_GT(std::ranges::max(masses, {}, &mechapunk::Mass::endFloor).endFloor, params.floors);
+    const auto pieces = mechapunk::GenerateBuilding(params);
+    EXPECT_GT(std::ranges::count(pieces, PieceKind::Louvre, &mechapunk::KitPiece::kind), 0);
 }
