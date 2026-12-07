@@ -6,6 +6,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <iterator>
 #include <vector>
 
 #include "BuildingKit.hpp"
@@ -113,4 +114,55 @@ TEST(LabInterior, OnlyHomesHaveInteriors) {
     const auto without = mechapunk::GenerateBuilding(params);
     EXPECT_GT(std::ranges::count(with, mechapunk::PieceKind::Partition, &mechapunk::KitPiece::kind), 50);
     EXPECT_EQ(std::ranges::count(without, mechapunk::PieceKind::Partition, &mechapunk::KitPiece::kind), 0);
+}
+
+TEST(LabInterior, EveryHomeIsFurnishedAndNothingOverlaps) {
+    using mechapunk::Ornament;
+    using mechapunk::PieceKind;
+    for (const auto style : {LabStyle::Dorm, LabStyle::Slab, LabStyle::Setback, LabStyle::Terraced, LabStyle::Gallery}) {
+        const KitParams params = mechapunk::Clamped(mechapunk::DefaultsOf(style));
+        const auto interior = mechapunk::PlanInterior(params);
+        std::vector<mechapunk::KitPiece> pieces;
+        mechapunk::BuildInterior(params, interior, pieces);
+        std::vector<mechapunk::KitPiece> furniture;
+        std::ranges::copy_if(pieces, std::back_inserter(furniture), [](const auto& piece) { return piece.kind == PieceKind::Furniture; });
+        ASSERT_FALSE(furniture.empty()) << mechapunk::RulesOf(style).name;
+        for (std::size_t a = 0; a < furniture.size(); ++a) {
+            const auto& one = furniture[a];
+            const auto& plan = interior.floors.at(one.floor);
+            EXPECT_TRUE(Inside({one.minimum.x, one.maximum.x, one.minimum.z, one.maximum.z}, plan.inside))
+                << mechapunk::RulesOf(style).name << " " << mechapunk::OrnamentName(one.ornament);
+            for (std::size_t b = a + 1; b < furniture.size(); ++b) {
+                const auto& two = furniture[b];
+                if (two.floor != one.floor || one.ornament == Ornament::WallScreen || two.ornament == Ornament::WallScreen) {
+                    continue;
+                }
+                EXPECT_FALSE(Overlap({one.minimum.x, one.maximum.x, one.minimum.z, one.maximum.z},
+                                     {two.minimum.x, two.maximum.x, two.minimum.z, two.maximum.z}))
+                    << mechapunk::RulesOf(style).name << " " << mechapunk::OrnamentName(one.ornament) << " and "
+                    << mechapunk::OrnamentName(two.ornament);
+            }
+        }
+        // Every home has a bed in it; every shop a counter.
+        for (const auto& plan : interior.floors) {
+            for (const auto& unit : plan.units) {
+                const bool home = unit.kind == LabSpace::DormRoom || unit.kind == LabSpace::Studio || unit.kind == LabSpace::Flat;
+                const auto in = [&](Ornament ornament) {
+                    return std::ranges::any_of(furniture, [&](const auto& piece) {
+                        const float x = (piece.minimum.x + piece.maximum.x) * 0.5F;
+                        const float z = (piece.minimum.z + piece.maximum.z) * 0.5F;
+                        return piece.floor == plan.floor && piece.ornament == ornament && x > unit.rect.x0 && x < unit.rect.x1 &&
+                               z > unit.rect.z0 && z < unit.rect.z1;
+                    });
+                };
+                if (home) {
+                    EXPECT_TRUE(in(Ornament::Bed) || in(Ornament::BedSingle))
+                        << mechapunk::RulesOf(style).name << " floor " << plan.floor << " " << mechapunk::LabSpaceName(unit.kind);
+                }
+                if (unit.kind == LabSpace::Shop) {
+                    EXPECT_TRUE(in(Ornament::ShopCounter)) << mechapunk::RulesOf(style).name;
+                }
+            }
+        }
+    }
 }

@@ -149,6 +149,7 @@ MODULES = {
     "lab-lines": ["app/LabLines.hpp", "app/LabLines.cpp"],
     "lab-interior": ["app/BuildingKit.hpp", "app/LabInterior.hpp", "app/LabInteriorPlan.cpp",
                      "app/LabInteriorWalls.cpp", "tests/LabInteriorTests.cpp"],
+    "lab-rooms": ["app/BuildingKit.hpp", "app/LabInterior.hpp", "app/LabInteriorRooms.cpp"],
     "floor-shell": ["app/Interior.hpp", "app/InteriorKit.hpp", "app/Plates.hpp",
                     I + "BuildingForm.hpp", "app/InteriorShell.cpp", "app/Interior.cpp",
                     "tests/LayoutStyleTests.cpp"],

@@ -78,6 +78,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | building-windows | 10k | `BuildingKit.hpp`, `BuildingKitInternal.hpp`, `BuildingWindows.cpp` |
 | building-lab | 10k | `BuildingKit.hpp`, `BuildingLab.cpp`, `GameRenderer.hpp`, `OrbitCamera.hpp`, `LabLines.hpp` |
 | lab-interior | 12k | `BuildingKit.hpp`, `LabInterior.hpp`, `LabInteriorPlan.cpp`, `LabInteriorWalls.cpp`, `LabInteriorTests.cpp` |
+| lab-rooms | 9k | `BuildingKit.hpp`, `LabInterior.hpp`, `LabInteriorRooms.cpp` (meshes: `assets/forma/*.forma`) |
 | lab-lines | 4k | `LabLines.hpp`, `LabLines.cpp` |
 | floor-shell | 13k | `Interior.hpp`, `InteriorKit.hpp`, `Plates.hpp`, `BuildingForm.hpp`, `InteriorShell.cpp`, `Interior.cpp`, `LayoutStyleTests.cpp` |
 | rendering | 15k | `GameRenderer.hpp`, `GameRenderer.cpp`, `Props.hpp`, `Props.cpp`, `FigureTests.cpp`, `Rain.hpp`, `Rain.cpp`, `OrbitCamera.hpp` |
@@ -190,6 +191,7 @@ anonymous namespace. `docs/MODULES.md` says which files to open for a task.
 | `BuildingLab.cpp` | `mechapunk-buildings`: one building of the kit on its lot, the tile grid and the street, every parameter in the UI, day/night, cutaway at any floor, a wireframe and block gizmos (hover a block to name it) |
 | `LabInterior.hpp` | Interiors of the lab's homes: `PlanInterior` (the core through every floor, the corridor, homes, shops and lobby cut on the facade's bays) and `BuildInterior` (their pieces) |
 | `LabInteriorPlan.cpp` | Where the core, corridor and units go on each floor; how a run of bays is split into homes |
+| `LabInteriorRooms.cpp` | The furniture of each unit in its own frame (dorm room, studio, flat with bedrooms behind partitions, shop, lobby), placed only where it fits; the furniture is Forma meshes with lit `_accent` parts |
 | `LabInteriorWalls.cpp` | Floor finishes, corridor walls with doors, party walls, the core's dog-leg stair and lift shafts |
 | `LabLines.hpp` / `LabLines.cpp` | The lab's lines: block edges drawn over the lit frame, seen through (wireframe) or hidden behind the blocks' own depth (gizmos) |
 | `InteriorShell.cpp` | The core at its place, arm corridors, outside walls along the plate's outline with a window a bay, plant floors |

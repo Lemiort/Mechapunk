@@ -150,6 +150,9 @@ void BuildInterior(const KitParams& params, const LabInterior& interior, std::ve
     for (const LabFloorPlan& plan : interior.floors) {
         walls.Floor(interior, plan);
     }
+    if (params.ornaments) {
+        FurnishInterior(params, interior, pieces);
+    }
 }
 
 }  // namespace mechapunk

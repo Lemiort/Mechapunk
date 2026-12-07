@@ -37,6 +37,7 @@ add_library(mechapunk_layout STATIC
     app/BuildingWindows.cpp
     app/LabInteriorPlan.cpp
     app/LabInteriorWalls.cpp
+    app/LabInteriorRooms.cpp
     app/Massing.cpp
     app/Plates.cpp
     app/OrganizationLists.cpp

@@ -255,6 +255,23 @@ open floor's slab by its plate, nothing above. City view draws no interiors.
   (edges over the lit building, hidden behind nearer blocks), each kind its
   own colour; hovering a block names its kind, ornament, floor, size and
   place (`LabLines.cpp`).
+- The user, 2026-12-07: no clutter on the dorm; interiors for the lab's
+  homes, built here; new furniture modelled in Forma. Dorm, slab, setback,
+  terraced and deck access now have rooms (`LabInterior.hpp`): a core
+  (dog-leg stair, one or two lifts) in the part every floor shares, a
+  corridor through it (deck access: homes open onto the walkways through
+  glass doors in the facade), homes cut on the facade's bays (a dorm room a
+  bay; corner flats of three bays, studios or flats of two or three between,
+  by the seed); shops and a lobby on a shopfront's ground floor. Floors that
+  step in at the top (ziggurat steps) have no rooms, and the dorm lost its
+  ziggurat. Seventeen pieces of furniture in `assets/forma` (beds, sofa,
+  desk, chair, wardrobe, kitchen, fridge, table, toilet, shower, basin,
+  wall screen, shop shelf and counter, bench, plant); lit parts are their
+  own mesh (`<name>_accent.obj`), glowing in the building's neon. Rooms
+  are furnished by kind, a piece only where it fits. Open: the game does
+  not use these interiors yet (the sim's home counts would come from them,
+  a save change); offices, megatowers and public buildings have none.
+  Seen only in Forma renders, not in the lab.
 - Exteriors as elemental blocks, not boxes with windows stuck on them:
   slabs, piers, sills and lintels, recessed opaque glass with mullions,
   fins, parapets. Tried out first in the building lab

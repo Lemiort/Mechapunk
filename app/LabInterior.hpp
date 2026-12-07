@@ -67,5 +67,9 @@ struct LabInterior {
 [[nodiscard]] LabInterior PlanInterior(const KitParams& params);
 // Its walls, doors, stairs, lifts and floor finishes, in lot meters.
 void BuildInterior(const KitParams& params, const LabInterior& interior, std::vector<KitPiece>& pieces);
+// The furniture of every unit (LabInteriorRooms.cpp), with partitions
+// round bathrooms and bedrooms; part of `BuildInterior` when the
+// params' `ornaments` are on.
+void FurnishInterior(const KitParams& params, const LabInterior& interior, std::vector<KitPiece>& pieces);
 
 }  // namespace mechapunk
