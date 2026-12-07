@@ -1,7 +1,8 @@
 # Task S: the game builds with the lab's kit
 
 Status: planned 2026-12-07 with the user, not dispatched. Save version
-before: 67. Follows task R's "After R" section (`docs/tasks/R-buildings.md`).
+before: 67. Follows task R (its file, with the lab's history, is in git history:
+`git log -- docs/tasks/R-buildings.md`).
 
 ## What and why
 
@@ -156,6 +157,13 @@ height, until S3. Not seen in the game yet.
 - Architecture is not selectable: no picking of walls, doors or
   furniture. Robots and their belongings may become selectable later
   (not now).
+
+**Lot rules (the user, 2026-12-07, from task R):** a building takes a
+rectangle of 1 m tiles, like a lot in a city builder. Each style has a
+least lot (no 1 x 1 buildings); some have one fixed size (the police
+station); simple blocks such as dorms take any size from their least; the
+architect decides the layout (a luxury tower in the middle of a podium
+that fills the lot). The lab's `StyleRules` hold the ranges.
 
 **Outline (to be cut into steps, each with a dry run):**
 - **S3. The architect in the sim:** the planning half of the kit (masses,
