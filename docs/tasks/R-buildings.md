@@ -198,6 +198,14 @@ open floor's slab by its plate, nothing above. City view draws no interiors.
   towers of 20+ floors send one or two beams of light up with ad panels.
   Twin towers keep their bridge, shafts front and back. Kept original:
   generic shapes, no logos or buildings copied from the art.
+- The user, 2026-12-07: blocks overhung too much (1 m is fine), and walls
+  may slope. A block now changes from the one below by 6 m narrower to 2 m
+  wider and stands out past it by 1 m at most (a test checks 20 seeds);
+  machine floors are 2 m inside both neighbours. With `bevels` on, every
+  change of a megatower's wall slopes (Forma `bevel_down`, `bevel_up`):
+  around a machine floor the slopes take a whole floor, so it is a waist;
+  elsewhere a low bevelled edge. Braces only when bevels are off.
+  Megatower walls are grey concrete (`PieceKind::Slab`), not brick.
   Open: interiors for lots other than the game's 26 x 22 (the cutaway shows
   the open floor cut at 1.3 m, without rooms), and the game's city on lots.
 - Exteriors as elemental blocks, not boxes with windows stuck on them:

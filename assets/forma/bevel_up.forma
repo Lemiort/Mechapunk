@@ -1,0 +1,5 @@
+# Bevel up: a sloped underside where a wider block sits on a narrower
+# floor. Its back stands on the lower wall (z = 0), its top under the
+# overhang (y = 1); the slope runs from its foot up to the front edge.
+_tri = extrude2d([(0,0),(1,1),(0,1)], -0.5, 0.5)
+bevel_up = _tri | rot(0, -90, 0)

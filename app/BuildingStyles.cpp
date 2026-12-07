@@ -146,33 +146,64 @@ void MegaTower(const KitParams& p, Massing& m, const TowerSite& site, bool shaft
     const std::array<FacadeKit, 3> kits =
         offices ? std::array{FacadeKit::Panoramic, FacadeKit::Ribbon, FacadeKit::Grid}
                 : std::array{FacadeKit::Ribbon, FacadeKit::Grid, FacadeKit::Ribbon};
+    // The blocks first: each from 6 m narrower to 2 m wider than the one
+    // below, and standing out past it by 1 m at most.
+    struct Block {
+        int x0, x1, z0, z1;
+        std::uint32_t first, end;
+        FacadeKit kit;
+    };
+    std::vector<Block> blocks;
+    Block below{.x0 = x0, .x1 = x0 + site.width, .z0 = z0, .z1 = z0 + site.depth};
+    const auto place = [](int lowest, int highest, int size, std::uint32_t roll) {
+        return highest <= lowest ? lowest : lowest + static_cast<int>(roll % static_cast<std::uint32_t>(highest - lowest + 1));
+    };
     FacadeKit last = FacadeKit::Blank;
     std::uint32_t floor = site.first;
-    for (std::uint32_t block = 0; floor < site.end; ++block) {
-        const std::uint32_t roll = Pick(p.seed, salt + 10U + block);
+    for (std::uint32_t index = 0; floor < site.end; ++index) {
+        const std::uint32_t roll = Pick(p.seed, salt + 10U + index);
         std::uint32_t height = 6U + (roll % 7U);
         if (site.end - floor < height + 5U) {
             height = site.end - floor;
         }
-        const int width = std::max(8, (site.width * static_cast<int>(60U + ((roll >> 8U) % 41U))) / 100);
-        const int depth = std::max(8, (site.depth * static_cast<int>(60U + ((roll >> 16U) % 41U))) / 100);
-        const int ox = (static_cast<int>((roll >> 4U) % 3U) - 1) * ((site.width - width) / 2);
-        const int oz = (static_cast<int>((roll >> 12U) % 3U) - 1) * ((site.depth - depth) / 2);
-        FacadeKit kit = kits.at((roll >> 20U) % 3U);
+        const auto resize = [&](int size, int most, std::uint32_t bits) {
+            const int change = index == 0 ? -static_cast<int>(bits % 5U) : static_cast<int>(bits % 9U) - 6;
+            return std::clamp(size + change, 8, most);
+        };
+        const int lowX = std::max(x0, below.x0 - 1);
+        const int highX = std::min(x0 + site.width, below.x1 + 1);
+        const int lowZ = std::max(z0, below.z0 - 1);
+        const int highZ = std::min(z0 + site.depth, below.z1 + 1);
+        const int width = std::min(resize(below.x1 - below.x0, site.width, roll >> 4U), highX - lowX);
+        const int depth = std::min(resize(below.z1 - below.z0, site.depth, roll >> 9U), highZ - lowZ);
+        const int bx = place(lowX, highX - width, width, roll >> 14U);
+        const int bz = place(lowZ, highZ - depth, depth, roll >> 19U);
+        FacadeKit kit = kits.at((roll >> 24U) % 3U);
         if (kit == last) {
-            kit = kits.at(((roll >> 20U) + 1U) % 3U);
+            kit = kits.at(((roll >> 24U) + 1U) % 3U);
         }
         last = kit;
-        const int bx = site.cx + ox - (width / 2);
-        const int bz = site.cz + oz - (depth / 2);
-        m.AddFacade(bx, bx + width, bz, bz + depth, floor, floor + height, kit);
+        Block block{.x0 = bx, .x1 = bx + width, .z0 = bz, .z1 = bz + depth, .first = floor, .end = floor + height,
+                    .kit = kit};
         floor += height;
         if (site.end - floor >= 6U) {
-            const int nw = std::max(6, site.width / 2);
-            const int nd = std::max(6, site.depth / 2);
-            m.AddFacade(site.cx - (nw / 2), site.cx - (nw / 2) + nw, site.cz - (nd / 2), site.cz - (nd / 2) + nd, floor,
-                        floor + 2, FacadeKit::Louvres);
-            floor += 2;
+            floor += 2;  // A machine floor follows.
+        }
+        blocks.push_back(block);
+        below = block;
+    }
+    // Then the machine floors between them: 2 m inside both neighbours.
+    for (std::size_t index = 0; index < blocks.size(); ++index) {
+        const Block& block = blocks.at(index);
+        m.AddFacade(block.x0, block.x1, block.z0, block.z1, block.first, block.end, block.kit);
+        if (index + 1 < blocks.size() && blocks.at(index + 1).first > block.end) {
+            const Block& next = blocks.at(index + 1);
+            const int nx0 = std::max(block.x0, next.x0) + 2;
+            const int nx1 = std::min(block.x1, next.x1) - 2;
+            const int nz0 = std::max(block.z0, next.z0) + 2;
+            const int nz1 = std::min(block.z1, next.z1) - 2;
+            m.AddFacade(nx0, std::max(nx1, nx0 + 4), nz0, std::max(nz1, nz0 + 4), block.end, next.first,
+                        FacadeKit::Louvres);
         }
     }
 }

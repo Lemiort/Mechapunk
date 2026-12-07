@@ -179,6 +179,26 @@ TEST(BuildingKit, AMegatowerStacksBlocksOverMachineFloors) {
     const auto louvres = std::ranges::count(masses, mechapunk::FacadeKit::Louvres, &mechapunk::Mass::facade);
     EXPECT_GE(own, 5);
     EXPECT_GE(louvres, 2);
+    // A block stands out past the block below it by 1 m at most.
+    for (std::uint32_t seed = 1; seed <= 20; ++seed) {
+        KitParams seeded = params;
+        seeded.seed = seed;
+        std::vector<mechapunk::Mass> blocks;
+        for (const auto& mass : mechapunk::MassingOf(seeded)) {
+            if (mass.ownFacade && mass.facade != mechapunk::FacadeKit::Louvres &&
+                mass.facade != mechapunk::FacadeKit::Blank) {
+                blocks.push_back(mass);
+            }
+        }
+        for (std::size_t index = 1; index < blocks.size(); ++index) {
+            const auto& lower = blocks.at(index - 1);
+            const auto& upper = blocks.at(index);
+            EXPECT_GE(upper.x0, lower.x0 - 1) << seed;
+            EXPECT_LE(upper.x1, lower.x1 + 1) << seed;
+            EXPECT_GE(upper.z0, lower.z0 - 1) << seed;
+            EXPECT_LE(upper.z1, lower.z1 + 1) << seed;
+        }
+    }
     // A shaft rises past the roof.
     EXPECT_GT(std::ranges::max(masses, {}, &mechapunk::Mass::endFloor).endFloor, params.floors);
     const auto pieces = mechapunk::GenerateBuilding(params);

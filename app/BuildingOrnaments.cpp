@@ -20,7 +20,7 @@ const char* OrnamentName(Ornament ornament) {
     static constexpr std::array<const char*, kOrnaments> kNames{
         "",      "sunburst", "chevron",     "relief",       "spire",          "portal", "mask",
         "vent",  "window_cross", "window_grid", "window_french", "window_shutter", "aircon",
-        "sash_one", "sash_two", "sash_six", "surround", "grille", "window_unit", "box_fan", "brace"};
+        "sash_one", "sash_two", "sash_six", "surround", "grille", "window_unit", "box_fan", "brace", "bevel_down", "bevel_up"};
     return kNames.at(static_cast<std::size_t>(ornament));
 }
 
@@ -55,7 +55,9 @@ constexpr std::array<Modelled, kOrnaments> kModelled{{{.width = 1.0F, .height = 
                                                       {.width = 1.0F, .height = 1.7F, .depth = 0.05F},
                                                       {.width = 1.0F, .height = 0.72F, .depth = 0.62F},
                                                       {.width = 0.5F, .height = 0.5F, .depth = 0.14F},
-                                                      {.width = 0.4F, .height = 1.0F, .depth = 1.0F}}};
+                                                      {.width = 0.4F, .height = 1.0F, .depth = 1.0F},
+                                                      {.width = 1.0F, .height = 1.0F, .depth = 1.0F},
+                                                      {.width = 1.0F, .height = 1.0F, .depth = 1.0F}}};
 
 // Sash windows, their grilles and surrounds were modelled round an opening
 // 1.0 x 1.7 m.
@@ -124,7 +126,11 @@ void Builder::Ornaments(const Mass* highest) {
         Parapets(mass);
     }
     for (const Mass& mass : masses_) {
-        Braces(mass);
+        if (p_.bevels && mass.ownFacade) {
+            Bevels(mass);
+        } else {
+            Braces(mass);
+        }
     }
     if (highest != nullptr && highest->endFloor >= 20) {
         Beams(*highest);
@@ -264,6 +270,72 @@ void Builder::Braces(const Mass& mass) {
             const float height = std::min(overhang * 1.1F, p_.floorHeight * 2.0F);
             OrnamentAlong(edge, static_cast<float>(at), static_cast<float>(at) + 0.5F, base - height, base, -overhang,
                           0.0F, Ornament::Brace, PieceKind::Frame);
+        }
+    }
+}
+
+// A megatower's walls slope where they change: a skirt from the lower roof
+// up the wall where a block steps in, a sloped underside where a block
+// stands out over a narrower floor (up to 3 m of either). Around a machine
+// floor the slopes take a whole floor, so it reads as a waist between
+// blocks; elsewhere a skirt is low, like a bevelled edge.
+void Builder::Bevels(const Mass& mass) {
+    if (mass.firstFloor == 0 || mass.kind != MassKind::Block) {
+        return;
+    }
+    const int index = static_cast<int>(&mass - masses_.data());
+    const Floorplate below = PlateAt(mass.firstFloor - 1);
+    const Floorplate here = PlateAt(mass.firstFloor);
+    const float base = Base(mass.firstFloor);
+    const bool waist = mass.facade == FacadeKit::Louvres;
+    floor_ = mass.firstFloor;
+    for (const Edge& edge : SidesOf(mass, index)) {
+        const int length = edge.a1 - edge.a0;
+        // Each tile: + steps in by n (a skirt), - stands out by n, 0 neither.
+        std::vector<int> step(static_cast<std::size_t>(length), 0);
+        std::vector<bool> overWaist(static_cast<std::size_t>(length), false);
+        for (int at = 0; at < length; ++at) {
+            const int a = edge.a0 + at;
+            if (TileBy(here, edge, a, false) != index || TileBy(here, edge, a, true) >= 0) {
+                continue;
+            }
+            for (int s = 0; s < 3; ++s) {
+                const bool out = edge.out > 0.0F;
+                const int lineOut = out ? edge.line + s : edge.line - 1 - s;
+                const int lineIn = out ? edge.line - 1 - s : edge.line + s;
+                const int tileOut = edge.alongX ? below.At(a, lineOut) : below.At(lineOut, a);
+                const int tileIn = edge.alongX ? below.At(a, lineIn) : below.At(lineIn, a);
+                if (TileBy(below, edge, a, true) >= 0) {
+                    if (tileOut < 0) {
+                        break;
+                    }
+                    step.at(static_cast<std::size_t>(at)) = s + 1;
+                } else if (tileIn >= 0) {
+                    step.at(static_cast<std::size_t>(at)) = -s;
+                    overWaist.at(static_cast<std::size_t>(at)) = MassOf(tileIn).facade == FacadeKit::Louvres;
+                    break;
+                }
+            }
+        }
+        for (int at = 0; at < length;) {
+            const int n = step.at(static_cast<std::size_t>(at));
+            int end = at + 1;
+            while (end < length && step.at(static_cast<std::size_t>(end)) == n &&
+                   overWaist.at(static_cast<std::size_t>(end)) == overWaist.at(static_cast<std::size_t>(at))) {
+                ++end;
+            }
+            const auto s0 = static_cast<float>(at);
+            const auto s1 = static_cast<float>(end);
+            if (n > 0) {
+                const float rise = waist ? p_.floorHeight - p_.slabThickness : std::min(1.2F, 0.5F * static_cast<float>(n));
+                OrnamentAlong(edge, s0, s1, base + p_.slabThickness, base + p_.slabThickness + rise, 0.0F,
+                              static_cast<float>(n), Ornament::BevelDown, PieceKind::Slab);
+            } else if (n < 0) {
+                const auto depth = static_cast<float>(-n);
+                const float drop = overWaist.at(static_cast<std::size_t>(at)) ? p_.floorHeight : std::min(p_.floorHeight, depth);
+                OrnamentAlong(edge, s0, s1, base - drop, base, -depth, 0.0F, Ornament::BevelUp, PieceKind::Slab);
+            }
+            at = end;
         }
     }
 }

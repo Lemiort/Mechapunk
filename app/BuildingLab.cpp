@@ -226,6 +226,7 @@ private:
             Changed(ImGui::Checkbox("billboards and dishes", &p_.billboards));
             Changed(ImGui::Checkbox("ornaments (Forma)", &p_.ornaments));
             Changed(ImGui::Checkbox("framed windows with sills (Forma)", &p_.windowFrames));
+            Changed(ImGui::Checkbox("bevelled towers (Forma)", &p_.bevels));
         }
         if (ImGui::CollapsingHeader("Storey")) {
             Changed(ImGui::SliderFloat("floor height", &p_.floorHeight, 2.8F, 8.0F, "%.2f m"));

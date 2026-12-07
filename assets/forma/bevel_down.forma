@@ -1,0 +1,5 @@
+# Bevel down: a sloped skirt where a wall steps in. Its back stands on
+# the upper wall (z = 0), its foot on the lower roof (y = 0); the slope
+# runs from the top of its back down to its front edge (z = 1).
+_tri = extrude2d([(0,0),(1,0),(0,1)], -0.5, 0.5)
+bevel_down = _tri | rot(0, -90, 0)

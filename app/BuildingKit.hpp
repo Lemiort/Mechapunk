@@ -146,6 +146,7 @@ struct KitParams {
     bool billboards{true};        // Billboards and dishes on the roofs.
     bool ornaments{true};         // Ornaments modelled in Forma.
     bool windowFrames{true};      // Homes' windows framed, with sills (Forma).
+    bool bevels{true};            // Megatowers' steps and overhangs sloped, not square.
 
     // The roof.
     float parapetHeight{1.0F};
@@ -207,8 +208,10 @@ enum class Ornament : std::uint8_t {
     WindowUnit,     // an air conditioner in a raised sash, folding panels, a bracket
     BoxFan,         // a box fan standing in an open window
     Brace,          // a steel truss propping an overhang
+    BevelDown,      // a sloped skirt where a wall steps in
+    BevelUp,        // a sloped underside where a block sits on a narrower floor
 };
-inline constexpr int kOrnaments = 21;
+inline constexpr int kOrnaments = 23;
 // The mesh's file name without the extension ("" for None).
 [[nodiscard]] const char* OrnamentName(Ornament ornament);
 

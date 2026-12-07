@@ -366,10 +366,12 @@ private:
         // Art deco: dark panels between the piers, running over the slab edge,
         // so nothing breaks the vertical lines.
         const float from = deco ? base_ : bottom;
+        // Megatowers are grey concrete, not the tenements' brick.
+        const PieceKind concrete = mass.ownFacade ? PieceKind::Slab : PieceKind::Wall;
         const auto solid = [&](float s0, float s1, float y0, float y1) {
             y0 = std::max(y0, from);
             if (s1 - s0 > 1e-3F && y1 - y0 > 1e-3F) {
-                AddAlong(edge, s0, s1, y0, y1, -thick, deco ? -0.06F : 0.0F, deco ? PieceKind::Spandrel : PieceKind::Wall);
+                AddAlong(edge, s0, s1, y0, y1, -thick, deco ? -0.06F : 0.0F, deco ? PieceKind::Spandrel : concrete);
             }
         };
         if (deco) {
@@ -531,6 +533,7 @@ private:
     void Entrance();
     void Parapets(const Mass& mass);
     void Braces(const Mass& mass);
+    void Bevels(const Mass& mass);
     void Beams(const Mass& highest);
     void Panorama(const Edge& edge, const Opening& opening, float s0, float s1);
     void WindowFrame(const Edge& edge, const Opening& opening, float s0, float s1);
