@@ -108,7 +108,7 @@ public:
                 const std::pair door{unit.doorX - (kDoorWidth * 0.5F), unit.doorX + (kDoorWidth * 0.5F)};
                 if (unit.kind == LabSpace::Lobby) {
                     front.emplace_back(unit.rect.x0, unit.rect.x1);  // Open to the corridor.
-                } else if (unit.kind == LabSpace::Shop) {
+                } else if (IsShop(unit.kind)) {
                     continue;  // Shops open on the street.
                 } else if (unit.doorOnPlusZ && std::abs(unit.rect.z1 - plan.corridorZ0) < 0.01F) {
                     back.push_back(door);
@@ -192,13 +192,21 @@ private:
         const std::pair door{unit.doorX - (kDoorWidth * 0.5F), unit.doorX + (kDoorWidth * 0.5F)};
         const float doorZ = unit.doorOnPlusZ ? r.z1 : r.z0;
         const float otherZ = unit.doorOnPlusZ ? r.z0 : r.z1;
-        AlongX(otherZ, r.x0, r.x1, kPartition, {});
+        // No wall of its own against an outside wall.
+        const auto outside = [&](std::uint8_t side) { return (unit.facade & side) != 0; };
+        if (!outside(unit.doorOnPlusZ ? 4U : 8U)) {
+            AlongX(otherZ, r.x0, r.x1, kPartition, {});
+        }
+        // A shop, a kiosk, a mall's anchor: open right across its front.
+        const bool front = IsShop(unit.kind) || unit.kind == LabSpace::Kiosk || unit.kind == LabSpace::Market;
         if (unit.kind == LabSpace::Cell) {
             // Bars from wall to wall, a rail along the top.
             for (float x = r.x0 + 0.12F; x < r.x1 - 0.06F; x += 0.15F) {
                 Add({x - 0.02F, y0_, doorZ - 0.02F}, {x + 0.02F, y0_ + kDoorTop, doorZ + 0.02F}, PieceKind::Frame);
             }
             Add({r.x0, y0_ + kDoorTop, doorZ - (kPartition * 0.5F)}, {r.x1, y1_, doorZ + (kPartition * 0.5F)}, PieceKind::Partition);
+        } else if (front) {
+            AlongX(doorZ, r.x0, r.x1, kPartition, {{r.x0 + 0.4F, r.x1 - 0.4F}});
         } else {
             AlongX(doorZ, r.x0, r.x1, kPartition, {door});
         }
@@ -209,10 +217,10 @@ private:
                        return &other != &unit && other.enclosure == LabEnclosure::Boxed && std::abs(other.rect.x1 - x) < 0.01F;
                    });
         };
-        if (!standing(r.x0)) {
+        if (!standing(r.x0) && !outside(1U)) {
             AlongZ(r.x0, r.z0, r.z1, kPartition);
         }
-        if (!coreSpan || std::abs(r.x1 - plan.core.x0) > 0.01F) {
+        if ((!coreSpan || std::abs(r.x1 - plan.core.x0) > 0.01F) && !outside(2U)) {
             AlongZ(r.x1, r.z0, r.z1, kPartition);
         }
         const LabFrame frame = FrameOf(unit);

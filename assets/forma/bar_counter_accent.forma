@@ -1,0 +1,2 @@
+# The lit parts of bar_counter.forma: a band under the top's front edge.
+bar_counter_accent = box(2.9, 0.03, 0.02, at=(0, 0.99, 0.585))

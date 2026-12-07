@@ -266,6 +266,48 @@ TEST(LabWorkInterior, EveryHomeHasAFrontDoor) {
     }
 }
 
+TEST(LabWorkInterior, AMallIsAShoppingCentre) {
+    const KitParams p = mechapunk::Clamped(mechapunk::DefaultsOf(LabStyle::Mall));
+    const auto interior = mechapunk::PlanInterior(p);
+    std::array<int, mechapunk::kLabSpaces> kinds{};
+    for (const auto& plan : interior.floors) {
+        for (const auto& unit : plan.units) {
+            ++kinds.at(static_cast<std::size_t>(unit.kind));
+            // Every shop, kiosk, screen and restroom opens on the street, a
+            // foyer or the food court.
+            const bool opens = mechapunk::IsShop(unit.kind) || unit.kind == LabSpace::Market || unit.kind == LabSpace::Kiosk ||
+                               unit.kind == LabSpace::Cinema || unit.kind == LabSpace::Restroom;
+            if (unit.enclosure != mechapunk::LabEnclosure::Boxed || !opens) {
+                continue;
+            }
+            const float x = unit.doorX;
+            const float z = unit.doorOnPlusZ ? unit.rect.z1 + 0.4F : unit.rect.z0 - 0.4F;
+            const bool reached = std::ranges::any_of(plan.units, [&](const auto& other) {
+                return other.enclosure == mechapunk::LabEnclosure::Open &&
+                       (other.kind == LabSpace::Concourse || other.kind == LabSpace::Foyer || other.kind == LabSpace::FoodCourt) &&
+                       x > other.rect.x0 && x < other.rect.x1 && z > other.rect.z0 && z < other.rect.z1;
+            });
+            EXPECT_TRUE(reached) << "floor " << plan.floor << " " << mechapunk::LabSpaceName(unit.kind) << " at " << unit.rect.x0 << ", "
+                                 << unit.rect.z0;
+        }
+    }
+    const auto of = [&](LabSpace kind) { return kinds.at(static_cast<std::size_t>(kind)); };
+    EXPECT_GE(of(LabSpace::Concourse), static_cast<int>(p.floors));
+    EXPECT_GE(of(LabSpace::Market), 1);  // The supermarket.
+    EXPECT_GE(of(LabSpace::Cinema), 2);
+    EXPECT_GE(of(LabSpace::FoodCourt), 1);
+    EXPECT_GE(of(LabSpace::Kiosk), 2);
+    EXPECT_GE(of(LabSpace::Boutique) + of(LabSpace::Shop), 10);
+    EXPECT_GE(of(LabSpace::Cafe) + of(LabSpace::Bar), 3);
+    std::vector<KitPiece> pieces;
+    mechapunk::BuildInterior(p, interior, pieces);
+    const auto count = [&](Ornament ornament) { return std::ranges::count(pieces, ornament, &KitPiece::ornament); };
+    EXPECT_GE(count(Ornament::FoodCounter), 2);
+    EXPECT_GE(count(Ornament::BarCounter), 3);
+    EXPECT_GT(count(Ornament::ClothesRack), 20);
+    EXPECT_GT(count(Ornament::CafeTable), 30);
+}
+
 TEST(LabWorkInterior, ClosedRoomsAreWalledAndRestroomsHaveToilets) {
     const KitParams p = mechapunk::Clamped(mechapunk::DefaultsOf(LabStyle::OfficeTower));
     const auto interior = mechapunk::PlanInterior(p);

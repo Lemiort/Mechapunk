@@ -1,0 +1,15 @@
+# A clothes rail on two T stands, garments hanging along it.
+# Y-up in the game's axes, front toward +z, back on z = 0, base on y = 0.
+clothes_rack = box(0.04, 1.55, 0.04, at=(-0.72, 0.775, 0.275))
+  | add(box(0.04, 1.55, 0.04, at=(0.72, 0.775, 0.275)))
+  | add(box(0.06, 0.03, 0.55, at=(-0.72, 0.015, 0.275)))
+  | add(box(0.06, 0.03, 0.55, at=(0.72, 0.015, 0.275)))
+  | add(box(1.5, 0.03, 0.03, at=(0, 1.52, 0.275)))
+  | add(box(0.06, 0.85, 0.48, at=(-0.55, 1.05, 0.275)) | bevel(all, 0.02))
+  | add(box(0.06, 0.8, 0.46, at=(-0.4, 1.08, 0.275)) | bevel(all, 0.02))
+  | add(box(0.06, 0.9, 0.5, at=(-0.25, 1.03, 0.275)) | bevel(all, 0.02))
+  | add(box(0.06, 0.7, 0.46, at=(-0.1, 1.13, 0.275)) | bevel(all, 0.02))
+  | add(box(0.06, 0.85, 0.48, at=(0.05, 1.05, 0.275)) | bevel(all, 0.02))
+  | add(box(0.06, 0.95, 0.5, at=(0.2, 1.0, 0.275)) | bevel(all, 0.02))
+  | add(box(0.06, 0.75, 0.46, at=(0.35, 1.1, 0.275)) | bevel(all, 0.02))
+  | add(box(0.06, 0.85, 0.48, at=(0.5, 1.05, 0.275)) | bevel(all, 0.02))

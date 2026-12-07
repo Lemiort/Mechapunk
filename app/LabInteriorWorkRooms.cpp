@@ -67,7 +67,13 @@ void Meeting(Unit& unit) {
 // Tills by the street door, then gondolas of shelves back to back.
 void Market(Unit& unit) {
     const LabRect& r = unit.Room();
-    if ((unit.Lab().facade & 8U) != 0) {
+    if (unit.Lab().enclosure == LabEnclosure::Boxed) {
+        // A mall's anchor: tills across its open front (v from the front).
+        for (float u = r.x0 + 2.5F; u + 1.5F < r.x1; u += 4.0F) {
+            unit.Place(Ornament::ShopCounter, u, r.z0 + 3.0F, Face::Window);
+        }
+        unit.Keep(r.x0, r.x1, r.z0, r.z0 + 4.2F);
+    } else if ((unit.Lab().facade & 8U) != 0) {
         for (float u = r.x0 + 2.5F; u + 1.5F < r.x1; u += 4.0F) {
             unit.Place(Ornament::ShopCounter, u, r.z1 - 3.0F, Face::Door);
         }
@@ -238,7 +244,7 @@ void FurnishWork(Unit& unit, const LabUnit& lab) {
         }
         case LabSpace::Lobby:
         case LabSpace::Foyer: Foyer(unit); break;
-        default: break;
+        default: (void)FurnishTrade(unit, lab); break;
     }
 }
 

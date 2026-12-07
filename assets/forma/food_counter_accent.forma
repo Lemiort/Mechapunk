@@ -1,0 +1,3 @@
+# The lit parts of food_counter.forma: the menu board's face and a band along the counter.
+food_counter_accent = box(2.8, 0.55, 0.01, at=(0, 2.25, 0.085))
+  | add(box(2.9, 0.04, 0.02, at=(0, 0.9, 0.86)))

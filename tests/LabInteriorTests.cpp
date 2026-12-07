@@ -60,7 +60,7 @@ void ExpectSound(const KitParams& raw, const char* what) {
                 EXPECT_TRUE(face || bay) << what << " x " << x;
             }
             if (params.style == LabStyle::Dorm) {
-                EXPECT_TRUE(unit.kind == LabSpace::DormRoom || unit.kind == LabSpace::Shop || unit.kind == LabSpace::Lobby ||
+                EXPECT_TRUE(unit.kind == LabSpace::DormRoom || mechapunk::IsShop(unit.kind) || unit.kind == LabSpace::Lobby ||
                             unit.kind == LabSpace::SharedKitchen || unit.kind == LabSpace::ShowerRoom)
                     << what;
             }
@@ -275,8 +275,10 @@ TEST(LabInterior, EveryHomeIsFurnishedAndNothingOverlaps) {
                     EXPECT_TRUE(in(Ornament::Bed) || in(Ornament::BedSingle))
                         << mechapunk::RulesOf(style).name << " floor " << plan.floor << " " << mechapunk::LabSpaceName(unit.kind);
                 }
-                if (unit.kind == LabSpace::Shop) {
-                    EXPECT_TRUE(in(Ornament::ShopCounter)) << mechapunk::RulesOf(style).name;
+                // Every shop has its counter: a till, or a cafe's or a bar's.
+                if (mechapunk::IsShop(unit.kind)) {
+                    EXPECT_TRUE(in(Ornament::ShopCounter) || in(Ornament::BarCounter))
+                        << mechapunk::RulesOf(style).name << " " << mechapunk::LabSpaceName(unit.kind);
                 }
                 // Nothing tall stands against a home's windows.
                 if (mechapunk::IsHome(unit.kind)) {

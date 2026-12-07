@@ -1,0 +1,5 @@
+# A small cafe table on one pedestal.
+# Y-up in the game's axes, front toward +z, back on z = 0, base on y = 0.
+cafe_table = box(0.7, 0.04, 0.7) | bevel(all, 0.015) | move(0, 0.74, 0.35)
+  | add(box(0.08, 0.7, 0.08, at=(0, 0.37, 0.35)))
+  | add(box(0.45, 0.03, 0.45, at=(0, 0.015, 0.35)))

@@ -19,6 +19,7 @@
 
 #include "BuildingKitInternal.hpp"
 #include "LabInterior.hpp"
+#include "LabMall.hpp"
 #include "LabTowerHomes.hpp"
 #include "LabWorkGrid.hpp"
 
@@ -140,6 +141,9 @@ public:
         if (homes_) {
             tower_.emplace(p, kBarDepth);
         }
+        if (p.style == LabStyle::Mall) {
+            mall_.emplace(p, masses_);
+        }
     }
 
     void Plan() {
@@ -167,6 +171,11 @@ public:
         Rect core{0, 0, 0, 0};
         if (floors.size() > 1) {
             core = PlaceCore(shared);
+            if (mall_) {
+                // Behind the street, where the floors' crowds meet it.
+                const Rect behind = mall_->Core(shared, CoreWidth(p_, interior_.lifts), kBarDepth);
+                core = behind.x1 > behind.x0 ? behind : core;
+            }
             if (homes_ && core.x1 > core.x0) {
                 core = TowerCore(shared, floors, core);
             }
@@ -246,6 +255,12 @@ private:
                 }
             }
             tower_->Floor(core, mask, plan, floor == lastHomes_);
+            interior_.floors.push_back(plan);
+            return;
+        }
+        if (mall_ && !plant) {
+            plan.core = core.x1 > core.x0 ? Inside(core, room) : LabRect{};
+            mall_->Floor(floor, core, plan);
             interior_.floors.push_back(plan);
             return;
         }
@@ -471,6 +486,7 @@ private:
     std::uint32_t podium_{};
     std::uint32_t lastHomes_{};
     std::optional<TowerHomes> tower_;  // A tower of homes' floors above the podium.
+    std::optional<MallFloors> mall_;   // A shopping centre's floors.
 };
 
 }  // namespace

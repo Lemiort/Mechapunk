@@ -340,3 +340,16 @@ Frame) and a shut `door` leaf (kind Furniture, so the open floor keeps
 it), both Forma models fitted to the gap and the wall; where two walls on
 one line share a gap, one door. Deck access homes open through the outside
 wall and have none yet.
+
+The mall is a shopping centre (the user, 2026-12-07; `LabInteriorMall.cpp`):
+a street 6 m wide across every floor behind 12 m deep front shops, the
+glass atrium joining it to the doors on the ground floor (a void above);
+the core and restrooms open on the street in the middle with back of house
+behind; west of them the anchor (a supermarket on the ground floor, a
+department store between, a cinema's foyer and screens on top), east on
+top a food court (kiosks along the back, tables before them), and between
+shops about 10 m wide with 8 m stock rooms behind. Shops have trades
+(`LabSpace::Boutique`, `Cafe`, `Bar`, `Shop`; `IsShop`) from the lot's
+seed, open right across their fronts; the street shops under homes get
+trades the same way. New models: clothes_rack, cafe_table, stool,
+bar_counter, bar_shelf, food_counter. Seen only in Forma renders.

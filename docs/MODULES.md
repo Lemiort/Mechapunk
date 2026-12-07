@@ -80,7 +80,9 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | lab-interior | 20k | `BuildingKit.hpp`, `LabInterior.hpp`, `LabInteriorPlan.cpp`, `LabInteriorWalls.cpp`, `LabInteriorTests.cpp` |
 | lab-homes | 10k | `LabInterior.hpp`, `BuildingKit.hpp`, `LabInteriorHomes.cpp` |
 | lab-rooms | 11k | `BuildingKit.hpp`, `LabInterior.hpp`, `LabFurnish.hpp`, `LabInteriorRooms.cpp` (meshes: `assets/forma/*.forma`) |
-| lab-work | 17k | `BuildingKit.hpp`, `LabInterior.hpp`, `LabWorkGrid.hpp`, `LabTowerHomes.hpp`, `LabInteriorWork.cpp`, `LabWorkInteriorTests.cpp` |
+| lab-work | 20k | `BuildingKit.hpp`, `LabInterior.hpp`, `LabWorkGrid.hpp`, `LabTowerHomes.hpp`, `LabMall.hpp`, `LabInteriorWork.cpp`, `LabWorkInteriorTests.cpp` |
+| lab-mall | 11k | `BuildingKit.hpp`, `LabInterior.hpp`, `LabWorkGrid.hpp`, `LabMall.hpp`, `LabInteriorMall.cpp` |
+| lab-shops | 11k | `BuildingKit.hpp`, `LabInterior.hpp`, `LabFurnish.hpp`, `LabInteriorShops.cpp` (meshes: `assets/forma/*.forma`) |
 | lab-tower | 13k | `BuildingKit.hpp`, `LabInterior.hpp`, `LabWorkGrid.hpp`, `LabTowerHomes.hpp`, `LabInteriorTower.cpp` |
 | lab-work-rooms | 11k | `BuildingKit.hpp`, `LabInterior.hpp`, `LabFurnish.hpp`, `LabInteriorWorkRooms.cpp` (meshes: `assets/forma/*.forma`) |
 | lab-lines | 4k | `LabLines.hpp`, `LabLines.cpp` |
@@ -200,6 +202,8 @@ anonymous namespace. `docs/MODULES.md` says which files to open for a task.
 | `LabInteriorRooms.cpp` | The furniture, room by room in each unit's frame (bathroom, kitchen, living room, bedroom, dorm room, shared kitchen, shower room, shop, lobby), placed only where it fits; the furniture is Forma meshes with lit `_accent` parts |
 | `LabFurnish.hpp` | The furniture placer shared by homes and workplaces: a unit's frame, pieces only where they fit, ways along open zones' inner sides, nothing tall against a window |
 | `LabInteriorWork.cpp` | The architect of workplaces and venues (offices, mall, mini-market, police station, hospital, shed, factory, warehouse, cinema, theater): the core where all floors overlap, a bar of closed rooms beside it (restrooms, meeting rooms, cells, treatment rooms, stock rooms), the rest open zones by what the building does; halls as one room (a multiplex cut into screens, a theater's stage and auditorium), machine floors as plant; a tower of homes' podium, its floors of homes through `TowerHomes` |
+| `LabMall.hpp`, `LabInteriorMall.cpp` | A shopping centre's floors: a street behind the shops on the front, the atrium joining it to the doors, the core and restrooms on it, the anchors (supermarket, department store, cinema with foyer and screens), the food court with its kiosks, shops of a trade with stock rooms and back of house behind |
+| `LabInteriorShops.cpp` | The furniture of shops of a trade (boutique rails, a cafe's or bar's counter, back bar, stools and tables, a kiosk's counter and kitchen) and of a mall's food court and street |
 | `LabWorkGrid.hpp` | A lab floor's tiles: which sides of a rectangle stand on an outside wall, the rectangle inside those walls |
 | `LabTowerHomes.hpp`, `LabInteriorTower.cpp` | The floors of a tower of homes: the core where the floors lay out best, corridors searched at every depth before and behind it (a spur from the core, a link beside it), homes cut out to the windows by `CutHomes`, wings with a corridor down the middle and turned homes, tenants' store rooms where no window is |
 | `LabInteriorWorkRooms.cpp` | Workplaces' and venues' furniture on grids: desk pods, meeting tables, shelf gondolas and tills, wards, cells, workbenches and machines, racking with cross aisles, seat rows rising from a screen or stage with aisles |

@@ -156,5 +156,9 @@ private:
 
 // The furniture of a workplace's or a venue's unit (LabInteriorWorkRooms.cpp).
 void FurnishWork(Unit& unit, const LabUnit& lab);
+// The furniture of a shop of a trade (a boutique, a cafe, a bar, a food
+// kiosk) or a mall's food court or street (LabInteriorShops.cpp); false for
+// any other unit.
+bool FurnishTrade(Unit& unit, const LabUnit& lab);
 
 }  // namespace mechapunk::furnish

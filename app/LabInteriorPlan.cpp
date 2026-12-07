@@ -224,7 +224,7 @@ public:
         // Shops and the lobby open in the middle; homes at the end nearer the core.
         const float middle = (unit.rect.x0 + unit.rect.x1) * 0.5F;
         const float coreMiddle = (plan_.core.x0 + plan_.core.x1) * 0.5F;
-        const bool centred = kind == LabSpace::Shop || kind == LabSpace::Lobby;
+        const bool centred = IsShop(kind) || kind == LabSpace::Lobby;
         unit.doorX = centred ? middle : middle < coreMiddle ? unit.rect.x1 - 0.8F : unit.rect.x0 + 0.8F;
         const bool laidOut = (IsHome(kind) && kind != LabSpace::DormRoom) || kind == LabSpace::ShowerRoom;
         if (!laidOut || !LayOutHome(kind, unit.rect.Width(), unit.rect.Depth(), unit)) {
@@ -333,6 +333,12 @@ const char* LabSpaceName(LabSpace space) {
         case LabSpace::Auditorium: return "auditorium";
         case LabSpace::Stage: return "stage";
         case LabSpace::Foyer: return "foyer";
+        case LabSpace::Boutique: return "boutique";
+        case LabSpace::Cafe: return "cafe";
+        case LabSpace::Bar: return "bar";
+        case LabSpace::Kiosk: return "food kiosk";
+        case LabSpace::FoodCourt: return "food court";
+        case LabSpace::Concourse: return "concourse";
     }
     return "?";
 }
@@ -493,10 +499,15 @@ LabInterior PlanInterior(const KitParams& p) {
         if (shopFloor) {
             const Strip west{0, core0, plan.corridorZ1, plan.inside.z1, true, true};
             const Strip east{core1, bays, plan.corridorZ1, plan.inside.z1, true, true};
+            // The shops' trades, the same for the same lot: a corner shop,
+            // a cafe, a boutique, a bar.
+            constexpr std::array kTrades{LabSpace::Shop, LabSpace::Cafe, LabSpace::Boutique, LabSpace::Bar};
+            std::uint32_t trade = p.seed;
             for (const Strip& strip : {west, east}) {
                 int line = strip.from;
                 for (const int size : ShopSizes(strip.to - strip.from)) {
-                    architect.Add(strip, line, line + size, LabSpace::Shop);
+                    trade = (trade * 1103515245U) + 12345U;
+                    architect.Add(strip, line, line + size, kTrades.at((trade >> 16U) % kTrades.size()));
                     line += size;
                 }
             }

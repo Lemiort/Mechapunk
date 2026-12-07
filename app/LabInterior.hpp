@@ -64,12 +64,23 @@ enum class LabSpace : std::uint8_t {
     Auditorium,     // rows of seats rising from a stage
     Stage,          // a raised stage
     Foyer,          // a counter, benches, plants
+    // Trades of a shop on the street or in a mall.
+    Boutique,       // rails of clothes, shelves round the walls, a counter
+    Cafe,           // a counter before a back bar, small tables
+    Bar,            // a long bar with stools, a few tables
+    Kiosk,          // a food court's counter with a kitchen behind
+    FoodCourt,      // tables and chairs before the kiosks
+    Concourse,      // a mall's street and atrium: benches, plants
 };
-inline constexpr int kLabSpaces = 25;
+inline constexpr int kLabSpaces = 31;
 [[nodiscard]] const char* LabSpaceName(LabSpace space);
 // The types of home a demand is given for, Studio to ThreeBed.
 [[nodiscard]] constexpr LabSpace HomeType(int index) {
     return static_cast<LabSpace>(static_cast<int>(LabSpace::Studio) + index);
+}
+// A shop of some trade: it opens on the street (or a mall's) with a counter.
+[[nodiscard]] constexpr bool IsShop(LabSpace space) {
+    return space == LabSpace::Shop || space == LabSpace::Boutique || space == LabSpace::Cafe || space == LabSpace::Bar;
 }
 [[nodiscard]] constexpr bool IsHome(LabSpace space) {
     return space == LabSpace::DormRoom || (space >= LabSpace::Studio && space <= LabSpace::ThreeBed);
