@@ -53,7 +53,10 @@ public:
             } else {
             // A party wall on the unit's east bay line (the core has its own),
             // and on its west one where a link runs past it.
-            if (unit.rect.x1 < plan.inside.x1 - 0.01F && std::abs(unit.rect.x1 - plan.core.x0) > 0.01F) {
+            // Skipped only where the core's wall covers the whole side.
+            const bool coreBeside = std::abs(unit.rect.x1 - plan.core.x0) < 0.01F && plan.core.z0 <= unit.rect.z0 + 0.01F &&
+                                    plan.core.z1 >= unit.rect.z1 - 0.01F;
+            if (unit.rect.x1 < plan.inside.x1 - 0.01F && !coreBeside) {
                 AlongZ(unit.rect.x1, unit.rect.z0, unit.rect.z1, kPartyWall);
             }
             if (std::ranges::any_of(plan.halls, [&](const LabRect& hall) {
@@ -190,8 +193,9 @@ private:
         } else {
             AlongX(doorZ, r.x0, r.x1, kPartition, {door});
         }
+        const bool coreSpan = plan.core.z0 <= r.z0 + 0.01F && plan.core.z1 >= r.z1 - 0.01F;
         const auto standing = [&](float x) {
-            return std::abs(x - plan.core.x0) < 0.01F || std::abs(x - plan.core.x1) < 0.01F ||
+            return (coreSpan && (std::abs(x - plan.core.x0) < 0.01F || std::abs(x - plan.core.x1) < 0.01F)) ||
                    std::ranges::any_of(plan.units, [&](const LabUnit& other) {
                        return &other != &unit && other.enclosure == LabEnclosure::Boxed && std::abs(other.rect.x1 - x) < 0.01F;
                    });
@@ -199,7 +203,7 @@ private:
         if (!standing(r.x0)) {
             AlongZ(r.x0, r.z0, r.z1, kPartition);
         }
-        if (std::abs(r.x1 - plan.core.x0) > 0.01F) {
+        if (!coreSpan || std::abs(r.x1 - plan.core.x0) > 0.01F) {
             AlongZ(r.x1, r.z0, r.z1, kPartition);
         }
         const LabFrame frame = FrameOf(unit);

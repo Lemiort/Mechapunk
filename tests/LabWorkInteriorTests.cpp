@@ -206,6 +206,36 @@ TEST(LabWorkInterior, TowersOfHomesHaveHomesOffTheirCorridors) {
     }
 }
 
+TEST(LabWorkInterior, ScreensHangOnWalls) {
+    for (int s = 0; s < mechapunk::kLabStyles; ++s) {
+        const KitParams p = mechapunk::Clamped(mechapunk::DefaultsOf(static_cast<LabStyle>(s)));
+        const auto interior = mechapunk::PlanInterior(p);
+        std::vector<mechapunk::KitPiece> pieces;
+        mechapunk::BuildInterior(p, interior, pieces);
+        for (const auto& screen : pieces) {
+            if (screen.ornament != mechapunk::Ornament::WallScreen) {
+                continue;
+            }
+            // A probe a hand's breadth behind the screen's back.
+            constexpr std::array<std::array<float, 2>, 4> kFront{{{0.0F, 1.0F}, {1.0F, 0.0F}, {0.0F, -1.0F}, {-1.0F, 0.0F}}};
+            const auto& front = kFront.at(screen.facing % 4U);
+            const float cx = (screen.minimum.x + screen.maximum.x) * 0.5F;
+            const float cz = (screen.minimum.z + screen.maximum.z) * 0.5F;
+            const float half = std::abs(front[0]) > 0.5F ? (screen.maximum.x - screen.minimum.x) * 0.5F : (screen.maximum.z - screen.minimum.z) * 0.5F;
+            const float bx = cx - (front[0] * (half + 0.12F));
+            const float bz = cz - (front[1] * (half + 0.12F));
+            const auto& plan = *std::ranges::find_if(interior.floors, [&](const auto& f) { return f.floor == screen.floor; });
+            const bool outside = bx < plan.inside.x0 || bx > plan.inside.x1 || bz < plan.inside.z0 || bz > plan.inside.z1;
+            const bool wall = std::ranges::any_of(pieces, [&](const mechapunk::KitPiece& piece) {
+                return piece.floor == screen.floor && piece.kind == mechapunk::PieceKind::Partition && bx >= piece.minimum.x - 0.05F &&
+                       bx <= piece.maximum.x + 0.05F && bz >= piece.minimum.z - 0.05F && bz <= piece.maximum.z + 0.05F &&
+                       piece.maximum.y > screen.minimum.y;
+            });
+            EXPECT_TRUE(outside || wall) << Name(p) << " screen at " << cx << ", " << cz << " floor " << screen.floor;
+        }
+    }
+}
+
 TEST(LabWorkInterior, ClosedRoomsAreWalledAndRestroomsHaveToilets) {
     const KitParams p = mechapunk::Clamped(mechapunk::DefaultsOf(LabStyle::OfficeTower));
     const auto interior = mechapunk::PlanInterior(p);
