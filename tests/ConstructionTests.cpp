@@ -1,4 +1,4 @@
-// Tests for steps D2b and D2b2 of docs/tasks/D-construction.md: `World::ReviewConstruction`
+// Tests for steps D2b and D2b2 of task D (construction): `World::ReviewConstruction`
 // (sim/src/Construction.cpp) pays a site its supplies, raises one floor a night,
 // ends the project when its nights are up, and starts a habitat when the
 // market's homes have stood under a quarter empty for seven nights, or a

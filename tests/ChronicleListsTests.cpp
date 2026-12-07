@@ -1,4 +1,4 @@
-// Tests for step C4a of docs/tasks/C-chronicle.md: the chronicle lists the
+// Tests for step C4a of task C (chronicle): the chronicle lists the
 // game's history pages draw (app/ChronicleLists.cpp). A generated city gives
 // the population-level tests real entries of many kinds; the filter and group
 // tests write their chronicle by hand, so exact kinds, days and names do not

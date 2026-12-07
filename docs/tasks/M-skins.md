@@ -3,7 +3,7 @@
 Status: planned on 2026-11-27; nothing done. Reviewed against the code on
 2026-12-06 (save version 64, game 0.64.0): anchors and line numbers below
 are from that review; check them with `rg` before you edit. Skins are **colours only** and change nothing a
-robot can do; that is body parts, task L (`docs/tasks/L-body-parts.md`).
+robot can do; that is body parts, task L (done; its file `docs/tasks/L-body-parts.md` is in git history).
 
 Every step has: **Module**, **Depends on**, **Save change**, **Open** (the only
 files to read in full), **Do**, **Tests**, **Check**. Do one step, commit, push,

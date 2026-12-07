@@ -1,7 +1,7 @@
 // A robot's body: five parts, each with a condition and a flag saying it is
 // gone. The parts decide what the robot can do: the head talking and being
 // punctual, the torso the power it carries, the hands holding and working,
-// the legs walking. See docs/tasks/L-body-parts.md for the rules that wear
+// the legs walking. See task L (body parts; its file is in git history) for the rules that wear
 // them and repair them.
 #pragma once
 

@@ -1,4 +1,4 @@
-// Tests for step D5b of docs/tasks/D-construction.md: the plain, tested lists
+// Tests for step D5b of task D (construction): the plain, tested lists
 // behind a construction project's pages - the builders of a site, the projects
 // of an organization, the project on a building, and the lot a project stands
 // on. The pattern is `tests/OrganizationListsTests.cpp`: a `WorldFrame` built

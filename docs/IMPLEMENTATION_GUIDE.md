@@ -36,7 +36,8 @@ individually, the slowest is a settings sweep of about a minute).
    and regenerate the table in `docs/MODULES.md` with
    `python scripts/context_budget.py --markdown`. It is a pure move: the seed 7
    headless log and save must stay byte for byte identical (section 2). Step
-   I1a of `docs/tasks/I-architecture.md` is the example. Commit the move on
+   I1a of task I is the example (its file is in git history:
+   `git log -- docs/tasks/I-architecture.md`). Commit the move on
    its own, before the step's change.
 
 Never paste whole files into your context to "have a look": that is how a
@@ -338,21 +339,21 @@ were written before later tasks changed the code they name, and say so.
 
 | Task | File | Modules | Save change |
 | --- | --- | --- | --- |
-| A. Organizations in the inspector; every name a link (done; user to check in game) | `docs/tasks/A-organizations-and-links.md` | inspector, statistics | no |
-| B. Gangs (B1-B11d done, all steps) | `docs/tasks/B-gangs.md` | gangs, inspector, statistics | done (v18) |
-| C. Chronicle (done; user to check in game) | `docs/tasks/C-chronicle.md` | chronicle-lists, statistics, inspector | yes (v21) |
-| D. Construction (done; user to check in game) | `docs/tasks/D-construction.md` | generation, saves, construction, site-supplies, careers, life-cycle, property, view-core, ui, project-lists, construction-counters, statistics, project-pages, inspector, robot-pages | yes (v25, and v26 for step D5e2a's counters) |
+| A. Organizations in the inspector; every name a link (done; user to check in game) | done, file removed (git history: `docs/tasks/A-organizations-and-links.md`) | inspector, statistics | no |
+| B. Gangs (B1-B11d done, all steps) | done, file removed (git history: `docs/tasks/B-gangs.md`) | gangs, inspector, statistics | done (v18) |
+| C. Chronicle (done; user to check in game) | done, file removed (git history: `docs/tasks/C-chronicle.md`) | chronicle-lists, statistics, inspector | yes (v21) |
+| D. Construction (done; user to check in game) | done, file removed (git history: `docs/tasks/D-construction.md`) | generation, saves, construction, site-supplies, careers, life-cycle, property, view-core, ui, project-lists, construction-counters, statistics, project-pages, inspector, robot-pages | yes (v25, and v26 for step D5e2a's counters) |
 | E. Simulation level of detail (E2 done; E1 and E3 moved to J; E4 open) | `docs/tasks/E-level-of-detail.md` | world | maybe |
 | F. See-through windows | `docs/tasks/F-windows.md` | view-core, view-interiors | no |
 | G. Unions | `docs/tasks/G-unions.md` | money, careers | yes |
 | H. Engine (NEE, pull requests only) | `docs/tasks/H-engine.md` | external | no |
-| I. Architecture: more building types (done; user to check in game) | `docs/tasks/I-architecture.md` | generation, saves, view-core, construction, inspector, statistics | yes (v27) |
+| I. Architecture: more building types (done; user to check in game) | done, file removed (git history: `docs/tasks/I-architecture.md`) | generation, saves, view-core, construction, inspector, statistics | yes (v27) |
 | J. Performance: snapshots at render rate, cheaper trips, trip planning on all cores | `docs/tasks/J-performance.md` | ui, world, metro, city-streets, threads (new) | no |
-| K. A city that grows from one dormitory: newcomers, buildings, metro, banks, corporations, gangs (done; user to check in game) | `docs/tasks/K-growing-city.md` | generation, validation, money, life-cycle, construction, metro, careers, view-core, property, gangs, chronicle, statistics, runner | done (v30 to v41) |
-| L. Body parts (done; user to check in game: the figure and the robot page were not looked at) (head, torso, hands, legs): walking, holding things, working, injuries, replacement parts | `docs/tasks/L-body-parts.md` | bodies (new), saves, world, life-cycle, metro, units, careers, social, money, gangs, chronicle, view-robots, robot-pages, statistics | done (v42 to v51) |
+| K. A city that grows from one dormitory: newcomers, buildings, metro, banks, corporations, gangs (done; user to check in game) | done, file removed (git history: `docs/tasks/K-growing-city.md`) | generation, validation, money, life-cycle, construction, metro, careers, view-core, property, gangs, chronicle, statistics, runner | done (v30 to v41) |
+| L. Body parts (done; user to check in game: the figure and the robot page were not looked at) (head, torso, hands, legs): walking, holding things, working, injuries, replacement parts | done, file removed (git history: `docs/tasks/L-body-parts.md`) | bodies (new), saves, world, life-cycle, metro, units, careers, social, money, gangs, chronicle, view-robots, robot-pages, statistics | done (v42 to v51) |
 | M. Skins: basic chameleon coverage on every body part; own colours, dress codes on duty, gang colours | `docs/tasks/M-skins.md` | skins (new), city-buildings, settings, ui, rendering, view-core, view-interiors, robot-pages, inspector | yes |
-| N. Tracks (done; user to check in game): a saved guideway of Bézier track segments; lines as paths that turn, branch and share track; a timetable that keeps trains apart; growth lays track round corners | `docs/tasks/N-tracks.md` | guideway, track-laying, timetable, saves, validation, metro, view-tracks, view-metro, line-lists, inspector | done (v52 to v56) |
-| O. Routes (done; user to check in game: the elevator and train views were not looked at): every walk a saved, booked list of steps (rooms, stairs, elevator cars, streets, platforms, a place in a train car, its doors); elevators and trains fill up | `docs/tasks/O-routes.md` | walks (new), routes (new), elevators (new), boarding (new), saves, validation, ui, view-routes (new), floor-plans, metro-authority, route-lists (new), robot-pages, statistics | done (v57 to v63) |
+| N. Tracks (done; user to check in game): a saved guideway of Bézier track segments; lines as paths that turn, branch and share track; a timetable that keeps trains apart; growth lays track round corners | done, file removed (git history: `docs/tasks/N-tracks.md`) | guideway, track-laying, timetable, saves, validation, metro, view-tracks, view-metro, line-lists, inspector | done (v52 to v56) |
+| O. Routes (done; user to check in game: the elevator and train views were not looked at): every walk a saved, booked list of steps (rooms, stairs, elevator cars, streets, platforms, a place in a train car, its doors); elevators and trains fill up | done, file removed (git history: `docs/tasks/O-routes.md`) | walks (new), routes (new), elevators (new), boarding (new), saves, validation, ui, view-routes (new), floor-plans, metro-authority, route-lists (new), robot-pages, statistics | done (v57 to v63) |
 | P. Items, phase 1: plates, cups, bottles, meals, batteries, tools, weapons as saved objects with material, quality and wear; venues serve from stock and run out; meshes and item pages | `docs/tasks/P-items.md` | arrivals (new), items (new), item-uses (new), saves, validation, bodies, careers, gangs, rendering, ui, view-core, view-interiors, item-lists (new), inspector, statistics | yes |
 | Q. Items, phase 2: production, skills, trade and hauling (**draft, not to be dispatched before it is re-planned**) | `docs/tasks/Q-production.md` | - | yes |
 | R. Buildings: ten styles (slab, setback, terraced, deck-access, stacked, staggered, point tower, skyscraper, twin towers, shed) whose floor plates shape both the outside and the floor plans; cutaway of the open floor (R1-R4 done, R5 left: user to check in game; follow-up in its "After R" section) | `docs/tasks/R-buildings.md` | building-form (new), plates (new), floor-shell (new), city-buildings, construction, saves, view-massing, floor-plans, view-interiors | done (v64) |

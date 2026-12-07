@@ -1,4 +1,4 @@
-// Tests for step C2 of docs/tasks/C-chronicle.md: `World::Emit` feeds
+// Tests for step C2 of task C (chronicle): `World::Emit` feeds
 // `World::Chronicle`, which keeps only notable events in
 // `state_.chronicle` (the keeping rules live in sim/src/Chronicle.cpp).
 

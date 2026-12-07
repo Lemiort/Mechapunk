@@ -1,4 +1,4 @@
-// Tests for steps D3b and D3d of docs/tasks/D-construction.md: the site office
+// Tests for steps D3b and D3d of task D (construction): the site office
 // of a building going up (`startSite` in sim/src/Construction.cpp puts it on
 // the ground floor, owned by the project's owner), and the finished site whose
 // office `ReviewConstruction` closes into an ordinary empty unit, laying off
