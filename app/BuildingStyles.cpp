@@ -29,7 +29,7 @@ constexpr std::array<StyleRules, kLabStyles> kRules{{
      .minFloors = 8, .maxFloors = 40, .kit = FacadeKit::Punched, .shopfront = true},
     {.name = "skyscraper", .minWidth = 40, .maxWidth = 80, .minDepth = 40, .maxDepth = 80,
      .minFloors = 30, .maxFloors = 90, .kit = FacadeKit::Panoramic, .shopfront = true},
-    {.name = "twin towers", .minWidth = 50, .maxWidth = 90, .minDepth = 30, .maxDepth = 50,
+    {.name = "tower cluster", .minWidth = 50, .maxWidth = 90, .minDepth = 30, .maxDepth = 50,
      .minFloors = 20, .maxFloors = 60, .kit = FacadeKit::Punched, .shopfront = true},
     {.name = "office tower", .minWidth = 24, .maxWidth = 60, .minDepth = 20, .maxDepth = 40,
      .minFloors = 8, .maxFloors = 30, .kit = FacadeKit::Panoramic, .shopfront = true},
@@ -101,11 +101,8 @@ std::uint32_t Pick(std::uint32_t seed, std::uint32_t salt) {
     return hash;
 }
 
-// Service shafts beside a megatower, in meters.
-constexpr int kShaft = 5;
-
-// Where a megatower stands: centred on `cx`, `cz`, its blocks at most
-// `width` by `depth`, from floor `first` to `end`.
+// Where a megatower stands: its footprint (`width` by `depth` centred on
+// `cx`, `cz`; keep 1 m free round it) from floor `first` to `end`.
 struct TowerSite {
     int cx;
     int cz;
@@ -115,95 +112,86 @@ struct TowerSite {
     std::uint32_t end;
 };
 
-// A megatower: blocks of six to twelve floors stacked, each its own size
-// and shifted off the one below so the upper ones overhang (the kit props
-// them with braces); a narrower machine floor of louvres between blocks;
-// one or two service shafts up its sides (along x, or along z for twin
-// towers) rising three floors past it. Each block wears its own facade:
-// panoramic glass, strip windows or a concrete grid.
-void MegaTower(const KitParams& p, Massing& m, const TowerSite& site, bool shaftsAlongX, bool offices,
-               std::uint32_t salt) {
-    if (site.end <= site.first) {
+// Splits `length` into `parts` lengths of at least 8 m, each 80-120 % of
+// an even share.
+std::vector<int> Split(int length, int parts, const KitParams& p, std::uint32_t salt) {
+    std::vector<int> cuts{0};
+    for (int part = 1; part < parts; ++part) {
+        const int even = (length * part) / parts;
+        const int wobble = static_cast<int>(Pick(p.seed, salt + static_cast<std::uint32_t>(part)) % 5U) - 2;
+        cuts.push_back(std::clamp(even + ((wobble * length) / (parts * 10)), cuts.back() + 8, length - 8));
+    }
+    cuts.push_back(length);
+    return cuts;
+}
+
+// A megatower: one mass made of several bodies welded together round an
+// inner core, so it reads as a cluster of towers that is one building.
+// The footprint is cut into a grid (2 or 3 a side); with 3 x 3 the middle
+// cell is a machine core standing a floor above the rest. Every other cell
+// is a body of its own: tiers of 8 to 14 floors with a 2-floor machine
+// waist of louvres between them, set 2 m in; its outer faces stand up to
+// 1 m out or in (changing by 1 m at most from tier to tier), so the joints
+// between bodies show; its own height, up to six floors under the top; and
+// a facade of its own on each tier.
+void MegaTower(const KitParams& p, Massing& m, const TowerSite& site, bool offices, std::uint32_t salt) {
+    if (site.end <= site.first + 4U) {
+        m.Centred(site.cx, site.cz, site.width, site.depth, site.first, site.end);
         return;
     }
     const int x0 = site.cx - (site.width / 2);
     const int z0 = site.cz - (site.depth / 2);
-    const std::uint32_t shafts = 1U + (Pick(p.seed, salt) % 2U);
-    const int shift = static_cast<int>(Pick(p.seed, salt + 1U) % 5U) - 2;
-    for (std::uint32_t shaft = 0; shaft < shafts; ++shaft) {
-        if (shaftsAlongX) {
-            const int length = std::max(6, (site.depth * 2) / 5);
-            const int sx = shaft == 0 ? x0 - kShaft : x0 + site.width;
-            const int sz = site.cz + shift - (length / 2);
-            m.AddFacade(sx, sx + kShaft, sz, sz + length, site.first, site.end + 3, FacadeKit::Blank);
-        } else {
-            const int length = std::max(6, (site.width * 2) / 5);
-            const int sz = shaft == 0 ? z0 - kShaft : z0 + site.depth;
-            const int sx = site.cx + shift - (length / 2);
-            m.AddFacade(sx, sx + length, sz, sz + kShaft, site.first, site.end + 3, FacadeKit::Blank);
-        }
-    }
+    const int columns = site.width >= 45 ? 3 : 2;
+    const int rows = site.depth >= 45 ? 3 : 2;
+    const std::vector<int> xs = Split(site.width, columns, p, salt + 1U);
+    const std::vector<int> zs = Split(site.depth, rows, p, salt + 11U);
     const std::array<FacadeKit, 3> kits =
         offices ? std::array{FacadeKit::Panoramic, FacadeKit::Ribbon, FacadeKit::Grid}
                 : std::array{FacadeKit::Ribbon, FacadeKit::Grid, FacadeKit::Ribbon};
-    // The blocks first: each from 6 m narrower to 2 m wider than the one
-    // below, and standing out past it by 1 m at most.
-    struct Block {
-        int x0, x1, z0, z1;
-        std::uint32_t first, end;
-        FacadeKit kit;
-    };
-    std::vector<Block> blocks;
-    Block below{.x0 = x0, .x1 = x0 + site.width, .z0 = z0, .z1 = z0 + site.depth};
-    const auto place = [](int lowest, int highest, int size, std::uint32_t roll) {
-        return highest <= lowest ? lowest : lowest + static_cast<int>(roll % static_cast<std::uint32_t>(highest - lowest + 1));
-    };
-    FacadeKit last = FacadeKit::Blank;
-    std::uint32_t floor = site.first;
-    for (std::uint32_t index = 0; floor < site.end; ++index) {
-        const std::uint32_t roll = Pick(p.seed, salt + 10U + index);
-        std::uint32_t height = 6U + (roll % 7U);
-        if (site.end - floor < height + 5U) {
-            height = site.end - floor;
-        }
-        const auto resize = [&](int size, int most, std::uint32_t bits) {
-            const int change = index == 0 ? -static_cast<int>(bits % 5U) : static_cast<int>(bits % 9U) - 6;
-            return std::clamp(size + change, 8, most);
-        };
-        const int lowX = std::max(x0, below.x0 - 1);
-        const int highX = std::min(x0 + site.width, below.x1 + 1);
-        const int lowZ = std::max(z0, below.z0 - 1);
-        const int highZ = std::min(z0 + site.depth, below.z1 + 1);
-        const int width = std::min(resize(below.x1 - below.x0, site.width, roll >> 4U), highX - lowX);
-        const int depth = std::min(resize(below.z1 - below.z0, site.depth, roll >> 9U), highZ - lowZ);
-        const int bx = place(lowX, highX - width, width, roll >> 14U);
-        const int bz = place(lowZ, highZ - depth, depth, roll >> 19U);
-        FacadeKit kit = kits.at((roll >> 24U) % 3U);
-        if (kit == last) {
-            kit = kits.at(((roll >> 24U) + 1U) % 3U);
-        }
-        last = kit;
-        Block block{.x0 = bx, .x1 = bx + width, .z0 = bz, .z1 = bz + depth, .first = floor, .end = floor + height,
-                    .kit = kit};
-        floor += height;
-        if (site.end - floor >= 6U) {
-            floor += 2;  // A machine floor follows.
-        }
-        blocks.push_back(block);
-        below = block;
-    }
-    // Then the machine floors between them: 2 m inside both neighbours.
-    for (std::size_t index = 0; index < blocks.size(); ++index) {
-        const Block& block = blocks.at(index);
-        m.AddFacade(block.x0, block.x1, block.z0, block.z1, block.first, block.end, block.kit);
-        if (index + 1 < blocks.size() && blocks.at(index + 1).first > block.end) {
-            const Block& next = blocks.at(index + 1);
-            const int nx0 = std::max(block.x0, next.x0) + 2;
-            const int nx1 = std::min(block.x1, next.x1) - 2;
-            const int nz0 = std::max(block.z0, next.z0) + 2;
-            const int nz1 = std::min(block.z1, next.z1) - 2;
-            m.AddFacade(nx0, std::max(nx1, nx0 + 4), nz0, std::max(nz1, nz0 + 4), block.end, next.first,
-                        FacadeKit::Louvres);
+    const bool core = columns == 3 && rows == 3;
+    for (int row = 0; row < rows; ++row) {
+        for (int column = 0; column < columns; ++column) {
+            const int cx0 = x0 + xs.at(static_cast<std::size_t>(column));
+            const int cx1 = x0 + xs.at(static_cast<std::size_t>(column) + 1U);
+            const int cz0 = z0 + zs.at(static_cast<std::size_t>(row));
+            const int cz1 = z0 + zs.at(static_cast<std::size_t>(row) + 1U);
+            const auto body = static_cast<std::uint32_t>((row * columns) + column);
+            if (core && row == 1 && column == 1) {
+                m.AddFacade(cx0, cx1, cz0, cz1, site.first, site.end + 1U, FacadeKit::Louvres);
+                continue;
+            }
+            // Which faces are outside: only those move and step in.
+            const bool west = column == 0;
+            const bool east = column == columns - 1;
+            const bool back = row == 0;
+            const bool front = row == rows - 1;
+            const std::uint32_t top = site.end - (Pick(p.seed, salt + 50U + body) % 7U);
+            int offset = 0;
+            FacadeKit last = FacadeKit::Blank;
+            std::uint32_t floor = site.first;
+            for (std::uint32_t tier = 0; floor < top; ++tier) {
+                const std::uint32_t roll = Pick(p.seed, salt + 100U + (body * 37U) + tier);
+                std::uint32_t height = 8U + (roll % 7U);
+                if (top - floor < height + 6U) {
+                    height = top - floor;
+                }
+                offset = std::clamp(offset + static_cast<int>((roll >> 8U) % 3U) - 1, -1, 1);
+                const auto out = [&](bool outside) { return outside ? offset : 0; };
+                FacadeKit kit = kits.at((roll >> 12U) % 3U);
+                if (kit == last) {
+                    kit = kits.at(((roll >> 12U) + 1U) % 3U);
+                }
+                last = kit;
+                m.AddFacade(cx0 - out(west), cx1 + out(east), cz0 - out(back), cz1 + out(front), floor,
+                            floor + height, kit);
+                floor += height;
+                if (top - floor >= 8U) {
+                    const auto in = [](bool outside) { return outside ? 2 : 0; };
+                    m.AddFacade(cx0 + in(west), cx1 - in(east), cz0 + in(back), cz1 - in(front), floor, floor + 2U,
+                                FacadeKit::Louvres);
+                    floor += 2U;
+                }
+            }
         }
     }
 }
@@ -302,12 +290,12 @@ KitParams DefaultsOf(LabStyle style) {
         case Skyscraper:
             params.floorHeight = 3.6F;
             params.podiumFloors = 4;
-            params.towerShare = 0.7F;
+            params.towerShare = 0.9F;
             params.crownSteps = 0;
             break;
-        case PointTower: params.podiumFloors = 2; params.towerShare = 0.75F; params.crownSteps = 0; break;
-        case TwinTowers: params.podiumFloors = 3; params.towerShare = 0.8F; params.crownSteps = 0; break;
-        case OfficeTower: params.floorHeight = 3.6F; params.towerShare = 0.8F; params.crownSteps = 0; break;
+        case PointTower: params.podiumFloors = 2; params.towerShare = 0.9F; params.crownSteps = 0; break;
+        case TwinTowers: params.podiumFloors = 3; params.towerShare = 0.9F; params.crownSteps = 0; break;
+        case OfficeTower: params.floorHeight = 3.6F; params.towerShare = 0.9F; params.crownSteps = 0; break;
         case Setback: params.setbackEvery = 5; params.setbackStep = 3; break;
         case Terraced:
             params.podiumFloors = 4;
@@ -386,29 +374,16 @@ std::vector<Mass> MassingOf(const KitParams& raw) {
             break;
         case PointTower:
         case Skyscraper:
-        case OfficeTower: {
-            // A podium on the street and a megatower on it, its shafts on
-            // its east and west sides.
+        case OfficeTower:
+        case TwinTowers: {
+            // A podium on the street and on it one megatower filling most of
+            // the lot.
             const std::uint32_t base = p.style == OfficeTower ? std::min(1U, f - 1) : podium;
             m.Add(0, w, 0, d, 0, base);
-            const int width = std::min(Share(w, p.towerShare), w - (2 * kShaft) - 2);
+            const int width = std::min(Share(w, p.towerShare), w - 2);
             const int depth = std::min(Share(d, p.towerShare), d - 2);
-            MegaTower(p, m, {.cx = w / 2, .cz = d / 2, .width = width, .depth = depth, .first = base, .end = f}, true,
-                      p.style != PointTower, 1U);
-            break;
-        }
-        case TwinTowers: {
-            // Two megatowers on one podium, their shafts front and back, and
-            // a glass bridge between them two thirds up.
-            m.Add(0, w, 0, d, 0, podium);
-            const int width = std::min(Share(w / 2, p.towerShare), (w / 2) - 2);
-            const int depth = std::min(Share(d, p.towerShare), d - (2 * kShaft) - 2);
-            MegaTower(p, m, {.cx = w / 4, .cz = d / 2, .width = width, .depth = depth, .first = podium, .end = f}, false,
-                      false, 1U);
-            MegaTower(p, m, {.cx = (3 * w) / 4, .cz = d / 2, .width = width, .depth = depth, .first = podium, .end = f},
-                      false, false, 101U);
-            const std::uint32_t bridge = podium + (((f - podium) * 2) / 3);
-            m.Add(w / 4, (3 * w) / 4, (d / 2) - 3, (d / 2) + 3, bridge, std::min(f, bridge + 2), MassKind::Glass);
+            MegaTower(p, m, {.cx = w / 2, .cz = d / 2, .width = width, .depth = depth, .first = base, .end = f},
+                      p.style == Skyscraper || p.style == OfficeTower, 1U);
             break;
         }
         case Shed:

@@ -172,35 +172,35 @@ TEST(BuildingKit, OfficesHaveClearGlassAndNoAirConditioners) {
     EXPECT_EQ(std::ranges::count(pieces, Ornament::AirCon, &mechapunk::KitPiece::ornament), 0);
 }
 
-TEST(BuildingKit, AMegatowerStacksBlocksOverMachineFloors) {
+TEST(BuildingKit, AMegatowerIsBodiesWeldedTogether) {
     const KitParams params = mechapunk::Clamped(mechapunk::DefaultsOf(LabStyle::Skyscraper));
     const auto masses = mechapunk::MassingOf(params);
-    const auto own = std::ranges::count(masses, true, &mechapunk::Mass::ownFacade);
-    const auto louvres = std::ranges::count(masses, mechapunk::FacadeKit::Louvres, &mechapunk::Mass::facade);
-    EXPECT_GE(own, 5);
-    EXPECT_GE(louvres, 2);
-    // A block stands out past the block below it by 1 m at most.
+    EXPECT_GE(std::ranges::count(masses, true, &mechapunk::Mass::ownFacade), 8);
+    EXPECT_GE(std::ranges::count(masses, mechapunk::FacadeKit::Louvres, &mechapunk::Mass::facade), 2);
+    // Every tier stands on what is below it but for a rim: 1 m over a tier,
+    // 3 m over a machine waist (2 m in, plus the tier's 1 m out), which the
+    // kit bevels over a whole floor.
     for (std::uint32_t seed = 1; seed <= 20; ++seed) {
         KitParams seeded = params;
         seeded.seed = seed;
-        std::vector<mechapunk::Mass> blocks;
-        for (const auto& mass : mechapunk::MassingOf(seeded)) {
-            if (mass.ownFacade && mass.facade != mechapunk::FacadeKit::Louvres &&
-                mass.facade != mechapunk::FacadeKit::Blank) {
-                blocks.push_back(mass);
+        const auto tiers = mechapunk::MassingOf(seeded);
+        const auto covered = [&](int x, int z, std::uint32_t floor) {
+            return std::ranges::any_of(tiers, [&](const auto& mass) {
+                return mass.firstFloor <= floor && floor < mass.endFloor && mass.x0 <= x && x < mass.x1 &&
+                       mass.z0 <= z && z < mass.z1;
+            });
+        };
+        for (const auto& mass : tiers) {
+            if (mass.firstFloor <= params.podiumFloors || !mass.ownFacade) {
+                continue;
+            }
+            for (int x = mass.x0 + 3; x < mass.x1 - 3; ++x) {
+                for (int z = mass.z0 + 3; z < mass.z1 - 3; ++z) {
+                    EXPECT_TRUE(covered(x, z, mass.firstFloor - 1)) << seed;
+                }
             }
         }
-        for (std::size_t index = 1; index < blocks.size(); ++index) {
-            const auto& lower = blocks.at(index - 1);
-            const auto& upper = blocks.at(index);
-            EXPECT_GE(upper.x0, lower.x0 - 1) << seed;
-            EXPECT_LE(upper.x1, lower.x1 + 1) << seed;
-            EXPECT_GE(upper.z0, lower.z0 - 1) << seed;
-            EXPECT_LE(upper.z1, lower.z1 + 1) << seed;
-        }
     }
-    // A shaft rises past the roof.
-    EXPECT_GT(std::ranges::max(masses, {}, &mechapunk::Mass::endFloor).endFloor, params.floors);
     const auto pieces = mechapunk::GenerateBuilding(params);
     EXPECT_GT(std::ranges::count(pieces, PieceKind::Louvre, &mechapunk::KitPiece::kind), 0);
 }

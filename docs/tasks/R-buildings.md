@@ -206,6 +206,15 @@ open floor's slab by its plate, nothing above. City view draws no interiors.
   around a machine floor the slopes take a whole floor, so it is a waist;
   elsewhere a low bevelled edge. Braces only when bevels are off.
   Megatower walls are grey concrete (`PieceKind::Slab`), not brick.
+- The user, 2026-12-07: towers came out thin; cyberpunk towers are brutal,
+  one big shape, or several bodies welded into one round an inner core,
+  not separate towers. `MegaTower` now fills 90 % of the lot: the
+  footprint is cut into a 2 x 2 grid (3 a side from 45 m), each cell a
+  body with its own tiers of 8-14 floors, 2-floor louvred waists 2 m in
+  on its outer faces, its own roof (up to 6 floors under the top), outer
+  faces moving 1 m at most from tier to tier; with 3 x 3 the middle cell
+  is a machine core a floor above the rest. Shafts and the twin towers'
+  bridge are gone; "twin towers" is now "tower cluster" in the lab.
   Open: interiors for lots other than the game's 26 x 22 (the cutaway shows
   the open floor cut at 1.3 m, without rooms), and the game's city on lots.
 - Exteriors as elemental blocks, not boxes with windows stuck on them:
