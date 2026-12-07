@@ -8,6 +8,7 @@
 #include <vector>
 
 #include "BuildingKitInternal.hpp"
+#include "LabInterior.hpp"
 
 namespace mechapunk {
 
@@ -18,6 +19,17 @@ std::vector<KitPiece> GenerateBuilding(const KitParams& params) {
         return pieces;
     }
     kit::Builder(clamped, pieces).Build();
+    if (clamped.interiors && HasInterior(clamped.style)) {
+        std::vector<KitPiece> inside;
+        BuildInterior(clamped, PlanInterior(clamped), inside);
+        // Centred on the lot like the rest.
+        const glm::vec3 shift{static_cast<float>(clamped.lotWidth) * 0.5F, 0.0F, static_cast<float>(clamped.lotDepth) * 0.5F};
+        for (KitPiece& piece : inside) {
+            piece.minimum -= shift;
+            piece.maximum -= shift;
+            pieces.push_back(piece);
+        }
+    }
     return pieces;
 }
 

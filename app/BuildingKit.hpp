@@ -167,6 +167,7 @@ struct KitParams {
     bool ornaments{true};         // Ornaments modelled in Forma.
     bool windowFrames{true};      // Homes' windows framed, with sills (Forma).
     bool bevels{true};            // Megatowers' steps and overhangs sloped, not square.
+    bool interiors{true};         // Rooms inside the homes (LabInterior.hpp).
 
     // The roof.
     float parapetHeight{1.0F};
@@ -197,8 +198,11 @@ enum class PieceKind : std::uint8_t {
     Neon,      // neon tubes: the building's own colour
     Clutter,   // AC units, pipes, dishes bolted on over the years
     Panorama,  // clear office glass
+    Partition,  // inside walls: corridors, party walls, the core
+    Finish,     // floor finishes inside
+    Furniture,  // furniture and fittings (Forma meshes)
 };
-inline constexpr int kPieceKinds = 15;
+inline constexpr int kPieceKinds = 18;
 
 // An axis-aligned block, in meters, centred on the lot. `floor` is the
 // floor it belongs to (a roof belongs to the floor under it), so a cutaway

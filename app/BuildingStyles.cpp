@@ -375,6 +375,7 @@ KitParams DefaultsOf(LabStyle style) {
         case PointTower: params.podiumFloors = 2; params.towerShare = 0.9F; params.crownSteps = 0; break;
         case TwinTowers: params.podiumFloors = 3; params.towerShare = 0.9F; params.crownSteps = 0; break;
         case OfficeTower: params.floorHeight = 3.6F; params.towerShare = 0.9F; params.crownSteps = 0; break;
+        case Dorm:
         case Slab: params.crownSteps = 0; break;
         case Setback: params.setbackEvery = 5; params.setbackStep = 3; params.crownSteps = 0; break;
         case Terraced:

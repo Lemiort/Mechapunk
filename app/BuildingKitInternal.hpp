@@ -14,6 +14,7 @@
 #include <glm/common.hpp>
 
 #include "BuildingKit.hpp"
+#include "LabInterior.hpp"
 
 namespace mechapunk::kit {
 
@@ -161,7 +162,8 @@ std::vector<Edge> EdgesWhere(int width, int depth, Inside inside, Outside outsid
 class Builder {
 public:
     Builder(const KitParams& params, std::vector<KitPiece>& pieces)
-        : p_(params), rules_(RulesOf(params.style)), masses_(MassingOf(params)), pieces_(pieces) {
+        : p_(params), rules_(RulesOf(params.style)), masses_(MassingOf(params)), pieces_(pieces),
+          interior_(PlanInterior(params)) {
         for (const Mass& mass : masses_) {
             top_ = std::max(top_, mass.endFloor);
         }
@@ -339,7 +341,34 @@ private:
             case FacadeKit::Louvres:
                 break;
         }
+        DeckDoors(edge, openings);
         return openings;
+    }
+
+    // On deck access, each home's door and the core's hall open onto the
+    // walkway: glass doors, the windows beside them moved out of the way.
+    void DeckDoors(const Edge& edge, std::vector<Opening>& openings) const {
+        if (p_.style != LabStyle::Gallery || !edge.alongX || edge.out < 0.0F || floor_ >= interior_.floors.size()) {
+            return;
+        }
+        const LabFloorPlan& plan = interior_.floors[floor_];
+        if (std::abs(static_cast<float>(edge.line) - (plan.inside.z1 + p_.wallThickness)) > 0.01F) {
+            return;
+        }
+        const float clear = p_.floorHeight - p_.slabThickness;
+        std::vector<Opening> doors;
+        const auto door = [&](float x, float width) {
+            const float s = x - static_cast<float>(edge.a0);
+            doors.push_back({s - (width * 0.5F), s + (width * 0.5F), 0.0F, std::min(2.2F, clear - 0.1F), true});
+        };
+        for (const LabUnit& unit : plan.units) {
+            door(unit.doorX, 1.0F);
+        }
+        door((plan.core.x0 + plan.core.x1) * 0.5F, 2.4F);
+        std::erase_if(openings, [&](const Opening& window) {
+            return std::ranges::any_of(doors, [&](const Opening& d) { return window.s0 < d.s1 + 0.15F && window.s1 > d.s0 - 0.15F; });
+        });
+        openings.insert(openings.end(), doors.begin(), doors.end());
     }
 
     void Wall(const Edge& edge) {
@@ -575,6 +604,7 @@ private:
     float base_{};
     float slabTop_{};
     float ceiling_{};
+    LabInterior interior_;
 };
 
 }  // namespace mechapunk::kit

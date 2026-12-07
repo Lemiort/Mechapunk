@@ -1,0 +1,155 @@
+// The walls of a lab home's interior (LabInterior.hpp): floor finishes,
+// the corridor's walls with a door into every home, party walls on the bay
+// lines, and the core: a dog-leg stair, lift shafts with their doors.
+
+#include <algorithm>
+#include <cmath>
+#include <cstdint>
+#include <utility>
+#include <vector>
+
+#include "LabInterior.hpp"
+
+namespace mechapunk {
+namespace {
+
+using glm::vec3;
+
+constexpr float kDoorWidth = 0.9F;
+constexpr float kDoorTop = 2.2F;
+constexpr float kPartition = 0.12F;
+constexpr float kPartyWall = 0.2F;
+constexpr float kRiser = 0.18F;
+constexpr float kTread = 0.28F;
+constexpr float kLanding = 1.2F;
+constexpr float kShaft = 2.2F;
+
+class Walls {
+public:
+    Walls(const KitParams& p, std::vector<KitPiece>& pieces) : p_(p), pieces_(pieces) {}
+
+    void Floor(const LabInterior& interior, const LabFloorPlan& plan) {
+        floor_ = plan.floor;
+        y0_ = (static_cast<float>(plan.floor) * p_.floorHeight) + p_.slabThickness;
+        y1_ = static_cast<float>(plan.floor + 1U) * p_.floorHeight;
+        for (const LabUnit& unit : plan.units) {
+            Finish(unit.rect);
+            // A party wall on the unit's east bay line.
+            if (unit.rect.x1 < plan.inside.x1 - 0.01F) {
+                AlongZ(unit.rect.x1, unit.rect.z0, unit.rect.z1, kPartyWall, {});
+            }
+        }
+        const LabRect& core = plan.core;
+        Finish(core);
+        AlongZ(core.x0, core.z0, core.z1, kPartyWall, {});
+        AlongZ(core.x1, core.z0, core.z1, kPartyWall, {});
+        const float coreMiddle = (core.x0 + core.x1) * 0.5F;
+        if (plan.corridor) {
+            Finish({plan.inside.x0, plan.inside.x1, plan.corridorZ0, plan.corridorZ1});
+            std::vector<std::pair<float, float>> back{{coreMiddle - 1.2F, coreMiddle + 1.2F}};
+            std::vector<std::pair<float, float>> front;
+            for (const LabUnit& unit : plan.units) {
+                const std::pair door{unit.doorX - (kDoorWidth * 0.5F), unit.doorX + (kDoorWidth * 0.5F)};
+                if (unit.kind == LabSpace::Lobby) {
+                    front.emplace_back(unit.rect.x0, unit.rect.x1);  // Open to the corridor.
+                } else if (unit.doorOnPlusZ && std::abs(unit.rect.z1 - plan.corridorZ0) < 0.01F) {
+                    back.push_back(door);
+                } else if (!unit.doorOnPlusZ && std::abs(unit.rect.z0 - plan.corridorZ1) < 0.01F) {
+                    front.push_back(door);
+                }
+            }
+            AlongX(plan.corridorZ0, plan.inside.x0, plan.inside.x1, kPartition, back);
+            AlongX(plan.corridorZ1, plan.inside.x0, plan.inside.x1, kPartition, front);
+        }
+        Core(interior, core);
+    }
+
+private:
+    void Add(vec3 a, vec3 b, PieceKind kind) {
+        if (b.x - a.x > 1e-3F && b.y - a.y > 1e-3F && b.z - a.z > 1e-3F) {
+            pieces_.push_back({.minimum = a, .maximum = b, .kind = kind, .floor = floor_});
+        }
+    }
+    void Finish(const LabRect& rect) {
+        Add({rect.x0, y0_, rect.z0}, {rect.x1, y0_ + 0.02F, rect.z1}, PieceKind::Finish);
+    }
+    // A wall on the line z from xa to xb, with gaps (doors up to the door
+    // head; a gap as tall as the storey where it is wider than 2 m).
+    void AlongX(float z, float xa, float xb, float thick, std::vector<std::pair<float, float>> gaps) {
+        std::ranges::sort(gaps);
+        float cursor = xa;
+        for (const auto& [g0, g1] : gaps) {
+            const float a = std::clamp(g0, xa, xb);
+            const float b = std::clamp(g1, xa, xb);
+            Add({cursor, y0_, z - (thick * 0.5F)}, {a, y1_, z + (thick * 0.5F)}, PieceKind::Partition);
+            if (g1 - g0 < 2.0F) {
+                Add({a, y0_ + kDoorTop, z - (thick * 0.5F)}, {b, y1_, z + (thick * 0.5F)}, PieceKind::Partition);
+            }
+            cursor = std::max(cursor, b);
+        }
+        Add({cursor, y0_, z - (thick * 0.5F)}, {xb, y1_, z + (thick * 0.5F)}, PieceKind::Partition);
+    }
+    void AlongZ(float x, float za, float zb, float thick, const std::vector<std::pair<float, float>>& /*gaps*/) {
+        Add({x - (thick * 0.5F), y0_, za}, {x + (thick * 0.5F), y1_, zb}, PieceKind::Partition);
+    }
+
+    // A dog-leg stair in the core's west end: up along +x by the back
+    // wall, a landing, back along -x in front of it; the lifts in the east
+    // end, their doors toward the hall.
+    void Core(const LabInterior& interior, const LabRect& core) {
+        const float height = p_.floorHeight;
+        const int risers = std::max(2, static_cast<int>(std::lround(height / kRiser)));
+        const int flight = risers / 2;
+        const float rise = height / static_cast<float>(risers);
+        const float run = static_cast<float>(flight) * kTread;
+        const float band = std::min(1.2F, (core.Depth() - 0.3F) * 0.5F);
+        const float xs = core.x0 + 0.2F;
+        const float zBack = core.z0 + 0.1F;
+        const float zFront = zBack + band + 0.1F;
+        for (int step = 0; step < flight; ++step) {
+            const float x = xs + (static_cast<float>(step) * kTread);
+            const float top = y0_ + (static_cast<float>(step + 1) * rise);
+            Add({x, std::max(y0_, top - 0.3F), zBack}, {x + kTread, top, zBack + band}, PieceKind::Slab);
+            const float back = xs + run - (static_cast<float>(step + 1) * kTread);
+            const float upper = y0_ + (static_cast<float>(flight + step + 1) * rise);
+            Add({back, upper - 0.3F, zFront}, {back + kTread, upper, zFront + band}, PieceKind::Slab);
+        }
+        const float landing = y0_ + (static_cast<float>(flight) * rise);
+        Add({xs + run, landing - 0.3F, zBack}, {xs + run + kLanding, landing, zFront + band}, PieceKind::Slab);
+        // The wall between the flights.
+        Add({xs, y0_, zBack + band}, {xs + run, y1_, zFront}, PieceKind::Partition);
+        for (std::uint32_t lift = 0; lift < interior.lifts; ++lift) {
+            const float x1 = core.x1 - 0.2F - (static_cast<float>(lift) * (kShaft + 0.2F));
+            const float x0 = x1 - kShaft;
+            if (x0 < xs + run + kLanding + 0.2F) {
+                break;
+            }
+            const float z0 = core.z0 + 0.1F;
+            const float z1 = std::min(core.z1 - 0.6F, z0 + kShaft);
+            Add({x0, y0_, z0}, {x0 + 0.15F, y1_, z1}, PieceKind::Partition);
+            Add({x1 - 0.15F, y0_, z0}, {x1, y1_, z1}, PieceKind::Partition);
+            const float middle = (x0 + x1) * 0.5F;
+            Add({x0, y0_, z1 - 0.15F}, {middle - 0.55F, y1_, z1}, PieceKind::Partition);
+            Add({middle + 0.55F, y0_, z1 - 0.15F}, {x1, y1_, z1}, PieceKind::Partition);
+            Add({middle - 0.55F, y0_ + 2.1F, z1 - 0.15F}, {middle + 0.55F, y1_, z1}, PieceKind::Partition);
+            Add({middle - 0.55F, y0_, z1 - 0.1F}, {middle + 0.55F, y0_ + 2.1F, z1 - 0.05F}, PieceKind::Frame);
+        }
+    }
+
+    const KitParams& p_;
+    std::vector<KitPiece>& pieces_;
+    std::uint32_t floor_{};
+    float y0_{};
+    float y1_{};
+};
+
+}  // namespace
+
+void BuildInterior(const KitParams& params, const LabInterior& interior, std::vector<KitPiece>& pieces) {
+    Walls walls(params, pieces);
+    for (const LabFloorPlan& plan : interior.floors) {
+        walls.Floor(interior, plan);
+    }
+}
+
+}  // namespace mechapunk

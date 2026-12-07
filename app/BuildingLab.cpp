@@ -47,7 +47,7 @@ constexpr float kS = 0.05F;
 constexpr double kOrbitDegreesPerPixel = 0.25;
 
 constexpr std::array kPieceNames{"slab",  "wall",  "glass",   "spandrel", "frame", "fin",   "louvre",
-                                 "rail",  "parapet", "roof", "beacon",  "sign",  "neon",  "clutter", "panorama"};
+                                 "rail",  "parapet", "roof", "beacon",  "sign",  "neon",  "clutter", "panorama", "partition", "finish", "furniture"};
 // Neon colours a building may take, picked by its seed.
 constexpr std::array kNeon{glm::vec3{1.0F, 0.15F, 0.6F}, glm::vec3{0.1F, 0.9F, 1.0F}, glm::vec3{1.0F, 0.6F, 0.1F},
                            glm::vec3{0.6F, 0.25F, 1.0F}, glm::vec3{0.3F, 1.0F, 0.4F}};
@@ -78,7 +78,8 @@ public:
                    vec3{0.10F, 0.08F, 0.06F}, vec3{0.36F, 0.26F, 0.13F}, vec3{0.30F, 0.22F, 0.12F},
                    vec3{0.16F, 0.16F, 0.17F}, vec3{0.12F, 0.15F, 0.14F}, vec3{0.42F, 0.41F, 0.38F},
                    vec3{0.13F, 0.13F, 0.14F}, vec3{1.0F, 0.1F, 0.1F},   vec3{1.0F, 0.2F, 0.6F},
-                   vec3{1.0F, 0.15F, 0.6F}, vec3{0.62F, 0.64F, 0.62F}, vec3{0.26F, 0.36F, 0.44F}};
+                   vec3{1.0F, 0.15F, 0.6F}, vec3{0.62F, 0.64F, 0.62F}, vec3{0.26F, 0.36F, 0.44F},
+                   vec3{0.55F, 0.55F, 0.57F}, vec3{0.24F, 0.2F, 0.17F}, vec3{0.4F, 0.4F, 0.43F}};
         glfwSetWindowUserPointer(&window_, this);
         glfwSetScrollCallback(&window_, [](GLFWwindow* window, double, double y) {
             if (auto* lab = static_cast<Lab*>(glfwGetWindowUserPointer(window)); lab != nullptr) {
@@ -311,6 +312,8 @@ private:
             ImGui::TextDisabled("Each style uses the ones its recipe needs.");
         }
         if (ImGui::CollapsingHeader("Structure", ImGuiTreeNodeFlags_DefaultOpen)) {
+            Changed(ImGui::Checkbox("interiors", &p_.interiors));
+            ImGui::SameLine();
             Changed(ImGui::Checkbox("wireframe", &wireframe_));
             ImGui::SameLine();
             ImGui::Checkbox("block gizmos", &gizmos_);
