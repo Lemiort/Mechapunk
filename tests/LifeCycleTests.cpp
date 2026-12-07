@@ -250,9 +250,19 @@ TEST(LifeCycle, DestroyedHeadOrTorsoScrapsAtMidnight) {
     sim::World start = sim::World::Generate({.seed = 7, .robots = 150});
     start.RunFor(sim::kMinutesPerDay + (23 * 60));  // Day 2, 23:00.
     sim::WorldState state = start.State();
-    sim::Robot& brokenTorso = state.robots[10];
-    sim::Robot& brokenHead = state.robots[20];
-    sim::Robot& wornOut = state.robots[30];
+    // Three robots at rest (one walking carries steps that must arrive when
+    // it acts again), from the 10th, 20th and 30th on. Re-picked in S0, when
+    // two styles left and the town changed.
+    const auto resting = [&](std::size_t from) -> sim::Robot& {
+        for (std::size_t index = from;; ++index) {
+            if (state.robots.at(index).route.empty()) {
+                return state.robots.at(index);
+            }
+        }
+    };
+    sim::Robot& brokenTorso = resting(10);
+    sim::Robot& brokenHead = resting(20);
+    sim::Robot& wornOut = resting(30);
     for (sim::Robot* robot : {&brokenTorso, &brokenHead, &wornOut}) {
         // Stay where they are until after the midnight: a robot that reached a
         // clinic would have its head and its torso mended, and the test could

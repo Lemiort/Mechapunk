@@ -24,6 +24,7 @@
 
 #include "mechapunk/sim/Careers.hpp"
 #include "mechapunk/sim/Metro.hpp"
+#include "mechapunk/sim/BuildingForm.hpp"
 #include "mechapunk/sim/City.hpp"
 #include "mechapunk/sim/Construction.hpp"
 #include "mechapunk/sim/Economy.hpp"
@@ -270,7 +271,17 @@ TEST(Construction, GrowsOneFloorPerNightAndEndsWhenDone) {
     const sim::Building* building = BuildingWithId(world.State(), home);
     ASSERT_TRUE(building != nullptr);
     EXPECT_EQ(building->floors, 2U);
-    EXPECT_EQ(building->rooms.size(), 7U) << "the office and six studios";
+    // As many homes as the floor's shape holds (task R, step R1): the shape
+    // is read off the building's style, so the count is asked of it rather
+    // than written down (six studios before task S, step S0 changed the
+    // styles; three now).
+    ASSERT_FALSE(building->rooms.empty());
+    const sim::Room& first = building->rooms.back();
+    const auto held = static_cast<int>(
+        sim::HomesOn(sim::PlateOf(*building, 1), first.apartmentClass));
+    EXPECT_GE(held, 3) << sim::StyleName(building->style);
+    EXPECT_EQ(building->rooms.size(), static_cast<std::size_t>(held) + 1)
+        << "the office and the homes of the floor";
     int homes = 0;
     for (const sim::Room& room : building->rooms) {
         if (room.kind == sim::RoomKind::SiteOffice) {
@@ -283,7 +294,7 @@ TEST(Construction, GrowsOneFloorPerNightAndEndsWhenDone) {
         EXPECT_GT(room.rent, 0U);
         ++homes;
     }
-    EXPECT_EQ(homes, 6) << "six studios on a low floor";
+    EXPECT_EQ(homes, held) << "the homes the low floor holds";
     const auto going = std::ranges::find_if(
         world.State().projects, [home](const sim::Project& each) {
             return each.building == home;

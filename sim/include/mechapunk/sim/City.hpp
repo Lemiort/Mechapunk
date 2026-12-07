@@ -47,8 +47,6 @@ enum class BuildingStyle : std::uint8_t {
     Setback,     // The top third pulled in.
     Terraced,    // Stepping back band by band: terraces over the street.
     Gallery,     // A deck-access megablock: the corridor open on the street face.
-    Stacked,     // Bars of a few floors, shifted front and back in turn.
-    Staggered,   // Wings off a middle core that swap sides band by band.
     PointTower,  // A slim tower round a middle core, its top pulled in.
     Skyscraper,  // Podium, shaft and a narrowing crown, machine floors on the way.
     TwinTowers,  // Two shafts joined by a glass core and sky bridges.

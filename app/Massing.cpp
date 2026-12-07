@@ -121,7 +121,6 @@ Kit KitOf(sim::BuildingStyle style) {
         case sim::BuildingStyle::TwinTowers:
             return Kit::Curtain;
         case sim::BuildingStyle::Terraced:
-        case sim::BuildingStyle::Stacked:
         case sim::BuildingStyle::Shed:
             return Kit::Ribbon;
         default:

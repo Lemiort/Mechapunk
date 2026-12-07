@@ -68,7 +68,6 @@ TEST(City, EveryStyleHasItsOwnName) {
     constexpr sim::BuildingStyle kAll[] = {
         sim::BuildingStyle::Slab,       sim::BuildingStyle::Setback,
         sim::BuildingStyle::Terraced,   sim::BuildingStyle::Gallery,
-        sim::BuildingStyle::Stacked,    sim::BuildingStyle::Staggered,
         sim::BuildingStyle::PointTower, sim::BuildingStyle::Skyscraper,
         sim::BuildingStyle::TwinTowers, sim::BuildingStyle::Shed};
     std::set<std::string_view> names;

@@ -20,7 +20,7 @@ namespace {
 
 constexpr sim::BuildingStyle kStyles[] = {
     sim::BuildingStyle::Slab,       sim::BuildingStyle::Setback,   sim::BuildingStyle::Terraced,
-    sim::BuildingStyle::Gallery,    sim::BuildingStyle::Stacked,   sim::BuildingStyle::Staggered,
+    sim::BuildingStyle::Gallery,
     sim::BuildingStyle::PointTower, sim::BuildingStyle::Skyscraper, sim::BuildingStyle::TwinTowers,
     sim::BuildingStyle::Shed};
 

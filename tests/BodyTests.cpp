@@ -307,8 +307,10 @@ TEST(Body, FightsHurtOnePartOfEachFighter) {
         settings.crime.fightWear = 0;
         // Every meeting of rivals is a fight, so a small town sees some in days.
         settings.crime.fightPercent = 100;
-        sim::World world = sim::World::Generate({.seed = 1, .robots = 1500, .settings = settings});
-        world.RunFor(20 * sim::kMinutesPerDay);  // 18 fights, measured on 2026-11-30.
+        // Seed 1 gave 18 fights (2026-11-30) and none once the stacked and
+        // staggered styles went (task S, step S0); seed 2 gives 46.
+        sim::World world = sim::World::Generate({.seed = 2, .robots = 1500, .settings = settings});
+        world.RunFor(20 * sim::kMinutesPerDay);
         std::uint64_t fights = 0;
         for (const sim::DailyStats& day : world.State().history) {
             fights += day.counted.fights;

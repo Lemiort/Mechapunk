@@ -35,7 +35,7 @@ User decisions (2026-12-07):
 
 ## Steps
 
-### - [ ] S0. Remove Stacked and Staggered (generation, saves, view-massing)
+### - [x] S0. Remove Stacked and Staggered (generation, saves, view-massing)
 **Depends on:** nothing. **Save change:** yes, v68 (oldest 68).
 **Open:** `sim/include/mechapunk/sim/City.hpp` (`rg -n "enum class BuildingStyle" -A 12`),
 `sim/src/CityStyle.cpp`, `sim/src/BuildingForm.cpp`, `sim/src/Save.cpp`

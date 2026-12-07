@@ -16,8 +16,8 @@ namespace {
 // The styles a building may have, each with the floors it needs and the
 // most it may have, and its weight in the pick: a skyscraper needs a tall
 // building and is picked twice as often as any other style once it can be, so the middle of a big city grows a skyline; a shed stays low. A
-// habitat is never a shed; a workplace never a deck-access gallery block or
-// a staggered block. The order is the order the styles are counted in below,
+// habitat is never a shed; a workplace never a pair of twin towers. The
+// order is the order the styles are counted in below,
 // so it is part of the style a given building gets.
 struct Massing {
     BuildingStyle style;
@@ -25,24 +25,20 @@ struct Massing {
     std::uint32_t maxFloors{1000};
     std::uint32_t weight{1};
 };
-constexpr std::array<Massing, 9> kHabitatMassing{
+constexpr std::array<Massing, 7> kHabitatMassing{
     Massing{.style = BuildingStyle::Slab, .minFloors = 1},
     Massing{.style = BuildingStyle::Setback, .minFloors = 2},
     Massing{.style = BuildingStyle::Terraced, .minFloors = 3},
     Massing{.style = BuildingStyle::Gallery, .minFloors = 3, .maxFloors = 16},
-    Massing{.style = BuildingStyle::Stacked, .minFloors = 3},
-    Massing{.style = BuildingStyle::Staggered, .minFloors = 4},
     Massing{.style = BuildingStyle::PointTower, .minFloors = 8},
     Massing{.style = BuildingStyle::Skyscraper, .minFloors = 16, .weight = 3},
     Massing{.style = BuildingStyle::TwinTowers, .minFloors = 8},
 };
-constexpr std::array<Massing, 9> kWorkplaceMassing{
+constexpr std::array<Massing, 7> kWorkplaceMassing{
     Massing{.style = BuildingStyle::Slab, .minFloors = 1},
     Massing{.style = BuildingStyle::Setback, .minFloors = 2},
     Massing{.style = BuildingStyle::Terraced, .minFloors = 3},
     Massing{.style = BuildingStyle::Gallery, .minFloors = 2, .maxFloors = 16},
-    Massing{.style = BuildingStyle::Stacked, .minFloors = 3},
-    Massing{.style = BuildingStyle::Staggered, .minFloors = 3},
     Massing{.style = BuildingStyle::PointTower, .minFloors = 8},
     Massing{.style = BuildingStyle::Skyscraper, .minFloors = 16, .weight = 2},
     Massing{.style = BuildingStyle::Shed, .minFloors = 1, .maxFloors = 3},
@@ -73,8 +69,6 @@ std::string_view StyleName(BuildingStyle style) noexcept {
         case BuildingStyle::Setback: return "setback block";
         case BuildingStyle::Terraced: return "terraced block";
         case BuildingStyle::Gallery: return "deck-access megablock";
-        case BuildingStyle::Stacked: return "stack of shifted bars";
-        case BuildingStyle::Staggered: return "staggered block";
         case BuildingStyle::PointTower: return "point tower";
         case BuildingStyle::Skyscraper: return "skyscraper";
         case BuildingStyle::TwinTowers: return "pair of twin towers";

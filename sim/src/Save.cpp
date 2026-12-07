@@ -47,7 +47,7 @@ struct glz::meta<mechapunk::sim::BuildingStyle> {
     using enum mechapunk::sim::BuildingStyle;
     static constexpr auto value =
         enumerate("slab", Slab, "setback", Setback, "terraced", Terraced,
-                  "gallery", Gallery, "stacked", Stacked, "staggered", Staggered,
+                  "gallery", Gallery,
                   "pointTower", PointTower, "skyscraper", Skyscraper,
                   "twinTowers", TwinTowers, "shed", Shed);
 };

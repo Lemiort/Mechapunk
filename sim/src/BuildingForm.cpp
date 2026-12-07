@@ -57,19 +57,6 @@ FloorPlate Shape(BuildingKind kind, BuildingStyle style, EntityId id,
         }
         case BuildingStyle::Gallery:
             return {.bays = Bays{0, 6, 0, 0}};
-        case BuildingStyle::Stacked: {
-            const std::uint32_t size = 3 + (Mix(id, 2) % 2);
-            const bool odd = (level / size) % 2 == 1;
-            if (habitat) {
-                return {.bays = odd ? Bays{3, 6, 0, 0} : Bays{6, 3, 0, 0}};
-            }
-            return {.bays = odd ? Bays{0, 6, 0, 0} : Bays{6, 0, 0, 0}};
-        }
-        case BuildingStyle::Staggered: {
-            const std::uint32_t size = 3 + (Mix(id, 3) % 3);
-            const bool odd = (level / size) % 2 == 1;
-            return {.bays = odd ? Bays{0, 3, 3, 0} : Bays{3, 0, 0, 3}};
-        }
         case BuildingStyle::PointTower: {
             const std::uint32_t crown = floors >= 10 ? 2 : 1;
             return floor + crown >= floors ? FloorPlate{.bays = Bays{2, 2, 2, 2}} : whole;
@@ -104,7 +91,6 @@ FloorPlate Shape(BuildingKind kind, BuildingStyle style, EntityId id,
 
 CorePlace CoreOf(BuildingStyle style) noexcept {
     switch (style) {
-        case BuildingStyle::Staggered:
         case BuildingStyle::PointTower:
         case BuildingStyle::Skyscraper:
         case BuildingStyle::TwinTowers:
