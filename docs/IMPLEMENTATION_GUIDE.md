@@ -363,6 +363,7 @@ were written before later tasks changed the code they name, and say so.
 | S6. The inside view is the lab's cutaway; robots at its furniture and on its ways | `docs/tasks/S6-inside-view.md` | view-interiors, view-robots, view-routes, floor-plans | no |
 | S7. Demolition and redevelopment when the extra rent pays | `docs/tasks/S7-redevelopment.md` | construction, careers, property, saves | yes |
 | T. Detailed metro trains from Forma, inside and out; two doors a side | `docs/tasks/T-metro-trains.md` | assets, boarding, view-metro, metro-look (new), view-robots | no |
+| P. Items (paused): P0-P2c done (items saved and stocked, nothing uses them); to be planned again later as items' production and distribution | `docs/tasks/P-items.md` | items | - |
 
 ## 9. Detail pages (the pattern from task A)
 
