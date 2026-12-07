@@ -100,7 +100,10 @@ source list), `scripts/context_budget.py` (the lab modules).
    finds nothing.
 4. New module "architect" in `scripts/context_budget.py` and
    `docs/MODULES.md` with the moved files; the lab modules list the new
-   paths. Split a module that goes over 25k as the guide says.
+   paths. Split a module that goes over 25k as the guide says. File header
+   comments that still name the old header as their topic ("LabInterior.hpp"
+   in `LabInteriorWalls.cpp`, `KitPlan.hpp` and others; S3a left them) get
+   the new header named as part of this move.
 **Tests:** the lab tests (`LabInterior*`, `LabWork*`, `BuildingKit*`,
 `GameKit*`) stay in `layout_tests` and pass unchanged.
 **Check:** build, ctest; the seed 7 replay byte for byte (guide, section 2).

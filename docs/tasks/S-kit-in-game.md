@@ -1,8 +1,10 @@
 # Task S: the game builds with the lab's kit
 
-Status: planned 2026-12-07 with the user, not dispatched. Save version
-before: 67. Follows task R (its file, with the lab's history, is in git history:
-`git log -- docs/tasks/R-buildings.md`).
+Status: S0-S2 done 2026-12-07 (the game draws closed buildings with the
+kit; not yet seen in the game); S3a done 2026-12-07 (the plan split from
+the pieces; `docs/tasks/S3-architect-in-sim.md`), S3b next. Save version
+before: 68. Follows task R (its file, with the lab's history, is in git
+history: `git log -- docs/tasks/R-buildings.md`).
 
 ## What and why
 
