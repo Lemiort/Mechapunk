@@ -1,0 +1,16 @@
+# A hospital bed on castors with side rails, a drip stand and a monitor; its head on z = 0.
+# Y-up in the game's axes, front (the foot) toward +z, back on z = 0, base on y = 0.
+hospital_bed = box(0.95, 0.1, 2.1, at=(0, 0.55, 1.1))
+  | add(box(0.9, 0.16, 2.0, at=(0, 0.68, 1.1)))
+  | add(box(0.6, 0.1, 0.35, at=(0, 0.81, 0.3)))
+  | add(box(0.98, 0.65, 0.05, at=(0, 0.8, 0.025)))
+  | add(box(0.98, 0.4, 0.05, at=(0, 0.72, 2.175)))
+  | add(box(0.05, 0.5, 0.05, at=(-0.42, 0.25, 0.1)))
+  | add(box(0.05, 0.5, 0.05, at=(0.42, 0.25, 0.1)))
+  | add(box(0.05, 0.5, 0.05, at=(-0.42, 0.25, 2.1)))
+  | add(box(0.05, 0.5, 0.05, at=(0.42, 0.25, 2.1)))
+  | add(box(0.03, 0.16, 1.0, at=(-0.47, 0.86, 0.9)))
+  | add(box(0.03, 0.16, 1.0, at=(0.47, 0.86, 0.9)))
+  | add(box(0.03, 1.9, 0.03, at=(0.46, 0.95, 0.1)))
+  | add(box(0.06, 0.18, 0.04, at=(0.46, 1.8, 0.1)))
+  | add(box(0.3, 0.22, 0.06, at=(0.32, 1.45, 0.12)))

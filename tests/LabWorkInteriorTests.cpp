@@ -1,0 +1,171 @@
+// Interiors of the building lab's workplaces and venues (LabInterior.hpp,
+// LabInteriorWork.cpp): every floor of every lot, height and seed is cut
+// into units that do not overlap and stay inside the building; the core
+// stands at one place on every floor; each building is furnished for what
+// it does, and no two pieces of furniture stand in each other.
+
+#include <gtest/gtest.h>
+
+#include <algorithm>
+#include <cstdint>
+#include <iterator>
+#include <string>
+#include <vector>
+
+#include "BuildingKit.hpp"
+#include "LabInterior.hpp"
+
+using mechapunk::KitParams;
+using mechapunk::KitPiece;
+using mechapunk::LabEnclosure;
+using mechapunk::LabRect;
+using mechapunk::LabSpace;
+using mechapunk::LabStyle;
+using mechapunk::Ornament;
+using mechapunk::PieceKind;
+
+namespace {
+
+constexpr float kTolerance = 0.01F;
+
+constexpr std::array kWorkStyles{LabStyle::OfficeTower, LabStyle::Skyscraper, LabStyle::Shed,     LabStyle::Mall,
+                                 LabStyle::MiniMarket,  LabStyle::Cinema,     LabStyle::Theater,  LabStyle::PoliceStation,
+                                 LabStyle::Hospital,    LabStyle::Warehouse,  LabStyle::Factory};
+
+bool Overlap(const LabRect& a, const LabRect& b) {
+    return a.x0 < b.x1 - kTolerance && b.x0 < a.x1 - kTolerance && a.z0 < b.z1 - kTolerance && b.z0 < a.z1 - kTolerance;
+}
+
+LabRect Footprint(const KitPiece& piece) { return {piece.minimum.x, piece.maximum.x, piece.minimum.z, piece.maximum.z}; }
+
+std::string Name(const KitParams& p) {
+    return std::string(mechapunk::RulesOf(p.style).name) + " " + std::to_string(p.lotWidth) + "x" + std::to_string(p.lotDepth) + " " +
+           std::to_string(p.floors) + " floors seed " + std::to_string(p.seed);
+}
+
+std::vector<KitParams> Variants(LabStyle style) {
+    const auto& rules = mechapunk::RulesOf(style);
+    std::vector<KitParams> all;
+    for (const int pick : {0, 1, 2}) {
+        for (const std::uint64_t seed : {1ULL, 7ULL}) {
+            KitParams p = mechapunk::DefaultsOf(style);
+            p.seed = seed;
+            p.lotWidth = pick == 0 ? rules.minWidth : pick == 1 ? p.lotWidth : rules.maxWidth;
+            p.lotDepth = pick == 0 ? rules.minDepth : pick == 1 ? p.lotDepth : rules.maxDepth;
+            p.floors = pick == 0 ? rules.minFloors : pick == 1 ? p.floors : std::min(rules.maxFloors, 40U);
+            all.push_back(mechapunk::Clamped(p));
+        }
+    }
+    return all;
+}
+
+}  // namespace
+
+TEST(LabWorkInterior, EveryFloorIsCutCleanly) {
+    for (const LabStyle style : kWorkStyles) {
+        for (const KitParams& p : Variants(style)) {
+            const auto interior = mechapunk::PlanInterior(p);
+            ASSERT_FALSE(interior.floors.empty()) << Name(p);
+            const LabRect lot{0.0F, static_cast<float>(p.lotWidth), 0.0F, static_cast<float>(p.lotDepth)};
+            const LabRect* core = nullptr;
+            for (const auto& plan : interior.floors) {
+                if (plan.core.Width() > 0.0F) {
+                    if (core != nullptr) {
+                        EXPECT_NEAR(plan.core.x0, core->x0, 0.31F) << Name(p);
+                        EXPECT_NEAR(plan.core.z0, core->z0, 0.31F) << Name(p);
+                    }
+                    core = &plan.core;
+                }
+                for (std::size_t a = 0; a < plan.units.size(); ++a) {
+                    const auto& unit = plan.units[a];
+                    EXPECT_FALSE(unit.rooms.empty()) << Name(p);
+                    EXPECT_GE(unit.rect.x0, lot.x0 - kTolerance) << Name(p);
+                    EXPECT_LE(unit.rect.x1, lot.x1 + kTolerance) << Name(p);
+                    EXPECT_GE(unit.rect.z0, lot.z0 - kTolerance) << Name(p);
+                    EXPECT_LE(unit.rect.z1, lot.z1 + kTolerance) << Name(p);
+                    if (plan.core.Width() > 0.0F) {
+                        EXPECT_FALSE(Overlap(unit.rect, plan.core)) << Name(p) << " " << mechapunk::LabSpaceName(unit.kind);
+                    }
+                    for (std::size_t b = a + 1; b < plan.units.size(); ++b) {
+                        EXPECT_FALSE(Overlap(unit.rect, plan.units[b].rect))
+                            << Name(p) << " floor " << plan.floor << " " << mechapunk::LabSpaceName(unit.kind) << " and "
+                            << mechapunk::LabSpaceName(plan.units[b].kind);
+                    }
+                }
+            }
+            // A building of several floors has stairs.
+            if (interior.floors.size() > 1 && style != LabStyle::Shed) {
+                EXPECT_NE(core, nullptr) << Name(p);
+            }
+        }
+    }
+}
+
+TEST(LabWorkInterior, EachBuildingIsFurnishedForWhatItDoes) {
+    const auto count = [](LabStyle style, Ornament ornament) {
+        const auto pieces = mechapunk::GenerateBuilding(mechapunk::DefaultsOf(style));
+        return std::ranges::count(pieces, ornament, &KitPiece::ornament);
+    };
+    EXPECT_GT(count(LabStyle::OfficeTower, Ornament::Desk), 100);
+    EXPECT_GT(count(LabStyle::OfficeTower, Ornament::Toilet), 5);
+    EXPECT_GT(count(LabStyle::Skyscraper, Ornament::Desk), 100);
+    EXPECT_GT(count(LabStyle::Mall, Ornament::ShopShelf), 100);
+    EXPECT_GT(count(LabStyle::MiniMarket, Ornament::ShopShelf), 4);
+    EXPECT_GT(count(LabStyle::MiniMarket, Ornament::ShopCounter), 0);
+    EXPECT_GT(count(LabStyle::PoliceStation, Ornament::BedSingle), 1);
+    EXPECT_GT(count(LabStyle::PoliceStation, Ornament::Desk), 8);
+    EXPECT_GT(count(LabStyle::Hospital, Ornament::HospitalBed), 40);
+    EXPECT_GT(count(LabStyle::Shed, Ornament::Workbench), 4);
+    EXPECT_GT(count(LabStyle::Factory, Ornament::Machine), 10);
+    EXPECT_GT(count(LabStyle::Warehouse, Ornament::Rack), 40);
+    EXPECT_GT(count(LabStyle::Cinema, Ornament::SeatRow), 20);
+    EXPECT_GT(count(LabStyle::Theater, Ornament::SeatRow), 20);
+    const auto cinema = mechapunk::GenerateBuilding(mechapunk::DefaultsOf(LabStyle::Cinema));
+    EXPECT_GT(std::ranges::count(cinema, PieceKind::Sign, &KitPiece::kind), 0);  // The screen.
+}
+
+TEST(LabWorkInterior, FurnitureStandsInItsRoomsApart) {
+    for (const LabStyle style : kWorkStyles) {
+        const KitParams p = mechapunk::Clamped(mechapunk::DefaultsOf(style));
+        const auto interior = mechapunk::PlanInterior(p);
+        std::vector<KitPiece> pieces;
+        mechapunk::BuildInterior(p, interior, pieces);
+        std::vector<KitPiece> furniture;
+        std::ranges::copy_if(pieces, std::back_inserter(furniture), [](const KitPiece& piece) {
+            return piece.kind == PieceKind::Furniture && piece.ornament != Ornament::WallScreen;
+        });
+        ASSERT_FALSE(furniture.empty()) << Name(p);
+        for (std::size_t a = 0; a < furniture.size(); ++a) {
+            const KitPiece& one = furniture[a];
+            const LabRect box = Footprint(one);
+            const auto& plan = *std::ranges::find(interior.floors, one.floor, &mechapunk::LabFloorPlan::floor);
+            const bool housed = std::ranges::any_of(plan.units, [&](const auto& unit) {
+                return box.x0 >= unit.rect.x0 - kTolerance && box.x1 <= unit.rect.x1 + kTolerance && box.z0 >= unit.rect.z0 - kTolerance &&
+                       box.z1 <= unit.rect.z1 + kTolerance;
+            });
+            EXPECT_TRUE(housed) << Name(p) << " " << mechapunk::OrnamentName(one.ornament);
+            for (std::size_t b = a + 1; b < furniture.size(); ++b) {
+                if (furniture[b].floor == one.floor) {
+                    EXPECT_FALSE(Overlap(box, Footprint(furniture[b])))
+                        << Name(p) << " " << mechapunk::OrnamentName(one.ornament) << " and " << mechapunk::OrnamentName(furniture[b].ornament);
+                }
+            }
+        }
+    }
+}
+
+TEST(LabWorkInterior, ClosedRoomsAreWalledAndRestroomsHaveToilets) {
+    const KitParams p = mechapunk::Clamped(mechapunk::DefaultsOf(LabStyle::OfficeTower));
+    const auto interior = mechapunk::PlanInterior(p);
+    int restrooms = 0;
+    for (const auto& plan : interior.floors) {
+        for (const auto& unit : plan.units) {
+            if (unit.kind == LabSpace::Restroom) {
+                ++restrooms;
+                EXPECT_EQ(unit.enclosure, LabEnclosure::Boxed);
+                EXPECT_TRUE(std::ranges::any_of(unit.rooms, [](const auto& room) { return room.kind == mechapunk::LabRoomKind::ToiletCubicle; }));
+            }
+        }
+    }
+    EXPECT_GE(restrooms, static_cast<int>(interior.floors.size()) - 3);
+}

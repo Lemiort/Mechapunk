@@ -18,6 +18,14 @@
 // biggest homes take the corners, and the top floor favours big flats.
 // Party walls stand on the facade's bay lines, between two windows.
 //
+// Workplaces and venues (offices, mall, market, police station, hospital,
+// sheds, factory, warehouse, cinema, theater; LabInteriorWork.cpp) are
+// open-plan: on every floor a bar through the middle of the part all floors
+// share holds the core and the closed rooms the building needs (toilets,
+// meeting rooms, cells, treatment rooms, a stock room), and the rest of the
+// floor is open zones furnished by what the building does. A hall (a
+// shed, an auditorium) is one room the height of its mass.
+//
 // Lot meters, as in BuildingKit.hpp (x along the street, z from the back of
 // the lot to the street, y up), not centred.
 
@@ -38,8 +46,25 @@ enum class LabSpace : std::uint8_t {
     ThreeBed,
     SharedKitchen,  // a dorm's kitchen for its floor
     ShowerRoom,     // a dorm's showers, toilets and basins for its floor
+    // Workplaces and venues.
+    Office,         // open plan: pods of desks
+    Meeting,        // a table, chairs and a screen
+    Restroom,       // toilet cubicles and basins
+    Market,         // aisles of shelves, tills by the street
+    Stock,          // shelves of goods
+    Ward,           // hospital beds in rows
+    Treatment,      // a bed, a basin and a desk
+    Cell,           // a bunk and a toilet behind bars
+    Plant,          // machines of a machine floor
+    Workshop,       // workbenches and machines
+    Production,     // lines of machines with benches
+    Racks,          // pallet racking in aisles
+    Cinema,         // a screen and rows of seats rising from it
+    Auditorium,     // rows of seats rising from a stage
+    Stage,          // a raised stage
+    Foyer,          // a counter, benches, plants
 };
-inline constexpr int kLabSpaces = 9;
+inline constexpr int kLabSpaces = 25;
 [[nodiscard]] const char* LabSpaceName(LabSpace space);
 // The types of home a demand is given for, Studio to ThreeBed.
 [[nodiscard]] constexpr LabSpace HomeType(int index) {
@@ -93,8 +118,22 @@ struct LabWall {
     float height{};      // A cubicle's low partition this tall; 0: up to the ceiling.
 };
 
+// How a unit is walled: a home between party walls on the bay lines; an
+// open zone of an open-plan floor, walled by nothing; a closed room of a
+// workplace's bar, walled on all four sides and without windows.
+enum class LabEnclosure : std::uint8_t { Home, Open, Boxed };
+
 struct LabUnit {
     LabSpace kind{LabSpace::Studio};
+    LabEnclosure enclosure{LabEnclosure::Home};
+    // An open zone: which of its sides stand on an outside wall (1 the -x
+    // side, 2 +x, 4 -z, 8 +z).
+    std::uint8_t facade{};
+    // A hall's clear height (0: one storey).
+    float height{};
+    // The open zone before the core on a ground floor: a lobby's or a
+    // foyer's counter stands in it.
+    bool main{false};
     LabRect rect;  // Between the lines of its walls.
     std::uint32_t bays{1};
     float doorX{};          // The middle of its door.
@@ -141,6 +180,8 @@ struct LabInterior {
 // The interior of a building (its params after `Clamped`); no floors for
 // styles without one.
 [[nodiscard]] LabInterior PlanInterior(const KitParams& params);
+// The open-plan interior of a workplace or venue (LabInteriorWork.cpp).
+[[nodiscard]] LabInterior PlanWorkInterior(const KitParams& params);
 // The rooms and inner walls of a home of `kind` `width` by `depth` m, or
 // of a dorm's shower room (LabInteriorHomes.cpp); false when its rooms do not
 // fit. No room is much longer than it is wide: a deep flat gets a row of

@@ -1,0 +1,2 @@
+# The lit parts of workbench.forma: a lamp under the pegboard's top.
+workbench_accent = box(1.7, 0.03, 0.06, at=(0, 1.68, 0.16))

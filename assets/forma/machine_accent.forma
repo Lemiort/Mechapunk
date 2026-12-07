@@ -1,0 +1,3 @@
+# The lit parts of machine.forma: the panel's screen and the stack light.
+machine_accent = box(0.26, 0.2, 0.01, at=(0.68, 1.25, 1.345))
+  | add(box(0.1, 0.14, 0.1, at=(0.8, 2.2, 0.15)))

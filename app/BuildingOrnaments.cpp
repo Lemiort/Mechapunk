@@ -21,7 +21,8 @@ const char* OrnamentName(Ornament ornament) {
         "",      "sunburst", "chevron",     "relief",       "spire",          "portal", "mask",
         "vent",  "window_cross", "window_grid", "window_french", "window_shutter", "aircon",
         "sash_one", "sash_two", "sash_six", "surround", "grille", "window_unit", "box_fan", "brace", "bevel_down", "bevel_up",
-        "bed", "bed_single", "sofa", "desk", "chair", "wardrobe", "kitchen", "fridge", "table", "toilet", "shower", "washbasin", "wall_screen", "shop_shelf", "shop_counter", "bench", "plant"};
+        "bed", "bed_single", "sofa", "desk", "chair", "wardrobe", "kitchen", "fridge", "table", "toilet", "shower", "washbasin", "wall_screen", "shop_shelf", "shop_counter", "bench", "plant",
+        "workbench", "machine", "rack", "seat_row", "hospital_bed"};
     return kNames.at(static_cast<std::size_t>(ornament));
 }
 
@@ -75,7 +76,12 @@ constexpr std::array<Modelled, kOrnaments> kModelled{{{.width = 1.0F, .height = 
                                                       {.width = 1.800F, .height = 2.000F, .depth = 0.500F},
                                                       {.width = 1.860F, .height = 1.300F, .depth = 0.660F},
                                                       {.width = 1.600F, .height = 0.450F, .depth = 0.450F},
-                                                      {.width = 0.690F, .height = 1.370F, .depth = 0.640F}}};
+                                                      {.width = 0.690F, .height = 1.370F, .depth = 0.640F},
+                                                      {.width = 2.000F, .height = 1.745F, .depth = 0.800F},
+                                                      {.width = 1.900F, .height = 2.150F, .depth = 1.340F},
+                                                      {.width = 2.700F, .height = 4.000F, .depth = 1.080F},
+                                                      {.width = 3.350F, .height = 1.100F, .depth = 0.630F},
+                                                      {.width = 0.980F, .height = 1.900F, .depth = 2.200F}}};
 
 // Sash windows, their grilles and surrounds were modelled round an opening
 // 1.0 x 1.7 m.

@@ -317,6 +317,22 @@ const char* LabSpaceName(LabSpace space) {
         case LabSpace::ThreeBed: return "three bedrooms";
         case LabSpace::SharedKitchen: return "shared kitchen";
         case LabSpace::ShowerRoom: return "shower room";
+        case LabSpace::Office: return "office";
+        case LabSpace::Meeting: return "meeting room";
+        case LabSpace::Restroom: return "restroom";
+        case LabSpace::Market: return "sales floor";
+        case LabSpace::Stock: return "stock room";
+        case LabSpace::Ward: return "ward";
+        case LabSpace::Treatment: return "treatment room";
+        case LabSpace::Cell: return "cell";
+        case LabSpace::Plant: return "plant room";
+        case LabSpace::Workshop: return "workshop";
+        case LabSpace::Production: return "production hall";
+        case LabSpace::Racks: return "racking";
+        case LabSpace::Cinema: return "cinema hall";
+        case LabSpace::Auditorium: return "auditorium";
+        case LabSpace::Stage: return "stage";
+        case LabSpace::Foyer: return "foyer";
     }
     return "?";
 }
@@ -361,6 +377,12 @@ LabFrame FrameOf(const LabUnit& unit) {
 
 bool HasInterior(LabStyle style) {
     using enum LabStyle;
+    // The megatowers of homes (point tower, tower cluster) have none yet.
+    return style != PointTower && style != TwinTowers;
+}
+
+static bool IsHomeStyle(LabStyle style) {
+    using enum LabStyle;
     return style == Dorm || style == Slab || style == Setback || style == Terraced || style == Gallery;
 }
 
@@ -368,6 +390,9 @@ LabInterior PlanInterior(const KitParams& p) {
     LabInterior interior;
     if (!HasInterior(p.style)) {
         return interior;
+    }
+    if (!IsHomeStyle(p.style)) {
+        return PlanWorkInterior(p);
     }
     const std::vector<Mass> masses = MassingOf(p);
     std::uint32_t top = 0;

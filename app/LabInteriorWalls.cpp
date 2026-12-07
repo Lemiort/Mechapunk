@@ -35,6 +35,19 @@ public:
         y1_ = static_cast<float>(plan.floor + 1U) * p_.floorHeight;
         for (const LabUnit& unit : plan.units) {
             Finish(unit.rect);
+            if (unit.enclosure == LabEnclosure::Open) {
+                // A hall's walls between its rooms (screens) go up to its roof.
+                const LabFrame frame = FrameOf(unit);
+                for (const LabWall& wall : unit.walls) {
+                    const LabRect box = frame.World(wall.local);
+                    Add({box.x0, y0_, box.z0}, {box.x1, wall.height > 0.0F ? y0_ + wall.height : y1_, box.z1}, PieceKind::Partition);
+                }
+                continue;
+            }
+            if (unit.enclosure == LabEnclosure::Boxed) {
+                Boxed(plan, unit);
+                continue;
+            }
             // A party wall on the unit's east bay line.
             if (unit.rect.x1 < plan.inside.x1 - 0.01F) {
                 AlongZ(unit.rect.x1, unit.rect.z0, unit.rect.z1, kPartyWall);
@@ -47,6 +60,9 @@ public:
             }
         }
         const LabRect& core = plan.core;
+        if (core.Width() < 1.0F) {
+            return;  // A floor without stairs: a hall, a one-storey shop.
+        }
         Finish(core);
         AlongZ(core.x0, core.z0, core.z1, kPartyWall);
         AlongZ(core.x1, core.z0, core.z1, kPartyWall);
@@ -74,6 +90,43 @@ public:
     }
 
 private:
+    // A closed room of a workplace's bar: walls on its long faces (a door
+    // in the one it opens on; a cell's is bars) and on its ends, where no
+    // neighbour or the core already stands.
+    void Boxed(const LabFloorPlan& plan, const LabUnit& unit) {
+        const LabRect& r = unit.rect;
+        const std::pair door{unit.doorX - (kDoorWidth * 0.5F), unit.doorX + (kDoorWidth * 0.5F)};
+        const float doorZ = unit.doorOnPlusZ ? r.z1 : r.z0;
+        const float otherZ = unit.doorOnPlusZ ? r.z0 : r.z1;
+        AlongX(otherZ, r.x0, r.x1, kPartition, {});
+        if (unit.kind == LabSpace::Cell) {
+            // Bars from wall to wall, a rail along the top.
+            for (float x = r.x0 + 0.12F; x < r.x1 - 0.06F; x += 0.15F) {
+                Add({x - 0.02F, y0_, doorZ - 0.02F}, {x + 0.02F, y0_ + kDoorTop, doorZ + 0.02F}, PieceKind::Frame);
+            }
+            Add({r.x0, y0_ + kDoorTop, doorZ - (kPartition * 0.5F)}, {r.x1, y1_, doorZ + (kPartition * 0.5F)}, PieceKind::Partition);
+        } else {
+            AlongX(doorZ, r.x0, r.x1, kPartition, {door});
+        }
+        const auto standing = [&](float x) {
+            return std::abs(x - plan.core.x0) < 0.01F || std::abs(x - plan.core.x1) < 0.01F ||
+                   std::ranges::any_of(plan.units, [&](const LabUnit& other) {
+                       return &other != &unit && other.enclosure == LabEnclosure::Boxed && std::abs(other.rect.x1 - x) < 0.01F;
+                   });
+        };
+        if (!standing(r.x0)) {
+            AlongZ(r.x0, r.z0, r.z1, kPartition);
+        }
+        if (std::abs(r.x1 - plan.core.x0) > 0.01F) {
+            AlongZ(r.x1, r.z0, r.z1, kPartition);
+        }
+        const LabFrame frame = FrameOf(unit);
+        for (const LabWall& wall : unit.walls) {
+            const LabRect box = frame.World(wall.local);
+            Add({box.x0, y0_, box.z0}, {box.x1, wall.height > 0.0F ? y0_ + wall.height : y1_, box.z1}, PieceKind::Partition);
+        }
+    }
+
     void Add(vec3 a, vec3 b, PieceKind kind) {
         if (b.x - a.x > 1e-3F && b.y - a.y > 1e-3F && b.z - a.z > 1e-3F) {
             pieces_.push_back({.minimum = a, .maximum = b, .kind = kind, .floor = floor_});

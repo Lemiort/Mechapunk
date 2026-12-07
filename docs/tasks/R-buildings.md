@@ -299,3 +299,18 @@ Rooms have a most width as well as a least: extra width becomes more rooms
 and dressing rooms or studies; a home that grew past its least takes the
 biggest type it fits. Tall furniture keeps 0.9 m off the windows. A dorm's
 shower room has toilet and shower cubicles (2 m partitions).
+
+Workplaces and venues (the user, 2026-12-07): every lab style but the
+towers of homes (point tower, tower cluster) has an interior now
+(`LabInteriorWork.cpp`). Open plan: the core where every floor with rooms
+overlaps, beside it a bar of closed rooms (restrooms with cubicles,
+meeting rooms, cells behind bars, treatment rooms, stock rooms) as many as
+leave 3 m of open floor round them, and the rest of the floor open zones
+furnished by the style (offices: desk pods; mall and mini-market: shelf
+gondolas, tills by the street; police: desks, cells; hospital: wards;
+the ground floor along the street a lobby, its counter before the core).
+Machine floors of megatowers hold plant. Halls are one room: workshop,
+production hall, racking, a multiplex cut into screens of about 20 m, a
+theater's stage and its auditorium; seats rise row by row in blocks of
+18 with aisles. New Forma meshes: workbench, machine, rack, seat row,
+hospital bed. Seen only in Forma renders, not in the lab.

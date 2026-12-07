@@ -259,19 +259,20 @@ bool Flat(int bedrooms, float w, float d, LabUnit& unit) {
 }
 
 // Toilet cubicles 1.35 m deep along u = 0 from past the door, shower
-// cubicles 1.05 m deep along the far wall; the washroom between.
-bool ShowerRoom(float w, float d, LabUnit& unit) {
+// cubicles 1.05 m deep along the far wall (a restroom has none); the
+// washroom between.
+bool ShowerRoom(float w, float d, LabUnit& unit, bool withShowers) {
     constexpr float kToiletDeep = 1.35F;
     constexpr float kToiletWide = 0.95F;
     constexpr float kShowerDeep = 1.05F;
     constexpr float kShowerWide = 1.1F;
     constexpr float kLow = 2.0F;
     constexpr float kThin = 0.03F;
-    const float showerV = d - kShowerDeep;
+    const float showerV = withShowers ? d - kShowerDeep : d;
     const float first = 1.3F;
     const int toilets = std::max(0, static_cast<int>((showerV - 0.9F - first) / kToiletWide));
-    const int showers = static_cast<int>(w / kShowerWide);
-    if (w < kToiletDeep + 1.4F || toilets == 0 || showers == 0) {
+    const int showers = withShowers ? static_cast<int>(w / kShowerWide) : 0;
+    if (w < kToiletDeep + 1.4F || toilets == 0 || (withShowers && showers == 0)) {
         return false;
     }
     const float last = first + (static_cast<float>(toilets) * kToiletWide);
@@ -288,7 +289,7 @@ bool ShowerRoom(float w, float d, LabUnit& unit) {
         unit.walls.push_back({{kToiletDeep - kThin, kToiletDeep + kThin, v1 - 0.15F, v1}, false, kLow});
     }
     unit.walls.push_back({{0.0F, kToiletDeep, last - kThin, last + kThin}, false, kLow});
-    const float wide = w / static_cast<float>(showers);
+    const float wide = w / static_cast<float>(std::max(1, showers));
     for (int index = 0; index < showers; ++index) {
         const float u0 = static_cast<float>(index) * wide;
         unit.rooms.push_back({LabRoomKind::ShowerCubicle, {u0, u0 + wide, showerV, d}});
@@ -310,7 +311,8 @@ bool LayOutHome(LabSpace kind, float width, float depth, LabUnit& unit) {
         case LabSpace::OneBed: fits = Flat(1, width, depth, unit); break;
         case LabSpace::TwoBed: fits = Flat(2, width, depth, unit); break;
         case LabSpace::ThreeBed: fits = Flat(3, width, depth, unit); break;
-        case LabSpace::ShowerRoom: fits = ShowerRoom(width, depth, unit); break;
+        case LabSpace::ShowerRoom: fits = ShowerRoom(width, depth, unit, true); break;
+        case LabSpace::Restroom: fits = ShowerRoom(width, depth, unit, false); break;
         default: break;
     }
     if (!fits) {

@@ -77,9 +77,11 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | building-ornaments | 12k | `BuildingKit.hpp`, `BuildingKitInternal.hpp`, `BuildingOrnaments.cpp` (meshes: `assets/forma/*.forma`) |
 | building-windows | 10k | `BuildingKit.hpp`, `BuildingKitInternal.hpp`, `BuildingWindows.cpp` |
 | building-lab | 10k | `BuildingKit.hpp`, `BuildingLab.cpp`, `GameRenderer.hpp`, `OrbitCamera.hpp`, `LabLines.hpp`, `LabPanels.hpp` |
-| lab-interior | 12k | `BuildingKit.hpp`, `LabInterior.hpp`, `LabInteriorPlan.cpp`, `LabInteriorWalls.cpp`, `LabInteriorTests.cpp` |
-| lab-homes | 8k | `LabInterior.hpp`, `BuildingKit.hpp`, `LabInteriorHomes.cpp` |
-| lab-rooms | 9k | `BuildingKit.hpp`, `LabInterior.hpp`, `LabInteriorRooms.cpp` (meshes: `assets/forma/*.forma`) |
+| lab-interior | 20k | `BuildingKit.hpp`, `LabInterior.hpp`, `LabInteriorPlan.cpp`, `LabInteriorWalls.cpp`, `LabInteriorTests.cpp` |
+| lab-homes | 10k | `LabInterior.hpp`, `BuildingKit.hpp`, `LabInteriorHomes.cpp` |
+| lab-rooms | 11k | `BuildingKit.hpp`, `LabInterior.hpp`, `LabFurnish.hpp`, `LabInteriorRooms.cpp` (meshes: `assets/forma/*.forma`) |
+| lab-work | 14k | `BuildingKit.hpp`, `LabInterior.hpp`, `LabInteriorWork.cpp`, `LabWorkInteriorTests.cpp` |
+| lab-work-rooms | 11k | `BuildingKit.hpp`, `LabInterior.hpp`, `LabFurnish.hpp`, `LabInteriorWorkRooms.cpp` (meshes: `assets/forma/*.forma`) |
 | lab-lines | 4k | `LabLines.hpp`, `LabLines.cpp` |
 | lab-panels | 9k | `BuildingKit.hpp`, `LabPanels.hpp`, `LabPanels.cpp` |
 | floor-shell | 13k | `Interior.hpp`, `InteriorKit.hpp`, `Plates.hpp`, `BuildingForm.hpp`, `InteriorShell.cpp`, `Interior.cpp`, `LayoutStyleTests.cpp` |
@@ -191,10 +193,13 @@ anonymous namespace. `docs/MODULES.md` says which files to open for a task.
 | `BuildingFeatures.cpp` | Roof gear, signs, canopies, porticos, helipads; neon roof lines, blade signs, billboards, dishes and antennas (`CityMarks`); the docks, sawtooth roofs and chimneys of the industrial styles |
 | `BuildingStyles.cpp` | The lab's 18 styles (`RulesOf`: lot sizes, floors, facade), their defaults, and `MassingOf`: what each architect puts on the lot (block, tower on a podium, wings, lobby, hall), and the art deco ziggurat steps at the top of each block; megatowers (`MegaTower`): one mass of bodies welded round a machine core, sharing one rhythm of tiers and louvred waists, each body's height set by where it stands and the tower's shape (`Ranks`: level, pyramid, ramp, spiral) |
 | `BuildingLab.cpp` | `mechapunk-buildings`: one building of the kit on its lot, the tile grid and the street, every parameter in the UI, day/night, cutaway at any floor, a wireframe and block gizmos (hover a block to name it) |
-| `LabInterior.hpp` | Interiors of the lab's homes: `PlanInterior` (the core through every floor, the corridor, a dorm's shared kitchens and shower rooms, shops and lobby, then homes cut on the facade's bays against the demand for each type) and `BuildInterior` (their pieces) |
+| `LabInterior.hpp` | Interiors of the lab's buildings: `PlanInterior` (homes: the core through every floor, the corridor, a dorm's shared kitchens and shower rooms, shops and lobby, then homes cut on the facade's bays against the demand for each type; workplaces and venues: `PlanWorkInterior`) and `BuildInterior` (their pieces) |
 | `LabInteriorPlan.cpp` | The architect: core, corridor and shared rooms first, then each strip of bays a bounded knapsack of the home types still wanted; bays left make homes bigger, big homes on the corners |
 | `LabInteriorHomes.cpp` | The rooms of each home type (studio, one to three bedrooms) and of a dorm's shower room (toilet and shower cubicles), each room with a least and a most width, so wide homes get more rooms and deep ones rows of dining, dressing rooms and studies, never long thin rooms |
 | `LabInteriorRooms.cpp` | The furniture, room by room in each unit's frame (bathroom, kitchen, living room, bedroom, dorm room, shared kitchen, shower room, shop, lobby), placed only where it fits; the furniture is Forma meshes with lit `_accent` parts |
+| `LabFurnish.hpp` | The furniture placer shared by homes and workplaces: a unit's frame, pieces only where they fit, ways along open zones' inner sides, nothing tall against a window |
+| `LabInteriorWork.cpp` | The architect of workplaces and venues (offices, mall, mini-market, police station, hospital, shed, factory, warehouse, cinema, theater): the core where all floors overlap, a bar of closed rooms beside it (restrooms, meeting rooms, cells, treatment rooms, stock rooms), the rest open zones by what the building does; halls as one room (a multiplex cut into screens, a theater's stage and auditorium), machine floors as plant |
+| `LabInteriorWorkRooms.cpp` | Workplaces' and venues' furniture on grids: desk pods, meeting tables, shelf gondolas and tills, wards, cells, workbenches and machines, racking with cross aisles, seat rows rising from a screen or stage with aisles |
 | `scripts/export_forma.py` | Exports `assets/forma/*.forma` to `assets/models/deco/*.obj` with flat normals and box-projected UVs (without UVs the engine's tangents are zero and meshes render black) |
 | `LabInteriorWalls.cpp` | Floor finishes, corridor walls with doors, party walls, the core's dog-leg stair and lift shafts |
 | `LabPanels.hpp` / `LabPanels.cpp` | The lab's parameter panels: massing, interiors (demand per home type, dorm residents per shower and kitchen), storey, facade, roof |

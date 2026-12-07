@@ -258,8 +258,14 @@ enum class Ornament : std::uint8_t {
     ShopCounter,    // a shop counter with a till
     Bench,          // a lobby bench
     Plant,          // a potted plant
+    // Furniture of workplaces and venues.
+    Workbench,      // a workbench under a pegboard of tools
+    Machine,        // a machining centre with a stack light
+    Rack,           // a bay of pallet racking, 4 m high
+    SeatRow,        // six cinema or theatre seats
+    HospitalBed,    // a hospital bed with a drip stand and a monitor
 };
-inline constexpr int kOrnaments = 40;
+inline constexpr int kOrnaments = 45;
 // The mesh's file name without the extension ("" for None).
 [[nodiscard]] const char* OrnamentName(Ornament ornament);
 // The size a mesh was modelled at (m): width along x, height, depth along

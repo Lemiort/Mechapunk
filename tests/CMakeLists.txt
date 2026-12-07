@@ -70,6 +70,7 @@ add_executable(
     LayoutStyleTests.cpp
     BuildingKitTests.cpp
     LabInteriorTests.cpp
+    LabWorkInteriorTests.cpp
     MassingTests.cpp
     OrganizationListsTests.cpp
     ProjectListsTests.cpp

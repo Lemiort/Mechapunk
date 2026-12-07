@@ -1,0 +1,2 @@
+# The lit parts of hospital_bed.forma: the monitor's screen.
+hospital_bed_accent = box(0.25, 0.17, 0.01, at=(0.32, 1.45, 0.155))

@@ -1,0 +1,3 @@
+# The lit parts of seat_row.forma: step lights at the row's ends.
+seat_row_accent = box(0.04, 0.05, 0.3, at=(-1.65, 0.08, 0.6))
+  | add(box(0.04, 0.05, 0.3, at=(1.65, 0.08, 0.6)))
