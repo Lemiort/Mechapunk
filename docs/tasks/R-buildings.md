@@ -300,8 +300,8 @@ and dressing rooms or studies; a home that grew past its least takes the
 biggest type it fits. Tall furniture keeps 0.9 m off the windows. A dorm's
 shower room has toilet and shower cubicles (2 m partitions).
 
-Workplaces and venues (the user, 2026-12-07): every lab style but the
-towers of homes (point tower, tower cluster) has an interior now
+Workplaces and venues (the user, 2026-12-07): every lab style has an
+interior now
 (`LabInteriorWork.cpp`). Open plan: the core where every floor with rooms
 overlaps, beside it a bar of closed rooms (restrooms with cubicles,
 meeting rooms, cells behind bars, treatment rooms, stock rooms) as many as
@@ -314,3 +314,18 @@ production hall, racking, a multiplex cut into screens of about 20 m, a
 theater's stage and its auditorium; seats rise row by row in blocks of
 18 with aisles. New Forma meshes: workbench, machine, rack, seat row,
 hospital bed. Seen only in Forma renders, not in the lab.
+
+Towers of homes (point tower, tower cluster; the user, 2026-12-07): the
+podium is open plan (a market on the street, a foyer, offices above with
+restrooms and a meeting room), machine floors plant. Above, each floor
+tries three layouts and keeps the one with the most homes: a ring (a
+corridor before the core and one behind, linked beside it), or one
+corridor before or behind the core, as far as the floor runs. From the
+corridor out to the windows, runs of the same depth go to the homes'
+architect (`CutHomes`, demand shared up the tower, big flats on the top
+floor). A run with no window at its far end, or too shallow for a studio,
+becomes tenants' store rooms of about 6 m; tiles no corridor reaches, shut
+risers. Known soft spots: on the spiral's L-shaped floors a wing out past
+the corridor's end is left as a riser, and homes there run up to about
+22 m deep (inner rows of rooms without windows). A core before its
+corridor is drawn turned round. Seen only in Forma renders.

@@ -223,9 +223,7 @@ TEST(LabInterior, ADormHasSharedRoomsForItsResidents) {
     EXPECT_GT(Of(crowded, LabSpace::ShowerRoom), Of(Count(dorm), LabSpace::ShowerRoom));
 }
 
-TEST(LabInterior, TowersOfHomesHaveNoInteriorsYet) {
-    EXPECT_TRUE(mechapunk::PlanInterior(mechapunk::Clamped(mechapunk::DefaultsOf(LabStyle::PointTower))).floors.empty());
-    EXPECT_FALSE(mechapunk::PlanInterior(mechapunk::Clamped(mechapunk::DefaultsOf(LabStyle::Skyscraper))).floors.empty());
+TEST(LabInterior, InteriorsCanBeTurnedOff) {
     KitParams params = mechapunk::DefaultsOf(LabStyle::Slab);
     const auto with = mechapunk::GenerateBuilding(params);
     params.interiors = false;

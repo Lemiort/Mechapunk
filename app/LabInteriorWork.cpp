@@ -55,6 +55,9 @@ Program ProgramOf(LabStyle style) {
                     {S::Restroom, S::Treatment, S::Treatment}};
         case LabStyle::Cinema:
         case LabStyle::Theater: return {S::Foyer, S::Foyer, S::Foyer, {S::Restroom}, {S::Restroom}};
+        case LabStyle::PointTower:
+        case LabStyle::TwinTowers:  // The podium under a tower of homes.
+            return {S::Market, S::Foyer, S::Office, {S::Restroom}, {S::Restroom, S::Meeting}};
         default:  // The offices of sheds, warehouses and factories.
             return {S::Office, S::Office, S::Office, {S::Restroom}, {S::Restroom, S::Meeting}};
     }
@@ -123,9 +126,15 @@ Rect LargestRect(int width, int depth, Keep keep) {
 class WorkArchitect {
 public:
     WorkArchitect(const KitParams& p, LabInterior& interior)
-        : p_(p), interior_(interior), masses_(MassingOf(p)), program_(ProgramOf(p.style)) {
+        : p_(p), interior_(interior), masses_(MassingOf(p)), program_(ProgramOf(p.style)),
+          homes_(p.style == LabStyle::PointTower || p.style == LabStyle::TwinTowers) {
         for (const Mass& mass : masses_) {
             top_ = std::max(top_, mass.endFloor);
+        }
+        // A tower of homes stands on a podium, the first mass.
+        podium_ = homes_ && !masses_.empty() ? masses_.front().endFloor : 0U;
+        for (int type = 0; type < 4; ++type) {
+            remaining_.at(static_cast<std::size_t>(type)) = p.demand.at(static_cast<std::size_t>(type));
         }
     }
 
@@ -154,6 +163,9 @@ public:
         Rect core{0, 0, 0, 0};
         if (floors.size() > 1) {
             core = PlaceCore(shared);
+        }
+        for (const std::uint32_t floor : floors) {
+            lastHomes_ = homes_ && floor >= podium_ ? floor : lastHomes_;
         }
         for (const std::uint32_t floor : floors) {
             Floor(floor, core);
@@ -226,6 +238,12 @@ private:
                         masses_[static_cast<std::size_t>(index)].facade == FacadeKit::Louvres;
             }
         }
+        if (homes_ && floor >= podium_ && !plant && core.x1 > core.x0) {
+            plan.core = Inside(core, room);
+            HomeFloor(core, room, plan);
+            interior_.floors.push_back(plan);
+            return;
+        }
         std::vector<Rect> bar;
         if (core.x1 > core.x0) {
             plan.core = Inside(core, room);
@@ -250,6 +268,192 @@ private:
             plan.units.push_back(unit);
         }
         interior_.floors.push_back(plan);
+    }
+
+    // A floor of a tower of homes, the best of three layouts. A ring, where
+    // the floor runs past the core on both sides: a corridor in front of the core and one behind
+    // it, linked beside it, homes from each out to the windows, tenants'
+    // homes beside the core too. Elsewhere one corridor past the core
+    // (in front, or behind where that runs longer), homes on both sides.
+    // Homes are cut on runs of the same depth by the homes' architect;
+    // tiles no corridor reaches are shut store rooms.
+    template <typename Room>
+    void HomeFloor(const Rect& core, Room room, LabFloorPlan& plan) {
+        // Tries each layout; keeps the one with the most homes, then the
+        // most room in them.
+        LabFloorPlan best;
+        std::array<int, 4> bestLeft{};
+        float bestScore = -1.0F;
+        for (const Layout layout : {Layout::Ring, Layout::Front, Layout::Back}) {
+            LabFloorPlan trial = plan;
+            std::array<int, 4> left = remaining_;
+            if (!HomeLayout(core, room, trial, layout, left)) {
+                continue;
+            }
+            float score = 0.0F;
+            for (const LabUnit& unit : trial.units) {
+                const float area = unit.rect.Width() * unit.rect.Depth();
+                score += IsHome(unit.kind) ? 1000.0F + area : -0.25F * area;
+            }
+            if (score > bestScore) {
+                bestScore = score;
+                best = trial;
+                bestLeft = left;
+            }
+        }
+        if (bestScore > -1.0F) {
+            plan = best;
+            remaining_ = bestLeft;
+        }
+    }
+
+    enum class Layout : std::uint8_t { Ring, Front, Back };
+
+    template <typename Room>
+    bool HomeLayout(const Rect& core, Room room, LabFloorPlan& plan, Layout layout, std::array<int, 4>& remaining) {
+        constexpr int kCorridor = 2;
+        const auto band = [&](int z0) {
+            const auto open = [&](int x) {
+                for (int z = z0; z < z0 + kCorridor; ++z) {
+                    if (!room(x, z)) {
+                        return false;
+                    }
+                }
+                return true;
+            };
+            for (int x = core.x0; x < core.x1; ++x) {
+                if (!open(x)) {
+                    return std::pair{0, 0};
+                }
+            }
+            int x0 = core.x0;
+            int x1 = core.x1;
+            while (x0 > 0 && open(x0 - 1)) {
+                --x0;
+            }
+            while (x1 < p_.lotWidth && open(x1)) {
+                ++x1;
+            }
+            return std::pair{x0, x1};
+        };
+        std::vector<char> used(static_cast<std::size_t>(p_.lotWidth * p_.lotDepth), 0);
+        const auto take = [&](const Rect& r) {
+            for (int z = r.z0; z < r.z1; ++z) {
+                for (int x = r.x0; x < r.x1; ++x) {
+                    used[Cell(x, z)] = 1;
+                }
+            }
+        };
+        // Homes from a corridor at cz0 outward (dir -1: toward -z).
+        const auto strips = [&](int cz0, int rx0, int rx1, int dir) {
+            const int start = dir < 0 ? cz0 - 1 : cz0 + kCorridor;
+            const auto depth = [&](int x) {
+                int n = 0;
+                while (room(x, start + (dir * n)) && used[Cell(x, start + (dir * n))] == 0) {
+                    ++n;
+                }
+                return n;
+            };
+            for (int x = rx0; x < rx1;) {
+                const int n = depth(x);
+                int x1 = x + 1;
+                while (x1 < rx1 && depth(x1) == n) {
+                    ++x1;
+                }
+                if (n > 0) {
+                    const Rect strip = dir < 0 ? Rect{x, x1, start + 1 - n, start + 1} : Rect{x, x1, start, start + n};
+                    take(strip);
+                    const std::uint8_t facade = FacadeOf(strip, room);
+                    const LabRect rect = Inset(strip, facade);
+                    // Homes need windows at the far end, away from the corridor.
+                    const bool windows = (facade & (dir < 0 ? 4U : 8U)) != 0;
+                    if (!windows || !CutHomes(p_, plan, rect, dir < 0, plan.floor == lastHomes_, remaining)) {
+                        Lockers(rect, dir < 0, plan);
+                    }
+                }
+                x = x1;
+            }
+        };
+        take(core);
+        const auto front = band(core.z1);
+        const auto back = band(core.z0 - kCorridor);
+        const auto length = [](std::pair<int, int> run) { return run.second - run.first; };
+        const int width = core.x1 - core.x0;
+        const bool ring = layout == Layout::Ring;
+        if (ring && (length(front) < width + 8 || length(back) < width + 8 || core.x0 - 2 < front.first ||
+                     core.x1 + 2 > front.second || core.x0 - 2 < back.first || core.x1 + 2 > back.second)) {
+            return false;
+        }
+        const bool before = layout != Layout::Back;
+        const auto [rx0, rx1] = before ? front : back;
+        if (rx1 <= rx0) {
+            return false;
+        }
+        const int cz0 = before ? core.z1 : core.z0 - kCorridor;
+        const Rect corridor{rx0, rx1, cz0, cz0 + kCorridor};
+        take(corridor);
+        const LabRect inside = Inside(corridor, room);
+        plan.corridor = true;
+        plan.corridorZ0 = static_cast<float>(cz0);
+        plan.corridorZ1 = static_cast<float>(cz0 + kCorridor);
+        plan.corridorX0 = inside.x0;
+        plan.corridorX1 = inside.x1;
+        if (ring) {
+            const Rect behind{back.first, back.second, core.z0 - kCorridor, core.z0};
+            take(behind);
+            plan.halls.push_back(Inside(behind, room));
+            for (const Rect& link : {Rect{core.x0 - 2, core.x0, core.z0, core.z1}, Rect{core.x1, core.x1 + 2, core.z0, core.z1}}) {
+                take(link);
+                plan.halls.push_back(Inset(link, 0U));
+            }
+            strips(cz0, rx0, rx1, 1);
+            strips(behind.z0, behind.x0, behind.x1, -1);
+            // Beside the links, between the corridors: homes off the front one.
+            strips(cz0, rx0, rx1, -1);
+        } else {
+            strips(cz0, rx0, rx1, -1);
+            strips(cz0, rx0, rx1, 1);
+        }
+        // Whatever no corridor reaches: shut rooms.
+        for (const Rect& rest : RectsWhere(p_.lotWidth, p_.lotDepth, [&](int x, int z) { return room(x, z) && used[Cell(x, z)] == 0; })) {
+            if (rest.x1 - rest.x0 >= 2 && rest.z1 - rest.z0 >= 2) {
+                Store(Inset(rest, FacadeOf(rest, room)), plan, false);
+            }
+        }
+        return true;
+    }
+
+    // Tenants' store rooms off a corridor, about 6 m wide each.
+    static void Lockers(const LabRect& rect, bool doorOnPlusZ, LabFloorPlan& plan) {
+        const int count = std::max(1, static_cast<int>(std::lround(rect.Width() / 6.0F)));
+        const float wide = rect.Width() / static_cast<float>(count);
+        for (int i = 0; i < count; ++i) {
+            LabRect part = rect;
+            part.x0 = rect.x0 + (wide * static_cast<float>(i));
+            part.x1 = part.x0 + wide;
+            const std::size_t before = plan.units.size();
+            Store(part, plan, rect.Depth() >= 1.5F);
+            if (plan.units.size() > before) {
+                plan.units.back().doorOnPlusZ = doorOnPlusZ;
+            }
+        }
+    }
+
+    // A store room: walled round; a tenants' one has a door onto the
+    // corridor on its +z side, a shut one (a riser) none.
+    static void Store(const LabRect& rect, LabFloorPlan& plan, bool door) {
+        if (rect.Width() < 1.0F || rect.Depth() < 1.0F) {
+            return;
+        }
+        LabUnit unit;
+        unit.kind = LabSpace::Stock;
+        unit.enclosure = LabEnclosure::Boxed;
+        unit.rect = rect;
+        unit.doorX = door ? (rect.x0 + rect.x1) * 0.5F : rect.x0 - 1.0F;
+        unit.doorOnPlusZ = true;
+        unit.windowsOnPlusZ = true;
+        unit.rooms = {{LabRoomKind::Whole, {0.0F, rect.Width(), 0.0F, rect.Depth()}}};
+        plan.units.push_back(unit);
     }
 
     // The closed rooms of a floor beside the core, east and west in turn,
@@ -432,7 +636,11 @@ private:
     LabInterior& interior_;
     std::vector<Mass> masses_;
     Program program_;
+    bool homes_;
     std::uint32_t top_{};
+    std::uint32_t podium_{};
+    std::uint32_t lastHomes_{};
+    std::array<int, 4> remaining_{};
 };
 
 }  // namespace

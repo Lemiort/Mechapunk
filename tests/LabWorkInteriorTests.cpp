@@ -7,6 +7,7 @@
 #include <gtest/gtest.h>
 
 #include <algorithm>
+#include <cmath>
 #include <cstdint>
 #include <iterator>
 #include <string>
@@ -30,7 +31,8 @@ constexpr float kTolerance = 0.01F;
 
 constexpr std::array kWorkStyles{LabStyle::OfficeTower, LabStyle::Skyscraper, LabStyle::Shed,     LabStyle::Mall,
                                  LabStyle::MiniMarket,  LabStyle::Cinema,     LabStyle::Theater,  LabStyle::PoliceStation,
-                                 LabStyle::Hospital,    LabStyle::Warehouse,  LabStyle::Factory};
+                                 LabStyle::Hospital,    LabStyle::Warehouse,  LabStyle::Factory,  LabStyle::PointTower,
+                                 LabStyle::TwinTowers};
 
 bool Overlap(const LabRect& a, const LabRect& b) {
     return a.x0 < b.x1 - kTolerance && b.x0 < a.x1 - kTolerance && a.z0 < b.z1 - kTolerance && b.z0 < a.z1 - kTolerance;
@@ -150,6 +152,52 @@ TEST(LabWorkInterior, FurnitureStandsInItsRoomsApart) {
                         << Name(p) << " " << mechapunk::OrnamentName(one.ornament) << " and " << mechapunk::OrnamentName(furniture[b].ornament);
                 }
             }
+        }
+    }
+}
+
+TEST(LabWorkInterior, TowersOfHomesHaveHomesOffTheirCorridors) {
+    for (const LabStyle style : {LabStyle::PointTower, LabStyle::TwinTowers}) {
+        for (const auto shape : {mechapunk::TowerShape::Level, mechapunk::TowerShape::Pyramid, mechapunk::TowerShape::Ramp,
+                                 mechapunk::TowerShape::Spiral}) {
+            KitParams p = mechapunk::DefaultsOf(style);
+            p.towerShape = shape;
+            p.demand = {200, 200, 100, 50};
+            p = mechapunk::Clamped(p);
+            const auto interior = mechapunk::PlanInterior(p);
+            int homes = 0;
+            float area = 0.0F;
+            float stores = 0.0F;
+            for (const auto& plan : interior.floors) {
+                for (const auto& unit : plan.units) {
+                    if (unit.kind == LabSpace::Stock && unit.enclosure == LabEnclosure::Boxed) {
+                        stores += unit.rect.Width() * unit.rect.Depth();
+                    }
+                    if (!mechapunk::IsHome(unit.kind)) {
+                        continue;
+                    }
+                    ++homes;
+                    area += unit.rect.Width() * unit.rect.Depth();
+                    // Its door opens on the corridor.
+                    ASSERT_TRUE(plan.corridor) << Name(p);
+                    const float door = unit.doorOnPlusZ ? unit.rect.z1 : unit.rect.z0;
+                    std::vector<LabRect> corridors{{plan.corridorX0, plan.corridorX1, plan.corridorZ0, plan.corridorZ1}};
+                    corridors.insert(corridors.end(), plan.halls.begin(), plan.halls.end());
+                    const bool reached = std::ranges::any_of(corridors, [&](const LabRect& c) {
+                        return std::abs(door - (unit.doorOnPlusZ ? c.z0 : c.z1)) < kTolerance && unit.doorX >= c.x0 - kTolerance &&
+                               unit.doorX <= c.x1 + kTolerance;
+                    });
+                    EXPECT_TRUE(reached) << Name(p);
+                    // Not much deeper than a home with inner rooms needs.
+                    EXPECT_LT(unit.rect.Depth(), 24.0F) << Name(p) << " shape " << static_cast<int>(shape) << " floor " << plan.floor;
+                    EXPECT_LT(unit.rect.Width(), 20.0F) << Name(p) << " shape " << static_cast<int>(shape) << " floor " << plan.floor;
+                }
+            }
+            EXPECT_GT(homes, 40) << Name(p) << " shape " << static_cast<int>(shape);
+            // Store rooms only where no corridor reaches or no window is: a
+            // small share on a full floor, more on the L-shaped ones.
+            const bool full = shape == mechapunk::TowerShape::Level || shape == mechapunk::TowerShape::Pyramid;
+            EXPECT_LT(stores, area * (full ? 0.15F : 0.45F)) << Name(p) << " shape " << static_cast<int>(shape) << " stores " << stores << " homes " << area;
         }
     }
 }

@@ -375,15 +375,34 @@ LabFrame FrameOf(const LabUnit& unit) {
     return frame;
 }
 
-bool HasInterior(LabStyle style) {
-    using enum LabStyle;
-    // The megatowers of homes (point tower, tower cluster) have none yet.
-    return style != PointTower && style != TwinTowers;
+bool HasInterior(LabStyle /*style*/) {
+    return true;  // Every style has rooms now: homes, workplaces, venues, towers.
 }
 
 static bool IsHomeStyle(LabStyle style) {
     using enum LabStyle;
     return style == Dorm || style == Slab || style == Setback || style == Terraced || style == Gallery;
+}
+
+bool CutHomes(const KitParams& params, LabFloorPlan& plan, const LabRect& strip, bool doorOnPlusZ, bool top,
+              std::array<int, 4>& remaining) {
+    LabUnit probe;
+    if (!LayOutHome(LabSpace::Studio, strip.Width(), strip.Depth(), probe)) {
+        return false;
+    }
+    LabFloorPlan scratch;
+    scratch.floor = plan.floor;
+    scratch.core = plan.core;
+    scratch.inside = strip;
+    const int bays = std::max(1, static_cast<int>(std::lround(strip.Width() / std::max(params.bayWidth, 1.0F))));
+    for (int line = 0; line <= bays; ++line) {
+        scratch.bayLines.push_back(strip.x0 + (strip.Width() * static_cast<float>(line) / static_cast<float>(bays)));
+    }
+    Architect architect(params, scratch, strip.Width() / static_cast<float>(bays), top);
+    const Strip run{0, bays, strip.z0, strip.z1, doorOnPlusZ, !doorOnPlusZ};
+    architect.Place(run, architect.Homes(run, remaining));
+    plan.units.insert(plan.units.end(), scratch.units.begin(), scratch.units.end());
+    return true;
 }
 
 LabInterior PlanInterior(const KitParams& p) {

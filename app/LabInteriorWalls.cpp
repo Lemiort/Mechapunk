@@ -48,8 +48,8 @@ public:
                 Boxed(plan, unit);
                 continue;
             }
-            // A party wall on the unit's east bay line.
-            if (unit.rect.x1 < plan.inside.x1 - 0.01F) {
+            // A party wall on the unit's east bay line (the core has its own).
+            if (unit.rect.x1 < plan.inside.x1 - 0.01F && std::abs(unit.rect.x1 - plan.core.x0) > 0.01F) {
                 AlongZ(unit.rect.x1, unit.rect.z0, unit.rect.z1, kPartyWall);
             }
             const LabFrame frame = FrameOf(unit);
@@ -68,9 +68,16 @@ public:
         AlongZ(core.x1, core.z0, core.z1, kPartyWall);
         const float coreMiddle = (core.x0 + core.x1) * 0.5F;
         if (plan.corridor) {
-            Finish({plan.inside.x0, plan.inside.x1, plan.corridorZ0, plan.corridorZ1});
-            std::vector<std::pair<float, float>> back{{coreMiddle - 1.2F, coreMiddle + 1.2F}};
+            // A tower's corridor runs only as far as its floor lets it.
+            const bool run = plan.corridorX1 > plan.corridorX0;
+            const float x0 = run ? plan.corridorX0 : plan.inside.x0;
+            const float x1 = run ? plan.corridorX1 : plan.inside.x1;
+            Finish({x0, x1, plan.corridorZ0, plan.corridorZ1});
+            std::vector<std::pair<float, float>> back;
             std::vector<std::pair<float, float>> front;
+            // Open to the core's hall, on whichever side the core stands.
+            (core.z0 >= plan.corridorZ1 - 0.01F ? front : back).emplace_back(coreMiddle - 1.2F, coreMiddle + 1.2F);
+            Links(plan, plan.corridorZ0, plan.corridorZ1, back, front);
             for (const LabUnit& unit : plan.units) {
                 const std::pair door{unit.doorX - (kDoorWidth * 0.5F), unit.doorX + (kDoorWidth * 0.5F)};
                 if (unit.kind == LabSpace::Lobby) {
@@ -83,13 +90,53 @@ public:
                     front.push_back(door);
                 }
             }
-            AlongX(plan.corridorZ0, plan.inside.x0, plan.inside.x1, kPartition, back);
-            AlongX(plan.corridorZ1, plan.inside.x0, plan.inside.x1, kPartition, front);
+            AlongX(plan.corridorZ0, x0, x1, kPartition, back);
+            AlongX(plan.corridorZ1, x0, x1, kPartition, front);
         }
+        for (const LabRect& hall : plan.halls) {
+            Finish(hall);
+            if (hall.Width() <= hall.Depth()) {
+                continue;  // A link: its neighbours' walls stand either side.
+            }
+            std::vector<std::pair<float, float>> back;
+            std::vector<std::pair<float, float>> front;
+            for (const LabUnit& unit : plan.units) {
+                if (unit.doorX < hall.x0 || unit.doorX > hall.x1) {
+                    continue;
+                }
+                const std::pair door{unit.doorX - (kDoorWidth * 0.5F), unit.doorX + (kDoorWidth * 0.5F)};
+                if (unit.doorOnPlusZ && std::abs(unit.rect.z1 - hall.z0) < 0.01F) {
+                    back.push_back(door);
+                } else if (!unit.doorOnPlusZ && std::abs(unit.rect.z0 - hall.z1) < 0.01F) {
+                    front.push_back(door);
+                }
+            }
+            Links(plan, hall.z0, hall.z1, back, front);
+            AlongX(hall.z0, hall.x0, hall.x1, kPartition, back);
+            AlongX(hall.z1, hall.x0, hall.x1, kPartition, front);
+        }
+        // A core in front of its corridor turns its stair and lifts round.
+        mirror_ = plan.corridor && core.z0 >= plan.corridorZ1 - 0.01F;
         Core(interior, core);
+        mirror_ = false;
     }
 
 private:
+    // Gaps where the links of a ring meet a corridor's walls.
+    static void Links(const LabFloorPlan& plan, float z0, float z1, std::vector<std::pair<float, float>>& back,
+                      std::vector<std::pair<float, float>>& front) {
+        for (const LabRect& link : plan.halls) {
+            if (link.Width() > link.Depth()) {
+                continue;
+            }
+            if (std::abs(link.z1 - z0) < 0.01F) {
+                back.emplace_back(link.x0, link.x1);
+            } else if (std::abs(link.z0 - z1) < 0.01F) {
+                front.emplace_back(link.x0, link.x1);
+            }
+        }
+    }
+
     // A closed room of a workplace's bar: walls on its long faces (a door
     // in the one it opens on; a cell's is bars) and on its ends, where no
     // neighbour or the core already stands.
@@ -158,6 +205,18 @@ private:
     // A dog-leg stair in the core's west end: up along +x by the back
     // wall, a landing, back along -x in front of it; the lifts in the east
     // end, their doors toward the hall.
+    // A piece of the core, turned round its middle across z when it faces -z.
+    void CoreAdd(const LabRect& core, vec3 a, vec3 b, PieceKind kind) {
+        if (mirror_) {
+            const float sum = core.z0 + core.z1;
+            const float za = sum - b.z;
+            const float zb = sum - a.z;
+            a.z = za;
+            b.z = zb;
+        }
+        Add(a, b, kind);
+    }
+
     void Core(const LabInterior& interior, const LabRect& core) {
         const float height = p_.floorHeight;
         const int risers = std::max(2, static_cast<int>(std::lround(height / kRiser)));
@@ -171,15 +230,15 @@ private:
         for (int step = 0; step < flight; ++step) {
             const float x = xs + (static_cast<float>(step) * kTread);
             const float top = y0_ + (static_cast<float>(step + 1) * rise);
-            Add({x, std::max(y0_, top - 0.3F), zBack}, {x + kTread, top, zBack + band}, PieceKind::Slab);
+            CoreAdd(core, {x, std::max(y0_, top - 0.3F), zBack}, {x + kTread, top, zBack + band}, PieceKind::Slab);
             const float back = xs + run - (static_cast<float>(step + 1) * kTread);
             const float upper = y0_ + (static_cast<float>(flight + step + 1) * rise);
-            Add({back, upper - 0.3F, zFront}, {back + kTread, upper, zFront + band}, PieceKind::Slab);
+            CoreAdd(core, {back, upper - 0.3F, zFront}, {back + kTread, upper, zFront + band}, PieceKind::Slab);
         }
         const float landing = y0_ + (static_cast<float>(flight) * rise);
-        Add({xs + run, landing - 0.3F, zBack}, {xs + run + kLanding, landing, zFront + band}, PieceKind::Slab);
+        CoreAdd(core, {xs + run, landing - 0.3F, zBack}, {xs + run + kLanding, landing, zFront + band}, PieceKind::Slab);
         // The wall between the flights.
-        Add({xs, y0_, zBack + band}, {xs + run, y1_, zFront}, PieceKind::Partition);
+        CoreAdd(core, {xs, y0_, zBack + band}, {xs + run, y1_, zFront}, PieceKind::Partition);
         for (std::uint32_t lift = 0; lift < interior.lifts; ++lift) {
             const float x1 = core.x1 - 0.2F - (static_cast<float>(lift) * (kShaft + 0.2F));
             const float x0 = x1 - kShaft;
@@ -188,13 +247,13 @@ private:
             }
             const float z0 = core.z0 + 0.1F;
             const float z1 = std::min(core.z1 - 0.6F, z0 + kShaft);
-            Add({x0, y0_, z0}, {x0 + 0.15F, y1_, z1}, PieceKind::Partition);
-            Add({x1 - 0.15F, y0_, z0}, {x1, y1_, z1}, PieceKind::Partition);
+            CoreAdd(core, {x0, y0_, z0}, {x0 + 0.15F, y1_, z1}, PieceKind::Partition);
+            CoreAdd(core, {x1 - 0.15F, y0_, z0}, {x1, y1_, z1}, PieceKind::Partition);
             const float middle = (x0 + x1) * 0.5F;
-            Add({x0, y0_, z1 - 0.15F}, {middle - 0.55F, y1_, z1}, PieceKind::Partition);
-            Add({middle + 0.55F, y0_, z1 - 0.15F}, {x1, y1_, z1}, PieceKind::Partition);
-            Add({middle - 0.55F, y0_ + 2.1F, z1 - 0.15F}, {middle + 0.55F, y1_, z1}, PieceKind::Partition);
-            Add({middle - 0.55F, y0_, z1 - 0.1F}, {middle + 0.55F, y0_ + 2.1F, z1 - 0.05F}, PieceKind::Frame);
+            CoreAdd(core, {x0, y0_, z1 - 0.15F}, {middle - 0.55F, y1_, z1}, PieceKind::Partition);
+            CoreAdd(core, {middle + 0.55F, y0_, z1 - 0.15F}, {x1, y1_, z1}, PieceKind::Partition);
+            CoreAdd(core, {middle - 0.55F, y0_ + 2.1F, z1 - 0.15F}, {middle + 0.55F, y1_, z1}, PieceKind::Partition);
+            CoreAdd(core, {middle - 0.55F, y0_, z1 - 0.1F}, {middle + 0.55F, y0_ + 2.1F, z1 - 0.05F}, PieceKind::Frame);
         }
     }
 
@@ -203,6 +262,7 @@ private:
     std::uint32_t floor_{};
     float y0_{};
     float y1_{};
+    bool mirror_{false};
 };
 
 }  // namespace

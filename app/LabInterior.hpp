@@ -29,6 +29,7 @@
 // Lot meters, as in BuildingKit.hpp (x along the street, z from the back of
 // the lot to the street, y up), not centred.
 
+#include <array>
 #include <cstdint>
 #include <vector>
 
@@ -165,6 +166,13 @@ struct LabFloorPlan {
     bool corridor{false};
     float corridorZ0{};
     float corridorZ1{};
+    // Where the corridor runs along x (both 0: the whole floor).
+    float corridorX0{};
+    float corridorX1{};
+    // More corridors (a tower's ring round its core): one along x is walled
+    // with doors like the corridor; one along z links two of them, between
+    // walls its neighbours already have.
+    std::vector<LabRect> halls;
     LabRect core;  // The stairs and lifts on this floor.
     // The x of every bay edge of the long faces, ends included (outside faces).
     std::vector<float> bayLines;
@@ -180,8 +188,15 @@ struct LabInterior {
 // The interior of a building (its params after `Clamped`); no floors for
 // styles without one.
 [[nodiscard]] LabInterior PlanInterior(const KitParams& params);
-// The open-plan interior of a workplace or venue (LabInteriorWork.cpp).
+// The interior of a workplace or venue, or of a tower of homes
+// (LabInteriorWork.cpp): open plan, or homes along a corridor past the core.
 [[nodiscard]] LabInterior PlanWorkInterior(const KitParams& params);
+// Homes cut by PlanInterior's architect on one strip of a floor, from the
+// corridor (its door side) to the windows, against the homes still wanted
+// (studio to three bedrooms); for the towers of homes. False, and nothing
+// cut, where the strip is too shallow for any home.
+bool CutHomes(const KitParams& params, LabFloorPlan& plan, const LabRect& strip, bool doorOnPlusZ, bool top,
+              std::array<int, 4>& remaining);
 // The rooms and inner walls of a home of `kind` `width` by `depth` m, or
 // of a dorm's shower room (LabInteriorHomes.cpp); false when its rooms do not
 // fit. No room is much longer than it is wide: a deep flat gets a row of
