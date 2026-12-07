@@ -1,0 +1,3 @@
+# The lit parts of door.forma (drawn glowing in the lab): a keypad over the handle on each face.
+door_accent = box(0.06, 0.1, 0.012, at=(0.34, 1.2, 0.1))
+  | add(box(0.06, 0.1, 0.012, at=(0.34, 1.2, 0.02)))

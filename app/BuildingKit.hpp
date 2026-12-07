@@ -264,8 +264,10 @@ enum class Ornament : std::uint8_t {
     Rack,           // a bay of pallet racking, 4 m high
     SeatRow,        // six cinema or theatre seats
     HospitalBed,    // a hospital bed with a drip stand and a monitor
+    DoorFrame,      // jambs, a head and trims round a door in a wall
+    Door,           // a panelled door leaf with lever handles and a keypad
 };
-inline constexpr int kOrnaments = 45;
+inline constexpr int kOrnaments = 47;
 // The mesh's file name without the extension ("" for None).
 [[nodiscard]] const char* OrnamentName(Ornament ornament);
 // The size a mesh was modelled at (m): width along x, height, depth along

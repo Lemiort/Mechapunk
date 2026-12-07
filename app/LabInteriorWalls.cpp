@@ -9,6 +9,8 @@
 #include <utility>
 #include <vector>
 
+#include <glm/geometric.hpp>
+
 #include "LabInterior.hpp"
 
 namespace mechapunk {
@@ -31,6 +33,7 @@ public:
 
     void Floor(const LabInterior& interior, const LabFloorPlan& plan) {
         floor_ = plan.floor;
+        doors_.clear();
         y0_ = (static_cast<float>(plan.floor) * p_.floorHeight) + p_.slabThickness;
         y1_ = static_cast<float>(plan.floor + 1U) * p_.floorHeight;
         for (const LabUnit& unit : plan.units) {
@@ -71,6 +74,11 @@ public:
                 const LabRect box = frame.World(wall.local);
                 const float top = wall.height > 0.0F ? y0_ + wall.height : y1_;
                 Add({box.x0, wall.lintel ? y0_ + kDoorTop : y0_, box.z0}, {box.x1, top, box.z1}, PieceKind::Partition);
+                if (wall.lintel) {
+                    const bool alongX = box.Width() > box.Depth();
+                    Doorway(alongX ? box.x0 : box.z0, alongX ? box.x1 : box.z1, alongX ? (box.z0 + box.z1) * 0.5F : (box.x0 + box.x1) * 0.5F,
+                            alongX, alongX ? box.Depth() : box.Width());
+                }
             }
         }
         const LabRect& core = plan.core;
@@ -150,6 +158,7 @@ private:
         const float half = kPartition * 0.5F;
         Add({x - half, y0_, r.z0}, {x + half, y1_, d0}, PieceKind::Partition);
         Add({x - half, y0_ + kDoorTop, d0}, {x + half, y1_, d1}, PieceKind::Partition);
+        Doorway(d0, d1, x, false, kPartition);
         Add({x - half, y0_, d1}, {x + half, y1_, r.z1}, PieceKind::Partition);
         AlongX(r.z1, r.x0, r.x1, kPartyWall, {});
         const bool shared = std::ranges::any_of(plan.units, [&](const LabUnit& other) {
@@ -213,6 +222,30 @@ private:
         }
     }
 
+    // A door in a gap from a to b of a wall this thick on the line c: a
+    // frame round it and the leaf shut in it (with the ornaments).
+    void Doorway(float a, float b, float c, bool alongX, float thick) {
+        if (!p_.ornaments || b - a < 0.6F) {
+            return;  // No room for a door where the gap was clipped.
+        }
+        // Two walls on one line (a corridor's and a room's) share the door.
+        const vec3 middle = alongX ? vec3{(a + b) * 0.5F, y0_, c} : vec3{c, y0_, (a + b) * 0.5F};
+        if (std::ranges::any_of(doors_, [&](const vec3& other) { return glm::distance(other, middle) < 0.3F; })) {
+            return;
+        }
+        doors_.push_back(middle);
+        const auto put = [&](float u0, float u1, float depth, float height, Ornament ornament, PieceKind kind) {
+            const float h = depth * 0.5F;
+            const vec3 lo = alongX ? vec3{u0, y0_, c - h} : vec3{c - h, y0_, u0};
+            const vec3 hi = alongX ? vec3{u1, y0_ + height, c + h} : vec3{c + h, y0_ + height, u1};
+            pieces_.push_back({.minimum = lo, .maximum = hi, .kind = kind, .floor = floor_, .ornament = ornament,
+                               .facing = static_cast<std::uint8_t>(alongX ? 0U : 1U)});
+        };
+        const float jamb = 0.08F * (b - a) / kDoorWidth;
+        put(a - jamb, b + jamb, thick + 0.04F, kDoorTop + 0.08F, Ornament::DoorFrame, PieceKind::Frame);
+        put(a + jamb, b - jamb, std::min(thick, 0.1F), kDoorTop - 0.04F, Ornament::Door, PieceKind::Furniture);
+    }
+
     void Add(vec3 a, vec3 b, PieceKind kind) {
         if (b.x - a.x > 1e-3F && b.y - a.y > 1e-3F && b.z - a.z > 1e-3F) {
             pieces_.push_back({.minimum = a, .maximum = b, .kind = kind, .floor = floor_});
@@ -232,6 +265,7 @@ private:
             Add({cursor, y0_, z - (thick * 0.5F)}, {a, y1_, z + (thick * 0.5F)}, PieceKind::Partition);
             if (g1 - g0 < 2.0F) {
                 Add({a, y0_ + kDoorTop, z - (thick * 0.5F)}, {b, y1_, z + (thick * 0.5F)}, PieceKind::Partition);
+                Doorway(a, b, z, true, thick);
             }
             cursor = std::max(cursor, b);
         }
@@ -302,6 +336,7 @@ private:
     float y0_{};
     float y1_{};
     bool mirror_{false};
+    std::vector<vec3> doors_;  // The middles of this floor's doors.
 };
 
 }  // namespace

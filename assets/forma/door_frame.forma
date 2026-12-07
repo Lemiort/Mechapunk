@@ -1,0 +1,11 @@
+# A door frame: jambs and a head round a 0.9 x 2.2 m opening, trims on both faces of a 0.2 m wall.
+# Y-up in the game's axes, front toward +z, back on z = 0, base on y = 0.
+door_frame = box(0.08, 2.2, 0.2, at=(-0.49, 1.1, 0.12))
+  | add(box(0.08, 2.2, 0.2, at=(0.49, 1.1, 0.12)))
+  | add(box(1.06, 0.08, 0.2, at=(0, 2.24, 0.12)))
+  | add(box(0.07, 2.28, 0.02, at=(-0.495, 1.14, 0.23)))
+  | add(box(0.07, 2.28, 0.02, at=(0.495, 1.14, 0.23)))
+  | add(box(1.06, 0.07, 0.02, at=(0, 2.245, 0.23)))
+  | add(box(0.07, 2.28, 0.02, at=(-0.495, 1.14, 0.01)))
+  | add(box(0.07, 2.28, 0.02, at=(0.495, 1.14, 0.01)))
+  | add(box(1.06, 0.07, 0.02, at=(0, 2.245, 0.01)))

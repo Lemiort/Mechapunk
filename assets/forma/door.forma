@@ -1,0 +1,11 @@
+# A door leaf: a slab with two raised panels on each face, a lever handle on each side.
+# Y-up in the game's axes, front toward +z, back on z = 0, base on y = 0.
+door = box(0.88, 2.16, 0.045, at=(0, 1.08, 0.06))
+  | add(box(0.68, 0.95, 0.012, at=(0, 1.58, 0.088)))
+  | add(box(0.68, 0.75, 0.012, at=(0, 0.5, 0.088)))
+  | add(box(0.68, 0.95, 0.012, at=(0, 1.58, 0.032)))
+  | add(box(0.68, 0.75, 0.012, at=(0, 0.5, 0.032)))
+  | add(box(0.04, 0.04, 0.035, at=(0.34, 1.0, 0.1)))
+  | add(box(0.14, 0.025, 0.025, at=(0.29, 1.0, 0.115)))
+  | add(box(0.04, 0.04, 0.035, at=(0.34, 1.0, 0.02)))
+  | add(box(0.14, 0.025, 0.025, at=(0.29, 1.0, 0.005)))

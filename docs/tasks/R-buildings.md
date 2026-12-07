@@ -333,3 +333,10 @@ along x). Runs with no window at the far end become tenants' store rooms
 of about 6 m; the windowless middle of the 40 m deep cluster floor is all
 store rooms. A core before its corridor is drawn turned round. Seen only in
 Forma renders.
+
+Doors (the user, 2026-12-07): every door gap of a lab interior (a wall's
+gap under a lintel, a room's door in a home) gets a `door_frame` (kind
+Frame) and a shut `door` leaf (kind Furniture, so the open floor keeps
+it), both Forma models fitted to the gap and the wall; where two walls on
+one line share a gap, one door. Deck access homes open through the outside
+wall and have none yet.

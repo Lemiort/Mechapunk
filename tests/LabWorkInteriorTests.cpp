@@ -145,7 +145,8 @@ TEST(LabWorkInterior, FurnitureStandsInItsRoomsApart) {
                 return box.x0 >= unit.rect.x0 - kTolerance && box.x1 <= unit.rect.x1 + kTolerance && box.z0 >= unit.rect.z0 - kTolerance &&
                        box.z1 <= unit.rect.z1 + kTolerance;
             });
-            EXPECT_TRUE(housed) << Name(p) << " " << mechapunk::OrnamentName(one.ornament);
+            // A door stands in the wall between rooms.
+            EXPECT_TRUE(housed || one.ornament == Ornament::Door) << Name(p) << " " << mechapunk::OrnamentName(one.ornament);
             for (std::size_t b = a + 1; b < furniture.size(); ++b) {
                 if (furniture[b].floor == one.floor) {
                     EXPECT_FALSE(Overlap(box, Footprint(furniture[b])))
@@ -232,6 +233,35 @@ TEST(LabWorkInterior, ScreensHangOnWalls) {
                        piece.maximum.y > screen.minimum.y;
             });
             EXPECT_TRUE(outside || wall) << Name(p) << " screen at " << cx << ", " << cz << " floor " << screen.floor;
+        }
+    }
+}
+
+TEST(LabWorkInterior, EveryHomeHasAFrontDoor) {
+    for (int s = 0; s < mechapunk::kLabStyles; ++s) {
+        const KitParams p = mechapunk::Clamped(mechapunk::DefaultsOf(static_cast<LabStyle>(s)));
+        const auto interior = mechapunk::PlanInterior(p);
+        std::vector<mechapunk::KitPiece> pieces;
+        mechapunk::BuildInterior(p, interior, pieces);
+        if (p.style == LabStyle::Gallery) {
+            continue;  // Homes open on the deck through the outside wall.
+        }
+        for (const auto& plan : interior.floors) {
+            for (const auto& unit : plan.units) {
+                if (!mechapunk::IsHome(unit.kind)) {
+                    continue;
+                }
+                // The door's middle on the unit's door wall.
+                const float along = unit.doorX;
+                const float across = unit.doorOnPlusZ ? (unit.turned ? unit.rect.x1 : unit.rect.z1) : (unit.turned ? unit.rect.x0 : unit.rect.z0);
+                const float x = unit.turned ? across : along;
+                const float z = unit.turned ? along : across;
+                const bool door = std::ranges::any_of(pieces, [&](const mechapunk::KitPiece& piece) {
+                    return piece.floor == plan.floor && piece.ornament == mechapunk::Ornament::Door && x > piece.minimum.x - 0.1F &&
+                           x < piece.maximum.x + 0.1F && z > piece.minimum.z - 0.1F && z < piece.maximum.z + 0.1F;
+                });
+                EXPECT_TRUE(door) << Name(p) << " home at " << unit.rect.x0 << ", " << unit.rect.z0 << " floor " << plan.floor;
+            }
         }
     }
 }
