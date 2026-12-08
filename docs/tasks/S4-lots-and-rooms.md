@@ -125,10 +125,60 @@ defaults, which validation accepts under their styles' rules.
 
 ### - [ ] S5a. Dorms are a style (city-styles, city-buildings, saves)
 **Depends on:** S4a. **Save change:** yes.
+**Manager's note (2026-12-08, dry-run):** all anchors verified. Decisions
+the step leaves open:
+- The enum: `Dorm` goes **last** (after `Shed`) in `City.hpp` with a
+  comment; `StyleOf` never picks it (the `kHabitatMassing` /
+  `kWorkplaceMassing` arrays in `CityStyle.cpp` stay as they are).
+  `StyleName` gains `case Dorm: return "dormitory";` and
+  `tests/CityStyleTests.cpp`'s `kAll` list (line ~68) gains `Dorm` so
+  `EveryStyleHasItsOwnName` covers it.
+- `app/Statistics.cpp:306` counts styles as `BuildingStyle::Shed + 1` -
+  with `Dorm` last it becomes `BuildingStyle::Dorm + 1`. The step's Open
+  list misses this file; open it.
+- Plates: `sim/src/BuildingForm.cpp`'s `Shape` gains
+  `case BuildingStyle::Dorm:` beside `Slab`/`Shed` (the whole plate - what
+  the dorm rooms counted on before), so beds and floors do not move.
+  `CoreOf`'s default (West) already covers it. `app/Massing.cpp`'s
+  `KitOf` default (Punched) already covers it.
+- Where the style is set, all three places, by name (not line):
+  `MakeHabitat` in `CityBuildings.cpp` -
+  `building.style = dormitory ? BuildingStyle::Dorm : StyleOf(...)`;
+  `MakeSeedDormitory` - `BuildingStyle::Slab` becomes `BuildingStyle::Dorm`;
+  `Construction.cpp` `startSite` - the style becomes
+  `IsDormitorySite(building) ? BuildingStyle::Dorm : StyleOf(...)`
+  (`IsDormitorySite` is in `ConstructionRules.cpp`, already used by the
+  same file). Nothing re-reads the style while a site rises.
+- `sim/src/architect/BuildingPlan.cpp`: `PlanStyleOf` loses `HasDorms` and
+  the rooms check - `case Dorm: return LabStyle::Dorm;` in the habitat
+  branch; `RulesStyleOf` gains `case Dorm: return LabStyle::Dorm;` and its
+  comment about S5a goes; `LotFor` then reads the dorm style's rules
+  (least 14 x 10). Update the test's copy of `RulesStyleOf`
+  (`tests/BuildingPlanTests.cpp` ~147) the same way, and
+  `StylesFollowKindAndRooms` + the `Buildings()` helper's dorm-room push
+  (~37-42) now set `style = BuildingStyle::Dorm` instead of pushing dorm
+  rooms.
+- `sim/src/Save.cpp`: `glz::meta<BuildingStyle>` gains `"dorm"` (names, so
+  the enum order above does not affect saves).
+- Save bump (rule 3): 69 to 70, `kGameVersion` "0.70.0",
+  `kOldestSupportedSaveVersion` to 70, fixture `v69-city.json` becomes
+  `v70-city.json` (path at `tests/SaveFixtureTests.cpp:47`), README's
+  version-70 note (dormitories save `"dorm"` and keep their plates).
+- Tests: the step's two (the seed dormitory - "Dormitory 1" of
+  `GenerateCity`'s seed town - and the generated dormitories, named
+  "Dormitory", carry `BuildingStyle::Dorm`; put them in
+  `tests/CityTests.cpp`, the city-buildings module). No other test file's
+  `kStyles` lists change: they compile without `Dorm` and S5b replaces
+  the plates anyway.
+- No new files, so no module changes; `python scripts/context_budget.py`
+  must still pass.
+
 **Open:** `sim/include/mechapunk/sim/City.hpp` (`BuildingStyle`),
 `sim/src/CityStyle.cpp`, `sim/src/CityBuildings.cpp` (`MakeSeedDormitory`,
 `rg -n "dormitory|Dorm" sim/src/CityBuildings.cpp`), `sim/src/Save.cpp` (the
-style names).
+style names), `sim/src/BuildingForm.cpp` (`Shape`, `CoreOf`),
+`app/Statistics.cpp` (the style count, line ~306),
+`sim/src/architect/BuildingPlan.cpp` (`PlanStyleOf`, `RulesStyleOf`).
 **Do:** add `BuildingStyle::Dorm` (saved as `"dorm"`); every building
 generation or construction fills with dorm rooms gets it, `StyleOf` never
 picks it; `PlanParamsOf` maps it to `LabStyle::Dorm` and no longer reads
