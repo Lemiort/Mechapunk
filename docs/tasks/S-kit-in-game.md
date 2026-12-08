@@ -2,8 +2,9 @@
 
 Status: S0-S2 done 2026-12-07 (the game draws closed buildings with the
 kit; not yet seen in the game); S3 done 2026-12-08 (the architect's plan
-lives in the sim, `docs/tasks/S3-architect-in-sim.md`); S4 next
-(`docs/tasks/S4-lots-and-rooms.md`). Save version: 68. Follows task R
+lives in the sim, `docs/tasks/S3-architect-in-sim.md`); S4a done
+2026-12-08 (buildings save their lot and the view stands them on it;
+`docs/tasks/S4-lots-and-rooms.md`), S5a next. Save version: 69. Follows task R
 (its file, with the lab's history, is in git history:
 `git log -- docs/tasks/R-buildings.md`).
 
