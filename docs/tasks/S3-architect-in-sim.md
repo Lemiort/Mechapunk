@@ -81,8 +81,17 @@ for `DefaultsOf` of every `LabStyle` and seeds 1-3, every piece of
 it before and after; the files must be identical. Delete the test.
 **Check:** build, ctest.
 
-### - [ ] S3b. Move the planning files into the sim (new sim module architect)
+### - [ ] S3b. Move the planning files into the sim (no new module: the topic modules follow the files)
 **Depends on:** S3a. **Save change:** no.
+**Manager's note (2026-12-08):** dry-run verified: the six sources are in
+the root `CMakeLists.txt` (lines 34, 40, 43-45, 47), `mechapunk_layout`
+links `mechapunk::sim` PUBLIC so app files keep including the moved
+headers by their new path, no moved file includes glm or an app header
+(the "glm" hits in the three headers are comments only), and the helper
+headers include only `KitFloorplate.hpp` and `LabPlan.hpp`. App-side
+files whose includes change: `BuildingKit.hpp`, `BuildingKitInternal.hpp`,
+`BuildingKit.cpp`, `LabInterior.hpp`, `LabInteriorWalls.cpp`,
+`LabFurnish.hpp` (plus every moved file).
 **Open:** `sim/CMakeLists.txt`, `CMakeLists.txt` (the `mechapunk_layout`
 source list), `scripts/context_budget.py` (the lab modules).
 **Do:**
@@ -98,12 +107,23 @@ source list), `scripts/context_budget.py` (the lab modules).
    `sim/CMakeLists.txt`. The sim must not include anything from `app/`
    or glm: `rg -n "glm|\.\./|app/" sim/src/architect sim/include/mechapunk/sim/architect`
    finds nothing.
-4. New module "architect" in `scripts/context_budget.py` and
-   `docs/MODULES.md` with the moved files; the lab modules list the new
-   paths. Split a module that goes over 25k as the guide says. File header
-   comments that still name the old header as their topic ("LabInterior.hpp"
-   in `LabInteriorWalls.cpp`, `KitPlan.hpp` and others; S3a left them) get
-   the new header named as part of this move.
+4. In `scripts/context_budget.py` every module that lists a moved file gets
+   the new path (`I + "architect/<name>.hpp"` or `sim/src/architect/<name>.cpp`;
+   the `I` prefix is already in the script). Do **not** make one module that
+   lists all twelve moved files: the six sources alone are about 31k tokens,
+   over the 25k budget. The existing topic modules (`lab-plan`,
+   `building-kit`, `lab-interior`, `lab-work`, `lab-mall`, `lab-tower`,
+   `lab-homes`, `building-features`, `building-ornaments`,
+   `building-windows`, `building-lab`, `game-kit`, `lab-panels`, `lab-rooms`,
+   `lab-shops`, `lab-work-rooms`) already split the lab code by topic and
+   keep their sizes; only their paths move. `docs/MODULES.md`: the moved
+   files appear under their new paths in the same modules; give the sim
+   section a line saying the architect group (styles and floor plans) now
+   lives there. File header comments that still name the old header as
+   their topic ("LabInterior.hpp" in `LabInteriorWalls.cpp`, `KitPlan.hpp`
+   and others; S3a left them) get the new header named as part of this
+   move; comments must also not name old `app/` paths, or the rg in item 3
+   finds them.
 **Tests:** the lab tests (`LabInterior*`, `LabWork*`, `BuildingKit*`,
 `GameKit*`) stay in `layout_tests` and pass unchanged.
 **Check:** build, ctest; the seed 7 replay byte for byte (guide, section 2).
