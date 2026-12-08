@@ -221,8 +221,113 @@ earned, 110379 cr spent, 18789 cr rent, 0 behind; money 984280. ctest
 
 ### - [ ] S5b. Homes and stores from the plan (city-buildings, construction, saves)
 **Depends on:** S5a. **Save change:** yes.
+**Manager's note (2026-12-08, dry-run):** all anchors verified. Decisions
+the step leaves open:
+- **Run the 40 day run at HEAD FIRST**, before any edit:
+  `build/build/Release/mechapunk-sim.exe --seed 1 --robots 10000 --days 40
+  --quiet` redirected to a file under
+  `C:\Users\lemio.BEHEMOTH\AppData\Local\Temp\opencode`; from the last
+  day's summary write down in this file: rents (`averageRent` 0-4),
+  vacancy (`vacantApartments`, `emptyUnits`), wealth median
+  (`medianWealth`) and crime (robberies, arrests, gang fights). Then
+  implement; after the change run it again and write the after numbers
+  next to the before ones. Run it in the background (10000 robots is
+  heavy; the machine has had RAM pressure).
+- `Room.unit` goes **last** in the struct (after `quietNights`), so
+  every existing designated-initialiser list stays valid; comment: the
+  index of the unit in its floor's `LabFloorPlan::units`. `Room` has no
+  `glz::meta`, so `"unit"` saves automatically. No validation change:
+  the index comes from the plan itself.
+- **`RoomsOfPlan` split so the RNG order stays honest**: venue draws
+  (store count, per-store capacity and name, `baseRent`) must keep
+  happening in `MakeHabitat` in their current order. So
+  `RoomsOfPlan(const Building&, const LabInterior&, demand,
+  EntityIdAllocator&, storeRotation, capacityScale, stores, baseRent,
+  dormRent)` in new `sim/include/mechapunk/sim/architect/PlanRooms.hpp`
+  + `sim/src/architect/PlanRooms.cpp` returns the home and dorm rooms
+  (id allocated, name per the caller's current pattern - checked:
+  `RoomLabel` in CityBuildings.cpp and `HomeLabel` in
+  ConstructionRules.cpp are the same strings except `HomeLabel` lacks
+  `Penthouse` (a built penthouse says "Apartment" today); share
+  `RoomLabel`'s version, name the shared one), and a
+  `std::vector<std::uint32_t>` of the ground floor's shop unit indices
+  in plan order. The caller then turns the first
+  `min(stores, shopUnits.size())` of those into venues exactly as today
+  (kind from `kStoreOrder` rotation, capacity `lround(draw *
+  capacityScale)`, name from `VenueNames`, floor 0, `unit` = the shop
+  unit's index) and the remaining shop units into `VacantStore` rooms
+  (name "Empty Unit", capacity 0, rent 0, `pricePercent` 100 - mirror
+  what `CloseUnit` in Units.cpp leaves behind). Lobby, shared kitchen,
+  shower room, stock and every other unit get no room.
+- **Class mapping**: `Studio`->`Studio`, `OneBed`->`OneBedroom`,
+  `TwoBed`->`TwoBedroom`, `ThreeBed`->`Penthouse` (the market's four
+  classes are `ApartmentClass` 2-5); `DormRoom` units -> `Dorm`. Rent:
+  `Dorm` gets `dormRent + floor / 4`, the rest `(baseRent + floor) *
+  RentPercent(class) / 100` - the formulas generation and construction
+  use today. Capacity `Sleeps(class)` as today.
+- **The interior each building reads** (in the caller, before
+  `PlanInterior(Clamped(params))` on `PlanParamsOf(building)`):
+  - a habitat whose style is `Skyscraper` reads **`LabStyle::PointTower`**
+    (override `params.style` only for the plan read, with a comment):
+    the lab has no homes skyscraper and `PlanWorkInterior` would give
+    office zones - zero homes. `RulesStyleOf` (the lot) and `PlanStyleOf`
+    (the view) are NOT touched; the override lives in the plan read.
+  - a dormitory - `MakeSeedDormitory`, `MakeHabitat(dormitory)`, and
+    `IsDormitorySite` buildings in construction - reads
+    **`LabStyle::Dorm`** the same way: its plan gives `DormRoom` units
+    (the beds) and no demand is needed.
+  - every other habitat reads `PlanStyleOf`'s style (Dorm, Slab,
+    Setback, Terraced, Gallery, PointTower, TwinTowers are home
+    interiors; see `IsHomeStyle` in LabInteriorPlan.cpp).
+- **Demand**: generated habitats use `{40, 30, 20, 10}` (the step). A
+  habitat site raised in construction uses `World::HomeDemand()`: a
+  World member in new `sim/src/HousingDemand.cpp`, declared in
+  `sim/src/CityInternal.hpp` beside the other World internals (it needs
+  `residents_`, which is private to World). Per market class k
+  (`apartmentClass >= Studio`): homes counted as `SetPrices` in
+  Units.cpp ~237-243 does, `empty` via `ResidentsOf(room) == 0`,
+  `demand[k] = lround(10 + 90 * (homes - empty) / homes)`; a class with
+  no homes gets 10.
+- **Construction `raiseFloor`** (habitat branch only): the whole
+  `PlateOf`/`FitClass`/`HomeClassFor`/`HomesOn` block is replaced by one
+  `RoomsOfPlan` call per night (params from the building at its target
+  height - constant while the site rises), rooms get
+  `.owner = project.owner`; the workplace branch is untouched (S5c).
+  `FitClass`/`HomeClassFor`/`HomesOn` stay (tests still use them; S5c
+  removes them with `BuildingForm`).
+- **Save bump** (rule 3): 70 to 71, `kGameVersion` "0.71.0",
+  `kOldestSupportedSaveVersion` to 71, fixture `v70-city.json` becomes
+  `v71-city.json` (path at `tests/SaveFixtureTests.cpp:47`), README's
+  version-71 note (every room saves its `unit` index; homes and stores
+  come from the architect's plan since 71). Regenerate with the
+  standing command line (seed 33, 100 robots, 28370 minutes).
+- **Tests** (in `tests/CityTests.cpp`, city-buildings module): (1) for
+  a generated city, every `Apartment` room's `unit` indexes a home unit
+  of its floor whose type maps to the room's class, and every `Dorm`
+  room's unit is a `DormRoom` unit (recompute the interior the same way
+  the sim does); (2) homes per habitat within 50% of what the plates
+  gave - compute both totals for `Generate(11, 250)` (plan-based from
+  the city, plate-based via `HomesOn(PlateOf(...))` the old way) and
+  **write both numbers into this file** under the step; (3) existing
+  `SameSeedGivesSameCity` must still pass unchanged. Existing
+  construction/settings tests that count rooms per floor may need new
+  expected numbers - a legitimate consequence, note each change in the
+  tick note; never delete an assertion.
+- **Modules**: game-kit gains `I + "architect/PlanRooms.hpp"` and
+  `"sim/src/architect/PlanRooms.cpp"`; city-buildings gains
+  `"sim/src/HousingDemand.cpp"` (`CityInternal.hpp` is already in it).
+  `sim/CMakeLists.txt`: `PlanRooms.cpp` with the architect group,
+  `HousingDemand.cpp` with the city sources. Regenerate
+  `docs/MODULES.md` tables with `python scripts/context_budget.py
+  --markdown`, keep the hand annotations; the budget must exit 0.
+
 **Open:** `sim/src/CityBuildings.cpp`, `sim/include/mechapunk/sim/architect/LabPlan.hpp`,
-`sim/include/mechapunk/sim/City.hpp` (`Room`); `rg -n "HomesOn|PlateOf" sim/src`.
+`sim/include/mechapunk/sim/City.hpp` (`Room`); `rg -n "HomesOn|PlateOf" sim/src`;
+`sim/src/Construction.cpp` (`raiseFloor`), `sim/src/Units.cpp` (the
+market's home count ~237-243, `CloseUnit` ~59-73),
+`sim/src/architect/BuildingPlan.cpp` (`PlanParamsOf`),
+`sim/src/CityInternal.hpp`, `sim/src/architect/LabInteriorPlan.cpp`
+(`IsHomeStyle`), `tests/CityTests.cpp`.
 **Do:**
 1. `Room` gets `std::uint32_t unit{}`: the index of its unit in its
    floor's `LabFloorPlan::units`. Saved.
