@@ -28,6 +28,56 @@ how to make room in a module). One step, one commit; tick it in this file.
 
 ### - [ ] S4a. A building's lot is saved; the view stands buildings on it (saves, city-buildings, construction, view-massing)
 **Depends on:** S3b. **Save change:** yes (next version; rule 3).
+**Manager's note (2026-12-08, dry-run):** all anchors verified. Decisions
+the step leaves open:
+- `LotFor` call sites (`sim/src/CityBuildings.cpp`, lines from the dry-run):
+  `MakeHabitat` (building at ~99, centrality at 109-110, style set at 115),
+  `MakeWorkplace` (~188, centrality 197-198, style at 224) and
+  `MakeSeedWorkshop` (~277, style at 300). Call `LotFor` after the style is
+  set. `MakeSeedWorkshop` has no centrality of its own: it uses the same
+  expression the generators use, `Centrality(node, params.gridSize) *
+  Urbanity(params.residents)` (both in `CityInternal.hpp`, deterministic).
+  Construction: `sim/src/Construction.cpp` `startSite` (building at ~96,
+  style at 106), centrality 0.5. The hash in `LotFor` is written out like
+  `StyleHash` (`sim/src/CityStyle.cpp:50`), never `std::hash` (determinism).
+- Validation lives in `sim/src/Validation.cpp` (the buildings loop, ~78-88).
+- View, the exact spots: `kQuadrantOffset` (`app/CityView.cpp:35`) stays as
+  it is for **parks** - `DrawParks` (~141-145) and `AddPark` in
+  `app/CityStatic.cpp` are plots, not buildings: parks keep the old size,
+  do not touch them (that is why `CityStatic.cpp` is in Open only to check).
+  Per-building centre: node plus, per axis, `(kStreetWidth * 0.5F) +
+  (1.6F * kS) + lotHalf * kS` toward the corner, in `PlotCenter` (367-380)
+  and the constructor's loop (199-207). `AddScaffold` (`app/CityView.hpp:506`,
+  `app/CityMassing.cpp:83`, uses `kFootprint*` at 91-92) gains the lot's
+  half sizes; its calls are `app/CityView.cpp:223` (saved site) and `:397`
+  (`AddBuilding`). The unit-sign rows (CityView.cpp 248-256 and 420-428,
+  `kFootprintDepthMeters` and the fixed 21 m span) and the neon front offset
+  (237, 409, `kBuildingDepth * 0.5F`) scale with the building's lot the same
+  way. The pick box (CityView.cpp:624) takes each building's lot halves.
+- `PlanParamsOf` keeps what `KitOf` did (`interiors = false`, the
+  `podiumFloors` clamp, seed from the id); `floorHeight` is a 3.2F constant
+  in the new file, `doorX` stays unset; the `kLotWidth`/`kLotDepth`
+  constants and the `Plates.hpp`, `Interior.hpp`, `BuildingForm.hpp`
+  includes go. `app/Massing.cpp` has its own `KitOf(BuildingStyle)` - a
+  different overload, not touched. Callers of the old `KitOf(Building)`:
+  `app/CityMassing.cpp:13,57`.
+- Tests: `tests/GameKitTests.cpp` becomes `tests/BuildingPlanTests.cpp`
+  (also `tests/CMakeLists.txt:72`); its four tests keep their shape: the lot
+  test reads the building's lot (the test buildings default to 26 x 22), the
+  style test checks `PlanParamsOf`'s style, the pieces test drops only the
+  portal/door part (103-112) and its bounds come from each building's lot,
+  the draws test uses `PlanParamsOf`.
+- Saves: `kCurrentSaveVersion` 68 to 69, `kGameVersion` "0.68.0" to
+  "0.69.0", `kOldestSupportedSaveVersion` to 69 (no migration, guide rule
+  3); the fixture `tests/fixtures/saves/v68-city.json` becomes
+  `v69-city.json` (the path is at `tests/SaveFixtureTests.cpp:47`) and the
+  README gets its version-69 note like the older ones.
+- Modules: the `game-kit` module drops `app/GameKit.hpp`, `app/GameKit.cpp`
+  and `tests/GameKitTests.cpp` and gains `I + "architect/BuildingPlan.hpp"`,
+  `"sim/src/architect/BuildingPlan.cpp"` and `"tests/BuildingPlanTests.cpp"`;
+  `BuildingPlan.cpp` goes into `sim/CMakeLists.txt` with the architect
+  group. Regenerate `docs/MODULES.md`, keep the annotations.
+
 **Open:** `sim/include/mechapunk/sim/City.hpp` (`Building`),
 `sim/src/CityBuildings.cpp`, `app/GameKit.cpp`, `app/GameKit.hpp`;
 `rg -n "\.floors = 1" sim/src/Construction.cpp` for where a site's building
