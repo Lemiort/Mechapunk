@@ -1,5 +1,5 @@
 // The building lab's styles: what lots each accepts, its own defaults, and
-// the masses its architect puts on a lot. See BuildingKit.hpp.
+// the masses its architect puts on a lot. See KitPlan.hpp.
 
 #include <algorithm>
 #include <array>
@@ -7,7 +7,7 @@
 #include <cstdint>
 #include <vector>
 
-#include "KitPlan.hpp"
+#include "mechapunk/sim/architect/KitPlan.hpp"
 
 namespace mechapunk {
 namespace {

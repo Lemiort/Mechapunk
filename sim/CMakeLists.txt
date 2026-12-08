@@ -60,6 +60,14 @@ add_library(mechapunk_sim STATIC
     src/Validation.cpp
     src/ValidationGuideway.cpp
     src/ValidationRoutes.cpp
+    # The architect (task S3): the styles' tables and the floor plans, moved
+    # from app/ so the sim can take its rooms from them (namespace mechapunk).
+    src/architect/BuildingStyles.cpp
+    src/architect/LabInteriorPlan.cpp
+    src/architect/LabInteriorWork.cpp
+    src/architect/LabInteriorTower.cpp
+    src/architect/LabInteriorMall.cpp
+    src/architect/LabInteriorHomes.cpp
 )
 add_library(mechapunk::sim ALIAS mechapunk_sim)
 target_include_directories(mechapunk_sim PUBLIC include)

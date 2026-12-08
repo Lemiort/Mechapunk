@@ -8,8 +8,8 @@
 // lobby, a windowless hall, an open parking deck. Every size is a
 // parameter, so the lab can show what each one does. The elemental pieces
 // the masses are built from stay in the app (BuildingKit.hpp); this is the
-// plan alone, with no glm, so the sim can take it. The game does not use
-// it yet.
+// plan alone, which lives in the sim (task S3), so the sim can take its
+// rooms from it. The game does not use it yet.
 //
 // Lot meters: x along the street (0 at the lot's west edge), z from the back
 // of the lot (0) to the street (the lot's depth), y up.

@@ -31,20 +31,14 @@ add_library(mechapunk_layout STATIC
     app/InteriorWorkplaces.cpp
     app/InteriorShell.cpp
     app/BuildingKit.cpp
-    app/BuildingStyles.cpp
     app/GameKit.cpp
     app/KitLook.cpp
     app/BuildingFeatures.cpp
     app/BuildingOrnaments.cpp
     app/BuildingWindows.cpp
-    app/LabInteriorPlan.cpp
     app/LabInteriorWalls.cpp
     app/LabInteriorRooms.cpp
-    app/LabInteriorHomes.cpp
-    app/LabInteriorWork.cpp
-    app/LabInteriorTower.cpp
     app/LabInteriorShops.cpp
-    app/LabInteriorMall.cpp
     app/LabInteriorWorkRooms.cpp
     app/Massing.cpp
     app/Plates.cpp

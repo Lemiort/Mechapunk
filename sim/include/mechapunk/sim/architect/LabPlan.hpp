@@ -27,8 +27,8 @@
 // an auditorium) is one room the height of its mass.
 //
 // The walls and furniture that turn a plan into pieces stay in the app
-// (LabInterior.hpp); this is the plan alone, with no glm, so the sim can
-// take it.
+// (LabInterior.hpp); this is the plan alone, which lives in the sim (task
+// S3), so the sim can take it.
 //
 // Lot meters, as in KitPlan.hpp (x along the street, z from the back of the
 // lot to the street, y up), not centred.
@@ -37,7 +37,7 @@
 #include <cstdint>
 #include <vector>
 
-#include "KitPlan.hpp"
+#include "mechapunk/sim/architect/KitPlan.hpp"
 
 namespace mechapunk {
 

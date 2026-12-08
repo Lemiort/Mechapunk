@@ -14,7 +14,7 @@
 
 #include <glm/ext/vector_float3.hpp>
 
-#include "KitPlan.hpp"
+#include "mechapunk/sim/architect/KitPlan.hpp"
 
 namespace mechapunk {
 

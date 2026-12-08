@@ -9,8 +9,8 @@
 #include <cstdint>
 #include <vector>
 
-#include "KitFloorplate.hpp"
-#include "LabPlan.hpp"
+#include "mechapunk/sim/architect/KitFloorplate.hpp"
+#include "mechapunk/sim/architect/LabPlan.hpp"
 
 namespace mechapunk {
 

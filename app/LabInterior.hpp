@@ -7,7 +7,7 @@
 #include <vector>
 
 #include "BuildingKit.hpp"
-#include "LabPlan.hpp"
+#include "mechapunk/sim/architect/LabPlan.hpp"
 
 namespace mechapunk {
 

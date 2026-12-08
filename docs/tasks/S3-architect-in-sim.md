@@ -81,8 +81,24 @@ for `DefaultsOf` of every `LabStyle` and seeds 1-3, every piece of
 it before and after; the files must be identical. Delete the test.
 **Check:** build, ctest.
 
-### - [ ] S3b. Move the planning files into the sim (no new module: the topic modules follow the files)
+### - [x] S3b. Move the planning files into the sim (no new module: the topic modules follow the files)
 **Depends on:** S3a. **Save change:** no.
+**Done (2026-12-08):** all twelve files `git mv`ed (history follows): the six
+headers to `sim/include/mechapunk/sim/architect/`, the six sources to
+`sim/src/architect/`; includes are `"mechapunk/sim/architect/<name>.hpp"` in
+the moved files and in `BuildingKit.hpp`, `BuildingKitInternal.hpp`,
+`BuildingKit.cpp`, `LabInterior.hpp`, `LabInteriorWalls.cpp`,
+`LabFurnish.hpp`; the sources moved from the root `CMakeLists.txt` to
+`sim/CMakeLists.txt`. The step's rg (`glm|\.\./|app/` over the two architect
+dirs) finds nothing (three comment mentions of glm reworded; header comments
+naming the old topic header now name `KitPlan.hpp`/`LabPlan.hpp`). No new
+module: the topic modules keep their names, only their paths moved, and every
+module stays under 25k (largest `building-kit` 24.3k); `context_budget.py`
+exits 0. Build clean, ctest 398/398 (the lab tests pass unchanged), and the
+seed 7 replay is byte for byte: the save JSON identical (SHA256
+`227730062e8915510a97fe587e703c7da1b5780f8a14bd4c08105905ab9890d1`,
+13,854,999 bytes) and the `--all` logs identical over all 286,524 lines
+except the last two (timing and save path). Nothing left.
 **Manager's note (2026-12-08):** dry-run verified: the six sources are in
 the root `CMakeLists.txt` (lines 34, 40, 43-45, 47), `mechapunk_layout`
 links `mechapunk::sim` PUBLIC so app files keep including the moved

@@ -19,10 +19,10 @@
 #include <cstdint>
 #include <vector>
 
-#include "KitFloorplate.hpp"
-#include "LabMall.hpp"
-#include "LabPlan.hpp"
-#include "LabWorkGrid.hpp"
+#include "mechapunk/sim/architect/KitFloorplate.hpp"
+#include "mechapunk/sim/architect/LabMall.hpp"
+#include "mechapunk/sim/architect/LabPlan.hpp"
+#include "mechapunk/sim/architect/LabWorkGrid.hpp"
 
 namespace mechapunk {
 namespace {

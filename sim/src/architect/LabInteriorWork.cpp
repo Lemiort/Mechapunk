@@ -1,5 +1,5 @@
 // The open-plan interiors of the lab's workplaces and venues
-// (LabInterior.hpp). A building's style says what it does: offices, a
+// (LabPlan.hpp). A building's style says what it does: offices, a
 // sales floor, a police station's desks and cells, a hospital's wards. On
 // every floor a bar through the middle of the part all floors share holds
 // the core (so the stairs run straight up) and beside it the closed rooms
@@ -17,11 +17,11 @@
 #include <optional>
 #include <vector>
 
-#include "KitFloorplate.hpp"
-#include "LabMall.hpp"
-#include "LabPlan.hpp"
-#include "LabTowerHomes.hpp"
-#include "LabWorkGrid.hpp"
+#include "mechapunk/sim/architect/KitFloorplate.hpp"
+#include "mechapunk/sim/architect/LabMall.hpp"
+#include "mechapunk/sim/architect/LabPlan.hpp"
+#include "mechapunk/sim/architect/LabTowerHomes.hpp"
+#include "mechapunk/sim/architect/LabWorkGrid.hpp"
 
 namespace mechapunk {
 namespace {

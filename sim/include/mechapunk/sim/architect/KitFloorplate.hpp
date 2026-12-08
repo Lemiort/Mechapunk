@@ -3,14 +3,14 @@
 // The lot's tiles under a building's masses (mechapunk-buildings): which
 // mass holds each tile of one floor, the rectangles a greedy merge gives of
 // any tiles, and the lab's hash of a seed and a salt. The builder's edges
-// (Edge, EdgesWhere in BuildingKitInternal.hpp) stand on these. No glm:
-// the plan and its tiles go to the sim together (task S3).
+// (Edge, EdgesWhere in BuildingKitInternal.hpp) stand on these. The plan
+// and its tiles go to the sim together (task S3), and live here in it.
 
 #include <algorithm>
 #include <cstdint>
 #include <vector>
 
-#include "KitPlan.hpp"
+#include "mechapunk/sim/architect/KitPlan.hpp"
 
 namespace mechapunk::kit {
 

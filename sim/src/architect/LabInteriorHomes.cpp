@@ -1,4 +1,4 @@
-// The rooms of a home (LabInterior.hpp): each type is a set of rooms, each
+// The rooms of a home (LabPlan.hpp): each type is a set of rooms, each
 // with a least width and area, laid out in the unit's frame (u from the end
 // with the door, v from the door's wall to the windows).
 //
@@ -19,7 +19,7 @@
 #include <utility>
 #include <vector>
 
-#include "LabPlan.hpp"
+#include "mechapunk/sim/architect/LabPlan.hpp"
 
 namespace mechapunk {
 namespace {
