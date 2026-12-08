@@ -1,7 +1,7 @@
 // The outside of a finished building, from the building kit (task S, step
-// S2): GameKit gives the building's params, KitLook the look of each piece;
-// this turns them to face the street and makes statics of them. And the
-// scaffold of a building going up.
+// S2): BuildingPlan gives the building's params, KitLook the look of each
+// piece; this turns them to face the street and makes statics of them. And
+// the scaffold of a building going up.
 
 #include <exception>
 #include <filesystem>
@@ -10,8 +10,8 @@
 #include <spdlog/spdlog.h>
 
 #include "CityViewInternal.hpp"
-#include "GameKit.hpp"
 #include "KitLook.hpp"
+#include "mechapunk/sim/architect/BuildingPlan.hpp"
 
 namespace mechapunk {
 namespace {
@@ -54,7 +54,7 @@ std::vector<CityView::StaticItem> CityView::KitItems(const sim::Building& buildi
     if (!kitLoaded_) {
         LoadKitMeshes();
     }
-    const KitParams params = KitOf(building);
+    const KitParams params = PlanParamsOf(building);
     const std::vector<KitPiece> pieces = GenerateBuilding(params);
     std::vector<StaticItem> items;
     items.reserve(pieces.size());
@@ -80,7 +80,8 @@ std::vector<CityView::StaticItem> CityView::KitItems(const sim::Building& buildi
 // wrapped in scaffolding (poles a little out from the walls, a plank deck and a
 // guard rail at every floor) that rises with it, and a tower crane beside it.
 // All lengths in meters.
-void CityView::AddScaffold(std::uint32_t floors, vec3 center) {
+void CityView::AddScaffold(std::uint32_t floors, vec3 center,
+                           std::uint32_t lotWidth, std::uint32_t lotDepth) {
     constexpr vec3 kScaffoldSteel{0.78F, 0.56F, 0.14F};
     constexpr vec3 kPlank{0.42F, 0.31F, 0.18F};
     constexpr float kOut = 1.3F;          // Scaffold poles out from the walls.
@@ -88,8 +89,8 @@ void CityView::AddScaffold(std::uint32_t floors, vec3 center) {
     constexpr float kPole = 0.12F;
     constexpr float kPoleSpacing = 3.0F;
     constexpr float kRail = 1.0F;         // Guard rail over each deck.
-    const float halfW = kFootprintWidthMeters * 0.5F;
-    const float halfD = kFootprintDepthMeters * 0.5F;
+    const float halfW = static_cast<float>(lotWidth) * 0.5F;
+    const float halfD = static_cast<float>(lotDepth) * 0.5F;
     const float floorMeters = kFloorHeight / kS;
     const float top = static_cast<float>(floors) * floorMeters;
     const auto box = [&](float x0, float y0, float z0, float x1, float y1, float z1, vec3 color) {

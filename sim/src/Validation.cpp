@@ -21,6 +21,7 @@
 #include "Names.hpp"
 #include "mechapunk/sim/Guideway.hpp"
 #include "mechapunk/sim/Venues.hpp"
+#include "mechapunk/sim/architect/BuildingPlan.hpp"
 
 #include "WorldInternal.hpp"
 
@@ -86,6 +87,20 @@ std::expected<void, std::string> ValidateWorldState(const WorldState& state) {
             return fail(std::format("Building '{}' has no valid entrance or "
                                     "floors",
                                     building.name));
+        }
+        // The lot stands within the style's rules and the corner's room
+        // (task S4a): `LotFor` picks it so, and a save that breaks that
+        // is broken.
+        const StyleRules& rules = RulesOf(PlanStyleOf(building));
+        if (building.lotWidth < static_cast<std::uint32_t>(rules.minWidth) ||
+            building.lotWidth > kLotCornerMeters ||
+            building.lotDepth < static_cast<std::uint32_t>(rules.minDepth) ||
+            building.lotDepth > kLotCornerMeters) {
+            return fail(std::format(
+                "Building '{}' has a lot of {} x {} m, under its style's "
+                "{} x {} m least or over the corner's {} m",
+                building.name, building.lotWidth, building.lotDepth,
+                rules.minWidth, rules.minDepth, kLotCornerMeters));
         }
         // Metro depots (workplaces whose rooms are all crew rooms) carry no
         // building-level shift by design; their staff follow room-kind rules,

@@ -31,11 +31,21 @@ namespace mechapunk {
 namespace {
 
 // Distance from an intersection to the center of a building beside it:
-// half a street, a pavement and half the building.
+// half a street, a pavement and half the building. Parks keep this old
+// size; buildings stand on their own lots (task S4a), read with LotOffset.
 constexpr vec2 kQuadrantOffset{(kStreetWidth * 0.5F) + (1.6F * kS) +
                                    (kBuildingWidth * 0.5F),
                                (kStreetWidth * 0.5F) + (1.6F * kS) +
                                    (kBuildingDepth * 0.5F)};
+
+// The same distance for a building of its own lot: half a street, a
+// pavement and half the lot, per axis toward the corner.
+vec2 LotOffset(const sim::Building& building) {
+    return vec2{(kStreetWidth * 0.5F) + (1.6F * kS) +
+                    (static_cast<float>(building.lotWidth) * 0.5F * kS),
+                (kStreetWidth * 0.5F) + (1.6F * kS) +
+                    (static_cast<float>(building.lotDepth) * 0.5F * kS)};
+}
 
 constexpr float kWalkerPickRadius = 0.7F * kS;
 
@@ -201,16 +211,19 @@ CityView::CityView(const sim::City& city, std::uint64_t seed,
         const vec2 quadrant = kQuadrants.at(slot % kQuadrants.size());
         // A fifth building at one corner moves to the far side of the block.
         const float ring = slot < kQuadrants.size() ? 1.0F : 3.0F;
+        const vec2 offset = LotOffset(building);
         const vec3 centerOnGround =
             NodePosition(building.entrance) +
-            vec3{quadrant.x * kQuadrantOffset.x * ring, 0.0F,
-                 quadrant.y * kQuadrantOffset.y * ring};
+            vec3{quadrant.x * offset.x * ring, 0.0F,
+                 quadrant.y * offset.y * ring};
         const bool habitat = building.kind == sim::BuildingKind::Habitat;
         const float height = static_cast<float>(building.floors) * kFloorHeight;
         BuildingShape& shape = shapes_[building.id.value];
         shape = {.center = centerOnGround,
                  .height = height,
                  .floors = building.floors,
+                 .halfWidth = static_cast<float>(building.lotWidth) * 0.5F * kS,
+                 .halfDepth = static_cast<float>(building.lotDepth) * 0.5F * kS,
                  // The street is to the north (-z) when the building sits
                  // south of its intersection: turn its plans to face it.
                  .turned = quadrant.y > 0.0F,
@@ -220,7 +233,8 @@ CityView::CityView(const sim::City& city, std::uint64_t seed,
             // batched with the building so that all of it - the poles and the
             // crane stand outside its footprint - goes when the site is done.
             BatchApart(building.id.value,
-                       [&] { AddScaffold(building.floors, centerOnGround); });
+                       [&] { AddScaffold(building.floors, centerOnGround,
+                                         building.lotWidth, building.lotDepth); });
             continue;
         }
         buildingBlocks_.emplace(building.id.value, KitItems(building, shape));
@@ -234,7 +248,7 @@ CityView::CityView(const sim::City& city, std::uint64_t seed,
         neonSigns_.push_back(
             {.position = centerOnGround +
                          vec3{0.0F, signY,
-                              front * ((kBuildingDepth * 0.5F) + (2.5F * kS))},
+                              front * (shape.halfDepth + (2.5F * kS))},
              .color = habitat ? kHabitatNeon : kWorkplaceNeon,
              .building = building.id});
         // A sign over the door of each ground-floor unit, lit while it is a
@@ -245,15 +259,20 @@ CityView::CityView(const sim::City& city, std::uint64_t seed,
                 units.push_back(&room);
             }
         }
+        // The row of signs spans the lot's front, five meters in from its
+        // west end, as the old fixed 21 m span did on the old 26 m lot.
+        const float span = static_cast<float>(building.lotWidth) - 5.0F;
         const float unitWidth =
-            21.0F / static_cast<float>(std::max<std::size_t>(units.size(), 1));
+            span / static_cast<float>(std::max<std::size_t>(units.size(), 1));
+        const float rowStart = -shape.halfWidth / kS + 5.0F;
+        const float frontMeters = shape.halfDepth / kS;
         for (std::size_t index = 0; index < units.size(); ++index) {
-            const float x = -8.0F + (unitWidth * (static_cast<float>(index) + 0.5F));
+            const float x = rowStart + (unitWidth * (static_cast<float>(index) + 0.5F));
             unitSigns_.push_back(
                 {.room = units[index]->id,
-                 .panel = ToWorld(shape, 0, {x, 2.6F, (kFootprintDepthMeters * 0.5F) + 0.075F}),
+                 .panel = ToWorld(shape, 0, {x, 2.6F, frontMeters + 0.075F}),
                  .width = std::min(unitWidth - 1.0F, 3.0F) * kS,
-                 .light = ToWorld(shape, 0, {x, 2.9F, (kFootprintDepthMeters * 0.5F) + 2.0F})});
+                 .light = ToWorld(shape, 0, {x, 2.9F, frontMeters + 2.0F})});
             neonSigns_.push_back({.position = unitSigns_.back().light,
                                   .color = vec3(0.0F),
                                   .building = building.id,
@@ -374,9 +393,10 @@ vec3 CityView::PlotCenter(const sim::Building& building) const {
     const vec2 quadrant = kQuadrants.at(slot % kQuadrants.size());
     // A fifth building at one corner moves to the far side of the block.
     const float ring = slot < kQuadrants.size() ? 1.0F : 3.0F;
+    const vec2 offset = LotOffset(building);
     return NodePosition(building.entrance) +
-           vec3{quadrant.x * kQuadrantOffset.x * ring, 0.0F,
-                quadrant.y * kQuadrantOffset.y * ring};
+           vec3{quadrant.x * offset.x * ring, 0.0F,
+                quadrant.y * offset.y * ring};
 }
 
 void CityView::AddBuilding(const sim::Building& building) {
@@ -386,6 +406,8 @@ void CityView::AddBuilding(const sim::Building& building) {
     shapes_[building.id.value] = {.center = centerOnGround,
                                   .height = height,
                                   .floors = building.floors,
+                                  .halfWidth = static_cast<float>(building.lotWidth) * 0.5F * kS,
+                                  .halfDepth = static_cast<float>(building.lotDepth) * 0.5F * kS,
                                   // The street is to the north (-z) when the
                                   // building sits south of its intersection.
                                   .turned = centerOnGround.z >
@@ -394,7 +416,8 @@ void CityView::AddBuilding(const sim::Building& building) {
     if (site) {
         // A building going up is a scaffold: one thin slab per finished
         // floor, no block, no facade and no signs until its project ends.
-        AddScaffold(building.floors, centerOnGround);
+        AddScaffold(building.floors, centerOnGround, building.lotWidth,
+                    building.lotDepth);
         BatchStaticsFor(building.id.value);
         return;
     }
@@ -406,7 +429,7 @@ void CityView::AddBuilding(const sim::Building& building) {
     neonSigns_.push_back(
         {.position = centerOnGround +
                      vec3{0.0F, signY,
-                          front * ((kBuildingDepth * 0.5F) + (2.5F * kS))},
+                          front * (shape.halfDepth + (2.5F * kS))},
          .color = habitat ? kHabitatNeon : kWorkplaceNeon,
          .building = building.id});
     // A sign over the door of each ground-floor unit, lit while it is a
@@ -417,15 +440,20 @@ void CityView::AddBuilding(const sim::Building& building) {
             units.push_back(&room);
         }
     }
+    // The row of signs spans the lot's front, five meters in from its
+    // west end, as the old fixed 21 m span did on the old 26 m lot.
+    const float span = static_cast<float>(building.lotWidth) - 5.0F;
     const float unitWidth =
-        21.0F / static_cast<float>(std::max<std::size_t>(units.size(), 1));
+        span / static_cast<float>(std::max<std::size_t>(units.size(), 1));
+    const float rowStart = -shape.halfWidth / kS + 5.0F;
+    const float frontMeters = shape.halfDepth / kS;
     for (std::size_t index = 0; index < units.size(); ++index) {
-        const float x = -8.0F + (unitWidth * (static_cast<float>(index) + 0.5F));
+        const float x = rowStart + (unitWidth * (static_cast<float>(index) + 0.5F));
         unitSigns_.push_back(
             {.room = units[index]->id,
-             .panel = ToWorld(shape, 0, {x, 2.6F, (kFootprintDepthMeters * 0.5F) + 0.075F}),
+             .panel = ToWorld(shape, 0, {x, 2.6F, frontMeters + 0.075F}),
              .width = std::min(unitWidth - 1.0F, 3.0F) * kS,
-             .light = ToWorld(shape, 0, {x, 2.9F, (kFootprintDepthMeters * 0.5F) + 2.0F})});
+             .light = ToWorld(shape, 0, {x, 2.9F, frontMeters + 2.0F})});
         neonSigns_.push_back({.position = unitSigns_.back().light,
                               .color = vec3(0.0F),
                               .building = building.id,
@@ -621,7 +649,8 @@ std::optional<Pick> CityView::PickAt(const Ray& ray) const {
         }
     }
     for (const auto& [id, shape] : shapes_) {
-        const vec3 half{kBuildingWidth * 0.5F, 0.0F, kBuildingDepth * 0.5F};
+        // Each building's pick box is its own lot on the ground (S4a).
+        const vec3 half{shape.halfWidth, 0.0F, shape.halfDepth};
         // The open building is cut away above the floor being viewed, so its
         // rooms and robots are not hidden behind its full height.
         const float height =

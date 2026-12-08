@@ -1,7 +1,7 @@
 {
    "format": "mechapunk-save",
-   "version": 68,
-   "gameVersion": "0.68.0",
+   "version": 69,
+   "gameVersion": "0.69.0",
    "world": {
       "tick": 28370,
       "seed": 33,
@@ -218,6 +218,8 @@
                "entrance": 13,
                "floors": 6,
                "style": "slab",
+               "lotWidth": 24,
+               "lotDepth": 13,
                "shift": {
                   "startMinute": 0,
                   "lengthMinutes": 0,
@@ -1040,6 +1042,8 @@
                "entrance": 5,
                "floors": 7,
                "style": "gallery",
+               "lotWidth": 24,
+               "lotDepth": 19,
                "shift": {
                   "startMinute": 0,
                   "lengthMinutes": 0,
@@ -1238,6 +1242,8 @@
                "entrance": 8,
                "floors": 7,
                "style": "slab",
+               "lotWidth": 26,
+               "lotDepth": 16,
                "shift": {
                   "startMinute": 0,
                   "lengthMinutes": 0,
@@ -1592,6 +1598,8 @@
                "entrance": 12,
                "floors": 11,
                "style": "setback",
+               "lotWidth": 20,
+               "lotDepth": 18,
                "shift": {
                   "startMinute": 0,
                   "lengthMinutes": 0,
@@ -3051,6 +3059,8 @@
                "entrance": 13,
                "floors": 11,
                "style": "gallery",
+               "lotWidth": 25,
+               "lotDepth": 21,
                "shift": {
                   "startMinute": 0,
                   "lengthMinutes": 0,
@@ -3340,6 +3350,8 @@
                "entrance": 3,
                "floors": 3,
                "style": "shed",
+               "lotWidth": 22,
+               "lotDepth": 22,
                "shift": {
                   "startMinute": 1320,
                   "lengthMinutes": 480,
@@ -3421,6 +3433,8 @@
                "entrance": 3,
                "floors": 2,
                "style": "shed",
+               "lotWidth": 25,
+               "lotDepth": 25,
                "shift": {
                   "startMinute": 1320,
                   "lengthMinutes": 480,
@@ -3476,6 +3490,8 @@
                "entrance": 10,
                "floors": 3,
                "style": "shed",
+               "lotWidth": 25,
+               "lotDepth": 25,
                "shift": {
                   "startMinute": 360,
                   "lengthMinutes": 600,
@@ -3557,6 +3573,8 @@
                "entrance": 2,
                "floors": 2,
                "style": "shed",
+               "lotWidth": 21,
+               "lotDepth": 21,
                "shift": {
                   "startMinute": 1320,
                   "lengthMinutes": 480,
@@ -3625,6 +3643,8 @@
                "entrance": 5,
                "floors": 1,
                "style": "slab",
+               "lotWidth": 26,
+               "lotDepth": 22,
                "shift": {
                   "startMinute": 0,
                   "lengthMinutes": 0,
@@ -3654,6 +3674,8 @@
                "entrance": 13,
                "floors": 1,
                "style": "slab",
+               "lotWidth": 26,
+               "lotDepth": 22,
                "shift": {
                   "startMinute": 0,
                   "lengthMinutes": 0,
@@ -3683,6 +3705,8 @@
                "entrance": 5,
                "floors": 1,
                "style": "slab",
+               "lotWidth": 26,
+               "lotDepth": 22,
                "shift": {
                   "startMinute": 0,
                   "lengthMinutes": 0,
@@ -3712,6 +3736,8 @@
                "entrance": 7,
                "floors": 1,
                "style": "slab",
+               "lotWidth": 26,
+               "lotDepth": 22,
                "shift": {
                   "startMinute": 0,
                   "lengthMinutes": 0,

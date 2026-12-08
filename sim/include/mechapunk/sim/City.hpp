@@ -137,6 +137,12 @@ struct Building {
     std::uint32_t floors{1};
     // How the block is dressed and roofed; see `StyleOf` below.
     BuildingStyle style{BuildingStyle::Slab};
+    // The lot it stands on, in whole meters: width along the street,
+    // depth back from it (task S4a). `LotFor` picks it where generation
+    // makes the building and where construction raises one; the view
+    // stands the block on it.
+    std::uint32_t lotWidth{26};
+    std::uint32_t lotDepth{22};
     // Used by workplaces only.
     Shift shift;
     // Sorted by id.

@@ -26,7 +26,7 @@ how to make room in a module). One step, one commit; tick it in this file.
 
 ## Steps
 
-### - [ ] S4a. A building's lot is saved; the view stands buildings on it (saves, city-buildings, construction, view-massing)
+### - [x] S4a. A building's lot is saved; the view stands buildings on it (saves, city-buildings, construction, view-massing)
 **Depends on:** S3b. **Save change:** yes (next version; rule 3).
 **Manager's note (2026-12-08, dry-run):** all anchors verified. Decisions
 the step leaves open:
@@ -108,6 +108,20 @@ on the ground); `GameKitTests.cpp` becomes `tests/BuildingPlanTests.cpp`:
 the lot test reads the building's lot; the portal-at-lobby test goes (S5d
 brings it back on the plan's lobby).
 **Check:** build, ctest, the quick run; replace the save fixture.
+
+**Done (2026-12-08):** build clean, ctest 400/400, quick run
+(`--seed 1 --robots 2000 --days 6 --quiet`) ends without errors: Day 6
+10554 walks (4 min average), 7 late, 160805 cr earned, 110379 cr spent,
+18789 cr rent, 0 behind on rent; 2000 robots, money 984280. Save 69
+(game 0.69.0, oldest 69, no migration), fixture `v69-city.json`. Two
+deviations from the dry-run anchors, both forced: the view's batching owner
+check (`app/CityStatic.cpp`) reads each shape's lot halves instead of the
+fixed 26 x 22, or facade cubes of a larger lot would not hide with its
+block; and `LotFor` ignores `floors` - the hash reads the id alone, so one
+seed gives one lot on every machine whatever the floor count, and a site's
+lot must not move while it rises. `MakeSeedDormitory` and the metro depots
+are not `LotFor` call sites (the note lists four) and keep the 26 x 22
+defaults, which validation accepts under their styles' rules.
 
 ### - [ ] S5a. Dorms are a style (city-styles, city-buildings, saves)
 **Depends on:** S4a. **Save change:** yes.

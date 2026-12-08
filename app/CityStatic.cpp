@@ -67,15 +67,16 @@ void CityView::BuildStaticBatches() {
         group.transforms.push_back(item.transform);
     };
     // Cubes on a building's footprint (windows, signs) belong to it, and
-    // hide with its block while it is open; streets never do.
+    // hide with its block while it is open; streets never do. Each
+    // building's footprint is its own lot (task S4a).
     const auto owner = [&](const StaticItem& item) -> std::uint64_t {
         if (item.mesh != assets_.cube.get() || item.material == assets_.street) {
             return 0;
         }
         for (const auto& [id, shape] : shapes_) {
             const vec3 offset = glm::abs(item.transform.position - shape.center);
-            if (offset.x <= (kBuildingWidth * 0.5F) + (0.1F * kS) &&
-                offset.z <= (kBuildingDepth * 0.5F) + (0.1F * kS)) {
+            if (offset.x <= shape.halfWidth + (0.1F * kS) &&
+                offset.z <= shape.halfDepth + (0.1F * kS)) {
                 return id;
             }
         }

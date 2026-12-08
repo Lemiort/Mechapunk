@@ -7,13 +7,15 @@ current version is kept.
 
 | File            | Version | How it was made                                                           |
 | --------------- | ------- | ------------------------------------------------------------------------- |
-| `v68-city.json` | 68      | `mechapunk-sim --seed 33 --robots 100 --minutes 28370 --save v68-city.json` (game 0.68.0) |
+| `v69-city.json` | 69      | `mechapunk-sim --seed 33 --robots 100 --minutes 28370 --save v69-city.json` (game 0.69.0) |
 
-`v68-city.json` stops on the third Saturday (Day 20, 16:50) in a town of 100
+`v69-city.json` stops on the third Saturday (Day 20, 16:50) in a town of 100
 robots, with every system of the game running: City Hall collecting taxes,
 venues with prices and rents moved, apartment classes, police and metro
 staff, gangs, a chronicle that names accounts, the city's free plots and
-every building's architectural style. It raised no construction site, so its
+every building's architectural style and the lot it stands on (task S, step
+S4a: `lotWidth` and `lotDepth` in whole meters, picked by `LotFor` where the
+building was made). It raised no construction site, so its
 projects are empty. Every tunable number of the simulation is a saved setting
 (behaviour, careers, the city's layout, money, population, social life,
 venues; since version 30 the seed town's, since 31 the wealth spread, since
@@ -22,7 +24,11 @@ settings, since 35 the metro growth settings, since 36 the bank growth
 setting, since 37 the corporation growth setting, since 38 the price index in
 the daily statistics, since 39 the inflation target settings, since 40 the
 gang growth settings, since 41 the growth events of the chronicle); this one
-was made with the defaults. From version 47 every robot also carries the list of items it holds (empty when
+was made with the defaults. From version 69 every building also saves the lot
+it stands on, `lotWidth` and `lotDepth` in whole meters (task S, step S4a):
+`LotFor` picks it where the city is generated and where a site rises - the
+style's rules' least plus a share of the corner's room up to 32 m - and the
+view stands the block on it, parks keeping the old size. From version 47 every robot also carries the list of items it holds (empty when
 nothing is in its hands). From version 42 every robot also carries its
 five body parts: head, torso, left hand, right hand and legs, each with a
 condition from 0 to 1000 and a flag saying the part is lost, plus the hand

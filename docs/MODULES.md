@@ -62,7 +62,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | runner | 15k | `World.hpp`, `main.cpp` |
 | view-core | 21k | `CityView.hpp`, `CityViewInternal.hpp`, `CityView.cpp`, `CityStatic.cpp` |
 | view-lights | 13k | `CityView.hpp`, `CityViewInternal.hpp`, `CityLights.cpp`, `CitySky.cpp` |
-| view-massing | 21k | `CityView.hpp`, `CityViewInternal.hpp`, `Massing.hpp`, `Plates.hpp`, `Massing.cpp`, `CityMassing.cpp`, `GameKit.hpp`, `KitLook.hpp`, `MassingTests.cpp` |
+| view-massing | 22k | `CityView.hpp`, `CityViewInternal.hpp`, `Massing.hpp`, `Plates.hpp`, `Massing.cpp`, `CityMassing.cpp`, `BuildingPlan.hpp`, `KitLook.hpp`, `MassingTests.cpp` |
 | plates | 7k | `BuildingForm.hpp`, `Plates.hpp`, `Plates.cpp`, `Massing.hpp`, `MassingTests.cpp` |
 | site-style | 10k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `City.hpp`, `SiteStyleTests.cpp` |
 | view-robots | 21k | `CityView.hpp`, `CityViewInternal.hpp`, `CityRobots.cpp`, `CityDrivers.cpp`, `Metro.hpp` |
@@ -78,7 +78,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | building-windows | 14k | `BuildingKit.hpp`, `KitPlan.hpp`, `KitFloorplate.hpp`, `BuildingKitInternal.hpp`, `BuildingWindows.cpp` |
 | building-lab | 15k | `BuildingKit.hpp`, `KitPlan.hpp`, `KitLook.hpp`, `BuildingLab.cpp`, `GameRenderer.hpp`, `OrbitCamera.hpp`, `LabLines.hpp`, `LabPanels.hpp` |
 | lab-lines | 2k | `LabLines.hpp`, `LabLines.cpp` |
-| game-kit | 9k | `BuildingKit.hpp`, `KitPlan.hpp`, `GameKit.hpp`, `GameKit.cpp`, `KitLook.hpp`, `KitLook.cpp`, `GameKitTests.cpp` (a game building as kit params; how its pieces look) |
+| game-kit | 11k | `BuildingKit.hpp`, `KitPlan.hpp`, `BuildingPlan.hpp`, `KitLook.hpp`, `KitLook.cpp`, `BuildingPlan.cpp`, `BuildingPlanTests.cpp` (a game building as kit params and the lot it stands on; how its pieces look) |
 | lab-panels | 6k | `BuildingKit.hpp`, `KitPlan.hpp`, `LabPanels.hpp`, `LabPanels.cpp` |
 | lab-plan | 13k | `KitPlan.hpp`, `KitFloorplate.hpp`, `LabPlan.hpp`, `LabInteriorPlan.cpp` |
 | lab-interior | 18k | `BuildingKit.hpp`, `KitPlan.hpp`, `LabInterior.hpp`, `LabPlan.hpp`, `LabInteriorWalls.cpp`, `LabInteriorTests.cpp` |

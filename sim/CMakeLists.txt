@@ -63,6 +63,7 @@ add_library(mechapunk_sim STATIC
     # The architect (task S3): the styles' tables and the floor plans, moved
     # from app/ so the sim can take its rooms from them (namespace mechapunk).
     src/architect/BuildingStyles.cpp
+    src/architect/BuildingPlan.cpp
     src/architect/LabInteriorPlan.cpp
     src/architect/LabInteriorWork.cpp
     src/architect/LabInteriorTower.cpp

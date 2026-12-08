@@ -22,6 +22,7 @@
 #include "mechapunk/sim/Construction.hpp"
 #include "mechapunk/sim/Economy.hpp"
 #include "mechapunk/sim/World.hpp"
+#include "mechapunk/sim/architect/BuildingPlan.hpp"
 
 namespace mechapunk::sim {
 using namespace construction;
@@ -107,6 +108,14 @@ void World::ReviewConstruction() {
             .shift = kind == BuildingKind::Workplace ? kSiteShift : Shift{},
             .rooms = {},
         };
+        // The lot the style's rules and a half-central corner give, as
+        // generation gives its buildings (task S4a). The floor count the
+        // style was read from: the lot is read once and does not move
+        // while the site rises. (The plot is a `CityLot` above; this is
+        // the building's own lot in meters.)
+        const Lot siteLot = LotFor(kind, building.style, floors + 1, id, 0.5);
+        building.lotWidth = siteLot.width;
+        building.lotDepth = siteLot.depth;
         // The office of the site: the builders' room, owned by the site's
         // owner like its floors, asking no rent because nobody is charged
         // for an office. It is the only room on the ground floor, and

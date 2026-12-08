@@ -11,6 +11,7 @@
 #include "CityInternal.hpp"
 #include "mechapunk/sim/BuildingForm.hpp"
 #include "mechapunk/sim/Venues.hpp"
+#include "mechapunk/sim/architect/BuildingPlan.hpp"
 
 namespace mechapunk::sim::city_build {
 
@@ -113,6 +114,11 @@ Building MakeHabitat(const CityParams& params, Pcg32& random,
     // The style comes first: its plates decide what each floor holds.
     building.floors = floors + 1;
     building.style = StyleOf(building.kind, building.id, building.floors);
+    // The lot the style's rules and this corner's centrality give (S4a).
+    const Lot lot = LotFor(building.kind, building.style, building.floors,
+                           building.id, centrality);
+    building.lotWidth = lot.width;
+    building.lotDepth = lot.depth;
     std::vector<ApartmentClass> classes;
     std::vector<std::uint32_t> homes;
     const bool luxury = !dormitory && centrality >= kLuxuryCentrality;
@@ -222,6 +228,11 @@ Building MakeWorkplace(const CityParams& params, Pcg32& random,
     };
     building.floors = FloorsFor(building.kind, building.id, workspaces.size(), perFloor);
     building.style = StyleOf(building.kind, building.id, building.floors);
+    // The lot the style's rules and this corner's centrality give (S4a).
+    const Lot lot = LotFor(building.kind, building.style, building.floors,
+                           building.id, centrality);
+    building.lotWidth = lot.width;
+    building.lotDepth = lot.depth;
     PlaceWorkspaces(building, workspaces, perFloor);
     return building;
 }
@@ -298,6 +309,14 @@ Building MakeSeedWorkshop(const CityParams& params, Pcg32& random,
     };
     building.floors = FloorsFor(building.kind, building.id, workspaces.size(), perFloor);
     building.style = StyleOf(building.kind, building.id, building.floors);
+    // The lot the style's rules and the seed town's corner give, by the
+    // same expression the generators use for their centrality (S4a).
+    const double centrality =
+        Centrality(node, params.gridSize) * Urbanity(params.residents);
+    const Lot lot = LotFor(building.kind, building.style, building.floors,
+                           building.id, centrality);
+    building.lotWidth = lot.width;
+    building.lotDepth = lot.depth;
     PlaceWorkspaces(building, workspaces, perFloor);
     return building;
 }

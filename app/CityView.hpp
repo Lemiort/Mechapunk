@@ -201,6 +201,11 @@ private:
         glm::vec3 center;  // On the ground.
         float height{};
         std::uint32_t floors{};
+        // Half the building's lot, in world units: the pick box and the
+        // batching's owner check read them (task S4a: buildings stand on
+        // their own lots, parks keep the old size).
+        float halfWidth{};
+        float halfDepth{};
         // Buildings face their street: plans are turned half way round when
         // the street is to the north.
         bool turned{false};
@@ -496,14 +501,17 @@ private:
     void SubmitInterior(RenderQueue& queue, const WorldFrame& frame,
                         double renderTick, const Selection& selection);
     // The outside of a finished building from the building kit (task S,
-    // step S2; CityMassing.cpp): every piece of GameKit's params as a box or
-    // an ornament's mesh, turned with its plans when it faces north. Batched
-    // under the building, a draw per mesh and material.
+    // step S2; CityMassing.cpp): every piece of the building's plan params
+    // (BuildingPlan.hpp) as a box or an ornament's mesh, turned with its
+    // plans when it faces north. Batched under the building, a draw per
+    // mesh and material.
     std::vector<StaticItem> KitItems(const sim::Building& building, const BuildingShape& shape);
     // The ornaments' meshes, loaded once, on the first building drawn.
     void LoadKitMeshes();
-    // The thin slab of every standing floor of a building going up.
-    void AddScaffold(std::uint32_t floors, glm::vec3 center);
+    // The thin slab of every standing floor of a building going up, on the
+    // building's lot (task S4a).
+    void AddScaffold(std::uint32_t floors, glm::vec3 center,
+                     std::uint32_t lotWidth, std::uint32_t lotDepth);
     // Groups statics_ and the building blocks into batches by building,
     // or for the rest by area, mesh and material.
     void BuildStaticBatches();
