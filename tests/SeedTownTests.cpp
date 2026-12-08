@@ -4,15 +4,16 @@
 #include <gtest/gtest.h>
 
 #include <algorithm>
+#include <array>
 #include <cstdint>
 #include <vector>
 
-#include "mechapunk/sim/BuildingForm.hpp"
 #include "mechapunk/sim/City.hpp"
 #include "mechapunk/sim/Random.hpp"
 #include "mechapunk/sim/Settings.hpp"
 #include "mechapunk/sim/Venues.hpp"
 #include "mechapunk/sim/World.hpp"
+#include "mechapunk/sim/architect/PlanRooms.hpp"
 
 namespace sim = mechapunk::sim;
 
@@ -56,10 +57,20 @@ TEST(SeedTown, HasTheRoomsAskedFor) {
     const sim::City city = SeedTown(2, settings);
     EXPECT_EQ(Count(city, sim::RoomKind::ChargingBay), 1U);
     EXPECT_EQ(Count(city, sim::RoomKind::Diner), 1U);
-    // Six floors of dorm rooms, as many on each as its shape holds.
+    // Six floors of dorm rooms, as many on each as the plan cuts (task
+    // S5b): the seed dormitory's rooms read off the lab's dorm plan, so
+    // the count is asked of the plan the town read rather than of the
+    // plate, and the ground floor's beds are rooms too.
+    const mechapunk::LabInterior interior = mechapunk::PlanInterior(
+        mechapunk::HabitatPlanParams(
+            city.buildings.front(), std::array<std::uint16_t, 4>{40, 30, 20, 10}));
     std::uint32_t beds = 0;
-    for (std::uint32_t floor = 1; floor <= 6; ++floor) {
-        beds += sim::HomesOn(sim::PlateOf(city.buildings.front(), floor), sim::ApartmentClass::Dorm);
+    for (const mechapunk::LabFloorPlan& floorPlan : interior.floors) {
+        for (const mechapunk::LabUnit& unit : floorPlan.units) {
+            if (mechapunk::ClassOf(unit.kind) == sim::ApartmentClass::Dorm) {
+                ++beds;
+            }
+        }
     }
     EXPECT_EQ(Count(city, sim::RoomKind::Apartment), beds);
     EXPECT_GE(beds, 6U * 6U);
@@ -247,11 +258,15 @@ TEST(SeedTown, SmallestEconomyAddsUp) {
 TEST(SeedTown, FullDormsRaiseADormitory) {
     sim::SimSettings settings;
     settings.city.seedTown = 1;
-    settings.city.seedDormFloors = 2;  // 24 beds.
+    // Three floors of dorm rooms, the plan's 33 beds (task S5b): the plate
+    // held 24, one per robot, and the plan's dorm cuts a few fewer - so the
+    // town runs 30 robots, 30 of the 33 beds lived in, the last night's
+    // ninth part free under the 10 per cent the rule reads.
+    settings.city.seedDormFloors = 3;
     settings.construction.streakNights = 2;
     settings.construction.freeBedsPercent = 10;
     sim::World world =
-        sim::World::Generate({.seed = 1, .robots = 24, .settings = settings});
+        sim::World::Generate({.seed = 1, .robots = 30, .settings = settings});
     const sim::Building* dormitory = nullptr;
     for (int night = 0; night < 3 && dormitory == nullptr; ++night) {
         world.RunFor(sim::kMinutesPerDay);

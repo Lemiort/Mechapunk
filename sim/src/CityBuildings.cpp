@@ -12,13 +12,14 @@
 #include "mechapunk/sim/BuildingForm.hpp"
 #include "mechapunk/sim/Venues.hpp"
 #include "mechapunk/sim/architect/BuildingPlan.hpp"
+#include "mechapunk/sim/architect/PlanRooms.hpp"
 
 namespace mechapunk::sim::city_build {
 
 namespace {
 constexpr double kTypicalResidents = 45.0;
-// Habitats this central or more have penthouses on top.
-constexpr double kLuxuryCentrality = 0.3;
+// The homes a generated habitat's plan cuts, studio to three bedrooms (S5b).
+constexpr std::array<std::uint16_t, 4> kHabitatDemand{40, 30, 20, 10};
 
 template <typename T>
 const T& Pick(std::span<const T> items, Pcg32& random) {
@@ -32,25 +33,6 @@ constexpr std::array kStoreOrder{
     RoomKind::Clinic,     RoomKind::Bar,         RoomKind::Arcade,
     RoomKind::Shop,       RoomKind::BlackMarket};
 
-std::uint32_t RentPercent(ApartmentClass kind) {
-    switch (kind) {
-        case ApartmentClass::OneBedroom: return 150;
-        case ApartmentClass::TwoBedroom: return 240;
-        case ApartmentClass::Penthouse: return 600;
-        default: return 100;
-    }
-}
-
-std::string_view RoomLabel(ApartmentClass kind) {
-    switch (kind) {
-        case ApartmentClass::Dorm: return "Dorm Room";
-        case ApartmentClass::Studio: return "Studio";
-        case ApartmentClass::OneBedroom: return "Flat";
-        case ApartmentClass::TwoBedroom: return "Two-Bedroom Flat";
-        case ApartmentClass::Penthouse: return "Penthouse";
-        default: return "Apartment";
-    }
-}
 // The height of a workplace of `kind` and `id` that holds `count`
 // workspaces: the lowest whose floors, shaped by the style that height gets,
 // have room for them all. `perFloor` says how many one floor holds.
@@ -89,10 +71,10 @@ void PlaceWorkspaces(Building& building, std::vector<Room>& workspaces, PerFloor
 }
 }  // namespace
 
-// Ground-floor stores and homes above. A dormitory is dorm rooms on every
-// floor; other habitats have studios low down, flats above, two-bedroom
-// flats near the top, and in the middle of the city penthouses on top.
-// Store kinds rotate through every venue kind so each city has some of each.
+// Ground-floor stores and homes read off the architect's plan (S5b): the
+// plan's home units become the rooms and the ground floor's shopfront units
+// the stores, a dormitory's plan being dorm rooms. Store kinds rotate
+// through every venue kind so each city has some of each.
 Building MakeHabitat(const CityParams& params, Pcg32& random,
                      std::vector<std::uint32_t>& buildingsAt,
                      EntityIdAllocator& ids, std::uint32_t number,
@@ -122,27 +104,38 @@ Building MakeHabitat(const CityParams& params, Pcg32& random,
                            building.id, centrality);
     building.lotWidth = lot.width;
     building.lotDepth = lot.depth;
-    std::vector<ApartmentClass> classes;
-    std::vector<std::uint32_t> homes;
-    const bool luxury = !dormitory && centrality >= kLuxuryCentrality;
-    for (std::uint32_t floor = 1; floor <= floors; ++floor) {
-        ApartmentClass wanted = ApartmentClass::TwoBedroom;
-        if (dormitory) {
-            wanted = ApartmentClass::Dorm;
-        } else if (luxury && floor + 2 > floors) {
-            wanted = ApartmentClass::Penthouse;
-        } else if (floor * 3 <= floors) {
-            wanted = ApartmentClass::Studio;
-        } else if (floor * 3 <= floors * 2) {
-            wanted = ApartmentClass::OneBedroom;
-        }
-        const FloorPlate plate = PlateOf(building, floor);
-        classes.push_back(FitClass(plate, wanted));
-        homes.push_back(HomesOn(plate, classes.back()));
+    // The plan the homes and the ground floor's shops are read off (S5b). A
+    // dormitory's floors are dorm rooms, so its plan is the lab's dorm; a
+    // skyscraper's lab interior is offices with no homes at all, so the point
+    // tower's interior - which cuts homes - is read instead. The building
+    // keeps its own style for the lot and the view; only this read changes.
+    KitParams plan = HabitatPlanParams(building, kHabitatDemand);
+    if (dormitory) {
+        plan.style = LabStyle::Dorm;
+        plan = Clamped(plan);
     }
+    const LabInterior interior = PlanInterior(plan);
+    // The residents the plan's homes sleep and the ground floor's shop units,
+    // read off the plan before the draws below: the store count follows the
+    // residents and the stores open on the shop units. The homes are the very
+    // `HomesOfFloor` homes `RoomsOfPlan` makes after the draws - the plan can
+    // pack more units on a floor than the view draws frames for, and a room
+    // the view cannot draw has no way for its robot.
     std::uint32_t residents = 0;
-    for (std::size_t index = 0; index < classes.size(); ++index) {
-        residents += homes[index] * Sleeps(classes[index]);
+    std::vector<std::uint32_t> shopUnits;
+    for (std::size_t index = 0; index < interior.floors.size(); ++index) {
+        const LabFloorPlan& floorPlan = interior.floors[index];
+        if (index == 0) {
+            for (std::size_t unit = 0; unit < floorPlan.units.size(); ++unit) {
+                if (IsShop(floorPlan.units[unit].kind)) {
+                    shopUnits.push_back(static_cast<std::uint32_t>(unit));
+                }
+            }
+        }
+        for (const auto& home : HomesOfFloor(building, floorPlan,
+                                             static_cast<std::uint32_t>(index))) {
+            residents += Sleeps(home.second);
+        }
     }
     const std::uint32_t stores = random.UniformInt(static_cast<std::uint32_t>(params.city.minStores), static_cast<std::uint32_t>(params.city.maxStores)) +
                                  (residents >= static_cast<std::uint32_t>(params.city.residentsForExtraStore) ? 1 : 0);
@@ -150,9 +143,10 @@ Building MakeHabitat(const CityParams& params, Pcg32& random,
     const double capacityScale =
         std::max(1.0, (static_cast<double>(residents) * kAverageStores) /
                           (kTypicalResidents * static_cast<double>(stores)));
-    // The ground floor has room for so many side by side; the draws above are
-    // made all the same.
-    const std::uint32_t opened = std::min(stores, StoresOn(PlateOf(building, 0)));
+    // The ground floor's shopfront units are the stores' rooms; the draws
+    // above are made all the same.
+    const std::uint32_t opened =
+        std::min(stores, static_cast<std::uint32_t>(shopUnits.size()));
     for (std::uint32_t store = 0; store < opened; ++store) {
         const RoomKind kind = kStoreOrder.at(storeRotation++ % kStoreOrder.size());
         const VenueRules& rules = *FindVenueRules(kind);
@@ -164,26 +158,27 @@ Building MakeHabitat(const CityParams& params, Pcg32& random,
              .kind = kind,
              .floor = 0,
              .capacity = static_cast<std::uint32_t>(
-                 std::lround(static_cast<double>(capacity) * capacityScale))});
+                 std::lround(static_cast<double>(capacity) * capacityScale)),
+             .unit = shopUnits.at(store)});
+    }
+    // The shopfront units the stores did not take stand empty, as `CloseUnit`
+    // leaves a closed venue (Units.cpp).
+    for (std::size_t store = opened; store < shopUnits.size(); ++store) {
+        building.rooms.push_back(
+            {.id = ids.Allocate(),
+             .name = "Empty Unit",
+             .kind = RoomKind::VacantStore,
+             .floor = 0,
+             .unit = shopUnits.at(store)});
     }
     const std::uint32_t baseRent = random.UniformInt(static_cast<std::uint32_t>(params.city.minBaseRent), static_cast<std::uint32_t>(params.city.maxBaseRent));
-    for (std::uint32_t floor = 1; floor <= floors; ++floor) {
-        const ApartmentClass kind = classes[floor - 1];
-        const std::uint32_t perFloor = homes[floor - 1];
-        for (std::uint32_t index = 0; index < perFloor; ++index) {
-            building.rooms.push_back(
-                {.id = ids.Allocate(),
-                 .name = perFloor == 1 ? std::format("{} {}", RoomLabel(kind), floor)
-                                       : std::format("{} {}-{:02}", RoomLabel(kind), floor, index + 1),
-                 .kind = RoomKind::Apartment,
-                 .floor = floor,
-                 .capacity = Sleeps(kind),
-                 .rent = kind == ApartmentClass::Dorm
-                             ? static_cast<std::uint32_t>(params.city.dormRent) + (floor / 4)
-                             : (baseRent + floor) * RentPercent(kind) / 100,
-                 .apartmentClass = kind});
-        }
-    }
+    // The homes read off the plan (S5b): no draw - every draw above is made,
+    // in the order generation has always made them. `RoomsOfPlan` hands back
+    // the shopfront units too; the read above already collected them.
+    std::vector<std::uint32_t> groundFloorShops;
+    RoomsOfPlan(building, interior, baseRent,
+                static_cast<std::uint32_t>(params.city.dormRent), ids,
+                building.rooms, groundFloorShops);
     return building;
 }
 
@@ -261,23 +256,19 @@ Building MakeSeedDormitory(const CityParams& params, Pcg32& random,
              .floor = 0,
              .capacity = random.UniformInt(rules.minCapacity, rules.maxCapacity)});
     }
-    // A new town's first block is a dormitory (task S5a): its beds are
-    // counted on twelve dorm rooms a floor.
+    // A new town's first block is a dormitory (task S5a); its beds are read
+    // off the lab's dorm plan (S5b), which the building's own `Dorm` style
+    // selects - the demand is the habitats', which a dorm's plan ignores. The
+    // ground floor's shopfront units stand empty: the seed town has its
+    // charging bay and diner, no shops. No market rent is drawn - a dorm
+    // room's rent is the housing office's.
     building.style = BuildingStyle::Dorm;
-    for (std::uint32_t floor = 1; floor <= floors; ++floor) {
-        const std::uint32_t rooms = HomesOn(PlateOf(building, floor), ApartmentClass::Dorm);
-        for (std::uint32_t index = 0; index < rooms; ++index) {
-            building.rooms.push_back(
-                {.id = ids.Allocate(),
-                 .name = std::format("{} {}-{:02}", RoomLabel(ApartmentClass::Dorm), floor,
-                                     index + 1),
-                 .kind = RoomKind::Apartment,
-                 .floor = floor,
-                 .capacity = Sleeps(ApartmentClass::Dorm),
-                 .rent = static_cast<std::uint32_t>(params.city.dormRent) + (floor / 4),
-                 .apartmentClass = ApartmentClass::Dorm});
-        }
-    }
+    const LabInterior interior =
+        PlanInterior(HabitatPlanParams(building, kHabitatDemand));
+    std::vector<std::uint32_t> shopUnits;
+    RoomsOfPlan(building, interior, 0,
+                static_cast<std::uint32_t>(params.city.dormRent), ids,
+                building.rooms, shopUnits);
     return building;
 }
 

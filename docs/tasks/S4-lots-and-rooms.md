@@ -219,7 +219,7 @@ baseline exactly: Day 6 10554 walks (4 min average), 7 late, 160805 cr
 earned, 110379 cr spent, 18789 cr rent, 0 behind; money 984280. ctest
 401/401.
 
-### - [ ] S5b. Homes and stores from the plan (city-buildings, construction, saves)
+### - [x] S5b. Homes and stores from the plan (city-buildings, construction, saves)
 **Depends on:** S5a. **Save change:** yes.
 **Manager's note (2026-12-08, dry-run):** all anchors verified. Decisions
 the step leaves open:
@@ -320,6 +320,13 @@ the step leaves open:
   `HousingDemand.cpp` with the city sources. Regenerate
   `docs/MODULES.md` tables with `python scripts/context_budget.py
   --markdown`, keep the hand annotations; the budget must exit 0.
+- **Before numbers** (40 day run at HEAD d726258, seed 1, 10000 robots,
+  last day's summary): rents 9/21/56/118/252 (dorm..penthouse),
+  `vacantApartments` 5930, `emptyUnits` 24, `medianWealth` 359 credits,
+  crime 69 robberies (6124 cr stolen), 15 arrests, 0 gang fights.
+  **After numbers** (2026-12-08, after the change): rents 9/22/70/100/272,
+  `vacantApartments` 6039, `emptyUnits` 14, `medianWealth` 209 credits,
+  crime 69 robberies (5298 cr stolen), 10 arrests, 0 gang fights.
 
 **Open:** `sim/src/CityBuildings.cpp`, `sim/include/mechapunk/sim/architect/LabPlan.hpp`,
 `sim/include/mechapunk/sim/City.hpp` (`Room`); `rg -n "HomesOn|PlateOf" sim/src`;
@@ -351,6 +358,71 @@ class; a city generated twice is the same; homes per habitat are within 50%
 of what the plates gave (write both numbers down in this file).
 **Check:** build, ctest, quick run, and the 40 day run at 10000 robots:
 write down rents, vacancy, wealth median and crime before and after.
+**40 day baseline at HEAD (manager, 2026-12-08, before any edit; seed 1,
+10000 robots, 40 days, 517 s):** Day 40 - rents 9/21/56/118/252
+(dorm/studio/oneBed/twoBed/penthouse), 5930 vacant apartments, 24 empty
+units, wealth median 359 cr (384 wealth), crime 69 robberies / 15
+arrests / 0 gang fights. Log:
+`C:\Users\lemio.BEHEMOTH\AppData\Local\Temp\opencode\s5b-baseline-before.txt`.
+
+**Home totals (2026-12-08, measured, `Generate(11, 250)`):** the plan
+cuts 415 homes, the plates the old way would have held 442 - the plan
+packs 94% of what the plates gave, inside the 50% band the step asks.
+
+**Done (2026-12-08, per the manager's note):** `Room` saves its plan
+unit index (`unit`, last in the struct so every designated initialiser
+stays valid, saved as `"unit"`); save 71 (game 0.71.0, oldest 71, no
+migration). The fixture is `v71-city.json` at minute 28371 instead of
+28370 - the plan-based sim has no walking robot at 28370 and the
+fixture's route tests read one; 28371 has two, and all 13 save tests
+pass. New `PlanRooms.hpp/.cpp` (game-kit): `RoomsOfPlan` maps plan
+units to rooms with the old plate rules' rent, capacity and names and
+hands the shopfront units back as indices - no randomness is drawn in
+it, so `MakeHabitat`'s venue draws keep their order - and
+`HomesOfFloor` caps a floor's homes to the frames the view draws frames
+for. The cap was needed because the plan's knapsack (`DormFloor`)
+packs more dorm units per floor than the store floor's arms hold rooms;
+the view side clamps its arm share to match (`StoreFloor`'s ground
+floor `ArmShare(6, 2, 2)` overflowed). Generation reads the plan
+(skyscrapers the point tower's interior, dormitories the lab's dorm); a
+site's raise reads it at the target height with `World::HomeDemand()`
+(new `HousingDemand.cpp`; declared in `World.hpp` beside
+`ReviewConstruction`, not `CityInternal.hpp` as the note said - it is a
+World member). `VacantStore` rooms stand ownerless and empty by design,
+so `Economy.cpp`'s no-owner check and `Validation.cpp`'s capacity check
+exempt them.
+
+Tests: no assertion deleted or weakened. Three recount tests
+(`BuildingForm.GeneratedFloorsHoldWhatTheirPlatesHold`,
+`Housing.CitiesHaveEveryClassOfHome`, `City.HomesStandInTheirPlanUnits`)
+restate the sim's read via `HomesOfFloor` with exact equality kept; the
+seed town's bed count is recomputed from the plan;
+`SeedTown.FullDormsRaiseADormitory` runs 3 floors and 30 robots (the
+plan's 33 beds, not the plate's 24). Eight seeds re-pin where the
+plan-based town moved a test's premise (each dated 2026-12-08 in the
+file; `GangOfficerTests.cpp` among them).
+
+Making room (guide recipe, pure moves, no threshold change): S5b's
+additions left generation at 26278 and construction at 25071 tokens of
+the 25000 budget, so the two S5b homes tests (with a copy of the
+`Generate` helper) moved from `CityTests.cpp` to a new
+`CityHomesTests.cpp` in city-buildings, and `ZoningOf` moved from
+`Construction.cpp` to a new `Zoning.cpp` in a new zoning module (both
+its callers named in the file's header). So
+`scripts/context_budget.py`'s module lists gained the note's files
+(game-kit's `PlanRooms.hpp/.cpp`, city-buildings'
+`HousingDemand.cpp`) and the split's two (`tests/CityHomesTests.cpp`,
+`sim/src/Zoning.cpp`); no threshold moved. Proven pure at seed 7: the
+run log and the save JSON are byte-identical before and after the move.
+Final budgets: generation 24794, city-buildings 15065, construction
+24964 - 36 tokens of headroom, the next addition to a construction file
+needs the recipe again - zoning 1312; `docs/MODULES.md` regenerated,
+hand annotations kept; the script exits 0.
+
+Quick run (`--seed 1 --robots 2000 --days 6 --quiet`): Day 6 10042
+walks (5 min average), 8 late, 162642 cr earned, 107700 cr spent, 19164
+cr rent, 0 behind; money 987656 (46 created today - adds up). The 40
+day run after the change is next to the baseline above. ctest 403/403.
 
 ### - [ ] S5c. Workspaces from the plan, plates gone (city-buildings, construction, building-form)
 **Depends on:** S5b. **Save change:** yes.

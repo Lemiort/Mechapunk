@@ -16,7 +16,9 @@
 
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <cstdint>
+#include <map>
 #include <optional>
 #include <string>
 #include <unordered_set>
@@ -31,6 +33,7 @@
 #include "mechapunk/sim/GameTime.hpp"
 #include "mechapunk/sim/Save.hpp"
 #include "mechapunk/sim/World.hpp"
+#include "mechapunk/sim/architect/PlanRooms.hpp"
 
 namespace sim = mechapunk::sim;
 
@@ -52,6 +55,64 @@ constexpr std::int64_t kUnemploymentPercent = 5;
         }
     }
     return nullptr;
+}
+
+// The homes the architect's plan gives floor `floor` of `building` read at
+// the height it will reach, `targetFloors` (task S5b): a construction raise
+// reads the plan at its target height with the demand `World::HomeDemand()`
+// asks, which is private - so the demand is restated here the way it counts:
+// the market's homes in the city (`ApartmentClass::Studio` up) and the
+// robots in them, `CountResidents`' way. No robot moves home between the
+// midnight the review raises and the end of the day the test reads.
+[[nodiscard]] std::size_t PlanHomesOn(const sim::World& world,
+                                      const sim::Building& building,
+                                      std::uint32_t targetFloors, std::uint32_t floor) {
+    std::map<sim::EntityId, std::int64_t> residents;
+    for (const sim::Robot& robot : world.State().robots) {
+        ++residents[robot.apartment];
+    }
+    std::array<std::int64_t, 4> homes{};
+    std::array<std::int64_t, 4> empty{};
+    for (const sim::Building& each : world.State().city.buildings) {
+        for (const sim::Room& room : each.rooms) {
+            if (room.kind != sim::RoomKind::Apartment) {
+                continue;
+            }
+            const std::size_t kind = static_cast<std::size_t>(room.apartmentClass);
+            if (kind < 2) {
+                continue;
+            }
+            ++homes.at(kind - 2);
+            empty.at(kind - 2) += residents.count(room.id) == 0 ? 1 : 0;
+        }
+    }
+    std::array<std::uint16_t, 4> demand{};
+    for (std::size_t kind = 0; kind != demand.size(); ++kind) {
+        demand[kind] = homes[kind] == 0
+                           ? 10
+                           : static_cast<std::uint16_t>(
+                                 std::lround(10.0 +
+                                             90.0 * static_cast<double>(homes[kind] - empty[kind]) /
+                                                 static_cast<double>(homes[kind])));
+    }
+    sim::Building target = building;
+    target.floors = targetFloors;
+    const mechapunk::LabInterior interior =
+        mechapunk::PlanInterior(mechapunk::HabitatPlanParams(target, demand));
+    std::size_t held = 0;
+    for (const mechapunk::LabFloorPlan& plan : interior.floors) {
+        if (plan.floor != floor) {
+            continue;
+        }
+        for (const mechapunk::LabUnit& unit : plan.units) {
+            const sim::ApartmentClass kind = mechapunk::ClassOf(unit.kind);
+            if (kind != sim::ApartmentClass::None &&
+                (kind == sim::ApartmentClass::Dorm || floor != 0)) {
+                ++held;
+            }
+        }
+    }
+    return held;
 }
 
 // The city's building with this id.
@@ -271,14 +332,20 @@ TEST(Construction, GrowsOneFloorPerNightAndEndsWhenDone) {
     const sim::Building* building = BuildingWithId(world.State(), home);
     ASSERT_TRUE(building != nullptr);
     EXPECT_EQ(building->floors, 2U);
-    // As many homes as the floor's shape holds (task R, step R1): the shape
-    // is read off the building's style, so the count is asked of it rather
-    // than written down (six studios before task S, step S0 changed the
-    // styles; three now).
+    const auto going = std::ranges::find_if(
+        world.State().projects, [home](const sim::Project& each) {
+            return each.building == home;
+        });
+    ASSERT_TRUE(going != world.State().projects.end());
+    EXPECT_EQ(going->daysLeft, 5U);
+    EXPECT_EQ(going->floorsDone, 2U);
+    // As many homes as the floor's plan holds (task S5b): the floor is read
+    // off the architect's plan at the height the site will reach - the floors
+    // standing plus the nights it has left - so the count is asked of the
+    // plan the raise read rather than written down.
     ASSERT_FALSE(building->rooms.empty());
-    const sim::Room& first = building->rooms.back();
-    const auto held = static_cast<int>(
-        sim::HomesOn(sim::PlateOf(*building, 1), first.apartmentClass));
+    const auto held = static_cast<int>(PlanHomesOn(
+        world, *building, building->floors + going->daysLeft, 1));
     EXPECT_GE(held, 3) << sim::StyleName(building->style);
     EXPECT_EQ(building->rooms.size(), static_cast<std::size_t>(held) + 1)
         << "the office and the homes of the floor";
@@ -295,13 +362,6 @@ TEST(Construction, GrowsOneFloorPerNightAndEndsWhenDone) {
         ++homes;
     }
     EXPECT_EQ(homes, held) << "the homes the low floor holds";
-    const auto going = std::ranges::find_if(
-        world.State().projects, [home](const sim::Project& each) {
-            return each.building == home;
-        });
-    ASSERT_TRUE(going != world.State().projects.end());
-    EXPECT_EQ(going->daysLeft, 5U);
-    EXPECT_EQ(going->floorsDone, 2U);
 
     // The rest of its nights: the site ends, and the building is ordinary.
     const auto stillUp = [home](const sim::WorldState& state) {

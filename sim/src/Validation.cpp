@@ -126,7 +126,11 @@ std::expected<void, std::string> ValidateWorldState(const WorldState& state) {
                                         room.id.value));
             }
             previousRoom = room.id;
-            if (room.floor >= building.floors || room.capacity == 0) {
+            // Every room holds someone - except an empty unit, the shopfront
+            // bay no store took (task S5b), which stands for its capacity of
+            // none until a venue opens in it.
+            if (room.floor >= building.floors ||
+                (room.capacity == 0 && room.kind != RoomKind::VacantStore)) {
                 return fail(std::format("Room '{}' in '{}' has an invalid "
                                         "floor or capacity",
                                         room.name, building.name));

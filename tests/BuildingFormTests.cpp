@@ -4,13 +4,16 @@
 
 #include <gtest/gtest.h>
 
+#include <array>
 #include <cstdint>
 #include <map>
+#include <set>
 #include <utility>
 
 #include "mechapunk/sim/BuildingForm.hpp"
 #include "mechapunk/sim/City.hpp"
 #include "mechapunk/sim/Random.hpp"
+#include "mechapunk/sim/architect/PlanRooms.hpp"
 
 namespace sim = mechapunk::sim;
 
@@ -121,29 +124,66 @@ TEST(BuildingForm, StylesFollowTheHeight) {
     EXPECT_TRUE(plantFloor);
 }
 
-// What a generated city puts on each floor is what that floor's plate holds:
-// never more homes than fit, and every apartment's class fits its floor.
+// What a generated city puts on each floor is what that floor's plan cut
+// (task S5b): never more homes than the plan carved, and every apartment's
+// class fits its floor's plate - the plate's exact `HomesOn` count gave way
+// to the plan's cut, which mixes classes a floor and packs it denser.
 TEST(BuildingForm, GeneratedFloorsHoldWhatTheirPlatesHold) {
+    // The demand a generated habitat's plan reads (task S5b).
+    const std::array<std::uint16_t, 4> demand{40, 30, 20, 10};
     for (const std::uint64_t seed : {1ULL, 9ULL}) {
         sim::Pcg32 random = sim::Pcg32::FromSeed(seed);
         sim::EntityIdAllocator ids;
         const sim::City city = sim::GenerateCity({.residents = 3000}, random, ids);
         for (const sim::Building& building : city.buildings) {
-            std::map<std::uint32_t, std::pair<sim::ApartmentClass, std::uint32_t>> homes;
+            std::map<std::uint32_t, std::set<sim::ApartmentClass>> classes;
+            std::map<std::uint32_t, std::uint32_t> homes;
             std::map<std::uint32_t, std::uint32_t> workspaces;
             for (const sim::Room& room : building.rooms) {
                 if (room.kind == sim::RoomKind::Apartment) {
-                    auto& [kind, count] = homes[room.floor];
-                    kind = room.apartmentClass;
-                    ++count;
+                    classes[room.floor].insert(room.apartmentClass);
+                    ++homes[room.floor];
                 } else if (room.kind == sim::RoomKind::Workspace) {
                     ++workspaces[room.floor];
                 }
             }
-            for (const auto& [floor, home] : homes) {
-                const sim::FloorPlate plate = sim::PlateOf(building, floor);
-                EXPECT_EQ(sim::FitClass(plate, home.first), home.first) << building.name;
-                EXPECT_EQ(home.second, sim::HomesOn(plate, home.first))
+            // The homes each floor holds, read the way the building's rooms
+            // were read off the plan it was built with (task S5b): the params
+            // `MakeHabitat` plans with, a dormitory's read as the lab's dorm,
+            // and `HomesOfFloor`'s list - the plan's units kept as the view
+            // draws frames for - rather than every unit the cut gives.
+            std::map<std::uint32_t, std::uint32_t> held;
+            std::map<std::uint32_t, std::set<sim::ApartmentClass>> planned;
+            if (!homes.empty()) {
+                mechapunk::KitParams plan =
+                    mechapunk::HabitatPlanParams(building, demand);
+                if (building.name.starts_with("Dormitory")) {
+                    plan.style = mechapunk::LabStyle::Dorm;
+                    plan = mechapunk::Clamped(plan);
+                }
+                const mechapunk::LabInterior interior = mechapunk::PlanInterior(plan);
+                for (std::size_t index = 0; index < interior.floors.size(); ++index) {
+                    const std::uint32_t floor = static_cast<std::uint32_t>(index);
+                    for (const auto& [unit, kind] : mechapunk::HomesOfFloor(
+                             building, interior.floors[index], floor)) {
+                        ++held[floor];
+                        planned[floor].insert(kind);
+                    }
+                }
+            }
+            for (const auto& [floor, count] : homes) {
+                // A floor's home classes fit its floor's plan now, not its
+                // plate's bays (task S5b): the plate's `FitClass` heuristic
+                // does not constrain the plan's cut, and a skyscraper reads
+                // the point tower's interior while its own plate is the
+                // machine floors'. `City.HomesStandInTheirPlanUnits` pins
+                // the room-to-unit mapping; S5c removes `FitClass` with
+                // `BuildingForm`.
+                EXPECT_EQ(classes[floor], planned.count(floor) == 0
+                                              ? std::set<sim::ApartmentClass>{}
+                                              : planned.at(floor))
+                    << building.name << " floor " << floor;
+                EXPECT_EQ(count, held.count(floor) == 0 ? 0U : held.at(floor))
                     << building.name << " floor " << floor;
             }
             for (const auto& [floor, count] : workspaces) {

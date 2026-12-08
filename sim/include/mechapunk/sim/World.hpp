@@ -1,5 +1,6 @@
 #pragma once
 
+#include <array>
 #include <cstdint>
 #include <expected>
 #include <functional>
@@ -572,6 +573,10 @@ private:
     // At midnight, after the units: a site going up pays its supplies and
     // raises a floor (Construction.cpp).
     void ReviewConstruction();
+    // What a new habitat is asked to build, per market class (Studio up):
+    // 10 + 90 x the share of that class's homes that are let, a class with no
+    // homes asking 10 (HousingDemand.cpp).
+    [[nodiscard]] std::array<std::uint16_t, 4> HomeDemand() const;
     // Adds a ring of streets around the grid when free plots run short.
     void ReviewStreets();
     // Opens metro stations where buildings are out of reach of every station.

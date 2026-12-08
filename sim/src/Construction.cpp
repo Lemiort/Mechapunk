@@ -23,6 +23,7 @@
 #include "mechapunk/sim/Economy.hpp"
 #include "mechapunk/sim/World.hpp"
 #include "mechapunk/sim/architect/BuildingPlan.hpp"
+#include "mechapunk/sim/architect/PlanRooms.hpp"
 
 namespace mechapunk::sim {
 using namespace construction;
@@ -152,8 +153,9 @@ void World::ReviewConstruction() {
         ++state_.today.projectsStarted;
     };
 
-    // One floor of a site: the floor above those standing, of the class the
-    // height the site will reach asks for, holding homes or workspaces.
+    // One floor of a site: the floor above those standing, a habitat's floor
+    // read off the architect's plan at the height the site will reach (S5b),
+    // a workplace's holding workspaces as before.
     const auto raiseFloor = [this](Building& building, Project& project) {
         const std::uint32_t floor = building.floors;
         // The height the site will reach: the floors standing plus the
@@ -165,24 +167,38 @@ void World::ReviewConstruction() {
         building.floors += 1;
         ++project.floorsDone;
         if (building.kind == BuildingKind::Habitat) {
-            const bool dormitory = IsDormitorySite(building);
-            const ApartmentClass kind = FitClass(
-                plate, dormitory ? ApartmentClass::Dorm : HomeClassFor(floor, floors));
-            const std::uint32_t perFloor = HomesOn(plate, kind);
-            for (std::uint32_t index = 0; index != perFloor; ++index) {
-                building.rooms.push_back({
-                    .id = state_.ids.Allocate(),
-                    .name = perFloor == 1 ? std::format("{} {}", HomeLabel(kind), floor)
-                          : std::format("{} {}-{:02}", HomeLabel(kind), floor, index + 1),
-                    .kind = RoomKind::Apartment,
-                    .floor = floor,
-                    .capacity = Sleeps(kind),
-                    .rent = dormitory
-                                ? static_cast<std::uint32_t>(state_.settings.city.dormRent) + (floor / 4)
-                                : (static_cast<std::uint32_t>(state_.settings.construction.baseRent) + floor) * RentPercent(kind) / 100,
-                    .owner = project.owner,
-                    .apartmentClass = kind,
-                });
+            // The homes of the floor read off the architect's plan at the
+            // height the site will reach, the way generation reads them
+            // (S5b): the plan is read of the building as it will stand, a
+            // copy at the target height, since `PlanParamsOf` reads the
+            // floors. A rising dormitory keeps `StyleOf`'s style (task S5a),
+            // so its read is forced to the lab's dorm the way generation
+            // forces it. The demand is `HomeDemand()`, which a dorm's plan
+            // ignores.
+            Building target = building;
+            target.floors = floors;
+            KitParams plan = HabitatPlanParams(target, HomeDemand());
+            if (IsDormitorySite(building)) {
+                plan.style = LabStyle::Dorm;
+                plan = Clamped(plan);
+            }
+            const LabInterior interior = PlanInterior(plan);
+            // Only the floor being raised is kept of the plan's rooms - the
+            // floors below stand and the ones above are not yet raised - and
+            // they belong to the site's owner, as the old rule's rooms did.
+            // The ground floor's shop units are ignored: a site keeps its
+            // ground floor for its office alone.
+            std::vector<Room> homes;
+            std::vector<std::uint32_t> shopUnits;
+            RoomsOfPlan(target, interior,
+                        static_cast<std::uint32_t>(state_.settings.construction.baseRent),
+                        static_cast<std::uint32_t>(state_.settings.city.dormRent),
+                        state_.ids, homes, shopUnits);
+            for (Room& home : homes) {
+                if (home.floor == floor) {
+                    home.owner = project.owner;
+                    building.rooms.push_back(std::move(home));
+                }
             }
         } else {
             const std::uint32_t workspaces =
@@ -371,21 +387,6 @@ void World::ReviewConstruction() {
         rooms_ = RoomIndex(state_.city);
         ++cityVersion_;
     }
-}
-
-Zoning ZoningOf(const City& city) {
-    Zoning zoning;
-    if (city.nodes.empty()) {
-        return zoning;
-    }
-    for (const CityNode& node : city.nodes) {
-        zoning.x += node.x;
-        zoning.z += node.z;
-    }
-    const auto count = static_cast<std::int64_t>(city.nodes.size());
-    zoning.x /= count;
-    zoning.z /= count;
-    return zoning;
 }
 
 }  // namespace mechapunk::sim

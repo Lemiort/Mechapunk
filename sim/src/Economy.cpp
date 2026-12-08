@@ -80,6 +80,12 @@ std::expected<void, std::string> ValidateEconomy(const WorldState& state) {
     }
     for (const Building& building : state.city.buildings) {
         for (const Room& room : building.rooms) {
+            // An empty unit belongs to no one until a chain opens a venue in
+            // it, and no money flows through it while it stands empty (task
+            // S5b); a closed venue keeps its last chain's name on the door.
+            if (room.kind == RoomKind::VacantStore) {
+                continue;
+            }
             if (!robot(room.owner) && organization(room.owner) == nullptr) {
                 return fail(std::format("{} in {} has no owner", room.name, building.name));
             }

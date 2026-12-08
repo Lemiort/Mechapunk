@@ -134,7 +134,10 @@ TEST(Transit, RidersPayAndBrokeRobotsWalk) {
 // minutes, slow legs stretch the minutes spent walking but not the ones
 // underground, broken legs cannot walk far, and a robot with no legs crawls.
 TEST(Transit, TravelMinutesForFollowTheLegs) {
-    sim::World world = sim::World::Generate({.seed = 3, .robots = 300});
+    // Seed 3's town held no walk-over-ten-minutes commute once the
+    // plan-based homes shifted it (task S5b); seed 8 has both kinds of
+    // trip (2026-12-08).
+    sim::World world = sim::World::Generate({.seed = 8, .robots = 300});
     const sim::BodySettings& settings = world.State().settings.body;
     bool walkedFar = false;
     bool rode = false;

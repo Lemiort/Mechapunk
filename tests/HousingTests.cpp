@@ -1,6 +1,7 @@
 #include <gtest/gtest.h>
 
 #include <algorithm>
+#include <array>
 #include <cstdint>
 #include <map>
 #include <utility>
@@ -11,15 +12,20 @@
 #include "mechapunk/sim/City.hpp"
 #include "mechapunk/sim/GameTime.hpp"
 #include "mechapunk/sim/World.hpp"
+#include "mechapunk/sim/architect/PlanRooms.hpp"
 
 namespace sim = mechapunk::sim;
 
 // A new city has a dorm bed for every robot and homes on the market for
-// most of them; each habitat floor holds one class of apartment, every
-// class bigger and dearer than the one before, and the middle of a big city
-// has penthouses.
+// most of them; each habitat floor holds what its plan cut there - the
+// plate's one class per floor gave way to the plan's cut (task S5b) - and
+// every class is bigger and dearer than the one before, with penthouses in
+// the middle of a big city.
 TEST(Housing, CitiesHaveEveryClassOfHome) {
     const sim::World world = sim::World::Generate({.seed = 2, .robots = 3000});
+    // The demand a generated habitat's plan reads (task S5b): the step's
+    // share of homes cut of each market class, studio to three bedrooms.
+    const std::array<std::uint16_t, 4> demand{40, 30, 20, 10};
     std::map<sim::ApartmentClass, std::uint64_t> beds;
     std::map<sim::ApartmentClass, std::uint64_t> rent;
     std::map<sim::ApartmentClass, std::uint64_t> homes;
@@ -36,12 +42,37 @@ TEST(Housing, CitiesHaveEveryClassOfHome) {
             ++homes[room.apartmentClass];
             EXPECT_EQ(room.capacity, sim::Sleeps(room.apartmentClass));
         }
+        if (floors.empty()) {
+            continue;  // No homes here (a workplace, or the like).
+        }
+        // The interior the building's rooms were read off (task S5b): the
+        // same params `MakeHabitat` plans with - the style `HabitatInteriorStyle`
+        // gives, a dormitory's read as the lab's dorm, clamped - which is
+        // deterministic, so the test may restate it.
+        mechapunk::KitParams plan =
+            mechapunk::HabitatPlanParams(building, demand);
+        if (building.name.starts_with("Dormitory")) {
+            plan.style = mechapunk::LabStyle::Dorm;
+            plan = mechapunk::Clamped(plan);
+        }
+        const mechapunk::LabInterior interior = mechapunk::PlanInterior(plan);
         for (const auto& [floor, classes] : floors) {
-            EXPECT_EQ(classes.size(), 1U) << building.name << " floor " << floor;
-            EXPECT_LE(std::ranges::count_if(building.rooms, [&](const sim::Room& room) {
+            // As many homes on the floor as the rooms were read off there:
+            // `HomesOfFloor`'s list of the plan's home units - a dorm's
+            // ground floor included - up to the frames the view draws.
+            std::size_t held = 0;
+            if (floor < interior.floors.size()) {
+                held = mechapunk::HomesOfFloor(building, interior.floors[floor], floor)
+                           .size();
+            }
+            EXPECT_EQ(std::ranges::count_if(building.rooms, [&](const sim::Room& room) {
                           return room.floor == floor && room.kind == sim::RoomKind::Apartment;
                       }),
-                      sim::HomesOn(sim::PlateOf(building, floor), *classes.begin()));
+                      held)
+                << building.name << " floor " << floor;
+            for (const sim::ApartmentClass kind : classes) {
+                EXPECT_NE(kind, sim::ApartmentClass::None);
+            }
         }
     }
     EXPECT_GE(beds[sim::ApartmentClass::Dorm], 3000U);
@@ -115,7 +146,12 @@ TEST(Housing, FriendsShareFlats) {
 // A new city's market homes mostly stand empty, so their rents fall night
 // by night while dorm rents stay where the housing office set them.
 TEST(Housing, RentsFallWhileHomesStandEmpty) {
-    sim::World world = sim::World::Generate({.seed = 6, .robots = 400});
+    // Seed 6's town grew no one-bedroom flats once the homes came from the
+    // plan (task S5b) - a small city's plan can miss a class - and with none
+    // on the market the class's percent never moves. Seed 2's town has
+    // studios, one-bedrooms and two-bedrooms to spare (204, 6 and 15;
+    // measured 2026-12-08), so it runs seed 2.
+    sim::World world = sim::World::Generate({.seed = 2, .robots = 400});
     world.RunFor(5 * sim::kMinutesPerDay);
     const auto& history = world.State().history;
     ASSERT_EQ(history.size(), 5U);

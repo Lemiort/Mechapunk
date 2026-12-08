@@ -122,6 +122,11 @@ struct Room {
     // workspace under half staffed; it closes after enough of them. For an
     // empty unit, nights it has stood empty.
     std::uint32_t quietNights{};
+    // The index of the unit this room stands in on its floor's
+    // `LabFloorPlan::units`, read from the building's plan (task S5b); 0 for
+    // rooms no plan unit was read for. Last so the view's designated
+    // initialisers keep working.
+    std::uint32_t unit{};
 };
 
 // Daily working hours of a workplace.

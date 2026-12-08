@@ -544,7 +544,9 @@ TEST(World, OfficersPatrolWhereTheCityWasRobbed) {
     // with it. The test now runs half as long, both ways round, so it fails
     // if the rule stops mattering: seed 1, 4000 robots, 10 days gave 16
     // arrests with the rule and 7 without (`crime.crimeLookbackMinutes` 0,
-    // measured on 2026-11-30). A higher robbery rate does not help here: at
+    // measured on 2026-11-30); the plan-based homes of task S5b shifted the
+    // town, and seed 2 then gives 18 with the rule and 3 without (measured
+    // on 2026-12-08). A higher robbery rate does not help here: at
     // `crime.robberyPercent` 100 officers stand among robbers anywhere and
     // the rule made no difference (21 arrests with it, 23 without), so the
     // rates stay at their defaults. 4000 robots, because a smaller town has no
@@ -552,7 +554,7 @@ TEST(World, OfficersPatrolWhereTheCityWasRobbed) {
     const auto arrests = [](std::int64_t lookbackMinutes) {
         sim::SimSettings settings;
         settings.crime.crimeLookbackMinutes = lookbackMinutes;
-        sim::World world = sim::World::Generate({.seed = 1, .robots = 4000, .settings = settings});
+        sim::World world = sim::World::Generate({.seed = 2, .robots = 4000, .settings = settings});
         world.RunFor(10 * sim::kMinutesPerDay);
         int count = 0;
         for (const sim::DailyStats& day : world.State().history) {

@@ -308,8 +308,10 @@ TEST(Body, FightsHurtOnePartOfEachFighter) {
         // Every meeting of rivals is a fight, so a small town sees some in days.
         settings.crime.fightPercent = 100;
         // Seed 1 gave 18 fights (2026-11-30) and none once the stacked and
-        // staggered styles went (task S, step S0); seed 2 gives 46.
-        sim::World world = sim::World::Generate({.seed = 2, .robots = 1500, .settings = settings});
+        // staggered styles went (task S, step S0); seed 2 gave 46, and none
+        // once the plan-based homes capped the floors (task S5b); seed 4
+        // gives 51 (2026-12-08).
+        sim::World world = sim::World::Generate({.seed = 4, .robots = 1500, .settings = settings});
         world.RunFor(20 * sim::kMinutesPerDay);
         std::uint64_t fights = 0;
         for (const sim::DailyStats& day : world.State().history) {

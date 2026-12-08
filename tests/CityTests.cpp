@@ -2,7 +2,8 @@
 // buildings - floors, rooms, venues, sorting and findability - and that
 // the same seed gives the same city. The style each building is dressed in
 // is in CityStyleTests.cpp; the streets, the route planner and the free
-// plots of the grid are in CityStreetTests.cpp.
+// plots of the grid are in CityStreetTests.cpp; the homes a habitat's plan
+// holds are in CityHomesTests.cpp.
 
 #include <gtest/gtest.h>
 
@@ -97,12 +98,28 @@ TEST(City, BuildingsHaveFloorsAndRooms) {
             EXPECT_TRUE(roomIds.insert(room.id.value).second);
             EXPECT_GT(room.id, building.id);
             EXPECT_LT(room.floor, building.floors) << room.name;
-            EXPECT_GT(room.capacity, 0U);
+            // The shopfront units the stores did not take stand empty, as
+            // `CloseUnit` leaves a closed venue's unit (task S5b): no
+            // capacity, the unit behind it having none either.
+            if (room.kind != sim::RoomKind::VacantStore) {
+                EXPECT_GT(room.capacity, 0U) << room.name;
+            }
             if (building.kind == sim::BuildingKind::Habitat) {
-                // Stores on the ground floor, homes above.
-                EXPECT_EQ(room.kind == sim::RoomKind::Apartment,
-                          room.floor > 0)
-                    << room.name;
+                // Stores on the ground floor, homes above - except a
+                // dormitory's beds, which are homes on every floor the
+                // ground floor included (task S5b): the lab's dorm cuts
+                // DormRoom units below too.
+                const bool bed =
+                    room.kind == sim::RoomKind::Apartment &&
+                    room.apartmentClass == sim::ApartmentClass::Dorm &&
+                    building.name.starts_with("Dormitory");
+                if (room.kind == sim::RoomKind::Apartment) {
+                    if (!bed) {
+                        EXPECT_GT(room.floor, 0U) << room.name;
+                    }
+                } else {
+                    EXPECT_EQ(room.floor, 0U) << room.name;
+                }
                 if (sim::IsVenue(room.kind)) {
                     venueKinds.insert(room.kind);
                 }

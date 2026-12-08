@@ -307,9 +307,14 @@ void StoreFloor(FloorPlan& plan, const Layout& layout,
                 const std::vector<const sim::Room*>& rooms) {
     Core(plan, layout);
     // Two stores for every three bays of an arm, each a whole number of bays
-    // wide so the shop windows fall between its walls.
-    const auto [first, second] = ArmShare(rooms.size(), (layout.ArmLength(0) * 2) / 3,
-                                          (layout.ArmLength(1) * 2) / 3);
+    // wide so the shop windows fall between its walls. A room never takes
+    // less than one bay, so an arm holds at most as many rooms as it has
+    // bays and what the first cannot take stays for the second (task S5b: a
+    // dormitory's ground floor holds beds beside its stores).
+    auto [first, second] = ArmShare(rooms.size(), (layout.ArmLength(0) * 2) / 3,
+                                    (layout.ArmLength(1) * 2) / 3);
+    first = std::min(first, layout.ArmLength(0));
+    second = static_cast<std::uint32_t>(rooms.size()) - first;
     std::vector<Opening> doors{DoorAt(CoreMiddle(layout.core), 2.0F)};  // Lobby entrance.
     std::size_t index = 0;
     for (std::uint32_t arm = 0; arm < 2; ++arm) {
@@ -317,7 +322,7 @@ void StoreFloor(FloorPlan& plan, const Layout& layout,
         if (bays == 0) {
             continue;
         }
-        const std::uint32_t count = arm == 0 ? first : second;
+        const std::uint32_t count = std::min(arm == 0 ? first : second, bays);
         if (count == 0) {
             FloorFinish(plan, {layout.BayX(arm, 0), -kHalfDepth},
                         {layout.BayX(arm, bays), kHalfDepth}, kStoreFloor);

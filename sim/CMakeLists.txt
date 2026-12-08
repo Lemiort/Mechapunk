@@ -13,6 +13,7 @@ add_library(mechapunk_sim STATIC
     src/EconomyStatistics.cpp
     src/Founding.cpp
     src/Gangs.cpp
+    src/HousingDemand.cpp
     src/Banks.cpp
     src/Money.cpp
     src/Property.cpp
@@ -42,6 +43,7 @@ add_library(mechapunk_sim STATIC
     src/Settings.cpp
     src/Social.cpp
     src/Streets.cpp
+    src/Zoning.cpp
     src/MetroAuthority.cpp
     src/Transit.cpp
     src/TransitGrowth.cpp
@@ -69,6 +71,7 @@ add_library(mechapunk_sim STATIC
     src/architect/LabInteriorTower.cpp
     src/architect/LabInteriorMall.cpp
     src/architect/LabInteriorHomes.cpp
+    src/architect/PlanRooms.cpp
 )
 add_library(mechapunk::sim ALIAS mechapunk_sim)
 target_include_directories(mechapunk_sim PUBLIC include)
