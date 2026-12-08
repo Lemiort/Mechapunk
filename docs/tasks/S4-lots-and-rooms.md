@@ -426,6 +426,16 @@ day run after the change is next to the baseline above. ctest 403/403.
 
 ### - [ ] S5c. Workspaces from the plan, plates gone (city-buildings, construction, building-form)
 **Depends on:** S5b. **Save change:** yes.
+**Manager's note (2026-12-08, after S5b):** S5b's `PlanRooms.cpp` reads
+`BuildingForm` for the view-frame cap (`PlateOf`, `HomesOn`, `ArmBays` in
+`HomesOfFloor`): a room the view cannot draw has no way for its robot.
+The deletion in Do 3 must therefore either rework that cap off plates or
+keep those three; decide when dry-running, and settle the app-side copy
+(`app/Plates.*`, `Massing.cpp`, `Interior.hpp`, `InteriorKit.hpp`,
+`CityInteriors.cpp` all use `PlateOf`/`CoreOf`/`CorePlace`/`FloorPlate`
+from sim today) and the test migration (`BuildingFormTests`,
+`LayoutStyleTests`, `LayoutTests`, `MassingTests`, `RouteWalksTests`,
+`HousingTests`, `SeedTownTests`, `ConstructionTests`) in the same note.
 **Open:** `sim/src/CityBuildings.cpp` (`FloorsFor`, workplaces),
 `sim/src/architect/PlanRooms.cpp`, `sim/include/mechapunk/sim/BuildingForm.hpp`.
 **Do:**

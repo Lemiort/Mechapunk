@@ -5,8 +5,10 @@ kit; not yet seen in the game); S3 done 2026-12-08 (the architect's plan
 lives in the sim, `docs/tasks/S3-architect-in-sim.md`); S4a done
 2026-12-08 (buildings save their lot and the view stands them on it;
 `docs/tasks/S4-lots-and-rooms.md`), S5a done 2026-12-08 (a dormitory is a
-style; only the seed dorm wears it until S6's rooms), S5b next. Save
-version: 70. Follows task R
+style; only the seed dorm wears it until S6's rooms), S5b done 2026-12-08
+(homes and stores come from the plan; rooms save their unit; empty shop
+units stand until a chain opens them), S5c next. Save version: 71.
+Follows task R
 (its file, with the lab's history, is in git history:
 `git log -- docs/tasks/R-buildings.md`).
 
