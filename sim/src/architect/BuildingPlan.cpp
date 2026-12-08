@@ -16,16 +16,8 @@ namespace {
 // here, with the plan it belongs to).
 constexpr float kPlanFloorHeight = 3.2F;
 
-bool HasDorms(const sim::Building& building) {
-    return std::ranges::any_of(building.rooms, [](const sim::Room& room) {
-        return room.floor == 1 && room.apartmentClass == sim::ApartmentClass::Dorm;
-    });
-}
-
 // The lab style whose rules a building's lot is read from: PlanStyleOf's
-// mapping, but without the rooms' dorm check, which LotFor cannot see - a
-// dorm habitat's style is still a home style until task S5a makes dorms a
-// style of their own.
+// mapping, which LotFor cannot see the rooms of.
 LabStyle RulesStyleOf(sim::BuildingKind kind, sim::BuildingStyle style) noexcept {
     using enum sim::BuildingStyle;
     if (kind == sim::BuildingKind::Workplace) {
@@ -36,6 +28,7 @@ LabStyle RulesStyleOf(sim::BuildingKind kind, sim::BuildingStyle style) noexcept
         }
     }
     switch (style) {
+        case Dorm: return LabStyle::Dorm;
         case Slab: return LabStyle::Slab;
         case Setback: return LabStyle::Setback;
         case Terraced: return LabStyle::Terraced;
@@ -70,7 +63,8 @@ LabStyle PlanStyleOf(const sim::Building& building) {
             default: return LabStyle::OfficeTower;
         }
     }
-    if (HasDorms(building)) {
+    // A dormitory wears the dorm style (task S5a); the rooms are never read.
+    if (building.style == sim::BuildingStyle::Dorm) {
         return LabStyle::Dorm;
     }
     return RulesStyleOf(building.kind, building.style);

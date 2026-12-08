@@ -51,6 +51,10 @@ enum class BuildingStyle : std::uint8_t {
     Skyscraper,  // Podium, shaft and a narrowing crown, machine floors on the way.
     TwinTowers,  // Two shafts joined by a glass core and sky bridges.
     Shed,        // A low workshop under sawtooth roof lights.
+    // A dormitory: dorm rooms on every floor. Last on purpose - the view and
+    // the statistics count the styles below by `static_cast` (task S5a);
+    // `StyleOf` never picks it, dormitories set it where they are made.
+    Dorm,
 };
 
 enum class RoomKind : std::uint8_t {

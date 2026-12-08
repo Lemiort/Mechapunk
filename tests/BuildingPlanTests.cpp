@@ -39,9 +39,11 @@ std::vector<sim::Building> Buildings() {
                 buildings.push_back(building);
                 if (kind == sim::BuildingKind::Habitat && floors > 1 &&
                     style == sim::BuildingStyle::Slab) {
-                    sim::Room dorm{.floor = 1, .apartmentClass = sim::ApartmentClass::Dorm};
-                    building.rooms.push_back(dorm);
-                    buildings.push_back(building);
+                    // The dormitory: its own style, not dorm rooms read off
+                    // a home style (task S5a).
+                    sim::Building dorm{.id = sim::EntityId{id}, .kind = kind, .floors = floors};
+                    dorm.style = sim::BuildingStyle::Dorm;
+                    buildings.push_back(dorm);
                 }
             }
         }
@@ -67,7 +69,7 @@ TEST(BuildingPlan, StylesFollowKindAndRooms) {
     sim::Building home{.id = sim::EntityId{3}, .kind = sim::BuildingKind::Habitat, .floors = 6};
     home.style = sim::BuildingStyle::Terraced;
     EXPECT_EQ(PlanStyleOf(home), LabStyle::Terraced);
-    home.rooms.push_back({.floor = 1, .apartmentClass = sim::ApartmentClass::Dorm});
+    home.style = sim::BuildingStyle::Dorm;
     EXPECT_EQ(PlanStyleOf(home), LabStyle::Dorm);
     sim::Building work{.id = sim::EntityId{4}, .kind = sim::BuildingKind::Workplace, .floors = 6};
     work.style = sim::BuildingStyle::Setback;
@@ -142,8 +144,8 @@ TEST(BuildingPlan, ABuildingDrawsOncePerMaterialAndOrnament) {
 }
 
 // The lab style whose rules LotFor reads a building's lot from: the plan's
-// mapping without the rooms' dorm check, which a lot cannot see - a dorm
-// habitat's style is still a home style until task S5a.
+// mapping. A dormitory wears its own style (task S5a), so its lot follows
+// the dorm rules.
 LabStyle RulesStyleOf(sim::BuildingKind kind, sim::BuildingStyle style) {
     using enum sim::BuildingStyle;
     if (kind == sim::BuildingKind::Workplace) {
@@ -154,6 +156,7 @@ LabStyle RulesStyleOf(sim::BuildingKind kind, sim::BuildingStyle style) {
         }
     }
     switch (style) {
+        case Dorm: return LabStyle::Dorm;
         case Slab: return LabStyle::Slab;
         case Setback: return LabStyle::Setback;
         case Terraced: return LabStyle::Terraced;
@@ -166,10 +169,11 @@ LabStyle RulesStyleOf(sim::BuildingKind kind, sim::BuildingStyle style) {
     return LabStyle::Slab;
 }
 
-// Every style StyleOf gives a kind, at every floor count it gives it (a
-// dorm habitat wears a home style, so its lot follows the same rules), is
-// stood on a lot within the style's rules and the corner's 32 m, and the
-// same building gives the same lot twice (rule 1).
+// Every style StyleOf gives a kind, at every floor count it gives it (dorm
+// habitats are not covered here: `StyleOf` never gives the dorm style, and
+// `RulesStyleOf` above maps it), is stood on a lot within the style's rules
+// and the corner's 32 m, and the same building gives the same lot twice
+// (rule 1).
 TEST(BuildingPlan, LotFitsTheStylesRulesAndTheCorner) {
     for (const sim::BuildingKind kind : {sim::BuildingKind::Habitat, sim::BuildingKind::Workplace}) {
         for (const std::uint32_t floors : {1U, 2U, 3U, 4U, 6U, 8U, 12U, 16U, 24U, 40U}) {

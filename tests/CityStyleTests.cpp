@@ -37,10 +37,15 @@ TEST(City, StyleIsSettledAndSpreads) {
         const sim::City city = Generate(seed, 1000);
         std::map<sim::BuildingKind, StyleCounts> counts;
         for (const sim::Building& building : city.buildings) {
-            EXPECT_EQ(building.style,
-                      sim::StyleOf(building.kind, building.id,
-                                   building.floors))
-                << seed << ' ' << building.name;
+            // The seed dormitory carries `BuildingStyle::Dorm`, which
+            // `StyleOf` never gives (task S5a); S6's rooms make the switch
+            // complete, so every other building still equals `StyleOf`.
+            if (building.style != sim::BuildingStyle::Dorm) {
+                EXPECT_EQ(building.style,
+                          sim::StyleOf(building.kind, building.id,
+                                       building.floors))
+                    << seed << ' ' << building.name;
+            }
             ++counts[building.kind][building.style];
         }
         for (const auto& [kind, byStyle] : counts) {
@@ -69,7 +74,8 @@ TEST(City, EveryStyleHasItsOwnName) {
         sim::BuildingStyle::Slab,       sim::BuildingStyle::Setback,
         sim::BuildingStyle::Terraced,   sim::BuildingStyle::Gallery,
         sim::BuildingStyle::PointTower, sim::BuildingStyle::Skyscraper,
-        sim::BuildingStyle::TwinTowers, sim::BuildingStyle::Shed};
+        sim::BuildingStyle::TwinTowers, sim::BuildingStyle::Shed,
+        sim::BuildingStyle::Dorm};
     std::set<std::string_view> names;
     for (const sim::BuildingStyle style : kAll) {
         EXPECT_FALSE(sim::StyleName(style).empty());

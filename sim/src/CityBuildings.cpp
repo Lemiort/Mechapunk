@@ -111,7 +111,10 @@ Building MakeHabitat(const CityParams& params, Pcg32& random,
         Centrality(building.entrance, params.gridSize) * Urbanity(params.residents);
     const std::uint32_t floors = random.UniformInt(Lerp(static_cast<std::uint32_t>(params.city.minFloors), static_cast<std::uint32_t>(params.city.minCentralFloors), centrality),
                                                    Lerp(static_cast<std::uint32_t>(params.city.maxFloors), static_cast<std::uint32_t>(params.city.maxCentralFloors), centrality));
-    // The style comes first: its plates decide what each floor holds.
+    // The style comes first: its plates decide what each floor holds. A
+    // generated dormitory keeps `StyleOf`'s style until S6 replaces the
+    // plates with the architect's units (task S5a: only the seed dormitory
+    // carries `BuildingStyle::Dorm` for now).
     building.floors = floors + 1;
     building.style = StyleOf(building.kind, building.id, building.floors);
     // The lot the style's rules and this corner's centrality give (S4a).
@@ -258,9 +261,9 @@ Building MakeSeedDormitory(const CityParams& params, Pcg32& random,
              .floor = 0,
              .capacity = random.UniformInt(rules.minCapacity, rules.maxCapacity)});
     }
-    // A new town's first block is a plain slab: its beds are counted on
-    // twelve dorm rooms a floor.
-    building.style = BuildingStyle::Slab;
+    // A new town's first block is a dormitory (task S5a): its beds are
+    // counted on twelve dorm rooms a floor.
+    building.style = BuildingStyle::Dorm;
     for (std::uint32_t floor = 1; floor <= floors; ++floor) {
         const std::uint32_t rooms = HomesOn(PlateOf(building, floor), ApartmentClass::Dorm);
         for (std::uint32_t index = 0; index < rooms; ++index) {

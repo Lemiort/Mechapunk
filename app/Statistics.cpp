@@ -303,7 +303,7 @@ void DrawProperty(const std::vector<sim::DailyStats>& history, const WorldFrame&
     // city the view holds: the style is saved with each building, so there is
     // no counter of its own (task I, step I7).
     theme::Section("Buildings by style (sites going up left out)");
-    constexpr std::size_t kStyles = static_cast<std::size_t>(sim::BuildingStyle::Shed) + 1;
+    constexpr std::size_t kStyles = static_cast<std::size_t>(sim::BuildingStyle::Dorm) + 1;
     std::array<std::array<std::uint32_t, 2>, kStyles> byStyle{};
     for (const sim::Building& building : city.City().buildings) {
         // A site is a scaffold, not yet the style it carries.

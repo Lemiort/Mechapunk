@@ -44,7 +44,7 @@ const std::filesystem::path kFixtureDirectory{MECHAPUNK_FIXTURE_DIR};
 // tests/fixtures/saves/README.md).
 TEST(Save, CurrentVersionFixtureLoadsAndRoundTrips) {
     const std::filesystem::path path =
-        kFixtureDirectory / "saves" / "v69-city.json";
+        kFixtureDirectory / "saves" / "v70-city.json";
     const std::string fixture = ReadText(path);
     ASSERT_FALSE(fixture.empty()) << "missing " << path.string();
 
@@ -190,10 +190,15 @@ TEST(Save, CurrentVersionFixtureLoadsAndRoundTrips) {
     {
         std::set<sim::BuildingStyle> styles;
         for (const sim::Building& building : state->city.buildings) {
-            EXPECT_EQ(building.style,
-                      sim::StyleOf(building.kind, building.id,
-                                   building.floors))
-                << building.name;
+            // The seed dormitory carries `BuildingStyle::Dorm`, which
+            // `StyleOf` never gives (task S5a); S6's rooms make the switch
+            // complete, so every other building still equals `StyleOf`.
+            if (building.style != sim::BuildingStyle::Dorm) {
+                EXPECT_EQ(building.style,
+                          sim::StyleOf(building.kind, building.id,
+                                       building.floors))
+                    << building.name;
+            }
             styles.insert(building.style);
         }
         EXPECT_GE(styles.size(), 2U);

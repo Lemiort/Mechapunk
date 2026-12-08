@@ -123,7 +123,7 @@ lot must not move while it rises. `MakeSeedDormitory` and the metro depots
 are not `LotFor` call sites (the note lists four) and keep the 26 x 22
 defaults, which validation accepts under their styles' rules.
 
-### - [ ] S5a. Dorms are a style (city-styles, city-buildings, saves)
+### - [x] S5a. Dorms are a style (city-styles, city-buildings, saves)
 **Depends on:** S4a. **Save change:** yes.
 **Manager's note (2026-12-08, revised after the first dispatch found the
 economic shift):** all anchors verified. The first dispatch stopped
@@ -202,6 +202,22 @@ picks it; `PlanParamsOf` maps it to `LabStyle::Dorm` and no longer reads
 the rooms. `StyleName`: "dormitory".
 **Tests:** the seed dormitory and generated dormitories have the style.
 **Check:** build, ctest, quick run; replace the fixture.
+
+**Done (2026-12-08, per the revised manager's note):** `BuildingStyle::Dorm`
+(last in the enum, saved `"dorm"`), `StyleName` "dormitory", the statistics
+style count `Dorm + 1`, `Shape`'s whole plate, `PlanStyleOf`/`RulesStyleOf`
+map `Dorm` to `LabStyle::Dorm` and the rooms check is gone. The first
+dispatch gave the style to generated dormitories and dorm sites too, which
+moved their bed counts and five behaviour tests (the note records it); the
+revised decision keeps `StyleOf`'s style there until S6, so only
+`MakeSeedDormitory` carries `Dorm`, and both deferral sites have a comment.
+The two "every building equals `StyleOf`" assertions exempt the `Dorm`
+building. Save 70 (game 0.70.0, oldest 70, no migration), fixture
+`v70-city.json` - byte-identical to v69's except the two version fields.
+Quick run (`--seed 1 --robots 2000 --days 6 --quiet`) reproduces the S4a
+baseline exactly: Day 6 10554 walks (4 min average), 7 late, 160805 cr
+earned, 110379 cr spent, 18789 cr rent, 0 behind; money 984280. ctest
+401/401.
 
 ### - [ ] S5b. Homes and stores from the plan (city-buildings, construction, saves)
 **Depends on:** S5a. **Save change:** yes.

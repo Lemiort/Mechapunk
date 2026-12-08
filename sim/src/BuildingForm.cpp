@@ -38,6 +38,7 @@ FloorPlate Shape(BuildingKind kind, BuildingStyle style, EntityId id,
     switch (style) {
         case BuildingStyle::Slab:
         case BuildingStyle::Shed:
+        case BuildingStyle::Dorm:
             return whole;
         case BuildingStyle::Setback: {
             const std::uint32_t top = std::max(1U, floors / 3);

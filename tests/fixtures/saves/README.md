@@ -7,9 +7,9 @@ current version is kept.
 
 | File            | Version | How it was made                                                           |
 | --------------- | ------- | ------------------------------------------------------------------------- |
-| `v69-city.json` | 69      | `mechapunk-sim --seed 33 --robots 100 --minutes 28370 --save v69-city.json` (game 0.69.0) |
+| `v70-city.json` | 70      | `mechapunk-sim --seed 33 --robots 100 --minutes 28370 --save v70-city.json` (game 0.70.0) |
 
-`v69-city.json` stops on the third Saturday (Day 20, 16:50) in a town of 100
+`v70-city.json` stops on the third Saturday (Day 20, 16:50) in a town of 100
 robots, with every system of the game running: City Hall collecting taxes,
 venues with prices and rents moved, apartment classes, police and metro
 staff, gangs, a chronicle that names accounts, the city's free plots and
@@ -24,7 +24,13 @@ settings, since 35 the metro growth settings, since 36 the bank growth
 setting, since 37 the corporation growth setting, since 38 the price index in
 the daily statistics, since 39 the inflation target settings, since 40 the
 gang growth settings, since 41 the growth events of the chronicle); this one
-was made with the defaults. From version 69 every building also saves the lot
+was made with the defaults. From version 70 a dormitory's style may save as
+`"dorm"` (task S, step S5a: a dormitory is a style of its own and
+`StyleOf` never picks it; the seed town's dormitory carries it), while the
+generated dormitories keep the `StyleOf` style they have always carried
+until S6 replaces the plates with the architect's units. This fixture was
+made without a seed town, so no building saves `"dorm"`: its plates and bed
+counts are unchanged from a version 69 town's. From version 69 every building also saves the lot
 it stands on, `lotWidth` and `lotDepth` in whole meters (task S, step S4a):
 `LotFor` picks it where the city is generated and where a site rises - the
 style's rules' least plus a share of the corner's room up to 32 m - and the

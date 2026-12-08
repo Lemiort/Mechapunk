@@ -104,6 +104,8 @@ void World::ReviewConstruction() {
             // scaffold until it ends, and the final height is the ground floor
             // plus the `floors` nights it takes. A pure function of the id,
             // the kind and that height, so no draw from the random stream.
+            // A rising dormitory site keeps `StyleOf`'s style until S6
+            // replaces the plates with the architect's units (task S5a).
             .style = StyleOf(kind, id, floors + 1),
             .shift = kind == BuildingKind::Workplace ? kSiteShift : Shift{},
             .rooms = {},

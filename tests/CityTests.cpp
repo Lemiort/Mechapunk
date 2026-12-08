@@ -12,6 +12,7 @@
 
 #include "mechapunk/sim/City.hpp"
 #include "mechapunk/sim/Random.hpp"
+#include "mechapunk/sim/Settings.hpp"
 #include "mechapunk/sim/Venues.hpp"
 
 namespace sim = mechapunk::sim;
@@ -23,6 +24,43 @@ sim::City Generate(std::uint64_t seed, std::uint32_t residents) {
     return sim::GenerateCity({.residents = residents}, random, ids);
 }
 }  // namespace
+
+// The seed town's first block carries the dorm style (task S5a), and
+// `StyleOf` never gives it; the generated dormitories keep `StyleOf`'s
+// style until S6 replaces the plates with the architect's units, which
+// this test pins so S6 has to change it deliberately.
+TEST(City, DormitoriesCarryTheDormStyle) {
+    sim::CitySettings seedSettings;
+    seedSettings.seedTown = 1;
+    sim::Pcg32 random = sim::Pcg32::FromSeed(1);
+    sim::EntityIdAllocator ids;
+    const sim::City seedTown =
+        sim::GenerateCity({.residents = 30, .city = seedSettings}, random, ids);
+    std::uint32_t seedDorms = 0;
+    for (const sim::Building& building : seedTown.buildings) {
+        if (building.name == "Dormitory 1") {
+            ++seedDorms;
+            EXPECT_EQ(building.style, sim::BuildingStyle::Dorm) << building.name;
+        }
+    }
+    EXPECT_EQ(seedDorms, 1U);
+
+    const sim::City city = Generate(11, 250);
+    std::uint32_t dorms = 0;
+    for (const sim::Building& building : city.buildings) {
+        if (building.kind != sim::BuildingKind::Habitat ||
+            !building.name.starts_with("Dormitory")) {
+            continue;
+        }
+        ++dorms;
+        // Until S6, a generated dormitory wears the style `StyleOf` gives.
+        EXPECT_EQ(building.style,
+                  sim::StyleOf(building.kind, building.id, building.floors))
+            << building.name;
+        EXPECT_NE(building.style, sim::BuildingStyle::Dorm) << building.name;
+    }
+    EXPECT_GT(dorms, 0U);
+}
 
 TEST(City, HasRoomForEveryResident) {
     const sim::City city = Generate(11, 250);
