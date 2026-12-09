@@ -27,7 +27,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | metro-authority | 14k | `World.hpp`, `MetroAuthority.cpp`, `MetroAuthorityTests.cpp` |
 | streets | 5k | `City.hpp`, `Streets.cpp`, `StreetsTests.cpp` |
 | seed-town | 8k | `City.hpp`, `SeedTownTests.cpp` |
-| city-streets | 14k | `World.hpp`, `City.hpp`, `CityStreetTests.cpp` |
+| city-streets | 15k | `World.hpp`, `City.hpp`, `CityRouting.cpp`, `CityStreetTests.cpp` |
 | city-styles | 12k | `City.hpp`, `City.cpp`, `CityStyle.cpp`, `CityStyleTests.cpp` |
 | validation | 22k | `World.hpp`, `Validation.cpp`, `Describe.cpp`, `ValidationTests.cpp` |
 | guideway-validation | 12k | `Guideway.hpp`, `TrackLaying.hpp`, `City.hpp`, `ValidationGuideway.cpp` |
@@ -139,7 +139,8 @@ anonymous namespace. `docs/MODULES.md` says which files to open for a task.
 | `Validation.cpp` | `ValidateWorldState` |
 | `ValidationGuideway.cpp` | `ValidateGuideway`: the track's segments, crossings and platforms and the metro lines' cycles and depots, checked on load |
 | `ValidationRoutes.cpp` | `ValidateRoutes`: the steps of a robot's saved trip, that they join up to the walk it is in and name only what the city has |
-| `City.hpp/.cpp` | Streets, stations, buildings, rooms, `RoomKind`, `ApartmentClass`, `BuildingStyle`, free plots (`CityLot`, `City::lots`), `GenerateCity`, `RoomIndex`, `RoutePlanner` |
+| `City.hpp/.cpp` | Streets, stations, buildings, rooms, `RoomKind`, `ApartmentClass`, `BuildingStyle`, free plots (`CityLot`, `City::lots`), `GenerateCity`, `RoomIndex` |
+| `CityRouting.cpp` | `RoutePlanner`: Dijkstra distances and shortest paths between the grid's intersections, cached per origin; moved out of `City.cpp` unchanged to keep the generation module small |
 | `CityStyle.cpp` | `StyleOf`: the styles each kind of building may have (with the floors each needs and its weight), and the hash of a building's id, kind and floor count that picks one |
 | `architect/` (`sim/include/mechapunk/sim/architect/`, `sim/src/architect/`) | The architect group (task S3, moved from `app/` in S3b, namespace `mechapunk`, no glm): the styles' tables (`BuildingStyles.cpp`) and the floor plans (`KitPlan.hpp`, `KitFloorplate.hpp`, `LabPlan.hpp`, `LabTowerHomes.hpp`, `LabMall.hpp`, `LabWorkGrid.hpp`; `LabInteriorPlan.cpp`, `LabInteriorWork.cpp`, `LabInteriorTower.cpp`, `LabInteriorMall.cpp`, `LabInteriorHomes.cpp`), so the sim can take its rooms from them; and `PlanRooms.hpp`/`PlanRooms.cpp` (`HomesOfFloor`, `RoomsOfPlan`: which of a floor's units are the homes and stores it holds, cut to the frames the view draws, task S5b; the workplaces' plan reads `WorkplacePlanParams`, `WorkspaceZonesOfFloor`, `WorkspaceCapacity` and `WorkplaceJobsEstimate` of task S5c, with a file-local copy of the plate helpers the view-frame cap reads until S6c); the pieces, walls and furniture stay in the game |
 | `Venues.hpp/.cpp` | `VenueRules` per venue kind (hours, price, effects, capacity), `StaffRules` (also police and crew rooms, and a site's office), `FindStaffRules`, `StaffPerShift`, `JobsAt`, `ShiftSlot` |

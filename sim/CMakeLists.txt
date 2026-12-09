@@ -21,6 +21,7 @@ add_library(mechapunk_sim STATIC
     src/Units.cpp
     src/City.cpp
     src/CityBuildings.cpp
+    src/CityRouting.cpp
     src/CityStyle.cpp
     src/GameTime.cpp
     src/Guideway.cpp
