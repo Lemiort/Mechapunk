@@ -7,9 +7,9 @@ current version is kept.
 
 | File            | Version | How it was made                                                           |
 | --------------- | ------- | ------------------------------------------------------------------------- |
-| `v72-city.json` | 72      | `mechapunk-sim --seed 33 --robots 100 --minutes 28440 --save v72-city.json` (game 0.72.0) |
+| `v73-city.json` | 73      | `mechapunk-sim --seed 33 --robots 100 --minutes 28440 --save v73-city.json` (game 0.73.0) |
 
-`v72-city.json` stops on the third Saturday (Day 20, 18:00) in a town of 100
+`v73-city.json` stops on the third Saturday (Day 20, 18:00) in a town of 100
 robots, with every system of the game running: City Hall collecting taxes,
 venues with prices and rents moved, apartment classes, police and metro
 staff, gangs, a chronicle that names accounts, the city's free plots and
@@ -41,6 +41,18 @@ meters per desk, clamped 2 to 40; a workplace stands the least height whose
 plan holds the jobs generation asked; the generation and construction names
 stay "{type.workspace} {n}" and "Work Floor {n}"; the sim's `BuildingForm`
 plates are gone and the view's copy lives in `app/Plates.*` until S6c.
+From version 73 a habitat's construction-raised floors also save the demand
+their plans were cut with (task S6, step S6a): each floor `raiseFloor`
+raised appends its floor number and the four market class shares
+`World::HomeDemand()` asked that night - the very array `HabitatPlanParams`
+read - to the building's `floorDemand`, sorted by floor, so the view can
+re-plan a raised floor with the demand it was cut from instead of a tonight's
+read that would cut different units. A generated building's list is empty
+and a workplace's stays empty, its plan reads no demand; a dormitory records
+like any habitat even though its plan ignores the demand. This fixture raised
+no construction site, so no building carries the list; the round trip is what
+proves the key reads and writes, and `RaisedFloorsRecordTheDemandTheirPlan
+Read` in `tests/ConstructionTests.cpp` recounts a raise's demands.
 From version 69 every building also saves the lot
 it stands on, `lotWidth` and `lotDepth` in whole meters (task S, step S4a):
 `LotFor` picks it where the city is generated and where a site rises - the

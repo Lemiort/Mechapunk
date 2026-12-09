@@ -173,7 +173,13 @@ void World::ReviewConstruction() {
             // ignores.
             Building target = building;
             target.floors = floors;
-            KitParams plan = HabitatPlanParams(target, HomeDemand());
+            const std::array<std::uint16_t, 4> demand = HomeDemand();
+            // The night's very read goes on the building with the floor it cut
+            // (task S6, step S6a), before a room of the plan is pushed; a site
+            // rising the same night records its own read, and a dormitory's
+            // plan ignores the demand just the same.
+            building.floorDemand.push_back({.floor = floor, .demand = demand});
+            KitParams plan = HabitatPlanParams(target, demand);
             if (IsDormitorySite(building)) {
                 plan.style = LabStyle::Dorm;
                 plan = Clamped(plan);

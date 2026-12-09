@@ -1,5 +1,6 @@
 #pragma once
 
+#include <array>
 #include <cstdint>
 #include <optional>
 #include <string>
@@ -138,6 +139,19 @@ struct Shift {
     std::uint32_t handsNeeded{1};
 };
 
+// One raised floor of a habitat and the housing demand its plan was cut
+// with (task S6, step S6a): the four market class shares `World::HomeDemand()`
+// asked that night, in the order the demand array counts them (Studio,
+// OneBedroom, TwoBedroom, Penthouse), the same array `HabitatPlanParams`
+// reads. Only construction-raised floors are listed, sorted by floor; a
+// building generation made has none.
+struct FloorDemand {
+    std::uint32_t floor{};
+    std::array<std::uint16_t, 4> demand{};
+
+    bool operator==(const FloorDemand&) const = default;
+};
+
 struct Building {
     EntityId id;
     std::string name;
@@ -156,6 +170,9 @@ struct Building {
     Shift shift;
     // Sorted by id.
     std::vector<Room> rooms;
+    // Sorted by floor: the nights this building's plan was cut with (task S6,
+    // step S6a). Last so the view's designated initialisers keep working.
+    std::vector<FloorDemand> floorDemand;
 };
 
 // "plain block", "stepped block", "sawtooth yard", ...: what the style makes of

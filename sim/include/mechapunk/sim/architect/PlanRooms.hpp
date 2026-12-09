@@ -22,6 +22,27 @@
 
 namespace mechapunk {
 
+namespace sim::city_build {
+
+// The demand a generated habitat's plan is cut with (S5b): studio to three
+// bedrooms, the knapsack's ask for each. Declared here so the view re-plans
+// a generated building with the very demand `MakeHabitat` read (task S6a);
+// the definition stays in CityBuildings.cpp.
+extern const std::array<std::uint16_t, 4> kHabitatDemand;
+
+}  // namespace sim::city_build
+
+namespace sim::construction {
+
+// A dormitory site is a habitat whose floors are all dorm rooms; its name
+// starts with `kDormitoryPrefix` (sim/src/ConstructionRules.hpp), which is
+// how `raiseFloor` tells it from a hab block. Declared here so the view
+// forces a raised dormitory's interior to the lab's dorm the way the raise
+// does (task S6a); the definition stays in ConstructionRules.cpp.
+[[nodiscard]] bool IsDormitorySite(const sim::Building& building) noexcept;
+
+}  // namespace sim::construction
+
 // The word a home class's rooms are named with (shared by generation and
 // construction; a penthouse names itself, any other class not an apartment
 // says "Apartment").

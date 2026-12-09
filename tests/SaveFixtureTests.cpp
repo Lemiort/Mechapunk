@@ -44,7 +44,7 @@ const std::filesystem::path kFixtureDirectory{MECHAPUNK_FIXTURE_DIR};
 // tests/fixtures/saves/README.md).
 TEST(Save, CurrentVersionFixtureLoadsAndRoundTrips) {
     const std::filesystem::path path =
-        kFixtureDirectory / "saves" / "v72-city.json";
+        kFixtureDirectory / "saves" / "v73-city.json";
     const std::string fixture = ReadText(path);
     ASSERT_FALSE(fixture.empty()) << "missing " << path.string();
 
@@ -367,6 +367,17 @@ TEST(Save, CurrentVersionFixtureLoadsAndRoundTrips) {
         }));
         EXPECT_TRUE(stocked.contains(sim::RoomKind::Workspace));
     }
+    // And from version 73 a habitat's construction-raised floors carry the
+    // demand their plans were cut with (task S6, step S6a): floor to demand
+    // per raised floor, empty for a generated building. This fixture ran its
+    // twenty days without raising a site, so no building carries the list;
+    // the round trip above is what proves the key reads and writes at all,
+    // and `RaisedFloorsRecordTheDemandTheirPlanRead` in
+    // tests/ConstructionTests.cpp recounts a raise's demands.
+    EXPECT_TRUE(std::ranges::all_of(state->city.buildings,
+                                    [](const sim::Building& building) {
+                                        return building.floorDemand.empty();
+                                    }));
 
     auto world = sim::World::FromState(std::move(*state));
     ASSERT_TRUE(world.has_value()) << world.error();

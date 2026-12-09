@@ -15,10 +15,14 @@
 
 namespace mechapunk::sim::city_build {
 
+// The homes a generated habitat's plan cuts, studio to three bedrooms (S5b).
+// The public architect header declares it `extern const` (task S6a) so the
+// view re-plans a generated building with the very demand generation cut
+// with; this definition gives it external linkage.
+constexpr std::array<std::uint16_t, 4> kHabitatDemand{40, 30, 20, 10};
+
 namespace {
 constexpr double kTypicalResidents = 45.0;
-// The homes a generated habitat's plan cuts, studio to three bedrooms (S5b).
-constexpr std::array<std::uint16_t, 4> kHabitatDemand{40, 30, 20, 10};
 
 template <typename T>
 const T& Pick(std::span<const T> items, Pcg32& random) {

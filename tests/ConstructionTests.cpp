@@ -290,6 +290,65 @@ TEST(Construction, GrowsOneFloorPerNightAndEndsWhenDone) {
     }
 }
 
+TEST(Construction, RaisedFloorsRecordTheDemandTheirPlanRead) {
+    // A habitat site's raised floors record the demands their plans were cut
+    // with (task S6, step S6a): each night's raise appends the floor and the
+    // `HomeDemand()` its `HabitatPlanParams` read that night - the very array
+    // the plan was cut with - before a room of the plan is pushed.
+    sim::World world = sim::World::Generate({.seed = 5, .robots = 1000});
+    const std::uint64_t highestAtStart = world.State().city.buildings.back().id.value;
+    const sim::Project* site = RunUntilSiteOf(world, 40, sim::BuildingKind::Habitat);
+    ASSERT_TRUE(site != nullptr) << "no habitat site in 40 days";
+    const sim::EntityId home = site->building;
+    const std::uint32_t nights = site->daysLeft;
+
+    // The ground floor stands without a raise: nothing is recorded yet.
+    const sim::Building* standing = BuildingWithId(world.State(), home);
+    ASSERT_TRUE(standing != nullptr);
+    EXPECT_TRUE(standing->floorDemand.empty()) << "the ground floor was not raised";
+
+    // One night at a time: each raises the floor above the last and records
+    // the demand its plan read that night, the list sorted by floor. The
+    // demand is read at the midnight raise, before the rooms are pushed; by
+    // the end of the day robots have moved and the new homes stand, so the
+    // recount drifts - the test asks that a demand was recorded, not that it
+    // matches the end-of-day count.
+    for (std::uint32_t night = 1; night != nights + 1; ++night) {
+        world.RunFor(sim::kMinutesPerDay);
+        const sim::Building* building = BuildingWithId(world.State(), home);
+        ASSERT_TRUE(building != nullptr);
+        ASSERT_EQ(building->floorDemand.size(), night) << "night " << night;
+        const sim::FloorDemand& entry = building->floorDemand.back();
+        EXPECT_EQ(entry.floor, night) << "the floor raised that night";
+        EXPECT_GT(entry.demand[0] + entry.demand[1] + entry.demand[2] + entry.demand[3],
+                  0U)
+            << "floor " << night << " recorded a demand";
+    }
+
+    // The site's nights are up: the project is dropped and the building is
+    // ordinary, its list still in floor order.
+    EXPECT_TRUE(std::ranges::none_of(
+        world.State().projects, [home](const sim::Project& each) {
+            return each.building == home;
+        }));
+    const sim::Building* raised = BuildingWithId(world.State(), home);
+    ASSERT_TRUE(raised != nullptr);
+    EXPECT_EQ(raised->floors, nights + 1U);
+    ASSERT_EQ(raised->floorDemand.size(), nights);
+    for (std::size_t index = 1; index != raised->floorDemand.size(); ++index) {
+        EXPECT_LT(raised->floorDemand[index - 1].floor, raised->floorDemand[index].floor)
+            << "sorted by floor";
+    }
+
+    // The buildings generation made record nothing: only a construction
+    // raise records, and a workplace's plan reads no demand.
+    for (const sim::Building& building : world.State().city.buildings) {
+        if (building.id.value <= highestAtStart) {
+            EXPECT_TRUE(building.floorDemand.empty()) << building.name;
+        }
+    }
+}
+
 TEST(Construction, ASiteTakesTheFreePlotNearestTheMiddle) {
     auto made = sim::World::FromState(JobsTakenState(5, 1000));
     ASSERT_TRUE(made.has_value()) << made.error();

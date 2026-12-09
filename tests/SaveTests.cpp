@@ -87,6 +87,45 @@ TEST(Save, RoundTripPreservesTheWorld) {
     EXPECT_EQ(Serialize(*loaded), json);
 }
 
+TEST(Save, RaisedFloorDemandsSurviveTheRoundTrip) {
+    // A city that raises a habitat (task S6, step S6a): the site's raised
+    // floors record on the building the demands their plans were cut with,
+    // the floor and the four market shares `HomeDemand()` asked that night.
+    // A save and a load keep the list floor for floor, and saving the loaded
+    // world writes it back the same - the byte-for-byte round trip is what
+    // proves the key reads and writes at all.
+    sim::World world = sim::World::Generate({.seed = 5, .robots = 1000});
+    bool siteUp = false;
+    for (int day = 0; day != 40 && !siteUp; ++day) {
+        world.RunFor(sim::kMinutesPerDay);
+        const sim::WorldState& state = world.State();
+        siteUp = std::ranges::any_of(state.projects, [&](const sim::Project& project) {
+            return std::ranges::any_of(state.city.buildings, [&](const sim::Building& building) {
+                return project.building == building.id &&
+                       building.kind == sim::BuildingKind::Habitat;
+            });
+        });
+    }
+    ASSERT_TRUE(siteUp) << "no habitat site in 40 days";
+    // One night more: a floor goes up and records its night's demand.
+    world.RunFor(sim::kMinutesPerDay);
+
+    const std::string json = Serialize(world.State());
+    auto loaded = sim::DeserializeWorld(json);
+    ASSERT_TRUE(loaded.has_value()) << loaded.error();
+    EXPECT_EQ(Serialize(*loaded), json);
+    std::size_t recorded = 0;
+    for (const sim::Building& building : world.State().city.buildings) {
+        const auto match = std::ranges::find_if(
+            loaded->city.buildings,
+            [&](const sim::Building& each) { return each.id == building.id; });
+        ASSERT_TRUE(match != loaded->city.buildings.end()) << building.name;
+        EXPECT_EQ(match->floorDemand, building.floorDemand) << building.name;
+        recorded += building.floorDemand.empty() ? 0 : 1;
+    }
+    EXPECT_GT(recorded, 0U) << "the raised floor recorded no demand";
+}
+
 TEST(Save, LoadedWorldContinuesExactlyLikeTheOriginal) {
     sim::World straight = sim::World::Generate({.seed = 21, .robots = 70});
     straight.RunFor(3 * sim::kMinutesPerDay);

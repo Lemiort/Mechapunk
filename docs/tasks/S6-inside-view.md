@@ -82,7 +82,7 @@ interior, a dormitory the lab's dorm). The step below says the reads.
 
 ## Steps
 
-### - [ ] S6a. What the plan was cut with is saved (construction)
+### - [x] S6a. What the plan was cut with is saved (construction)
 **Depends on:** S5c. **Save change:** yes - 72 to 73.
 **Open:** `sim/src/Construction.cpp` (rg -n "raiseFloor|HomeDemand" for the
 habitat branch), `sim/include/mechapunk/sim/City.hpp` (`Building`),

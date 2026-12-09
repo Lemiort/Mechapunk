@@ -1,7 +1,7 @@
 {
    "format": "mechapunk-save",
-   "version": 72,
-   "gameVersion": "0.72.0",
+   "version": 73,
+   "gameVersion": "0.73.0",
    "world": {
       "tick": 28440,
       "seed": 33,
@@ -997,7 +997,8 @@
                      "quietNights": 0,
                      "unit": 11
                   }
-               ]
+               ],
+               "floorDemand": []
             },
             {
                "id": 57,
@@ -1337,7 +1338,8 @@
                      "quietNights": 0,
                      "unit": 2
                   }
-               ]
+               ],
+               "floorDemand": []
             },
             {
                "id": 81,
@@ -1887,7 +1889,8 @@
                      "quietNights": 0,
                      "unit": 5
                   }
-               ]
+               ],
+               "floorDemand": []
             },
             {
                "id": 120,
@@ -3669,7 +3672,8 @@
                      "quietNights": 0,
                      "unit": 13
                   }
-               ]
+               ],
+               "floorDemand": []
             },
             {
                "id": 247,
@@ -3701,7 +3705,8 @@
                      "quietNights": 0,
                      "unit": 0
                   }
-               ]
+               ],
+               "floorDemand": []
             },
             {
                "id": 249,
@@ -3747,7 +3752,8 @@
                      "quietNights": 0,
                      "unit": 0
                   }
-               ]
+               ],
+               "floorDemand": []
             },
             {
                "id": 252,
@@ -3779,7 +3785,8 @@
                      "quietNights": 9,
                      "unit": 0
                   }
-               ]
+               ],
+               "floorDemand": []
             },
             {
                "id": 254,
@@ -3811,7 +3818,8 @@
                      "quietNights": 0,
                      "unit": 0
                   }
-               ]
+               ],
+               "floorDemand": []
             },
             {
                "id": 256,
@@ -3843,7 +3851,8 @@
                      "quietNights": 0,
                      "unit": 0
                   }
-               ]
+               ],
+               "floorDemand": []
             },
             {
                "id": 258,
@@ -3875,7 +3884,8 @@
                      "quietNights": 0,
                      "unit": 0
                   }
-               ]
+               ],
+               "floorDemand": []
             },
             {
                "id": 260,
@@ -3907,7 +3917,8 @@
                      "quietNights": 0,
                      "unit": 0
                   }
-               ]
+               ],
+               "floorDemand": []
             }
          ],
          "stations": [
