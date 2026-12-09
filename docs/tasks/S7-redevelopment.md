@@ -16,22 +16,77 @@ how to make room in a module). One step, one commit; tick it in this file.
 ### - [ ] S7a. Demolition is a project (construction, saves)
 **Depends on:** S5c. **Save change:** yes.
 **Open:** `sim/include/mechapunk/sim/Construction.hpp` (`Project`,
-`ProjectReason`), `sim/src/Construction.cpp` (`ReviewConstruction`, the
-nightly advance: `rg -n "daysLeft|PaySupplies" sim/src/Construction.cpp`).
+`ProjectReason`, `IsUnderConstruction`), `sim/src/Construction.cpp`
+(`ReviewConstruction`: `startSite` :87-153 for the project-push pattern,
+the nightly advance :308-345 with `PaySupplies` at :312-320),
+`sim/include/mechapunk/sim/Settings.hpp` (the construction group),
+`sim/src/Settings.cpp` (`kEntries`), `sim/include/mechapunk/sim/Save.hpp`
+(:25-33), the `glz::meta` names at the top of `sim/src/Save.cpp`,
+`app/CityView.cpp` (`IsSite` :64-71, `UpdateCity` :312-369),
+`app/main.cpp` (:455, the one call), `tests/ConstructionTests.cpp`.
 **Do:**
-1. `Project` gets `ProjectKind kind{Build}` (`Build`, `Demolish`);
-   `ProjectReason` gets `Redevelopment`. Saved.
-2. A demolition takes ceil(floors / `construction.demolishFloorsPerNight`)
-   nights (new setting, default 4, range 1-20) and each night costs
-   `construction.demolitionCostNight` (default as `siteSuppliesNight`),
-   paid like supplies. Each night the building loses floors; when it has
-   none, it is removed, its lot goes back to `city.lots`, and the
-   project ends.
-3. The view draws a building under demolition as the scaffold with its
-   current floors.
-**Tests:** a demolition of a 12-floor building takes 3 nights, costs 3
-nights' price, and frees the lot; the city stays valid and savable.
-**Check:** build, ctest, quick run; replace the fixture.
+1. `Project` gets `ProjectKind kind{Build}` (`Build`, `Demolish`) and
+   `ProjectReason` gets `Redevelopment`; both enums get their names in
+   the `glz::meta` specializations ("build", "demolish",
+   "redevelopment") and save with the world. Bump `kCurrentSaveVersion`
+   and `kOldestSupportedSaveVersion` to 74 and `kGameVersion` to
+   "0.74.0" (Save.hpp:25-33): the oldest supported rises with the
+   current one, no migration is written.
+2. Settings (the guide's recipe): `demolishFloorsPerNight{4}` (range
+   1-20) and `demolitionCostNight{200}` - the same default as
+   `siteSuppliesNight`, range 0-1000000 - in the construction group
+   (Settings.hpp) and `kEntries` (Settings.cpp).
+   `Settings.EverySettingAtItsLimitsKeepsTheCityRunning`
+   (SettingsTests.cpp:186) then runs both at their ends.
+3. `ReviewConstruction` grows a demolition branch per project: pay
+   `demolitionCostNight` through `PaySupplies` like the supplies (the
+   owner's credits down, `costSoFar` up, Construction.cpp:312-320), then
+   the building loses up to `demolishFloorsPerNight` floors - the rooms
+   of the floors that go (`Room::floor`, City.hpp:109) go with them,
+   `floorDemand` is cut to the floors that stand (sorted by floor,
+   City.hpp:173-175), and the items whose place was one of those rooms
+   go too (Items.hpp:81,88-97). When the building has no floors left it
+   is erased from `city.buildings` (sorted by id, :39-44), its plot
+   returns to `city.lots` - the corner the node's remaining buildings
+   leave free, as generation lists the plots (City.cpp:399-415),
+   inserted so the list keeps its node-then-corner order - and the
+   project ends in the same pass (Validation.cpp:421-430: a project
+   names a building that stands). `daysLeft` counts down as a build's
+   does; the nights a demolition takes are ceil(floors /
+   `demolishFloorsPerNight`), which the project's start sets (S7c and
+   the test). A demolition counts in no `today` counter -
+   `projectsStarted`/`projectsFinished` count sites going up.
+4. The view draws a building under demolition as the scaffold with its
+   current floors: `UpdateCity` (CityView.cpp:312, called from
+   main.cpp:455) takes the frame's projects (SimulationHost.hpp:134-138)
+   beside the city, and the scaffold condition (`IsSite` :64-71) also
+   matches a building a Demolish project names. The shape cache already
+   redraws a building whose floors changed (:355-364) and drops one the
+   city no longer has (:365-369); the returned plot redraws the parks
+   (:344-347).
+5. Note for the steps after: a demolition project makes
+   `IsUnderConstruction` true for its building, so hiring, homes and
+   property skip it already (Careers.cpp:92, LifeCycle.cpp:109 and :177,
+   CareersHomes.cpp:33, Property.cpp:188) - S7b's "no new tenants" comes
+   for free. What lives in a building - tenants, a gang's turf
+   (Validation.cpp:388-389) - is S7b-S7c's concern; this step's test
+   works on an empty building.
+**Tests:** in `tests/ConstructionTests.cpp` beside the other
+construction tests, on a hand-made empty building: a Demolish project on
+a 12-floor building takes 3 nights at the default rate, each night costs
+`demolitionCostNight` (the owner's credits down by it, `costSoFar` by
+three nights' price), the building is gone after the third night, its
+plot is back in `city.lots` at the node's free corner, and
+`ValidateWorldState` passes and the world saves and loads.
+**Check:** build, ctest; `python scripts/context_budget.py` exits 0; the
+quick run `--seed 1 --robots 2000 --days 6 --quiet` reproduces the S5c
+Day 6 record exactly (9794 walks, 10 late, 161064 earned, 107472 spent,
+18471 rent, money 984721 - no demolition project exists yet, so no sim
+number moves). New fixture `v74-city.json`
+(`mechapunk-sim --seed 33 --robots 100 --minutes 28440 --save ...`, the
+README's table holds the command), `SaveFixtureTests.cpp` (:45-47) points
+at it, the v73 fixture goes, and the README's table row and prose follow
+(tests/fixtures/saves/README.md).
 
 ### - [ ] S7b. Moving out (careers, property)
 **Depends on:** S7a. **Save change:** yes, if a notice is saved.
