@@ -228,18 +228,63 @@ outside every wall; residents asleep stand on beds.
 
 ### - [ ] S6d. Ways through the plan (view-routes, floor-plans)
 **Depends on:** S6c. **Save change:** no.
-**Open:** `app/Interior.hpp` (`WayOut`, `Flights`, `ElevatorDoor`),
-`app/RouteWalks.hpp` (only the comment of `RouteWalks`),
-`sim/include/mechapunk/sim/architect/LabPlan.hpp` (`Stair`, `StairOf`, `LabFloorPlan`).
-**Do:** new `app/PlanWays.cpp` with the same three functions over the plan:
-a way runs from the spot to the unit's door (`doorX`, its door wall), along
-the corridor's middle (`corridorZ0`..`corridorZ1`) to the core, down the
-stair (`StairOf`: the landing, each flight, the half landing) floor by floor
-to the lobby, out of the lobby's street door to the pavement; lift doors at
-the plan's lift shafts. Every point of a way stands in a corridor, a stair
-or a unit, never in a wall. `CityView` uses them instead of the old ones.
-**Tests:** for every style and 4 seeds, every home's way reaches the
-pavement, each step under 2 m long and none crossing a wall.
+**Open:** `app/Interior.cpp` (`WayToCore`, `Flights`, `ElevatorDoor`,
+`WayOut` at :51-130 — the contract to reproduce over the plan, with the
+old constants at :35-42), `app/CityRobots.cpp` (`WaysOf` :40-92),
+`app/RouteWalks.hpp` (the `RouteWalks` comment :208-216, `LandingOf`
+:243-254), `app/LabInteriorWalls.cpp` (`LayOut` :85-129 — where the
+plan's real openings are cut), `sim/include/mechapunk/sim/architect/LabPlan.hpp`
+(`LabUnit` :142-164, `LabFrame` :168-181, `LabFloorPlan` :183-201,
+`Stair`/`StairOf` :229-244).
+**Do:** a new `app/PlanWays.cpp` (with a small header; the floor-plans
+module is near its budget — give it to the module that fits and update
+`docs/MODULES.md`) with the three functions over the plan:
+- A way runs from the spot, through the unit's door and the floor's
+  openings to the core, down the stair floor by floor to the lobby, and
+  out to the pavement. The plan cuts its openings for real
+  (LabInteriorWalls.cpp `LayOut`): a unit's door is `doorX` ± half
+  `kDoorWidth` in its `doorOnPlusZ` wall (with `turned`, the unit's x and
+  z swap — `LabUnit` :155-161, `FrameOf`/`DoorU` :168-181); the corridor
+  stands open to the core's hall at `coreMiddle ± 1.2` (:102-108); the
+  Lobby unit is open to the corridor whole (:111-112); **shops open on
+  the street** (:113-114 — no corridor wall in front, so a ground shop's
+  way leaves through its own street frontage, as the old `streetDoor`
+  way left through its door, Interior.cpp:64-65,114-117); a floor whose
+  core is under 1 m wide has no stair at all (:87-88). Deck access
+  (Gallery, `plan.corridor = false`, LabInteriorPlan.cpp:470,495): the
+  units open on the deck, which is the way to the core.
+- The stair is `StairOf(params, interior)` (LabInteriorPlan.cpp:537-571):
+  two flights, a half landing east of the run, the same on every floor —
+  the way down takes the landing at each floor, each flight, the half
+  landing, in the order the old `Flights` does (Interior.cpp:73-98), and
+  its geometry is `Stair`'s x0/run/band/z1/z2 with `flipped`.
+- The pavement: the street face is +z in lot space (`ToWorld` flips x and
+  z for a turned building, CityInteriors.cpp:50-58; the old ways left at
+  z = +kHalfDepth + 0.8, Interior.cpp:37) — the way's last point stands
+  just outside the plan's `inside` rect at +z, `outside` true, floor 0.
+- Lift doors at the plan's shafts, east end of the core (LabInteriorWalls.cpp
+  `Core` :363-380: shafts from `core.x1 - 0.2`, `kShaft` wide, doors toward
+  the hall at `middle ± 0.55`). Note the counts can differ: the sim's
+  `CarsOf` gives 2 cars past 10 floors (Elevators.cpp:77-82) while the
+  plan gives 2 shafts past 6 floors and not a dorm (LabInteriorPlan.cpp:473,
+  workplaces LabInteriorWork.cpp:170) — door points come from the plan's
+  shafts, a car clamps to them (`CityRoutes.cpp` already clamps
+  `std::min(step.car, cars - 1U)` at :81).
+- `CityView` uses the new functions instead of the old ones: `WaysOf`
+  (CityRobots.cpp:40-92) stops calling `PlanFloor` (S6e deletes it) and
+  re-plans on demand through the cache S6b built; `ElevatorDoor`'s users
+  are CityRoutes.cpp:81 and CityInteriors.cpp:212; update the
+  `RouteWalks` comment (RouteWalks.hpp:208-216). Keep its contract:
+  `LandingOf` (:243-254) reads the LAST point labelled with a floor as
+  that floor's landing at the core, the ground floor's as the pavement,
+  and consecutive floors differ by one (the tests assert it).
+**Tests:** re-source the old ways' tests onto the new functions, keeping
+their assertions (LayoutTests.cpp `WaysOutPassThroughDoors` :63-113 and
+`VenuesInWorkplacesHaveStreetDoors` :117+, `LayoutStyleTests.cpp` :200,
+`RouteWalksTests.cpp` :179-206 — walls now from the plan's pieces or
+`LabUnit::walls`); add the step's own: for every style and 4 seeds, every
+home's way reaches the pavement, each step under 2 m long and none
+crossing a wall.
 **Check:** build, ctest; the user follows a robot home.
 
 ### - [ ] S6e. The old floor plans go (floor-plans, view-massing)
