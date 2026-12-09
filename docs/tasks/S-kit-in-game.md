@@ -7,7 +7,9 @@ lives in the sim, `docs/tasks/S3-architect-in-sim.md`); S4a done
 `docs/tasks/S4-lots-and-rooms.md`), S5a done 2026-12-08 (a dormitory is a
 style; only the seed dorm wears it until S6's rooms), S5b done 2026-12-08
 (homes and stores come from the plan; rooms save their unit; empty shop
-units stand until a chain opens them), S5c next. Save version: 71.
+units stand until a chain opens them), S5c done 2026-12-09 (workspaces
+come from the plan; the sim's plates are gone, the view's plate copy in
+`app/Plates.*` until S6c), S6 next. Save version: 72.
 Follows task R
 (its file, with the lab's history, is in git history:
 `git log -- docs/tasks/R-buildings.md`).
