@@ -424,8 +424,13 @@ walks (5 min average), 8 late, 162642 cr earned, 107700 cr spent, 19164
 cr rent, 0 behind; money 987656 (46 created today - adds up). The 40
 day run after the change is next to the baseline above. ctest 403/403.
 
-### - [ ] S5c. Workspaces from the plan, plates gone (city-buildings, construction, building-form)
-**Depends on:** S5b. **Save change:** yes.
+### - [ ] S5c. Workspaces from the plan, plates gone (city-buildings, construction, game-kit, plates)
+**Depends on:** S5b. **Save change:** yes - `kCurrentSaveVersion` and
+`kOldestSupportedSaveVersion` 71 to 72, `kGameVersion` "0.72.0", fixture
+`tests/fixtures/saves/v72-city.json` (the minute may have to move, as
+S5b's did). **Before-baseline:** HEAD `f67a69e` is docs-only - the sim
+code is S5b's - so the quick and 40 day numbers recorded under S5b above
+are the before-baseline; no fresh run is needed.
 **Manager's note (2026-12-08, after S5b):** S5b's `PlanRooms.cpp` reads
 `BuildingForm` for the view-frame cap (`PlateOf`, `HomesOn`, `ArmBays` in
 `HomesOfFloor`): a room the view cannot draw has no way for its robot.
@@ -436,18 +441,114 @@ keep those three; decide when dry-running, and settle the app-side copy
 from sim today) and the test migration (`BuildingFormTests`,
 `LayoutStyleTests`, `LayoutTests`, `MassingTests`, `RouteWalksTests`,
 `HousingTests`, `SeedTownTests`, `ConstructionTests`) in the same note.
-**Open:** `sim/src/CityBuildings.cpp` (`FloorsFor`, workplaces),
-`sim/src/architect/PlanRooms.cpp`, `sim/include/mechapunk/sim/BuildingForm.hpp`.
+**Dry-run decisions (2026-12-09, answering the note above):**
+1. The cap stays plate-based. A plan-based cap would not match the view's
+   plate-drawn frames and would re-break S5b's fix, so `HomesOfFloor`'s
+   frame cap keeps reading plates - but the helpers it reads (`Mix`,
+   `Shape`, `CoreOf`, the side constants, `FloorPlate`, `PlateOf`,
+   `ArmBays`, `BaysOf`, `HomesOn`) move into `PlanRooms.cpp` as a
+   file-local verbatim copy, commented to match `app/Plates.cpp` until
+   S6c, when both die.
+2. The app-side copy: the plate types and functions move verbatim into
+   `app/Plates.hpp`/`Plates.cpp` under `namespace mechapunk` (joining
+   `PlateRect` and friends): `CorePlace`, the side constants,
+   `FloorPlate`, `CoreOf`, `MaxArmBays`, `PlateOf` (both overloads),
+   `ArmBays`, `BaysOf`, `HomesOn`, `FitClass`, `WorkspacesOn`,
+   `WingsOn`, `StoresOn`, with file-local `Mix`/`Shape`. Signatures keep
+   referencing the sim types (`sim::Building`, `sim::BuildingStyle`,
+   `sim::BuildingKind`, `sim::ApartmentClass`, `sim::EntityId`). App
+   callers drop the `sim::` prefix: `Plates.*`, `Interior.hpp/.cpp`,
+   `InteriorKit.hpp`, `InteriorHomes.cpp`, `Massing.cpp`,
+   `CityInteriors.cpp`, `CityRoutes.cpp`, `CityRobots.cpp`. The sim does
+   not link the app, so the move cannot touch it: proven by the seed-7
+   run log and save byte-identical before and after (S5b's making-room
+   recipe) and by `layout_tests` passing.
+3. `sim/BuildingForm.hpp` and `sim/src/BuildingForm.cpp` are deleted once
+   Do 1/2 and the cap move land (`sim/CMakeLists.txt` loses the source);
+   stale comment references are reworded (`City.hpp`'s `BuildingStyle`
+   comment, `CityStyle.cpp`, `City.cpp`, `Interior.hpp`, `Plates.hpp`).
+4. The workplace plan read lives in `PlanRooms.hpp/.cpp` (game-kit):
+   `IsWorkspaceZone(LabSpace)` (`Office`, `Workshop`, `Production`,
+   `Market`, `Racks`, `Ward`), `WorkspaceZonesOfFloor(plan)` (the unit
+   indices in plan order whose enclosure is `Open`), `WorkspaceCapacity`
+   (clamp the zone's area in m² over `deskArea`, 2 to 40), and
+   `WorkplacePlanParams(building)` - `PlanParamsOf`, `Clamped`, then the
+   floors forced back to the building's height: the game's styles stand
+   taller than the lab's office rule (a 45-floor point tower) and the
+   plan is parametric in floors, the dorm-style override's pattern. The
+   callers make the rooms (names stay local: generation
+   "{type.workspace} {n}", construction "Work Floor {n}").
+5. `FloorsFor` (city-buildings) reads the plan: for each candidate height
+   from 1, `StyleOf` the style, probe it with `WorkplacePlanParams` at
+   that height, `PlanInterior`, sum `WorkspaceCapacity` over every
+   floor's zones; return the least height that holds the jobs. A cheap
+   lower bound may stay, but the least-height property is pinned by a
+   test.
+6. Draws stay (determinism, S5b's precedent): `MakeWorkplace` still draws
+   type, entrance, jobs and the size-split loop - the sizes no longer set
+   capacity (the plan's zones do) but every draw is made, in the order
+   generation always made them. `MakeSeedWorkshop` also reads the plan:
+   its size draws stay, their sum is the jobs the height search wants,
+   and its rooms are the plan's zones.
+7. Construction's workplace floors (`Construction.cpp`, the step's
+   "construction" module): the raise reads the plan at the target height
+   the way S5b's habitat raise does - `WorkplacePlanParams` at the height
+   the site will reach, `PlanInterior`, the floor's zones as `Workspace`
+   rooms of `WorkspaceCapacity`, owned by the site's owner, named
+   "Work Floor {n}" counting the building's workspaces so far. The plate
+   read at the top of `raiseFloor` goes with it (the habitat branch never
+   used it).
+8. Settings: new `city.deskAreaSquareMeters` (default 8, range 4-20,
+   registered beside the city's). Gone with their last readers:
+   `city.towerJobs`, `city.workspacesPerFloor` (the tower rule and the
+   per-floor cap), `construction.workspacesPerFloor`,
+   `construction.workspacePlaces` (rooms read the plan now). Staying:
+   `city.minWorkspaceSize`/`maxWorkspaceSize` (the kept draws read them,
+   and their min/max pair validation stays). `Corporations.cpp`'s wage
+   estimate ("three days of base wages for the jobs the new workplace
+   will have") reads a new `WorkplaceJobsEstimate(floors, deskArea)` in
+   `PlanRooms` - a fixed-seed office-tower plan at the height summed over
+   its zones - in place of the settings product. The estimate feeds
+   `SellShares`, so the 40 day run's money moves; it still adds up.
+**Open:** `sim/src/CityBuildings.cpp` (`FloorsFor`, `MakeWorkplace`,
+`MakeSeedWorkshop`), `sim/src/Construction.cpp` (`raiseFloor`),
+`sim/src/architect/PlanRooms.cpp`, `sim/src/Corporations.cpp`,
+`sim/src/Settings.cpp`, `app/Plates.hpp`,
+`sim/include/mechapunk/sim/BuildingForm.hpp`.
 **Do:**
 1. An open zone (`Office`, `Workshop`, `Production`, `Market`, `Racks`,
    `Ward`) becomes a `Workspace` of capacity clamp(area / 8 m², 2, 40)
    (new setting `city.deskAreaSquareMeters`, default 8, range 4-20).
-   Meeting rooms, restrooms, stock, plant: no room.
-2. A workplace's floors: the least count from the style's least floors
-   whose plan holds the jobs generation wants (`FloorsFor` reads the plan).
-3. Delete `BuildingForm` (`PlateOf`, `HomesOn`, `CorePlace`, `CoreOf`) and its
-   tests once nothing in `sim/` uses them; `app/Plates.*` keeps its own
-   copy of what it needs until S6c.
-**Tests:** workspace capacity follows the zone's area; jobs per workplace
-cover what generation asked.
-**Check:** build, ctest, quick run, the 40 day run (numbers as in S5b).
+   Meeting rooms, restrooms, stock, plant: no room. The read lives in
+   `PlanRooms` (decisions 4, 8); generation and the construction raise
+   share it.
+2. A workplace's floors: the least height from 1 whose plan, at the
+   style `StyleOf` gives that height, holds the jobs generation wants
+   (`FloorsFor` reads the plan; decisions 5, 6). `MakeSeedWorkshop` too.
+3. Delete `BuildingForm` from the sim (decisions 1-3): the helpers the
+   cap needs move into `PlanRooms.cpp` file-local, everything the view
+   needs moves verbatim into `app/Plates.*` under `namespace mechapunk`,
+   and `sim/BuildingForm.hpp`/`BuildingForm.cpp` go. `app/Plates.*` keeps
+   its own copy until S6c.
+**Tests:** workspace capacity follows the zone's area (the clamp's ends
+too, with a custom `deskArea`); jobs per workplace cover what generation
+asked, and the height is the least that covers (decisions 5, 6). The
+migration (per the note above): `BuildingFormTests` splits - the pure
+plate geometry (`PlatesStayInTheFootprint`, `ClassesFitTheFloor`, the
+plant floor of `StylesFollowTheHeight`) to a new `tests/PlatesTests.cpp`
+in layout_tests against the app copy, the `StyleOf` height rules to
+`CityStyleTests.cpp`, and `GeneratedFloorsHoldWhatTheirPlatesHold` to a
+new `tests/CityWorkplacesTests.cpp` in sim_tests, its workspace half
+restated off the plan's zones (the homes half unchanged);
+`MassingTests`/`LayoutTests`/`LayoutStyleTests`/`RouteWalksTests` switch
+to `app/Plates.hpp` and drop the `sim::` prefix - `LayoutStyleTests`'
+plate-count room loop restates the rooms generation actually makes, the
+layout assertions kept; `CityHomesTests`' plate-bound test restates off
+`HomesOfFloor`; `ConstructionTests`' workplace-site expectations restate
+the plan read (capacity, names, count); `SeedTownTests`' workshop
+expectations restate (coverage, not a room count); `HousingTests` drops
+its stale include; `SettingsTests` gains the new setting's default. No
+assertion deleted or weakened without a dated restatement beside it.
+**Check:** build, ctest, quick run, the 40 day run (numbers as in S5b,
+against the before-baseline above), and the seed-7 byte-identical proof
+of the app-side move (decision 2).
