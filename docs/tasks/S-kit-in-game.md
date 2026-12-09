@@ -9,7 +9,9 @@ style; only the seed dorm wears it until S6's rooms), S5b done 2026-12-08
 (homes and stores come from the plan; rooms save their unit; empty shop
 units stand until a chain opens them), S5c done 2026-12-09 (workspaces
 come from the plan; the sim's plates are gone, the view's plate copy in
-`app/Plates.*` until S6c), S6 next. Save version: 72.
+`app/Plates.*` until S6c), S6a done 2026-12-09 (a raised habitat's floors
+record the demand their plan was cut with; save 73), S6b next.
+Save version: 73.
 Follows task R
 (its file, with the lab's history, is in git history:
 `git log -- docs/tasks/R-buildings.md`).
@@ -181,8 +183,9 @@ file's steps name what they depend on):
   S3b move it into the sim.
 - `docs/tasks/S4-lots-and-rooms.md`: S4a lots, S5a dorm style, S5b homes
   and stores from the plan, S5c workspaces from the plan.
-- `docs/tasks/S6-inside-view.md`: S6a cutaway, S6b robots at the
-  furniture, S6c ways, S6d old floor plans go.
+- `docs/tasks/S6-inside-view.md`: S6a the plan's cut demand is saved,
+  S6b the cutaway draws the plan, S6c robots at the furniture, S6d ways,
+  S6e the old floor plans go.
 - `docs/tasks/S7-redevelopment.md`: S7a demolition, S7b moving out, S7c the
   owner's rule.
 - **S8. New venue styles in the game** (mall, mini-market, cinema, theater,

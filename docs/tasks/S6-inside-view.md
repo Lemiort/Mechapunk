@@ -119,38 +119,73 @@ money 984721) - the simulation does not change, so neither do its numbers.
 
 ### - [ ] S6b. The cutaway draws the plan (view-interiors)
 **Depends on:** S6a. **Save change:** no.
-**Open:** `app/CityInteriors.cpp` (`SubmitInterior`, `PlanOf`),
-`app/LabInterior.hpp`, `app/KitLook.hpp`; `rg -n "cutaway_|kCutHeight|openFloor" app/BuildingLab.cpp`
-for how the lab cuts.
+**Open:** `app/CityInteriors.cpp` (`SubmitInterior`, `PlanOf`, the
+`roomTiles_` loop), `app/LabInterior.hpp`, `app/KitLook.hpp` (`LookOf`,
+already used by CityMassing.cpp), `app/BuildingKit.cpp`
+(`GenerateBuilding`'s interior path), `app/BuildingLab.cpp`
+(rg -n "kCutHeight|cutaway_" for how the lab cuts);
+`sim/include/mechapunk/sim/architect/PlanRooms.hpp` (`HabitatPlanParams`,
+`WorkplacePlanParams`, `kHabitatDemand`, `IsDormitorySite`, `ClassOf`),
+`sim/include/mechapunk/sim/City.hpp` (`Building::floorDemand`),
+`sim/src/Construction.cpp` (rg -n "raiseFloor" for the read the view
+mirrors).
 **Do:**
-1. When a building is opened, rebuild its interior the way the sim cut it,
-   once per opened building:
+1. When a building is opened, re-plan its interior the way the sim cut it,
+   once per opened building and cached while it stays open:
    - the height: the building at its target height - a copy at `floors +
-     daysLeft` while its project stands (the snapshot's `projects`), at
-     `floors` once it does not - since the params read the floors;
+     daysLeft` while its project stands (`WorldFrame::projects`,
+     `IsUnderConstruction`), at `floors` once it does not - since the
+     params read the floors. The height is invariant through the build
+     (`floors + daysLeft` never moves: a night adds one floor and drops
+     one day, `raiseFloor`), so the re-plan stands at the very height the
+     cut read. It must be exact: the knapsack gives the top floor's homes
+     a value bonus (`top_ && type >= 2`, LabInteriorPlan.cpp:120, `top_`
+     is `floor + 1 == rects.size()`), and `remaining` starts from
+     `params.demand` per read and runs down the floors - a read at
+     another height or with another demand cuts other homes;
    - a habitat: `HabitatPlanParams(target, demand)` where `demand` is the
-     building's recorded demand for the floor being drawn (a raised floor)
-     or `kHabitatDemand` (a generated one); a dormitory (`IsDormitorySite`)
-     forces `LabStyle::Dorm` and `Clamped` the way `raiseFloor` does;
-     re-plan per distinct demand, cached while the building is open, and
-     read each floor's units off its read;
-   - a workplace: `WorkplacePlanParams(target)`;
-   - `interiors` on (`PlanParamsOf` leaves it off) before
-     `BuildInterior`/`FurnishInterior`; set each store unit's `LabSpace`
-     from its room's kind (`Bar` -> `Bar`, `Diner` -> `Cafe`, `Shop` ->
-     `Shop`, `ChargingBay`, `RepairShop`, `Arcade`, `Clinic`,
-     `BlackMarket` -> `Shop`, `VacantStore` -> `Stock`).
-2. Draw as the lab does: floors under the open one whole, the open one cut
-   at 1.3 m above its slab with its furniture whole, nothing above; through
-   `LookOf` and the city's materials; one set of batches per opened
-   building and floor, dropped when it closes.
-3. Room tiles for picking are the units' rectangles (`Room::unit`); the
-   store rooms save their `unit` too (CityBuildings.cpp's store loop).
-**Tests:** a layout test: the open floor's pieces stay under the cut but
-furniture; every room of the floor has a tile inside its unit; and the
-alignment: every saved room's `unit` indexes the re-planned floor's units
-and the unit's kind maps (`ClassOf`) to the room's class - the alignment
-S6c's robots stand on.
+     building's recorded demand for the floor being drawn
+     (`Building::floorDemand`: a `FloorDemand` of the floor and the four
+     shares, sorted by floor, empty for a generated building) or
+     `sim::city_build::kHabitatDemand` (a generated one); a dormitory
+     (`sim::construction::IsDormitorySite`) forces `LabStyle::Dorm` and
+     `Clamped` the way `raiseFloor` does (Construction.cpp:183-186);
+     re-plan per distinct demand and read each floor's units off its read;
+   - a workplace: `WorkplacePlanParams(target)` - the copy at the target
+     height, no demand;
+   - the pieces: `BuildInterior(params, PlanInterior(params), pieces)` -
+     it furnishes when `params.ornaments` is on, which `DefaultsOf`
+     leaves on (KitPlan.hpp:169); `interiors` is `GenerateBuilding`'s
+     flag, not `BuildInterior`'s. Shift the pieces by the lot's
+     half-extents the way `GenerateBuilding` centres them
+     (BuildingKit.cpp:27-30).
+   No store override: the sim gives its stores their kinds in order
+   (`kStoreOrder`, CityBuildings.cpp:200-213), so a room's kind need not
+   match its unit's plan kind - the plan is drawn as it cut it and each
+   unit is furnished by its plan kind. A raised site keeps its ground
+   floor for its office alone (Construction.cpp:191-192), so its ground
+   floor has no store rooms; a generated habitat's shopfront units are
+   its stores' rooms, the units no store took standing `VacantStore`
+   (CityBuildings.cpp:216-223).
+2. Draw the pieces as the lab cuts them: floors under the open one whole,
+   the open one cut at 1.3 m above its slab with its furniture whole,
+   nothing above (BuildingLab.cpp's `Regenerate`: `cut = open *
+   floorHeight + slabThickness + kCutHeight`); through `LookOf` and the
+   city's materials; one set of batches per opened building and floor,
+   dropped when it closes. The pieces replace the old plan's wall boxes
+   and props in the drawing; the massing walls, the slab, the lamps, the
+   elevator cars and the robots standing stay as they are until their
+   steps (S6c-S6e).
+3. Room tiles for picking are the units' rectangles: every room saves its
+   unit (`Room::unit` - `RoomsOfPlan` for the homes, CityBuildings.cpp's
+   store loop for the stores), and the re-planned floor's units give the
+   rectangles.
+**Tests:** a layout test: the open floor's pieces stay at or under the
+cut, its furniture whole; every room of the floor has a tile inside its
+unit; and the alignment: every saved home room's `unit` indexes its
+floor's re-planned units with `ClassOf(unit.kind)` the room's class, and
+every saved store room's `unit` indexes the re-planned ground floor's
+units with `IsShop(unit.kind)` - the alignment S6c's robots stand on.
 **Check:** build, ctest; the user looks in the game.
 
 ### - [ ] S6c. Robots at the furniture (view-robots)
