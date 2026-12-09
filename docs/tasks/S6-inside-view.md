@@ -289,9 +289,48 @@ crossing a wall.
 
 ### - [ ] S6e. The old floor plans go (floor-plans, view-massing)
 **Depends on:** S6d. **Save change:** no.
-**Do:** delete `app/Interior.cpp`, `app/InteriorHomes.cpp`,
-`app/InteriorShell.cpp`, `app/InteriorStores.cpp`,
-`app/InteriorWorkplaces.cpp`, `app/InteriorKit.hpp`, `app/Plates.*`,
-`app/Massing.*` and their tests, keeping in `app/Interior.hpp` only what
-`PlanWays.cpp` and the view still use. Update the modules.
+**Open:** `app/CityInteriors.cpp` (`SubmitInterior` — what S6b-S6d left of
+it), `app/Interior.hpp`, `CMakeLists.txt` (:22-48, the `mechapunk_layout`
+library), `tests/CMakeLists.txt`, `docs/MODULES.md` (the module rows and
+the file table).
+**Do:**
+1. Delete `app/Interior.cpp`, `app/InteriorHomes.cpp`,
+   `app/InteriorShell.cpp`, `app/InteriorStores.cpp`,
+   `app/InteriorWorkplaces.cpp`, `app/InteriorKit.hpp`, `app/Plates.*`,
+   `app/Massing.*`; drop them from `CMakeLists.txt`'s `mechapunk_layout`
+   (:28-32, :42-43). Drop the tests of the deleted code from
+   `tests/CMakeLists.txt` with their files (`MassingTests.cpp` :79,
+   `PlatesTests.cpp` :81, `LayoutStyleTests.cpp` :74 — the plan's own
+   tests from S6b-S6d carry the assertions over). Careful: the
+   `mechapunk::MassingOf(params)` of BuildingKitTests.cpp is the kit's
+   own overload (BuildingKitInternal.hpp:81), not the deleted
+   `MassingOf(const sim::Building&)` — leave it be.
+2. The cutaway's massing walls and slab (CityInteriors.cpp:163-193,
+   `MassingOf`/`PlateOf`/`RectsOf`/`CoreOf`) give way to the building's
+   kit pieces — the ones `KitItems` already builds and caches per
+   building (CityMassing.cpp:53-58, `GenerateBuilding` with `interiors`
+   off) — filtered by `KitPiece::floor`: the floors under the open one
+   whole, the open one cut by the lab's formula, nothing above. The
+   re-planned interior pieces of S6b stand inside them, as the lab's
+   cutaway does.
+3. Lamps: `plan.lamps` goes with the old plan — re-source them from the
+   re-planned floor: a grid of pendants over each room like the old
+   `LampGrid` (InteriorKit.hpp:217-235 — shade at 2.3 m, the bulb 5 cm
+   under it), room lamps keeping their occupancy rule and corridor
+   lamps no room, always on (Interior.hpp:48-53). Keep `Lamp`.
+4. The elevator car's box is old core geometry (CityInteriors.cpp:215-217,
+   the fixed z span and half widths) — stand each car in its plan shaft
+   (LabInteriorWalls.cpp `Core` :363-380: x from S6d's door point, z
+   inside the shaft's rect), its floor still the sim's `CarFloorAt`.
+5. Keep in `app/Interior.hpp` only what `PlanWays.cpp` and the view
+   still use (`Spot`, `Lamp`, `RoomPlan`, `NavPoint`, ...), and drop its
+   `Plates.hpp` include (:11); drop `CityView.hpp`'s `Massing.hpp`
+   include (:23) and `CityInteriors.cpp`'s `Plates.hpp` include (:5).
+6. Update `docs/MODULES.md`: the floor-plans, floor-shell and plates
+   modules lose their files (plates and floor-shell may go whole),
+   view-massing drops `Massing.*`, `Plates.*` and `MassingTests.cpp`,
+   and the file table's rows for the deleted files go (:197, :220-223,
+   :288-289, :317).
+**Tests:** build, ctest; `python scripts/context_budget.py` exits 0. No
+new tests — the cutaway's tests are S6b-S6d's.
 **Check:** build, ctest.
