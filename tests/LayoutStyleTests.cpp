@@ -16,7 +16,8 @@
 
 #include "Interior.hpp"
 #include "Plates.hpp"
-#include "mechapunk/sim/BuildingForm.hpp"
+#include "mechapunk/sim/architect/LabPlan.hpp"
+#include "mechapunk/sim/architect/PlanRooms.hpp"
 
 namespace sim = mechapunk::sim;
 using mechapunk::FloorPlan;
@@ -72,11 +73,24 @@ bool Crosses(glm::vec3 a, glm::vec3 b, const WallBox& box) {
     return true;
 }
 
-// A building of `style` filled as the simulation fills one: homes of the
-// class `wanted` fits on each floor (stores on a habitat's ground floor),
-// or the workspaces each floor holds (one of the ground floor's a bar).
+// A building of `style` filled the way the simulation fills one (task S5c):
+// rooms read off the architect's plan - a workplace's open zones, a
+// habitat's ground-floor shops and the homes of its floors - placed on the
+// plate's bays as before so every plate shape is laid out and walked,
+// whatever the test cities happen to hold.
+//
+// Restated 2026-12-09 (S5c): the room loop read the plate's counts
+// (`WorkspacesOn`/`StoresOn`/`HomesOn`/`FitClass`); the plan's rooms are
+// what generation makes now, so the fixture reads the plan (layout_tests
+// links the sim). The plate still caps the rooms per floor - a workplace's
+// zones at `WorkspacesOnFloor`' frames, the homes at `HomesOfFloor` - a
+// room past them would stand in no frame. The `wanted` class parameter
+// stays for the class loop below but no longer drives the fill - the plan
+// cuts the homes' classes by demand - and every class still lays out
+// through `HomeFloor` the same way, so the loop keeps its coverage of the
+// plate shapes.
 sim::Building Filled(sim::BuildingStyle style, sim::BuildingKind kind, std::uint32_t floors,
-                     sim::ApartmentClass wanted) {
+                     sim::ApartmentClass) {
     sim::Building building;
     building.id = sim::EntityId{17};
     building.kind = kind;
@@ -92,24 +106,49 @@ sim::Building Filled(sim::BuildingStyle style, sim::BuildingKind kind, std::uint
                                   .capacity = capacity,
                                   .apartmentClass = apartment});
     };
-    for (std::uint32_t floor = 0; floor < floors; ++floor) {
-        const sim::FloorPlate plate = sim::PlateOf(building, floor);
+    // The plan the generation of this building reads (task S5b/S5c): its
+    // styles map to lab styles through the sim's own rules.
+    const mechapunk::KitParams plan = kind == sim::BuildingKind::Workplace
+                                          ? mechapunk::WorkplacePlanParams(building)
+                                          : mechapunk::HabitatPlanParams(
+                                                building,
+                                                std::array<std::uint16_t, 4>{40, 30, 20, 10});
+    const mechapunk::LabInterior interior = mechapunk::PlanInterior(plan);
+    for (const mechapunk::LabFloorPlan& floorPlan : interior.floors) {
+        const std::uint32_t floor = floorPlan.floor;
+        if (floor >= floors) {
+            break;
+        }
         if (kind == sim::BuildingKind::Workplace) {
-            for (std::uint32_t index = 0; index < sim::WorkspacesOn(plate); ++index) {
+            // The rooms generation makes (task S5c): one per open zone, only
+            // as many per floor as the view draws frames for
+            // (`WorkspacesOnFloor`) - a zone past them would stand in no
+            // frame and the layout could not draw it.
+            const std::uint32_t frames = mechapunk::WorkspacesOnFloor(building, floor);
+            std::uint32_t index = 0;
+            for (const std::size_t zone : mechapunk::WorkspaceZonesOfFloor(floorPlan)) {
+                if (index == frames) {
+                    break;
+                }
                 const bool bar = floor == 0 && index == 1;
                 add(floor, bar ? sim::RoomKind::Bar : sim::RoomKind::Workspace,
                     std::string(kTrades.at((floor + index) % kTrades.size())) + " floor", 6,
                     sim::ApartmentClass::None);
+                ++index;
             }
         } else if (floor == 0) {
-            for (std::uint32_t index = 0; index < sim::StoresOn(plate); ++index) {
-                add(floor, kStores.at(index % kStores.size()), "Store", 10,
-                    sim::ApartmentClass::None);
+            std::uint32_t index = 0;
+            for (const mechapunk::LabUnit& unit : floorPlan.units) {
+                if (mechapunk::IsShop(unit.kind)) {
+                    add(floor, kStores.at(index % kStores.size()), "Store", 10,
+                        sim::ApartmentClass::None);
+                    ++index;
+                }
             }
         } else {
-            const sim::ApartmentClass fit = sim::FitClass(plate, wanted);
-            for (std::uint32_t index = 0; index < sim::HomesOn(plate, fit); ++index) {
-                add(floor, sim::RoomKind::Apartment, "Home", 2, fit);
+            for (const auto& [unit, apartment] : mechapunk::HomesOfFloor(
+                     building, floorPlan, floor)) {
+                add(floor, sim::RoomKind::Apartment, "Home", 2, apartment);
             }
         }
     }
@@ -117,8 +156,8 @@ sim::Building Filled(sim::BuildingStyle style, sim::BuildingKind kind, std::uint
 }
 
 bool OnPlate(const sim::Building& building, std::uint32_t floor, glm::vec3 point) {
-    const auto rects = mechapunk::RectsOf(sim::PlateOf(building, floor),
-                                          sim::CoreOf(building.style));
+    const auto rects = mechapunk::RectsOf(mechapunk::PlateOf(building, floor),
+                                          mechapunk::CoreOf(building.style));
     return std::ranges::any_of(rects, [&](const mechapunk::PlateRect& rect) {
         return point.x >= rect.x0 - 0.35F && point.x <= rect.x1 + 0.35F &&
                point.z >= rect.z0 - 0.35F && point.z <= rect.z1 + 0.35F;
@@ -128,7 +167,7 @@ bool OnPlate(const sim::Building& building, std::uint32_t floor, glm::vec3 point
 // Every sim room has its plan, on the plate; every way out from its spots
 // and its door passes walls only through doors and reaches the street.
 void Check(const sim::Building& building) {
-    const sim::CorePlace core = sim::CoreOf(building.style);
+    const mechapunk::CorePlace core = mechapunk::CoreOf(building.style);
     std::vector<FloorPlan> plans;
     for (std::uint32_t floor = 0; floor < building.floors; ++floor) {
         plans.push_back(mechapunk::PlanFloor(building, floor));

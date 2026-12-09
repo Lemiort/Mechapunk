@@ -40,6 +40,8 @@ TEST(Settings, DefaultsAreTheValuesTheGameAlwaysUsed) {
     EXPECT_EQ(settings.construction.streakNights, 7);
     EXPECT_EQ(settings.construction.habitatFloors, 6);
     EXPECT_EQ(settings.construction.workplaceFloors, 4);
+    // The desk area a workspace's places are read over (task S5c).
+    EXPECT_EQ(settings.city.deskAreaSquareMeters, 8);
     EXPECT_EQ(settings.construction.siteBuilders, 6);
     EXPECT_EQ(settings.construction.siteSuppliesNight, 200);
     EXPECT_EQ(settings.construction.marketVacancyPercent, 25);

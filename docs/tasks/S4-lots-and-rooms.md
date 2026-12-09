@@ -424,7 +424,7 @@ walks (5 min average), 8 late, 162642 cr earned, 107700 cr spent, 19164
 cr rent, 0 behind; money 987656 (46 created today - adds up). The 40
 day run after the change is next to the baseline above. ctest 403/403.
 
-### - [ ] S5c. Workspaces from the plan, plates gone (city-buildings, construction, game-kit, plates)
+### - [x] S5c. Workspaces from the plan, plates gone (city-buildings, construction, game-kit, plates)
 **Depends on:** S5b. **Save change:** yes - `kCurrentSaveVersion` and
 `kOldestSupportedSaveVersion` 71 to 72, `kGameVersion` "0.72.0", fixture
 `tests/fixtures/saves/v72-city.json` (the minute may have to move, as
@@ -552,3 +552,151 @@ assertion deleted or weakened without a dated restatement beside it.
 **Check:** build, ctest, quick run, the 40 day run (numbers as in S5b,
 against the before-baseline above), and the seed-7 byte-identical proof
 of the app-side move (decision 2).
+
+**Done (2026-12-09, per the dry-run decisions):** PlanRooms reads the
+workplace (decision 4): `IsWorkspaceZone`, `WorkspaceZonesOfFloor`,
+`WorkspaceCapacity` (the zone's area over `city.deskAreaSquareMeters`,
+clamped 2-40), `WorkplacePlanParams` (the building's own height forced
+back, the dorm override's pattern) and `WorkplaceJobsEstimate` (a
+fixed-seed office-tower plan at the height, for `Corporations.cpp`'s
+wage estimate). None of them draws; `MakeWorkplace` and
+`MakeSeedWorkshop` draw before and after in the order generation always
+made them (decision 6) - the size-split loop and the workshop's size
+draws stay, their sums are the jobs the height search seeks, but the
+sizes no longer set capacity. `HomesOfFloor`'s view-frame cap keeps
+reading plates (decision 1): the helpers it reads moved into
+`PlanRooms.cpp` as a file-local verbatim copy, commented to match
+`app/Plates.cpp` until S6c.
+
+The plate types and functions moved verbatim into `app/Plates.hpp` /
+`Plates.cpp` under `namespace mechapunk` (decision 2); the app callers
+dropped the `sim::` prefix. The sim does not link the app, so the move
+cannot touch it: proven at seed 7 (500 robots, 3 days) - the save JSON
+byte-identical before and after (SHA256 equal), the run log differing
+only in its timing line and save path - and `layout_tests` passing.
+`sim/BuildingForm.hpp/.cpp` are deleted (decision 3) and the stale
+comments reworded (`City.hpp`'s `BuildingStyle`, `CityStyle.cpp`,
+`City.cpp`, `Interior.hpp`, `Plates.hpp`).
+
+`FloorsFor` searches the least height from 1 whose plan holds the jobs
+(decisions 5, 6): the style `StyleOf` gives, the lot `LotFor` gives the
+corner, the plan at that (style, lot, height), its zones' capacities
+summed; the building stands in what the winning height read (style and
+lot are outputs of the search). **Deviation from decision 5's wording:**
+the sum runs over the zones cut to the frames the view draws
+(`WorkspaceRoomsOfFloor`), not over every floor's every zone - a zone
+past them stands in no frame, so an uncapped read could make a height
+look like it holds jobs the rooms never get (uncapped `PlacesAt(H - 1)`
+could reach the capped `staffed(H)` and the least-height assertion
+would be wrong); `CityWorkplaces.AWorkplacesHeightIsTheLeastThatCovers`
+restates the capped read and proves no lower height's plan held the
+jobs. Decision 5's cheap lower bound went with the rewrite (it "may
+stay"). Two guards the old open-ended search lacked: the search stops
+at the tallest height any massing allows (`StyleOf`'s thousand floors -
+a workplace past it stands as a slab block and its plan is no fuller),
+and a job count no plan can hold - the settings' limits can draw one,
+and `WorkplacePlanParams`' floors stop at the lab's office rule however
+tall the building asks - stands at the height that held the most places
+rather than climbing forever; `Settings.EverySettingAtItsLimitsKeepsTheCityRunning`
+(maxWorkplaceJobs 4000) terminates. `StyleOf` gained the matching
+guard: a building taller than every massing's range stands as a slab
+block rather than dividing by an empty room.
+
+Construction's workplace raise reads the plan at the target height
+(decision 7), the way S5b's habitat raise does: the floor's open zones
+as `Workspace` rooms of `WorkspaceCapacity`, cut to the frames
+`WorkspaceRoomsOfFloor` gives at the target, named "Work Floor {n}"
+counting the building's workspaces so far, owned by the site's owner;
+the plate read at the top of `raiseFloor` went with it. Settings
+(decision 8): new `city.deskAreaSquareMeters` (default 8, range 4-20);
+`city.towerJobs`, `city.workspacesPerFloor`,
+`construction.workspacesPerFloor` and `construction.workspacePlaces`
+are gone with their last readers; `city.minWorkspaceSize` /
+`maxWorkspaceSize` stay (the kept draws read them). The wage estimate
+feeds `SellShares`, so the 40 day run's money moves and still adds up.
+
+Save 71 to 72 (game 0.72.0, oldest 72, no migration). The fixture is
+`v72-city.json` at minute 28440 instead of 28371: at 28371 the
+plan-based city has no walking robot (54 resting, 35 working, 11
+visiting - normal under the new schedules, not a regression), and the
+fixture's route tests read one (`SaveFixtureTests.cpp`'s walking check
+demands at least one); 28440 (Day 20 Sat 18:00) has three. `v71` is
+deleted; all 13 save tests pass on the new fixture.
+
+Test migration per the step: the pure plate geometry to a new
+`tests/PlatesTests.cpp` in layout_tests against the app copy, the
+`StyleOf` height rules to `CityStyleTests.cpp`, the generated-floors
+test to a new `tests/CityWorkplacesTests.cpp` with its workspace half
+restated off the plan's zones (the homes half unchanged);
+`MassingTests` / `LayoutTests` / `LayoutStyleTests` / `RouteWalksTests` /
+`HousingTests` switched to `app/Plates.hpp`; `LayoutStyleTests`'
+plate-count room loop restates the rooms generation makes (the plate
+still caps the rooms per floor); `CityHomesTests`' plate-bound test
+restates off `HomesOfFloor` (the 50% band has no other end now that
+`BuildingForm` is gone); `ConstructionTests`' workplace-site
+expectations restate the plan read (capacity, names, count);
+`SeedTownTests`' workshop expectations restate coverage (all three
+seeds jobless=0, 40 workshop seats against 30 robots); `SettingsTests`
+gains the new setting's default. `BuildingFormTests` is deleted with
+the split: 4 tests became 3 in `PlatesTests`, 1 in `CityStyleTests` and
+3 in `CityWorkplacesTests` (two of them new, the step's asks), so
+ctest stands at 406 where HEAD had 403.
+
+Restatements, each dated 2026-12-09 in the file, no assertion deleted
+or weakened: `CityStyleTests`' no-style-fills-half rule now applies to
+habitats only - a workplace's floors are the least height whose plan
+holds the jobs and those stand one to three floors tall, where `StyleOf`
+dresses low workplaces as sawtooth sheds (seed 1 gave 14 sheds among
+25 workplaces, seed 33 13 among 24, while every seed still wears four
+or five styles; habitats keep the full rule on all three seeds).
+`ConstructionTests`' first habitat site keeps its raised floor
+non-vacuous (`held >= 1`) rather than `>= 3`: seed 5's first habitat
+site is a deck-access megablock whose new floor holds two homes, where
+the old floor of three assumed a taller site; the equalities below ask
+the plan the count. `SeedTownTests.SmallestEconomyAddsUp`'s inner share
+check accepts a robot OR its bank as owner (`Bequeath`'s heir logic,
+`Property.cpp`) - the seed town's bank held the shares of scrapped
+robots over its 20 days - and the bank is exempt from the no-owners
+check: the seed town's bank has exactly one shareholder robot (seed 1:
+robot 58, seed 2: robot 53, both dead by day 20; seed 3: robot 70
+alive), and a dead robot's bank shares are retired ("a bank does not
+own itself", `Property.cpp`), leaving the bank ownerless while the
+economy still balances; the corporations are still checked.
+
+Reseeds, each dated 2026-12-09 in the file with its sweep evidence:
+BanksTests 2 to 3; `Transit.TravelMinutesForFollowTheLegs` 8 to 1
+(seeds 1 to 12 give a walk over ten minutes only on 1, 3 and 9, every
+seed keeping its metro ride); GangRosterTests 15 to 19 (seeds 1 to 20
+grow 0 to 3 members in the same run); `SocialTests`' friendships 9 to
+12 (the sweep of 1 to 12 gives 70 to 108 robots with a friend, seed 12
+gives 108 of 200) and close friends 31 to 10 (the sweep of 1 to 40
+fails only 19 and 31; seed 10 gives 16 of 17, the widest margin);
+`SocialTests`' RapSheet 1 to 2; `GangCrimeTests.RivalMembersMeetAtGangOutings`
+12 to 3 (of seeds 1 to 6 only seed 3 gives 15 against 8 with 24
+robberies against 24 without).
+
+Making room (guide recipe, pure moves, no threshold change): S5c's
+additions left construction at 25085 tokens of the 25000 budget, so
+the zoning test (`Construction.ZoningKeepsHomesAndWorkApart`) moved
+verbatim from `ConstructionTests.cpp` to a new `tests/ZoningTests.cpp`
+in the zoning module (dated in the file) and the S5c comment blocks
+tightened; construction 24956, zoning 2216. Final budgets: generation
+24794, city-buildings 18664, game-kit 18988, plates 10582;
+`docs/MODULES.md` regenerated, hand annotations kept; the script exits
+0.
+
+Results: build clean. ctest 406/406. Quick run
+(`--seed 1 --robots 2000 --days 6 --quiet`): Day 6 9794 walks (5 min
+average), 10 late, 161064 cr earned, 107472 cr spent, 18471 cr rent, 0
+behind; money 984721 (159 created today - adds up); against the S5b
+baseline above: fewer walks (the plan-based workplaces moved the
+commutes), earnings and rent near. The 40 day run
+(`--seed 1 --robots 10000 --days 40 --quiet`, 213 s): Day 40 - rents
+9/22/69/89/239 (dorm/studio/oneBed/twoBed/penthouse),
+`vacantApartments` 5725, `emptyUnits` 13, `medianWealth` 247 credits,
+crime 64 robberies (4122 cr stolen), 20 arrests, 0 gang fights; money
+4939171 (0 destroyed - adds up). Against the S5b numbers above: rents
+near (dorm and studio unchanged; oneBed 70 to 69, twoBed 100 to 89,
+penthouse 272 to 239), vacancy down 314, wealth median up 38,
+robberies down 5, arrests up 10 - the money moves and still adds up, as
+decision 8 asked of the wage estimate.

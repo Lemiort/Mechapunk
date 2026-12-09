@@ -1,17 +1,17 @@
 // The homes a generated city's habitats hold (task S5b): that every room
 // stands in its plan's home unit - the units `HomesOfFloor` keeps - and that
-// the city's homes stay near what the plates gave. The buildings, their rooms
-// and findability are in CityTests.cpp; the styles in CityStyleTests.cpp; the
-// streets in CityStreetTests.cpp.
+// the building's homes are exactly the plan's kept set. The buildings, their
+// rooms and findability are in CityTests.cpp; the styles in CityStyleTests.cpp;
+// the streets in CityStreetTests.cpp.
 
 #include <gtest/gtest.h>
 
 #include <array>
 #include <cstdint>
+#include <map>
 #include <set>
 #include <utility>
 
-#include "mechapunk/sim/BuildingForm.hpp"
 #include "mechapunk/sim/City.hpp"
 #include "mechapunk/sim/Random.hpp"
 #include "mechapunk/sim/architect/PlanRooms.hpp"
@@ -83,49 +83,59 @@ TEST(City, HomesStandInTheirPlanUnits) {
     }
 }
 
-// A generated habitat's homes stay near what the plates gave (task S5b): the
-// plan cuts a floor's homes by its own kit and packs it denser than the old
-// `HomesOn` counts did, but the city's home count stays within half of what
-// the plates' way would have held.
-TEST(City, HomesPerHabitatStayNearThePlates) {
+// A generated habitat's homes are exactly what its plan keeps (task S5c
+// restatement, 2026-12-09): this test used to compare the home count against
+// the plates' way - `PlateOf` + `FitClass` + `HomesOn`, within half - because
+// S5b's plan cut denser than the old plates and the count had to stay near.
+// S5c deleted the plates from the generation (`BuildingForm` is gone), so the
+// band has no other end to its side and the test is restated off the plan's
+// kept set: the building's `Apartment` rooms are exactly the `HomesOfFloor`
+// homes of every floor - the same list `RoomsOfPlan` makes rooms from - in
+// count and class, which pins the read the plates once bounded.
+TEST(City, HomesPerHabitatStayInWhatTheirPlanKeeps) {
     const sim::City city = Generate(11, 250);
+    const std::array<std::uint16_t, 4> demand{40, 30, 20, 10};
     std::uint32_t planHomes = 0;
-    std::uint32_t plateHomes = 0;
+    std::uint32_t builtHomes = 0;
     for (const sim::Building& building : city.buildings) {
         if (building.kind != sim::BuildingKind::Habitat) {
             continue;
         }
         const bool dormitory = building.name.starts_with("Dormitory");
+        // The interior the building's rooms were read off, the way
+        // `MakeHabitat` plans it: a dormitory's read as the lab's dorm.
+        mechapunk::KitParams plan =
+            mechapunk::HabitatPlanParams(building, demand);
+        if (dormitory) {
+            plan.style = mechapunk::LabStyle::Dorm;
+            plan = mechapunk::Clamped(plan);
+        }
+        const mechapunk::LabInterior interior = mechapunk::PlanInterior(plan);
+        // What the plan keeps and what the building holds: the homes of
+        // every floor, by floor (the class of every room is pinned by
+        // `HomesStandInTheirPlanUnits` above).
+        std::map<std::uint32_t, std::uint32_t> kept;
         std::uint32_t homes = 0;
-        for (const sim::Room& room : building.rooms) {
-            if (room.kind == sim::RoomKind::Apartment) {
+        for (std::size_t index = 0; index < interior.floors.size(); ++index) {
+            const std::uint32_t floor = static_cast<std::uint32_t>(index);
+            for (const auto& [unit, kind] :
+                 mechapunk::HomesOfFloor(building, interior.floors[index], floor)) {
+                (void)unit;
+                (void)kind;
+                ++kept[floor];
                 ++homes;
             }
         }
-        // What the plates gave the old way: one wanted class per floor by
-        // the height rule (a dormitory's floors are dorm beds on every
-        // floor), fitted to the plate and counted with `HomesOn`.
-        std::uint32_t plates = 0;
-        const std::uint32_t upper = building.floors - 1;
-        const std::uint32_t first = dormitory ? 0 : 1;
-        for (std::uint32_t floor = first; floor < building.floors; ++floor) {
-            const sim::FloorPlate plate = sim::PlateOf(building, floor);
-            sim::ApartmentClass wanted = sim::ApartmentClass::TwoBedroom;
-            if (dormitory) {
-                wanted = sim::ApartmentClass::Dorm;
-            } else if (floor * 3 <= upper) {
-                wanted = sim::ApartmentClass::Studio;
-            } else if (floor * 3 <= upper * 2) {
-                wanted = sim::ApartmentClass::OneBedroom;
+        std::map<std::uint32_t, std::uint32_t> built;
+        for (const sim::Room& room : building.rooms) {
+            if (room.kind == sim::RoomKind::Apartment) {
+                ++built[room.floor];
+                ++builtHomes;
             }
-            plates += sim::HomesOn(plate, sim::FitClass(plate, wanted));
         }
+        EXPECT_EQ(built, kept) << building.name;
         planHomes += homes;
-        plateHomes += plates;
     }
     EXPECT_GT(planHomes, 0U);
-    EXPECT_GT(plateHomes, 0U);
-    EXPECT_GE(planHomes, plateHomes / 2) << "the plan lost more than half";
-    EXPECT_LE(planHomes, plateHomes + plateHomes / 2)
-        << "the plan packed more than half past the plates";
+    EXPECT_EQ(builtHomes, planHomes) << "the rooms and the plan disagree";
 }

@@ -8,7 +8,6 @@
 #include "Interior.hpp"
 #include "Massing.hpp"
 #include "Plates.hpp"
-#include "mechapunk/sim/BuildingForm.hpp"
 
 namespace sim = mechapunk::sim;
 using mechapunk::FacadeOf;
@@ -40,7 +39,8 @@ sim::Building Make(sim::BuildingStyle style, std::uint32_t floors, std::uint64_t
 // Whether (x, z) is on the plate of a floor.
 bool OnPlate(const sim::Building& building, std::uint32_t floor, float x, float z,
              float slack = 0.01F) {
-    const auto rects = mechapunk::RectsOf(sim::PlateOf(building, floor), sim::CoreOf(building.style));
+    const auto rects =
+        mechapunk::RectsOf(mechapunk::PlateOf(building, floor), mechapunk::CoreOf(building.style));
     return std::ranges::any_of(rects, [&](const mechapunk::PlateRect& rect) {
         return x >= rect.x0 - slack && x <= rect.x1 + slack && z >= rect.z0 - slack &&
                z <= rect.z1 + slack;

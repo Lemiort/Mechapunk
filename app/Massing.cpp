@@ -10,7 +10,6 @@
 
 #include "Interior.hpp"
 #include "Plates.hpp"
-#include "mechapunk/sim/BuildingForm.hpp"
 
 namespace mechapunk {
 namespace {
@@ -60,10 +59,10 @@ void SawtoothRoof(std::vector<RoofPiece>& pieces, float top) {
 // in from the wall's face.
 void Parapets(std::vector<RoofPiece>& pieces, const sim::Building& building, std::uint32_t floor,
               float height, float thick, RoofMaterial material) {
-    const sim::CorePlace core = sim::CoreOf(building.style);
+    const CorePlace core = CoreOf(building.style);
     const bool top = floor + 1 >= building.floors;
     const std::vector<PlateRect> above =
-        top ? std::vector<PlateRect>{} : RectsOf(sim::PlateOf(building, floor + 1), core);
+        top ? std::vector<PlateRect>{} : RectsOf(PlateOf(building, floor + 1), core);
     const auto covered = [&](float x, float z) {
         return std::ranges::any_of(above, [&](const PlateRect& rect) {
             return x > rect.x0 && x < rect.x1 && z > rect.z0 && z < rect.z1;
@@ -71,7 +70,7 @@ void Parapets(std::vector<RoofPiece>& pieces, const sim::Building& building, std
     };
     const float y = Top(floor + 1);
     constexpr float kStep = 0.25F;
-    for (const OutsideWall& wall : OutlineOf(sim::PlateOf(building, floor), core)) {
+    for (const OutsideWall& wall : OutlineOf(PlateOf(building, floor), core)) {
         const bool alongX = wall.z0 == wall.z1;
         const float length = alongX ? wall.x1 - wall.x0 : wall.z1 - wall.z0;
         // The wall in runs that are open to the sky.
@@ -131,12 +130,12 @@ Kit KitOf(sim::BuildingStyle style) {
 }  // namespace
 
 std::vector<MassBox> MassingOf(const sim::Building& building) {
-    const sim::CorePlace core = sim::CoreOf(building.style);
+    const CorePlace core = CoreOf(building.style);
     std::vector<MassBox> boxes;
     // Runs still open: a rectangle and the box it grows.
     std::vector<std::pair<PlateRect, std::size_t>> open;
     for (std::uint32_t floor = 0; floor < building.floors; ++floor) {
-        const std::vector<PlateRect> rects = RectsOf(sim::PlateOf(building, floor), core);
+        const std::vector<PlateRect> rects = RectsOf(PlateOf(building, floor), core);
         std::vector<std::pair<PlateRect, std::size_t>> still;
         for (const PlateRect& rect : rects) {
             const auto found = std::ranges::find_if(open, [&](const auto& run) {
@@ -157,12 +156,12 @@ std::vector<MassBox> MassingOf(const sim::Building& building) {
 }
 
 std::vector<FacadePane> FacadeOf(const sim::Building& building) {
-    const sim::CorePlace core = sim::CoreOf(building.style);
+    const CorePlace core = CoreOf(building.style);
     const Kit kit = KitOf(building.style);
     const bool habitat = building.kind == sim::BuildingKind::Habitat;
     std::vector<FacadePane> panes;
     for (std::uint32_t floor = 0; floor < building.floors; ++floor) {
-        const sim::FloorPlate plate = sim::PlateOf(building, floor);
+        const FloorPlate plate = PlateOf(building, floor);
         const float base = Top(floor);
         std::uint32_t index = 0;
         for (const OutsideWall& wall : OutlineOf(plate, core)) {
@@ -221,7 +220,7 @@ std::vector<FacadePane> FacadeOf(const sim::Building& building) {
 
 std::vector<RoofPiece> RoofOf(const sim::Building& building) {
     std::vector<RoofPiece> pieces;
-    const sim::CorePlace core = sim::CoreOf(building.style);
+    const CorePlace core = CoreOf(building.style);
     const std::vector<MassBox> boxes = MassingOf(building);
     const std::uint64_t id = building.id.value;
     if (building.style == sim::BuildingStyle::Shed) {
@@ -231,7 +230,7 @@ std::vector<RoofPiece> RoofOf(const sim::Building& building) {
     // A parapet round every roof, at the top and on every setback.
     for (std::uint32_t floor = 0; floor < building.floors; ++floor) {
         const bool last = floor + 1 == building.floors;
-        if (last || sim::PlateOf(building, floor + 1) != sim::PlateOf(building, floor)) {
+        if (last || PlateOf(building, floor + 1) != PlateOf(building, floor)) {
             Parapets(pieces, building, floor, 0.9F, 0.25F, RoofMaterial::Concrete);
         }
     }
@@ -242,7 +241,7 @@ std::vector<RoofPiece> RoofOf(const sim::Building& building) {
             continue;
         }
         const std::vector<PlateRect> above =
-            RectsOf(sim::PlateOf(building, box.endFloor), core);
+            RectsOf(PlateOf(building, box.endFloor), core);
         const float z = (box.z0 + box.z1) * 0.5F;
         for (float x = box.x0 + (kBayMeters * 0.5F); x < box.x1; x += kBayMeters) {
             const bool open = std::ranges::none_of(above, [&](const PlateRect& rect) {
@@ -322,12 +321,12 @@ std::vector<RoofPiece> RoofOf(const sim::Building& building) {
 }
 
 float SignHeightMeters(const sim::Building& building) {
-    const sim::CorePlace core = sim::CoreOf(building.style);
+    const CorePlace core = CoreOf(building.style);
     // Floors from the ground whose street face is whole across the middle
     // third of the footprint.
     std::uint32_t whole = 0;
     for (; whole < building.floors; ++whole) {
-        const auto walls = OutlineOf(sim::PlateOf(building, whole), core);
+        const auto walls = OutlineOf(PlateOf(building, whole), core);
         const bool front = std::ranges::any_of(walls, [](const OutsideWall& wall) {
             return wall.outZ > 0.0F && wall.z0 >= kHalfDepth - 0.01F && wall.x0 <= -4.0F &&
                    wall.x1 >= 4.0F;

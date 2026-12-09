@@ -203,7 +203,7 @@ TEST(RouteWalks, EveryStepOfASavedRouteBeginsWhereTheStepBeforeEnds) {
                 if (found != nullptr) {
                     // Spot 0, or the room's door when it has no spots at all.
                     const std::vector<NavPoint> nav =
-                        WayOut(*found, 0U, ref->room->floor, sim::CoreOf(building->style));
+                        WayOut(*found, 0U, ref->room->floor, mechapunk::CoreOf(building->style));
                     for (const NavPoint& point : nav) {
                         way.push_back({.position =
                                            glm::vec3{point.position.x, point.position.y,

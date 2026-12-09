@@ -149,11 +149,6 @@ struct ConstructionSettings {
     // this bites only in a city whose jobs really have gone.
     std::int64_t unemploymentPercent{5};
 
-    // Workplaces on a finished floor of a new workplace, and the places in one.
-    std::int64_t workspacesPerFloor{2};
-
-    std::int64_t workspacePlaces{8};
-
     // Daily rent of a new habitat's lowest floor, a credit more a floor up,
     // as generation asks of its own habitats (City.cpp).
     std::int64_t baseRent{30};
@@ -326,11 +321,9 @@ struct CitySettings {
 
     std::int64_t maxWorkspaceSize{10};
 
-    // Workplaces on a finished floor of a new workplace, and the places in one.
-    std::int64_t workspacesPerFloor{2};
-
-    // Workplaces of this many jobs are office towers, one workspace per floor.
-    std::int64_t towerJobs{60};
+    // The floor area a workspace's desk takes, in square metres: a plan
+    // zone's area over this gives its places (task S5c).
+    std::int64_t deskAreaSquareMeters{8};
 
     std::int64_t stationSpacing{2};
 

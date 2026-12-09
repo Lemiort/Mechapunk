@@ -19,7 +19,6 @@
 #include <glm/ext/vector_float2.hpp>
 #include <glm/trigonometric.hpp>
 #include "Plates.hpp"
-#include "mechapunk/sim/BuildingForm.hpp"
 #include "mechapunk/sim/Venues.hpp"
 
 namespace mechapunk {
@@ -299,12 +298,12 @@ inline RoomPlan AreaOf(const sim::Room& room, const Frame& frame, float width,
 // The shape of the floor being laid out (task R, step R3): its plate and
 // where its core stands. Arms run from the core, bays counted out from it.
 struct Layout {
-    sim::FloorPlate plate;
-    sim::CorePlace core{sim::CorePlace::West};
+    FloorPlate plate;
+    CorePlace core{CorePlace::West};
 
     // How far east of a west core's the core's stairs, shafts and hall stand.
     [[nodiscard]] float Shift() const {
-        return CoreMiddle(core) - CoreMiddle(sim::CorePlace::West);
+        return CoreMiddle(core) - CoreMiddle(CorePlace::West);
     }
     // The core's front and back faces: pulled in on a slim core.
     [[nodiscard]] float CoreFront() const { return plate.slimCore ? kSlimCoreFront : kHalfDepth; }
@@ -314,7 +313,7 @@ struct Layout {
         return plate.bays.at((arm * 2) + (side > 0.0F ? 0U : 1U));
     }
     [[nodiscard]] std::uint32_t ArmLength(std::uint32_t arm) const {
-        return sim::ArmBays(plate, arm);
+        return ArmBays(plate, arm);
     }
     // The x of the edge after `bay` bays of an arm, out from the core.
     [[nodiscard]] float BayX(std::uint32_t arm, std::uint32_t bay) const {

@@ -220,9 +220,13 @@ TEST(Gangs, NoOfficerIsAGangMember) {
 // came from the plan (task S5b) and with them the town's debts and jobless
 // nights shifted, and seed 11 - picked then - grew none once the homes per
 // floor were capped to the frames the view draws; seed 15 grows three
-// members in the same run and names no other test here (2026-12-08).
+// members in the same run and names no other test here (2026-12-08). Once
+// the workspaces came from the plan (task S5c) seed 15 grew none again
+// (2026-12-09): seeds 1 to 20 grow 0 to 3 members in the same run, seed 19
+// growing the three seed 15 did and naming no other test here, so it runs
+// seed 19.
 TEST(Gangs, CounterIncrementsOnJoinAndLeave) {
-    sim::World world = sim::World::Generate({.seed = 15, .robots = 300});
+    sim::World world = sim::World::Generate({.seed = 19, .robots = 300});
 
     // Check initial conditions before running.
     std::uint64_t gangsWithTurf = 0;

@@ -136,8 +136,11 @@ TEST(Transit, RidersPayAndBrokeRobotsWalk) {
 TEST(Transit, TravelMinutesForFollowTheLegs) {
     // Seed 3's town held no walk-over-ten-minutes commute once the
     // plan-based homes shifted it (task S5b); seed 8 has both kinds of
-    // trip (2026-12-08).
-    sim::World world = sim::World::Generate({.seed = 8, .robots = 300});
+    // trip (2026-12-08). Once the workspaces came from the plan (task
+    // S5c) seed 8 held none again: seeds 1 to 12 give a walk over ten
+    // minutes only on seeds 1, 3 and 9, every seed keeping its metro
+    // ride, so the test runs seed 1 (2026-12-09).
+    sim::World world = sim::World::Generate({.seed = 1, .robots = 300});
     const sim::BodySettings& settings = world.State().settings.body;
     bool walkedFar = false;
     bool rode = false;

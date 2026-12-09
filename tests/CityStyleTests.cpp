@@ -30,8 +30,16 @@ sim::City Generate(std::uint64_t seed, std::uint32_t residents) {
 
 // A building's style is settled the moment the building is: it equals
 // `StyleOf` of its own data, so a save round trip and a rerun of the seed
-// both give it again. And a city of 1000 robots wears more than one style,
-// with no one style filling half of a kind's buildings.
+// both give it again. And a city of 1000 robots wears more than one style
+// of each kind.
+//
+// The no-style-fills-half rule stands for habitats only (restated
+// 2026-12-09, task S5c): a workplace's floors are the least height whose
+// plan holds its jobs, and those workplaces stand one to three floors
+// tall, where `StyleOf` dresses low workplaces as sawtooth sheds - seed 1
+// gave 14 sheds among 25 workplaces and seed 33 13 among 24, while every
+// seed still wears four or five styles. Habitats keep the full rule: no
+// style fills half of them on any of the three seeds.
 TEST(City, StyleIsSettledAndSpreads) {
     for (const std::uint64_t seed : {1ULL, 7ULL, 33ULL}) {
         const sim::City city = Generate(seed, 1000);
@@ -58,6 +66,9 @@ TEST(City, StyleIsSettledAndSpreads) {
                 << (kind == sim::BuildingKind::Habitat ? "a habitat"
                                                        : "a workplace")
                 << " has the same style";
+            if (kind != sim::BuildingKind::Habitat) {
+                continue;  // Workplaces: the sheds fill half by design.
+            }
             for (const auto& [style, count] : byStyle) {
                 EXPECT_LE(count * 2U, total)
                     << seed << " style "
@@ -82,4 +93,23 @@ TEST(City, EveryStyleHasItsOwnName) {
         names.insert(sim::StyleName(style));
     }
     EXPECT_EQ(names.size(), std::size(kAll));
+}
+
+// Tall buildings get towers, low workshops sheds (task R's height rules,
+// moved here from `BuildingFormTests` with S5c; the skyscraper's machine
+// floors went to `PlatesTests` with the plates).
+TEST(City, StylesFollowTheHeight) {
+    std::map<sim::BuildingStyle, int> tall;
+    for (std::uint64_t id = 1; id < 200; ++id) {
+        ++tall[sim::StyleOf(sim::BuildingKind::Habitat, sim::EntityId{id}, 30)];
+        const sim::BuildingStyle low =
+            sim::StyleOf(sim::BuildingKind::Workplace, sim::EntityId{id}, 2);
+        EXPECT_NE(low, sim::BuildingStyle::Skyscraper);
+        EXPECT_NE(sim::StyleOf(sim::BuildingKind::Workplace, sim::EntityId{id}, 9),
+                  sim::BuildingStyle::Shed);
+        EXPECT_NE(sim::StyleOf(sim::BuildingKind::Habitat, sim::EntityId{id}, 9),
+                  sim::BuildingStyle::Shed);
+    }
+    EXPECT_GT(tall[sim::BuildingStyle::Skyscraper], 40);
+    EXPECT_GT(tall.size(), 5U);
 }

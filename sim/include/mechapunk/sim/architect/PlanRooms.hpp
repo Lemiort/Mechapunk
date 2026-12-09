@@ -1,12 +1,13 @@
 #pragma once
 
-// A habitat's rooms read off its plan (task S5b): the homes the architect cut
-// become the game's rooms - a plan unit's `LabSpace` mapped to an
-// `ApartmentClass` - with the rent and the capacity of the old plate rules,
-// and the ground floor's shopfront shops are handed back as plan indices for
-// the caller to turn into stores with its own draws. No randomness is drawn
-// here: the caller draws before and after this call in the order it always
-// did.
+// A habitat's rooms read off its plan (task S5b) and a workplace's (S5c):
+// the homes the architect cut become the game's rooms - a plan unit's
+// `LabSpace` mapped to an `ApartmentClass` - with the rent and the capacity
+// of the old plate rules, and the ground floor's shopfront shops are handed
+// back as plan indices for the caller to turn into stores with its own
+// draws. A workplace's open zones become `Workspace` rooms of capacity read
+// off the zone's area over a desk area. No randomness is drawn here: the
+// caller draws before and after this call in the order it always did.
 
 #include <array>
 #include <cstdint>
@@ -69,5 +70,54 @@ void RoomsOfPlan(const sim::Building& building, const LabInterior& interior,
                  sim::EntityIdAllocator& ids,
                  std::vector<sim::Room>& rooms,
                  std::vector<std::uint32_t>& shopUnits);
+
+// A plan space a workplace works in: offices, workshops, production lines,
+// market aisles, pallet racking and hospital wards. Meeting rooms,
+// restrooms, stock and plant are not (task S5c).
+[[nodiscard]] constexpr bool IsWorkspaceZone(LabSpace space) {
+    return space == LabSpace::Office || space == LabSpace::Workshop ||
+           space == LabSpace::Production || space == LabSpace::Market ||
+           space == LabSpace::Racks || space == LabSpace::Ward;
+}
+
+// The indices of one floor's plan units that are a workplace's open zones
+// (`IsWorkspaceZone` with the `LabEnclosure::Open` enclosure), in plan
+// order.
+[[nodiscard]] std::vector<std::size_t> WorkspaceZonesOfFloor(const LabFloorPlan& plan);
+
+// The workspaces one floor of a workplace holds: the frames the view draws -
+// two in an arm of five bays or more, one in a shorter one, none in an empty
+// one, none at all on a machine floor (task S5c, the plate-based cap
+// `HomesOfFloor` keeps, for the workplaces' rooms). A zone past those would
+// stand in no frame and its robots would have no way out.
+[[nodiscard]] std::uint32_t WorkspacesOnFloor(const sim::Building& building,
+                                              std::uint32_t floor) noexcept;
+
+// The open zones of one floor that become `Workspace` rooms (task S5c):
+// `WorkspaceZonesOfFloor`'s list cut to `WorkspacesOnFloor` - the frames the
+// view draws. Generation places its rooms from this one list, the
+// construction raise reads the same, and the height search (`FloorsFor`)
+// sums these zones' capacities, so the three reads agree on what a floor
+// holds.
+[[nodiscard]] std::vector<std::size_t> WorkspaceRoomsOfFloor(
+    const sim::Building& building, const LabFloorPlan& plan);
+
+// The places one open zone holds: its area in m² over `deskArea` (the
+// setting `city.deskAreaSquareMeters`), rounded and clamped from 2 to 40.
+[[nodiscard]] std::uint32_t WorkspaceCapacity(const LabUnit& zone, std::uint32_t deskArea);
+
+// The kit params a workplace's interior is planned with: `PlanParamsOf` and
+// `Clamped`, then the floors forced back to the building's height - the game's
+// styles stand taller than the lab's office rule (a 45-floor point tower) and
+// the plan is parametric in floors, the dorm-style override's pattern
+// (`HabitatPlanParams`). No draw.
+[[nodiscard]] KitParams WorkplacePlanParams(const sim::Building& building);
+
+// The jobs a workplace of `floors` floors will have, read off a fixed-seed
+// office-tower plan at that height and summed over its open zones - the wage
+// estimate of a new corporation (`EmployerForNewWorkplace`) in place of the
+// settings product S5c removed. No draw.
+[[nodiscard]] std::uint32_t WorkplaceJobsEstimate(std::uint32_t floors,
+                                                  std::uint32_t deskArea);
 
 }  // namespace mechapunk

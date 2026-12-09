@@ -431,7 +431,7 @@ namespace interior_detail {
 // without any.
 void HomeFloor(FloorPlan& plan, const Layout& layout, const std::vector<const sim::Room*>& rooms) {
     const sim::ApartmentClass kind =
-        rooms.empty() ? sim::FitClass(layout.plate, sim::ApartmentClass::Studio)
+        rooms.empty() ? FitClass(layout.plate, sim::ApartmentClass::Studio)
                       : rooms.front()->apartmentClass;
     switch (kind) {
         case sim::ApartmentClass::Dorm:

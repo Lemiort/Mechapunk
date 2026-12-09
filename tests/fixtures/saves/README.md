@@ -7,9 +7,9 @@ current version is kept.
 
 | File            | Version | How it was made                                                           |
 | --------------- | ------- | ------------------------------------------------------------------------- |
-| `v71-city.json` | 71      | `mechapunk-sim --seed 33 --robots 100 --minutes 28371 --save v71-city.json` (game 0.71.0) |
+| `v72-city.json` | 72      | `mechapunk-sim --seed 33 --robots 100 --minutes 28440 --save v72-city.json` (game 0.72.0) |
 
-`v71-city.json` stops on the third Saturday (Day 20, 16:51) in a town of 100
+`v72-city.json` stops on the third Saturday (Day 20, 18:00) in a town of 100
 robots, with every system of the game running: City Hall collecting taxes,
 venues with prices and rents moved, apartment classes, police and metro
 staff, gangs, a chronicle that names accounts, the city's free plots and
@@ -23,8 +23,8 @@ venues; since version 30 the seed town's, since 31 the wealth spread, since
 settings, since 35 the metro growth settings, since 36 the bank growth
 setting, since 37 the corporation growth setting, since 38 the price index in
 the daily statistics, since 39 the inflation target settings, since 40 the
-gang growth settings, since 41 the growth events of the chronicle); this one
-was made with the defaults. From version 70 a dormitory's style may save as
+gang growth settings, since 41 the growth events of the chronicle, since 72 the workplace desk area); this
+one was made with the defaults. From version 70 a dormitory's style may save as
 `"dorm"` (task S, step S5a: a dormitory is a style of its own and
 `StyleOf` never picks it; the seed town's dormitory carries it). This fixture
 was made without a seed town, so no building saves `"dorm"`. From version 71
@@ -33,7 +33,14 @@ floor's `LabFloorPlan::units` (task S, step S5b: the homes and stores of a
 generated habitat and the homes a site raises come from the architect's plan,
 `RoomsOfPlan` in `sim/src/architect/`, so a home's class, its rent and its
 unit follow the plan's unit, and the shopfront's empty units save as
-`"vacantStore"` rooms); workplaces keep their plate-derived rooms until S6.
+`"vacantStore"` rooms). From version 72 a workplace's rooms come from the
+plan too (task S, step S5c): each floor zone of the plan whose enclosure is
+open - office, workshop, production, market, racks, ward - saves as a
+`Workspace` room holding its area over `city.deskAreaSquareMeters` square
+meters per desk, clamped 2 to 40; a workplace stands the least height whose
+plan holds the jobs generation asked; the generation and construction names
+stay "{type.workspace} {n}" and "Work Floor {n}"; the sim's `BuildingForm`
+plates are gone and the view's copy lives in `app/Plates.*` until S6c.
 From version 69 every building also saves the lot
 it stands on, `lotWidth` and `lotDepth` in whole meters (task S, step S4a):
 `LotFor` picks it where the city is generated and where a site rises - the
@@ -64,7 +71,7 @@ of the metro any more: the five fields `rideFrom`, `rideVia`, `rideTo`,
 say which line, which run of that line's service day and which two stops it
 rides, with the first `Wait` step of the route naming the minute it stepped
 onto its boarding platform (task O, step O3d), so this fixture's JSON has no
-`rideFrom` key in it. From version 66 the city also saves its items (task P, step P2b): the plates, cups, tools and weapons of the city as objects with a kind, material, quality, count, condition, owner and place, sorted by id; `StockCity` in `Items.cpp` stocks the list when a city is generated (step P2c) - plates and cups in every home, the equipment and stock of every venue and a tool per shift seat of every workplace - and a newcomer's home gets a plain plate and cup kit when they move in, so this town's `items` is full and the round trip proves the enums' names read and write at last. From version 67 the items' ids come from a counter of their own, `itemIds`, raised to 2^48 (`kItemIdsBase` in `World.hpp`) so that stocking a city never shifts an entity's id - building styles, floor plates and hands are read off entity ids - and an item id can never meet an entity's; this town's 604 items hold ids from 2^48 up. From version 65 the settings have an `items` group (task P, step P2a): the stock targets of the item task - cups, bottles and plates per seat of a venue, meals per seat, the goods a shop stocks, plates and cups per sleeper of a home, how many drinks one opened bottle pours and how often an item is stocked fine; nothing reads them yet, so this town runs exactly as a version 64 town ran. From version 64 a building's style names the shape of its floors (`slab`, `setback`, `terraced`, `gallery`, `pointTower`, `skyscraper`, `twinTowers`, `shed`; task R, step R1; from version 68 without `stacked` and `staggered`, task S, step S0), and the homes and workspaces on each floor are as many as that shape holds. From version 63 every metro line also saves how many trains run it (0: as many as the headway rule gives), the robots full trains left on its platforms today and yesterday, and the settings `crowdedPerTrain` and `trainCost` (task O, step O10). From version 62 the settings also have the metro's `seatsPerCar`, `standingPerCar` and `maxRunsWaited` and the day's counters `leftOnPlatform` (task O, step O8): a ride step names the car and the place it holds and the doors it uses, and a robot that found a train full waited for the next run. From version 61 the settings have a `nav` group (task O, step O5): the elevators' sweep, the stairs' pace and the seconds a robot spends indoors between a room and its core; a route may hold `elevator` steps naming a building, a car and a place, and its indoor steps take those seconds. Two robots are walking at this minute, so the fixture
+`rideFrom` key in it. From version 66 the city also saves its items (task P, step P2b): the plates, cups, tools and weapons of the city as objects with a kind, material, quality, count, condition, owner and place, sorted by id; `StockCity` in `Items.cpp` stocks the list when a city is generated (step P2c) - plates and cups in every home, the equipment and stock of every venue and a tool per shift seat of every workplace - and a newcomer's home gets a plain plate and cup kit when they move in, so this town's `items` is full and the round trip proves the enums' names read and write at last. From version 67 the items' ids come from a counter of their own, `itemIds`, raised to 2^48 (`kItemIdsBase` in `World.hpp`) so that stocking a city never shifts an entity's id - building styles, floor plates and hands are read off entity ids - and an item id can never meet an entity's; this town's 599 items hold ids from 2^48 up. From version 65 the settings have an `items` group (task P, step P2a): the stock targets of the item task - cups, bottles and plates per seat of a venue, meals per seat, the goods a shop stocks, plates and cups per sleeper of a home, how many drinks one opened bottle pours and how often an item is stocked fine; nothing reads them yet, so this town runs exactly as a version 64 town ran. From version 64 a building's style names the shape of its floors (`slab`, `setback`, `terraced`, `gallery`, `pointTower`, `skyscraper`, `twinTowers`, `shed`; task R, step R1; from version 68 without `stacked` and `staggered`, task S, step S0), and the homes and workspaces on each floor are as many as that shape holds. From version 63 every metro line also saves how many trains run it (0: as many as the headway rule gives), the robots full trains left on its platforms today and yesterday, and the settings `crowdedPerTrain` and `trainCost` (task O, step O10). From version 62 the settings also have the metro's `seatsPerCar`, `standingPerCar` and `maxRunsWaited` and the day's counters `leftOnPlatform` (task O, step O8): a ride step names the car and the place it holds and the doors it uses, and a robot that found a train full waited for the next run. From version 61 the settings have a `nav` group (task O, step O5): the elevators' sweep, the stairs' pace and the seconds a robot spends indoors between a room and its core; a route may hold `elevator` steps naming a building, a car and a place, and its indoor steps take those seconds. Three robots are walking at this minute, so the fixture
 has routes to read and write - a hundred-robot town walks more than it rides,
 and none of them is on a train at the minute it was written - and the
 guideway those steps would name a ride at is the saved one above.

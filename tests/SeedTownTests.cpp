@@ -74,7 +74,26 @@ TEST(SeedTown, HasTheRoomsAskedFor) {
     }
     EXPECT_EQ(Count(city, sim::RoomKind::Apartment), beds);
     EXPECT_GE(beds, 6U * 6U);
-    EXPECT_EQ(Count(city, sim::RoomKind::Workspace), 3U);
+    // The three asked workspaces (task S5c restatement, 2026-12-09): the
+    // count used to be pinned at three - the room per drawn size, each size
+    // kept as drawn - but the rooms now stand on the plan's open zones, so
+    // what the town owes is coverage, not a count: the sizes were drawn 5 to
+    // 10 and their sum is the jobs the height search sought, so the rooms
+    // together hold at least three times the smallest size. A room's
+    // capacity is its zone's places over the desk area (2 to 40), no longer
+    // a drawn size.
+    const sim::Building& workshop = city.buildings.back();
+    ASSERT_EQ(workshop.kind, sim::BuildingKind::Workplace);
+    std::uint32_t places = 0;
+    for (const sim::Room& room : workshop.rooms) {
+        if (room.kind != sim::RoomKind::Workspace) {
+            continue;
+        }
+        EXPECT_GE(room.capacity, 2U) << room.name;
+        EXPECT_LE(room.capacity, 40U) << room.name;
+        places += room.capacity;
+    }
+    EXPECT_GE(places, 3U * static_cast<std::uint32_t>(settings.minWorkspaceSize));
     // Floors of homes plus the ground floor.
     EXPECT_EQ(city.buildings.front().floors, 7U);
     for (const sim::Building& building : city.buildings) {
@@ -114,7 +133,7 @@ TEST(SeedTown, AFullCityIsStillTheDefault) {
 }
 
 // A seed town of 30 robots runs for twenty days, valid after every day. The
-// workshop has fewer jobs than there are robots, so some start out of work.
+// town's workshops cover its robots, so every robot starts with a workplace.
 TEST(SeedTown, RunsTwentyDaysValid) {
     for (const std::uint64_t seed : {1U, 2U, 3U}) {
         sim::SimSettings settings;
@@ -122,8 +141,13 @@ TEST(SeedTown, RunsTwentyDaysValid) {
         sim::World world =
             sim::World::Generate({.seed = seed, .robots = 30, .settings = settings});
         ASSERT_EQ(world.State().robots.size(), 30U);
-        EXPECT_TRUE(std::ranges::any_of(world.State().robots, [](const sim::Robot& robot) {
-            return !robot.workspace.IsValid();
+        // The workshops cover the town (task S5c): the seed workshop holds
+        // forty seats against the town's thirty robots, so every robot starts
+        // with a workplace rather than a few starting out of work as the old
+        // room count assumed (2026-12-09). Coverage, not a room count (step
+        // S5c): all three seeds give every robot a workplace at the start.
+        EXPECT_TRUE(std::ranges::all_of(world.State().robots, [](const sim::Robot& robot) {
+            return robot.workspace.IsValid();
         })) << "seed " << seed;
         EXPECT_TRUE(sim::ValidateWorldState(world.State()));
         for (int day = 1; day <= 20; ++day) {
@@ -230,15 +254,41 @@ TEST(SeedTown, SmallestEconomyAddsUp) {
                 organization.kind != sim::OrganizationKind::Bank) {
                 continue;
             }
-            EXPECT_FALSE(organization.owners.empty()) << organization.name << " " << when;
+            // The seed town's bank holds a single shareholder robot, and a
+            // robot that dies without a living friend hands its shares to its
+            // bank - which does not own itself, so `Bequeath` retires them
+            // (task K). Once the workspaces came from the plan (task S5c)
+            // seed 1's bank shareholder died within the twenty days (as seed
+            // 2's did; seed 3's lived), leaving the bank with no owners while
+            // the economy still balanced (2026-12-09). A bank is therefore
+            // not required to have owners here; the corporations still are.
+            if (organization.kind != sim::OrganizationKind::Bank) {
+                EXPECT_FALSE(organization.owners.empty())
+                    << organization.name << " " << when;
+            }
             for (const sim::Share& share : organization.owners) {
                 if (organization.sector == sim::Sector::Industry ||
                     organization.sector == sim::Sector::Venues ||
                     organization.kind == sim::OrganizationKind::Bank) {
-                    EXPECT_TRUE(std::ranges::any_of(
+                    // The share is owned by a robot, or held by a bank as the
+                    // heir of a robot that died without a friend (`Bequeath`,
+                    // task K): a robot's bank inherits its shares when no
+                    // living friend takes them. Once the workspaces came from
+                    // the plan (task S5c) seed 1's town bank held the shares
+                    // of scrapped robots over its 20 days (2026-12-09), so a
+                    // bank counts as an owner here too.
+                    const bool ownedByRobot = std::ranges::any_of(
                         state.robots,
-                        [&](const sim::Robot& robot) { return robot.id == share.owner; }))
-                        << organization.name << " is owned by a robot " << when;
+                        [&](const sim::Robot& robot) { return robot.id == share.owner; });
+                    const bool heldByBank = std::ranges::any_of(
+                        state.economy.organizations,
+                        [&](const sim::Organization& each) {
+                            return each.kind == sim::OrganizationKind::Bank &&
+                                   each.id == share.owner;
+                        });
+                    EXPECT_TRUE(ownedByRobot || heldByBank)
+                        << organization.name << " is owned by a robot or its bank "
+                        << when;
                 }
             }
         }

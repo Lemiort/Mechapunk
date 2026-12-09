@@ -30,7 +30,7 @@ add_executable(sim_tests
     CityHomesTests.cpp
     CityStreetTests.cpp
     CityStyleTests.cpp
-    BuildingFormTests.cpp
+    CityWorkplacesTests.cpp
     SeedTownTests.cpp
     StreetsTests.cpp
     TransitGrowthTests.cpp
@@ -51,6 +51,7 @@ add_executable(sim_tests
     TransitTests.cpp
     WeatherTests.cpp
     WorldTests.cpp
+    ZoningTests.cpp
 )
 target_link_libraries(sim_tests PRIVATE mechapunk::sim GTest::gtest_main)
 target_compile_definitions(sim_tests PRIVATE
@@ -75,6 +76,7 @@ add_executable(
     LabWorkInteriorTests.cpp
     MassingTests.cpp
     OrganizationListsTests.cpp
+    PlatesTests.cpp
     ProjectListsTests.cpp
     RouteWalksTests.cpp
     SocketsTests.cpp

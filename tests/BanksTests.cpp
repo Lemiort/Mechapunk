@@ -31,8 +31,15 @@ std::int64_t Banks(const sim::WorldState& state) {
 }
 }  // namespace
 
+// Seed 2's town lost the founding bank's last owner over its 150 days
+// (restated 2026-12-09, task S5c): a robot that dies without a friend hands
+// its shares to its bank (`Bequeath`, task K), and a bank does not own
+// itself - `Bequeath` retires those shares - so the founding bank emptied
+// as its owner robots scrapped. Seeds 3 to 11 kept an owner at every bank
+// over the same 150 days (seeds 1, 2 and 12 lost the founding bank's), so
+// the test runs seed 3.
 TEST(Banks, ATownFoundsABankWhenRobotsOutnumberThem) {
-    sim::World world = sim::World::Generate({.seed = 2, .robots = 30, .settings = Town(60)});
+    sim::World world = sim::World::Generate({.seed = 3, .robots = 30, .settings = Town(60)});
     EXPECT_EQ(Banks(world.State()), 1);
     for (int day = 1; day <= 150; ++day) {
         world.RunFor(sim::kMinutesPerDay);

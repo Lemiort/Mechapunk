@@ -9,7 +9,6 @@
 #include <glm/ext/vector_float3.hpp>
 
 #include "Interior.hpp"
-#include "mechapunk/sim/BuildingForm.hpp"
 #include "mechapunk/sim/Elevators.hpp"
 #include "mechapunk/sim/World.hpp"
 
@@ -73,7 +72,7 @@ TEST(Layout, WaysOutPassThroughDoors) {
             for (const RoomPlan& room : plans[floor].rooms) {
                 for (std::size_t spot = 0; spot <= room.spots.size(); ++spot) {
                     const std::vector<NavPoint> way =
-                        mechapunk::WayOut(room, spot, floor, sim::CoreOf(building.style));
+                        mechapunk::WayOut(room, spot, floor, mechapunk::CoreOf(building.style));
                     ++ways;
                     ASSERT_GE(way.size(), 2U);
                     if (room.home && spot == 0 && floor > 0) {
@@ -133,7 +132,7 @@ TEST(Layout, VenuesInWorkplacesHaveStreetDoors) {
         for (const RoomPlan& room : plan.rooms) {
             for (std::size_t spot = 0; spot <= room.spots.size(); ++spot) {
                 const std::vector<NavPoint> way =
-                    mechapunk::WayOut(room, spot, 0, sim::CoreOf(building.style));
+                    mechapunk::WayOut(room, spot, 0, mechapunk::CoreOf(building.style));
                 ASSERT_GE(way.size(), 2U);
                 EXPECT_TRUE(way.back().outside);
                 for (std::size_t index = 1; index < way.size(); ++index) {
@@ -169,7 +168,7 @@ TEST(Layout, ShaftsFollowTheCarsOfTheBuilding) {
             EXPECT_EQ(doors, cars) << building.name;
             for (std::uint32_t car = 0; car < cars; ++car) {
                 const NavPoint front =
-                    mechapunk::ElevatorDoor(cars, car, floor, sim::CoreOf(building.style));
+                    mechapunk::ElevatorDoor(cars, car, floor, mechapunk::CoreOf(building.style));
                 for (const WallBox& box : plan.boxes) {
                     const bool inside = front.position.x > box.minimum.x &&
                                         front.position.x < box.maximum.x &&
@@ -186,7 +185,7 @@ TEST(Layout, ShaftsFollowTheCarsOfTheBuilding) {
 }
 
 TEST(Layout, FlightsAreTheStairPartOfAWayOut) {
-    constexpr sim::CorePlace kWest = sim::CorePlace::West;
+    constexpr mechapunk::CorePlace kWest = mechapunk::CorePlace::West;
     EXPECT_TRUE(mechapunk::Flights(2, 2, kWest).empty());
     const std::vector<NavPoint> down = mechapunk::Flights(3, 0, kWest);
     const std::vector<NavPoint> up = mechapunk::Flights(0, 3, kWest);
@@ -198,7 +197,7 @@ TEST(Layout, FlightsAreTheStairPartOfAWayOut) {
     const sim::World world = sim::World::Generate({.seed = 5, .robots = 300});
     for (const sim::Building& building : world.State().city.buildings) {
         if (building.floors < 4 || building.kind != sim::BuildingKind::Habitat ||
-            sim::CoreOf(building.style) != kWest) {
+            mechapunk::CoreOf(building.style) != kWest) {
             continue;
         }
         const FloorPlan plan = mechapunk::PlanFloor(building, 3);

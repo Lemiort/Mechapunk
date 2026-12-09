@@ -13,6 +13,7 @@
 
 #include "ConstructionRules.hpp"
 #include "mechapunk/sim/World.hpp"
+#include "mechapunk/sim/architect/PlanRooms.hpp"
 
 namespace mechapunk::sim {
 
@@ -70,9 +71,13 @@ EntityId World::EmployerForNewWorkplace() {
          .sector = Sector::Industry,
          .bank = bank});
     IndexEconomy();
-    // Three days of base wages for the jobs the new workplace will have.
-    const ConstructionSettings& build = state_.settings.construction;
-    const std::int64_t jobs = build.workplaceFloors * build.workspacesPerFloor * build.workspacePlaces;
+    // Three days of base wages for the jobs the new workplace will have: read
+    // off a fixed-seed office-tower plan at the site's height (task S5c), the
+    // same read generation and the construction raise make.
+    const std::int64_t jobs = static_cast<std::int64_t>(
+        WorkplaceJobsEstimate(
+            static_cast<std::uint32_t>(state_.settings.construction.workplaceFloors),
+            static_cast<std::uint32_t>(state_.settings.city.deskAreaSquareMeters)));
     SellShares({{id, 3 * jobs * construction::kSiteShift.wage}}, EntityId{}, centralBank_,
                static_cast<std::int64_t>(state_.settings.economy.comfortableSavings));
     Emit({.tick = state_.tick, .kind = EventKind::CorporationFounded, .account = id});

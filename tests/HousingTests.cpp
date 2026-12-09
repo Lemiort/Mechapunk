@@ -8,7 +8,6 @@
 #include <set>
 #include <vector>
 
-#include "mechapunk/sim/BuildingForm.hpp"
 #include "mechapunk/sim/City.hpp"
 #include "mechapunk/sim/GameTime.hpp"
 #include "mechapunk/sim/World.hpp"

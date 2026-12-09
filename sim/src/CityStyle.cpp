@@ -1,7 +1,8 @@
 // A building's style: the styles each kind of building may have, and the
-// hash of its own data that picks one. The style gives the plates of its
-// floors (BuildingForm.cpp), which decide what each floor holds. The
-// streets, buildings and rooms of the city are in City.cpp.
+// hash of its own data that picks one. The style gives the shape of its
+// floors - the plates the view draws (app/Plates.hpp); the rooms come off the
+// architect's plan (task S5c). The streets, buildings and rooms of the city
+// are in City.cpp.
 
 #include "mechapunk/sim/City.hpp"
 
@@ -94,8 +95,16 @@ BuildingStyle StyleOf(BuildingKind kind, EntityId id,
     for (const Massing& massing : allowed) {
         room += fits(massing) ? massing.weight : 0;
     }
-    // A slab needs one floor and allows any, so `room` is never zero and the
-    // modulo below is safe.
+    // A slab starts at one floor, so every height from one to its most (a
+    // thousand, the tallest any massing allows) has a style to pick from and
+    // `room` is never zero. A building taller than all of them - a workplace
+    // the height search raised past a thousand floors for a huge job count, a
+    // habitat the central-floors setting lifts past it - fits no massing's
+    // range: there is nothing to pick from, and it stands as a slab block,
+    // the fallback below, rather than dividing by an empty room.
+    if (room == 0) {
+        return BuildingStyle::Slab;
+    }
     std::uint32_t pick =
         static_cast<std::uint32_t>(StyleHash(kind, id, floors) % room);
     for (const Massing& massing : allowed) {

@@ -3,7 +3,6 @@
 
 #include "CityView.hpp"
 #include "Plates.hpp"
-#include "mechapunk/sim/BuildingForm.hpp"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -181,8 +180,8 @@ void CityView::SubmitInterior(RenderQueue& queue, const WorldFrame& frame,
                                     (box.z1 - box.z0) * kS}},
                 walls);
         }
-        for (const PlateRect& rect : RectsOf(sim::PlateOf(*building, current),
-                                             sim::CoreOf(building->style))) {
+        for (const PlateRect& rect : RectsOf(PlateOf(*building, current),
+                                             CoreOf(building->style))) {
             const auto [minimum, maximum] =
                 worldBox({rect.x0, -kSlabMeters, rect.z0}, {rect.x1, 0.0F, rect.z1});
             SubmitBox(queue, minimum, maximum, kConcrete, false);
@@ -211,7 +210,7 @@ void CityView::SubmitInterior(RenderQueue& queue, const WorldFrame& frame,
         }
         const float middle =
             ElevatorDoor(plan.elevatorCars, car, current,
-                         building != nullptr ? sim::CoreOf(building->style) : sim::CorePlace::West)
+                         building != nullptr ? CoreOf(building->style) : CorePlace::West)
                 .position.x;
         const float half = plan.elevatorCars == 1 ? 0.9F : 0.7F;
         const auto [minimum, maximum] =

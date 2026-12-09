@@ -38,10 +38,10 @@ struct Station {
 
 enum class BuildingKind : std::uint8_t { Habitat, Workplace };
 
-// How a building is built: the shape of each of its floors (the plates of
-// BuildingForm.hpp) and its roof. The shape sets how many homes, workspaces
-// and stores a floor holds, and the view draws the walls, the interiors and
-// the robots' ways from the same plates. Saved with the building.
+// How a building is built: the shape of each of its floors and its roof. The
+// view draws the walls, the interiors and the robots' ways from the plates of
+// the shape (app/Plates.hpp); the rooms a floor holds come off the architect's
+// plan (task S5c). Saved with the building.
 enum class BuildingStyle : std::uint8_t {
     Slab,        // A block off a core at one end, the same on every floor.
     Setback,     // The top third pulled in.

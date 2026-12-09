@@ -18,7 +18,6 @@
 
 #include "ConstructionRules.hpp"
 #include "mechapunk/sim/City.hpp"
-#include "mechapunk/sim/BuildingForm.hpp"
 #include "mechapunk/sim/Construction.hpp"
 #include "mechapunk/sim/Economy.hpp"
 #include "mechapunk/sim/World.hpp"
@@ -153,17 +152,14 @@ void World::ReviewConstruction() {
         ++state_.today.projectsStarted;
     };
 
-    // One floor of a site: the floor above those standing, a habitat's floor
-    // read off the architect's plan at the height the site will reach (S5b),
-    // a workplace's holding workspaces as before.
+    // One floor of a site: the floor above those standing, read off the
+    // architect's plan at the height the site will reach - a habitat's homes
+    // (S5b) and a workplace's workspaces (S5c) alike.
     const auto raiseFloor = [this](Building& building, Project& project) {
         const std::uint32_t floor = building.floors;
         // The height the site will reach: the floors standing plus the
         // nights it has left, one floor a night.
         const std::uint32_t floors = building.floors + project.daysLeft;
-        // The floor's shape at the height the building will reach.
-        const FloorPlate plate =
-            PlateOf(building.kind, building.style, building.id, floors, floor);
         building.floors += 1;
         ++project.floorsDone;
         if (building.kind == BuildingKind::Habitat) {
@@ -201,19 +197,41 @@ void World::ReviewConstruction() {
                 }
             }
         } else {
-            const std::uint32_t workspaces =
-                std::min(WorkspacesOn(plate),
-                         static_cast<std::uint32_t>(state_.settings.construction.workspacesPerFloor));
-            for (std::uint32_t index = 0; index != workspaces; ++index) {
-                building.rooms.push_back({
-                    .id = state_.ids.Allocate(),
-                    .name = std::format("Work Floor {}",
-                                        ((floor - 1) * static_cast<std::uint32_t>(state_.settings.construction.workspacesPerFloor)) + index + 1),
-                    .kind = RoomKind::Workspace,
-                    .floor = floor,
-                    .capacity = static_cast<std::uint32_t>(state_.settings.construction.workspacePlaces),
-                    .owner = project.owner,
-                });
+            // The workspaces of the floor read off the architect's plan at
+            // the height the site will reach, the way the habitat branch
+            // reads its homes (S5c): a copy at the target height, since
+            // `WorkplacePlanParams` reads the floors. Only the floor being
+            // raised is kept, owned by the site's owner; the floor's open
+            // zones are the workspaces, their area over the desk area their
+            // places, cut to the frames the view draws (`WorkspaceRoomsOfFloor`).
+            Building target = building;
+            target.floors = floors;
+            const LabInterior interior = PlanInterior(WorkplacePlanParams(target));
+            std::uint32_t named = 0;
+            for (const Room& room : building.rooms) {
+                if (room.kind == RoomKind::Workspace) {
+                    ++named;
+                }
+            }
+            // The plan holds only floors with rooms, each naming its floor;
+            // the floor being raised may be absent (a machine floor holds none).
+            for (const LabFloorPlan& plan : interior.floors) {
+                if (plan.floor != floor) {
+                    continue;
+                }
+                for (const std::size_t zone : WorkspaceRoomsOfFloor(target, plan)) {
+                    building.rooms.push_back({
+                        .id = state_.ids.Allocate(),
+                        .name = std::format("Work Floor {}", ++named),
+                        .kind = RoomKind::Workspace,
+                        .floor = floor,
+                        .capacity = WorkspaceCapacity(plan.units[zone],
+                                                      static_cast<std::uint32_t>(
+                                                          state_.settings.city.deskAreaSquareMeters)),
+                        .owner = project.owner,
+                    });
+                }
+                break;
             }
         }
     };

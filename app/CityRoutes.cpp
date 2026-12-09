@@ -79,7 +79,7 @@ std::optional<CityView::Placement> CityView::FollowRoute(const RobotFrame& robot
             const std::uint32_t cars = sim::CarsOf(building->floors, sim::ElevatorRules{});
             const auto point = [&](std::uint32_t floor, float z) {
                 NavPoint front = ElevatorDoor(cars, std::min(step.car, cars - 1U), floor,
-                                              sim::CoreOf(building->style));
+                                              CoreOf(building->style));
                 front.position.z = z;
                 return WalkPoint{.position = ToWorld(shape->second, floor, front.position),
                                  .spread = 0.0F,

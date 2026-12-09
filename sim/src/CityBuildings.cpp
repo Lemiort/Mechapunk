@@ -9,7 +9,6 @@
 #include <vector>
 
 #include "CityInternal.hpp"
-#include "mechapunk/sim/BuildingForm.hpp"
 #include "mechapunk/sim/Venues.hpp"
 #include "mechapunk/sim/architect/BuildingPlan.hpp"
 #include "mechapunk/sim/architect/PlanRooms.hpp"
@@ -33,39 +32,86 @@ constexpr std::array kStoreOrder{
     RoomKind::Clinic,     RoomKind::Bar,         RoomKind::Arcade,
     RoomKind::Shop,       RoomKind::BlackMarket};
 
-// The height of a workplace of `kind` and `id` that holds `count`
-// workspaces: the lowest whose floors, shaped by the style that height gets,
-// have room for them all. `perFloor` says how many one floor holds.
-template <typename PerFloor>
-std::uint32_t FloorsFor(BuildingKind kind, EntityId id, std::size_t count,
-                        PerFloor perFloor) {
-    // No floor holds more than one with both arms whole does, so the search
-    // starts at the height that many would need.
-    const std::size_t most =
-        std::max<std::size_t>(1, perFloor(FloorPlate{.bays = {6, 6, 3, 3}}));
-    const auto lowest = static_cast<std::uint32_t>(std::max<std::size_t>(1, count / most));
-    for (std::uint32_t floors = lowest;; ++floors) {
-        const BuildingStyle style = StyleOf(kind, id, floors);
-        std::size_t room = 0;
-        for (std::uint32_t floor = 0; floor < floors; ++floor) {
-            room += perFloor(PlateOf(kind, style, id, floors, floor));
+// The least height of a workplace of `kind` and `id` whose plan holds `jobs`
+// places (task S5c): from one floor up, the style that height gets, the lot
+// that style's rules and the corner's centrality give, and the plan read at
+// that (style, lot, height) - its zones' capacities summed, only as many
+// zones per floor as the view draws frames for (`WorkspaceRoomsOfFloor`), a
+// zone past them would stand in no frame - the same read the building takes
+// when the search stops, so the style and lot the winning height gets are
+// the ones the building stands in. No draw: the style and the lot are
+// hashes, and the plan reads no random stream.
+//
+// The search ends past the tallest height any massing allows (`StyleOf`'s
+// thousand floors): taller than that a workplace stands as a slab block and
+// its plan is no fuller, so no height past the bound holds more than the
+// bound did. A job count past what any plan's zones can hold - the
+// settings' limits can draw one, and a plan's floors stop at the lab's office
+// rule however tall the building asks - is held by no height at all; then
+// the workplace stands at the height that held the most places, the most a
+// plan gives it, rather than climbing forever.
+std::uint32_t FloorsFor(BuildingKind kind, EntityId id, std::uint32_t jobs,
+                        BuildingStyle& style, Lot& lot, double centrality,
+                        std::uint32_t deskArea) {
+    // The tallest height any massing allows (CityStyle.cpp's ranges): past
+    // it `StyleOf` falls back to a slab block.
+    constexpr std::uint32_t kTallestMassing = 1000;
+    std::uint32_t most = 0;
+    std::uint32_t fullest = 1;
+    BuildingStyle fullestStyle = BuildingStyle::Slab;
+    Lot fullestLot{};
+    for (std::uint32_t floors = 1; floors <= kTallestMassing; ++floors) {
+        const BuildingStyle at = StyleOf(kind, id, floors);
+        const Lot there = LotFor(kind, at, floors, id, centrality);
+        const auto probe = Building{.id = EntityId{id.value},
+                                    .name = "Workplace",
+                                    .kind = kind,
+                                    .floors = floors,
+                                    .style = at,
+                                    .lotWidth = there.width,
+                                    .lotDepth = there.depth};
+        const LabInterior interior = PlanInterior(WorkplacePlanParams(probe));
+        std::uint32_t room = 0;
+        for (const LabFloorPlan& plan : interior.floors) {
+            for (const std::size_t zone : WorkspaceRoomsOfFloor(probe, plan)) {
+                room += WorkspaceCapacity(plan.units[zone], deskArea);
+            }
         }
-        if (room >= count) {
+        if (room >= jobs) {
+            style = at;
+            lot = there;
             return floors;
         }
+        if (room > most) {
+            most = room;
+            fullest = floors;
+            fullestStyle = at;
+            fullestLot = there;
+        }
     }
+    style = fullestStyle;
+    lot = fullestLot;
+    return fullest;
 }
 
-// Puts the workspaces, in order, on the floors of `building` (its height and
-// style already set), filling each floor before the next.
-template <typename PerFloor>
-void PlaceWorkspaces(Building& building, std::vector<Room>& workspaces, PerFloor perFloor) {
-    std::size_t next = 0;
-    for (std::uint32_t floor = 0; floor < building.floors && next < workspaces.size(); ++floor) {
-        const std::uint32_t here = perFloor(PlateOf(building, floor));
-        for (std::uint32_t index = 0; index < here && next < workspaces.size(); ++index) {
-            workspaces[next].floor = floor;
-            building.rooms.push_back(std::move(workspaces[next++]));
+// Puts the workspaces on the plan's open zones (task S5c): one room per
+// zone, in plan order, of the zone's capacity - and only as many zones per
+// floor as the view draws frames for (`WorkspaceRoomsOfFloor`). The search
+// that set the height summed the same read to at least the jobs, so the
+// rooms together cover what generation asked.
+void PlaceWorkspaces(Building& building, std::string_view workspace,
+                     EntityIdAllocator& ids, std::uint32_t deskArea) {
+    std::uint32_t named = 0;
+    const LabInterior interior = PlanInterior(WorkplacePlanParams(building));
+    // The plan holds the floors with rooms only (a machine floor's are not
+    // there), so each plan carries the floor it stands on.
+    for (const LabFloorPlan& plan : interior.floors) {
+        for (const std::size_t zone : WorkspaceRoomsOfFloor(building, plan)) {
+            building.rooms.push_back({.id = ids.Allocate(),
+                                      .name = std::format("{} {}", workspace, ++named),
+                                      .kind = RoomKind::Workspace,
+                                      .floor = plan.floor,
+                                      .capacity = WorkspaceCapacity(plan.units[zone], deskArea)});
         }
     }
 }
@@ -203,35 +249,29 @@ Building MakeWorkplace(const CityParams& params, Pcg32& random,
     const std::uint32_t jobs =
         random.UniformInt(Lerp(static_cast<std::uint32_t>(params.city.minWorkplaceJobs), static_cast<std::uint32_t>(params.city.minCentralJobs), centrality),
                           Lerp(static_cast<std::uint32_t>(params.city.maxWorkplaceJobs), static_cast<std::uint32_t>(params.city.maxCentralJobs), centrality));
-    std::vector<Room> workspaces;
+    // The size-split loop's draws stay (task S5c, decision 6): generation
+    // always drew a size per workspace until the jobs were covered, and the
+    // draws are made all the same, in the order generation always made them
+    // - but the sizes no longer set capacity, the plan's zones do, so no
+    // room is made of them.
     std::uint32_t staffed = 0;
-    for (std::uint32_t index = 0; staffed < jobs; ++index) {
-        const std::uint32_t size = std::min(
+    while (staffed < jobs) {
+        staffed += std::min(
             jobs - staffed,
             random.UniformInt(static_cast<std::uint32_t>(params.city.minWorkspaceSize), static_cast<std::uint32_t>(params.city.maxWorkspaceSize)));
-        workspaces.push_back({.id = ids.Allocate(),
-                              .name = std::format("{} {}", type.workspace, index + 1),
-                              .kind = RoomKind::Workspace,
-                              .floor = 0,
-                              .capacity = size});
-        staffed += size;
     }
-    // An office tower gives each workspace a whole wing; other workplaces
-    // put as many on a floor as it holds, up to the setting.
-    const bool tower = jobs >= static_cast<std::uint32_t>(params.city.towerJobs);
-    const auto perFloor = [&](const FloorPlate& plate) {
-        return tower ? WingsOn(plate)
-                     : std::min(WorkspacesOn(plate),
-                                static_cast<std::uint32_t>(params.city.workspacesPerFloor));
-    };
-    building.floors = FloorsFor(building.kind, building.id, workspaces.size(), perFloor);
-    building.style = StyleOf(building.kind, building.id, building.floors);
-    // The lot the style's rules and this corner's centrality give (S4a).
-    const Lot lot = LotFor(building.kind, building.style, building.floors,
-                           building.id, centrality);
+    // The height, style and lot the least height that holds the jobs comes
+    // with (S5c): the plan's open zones are the workspaces' places, so the
+    // search reads the plan - the jobs are what the least height must hold -
+    // and the building stands in what the winning height read.
+    Lot lot{};
+    building.floors = FloorsFor(building.kind, building.id, jobs,
+                                building.style, lot, centrality,
+                                static_cast<std::uint32_t>(params.city.deskAreaSquareMeters));
     building.lotWidth = lot.width;
     building.lotDepth = lot.depth;
-    PlaceWorkspaces(building, workspaces, perFloor);
+    PlaceWorkspaces(building, type.workspace, ids,
+                    static_cast<std::uint32_t>(params.city.deskAreaSquareMeters));
     return building;
 }
 
@@ -286,32 +326,29 @@ Building MakeSeedWorkshop(const CityParams& params, Pcg32& random,
                       .floors = 1,
                       .shift = type.shift,
                       .rooms = {}};
+    // The size draws stay (task S5c, decision 6): the workshop always drew a
+    // size per seed workspace, and their sum is the jobs the height search
+    // wants - but its rooms are the plan's zones, not the sizes.
     const auto count = static_cast<std::uint32_t>(params.city.seedWorkspaces);
-    std::vector<Room> workspaces;
+    std::uint32_t staffed = 0;
     for (std::uint32_t index = 0; index < count; ++index) {
-        workspaces.push_back({.id = ids.Allocate(),
-                              .name = std::format("{} {}", type.workspace, index + 1),
-                              .kind = RoomKind::Workspace,
-                              .floor = 0,
-                              .capacity = random.UniformInt(
-                                  static_cast<std::uint32_t>(params.city.minWorkspaceSize),
-                                  static_cast<std::uint32_t>(params.city.maxWorkspaceSize))});
+        staffed += random.UniformInt(
+            static_cast<std::uint32_t>(params.city.minWorkspaceSize),
+            static_cast<std::uint32_t>(params.city.maxWorkspaceSize));
     }
-    const auto perFloor = [&](const FloorPlate& plate) {
-        return std::min(WorkspacesOn(plate),
-                        static_cast<std::uint32_t>(params.city.workspacesPerFloor));
-    };
-    building.floors = FloorsFor(building.kind, building.id, workspaces.size(), perFloor);
-    building.style = StyleOf(building.kind, building.id, building.floors);
-    // The lot the style's rules and the seed town's corner give, by the
-    // same expression the generators use for their centrality (S4a).
+    // The height, style and lot the least height that holds the drawn sizes'
+    // sum comes with (S5c), by the same expression the generators use for
+    // their centrality (S4a).
     const double centrality =
         Centrality(node, params.gridSize) * Urbanity(params.residents);
-    const Lot lot = LotFor(building.kind, building.style, building.floors,
-                           building.id, centrality);
+    Lot lot{};
+    building.floors = FloorsFor(building.kind, building.id, staffed,
+                                building.style, lot, centrality,
+                                static_cast<std::uint32_t>(params.city.deskAreaSquareMeters));
     building.lotWidth = lot.width;
     building.lotDepth = lot.depth;
-    PlaceWorkspaces(building, workspaces, perFloor);
+    PlaceWorkspaces(building, type.workspace, ids,
+                    static_cast<std::uint32_t>(params.city.deskAreaSquareMeters));
     return building;
 }
 

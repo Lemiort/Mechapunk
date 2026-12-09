@@ -149,7 +149,8 @@ std::uint32_t GridSizeFor(std::uint32_t residents, const CitySettings& cfg) {
         ((((static_cast<std::uint32_t>(cfg.minCentralJobs) + static_cast<std::uint32_t>(cfg.maxCentralJobs)) -
            (static_cast<std::uint32_t>(cfg.minWorkplaceJobs) + static_cast<std::uint32_t>(cfg.maxWorkplaceJobs))) / 2.0) * averageCentrality);
     // Dormitories sleep about 8 a floor and other habitats about 3.5, over the
-    // shapes their floors take (BuildingForm.cpp): 12 and 5 on a whole slab.
+    // shapes their floors take (the plates the view draws): 12 and 5 on a
+    // whole slab.
     constexpr double kBuildingsPerNode = 3.0;
     const double habitats = std::ceil(residents / (8.0 * averageFloors)) +
                             std::ceil(residents * (static_cast<std::uint32_t>(cfg.marketHomesPercent) / 100.0) /
