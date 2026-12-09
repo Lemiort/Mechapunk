@@ -37,12 +37,10 @@ namespace sim = mechapunk::sim;
 
 namespace {
 
-// The shares `ReviewConstruction` measures (Construction.cpp), restated here
-// so a test says which number it is about: a quarter of the market's homes
-// standing empty is room enough, and 5 per cent of the robots out of work is
-// the line `Units.cpp` already reopens an empty unit at.
+// The share `ReviewConstruction` measures (Construction.cpp), restated here so
+// a test says which number it is about: a quarter of the market's homes
+// standing empty is room enough.
 constexpr std::int64_t kMarketVacancyPercent = 25;
-constexpr std::int64_t kUnemploymentPercent = 5;
 
 // The economy's organization with this id.
 [[nodiscard]] const sim::Organization* OrganizationWithId(
@@ -164,11 +162,6 @@ constexpr std::int64_t kUnemploymentPercent = 5;
     const std::int64_t lived = MarketResidents(stats);
     const std::int64_t vacant = homes > lived ? homes - lived : 0;
     return homes > 0 ? vacant * 100 / homes : 0;
-}
-
-// Per cent of the robots out of work on a saved day.
-[[nodiscard]] std::int64_t UnemploymentPercent(const sim::DailyStats& stats) {
-    return stats.population > 0 ? stats.unemployed * 100 / stats.population : 0;
 }
 
 // A city whose jobs are gone: every workspace nobody is in or on the way to is
@@ -408,112 +401,6 @@ TEST(Construction, HomesNotShortLeavesNoHabitat) {
     ASSERT_GE(state.history.size(), 7U);
     for (std::size_t day = state.history.size() - 7; day != state.history.size(); ++day) {
         EXPECT_GE(MarketVacancyPercent(state, state.history[day]), kMarketVacancyPercent + 10)
-            << "day " << state.history[day].day;
-    }
-}
-
-TEST(Construction, JobsShortRaisesAWorkplace) {
-    // A city whose workspaces are gone: 76 per cent of its robots are out of
-    // work, far over the 5 per cent the rule asks for, so it raises a workplace
-    // owned by an industry corporation - and no habitat, its homes are roomy.
-    auto made = sim::World::FromState(JobsTakenState(5, 1000));
-    ASSERT_TRUE(made.has_value()) << made.error();
-    const sim::Project* site = RunUntilSiteOf(*made, 20, sim::BuildingKind::Workplace);
-    ASSERT_TRUE(site != nullptr) << "no workplace site in 20 days";
-    const sim::WorldState& state = made->State();
-    const sim::EntityId workplace = site->building;
-    const sim::EntityId owner = site->owner;
-
-    const sim::Building* building = BuildingWithId(state, workplace);
-    ASSERT_TRUE(building != nullptr);
-    EXPECT_EQ(building->kind, sim::BuildingKind::Workplace);
-    EXPECT_EQ(site->daysLeft, 4U) << "four floors above the ground floor";
-    EXPECT_EQ(site->reason, sim::ProjectReason::JobsShort)
-        << "jobs ran short for seven nights";
-    EXPECT_EQ(building->floors, 1U);
-    ASSERT_EQ(building->rooms.size(), 1U) << "the ground floor is the site office";
-    EXPECT_EQ(building->rooms.front().kind, sim::RoomKind::SiteOffice);
-
-    // The jobs belong to a corporation of industry.
-    const sim::Organization* employer = OrganizationWithId(state, owner);
-    ASSERT_TRUE(employer != nullptr);
-    EXPECT_EQ(employer->sector, sim::Sector::Industry);
-    EXPECT_EQ(employer->kind, sim::OrganizationKind::Corporation);
-    EXPECT_TRUE(HabitatSite(state) == nullptr) << "homes are not short here";
-
-    // The seven nights the rule looked at are all over the share.
-    ASSERT_GE(state.history.size(), 7U);
-    for (std::size_t day = state.history.size() - 7; day != state.history.size(); ++day) {
-        EXPECT_GE(UnemploymentPercent(state.history[day]), kUnemploymentPercent + 10)
-            << "day " << state.history[day].day;
-    }
-
-    // One night more: the floor above the ground floor is workspaces of the
-    // site's owner. Restated 2026-12-09 (S5c): the old expectation was two
-    // rooms of the plate's `WorkspacesOn` count - the raise reads the plan,
-    // so the rooms are the floor's open zones cut to the frames the view
-    // draws, named "Work Floor {n}" counting the building's workspaces so
-    // far, each of its zone's places over the desk area. The count below
-    // reads the plan the raise reads.
-    const std::uint32_t nightsLeft = site->daysLeft;
-    made->RunFor(sim::kMinutesPerDay);
-    building = BuildingWithId(made->State(), workplace);
-    ASSERT_TRUE(building != nullptr);
-    EXPECT_EQ(building->floors, 2U);
-    sim::Building target = *building;
-    target.floors = target.floors + nightsLeft;
-    const mechapunk::LabInterior interior =
-        mechapunk::PlanInterior(mechapunk::WorkplacePlanParams(target));
-    std::uint32_t planned = 0;
-    for (const mechapunk::LabFloorPlan& plan : interior.floors) {
-        if (plan.floor != 1U) {
-            continue;
-        }
-        for (const std::size_t zone : mechapunk::WorkspaceRoomsOfFloor(target, plan)) {
-            ++planned;
-        }
-        break;
-    }
-    EXPECT_EQ(building->rooms.size(), planned + 1U)
-        << "the office and the floor's plan zones";
-    int workspaces = 0;
-    for (const sim::Room& room : building->rooms) {
-        EXPECT_EQ(room.owner, owner) << "the site's owner owns its rooms";
-        if (room.kind == sim::RoomKind::SiteOffice) {
-            EXPECT_EQ(room.floor, 0U) << "the office stays on the ground floor";
-            continue;
-        }
-        EXPECT_EQ(room.kind, sim::RoomKind::Workspace);
-        EXPECT_EQ(room.floor, 1U);
-        EXPECT_EQ(room.name, std::format("Work Floor {}", workspaces + 1));
-        // The zone's places over the desk area: the clamp's ends, 2 to 40.
-        EXPECT_GE(room.capacity, 2U);
-        EXPECT_LE(room.capacity, 40U);
-        ++workspaces;
-    }
-    EXPECT_EQ(workspaces, planned) << "the floor above holds its plan's zones";
-}
-
-TEST(Construction, JobsNotShortLeavesNoWorkplace) {
-    // A young city has work for nearly all its robots: at most 3 per cent are
-    // out of work, under the 5 per cent the rule asks for, so over 30 nights
-    // it raises no workplace - only homes, once its market fills up.
-    sim::World world = sim::World::Generate({.seed = 5, .robots = 1000});
-    const std::uint64_t highestAtStart = world.State().city.buildings.back().id.value;
-    world.RunFor(30 * sim::kMinutesPerDay);
-    const sim::WorldState& state = world.State();
-
-    int raisedWorkplaces = 0;
-    for (const sim::Building& building : state.city.buildings) {
-        if (building.id.value > highestAtStart && building.kind == sim::BuildingKind::Workplace) {
-            ++raisedWorkplaces;
-        }
-    }
-    EXPECT_EQ(raisedWorkplaces, 0) << "the jobs rule bites only when jobs go";
-
-    ASSERT_GE(state.history.size(), 7U);
-    for (std::size_t day = state.history.size() - 7; day != state.history.size(); ++day) {
-        EXPECT_LE(UnemploymentPercent(state.history[day]), kUnemploymentPercent - 1)
             << "day " << state.history[day].day;
     }
 }
