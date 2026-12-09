@@ -190,16 +190,40 @@ units with `IsShop(unit.kind)` - the alignment S6c's robots stand on.
 
 ### - [ ] S6c. Robots at the furniture (view-robots)
 **Depends on:** S6b. **Save change:** no.
-**Open:** `app/CityRobots.cpp` (`AssignSpots`), `app/Interior.hpp` (`Spot`),
-`app/LabInterior.hpp`.
-**Do:** a room's spots come from its unit's furniture pieces: `Bed`,
-`BedSingle`, `HospitalBed` lying; `Sofa`, `Chair`, `Stool`, `SeatRow`,
-`CafeTable` (a chair's place beside it), `Bench` sitting; `Desk`,
-`Workbench`, `Machine` working; `ShopCounter`, `BarCounter`,
-`FoodCounter` staff (behind it). Facing: the piece's `facing`. A room
-with fewer spots than robots stands the rest in its free floor, 0.6 m apart.
-**Tests:** every spot of a furnished home lies inside its unit and outside
-every wall; residents asleep stand on beds.
+**Open:** `app/CityRobots.cpp` (`AssignSpots`), `app/Interior.hpp`
+(`Spot`, `RoomPlan`), `app/LabInterior.hpp`, `app/BuildingKit.hpp`
+(`Ornament`, `KitPiece`, `ModelSizeOf`), `app/Props.hpp` (`Pose`);
+`rg -n "room.spots|SpotFor|homeWalk" app/CityInteriors.cpp` for the
+drawing that consumes the spots and `rg -n "FurnishInterior"
+app/LabInteriorRooms.cpp` for the per-unit furnish.
+**Do:** a room's spots come from its unit's furniture pieces, collected
+as the unit is furnished (`FurnishInterior` furnishes unit by unit;
+`KitPiece::index` is a mesh-variant hash, not the unit index - do not use
+it to map pieces to rooms):
+- `Bed`, `BedSingle`, `HospitalBed` lying on the bed; `Sofa`, `Chair`,
+  `Stool`, `SeatRow`, `CafeTable` (a chair's place beside it), `Bench`
+  sitting; `Desk`, `Workbench`, `Machine` working - `Pose::Standing` at
+  the piece, as the old workplace spots stood (there is no working pose,
+  Props.hpp:102); `ShopCounter`, `BarCounter`, `FoodCounter` staff
+  standing behind it (the room's `staffSpots`).
+- The spot stands at the piece: its box, `y` from `ModelSizeOf`'s lift
+  and height (a lying robot on the bed's top, a sitting one on the
+  seat), yaw from the piece's `facing` (a quarter turn: 0 +z, 1 +x,
+  2 -z, 3 -x, BuildingKit.hpp:126-128).
+- `approach` feeds `homeWalk` (an apartment's bed-and-sofa walk,
+  CityInteriors.cpp) and the old `WayOut` (Interior.cpp) until S6d
+  replaces it - the furniture spots must fill it so both keep working (a
+  home's runs from the unit's door, `LabUnit::doorX` with its door wall,
+  LabPlan.hpp:155, to the piece).
+- An apartment's first spot is the bed and the second the sofa
+  (Interior.hpp's note; `homeWalk` reads indices 0 and 1) - keep that
+  order.
+- A room with fewer spots than robots stands the rest in its free floor,
+  0.6 m apart.
+`AssignSpots` keeps its shape (kept spots, the favourite hash, the staff
+range); so does the drawing loop.
+**Tests:** every spot of a furnished home lies inside its unit and
+outside every wall; residents asleep stand on beds.
 **Check:** build, ctest; the user looks.
 
 ### - [ ] S6d. Ways through the plan (view-routes, floor-plans)
