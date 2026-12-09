@@ -111,11 +111,12 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | chronicle | 12k | `Chronicle.hpp`, `Chronicle.cpp`, `ChronicleTests.cpp`, `GrowthChronicleTests.cpp`, `World.hpp` |
 | construction-rules | 1k | `ConstructionRules.hpp`, `ConstructionRules.cpp` |
 | zoning | 2k | `Construction.hpp`, `Zoning.cpp`, `ZoningTests.cpp` |
-| construction | 23k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `World.hpp`, `ConstructionTests.cpp` |
+| construction | 22k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `World.hpp`, `ConstructionTests.cpp` |
 | site-office | 20k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `World.hpp`, `SiteOfficeTests.cpp` |
 | site-supplies | 18k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `World.hpp`, `SiteSuppliesTests.cpp` |
 | construction-counters | 19k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `World.hpp`, `ConstructionCountersTests.cpp` |
 | construction-workplaces | 20k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `World.hpp`, `ConstructionWorkplacesTests.cpp` |
+| construction-homes | 19k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `World.hpp`, `ConstructionHomesTests.cpp` |
 
 ### Simulation library (`sim/`, namespace `mechapunk::sim`)
 

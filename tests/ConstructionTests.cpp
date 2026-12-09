@@ -37,22 +37,6 @@ namespace sim = mechapunk::sim;
 
 namespace {
 
-// The share `ReviewConstruction` measures (Construction.cpp), restated here so
-// a test says which number it is about: a quarter of the market's homes
-// standing empty is room enough.
-constexpr std::int64_t kMarketVacancyPercent = 25;
-
-// The economy's organization with this id.
-[[nodiscard]] const sim::Organization* OrganizationWithId(
-    const sim::WorldState& state, sim::EntityId id) {
-    for (const sim::Organization& organization : state.economy.organizations) {
-        if (organization.id == id) {
-            return &organization;
-        }
-    }
-    return nullptr;
-}
-
 // The homes the architect's plan gives floor `floor` of `building` read at
 // the height it will reach, `targetFloors` (task S5b): a construction raise
 // reads the plan at its target height with the demand `World::HomeDemand()`
@@ -128,42 +112,6 @@ constexpr std::int64_t kMarketVacancyPercent = 25;
     return BuildingWithId(state, project.building);
 }
 
-// The market's homes of a city: the apartments of the classes `SetPrices`
-// counts, `ApartmentClass::Studio` up; a government dorm bed is off the market.
-[[nodiscard]] std::int64_t MarketHomes(const sim::WorldState& state) {
-    std::int64_t homes = 0;
-    for (const sim::Building& building : state.city.buildings) {
-        for (const sim::Room& room : building.rooms) {
-            if (room.kind == sim::RoomKind::Apartment &&
-                static_cast<std::size_t>(room.apartmentClass) >= 2) {
-                ++homes;
-            }
-        }
-    }
-    return homes;
-}
-
-// The robots living in the market's homes on a saved day: `residentsByClass`
-// starts at the dorm beds, so the market is the entries after it.
-[[nodiscard]] std::int64_t MarketResidents(const sim::DailyStats& stats) {
-    std::int64_t lived = 0;
-    for (std::size_t index = 1; index != stats.residentsByClass.size(); ++index) {
-        lived += stats.residentsByClass.at(index);
-    }
-    return lived;
-}
-
-// Per cent of the market's homes standing empty on a saved day, measured as
-// `ReviewConstruction` measures it: the homes the city has now, the robots
-// that day lived in them.
-[[nodiscard]] std::int64_t MarketVacancyPercent(const sim::WorldState& state,
-                                                const sim::DailyStats& stats) {
-    const std::int64_t homes = MarketHomes(state);
-    const std::int64_t lived = MarketResidents(stats);
-    const std::int64_t vacant = homes > lived ? homes - lived : 0;
-    return homes > 0 ? vacant * 100 / homes : 0;
-}
-
 // A city whose jobs are gone: every workspace nobody is in or on the way to is
 // removed, and its workers are laid off as `CloseUnit` (Units.cpp) does it -
 // no workplace, junior, no performance, no commute planned - so they stay out
@@ -237,17 +185,6 @@ constexpr std::int64_t kMarketVacancyPercent = 25;
     return nullptr;
 }
 
-// The project raising a workplace.
-[[nodiscard]] const sim::Project* WorkplaceSite(const sim::WorldState& state) {
-    for (const sim::Project& project : state.projects) {
-        const sim::Building* building = ProjectBuilding(state, project);
-        if (building != nullptr && building->kind == sim::BuildingKind::Workplace) {
-            return &project;
-        }
-    }
-    return nullptr;
-}
-
 // The plot nearest the middle of the grid, the way Construction.cpp picks
 // one: the mean of the node coordinates, and the saved order of the plots
 // breaks a tie.
@@ -277,40 +214,6 @@ constexpr std::int64_t kMarketVacancyPercent = 25;
 }
 
 }  // namespace
-
-TEST(Construction, HomesShortRaisesAHabitat) {
-    // A young city fills its market: robots move up out of the dorm beds, and
-    // by the 27th night fewer than a quarter of the market's homes stand empty
-    // seven nights running, so the review raises a habitat.
-    sim::World world = sim::World::Generate({.seed = 5, .robots = 1000});
-    const sim::Project* site = RunUntilSiteOf(world, 40, sim::BuildingKind::Habitat);
-    ASSERT_TRUE(site != nullptr) << "no habitat site in 40 days";
-    const sim::WorldState& state = world.State();
-    const sim::Building* building = ProjectBuilding(state, *site);
-    ASSERT_TRUE(building != nullptr);
-    EXPECT_EQ(building->kind, sim::BuildingKind::Habitat);
-    EXPECT_EQ(site->daysLeft, 6U) << "six floors above the ground floor";
-    EXPECT_EQ(site->floorsDone, 1U) << "the ground floor stands from the first night";
-    EXPECT_EQ(site->reason, sim::ProjectReason::HomesShort)
-        << "the market's homes ran short for seven nights";
-    EXPECT_EQ(building->floors, 1U);
-    // The ground floor is the site office, and nothing else (step D3b).
-    ASSERT_EQ(building->rooms.size(), 1U) << "the site office is the ground floor";
-    EXPECT_EQ(building->rooms.front().kind, sim::RoomKind::SiteOffice);
-
-    // The home is owned by the housing trust, the homes nobody else owns.
-    const sim::Organization* owner = OrganizationWithId(state, site->owner);
-    ASSERT_TRUE(owner != nullptr);
-    EXPECT_EQ(owner->sector, sim::Sector::Housing);
-
-    // The seven nights the rule looked at are all under the share.
-    ASSERT_GE(state.history.size(), 7U);
-    for (std::size_t day = state.history.size() - 7; day != state.history.size(); ++day) {
-        EXPECT_LT(MarketVacancyPercent(state, state.history[day]), kMarketVacancyPercent)
-            << "day " << state.history[day].day;
-    }
-    EXPECT_TRUE(WorkplaceSite(state) == nullptr) << "jobs are not short in this city";
-}
 
 TEST(Construction, GrowsOneFloorPerNightAndEndsWhenDone) {
     sim::World world = sim::World::Generate({.seed = 5, .robots = 1000});
@@ -384,24 +287,6 @@ TEST(Construction, GrowsOneFloorPerNightAndEndsWhenDone) {
     EXPECT_EQ(homesPerFloor[0], 0U) << "the ground floor holds the office, not homes";
     for (std::size_t floor = 1; floor != homesPerFloor.size(); ++floor) {
         EXPECT_GT(homesPerFloor[floor], 0U) << "floor " << floor;
-    }
-}
-
-TEST(Construction, HomesNotShortLeavesNoHabitat) {
-    // The same city 15 nights in: 44 per cent of the market's homes still stand
-    // empty, well over the quarter, so nothing is raised.
-    sim::World world = sim::World::Generate({.seed = 5, .robots = 1000});
-    const std::size_t buildingsAtStart = world.State().city.buildings.size();
-    world.RunFor(15 * sim::kMinutesPerDay);
-    const sim::WorldState& state = world.State();
-
-    EXPECT_TRUE(state.projects.empty()) << "homes are not short yet";
-    EXPECT_EQ(state.city.buildings.size(), buildingsAtStart)
-        << "nothing was raised in these nights";
-    ASSERT_GE(state.history.size(), 7U);
-    for (std::size_t day = state.history.size() - 7; day != state.history.size(); ++day) {
-        EXPECT_GE(MarketVacancyPercent(state, state.history[day]), kMarketVacancyPercent + 10)
-            << "day " << state.history[day].day;
     }
 }
 

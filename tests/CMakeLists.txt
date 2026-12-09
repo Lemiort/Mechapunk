@@ -27,6 +27,7 @@ add_executable(sim_tests
     SiteSuppliesTests.cpp
     ConstructionCountersTests.cpp
     ConstructionWorkplacesTests.cpp
+    ConstructionHomesTests.cpp
     CityTests.cpp
     CityHomesTests.cpp
     CityStreetTests.cpp

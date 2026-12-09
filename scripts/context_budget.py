@@ -221,6 +221,8 @@ MODULES = {
                               I + "World.hpp", "tests/ConstructionCountersTests.cpp"],
     "construction-workplaces": [I + "Construction.hpp", "sim/src/Construction.cpp", "sim/src/ConstructionRules.hpp",
                                 I + "World.hpp", "tests/ConstructionWorkplacesTests.cpp"],
+    "construction-homes": [I + "Construction.hpp", "sim/src/Construction.cpp", "sim/src/ConstructionRules.hpp",
+                           I + "World.hpp", "tests/ConstructionHomesTests.cpp"],
 }
 SOURCE_DIRS = ["sim", "app", "tests", "tools"]
 
