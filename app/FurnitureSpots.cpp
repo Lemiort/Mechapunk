@@ -1,0 +1,295 @@
+// The spots of a room taken from its unit's furniture (task S6, step S6c):
+// the pieces `FurnishInterior` laid in the unit - reached through the unit's
+// rectangle, for `KitPiece::index` is a mesh-variant hash, not the unit's -
+// give the room its spots: lying on the beds, sitting on the seats, standing
+// at the working furniture, the room's remaining occupants on the unit's free
+// floor 0.6 m apart, and the venue's staff behind its counters. A spot stands
+// at its piece's box, turned to the piece's `facing`, at the height its pose
+// sits or lies at; its `approach` runs from the unit's door to the piece,
+// filling the old `WayOut` and the bed-and-sofa `homeWalk` until S6d replaces
+// both.
+
+#include "FurnitureSpots.hpp"
+
+#include <algorithm>
+#include <cmath>
+#include <cstdint>
+#include <optional>
+#include <span>
+#include <unordered_map>
+#include <vector>
+
+#include <glm/geometric.hpp>
+#include <glm/trigonometric.hpp>
+
+#include "BuildingKit.hpp"
+
+namespace mechapunk {
+namespace {
+
+// The pose and the height above the floor a spot takes on a piece, and
+// whether the room's staff stand behind it. The heights are the bed and seat
+// tops the poses are drawn at, as the plate layouts calibrated them
+// (InteriorHomes.cpp's bed at 0.67, InteriorStores.cpp's stool at 0.31);
+// `ModelSizeOf`'s lift is 0 for every piece below, so the piece's own y adds
+// nothing to them.
+struct SpotForm {
+    Pose pose{Pose::Standing};
+    float lift{0.0F};
+    bool counter{false};
+};
+
+std::optional<SpotForm> FormOf(Ornament ornament) {
+    switch (ornament) {
+        // Lying on the bed: the mattress top under the robot.
+        case Ornament::Bed:
+        case Ornament::BedSingle:
+            return SpotForm{.pose = Pose::Lying, .lift = 0.67F};
+        case Ornament::HospitalBed:
+            return SpotForm{.pose = Pose::Lying, .lift = 0.88F};
+        // Sitting on the seat: the seat top at the robot's hip. A cafe table
+        // takes no spot of its own - a chair is always furnished beside it
+        // (LabInteriorShops.cpp), and the chair is the place.
+        case Ornament::Sofa:
+        case Ornament::Chair:
+        case Ornament::SeatRow:
+        case Ornament::Bench:
+            return SpotForm{.pose = Pose::Sitting};
+        case Ornament::Stool:
+            return SpotForm{.pose = Pose::Sitting, .lift = 0.335F};
+        // Standing at the piece: no working pose exists (Props.hpp:102).
+        case Ornament::Desk:
+        case Ornament::Workbench:
+        case Ornament::Machine:
+            return SpotForm{};
+        // The staff stand behind the counter, facing its front.
+        case Ornament::ShopCounter:
+        case Ornament::BarCounter:
+        case Ornament::FoodCounter:
+            return SpotForm{.counter = true};
+        default:
+            return std::nullopt;
+    }
+}
+
+// The piece's front by its quarter turn: 0 +z, 1 +x, 2 -z, 3 -x.
+glm::vec3 FrontOf(std::uint8_t facing) {
+    switch (facing % 4U) {
+        case 1U: return {1.0F, 0.0F, 0.0F};
+        case 2U: return {0.0F, 0.0F, -1.0F};
+        case 3U: return {-1.0F, 0.0F, 0.0F};
+        default: return {0.0F, 0.0F, 1.0F};
+    }
+}
+
+float YawFacing(std::uint8_t facing) {
+    return static_cast<float>(facing % 4U) * 90.0F;
+}
+
+glm::vec3 CentreOf(const KitPiece& piece) {
+    return {(piece.minimum.x + piece.maximum.x) * 0.5F, 0.0F,
+            (piece.minimum.z + piece.maximum.z) * 0.5F};
+}
+
+bool Inside(const KitPiece& box, float x, float z) {
+    return x > box.minimum.x && x < box.maximum.x && z > box.minimum.z &&
+           z < box.maximum.z;
+}
+
+// A point on the floor by the piece, on the side its door stands on: the
+// robot's way in, past the piece's box.
+glm::vec3 ByPiece(const KitPiece& piece, const glm::vec3& door) {
+    const glm::vec3 centre = CentreOf(piece);
+    glm::vec3 to = door - centre;
+    to.y = 0.0F;
+    const float length = glm::length(to);
+    if (length > 0.001F) {
+        to /= length;
+    } else {
+        to = {0.0F, 0.0F, 1.0F};
+    }
+    const float reach =
+        std::max(piece.maximum.x - piece.minimum.x,
+                 piece.maximum.z - piece.minimum.z) *
+            0.5F +
+        0.25F;
+    return centre + (to * reach);
+}
+
+template <typename Span>
+bool AnyInside(const Span& span, float x, float z) {
+    return std::ranges::any_of(span, [&](const KitPiece* piece) {
+        return Inside(*piece, x, z);
+    });
+}
+
+// How far inside the unit's door wall the way in stands (meters): the door's
+// band is kept clear of furniture by the placer (LabFurnish.hpp).
+constexpr float kDoorInside = 0.6F;
+
+// The unit's free floor holds the room's remaining occupants, standing 0.6 m
+// apart and facing the door: grid points inside the unit's rectangle, clear
+// of every wall and of every piece of the floor.
+void FillFree(std::vector<Spot>& spots, const LabRect& rect,
+              std::span<const KitPiece* const> walls,
+              std::span<const KitPiece* const> pieces, const glm::vec3& door,
+              std::size_t wanted) {
+    constexpr float kPitch = 0.6F;
+    constexpr float kInset = 0.35F;
+    if (rect.Width() < 2.0F * kInset || rect.Depth() < 2.0F * kInset) {
+        return;
+    }
+    for (float z = rect.z0 + kInset;
+         z <= rect.z1 - kInset && spots.size() < wanted; z += kPitch) {
+        for (float x = rect.x0 + kInset;
+             x <= rect.x1 - kInset && spots.size() < wanted; x += kPitch) {
+            if (AnyInside(walls, x, z) || AnyInside(pieces, x, z)) {
+                continue;
+            }
+            spots.push_back({.position = {x, 0.0F, z},
+                             .yawDegrees =
+                                 glm::degrees(std::atan2(door.x - x, door.z - z)),
+                             .pose = Pose::Standing,
+                             .approach = {door}});
+        }
+    }
+}
+
+// The spots of one room on its unit's furniture, in the order the room's
+// occupants take them: a resident's bed and seat paired - `homeWalk` and
+// `SpotFor` read the bed at 2i and the seat at 2i+1 - then the remaining
+// seats, the working furniture, the free floor, and the counters last so
+// they stay the `staffSpots` range.
+void PatchRoom(RoomPlan& room, const sim::Room& source, const LabUnit& unit,
+               std::span<const KitPiece* const> walls,
+               std::span<const KitPiece* const> furniture, const LabRect& rect) {
+    const LabFrame frame = FrameOf(unit);
+    // The way in: 0.6 m inside the unit's door, on its door wall. A turned
+    // unit's door stands in its +-x wall and its `doorX` runs along z, so
+    // the frame's axes swap there (LabPlan.hpp's `FrameOf`, the walls'
+    // `Turned`, LabInteriorWalls.cpp).
+    const float along = frame.X(frame.DoorU(unit.doorX));
+    const float inside = frame.Z(kDoorInside);
+    const glm::vec3 door = unit.turned ? glm::vec3{inside, 0.0F, along}
+                                       : glm::vec3{along, 0.0F, inside};
+
+    std::vector<Spot> beds;
+    std::vector<Spot> seats;
+    std::vector<Spot> working;
+    std::vector<Spot> counters;
+    for (const KitPiece* pointer : furniture) {
+        const KitPiece& piece = *pointer;
+        const auto form = FormOf(piece.ornament);
+        if (!form) {
+            continue;
+        }
+        const glm::vec3 centre = CentreOf(piece);
+        if (centre.x <= rect.x0 || centre.x >= rect.x1 || centre.z <= rect.z0 ||
+            centre.z >= rect.z1) {
+            continue;
+        }
+        Spot spot;
+        if (form->counter) {
+            // Behind the counter: past its box on the side its front does
+            // not face, facing the room the way the counter does.
+            const glm::vec3 front = FrontOf(piece.facing);
+            const float half = std::abs(front.x) > 0.5F
+                                   ? (piece.maximum.x - piece.minimum.x) * 0.5F
+                                   : (piece.maximum.z - piece.minimum.z) * 0.5F;
+            spot.position = centre - front * (half + 0.3F);
+        } else {
+            spot.position = {centre.x, form->lift, centre.z};
+        }
+        spot.yawDegrees = YawFacing(piece.facing);
+        spot.pose = form->pose;
+        spot.approach = {door, ByPiece(piece, door)};
+        if (form->counter) {
+            counters.push_back(spot);
+        } else if (form->pose == Pose::Lying) {
+            beds.push_back(spot);
+        } else if (form->pose == Pose::Sitting) {
+            seats.push_back(spot);
+        } else {
+            working.push_back(spot);
+        }
+    }
+
+    std::vector<Spot> spots;
+    const std::size_t pairs = std::max(beds.size(), seats.size());
+    for (std::size_t index = 0; index < pairs; ++index) {
+        if (index < beds.size()) {
+            spots.push_back(beds[index]);
+        }
+        if (index < seats.size()) {
+            spots.push_back(seats[index]);
+        }
+    }
+    spots.insert(spots.end(), working.begin(), working.end());
+    FillFree(spots, rect, walls, furniture, door, source.capacity);
+    spots.insert(spots.end(), counters.begin(), counters.end());
+    room.spots = std::move(spots);
+    room.staffSpots = counters.size();
+}
+
+}  // namespace
+
+void PatchFloorSpots(FloorPlan& plan, const sim::Building& building,
+                     const InteriorReplan& replan, std::uint32_t floor) {
+    if (floor >= replan.floorRead.size()) {
+        return;
+    }
+    const InteriorRead& read = replan.reads.at(replan.floorRead.at(floor));
+    if (!read.params.ornaments) {
+        // The unit was furnished without furniture: the old spots stay.
+        return;
+    }
+    const LabFloorPlan* floorPlan = nullptr;
+    for (const LabFloorPlan& candidate : read.interior.floors) {
+        if (candidate.floor == floor) {
+            floorPlan = &candidate;
+            break;
+        }
+    }
+    if (floorPlan == nullptr) {
+        return;
+    }
+    std::unordered_map<std::uint64_t, const sim::Room*> rooms;
+    for (const sim::Room& room : building.rooms) {
+        rooms.emplace(room.id.value, &room);
+    }
+    // The floor's walls and furniture in lot metres, as the pieces carry
+    // them: the walls keep the free-floor spots off them, the furniture
+    // gives the spots. Furniture is never cut, so the read's pieces are the
+    // furnished unit's.
+    std::vector<const KitPiece*> walls;
+    std::vector<const KitPiece*> furniture;
+    for (const KitPiece& piece : read.pieces) {
+        if (piece.floor != floor) {
+            continue;
+        }
+        if (piece.kind == PieceKind::Furniture) {
+            furniture.push_back(&piece);
+        } else if (piece.kind == PieceKind::Wall ||
+                   piece.kind == PieceKind::Partition) {
+            walls.push_back(&piece);
+        }
+    }
+    for (RoomPlan& room : plan.rooms) {
+        const auto found = rooms.find(room.room.value);
+        if (found == rooms.end() || !HasPlanUnit(found->second->kind)) {
+            continue;
+        }
+        const sim::Room& source = *found->second;
+        if (source.unit >= floorPlan->units.size()) {
+            continue;
+        }
+        const LabRect rect = UnitRectOf(replan, floor, source.unit);
+        if (!(rect.x0 < rect.x1) || !(rect.z0 < rect.z1)) {
+            continue;
+        }
+        PatchRoom(room, source, floorPlan->units.at(source.unit), walls, furniture,
+                  rect);
+    }
+}
+
+}  // namespace mechapunk

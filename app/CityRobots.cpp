@@ -29,6 +29,7 @@
 #include "mechapunk/sim/Venues.hpp"
 
 #include "CityViewInternal.hpp"
+#include "FurnitureSpots.hpp"
 
 namespace mechapunk {
 namespace {
@@ -61,6 +62,11 @@ const CityView::RoomWays* CityView::WaysOf(sim::EntityId room) {
         plan = &kept->second;
     } else {
         fresh = PlanFloor(*ref->building, floor);
+        // A room's spots come from its unit's furniture on the re-planned
+        // floor (task S6, step S6c), once that floor's read exists.
+        if (interior_ && interior_->building == ref->building->id.value) {
+            PatchFloorSpots(fresh, *ref->building, interior_->replan, floor);
+        }
         plan = &fresh;
     }
     const RoomPlan none;

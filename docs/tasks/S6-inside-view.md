@@ -188,7 +188,7 @@ every saved store room's `unit` indexes the re-planned ground floor's
 units with `IsShop(unit.kind)` - the alignment S6c's robots stand on.
 **Check:** build, ctest; the user looks in the game.
 
-### - [ ] S6c. Robots at the furniture (view-robots)
+### - [x] S6c. Robots at the furniture (view-robots)
 **Depends on:** S6b. **Save change:** no.
 **Open:** `app/CityRobots.cpp` (`AssignSpots`), `app/Interior.hpp`
 (`Spot`, `RoomPlan`), `app/LabInterior.hpp`, `app/BuildingKit.hpp`
