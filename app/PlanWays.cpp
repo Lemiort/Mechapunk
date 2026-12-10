@@ -366,8 +366,12 @@ std::vector<NavPoint> WayOut(const KitParams& params, const LabInterior& interio
     }
     const glm::vec3 door = stops.back().position;
     const auto chain = PathBetween(spaces, door, core);
-    if (chain.empty()) {
-        add({std::clamp(door.x, corrX0, corrX1), 0.0F, corrZ}, floor);
+    if (chain.size() <= 1) {
+        // No chain of spaces to follow, or the door opens straight onto the
+        // one space: the way steps into the space's middle - a point clamped
+        // onto its edge line would walk the wall's own line to the core's gap.
+        const LabRect& space = chain.empty() ? spaces.front() : chain.front();
+        add({std::clamp(door.x, space.x0, space.x1), 0.0F, (space.z0 + space.z1) * 0.5F}, floor);
     } else {
         add(ClampInto(chain[0], door), floor);
         for (std::size_t index = 0; index + 1 < chain.size(); ++index) {

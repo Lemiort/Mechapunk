@@ -76,6 +76,7 @@ add_executable(
     BuildingPlanTests.cpp
     InteriorCutTests.cpp
     FurnitureSpotsTests.cpp
+    PlanWaysTests.cpp
     LabInteriorTests.cpp
     LabWorkInteriorTests.cpp
     MassingTests.cpp

@@ -66,7 +66,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | site-style | 11k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `City.hpp`, `SiteStyleTests.cpp` |
 | view-robots | 22k | `CityView.hpp`, `CityViewInternal.hpp`, `CityRobots.cpp`, `CityDrivers.cpp`, `Metro.hpp` |
 | furniture-spots | 17k | `FurnitureSpots.hpp`, `FurnitureSpots.cpp`, `Interior.hpp`, `InteriorCut.hpp`, `BuildingKit.hpp`, `LabPlan.hpp`, `Props.hpp`, `City.hpp`, `FurnitureSpotsTests.cpp` |
-| plan-ways | 8k | `PlanWays.hpp`, `PlanWays.cpp`, `Interior.hpp`, `LabPlan.hpp`, `KitPlan.hpp` |
+| plan-ways | 16k | `PlanWays.hpp`, `PlanWays.cpp`, `Interior.hpp`, `LabPlan.hpp`, `KitPlan.hpp`, `PlanWaysTests.cpp` |
 | view-metro | 23k | `CityView.hpp`, `CityViewInternal.hpp`, `CityMetroInternal.hpp`, `CityMetro.cpp`, `CityDepots.cpp`, `Metro.hpp` |
 | view-routes | 16k | `CityView.hpp`, `CityViewInternal.hpp`, `CityMetroInternal.hpp`, `CityRoutes.cpp`, `Route.hpp`, `Interior.hpp` |
 | route-walks | 21k | `RouteWalks.hpp`, `CityViewInternal.hpp`, `CityMetroInternal.hpp`, `Interior.hpp`, `Route.hpp`, `RouteWalksTests.cpp` |
