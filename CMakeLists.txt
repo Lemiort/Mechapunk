@@ -58,6 +58,7 @@ add_executable(mechapunk
     app/CityView.cpp
     app/CityDrivers.cpp
     app/CityInteriors.cpp
+    app/CityInteriorsLights.cpp
     app/CityLights.cpp
     app/CitySky.cpp
     app/CityMassing.cpp

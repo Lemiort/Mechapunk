@@ -36,6 +36,9 @@ namespace {
 
 constexpr float kRobotSpread = 3.0F * kS;
 
+// Game minutes a robot takes to walk between its sofa and its bed.
+constexpr double kHomeWalkMinutes = 0.5;
+
 }  // namespace
 
 const CityView::RoomWays* CityView::WaysOf(sim::EntityId room) {
@@ -223,6 +226,112 @@ void CityView::AssignSpots(const WorldFrame& frame, const FloorPlan& plan) {
         }
     }
     assignedSpots_ = std::move(next);
+}
+
+void CityView::SubmitFloorRobots(RenderQueue& queue, const WorldFrame& frame,
+                                 double renderTick, const Selection& selection,
+                                 const BuildingShape& shape, std::uint32_t current,
+                                 const FloorPlan& plan) {
+    // Robots inside, in id order per room.
+    std::map<std::uint64_t, std::vector<sim::EntityId>> occupants;
+    for (const RobotFrame& robot : frame.robots) {
+        // Drivers out on the line are not in their crew room.
+        if (robot.activity != sim::RobotActivity::Walking && !DriverAway(robot, renderTick)) {
+            occupants[robot.location.value].push_back(robot.id);
+        }
+    }
+    const double minute = std::fmod(renderTick, static_cast<double>(sim::kMinutesPerDay));
+    const float yawOffset = shape.turned ? 180.0F : 0.0F;
+    for (const RoomPlan& room : plan.rooms) {
+        const auto inside = occupants.find(room.room.value);
+        if (inside == occupants.end() || room.spots.empty()) {
+            continue;
+        }
+        // At bedtime robots at home walk from the sofa to the bed, and back
+        // when they get up.
+        const auto homeWalk = [&](sim::EntityId robot) -> std::optional<std::pair<vec3, vec3>> {
+            const auto found = residentIndex_.find(robot.value);
+            const std::size_t bed = 2 * (found != residentIndex_.end() ? found->second : 0);
+            if (!room.home || room.spots.size() < bed + 2) {
+                return std::nullopt;
+            }
+            double since = minute - kBedtime;
+            std::size_t from = bed + 1;
+            std::size_t to = bed;
+            if (since < 0.0 || since >= kHomeWalkMinutes) {
+                since = minute - kWakeUp;
+                std::swap(from, to);
+            }
+            if (since < 0.0 || since >= kHomeWalkMinutes) {
+                return std::nullopt;
+            }
+            // Back out of one spot the way the robot came in, and into the
+            // other the same way.
+            const Spot& first = room.spots[from];
+            const Spot& second = room.spots[to];
+            std::vector<vec3> points{first.position};
+            points.insert(points.end(), first.approach.rbegin(), first.approach.rend());
+            points.insert(points.end(), second.approach.begin(), second.approach.end());
+            points.push_back(second.position);
+            float length = 0.0F;
+            for (std::size_t index = 1; index < points.size(); ++index) {
+                length += glm::distance(points[index - 1], points[index]);
+            }
+            float remaining = static_cast<float>(since / kHomeWalkMinutes) * length;
+            for (std::size_t index = 1; index < points.size(); ++index) {
+                const float step = glm::distance(points[index - 1], points[index]);
+                if (remaining <= step && step > 0.0F) {
+                    const vec3 a = ToWorld(shape, current, points[index - 1]);
+                    const vec3 b = ToWorld(shape, current, points[index]);
+                    return std::pair{glm::mix(a, b, remaining / step), glm::normalize(b - a)};
+                }
+                remaining -= step;
+            }
+            return std::nullopt;
+        };
+        for (std::size_t index = 0; index < inside->second.size(); ++index) {
+            const sim::EntityId robot = inside->second[index];
+            const RobotFrame* robotFrame = SimulationHost::FindRobot(frame, robot);
+            if (const auto walking = homeWalk(robot)) {
+                const bool selected = robot == selection.robot;
+                const auto [origin, direction] = *walking;
+                const float phase =
+                    static_cast<float>(renderTick * 75.0 / 0.75) * std::numbers::pi_v<float>;
+                SubmitModel(queue,
+                            RobotFigure(Pose::Walking, phase,
+                                        selected ? kSelected : Accent(robot, robotFrame ? robotFrame->gangColor : 0),
+                                        robotFrame ? FigureBodyOf(*robotFrame, frame.settings.body) : FigureBody{}),
+                            origin, glm::degrees(std::atan2(direction.x, direction.z)),
+                            0.0F, vec3(1.0F), kS);
+                robotMarkers_.push_back({.id = robot,
+                                         .position = origin + vec3{0.0F, 0.9F * kS, 0.0F},
+                                         .radius = 0.6F * kS});
+                continue;
+            }
+            const bool working = robotFrame != nullptr && robotFrame->workspace == room.room;
+            const Spot& spot = room.spots.at(SpotFor(robot, room.room, room.home,
+                                                     room.spots.size(), renderTick,
+                                                     room.staffSpots, working));
+            const bool selected = robot == selection.robot;
+            const bool lying = spot.pose == Pose::Lying;
+            const vec3 origin = ToWorld(shape, current, spot.position);
+            SubmitModel(queue,
+                        RobotFigure(lying ? Pose::Standing : spot.pose, 0.0F,
+                                    selected ? kSelected : Accent(robot, robotFrame ? robotFrame->gangColor : 0),
+                                    robotFrame ? FigureBodyOf(*robotFrame, frame.settings.body) : FigureBody{}),
+                        origin, spot.yawDegrees + yawOffset, lying ? -90.0F : 0.0F,
+                        vec3(1.0F), kS);
+            if (spot.item) {
+                SubmitModel(queue, Prop(spot.item->kind),
+                            ToWorld(shape, current, spot.item->position),
+                            spot.item->yawDegrees + yawOffset, 0.0F, spot.item->tint, kS);
+            }
+            robotMarkers_.push_back(
+                {.id = robot,
+                 .position = origin + vec3{0.0F, (lying ? 0.2F : 0.9F) * kS, 0.0F},
+                 .radius = 0.6F * kS});
+        }
+    }
 }
 
 std::optional<vec3> CityView::DrawnRobotPosition(sim::EntityId robot) const {

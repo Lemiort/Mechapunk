@@ -3,20 +3,11 @@
 // tiles and the robots inside.
 
 #include "CityView.hpp"
-#include "Plates.hpp"
 #include <algorithm>
-#include <array>
-#include <cmath>
 #include <cstddef>
 #include <cstdint>
-#include <limits>
 #include <map>
-#include <numbers>
-#include <optional>
-#include <set>
 #include <span>
-#include <tuple>
-#include <unordered_set>
 #include <utility>
 #include <vector>
 #include <glm/common.hpp>
@@ -24,13 +15,12 @@
 #include <glm/geometric.hpp>
 #include <glm/trigonometric.hpp>
 #include "mechapunk/sim/Elevators.hpp"
-#include "mechapunk/sim/GameTime.hpp"
-#include "mechapunk/sim/Random.hpp"
-#include "mechapunk/sim/Venues.hpp"
 
 #include "CityViewInternal.hpp"
 #include "FurnitureSpots.hpp"
 #include "PlanWays.hpp"
+#include "mechapunk/sim/architect/BuildingPlan.hpp"
+#include "mechapunk/sim/architect/LabPlan.hpp"
 
 namespace mechapunk {
 namespace {
@@ -39,14 +29,59 @@ constexpr float kGlassOpacity = 0.3F;
 
 constexpr float kHighlightOpacity = 0.3F;
 
-// Game minutes a robot takes to walk between its sofa and its bed.
-constexpr double kHomeWalkMinutes = 0.5;
-
 constexpr vec3 kToLetBoard{0.55F, 0.55F, 0.5F};
 
-constexpr vec3 kWarmLamp{1.0F, 0.82F, 0.6F};
+// The lot's half-extents the plan's raw metres are shifted by, the way
+// `GenerateBuilding` centres its interior (InteriorCut.cpp's LotShift,
+// re-implemented here so the module stays self-contained).
+glm::vec3 LotShift(const KitParams& params) {
+    return {static_cast<float>(params.lotWidth) * 0.5F, 0.0F,
+            static_cast<float>(params.lotDepth) * 0.5F};
+}
 
-constexpr vec3 kCoolLamp{0.85F, 0.92F, 1.0F};
+// The rects of the lift shafts on `floor`, in the plan's raw lot metres,
+// from the read's core the way `LiftDoors` places its doors (PlanWays.cpp):
+// the shafts stand at the core's east end, and a stair's landing and run
+// keep the first shaft's west wall off them. Nothing where the floor holds
+// no plan or no shaft fits.
+std::vector<LabRect> ComputeShaftRects(const InteriorRead& read, std::uint32_t floor) {
+    std::vector<LabRect> shaftRects;
+    const LabFloorPlan* found = nullptr;
+    for (const LabFloorPlan& candidate : read.interior.floors) {
+        if (candidate.floor == floor) {
+            found = &candidate;
+        }
+    }
+    if (found == nullptr) {
+        return shaftRects;
+    }
+    const LabFloorPlan& planFloor = *found;
+    const Stair stair = StairOf(read.params, read.interior);
+    constexpr float kShaft = 2.2F;
+    constexpr float kLanding = 1.2F;
+
+    const float xs = planFloor.core.x0 + 0.2F;
+    const float run = stair.x0 + stair.run - xs;
+    for (std::uint32_t lift = 0; lift < read.interior.lifts; ++lift) {
+        const float x1 = planFloor.core.x1 - 0.2F - (static_cast<float>(lift) * (kShaft + 0.2F));
+        const float x0 = x1 - kShaft;
+        if (x0 < xs + run + kLanding + 0.2F) {
+            break;
+        }
+        const float z0 = planFloor.core.z0 + 0.1F;
+        const float z1 = std::min(planFloor.core.z1 - 0.6F, z0 + kShaft);
+        LabRect shaft;
+        if (stair.flipped) {
+            const float sum = planFloor.core.z0 + planFloor.core.z1;
+            shaft = {x0, x1, sum - z1, sum - z0};
+        } else {
+            shaft = {x0, x1, z0, z1};
+        }
+        shaftRects.push_back(shaft);
+    }
+
+    return shaftRects;
+}
 
 }  // namespace
 
@@ -158,7 +193,6 @@ void CityView::SubmitInterior(RenderQueue& queue, const WorldFrame& frame,
     const std::uint32_t current = std::min(selection.floor, shape.floors - 1);
     const float halfWidth = kFootprintWidthMeters * 0.5F;
     const float halfDepth = kFootprintDepthMeters * 0.5F;
-    const float yawOffset = shape.turned ? 180.0F : 0.0F;
 
     // The cutaway (task R, step R4): the building's own walls up to the open
     // floor, nothing above it, and the open floor standing on a slab the
@@ -170,34 +204,36 @@ void CityView::SubmitInterior(RenderQueue& queue, const WorldFrame& frame,
         return std::make_pair(glm::min(a, b), glm::max(a, b));
     };
     if (building != nullptr) {
-        const std::shared_ptr<const Material> walls =
-            building->kind == sim::BuildingKind::Habitat ? assets_.habitat : assets_.workplace;
-        for (const MassBox& box : MassingOf(*building)) {
-            if (box.firstFloor >= current) {
-                continue;
+        // Kit massing: below the open floor whole, the open floor cut, nothing above.
+        const std::span<const KitPiece> massing = interior_ && interior_->building == building->id.value
+                                                      ? std::span<const KitPiece>{interior_->massing}
+                                                      : std::span<const KitPiece>{};
+        if (!massing.empty()) {
+            const KitParams& params = interior_->replan.reads.at(interior_->replan.floorRead.at(current)).params;
+            std::vector<KitPiece> shown;
+            for (const KitPiece& piece : massing) {
+                if (piece.floor <= current) shown.push_back(piece);
             }
-            const float first = static_cast<float>(box.firstFloor) * kFloorHeight;
-            const float end = static_cast<float>(std::min(box.endFloor, current)) * kFloorHeight;
-            const float x = (box.x0 + box.x1) * 0.5F;
-            const float z = (box.z0 + box.z1) * 0.5F;
-            const vec3 middle = shape.turned ? vec3{-x, 0.0F, -z} : vec3{x, 0.0F, z};
-            queue.SubmitOpaqueMesh(
-                *assets_.cube,
-                Transform{.position = shape.center + (middle * kS) + vec3{0.0F, first, 0.0F},
-                          .rotationDegrees = vec3(0.0F),
-                          .scale = {(box.x1 - box.x0) * kS, end - first,
-                                    (box.z1 - box.z0) * kS}},
-                walls);
-        }
-        for (const PlateRect& rect : RectsOf(PlateOf(*building, current),
-                                             CoreOf(building->style))) {
-            const auto [minimum, maximum] =
-                worldBox({rect.x0, -kSlabMeters, rect.z0}, {rect.x1, 0.0F, rect.z1});
-            SubmitBox(queue, minimum, maximum, kConcrete, false);
+            const std::vector<KitDraw> draws = LookOf(CutPieces(shown, current, params, kitMeshBounds_),
+                                                      building->id.value, kitMeshBounds_);
+            const float turn = shape.turned ? 180.0F : 0.0F;
+            for (const KitDraw& draw : draws) {
+                const auto ornament = static_cast<std::size_t>(draw.ornament);
+                const Mesh* mesh = draw.ornament == Ornament::None ? assets_.cube.get()
+                                                                    : draw.accent ? kitAccents_.at(ornament).get()
+                                                                                  : kitMeshes_.at(ornament).get();
+                const vec3 at = draw.transform.position;
+                const vec3 placed = shape.turned ? vec3{-at.x, at.y, -at.z} : at;
+                const std::shared_ptr<const Material> material = draw.glow == vec3(0.0F)
+                                                                      ? assets_.palette->Get(draw.color)
+                                                                      : assets_.palette->GetGlowing(draw.color, draw.glow);
+                queue.SubmitOpaqueMesh(*mesh, Transform{.position = shape.center + (placed * kS),
+                                                        .rotationDegrees = draw.transform.rotationDegrees + vec3{0.0F, turn, 0.0F},
+                                                        .scale = draw.transform.scale * kS}, material);
+            }
         }
     } else {
-        const auto [minimum, maximum] =
-            worldBox({-halfWidth, -kSlabMeters, -halfDepth}, {halfWidth, 0.0F, halfDepth});
+        const auto [minimum, maximum] = worldBox({-halfWidth, -kSlabMeters, -halfDepth}, {halfWidth, 0.0F, halfDepth});
         SubmitBox(queue, minimum, maximum, kConcrete, false);
     }
 
@@ -224,6 +260,8 @@ void CityView::SubmitInterior(RenderQueue& queue, const WorldFrame& frame,
                                      .demandCount = building->floorDemand.size(),
                                      .replan = ReplanInterior(*building, projects),
                                      .floor = current};
+            // The building's massing from the kit, with interiors off.
+            interior_->massing = GenerateBuilding(PlanParamsOf(*building));
             replanned = true;
         }
         if (replanned) {
@@ -304,78 +342,49 @@ void CityView::SubmitInterior(RenderQueue& queue, const WorldFrame& frame,
             queue.SubmitOpaqueBatch(batch);
         }
     }
-    // The elevator cars in their glass shafts, each where its sweep has it at
-    // this minute (the simulation's own formula, so a robot riding one stands
-    // in the car it is drawn in).
-    // The car stands at its door's middle from the plan's shafts of the open
-    // building's plan read (task S6, step S6d), a car clamping to them; the
-    // old plate doors stand by where no read gives a door, until S6e deletes
-    // them.
+    // Lift cars in shaft-based boxes from the re-planned floor's core.
     std::vector<float> doorMiddles;
+    std::vector<LabRect> shaftRects;
+    glm::vec3 shift{0.0F, 0.0F, 0.0F};
     if (building != nullptr && interior_ && interior_->building == building->id.value &&
         current < interior_->replan.floorRead.size()) {
-        const InteriorRead& read =
-            interior_->replan.reads.at(interior_->replan.floorRead.at(current));
+        const InteriorRead& read = interior_->replan.reads.at(interior_->replan.floorRead.at(current));
+        shift = LotShift(read.params);
+        shaftRects = ComputeShaftRects(read, current);
         for (const NavPoint& door : LiftDoors(read.params, read.interior, current)) {
-            doorMiddles.push_back(door.position.x);
+            // The doors stand in the plan's raw lot metres; the lot's
+            // half-extents come off them the way `UnitRectOf` takes its rects
+            // off, so the car's x matches the space `worldBox` reads.
+            doorMiddles.push_back(door.position.x - shift.x);
         }
     }
     for (std::uint32_t car = 0; car < plan.elevatorCars; ++car) {
-        const double floor =
-            sim::CarFloorAt(shape.floors, car, renderTick, sim::ElevatorRules{});
-        const float lift = static_cast<float>(floor - static_cast<double>(current)) *
-                           kFloorHeightMeters;
-        if (lift < -kFloorHeightMeters || lift > kFloorHeightMeters) {
-            continue;
-        }
-        const float middle =
-            doorMiddles.empty()
-                ? ElevatorDoor(plan.elevatorCars, car, current,
-                               building != nullptr ? CoreOf(building->style) : CorePlace::West)
-                      .position.x
-                : doorMiddles.at(
-                      std::min(car, static_cast<std::uint32_t>(doorMiddles.size()) - 1U));
+        const double floor = sim::CarFloorAt(shape.floors, car, renderTick, sim::ElevatorRules{});
+        const float lift = static_cast<float>(floor - static_cast<double>(current)) * kFloorHeightMeters;
+        if (lift < -kFloorHeightMeters || lift > kFloorHeightMeters) continue;
+        // The car's x at its door - the plan's doors shifted, or the old
+        // plate door, both lot-centred now - half the car's width each side.
+        const float middle = doorMiddles.empty()
+                                 ? ElevatorDoor(plan.elevatorCars, car, current,
+                                                building != nullptr ? CoreOf(building->style) : CorePlace::West)
+                                       .position.x
+                                 : doorMiddles.at(std::min(car, static_cast<std::uint32_t>(doorMiddles.size()) - 1U));
         const float half = plan.elevatorCars == 1 ? 0.9F : 0.7F;
-        const auto [minimum, maximum] =
-            worldBox({middle - half, lift, -4.9F}, {middle + half, lift + 2.4F, -2.3F});
-        SubmitBox(queue, minimum, maximum, vec3{0.55F, 0.58F, 0.62F}, false);
-    }
-    // Robots inside, in id order per room.
-    std::map<std::uint64_t, std::vector<sim::EntityId>> occupants;
-    for (const RobotFrame& robot : frame.robots) {
-        // Drivers out on the line are not in their crew room.
-        if (robot.activity != sim::RobotActivity::Walking && !DriverAway(robot, renderTick)) {
-            occupants[robot.location.value].push_back(robot.id);
+        if (!shaftRects.empty()) {
+            // The car stands at its door's x, inside the shaft's z, the
+            // shifted shaft rect placing it on the open floor.
+            const LabRect& shaft = shaftRects.at(std::min(car, static_cast<std::uint32_t>(shaftRects.size()) - 1U));
+            const auto [minimum, maximum] = worldBox({middle - half, lift, shaft.z0 - shift.z},
+                                                     {middle + half, lift + 2.4F, shaft.z1 - shift.z});
+            SubmitBox(queue, minimum, maximum, vec3{0.55F, 0.58F, 0.62F}, false);
+        } else {
+            // A floor with no read keeps the old fixed box.
+            const auto [minimum, maximum] = worldBox({middle - half, lift, -4.9F}, {middle + half, lift + 2.4F, -2.3F});
+            SubmitBox(queue, minimum, maximum, vec3{0.55F, 0.58F, 0.62F}, false);
         }
     }
-    const double minute = std::fmod(renderTick, static_cast<double>(sim::kMinutesPerDay));
-    const bool night = minute >= kBedtime || minute < kWakeUp;
-
-    // Lamps are on where they would be: in corridors always, at home while
-    // someone is up, in venues while open or busy, at work while working.
-    for (const Lamp& lamp : plan.lamps) {
-        if (litLamps_.size() >= kLampPool) {
-            break;
-        }
-        bool on = true;
-        vec3 color = kWarmLamp;
-        if (const auto room = rooms_.Find(lamp.room)) {
-            const bool occupied = occupants.contains(lamp.room.value);
-            if (const sim::VenueRules* rules = sim::FindVenueRules(room->room->kind)) {
-                on = occupied ||
-                     sim::IsOpen(*rules, static_cast<std::uint32_t>(minute));
-            } else if (room->room->kind == sim::RoomKind::Apartment) {
-                on = occupied && !night;
-            } else {
-                on = occupied;
-                color = kCoolLamp;
-            }
-        }
-        if (on) {
-            litLamps_.push_back(
-                {.position = ToWorld(shape, current, lamp.position), .color = color});
-        }
-    }
+    // Lamps over the floor's units and corridor (CityInteriorsLights.cpp).
+    SubmitInteriorLamps(frame, renderTick, shape, current, building);
     for (const RoomPlan& room : plan.rooms) {
         // The tile a room is picked by (task S6, step S6b): the rectangle of
         // the unit the room stands in on the re-planned floor - the homes and
@@ -409,95 +418,9 @@ void CityView::SubmitInterior(RenderQueue& queue, const WorldFrame& frame,
                                         assets_.palette->Get(kSelected),
                                         kHighlightOpacity);
         }
-        const auto inside = occupants.find(room.room.value);
-        if (inside == occupants.end() || room.spots.empty()) {
-            continue;
-        }
-        // At bedtime robots at home walk from the sofa to the bed, and back
-        // when they get up.
-        const auto homeWalk = [&](sim::EntityId robot) -> std::optional<std::pair<vec3, vec3>> {
-            const auto found = residentIndex_.find(robot.value);
-            const std::size_t bed = 2 * (found != residentIndex_.end() ? found->second : 0);
-            if (!room.home || room.spots.size() < bed + 2) {
-                return std::nullopt;
-            }
-            double since = minute - kBedtime;
-            std::size_t from = bed + 1;
-            std::size_t to = bed;
-            if (since < 0.0 || since >= kHomeWalkMinutes) {
-                since = minute - kWakeUp;
-                std::swap(from, to);
-            }
-            if (since < 0.0 || since >= kHomeWalkMinutes) {
-                return std::nullopt;
-            }
-            // Back out of one spot the way the robot came in, and into the
-            // other the same way.
-            const Spot& first = room.spots[from];
-            const Spot& second = room.spots[to];
-            std::vector<vec3> points{first.position};
-            points.insert(points.end(), first.approach.rbegin(), first.approach.rend());
-            points.insert(points.end(), second.approach.begin(), second.approach.end());
-            points.push_back(second.position);
-            float length = 0.0F;
-            for (std::size_t index = 1; index < points.size(); ++index) {
-                length += glm::distance(points[index - 1], points[index]);
-            }
-            float remaining = static_cast<float>(since / kHomeWalkMinutes) * length;
-            for (std::size_t index = 1; index < points.size(); ++index) {
-                const float step = glm::distance(points[index - 1], points[index]);
-                if (remaining <= step && step > 0.0F) {
-                    const vec3 a = ToWorld(shape, current, points[index - 1]);
-                    const vec3 b = ToWorld(shape, current, points[index]);
-                    return std::pair{glm::mix(a, b, remaining / step), glm::normalize(b - a)};
-                }
-                remaining -= step;
-            }
-            return std::nullopt;
-        };
-        for (std::size_t index = 0; index < inside->second.size(); ++index) {
-            const sim::EntityId robot = inside->second[index];
-            const RobotFrame* robotFrame = SimulationHost::FindRobot(frame, robot);
-            if (const auto walking = homeWalk(robot)) {
-                const bool selected = robot == selection.robot;
-                const auto [origin, direction] = *walking;
-                const float phase =
-                    static_cast<float>(renderTick * 75.0 / 0.75) * std::numbers::pi_v<float>;
-                SubmitModel(queue,
-                            RobotFigure(Pose::Walking, phase,
-                                        selected ? kSelected : Accent(robot, robotFrame ? robotFrame->gangColor : 0),
-                                        robotFrame ? FigureBodyOf(*robotFrame, frame.settings.body) : FigureBody{}),
-                            origin, glm::degrees(std::atan2(direction.x, direction.z)),
-                            0.0F, vec3(1.0F), kS);
-                robotMarkers_.push_back({.id = robot,
-                                         .position = origin + vec3{0.0F, 0.9F * kS, 0.0F},
-                                         .radius = 0.6F * kS});
-                continue;
-            }
-            const bool working = robotFrame != nullptr && robotFrame->workspace == room.room;
-            const Spot& spot = room.spots.at(SpotFor(robot, room.room, room.home,
-                                                     room.spots.size(), renderTick,
-                                                     room.staffSpots, working));
-            const bool selected = robot == selection.robot;
-            const bool lying = spot.pose == Pose::Lying;
-            const vec3 origin = ToWorld(shape, current, spot.position);
-            SubmitModel(queue,
-                        RobotFigure(lying ? Pose::Standing : spot.pose, 0.0F,
-                                    selected ? kSelected : Accent(robot, robotFrame ? robotFrame->gangColor : 0),
-                                    robotFrame ? FigureBodyOf(*robotFrame, frame.settings.body) : FigureBody{}),
-                        origin, spot.yawDegrees + yawOffset, lying ? -90.0F : 0.0F,
-                        vec3(1.0F), kS);
-            if (spot.item) {
-                SubmitModel(queue, Prop(spot.item->kind),
-                            ToWorld(shape, current, spot.item->position),
-                            spot.item->yawDegrees + yawOffset, 0.0F, spot.item->tint, kS);
-            }
-            robotMarkers_.push_back(
-                {.id = robot,
-                 .position = origin + vec3{0.0F, (lying ? 0.2F : 0.9F) * kS, 0.0F},
-                 .radius = 0.6F * kS});
-        }
     }
+    // Robots inside, in id order per room (CityRobots.cpp).
+    SubmitFloorRobots(queue, frame, renderTick, selection, shape, current, plan);
 }
 
 }  // namespace mechapunk

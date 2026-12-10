@@ -287,7 +287,7 @@ home's way reaches the pavement, each step under 2 m long and none
 crossing a wall.
 **Check:** build, ctest; the user follows a robot home.
 
-### - [ ] S6e. The cutaway on the kit's massing, the lamps and the lift cars (view-massing, view-interiors)
+### - [x] S6e. The cutaway on the kit's massing, the lamps and the lift cars (view-interiors, view-robots, view-lights)
 **Depends on:** S6d. **Save change:** no.
 **Open:** `app/CityInteriors.cpp` (`SubmitInterior` — the cutaway's
 massing walls and slab, its lamps, its elevator-car loop),

@@ -114,7 +114,7 @@ MODULES = {
     "view-core": ["app/CityView.hpp", "app/CityViewInternal.hpp", "app/CityView.cpp",
                   "app/CityStatic.cpp"],
     "view-lights": ["app/CityView.hpp", "app/CityViewInternal.hpp", "app/CityLights.cpp",
-                    "app/CitySky.cpp"],
+                    "app/CitySky.cpp", "app/CityInteriorsLights.cpp"],
     "view-massing": ["app/CityView.hpp", "app/CityViewInternal.hpp", "app/Massing.hpp",
                      "app/Plates.hpp", "app/Massing.cpp", "app/CityMassing.cpp",
                      I + "architect/BuildingPlan.hpp", "app/KitLook.hpp", "tests/MassingTests.cpp"],

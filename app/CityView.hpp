@@ -501,6 +501,18 @@ private:
                    glm::vec3 color, bool glass);
     void SubmitInterior(RenderQueue& queue, const WorldFrame& frame,
                         double renderTick, const Selection& selection);
+    // Robots on the open floor, in id order per room: their spots and their
+    // walk between sofa and bed at bedtime (CityRobots.cpp).
+    void SubmitFloorRobots(RenderQueue& queue, const WorldFrame& frame,
+                           double renderTick, const Selection& selection,
+                           const BuildingShape& shape, std::uint32_t floor,
+                           const FloorPlan& plan);
+    // The open floor's lamps: a grid over each unit's rect and along its
+    // corridor, lit as the venue, apartment or work rules allow
+    // (CityInteriorsLights.cpp).
+    void SubmitInteriorLamps(const WorldFrame& frame, double renderTick,
+                             const BuildingShape& shape, std::uint32_t floor,
+                             const sim::Building* building);
     // The outside of a finished building from the building kit (task S,
     // step S2; CityMassing.cpp): every piece of the building's plan params
     // (BuildingPlan.hpp) as a box or an ornament's mesh, turned with its
@@ -557,6 +569,7 @@ private:
         InteriorReplan replan;
         std::uint32_t floor{};
         std::vector<MeshBatch> batches;
+        std::vector<KitPiece> massing;
     };
     std::optional<OpenInterior> interior_;
     // The kit's pieces of each building, until BuildStaticBatches batches them.
