@@ -66,6 +66,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | site-style | 11k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `City.hpp`, `SiteStyleTests.cpp` |
 | view-robots | 22k | `CityView.hpp`, `CityViewInternal.hpp`, `CityRobots.cpp`, `CityDrivers.cpp`, `Metro.hpp` |
 | furniture-spots | 17k | `FurnitureSpots.hpp`, `FurnitureSpots.cpp`, `Interior.hpp`, `InteriorCut.hpp`, `BuildingKit.hpp`, `LabPlan.hpp`, `Props.hpp`, `City.hpp`, `FurnitureSpotsTests.cpp` |
+| plan-ways | 8k | `PlanWays.hpp`, `PlanWays.cpp`, `Interior.hpp`, `LabPlan.hpp`, `KitPlan.hpp` |
 | view-metro | 23k | `CityView.hpp`, `CityViewInternal.hpp`, `CityMetroInternal.hpp`, `CityMetro.cpp`, `CityDepots.cpp`, `Metro.hpp` |
 | view-routes | 16k | `CityView.hpp`, `CityViewInternal.hpp`, `CityMetroInternal.hpp`, `CityRoutes.cpp`, `Route.hpp`, `Interior.hpp` |
 | route-walks | 21k | `RouteWalks.hpp`, `CityViewInternal.hpp`, `CityMetroInternal.hpp`, `Interior.hpp`, `Route.hpp`, `RouteWalksTests.cpp` |
@@ -283,6 +284,7 @@ anonymous namespace. `docs/MODULES.md` says which files to open for a task.
 | What the city looks like from outside; lights | view-core | `CityStatic.cpp`, `CityLights.cpp` |
 | Where a robot is drawn; drivers | view-robots | `CityRobots.cpp`, `CityDrivers.cpp` |
 | A room's spots on its unit's furniture (task S6c) | furniture-spots | `FurnitureSpots.cpp` |
+| The plan's stair points and lift doors (task S6d) | plan-ways | `PlanWays.cpp` |
 | Metro lines, stations, depots, trains | view-metro | `CityMetro.cpp`, `CityDepots.cpp` |
 | How the track and the trains on it are drawn | view-tracks | `CityTracks.cpp` |
 | The points of a robot's route: platforms, stairs, a car's places and doors | route-walks | `RouteWalks.hpp` |
