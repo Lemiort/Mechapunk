@@ -185,7 +185,8 @@ file's steps name what they depend on):
   and stores from the plan, S5c workspaces from the plan.
 - `docs/tasks/S6-inside-view.md`: S6a the plan's cut demand is saved,
   S6b the cutaway draws the plan, S6c robots at the furniture, S6d ways,
-  S6e the old floor plans go.
+  S6e the cutaway on the kit's massing, the lamps and the lift cars,
+  S6f the old floor plans go.
 - `docs/tasks/S7-redevelopment.md`: S7a demolition, S7b moving out, S7c the
   owner's rule.
 - **S8. New venue styles in the game** (mall, mini-market, cinema, theater,
