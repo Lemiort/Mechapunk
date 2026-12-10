@@ -1,11 +1,13 @@
 #pragma once
 
 // The ways through a building's plan (task S6, step S6d): the points of a
-// floor's stair and of its lift doors, as pure geometry over the lab plan
-// the cutaway draws - lot-centred metres with y = 0 on the floor, the way
-// `Interior.cpp`'s old ways gave them for the plate layout.
+// floor's stair and of its lift doors, and the way out of a unit, as pure
+// geometry over the lab plan the cutaway draws - lot-centred metres with
+// y = 0 on the floor, the way `Interior.cpp`'s old ways gave them for the
+// plate layout.
 
 #include <cstdint>
+#include <optional>
 #include <vector>
 
 #include "Interior.hpp"
@@ -29,5 +31,18 @@ namespace mechapunk {
 // `std::min(step.car, cars - 1U)`.
 [[nodiscard]] std::vector<NavPoint> LiftDoors(const KitParams& params, const LabInterior& interior,
                                               std::uint32_t floor);
+
+// The way out of `unit` on `floor`: from `from` (unset, the unit's door -
+// its point `kDoorInside` into the unit from the middle of its `doorOnPlusZ`
+// wall, turned units and all) through the floor's openings to the core,
+// down the stair to the ground floor (LabInteriorWalls.cpp `LayOut` cuts
+// the openings the way follows), and out to the pavement: the last point
+// just outside the plan's `inside` at +z, the street face, `outside` true,
+// floor 0. Ground shops leave through their own street frontage; deck
+// access (a gallery) walks the deck to the core's door. Nothing when the
+// floor has no plan. Every leg is split so no step is 2 m or more long.
+[[nodiscard]] std::vector<NavPoint> WayOut(const KitParams& params, const LabInterior& interior,
+                                           std::uint32_t floor, const LabUnit& unit,
+                                           std::optional<glm::vec3> from);
 
 }  // namespace mechapunk
