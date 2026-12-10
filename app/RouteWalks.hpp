@@ -208,12 +208,14 @@ struct ElevatorWalk {
 // What one robot's trip needs, as plain data.
 struct RouteWalks {
     // The way out of the room the robot left, and out of the room it is going
-    // to: the `CityView::RoomWays` points built from `WayOut` and `ToWorld`,
-    // each beginning at the spot its robot takes in that room. A way runs
-    // from that spot out through the room's door and the floor's core, down
-    // one flight a floor at a time, to the pavement in front of the lobby -
-    // so its last point labelled with a floor is that floor's landing, and
-    // the ground floor's is the pavement.
+    // to: the `CityView::RoomWays` points built from `mechapunk::WayOut` over
+    // the building's plan read - the open interior's - and `ToWorld`, each
+    // beginning at the spot its robot takes in that room; a room without a
+    // plan unit keeps the old plate `WayOut` until S6e. A way runs from that
+    // spot out through the room's door and the floor's core, down one flight
+    // a floor at a time, to the pavement in front of the lobby - so its last
+    // point labelled with a floor is that floor's landing, and the ground
+    // floor's is the pavement.
     std::span<const WalkPoint> outWay;
     std::span<const WalkPoint> inWay;
     // For every Street step of the route, in the route's order of its Street

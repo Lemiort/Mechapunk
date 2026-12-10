@@ -30,6 +30,7 @@
 
 #include "CityViewInternal.hpp"
 #include "FurnitureSpots.hpp"
+#include "PlanWays.hpp"
 
 namespace mechapunk {
 namespace {
@@ -306,6 +307,19 @@ void CityView::SubmitInterior(RenderQueue& queue, const WorldFrame& frame,
     // The elevator cars in their glass shafts, each where its sweep has it at
     // this minute (the simulation's own formula, so a robot riding one stands
     // in the car it is drawn in).
+    // The car stands at its door's middle from the plan's shafts of the open
+    // building's plan read (task S6, step S6d), a car clamping to them; the
+    // old plate doors stand by where no read gives a door, until S6e deletes
+    // them.
+    std::vector<float> doorMiddles;
+    if (building != nullptr && interior_ && interior_->building == building->id.value &&
+        current < interior_->replan.floorRead.size()) {
+        const InteriorRead& read =
+            interior_->replan.reads.at(interior_->replan.floorRead.at(current));
+        for (const NavPoint& door : LiftDoors(read.params, read.interior, current)) {
+            doorMiddles.push_back(door.position.x);
+        }
+    }
     for (std::uint32_t car = 0; car < plan.elevatorCars; ++car) {
         const double floor =
             sim::CarFloorAt(shape.floors, car, renderTick, sim::ElevatorRules{});
@@ -315,9 +329,12 @@ void CityView::SubmitInterior(RenderQueue& queue, const WorldFrame& frame,
             continue;
         }
         const float middle =
-            ElevatorDoor(plan.elevatorCars, car, current,
-                         building != nullptr ? CoreOf(building->style) : CorePlace::West)
-                .position.x;
+            doorMiddles.empty()
+                ? ElevatorDoor(plan.elevatorCars, car, current,
+                               building != nullptr ? CoreOf(building->style) : CorePlace::West)
+                      .position.x
+                : doorMiddles.at(
+                      std::min(car, static_cast<std::uint32_t>(doorMiddles.size()) - 1U));
         const float half = plan.elevatorCars == 1 ? 0.9F : 0.7F;
         const auto [minimum, maximum] =
             worldBox({middle - half, lift, -4.9F}, {middle + half, lift + 2.4F, -2.3F});

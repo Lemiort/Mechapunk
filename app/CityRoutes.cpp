@@ -19,6 +19,7 @@
 #include "CityView.hpp"
 #include "RouteWalks.hpp"
 #include "Interior.hpp"
+#include "PlanWays.hpp"
 #include "mechapunk/sim/Elevators.hpp"
 #include "mechapunk/sim/Metro.hpp"
 #include "mechapunk/sim/Route.hpp"
@@ -77,9 +78,27 @@ std::optional<CityView::Placement> CityView::FollowRoute(const RobotFrame& robot
         const auto shape = shapes_.find(step.building.value);
         if (building != nullptr && shape != shapes_.end()) {
             const std::uint32_t cars = sim::CarsOf(building->floors, sim::ElevatorRules{});
+            // The door points come from the plan's shafts of the building's
+            // plan read the open interior holds, when it is the step's
+            // building's (task S6, step S6d), and a car clamps to them; the
+            // old plate doors stand by where no read gives a door, until S6e
+            // deletes them.
             const auto point = [&](std::uint32_t floor, float z) {
-                NavPoint front = ElevatorDoor(cars, std::min(step.car, cars - 1U), floor,
-                                              CoreOf(building->style));
+                const InteriorRead* read =
+                    interior_ && interior_->building == step.building.value &&
+                            floor < interior_->replan.floorRead.size()
+                        ? &interior_->replan.reads.at(interior_->replan.floorRead.at(floor))
+                        : nullptr;
+                const std::vector<NavPoint> doors =
+                    read != nullptr ? LiftDoors(read->params, read->interior, floor)
+                                    : std::vector<NavPoint>{};
+                NavPoint front =
+                    doors.empty()
+                        ? ElevatorDoor(cars, std::min(step.car, cars - 1U), floor,
+                                       CoreOf(building->style))
+                        : doors.at(
+                              std::min(step.car,
+                                       static_cast<std::uint32_t>(doors.size()) - 1U));
                 front.position.z = z;
                 return WalkPoint{.position = ToWorld(shape->second, floor, front.position),
                                  .spread = 0.0F,
