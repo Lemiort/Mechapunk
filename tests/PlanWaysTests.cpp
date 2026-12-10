@@ -8,6 +8,7 @@
 #include <gtest/gtest.h>
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
@@ -16,10 +17,14 @@
 #include <string>
 #include <vector>
 
+#include "FurnitureSpots.hpp"
+#include "Interior.hpp"
 #include "InteriorCut.hpp"
 #include "PlanWays.hpp"
 #include "mechapunk/sim/City.hpp"
 #include "mechapunk/sim/Random.hpp"
+#include "mechapunk/sim/architect/LabPlan.hpp"
+#include "mechapunk/sim/architect/PlanRooms.hpp"
 
 namespace sim = mechapunk::sim;
 
@@ -35,6 +40,86 @@ sim::City Generate(std::uint64_t seed, std::uint32_t residents) {
     sim::Pcg32 random = sim::Pcg32::FromSeed(seed);
     sim::EntityIdAllocator ids;
     return sim::GenerateCity({.residents = residents}, random, ids);
+}
+
+constexpr std::array kStyles{
+    sim::BuildingStyle::Slab,       sim::BuildingStyle::Setback,    sim::BuildingStyle::Terraced,
+    sim::BuildingStyle::Gallery,
+    sim::BuildingStyle::PointTower, sim::BuildingStyle::Skyscraper, sim::BuildingStyle::TwinTowers,
+    sim::BuildingStyle::Shed};
+
+constexpr std::array kStores{sim::RoomKind::Bar,         sim::RoomKind::Diner,
+                             sim::RoomKind::Shop,        sim::RoomKind::ChargingBay,
+                             sim::RoomKind::RepairShop,  sim::RoomKind::Arcade,
+                             sim::RoomKind::Clinic,      sim::RoomKind::BlackMarket,
+                             sim::RoomKind::VacantStore};
+
+constexpr std::array kTrades{"Smelting", "Assembly", "Service", "Kitchen", "Server", "Office"};
+
+// A building of `style` filled the way the simulation fills one, after
+// LayoutStyleTests.cpp's Filled: the rooms read off the architect's plan,
+// so the scan reaches every plate shape - a tower's link between its core
+// and its corridor above all - whatever the test cities happen to hold.
+sim::Building Filled(sim::BuildingStyle style, sim::BuildingKind kind, std::uint32_t floors,
+                     sim::ApartmentClass apartment) {
+    sim::Building building;
+    building.id = sim::EntityId{17};
+    building.kind = kind;
+    building.style = style;
+    building.floors = floors;
+    std::uint64_t next = 1000;
+    const auto add = [&](std::uint32_t floor, sim::RoomKind roomKind, std::string name,
+                         std::uint32_t capacity, sim::ApartmentClass apartment,
+                         std::uint32_t unit) {
+        building.rooms.push_back({.id = sim::EntityId{next++},
+                                  .name = std::move(name),
+                                  .kind = roomKind,
+                                  .floor = floor,
+                                  .capacity = capacity,
+                                  .apartmentClass = apartment,
+                                  .unit = unit});
+    };
+    const mechapunk::KitParams plan =
+        kind == sim::BuildingKind::Workplace ? mechapunk::WorkplacePlanParams(building)
+                                             : mechapunk::HabitatPlanParams(
+                                                   building, std::array<std::uint16_t, 4>{40, 30, 20, 10});
+    const mechapunk::LabInterior interior = mechapunk::PlanInterior(plan);
+    for (const mechapunk::LabFloorPlan& floorPlan : interior.floors) {
+        const std::uint32_t floor = floorPlan.floor;
+        if (floor >= floors) {
+            break;
+        }
+        if (kind == sim::BuildingKind::Workplace) {
+            const std::uint32_t frames = mechapunk::WorkspacesOnFloor(building, floor);
+            std::uint32_t index = 0;
+            for (const std::size_t zone : mechapunk::WorkspaceZonesOfFloor(floorPlan)) {
+                if (index == frames) {
+                    break;
+                }
+                const bool bar = floor == 0 && index == 1;
+                add(floor, bar ? sim::RoomKind::Bar : sim::RoomKind::Workspace,
+                    std::string(kTrades.at((floor + index) % kTrades.size())) + " floor", 6,
+                    sim::ApartmentClass::None, 0);
+                ++index;
+            }
+        } else if (floor == 0) {
+            std::uint32_t index = 0;
+            for (std::size_t unit = 0; unit < floorPlan.units.size(); ++unit) {
+                if (mechapunk::IsShop(floorPlan.units[unit].kind)) {
+                    add(floor, kStores.at(index % kStores.size()), "Store", 10,
+                        sim::ApartmentClass::None, static_cast<std::uint32_t>(unit));
+                    ++index;
+                }
+            }
+        } else {
+            for (const auto& [unit, apartment] : mechapunk::HomesOfFloor(
+                     building, floorPlan, floor)) {
+                add(floor, sim::RoomKind::Apartment, "Home", 2, apartment,
+                    static_cast<std::uint32_t>(unit));
+            }
+        }
+    }
+    return building;
 }
 
 // Whether the segment from a to b crosses the footprint of the box between
@@ -220,4 +305,169 @@ TEST(PlanWays, EveryWayOutReachesThePavement) {
         }
     }
     EXPECT_GT(ways, 500U);
+}
+
+// The way the view walks from a room's spots (CityRobots.cpp's WaysOf):
+// where the room stands in a plan unit, the way out from every one of its
+// spots runs over the plan's read - and the leg from the spot to its
+// unit's door passes the unit's own partitions only at their doors, the
+// way the door's own way does. A generated city's rooms, every spot of
+// every one, the city-generation pattern of FurnitureSpotsTests.cpp.
+TEST(PlanWays, EverySpotWayOutPassesWallsOnlyAtDoors) {
+    std::size_t ways = 0;
+    for (const sim::Building& building : Generate(11, 250).buildings) {
+        const mechapunk::InteriorReplan replan = mechapunk::ReplanInterior(building, {});
+        for (std::uint32_t floor = 0; floor < replan.floorRead.size(); ++floor) {
+            const mechapunk::InteriorRead& read =
+                replan.reads.at(replan.floorRead.at(floor));
+            const auto labFloor = std::ranges::find(read.interior.floors, floor,
+                                                    &mechapunk::LabFloorPlan::floor);
+            if (labFloor == read.interior.floors.end()) {
+                continue;  // No plan for this floor: nowhere to walk.
+            }
+            mechapunk::FloorPlan plan = mechapunk::PlanFloor(building, floor);
+            mechapunk::PatchFloorSpots(plan, building, replan, floor);
+            // The walls of every floor a way can walk on: a way's tail
+            // reaches the ground floor, and each leg is checked against the
+            // walls of the floor the leg itself stands on.
+            std::vector<std::vector<const mechapunk::KitPiece*>> wallsOf(building.floors);
+            for (std::uint32_t f = 0; f < building.floors; ++f) {
+                wallsOf[f] = ChestWallsOf(read, f);
+            }
+            for (const sim::Room& room : building.rooms) {
+                if (room.floor != floor || !mechapunk::HasPlanUnit(room.kind) ||
+                    room.unit >= labFloor->units.size()) {
+                    continue;
+                }
+                const mechapunk::RoomPlan* roomPlan = nullptr;
+                for (const mechapunk::RoomPlan& candidate : plan.rooms) {
+                    if (candidate.room == room.id) {
+                        roomPlan = &candidate;
+                    }
+                }
+                if (roomPlan == nullptr) {
+                    continue;
+                }
+                for (const mechapunk::Spot& spot : roomPlan->spots) {
+                    const std::vector<mechapunk::NavPoint> way = mechapunk::WayOut(
+                        read.params, read.interior, floor, labFloor->units.at(room.unit),
+                        spot.position);
+                    ++ways;
+                    ASSERT_GE(way.size(), 2U) << building.name << " " << room.name << " floor "
+                                              << floor << " unit " << room.unit;
+                    for (std::size_t index = 1; index < way.size(); ++index) {
+                        const mechapunk::NavPoint& a = way[index - 1];
+                        const mechapunk::NavPoint& b = way[index];
+                        const glm::vec3 delta = b.position - a.position;
+                        EXPECT_LT(std::sqrt((delta.x * delta.x) + (delta.z * delta.z)), kMaxStep)
+                            << building.name << " " << room.name << " floor " << floor << " unit "
+                            << room.unit << " leg " << index;
+                        if (a.floor != b.floor) {
+                            continue;  // On the stairs.
+                        }
+                        const mechapunk::KitPiece* hit = nullptr;
+                        for (const mechapunk::KitPiece* wall : wallsOf.at(a.floor)) {
+                            if (Crosses(a.position, b.position, wall->minimum, wall->maximum)) {
+                                hit = wall;
+                                break;
+                            }
+                        }
+                        EXPECT_EQ(hit, nullptr)
+                            << building.name << " " << room.name << " floor " << a.floor
+                            << " unit " << room.unit << " leg " << index << " ("
+                            << a.position.x << ", " << a.position.z << ") -> (" << b.position.x
+                            << ", " << b.position.z << ")"
+                            << (hit != nullptr
+                                    ? " wall (" + std::to_string(hit->minimum.x) + ", " +
+                                              std::to_string(hit->minimum.z) + ")-(" +
+                                              std::to_string(hit->maximum.x) + ", " +
+                                              std::to_string(hit->maximum.z) + ")"
+                                    : "");
+                    }
+                }
+            }
+        }
+    }
+    EXPECT_GT(ways, 100U);
+}
+
+// The way out from every unit's door of every upper floor of every style's
+// building - the rooms' doors, `Filled`'s homes and workplaces alike: a
+// corridor floor where a link stands between the core and the corridor
+// keeps to the openings, through the link's gap in the corridor wall over
+// the link's own x-range (LabInteriorWalls.cpp's corridor gaps and Links)
+// and the core's open side, and never turns back along the corridor's wall
+// line to the core's middle gap, which stands where no link opens. Floor 0
+// is out: the U-turn topology only stands on the corridor floors, and the
+// lobby unit there opens the front wall's middle gap instead (the dumps
+// show the room ways' floor-0 tails clean).
+TEST(PlanWays, CorridorWaysKeepToTheOpenings) {
+    std::size_t ways = 0;
+    for (const sim::BuildingStyle style : kStyles) {
+        for (const std::uint32_t floors : {2U, 5U}) {
+            for (const sim::BuildingKind kind :
+                 {sim::BuildingKind::Habitat, sim::BuildingKind::Workplace}) {
+                const sim::Building building = Filled(
+                    style, kind, floors,
+                    kind == sim::BuildingKind::Habitat ? sim::ApartmentClass::Studio
+                                                       : sim::ApartmentClass::None);
+                const std::string where =
+                    std::to_string(static_cast<int>(style)) + "/" +
+                    std::to_string(static_cast<int>(kind)) + "/" + std::to_string(floors);
+                const mechapunk::InteriorReplan replan = mechapunk::ReplanInterior(building, {});
+                for (std::uint32_t floor = 1;
+                     floor < building.floors && floor < replan.floorRead.size(); ++floor) {
+                    const mechapunk::InteriorRead& read =
+                        replan.reads.at(replan.floorRead.at(floor));
+                    const auto labFloor = std::ranges::find(read.interior.floors, floor,
+                                                            &mechapunk::LabFloorPlan::floor);
+                    if (labFloor == read.interior.floors.end()) {
+                        continue;
+                    }
+                    std::vector<std::vector<const mechapunk::KitPiece*>> wallsOf(building.floors);
+                    for (std::uint32_t f = 0; f < building.floors; ++f) {
+                        wallsOf[f] = ChestWallsOf(read, f);
+                    }
+                    for (std::size_t unit = 0; unit < labFloor->units.size(); ++unit) {
+                        const std::vector<mechapunk::NavPoint> way =
+                            mechapunk::WayOut(read.params, read.interior, floor,
+                                              labFloor->units.at(unit), std::nullopt);
+                        ++ways;
+                        ASSERT_GE(way.size(), 2U) << where << " floor " << floor << " unit "
+                                                  << unit;
+                        for (std::size_t index = 1; index < way.size(); ++index) {
+                            const mechapunk::NavPoint& a = way[index - 1];
+                            const mechapunk::NavPoint& b = way[index];
+                            const glm::vec3 delta = b.position - a.position;
+                            EXPECT_LT(std::sqrt((delta.x * delta.x) + (delta.z * delta.z)),
+                                      kMaxStep)
+                                << where << " floor " << a.floor << " unit " << unit << " leg "
+                                << index;
+                            if (a.floor != b.floor) {
+                                continue;  // On the stairs.
+                            }
+                            const mechapunk::KitPiece* hit = nullptr;
+                            for (const mechapunk::KitPiece* wall : wallsOf.at(a.floor)) {
+                                if (Crosses(a.position, b.position, wall->minimum, wall->maximum)) {
+                                    hit = wall;
+                                    break;
+                                }
+                            }
+                            EXPECT_EQ(hit, nullptr)
+                                << where << " floor " << a.floor << " unit " << unit << " leg "
+                                << index << " (" << a.position.x << ", " << a.position.z
+                                << ") -> (" << b.position.x << ", " << b.position.z << ")"
+                                << (hit != nullptr
+                                        ? " wall (" + std::to_string(hit->minimum.x) + ", " +
+                                                  std::to_string(hit->minimum.z) + ")-(" +
+                                                  std::to_string(hit->maximum.x) + ", " +
+                                                  std::to_string(hit->maximum.z) + ")"
+                                        : "");
+                        }
+                    }
+                }
+            }
+        }
+    }
+    EXPECT_GT(ways, 100U);
 }
