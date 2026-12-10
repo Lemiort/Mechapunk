@@ -89,36 +89,191 @@ at it, the v73 fixture goes, and the README's table row and prose follow
 (tests/fixtures/saves/README.md).
 
 ### - [ ] S7b. Moving out (careers, property)
-**Depends on:** S7a. **Save change:** yes, if a notice is saved.
-**Open:** `rg -n -i "evict" sim/src/CareersHomes.cpp sim/src/Property.cpp` and
-the functions it finds.
-**Do:** a building marked for redevelopment takes no new tenants; its
-residents get `construction.noticeNights` (default 3) nights in which they
-look for a home first (the eviction path that exists); its workspaces and
-venues close (workers seek work, units empty). Demolition starts when
-nobody lives or works there, or the notice ends (those left move as
-evicted robots do).
-**Tests:** after the notice nobody lives in the building; nobody was
-teleported (their routes are valid).
-**Check:** build, ctest, quick run.
+**Depends on:** S7a. **Save change:** yes.
+**Open:** `sim/src/CareersHomes.cpp` (`ReviewHomes`: the eviction path at
+:52-74 - the debt trigger at :61, `pick`'s skip of a building a project
+stands over at :33, `move` at :43-50, the `Evicted` memory at :71),
+`sim/src/Units.cpp` (`CloseUnit` :49-74 - the close path: staff laid off
+with the `LostJob` memory, `PlanAtHome` when resting, the room emptied to
+an `Empty Unit`, `cityVersion_` and the event), `sim/src/World.cpp` (the
+nightly order :123-150: `ReviewHomes` :126 before `ReviewConstruction`
+:150), `sim/include/mechapunk/sim/Construction.hpp` (`Project`),
+`sim/src/Construction.cpp` (`ReviewConstruction`: S7a's demolition
+branch), `sim/include/mechapunk/sim/Settings.hpp` (the construction
+group), `sim/src/Settings.cpp` (`kEntries`), `tests/ConstructionTests.cpp`,
+`tests/CareersTests.cpp` (`DebtorsAreEvicted` :315-342 - the test pattern:
+generate, edit the state, `Load`, `RunFor`, `ValidateWorldState`).
+**Do:**
+1. `Project` gets `noticeLeft` (`std::uint32_t`, 0 = no notice standing):
+   the nights a redevelopment has left to move out. A save format change -
+   bump `kCurrentSaveVersion` and `kOldestSupportedSaveVersion` to 75 and
+   `kGameVersion` to "0.75.0" (Save.hpp), no migration, new fixture
+   `v75-city.json` (the README's command), v74 goes, the README's table and
+   prose follow, `SaveFixtureTests.cpp` (:45-47) points at it.
+2. Setting (the guide's recipe): `construction.noticeNights{3}` (range
+   0-30) in Settings.hpp and `kEntries`; `EverySettingAtItsLimitsKeepsTheCityRunning`
+   (SettingsTests.cpp:186) then runs it at both ends. At 0 the notice has
+   no nights: a project made with it moves its tenants out the night it is
+   made and demolishes when the building stands empty.
+3. The nightly move-out, in `ReviewConstruction`'s demolition branch
+   before the floors come down (Construction.cpp): a Demolish project
+   whose building still stands and whose notice has not run:
+   - close the building's venue rooms with `CloseUnit` (Units.cpp:49-74):
+     its staff are laid off (the `LostJob` memory, `PlanAtHome` when
+     resting) and the units stand empty. A habitat's venues are its
+     ground-floor shopfronts and the police station that takes one over
+     (City.cpp:328-344); a habitat holds no crew room. Close only the
+     rooms that are still venues: `CloseUnit` on a room already an
+     `Empty Unit` would lay off nobody, rename it again and emit again.
+   - move the residents out the way an eviction moves them
+     (CareersHomes.cpp:61-74): every robot whose `apartment` stands in
+     the building - an owned home moves too, for
+     `ValidateWorldState` refuses a robot without a valid apartment
+     (Validation.cpp:209-216) - to the cheapest free place there is
+     (`pick` already skips the marked building itself, :33), the
+     `Evicted` memory, `move`'s `StartWalk` when resting; a Walking robot
+     moves another night (:54-56). The debt is not written off here: the
+     debt eviction writes it off when it fires (:68-69), the
+     redevelopment move leaves `rentOwed` as it was.
+   - a gang's turf on the building is cleared (`Gang::turf`,
+     Validation.cpp:385-398: a turf that is not a standing habitat fails
+     the validation the building's end would fail).
+   - `--noticeLeft`.
+4. When the notice has run, the tenants left move as evictions above, the
+   same night. The floors come down (S7a's branch) only when the building
+   holds nobody - no robot's `apartment` in it and no staff in it. A
+   mover's `apartment` is set the night its walk starts (`move`,
+   CareersHomes.cpp:43-50), so a walk ending in the building counts as a
+   resident: the building is not erased while one walks in - a walk must
+   end at a room the city has (Validation.cpp:250-251) - and that robot
+   moves out the night it arrives. A project with no notice standing (a
+   hand-made one, a test's) moves the tenants out the night it is made
+   and demolishes when the building stands empty.
+5. No new tenants and no new staff come for free: `IsUnderConstruction`
+   is true for a Demolish project, and `pick` (CareersHomes.cpp:33),
+   `OpeningsFor` (Careers.cpp:91-93), `LifeCycle.cpp`:109 and :177 and
+   `Property.cpp`:188 already skip its building. Check they hold; change
+   nothing.
+**Tests:** in `tests/ConstructionTests.cpp`, the `DebtorsAreEvicted`
+pattern: a generated city, one habitat's tenants marked - a Demolish
+project with `noticeLeft` at the setting's default - run the notice's
+nights: no robot's apartment stands in the building afterwards, each one
+that moved carries the `Evicted` memory and walked (not jumped: `RunFor`
+past the walk as that test does, or its route checked), a venue's staff
+stand laid off and the unit empty, `ValidateWorldState` passes. The city
+stays valid and savable.
+**Check:** build, ctest; `python scripts/context_budget.py` exits 0; the
+quick run `--seed 1 --robots 2000 --days 6 --quiet` reproduces the S5c
+Day 6 record exactly (9794 walks, 10 late, 161064 earned, 107472 spent,
+18471 rent, money 984721 - no Demolish project exists until S7c, so no
+sim number moves).
 
 ### - [ ] S7c. The owner's rule (construction)
-**Depends on:** S7b. **Save change:** no (settings only; follow the guide's
-"adding a setting" recipe).
-**Open:** `sim/src/Construction.cpp` (`ReviewConstruction`), `sim/src/HousingDemand.cpp`.
-**Do:** each night, for one habitat at most (the oldest first) whose owner
-is an organization, compare:
-- now = its rent a night (occupied homes' rents);
-- new = the rent a night of the building the plot would take now: floors
-  as generation gives for its centrality, rooms from `RoomsOfPlan` with
-  `HomeDemand`, each class's rent times the share of that class let;
-- cost = demolition nights x `demolitionCostNight` + new floors x
-  `siteSuppliesNight` + now x (demolition nights + new floors + notice).
-Redevelop when (new - now) x `construction.paybackNights` (default 120,
-range 30-720) > cost, homes are short (the HomesShort rule's vacancy test)
-and the owner holds at least half the cost. Then notice, demolition, and a
-Build project of the new floors (reason `Redevelopment`); a chronicle line.
-**Tests:** a hand-made city with a full old 4-floor habitat on a central
-plot and short homes redevelops; with homes not short it does not.
-**Check:** build, ctest, the 40 day run at 10000 robots: how many
+**Depends on:** S7b. **Save change:** yes - the setting is saved state (the
+guide's recipe, step 4: "It is saved state: bump the version"), and the new
+event kind is a format change too (rule 3: "an enum value").
+**Open:** `sim/src/Construction.cpp` (`ReviewConstruction`: the nightly
+advance :308-345, the new-site decisions :379-400, `startSite` :87-153,
+`homesShort` :264-283), `sim/src/HousingDemand.cpp` (`HomeDemand` :18-52),
+`sim/src/CityBuildings.cpp` (`MakeHabitat` :128-232 - the floor draw and
+the plan read the estimate copies), `sim/include/mechapunk/sim/Settings.hpp`
+(the construction group), `sim/src/Settings.cpp` (`kEntries`),
+`sim/include/mechapunk/sim/World.hpp` (`EventKind` :207-264),
+`sim/src/Chronicle.cpp` (`IsNotable` :23-56), `sim/src/Describe.cpp`
+(:40+), `sim/src/Save.cpp` (the `glz::meta` names, :172),
+`app/StatisticsChronicle.cpp` (:56), `app/ChronicleLists.cpp` (:145),
+`tests/ConstructionTests.cpp` (`JobsTakenState` :121, `PlanHomesOn` :47-80),
+`tests/ConstructionHomesTests.cpp` (the market helpers :32-64).
+**Do:**
+1. Setting (the guide's recipe): `construction.paybackNights{120}` (range
+   30-720) in Settings.hpp and `kEntries`;
+   `EverySettingAtItsLimitsKeepsTheCityRunning` (SettingsTests.cpp:186)
+   then runs it at both ends. Bump `kCurrentSaveVersion` and
+   `kOldestSupportedSaveVersion` to 76 and `kGameVersion` to "0.76.0"
+   (Save.hpp), no migration; new fixture `v76-city.json` (the README's
+   command), v75 goes, the README's table and prose follow,
+   `SaveFixtureTests.cpp` (:45-47) points at it.
+2. The nightly rule, in `ReviewConstruction` after the new-site decisions:
+   each night, for one habitat at most, the oldest first. Walk
+   `city.buildings` in order (sorted by id - generation order, so oldest
+   first); a candidate is a habitat no project stands over already
+   (`IsUnderConstruction` false) whose apartment rooms are all owned by
+   one organization (`FindOrganization`; a generated habitat's homes
+   belong to the housing trust, Founding.cpp:164 - a robot-bought room,
+   Property.cpp:38, disqualifies the building). For each candidate read,
+   the estimate's floor draw is made (one a candidate, whether or not it
+   redevelops, as `ReviewJobs`' driver draw is made all the same,
+   Careers.cpp:196-204):
+   - floors: the count generation gives for the corner's centrality
+     (`MakeHabitat`'s draw, CityBuildings.cpp:142-150: `Lerp` between the
+     min and central mins and the max and central maxs by the entrance's
+     centrality x `Urbanity`, the ground floor counted);
+   - now: its rent a night - the occupied homes' rents (`RentFor`,
+     Units.cpp:33-40, of the apartments robots live in);
+   - new: the rent a night of the building the plot would take now: the
+     plan read with `HomeDemand()` (`HabitatPlanParams` at the drawn
+     height, `PlanInterior`, `RoomsOfPlan` at
+     `settings.construction.baseRent`, the way `raiseFloor` reads,
+     Construction.cpp:174-204), each home's rent times the share of its
+     class let ((homes - empty)/homes as `HomeDemand` counts,
+     HousingDemand.cpp:43-49);
+   - cost: the nights demolition takes (ceil(floors /
+     `demolishFloorsPerNight`)) x `demolitionCostNight` + the new site's
+     nights (the drawn floors less the ground floor, as `startSite`'s
+     `floors` parameter, Construction.cpp:87-153) x `siteSuppliesNight`
+     + now x (those nights + `noticeNights`).
+   Redevelop when (new - now) x `paybackNights` > cost, homes are short
+   (the same `homesShort()` the nightly build reads, Construction.cpp:
+   264-283), and the owner holds at least half the cost (its credits x 2
+   >= cost). At most one habitat redevelops a night: the first that
+   redevelops ends the rule.
+3. The decision night pushes a Demolish project on the habitat (reason
+   `Redevelopment`, `noticeLeft` = `noticeNights`, `daysLeft` = the
+   demolition nights - the project's start sets them, as S7a says). S7b's
+   branch then runs the notice: the venues close, the turf clears, the
+   tenants move out; the floors come down when the building stands empty
+   or the notice has run.
+4. When a Demolish project of reason `Redevelopment` ends its nights (S7a's
+   branch erases the building and returns the plot), the Build project of
+   the new floors starts on that plot the same pass - the plot the erased
+   building's entrance stood on, not the nearest free one, consumed as
+   `startSite` consumes a plot (Construction.cpp:91-136); its floors are
+   drawn as generation gives for the corner's centrality then (the
+   decision's draw was the estimate), its owner the project's owner, its
+   reason `Redevelopment`, its name "Hab Block" as the homes' sites take
+   (Construction.cpp:384). The loop walks the projects in their saved
+   order: a new project is pushed after the walk (a push during it
+   invalidates the iterator), the new id the highest there is, so both
+   lists stay sorted (Construction.cpp:133).
+5. A chronicle line: a new `EventKind` (`Redevelopment`), emitted once
+   when the Build project starts - the old block came down and a new one
+   rises on its plot; the entry's account is the owner, it names no robot.
+   Add the kind to the enum (World.hpp:207-264), `IsNotable`
+   (Chronicle.cpp:23-56), `Describe` (Describe.cpp:40+, in its voice,
+   naming the account), the `glz::meta` name ("redevelopment",
+   Save.cpp:172), the chronicle's text (app/StatisticsChronicle.cpp:56)
+   and its grouping (app/ChronicleLists.cpp:145); check
+   tests/GrowthChronicleTests.cpp:35's list of notable kinds. Events are
+   not part of the saved state.
+**Tests:** in `tests/ConstructionTests.cpp`, a hand-made city with a full
+old 4-floor habitat on a central plot and short homes redevelops; with
+homes not short it does not. The hand-made city as `JobsTakenState` makes
+one (:121) shaped to the test: the habitat's floors and rooms as
+generation or the tests' plan reads give them (`PlanHomesOn`, :47-80),
+the history fabricated as `ConstructionHomesTests.cpp` counts it (:45-64:
+`streakNights` saved days at the market's residents), the owner holding
+the cost. Run the nights: the Demolish project appears with the notice
+running; after the notice and the demolition nights a Build project of
+reason `Redevelopment` stands on the old plot, the chronicle carries the
+line, `ValidateWorldState` passes, the city saves and loads. The negative
+city (homes not short) grows no project.
+**Check:** build, ctest; `python scripts/context_budget.py` exits 0 (split
+by topic as `docs/MODULES.md` describes if a module overflows); the quick
+run `--seed 1 --robots 2000 --days 6 --quiet` reproduces the S5c Day 6
+record exactly (9794 walks, 10 late, 161064 earned, 107472 spent, 18471
+rent, money 984721 - no redevelopment can start within six days: the
+shortage reads `streakNights` saved nights, seven by default,
+Construction.cpp:265). And the 40 day run at 10000 robots, before any
+edit and after (`--seed 1 --robots 10000 --days 40 --quiet`, to a file
+under the temp dir, read with -Tail/Select-String): how many
 redevelopments, vacancy and rents before and after.
