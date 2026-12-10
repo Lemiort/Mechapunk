@@ -23,6 +23,7 @@
 #include <glm/trigonometric.hpp>
 
 #include "BuildingKit.hpp"
+#include "Plates.hpp"
 
 namespace mechapunk {
 namespace {
@@ -123,14 +124,29 @@ bool AnyInside(const Span& span, float x, float z) {
     });
 }
 
+// Whether a floor point stands on the plate: within one of the floor's
+// rectangles, with the slack the spot check allows. A stepped style's plate
+// stops short of the lab's full-width unit, so a spot its furniture gives can
+// stand beside the plate, where no floor is; those spots are left out.
+bool OnPlate(std::span<const PlateRect> rects, float x, float z) {
+    constexpr float kSlack = 0.35F;
+    return std::ranges::any_of(rects, [&](const PlateRect& rect) {
+        return x >= rect.x0 - kSlack && x <= rect.x1 + kSlack &&
+               z >= rect.z0 - kSlack && z <= rect.z1 + kSlack;
+    });
+}
+
 // How far inside the unit's door wall the way in stands (meters): the door's
 // band is kept clear of furniture by the placer (LabFurnish.hpp).
 constexpr float kDoorInside = 0.6F;
 
 // The unit's free floor holds the room's remaining occupants, standing 0.6 m
-// apart and facing the door: grid points inside the unit's rectangle, clear
-// of every wall and of every piece of the floor.
+// apart and facing the door: grid points inside the unit's rectangle and on
+// the floor's plate, clear of every wall and of every piece of the floor. A
+// stepped style's plate stops short of the lab's full-width unit, so a grid
+// point beside the plate - where no floor is - is left out.
 void FillFree(std::vector<Spot>& spots, const LabRect& rect,
+              std::span<const PlateRect> plate,
               std::span<const KitPiece* const> walls,
               std::span<const KitPiece* const> pieces, const glm::vec3& door,
               std::size_t wanted) {
@@ -143,7 +159,8 @@ void FillFree(std::vector<Spot>& spots, const LabRect& rect,
          z <= rect.z1 - kInset && spots.size() < wanted; z += kPitch) {
         for (float x = rect.x0 + kInset;
              x <= rect.x1 - kInset && spots.size() < wanted; x += kPitch) {
-            if (AnyInside(walls, x, z) || AnyInside(pieces, x, z)) {
+            if (AnyInside(walls, x, z) || AnyInside(pieces, x, z) ||
+                !OnPlate(plate, x, z)) {
                 continue;
             }
             spots.push_back({.position = {x, 0.0F, z},
@@ -162,7 +179,8 @@ void FillFree(std::vector<Spot>& spots, const LabRect& rect,
 // they stay the `staffSpots` range.
 void PatchRoom(RoomPlan& room, const sim::Room& source, const LabUnit& unit,
                std::span<const KitPiece* const> walls,
-               std::span<const KitPiece* const> furniture, const LabRect& rect) {
+               std::span<const KitPiece* const> furniture,
+               std::span<const PlateRect> plate, const LabRect& rect) {
     const LabFrame frame = FrameOf(unit);
     // The way in: 0.6 m inside the unit's door, on its door wall. A turned
     // unit's door stands in its +-x wall and its `doorX` runs along z, so
@@ -200,6 +218,12 @@ void PatchRoom(RoomPlan& room, const sim::Room& source, const LabUnit& unit,
         } else {
             spot.position = {centre.x, form->lift, centre.z};
         }
+        // A stepped style's plate stops short of the lab's full-width unit,
+        // so a spot a piece gives can stand beside the plate, where no floor
+        // is: such a spot is left out, the order of the rest kept.
+        if (!OnPlate(plate, spot.position.x, spot.position.z)) {
+            continue;
+        }
         spot.yawDegrees = YawFacing(piece.facing);
         spot.pose = form->pose;
         spot.approach = {door, ByPiece(piece, door)};
@@ -225,7 +249,7 @@ void PatchRoom(RoomPlan& room, const sim::Room& source, const LabUnit& unit,
         }
     }
     spots.insert(spots.end(), working.begin(), working.end());
-    FillFree(spots, rect, walls, furniture, door, source.capacity);
+    FillFree(spots, rect, plate, walls, furniture, door, source.capacity);
     spots.insert(spots.end(), counters.begin(), counters.end());
     room.spots = std::move(spots);
     room.staffSpots = counters.size();
@@ -274,6 +298,11 @@ void PatchFloorSpots(FloorPlan& plan, const sim::Building& building,
             walls.push_back(&piece);
         }
     }
+    // The floor's plate rectangles, as the view lays them out: a stepped
+    // style's plate stops short of the lab's full-width unit, so the spots
+    // are kept on the plate (the DF-3 fix).
+    const std::vector<PlateRect> plate =
+        RectsOf(PlateOf(building, floor), CoreOf(building.style));
     for (RoomPlan& room : plan.rooms) {
         const auto found = rooms.find(room.room.value);
         if (found == rooms.end() || !HasPlanUnit(found->second->kind)) {
@@ -288,7 +317,7 @@ void PatchFloorSpots(FloorPlan& plan, const sim::Building& building,
             continue;
         }
         PatchRoom(room, source, floorPlan->units.at(source.unit), walls, furniture,
-                  rect);
+                  plate, rect);
     }
 }
 
