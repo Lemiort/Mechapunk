@@ -29,7 +29,7 @@
 #include "mechapunk/sim/Venues.hpp"
 
 #include "CityViewInternal.hpp"
-#include "FurnitureSpots.hpp"
+#include "PlanWays.hpp"
 
 namespace mechapunk {
 namespace {
@@ -53,28 +53,35 @@ const CityView::RoomWays* CityView::WaysOf(sim::EntityId room) {
     if (shape == shapes_.end()) {
         return nullptr;
     }
-    // Plan the floor without keeping it, unless it is kept already.
+    // The room's spots come from the kept plan cache (PlanOf patches them
+    // from the unit's furniture, task S6 step S6c); the way runs over the
+    // building's plan read the interior cutaway holds (task S6, step S6d),
+    // the old plate way only for a room without a plan unit.
     const std::uint32_t floor = ref->room->floor;
-    FloorPlan fresh;
-    const FloorPlan* plan = nullptr;
-    if (const auto kept = plans_.find({ref->building->id.value, floor});
-        kept != plans_.end()) {
-        plan = &kept->second;
-    } else {
-        fresh = PlanFloor(*ref->building, floor);
-        // A room's spots come from its unit's furniture on the re-planned
-        // floor (task S6, step S6c), once that floor's read exists.
-        if (interior_ && interior_->building == ref->building->id.value) {
-            PatchFloorSpots(fresh, *ref->building, interior_->replan, floor);
-        }
-        plan = &fresh;
-    }
+    const FloorPlan& plan = PlanOf(ref->building->id, floor);
     const RoomPlan none;
     const RoomPlan* roomPlan = &none;
-    for (const RoomPlan& candidate : plan->rooms) {
+    for (const RoomPlan& candidate : plan.rooms) {
         if (candidate.room == room) {
             roomPlan = &candidate;
         }
+    }
+    // The building's plan read of this floor, when the open interior is its.
+    const InteriorRead* read = nullptr;
+    const LabFloorPlan* labFloor = nullptr;
+    if (interior_ && interior_->building == ref->building->id.value &&
+        floor < interior_->replan.floorRead.size()) {
+        read = &interior_->replan.reads.at(interior_->replan.floorRead.at(floor));
+        for (const LabFloorPlan& candidate : read->interior.floors) {
+            if (candidate.floor == floor) {
+                labFloor = &candidate;
+            }
+        }
+    }
+    const LabUnit* unit = nullptr;
+    if (read != nullptr && labFloor != nullptr && HasPlanUnit(ref->room->kind) &&
+        ref->room->unit < labFloor->units.size()) {
+        unit = &labFloor->units.at(ref->room->unit);
     }
     const auto toWorld = [&](const std::vector<NavPoint>& points) {
         Walk walk;
@@ -88,12 +95,21 @@ const CityView::RoomWays* CityView::WaysOf(sim::EntityId room) {
         }
         return walk;
     };
-    const CorePlace core = CoreOf(ref->building->style);
     RoomWays ways{.home = roomPlan->home, .staffSpots = roomPlan->staffSpots};
-    for (std::size_t spot = 0; spot < roomPlan->spots.size(); ++spot) {
-        ways.fromSpot.push_back(toWorld(WayOut(*roomPlan, spot, floor, core)));
+    if (unit != nullptr) {
+        for (const Spot& spot : roomPlan->spots) {
+            ways.fromSpot.push_back(
+                toWorld(WayOut(read->params, read->interior, floor, *unit, spot.position)));
+        }
+        ways.fromDoor =
+            toWorld(WayOut(read->params, read->interior, floor, *unit, std::nullopt));
+    } else {
+        const CorePlace core = CoreOf(ref->building->style);
+        for (std::size_t spot = 0; spot < roomPlan->spots.size(); ++spot) {
+            ways.fromSpot.push_back(toWorld(WayOut(*roomPlan, spot, floor, core)));
+        }
+        ways.fromDoor = toWorld(WayOut(*roomPlan, roomPlan->spots.size(), floor, core));
     }
-    ways.fromDoor = toWorld(WayOut(*roomPlan, roomPlan->spots.size(), floor, core));
     return &roomWays_.emplace(room.value, std::move(ways)).first->second;
 }
 
