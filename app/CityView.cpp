@@ -515,6 +515,8 @@ void CityView::Submit(RenderQueue& queue, const WorldFrame& frame,
         AssignSpots(frame, PlanOf(selection.building, openFloor));
     } else {
         assignedSpots_.clear();
+        // No building open: the cutaway's re-plan and its batches go with it.
+        interior_.reset();
     }
     for (const StaticBatch& part : staticBatches_) {
         if (part.building == 0 || part.building != selection.building.value) {

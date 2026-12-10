@@ -1,5 +1,6 @@
-// Drawing the open floor of a selected building: its floor plan, props, unit
-// signs and the robots inside.
+// Drawing the open floor of a selected building: its re-planned kit pieces
+// cut the way the lab cuts, the slab, the elevator cars, the lamps, the room
+// tiles and the robots inside.
 
 #include "CityView.hpp"
 #include "Plates.hpp"
@@ -193,9 +194,95 @@ void CityView::SubmitInterior(RenderQueue& queue, const WorldFrame& frame,
     }
 
     const FloorPlan& plan = PlanOf(selection.building, current);
-    for (const WallBox& box : plan.boxes) {
-        const auto [minimum, maximum] = worldBox(box.minimum, box.maximum);
-        SubmitBox(queue, minimum, maximum, box.color, box.glass);
+    // The cutaway's kit (task S6, step S6b): the interior re-planned the way
+    // the sim cut it - the plan the building's rooms stand in, the pieces
+    // built from it - and cut the way the lab cuts the open floor. The
+    // re-plan is cached while the building stays open and rebuilt when its
+    // height or its recorded demands change; the batches, when the floor
+    // changes. A building gone from the city keeps its fallback slab alone.
+    if (building != nullptr) {
+        if (!kitLoaded_) {
+            LoadKitMeshes();
+        }
+        const std::span<const sim::Project> projects =
+            frame.projects != nullptr ? std::span<const sim::Project>{*frame.projects}
+                                      : std::span<const sim::Project>{};
+        bool replanned = false;
+        if (!interior_ || interior_->building != building->id.value ||
+            interior_->floors != building->floors ||
+            interior_->demandCount != building->floorDemand.size()) {
+            interior_ = OpenInterior{.building = building->id.value,
+                                     .floors = building->floors,
+                                     .demandCount = building->floorDemand.size(),
+                                     .replan = ReplanInterior(*building, projects),
+                                     .floor = current};
+            replanned = true;
+        }
+        if (replanned || interior_->floor != current) {
+            interior_->floor = current;
+            interior_->batches.clear();
+            // The pieces of every standing floor, each from the read its plan
+            // was cut with, then the lab's cut of the open floor.
+            std::vector<KitPiece> shown;
+            for (std::size_t floor = 0; floor < interior_->replan.floorRead.size();
+                 ++floor) {
+                const InteriorRead& read =
+                    interior_->replan.reads.at(interior_->replan.floorRead.at(floor));
+                for (const KitPiece& piece : read.pieces) {
+                    if (piece.floor == floor) {
+                        shown.push_back(piece);
+                    }
+                }
+            }
+            const KitParams& params = interior_->replan.reads
+                                          .at(interior_->replan.floorRead.at(current))
+                                          .params;
+            const std::vector<KitDraw> draws =
+                LookOf(CutPieces(shown, current, params, kitMeshBounds_),
+                       building->id.value, kitMeshBounds_);
+            // Batches grouped by mesh and material, as BatchStaticsFor groups
+            // the statics. A piece's y is absolute - its floor is baked in -
+            // so a piece stands at its own height, not raised by the floor
+            // the way ToWorld raises plan meters; a turned building's pieces
+            // turn half round with it.
+            struct Group {
+                const Mesh* mesh;
+                std::shared_ptr<const Material> material;
+                std::vector<Transform> transforms;
+            };
+            std::map<std::pair<const Mesh*, const Material*>, Group> groups;
+            const float turn = shape.turned ? 180.0F : 0.0F;
+            for (const KitDraw& draw : draws) {
+                const auto ornament = static_cast<std::size_t>(draw.ornament);
+                const Mesh* mesh = draw.ornament == Ornament::None
+                                       ? assets_.cube.get()
+                                       : draw.accent ? kitAccents_.at(ornament).get()
+                                                     : kitMeshes_.at(ornament).get();
+                const vec3 at = draw.transform.position;
+                const vec3 placed = shape.turned ? vec3{-at.x, at.y, -at.z} : at;
+                const std::shared_ptr<const Material> material =
+                    draw.glow == vec3(0.0F)
+                        ? assets_.palette->Get(draw.color)
+                        : assets_.palette->GetGlowing(draw.color, draw.glow);
+                Group& group = groups[{mesh, material.get()}];
+                group.mesh = mesh;
+                group.material = material;
+                group.transforms.push_back(
+                    {.position = shape.center + (placed * kS),
+                     .rotationDegrees =
+                         draw.transform.rotationDegrees + vec3{0.0F, turn, 0.0F},
+                     .scale = draw.transform.scale * kS});
+            }
+            interior_->batches.reserve(groups.size());
+            for (auto& [key, group] : groups) {
+                interior_->batches.push_back(
+                    MeshBatch(*group.mesh, gsl_lite::not_null{group.material},
+                              std::move(group.transforms)));
+            }
+        }
+        for (const MeshBatch& batch : interior_->batches) {
+            queue.SubmitOpaqueBatch(batch);
+        }
     }
     // The elevator cars in their glass shafts, each where its sweep has it at
     // this minute (the simulation's own formula, so a robot riding one stands
@@ -217,11 +304,6 @@ void CityView::SubmitInterior(RenderQueue& queue, const WorldFrame& frame,
             worldBox({middle - half, lift, -4.9F}, {middle + half, lift + 2.4F, -2.3F});
         SubmitBox(queue, minimum, maximum, vec3{0.55F, 0.58F, 0.62F}, false);
     }
-    for (const PlacedProp& prop : plan.props) {
-        SubmitModel(queue, Prop(prop.kind), ToWorld(shape, current, prop.position),
-                    prop.yawDegrees + yawOffset, 0.0F, prop.tint, kS);
-    }
-
     // Robots inside, in id order per room.
     std::map<std::uint64_t, std::vector<sim::EntityId>> occupants;
     for (const RobotFrame& robot : frame.robots) {
@@ -259,14 +341,34 @@ void CityView::SubmitInterior(RenderQueue& queue, const WorldFrame& frame,
         }
     }
     for (const RoomPlan& room : plan.rooms) {
-        const auto [minimum, maximum] = worldBox(room.minimum, room.maximum);
-        roomTiles_.push_back({.room = room.room, .box = {minimum, maximum}});
+        // The tile a room is picked by (task S6, step S6b): the rectangle of
+        // the unit the room stands in on the re-planned floor - the homes and
+        // the stores save their unit - and the old plan's own rectangle for
+        // the rooms no unit was read for, whose `unit` is none.
+        glm::vec3 minimum = room.minimum;
+        glm::vec3 maximum = room.maximum;
+        if (building != nullptr && interior_) {
+            if (const auto found = rooms_.Find(room.room)) {
+                if (HasPlanUnit(found->room->kind)) {
+                    const LabRect unit =
+                        UnitRectOf(interior_->replan, current, found->room->unit);
+                    if (unit.x0 < unit.x1 && unit.z0 < unit.z1) {
+                        minimum = {unit.x0, 0.0F, unit.z0};
+                        maximum = {unit.x1, kWallHeightMeters, unit.z1};
+                    }
+                }
+            }
+        }
+        const auto [tileMinimum, tileMaximum] = worldBox(minimum, maximum);
+        roomTiles_.push_back({.room = room.room, .box = {tileMinimum, tileMaximum}});
         if (room.room == selection.room) {
             const Transform overlay{
-                .position = {(minimum.x + maximum.x) * 0.5F, minimum.y + (0.03F * kS),
-                             (minimum.z + maximum.z) * 0.5F},
+                .position = {(tileMinimum.x + tileMaximum.x) * 0.5F,
+                             tileMinimum.y + (0.03F * kS),
+                             (tileMinimum.z + tileMaximum.z) * 0.5F},
                 .rotationDegrees = vec3(0.0F),
-                .scale = {maximum.x - minimum.x, 0.02F * kS, maximum.z - minimum.z}};
+                .scale = {tileMaximum.x - tileMinimum.x, 0.02F * kS,
+                          tileMaximum.z - tileMinimum.z}};
             queue.SubmitTransparentMesh(*assets_.cube, overlay,
                                         assets_.palette->Get(kSelected),
                                         kHighlightOpacity);

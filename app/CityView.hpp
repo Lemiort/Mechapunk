@@ -19,6 +19,7 @@
 #include "Sky.hpp"
 #include "GameRenderer.hpp"
 #include "Interior.hpp"
+#include "InteriorCut.hpp"
 #include "KitLook.hpp"
 #include "Massing.hpp"
 #include "Light.hpp"
@@ -544,6 +545,20 @@ private:
         MeshBatch batch;
     };
     std::vector<StaticBatch> staticBatches_;
+    // The open building's cutaway (task S6, step S6b): the re-plan of its
+    // interior, rebuilt while it stays open only when the building, its
+    // height or its recorded demands change, and the batches of one floor of
+    // it, rebuilt when the floor changes or the re-plan is. Dropped when no
+    // building is open.
+    struct OpenInterior {
+        std::uint64_t building{};
+        std::uint32_t floors{};
+        std::size_t demandCount{};
+        InteriorReplan replan;
+        std::uint32_t floor{};
+        std::vector<MeshBatch> batches;
+    };
+    std::optional<OpenInterior> interior_;
     // The kit's pieces of each building, until BuildStaticBatches batches them.
     std::map<std::uint64_t, std::vector<StaticItem>> buildingBlocks_;
     bool kitLoaded_{false};

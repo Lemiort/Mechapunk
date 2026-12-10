@@ -117,7 +117,7 @@ assertion deleted or weakened.
 exactly (9794 walks, 10 late, 161064 earned, 107472 spent, 18471 rent,
 money 984721) - the simulation does not change, so neither do its numbers.
 
-### - [ ] S6b. The cutaway draws the plan (view-interiors)
+### - [x] S6b. The cutaway draws the plan (view-interiors)
 **Depends on:** S6a. **Save change:** no.
 **Open:** `app/CityInteriors.cpp` (`SubmitInterior`, `PlanOf`, the
 `roomTiles_` loop), `app/LabInterior.hpp`, `app/KitLook.hpp` (`LookOf`,
