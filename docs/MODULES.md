@@ -69,10 +69,11 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | plan-ways | 16k | `PlanWays.hpp`, `PlanWays.cpp`, `Interior.hpp`, `LabPlan.hpp`, `KitPlan.hpp`, `PlanWaysTests.cpp` |
 | view-metro | 23k | `CityView.hpp`, `CityViewInternal.hpp`, `CityMetroInternal.hpp`, `CityMetro.cpp`, `CityDepots.cpp`, `Metro.hpp` |
 | view-routes | 16k | `CityView.hpp`, `CityViewInternal.hpp`, `CityMetroInternal.hpp`, `CityRoutes.cpp`, `Route.hpp`, `Interior.hpp` |
-| route-walks | 21k | `RouteWalks.hpp`, `CityViewInternal.hpp`, `CityMetroInternal.hpp`, `Interior.hpp`, `Route.hpp`, `RouteWalksTests.cpp` |
+| route-walks | 23k | `RouteWalks.hpp`, `CityViewInternal.hpp`, `CityMetroInternal.hpp`, `Interior.hpp`, `Route.hpp`, `RouteWalksTests.cpp`, `WaySources.hpp` |
 | view-tracks | 16k | `CityView.hpp`, `CityViewInternal.hpp`, `CityMetroInternal.hpp`, `CityTracks.cpp`, `Guideway.hpp` |
 | view-interiors | 24k | `CityView.hpp`, `CityViewInternal.hpp`, `CityInteriors.cpp`, `Interior.hpp`, `InteriorCut.hpp`, `InteriorCut.cpp`, `InteriorCutTests.cpp` |
-| floor-plans | 23k | `Interior.hpp`, `InteriorKit.hpp`, `Interior.cpp`, `InteriorHomes.cpp`, `InteriorStores.cpp`, `InteriorWorkplaces.cpp`, `LayoutTests.cpp` |
+| floor-plans | 21k | `Interior.hpp`, `InteriorKit.hpp`, `Interior.cpp`, `InteriorHomes.cpp`, `InteriorStores.cpp`, `InteriorWorkplaces.cpp` |
+| floor-ways | 10k | `Interior.hpp`, `Interior.cpp`, `InteriorCut.hpp`, `FurnitureSpots.hpp`, `PlanWays.hpp`, `LayoutTests.cpp`, `WaySources.hpp` |
 | building-kit | 24k | `BuildingKit.hpp`, `KitPlan.hpp`, `KitFloorplate.hpp`, `BuildingKitInternal.hpp`, `BuildingKit.cpp`, `BuildingStyles.cpp`, `BuildingKitTests.cpp` |
 | building-features | 17k | `BuildingKit.hpp`, `KitPlan.hpp`, `KitFloorplate.hpp`, `BuildingKitInternal.hpp`, `BuildingFeatures.cpp` |
 | building-ornaments | 20k | `BuildingKit.hpp`, `KitPlan.hpp`, `KitFloorplate.hpp`, `BuildingKitInternal.hpp`, `BuildingOrnaments.cpp` (meshes: `assets/forma/*.forma`) |
@@ -90,7 +91,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | lab-tower | 14k | `BuildingKit.hpp`, `KitPlan.hpp`, `KitFloorplate.hpp`, `LabPlan.hpp`, `LabWorkGrid.hpp`, `LabTowerHomes.hpp`, `LabInteriorTower.cpp` |
 | lab-work-rooms | 12k | `BuildingKit.hpp`, `KitPlan.hpp`, `LabPlan.hpp`, `LabFurnish.hpp`, `LabInteriorWorkRooms.cpp` (meshes: `assets/forma/*.forma`) |
 | lab-homes | 7k | `LabPlan.hpp`, `LabInteriorHomes.cpp` |
-| floor-shell | 14k | `Interior.hpp`, `InteriorKit.hpp`, `Plates.hpp`, `InteriorShell.cpp`, `Interior.cpp`, `LayoutStyleTests.cpp` |
+| floor-shell | 16k | `Interior.hpp`, `InteriorKit.hpp`, `Plates.hpp`, `InteriorShell.cpp`, `Interior.cpp`, `LayoutStyleTests.cpp`, `WaySources.hpp` |
 | rendering | 15k | `GameRenderer.hpp`, `GameRenderer.cpp`, `Props.hpp`, `Props.cpp`, `FigureTests.cpp`, `Rain.hpp`, `Rain.cpp`, `OrbitCamera.hpp` |
 | ui | 16k | `main.cpp`, `SimulationHost.hpp`, `SimulationHost.cpp` |
 | startup | 1k | `Startup.hpp`, `Startup.cpp` |
@@ -291,6 +292,7 @@ anonymous namespace. `docs/MODULES.md` says which files to open for a task.
 | Drawing the open floor of a building | view-interiors | `CityInteriors.cpp`, `InteriorCut.hpp`, `InteriorCut.cpp` |
 | The core, corridors and outside walls of a floor plan | floor-shell | `InteriorShell.cpp` |
 | Furniture and layout of a room kind | floor-plans | `InteriorStores.cpp`, `InteriorHomes.cpp`, `InteriorWorkplaces.cpp` |
+| The way out of a room as the view draws it (task S6d) | floor-ways | `LayoutTests.cpp`, `WaySources.hpp` |
 | Prop models, rain, renderer | rendering | `Props.cpp` |
 | The inspector window, its room and building pages, and its clickable names | inspector | `Inspector.cpp`, `Links.cpp` |
 | A robot's page in the inspector | robot-pages | `app/InspectorRobot.cpp` |

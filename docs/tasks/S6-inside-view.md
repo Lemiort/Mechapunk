@@ -226,7 +226,7 @@ range); so does the drawing loop.
 outside every wall; residents asleep stand on beds.
 **Check:** build, ctest; the user looks.
 
-### - [ ] S6d. Ways through the plan (view-routes, floor-plans)
+### - [x] S6d. Ways through the plan (view-routes, floor-plans)
 **Depends on:** S6c. **Save change:** no.
 **Open:** `app/Interior.cpp` (`WayToCore`, `Flights`, `ElevatorDoor`,
 `WayOut` at :51-130 — the contract to reproduce over the plan, with the

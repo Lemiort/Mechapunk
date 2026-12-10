@@ -20,7 +20,10 @@
 #include <glm/ext/vector_float3.hpp>
 #include <glm/geometric.hpp>
 
+#include "FurnitureSpots.hpp"
+#include "InteriorCut.hpp"
 #include "RouteWalks.hpp"
+#include "WaySources.hpp"
 #include "mechapunk/sim/World.hpp"
 
 namespace sim = mechapunk::sim;
@@ -183,8 +186,14 @@ TEST(RouteWalks, EveryStepOfASavedRouteBeginsWhereTheStepBeforeEnds) {
     // A room's way out in world points, as the view's own plan gives it: its
     // building at the origin and unturned, one floor height a floor up. Only
     // the joins of a route's steps are read, so where a building stands on
-    // its lot does not matter as long as one room's way is one polyline.
+    // its lot does not matter as long as one room's way is one polyline. The
+    // way runs over the building's plan where the room saves a plan unit
+    // (task S6, step S6d), the old plate way for the rest - the view's
+    // `WaysOf`, read by `WaySources.hpp`'s mirror.
     std::unordered_map<std::uint64_t, std::vector<WalkPoint>> ways;
+    // The building's plan read, planned once per building: every room of it
+    // sources its way from the same read.
+    std::unordered_map<std::uint64_t, mechapunk::InteriorReplan> replans;
     const auto wayOf = [&](sim::EntityId room) -> std::vector<WalkPoint> {
         if (const auto cached = ways.find(room.value); cached != ways.end()) {
             return cached->second;
@@ -193,7 +202,13 @@ TEST(RouteWalks, EveryStepOfASavedRouteBeginsWhereTheStepBeforeEnds) {
         if (const auto ref = world.Rooms().Find(room); ref) {
             const sim::Building* building = world.State().city.FindBuilding(ref->building->id);
             if (building != nullptr) {
-                const FloorPlan plan = PlanFloor(*building, ref->room->floor);
+                const auto replan = replans
+                                        .try_emplace(building->id.value,
+                                                     mechapunk::ReplanInterior(*building, {}))
+                                        .first;
+                FloorPlan plan = PlanFloor(*building, ref->room->floor);
+                mechapunk::PatchFloorSpots(plan, *building, replan->second,
+                                           ref->room->floor);
                 const mechapunk::RoomPlan* found = nullptr;
                 for (const mechapunk::RoomPlan& candidate : plan.rooms) {
                     if (candidate.room == room) {
@@ -202,8 +217,21 @@ TEST(RouteWalks, EveryStepOfASavedRouteBeginsWhereTheStepBeforeEnds) {
                 }
                 if (found != nullptr) {
                     // Spot 0, or the room's door when it has no spots at all.
+                    const mechapunk::WaySource source =
+                        mechapunk::SourceOf(replan->second, ref->room->floor, ref->room);
                     const std::vector<NavPoint> nav =
-                        WayOut(*found, 0U, ref->room->floor, mechapunk::CoreOf(building->style));
+                        source.unit != nullptr
+                            ? (found->spots.empty()
+                                   ? mechapunk::WayOut(source.read->params,
+                                                       source.read->interior,
+                                                       ref->room->floor, *source.unit,
+                                                       std::nullopt)
+                                   : mechapunk::WayOut(source.read->params,
+                                                       source.read->interior,
+                                                       ref->room->floor, *source.unit,
+                                                       found->spots.at(0).position))
+                            : WayOut(*found, 0U, ref->room->floor,
+                                     mechapunk::CoreOf(building->style));
                     for (const NavPoint& point : nav) {
                         way.push_back({.position =
                                            glm::vec3{point.position.x, point.position.y,

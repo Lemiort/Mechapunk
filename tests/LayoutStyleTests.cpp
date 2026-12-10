@@ -14,16 +14,23 @@
 
 #include <glm/ext/vector_float3.hpp>
 
+#include "FurnitureSpots.hpp"
 #include "Interior.hpp"
 #include "Plates.hpp"
+#include "WaySources.hpp"
 #include "mechapunk/sim/architect/LabPlan.hpp"
 #include "mechapunk/sim/architect/PlanRooms.hpp"
 
 namespace sim = mechapunk::sim;
+using mechapunk::ChestWallsOf;
+using mechapunk::Crosses;
 using mechapunk::FloorPlan;
 using mechapunk::NavPoint;
 using mechapunk::RoomPlan;
+using mechapunk::SourceOf;
 using mechapunk::WallBox;
+using mechapunk::WayOf;
+using mechapunk::WaySource;
 
 namespace {
 
@@ -42,36 +49,6 @@ constexpr std::array kStores{sim::RoomKind::Bar,         sim::RoomKind::Diner,
                              sim::RoomKind::VacantStore};
 
 constexpr std::array kTrades{"Smelting", "Assembly", "Service", "Kitchen", "Server", "Office"};
-
-// Whether the segment from a to b on the floor crosses the footprint of
-// `box`, shrunk by a centimeter so grazing a door frame is fine.
-bool Crosses(glm::vec3 a, glm::vec3 b, const WallBox& box) {
-    constexpr float kSlack = 0.01F;
-    float enter = 0.0F;
-    float exit = 1.0F;
-    for (const int axis : {0, 2}) {
-        const float low = box.minimum[axis] + kSlack;
-        const float high = box.maximum[axis] - kSlack;
-        const float delta = b[axis] - a[axis];
-        if (std::abs(delta) < 1e-6F) {
-            if (a[axis] <= low || a[axis] >= high) {
-                return false;
-            }
-            continue;
-        }
-        float near = (low - a[axis]) / delta;
-        float far = (high - a[axis]) / delta;
-        if (near > far) {
-            std::swap(near, far);
-        }
-        enter = std::max(enter, near);
-        exit = std::min(exit, far);
-        if (enter >= exit) {
-            return false;
-        }
-    }
-    return true;
-}
 
 // A building of `style` filled the way the simulation fills one (task S5c):
 // rooms read off the architect's plan - a workplace's open zones, a
@@ -98,13 +75,15 @@ sim::Building Filled(sim::BuildingStyle style, sim::BuildingKind kind, std::uint
     building.floors = floors;
     std::uint64_t next = 1000;
     const auto add = [&](std::uint32_t floor, sim::RoomKind roomKind, std::string name,
-                         std::uint32_t capacity, sim::ApartmentClass apartment) {
+                         std::uint32_t capacity, sim::ApartmentClass apartment,
+                         std::uint32_t unit) {
         building.rooms.push_back({.id = sim::EntityId{next++},
                                   .name = std::move(name),
                                   .kind = roomKind,
                                   .floor = floor,
                                   .capacity = capacity,
-                                  .apartmentClass = apartment});
+                                  .apartmentClass = apartment,
+                                  .unit = unit});
     };
     // The plan the generation of this building reads (task S5b/S5c): its
     // styles map to lab styles through the sim's own rules.
@@ -131,24 +110,30 @@ sim::Building Filled(sim::BuildingStyle style, sim::BuildingKind kind, std::uint
                     break;
                 }
                 const bool bar = floor == 0 && index == 1;
+                // The workplace zones save no plan unit (generation leaves it
+                // 0); the room the plan calls unit 0 stands in is unit 0.
                 add(floor, bar ? sim::RoomKind::Bar : sim::RoomKind::Workspace,
                     std::string(kTrades.at((floor + index) % kTrades.size())) + " floor", 6,
-                    sim::ApartmentClass::None);
+                    sim::ApartmentClass::None, 0);
                 ++index;
             }
         } else if (floor == 0) {
+            // The stores read off the ground floor's shop units the way
+            // generation does (CityBuildings.cpp): the unit's own index in
+            // the plan's units, in shop order.
             std::uint32_t index = 0;
-            for (const mechapunk::LabUnit& unit : floorPlan.units) {
-                if (mechapunk::IsShop(unit.kind)) {
+            for (std::size_t unit = 0; unit < floorPlan.units.size(); ++unit) {
+                if (mechapunk::IsShop(floorPlan.units[unit].kind)) {
                     add(floor, kStores.at(index % kStores.size()), "Store", 10,
-                        sim::ApartmentClass::None);
+                        sim::ApartmentClass::None, static_cast<std::uint32_t>(unit));
                     ++index;
                 }
             }
         } else {
             for (const auto& [unit, apartment] : mechapunk::HomesOfFloor(
                      building, floorPlan, floor)) {
-                add(floor, sim::RoomKind::Apartment, "Home", 2, apartment);
+                add(floor, sim::RoomKind::Apartment, "Home", 2, apartment,
+                    static_cast<std::uint32_t>(unit));
             }
         }
     }
@@ -165,12 +150,18 @@ bool OnPlate(const sim::Building& building, std::uint32_t floor, glm::vec3 point
 }
 
 // Every sim room has its plan, on the plate; every way out from its spots
-// and its door passes walls only through doors and reaches the street.
+// and its door passes walls only through doors and reaches the street. The
+// ways run over the building's plan where the room saves a plan unit (task
+// S6, step S6d), the old plate way for the rest; the walls a way passes are
+// the plan's pieces or the plate's boxes, after its own source.
 void Check(const sim::Building& building) {
     const mechapunk::CorePlace core = mechapunk::CoreOf(building.style);
+    const mechapunk::InteriorReplan replan = mechapunk::ReplanInterior(building, {});
     std::vector<FloorPlan> plans;
     for (std::uint32_t floor = 0; floor < building.floors; ++floor) {
-        plans.push_back(mechapunk::PlanFloor(building, floor));
+        FloorPlan plan = mechapunk::PlanFloor(building, floor);
+        mechapunk::PatchFloorSpots(plan, building, replan, floor);
+        plans.push_back(std::move(plan));
     }
     const std::string where = std::to_string(static_cast<int>(building.style)) + "/" +
                               std::to_string(static_cast<int>(building.kind)) + "/" +
@@ -183,6 +174,19 @@ void Check(const sim::Building& building) {
         EXPECT_EQ(planned, 1) << where << " floor " << room.floor;
     }
     for (std::uint32_t floor = 0; floor < building.floors; ++floor) {
+        // The walls of every floor a way from this floor can walk on: a
+        // way's tail reaches the ground floor, and its legs are checked
+        // against the walls of the floor the leg itself stands on (the
+        // read `WayOut` routes with holds them all), after PlanWaysTests.
+        std::vector<std::vector<const mechapunk::KitPiece*>> wallsOf;
+        if (floor < replan.floorRead.size()) {
+            const mechapunk::InteriorRead& read =
+                replan.reads.at(replan.floorRead.at(floor));
+            wallsOf.resize(building.floors);
+            for (std::uint32_t f = 0; f < building.floors; ++f) {
+                wallsOf.at(f) = ChestWallsOf(read, f);
+            }
+        }
         for (const WallBox& box : plans[floor].boxes) {
             EXPECT_TRUE(OnPlate(building, floor, (box.minimum + box.maximum) * 0.5F))
                 << where << " floor " << floor;
@@ -196,8 +200,16 @@ void Check(const sim::Building& building) {
                 EXPECT_TRUE(OnPlate(building, floor, spot.position))
                     << where << " floor " << floor;
             }
+            const sim::Room* simRoom = nullptr;
+            for (const sim::Room& candidate : building.rooms) {
+                if (candidate.id == room.room) {
+                    simRoom = &candidate;
+                }
+            }
+            const WaySource source = SourceOf(replan, floor, simRoom);
             for (std::size_t spot = 0; spot <= room.spots.size(); ++spot) {
-                const std::vector<NavPoint> way = mechapunk::WayOut(room, spot, floor, core);
+                const std::vector<NavPoint> way =
+                    WayOf(simRoom, replan, floor, room, spot, core);
                 ASSERT_GE(way.size(), 2U);
                 EXPECT_TRUE(way.back().outside) << where;
                 EXPECT_EQ(way.back().floor, 0U) << where;
@@ -208,13 +220,25 @@ void Check(const sim::Building& building) {
                         EXPECT_EQ(a.floor, b.floor + 1) << where;
                         continue;
                     }
-                    for (const WallBox& box : plans[a.floor].boxes) {
-                        if (box.minimum.y <= kChest && box.maximum.y >= kChest) {
-                            EXPECT_FALSE(Crosses(a.position, b.position, box))
+                    if (source.unit != nullptr) {
+                        for (const mechapunk::KitPiece* piece : wallsOf.at(a.floor)) {
+                            EXPECT_FALSE(
+                                Crosses(a.position, b.position, piece->minimum,
+                                         piece->maximum))
                                 << where << " floor " << a.floor << " spot " << spot
                                 << " leg " << index << " (" << a.position.x << ", "
                                 << a.position.z << ") -> (" << b.position.x << ", "
                                 << b.position.z << ")";
+                        }
+                    } else {
+                        for (const WallBox& box : plans[a.floor].boxes) {
+                            if (box.minimum.y <= kChest && box.maximum.y >= kChest) {
+                                EXPECT_FALSE(Crosses(a.position, b.position, box))
+                                    << where << " floor " << a.floor << " spot " << spot
+                                    << " leg " << index << " (" << a.position.x << ", "
+                                    << a.position.z << ") -> (" << b.position.x << ", "
+                                    << b.position.z << ")";
+                            }
                         }
                     }
                 }
