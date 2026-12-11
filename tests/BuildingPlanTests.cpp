@@ -176,6 +176,8 @@ LabStyle RulesStyleOf(sim::BuildingKind kind, sim::BuildingStyle style) {
         case PoliceStation:
         case Hospital:
         case Warehouse:
+        case Cinema:
+        case Theater:
         case Factory: return LabStyle::Slab;
     }
     return LabStyle::Slab;

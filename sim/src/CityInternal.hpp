@@ -32,6 +32,13 @@ double Urbanity(std::uint32_t residents);
 // A whole number between `edge` and `central` by centrality.
 std::uint32_t Lerp(std::uint32_t edge, std::uint32_t central, double centrality);
 
+// A cinema or a theater on a lot of its own (task S8c); `kind` is
+// RoomKind::Cinema or RoomKind::Theater.
+Building MakeVenueBuilding(const CityParams& params, Pcg32& random,
+                           std::vector<std::uint32_t>& buildingsAt,
+                           EntityIdAllocator& ids, RoomKind kind,
+                           std::uint32_t number);
+
 Building MakeHabitat(const CityParams& params, Pcg32& random,
                      std::vector<std::uint32_t>& buildingsAt,
                      EntityIdAllocator& ids, std::uint32_t number,

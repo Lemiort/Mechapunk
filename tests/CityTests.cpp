@@ -125,6 +125,12 @@ TEST(City, BuildingsHaveFloorsAndRooms) {
                 }
             } else if (depot) {
                 EXPECT_EQ(room.kind, sim::RoomKind::CrewRoom);
+            } else if (building.kind == sim::BuildingKind::Venue) {
+                // A cinema's screens and a theater's auditorium (task S8c).
+                EXPECT_TRUE(room.kind == sim::RoomKind::Cinema ||
+                            room.kind == sim::RoomKind::Theater)
+                    << room.name;
+                venueKinds.insert(room.kind);
             } else {
                 EXPECT_EQ(room.kind, sim::RoomKind::Workspace);
             }

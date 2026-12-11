@@ -290,6 +290,60 @@ Building MakeWorkplace(const CityParams& params, Pcg32& random,
     return building;
 }
 
+// A cinema or a theater standing on its own lot (task S8c). The venue's
+// rooms are the plan's halls: a cinema's screens (`LabSpace::Cinema`), a
+// theater's auditorium (`LabSpace::Auditorium`; the stage behind it is
+// scenery nobody visits), each in the plan unit it stands in, seating one
+// guest for every ten square meters of it within the kind's capacities.
+// The height is drawn within the style's floors, the lot is the style's
+// least: the lab's rules.
+Building MakeVenueBuilding(const CityParams& params, Pcg32& random,
+                           std::vector<std::uint32_t>& buildingsAt,
+                           EntityIdAllocator& ids, RoomKind kind,
+                           std::uint32_t number) {
+    const bool cinema = kind == RoomKind::Cinema;
+    const VenueRules& rules = *FindVenueRules(kind);
+    Building building{.id = ids.Allocate(),
+                      .name = std::format("{} {}", Pick(VenueNames(kind), random), number),
+                      .kind = BuildingKind::Venue,
+                      .entrance = RandomNodeInColumns(params, random, 0, params.gridSize - 1,
+                                                      buildingsAt),
+                      .floors = cinema ? random.UniformInt(3, 4) : random.UniformInt(4, 6),
+                      .style = cinema ? BuildingStyle::Cinema : BuildingStyle::Theater,
+                      .shift = {},
+                      .rooms = {}};
+    const double centrality =
+        Centrality(building.entrance, params.gridSize) * Urbanity(params.residents);
+    const Lot lot = LotFor(building.kind, building.style, building.floors, building.id, centrality);
+    building.lotWidth = lot.width;
+    building.lotDepth = lot.depth;
+    const LabSpace hall = cinema ? LabSpace::Cinema : LabSpace::Auditorium;
+    std::uint32_t named = 0;
+    const LabInterior interior = PlanInterior(WorkplacePlanParams(building));
+    for (const LabFloorPlan& plan : interior.floors) {
+        if (plan.floor >= building.floors) {
+            continue;  // A hall under the roof, past the building's floors.
+        }
+        for (std::size_t unit = 0; unit < plan.units.size(); ++unit) {
+            const LabUnit& space = plan.units[unit];
+            if (space.kind != hall || space.enclosure != LabEnclosure::Open) {
+                continue;
+            }
+            const double seats = static_cast<double>(space.rect.Width()) *
+                                 static_cast<double>(space.rect.Depth()) / 10.0;
+            building.rooms.push_back(
+                {.id = ids.Allocate(),
+                 .name = std::format("{} Hall {}", building.name, ++named),
+                 .kind = kind,
+                 .floor = plan.floor,
+                 .capacity = std::clamp(static_cast<std::uint32_t>(std::lround(seats)),
+                                        rules.minCapacity, rules.maxCapacity),
+                 .unit = static_cast<std::uint32_t>(unit)});
+        }
+    }
+    return building;
+}
+
 Building MakeSeedDormitory(const CityParams& params, Pcg32& random,
                            std::vector<std::uint32_t>& buildingsAt,
                            EntityIdAllocator& ids, NodeId node) {

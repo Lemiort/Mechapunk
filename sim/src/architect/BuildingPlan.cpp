@@ -20,6 +20,13 @@ constexpr float kPlanFloorHeight = 3.2F;
 // mapping, which LotFor cannot see the rooms of.
 LabStyle RulesStyleOf(sim::BuildingKind kind, sim::BuildingStyle style) noexcept {
     using enum sim::BuildingStyle;
+    // The venue buildings' styles (task S8c) stand under the venue kind.
+    if (style == Cinema) {
+        return LabStyle::Cinema;
+    }
+    if (style == Theater) {
+        return LabStyle::Theater;
+    }
     if (kind == sim::BuildingKind::Workplace) {
         switch (style) {
             case Shed: return LabStyle::Shed;
@@ -49,6 +56,8 @@ LabStyle RulesStyleOf(sim::BuildingKind kind, sim::BuildingStyle style) noexcept
         case PoliceStation:
         case Hospital:
         case Warehouse:
+        case Cinema:
+        case Theater:
         case Factory: return LabStyle::Slab;
     }
     return LabStyle::Slab;

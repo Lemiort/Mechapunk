@@ -13,6 +13,7 @@
 #include "mechapunk/sim/City.hpp"
 #include "mechapunk/sim/Random.hpp"
 #include "mechapunk/sim/Save.hpp"
+#include "mechapunk/sim/Venues.hpp"
 #include "mechapunk/sim/World.hpp"
 #include "mechapunk/sim/architect/BuildingPlan.hpp"
 
@@ -93,4 +94,76 @@ TEST(CityVenues, ACityWithVenuesRoundTrips) {
         venues += IsVenueStyle(building.style) ? 1U : 0U;
     }
     EXPECT_GT(venues, 0U);
+}
+
+// The cinemas and theaters (task S8c): a venue building of each stands in its
+// own style on the lab's lot, with rooms of its kind on floors it has, seated
+// within the kind's capacities, and the city has at least one of each.
+TEST(CityVenues, ACinemaAndATheaterStandAsVenueBuildings) {
+    std::map<sim::RoomKind, std::uint32_t> buildings;
+    for (const std::uint64_t seed : {1ULL, 7ULL, 33ULL}) {
+        const sim::City city = Generate(seed, 3000);
+        for (const sim::Building& building : city.buildings) {
+            if (building.kind != sim::BuildingKind::Venue) {
+                continue;
+            }
+            const bool cinema = building.style == sim::BuildingStyle::Cinema;
+            ASSERT_TRUE(cinema || building.style == sim::BuildingStyle::Theater) << building.name;
+            const sim::RoomKind kind = cinema ? sim::RoomKind::Cinema : sim::RoomKind::Theater;
+            ++buildings[kind];
+            const mechapunk::StyleRules& rules =
+                mechapunk::RulesOf(mechapunk::PlanStyleOf(building));
+            EXPECT_GE(building.lotWidth, static_cast<std::uint32_t>(rules.minWidth)) << building.name;
+            EXPECT_GE(building.lotDepth, static_cast<std::uint32_t>(rules.minDepth)) << building.name;
+            EXPECT_GE(building.floors, static_cast<std::uint32_t>(rules.minFloors)) << building.name;
+            EXPECT_LE(building.floors, static_cast<std::uint32_t>(rules.maxFloors)) << building.name;
+            EXPECT_FALSE(building.rooms.empty()) << building.name;
+            const sim::VenueRules& venue = *sim::FindVenueRules(kind);
+            for (const sim::Room& room : building.rooms) {
+                EXPECT_EQ(room.kind, kind) << room.name;
+                EXPECT_LT(room.floor, building.floors) << room.name;
+                EXPECT_GE(room.capacity, venue.minCapacity) << room.name;
+                EXPECT_LE(room.capacity, venue.maxCapacity) << room.name;
+            }
+        }
+    }
+    EXPECT_GE(buildings[sim::RoomKind::Cinema], 3U);
+    EXPECT_GE(buildings[sim::RoomKind::Theater], 3U);
+}
+
+// Robots go to the cinemas and theaters and work shifts in them: a few days
+// of a city of 1500 robots see both kinds visited, their staff clock in, and
+// no venue holds more guests than it has places.
+TEST(CityVenues, RobotsVisitAndStaffTheVenueBuildings) {
+    sim::World world = sim::World::Generate({.seed = 7, .robots = 1500});
+    std::map<sim::RoomKind, std::uint64_t> visits;
+    std::map<sim::RoomKind, std::uint64_t> clockIns;
+    world.SetEventSink([&](const sim::SimEvent& event) {
+        if (event.kind != sim::EventKind::ArrivedAtVenue && event.kind != sim::EventKind::ClockedIn) {
+            return;
+        }
+        const auto room = world.Rooms().Find(event.room);
+        if (!room || room->building->kind != sim::BuildingKind::Venue) {
+            return;
+        }
+        ++(event.kind == sim::EventKind::ArrivedAtVenue ? visits : clockIns)[room->room->kind];
+    });
+    std::uint32_t staff = 0;
+    for (const sim::Robot& robot : world.State().robots) {
+        const auto job = world.Rooms().Find(robot.workspace);
+        staff += job && job->building->kind == sim::BuildingKind::Venue ? 1U : 0U;
+    }
+    EXPECT_GT(staff, 0U);
+    for (sim::Tick minute = 0; minute < 4 * sim::kMinutesPerDay; ++minute) {
+        world.Step();
+        for (const sim::RoomKind kind : {sim::RoomKind::Cinema, sim::RoomKind::Theater}) {
+            for (const sim::RoomRef& venue : world.Rooms().RoomsOfKind(kind)) {
+                ASSERT_LE(world.GuestsIn(venue.room->id), venue.room->capacity) << venue.room->name;
+            }
+        }
+    }
+    for (const sim::RoomKind kind : {sim::RoomKind::Cinema, sim::RoomKind::Theater}) {
+        EXPECT_GT(visits[kind], 0U) << sim::FindVenueRules(kind)->label << " nobody visited";
+        EXPECT_GT(clockIns[kind], 0U) << sim::FindVenueRules(kind)->label << " nobody worked";
+    }
 }

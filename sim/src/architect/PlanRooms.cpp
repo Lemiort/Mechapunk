@@ -86,6 +86,8 @@ FloorPlate Shape(sim::BuildingKind kind, sim::BuildingStyle style,
         case sim::BuildingStyle::Hospital:
         case sim::BuildingStyle::Warehouse:
         case sim::BuildingStyle::Factory:
+        case sim::BuildingStyle::Cinema:
+        case sim::BuildingStyle::Theater:
             return whole;
         case sim::BuildingStyle::Setback: {
             const std::uint32_t top = std::max(1U, floors / 3);

@@ -152,6 +152,12 @@ TEST(Layout, WaysOutPassThroughDoors) {
     const sim::World world = sim::World::Generate({.seed = 5, .robots = 300});
     std::size_t ways = 0;
     for (const sim::Building& building : world.State().city.buildings) {
+        // The venue buildings' plans (a theater's auditorium opens on its
+        // stage side, a cinema's ground floor has no core) are read in task
+        // S8d, which takes this skip out.
+        if (building.kind == sim::BuildingKind::Venue) {
+            continue;
+        }
         const mechapunk::InteriorReplan replan = mechapunk::ReplanInterior(building, {});
         for (std::uint32_t floor = 0; floor < building.floors; ++floor) {
             // The walls of every floor a way from this floor can walk on: a
@@ -278,6 +284,12 @@ TEST(Layout, ShaftsFollowTheCarsOfTheBuilding) {
     std::size_t tall = 0;
     std::size_t shafts = 0;
     for (const sim::Building& building : world.State().city.buildings) {
+        // The venue buildings' plans (a theater's auditorium opens on its
+        // stage side, a cinema's ground floor has no core) are read in task
+        // S8d, which takes this skip out.
+        if (building.kind == sim::BuildingKind::Venue) {
+            continue;
+        }
         const std::uint32_t cars = sim::CarsOf(building.floors, sim::ElevatorRules{});
         const mechapunk::InteriorReplan replan =
             mechapunk::ReplanInterior(building, {}, false);

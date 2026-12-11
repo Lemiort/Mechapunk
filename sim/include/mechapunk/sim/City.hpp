@@ -37,7 +37,9 @@ struct Station {
     std::string name;
 };
 
-enum class BuildingKind : std::uint8_t { Habitat, Workplace };
+// A venue building (task S8c) is neither: a cinema or a theater standing on
+// its own lot, whose rooms are venues robots visit and work in.
+enum class BuildingKind : std::uint8_t { Habitat, Workplace, Venue };
 
 // How a building is built: the shape of each of its floors and its roof. The
 // view draws the walls, the interiors and the robots' ways from the plates of
@@ -60,6 +62,8 @@ enum class BuildingStyle : std::uint8_t {
     Hospital,       // Wards and treatment rooms.
     Warehouse,      // Pallet racking under a flat roof.
     Factory,        // Production lines under a ribbon of windows.
+    Cinema,         // Screens under a foyer (task S8c; a venue building's).
+    Theater,        // A stage and an auditorium (task S8c; a venue building's).
     // A dormitory: dorm rooms on every floor. Last on purpose - the view and
     // the statistics count the styles below by `static_cast` (task S5a);
     // `StyleOf` never picks it, dormitories set it where they are made.
@@ -78,6 +82,8 @@ enum class RoomKind : std::uint8_t {
     Shop,
     Clinic,       // Major repairs; also undoes wear.
     BlackMarket,  // Cheap repairs at night, sometimes with a dodgy part.
+    Cinema,       // A screen of a cinema building (task S8c).
+    Theater,      // The auditorium of a theater building (task S8c).
     // A ground-floor unit standing empty: a venue that closed, or a
     // workspace given up, until someone opens it again.
     VacantStore,

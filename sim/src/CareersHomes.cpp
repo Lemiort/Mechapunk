@@ -41,7 +41,15 @@ void World::ReviewHomes() {
         return best != nullptr ? std::optional{best->id} : std::nullopt;
     };
     const auto move = [&](Robot& robot, EntityId to) {
-        taken.erase(robot.apartment.value);
+        // The old home is free only when no flatmate still lives in it: a
+        // shared flat a flatmate leaves (an eviction, say) stays taken, or the
+        // next friends to share would be sent into it as a third.
+        const bool flatmate = std::ranges::any_of(state_.robots, [&](const Robot& other) {
+            return other.id != robot.id && other.apartment == robot.apartment;
+        });
+        if (!flatmate) {
+            taken.erase(robot.apartment.value);
+        }
         taken.insert(to.value);
         robot.apartment = to;
         if (robot.activity == RobotActivity::Resting) {

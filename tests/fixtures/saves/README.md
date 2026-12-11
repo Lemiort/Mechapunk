@@ -7,9 +7,9 @@ current version is kept.
 
 | File            | Version | How it was made                                                           |
 | --------------- | ------- | ------------------------------------------------------------------------- |
-| `v77-city.json` | 77      | `mechapunk-sim --seed 33 --robots 100 --minutes 28440 --save v77-city.json` (game 0.77.0) |
+| `v78-city.json` | 78      | `mechapunk-sim --seed 33 --robots 100 --minutes 28440 --save v78-city.json` (game 0.78.0) |
 
-`v77-city.json` stops on the third Saturday (Day 20, 18:00) in a town of 100
+`v78-city.json` stops on the third Saturday (Day 20, 18:00) in a town of 100
 robots, with every system of the game running: City Hall collecting taxes,
 venues with prices and rents moved, apartment classes, police and metro
 staff, gangs, a chronicle that names accounts, the city's free plots and
@@ -140,3 +140,9 @@ mini-market, a precinct, a hospital, a warehouse or a factory saves its
 or `"factory"`, at the floors and lot the lab's rules give that style (a lot
 may be bigger than the corner's 32 m: the style's least). `StyleOf` never
 picks them; the workplace's type does.
+
+From version 78 a city may hold venue buildings (task S8c): a building of kind
+`"venue"` stands in the style `"cinema"` or `"theater"` and holds rooms of
+kind `"cinema"` (a screen) or `"theater"` (an auditorium), each in the plan
+unit it stands in. They are venues like a bar: robots visit them and work
+shifts in them. A city of 100 robots has one of each.

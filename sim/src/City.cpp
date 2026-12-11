@@ -354,6 +354,19 @@ City GenerateCity(const CityParams& requested, Pcg32& random,
         city.buildings.push_back(std::move(workplace));
     }
 
+    // The cinemas and theaters (task S8c): venue buildings on lots of their
+    // own, a pair for every 2500 residents and at least one of each. Drawn
+    // after the workplaces, so no earlier draw moves.
+    if (!seedTown) {
+        const std::uint32_t pairs = std::max<std::uint32_t>(1, params.residents / 2500);
+        for (const RoomKind kind : {RoomKind::Cinema, RoomKind::Theater}) {
+            for (std::uint32_t number = 1; number <= pairs; ++number) {
+                city.buildings.push_back(
+                    MakeVenueBuilding(params, random, buildingsAt, ids, kind, number));
+            }
+        }
+    }
+
     // One metro depot per line, at its first station's corner: a single crew
     // room where drivers change shifts, sized for one driver per train (floor
     // of two) so every run has a staffed cab. Staff rules come from

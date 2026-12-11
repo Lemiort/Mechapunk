@@ -122,10 +122,41 @@ constexpr VenueRules kBlackMarket{.label = "black market",
                                   .maxCapacity = 14,
     .staff = {.shiftStarts = {Hour(22)}, .shifts = 1, .lengthMinutes = 420, .wage = 110, .guestsPerWorker = 10}};
 
+// The cinema and the theater (task S8c) stand in venue buildings of their
+// own, never in a habitat's shopfront. Seats are a screen's or an
+// auditorium's; the staff are the projectionist and ushers, the crew.
+constexpr VenueRules kCinema{.label = "cinema",
+                             .opensAt = Hour(12),
+                             .closesAt = Hour(2),
+                             .price = 12,
+                             .effects = {.charge = -2, .condition = 0,
+                                         .social = 10, .fun = 30},
+                             .socialPerGuest = 1,
+                             .socialGuestCap = 8,
+                             .minVisitMinutes = 90,
+                             .maxVisitMinutes = 150,
+                             .minCapacity = 20,
+                             .maxCapacity = 60,
+    .staff = {.shiftStarts = {Hour(12), Hour(18)}, .shifts = 2, .lengthMinutes = 480, .wage = 95, .guestsPerWorker = 20}};
+constexpr VenueRules kTheater{.label = "theater",
+                              .opensAt = Hour(17),
+                              .closesAt = Hour(1),
+                              .price = 20,
+                              .effects = {.charge = -2, .condition = 0,
+                                          .social = 14, .fun = 40},
+                              .socialPerGuest = 1,
+                              .socialGuestCap = 10,
+                              .minVisitMinutes = 120,
+                              .maxVisitMinutes = 180,
+                              .minCapacity = 30,
+                              .maxCapacity = 80,
+    .staff = {.shiftStarts = {Hour(17)}, .shifts = 1, .lengthMinutes = 480, .wage = 105, .guestsPerWorker = 20}};
+
 constexpr std::array kVenueKinds{RoomKind::Bar,         RoomKind::Diner,
                                  RoomKind::ChargingBay, RoomKind::RepairShop,
                                  RoomKind::Arcade,      RoomKind::Shop,
-                                 RoomKind::Clinic,      RoomKind::BlackMarket};
+                                 RoomKind::Clinic,      RoomKind::BlackMarket,
+                                 RoomKind::Cinema,      RoomKind::Theater};
 
 constexpr std::array<std::string_view, 8> kBarNames{
     "The Rusty Diode", "Chrome Lounge",  "Byte & Brew",   "The Overclock",
@@ -147,6 +178,10 @@ constexpr std::array<std::string_view, 4> kClinicNames{
     "Chassis General", "Mercy Mechanics", "St. Solder's", "Overhaul Ward"};
 constexpr std::array<std::string_view, 4> kBlackMarketNames{
     "The Back Door", "Grey Parts", "Under the Bridge", "No Questions"};
+constexpr std::array<std::string_view, 4> kCinemaNames{
+    "Lumen Multiplex", "The Flicker", "Cathode Cinema", "Reel Chrome"};
+constexpr std::array<std::string_view, 4> kTheaterNames{
+    "The Grand Circuit", "Proscenium 9", "The Neon Stage", "Old Gantry Theater"};
 
 // Staff for rooms that are not venues: two officers or drivers per shift.
 // Metro drivers are in from half an hour before the first train leaves the
@@ -196,6 +231,10 @@ const VenueRules* FindVenueRules(RoomKind kind) noexcept {
             return &kClinic;
         case RoomKind::BlackMarket:
             return &kBlackMarket;
+        case RoomKind::Cinema:
+            return &kCinema;
+        case RoomKind::Theater:
+            return &kTheater;
         case RoomKind::Apartment:
         case RoomKind::Workspace:
         case RoomKind::VacantStore:
@@ -262,6 +301,10 @@ std::span<const std::string_view> VenueNames(RoomKind kind) noexcept {
             return kClinicNames;
         case RoomKind::BlackMarket:
             return kBlackMarketNames;
+        case RoomKind::Cinema:
+            return kCinemaNames;
+        case RoomKind::Theater:
+            return kTheaterNames;
         case RoomKind::Apartment:
         case RoomKind::Workspace:
         case RoomKind::VacantStore:

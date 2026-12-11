@@ -440,8 +440,10 @@ void StockCity(WorldState& state, std::uint64_t seed) {
                         addOne(ItemKind::Baton, room, drawQuality());
                     }
                     break;
-                // Charging bays, repair shops, arcades, crew rooms and vacant
-                // stores keep no stock.
+                // Charging bays, repair shops, arcades, cinemas, theaters, crew
+                // rooms and vacant stores keep no stock.
+                case RoomKind::Cinema:
+                case RoomKind::Theater:
                 case RoomKind::ChargingBay:
                 case RoomKind::RepairShop:
                 case RoomKind::Arcade:

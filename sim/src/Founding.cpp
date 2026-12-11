@@ -50,6 +50,8 @@ std::string_view ChainKind(RoomKind kind) {
         case RoomKind::Shop: return "Goods";
         case RoomKind::Clinic: return "Clinics";
         case RoomKind::BlackMarket: return "Syndicate";
+        case RoomKind::Cinema: return "Screens";
+        case RoomKind::Theater: return "Stagecraft";
         default: return "Holdings";
     }
 }
