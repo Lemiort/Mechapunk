@@ -1,0 +1,9 @@
+# One door leaf of the metro car (task T1): 0.65 m along the car, 1.95 m high,
+# a window in its upper half (its glass is metro_door_glass), a recessed panel
+# below. Leaf-local axes: the leaf's middle at x = 0 and z = 0, its foot at
+# y = 0 (the car's floor), its faces toward +-x; the view stands it in the door
+# opening on the body's side and slides it along z.
+metro_door = box(0.04, 1.95, 0.65, at=(0, 0.975, 0))
+  | cut(box(0.2, 0.75, 0.44, at=(0, 1.43, 0)))
+  | cut(box(0.012, 0.7, 0.46, at=[(0.02, 0.55, 0), (-0.02, 0.55, 0)]))
+  | add(box(0.05, 0.03, 0.65, at=(0, 1.02, 0)))

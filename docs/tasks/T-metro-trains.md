@@ -60,7 +60,7 @@ one at each seated place.
 
 ## Steps
 
-### - [ ] T1. The models (assets, scripts)
+### - [x] T1. The models (assets, scripts)
 **Depends on:** nothing. **Save change:** no.
 **Open:** `scripts/export_forma.py`; one ornament for the style:
 `assets/forma/door.forma`; the Forma skill (`~/.agents/skills/forma/SKILL.md`).
@@ -81,6 +81,29 @@ set): read the `v` lines of each OBJ; every model stays within the sizes
 above; the body has no vertex in the four door openings; the door leaf is
 0.65 x 1.95 m within 2 cm.
 **Check:** ctest.
+
+**Outcome (2026-12-12):**
+- Thirteen models in `assets/forma/`, exported to `assets/models/metro/`
+  (`export_forma.py` sends `metro_*` there): the table's eleven plus
+  `metro_door_glass` (the door leaf's window, in the leaf's own axes, so it
+  slides with the leaf - the table's "door windows as their own pieces") and
+  `metro_poles` (the yellow poles and handrails, apart from the grey
+  interior: one material a mesh).
+- Leaf-local and seat-local axes, for T3: `metro_door` and
+  `metro_door_glass` have the leaf's middle at x = 0, z = 0, its foot at
+  y = 0 (the car's floor, 0.45 m over the rail) and its faces toward +-x,
+  0.04 m thick; the view stands it at x = +-1.405 (the opening's middle in
+  the shell) and slides it along z. `metro_seat` has its foot at y = 0, the
+  wall at x = -0.25 and its front toward +x; turn it 180 degrees about y for
+  the +x wall. The seats are wall-hung (no legs).
+- The body is an open-bottomed shell (the floor is `metro_interior`'s), its
+  walls 7 cm, a rounded roof; the interior's lining covers the walls' inner
+  face 1.5 cm in, so the inside reads grey. The car floor is low (0.45 m), so
+  the wheels are small (0.2 m radius) and stay under the body's 0.40 m line.
+- All meshes watertight (`forma eval --strict`); `MetroModel.*` (3 tests)
+  check the sizes, the free door openings and the leaf. Renders looked at
+  (iso, front, side, cut from above), not committed; the game has not drawn
+  them yet (T3).
 
 ### - [ ] T2. Places fit the car (boarding)
 **Depends on:** nothing. **Save change:** no (places are not saved

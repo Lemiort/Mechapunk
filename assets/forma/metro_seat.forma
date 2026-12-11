@@ -1,0 +1,9 @@
+# One seat of the metro car (task T1): 0.45 m wide along the car, its back to
+# the wall and its front toward the aisle (+x). Seat-local axes: its foot on
+# y = 0 (the car's floor), the wall at x = -0.25, the seat's middle at z = 0;
+# the view puts one at each seated place.
+metro_seat = box(0.45, 0.07, 0.44, at=(-0.025, 0.42, 0))
+  | bevel(sharp, 0.015)
+  | add(box(0.06, 0.52, 0.44, at=(-0.22, 0.73, 0)) | rot(0, 0, -6) | move(0.0, 0.0, 0))
+  | add(box(0.05, 0.25, 0.08, at=(-0.225, 0.26, 0)))
+  | add(box(0.3, 0.04, 0.08, at=(-0.1, 0.36, 0)))

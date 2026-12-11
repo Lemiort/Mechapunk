@@ -1,5 +1,6 @@
 """Exports the Forma models (assets/forma/*.forma) to the game's OBJ files
-(assets/models/deco/*.obj) with flat face normals and box-projected UVs.
+(assets/models/deco/*.obj; the metro car's models, named metro_*, to
+assets/models/metro/) with flat face normals and box-projected UVs.
 
 Forma's OBJ export has positions and faces only. The engine builds tangents
 from UVs for its normal mapping, and without UVs the tangents are zero and the
@@ -20,6 +21,14 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 FORMA = pathlib.Path("D:/Projects/forma/target/release/forma.exe")
 SOURCES = ROOT / "assets" / "forma"
 MODELS = ROOT / "assets" / "models" / "deco"
+METRO = ROOT / "assets" / "models" / "metro"
+
+
+def target_of(name: str) -> pathlib.Path:
+    """The OBJ a model exports to: the metro car's (task T1) in their own folder."""
+    folder = METRO if name.startswith("metro_") else MODELS
+    folder.mkdir(parents=True, exist_ok=True)
+    return folder / f"{name}.obj"
 
 
 def export(source: pathlib.Path, raw: pathlib.Path) -> None:
@@ -77,7 +86,7 @@ def main() -> int:
         for name in names:
             raw = pathlib.Path(scratch) / f"{name}.obj"
             export(SOURCES / f"{name}.forma", raw)
-            finish(raw, MODELS / f"{name}.obj")
+            finish(raw, target_of(name))
             print(f"{name}: ok")
     return 0
 

@@ -1,0 +1,28 @@
+# The metro car's shell (task T1): yellow, sides with window and door openings,
+# a roof with low equipment boxes, the inner end (-z) open in a gangway, the
+# cab end (+z) closed behind the black mask (metro_mask). Open below: the
+# floor is metro_interior's. Game axes: y up,
+# x across, z along the car, the cab toward +z, the rail at y = 0.
+_outer = extrude2d([(1.4, 0.4), (1.43, 0.95), (1.43, 2.45), (1.38, 2.85), (1.22, 3.08), (0.95, 3.2), (-0.95, 3.2), (-1.22, 3.08), (-1.38, 2.85), (-1.43, 2.45), (-1.43, 0.95), (-1.4, 0.4)], -6.5, 6.25)
+_inner = extrude2d([(1.33, 0.3), (1.36, 0.95), (1.36, 2.45), (1.31, 2.85), (1.15, 3.08), (0.88, 3.13), (-0.88, 3.13), (-1.15, 3.08), (-1.31, 2.85), (-1.36, 2.45), (-1.36, 0.95), (-1.33, 0.3)], -6.6, 6.18)
+# Door openings: 1.3 m wide, from the floor (0.45) to 2.40, at z = +-3.4, both sides.
+_door = box(0.4, 1.95, 1.3)
+# Windows: the saloon's, the cab's side window.
+_win = box(0.4, 1.0, 2.2)
+_winRear = box(0.4, 1.0, 1.75)
+_winCab = box(0.4, 0.9, 0.95)
+_gang = box(1.1, 2.0, 0.4)
+metro_body = _outer
+  | cut(_inner)
+  | cut(_door, at=[(1.42, 1.425, 3.4), (1.42, 1.425, -3.4), (-1.42, 1.425, 3.4), (-1.42, 1.425, -3.4)])
+  | cut(_win, at=[(1.42, 1.85, 1.25), (1.42, 1.85, -1.25), (-1.42, 1.85, 1.25), (-1.42, 1.85, -1.25)])
+  | cut(_winRear, at=[(1.42, 1.85, -5.2), (-1.42, 1.85, -5.2)])
+  | cut(_winCab, at=[(1.42, 1.9, 5.55), (-1.42, 1.9, 5.55)])
+  | cut(box(0.4, 1.0, 0.45, at=(1.42, 1.85, 4.45)))
+  | cut(box(0.4, 1.0, 0.45, at=(-1.42, 1.85, 4.45)))
+  | cut(_gang, at=(0, 1.45, -6.5))
+  # The windscreen's opening in the front wall, behind the mask's.
+  | cut(box(2.1, 1.2, 0.4, at=(0, 2.05, 6.25)))
+  | add(box(1.6, 0.16, 2.6, at=(0, 3.2, -2.2)))
+  | add(box(1.4, 0.14, 1.8, at=(0, 3.2, 2.4)))
+  | add(box(0.9, 0.12, 0.9, at=(0, 3.2, -5.2)))

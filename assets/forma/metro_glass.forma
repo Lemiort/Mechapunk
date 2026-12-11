@@ -1,0 +1,9 @@
+# The metro car's fixed glass (task T1): the side windows in the body's
+# openings and the raked windscreen in the mask. Game axes as metro_body.
+_pane = box(0.016, 1.0, 2.2)
+metro_glass = _pane | move(1.4, 1.85, 1.25)
+  | add(_pane, at=[(-1.4, 1.85, 1.25), (1.4, 1.85, -1.25), (-1.4, 1.85, -1.25)])
+  | add(box(0.016, 1.0, 1.75), at=[(1.4, 1.85, -5.2), (-1.4, 1.85, -5.2)])
+  | add(box(0.016, 1.0, 0.45), at=[(1.4, 1.85, 4.45), (-1.4, 1.85, 4.45)])
+  | add(box(0.016, 0.9, 0.95), at=[(1.4, 1.9, 5.55), (-1.4, 1.9, 5.55)])
+  | add(box(2.1, 1.2, 0.016) | rot(-9, 0, 0) | move(0, 2.05, 6.38))

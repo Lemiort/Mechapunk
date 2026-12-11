@@ -1,0 +1,2 @@
+# The window of one door leaf (task T1), in metro_door's leaf-local axes.
+metro_door_glass = box(0.012, 0.75, 0.44, at=(0, 1.43, 0))

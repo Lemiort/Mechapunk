@@ -88,8 +88,12 @@ add_executable(
     ProjectListsTests.cpp
     RouteWalksTests.cpp
     SocketsTests.cpp
+    MetroModelTests.cpp
 )
 target_link_libraries(layout_tests PRIVATE mechapunk_layout GTest::gtest_main)
+target_compile_definitions(layout_tests PRIVATE
+    MECHAPUNK_MODEL_DIR="${CMAKE_SOURCE_DIR}/assets/models"
+)
 gtest_discover_tests(layout_tests)
 
 # Every module must fit a small model's context: see docs/MODULES.md.

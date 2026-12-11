@@ -1,0 +1,2 @@
+# The metro car's tail lamps (task T1), glowing red, in the mask's recesses.
+metro_taillights_accent = box(0.16, 0.08, 0.04, at=[(0.6, 0.9, 6.48), (-0.6, 0.9, 6.48)])

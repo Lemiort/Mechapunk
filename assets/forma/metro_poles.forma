@@ -1,0 +1,8 @@
+# The metro car's grab poles and handrails (task T1), yellow: a pole in each
+# door's vestibule and between the seat bays, a handrail along the ceiling on
+# each side with its hangers. Game axes as metro_body.
+_pole = cyl(0.02, 2.43, segs=12, axis=y)
+metro_poles = _pole | move(0.62, 1.665, 3.4)
+  | add(_pole, at=[(-0.62, 1.665, 3.4), (0.62, 1.665, -3.4), (-0.62, 1.665, -3.4), (0.62, 1.665, 0), (-0.62, 1.665, 0), (0.62, 1.665, -6.1), (-0.62, 1.665, -6.1), (0.62, 1.665, 4.6), (-0.62, 1.665, 4.6)])
+  | add(cyl(0.018, 11.0, segs=10, axis=z, at=[(0.74, 2.55, -0.9), (-0.74, 2.55, -0.9)]))
+  | add(cyl(0.012, 0.32, segs=8, axis=y, at=[(0.74, 2.71, -6), (0.74, 2.71, -4), (0.74, 2.71, -2), (0.74, 2.71, 0), (0.74, 2.71, 2), (0.74, 2.71, 4), (-0.74, 2.71, -6), (-0.74, 2.71, -4), (-0.74, 2.71, -2), (-0.74, 2.71, 0), (-0.74, 2.71, 2), (-0.74, 2.71, 4)]))

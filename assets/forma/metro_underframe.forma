@@ -1,0 +1,19 @@
+# Under the metro car (task T1): two bogies (frames, springs, wheels on their
+# axles, brake discs), the third-rail shoes, the skirts, the boxes of the
+# equipment under the floor and the couplers. Game axes as metro_body.
+def bogie(z) = box(2.1, 0.12, 2.2, at=(0, 0.24, z))
+  | add(box(0.16, 0.1, 2.4, at=(0.98, 0.18, z)))
+  | add(box(0.16, 0.1, 2.4, at=(-0.98, 0.18, z)))
+  | add(cyl(0.2, 0.09, segs=28, axis=x, at=[(0.78, 0.2, z + 0.6), (-0.78, 0.2, z + 0.6), (0.78, 0.2, z - 0.6), (-0.78, 0.2, z - 0.6)]))
+  | add(cyl(0.05, 1.7, segs=12, axis=x, at=[(0, 0.2, z + 0.6), (0, 0.2, z - 0.6)]))
+  | add(cyl(0.15, 0.04, segs=24, axis=x, at=[(0.55, 0.2, z + 0.6), (-0.55, 0.2, z + 0.6), (0.55, 0.2, z - 0.6), (-0.55, 0.2, z - 0.6)]))
+  | add(cyl(0.06, 0.12, segs=12, axis=y, at=[(0.98, 0.34, z + 0.6), (-0.98, 0.34, z + 0.6), (0.98, 0.34, z - 0.6), (-0.98, 0.34, z - 0.6)]))
+  | add(box(0.06, 0.06, 0.3, at=[(1.36, 0.1, z + 1.05), (-1.36, 0.1, z + 1.05)]))
+  | add(box(0.3, 0.04, 0.06, at=[(1.22, 0.12, z + 1.05), (-1.22, 0.12, z + 1.05)]))
+metro_underframe = bogie(4.4)
+  | add(bogie(-4.4))
+  | add(box(0.04, 0.26, 6.2, at=[(1.37, 0.27, 0), (-1.37, 0.27, 0)]))
+  | add(box(0.04, 0.26, 0.6, at=[(1.37, 0.27, 6.0), (-1.37, 0.27, 6.0), (1.37, 0.27, -6.1), (-1.37, 0.27, -6.1)]))
+  | add(box(1.8, 0.22, 1.5, at=[(0, 0.29, 1.8), (0, 0.29, -1.8)]))
+  | add(box(1.2, 0.18, 1.0, at=(0, 0.31, 0)))
+  | add(box(0.3, 0.22, 0.25, at=[(0, 0.55, 6.42), (0, 0.55, -6.42)]))

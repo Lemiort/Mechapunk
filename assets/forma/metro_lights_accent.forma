@@ -1,0 +1,8 @@
+# The metro car's lights (task T1), glowing white: the strips along the
+# ceiling, the info screens over the doors inside, the destination screen in
+# the mask and the driver's screens. Game axes as metro_body.
+metro_lights_accent = box(0.12, 0.02, 11.0, at=(0.55, 2.85, -0.9))
+  | add(box(0.12, 0.02, 11.0, at=(-0.55, 2.85, -0.9)))
+  | add(box(0.03, 0.16, 0.6, at=[(1.3, 2.55, 3.4), (-1.3, 2.55, 3.4), (1.3, 2.55, -3.4), (-1.3, 2.55, -3.4)]))
+  | add(box(1.2, 0.18, 0.03) | rot(-9, 0, 0) | move(0, 2.86, 6.32))
+  | add(box(0.5, 0.03, 0.25, at=[(0.45, 1.24, 5.88), (-0.45, 1.24, 5.88)]))
