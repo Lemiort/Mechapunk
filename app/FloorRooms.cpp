@@ -331,8 +331,11 @@ std::vector<RoomUnit> RoomUnitsOf(const sim::Building& building, const LabFloorP
         free.push_back(static_cast<std::uint32_t>(zone));
     }
     for (std::size_t unit = 0; unit < plan.units.size(); ++unit) {
-        const LabSpace kind = plan.units[unit].kind;
-        if (IsShop(kind) || kind == LabSpace::Cinema || kind == LabSpace::Auditorium) {
+        // Halls only when open: the same test `fits` holds a venue's room to.
+        const LabUnit& space = plan.units[unit];
+        const bool hall = (space.kind == LabSpace::Cinema || space.kind == LabSpace::Auditorium) &&
+                          space.enclosure == LabEnclosure::Open;
+        if (IsShop(space.kind) || hall) {
             free.push_back(static_cast<std::uint32_t>(unit));
         }
     }

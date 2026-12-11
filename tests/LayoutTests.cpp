@@ -294,7 +294,7 @@ TEST(Layout, ShaftsFollowTheCarsOfTheBuilding) {
             shafts += doors.size();
             // A cinema's ground floor is halls and a foyer with no core (task
             // S8d): its screens hold the only rooms, and nobody rides up.
-            const bool coreless = building.kind == sim::BuildingKind::Venue && floor == 0;
+            const bool coreless = building.style == sim::BuildingStyle::Cinema && floor == 0;
             if (cars > 0 && doors.empty() && !coreless) {
                 EXPECT_TRUE(mechapunk::CorePoint(read.params, read.interior, floor).has_value())
                     << building.name << " floor " << floor;

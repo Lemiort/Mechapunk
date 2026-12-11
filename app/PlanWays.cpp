@@ -460,10 +460,13 @@ std::vector<NavPoint> WayOut(const KitParams& params, const LabInterior& interio
             // then along the core's front - or, where that runs through a room
             // cut out of the floor, round the rooms' walls (and the core).
             const glm::vec3 start = stops.back().position;
-            if (!hasCore && floor == 0) {
-                // A hall of a venue on a ground floor with no core (a cinema's
-                // screens, task S8d): across the open floor to the street,
-                // round the walls between the halls where they stand in the way.
+            if (open && !hasCore && floor == 0) {
+                // An open hall of a venue on a ground floor with no core (a
+                // cinema's screens, task S8d): across the open floor to the
+                // street, round the walls between the halls where they stand in
+                // the way. A closed unit there keeps the walk below, through
+                // its door. A coreless floor above the ground has no way down
+                // at all; venue rooms stand only on the ground floor.
                 const glm::vec3 front{start.x, 0.0F, inside.z1 + wall + 0.8F};
                 const std::vector<LabRect> halls = WallsIn(plan, inside, &unit);
                 const bool crossed = std::ranges::any_of(halls, [&](const LabRect& box) {

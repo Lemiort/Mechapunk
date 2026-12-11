@@ -243,7 +243,6 @@ CityView::CityView(const sim::City& city, std::uint64_t seed,
             NodePosition(building.entrance) +
             vec3{quadrant.x * offset.x * ring, 0.0F,
                  quadrant.y * offset.y * ring};
-        const bool habitat = building.kind == sim::BuildingKind::Habitat;
         const float height = static_cast<float>(building.floors) * kFloorHeight;
         BuildingShape& shape = shapes_[building.id.value];
         shape = {.center = centerOnGround,
@@ -451,7 +450,6 @@ void CityView::AddBuilding(const sim::Building& building, const bool site) {
         BatchStaticsFor(building.id.value);
         return;
     }
-    const bool habitat = building.kind == sim::BuildingKind::Habitat;
     const BuildingShape& shape = shapes_.at(building.id.value);
     std::vector<StaticItem> kit = KitItems(building, shape);
     const float signY = SignHeightMeters(PlanParamsOf(building)) * kS;
