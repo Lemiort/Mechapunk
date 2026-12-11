@@ -13,15 +13,24 @@ namespace mechapunk::sim {
 // Why the city raised this site: the shortage the nightly review read off
 // the saved history. `HomesShort` is the market's homes standing emptier than
 // homes may leave empty, `JobsShort` over the share of the population out of
-// work, each for seven nights in a row (Construction.cpp). `Unknown` is what
-// a project of an older save gets: a version 24 save names no reason, and a
-// migration must not invent a shortage the game of that save never recorded.
-// The save writes the names ("unknown", "homesShort", "jobsShort") the way
-// it writes a room's kind.
-enum class ProjectReason : std::uint8_t { Unknown, HomesShort, JobsShort };
+// work, each for seven nights in a row (Construction.cpp). `Redevelopment`
+// is why a demolition runs: an owner clearing an old building for a newer,
+// higher one (task S7). `Unknown` is what a project of an older save gets: a
+// version 24 save names no reason, and a migration must not invent a shortage
+// the game of that save never recorded. The save writes the names
+// ("unknown", "homesShort", "jobsShort", "redevelopment") the way it writes a
+// room's kind.
+enum class ProjectReason : std::uint8_t { Unknown, HomesShort, JobsShort, Redevelopment };
 
-// A building going up, from the night its project starts to the night it
-// finishes. `building` names the building itself: it stands in the city from
+// What a project does to its building: `Build` raises it floor by floor from
+// the ground up, `Demolish` takes floors away until none stands and the
+// building is gone (task S7). The save writes the names ("build",
+// "demolish"); a project of an older save is a build, the only kind that
+// existed before version 74.
+enum class ProjectKind : std::uint8_t { Build, Demolish };
+
+// A building going up or down, from the night its project starts to the night
+// it finishes. `building` names the building itself: it stands in the city from
 // the first night, raised on a lot of `City::lots` the project consumes,
 // and its floors grow as `floorsDone` counts the ones finished; its rooms
 // cannot be rented or staffed until the project is done. `owner` is the
@@ -43,12 +52,16 @@ struct Project {
     // The shortage that started the site, as `ProjectReason`; `Unknown` for a
     // project an older save started.
     ProjectReason reason{ProjectReason::Unknown};
+    // What the project does to its building; `Build` for a project of an
+    // older save, the only kind that existed before version 74.
+    ProjectKind kind{ProjectKind::Build};
 };
 
-// True when a project is raising this building. Its rooms cannot be rented or
-// staffed until the project is done: the floors above the ground one are still
-// going up, so hiring (`OpeningsFor`, Careers.cpp) and the homes a robot may
-// move into (`ReviewHomes`, Careers.cpp) skip them; a newcomer's choice of
+// True when a project stands over this building, raising it or taking it
+// down. Its rooms cannot be rented or staffed while a project is up: the
+// floors above the ground one are still going up, or are coming down, so
+// hiring (`OpeningsFor`, Careers.cpp) and the homes a robot may move into
+// (`ReviewHomes`, Careers.cpp) skip them; a newcomer's choice of
 // apartment does the same in step D2c2 (LifeCycle.cpp). `WorldState` keeps the
 // projects sorted by building id, so the lookup is a binary search; callers ask
 // per room and never iterate the list.

@@ -13,7 +13,7 @@ how to make room in a module). One step, one commit; tick it in this file.
 
 ## Steps
 
-### - [ ] S7a. Demolition is a project (construction, saves)
+### - [x] S7a. Demolition is a project (construction, saves)
 **Depends on:** S5c. **Save change:** yes.
 **Open:** `sim/include/mechapunk/sim/Construction.hpp` (`Project`,
 `ProjectReason`, `IsUnderConstruction`), `sim/src/Construction.cpp`
@@ -87,6 +87,52 @@ number moves). New fixture `v74-city.json`
 README's table holds the command), `SaveFixtureTests.cpp` (:45-47) points
 at it, the v73 fixture goes, and the README's table row and prose follow
 (tests/fixtures/saves/README.md).
+
+**Outcome (2026-12-11):**
+- `Project` gains `ProjectKind kind{Build}` (`Build`, `Demolish`) and
+  `ProjectReason` gains `Redevelopment`; both name in the `glz::meta`
+  specializations ("build"/"demolish", "redevelopment") and save with the
+  world. `kCurrentSaveVersion` and `kOldestSupportedSaveVersion` rise to 74,
+  `kGameVersion` to "0.74.0"; no migration (the oldest supported rises with
+  the current). Settings `demolishFloorsPerNight{4}` (1-20) and
+  `demolitionCostNight{200}` (0-1000000, the `siteSuppliesNight` default)
+  join the construction group and `kEntries`; the limits test runs both ends.
+- `ReviewConstruction` grows a demolition branch per project: pay
+  `demolitionCostNight` through `PaySupplies` (owner's credits down,
+  `costSoFar` up), take the top `demolishFloorsPerNight` floors with their
+  rooms, the `floorDemand` entries for those floors and the items placed in
+  those rooms; with no floors left, erase the building from `city.buildings`
+  and insert its plot back into `city.lots` at the node's free corner,
+  node-then-corner sorted, ending the project the same pass. `daysLeft`
+  counts down as a build's; `projectsStarted`/`projectsFinished` count
+  sites going up only, so a demolition counts in no `today` counter. A
+  demolition makes `IsUnderConstruction` true, so hiring, homes and property
+  skip the building already (S7b-S7c's "no new tenants" comes for free).
+- The view draws a building under demolition as the scaffold at its current
+  floors: `UpdateCity` takes the frame's projects and `IsDemolishing` joins
+  `IsSite` in the scaffold condition (`main.cpp:455` passes `frame->projects`).
+- Test `Construction.ADemolitionTakesAnEmptyBuildingDownFloorByFloor` on a
+  hand-made empty 12-floor block: three nights at the default rate, each
+  night the owner's credits and `costSoFar` down/up by `demolitionCostNight`
+  (the corporation's supplies book holding exactly that - the midnight
+  rollover clears it before the review bills, and the rent and upkeep the
+  corporation receives go straight back into the supply market at the 100 per
+  cent share the test sets), the top floors gone night by night, the plot back
+  in `city.lots` at the node's free corner, `ValidateWorldState` passing and
+  the world saving and loading. Tenants and a gang's turf are S7b-S7c's.
+- Made room per the guide's recipe: two wage tests split out of
+  `tests/CareersTests.cpp` to `tests/CareersWagesTests.cpp` (module
+  `careers-wages`), the plot test to `tests/ConstructionPlotsTests.cpp`
+  (module `construction-plots`) and the floor-demand test to
+  `tests/ConstructionDemandTests.cpp` (module `construction-demand`) - all
+  pure moves, `docs/MODULES.md` regenerated, `context_budget.py` exits 0.
+- Check: build green; `ctest` 409/409 (408 base + the demolition test) at
+  `-j 4` and again at `-j 8`; `context_budget.py` exit 0; the quick run
+  reproduces the S5c Day 6 record exactly (9794 walks, 10 late, 161064
+  earned, 107472 spent, 18471 rent, money 984721). Fixture `v74-city.json`
+  generated and regenerates byte-identical, `SaveFixtureTests.cpp`
+  repointed, the v73 fixture deleted and the README's table row and prose
+  updated; `SaveTests`' hand-made project JSON carries the new `kind` key.
 
 ### - [ ] S7b. Moving out (careers, property)
 **Depends on:** S7a. **Save change:** yes.

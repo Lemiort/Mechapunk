@@ -190,40 +190,6 @@ sim::World WorkingCity() {
 }
 }  // namespace
 
-TEST(Careers, LevelsPayMoreAndTakeLongerToClimb) {
-    EXPECT_EQ(sim::WageAtLevel(100, 0), 100U);
-    EXPECT_EQ(sim::WageAtLevel(100, 1), 115U);
-    EXPECT_EQ(sim::WageAtLevel(100, 3), 145U);
-    EXPECT_LT(sim::PromotionTarget(0), sim::PromotionTarget(1));
-    EXPECT_EQ(sim::JobTitle(0), "junior");
-    EXPECT_EQ(sim::JobTitle(sim::kMaxJobLevel), "lead");
-}
-
-TEST(Careers, WagesFollowTheJobLevel) {
-    sim::World world = sim::World::Generate({.seed = 3, .robots = 120});
-    std::uint64_t shifts = 0;
-    world.SetEventSink([&](const sim::SimEvent& event) {
-        if (event.kind != sim::EventKind::ShiftEnded) {
-            return;
-        }
-        const sim::Robot* robot = world.FindRobot(event.robot);
-        const auto room = world.Rooms().Find(event.room);
-        ASSERT_TRUE(robot != nullptr && room.has_value());
-        // The level's wage, at the share of it the employer pays now.
-        const sim::Organization* employer = world.FindOrganization(room->room->owner);
-        ASSERT_NE(employer, nullptr);
-        // The level's wage at the employer's share of it, less the wage tax.
-        const std::int64_t wage =
-            static_cast<std::int64_t>(
-                sim::WageAtLevel(sim::JobShift(*room, robot->id).wage, robot->jobLevel)) *
-            employer->payPercent / 100;
-        EXPECT_EQ(event.credits, wage - (wage * static_cast<std::int64_t>(sim::SimSettings{}.economy.wageTaxPercent) / 100));
-        ++shifts;
-    });
-    world.RunFor(3 * sim::kMinutesPerDay);
-    EXPECT_GT(shifts, 200U);
-}
-
 // A robot that has done well enough is promoted at the end of its shift.
 TEST(Careers, GoodWorkIsPromoted) {
     const sim::World city = WorkingCity();

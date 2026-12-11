@@ -72,7 +72,13 @@ template <>
 struct glz::meta<mechapunk::sim::ProjectReason> {
     using enum mechapunk::sim::ProjectReason;
     static constexpr auto value =
-        enumerate("unknown", Unknown, "homesShort", HomesShort, "jobsShort", JobsShort);
+        enumerate("unknown", Unknown, "homesShort", HomesShort, "jobsShort", JobsShort,
+                  "redevelopment", Redevelopment);
+};
+template <>
+struct glz::meta<mechapunk::sim::ProjectKind> {
+    using enum mechapunk::sim::ProjectKind;
+    static constexpr auto value = enumerate("build", Build, "demolish", Demolish);
 };
 template <>
 struct glz::meta<mechapunk::sim::BodyPart> {

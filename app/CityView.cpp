@@ -70,6 +70,21 @@ bool IsSite(const sim::Building& building) {
     return false;
 }
 
+// True when a Demolish project names this building (task S7): the view draws
+// it as the scaffold a site is, though a building coming down holds no site
+// office room to say so. Projects are sorted by building id, so the lookup is
+// a binary search, the way `IsUnderConstruction` (Construction.hpp) does it.
+bool IsDemolishing(const std::shared_ptr<const std::vector<sim::Project>>& projects,
+                   const sim::Building& building) {
+    if (projects == nullptr) {
+        return false;
+    }
+    const auto found =
+        std::ranges::lower_bound(*projects, building.id, std::less{}, &sim::Project::building);
+    return found != projects->end() && found->building == building.id &&
+           found->kind == sim::ProjectKind::Demolish;
+}
+
 // Quadrants around an intersection: (+x,+z), (-x,+z), (+x,-z), (-x,-z).
 constexpr std::array<vec2, 4> kQuadrants{vec2{1.0F, 1.0F}, vec2{-1.0F, 1.0F},
                                          vec2{1.0F, -1.0F}, vec2{-1.0F, -1.0F}};
@@ -309,12 +324,14 @@ vec3 CityView::UnitColor(sim::EntityId room) const {
     return found && KindHasNeonSign(found->room->kind) ? StoreNeon(found->room->kind) : vec3(0.0F);
 }
 
-void CityView::UpdateCity(const sim::City& city) {
+void CityView::UpdateCity(const sim::City& city,
+                          const std::shared_ptr<const std::vector<sim::Project>>& projects) {
     // Rooms change all the time: their kinds, names, owners and sizes. The
     // index and every plan of a floor follow. Buildings appear when a
-    // project raises one (task D): redraw those whose drawn shape no longer
-    // matches - new, taller, scaffold turned finished - and drop any the
-    // simulation no longer has.
+    // project raises one (task D) and disappear when a Demolish project takes
+    // them (task S7): redraw those whose drawn shape no longer matches - new,
+    // taller, scaffold turned finished - and drop any the simulation no
+    // longer has.
     // Streets the city grew (task K, step K9): draw them before the buildings
     // that may stand on them.
     const bool grew = city.nodes.size() > city_.nodes.size();
@@ -353,14 +370,16 @@ void CityView::UpdateCity(const sim::City& city) {
     crewLines_.clear();
     driverPlans_.clear();
     for (const sim::Building& building : city_.buildings) {
-        const bool site = IsSite(building);
+        // A scaffold for a site going up and for a building coming down: the
+        // Demolish project names it, the site office room does not (task S7).
+        const bool site = IsSite(building) || IsDemolishing(projects, building);
         const auto drawn = shapes_.find(building.id.value);
         if (drawn != shapes_.end() && drawn->second.floors == building.floors &&
             drawn->second.scaffold == site) {
             continue;
         }
         RemoveBuilding(building.id);
-        AddBuilding(building);
+        AddBuilding(building, site);
     }
     std::vector<std::uint64_t> gone;
     for (const auto& [id, shape] : shapes_) {
@@ -399,9 +418,8 @@ vec3 CityView::PlotCenter(const sim::Building& building) const {
                 quadrant.y * offset.y * ring};
 }
 
-void CityView::AddBuilding(const sim::Building& building) {
+void CityView::AddBuilding(const sim::Building& building, const bool site) {
     const vec3 centerOnGround = PlotCenter(building);
-    const bool site = IsSite(building);
     const float height = static_cast<float>(building.floors) * kFloorHeight;
     shapes_[building.id.value] = {.center = centerOnGround,
                                   .height = height,

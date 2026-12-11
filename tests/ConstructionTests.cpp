@@ -8,7 +8,11 @@
 // live in `tests/SiteOfficeTests.cpp`, and the tests of what a site pays and
 // records - its supplies, its cost so far, its reason - in
 // `tests/SiteSuppliesTests.cpp`, both split by topic as D2c3 split the venue
-// tests from the housing ones.
+// tests from the housing ones. To make room (task S7a, step S7a) the plot a
+// site takes - the free corner nearest the middle of the grid - moved to
+// `tests/ConstructionPlotsTests.cpp` and the demands a raise records to
+// `tests/ConstructionDemandTests.cpp`; here stands the test of the other kind
+// of project: a Demolish project taking an empty building down floor by floor.
 
 #include <gtest/gtest.h>
 
@@ -93,6 +97,19 @@ namespace {
         }
     }
     return held;
+}
+
+// The economy's organization of a sector, in the order `Economy` keeps them;
+// the city has one Utilities organization, the power and water corporation
+// (Founding.cpp), which a demolition's owner is.
+[[nodiscard]] const sim::Organization* SectorOrganization(
+    const sim::WorldState& state, sim::Sector sector) {
+    for (const sim::Organization& organization : state.economy.organizations) {
+        if (organization.sector == sector) {
+            return &organization;
+        }
+    }
+    return nullptr;
 }
 
 // The city's building with this id.
@@ -185,34 +202,6 @@ namespace {
     return nullptr;
 }
 
-// The plot nearest the middle of the grid, the way Construction.cpp picks
-// one: the mean of the node coordinates, and the saved order of the plots
-// breaks a tie.
-[[nodiscard]] sim::NodeId MiddlePlot(const sim::WorldState& state, sim::BuildingKind kind) {
-    // The free plot nearest the middle on the side zoning gives the kind, as
-    // `ReviewConstruction` picks it.
-    const sim::Zoning zoning = sim::ZoningOf(state.city);
-    std::optional<sim::NodeId> best;
-    std::int64_t bestDistance = 0;
-    for (const bool keepOut : {state.settings.construction.zoning != 0, false}) {
-        for (const sim::CityLot& lot : state.city.lots) {
-            const sim::CityNode& node = state.city.nodes[lot.node.value];
-            if (keepOut && !zoning.Allows(kind, node)) {
-                continue;
-            }
-            const std::int64_t distance = zoning.DistanceSquared(node);
-            if (!best.has_value() || distance < bestDistance) {
-                best = lot.node;
-                bestDistance = distance;
-            }
-        }
-        if (best.has_value()) {
-            break;
-        }
-    }
-    return best.value_or(sim::NodeId{0});
-}
-
 }  // namespace
 
 TEST(Construction, GrowsOneFloorPerNightAndEndsWhenDone) {
@@ -290,101 +279,126 @@ TEST(Construction, GrowsOneFloorPerNightAndEndsWhenDone) {
     }
 }
 
-TEST(Construction, RaisedFloorsRecordTheDemandTheirPlanRead) {
-    // A habitat site's raised floors record the demands their plans were cut
-    // with (task S6, step S6a): each night's raise appends the floor and the
-    // `HomeDemand()` its `HabitatPlanParams` read that night - the very array
-    // the plan was cut with - before a room of the plan is pushed.
-    sim::World world = sim::World::Generate({.seed = 5, .robots = 1000});
-    const std::uint64_t highestAtStart = world.State().city.buildings.back().id.value;
-    const sim::Project* site = RunUntilSiteOf(world, 40, sim::BuildingKind::Habitat);
-    ASSERT_TRUE(site != nullptr) << "no habitat site in 40 days";
-    const sim::EntityId home = site->building;
-    const std::uint32_t nights = site->daysLeft;
+TEST(Construction, ADemolitionTakesAnEmptyBuildingDownFloorByFloor) {
+    // The other kind of project (task S7a): a hand-made empty block on a free
+    // plot, and a Demolish project of the nights a 12-floor building takes at
+    // the default rate - three. The power and water corporation pays
+    // `demolitionCostNight` a night, the top floors go first, and the last
+    // night returns the plot to the city. The block holds nobody: tenants and
+    // a gang's turf are S7b-S7c's concern.
+    sim::WorldState state = sim::World::Generate({.seed = 5, .robots = 1000}).State();
 
-    // The ground floor stands without a raise: nothing is recorded yet.
-    const sim::Building* standing = BuildingWithId(world.State(), home);
-    ASSERT_TRUE(standing != nullptr);
-    EXPECT_TRUE(standing->floorDemand.empty()) << "the ground floor was not raised";
+    // The owner: the city's one Utilities organization (Founding.cpp).
+    const sim::Organization* utilities =
+        SectorOrganization(state, sim::Sector::Utilities);
+    ASSERT_TRUE(utilities != nullptr) << "the city has a power and water corporation";
+    const sim::EntityId owner = utilities->id;
+    const std::int64_t creditsAtStart = utilities->credits;
 
-    // One night at a time: each raises the floor above the last and records
-    // the demand its plan read that night, the list sorted by floor. The
-    // demand is read at the midnight raise, before the rooms are pushed; by
-    // the end of the day robots have moved and the new homes stand, so the
-    // recount drifts - the test asks that a demand was recorded, not that it
-    // matches the end-of-day count.
-    for (std::uint32_t night = 1; night != nights + 1; ++night) {
-        world.RunFor(sim::kMinutesPerDay);
-        const sim::Building* building = BuildingWithId(world.State(), home);
-        ASSERT_TRUE(building != nullptr);
-        ASSERT_EQ(building->floorDemand.size(), night) << "night " << night;
-        const sim::FloorDemand& entry = building->floorDemand.back();
-        EXPECT_EQ(entry.floor, night) << "the floor raised that night";
-        EXPECT_GT(entry.demand[0] + entry.demand[1] + entry.demand[2] + entry.demand[3],
-                  0U)
-            << "floor " << night << " recorded a demand";
-    }
+    // The whole night's ask moves at a 100 per cent supply share, so the
+    // demolition's cost is exactly `demolitionCostNight` (PaySupplies,
+    // Money.cpp); at the default 95 per cent it would be 190.
+    state.settings.economy.utilitySupplyPercent = 100;
+    const std::int64_t perNight = state.settings.construction.demolitionCostNight;
+    const std::uint32_t perNightFloors = state.settings.construction.demolishFloorsPerNight;
+    const std::uint32_t nights = (12 + perNightFloors - 1) / perNightFloors;
+    ASSERT_EQ(nights, 3U) << "the default rate takes a 12-floor building down in three nights";
 
-    // The site's nights are up: the project is dropped and the building is
-    // ordinary, its list still in floor order.
-    EXPECT_TRUE(std::ranges::none_of(
-        world.State().projects, [home](const sim::Project& each) {
-            return each.building == home;
-        }));
-    const sim::Building* raised = BuildingWithId(world.State(), home);
-    ASSERT_TRUE(raised != nullptr);
-    EXPECT_EQ(raised->floors, nights + 1U);
-    ASSERT_EQ(raised->floorDemand.size(), nights);
-    for (std::size_t index = 1; index != raised->floorDemand.size(); ++index) {
-        EXPECT_LT(raised->floorDemand[index - 1].floor, raised->floorDemand[index].floor)
-            << "sorted by floor";
-    }
+    // The hand-made block: the first free plot of the saved list - its node's
+    // first free corner - takes an empty 12-floor Habitat. The allocator's id
+    // is the highest there is, so the block stands at the end of
+    // `city.buildings`, still sorted by id.
+    ASSERT_FALSE(state.city.lots.empty());
+    const sim::CityLot plot = state.city.lots.front();
+    state.city.lots.erase(state.city.lots.begin());
+    const sim::EntityId block = state.ids.Allocate();
+    state.city.buildings.push_back(sim::Building{
+        .id = block,
+        .name = "Demolition Block",
+        .kind = sim::BuildingKind::Habitat,
+        .entrance = plot.node,
+        .floors = 12,
+    });
 
-    // The buildings generation made record nothing: only a construction
-    // raise records, and a workplace's plan reads no demand.
-    for (const sim::Building& building : world.State().city.buildings) {
-        if (building.id.value <= highestAtStart) {
-            EXPECT_TRUE(building.floorDemand.empty()) << building.name;
-        }
-    }
-}
+    // The project's start sets its nights: ceil(floors / the rate), the way
+    // S7c's owner rule will set them too.
+    state.projects.push_back(sim::Project{
+        .building = block,
+        .owner = owner,
+        .daysLeft = nights,
+        .floorsDone = 0,
+        .costSoFar = 0,
+        .reason = sim::ProjectReason::Redevelopment,
+        .kind = sim::ProjectKind::Demolish,
+    });
 
-TEST(Construction, ASiteTakesTheFreePlotNearestTheMiddle) {
-    auto made = sim::World::FromState(JobsTakenState(5, 1000));
+    auto made = sim::World::FromState(std::move(state));
     ASSERT_TRUE(made.has_value()) << made.error();
-    const sim::NodeId middle = MiddlePlot(made->State(), sim::BuildingKind::Workplace);
-    const std::uint64_t highestBuilding = made->State().city.buildings.back().id.value;
-    const std::size_t plots = made->State().city.lots.size();
-    const std::size_t buildings = made->State().city.buildings.size();
 
-    ASSERT_TRUE(RunUntilSiteOf(*made, 20, sim::BuildingKind::Workplace) != nullptr);
-    const sim::WorldState& after = made->State();
-    EXPECT_GT(after.city.buildings.size(), buildings);
-    EXPECT_EQ(after.city.lots.size(), plots - (after.city.buildings.size() - buildings))
-        << "every new building consumes one plot";
-
-    int raised = 0;
-    for (const sim::Building& building : after.city.buildings) {
-        if (building.id.value <= highestBuilding) {
-            continue;
+    // Night by night: the owner's credits down by the night's price and the
+    // project's cost so far up by it, the top floors gone, and - the midnight
+    // rollover having cleared the books before the review ran - the
+    // demolition the only thing in the corporation's supplies book. No other
+    // path pays the corporation between the readings: the rent and upkeep it
+    // receives at midnight go straight back into the supply market at the 100
+    // per cent share, and no robot owns an apartment for the property market
+    // to trade.
+    for (std::uint32_t night = 1; night != nights + 1; ++night) {
+        made->RunFor(sim::kMinutesPerDay);
+        const sim::WorldState& after = made->State();
+        const sim::Organization* corporation =
+            SectorOrganization(after, sim::Sector::Utilities);
+        ASSERT_TRUE(corporation != nullptr);
+        EXPECT_EQ(corporation->credits,
+                  creditsAtStart - static_cast<std::int64_t>(night) * perNight)
+            << "night " << night;
+        EXPECT_EQ(corporation->today.supplies, perNight) << "night " << night;
+        const sim::Building* standing = BuildingWithId(after, block);
+        if (night != nights) {
+            ASSERT_TRUE(standing != nullptr) << "night " << night;
+            EXPECT_EQ(standing->floors, 12U - perNightFloors * night)
+                << "night " << night;
+            const auto going = std::ranges::find_if(
+                after.projects, [block](const sim::Project& each) {
+                    return each.building == block;
+                });
+            ASSERT_TRUE(going != after.projects.end()) << "night " << night;
+            EXPECT_EQ(going->costSoFar, static_cast<std::int64_t>(night) * perNight)
+                << "night " << night;
+            EXPECT_EQ(going->daysLeft, nights - night) << "night " << night;
+        } else {
+            EXPECT_TRUE(standing == nullptr) << "the last floor is down";
         }
-        ++raised;
-        EXPECT_EQ(building.floors, 1U) << "the building stands from the first night";
-        ASSERT_EQ(building.rooms.size(), 1U) << "its ground floor is the site office";
-        EXPECT_EQ(building.rooms.front().kind, sim::RoomKind::SiteOffice);
     }
-    EXPECT_GT(raised, 0);
 
-    // The first new building of the middle node's lowest free corner.
-    bool onMiddle = false;
+    // The plot is back: the node's remaining buildings leave the block's
+    // corner free again, and the saved list holds that plot in its
+    // node-then-corner order - the very plot the block stood on.
+    const sim::WorldState& after = made->State();
+    std::uint32_t taken = 0;
     for (const sim::Building& building : after.city.buildings) {
-        onMiddle = onMiddle || (building.id.value > highestBuilding && building.entrance == middle);
+        if (building.entrance.value == plot.node.value) {
+            ++taken;
+        }
     }
-    EXPECT_TRUE(onMiddle) << "the site nearest the middle of the grid";
+    EXPECT_EQ(taken, plot.corner) << "the node's buildings leave the plot's corner free";
+    const sim::CityLot returned{.node = plot.node, .corner = plot.corner};
+    EXPECT_TRUE(std::ranges::contains(after.city.lots, returned))
+        << "the plot is back in the saved list";
 
-    // A plot a building already stands on would be refused on the next load.
+    // The city stands valid without the block, and the world saves and loads
+    // with the plot back and no project standing.
     EXPECT_TRUE(sim::ValidateWorldState(after).has_value())
         << sim::ValidateWorldState(after).error();
+    auto json = sim::SerializeWorld(after);
+    ASSERT_TRUE(json.has_value());
+    auto loaded = sim::DeserializeWorld(*json);
+    ASSERT_TRUE(loaded.has_value()) << loaded.error();
+    auto resumed = sim::World::FromState(std::move(*loaded));
+    ASSERT_TRUE(resumed.has_value()) << resumed.error();
+    EXPECT_TRUE(BuildingWithId(resumed->State(), block) == nullptr);
+    EXPECT_TRUE(std::ranges::contains(resumed->State().city.lots, returned));
+    EXPECT_TRUE(resumed->State().projects.empty()) << "the city started no site of its own";
 }
 
 TEST(Construction, KeepsTheCityValidAndSavable) {

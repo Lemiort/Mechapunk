@@ -124,6 +124,17 @@ struct ConstructionSettings {
     // are what every other sector buys from it.
     std::int64_t siteSuppliesNight{200};
 
+    // Floors a demolition takes down a night: a demolition project's
+    // `daysLeft` is ceil(floors / this) at its start (Construction.cpp), and
+    // each night the building loses this many floors' rooms until none stands
+    // and the plot is free again (task S7).
+    std::int64_t demolishFloorsPerNight{4};
+
+    // Credits a demolition costs a night, the same price as a site's supplies
+    // (`siteSuppliesNight` above), paid through `PaySupplies` like the
+    // supplies and counted into the project's `costSoFar`.
+    std::int64_t demolitionCostNight{200};
+
     // The share of the market's homes that may stand empty before homes are short.
     // The market's homes are the ones `SetPrices` (Units.cpp) counts class by class
     // when it moves market rents: every apartment but a government dorm room, that

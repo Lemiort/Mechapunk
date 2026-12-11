@@ -452,7 +452,7 @@ private:
             following_ = false;
         }
         if (frame != nullptr && frame->cityVersion != cityVersion_ && frame->city != nullptr) {
-            city_.UpdateCity(*frame->city);  // Units opened or closed.
+            city_.UpdateCity(*frame->city, frame->projects);  // Units opened or closed.
             cityVersion_ = frame->cityVersion;
         }
         if (frame != nullptr) {

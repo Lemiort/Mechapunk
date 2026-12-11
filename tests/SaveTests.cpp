@@ -59,9 +59,11 @@ void PushChronicleEntry(sim::SaveDocument& chronicle, std::uint64_t tick) {
     chronicle.get_array().push_back(std::move(entry));
 }
 
-// Appends one project to a save document: all six keys the format has for a
+// Appends one project to a save document: all seven keys the format has for a
 // project, one day left, `floorsDone` floors finished, `costSoFar` credits
-// paid for its supplies and the shortage `reason` that started it.
+// paid for its supplies, the shortage `reason` that started it and the
+// `kind` of work the project does - a build, the only kind a save of the
+// version before 74 could hold.
 void PushProject(sim::SaveDocument& projects, std::uint64_t building,
                  std::uint64_t owner, std::uint64_t floorsDone = 1,
                  std::int64_t costSoFar = 0, std::string_view reason = "homesShort") {
@@ -72,6 +74,7 @@ void PushProject(sim::SaveDocument& projects, std::uint64_t building,
     project["floorsDone"] = floorsDone;
     project["costSoFar"] = costSoFar;
     project["reason"] = std::string(reason);
+    project["kind"] = std::string("build");
     projects.get_array().push_back(std::move(project));
 }
 

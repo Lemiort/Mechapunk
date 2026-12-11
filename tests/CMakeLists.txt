@@ -20,8 +20,11 @@ add_executable(sim_tests
     GangCrimeTests.cpp
     GangOfficerTests.cpp
     CareersTests.cpp
+    CareersWagesTests.cpp
     ChronicleTests.cpp
     ConstructionTests.cpp
+    ConstructionPlotsTests.cpp
+    ConstructionDemandTests.cpp
     SiteOfficeTests.cpp
     SiteStyleTests.cpp
     SiteSuppliesTests.cpp

@@ -173,8 +173,12 @@ public:
         sim::EntityId robot) const;
 
     [[nodiscard]] const sim::City& City() const noexcept { return city_; }
-    // Takes on rooms that opened, closed or changed hands in the simulation.
-    void UpdateCity(const sim::City& city);
+    // Takes on rooms that opened, closed or changed hands in the simulation,
+    // and the projects beside them: a building a Demolish project names is
+    // drawn as the scaffold with its current floors, though it holds no site
+    // office to say so (task S7).
+    void UpdateCity(const sim::City& city,
+                    const std::shared_ptr<const std::vector<sim::Project>>& projects);
     [[nodiscard]] const sim::Metro& Transit() const noexcept { return metro_; }
     // The middle of a station's platforms, up on the deck; the street there
     // while it has none.
@@ -538,9 +542,12 @@ private:
     // or for the rest by area, mesh and material.
     void BuildStaticBatches();
     // Draws one building the view has not drawn yet - a project raised one
-    // on a free plot (task D): its block or scaffold, facade and signs,
-    // batched under the building so they hide while it is open.
-    void AddBuilding(const sim::Building& building);
+    // on a free plot (task D), or one a demolition is taking down (task S7,
+    // drawn as the scaffold with its current floors): its block or scaffold,
+    // facade and signs, batched under the building so they hide while it is
+    // open. `site` is whether the building is a scaffold: a project raising
+    // it holds the site office, or a Demolish project names it.
+    void AddBuilding(const sim::Building& building, bool site);
     // Drops every static and sign of a building the view drew and the
     // simulation no longer has.
     void RemoveBuilding(sim::EntityId building);
