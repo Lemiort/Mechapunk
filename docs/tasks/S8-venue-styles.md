@@ -182,7 +182,7 @@ round-trips.
 **Check:** build; ctest; quick run (record moves - new baseline); 40-day
 before/after (new entertainment venues shift social/fun balance).
 
-### - [ ] S8d. Cinema and theater in the view
+### - [x] S8d. Cinema and theater in the view
 **Depends on:** S8c. **Save change:** no (view only).
 **Open:** `app/CityView.cpp` (the `kind == Habitat` checks :234, :442, the
 placement loop :219-255), `app/CityViewInternal.hpp` (`kQuadrantOffset` :36,
@@ -210,4 +210,27 @@ exactly (a view step changes no sim number).
 
 ## Outcome
 
-(One line per step, written after the edits land.)
+(Done 2026-12-12; the user has not yet looked at it in the game.)
+
+- **S8a** - `blockMeters` 140. Ride steps saved against a shorter timetable are
+  pointed at the last run (`TransitGrowth.cpp`). Walks are longer: after it
+  five robot tests took new seeds, and the robots with a need at zero after a
+  fortnight rose (seeds 1-12: 27 to 100 of 300; `World.FewRobotsRunOutOfAnyNeed`
+  now runs seed 8) - worth a balance look.
+- **S8b** - save 77. Mall, mini-market, precinct, hospital, warehouse and
+  factory are workplace types (`CityWorkplaceTypes.hpp`) standing in the lab's
+  venue style at its floors; a venue lot past the corner stands at its least
+  (`LotFor`, validation). A venue's plan zones past the building's floors give
+  no rooms (`WorkspaceRoomsOfFloor`).
+- **S8c** - save 78. `BuildingKind::Venue`, the cinema and theater styles and
+  room kinds with venue rules; a pair of buildings per 2500 residents (at
+  least one each; none in a seed town). A flatmate leaving a shared flat no
+  longer frees it for a third robot (`CareersHomes.cpp`, found by
+  `LifeCycle.TheCityRenewsItself`).
+- **S8d** - view only: the cutaway binds a venue's rooms to its halls
+  (`FloorRooms.cpp`), a hall on a coreless ground floor walks straight to the
+  street (`PlanWays.cpp`), venue buildings glow amber and the inspector says
+  "Venue". The three layout tests' skips are gone.
+- **Known gaps:** a growing town (seed town, the default) raises no cinema or
+  theater - construction builds only habitats and workplaces; and a closed
+  hall becomes a vacant store that any venue may reopen.

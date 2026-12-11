@@ -56,6 +56,18 @@ constexpr vec3 kHabitatNeon{0.1F, 0.9F, 1.0F};
 
 constexpr vec3 kWorkplaceNeon{1.0F, 0.2F, 0.8F};
 
+// A venue building (a cinema, a theater; task S8d) glows amber.
+constexpr vec3 kVenueNeon{1.0F, 0.75F, 0.15F};
+
+vec3 NeonOf(const sim::Building& building) {
+    switch (building.kind) {
+        case sim::BuildingKind::Habitat: return kHabitatNeon;
+        case sim::BuildingKind::Venue: return kVenueNeon;
+        case sim::BuildingKind::Workplace: break;
+    }
+    return kWorkplaceNeon;
+}
+
 constexpr vec3 kGlassColor{0.6F, 0.8F, 0.92F};
 
 // A building whose project is still raising floors: its ground floor holds
@@ -264,7 +276,7 @@ CityView::CityView(const sim::City& city, std::uint64_t seed,
             {.position = centerOnGround +
                          vec3{0.0F, signY,
                               front * (shape.halfDepth + (2.5F * kS))},
-             .color = habitat ? kHabitatNeon : kWorkplaceNeon,
+             .color = NeonOf(building),
              .building = building.id});
         // A sign over the door of each ground-floor unit, lit while it is a
         // venue; units open and close, so these are drawn every frame.
@@ -448,7 +460,7 @@ void CityView::AddBuilding(const sim::Building& building, const bool site) {
         {.position = centerOnGround +
                      vec3{0.0F, signY,
                           front * (shape.halfDepth + (2.5F * kS))},
-         .color = habitat ? kHabitatNeon : kWorkplaceNeon,
+         .color = NeonOf(building),
          .building = building.id});
     // A sign over the door of each ground-floor unit, lit while it is a
     // venue; units open and close, so these are drawn every frame.

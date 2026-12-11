@@ -14,7 +14,8 @@ record the demand their plan was cut with; save 73), S6b-S6f done
 2026-12-11 (the cutaway is the lab's; the old floor plans are gone),
 S7a-S7c done 2026-12-11 (demolition, moving out, the owner's rule;
 `docs/tasks/S7-redevelopment.md`), S8 cut 2026-12-12 (the venue styles;
-`docs/tasks/S8-venue-styles.md`), S8a next.
+`docs/tasks/S8-venue-styles.md`), S8a-S8d done 2026-12-12 (saves 77 and 78;
+not yet seen in the game) - task S is finished.
 Save version: 76.
 Follows task R
 (its file, with the lab's history, is in git history:

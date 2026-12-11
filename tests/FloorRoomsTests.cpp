@@ -332,8 +332,11 @@ TEST(FloorRooms, RoomsKeepTheirUnitsAndShareNone) {
                     EXPECT_EQ(*unit.unit, room->unit) << building.name << " " << room->name;
                     ++kept;
                 } else {
+                    // A venue building's rooms stand in its halls (task S8c).
                     EXPECT_TRUE(mechapunk::IsShop(lab.kind) ||
-                                mechapunk::IsWorkspaceZone(lab.kind))
+                                mechapunk::IsWorkspaceZone(lab.kind) ||
+                                lab.kind == mechapunk::LabSpace::Cinema ||
+                                lab.kind == mechapunk::LabSpace::Auditorium)
                         << building.name << " " << room->name;
                 }
             }

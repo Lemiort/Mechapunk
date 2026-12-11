@@ -303,6 +303,13 @@ std::vector<RoomUnit> RoomUnitsOf(const sim::Building& building, const LabFloorP
         if (room.kind == sim::RoomKind::Apartment) {
             return ClassOf(space.kind) != sim::ApartmentClass::None;
         }
+        // A venue building's rooms stand in its halls (task S8c): a screen in
+        // a cinema's, an auditorium in a theater's.
+        if (room.kind == sim::RoomKind::Cinema || room.kind == sim::RoomKind::Theater) {
+            return space.enclosure == LabEnclosure::Open &&
+                   space.kind == (room.kind == sim::RoomKind::Cinema ? LabSpace::Cinema
+                                                                     : LabSpace::Auditorium);
+        }
         return IsShop(space.kind) ||
                (IsWorkspaceZone(space.kind) && space.enclosure == LabEnclosure::Open);
     };
@@ -324,7 +331,8 @@ std::vector<RoomUnit> RoomUnitsOf(const sim::Building& building, const LabFloorP
         free.push_back(static_cast<std::uint32_t>(zone));
     }
     for (std::size_t unit = 0; unit < plan.units.size(); ++unit) {
-        if (IsShop(plan.units[unit].kind)) {
+        const LabSpace kind = plan.units[unit].kind;
+        if (IsShop(kind) || kind == LabSpace::Cinema || kind == LabSpace::Auditorium) {
             free.push_back(static_cast<std::uint32_t>(unit));
         }
     }

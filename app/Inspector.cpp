@@ -154,9 +154,10 @@ std::optional<InspectorRequest> DrawBuilding(const Selection& selection,
         return result;
     }
     Title(building->name);
-    const bool habitat = building->kind == sim::BuildingKind::Habitat;
-    ImGui::Text("%s, %u floors", habitat ? "Habitat" : "Workplace",
-                building->floors);
+    const char* const kindName = building->kind == sim::BuildingKind::Habitat ? "Habitat"
+                                 : building->kind == sim::BuildingKind::Venue ? "Venue"
+                                                                              : "Workplace";
+    ImGui::Text("%s, %u floors", kindName, building->floors);
     // A site's style is the one of the finished block, which its standing
     // floors do not show yet: its project's page says what it will be.
     if (ProjectOn(frame, selection.building) != nullptr) {
@@ -167,7 +168,7 @@ std::optional<InspectorRequest> DrawBuilding(const Selection& selection,
                             std::string{sim::StyleName(building->style)}.c_str(), building->floors,
                             building->floors == 1 ? "" : "s");
     }
-    if (!habitat) {
+    if (building->kind != sim::BuildingKind::Habitat) {
         ImGui::TextDisabled(
             "Shift %s-%s, %u cr",
             sim::FormatClock(building->shift.startMinute).c_str(),
