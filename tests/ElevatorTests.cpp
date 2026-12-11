@@ -108,4 +108,45 @@ TEST(Elevators, RebuildGivesTheSameNextBooking) {
     EXPECT_EQ(again->place, robots[0].route[0].place);
 }
 
+
+// Construction raises a building while its passes hold bookings: a pass
+// booked at the old height takes riders to the new top floors, and gives
+// every place back.
+TEST(Elevators, APassBookedBeforeARaiseServesTheNewFloors) {
+    sim::ElevatorBookings bookings;
+    const auto rules = Rules();
+    const sim::EntityId building{5};
+    const auto stepOf = [&](const sim::ElevatorRide& ride, std::uint32_t from,
+                            std::uint32_t to) {
+        sim::RouteStep step{.kind = sim::StepKind::Elevator,
+                            .ends = ride.arrivesAt,
+                            .building = building,
+                            .fromFloor = from,
+                            .toFloor = to};
+        step.car = ride.car;
+        step.place = ride.place;
+        return step;
+    };
+    std::vector<sim::RouteStep> low;
+    std::vector<sim::RouteStep> high;
+    for (int minute = 0; minute < 40; ++minute) {
+        const auto at = static_cast<double>(minute);
+        const auto ride = bookings.Book(building, 5, 0, 4, at, rules);
+        ASSERT_TRUE(ride.has_value());
+        low.push_back(stepOf(*ride, 0, 4));
+    }
+    for (int minute = 0; minute < 40; ++minute) {
+        const auto at = static_cast<double>(minute);
+        const auto ride = bookings.Book(building, 9, 0, 8, at, rules);
+        ASSERT_TRUE(ride.has_value());
+        high.push_back(stepOf(*ride, 0, 8));
+    }
+    for (const sim::RouteStep& step : high) {
+        bookings.Release(step, 9, rules);
+    }
+    for (const sim::RouteStep& step : low) {
+        bookings.Release(step, 5, rules);
+    }
+    EXPECT_EQ(bookings.PassesHeld(), 0U);
+}
 }  // namespace
