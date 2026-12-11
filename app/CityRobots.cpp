@@ -29,7 +29,6 @@
 #include "mechapunk/sim/Venues.hpp"
 
 #include "CityViewInternal.hpp"
-#include "PlanWays.hpp"
 
 namespace mechapunk {
 namespace {
@@ -56,35 +55,20 @@ const CityView::RoomWays* CityView::WaysOf(sim::EntityId room) {
     if (shape == shapes_.end()) {
         return nullptr;
     }
-    // The room's spots come from the kept plan cache (PlanOf patches them
-    // from the unit's furniture, task S6 step S6c); the way runs over the
-    // building's plan read the interior cutaway holds (task S6, step S6d),
-    // the old plate way only for a room without a plan unit.
+    // The room's spots and its unit come from the floor's rooms read off the
+    // building's re-plan (`RoomsOn`; the open building's has the furniture
+    // the spots stand on, another's none, so its ways start at the door), and
+    // the way runs over that re-plan (task S6, steps S6d and S6f): out of the
+    // room's unit, or from its floor's core where no unit is left for it.
     const std::uint32_t floor = ref->room->floor;
-    const FloorPlan& plan = PlanOf(ref->building->id, floor);
+    const InteriorReplan& replan = ReplanOf(*ref->building);
+    const std::vector<RoomPlan>& rooms = RoomsOn(ref->building->id, floor);
     const RoomPlan none;
     const RoomPlan* roomPlan = &none;
-    for (const RoomPlan& candidate : plan.rooms) {
+    for (const RoomPlan& candidate : rooms) {
         if (candidate.room == room) {
             roomPlan = &candidate;
         }
-    }
-    // The building's plan read of this floor, when the open interior is its.
-    const InteriorRead* read = nullptr;
-    const LabFloorPlan* labFloor = nullptr;
-    if (interior_ && interior_->building == ref->building->id.value &&
-        floor < interior_->replan.floorRead.size()) {
-        read = &interior_->replan.reads.at(interior_->replan.floorRead.at(floor));
-        for (const LabFloorPlan& candidate : read->interior.floors) {
-            if (candidate.floor == floor) {
-                labFloor = &candidate;
-            }
-        }
-    }
-    const LabUnit* unit = nullptr;
-    if (read != nullptr && labFloor != nullptr && HasPlanUnit(ref->room->kind) &&
-        ref->room->unit < labFloor->units.size()) {
-        unit = &labFloor->units.at(ref->room->unit);
     }
     const auto toWorld = [&](const std::vector<NavPoint>& points) {
         Walk walk;
@@ -99,20 +83,10 @@ const CityView::RoomWays* CityView::WaysOf(sim::EntityId room) {
         return walk;
     };
     RoomWays ways{.home = roomPlan->home, .staffSpots = roomPlan->staffSpots};
-    if (unit != nullptr) {
-        for (const Spot& spot : roomPlan->spots) {
-            ways.fromSpot.push_back(
-                toWorld(WayOut(read->params, read->interior, floor, *unit, spot.position)));
-        }
-        ways.fromDoor =
-            toWorld(WayOut(read->params, read->interior, floor, *unit, std::nullopt));
-    } else {
-        const CorePlace core = CoreOf(ref->building->style);
-        for (std::size_t spot = 0; spot < roomPlan->spots.size(); ++spot) {
-            ways.fromSpot.push_back(toWorld(WayOut(*roomPlan, spot, floor, core)));
-        }
-        ways.fromDoor = toWorld(WayOut(*roomPlan, roomPlan->spots.size(), floor, core));
+    for (std::size_t spot = 0; spot < roomPlan->spots.size(); ++spot) {
+        ways.fromSpot.push_back(toWorld(WayOutOf(replan, floor, *roomPlan, spot)));
     }
+    ways.fromDoor = toWorld(WayOutOf(replan, floor, *roomPlan, roomPlan->spots.size()));
     return &roomWays_.emplace(room.value, std::move(ways)).first->second;
 }
 
@@ -149,13 +123,13 @@ std::pair<std::size_t, std::size_t> CityView::SpotRange(std::size_t count,
                  : std::pair{std::size_t{0}, count - staffSpots};
 }
 
-void CityView::AssignSpots(const WorldFrame& frame, const FloorPlan& plan) {
+void CityView::AssignSpots(const WorldFrame& frame, const std::vector<RoomPlan>& rooms) {
     // Robots in a room or heading to it, earliest arrival first.
     std::unordered_map<std::uint64_t, std::vector<std::pair<sim::Tick, std::uint64_t>>>
         visitors;
     std::unordered_map<std::uint64_t, std::size_t> spotCounts;
     std::unordered_map<std::uint64_t, std::size_t> staffCounts;
-    for (const RoomPlan& room : plan.rooms) {
+    for (const RoomPlan& room : rooms) {
         if (!room.home && !room.spots.empty()) {
             visitors[room.room.value];
             spotCounts[room.room.value] = room.spots.size();
@@ -231,7 +205,7 @@ void CityView::AssignSpots(const WorldFrame& frame, const FloorPlan& plan) {
 void CityView::SubmitFloorRobots(RenderQueue& queue, const WorldFrame& frame,
                                  double renderTick, const Selection& selection,
                                  const BuildingShape& shape, std::uint32_t current,
-                                 const FloorPlan& plan) {
+                                 const std::vector<RoomPlan>& rooms) {
     // Robots inside, in id order per room.
     std::map<std::uint64_t, std::vector<sim::EntityId>> occupants;
     for (const RobotFrame& robot : frame.robots) {
@@ -242,7 +216,7 @@ void CityView::SubmitFloorRobots(RenderQueue& queue, const WorldFrame& frame,
     }
     const double minute = std::fmod(renderTick, static_cast<double>(sim::kMinutesPerDay));
     const float yawOffset = shape.turned ? 180.0F : 0.0F;
-    for (const RoomPlan& room : plan.rooms) {
+    for (const RoomPlan& room : rooms) {
         const auto inside = occupants.find(room.room.value);
         if (inside == occupants.end() || room.spots.empty()) {
             continue;

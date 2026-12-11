@@ -71,11 +71,10 @@ add_executable(
     GangListsTests.cpp
     LineListsTests.cpp
     LayoutTests.cpp
-    LayoutStyleTests.cpp
     BuildingKitTests.cpp
     BuildingPlanTests.cpp
     InteriorCutTests.cpp
-    FurnitureSpotsTests.cpp
+    FloorRoomsTests.cpp
     PlanWaysTests.cpp
     LabInteriorTests.cpp
     LabWorkInteriorTests.cpp

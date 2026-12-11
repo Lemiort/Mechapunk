@@ -32,8 +32,9 @@ add_library(mechapunk_layout STATIC
     app/InteriorShell.cpp
     app/BuildingKit.cpp
     app/InteriorCut.cpp
-    app/FurnitureSpots.cpp
+    app/FloorRooms.cpp
     app/PlanWays.cpp
+    app/PlanDetours.cpp
     app/KitLook.cpp
     app/BuildingFeatures.cpp
     app/BuildingOrnaments.cpp

@@ -25,7 +25,7 @@ glm::vec3 LotShift(const KitParams& params) {
 }  // namespace
 
 InteriorReplan ReplanInterior(const sim::Building& building,
-                              std::span<const sim::Project> projects) {
+                              std::span<const sim::Project> projects, bool withPieces) {
     InteriorReplan replan;
     // The height the site will reach: the floors standing plus the nights it
     // has left, one floor a night (`raiseFloor`, Construction.cpp:158-163).
@@ -47,6 +47,10 @@ InteriorReplan ReplanInterior(const sim::Building& building,
         InteriorRead read;
         read.params = params;
         read.interior = PlanInterior(params);
+        if (!withPieces) {
+            replan.reads.push_back(std::move(read));
+            return;
+        }
         BuildInterior(read.params, read.interior, read.pieces);
         const glm::vec3 shift = LotShift(params);
         for (KitPiece& piece : read.pieces) {
@@ -169,31 +173,13 @@ LabRect UnitRectOf(const InteriorReplan& replan, std::uint32_t floor, std::uint3
     return {};
 }
 
-bool HasPlanUnit(sim::RoomKind kind) noexcept {
-    using sim::RoomKind;
-    switch (kind) {
-        // The homes `RoomsOfPlan` reads and the stores the store loop gives
-        // (the kinds of `kStoreOrder`, CityBuildings.cpp:34-37, plus
-        // `VacantStore`): these save their unit.
-        case RoomKind::Apartment:
-        case RoomKind::Bar:
-        case RoomKind::Diner:
-        case RoomKind::ChargingBay:
-        case RoomKind::RepairShop:
-        case RoomKind::Arcade:
-        case RoomKind::Shop:
-        case RoomKind::Clinic:
-        case RoomKind::BlackMarket:
-        case RoomKind::VacantStore:
-            return true;
-        // No other room's `unit` is read; its 0 is "none".
-        case RoomKind::Workspace:
-        case RoomKind::PoliceStation:
-        case RoomKind::CrewRoom:
-        case RoomKind::SiteOffice:
-            return false;
+const LabFloorPlan* FloorPlanOf(const InteriorReplan& replan, std::uint32_t floor) {
+    if (floor >= replan.floorRead.size()) {
+        return nullptr;
     }
-    return false;
+    const InteriorRead& read = replan.reads.at(replan.floorRead.at(floor));
+    const auto found = std::ranges::find(read.interior.floors, floor, &LabFloorPlan::floor);
+    return found != read.interior.floors.end() ? &*found : nullptr;
 }
 
 }  // namespace mechapunk

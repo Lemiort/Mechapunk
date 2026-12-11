@@ -240,7 +240,7 @@ CityView::CityView(const sim::City& city, std::uint64_t seed,
         buildingBlocks_.emplace(building.id.value, KitItems(building, shape));
         // The sign hangs on the wall that reaches the street, not in the air
         // beside a setback or between twin towers.
-        const float signY = SignHeightMeters(building) * kS;
+        const float signY = SignHeightMeters(PlanParamsOf(building)) * kS;
 
         // The building's neon lights the street from high on its front (the
         // kit draws its signs); a sign per store at street level above its door.
@@ -347,7 +347,7 @@ void CityView::UpdateCity(const sim::City& city) {
     }
     city_.buildings = city.buildings;
     rooms_ = sim::RoomIndex(city_);
-    plans_.clear();
+    floorRooms_.clear();
     roomWays_.clear();
     assignedSpots_.clear();
     crewLines_.clear();
@@ -424,7 +424,7 @@ void CityView::AddBuilding(const sim::Building& building) {
     const bool habitat = building.kind == sim::BuildingKind::Habitat;
     const BuildingShape& shape = shapes_.at(building.id.value);
     std::vector<StaticItem> kit = KitItems(building, shape);
-    const float signY = SignHeightMeters(building) * kS;
+    const float signY = SignHeightMeters(PlanParamsOf(building)) * kS;
     const float front = shape.turned ? -1.0F : 1.0F;
     neonSigns_.push_back(
         {.position = centerOnGround +
@@ -502,6 +502,7 @@ void CityView::Submit(RenderQueue& queue, const WorldFrame& frame,
                       double renderTick, const Selection& selection,
                       float streetFigureScale) {
     IndexResidents(frame);
+    projects_ = frame.projects;
     SubmitUnitSigns(queue);
     robotMarkers_.clear();
     roomTiles_.clear();
@@ -512,7 +513,12 @@ void CityView::Submit(RenderQueue& queue, const WorldFrame& frame,
     std::uint32_t openFloor = 0;
     if (open != shapes_.end()) {
         openFloor = std::min(selection.floor, open->second.floors - 1);
-        AssignSpots(frame, PlanOf(selection.building, openFloor));
+        // The open building's re-plan first, so its rooms are read with the
+        // furniture their spots stand on.
+        if (const sim::Building* building = city_.FindBuilding(selection.building)) {
+            OpenInteriorOf(*building);
+        }
+        AssignSpots(frame, RoomsOn(selection.building, openFloor));
     } else {
         assignedSpots_.clear();
         // No building open: the cutaway's re-plan and its batches go with it.

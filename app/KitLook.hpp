@@ -63,4 +63,11 @@ struct KitDraw {
 [[nodiscard]] std::vector<KitDraw> LookOf(std::span<const KitPiece> pieces, std::uint64_t seed,
                                           const KitMeshes& meshes, float litShare = kKitLitShare);
 
+// How high the building's street sign hangs, in meters above the ground (task
+// S6, step S6f, after the old massing's rule): 60% of the height, but never
+// above the floors whose street face - the kit's masses reaching furthest
+// toward the street - stands whole within 4 m of the lot's middle, or it
+// would float beside a setback or between twin towers; never under 2 m.
+[[nodiscard]] float SignHeightMeters(const KitParams& params);
+
 }  // namespace mechapunk

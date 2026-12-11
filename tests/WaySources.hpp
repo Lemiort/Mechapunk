@@ -1,28 +1,32 @@
 #pragma once
 
-// The shared source of the ways' tests (task S6, step S6d): how the view's
-// `WaysOf` (CityRobots.cpp:41-114) sources a room's way out - over the
-// building's plan read where the room saves a plan unit, the old plate way
-// for the rest - and the walls of each source to check a way's legs
-// against. LayoutTests.cpp, LayoutStyleTests.cpp and RouteWalksTests.cpp
-// re-sourced their ways' tests onto it; the crossing predicate and
-// ChestWallsOf after PlanWaysTests.cpp.
+// The shared source of the ways' tests (task S6, steps S6d and S6f): the
+// ways the view walks out of a room (`WayOutOf`, FloorRooms.hpp, the very
+// function `WaysOf` calls), the walls of a floor to check a way's legs
+// against, and a building of every style filled the way the simulation
+// fills one. LayoutTests.cpp, FloorRoomsTests.cpp, PlanWaysTests.cpp and
+// RouteWalksTests.cpp source their ways from here.
 
 #include <algorithm>
+#include <array>
 #include <cmath>
+#include <cstddef>
 #include <cstdint>
-#include <optional>
+#include <string>
+#include <utility>
 #include <vector>
 
 #include <glm/ext/vector_float3.hpp>
 
+#include "FloorRooms.hpp"
 #include "Interior.hpp"
 #include "InteriorCut.hpp"
-#include "PlanWays.hpp"
+#include "mechapunk/sim/architect/LabPlan.hpp"
+#include "mechapunk/sim/architect/PlanRooms.hpp"
 
 namespace mechapunk {
 
-// Chest height: above window sills, below door tops (LayoutTests.cpp).
+// Chest height: above window sills, below door tops.
 inline constexpr float kChest = 1.2F;
 
 // Whether the segment from a to b on the floor crosses the footprint of the
@@ -57,10 +61,6 @@ inline bool Crosses(glm::vec3 a, glm::vec3 b, const glm::vec3& minimum,
     return true;
 }
 
-inline bool Crosses(glm::vec3 a, glm::vec3 b, const WallBox& box) {
-    return Crosses(a, b, box.minimum, box.maximum);
-}
-
 // The floor's wall pieces - outside walls, party walls and partitions - that
 // stand at chest height above the floor's slab: a piece's y is absolute with
 // the floor baked in (InteriorCut.hpp), the way `Walls` sets it
@@ -80,10 +80,8 @@ inline std::vector<const KitPiece*> ChestWallsOf(const InteriorRead& read,
     return walls;
 }
 
-// How the view's `WaysOf` sources a room's way (CityRobots.cpp:69-85): the
-// building's plan read of the floor and the plan unit the room stands in,
-// when the room saves one - the way runs over the plan, the old plate way
-// for the rest.
+// Where a room's way runs: the building's read of the floor and the plan
+// unit the room stands in (`RoomPlan::unit`), null where none is left.
 struct WaySource {
     const InteriorRead* read{nullptr};
     const LabFloorPlan* labFloor{nullptr};
@@ -91,42 +89,108 @@ struct WaySource {
 };
 
 inline WaySource SourceOf(const InteriorReplan& replan, std::uint32_t floor,
-                          const sim::Room* room) {
+                          const RoomPlan& room) {
     WaySource source;
-    if (room == nullptr || floor >= replan.floorRead.size()) {
+    source.labFloor = FloorPlanOf(replan, floor);
+    if (source.labFloor == nullptr) {
         return source;
     }
     source.read = &replan.reads.at(replan.floorRead.at(floor));
-    for (const LabFloorPlan& candidate : source.read->interior.floors) {
-        if (candidate.floor == floor) {
-            source.labFloor = &candidate;
-        }
-    }
-    if (source.labFloor != nullptr && HasPlanUnit(room->kind) &&
-        room->unit < source.labFloor->units.size()) {
-        source.unit = &source.labFloor->units.at(room->unit);
+    if (room.unit.has_value() && *room.unit < source.labFloor->units.size()) {
+        source.unit = &source.labFloor->units.at(*room.unit);
     }
     return source;
 }
 
 // The way out of `room`'s spot `spot` - a spot past the last, its door - as
-// the view draws it: over the plan when the room saves a plan unit (its
-// spots the patched plan's, the view's `PlanOf`), the old plate way for the
-// rest. `simRoom` the sim room the plan room is, for its kind and unit;
-// null, the plate way.
-inline std::vector<NavPoint> WayOf(const sim::Room* simRoom,
-                                   const InteriorReplan& replan, std::uint32_t floor,
-                                   const RoomPlan& room, std::size_t spot,
-                                   CorePlace core) {
-    const WaySource source = SourceOf(replan, floor, simRoom);
-    if (source.unit == nullptr) {
-        return WayOut(room, spot, floor, core);
+// the view walks it (`WayOutOf`).
+inline std::vector<NavPoint> WayOf(const InteriorReplan& replan, std::uint32_t floor,
+                                   const RoomPlan& room, std::size_t spot) {
+    return WayOutOf(replan, floor, room, spot);
+}
+
+// The sim room a floor's room is, or null.
+inline const sim::Room* SimRoomOf(const sim::Building& building, const RoomPlan& room) {
+    for (const sim::Room& candidate : building.rooms) {
+        if (candidate.id == room.room) {
+            return &candidate;
+        }
     }
-    return spot < room.spots.size()
-               ? WayOut(source.read->params, source.read->interior, floor, *source.unit,
-                        room.spots.at(spot).position)
-               : WayOut(source.read->params, source.read->interior, floor, *source.unit,
-                        std::nullopt);
+    return nullptr;
+}
+
+inline constexpr std::array kFilledStores{
+    sim::RoomKind::Bar,        sim::RoomKind::Diner,  sim::RoomKind::Shop,
+    sim::RoomKind::ChargingBay, sim::RoomKind::RepairShop, sim::RoomKind::Arcade,
+    sim::RoomKind::Clinic,     sim::RoomKind::BlackMarket, sim::RoomKind::VacantStore};
+
+inline constexpr std::array kFilledTrades{"Smelting", "Assembly", "Service",
+                                          "Kitchen",  "Server",   "Office"};
+
+// A building of `style` filled the way the simulation fills one (tasks S5b,
+// S5c): rooms read off the architect's plan - a workplace's open zones as
+// generation cuts them (`WorkspaceRoomsOfFloor`, a bar opened in the
+// ground floor's second), a habitat's ground-floor shops and the homes of
+// its floors (`HomesOfFloor`) - so every plan shape is laid out and walked,
+// whatever the test cities happen to hold. A workplace's rooms save no unit
+// (generation leaves it 0), a habitat's their own.
+inline sim::Building Filled(sim::BuildingStyle style, sim::BuildingKind kind,
+                            std::uint32_t floors) {
+    sim::Building building;
+    building.id = sim::EntityId{17};
+    building.kind = kind;
+    building.style = style;
+    building.floors = floors;
+    std::uint64_t next = 1000;
+    const auto add = [&](std::uint32_t floor, sim::RoomKind roomKind, std::string name,
+                         std::uint32_t capacity, sim::ApartmentClass apartment,
+                         std::uint32_t unit) {
+        building.rooms.push_back({.id = sim::EntityId{next++},
+                                  .name = std::move(name),
+                                  .kind = roomKind,
+                                  .floor = floor,
+                                  .capacity = capacity,
+                                  .apartmentClass = apartment,
+                                  .unit = unit});
+    };
+    const KitParams plan =
+        kind == sim::BuildingKind::Workplace
+            ? WorkplacePlanParams(building)
+            : HabitatPlanParams(building, std::array<std::uint16_t, 4>{40, 30, 20, 10});
+    const LabInterior interior = PlanInterior(plan);
+    for (const LabFloorPlan& floorPlan : interior.floors) {
+        const std::uint32_t floor = floorPlan.floor;
+        if (floor >= floors) {
+            break;
+        }
+        if (kind == sim::BuildingKind::Workplace) {
+            std::uint32_t index = 0;
+            for ([[maybe_unused]] const std::size_t zone :
+                 WorkspaceRoomsOfFloor(building, floorPlan)) {
+                const bool bar = floor == 0 && index == 1;
+                add(floor, bar ? sim::RoomKind::Bar : sim::RoomKind::Workspace,
+                    std::string(kFilledTrades.at((floor + index) % kFilledTrades.size())) +
+                        " floor",
+                    6, sim::ApartmentClass::None, 0);
+                ++index;
+            }
+        } else if (floor == 0) {
+            std::uint32_t index = 0;
+            for (std::size_t unit = 0; unit < floorPlan.units.size(); ++unit) {
+                if (IsShop(floorPlan.units[unit].kind)) {
+                    add(floor, kFilledStores.at(index % kFilledStores.size()), "Store", 10,
+                        sim::ApartmentClass::None, static_cast<std::uint32_t>(unit));
+                    ++index;
+                }
+            }
+        } else {
+            for (const auto& [unit, apartment] : HomesOfFloor(building, floorPlan, floor)) {
+                add(floor, sim::RoomKind::Apartment, "Home", 2, apartment,
+                    static_cast<std::uint32_t>(unit));
+            }
+        }
+    }
+    return building;
 }
 
 }  // namespace mechapunk

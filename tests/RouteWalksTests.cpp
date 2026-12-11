@@ -20,7 +20,7 @@
 #include <glm/ext/vector_float3.hpp>
 #include <glm/geometric.hpp>
 
-#include "FurnitureSpots.hpp"
+#include "FloorRooms.hpp"
 #include "InteriorCut.hpp"
 #include "RouteWalks.hpp"
 #include "WaySources.hpp"
@@ -174,12 +174,9 @@ TEST(RouteWalks, AStreetLegWalksOverWholeBlocks) {
 // stairs, at its place in the car.
 TEST(RouteWalks, EveryStepOfASavedRouteBeginsWhereTheStepBeforeEnds) {
     using mechapunk::CarPose;
-    using mechapunk::FloorPlan;
     using mechapunk::NavPoint;
-    using mechapunk::PlanFloor;
     using mechapunk::RobotFrame;
     using mechapunk::WalkPoint;
-    using mechapunk::WayOut;
 
     sim::World world = sim::World::Generate({.seed = 3, .robots = 2000});
 
@@ -187,9 +184,8 @@ TEST(RouteWalks, EveryStepOfASavedRouteBeginsWhereTheStepBeforeEnds) {
     // building at the origin and unturned, one floor height a floor up. Only
     // the joins of a route's steps are read, so where a building stands on
     // its lot does not matter as long as one room's way is one polyline. The
-    // way runs over the building's plan where the room saves a plan unit
-    // (task S6, step S6d), the old plate way for the rest - the view's
-    // `WaysOf`, read by `WaySources.hpp`'s mirror.
+    // rooms and their ways are the view's own (`RoomsOfFloor`, `WayOutOf`,
+    // task S6, step S6f).
     std::unordered_map<std::uint64_t, std::vector<WalkPoint>> ways;
     // The building's plan read, planned once per building: every room of it
     // sources its way from the same read.
@@ -206,32 +202,13 @@ TEST(RouteWalks, EveryStepOfASavedRouteBeginsWhereTheStepBeforeEnds) {
                                         .try_emplace(building->id.value,
                                                      mechapunk::ReplanInterior(*building, {}))
                                         .first;
-                FloorPlan plan = PlanFloor(*building, ref->room->floor);
-                mechapunk::PatchFloorSpots(plan, *building, replan->second,
-                                           ref->room->floor);
-                const mechapunk::RoomPlan* found = nullptr;
-                for (const mechapunk::RoomPlan& candidate : plan.rooms) {
-                    if (candidate.room == room) {
-                        found = &candidate;
-                    }
-                }
-                if (found != nullptr) {
+                const std::vector<mechapunk::RoomPlan> rooms =
+                    mechapunk::RoomsOfFloor(*building, replan->second, ref->room->floor);
+                const auto found = std::ranges::find(rooms, room, &mechapunk::RoomPlan::room);
+                if (found != rooms.end()) {
                     // Spot 0, or the room's door when it has no spots at all.
-                    const mechapunk::WaySource source =
-                        mechapunk::SourceOf(replan->second, ref->room->floor, ref->room);
                     const std::vector<NavPoint> nav =
-                        source.unit != nullptr
-                            ? (found->spots.empty()
-                                   ? mechapunk::WayOut(source.read->params,
-                                                       source.read->interior,
-                                                       ref->room->floor, *source.unit,
-                                                       std::nullopt)
-                                   : mechapunk::WayOut(source.read->params,
-                                                       source.read->interior,
-                                                       ref->room->floor, *source.unit,
-                                                       found->spots.at(0).position))
-                            : WayOut(*found, 0U, ref->room->floor,
-                                     mechapunk::CoreOf(building->style));
+                        mechapunk::WayOutOf(replan->second, ref->room->floor, *found, 0);
                     for (const NavPoint& point : nav) {
                         way.push_back({.position =
                                            glm::vec3{point.position.x, point.position.y,

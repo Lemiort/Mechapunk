@@ -32,6 +32,18 @@ namespace mechapunk {
 [[nodiscard]] std::vector<NavPoint> LiftDoors(const KitParams& params, const LabInterior& interior,
                                               std::uint32_t floor);
 
+// The middle of each lift's car on a floor, in the order of `LiftDoors` and
+// in the same raw lot metres: where a robot riding it stands.
+[[nodiscard]] std::vector<NavPoint> LiftCars(const KitParams& params, const LabInterior& interior,
+                                             std::uint32_t floor);
+
+// The hall of a floor's core, in the plan's raw lot metres (as `LiftDoors`):
+// just inside the core on its corridor's side, or by an open floor's core's
+// open +z side. Nothing where the floor has no plan or no core. A lift door
+// stands here where the core holds no shaft.
+[[nodiscard]] std::optional<NavPoint> CorePoint(const KitParams& params, const LabInterior& interior,
+                                                std::uint32_t floor);
+
 // The way out of `unit` on `floor`: from `from` (unset, the unit's door -
 // its point `kDoorInside` into the unit from the middle of its `doorOnPlusZ`
 // wall, turned units and all) through the floor's openings to the core,
@@ -44,5 +56,13 @@ namespace mechapunk {
 [[nodiscard]] std::vector<NavPoint> WayOut(const KitParams& params, const LabInterior& interior,
                                            std::uint32_t floor, const LabUnit& unit,
                                            std::optional<glm::vec3> from);
+
+// The way out of a room the plan has no unit for (`RoomUnitsOf` left it
+// none): from the hall of `floor`'s core (`CorePoint`) down the stair and
+// out the way `WayOut` leaves the core, in the same lot-centred metres. A
+// floor with no core walks from its middle straight to the pavement.
+// Nothing when the floor has no plan.
+[[nodiscard]] std::vector<NavPoint> WayFromCore(const KitParams& params, const LabInterior& interior,
+                                                std::uint32_t floor);
 
 }  // namespace mechapunk

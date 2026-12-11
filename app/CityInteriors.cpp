@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
+#include <limits>
 #include <map>
 #include <span>
 #include <utility>
@@ -17,7 +18,6 @@
 #include "mechapunk/sim/Elevators.hpp"
 
 #include "CityViewInternal.hpp"
-#include "FurnitureSpots.hpp"
 #include "PlanWays.hpp"
 #include "mechapunk/sim/architect/BuildingPlan.hpp"
 #include "mechapunk/sim/architect/LabPlan.hpp"
@@ -95,20 +95,68 @@ vec3 CityView::ToWorld(const BuildingShape& shape, std::uint32_t floor,
            (local * kS);
 }
 
-const FloorPlan& CityView::PlanOf(sim::EntityId building, std::uint32_t floor) {
-    const auto key = std::make_pair(building.value, floor);
-    auto found = plans_.find(key);
-    if (found == plans_.end()) {
-        const sim::Building* source = city_.FindBuilding(building);
-        found = plans_.emplace(key, source != nullptr ? PlanFloor(*source, floor)
-                                                      : FloorPlan{})
+const InteriorReplan& CityView::ReplanOf(const sim::Building& building) {
+    if (interior_ && interior_->building == building.id.value) {
+        return interior_->replan;
+    }
+    auto found = replans_.find(building.id.value);
+    if (found == replans_.end() || found->second.floors != building.floors ||
+        found->second.demandCount != building.floorDemand.size()) {
+        const std::span<const sim::Project> projects =
+            projects_ != nullptr ? std::span<const sim::Project>{*projects_}
+                                 : std::span<const sim::Project>{};
+        // The plans alone: a building not open draws no inside, and its rooms'
+        // ways start at their doors.
+        found = replans_
+                    .insert_or_assign(building.id.value,
+                                      ClosedReplan{.floors = building.floors,
+                                                   .demandCount = building.floorDemand.size(),
+                                                   .replan = ReplanInterior(building, projects, false)})
                     .first;
-        // A room's spots come from its unit's furniture on the re-planned
-        // floor (task S6, step S6c), once that floor's read exists.
-        if (source != nullptr && interior_ &&
-            interior_->building == building.value) {
-            PatchFloorSpots(found->second, *source, interior_->replan, floor);
+        // The rooms and ways read off the old plans go with them.
+        std::erase_if(floorRooms_, [&](const auto& entry) { return entry.first.first == building.id.value; });
+        for (const sim::Room& room : building.rooms) {
+            roomWays_.erase(room.id.value);
         }
+    }
+    return found->second.replan;
+}
+
+void CityView::OpenInteriorOf(const sim::Building& building) {
+    if (interior_ && interior_->building == building.id.value &&
+        interior_->floors == building.floors &&
+        interior_->demandCount == building.floorDemand.size()) {
+        return;
+    }
+    const std::span<const sim::Project> projects =
+        projects_ != nullptr ? std::span<const sim::Project>{*projects_}
+                             : std::span<const sim::Project>{};
+    // The batches are rebuilt for whichever floor is open next.
+    interior_ = OpenInterior{.building = building.id.value,
+                             .floors = building.floors,
+                             .demandCount = building.floorDemand.size(),
+                             .replan = ReplanInterior(building, projects),
+                             .floor = std::numeric_limits<std::uint32_t>::max()};
+    // The building's massing from the kit, with interiors off.
+    interior_->massing = GenerateBuilding(PlanParamsOf(building));
+    // The rooms and ways read off the plans before this re-plan - the plans
+    // alone, without the furniture the spots stand on - go.
+    std::erase_if(floorRooms_, [&](const auto& entry) { return entry.first.first == building.id.value; });
+    for (const sim::Room& room : building.rooms) {
+        roomWays_.erase(room.id.value);
+    }
+}
+
+const std::vector<RoomPlan>& CityView::RoomsOn(sim::EntityId building, std::uint32_t floor) {
+    const auto key = std::make_pair(building.value, floor);
+    auto found = floorRooms_.find(key);
+    if (found == floorRooms_.end()) {
+        const sim::Building* source = city_.FindBuilding(building);
+        found = floorRooms_
+                    .emplace(key, source != nullptr
+                                      ? RoomsOfFloor(*source, ReplanOf(*source), floor)
+                                      : std::vector<RoomPlan>{})
+                    .first;
     }
     return found->second;
 }
@@ -237,46 +285,19 @@ void CityView::SubmitInterior(RenderQueue& queue, const WorldFrame& frame,
         SubmitBox(queue, minimum, maximum, kConcrete, false);
     }
 
-    const FloorPlan& plan = PlanOf(selection.building, current);
     // The cutaway's kit (task S6, step S6b): the interior re-planned the way
     // the sim cut it - the plan the building's rooms stand in, the pieces
     // built from it - and cut the way the lab cuts the open floor. The
     // re-plan is cached while the building stays open and rebuilt when its
-    // height or its recorded demands change; the batches, when the floor
-    // changes. A building gone from the city keeps its fallback slab alone.
+    // height or its recorded demands change (`OpenInteriorOf`); the batches,
+    // when the floor changes. A building gone from the city keeps its
+    // fallback slab alone.
     if (building != nullptr) {
         if (!kitLoaded_) {
             LoadKitMeshes();
         }
-        const std::span<const sim::Project> projects =
-            frame.projects != nullptr ? std::span<const sim::Project>{*frame.projects}
-                                      : std::span<const sim::Project>{};
-        bool replanned = false;
-        if (!interior_ || interior_->building != building->id.value ||
-            interior_->floors != building->floors ||
-            interior_->demandCount != building->floorDemand.size()) {
-            interior_ = OpenInterior{.building = building->id.value,
-                                     .floors = building->floors,
-                                     .demandCount = building->floorDemand.size(),
-                                     .replan = ReplanInterior(*building, projects),
-                                     .floor = current};
-            // The building's massing from the kit, with interiors off.
-            interior_->massing = GenerateBuilding(PlanParamsOf(*building));
-            replanned = true;
-        }
-        if (replanned) {
-            // The building's cached plans were built before this re-plan
-            // (PlanOf): patch their spots onto its furniture and drop the
-            // ways built from the old spots (task S6, step S6c).
-            for (auto& [key, plan] : plans_) {
-                if (key.first == building->id.value) {
-                    PatchFloorSpots(plan, *building, interior_->replan,
-                                    key.second);
-                }
-            }
-            roomWays_.clear();
-        }
-        if (replanned || interior_->floor != current) {
+        OpenInteriorOf(*building);
+        if (interior_->floor != current) {
             interior_->floor = current;
             interior_->batches.clear();
             // The pieces of every standing floor, each from the read its plan
@@ -342,6 +363,7 @@ void CityView::SubmitInterior(RenderQueue& queue, const WorldFrame& frame,
             queue.SubmitOpaqueBatch(batch);
         }
     }
+    const std::vector<RoomPlan>& rooms = RoomsOn(selection.building, current);
     // Lift cars in shaft-based boxes from the re-planned floor's core.
     std::vector<float> doorMiddles;
     std::vector<LabRect> shaftRects;
@@ -358,18 +380,25 @@ void CityView::SubmitInterior(RenderQueue& queue, const WorldFrame& frame,
             doorMiddles.push_back(door.position.x - shift.x);
         }
     }
-    for (std::uint32_t car = 0; car < plan.elevatorCars; ++car) {
+    // As many cars as the simulation runs (`CarsOf`), each at its door - a
+    // car past the plan's shafts at the last one - or at the core's hall
+    // where the floor's core holds no shaft; none where the floor has no core.
+    const std::uint32_t cars =
+        building != nullptr ? sim::CarsOf(building->floors, sim::ElevatorRules{}) : 0U;
+    if (doorMiddles.empty() && building != nullptr && interior_ &&
+        current < interior_->replan.floorRead.size()) {
+        const InteriorRead& read = interior_->replan.reads.at(interior_->replan.floorRead.at(current));
+        if (const auto hall = CorePoint(read.params, read.interior, current)) {
+            doorMiddles.push_back(hall->position.x - shift.x);
+        }
+    }
+    for (std::uint32_t car = 0; car < cars && !doorMiddles.empty(); ++car) {
         const double floor = sim::CarFloorAt(shape.floors, car, renderTick, sim::ElevatorRules{});
         const float lift = static_cast<float>(floor - static_cast<double>(current)) * kFloorHeightMeters;
         if (lift < -kFloorHeightMeters || lift > kFloorHeightMeters) continue;
-        // The car's x at its door - the plan's doors shifted, or the old
-        // plate door, both lot-centred now - half the car's width each side.
-        const float middle = doorMiddles.empty()
-                                 ? ElevatorDoor(plan.elevatorCars, car, current,
-                                                building != nullptr ? CoreOf(building->style) : CorePlace::West)
-                                       .position.x
-                                 : doorMiddles.at(std::min(car, static_cast<std::uint32_t>(doorMiddles.size()) - 1U));
-        const float half = plan.elevatorCars == 1 ? 0.9F : 0.7F;
+        // The car's x at its door, lot-centred, half the car's width each side.
+        const float middle = doorMiddles.at(std::min(car, static_cast<std::uint32_t>(doorMiddles.size()) - 1U));
+        const float half = cars == 1 ? 0.9F : 0.7F;
         if (!shaftRects.empty()) {
             // The car stands at its door's x, inside the shaft's z, the
             // shifted shaft rect placing it on the open floor.
@@ -377,34 +406,15 @@ void CityView::SubmitInterior(RenderQueue& queue, const WorldFrame& frame,
             const auto [minimum, maximum] = worldBox({middle - half, lift, shaft.z0 - shift.z},
                                                      {middle + half, lift + 2.4F, shaft.z1 - shift.z});
             SubmitBox(queue, minimum, maximum, vec3{0.55F, 0.58F, 0.62F}, false);
-        } else {
-            // A floor with no read keeps the old fixed box.
-            const auto [minimum, maximum] = worldBox({middle - half, lift, -4.9F}, {middle + half, lift + 2.4F, -2.3F});
-            SubmitBox(queue, minimum, maximum, vec3{0.55F, 0.58F, 0.62F}, false);
         }
     }
     // Lamps over the floor's units and corridor (CityInteriorsLights.cpp).
     SubmitInteriorLamps(frame, renderTick, shape, current, building);
-    for (const RoomPlan& room : plan.rooms) {
-        // The tile a room is picked by (task S6, step S6b): the rectangle of
-        // the unit the room stands in on the re-planned floor - the homes and
-        // the stores save their unit - and the old plan's own rectangle for
-        // the rooms no unit was read for, whose `unit` is none.
-        glm::vec3 minimum = room.minimum;
-        glm::vec3 maximum = room.maximum;
-        if (building != nullptr && interior_) {
-            if (const auto found = rooms_.Find(room.room)) {
-                if (HasPlanUnit(found->room->kind)) {
-                    const LabRect unit =
-                        UnitRectOf(interior_->replan, current, found->room->unit);
-                    if (unit.x0 < unit.x1 && unit.z0 < unit.z1) {
-                        minimum = {unit.x0, 0.0F, unit.z0};
-                        maximum = {unit.x1, kWallHeightMeters, unit.z1};
-                    }
-                }
-            }
-        }
-        const auto [tileMinimum, tileMaximum] = worldBox(minimum, maximum);
+    for (const RoomPlan& room : rooms) {
+        // The tile a room is picked by (task S6, steps S6b and S6f): the
+        // rectangle of the unit the room stands in on the re-planned floor,
+        // or its floor's core where no unit is left for it (`RoomsOfFloor`).
+        const auto [tileMinimum, tileMaximum] = worldBox(room.minimum, room.maximum);
         roomTiles_.push_back({.room = room.room, .box = {tileMinimum, tileMaximum}});
         if (room.room == selection.room) {
             const Transform overlay{
@@ -420,7 +430,7 @@ void CityView::SubmitInterior(RenderQueue& queue, const WorldFrame& frame,
         }
     }
     // Robots inside, in id order per room (CityRobots.cpp).
-    SubmitFloorRobots(queue, frame, renderTick, selection, shape, current, plan);
+    SubmitFloorRobots(queue, frame, renderTick, selection, shape, current, rooms);
 }
 
 }  // namespace mechapunk

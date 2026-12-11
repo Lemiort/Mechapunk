@@ -3,7 +3,7 @@
 // every floor's every unit's way out reaches the pavement, every step is
 // under 2 m long and none crosses a wall piece of the plan at chest height.
 // The functions in app/PlanWays.cpp; the city-generation pattern in
-// FurnitureSpotsTests.cpp, the crossing predicate after LayoutTests.cpp.
+// FloorRoomsTests.cpp, the crossing predicate in WaySources.hpp.
 
 #include <gtest/gtest.h>
 
@@ -17,7 +17,7 @@
 #include <string>
 #include <vector>
 
-#include "FurnitureSpots.hpp"
+#include "FloorRooms.hpp"
 #include "Interior.hpp"
 #include "InteriorCut.hpp"
 #include "PlanWays.hpp"
@@ -25,13 +25,15 @@
 #include "mechapunk/sim/Random.hpp"
 #include "mechapunk/sim/architect/LabPlan.hpp"
 #include "mechapunk/sim/architect/PlanRooms.hpp"
+#include "WaySources.hpp"
 
 namespace sim = mechapunk::sim;
+using mechapunk::ChestWallsOf;
+using mechapunk::Crosses;
+using mechapunk::Filled;
 
 namespace {
 
-// Chest height: above window sills, below door tops (LayoutTests.cpp).
-constexpr float kChest = 1.2F;
 // The most a step of a way may run (PlanWays.cpp's kMaxStep): every leg is
 // split so no step reaches it.
 constexpr float kMaxStep = 2.0F;
@@ -47,131 +49,6 @@ constexpr std::array kStyles{
     sim::BuildingStyle::Gallery,
     sim::BuildingStyle::PointTower, sim::BuildingStyle::Skyscraper, sim::BuildingStyle::TwinTowers,
     sim::BuildingStyle::Shed};
-
-constexpr std::array kStores{sim::RoomKind::Bar,         sim::RoomKind::Diner,
-                             sim::RoomKind::Shop,        sim::RoomKind::ChargingBay,
-                             sim::RoomKind::RepairShop,  sim::RoomKind::Arcade,
-                             sim::RoomKind::Clinic,      sim::RoomKind::BlackMarket,
-                             sim::RoomKind::VacantStore};
-
-constexpr std::array kTrades{"Smelting", "Assembly", "Service", "Kitchen", "Server", "Office"};
-
-// A building of `style` filled the way the simulation fills one, after
-// LayoutStyleTests.cpp's Filled: the rooms read off the architect's plan,
-// so the scan reaches every plate shape - a tower's link between its core
-// and its corridor above all - whatever the test cities happen to hold.
-sim::Building Filled(sim::BuildingStyle style, sim::BuildingKind kind, std::uint32_t floors,
-                     sim::ApartmentClass apartment) {
-    sim::Building building;
-    building.id = sim::EntityId{17};
-    building.kind = kind;
-    building.style = style;
-    building.floors = floors;
-    std::uint64_t next = 1000;
-    const auto add = [&](std::uint32_t floor, sim::RoomKind roomKind, std::string name,
-                         std::uint32_t capacity, sim::ApartmentClass apartment,
-                         std::uint32_t unit) {
-        building.rooms.push_back({.id = sim::EntityId{next++},
-                                  .name = std::move(name),
-                                  .kind = roomKind,
-                                  .floor = floor,
-                                  .capacity = capacity,
-                                  .apartmentClass = apartment,
-                                  .unit = unit});
-    };
-    const mechapunk::KitParams plan =
-        kind == sim::BuildingKind::Workplace ? mechapunk::WorkplacePlanParams(building)
-                                             : mechapunk::HabitatPlanParams(
-                                                   building, std::array<std::uint16_t, 4>{40, 30, 20, 10});
-    const mechapunk::LabInterior interior = mechapunk::PlanInterior(plan);
-    for (const mechapunk::LabFloorPlan& floorPlan : interior.floors) {
-        const std::uint32_t floor = floorPlan.floor;
-        if (floor >= floors) {
-            break;
-        }
-        if (kind == sim::BuildingKind::Workplace) {
-            const std::uint32_t frames = mechapunk::WorkspacesOnFloor(building, floor);
-            std::uint32_t index = 0;
-            for (const std::size_t zone : mechapunk::WorkspaceZonesOfFloor(floorPlan)) {
-                if (index == frames) {
-                    break;
-                }
-                const bool bar = floor == 0 && index == 1;
-                add(floor, bar ? sim::RoomKind::Bar : sim::RoomKind::Workspace,
-                    std::string(kTrades.at((floor + index) % kTrades.size())) + " floor", 6,
-                    sim::ApartmentClass::None, 0);
-                ++index;
-            }
-        } else if (floor == 0) {
-            std::uint32_t index = 0;
-            for (std::size_t unit = 0; unit < floorPlan.units.size(); ++unit) {
-                if (mechapunk::IsShop(floorPlan.units[unit].kind)) {
-                    add(floor, kStores.at(index % kStores.size()), "Store", 10,
-                        sim::ApartmentClass::None, static_cast<std::uint32_t>(unit));
-                    ++index;
-                }
-            }
-        } else {
-            for (const auto& [unit, apartment] : mechapunk::HomesOfFloor(
-                     building, floorPlan, floor)) {
-                add(floor, sim::RoomKind::Apartment, "Home", 2, apartment,
-                    static_cast<std::uint32_t>(unit));
-            }
-        }
-    }
-    return building;
-}
-
-// Whether the segment from a to b crosses the footprint of the box between
-// `minimum` and `maximum`, shrunk by a centimeter so grazing a door frame is
-// fine (LayoutTests.cpp's Crosses, over the kit pieces' boxes).
-bool Crosses(glm::vec3 a, glm::vec3 b, const glm::vec3& minimum, const glm::vec3& maximum) {
-    constexpr float kSlack = 0.01F;
-    float enter = 0.0F;
-    float exit = 1.0F;
-    for (const int axis : {0, 2}) {
-        const float low = minimum[axis] + kSlack;
-        const float high = maximum[axis] - kSlack;
-        const float delta = b[axis] - a[axis];
-        if (std::abs(delta) < 1e-6F) {
-            if (a[axis] <= low || a[axis] >= high) {
-                return false;
-            }
-            continue;
-        }
-        float near = (low - a[axis]) / delta;
-        float far = (high - a[axis]) / delta;
-        if (near > far) {
-            std::swap(near, far);
-        }
-        enter = std::max(enter, near);
-        exit = std::min(exit, far);
-        if (enter >= exit) {
-            return false;
-        }
-    }
-    return true;
-}
-
-// The floor's wall pieces - outside walls, party walls and partitions - that
-// stand at chest height above the floor's slab: a piece's y is absolute with
-// the floor baked in (InteriorCut.hpp), the way `Walls` sets it
-// (LabInteriorWalls.cpp).
-std::vector<const mechapunk::KitPiece*> ChestWallsOf(const mechapunk::InteriorRead& read,
-                                                     std::uint32_t floor) {
-    const float slab =
-        static_cast<float>(floor) * read.params.floorHeight + read.params.slabThickness;
-    std::vector<const mechapunk::KitPiece*> walls;
-    for (const mechapunk::KitPiece& piece : read.pieces) {
-        if (piece.floor == floor &&
-            (piece.kind == mechapunk::PieceKind::Wall ||
-             piece.kind == mechapunk::PieceKind::Partition) &&
-            piece.minimum.y <= slab + kChest && piece.maximum.y >= slab + kChest) {
-            walls.push_back(&piece);
-        }
-    }
-    return walls;
-}
 
 }  // namespace
 
@@ -307,12 +184,13 @@ TEST(PlanWays, EveryWayOutReachesThePavement) {
     EXPECT_GT(ways, 500U);
 }
 
-// The way the view walks from a room's spots (CityRobots.cpp's WaysOf):
-// where the room stands in a plan unit, the way out from every one of its
-// spots runs over the plan's read - and the leg from the spot to its
-// unit's door passes the unit's own partitions only at their doors, the
-// way the door's own way does. A generated city's rooms, every spot of
-// every one, the city-generation pattern of FurnitureSpotsTests.cpp.
+// The way the view walks from a room's spots (`WayOutOf`, which
+// CityRobots.cpp's WaysOf calls): the way out from every spot of every room
+// runs over the plan's read - out of the room's unit, the leg from the spot
+// to its unit's door passing the unit's own partitions only at their doors
+// the way the door's own way does, or, for a room no unit is left for, from
+// its floor's core. A generated city's rooms, every spot of every one, the
+// city-generation pattern of FloorRoomsTests.cpp.
 TEST(PlanWays, EverySpotWayOutPassesWallsOnlyAtDoors) {
     std::size_t ways = 0;
     for (const sim::Building& building : Generate(11, 250).buildings) {
@@ -320,13 +198,9 @@ TEST(PlanWays, EverySpotWayOutPassesWallsOnlyAtDoors) {
         for (std::uint32_t floor = 0; floor < replan.floorRead.size(); ++floor) {
             const mechapunk::InteriorRead& read =
                 replan.reads.at(replan.floorRead.at(floor));
-            const auto labFloor = std::ranges::find(read.interior.floors, floor,
-                                                    &mechapunk::LabFloorPlan::floor);
-            if (labFloor == read.interior.floors.end()) {
+            if (mechapunk::FloorPlanOf(replan, floor) == nullptr) {
                 continue;  // No plan for this floor: nowhere to walk.
             }
-            mechapunk::FloorPlan plan = mechapunk::PlanFloor(building, floor);
-            mechapunk::PatchFloorSpots(plan, building, replan, floor);
             // The walls of every floor a way can walk on: a way's tail
             // reaches the ground floor, and each leg is checked against the
             // walls of the floor the leg itself stands on.
@@ -334,34 +208,27 @@ TEST(PlanWays, EverySpotWayOutPassesWallsOnlyAtDoors) {
             for (std::uint32_t f = 0; f < building.floors; ++f) {
                 wallsOf[f] = ChestWallsOf(read, f);
             }
-            for (const sim::Room& room : building.rooms) {
-                if (room.floor != floor || !mechapunk::HasPlanUnit(room.kind) ||
-                    room.unit >= labFloor->units.size()) {
-                    continue;
-                }
-                const mechapunk::RoomPlan* roomPlan = nullptr;
-                for (const mechapunk::RoomPlan& candidate : plan.rooms) {
-                    if (candidate.room == room.id) {
-                        roomPlan = &candidate;
-                    }
-                }
-                if (roomPlan == nullptr) {
-                    continue;
-                }
-                for (const mechapunk::Spot& spot : roomPlan->spots) {
-                    const std::vector<mechapunk::NavPoint> way = mechapunk::WayOut(
-                        read.params, read.interior, floor, labFloor->units.at(room.unit),
-                        spot.position);
+            for (const mechapunk::RoomPlan& roomPlan :
+                 mechapunk::RoomsOfFloor(building, replan, floor)) {
+                const sim::Room* room = mechapunk::SimRoomOf(building, roomPlan);
+                ASSERT_NE(room, nullptr);
+                for (std::size_t spot = 0; spot < roomPlan.spots.size(); ++spot) {
+                    const std::vector<mechapunk::NavPoint> way =
+                        mechapunk::WayOutOf(replan, floor, roomPlan, spot);
                     ++ways;
-                    ASSERT_GE(way.size(), 2U) << building.name << " " << room.name << " floor "
-                                              << floor << " unit " << room.unit;
+                    ASSERT_GE(way.size(), 2U) << building.name << " " << room->name << " floor "
+                                              << floor;
                     for (std::size_t index = 1; index < way.size(); ++index) {
                         const mechapunk::NavPoint& a = way[index - 1];
                         const mechapunk::NavPoint& b = way[index];
                         const glm::vec3 delta = b.position - a.position;
-                        EXPECT_LT(std::sqrt((delta.x * delta.x) + (delta.z * delta.z)), kMaxStep)
-                            << building.name << " " << room.name << " floor " << floor << " unit "
-                            << room.unit << " leg " << index;
+                        // The spot's first step to a room's core is its own.
+                        if (roomPlan.unit.has_value() || index > 1) {
+                            EXPECT_LT(std::sqrt((delta.x * delta.x) + (delta.z * delta.z)),
+                                      kMaxStep)
+                                << building.name << " " << room->name << " floor " << floor
+                                << " leg " << index;
+                        }
                         if (a.floor != b.floor) {
                             continue;  // On the stairs.
                         }
@@ -373,10 +240,9 @@ TEST(PlanWays, EverySpotWayOutPassesWallsOnlyAtDoors) {
                             }
                         }
                         EXPECT_EQ(hit, nullptr)
-                            << building.name << " " << room.name << " floor " << a.floor
-                            << " unit " << room.unit << " leg " << index << " ("
-                            << a.position.x << ", " << a.position.z << ") -> (" << b.position.x
-                            << ", " << b.position.z << ")"
+                            << building.name << " " << room->name << " floor " << a.floor
+                            << " leg " << index << " (" << a.position.x << ", " << a.position.z
+                            << ") -> (" << b.position.x << ", " << b.position.z << ")"
                             << (hit != nullptr
                                     ? " wall (" + std::to_string(hit->minimum.x) + ", " +
                                               std::to_string(hit->minimum.z) + ")-(" +
@@ -407,10 +273,7 @@ TEST(PlanWays, CorridorWaysKeepToTheOpenings) {
         for (const std::uint32_t floors : {2U, 5U}) {
             for (const sim::BuildingKind kind :
                  {sim::BuildingKind::Habitat, sim::BuildingKind::Workplace}) {
-                const sim::Building building = Filled(
-                    style, kind, floors,
-                    kind == sim::BuildingKind::Habitat ? sim::ApartmentClass::Studio
-                                                       : sim::ApartmentClass::None);
+                const sim::Building building = Filled(style, kind, floors);
                 const std::string where =
                     std::to_string(static_cast<int>(style)) + "/" +
                     std::to_string(static_cast<int>(kind)) + "/" + std::to_string(floors);

@@ -8,9 +8,12 @@
 
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <cstdint>
+#include <utility>
 #include <vector>
 
+#include "FloorRooms.hpp"
 #include "InteriorCut.hpp"
 #include "mechapunk/sim/City.hpp"
 #include "mechapunk/sim/Random.hpp"
@@ -94,27 +97,38 @@ TEST(InteriorCut, TheCutKeepsTheOpenFloorAtOrUnderTheCut) {
 }
 
 // The re-plan of a generated building stands on the very plan its rooms were
-// read off (the step text's alignment): every room that saves a plan unit -
-// the homes and the stores - has its unit on the floor the building's record
-// names, an apartment's unit of the room's class and a store's of a shop,
+// read off (the step text's alignment): every room the re-plan gives a unit
+// (`RoomUnitsOf`) - the homes, the stores and a workplace's rooms - has it
+// on the floor the building's record names, an apartment's unit of the
+// room's class, a store's a shop and a workplace room's an open zone,
 // and the tile the view picks by - the unit's rectangle shifted by the lot's
 // half-extents - is a real rectangle inside the lot.
 TEST(InteriorCut, RoomsStandInTheirReplannedUnits) {
     const sim::City city = Generate(11, 250);
     std::size_t checked = 0;
     for (const sim::Building& building : city.buildings) {
-        if (building.kind != sim::BuildingKind::Habitat) {
-            continue;
-        }
         // A generated city holds no site: no project stands, so the re-plan
         // reads at the building's own height.
         const mechapunk::InteriorReplan replan = mechapunk::ReplanInterior(building, {});
         ASSERT_EQ(replan.target, building.floors) << building.name;
         ASSERT_EQ(replan.floorRead.size(), building.floors) << building.name;
-        for (const sim::Room& room : building.rooms) {
-            if (!mechapunk::HasPlanUnit(room.kind)) {
+        // The rooms the re-plan gives a unit (`RoomUnitsOf`); a room left
+        // with none has no tile of its own to check.
+        std::vector<std::pair<const sim::Room*, std::uint32_t>> placed;
+        for (std::uint32_t floor = 0; floor < building.floors; ++floor) {
+            const mechapunk::LabFloorPlan* plan = mechapunk::FloorPlanOf(replan, floor);
+            if (plan == nullptr) {
                 continue;
             }
+            for (const mechapunk::RoomUnit& unit : mechapunk::RoomUnitsOf(building, *plan)) {
+                if (unit.unit.has_value()) {
+                    const auto room = std::ranges::find(building.rooms, unit.room, &sim::Room::id);
+                    placed.emplace_back(&*room, *unit.unit);
+                }
+            }
+        }
+        for (const auto& [roomOf, unitIndex] : placed) {
+            const sim::Room& room = *roomOf;
             ++checked;
             ASSERT_LT(room.floor, replan.floorRead.size()) << room.name;
             const mechapunk::InteriorRead& read =
@@ -127,16 +141,18 @@ TEST(InteriorCut, RoomsStandInTheirReplannedUnits) {
                 }
             }
             ASSERT_NE(floorPlan, nullptr) << room.name;
-            ASSERT_LT(room.unit, floorPlan->units.size()) << room.name;
-            const mechapunk::LabUnit& unit = floorPlan->units.at(room.unit);
+            ASSERT_LT(unitIndex, floorPlan->units.size()) << room.name;
+            const mechapunk::LabUnit& unit = floorPlan->units.at(unitIndex);
             if (room.kind == sim::RoomKind::Apartment) {
                 EXPECT_EQ(mechapunk::ClassOf(unit.kind), room.apartmentClass)
                     << room.name;
             } else {
-                // Stores and empty units stand in the shopfront's units.
-                EXPECT_TRUE(mechapunk::IsShop(unit.kind)) << room.name;
+                // Stores and empty units stand in the shopfront's units, a
+                // workplace's rooms in its open zones.
+                EXPECT_TRUE(mechapunk::IsShop(unit.kind) || mechapunk::IsWorkspaceZone(unit.kind))
+                    << room.name;
             }
-            const mechapunk::LabRect rect = mechapunk::UnitRectOf(replan, room.floor, room.unit);
+            const mechapunk::LabRect rect = mechapunk::UnitRectOf(replan, room.floor, unitIndex);
             EXPECT_LT(rect.x0, rect.x1) << room.name;
             EXPECT_LT(rect.z0, rect.z1) << room.name;
             const float halfWidth = static_cast<float>(read.params.lotWidth) * 0.5F;

@@ -78,42 +78,38 @@ std::optional<CityView::Placement> CityView::FollowRoute(const RobotFrame& robot
         const auto shape = shapes_.find(step.building.value);
         if (building != nullptr && shape != shapes_.end()) {
             const std::uint32_t cars = sim::CarsOf(building->floors, sim::ElevatorRules{});
-            // The door points come from the plan's shafts of the building's
-            // plan read the open interior holds, when it is the step's
-            // building's (task S6, step S6d), and a car clamps to them; the
-            // old plate doors stand by where no read gives a door, until S6e
-            // deletes them.
-            const auto point = [&](std::uint32_t floor, float z) {
-                const InteriorRead* read =
-                    interior_ && interior_->building == step.building.value &&
-                            floor < interior_->replan.floorRead.size()
-                        ? &interior_->replan.reads.at(interior_->replan.floorRead.at(floor))
-                        : nullptr;
-                const std::vector<NavPoint> doors =
-                    read != nullptr ? LiftDoors(read->params, read->interior, floor)
-                                    : std::vector<NavPoint>{};
-                NavPoint front =
-                    doors.empty()
-                        ? ElevatorDoor(cars, std::min(step.car, cars - 1U), floor,
-                                       CoreOf(building->style))
-                        : doors.at(
-                              std::min(step.car,
-                                       static_cast<std::uint32_t>(doors.size()) - 1U));
-                front.position.z = z;
-                return WalkPoint{.position = ToWorld(shape->second, floor, front.position),
+            // The door points and the car's place come from the plan's shafts
+            // of the building's re-plan (`ReplanOf`, task S6, steps S6d and
+            // S6f) - a car past the shafts the floor holds at the last one -
+            // or the core's hall where the floor's core holds no shaft.
+            const InteriorReplan& replan = ReplanOf(*building);
+            const auto point = [&](std::uint32_t floor, bool inside) {
+                NavPoint at{.floor = floor};
+                if (floor < replan.floorRead.size()) {
+                    const InteriorRead& read = replan.reads.at(replan.floorRead.at(floor));
+                    const std::vector<NavPoint> stops =
+                        inside ? LiftCars(read.params, read.interior, floor)
+                               : LiftDoors(read.params, read.interior, floor);
+                    if (!stops.empty()) {
+                        at = stops.at(std::min(step.car, static_cast<std::uint32_t>(stops.size()) - 1U));
+                    } else if (const auto hall = CorePoint(read.params, read.interior, floor)) {
+                        at = *hall;
+                    }
+                    // The shafts stand in the plan's raw lot metres; the lot's
+                    // half-extents come off them as off the ways' points.
+                    at.position -= glm::vec3{static_cast<float>(read.params.lotWidth) * 0.5F, 0.0F,
+                                             static_cast<float>(read.params.lotDepth) * 0.5F};
+                }
+                return WalkPoint{.position = ToWorld(shape->second, floor, at.position),
                                  .spread = 0.0F,
                                  .building = building->id,
                                  .floor = floor};
             };
-            // The doors stand at z -1.7 in the core; the car is 1.0 m in front
-            // of them and 0.9 m inside.
-            constexpr float kFront = -1.0F;
-            constexpr float kInside = -2.6F;
             walk = {.valid = cars > 0U,
-                    .doorFrom = point(step.fromFloor, kFront),
-                    .insideFrom = point(step.fromFloor, kInside),
-                    .insideTo = point(step.toFloor, kInside),
-                    .doorTo = point(step.toFloor, kFront)};
+                    .doorFrom = point(step.fromFloor, false),
+                    .insideFrom = point(step.fromFloor, true),
+                    .insideTo = point(step.toFloor, true),
+                    .doorTo = point(step.toFloor, false)};
         }
         elevators.push_back(walk);
     }

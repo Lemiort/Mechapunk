@@ -115,4 +115,35 @@ std::vector<KitDraw> LookOf(std::span<const KitPiece> pieces, std::uint64_t seed
     return draws;
 }
 
+float SignHeightMeters(const KitParams& params) {
+    const std::vector<Mass> masses = MassingOf(params);
+    if (masses.empty()) {
+        return 2.0F;
+    }
+    int front = masses.front().z1;
+    std::uint32_t floors = 0;
+    for (const Mass& mass : masses) {
+        front = std::max(front, mass.z1);
+        floors = std::max(floors, mass.endFloor);
+    }
+    // Floors from the ground whose street face is whole across the lot's
+    // middle, 4 m each side.
+    const float middle = static_cast<float>(params.lotWidth) * 0.5F;
+    std::uint32_t whole = 0;
+    for (; whole < floors; ++whole) {
+        const bool face = std::ranges::any_of(masses, [&](const Mass& mass) {
+            return mass.z1 == front && mass.firstFloor <= whole && whole < mass.endFloor &&
+                   static_cast<float>(mass.x0) <= middle - 4.0F &&
+                   static_cast<float>(mass.x1) >= middle + 4.0F;
+        });
+        if (!face) {
+            break;
+        }
+    }
+    const auto topOf = [&](std::uint32_t floor) {
+        return static_cast<float>(floor) * params.floorHeight;
+    };
+    return std::max(2.0F, std::min(topOf(floors) * 0.6F, topOf(std::max(whole, 1U)) - 1.0F));
+}
+
 }  // namespace mechapunk

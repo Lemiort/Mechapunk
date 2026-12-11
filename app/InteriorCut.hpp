@@ -19,6 +19,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <span>
 #include <vector>
 
@@ -66,8 +67,11 @@ struct InteriorReplan {
 // world's projects sorted by building id (`WorldFrame::projects`): while the
 // building's project stands, its target height is `floors + daysLeft`,
 // otherwise `floors`.
+// `withPieces` false reads the plans alone, no pieces built: what the ways
+// of a building that is not open need (task S6, step S6f).
 [[nodiscard]] InteriorReplan ReplanInterior(const sim::Building& building,
-                                            std::span<const sim::Project> projects);
+                                            std::span<const sim::Project> projects,
+                                            bool withPieces = true);
 
 // The pieces cut the way the lab cuts the open floor (BuildingLab.cpp's
 // `Regenerate`): floors under the open one whole, the open one cut at
@@ -85,10 +89,8 @@ struct InteriorReplan {
 [[nodiscard]] LabRect UnitRectOf(const InteriorReplan& replan, std::uint32_t floor,
                                  std::uint32_t unit);
 
-// Whether a room saves the unit it stands in: the homes `RoomsOfPlan` reads
-// (an apartment) and the stores the store loop gives (the kinds of
-// `kStoreOrder`, CityBuildings.cpp, plus `VacantStore`); no other room's
-// `unit` is read, and its 0 is "none", not the first unit.
-[[nodiscard]] bool HasPlanUnit(sim::RoomKind kind) noexcept;
+// The floor plan `floor` was read with in `replan`, or null where the read
+// holds none (a workplace's machine floor) or the floor is past the read.
+[[nodiscard]] const LabFloorPlan* FloorPlanOf(const InteriorReplan& replan, std::uint32_t floor);
 
 }  // namespace mechapunk

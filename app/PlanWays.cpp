@@ -8,7 +8,10 @@
 #include <cstddef>
 #include <optional>
 #include <queue>
+#include <span>
 #include <vector>
+
+#include "PlanDetours.hpp"
 
 namespace mechapunk {
 namespace {
@@ -68,6 +71,62 @@ float SnapToGlass(const LabFloorPlan& plan, const KitParams& params, float want)
     return best;
 }
 
+// The hall point of a floor's core, in the plan's raw metres: just inside
+// the core on its corridor's side (a corridor floor), or by its open +z side
+// (an open floor) - where a way reaches the core before the stair.
+glm::vec3 CoreHallOf(const LabFloorPlan& plan) {
+    const LabRect& core = plan.core;
+    const float coreMiddle = (core.x0 + core.x1) * 0.5F;
+    if (!plan.corridor) {
+        return {coreMiddle, 0.0F, core.z1 - 0.6F};
+    }
+    const bool corridorFront = core.z1 <= plan.corridorZ0 + 0.01F;
+    return {coreMiddle, 0.0F, corridorFront ? core.z1 - 0.6F : core.z0 + 0.6F};
+}
+
+// Each lift shaft of a floor and the point before its door, in the plan's
+// raw metres: the shafts at the core's east end, from its east wall in, a
+// stair's landing and run keeping the first shaft's west wall off them
+// (LabInteriorWalls.cpp `Core`).
+struct Shaft {
+    LabRect rect;
+    glm::vec3 door{0.0F};
+};
+
+std::vector<Shaft> ShaftsOf(const KitParams& params, const LabInterior& interior, std::uint32_t floor) {
+    std::vector<Shaft> shafts;
+    const auto found = std::ranges::find(interior.floors, floor, &LabFloorPlan::floor);
+    if (found == interior.floors.end() || found->core.Width() < 1.0F) {
+        return shafts;
+    }
+    const LabRect& core = found->core;
+    const Stair stair = StairOf(params, interior);
+    const float xs = core.x0 + 0.2F;
+    const float run = stair.x0 + stair.run - xs;
+    for (std::uint32_t lift = 0; lift < interior.lifts; ++lift) {
+        const float x1 = core.x1 - 0.2F - static_cast<float>(lift) * (kShaft + 0.2F);
+        const float x0 = x1 - kShaft;
+        if (x0 < xs + run + kLanding + 0.2F) {
+            break;
+        }
+        const float z0 = core.z0 + 0.1F;
+        const float z1 = std::min(core.z1 - 0.6F, z0 + kShaft);
+        // The door's gap stands in the shaft's wall toward the hall, and the
+        // point before it 0.7 m out. A core in front of its corridor turns
+        // its stair and lifts round (CoreAdd in LabInteriorWalls.cpp), door
+        // and all.
+        const float middle = (x0 + x1) * 0.5F;
+        Shaft shaft{.rect = {x0, x1, z0, z1}, .door = {middle, 0.0F, z1 + 0.7F}};
+        if (stair.flipped) {
+            const float sum = core.z0 + core.z1;
+            shaft.rect = {x0, x1, sum - z1, sum - z0};
+            shaft.door.z = sum - z1 - 0.7F;
+        }
+        shafts.push_back(shaft);
+    }
+    return shafts;
+}
+
 }  // namespace
 
 std::vector<NavPoint> StairPoints(const Stair& stair, std::uint32_t from, std::uint32_t to) {
@@ -110,38 +169,33 @@ std::vector<NavPoint> StairPoints(const Stair& stair, std::uint32_t from, std::u
 std::vector<NavPoint> LiftDoors(const KitParams& params, const LabInterior& interior,
                                 std::uint32_t floor) {
     std::vector<NavPoint> doors;
-    const auto found = std::ranges::find(interior.floors, floor, &LabFloorPlan::floor);
-    if (found == interior.floors.end() || found->core.Width() < 1.0F) {
-        return doors;
-    }
-    const LabRect& core = found->core;
-    const Stair stair = StairOf(params, interior);
-    // The shafts stand at the core's east end, from its east wall in, and a
-    // stair's landing and run keep the first shaft's west wall off them
-    // (LabInteriorWalls.cpp `Core`).
-    const float xs = core.x0 + 0.2F;
-    const float run = stair.x0 + stair.run - xs;
-    for (std::uint32_t lift = 0; lift < interior.lifts; ++lift) {
-        const float x1 = core.x1 - 0.2F - static_cast<float>(lift) * (kShaft + 0.2F);
-        const float x0 = x1 - kShaft;
-        if (x0 < xs + run + kLanding + 0.2F) {
-            break;
-        }
-        const float z0 = core.z0 + 0.1F;
-        const float z1 = std::min(core.z1 - 0.6F, z0 + kShaft);
-        // The door's gap stands in the shaft's wall toward the hall, and the
-        // point before it 0.7 m out, as `ElevatorDoor` gave it
-        // (Interior.cpp). A core in front of its corridor turns its stair
-        // and lifts round (CoreAdd in LabInteriorWalls.cpp), door and all.
-        const float middle = (x0 + x1) * 0.5F;
-        float zDoor = z1 + 0.7F;
-        if (stair.flipped) {
-            zDoor = core.z0 + core.z1 - z1 - 0.7F;
-        }
-        doors.push_back({.position = {middle, 0.0F, zDoor}, .floor = floor, .outside = false});
+    for (const Shaft& shaft : ShaftsOf(params, interior, floor)) {
+        doors.push_back({.position = shaft.door, .floor = floor, .outside = false});
     }
     return doors;
 }
+
+std::vector<NavPoint> LiftCars(const KitParams& params, const LabInterior& interior,
+                               std::uint32_t floor) {
+    std::vector<NavPoint> cars;
+    for (const Shaft& shaft : ShaftsOf(params, interior, floor)) {
+        cars.push_back({.position = {(shaft.rect.x0 + shaft.rect.x1) * 0.5F, 0.0F,
+                                     (shaft.rect.z0 + shaft.rect.z1) * 0.5F},
+                        .floor = floor,
+                        .outside = false});
+    }
+    return cars;
+}
+
+std::optional<NavPoint> CorePoint(const KitParams& /*params*/, const LabInterior& interior,
+                                  std::uint32_t floor) {
+    const auto found = std::ranges::find(interior.floors, floor, &LabFloorPlan::floor);
+    if (found == interior.floors.end() || found->core.Width() < 1.0F) {
+        return std::nullopt;
+    }
+    return NavPoint{.position = CoreHallOf(*found), .floor = floor, .outside = false};
+}
+
 
 // The middle point where two touching walkable spaces meet, or nothing where
 // they do not touch: one's edge against the other's, overlapping along it.
@@ -224,184 +278,61 @@ glm::vec3 ClampInto(const LabRect& rect, glm::vec3 want) {
     return {std::clamp(want.x, rect.x0, rect.x1), want.y, std::clamp(want.z, rect.z0, rect.z1)};
 }
 
-namespace {
 
-// Whether the segment from a to b crosses the footprint of the box between
-// (x0, z0) and (x1, z1), shrunk by a centimeter the way the layout tests'
-// Crosses does (LayoutTests.cpp): grazing a door frame is fine, so a way may
-// run close to a wall but never through one.
-bool CrossesBox(glm::vec3 a, glm::vec3 b, float x0, float x1, float z0, float z1) {
-    constexpr float kSlack = 0.01F;
-    float enter = 0.0F;
-    float exit = 1.0F;
-    for (const int axis : {0, 2}) {
-        const float low = (axis == 0 ? x0 : z0) + kSlack;
-        const float high = (axis == 0 ? x1 : z1) - kSlack;
-        const float at = axis == 0 ? a.x : a.z;
-        const float delta = (axis == 0 ? b.x : b.z) - at;
-        if (std::abs(delta) < 1e-6F) {
-            if (at <= low || at >= high) {
-                return false;
-            }
-            continue;
-        }
-        float near = (low - at) / delta;
-        float far = (high - at) / delta;
-        if (near > far) {
-            std::swap(near, far);
-        }
-        enter = std::max(enter, near);
-        exit = std::min(exit, far);
-        if (enter >= exit) {
-            return false;
-        }
-    }
-    return true;
-}
-
-// The stops a way from `spot` to `door` takes through its unit's own walls:
-// the unit's chest-height walls (LabInteriorWalls.cpp emits them from the
-// floor up - a home's lintels stand over their door gaps from the door's
-// head up, a wall below the chest a leg may step over), routed round their
-// ends and through the gaps they leave. The nodes are the two ends, a
-// corner stood clear of every wall, the middle of every gap two walls in
-// line leave and of every lintel; the chain is the fewest legs they allow,
-// the shorter winning ties, each leg clear of every wall. Nothing where the
-// direct line is clear already or no chain of legs clears them - the way
-// then walks the direct line, as it always did.
-std::vector<glm::vec3> StopsInsideUnit(glm::vec3 spot, glm::vec3 door, const LabUnit& unit) {
-    constexpr float kOff = 0.15F;   // How far a node stands clear of a wall.
-    constexpr float kEdge = 0.15F;  // How far a node stays off the unit's edges.
-    constexpr float kChest = 1.2F;  // The tests' chest height.
-    const LabFrame frame = FrameOf(unit);
-    const bool home = unit.enclosure == LabEnclosure::Home;
-    std::vector<LabRect> walls;
-    for (const LabWall& wall : unit.walls) {
-        if (wall.height > 0.0F && wall.height < kChest) {
-            continue;
-        }
-        if (home && wall.lintel) {
-            continue;
-        }
-        walls.push_back(frame.World(wall.local));
-    }
-    const auto clear = [&](glm::vec3 a, glm::vec3 b) {
-        return std::ranges::none_of(walls, [&](const LabRect& wall) {
-            return CrossesBox(a, b, wall.x0, wall.x1, wall.z0, wall.z1);
-        });
+// The rest of a way from the core's hall of `floor`: down the stair to the
+// ground floor, then out - on an open floor past the core's open +z side to
+// the pavement, on a corridor floor through the corridor to the lobby where
+// the ground floor has one, else straight past the core. The ground floor's
+// points use `plan`'s corridor and core, the floor the way set off from,
+// as `WayOut` always did.
+void LeaveCore(std::vector<NavPoint>& stops, const KitParams& params, const LabInterior& interior,
+               const LabFloorPlan& plan, std::uint32_t floor) {
+    const LabRect& inside = plan.inside;
+    const LabRect& core = plan.core;
+    const bool hasCore = core.Width() >= 1.0F;
+    const float wall = params.wallThickness;
+    const float coreMiddle = (core.x0 + core.x1) * 0.5F;
+    const auto add = [&](glm::vec3 position, std::uint32_t level, bool outside = false) {
+        stops.push_back({.position = position, .floor = level, .outside = outside});
     };
-    if (clear(spot, door)) {
-        return {};
-    }
-    const LabRect& r = unit.rect;
-    std::vector<glm::vec3> nodes;
-    const auto add = [&](float x, float z) {
-        nodes.push_back({std::clamp(x, r.x0 + kEdge, r.x1 - kEdge), 0.0F,
-                         std::clamp(z, r.z0 + kEdge, r.z1 - kEdge)});
+    const auto pavement = [&](float want, bool snap) {
+        add({snap ? SnapToGlass(plan, params, want) : want, 0.0F, inside.z1 + wall + 0.8F}, 0, true);
     };
-    nodes.push_back(spot);
-    for (const LabRect& wall : walls) {
-        add(wall.x0 - kOff, wall.z0 - kOff);
-        add(wall.x1 + kOff, wall.z0 - kOff);
-        add(wall.x0 - kOff, wall.z1 + kOff);
-        add(wall.x1 + kOff, wall.z1 + kOff);
-    }
-    // The gaps between walls in line: walls sharing their thin span, the
-    // nearer one's far end against the next one's near end - a door's width
-    // across, the way through the unit's rooms.
-    for (std::size_t i = 0; i < walls.size(); ++i) {
-        const bool alongX = walls[i].Width() > walls[i].Depth();
-        const float end = alongX ? walls[i].x1 : walls[i].z1;
-        float nextStart = 0.0F;
-        float thin0 = 0.0F;
-        float thin1 = 0.0F;
-        bool found = false;
-        for (std::size_t j = 0; j < walls.size(); ++j) {
-            if (i == j || (walls[j].Width() > walls[j].Depth()) != alongX) {
-                continue;
-            }
-            const float thinA0 = alongX ? walls[i].z0 : walls[i].x0;
-            const float thinA1 = alongX ? walls[i].z1 : walls[i].x1;
-            const float thinB0 = alongX ? walls[j].z0 : walls[j].x0;
-            const float thinB1 = alongX ? walls[j].z1 : walls[j].x1;
-            const float start = alongX ? walls[j].x0 : walls[j].z0;
-            const float overlap = std::min(thinA1, thinB1) - std::max(thinA0, thinB0);
-            if (overlap >= 0.01F && start > end && (!found || start < nextStart)) {
-                found = true;
-                nextStart = start;
-                thin0 = std::max(thinA0, thinB0);
-                thin1 = std::min(thinA1, thinB1);
-            }
-        }
-        if (found && nextStart - end > 0.05F) {
-            add(alongX ? (end + nextStart) * 0.5F : (thin0 + thin1) * 0.5F,
-                alongX ? (thin0 + thin1) * 0.5F : (end + nextStart) * 0.5F);
+    const Stair stair = StairOf(params, interior);
+    if (floor > 0 && hasCore && stair.flight > 0) {
+        for (const NavPoint& point : StairPoints(stair, floor, 0)) {
+            stops.push_back(point);
         }
     }
-    if (home) {
-        for (const LabWall& wall : unit.walls) {
-            if (wall.lintel) {
-                const LabRect box = frame.World(wall.local);
-                add((box.x0 + box.x1) * 0.5F, (box.z0 + box.z1) * 0.5F);
-            }
+    if (!plan.corridor) {
+        add({coreMiddle, 0.0F, core.z1 + 0.8F}, 0);
+        pavement(coreMiddle, true);
+        return;
+    }
+    const float corrX0 = plan.corridorX1 > plan.corridorX0 ? plan.corridorX0 : inside.x0;
+    const float corrX1 = plan.corridorX1 > plan.corridorX0 ? plan.corridorX1 : inside.x1;
+    const float corrZ = (plan.corridorZ0 + plan.corridorZ1) * 0.5F;
+    const bool coreBehind = std::abs(core.z1 - plan.corridorZ0) < 0.01F;
+    const float gapZ = coreBehind ? plan.corridorZ0 : plan.corridorZ1;
+    const auto ground = std::ranges::find(interior.floors, 0U, &LabFloorPlan::floor);
+    const LabUnit* lobby = nullptr;
+    if (ground != interior.floors.end()) {
+        const auto found = std::ranges::find_if(ground->units,
+                                                [](const LabUnit& other) { return other.kind == LabSpace::Lobby; });
+        if (found != ground->units.end()) {
+            lobby = &*found;
         }
     }
-    nodes.push_back(door);
-    const std::size_t goal = nodes.size() - 1;
-    // The chain from the spot to the door: Dijkstra by legs, ties by length
-    // (each leg adds one, so the fewer-legs-first order never worsens).
-    std::vector<int> legs(nodes.size(), -1);
-    std::vector<float> lengths(nodes.size(), 0.0F);
-    std::vector<int> cameFrom(nodes.size(), -1);
-    std::vector<char> settled(nodes.size(), 0);
-    legs[0] = 0;
-    for (;;) {
-        std::size_t now = nodes.size();
-        for (std::size_t i = 0; i < nodes.size(); ++i) {
-            if (settled[i] || legs[i] < 0) {
-                continue;
-            }
-            if (now == nodes.size() || legs[i] < legs[now] ||
-                (legs[i] == legs[now] && lengths[i] < lengths[now])) {
-                now = i;
-            }
-        }
-        if (now == nodes.size() || now == goal) {
-            break;
-        }
-        settled[now] = 1;
-        for (std::size_t to = 0; to < nodes.size(); ++to) {
-            if (to == now || settled[to] || !clear(nodes[now], nodes[to])) {
-                continue;
-            }
-            const glm::vec3 delta = nodes[to] - nodes[now];
-            const float length = lengths[now] + std::sqrt((delta.x * delta.x) + (delta.z * delta.z));
-            const int legCount = static_cast<int>(legs[now]) + 1;
-            if (legs[to] < 0 || legCount < legs[to] || (legCount == legs[to] && length < lengths[to])) {
-                legs[to] = legCount;
-                lengths[to] = length;
-                cameFrom[to] = static_cast<int>(now);
-            }
-        }
+    add({coreMiddle, 0.0F, gapZ}, 0);
+    if (lobby != nullptr) {
+        add({std::clamp(lobby->doorX, corrX0, corrX1), 0.0F, corrZ}, 0);
+        add({lobby->doorX, 0.0F, (lobby->rect.z0 + lobby->rect.z1) * 0.5F}, 0);
+        pavement(lobby->doorX, true);
+    } else {
+        add({coreMiddle, 0.0F, corrZ}, 0);
+        pavement(coreMiddle, true);
     }
-    if (legs[goal] < 0) {
-        return {};
-    }
-    std::vector<glm::vec3> points;
-    for (std::size_t at = goal;;) {
-        points.push_back(nodes[at]);
-        if (cameFrom[at] < 0) {
-            break;
-        }
-        at = static_cast<std::size_t>(cameFrom[at]);
-    }
-    std::ranges::reverse(points);
-    points.erase(points.begin());  // The spot: the way's first stop.
-    points.pop_back();             // The door: the caller adds it.
-    return points;
 }
-
-}  // namespace
 
 // The way's points from the stops: each leg split so no step is kMaxStep or
 // longer, every point shifted from the plan's raw metres to lot-centred ones.
@@ -466,8 +397,18 @@ std::vector<NavPoint> WayOut(const KitParams& params, const LabInterior& interio
             }
         }
         add(door, floor);
-    } else if (stops.empty()) {
-        add({(unit.rect.x0 + unit.rect.x1) * 0.5F, 0.0F, (unit.rect.z0 + unit.rect.z1) * 0.5F}, floor);
+    } else {
+        // An open zone: from the spot round the rooms cut out of the zone to
+        // its middle, where the zone's own way starts.
+        const glm::vec3 middle{(unit.rect.x0 + unit.rect.x1) * 0.5F, 0.0F,
+                               (unit.rect.z0 + unit.rect.z1) * 0.5F};
+        if (from.has_value()) {
+            const std::vector<LabRect> others = WallsIn(plan, unit.rect, &unit);
+            for (const glm::vec3& point : StopsInsideUnit(from.value() + shift, middle, unit, others)) {
+                add(point, floor);
+            }
+        }
+        add(middle, floor);
     }
 
     // A ground shop of a home-style floor leaves through its own street frontage:
@@ -512,26 +453,38 @@ std::vector<NavPoint> WayOut(const KitParams& params, const LabInterior& interio
                 add({unit.doorX, 0.0F, deckZ}, 0);
                 pavement(unit.doorX, false);
             }
-        } else if (open) {
-            // An open zone of a workplace: no door, across the open floor to the
-            // core's open +z side.
-            const float north = core.z1 + 0.8F;
-            add({stops.back().position.x, 0.0F, north}, floor);
-            add({coreMiddle, 0.0F, north}, floor);
-            add({coreMiddle, 0.0F, core.z1 - 0.6F}, floor);
-            descend();
-            add({coreMiddle, 0.0F, north}, 0);
-            pavement(coreMiddle, true);
         } else {
-            // A closed venue of a workplace's bar: its door onto the open floor,
-            // then the same walk to the core.
-            const float north = core.z1 + 0.8F;
-            add({unit.doorX, 0.0F, north}, floor);
-            add({coreMiddle, 0.0F, north}, floor);
-            add({coreMiddle, 0.0F, core.z1 - 0.6F}, floor);
-            descend();
-            add({coreMiddle, 0.0F, north}, 0);
-            pavement(coreMiddle, true);
+            // An open zone of a workplace: no door, across the open floor to
+            // the core's open +z side; a closed venue of a workplace's bar:
+            // its door onto the open floor, then the same walk to the core.
+            // Across the open floor to before the core's open +z side: north,
+            // then along the core's front - or, where that runs through a room
+            // cut out of the floor, round the rooms' walls (and the core).
+            const glm::vec3 before{coreMiddle, 0.0F, core.z1 + 0.8F};
+            const glm::vec3 start = stops.back().position;
+            const glm::vec3 turn{open ? start.x : unit.doorX, 0.0F, before.z};
+            std::vector<LabRect> walls = WallsIn(plan, inside, &unit);
+            if (hasCore) {
+                // The core's own walls stand on its edges, half a partition out.
+                constexpr float kPartition = 0.1F;
+                walls.push_back({core.x0 - kPartition, core.x1 + kPartition, core.z0 - kPartition,
+                                 core.z1 + kPartition});
+            }
+            const auto blocked = [&](glm::vec3 a, glm::vec3 b) {
+                return std::ranges::any_of(walls, [&](const LabRect& box) {
+                    return CrossesBox(a, b, box.x0, box.x1, box.z0, box.z1);
+                });
+            };
+            if (blocked(start, turn) || blocked(turn, before)) {
+                for (const glm::vec3& point : StopsRound(start, before, inside, walls, {})) {
+                    add(point, floor);
+                }
+            } else {
+                add(turn, floor);
+            }
+            add(before, floor);
+            add(CoreHallOf(plan), floor);
+            LeaveCore(stops, params, interior, plan, floor);
         }
         return SubdivideWay(stops, shift);
     }
@@ -541,7 +494,6 @@ std::vector<NavPoint> WayOut(const KitParams& params, const LabInterior& interio
     // hall, the stair down, and out on the ground floor.
     const float corrX0 = plan.corridorX1 > plan.corridorX0 ? plan.corridorX0 : inside.x0;
     const float corrX1 = plan.corridorX1 > plan.corridorX0 ? plan.corridorX1 : inside.x1;
-    const float corrZ = (plan.corridorZ0 + plan.corridorZ1) * 0.5F;
     const LabRect corridor{corrX0, corrX1, plan.corridorZ0, plan.corridorZ1};
     // The core stands on whichever side of the corridor its wall meets, and the
     // corridor opens to its hall there at coreMiddle (LayOut's back/front gap).
@@ -604,29 +556,32 @@ std::vector<NavPoint> WayOut(const KitParams& params, const LabInterior& interio
             add({coreMiddle, 0.0F, hallZ}, floor);
         }
     }
-    descend();
-    // Out on the ground floor: through the corridor to the lobby where the floor
-    // has one (a home-style shop floor), else straight to the pavement past the
-    // core.
-    const auto ground = std::ranges::find(interior.floors, 0U, &LabFloorPlan::floor);
-    const LabUnit* lobby = nullptr;
-    if (ground != interior.floors.end()) {
-        const auto found = std::ranges::find_if(ground->units,
-                                                [](const LabUnit& other) { return other.kind == LabSpace::Lobby; });
-        if (found != ground->units.end()) {
-            lobby = &*found;
-        }
-    }
-    add({coreMiddle, 0.0F, gapZ}, 0);
-    if (lobby != nullptr) {
-        add({std::clamp(lobby->doorX, corrX0, corrX1), 0.0F, corrZ}, 0);
-        add({lobby->doorX, 0.0F, (lobby->rect.z0 + lobby->rect.z1) * 0.5F}, 0);
-        pavement(lobby->doorX, true);
-    } else {
-        add({coreMiddle, 0.0F, corrZ}, 0);
-        pavement(coreMiddle, true);
-    }
+    LeaveCore(stops, params, interior, plan, floor);
     return SubdivideWay(stops, shift);
+}
+
+std::vector<NavPoint> WayFromCore(const KitParams& params, const LabInterior& interior,
+                                  std::uint32_t floor) {
+    const auto found = std::ranges::find(interior.floors, floor, &LabFloorPlan::floor);
+    if (found == interior.floors.end()) {
+        return {};  // No plan for this floor: nowhere to walk.
+    }
+    const LabFloorPlan& plan = *found;
+    std::vector<NavPoint> stops;
+    if (plan.core.Width() < 1.0F) {
+        // No core to reach: from the middle of the floor straight out.
+        const LabRect& inside = plan.inside;
+        const float middle = (inside.x0 + inside.x1) * 0.5F;
+        stops.push_back({.position = {middle, 0.0F, (inside.z0 + inside.z1) * 0.5F}, .floor = floor});
+        stops.push_back({.position = {SnapToGlass(plan, params, middle), 0.0F,
+                                      inside.z1 + params.wallThickness + 0.8F},
+                         .floor = 0,
+                         .outside = true});
+        return SubdivideWay(stops, LotShift(params));
+    }
+    stops.push_back({.position = CoreHallOf(plan), .floor = floor});
+    LeaveCore(stops, params, interior, plan, floor);
+    return SubdivideWay(stops, LotShift(params));
 }
 
 }  // namespace mechapunk

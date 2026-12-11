@@ -393,6 +393,55 @@ source); where `SignHeightMeters` is rebuilt from kit data; whether
 and where coverage classes (a)/(b)/(d)/(e) land (kit-based equivalents
 or an explicit retirement with evidence). The manager may cut this step
 into parts, as S6d was cut — each part one commit.
+**Design (2026-12-11, accepted by the main developer; the step is cut into
+parts f1-f3, one commit each):**
+- D1 rooms, spots, tiles: the view reads the units directly. `RoomsOfFloor`
+  (app/FloorRooms.*, the old FurnitureSpots.* renamed) builds a floor's
+  `RoomPlan`s from the re-plan alone: per sim room its unit's rect for the
+  tile, its spots off the unit's furniture (the S6c patch, now the only
+  source), the free floor for the rest. `FloorPlan` and `PlanFloor` go;
+  `RoomPlan` carries the unit it stands in. The car count is
+  `sim::CarsOf(building.floors)` - what `PlanFloor` set it from.
+- D2 the unit of every room, no save change: `RoomUnitsOf` (InteriorCut.*)
+  replaces `HasPlanUnit`. A room's saved `unit` is kept when its space
+  fits the room (a home unit for an apartment, a shop or an open zone for
+  any other room) and no earlier room of the floor holds it; every other
+  room - a workplace's workspaces, crew rooms and site offices save none,
+  and a ground-floor room keeps a stale index through CloseUnit/OpenUnit
+  kind changes (Units.cpp, Construction.cpp) - takes the floor's next free
+  open zone, then its next free shop, in room order. A workplace's
+  workspaces come out on `WorkspaceRoomsOfFloor`' zones in order, the
+  way generation and the raise cut them. Police stations, which take a
+  store's unit, now keep it (`HasPlanUnit` said no).
+- D3 the ways: every building is re-planned. The open one keeps its full
+  read (pieces and all); any other is re-planned without pieces, cached per
+  building (`CityView::replans_`, keyed like the open interior by floors
+  and recorded demands), its rooms without spots, so their ways start at
+  the door - the consumers already take `fromDoor` when `fromSpot` is
+  empty, and the building is closed, so its inside is not drawn. A room
+  with a unit walks `WayOut`; a room no unit is left for walks from its
+  floor's core (`WayFromCore`, PlanWays.*); a lift door the plan has no
+  shaft for stands at the core (`CorePoint`). The view keeps the frame's
+  projects (`projects_`) so a closed site re-plans at its target height.
+- D4 the sign: `SignHeightMeters(const KitParams&)` (KitLook.*) over the
+  kit's massing - 60% of the height, never above the floors whose street
+  face is whole within 4 m of the lot's middle - after the old plates' rule.
+- D5 `Plates.*` goes whole: G8's OnPlate becomes "on the drawn massing's
+  floor" - the masses of `PlanParamsOf(building)` that hold the floor,
+  lot-centred - the massing the cutaway draws since S6e.
+- Coverage: (a) the sweep moves to FloorRoomsTests.cpp over
+  `RoomsOfFloor` with `Filled` (every room has a tile, a unit, and spots
+  on the drawn floor); (b) re-sourced onto the kit massing there; (c) stays
+  in PlanWaysTests + the re-sourced LayoutTests; (d) the Gallery deck
+  outline and (e) the PointTower plate stairs retire with their subject:
+  the kit's own outline and stairs are BuildingKitTests' and
+  PlanWaysTests' (StairPoints). MassingTests' sign test moves onto D4;
+  its massing/facade/roof tests and PlatesTests retire with their subject
+  (the kit's are BuildingKitTests').
+- Parts: f1 adds D1-D5's functions with their tests beside the old ones;
+  f2 re-sources G1-G8 and T1-T5 onto them; f3 deletes the old files,
+  tests and includes and updates the docs.
+
 **Do (once the design is accepted):** re-source G1-G8 and T1-T5 per the
 design, keeping every assertion class alive (no silent loss); THEN
 delete `app/Interior.cpp`, `app/InteriorHomes.cpp`,

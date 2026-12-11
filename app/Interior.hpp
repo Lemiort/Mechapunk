@@ -54,6 +54,9 @@ struct Lamp {
 
 struct RoomPlan {
     sim::EntityId room;
+    // The plan unit the room stands in (`RoomUnitsOf`, FloorRooms.hpp);
+    // none where its floor holds none for it.
+    std::optional<std::uint32_t> unit;
     glm::vec3 minimum{0.0F};
     glm::vec3 maximum{0.0F};
     // Places for occupants, in the order they are used. In an apartment the

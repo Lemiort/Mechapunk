@@ -19,9 +19,9 @@
 #include "Sky.hpp"
 #include "GameRenderer.hpp"
 #include "Interior.hpp"
+#include "FloorRooms.hpp"
 #include "InteriorCut.hpp"
 #include "KitLook.hpp"
-#include "Massing.hpp"
 #include "Light.hpp"
 #include "Material.hpp"
 #include "MeshBatch.hpp"
@@ -461,12 +461,21 @@ private:
     [[nodiscard]] static std::pair<std::size_t, std::size_t> SpotRange(std::size_t count,
                                                                        std::size_t staffSpots,
                                                                        bool staff);
-    // Gives the robots in or walking to the rooms of `plan` a spot each, in
-    // order of arrival, so nobody shares one while another is free. A robot
-    // keeps its spot from frame to frame, and a robot walking out keeps the
-    // one it left from.
-    void AssignSpots(const WorldFrame& frame, const FloorPlan& plan);
-    const FloorPlan& PlanOf(sim::EntityId building, std::uint32_t floor);
+    // Gives the robots in or walking to `rooms` a spot each, in order of
+    // arrival, so nobody shares one while another is free. A robot keeps its
+    // spot from frame to frame, and a robot walking out keeps the one it left
+    // from.
+    void AssignSpots(const WorldFrame& frame, const std::vector<RoomPlan>& rooms);
+    // The rooms of a floor of a building, read off its re-plan (`ReplanOf`)
+    // and cached; nothing for a building gone from the city.
+    const std::vector<RoomPlan>& RoomsOn(sim::EntityId building, std::uint32_t floor);
+    // The re-plan of a building: the open interior's, pieces and all, when it
+    // is the open one; else its plans alone, cached while its height and its
+    // recorded demands stay (task S6, step S6f).
+    const InteriorReplan& ReplanOf(const sim::Building& building);
+    // Re-plans the open building when it is new, or its height or recorded
+    // demands changed, dropping the rooms and ways read off the old plans.
+    void OpenInteriorOf(const sim::Building& building);
     // Converts floor-plan meters to world units for a building and floor.
     [[nodiscard]] glm::vec3 ToWorld(const BuildingShape& shape,
                                     std::uint32_t floor, glm::vec3 meters) const;
@@ -506,7 +515,7 @@ private:
     void SubmitFloorRobots(RenderQueue& queue, const WorldFrame& frame,
                            double renderTick, const Selection& selection,
                            const BuildingShape& shape, std::uint32_t floor,
-                           const FloorPlan& plan);
+                           const std::vector<RoomPlan>& rooms);
     // The open floor's lamps: a grid over each unit's rect and along its
     // corridor, lit as the venue, apartment or work rules allow
     // (CityInteriorsLights.cpp).
@@ -579,7 +588,18 @@ private:
     std::array<std::unique_ptr<Mesh>, kOrnaments> kitMeshes_{};
     std::array<std::unique_ptr<Mesh>, kOrnaments> kitAccents_{};
     std::map<std::uint64_t, BuildingShape> shapes_;
-    std::map<std::pair<std::uint64_t, std::uint32_t>, FloorPlan> plans_;
+    std::map<std::pair<std::uint64_t, std::uint32_t>, std::vector<RoomPlan>> floorRooms_;
+    // The plans of buildings not open, for their rooms' ways: re-planned
+    // without pieces, kept while the height and the recorded demands stay.
+    struct ClosedReplan {
+        std::uint32_t floors{};
+        std::size_t demandCount{};
+        InteriorReplan replan;
+    };
+    std::map<std::uint64_t, ClosedReplan> replans_;
+    // The world's projects of the last frame, sorted by building: a rising
+    // site re-plans at its target height.
+    std::shared_ptr<const std::vector<sim::Project>> projects_;
     std::map<std::pair<std::uint64_t, std::uint64_t>, std::vector<glm::vec3>>
         routeCache_;
     // Per pair of street nodes: the intersections walked between them.

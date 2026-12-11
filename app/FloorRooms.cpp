@@ -1,29 +1,31 @@
-// The spots of a room taken from its unit's furniture (task S6, step S6c):
-// the pieces `FurnishInterior` laid in the unit - reached through the unit's
-// rectangle, for `KitPiece::index` is a mesh-variant hash, not the unit's -
-// give the room its spots: lying on the beds, sitting on the seats, standing
-// at the working furniture, the room's remaining occupants on the unit's free
-// floor 0.6 m apart, and the venue's staff behind its counters. A spot stands
-// at its piece's box, turned to the piece's `facing`, at the height its pose
-// sits or lies at; its `approach` runs from the unit's door to the piece,
-// filling the old `WayOut` and the bed-and-sofa `homeWalk` until S6d replaces
-// both.
+// A floor's rooms read off the re-plan (task S6, steps S6c and S6f): each
+// sim room stands in the unit `RoomUnitsOf` gives it, its tile the unit's
+// rectangle, and its spots come from the pieces `FurnishInterior` laid in
+// the unit - reached through the unit's rectangle, for `KitPiece::index` is
+// a mesh-variant hash, not the unit's: lying on the beds, sitting on the
+// seats, standing at the working furniture, the room's remaining occupants on
+// the unit's free floor 0.6 m apart, and the venue's staff behind its
+// counters. A spot stands at its piece's box, turned to the piece's
+// `facing`, at the height its pose sits or lies at; its `approach` runs
+// from the unit's door to the piece. Every spot stands on the floor the
+// cutaway draws: the kit's massing of the building.
 
-#include "FurnitureSpots.hpp"
+#include "FloorRooms.hpp"
 
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
 #include <optional>
 #include <span>
-#include <unordered_map>
 #include <vector>
 
 #include <glm/geometric.hpp>
 #include <glm/trigonometric.hpp>
 
 #include "BuildingKit.hpp"
-#include "Plates.hpp"
+#include "PlanWays.hpp"
+#include "mechapunk/sim/architect/BuildingPlan.hpp"
+#include "mechapunk/sim/architect/KitPlan.hpp"
 
 namespace mechapunk {
 namespace {
@@ -124,13 +126,17 @@ bool AnyInside(const Span& span, float x, float z) {
     });
 }
 
-// Whether a floor point stands on the plate: within one of the floor's
-// rectangles, with the slack the spot check allows. A stepped style's plate
-// stops short of the lab's full-width unit, so a spot its furniture gives can
-// stand beside the plate, where no floor is; those spots are left out.
-bool OnPlate(std::span<const PlateRect> rects, float x, float z) {
+// Whether a floor point stands on the drawn floor: within one of the
+// massing's rectangles of the floor, with the slack the spot check allows.
+// The interior is read in its own style (a skyscraper's as a point tower's),
+// so a unit can reach past the massing the cutaway draws, where no floor is;
+// a spot there is left out. No rectangles: no massing known, every point on.
+bool OnFloor(std::span<const LabRect> rects, float x, float z) {
     constexpr float kSlack = 0.35F;
-    return std::ranges::any_of(rects, [&](const PlateRect& rect) {
+    if (rects.empty()) {
+        return true;
+    }
+    return std::ranges::any_of(rects, [&](const LabRect& rect) {
         return x >= rect.x0 - kSlack && x <= rect.x1 + kSlack &&
                z >= rect.z0 - kSlack && z <= rect.z1 + kSlack;
     });
@@ -142,11 +148,10 @@ constexpr float kDoorInside = 0.6F;
 
 // The unit's free floor holds the room's remaining occupants, standing 0.6 m
 // apart and facing the door: grid points inside the unit's rectangle and on
-// the floor's plate, clear of every wall and of every piece of the floor. A
-// stepped style's plate stops short of the lab's full-width unit, so a grid
-// point beside the plate - where no floor is - is left out.
+// the drawn floor (`OnFloor`), clear of every wall and of every piece of the
+// floor.
 void FillFree(std::vector<Spot>& spots, const LabRect& rect,
-              std::span<const PlateRect> plate,
+              std::span<const LabRect> plate,
               std::span<const KitPiece* const> walls,
               std::span<const KitPiece* const> pieces, const glm::vec3& door,
               std::size_t wanted) {
@@ -160,7 +165,7 @@ void FillFree(std::vector<Spot>& spots, const LabRect& rect,
         for (float x = rect.x0 + kInset;
              x <= rect.x1 - kInset && spots.size() < wanted; x += kPitch) {
             if (AnyInside(walls, x, z) || AnyInside(pieces, x, z) ||
-                !OnPlate(plate, x, z)) {
+                !OnFloor(plate, x, z)) {
                 continue;
             }
             spots.push_back({.position = {x, 0.0F, z},
@@ -180,7 +185,7 @@ void FillFree(std::vector<Spot>& spots, const LabRect& rect,
 void PatchRoom(RoomPlan& room, const sim::Room& source, const LabUnit& unit,
                std::span<const KitPiece* const> walls,
                std::span<const KitPiece* const> furniture,
-               std::span<const PlateRect> plate, const LabRect& rect) {
+               std::span<const LabRect> plate, const LabRect& rect) {
     const LabFrame frame = FrameOf(unit);
     // The way in: 0.6 m inside the unit's door, on its door wall. A turned
     // unit's door stands in its +-x wall and its `doorX` runs along z, so
@@ -218,10 +223,9 @@ void PatchRoom(RoomPlan& room, const sim::Room& source, const LabUnit& unit,
         } else {
             spot.position = {centre.x, form->lift, centre.z};
         }
-        // A stepped style's plate stops short of the lab's full-width unit,
-        // so a spot a piece gives can stand beside the plate, where no floor
-        // is: such a spot is left out, the order of the rest kept.
-        if (!OnPlate(plate, spot.position.x, spot.position.z)) {
+        // A spot a piece gives can stand past the drawn floor (`OnFloor`):
+        // such a spot is left out, the order of the rest kept.
+        if (!OnFloor(plate, spot.position.x, spot.position.z)) {
             continue;
         }
         spot.yawDegrees = YawFacing(piece.facing);
@@ -255,70 +259,176 @@ void PatchRoom(RoomPlan& room, const sim::Room& source, const LabUnit& unit,
     room.staffSpots = counters.size();
 }
 
-}  // namespace
-
-void PatchFloorSpots(FloorPlan& plan, const sim::Building& building,
-                     const InteriorReplan& replan, std::uint32_t floor) {
-    if (floor >= replan.floorRead.size()) {
-        return;
-    }
-    const InteriorRead& read = replan.reads.at(replan.floorRead.at(floor));
-    if (!read.params.ornaments) {
-        // The unit was furnished without furniture: the old spots stay.
-        return;
-    }
-    const LabFloorPlan* floorPlan = nullptr;
-    for (const LabFloorPlan& candidate : read.interior.floors) {
-        if (candidate.floor == floor) {
-            floorPlan = &candidate;
-            break;
+// The rectangles of the kit's massing that hold `floor` - the floor the
+// cutaway draws (S6e) - in lot-centred metres.
+std::vector<LabRect> DrawnFloorOf(const sim::Building& building, std::uint32_t floor) {
+    const KitParams params = PlanParamsOf(building);
+    const float halfWidth = static_cast<float>(params.lotWidth) * 0.5F;
+    const float halfDepth = static_cast<float>(params.lotDepth) * 0.5F;
+    std::vector<LabRect> rects;
+    for (const Mass& mass : MassingOf(params)) {
+        if (mass.firstFloor <= floor && floor < mass.endFloor) {
+            rects.push_back({static_cast<float>(mass.x0) - halfWidth,
+                             static_cast<float>(mass.x1) - halfWidth,
+                             static_cast<float>(mass.z0) - halfDepth,
+                             static_cast<float>(mass.z1) - halfDepth});
         }
     }
-    if (floorPlan == nullptr) {
-        return;
-    }
-    std::unordered_map<std::uint64_t, const sim::Room*> rooms;
+    return rects;
+}
+
+// The tile of a room no unit is left for: its floor's core, else the floor's
+// inside, in lot-centred metres; nothing where the floor holds no plan.
+LabRect UnitlessRectOf(const InteriorRead& read, const LabFloorPlan& plan) {
+    LabRect rect = plan.core.Width() >= 1.0F ? plan.core : plan.inside;
+    const float halfWidth = static_cast<float>(read.params.lotWidth) * 0.5F;
+    const float halfDepth = static_cast<float>(read.params.lotDepth) * 0.5F;
+    rect.x0 -= halfWidth;
+    rect.x1 -= halfWidth;
+    rect.z0 -= halfDepth;
+    rect.z1 -= halfDepth;
+    return rect;
+}
+
+}  // namespace
+
+std::vector<RoomUnit> RoomUnitsOf(const sim::Building& building, const LabFloorPlan& plan) {
+    std::vector<RoomUnit> units;
+    std::vector<bool> held(plan.units.size(), false);
+    const auto fits = [&](const sim::Room& room, std::uint32_t unit) {
+        if (unit >= plan.units.size() || held.at(unit)) {
+            return false;
+        }
+        const LabUnit& space = plan.units.at(unit);
+        if (room.kind == sim::RoomKind::Apartment) {
+            return ClassOf(space.kind) != sim::ApartmentClass::None;
+        }
+        return IsShop(space.kind) ||
+               (IsWorkspaceZone(space.kind) && space.enclosure == LabEnclosure::Open);
+    };
+    // The saved units that fit, first come first held.
     for (const sim::Room& room : building.rooms) {
-        rooms.emplace(room.id.value, &room);
+        if (room.floor != plan.floor) {
+            continue;
+        }
+        RoomUnit entry{.room = room.id};
+        if (fits(room, room.unit)) {
+            entry.unit = room.unit;
+            held.at(room.unit) = true;
+        }
+        units.push_back(entry);
     }
+    // The free open zones in plan order, then the free shops.
+    std::vector<std::uint32_t> free;
+    for (const std::size_t zone : WorkspaceZonesOfFloor(plan)) {
+        free.push_back(static_cast<std::uint32_t>(zone));
+    }
+    for (std::size_t unit = 0; unit < plan.units.size(); ++unit) {
+        if (IsShop(plan.units[unit].kind)) {
+            free.push_back(static_cast<std::uint32_t>(unit));
+        }
+    }
+    std::size_t next = 0;
+    std::size_t index = 0;
+    for (const sim::Room& room : building.rooms) {
+        if (room.floor != plan.floor) {
+            continue;
+        }
+        RoomUnit& entry = units.at(index++);
+        if (entry.unit.has_value() || room.kind == sim::RoomKind::Apartment) {
+            continue;
+        }
+        while (next < free.size() && held.at(free.at(next))) {
+            ++next;
+        }
+        if (next < free.size()) {
+            entry.unit = free.at(next);
+            held.at(free.at(next)) = true;
+        }
+    }
+    return units;
+}
+
+std::vector<RoomPlan> RoomsOfFloor(const sim::Building& building, const InteriorReplan& replan,
+                                   std::uint32_t floor) {
+    std::vector<RoomPlan> rooms;
+    const LabFloorPlan* floorPlan = FloorPlanOf(replan, floor);
+    const InteriorRead* read =
+        floorPlan != nullptr ? &replan.reads.at(replan.floorRead.at(floor)) : nullptr;
+    const std::vector<RoomUnit> units =
+        floorPlan != nullptr ? RoomUnitsOf(building, *floorPlan) : std::vector<RoomUnit>{};
     // The floor's walls and furniture in lot metres, as the pieces carry
     // them: the walls keep the free-floor spots off them, the furniture
     // gives the spots. Furniture is never cut, so the read's pieces are the
-    // furnished unit's.
+    // furnished unit's. A read without pieces - a building not open - gives
+    // its rooms no spots: their ways start at the door.
     std::vector<const KitPiece*> walls;
     std::vector<const KitPiece*> furniture;
-    for (const KitPiece& piece : read.pieces) {
-        if (piece.floor != floor) {
-            continue;
-        }
-        if (piece.kind == PieceKind::Furniture) {
-            furniture.push_back(&piece);
-        } else if (piece.kind == PieceKind::Wall ||
-                   piece.kind == PieceKind::Partition) {
-            walls.push_back(&piece);
+    if (read != nullptr) {
+        for (const KitPiece& piece : read->pieces) {
+            if (piece.floor != floor) {
+                continue;
+            }
+            if (piece.kind == PieceKind::Furniture) {
+                furniture.push_back(&piece);
+            } else if (piece.kind == PieceKind::Wall || piece.kind == PieceKind::Partition) {
+                walls.push_back(&piece);
+            }
         }
     }
-    // The floor's plate rectangles, as the view lays them out: a stepped
-    // style's plate stops short of the lab's full-width unit, so the spots
-    // are kept on the plate (the DF-3 fix).
-    const std::vector<PlateRect> plate =
-        RectsOf(PlateOf(building, floor), CoreOf(building.style));
-    for (RoomPlan& room : plan.rooms) {
-        const auto found = rooms.find(room.room.value);
-        if (found == rooms.end() || !HasPlanUnit(found->second->kind)) {
+    const bool spotted = read != nullptr && !read->pieces.empty();
+    const std::vector<LabRect> drawn = spotted ? DrawnFloorOf(building, floor) : std::vector<LabRect>{};
+    std::size_t index = 0;
+    for (const sim::Room& room : building.rooms) {
+        if (room.floor != floor) {
             continue;
         }
-        const sim::Room& source = *found->second;
-        if (source.unit >= floorPlan->units.size()) {
-            continue;
+        RoomPlan plan{.room = room.id, .home = room.kind == sim::RoomKind::Apartment};
+        plan.unit = floorPlan != nullptr ? units.at(index).unit : std::nullopt;
+        ++index;
+        LabRect rect;
+        if (plan.unit.has_value()) {
+            rect = UnitRectOf(replan, floor, *plan.unit);
+        } else if (floorPlan != nullptr) {
+            rect = UnitlessRectOf(*read, *floorPlan);
         }
-        const LabRect rect = UnitRectOf(replan, floor, source.unit);
-        if (!(rect.x0 < rect.x1) || !(rect.z0 < rect.z1)) {
-            continue;
+        plan.minimum = {rect.x0, 0.0F, rect.z0};
+        plan.maximum = {rect.x1, kWallHeightMeters, rect.z1};
+        if (spotted && rect.x0 < rect.x1 && rect.z0 < rect.z1) {
+            if (plan.unit.has_value()) {
+                PatchRoom(plan, room, floorPlan->units.at(*plan.unit), walls, furniture, drawn, rect);
+            } else {
+                const glm::vec3 middle{(rect.x0 + rect.x1) * 0.5F, 0.0F, (rect.z0 + rect.z1) * 0.5F};
+                FillFree(plan.spots, rect, drawn, walls, furniture, middle, room.capacity);
+            }
         }
-        PatchRoom(room, source, floorPlan->units.at(source.unit), walls, furniture,
-                  plate, rect);
+        rooms.push_back(std::move(plan));
     }
+    return rooms;
+}
+
+std::vector<NavPoint> WayOutOf(const InteriorReplan& replan, std::uint32_t floor,
+                               const RoomPlan& room, std::size_t spot) {
+    const LabFloorPlan* labFloor = FloorPlanOf(replan, floor);
+    if (labFloor == nullptr) {
+        return {};
+    }
+    const InteriorRead& read = replan.reads.at(replan.floorRead.at(floor));
+    const bool fromSpot = spot < room.spots.size();
+    if (room.unit.has_value() && *room.unit < labFloor->units.size()) {
+        return WayOut(read.params, read.interior, floor, labFloor->units.at(*room.unit),
+                      fromSpot ? std::optional<glm::vec3>{room.spots.at(spot).position}
+                               : std::nullopt);
+    }
+    // No unit left for the room: it stands in its floor's core, and a spot
+    // steps to the core's hall before the way down.
+    std::vector<NavPoint> way;
+    if (fromSpot) {
+        way.push_back({.position = room.spots.at(spot).position, .floor = floor});
+    }
+    const std::vector<NavPoint> fromCore = WayFromCore(read.params, read.interior, floor);
+    way.insert(way.end(), fromCore.begin(), fromCore.end());
+    return way;
 }
 
 }  // namespace mechapunk
