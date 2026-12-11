@@ -15,7 +15,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | Module | Tokens | Files |
 |---|---:|---|
 | world | 22k | `World.hpp`, `WorldInternal.hpp`, `World.cpp`, `Behaviour.cpp`, `Residents.cpp`, `WorldTests.cpp` |
-| arrivals | 19k | `World.hpp`, `WorldInternal.hpp`, `Arrivals.cpp`, `WorldTests.cpp` |
+| arrivals | 20k | `World.hpp`, `WorldInternal.hpp`, `Arrivals.cpp`, `WorldTests.cpp` |
 | outings | 19k | `World.hpp`, `WorldInternal.hpp`, `Outings.cpp`, `WorldTests.cpp` |
 | officer-patrols | 18k | `World.hpp`, `WorldInternal.hpp`, `BehaviourPatrols.cpp`, `WorldTests.cpp` |
 | walks | 19k | `World.hpp`, `WorldInternal.hpp`, `Walks.cpp`, `Transit.cpp`, `TransitTests.cpp` |
@@ -39,9 +39,10 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | units | 17k | `World.hpp`, `Economy.hpp`, `EconomyInternal.hpp`, `Units.cpp`, `VenueTests.cpp` |
 | statistics | 22k | `Economy.hpp`, `EconomyInternal.hpp`, `EconomyStatistics.cpp`, `Statistics.hpp`, `StatisticsInternal.hpp`, `Statistics.cpp`, `StatisticsChronicle.cpp`, `StatisticsConstruction.cpp` |
 | statistics-transport | 3k | `StatisticsInternal.hpp`, `StatisticsTransport.cpp`, `LineLists.hpp` |
-| careers | 24k | `World.hpp`, `Careers.hpp`, `Construction.hpp`, `Careers.cpp`, `Venues.hpp`, `Venues.cpp`, `CareersTests.cpp` |
+| careers | 22k | `World.hpp`, `Careers.hpp`, `Construction.hpp`, `Careers.cpp`, `Venues.hpp`, `Venues.cpp`, `CareersTests.cpp` |
 | careers-wages | 10k | `World.hpp`, `Careers.hpp`, `CareersWagesTests.cpp` |
 | careers-homes | 11k | `World.hpp`, `Careers.hpp`, `CareersHomes.cpp` |
+| careers-sites | 14k | `World.hpp`, `Careers.hpp`, `Construction.hpp`, `CareersSitesTests.cpp` |
 | social | 23k | `World.hpp`, `Social.hpp`, `Social.cpp`, `SocialTests.cpp` |
 | life-cycle | 20k | `World.hpp`, `Construction.hpp`, `LifeCycle.cpp`, `LifeCycleTests.cpp` |
 | bodies | 21k | `Body.hpp`, `World.hpp`, `Body.cpp`, `BodyTests.cpp` |
@@ -57,7 +58,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | timetable | 23k | `Guideway.hpp`, `Metro.hpp`, `Timetable.hpp`, `Timetable.cpp`, `TimetableTests.cpp` |
 | items | 24k | `Items.hpp`, `Items.cpp`, `ItemTests.cpp`, `Ids.hpp`, `Random.hpp`, `City.hpp`, `World.hpp`, `Save.hpp`, `CityInternal.hpp` |
 | saves | 17k | `Save.hpp`, `Save.cpp`, `Migrations.hpp`, `Migrations.cpp`, `SaveTests.cpp`, `SaveFixtureTests.cpp` |
-| settings | 17k | `Settings.hpp`, `Settings.cpp`, `SettingsTests.cpp` |
+| settings | 18k | `Settings.hpp`, `Settings.cpp`, `SettingsTests.cpp` |
 | basics | 4k | `GameTime.hpp`, `Ids.hpp`, `Random.hpp`, `Weather.hpp`, `GameTime.cpp`, `Random.cpp`, `Weather.cpp`, `RandomTests.cpp`, `WeatherTests.cpp` |
 | runner | 15k | `World.hpp`, `main.cpp` |
 | view-core | 23k | `CityView.hpp`, `CityViewInternal.hpp`, `CityView.cpp`, `CityStatic.cpp` |
@@ -117,11 +118,12 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | construction-plots | 20k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `World.hpp`, `ConstructionPlotsTests.cpp` |
 | construction-demand | 19k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `World.hpp`, `ConstructionDemandTests.cpp` |
 | site-office | 21k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `World.hpp`, `SiteOfficeTests.cpp` |
-| site-supplies | 19k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `World.hpp`, `SiteSuppliesTests.cpp` |
+| site-supplies | 20k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `World.hpp`, `SiteSuppliesTests.cpp` |
 | construction-counters | 20k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `World.hpp`, `ConstructionCountersTests.cpp` |
 | construction-workplaces | 21k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `World.hpp`, `ConstructionWorkplacesTests.cpp` |
 | construction-homes | 20k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `World.hpp`, `ConstructionHomesTests.cpp` |
 | construction-demolition | 18k | `Construction.hpp`, `ConstructionDemolition.cpp`, `ConstructionRules.hpp`, `World.hpp`, `ConstructionMoveOutTests.cpp` |
+| construction-redevelopment | 18k | `Construction.hpp`, `ConstructionRedevelopment.cpp`, `ConstructionRules.hpp`, `World.hpp`, `ConstructionRedevelopmentTests.cpp` |
 
 ### Simulation library (`sim/`, namespace `mechapunk::sim`)
 
@@ -302,6 +304,7 @@ anonymous namespace. `docs/MODULES.md` says which files to open for a task.
 | A robot's, room's, building's or organization's history section in the inspector | chronicle-pages | `app/InspectorHistory.cpp`, `app/InspectorChronicle.cpp` |
 | A building going up: its project, its lot, its owner | construction | `Construction.hpp` (`Project`), `Construction.cpp` (`ReviewConstruction`) |
 | A building going down: its notice, its move-out, its floors | construction-demolition | `ConstructionDemolition.cpp` (`ReviewDemolition`) |
+| The owner's rule for redevelopment: the nightly estimate, the decision, the new site on the old plot | construction-redevelopment | `ConstructionRedevelopment.cpp` (`ReviewRedevelopment`, `StartRedevelopmentSites`) |
 | The rules of a new building's floors (shift, home class, rent, label) | construction-rules | `ConstructionRules.cpp` |
 | The middle of the city, homes west and workplaces east (`ZoningOf`) | zoning | `Zoning.cpp` |
 | Panels, input, camera; frames from the simulation thread | ui | `main.cpp`, `SimulationHost.cpp` |

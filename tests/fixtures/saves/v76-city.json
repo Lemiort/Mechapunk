@@ -1,7 +1,7 @@
 {
    "format": "mechapunk-save",
-   "version": 75,
-   "gameVersion": "0.75.0",
+   "version": 76,
+   "gameVersion": "0.76.0",
    "world": {
       "tick": 28440,
       "seed": 33,
@@ -23978,6 +23978,7 @@
             "demolishFloorsPerNight": 4,
             "demolitionCostNight": 200,
             "noticeNights": 3,
+            "paybackNights": 120,
             "freeBedsPercent": 0,
             "marketVacancyPercent": 25,
             "unemploymentPercent": 5,

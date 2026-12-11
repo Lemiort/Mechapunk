@@ -31,6 +31,11 @@ TEST(SiteStyle, ARaisedBuildingHasTheStyleOfItsFinalHeight) {
     for (int day = 0; day != 40 && !home.IsValid(); ++day) {
         world.RunFor(sim::kMinutesPerDay);
         for (const sim::Project& project : world.State().projects) {
+            // A redevelopment's demolition (S7c) is no site going up; the
+            // test asks the style of a building a Build project raises.
+            if (project.kind != sim::ProjectKind::Build) {
+                continue;
+            }
             const sim::Building* building = Find(world.State(), project.building);
             ASSERT_TRUE(building != nullptr);
             home = project.building;
@@ -41,10 +46,26 @@ TEST(SiteStyle, ARaisedBuildingHasTheStyleOfItsFinalHeight) {
         }
     }
     ASSERT_TRUE(home.IsValid()) << "no site in 40 days";
-    // The site ends and the building keeps that style at its final height.
-    for (int day = 0; day != 12; ++day) {
+    // The site ends and the building keeps that style at its final height:
+    // the nights are run until the Build project ends. A redevelopment's
+    // demolition (S7c) may stand on the finished block from that very night,
+    // but its notice and the floors coming down run in later passes, so the
+    // block still stands the night the site ends; what the rule makes of it
+    // afterwards is no concern of this test.
+    const auto stillGoing = [home](const sim::WorldState& state) {
+        for (const sim::Project& project : state.projects) {
+            if (project.building == home &&
+                project.kind == sim::ProjectKind::Build) {
+                return true;
+            }
+        }
+        return false;
+    };
+    for (int guard = static_cast<int>(finalFloors) + 2;
+         guard != 0 && stillGoing(world.State()); --guard) {
         world.RunFor(sim::kMinutesPerDay);
     }
+    ASSERT_FALSE(stillGoing(world.State())) << "the site never ended";
     const sim::Building* done = Find(world.State(), home);
     ASSERT_TRUE(done != nullptr);
     EXPECT_EQ(done->floors, finalFloors);

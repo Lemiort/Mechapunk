@@ -10,6 +10,7 @@
 #include <string>
 #include <string_view>
 #include <unordered_map>
+#include <utility>
 #include <vector>
 
 #include "mechapunk/sim/Body.hpp"
@@ -261,6 +262,8 @@ enum class EventKind : std::uint8_t {
     CorporationFounded,
     // A gang formed; account: its id (a gang has no account: this only names it).
     GangFormed,
+    // The owner redeveloped a habitat; account: the owner, it names no robot.
+    Redevelopment,
 };
 
 // Something that happened during a step, for logs and observers. Events are
@@ -577,8 +580,18 @@ private:
     // close, its residents move out, a gang's turf goes, the notice counts
     // down, and once the notice has run and the building holds nobody its
     // floors come down until the building is gone (ConstructionDemolition.cpp,
-    // task S7b).
-    void ReviewDemolition(Building& building, Project& project, bool& cityChanged);
+    // task S7b). `redevelopPlot`, when given, receives the plot a
+    // redevelopment's erased building left (task S7c).
+    void ReviewDemolition(Building& building, Project& project, bool& cityChanged,
+                          CityLot* redevelopPlot = nullptr);
+    // The Build sites of redevelopments whose demolition ended its nights: each
+    // starts on the erased building's plot, not a free one (task S7c).
+    void StartRedevelopmentSites(
+        const std::vector<std::pair<EntityId, CityLot>>& redeveloped);
+    // The owner's rule (task S7c), after the new-site decisions: each night,
+    // one habitat at most, the oldest first, goes down for a newer one while
+    // homes are short (ConstructionRedevelopment.cpp).
+    void ReviewRedevelopment(bool homesShortNow);
     // What a new habitat is asked to build, per market class (Studio up):
     // 10 + 90 x the share of that class's homes that are let, a class with no
     // homes asking 10 (HousingDemand.cpp).

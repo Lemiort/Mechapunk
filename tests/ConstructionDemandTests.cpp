@@ -49,7 +49,10 @@ namespace {
         const sim::WorldState& state = world.State();
         for (const sim::Project& project : state.projects) {
             const sim::Building* building = ProjectBuilding(state, project);
-            if (building != nullptr && building->kind == kind) {
+            // Only a Build project is a site going up: a redevelopment's
+            // demolition (S7c) targets a building too, and is no site.
+            if (building != nullptr && building->kind == kind &&
+                project.kind == sim::ProjectKind::Build) {
                 return &project;
             }
         }
@@ -94,11 +97,16 @@ TEST(Construction, RaisedFloorsRecordTheDemandTheirPlanRead) {
             << "floor " << night << " recorded a demand";
     }
 
-    // The site's nights are up: the project is dropped and the building is
-    // ordinary, its list still in floor order.
+    // The site's nights are up: its Build project is dropped and the building
+    // is ordinary, its list still in floor order. A redevelopment's demolition
+    // (S7c) may stand on the finished block from that very night - the owner's
+    // rule reads the oldest habitat without a project - but the test asks the
+    // raise's business: no Build project stands over the block, and the
+    // demolition's notice and floors come down in later passes, so the block
+    // still stands as it was raised.
     EXPECT_TRUE(std::ranges::none_of(
         world.State().projects, [home](const sim::Project& each) {
-            return each.building == home;
+            return each.building == home && each.kind == sim::ProjectKind::Build;
         }));
     const sim::Building* raised = BuildingWithId(world.State(), home);
     ASSERT_TRUE(raised != nullptr);

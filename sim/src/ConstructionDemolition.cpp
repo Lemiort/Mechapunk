@@ -21,13 +21,16 @@
 
 namespace mechapunk::sim {
 
-void World::ReviewDemolition(Building& building, Project& project, bool& cityChanged) {
+void World::ReviewDemolition(Building& building, Project& project, bool& cityChanged,
+                             CityLot* redevelopPlot) {
     // One night of a demolition: the top floors of the building come down,
     // up to `demolishFloorsPerNight` of them, and the rooms of the floors
     // that go go with them - along with the items whose place was one of
     // those rooms (an item a robot holds stays with the robot; what lives in
     // a building is task S7b-S7c's concern, and this step works on an empty
-    // building). `floorDemand` is cut to the floors that stand, sorted by
+    // building) and the memories that name those rooms (validation refuses a
+    // memory of a room that is gone). `floorDemand` is cut to the floors that
+    // stand, sorted by
     // floor as the list keeps them. When the last floor comes down the
     // building is erased and its plot returns to `City::lots`, the corner
     // the node's remaining buildings leave free - the node's buildings hold
@@ -36,7 +39,7 @@ void World::ReviewDemolition(Building& building, Project& project, bool& cityCha
     // keeps its node-then-corner order. Returns whether the building is
     // gone, so the project can end in this same pass: Validation refuses a
     // project that names a building that does not stand.
-    const auto takeFloors = [this](Building& building) -> bool {
+    const auto takeFloors = [this, &project, redevelopPlot](Building& building) -> bool {
         const std::uint32_t perNight = static_cast<std::uint32_t>(
             state_.settings.construction.demolishFloorsPerNight);
         const std::uint32_t standing = building.floors - std::min(building.floors, perNight);
@@ -53,6 +56,18 @@ void World::ReviewDemolition(Building& building, Project& project, bool& cityCha
                 return item.place == ItemPlace::Room &&
                        std::ranges::contains(gone, item.where);
             });
+            // A memory may name the room it happened in - an eviction from an
+            // apartment, a robbery in a shop - and validation refuses a memory
+            // of a room that is gone (ValidateSocial, Social.cpp). The rooms
+            // come down here, so the memories that name them go with them, the
+            // way the items placed in them do; a robot holds no memory of a
+            // room it can no longer point to.
+            for (Robot& robot : state_.robots) {
+                std::erase_if(robot.memories, [&](const Memory& memory) {
+                    return memory.room.IsValid() &&
+                           std::ranges::contains(gone, memory.room);
+                });
+            }
         }
         building.floors = standing;
         std::erase_if(building.floorDemand, [standing](const FloorDemand& demand) {
@@ -79,6 +94,12 @@ void World::ReviewDemolition(Building& building, Project& project, bool& cityCha
                        std::pair{other.node.value, other.corner};
             });
         state_.city.lots.insert(plot, CityLot{.node = node, .corner = taken});
+        // A redevelopment's erased building hands its plot back to the review,
+        // so the Build site of the new floors can start on it the same pass
+        // (task S7c); any other demolition leaves the plot to `City::lots`.
+        if (redevelopPlot != nullptr && project.reason == ProjectReason::Redevelopment) {
+            *redevelopPlot = CityLot{.node = node, .corner = taken};
+        }
         return true;
     };
 

@@ -191,6 +191,7 @@ struct DayStats {
     std::uint64_t scrapped{};
     std::uint64_t arrived{};
     std::uint64_t arguments{};
+    std::uint64_t redevelopments{};
     std::uint64_t rainMinutes{};
     std::uint32_t heaviestRain{};
     std::map<sim::MemoryKind, std::uint64_t> memories;
@@ -242,6 +243,9 @@ struct DayStats {
                 break;
             case sim::EventKind::Arrived:
                 ++arrived;
+                break;
+            case sim::EventKind::Redevelopment:
+                ++redevelopments;
                 break;
             case sim::EventKind::WeatherChanged:
                 if (event.change > 0) {
@@ -354,6 +358,9 @@ void PrintSummary(std::uint64_t day, const sim::World& world,
     std::println("   weather: {} min of rain started, heaviest {}; now {}",
                  stats.rainMinutes, sim::RainName(stats.heaviestRain),
                  sim::RainName(world.State().weather.rain));
+    // Redevelopments count the night an old habitat goes down and the new
+    // one starts on its plot (task S7c).
+    std::println("   redevelopments: {}", stats.redevelopments);
     if (!world.State().history.empty()) {
         const sim::DailyStats& day = world.State().history.back();
         const sim::DayCounters& counted = day.counted;

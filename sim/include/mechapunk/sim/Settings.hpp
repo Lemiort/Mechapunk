@@ -144,6 +144,14 @@ struct ConstructionSettings {
     // demolishes when the building stands empty.
     std::int64_t noticeNights{3};
 
+    // Nights of extra rent a redevelopment must pay back before the owner
+    // pulls the trigger (task S7c): the nightly rule in ReviewConstruction
+    // redevelops a habitat when (new rent - current rent) x this exceeds
+    // the demolition, supplies and lost rent it costs. A longer number waits
+    // for a fatter gain; 0 would redevelop on any gain at all, so the range
+    // starts above it.
+    std::int64_t paybackNights{120};
+
     // The share of the market's homes that may stand empty before homes are short.
     // The market's homes are the ones `SetPrices` (Units.cpp) counts class by class
     // when it moves market rents: every apartment but a government dorm room, that

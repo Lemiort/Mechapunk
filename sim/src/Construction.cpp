@@ -33,9 +33,12 @@ using namespace construction;
 // in `state_.history` and the supplies a site pays count into the new day's
 // books, as do the sites this review starts and ends: their counts go into
 // `state_.today`, which that day's `RecordStatistics` snapshots into its
-// `DailyStats` at the next midnight. No random number is taken: the same city
-// raises the same buildings on every machine (rule 1), and the saved random
-// stream is left alone.
+// `DailyStats` at the next midnight. The sites this review raises take no
+// random number, but the owner's rule for redevelopment (task S7c) draws a
+// floor for every candidate while homes are short - the draw made all the
+// same whether or not the candidate redevelops, as `ReviewJobs`' driver draw
+// is (Careers.cpp), so the saved random stream moves the same way on every
+// machine (rule 1).
 void World::ReviewConstruction() {
     // The city's buildings by id, the order `City::buildings` keeps.
     const auto buildingFor = [this](EntityId id) -> Building* {
@@ -308,6 +311,12 @@ void World::ReviewConstruction() {
     // price, raise or take a floor, and end the ones whose nights are used
     // up.
     bool cityChanged = false;
+    // The redevelopments whose demolition ends its nights this pass: the owner
+    // and the plot the erased building's entrance stood on, so the Build site
+    // of the new floors can start on it after the walk (task S7c, spec step
+    // 4 - a new project is pushed after the walk, a push during it
+    // invalidating the iterator).
+    std::vector<std::pair<EntityId, CityLot>> redeveloped;
     for (Project& project : state_.projects) {
         const bool demolishing = project.kind == ProjectKind::Demolish;
         Organization* owner = MutableOrganization(project.owner);
@@ -345,8 +354,15 @@ void World::ReviewConstruction() {
             // floors come down: the venues close, the residents move, the
             // notice counts down, and the floors come down once the notice
             // has run and the building holds nobody
-            // (ConstructionDemolition.cpp).
-            ReviewDemolition(*building, project, cityChanged);
+            // (ConstructionDemolition.cpp). A redevelopment's demolition
+            // hands back the plot its erased building stood on (task S7c),
+            // collected here for the new site to start on after the walk.
+            CityLot plot{};
+            ReviewDemolition(*building, project, cityChanged, &plot);
+            if (project.reason == ProjectReason::Redevelopment &&
+                buildingFor(project.building) == nullptr) {
+                redeveloped.emplace_back(project.owner, plot);
+            }
         } else {
             raiseFloor(*building, project);
             --project.daysLeft;
@@ -406,6 +422,15 @@ void World::ReviewConstruction() {
         return project.daysLeft == 0;
     });
 
+    // The redevelopments whose demolition ended its nights: the Build site of
+    // the new floors starts on the plot the erased building's entrance stood
+    // on - not the nearest free one - before the new-site decisions can take
+    // the plot with `nearestLot` (task S7c, spec step 4).
+    if (!redeveloped.empty()) {
+        StartRedevelopmentSites(redeveloped);
+        cityChanged = true;
+    }
+
     // Then the new sites. Homes first: the habitat takes the plot nearest
     // the middle, and a workplace the next one, so the two never share a
     // corner. The housing trust owns the homes nobody else owns; an
@@ -434,6 +459,12 @@ void World::ReviewConstruction() {
             cityChanged = true;
         }
     }
+
+    // The owner's rule for redevelopment, after the new-site decisions (task
+    // S7c, spec step 2): each night, for one habitat at most, the oldest
+    // first, while homes are short. It pushes a Demolish project only, which
+    // neither the room index nor the view reads, so it sets no `cityChanged`.
+    ReviewRedevelopment(homesShortNow);
 
     if (cityChanged) {
         // Rooms were added, and buildings: the index of rooms by kind and

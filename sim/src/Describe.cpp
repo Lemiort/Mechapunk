@@ -143,6 +143,9 @@ std::string World::Describe(const SimEvent& event) const {
                                gang != state_.gangs.end() ? std::string_view{gang->name}
                                                           : std::string_view{"(unknown gang)"});
         }
+        case EventKind::Redevelopment:
+            return std::format("{}  {} pulled an old habitat block down and a new one rises on its plot",
+                               when, AccountName(event.account));
         case EventKind::Robbed:
             return std::format("{}  {} robbed {} (took {}) at {}", when, who,
                                NameOf(event.otherRobot), event.credits,

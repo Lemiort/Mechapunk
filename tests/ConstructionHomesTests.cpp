@@ -102,7 +102,10 @@ constexpr std::int64_t kMarketVacancyPercent = 25;
         const sim::WorldState& state = world.State();
         for (const sim::Project& project : state.projects) {
             const sim::Building* building = ProjectBuilding(state, project);
-            if (building != nullptr && building->kind == kind) {
+            // Only a Build project is a site going up: a redevelopment's
+            // demolition (S7c) targets a building too, and is no site.
+            if (building != nullptr && building->kind == kind &&
+                project.kind == sim::ProjectKind::Build) {
                 return &project;
             }
         }

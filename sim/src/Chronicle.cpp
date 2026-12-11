@@ -36,6 +36,7 @@ bool IsNotable(const SimEvent& event) noexcept {
         case EventKind::BankFounded:
         case EventKind::CorporationFounded:
         case EventKind::GangFormed:
+        case EventKind::Redevelopment:
             return true;
         case EventKind::MoneySupplyChanged:
             return event.credits > kMoneyNoteCredits;

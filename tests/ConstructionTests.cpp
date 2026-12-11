@@ -182,7 +182,10 @@ namespace {
         const sim::WorldState& state = world.State();
         for (const sim::Project& project : state.projects) {
             const sim::Building* building = ProjectBuilding(state, project);
-            if (building != nullptr && building->kind == kind) {
+            // Only a Build project is a site going up: a redevelopment's
+            // demolition (S7c) targets a building too, and is no site.
+            if (building != nullptr && building->kind == kind &&
+                project.kind == sim::ProjectKind::Build) {
                 return &project;
             }
         }
@@ -250,10 +253,14 @@ TEST(Construction, GrowsOneFloorPerNightAndEndsWhenDone) {
     }
     EXPECT_EQ(homes, held) << "the homes the low floor holds";
 
-    // The rest of its nights: the site ends, and the building is ordinary.
+    // The rest of its nights: the site's Build project ends and the building
+    // is ordinary. A redevelopment's demolition (S7c) may stand on the
+    // finished block that night, but its notice and floors come down in
+    // later passes - no concern of this test.
     const auto stillUp = [home](const sim::WorldState& state) {
         return std::ranges::find_if(state.projects, [home](const sim::Project& each) {
-                   return each.building == home;
+                   return each.building == home &&
+                          each.kind == sim::ProjectKind::Build;
                }) != state.projects.end();
     };
     for (int guard = 0; guard != 10; ++guard) {
@@ -321,14 +328,18 @@ TEST(Construction, ADemolitionTakesAnEmptyBuildingDownFloorByFloor) {
     });
 
     // The project's start sets its nights: ceil(floors / the rate), the way
-    // S7c's owner rule will set them too.
+    // S7c's owner rule will set them too. The reason is no shortage's: a
+    // Redevelopment demolition must be followed by the Build site of the new
+    // floors on its plot (S7c), and this test asks the plain demolition's
+    // business - the floors down, the plot back - leaving the redevelopment's
+    // follow-up to `tests/ConstructionRedevelopmentTests.cpp`.
     state.projects.push_back(sim::Project{
         .building = block,
         .owner = owner,
         .daysLeft = nights,
         .floorsDone = 0,
         .costSoFar = 0,
-        .reason = sim::ProjectReason::Redevelopment,
+        .reason = sim::ProjectReason::Unknown,
         .kind = sim::ProjectKind::Demolish,
     });
 

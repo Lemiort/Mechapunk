@@ -8,6 +8,7 @@ add_library(mechapunk_sim STATIC
     src/Chronicle.cpp
     src/Construction.cpp
     src/ConstructionDemolition.cpp
+    src/ConstructionRedevelopment.cpp
     src/Corporations.cpp
     src/ConstructionRules.cpp
     src/Economy.cpp

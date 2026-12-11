@@ -133,6 +133,7 @@ std::optional<ChronicleGroup> GroupOf(const sim::ChronicleEntry& entry) {
         case sim::EventKind::Arrived:
             return ChronicleGroup::People;
         case sim::EventKind::BoughtProperty:
+        case sim::EventKind::Redevelopment:
             return ChronicleGroup::Homes;
         case sim::EventKind::UnitOpened:
         case sim::EventKind::UnitClosed:

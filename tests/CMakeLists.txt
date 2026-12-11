@@ -21,6 +21,7 @@ add_executable(sim_tests
     GangOfficerTests.cpp
     CareersTests.cpp
     CareersWagesTests.cpp
+    CareersSitesTests.cpp
     ChronicleTests.cpp
     ConstructionTests.cpp
     ConstructionPlotsTests.cpp
@@ -32,6 +33,7 @@ add_executable(sim_tests
     ConstructionWorkplacesTests.cpp
     ConstructionHomesTests.cpp
     ConstructionMoveOutTests.cpp
+    ConstructionRedevelopmentTests.cpp
     CityTests.cpp
     CityHomesTests.cpp
     CityStreetTests.cpp

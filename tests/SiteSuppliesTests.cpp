@@ -60,7 +60,10 @@ namespace {
         const sim::WorldState& state = world.State();
         for (const sim::Project& project : state.projects) {
             const sim::Building* building = ProjectBuilding(state, project);
-            if (building != nullptr && building->kind == kind) {
+            // Only a Build project is a site going up: a redevelopment's
+            // demolition (S7c) targets a building too, and is no site.
+            if (building != nullptr && building->kind == kind &&
+                project.kind == sim::ProjectKind::Build) {
                 return &project;
             }
         }
@@ -68,12 +71,14 @@ namespace {
     return nullptr;
 }
 
-// The project raising a habitat, if the city has one: the workplace sites
-// start on the same night, so the first project is not always a home.
+// The Build project raising a habitat, if the city has one: the workplace
+// sites start on the same night, so the first project is not always a home,
+// and a redevelopment's demolition (S7c) targets a habitat too.
 [[nodiscard]] const sim::Project* HabitatSite(const sim::WorldState& state) {
     for (const sim::Project& project : state.projects) {
         const sim::Building* building = ProjectBuilding(state, project);
-        if (building != nullptr && building->kind == sim::BuildingKind::Habitat) {
+        if (building != nullptr && building->kind == sim::BuildingKind::Habitat &&
+            project.kind == sim::ProjectKind::Build) {
             return &project;
         }
     }
@@ -97,21 +102,38 @@ TEST(SiteSupplies, TheOwnerPaysTheSuppliesTheSiteCosts) {
     for (const sim::Project& project : state.projects) {
         const sim::Building* building = ProjectBuilding(state, project);
         if (building != nullptr && building->kind == sim::BuildingKind::Habitat &&
-            project.floorsDone > 1) {
+            project.kind == sim::ProjectKind::Build && project.floorsDone > 1) {
             ++sitesPaying;
         }
     }
     ASSERT_GT(sitesPaying, 0);
 
-    // The books rolled over before the review, so tonight's supplies are
-    // only what the sites paid: the housing trust's sector share of the
-    // site's cost, and nothing for an industry corporation, whose supplies
-    // are what the other sectors buy from it (PaySupplies, Money.cpp).
     const sim::Organization* trust = SectorOrganization(state, sim::Sector::Housing);
     const sim::Organization* industry = SectorOrganization(state, sim::Sector::Industry);
     ASSERT_TRUE(trust != nullptr);
     ASSERT_TRUE(industry != nullptr);
-    EXPECT_EQ(trust->today.supplies, 100 * sitesPaying);
+
+    // A redevelopment's demolition (S7c) asks `demolitionCostNight` a night
+    // through the same `PaySupplies`, and its owner is the target habitat's -
+    // the housing trust, the generated homes' owner - so the trust's share of
+    // it lands in the trust's book beside the sites'. Only a demolition that
+    // was already going up pays tonight, as with the sites: one this very
+    // midnight's review pushed has paid nothing yet - `costSoFar` above zero
+    // says it was there to pay.
+    int demolitionsPaying = 0;
+    for (const sim::Project& project : state.projects) {
+        if (project.kind == sim::ProjectKind::Demolish &&
+            project.owner == trust->id && project.costSoFar > 0) {
+            ++demolitionsPaying;
+        }
+    }
+
+    // The books rolled over before the review, so tonight's supplies are
+    // only what the sites and the demolitions paid: the housing trust's
+    // sector share of the night's ask, and nothing for an industry
+    // corporation, whose supplies are what the other sectors buy from it
+    // (PaySupplies, Money.cpp).
+    EXPECT_EQ(trust->today.supplies, 100 * (sitesPaying + demolitionsPaying));
     EXPECT_EQ(industry->today.supplies, 0) << "no workplace is going up here";
 
     // Money still adds up, with the supply market taking the site's share.

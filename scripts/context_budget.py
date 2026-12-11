@@ -79,6 +79,8 @@ MODULES = {
                 I + "Venues.hpp", "sim/src/Venues.cpp", "tests/CareersTests.cpp"],
     "careers-wages": [I + "World.hpp", I + "Careers.hpp", "tests/CareersWagesTests.cpp"],
     "careers-homes": [I + "World.hpp", I + "Careers.hpp", "sim/src/CareersHomes.cpp"],
+    "careers-sites": [I + "World.hpp", I + "Careers.hpp", I + "Construction.hpp",
+                      "tests/CareersSitesTests.cpp"],
     "social": [I + "World.hpp", I + "Social.hpp", "sim/src/Social.cpp",
                "tests/SocialTests.cpp"],
     "life-cycle": [I + "World.hpp", I + "Construction.hpp", "sim/src/LifeCycle.cpp",
@@ -236,6 +238,9 @@ MODULES = {
     "construction-demolition": [I + "Construction.hpp", "sim/src/ConstructionDemolition.cpp",
                                 "sim/src/ConstructionRules.hpp", I + "World.hpp",
                                 "tests/ConstructionMoveOutTests.cpp"],
+    "construction-redevelopment": [I + "Construction.hpp", "sim/src/ConstructionRedevelopment.cpp",
+                                   "sim/src/ConstructionRules.hpp", I + "World.hpp",
+                                   "tests/ConstructionRedevelopmentTests.cpp"],
 }
 SOURCE_DIRS = ["sim", "app", "tests", "tools"]
 
