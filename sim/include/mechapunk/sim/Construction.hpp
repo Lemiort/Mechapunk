@@ -55,6 +55,14 @@ struct Project {
     // What the project does to its building; `Build` for a project of an
     // older save, the only kind that existed before version 74.
     ProjectKind kind{ProjectKind::Build};
+    // Nights a redevelopment has left to move out (task S7b): the nights
+    // still standing of `construction.noticeNights`, which `Project` starts
+    // a demolition with and its nightly move-out counts down. 0 is no
+    // notice standing - the notice has run, or the project was made with
+    // the setting at 0 - and then the tenants left move out the night the
+    // review runs; the floors come down only once the building holds
+    // nobody. A build project never reads it.
+    std::uint32_t noticeLeft{};
 };
 
 // True when a project stands over this building, raising it or taking it

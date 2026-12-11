@@ -1,11 +1,11 @@
-// Buildings going up and down: `World::ReviewConstruction` pays a site the
-// supplies it costs and a demolition the price it costs - counting into the
-// project what it has paid so far - raises a site's floor or takes a
-// demolition's floors down until the building is gone and its plot is free
-// (task S7), ends a project whose nights are up - its office becoming an
-// empty unit again (step D3d) - and starts a new habitat or workplace when
-// homes or jobs have run short for a week, naming the shortage that started
-// it.
+// Buildings going up: `World::ReviewConstruction` pays a site the supplies
+// it costs and a demolition the price it costs - counting into the project
+// what it has paid so far - raises a site's floor (task S7), ends a project
+// whose nights are up - its office becoming an empty unit again (step D3d) -
+// and starts a new habitat or workplace when homes or jobs have run short
+// for a week, naming the shortage that started it. A demolition's move-out
+// and its floors coming down are `ReviewDemolition`
+// (ConstructionDemolition.cpp), moved out to make room (task S7b).
 
 #include <algorithm>
 #include <array>
@@ -244,66 +244,6 @@ void World::ReviewConstruction() {
         }
     };
 
-    // One night of a demolition: the top floors of the building come down,
-    // up to `demolishFloorsPerNight` of them, and the rooms of the floors
-    // that go go with them - along with the items whose place was one of
-    // those rooms (an item a robot holds stays with the robot; what lives in
-    // a building is task S7b-S7c's concern, and this step works on an empty
-    // building). `floorDemand` is cut to the floors that stand, sorted by
-    // floor as the list keeps them. When the last floor comes down the
-    // building is erased and its plot returns to `City::lots`, the corner
-    // the node's remaining buildings leave free - the node's buildings hold
-    // its first corners in id order, so the free corners start at their
-    // count, as generation lists the plots (City.cpp) - inserted so the list
-    // keeps its node-then-corner order. Returns whether the building is
-    // gone, so the project can end in this same pass: Validation refuses a
-    // project that names a building that does not stand.
-    const auto takeFloors = [this](Building& building) -> bool {
-        const std::uint32_t perNight = static_cast<std::uint32_t>(
-            state_.settings.construction.demolishFloorsPerNight);
-        const std::uint32_t standing = building.floors - std::min(building.floors, perNight);
-        std::vector<EntityId> gone;
-        for (const Room& room : building.rooms) {
-            if (room.floor >= standing) {
-                gone.push_back(room.id);
-            }
-        }
-        if (!gone.empty()) {
-            std::erase_if(building.rooms,
-                          [standing](const Room& room) { return room.floor >= standing; });
-            std::erase_if(state_.items, [&](const Item& item) {
-                return item.place == ItemPlace::Room &&
-                       std::ranges::contains(gone, item.where);
-            });
-        }
-        building.floors = standing;
-        std::erase_if(building.floorDemand, [standing](const FloorDemand& demand) {
-            return demand.floor >= standing;
-        });
-        if (standing != 0) {
-            return false;
-        }
-        // The last floor is down: the building is gone and its plot returns.
-        const NodeId node = building.entrance;
-        const auto site = std::ranges::lower_bound(state_.city.buildings, building.id,
-                                                   std::less{}, &Building::id);
-        state_.city.buildings.erase(site);
-        std::uint32_t taken = 0;
-        for (const Building& other : state_.city.buildings) {
-            if (other.entrance.value == node.value) {
-                ++taken;
-            }
-        }
-        const auto plot = std::ranges::lower_bound(
-            state_.city.lots, CityLot{.node = node, .corner = taken},
-            [](const CityLot& lot, const CityLot& other) {
-                return std::pair{lot.node.value, lot.corner} <
-                       std::pair{other.node.value, other.corner};
-            });
-        state_.city.lots.insert(plot, CityLot{.node = node, .corner = taken});
-        return true;
-    };
-
     // The shortage that decides what to raise, read off the saved history: the
     // last `kStreakNights` days each. The homes a past day was counted over are
     // not saved, so every day of the streak is measured against the homes the
@@ -387,31 +327,31 @@ void World::ReviewConstruction() {
                                     : state_.settings.construction.siteSuppliesNight);
             project.costSoFar += creditsBefore - owner->credits;
         }
-        if (project.daysLeft == 0) {
-            // A save may hold a site an older game left finished: nothing
-            // is left to raise, and the review below drops it.
-            continue;
-        }
         Building* building = buildingFor(project.building);
         if (building == nullptr) {
             // ValidateWorldState refuses a project without its building.
             continue;
         }
+        if (project.daysLeft == 0 && !demolishing) {
+            // A save may hold a site an older game left finished: nothing
+            // is left to raise, and the review below drops it. A
+            // demolition whose building still stands is not finished - it
+            // keeps waiting to be cleared and taken down (task S7b), so
+            // its project stays in the list whatever `daysLeft` counted.
+            continue;
+        }
         if (demolishing) {
-            // The top floors come down. When the last one does, the project
-            // ends in this same pass whatever nights `daysLeft` still
-            // counted - the rate may have changed between the nights a
-            // demolition runs, and the building is gone either way.
-            const bool gone = takeFloors(*building);
-            --project.daysLeft;
-            if (gone) {
-                project.daysLeft = 0;
-            }
+            // Task S7b: a demolition moves its building out before its
+            // floors come down: the venues close, the residents move, the
+            // notice counts down, and the floors come down once the notice
+            // has run and the building holds nobody
+            // (ConstructionDemolition.cpp).
+            ReviewDemolition(*building, project, cityChanged);
         } else {
             raiseFloor(*building, project);
             --project.daysLeft;
+            cityChanged = true;
         }
-        cityChanged = true;
     }
     // A site whose nights are used up: its office becomes an ordinary empty
     // unit (step D3d), which `ReviewUnits` may then reopen as a venue or a
@@ -453,8 +393,18 @@ void World::ReviewConstruction() {
         std::ranges::count_if(state_.projects, [](const Project& project) {
             return project.daysLeft == 0 && project.kind == ProjectKind::Build;
         }));
-    std::erase_if(state_.projects,
-                  [](const Project& project) { return project.daysLeft == 0; });
+    std::erase_if(state_.projects, [&](const Project& project) {
+        if (project.kind == ProjectKind::Demolish) {
+            // A demolition ends when its building is gone, whatever nights
+            // `daysLeft` still counted (task S7a); a building that still
+            // stands keeps its project, for the move-out and the floors
+            // coming down are its business yet (task S7b). Validation
+            // refuses a project that names a building that does not
+            // stand, so the project goes with the building's end.
+            return buildingFor(project.building) == nullptr;
+        }
+        return project.daysLeft == 0;
+    });
 
     // Then the new sites. Homes first: the habitat takes the plot nearest
     // the middle, and a workplace the next one, so the two never share a

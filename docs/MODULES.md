@@ -29,7 +29,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | seed-town | 9k | `City.hpp`, `SeedTownTests.cpp` |
 | city-streets | 15k | `World.hpp`, `City.hpp`, `CityRouting.cpp`, `CityStreetTests.cpp` |
 | city-styles | 12k | `City.hpp`, `City.cpp`, `CityStyle.cpp`, `CityStyleTests.cpp` |
-| validation | 22k | `World.hpp`, `Validation.cpp`, `Describe.cpp`, `ValidationTests.cpp` |
+| validation | 23k | `World.hpp`, `Validation.cpp`, `Describe.cpp`, `ValidationTests.cpp` |
 | guideway-validation | 12k | `Guideway.hpp`, `TrackLaying.hpp`, `City.hpp`, `ValidationGuideway.cpp` |
 | route-validation | 18k | `World.hpp`, `Route.hpp`, `ValidationRoutes.cpp`, `ValidationRouteTests.cpp` |
 | money | 22k | `World.hpp`, `Economy.hpp`, `EconomyInternal.hpp`, `Economy.cpp`, `Money.cpp`, `EconomyTests.cpp` |
@@ -63,7 +63,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | view-core | 23k | `CityView.hpp`, `CityViewInternal.hpp`, `CityView.cpp`, `CityStatic.cpp` |
 | view-lights | 16k | `CityView.hpp`, `CityViewInternal.hpp`, `CityLights.cpp`, `CitySky.cpp`, `CityInteriorsLights.cpp` |
 | view-massing | 15k | `CityView.hpp`, `CityViewInternal.hpp`, `CityMassing.cpp`, `BuildingPlan.hpp`, `KitLook.hpp` |
-| site-style | 13k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `City.hpp`, `SiteStyleTests.cpp` |
+| site-style | 12k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `City.hpp`, `SiteStyleTests.cpp` |
 | view-robots | 24k | `CityView.hpp`, `CityViewInternal.hpp`, `CityRobots.cpp`, `CityDrivers.cpp`, `Metro.hpp` |
 | floor-rooms | 22k | `FloorRooms.hpp`, `FloorRooms.cpp`, `FloorRoomsTests.cpp`, `Interior.hpp`, `InteriorCut.hpp`, `BuildingKit.hpp`, `LabPlan.hpp`, `Props.hpp`, `City.hpp` |
 | plan-ways | 21k | `PlanWays.hpp`, `PlanWays.cpp`, `PlanWaysTests.cpp`, `PlanDetours.hpp`, `Interior.hpp`, `LabPlan.hpp`, `KitPlan.hpp` |
@@ -115,12 +115,13 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | zoning | 2k | `Construction.hpp`, `Zoning.cpp`, `ZoningTests.cpp` |
 | construction | 24k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `World.hpp`, `ConstructionTests.cpp` |
 | construction-plots | 20k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `World.hpp`, `ConstructionPlotsTests.cpp` |
-| construction-demand | 20k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `World.hpp`, `ConstructionDemandTests.cpp` |
+| construction-demand | 19k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `World.hpp`, `ConstructionDemandTests.cpp` |
 | site-office | 21k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `World.hpp`, `SiteOfficeTests.cpp` |
-| site-supplies | 20k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `World.hpp`, `SiteSuppliesTests.cpp` |
+| site-supplies | 19k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `World.hpp`, `SiteSuppliesTests.cpp` |
 | construction-counters | 20k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `World.hpp`, `ConstructionCountersTests.cpp` |
 | construction-workplaces | 21k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `World.hpp`, `ConstructionWorkplacesTests.cpp` |
 | construction-homes | 20k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `World.hpp`, `ConstructionHomesTests.cpp` |
+| construction-demolition | 18k | `Construction.hpp`, `ConstructionDemolition.cpp`, `ConstructionRules.hpp`, `World.hpp`, `ConstructionMoveOutTests.cpp` |
 
 ### Simulation library (`sim/`, namespace `mechapunk::sim`)
 
@@ -156,6 +157,7 @@ anonymous namespace. `docs/MODULES.md` says which files to open for a task.
 | `Chronicle.cpp` | `World::Chronicle`: which events `Emit` keeps in the chronicle |
 | `Construction.hpp` | The buildings going up (`Project`: the building, its owner, the nights left, the floors done, the credits its site has paid for supplies and the shortage that started it, as `ProjectReason`) and `IsUnderConstruction`, which hiring, moving home and a newcomer's choice of home ask per room (task D, steps D2c and D2c2) |
 | `Construction.cpp` | `World::ReviewConstruction`: a site's supplies counted into its cost, its floors and the site office on its ground floor, the finished site's office closing into an empty unit, the sites it started and ended counted into the day's books, and the shortage that starts a new one |
+| `ConstructionDemolition.cpp` | `World::ReviewDemolition`: one night of a demolition - the building's venue rooms closed, its residents moved out the way an eviction moves them, a gang's turf on it cleared, the notice counted down, and once the notice has run and the building holds nobody its floors taken down until the building is gone and its plot is free; moved out of `Construction.cpp` to make room (task S7b) |
 | `Zoning.cpp` | `ZoningOf`: the mean of the city's intersections - the middle homes stand west of and workplaces east of; moved out of `Construction.cpp` to keep that module small (task S5b) |
 | `Economy.hpp` | Organizations, loans, emissions, `DayCounters`, `DailyStats` |
 | `Economy.cpp` | `SetCredits` (tests), `ValidateEconomy` |
@@ -299,6 +301,7 @@ anonymous namespace. `docs/MODULES.md` says which files to open for a task.
 | The Construction section of the statistics window | statistics | `app/StatisticsConstruction.cpp` |
 | A robot's, room's, building's or organization's history section in the inspector | chronicle-pages | `app/InspectorHistory.cpp`, `app/InspectorChronicle.cpp` |
 | A building going up: its project, its lot, its owner | construction | `Construction.hpp` (`Project`), `Construction.cpp` (`ReviewConstruction`) |
+| A building going down: its notice, its move-out, its floors | construction-demolition | `ConstructionDemolition.cpp` (`ReviewDemolition`) |
 | The rules of a new building's floors (shift, home class, rent, label) | construction-rules | `ConstructionRules.cpp` |
 | The middle of the city, homes west and workplaces east (`ZoningOf`) | zoning | `Zoning.cpp` |
 | Panels, input, camera; frames from the simulation thread | ui | `main.cpp`, `SimulationHost.cpp` |

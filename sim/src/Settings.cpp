@@ -44,6 +44,7 @@ const std::array kEntries{
     MECHAPUNK_SETTING(construction, siteSuppliesNight, 0, 1000000),
     MECHAPUNK_SETTING(construction, demolishFloorsPerNight, 1, 20),
     MECHAPUNK_SETTING(construction, demolitionCostNight, 0, 1000000),
+    MECHAPUNK_SETTING(construction, noticeNights, 0, 30),
     MECHAPUNK_SETTING(construction, marketVacancyPercent, 0, 100),
     MECHAPUNK_SETTING(construction, freeBedsPercent, 0, 100),
     MECHAPUNK_SETTING(construction, unemploymentPercent, 0, 100),

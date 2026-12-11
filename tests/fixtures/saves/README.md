@@ -7,9 +7,9 @@ current version is kept.
 
 | File            | Version | How it was made                                                           |
 | --------------- | ------- | ------------------------------------------------------------------------- |
-| `v74-city.json` | 74      | `mechapunk-sim --seed 33 --robots 100 --minutes 28440 --save v74-city.json` (game 0.74.0) |
+| `v75-city.json` | 75      | `mechapunk-sim --seed 33 --robots 100 --minutes 28440 --save v75-city.json` (game 0.75.0) |
 
-`v74-city.json` stops on the third Saturday (Day 20, 18:00) in a town of 100
+`v75-city.json` stops on the third Saturday (Day 20, 18:00) in a town of 100
 robots, with every system of the game running: City Hall collecting taxes,
 venues with prices and rents moved, apartment classes, police and metro
 staff, gangs, a chronicle that names accounts, the city's free plots and
@@ -23,7 +23,7 @@ venues; since version 30 the seed town's, since 31 the wealth spread, since
 settings, since 35 the metro growth settings, since 36 the bank growth
 setting, since 37 the corporation growth setting, since 38 the price index in
 the daily statistics, since 39 the inflation target settings, since 40 the
-gang growth settings, since 41 the growth events of the chronicle, since 72 the workplace desk area, since 74 the demolition settings); this
+gang growth settings, since 41 the growth events of the chronicle, since 72 the workplace desk area, since 74 the demolition settings, since 75 the notice nights); this
 one was made with the defaults. From version 70 a dormitory's style may save as
 `"dorm"` (task S, step S5a: a dormitory is a style of its own and
 `StyleOf` never picks it; the seed town's dormitory carries it). This fixture
@@ -41,6 +41,15 @@ meters per desk, clamped 2 to 40; a workplace stands the least height whose
 plan holds the jobs generation asked; the generation and construction names
 stay "{type.workspace} {n}" and "Work Floor {n}"; the sim's `BuildingForm`
 plates are gone and the view's copy lives in `app/Plates.*` until S6c.
+From version 75 a project also saves the nights `noticeLeft` its
+redevelopment notice has left (task S7, step S7b: moving out), and the
+construction settings gained `noticeNights` (0-30, default 3): the nights
+a demolition gets to move its building out - closing its venues, moving
+its residents the way an eviction moves them and clearing a gang's turf -
+before its floors come down once the notice has run and the building
+holds nobody. This fixture raised no site, and nothing starts a demolition
+until task S7c, so its projects are empty; `ARedevelopmentMovesAHomeOut
+BeforeItComesDown` in `tests/ConstructionMoveOutTests.cpp` runs one.
 From version 74 a project saves its kind - `"build"` or `"demolish"` - and
 `ProjectReason` gained `"redevelopment"` (task S7, step S7a: demolition is
 a project), and the construction settings gained `demolishFloorsPerNight`

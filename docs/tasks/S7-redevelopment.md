@@ -134,7 +134,7 @@ at it, the v73 fixture goes, and the README's table row and prose follow
   repointed, the v73 fixture deleted and the README's table row and prose
   updated; `SaveTests`' hand-made project JSON carries the new `kind` key.
 
-### - [ ] S7b. Moving out (careers, property)
+### - [x] S7b. Moving out (careers, property)
 **Depends on:** S7a. **Save change:** yes.
 **Open:** `sim/src/CareersHomes.cpp` (`ReviewHomes`: the eviction path at
 :52-74 - the debt trigger at :61, `pick`'s skip of a building a project
@@ -213,6 +213,72 @@ quick run `--seed 1 --robots 2000 --days 6 --quiet` reproduces the S5c
 Day 6 record exactly (9794 walks, 10 late, 161064 earned, 107472 spent,
 18471 rent, money 984721 - no Demolish project exists until S7c, so no
 sim number moves).
+
+**Outcome (2026-12-11):**
+- `Project` gains `noticeLeft{}` (`std::uint32_t`, the nights a
+  redevelopment's notice has left to move out); glaze reflects the
+  aggregate, so it saves with the project and no new `glz::meta` name
+  joins. `kCurrentSaveVersion` and `kOldestSupportedSaveVersion` rise to
+  75, `kGameVersion` to "0.75.0"; no migration. Setting
+  `construction.noticeNights{3}` (0-30) joins the construction group and
+  `kEntries`; the limits test runs both ends.
+- The demolition branch makes room: `World::ReviewDemolition` moves out
+  of `World::ReviewConstruction` into a new `sim/src/ConstructionDemolition.cpp`
+  (module `construction-demolition`), a pure move - the headless check
+  before and after (`--seed 7 --robots 2000 --days 6 --all`) reproduces
+  the save byte for byte and the log line for line.
+- One night of a demolition: the building's venue rooms and its police
+  station close with `CloseUnit` - only the rooms still venues or
+  stations, and a room whose people stand in it (location or
+  destination in the room) or whose officer patrols from it
+  (`onPatrol`) stays open; the residents move out the way an eviction
+  moves them - the cheapest free place there is (taken and
+  under-construction buildings skipped, an owned home moves too), the
+  `Evicted` memory, `StartWalk` when resting, `rentOwed` left as it was;
+  a gang's turf on the building clears; `noticeLeft` counts down every
+  night the building stands.
+- The notice gates only the demolition: the floors come down when
+  `noticeLeft` is 0 and the building holds nobody - no robot's
+  `apartment`, `workspace`, `location` or `destination` in it, so a walk
+  ending in the building counts as a resident until it arrives, and a
+  robot Walking at a midnight moves the next night's review. `daysLeft`
+  decrements only on nights the floors come down, and the project list
+  keeps a Demolish project while its building stands. A project made
+  with no notice standing (a hand-made one, a test's) moves its tenants
+  out the night it is made and demolishes when the building stands
+  empty.
+- Item 5 checked, nothing changed: `IsUnderConstruction` is true for a
+  Demolish project, so `pick`, `OpeningsFor`, `LifeCycle` and
+  `TradeProperty` already skip its building.
+- Test `Construction.ARedevelopmentMovesAHomeOutBeforeItComesDown`: a
+  generated city (seed 7, 200 robots), the first habitat with tenants,
+  a staffed day-only venue and nobody standing in or heading for its
+  venue rooms at 23:00; its tenants kept off every other move-out path
+  (credits zeroed through `SetCredits` so the city still adds up,
+  savings and rent owed zeroed directly), a hand-made Demolish project
+  with `noticeLeft` at the setting's default, and the notice's nights
+  run. Night one: every tenant's apartment stands out of the building,
+  each carries the `Evicted` memory, walks on a planned route to its new
+  home and left at the midnight; the day-only venues stand
+  `VacantStore` with their staff laid off (`LostJob`, no workspace).
+  After the notice: no robot's apartment stands in the building, each
+  tenant still carries the `Evicted` memory, `ValidateWorldState`
+  passes and the city saves, loads and validates again. The spec puts
+  this test in `tests/ConstructionTests.cpp`, but the construction
+  module's budget would overflow, so it lives in
+  `tests/ConstructionMoveOutTests.cpp` - the new module's own test file,
+  its helpers restated the way the fixture tests restate `ReadText`.
+  S7a's empty-block test passes unchanged: an empty block's move-out is
+  a no-op and `noticeLeft` defaults to 0.
+- Save side: `SaveTests`' hand-made project JSON carries the new
+  `noticeLeft` key (eight keys now); fixture `v75-city.json` generated
+  with the README's command and regenerates byte-identical,
+  `SaveFixtureTests.cpp` repointed, the v74 fixture deleted and the
+  README's table row and prose updated.
+- Check: build green; `ctest` 410/410 at `-j 4`; `context_budget.py`
+  exit 0 (construction ~24k, construction-demolition ~19k); the quick
+  run reproduces the S5c Day 6 record exactly (9794 walks, 10 late,
+  161064 earned, 107472 spent, 18471 rent, money 984721).
 
 ### - [ ] S7c. The owner's rule (construction)
 **Depends on:** S7b. **Save change:** yes - the setting is saved state (the

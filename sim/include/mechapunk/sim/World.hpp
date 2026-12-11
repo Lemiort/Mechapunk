@@ -573,6 +573,12 @@ private:
     // At midnight, after the units: a site going up pays its supplies and
     // raises a floor (Construction.cpp).
     void ReviewConstruction();
+    // One night of a demolition whose building still stands: its venues
+    // close, its residents move out, a gang's turf goes, the notice counts
+    // down, and once the notice has run and the building holds nobody its
+    // floors come down until the building is gone (ConstructionDemolition.cpp,
+    // task S7b).
+    void ReviewDemolition(Building& building, Project& project, bool& cityChanged);
     // What a new habitat is asked to build, per market class (Studio up):
     // 10 + 90 x the share of that class's homes that are let, a class with no
     // homes asking 10 (HousingDemand.cpp).

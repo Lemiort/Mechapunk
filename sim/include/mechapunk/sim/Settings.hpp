@@ -135,6 +135,15 @@ struct ConstructionSettings {
     // supplies and counted into the project's `costSoFar`.
     std::int64_t demolitionCostNight{200};
 
+    // Nights of notice a redevelopment project gives its building before
+    // floors come down (task S7b): a Demolish project starts with
+    // `Project::noticeLeft` at this, and each notice night its move-out
+    // closes the building's venue rooms and moves its residents out the way
+    // an eviction does (CareersHomes.cpp). At 0 the notice has no nights:
+    // a project made with it moves its tenants out the night it is made and
+    // demolishes when the building stands empty.
+    std::int64_t noticeNights{3};
+
     // The share of the market's homes that may stand empty before homes are short.
     // The market's homes are the ones `SetPrices` (Units.cpp) counts class by class
     // when it moves market rents: every apartment but a government dorm room, that
