@@ -366,6 +366,7 @@ were written before later tasks changed the code they name, and say so.
 | S8. The venue styles in the game: bigger blocks (140 m), the six workplace venue styles, cinema and theater as standalone venue buildings (done 2026-12-12, saves 77 and 78; user to look in the game) | `docs/tasks/S8-venue-styles.md` | city-buildings, city-styles, generation, saves, validation, outings, units, careers, view-massing, view-core | yes (v77, v78) |
 | T. Detailed metro trains from Forma, inside and out; two doors a side | `docs/tasks/T-metro-trains.md` | assets, boarding, view-metro, metro-look (new), view-robots | no |
 | U. A sanitized test build (libc++ hardening + UBSan; ASan has no runtime in this toolchain) and lift places after a raise (after S7 and T; the bad_alloc fix dce0773 done) | `docs/tasks/U-sanitizer-and-lifts.md` | build, tests, elevators | maybe (U2) |
+| V. Venues in construction: a town raises cinemas and theaters as it grows or as their halls fill; hall kinds stay in their halls (planned 2026-12-12) | `docs/tasks/V-venue-construction.md` | game-kit, units, construction, construction-sites (new), construction-venues (new), inspector, statistics | yes |
 | P. Items (paused): P0-P2c done (items saved and stocked, nothing uses them); to be planned again later as items' production and distribution | `docs/tasks/P-items.md` | items | - |
 
 ## 9. Detail pages (the pattern from task A)
