@@ -133,3 +133,15 @@ TEST(TransitGrowth, NothingIsBuiltThatSavesTooLittle) {
     world.RunFor(3 * sim::kMinutesPerDay);
     EXPECT_TRUE(world.State().city.stations.empty());
 }
+
+// Every midnight extension lengthens a line's cycle, so the timetable rebuilt
+// then runs fewer trips a day: a ride booked under the old one can name a run
+// the new one does not. This town orphans one on day 186; RefreshTransit repairs it.
+TEST(TransitGrowth, AMidnightExtensionRepairsTheRideBookedUnderneathIt) {
+    sim::World world = sim::World::Generate({.seed = 1, .robots = 30, .settings = Town(6)});
+    for (int day = 1; day <= 200; ++day) {
+        world.RunFor(sim::kMinutesPerDay);
+        const auto valid = sim::ValidateWorldState(world.State());
+        ASSERT_TRUE(valid.has_value()) << "day " << day << ": " << valid.error();
+    }
+}

@@ -115,6 +115,37 @@ TEST(City, LotsAreTheFreeCornersOfTheGrid) {
     }
 }
 
+// The grid spacing is the block size (task S8a): the default city's
+// intersections sit one block apart - 140 m, wide enough for the venue
+// styles' biggest lots to flank a block edge without overlapping - and
+// every street edge is one block long.
+TEST(City, GridSpacingIsTheBlockMeters) {
+    const sim::CityParams params;
+    EXPECT_EQ(params.blockMeters, 140U);
+    sim::Pcg32 random = sim::Pcg32::FromSeed(5);
+    sim::EntityIdAllocator ids;
+    const sim::City city = sim::GenerateCity(params, random, ids);
+    ASSERT_FALSE(city.nodes.empty());
+    // The grid is square: find its size from the node count.
+    std::uint32_t size = 1;
+    while (size * size < city.nodes.size()) {
+        ++size;
+    }
+    ASSERT_EQ(static_cast<std::size_t>(size) * size, city.nodes.size());
+    for (const sim::CityNode& node : city.nodes) {
+        const std::uint32_t column = node.id.value % size;
+        const std::uint32_t row = node.id.value / size;
+        EXPECT_EQ(node.x, static_cast<std::int32_t>(column * params.blockMeters))
+            << "node " << node.id.value;
+        EXPECT_EQ(node.z, static_cast<std::int32_t>(row * params.blockMeters))
+            << "node " << node.id.value;
+    }
+    for (const sim::CityEdge& edge : city.edges) {
+        EXPECT_EQ(edge.lengthMeters, params.blockMeters)
+            << edge.from.value << " - " << edge.to.value;
+    }
+}
+
 TEST(RoutePlanner, PathLengthMatchesDistance) {
     sim::Pcg32 random = sim::Pcg32::FromSeed(4);
     sim::EntityIdAllocator ids;

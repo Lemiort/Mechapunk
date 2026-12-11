@@ -58,7 +58,9 @@ TEST(MetroAuthority, ComesWithTheFirstLineAndGetsACrewRoom) {
                                                 return loan.borrower == authority->id;
                                             }));
         }
-        ASSERT_TRUE(sim::ValidateWorldState(world.State())) << "day " << day;
+        const auto valid = sim::ValidateWorldState(world.State());
+        ASSERT_TRUE(valid.has_value())
+            << "day " << day << ": " << (valid ? std::string() : valid.error());
     }
     ASSERT_TRUE(line) << "no line in 300 days";
     EXPECT_EQ(Authorities(world.State()), 1);

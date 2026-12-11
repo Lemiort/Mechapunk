@@ -229,6 +229,10 @@ std::uint32_t Metro::TrainOfRun(std::uint32_t line, std::uint32_t run) const {
     return run < runs.size() ? runs[run].train : 0;
 }
 
+std::size_t Metro::RunCount(std::uint32_t line) const {
+    return line < lines_.size() ? timetable_->RunsOf(line).size() : 0;
+}
+
 std::int64_t Metro::ServiceDayOf(std::uint32_t line, std::uint32_t run, std::uint32_t stop,
                                 double time) const {
     constexpr double kDay = 1440.0;

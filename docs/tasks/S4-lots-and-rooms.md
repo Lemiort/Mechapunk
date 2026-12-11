@@ -13,9 +13,9 @@ only files to read in full; `rg` for parts of big files), **Do**, **Tests**,
 how to make room in a module). One step, one commit; tick it in this file.
 
 ## Facts (checked 2026-12-07)
-- Streets run on an 80 m grid (`CityParams::blockMeters`), 10 m wide with
-  1.6 m pavements; a building stands on one corner of an intersection, so a
-  corner has room for a lot of at most **32 x 32 m**.
+- Streets run on a 140 m grid (`CityParams::blockMeters`; 80 m until S8a),
+  10 m wide with 1.6 m pavements; a building stands on one corner of an
+  intersection, so a corner has room for a lot of at most **32 x 32 m**.
 - `KitOf` / `LabStyleOf` (`app/GameKit.cpp`) give the kit's params for a
   building; the lab's `StyleRules` (`sim/src/architect/BuildingStyles.cpp`
   after S3) hold each style's lot and floor ranges; all styles the game uses

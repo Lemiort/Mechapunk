@@ -174,6 +174,9 @@ public:
     // before it can pose the car (task O, step O3c2b). 0 when the line has no
     // such run.
     [[nodiscard]] std::uint32_t TrainOfRun(std::uint32_t line, std::uint32_t run) const;
+    // How many runs a line makes in one service day, numbered as the timetable
+    // numbers them: a reader can ask whether the run a route step saved still exists.
+    [[nodiscard]] std::size_t RunCount(std::uint32_t line) const;
     // The service day (whole days since Day 1 00:00) whose run `run` of `line`
     // leaves its `stop` at `time`: a run's number comes again every day.
     [[nodiscard]] std::int64_t ServiceDayOf(std::uint32_t line, std::uint32_t run,

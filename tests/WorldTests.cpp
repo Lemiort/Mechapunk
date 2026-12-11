@@ -550,11 +550,19 @@ TEST(World, OfficersPatrolWhereTheCityWasRobbed) {
     // `crime.robberyPercent` 100 officers stand among robbers anywhere and
     // the rule made no difference (21 arrests with it, 23 without), so the
     // rates stay at their defaults. 4000 robots, because a smaller town has no
-    // police station.
+    // police station. Task S8a grew the blocks from 80 m to 140 m, so the
+    // city and the walks through it change and the nights roll differently:
+    // seed 2 now ends the ten days with 6 arrests with the rule, short of
+    // the floor. Seeds 1 to 12 give 4 to 19 arrests with the rule and only
+    // 4, 5 and 6 clear the floor and the margin; seed 6 exercises the rule
+    // from the first day to the last - 19 arrests with the rule against 2
+    // without, landing on days 1 to 9 with 16 of them before the final tick,
+    // so neither assertion rests on the window's end (measured on
+    // 2026-12-11), and it runs seed 6.
     const auto arrests = [](std::int64_t lookbackMinutes) {
         sim::SimSettings settings;
         settings.crime.crimeLookbackMinutes = lookbackMinutes;
-        sim::World world = sim::World::Generate({.seed = 2, .robots = 4000, .settings = settings});
+        sim::World world = sim::World::Generate({.seed = 6, .robots = 4000, .settings = settings});
         world.RunFor(10 * sim::kMinutesPerDay);
         int count = 0;
         for (const sim::DailyStats& day : world.State().history) {

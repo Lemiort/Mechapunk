@@ -68,6 +68,21 @@ void World::ReviewTransit() {
 
 void World::RefreshTransit() {
     metro_ = Metro(state_.city);
+    // Lengthening a line shortens the day's run count: a ride saved against the
+    // old timetable can name a run the new one does not. Point it at the last run
+    // and free it of its place; its minutes stay, so walks and records are unchanged.
+    for (Robot& robot : state_.robots) {
+        for (RouteStep& step : robot.route) {
+            if (step.kind != StepKind::Ride || step.line >= state_.city.lines.size()) {
+                continue;
+            }
+            const std::size_t runs = metro_.RunCount(step.line);
+            if (runs > 0 && step.run >= runs) {
+                step.run = runs - 1;
+                step.place = kMaxPlacesPerCar;  // No place held: the robot stands.
+            }
+        }
+    }
     nearestStation_.clear();
     metersToStation_.clear();
     IndexStations();

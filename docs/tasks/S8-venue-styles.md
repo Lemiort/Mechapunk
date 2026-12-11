@@ -70,7 +70,7 @@ one heavy process at a time; sim output goes to files under
 `Select-String` only. Foreground ctest dies near the end - run it in the
 background.
 
-### - [ ] S8a. Bigger blocks (blockMeters 80 -> 140)
+### - [x] S8a. Bigger blocks (blockMeters 80 -> 140)
 **Depends on:** nothing. **Save change:** no (`blockMeters` is not saved
 state; only newly generated cities rescale).
 **Open:** `sim/include/mechapunk/sim/City.hpp` (`CityParams::blockMeters`

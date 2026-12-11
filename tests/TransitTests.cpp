@@ -43,8 +43,10 @@ TEST(Transit, StationsCoverTheCity) {
             nearest = std::min(nearest,
                                routes.DistanceMeters(node.id, station.node).value_or(UINT32_MAX));
         }
-        // A block each way, plus a detour round a missing street.
-        EXPECT_LE(nearest, 4U * 80U) << "node " << node.id.value;
+        // A block each way, plus a detour round a missing street: four blocks
+        // of the grid, however wide the blocks are (task S8a).
+        EXPECT_LE(nearest, 4U * sim::CityParams{}.blockMeters)
+            << "node " << node.id.value;
     }
 }
 
