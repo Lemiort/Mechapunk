@@ -10,8 +10,12 @@ style; only the seed dorm wears it until S6's rooms), S5b done 2026-12-08
 units stand until a chain opens them), S5c done 2026-12-09 (workspaces
 come from the plan; the sim's plates are gone, the view's plate copy in
 `app/Plates.*` until S6c), S6a done 2026-12-09 (a raised habitat's floors
-record the demand their plan was cut with; save 73), S6b next.
-Save version: 73.
+record the demand their plan was cut with; save 73), S6b-S6f done
+2026-12-11 (the cutaway is the lab's; the old floor plans are gone),
+S7a-S7c done 2026-12-11 (demolition, moving out, the owner's rule;
+`docs/tasks/S7-redevelopment.md`), S8 cut 2026-12-12 (the venue styles;
+`docs/tasks/S8-venue-styles.md`), S8a next.
+Save version: 76.
 Follows task R
 (its file, with the lab's history, is in git history:
 `git log -- docs/tasks/R-buildings.md`).
@@ -189,6 +193,6 @@ file's steps name what they depend on):
   S6f the old floor plans go.
 - `docs/tasks/S7-redevelopment.md`: S7a demolition, S7b moving out, S7c the
   owner's rule.
-- **S8. New venue styles in the game** (mall, mini-market, cinema, theater,
-  police station, hospital, warehouse, factory, with the lab's interiors):
-  not cut yet; re-plan after S7, since big styles need joined plots.
+- `docs/tasks/S8-venue-styles.md`: S8a bigger blocks, S8b the six workplace
+  venue styles, S8c cinema and theater venue buildings, S8d those two in
+  the view (cut 2026-12-12; the user's decisions are in its file).
