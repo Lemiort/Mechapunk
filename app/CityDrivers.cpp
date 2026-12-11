@@ -31,8 +31,9 @@
 namespace mechapunk {
 namespace {
 
-// A driver's place at the driving end of its train, from the train's middle.
-constexpr float kCabMeters = 11.5F;
+// A driver's place at the driving end of its train, from the train's middle:
+// the cab's seat of the car there (task T, step T4).
+constexpr float kCabMeters = kCarOffsets.back() + kCabSeatMeters;
 
 // Crew room to platform and back, and how early a driver is on the platform.
 constexpr double kDriverWalkMinutes = sim::kCrewWalkMinutes;
@@ -266,7 +267,8 @@ std::optional<CityView::Placement> CityView::DriverPlacement(const RobotFrame& r
                          .direction = TrainPoseOf(state).forward * (state.cabAhead >= 0.0 ? 1.0F : -1.0F),
                          .building = {},
                          .aboard = true,
-                         .riding = true};
+                         .riding = true,
+                         .seated = true};
     };
     if (plan->fromShed >= 0.0 && renderTick < run.alights) {
         if (renderTick < plan->onPlatform) {
@@ -305,7 +307,8 @@ std::optional<CityView::Placement> CityView::DriverPlacement(const RobotFrame& r
                          .direction = TrainPoseOf(state).forward * (state.cabAhead >= 0.0 ? 1.0F : -1.0F),
                          .building = {},
                          .aboard = true,
-                         .riding = true};
+                         .riding = true,
+                         .seated = true};
     }
     const double off = run.alights + sim::kDwellMinutes;
     if (renderTick < off) {

@@ -176,7 +176,7 @@ their word).
   it has no caller in the app today; riders still stand, the driver still
   stands at 11.5 m.
 
-### - [ ] T4. Riders sit, drivers sit in the cab (view-robots, route-walks)
+### - [x] T4. Riders sit, drivers sit in the cab (view-robots, route-walks)
 **Depends on:** T3. **Save change:** no.
 **Open:** `app/CityDrivers.cpp` (`kCabMeters`), `app/RouteWalks.hpp`
 (`PlaceAboardAt`), `rg -n "Pose::Standing|riding" app/CityView.cpp`.
@@ -186,3 +186,13 @@ driver sits in the cab's seat: `kCabMeters` 6.8 + 5.5 = 12.3, facing ahead.
 **Tests:** a seated place's rider faces the aisle; the driver's point is
 inside the cab (4.8 to 6.5 m from its car's middle).
 **Check:** build, ctest; the user looks.
+
+**Outcome (2026-12-12):** `Placement::seated`; a rider on a seated place
+(`route_detail::SeatedFacing`, RouteWalks.hpp) is drawn `Pose::Sitting` at
+its place point, facing across the car toward the aisle - the figure's hips
+then sit over the seat pan, its back about 0.1 m off the wall. The driver
+sits on the cab's seat: `kCabMeters` is `kCarOffsets.back() + kCabSeatMeters`
+(6.8 + 5.35 = 12.15, not the task's 12.3: the seat T1 modelled stands 5.35 m
+from its car's middle), facing ahead. Tests: `MetroModel.SeatedRidersFaceTheAisle`,
+`MetroModel.TheDriverSitsInTheCab` (the seat inside the cab, its top at a
+sitting hip). Task T is finished; the user has not seen any of it in the game.

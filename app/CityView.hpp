@@ -281,9 +281,11 @@ private:
         glm::vec3 direction;
         sim::EntityId building;  // None outdoors.
         std::uint32_t floor{};
-        // Boarding or riding a train: drawn life size, standing once aboard.
+        // Boarding or riding a train: drawn life size, standing once aboard -
+        // or sitting, on a seat or in the cab (task T, step T4).
         bool aboard{false};
         bool riding{false};
+        bool seated{false};
     };
     // Where a train is: the middle of its two cars on the track, and the
     // way it faces. Namespace types shared with the route code.

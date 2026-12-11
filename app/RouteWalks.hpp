@@ -157,6 +157,17 @@ inline constexpr std::uint32_t kDrawnStanding = 24;
            vec3{0.0F, kCarFloorMeters * kS, 0.0F};
 }
 
+// The way a rider on place `place` faces once seated (task T, step T4):
+// across the car toward the aisle, its back to the wall its seat hangs on;
+// nothing for a standing place.
+[[nodiscard]] inline std::optional<vec3> SeatedFacing(std::uint32_t place, const CarPose& car) {
+    const sim::PlacePoint point = sim::PlaceOf(place, kDrawnSeats, kDrawnStanding);
+    if (!point.seated) {
+        return std::nullopt;
+    }
+    return RightOf(car.forward) * (point.acrossMm > 0 ? -1.0F : 1.0F);
+}
+
 // The outside and the inside of the car's door `door` (0 and 1 left, 2 and 3
 // right, behind first): kDoorAlongMm ahead of or behind the car's middle.
 [[nodiscard]] inline std::pair<vec3, vec3> DoorAt(const CarPose& car, std::uint32_t door) {

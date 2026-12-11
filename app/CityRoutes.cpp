@@ -165,8 +165,15 @@ std::optional<CityView::Placement> CityView::FollowRoute(const RobotFrame& robot
     if (placed && current->kind == sim::StepKind::Ride &&
         renderTick - current->starts > sim::kDwellMinutes &&
         current->ends - renderTick > sim::kDwellMinutes) {
-        // Midway through the ride: standing at its own place in the car.
+        // Midway through the ride: at its own place in the car, standing - or
+        // sitting on its seat, facing the aisle (task T, step T4).
         placed->riding = true;
+        if (car) {
+            if (const auto facing = route_detail::SeatedFacing(current->place, *car)) {
+                placed->seated = true;
+                placed->direction = *facing;
+            }
+        }
     }
     return placed;
 }

@@ -60,6 +60,9 @@ inline constexpr float kDoorLeafMeters = 0.65F;
 inline constexpr float kDoorSlideMeters = 0.65F;
 inline constexpr float kDoorPlaneMeters = 1.405F;
 inline constexpr float kCarEndMeters = 6.5F;
+// The driver's seat in the cab (metro_interior's), from its car's middle: the
+// cab is the last 1.7 m, 4.8 to 6.5 m ahead (task T, step T4).
+inline constexpr float kCabSeatMeters = 5.35F;
 
 // Which lamps a car's cab shows: the head lamps at the train's driving end,
 // the tail lamps at the other, none in the depot.

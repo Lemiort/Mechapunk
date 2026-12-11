@@ -144,3 +144,40 @@ TEST(MetroModel, DoorLeavesStandAtTheRidersDoors) {
         }
     }
 }
+
+// Task T, step T4: a rider on a seat faces the aisle, its back to the wall
+// its seat hangs on; a standing place gives no seated facing.
+TEST(MetroModel, SeatedRidersFaceTheAisle) {
+    const mechapunk::CarPose car{.position = {3.0F, 1.0F, 2.0F},
+                                 .forward = glm::normalize(glm::vec3{1.0F, 0.0F, 2.0F})};
+    for (std::uint32_t place = 0; place < mechapunk::route_detail::kDrawnSeats +
+                                              mechapunk::route_detail::kDrawnStanding;
+         ++place) {
+        const auto facing = mechapunk::route_detail::SeatedFacing(place, car);
+        if (place >= mechapunk::route_detail::kDrawnSeats) {
+            EXPECT_FALSE(facing.has_value()) << place;
+            continue;
+        }
+        ASSERT_TRUE(facing.has_value()) << place;
+        const glm::vec3 seat = mechapunk::route_detail::PlaceAboardAt(place, car);
+        const glm::vec3 toMiddle = car.position - seat;
+        EXPECT_GT(glm::dot(*facing, toMiddle), 0.0F) << place;
+        EXPECT_NEAR(glm::dot(*facing, car.forward), 0.0F, 1e-4F) << place;
+    }
+}
+
+// The driver sits in the cab - the last 1.7 m of the car - on the seat the
+// interior model has there, its top at a sitting figure's hip (0.45 m over
+// the car's floor, 0.45 m over the rail).
+TEST(MetroModel, TheDriverSitsInTheCab) {
+    EXPECT_GT(mechapunk::kCabSeatMeters, 4.8F);
+    EXPECT_LT(mechapunk::kCabSeatMeters, mechapunk::kCarEndMeters);
+    float top = 0.0F;
+    for (const ObjVertex& vertex : VerticesOf("metro_interior")) {
+        if (std::abs(vertex.x) < 0.3F && std::abs(vertex.z - mechapunk::kCabSeatMeters) < 0.3F &&
+            vertex.y < 1.0F) {
+            top = std::max(top, vertex.y);
+        }
+    }
+    EXPECT_NEAR(top - 0.45F, 0.45F, 0.05F);
+}
