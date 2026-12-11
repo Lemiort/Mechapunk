@@ -30,6 +30,7 @@
 #include "RenderQueue.hpp"
 #include "Scene.hpp"
 #include "SimulationHost.hpp"
+#include "TrainLook.hpp"
 #include "Transform.hpp"
 #include "mechapunk/sim/City.hpp"
 #include "mechapunk/sim/Metro.hpp"
@@ -590,6 +591,10 @@ private:
     std::optional<OpenInterior> interior_;
     // The kit's pieces of each building, until BuildStaticBatches batches them.
     std::map<std::uint64_t, std::vector<StaticItem>> buildingBlocks_;
+    // The metro car's meshes (TrainLook.hpp), loaded with the first train drawn.
+    void LoadTrainMeshes();
+    bool trainLoaded_{false};
+    std::array<std::unique_ptr<Mesh>, kTrainPieces> trainMeshes_{};
     bool kitLoaded_{false};
     KitMeshes kitMeshBounds_;
     std::array<std::unique_ptr<Mesh>, kOrnaments> kitMeshes_{};

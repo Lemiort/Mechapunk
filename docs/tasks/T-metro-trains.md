@@ -83,8 +83,8 @@ above; the body has no vertex in the four door openings; the door leaf is
 **Check:** ctest.
 
 **Outcome (2026-12-12):**
-- Thirteen models in `assets/forma/`, exported to `assets/models/metro/`
-  (`export_forma.py` sends `metro_*` there): the table's eleven plus
+- Twelve models in `assets/forma/`, exported to `assets/models/metro/`
+  (`export_forma.py` sends `metro_*` there): the table's ten files plus
   `metro_door_glass` (the door leaf's window, in the leaf's own axes, so it
   slides with the leaf - the table's "door windows as their own pieces") and
   `metro_poles` (the yellow poles and handrails, apart from the grey
@@ -128,7 +128,7 @@ lopsided, and a seat at 4600 would reach 4825 mm, into the cab's wall at
 `Boarding.PlacesAreInsideTheCarAndApart` checks 30 + 32. The quick run is
 unchanged (money 1028190): the places move only where riders are drawn.
 
-### - [ ] T3. The view draws the new train (view-metro, new module metro-look)
+### - [x] T3. The view draws the new train (view-metro, new module metro-look)
 **Depends on:** T1, T2. **Save change:** no.
 **Open:** `app/CityMetro.cpp` (`SubmitTrains` and the constants above it),
 `app/KitLook.hpp` (how meshes are loaded and lit), `external/NEE/include/RenderQueue.hpp`
@@ -152,6 +152,29 @@ for the glass material.
 leaf's middle is within 0.1 m of a `DoorAt` point's along position.
 **Check:** build, ctest; the user looks in the game (no screenshots without
 their word).
+
+**Outcome (2026-12-12):**
+- `app/TrainLook.hpp`/`.cpp` (in `mechapunk_layout`, so tests read it):
+  the twelve pieces, one for each of T1's models, their colours (glass see-through, lights
+  glowing x3), and `CarDraws`, a posed car's draws: the shell on the car's
+  frame, turned half round for the car behind; two leaves a door on the
+  frame the train faces, at x = +-1.405, sliding `doors` x 0.65 m; a seat at
+  each seated `PlaceOf` point, turned to face the aisle; the cab's head or
+  tail lamps.
+- `app/CityTrains.cpp` (new, keeps view-metro under budget): `SubmitTrains`
+  moved out of `CityMetro.cpp`, the meshes loaded once from
+  `models/metro/`; a piece that fails to load is left out with a warning.
+- `PropKind::TrainCar`, `TrainDoor`, `TrainHeadlights`, `TrainTailLights` are
+  gone from `app/Props.*`.
+- `MetroModel.DoorLeavesStandAtTheRidersDoors`: level and on a ramp, cab
+  ahead and turned, closed and open, each door's two leaves stand round
+  `DoorAt` within 0.1 m. A posed train from `CarDraws` was rendered with
+  Forma (both cabs at the ends, gangways meeting); the game itself has not
+  been looked at.
+- Not changed (T4 or later): `route_detail::DoorFor` (CityView::DoorFor's
+  only use) still puts a rider at the car's middle, which is a wall now -
+  it has no caller in the app today; riders still stand, the driver still
+  stands at 11.5 m.
 
 ### - [ ] T4. Riders sit, drivers sit in the cab (view-robots, route-walks)
 **Depends on:** T3. **Save change:** no.

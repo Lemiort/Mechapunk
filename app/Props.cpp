@@ -224,53 +224,6 @@ PropModel Make(PropKind kind) {
                  Box(0, 0.3F, 0.41F, 1.9F, 0.04F, 0.02F, kNeonPink)};
             Legs(m, 2.0F, 0.8F, 0.85F, kDarkWood, 0.06F);
             break;
-        case PropKind::TrainDoor:
-            // Steel below and above a window, on the outside of the wall.
-            m = {Box(0, 0.45F, 0, 0.05F, 0.95F, 1.3F, kDarkMetal),
-                 Glass(0, 1.4F, 0, 0.04F, 1.0F, 1.3F),
-                 Box(0, 2.4F, 0, 0.05F, 0.2F, 1.3F, kDarkMetal)};
-            break;
-        case PropKind::TrainHeadlights:
-            m = {Box(-0.85F, 0.7F, 0, 0.4F, 0.22F, 0.06F, kBulb),
-                 Box(0.85F, 0.7F, 0, 0.4F, 0.22F, 0.06F, kBulb)};
-            break;
-        case PropKind::TrainTailLights:
-            m = {Box(-0.95F, 0.7F, 0, 0.25F, 0.18F, 0.06F, kTailLight),
-                 Box(0.95F, 0.7F, 0, 0.25F, 0.18F, 0.06F, kTailLight)};
-            break;
-        case PropKind::TrainCar:
-            // Hollow, so riders show through the windows: a floor at
-            // 0.45 m, side panels below and above a band of glass, end
-            // walls, and a roof. Each side has a door gap in the middle.
-            m = {Box(0, 0.2F, 0, 2.8F, 0.25F, 13.0F, kDarkMetal),
-                 Box(-1.35F, 0.45F, -3.9F, 0.1F, 0.95F, 5.2F, kDarkMetal),
-                 Box(-1.35F, 0.45F, 3.9F, 0.1F, 0.95F, 5.2F, kDarkMetal),
-                 Box(1.35F, 0.45F, -3.9F, 0.1F, 0.95F, 5.2F, kDarkMetal),
-                 Box(1.35F, 0.45F, 3.9F, 0.1F, 0.95F, 5.2F, kDarkMetal),
-                 Glass(-1.38F, 1.4F, -3.9F, 0.04F, 1.0F, 5.2F),
-                 Glass(-1.38F, 1.4F, 3.9F, 0.04F, 1.0F, 5.2F),
-                 Glass(1.38F, 1.4F, -3.9F, 0.04F, 1.0F, 5.2F),
-                 Glass(1.38F, 1.4F, 3.9F, 0.04F, 1.0F, 5.2F),
-                 Box(-1.35F, 2.4F, -3.9F, 0.1F, 0.7F, 5.2F, kDarkMetal),
-                 Box(-1.35F, 2.4F, 3.9F, 0.1F, 0.7F, 5.2F, kDarkMetal),
-                 Box(1.35F, 2.4F, -3.9F, 0.1F, 0.7F, 5.2F, kDarkMetal),
-                 Box(1.35F, 2.4F, 3.9F, 0.1F, 0.7F, 5.2F, kDarkMetal),
-                 Box(-1.35F, 2.6F, 0, 0.1F, 0.5F, 2.6F, kDarkMetal),
-                 Box(1.35F, 2.6F, 0, 0.1F, 0.5F, 2.6F, kDarkMetal),
-                 Box(0, 0.45F, -6.45F, 2.8F, 2.65F, 0.1F, kDarkMetal),
-                 Box(0, 0.45F, 6.45F, 2.8F, 2.65F, 0.1F, kDarkMetal),
-                 // A glass roof between steel edges, so riders show from
-                 // above as well.
-                 Glass(0, 3.1F, 0, 2.4F, 0.1F, 12.6F),
-                 Box(-1.3F, 3.1F, 0, 0.2F, 0.15F, 13.0F, kMetal),
-                 Box(1.3F, 3.1F, 0, 0.2F, 0.15F, 13.0F, kMetal),
-                 Box(-1.42F, 0.9F, -3.9F, 0.03F, 0.08F, 5.2F, kNeonCyan),
-                 Box(-1.42F, 0.9F, 3.9F, 0.03F, 0.08F, 5.2F, kNeonCyan),
-                 Box(1.42F, 0.9F, -3.9F, 0.03F, 0.08F, 5.2F, kNeonCyan),
-                 Box(1.42F, 0.9F, 3.9F, 0.03F, 0.08F, 5.2F, kNeonCyan),
-                 Box(0, 0, -4.5F, 2.2F, 0.25F, 1.6F, kBlack),
-                 Box(0, 0, 4.5F, 2.2F, 0.25F, 1.6F, kBlack)};
-            break;
         case PropKind::Tree:
             m = {Box(0, 0, 0, 0.35F, 2.4F, 0.35F, kDarkWood),
                  Box(0, 2.0F, 0, 2.6F, 2.2F, 2.6F, kLeaf),

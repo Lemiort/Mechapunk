@@ -100,6 +100,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | route-lists | 2k | `RouteLists.hpp`, `RouteLists.cpp`, `RouteListsTests.cpp` |
 | sockets | 1k | `Sockets.hpp`, `SocketsTests.cpp` |
 | metro-models | 3k | `export_forma.py`, `MetroModelTests.cpp` (the car's models in `assets/forma/metro_*.forma`, task T1) |
+| metro-look | 6k | `TrainLook.hpp`, `TrainLook.cpp`, `CityTrains.cpp`, `Sockets.hpp`, `MetroModelTests.cpp` (the car as drawn, task T3) |
 | line-lists | 2k | `LineLists.hpp`, `LineLists.cpp`, `LineListsTests.cpp` |
 | organization-lists | 3k | `OrganizationLists.hpp`, `OrganizationLists.cpp`, `OrganizationListsTests.cpp` |
 | project-lists | 5k | `ProjectLists.hpp`, `ProjectLists.cpp`, `ProjectListsTests.cpp` |
@@ -189,7 +190,9 @@ anonymous namespace. `docs/MODULES.md` says which files to open for a task.
 | `CityView.hpp` | The `CityView` class: everything drawn |
 | `CityView.cpp` | Construction, `UpdateCity` (redrawing buildings a project raised or dropped, `AddBuilding`/`RemoveBuilding`), `Submit` (the frame: robots, signs, trains, interior), picking, routes |
 | `CityStatic.cpp` | Static batches: buildings, parks, street lamps, and the batches of one new building (`BatchStaticsFor`) |
-| `CityMetro.cpp` | Track pieces for the depots, stations, stairs, platforms, trains with their sliding doors and lights, `LegsOf`, `StationRoute` |
+| `CityMetro.cpp` | Track pieces for the depots, stations, stairs, platforms, `LegsOf`, `StationRoute` |
+| `CityTrains.cpp` | `SubmitTrains`: the trains from the car's models (task T3), doors sliding open at a stop, lamps at the cabs |
+| `TrainLook.hpp`/`.cpp` | The car as drawn: its meshes, their colours, `CarDraws` (the shell, turned for the car behind, the door leaves, a seat at each seated place, the lamps) |
 | `CityTracks.cpp` | The guideway drawn from the saved track (decks, rails, columns, bumpers), `TrainPoseOf`, `CarOnCycle` (each car posed on the cycle) |
 | `RouteWalks.hpp` | The points of a robot's route from the guideway and a train's cars, over plain data: `PlatformFrameOf`, `StairsOf`, `NearerEnd`, `PlatformSpot`, `RiderCar`, `PlaceAboard`, `DoorFor` |
 | `LineLists.hpp/.cpp` | Rows of the line and station pages: `FactsOf`, `PlatformsAt`, `LinesAt`, `LineName` |
@@ -287,7 +290,8 @@ anonymous namespace. `docs/MODULES.md` says which files to open for a task.
 | A floor's rooms: their units, tiles, spots on the furniture and ways out (tasks S6c, S6f) | floor-rooms | `FloorRooms.cpp` |
 | The plan's stair points and lift doors (task S6d) | plan-ways | `PlanWays.cpp` |
 | A way's detours round a floor's walls (task S6f) | plan-detours | `PlanDetours.cpp` |
-| Metro lines, stations, depots, trains | view-metro | `CityMetro.cpp`, `CityDepots.cpp` |
+| Metro lines, stations, depots | view-metro | `CityMetro.cpp`, `CityDepots.cpp` |
+| How a train looks and is drawn | metro-look | `TrainLook.cpp`, `CityTrains.cpp` |
 | How the track and the trains on it are drawn | view-tracks | `CityTracks.cpp` |
 | The points of a robot's route: platforms, stairs, a car's places and doors | route-walks | `RouteWalks.hpp` |
 | Drawing the open floor of a building | view-interiors | `CityInteriors.cpp`, `InteriorCut.hpp`, `InteriorCut.cpp` |

@@ -28,26 +28,8 @@
 
 #include "CityMetroInternal.hpp"
 #include "RouteWalks.hpp"
-#include "Sockets.hpp"
 
 namespace mechapunk {
-namespace {
-
-// Doors: a leaf each side of a car's middle on each side, 1.3 m wide, on the
-// outside of the car's walls; each slides 1.25 m back over the wall to open.
-constexpr float kDoorLeafMeters = 1.3F;
-
-constexpr float kDoorPlaneMeters = 1.43F;
-
-constexpr float kDoorSlideMeters = 1.25F;
-
-// A car's end from its middle, where the lamps sit.
-constexpr float kCarEndMeters = 6.52F;
-
-
-}  // namespace
-
-// namespace
 
 // A straight line's frame from its axis: only the depots use it now (stations,
 // riders and trains go by the guideway), until step N8 lays depot track.
@@ -225,53 +207,6 @@ vec3 CityView::PlaceAboard(sim::EntityId robot, const TrainPose& train) const {
 std::pair<vec3, vec3> CityView::DoorFor(sim::EntityId robot, const TrainPose& train,
                                         vec3 from) const {
     return route_detail::DoorFor(route_detail::RiderCar(robot, train), from);
-}
-
-void CityView::SubmitTrains(RenderQueue& queue, double renderTick) {
-    for (const sim::TrainState& state : metro_.TrainsAt(renderTick)) {
-        const TrainPose train = TrainPoseOf(state);
-        const bool running = state.phase == sim::TrainState::Phase::Running;
-        const LineFrame frame = FrameOf(state.line);
-        // The doors on the platform's side slide open while it stands there.
-        const vec3 right = RightOf(train.forward);
-        const float platform =
-            glm::dot(frame.across * static_cast<float>(state.side), right) > 0.0F ? 1.0F : -1.0F;
-        const float slide = running ? static_cast<float>(state.doors) * kDoorSlideMeters : 0.0F;
-        // Each car on its own pose, so the cars follow a curve and tilt up a
-        // ramp; doors and lights hang on sockets of their car (Sockets.hpp).
-        for (const CarPose& car : train.cars) {
-            const PropFrame body{.origin = car.position, .forward = car.forward};
-            SubmitModel(queue, Prop(PropKind::TrainCar), body.origin, body.YawDegrees(), body.TiltDegrees(),
-                        vec3(1.0F), kS);
-            for (const float side : {-1.0F, 1.0F}) {
-                const float open = side == platform ? slide : 0.0F;
-                for (const float leaf : {-1.0F, 1.0F}) {
-                    const float along = leaf * ((kDoorLeafMeters * 0.5F) + open);
-                    // The model's +x is the car's left: a right-hand door sits at -x.
-                    const PropFrame door =
-                        body.Attach(Socket{.offset = {-side * kDoorPlaneMeters, 0.0F, along}}, kS);
-                    SubmitModel(queue, Prop(PropKind::TrainDoor), door.origin, door.YawDegrees(),
-                                door.TiltDegrees(), vec3(1.0F), kS);
-                }
-            }
-        }
-        // Headlights at the driving end and tail lights at the other, out of
-        // the depot; a train reversing in a tail track changes them over.
-        if (state.phase != sim::TrainState::Phase::InDepot) {
-            const bool frontDrives = state.cabAhead >= 0.0;
-            const float ends = frontDrives ? 1.0F : -1.0F;
-            const CarPose& headCar = train.cars.at(frontDrives ? 1 : 0);
-            const CarPose& tailCar = train.cars.at(frontDrives ? 0 : 1);
-            const PropFrame head = PropFrame{.origin = headCar.position, .forward = headCar.forward}.Attach(
-                Socket{.offset = {0.0F, 0.0F, ends * kCarEndMeters}, .facesBack = !frontDrives}, kS);
-            const PropFrame tail = PropFrame{.origin = tailCar.position, .forward = tailCar.forward}.Attach(
-                Socket{.offset = {0.0F, 0.0F, -ends * kCarEndMeters}, .facesBack = !frontDrives}, kS);
-            SubmitModel(queue, Prop(PropKind::TrainHeadlights), head.origin, head.YawDegrees(),
-                        head.TiltDegrees(), vec3(1.0F), kS);
-            SubmitModel(queue, Prop(PropKind::TrainTailLights), tail.origin, tail.YawDegrees(),
-                        tail.TiltDegrees(), vec3(1.0F), kS);
-        }
-    }
 }
 
 const std::vector<vec3>& CityView::StationRoute(sim::EntityId building,

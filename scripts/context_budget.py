@@ -193,6 +193,8 @@ MODULES = {
     "route-lists": ["app/RouteLists.hpp", "app/RouteLists.cpp", "tests/RouteListsTests.cpp"],
     "sockets": ["app/Sockets.hpp", "tests/SocketsTests.cpp"],
     "metro-models": ["scripts/export_forma.py", "tests/MetroModelTests.cpp"],
+    "metro-look": ["app/TrainLook.hpp", "app/TrainLook.cpp", "app/CityTrains.cpp", "app/Sockets.hpp",
+                   "tests/MetroModelTests.cpp"],
     "line-lists": ["app/LineLists.hpp", "app/LineLists.cpp", "tests/LineListsTests.cpp"],
     "organization-lists": ["app/OrganizationLists.hpp", "app/OrganizationLists.cpp",
                            "tests/OrganizationListsTests.cpp"],

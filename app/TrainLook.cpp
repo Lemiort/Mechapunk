@@ -1,0 +1,121 @@
+// The metro car as drawn (task T, step T3): see TrainLook.hpp.
+
+#include "TrainLook.hpp"
+
+#include <array>
+
+#include "Sockets.hpp"
+#include "mechapunk/sim/Boarding.hpp"
+
+namespace mechapunk {
+namespace {
+
+// The colours of task T's design: a yellow body, a black mask and doors,
+// dark grey running gear, a grey inside with yellow poles, dark blue seats.
+constexpr glm::vec3 kYellow{0.95F, 0.72F, 0.05F};
+constexpr glm::vec3 kBlack{0.03F, 0.03F, 0.03F};
+constexpr glm::vec3 kRunningGear{0.12F, 0.12F, 0.12F};
+constexpr glm::vec3 kInside{0.45F, 0.45F, 0.45F};
+constexpr glm::vec3 kSeatBlue{0.08F, 0.1F, 0.25F};
+constexpr glm::vec3 kGlassTint{0.35F, 0.45F, 0.5F};
+constexpr glm::vec3 kWhite{1.0F, 1.0F, 1.0F};
+constexpr glm::vec3 kRed{1.0F, 0.05F, 0.05F};
+// Glowing parts shine as the kit's neon does.
+constexpr float kGlow = 3.0F;
+// The car's floor over the rail (kCarFloorMeters): a seat's and a leaf's foot.
+constexpr float kFloorMeters = 0.45F;
+
+Transform TransformOf(const PropFrame& frame, float unit) {
+    return {.position = frame.origin,
+            .rotationDegrees = {frame.TiltDegrees(), frame.YawDegrees(), 0.0F},
+            .scale = glm::vec3(unit)};
+}
+
+}  // namespace
+
+const char* TrainPieceName(TrainPiece piece) {
+    switch (piece) {
+        case TrainPiece::Body: return "metro_body";
+        case TrainPiece::Mask: return "metro_mask";
+        case TrainPiece::Underframe: return "metro_underframe";
+        case TrainPiece::Interior: return "metro_interior";
+        case TrainPiece::Poles: return "metro_poles";
+        case TrainPiece::Lights: return "metro_lights_accent";
+        case TrainPiece::Glass: return "metro_glass";
+        case TrainPiece::Door: return "metro_door";
+        case TrainPiece::DoorGlass: return "metro_door_glass";
+        case TrainPiece::Seat: return "metro_seat";
+        case TrainPiece::Headlights: return "metro_headlights_accent";
+        case TrainPiece::TailLights: return "metro_taillights_accent";
+        case TrainPiece::Count: break;
+    }
+    return "";
+}
+
+TrainPieceLook TrainPieceLookOf(TrainPiece piece) {
+    switch (piece) {
+        case TrainPiece::Body:
+        case TrainPiece::Poles: return {.color = kYellow};
+        case TrainPiece::Mask:
+        case TrainPiece::Door: return {.color = kBlack};
+        case TrainPiece::Underframe: return {.color = kRunningGear};
+        case TrainPiece::Interior: return {.color = kInside};
+        case TrainPiece::Seat: return {.color = kSeatBlue};
+        case TrainPiece::Glass:
+        case TrainPiece::DoorGlass: return {.color = kGlassTint, .glass = true};
+        case TrainPiece::Lights:
+        case TrainPiece::Headlights: return {.color = kWhite, .glow = kWhite * kGlow};
+        case TrainPiece::TailLights: return {.color = kRed, .glow = kRed * kGlow};
+        case TrainPiece::Count: break;
+    }
+    return {};
+}
+
+std::vector<TrainDraw> CarDraws(glm::vec3 position, glm::vec3 forward, bool turned,
+                                float slideLeft, float slideRight, CarLamps lamps,
+                                std::uint32_t seats, std::uint32_t standing, float unit) {
+    std::vector<TrainDraw> draws;
+    // The car's frame the way the train faces: the doors and the places are
+    // given in it (`sim::PlaceOf`: along ahead, across to the right); the
+    // model's +x is its left (Sockets.hpp).
+    const PropFrame car{.origin = position, .forward = forward};
+    // The shell's frame: the model's cab toward its +z, so the turned car's
+    // faces back.
+    const PropFrame shell = car.Attach(Socket{.facesBack = turned}, unit);
+    for (const TrainPiece piece : {TrainPiece::Body, TrainPiece::Mask, TrainPiece::Underframe,
+                                   TrainPiece::Interior, TrainPiece::Poles, TrainPiece::Lights,
+                                   TrainPiece::Glass}) {
+        draws.push_back({.piece = piece, .transform = TransformOf(shell, unit)});
+    }
+    if (lamps != CarLamps::None) {
+        draws.push_back({.piece = lamps == CarLamps::Head ? TrainPiece::Headlights : TrainPiece::TailLights,
+                         .transform = TransformOf(shell, unit)});
+    }
+    // Two leaves to a door, each sliding away from the door's middle.
+    for (const float side : {-1.0F, 1.0F}) {  // -1 the left, +1 the right
+        const float slide = side < 0.0F ? slideLeft : slideRight;
+        for (const float door : {-1.0F, 1.0F}) {
+            const float middle = door * static_cast<float>(sim::kDoorAlongMm) * 0.001F;
+            for (const float leaf : {-1.0F, 1.0F}) {
+                const float along = middle + (leaf * ((kDoorLeafMeters * 0.5F) + slide));
+                const PropFrame frame = car.Attach(
+                    Socket{.offset = {-side * kDoorPlaneMeters, kFloorMeters, along}}, unit);
+                draws.push_back({.piece = TrainPiece::Door, .transform = TransformOf(frame, unit)});
+                draws.push_back({.piece = TrainPiece::DoorGlass, .transform = TransformOf(frame, unit)});
+            }
+        }
+    }
+    // A seat at each seated place, its back to the nearer wall: the seat's
+    // front is its +x, the car's left, so a seat on the left wall is turned.
+    for (std::uint32_t place = 0; place < seats; ++place) {
+        const sim::PlacePoint point = sim::PlaceOf(place, seats, standing);
+        const float across = static_cast<float>(point.acrossMm) * 0.001F;
+        const float along = static_cast<float>(point.alongMm) * 0.001F;
+        const PropFrame frame = car.Attach(
+            Socket{.offset = {-across, kFloorMeters, along}, .facesBack = across < 0.0F}, unit);
+        draws.push_back({.piece = TrainPiece::Seat, .transform = TransformOf(frame, unit)});
+    }
+    return draws;
+}
+
+}  // namespace mechapunk

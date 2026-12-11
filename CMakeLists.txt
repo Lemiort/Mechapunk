@@ -40,7 +40,8 @@ add_library(mechapunk_layout STATIC
     app/LabInteriorWorkRooms.cpp
     app/OrganizationLists.cpp
     app/ProjectLists.cpp
-    app/Props.cpp)
+    app/Props.cpp
+    app/TrainLook.cpp)
 target_include_directories(mechapunk_layout PUBLIC app)
 target_link_libraries(mechapunk_layout PUBLIC nee::nee mechapunk::sim)
 
@@ -57,6 +58,7 @@ add_executable(mechapunk
     app/CitySky.cpp
     app/CityMassing.cpp
     app/CityMetro.cpp
+    app/CityTrains.cpp
     app/CityRoutes.cpp
     app/CityTracks.cpp
     app/CityDepots.cpp

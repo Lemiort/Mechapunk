@@ -1,0 +1,85 @@
+#pragma once
+
+// The metro car as drawn (task T, step T3): the meshes of the car's models
+// (assets/forma/metro_*.forma, exported to assets/models/metro by task T1),
+// what each is painted, and where each stands on a posed car - the shell and
+// its parts on the car's frame, the door leaves sliding in the openings, a
+// seat at each seated place and the lamps at the cab. Geometry only, so the
+// tests read it without a renderer; the city view loads the meshes and
+// submits the draws (CityTrains.cpp).
+//
+// One model makes both cars: its cab is at the model's +z, and the car behind
+// in a train (`TrainPose::cars` front, kCarOffsets) is drawn turned half
+// round, so each end of the train is a cab.
+
+#include <array>
+#include <cstddef>
+#include <cstdint>
+#include <vector>
+
+#include <glm/ext/vector_float3.hpp>
+
+#include "Transform.hpp"
+
+namespace mechapunk {
+
+enum class TrainPiece : std::uint8_t {
+    Body,
+    Mask,
+    Underframe,
+    Interior,
+    Poles,
+    Lights,
+    Glass,
+    Door,
+    DoorGlass,
+    Seat,
+    Headlights,
+    TailLights,
+    Count
+};
+inline constexpr std::size_t kTrainPieces = static_cast<std::size_t>(TrainPiece::Count);
+
+// The model a piece is drawn with: "metro_body" for
+// assets/models/metro/metro_body.obj.
+[[nodiscard]] const char* TrainPieceName(TrainPiece piece);
+
+// What a piece is painted: a colour, a glow (black for none) and whether it
+// is glass, drawn see-through.
+struct TrainPieceLook {
+    glm::vec3 color{0.0F};
+    glm::vec3 glow{0.0F};
+    bool glass{false};
+};
+[[nodiscard]] TrainPieceLook TrainPieceLookOf(TrainPiece piece);
+
+// Door leaves: two to a door, 0.65 m each, standing in the shell's opening
+// 1.405 m out from the car's middle line; each slides 0.65 m along the car to
+// open (`sim::TrainState::doors` times this). The lamps sit at the cab's end.
+inline constexpr float kDoorLeafMeters = 0.65F;
+inline constexpr float kDoorSlideMeters = 0.65F;
+inline constexpr float kDoorPlaneMeters = 1.405F;
+inline constexpr float kCarEndMeters = 6.5F;
+
+// Which lamps a car's cab shows: the head lamps at the train's driving end,
+// the tail lamps at the other, none in the depot.
+enum class CarLamps : std::uint8_t { None, Head, Tail };
+
+// One mesh to draw, in world units.
+struct TrainDraw {
+    TrainPiece piece{TrainPiece::Body};
+    Transform transform;
+};
+
+// A posed car's draws: `position` its middle on the rail, `forward` the way
+// the train faces (unit; its y is the climb), `turned` for the car whose cab
+// faces back. `slideLeft` and `slideRight` are how far the leaves of the
+// doors on each side (left and right of `forward`) have slid open, in
+// meters; `seats` and `standing` the places as `sim::PlaceOf` reads them,
+// a seat drawn at each seated one; `unit` world units to the meter.
+[[nodiscard]] std::vector<TrainDraw> CarDraws(glm::vec3 position, glm::vec3 forward, bool turned,
+                                              float slideLeft, float slideRight, CarLamps lamps,
+                                              std::uint32_t seats, std::uint32_t standing,
+                                              float unit);
+
+}  // namespace mechapunk
