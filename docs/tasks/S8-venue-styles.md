@@ -95,7 +95,7 @@ numbers down as the baseline later steps reproduce); the 40-day run at 10000
 robots before and after, because blockMeters rescales the whole city and
 shifts every walk distance.
 
-### - [ ] S8b. The six workplace venue styles
+### - [x] S8b. The six workplace venue styles
 **Depends on:** S8a. **Save change:** yes, v77 (oldest 77).
 **Open:** `sim/include/mechapunk/sim/City.hpp` (`BuildingStyle` :46,
 `RoomKind` :61), `sim/src/CityStyle.cpp` (`kWorkplaceMassing` :38-46,

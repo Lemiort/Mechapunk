@@ -5,47 +5,15 @@
 
 #include <array>
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
 
+#include "CityWorkplaceTypes.hpp"
 #include "mechapunk/sim/City.hpp"
 
 namespace mechapunk::sim::city_build {
-
-struct WorkplaceType {
-    std::string_view name;
-    std::string_view workspace;
-    Shift shift;
-};
-
-// Shift times in minutes of the day; wages in credits per shift.
-inline constexpr std::array kWorkplaceTypes{
-    WorkplaceType{.name = "Foundry",
-                  .workspace = "Smelting Bay",
-                  .shift = {.startMinute = 6 * 60, .lengthMinutes = 600,
-                            .wage = 130, .handsNeeded = 2}},
-    WorkplaceType{.name = "Assembly Line",
-                  .workspace = "Assembly Cell",
-                  .shift = {.startMinute = 7 * 60, .lengthMinutes = 480,
-                            .wage = 100, .handsNeeded = 2}},
-    WorkplaceType{.name = "Repair Shop",
-                  .workspace = "Service Bay",
-                  .shift = {.startMinute = 8 * 60, .lengthMinutes = 600,
-                            .wage = 110, .handsNeeded = 2}},
-    WorkplaceType{.name = "Corp Tower",
-                  .workspace = "Office Floor",
-                  .shift = {.startMinute = 9 * 60, .lengthMinutes = 540,
-                            .wage = 150, .handsNeeded = 1}},
-    WorkplaceType{.name = "Noodle Bar",
-                  .workspace = "Kitchen",
-                  .shift = {.startMinute = 14 * 60, .lengthMinutes = 480,
-                            .wage = 90, .handsNeeded = 2}},
-    WorkplaceType{.name = "Data Farm",
-                  .workspace = "Server Hall",
-                  .shift = {.startMinute = 22 * 60, .lengthMinutes = 480,
-                            .wage = 120, .handsNeeded = 1}},
-};
 
 // An intersection in the given columns with a free corner, if one can be
 // found in a few tries; its corner is then taken.

@@ -48,7 +48,10 @@ TEST(City, StyleIsSettledAndSpreads) {
             // The seed dormitory carries `BuildingStyle::Dorm`, which
             // `StyleOf` never gives (task S5a); S6's rooms make the switch
             // complete, so every other building still equals `StyleOf`.
-            if (building.style != sim::BuildingStyle::Dorm) {
+            // A venue workplace carries its type's style (task S8b).
+            const bool venue = building.style >= sim::BuildingStyle::Mall &&
+                               building.style < sim::BuildingStyle::Dorm;
+            if (building.style != sim::BuildingStyle::Dorm && !venue) {
                 EXPECT_EQ(building.style,
                           sim::StyleOf(building.kind, building.id,
                                        building.floors))

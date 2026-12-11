@@ -92,10 +92,14 @@ std::expected<void, std::string> ValidateWorldState(const WorldState& state) {
         // (task S4a): `LotFor` picks it so, and a save that breaks that
         // is broken.
         const StyleRules& rules = RulesOf(PlanStyleOf(building));
+        // A style whose least is past the corner (a mall, a hospital) stands
+        // at its least, so its bound is that least (task S8b).
+        const auto widest = std::max(kLotCornerMeters, static_cast<std::uint32_t>(rules.minWidth));
+        const auto deepest = std::max(kLotCornerMeters, static_cast<std::uint32_t>(rules.minDepth));
         if (building.lotWidth < static_cast<std::uint32_t>(rules.minWidth) ||
-            building.lotWidth > kLotCornerMeters ||
+            building.lotWidth > widest ||
             building.lotDepth < static_cast<std::uint32_t>(rules.minDepth) ||
-            building.lotDepth > kLotCornerMeters) {
+            building.lotDepth > deepest) {
             return fail(std::format(
                 "Building '{}' has a lot of {} x {} m, under its style's "
                 "{} x {} m least or over the corner's {} m",

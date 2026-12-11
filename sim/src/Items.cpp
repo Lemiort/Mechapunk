@@ -13,7 +13,7 @@
 #include <string>
 #include <utility>
 
-#include "CityInternal.hpp"
+#include "CityWorkplaceTypes.hpp"
 #include "mechapunk/sim/Random.hpp"
 #include "mechapunk/sim/World.hpp"
 

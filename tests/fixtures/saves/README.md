@@ -7,9 +7,9 @@ current version is kept.
 
 | File            | Version | How it was made                                                           |
 | --------------- | ------- | ------------------------------------------------------------------------- |
-| `v76-city.json` | 76      | `mechapunk-sim --seed 33 --robots 100 --minutes 28440 --save v76-city.json` (game 0.76.0) |
+| `v77-city.json` | 77      | `mechapunk-sim --seed 33 --robots 100 --minutes 28440 --save v77-city.json` (game 0.77.0) |
 
-`v76-city.json` stops on the third Saturday (Day 20, 18:00) in a town of 100
+`v77-city.json` stops on the third Saturday (Day 20, 18:00) in a town of 100
 robots, with every system of the game running: City Hall collecting taxes,
 venues with prices and rents moved, apartment classes, police and metro
 staff, gangs, a chronicle that names accounts, the city's free plots and
@@ -133,3 +133,10 @@ nesting, meaning of a value) changes the format:
 3. Write a new fixture for the new version with `mechapunk-sim` and add it to
    the table above; point `CurrentVersionFixtureLoadsAndRoundTrips` at it.
    Delete the fixture of a version that is no longer supported.
+
+From version 77 a workplace may stand in a venue style (task S8b): a mall, a
+mini-market, a precinct, a hospital, a warehouse or a factory saves its
+`style` as `"mall"`, `"miniMarket"`, `"policeStation"`, `"hospital"`, `"warehouse"`
+or `"factory"`, at the floors and lot the lab's rules give that style (a lot
+may be bigger than the corner's 32 m: the style's least). `StyleOf` never
+picks them; the workplace's type does.

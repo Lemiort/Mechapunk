@@ -240,6 +240,12 @@ TEST(CityWorkplaces, AWorkplacesHeightIsTheLeastThatCovers) {
         if (sim::IsDepot(building)) {
             continue;
         }
+        // A venue workplace carries its type's style and stands between its
+        // style's floors (task S8b): its own tests are CityVenueStyleTests.
+        if (building.style >= sim::BuildingStyle::Mall &&
+            building.style < sim::BuildingStyle::Dorm) {
+            continue;
+        }
         ++workplaces;
         const double centrality = Centrality(building.entrance.value, gridSize) *
                                   Urbanity(kResidents);

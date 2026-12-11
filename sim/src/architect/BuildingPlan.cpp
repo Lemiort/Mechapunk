@@ -24,6 +24,12 @@ LabStyle RulesStyleOf(sim::BuildingKind kind, sim::BuildingStyle style) noexcept
         switch (style) {
             case Shed: return LabStyle::Shed;
             case Skyscraper: return LabStyle::Skyscraper;
+            case Mall: return LabStyle::Mall;
+            case MiniMarket: return LabStyle::MiniMarket;
+            case PoliceStation: return LabStyle::PoliceStation;
+            case Hospital: return LabStyle::Hospital;
+            case Warehouse: return LabStyle::Warehouse;
+            case Factory: return LabStyle::Factory;
             default: return LabStyle::OfficeTower;
         }
     }
@@ -36,9 +42,31 @@ LabStyle RulesStyleOf(sim::BuildingKind kind, sim::BuildingStyle style) noexcept
         case PointTower: return LabStyle::PointTower;
         case Skyscraper: return LabStyle::Skyscraper;
         case TwinTowers: return LabStyle::TwinTowers;
-        case Shed: return LabStyle::Slab;  // A habitat is never a shed.
+        // A habitat is never a shed or a venue.
+        case Shed:
+        case Mall:
+        case MiniMarket:
+        case PoliceStation:
+        case Hospital:
+        case Warehouse:
+        case Factory: return LabStyle::Slab;
     }
     return LabStyle::Slab;
+}
+
+// The eight venue styles of the lab (task S8b).
+bool IsVenueStyle(LabStyle style) noexcept {
+    switch (style) {
+        case LabStyle::Mall:
+        case LabStyle::MiniMarket:
+        case LabStyle::Cinema:
+        case LabStyle::Theater:
+        case LabStyle::PoliceStation:
+        case LabStyle::Hospital:
+        case LabStyle::Warehouse:
+        case LabStyle::Factory: return true;
+        default: return false;
+    }
 }
 
 // A hash of the building's id, written out rather than taken from
@@ -57,11 +85,7 @@ std::uint64_t LotHash(sim::EntityId id) noexcept {
 LabStyle PlanStyleOf(const sim::Building& building) {
     if (building.kind == sim::BuildingKind::Workplace) {
         using enum sim::BuildingStyle;
-        switch (building.style) {
-            case Shed: return LabStyle::Shed;
-            case Skyscraper: return LabStyle::Skyscraper;
-            default: return LabStyle::OfficeTower;
-        }
+        return RulesStyleOf(building.kind, building.style);
     }
     // A dormitory wears the dorm style (task S5a); the rooms are never read.
     if (building.style == sim::BuildingStyle::Dorm) {
@@ -95,15 +119,20 @@ Lot LotFor(sim::BuildingKind kind, sim::BuildingStyle style,
     // One axis of the lot: the style's least, plus the share of the room
     // left up to the corner's most. A style whose least is already past
     // the corner (the game's styles never are) keeps its least.
-    const auto side = [share](int least) {
-        const int most = std::max(least, static_cast<int>(kLotCornerMeters));
+    // The venue styles (task S8b) also keep to their own most: a mini-market
+    // never grows past its 18 x 14 m, a police station is one fixed lot. The
+    // home and office styles keep the corner's most as ever.
+    const bool venue = IsVenueStyle(RulesStyleOf(kind, style));
+    const auto side = [share, venue](int least, int ownMost) {
+        const int corner = static_cast<int>(kLotCornerMeters);
+        const int most = std::max(least, venue ? std::min(ownMost, corner) : corner);
         const int pick = static_cast<int>(
             std::lround(static_cast<double>(least) +
                         share * static_cast<double>(most - least)));
         return std::clamp(pick, least, most);
     };
-    return {.width = static_cast<std::uint32_t>(side(rules.minWidth)),
-            .depth = static_cast<std::uint32_t>(side(rules.minDepth))};
+    return {.width = static_cast<std::uint32_t>(side(rules.minWidth, rules.maxWidth)),
+            .depth = static_cast<std::uint32_t>(side(rules.minDepth, rules.maxDepth))};
 }
 
 }  // namespace mechapunk

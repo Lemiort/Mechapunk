@@ -152,6 +152,12 @@ LabStyle RulesStyleOf(sim::BuildingKind kind, sim::BuildingStyle style) {
         switch (style) {
             case Shed: return LabStyle::Shed;
             case Skyscraper: return LabStyle::Skyscraper;
+            case Mall: return LabStyle::Mall;
+            case MiniMarket: return LabStyle::MiniMarket;
+            case PoliceStation: return LabStyle::PoliceStation;
+            case Hospital: return LabStyle::Hospital;
+            case Warehouse: return LabStyle::Warehouse;
+            case Factory: return LabStyle::Factory;
             default: return LabStyle::OfficeTower;
         }
     }
@@ -164,7 +170,13 @@ LabStyle RulesStyleOf(sim::BuildingKind kind, sim::BuildingStyle style) {
         case PointTower: return LabStyle::PointTower;
         case Skyscraper: return LabStyle::Skyscraper;
         case TwinTowers: return LabStyle::TwinTowers;
-        case Shed: return LabStyle::Slab;
+        case Shed:
+        case Mall:
+        case MiniMarket:
+        case PoliceStation:
+        case Hospital:
+        case Warehouse:
+        case Factory: return LabStyle::Slab;
     }
     return LabStyle::Slab;
 }

@@ -56,7 +56,7 @@ constexpr std::array kStoreOrder{
 // plan gives it, rather than climbing forever.
 std::uint32_t FloorsFor(BuildingKind kind, EntityId id, std::uint32_t jobs,
                         BuildingStyle& style, Lot& lot, double centrality,
-                        std::uint32_t deskArea) {
+                        std::uint32_t deskArea, const VenueLook* venue = nullptr) {
     // The tallest height any massing allows (CityStyle.cpp's ranges): past
     // it `StyleOf` falls back to a slab block.
     constexpr std::uint32_t kTallestMassing = 1000;
@@ -64,8 +64,18 @@ std::uint32_t FloorsFor(BuildingKind kind, EntityId id, std::uint32_t jobs,
     std::uint32_t fullest = 1;
     BuildingStyle fullestStyle = BuildingStyle::Slab;
     Lot fullestLot{};
-    for (std::uint32_t floors = 1; floors <= kTallestMassing; ++floors) {
-        const BuildingStyle at = StyleOf(kind, id, floors);
+    // A venue stands in its own style at the floors the lab's rules give it.
+    const std::uint32_t lowest = venue ? venue->minFloors : 1;
+    const std::uint32_t highest = venue ? venue->maxFloors : kTallestMassing;
+    if (venue) {
+        // Should no height hold a place (a corner shop's plan may cut none),
+        // the venue stands at its least in its own style all the same.
+        fullest = lowest;
+        fullestStyle = venue->style;
+        fullestLot = LotFor(kind, venue->style, lowest, id, centrality);
+    }
+    for (std::uint32_t floors = lowest; floors <= highest; ++floors) {
+        const BuildingStyle at = venue ? venue->style : StyleOf(kind, id, floors);
         const Lot there = LotFor(kind, at, floors, id, centrality);
         const auto probe = Building{.id = EntityId{id.value},
                                     .name = "Workplace",
@@ -271,7 +281,8 @@ Building MakeWorkplace(const CityParams& params, Pcg32& random,
     Lot lot{};
     building.floors = FloorsFor(building.kind, building.id, jobs,
                                 building.style, lot, centrality,
-                                static_cast<std::uint32_t>(params.city.deskAreaSquareMeters));
+                                static_cast<std::uint32_t>(params.city.deskAreaSquareMeters),
+                                type.venue ? &*type.venue : nullptr);
     building.lotWidth = lot.width;
     building.lotDepth = lot.depth;
     PlaceWorkspaces(building, type.workspace, ids,

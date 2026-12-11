@@ -49,7 +49,10 @@ struct glz::meta<mechapunk::sim::BuildingStyle> {
         enumerate("slab", Slab, "setback", Setback, "terraced", Terraced,
                   "gallery", Gallery,
                   "pointTower", PointTower, "skyscraper", Skyscraper,
-                  "twinTowers", TwinTowers, "shed", Shed, "dorm", Dorm);
+                  "twinTowers", TwinTowers, "shed", Shed, "mall", Mall,
+                  "miniMarket", MiniMarket, "policeStation", PoliceStation,
+                  "hospital", Hospital, "warehouse", Warehouse, "factory", Factory,
+                  "dorm", Dorm);
 };
 template <>
 struct glz::meta<mechapunk::sim::RoomKind> {

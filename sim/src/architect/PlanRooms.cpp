@@ -78,6 +78,14 @@ FloorPlate Shape(sim::BuildingKind kind, sim::BuildingStyle style,
         case sim::BuildingStyle::Slab:
         case sim::BuildingStyle::Shed:
         case sim::BuildingStyle::Dorm:
+        // The venue styles (task S8b) stand as plain boxes: the same plate on
+        // every floor.
+        case sim::BuildingStyle::Mall:
+        case sim::BuildingStyle::MiniMarket:
+        case sim::BuildingStyle::PoliceStation:
+        case sim::BuildingStyle::Hospital:
+        case sim::BuildingStyle::Warehouse:
+        case sim::BuildingStyle::Factory:
             return whole;
         case sim::BuildingStyle::Setback: {
             const std::uint32_t top = std::max(1U, floors / 3);
@@ -375,6 +383,11 @@ std::vector<std::size_t> WorkspaceRoomsOfFloor(const sim::Building& building,
     // and the height search sums these zones' capacities, so the reads
     // agree on what a floor holds.
     std::vector<std::size_t> zones = WorkspaceZonesOfFloor(plan);
+    // A venue's mass may stand past the building's floors (a factory's roof
+    // hall): a room there would stand on no floor of the building (task S8b).
+    if (plan.floor >= building.floors) {
+        return {};
+    }
     const std::uint32_t frames = WorkspacesOnFloor(building, plan.floor);
     if (zones.size() > frames) {
         zones.resize(frames);

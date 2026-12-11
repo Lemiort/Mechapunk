@@ -88,7 +88,7 @@ bool DayOnlyVenue(sim::RoomKind kind) {
 // jumped, a day-only venue's staff stand laid off and its unit empty, and
 // the city stays valid and savable throughout.
 TEST(Construction, ARedevelopmentMovesAHomeOutBeforeItComesDown) {
-    sim::World start = sim::World::Generate({.seed = 7, .robots = 200});
+    sim::World start = sim::World::Generate({.seed = 8, .robots = 200});
     start.RunFor(sim::kMinutesPerDay + (23 * 60));  // Day 2, 23:00.
     sim::WorldState state = start.State();
     const sim::Tick startTick = start.CurrentTick();

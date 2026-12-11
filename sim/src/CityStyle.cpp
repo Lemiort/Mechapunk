@@ -74,6 +74,12 @@ std::string_view StyleName(BuildingStyle style) noexcept {
         case BuildingStyle::Skyscraper: return "skyscraper";
         case BuildingStyle::TwinTowers: return "pair of twin towers";
         case BuildingStyle::Shed: return "sawtooth shed";
+        case BuildingStyle::Mall: return "mall";
+        case BuildingStyle::MiniMarket: return "mini-market";
+        case BuildingStyle::PoliceStation: return "police station";
+        case BuildingStyle::Hospital: return "hospital";
+        case BuildingStyle::Warehouse: return "warehouse";
+        case BuildingStyle::Factory: return "factory";
         case BuildingStyle::Dorm: return "dormitory";
     }
     return "block";
