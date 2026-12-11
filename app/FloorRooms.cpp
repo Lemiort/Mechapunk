@@ -33,7 +33,7 @@ namespace {
 // The pose and the height above the floor a spot takes on a piece, and
 // whether the room's staff stand behind it. The heights are the bed and seat
 // tops the poses are drawn at, as the plate layouts calibrated them
-// (InteriorHomes.cpp's bed at 0.67, InteriorStores.cpp's stool at 0.31);
+// (the bed at 0.67, the stool at 0.31);
 // `ModelSizeOf`'s lift is 0 for every piece below, so the piece's own y adds
 // nothing to them.
 struct SpotForm {

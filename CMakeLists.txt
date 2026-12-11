@@ -25,11 +25,6 @@ add_library(mechapunk_layout STATIC
     app/ChronicleLists.cpp
     app/GangLists.cpp
     app/LineLists.cpp
-    app/Interior.cpp
-    app/InteriorHomes.cpp
-    app/InteriorStores.cpp
-    app/InteriorWorkplaces.cpp
-    app/InteriorShell.cpp
     app/BuildingKit.cpp
     app/InteriorCut.cpp
     app/FloorRooms.cpp
@@ -43,8 +38,6 @@ add_library(mechapunk_layout STATIC
     app/LabInteriorRooms.cpp
     app/LabInteriorShops.cpp
     app/LabInteriorWorkRooms.cpp
-    app/Massing.cpp
-    app/Plates.cpp
     app/OrganizationLists.cpp
     app/ProjectLists.cpp
     app/Props.cpp)

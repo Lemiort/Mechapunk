@@ -3,8 +3,8 @@
 // - the homes half unchanged from S5b, the workspaces half restated off the
 // plan's open zones - that a workspace's places follow its zone's area over
 // the desk area with the clamp's ends, and that a workplace stands at the
-// least height whose plan holds the jobs generation asked. The plates moved
-// to `PlatesTests` with the app's copy; the styles in CityStyleTests.cpp.
+// least height whose plan holds the jobs generation asked. The styles are
+// in CityStyleTests.cpp.
 
 #include <gtest/gtest.h>
 

@@ -20,7 +20,7 @@ namespace {
 constexpr float kLanding = 1.2F;
 constexpr float kShaft = 2.2F;
 // A unit's door: its width as `LayOut` cuts it (LabInteriorWalls.cpp), and
-// how far into the unit its point stands (FurnitureSpots.cpp's kDoorInside).
+// how far into the unit its point stands (FloorRooms.cpp's kDoorInside).
 constexpr float kDoorWidth = 0.9F;
 constexpr float kDoorInside = 0.6F;
 // A step of a way: no leg is left this long or longer unsplit.
@@ -147,9 +147,8 @@ std::vector<NavPoint> StairPoints(const Stair& stair, std::uint32_t from, std::u
     const std::uint32_t top = std::max(from, to);
     const std::uint32_t bottom = std::min(from, to);
     // Down: onto the stair at each floor, down its flights to the half
-    // landing east and back to the floor below - the old `Flights` order
-    // (Interior.cpp), its landing, each flight and the half landing in the
-    // same sequence, the half landing's points kept at the bottom floor
+    // landing east and back to the floor below: its landing, each flight
+    // and the half landing in sequence, the half landing's points kept at the bottom floor
     // because the way down crosses it. Up is the same points the other way.
     add(foot, zBand2, top);
     for (std::uint32_t level = top; level-- > bottom;) {

@@ -3,8 +3,7 @@
 // The ways through a building's plan (task S6, step S6d): the points of a
 // floor's stair and of its lift doors, and the way out of a unit, as pure
 // geometry over the lab plan the cutaway draws - lot-centred metres with
-// y = 0 on the floor, the way `Interior.cpp`'s old ways gave them for the
-// plate layout.
+// y = 0 on the floor.
 
 #include <cstdint>
 #include <optional>
@@ -18,7 +17,7 @@ namespace mechapunk {
 // The stair points between two floors, down from the first to the second or
 // up from it, over the plan's stair (`StairOf`): onto the stair at each
 // floor, down each flight to the half landing east of the run and back to
-// the floor below - the order the old `Flights` takes them (Interior.cpp).
+// the floor below.
 // Nothing when the floors are the same or the stair has no flight.
 [[nodiscard]] std::vector<NavPoint> StairPoints(const Stair& stair, std::uint32_t from,
                                                 std::uint32_t to);

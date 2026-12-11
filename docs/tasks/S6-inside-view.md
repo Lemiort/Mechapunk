@@ -343,7 +343,7 @@ exactly (view-side only — the sim binary does not link app; run as
 proof).
 **Check:** build, ctest; the user looks at the open building's cutaway.
 
-### - [ ] S6f. The old floor plans go (floor-plans, view-massing)
+### - [x] S6f. The old floor plans go (floor-plans, view-massing)
 **Depends on:** S6e. **Save change:** no — if the re-sourcing forces one,
 STOP; that is a different step.
 **Open:** K1's mapping below (line refs as of `1528eee`, verify by
@@ -393,8 +393,8 @@ source); where `SignHeightMeters` is rebuilt from kit data; whether
 and where coverage classes (a)/(b)/(d)/(e) land (kit-based equivalents
 or an explicit retirement with evidence). The manager may cut this step
 into parts, as S6d was cut — each part one commit.
-**Design (2026-12-11, accepted by the main developer; the step is cut into
-parts f1-f3, one commit each):**
+**Design (2026-12-11, accepted by the main developer; done in two commits,
+see Outcome):**
 - D1 rooms, spots, tiles: the view reads the units directly. `RoomsOfFloor`
   (app/FloorRooms.*, the old FurnitureSpots.* renamed) builds a floor's
   `RoomPlan`s from the re-plan alone: per sim room its unit's rect for the
@@ -402,7 +402,7 @@ parts f1-f3, one commit each):**
   source), the free floor for the rest. `FloorPlan` and `PlanFloor` go;
   `RoomPlan` carries the unit it stands in. The car count is
   `sim::CarsOf(building.floors)` - what `PlanFloor` set it from.
-- D2 the unit of every room, no save change: `RoomUnitsOf` (InteriorCut.*)
+- D2 the unit of every room, no save change: `RoomUnitsOf` (FloorRooms.*)
   replaces `HasPlanUnit`. A room's saved `unit` is kept when its space
   fits the room (a home unit for an apartment, a shop or an open zone for
   any other room) and no earlier room of the floor holds it; every other
@@ -438,9 +438,9 @@ parts f1-f3, one commit each):**
   PlanWaysTests' (StairPoints). MassingTests' sign test moves onto D4;
   its massing/facade/roof tests and PlatesTests retire with their subject
   (the kit's are BuildingKitTests').
-- Parts: f1 adds D1-D5's functions with their tests beside the old ones;
-  f2 re-sources G1-G8 and T1-T5 onto them; f3 deletes the old files,
-  tests and includes and updates the docs.
+- Parts: part 1 (f1+f2 merged) adds D1-D5's functions and re-sources
+  G1-G8 and T1-T5 onto them; part 2 deletes the old files, tests and
+  includes and updates the docs.
 
 **Do (once the design is accepted):** re-source G1-G8 and T1-T5 per the
 design, keeping every assertion class alive (no silent loss); THEN
@@ -465,3 +465,36 @@ arithmetic); `python scripts/context_budget.py` exits 0; the quick run
 reproduces the record exactly (the sim binary does not link app — proof
 `sim/` is untouched); the coverage mapping recorded.
 **Check:** build, ctest; the user looks at the cutaway.
+
+**Outcome (2026-12-11, commits 3f30e2e and part 2):**
+- Coverage as recorded: G1-G3 `RoomsOn`/`ReplanOf`/`OpenInteriorOf`
+  (CityInteriors.cpp), the cars from `sim::CarsOf`, the tiles from
+  `RoomPlan::minimum/maximum`; G4/G5 `WaysOf` calls `WayOutOf`
+  (FloorRooms.*), which the tests call too (WaySources.hpp's `WayOf`); G6
+  `LiftDoors`/`LiftCars` shifted by the read's lot half-extents, the core's
+  hall (`CorePoint`) where the floor has no shaft; G7 `SignHeightMeters`
+  over `PlanParamsOf`; G8 `OnFloor` over the drawn massing. T1 LayoutTests
+  (ways and venues over the plan's pieces, the plate-box clauses gone;
+  `ShaftsFollowTheCarsOfTheBuilding` over `LiftDoors`/`LiftCars`/
+  `CorePoint`; `Flights`' test restated as
+  `WaysFromTheCoreShareTheStairsOfAWayOut` over `StairPoints`), T2
+  FloorRoomsTests (plus (a)/(b) as `EveryStyleIsLaidOutOnTheDrawnFloorAndWalkable`,
+  D2 as `RoomsKeepTheirUnitsAndShareNone`, the sign as
+  `TheSignHangsOnAWholeStreetFace`), T3-T5 on `RoomsOfFloor`/`WayOutOf`,
+  InteriorCutTests on `RoomUnitsOf`. `Filled` moved to WaySources.hpp.
+- Found by the new sweep and fixed: a workplace's rooms now walk their
+  zones, so a way across an open floor ran through the rooms cut out of it
+  (meeting rooms, the core's neighbours). `StopsInsideUnit` became
+  `StopsRound` (app/PlanDetours.*, split off PlanWays.cpp for the budget):
+  an open zone's spot rounds the walls standing in the zone to its middle,
+  and the walk to the core keeps the old north-then-along L where it is
+  clear, else rounds every other closed room and the core. A synthetic
+  workplace whose core fits nowhere (`PlaceCore`) has no stair: its ways
+  drop a floor at once, which the sweep allows only there.
+- Known soft spot (visual only): a room without a valid saved unit gets the
+  next free one in room order; after kind changes this can put a robot in
+  the next unit. Look at the workplaces' ground floors.
+- Tests: 415 - 2 (LayoutStyleTests) - 6 (MassingTests) - 3 (PlatesTests)
+  + 3 (FloorRooms) = 407, all green; context_budget.py exits 0; the quick
+  run reproduces the record (money 984721); no save change. The user has
+  not yet looked at the cutaway.

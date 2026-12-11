@@ -97,7 +97,7 @@ TEST(City, EveryStyleHasItsOwnName) {
 
 // Tall buildings get towers, low workshops sheds (task R's height rules,
 // moved here from `BuildingFormTests` with S5c; the skyscraper's machine
-// floors went to `PlatesTests` with the plates).
+// floors went to `PlatesTests` with the plates, retired with them in S6f).
 TEST(City, StylesFollowTheHeight) {
     std::map<sim::BuildingStyle, int> tall;
     for (std::uint64_t id = 1; id < 200; ++id) {

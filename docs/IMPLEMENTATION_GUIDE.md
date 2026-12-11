@@ -125,8 +125,9 @@ python scripts/context_budget.py                                                
   private windows. Interface work is checked by unit tests of the data it
   shows, by building, and by the user in the game.
 - Floor plans can be checked without the game: a throwaway GoogleTest that
-  calls `mechapunk::PlanFloor(building, floor)` and dumps boxes, props and
-  spots as JSON, drawn with Python and Pillow (`python -I`). Remove the
+  calls `mechapunk::ReplanInterior(building, {})` and
+  `mechapunk::RoomsOfFloor(building, replan, floor)` and dumps the read's
+  pieces and the rooms' spots as JSON, drawn with Python and Pillow (`python -I`). Remove the
   throwaway test afterwards.
 
 ## 3. Rules that must never break

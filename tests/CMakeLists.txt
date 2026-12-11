@@ -78,9 +78,7 @@ add_executable(
     PlanWaysTests.cpp
     LabInteriorTests.cpp
     LabWorkInteriorTests.cpp
-    MassingTests.cpp
     OrganizationListsTests.cpp
-    PlatesTests.cpp
     ProjectListsTests.cpp
     RouteWalksTests.cpp
     SocketsTests.cpp

@@ -61,19 +61,18 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | runner | 15k | `World.hpp`, `main.cpp` |
 | view-core | 22k | `CityView.hpp`, `CityViewInternal.hpp`, `CityView.cpp`, `CityStatic.cpp` |
 | view-lights | 16k | `CityView.hpp`, `CityViewInternal.hpp`, `CityLights.cpp`, `CitySky.cpp`, `CityInteriorsLights.cpp` |
-| view-massing | 23k | `CityView.hpp`, `CityViewInternal.hpp`, `Massing.hpp`, `Plates.hpp`, `Massing.cpp`, `CityMassing.cpp`, `BuildingPlan.hpp`, `KitLook.hpp`, `MassingTests.cpp` |
-| plates | 10k | `Plates.hpp`, `Plates.cpp`, `Massing.hpp`, `MassingTests.cpp`, `PlatesTests.cpp` |
+| view-massing | 15k | `CityView.hpp`, `CityViewInternal.hpp`, `CityMassing.cpp`, `BuildingPlan.hpp`, `KitLook.hpp` |
 | site-style | 11k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `City.hpp`, `SiteStyleTests.cpp` |
 | view-robots | 22k | `CityView.hpp`, `CityViewInternal.hpp`, `CityRobots.cpp`, `CityDrivers.cpp`, `Metro.hpp` |
-| furniture-spots | 17k | `FurnitureSpots.hpp`, `FurnitureSpots.cpp`, `Interior.hpp`, `InteriorCut.hpp`, `BuildingKit.hpp`, `LabPlan.hpp`, `Props.hpp`, `City.hpp`, `FurnitureSpotsTests.cpp` |
-| plan-ways | 16k | `PlanWays.hpp`, `PlanWays.cpp`, `Interior.hpp`, `LabPlan.hpp`, `KitPlan.hpp`, `PlanWaysTests.cpp` |
+| floor-rooms | 23k | `FloorRooms.hpp`, `FloorRooms.cpp`, `Interior.hpp`, `InteriorCut.hpp`, `BuildingKit.hpp`, `LabPlan.hpp`, `Props.hpp`, `City.hpp`, `FloorRoomsTests.cpp` |
+| plan-ways | 21k | `PlanWays.hpp`, `PlanWays.cpp`, `PlanDetours.hpp`, `Interior.hpp`, `LabPlan.hpp`, `KitPlan.hpp`, `PlanWaysTests.cpp` |
+| plan-detours | 8k | `PlanDetours.hpp`, `PlanDetours.cpp`, `PlanWays.hpp`, `LabPlan.hpp` |
 | view-metro | 23k | `CityView.hpp`, `CityViewInternal.hpp`, `CityMetroInternal.hpp`, `CityMetro.cpp`, `CityDepots.cpp`, `Metro.hpp` |
 | view-routes | 16k | `CityView.hpp`, `CityViewInternal.hpp`, `CityMetroInternal.hpp`, `CityRoutes.cpp`, `Route.hpp`, `Interior.hpp` |
 | route-walks | 23k | `RouteWalks.hpp`, `CityViewInternal.hpp`, `CityMetroInternal.hpp`, `Interior.hpp`, `Route.hpp`, `RouteWalksTests.cpp`, `WaySources.hpp` |
 | view-tracks | 16k | `CityView.hpp`, `CityViewInternal.hpp`, `CityMetroInternal.hpp`, `CityTracks.cpp`, `Guideway.hpp` |
 | view-interiors | 23k | `CityView.hpp`, `CityViewInternal.hpp`, `CityInteriors.cpp`, `Interior.hpp`, `InteriorCut.hpp`, `InteriorCut.cpp`, `InteriorCutTests.cpp` |
-| floor-plans | 21k | `Interior.hpp`, `InteriorKit.hpp`, `Interior.cpp`, `InteriorHomes.cpp`, `InteriorStores.cpp`, `InteriorWorkplaces.cpp` |
-| floor-ways | 10k | `Interior.hpp`, `Interior.cpp`, `InteriorCut.hpp`, `FurnitureSpots.hpp`, `PlanWays.hpp`, `LayoutTests.cpp`, `WaySources.hpp` |
+| floor-ways | 12k | `Interior.hpp`, `InteriorCut.hpp`, `FloorRooms.hpp`, `PlanWays.hpp`, `LayoutTests.cpp`, `WaySources.hpp` |
 | building-kit | 24k | `BuildingKit.hpp`, `KitPlan.hpp`, `KitFloorplate.hpp`, `BuildingKitInternal.hpp`, `BuildingKit.cpp`, `BuildingStyles.cpp`, `BuildingKitTests.cpp` |
 | building-features | 17k | `BuildingKit.hpp`, `KitPlan.hpp`, `KitFloorplate.hpp`, `BuildingKitInternal.hpp`, `BuildingFeatures.cpp` |
 | building-ornaments | 20k | `BuildingKit.hpp`, `KitPlan.hpp`, `KitFloorplate.hpp`, `BuildingKitInternal.hpp`, `BuildingOrnaments.cpp` (meshes: `assets/forma/*.forma`) |
@@ -91,7 +90,6 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | lab-tower | 14k | `BuildingKit.hpp`, `KitPlan.hpp`, `KitFloorplate.hpp`, `LabPlan.hpp`, `LabWorkGrid.hpp`, `LabTowerHomes.hpp`, `LabInteriorTower.cpp` |
 | lab-work-rooms | 12k | `BuildingKit.hpp`, `KitPlan.hpp`, `LabPlan.hpp`, `LabFurnish.hpp`, `LabInteriorWorkRooms.cpp` (meshes: `assets/forma/*.forma`) |
 | lab-homes | 7k | `LabPlan.hpp`, `LabInteriorHomes.cpp` |
-| floor-shell | 16k | `Interior.hpp`, `InteriorKit.hpp`, `Plates.hpp`, `InteriorShell.cpp`, `Interior.cpp`, `LayoutStyleTests.cpp`, `WaySources.hpp` |
 | rendering | 15k | `GameRenderer.hpp`, `GameRenderer.cpp`, `Props.hpp`, `Props.cpp`, `FigureTests.cpp`, `Rain.hpp`, `Rain.cpp`, `OrbitCamera.hpp` |
 | ui | 16k | `main.cpp`, `SimulationHost.hpp`, `SimulationHost.cpp` |
 | startup | 1k | `Startup.hpp`, `Startup.cpp` |
@@ -192,12 +190,11 @@ anonymous namespace. `docs/MODULES.md` says which files to open for a task.
 | `CityMetroInternal.hpp` | Sizes and colors the metro's drawing shares |
 | `CityRobots.cpp` | Spots in rooms, ways out of rooms, `RobotPosition`, `FollowWalk` |
 | `CityDrivers.cpp` | Metro drivers: `PlanDriver`, `DriverPlacement`, `CabOf` |
-| `CityInteriors.cpp` | The open floor: `PlanOf`, `SubmitInterior`, props, unit signs |
+| `CityInteriors.cpp` | The open floor: `ReplanOf`, `RoomsOn`, `SubmitInterior`, props, unit signs |
 | `CityLights.cpp` | `AddLights`, `UpdateLights` |
 | `CitySky.cpp` | `TowardSun`, `SkyAt`, `SkyLightOf`: the drawn sky (NEE's atmosphere model with a moon, stars, the city's glow and rain clouds), which the sun and sky lights follow |
 | `CityViewInternal.hpp` | Constants and helpers shared by the `City*.cpp` files (colours, `Accent`, sizes) |
-| `Interior.cpp` | `PlanFloor` (which plan a floor gets, from the floor's plate), `WayOut` paths through the core at its place |
-| `InteriorKit.hpp` | Sizes, walls, windows, `Frame`, spots, lamps, `Layout` (the plate and core of the floor): the pieces of every plan |
+| `Interior.hpp` | The view's room plan types: `RoomPlan` (a room's tile, unit and spots), `Spot`, `Lamp`, `NavPoint`, the floor height |
 | `BuildingKitInternal.hpp` | The lab's builder: a style's masses cut into floors on the lot's 1 m tiles, each floor built from elemental pieces (slabs, art deco piers and dark panels, sills, lintels, recessed glass, mullions, fins, decks, parapets, bolted-on AC units and pipes) along its tiles' outline |
 | `BuildingKit.cpp` | `GenerateBuilding`: runs the builder |
 | `BuildingOrnaments.cpp` | Where the ornaments go (portal, sunburst, robot masks, chevron friezes, spire, vents), homes' framed windows (sash windows under stone lintels with bars low down; casements, steel panes, French doors, shutters) and air conditioners in windows and on walls at random, box fans, offices' panoramic glass; the meshes are modelled in Forma, `assets/forma/<name>.forma` exported to `assets/models/deco/<name>.obj`, and the lab fits each into its piece's box |
@@ -220,10 +217,6 @@ anonymous namespace. `docs/MODULES.md` says which files to open for a task.
 | `LabInteriorWalls.cpp` | Floor finishes, corridor walls with doors, party walls, the core's dog-leg stair and lift shafts |
 | `LabPanels.hpp` / `LabPanels.cpp` | The lab's parameter panels: massing, interiors (demand per home type, dorm residents per shower and kitchen), storey, facade, roof |
 | `LabLines.hpp` / `LabLines.cpp` | The lab's lines: block edges drawn over the lit frame, seen through (wireframe) or hidden behind the blocks' own depth (gizmos) |
-| `InteriorShell.cpp` | The core at its place, arm corridors, outside walls along the plate's outline with a window a bay, plant floors |
-| `InteriorHomes.cpp` | Dorm rooms, studios, flats along every side of every arm; penthouses over any plate |
-| `InteriorStores.cpp` | Ground-floor stores: venues, empty units, police stations, crew rooms |
-| `InteriorWorkplaces.cpp` | Workspaces fitted out for their trade, across an arm or along one side of its corridor |
 | `Props` | Box models of every prop and the robot figure. |
 | `Inspector` | The inspector window itself, the room page and the building page; a building going up says "Being built" with its site's link and lists its builders. |
 | `InspectorRobot.cpp` | The robot's page in the inspector: what it is doing now, its needs, wear, money, bank and landlord, its gang, its home and work with the site it is building, the people it knows and what it remembers. |
@@ -253,8 +246,7 @@ anonymous namespace. `docs/MODULES.md` says which files to open for a task.
 | New city layout, buildings, depots, stations at start | generation | `City.cpp` (`GenerateCity`), `Generation.cpp` |
 | A building's architectural style | city-styles | `CityStyle.cpp` (`StyleOf`) |
 | The shape of each floor and what it holds | city-buildings | `CityBuildings.cpp` (`FloorsFor`, `PlaceWorkspaces`) reading the plans `PlanRooms.cpp` reads |
-| A floor plate as rectangles, outside walls and window places | plates | `Plates.cpp` |
-| A building's outside: the building kit's pieces in the city | view-massing | `GameKit.cpp` (params), `KitLook.cpp` (colours, lit windows, ornaments), `CityMassing.cpp` (statics, turned to the street); `Massing.cpp` is now only the cutaway's blocks and the sign height |
+| A building's outside: the building kit's pieces in the city | view-massing | `GameKit.cpp` (params), `KitLook.cpp` (colours, lit windows, ornaments), `CityMassing.cpp` (statics, turned to the street); the sign height (`SignHeightMeters`) in `KitLook.cpp` |
 | How habitats and workplaces are made (`MakeHabitat`, `MakeWorkplace`, `kWorkplaceTypes`) | city-buildings | `CityBuildings.cpp`, `CityInternal.hpp` |
 | What a new habitat is asked to build, per class (`World::HomeDemand`) | city-buildings | `HousingDemand.cpp` |
 | The seed town (a small start for a growing city) | city-buildings | `MakeSeedDormitory`, `MakeSeedWorkshop` in `CityBuildings.cpp`; `GenerateCity` in `City.cpp` |
@@ -284,15 +276,14 @@ anonymous namespace. `docs/MODULES.md` says which files to open for a task.
 | The headless runner's report | runner | `tools/sim_runner/main.cpp` |
 | What the city looks like from outside; lights | view-core | `CityStatic.cpp`, `CityLights.cpp` |
 | Where a robot is drawn; drivers | view-robots | `CityRobots.cpp`, `CityDrivers.cpp` |
-| A room's spots on its unit's furniture (task S6c) | furniture-spots | `FurnitureSpots.cpp` |
+| A floor's rooms: their units, tiles, spots on the furniture and ways out (tasks S6c, S6f) | floor-rooms | `FloorRooms.cpp` |
 | The plan's stair points and lift doors (task S6d) | plan-ways | `PlanWays.cpp` |
+| A way's detours round a floor's walls (task S6f) | plan-detours | `PlanDetours.cpp` |
 | Metro lines, stations, depots, trains | view-metro | `CityMetro.cpp`, `CityDepots.cpp` |
 | How the track and the trains on it are drawn | view-tracks | `CityTracks.cpp` |
 | The points of a robot's route: platforms, stairs, a car's places and doors | route-walks | `RouteWalks.hpp` |
 | Drawing the open floor of a building | view-interiors | `CityInteriors.cpp`, `InteriorCut.hpp`, `InteriorCut.cpp` |
 | The open floor's lamps over its units and corridor (task S6e) | view-lights | `CityInteriorsLights.cpp` |
-| The core, corridors and outside walls of a floor plan | floor-shell | `InteriorShell.cpp` |
-| Furniture and layout of a room kind | floor-plans | `InteriorStores.cpp`, `InteriorHomes.cpp`, `InteriorWorkplaces.cpp` |
 | The way out of a room as the view draws it (task S6d) | floor-ways | `LayoutTests.cpp`, `WaySources.hpp` |
 | Prop models, rain, renderer | rendering | `Props.cpp` |
 | The inspector window, its room and building pages, and its clickable names | inspector | `Inspector.cpp`, `Links.cpp` |
@@ -320,8 +311,8 @@ then the UI.
   `World.hpp`, groups the members by the file that implements them.
 - Each area has one private header for helpers its files share:
   `sim/src/WorldInternal.hpp`, `sim/src/EconomyInternal.hpp`,
-  `app/CityViewInternal.hpp`,
-  `app/InteriorKit.hpp`. Each puts its helpers in its own namespace
+  `app/CityViewInternal.hpp`.
+  Each puts its helpers in its own namespace
   (`world_detail`, `economy_detail`, ...) so two areas can never clash. Only
   that area's files include it.
 - A helper used by one file stays in that file's anonymous namespace. Move it

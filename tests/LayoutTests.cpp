@@ -75,7 +75,7 @@ bool ExitsThroughTheDoor(const glm::vec3& a, const glm::vec3& b,
 // of its walls (LabUnit, LabPlan.hpp), so the same four lines whatever the
 // unit's `turned` flag - the smallest crossing within [0, 1] whose crossing
 // coordinate stands inside that edge's span is the exit (the bed stands
-// strictly inside - PatchFloorSpots insets 0.35 - so one edge matches in
+// strictly inside - FloorRooms.cpp insets 0.35 - so one edge matches in
 // practice; a corner exit may take either edge), and along the exit edge's
 // line, half a door width plus slack either side of the exit point (the
 // constants of ExitsThroughTheDoor), unclamped to the edge's span -
