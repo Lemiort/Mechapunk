@@ -105,7 +105,7 @@ above; the body has no vertex in the four door openings; the door leaf is
   (iso, front, side, cut from above), not committed; the game has not drawn
   them yet (T3).
 
-### - [ ] T2. Places fit the car (boarding)
+### - [x] T2. Places fit the car (boarding)
 **Depends on:** nothing. **Save change:** no (places are not saved
 geometry; bookings are rebuilt from routes).
 **Open:** `sim/src/Boarding.cpp` (lines 1-90), `sim/include/mechapunk/sim/Boarding.hpp`,
@@ -118,6 +118,15 @@ turned car right). Update the header's comment and the tests' numbers.
 **Tests:** every seat is 0.9 m or more from a door's middle and within
 ±4.6 m; 16 seats and 24 standing places still fit at least 0.4 m apart.
 **Check:** build, ctest, the quick run.
+
+**Outcome (2026-12-12):** `kDoorClearMm` 900; seats end at 4400 mm and
+standing places at 4000 mm, not 4600 (the task's number): 4600 is off the
+400 mm and 800 mm grids through the middle, so the places would have stood
+lopsided, and a seat at 4600 would reach 4825 mm, into the cab's wall at
+4800. That leaves 15 seat slots a row, so `metro.seatsPerCar` runs 0-30
+(was 0-32); 11 standing rows of three still hold the 32 the setting allows.
+`Boarding.PlacesAreInsideTheCarAndApart` checks 30 + 32. The quick run is
+unchanged (money 1028190): the places move only where riders are drawn.
 
 ### - [ ] T3. The view draws the new train (view-metro, new module metro-look)
 **Depends on:** T1, T2. **Save change:** no.

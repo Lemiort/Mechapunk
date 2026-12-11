@@ -199,7 +199,7 @@ const std::array kEntries{
     MECHAPUNK_SETTING(metro, lineSpacingMeters, 1, 100000),
     MECHAPUNK_SETTING(metro, minutesPerThousandCredits, 0, 1000000),
     MECHAPUNK_SETTING(metro, stationCost, 0, 1000000),
-    MECHAPUNK_SETTING(metro, seatsPerCar, 0, 32),
+    MECHAPUNK_SETTING(metro, seatsPerCar, 0, 30),
     MECHAPUNK_SETTING(metro, standingPerCar, 0, 32),
     MECHAPUNK_SETTING(metro, maxRunsWaited, 1, 50),
     MECHAPUNK_SETTING(metro, crowdedPerTrain, 0, 100000),

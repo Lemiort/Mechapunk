@@ -14,11 +14,17 @@ namespace mechapunk::sim {
 namespace {
 
 constexpr std::int32_t kSeatAcrossMm = 1100;
-constexpr std::int32_t kDoorClearMm = 600;
+// The car of task T (assets/forma/metro_*.forma): a seat's middle 0.9 m from
+// a door's clears the 1.3 m opening with its 0.45 m width; seats and standing
+// places keep off the cab (the last 1.7 m at one end) and the gangway at the
+// other, the same both ways so a car turned half round stays right. Both
+// ends sit on their pitch's grid through the middle, so the places are
+// symmetric: 15 seat slots a row, 11 standing rows of three.
+constexpr std::int32_t kDoorClearMm = 900;
 constexpr std::int32_t kSeatPitchMm = 400;
-constexpr std::int32_t kEndMm = 6000;
+constexpr std::int32_t kEndMm = 4400;
 constexpr std::int32_t kStandPitchMm = 800;
-constexpr std::int32_t kStandEndMm = 6400;
+constexpr std::int32_t kStandEndMm = 4000;
 constexpr std::int32_t kAisleMm = 500;
 
 std::int32_t DistanceToDoor(std::int32_t along) {

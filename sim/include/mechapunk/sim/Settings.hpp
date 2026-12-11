@@ -690,7 +690,8 @@ struct MetroSettings {
     std::int64_t minutesPerThousandCredits{2};
 
     // The places of a train car (task O, step O8): seats, then standing
-    // places, at most 64 together. A car with none takes nobody and robots
+    // places, at most 64 together; at most 30 seats, the 15 slots a row the
+    // car of task T has between its doors. A car with none takes nobody and robots
     // walk. A robot that finds a train full waits for the next of its line,
     // up to this many runs, and then walks.
     std::int64_t seatsPerCar{16};

@@ -19,12 +19,14 @@ void ExpectPlacesInsideAndApart(std::uint32_t seats, std::uint32_t standing) {
     }
     for (std::uint32_t place = 0; place < points.size(); ++place) {
         const sim::PlacePoint& point = points[place];
-        EXPECT_LE(std::abs(point.alongMm), 6500) << place;
+        // Clear of the cab and the gangway (the car's last 1.9 m both ways).
+        EXPECT_LE(std::abs(point.alongMm), 4600) << place;
         EXPECT_LE(std::abs(point.acrossMm), 1200) << place;
         EXPECT_EQ(point.seated, place < seats) << place;
         if (point.seated) {
-            // Never within 600 mm of the middle of a door.
-            EXPECT_GE(std::abs(std::abs(point.alongMm) - sim::kDoorAlongMm), 600) << place;
+            // Never within 900 mm of the middle of a door: a 0.45 m seat
+            // clears the 1.3 m opening.
+            EXPECT_GE(std::abs(std::abs(point.alongMm) - sim::kDoorAlongMm), 900) << place;
         }
         for (std::uint32_t other = place + 1; other < points.size(); ++other) {
             const double dx = point.alongMm - points[other].alongMm;
@@ -37,7 +39,8 @@ void ExpectPlacesInsideAndApart(std::uint32_t seats, std::uint32_t standing) {
 TEST(Boarding, PlacesAreInsideTheCarAndApart) {
     ExpectPlacesInsideAndApart(16, 24);
     ExpectPlacesInsideAndApart(0, 1);
-    ExpectPlacesInsideAndApart(32, 32);
+    // The most the settings allow: 30 seats (15 slots a row), 32 standing.
+    ExpectPlacesInsideAndApart(30, 32);
     ExpectPlacesInsideAndApart(1, 0);
 }
 
