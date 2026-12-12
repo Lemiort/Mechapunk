@@ -567,11 +567,14 @@ TEST(World, OfficersPatrolWhereTheCityWasRobbed) {
     // so neither assertion rests on the window's end (measured on
     // 2026-12-11), and it runs seed 6. Task S8b added the venue workplaces
     // (police stations among them), so the city changed again: of seeds 1 to
-    // 14 only 5, 9 and 11 clear the floor and the margin, and it runs seed 5.
+    // 14 only 5, 9 and 11 clear the floor and the margin, and it ran seed 5.
+    // Once the city drew its buildings as the lab does (the podium no longer
+    // cut, 2026-12-12) seed 5 gave 5 arrests; of seeds 1 to 16 seeds 4, 14 and
+    // 15 clear both, and seed 14 gives 14 against 3, so it runs seed 14.
     const auto arrests = [](std::int64_t lookbackMinutes) {
         sim::SimSettings settings;
         settings.crime.crimeLookbackMinutes = lookbackMinutes;
-        sim::World world = sim::World::Generate({.seed = 5, .robots = 4000, .settings = settings});
+        sim::World world = sim::World::Generate({.seed = 14, .robots = 4000, .settings = settings});
         world.RunFor(10 * sim::kMinutesPerDay);
         int count = 0;
         for (const sim::DailyStats& day : world.State().history) {

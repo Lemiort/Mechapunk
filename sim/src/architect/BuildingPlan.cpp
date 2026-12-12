@@ -110,10 +110,12 @@ KitParams PlanParamsOf(const sim::Building& building) {
     params.floors = std::max(1U, building.floors);
     params.seed = building.id.value;
     params.floorHeight = kPlanFloorHeight;
-    params.podiumFloors = std::min(params.podiumFloors, std::max(1U, params.floors / 3));
     params.interiors = false;
     // doorX stays unset: the kit centres the portal on the front block.
-    return params;
+    // The lab's own params, clamped as the lab clamps them (the podium, the
+    // wings): the city draws the building the lab designs, and the plan its
+    // rooms are read from (`HabitatPlanParams`) stands in the same massing.
+    return Clamped(params);
 }
 
 Lot LotFor(sim::BuildingKind kind, sim::BuildingStyle style,
