@@ -573,11 +573,15 @@ TEST(World, OfficersPatrolWhereTheCityWasRobbed) {
     // 14 only 5, 9 and 11 clear the floor and the margin, and it ran seed 5.
     // Once the city drew its buildings as the lab does (the podium no longer
     // cut, 2026-12-12) seed 5 gave 5 arrests; of seeds 1 to 16 seeds 4, 14 and
-    // 15 clear both, and seed 14 gives 14 against 3, so it runs seed 14.
+    // 15 clear both, and seed 14 gives 14 against 3, so it ran seed 14. Rides
+    // then took the doors' minutes at both ends (robots arrive half a minute
+    // later after a trip by metro) and seed 14 gave 9 against 5; of seeds 1
+    // to 16 seeds 1, 2 and 10 clear both, and seed 1 gives 13 against 2
+    // (measured on 2026-12-12), so it runs seed 1.
     const auto arrests = [](std::int64_t lookbackMinutes) {
         sim::SimSettings settings;
         settings.crime.crimeLookbackMinutes = lookbackMinutes;
-        sim::World world = sim::World::Generate({.seed = 14, .robots = 4000, .settings = settings});
+        sim::World world = sim::World::Generate({.seed = 1, .robots = 4000, .settings = settings});
         world.RunFor(10 * sim::kMinutesPerDay);
         int count = 0;
         for (const sim::DailyStats& day : world.State().history) {

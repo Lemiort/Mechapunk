@@ -228,8 +228,11 @@ std::vector<RouteStep> World::PlanRoute(const Robot& robot, EntityId fromRoomId,
                 metro_.ServiceDayOf(ride.line, ride.run, ride.fromStop, ride.departs);
             RouteStep step;
             step.kind = StepKind::Ride;
-            step.starts = ride.departs;
-            step.ends = ride.arrives;
+            // From the doors opening at the boarding platform to their
+            // shutting at the alighting one: the robot gets on while the
+            // train stands, and off before it leaves again.
+            step.starts = ride.departs - kDwellMinutes;
+            step.ends = ride.arrives + kDwellMinutes;
             step.line = ride.line;
             step.run = ride.run;
             step.fromStop = ride.fromStop;
@@ -296,7 +299,7 @@ std::vector<RouteStep> World::PlanRoute(const Robot& robot, EntityId fromRoomId,
         RouteStep wait;
         wait.kind = StepKind::Wait;
         wait.starts = t;
-        wait.ends = legs.front().departs;
+        wait.ends = rides.front().starts;  // The doors open.
         wait.platform = boardPlatform;
         wait.end = enterEnd;
         route.push_back(wait);

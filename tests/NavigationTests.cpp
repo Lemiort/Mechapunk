@@ -276,3 +276,32 @@ TEST(Navigation, ACrowdedMorningKeepsTheMoneyAndTheSave) {
     EXPECT_TRUE(*sim::SerializeWorld(world.State()) == *sim::SerializeWorld(loaded->State()));
     EXPECT_TRUE(sim::ValidateEconomy(world.State()).has_value());
 }
+
+// A Ride step runs from the doors opening at the boarding platform to their
+// shutting at the alighting one, so the view can walk a rider in and out
+// while the train stands there - never beside a car that has left. Its train
+// stands with its doors open a moment after the step starts and a moment
+// before it ends.
+TEST(Navigation, ARideStartsAndEndsWithTheTrainsDoorsOpen) {
+    sim::World world = sim::World::Generate({.seed = 1, .robots = 2000});
+    const double moment = sim::kDwellMinutes * 0.5;
+    std::size_t checked = 0;
+    for (int half = 0; half < 48; ++half) {
+        world.RunFor(30);
+        const sim::Metro& metro = world.GetMetro();
+        for (const sim::Robot& robot : world.State().robots) {
+            for (const sim::RouteStep& step : robot.route) {
+                if (step.kind != sim::StepKind::Ride) {
+                    continue;
+                }
+                const std::uint32_t train = metro.TrainOfRun(step.line, step.run);
+                EXPECT_GT(metro.TrainAt(step.line, train, step.starts + moment).doors, 0.0)
+                    << robot.name << " boards run " << step.run << " of line " << step.line;
+                EXPECT_GT(metro.TrainAt(step.line, train, step.ends - moment).doors, 0.0)
+                    << robot.name << " alights from run " << step.run << " of line " << step.line;
+                ++checked;
+            }
+        }
+    }
+    EXPECT_GT(checked, 100U);
+}

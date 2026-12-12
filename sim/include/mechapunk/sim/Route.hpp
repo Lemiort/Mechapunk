@@ -81,7 +81,9 @@ struct RouteStep {
     // Ride: the train it rides. `line` indexes `City::lines` and `run` that
     // service day's runs of the line, while `fromStop` and `toStop` index
     // the run's stops - the stop it gets in at and the stop it gets out
-    // at, the same indices a metro `Leg` names.
+    // at, the same indices a metro `Leg` names. Its minutes run from the
+    // doors opening at `fromStop` (kDwellMinutes before the train leaves)
+    // to their shutting at `toStop` (kDwellMinutes after it arrives).
     std::uint32_t line{};
     std::uint32_t run{};
     std::uint32_t fromStop{};
