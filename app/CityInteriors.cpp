@@ -87,12 +87,10 @@ std::vector<LabRect> ComputeShaftRects(const InteriorRead& read, std::uint32_t f
 
 vec3 CityView::ToWorld(const BuildingShape& shape, std::uint32_t floor,
                        vec3 meters) const {
-    const vec3 local = shape.turned ? vec3{-meters.x, meters.y, -meters.z} : meters;
-    return shape.center +
+    return ShapeToWorld(shape, meters) +
            vec3{0.0F,
                 (static_cast<float>(floor) * kFloorHeight) + (kSlabMeters * kS),
-                0.0F} +
-           (local * kS);
+                0.0F};
 }
 
 const InteriorReplan& CityView::ReplanOf(const sim::Building& building) {
@@ -276,18 +274,19 @@ void CityView::SubmitInterior(RenderQueue& queue, const WorldFrame& frame,
             }
             const std::vector<KitDraw> draws = LookOf(CutPieces(shown, current, params, kitMeshBounds_),
                                                       building->id.value, kitMeshBounds_);
-            const float turn = shape.turned ? 180.0F : 0.0F;
+            // The facing's quarter turn about +y turns the whole building;
+            // each piece's own turn goes with it (ShapeYawDegrees, task X
+            // decision 6).
+            const float turn = ShapeYawDegrees(shape);
             for (const KitDraw& draw : draws) {
                 const auto ornament = static_cast<std::size_t>(draw.ornament);
                 const Mesh* mesh = draw.ornament == Ornament::None ? assets_.cube.get()
                                                                     : draw.accent ? kitAccents_.at(ornament).get()
                                                                                   : kitMeshes_.at(ornament).get();
-                const vec3 at = draw.transform.position;
-                const vec3 placed = shape.turned ? vec3{-at.x, at.y, -at.z} : at;
                 const std::shared_ptr<const Material> material = draw.glow == vec3(0.0F)
                                                                       ? assets_.palette->Get(draw.color)
                                                                       : assets_.palette->GetGlowing(draw.color, draw.glow);
-                queue.SubmitOpaqueMesh(*mesh, Transform{.position = shape.center + (placed * kS),
+                queue.SubmitOpaqueMesh(*mesh, Transform{.position = ShapeToWorld(shape, draw.transform.position),
                                                         .rotationDegrees = draw.transform.rotationDegrees + vec3{0.0F, turn, 0.0F},
                                                         .scale = draw.transform.scale * kS}, material);
             }
@@ -334,23 +333,22 @@ void CityView::SubmitInterior(RenderQueue& queue, const WorldFrame& frame,
             // Batches grouped by mesh and material, as BatchStaticsFor groups
             // the statics. A piece's y is absolute - its floor is baked in -
             // so a piece stands at its own height, not raised by the floor
-            // the way ToWorld raises plan meters; a turned building's pieces
-            // turn half round with it.
+            // the way ToWorld raises plan meters; the facing's quarter turn
+            // about +y turns the pieces with the building, and each piece's
+            // own turn goes with it (ShapeYawDegrees, task X decision 6).
             struct Group {
                 const Mesh* mesh;
                 std::shared_ptr<const Material> material;
                 std::vector<Transform> transforms;
             };
             std::map<std::pair<const Mesh*, const Material*>, Group> groups;
-            const float turn = shape.turned ? 180.0F : 0.0F;
+            const float turn = ShapeYawDegrees(shape);
             for (const KitDraw& draw : draws) {
                 const auto ornament = static_cast<std::size_t>(draw.ornament);
                 const Mesh* mesh = draw.ornament == Ornament::None
                                        ? assets_.cube.get()
                                        : draw.accent ? kitAccents_.at(ornament).get()
                                                      : kitMeshes_.at(ornament).get();
-                const vec3 at = draw.transform.position;
-                const vec3 placed = shape.turned ? vec3{-at.x, at.y, -at.z} : at;
                 const std::shared_ptr<const Material> material =
                     draw.glow == vec3(0.0F)
                         ? assets_.palette->Get(draw.color)
@@ -359,7 +357,7 @@ void CityView::SubmitInterior(RenderQueue& queue, const WorldFrame& frame,
                 group.mesh = mesh;
                 group.material = material;
                 group.transforms.push_back(
-                    {.position = shape.center + (placed * kS),
+                    {.position = ShapeToWorld(shape, draw.transform.position),
                      .rotationDegrees =
                          draw.transform.rotationDegrees + vec3{0.0F, turn, 0.0F},
                      .scale = draw.transform.scale * kS});

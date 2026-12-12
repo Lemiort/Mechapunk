@@ -340,7 +340,7 @@ uses `ShapeHalfExtentsXZ`. Plan-space uses (along the front, back from it)
 stay.
 **Tests:** none new. **Check:** build, ctest.
 
-### - [ ] X6a3. The cutaway uses the facing; `turned` goes (view-interiors)
+### - [x] X6a3. The cutaway uses the facing; `turned` goes (view-interiors)
 **Depends on:** X6a2. **Save change:** no. Nothing moves on screen.
 **Open:** `app/CityInteriors.cpp` (`rg -n "turned|halfWidth|halfDepth|kFootprint" app/CityInteriors.cpp`),
 `app/CityViewInternal.hpp`, `app/CityView.hpp`.

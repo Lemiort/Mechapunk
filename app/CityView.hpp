@@ -214,13 +214,9 @@ public:
         // their own lots, parks keep the old size).
         float halfWidth{};
         float halfDepth{};
-        // Buildings face their street: plans are turned half way round when
-        // the street is to the north.
-        bool turned{false};
         // The facing of the building, the quarter turns about +y of task X's
         // decision 6: 0 the front toward +z (the plans unturned), 1 toward
-        // +x, 2 toward -z (what `turned` said), 3 toward -x. The readers
-        // move to it and `turned` goes in step X6a3.
+        // +x, 2 toward -z, 3 toward -x. Buildings face their street.
         std::uint8_t facing{0};
         // Drawn as a scaffold of floor slabs, not a finished block: the
         // building's project is still raising floors (task D).

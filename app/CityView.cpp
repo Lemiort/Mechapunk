@@ -254,8 +254,8 @@ CityView::CityView(const sim::City& city, std::uint64_t seed,
                  .halfWidth = static_cast<float>(building.lotWidth) * 0.5F * kS,
                  .halfDepth = static_cast<float>(building.lotDepth) * 0.5F * kS,
                  // The street is to the north (-z) when the building sits
-                 // south of its intersection: turn its plans to face it.
-                 .turned = quadrant.y > 0.0F,
+                 // south of its intersection: face it with the facing's
+                 // quarter turn (task X, decision 6).
                  .facing = static_cast<std::uint8_t>(quadrant.y > 0.0F ? 2 : 0),
                  .scaffold = IsSite(building)};
         if (shape.scaffold) {
@@ -435,7 +435,8 @@ void CityView::AddBuilding(const sim::Building& building, const bool site) {
     const vec3 centerOnGround = PlotCenter(building);
     const float height = static_cast<float>(building.floors) * kFloorHeight;
     // The street is to the north (-z) when the building sits south of its
-    // intersection: turn its plans to face it.
+    // intersection: face it with the facing's quarter turn (task X,
+    // decision 6).
     const bool streetNorth =
         centerOnGround.z > NodePosition(building.entrance).z;
     shapes_[building.id.value] = {.center = centerOnGround,
@@ -443,7 +444,6 @@ void CityView::AddBuilding(const sim::Building& building, const bool site) {
                                   .floors = building.floors,
                                   .halfWidth = static_cast<float>(building.lotWidth) * 0.5F * kS,
                                   .halfDepth = static_cast<float>(building.lotDepth) * 0.5F * kS,
-                                  .turned = streetNorth,
                                   .facing = static_cast<std::uint8_t>(streetNorth ? 2 : 0),
                                   .scaffold = site};
     if (site) {
