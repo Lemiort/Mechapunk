@@ -64,6 +64,53 @@ LandRect StreetRect(const City& city, const CityEdge& edge) {
                     std::max(a.z, b.z) + kStreetHalfMeters};
 }
 
+// The city's bounding box: the outermost columns and rows of its nodes. A
+// ring laid beyond the city joins the nodes on those lines by spokes whose
+// street bands reach 11 m past each node into the city (task X, step X4).
+struct Extent {
+    std::int32_t xMin;
+    std::int32_t xMax;
+    std::int32_t zMin;
+    std::int32_t zMax;
+};
+
+Extent ExtentOf(const City& city) noexcept {
+    if (city.nodes.empty()) return Extent{0, 0, 0, 0};
+    Extent extent{city.nodes.front().x, city.nodes.front().x,
+                  city.nodes.front().z, city.nodes.front().z};
+    for (const CityNode& node : city.nodes) {
+        extent.xMin = std::min(extent.xMin, node.x);
+        extent.xMax = std::max(extent.xMax, node.x);
+        extent.zMin = std::min(extent.zMin, node.z);
+        extent.zMax = std::max(extent.zMax, node.z);
+    }
+    return extent;
+}
+
+// True when `side` of the edge from `a` to `b` faces away from the city's
+// nodes - the side a ring's spoke would come from. Only an edge on the
+// city's bounding column or row has such a side: there the side points past
+// the city's outermost column or row.
+bool FacesAway(const Extent& extent, const CityNode& a, const CityNode& b,
+               std::int32_t side) noexcept {
+    const std::int32_t dx = b.x - a.x;
+    const std::int32_t dz = b.z - a.z;
+    const std::int32_t ux = dx != 0 ? (dx > 0 ? 1 : -1) : 0;
+    const std::int32_t uz = dz != 0 ? (dz > 0 ? 1 : -1) : 0;
+    // The side's direction: right of (ux, uz) is (-uz, ux), times `side`.
+    const std::int32_t sx = -side * uz;
+    const std::int32_t sz = side * ux;
+    if (a.x == b.x) {
+        if (a.x == extent.xMin) return sx < 0;
+        if (a.x == extent.xMax) return sx > 0;
+    }
+    if (a.z == b.z) {
+        if (a.z == extent.zMin) return sz < 0;
+        if (a.z == extent.zMax) return sz > 0;
+    }
+    return false;
+}
+
 // The frontage of a lot of `width` by `depth` metres on `edge`, with its end
 // at `node` nearest the lot: offsets in 1 m steps outward from that end -
 // up from 0 when `node` is `from`, down from `length - width` when it is
@@ -71,15 +118,33 @@ LandRect StreetRect(const City& city, const CityEdge& edge) {
 std::optional<Frontage> FrontageOn(const City& city, const LandMap& land,
                                    NodeId node, const CityEdge& edge,
                                    std::uint32_t width, std::uint32_t depth,
+                                   const Extent& extent,
                                    const std::function<bool(const CityEdge&)>& street) {
     if (street != nullptr && !street(edge)) return std::nullopt;
     if (width > edge.lengthMeters) return std::nullopt;
     const bool fromEnd = (node == edge.from);
     if (!fromEnd && node != edge.to) return std::nullopt;
+    const std::int32_t last = static_cast<std::int32_t>(edge.lengthMeters) -
+                              static_cast<std::int32_t>(width);
     for (std::int32_t side : {1, -1}) {
-        for (std::uint32_t step = 0; step <= edge.lengthMeters - width; ++step) {
-            const std::uint32_t offset =
-                fromEnd ? step : edge.lengthMeters - width - step;
+        // On the far side of an edge on the city's bounding column or row a
+        // future ring's spoke would run its street band over the lot: the
+        // band reaches 11 m past each of the edge's end nodes, so there the
+        // lot's span along the edge keeps 11 m clear of both ends (task X,
+        // step X4). On the city's inner side the intersection squares at the
+        // edge's ends already keep that clear where the crossing street is
+        // there, and a spoke's band reaches only 11 m past a node while an
+        // inner lot stands a whole 11 m past it, so there the lot may stand
+        // at the ends.
+        const std::int32_t clear =
+            FacesAway(extent, city.nodes[edge.from.value],
+                      city.nodes[edge.to.value], side)
+                ? kStreetHalfMeters
+                : 0;
+        for (std::int32_t step = clear; step <= last - clear; ++step) {
+            const std::uint32_t offset = fromEnd
+                                             ? static_cast<std::uint32_t>(step)
+                                             : static_cast<std::uint32_t>(last - step);
             const Frontage frontage{edge.from, edge.to, side, offset};
             if (land.Fits(LotRect(city, frontage, width, depth))) {
                 return frontage;
@@ -254,13 +319,15 @@ std::optional<Frontage> FindFrontage(
     const City& city, const LandMap& land, NodeId near, std::uint32_t width,
     std::uint32_t depth, std::uint32_t reach,
     const std::function<bool(const CityEdge&)>& street) {
+    const Extent extent = ExtentOf(city);
     // The edges touching `near`, in `City::edges` order.
     std::vector<const CityEdge*> touching;
     for (const CityEdge& e : city.edges) {
         if (e.from == near || e.to == near) touching.push_back(&e);
     }
     for (const CityEdge* e : touching) {
-        if (auto frontage = FrontageOn(city, land, near, *e, width, depth, street)) {
+        if (auto frontage =
+                FrontageOn(city, land, near, *e, width, depth, extent, street)) {
             return frontage;
         }
     }
@@ -274,7 +341,8 @@ std::optional<Frontage> FindFrontage(
         for (NodeId node : frontier) {
             for (const CityEdge& e : city.edges) {
                 if (e.from != node && e.to != node) continue;
-                if (auto frontage = FrontageOn(city, land, node, e, width, depth, street)) {
+                if (auto frontage = FrontageOn(city, land, node, e, width,
+                                               depth, extent, street)) {
                     return frontage;
                 }
             }

@@ -12,6 +12,7 @@
 
 #include "CityWorkplaceTypes.hpp"
 #include "mechapunk/sim/City.hpp"
+#include "mechapunk/sim/Land.hpp"
 
 namespace mechapunk::sim::city_build {
 
@@ -33,18 +34,23 @@ double Urbanity(std::uint32_t residents);
 std::uint32_t Lerp(std::uint32_t edge, std::uint32_t central, double centrality);
 
 // A cinema or a theater on a lot of its own (task S8c); `kind` is
-// RoomKind::Cinema or RoomKind::Theater.
+// RoomKind::Cinema or RoomKind::Theater. The building stands on the street
+// edge `FindFrontage` finds near its entrance (task X, step X4); the lot is
+// re-picked on a node when no frontage fits there.
 Building MakeVenueBuilding(const CityParams& params, Pcg32& random,
+                           const City& city, LandMap& land,
                            std::vector<std::uint32_t>& buildingsAt,
                            EntityIdAllocator& ids, RoomKind kind,
                            std::uint32_t number);
 
-Building MakeHabitat(const CityParams& params, Pcg32& random,
+Building MakeHabitat(const CityParams& params, Pcg32& random, const City& city,
+                     LandMap& land,
                      std::vector<std::uint32_t>& buildingsAt,
                      EntityIdAllocator& ids, std::uint32_t number,
                      std::uint32_t& storeRotation, bool dormitory);
 
-Building MakeWorkplace(const CityParams& params, Pcg32& random,
+Building MakeWorkplace(const CityParams& params, Pcg32& random, const City& city,
+                       LandMap& land,
                        std::vector<std::uint32_t>& buildingsAt,
                        EntityIdAllocator& ids,
                        std::array<std::uint32_t, kWorkplaceTypes.size()>& counts);
@@ -56,12 +62,15 @@ std::string StationName(std::uint32_t number);
 // The seed town's two buildings (task K): a dormitory of
 // `city.seedDormFloors` floors with a charging bay and a diner on its ground
 // floor, and a workshop of `city.seedWorkspaces` workspaces. Each takes a
-// corner at the given node.
+// corner at the given node and stands on the street edge `FindFrontage`
+// finds near it (task X, step X4).
 Building MakeSeedDormitory(const CityParams& params, Pcg32& random,
+                           const City& city, LandMap& land,
                            std::vector<std::uint32_t>& buildingsAt,
                            EntityIdAllocator& ids, NodeId node);
 
 Building MakeSeedWorkshop(const CityParams& params, Pcg32& random,
+                          const City& city, LandMap& land,
                           std::vector<std::uint32_t>& buildingsAt,
                           EntityIdAllocator& ids, NodeId node);
 

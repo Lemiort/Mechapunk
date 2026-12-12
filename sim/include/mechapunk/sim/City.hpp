@@ -30,6 +30,24 @@ struct CityEdge {
     std::uint32_t lengthMeters{};
 };
 
+// Where a building stands (task X, decision 4): the street edge, as its
+// `from` and `to` node ids in the order `City::edges` stores them; `side`,
+// +1 the right of the direction from `from` to `to` and -1 the left; and
+// `offset`, metres along the edge from `from`'s centre to the lot's first
+// metre. Saved with the building like the other fields, so it lives here
+// with the rest of the saved city; the land around it is `Land.hpp`.
+// An unset frontage has `from == to`.
+struct Frontage {
+    NodeId from;
+    NodeId to;
+    std::int32_t side{1};
+    std::uint32_t offset{};
+
+    bool operator==(const Frontage&) const = default;
+
+    [[nodiscard]] bool IsSet() const { return from != to; }
+};
+
 // An entrance to the underground metro at a street corner. Trains run
 // between every pair of stations.
 struct Station {
@@ -185,8 +203,13 @@ struct Building {
     // Sorted by id.
     std::vector<Room> rooms;
     // Sorted by floor: the nights this building's plan was cut with (task S6,
-    // step S6a). Last so the view's designated initialisers keep working.
+    // step S6a). Last but one so the view's designated initialisers keep
+    // working.
     std::vector<FloorDemand> floorDemand;
+    // Where the building stands on the land (task X, step X4): the street
+    // edge, side and offset its lot stands on, saved like the other fields.
+    // Last so the view's designated initialisers keep working.
+    Frontage frontage;
 };
 
 // "plain block", "stepped block", "sawtooth yard", ...: what the style makes of

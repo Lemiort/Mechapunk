@@ -7,9 +7,9 @@ current version is kept.
 
 | File            | Version | How it was made                                                           |
 | --------------- | ------- | ------------------------------------------------------------------------- |
-| `v78-city.json` | 78      | `mechapunk-sim --seed 33 --robots 100 --minutes 28440 --save v78-city.json` (game 0.78.0) |
+| `v79-city.json` | 79      | `mechapunk-sim --seed 89 --robots 100 --minutes 28440 --save v79-city.json` (game 0.79.0) |
 
-`v78-city.json` stops on the third Saturday (Day 20, 18:00) in a town of 100
+`v79-city.json` stops on the third Saturday (Day 20, 18:00) in a town of 100
 robots, with every system of the game running: City Hall collecting taxes,
 venues with prices and rents moved, apartment classes, police and metro
 staff, gangs, a chronicle that names accounts, the city's free plots and
@@ -146,3 +146,15 @@ From version 78 a city may hold venue buildings (task S8c): a building of kind
 kind `"cinema"` (a screen) or `"theater"` (an auditorium), each in the plan
 unit it stands in. They are venues like a bar: robots visit them and work
 shifts in them. A city of 100 robots has one of each.
+
+From version 79 every building also records where it stands on the land
+(task X, step X4): its `frontage` names the street edge the lot stands on -
+the edge's `from` and `to` node ids in the order `City::edges` stores them -
+with `side`, +1 the right of the direction from `from` to `to` and -1 the
+left, and `offset`, metres along the edge from `from`'s centre to the lot's
+first metre. The building's entrance stays at the nearer end of its
+frontage. An unset frontage has `from == to`; this fixture's town stands
+every building, depots included, on a street, so every building of it
+carries a set frontage. `CityBuildings.EveryBuildingHasAFrontage` in
+`tests/CityTests.cpp` counts the set ones and the overlaps they leave, and
+`FrontageSurvivesTheRoundTrip` in `tests/SaveTests.cpp` reads them back.

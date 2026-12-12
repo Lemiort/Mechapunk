@@ -20,6 +20,7 @@
 #include <vector>
 #include "Names.hpp"
 #include "mechapunk/sim/Guideway.hpp"
+#include "mechapunk/sim/Land.hpp"
 #include "mechapunk/sim/Venues.hpp"
 #include "mechapunk/sim/architect/BuildingPlan.hpp"
 
@@ -139,6 +140,41 @@ std::expected<void, std::string> ValidateWorldState(const WorldState& state) {
                                         "floor or capacity",
                                         room.name, building.name));
             }
+        }
+    }
+
+    // Frontages (task X, step X4): every building whose frontage is set
+    // stands on an edge of the city, and its lot stands on no street and on
+    // no other building's lot. The land is rebuilt from the saved city -
+    // every edge as a street rectangle, each frontage's lot taken in turn -
+    // so `Fits` fails a lot that stands on a street or on an earlier lot,
+    // and `LotRect` throws for a frontage that is no edge of the city.
+    const bool anyFrontage =
+        std::any_of(city.buildings.begin(), city.buildings.end(),
+                    [](const Building& building) {
+                        return building.frontage.IsSet();
+                    });
+    if (anyFrontage) {
+        try {
+            LandMap land(city);
+            for (const Building& building : city.buildings) {
+                if (!building.frontage.IsSet()) {
+                    continue;
+                }
+                const LandRect lot =
+                    LotRect(city, building.frontage, building.lotWidth,
+                            building.lotDepth);
+                if (!land.Fits(lot)) {
+                    return fail(std::format(
+                        "Building '{}' stands on a street or on another "
+                        "building's lot",
+                        building.name));
+                }
+                land.Take(lot);
+            }
+        } catch (const std::invalid_argument&) {
+            return fail("A building's frontage does not stand on an "
+                        "axis-aligned street of the city");
         }
     }
 

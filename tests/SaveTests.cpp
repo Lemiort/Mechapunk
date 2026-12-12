@@ -92,6 +92,28 @@ TEST(Save, RoundTripPreservesTheWorld) {
     EXPECT_EQ(Serialize(*loaded), json);
 }
 
+// Every building stands on a street edge (task X, step X4): the frontage -
+// the edge's two node ids in `City::edges` order, the side and the offset -
+// saves with the building like the other fields, and a load gives it back
+// whole, building for building.
+TEST(Save, FrontageSurvivesTheRoundTrip) {
+    sim::World world = sim::World::Generate({.seed = 33, .robots = 100});
+    const std::string json = Serialize(world.State());
+    auto loaded = sim::DeserializeWorld(json);
+    ASSERT_TRUE(loaded.has_value()) << loaded.error();
+    EXPECT_EQ(Serialize(*loaded), json);
+    std::size_t set = 0;
+    for (const sim::Building& building : world.State().city.buildings) {
+        const auto match = std::ranges::find_if(
+            loaded->city.buildings,
+            [&](const sim::Building& each) { return each.id == building.id; });
+        ASSERT_TRUE(match != loaded->city.buildings.end()) << building.name;
+        EXPECT_EQ(match->frontage, building.frontage) << building.name;
+        set += building.frontage.IsSet() ? 1 : 0;
+    }
+    EXPECT_GT(set, 0U) << "no building stood on a street";
+}
+
 TEST(Save, RaisedFloorDemandsSurviveTheRoundTrip) {
     // A city that raises a habitat (task S6, step S6a): the site's raised
     // floors record on the building the demands their plans were cut with,

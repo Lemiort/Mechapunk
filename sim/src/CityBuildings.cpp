@@ -3,6 +3,8 @@
 #include <cmath>
 #include <cstdint>
 #include <format>
+#include <functional>
+#include <optional>
 #include <span>
 #include <string>
 #include <string_view>
@@ -129,41 +131,93 @@ void PlaceWorkspaces(Building& building, std::string_view workspace,
         }
     }
 }
+
+// Puts the building on the street `FindFrontage` finds near its corner
+// (task X, step X4): the frontage and the lot's rectangle taken on the
+// land, so no later building's lot stands on it. The building stands where
+// `EntranceOf` puts it - the edge end nearer the lot. That is the corner
+// it was picked on while the lot stands near it; when the land near that
+// corner forces the lot far along the edge, the nearer end is the edge's
+// other node and the building stands there instead, `buildingsAt` giving
+// the picked corner back and counting the nearer one. A nearer end with no
+// free corner refuses the frontage, so false when no frontage fits the lot
+// within `reach` edge hops and also when the frontage found stands on a
+// full corner; the caller then counts the picked corner full and picks
+// another, the way it does when no frontage fits at all.
+bool StandOnStreet(const City& city, LandMap& land, Building& building,
+                   std::vector<std::uint32_t>& buildingsAt,
+                   std::uint32_t reach,
+                   const std::function<bool(const CityEdge&)>& street = {}) {
+    const NodeId corner = building.entrance;
+    const std::optional<Frontage> frontage =
+        FindFrontage(city, land, corner, building.lotWidth,
+                     building.lotDepth, reach, street);
+    if (!frontage.has_value()) {
+        return false;
+    }
+    const NodeId nearer = EntranceOf(city, *frontage, building.lotWidth);
+    if (nearer != corner) {
+        if (buildingsAt.at(nearer.value) >= kCornersPerNode) {
+            return false;
+        }
+        building.entrance = nearer;
+        --buildingsAt.at(corner.value);
+        ++buildingsAt.at(nearer.value);
+    }
+    building.frontage = *frontage;
+    land.Take(LotRect(city, building.frontage, building.lotWidth,
+                      building.lotDepth));
+    return true;
+}
 }  // namespace
 
 // Ground-floor stores and homes read off the architect's plan (S5b): the
 // plan's home units become the rooms and the ground floor's shopfront units
 // the stores, a dormitory's plan being dorm rooms. Store kinds rotate
 // through every venue kind so each city has some of each.
-Building MakeHabitat(const CityParams& params, Pcg32& random,
+Building MakeHabitat(const CityParams& params, Pcg32& random, const City& city,
+                     LandMap& land,
                      std::vector<std::uint32_t>& buildingsAt,
                      EntityIdAllocator& ids, std::uint32_t number,
                      std::uint32_t& storeRotation, bool dormitory) {
     Building building{.id = ids.Allocate(),
                       .name = std::format("{} {}", dormitory ? "Dormitory" : "Hab Block", number),
                       .kind = BuildingKind::Habitat,
-                      .entrance = RandomNodeInColumns(params, random, 0,
-                                                      dormitory ? params.gridSize / 4
-                                                                : params.gridSize / 2,
-                                                      buildingsAt),
                       .floors = 1,
                       .shift = {},
                       .rooms = {}};
-    const double centrality =
-        Centrality(building.entrance, params.gridSize) * Urbanity(params.residents);
-    const std::uint32_t floors = random.UniformInt(Lerp(static_cast<std::uint32_t>(params.city.minFloors), static_cast<std::uint32_t>(params.city.minCentralFloors), centrality),
-                                                   Lerp(static_cast<std::uint32_t>(params.city.maxFloors), static_cast<std::uint32_t>(params.city.maxCentralFloors), centrality));
-    // The style comes first: its plates decide what each floor holds. A
-    // generated dormitory keeps `StyleOf`'s style until S6 replaces the
-    // plates with the architect's units (task S5a: only the seed dormitory
-    // carries `BuildingStyle::Dorm` for now).
-    building.floors = floors + 1;
-    building.style = StyleOf(building.kind, building.id, building.floors);
-    // The lot the style's rules and this corner's centrality give (S4a).
-    const Lot lot = LotFor(building.kind, building.style, building.floors,
-                           building.id, centrality);
-    building.lotWidth = lot.width;
-    building.lotDepth = lot.depth;
+    // The corner is picked, the building's height, style and lot read off
+    // it, and the building stood on the street `FindFrontage` finds near
+    // it (task X, step X4), where `EntranceOf` puts it. When no frontage
+    // fits the lot there, or the frontage's nearer corner is full, the
+    // picked corner counts as full in `buildingsAt` - the way a full
+    // corner is counted - and another is picked; `RandomNodeInColumns`
+    // throws only when the grid holds no free corner at all.
+    for (;;) {
+        building.entrance = RandomNodeInColumns(params, random, 0,
+                                                dormitory ? params.gridSize / 4
+                                                          : params.gridSize / 2,
+                                                buildingsAt);
+        const double centrality =
+            Centrality(building.entrance, params.gridSize) * Urbanity(params.residents);
+        const std::uint32_t floors = random.UniformInt(Lerp(static_cast<std::uint32_t>(params.city.minFloors), static_cast<std::uint32_t>(params.city.minCentralFloors), centrality),
+                                                       Lerp(static_cast<std::uint32_t>(params.city.maxFloors), static_cast<std::uint32_t>(params.city.maxCentralFloors), centrality));
+        // The style comes first: its plates decide what each floor holds. A
+        // generated dormitory keeps `StyleOf`'s style until S6 replaces the
+        // plates with the architect's units (task S5a: only the seed dormitory
+        // carries `BuildingStyle::Dorm` for now).
+        building.floors = floors + 1;
+        building.style = StyleOf(building.kind, building.id, building.floors);
+        // The lot the style's rules and this corner's centrality give (S4a).
+        const Lot lot = LotFor(building.kind, building.style, building.floors,
+                               building.id, centrality);
+        building.lotWidth = lot.width;
+        building.lotDepth = lot.depth;
+        if (StandOnStreet(city, land, building, buildingsAt, 2)) {
+            break;
+        }
+        buildingsAt.at(building.entrance.value) = kCornersPerNode;
+    }
     // The plan the homes and the ground floor's shops are read off (S5b). A
     // dormitory's floors are dorm rooms, so its plan is the lab's dorm; a
     // skyscraper's lab interior is offices with no homes at all, so the point
@@ -242,7 +296,8 @@ Building MakeHabitat(const CityParams& params, Pcg32& random,
     return building;
 }
 
-Building MakeWorkplace(const CityParams& params, Pcg32& random,
+Building MakeWorkplace(const CityParams& params, Pcg32& random, const City& city,
+                       LandMap& land,
                        std::vector<std::uint32_t>& buildingsAt,
                        EntityIdAllocator& ids,
                        std::array<std::uint32_t, kWorkplaceTypes.size()>& counts) {
@@ -253,38 +308,49 @@ Building MakeWorkplace(const CityParams& params, Pcg32& random,
         .id = ids.Allocate(),
         .name = std::format("{} {}", type.name, ++counts.at(typeIndex)),
         .kind = BuildingKind::Workplace,
-        .entrance = RandomNodeInColumns(params, random, params.gridSize / 2,
-                                        params.gridSize - 1, buildingsAt),
         .floors = 1,
         .shift = type.shift,
         .rooms = {}};
-    const double centrality =
-        Centrality(building.entrance, params.gridSize) * Urbanity(params.residents);
-    const std::uint32_t jobs =
-        random.UniformInt(Lerp(static_cast<std::uint32_t>(params.city.minWorkplaceJobs), static_cast<std::uint32_t>(params.city.minCentralJobs), centrality),
-                          Lerp(static_cast<std::uint32_t>(params.city.maxWorkplaceJobs), static_cast<std::uint32_t>(params.city.maxCentralJobs), centrality));
-    // The size-split loop's draws stay (task S5c, decision 6): generation
-    // always drew a size per workspace until the jobs were covered, and the
-    // draws are made all the same, in the order generation always made them
-    // - but the sizes no longer set capacity, the plan's zones do, so no
-    // room is made of them.
-    std::uint32_t staffed = 0;
-    while (staffed < jobs) {
-        staffed += std::min(
-            jobs - staffed,
-            random.UniformInt(static_cast<std::uint32_t>(params.city.minWorkspaceSize), static_cast<std::uint32_t>(params.city.maxWorkspaceSize)));
+    // The corner is picked, the jobs, height, style and lot read off it,
+    // and the building stood on the street `FindFrontage` finds near it
+    // (task X, step X4), where `EntranceOf` puts it; when no frontage fits
+    // or its nearer corner is full, the picked corner counts as full and
+    // another is picked, as in `MakeHabitat`.
+    for (;;) {
+        building.entrance = RandomNodeInColumns(params, random, params.gridSize / 2,
+                                                params.gridSize - 1, buildingsAt);
+        const double centrality =
+            Centrality(building.entrance, params.gridSize) * Urbanity(params.residents);
+        const std::uint32_t jobs =
+            random.UniformInt(Lerp(static_cast<std::uint32_t>(params.city.minWorkplaceJobs), static_cast<std::uint32_t>(params.city.minCentralJobs), centrality),
+                              Lerp(static_cast<std::uint32_t>(params.city.maxWorkplaceJobs), static_cast<std::uint32_t>(params.city.maxCentralJobs), centrality));
+        // The size-split loop's draws stay (task S5c, decision 6): generation
+        // always drew a size per workspace until the jobs were covered, and the
+        // draws are made all the same, in the order generation always made them
+        // - but the sizes no longer set capacity, the plan's zones do, so no
+        // room is made of them.
+        std::uint32_t staffed = 0;
+        while (staffed < jobs) {
+            staffed += std::min(
+                jobs - staffed,
+                random.UniformInt(static_cast<std::uint32_t>(params.city.minWorkspaceSize), static_cast<std::uint32_t>(params.city.maxWorkspaceSize)));
+        }
+        // The height, style and lot the least height that holds the jobs comes
+        // with (S5c): the plan's open zones are the workspaces' places, so the
+        // search reads the plan - the jobs are what the least height must hold -
+        // and the building stands in what the winning height read.
+        Lot lot{};
+        building.floors = FloorsFor(building.kind, building.id, jobs,
+                                    building.style, lot, centrality,
+                                    static_cast<std::uint32_t>(params.city.deskAreaSquareMeters),
+                                    type.venue ? &*type.venue : nullptr);
+        building.lotWidth = lot.width;
+        building.lotDepth = lot.depth;
+        if (StandOnStreet(city, land, building, buildingsAt, 2)) {
+            break;
+        }
+        buildingsAt.at(building.entrance.value) = kCornersPerNode;
     }
-    // The height, style and lot the least height that holds the jobs comes
-    // with (S5c): the plan's open zones are the workspaces' places, so the
-    // search reads the plan - the jobs are what the least height must hold -
-    // and the building stands in what the winning height read.
-    Lot lot{};
-    building.floors = FloorsFor(building.kind, building.id, jobs,
-                                building.style, lot, centrality,
-                                static_cast<std::uint32_t>(params.city.deskAreaSquareMeters),
-                                type.venue ? &*type.venue : nullptr);
-    building.lotWidth = lot.width;
-    building.lotDepth = lot.depth;
     PlaceWorkspaces(building, type.workspace, ids,
                     static_cast<std::uint32_t>(params.city.deskAreaSquareMeters));
     return building;
@@ -298,6 +364,7 @@ Building MakeWorkplace(const CityParams& params, Pcg32& random,
 // The height is drawn within the style's floors, the lot is the style's
 // least: the lab's rules.
 Building MakeVenueBuilding(const CityParams& params, Pcg32& random,
+                           const City& city, LandMap& land,
                            std::vector<std::uint32_t>& buildingsAt,
                            EntityIdAllocator& ids, RoomKind kind,
                            std::uint32_t number) {
@@ -306,17 +373,30 @@ Building MakeVenueBuilding(const CityParams& params, Pcg32& random,
     Building building{.id = ids.Allocate(),
                       .name = std::format("{} {}", Pick(VenueNames(kind), random), number),
                       .kind = BuildingKind::Venue,
-                      .entrance = RandomNodeInColumns(params, random, 0, params.gridSize - 1,
-                                                      buildingsAt),
-                      .floors = cinema ? random.UniformInt(3, 4) : random.UniformInt(4, 6),
+                      .floors = 1,
                       .style = cinema ? BuildingStyle::Cinema : BuildingStyle::Theater,
                       .shift = {},
                       .rooms = {}};
-    const double centrality =
-        Centrality(building.entrance, params.gridSize) * Urbanity(params.residents);
-    const Lot lot = LotFor(building.kind, building.style, building.floors, building.id, centrality);
-    building.lotWidth = lot.width;
-    building.lotDepth = lot.depth;
+    // The corner is picked, the height drawn within the style's floors, the
+    // lot the style's least, and the building stood on the street
+    // `FindFrontage` finds near it (task X, step X4), where `EntranceOf`
+    // puts it; when no frontage fits or its nearer corner is full, the
+    // picked corner counts as full and another is picked, as in
+    // `MakeHabitat`.
+    for (;;) {
+        building.entrance = RandomNodeInColumns(params, random, 0, params.gridSize - 1,
+                                                buildingsAt);
+        building.floors = cinema ? random.UniformInt(3, 4) : random.UniformInt(4, 6);
+        const double centrality =
+            Centrality(building.entrance, params.gridSize) * Urbanity(params.residents);
+        const Lot lot = LotFor(building.kind, building.style, building.floors, building.id, centrality);
+        building.lotWidth = lot.width;
+        building.lotDepth = lot.depth;
+        if (StandOnStreet(city, land, building, buildingsAt, 2)) {
+            break;
+        }
+        buildingsAt.at(building.entrance.value) = kCornersPerNode;
+    }
     const LabSpace hall = cinema ? LabSpace::Cinema : LabSpace::Auditorium;
     std::uint32_t named = 0;
     const LabInterior interior = PlanInterior(WorkplacePlanParams(building));
@@ -345,6 +425,7 @@ Building MakeVenueBuilding(const CityParams& params, Pcg32& random,
 }
 
 Building MakeSeedDormitory(const CityParams& params, Pcg32& random,
+                           const City& city, LandMap& land,
                            std::vector<std::uint32_t>& buildingsAt,
                            EntityIdAllocator& ids, NodeId node) {
     ++buildingsAt.at(node.value);
@@ -378,10 +459,27 @@ Building MakeSeedDormitory(const CityParams& params, Pcg32& random,
     RoomsOfPlan(building, interior, 0,
                 static_cast<std::uint32_t>(params.city.dormRent), ids,
                 building.rooms, shopUnits);
+    // The seed town stands on the street `FindFrontage` finds near its
+    // corner (task X, step X4), on the lot's default 26 by 22 metres. The
+    // dormitory keeps the corner task S5a gives it - the seed town's two
+    // buildings stand where they are placed - so only a frontage whose
+    // nearer end is that corner stands; when no frontage fits, the
+    // dormitory keeps its corner and stands with no frontage set: the seed
+    // town is one block, and never lacks land.
+    if (const std::optional<Frontage> frontage =
+            FindFrontage(city, land, node, building.lotWidth,
+                         building.lotDepth, 2);
+        frontage.has_value() &&
+        EntranceOf(city, *frontage, building.lotWidth) == node) {
+        building.frontage = *frontage;
+        land.Take(LotRect(city, building.frontage, building.lotWidth,
+                          building.lotDepth));
+    }
     return building;
 }
 
 Building MakeSeedWorkshop(const CityParams& params, Pcg32& random,
+                          const City& city, LandMap& land,
                           std::vector<std::uint32_t>& buildingsAt,
                           EntityIdAllocator& ids, NodeId node) {
     ++buildingsAt.at(node.value);
@@ -418,6 +516,20 @@ Building MakeSeedWorkshop(const CityParams& params, Pcg32& random,
     building.lotDepth = lot.depth;
     PlaceWorkspaces(building, type.workspace, ids,
                     static_cast<std::uint32_t>(params.city.deskAreaSquareMeters));
+    // The seed town stands on the street `FindFrontage` finds near its
+    // corner (task X, step X4). The workshop keeps the corner task S5a
+    // gives it, so only a frontage whose nearer end is that corner stands;
+    // when no frontage fits, the workshop keeps its corner and stands with
+    // no frontage set - the seed town is one block, and never lacks land.
+    if (const std::optional<Frontage> frontage =
+            FindFrontage(city, land, node, building.lotWidth,
+                         building.lotDepth, 2);
+        frontage.has_value() &&
+        EntranceOf(city, *frontage, building.lotWidth) == node) {
+        building.frontage = *frontage;
+        land.Take(LotRect(city, building.frontage, building.lotWidth,
+                          building.lotDepth));
+    }
     return building;
 }
 

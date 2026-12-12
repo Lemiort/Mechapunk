@@ -203,6 +203,8 @@ TEST(Transit, PlanRouteCutsTrips) {
             rooms.at(random.UniformInt(0, static_cast<std::uint32_t>(rooms.size()) - 1));
         const sim::Trip plan = world.PlanTrip(from, to);
         const std::vector<sim::RouteStep> route = world.PlanRoute(robot, from, to);
+        // Given back at once, as navigation tests do: left booked, cars fill.
+        world.ReleaseRoute(route);
         EXPECT_TRUE(sim::Continuous(route)) << "trip " << n;
         EXPECT_GT(sim::ArrivalTick(route), tick) << "trip " << n;
         std::vector<sim::RouteStep> rides;

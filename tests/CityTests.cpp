@@ -1,9 +1,12 @@
 // Buildings and their rooms: what a generated city puts inside its
-// buildings - floors, rooms, venues, sorting and findability - and that
-// the same seed gives the same city. The style each building is dressed in
-// is in CityStyleTests.cpp; the streets, the route planner and the free
-// plots of the grid are in CityStreetTests.cpp; the homes a habitat's plan
-// holds are in CityHomesTests.cpp.
+// buildings and where they stand - every building's frontage on a street
+// edge, its lot overlapping no street and no other lot (task X) - plus
+// the room counts and jobs, the venue opening hours, sorting and
+// findability, and that the same seed gives the same city. The rooms
+// themselves are in CityRoomsTests.cpp; the style each building is
+// dressed in is in CityStyleTests.cpp; the streets, the route planner
+// and the free plots of the grid are in CityStreetTests.cpp; the homes
+// a habitat's plan holds are in CityHomesTests.cpp.
 
 #include <gtest/gtest.h>
 
@@ -12,6 +15,7 @@
 #include <set>
 
 #include "mechapunk/sim/City.hpp"
+#include "mechapunk/sim/Land.hpp"
 #include "mechapunk/sim/Random.hpp"
 #include "mechapunk/sim/Settings.hpp"
 #include "mechapunk/sim/Venues.hpp"
@@ -111,5 +115,22 @@ TEST(City, SameSeedGivesSameCity) {
         EXPECT_EQ(first.buildings[index].name, second.buildings[index].name);
         EXPECT_EQ(first.buildings[index].entrance,
                   second.buildings[index].entrance);
+    }
+}
+
+// Every building stands on a street edge (task X, step X4): its frontage
+// is set, and its lot - `LotRect` over the frontage's width and depth -
+// overlaps no street and no other building's lot, the proof `LandMap::Fits`
+// gave where each building was made.
+TEST(CityBuildings, EveryBuildingHasAFrontage) {
+    const sim::City city = Generate(1, 2000);
+    ASSERT_GT(city.buildings.size(), 0U);
+    sim::LandMap land(city);
+    for (const sim::Building& building : city.buildings) {
+        ASSERT_TRUE(building.frontage.IsSet()) << building.name;
+        const sim::LandRect lot = sim::LotRect(
+            city, building.frontage, building.lotWidth, building.lotDepth);
+        EXPECT_TRUE(land.Fits(lot)) << building.name;
+        land.Take(lot);
     }
 }

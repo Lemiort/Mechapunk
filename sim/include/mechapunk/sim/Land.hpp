@@ -34,19 +34,6 @@ namespace mechapunk::sim {
 //   +y, yaw = 90 degrees x facing: 0 front toward +z, 1 toward +x, 2 toward
 //   -z, 3 toward -x (`FacingOf`).
 
-// Where a building stands: the street edge, its side and its offset along
-// the edge (decision 4). An unset frontage has `from == to`.
-struct Frontage {
-    NodeId from;
-    NodeId to;
-    std::int32_t side{1};
-    std::uint32_t offset{};
-
-    bool operator==(const Frontage&) const = default;
-
-    [[nodiscard]] bool IsSet() const { return from != to; }
-};
-
 // A rectangle of the land grid, whole metres, half-open: it covers the cells
 // x0 <= x < x1 and z0 <= z < z1.
 struct LandRect {

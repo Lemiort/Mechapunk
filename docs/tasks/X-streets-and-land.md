@@ -188,7 +188,7 @@ module table).
   answer twice.
 **Check:** build, ctest.
 
-### - [ ] X4. Buildings get a frontage (saves, generation, city-buildings, validation)
+### - [x] X4. Buildings get a frontage (saves, generation, city-buildings, validation)
 **Depends on:** X2, X3. **Save change:** yes, v79 (guide, rule 3: fixture and tests).
 **Open:** `City.hpp` (`struct Building`), `sim/src/CityInternal.hpp`,
 `sim/src/City.cpp` (`rg -n "buildingsAt|PickNode|depotNode" sim/src/City.cpp`),

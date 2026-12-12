@@ -213,6 +213,13 @@ City GenerateCity(const CityParams& requested, Pcg32& random,
         ++buildingsAt.at(node);
     }
 
+    // The land between the streets (task X, step X4), now that every edge
+    // is laid: every `Make*` stands its building on a street edge here,
+    // taking the lot's rectangle so no two lots stand on one another. The
+    // grid's edges are all axis-aligned by construction, which `LandMap`
+    // requires.
+    LandMap land(city);
+
     // Dormitories until every robot has a dorm bed, and habitats until
     // there are homes on the market for kMarketHomesPercent of them,
     // whichever is shorter of its goal first.
@@ -221,8 +228,9 @@ City GenerateCity(const CityParams& requested, Pcg32& random,
         // The dormitory in the middle of the grid, the workshop next to it.
         const NodeId middle{(size / 2 * size) + (size / 2)};
         city.buildings.push_back(
-            MakeSeedDormitory(params, random, buildingsAt, ids, middle));
-        city.buildings.push_back(MakeSeedWorkshop(params, random, buildingsAt, ids,
+            MakeSeedDormitory(params, random, city, land, buildingsAt, ids, middle));
+        city.buildings.push_back(MakeSeedWorkshop(params, random, city, land,
+                                                  buildingsAt, ids,
                                                   NodeId{middle.value + 1}));
         ++habitats;
     }
@@ -236,8 +244,9 @@ City GenerateCity(const CityParams& requested, Pcg32& random,
             dormBeds < params.residents &&
             (marketBeds >= marketGoal ||
              dormBeds * marketGoal <= marketBeds * static_cast<std::uint64_t>(params.residents));
-        Building habitat = MakeHabitat(params, random, buildingsAt, ids, ++habitats,
-                                       storeRotation, dormitory);
+        Building habitat = MakeHabitat(params, random, city, land, buildingsAt,
+                                       ids, ++habitats, storeRotation,
+                                       dormitory);
         for (const Room& room : habitat.rooms) {
             if (room.kind == RoomKind::Apartment) {
                 (room.apartmentClass == ApartmentClass::Dorm ? dormBeds : marketBeds) +=
@@ -269,7 +278,7 @@ City GenerateCity(const CityParams& requested, Pcg32& random,
     std::uint32_t jobs = 0;
     while (!seedTown && jobs < params.residents) {
         Building workplace =
-            MakeWorkplace(params, random, buildingsAt, ids, typeCounts);
+            MakeWorkplace(params, random, city, land, buildingsAt, ids, typeCounts);
         for (const Room& room : workplace.rooms) {
             jobs += room.capacity;
         }
@@ -284,7 +293,8 @@ City GenerateCity(const CityParams& requested, Pcg32& random,
         for (const RoomKind kind : {RoomKind::Cinema, RoomKind::Theater}) {
             for (std::uint32_t number = 1; number <= pairs; ++number) {
                 city.buildings.push_back(
-                    MakeVenueBuilding(params, random, buildingsAt, ids, kind, number));
+                    MakeVenueBuilding(params, random, city, land, buildingsAt,
+                                      ids, kind, number));
             }
         }
     }
@@ -327,6 +337,39 @@ City GenerateCity(const CityParams& requested, Pcg32& random,
         // A depot is one floor high, so it is dressed as a plain box or as
         // a single-storey workshop with roof lights.
         depot.style = StyleOf(depot.kind, depot.id, depot.floors);
+        // The depot stands on the street along its line (task X, step X4):
+        // a frontage near the first station's corner, reach 0 - only the
+        // edges touching that corner - and only the edges along the line's
+        // axis, so the depot faces the street its trains run on (a row
+        // line's edges have equal z, a column line's equal x). As with the
+        // other buildings the depot stands where `EntranceOf` puts it, on
+        // the nearer end of its frontage when that end holds a free
+        // corner; its own corner stays reserved in `buildingsAt` as now.
+        // When no frontage fits, the depot keeps its corner with no
+        // frontage set.
+        const std::function<bool(const CityEdge&)> alongLine =
+            [&line, &city](const CityEdge& edge) {
+                return line.axis == LineAxis::Row
+                           ? city.nodes[edge.from.value].z ==
+                                 city.nodes[edge.to.value].z
+                           : city.nodes[edge.from.value].x ==
+                                 city.nodes[edge.to.value].x;
+            };
+        if (const std::optional<Frontage> frontage = FindFrontage(
+                city, land, depotNode, depot.lotWidth, depot.lotDepth, 0,
+                alongLine)) {
+            const NodeId nearer = EntranceOf(city, *frontage, depot.lotWidth);
+            if (nearer == depotNode ||
+                buildingsAt.at(nearer.value) < kCornersPerNode) {
+                if (nearer != depotNode) {
+                    ++buildingsAt.at(nearer.value);
+                }
+                depot.frontage = *frontage;
+                depot.entrance = nearer;
+                land.Take(LotRect(city, depot.frontage, depot.lotWidth,
+                                  depot.lotDepth));
+            }
+        }
         city.lines.at(index).depot = depot.id;
         city.buildings.push_back(std::move(depot));
     }
