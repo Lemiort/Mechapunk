@@ -245,7 +245,7 @@ std::optional<CityView::Placement> CityView::DriverPlacement(const RobotFrame& r
         const float toward = glm::dot(platform - train.position, right) >= 0.0F ? 1.0F : -1.0F;
         const vec3 door = train.position + (train.forward * (kCarOffsets.back() * kS));
         const vec3 floor{0.0F, kCarFloorMeters * kS, 0.0F};
-        exact(door + (right * (toward * kDoorOutsideMeters * kS)));
+        exact(door + (right * (toward * kDoorOutsideMeters * kS)) + floor);
         exact(door + (right * (toward * kDoorInsideMeters * kS)) + floor);
         exact(CabOf(plan->line, state));
     };

@@ -161,7 +161,10 @@ inline float SideOf(sim::Direction direction) {
 // The two cars' middles, ahead of and behind the train's middle.
 constexpr std::array<float, 2> kCarOffsets{-6.8F, 6.8F};
 
-constexpr float kCarFloorMeters = 0.45F;
+// Over the track's deck: the car's floor, on its bogies, and the platforms'
+// level with it.
+constexpr float kCarFloorMeters = 1.15F;
+constexpr float kPlatformMeters = kCarFloorMeters;
 
 // A door's inside and outside, across the car from its middle.
 constexpr float kDoorInsideMeters = 1.1F;

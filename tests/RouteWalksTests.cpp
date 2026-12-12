@@ -41,10 +41,10 @@ TEST(RouteWalks, APlatformsStairsStandAtBothOfItsEnds) {
     ASSERT_FALSE(city.guideway.platforms.empty());
     const std::uint32_t platform = 0;
     const auto frame = route::PlatformFrameOf(city, platform);
-    // The platform stands on the top of its track: a level 0 line's deck is
-    // 8 m over the street, a level 1 line's 14 m.
-    const auto deck = frame.middle.y / kMeters;
-    EXPECT_TRUE(deck == 8.0F || deck == 14.0F) << deck;
+    // The platform's floor is kPlatformMeters over the top of its track: a
+    // level 0 line's deck is 8 m over the street, a level 1 line's 14 m.
+    const auto deck = (frame.middle.y / kMeters) - mechapunk::kPlatformMeters;
+    EXPECT_TRUE(std::abs(deck - 8.0F) < 1e-3F || std::abs(deck - 14.0F) < 1e-3F) << deck;
     // Its two ends are 28 m apart along it, and both tops are on its deck.
     const auto behind = route::StairsOf(city, platform, -1.0F);
     const auto ahead = route::StairsOf(city, platform, 1.0F);
@@ -101,11 +101,12 @@ TEST(RouteWalks, ABoardingRobotStandsInItsCarAndStepsInByTheNearestDoor) {
     EXPECT_NEAR(std::abs(glm::dot(place - middle, right) / kMeters),
                 route::kAboardSideMeters, 1e-4F);
     // The rider comes from the platform side of the car; its door pair stands
-    // outside the car's wall and inside at the car's floor.
+    // outside the car's wall and inside, both at the car's floor (the
+    // platform is level with it).
     const auto [outside, inside] = route::DoorFor(car, middle + (right * (3.0F * kMeters)));
     EXPECT_NEAR(glm::dot(outside - middle, right) / kMeters, mechapunk::kDoorOutsideMeters, 1e-4F);
     EXPECT_NEAR(glm::dot(inside - middle, right) / kMeters, mechapunk::kDoorInsideMeters, 1e-4F);
-    EXPECT_NEAR(outside.y, middle.y, 1e-4F);
+    EXPECT_NEAR((outside.y - middle.y) / kMeters, mechapunk::kCarFloorMeters, 1e-4F);
     EXPECT_NEAR((inside.y - middle.y) / kMeters, mechapunk::kCarFloorMeters, 1e-4F);
     // A point on the other side of the car uses that side's doors.
     const auto [otherOutside, otherInside] = route::DoorFor(car, middle - (right * (3.0F * kMeters)));

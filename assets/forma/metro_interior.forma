@@ -23,3 +23,6 @@ metro_interior = box(2.74, 0.05, 12.6, at=(0, 0.425, -0.15))
   | add(box(0.5, 0.6, 0.08, at=(0, 1.2, 5.1)))
   | add(box(1.6, 0.06, 0.06, at=[(0, 2.62, -6.44), (0, 2.62, -6.51)]))
   | add(box(0.06, 2.2, 0.06, at=[(0.78, 1.52, -6.44), (-0.78, 1.52, -6.44), (0.78, 1.52, -6.51), (-0.78, 1.52, -6.51)]))
+  # On the bogies (after task T): the whole of it 0.7 m up, the floor at
+  # 1.15 m over the deck - the coordinates above are from before the lift.
+  | move(0, 0.7, 0)  # lift

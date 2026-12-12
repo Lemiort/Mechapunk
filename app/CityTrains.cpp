@@ -38,8 +38,17 @@ void CityView::SubmitTrains(RenderQueue& queue, double renderTick) {
     if (!trainLoaded_) {
         LoadTrainMeshes();
     }
+    // The lights of this frame's cars, lit by UpdateLights (CityLights.cpp).
+    trainBeams_.clear();
+    trainSaloons_.clear();
     for (const sim::TrainState& state : metro_.TrainsAt(renderTick)) {
         const TrainPose train = TrainPoseOf(state);
+        // How far it has rolled the way it faces: along the line while it
+        // runs, along its way while it goes in or out of the depot. The
+        // wheels turn with it (a jump when it turns round, standing).
+        const double rolled = state.phase == sim::TrainState::Phase::Running && !state.onDepotWay
+                                  ? (state.towardEnd ? state.meters : -state.meters)
+                                  : state.alongMm * 0.001 * (state.depotBackward ? -1.0 : 1.0);
         const bool running = state.phase == sim::TrainState::Phase::Running;
         const LineFrame frame = FrameOf(state.line);
         // The doors on the platform's side slide open while it stands there.
@@ -58,10 +67,17 @@ void CityView::SubmitTrains(RenderQueue& queue, double renderTick) {
             const CarLamps lamps = !lit ? CarLamps::None
                                    : ahead == frontDrives ? CarLamps::Head
                                                           : CarLamps::Tail;
+            if (lit) {
+                const CarLights lights = CarLightsOf(car.position, car.forward, !ahead, kS);
+                trainSaloons_.push_back(lights.saloon);
+                if (lamps == CarLamps::Head) {
+                    trainBeams_.push_back(lights);
+                }
+            }
             for (const TrainDraw& draw :
                  CarDraws(car.position, car.forward, !ahead, platformRight ? 0.0F : slide,
                           platformRight ? slide : 0.0F, lamps, route_detail::kDrawnSeats,
-                          route_detail::kDrawnStanding, kS)) {
+                          route_detail::kDrawnStanding, kS, static_cast<float>(rolled))) {
                 const Mesh* mesh = trainMeshes_.at(static_cast<std::size_t>(draw.piece)).get();
                 if (mesh == nullptr) {
                     continue;

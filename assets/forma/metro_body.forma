@@ -26,3 +26,6 @@ metro_body = _outer
   | add(box(1.6, 0.16, 2.6, at=(0, 3.2, -2.2)))
   | add(box(1.4, 0.14, 1.8, at=(0, 3.2, 2.4)))
   | add(box(0.9, 0.12, 0.9, at=(0, 3.2, -5.2)))
+  # On the bogies (after task T): the whole of it 0.7 m up, the floor at
+  # 1.15 m over the deck - the coordinates above are from before the lift.
+  | move(0, 0.7, 0)  # lift

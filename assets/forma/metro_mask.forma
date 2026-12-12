@@ -21,3 +21,6 @@ metro_mask = _front
       | cut(box(0.4, 1.0, 1.75), at=[(1.42, 1.85, -5.2), (-1.42, 1.85, -5.2)])
       | cut(box(0.4, 1.0, 0.45), at=[(1.42, 1.85, 4.45), (-1.42, 1.85, 4.45)]))
   | cut(box(0.4, 0.9, 0.95), at=[(1.42, 1.9, 5.55), (-1.42, 1.9, 5.55)])
+  # On the bogies (after task T): the whole of it 0.7 m up, the floor at
+  # 1.15 m over the deck - the coordinates above are from before the lift.
+  | move(0, 0.7, 0)  # lift

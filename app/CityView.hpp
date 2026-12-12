@@ -648,6 +648,12 @@ private:
     // How many of `streetLamps_` already have a spot light in the scene.
     std::size_t streetLampsLit_{0};
     std::vector<LitLamp> litLamps_;
+    // This frame's train lights (SubmitTrains), lit by UpdateLights from the
+    // pools starting here.
+    std::vector<CarLights> trainBeams_;
+    std::vector<glm::vec3> trainSaloons_;
+    std::size_t trainBeamStart_{};
+    std::size_t trainSaloonStart_{};
     glm::vec3 center_{0.0F};
     // The corners of the grid as drawn, to tell which plots a growth brings inside.
     glm::vec3 minimum_{0.0F};

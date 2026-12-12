@@ -1,0 +1,12 @@
+# One wheelset of the metro car (after task T): two wheels 0.84 m across on
+# their axle, each with a flange on its inner side, a hub and five holes in its
+# web so it shows turning. Wheelset-local axes: the axle along x, its middle
+# at the origin (the view turns it about x as the car rolls); the treads
+# 0.72 m either side, on the rails.
+_wheel = cyl(0.42, 0.13, segs=40, axis=x)
+  | cut(cyl(0.06, 0.4, segs=12, axis=x, at=[(0, 0.25, 0), (0, 0.077, 0.238), (0, -0.202, 0.147), (0, -0.202, -0.147), (0, 0.077, -0.238)]))
+metro_wheelset = _wheel | move(0.72, 0, 0)
+  | add(_wheel | move(-0.72, 0, 0))
+  | add(cyl(0.46, 0.03, segs=40, axis=x, at=[(0.64, 0, 0), (-0.64, 0, 0)]))
+  | add(cyl(0.16, 0.22, segs=20, axis=x, at=[(0.72, 0, 0), (-0.72, 0, 0)]))
+  | add(cyl(0.08, 1.9, segs=16, axis=x))

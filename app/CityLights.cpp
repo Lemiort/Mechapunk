@@ -53,6 +53,21 @@ constexpr float kStreetLampCutoff = 62.0F;
 
 constexpr vec3 kStreetLampColor{1.2F, 0.94F, 0.6F};
 
+// A train's head lamps: a cool white beam down onto the rails ahead, narrow,
+// since a spot light reaches on as far as its cone does.
+constexpr vec3 kHeadlampColor{1.1F, 1.05F, 0.95F};
+
+constexpr float kHeadlampCutoff = 14.0F;
+
+// Scene lights kept for the trains nearest the camera's focus: a spot light
+// for each driving end's head lamps and a point light in each car's saloon.
+constexpr std::size_t kTrainBeamPool = 12;
+
+constexpr std::size_t kTrainSaloonPool = 24;
+
+// A car's saloon lamp: the warm light of the lamps in the city's rooms.
+constexpr vec3 kSaloonLampColor{1.0F, 0.8F, 0.55F};
+
 // Lights kept lit nearest the camera's focus; every one costs two passes of
 // the deferred renderer. Glowing signs and lamp bulbs still show far away.
 constexpr std::size_t kNeonLightBudget = 96;
@@ -95,7 +110,18 @@ void CityView::AddLights(Scene& scene) {
                                                0.0F));  // sky fill
     scene.AddDirectionalLight(DirectionalLight(-0.3F, -1.0F, -0.4F, 0.0F, 0.0F,
                                                0.0F));  // inspection
+    // The trains' head lamps first, so the street lamps SyncLights adds as
+    // the city grows follow them.
+    trainBeamStart_ = scene.GetSpotLights().size();
+    for (std::size_t beam = 0; beam < kTrainBeamPool; ++beam) {
+        scene.AddSpotLight(SpotLight(0.0F, kHiddenDepth, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, kHiddenDepth, 0.0F,
+                                     kHeadlampCutoff));
+    }
     SyncLights(scene);
+    trainSaloonStart_ = scene.GetPointLights().size();
+    for (std::size_t saloon = 0; saloon < kTrainSaloonPool; ++saloon) {
+        scene.AddPointLight(PointLight(0.0F, kHiddenDepth, 0.0F, 0.0F, 0.0F, 0.0F, kLampPower));
+    }
     lampPoolStart_ = scene.GetPointLights().size();
     for (std::size_t lamp = 0; lamp < kLampPool; ++lamp) {
         scene.AddPointLight(PointLight(0.0F, kHiddenDepth, 0.0F, 0.0F, 0.0F,
@@ -194,19 +220,69 @@ void CityView::UpdateLights(Scene& scene, double minuteOfDay,
             points[index].SetColor(vec3(0.0F));
         }
     }
+    // The trains' lights come on at dusk too: the head lamps of the driving
+    // ends and the saloons nearest the focus; the rest of each pool waits
+    // far under the city.
+    const float night = 1.0F - daylight;
+    const auto spots = scene.GetSpotLights();
+    const auto isBeam = [this](std::size_t index) {
+        return index >= trainBeamStart_ && index < trainBeamStart_ + kTrainBeamPool;
+    };
+    {
+        std::vector<vec3> lamps;
+        lamps.reserve(trainBeams_.size());
+        for (const CarLights& beam : trainBeams_) {
+            lamps.push_back(beam.headlamp);
+        }
+        const std::vector<float> weights = NearestWeights(lamps, focus, kTrainBeamPool);
+        std::size_t slot = 0;
+        for (std::size_t index = 0; index < trainBeams_.size() && slot < kTrainBeamPool; ++index) {
+            if (weights[index] <= 0.0F || night <= 0.0F || trainBeamStart_ + slot >= spots.size()) {
+                continue;
+            }
+            SpotLight& lamp = spots[trainBeamStart_ + slot++];
+            lamp.SetPos(trainBeams_[index].headlamp);
+            lamp.SetTarget(trainBeams_[index].beamTarget);
+            lamp.SetColor(kHeadlampColor * night * weights[index]);
+        }
+        for (; slot < kTrainBeamPool && trainBeamStart_ + slot < spots.size(); ++slot) {
+            SpotLight& lamp = spots[trainBeamStart_ + slot];
+            lamp.SetPos({0.0F, kHiddenDepth, 0.0F});
+            lamp.SetTarget({0.0F, kHiddenDepth, 0.0F});
+            lamp.SetColor(vec3(0.0F));
+        }
+        const std::vector<float> saloonWeights = NearestWeights(trainSaloons_, focus, kTrainSaloonPool);
+        slot = 0;
+        for (std::size_t index = 0; index < trainSaloons_.size() && slot < kTrainSaloonPool; ++index) {
+            if (saloonWeights[index] <= 0.0F || night <= 0.0F ||
+                trainSaloonStart_ + slot >= points.size()) {
+                continue;
+            }
+            PointLight& lamp = points[trainSaloonStart_ + slot++];
+            lamp.SetPos(trainSaloons_[index]);
+            lamp.SetColor(kSaloonLampColor * night * saloonWeights[index]);
+        }
+        for (; slot < kTrainSaloonPool && trainSaloonStart_ + slot < points.size(); ++slot) {
+            points[trainSaloonStart_ + slot].SetPos({0.0F, kHiddenDepth, 0.0F});
+            points[trainSaloonStart_ + slot].SetColor(vec3(0.0F));
+        }
+    }
     // Street lamps come on at dusk. By day they point nowhere, which the
     // renderer skips.
     const vec3 street = kStreetLampColor * (1.0F - daylight);
     const bool lit = daylight < 1.0F;
-    const auto spots = scene.GetSpotLights();
     std::vector<vec3> bulbs;
     bulbs.reserve(spots.size());
-    for (const SpotLight& lamp : spots) {
-        bulbs.push_back(lamp.GetPos());
+    for (std::size_t index = 0; index < spots.size(); ++index) {
+        // A train's beam is no street lamp: kept out of their budget.
+        bulbs.push_back(isBeam(index) ? vec3{0.0F, kHiddenDepth, 0.0F} : spots[index].GetPos());
     }
     const std::vector<float> lampWeights =
         NearestWeights(bulbs, focus, kStreetLampBudget);
     for (std::size_t index = 0; index < spots.size(); ++index) {
+        if (isBeam(index)) {
+            continue;
+        }
         SpotLight& lamp = spots[index];
         const vec3 bulb = bulbs[index];
         lamp.SetColor(street * lampWeights[index]);

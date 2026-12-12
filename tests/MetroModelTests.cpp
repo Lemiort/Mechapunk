@@ -44,16 +44,17 @@ std::vector<ObjVertex> VerticesOf(std::string_view name) {
     return vertices;
 }
 
-// The models in the car's own axes: y up from the rail, x across, z along
-// the car with the cab toward +z (task T, "Design").
+// The models in the car's own axes: y up from the track's deck (the rails'
+// top 0.2 m over it), x across, z along the car with the cab toward +z
+// (task T, "Design"); the body stands 0.7 m up on its bogies since.
 constexpr std::array<std::string_view, 9> kCarModels{
     "metro_body",           "metro_mask",          "metro_glass",
     "metro_underframe",     "metro_interior",      "metro_poles",
     "metro_lights_accent",  "metro_headlights_accent", "metro_taillights_accent"};
 
-// Within x +-1.45, y 0 to 3.3, z +-6.55, a millimetre's rounding allowed.
+// Within x +-1.45, y 0 to 4.0, z +-6.55, a millimetre's rounding allowed.
 constexpr float kHalfWidth = 1.45F;
-constexpr float kHeight = 3.3F;
+constexpr float kHeight = 4.0F;
 constexpr float kHalfLength = 6.55F;
 constexpr float kRounding = 0.001F;
 
@@ -73,7 +74,7 @@ TEST(MetroModel, EveryCarModelStaysWithinTheCar) {
 }
 
 TEST(MetroModel, TheBodyLeavesTheDoorOpeningsFree) {
-    // The openings: 1.3 m wide, from the floor (0.45 m) to 2.40 m, their
+    // The openings: 1.3 m wide, from the floor (1.15 m) to 3.10 m, their
     // middles at z = +-3.4 on both sides (sim::kDoorAlongMm). A vertex on an
     // opening's edge is the frame; one inside it, 1 cm from every edge, would
     // be shell standing in a doorway.
@@ -83,7 +84,7 @@ TEST(MetroModel, TheBodyLeavesTheDoorOpeningsFree) {
     for (const ObjVertex& vertex : vertices) {
         for (const float middle : {3.4F, -3.4F}) {
             const bool inside = std::abs(vertex.x) > 1.2F &&
-                                vertex.y > 0.45F + kMargin && vertex.y < 2.40F - kMargin &&
+                                vertex.y > 1.15F + kMargin && vertex.y < 3.10F - kMargin &&
                                 std::abs(vertex.z - middle) < 0.65F - kMargin;
             EXPECT_FALSE(inside) << vertex.x << " " << vertex.y << " " << vertex.z;
         }
@@ -168,16 +169,91 @@ TEST(MetroModel, SeatedRidersFaceTheAisle) {
 
 // The driver sits in the cab - the last 1.7 m of the car - on the seat the
 // interior model has there, its top at a sitting figure's hip (0.45 m over
-// the car's floor, 0.45 m over the rail).
+// the car's floor, 1.15 m over the deck).
 TEST(MetroModel, TheDriverSitsInTheCab) {
     EXPECT_GT(mechapunk::kCabSeatMeters, 4.8F);
     EXPECT_LT(mechapunk::kCabSeatMeters, mechapunk::kCarEndMeters);
     float top = 0.0F;
     for (const ObjVertex& vertex : VerticesOf("metro_interior")) {
         if (std::abs(vertex.x) < 0.3F && std::abs(vertex.z - mechapunk::kCabSeatMeters) < 0.3F &&
-            vertex.y < 1.0F) {
+            vertex.y < 1.7F) {
             top = std::max(top, vertex.y);
         }
     }
-    EXPECT_NEAR(top - 0.45F, 0.45F, 0.05F);
+    EXPECT_NEAR(top - 1.15F, 0.45F, 0.05F);
+}
+
+// The running gear (after task T): a wheelset's wheels are 0.84 m across, their
+// treads on the rails (0.7 m either side of the track's middle); posed at its
+// axle, the wheel's foot stands on the rails' top.
+TEST(MetroModel, WheelsStandOnTheRails) {
+    const std::vector<ObjVertex> vertices = VerticesOf("metro_wheelset");
+    ASSERT_FALSE(vertices.empty()) << "run python scripts/export_forma.py";
+    float tread = 0.0F;
+    for (const ObjVertex& vertex : vertices) {
+        // The wheel's outer face (0.785 m out); the flange is on the inner.
+        if (std::abs(vertex.x) > 0.75F && std::abs(vertex.x) < 0.8F) {
+            tread = std::max(tread, std::hypot(vertex.y, vertex.z));
+        }
+    }
+    EXPECT_NEAR(tread, mechapunk::kWheelRadiusMeters, 0.01F);
+    EXPECT_NEAR(mechapunk::kAxleMeters - mechapunk::kWheelRadiusMeters, mechapunk::kRailTopMeters, 1e-4F);
+    // The car's bogies keep to it, and leave the wheelsets room: no part of
+    // the underframe within a wheel's tread, round each axle.
+    for (const ObjVertex& vertex : VerticesOf("metro_underframe")) {
+        for (const float axle : mechapunk::kAxleAlongMeters) {
+            const bool inWheel = std::abs(std::abs(vertex.x) - 0.72F) < 0.06F &&
+                                 std::hypot(vertex.y - mechapunk::kAxleMeters, vertex.z - axle) <
+                                     mechapunk::kWheelRadiusMeters - 0.01F;
+            EXPECT_FALSE(inWheel) << vertex.x << " " << vertex.y << " " << vertex.z;
+        }
+    }
+}
+
+// On a posed car the four wheelsets stand at the axles, and rolling turns
+// them: a quarter of a wheel's round for a quarter of its rim.
+TEST(MetroModel, WheelsTurnAsTheCarRolls) {
+    constexpr float kUnit = mechapunk::CityView::kUnitsPerMeter;
+    const glm::vec3 forward{0.0F, 0.0F, 1.0F};
+    const auto wheels = [&](float rolled) {
+        std::vector<Transform> found;
+        for (const mechapunk::TrainDraw& draw : mechapunk::CarDraws(
+                 {0.0F, 0.0F, 0.0F}, forward, false, 0.0F, 0.0F, mechapunk::CarLamps::None, 16, 24,
+                 kUnit, rolled)) {
+            if (draw.piece == mechapunk::TrainPiece::Wheels) {
+                found.push_back(draw.transform);
+            }
+        }
+        return found;
+    };
+    const std::vector<Transform> still = wheels(0.0F);
+    ASSERT_EQ(still.size(), 4U);
+    for (std::size_t index = 0; index < still.size(); ++index) {
+        EXPECT_NEAR(still[index].position.y / kUnit, mechapunk::kAxleMeters, 1e-3F);
+        EXPECT_NEAR(still[index].position.z / kUnit, mechapunk::kAxleAlongMeters.at(index), 1e-3F);
+    }
+    const float quarter = mechapunk::kWheelRadiusMeters * 3.14159265F * 0.5F;
+    const std::vector<Transform> rolled = wheels(quarter);
+    ASSERT_EQ(rolled.size(), 4U);
+    EXPECT_NEAR(rolled[0].rotationDegrees.x - still[0].rotationDegrees.x, 90.0F, 0.1F);
+}
+
+// The head lamp's beam leaves the cab's nose and falls on the rails ahead of
+// it, the way the cab faces; the saloon's lamp hangs inside the car.
+TEST(MetroModel, TheHeadlampsLightTheRailsAhead) {
+    constexpr float kUnit = mechapunk::CityView::kUnitsPerMeter;
+    const glm::vec3 forward = glm::normalize(glm::vec3{1.0F, 0.0F, 1.0F});
+    const glm::vec3 middle{2.0F, 1.0F, 3.0F};
+    for (const bool turned : {false, true}) {
+        const mechapunk::CarLights lights = mechapunk::CarLightsOf(middle, forward, turned, kUnit);
+        const float faces = turned ? -1.0F : 1.0F;
+        const float nose = glm::dot(lights.headlamp - middle, forward) / kUnit * faces;
+        const float beam = glm::dot(lights.beamTarget - middle, forward) / kUnit * faces;
+        EXPECT_GT(nose, mechapunk::kCarEndMeters);
+        EXPECT_GT(beam, nose + 10.0F);
+        EXPECT_NEAR((lights.beamTarget.y - middle.y) / kUnit, mechapunk::kRailTopMeters, 1e-3F);
+        EXPECT_LT(lights.beamTarget.y, lights.headlamp.y);
+        EXPECT_NEAR(glm::distance(lights.saloon, middle) / kUnit, mechapunk::kSaloonLampMeters, 1e-3F);
+        EXPECT_LT(mechapunk::kSaloonLampMeters, kHeight);
+    }
 }

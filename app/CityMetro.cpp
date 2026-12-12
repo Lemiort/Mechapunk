@@ -92,8 +92,10 @@ void CityView::AddStations() {
                          vec3{std::max(a.x, b.x), height, std::max(a.z, b.z)}, color, glows);
         };
         const float middle = (inner + outer) * 0.5F;
-        // The platform, its glowing edge, and a canopy on posts.
-        box(-kPlatformHalfLength, kPlatformHalfLength, inner, outer, top - deck, top, kTrackSteel);
+        // The platform, its glowing edge, and a canopy on posts. Its floor is
+        // kPlatformMeters over the track's deck, level with the cars'.
+        box(-kPlatformHalfLength, kPlatformHalfLength, inner, outer, top - (kPlatformMeters * kS) - deck,
+            top, kTrackSteel);
         box(-kPlatformHalfLength, kPlatformHalfLength, inner, inner + 0.25F, top, top + (0.03F * kS),
             kStationSign, true);
         // The canopy is an open steel frame, so the riders waiting under it
@@ -109,8 +111,8 @@ void CityView::AddStations() {
             box(post - 0.1F, post + 0.1F, outer - 0.3F, outer - 0.1F, top, top + (3.3F * kS), kTrackSteel);
         }
         for (const float column : {-11.0F, 11.0F}) {
-            box(column - 0.45F, column + 0.45F, middle - 0.45F, middle + 0.45F, 0.0F, top - deck,
-                kTrackSteel);
+            box(column - 0.45F, column + 0.45F, middle - 0.45F, middle + 0.45F, 0.0F,
+                top - (kPlatformMeters * kS) - deck, kTrackSteel);
         }
         // Stairs down to the pavement at each end, and the M sign at their foot.
         for (const float end : {-1.0F, 1.0F}) {

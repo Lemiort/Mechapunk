@@ -3,6 +3,8 @@
 #include "TrainLook.hpp"
 
 #include <array>
+#include <cmath>
+#include <numbers>
 
 #include "Sockets.hpp"
 #include "mechapunk/sim/Boarding.hpp"
@@ -20,10 +22,13 @@ constexpr glm::vec3 kSeatBlue{0.08F, 0.1F, 0.25F};
 constexpr glm::vec3 kGlassTint{0.35F, 0.45F, 0.5F};
 constexpr glm::vec3 kWhite{1.0F, 1.0F, 1.0F};
 constexpr glm::vec3 kRed{1.0F, 0.05F, 0.05F};
+constexpr glm::vec3 kSteel{0.42F, 0.42F, 0.44F};
+// The saloon's lamps: warm white, cosy in the evening.
+constexpr glm::vec3 kWarmWhite{1.0F, 0.84F, 0.6F};
 // Glowing parts shine as the kit's neon does.
 constexpr float kGlow = 3.0F;
-// The car's floor over the rail (kCarFloorMeters): a seat's and a leaf's foot.
-constexpr float kFloorMeters = 0.45F;
+// The car's floor over the deck (kCarFloorMeters): a seat's and a leaf's foot.
+constexpr float kFloorMeters = 1.15F;
 
 Transform TransformOf(const PropFrame& frame, float unit) {
     return {.position = frame.origin,
@@ -47,6 +52,7 @@ const char* TrainPieceName(TrainPiece piece) {
         case TrainPiece::Seat: return "metro_seat";
         case TrainPiece::Headlights: return "metro_headlights_accent";
         case TrainPiece::TailLights: return "metro_taillights_accent";
+        case TrainPiece::Wheels: return "metro_wheelset";
         case TrainPiece::Count: break;
     }
     return "";
@@ -63,7 +69,8 @@ TrainPieceLook TrainPieceLookOf(TrainPiece piece) {
         case TrainPiece::Seat: return {.color = kSeatBlue};
         case TrainPiece::Glass:
         case TrainPiece::DoorGlass: return {.color = kGlassTint, .glass = true};
-        case TrainPiece::Lights:
+        case TrainPiece::Wheels: return {.color = kSteel};
+        case TrainPiece::Lights: return {.color = kWarmWhite, .glow = kWarmWhite * kGlow};
         case TrainPiece::Headlights: return {.color = kWhite, .glow = kWhite * kGlow};
         case TrainPiece::TailLights: return {.color = kRed, .glow = kRed * kGlow};
         case TrainPiece::Count: break;
@@ -71,9 +78,18 @@ TrainPieceLook TrainPieceLookOf(TrainPiece piece) {
     return {};
 }
 
+CarLights CarLightsOf(glm::vec3 position, glm::vec3 forward, bool turned, float unit) {
+    const PropFrame car{.origin = position, .forward = forward};
+    const PropFrame shell = car.Attach(Socket{.facesBack = turned}, unit);
+    return {.headlamp = shell.At({0.0F, kHeadlampMeters, kCarEndMeters + 0.1F}, unit),
+            .beamTarget = shell.At({0.0F, kRailTopMeters, kCarEndMeters + kBeamMeters}, unit),
+            .saloon = car.At({0.0F, kSaloonLampMeters, 0.0F}, unit)};
+}
+
 std::vector<TrainDraw> CarDraws(glm::vec3 position, glm::vec3 forward, bool turned,
                                 float slideLeft, float slideRight, CarLamps lamps,
-                                std::uint32_t seats, std::uint32_t standing, float unit) {
+                                std::uint32_t seats, std::uint32_t standing, float unit,
+                                float rolledMeters) {
     std::vector<TrainDraw> draws;
     // The car's frame the way the train faces: the doors and the places are
     // given in it (`sim::PlaceOf`: along ahead, across to the right); the
@@ -86,6 +102,15 @@ std::vector<TrainDraw> CarDraws(glm::vec3 position, glm::vec3 forward, bool turn
                                    TrainPiece::Interior, TrainPiece::Poles, TrainPiece::Lights,
                                    TrainPiece::Glass}) {
         draws.push_back({.piece = piece, .transform = TransformOf(shell, unit)});
+    }
+    // The wheelsets, in the car's frame the way the train faces: rolling
+    // ahead turns a wheel's top ahead, about the axle (the model's x).
+    const float spin = static_cast<float>(
+        std::fmod(static_cast<double>(rolledMeters) / kWheelRadiusMeters, 2.0 * std::numbers::pi));
+    for (const float along : kAxleAlongMeters) {
+        Transform wheels = TransformOf(car.Attach(Socket{.offset = {0.0F, kAxleMeters, along}}, unit), unit);
+        wheels.rotationDegrees.x += glm::degrees(spin);
+        draws.push_back({.piece = TrainPiece::Wheels, .transform = wheels});
     }
     if (lamps != CarLamps::None) {
         draws.push_back({.piece = lamps == CarLamps::Head ? TrainPiece::Headlights : TrainPiece::TailLights,

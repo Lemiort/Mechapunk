@@ -1,19 +1,24 @@
-# Under the metro car (task T1): two bogies (frames, springs, wheels on their
-# axles, brake discs), the third-rail shoes, the skirts, the boxes of the
-# equipment under the floor and the couplers. Game axes as metro_body.
-def bogie(z) = box(2.1, 0.12, 2.2, at=(0, 0.24, z))
-  | add(box(0.16, 0.1, 2.4, at=(0.98, 0.18, z)))
-  | add(box(0.16, 0.1, 2.4, at=(-0.98, 0.18, z)))
-  | add(cyl(0.2, 0.09, segs=28, axis=x, at=[(0.78, 0.2, z + 0.6), (-0.78, 0.2, z + 0.6), (0.78, 0.2, z - 0.6), (-0.78, 0.2, z - 0.6)]))
-  | add(cyl(0.05, 1.7, segs=12, axis=x, at=[(0, 0.2, z + 0.6), (0, 0.2, z - 0.6)]))
-  | add(cyl(0.15, 0.04, segs=24, axis=x, at=[(0.55, 0.2, z + 0.6), (-0.55, 0.2, z + 0.6), (0.55, 0.2, z - 0.6), (-0.55, 0.2, z - 0.6)]))
-  | add(cyl(0.06, 0.12, segs=12, axis=y, at=[(0.98, 0.34, z + 0.6), (-0.98, 0.34, z + 0.6), (0.98, 0.34, z - 0.6), (-0.98, 0.34, z - 0.6)]))
-  | add(box(0.06, 0.06, 0.3, at=[(1.36, 0.1, z + 1.05), (-1.36, 0.1, z + 1.05)]))
-  | add(box(0.3, 0.04, 0.06, at=[(1.22, 0.12, z + 1.05), (-1.22, 0.12, z + 1.05)]))
+# Under the metro car (task T1, made real after task T): two bogies - side
+# frames outside the wheels, a transom, axle boxes on primary springs, air
+# springs under a bolster, a traction motor and a brake unit at each axle - the
+# third-rail shoes, the skirts, the equipment boxes under the floor and the
+# couplers. The wheelsets turn, so they are metro_wheelset, drawn at each
+# axle by the view. Game axes as metro_body: the deck at y = 0, the rails' top
+# at 0.2, the axles at 0.62 and 1.1 m either side of a bogie's middle.
+def bogie(z) = box(0.12, 0.28, 2.9, at=[(0.92, 0.66, z), (-0.92, 0.66, z)])
+  | add(box(1.84, 0.22, 0.5, at=(0, 0.7, z)))
+  | add(box(0.2, 0.24, 0.32, at=[(0.9, 0.62, z + 1.1), (-0.9, 0.62, z + 1.1), (0.9, 0.62, z - 1.1), (-0.9, 0.62, z - 1.1)]))
+  | add(cyl(0.07, 0.14, segs=12, axis=y, at=[(0.92, 0.85, z + 1.1), (-0.92, 0.85, z + 1.1), (0.92, 0.85, z - 1.1), (-0.92, 0.85, z - 1.1)]))
+  | add(cyl(0.2, 0.2, segs=20, axis=y, at=[(0.78, 0.91, z), (-0.78, 0.91, z)]))
+  | add(box(2.0, 0.08, 0.6, at=(0, 1.05, z)))
+  | add(cyl(0.2, 0.5, segs=16, axis=x, at=[(0.3, 0.62, z + 0.52), (-0.3, 0.62, z - 0.52)]))
+  | add(box(0.1, 0.22, 0.1, at=[(0.62, 0.62, z + 0.6), (-0.62, 0.62, z + 0.6), (0.62, 0.62, z - 0.6), (-0.62, 0.62, z - 0.6)]))
+  | add(box(0.06, 0.34, 0.06, at=[(1.08, 0.5, z + 1.1), (-1.08, 0.5, z + 1.1)]))
+  | add(box(0.34, 0.05, 0.14, at=[(1.2, 0.33, z + 1.1), (-1.2, 0.33, z + 1.1)]))
 metro_underframe = bogie(4.4)
   | add(bogie(-4.4))
-  | add(box(0.04, 0.26, 6.2, at=[(1.37, 0.27, 0), (-1.37, 0.27, 0)]))
-  | add(box(0.04, 0.26, 0.6, at=[(1.37, 0.27, 6.0), (-1.37, 0.27, 6.0), (1.37, 0.27, -6.1), (-1.37, 0.27, -6.1)]))
-  | add(box(1.8, 0.22, 1.5, at=[(0, 0.29, 1.8), (0, 0.29, -1.8)]))
-  | add(box(1.2, 0.18, 1.0, at=(0, 0.31, 0)))
-  | add(box(0.3, 0.22, 0.25, at=[(0, 0.55, 6.42), (0, 0.55, -6.42)]))
+  | add(box(0.04, 0.3, 5.6, at=[(1.37, 0.95, 0), (-1.37, 0.95, 0)]))
+  | add(box(0.04, 0.3, 0.5, at=[(1.37, 0.95, 6.22), (-1.37, 0.95, 6.22), (1.37, 0.95, -6.22), (-1.37, 0.95, -6.22)]))
+  | add(box(1.8, 0.3, 1.5, at=[(0, 0.95, 1.8), (0, 0.95, -1.8)]))
+  | add(box(1.2, 0.26, 1.0, at=(0, 0.97, 0)))
+  | add(box(0.3, 0.22, 0.25, at=[(0, 0.88, 6.42), (0, 0.88, -6.42)]))

@@ -1,2 +1,5 @@
 # The metro car's head lamps (task T1), glowing white, in the mask's recesses.
 metro_headlights_accent = box(0.3, 0.12, 0.04, at=[(0.95, 0.9, 6.48), (-0.95, 0.9, 6.48)])
+  # On the bogies (after task T): the whole of it 0.7 m up, the floor at
+  # 1.15 m over the deck - the coordinates above are from before the lift.
+  | move(0, 0.7, 0)  # lift

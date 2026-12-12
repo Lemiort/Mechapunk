@@ -36,6 +36,7 @@ enum class TrainPiece : std::uint8_t {
     Seat,
     Headlights,
     TailLights,
+    Wheels,
     Count
 };
 inline constexpr std::size_t kTrainPieces = static_cast<std::size_t>(TrainPiece::Count);
@@ -63,10 +64,32 @@ inline constexpr float kCarEndMeters = 6.5F;
 // The driver's seat in the cab (metro_interior's), from its car's middle: the
 // cab is the last 1.7 m, 4.8 to 6.5 m ahead (task T, step T4).
 inline constexpr float kCabSeatMeters = 5.35F;
+// The running gear (after task T): a wheelset's axle 0.62 m over the deck, its
+// wheels 0.42 m in radius on rails 0.2 m high; two bogies 4.4 m either side of
+// the car's middle, their axles 1.1 m either side of each bogie's.
+inline constexpr float kAxleMeters = 0.62F;
+inline constexpr float kWheelRadiusMeters = 0.42F;
+inline constexpr std::array<float, 4> kAxleAlongMeters{-5.5F, -3.3F, 3.3F, 5.5F};
+// The lights: the head lamps' beam from the cab's nose, 1.6 m over the deck,
+// down onto the rails kBeamMeters ahead; the saloon's lamp under its ceiling.
+inline constexpr float kHeadlampMeters = 1.6F;
+inline constexpr float kBeamMeters = 14.0F;
+inline constexpr float kRailTopMeters = 0.2F;
+inline constexpr float kSaloonLampMeters = 3.2F;
 
 // Which lamps a car's cab shows: the head lamps at the train's driving end,
 // the tail lamps at the other, none in the depot.
 enum class CarLamps : std::uint8_t { None, Head, Tail };
+
+// Where a posed car's lights stand, in world units: its cab's head lamp and the
+// point on the rails ahead its beam is aimed at (for the car whose cab is at
+// the driving end), and the lamp in the middle of its saloon.
+struct CarLights {
+    glm::vec3 headlamp{0.0F};
+    glm::vec3 beamTarget{0.0F};
+    glm::vec3 saloon{0.0F};
+};
+[[nodiscard]] CarLights CarLightsOf(glm::vec3 position, glm::vec3 forward, bool turned, float unit);
 
 // One mesh to draw, in world units.
 struct TrainDraw {
@@ -80,9 +103,11 @@ struct TrainDraw {
 // doors on each side (left and right of `forward`) have slid open, in
 // meters; `seats` and `standing` the places as `sim::PlaceOf` reads them,
 // a seat drawn at each seated one; `unit` world units to the meter.
+// `rolledMeters` is how far the train has rolled along `forward`: each
+// wheelset is turned that far round its axle.
 [[nodiscard]] std::vector<TrainDraw> CarDraws(glm::vec3 position, glm::vec3 forward, bool turned,
                                               float slideLeft, float slideRight, CarLamps lamps,
                                               std::uint32_t seats, std::uint32_t standing,
-                                              float unit);
+                                              float unit, float rolledMeters = 0.0F);
 
 }  // namespace mechapunk

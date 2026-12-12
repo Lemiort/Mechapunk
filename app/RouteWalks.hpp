@@ -54,8 +54,9 @@ constexpr float kAboardAlongMeters = 4.5F;
 constexpr float kAboardSideMeters = 0.7F;
 
 // A platform of the guideway: the pose of its segment at the platform's centre,
-// its middle on the top of its track, the way along it and the way out from
-// the track to it.
+// its middle kPlatformMeters over the top of its track (on the platform's
+// floor, level with a car's), the way along it and the way out from the track
+// to it.
 [[nodiscard]] inline PlatformFrame PlatformFrameOf(const sim::City& city,
                                                    std::uint32_t platform) {
     const sim::Platform& saved = city.guideway.platforms.at(platform);
@@ -66,7 +67,7 @@ constexpr float kAboardSideMeters = 0.7F;
     along = glm::length(along) > 0.0F ? glm::normalize(along) : vec3{1.0F, 0.0F, 0.0F};
     const vec3 middle{static_cast<float>(pose.x), static_cast<float>(pose.y),
                       static_cast<float>(pose.z)};
-    return {.middle = middle * kS,
+    return {.middle = (middle * kS) + vec3{0.0F, kPlatformMeters * kS, 0.0F},
             .along = along,
             .out = RightOf(along) * static_cast<float>(saved.side)};
 }
@@ -177,7 +178,7 @@ inline constexpr std::uint32_t kDrawnStanding = 24;
                         static_cast<float>(sim::kDoorAlongMm) * 0.001F * kS;
     const vec3 floor{0.0F, kCarFloorMeters * kS, 0.0F};
     const vec3 base = car.position + (car.forward * along);
-    return {base + (right * (side * kDoorOutsideMeters * kS)),
+    return {base + (right * (side * kDoorOutsideMeters * kS)) + floor,
             base + (right * (side * kDoorInsideMeters * kS)) + floor};
 }
 
@@ -188,7 +189,7 @@ inline constexpr std::uint32_t kDrawnStanding = 24;
     const vec3 right = RightOf(car.forward);
     const float side = glm::dot(from - car.position, right) >= 0.0F ? 1.0F : -1.0F;
     const vec3 floor{0.0F, kCarFloorMeters * kS, 0.0F};
-    return {car.position + (right * (side * kDoorOutsideMeters * kS)),
+    return {car.position + (right * (side * kDoorOutsideMeters * kS)) + floor,
             car.position + (right * (side * kDoorInsideMeters * kS)) + floor};
 }
 

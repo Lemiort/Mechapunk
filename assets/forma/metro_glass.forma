@@ -7,3 +7,6 @@ metro_glass = _pane | move(1.4, 1.85, 1.25)
   | add(box(0.016, 1.0, 0.45), at=[(1.4, 1.85, 4.45), (-1.4, 1.85, 4.45)])
   | add(box(0.016, 0.9, 0.95), at=[(1.4, 1.9, 5.55), (-1.4, 1.9, 5.55)])
   | add(box(2.1, 1.2, 0.016) | rot(-9, 0, 0) | move(0, 2.05, 6.38))
+  # On the bogies (after task T): the whole of it 0.7 m up, the floor at
+  # 1.15 m over the deck - the coordinates above are from before the lift.
+  | move(0, 0.7, 0)  # lift
