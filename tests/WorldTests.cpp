@@ -311,6 +311,9 @@ TEST(World, RobotsGoOutAgainAfterGettingHomeFromWork) {
     std::uint64_t outAgain = 0;
     world.SetEventSink([&](const sim::SimEvent& event) {
         const sim::Robot* robot = world.FindRobot(event.robot);
+        if (robot == nullptr) {  // An event about no robot.
+            return;
+        }
         const bool workday =
             ((robot->daysOff >> sim::DayOfWeek(event.tick)) & 1U) == 0;
         const std::uint32_t minute = sim::MinuteOfDay(event.tick);
