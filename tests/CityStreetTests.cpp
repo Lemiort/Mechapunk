@@ -112,19 +112,6 @@ TEST(City, BuildingsStandOnSeparateLots) {
     }
 }
 
-// Generation writes no plots (task X, step X7c2): the free land is the
-// land itself, counted with `FindFrontage` and `LandMap`, so `City::lots`
-// stays empty through generation - the field goes with step X7c3.
-TEST(City, GenerationWritesNoPlots) {
-    for (const std::uint64_t seed : {1U, 7U, 33U}) {
-        for (const std::uint32_t residents : {100U, 1000U, 10000U}) {
-            const sim::City city = Generate(seed, residents);
-            EXPECT_TRUE(city.lots.empty())
-                << "seed=" << seed << " residents=" << residents;
-        }
-    }
-}
-
 // Blocks differ in size (task X, decision 2): every column gap and every
 // row gap is drawn from [blockMinMeters, blockMaxMeters], and every street
 // edge is as long as the distance between its two nodes.

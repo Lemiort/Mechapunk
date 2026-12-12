@@ -1,7 +1,6 @@
 #include "CityView.hpp"
 
 #include <algorithm>
-#include <array>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
@@ -30,15 +29,6 @@
 
 namespace mechapunk {
 namespace {
-
-// The distance from an intersection to the center of a building beside it:
-// half a street and half the lot, per axis toward the corner (task S4a).
-vec2 LotOffset(const sim::Building& building) {
-    return vec2{(kStreetWidth * 0.5F) +
-                    (static_cast<float>(building.lotWidth) * 0.5F * kS),
-                (kStreetWidth * 0.5F) +
-                    (static_cast<float>(building.lotDepth) * 0.5F * kS)};
-}
 
 // The middle of a building's lot on the ground, in world units (task X,
 // decision 4): the centre of the LotRect its frontage stands on, metres
@@ -106,10 +96,6 @@ bool IsDemolishing(const std::shared_ptr<const std::vector<sim::Project>>& proje
     return found != projects->end() && found->building == building.id &&
            found->kind == sim::ProjectKind::Demolish;
 }
-
-// Quadrants around an intersection: (+x,+z), (-x,+z), (+x,-z), (-x,-z).
-constexpr std::array<vec2, 4> kQuadrants{vec2{1.0F, 1.0F}, vec2{-1.0F, 1.0F},
-                                         vec2{1.0F, -1.0F}, vec2{-1.0F, -1.0F}};
 
 float Smoothstep(float edge0, float edge1, float value) {
     const float t = std::clamp((value - edge0) / (edge1 - edge0), 0.0F, 1.0F);
@@ -271,33 +257,12 @@ CityView::CityView(const sim::City& city, std::uint64_t seed,
     AddStreetLamps();
 
     // A building stands on its frontage's lot (task X): the middle of its
-    // LotRect, facing its street. One without a frontage keeps the corner
-    // rule: the corners next to its entrance first. Which corners are left
-    // free is saved state (`City::lots`), so the placement below only needs
-    // to know how far along a node's buildings it has come; the parks stand
-    // on the free street front, not on the plots (task X, step X6b2).
-    std::map<std::uint32_t, std::uint32_t> usedSlots;
+    // LotRect, facing its street. Every building has a frontage (task X,
+    // step X7c3), so no corner rule remains to fall back on; the parks stand
+    // on the free street front, not on the lots (task X, step X6b2).
     for (const sim::Building& building : city_.buildings) {
-        vec3 centerOnGround;
-        std::uint8_t facing;
-        if (building.frontage.IsSet()) {
-            centerOnGround = LotCenterOnGround(city_, building);
-            facing = sim::FacingOf(city_, building.frontage);
-        } else {
-            const std::uint32_t slot = usedSlots[building.entrance.value]++;
-            const vec2 quadrant = kQuadrants.at(slot % kQuadrants.size());
-            // A fifth building at one corner moves to the far side of the block.
-            const float ring = slot < kQuadrants.size() ? 1.0F : 3.0F;
-            const vec2 offset = LotOffset(building);
-            centerOnGround =
-                NodePosition(building.entrance) +
-                vec3{quadrant.x * offset.x * ring, 0.0F,
-                     quadrant.y * offset.y * ring};
-            // The street is to the north (-z) when the building sits south
-            // of its intersection: face it with the facing's quarter turn
-            // (task X, decision 6).
-            facing = static_cast<std::uint8_t>(quadrant.y > 0.0F ? 2 : 0);
-        }
+        const vec3 centerOnGround = LotCenterOnGround(city_, building);
+        const std::uint8_t facing = sim::FacingOf(city_, building.frontage);
         const float height = static_cast<float>(building.floors) * kFloorHeight;
         BuildingShape& shape = shapes_[building.id.value];
         shape = {.center = centerOnGround,
@@ -423,11 +388,11 @@ void CityView::UpdateCity(const sim::City& city,
         DrawMetro();
     }
     city_.buildings = city.buildings;
-    // Plots taken by a project or added by a ring of streets: the parks follow.
-    // A park reads every building's frontage through LandOf (task X, step
-    // X6b2), so the buildings are in place before the parks are drawn.
-    if (grew || city.lots != city_.lots) {
-        city_.lots = city.lots;
+    // A ring of streets brings new free street front: the parks follow, on
+    // the free land as it stands. A park reads every building's frontage
+    // through LandOf (task X, step X6b2), so the buildings are in place
+    // before the parks are drawn.
+    if (grew) {
         DrawParks();
     }
     rooms_ = sim::RoomIndex(city_);
@@ -463,45 +428,12 @@ void CityView::UpdateCity(const sim::City& city,
     }
 }
 
-// Draws one building the view has not drawn yet: a habitat or workplace a
-// project raised on a free plot. It takes the corner its project consumed -
-// the slot after the node's older buildings (lower ids, which stand before it
-// in the saved order) - exactly where the constructor's placement loop would
-// put it. Newer buildings at the node do not count: a site redrawn as it rises
-// or finishes would otherwise move a corner on, onto the next one's plot.
-vec3 CityView::PlotCenter(const sim::Building& building) const {
-    std::uint32_t slot = 0;
-    for (const sim::Building& other : city_.buildings) {
-        if (other.entrance == building.entrance && other.id < building.id) {
-            ++slot;
-        }
-    }
-    const vec2 quadrant = kQuadrants.at(slot % kQuadrants.size());
-    // A fifth building at one corner moves to the far side of the block.
-    const float ring = slot < kQuadrants.size() ? 1.0F : 3.0F;
-    const vec2 offset = LotOffset(building);
-    return NodePosition(building.entrance) +
-           vec3{quadrant.x * offset.x * ring, 0.0F,
-                quadrant.y * offset.y * ring};
-}
-
 void CityView::AddBuilding(const sim::Building& building, const bool site) {
-    // A building on a frontage stands on its lot's middle, facing its street
-    // (task X); one without keeps the corner rule of PlotCenter below.
-    vec3 centerOnGround;
-    std::uint8_t facing;
-    if (building.frontage.IsSet()) {
-        centerOnGround = LotCenterOnGround(city_, building);
-        facing = sim::FacingOf(city_, building.frontage);
-    } else {
-        centerOnGround = PlotCenter(building);
-        // The street is to the north (-z) when the building sits south of
-        // its intersection: face it with the facing's quarter turn (task X,
-        // decision 6).
-        const bool streetNorth =
-            centerOnGround.z > NodePosition(building.entrance).z;
-        facing = static_cast<std::uint8_t>(streetNorth ? 2 : 0);
-    }
+    // The building stands on its frontage's lot, the middle of its LotRect,
+    // facing its street (task X). Every building has a frontage (task X,
+    // step X7c3), so no corner rule remains to fall back on.
+    const vec3 centerOnGround = LotCenterOnGround(city_, building);
+    const std::uint8_t facing = sim::FacingOf(city_, building.frontage);
     const float height = static_cast<float>(building.floors) * kFloorHeight;
     shapes_[building.id.value] = {.center = centerOnGround,
                                   .height = height,

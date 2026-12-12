@@ -31,8 +31,8 @@ enum class ProjectKind : std::uint8_t { Build, Demolish };
 
 // A building going up or down, from the night its project starts to the night
 // it finishes. `building` names the building itself: it stands in the city from
-// the first night, raised on a lot of `City::lots` the project consumes,
-// and its floors grow as `floorsDone` counts the ones finished; its rooms
+// the first night, on the lot of its frontage, and its floors grow as
+// `floorsDone` counts the ones finished; its rooms
 // cannot be rented or staffed until the project is done. `owner` is the
 // organization that pays the supplies the site costs every night, and
 // `daysLeft` counts the nights still to go. `WorldState` keeps the projects

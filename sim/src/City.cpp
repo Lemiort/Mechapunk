@@ -304,6 +304,18 @@ City GenerateCity(const CityParams& requested, Pcg32& random,
     for (std::uint32_t index = 0; index < metro.Lines().size(); ++index) {
         const MetroLine& line = metro.Lines()[index];
         const NodeId depotNode{city.stations.at(line.stations.front()).node};
+        // The depot stands on the street along its line (task X, step X4):
+        // the frontage `DepotFrontageAt` finds near the first station's
+        // node, and it stands where `EntranceOf` puts it - the edge end
+        // nearer the lot (task X, step X7c2), the way every other building
+        // does. When no frontage fits, the line gets no depot now: the
+        // metro authority raises one later, on a node where the land fits
+        // (a building without a frontage is invalid, task X, step X7c3).
+        const std::optional<Frontage> frontage =
+            DepotFrontageAt(city, land, index, depotNode);
+        if (!frontage) {
+            continue;
+        }
         Building depot{.id = ids.Allocate(),
                        .name = std::format("Metro Depot {}", ++depots),
                        .kind = BuildingKind::Workplace,
@@ -320,27 +332,17 @@ City GenerateCity(const CityParams& requested, Pcg32& random,
         // A depot is one floor high, so it is dressed as a plain box or as
         // a single-storey workshop with roof lights.
         depot.style = StyleOf(depot.kind, depot.id, depot.floors);
-        // The depot stands on the street along its line (task X, step X4):
-        // the frontage `DepotFrontageAt` finds near the first station's
-        // corner, and it stands where `EntranceOf` puts it - the edge end
-        // nearer the lot (task X, step X7c2), the way every other building
-        // does. When no frontage fits, the depot keeps its corner with no
-        // frontage set.
-        if (const std::optional<Frontage> frontage =
-                DepotFrontageAt(city, land, index, depotNode)) {
-            depot.frontage = *frontage;
-            depot.entrance = EntranceOf(city, depot.frontage, depot.lotWidth);
-            land.Take(LotRect(city, depot.frontage, depot.lotWidth,
-                              depot.lotDepth));
-        }
+        depot.frontage = *frontage;
+        depot.entrance = EntranceOf(city, depot.frontage, depot.lotWidth);
+        land.Take(LotRect(city, depot.frontage, depot.lotWidth,
+                          depot.lotDepth));
         city.lines.at(index).depot = depot.id;
         city.buildings.push_back(std::move(depot));
     }
 
-    // Generation no longer writes `city.lots` (task X, step X7c2): a free
-    // plot is the land a node's frontages leave, which `FindFrontage` and
-    // `plotsFor` read from the land itself; the field stays until X7c3
-    // removes it, and only the ring's corner lots are still written.
+    // Free plots are the land itself now (task X, step X7c3 removed the
+    // corner records): `FindFrontage` and the ring's `plotsFor` count the
+    // land a node's frontages leave.
     // Every line's depot track, now that every building stands.
     for (std::uint32_t line = 0; line < city.lines.size(); ++line) {
         LayDepotTrack(city, line);

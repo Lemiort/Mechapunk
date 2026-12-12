@@ -25,15 +25,6 @@ namespace mechapunk::sim {
 
 namespace {
 
-// Plots around an intersection, in the view's order, and how far their middles
-// stand from it: half a street and half a building. The pavement is inside the
-// street's width now, so no extra 1.6 m.
-constexpr std::array<std::array<int, 2>, 4> kQuadrants{{{1, 1}, {-1, 1}, {1, -1}, {-1, -1}}};
-// A building's footprint: 26 m along x, 22 m along z.
-constexpr double kFootprintXMm = 26000.0;
-constexpr double kFootprintZMm = 22000.0;
-constexpr double kPlotOffsetXMm = (kStreetHalfMeters * 1000.0) + (kFootprintXMm / 2);
-constexpr double kPlotOffsetZMm = (kStreetHalfMeters * 1000.0) + (kFootprintZMm / 2);
 // On the roof, across the line from its middle on the depot's side.
 constexpr double kCurveRadiusDepotMm = 8500.0;
 // The throat and the sidings are measured across the line from the street's
@@ -51,27 +42,15 @@ using Step = std::array<std::int32_t, 2>;
 }  // namespace
 
 std::array<double, 2> PlotCenterMm(const City& city, const Building& building) {
-    // A building on a frontage stands on its lot (task X, step X5b1): the
-    // middle of the lot's rectangle, in millimetres.
-    if (building.frontage.IsSet()) {
-        const LandRect lot = LotRect(city, building.frontage,
-                                     building.lotWidth, building.lotDepth);
-        return {((lot.x0 + lot.x1) / 2.0) * 1000.0,
-                ((lot.z0 + lot.z1) / 2.0) * 1000.0};
-    }
-    // No frontage: the corner rule, plots around the building's
-    // intersection in the view's order.
-    std::size_t slot = 0;
-    for (const Building& other : city.buildings) {
-        if (other.entrance == building.entrance && other.id < building.id) {
-            ++slot;
-        }
-    }
-    const auto quadrant = kQuadrants.at(slot % kQuadrants.size());
-    const double ring = slot < kQuadrants.size() ? 1.0 : 3.0;
-    const CityNode& node = city.nodes.at(building.entrance.value);
-    return {(node.x * 1000.0) + (quadrant[0] * kPlotOffsetXMm * ring),
-            (node.z * 1000.0) + (quadrant[1] * kPlotOffsetZMm * ring)};
+    // A building stands on its lot (task X, step X5b1): the middle of the
+    // lot's rectangle, in millimetres. Every building has a frontage (task
+    // X, step X7c3: validation fails one without), so the lot is always
+    // there to take; `LotRect` throws for a frontage that is no edge of the
+    // city.
+    const LandRect lot = LotRect(city, building.frontage, building.lotWidth,
+                                 building.lotDepth);
+    return {((lot.x0 + lot.x1) / 2.0) * 1000.0,
+            ((lot.z0 + lot.z1) / 2.0) * 1000.0};
 }
 
 std::optional<Frontage> DepotFrontageAt(const City& city, const LandMap& land,
@@ -226,11 +205,9 @@ void Lay(const City& city, Guideway& guideway, std::vector<TransitLine>& lines, 
     const double at = corner + offsetAlong;
     const double alongSign = at < corner ? -1.0 : 1.0;
     const double acrossSign = offsetAcross < 0.0 ? -1.0 : 1.0;
-    // A frontage lot's width runs along its street (task X, step X5b1); a
-    // depot with no frontage keeps its footprint's half along the line.
-    const double half = depot.frontage.IsSet()
-                            ? depot.lotWidth * 500.0
-                            : (along[0] != 0 ? kFootprintXMm : kFootprintZMm) * 0.5;
+    // A frontage lot's width runs along its street (task X, step X5b1), so
+    // the half along the line is the lot's width half.
+    const double half = depot.lotWidth * 500.0;
     const double lead = at + (alongSign * (half - kSidingInsetMm));
     const std::uint32_t trains = [&] {
         const Timetable table(guideway, lines);
@@ -422,15 +399,21 @@ void LayDepotTrack(City& city, std::uint32_t line) {
     Lay(city, city.guideway, city.lines, line, copy);
 }
 
-bool DepotTrackFits(const City& city, std::uint32_t line, NodeId node) {
+bool DepotTrackFits(const City& city, std::uint32_t line, NodeId node,
+                    const Frontage& frontage) {
     Guideway guideway = city.guideway;
     std::vector<TransitLine> lines = city.lines;
-    // A depot raised now: the newest building at its intersection.
+    // A depot raised now: the newest building at its intersection, on the
+    // frontage its caller found for it (task X, step X7c3): a depot stands
+    // on its frontage's lot, and there is no corner plot to fall back to.
     EntityId newest;
     for (const Building& building : city.buildings) {
         newest = std::max(newest, building.id);
     }
-    const Building depot{.id = EntityId{newest.value + 1}, .entrance = node, .floors = 1};
+    const Building depot{.id = EntityId{newest.value + 1},
+                         .entrance = node,
+                         .floors = 1,
+                         .frontage = frontage};
     Lay(city, guideway, lines, line, depot);
     return !lines.at(line).fromDepot.empty();
 }

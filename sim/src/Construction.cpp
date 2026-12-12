@@ -56,8 +56,7 @@ void World::ReviewConstruction() {
     // first (task X, step X7a). Every node stands as a candidate (task X,
     // step X7c2): a node's free plot is the land its frontages leave, so a
     // node whose frontage does not fit the free land is skipped and the next
-    // one tried, where `City::lots` used to mark the nodes. A node id is its
-    // position in `City::nodes` (Ids.hpp).
+    // one tried. A node id is its position in `City::nodes` (Ids.hpp).
     const auto nodesInOrder = [this](BuildingKind kind) {
         std::vector<std::size_t> order;
         if (state_.city.nodes.empty()) {
@@ -171,8 +170,8 @@ void World::ReviewConstruction() {
                 .owner = owner,
             });
             // The new id is the highest there is, so the buildings list stays
-            // sorted. `City::lots` is no longer touched (task X, step X7c2):
-            // the site takes its land from the frontage alone.
+            // sorted. The site takes its land from the frontage alone (task X,
+            // step X7c2).
             state_.city.buildings.push_back(std::move(building));
             state_.projects.push_back({
                 .building = id,

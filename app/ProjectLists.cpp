@@ -1,7 +1,6 @@
 #include "ProjectLists.hpp"
 
 #include <algorithm>
-#include <cstdint>
 #include <functional>
 #include <ranges>
 #include <vector>
@@ -73,16 +72,7 @@ ProjectLot LotOf(const WorldFrame& frame, const sim::Project& project) {
     if (building == nullptr) {
         return {};
     }
-    // The corner the view numbers: a node's buildings take its first slots in
-    // id order (step D1a), so this building's slot is the number of the node's
-    // buildings with a smaller id - the lot its project consumed.
-    std::uint32_t corner{};
-    for (const auto& other : frame.city->buildings) {
-        if (other.entrance == building->entrance && other.id < building->id) {
-            ++corner;
-        }
-    }
-    return ProjectLot{.building = building, .node = building->entrance, .corner = corner};
+    return ProjectLot{.building = building, .node = building->entrance};
 }
 
 }  // namespace mechapunk

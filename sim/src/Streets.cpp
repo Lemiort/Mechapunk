@@ -1,7 +1,8 @@
 // World::ReviewStreets: when a growing town runs out of free plots, a ring of
 // new streets is laid around its grid, so construction always has land. The
 // ring is appended to the city (a node's id is its index, so no id changes),
-// and its corners become free plots.
+// and the land between the grid and the ring is free for buildings to stand
+// on.
 
 #include <algorithm>
 #include <cmath>
@@ -131,9 +132,6 @@ void World::ReviewStreets() {
         const NodeId id{static_cast<std::uint32_t>(city.nodes.size())};
         city.nodes.push_back({.id = id, .x = x, .z = z});
         at[{x, z}] = id;
-        for (std::uint32_t corner = 0; corner < kCornersPerNode; ++corner) {
-            city.lots.push_back({.node = id, .corner = corner});
-        }
         ring.push_back(id);
         return id;
     };

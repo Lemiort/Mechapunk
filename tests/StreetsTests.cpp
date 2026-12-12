@@ -12,14 +12,14 @@
 namespace sim = mechapunk::sim;
 
 namespace {
-// A seed town with every plot taken, and streets that grow.
+// A seed town, and streets that grow when fewer than `freePlotsMin` nodes
+// have land for a lot.
 sim::WorldState FullSeedTown(std::int64_t freePlotsMin) {
     sim::SimSettings settings;
     settings.city.seedTown = 1;
     settings.city.freePlotsMin = freePlotsMin;
     sim::WorldState state =
         sim::World::Generate({.seed = 1, .robots = 20, .settings = settings}).State();
-    state.city.lots.clear();
     return state;
 }
 }  // namespace
@@ -30,9 +30,8 @@ TEST(Streets, ARingGrowsWhenPlotsRunOut) {
     ASSERT_EQ(made->State().city.nodes.size(), 9U);
     made->RunFor(sim::kMinutesPerDay);
     const sim::City& city = made->State().city;
-    // 3 by 3 becomes 5 by 5; every new node has four free corners.
+    // 3 by 3 becomes 5 by 5.
     EXPECT_EQ(city.nodes.size(), 25U);
-    EXPECT_EQ(city.lots.size(), 16U * sim::kCornersPerNode);
     EXPECT_TRUE(sim::ValidateWorldState(made->State()));
     // Every node can be reached from every other.
     sim::RoutePlanner routes(city);
@@ -61,7 +60,6 @@ TEST(Streets, StopsAtTheLargestGrid) {
     EXPECT_EQ(made->State().city.nodes.size(), 25U);
     // Those plots are used up again; the grid is at its limit.
     sim::WorldState again = made->State();
-    again.city.lots.clear();
     auto next = sim::World::FromState(std::move(again));
     ASSERT_TRUE(next.has_value()) << next.error();
     next->RunFor(sim::kMinutesPerDay);
@@ -78,7 +76,6 @@ TEST(Streets, GrownStreetsSurviveASave) {
     ASSERT_TRUE(loaded.has_value()) << loaded.error();
     EXPECT_EQ(loaded->city.nodes.size(), made->State().city.nodes.size());
     EXPECT_EQ(loaded->city.edges.size(), made->State().city.edges.size());
-    EXPECT_EQ(loaded->city.lots, made->State().city.lots);
     EXPECT_TRUE(sim::ValidateWorldState(*loaded));
 }
 

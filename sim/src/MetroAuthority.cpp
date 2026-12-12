@@ -138,7 +138,8 @@ void World::ReviewMetroAuthority() {
             // must fit the land no building has taken.
             const std::optional<Frontage> found =
                 DepotFrontageAt(state_.city, land, static_cast<std::uint32_t>(line), node);
-            if (!found || !DepotTrackFits(state_.city, static_cast<std::uint32_t>(line), node)) {
+            if (!found || !DepotTrackFits(state_.city, static_cast<std::uint32_t>(line), node,
+                                          *found)) {
                 continue;
             }
             const std::int64_t distance = std::abs(static_cast<std::int64_t>(at.x) - first.x) +
@@ -176,8 +177,8 @@ void World::ReviewMetroAuthority() {
         crew.pricePercent = 100;
         depot.rooms.push_back(std::move(crew));
         // The new id is the highest there is, so the list stays sorted.
-        // `City::lots` is no longer touched (task X, step X7c2): the depot
-        // takes its land from the frontage alone.
+        // The depot takes its land from the frontage alone (task X, step
+        // X7c2).
         state_.city.buildings.push_back(std::move(depot));
         // The depot's lot stands on the land now (task X, step X5b2): its
         // rectangle is taken, so a depot raised later finds the land free

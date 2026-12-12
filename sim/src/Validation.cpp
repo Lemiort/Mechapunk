@@ -143,63 +143,33 @@ std::expected<void, std::string> ValidateWorldState(const WorldState& state) {
         }
     }
 
-    // Frontages (task X, step X4): every building whose frontage is set
-    // stands on an edge of the city, and its lot stands on no street and on
-    // no other building's lot. The land is rebuilt from the saved city -
-    // every edge as a street rectangle, each frontage's lot taken in turn -
-    // so `Fits` fails a lot that stands on a street or on an earlier lot,
-    // and `LotRect` throws for a frontage that is no edge of the city.
-    const bool anyFrontage =
-        std::any_of(city.buildings.begin(), city.buildings.end(),
-                    [](const Building& building) {
-                        return building.frontage.IsSet();
-                    });
-    if (anyFrontage) {
-        try {
-            LandMap land(city);
-            for (const Building& building : city.buildings) {
-                if (!building.frontage.IsSet()) {
-                    continue;
-                }
-                const LandRect lot =
-                    LotRect(city, building.frontage, building.lotWidth,
-                            building.lotDepth);
-                if (!land.Fits(lot)) {
-                    return fail(std::format(
-                        "Building '{}' stands on a street or on another "
-                        "building's lot",
-                        building.name));
-                }
-                land.Take(lot);
+    // Frontages (task X, step X7c3): every building stands on an edge of
+    // the city, and its lot stands on no street and on no other building's
+    // lot. The land is rebuilt from the saved city - every edge as a street
+    // rectangle, each frontage's lot taken in turn - so `Fits` fails a lot
+    // that stands on a street or on an earlier lot, and `LotRect` throws for
+    // a frontage that is no edge of the city.
+    try {
+        LandMap land(city);
+        for (const Building& building : city.buildings) {
+            if (!building.frontage.IsSet()) {
+                return fail(std::format("Building '{}' has no frontage",
+                                        building.name));
             }
-        } catch (const std::invalid_argument&) {
-            return fail("A building's frontage does not stand on an "
-                        "axis-aligned street of the city");
+            const LandRect lot =
+                LotRect(city, building.frontage, building.lotWidth,
+                        building.lotDepth);
+            if (!land.Fits(lot)) {
+                return fail(std::format(
+                    "Building '{}' stands on a street or on another "
+                    "building's lot",
+                    building.name));
+            }
+            land.Take(lot);
         }
-    }
-
-    // Free plots: the corner records are on their way out (task X, step
-    // X7c3 removes them); generation writes none and construction reads none
-    // (task X, step X7c2), so only the rings still push corner lots, and
-    // which corners are free is decided by the land - a lot's rectangle
-    // fitting where it stands - not by these records nor by the entrances
-    // buildings count. What is left to check is the shape of the records: a
-    // lot names a corner of a node of the city, and the list is sorted by
-    // node and then corner.
-    std::uint64_t previousPlotKey = 0;
-    bool firstPlot = true;
-    for (const CityLot& lot : city.lots) {
-        const std::uint64_t key =
-            (static_cast<std::uint64_t>(lot.node.value) * kCornersPerNode) +
-            lot.corner;
-        if (lot.node.value >= nodeCount || lot.corner >= kCornersPerNode ||
-            (!firstPlot && key <= previousPlotKey)) {
-            return fail(std::format("Free plot corner {} of node {} is not a "
-                                    "corner of its node, or is out of order",
-                                    lot.corner, lot.node.value));
-        }
-        previousPlotKey = key;
-        firstPlot = false;
+    } catch (const std::invalid_argument&) {
+        return fail("A building's frontage does not stand on an "
+                    "axis-aligned street of the city");
     }
 
     std::unordered_set<std::uint32_t> stationNodes;

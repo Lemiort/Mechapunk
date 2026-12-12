@@ -154,20 +154,6 @@ sim::EntityId FinishedBuilding(const sim::WorldState& state, sim::EntityId site)
     return {};
 }
 
-// The corner of `building`'s entrance node the view places it on: the node's
-// buildings take its first slots in id order (step D1a), so the corner is the
-// number of the node's buildings with a smaller id. The test's own count, to
-// check `LotOf` against.
-std::uint32_t CornerOf(const sim::WorldState& state, const sim::Building& building) {
-    std::uint32_t corner{};
-    for (const sim::Building& other : state.city.buildings) {
-        if (other.entrance == building.entrance && other.id < building.id) {
-            ++corner;
-        }
-    }
-    return corner;
-}
-
 // BuildersOf: the robots whose job is a site's office, by robot id; a finished
 // building and a nonexistent one have none.
 TEST(ProjectLists, BuildersAreListedUnderTheirSite) {
@@ -257,9 +243,8 @@ TEST(ProjectLists, ProjectOnFindsTheSite) {
     EXPECT_EQ(ProjectOn(*frame, sim::EntityId{}), nullptr);
 }
 
-// LotOf: the building a project raises and the corner of its entrance node it
-// occupies - the lot its project consumed.
-TEST(ProjectLists, LotOfProjectNamesTheCorner) {
+// LotOf: the building a project raises and its entrance node.
+TEST(ProjectLists, LotOfProjectNamesTheBuilding) {
     const sim::World world = sim::World::Generate({.seed = 3, .robots = 300});
     sim::WorldState state = world.State();
     const auto [site, trust] = HabitatAndTrust(state);
@@ -274,7 +259,6 @@ TEST(ProjectLists, LotOfProjectNamesTheCorner) {
     ASSERT_NE(lot.building, nullptr);
     EXPECT_EQ(lot.building->id, site);
     EXPECT_EQ(lot.node, lot.building->entrance);
-    EXPECT_EQ(lot.corner, CornerOf(state, *lot.building));
     // A project on a building the city does not have reads as nowhere.
     const sim::Project ghost{
         .building = sim::EntityId{std::numeric_limits<std::uint64_t>::max()},

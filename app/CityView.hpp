@@ -303,9 +303,6 @@ private:
     using TrainPose = mechapunk::TrainPose;
 
     [[nodiscard]] glm::vec3 NodePosition(sim::NodeId node) const;
-    // The middle of a building's plot on the ground: the corner of its
-    // entrance's intersection after those its older buildings take.
-    [[nodiscard]] glm::vec3 PlotCenter(const sim::Building& building) const;
     // Intersections walked through between two buildings' doors.
     const std::vector<glm::vec3>& Route(sim::EntityId from, sim::EntityId to);
     // The intersections walked through between two street nodes (a route

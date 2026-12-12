@@ -226,11 +226,6 @@ struct Building {
 [[nodiscard]] BuildingStyle StyleOf(BuildingKind kind, EntityId id,
                                     std::uint32_t floors) noexcept;
 
-// An intersection has room for four buildings, one on each corner; the
-// view numbers those corners 0 to 3, and generation never puts a fifth
-// building at a node.
-inline constexpr std::uint32_t kCornersPerNode = 4;
-
 // The street's width (task X, decision 1): a 16 m carriageway and 3 m
 // pavements, read by the sim and the view. A building's front stands on the
 // street line, half the street from the centre line.
@@ -238,28 +233,12 @@ inline constexpr std::int32_t kStreetWidthMeters = 22;
 inline constexpr std::int32_t kPavementMeters = 3;
 inline constexpr std::int32_t kStreetHalfMeters = kStreetWidthMeters / 2;
 
-// A free building plot: a corner of a street intersection with no building
-// on it. `corner` is the slot the view numbers an intersection's four
-// corners, and the buildings at a node take the first slots in id order,
-// so a plot is a slot no building of that node has. The view draws a park
-// there; construction raises a building on it.
-struct CityLot {
-    NodeId node;
-    std::uint32_t corner{};
-
-    bool operator==(const CityLot&) const = default;
-};
-
 // Saved city layout. Buildings are kept sorted by id.
 struct City {
     std::vector<CityNode> nodes;
     std::vector<CityEdge> edges;
     std::vector<Building> buildings;
     std::vector<Station> stations;
-    // Every free plot, sorted by node and then corner: the corners of
-    // each node that no building stands on, out of `kCornersPerNode`
-    // corners per node.
-    std::vector<CityLot> lots;
     // The elevated metro laid as track over the city, and the metro lines
     // as round trips over that track. Laid from `stations` whenever they
     // change (generation, and `World::ReviewTransit` while a town grows) and

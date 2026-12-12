@@ -134,20 +134,8 @@ TEST(Save, CurrentVersionFixtureLoadsAndRoundTrips) {
                                     [](const sim::ChronicleEntry& entry) {
                                         return entry.account.IsValid();
                                     }));
-    // And from version 22 the city saves its free plots: the corners of its
-    // intersections no building stands on, so the fixture has plots and
-    // none of them is a corner a building already occupies.
-    EXPECT_FALSE(state->city.lots.empty());
-    {
-        std::vector<std::uint32_t> taken(state->city.nodes.size(), 0);
-        for (const sim::Building& building : state->city.buildings) {
-            ++taken.at(building.entrance.value);
-        }
-        for (const sim::CityLot& lot : state->city.lots) {
-            EXPECT_LT(lot.corner, sim::kCornersPerNode);
-            EXPECT_GE(lot.corner, taken.at(lot.node.value));
-        }
-    }
+    // Versions 22 to 79 saved free corner plots; from version 80 (task X,
+    // step X7c3) the free land is the land itself, so there are none.
     // And from version 23 the world saves its projects: buildings under
     // construction. The nightly review (step D2b) ran through this fixture's
     // twenty days but never saw a shortage last seven nights, so its list

@@ -149,12 +149,10 @@ struct TrackConnection {
                                                       std::uint32_t line,
                                                       NodeId node);
 
-// Where a building stands: the middle of its plot, in millimetres on the
-// city's axes. A building on a frontage stands on its lot: the middle of
-// its `LotRect` (task X, step X5b1). A building with no frontage takes its
-// node's corners in id order, (+x,+z), (-x,+z), (+x,-z), (-x,-z), 19.6 m
-// along x and 17.6 m along z from the intersection; a fifth and later one
-// moves across the block (three times as far). The view draws every
+// Where a building stands: the middle of its lot, in millimetres on the
+// city's axes: the middle of its `LotRect` (task X, step X5b1). Every
+// building has a frontage (task X, step X7c3: validation fails one
+// without), so the lot is always there to take. The view draws every
 // building there (task N, step N8b).
 [[nodiscard]] std::array<double, 2> PlotCenterMm(const City& city, const Building& building);
 
@@ -164,9 +162,11 @@ struct TrackConnection {
 // moves each train takes out of the shed (`fromDepot`). Nothing when the line
 // has no depot or its up track does not run past the depot's street.
 void LayDepotTrack(City& city, std::uint32_t line);
-// Whether a depot raised now at `node` (its newest building) would get depot
-// track: its plot lies beside the line's up track, near enough to join it.
-[[nodiscard]] bool DepotTrackFits(const City& city, std::uint32_t line, NodeId node);
+// Whether a depot raised now at `node` (its newest building), on the
+// frontage `frontage` names, would get depot track: its plot lies beside the
+// line's up track, near enough to join it.
+[[nodiscard]] bool DepotTrackFits(const City& city, std::uint32_t line, NodeId node,
+                                  const Frontage& frontage);
 // Takes a line's depot track up again (before its ends are laid anew).
 void TakeUpDepotTrack(City& city, std::uint32_t line);
 

@@ -1,6 +1,5 @@
 #pragma once
 
-#include <cstdint>
 #include <vector>
 
 #include "mechapunk/sim/City.hpp"
@@ -32,15 +31,12 @@ std::vector<const sim::Project*> ProjectsOf(const WorldFrame& frame,
 [[nodiscard]] const sim::Project* ProjectOn(const WorldFrame& frame,
                                             sim::EntityId building);
 
-// Where a project stands: the building it raises, its entrance node and the
-// corner of that node it occupies. The lot its project consumed is gone from
-// `City::lots`; the corner is derived the way the view places buildings, which
-// is how the project picked that lot (step D1a: a node's buildings take its
-// first slots in id order).
+// Where a project stands: the building it raises and its entrance node. The
+// building stands on the lot of its frontage (task X); the corner records
+// are gone (task X, step X7c3).
 struct ProjectLot {
     const sim::Building* building{};
     sim::NodeId node{};
-    std::uint32_t corner{};
 };
 [[nodiscard]] ProjectLot LotOf(const WorldFrame& frame, const sim::Project& project);
 

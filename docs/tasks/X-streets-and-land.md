@@ -450,7 +450,7 @@ never weaken. **Check:** build, ctest, the quick run, `--town --days 400 --quiet
    grows past 9 nodes and builds homes.
 **Tests:** seeds re-picked by sweep where counts moved. **Check:** build, ctest, the quick run, `--town --days 400 --quiet`.
 
-### - [ ] X7c3. The corner type goes (city-streets, validation, streets, project-lists, view-core)
+### - [x] X7c3. The corner type goes (city-streets, validation, streets, project-lists, view-core)
 **Depends on:** X7c2. **Save change:** the field goes, so the save changes, but the bump is X7c4: commit both on the same day, X7c4 right after.
 **Open:** every hit of `rg -n "CityLot|\.lots\b|kCornersPerNode" sim app tests`, `sim/src/Validation.cpp` lines 140-205, `app/ProjectLists.hpp`/`.cpp` (`corner`).
 **Do:**

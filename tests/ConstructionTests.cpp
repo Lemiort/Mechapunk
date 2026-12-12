@@ -396,16 +396,10 @@ TEST(Construction, ADemolitionTakesAnEmptyBuildingDownFloorByFloor) {
     }
 
     // The land is left free again: the block's own lot - its frontage's lot -
-    // fits the land of the city without it, and - task X, step X7c1 - the
-    // demolition inserts no plot, so the saved list holds none for the node
-    // the block stood on.
+    // fits the land of the city without it.
     const sim::WorldState& after = made->State();
     EXPECT_TRUE(sim::LandOf(after.city).Fits(blockLot))
         << "the demolition leaves the block's lot free on the land";
-    for (const sim::CityLot& lot : after.city.lots) {
-        EXPECT_NE(lot.node, handmadeNode)
-            << "the demolition inserts no plot (task X, step X7c1)";
-    }
 
     // The city stands valid without the block, and the world saves and loads
     // with no project standing and the land still free.
