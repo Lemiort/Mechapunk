@@ -1,0 +1,153 @@
+# Task Z: no empty buildings, and staged tests
+
+Planned 2026-12-13, after task X. Do it before task Y: Y builds on venues
+and units, and the malls are venues that today hold nothing.
+
+## Why
+
+1. **Empty buildings.** Generation leaves some buildings with no rooms at all.
+   Seed 2 at 3000 robots: 7 habitats (twin towers, one point tower) and all 6
+   malls of 148 buildings. A probe found two causes:
+   - **Towers of homes laid out as offices.** `sim/src/architect/LabInteriorWork.cpp`:
+     a homes tower (`homes_`, PointTower or TwinTowers) lays out flats only
+     when `core.x1 > core.x0` (`Floor`, about line 249). `PlaceCore(shared)`
+     returns an empty core when a core `kBarDepth` deep does not fit in the
+     tiles shared by every floor. Then every floor falls back to the office
+     plan (units of `LabSpace::Office`), and `HomesOfFloor`
+     (`sim/src/architect/PlanRooms.cpp`) finds no homes. The probe's
+     buildings were: Hab Block 5 (twin towers, 12 floors, lot 29x27), 7 (point
+     tower, 14, 27x27), 8 (twin, 13, 27x24), 9 (twin, 10, 27x23), 43 (twin,
+     9, 29x27), 58 (twin, 9, 28x26), 79 (twin, 13, 27x23). The same lot sizes
+     give homes in other buildings, so the shape (masses) decides it, not the
+     lot.
+   - **Malls hold shops but are made as workplaces.** A mall is a workplace
+     type, and `MakeWorkplace` (`sim/src/CityBuildings.cpp`) calls
+     `PlaceWorkspaces`, which keeps only workspace zones. A mall's plan is
+     shops (Boutique, Cafe, Bar, Kiosk), a food court, a concourse, restrooms
+     and stock, so no room is made at all.
+2. **Tests that need a lucky seed.** Population tests (gang fights, outings,
+   patrols, zoning) run a whole random city and count events. Every layout
+   change broke them, and re-picking seeds hid two real bugs during task X
+   (zoned entrances, gang turfs at one corner). The user asked for staged
+   tests: a small hand-made world with just the robots and buildings a rule
+   needs, where the rule must fire every time.
+
+## Decisions
+
+1. A tower of homes always gets homes. If the core fits nowhere in the tiles
+   every floor shares, look for it in the tiles the floors above the podium
+   share; it never falls back to offices. A floor that still cannot hold a
+   core keeps no homes, but at least one floor must.
+2. A mall's shop units become venue rooms the way a habitat's ground-floor
+   shopfront does: each shop unit (`IsShop`, `LabPlan.hpp`; a food court's
+   `Kiosk` counts as one too) takes the next kind of
+   `kStoreOrder` (`CityBuildings.cpp`), its capacity drawn from the kind's
+   `VenueRules`, and its `unit` is the plan unit. Concourse, food-court
+   seating, restrooms and stock make no rooms. The mall's jobs are its
+   venues' staff (`FindStaffRules`), not their guest capacity.
+3. Staged tests build a tiny world by hand: a 3x3 street grid, buildings
+   placed on frontages with the land code, rooms and robots put where the
+   test needs them. A staged test must pass on every seed, because nothing
+   in it depends on the dice except the rule under test, and a test sets
+   that rule's percent to 100.
+4. Population tests stay, but each runs a few seeds and checks the total, so
+   one unlucky town cannot fail it and one lucky town cannot hide a broken
+   rule.
+5. No save change.
+
+## Steps
+
+### - [ ] Z1. Every generated building has rooms (test only) (city-buildings)
+**Depends on:** nothing. **Save change:** no.
+**Open:** `tests/HousingTests.cpp` (its includes and first test as a pattern).
+**Do:** add `TEST(Housing, EveryGeneratedBuildingHasRooms)`: for seeds 1, 2, 3
+at 3000 robots and seed 1 at 10000, every building of the generated city has
+at least one room; print the names of the ones that have none. Mark it
+`DISABLED_` so ctest passes; Z2 and Z3 enable it.
+**Tests:** the new test, run by hand with
+`build/build/Release/tests/sim_tests.exe --gtest_also_run_disabled_tests --gtest_filter=Housing.*EveryGeneratedBuilding*`,
+fails and names Hab Blocks 5, 7, 8, 9, 43, 58, 79 and Malls 1-6 for seed 2.
+**Check:** build, ctest.
+
+### - [ ] Z2. A tower of homes always finds its core (architect)
+**Depends on:** Z1. **Save change:** no.
+**Open:** `sim/src/architect/LabInteriorWork.cpp` lines 130-190 (the constructor:
+`homes_`, `podium_`, `PlaceCore`, `TowerCore`) and 240-260 (`Floor`),
+`PlaceCore` at about line 205.
+**Do:** in the constructor, when `homes_` and `PlaceCore(shared)` returns an
+empty core, build `shared` again over the floors at or above `podium_` only and
+place the core there (decision 1). Keep everything else the same, so the
+towers that had homes come out identical.
+**Tests:** remove `DISABLED_` from the habitat half: split Z1's test so that
+`EveryGeneratedHabitatHasHomes` (every habitat has an apartment) is enabled
+now, and the malls stay in the disabled part. The building lab tests
+(`BuildingPlanTests`, `BuildingKitTests`, `LabInterior*`) still pass.
+**Check:** build, ctest, the quick run (homes and money add up).
+
+### - [ ] Z3. Malls open their shops (city-buildings)
+**Depends on:** Z2. **Save change:** no.
+**Open:** `sim/src/CityBuildings.cpp`: `kStoreOrder` (line ~36), `PlaceWorkspaces`
+(~118), the store loop of `MakeHabitat` (~240-270), `MakeWorkplace` (~280),
+the workplace type in `sim/src/CityWorkplaceTypes.hpp` line 57 (`"Mall"`, its
+`VenueLook`), and the jobs loop in `GenerateCity` (`sim/src/City.cpp`,
+`jobs += room.capacity`).
+**Do:** decision 2. A mall's building calls a new `PlaceStores(building, plan,
+random, ids, storeRotation)` instead of `PlaceWorkspaces`. In `GenerateCity`
+the jobs loop counts, for a venue room, its staff (`FindStaffRules(kind)`)
+instead of its capacity. Enable the rest of Z1's test.
+**Tests:** `Housing.EveryGeneratedBuildingHasRooms` enabled and passing. Seed
+tests that move: re-pick by sweep and say so in the comment, but first check
+that the failure is not a real bug (see task X, X7c4).
+**Check:** build, ctest, the quick run, and `--seed 1 --robots 10000 --days 40`
+(write the day-40 `homes:` and `economy:` lines here, with the venues count).
+
+### - [ ] Z4. A staged world to test rules in (tests only)
+**Depends on:** nothing. **Save change:** no.
+**Open:** `tests/ConstructionTests.cpp` lines 315-345 (a hand-made building
+put into a generated state), `sim/include/mechapunk/sim/Land.hpp`
+(`FindFrontage`, `EntranceOf`, `LotRect`), `sim/include/mechapunk/sim/World.hpp`
+(`World::FromState`, `ValidateWorldState`).
+**Do:** new `tests/Staged.hpp` and `tests/Staged.cpp` (add the .cpp to
+`tests/CMakeLists.txt` and to the `context_budget.py` modules, new module
+`staged-tests`). A small builder:
+- `StagedWorld world(seed)`: a generated 3x3 seed town (`TownSettings`,
+  `seedTown = 1`, 0 gangs) with its robots removed, as the base;
+- `EntityId AddVenue(RoomKind kind, NodeId near)`: a one-floor workplace on
+  a frontage near the node, holding one room of that kind;
+- `EntityId AddHome(NodeId near)`: a habitat with one apartment;
+- `EntityId AddRobot(EntityId home)`: a robot living there, healthy, with
+  money;
+- `EntityId AddGang(EntityId turf)` and `MakeRivals(a, b)`;
+- `Put(EntityId robot, EntityId room)`: the robot stands in that room now;
+- `World Build()`: validates (`ValidateWorldState`) and returns the world.
+
+One test, `Staged.ABuiltWorldIsValidAndRuns`: build a world with two homes,
+a bar and three robots, run it a day, and validate it.
+**Check:** build, ctest.
+
+### - [ ] Z5. Staged tests for fights and arrests (tests only)
+**Depends on:** Z4. **Save change:** no.
+**Open:** `tests/Staged.hpp`, `sim/src/Gangs.cpp` lines 560-600 (the fight
+roll), `rg -n "arrest" sim/src/Gangs.cpp sim/src/BehaviourPatrols.cpp` for the arrest rule.
+**Do:** new `tests/StagedCrimeTests.cpp`:
+- `RivalsInOneRoomFight`: two rival gang members put in one bar,
+  `fightPercent` 100; within one check both are hurt and `fights` is 1 or
+  more. With `fightPercent` 0, none.
+- `FriendsInOneRoomDoNotFight`: same with friendly gangs: no fight.
+- `AnOfficerArrestsARobberInTheRoom`: a robbery staged in a bar with an
+  officer on shift in it: the robber is arrested.
+
+Each test runs seeds 1 to 5 in a loop and must pass on all of them.
+**Check:** build, ctest.
+
+### - [ ] Z6. Population tests run several seeds (tests only)
+**Depends on:** Z5. **Save change:** no.
+**Open:** `tests/GangCrimeTests.cpp` (`RivalMembersMeetAtGangOutings`),
+`tests/WorldTests.cpp` (`OfficersPatrolWhereTheCityWasRobbed`),
+`tests/BodyTests.cpp` (`FightsHurtOnePartOfEachFighter`), `tests/ZoningTests.cpp`.
+**Do:** decision 4. Each test runs 4 seeds (1 to 4) and checks the total
+against the floor times 4, and the margin on the totals. Measure the totals
+first and set the floors at about half of what they are now. Drop the long
+seed-history comments; keep one line saying when the floors were measured.
+If ctest takes much longer, use 3 seeds or fewer robots, and say so.
+**Check:** build, ctest (note the run time before and after).
