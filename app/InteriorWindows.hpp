@@ -32,13 +32,14 @@ inline constexpr std::size_t kWindowRooms = 6;
 // transparency, standing at kFurnitureDepth of the room's depth). The left and
 // right walls run from the window (u = 0) to the back (u = 1); the floor and
 // ceiling from the window (v = 0) to the back (v = 1), as seen from outside.
-inline constexpr std::size_t kRoomVariants = 4;
+inline constexpr std::size_t kRoomVariants = 8;
 inline constexpr std::size_t kFaceTexels = 128;
 inline constexpr float kFurnitureDepth = 0.55F;
 
 // A room behind a pane, in meters: how deep it runs, its least width (a narrow
 // window looks into a room wider than itself) and how high a window's sill
-// stands over its floor.
+// stands over its floor. Behind panorama glass a hall runs on from pane to
+// pane, with no side walls, in bays as wide as the least width.
 inline constexpr float kRoomDepthMeters = 4.0F;
 inline constexpr float kRoomWidthMeters = 3.5F;
 inline constexpr float kSillMeters = 0.9F;

@@ -23,8 +23,9 @@ public:
     InteriorWindowLook(std::shared_ptr<Shader> surface, std::shared_ptr<Shader> window,
                        std::shared_ptr<Texture2D> atlas, std::shared_ptr<Texture2D> flatNormal,
                        std::shared_ptr<Texture2D> specular);
-    // A pane looking into a room of `room`, its light on or off.
-    [[nodiscard]] std::shared_ptr<const Material> Get(WindowRoom room, bool lit) const;
+    // A pane looking into a room of `room`, its light on or off; panorama
+    // glass looks into a hall.
+    [[nodiscard]] std::shared_ptr<const Material> Get(WindowRoom room, bool lit, bool panorama) const;
     // How many world units make a meter: the rooms' sizes follow it.
     void SetUnitsPerMeter(float unitsPerMeter);
     // How strongly lit rooms shine, as MaterialPalette::SetGlow.
@@ -33,8 +34,8 @@ public:
 private:
     std::shared_ptr<Shader> window_;
     std::shared_ptr<Texture2D> atlas_;  // Materials borrow its handle.
-    // Dark, then lit, per room type.
-    std::array<std::array<std::shared_ptr<Material>, 2>, kWindowRooms> materials_;
+    // Per room type: a window dark, lit, then panorama dark, lit.
+    std::array<std::array<std::shared_ptr<Material>, 4>, kWindowRooms> materials_;
 };
 
 }  // namespace mechapunk
