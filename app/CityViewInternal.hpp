@@ -37,7 +37,7 @@ using glm::vec3;
 
 constexpr float kS = CityView::kUnitsPerMeter;
 
-constexpr float kStreetWidth = 10.0F * kS;
+constexpr float kStreetWidth = static_cast<float>(sim::kStreetWidthMeters) * kS;
 
 constexpr float kStreetHeight = 0.08F * kS;
 

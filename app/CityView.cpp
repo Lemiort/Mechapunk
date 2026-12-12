@@ -31,19 +31,18 @@ namespace mechapunk {
 namespace {
 
 // Distance from an intersection to the center of a building beside it:
-// half a street, a pavement and half the building. Parks keep this old
-// size; buildings stand on their own lots (task S4a), read with LotOffset.
-constexpr vec2 kQuadrantOffset{(kStreetWidth * 0.5F) + (1.6F * kS) +
-                                   (kBuildingWidth * 0.5F),
-                               (kStreetWidth * 0.5F) + (1.6F * kS) +
-                                   (kBuildingDepth * 0.5F)};
+// half a street and half the building; the street's half already holds
+// the pavement (task X, decision 1). Parks keep this old size; buildings
+// stand on their own lots (task S4a), read with LotOffset.
+constexpr vec2 kQuadrantOffset{(kStreetWidth * 0.5F) + (kBuildingWidth * 0.5F),
+                               (kStreetWidth * 0.5F) + (kBuildingDepth * 0.5F)};
 
-// The same distance for a building of its own lot: half a street, a
-// pavement and half the lot, per axis toward the corner.
+// The same distance for a building of its own lot: half a street and half
+// the lot, per axis toward the corner.
 vec2 LotOffset(const sim::Building& building) {
-    return vec2{(kStreetWidth * 0.5F) + (1.6F * kS) +
+    return vec2{(kStreetWidth * 0.5F) +
                     (static_cast<float>(building.lotWidth) * 0.5F * kS),
-                (kStreetWidth * 0.5F) + (1.6F * kS) +
+                (kStreetWidth * 0.5F) +
                     (static_cast<float>(building.lotDepth) * 0.5F * kS)};
 }
 

@@ -174,13 +174,16 @@ void CityView::AddStreetLamps(std::size_t firstEdge) {
             std::max(1, static_cast<int>(length / kStreetLampSpacing));
         for (int index = 0; index < count; ++index) {
             // Between intersections, on alternating pavements, the head
-            // reaching out over the road.
+            // reaching out over the road. The base stands in the middle of
+            // the pavement: half the carriageway plus half the pavement
+            // (task X, decision 1).
             const float side = index % 2 == 0 ? 1.0F : -1.0F;
             const vec3 facing = -across * side;
             const vec3 base =
                 from + (along * (length * (static_cast<float>(index) + 0.5F) /
                                  static_cast<float>(count))) +
-                (across * side * ((kStreetWidth * 0.5F) + (0.6F * kS))) +
+                (across * side *
+                 (kStreetWidth * 0.5F - (sim::kPavementMeters * 0.5F * kS))) +
                 vec3{0.0F, kStreetHeight, 0.0F};
             const float yaw = glm::degrees(std::atan2(facing.x, facing.z));
             AddStaticModel(lamp, base, yaw);

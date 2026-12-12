@@ -96,7 +96,7 @@ the expected numbers by the same 4400 mm, never loosen a tolerance.
 **Check:** build, ctest, and the quick run (`--seed 1 --robots 2000 --days 6 --quiet`):
 the metro runs (metro trips are not 0) and money adds up.
 
-### - [ ] X1b. Wider streets in the view (view-core, view-metro)
+### - [x] X1b. Wider streets in the view (view-core, view-metro)
 **Depends on:** X1a. **Save change:** no.
 **Open:** `app/CityViewInternal.hpp` (lines 30-50), `app/CityView.cpp` lines
 30-110 (`kQuadrantOffset`, `LotOffset`, `kQuadrants`), `app/CityStatic.cpp`
