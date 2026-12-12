@@ -338,7 +338,10 @@ and every other hit of `rg -n "CityLot|\.lots\b|kCornersPerNode|PlotCenterMm" si
 3. Remove the old corner rule in `PlotCenterMm` and in the view (X6b's
    fallback).
 4. `CityParams::blockMinMeters` becomes 90.
-5. Save v80, oldest v80, fixture.
+5. Save v80, oldest v80, fixture. Since X4 the fixture is made with seed 89
+   (README table): update the guide's fixture command (section on rule 3) to
+   that seed, and make the README's narrative numbers (robots, items, counts it
+   quotes) true for the new fixture: X4 left them stale.
 **Tests:** fix the tests that used lots; seeds re-picked by sweep where a
 count moved. **Check:** build, ctest, the quick run.
 
