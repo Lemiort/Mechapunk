@@ -1,5 +1,6 @@
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <cstdint>
 #include <vector>
 
@@ -148,5 +149,61 @@ TEST(Elevators, APassBookedBeforeARaiseServesTheNewFloors) {
         bookings.Release(step, 5, rules);
     }
     EXPECT_EQ(bookings.PassesHeld(), 0U);
+}
+
+// A building raised (or lowered) after its rides were booked moves its
+// passes' times, so Release misses them: they are dropped once their last
+// ride has arrived, not held for ever (task U, step U2).
+TEST(Elevators, PassesReleaseMissedAreForgottenOnceTheirRidesAreOver) {
+    sim::ElevatorBookings bookings;
+    const auto rules = Rules();
+    const sim::EntityId building{5};
+    std::vector<sim::RouteStep> steps;
+    double lastArrival = 0.0;
+    for (int minute = 0; minute < 10; ++minute) {
+        const auto ride = bookings.Book(building, 5, 0, 4, static_cast<double>(minute), rules);
+        ASSERT_TRUE(ride.has_value());
+        sim::RouteStep step{.kind = sim::StepKind::Elevator, .ends = ride->arrivesAt,
+                            .building = building, .fromFloor = 0, .toFloor = 4};
+        step.car = ride->car;
+        step.place = ride->place;
+        steps.push_back(step);
+        lastArrival = std::max(lastArrival, ride->arrivesAt);
+    }
+    // Raised to 9 floors: the release looks for the passes at the new times.
+    for (const sim::RouteStep& step : steps) {
+        bookings.Release(step, 9, rules);
+    }
+    const std::size_t held = bookings.PassesHeld();
+    EXPECT_GT(held, 0U);
+    bookings.Forget(steps.front().ends - 0.01);
+    EXPECT_EQ(bookings.PassesHeld(), held);  // None of them is over yet.
+    bookings.Forget(lastArrival + 0.01);
+    EXPECT_EQ(bookings.PassesHeld(), 0U);
+}
+
+// Book reads only passes to come, so forgetting the past changes no booking.
+TEST(Elevators, ForgettingThePastChangesNoBooking) {
+    const auto rules = Rules();
+    const sim::EntityId building{5};
+    sim::ElevatorBookings kept;
+    sim::ElevatorBookings forgot;
+    for (int minute = 0; minute < 30; ++minute) {
+        const auto at = static_cast<double>(minute) * 0.1;
+        (void)kept.Book(building, 9, 0, 8, at, rules);
+        (void)forgot.Book(building, 9, 0, 8, at, rules);
+    }
+    forgot.Forget(3.0);
+    for (int minute = 30; minute < 60; ++minute) {
+        const auto at = static_cast<double>(minute) * 0.1;
+        const auto a = kept.Book(building, 9, 2, 7, at, rules);
+        const auto b = forgot.Book(building, 9, 2, 7, at, rules);
+        ASSERT_EQ(a.has_value(), b.has_value());
+        if (a) {
+            EXPECT_EQ(a->car, b->car);
+            EXPECT_EQ(a->place, b->place);
+            EXPECT_DOUBLE_EQ(a->arrivesAt, b->arrivesAt);
+        }
+    }
 }
 }  // namespace

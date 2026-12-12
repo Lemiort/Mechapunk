@@ -160,9 +160,9 @@ std::optional<ElevatorRide> ElevatorBookings::Book(
             if (const auto it = passes_.find(key); it != passes_.end()) {
                 // A pass booked before construction raised the building holds
                 // masks for its old floors only: the floors above are free.
-                const auto marked = static_cast<std::uint32_t>(it->second.size());
+                const auto marked = static_cast<std::uint32_t>(it->second.masks.size());
                 for (std::uint32_t i = low; i < std::min(high, marked); ++i) {
-                    taken |= it->second[i];
+                    taken |= it->second.masks[i];
                 }
             }
             const std::uint64_t free = ~taken & all;
@@ -182,14 +182,16 @@ std::optional<ElevatorRide> ElevatorBookings::Book(
     if (!best) {
         return std::nullopt;
     }
-    Mark(best->key, from, to, floors, best->place);
+    Mark(best->key, from, to, floors, best->place, best->arrivesAt);
     return ElevatorRide{best->car, best->place, best->boardsAt, best->arrivesAt};
 }
 
 void ElevatorBookings::Mark(const PassKey& key, std::uint32_t from,
                             std::uint32_t to, std::uint32_t floors,
-                            std::uint32_t place) {
-    auto& masks = passes_[key];
+                            std::uint32_t place, double arrives) {
+    Pass& pass = passes_[key];
+    pass.lastArrival = std::max(pass.lastArrival, arrives);
+    auto& masks = pass.masks;
     // Construction may have raised the building since the pass's first
     // booking: its masks grow to the floors it has now.
     if (masks.size() < floors - 1) {
@@ -217,14 +219,18 @@ void ElevatorBookings::Release(const RouteStep& step, std::uint32_t floors,
     if (it == passes_.end()) {
         return;
     }
-    const auto marked = static_cast<std::uint32_t>(it->second.size());
+    const auto marked = static_cast<std::uint32_t>(it->second.masks.size());
     for (std::uint32_t i = std::min(step.fromFloor, step.toFloor);
          i < std::min(std::max(step.fromFloor, step.toFloor), marked); ++i) {
-        it->second[i] &= ~(std::uint64_t{1} << step.place);
+        it->second.masks[i] &= ~(std::uint64_t{1} << step.place);
     }
-    if (std::ranges::all_of(it->second, [](std::uint64_t m) { return m == 0; })) {
+    if (std::ranges::all_of(it->second.masks, [](std::uint64_t m) { return m == 0; })) {
         passes_.erase(it);
     }
+}
+
+void ElevatorBookings::Forget(double minute) {
+    std::erase_if(passes_, [minute](const auto& entry) { return entry.second.lastArrival < minute; });
 }
 
 void ElevatorBookings::Rebuild(const std::vector<Robot>& robots,
@@ -249,7 +255,7 @@ void ElevatorBookings::Rebuild(const std::vector<Robot>& robots,
             const auto k = static_cast<std::int64_t>(
                 std::llround((step.ends - start - arrive) / cycle));
             Mark(PassKey{step.building.value, step.car, k, up}, step.fromFloor,
-                 step.toFloor, building->floors, step.place);
+                 step.toFloor, building->floors, step.place, step.ends);
         }
     }
 }

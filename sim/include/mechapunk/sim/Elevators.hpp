@@ -96,6 +96,12 @@ public:
     void Rebuild(const std::vector<Robot>& robots, const City& city,
                  const ElevatorRules& rules);
 
+    // Drops the passes whose last booked ride arrived before `minute`. Book
+    // reads only passes still to come, so this changes no booking; it frees
+    // the passes Release could not find - booked before construction raised,
+    // lowered or erased their building, which moves its passes' times.
+    void Forget(double minute);
+
     [[nodiscard]] std::size_t PassesHeld() const noexcept {
         return passes_.size();
     }
@@ -103,11 +109,16 @@ public:
 private:
     // (building, car, cycle number, goes up): one pass of one car.
     using PassKey = std::tuple<std::uint64_t, std::uint32_t, std::int64_t, bool>;
-    // Per floor interval (floor i to i + 1), a mask of the places taken.
-    std::map<PassKey, std::vector<std::uint64_t>> passes_;
+    struct Pass {
+        // Per floor interval (floor i to i + 1), a mask of the places taken.
+        std::vector<std::uint64_t> masks;
+        // The latest minute a ride booked on it arrives.
+        double lastArrival{};
+    };
+    std::map<PassKey, Pass> passes_;
 
     void Mark(const PassKey& key, std::uint32_t from, std::uint32_t to,
-              std::uint32_t floors, std::uint32_t place);
+              std::uint32_t floors, std::uint32_t place, double arrives);
 };
 
 }  // namespace mechapunk::sim

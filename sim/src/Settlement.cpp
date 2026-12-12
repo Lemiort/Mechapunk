@@ -292,6 +292,8 @@ void World::SettleEconomy() {
     }
     // A run of the day before yesterday has ended, and so have its riders.
     trains_.Forget(static_cast<std::int64_t>(state_.tick / kMinutesPerDay) - 1);
+    // And every lift pass whose riders have all arrived (task U, step U2).
+    elevators_.Forget(static_cast<double>(state_.tick));
 }
 
 }  // namespace mechapunk::sim

@@ -47,7 +47,7 @@ To do:
 
 **Check:** the sanitized ctest passes; the 4000-day town finishes.
 
-### - [ ] U2. A ride booked before a raise gives its place back (elevators)
+### - [x] U2. A ride booked before a raise gives its place back (elevators)
 
 `ElevatorBookings::Release` finds a step's pass from the building's floors
 *now* (cycle, car offset, arrival). After a raise those differ from the ones
@@ -64,3 +64,15 @@ older than the current minute each step. Test: book, raise, release,
 
 **Check:** build, ctest, the quick run (record may move if U2 changes who
 gets a lift place - state the new record), the sanitized ctest.
+
+Done 2026-12-12: `Pass{masks, lastArrival}` and `ElevatorBookings::Forget`,
+called nightly in `SettleEconomy`; two tests in ElevatorTests.cpp. No saved
+state (Rebuild on load). Found while checking: Release runs only when a
+booked ride is cancelled (`ReleaseRoute`, or stairs win), so **every pass a
+ride completed normally was held for ever** - not only after raises. A
+400-day town probe printed the passes before/after the nightly Forget:
+76/0 on day 1, 2044/8 on day 400 (it grows with the town). Without Forget
+that is a map node and a vector per pass, piling up for years at x1000000:
+the most likely cause of the bad_alloc. The quick run's save is
+byte-identical with and without Forget (Book reads only passes to come), so
+the record does not move. The sanitized ctest is still open (U1).
