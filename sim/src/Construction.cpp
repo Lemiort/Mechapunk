@@ -17,7 +17,6 @@
 #include <functional>
 #include <string>
 #include <string_view>
-#include <unordered_set>
 #include <utility>
 #include <vector>
 
@@ -52,28 +51,38 @@ void World::ReviewConstruction() {
                                                                        : nullptr;
     };
 
-    // The free plots in the order construction tries them: the zoned ones
-    // nearest the middle first, then every plot, each pass nearest first. A
-    // plot whose frontage does not fit the free land is skipped and the next
-    // one tried, the way a plot of the wrong zone is skipped (task X, step
-    // X5a). A node id is its position in `City::nodes` (Ids.hpp); a node's
-    // lowest free corner is where the view puts the building that takes it
-    // (D1a: the buildings at a node hold its first slots in id order).
-    const auto plotsInOrder = [this](BuildingKind kind) {
+    // The nodes in the order construction tries them: the ones in the kind's
+    // zone nearest the middle first, then every node, each pass nearest
+    // first (task X, step X7a). The order is that of `plotsInOrder`, on
+    // nodes instead of plots: a node stands as a candidate while it holds a
+    // free plot, the corner a building takes its land from. A node whose
+    // frontage does not fit the free land is skipped and the next one tried.
+    // `City::lots` is no longer chosen from, but it is still kept up to date:
+    // the plot the chosen node's lowest free corner holds is erased when the
+    // site starts. A node id is its position in `City::nodes` (Ids.hpp).
+    const auto nodesInOrder = [this](BuildingKind kind) {
         std::vector<std::size_t> order;
         if (state_.city.nodes.empty()) {
             return order;
         }
-        // Zoning: homes on the west side, workplaces on the east, while plots
+        // The nodes that hold a free plot: a node's plots are its slots in
+        // `City::lots` together, so one pass over them marks the nodes.
+        std::vector<bool> holdsPlot(state_.city.nodes.size(), false);
+        for (const CityLot& lot : state_.city.lots) {
+            holdsPlot[lot.node.value] = true;
+        }
+        // Zoning: homes on the west side, workplaces on the east, while nodes
         // there are left; each side fills from the middle out.
         const Zoning zoning = ZoningOf(state_.city);
         const bool zoned = state_.settings.construction.zoning != 0;
         for (const bool keepOut : {zoned, false}) {
             std::vector<std::pair<std::int64_t, std::size_t>> pass;
-            for (std::size_t index = 0; index != state_.city.lots.size(); ++index) {
-                const CityNode& node =
-                    state_.city.nodes[state_.city.lots[index].node.value];
+            for (std::size_t index = 0; index != state_.city.nodes.size(); ++index) {
+                const CityNode& node = state_.city.nodes[index];
                 if (keepOut && !zoning.Allows(kind, node)) {
+                    continue;
+                }
+                if (!holdsPlot[index]) {
                     continue;
                 }
                 pass.emplace_back(zoning.DistanceSquared(node), index);
@@ -81,7 +90,7 @@ void World::ReviewConstruction() {
             if (pass.empty()) {
                 continue;
             }
-            // Nearest first, ties broken by the plot's index, so the order is
+            // Nearest first, ties broken by the node's index, so the order is
             // the same on every machine (rule 1).
             std::ranges::sort(pass);
             for (const auto& [distance, index] : pass) {
@@ -92,24 +101,24 @@ void World::ReviewConstruction() {
         return order;
     };
 
-    // Starts a site: the building stands from the first night on the plot
-    // the project consumes, its ground floor is the site office, and `daysLeft`
-    // nights raise the floors above it. `reason` names the shortage that
-    // started it, which the site's page shows and the save carries. The site
-    // stands on free land (task X, step X5a): each plot's node is searched
-    // for a frontage the lot fits, and the plot whose frontage is found is
-    // the one consumed.
-    const auto startSite = [this, &plotsInOrder](BuildingKind kind, EntityId owner,
+    // Starts a site: the building stands from the first night on the node
+    // the project consumes, its ground floor is the site office, and
+    // `daysLeft` nights raise the floors above it. `reason` names the
+    // shortage that started it, which the site's page shows and the save
+    // carries. The site stands on free land (task X, step X7a): each node in
+    // turn is searched for a frontage the lot fits at it (reach 0), and the
+    // first node whose frontage is found is the one consumed.
+    const auto startSite = [this, &nodesInOrder](BuildingKind kind, EntityId owner,
                                                  std::uint32_t floors,
                                                  std::string_view prefix,
                                                  ProjectReason reason) {
-        const std::vector<std::size_t> order = plotsInOrder(kind);
+        const std::vector<std::size_t> order = nodesInOrder(kind);
         if (order.empty()) {
             return;
         }
         // The id and the lot's metres are read once, before the land is
-        // searched: `LotFor` hashes the id, so the lot every plot of this
-        // site is searched with is fixed. A site that finds no plot wastes
+        // searched: `LotFor` hashes the id, so the lot every node of this
+        // site is searched with is fixed. A site that finds no node wastes
         // the id; the waste is deterministic and no test pins these ids.
         const EntityId id = state_.ids.Allocate();
         const BuildingStyle style = StyleOf(kind, id, floors + 1);
@@ -129,33 +138,23 @@ void World::ReviewConstruction() {
                                   standing.lotWidth, standing.lotDepth));
             }
         }
-        // The nodes already searched this pass: `FindFrontage` is a
-        // deterministic function of the node, the lot and the land, and the
-        // land does not change until a plot is consumed, so a node that
-        // refused refuses again and is not searched twice.
-        std::unordered_set<std::uint32_t> searched;
-        for (const std::size_t plot : order) {
-            const CityLot lot = state_.city.lots[plot];
-            if (!searched.insert(lot.node.value).second) {
-                continue;
-            }
+        for (const std::size_t nodeIndex : order) {
+            // A node id is the node's position in `City::nodes` (Ids.hpp).
+            const NodeId nodeId{static_cast<std::uint32_t>(nodeIndex)};
             const std::optional<Frontage> frontage =
-                FindFrontage(state_.city, land, lot.node, width, depth, 1);
+                FindFrontage(state_.city, land, nodeId, width, depth, 0);
             if (!frontage.has_value()) {
-                // No frontage fits the lot here; try the next plot.
+                // No frontage fits the lot here; try the next node.
                 continue;
             }
-            // The building's entrance stays on the plot's node, as the seed
+            // The building's entrance stays on the node searched, as the seed
             // town's buildings keep the corner they are placed on (task X,
-            // decision 5), so walking in the sim does not change. The plot
-            // consumed is the node's lowest free corner - the plot
-            // `plotsInOrder` tried here.
-            const std::size_t consumed = plot;
+            // decision 5), so walking in the sim does not change.
             Building building{
                 .id = id,
                 .name = std::format("{} {}", prefix, id.value),
                 .kind = kind,
-                .entrance = lot.node,
+                .entrance = nodeId,
                 .floors = 1,
                 // The style of the building it will be: the site is drawn as a
                 // scaffold until it ends, and the final height is the ground
@@ -182,10 +181,18 @@ void World::ReviewConstruction() {
                 .capacity = static_cast<std::uint32_t>(state_.settings.construction.siteBuilders),
                 .owner = owner,
             });
-            // The new id is the highest there is, so both lists stay sorted.
+            // The new id is the highest there is, so the buildings list stays
+            // sorted. `City::lots` is still kept up to date (task X, step
+            // X7a): the node's lowest free corner - its first plot in the
+            // list, which is sorted by node and then corner - is erased when
+            // the node has one.
             state_.city.buildings.push_back(std::move(building));
-            state_.city.lots.erase(state_.city.lots.begin() +
-                                   static_cast<std::ptrdiff_t>(consumed));
+            const auto plot = std::ranges::find_if(
+                state_.city.lots,
+                [nodeId](const CityLot& lot) { return lot.node == nodeId; });
+            if (plot != state_.city.lots.end()) {
+                state_.city.lots.erase(plot);
+            }
             state_.projects.push_back({
                 .building = id,
                 .owner = owner,

@@ -381,7 +381,7 @@ facing, its lot's half sizes. `half` along the line is `lotWidth / 2`. Without
 a frontage, the old rule.
 **Tests:** none new. **Check:** build, ctest. The user looks in the game.
 
-### - [ ] X7a. Construction picks nodes by land (construction)
+### - [x] X7a. Construction picks nodes by land (construction)
 **Depends on:** X6b3. **Save change:** no.
 **Open:** `sim/src/Construction.cpp` lines 50-160 (`plotsInOrder`, `startSite`'s plot loop).
 **Do:**
