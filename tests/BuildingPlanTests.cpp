@@ -4,9 +4,7 @@
 #include <gtest/gtest.h>
 
 #include <algorithm>
-#include <array>
 #include <cstdint>
-#include <map>
 #include <set>
 #include <tuple>
 #include <utility>
@@ -15,6 +13,7 @@
 #include "BuildingKit.hpp"
 #include "KitLook.hpp"
 #include "mechapunk/sim/City.hpp"
+#include "mechapunk/sim/Land.hpp"
 #include "mechapunk/sim/Random.hpp"
 #include "mechapunk/sim/architect/BuildingPlan.hpp"
 
@@ -210,53 +209,28 @@ TEST(BuildingPlan, LotFitsTheStylesRulesAndTheCorner) {
     }
 }
 
-// A rectangle of the ground, in meters, for the overlap check.
-struct Rect {
-    float minX{};
-    float maxX{};
-    float minZ{};
-    float maxZ{};
-};
-
-bool Overlaps(const Rect& a, const Rect& b) {
-    return a.minX < b.maxX && b.minX < a.maxX && a.minZ < b.maxZ && b.minZ < a.maxZ;
-}
-
-// A generated city's buildings never overlap: each stands on its own lot
-// in a corner of its intersection - the corners in id order, as the view
-// numbers them, half a street, a pavement and half the lot from the node -
-// and a node holds at most four buildings, one per corner (task S4a).
+// A generated city's buildings never overlap: each stands on its own
+// frontage's lot (task X, step X7c2) - `LotRect` over the frontage's width
+// and depth - and no two lots share a cell of the 1 m land grid, the proof
+// `LandMap::Fits` gave where each building was made, checked here pairwise
+// with `Overlaps`.
 TEST(BuildingPlan, GeneratedBuildingsNeverOverlap) {
-    // The corners around an intersection, as the view numbers them:
-    // (+x,+z), (-x,+z), (+x,-z), (-x,-z).
-    constexpr std::array<std::pair<float, float>, 4> kCorners{
-        std::pair{1.0F, 1.0F}, std::pair{-1.0F, 1.0F},
-        std::pair{1.0F, -1.0F}, std::pair{-1.0F, -1.0F}};
     for (const std::uint64_t seed : {11ULL, 22ULL, 33ULL}) {
         sim::Pcg32 random = sim::Pcg32::FromSeed(seed);
         sim::EntityIdAllocator ids;
         const sim::City city = sim::GenerateCity({.residents = 250}, random, ids);
-        std::map<std::uint32_t, std::uint32_t> usedSlots;
-        std::map<std::uint32_t, std::vector<Rect>> lotsAt;
+        std::vector<sim::LandRect> lots;
+        lots.reserve(city.buildings.size());
         for (const sim::Building& building : city.buildings) {
-            const std::uint32_t slot = usedSlots[building.entrance.value]++;
-            ASSERT_LT(slot, static_cast<std::uint32_t>(kCorners.size()))
-                << "seed " << seed << " node " << building.entrance.value
-                << " has a fifth building";
-            const auto [signX, signZ] = kCorners.at(slot);
-            const float halfW = static_cast<float>(building.lotWidth) * 0.5F;
-            const float halfD = static_cast<float>(building.lotDepth) * 0.5F;
-            const float centerX = signX * (5.0F + 1.6F + halfW);
-            const float centerZ = signZ * (5.0F + 1.6F + halfD);
-            lotsAt[building.entrance.value].push_back(
-                Rect{centerX - halfW, centerX + halfW, centerZ - halfD, centerZ + halfD});
+            ASSERT_TRUE(building.frontage.IsSet())
+                << "seed " << seed << " " << building.name;
+            lots.push_back(sim::LotRect(city, building.frontage,
+                                        building.lotWidth, building.lotDepth));
         }
-        for (const auto& [node, lots] : lotsAt) {
-            for (std::size_t first = 0; first < lots.size(); ++first) {
-                for (std::size_t second = first + 1; second < lots.size(); ++second) {
-                    EXPECT_FALSE(Overlaps(lots[first], lots[second]))
-                        << "seed " << seed << " node " << node;
-                }
+        for (std::size_t first = 0; first < lots.size(); ++first) {
+            for (std::size_t second = first + 1; second < lots.size(); ++second) {
+                EXPECT_FALSE(sim::Overlaps(lots[first], lots[second]))
+                    << "seed " << seed;
             }
         }
     }

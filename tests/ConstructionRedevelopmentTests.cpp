@@ -7,15 +7,15 @@
 // site's supplies and the rent lost over the notice, with the owner holding
 // twice the cost - goes down for a newer, higher one, at most one a night.
 // When a redevelopment's demolition ends its nights, the Build site of the
-// new floors starts on the node the erased building's entrance stood on, the
-// same pass (spec step 4; task X, step X7c1). The tests hand-make the only
-// city the rule can
-// read: a generated city's habitats are made ineligible one room at a time,
-// a 4-floor corporation-owned habitat is raised on the most central plot
-// with its homes full, and the nights run. The helpers the tests need -
-// `Load`, `SectorOrganization`, `BuildingWithId` and the centrality the
-// floor draw reads - are restated here the way they are in the sibling
-// test files, so each file stands alone.
+// new floors starts on the frontage near where the erased building stood, the
+// same pass (spec step 4; task X, steps X7c1 and X7c2). The tests hand-make
+// the only city the rule can read: a generated city's habitats are made
+// ineligible one room at a time, a 4-floor corporation-owned habitat is
+// raised on the free land nearest the most central node with its homes full,
+// and the nights run. The helpers the tests need - `Load`,
+// `SectorOrganization`, `BuildingWithId` and the centrality the floor draw
+// reads - are restated here the way they are in the sibling test files, so
+// each file stands alone.
 
 #include <gtest/gtest.h>
 
@@ -35,6 +35,7 @@
 #include "mechapunk/sim/Construction.hpp"
 #include "mechapunk/sim/Economy.hpp"
 #include "mechapunk/sim/GameTime.hpp"
+#include "mechapunk/sim/Land.hpp"
 #include "mechapunk/sim/Save.hpp"
 #include "mechapunk/sim/World.hpp"
 
@@ -70,6 +71,21 @@ sim::World Load(sim::WorldState state) {
         }
     }
     return nullptr;
+}
+
+// True when `node` is `a` or stands on an edge with `a` - within one hop of
+// it on the street grid.
+[[nodiscard]] bool WithinOneHop(const sim::City& city, sim::NodeId a,
+                                sim::NodeId b) {
+    if (a == b) {
+        return true;
+    }
+    for (const sim::CityEdge& edge : city.edges) {
+        if ((edge.from == a && edge.to == b) || (edge.from == b && edge.to == a)) {
+            return true;
+        }
+    }
+    return false;
 }
 
 // The project of this kind and reason, if one stands.
@@ -128,7 +144,11 @@ sim::World Load(sim::WorldState state) {
 struct ShapedCity {
     sim::EntityId owner{};        // The Utilities corporation: the block's owner.
     sim::EntityId block{};        // The hand-made 4-floor habitat.
-    sim::CityLot plot{};          // The plot the block stands on.
+    sim::Frontage frontage{};     // The frontage the block stands on (task X,
+                                  // step X7c2): generation writes no plots, so
+                                  // the land, not a corner, decides where.
+    sim::NodeId entrance{};       // The block's entrance: `EntranceOf` its
+                                  // frontage, the edge end nearer the lot.
     std::vector<sim::EntityId> blockRooms;  // Its 16 apartment rooms.
     std::set<std::uint64_t> blockRoomIds;   // The same, for quick reading.
     std::vector<sim::EntityId> tenants;     // The 16 robots living in them.
@@ -145,9 +165,10 @@ struct ShapedCity {
 // - every generated habitat hands one of its occupied apartment rooms to a
 //   robot owner, so its rooms are owned by two hands and the rule never
 //   reads it (a robot-bought room disqualifies a building, Property.cpp);
-// - the most central node's first free plot takes a hand-made 4-floor
+// - the free land near the most central node takes a hand-made 4-floor
 //   habitat of 16 studios the corporation owns, 16 tenants pinned at home
-//   for the notice's nights;
+//   for the notice's nights (task X, step X7c2: a frontage on the land, not
+//   a plot, and the entrance `EntranceOf` puts on it);
 // - the corporation's credits are topped up, and `economy.created` with
 //   them, so the money still adds up (rule 2) and the owner holds twice the
 //   cost the rule reads.
@@ -243,22 +264,24 @@ ShapedCity ShapeCity(sim::WorldState& state) {
         }
     }
 
-    // The hand-made block: the most central node's first free plot, erased
-    // from the saved list, takes a 4-floor Habitat of 16 studios - 4 a floor,
-    // rent 50, the corporation the owner. The allocator's ids are the highest
-    // there is, so the block stands at the end of `city.buildings`, still
-    // sorted by id, and its rooms ascend within it.
-    const auto plot = std::ranges::find_if(
-        state.city.lots, [&shaped](const sim::CityLot& lot) {
-            return lot.node == shaped.central;
-        });
-    EXPECT_TRUE(plot != state.city.lots.end())
-        << "the most central node has a free plot";
-    if (plot == state.city.lots.end()) {
+    // The hand-made block: the free land near the most central node takes a
+    // 4-floor Habitat of 16 studios - 4 a floor, rent 50, the corporation the
+    // owner (task X, step X7c2: generation writes no plots, so `FindFrontage`
+    // finds a frontage the block's default 26 by 22 lot fits on the land, and
+    // the block stands where `EntranceOf` puts it - the edge end nearer the
+    // lot). The allocator's ids are the highest there is, so the block stands
+    // at the end of `city.buildings`, still sorted by id, and its rooms
+    // ascend within it.
+    const sim::LandMap land = sim::LandOf(state.city);
+    const std::optional<sim::Frontage> frontage = sim::FindFrontage(
+        state.city, land, shaped.central, 26, 22, 2);
+    EXPECT_TRUE(frontage.has_value())
+        << "the most central node has free land";
+    if (!frontage.has_value()) {
         return shaped;
     }
-    shaped.plot = *plot;
-    state.city.lots.erase(plot);
+    shaped.frontage = *frontage;
+    shaped.entrance = sim::EntranceOf(state.city, *frontage, 26);
 
     shaped.block = state.ids.Allocate();
     std::vector<sim::Room> rooms;
@@ -284,9 +307,10 @@ ShapedCity ShapeCity(sim::WorldState& state) {
         .id = shaped.block,
         .name = "Redevelopment Block",
         .kind = sim::BuildingKind::Habitat,
-        .entrance = shaped.plot.node,
+        .entrance = shaped.entrance,
         .floors = 4,
         .rooms = std::move(rooms),
+        .frontage = shaped.frontage,
     });
 
     // The tenants: 16 robots, one a room, pinned at home for the notice's
@@ -357,8 +381,9 @@ void FabricateFullHomes(sim::WorldState& state, const ShapedCity& shaped) {
 }  // namespace
 
 // The owner's rule on a hand-made city (task S7c): a 4-floor habitat owned
-// by the power and water corporation stands on the most central plot, its
-// homes full, and homes have been short for the streak. The night the rule
+// by the power and water corporation stands on the free land nearest the most
+// central node, its homes full, and homes have been short for the streak. The
+// night the rule
 // runs it picks the block - the only habitat it may read - and pushes a
 // Demolish project with the notice standing. The notice's nights run: the
 // tenants move out the way an eviction moves them, the notice counts down,
@@ -453,9 +478,11 @@ TEST(Construction, ARedevelopmentTearsDownAnOldHabitatAndRaisesANewOneOnItsPlot)
 
     // Night 4: the notice reaches 0 and the block holds nobody: the floors
     // come down, the building is gone, and the Build site of the new floors
-    // starts on the node the block's entrance stood on - not the nearest
-    // free one - the same pass, its ground floor finished and its nights
-    // drawn. The chronicle tells of it, the account the owner.
+    // starts on the frontage near where the block stood - the block's own
+    // frontage when the new lot fits it, a frontage `FindFrontage` finds near
+    // the old entrance otherwise - not the nearest free land - the same pass,
+    // its ground floor finished and its nights drawn. The chronicle tells of
+    // it, the account the owner.
     world.RunFor(sim::kMinutesPerDay);
     std::uint32_t drawn = 0;
     {
@@ -475,8 +502,17 @@ TEST(Construction, ARedevelopmentTearsDownAnOldHabitatAndRaisesANewOneOnItsPlot)
         EXPECT_LE(drawn, drawnHigh);
         const sim::Building* site = BuildingWithId(after, rising->building);
         ASSERT_TRUE(site != nullptr);
-        EXPECT_EQ(site->entrance, shaped.plot.node)
-            << "the new site stands where the old one stood";
+        // The new site stands where the old block stood (task X, step X7c2):
+        // on a frontage near the old entrance, and its entrance is where
+        // `EntranceOf` puts it - the edge end nearer the lot - not the old
+        // entrance node itself.
+        EXPECT_TRUE(site->frontage.IsSet()) << "the new site has a frontage";
+        EXPECT_EQ(site->entrance,
+                  sim::EntranceOf(after.city, site->frontage, site->lotWidth))
+            << "the entrance at the edge end nearer the lot";
+        EXPECT_TRUE(WithinOneHop(after.city, site->frontage.from, shaped.entrance) ||
+                    WithinOneHop(after.city, site->frontage.to, shaped.entrance))
+            << "the new site stands where the old block stood";
         EXPECT_EQ(site->floors, 1U);
         EXPECT_EQ(rising->floorsDone, 1U);
         EXPECT_EQ(rising->owner, shaped.owner);

@@ -199,20 +199,6 @@ City GenerateCity(const CityParams& requested, Pcg32& random,
         }
     }
 
-    // Reserve one corner for every metro depot before any other building is
-    // placed. A station node can host two depots (a row line and a column
-    // line both start at the inner corner), so count them individually. The
-    // builder cap of four corners then applies to habitats, workplaces and
-    // depots alike, and no building is ever pushed outside its block.
-    std::vector<std::uint32_t> depotNodes;
-    for (const GridLine& line : DeriveGridLines(city)) {
-        depotNodes.push_back(city.stations.at(line.stations.front()).node.value);
-    }
-    std::vector<std::uint32_t> buildingsAt(city.nodes.size(), 0);
-    for (const std::uint32_t node : depotNodes) {
-        ++buildingsAt.at(node);
-    }
-
     // The land between the streets (task X, step X4), now that every edge
     // is laid: every `Make*` stands its building on a street edge here,
     // taking the lot's rectangle so no two lots stand on one another. The
@@ -228,10 +214,9 @@ City GenerateCity(const CityParams& requested, Pcg32& random,
         // The dormitory in the middle of the grid, the workshop next to it.
         const NodeId middle{(size / 2 * size) + (size / 2)};
         city.buildings.push_back(
-            MakeSeedDormitory(params, random, city, land, buildingsAt, ids, middle));
+            MakeSeedDormitory(params, random, city, land, ids, middle));
         city.buildings.push_back(MakeSeedWorkshop(params, random, city, land,
-                                                  buildingsAt, ids,
-                                                  NodeId{middle.value + 1}));
+                                                  ids, NodeId{middle.value + 1}));
         ++habitats;
     }
     std::uint64_t dormBeds = 0;
@@ -244,9 +229,8 @@ City GenerateCity(const CityParams& requested, Pcg32& random,
             dormBeds < params.residents &&
             (marketBeds >= marketGoal ||
              dormBeds * marketGoal <= marketBeds * static_cast<std::uint64_t>(params.residents));
-        Building habitat = MakeHabitat(params, random, city, land, buildingsAt,
-                                       ids, ++habitats, storeRotation,
-                                       dormitory);
+        Building habitat = MakeHabitat(params, random, city, land, ids,
+                                       ++habitats, storeRotation, dormitory);
         for (const Room& room : habitat.rooms) {
             if (room.kind == RoomKind::Apartment) {
                 (room.apartmentClass == ApartmentClass::Dorm ? dormBeds : marketBeds) +=
@@ -278,7 +262,7 @@ City GenerateCity(const CityParams& requested, Pcg32& random,
     std::uint32_t jobs = 0;
     while (!seedTown && jobs < params.residents) {
         Building workplace =
-            MakeWorkplace(params, random, city, land, buildingsAt, ids, typeCounts);
+            MakeWorkplace(params, random, city, land, ids, typeCounts);
         for (const Room& room : workplace.rooms) {
             jobs += room.capacity;
         }
@@ -293,8 +277,8 @@ City GenerateCity(const CityParams& requested, Pcg32& random,
         for (const RoomKind kind : {RoomKind::Cinema, RoomKind::Theater}) {
             for (std::uint32_t number = 1; number <= pairs; ++number) {
                 city.buildings.push_back(
-                    MakeVenueBuilding(params, random, city, land, buildingsAt,
-                                      ids, kind, number));
+                    MakeVenueBuilding(params, random, city, land, ids, kind,
+                                      number));
             }
         }
     }
@@ -302,8 +286,7 @@ City GenerateCity(const CityParams& requested, Pcg32& random,
     // One metro depot per line, at its first station's corner: a single crew
     // room where drivers change shifts, sized for one driver per train (floor
     // of two) so every run has a staffed cab. Staff rules come from
-    // FindStaffRules, so the building carries no shift of its own. Its corner
-    // was reserved in buildingsAt before the other buildings were placed.
+    // FindStaffRules, so the building carries no shift of its own.
     std::uint32_t depots = 0;
     // The metro's track, laid from the stations this city just placed: the
     // guideway graph and one saved line per grid line, in `Metro`'s order.
@@ -339,47 +322,26 @@ City GenerateCity(const CityParams& requested, Pcg32& random,
         depot.style = StyleOf(depot.kind, depot.id, depot.floors);
         // The depot stands on the street along its line (task X, step X4):
         // the frontage `DepotFrontageAt` finds near the first station's
-        // corner. As with the other buildings the depot stands where
-        // `EntranceOf` puts it, on the nearer end of its frontage when that
-        // end holds a free corner; its own corner stays reserved in
-        // `buildingsAt` as now. When no frontage fits, the depot keeps its
-        // corner with no frontage set.
+        // corner, and it stands where `EntranceOf` puts it - the edge end
+        // nearer the lot (task X, step X7c2), the way every other building
+        // does. When no frontage fits, the depot keeps its corner with no
+        // frontage set.
         if (const std::optional<Frontage> frontage =
                 DepotFrontageAt(city, land, index, depotNode)) {
-            const NodeId nearer = EntranceOf(city, *frontage, depot.lotWidth);
-            if (nearer == depotNode ||
-                buildingsAt.at(nearer.value) < kCornersPerNode) {
-                if (nearer != depotNode) {
-                    ++buildingsAt.at(nearer.value);
-                }
-                depot.frontage = *frontage;
-                depot.entrance = nearer;
-                land.Take(LotRect(city, depot.frontage, depot.lotWidth,
-                                  depot.lotDepth));
-            }
+            depot.frontage = *frontage;
+            depot.entrance = EntranceOf(city, depot.frontage, depot.lotWidth);
+            land.Take(LotRect(city, depot.frontage, depot.lotWidth,
+                              depot.lotDepth));
         }
         city.lines.at(index).depot = depot.id;
         city.buildings.push_back(std::move(depot));
     }
 
-    // Every corner of an intersection that no building stands on is a free
-    // plot: the view draws a park there and construction raises a building
-    // on it. The view puts a node's buildings on its first corners in id
-    // order, which is the order `buildings` are kept in, so the free plots
-    // are the slots after the buildings at that node, listed by node and
-    // then corner.
-    std::vector<std::uint32_t> taken(city.nodes.size(), 0);
-    for (const Building& building : city.buildings) {
-        ++taken.at(building.entrance.value);
-    }
-    for (std::size_t node = 0; node < taken.size(); ++node) {
-        for (std::uint32_t corner = taken.at(node); corner < kCornersPerNode;
-             ++corner) {
-            city.lots.push_back({.node = NodeId{static_cast<std::uint32_t>(node)},
-                                 .corner = corner});
-        }
-    }
-    // Every line's depot track, now that every building has its corner.
+    // Generation no longer writes `city.lots` (task X, step X7c2): a free
+    // plot is the land a node's frontages leave, which `FindFrontage` and
+    // `plotsFor` read from the land itself; the field stays until X7c3
+    // removes it, and only the ring's corner lots are still written.
+    // Every line's depot track, now that every building stands.
     for (std::uint32_t line = 0; line < city.lines.size(); ++line) {
         LayDepotTrack(city, line);
     }

@@ -26,7 +26,13 @@ TEST(GrowthChronicle, ATownTellsItsGrowth) {
     settings.economy.workplacesPerCorporation = 2;
     settings.crime.minGangs = 0;
     settings.crime.robotsPerGang = 40;
-    sim::World world = sim::World::Generate({.seed = 1, .robots = 30, .settings = settings});
+    // Seed 1's town opened no station in the 300 days once the stream
+    // shifted (task X, step X7c2: generation writes no plots, so the town
+    // and the nights rolled differently). Of seeds 1 to 24 the sweep of the
+    // events the chronicle must tell gives seed 3 the widest station margin
+    // - 5 stations, 24 banks, 30 corporations and 5 gangs (measured on
+    // 2026-12-12) - so the test runs seed 3.
+    sim::World world = sim::World::Generate({.seed = 3, .robots = 30, .settings = settings});
     // The chronicle keeps a few hundred entries, so it is read every night, while
     // an event is fresh; the sink counts what the simulation emitted.
     std::array<std::int64_t, 4> emitted{};

@@ -33,6 +33,7 @@
 #include "mechapunk/sim/Construction.hpp"
 #include "mechapunk/sim/Economy.hpp"
 #include "mechapunk/sim/GameTime.hpp"
+#include "mechapunk/sim/Land.hpp"
 #include "mechapunk/sim/Save.hpp"
 #include "mechapunk/sim/World.hpp"
 #include "mechapunk/sim/architect/PlanRooms.hpp"
@@ -287,13 +288,13 @@ TEST(Construction, GrowsOneFloorPerNightAndEndsWhenDone) {
 }
 
 TEST(Construction, ADemolitionTakesAnEmptyBuildingDownFloorByFloor) {
-    // The other kind of project (task S7a): a hand-made empty block on a free
-    // plot, and a Demolish project of the nights a 12-floor building takes at
+    // The other kind of project (task S7a): a hand-made empty block on free
+    // land, and a Demolish project of the nights a 12-floor building takes at
     // the default rate - three. The power and water corporation pays
     // `demolitionCostNight` a night, the top floors go first, and the last
-    // night leaves the node to the land - no plot is inserted (task X, step
-    // X7c1). The block holds nobody: tenants and a gang's turf are S7b-S7c's
-    // concern.
+    // night leaves the land free again - no plot is inserted (task X, step
+    // X7c1) and the frontage is the block's own (task X, step X7c2). The
+    // block holds nobody: tenants and a gang's turf are S7b-S7c's concern.
     sim::WorldState state = sim::World::Generate({.seed = 5, .robots = 1000}).State();
 
     // The owner: the city's one Utilities organization (Founding.cpp).
@@ -312,21 +313,31 @@ TEST(Construction, ADemolitionTakesAnEmptyBuildingDownFloorByFloor) {
     const std::uint32_t nights = (12 + perNightFloors - 1) / perNightFloors;
     ASSERT_EQ(nights, 3U) << "the default rate takes a 12-floor building down in three nights";
 
-    // The hand-made block: the first free plot of the saved list - its node's
-    // first free corner - takes an empty 12-floor Habitat. The allocator's id
-    // is the highest there is, so the block stands at the end of
+    // The hand-made block stands on the free land near the grid's first node
+    // (task X, step X7c2): `FindFrontage` finds a frontage the building's
+    // default lot fits on the land no building has taken, and the block stands
+    // where `EntranceOf` puts it - the edge end nearer the lot. The allocator's
+    // id is the highest there is, so the block stands at the end of
     // `city.buildings`, still sorted by id.
-    ASSERT_FALSE(state.city.lots.empty());
-    const sim::CityLot plot = state.city.lots.front();
-    state.city.lots.erase(state.city.lots.begin());
+    const sim::LandMap land = sim::LandOf(state.city);
+    const sim::Building defaults{};
+    const std::optional<sim::Frontage> frontage = sim::FindFrontage(
+        state.city, land, sim::NodeId{0}, defaults.lotWidth, defaults.lotDepth, 2);
+    ASSERT_TRUE(frontage.has_value()) << "the land near the first node holds a lot";
+    const sim::NodeId handmadeNode =
+        sim::EntranceOf(state.city, *frontage, defaults.lotWidth);
     const sim::EntityId block = state.ids.Allocate();
-    state.city.buildings.push_back(sim::Building{
+    sim::Building handmade{
         .id = block,
         .name = "Demolition Block",
         .kind = sim::BuildingKind::Habitat,
-        .entrance = plot.node,
+        .entrance = handmadeNode,
         .floors = 12,
-    });
+        .frontage = *frontage,
+    };
+    const sim::LandRect blockLot = sim::LotRect(state.city, *frontage,
+                                                defaults.lotWidth, defaults.lotDepth);
+    state.city.buildings.push_back(std::move(handmade));
 
     // The project's start sets its nights: ceil(floors / the rate), the way
     // S7c's owner rule will set them too. The reason is no shortage's: a
@@ -384,24 +395,20 @@ TEST(Construction, ADemolitionTakesAnEmptyBuildingDownFloorByFloor) {
         }
     }
 
-    // The node is left to the land: the node's remaining buildings leave the
-    // block's corner free again, and - task X, step X7c1 - the demolition
-    // inserts no plot, so the saved list holds no plot for the corner the
-    // block stood on.
+    // The land is left free again: the block's own lot - its frontage's lot -
+    // fits the land of the city without it, and - task X, step X7c1 - the
+    // demolition inserts no plot, so the saved list holds none for the node
+    // the block stood on.
     const sim::WorldState& after = made->State();
-    std::uint32_t taken = 0;
-    for (const sim::Building& building : after.city.buildings) {
-        if (building.entrance.value == plot.node.value) {
-            ++taken;
-        }
+    EXPECT_TRUE(sim::LandOf(after.city).Fits(blockLot))
+        << "the demolition leaves the block's lot free on the land";
+    for (const sim::CityLot& lot : after.city.lots) {
+        EXPECT_NE(lot.node, handmadeNode)
+            << "the demolition inserts no plot (task X, step X7c1)";
     }
-    EXPECT_EQ(taken, plot.corner) << "the node's buildings leave the plot's corner free";
-    const sim::CityLot corner{.node = plot.node, .corner = plot.corner};
-    EXPECT_FALSE(std::ranges::contains(after.city.lots, corner))
-        << "the demolition inserts no plot (task X, step X7c1)";
 
     // The city stands valid without the block, and the world saves and loads
-    // with no project standing and no plot for the corner.
+    // with no project standing and the land still free.
     EXPECT_TRUE(sim::ValidateWorldState(after).has_value())
         << sim::ValidateWorldState(after).error();
     auto json = sim::SerializeWorld(after);
@@ -411,8 +418,8 @@ TEST(Construction, ADemolitionTakesAnEmptyBuildingDownFloorByFloor) {
     auto resumed = sim::World::FromState(std::move(*loaded));
     ASSERT_TRUE(resumed.has_value()) << resumed.error();
     EXPECT_TRUE(BuildingWithId(resumed->State(), block) == nullptr);
-    EXPECT_FALSE(std::ranges::contains(resumed->State().city.lots, corner))
-        << "the demolition inserted no plot, before or after the save";
+    EXPECT_TRUE(sim::LandOf(resumed->State().city).Fits(blockLot))
+        << "the save keeps the land free the demolition left";
     EXPECT_TRUE(resumed->State().projects.empty()) << "the city started no site of its own";
 }
 

@@ -1,22 +1,27 @@
 // The plot tests of task D (construction), split off `ConstructionTests.cpp`
 // to make room (task S7a, step S7a): `World::ReviewConstruction`
-// (sim/src/Construction.cpp) raises a site on the free plot nearest the
-// middle of the grid, the way generation lists the plots. The raise, the
-// demand and the demolition tests stay in `ConstructionTests.cpp`; the
-// helpers the two files share - `JobsTakenState`, `RunUntilSiteOf`,
-// `ProjectBuilding` and `BuildingWithId` - are restated here the way
-// `ReadText` is in both fixture test files, so each file stands alone.
+// (sim/src/Construction.cpp) raises a site on the free land nearest the
+// middle of the grid (task X, step X7c2), the way generation stands its
+// buildings on the land. The raise, the demand and the demolition tests stay
+// in `ConstructionTests.cpp`; the helpers the two files share -
+// `JobsTakenState`, `RunUntilSiteOf`, `ProjectBuilding` and `BuildingWithId`
+// - are restated here the way `ReadText` is in both fixture test files, so
+// each file stands alone.
 
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <cstdint>
 #include <optional>
 #include <unordered_set>
+#include <utility>
+#include <vector>
 
 #include "mechapunk/sim/Careers.hpp"
 #include "mechapunk/sim/City.hpp"
 #include "mechapunk/sim/Construction.hpp"
 #include "mechapunk/sim/GameTime.hpp"
+#include "mechapunk/sim/Land.hpp"
 #include "mechapunk/sim/World.hpp"
 
 namespace sim = mechapunk::sim;
@@ -101,51 +106,74 @@ namespace {
     return nullptr;
 }
 
-// The plot nearest the middle of the grid, the way Construction.cpp picks
-// one: the mean of the node coordinates, and the saved order of the plots
-// breaks a tie.
-[[nodiscard]] sim::NodeId MiddlePlot(const sim::WorldState& state, sim::BuildingKind kind) {
-    // The free plot nearest the middle on the side zoning gives the kind, as
-    // `ReviewConstruction` picks it.
+// The frontage the next site of `kind` takes, the way Construction.cpp picks
+// it (task X, step X7c2): the nodes in zoning order nearest the middle
+// first, each searched for a frontage the lot of `width` by `depth` fits on
+// the free land (reach 0), and the first node whose frontage is found is the
+// one consumed. `site` is the site's own building, whose lot stands on the
+// land now and is left out of the search - the land as the site found it.
+[[nodiscard]] std::optional<sim::Frontage> SiteFrontage(
+    const sim::WorldState& state, sim::BuildingKind kind, sim::EntityId site,
+    std::uint32_t width, std::uint32_t depth) {
     const sim::Zoning zoning = sim::ZoningOf(state.city);
-    std::optional<sim::NodeId> best;
-    std::int64_t bestDistance = 0;
-    for (const bool keepOut : {state.settings.construction.zoning != 0, false}) {
-        for (const sim::CityLot& lot : state.city.lots) {
-            const sim::CityNode& node = state.city.nodes[lot.node.value];
+    const bool zoned = state.settings.construction.zoning != 0;
+    // The nodes in the order construction tries them: the ones in the
+    // kind's zone nearest the middle first, then every node, each pass
+    // nearest first, ties to the node's index.
+    std::vector<std::size_t> order;
+    for (const bool keepOut : {zoned, false}) {
+        std::vector<std::pair<std::int64_t, std::size_t>> pass;
+        for (std::size_t index = 0; index != state.city.nodes.size(); ++index) {
+            const sim::CityNode& node = state.city.nodes[index];
             if (keepOut && !zoning.Allows(kind, node)) {
                 continue;
             }
-            const std::int64_t distance = zoning.DistanceSquared(node);
-            if (!best.has_value() || distance < bestDistance) {
-                best = lot.node;
-                bestDistance = distance;
-            }
+            pass.emplace_back(zoning.DistanceSquared(node), index);
         }
-        if (best.has_value()) {
-            break;
+        if (pass.empty()) {
+            continue;
+        }
+        std::ranges::sort(pass);
+        for (const auto& [distance, index] : pass) {
+            order.push_back(index);
+        }
+        break;
+    }
+    // The land as the site found it: the streets and every building's lot
+    // but the site's own.
+    sim::LandMap land(state.city);
+    for (const sim::Building& building : state.city.buildings) {
+        if (building.id == site || !building.frontage.IsSet()) {
+            continue;
+        }
+        land.Take(sim::LotRect(state.city, building.frontage,
+                               building.lotWidth, building.lotDepth));
+    }
+    for (const std::size_t index : order) {
+        const std::optional<sim::Frontage> frontage = sim::FindFrontage(
+            state.city, land, sim::NodeId{static_cast<std::uint32_t>(index)},
+            width, depth, 0);
+        if (frontage.has_value()) {
+            return frontage;
         }
     }
-    return best.value_or(sim::NodeId{0});
+    return std::nullopt;
 }
 
 }  // namespace
 
-TEST(Construction, ASiteTakesTheFreePlotNearestTheMiddle) {
+TEST(Construction, ASiteTakesTheFreeLandNearestTheMiddle) {
     auto made = sim::World::FromState(JobsTakenState(5, 1000));
     ASSERT_TRUE(made.has_value()) << made.error();
-    const sim::NodeId middle = MiddlePlot(made->State(), sim::BuildingKind::Workplace);
     const std::uint64_t highestBuilding = made->State().city.buildings.back().id.value;
-    const std::size_t plots = made->State().city.lots.size();
     const std::size_t buildings = made->State().city.buildings.size();
 
     ASSERT_TRUE(RunUntilSiteOf(*made, 20, sim::BuildingKind::Workplace) != nullptr);
     const sim::WorldState& after = made->State();
     EXPECT_GT(after.city.buildings.size(), buildings);
-    EXPECT_EQ(after.city.lots.size(), plots - (after.city.buildings.size() - buildings))
-        << "every new building consumes one plot";
 
     int raised = 0;
+    const sim::Building* site = nullptr;
     for (const sim::Building& building : after.city.buildings) {
         if (building.id.value <= highestBuilding) {
             continue;
@@ -154,17 +182,28 @@ TEST(Construction, ASiteTakesTheFreePlotNearestTheMiddle) {
         EXPECT_EQ(building.floors, 1U) << "the building stands from the first night";
         ASSERT_EQ(building.rooms.size(), 1U) << "its ground floor is the site office";
         EXPECT_EQ(building.rooms.front().kind, sim::RoomKind::SiteOffice);
+        if (building.kind == sim::BuildingKind::Workplace) {
+            site = &building;
+        }
     }
     EXPECT_GT(raised, 0);
+    ASSERT_TRUE(site != nullptr) << "the workplace site stands";
 
-    // The first new building of the middle node's lowest free corner.
-    bool onMiddle = false;
-    for (const sim::Building& building : after.city.buildings) {
-        onMiddle = onMiddle || (building.id.value > highestBuilding && building.entrance == middle);
-    }
-    EXPECT_TRUE(onMiddle) << "the site nearest the middle of the grid";
+    // The site stands on the free land nearest the middle (task X, step
+    // X7c2): on the frontage `FindFrontage` finds at the first node in
+    // zoning order whose land fits the site's lot, and it stands where
+    // `EntranceOf` puts it - the edge end nearer the lot.
+    const std::optional<sim::Frontage> expected =
+        SiteFrontage(after, sim::BuildingKind::Workplace, site->id,
+                     site->lotWidth, site->lotDepth);
+    ASSERT_TRUE(expected.has_value()) << "the middle's land holds a lot";
+    EXPECT_TRUE(site->frontage.IsSet()) << "the site has a frontage";
+    EXPECT_EQ(site->frontage, *expected)
+        << "the site on the free land nearest the middle";
+    EXPECT_EQ(site->entrance, sim::EntranceOf(after.city, *expected, site->lotWidth))
+        << "the entrance at the edge end nearer the lot";
 
-    // A plot a building already stands on would be refused on the next load.
+    // A lot a building already stands on would be refused on the next load.
     EXPECT_TRUE(sim::ValidateWorldState(after).has_value())
         << sim::ValidateWorldState(after).error();
 }

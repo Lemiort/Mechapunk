@@ -9,6 +9,7 @@
 #include <vector>
 
 #include "mechapunk/sim/City.hpp"
+#include "mechapunk/sim/Land.hpp"
 #include "mechapunk/sim/Random.hpp"
 #include "mechapunk/sim/Settings.hpp"
 #include "mechapunk/sim/Venues.hpp"
@@ -105,11 +106,21 @@ TEST(SeedTown, HasTheRoomsAskedFor) {
     }
 }
 
-TEST(SeedTown, EveryOtherCornerIsAFreePlot) {
+TEST(SeedTown, ItsBuildingsStandOnTheLandAndTheRestStaysFree) {
     const sim::City city = SeedTown(3);
-    // Nine intersections of four corners, two of them taken.
-    EXPECT_EQ(city.lots.size(), 9U * sim::kCornersPerNode - 2U);
+    // Generation writes no plots (task X, step X7c2): the land decides what
+    // is free. The town's two buildings stand on the street - each on a
+    // frontage, at a different node, the dormitory in the middle and the
+    // workshop next to it - and the land near a node no building stands on
+    // stays free for the town's growth.
+    ASSERT_EQ(city.buildings.size(), 2U);
+    for (const sim::Building& building : city.buildings) {
+        EXPECT_TRUE(building.frontage.IsSet()) << building.name;
+    }
     EXPECT_NE(city.buildings[0].entrance.value, city.buildings[1].entrance.value);
+    const sim::LandMap land = sim::LandOf(city);
+    EXPECT_TRUE(sim::FindFrontage(city, land, sim::NodeId{0}, 26, 22, 2).has_value())
+        << "the land near the first node stays free";
 }
 
 TEST(SeedTown, SameSeedSameTown) {

@@ -430,7 +430,7 @@ never weaken. **Check:** build, ctest, the quick run, `--town --days 400 --quiet
 **Tests:** the redevelopment and depot tests pass (update ones that read `lots`).
 **Check:** build, ctest, `--town --days 400 --quiet`.
 
-### - [ ] X7c2. Generation and construction without corner counts; entrances follow the frontage (generation, city-buildings, construction)
+### - [x] X7c2. Generation and construction without corner counts; entrances follow the frontage (generation, city-buildings, construction)
 **Depends on:** X7c1. **Save change:** no.
 **Open:** `sim/src/CityBuildings.cpp` (`StandOnStreet` and its callers), `sim/src/CityInternal.hpp`, `sim/src/CityPlacement.cpp`,
 `sim/src/City.cpp` (`rg -n "buildingsAt|lots|kCorners" sim/src/City.cpp sim/src/CityPlacement.cpp`), `sim/src/Construction.cpp`

@@ -153,16 +153,19 @@ void World::ReviewMetroAuthority() {
             continue;  // No node on the line's street fits tonight.
         }
         const EntityId id = state_.ids.Allocate();
+        // The depot stands where `EntranceOf` puts it - the edge end nearer
+        // the lot (task X, step X7c2) - on its frontage's lot, sized as
+        // `DepotFrontageAt` sized it, the building's default lot.
+        const Building defaults{};
         Building depot{.id = id,
                        .name = std::format("Metro Depot {}", ++built),
                        .kind = BuildingKind::Workplace,
-                       .entrance = *chosen,
+                       .entrance = EntranceOf(state_.city, *frontage,
+                                              defaults.lotWidth),
                        .floors = 1,
                        .style = StyleOf(BuildingKind::Workplace, id, 1),
                        .shift = {},
                        .rooms = {},
-                       // The depot stands on its frontage's lot (task X, step
-                       // X5b2); its entrance stays the candidate node.
                        .frontage = *frontage};
         Room crew{.id = state_.ids.Allocate(),
                   .name = std::format("Crew Room {}", built),
@@ -173,23 +176,13 @@ void World::ReviewMetroAuthority() {
         crew.pricePercent = 100;
         depot.rooms.push_back(std::move(crew));
         // The new id is the highest there is, so the list stays sorted.
+        // `City::lots` is no longer touched (task X, step X7c2): the depot
+        // takes its land from the frontage alone.
         state_.city.buildings.push_back(std::move(depot));
-        // `City::lots` is still kept up to date (task X, step X7a's pattern):
-        // the chosen node's lowest free corner - its first plot in the list,
-        // which is sorted by node and then corner - is erased when the node
-        // has one, so no free plot lies under the depot's building and
-        // validation's free-plot check still passes.
-        const auto plot = std::ranges::find_if(
-            state_.city.lots,
-            [chosen](const CityLot& lot) { return lot.node == *chosen; });
-        if (plot != state_.city.lots.end()) {
-            state_.city.lots.erase(plot);
-        }
         // The depot's lot stands on the land now (task X, step X5b2): its
         // rectangle is taken, so a depot raised later finds the land free
         // around this one. A depot is raised with a building's default lot,
         // as DepotFrontageAt sized the frontage.
-        const Building defaults{};
         land.Take(LotRect(state_.city, *frontage, defaults.lotWidth, defaults.lotDepth));
         state_.city.lines.at(line).depot = id;
         LayDepotTrack(state_.city, static_cast<std::uint32_t>(line));

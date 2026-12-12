@@ -1,8 +1,8 @@
 // Where the buildings stand and how tall they rise: RandomNodeInColumns picks
-// an intersection with a free corner, Centrality and Urbanity measure how
-// central a node is and how much a city rises in its middle, and Lerp draws
-// floors and jobs between them. It moved out of City.cpp unchanged to keep
-// the generation module small (task X, step X4).
+// an intersection, Centrality and Urbanity measure how central a node is and
+// how much a city rises in its middle, and Lerp draws floors and jobs between
+// them. It moved out of City.cpp unchanged to keep the generation module small
+// (task X, step X4).
 
 #include "CityInternal.hpp"
 
@@ -10,49 +10,17 @@
 #include <cmath>
 #include <cstdint>
 #include <numbers>
-#include <stdexcept>
-#include <vector>
 
 namespace mechapunk::sim::city_build {
 
-// An intersection in the given columns with a free corner, if one can be
-// found in a few tries; its corner is then taken.
+// An intersection in the given columns. A node is full for generation when
+// `FindFrontage` finds no room for the lot on it (task X, step X7c2), so this
+// only draws the node; the caller's `StandOnStreet` decides whether it stands.
 NodeId RandomNodeInColumns(const CityParams& params, Pcg32& random,
-                           std::uint32_t firstColumn, std::uint32_t lastColumn,
-                           std::vector<std::uint32_t>& buildingsAt) {
-    constexpr std::uint32_t kCorners = 4;
-    constexpr int kTries = 32;
-    NodeId node{};
-    bool found = false;
-    for (int attempt = 0; attempt < kTries; ++attempt) {
-        const std::uint32_t column = random.UniformInt(firstColumn, lastColumn);
-        const std::uint32_t row = random.UniformInt(0, params.gridSize - 1);
-        node = NodeId{(row * params.gridSize) + column};
-        if (buildingsAt.at(node.value) < kCorners) {
-            found = true;
-            break;
-        }
-    }
-    // Random probing can miss the last few free corners. Never take an
-    // already full node: a fifth building there would be drawn outside the
-    // block, on top of a neighbouring building's corner.
-    if (!found) {
-        for (std::uint32_t row = 0; row < params.gridSize && !found; ++row) {
-            for (std::uint32_t column = firstColumn; column <= lastColumn; ++column) {
-                const NodeId candidate{(row * params.gridSize) + column};
-                if (buildingsAt.at(candidate.value) < kCorners) {
-                    node = candidate;
-                    found = true;
-                    break;
-                }
-            }
-        }
-    }
-    if (!found) {
-        throw std::logic_error("Generated city has no free corners");
-    }
-    ++buildingsAt.at(node.value);
-    return node;
+                           std::uint32_t firstColumn, std::uint32_t lastColumn) {
+    const std::uint32_t column = random.UniformInt(firstColumn, lastColumn);
+    const std::uint32_t row = random.UniformInt(0, params.gridSize - 1);
+    return NodeId{(row * params.gridSize) + column};
 }
 
 // How close an intersection is to the middle of the grid: 1 at the middle,

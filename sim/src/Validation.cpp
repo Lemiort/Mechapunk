@@ -178,15 +178,14 @@ std::expected<void, std::string> ValidateWorldState(const WorldState& state) {
         }
     }
 
-    // Free plots: out of `kCornersPerNode` corners per node, those no
-    // building of that node stands on. Construction raises a building on a
-    // plot, so a plot a building already occupies would put two buildings
-    // on one corner; the list names each free corner once, sorted by node
-    // and then corner.
-    std::vector<std::uint32_t> taken(nodeCount, 0);
-    for (const Building& building : city.buildings) {
-        ++taken.at(building.entrance.value);
-    }
+    // Free plots: the corner records are on their way out (task X, step
+    // X7c3 removes them); generation writes none and construction reads none
+    // (task X, step X7c2), so only the rings still push corner lots, and
+    // which corners are free is decided by the land - a lot's rectangle
+    // fitting where it stands - not by these records nor by the entrances
+    // buildings count. What is left to check is the shape of the records: a
+    // lot names a corner of a node of the city, and the list is sorted by
+    // node and then corner.
     std::uint64_t previousPlotKey = 0;
     bool firstPlot = true;
     for (const CityLot& lot : city.lots) {
@@ -194,10 +193,9 @@ std::expected<void, std::string> ValidateWorldState(const WorldState& state) {
             (static_cast<std::uint64_t>(lot.node.value) * kCornersPerNode) +
             lot.corner;
         if (lot.node.value >= nodeCount || lot.corner >= kCornersPerNode ||
-            lot.corner < taken.at(static_cast<std::size_t>(lot.node.value)) ||
             (!firstPlot && key <= previousPlotKey)) {
             return fail(std::format("Free plot corner {} of node {} is not a "
-                                    "free corner of its node, or is out of order",
+                                    "corner of its node, or is out of order",
                                     lot.corner, lot.node.value));
         }
         previousPlotKey = key;

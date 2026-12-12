@@ -1,7 +1,6 @@
 // Streets, stations and the grid: reaching every building through the
-// street network, the route planner's distances and paths, the limit of
-// four buildings per intersection the view's placement needs, and the
-// free plots of the grid. What stands inside the buildings is in
+// street network, the route planner's distances and paths, and the lots
+// the buildings stand on. What stands inside the buildings is in
 // CityTests.cpp.
 
 #include <gtest/gtest.h>
@@ -9,12 +8,14 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
-#include <unordered_map>
+#include <format>
+#include <string>
 #include <vector>
 
 #include "mechapunk/sim/World.hpp"
 
 #include "mechapunk/sim/City.hpp"
+#include "mechapunk/sim/Land.hpp"
 #include "mechapunk/sim/Random.hpp"
 
 namespace sim = mechapunk::sim;
@@ -68,51 +69,58 @@ TEST(RoutePlanner, FindsShortestGridDistance) {
     EXPECT_TRUE(routes.Path(sim::NodeId{0}, sim::NodeId{3}).empty());
 }
 
-// The view places a building on one of the four corners of its entrance
-// node, and pushes a fifth building out to a far ring where it overlaps a
-// neighbour. Generation must therefore never put more than four buildings
-// at one intersection, depots included.
-TEST(City, NoIntersectionHasMoreThanFourBuildings) {
+// Buildings stand on their frontage's lot (task X, step X7c2): the view
+// draws a building at the middle of its lot, so what keeps an intersection
+// from drawing buildings on top of each other is the land, not a corner
+// count - however many buildings share an entrance node, every building's
+// lot overlaps no street and no other building's lot, and its entrance is
+// the edge end nearer the lot (`EntranceOf`). Generation proved the land
+// with `LandMap::Fits` where each building was made; this checks the same
+// over the world's buildings. The one exception is a depot whose line's
+// street leaves no room near its first station: it keeps its node's corner
+// with no frontage, the fallback generation always had.
+TEST(City, BuildingsStandOnSeparateLots) {
     for (const std::uint64_t seed : {1U, 7U, 33U}) {
         for (const std::uint32_t residents : {100U, 1000U, 4000U, 10000U}) {
             const sim::World world = sim::World::Generate(
                 {.seed = seed, .robots = residents});
-            std::unordered_map<std::uint64_t, std::uint32_t> at;
-            for (const sim::Building& building : world.State().city.buildings) {
-                ++at[building.entrance.value];
-            }
-            for (const auto& [node, count] : at) {
-                EXPECT_LE(count, 4U) << "seed=" << seed
-                                     << " residents=" << residents
-                                     << " node=" << node;
+            const sim::City& city = world.State().city;
+            sim::LandMap land(city);
+            for (const sim::Building& building : city.buildings) {
+                const std::string where = std::format(
+                    "seed={} residents={} {}", seed, residents, building.name);
+                if (!building.frontage.IsSet()) {
+                    // Only a depot falls back: every other building stands
+                    // on a frontage, retried until one fits.
+                    EXPECT_TRUE(building.name.starts_with("Metro Depot"))
+                        << where;
+                    EXPECT_LT(building.entrance.value, city.nodes.size())
+                        << where;
+                    continue;
+                }
+                EXPECT_EQ(building.entrance,
+                          sim::EntranceOf(city, building.frontage,
+                                          building.lotWidth))
+                    << where;
+                const sim::LandRect lot = sim::LotRect(
+                    city, building.frontage, building.lotWidth,
+                    building.lotDepth);
+                EXPECT_TRUE(land.Fits(lot)) << where;
+                land.Take(lot);
             }
         }
     }
 }
 
-// A free plot is a corner of an intersection no building stands on: the
-// view draws a park there, and construction raises a building on it, so
-// the saved list must hold exactly the corners that are free - a node's
-// slots after its buildings - sorted by node and then corner.
-TEST(City, LotsAreTheFreeCornersOfTheGrid) {
+// Generation writes no plots (task X, step X7c2): the free land is the
+// land itself, counted with `FindFrontage` and `LandMap`, so `City::lots`
+// stays empty through generation - the field goes with step X7c3.
+TEST(City, GenerationWritesNoPlots) {
     for (const std::uint64_t seed : {1U, 7U, 33U}) {
         for (const std::uint32_t residents : {100U, 1000U, 10000U}) {
             const sim::City city = Generate(seed, residents);
-            std::vector<std::uint32_t> taken(city.nodes.size(), 0);
-            for (const sim::Building& building : city.buildings) {
-                ++taken.at(building.entrance.value);
-            }
-            std::vector<sim::CityLot> expected;
-            for (std::size_t node = 0; node < taken.size(); ++node) {
-                for (std::uint32_t corner = taken.at(node);
-                     corner < sim::kCornersPerNode; ++corner) {
-                    expected.push_back({.node = sim::NodeId{static_cast<std::uint32_t>(node)},
-                                        .corner = corner});
-                }
-            }
-            EXPECT_EQ(city.lots, expected)
+            EXPECT_TRUE(city.lots.empty())
                 << "seed=" << seed << " residents=" << residents;
-            EXPECT_FALSE(city.lots.empty());
         }
     }
 }

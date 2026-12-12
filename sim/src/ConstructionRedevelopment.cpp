@@ -116,15 +116,15 @@ void World::StartRedevelopmentSites(
             // not started.
             continue;
         }
-        // The building's entrance stays on the old building's entrance node,
-        // as `startSite` keeps its node (task X, decision 5), so walking in
-        // the sim does not change; the new site stands where the old one
-        // stood. No plot is consumed (task X, step X7c1).
+        // The building stands where `EntranceOf` puts it - the edge end
+        // nearer the lot (task X, step X7c2), as `startSite` and generation
+        // do - on the frontage found here. No plot is consumed (task X, step
+        // X7c1).
         Building building{
             .id = id,
             .name = std::format("Hab Block {}", id.value),
             .kind = BuildingKind::Habitat,
-            .entrance = node,
+            .entrance = EntranceOf(state_.city, *frontage, width),
             .floors = 1,
             // The style of the building it will be: the ground floor plus the
             // `drawn` nights it takes, as `startSite` and generation read it.

@@ -8,7 +8,6 @@
 #include <optional>
 #include <string>
 #include <string_view>
-#include <vector>
 
 #include "CityWorkplaceTypes.hpp"
 #include "mechapunk/sim/City.hpp"
@@ -16,11 +15,11 @@
 
 namespace mechapunk::sim::city_build {
 
-// An intersection in the given columns with a free corner, if one can be
-// found in a few tries; its corner is then taken.
+// An intersection in the given columns. A node is full for generation when
+// `FindFrontage` finds no room for the lot on it (task X, step X7c2), so this
+// only draws the node; the caller decides whether it stands.
 NodeId RandomNodeInColumns(const CityParams& params, Pcg32& random,
-                           std::uint32_t firstColumn, std::uint32_t lastColumn,
-                           std::vector<std::uint32_t>& buildingsAt);
+                           std::uint32_t firstColumn, std::uint32_t lastColumn);
 
 // How close an intersection is to the middle of the grid: 1 at the middle,
 // 0 at the corners.
@@ -39,19 +38,16 @@ std::uint32_t Lerp(std::uint32_t edge, std::uint32_t central, double centrality)
 // re-picked on a node when no frontage fits there.
 Building MakeVenueBuilding(const CityParams& params, Pcg32& random,
                            const City& city, LandMap& land,
-                           std::vector<std::uint32_t>& buildingsAt,
                            EntityIdAllocator& ids, RoomKind kind,
                            std::uint32_t number);
 
 Building MakeHabitat(const CityParams& params, Pcg32& random, const City& city,
                      LandMap& land,
-                     std::vector<std::uint32_t>& buildingsAt,
                      EntityIdAllocator& ids, std::uint32_t number,
                      std::uint32_t& storeRotation, bool dormitory);
 
 Building MakeWorkplace(const CityParams& params, Pcg32& random, const City& city,
                        LandMap& land,
-                       std::vector<std::uint32_t>& buildingsAt,
                        EntityIdAllocator& ids,
                        std::array<std::uint32_t, kWorkplaceTypes.size()>& counts);
 
@@ -61,17 +57,15 @@ std::string StationName(std::uint32_t number);
 
 // The seed town's two buildings (task K): a dormitory of
 // `city.seedDormFloors` floors with a charging bay and a diner on its ground
-// floor, and a workshop of `city.seedWorkspaces` workspaces. Each takes a
-// corner at the given node and stands on the street edge `FindFrontage`
-// finds near it (task X, step X4).
+// floor, and a workshop of `city.seedWorkspaces` workspaces. Each stands at
+// the given node and takes a frontage only when `EntranceOf` puts its nearer
+// end on that node (task X, decision 5).
 Building MakeSeedDormitory(const CityParams& params, Pcg32& random,
                            const City& city, LandMap& land,
-                           std::vector<std::uint32_t>& buildingsAt,
                            EntityIdAllocator& ids, NodeId node);
 
 Building MakeSeedWorkshop(const CityParams& params, Pcg32& random,
                           const City& city, LandMap& land,
-                          std::vector<std::uint32_t>& buildingsAt,
                           EntityIdAllocator& ids, NodeId node);
 
 }  // namespace mechapunk::sim::city_build

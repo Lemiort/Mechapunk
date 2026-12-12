@@ -53,23 +53,15 @@ void World::ReviewConstruction() {
 
     // The nodes in the order construction tries them: the ones in the kind's
     // zone nearest the middle first, then every node, each pass nearest
-    // first (task X, step X7a). The order is that of `plotsInOrder`, on
-    // nodes instead of plots: a node stands as a candidate while it holds a
-    // free plot, the corner a building takes its land from. A node whose
-    // frontage does not fit the free land is skipped and the next one tried.
-    // `City::lots` is no longer chosen from, but it is still kept up to date:
-    // the plot the chosen node's lowest free corner holds is erased when the
-    // site starts. A node id is its position in `City::nodes` (Ids.hpp).
+    // first (task X, step X7a). Every node stands as a candidate (task X,
+    // step X7c2): a node's free plot is the land its frontages leave, so a
+    // node whose frontage does not fit the free land is skipped and the next
+    // one tried, where `City::lots` used to mark the nodes. A node id is its
+    // position in `City::nodes` (Ids.hpp).
     const auto nodesInOrder = [this](BuildingKind kind) {
         std::vector<std::size_t> order;
         if (state_.city.nodes.empty()) {
             return order;
-        }
-        // The nodes that hold a free plot: a node's plots are its slots in
-        // `City::lots` together, so one pass over them marks the nodes.
-        std::vector<bool> holdsPlot(state_.city.nodes.size(), false);
-        for (const CityLot& lot : state_.city.lots) {
-            holdsPlot[lot.node.value] = true;
         }
         // Zoning: homes on the west side, workplaces on the east, while nodes
         // there are left; each side fills from the middle out.
@@ -80,9 +72,6 @@ void World::ReviewConstruction() {
             for (std::size_t index = 0; index != state_.city.nodes.size(); ++index) {
                 const CityNode& node = state_.city.nodes[index];
                 if (keepOut && !zoning.Allows(kind, node)) {
-                    continue;
-                }
-                if (!holdsPlot[index]) {
                     continue;
                 }
                 pass.emplace_back(zoning.DistanceSquared(node), index);
@@ -147,14 +136,14 @@ void World::ReviewConstruction() {
                 // No frontage fits the lot here; try the next node.
                 continue;
             }
-            // The building's entrance stays on the node searched, as the seed
-            // town's buildings keep the corner they are placed on (task X,
-            // decision 5), so walking in the sim does not change.
+            // The building stands where `EntranceOf` puts it - the edge end
+            // nearer the lot (task X, step X7c2), as the generated buildings
+            // do - on the frontage found here.
             Building building{
                 .id = id,
                 .name = std::format("{} {}", prefix, id.value),
                 .kind = kind,
-                .entrance = nodeId,
+                .entrance = EntranceOf(state_.city, *frontage, width),
                 .floors = 1,
                 // The style of the building it will be: the site is drawn as a
                 // scaffold until it ends, and the final height is the ground
@@ -182,17 +171,9 @@ void World::ReviewConstruction() {
                 .owner = owner,
             });
             // The new id is the highest there is, so the buildings list stays
-            // sorted. `City::lots` is still kept up to date (task X, step
-            // X7a): the node's lowest free corner - its first plot in the
-            // list, which is sorted by node and then corner - is erased when
-            // the node has one.
+            // sorted. `City::lots` is no longer touched (task X, step X7c2):
+            // the site takes its land from the frontage alone.
             state_.city.buildings.push_back(std::move(building));
-            const auto plot = std::ranges::find_if(
-                state_.city.lots,
-                [nodeId](const CityLot& lot) { return lot.node == nodeId; });
-            if (plot != state_.city.lots.end()) {
-                state_.city.lots.erase(plot);
-            }
             state_.projects.push_back({
                 .building = id,
                 .owner = owner,

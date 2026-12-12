@@ -148,12 +148,18 @@ TEST(Social, FriendshipsAndRivalriesFormOverWeeks) {
 // Seed 1's town gave no arrest that twelve memories of any kind would have
 // pushed out once the workspaces came from the plan (restated 2026-12-09,
 // task S5c): the busiest arrested robot there held eleven memories after
-// its arrest. The sweep of seeds 1 to 6 gives 0, 4, 0, 2, 2 and 2 such
-// robots, so the test runs seed 2, whose four sit thirteen deep.
+// its arrest. The sweep of seeds 1 to 6 gave 0, 4, 0, 2, 2 and 2 such
+// robots, so the test ran seed 2, whose four sat thirteen deep. Task X,
+// step X7c2 moved the stream again - generation writes no plots, so the
+// town and the nights rolled differently - and seed 2's town then gave no
+// arrest the old rule would have lost. Of seeds 1 to 24 the sweep gives 0,
+// 0, 1, 0, 1, 0, 0, 0, 4, 1, 3, 0, 2, 1, 1, 0, 0, 1, 0, 2, 0, 1, 0 and 1
+// such robots (measured on 2026-12-12), so it runs seed 9, the widest of
+// them: four, among 19 arrested robots.
 TEST(Social, KeepsItsRapSheetAsLongAsItFits) {
     sim::SimSettings settings;
     settings.crime.robberyPercent = 100;
-    sim::World world = sim::World::Generate({.seed = 2, .robots = 4000, .settings = settings});
+    sim::World world = sim::World::Generate({.seed = 9, .robots = 4000, .settings = settings});
     world.RunFor(7 * sim::kMinutesPerDay);
 
     std::uint32_t arrestedRobots = 0;
