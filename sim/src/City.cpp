@@ -176,36 +176,6 @@ namespace {
 
 }  // namespace
 
-const Building* City::FindBuilding(EntityId id) const noexcept {
-    const auto found = std::ranges::lower_bound(buildings, id, std::less{},
-                                                &Building::id);
-    return found != buildings.end() && found->id == id ? &*found : nullptr;
-}
-
-RoomIndex::RoomIndex(const City& city) {
-    for (const Building& building : city.buildings) {
-        for (const Room& room : building.rooms) {
-            const RoomRef ref{.building = &building, .room = &room};
-            rooms_.emplace(room.id.value, ref);
-            byKind_[static_cast<std::uint8_t>(room.kind)].push_back(ref);
-        }
-    }
-}
-
-std::optional<RoomRef> RoomIndex::Find(EntityId room) const {
-    const auto found = rooms_.find(room.value);
-    if (found == rooms_.end()) {
-        return std::nullopt;
-    }
-    return found->second;
-}
-
-const std::vector<RoomRef>& RoomIndex::RoomsOfKind(RoomKind kind) const {
-    static const std::vector<RoomRef> kNone;
-    const auto found = byKind_.find(static_cast<std::uint8_t>(kind));
-    return found != byKind_.end() ? found->second : kNone;
-}
-
 City GenerateCity(const CityParams& requested, Pcg32& random,
                   EntityIdAllocator& ids) {
     CityParams params = requested;
@@ -431,39 +401,6 @@ City GenerateCity(const CityParams& requested, Pcg32& random,
         LayDepotTrack(city, line);
     }
     return city;
-}
-
-std::string_view ApartmentClassName(ApartmentClass kind) noexcept {
-    switch (kind) {
-        case ApartmentClass::Dorm: return "dorm room";
-        case ApartmentClass::Studio: return "studio";
-        case ApartmentClass::OneBedroom: return "one-bedroom flat";
-        case ApartmentClass::TwoBedroom: return "two-bedroom flat";
-        case ApartmentClass::Penthouse: return "penthouse";
-        case ApartmentClass::None: break;
-    }
-    return "";
-}
-
-std::uint32_t Sleeps(ApartmentClass kind) noexcept {
-    switch (kind) {
-        case ApartmentClass::TwoBedroom: return 2;
-        case ApartmentClass::Penthouse: return 3;
-        case ApartmentClass::None: return 0;
-        default: return 1;
-    }
-}
-
-std::uint32_t AreaOf(ApartmentClass kind) noexcept {
-    switch (kind) {
-        case ApartmentClass::Dorm: return 34;
-        case ApartmentClass::Studio: return 69;
-        case ApartmentClass::OneBedroom: return 103;
-        case ApartmentClass::TwoBedroom: return 206;
-        case ApartmentClass::Penthouse: return 460;
-        case ApartmentClass::None: break;
-    }
-    return 0;
 }
 
 }  // namespace mechapunk::sim
