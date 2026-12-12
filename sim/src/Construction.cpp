@@ -129,8 +129,23 @@ void World::ReviewConstruction() {
         for (const std::size_t nodeIndex : order) {
             // A node id is the node's position in `City::nodes` (Ids.hpp).
             const NodeId nodeId{static_cast<std::uint32_t>(nodeIndex)};
+            // With zoning, a lot stands only on a street whose both ends are
+            // in its kind's zone: its entrance is whichever end is nearer
+            // (`EntranceOf`), so a street running across the zone line would
+            // put the entrance on the wrong side. A node outside the zone is
+            // only searched when the zone has no node left, and takes any
+            // street.
+            const Zoning zoning = ZoningOf(state_.city);
+            const bool keepInZone = state_.settings.construction.zoning != 0 &&
+                                    zoning.Allows(kind, state_.city.nodes[nodeIndex]);
+            const std::function<bool(const CityEdge&)> inZone =
+                [this, &zoning, kind](const CityEdge& edge) {
+                    return zoning.Allows(kind, state_.city.nodes[edge.from.value]) &&
+                           zoning.Allows(kind, state_.city.nodes[edge.to.value]);
+                };
             const std::optional<Frontage> frontage =
-                FindFrontage(state_.city, land, nodeId, width, depth, 0);
+                FindFrontage(state_.city, land, nodeId, width, depth, 0,
+                             keepInZone ? inZone : nullptr);
             if (!frontage.has_value()) {
                 // No frontage fits the lot here; try the next node.
                 continue;

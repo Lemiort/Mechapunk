@@ -145,7 +145,8 @@ void World::FoundGangs(Pcg32& random) {
     }
 
     for (const Building& building : state_.city.buildings) {
-        if (building.kind != BuildingKind::Habitat) continue;
+        // A habitat with no homes is no turf: nobody would join its gang.
+        if (building.kind != BuildingKind::Habitat || building.rooms.empty()) continue;
         habitatBuildings.push_back(building.id);
         const CityNode& node = state_.city.nodes[static_cast<std::size_t>(building.entrance.value)];
         minXNode = std::min(minXNode, node.x);
@@ -178,6 +179,38 @@ void World::FoundGangs(Pcg32& random) {
         return a < b;
     });
 
+    // Turfs: the farthest habitat first, then each the one farthest from the
+    // turfs taken, so two gangs never share a corner (the first would win
+    // every member).
+    auto nodeOf = [&](EntityId buildingId) -> const CityNode& {
+        return state_.city.nodes[static_cast<std::size_t>(findBuilding(buildingId)->entrance.value)];
+    };
+    std::vector<EntityId> turfs;
+    while (turfs.size() < numGangs && turfs.size() < habitatBuildings.size()) {
+        if (turfs.empty()) {
+            turfs.push_back(habitatBuildings.front());
+            continue;
+        }
+        EntityId best{};
+        std::int64_t bestNearest = -1;
+        for (const EntityId candidate : habitatBuildings) {
+            if (std::ranges::contains(turfs, candidate)) continue;
+            const CityNode& at = nodeOf(candidate);
+            std::int64_t nearest = INT64_MAX;
+            for (const EntityId turf : turfs) {
+                const CityNode& other = nodeOf(turf);
+                const std::int64_t dx = at.x - other.x;
+                const std::int64_t dz = at.z - other.z;
+                nearest = std::min(nearest, (dx * dx) + (dz * dz));
+            }
+            if (nearest > bestNearest) {
+                bestNearest = nearest;
+                best = candidate;
+            }
+        }
+        turfs.push_back(best);
+    }
+
     // Create gangs.
     state_.gangs.reserve(numGangs);
     for (std::uint32_t i = 0; i < numGangs; ++i) {
@@ -185,8 +218,8 @@ void World::FoundGangs(Pcg32& random) {
         gang.id = static_cast<EntityId>(state_.ids.Allocate());
         gang.name = kGangName[i % kGangNames];
         gang.color = kGangColor[i % kGangNames];
-        if (i < habitatBuildings.size()) {
-            gang.turf = habitatBuildings[static_cast<std::size_t>(i)];
+        if (i < turfs.size()) {
+            gang.turf = turfs[static_cast<std::size_t>(i)];
         } else {
             gang.turf = EntityId{0};  // no turf if not enough habitats.
         }
@@ -247,8 +280,8 @@ void World::FoundGang() {
     gang.id = state_.ids.Allocate();
     gang.name = kGangName[index % kGangNames];
     gang.color = kGangColor[index % kGangNames];
-    // Its turf: the habitat farthest from the middle of the grid that no gang holds,
-    // the smaller id when two stand as far.
+    // Its turf: the habitat farthest from the held turfs (from the middle
+    // when none is held), the smaller id on a tie.
     std::int32_t minX = INT32_MAX, maxX = INT32_MIN, minZ = INT32_MAX, maxZ = INT32_MIN;
     for (const CityNode& node : state_.city.nodes) {
         minX = std::min(minX, node.x);
@@ -260,15 +293,29 @@ void World::FoundGang() {
     const std::int64_t centerZ = (static_cast<std::int64_t>(minZ) + maxZ) / 2;
     std::int64_t farthest = -1;
     for (const Building& building : state_.city.buildings) {
-        if (building.kind != BuildingKind::Habitat ||
+        if (building.kind != BuildingKind::Habitat || building.rooms.empty() ||
             std::ranges::any_of(state_.gangs, [&](const Gang& other) { return other.turf == building.id; })) {
             continue;
         }
         const CityNode& node = state_.city.nodes[static_cast<std::size_t>(building.entrance.value)];
-        const std::int64_t dx = node.x - centerX;
-        const std::int64_t dz = node.z - centerZ;
-        if ((dx * dx) + (dz * dz) > farthest) {
-            farthest = (dx * dx) + (dz * dz);
+        std::int64_t score = INT64_MAX;
+        for (const Gang& other : state_.gangs) {
+            if (!other.turf.value) continue;
+            for (const Building& held : state_.city.buildings) {
+                if (held.id != other.turf) continue;
+                const CityNode& at = state_.city.nodes[static_cast<std::size_t>(held.entrance.value)];
+                const std::int64_t dx = node.x - at.x;
+                const std::int64_t dz = node.z - at.z;
+                score = std::min(score, (dx * dx) + (dz * dz));
+            }
+        }
+        if (score == INT64_MAX) {
+            const std::int64_t dx = node.x - centerX;
+            const std::int64_t dz = node.z - centerZ;
+            score = (dx * dx) + (dz * dz);
+        }
+        if (score > farthest) {
+            farthest = score;
             gang.turf = building.id;
         }
     }

@@ -37,6 +37,8 @@ TEST(Construction, ZoningKeepsHomesAndWorkApart) {
         // raise every entrance on its side; seed 10 commutes 341 m zoned
         // against 138 m mixed, the widest of the two (measured on
         // 2026-12-12), so the test runs seed 10.
+        // Task X, step X7c4: a zoned lot stands only on a street inside its
+        // zone, and every seed 1 to 24 keeps every entrance on its side.
         sim::World world = sim::World::Generate({.seed = 10, .robots = 30, .settings = settings});
         world.RunFor(150 * sim::kMinutesPerDay);
         const sim::City& city = world.State().city;

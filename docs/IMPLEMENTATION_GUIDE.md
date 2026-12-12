@@ -182,7 +182,7 @@ python scripts/context_budget.py                                                
       A migration kept for a supported version is frozen once released.
    3. New enum values get a name in the `glz::meta` specializations at the
       top of `Save.cpp`.
-   4. New fixture: `mechapunk-sim --seed 33 --robots 100 --minutes 28370
+   4. New fixture: `mechapunk-sim --seed 8 --robots 100 --minutes 28440
       --save tests/fixtures/saves/vN-city.json`, plus a row and a sentence
       in `tests/fixtures/saves/README.md`; delete the fixture of a version
       that is no longer supported.

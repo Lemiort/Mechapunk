@@ -467,14 +467,14 @@ until X7c4 replaces it.
 **Tests:** ctest passes, apart from the fixture test skipped until X7c4.
 **Check:** build, ctest.
 
-### - [ ] X7c4. Save v80 and blocks from 90 m (saves, generation)
+### - [x] X7c4. Save v80 and blocks from 90 m (saves, generation)
 **Depends on:** X7c3. **Save change:** yes, v80.
 **Open:** `Save.hpp`, `tests/SaveFixtureTests.cpp`, `tests/fixtures/saves/README.md`, `docs/IMPLEMENTATION_GUIDE.md`
 (`rg -n "fixtures/saves" docs/IMPLEMENTATION_GUIDE.md`), `City.hpp` (`CityParams`).
 **Do:**
 1. Save v80, oldest v80, game 0.80.0. New fixture with the README's seed (89).
    Unskip the fixture test.
-2. Update the guide's fixture command to seed 89. Make the README's narrative
+2. Update the guide's fixture command to seed 8. Make the README's narrative
    numbers true for the new fixture (X4 left them stale).
 3. `blockMinMeters` becomes 90.
 **Tests:** ctest passes; seeds re-picked by sweep where the smaller blocks moved

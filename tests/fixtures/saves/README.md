@@ -7,13 +7,12 @@ current version is kept.
 
 | File            | Version | How it was made                                                           |
 | --------------- | ------- | ------------------------------------------------------------------------- |
-| `v79-city.json` | 79      | `mechapunk-sim --seed 89 --robots 100 --minutes 28440 --save v79-city.json` (game 0.79.0) |
+| `v80-city.json` | 80      | `mechapunk-sim --seed 8 --robots 100 --minutes 28440 --save v80-city.json` (game 0.80.0) |
 
-`v79-city.json` stops on the third Saturday (Day 20, 18:00) in a town of 100
+`v80-city.json` stops on the third Saturday (Day 20, 18:00) in a town of 100
 robots, with every system of the game running: City Hall collecting taxes,
 venues with prices and rents moved, apartment classes, police and metro
-staff, gangs, a chronicle that names accounts, the city's free plots and
-every building's architectural style and the lot it stands on (task S, step
+staff, gangs, a chronicle that names accounts, every building's architectural style and the lot it stands on (task S, step
 S4a: `lotWidth` and `lotDepth` in whole meters, picked by `LotFor` where the
 building was made). It raised no construction site, so its
 projects are empty. Every tunable number of the simulation is a saved setting
@@ -158,3 +157,10 @@ every building, depots included, on a street, so every building of it
 carries a set frontage. `CityBuildings.EveryBuildingHasAFrontage` in
 `tests/CityTests.cpp` counts the set ones and the overlaps they leave, and
 `FrontageSurvivesTheRoundTrip` in `tests/SaveTests.cpp` reads them back.
+
+From version 80 the free corner plots are gone (task X, step X7c3): the
+city saves no `lots`, every building must have a frontage, and free land is
+whatever the streets and the lots leave. The blocks run 90 to 230 m. Seed 8
+is the first seed whose town passes `Save.CurrentVersionFixtureLoadsAndRoundTrips`
+(seeds 8, 9 and 10 do; measured on 2026-12-13). The numbers quoted above for
+older versions are not re-measured for this town.

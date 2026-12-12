@@ -310,7 +310,8 @@ TEST(Body, FightsHurtOnePartOfEachFighter) {
         // Seed 1 gave 18 fights (2026-11-30) and none once the stacked and
         // staggered styles went (task S, step S0); seed 2 gave 46, and none
         // once the plan-based homes capped the floors (task S5b); seed 4
-        // gives 51 (2026-12-08).
+        // gives 51 (2026-12-08). Since task X, step X7c4 spread the gang
+        // turfs every seed 1 to 24 has fights; seed 4 gives 46 (2026-12-13).
         sim::World world = sim::World::Generate({.seed = 4, .robots = 1500, .settings = settings});
         world.RunFor(20 * sim::kMinutesPerDay);
         std::uint64_t fights = 0;

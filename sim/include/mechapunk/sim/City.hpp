@@ -278,11 +278,10 @@ struct CityParams {
     std::uint32_t gridSize{0};
     // Blocks differ in size (task X, decision 2): every column gap and
     // every row gap is drawn from this range, so a block runs from one node
-    // to the next in 150 to 230 m. While corner lots remain (until X7c) the
-    // minimum leaves room for the widest venue lots: two 60 m malls on the
-    // corners of one edge need 142 m (decision 9); from X7c the minimum is
-    // 90. Not saved state: only newly generated cities rescale.
-    std::uint32_t blockMinMeters{150};
+    // to the next in 90 to 230 m (task X, step X7c4: with the corner lots
+    // gone a lot stands anywhere along its street, so short blocks just hold
+    // fewer buildings). Not saved state: only newly generated cities rescale.
+    std::uint32_t blockMinMeters{90};
     std::uint32_t blockMaxMeters{230};
     // Apartments and workspaces are added until both hold this many.
     std::uint32_t residents{100};
