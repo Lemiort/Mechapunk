@@ -269,7 +269,6 @@ CityView::CityView(const sim::City& city, std::uint64_t seed,
     }
 
     AddStreetLamps();
-    DrawMetro();
 
     // A building stands on its frontage's lot (task X): the middle of its
     // LotRect, facing its street. One without a frontage keeps the corner
@@ -357,6 +356,9 @@ CityView::CityView(const sim::City& city, std::uint64_t seed,
                                   .unit = units[index]->id});
         }
     }
+    // The metro after the buildings: a depot stands on its building's lot,
+    // drawn from the shape the loop above made (task X, step X6b3).
+    DrawMetro();
     // Free street front gets parks (task X, step X6b2).
     DrawParks();
     BuildStaticBatches();

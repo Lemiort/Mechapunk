@@ -75,10 +75,16 @@ std::optional<CityView::Depot> CityView::FindDepot(std::uint32_t line,
     const sim::MetroLine& metro = metro_.Lines().at(line);
     const LineFrame frame = FrameOf(line);
     const vec3 ground{frame.origin.x, 0.0F, frame.origin.z};
+    // A depot with a frontage stands on its lot, drawn from the shape the
+    // building is drawn from (task X, step X6b3); one without a frontage
+    // keeps the corner rule's plot.
+    const BuildingShape* shape =
+        building->frontage.IsSet() ? &shapes_.at(building->id.value) : nullptr;
+    const vec3 plot = shape != nullptr ? shape->center : PlotCenter(*building);
     // How far along the line its intersection is, on the line's street, and
-    // its plot from there.
+    // the plot from there.
     const float corner = glm::dot((NodePosition(building->entrance) - ground) / kS, frame.along);
-    const vec3 offset = (PlotCenter(*building) - NodePosition(building->entrance)) / kS;
+    const vec3 offset = (plot - NodePosition(building->entrance)) / kS;
     const float along = corner + glm::dot(offset, frame.along);
     Depot found{.building = building->id.value,
                 .alongSign = along < corner ? -1.0F : 1.0F,
@@ -86,9 +92,19 @@ std::optional<CityView::Depot> CityView::FindDepot(std::uint32_t line,
     {
         // The lead track at the building's end away from the station, the
         // sidings from there back toward it, squeezed when there are many.
-        const float half = (metro.axis == sim::LineAxis::Row ? kFootprintWidthMeters
-                                                             : kFootprintDepthMeters) *
-                           0.5F;
+        // A frontage lot's width runs along its street, and a depot's
+        // frontage stands on a street along the line (DepotFrontageAt), so
+        // the half along the line is the lot's width half, lotWidth / 2,
+        // read off the shape's facing; one without keeps its footprint's
+        // half.
+        const float half =
+            shape != nullptr
+                ? (metro.axis == sim::LineAxis::Row ? ShapeHalfExtentsXZ(*shape).x
+                                                    : ShapeHalfExtentsXZ(*shape).y) /
+                      kS
+                : (metro.axis == sim::LineAxis::Row ? kFootprintWidthMeters
+                                                     : kFootprintDepthMeters) *
+                      0.5F;
         found.lead = along + (found.alongSign * (half - kSidingInset));
         const std::uint32_t trains = std::max(metro.trains, 1U);
         const float spacing =

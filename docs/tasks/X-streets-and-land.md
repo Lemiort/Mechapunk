@@ -373,7 +373,7 @@ A building without a frontage keeps the corner rule.
 - Parks outside the grid's bounding box are skipped, as now.
 **Tests:** none new. **Check:** build, ctest.
 
-### - [ ] X6b3. Depots drawn on their lot (view-metro)
+### - [x] X6b3. Depots drawn on their lot (view-metro)
 **Depends on:** X6b1. **Save change:** no.
 **Open:** `app/CityDepots.cpp` lines 70-110 (`PlotCenter`, `kFootprint*`), `app/CityView.hpp` (the shapes map).
 **Do:** a depot with a frontage is drawn from its shape (`shapes_`): centre,
