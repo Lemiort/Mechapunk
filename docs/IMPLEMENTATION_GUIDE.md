@@ -367,6 +367,7 @@ were written before later tasks changed the code they name, and say so.
 | T. Detailed metro trains from Forma, inside and out; two doors a side (done 2026-12-12; user to look in the game) | `docs/tasks/T-metro-trains.md` | assets, boarding, view-metro, metro-look (new), view-robots | no |
 | U. A sanitized test build (libc++ hardening + UBSan; ASan has no runtime in this toolchain) and lift places after a raise (after S7 and T; the bad_alloc fix dce0773 done) | `docs/tasks/U-sanitizer-and-lifts.md` | build, tests, elevators | maybe (U2) |
 | V. Venues in construction: a town raises cinemas and theaters as it grows or as their halls fill; hall kinds stay in their halls (planned 2026-12-12) | `docs/tasks/V-venue-construction.md` | game-kit, units, construction, construction-sites (new), construction-venues (new), inspector, statistics | yes |
+| W. The asset viewer: the lab shows any prop, the robot figure, the metro car or a Forma model with its generation options (planned 2026-12-12) | `docs/tasks/W-asset-viewer.md` | rendering, asset-draws (new), lab-assets (new), building-lab | no |
 | P. Items (paused): P0-P2c done (items saved and stocked, nothing uses them); to be planned again later as items' production and distribution | `docs/tasks/P-items.md` | items | - |
 
 ## 9. Detail pages (the pattern from task A)
