@@ -143,7 +143,7 @@ expectation.
 **Check:** build, ctest, the quick run (money adds up, metro trips not 0).
 Also `--town --days 200 --quiet`: the town grows a ring (nodes grow).
 
-### - [ ] X3. The land: frontages, lots and a land map (land, new module)
+### - [x] X3. The land: frontages, lots and a land map (land, new module)
 **Depends on:** X1a. **Save change:** no.
 **Open:** `sim/include/mechapunk/sim/City.hpp` (`CityNode`, `CityEdge`, `NodeId`),
 `sim/CMakeLists.txt`, `tests/CMakeLists.txt`, `scripts/context_budget.py` (the

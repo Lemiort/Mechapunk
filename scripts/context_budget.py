@@ -49,6 +49,8 @@ MODULES = {
                        "sim/src/CityWorkplaceTypes.hpp"],
     "metro-authority": [I + "World.hpp", "sim/src/MetroAuthority.cpp", "tests/MetroAuthorityTests.cpp"],
     "streets": [I + "City.hpp", "sim/src/Streets.cpp", "tests/StreetsTests.cpp"],
+    "land": [I + "City.hpp", I + "Ids.hpp", I + "Land.hpp", "sim/src/Land.cpp",
+             "tests/LandTests.cpp"],
     "seed-town": [I + "City.hpp", "tests/SeedTownTests.cpp"],
     "city-streets": [I + "World.hpp", I + "City.hpp", "sim/src/CityRouting.cpp",
                      "tests/CityStreetTests.cpp"],
