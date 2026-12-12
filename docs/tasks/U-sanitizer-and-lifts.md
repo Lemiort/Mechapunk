@@ -47,6 +47,15 @@ To do:
 
 **Check:** the sanitized ctest passes; the 4000-day town finishes.
 
+State 2026-12-12: the sanitized ctest ran (438 tests, about 85 s; build
+about 2 min). One trap, in test code: World.RobotsGoOutAgain... read the
+null robot of an event about no robot - fixed in c886247. Now all pass.
+The 4000-day town reached day 1694 in about 25 min (it slows as the town
+grows to 4000 robots), no trap, memory flat near 40 MB from day 1340 on;
+then the machine crashed (BSOD, not the game). Still open: the full
+4000-day run (expect well over an hour; send the output to a file, --quiet
+prints only the daily reports) and the one-command script.
+
 ### - [x] U2. A ride booked before a raise gives its place back (elevators)
 
 `ElevatorBookings::Release` finds a step's pass from the building's floors
