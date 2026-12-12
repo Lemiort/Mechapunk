@@ -387,12 +387,18 @@ void CityView::UpdateCity(const sim::City& city,
         stationRoutes_.clear();
         DrawMetro();
     }
+    // Which buildings stand changed when a site starts or a demolition ends:
+    // a new lot replaces the park it stands on, and a freed lot may become
+    // a park again.
+    const bool lotsChanged =
+        !std::ranges::equal(city.buildings, city_.buildings, {},
+                            &sim::Building::id, &sim::Building::id);
     city_.buildings = city.buildings;
-    // A ring of streets brings new free street front: the parks follow, on
-    // the free land as it stands. A park reads every building's frontage
-    // through LandOf (task X, step X6b2), so the buildings are in place
-    // before the parks are drawn.
-    if (grew) {
+    // A ring of streets brings new free street front, and the lots change as
+    // buildings come and go: the parks follow the free land as it stands. A
+    // park reads every building's frontage through LandOf (task X, step
+    // X6b2), so the buildings are in place before the parks are drawn.
+    if (grew || lotsChanged) {
         DrawParks();
     }
     rooms_ = sim::RoomIndex(city_);
