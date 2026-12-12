@@ -201,12 +201,10 @@ public:
     [[nodiscard]] glm::vec3 Center() const noexcept { return center_; }
     [[nodiscard]] float Extent() const noexcept { return extent_; }
 
-private:
-    struct StaticItem {
-        const Mesh* mesh;
-        Transform transform;
-        std::shared_ptr<const Material> material;
-    };
+    // The shape a building is drawn from: where it stands, how tall, which
+    // way it faces. Public rather than private because the helpers of
+    // CityViewInternal.hpp - shared by the City*.cpp files that implement
+    // the view - take it (task X, step X6a1).
     struct BuildingShape {
         glm::vec3 center;  // On the ground.
         float height{};
@@ -219,9 +217,21 @@ private:
         // Buildings face their street: plans are turned half way round when
         // the street is to the north.
         bool turned{false};
+        // The facing of the building, the quarter turns about +y of task X's
+        // decision 6: 0 the front toward +z (the plans unturned), 1 toward
+        // +x, 2 toward -z (what `turned` said), 3 toward -x. The readers
+        // move to it and `turned` goes in step X6a3.
+        std::uint8_t facing{0};
         // Drawn as a scaffold of floor slabs, not a finished block: the
         // building's project is still raising floors (task D).
         bool scaffold{false};
+    };
+
+private:
+    struct StaticItem {
+        const Mesh* mesh;
+        Transform transform;
+        std::shared_ptr<const Material> material;
     };
     struct Box {
         glm::vec3 minimum;

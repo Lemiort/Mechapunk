@@ -146,6 +146,45 @@ inline vec3 Accent(sim::EntityId robot, std::uint32_t gangColor) {
         (robot.value * 2654435761ULL >> 9U) % kRobotAccents.size()));
 }
 
+// A building's plan metres to world units for its shape: `meters` turned by
+// the facing's quarter turns about +y (task X, decision 6: a quarter turn
+// maps +z to +x, so facing 0 keeps the plans, 1 turns the front to +x, 2 to
+// -z and 3 to -x), scaled by kS and placed on the building's centre. Facing
+// 2 is the old `turned` turn: (-x, y, -z).
+inline vec3 ShapeToWorld(const CityView::BuildingShape& shape, vec3 meters) {
+    vec3 turned = meters;
+    switch (shape.facing) {
+        case 1:
+            turned = vec3{meters.z, meters.y, -meters.x};
+            break;
+        case 2:
+            turned = vec3{-meters.x, meters.y, -meters.z};
+            break;
+        case 3:
+            turned = vec3{-meters.z, meters.y, meters.x};
+            break;
+        default:
+            break;
+    }
+    return shape.center + (turned * kS);
+}
+
+// The yaw of a building's front in degrees, a quarter turn per facing (task
+// X, decision 6), for the calls that turn a model or a batch.
+inline float ShapeYawDegrees(const CityView::BuildingShape& shape) {
+    return 90.0F * static_cast<float>(shape.facing);
+}
+
+// The building's half sizes as the world's x and z extents: the lot's width
+// runs along its street, so the two swap when the front faces +x or -x
+// (facing 1 and 3).
+inline vec2 ShapeHalfExtentsXZ(const CityView::BuildingShape& shape) {
+    if (shape.facing == 1 || shape.facing == 3) {
+        return vec2{shape.halfDepth, shape.halfWidth};
+    }
+    return vec2{shape.halfWidth, shape.halfDepth};
+}
+
 // Across a line, toward its left when facing up it: the -1 side is on the
 // right, so trains keep right. (Right of a way is cross(way, up).)
 inline vec3 AcrossOf(sim::LineAxis axis) {

@@ -256,6 +256,7 @@ CityView::CityView(const sim::City& city, std::uint64_t seed,
                  // The street is to the north (-z) when the building sits
                  // south of its intersection: turn its plans to face it.
                  .turned = quadrant.y > 0.0F,
+                 .facing = static_cast<std::uint8_t>(quadrant.y > 0.0F ? 2 : 0),
                  .scaffold = IsSite(building)};
         if (shape.scaffold) {
             // A site a saved city holds is a scaffold, as AddBuilding draws one,
@@ -267,17 +268,15 @@ CityView::CityView(const sim::City& city, std::uint64_t seed,
             continue;
         }
         buildingBlocks_.emplace(building.id.value, KitItems(building, shape));
-        // The sign hangs on the wall that reaches the street, not in the air
-        // beside a setback or between twin towers.
-        const float signY = SignHeightMeters(PlanParamsOf(building)) * kS;
-
         // The building's neon lights the street from high on its front (the
-        // kit draws its signs); a sign per store at street level above its door.
-        const float front = shape.turned ? -1.0F : 1.0F;
+        // kit draws its signs); a sign per store at street level above its
+        // door. The sign hangs on the wall that reaches the street, not in
+        // the air beside a setback or between twin towers: its spot is the
+        // plan's front edge, 2.5 m out from the lot, turned by the facing.
+        const vec3 signSpot{0.0F, SignHeightMeters(PlanParamsOf(building)),
+                            building.lotDepth * 0.5F + 2.5F};
         neonSigns_.push_back(
-            {.position = centerOnGround +
-                         vec3{0.0F, signY,
-                              front * (shape.halfDepth + (2.5F * kS))},
+            {.position = ShapeToWorld(shape, signSpot),
              .color = NeonOf(building),
              .building = building.id});
         // A sign over the door of each ground-floor unit, lit while it is a
@@ -435,15 +434,17 @@ vec3 CityView::PlotCenter(const sim::Building& building) const {
 void CityView::AddBuilding(const sim::Building& building, const bool site) {
     const vec3 centerOnGround = PlotCenter(building);
     const float height = static_cast<float>(building.floors) * kFloorHeight;
+    // The street is to the north (-z) when the building sits south of its
+    // intersection: turn its plans to face it.
+    const bool streetNorth =
+        centerOnGround.z > NodePosition(building.entrance).z;
     shapes_[building.id.value] = {.center = centerOnGround,
                                   .height = height,
                                   .floors = building.floors,
                                   .halfWidth = static_cast<float>(building.lotWidth) * 0.5F * kS,
                                   .halfDepth = static_cast<float>(building.lotDepth) * 0.5F * kS,
-                                  // The street is to the north (-z) when the
-                                  // building sits south of its intersection.
-                                  .turned = centerOnGround.z >
-                                            NodePosition(building.entrance).z,
+                                  .turned = streetNorth,
+                                  .facing = static_cast<std::uint8_t>(streetNorth ? 2 : 0),
                                   .scaffold = site};
     if (site) {
         // A building going up is a scaffold: one thin slab per finished
@@ -455,12 +456,13 @@ void CityView::AddBuilding(const sim::Building& building, const bool site) {
     }
     const BuildingShape& shape = shapes_.at(building.id.value);
     std::vector<StaticItem> kit = KitItems(building, shape);
-    const float signY = SignHeightMeters(PlanParamsOf(building)) * kS;
-    const float front = shape.turned ? -1.0F : 1.0F;
+    // The building's neon lights the street from high on its front (the
+    // kit draws its signs): the spot is the plan's front edge, 2.5 m out
+    // from the lot, turned by the facing.
+    const vec3 signSpot{0.0F, SignHeightMeters(PlanParamsOf(building)),
+                        building.lotDepth * 0.5F + 2.5F};
     neonSigns_.push_back(
-        {.position = centerOnGround +
-                     vec3{0.0F, signY,
-                          front * (shape.halfDepth + (2.5F * kS))},
+        {.position = ShapeToWorld(shape, signSpot),
          .color = NeonOf(building),
          .building = building.id});
     // A sign over the door of each ground-floor unit, lit while it is a

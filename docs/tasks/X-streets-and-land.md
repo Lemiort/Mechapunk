@@ -311,7 +311,7 @@ Its `entrance` stays the plot's node.
 stands; every depot's frontage is set).
 **Check:** build, ctest, `--town --days 400 --quiet` (depots are built, metro runs).
 
-### - [ ] X6a1. Shapes learn four facings (view-core)
+### - [x] X6a1. Shapes learn four facings (view-core)
 **Depends on:** nothing. **Save change:** no. Nothing moves on screen.
 **Open:** `app/CityView.hpp` (`struct BuildingShape`), `app/CityViewInternal.hpp`, `app/CityView.cpp`
 (`rg -n "turned" app/CityView.cpp`).
