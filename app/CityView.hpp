@@ -30,7 +30,8 @@
 #include "RenderQueue.hpp"
 #include "Scene.hpp"
 #include "SimulationHost.hpp"
-#include "PartMeshes.hpp"
+#include "InfraLook.hpp"
+#include "ModelSet.hpp"
 #include "TrainLook.hpp"
 #include "Transform.hpp"
 #include "mechapunk/sim/City.hpp"
@@ -175,10 +176,8 @@ public:
         sim::EntityId robot) const;
 
     [[nodiscard]] const sim::City& City() const noexcept { return city_; }
-    // Takes on rooms that opened, closed or changed hands in the simulation,
-    // and the projects beside them: a building a Demolish project names is
-    // drawn as the scaffold with its current floors, though it holds no site
-    // office to say so (task S7).
+    // Takes on rooms that opened, closed or changed hands, and the projects
+    // (a building a Demolish project names is drawn as a scaffold, task S7).
     void UpdateCity(const sim::City& city,
                     const std::shared_ptr<const std::vector<sim::Project>>& projects);
     [[nodiscard]] const sim::Metro& Transit() const noexcept { return metro_; }
@@ -545,12 +544,9 @@ private:
     // Groups statics_ and the building blocks into batches by building,
     // or for the rest by area, mesh and material.
     void BuildStaticBatches();
-    // Draws one building the view has not drawn yet - a project raised one
-    // on a free plot (task D), or one a demolition is taking down (task S7,
-    // drawn as the scaffold with its current floors): its block or scaffold,
-    // facade and signs, batched under the building so they hide while it is
-    // open. `site` is whether the building is a scaffold: a project raising
-    // it holds the site office, or a Demolish project names it.
+    // Draws one building the view has not drawn yet (raised by a project, or
+    // being demolished): its block or scaffold, facade and signs, batched
+    // under the building. `site` is whether it is drawn as a scaffold.
     void AddBuilding(const sim::Building& building, bool site);
     // Drops every static and sign of a building the view drew and the
     // simulation no longer has.
@@ -597,7 +593,9 @@ private:
     // The car's meshes (TrainLook.hpp), loaded with the first train.
     void LoadTrainMeshes();
     bool trainLoaded_{false};
-    PartMeshes partMeshes_;
+    ModelSet<PartMesh, kPartMeshes> partMeshes_;
+    ModelSet<InfraPiece, kInfraPieces> infraMeshes_;
+    void AddInfra(const InfraItem& item);  // A static infrastructure model.
     std::array<std::unique_ptr<Mesh>, kTrainPieces> trainMeshes_{};
     bool kitLoaded_{false};
     KitMeshes kitMeshBounds_;

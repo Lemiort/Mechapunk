@@ -1,0 +1,7 @@
+# A pier's shaft, a metre tall, stretched up to its cap: a column with
+# chamfered corners and a recessed groove on each face. 0.9 by 0.9.
+# Metro infrastructure (InfraLook.hpp): y up, meters, z along the track.
+metro_pier_shaft = box(0.9, 1, 0.9, at=(0, 0.5, 0))
+  | intersect(box(1.1, 1, 1.1, at=(0, 0.5, 0)) | rot(0, 45, 0))
+  | cut(box(0.08, 1.2, 0.04, at=[(0, 0.5, 0.45), (0, 0.5, -0.45)]))
+  | cut(box(0.04, 1.2, 0.08, at=[(0.45, 0.5, 0), (-0.45, 0.5, 0)]))

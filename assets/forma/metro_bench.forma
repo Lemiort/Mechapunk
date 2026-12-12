@@ -1,0 +1,8 @@
+# A platform bench, 1.8 m along, sitting toward -x (the track): steel
+# legs, a slatted seat and back. Origin on the floor under its middle.
+# Metro infrastructure (InfraLook.hpp): y up, meters, z along the track.
+def leg(z) = box(0.4, 0.04, 0.05, at=(0, 0.42, z)) | add(box(0.05, 0.42, 0.05, at=(-0.12, 0.21, z))) | add(box(0.05, 0.42, 0.05, at=(0.12, 0.21, z))) | add(box(0.04, 0.45, 0.05, at=(0.2, 0.65, z)) | rot(0, 0, -10))
+_legs = leg(-0.75) | add(leg(0.75))
+_seat = box(0.09, 0.03, 1.8, at=[(-0.15, 0.455, 0), (-0.04, 0.455, 0), (0.07, 0.455, 0), (0.18, 0.455, 0)])
+_back = box(0.03, 0.09, 1.8, at=[(0.24, 0.62, 0), (0.26, 0.74, 0), (0.28, 0.86, 0)])
+metro_bench = _legs | add(_seat) | add(_back)

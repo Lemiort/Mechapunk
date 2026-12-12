@@ -1,0 +1,4 @@
+# A pier's footing on the pavement: a chamfered plinth 0.4 m tall.
+# Metro infrastructure (InfraLook.hpp): y up, meters, z along the track.
+metro_pier_foot = box(1.5, 0.25, 1.5, at=(0, 0.125, 0)) | bevel(sharp, 0.05)
+  | add(box(1.15, 0.15, 1.15, at=(0, 0.325, 0)) | bevel(sharp, 0.06))

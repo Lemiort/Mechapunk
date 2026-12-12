@@ -41,7 +41,8 @@ add_library(mechapunk_layout STATIC
     app/OrganizationLists.cpp
     app/ProjectLists.cpp
     app/Props.cpp
-    app/TrainLook.cpp)
+    app/TrainLook.cpp
+    app/InfraLook.cpp)
 target_include_directories(mechapunk_layout PUBLIC app)
 target_link_libraries(mechapunk_layout PUBLIC nee::nee mechapunk::sim)
 

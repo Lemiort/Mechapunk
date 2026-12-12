@@ -1,0 +1,4 @@
+# The buffer stop's two buffer plates, lit red; the same frame as
+# metro_buffer_stop.
+# Metro infrastructure (InfraLook.hpp): y up, meters, z along the track.
+metro_buffer_heads = cyl(0.2, 0.05, segs=20, axis=z, at=[(-0.75, 0.9, 0.52), (0.75, 0.9, 0.52)])

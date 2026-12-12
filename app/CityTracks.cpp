@@ -1,6 +1,6 @@
 // The guideway as the view draws it (task N, step N6a): each segment of the
-// saved track sampled every 2 m into a deck and two rails, columns to the
-// street, a bumper where track ends, and the trains posed on it, each car on
+// saved track sampled every 2 m into a viaduct and two rails, piers to the
+// street, a buffer stop where track ends (the models in InfraLook.hpp), and the trains posed on it, each car on
 // its own so the cars follow a curve.
 
 #include "CityView.hpp"
@@ -34,8 +34,6 @@ constexpr float kColumnClearMeters = 3.0F;
 // One track's deck: today's deck carried both tracks on 7.2 m.
 constexpr float kTrackDeckMeters = 3.6F;
 
-constexpr float kColumnMeters = 0.9F;
-
 vec3 ToView(const sim::TrackPose& pose) {
     return vec3{static_cast<float>(pose.x), static_cast<float>(pose.y), static_cast<float>(pose.z)} * kS;
 }
@@ -49,10 +47,8 @@ vec3 ForwardOf(const sim::TrackPose& pose) {
 
 void CityView::AddGuideway() {
     const sim::Guideway& guideway = city_.guideway;
-    const float deck = kDeckThickness * kS;
-    const vec3 down{0.0F, deck, 0.0F};
     std::vector<vec3> columns;
-    const auto column = [&](vec3 top) {
+    const auto column = [&](vec3 top, vec3 along) {
         for (const vec3& other : columns) {
             if (glm::distance(vec3{other.x, 0.0F, other.z}, vec3{top.x, 0.0F, top.z}) <
                 kColumnClearMeters * kS) {
@@ -60,9 +56,9 @@ void CityView::AddGuideway() {
             }
         }
         columns.push_back(top);
-        const float half = kColumnMeters * 0.5F * kS;
-        AddStaticBox(vec3{top.x - half, 0.0F, top.z - half}, vec3{top.x + half, top.y - deck, top.z + half},
-                     kTrackSteel);
+        for (const InfraItem& item : PierUnder(top, along, kDeckThickness, kS)) {
+            AddInfra(item);
+        }
     };
     for (std::uint32_t index = 0; index < guideway.segments.size(); ++index) {
         const sim::TrackMove move{.segment = index, .forward = true};
@@ -74,13 +70,13 @@ void CityView::AddGuideway() {
                 guideway, move, length * static_cast<double>(piece) / static_cast<double>(pieces)));
             // A little longer than the piece, so the pieces of a curve leave no gaps.
             const vec3 overlap = glm::normalize(next - last) * (0.2F * kS);
-            AddStaticBeam(last - overlap - down, next + overlap - down, kTrackDeckMeters * kS, deck,
-                          kTrackSteel);
+            AddInfra(ViaductBetween(last - overlap, next + overlap, kTrackDeckMeters, kS));
             AddRailsBetween(last, next);
             last = next;
         }
         for (double mm = kColumnEveryMm * 0.5; mm < length; mm += kColumnEveryMm) {
-            column(ToView(sim::PoseAt(guideway, move, mm)));
+            const sim::TrackPose pose = sim::PoseAt(guideway, move, mm);
+            column(ToView(pose), ForwardOf(pose));
         }
     }
     // A bumper wherever track ends: a node with segments on one side only.
@@ -121,12 +117,24 @@ void CityView::AddGuideway() {
             })) {
             continue;
         }
-        const sim::TrackPoint& point = guideway.nodes[node];
-        const vec3 at = vec3{static_cast<float>(point.x), static_cast<float>(point.y),
-                             static_cast<float>(point.z)} * (kS / 1000.0F);
-        const float half = 0.6F * kS;
-        AddStaticBox(vec3{at.x - half, at.y, at.z - half}, vec3{at.x + half, at.y + (1.0F * kS), at.z + half},
-                     kBumper, true);
+        // Facing back along the segment that ends here, its plates at the end.
+        for (std::uint32_t index = 0; index < guideway.segments.size(); ++index) {
+            const sim::TrackSegment& segment = guideway.segments[index];
+            const bool from = segment.from.node == node;
+            if (!from && segment.to.node != node) {
+                continue;
+            }
+            const sim::TrackMove move{.segment = index, .forward = true};
+            const sim::TrackPose pose =
+                sim::PoseAt(guideway, move, from ? 0.0 : static_cast<double>(segment.lengthMm));
+            const vec3 toTrain = ForwardOf(pose) * (from ? 1.0F : -1.0F);
+            // The viaduct runs on a metre under its frame.
+            AddInfra(ViaductBetween(here, here - (toTrain * kS), kTrackDeckMeters, kS));
+            for (const InfraItem& item : BufferStopAt(here - (toTrain * (0.55F * kS)), toTrain, kS)) {
+                AddInfra(item);
+            }
+            break;
+        }
     }
     for (std::uint32_t index = 0; index < metro_.Lines().size(); ++index) {
         AddDepot(index, FrameOf(index));

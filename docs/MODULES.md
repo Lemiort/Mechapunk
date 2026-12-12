@@ -92,7 +92,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | lab-tower | 14k | `BuildingKit.hpp`, `KitPlan.hpp`, `KitFloorplate.hpp`, `LabPlan.hpp`, `LabWorkGrid.hpp`, `LabTowerHomes.hpp`, `LabInteriorTower.cpp` |
 | lab-work-rooms | 12k | `BuildingKit.hpp`, `KitPlan.hpp`, `LabPlan.hpp`, `LabFurnish.hpp`, `LabInteriorWorkRooms.cpp` |
 | lab-homes | 7k | `LabPlan.hpp`, `LabInteriorHomes.cpp` |
-| rendering | 15k | `GameRenderer.hpp`, `GameRenderer.cpp`, `Props.hpp`, `Props.cpp`, `PartMeshes.hpp`, `FigureTests.cpp`, `Rain.hpp`, `Rain.cpp`, `OrbitCamera.hpp` |
+| rendering | 15k | `GameRenderer.hpp`, `GameRenderer.cpp`, `Props.hpp`, `Props.cpp`, `ModelSet.hpp`, `FigureTests.cpp`, `Rain.hpp`, `Rain.cpp`, `OrbitCamera.hpp` |
 | ui | 16k | `main.cpp`, `SimulationHost.hpp`, `SimulationHost.cpp` |
 | startup | 1k | `Startup.hpp`, `Startup.cpp` |
 | ui-theme | 5k | `UiTheme.hpp`, `UiTheme.cpp`, `UiPanels.cpp` |
@@ -101,6 +101,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | sockets | 1k | `Sockets.hpp`, `SocketsTests.cpp` |
 | metro-models | 3k | `export_forma.py`, `MetroModelTests.cpp` (the car's models in `assets/forma/metro_*.forma`, task T1, and the robot's parts in `robot_*.forma`) |
 | metro-look | 6k | `TrainLook.hpp`, `TrainLook.cpp`, `CityTrains.cpp`, `Sockets.hpp`, `MetroModelTests.cpp` (the car as drawn, task T3; turning wheelsets and where the lamps stand; the lamps are lit in `CityLights.cpp`) |
+| metro-infra | 6k | `InfraLook.hpp`, `InfraLook.cpp`, `CityMetroInternal.hpp`, `ModelSet.hpp`, `InfraLookTests.cpp` (the viaduct, rails, piers, canopies, benches, sign posts and buffer stops as Forma models, `assets/forma/metro_*.forma`; placed from `CityMetro.cpp`, `CityTracks.cpp`, `CityDepots.cpp` through `CityView::AddInfra`) |
 | line-lists | 2k | `LineLists.hpp`, `LineLists.cpp`, `LineListsTests.cpp` |
 | organization-lists | 3k | `OrganizationLists.hpp`, `OrganizationLists.cpp`, `OrganizationListsTests.cpp` |
 | project-lists | 5k | `ProjectLists.hpp`, `ProjectLists.cpp`, `ProjectListsTests.cpp` |
@@ -228,7 +229,7 @@ anonymous namespace. `docs/MODULES.md` says which files to open for a task.
 | `LabInteriorWalls.cpp` | Floor finishes, corridor walls with doors, party walls, the core's dog-leg stair and lift shafts |
 | `LabPanels.hpp` / `LabPanels.cpp` | The lab's parameter panels: massing, interiors (demand per home type, dorm residents per shower and kitchen), storey, facade, roof |
 | `LabLines.hpp` / `LabLines.cpp` | The lab's lines: block edges drawn over the lit frame, seen through (wireframe) or hidden behind the blocks' own depth (gizmos) |
-| `Props` | Box models of every prop and the robot figure; the figure's boxes name the part models (`PartMesh`) the view stretches onto them, loaded by `PartMeshes.hpp`. |
+| `Props` | Box models of every prop and the robot figure; the figure's boxes name the part models (`PartMesh`) the view stretches onto them, loaded by `ModelSet.hpp`. |
 | `Inspector` | The inspector window itself, the room page and the building page; a building going up says "Being built" with its site's link and lists its builders. |
 | `InspectorRobot.cpp` | The robot's page in the inspector: what it is doing now, its needs, wear, money, bank and landlord, its gang, its home and work with the site it is building, the people it knows and what it remembers. |
 | `Links.hpp/.cpp` | Clickable names in the inspector: `RoomLabel`, `ShowRoom`, `RoomLink`, `ShowRobot`, `RobotLink`. |
@@ -292,6 +293,7 @@ anonymous namespace. `docs/MODULES.md` says which files to open for a task.
 | A way's detours round a floor's walls (task S6f) | plan-detours | `PlanDetours.cpp` |
 | Metro lines, stations, depots | view-metro | `CityMetro.cpp`, `CityDepots.cpp` |
 | How a train looks and is drawn | metro-look | `TrainLook.cpp`, `CityTrains.cpp` |
+| How the viaduct, piers, platforms' canopies and buffer stops look | metro-infra | `InfraLook.cpp` |
 | How the track and the trains on it are drawn | view-tracks | `CityTracks.cpp` |
 | The points of a robot's route: platforms, stairs, a car's places and doors | route-walks | `RouteWalks.hpp` |
 | Drawing the open floor of a building | view-interiors | `CityInteriors.cpp`, `InteriorCut.hpp`, `InteriorCut.cpp` |

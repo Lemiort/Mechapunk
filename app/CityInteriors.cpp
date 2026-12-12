@@ -185,7 +185,7 @@ void CityView::SubmitModel(RenderQueue& queue, const PropModel& model,
                            vec3 origin, float yawDegrees, float tiltDegrees,
                            vec3 tint, float scale) {
     if (!partMeshes_.loaded) {
-        partMeshes_.Load(assets_.ground);
+        partMeshes_.Load(assets_.ground, "robot", PartMeshName);
     }
     ForEachPart(model, origin, yawDegrees, tiltDegrees, scale,
                 [&](const PropPart& part, const Transform& transform) {

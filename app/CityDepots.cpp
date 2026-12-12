@@ -202,8 +202,9 @@ void CityView::AddDepot(std::uint32_t index, const LineFrame& lineFrame) {
     const float height = frame.origin.y;
     const float tail = TrackEndMeters();
     const auto column = [&](float meters, float across) {
-        AddTrackSlab(frame, meters - 0.45F, meters + 0.45F, across - 0.45F, across + 0.45F, 0.0F,
-                     height - deck, kTrackSteel);
+        for (const InfraItem& item : PierUnder(LinePoint(frame, meters, across), frame.along, kDeckThickness, kS)) {
+            AddInfra(item);
+        }
     };
     if (!depots_.at(index)) {
         // Beyond the edge: the up track runs on past its tail to the throat,
@@ -281,7 +282,7 @@ void CityView::AddDepot(std::uint32_t index, const LineFrame& lineFrame) {
             const vec3 b = DepotCurvePoint(frame, depot, to, rail);
             // A hair longer, to close the joint's wedge on the outside.
             const vec3 overlap = glm::normalize(b - a) * (0.05F * kS);
-            AddStaticBeam(a - overlap, b + overlap, 0.16F * kS, 0.2F * kS, kRail);
+            AddInfra(RailBetween(a - overlap, b + overlap, kS));
         }
     }
     if (!laid) {
@@ -302,8 +303,10 @@ void CityView::AddDepot(std::uint32_t index, const LineFrame& lineFrame) {
         AddSwitchRails(frame, depot.lead, out * kThroatFrom, siding, out * kSidingsFrom);
         AddRailsBetween(LinePoint(frame, siding, out * kSidingsFrom),
                         LinePoint(frame, siding, out * kSidingsTo));
-        AddTrackSlab(frame, siding - 1.2F, siding + 1.2F, out * kSidingsTo,
-                     out * (kSidingsTo + 0.5F), height, height + (1.0F * kS), kBumper, true);
+        const vec3 stop = LinePoint(frame, siding, out * (kSidingsTo + 0.55F));
+        for (const InfraItem& item : BufferStopAt(stop, LinePoint(frame, siding, out * kSidingsFrom) - stop, kS)) {
+            AddInfra(item);
+        }
     }
     // The shed: side and back walls, a roof, and a glowing strip over its mouth.
     const float roof = height + (kShedHeight * kS);

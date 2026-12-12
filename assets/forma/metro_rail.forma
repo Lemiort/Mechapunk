@@ -1,0 +1,4 @@
+# A metre of rail, stretched along z: the foot, the web and the head,
+# 0.2 m tall from its foot at y 0. x +-0.075, z +-0.5.
+# Metro infrastructure (InfraLook.hpp): y up, meters, z along the track.
+metro_rail = extrude2d([(-0.075, 0), (0.075, 0), (0.075, 0.02), (0.018, 0.04), (0.012, 0.15), (0.036, 0.16), (0.036, 0.2), (-0.036, 0.2), (-0.036, 0.16), (-0.012, 0.15), (-0.018, 0.04), (-0.075, 0.02)], -0.5, 0.5)

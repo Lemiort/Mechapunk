@@ -1,0 +1,12 @@
+# A buffer stop at the end of a track: two sprung buffers toward +z (the
+# coming train) on a frame braced back toward -z, its foot on the rails'
+# level. x +-1.3, z -0.75 to 0.55. Its buffer plates, lit red, are
+# metro_buffer_heads.
+# Metro infrastructure (InfraLook.hpp): y up, meters, z along the track.
+_beam = box(2.4, 0.4, 0.3, at=(0, 0.9, 0))
+_post = box(0.2, 1.1, 0.2, at=[(-0.9, 0.55, -0.05), (0.9, 0.55, -0.05)])
+_brace = extrude2d([(0, 0), (0.6, 0), (0.1, 0.95), (0, 0.95)], -0.05, 0.05) | rot(0, 90, 0)
+_braces = _brace | move(-0.9, 0, -0.1) | add(_brace | move(0.9, 0, -0.1))
+_buffers = cyl(0.12, 0.35, segs=16, axis=z, at=[(-0.75, 0.9, 0.32), (0.75, 0.9, 0.32)])
+_foot = box(2.6, 0.1, 0.9, at=(0, 0.05, -0.3))
+metro_buffer_stop = _beam | add(_post) | add(_braces) | add(_buffers) | add(_foot)

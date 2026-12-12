@@ -1,0 +1,13 @@
+# A 2 m piece of one track's viaduct, stretched along z to the piece it draws:
+# a box girder narrowing under the deck, the deck slab with cable troughs at
+# its edges, and slab-track plinths under each rail whose tops (y 0) are the
+# rails' foot, the track's height. x +-1.8, y -0.7 to 0, z +-1.
+# Metro infrastructure (InfraLook.hpp): y up, meters, z along the track.
+_girder = extrude2d([(-1.15, -0.7), (1.15, -0.7), (1.45, -0.32), (-1.45, -0.32)], -1, 1)
+_slab = box(3.6, 0.2, 2, at=(0, -0.22, 0))
+_drip = box(0.04, 0.04, 2, at=[(-1.72, -0.36, 0), (1.72, -0.36, 0)])
+_trough = box(0.36, 0.16, 2, at=[(-1.62, -0.12, 0), (1.62, -0.12, 0)])
+  | cut(box(0.26, 0.1, 2.1, at=[(-1.62, -0.06, 0), (1.62, -0.06, 0)]))
+_plinth = box(0.42, 0.1, 0.32, at=[(-0.7, -0.12, -0.65), (0.7, -0.12, -0.65), (-0.7, -0.12, 0), (0.7, -0.12, 0), (-0.7, -0.12, 0.65), (0.7, -0.12, 0.65)])
+_bolt = cyl(0.025, 0.03, segs=8, axis=y, at=[(-0.82, -0.015, -0.65), (-0.58, -0.015, -0.65), (0.58, -0.015, -0.65), (0.82, -0.015, -0.65), (-0.82, -0.015, 0), (-0.58, -0.015, 0), (0.58, -0.015, 0), (0.82, -0.015, 0), (-0.82, -0.015, 0.65), (-0.58, -0.015, 0.65), (0.58, -0.015, 0.65), (0.82, -0.015, 0.65)])
+metro_viaduct = _girder | add(_slab) | add(_drip) | add(_trough) | add(_plinth) | add(_bolt)

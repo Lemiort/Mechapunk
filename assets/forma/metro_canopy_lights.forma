@@ -1,0 +1,4 @@
+# The canopy's lamp strips under its front fascia and middle purlin,
+# glowing; the same frame as metro_canopy.
+# Metro infrastructure (InfraLook.hpp): y up, meters, z along the track.
+metro_canopy_lights = box(0.1, 0.04, 23, at=[(0.32, 3.36, 0), (1.5, 3.4, 0)])

@@ -1,0 +1,4 @@
+# A pier's hammerhead under one track's deck: its top (y 0) under the
+# girder, x across the track. x +-1.6, y -1.2 to 0.
+# Metro infrastructure (InfraLook.hpp): y up, meters, z along the track.
+metro_pier_cap = extrude2d([(-1.6, -0.25), (-0.6, -1.2), (0.6, -1.2), (1.6, -0.25), (1.6, 0), (-1.6, 0)], -0.55, 0.55)

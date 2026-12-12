@@ -89,6 +89,7 @@ add_executable(
     RouteWalksTests.cpp
     SocketsTests.cpp
     MetroModelTests.cpp
+    InfraLookTests.cpp
 )
 target_link_libraries(layout_tests PRIVATE mechapunk_layout GTest::gtest_main)
 target_compile_definitions(layout_tests PRIVATE
