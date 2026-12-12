@@ -14,7 +14,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 
 | Module | Tokens | Files |
 |---|---:|---|
-| world | 22k | `World.hpp`, `WorldInternal.hpp`, `World.cpp`, `Behaviour.cpp`, `Residents.cpp`, `WorldTests.cpp` |
+| world | 23k | `World.hpp`, `WorldInternal.hpp`, `World.cpp`, `Behaviour.cpp`, `Residents.cpp`, `WorldTests.cpp` |
 | arrivals | 20k | `World.hpp`, `WorldInternal.hpp`, `Arrivals.cpp`, `WorldTests.cpp` |
 | outings | 20k | `World.hpp`, `WorldInternal.hpp`, `Outings.cpp`, `WorldTests.cpp` |
 | officer-patrols | 18k | `World.hpp`, `WorldInternal.hpp`, `BehaviourPatrols.cpp`, `WorldTests.cpp` |
@@ -22,14 +22,15 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | routes | 5k | `Ids.hpp`, `Route.hpp`, `Route.cpp`, `RouteTests.cpp` |
 | elevators | 16k | `City.hpp`, `Route.hpp`, `Elevators.hpp`, `Elevators.cpp`, `ElevatorTests.cpp`, `NavigationTests.cpp` |
 | boarding | 11k | `Timetable.hpp`, `Route.hpp`, `Boarding.hpp`, `Boarding.cpp`, `BoardingTests.cpp` |
-| generation | 24k | `World.hpp`, `WorldInternal.hpp`, `Generation.cpp`, `City.hpp`, `City.cpp`, `Names.hpp`, `CityTests.cpp` |
-| city-buildings | 24k | `City.hpp`, `CityInternal.hpp`, `CityApartments.cpp`, `CityBuildings.cpp`, `CityLookups.cpp`, `HousingDemand.cpp`, `CityTests.cpp`, `CityHomesTests.cpp`, `CityWorkplacesTests.cpp`, `CityVenueStyleTests.cpp`, `CityWorkplaceTypes.hpp` |
+| generation | 23k | `World.hpp`, `WorldInternal.hpp`, `Generation.cpp`, `City.hpp`, `City.cpp`, `Names.hpp`, `CityTests.cpp` |
+| city-buildings | 22k | `City.hpp`, `CityInternal.hpp`, `CityApartments.cpp`, `CityBuildings.cpp`, `CityLookups.cpp`, `CityPlacement.cpp`, `HousingDemand.cpp`, `CityTests.cpp`, `CityHomesTests.cpp`, `CityWorkplacesTests.cpp`, `CityWorkplaceTypes.hpp` |
 | metro-authority | 14k | `World.hpp`, `MetroAuthority.cpp`, `MetroAuthorityTests.cpp` |
 | streets | 6k | `City.hpp`, `Streets.cpp`, `StreetsTests.cpp` |
 | land | 11k | `City.hpp`, `Ids.hpp`, `Land.hpp`, `Land.cpp`, `LandTests.cpp` |
 | seed-town | 9k | `City.hpp`, `SeedTownTests.cpp` |
-| city-streets | 16k | `World.hpp`, `City.hpp`, `CityRouting.cpp`, `CityStreetTests.cpp` |
-| city-styles | 12k | `City.hpp`, `City.cpp`, `CityStyle.cpp`, `CityStyleTests.cpp` |
+| city-streets | 17k | `World.hpp`, `City.hpp`, `CityRouting.cpp`, `CityStreetTests.cpp` |
+| city-styles | 11k | `City.hpp`, `City.cpp`, `CityStyle.cpp`, `CityStyleTests.cpp` |
+| city-venues | 16k | `City.hpp`, `Random.hpp`, `Venues.hpp`, `World.hpp`, `CityVenueStyleTests.cpp` |
 | validation | 23k | `World.hpp`, `Validation.cpp`, `Describe.cpp`, `ValidationTests.cpp` |
 | guideway-validation | 13k | `Guideway.hpp`, `TrackLaying.hpp`, `City.hpp`, `ValidationGuideway.cpp` |
 | route-validation | 18k | `World.hpp`, `Route.hpp`, `ValidationRoutes.cpp`, `ValidationRouteTests.cpp` |
@@ -57,7 +58,8 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | depot-track | 17k | `Guideway.hpp`, `City.hpp`, `TrackLaying.hpp`, `DepotTrack.cpp`, `DepotTrackTests.cpp` |
 | track-paths | 14k | `Guideway.hpp`, `City.hpp`, `TrackLaying.hpp`, `TrackPaths.cpp`, `TrackPathsTests.cpp` |
 | timetable | 23k | `Guideway.hpp`, `Metro.hpp`, `Timetable.hpp`, `Timetable.cpp`, `TimetableTests.cpp` |
-| items | 24k | `Items.hpp`, `Items.cpp`, `ItemTests.cpp`, `Ids.hpp`, `Random.hpp`, `City.hpp`, `World.hpp`, `Save.hpp`, `CityWorkplaceTypes.hpp` |
+| items | 22k | `Items.hpp`, `Items.cpp`, `ItemTests.cpp`, `Ids.hpp`, `Random.hpp`, `City.hpp`, `World.hpp`, `Save.hpp`, `CityWorkplaceTypes.hpp` |
+| stocking | 22k | `CityStocking.cpp`, `ItemTests.cpp`, `Items.hpp`, `Ids.hpp`, `Random.hpp`, `City.hpp`, `World.hpp`, `Save.hpp`, `CityWorkplaceTypes.hpp` |
 | saves | 17k | `Save.hpp`, `Save.cpp`, `Migrations.hpp`, `Migrations.cpp`, `SaveTests.cpp`, `SaveFixtureTests.cpp` |
 | settings | 18k | `Settings.hpp`, `Settings.cpp`, `SettingsTests.cpp` |
 | basics | 4k | `GameTime.hpp`, `Ids.hpp`, `Random.hpp`, `Weather.hpp`, `GameTime.cpp`, `Random.cpp`, `Weather.cpp`, `RandomTests.cpp`, `WeatherTests.cpp` |
@@ -156,6 +158,7 @@ anonymous namespace. `docs/MODULES.md` says which files to open for a task.
 | `City.hpp/.cpp` | Streets, stations, buildings, rooms, `RoomKind`, `ApartmentClass`, `BuildingStyle`, free plots (`CityLot`, `City::lots`), `GenerateCity` |
 | `CityApartments.cpp` | `ApartmentClassName`, `Sleeps`, `AreaOf`: what each apartment class gives, its name, how many robots it sleeps and how large it is; moved out of `City.cpp` unchanged to keep the generation module small |
 | `CityLookups.cpp` | `City::FindBuilding` and the `RoomIndex` declared in `City.hpp` (`Find`, `RoomsOfKind`): finding a building and rooms in the city; moved out of `City.cpp` unchanged to keep the generation module small |
+| `CityPlacement.cpp` | `RandomNodeInColumns`, `Centrality`, `Urbanity`, `Lerp`: where the buildings stand and how tall they rise - picking an intersection with a free corner, measuring how central a node and how urban a city is, and drawing floors and jobs between them; moved out of `City.cpp` unchanged to keep the generation module small (task X, step X4) |
 | `CityRouting.cpp` | `RoutePlanner`: Dijkstra distances and shortest paths between the grid's intersections, cached per origin; moved out of `City.cpp` unchanged to keep the generation module small |
 | `CityStyle.cpp` | `StyleOf`: the styles each kind of building may have (with the floors each needs and its weight), and the hash of a building's id, kind and floor count that picks one |
 | `architect/` (`sim/include/mechapunk/sim/architect/`, `sim/src/architect/`) | The architect group (task S3, moved from `app/` in S3b, namespace `mechapunk`, no glm): the styles' tables (`BuildingStyles.cpp`) and the floor plans (`KitPlan.hpp`, `KitFloorplate.hpp`, `LabPlan.hpp`, `LabTowerHomes.hpp`, `LabMall.hpp`, `LabWorkGrid.hpp`; `LabInteriorPlan.cpp`, `LabInteriorWork.cpp`, `LabInteriorTower.cpp`, `LabInteriorMall.cpp`, `LabInteriorHomes.cpp`), so the sim can take its rooms from them; and `PlanRooms.hpp`/`PlanRooms.cpp` (`HomesOfFloor`, `RoomsOfPlan`: which of a floor's units are the homes and stores it holds, cut to the frames the view draws, task S5b; the workplaces' plan reads `WorkplacePlanParams`, `WorkspaceZonesOfFloor`, `WorkspaceCapacity` and `WorkplaceJobsEstimate` of task S5c, with a file-local copy of the plate helpers the view-frame cap reads until S6c); the pieces, walls and furniture stay in the game |
@@ -183,6 +186,7 @@ anonymous namespace. `docs/MODULES.md` says which files to open for a task.
 | `Transit.cpp`, `Metro.hpp/.cpp` | Trip planning, the metro network, timetable, trains, `PlanDriverRun` |
 | `Guideway.hpp/.cpp` | The guideway graph (`TrackPoint`, `NodeSide`, `TrackEnd`, `TrackSegment`, `TrackCrossing`, `Platform`, `TrackMove`, `Guideway`) and what the graph answers: `LayLength`, `Straight`, `QuarterArc`, `PoseAt`, `NextMoves`, `Reversed`, `FindPath` (task N, step N1) |
 | `Items.hpp/.cpp` | Items as saved objects (`Item`, `ItemKind`, `Material`, `Quality`, `ItemPlace`), a kind's rules (`RulesOf`), wear, price and the name the game shows (`WearOf`, `PriceOf`, `ItemName`), and the `ItemIndex` cache of where the city's items are (task P, step P1) |
+| `CityStocking.cpp` | `StockCity` and `ToolOf`: the stream a city's stock is drawn from, the tool one shift seat of a workplace keeps, and the first stocking of a city - one stack or tool per room by kind; moved out of `Items.cpp` unchanged to keep the items module small (task X, step X4) |
 | `Route.hpp/.cpp` | A robot's trip as the steps the simulation plans and books (`StepKind`, `RouteStep`) and what a route answers: `ArrivalTick`, `StepAt`, `Continuous` (task O, step O1) |
 | `Weather.*`, `Random.*`, `GameTime.*`, `Ids.hpp` | As named |
 | `Save.hpp/.cpp` | glaze JSON, enum names, the migration list, the oldest supported version |
