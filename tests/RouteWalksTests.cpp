@@ -81,7 +81,9 @@ TEST(RouteWalks, ARobotWaitsInsideThePlatformClearOfItsEdge) {
     EXPECT_LE(std::abs(along), mechapunk::kPlatformHalfLength) << along;
     // Between the track and the platform's outer edge, but clear of both.
     EXPECT_GE(across, mechapunk::kPlatformInner - mechapunk::kTrackOffset) << across;
-    EXPECT_LE(across, mechapunk::kPlatformOuter - mechapunk::kTrackOffset) << across;
+    // In front of the benches (a robot's half width short of their row).
+    EXPECT_LE(across, mechapunk::kPlatformInner + mechapunk::kBenchRowMeters - 0.3F - mechapunk::kTrackOffset)
+        << across;
     // Two robots spread out instead of standing in one another.
     EXPECT_NE(route::PlatformSpot(sim::EntityId{42}, city, platform), spot);
 }

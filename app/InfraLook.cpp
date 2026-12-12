@@ -22,8 +22,9 @@ constexpr float kViaductModelLength = 2.0F;
 constexpr float kPierCapMeters = 1.2F;
 constexpr float kPierFootMeters = 0.4F;
 constexpr vec3 kCanopyLamp{1.0F, 0.85F, 0.6F};
-// The benches from the platform's edge, and their places along it.
-constexpr float kBenchAcross = 2.5F;
+// The benches' middles from the platform's edge (the model reaches 0.2 m in
+// front of its middle), and their places along it.
+constexpr float kBenchAcross = cityview_detail::kBenchRowMeters + 0.2F;
 constexpr std::array<float, 2> kBenchesAlong{-7.0F, 7.0F};
 
 // Turned so the model's +z runs along `direction` (level only).

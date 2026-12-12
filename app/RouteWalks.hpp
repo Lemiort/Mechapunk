@@ -99,16 +99,15 @@ constexpr float kAboardSideMeters = 0.7F;
 }
 
 // Where a robot waits for its train: somewhere along the platform under its
-// canopy, clear of the track edge and of the platform's outer edge, spread
-// by the hash of its id.
+// canopy, clear of the track edge and in front of the benches, spread by the
+// hash of its id.
 [[nodiscard]] inline vec3 PlatformSpot(sim::EntityId robot, const sim::City& city,
                                        std::uint32_t platform) {
     const PlatformFrame frame = PlatformFrameOf(city, platform);
     const std::uint64_t hash = robot.value * 2654435761ULL;
     const float along = ((static_cast<float>(hash & 0xFFU) / 255.0F) * 2.0F - 1.0F) * 11.0F;
     const float across = kPlatformInner + 0.6F +
-                         ((static_cast<float>((hash >> 8U) & 0xFFU) / 255.0F) *
-                          (kPlatformOuter - kPlatformInner - 1.0F)) -
+                         ((static_cast<float>((hash >> 8U) & 0xFFU) / 255.0F) * (kBenchRowMeters - 0.9F)) -
                          kTrackOffset;
     return frame.middle + (frame.along * (along * kS)) + (frame.out * (across * kS));
 }

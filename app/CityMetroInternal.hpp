@@ -33,6 +33,10 @@ inline constexpr float kPlatformOuter = 6.4F;
 
 inline constexpr float kPlatformHalfLength = 14.0F;
 
+// The platform's benches stand back from its track edge from here outward
+// (InfraLook.cpp); riders wait in front of them (RouteWalks.hpp).
+inline constexpr float kBenchRowMeters = 2.3F;
+
 // Units.
 inline constexpr float kStairsAcross = (kStreetWidth * 0.5F) + (0.8F * kS);
 

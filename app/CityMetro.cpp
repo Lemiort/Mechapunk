@@ -199,7 +199,11 @@ void CityView::AddTrackBetween(vec3 from, vec3 to, bool rails) {
 }
 
 void CityView::AddBumper(const LineFrame& frame, float meters, float across, float facing) {
-    // Its plates at `meters`, its frame beyond, `facing` the way out.
+    // Its plates at `meters`, its frame beyond, `facing` the way out, on a
+    // metre more of deck.
+    const float height = frame.origin.y;
+    AddTrackSlab(frame, meters, meters + facing, across - kTrackOffset, across + kTrackOffset,
+                 height - (kDeckThickness * kS), height, kConcrete);
     const vec3 at = LinePoint(frame, meters + (facing * 0.55F), across);
     for (const InfraItem& item : BufferStopAt(at, LinePoint(frame, meters - facing, across) - at, kS)) {
         AddInfra(item);
