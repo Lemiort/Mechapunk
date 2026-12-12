@@ -103,6 +103,36 @@ TEST(MetroModel, ADoorLeafIsSixtyFiveByOneNinetyFive) {
     EXPECT_NEAR(minZ.z + maxZ.z, 0.0F, 0.02F);
 }
 
+// After task T: the leaves are plug doors. Closed they stand in the body's
+// opening; half open they have pushed out clear of the car's skin (1.443 m
+// at its widest, the mask's band) without sliding yet past kPlugShare; and
+// the gangway half keeps within the gap to the next car (6.8 m).
+TEST(MetroModel, DoorsPushOutBeforeTheySlide) {
+    constexpr float kUnit = mechapunk::CityView::kUnitsPerMeter;
+    const glm::vec3 forward{0.0F, 0.0F, 1.0F};
+    const auto acrossOfLeaves = [&](float slide) {
+        std::vector<float> across;
+        for (const mechapunk::TrainDraw& draw : mechapunk::CarDraws(
+                 {0.0F, 0.0F, 0.0F}, forward, false, slide, slide, mechapunk::CarLamps::None, 0, 0, kUnit)) {
+            if (draw.piece == mechapunk::TrainPiece::Door) {
+                across.push_back(std::abs(draw.transform.position.x) / kUnit);
+            }
+        }
+        return across;
+    };
+    for (const float across : acrossOfLeaves(0.0F)) {
+        EXPECT_NEAR(across, mechapunk::kDoorPlaneMeters, 1e-4F);
+    }
+    for (const float across : acrossOfLeaves(mechapunk::kDoorSlideMeters * mechapunk::kPlugShare)) {
+        EXPECT_GT(across - 0.02F, 1.443F);  // The leaf's inner face, 2 cm in.
+    }
+    for (const ObjVertex& vertex : VerticesOf("metro_gangway")) {
+        EXPECT_LE(std::abs(vertex.z), 6.8F + kRounding);
+        EXPECT_GE(std::abs(vertex.z), 6.4F);
+        EXPECT_LE(std::abs(vertex.x), kHalfWidth + kRounding);
+    }
+}
+
 // Task T, step T3: on a posed car - level, or climbing a ramp, its cab
 // ahead or turned back - each pair of door leaves stands round a door the
 // riders use (`DoorAt`, RouteWalks.hpp), closed, and slides apart open.

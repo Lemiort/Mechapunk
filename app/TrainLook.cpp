@@ -3,6 +3,7 @@
 #include "TrainLook.hpp"
 
 #include <array>
+#include <algorithm>
 #include <cmath>
 #include <numbers>
 
@@ -53,6 +54,7 @@ const char* TrainPieceName(TrainPiece piece) {
         case TrainPiece::Headlights: return "metro_headlights_accent";
         case TrainPiece::TailLights: return "metro_taillights_accent";
         case TrainPiece::Wheels: return "metro_wheelset";
+        case TrainPiece::Gangway: return "metro_gangway";
         case TrainPiece::Count: break;
     }
     return "";
@@ -64,7 +66,8 @@ TrainPieceLook TrainPieceLookOf(TrainPiece piece) {
         case TrainPiece::Poles: return {.color = kYellow};
         case TrainPiece::Mask:
         case TrainPiece::Door: return {.color = kBlack};
-        case TrainPiece::Underframe: return {.color = kRunningGear};
+        case TrainPiece::Underframe:
+        case TrainPiece::Gangway: return {.color = kRunningGear};
         case TrainPiece::Interior: return {.color = kInside};
         case TrainPiece::Seat: return {.color = kSeatBlue};
         case TrainPiece::Glass:
@@ -100,7 +103,7 @@ std::vector<TrainDraw> CarDraws(glm::vec3 position, glm::vec3 forward, bool turn
     const PropFrame shell = car.Attach(Socket{.facesBack = turned}, unit);
     for (const TrainPiece piece : {TrainPiece::Body, TrainPiece::Mask, TrainPiece::Underframe,
                                    TrainPiece::Interior, TrainPiece::Poles, TrainPiece::Lights,
-                                   TrainPiece::Glass}) {
+                                   TrainPiece::Glass, TrainPiece::Gangway}) {
         draws.push_back({.piece = piece, .transform = TransformOf(shell, unit)});
     }
     // The wheelsets, in the car's frame the way the train faces: rolling
@@ -116,15 +119,18 @@ std::vector<TrainDraw> CarDraws(glm::vec3 position, glm::vec3 forward, bool turn
         draws.push_back({.piece = lamps == CarLamps::Head ? TrainPiece::Headlights : TrainPiece::TailLights,
                          .transform = TransformOf(shell, unit)});
     }
-    // Two leaves to a door, each sliding away from the door's middle.
+    // Two leaves to a door: each pushes out of the opening, then slides away
+    // from the door's middle along the outside of the car.
     for (const float side : {-1.0F, 1.0F}) {  // -1 the left, +1 the right
-        const float slide = side < 0.0F ? slideLeft : slideRight;
+        const float open = std::clamp((side < 0.0F ? slideLeft : slideRight) / kDoorSlideMeters, 0.0F, 1.0F);
+        const float out = kPlugMeters * std::min(open / kPlugShare, 1.0F);
+        const float slide = kDoorSlideMeters * std::max(0.0F, (open - kPlugShare) / (1.0F - kPlugShare));
         for (const float door : {-1.0F, 1.0F}) {
             const float middle = door * static_cast<float>(sim::kDoorAlongMm) * 0.001F;
             for (const float leaf : {-1.0F, 1.0F}) {
                 const float along = middle + (leaf * ((kDoorLeafMeters * 0.5F) + slide));
                 const PropFrame frame = car.Attach(
-                    Socket{.offset = {-side * kDoorPlaneMeters, kFloorMeters, along}}, unit);
+                    Socket{.offset = {-side * (kDoorPlaneMeters + out), kFloorMeters, along}}, unit);
                 draws.push_back({.piece = TrainPiece::Door, .transform = TransformOf(frame, unit)});
                 draws.push_back({.piece = TrainPiece::DoorGlass, .transform = TransformOf(frame, unit)});
             }

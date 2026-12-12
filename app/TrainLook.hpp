@@ -37,6 +37,7 @@ enum class TrainPiece : std::uint8_t {
     Headlights,
     TailLights,
     Wheels,
+    Gangway,
     Count
 };
 inline constexpr std::size_t kTrainPieces = static_cast<std::size_t>(TrainPiece::Count);
@@ -55,11 +56,16 @@ struct TrainPieceLook {
 [[nodiscard]] TrainPieceLook TrainPieceLookOf(TrainPiece piece);
 
 // Door leaves: two to a door, 0.65 m each, standing in the shell's opening
-// 1.405 m out from the car's middle line; each slides 0.65 m along the car to
-// open (`sim::TrainState::doors` times this). The lamps sit at the cab's end.
+// 1.405 m out from the car's middle line. They are plug doors: over the first
+// kPlugShare of their opening each leaf pushes kPlugMeters out, clear of the
+// car's skin, then slides 0.65 m along the outside of the car (a slide of
+// `sim::TrainState::doors` times kDoorSlideMeters in all). The lamps sit at
+// the cab's end.
 inline constexpr float kDoorLeafMeters = 0.65F;
 inline constexpr float kDoorSlideMeters = 0.65F;
 inline constexpr float kDoorPlaneMeters = 1.405F;
+inline constexpr float kPlugMeters = 0.08F;
+inline constexpr float kPlugShare = 0.3F;
 inline constexpr float kCarEndMeters = 6.5F;
 // The driver's seat in the cab (metro_interior's), from its car's middle: the
 // cab is the last 1.7 m, 4.8 to 6.5 m ahead (task T, step T4).
