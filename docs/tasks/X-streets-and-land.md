@@ -70,7 +70,7 @@ sizes, and streets are wide enough for the overpass.
 Each step: build, ctest, the step's check, then commit and push to master with
 the step ticked. Steps run one at a time, in order.
 
-### - [ ] X1a. Street width constants; depot plot offsets follow (depot-track)
+### - [x] X1a. Street width constants; depot plot offsets follow (depot-track)
 **Depends on:** nothing. **Save change:** no.
 **Open:** `sim/include/mechapunk/sim/City.hpp` (near `kCornersPerNode`),
 `sim/src/DepotTrack.cpp` (lines 1-60 and `rg -n "kPlotOffset|kFootprint" sim/src/DepotTrack.cpp`),

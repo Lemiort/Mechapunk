@@ -24,18 +24,23 @@ namespace mechapunk::sim {
 namespace {
 
 // Plots around an intersection, in the view's order, and how far their middles
-// stand from it: half a street, a pavement and half a building.
+// stand from it: half a street and half a building. The pavement is inside the
+// street's width now, so no extra 1.6 m.
 constexpr std::array<std::array<int, 2>, 4> kQuadrants{{{1, 1}, {-1, 1}, {1, -1}, {-1, -1}}};
-constexpr double kPlotOffsetXMm = 19600.0;
-constexpr double kPlotOffsetZMm = 17600.0;
 // A building's footprint: 26 m along x, 22 m along z.
 constexpr double kFootprintXMm = 26000.0;
 constexpr double kFootprintZMm = 22000.0;
+constexpr double kPlotOffsetXMm = (kStreetHalfMeters * 1000.0) + (kFootprintXMm / 2);
+constexpr double kPlotOffsetZMm = (kStreetHalfMeters * 1000.0) + (kFootprintZMm / 2);
 // On the roof, across the line from its middle on the depot's side.
 constexpr double kCurveRadiusDepotMm = 8500.0;
-constexpr double kThroatMm = 11000.0;
-constexpr double kSidingsFromMm = 19000.0;
-constexpr double kSidingsToMm = 46500.0;
+// The throat and the sidings are measured across the line from the street's
+// centre line: 4400 mm more than before, how far the street line moved
+// (6.6 m to 11 m). The curve radius, the inset and the spacing are measured
+// along the plot and stay.
+constexpr double kThroatMm = 15400.0;
+constexpr double kSidingsFromMm = 23400.0;
+constexpr double kSidingsToMm = 50900.0;
 constexpr double kSidingInsetMm = 2500.0;
 constexpr double kSidingSpacingMm = 4200.0;
 

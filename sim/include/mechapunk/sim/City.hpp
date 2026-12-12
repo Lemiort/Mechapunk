@@ -208,6 +208,13 @@ struct Building {
 // building at a node.
 inline constexpr std::uint32_t kCornersPerNode = 4;
 
+// The street's width (task X, decision 1): a 16 m carriageway and 3 m
+// pavements, read by the sim and the view. A building's front stands on the
+// street line, half the street from the centre line.
+inline constexpr std::int32_t kStreetWidthMeters = 22;
+inline constexpr std::int32_t kPavementMeters = 3;
+inline constexpr std::int32_t kStreetHalfMeters = kStreetWidthMeters / 2;
+
 // A free building plot: a corner of a street intersection with no building
 // on it. `corner` is the slot the view numbers an intersection's four
 // corners, and the buildings at a node take the first slots in id order,
