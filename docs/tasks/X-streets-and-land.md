@@ -330,7 +330,7 @@ stands; every depot's frontage is set).
 3. The reads of `turned` in `CityView.cpp` use the helpers.
 **Tests:** none new. **Check:** build, ctest.
 
-### - [ ] X6a2. Massing, robots and statics use the facing (view-massing, view-robots)
+### - [x] X6a2. Massing, robots and statics use the facing (view-massing, view-robots)
 **Depends on:** X6a1. **Save change:** no. Nothing moves on screen.
 **Open:** `app/CityViewInternal.hpp` (the helpers), and the reads:
 `rg -n "turned|halfWidth|halfDepth" app/CityMassing.cpp app/CityRobots.cpp app/CityStatic.cpp app/CityRoutes.cpp app/CityInteriorsLights.cpp`.

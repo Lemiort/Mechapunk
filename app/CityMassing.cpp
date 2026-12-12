@@ -16,16 +16,6 @@
 #include "mechapunk/sim/architect/BuildingPlan.hpp"
 
 namespace mechapunk {
-namespace {
-
-// A point of the plan (meters, unturned) in the world: the plans of a
-// building that faces north are turned half round, as ToWorld turns them.
-template <typename Shape>
-vec3 Place(const Shape& shape, float x, float y, float z) {
-    return shape.center + (vec3{shape.turned ? -x : x, y, shape.turned ? -z : z} * kS);
-}
-
-}  // namespace
 
 void CityView::LoadKitMeshes() {
     kitLoaded_ = true;
@@ -60,8 +50,9 @@ std::vector<CityView::StaticItem> CityView::KitItems(const sim::Building& buildi
     const std::vector<KitPiece> pieces = GenerateBuilding(params);
     std::vector<StaticItem> items;
     items.reserve(pieces.size());
-    // Turned half round, a piece's own turn goes half round with it.
-    const float turn = shape.turned ? 180.0F : 0.0F;
+    // The facing's quarter turn about +y turns the whole building; each
+    // piece's own turn goes with it (ShapeYawDegrees, task X decision 6).
+    const float turn = ShapeYawDegrees(shape);
     for (const KitDraw& draw : LookOf(pieces, params.seed, kitMeshBounds_)) {
         const auto ornament = static_cast<std::size_t>(draw.ornament);
         const Mesh* mesh = draw.ornament == Ornament::None ? assets_.cube.get()
@@ -69,7 +60,7 @@ std::vector<CityView::StaticItem> CityView::KitItems(const sim::Building& buildi
                                                            : kitMeshes_.at(ornament).get();
         const vec3 at = draw.transform.position;
         items.push_back({.mesh = mesh,
-                         .transform = {.position = Place(shape, at.x, at.y, at.z),
+                         .transform = {.position = ShapeToWorld(shape, at),
                                        .rotationDegrees = draw.transform.rotationDegrees + vec3{0.0F, turn, 0.0F},
                                        .scale = draw.transform.scale * kS},
                          .material = draw.pane && assets_.windows != nullptr

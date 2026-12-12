@@ -75,8 +75,11 @@ void CityView::BuildStaticBatches() {
         }
         for (const auto& [id, shape] : shapes_) {
             const vec3 offset = glm::abs(item.transform.position - shape.center);
-            if (offset.x <= shape.halfWidth + (0.1F * kS) &&
-                offset.z <= shape.halfDepth + (0.1F * kS)) {
+            // The lot's width runs along its street, so the world's x and z
+            // extents swap when the front faces +x or -x (ShapeHalfExtentsXZ).
+            const vec2 half = ShapeHalfExtentsXZ(shape);
+            if (offset.x <= half.x + (0.1F * kS) &&
+                offset.z <= half.y + (0.1F * kS)) {
                 return id;
             }
         }
