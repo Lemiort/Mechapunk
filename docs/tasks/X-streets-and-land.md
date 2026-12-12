@@ -65,6 +65,33 @@ sizes, and streets are wide enough for the overpass.
    lots remain (two 60 m malls on the corners of one edge need 142 m). From
    X7c, the minimum is 90.
 
+## State so far (updated at each review; read this before your step)
+
+After X5a (2026-12-12):
+- `City.hpp` has `kStreetWidthMeters` 22, `kPavementMeters` 3, `kStreetHalfMeters` 11.
+  `Building::frontage` (`Frontage`, `IsSet()`) is the last field of `Building`
+  (save v79).
+- `Land.hpp`/`Land.cpp` (module `land`) provide `LandRect`, `Overlaps`,
+  `LotRect`, `FacingOf`, `EntranceOf`, `LandMap` (`Take`/`Fits`, 64 m buckets)
+  and `FindFrontage`. `FindFrontage` keeps lots 11 m back from the end nodes
+  on the outward side of the city's edge streets (`FacesAway`): that is where
+  a future ring's spokes run.
+- Generation: `StandOnStreet` (CityBuildings.cpp) puts each building on
+  `FindFrontage` near its corner node and sets `entrance = EntranceOf`. The
+  depots' frontage is in `GenerateCity` (City.cpp, `rg -n "FindFrontage" sim/src/City.cpp`).
+  `buildingsAt` and `City::lots` still count corners as before.
+- Construction (`startSite`, Construction.cpp) and redevelopment
+  (ConstructionRedevelopment.cpp, struct `Redevelopment` in Construction.hpp)
+  build a `LandMap` with every set frontage taken and call `FindFrontage`.
+  They keep `entrance = plot.node` (two tests pin it). X7c2 moves every
+  entrance to `EntranceOf`.
+- Validation checks set frontages: on an edge, no overlap.
+- Not yet: depots built later (MetroAuthority.cpp) get no frontage; the view
+  still draws corners; parks are per corner.
+- The `turned` in `FloorRooms.cpp`, `LabFurnish.hpp`, `PlanWays.cpp`,
+  `LabInteriorWalls.cpp` and `KitLook.cpp` is a unit's or piece's turn
+  inside a plan, not the building's: never touch it in this task.
+
 ## Steps
 
 Each step: build, ctest, the step's check, then commit and push to master with
@@ -246,107 +273,203 @@ first move whole functions out (guide, section 1, step 7) in their own commit.
 days; every site has a frontage and validation passes.
 **Check:** build, ctest, the quick run.
 
-### - [ ] X5b. Depots on their street's land (metro-authority, depot-track)
-**Depends on:** X4. **Save change:** no.
-**Open:** `sim/src/MetroAuthority.cpp` (`rg -n "lots|DepotTrackFits" sim/src/MetroAuthority.cpp`),
-`sim/src/DepotTrack.cpp` (`PlotCenterMm`, `DepotTrackFits`), `Land.hpp`.
+### - [ ] X5b1. One land map and the depot's frontage (land, depot-track)
+**Depends on:** X5a. **Save change:** no.
+**Open:** `sim/include/mechapunk/sim/Land.hpp`, `sim/src/Land.cpp` (only to add), `sim/src/DepotTrack.cpp` lines
+25-60 and 180-195, `sim/include/mechapunk/sim/TrackLaying.hpp` (`PlotCenterMm`'s declaration), and the
+depot part of `GenerateCity` (`rg -n -B3 -A20 "FindFrontage" sim/src/City.cpp`).
 **Do:**
-1. A new depot takes the frontage that X4 gives generation's depots (the
-   first station's node, the line's axis), on a `LandMap` of the city.
-   `DepotTrackFits` is still asked.
-2. `PlotCenterMm`: when the building's frontage is set, the middle of its
-   `LotRect` in mm. Otherwise the old corner rule.
-3. In `Lay`, `half` (the depot's half length along the line) is half the
-   building's `lotWidth` in mm when its frontage is set: a frontage lot's
-   width always runs along its street. Otherwise the old footprint rule.
-**Tests:** `DepotTrackTests` pass. Add one: in a city grown 30 days with a
-metro, every depot's track reaches its depot's lot.
-**Check:** build, ctest, the quick run, and `--town --days 400 --quiet`
-(depots get built).
+1. `Land.hpp`/`.cpp`: `[[nodiscard]] LandMap LandOf(const City& city);`. The
+   streets plus the `LotRect` of every building whose frontage is set.
+2. `TrackLaying.hpp`/`DepotTrack.cpp`: `[[nodiscard]] std::optional<Frontage> DepotFrontageAt(const City& city, const LandMap& land, std::uint32_t line, NodeId node);`
+   Move the `FindFrontage` call and its `alongLine` filter out of
+   `GenerateCity` (City.cpp lines ~340-372) into it unchanged (the depot's lot,
+   reach 0, only edges along the line's axis), and call it from
+   `GenerateCity`. The `buildingsAt` check, `EntranceOf` and `Take` stay in
+   `GenerateCity`. Generated cities must come out byte-identical: compare
+   `--seed 1 --robots 2000 --days 1 --quiet` output before and after.
+3. `PlotCenterMm`: if `building.frontage.IsSet()`, return the middle of its
+   `LotRect` in mm; else the old corner rule.
+4. In `Lay`, `half` = `building.lotWidth * 500.0` when the depot's frontage is
+   set (a frontage lot's width runs along its street); else the old rule.
+**Tests:** `DepotTrackTests` pass. Add `DepotTrack.ATrackReachesItsDepotsLot`:
+in a generated city (seed 1, 2000 robots), every depot's track ends within
+its `LotRect` (the last siding node).
+**Check:** build, ctest, the quick run (metro trips not 0, money adds up).
 
-### - [ ] X6a. Shapes face four ways (view-core, view-massing, view-interiors, view-robots)
-**Depends on:** nothing. **Save change:** no. A pure refactor: nothing moves on screen.
-**Open:** `app/CityView.hpp` (`struct BuildingShape`), `app/CityViewInternal.hpp`, and
-the uses: `rg -n "\.turned|halfWidth|halfDepth" app/CityView.cpp app/CityMassing.cpp app/CityInteriors.cpp app/CityRobots.cpp app/CityRoutes.cpp app/CityInteriorsLights.cpp`.
-**Do:**
-1. `BuildingShape::turned` becomes `std::uint8_t facing{0}` (decision 6).
-   `halfWidth` and `halfDepth` stay in the building's own frame (along its
-   front, back from it).
-2. In `CityViewInternal.hpp`, three helpers used everywhere `turned` was read:
-   - `glm::vec3 ShapeToWorld(const BuildingShape&, glm::vec3 meters)`: plan
-     metres rotated by `facing` quarter turns, times `kS`, plus `center`;
-   - `float ShapeYawDegrees(const BuildingShape&)`: `90 * facing`;
-   - `glm::vec2 ShapeHalfExtentsXZ(const BuildingShape&)`: the half sizes on
-     the world axes (swapped for facing 1 and 3), for pick boxes and batches.
-3. Where the code wrote `turned = X`, write `facing = X ? 2 : 0`.
-**Tests:** none new. **Check:** build, ctest. Also confirm nothing moved:
-`--gtest_filter=*Dump*` outputs, if any, are unchanged. The user looks in
-the game.
+### - [ ] X5b2. Depots built later get a frontage (metro-authority)
+**Depends on:** X5b1. **Save change:** no.
+**Open:** `sim/src/MetroAuthority.cpp` lines 105-175 (the depot loop), `Land.hpp`
+(`LandOf`), `TrackLaying.hpp` (`DepotFrontageAt`).
+**Do:** in the depot loop, a plot is a candidate only when
+`DepotFrontageAt(state_.city, land, line, plot->node)` finds one, as well as
+the checks it has. `land = LandOf(state_.city)` once before the loop; `Take`
+the new depot's rect after it is placed. The new depot's `frontage` is set.
+Its `entrance` stays the plot's node.
+**Tests:** `MetroAuthority` tests pass. Add `MetroAuthority.ANewDepotHasAFrontage`
+(a town grown until it opens a line: `--town` settings, run until a depot
+stands; every depot's frontage is set).
+**Check:** build, ctest, `--town --days 400 --quiet` (depots are built, metro runs).
 
-### - [ ] X6b. The view stands buildings on their frontage (view-core)
-**Depends on:** X5a, X5b, X6a. **Save change:** no.
-**Open:** `app/CityView.cpp` (the constructor's building loop, `DrawParks`, and
-the project shapes near line 420: `rg -n "kQuadrants|LotOffset|usedSlots" app/CityView.cpp`),
-`app/CityDepots.cpp` (`rg -n "kFootprint" app/CityDepots.cpp`), `Land.hpp`.
+### - [ ] X6a1. Shapes learn four facings (view-core)
+**Depends on:** nothing. **Save change:** no. Nothing moves on screen.
+**Open:** `app/CityView.hpp` (`struct BuildingShape`), `app/CityViewInternal.hpp`, `app/CityView.cpp`
+(`rg -n "turned" app/CityView.cpp`).
 **Do:**
-1. A building with a set frontage: `center` is the middle of its `LotRect`,
-   `facing` is `FacingOf`, and the half sizes are half its lot. A building
-   without one keeps the corner rule.
-2. Parks: on each side of each edge, walk the frontage in 1 m steps. Every
-   free stretch of at least 16 m where a 16 m deep rect `Fits` the land
-   (all buildings taken) gets a park on that rect. Cap at 40 m long and
-   start the next one after it. Seed each park's stream from the edge
-   index, the side and the offset.
-3. Depots are drawn on their lot (`CityDepots.cpp` reads the shape, not
-   `kFootprint*`).
+1. `BuildingShape` gains `std::uint8_t facing{0}` (decision 6) next to
+   `turned`. Where `CityView.cpp` sets `.turned = X`, also set
+   `.facing = X ? 2 : 0`.
+2. In `CityViewInternal.hpp`, three inline helpers, each with a comment:
+   - `glm::vec3 ShapeToWorld(const CityView::BuildingShape& shape, glm::vec3 meters)`:
+     `meters` rotated by `facing` quarter turns about +y (decision 6: a
+     quarter turn maps +z to +x), times `kS`, plus `shape.center`. For facing 2
+     this equals today's `turned` code (`-x, y, -z`).
+   - `float ShapeYawDegrees(const CityView::BuildingShape& shape)`: `90.0F * facing`.
+   - `glm::vec2 ShapeHalfExtentsXZ(const CityView::BuildingShape& shape)`:
+     `{halfWidth, halfDepth}`, swapped for facing 1 and 3.
+3. The reads of `turned` in `CityView.cpp` use the helpers.
+**Tests:** none new. **Check:** build, ctest.
+
+### - [ ] X6a2. Massing, robots and statics use the facing (view-massing, view-robots)
+**Depends on:** X6a1. **Save change:** no. Nothing moves on screen.
+**Open:** `app/CityViewInternal.hpp` (the helpers), and the reads:
+`rg -n "turned|halfWidth|halfDepth" app/CityMassing.cpp app/CityRobots.cpp app/CityStatic.cpp app/CityRoutes.cpp app/CityInteriorsLights.cpp`.
+**Do:** every read of `shape.turned` there uses `ShapeToWorld` or
+`ShapeYawDegrees`. Every use of `halfWidth`/`halfDepth` as world x/z extents
+uses `ShapeHalfExtentsXZ`. Plan-space uses (along the front, back from it)
+stay.
+**Tests:** none new. **Check:** build, ctest.
+
+### - [ ] X6a3. The cutaway uses the facing; `turned` goes (view-interiors)
+**Depends on:** X6a2. **Save change:** no. Nothing moves on screen.
+**Open:** `app/CityInteriors.cpp` (`rg -n "turned|halfWidth|halfDepth|kFootprint" app/CityInteriors.cpp`),
+`app/CityViewInternal.hpp`, `app/CityView.hpp`.
+**Do:** as X6a2 for `CityInteriors.cpp`. Then remove `BuildingShape::turned`
+and the `.turned =` lines. `rg -n "shape.turned|\.turned =" app` must find nothing
+(units' `turned` stay, see "State so far").
 **Tests:** none new. **Check:** build, ctest. The user looks in the game.
 
-### - [ ] X7a. Construction picks land, not corners (construction-plots)
-**Depends on:** X6b. **Save change:** no.
-**Open:** `sim/src/Construction.cpp` (the plot choice: `rg -n "lots" sim/src/Construction.cpp`),
-`sim/src/ConstructionDemolition.cpp` (`rg -n "lots|redevelopPlot" sim/src/ConstructionDemolition.cpp`), `Land.hpp`.
+### - [ ] X6b1. Buildings stand on their frontage in the view (view-core)
+**Depends on:** X5b2, X6a3. **Save change:** no.
+**Open:** `app/CityView.cpp` (the constructor's building loop, `rg -n "usedSlots|LotOffset|kQuadrants" app/CityView.cpp`,
+and the shape made for a new project, `rg -n "centerOnGround.z" app/CityView.cpp`), `Land.hpp`.
+**Do:** for a building whose frontage is set: `center` = the middle of its
+`LotRect` (metres times `kS`, on the ground), `facing` = `FacingOf`,
+`halfWidth`/`halfDepth` = half its lot. Its neon sign and unit signs hang on
+its front: use `ShapeToWorld` with the front at `+halfDepth` in plan metres.
+A building without a frontage keeps the corner rule.
+**Tests:** none new. **Check:** build, ctest.
+
+### - [ ] X6b2. Parks on free street front (view-core)
+**Depends on:** X6b1. **Save change:** no.
+**Open:** `app/CityView.cpp` (`DrawParks`, `AddPark`'s signature), `Land.hpp`.
+**Do:** replace the per-corner parks.
+- On each side of each edge (edge index i, side +1 then -1), walk offsets in
+  1 m steps.
+- Every stretch of at least 16 m where a lot `LotRect(..., width, 16)` fits
+  `LandOf(city_)` gets a park on that rect. Stretches are capped at 40 m;
+  the next one starts after the cap.
+- Each park's stream: `kDecorationStream + 1 + (i * 2 + (side > 0 ? 0 : 1)) * 4096 + offset`.
+- Parks outside the grid's bounding box are skipped, as now.
+**Tests:** none new. **Check:** build, ctest.
+
+### - [ ] X6b3. Depots drawn on their lot (view-metro)
+**Depends on:** X6b1. **Save change:** no.
+**Open:** `app/CityDepots.cpp` lines 70-110 (`PlotCenter`, `kFootprint*`), `app/CityView.hpp` (the shapes map).
+**Do:** a depot with a frontage is drawn from its shape (`shapes_`): centre,
+facing, its lot's half sizes. `half` along the line is `lotWidth / 2`. Without
+a frontage, the old rule.
+**Tests:** none new. **Check:** build, ctest. The user looks in the game.
+
+### - [ ] X7a. Construction picks nodes by land (construction)
+**Depends on:** X6b3. **Save change:** no.
+**Open:** `sim/src/Construction.cpp` lines 50-160 (`plotsInOrder`, `startSite`'s plot loop).
 **Do:**
-1. Candidate nodes are every node in the kind's zone (`Zoning::Allows`), in
-   the order the plots were (by node id). A node is a candidate when
-   `FindFrontage(..., reach 0)` finds room for the building's lot.
-2. `City::lots` is still written where it was, but nothing in construction
-   reads it.
-**Tests:** `ConstructionPlots` tests pass (re-pick seeds by sweep if one fails;
-never weaken). **Check:** build, ctest, the quick run, `--town --days 400 --quiet`.
+- Candidates are the nodes in the kind's zone (`Zoning::Allows`), nearest the
+  middle first, then every node. The order is that of `plotsInOrder`, on
+  nodes instead of plots.
+- A node is taken when `FindFrontage(..., reach 0)` fits the lot.
+- `City::lots` is still updated (the consumed plot erased when the node has
+  one), but no longer chosen from.
+**Tests:** `ConstructionPlots` tests pass. Re-pick seeds by sweep if one fails;
+never weaken. **Check:** build, ctest, the quick run, `--town --days 400 --quiet`.
 
 ### - [ ] X7b. More streets when the land runs out (streets)
 **Depends on:** X7a. **Save change:** no.
-**Open:** `sim/src/Streets.cpp`, `Land.hpp`, `tests/StreetsTests.cpp`.
-**Do:** `plotsFor(kind)` counts the nodes of the kind's zone where a 24 x 24
-m lot fits (`FindFrontage`, `reach 0`), stopping at `freePlotsMin`. A ring is
-laid when either count is below `freePlotsMin`, as now. A new ring keeps
-clear of buildings standing outside the grid: `gap` is at least the
-deepest such lot plus 22 m plus 1 m.
-**Tests:** `StreetsTests` pass (a ring is laid when a town fills up).
-**Check:** build, ctest, `--town --days 400 --quiet` (rings are laid).
-
-### - [ ] X7c. The corners go (saves, generation, validation, project-lists)
-**Depends on:** X7b. **Save change:** yes, v80.
-**Open:** `City.hpp`, `sim/src/City.cpp` (`rg -n "lots|buildingsAt|kCorners" sim/src/City.cpp sim/src/CityBuildings.cpp sim/src/CityInternal.hpp`),
-`sim/src/Validation.cpp` (the free plots' check), `app/ProjectLists.cpp`,
-and every other hit of `rg -n "CityLot|\.lots\b|kCornersPerNode|PlotCenterMm" sim app tests`.
+**Open:** `sim/src/Streets.cpp` (`plotsFor` at lines 33-45, the ring's `gap`), `Land.hpp`, `tests/StreetsTests.cpp`.
 **Do:**
-1. Remove `CityLot`, `City::lots` and `kCornersPerNode`, and generation's
-   `buildingsAt`. A node is full for generation when `FindFrontage`
-   (`reach 0`) finds no room for the building's lot.
-2. Every building must have a frontage: validation fails one without.
-3. Remove the old corner rule in `PlotCenterMm` and in the view (X6b's
-   fallback).
-4. `CityParams::blockMinMeters` becomes 90.
-5. Save v80, oldest v80, fixture. Since X4 the fixture is made with seed 89
-   (README table): update the guide's fixture command (section on rule 3) to
-   that seed, and make the README's narrative numbers (robots, items, counts it
-   quotes) true for the new fixture: X4 left them stale.
-**Tests:** fix the tests that used lots; seeds re-picked by sweep where a
-count moved. **Check:** build, ctest, the quick run.
+- `plotsFor(kind)` counts the nodes of the kind's zone where a 24 x 24 lot
+  fits (`FindFrontage` on `LandOf(city)`, reach 0), stopping at
+  `freePlotsMin`.
+- The ring's `gap` is at least the deepest lot standing outside the grid's
+  bounding box plus 23 m.
+- The ring still pushes its corner lots (X7c1 removes that).
+**Tests:** `StreetsTests` pass. **Check:** build, ctest, `--town --days 400 --quiet` (rings are laid).
+
+### - [ ] X7c1. Demolition, redevelopment and depots stop using plots (construction-demolition, construction-redevelopment, metro-authority)
+**Depends on:** X7b. **Save change:** no.
+**Open:** `sim/src/ConstructionDemolition.cpp` (`rg -n "lots|redevelopPlot|CityLot" sim/src/ConstructionDemolition.cpp`),
+`sim/src/ConstructionRedevelopment.cpp` lines 60-150, `Construction.hpp` (`struct Redevelopment`), `World.hpp`
+(`rg -n "CityLot" sim/include/mechapunk/sim/World.hpp`), `sim/src/MetroAuthority.cpp` lines 105-175.
+**Do:**
+1. Demolition no longer inserts a plot. `redevelopPlot` becomes the erased
+   building's entrance node and frontage (`Redevelopment` holds `NodeId node`
+   and `Frontage oldFrontage`, no `CityLot`).
+2. Redevelopment stands the new building on `oldFrontage` or `FindFrontage`
+   near `node` as now, and erases no plot.
+3. MetroAuthority: candidate nodes are the nodes on the line's street
+   (`OnLineStreet`) where `DepotTrackFits` and `DepotFrontageAt` succeed,
+   nearest the first station. It erases no plot.
+**Tests:** the redevelopment and depot tests pass (update ones that read `lots`).
+**Check:** build, ctest, `--town --days 400 --quiet`.
+
+### - [ ] X7c2. Generation and construction without corner counts; entrances follow the frontage (generation, city-buildings, construction)
+**Depends on:** X7c1. **Save change:** no.
+**Open:** `sim/src/CityBuildings.cpp` (`StandOnStreet` and its callers), `sim/src/CityInternal.hpp`, `sim/src/CityPlacement.cpp`,
+`sim/src/City.cpp` (`rg -n "buildingsAt|lots|kCorners" sim/src/City.cpp sim/src/CityPlacement.cpp`), `sim/src/Construction.cpp`
+(`rg -n "entrance|lots" sim/src/Construction.cpp`).
+**Do:**
+1. Remove `buildingsAt` and the corner cap: a node is full for generation
+   when `FindFrontage(..., reach 0)` finds no room for the lot. Generation
+   writes no `City::lots` (leave the field empty).
+2. Every new building's `entrance` is `EntranceOf` its frontage: generation
+   (as now), construction sites, redevelopment and later depots. Update the
+   tests that pin `entrance == plot.node` to expect `EntranceOf`.
+3. Construction no longer erases plots.
+**Tests:** seeds re-picked by sweep where counts moved. **Check:** build, ctest, the quick run, `--town --days 400 --quiet`.
+
+### - [ ] X7c3. The corner type goes (city-streets, validation, streets, project-lists, view-core)
+**Depends on:** X7c2. **Save change:** the field goes, so the save changes, but the bump is X7c4: commit both on the same day, X7c4 right after.
+**Open:** every hit of `rg -n "CityLot|\.lots\b|kCornersPerNode" sim app tests`, `sim/src/Validation.cpp` lines 140-205, `app/ProjectLists.hpp`/`.cpp` (`corner`).
+**Do:**
+- Remove `CityLot`, `City::lots`, `kCornersPerNode` and the free-plot check
+  in validation. Validation fails a building without a frontage.
+- `ProjectLot` drops `corner`.
+- The view's corner fallbacks (X6b1, X6b3) and `PlotCenterMm`'s corner rule
+  go.
+- Tests that read `lots` count free land instead (`FindFrontage`) or are
+  removed when they only checked plot bookkeeping.
+
+The old fixture no longer loads after this; mark the fixture test skipped
+until X7c4 replaces it.
+**Tests:** ctest passes, apart from the fixture test skipped until X7c4.
+**Check:** build, ctest.
+
+### - [ ] X7c4. Save v80 and blocks from 90 m (saves, generation)
+**Depends on:** X7c3. **Save change:** yes, v80.
+**Open:** `Save.hpp`, `tests/SaveFixtureTests.cpp`, `tests/fixtures/saves/README.md`, `docs/IMPLEMENTATION_GUIDE.md`
+(`rg -n "fixtures/saves" docs/IMPLEMENTATION_GUIDE.md`), `City.hpp` (`CityParams`).
+**Do:**
+1. Save v80, oldest v80, game 0.80.0. New fixture with the README's seed (89).
+   Unskip the fixture test.
+2. Update the guide's fixture command to seed 89. Make the README's narrative
+   numbers true for the new fixture (X4 left them stale).
+3. `blockMinMeters` becomes 90.
+**Tests:** ctest passes; seeds re-picked by sweep where the smaller blocks moved
+counts. **Check:** build, ctest, the quick run.
 
 ### - [ ] X8. A city sized for its frontage (generation)
-**Depends on:** X7c. **Save change:** no.
+**Depends on:** X7c4. **Save change:** no.
 **Open:** `sim/src/City.cpp` (`GridSizeFor`).
 **Do:** `kBuildingsPerNode` (3.0, from the corner rule) becomes
 `0.5 * 4.0 * (mean block - 22) / 40.0`, where the mean block is the mean of
