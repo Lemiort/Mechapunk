@@ -2,8 +2,11 @@
 
 #include <glad/gl.h>
 
+#include <spdlog/spdlog.h>
+
 #include <algorithm>
 #include <array>
+#include <exception>
 #include <vector>
 #include <cstdint>
 #include <filesystem>
@@ -214,6 +217,15 @@ GameRenderer::GameRenderer(int width, int height) {
     assets_.highlight = surface("textures/mp_highlight.png");
     assets_.palette =
         std::make_unique<MaterialPalette>(meshShader_, flatNormal, matte);
+    try {
+        assets_.windows = std::make_unique<InteriorWindowLook>(
+            meshShader_,
+            LoadShader({{"shaders/InteriorWindow.vsh", ShaderType::Vertex},
+                        {"shaders/InteriorWindow.fsh", ShaderType::Fragment}}),
+            LoadTexture("textures/interiors.png"), flatNormal, matte);
+    } catch (const std::exception& error) {
+        spdlog::warn("interior windows off: {}", error.what());
+    }
     assets_.cube = std::make_unique<Mesh>(gsl_lite::not_null{assets_.ground},
                                           "models/cube.obj");
     assets_.plane = std::make_unique<Mesh>(gsl_lite::not_null{assets_.ground},

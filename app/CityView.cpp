@@ -208,6 +208,10 @@ CityView::CityView(const sim::City& city, std::uint64_t seed,
     maximum_ = maximum;
     center_ = (minimum + maximum) * 0.5F;
     extent_ = std::max(maximum.x - minimum.x, maximum.z - minimum.z);
+    // The rooms behind the window panes are sized in the city's meters.
+    if (assets_.windows != nullptr) {
+        assets_.windows->SetUnitsPerMeter(kS);
+    }
 
     DrawGround();
 

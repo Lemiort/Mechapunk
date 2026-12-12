@@ -186,6 +186,9 @@ void CityView::UpdateLights(Scene& scene, double minuteOfDay,
     // so the open building's own signs are off while it is inspected.
     const float neon = 1.0F - (0.75F * daylight);
     assets_.palette->SetGlow(neon);
+    if (assets_.windows != nullptr) {
+        assets_.windows->SetGlow(neon);
+    }
     const auto points = scene.GetPointLights();
     std::vector<vec3> neonPositions;
     neonPositions.reserve(neons_.size());

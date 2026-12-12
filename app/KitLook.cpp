@@ -102,7 +102,9 @@ std::vector<KitDraw> LookOf(std::span<const KitPiece> pieces, std::uint64_t seed
                              .transform = {.position = vec3{(piece.minimum.x + piece.maximum.x) * 0.5F, piece.minimum.y,
                                                             (piece.minimum.z + piece.maximum.z) * 0.5F},
                                            .rotationDegrees = vec3(0.0F),
-                                           .scale = piece.maximum - piece.minimum}});
+                                           .scale = piece.maximum - piece.minimum},
+                             .pane = piece.kind == PieceKind::Glass || piece.kind == PieceKind::Panorama,
+                             .floor = piece.floor});
             continue;
         }
         const Transform fitted = FitOrnament(*mesh, piece);

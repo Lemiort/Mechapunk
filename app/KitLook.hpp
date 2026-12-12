@@ -55,6 +55,10 @@ struct KitDraw {
     glm::vec3 color{0.0F};
     glm::vec3 glow{0.0F};
     Transform transform;  // Meters on the lot; the cube's base sits on y.
+    // A window pane (Glass or Panorama) and the floor it is on: the city
+    // draws a room behind it (InteriorWindows.hpp).
+    bool pane{false};
+    std::uint32_t floor{};
 };
 
 // The mesh fitted into the piece's box, its front turned out of the wall.

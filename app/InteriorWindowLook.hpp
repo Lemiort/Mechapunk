@@ -1,0 +1,40 @@
+#pragma once
+
+// The materials of interior-mapped window panes (InteriorWindows.hpp): one per
+// room type, lit or dark, each drawn by the deferred geometry pass with
+// shaders/InteriorWindow.vsh and .fsh (NEE's Material::SetGeometryPassShader)
+// and reading the room atlas, textures/interiors.png. Must be created and
+// destroyed while the OpenGL context is current.
+
+#include <array>
+#include <memory>
+
+#include "InteriorWindows.hpp"
+#include "Material.hpp"
+#include "Shader.hpp"
+#include "Texture.hpp"
+
+namespace mechapunk {
+
+class InteriorWindowLook {
+public:
+    // `surface` is the shader the materials name for the forward pipeline
+    // (the palette's), `window` the interior-mapping geometry shader.
+    InteriorWindowLook(std::shared_ptr<Shader> surface, std::shared_ptr<Shader> window,
+                       std::shared_ptr<Texture2D> atlas, std::shared_ptr<Texture2D> flatNormal,
+                       std::shared_ptr<Texture2D> specular);
+    // A pane looking into a room of `room`, its light on or off.
+    [[nodiscard]] std::shared_ptr<const Material> Get(WindowRoom room, bool lit) const;
+    // How many world units make a meter: the rooms' sizes follow it.
+    void SetUnitsPerMeter(float unitsPerMeter);
+    // How strongly lit rooms shine, as MaterialPalette::SetGlow.
+    void SetGlow(float glow);
+
+private:
+    std::shared_ptr<Shader> window_;
+    std::shared_ptr<Texture2D> atlas_;  // Materials borrow its handle.
+    // Dark, then lit, per room type.
+    std::array<std::array<std::shared_ptr<Material>, 2>, kWindowRooms> materials_;
+};
+
+}  // namespace mechapunk

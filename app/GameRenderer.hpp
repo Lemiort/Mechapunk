@@ -11,6 +11,7 @@
 #include "DeferredPipeline.hpp"
 #include "ForwardPipeline.hpp"
 #include "GBuffer.hpp"
+#include "InteriorWindowLook.hpp"
 #include "Material.hpp"
 #include "Mesh.hpp"
 #include "Rain.hpp"
@@ -68,6 +69,9 @@ struct RenderAssets {
     std::shared_ptr<Material> highlight;
     // Colors of walls, furniture and robots.
     std::unique_ptr<MaterialPalette> palette;
+    // Window panes with a room behind them; null when the shader or the room
+    // atlas did not load, and panes are drawn as plain glass.
+    std::unique_ptr<InteriorWindowLook> windows;
 };
 
 // Owns NEE's deferred pipeline and the game's render assets. Must be created

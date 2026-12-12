@@ -31,6 +31,7 @@ add_library(mechapunk_layout STATIC
     app/PlanWays.cpp
     app/PlanDetours.cpp
     app/KitLook.cpp
+    app/InteriorWindows.cpp
     app/BuildingFeatures.cpp
     app/BuildingOrnaments.cpp
     app/BuildingWindows.cpp
@@ -68,6 +69,7 @@ add_executable(mechapunk
     app/CityNavigation.cpp
     app/LabLines.cpp
     app/GameRenderer.cpp
+    app/InteriorWindowLook.cpp
     app/Inspector.cpp
     app/InspectorGang.cpp
     app/InspectorLine.cpp
@@ -97,6 +99,7 @@ add_executable(mechapunk-buildings
     app/LabLines.cpp
     app/LabPanels.cpp
     app/GameRenderer.cpp
+    app/InteriorWindowLook.cpp
     app/Rain.cpp
     app/UiTheme.cpp)
 target_link_libraries(mechapunk-buildings PRIVATE mechapunk_layout nee::nee mechapunk::sim)

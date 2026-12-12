@@ -1,7 +1,8 @@
 // The outside of a finished building, from the building kit (task S, step
 // S2): BuildingPlan gives the building's params, KitLook the look of each
-// piece; this turns them to face the street and makes statics of them. And
-// the scaffold of a building going up.
+// piece; this turns them to face the street and makes statics of them, its
+// window panes looking into rooms (InteriorWindows.hpp). And the scaffold of a
+// building going up.
 
 #include <exception>
 #include <filesystem>
@@ -10,6 +11,7 @@
 #include <spdlog/spdlog.h>
 
 #include "CityViewInternal.hpp"
+#include "InteriorWindows.hpp"
 #include "KitLook.hpp"
 #include "mechapunk/sim/architect/BuildingPlan.hpp"
 
@@ -70,8 +72,11 @@ std::vector<CityView::StaticItem> CityView::KitItems(const sim::Building& buildi
                          .transform = {.position = Place(shape, at.x, at.y, at.z),
                                        .rotationDegrees = draw.transform.rotationDegrees + vec3{0.0F, turn, 0.0F},
                                        .scale = draw.transform.scale * kS},
-                         .material = draw.glow == vec3(0.0F) ? assets_.palette->Get(draw.color)
-                                                             : assets_.palette->GetGlowing(draw.color, draw.glow)});
+                         .material = draw.pane && assets_.windows != nullptr
+                                         ? assets_.windows->Get(WindowRoomOf(building, draw.floor),
+                                                                draw.glow != vec3(0.0F))
+                                     : draw.glow == vec3(0.0F) ? assets_.palette->Get(draw.color)
+                                                               : assets_.palette->GetGlowing(draw.color, draw.glow)});
     }
     return items;
 }
