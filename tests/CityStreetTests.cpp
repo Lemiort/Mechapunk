@@ -6,6 +6,8 @@
 
 #include <gtest/gtest.h>
 
+#include <algorithm>
+#include <cmath>
 #include <cstdint>
 #include <unordered_map>
 #include <vector>
@@ -115,13 +117,11 @@ TEST(City, LotsAreTheFreeCornersOfTheGrid) {
     }
 }
 
-// The grid spacing is the block size (task S8a): the default city's
-// intersections sit one block apart - 140 m, wide enough for the venue
-// styles' biggest lots to flank a block edge without overlapping - and
-// every street edge is one block long.
-TEST(City, GridSpacingIsTheBlockMeters) {
+// Blocks differ in size (task X, decision 2): every column gap and every
+// row gap is drawn from [blockMinMeters, blockMaxMeters], and every street
+// edge is as long as the distance between its two nodes.
+TEST(City, BlockGapsAreInRangeAndEdgesMatchNodeDistance) {
     const sim::CityParams params;
-    EXPECT_EQ(params.blockMeters, 140U);
     sim::Pcg32 random = sim::Pcg32::FromSeed(5);
     sim::EntityIdAllocator ids;
     const sim::City city = sim::GenerateCity(params, random, ids);
@@ -132,18 +132,64 @@ TEST(City, GridSpacingIsTheBlockMeters) {
         ++size;
     }
     ASSERT_EQ(static_cast<std::size_t>(size) * size, city.nodes.size());
+    // The columns and rows: the distinct node coordinates, sorted.
+    std::vector<std::int32_t> columns;
+    std::vector<std::int32_t> rows;
     for (const sim::CityNode& node : city.nodes) {
-        const std::uint32_t column = node.id.value % size;
-        const std::uint32_t row = node.id.value / size;
-        EXPECT_EQ(node.x, static_cast<std::int32_t>(column * params.blockMeters))
-            << "node " << node.id.value;
-        EXPECT_EQ(node.z, static_cast<std::int32_t>(row * params.blockMeters))
-            << "node " << node.id.value;
+        columns.push_back(node.x);
+        rows.push_back(node.z);
     }
+    std::ranges::sort(columns);
+    columns.erase(std::unique(columns.begin(), columns.end()), columns.end());
+    std::ranges::sort(rows);
+    rows.erase(std::unique(rows.begin(), rows.end()), rows.end());
+    ASSERT_EQ(columns.size(), static_cast<std::size_t>(size));
+    ASSERT_EQ(rows.size(), static_cast<std::size_t>(size));
+    const auto expectGapsInRange = [&](const std::vector<std::int32_t>& line) {
+        for (std::size_t index = 1; index < line.size(); ++index) {
+            const std::int32_t gap = line[index] - line[index - 1];
+            EXPECT_GE(gap, static_cast<std::int32_t>(params.blockMinMeters))
+                << "between " << (index - 1) << " and " << index;
+            EXPECT_LE(gap, static_cast<std::int32_t>(params.blockMaxMeters))
+                << "between " << (index - 1) << " and " << index;
+        }
+    };
+    expectGapsInRange(columns);
+    expectGapsInRange(rows);
     for (const sim::CityEdge& edge : city.edges) {
-        EXPECT_EQ(edge.lengthMeters, params.blockMeters)
+        const sim::CityNode& from = city.nodes[edge.from.value];
+        const sim::CityNode& to = city.nodes[edge.to.value];
+        const auto distance = std::hypot(static_cast<double>(from.x) - to.x,
+                                         static_cast<double>(from.z) - to.z);
+        EXPECT_EQ(edge.lengthMeters,
+                  static_cast<std::uint32_t>(std::lround(distance)))
             << edge.from.value << " - " << edge.to.value;
     }
+}
+
+// Blocks differ in size (task X): a seed 1, 2000 robot city draws at least
+// two different column gaps, and every gap is in the range.
+TEST(CityStreets, BlocksDifferInSize) {
+    const sim::City city = Generate(1, 2000);
+    const sim::CityParams params;
+    std::vector<std::int32_t> columns;
+    for (const sim::CityNode& node : city.nodes) {
+        columns.push_back(node.x);
+    }
+    std::ranges::sort(columns);
+    columns.erase(std::unique(columns.begin(), columns.end()), columns.end());
+    ASSERT_GE(columns.size(), 3U);  // at least two gaps to differ
+    std::vector<std::int32_t> gaps;
+    for (std::size_t index = 1; index < columns.size(); ++index) {
+        gaps.push_back(columns[index] - columns[index - 1]);
+        EXPECT_GE(gaps.back(), static_cast<std::int32_t>(params.blockMinMeters));
+        EXPECT_LE(gaps.back(), static_cast<std::int32_t>(params.blockMaxMeters));
+    }
+    std::vector<std::int32_t> distinct = gaps;
+    std::ranges::sort(distinct);
+    distinct.erase(std::unique(distinct.begin(), distinct.end()),
+                   distinct.end());
+    EXPECT_GE(distinct.size(), 2U);
 }
 
 TEST(RoutePlanner, PathLengthMatchesDistance) {

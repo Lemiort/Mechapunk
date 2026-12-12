@@ -129,6 +129,13 @@ std::uint32_t Lerp(std::uint32_t edge, std::uint32_t central, double centrality)
 
 namespace {
 
+// The distance in metres between two grid nodes.
+std::uint32_t NodeDistanceMeters(const CityNode& a, const CityNode& b) {
+    const double dx = static_cast<double>(a.x) - static_cast<double>(b.x);
+    const double dz = static_cast<double>(a.z) - static_cast<double>(b.z);
+    return static_cast<std::uint32_t>(std::lround(std::sqrt(dx * dx + dz * dz)));
+}
+
 // The smallest grid of at least kMinGridSize on which the buildings for
 // `residents` take about kBuildingsPerNode of every intersection's corners.
 std::uint32_t GridSizeFor(std::uint32_t residents, const CitySettings& cfg) {
@@ -186,19 +193,36 @@ City GenerateCity(const CityParams& requested, Pcg32& random,
     if (params.gridSize == 0) {
         params.gridSize = GridSizeFor(params.residents, params.city);
     }
-    if (params.gridSize < 2 || params.blockMeters == 0) {
+    if (params.gridSize < 2 || params.blockMinMeters == 0 ||
+        params.blockMaxMeters < params.blockMinMeters) {
         throw std::invalid_argument(
             "A city needs at least a 2x2 grid and non-zero block length");
     }
     const std::uint32_t size = params.gridSize;
     City city;
 
+    // Blocks differ in size (task X, decision 2): every column gap and then
+    // every row gap is drawn from the range before any other draw, and a
+    // node stands at the sum of the gaps before it.
+    std::vector<std::int32_t> columnX{0};
+    std::vector<std::int32_t> rowZ{0};
+    columnX.reserve(size);
+    rowZ.reserve(size);
+    for (std::uint32_t gap = 1; gap < size; ++gap) {
+        columnX.push_back(columnX.back() + static_cast<std::int32_t>(
+            random.UniformInt(params.blockMinMeters, params.blockMaxMeters)));
+    }
+    for (std::uint32_t gap = 1; gap < size; ++gap) {
+        rowZ.push_back(rowZ.back() + static_cast<std::int32_t>(
+            random.UniformInt(params.blockMinMeters, params.blockMaxMeters)));
+    }
+
     for (std::uint32_t row = 0; row < size; ++row) {
         for (std::uint32_t column = 0; column < size; ++column) {
             city.nodes.push_back(
                 {.id = NodeId{(row * size) + column},
-                 .x = static_cast<std::int32_t>(column * params.blockMeters),
-                 .z = static_cast<std::int32_t>(row * params.blockMeters)});
+                 .x = columnX[column],
+                 .z = rowZ[row]});
         }
     }
 
@@ -222,12 +246,14 @@ City GenerateCity(const CityParams& requested, Pcg32& random,
             if (column + 1 < size) {
                 candidates.push_back({.from = NodeId{node},
                                       .to = NodeId{node + 1},
-                                      .lengthMeters = params.blockMeters});
+                                      .lengthMeters = NodeDistanceMeters(
+                                          city.nodes[node], city.nodes[node + 1])});
             }
             if (row + 1 < size) {
                 candidates.push_back({.from = NodeId{node},
                                       .to = NodeId{node + size},
-                                      .lengthMeters = params.blockMeters});
+                                      .lengthMeters = NodeDistanceMeters(
+                                          city.nodes[node], city.nodes[node + size])});
             }
         }
     }

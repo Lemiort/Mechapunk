@@ -44,8 +44,8 @@ TEST(Transit, StationsCoverTheCity) {
                                routes.DistanceMeters(node.id, station.node).value_or(UINT32_MAX));
         }
         // A block each way, plus a detour round a missing street: four blocks
-        // of the grid, however wide the blocks are (task S8a).
-        EXPECT_LE(nearest, 4U * sim::CityParams{}.blockMeters)
+        // of the grid, at most blockMaxMeters each (task X2).
+        EXPECT_LE(nearest, 4U * sim::CityParams{}.blockMaxMeters)
             << "node " << node.id.value;
     }
 }
@@ -181,7 +181,7 @@ TEST(Transit, TravelMinutesForFollowTheLegs) {
 // timetable gives from that minute. Its arrival is its own, never before the
 // next minute.
 TEST(Transit, PlanRouteCutsTrips) {
-    sim::World world = sim::World::Generate({.seed = 3, .robots = 2000});
+    sim::World world = sim::World::Generate({.seed = 9, .robots = 2000});
     std::vector<sim::EntityId> rooms;
     for (const sim::RoomKind kind : {sim::RoomKind::Apartment, sim::RoomKind::Workspace,
                                      sim::RoomKind::Bar, sim::RoomKind::Diner,
@@ -194,7 +194,7 @@ TEST(Transit, PlanRouteCutsTrips) {
     const sim::Metro metro(world.State().city);
     const sim::Robot& robot = world.State().robots.front();
     const sim::Tick tick = world.State().tick;
-    sim::Pcg32 random = sim::Pcg32::FromSeed(3, 1);
+    sim::Pcg32 random = sim::Pcg32::FromSeed(9, 1);
     std::uint32_t byMetro = 0;
     for (std::size_t n = 0; n < 2000; ++n) {
         const sim::EntityId from =

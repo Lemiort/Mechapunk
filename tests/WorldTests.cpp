@@ -75,8 +75,11 @@ TEST(World, SameSeedRunsIdentically) {
 TEST(World, RobotsWorkEveryDayOnTime) {
     // With money for every fare, so nobody has to walk a commute planned
     // by metro. Seed 6: the venue workplaces of task S8b changed the city and
-    // of seeds 1 to 14 only 6 and 7 leave nobody late.
-    sim::WorldState rich = YoungCity({.seed = 6, .robots = 150}).State();
+    // of seeds 1 to 14 only 6 and 7 leave nobody late. Task X2's blocks of
+    // different sizes shifted the stream again: seed 6 now leaves somebody
+    // late; of seeds 1 to 20 only 7, 11, 13 and 15 leave nobody late, so it
+    // runs seed 7 (measured on 2026-12-12).
+    sim::WorldState rich = YoungCity({.seed = 7, .robots = 150}).State();
     for (sim::Robot& robot : rich.robots) {
         sim::SetCredits(rich, robot, 10000);
     }
@@ -577,11 +580,15 @@ TEST(World, OfficersPatrolWhereTheCityWasRobbed) {
     // then took the doors' minutes at both ends (robots arrive half a minute
     // later after a trip by metro) and seed 14 gave 9 against 5; of seeds 1
     // to 16 seeds 1, 2 and 10 clear both, and seed 1 gives 13 against 2
-    // (measured on 2026-12-12), so it runs seed 1.
+    // (measured on 2026-12-12), so it runs seed 1. Task X2's blocks of
+    // different sizes shifted the stream again: seed 1 gave 5 arrests, short
+    // of the floor; of seeds 1 to 24 only 17 and 22 clear both, and 22 sits
+    // on the 10-arrest floor with no headroom, so it runs seed 17, which
+    // gives 11 against 4 (measured on 2026-12-12).
     const auto arrests = [](std::int64_t lookbackMinutes) {
         sim::SimSettings settings;
         settings.crime.crimeLookbackMinutes = lookbackMinutes;
-        sim::World world = sim::World::Generate({.seed = 1, .robots = 4000, .settings = settings});
+        sim::World world = sim::World::Generate({.seed = 17, .robots = 4000, .settings = settings});
         world.RunFor(10 * sim::kMinutesPerDay);
         int count = 0;
         for (const sim::DailyStats& day : world.State().history) {

@@ -274,12 +274,14 @@ struct CityParams {
     // Intersections per side of the square street grid; 0 sizes the grid to
     // the population, so buildings fill about half of the street corners.
     std::uint32_t gridSize{0};
-    // One block, node to node. 140 m leaves room for the widest venue
-    // lots: two lots flanking a block edge sit 6.6 m from their nodes and
-    // overlap when their widths add past blockMeters - 13.2, and mall +
-    // mall needs 133.2 m (task S8a). Not saved state: only newly generated
-    // cities rescale.
-    std::uint32_t blockMeters{140};
+    // Blocks differ in size (task X, decision 2): every column gap and
+    // every row gap is drawn from this range, so a block runs from one node
+    // to the next in 150 to 230 m. While corner lots remain (until X7c) the
+    // minimum leaves room for the widest venue lots: two 60 m malls on the
+    // corners of one edge need 142 m (decision 9); from X7c the minimum is
+    // 90. Not saved state: only newly generated cities rescale.
+    std::uint32_t blockMinMeters{150};
+    std::uint32_t blockMaxMeters{230};
     // Apartments and workspaces are added until both hold this many.
     std::uint32_t residents{100};
     // How the city is laid out: floors, jobs, rents, stores and stations.

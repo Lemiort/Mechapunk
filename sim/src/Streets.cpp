@@ -4,6 +4,7 @@
 // and its corners become free plots.
 
 #include <algorithm>
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <map>
@@ -15,6 +16,17 @@
 #include "mechapunk/sim/World.hpp"
 
 namespace mechapunk::sim {
+
+namespace {
+
+// The distance in metres between two nodes of the grown grid.
+std::uint32_t NodeDistanceMeters(const CityNode& a, const CityNode& b) {
+    const double dx = static_cast<double>(a.x) - static_cast<double>(b.x);
+    const double dz = static_cast<double>(a.z) - static_cast<double>(b.z);
+    return static_cast<std::uint32_t>(std::lround(std::sqrt(dx * dx + dz * dz)));
+}
+
+}  // namespace
 
 void World::ReviewStreets() {
     City& city = state_.city;
@@ -32,30 +44,35 @@ void World::ReviewStreets() {
         std::min(plotsFor(BuildingKind::Habitat), plotsFor(BuildingKind::Workplace)) >= freePlotsMin) {
         return;
     }
-    // The grid: its bounds and its block length, read off the saved nodes and
-    // edges, so a city of any size is grown the same way.
-    std::int32_t minX = city.nodes.front().x;
-    std::int32_t maxX = minX;
-    std::int32_t minZ = city.nodes.front().z;
-    std::int32_t maxZ = minZ;
+    // The grid: its columns and rows are the distinct node x and z values,
+    // so a city whose blocks differ in size grows the same way (task X).
+    std::vector<std::int32_t> columns;
+    std::vector<std::int32_t> rows;
+    columns.reserve(city.nodes.size());
+    rows.reserve(city.nodes.size());
     for (const CityNode& node : city.nodes) {
-        minX = std::min(minX, node.x);
-        maxX = std::max(maxX, node.x);
-        minZ = std::min(minZ, node.z);
-        maxZ = std::max(maxZ, node.z);
+        columns.push_back(node.x);
+        rows.push_back(node.z);
     }
-    std::uint32_t block = city.edges.front().lengthMeters;
-    for (const CityEdge& edge : city.edges) {
-        block = std::min(block, edge.lengthMeters);
-    }
-    if (block == 0) {
+    std::sort(columns.begin(), columns.end());
+    columns.erase(std::unique(columns.begin(), columns.end()), columns.end());
+    std::sort(rows.begin(), rows.end());
+    rows.erase(std::unique(rows.begin(), rows.end()), rows.end());
+    if (static_cast<std::int64_t>(columns.size()) >=
+        state_.settings.city.maxGridSize) {
         return;
     }
-    const auto step = static_cast<std::int32_t>(block);
-    const std::int32_t side = ((maxX - minX) / step) + 1;
-    if (side >= state_.settings.city.maxGridSize) {
-        return;
-    }
+
+    // The ring stands one gap beyond the grid on every side; the gap is
+    // drawn once per ring from the default range (task X, decision 2). Its
+    // nodes take the grid's own column x and row z values, plus the four
+    // ring corners.
+    const std::int32_t gap = static_cast<std::int32_t>(state_.random.UniformInt(
+        CityParams{}.blockMinMeters, CityParams{}.blockMaxMeters));
+    const std::int32_t low = columns.front() - gap;
+    const std::int32_t high = columns.back() + gap;
+    const std::int32_t lowZ = rows.front() - gap;
+    const std::int32_t highZ = rows.back() + gap;
 
     std::map<std::pair<std::int32_t, std::int32_t>, NodeId> at;
     for (const CityNode& node : city.nodes) {
@@ -65,10 +82,6 @@ void World::ReviewStreets() {
     // is appended, joined to the one before it, and, off the corners, to the
     // grid node it stands beside.
     std::vector<NodeId> ring;
-    const std::int32_t low = minX - step;
-    const std::int32_t high = maxX + step;
-    const std::int32_t lowZ = minZ - step;
-    const std::int32_t highZ = maxZ + step;
     const auto addNode = [&](std::int32_t x, std::int32_t z) {
         const NodeId id{static_cast<std::uint32_t>(city.nodes.size())};
         city.nodes.push_back({.id = id, .x = x, .z = z});
@@ -80,19 +93,26 @@ void World::ReviewStreets() {
         return id;
     };
     const auto join = [&](NodeId from, NodeId to) {
-        city.edges.push_back({.from = from, .to = to, .lengthMeters = block});
+        city.edges.push_back({.from = from,
+                              .to = to,
+                              .lengthMeters = NodeDistanceMeters(
+                                  city.nodes[from.value], city.nodes[to.value])});
     };
-    for (std::int32_t x = low; x <= high; x += step) {
+    addNode(low, lowZ);
+    for (const std::int32_t x : columns) {
         addNode(x, lowZ);
     }
-    for (std::int32_t z = lowZ + step; z <= highZ; z += step) {
+    addNode(high, lowZ);
+    for (const std::int32_t z : rows) {
         addNode(high, z);
     }
-    for (std::int32_t x = high - step; x >= low; x -= step) {
-        addNode(x, highZ);
+    addNode(high, highZ);
+    for (auto column = columns.rbegin(); column != columns.rend(); ++column) {
+        addNode(*column, highZ);
     }
-    for (std::int32_t z = highZ - step; z > lowZ; z -= step) {
-        addNode(low, z);
+    addNode(low, highZ);
+    for (auto row = rows.rbegin(); row != rows.rend(); ++row) {
+        addNode(low, *row);
     }
     for (std::size_t index = 0; index != ring.size(); ++index) {
         join(ring[index], ring[(index + 1) % ring.size()]);
@@ -105,8 +125,12 @@ void World::ReviewStreets() {
         if (northOrSouth && westOrEast) {
             continue;  // A corner of the ring touches no grid node.
         }
-        const std::int32_t inX = westOrEast ? (node.x == low ? minX : maxX) : node.x;
-        const std::int32_t inZ = northOrSouth ? (node.z == lowZ ? minZ : maxZ) : node.z;
+        const std::int32_t inX =
+            westOrEast ? (node.x == low ? columns.front() : columns.back())
+                       : node.x;
+        const std::int32_t inZ =
+            northOrSouth ? (node.z == lowZ ? rows.front() : rows.back())
+                         : node.z;
         join(id, at.at({inX, inZ}));
     }
     routes_ = RoutePlanner(city);

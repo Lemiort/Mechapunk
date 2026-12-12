@@ -113,7 +113,7 @@ the metro runs (metro trips are not 0) and money adds up.
    street line: `kStreetWidth * 0.5F - (1.0F * kS)`.
 **Tests:** none new. **Check:** build, ctest. The user looks in the game.
 
-### - [ ] X2. Blocks of different sizes (generation, streets)
+### - [x] X2. Blocks of different sizes (generation, streets)
 **Depends on:** X1a. **Save change:** no (`CityParams` is not saved).
 **Open:** `sim/include/mechapunk/sim/City.hpp` (`struct CityParams`), `sim/src/City.cpp`
 lines 205-275 (`GenerateCity`'s nodes and edges), `sim/src/Streets.cpp`,

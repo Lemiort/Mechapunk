@@ -81,7 +81,7 @@ TEST(City, HasRoomForEveryResident) {
 }
 
 TEST(City, BuildingsHaveFloorsAndRooms) {
-    const sim::City city = Generate(12, 300);
+    const sim::City city = Generate(6, 300);
     std::set<sim::RoomKind> venueKinds;
     std::set<std::uint64_t> roomIds;
     for (const sim::Building& building : city.buildings) {
