@@ -29,6 +29,7 @@
 #include <utility>
 
 #include "CityView.hpp"
+#include "LabLines.hpp"
 #include "GameRenderer.hpp"
 #include "ImGuiOverlay.hpp"
 #include "Inspector.hpp"
@@ -536,6 +537,14 @@ private:
             dayMinute,
             overcast));
         renderer_.Render(scene_, queue_, camera_.MakeCamera(width_, height_));
+        // The navigation debug lines, seen through everything.
+        if (city_.showNavigation && !city_.NavigationLines().empty()) {
+            if (!lines_) {
+                lines_ = std::make_unique<LabLines>();
+            }
+            lines_->Draw(camera_.MakeCamera(width_, height_).GetViewProjectionMatrix(), {},
+                         city_.NavigationLines());
+        }
         overlay_->Render();
     }
 
@@ -595,6 +604,9 @@ private:
             if (ImGui::Button("Statistics")) {
                 statistics_.open = !statistics_.open;
             }
+            ImGui::Checkbox("Navigation", &city_.showNavigation);
+            ImGui::SetItemTooltip("Streets (blue), robots' walks (green, the selected one white), "
+                                  "the open floor's ways (yellow) and spots (magenta), stairs (cyan)");
             if (glfwGetTime() < messageUntil_) {
                 ImGui::TextDisabled("%s", message_.c_str());
             }
@@ -722,6 +734,7 @@ private:
     RenderQueue queue_;
     SimulationHost host_;
     CityView city_;
+    std::unique_ptr<LabLines> lines_;  // The navigation lines' drawing.
     OrbitCamera camera_;
     std::unique_ptr<RainEffect> rain_;
     double lastFrameAt_{0.0};

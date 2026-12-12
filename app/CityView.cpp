@@ -552,6 +552,10 @@ void CityView::Submit(RenderQueue& queue, const WorldFrame& frame,
         // No building open: the cutaway's re-plan and its batches go with it.
         interior_.reset();
     }
+    navLines_.clear();
+    if (showNavigation) {
+        AddNavigation(selection.building, openFloor);
+    }
     for (const StaticBatch& part : staticBatches_) {
         if (part.building == 0 || part.building != selection.building.value) {
             queue.SubmitOpaqueBatch(part.batch);
@@ -600,6 +604,9 @@ void CityView::Submit(RenderQueue& queue, const WorldFrame& frame,
         if (!placed || (indoors && (placed->building != selection.building ||
                                     placed->floor != openFloor))) {
             continue;
+        }
+        if (showNavigation) {
+            AddNavigationWalk(walk_, robot.id == selection.robot ? vec3(1.0F) : vec3{0.2F, 1.0F, 0.4F});
         }
         const vec3 position = placed->position;
         const vec3 direction = placed->direction;

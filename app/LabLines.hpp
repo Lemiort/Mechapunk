@@ -14,17 +14,9 @@
 #include <glm/ext/matrix_float4x4.hpp>
 #include <glm/ext/vector_float3.hpp>
 
+#include "LabVertex.hpp"
+
 namespace mechapunk {
-
-struct LabBox {
-    glm::vec3 minimum{0.0F};
-    glm::vec3 maximum{0.0F};
-};
-
-struct LabVertex {
-    glm::vec3 position{0.0F};
-    glm::vec3 color{1.0F};
-};
 
 // The 12 edges of a box as 24 line vertices.
 void AddBoxEdges(const LabBox& box, glm::vec3 color, std::vector<LabVertex>& lines);

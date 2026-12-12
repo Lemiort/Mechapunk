@@ -31,6 +31,7 @@
 #include "Scene.hpp"
 #include "SimulationHost.hpp"
 #include "InfraLook.hpp"
+#include "LabVertex.hpp"
 #include "ModelSet.hpp"
 #include "TrainLook.hpp"
 #include "Transform.hpp"
@@ -166,6 +167,9 @@ public:
     // Queues the city and robots for one frame and remembers where things
     // were drawn, for PickAt. Robots outdoors are drawn `streetFigureScale`
     // times life size so they stay visible from far away.
+    // Navigation debug lines (CityNavigation.cpp), made while shown.
+    bool showNavigation{false};
+    [[nodiscard]] const std::vector<LabVertex>& NavigationLines() const { return navLines_; }
     void Submit(RenderQueue& queue, const WorldFrame& frame, double renderTick,
                 const Selection& selection, float streetFigureScale);
     // The closest robot, room or building along `ray` in the last frame.
@@ -265,7 +269,6 @@ private:
         glm::vec3 position;
         glm::vec3 color;
     };
-    // A point of a robot's walk; namespace type shared with the route code.
     using WalkPoint = mechapunk::WalkPoint;
     using Walk = std::vector<WalkPoint>;
     // The ways out of a room to the pavement in front of its building.
@@ -298,10 +301,8 @@ private:
     [[nodiscard]] glm::vec3 PlotCenter(const sim::Building& building) const;
     // Intersections walked through between two buildings' doors.
     const std::vector<glm::vec3>& Route(sim::EntityId from, sim::EntityId to);
-    // The intersections walked through between two street nodes: what a route
-    // step's street leg goes over (task O), and what `Route` and `StationRoute`
-    // are built from. Planned once per pair of nodes, however many robots walk
-    // that way.
+    // The intersections walked through between two street nodes (a route
+    // step's street leg, task O), planned once per pair of nodes.
     const std::vector<glm::vec3>& NodesBetween(sim::NodeId from, sim::NodeId to);
     // A line's frame: its first station's deck, the way it runs and the
     // way across it, and how far (meters, negative) back to the city's edge.
@@ -403,10 +404,9 @@ private:
     const std::vector<glm::vec3>& StationRoute(sim::EntityId building,
                                                std::uint32_t station);
     void AddStations();
-    // A metro driver's shift: from the crew room up to its line's first
-    // platform, into the cab of its train through the front door, driving
-    // it until the last time it stands at that platform before the shift
-    // ends, then back. Planned once per shift; nothing when it has no train.
+    // A metro driver's shift: crew room to its line's first platform, into
+    // the cab, driving until its last stop there before the shift ends, then
+    // back. Planned once per shift; nothing when it has no train.
     struct DriverPlan {
         std::uint32_t line{};
         std::uint32_t station{};
@@ -596,6 +596,9 @@ private:
     ModelSet<PartMesh, kPartMeshes> partMeshes_;
     ModelSet<InfraPiece, kInfraPieces> infraMeshes_;
     void AddInfra(const InfraItem& item);  // A static infrastructure model.
+    std::vector<LabVertex> navLines_;
+    void AddNavigation(sim::EntityId building, std::uint32_t floor);
+    void AddNavigationWalk(const Walk& walk, glm::vec3 color);
     std::array<std::unique_ptr<Mesh>, kTrainPieces> trainMeshes_{};
     bool kitLoaded_{false};
     KitMeshes kitMeshBounds_;
