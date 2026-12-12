@@ -227,7 +227,7 @@ functions out (guide, section 1, step 7) in their own commit.
 all set, no overlaps). The save tests round-trip a frontage.
 **Check:** build, ctest, the quick run (money adds up, metro trips not 0).
 
-### - [ ] X5a. Construction raises buildings on free land (construction, construction-redevelopment)
+### - [x] X5a. Construction raises buildings on free land (construction, construction-redevelopment)
 **Depends on:** X4. **Save change:** no.
 **Open:** `sim/src/Construction.cpp` (`rg -n "lots|plot|entrance" sim/src/Construction.cpp`),
 `sim/src/ConstructionRedevelopment.cpp`, `Land.hpp`. Construction is at 24.8k:

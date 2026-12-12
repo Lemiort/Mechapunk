@@ -65,6 +65,17 @@ struct Project {
     std::uint32_t noticeLeft{};
 };
 
+// One redevelopment whose demolition ended its nights and whose building is
+// gone (task S7c): the owner of the new site, the plot the erased building's
+// entrance stood on, and the frontage the erased building stood on. The new
+// building keeps that frontage when its lot fits the land without the old
+// lot, and searches near the old entrance otherwise (task X, step X5a).
+struct Redevelopment {
+    EntityId owner;
+    CityLot plot;
+    Frontage oldFrontage;
+};
+
 // True when a project stands over this building, raising it or taking it
 // down. Its rooms cannot be rented or staffed while a project is up: the
 // floors above the ground one are still going up, or are coming down, so

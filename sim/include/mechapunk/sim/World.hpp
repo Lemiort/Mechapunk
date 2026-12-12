@@ -590,9 +590,11 @@ private:
     void ReviewDemolition(Building& building, Project& project, bool& cityChanged,
                           CityLot* redevelopPlot = nullptr);
     // The Build sites of redevelopments whose demolition ended its nights: each
-    // starts on the erased building's plot, not a free one (task S7c).
-    void StartRedevelopmentSites(
-        const std::vector<std::pair<EntityId, CityLot>>& redeveloped);
+    // starts on the erased building's plot, not a free one (task S7c), and
+    // stands on free land like any new site, keeping the erased building's
+    // frontage when its lot fits the land without the old lot (task X, step
+    // X5a).
+    void StartRedevelopmentSites(const std::vector<Redevelopment>& redeveloped);
     // The owner's rule (task S7c), after the new-site decisions: each night,
     // one habitat at most, the oldest first, goes down for a newer one while
     // homes are short (ConstructionRedevelopment.cpp).

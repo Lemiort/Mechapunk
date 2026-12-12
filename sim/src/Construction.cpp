@@ -15,15 +15,17 @@
 #include <cstdint>
 #include <format>
 #include <functional>
-#include <limits>
 #include <string>
 #include <string_view>
+#include <unordered_set>
 #include <utility>
+#include <vector>
 
 #include "ConstructionRules.hpp"
 #include "mechapunk/sim/City.hpp"
 #include "mechapunk/sim/Construction.hpp"
 #include "mechapunk/sim/Economy.hpp"
+#include "mechapunk/sim/Land.hpp"
 #include "mechapunk/sim/World.hpp"
 #include "mechapunk/sim/architect/BuildingPlan.hpp"
 #include "mechapunk/sim/architect/PlanRooms.hpp"
@@ -50,113 +52,158 @@ void World::ReviewConstruction() {
                                                                        : nullptr;
     };
 
-    // The free plot nearest the middle of the grid, as an index into
-    // `City::lots`, or `noPlot` when the city has none left: construction
-    // takes land from the middle out, and a node's lowest free corner is
-    // where the view puts the building that takes it (D1a: the buildings
-    // at a node hold its first slots in id order), so consuming that one
-    // lot keeps the saved plots true.
-    constexpr std::size_t noPlot = std::numeric_limits<std::size_t>::max();
-    const auto nearestLot = [this](BuildingKind kind) -> std::size_t {
+    // The free plots in the order construction tries them: the zoned ones
+    // nearest the middle first, then every plot, each pass nearest first. A
+    // plot whose frontage does not fit the free land is skipped and the next
+    // one tried, the way a plot of the wrong zone is skipped (task X, step
+    // X5a). A node id is its position in `City::nodes` (Ids.hpp); a node's
+    // lowest free corner is where the view puts the building that takes it
+    // (D1a: the buildings at a node hold its first slots in id order).
+    const auto plotsInOrder = [this](BuildingKind kind) {
+        std::vector<std::size_t> order;
         if (state_.city.nodes.empty()) {
-            return noPlot;
+            return order;
         }
         // Zoning: homes on the west side, workplaces on the east, while plots
         // there are left; each side fills from the middle out.
         const Zoning zoning = ZoningOf(state_.city);
         const bool zoned = state_.settings.construction.zoning != 0;
-        std::size_t best = noPlot;
-        std::int64_t bestDistance = 0;
         for (const bool keepOut : {zoned, false}) {
+            std::vector<std::pair<std::int64_t, std::size_t>> pass;
             for (std::size_t index = 0; index != state_.city.lots.size(); ++index) {
-                // A node id is its position in `City::nodes` (Ids.hpp).
-                const CityNode& node = state_.city.nodes[state_.city.lots[index].node.value];
+                const CityNode& node =
+                    state_.city.nodes[state_.city.lots[index].node.value];
                 if (keepOut && !zoning.Allows(kind, node)) {
                     continue;
                 }
-                const std::int64_t distance = zoning.DistanceSquared(node);
-                if (best == noPlot || distance < bestDistance) {
-                    best = index;
-                    bestDistance = distance;
-                }
+                pass.emplace_back(zoning.DistanceSquared(node), index);
             }
-            if (best != noPlot) {
-                break;
+            if (pass.empty()) {
+                continue;
             }
+            // Nearest first, ties broken by the plot's index, so the order is
+            // the same on every machine (rule 1).
+            std::ranges::sort(pass);
+            for (const auto& [distance, index] : pass) {
+                order.push_back(index);
+            }
+            break;
         }
-        return best;
+        return order;
     };
 
     // Starts a site: the building stands from the first night on the plot
     // the project consumes, its ground floor is the site office, and `daysLeft`
     // nights raise the floors above it. `reason` names the shortage that
-    // started it, which the site's page shows and the save carries.
-    const auto startSite = [this, &nearestLot](BuildingKind kind, EntityId owner,
-                                               std::uint32_t floors,
-                                               std::string_view prefix,
-                                               ProjectReason reason) {
-        const std::size_t plot = nearestLot(kind);
-        if (plot == noPlot) {
+    // started it, which the site's page shows and the save carries. The site
+    // stands on free land (task X, step X5a): each plot's node is searched
+    // for a frontage the lot fits, and the plot whose frontage is found is
+    // the one consumed.
+    const auto startSite = [this, &plotsInOrder](BuildingKind kind, EntityId owner,
+                                                 std::uint32_t floors,
+                                                 std::string_view prefix,
+                                                 ProjectReason reason) {
+        const std::vector<std::size_t> order = plotsInOrder(kind);
+        if (order.empty()) {
             return;
         }
-        const CityLot lot = state_.city.lots[plot];
+        // The id and the lot's metres are read once, before the land is
+        // searched: `LotFor` hashes the id, so the lot every plot of this
+        // site is searched with is fixed. A site that finds no plot wastes
+        // the id; the waste is deterministic and no test pins these ids.
         const EntityId id = state_.ids.Allocate();
-        Building building{
-            .id = id,
-            .name = std::format("{} {}", prefix, id.value),
-            .kind = kind,
-            .entrance = lot.node,
-            .floors = 1,
-            // The style of the building it will be: the site is drawn as a
-            // scaffold until it ends, and the final height is the ground floor
-            // plus the `floors` nights it takes. A pure function of the id,
-            // the kind and that height, so no draw from the random stream.
-            // A rising dormitory site keeps `StyleOf`'s style until S6
-            // replaces the plates with the architect's units (task S5a).
-            .style = StyleOf(kind, id, floors + 1),
-            .shift = kind == BuildingKind::Workplace ? kSiteShift : Shift{},
-            .rooms = {},
-        };
+        const BuildingStyle style = StyleOf(kind, id, floors + 1);
         // The lot the style's rules and a half-central corner give, as
-        // generation gives its buildings (task S4a). The floor count the
-        // style was read from: the lot is read once and does not move
-        // while the site rises. (The plot is a `CityLot` above; this is
-        // the building's own lot in meters.)
-        const Lot siteLot = LotFor(kind, building.style, floors + 1, id, 0.5);
-        building.lotWidth = siteLot.width;
-        building.lotDepth = siteLot.depth;
-        // The office of the site: the builders' room, owned by the site's
-        // owner like its floors, asking no rent because nobody is charged
-        // for an office. It is the only room on the ground floor, and
-        // `ReviewUnits` (Units.cpp) leaves a room of its kind alone.
-        building.rooms.push_back({
-            .id = state_.ids.Allocate(),
-            .name = "Site Office",
-            .kind = RoomKind::SiteOffice,
-            .floor = 0,
-            .capacity = static_cast<std::uint32_t>(state_.settings.construction.siteBuilders),
-            .owner = owner,
-        });
-        // The new id is the highest there is, so both lists stay sorted.
-        state_.city.buildings.push_back(std::move(building));
-        state_.city.lots.erase(state_.city.lots.begin() +
-                               static_cast<std::ptrdiff_t>(plot));
-        state_.projects.push_back({
-            .building = id,
-            .owner = owner,
-            .daysLeft = floors,
-            // The ground floor is finished the night the site starts.
-            .floorsDone = 1,
-            // Nothing paid yet: the review advances the sites going up before
-            // it starts this one, so its first night's supplies come at the
-            // next midnight.
-            .costSoFar = 0,
-            .reason = reason,
-        });
-        // The day the review ran into counts the site it started, beside the
-        // supplies that day's sites pay: `RecordStatistics` snapshots these
-        // books into that day's `DailyStats` at the next midnight.
-        ++state_.today.projectsStarted;
+        // generation gives its buildings (task S4a). The lot is read once and
+        // does not move while the site rises.
+        const Lot siteLot = LotFor(kind, style, floors + 1, id, 0.5);
+        const std::uint32_t width = siteLot.width;
+        const std::uint32_t depth = siteLot.depth;
+        // The land of the city, every building's set frontage taken, built
+        // once for this site (task X, step X5a), as `ValidateWorldState` and
+        // generation rebuild it.
+        LandMap land(state_.city);
+        for (const Building& standing : state_.city.buildings) {
+            if (standing.frontage.IsSet()) {
+                land.Take(LotRect(state_.city, standing.frontage,
+                                  standing.lotWidth, standing.lotDepth));
+            }
+        }
+        // The nodes already searched this pass: `FindFrontage` is a
+        // deterministic function of the node, the lot and the land, and the
+        // land does not change until a plot is consumed, so a node that
+        // refused refuses again and is not searched twice.
+        std::unordered_set<std::uint32_t> searched;
+        for (const std::size_t plot : order) {
+            const CityLot lot = state_.city.lots[plot];
+            if (!searched.insert(lot.node.value).second) {
+                continue;
+            }
+            const std::optional<Frontage> frontage =
+                FindFrontage(state_.city, land, lot.node, width, depth, 1);
+            if (!frontage.has_value()) {
+                // No frontage fits the lot here; try the next plot.
+                continue;
+            }
+            // The building's entrance stays on the plot's node, as the seed
+            // town's buildings keep the corner they are placed on (task X,
+            // decision 5), so walking in the sim does not change. The plot
+            // consumed is the node's lowest free corner - the plot
+            // `plotsInOrder` tried here.
+            const std::size_t consumed = plot;
+            Building building{
+                .id = id,
+                .name = std::format("{} {}", prefix, id.value),
+                .kind = kind,
+                .entrance = lot.node,
+                .floors = 1,
+                // The style of the building it will be: the site is drawn as a
+                // scaffold until it ends, and the final height is the ground
+                // floor plus the `floors` nights it takes. A pure function of
+                // the id, the kind and that height, so no draw from the random
+                // stream. A rising dormitory site keeps `StyleOf`'s style until
+                // S6 replaces the plates with the architect's units (task S5a).
+                .style = style,
+                .shift = kind == BuildingKind::Workplace ? kSiteShift : Shift{},
+                .rooms = {},
+            };
+            building.lotWidth = width;
+            building.lotDepth = depth;
+            building.frontage = *frontage;
+            // The office of the site: the builders' room, owned by the site's
+            // owner like its floors, asking no rent because nobody is charged
+            // for an office. It is the only room on the ground floor, and
+            // `ReviewUnits` (Units.cpp) leaves a room of its kind alone.
+            building.rooms.push_back({
+                .id = state_.ids.Allocate(),
+                .name = "Site Office",
+                .kind = RoomKind::SiteOffice,
+                .floor = 0,
+                .capacity = static_cast<std::uint32_t>(state_.settings.construction.siteBuilders),
+                .owner = owner,
+            });
+            // The new id is the highest there is, so both lists stay sorted.
+            state_.city.buildings.push_back(std::move(building));
+            state_.city.lots.erase(state_.city.lots.begin() +
+                                   static_cast<std::ptrdiff_t>(consumed));
+            state_.projects.push_back({
+                .building = id,
+                .owner = owner,
+                .daysLeft = floors,
+                // The ground floor is finished the night the site starts.
+                .floorsDone = 1,
+                // Nothing paid yet: the review advances the sites going up
+                // before it starts this one, so its first night's supplies
+                // come at the next midnight.
+                .costSoFar = 0,
+                .reason = reason,
+            });
+            // The day the review ran into counts the site it started, beside
+            // the supplies that day's sites pay: `RecordStatistics` snapshots
+            // these books into that day's `DailyStats` at the next midnight.
+            ++state_.today.projectsStarted;
+            return;
+        }
     };
 
     // The shortage that decides what to raise, read off the saved history: the
@@ -223,12 +270,12 @@ void World::ReviewConstruction() {
     // price, raise or take a floor, and end the ones whose nights are used
     // up.
     bool cityChanged = false;
-    // The redevelopments whose demolition ends its nights this pass: the owner
-    // and the plot the erased building's entrance stood on, so the Build site
-    // of the new floors can start on it after the walk (task S7c, spec step
-    // 4 - a new project is pushed after the walk, a push during it
-    // invalidating the iterator).
-    std::vector<std::pair<EntityId, CityLot>> redeveloped;
+    // The redevelopments whose demolition ends its nights this pass: the owner,
+    // the plot the erased building's entrance stood on and the frontage it stood
+    // on, so the Build site of the new floors can start on it after the walk
+    // (task S7c, spec step 4 - a new project is pushed after the walk, a push
+    // during it invalidating the iterator; task X, step X5a).
+    std::vector<Redevelopment> redeveloped;
     for (Project& project : state_.projects) {
         const bool demolishing = project.kind == ProjectKind::Demolish;
         Organization* owner = MutableOrganization(project.owner);
@@ -269,11 +316,15 @@ void World::ReviewConstruction() {
             // (ConstructionDemolition.cpp). A redevelopment's demolition
             // hands back the plot its erased building stood on (task S7c),
             // collected here for the new site to start on after the walk.
+            // The frontage the building stands on is read before the
+            // demolition can take it down: the new site keeps it when its lot
+            // fits the land without the old lot (task X, step X5a).
+            const Frontage oldFrontage = building->frontage;
             CityLot plot{};
             ReviewDemolition(*building, project, cityChanged, &plot);
             if (project.reason == ProjectReason::Redevelopment &&
                 buildingFor(project.building) == nullptr) {
-                redeveloped.emplace_back(project.owner, plot);
+                redeveloped.emplace_back(project.owner, plot, oldFrontage);
             }
         } else {
             RaiseFloor(*building, project);

@@ -21,6 +21,7 @@
 #include "ConstructionRules.hpp"
 #include "mechapunk/sim/Construction.hpp"
 #include "mechapunk/sim/Economy.hpp"
+#include "mechapunk/sim/Land.hpp"
 #include "mechapunk/sim/World.hpp"
 #include "mechapunk/sim/architect/BuildingPlan.hpp"
 #include "mechapunk/sim/architect/PlanRooms.hpp"
@@ -55,17 +56,30 @@ std::uint32_t GridSizeOf(const City& city) {
 }  // namespace
 
 void World::StartRedevelopmentSites(
-    const std::vector<std::pair<EntityId, CityLot>>& redeveloped) {
+    const std::vector<Redevelopment>& redeveloped) {
     if (redeveloped.empty()) {
         return;
     }
     const std::uint32_t gridSize = GridSizeOf(state_.city);
     const std::uint32_t residents = static_cast<std::uint32_t>(state_.robots.size());
-    for (const auto& [owner, plot] : redeveloped) {
+    // The land of the city, every standing building's set frontage taken,
+    // built once for this pass (task X, step X5a). The erased buildings are
+    // already gone, so their lots are not taken here: the new building's lot
+    // is checked against the land without them.
+    LandMap land(state_.city);
+    for (const Building& standing : state_.city.buildings) {
+        if (standing.frontage.IsSet()) {
+            land.Take(LotRect(state_.city, standing.frontage,
+                              standing.lotWidth, standing.lotDepth));
+        }
+    }
+    for (const Redevelopment& redevelopment : redeveloped) {
+        const EntityId owner = redevelopment.owner;
+        const CityLot plot = redevelopment.plot;
         // The plot the erased building's entrance stood on, consumed as
         // `startSite` consumes a plot (Construction.cpp) - not the nearest
         // free one: the new site stands where the old one stood, before the
-        // new-site decisions can take the plot with `nearestLot`.
+        // new-site decisions can take the plot with `plotsInOrder`.
         const auto lot = std::ranges::lower_bound(
             state_.city.lots, plot,
             [](const CityLot& a, const CityLot& b) {
@@ -78,8 +92,6 @@ void World::StartRedevelopmentSites(
             // for no plot, as `startSite` starts on no plot.
             continue;
         }
-        const CityLot taken = *lot;
-        state_.city.lots.erase(lot);
         // The floors the corner draws now: the decision's draw was the
         // estimate; the site's own floors are drawn as generation gives for
         // the corner's centrality then.
@@ -92,6 +104,40 @@ void World::StartRedevelopmentSites(
             city_build::Lerp(static_cast<std::uint32_t>(state_.settings.city.maxFloors),
                              static_cast<std::uint32_t>(state_.settings.city.maxCentralFloors), centrality));
         const EntityId id = state_.ids.Allocate();
+        const BuildingStyle style = StyleOf(BuildingKind::Habitat, id, drawn + 1);
+        // The lot the style's rules and the corner's actual centrality give,
+        // as generation gives its buildings (task S4a).
+        const Lot siteLot = LotFor(BuildingKind::Habitat, style, drawn + 1, id,
+                                   centrality);
+        const std::uint32_t width = siteLot.width;
+        const std::uint32_t depth = siteLot.depth;
+        // The frontage the new building stands on (task X, step X5a): it keeps
+        // the erased building's frontage when its lot fits the land without
+        // the old lot, and `FindFrontage` searches near the old entrance
+        // otherwise, reach 1. When no frontage fits, the site waits and the
+        // plot is left free.
+        std::optional<Frontage> frontage;
+        if (redevelopment.oldFrontage.IsSet() &&
+            land.Fits(LotRect(state_.city, redevelopment.oldFrontage, width,
+                              depth))) {
+            frontage = redevelopment.oldFrontage;
+        } else {
+            frontage = FindFrontage(state_.city, land, plot.node, width, depth,
+                                    1);
+        }
+        if (!frontage.has_value()) {
+            // No frontage fits the lot near the old entrance; the site waits
+            // and the plot is left free.
+            continue;
+        }
+        // The building's entrance stays on the plot's node - the old
+        // building's entrance - as `startSite` keeps its plot's node (task X,
+        // decision 5), so walking in the sim does not change. The plot
+        // consumed is the old building's plot, so the new site stands where
+        // the old one stood.
+        state_.city.lots.erase(state_.city.lots.begin() +
+                               static_cast<std::ptrdiff_t>(lot -
+                                                           state_.city.lots.begin()));
         Building building{
             .id = id,
             .name = std::format("Hab Block {}", id.value),
@@ -100,16 +146,13 @@ void World::StartRedevelopmentSites(
             .floors = 1,
             // The style of the building it will be: the ground floor plus the
             // `drawn` nights it takes, as `startSite` and generation read it.
-            .style = StyleOf(BuildingKind::Habitat, id, drawn + 1),
+            .style = style,
             .shift = {},
             .rooms = {},
         };
-        // The lot the style's rules and the corner's actual centrality give,
-        // as generation gives its buildings (task S4a).
-        const Lot siteLot = LotFor(BuildingKind::Habitat, building.style,
-                                   drawn + 1, id, centrality);
-        building.lotWidth = siteLot.width;
-        building.lotDepth = siteLot.depth;
+        building.lotWidth = width;
+        building.lotDepth = depth;
+        building.frontage = *frontage;
         // The office of the site, owned by the project's owner like its
         // floors, asking no rent.
         building.rooms.push_back({
@@ -122,6 +165,10 @@ void World::StartRedevelopmentSites(
         });
         // The new id is the highest there is, so both lists stay sorted.
         state_.city.buildings.push_back(std::move(building));
+        // The new building stands on the land: its lot is taken here, so a
+        // second redevelopment ending its nights in this same pass searches
+        // the land the first leaves (task X, step X5a).
+        land.Take(LotRect(state_.city, *frontage, width, depth));
         state_.projects.push_back({
             .building = id,
             .owner = owner,

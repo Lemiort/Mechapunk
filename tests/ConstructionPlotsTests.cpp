@@ -168,3 +168,33 @@ TEST(Construction, ASiteTakesTheFreePlotNearestTheMiddle) {
     EXPECT_TRUE(sim::ValidateWorldState(after).has_value())
         << sim::ValidateWorldState(after).error();
 }
+
+// Every site stands on free land (task X, step X5a): a building site's frontage
+// is set - `startSite` gives it one from `FindFrontage` over a `LandMap` of the
+// city, taking every standing building's lot - and the city validates after ten
+// days of a 2000 robot town raising sites.
+TEST(ConstructionPlots, SitesStandOnFreeLand) {
+    auto made = sim::World::FromState(JobsTakenState(1, 2000));
+    ASSERT_TRUE(made.has_value()) << made.error();
+    sim::World& world = *made;
+    for (sim::Tick day = 0; day != 10; ++day) {
+        world.RunFor(sim::kMinutesPerDay);
+    }
+    const sim::WorldState& state = world.State();
+    int sites = 0;
+    for (const sim::Project& project : state.projects) {
+        // Only a Build project is a site going up: a redevelopment's
+        // demolition (S7c) targets a building too, and is no site.
+        if (project.kind != sim::ProjectKind::Build) {
+            continue;
+        }
+        const sim::Building* building = BuildingWithId(state, project.building);
+        ASSERT_TRUE(building != nullptr);
+        ++sites;
+        EXPECT_TRUE(building->frontage.IsSet())
+            << "the site at " << project.building.value << " has a frontage";
+    }
+    EXPECT_GT(sites, 0) << "a 2000 robot town raises sites within ten days";
+    EXPECT_TRUE(sim::ValidateWorldState(state).has_value())
+        << sim::ValidateWorldState(state).error();
+}
