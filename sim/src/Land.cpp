@@ -117,6 +117,13 @@ std::vector<NodeId> NeighboursOf(const City& city,
     return next;
 }
 
+// The bucket coordinate of a metre: floor division by 64, so a bucket is 64
+// m wide on either side of 0 (bucket -1 covers [-64, -1], bucket 0 [0, 63]).
+// C++ division truncates towards zero, hence the adjustment for negatives.
+std::int32_t BucketCoord(std::int32_t metres) noexcept {
+    return metres >= 0 ? metres / 64 : (metres - 63) / 64;
+}
+
 }  // namespace
 
 bool Overlaps(const LandRect& a, const LandRect& b) noexcept {
@@ -191,8 +198,11 @@ NodeId EntranceOf(const City& city, const Frontage& frontage,
 }
 
 LandMap::Bucket LandMap::BucketOf(std::int32_t x, std::int32_t z) noexcept {
-    return (static_cast<std::uint64_t>(static_cast<std::uint32_t>(x / 64)) << 32) |
-           static_cast<std::uint32_t>(z / 64);
+    // Packs the bucket coordinates it is given (already divided by 64 by
+    // BucketCoord) into one integer. The two 32-bit halves never overlap,
+    // so negative coordinates keep their own bucket.
+    return (static_cast<std::uint64_t>(static_cast<std::uint32_t>(x)) << 32) |
+           static_cast<std::uint32_t>(z);
 }
 
 void LandMap::Index(
@@ -200,8 +210,10 @@ void LandMap::Index(
     const LandRect& rect) {
     // Every bucket a cell of the rectangle touches, so two overlapping
     // rectangles always share a bucket.
-    for (std::int32_t bx = rect.x0 / 64; bx <= (rect.x1 - 1) / 64; ++bx) {
-        for (std::int32_t bz = rect.z0 / 64; bz <= (rect.z1 - 1) / 64; ++bz) {
+    for (std::int32_t bx = BucketCoord(rect.x0);
+         bx <= BucketCoord(rect.x1 - 1); ++bx) {
+        for (std::int32_t bz = BucketCoord(rect.z0);
+             bz <= BucketCoord(rect.z1 - 1); ++bz) {
             buckets[BucketOf(bx, bz)].push_back(rect);
         }
     }
@@ -218,8 +230,10 @@ void LandMap::Take(const LandRect& rect) { Index(taken_, rect); }
 bool LandMap::Fits(const LandRect& rect) const {
     // The rectangles that can overlap `rect` are the ones in the buckets
     // its cells touch; the rest are far away by construction.
-    for (std::int32_t bx = rect.x0 / 64; bx <= (rect.x1 - 1) / 64; ++bx) {
-        for (std::int32_t bz = rect.z0 / 64; bz <= (rect.z1 - 1) / 64; ++bz) {
+    for (std::int32_t bx = BucketCoord(rect.x0);
+         bx <= BucketCoord(rect.x1 - 1); ++bx) {
+        for (std::int32_t bz = BucketCoord(rect.z0);
+             bz <= BucketCoord(rect.z1 - 1); ++bz) {
             const Bucket bucket = BucketOf(bx, bz);
             if (const auto found = streets_.find(bucket); found != streets_.end()) {
                 for (const LandRect& street : found->second) {

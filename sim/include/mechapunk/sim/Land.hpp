@@ -97,7 +97,8 @@ public:
     [[nodiscard]] bool Fits(const LandRect& rect) const;
 
 private:
-    // A bucket of 64 m squares, its x and z packed into one integer.
+    // A bucket of 64 m squares, its bucket coordinates (x and z already
+    // divided by 64) packed into one integer.
     using Bucket = std::uint64_t;
 
     [[nodiscard]] static Bucket BucketOf(std::int32_t x,
