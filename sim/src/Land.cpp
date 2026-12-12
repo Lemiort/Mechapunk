@@ -315,6 +315,17 @@ bool LandMap::Fits(const LandRect& rect) const {
     return true;
 }
 
+LandMap LandOf(const City& city) {
+    LandMap land(city);
+    for (const Building& building : city.buildings) {
+        if (building.frontage.IsSet()) {
+            land.Take(LotRect(city, building.frontage, building.lotWidth,
+                              building.lotDepth));
+        }
+    }
+    return land;
+}
+
 std::optional<Frontage> FindFrontage(
     const City& city, const LandMap& land, NodeId near, std::uint32_t width,
     std::uint32_t depth, std::uint32_t reach,

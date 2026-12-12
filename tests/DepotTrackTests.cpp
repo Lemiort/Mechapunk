@@ -8,6 +8,7 @@
 #include <cstdint>
 
 #include "mechapunk/sim/Guideway.hpp"
+#include "mechapunk/sim/Land.hpp"
 #include "mechapunk/sim/Metro.hpp"
 #include "mechapunk/sim/Settings.hpp"
 #include "mechapunk/sim/TrackLaying.hpp"
@@ -42,6 +43,40 @@ TEST(DepotTrack, EveryGeneratedLineLeavesItsDepotByTrack) {
         const sim::TrackPoint& siding =
             city.guideway.nodes[city.guideway.segments[saved.fromDepot.front().front().segment].from.node];
         EXPECT_LT(std::hypot(siding.x - plot[0], siding.z - plot[1]), 40000.0) << "line " << line;
+    }
+}
+
+// A generated depot stands on its frontage's lot (task X, step X5b1), and
+// its track ends within that lot: the last node of a siding - its switch,
+// where the train leaves the shed toward the line - stands on the depot's
+// lot. The shed's far end runs on across the yard behind it.
+TEST(DepotTrack, ATrackReachesItsDepotsLot) {
+    const sim::World world = sim::World::Generate({.seed = 1, .robots = 2000});
+    const sim::City& city = world.State().city;
+    ASSERT_FALSE(city.lines.empty());
+    for (std::uint32_t line = 0; line < city.lines.size(); ++line) {
+        const sim::TransitLine& saved = city.lines[line];
+        ASSERT_FALSE(saved.fromDepot.empty()) << "line " << line;
+        const sim::Building* depot = city.FindBuilding(saved.depot);
+        ASSERT_NE(depot, nullptr);
+        ASSERT_TRUE(depot->frontage.IsSet()) << "line " << line;
+        const sim::LandRect lot = sim::LotRect(city, depot->frontage,
+                                               depot->lotWidth,
+                                               depot->lotDepth);
+        for (const auto& way : saved.fromDepot) {
+            ASSERT_FALSE(way.empty());
+            const sim::TrackSegment& siding =
+                city.guideway.segments[way.front().segment];
+            const std::uint32_t last =
+                way.front().forward ? siding.to.node : siding.from.node;
+            const sim::TrackPoint& at = city.guideway.nodes[last];
+            const double x = at.x / 1000.0;
+            const double z = at.z / 1000.0;
+            EXPECT_GE(x, lot.x0) << "line " << line << "'s siding off its depot's lot";
+            EXPECT_LT(x, lot.x1) << "line " << line << "'s siding off its depot's lot";
+            EXPECT_GE(z, lot.z0) << "line " << line << "'s siding off its depot's lot";
+            EXPECT_LT(z, lot.z1) << "line " << line << "'s siding off its depot's lot";
+        }
     }
 }
 

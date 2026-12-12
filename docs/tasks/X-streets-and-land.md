@@ -273,7 +273,7 @@ first move whole functions out (guide, section 1, step 7) in their own commit.
 days; every site has a frontage and validation passes.
 **Check:** build, ctest, the quick run.
 
-### - [ ] X5b1. One land map and the depot's frontage (land, depot-track)
+### - [x] X5b1. One land map and the depot's frontage (land, depot-track)
 **Depends on:** X5a. **Save change:** no.
 **Open:** `sim/include/mechapunk/sim/Land.hpp`, `sim/src/Land.cpp` (only to add), `sim/src/DepotTrack.cpp` lines
 25-60 and 180-195, `sim/include/mechapunk/sim/TrackLaying.hpp` (`PlotCenterMm`'s declaration), and the
@@ -297,7 +297,7 @@ in a generated city (seed 1, 2000 robots), every depot's track ends within
 its `LotRect` (the last siding node).
 **Check:** build, ctest, the quick run (metro trips not 0, money adds up).
 
-### - [ ] X5b2. Depots built later get a frontage (metro-authority)
+### - [x] X5b2. Depots built later get a frontage (metro-authority)
 **Depends on:** X5b1. **Save change:** no.
 **Open:** `sim/src/MetroAuthority.cpp` lines 105-175 (the depot loop), `Land.hpp`
 (`LandOf`), `TrackLaying.hpp` (`DepotFrontageAt`).

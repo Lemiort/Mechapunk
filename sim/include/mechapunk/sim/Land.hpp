@@ -98,6 +98,12 @@ private:
     std::unordered_map<Bucket, std::vector<LandRect>> taken_;
 };
 
+// The city's land as it stands: its streets plus the lot of every building
+// whose frontage is set, so a building raised later finds the free land
+// around the buildings already standing (task X, step X5b). Derived from
+// the city and never saved.
+[[nodiscard]] LandMap LandOf(const City& city);
+
 // The first frontage near `near` on which a lot of `width` by `depth`
 // metres fits the free land, or nothing. Edges touching `near` in
 // `City::edges` order, skipping those `street` rejects when it is set, side

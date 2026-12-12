@@ -15,6 +15,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <format>
+#include <optional>
 
 #include "mechapunk/sim/Construction.hpp"
 #include "mechapunk/sim/TrackLaying.hpp"
@@ -108,6 +109,10 @@ void World::ReviewMetroAuthority() {
     const std::vector<EntityId> depots = LineDepots(state_.city, metro_);
     auto built = static_cast<std::size_t>(std::ranges::count_if(state_.city.buildings, IsDepot));
     bool changed = false;
+    // The land as it stands (task X, step X5b2): a depot is raised on a
+    // frontage's lot that fits the free land, and takes its rectangle as it
+    // stands, so the next depot finds the land around this one free.
+    LandMap land = LandOf(state_.city);
     for (std::size_t line = 0; line < lines.size(); ++line) {
         if (depots[line].IsValid()) {
             continue;
@@ -115,18 +120,27 @@ void World::ReviewMetroAuthority() {
         const CityNode& first =
             state_.city.nodes[state_.city.stations[lines[line].stations.front()].node.value];
         auto lot = state_.city.lots.end();
+        std::optional<Frontage> frontage;
         std::int64_t nearest = 0;
         for (auto plot = state_.city.lots.begin(); plot != state_.city.lots.end(); ++plot) {
             // A node id is its position in City::nodes (Ids.hpp).
             const CityNode& at = state_.city.nodes[plot->node.value];
-            if (!OnLineStreet(state_.city, static_cast<std::uint32_t>(line), plot->node) ||
-                !DepotTrackFits(state_.city, static_cast<std::uint32_t>(line), plot->node)) {
+            if (!OnLineStreet(state_.city, static_cast<std::uint32_t>(line), plot->node)) {
+                continue;
+            }
+            // A candidate stands on free land along the line's street (task X,
+            // step X5b2): the depot is raised on the frontage's lot, which
+            // must fit the land no building has taken.
+            const std::optional<Frontage> found =
+                DepotFrontageAt(state_.city, land, static_cast<std::uint32_t>(line), plot->node);
+            if (!found || !DepotTrackFits(state_.city, static_cast<std::uint32_t>(line), plot->node)) {
                 continue;
             }
             const std::int64_t distance = std::abs(static_cast<std::int64_t>(at.x) - first.x) +
                                           std::abs(static_cast<std::int64_t>(at.z) - first.z);
             if (lot == state_.city.lots.end() || distance < nearest) {
                 lot = plot;
+                frontage = found;
                 nearest = distance;
             }
         }
@@ -145,7 +159,10 @@ void World::ReviewMetroAuthority() {
                        .floors = 1,
                        .style = StyleOf(BuildingKind::Workplace, id, 1),
                        .shift = {},
-                       .rooms = {}};
+                       .rooms = {},
+                       // The depot stands on its frontage's lot (task X, step
+                       // X5b2); its entrance stays the plot's node.
+                       .frontage = *frontage};
         Room crew{.id = state_.ids.Allocate(),
                   .name = std::format("Crew Room {}", built),
                   .kind = RoomKind::CrewRoom,
@@ -156,6 +173,12 @@ void World::ReviewMetroAuthority() {
         depot.rooms.push_back(std::move(crew));
         // The new id is the highest there is, so the list stays sorted.
         state_.city.buildings.push_back(std::move(depot));
+        // The depot's lot stands on the land now (task X, step X5b2): its
+        // rectangle is taken, so a depot raised later finds the land free
+        // around this one. A depot is raised with a building's default lot,
+        // as DepotFrontageAt sized the frontage.
+        const Building defaults{};
+        land.Take(LotRect(state_.city, *frontage, defaults.lotWidth, defaults.lotDepth));
         state_.city.lines.at(line).depot = id;
         LayDepotTrack(state_.city, static_cast<std::uint32_t>(line));
         changed = true;

@@ -338,26 +338,14 @@ City GenerateCity(const CityParams& requested, Pcg32& random,
         // a single-storey workshop with roof lights.
         depot.style = StyleOf(depot.kind, depot.id, depot.floors);
         // The depot stands on the street along its line (task X, step X4):
-        // a frontage near the first station's corner, reach 0 - only the
-        // edges touching that corner - and only the edges along the line's
-        // axis, so the depot faces the street its trains run on (a row
-        // line's edges have equal z, a column line's equal x). As with the
-        // other buildings the depot stands where `EntranceOf` puts it, on
-        // the nearer end of its frontage when that end holds a free
-        // corner; its own corner stays reserved in `buildingsAt` as now.
-        // When no frontage fits, the depot keeps its corner with no
-        // frontage set.
-        const std::function<bool(const CityEdge&)> alongLine =
-            [&line, &city](const CityEdge& edge) {
-                return line.axis == LineAxis::Row
-                           ? city.nodes[edge.from.value].z ==
-                                 city.nodes[edge.to.value].z
-                           : city.nodes[edge.from.value].x ==
-                                 city.nodes[edge.to.value].x;
-            };
-        if (const std::optional<Frontage> frontage = FindFrontage(
-                city, land, depotNode, depot.lotWidth, depot.lotDepth, 0,
-                alongLine)) {
+        // the frontage `DepotFrontageAt` finds near the first station's
+        // corner. As with the other buildings the depot stands where
+        // `EntranceOf` puts it, on the nearer end of its frontage when that
+        // end holds a free corner; its own corner stays reserved in
+        // `buildingsAt` as now. When no frontage fits, the depot keeps its
+        // corner with no frontage set.
+        if (const std::optional<Frontage> frontage =
+                DepotFrontageAt(city, land, index, depotNode)) {
             const NodeId nearer = EntranceOf(city, *frontage, depot.lotWidth);
             if (nearer == depotNode ||
                 buildingsAt.at(nearer.value) < kCornersPerNode) {

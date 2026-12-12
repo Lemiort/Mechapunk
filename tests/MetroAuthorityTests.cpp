@@ -123,6 +123,33 @@ TEST(MetroAuthority, RaisesADepotOnTheLinesStreet) {
     EXPECT_TRUE(sim::ValidateWorldState(world.State()));
 }
 
+// A depot the town raises later stands on its frontage's lot (task X, step
+// X5b2): the authority raises it only on free land along the line's street,
+// so every depot it raises has a frontage, as a generated depot does.
+TEST(MetroAuthority, ANewDepotHasAFrontage) {
+    sim::World world = sim::World::Generate({.seed = 1, .robots = 30, .settings = Town()});
+    const auto depots = [&world] {
+        std::vector<const sim::Building*> found;
+        for (const sim::Building& building : world.State().city.buildings) {
+            if (sim::IsDepot(building)) {
+                found.push_back(&building);
+            }
+        }
+        return found;
+    };
+    // Often the night the town grows a ring of streets, which reaches the
+    // line's, as RaisesADepotOnTheLinesStreet finds its depot.
+    for (int day = 1; day <= 300 && depots().empty(); ++day) {
+        world.RunFor(sim::kMinutesPerDay);
+    }
+    const auto standing = depots();
+    ASSERT_FALSE(standing.empty()) << "no depot in 300 days";
+    for (const sim::Building* depot : standing) {
+        EXPECT_TRUE(depot->frontage.IsSet()) << depot->name;
+    }
+    EXPECT_TRUE(sim::ValidateWorldState(world.State()));
+}
+
 // The metro grows with the city: a city that plans its metro has a few lines
 // within days, each with a depot on its street that no other line has.
 TEST(MetroAuthority, TheMetroGrowsAndEachLineGetsADepot) {

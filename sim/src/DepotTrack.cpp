@@ -10,11 +10,13 @@
 #include <array>
 #include <cmath>
 #include <cstdint>
+#include <functional>
 #include <optional>
 #include <vector>
 
 #include "mechapunk/sim/City.hpp"
 #include "mechapunk/sim/Guideway.hpp"
+#include "mechapunk/sim/Land.hpp"
 #include "mechapunk/sim/Metro.hpp"
 #include "mechapunk/sim/Timetable.hpp"
 #include "mechapunk/sim/TrackLaying.hpp"
@@ -49,6 +51,16 @@ using Step = std::array<std::int32_t, 2>;
 }  // namespace
 
 std::array<double, 2> PlotCenterMm(const City& city, const Building& building) {
+    // A building on a frontage stands on its lot (task X, step X5b1): the
+    // middle of the lot's rectangle, in millimetres.
+    if (building.frontage.IsSet()) {
+        const LandRect lot = LotRect(city, building.frontage,
+                                     building.lotWidth, building.lotDepth);
+        return {((lot.x0 + lot.x1) / 2.0) * 1000.0,
+                ((lot.z0 + lot.z1) / 2.0) * 1000.0};
+    }
+    // No frontage: the corner rule, plots around the building's
+    // intersection in the view's order.
     std::size_t slot = 0;
     for (const Building& other : city.buildings) {
         if (other.entrance == building.entrance && other.id < building.id) {
@@ -60,6 +72,31 @@ std::array<double, 2> PlotCenterMm(const City& city, const Building& building) {
     const CityNode& node = city.nodes.at(building.entrance.value);
     return {(node.x * 1000.0) + (quadrant[0] * kPlotOffsetXMm * ring),
             (node.z * 1000.0) + (quadrant[1] * kPlotOffsetZMm * ring)};
+}
+
+std::optional<Frontage> DepotFrontageAt(const City& city, const LandMap& land,
+                                        std::uint32_t line, NodeId node) {
+    // The line's axis as Metro derives it: a level 0 line is a row, the
+    // others columns.
+    const LineAxis axis =
+        city.lines.at(line).level == 0 ? LineAxis::Row : LineAxis::Column;
+    // Only the edges along the line's axis, so the depot faces the street
+    // its trains run on (a row line's edges have equal z, a column line's
+    // equal x).
+    const std::function<bool(const CityEdge&)> alongLine =
+        [&axis, &city](const CityEdge& edge) {
+            return axis == LineAxis::Row
+                       ? city.nodes[edge.from.value].z ==
+                             city.nodes[edge.to.value].z
+                       : city.nodes[edge.from.value].x ==
+                             city.nodes[edge.to.value].x;
+        };
+    // The lot a depot is raised with: a building's default lot, which
+    // neither generation nor the metro authority gives a depot one of its
+    // own.
+    const Building depot{};
+    return FindFrontage(city, land, node, depot.lotWidth, depot.lotDepth, 0,
+                        alongLine);
 }
 
 void TakeUpDepotTrack(City& city, std::uint32_t line) {
@@ -189,7 +226,11 @@ void Lay(const City& city, Guideway& guideway, std::vector<TransitLine>& lines, 
     const double at = corner + offsetAlong;
     const double alongSign = at < corner ? -1.0 : 1.0;
     const double acrossSign = offsetAcross < 0.0 ? -1.0 : 1.0;
-    const double half = (along[0] != 0 ? kFootprintXMm : kFootprintZMm) * 0.5;
+    // A frontage lot's width runs along its street (task X, step X5b1); a
+    // depot with no frontage keeps its footprint's half along the line.
+    const double half = depot.frontage.IsSet()
+                            ? depot.lotWidth * 500.0
+                            : (along[0] != 0 ? kFootprintXMm : kFootprintZMm) * 0.5;
     const double lead = at + (alongSign * (half - kSidingInsetMm));
     const std::uint32_t trains = [&] {
         const Timetable table(guideway, lines);
