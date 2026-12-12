@@ -197,6 +197,13 @@ module table).
 If `generation` or `city-buildings` would go past 25k, first move whole
 functions out (guide, section 1, step 7) in their own commit.
 **Do:**
+0. Fix from the X3 review: `LandMap::Index` and `Fits` already hold bucket
+   coordinates (`rect.x0 / 64` ...) but pass them to `BucketOf`, which divides by
+   64 again, so every rect lands in one 4 km bucket and `Fits` scans all of them.
+   Make `BucketOf` pack the bucket coordinates it is given, with no division.
+   Use floor division for the bucket coordinates (`std::floor`-like for
+   negatives, e.g. `(x >= 0 ? x : x - 63) / 64`), so a bucket is 64 m on
+   either side of 0. Commit this fix on its own first (LandTests must pass).
 1. `Building`: add `Frontage frontage;` as the last field, with a comment.
    It is saved by reflection like the other fields.
 2. `GenerateCity` builds a `LandMap land(city)` once the edges are laid, and
