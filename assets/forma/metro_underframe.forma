@@ -1,8 +1,7 @@
 # Under the metro car (task T1, made real after task T): two bogies - side
 # frames outside the wheels, a transom, axle boxes on primary springs, air
 # springs under a bolster, a traction motor and a brake unit at each axle - the
-# third-rail shoes, the skirts meeting the bogies, the solebars the whole
-# length under the body, the equipment boxes under the floor and the
+# third-rail shoes, the skirts, the equipment boxes under the floor and the
 # couplers. The wheelsets turn, so they are metro_wheelset, drawn at each
 # axle by the view. Game axes as metro_body: the deck at y = 0, the rails' top
 # at 0.2, the axles at 0.62 and 1.1 m either side of a bogie's middle.
@@ -18,11 +17,8 @@ def bogie(z) = box(0.12, 0.28, 2.9, at=[(0.92, 0.66, z), (-0.92, 0.66, z)])
   | add(box(0.34, 0.05, 0.14, at=[(1.2, 0.33, z + 1.1), (-1.2, 0.33, z + 1.1)]))
 metro_underframe = bogie(4.4)
   | add(bogie(-4.4))
-  | add(box(0.04, 0.3, 5.9, at=[(1.37, 0.95, 0), (-1.37, 0.95, 0)]))
-  | add(box(0.04, 0.3, 0.62, at=[(1.37, 0.95, 6.16), (-1.37, 0.95, 6.16), (1.37, 0.95, -6.16), (-1.37, 0.95, -6.16)]))
-  # The solebars (after task T): a sill the car's whole length under the
-  # body's lower edge, so the band under it is closed over the bogies too.
-  | add(box(0.05, 0.16, 12.94, at=[(1.38, 1.02, 0), (-1.38, 1.02, 0)]))
+  | add(box(0.04, 0.3, 5.6, at=[(1.37, 0.95, 0), (-1.37, 0.95, 0)]))
+  | add(box(0.04, 0.3, 0.5, at=[(1.37, 0.95, 6.22), (-1.37, 0.95, 6.22), (1.37, 0.95, -6.22), (-1.37, 0.95, -6.22)]))
   | add(box(1.8, 0.3, 1.5, at=[(0, 0.95, 1.8), (0, 0.95, -1.8)]))
   | add(box(1.2, 0.26, 1.0, at=(0, 0.97, 0)))
   | add(box(0.3, 0.22, 0.25, at=[(0, 0.88, 6.42), (0, 0.88, -6.42)]))
