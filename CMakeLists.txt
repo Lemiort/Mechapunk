@@ -67,6 +67,7 @@ add_executable(mechapunk
     app/CityRobots.cpp
     app/CityStatic.cpp
     app/CityNavigation.cpp
+    app/CityPicking.cpp
     app/LabLines.cpp
     app/GameRenderer.cpp
     app/InteriorWindowLook.cpp

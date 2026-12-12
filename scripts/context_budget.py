@@ -129,6 +129,7 @@ MODULES = {
     "runner": [I + "World.hpp", "tools/sim_runner/main.cpp"],
     "view-core": ["app/CityView.hpp", "app/CityViewInternal.hpp", "app/CityView.cpp",
                   "app/CityStatic.cpp"],
+    "view-picking": ["app/CityView.hpp", "app/CityViewInternal.hpp", "app/CityPicking.cpp"],
     "view-lights": ["app/CityView.hpp", "app/CityViewInternal.hpp", "app/CityLights.cpp",
                     "app/CitySky.cpp", "app/CityInteriorsLights.cpp"],
     "view-massing": ["app/CityView.hpp", "app/CityViewInternal.hpp", "app/CityMassing.cpp",

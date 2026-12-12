@@ -65,7 +65,8 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | settings | 18k | `Settings.hpp`, `Settings.cpp`, `SettingsTests.cpp` |
 | basics | 4k | `GameTime.hpp`, `Ids.hpp`, `Random.hpp`, `Weather.hpp`, `GameTime.cpp`, `Random.cpp`, `Weather.cpp`, `RandomTests.cpp`, `WeatherTests.cpp` |
 | runner | 15k | `World.hpp`, `main.cpp` |
-| view-core | 24k | `CityView.hpp`, `CityViewInternal.hpp`, `CityView.cpp`, `CityStatic.cpp` |
+| view-core | 23k | `CityView.hpp`, `CityViewInternal.hpp`, `CityView.cpp`, `CityStatic.cpp` |
+| view-picking | 12k | `CityView.hpp`, `CityViewInternal.hpp`, `CityPicking.cpp` |
 | view-lights | 17k | `CityView.hpp`, `CityViewInternal.hpp`, `CityLights.cpp`, `CitySky.cpp`, `CityInteriorsLights.cpp` |
 | view-massing | 15k | `CityView.hpp`, `CityViewInternal.hpp`, `CityMassing.cpp`, `BuildingPlan.hpp`, `KitLook.hpp` |
 | site-style | 13k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `City.hpp`, `SiteStyleTests.cpp` |
@@ -301,6 +302,7 @@ anonymous namespace. `docs/MODULES.md` says which files to open for a task.
 | Any change to saved state (new version, migration, fixture) | saves | `Save.cpp` (`kMigrations`, enum names) |
 | The headless runner's report | runner | `tools/sim_runner/main.cpp` |
 | What the city looks like from outside; lights | view-core | `CityStatic.cpp`, `CityLights.cpp` |
+| What the mouse picks in the city: a robot, a room, a building's lot | view-picking | `CityPicking.cpp` |
 | Where a robot is drawn | view-robots | `CityRobots.cpp` |
 | Metro drivers on shift: their plan, the cab, the walk back | view-drivers | `CityDrivers.cpp` |
 | The navigation debug lines | view-navigation | `CityNavigation.cpp` |
