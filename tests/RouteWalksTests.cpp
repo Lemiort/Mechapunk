@@ -512,3 +512,36 @@ TEST(RouteWalks, AnElevatorStepWalksThroughItsShaft) {
     }
     EXPECT_TRUE(before.empty() || before.size() >= 0U);
 }
+
+// A rider walks between the platform and the car only while the train stands
+// there: in during the boarding dwell, at its place while the train runs (so
+// it moves with the car), out during the alighting dwell.
+TEST(RouteWalks, ARiderIsNeverOutsideAMovingCar) {
+    const auto point = [](float x) {
+        return mechapunk::WalkPoint{.position = glm::vec3{x, 0.0F, 0.0F}, .spread = 0.0F, .building = {}, .floor = 0};
+    };
+    // The wait spot, the door outside and in, the place, the alighting door
+    // in and out, the alighting stairs.
+    const std::vector<mechapunk::WalkPoint> walk{point(0.0F), point(1.0F), point(2.0F), point(3.0F),
+                                      point(4.0F), point(5.0F), point(60.0F)};
+    const glm::vec3 place = walk[3].position;
+    const sim::RouteStep step{.kind = sim::StepKind::Ride, .starts = 10.0, .ends = 20.0};
+    const double dwell = sim::kDwellMinutes;
+    const route::RideLeg boarding = route::RideLegAt(step, walk, place, 10.0 + (dwell * 0.5));
+    EXPECT_EQ(boarding.first, 0U);
+    EXPECT_EQ(boarding.last, 3U);
+    EXPECT_DOUBLE_EQ(boarding.end, 10.0 + dwell);
+    for (const double minute : {10.0 + dwell, 15.0, 20.0 - dwell - 0.01}) {
+        const route::RideLeg riding = route::RideLegAt(step, walk, place, minute);
+        EXPECT_EQ(riding.first, 3U) << minute;
+        EXPECT_EQ(riding.last, 3U) << minute;
+    }
+    const route::RideLeg alighting = route::RideLegAt(step, walk, place, 20.0 - (dwell * 0.5));
+    EXPECT_EQ(alighting.first, 3U);
+    EXPECT_EQ(alighting.last, walk.size() - 1U);
+    EXPECT_DOUBLE_EQ(alighting.start, 20.0 - dwell);
+    // A ride shorter than both dwells boards and alights in its halves.
+    const sim::RouteStep hop{.kind = sim::StepKind::Ride, .starts = 10.0, .ends = 10.5};
+    EXPECT_EQ(route::RideLegAt(hop, walk, place, 10.2).last, 3U);
+    EXPECT_EQ(route::RideLegAt(hop, walk, place, 10.3).first, 3U);
+}

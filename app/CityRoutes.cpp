@@ -160,8 +160,19 @@ std::optional<CityView::Placement> CityView::FollowRoute(const RobotFrame& robot
             return FollowWalk(robot, boards, current->ends, renderTick, false);
         }
     }
-    auto placed = FollowWalk(robot, current->starts, current->ends, renderTick,
-                             current->kind == sim::StepKind::Ride);
+    double start = current->starts;
+    double end = current->ends;
+    if (current->kind == sim::StepKind::Ride && car) {
+        // Boarding, riding at its place, or alighting (RideLegAt): never
+        // walking between a platform and a car that has left it.
+        const route_detail::RideLeg leg = route_detail::RideLegAt(
+            *current, walk_, route_detail::PlaceAboardAt(current->place, *car), renderTick);
+        walk_.erase(walk_.begin() + static_cast<std::ptrdiff_t>(leg.last + 1), walk_.end());
+        walk_.erase(walk_.begin(), walk_.begin() + static_cast<std::ptrdiff_t>(leg.first));
+        start = leg.start;
+        end = leg.end;
+    }
+    auto placed = FollowWalk(robot, start, end, renderTick, current->kind == sim::StepKind::Ride);
     if (placed && current->kind == sim::StepKind::Ride &&
         renderTick - current->starts > sim::kDwellMinutes &&
         current->ends - renderTick > sim::kDwellMinutes) {
@@ -169,6 +180,7 @@ std::optional<CityView::Placement> CityView::FollowRoute(const RobotFrame& robot
         // sitting on its seat, facing the aisle (task T, step T4).
         placed->riding = true;
         if (car) {
+            placed->direction = car->forward;
             if (const auto facing = route_detail::SeatedFacing(current->place, *car)) {
                 placed->seated = true;
                 placed->direction = *facing;

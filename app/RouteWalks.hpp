@@ -112,6 +112,39 @@ constexpr float kAboardSideMeters = 0.7F;
     return frame.middle + (frame.along * (along * kS)) + (frame.out * (across * kS));
 }
 
+// The part of a Ride step's points walked at `renderTick`, from `first` to
+// `last`, over the minutes `start` to `end`: in through the doors to its
+// place while the train stands at the boarding platform (the step's first
+// kDwellMinutes), at that place while the train runs, and out to the
+// platform while it stands at the alighting one (the last kDwellMinutes).
+// The car's points move with the train and the platforms' do not, so a leg
+// between them is only walked while the train stands. `place` is the
+// rider's place in the car (PlaceAboardAt); a walk without it is walked
+// whole while boarding.
+struct RideLeg {
+    std::size_t first{};
+    std::size_t last{};
+    double start{};
+    double end{};
+};
+[[nodiscard]] inline RideLeg RideLegAt(const sim::RouteStep& step, std::span<const WalkPoint> walk,
+                                       vec3 place, double renderTick) {
+    std::size_t at = 0;
+    while (at + 1 < walk.size() && glm::distance(walk[at].position, place) > 1e-3F) {
+        ++at;
+    }
+    const double middle = (step.starts + step.ends) * 0.5;
+    const double boarded = std::min(step.starts + sim::kDwellMinutes, middle);
+    const double alights = std::max(step.ends - sim::kDwellMinutes, middle);
+    if (renderTick < boarded) {
+        return {.first = 0, .last = at, .start = step.starts, .end = boarded};
+    }
+    if (renderTick >= alights && !walk.empty()) {
+        return {.first = at, .last = walk.size() - 1, .start = alights, .end = step.ends};
+    }
+    return {.first = at, .last = at, .start = boarded, .end = alights};
+}
+
 // The car a rider rides: by the hash of its id, until step O8 books which car,
 // which place and which door; one robot's place and its door are in one car.
 [[nodiscard]] inline const CarPose& RiderCar(sim::EntityId robot,
