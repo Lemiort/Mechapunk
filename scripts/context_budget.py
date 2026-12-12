@@ -49,6 +49,8 @@ MODULES = {
                        "tests/CityTests.cpp", "tests/CityHomesTests.cpp",
                        "tests/CityWorkplacesTests.cpp",
                        "sim/src/CityWorkplaceTypes.hpp"],
+    "city-rooms": [I + "City.hpp", I + "Random.hpp", I + "Venues.hpp",
+                   "tests/CityRoomsTests.cpp"],
     "metro-authority": [I + "World.hpp", "sim/src/MetroAuthority.cpp", "tests/MetroAuthorityTests.cpp"],
     "streets": [I + "City.hpp", "sim/src/Streets.cpp", "tests/StreetsTests.cpp"],
     "land": [I + "City.hpp", I + "Ids.hpp", I + "Land.hpp", "sim/src/Land.cpp",

@@ -36,6 +36,7 @@ add_executable(sim_tests
     ConstructionRedevelopmentTests.cpp
     CityTests.cpp
     CityHomesTests.cpp
+    CityRoomsTests.cpp
     CityStreetTests.cpp
     CityStyleTests.cpp
     CityVenueStyleTests.cpp    CityWorkplacesTests.cpp
