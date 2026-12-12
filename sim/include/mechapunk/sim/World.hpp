@@ -585,15 +585,16 @@ private:
     // close, its residents move out, a gang's turf goes, the notice counts
     // down, and once the notice has run and the building holds nobody its
     // floors come down until the building is gone (ConstructionDemolition.cpp,
-    // task S7b). `redevelopPlot`, when given, receives the plot a
-    // redevelopment's erased building left (task S7c).
+    // task S7b). No plot is inserted for any demolition (task X, step X7c1);
+    // `redevelopNode`, when given, receives the entrance node a redevelopment's
+    // erased building stood on (task S7c).
     void ReviewDemolition(Building& building, Project& project, bool& cityChanged,
-                          CityLot* redevelopPlot = nullptr);
+                          NodeId* redevelopNode = nullptr);
     // The Build sites of redevelopments whose demolition ended its nights: each
-    // starts on the erased building's plot, not a free one (task S7c), and
-    // stands on free land like any new site, keeping the erased building's
-    // frontage when its lot fits the land without the old lot (task X, step
-    // X5a).
+    // stands on the erased building's entrance node, not on a plot (task X,
+    // step X7c1), on free land like any new site, keeping the erased
+    // building's frontage when its lot fits the land without the old lot
+    // (task X, step X5a).
     void StartRedevelopmentSites(const std::vector<Redevelopment>& redeveloped);
     // The owner's rule (task S7c), after the new-site decisions: each night,
     // one habitat at most, the oldest first, goes down for a newer one while

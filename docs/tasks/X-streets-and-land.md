@@ -406,7 +406,7 @@ never weaken. **Check:** build, ctest, the quick run, `--town --days 400 --quiet
 - The ring still pushes its corner lots (X7c1 removes that).
 **Tests:** `StreetsTests` pass. **Check:** build, ctest, `--town --days 400 --quiet` (rings are laid).
 
-### - [ ] X7c1. Demolition, redevelopment and depots stop using plots (construction-demolition, construction-redevelopment, metro-authority)
+### - [x] X7c1. Demolition, redevelopment and depots stop using plots (construction-demolition, construction-redevelopment, metro-authority)
 **Depends on:** X7b. **Save change:** no.
 **Open:** `sim/src/ConstructionDemolition.cpp` (`rg -n "lots|redevelopPlot|CityLot" sim/src/ConstructionDemolition.cpp`),
 `sim/src/ConstructionRedevelopment.cpp` lines 60-150, `Construction.hpp` (`struct Redevelopment`), `World.hpp`

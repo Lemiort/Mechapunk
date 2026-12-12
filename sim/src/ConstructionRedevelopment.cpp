@@ -2,11 +2,11 @@
 // sites, the oldest habitat whose owner sees a payback in rebuilding it goes
 // down for a newer, higher one - at most one a night, the first that
 // redevelops ending the rule - and when a redevelopment's demolition ends
-// its nights, the Build site of the new floors starts on the plot the erased
-// building's entrance stood on, the same pass. The estimate's floor draw is
-// made for every candidate whether or not it redevelops, as `ReviewJobs`'
-// driver draw is made all the same (Careers.cpp), so the saved random stream
-// moves the same way on every machine (rule 1).
+// its nights, the Build site of the new floors starts on the entrance node
+// the erased building stood on, the same pass (task X, step X7c1). The
+// estimate's floor draw is made for every candidate whether or not it
+// redevelops, as `ReviewJobs`' driver draw is made all the same (Careers.cpp),
+// so the saved random stream moves the same way on every machine (rule 1).
 
 #include <algorithm>
 #include <array>
@@ -75,28 +75,15 @@ void World::StartRedevelopmentSites(
     }
     for (const Redevelopment& redevelopment : redeveloped) {
         const EntityId owner = redevelopment.owner;
-        const CityLot plot = redevelopment.plot;
-        // The plot the erased building's entrance stood on, consumed as
-        // `startSite` consumes a plot (Construction.cpp) - not the nearest
-        // free one: the new site stands where the old one stood, before the
-        // new-site decisions can take the plot with `plotsInOrder`.
-        const auto lot = std::ranges::lower_bound(
-            state_.city.lots, plot,
-            [](const CityLot& a, const CityLot& b) {
-                return std::pair{a.node.value, a.corner} <
-                       std::pair{b.node.value, b.corner};
-            });
-        if (lot == state_.city.lots.end() ||
-            lot->node.value != plot.node.value || lot->corner != plot.corner) {
-            // The plot is not where the demolition left it; the site waits
-            // for no plot, as `startSite` starts on no plot.
-            continue;
-        }
+        // The entrance node the erased building stood on (task X, step
+        // X7c1): the new site stands where the old one stood, on no plot -
+        // the demolition inserted none, and none is consumed here.
+        const NodeId node = redevelopment.node;
         // The floors the corner draws now: the decision's draw was the
         // estimate; the site's own floors are drawn as generation gives for
         // the corner's centrality then.
         const double centrality =
-            city_build::Centrality(plot.node, gridSize) *
+            city_build::Centrality(node, gridSize) *
             city_build::Urbanity(residents);
         const std::uint32_t drawn = state_.random.UniformInt(
             city_build::Lerp(static_cast<std::uint32_t>(state_.settings.city.minFloors),
@@ -114,35 +101,30 @@ void World::StartRedevelopmentSites(
         // The frontage the new building stands on (task X, step X5a): it keeps
         // the erased building's frontage when its lot fits the land without
         // the old lot, and `FindFrontage` searches near the old entrance
-        // otherwise, reach 1. When no frontage fits, the site waits and the
-        // plot is left free.
+        // otherwise, reach 1. When no frontage fits, no site starts.
         std::optional<Frontage> frontage;
         if (redevelopment.oldFrontage.IsSet() &&
             land.Fits(LotRect(state_.city, redevelopment.oldFrontage, width,
                               depth))) {
             frontage = redevelopment.oldFrontage;
         } else {
-            frontage = FindFrontage(state_.city, land, plot.node, width, depth,
+            frontage = FindFrontage(state_.city, land, node, width, depth,
                                     1);
         }
         if (!frontage.has_value()) {
-            // No frontage fits the lot near the old entrance; the site waits
-            // and the plot is left free.
+            // No frontage fits the lot near the old entrance; the new site is
+            // not started.
             continue;
         }
-        // The building's entrance stays on the plot's node - the old
-        // building's entrance - as `startSite` keeps its plot's node (task X,
-        // decision 5), so walking in the sim does not change. The plot
-        // consumed is the old building's plot, so the new site stands where
-        // the old one stood.
-        state_.city.lots.erase(state_.city.lots.begin() +
-                               static_cast<std::ptrdiff_t>(lot -
-                                                           state_.city.lots.begin()));
+        // The building's entrance stays on the old building's entrance node,
+        // as `startSite` keeps its node (task X, decision 5), so walking in
+        // the sim does not change; the new site stands where the old one
+        // stood. No plot is consumed (task X, step X7c1).
         Building building{
             .id = id,
             .name = std::format("Hab Block {}", id.value),
             .kind = BuildingKind::Habitat,
-            .entrance = plot.node,
+            .entrance = node,
             .floors = 1,
             // The style of the building it will be: the ground floor plus the
             // `drawn` nights it takes, as `startSite` and generation read it.
@@ -181,8 +163,8 @@ void World::StartRedevelopmentSites(
             .reason = ProjectReason::Redevelopment,
             .kind = ProjectKind::Build,
         });
-        // The chronicle line: the old block came down and a new one rises on
-        // its plot; the entry's account is the owner, it names no robot.
+        // The chronicle line: the old block came down and a new one rises
+        // where it stood; the entry's account is the owner, it names no robot.
         Emit({.tick = state_.tick, .kind = EventKind::Redevelopment, .account = owner});
         ++state_.today.projectsStarted;
     }

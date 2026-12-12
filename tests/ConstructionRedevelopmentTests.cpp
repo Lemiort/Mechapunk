@@ -7,8 +7,9 @@
 // site's supplies and the rent lost over the notice, with the owner holding
 // twice the cost - goes down for a newer, higher one, at most one a night.
 // When a redevelopment's demolition ends its nights, the Build site of the
-// new floors starts on the plot the erased building's entrance stood on, the
-// same pass (spec step 4). The tests hand-make the only city the rule can
+// new floors starts on the node the erased building's entrance stood on, the
+// same pass (spec step 4; task X, step X7c1). The tests hand-make the only
+// city the rule can
 // read: a generated city's habitats are made ineligible one room at a time,
 // a 4-floor corporation-owned habitat is raised on the most central plot
 // with its homes full, and the nights run. The helpers the tests need -
@@ -363,7 +364,7 @@ void FabricateFullHomes(sim::WorldState& state, const ShapedCity& shaped) {
 // tenants move out the way an eviction moves them, the notice counts down,
 // and the night it reaches 0 and the block holds nobody, the floors come
 // down all at once (the default rate takes 4 floors a night) and the Build
-// site of the new floors starts on the very plot the block stood on, the
+// site of the new floors starts on the very node the block stood on, the
 // chronicle telling of it the same pass. The site's first floor goes up the
 // night after, and the city stays valid and savable throughout.
 TEST(Construction, ARedevelopmentTearsDownAnOldHabitatAndRaisesANewOneOnItsPlot) {
@@ -452,7 +453,7 @@ TEST(Construction, ARedevelopmentTearsDownAnOldHabitatAndRaisesANewOneOnItsPlot)
 
     // Night 4: the notice reaches 0 and the block holds nobody: the floors
     // come down, the building is gone, and the Build site of the new floors
-    // starts on the plot the block's entrance stood on - not the nearest
+    // starts on the node the block's entrance stood on - not the nearest
     // free one - the same pass, its ground floor finished and its nights
     // drawn. The chronicle tells of it, the account the owner.
     world.RunFor(sim::kMinutesPerDay);
@@ -468,7 +469,7 @@ TEST(Construction, ARedevelopmentTearsDownAnOldHabitatAndRaisesANewOneOnItsPlot)
             ProjectOf(after.projects, sim::ProjectKind::Build,
                       sim::ProjectReason::Redevelopment);
         ASSERT_TRUE(rising != nullptr)
-            << "night 4: the new site starts on the old plot";
+            << "night 4: the new site starts on the old node";
         drawn = rising->daysLeft;
         EXPECT_GE(drawn, drawnLow);
         EXPECT_LE(drawn, drawnHigh);

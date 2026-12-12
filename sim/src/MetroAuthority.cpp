@@ -1,12 +1,12 @@
 // World::ReviewMetroAuthority: a growing town gets its Metro Authority with its
 // first metro line, and each line a depot with a crew room, where its drivers
 // change shifts. The authority's capital is lent by the central bank, which is
-// where the money comes from. A depot is raised on a free corner of an
-// intersection on the line's street, the one nearest its first station; the
-// view puts the trains' shed on its roof and turns a track off the line into it.
-// While the line's street has no free corner the review tries again the next
-// night: a ring of streets the town grows adds corners at both ends of it.
-// Its drivers are hired as any staff are; robots out of work and newcomers
+// where the money comes from. A depot is raised on free land along the line's
+// street, at the node nearest its first station (task X, step X7c1); the
+// view puts the trains' shed on its roof and turns a track off the line into
+// it. While no node of the line's street fits the depot the review tries again
+// the next night: a ring of streets the town grows opens land at both ends of
+// it. Its drivers are hired as any staff are; robots out of work and newcomers
 // take an empty place in a crew room before any other job (Careers.cpp,
 // LifeCycle.cpp).
 
@@ -119,49 +119,50 @@ void World::ReviewMetroAuthority() {
         }
         const CityNode& first =
             state_.city.nodes[state_.city.stations[lines[line].stations.front()].node.value];
-        auto lot = state_.city.lots.end();
+        // The candidate nodes (task X, step X7c1): every node on the line's
+        // street where the depot's track fits and a frontage is found on free
+        // land, no plot counted - the depot stands on the land, not on a
+        // corner, and is chosen from the nodes, never from the plots. The
+        // nodes are walked in id order and the one nearest the first station
+        // wins, ties to the first (rule 1).
+        std::optional<NodeId> chosen;
         std::optional<Frontage> frontage;
         std::int64_t nearest = 0;
-        for (auto plot = state_.city.lots.begin(); plot != state_.city.lots.end(); ++plot) {
-            // A node id is its position in City::nodes (Ids.hpp).
-            const CityNode& at = state_.city.nodes[plot->node.value];
-            if (!OnLineStreet(state_.city, static_cast<std::uint32_t>(line), plot->node)) {
+        for (const CityNode& at : state_.city.nodes) {
+            const NodeId node = at.id;
+            if (!OnLineStreet(state_.city, static_cast<std::uint32_t>(line), node)) {
                 continue;
             }
             // A candidate stands on free land along the line's street (task X,
             // step X5b2): the depot is raised on the frontage's lot, which
             // must fit the land no building has taken.
             const std::optional<Frontage> found =
-                DepotFrontageAt(state_.city, land, static_cast<std::uint32_t>(line), plot->node);
-            if (!found || !DepotTrackFits(state_.city, static_cast<std::uint32_t>(line), plot->node)) {
+                DepotFrontageAt(state_.city, land, static_cast<std::uint32_t>(line), node);
+            if (!found || !DepotTrackFits(state_.city, static_cast<std::uint32_t>(line), node)) {
                 continue;
             }
             const std::int64_t distance = std::abs(static_cast<std::int64_t>(at.x) - first.x) +
                                           std::abs(static_cast<std::int64_t>(at.z) - first.z);
-            if (lot == state_.city.lots.end() || distance < nearest) {
-                lot = plot;
+            if (!chosen.has_value() || distance < nearest) {
+                chosen = node;
                 frontage = found;
                 nearest = distance;
             }
         }
-        if (lot == state_.city.lots.end()) {
-            continue;  // No free corner on the line's street tonight.
+        if (!chosen.has_value()) {
+            continue;  // No node on the line's street fits tonight.
         }
-        // A node's lowest free corner, which the view gives the newest of its
-        // buildings, as construction takes its plots.
-        const NodeId node = lot->node;
-        state_.city.lots.erase(lot);
         const EntityId id = state_.ids.Allocate();
         Building depot{.id = id,
                        .name = std::format("Metro Depot {}", ++built),
                        .kind = BuildingKind::Workplace,
-                       .entrance = node,
+                       .entrance = *chosen,
                        .floors = 1,
                        .style = StyleOf(BuildingKind::Workplace, id, 1),
                        .shift = {},
                        .rooms = {},
                        // The depot stands on its frontage's lot (task X, step
-                       // X5b2); its entrance stays the plot's node.
+                       // X5b2); its entrance stays the candidate node.
                        .frontage = *frontage};
         Room crew{.id = state_.ids.Allocate(),
                   .name = std::format("Crew Room {}", built),
@@ -173,6 +174,17 @@ void World::ReviewMetroAuthority() {
         depot.rooms.push_back(std::move(crew));
         // The new id is the highest there is, so the list stays sorted.
         state_.city.buildings.push_back(std::move(depot));
+        // `City::lots` is still kept up to date (task X, step X7a's pattern):
+        // the chosen node's lowest free corner - its first plot in the list,
+        // which is sorted by node and then corner - is erased when the node
+        // has one, so no free plot lies under the depot's building and
+        // validation's free-plot check still passes.
+        const auto plot = std::ranges::find_if(
+            state_.city.lots,
+            [chosen](const CityLot& lot) { return lot.node == *chosen; });
+        if (plot != state_.city.lots.end()) {
+            state_.city.lots.erase(plot);
+        }
         // The depot's lot stands on the land now (task X, step X5b2): its
         // rectangle is taken, so a depot raised later finds the land free
         // around this one. A depot is raised with a building's default lot,

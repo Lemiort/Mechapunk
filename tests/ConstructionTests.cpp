@@ -291,8 +291,9 @@ TEST(Construction, ADemolitionTakesAnEmptyBuildingDownFloorByFloor) {
     // plot, and a Demolish project of the nights a 12-floor building takes at
     // the default rate - three. The power and water corporation pays
     // `demolitionCostNight` a night, the top floors go first, and the last
-    // night returns the plot to the city. The block holds nobody: tenants and
-    // a gang's turf are S7b-S7c's concern.
+    // night leaves the node to the land - no plot is inserted (task X, step
+    // X7c1). The block holds nobody: tenants and a gang's turf are S7b-S7c's
+    // concern.
     sim::WorldState state = sim::World::Generate({.seed = 5, .robots = 1000}).State();
 
     // The owner: the city's one Utilities organization (Founding.cpp).
@@ -330,9 +331,10 @@ TEST(Construction, ADemolitionTakesAnEmptyBuildingDownFloorByFloor) {
     // The project's start sets its nights: ceil(floors / the rate), the way
     // S7c's owner rule will set them too. The reason is no shortage's: a
     // Redevelopment demolition must be followed by the Build site of the new
-    // floors on its plot (S7c), and this test asks the plain demolition's
-    // business - the floors down, the plot back - leaving the redevelopment's
-    // follow-up to `tests/ConstructionRedevelopmentTests.cpp`.
+    // floors on the node it stood on (S7c), and this test asks the plain
+    // demolition's business - the floors down, the node left to the land -
+    // leaving the redevelopment's follow-up to
+    // `tests/ConstructionRedevelopmentTests.cpp`.
     state.projects.push_back(sim::Project{
         .building = block,
         .owner = owner,
@@ -382,9 +384,10 @@ TEST(Construction, ADemolitionTakesAnEmptyBuildingDownFloorByFloor) {
         }
     }
 
-    // The plot is back: the node's remaining buildings leave the block's
-    // corner free again, and the saved list holds that plot in its
-    // node-then-corner order - the very plot the block stood on.
+    // The node is left to the land: the node's remaining buildings leave the
+    // block's corner free again, and - task X, step X7c1 - the demolition
+    // inserts no plot, so the saved list holds no plot for the corner the
+    // block stood on.
     const sim::WorldState& after = made->State();
     std::uint32_t taken = 0;
     for (const sim::Building& building : after.city.buildings) {
@@ -393,12 +396,12 @@ TEST(Construction, ADemolitionTakesAnEmptyBuildingDownFloorByFloor) {
         }
     }
     EXPECT_EQ(taken, plot.corner) << "the node's buildings leave the plot's corner free";
-    const sim::CityLot returned{.node = plot.node, .corner = plot.corner};
-    EXPECT_TRUE(std::ranges::contains(after.city.lots, returned))
-        << "the plot is back in the saved list";
+    const sim::CityLot corner{.node = plot.node, .corner = plot.corner};
+    EXPECT_FALSE(std::ranges::contains(after.city.lots, corner))
+        << "the demolition inserts no plot (task X, step X7c1)";
 
     // The city stands valid without the block, and the world saves and loads
-    // with the plot back and no project standing.
+    // with no project standing and no plot for the corner.
     EXPECT_TRUE(sim::ValidateWorldState(after).has_value())
         << sim::ValidateWorldState(after).error();
     auto json = sim::SerializeWorld(after);
@@ -408,7 +411,8 @@ TEST(Construction, ADemolitionTakesAnEmptyBuildingDownFloorByFloor) {
     auto resumed = sim::World::FromState(std::move(*loaded));
     ASSERT_TRUE(resumed.has_value()) << resumed.error();
     EXPECT_TRUE(BuildingWithId(resumed->State(), block) == nullptr);
-    EXPECT_TRUE(std::ranges::contains(resumed->State().city.lots, returned));
+    EXPECT_FALSE(std::ranges::contains(resumed->State().city.lots, corner))
+        << "the demolition inserted no plot, before or after the save";
     EXPECT_TRUE(resumed->State().projects.empty()) << "the city started no site of its own";
 }
 

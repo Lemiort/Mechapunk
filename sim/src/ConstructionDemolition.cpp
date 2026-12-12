@@ -3,8 +3,9 @@
 // venue rooms, moves its residents out the way an eviction moves them, clears
 // a gang's turf on the building, counts the notice down, and once the notice
 // has run and the building holds nobody takes its floors down until the
-// building is gone and its plot is free. Moved out of `World::ReviewConstruction`
-// (Construction.cpp) to make room (task S7b, step S7b); the logic is unchanged.
+// building is gone. No plot is inserted for any demolition (task X, step
+// X7c1). Moved out of `World::ReviewConstruction` (Construction.cpp) to make
+// room (task S7b, step S7b); the logic is unchanged.
 
 #include <algorithm>
 #include <cstdint>
@@ -22,7 +23,7 @@
 namespace mechapunk::sim {
 
 void World::ReviewDemolition(Building& building, Project& project, bool& cityChanged,
-                             CityLot* redevelopPlot) {
+                             NodeId* redevelopNode) {
     // One night of a demolition: the top floors of the building come down,
     // up to `demolishFloorsPerNight` of them, and the rooms of the floors
     // that go go with them - along with the items whose place was one of
@@ -32,14 +33,11 @@ void World::ReviewDemolition(Building& building, Project& project, bool& cityCha
     // memory of a room that is gone). `floorDemand` is cut to the floors that
     // stand, sorted by
     // floor as the list keeps them. When the last floor comes down the
-    // building is erased and its plot returns to `City::lots`, the corner
-    // the node's remaining buildings leave free - the node's buildings hold
-    // its first corners in id order, so the free corners start at their
-    // count, as generation lists the plots (City.cpp) - inserted so the list
-    // keeps its node-then-corner order. Returns whether the building is
-    // gone, so the project can end in this same pass: Validation refuses a
-    // project that names a building that does not stand.
-    const auto takeFloors = [this, &project, redevelopPlot](Building& building) -> bool {
+    // building is erased; no plot is inserted for it (task X, step X7c1) -
+    // the land it stood on is not a corner any more. Returns whether the
+    // building is gone, so the project can end in this same pass: Validation
+    // refuses a project that names a building that does not stand.
+    const auto takeFloors = [this, &project, redevelopNode](Building& building) -> bool {
         const std::uint32_t perNight = static_cast<std::uint32_t>(
             state_.settings.construction.demolishFloorsPerNight);
         const std::uint32_t standing = building.floors - std::min(building.floors, perNight);
@@ -76,29 +74,17 @@ void World::ReviewDemolition(Building& building, Project& project, bool& cityCha
         if (standing != 0) {
             return false;
         }
-        // The last floor is down: the building is gone and its plot returns.
+        // The last floor is down: the building is gone. No plot is inserted
+        // for it (task X, step X7c1). A redevelopment's erased building hands
+        // its entrance node back to the review, so the Build site of the new
+        // floors can stand on it the same pass (task S7c); any other
+        // demolition leaves the node to the land.
         const NodeId node = building.entrance;
         const auto site = std::ranges::lower_bound(state_.city.buildings, building.id,
                                                    std::less{}, &Building::id);
         state_.city.buildings.erase(site);
-        std::uint32_t taken = 0;
-        for (const Building& other : state_.city.buildings) {
-            if (other.entrance.value == node.value) {
-                ++taken;
-            }
-        }
-        const auto plot = std::ranges::lower_bound(
-            state_.city.lots, CityLot{.node = node, .corner = taken},
-            [](const CityLot& lot, const CityLot& other) {
-                return std::pair{lot.node.value, lot.corner} <
-                       std::pair{other.node.value, other.corner};
-            });
-        state_.city.lots.insert(plot, CityLot{.node = node, .corner = taken});
-        // A redevelopment's erased building hands its plot back to the review,
-        // so the Build site of the new floors can start on it the same pass
-        // (task S7c); any other demolition leaves the plot to `City::lots`.
-        if (redevelopPlot != nullptr && project.reason == ProjectReason::Redevelopment) {
-            *redevelopPlot = CityLot{.node = node, .corner = taken};
+        if (redevelopNode != nullptr && project.reason == ProjectReason::Redevelopment) {
+            *redevelopNode = node;
         }
         return true;
     };

@@ -278,8 +278,8 @@ void World::ReviewConstruction() {
     // up.
     bool cityChanged = false;
     // The redevelopments whose demolition ends its nights this pass: the owner,
-    // the plot the erased building's entrance stood on and the frontage it stood
-    // on, so the Build site of the new floors can start on it after the walk
+    // the entrance node the erased building stood on and the frontage it stood
+    // on, so the Build site of the new floors can stand on it after the walk
     // (task S7c, spec step 4 - a new project is pushed after the walk, a push
     // during it invalidating the iterator; task X, step X5a).
     std::vector<Redevelopment> redeveloped;
@@ -321,17 +321,17 @@ void World::ReviewConstruction() {
             // notice counts down, and the floors come down once the notice
             // has run and the building holds nobody
             // (ConstructionDemolition.cpp). A redevelopment's demolition
-            // hands back the plot its erased building stood on (task S7c),
-            // collected here for the new site to start on after the walk.
-            // The frontage the building stands on is read before the
-            // demolition can take it down: the new site keeps it when its lot
-            // fits the land without the old lot (task X, step X5a).
+            // hands back the entrance node its erased building stood on
+            // (task S7c), collected here for the new site to stand on after
+            // the walk. The frontage the building stands on is read before
+            // the demolition can take it down: the new site keeps it when its
+            // lot fits the land without the old lot (task X, step X5a).
             const Frontage oldFrontage = building->frontage;
-            CityLot plot{};
-            ReviewDemolition(*building, project, cityChanged, &plot);
+            NodeId node{};
+            ReviewDemolition(*building, project, cityChanged, &node);
             if (project.reason == ProjectReason::Redevelopment &&
                 buildingFor(project.building) == nullptr) {
-                redeveloped.emplace_back(project.owner, plot, oldFrontage);
+                redeveloped.emplace_back(project.owner, node, oldFrontage);
             }
         } else {
             RaiseFloor(*building, project);
@@ -393,9 +393,9 @@ void World::ReviewConstruction() {
     });
 
     // The redevelopments whose demolition ended its nights: the Build site of
-    // the new floors starts on the plot the erased building's entrance stood
+    // the new floors stands on the entrance node the erased building stood
     // on - not the nearest free one - before the new-site decisions can take
-    // the plot with `nearestLot` (task S7c, spec step 4).
+    // a node of its own (task S7c, spec step 4).
     if (!redeveloped.empty()) {
         StartRedevelopmentSites(redeveloped);
         cityChanged = true;
