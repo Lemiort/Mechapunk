@@ -86,6 +86,13 @@ After X5a (2026-12-12):
   They keep `entrance = plot.node` (two tests pin it). X7c2 moves every
   entrance to `EntranceOf`.
 - Validation checks set frontages: on an edge, no overlap.
+
+After X7c1 (2026-12-12): the view draws buildings on their frontage (`facing`,
+`ShapeToWorld`, `ShapeYawDegrees`, `ShapeHalfExtentsXZ` in CityViewInternal.hpp),
+parks on free street front, depots on their lot. Construction picks nodes
+(`nodesInOrder`) but still needs a free plot at the node (removed in X7c2).
+Streets count free land. Demolition and redevelopment use `Redevelopment::node`;
+MetroAuthority picks nodes, not plots.
 - Not yet: depots built later (MetroAuthority.cpp) get no frontage; the view
   still draws corners; parks are per corner.
 - The `turned` in `FloorRooms.cpp`, `LabFurnish.hpp`, `PlanWays.cpp`,
@@ -435,7 +442,12 @@ never weaken. **Check:** build, ctest, the quick run, `--town --days 400 --quiet
 2. Every new building's `entrance` is `EntranceOf` its frontage: generation
    (as now), construction sites, redevelopment and later depots. Update the
    tests that pin `entrance == plot.node` to expect `EntranceOf`.
-3. Construction no longer erases plots.
+3. Construction no longer erases plots. X7a kept a node a candidate only
+   while it held a free plot (`nodesInOrder` in Construction.cpp); drop that
+   condition: every node in order is a candidate, and `FindFrontage(..., reach 0)`
+   decides. Streets' ring trigger (X7b) already counts land, so growth still
+   lays rings when the land runs out: check that `--town --days 400` still
+   grows past 9 nodes and builds homes.
 **Tests:** seeds re-picked by sweep where counts moved. **Check:** build, ctest, the quick run, `--town --days 400 --quiet`.
 
 ### - [ ] X7c3. The corner type goes (city-streets, validation, streets, project-lists, view-core)
