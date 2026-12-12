@@ -1,0 +1,10 @@
+# The thigh: the hip ball, the leg, an armour plate in front and a piston behind.
+# One part of the robot figure (Props.cpp's RobotFigure), modelled at the size
+# of its box there: y up, the robot facing +z, the box's base centred on the
+# origin. The view stretches it onto the part's box, so it poses and swings
+# with the figure's joints; the colour is the part's.
+robot_thigh = sphere(0.07, segs=18) | move(0, 0.35, 0)
+  | add(cyl(0.06, 0.32, segs=18, axis=y, at=(0, 0.2, 0)))
+  | add(box(0.12, 0.24, 0.03, at=(0, 0.21, 0.065)) | bevel(sharp, 0.012))
+  | add(cyl(0.012, 0.28, segs=8, axis=y, at=(0, 0.19, -0.07)))
+  | add(cyl(0.065, 0.03, segs=18, axis=y, at=(0, 0.015, 0)))

@@ -1,0 +1,9 @@
+# The foot: the sole, the instep, the toe cap and the heel, longer in front of the ankle.
+# One part of the robot figure (Props.cpp's RobotFigure), modelled at the size
+# of its box there: y up, the robot facing +z, the box's base centred on the
+# origin. The view stretches it onto the part's box, so it poses and swings
+# with the figure's joints; the colour is the part's.
+robot_foot = box(0.13, 0.025, 0.26, at=(0, 0.0125, 0)) | bevel(sharp, 0.008)
+  | add(box(0.11, 0.05, 0.15, at=(0, 0.045, -0.03)) | bevel(sharp, 0.015))
+  | add(box(0.12, 0.035, 0.06, at=(0, 0.035, 0.1)) | bevel(sharp, 0.012))
+  | add(box(0.1, 0.04, 0.03, at=(0, 0.04, -0.115)))

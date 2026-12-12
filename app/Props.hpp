@@ -1,11 +1,26 @@
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
 #include <vector>
 
 #include <glm/ext/vector_float3.hpp>
 
 namespace mechapunk {
+
+// A model a prop's box can be drawn as (PropPart::mesh).
+enum class PartMesh : std::uint8_t {
+    None,
+    RobotHead,
+    RobotTorso,
+    RobotUpperArm,
+    RobotForearm,
+    RobotHand,
+    RobotThigh,
+    RobotShin,
+    RobotFoot,
+    Count
+};
 
 // One box of a prop, in meters. The box's base-center sits at `pivot + base`
 // before rotating by `angleX` degrees around the X axis through `pivot`, so
@@ -22,7 +37,15 @@ struct PropPart {
     bool glass{false};
     // Gives off light of its own color, like a neon tube, a bulb or a screen.
     bool glows{false};
+    // The model the box is drawn as, stretched onto it (PartMeshName); none
+    // draws the box itself, as does a model that did not load.
+    PartMesh mesh{PartMesh::None};
 };
+inline constexpr std::size_t kPartMeshes = static_cast<std::size_t>(PartMesh::Count);
+// The model of a part's mesh: "robot_head" for models/robot/robot_head.obj,
+// each modelled at its box's size with the box's base centred on its origin
+// (assets/forma/robot_*.forma); "" for none.
+[[nodiscard]] const char* PartMeshName(PartMesh mesh);
 
 // A piece of furniture or equipment made of boxes, standing on y = 0 with
 // its front facing +z. A catalog entry could later point to a model file

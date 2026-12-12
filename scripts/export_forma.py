@@ -22,11 +22,12 @@ FORMA = pathlib.Path("D:/Projects/forma/target/release/forma.exe")
 SOURCES = ROOT / "assets" / "forma"
 MODELS = ROOT / "assets" / "models" / "deco"
 METRO = ROOT / "assets" / "models" / "metro"
+ROBOT = ROOT / "assets" / "models" / "robot"
 
 
 def target_of(name: str) -> pathlib.Path:
-    """The OBJ a model exports to: the metro car's (task T1) in their own folder."""
-    folder = METRO if name.startswith("metro_") else MODELS
+    """The OBJ a model exports to: the metro car's (task T1) and the robot's in their own folders."""
+    folder = METRO if name.startswith("metro_") else ROBOT if name.startswith("robot_") else MODELS
     folder.mkdir(parents=True, exist_ok=True)
     return folder / f"{name}.obj"
 

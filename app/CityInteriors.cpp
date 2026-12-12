@@ -184,9 +184,21 @@ void CityView::ForEachPart(
 void CityView::SubmitModel(RenderQueue& queue, const PropModel& model,
                            vec3 origin, float yawDegrees, float tiltDegrees,
                            vec3 tint, float scale) {
+    if (!partMeshes_.loaded) {
+        partMeshes_.Load(assets_.ground);
+    }
     ForEachPart(model, origin, yawDegrees, tiltDegrees, scale,
                 [&](const PropPart& part, const Transform& transform) {
                     const auto material = PartMaterial(part, tint);
+                    // A part with a model: the model, modelled with the box's
+                    // base centred on its origin, stretched onto the box.
+                    const auto index = static_cast<std::size_t>(part.mesh);
+                    if (const Mesh* mesh = partMeshes_.meshes.at(index).get(); mesh != nullptr) {
+                        Transform fitted = transform;
+                        fitted.scale = transform.scale / partMeshes_.sizes.at(index);
+                        queue.SubmitOpaqueMesh(*mesh, fitted, material);
+                        return;
+                    }
                     if (part.glass) {
                         queue.SubmitTransparentMesh(*assets_.cube, transform,
                                                     material, kGlassOpacity);

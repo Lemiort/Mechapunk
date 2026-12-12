@@ -30,6 +30,7 @@
 #include "RenderQueue.hpp"
 #include "Scene.hpp"
 #include "SimulationHost.hpp"
+#include "PartMeshes.hpp"
 #include "TrainLook.hpp"
 #include "Transform.hpp"
 #include "mechapunk/sim/City.hpp"
@@ -593,9 +594,10 @@ private:
     std::optional<OpenInterior> interior_;
     // The kit's pieces of each building, until BuildStaticBatches batches them.
     std::map<std::uint64_t, std::vector<StaticItem>> buildingBlocks_;
-    // The metro car's meshes (TrainLook.hpp), loaded with the first train drawn.
+    // The car's meshes (TrainLook.hpp), loaded with the first train.
     void LoadTrainMeshes();
     bool trainLoaded_{false};
+    PartMeshes partMeshes_;
     std::array<std::unique_ptr<Mesh>, kTrainPieces> trainMeshes_{};
     bool kitLoaded_{false};
     KitMeshes kitMeshBounds_;
@@ -648,8 +650,7 @@ private:
     // How many of `streetLamps_` already have a spot light in the scene.
     std::size_t streetLampsLit_{0};
     std::vector<LitLamp> litLamps_;
-    // This frame's train lights (SubmitTrains), lit by UpdateLights from the
-    // pools starting here.
+    // Train lights this frame, lit from the pools starting here.
     std::vector<CarLights> trainBeams_;
     std::vector<glm::vec3> trainSaloons_;
     std::size_t trainBeamStart_{};

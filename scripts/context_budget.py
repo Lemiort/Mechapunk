@@ -185,7 +185,7 @@ MODULES = {
                        "app/LabInteriorWorkRooms.cpp"],
     "lab-homes": [I + "architect/LabPlan.hpp", "sim/src/architect/LabInteriorHomes.cpp"],
     "rendering": ["app/GameRenderer.hpp", "app/GameRenderer.cpp", "app/Props.hpp",
-                  "app/Props.cpp", "tests/FigureTests.cpp", "app/Rain.hpp", "app/Rain.cpp", "app/OrbitCamera.hpp"],
+                  "app/Props.cpp", "app/PartMeshes.hpp", "tests/FigureTests.cpp", "app/Rain.hpp", "app/Rain.cpp", "app/OrbitCamera.hpp"],
     "ui": ["app/main.cpp", "app/SimulationHost.hpp", "app/SimulationHost.cpp"],
     "startup": ["app/Startup.hpp", "app/Startup.cpp"],
     "ui-theme": ["app/UiTheme.hpp", "app/UiTheme.cpp", "app/UiPanels.cpp"],

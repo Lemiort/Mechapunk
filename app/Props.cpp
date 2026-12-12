@@ -389,30 +389,69 @@ PropModel RobotFigure(Pose pose, float phase, vec3 accent, Carried carried) {
                                   .parcel = carried == Carried::Parcel});
 }
 
+const char* PartMeshName(PartMesh mesh) {
+    using enum PartMesh;
+    switch (mesh) {
+        case RobotHead: return "robot_head";
+        case RobotTorso: return "robot_torso";
+        case RobotUpperArm: return "robot_upper_arm";
+        case RobotForearm: return "robot_forearm";
+        case RobotHand: return "robot_hand";
+        case RobotThigh: return "robot_thigh";
+        case RobotShin: return "robot_shin";
+        case RobotFoot: return "robot_foot";
+        case None:
+        case Count: break;
+    }
+    return "";
+}
+
 PropModel RobotFigure(Pose pose, float phase, vec3 accent, const FigureBody& body) {
+    using Mesh = PartMesh;
     const auto dented = [&](std::size_t part) { return ((body.dents >> part) & 1U) != 0; };
     const float swing = pose == Pose::Walking ? std::sin(phase) * 28.0F : 0.0F;
     PropModel m;
-    const auto limb = [](vec3 pivot, float length, float thickness,
-                         float angle, vec3 color) {
+    // A segment of a limb: from `from` to `to` meters below its joint at
+    // `pivot`, swung by `angle` with the rest of the limb, drawn as `mesh`.
+    // `forward` moves it ahead of the limb's line (a foot).
+    const auto segment = [](vec3 pivot, float from, float to, float thickness, float angle, vec3 color,
+                            Mesh mesh, float depth = 0.0F, float forward = 0.0F) {
         return PropPart{.pivot = pivot,
-                        .base = {0.0F, -length, 0.0F},
-                        .size = {thickness, length, thickness},
+                        .base = {0.0F, -to, forward},
+                        .size = {thickness, to - from, depth > 0.0F ? depth : thickness},
                         .angleX = angle,
-                        .color = color};
+                        .color = color,
+                        .mesh = mesh};
+    };
+    // An arm from its shoulder: the upper arm, the forearm and, unless it is
+    // lost, the hand, 0.62 m in all.
+    const auto arm = [&](vec3 shoulder, float angle, bool hand) {
+        m.push_back(segment(shoulder, 0.0F, 0.28F, 0.11F, angle, kChrome, Mesh::RobotUpperArm));
+        m.push_back(segment(shoulder, 0.28F, 0.52F, 0.1F, angle, kChrome, Mesh::RobotForearm));
+        if (hand) {
+            m.push_back(segment(shoulder, 0.52F, 0.62F, 0.11F, angle, kDarkMetal, Mesh::RobotHand));
+        }
     };
     if (pose == Pose::Sitting) {
         // Hips on a 0.45 m seat, thighs forward, shins down.
         constexpr float kHip = 0.45F;
-        m.push_back(Box(0, kHip, 0, 0.46F, 0.62F, 0.28F, accent));
+        PropPart torso = Box(0, kHip, 0, 0.46F, 0.62F, 0.28F, accent);
+        torso.mesh = Mesh::RobotTorso;
+        m.push_back(torso);
         for (const float side : {-0.11F, 0.11F}) {
-            m.push_back(limb({side, kHip + 0.08F, 0}, 0.45F, 0.17F, -90.0F,
-                             kDarkMetal));
-            m.push_back(Box(side, 0, 0.4F, 0.15F, kHip, 0.15F, kDarkMetal));
-            m.push_back(limb({side * 2.7F, kHip + 0.6F, 0}, 0.6F, 0.11F,
-                             -40.0F, kChrome));
+            m.push_back(segment({side, kHip + 0.08F, 0}, 0.0F, 0.45F, 0.17F, -90.0F, kDarkMetal, Mesh::RobotThigh));
+            PropPart shin = Box(side, 0.08F, 0.4F, 0.15F, kHip - 0.08F, 0.15F, kDarkMetal);
+            shin.mesh = Mesh::RobotShin;
+            m.push_back(shin);
+            PropPart foot = Box(side, 0.0F, 0.45F, 0.15F, 0.08F, 0.26F, kDarkMetal);
+            foot.mesh = Mesh::RobotFoot;
+            m.push_back(foot);
         }
-        m.push_back(Box(0, kHip + 0.65F, 0, 0.3F, 0.28F, 0.3F, kChrome));
+        arm({0.11F * 2.7F, kHip + 0.6F, 0}, -40.0F, body.rightHand);
+        arm({-0.11F * 2.7F, kHip + 0.6F, 0}, -40.0F, body.leftHand);
+        PropPart head = Box(0, kHip + 0.65F, 0, 0.3F, 0.28F, 0.3F, kChrome);
+        head.mesh = Mesh::RobotHead;
+        m.push_back(head);
         m.push_back(Box(0, kHip + 0.73F, 0.15F, 0.24F, 0.07F, 0.03F, kNeonCyan));
         if (dented(0)) {
             m.push_back(Box(0.08F, kHip + 0.78F, 0.1F, 0.1F, 0.1F, 0.1F, kBlack));
@@ -424,31 +463,28 @@ PropModel RobotFigure(Pose pose, float phase, vec3 accent, const FigureBody& bod
     }
     // Standing, walking, and lying (the standing figure tipped onto its
     // back by whoever places it).
-    m.push_back(Box(0, 0.85F, 0, 0.46F, 0.62F, 0.28F, accent));
+    PropPart torso = Box(0, 0.85F, 0, 0.46F, 0.62F, 0.28F, accent);
+    torso.mesh = Mesh::RobotTorso;
+    m.push_back(torso);
     for (const float side : {-0.11F, 0.11F}) {
-        // A limp halves the swing of the left leg.
+        // A limp halves the swing of the left leg. The leg: thigh, shin and
+        // foot, 0.85 m from the hip to the ground, swinging as one.
         const float legSwing = (side < 0.0F ? swing : -swing) * (side < 0.0F && body.limp ? 0.5F : 1.0F);
-        m.push_back(limb({side, 0.85F, 0}, 0.85F, 0.17F, legSwing, kDarkMetal));
-        m.push_back(
-            limb({side * 2.7F, 1.45F, 0}, 0.62F, 0.11F, -legSwing, kChrome));
+        const vec3 hip{side, 0.85F, 0.0F};
+        m.push_back(segment(hip, 0.0F, 0.42F, 0.17F, legSwing, kDarkMetal, Mesh::RobotThigh));
+        m.push_back(segment(hip, 0.42F, 0.77F, 0.15F, legSwing, kDarkMetal, Mesh::RobotShin));
+        m.push_back(segment(hip, 0.77F, 0.85F, 0.15F, legSwing, kDarkMetal, Mesh::RobotFoot, 0.26F, 0.05F));
     }
-    m.push_back(Box(0, 1.5F, 0, 0.3F, 0.28F, 0.3F, kChrome));
+    PropPart head = Box(0, 1.5F, 0, 0.3F, 0.28F, 0.3F, kChrome);
+    head.mesh = Mesh::RobotHead;
+    m.push_back(head);
     m.push_back(Box(0, 1.58F, 0.15F, 0.24F, 0.07F, 0.03F, kNeonCyan));
-    // The hands, one at the end of each arm; a lost hand leaves the arm bare.
-    // The right arm swings with the old shopping bag's angle, the left one
-    // against it.
+    // The arms, the right one swinging with the old shopping bag's angle, the
+    // left one against it; a lost hand leaves the arm bare.
     const vec3 rightShoulder{0.11F * 2.7F, 1.45F, 0.0F};
     const vec3 leftShoulder{-0.11F * 2.7F, 1.45F, 0.0F};
-    m.push_back(limb(rightShoulder, 0.5F, 0.09F, swing, kChrome));
-    m.push_back(limb(leftShoulder, 0.5F, 0.09F, -swing, kChrome));
-    if (body.rightHand) {
-        m.push_back(PropPart{.pivot = rightShoulder, .base = {0.0F, -0.56F, 0.0F},
-                             .size = {0.11F, 0.1F, 0.11F}, .angleX = swing, .color = kDarkMetal});
-    }
-    if (body.leftHand) {
-        m.push_back(PropPart{.pivot = leftShoulder, .base = {0.0F, -0.56F, 0.0F},
-                             .size = {0.11F, 0.1F, 0.11F}, .angleX = -swing, .color = kDarkMetal});
-    }
+    arm(rightShoulder, swing, body.rightHand);
+    arm(leftShoulder, -swing, body.leftHand);
     if (body.shopping) {
         // Hanging from the right hand, swinging with the arm.
         m.push_back(PropPart{.pivot = rightShoulder,
@@ -469,12 +505,12 @@ PropModel RobotFigure(Pose pose, float phase, vec3 accent, const FigureBody& bod
     }
     if (body.baton) {
         // A baton held forward in the right hand.
-        m.push_back(PropPart{.pivot = rightShoulder, .base = {0.0F, -0.6F, 0.2F},
+        m.push_back(PropPart{.pivot = rightShoulder, .base = {0.0F, -0.62F, 0.2F},
                              .size = {0.04F, 0.04F, 0.45F}, .angleX = swing, .color = kBlack});
     }
     if (body.tool) {
         // A tool in the left hand.
-        m.push_back(PropPart{.pivot = leftShoulder, .base = {0.0F, -0.7F, 0.0F},
+        m.push_back(PropPart{.pivot = leftShoulder, .base = {0.0F, -0.72F, 0.0F},
                              .size = {0.07F, 0.22F, 0.07F}, .angleX = -swing, .color = kYellow});
     }
     // Dents on the parts that are badly damaged.

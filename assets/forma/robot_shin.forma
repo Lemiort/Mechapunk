@@ -1,0 +1,9 @@
+# The shin: the knee cap, the leg, the calf armour behind and the ankle ring.
+# One part of the robot figure (Props.cpp's RobotFigure), modelled at the size
+# of its box there: y up, the robot facing +z, the box's base centred on the
+# origin. The view stretches it onto the part's box, so it poses and swings
+# with the figure's joints; the colour is the part's.
+robot_shin = box(0.1, 0.08, 0.04, at=(0, 0.3, 0.055)) | bevel(sharp, 0.012)
+  | add(cyl(0.055, 0.32, segs=16, axis=y, at=(0, 0.18, 0)))
+  | add(box(0.1, 0.2, 0.05, at=(0, 0.2, -0.045)) | bevel(sharp, 0.015))
+  | add(cyl(0.06, 0.03, segs=16, axis=y, at=(0, 0.015, 0)))

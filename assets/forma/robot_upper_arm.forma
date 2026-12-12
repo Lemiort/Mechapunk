@@ -1,0 +1,9 @@
+# The upper arm: the shoulder ball, the arm with a plate on its front, and a ring at the elbow.
+# One part of the robot figure (Props.cpp's RobotFigure), modelled at the size
+# of its box there: y up, the robot facing +z, the box's base centred on the
+# origin. The view stretches it onto the part's box, so it poses and swings
+# with the figure's joints; the colour is the part's.
+robot_upper_arm = sphere(0.05, segs=16) | move(0, 0.23, 0)
+  | add(cyl(0.038, 0.22, segs=16, axis=y, at=(0, 0.12, 0)))
+  | add(box(0.06, 0.13, 0.02, at=(0, 0.13, 0.04)) | bevel(sharp, 0.006))
+  | add(cyl(0.045, 0.03, segs=16, axis=y, at=(0, 0.015, 0)))

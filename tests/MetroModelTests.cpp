@@ -15,6 +15,7 @@
 #include <string_view>
 #include <vector>
 
+#include "Props.hpp"
 #include "RouteWalks.hpp"
 #include "TrainLook.hpp"
 
@@ -28,9 +29,9 @@ struct ObjVertex {
     float z{};
 };
 
-// The `v` lines of a metro model's OBJ.
-std::vector<ObjVertex> VerticesOf(std::string_view name) {
-    std::ifstream in(kModelDirectory / "metro" / (std::string{name} + ".obj"));
+// The `v` lines of a metro model's OBJ (or another folder's).
+std::vector<ObjVertex> VerticesOf(std::string_view name, std::string_view folder = "metro") {
+    std::ifstream in(kModelDirectory / folder / (std::string{name} + ".obj"));
     std::vector<ObjVertex> vertices;
     std::string line;
     while (std::getline(in, line)) {
@@ -285,5 +286,24 @@ TEST(MetroModel, TheHeadlampsLightTheRailsAhead) {
         EXPECT_LT(lights.beamTarget.y, lights.headlamp.y);
         EXPECT_NEAR(glm::distance(lights.saloon, middle) / kUnit, mechapunk::kSaloonLampMeters, 1e-3F);
         EXPECT_LT(mechapunk::kSaloonLampMeters, kHeight);
+    }
+}
+
+// The robot's part models are stretched onto their parts' boxes, so each must
+// stand with its base centred on its origin like the box (Props.hpp).
+TEST(RobotModel, EveryPartStandsOnItsBoxBase) {
+    for (std::size_t index = 1; index < mechapunk::kPartMeshes; ++index) {
+        const std::string_view name = mechapunk::PartMeshName(static_cast<mechapunk::PartMesh>(index));
+        const std::vector<ObjVertex> vertices = VerticesOf(name, "robot");
+        ASSERT_FALSE(vertices.empty()) << name << ": run python scripts/export_forma.py";
+        ObjVertex low = vertices.front();
+        ObjVertex high = vertices.front();
+        for (const ObjVertex& vertex : vertices) {
+            low = {std::min(low.x, vertex.x), std::min(low.y, vertex.y), std::min(low.z, vertex.z)};
+            high = {std::max(high.x, vertex.x), std::max(high.y, vertex.y), std::max(high.z, vertex.z)};
+        }
+        EXPECT_NEAR(low.y, 0.0F, 0.002F) << name;
+        EXPECT_NEAR((low.x + high.x) / 2.0F, 0.0F, 0.01F) << name;
+        EXPECT_NEAR((low.z + high.z) / 2.0F, 0.0F, 0.01F) << name;
     }
 }
