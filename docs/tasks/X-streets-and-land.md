@@ -480,7 +480,26 @@ until X7c4 replaces it.
 **Tests:** ctest passes; seeds re-picked by sweep where the smaller blocks moved
 counts. **Check:** build, ctest, the quick run.
 
-### - [ ] X8. A city sized for its frontage (generation)
+### - [ ] X8. A city sized for its frontage (generation) - held, needs a design pass
+
+**Tried 2026-12-13 and reverted:** the formula below gives about 6.9 buildings a
+node instead of 3, so the grid shrinks and four tests fail for real reasons:
+fewer metro lines (TransitGrowth, MetroAuthority.EachLineSavesItsOwnDepot),
+fewer commuters (Transit.RidersPayAndBrokeRobotsWalk), and workplaces whose
+height no longer covers their staff (CityWorkplaces.AWorkplacesHeightIsTheLeastThatCovers).
+Decide with the user how dense a city should be, and how the metro and
+centrality scale, before redoing it.
+
+Long run after X7c4, `--seed 1 --robots 10000 --days 40`, day 40:
+- `homes: 5190 in dorms, 3167 in studios, 536 in flats, 1003 in two-bedroom flats, 104 in penthouses; 796 sharing; supplies at 95%; 302 venues, 10 empty units`
+- `economy: money 5096293 ... 5096293 in all, destroyed 0; wages 950719 at 101%`
+- `crime: 85 robberies, 8 arrests, 4 gang fights; 985 in gangs`; metro 19304 trips.
+
+**Found, not part of X:** generation leaves some buildings with no rooms at all
+(seed 2, 3000 robots: 7 twin-tower habitats and all 6 malls of 148
+buildings). Rooms come from the plan, which reads only style, lot, floors and
+id, so this is from task S, not X. Needs its own fix.
+
 **Depends on:** X7c4. **Save change:** no.
 **Open:** `sim/src/City.cpp` (`GridSizeFor`).
 **Do:** `kBuildingsPerNode` (3.0, from the corner rule) becomes
