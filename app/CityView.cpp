@@ -22,6 +22,7 @@
 #include <glm/trigonometric.hpp>
 
 #include "mechapunk/sim/GameTime.hpp"
+#include "mechapunk/sim/Land.hpp"
 #include "mechapunk/sim/Random.hpp"
 #include "mechapunk/sim/Venues.hpp"
 
@@ -44,6 +45,16 @@ vec2 LotOffset(const sim::Building& building) {
                     (static_cast<float>(building.lotWidth) * 0.5F * kS),
                 (kStreetWidth * 0.5F) +
                     (static_cast<float>(building.lotDepth) * 0.5F * kS)};
+}
+
+// The middle of a building's lot on the ground, in world units (task X,
+// decision 4): the centre of the LotRect its frontage stands on, metres
+// times kS.
+vec3 LotCenterOnGround(const sim::City& city, const sim::Building& building) {
+    const sim::LandRect lot = sim::LotRect(city, building.frontage,
+                                           building.lotWidth, building.lotDepth);
+    return vec3{(static_cast<float>(lot.x0 + lot.x1) * 0.5F) * kS, 0.0F,
+                (static_cast<float>(lot.z0 + lot.z1) * 0.5F) * kS};
 }
 
 constexpr float kWalkerPickRadius = 0.7F * kS;
@@ -231,21 +242,34 @@ CityView::CityView(const sim::City& city, std::uint64_t seed,
     AddStreetLamps();
     DrawMetro();
 
-    // Simulated buildings take the corners next to their entrance first.
-    // Which corners are left free is saved state (`City::lots`), so the
-    // placement below only needs to know how far along a node's buildings it
-    // has come; the parks are drawn from the plots themselves.
+    // A building stands on its frontage's lot (task X): the middle of its
+    // LotRect, facing its street. One without a frontage keeps the corner
+    // rule: the corners next to its entrance first. Which corners are left
+    // free is saved state (`City::lots`), so the placement below only needs
+    // to know how far along a node's buildings it has come; the parks are
+    // drawn from the plots themselves.
     std::map<std::uint32_t, std::uint32_t> usedSlots;
     for (const sim::Building& building : city_.buildings) {
-        const std::uint32_t slot = usedSlots[building.entrance.value]++;
-        const vec2 quadrant = kQuadrants.at(slot % kQuadrants.size());
-        // A fifth building at one corner moves to the far side of the block.
-        const float ring = slot < kQuadrants.size() ? 1.0F : 3.0F;
-        const vec2 offset = LotOffset(building);
-        const vec3 centerOnGround =
-            NodePosition(building.entrance) +
-            vec3{quadrant.x * offset.x * ring, 0.0F,
-                 quadrant.y * offset.y * ring};
+        vec3 centerOnGround;
+        std::uint8_t facing;
+        if (building.frontage.IsSet()) {
+            centerOnGround = LotCenterOnGround(city_, building);
+            facing = sim::FacingOf(city_, building.frontage);
+        } else {
+            const std::uint32_t slot = usedSlots[building.entrance.value]++;
+            const vec2 quadrant = kQuadrants.at(slot % kQuadrants.size());
+            // A fifth building at one corner moves to the far side of the block.
+            const float ring = slot < kQuadrants.size() ? 1.0F : 3.0F;
+            const vec2 offset = LotOffset(building);
+            centerOnGround =
+                NodePosition(building.entrance) +
+                vec3{quadrant.x * offset.x * ring, 0.0F,
+                     quadrant.y * offset.y * ring};
+            // The street is to the north (-z) when the building sits south
+            // of its intersection: face it with the facing's quarter turn
+            // (task X, decision 6).
+            facing = static_cast<std::uint8_t>(quadrant.y > 0.0F ? 2 : 0);
+        }
         const float height = static_cast<float>(building.floors) * kFloorHeight;
         BuildingShape& shape = shapes_[building.id.value];
         shape = {.center = centerOnGround,
@@ -253,10 +277,7 @@ CityView::CityView(const sim::City& city, std::uint64_t seed,
                  .floors = building.floors,
                  .halfWidth = static_cast<float>(building.lotWidth) * 0.5F * kS,
                  .halfDepth = static_cast<float>(building.lotDepth) * 0.5F * kS,
-                 // The street is to the north (-z) when the building sits
-                 // south of its intersection: face it with the facing's
-                 // quarter turn (task X, decision 6).
-                 .facing = static_cast<std::uint8_t>(quadrant.y > 0.0F ? 2 : 0),
+                 .facing = facing,
                  .scaffold = IsSite(building)};
         if (shape.scaffold) {
             // A site a saved city holds is a scaffold, as AddBuilding draws one,
@@ -432,19 +453,29 @@ vec3 CityView::PlotCenter(const sim::Building& building) const {
 }
 
 void CityView::AddBuilding(const sim::Building& building, const bool site) {
-    const vec3 centerOnGround = PlotCenter(building);
+    // A building on a frontage stands on its lot's middle, facing its street
+    // (task X); one without keeps the corner rule of PlotCenter below.
+    vec3 centerOnGround;
+    std::uint8_t facing;
+    if (building.frontage.IsSet()) {
+        centerOnGround = LotCenterOnGround(city_, building);
+        facing = sim::FacingOf(city_, building.frontage);
+    } else {
+        centerOnGround = PlotCenter(building);
+        // The street is to the north (-z) when the building sits south of
+        // its intersection: face it with the facing's quarter turn (task X,
+        // decision 6).
+        const bool streetNorth =
+            centerOnGround.z > NodePosition(building.entrance).z;
+        facing = static_cast<std::uint8_t>(streetNorth ? 2 : 0);
+    }
     const float height = static_cast<float>(building.floors) * kFloorHeight;
-    // The street is to the north (-z) when the building sits south of its
-    // intersection: face it with the facing's quarter turn (task X,
-    // decision 6).
-    const bool streetNorth =
-        centerOnGround.z > NodePosition(building.entrance).z;
     shapes_[building.id.value] = {.center = centerOnGround,
                                   .height = height,
                                   .floors = building.floors,
                                   .halfWidth = static_cast<float>(building.lotWidth) * 0.5F * kS,
                                   .halfDepth = static_cast<float>(building.lotDepth) * 0.5F * kS,
-                                  .facing = static_cast<std::uint8_t>(streetNorth ? 2 : 0),
+                                  .facing = facing,
                                   .scaffold = site};
     if (site) {
         // A building going up is a scaffold: one thin slab per finished

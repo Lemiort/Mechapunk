@@ -349,7 +349,7 @@ and the `.turned =` lines. `rg -n "shape.turned|\.turned =" app` must find nothi
 (units' `turned` stay, see "State so far").
 **Tests:** none new. **Check:** build, ctest. The user looks in the game.
 
-### - [ ] X6b1. Buildings stand on their frontage in the view (view-core)
+### - [x] X6b1. Buildings stand on their frontage in the view (view-core)
 **Depends on:** X5b2, X6a3. **Save change:** no.
 **Open:** `app/CityView.cpp` (the constructor's building loop, `rg -n "usedSlots|LotOffset|kQuadrants" app/CityView.cpp`,
 and the shape made for a new project, `rg -n "centerOnGround.z" app/CityView.cpp`), `Land.hpp`.
