@@ -131,34 +131,52 @@ void CityView::BatchStaticsFor(std::uint64_t building) {
     statics_.shrink_to_fit();
 }
 
-void CityView::AddPark(vec3 center, sim::Pcg32& random) {
+void CityView::AddPark(sim::LandRect lot, sim::Pcg32& random) {
+    // The park fills its lot (task X, step X6b2): grass over the whole rect,
+    // a path along its longer axis - the stretch's direction - trees either
+    // side of the path, and benches along it.
+    const float widthMeters = static_cast<float>(lot.x1 - lot.x0);
+    const float depthMeters = static_cast<float>(lot.z1 - lot.z0);
+    const bool alongX = widthMeters >= depthMeters;
+    const float along = std::max(widthMeters, depthMeters);
+    const float across = std::min(widthMeters, depthMeters);
+    const vec3 center{(static_cast<float>(lot.x0 + lot.x1)) * 0.5F * kS, 0.0F,
+                      (static_cast<float>(lot.z0 + lot.z1)) * 0.5F * kS};
     const std::shared_ptr<const Material> grass = assets_.palette->Get(kGrass);
     const std::shared_ptr<const Material> path = assets_.palette->Get(kPavement);
     statics_.push_back({.mesh = assets_.cube.get(),
                         .transform = {.position = center,
                                       .rotationDegrees = vec3(0.0F),
-                                      .scale = {kBuildingWidth * 0.95F, 0.15F * kS,
-                                                kBuildingDepth * 0.95F}},
+                                      .scale = {widthMeters * kS, 0.15F * kS,
+                                                depthMeters * kS}},
                         .material = grass});
+    vec3 pathScale{2.0F * kS, 0.17F * kS, along * kS};
+    if (alongX) {
+        pathScale = {along * kS, 0.17F * kS, 2.0F * kS};
+    }
     statics_.push_back({.mesh = assets_.cube.get(),
                         .transform = {.position = center,
                                       .rotationDegrees = vec3(0.0F),
-                                      .scale = {kBuildingWidth * 0.95F, 0.17F * kS,
-                                                2.0F * kS}},
+                                      .scale = pathScale},
                         .material = path});
     // A few trees, and benches along the path.
     const int trees = static_cast<int>(random.UniformInt(4, 7));
     for (int tree = 0; tree < trees; ++tree) {
-        const float x = (static_cast<float>(random.UniformInt(0, 100)) / 100.0F - 0.5F) *
-                        (kFootprintWidthMeters - 4.0F);
+        const float alongT =
+            (static_cast<float>(random.UniformInt(0, 100)) / 100.0F - 0.5F) * (along - 4.0F);
         const float side = tree % 2 == 0 ? 1.0F : -1.0F;
-        const float z = side * (3.0F + (static_cast<float>(random.UniformInt(0, 100)) /
-                                        100.0F * (kFootprintDepthMeters * 0.5F - 5.0F)));
-        AddStaticModel(Prop(PropKind::Tree), center + (vec3{x, 0.0F, z} * kS),
+        const float acrossT =
+            side * (3.0F + (static_cast<float>(random.UniformInt(0, 100)) /
+                            100.0F * (across * 0.5F - 5.0F)));
+        const vec3 offset =
+            alongX ? vec3(alongT, 0.0F, acrossT) : vec3(acrossT, 0.0F, alongT);
+        AddStaticModel(Prop(PropKind::Tree), center + (offset * kS),
                        static_cast<float>(random.UniformInt(0, 359)));
     }
-    for (const float x : {-6.0F, 6.0F}) {
-        AddStaticModel(Prop(PropKind::Bench), center + (vec3{x, 0.0F, 1.6F} * kS), 180.0F);
+    for (const float alongB : {-6.0F, 6.0F}) {
+        const vec3 offset =
+            alongX ? vec3(alongB, 0.0F, 1.6F) : vec3(1.6F, 0.0F, alongB);
+        AddStaticModel(Prop(PropKind::Bench), center + (offset * kS), 180.0F);
     }
 }
 

@@ -360,7 +360,7 @@ its front: use `ShapeToWorld` with the front at `+halfDepth` in plan metres.
 A building without a frontage keeps the corner rule.
 **Tests:** none new. **Check:** build, ctest.
 
-### - [ ] X6b2. Parks on free street front (view-core)
+### - [x] X6b2. Parks on free street front (view-core)
 **Depends on:** X6b1. **Save change:** no.
 **Open:** `app/CityView.cpp` (`DrawParks`, `AddPark`'s signature), `Land.hpp`.
 **Do:** replace the per-corner parks.

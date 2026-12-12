@@ -31,15 +31,8 @@
 namespace mechapunk {
 namespace {
 
-// Distance from an intersection to the center of a building beside it:
-// half a street and half the building; the street's half already holds
-// the pavement (task X, decision 1). Parks keep this old size; buildings
-// stand on their own lots (task S4a), read with LotOffset.
-constexpr vec2 kQuadrantOffset{(kStreetWidth * 0.5F) + (kBuildingWidth * 0.5F),
-                               (kStreetWidth * 0.5F) + (kBuildingDepth * 0.5F)};
-
-// The same distance for a building of its own lot: half a street and half
-// the lot, per axis toward the corner.
+// The distance from an intersection to the center of a building beside it:
+// half a street and half the lot, per axis toward the corner (task S4a).
 vec2 LotOffset(const sim::Building& building) {
     return vec2{(kStreetWidth * 0.5F) +
                     (static_cast<float>(building.lotWidth) * 0.5F * kS),
@@ -61,6 +54,13 @@ constexpr float kWalkerPickRadius = 0.7F * kS;
 
 // Separate random stream so decoration never affects the simulation.
 constexpr std::uint64_t kDecorationStream = 100;
+
+// A park on the free street front (task X, step X6b2): a lot 16 m deep,
+// back from the street like a building's lot, on a stretch of at least
+// 16 m along the street, capped at 40 m.
+constexpr std::uint32_t kParkDepthMeters = 16;
+constexpr std::uint32_t kParkMinMeters = 16;
+constexpr std::uint32_t kParkMaxMeters = 40;
 
 constexpr vec3 kHabitatNeon{0.1F, 0.9F, 1.0F};
 
@@ -179,26 +179,55 @@ void CityView::DrawGround() {
     });
 }
 
-// A park on every free plot inside the grid's bounds, redrawn whenever the plots
-// change: a plot a project takes loses its park the night its site starts, so
-// no grass or tree is left standing inside the building raised there. Each
-// plot's trees come from its own stream, so a park keeps its look when others go.
+// Parks on the free street front (task X, step X6b2): on each side of each
+// edge, every stretch of at least 16 m where a 16 m deep lot fits the free
+// land gets a park on that rect, capped at 40 m with the next starting after
+// the cap. Parks outside the grid's bounding box are skipped, as the corner
+// parks were. Each park's trees come from its own stream, so a park keeps its
+// look when others go.
 void CityView::DrawParks() {
     BatchApart(kParksBatch, [this] {
-        for (const sim::CityLot& lot : city_.lots) {
-            const vec2 quadrant = kQuadrants.at(lot.corner);
-            const vec3 position =
-                NodePosition(lot.node) +
-                vec3{quadrant.x * kQuadrantOffset.x, 0.0F, quadrant.y * kQuadrantOffset.y};
-            // A corner outside the grid's bounding box gets no park.
-            const bool insideCity = position.x > minimum_.x && position.z > minimum_.z &&
-                                    position.x < maximum_.x && position.z < maximum_.z;
-            if (insideCity) {
-                sim::Pcg32 random = sim::Pcg32::FromSeed(
-                    seed_, kDecorationStream + 1 +
-                               ((static_cast<std::uint64_t>(lot.node.value) * sim::kCornersPerNode) +
-                                lot.corner));
-                AddPark(position, random);
+        const sim::LandMap land = sim::LandOf(city_);
+        const auto fits = [&](const sim::CityEdge& edge, std::int32_t side,
+                              std::uint32_t offset, std::uint32_t width) {
+            const sim::Frontage frontage{edge.from, edge.to, side, offset};
+            return land.Fits(sim::LotRect(city_, frontage, width, kParkDepthMeters));
+        };
+        for (std::size_t i = 0; i < city_.edges.size(); ++i) {
+            const sim::CityEdge& edge = city_.edges[i];
+            for (const std::int32_t side : {1, -1}) {
+                std::uint32_t offset = 0;
+                while (offset + kParkMinMeters <= edge.lengthMeters) {
+                    // A stretch starts where the smallest lot fits; it grows
+                    // to the cap as far as the free land allows.
+                    if (!fits(edge, side, offset, kParkMinMeters)) {
+                        ++offset;
+                        continue;
+                    }
+                    std::uint32_t width = kParkMinMeters;
+                    while (width < kParkMaxMeters &&
+                           offset + width + 1 <= edge.lengthMeters &&
+                           fits(edge, side, offset, width + 1)) {
+                        ++width;
+                    }
+                    const sim::LandRect lot = sim::LotRect(
+                        city_, sim::Frontage{edge.from, edge.to, side, offset},
+                        width, kParkDepthMeters);
+                    const vec3 position{(static_cast<float>(lot.x0 + lot.x1)) * 0.5F * kS,
+                                        0.0F,
+                                        (static_cast<float>(lot.z0 + lot.z1)) * 0.5F * kS};
+                    // A park outside the grid's bounding box gets none.
+                    if (position.x > minimum_.x && position.z > minimum_.z &&
+                        position.x < maximum_.x && position.z < maximum_.z) {
+                        const std::uint64_t stream =
+                            kDecorationStream + 1 +
+                            (static_cast<std::uint64_t>(i) * 2 + (side > 0 ? 0 : 1)) * 4096 +
+                            offset;
+                        sim::Pcg32 random = sim::Pcg32::FromSeed(seed_, stream);
+                        AddPark(lot, random);
+                    }
+                    offset += width;
+                }
             }
         }
     });
@@ -246,8 +275,8 @@ CityView::CityView(const sim::City& city, std::uint64_t seed,
     // LotRect, facing its street. One without a frontage keeps the corner
     // rule: the corners next to its entrance first. Which corners are left
     // free is saved state (`City::lots`), so the placement below only needs
-    // to know how far along a node's buildings it has come; the parks are
-    // drawn from the plots themselves.
+    // to know how far along a node's buildings it has come; the parks stand
+    // on the free street front, not on the plots (task X, step X6b2).
     std::map<std::uint32_t, std::uint32_t> usedSlots;
     for (const sim::Building& building : city_.buildings) {
         vec3 centerOnGround;
@@ -328,7 +357,7 @@ CityView::CityView(const sim::City& city, std::uint64_t seed,
                                   .unit = units[index]->id});
         }
     }
-    // Corners without a building are small parks.
+    // Free street front gets parks (task X, step X6b2).
     DrawParks();
     BuildStaticBatches();
 }
@@ -391,12 +420,14 @@ void CityView::UpdateCity(const sim::City& city,
         stationRoutes_.clear();
         DrawMetro();
     }
+    city_.buildings = city.buildings;
     // Plots taken by a project or added by a ring of streets: the parks follow.
+    // A park reads every building's frontage through LandOf (task X, step
+    // X6b2), so the buildings are in place before the parks are drawn.
     if (grew || city.lots != city_.lots) {
         city_.lots = city.lots;
         DrawParks();
     }
-    city_.buildings = city.buildings;
     rooms_ = sim::RoomIndex(city_);
     floorRooms_.clear();
     roomWays_.clear();

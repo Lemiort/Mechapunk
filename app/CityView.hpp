@@ -36,6 +36,7 @@
 #include "TrainLook.hpp"
 #include "Transform.hpp"
 #include "mechapunk/sim/City.hpp"
+#include "mechapunk/sim/Land.hpp"
 #include "mechapunk/sim/Metro.hpp"
 #include "mechapunk/sim/Random.hpp"
 
@@ -506,8 +507,8 @@ private:
                         float yawDegrees);
     // Lamps along the edges from `firstEdge` on (a grown city adds only the new ones).
     void AddStreetLamps(std::size_t firstEdge = 0);
-    // Draws the streets, lamps and parks a grown city added: nodes from
-    // `firstNode` and edges from `firstEdge` on, and the plots that came inside.
+    // Draws the streets and lamps a grown city added and a ground as wide as
+    // the city now is; the parks and the metro are redrawn whole by UpdateCity.
     void AddGrownStreets(std::size_t firstEdge);
     // Batches drawn apart from the others, so each can be replaced whole: the
     // ground, the parks and the metro. Keys no entity id reaches.
@@ -517,8 +518,8 @@ private:
     void BatchApart(std::uint64_t key, const std::function<void()>& draw);
     void DrawGround();
     void DrawParks();
-    // Grass, trees and benches on a corner without a building.
-    void AddPark(glm::vec3 center, sim::Pcg32& random);
+    // Grass, trees and benches on a park's lot (task X, step X6b2).
+    void AddPark(sim::LandRect lot, sim::Pcg32& random);
     void SubmitBox(RenderQueue& queue, glm::vec3 minimum, glm::vec3 maximum,
                    glm::vec3 color, bool glass);
     void SubmitInterior(RenderQueue& queue, const WorldFrame& frame,

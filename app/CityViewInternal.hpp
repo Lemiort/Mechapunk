@@ -41,10 +41,6 @@ constexpr float kStreetWidth = static_cast<float>(sim::kStreetWidthMeters) * kS;
 
 constexpr float kStreetHeight = 0.08F * kS;
 
-constexpr float kBuildingWidth = kFootprintWidthMeters * kS;
-
-constexpr float kBuildingDepth = kFootprintDepthMeters * kS;
-
 constexpr float kSlabMeters = 0.2F;
 
 // Robots in apartments sleep in this part of the day, else sit on the sofa.
