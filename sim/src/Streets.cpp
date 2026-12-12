@@ -13,11 +13,17 @@
 
 #include "mechapunk/sim/City.hpp"
 #include "mechapunk/sim/Construction.hpp"
+#include "mechapunk/sim/Land.hpp"
 #include "mechapunk/sim/World.hpp"
 
 namespace mechapunk::sim {
 
 namespace {
+
+// The lot a node is probed with when the free land is counted (task X,
+// step X7b): a small 24 x 24 lot. A node counts as free when its land
+// still holds one; the town runs out when too few nodes do.
+constexpr std::uint32_t kProbeLotMeters = 24;
 
 // The distance in metres between two nodes of the grown grid.
 std::uint32_t NodeDistanceMeters(const CityNode& a, const CityNode& b) {
@@ -31,17 +37,37 @@ std::uint32_t NodeDistanceMeters(const CityNode& a, const CityNode& b) {
 void World::ReviewStreets() {
     City& city = state_.city;
     const auto freePlotsMin = static_cast<std::size_t>(state_.settings.city.freePlotsMin);
-    // With zoning, each side counts its own plots: a ring is laid when either
-    // homes or workplaces run out of land on their side.
+    // A town that never grows (freePlotsMin == 0), or one with no streets
+    // yet, has nothing to review. The land map below is a full 1 m grid,
+    // so it is built only when a ring could be laid.
+    if (freePlotsMin == 0 || city.nodes.empty() || city.edges.empty()) {
+        return;
+    }
+    // With zoning, each side counts its own nodes: a ring is laid when
+    // either homes or workplaces run out of land on their side. The free
+    // land is measured on the 1 m grid, not by the corner records (task X,
+    // step X7b): a node counts when a 24 x 24 lot still fits on the land
+    // around it, and the count stops at `freePlotsMin`.
     const Zoning zoning = ZoningOf(city);
     const bool zoned = state_.settings.construction.zoning != 0;
+    const LandMap land = LandOf(city);
     const auto plotsFor = [&](BuildingKind kind) {
-        return static_cast<std::size_t>(std::ranges::count_if(city.lots, [&](const CityLot& lot) {
-            return !zoned || zoning.Allows(kind, city.nodes[lot.node.value]);
-        }));
+        std::size_t count = 0;
+        for (const CityNode& node : city.nodes) {
+            if (zoned && !zoning.Allows(kind, node)) {
+                continue;
+            }
+            if (FindFrontage(city, land, node.id, kProbeLotMeters,
+                             kProbeLotMeters, 0)
+                    .has_value() &&
+                ++count >= freePlotsMin) {
+                break;
+            }
+        }
+        return count;
     };
-    if (freePlotsMin == 0 || city.nodes.empty() || city.edges.empty() ||
-        std::min(plotsFor(BuildingKind::Habitat), plotsFor(BuildingKind::Workplace)) >= freePlotsMin) {
+    if (std::min(plotsFor(BuildingKind::Habitat),
+                 plotsFor(BuildingKind::Workplace)) >= freePlotsMin) {
         return;
     }
     // The grid: its columns and rows are the distinct node x and z values,
@@ -67,8 +93,27 @@ void World::ReviewStreets() {
     // drawn once per ring from the default range (task X, decision 2). Its
     // nodes take the grid's own column x and row z values, plus the four
     // ring corners.
-    const std::int32_t gap = static_cast<std::int32_t>(state_.random.UniformInt(
+    std::int32_t gap = static_cast<std::int32_t>(state_.random.UniformInt(
         CityParams{}.blockMinMeters, CityParams{}.blockMaxMeters));
+    // A lot on an edge street of the grid stands 11 m from its centre
+    // line and runs its depth further back, so it can reach past the
+    // grid's bounding box; the ring must stand clear of all of them (task
+    // X, step X7b). The gap is the drawn one, or the depth of the deepest
+    // such lot plus 23 m: the lot's 11 m stand-off from the line, half
+    // the ring street, and a metre.
+    std::uint32_t deepestOutside = 0;
+    for (const Building& building : city.buildings) {
+        if (!building.frontage.IsSet()) {
+            continue;
+        }
+        const LandRect rect = LotRect(city, building.frontage, building.lotWidth,
+                                      building.lotDepth);
+        if (rect.x0 < columns.front() || rect.x1 > columns.back() ||
+            rect.z0 < rows.front() || rect.z1 > rows.back()) {
+            deepestOutside = std::max(deepestOutside, building.lotDepth);
+        }
+    }
+    gap = std::max(gap, static_cast<std::int32_t>(deepestOutside) + 23);
     const std::int32_t low = columns.front() - gap;
     const std::int32_t high = columns.back() + gap;
     const std::int32_t lowZ = rows.front() - gap;

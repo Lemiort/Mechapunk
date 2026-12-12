@@ -394,7 +394,7 @@ a frontage, the old rule.
 **Tests:** `ConstructionPlots` tests pass. Re-pick seeds by sweep if one fails;
 never weaken. **Check:** build, ctest, the quick run, `--town --days 400 --quiet`.
 
-### - [ ] X7b. More streets when the land runs out (streets)
+### - [x] X7b. More streets when the land runs out (streets)
 **Depends on:** X7a. **Save change:** no.
 **Open:** `sim/src/Streets.cpp` (`plotsFor` at lines 33-45, the ring's `gap`), `Land.hpp`, `tests/StreetsTests.cpp`.
 **Do:**
