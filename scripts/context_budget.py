@@ -250,7 +250,9 @@ SOURCE_DIRS = ["sim", "app", "tests", "tools"]
 
 
 def tokens(path: pathlib.Path) -> int:
-    return round(path.stat().st_size / BYTES_PER_TOKEN)
+    # Line endings as git stores them: a checkout with CRLF is no bigger.
+    data = path.read_bytes()
+    return round((len(data) - data.count(b"\r")) / BYTES_PER_TOKEN)
 
 
 def main() -> int:

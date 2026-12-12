@@ -93,17 +93,18 @@ void Builder::ModernWindow(const Edge& edge, const Opening& opening, float s0, f
     switch (window) {
         case HomeWindow::FromSeed:
         case HomeWindow::Pods: {
-            // A glass box 0.75 m out of the wall: steel cheeks and a hood, a
-            // concrete floor under it, the glass in two panes.
-            constexpr float kOut = 0.75F;
+            // A niche 0.6 m into the wall: the glass at its back in two
+            // panes, the reveal lined with steel cheeks and a head, a concrete
+            // sill under it standing a little out of the wall.
+            constexpr float kIn = 0.6F;
             constexpr float kSteel = 0.08F;
-            AddAlong(edge, s0, s1, y0, y1, kOut - 0.05F, kOut - 0.02F, PieceKind::Glass);
+            AddAlong(edge, s0, s1, y0, y1, -kIn - 0.03F, -kIn, PieceKind::Glass);
             const float middle = (s0 + s1) * 0.5F;
-            AddAlong(edge, middle - 0.03F, middle + 0.03F, y0, y1, kOut - 0.07F, kOut, PieceKind::Frame);
-            AddAlong(edge, s0 - kSteel, s0, y0 - 0.15F, y1 + 0.12F, -0.05F, kOut, PieceKind::Frame);
-            AddAlong(edge, s1, s1 + kSteel, y0 - 0.15F, y1 + 0.12F, -0.05F, kOut, PieceKind::Frame);
-            AddAlong(edge, s0 - kSteel, s1 + kSteel, y1, y1 + 0.12F, -0.05F, kOut + 0.12F, PieceKind::Frame);
-            AddAlong(edge, s0 - kSteel, s1 + kSteel, y0 - 0.15F, y0, -0.05F, kOut, PieceKind::Slab);
+            AddAlong(edge, middle - 0.03F, middle + 0.03F, y0, y1, -kIn - 0.05F, -kIn + 0.04F, PieceKind::Frame);
+            AddAlong(edge, s0, s0 + kSteel, y0, y1, -kIn, 0.0F, PieceKind::Frame);
+            AddAlong(edge, s1 - kSteel, s1, y0, y1, -kIn, 0.0F, PieceKind::Frame);
+            AddAlong(edge, s0, s1, y1 - kSteel, y1, -kIn, 0.0F, PieceKind::Frame);
+            AddAlong(edge, s0 - 0.1F, s1 + 0.1F, y0 - 0.12F, y0, -kIn, 0.15F, PieceKind::Slab);
             break;
         }
         case HomeWindow::Bands: {
