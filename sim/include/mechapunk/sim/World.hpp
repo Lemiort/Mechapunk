@@ -576,6 +576,11 @@ private:
     // At midnight, after the units: a site going up pays its supplies and
     // raises a floor (Construction.cpp).
     void ReviewConstruction();
+    // One floor of a site going up: the floor above those standing, read off
+    // the architect's plan at the height the site will reach - a habitat's
+    // homes and a workplace's workspaces alike (ConstructionFloors.cpp,
+    // moved out of `ReviewConstruction` to make room, task X, step X5a).
+    void RaiseFloor(Building& building, Project& project);
     // One night of a demolition whose building still stands: its venues
     // close, its residents move out, a gang's turf goes, the notice counts
     // down, and once the notice has run and the building holds nobody its

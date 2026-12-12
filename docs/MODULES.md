@@ -123,7 +123,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | chronicle | 12k | `Chronicle.hpp`, `Chronicle.cpp`, `ChronicleTests.cpp`, `GrowthChronicleTests.cpp`, `World.hpp` |
 | construction-rules | 1k | `ConstructionRules.hpp`, `ConstructionRules.cpp` |
 | zoning | 2k | `Construction.hpp`, `Zoning.cpp`, `ZoningTests.cpp` |
-| construction | 24k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `World.hpp`, `ConstructionTests.cpp` |
+| construction | 23k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `World.hpp`, `ConstructionTests.cpp` |
 | construction-plots | 20k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `World.hpp`, `ConstructionPlotsTests.cpp` |
 | construction-demand | 20k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `World.hpp`, `ConstructionDemandTests.cpp` |
 | site-office | 21k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `World.hpp`, `SiteOfficeTests.cpp` |
@@ -131,6 +131,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | construction-counters | 20k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `World.hpp`, `ConstructionCountersTests.cpp` |
 | construction-workplaces | 21k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `World.hpp`, `ConstructionWorkplacesTests.cpp` |
 | construction-homes | 20k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `World.hpp`, `ConstructionHomesTests.cpp` |
+| construction-floors | 19k | `Construction.hpp`, `ConstructionFloors.cpp`, `ConstructionRules.hpp`, `World.hpp`, `ConstructionTests.cpp` |
 | construction-demolition | 19k | `Construction.hpp`, `ConstructionDemolition.cpp`, `ConstructionRules.hpp`, `World.hpp`, `ConstructionMoveOutTests.cpp` |
 | construction-redevelopment | 22k | `Construction.hpp`, `ConstructionRedevelopment.cpp`, `ConstructionRules.hpp`, `World.hpp`, `ConstructionRedevelopmentTests.cpp` |
 
@@ -171,6 +172,7 @@ anonymous namespace. `docs/MODULES.md` says which files to open for a task.
 | `Chronicle.cpp` | `World::Chronicle`: which events `Emit` keeps in the chronicle |
 | `Construction.hpp` | The buildings going up (`Project`: the building, its owner, the nights left, the floors done, the credits its site has paid for supplies and the shortage that started it, as `ProjectReason`) and `IsUnderConstruction`, which hiring, moving home and a newcomer's choice of home ask per room (task D, steps D2c and D2c2) |
 | `Construction.cpp` | `World::ReviewConstruction`: a site's supplies counted into its cost, its floors and the site office on its ground floor, the finished site's office closing into an empty unit, the sites it started and ended counted into the day's books, and the shortage that starts a new one |
+| `ConstructionFloors.cpp` | `World::RaiseFloor`: one floor of a site going up - the floor above those standing, read off the architect's plan at the height the site will reach, a habitat's homes and a workplace's workspaces alike; moved out of `Construction.cpp` to make room (task X, step X5a) |
 | `ConstructionDemolition.cpp` | `World::ReviewDemolition`: one night of a demolition - the building's venue rooms closed, its residents moved out the way an eviction moves them, a gang's turf on it cleared, the notice counted down, and once the notice has run and the building holds nobody its floors taken down until the building is gone and its plot is free; moved out of `Construction.cpp` to make room (task S7b) |
 | `Zoning.cpp` | `ZoningOf`: the mean of the city's intersections - the middle homes stand west of and workplaces east of; moved out of `Construction.cpp` to keep that module small (task S5b) |
 | `Economy.hpp` | Organizations, loans, emissions, `DayCounters`, `DailyStats` |
@@ -322,6 +324,7 @@ anonymous namespace. `docs/MODULES.md` says which files to open for a task.
 | The Construction section of the statistics window | statistics | `app/StatisticsConstruction.cpp` |
 | A robot's, room's, building's or organization's history section in the inspector | chronicle-pages | `app/InspectorHistory.cpp`, `app/InspectorChronicle.cpp` |
 | A building going up: its project, its lot, its owner | construction | `Construction.hpp` (`Project`), `Construction.cpp` (`ReviewConstruction`) |
+| A site's floor going up: one floor a night, its rooms from the architect's plan | construction-floors | `ConstructionFloors.cpp` (`RaiseFloor`) |
 | A building going down: its notice, its move-out, its floors | construction-demolition | `ConstructionDemolition.cpp` (`ReviewDemolition`) |
 | The owner's rule for redevelopment: the nightly estimate, the decision, the new site on the old plot | construction-redevelopment | `ConstructionRedevelopment.cpp` (`ReviewRedevelopment`, `StartRedevelopmentSites`) |
 | The rules of a new building's floors (shift, home class, rent, label) | construction-rules | `ConstructionRules.cpp` |
