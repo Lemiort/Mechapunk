@@ -208,7 +208,7 @@ Building MakeHabitat(const CityParams& params, Pcg32& random, const City& city,
                                                 dormitory ? params.gridSize / 4
                                                           : params.gridSize / 2);
         const double centrality =
-            Centrality(building.entrance, params.gridSize) * Urbanity(params.residents);
+            CentralityOf(city, building.entrance) * Urbanity(params.residents);
         const std::uint32_t floors = random.UniformInt(Lerp(static_cast<std::uint32_t>(params.city.minFloors), static_cast<std::uint32_t>(params.city.minCentralFloors), centrality),
                                                        Lerp(static_cast<std::uint32_t>(params.city.maxFloors), static_cast<std::uint32_t>(params.city.maxCentralFloors), centrality));
         // The style comes first: its plates decide what each floor holds. A
@@ -327,7 +327,7 @@ Building MakeWorkplace(const CityParams& params, Pcg32& random, const City& city
         building.entrance = RandomNodeInColumns(params, random, params.gridSize / 2,
                                                 params.gridSize - 1);
         const double centrality =
-            Centrality(building.entrance, params.gridSize) * Urbanity(params.residents);
+            CentralityOf(city, building.entrance) * Urbanity(params.residents);
         const std::uint32_t jobs =
             random.UniformInt(Lerp(static_cast<std::uint32_t>(params.city.minWorkplaceJobs), static_cast<std::uint32_t>(params.city.minCentralJobs), centrality),
                               Lerp(static_cast<std::uint32_t>(params.city.maxWorkplaceJobs), static_cast<std::uint32_t>(params.city.maxCentralJobs), centrality));
@@ -398,7 +398,7 @@ Building MakeVenueBuilding(const CityParams& params, Pcg32& random,
         building.entrance = RandomNodeInColumns(params, random, 0, params.gridSize - 1);
         building.floors = cinema ? random.UniformInt(3, 4) : random.UniformInt(4, 6);
         const double centrality =
-            Centrality(building.entrance, params.gridSize) * Urbanity(params.residents);
+            CentralityOf(city, building.entrance) * Urbanity(params.residents);
         const Lot lot = LotFor(building.kind, building.style, building.floors, building.id, centrality);
         building.lotWidth = lot.width;
         building.lotDepth = lot.depth;
@@ -512,7 +512,7 @@ Building MakeSeedWorkshop(const CityParams& params, Pcg32& random,
     // sum comes with (S5c), by the same expression the generators use for
     // their centrality (S4a).
     const double centrality =
-        Centrality(node, params.gridSize) * Urbanity(params.residents);
+        CentralityOf(city, node) * Urbanity(params.residents);
     Lot lot{};
     building.floors = FloorsFor(building.kind, building.id, staffed,
                                 building.style, lot, centrality,

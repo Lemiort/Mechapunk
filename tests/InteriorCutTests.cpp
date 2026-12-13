@@ -149,8 +149,10 @@ TEST(InteriorCut, RoomsStandInTheirReplannedUnits) {
             } else {
                 // Stores and empty units stand in the shopfront's units, a
                 // workplace's rooms in its open zones.
-                // A venue building's rooms stand in its halls (task S8c).
-                EXPECT_TRUE(mechapunk::IsShop(unit.kind) || mechapunk::IsWorkspaceZone(unit.kind) ||
+                // A venue building's rooms stand in its halls (task S8c),
+                // a mall's stores in its shops and kiosks (task Z3).
+                EXPECT_TRUE(mechapunk::IsShop(unit.kind) || unit.kind == mechapunk::LabSpace::Kiosk ||
+                            mechapunk::IsWorkspaceZone(unit.kind) ||
                             unit.kind == mechapunk::LabSpace::Cinema ||
                             unit.kind == mechapunk::LabSpace::Auditorium)
                     << room.name;

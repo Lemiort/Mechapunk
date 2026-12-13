@@ -177,37 +177,6 @@ TEST(Careers, WornDownWorkersAreFiredAndHiredAgain) {
     EXPECT_EQ(rehired.jobLevel, 0);
 }
 
-// Owing too much rent gets a robot evicted to a free apartment that costs no
-// more; the debt is written off and nobody shares a flat.
-TEST(Careers, DebtorsAreEvicted) {
-    sim::World start = sim::World::Generate({.seed = 7, .robots = 200});
-    start.RunFor(sim::kMinutesPerDay + (23 * 60));  // Day 2, 23:00.
-    sim::WorldState state = start.State();
-    const auto index = FindIndex(state, [](const sim::Robot& robot) {
-        return robot.activity == sim::RobotActivity::Resting;
-    });
-    ASSERT_TRUE(index);
-    sim::Robot& robot = state.robots[*index];
-    const sim::EntityId id = robot.id;
-    const sim::EntityId home = robot.apartment;
-    // A tenant of the housing trust, out of work so no bank lends to it.
-    SetOwner(state, home, HousingTrust(state));
-    robot.workspace = {};
-    robot.commuteAt = sim::kNoCommute;
-    robot.savings = 0;
-    sim::SetCredits(state, robot, 0);
-    robot.rentOwed = 10 * static_cast<std::int64_t>(RentOf(start, home));
-
-    sim::World world = Load(std::move(state));
-    world.RunFor(90);  // Past midnight and the walk to the new place.
-    const sim::Robot& after = *world.FindRobot(id);
-    EXPECT_NE(after.apartment, home);
-    EXPECT_LE(RentOf(world, after.apartment), RentOf(world, home));
-    EXPECT_EQ(after.rentOwed, 0);
-    EXPECT_TRUE(Remembers(after, sim::MemoryKind::Evicted));
-    EXPECT_TRUE(sim::ValidateWorldState(world.State()));
-}
-
 // An owner who cannot pay its home's upkeep sells it to the housing trust,
 // pays its debts from the sale and stays on as a tenant.
 TEST(Careers, OwnersBehindOnUpkeepSellAndStay) {

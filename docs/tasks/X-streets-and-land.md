@@ -99,6 +99,13 @@ MetroAuthority picks nodes, not plots.
   `LabInteriorWalls.cpp` and `KitLook.cpp` is a unit's or piece's turn
   inside a plan, not the building's: never touch it in this task.
 
+After X8a (2026-12-13): `sim::CentralityOf(city, node)` (City.hpp, CityPlacement.cpp)
+is the only centrality; `GridSizeOf` is gone. Generation lays the metro
+depots right after the streets, before any other building, so a depot's
+land by its station is always free. Mall kiosks are rooms' units in the view
+(`RoomUnitsOf`, FloorRooms.cpp). `Careers.DebtorsAreEvicted` became the
+staged `StagedCity.DebtorsAreEvictedToTheCheapestFreeHome`.
+
 ## Steps
 
 Each step: build, ctest, the step's check, then commit and push to master with
@@ -522,7 +529,7 @@ CityWorkplaces.AWorkplacesHeightIsTheLeastThatCovers). **Do not change those
 tests and do not commit X8c3 if any fail**: stop, and list them with their
 failure lines under "State so far" for the reviewer.
 
-### - [ ] X8a. Centrality in metres (city-buildings, construction-redevelopment)
+### - [x] X8a. Centrality in metres (city-buildings, construction-redevelopment)
 **Depends on:** X7c4. **Save change:** no.
 **Open:** `sim/include/mechapunk/sim/City.hpp` (near `GenerateCity`), `sim/src/CityInternal.hpp`, `sim/src/CityPlacement.cpp`,
 `tests/CityWorkplacesTests.cpp` (`rg -n "Centrality" tests/CityWorkplacesTests.cpp`),

@@ -296,6 +296,12 @@ struct EntityIdAllocator {
     EntityId Allocate() noexcept { return EntityId{next++}; }
 };
 
+// How central a node of the city is, measured in metres (task X, step X8a):
+// 1 at the middle of the box round every node of the city, falling straight
+// to 0 at half that box's diagonal. Uneven blocks and the rings a town lays
+// count as they measure.
+[[nodiscard]] double CentralityOf(const City& city, NodeId node);
+
 // Builds a connected street grid with a few missing segments, and a metro
 // station at every second intersection each way. Every intersection has
 // room for four buildings, one on each corner. Buildings rise toward the

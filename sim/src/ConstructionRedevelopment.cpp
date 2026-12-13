@@ -29,38 +29,11 @@
 namespace mechapunk::sim {
 using namespace construction;
 
-namespace {
-
-// The grid's size, read off the saved nodes: generation pushes the grid's
-// intersections row-major first (City.cpp), their coordinates running from
-// the origin out, and `ReviewStreets` appends a ring's nodes after them, one
-// block outside the grid's box - the first of them at a negative coordinate.
-// The leading run at non-negative coordinates is the grid; its square root is
-// the grid's size.
-std::uint32_t GridSizeOf(const City& city) {
-    std::size_t grid = 0;
-    while (grid < city.nodes.size()) {
-        const CityNode& node = city.nodes[grid];
-        if (node.x < 0 || node.z < 0) {
-            break;
-        }
-        ++grid;
-    }
-    if (grid == 0) {
-        return 0;
-    }
-    return static_cast<std::uint32_t>(
-        std::lround(std::sqrt(static_cast<double>(grid))));
-}
-
-}  // namespace
-
 void World::StartRedevelopmentSites(
     const std::vector<Redevelopment>& redeveloped) {
     if (redeveloped.empty()) {
         return;
     }
-    const std::uint32_t gridSize = GridSizeOf(state_.city);
     const std::uint32_t residents = static_cast<std::uint32_t>(state_.robots.size());
     // The land of the city, every standing building's set frontage taken,
     // built once for this pass (task X, step X5a). The erased buildings are
@@ -83,7 +56,7 @@ void World::StartRedevelopmentSites(
         // estimate; the site's own floors are drawn as generation gives for
         // the corner's centrality then.
         const double centrality =
-            city_build::Centrality(node, gridSize) *
+            CentralityOf(state_.city, node) *
             city_build::Urbanity(residents);
         const std::uint32_t drawn = state_.random.UniformInt(
             city_build::Lerp(static_cast<std::uint32_t>(state_.settings.city.minFloors),
@@ -175,7 +148,6 @@ void World::ReviewRedevelopment(bool homesShortNow) {
         // No redevelopment without the shortage the nightly build reads.
         return;
     }
-    const std::uint32_t gridSize = GridSizeOf(state_.city);
     const std::uint32_t residents = static_cast<std::uint32_t>(state_.robots.size());
     // The share of each market class that is let, counted as `HomeDemand`
     // counts it (HousingDemand.cpp): the homes of the class and the empty
@@ -247,7 +219,7 @@ void World::ReviewRedevelopment(bool homesShortNow) {
         // ground floor counted. The draw is made for every candidate whether
         // or not it redevelops, so the stream moves the same everywhere.
         const double centrality =
-            city_build::Centrality(candidate.entrance, gridSize) *
+            CentralityOf(state_.city, candidate.entrance) *
             city_build::Urbanity(residents);
         const std::uint32_t drawn = state_.random.UniformInt(
             city_build::Lerp(static_cast<std::uint32_t>(state_.settings.city.minFloors),

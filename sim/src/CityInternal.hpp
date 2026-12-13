@@ -21,10 +21,6 @@ namespace mechapunk::sim::city_build {
 NodeId RandomNodeInColumns(const CityParams& params, Pcg32& random,
                            std::uint32_t firstColumn, std::uint32_t lastColumn);
 
-// How close an intersection is to the middle of the grid: 1 at the middle,
-// 0 at the corners.
-double Centrality(NodeId node, std::uint32_t gridSize);
-
 // How much a city of `residents` rises in the middle: 0 for a town, 1 for a
 // big city.
 double Urbanity(std::uint32_t residents);

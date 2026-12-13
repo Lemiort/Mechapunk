@@ -310,7 +310,9 @@ std::vector<RoomUnit> RoomUnitsOf(const sim::Building& building, const LabFloorP
                    space.kind == (room.kind == sim::RoomKind::Cinema ? LabSpace::Cinema
                                                                      : LabSpace::Auditorium);
         }
-        return IsShop(space.kind) ||
+        // A mall opens a store in every shop unit and every kiosk of its
+        // food court (task Z, step Z3; PlaceMallStores, CityBuildings.cpp).
+        return IsShop(space.kind) || space.kind == LabSpace::Kiosk ||
                (IsWorkspaceZone(space.kind) && space.enclosure == LabEnclosure::Open);
     };
     // The saved units that fit, first come first held.
@@ -325,7 +327,7 @@ std::vector<RoomUnit> RoomUnitsOf(const sim::Building& building, const LabFloorP
         }
         units.push_back(entry);
     }
-    // The free open zones in plan order, then the free shops.
+    // The free open zones in plan order, then the free shops and kiosks.
     std::vector<std::uint32_t> free;
     for (const std::size_t zone : WorkspaceZonesOfFloor(plan)) {
         free.push_back(static_cast<std::uint32_t>(zone));
@@ -335,7 +337,7 @@ std::vector<RoomUnit> RoomUnitsOf(const sim::Building& building, const LabFloorP
         const LabUnit& space = plan.units[unit];
         const bool hall = (space.kind == LabSpace::Cinema || space.kind == LabSpace::Auditorium) &&
                           space.enclosure == LabEnclosure::Open;
-        if (IsShop(space.kind) || hall) {
+        if (IsShop(space.kind) || space.kind == LabSpace::Kiosk || hall) {
             free.push_back(static_cast<std::uint32_t>(unit));
         }
     }

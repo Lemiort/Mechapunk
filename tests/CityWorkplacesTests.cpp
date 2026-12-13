@@ -14,7 +14,6 @@
 #include <cmath>
 #include <cstdint>
 #include <map>
-#include <numbers>
 #include <set>
 #include <utility>
 
@@ -35,21 +34,10 @@ sim::City Generate(std::uint64_t seed, std::uint32_t residents) {
 // The desk area the settings give (city.deskAreaSquareMeters).
 constexpr std::uint32_t kDeskArea = 8;
 
-// The corner's closeness to the grid's middle, and how much a city of
-// `residents` rises in the middle (City.cpp's city_build rules restated): the
-// search that set a workplace's height reads them, and this test pins that
-// search's least-height property, so it restates the two expressions here.
-double Centrality(std::uint64_t node, std::uint32_t gridSize) {
-    const double half = (static_cast<double>(gridSize) - 1.0) / 2.0;
-    if (half <= 0.0) {
-        return 1.0;
-    }
-    const double dx = static_cast<double>(node % gridSize) - half;
-    const double dz = static_cast<double>(node / gridSize) - half;
-    return std::clamp(
-        1.0 - (std::sqrt((dx * dx) + (dz * dz)) / (half * std::numbers::sqrt2)), 0.0, 1.0);
-}
-
+// How much a city of `residents` rises in the middle (City.cpp's city_build
+// rule restated): the search that set a workplace's height reads it with
+// `sim::CentralityOf`, and this test pins that search's least-height
+// property, so it restates the expression here.
 double Urbanity(std::uint32_t residents) {
     return std::clamp((static_cast<double>(residents) - 500.0) / (6000.0 - 500.0), 0.0, 1.0);
 }
@@ -226,9 +214,6 @@ TEST(CityWorkplaces, CapacityFollowsTheZonesArea) {
 TEST(CityWorkplaces, AWorkplacesHeightIsTheLeastThatCovers) {
     constexpr std::uint32_t kResidents = 3000;
     const sim::City city = Generate(5, kResidents);
-    const std::uint32_t gridSize = static_cast<std::uint32_t>(
-        std::lround(std::sqrt(static_cast<double>(city.nodes.size()))));
-    ASSERT_EQ(gridSize * gridSize, city.nodes.size());
     std::uint32_t workplaces = 0;
     for (const sim::Building& building : city.buildings) {
         if (building.kind != sim::BuildingKind::Workplace) {
@@ -258,7 +243,7 @@ TEST(CityWorkplaces, AWorkplacesHeightIsTheLeastThatCovers) {
             << building.name;
         std::optional<double> picked;
         for (std::uint32_t node = 0; node < city.nodes.size() && !picked; ++node) {
-            const double at = Centrality(node, gridSize) * Urbanity(kResidents);
+            const double at = sim::CentralityOf(city, sim::NodeId{node}) * Urbanity(kResidents);
             const mechapunk::Lot lot =
                 mechapunk::LotFor(building.kind, building.style, building.floors,
                                   building.id, at);

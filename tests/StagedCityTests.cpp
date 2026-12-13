@@ -280,6 +280,29 @@ TEST(StagedCity, ZoningKeepsHomesAndWorkApart) {
     });
 }
 
+// Owing too much rent gets a robot evicted to the cheapest free home there
+// is - a dorm bed here, not the dearer free flat - with its debt written off
+// and the eviction remembered (CareersHomes.cpp).
+TEST(StagedCity, DebtorsAreEvictedToTheCheapestFreeHome) {
+    staged::ForEachSeed(10, [](std::uint64_t seed) {
+        staged::Stage stage(seed, sim::kMinutesPerDay - 60);
+        const sim::EntityId studio = stage.Home(1, sim::ApartmentClass::Studio, 40);
+        const sim::EntityId dorm = stage.Home(4, sim::ApartmentClass::Dorm, 5);
+        stage.Home(1, sim::ApartmentClass::TwoBedroom, 90);
+        const sim::EntityId debtor = stage.Robot({.home = studio, .credits = 0});
+        stage.RobotOf(debtor).rentOwed = 10000;
+        sim::World world = stage.Build();
+        world.RunFor(90);  // Past midnight and the walk to the new place.
+        const sim::Robot& after = *world.FindRobot(debtor);
+        EXPECT_EQ(after.apartment, dorm);
+        EXPECT_EQ(after.rentOwed, 0);
+        EXPECT_TRUE(std::ranges::any_of(after.memories, [](const sim::Memory& memory) {
+            return memory.kind == sim::MemoryKind::Evicted;
+        }));
+        EXPECT_TRUE(sim::ValidateWorldState(world.State()).has_value());
+    });
+}
+
 // Robots hate dorms (CareersHomes.cpp): a lodger who can pay for an apartment
 // a while moves into one the first night, though the town's robots otherwise
 // never move up (no dice, no savings enough); one who cannot stays put.

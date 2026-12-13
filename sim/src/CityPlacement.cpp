@@ -1,5 +1,5 @@
 // Where the buildings stand and how tall they rise: RandomNodeInColumns picks
-// an intersection, Centrality and Urbanity measure how central a node is and
+// an intersection, CentralityOf and Urbanity measure how central a node is and
 // how much a city rises in its middle, and Lerp draws floors and jobs between
 // them. It moved out of City.cpp unchanged to keep the generation module small
 // (task X, step X4).
@@ -9,7 +9,6 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
-#include <numbers>
 
 namespace mechapunk::sim::city_build {
 
@@ -21,19 +20,6 @@ NodeId RandomNodeInColumns(const CityParams& params, Pcg32& random,
     const std::uint32_t column = random.UniformInt(firstColumn, lastColumn);
     const std::uint32_t row = random.UniformInt(0, params.gridSize - 1);
     return NodeId{(row * params.gridSize) + column};
-}
-
-// How close an intersection is to the middle of the grid: 1 at the middle,
-// 0 at the corners.
-double Centrality(NodeId node, std::uint32_t gridSize) {
-    const double half = (static_cast<double>(gridSize) - 1.0) / 2.0;
-    if (half <= 0.0) {
-        return 1.0;
-    }
-    const double dx = static_cast<double>(node.value % gridSize) - half;
-    const double dz = static_cast<double>(node.value / gridSize) - half;
-    return std::clamp(1.0 - (std::sqrt((dx * dx) + (dz * dz)) / (half * std::numbers::sqrt2)),
-                      0.0, 1.0);
 }
 
 // How much a city of `residents` rises in the middle: towns of up to
@@ -54,3 +40,33 @@ std::uint32_t Lerp(std::uint32_t edge, std::uint32_t central, double centrality)
 }
 
 }  // namespace mechapunk::sim::city_build
+
+namespace mechapunk::sim {
+
+double CentralityOf(const City& city, NodeId node) {
+    if (city.nodes.empty()) {
+        return 1.0;
+    }
+    std::int32_t minX = city.nodes.front().x;
+    std::int32_t maxX = minX;
+    std::int32_t minZ = city.nodes.front().z;
+    std::int32_t maxZ = minZ;
+    for (const CityNode& each : city.nodes) {
+        minX = std::min(minX, each.x);
+        maxX = std::max(maxX, each.x);
+        minZ = std::min(minZ, each.z);
+        maxZ = std::max(maxZ, each.z);
+    }
+    const double width = static_cast<double>(maxX) - static_cast<double>(minX);
+    const double depth = static_cast<double>(maxZ) - static_cast<double>(minZ);
+    const double half = 0.5 * std::hypot(width, depth);
+    if (half <= 0.0) {
+        return 1.0;
+    }
+    const CityNode& at = city.nodes[node.value];
+    const double dx = static_cast<double>(at.x) - (static_cast<double>(minX) + (width / 2.0));
+    const double dz = static_cast<double>(at.z) - (static_cast<double>(minZ) + (depth / 2.0));
+    return std::clamp(1.0 - (std::hypot(dx, dz) / half), 0.0, 1.0);
+}
+
+}  // namespace mechapunk::sim

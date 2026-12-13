@@ -11,6 +11,8 @@
 #include <gtest/gtest.h>
 
 #include <algorithm>
+#include <array>
+#include <cmath>
 #include <cstdint>
 #include <set>
 
@@ -67,6 +69,9 @@ TEST(City, DormitoriesCarryTheDormStyle) {
     EXPECT_GT(dorms, 0U);
 }
 
+// Beds for everyone, and jobs counted as generation counts them: a
+// workplace's workspaces, and a shift's worth of staff for every
+// `guestsPerWorker` places of a venue in it (a mall's stores, task Z3).
 TEST(City, HasRoomForEveryResident) {
     const sim::City city = Generate(11, 250);
     std::uint32_t apartments = 0;
@@ -75,8 +80,10 @@ TEST(City, HasRoomForEveryResident) {
         for (const sim::Room& room : building.rooms) {
             if (room.kind == sim::RoomKind::Apartment) {
                 apartments += room.capacity;
-            } else if (room.kind == sim::RoomKind::Workspace) {
-                jobs += room.capacity;
+            } else if (building.kind == sim::BuildingKind::Workplace) {
+                const sim::StaffRules* staff = sim::FindStaffRules(room.kind);
+                jobs += staff != nullptr ? staff->shifts * std::max<std::uint32_t>(1, room.capacity / staff->guestsPerWorker)
+                                         : room.capacity;
             }
         }
     }
@@ -133,4 +140,20 @@ TEST(CityBuildings, EveryBuildingHasAFrontage) {
         EXPECT_TRUE(land.Fits(lot)) << building.name;
         land.Take(lot);
     }
+}
+
+// Centrality is measured in metres (task X, step X8a): on a lattice whose
+// blocks differ, the middle node by index is not the middle of the city.
+TEST(City, CentralityIsMeasuredInMetres) {
+    sim::City city;
+    const std::array<std::int32_t, 3> at{0, 100, 400};
+    for (std::uint32_t row = 0; row != 3; ++row) {
+        for (std::uint32_t column = 0; column != 3; ++column) {
+            city.nodes.push_back({.id = sim::NodeId{(row * 3) + column}, .x = at[column], .z = at[row]});
+        }
+    }
+    const double half = 0.5 * std::hypot(400.0, 400.0);
+    EXPECT_NEAR(sim::CentralityOf(city, sim::NodeId{4}), 1.0 - (std::hypot(100.0, 100.0) / half), 1e-9);
+    EXPECT_NEAR(sim::CentralityOf(city, sim::NodeId{8}), 0.0, 1e-9);
+    EXPECT_NEAR(sim::CentralityOf(city, sim::NodeId{0}), 0.0, 1e-9);
 }

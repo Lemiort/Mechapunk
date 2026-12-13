@@ -206,6 +206,65 @@ City GenerateCity(const CityParams& requested, Pcg32& random,
     // requires.
     LandMap land(city);
 
+    // One metro depot per line, at its first station's corner, laid before
+    // any other building so the yard's land by the station is free (task X,
+    // step X8a: where the habitats stand must not move it): a single crew
+    // room where drivers change shifts, sized for one driver per train (floor
+    // of two) so every run has a staffed cab. Staff rules come from
+    // FindStaffRules, so the building carries no shift of its own.
+    std::uint32_t depots = 0;
+    // The metro's track, laid from the stations this city just placed: the
+    // guideway graph and one saved line per grid line, in `Metro`'s order.
+    // Generation and a growing town both lay the grid this way, so the track
+    // is saved state rather than something derived again at load (task N,
+    // step N2b). It is laid before the depots because the crew room's size is
+    // the line's train count, which the timetable over this track gives.
+    // Laying draws no random numbers.
+    {
+        LaidNetwork laid = LayGridTracks(city);
+        city.guideway = std::move(laid.guideway);
+        city.lines = std::move(laid.lines);
+    }
+    const Metro metro(city);
+    for (std::uint32_t index = 0; index < metro.Lines().size(); ++index) {
+        const MetroLine& line = metro.Lines()[index];
+        const NodeId depotNode{city.stations.at(line.stations.front()).node};
+        // The depot stands on the street along its line (task X, step X4):
+        // the frontage `DepotFrontageAt` finds near the first station's
+        // node, and it stands where `EntranceOf` puts it - the edge end
+        // nearer the lot (task X, step X7c2), the way every other building
+        // does. When no frontage fits, the line gets no depot now: the
+        // metro authority raises one later, on a node where the land fits
+        // (a building without a frontage is invalid, task X, step X7c3).
+        const std::optional<Frontage> frontage =
+            DepotFrontageAt(city, land, index, depotNode);
+        if (!frontage) {
+            continue;
+        }
+        Building depot{.id = ids.Allocate(),
+                       .name = std::format("Metro Depot {}", ++depots),
+                       .kind = BuildingKind::Workplace,
+                       .entrance = depotNode,
+                       .floors = 1,
+                       .shift = {},
+                       .rooms = {}};
+        depot.rooms.push_back(
+            {.id = ids.Allocate(),
+             .name = std::format("Crew Room {}", depots),
+             .kind = RoomKind::CrewRoom,
+             .floor = 0,
+             .capacity = std::max<std::uint32_t>(2, line.trains)});
+        // A depot is one floor high, so it is dressed as a plain box or as
+        // a single-storey workshop with roof lights.
+        depot.style = StyleOf(depot.kind, depot.id, depot.floors);
+        depot.frontage = *frontage;
+        depot.entrance = EntranceOf(city, depot.frontage, depot.lotWidth);
+        land.Take(LotRect(city, depot.frontage, depot.lotWidth,
+                          depot.lotDepth));
+        city.lines.at(index).depot = depot.id;
+        city.buildings.push_back(std::move(depot));
+    }
+
     // Dormitories until every robot has a dorm bed, and habitats until
     // there are homes on the market for kMarketHomesPercent of them,
     // whichever is shorter of its goal first.
@@ -287,63 +346,6 @@ City GenerateCity(const CityParams& requested, Pcg32& random,
                                       number));
             }
         }
-    }
-
-    // One metro depot per line, at its first station's corner: a single crew
-    // room where drivers change shifts, sized for one driver per train (floor
-    // of two) so every run has a staffed cab. Staff rules come from
-    // FindStaffRules, so the building carries no shift of its own.
-    std::uint32_t depots = 0;
-    // The metro's track, laid from the stations this city just placed: the
-    // guideway graph and one saved line per grid line, in `Metro`'s order.
-    // Generation and a growing town both lay the grid this way, so the track
-    // is saved state rather than something derived again at load (task N,
-    // step N2b). It is laid before the depots because the crew room's size is
-    // the line's train count, which the timetable over this track gives.
-    // Laying draws no random numbers.
-    {
-        LaidNetwork laid = LayGridTracks(city);
-        city.guideway = std::move(laid.guideway);
-        city.lines = std::move(laid.lines);
-    }
-    const Metro metro(city);
-    for (std::uint32_t index = 0; index < metro.Lines().size(); ++index) {
-        const MetroLine& line = metro.Lines()[index];
-        const NodeId depotNode{city.stations.at(line.stations.front()).node};
-        // The depot stands on the street along its line (task X, step X4):
-        // the frontage `DepotFrontageAt` finds near the first station's
-        // node, and it stands where `EntranceOf` puts it - the edge end
-        // nearer the lot (task X, step X7c2), the way every other building
-        // does. When no frontage fits, the line gets no depot now: the
-        // metro authority raises one later, on a node where the land fits
-        // (a building without a frontage is invalid, task X, step X7c3).
-        const std::optional<Frontage> frontage =
-            DepotFrontageAt(city, land, index, depotNode);
-        if (!frontage) {
-            continue;
-        }
-        Building depot{.id = ids.Allocate(),
-                       .name = std::format("Metro Depot {}", ++depots),
-                       .kind = BuildingKind::Workplace,
-                       .entrance = depotNode,
-                       .floors = 1,
-                       .shift = {},
-                       .rooms = {}};
-        depot.rooms.push_back(
-            {.id = ids.Allocate(),
-             .name = std::format("Crew Room {}", depots),
-             .kind = RoomKind::CrewRoom,
-             .floor = 0,
-             .capacity = std::max<std::uint32_t>(2, line.trains)});
-        // A depot is one floor high, so it is dressed as a plain box or as
-        // a single-storey workshop with roof lights.
-        depot.style = StyleOf(depot.kind, depot.id, depot.floors);
-        depot.frontage = *frontage;
-        depot.entrance = EntranceOf(city, depot.frontage, depot.lotWidth);
-        land.Take(LotRect(city, depot.frontage, depot.lotWidth,
-                          depot.lotDepth));
-        city.lines.at(index).depot = depot.id;
-        city.buildings.push_back(std::move(depot));
     }
 
     // Free plots are the land itself now (task X, step X7c3 removed the
