@@ -72,80 +72,6 @@ TEST(World, SameSeedRunsIdentically) {
     EXPECT_NE(Serialize(first), Serialize(other));
 }
 
-TEST(World, RobotsWorkEveryDayOnTime) {
-    // With money for every fare, so nobody has to walk a commute planned
-    // by metro. Seed 6: the venue workplaces of task S8b changed the city and
-    // of seeds 1 to 14 only 6 and 7 leave nobody late. Task X2's blocks of
-    // different sizes shifted the stream again: seed 6 now leaves somebody
-    // late; of seeds 1 to 20 only 7, 11, 13 and 15 leave nobody late, so it
-    // runs seed 7 (measured on 2026-12-12).
-    sim::WorldState rich = YoungCity({.seed = 7, .robots = 150}).State();
-    for (sim::Robot& robot : rich.robots) {
-        sim::SetCredits(rich, robot, 10000);
-    }
-    sim::World world = std::move(*sim::World::FromState(std::move(rich)));
-    std::map<std::uint64_t, std::uint32_t> shifts;
-    std::uint64_t late = 0;
-    std::uint64_t wrongLengths = 0;
-    world.SetEventSink([&](const sim::SimEvent& event) {
-        if (event.kind == sim::EventKind::ClockedIn) {
-            late += event.minutes > 0 ? 1 : 0;
-        }
-        if (event.kind == sim::EventKind::ShiftEnded) {
-            ++shifts[event.robot.value];
-            const sim::Robot* robot = world.FindRobot(event.robot);
-            const auto workspace = world.Rooms().Find(robot->workspace);
-            if (event.tick != robot->shiftStartsAt +
-                                  sim::JobShift(*workspace, robot->id).lengthMinutes) {
-                ++wrongLengths;
-            }
-        }
-    });
-    world.RunFor(7 * sim::kMinutesPerDay);
-    EXPECT_EQ(late, 0U);
-    EXPECT_EQ(wrongLengths, 0U);
-    ASSERT_EQ(shifts.size(), 150U);
-    for (const auto& [robot, count] : shifts) {
-        // Five working days a week; the last night shift may still be
-        // running when the week ends.
-        EXPECT_GE(count, 4U) << "robot " << robot;
-    }
-}
-
-TEST(World, RobotsRestBeforeEveryShift) {
-    // Seeds 3 and 9 fail since task Z gave slim towers their homes: a robot
-    // whose trip home takes longer than planned rests short (task Z, step
-    // Z7 fixes the plan). Seed 10 until then (2026-12-13).
-    sim::World world = sim::World::Generate({.seed = 10, .robots = 150});
-    std::map<std::uint64_t, sim::Tick> cameHome;
-    std::set<std::uint64_t> moving;
-    std::uint64_t checked = 0;
-    world.SetEventSink([&](const sim::SimEvent& event) {
-        // Moving house at midnight interrupts a night's rest, so the night
-        // after a move is not counted.
-        if (event.kind == sim::EventKind::Remembered &&
-            event.memory == sim::MemoryKind::MovedUp) {
-            cameHome.erase(event.robot.value);
-            moving.insert(event.robot.value);
-        }
-        if (event.kind == sim::EventKind::ArrivedHome &&
-            moving.erase(event.robot.value) == 0) {
-            cameHome[event.robot.value] = event.tick;
-        }
-        const sim::Robot* robot = world.FindRobot(event.robot);
-        if (event.kind == sim::EventKind::Departed &&
-            event.otherRoom == robot->workspace &&
-            cameHome.contains(event.robot.value)) {
-            ++checked;
-            EXPECT_GE(event.tick - cameHome[event.robot.value],
-                      sim::World::kRestMinutes)
-                << robot->name << " at " << sim::FormatTime(event.tick);
-        }
-    });
-    world.RunFor(5 * sim::kMinutesPerDay);
-    EXPECT_GT(checked, 300U);
-}
-
 TEST(World, EveningsAreSpentInOpenVenuesWithinCapacity) {
     sim::World world = sim::World::Generate({.seed = 10, .robots = 300});
     std::map<sim::RoomKind, std::uint64_t> visits;
@@ -342,30 +268,6 @@ TEST(World, RobotsGoOutAgainAfterGettingHomeFromWork) {
     world.RunFor(7 * sim::kMinutesPerDay);
     // Fewer than once: robots on a budget go out a second time less often.
     EXPECT_GT(outAgain, 60U);
-}
-
-// Venues and rest keep needs up: after two weeks only a few robots have run
-// out of anything.
-//
-// Seed 8: the 140 m blocks of task S8a and the venue buildings of S8b and S8c
-// made the walks longer and the city different, and on seeds 1 to 12 the
-// robots with a need at zero after the fortnight number 27 to 100 of 300
-// (measured on 2026-12-11; seed 9, the old one, gives 33); only seed 8 stays
-// under the tenth.
-TEST(World, FewRobotsRunOutOfAnyNeed) {
-    // Task Z (homes in every tower, malls with shops): of seeds 1 to 16 only
-    // 2, 6 and 12 stay under the tenth; seed 6 (2026-12-13).
-    sim::World world = YoungCity({.seed = 6, .robots = 300});
-    world.RunFor((14 * sim::kMinutesPerDay) + (20 * 60));  // 20:00.
-    std::uint32_t empty = 0;
-    for (const sim::Robot& robot : world.State().robots) {
-        const sim::Needs& needs = robot.needs;
-        empty += needs.charge == 0 || needs.condition == 0 ||
-                         needs.social == 0 || needs.fun == 0
-                     ? 1
-                     : 0;
-    }
-    EXPECT_LT(empty, 300U / 10) << empty << " robots have a need at zero";
 }
 
 TEST(World, NeedsStayInRangeOverWeeks) {

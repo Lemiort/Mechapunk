@@ -83,6 +83,19 @@ and units, and the malls are venues that today hold nothing.
   fight, friendly ones do not, a member robs a stranger at night, an officer
   on patrol arrests instead. Settings at 100 per cent make each outcome
   certain, so the stage, not the seed, decides it.
+- Z5: the eight crime tests run on seeds picked by sweep are scenes in
+  `StagedCrimeTests.cpp`.
+- Z6 (part): friendships, rivalries, a close friend's pull, a week of clocking
+  in and resting, and needs filled at venues are scenes in
+  `StagedLifeTests.cpp`; homes short or not in `StagedCityTests.cpp`. The
+  week scene found a real bug: `PlanTrip` left out the doors' seconds the
+  route walks (`nav.indoorSeconds`), so a commute whose walk ended late in a
+  minute arrived a minute late. Transit.cpp now rounds the walk up once with
+  the doors in. Still on picked seeds: Banks.ATownFoundsABank...,
+  GrowthChronicle.ATownTellsItsGrowth, Housing.CitiesHaveEveryClassOfHome,
+  Housing.RentsFallWhileHomesStandEmpty, Transit.TravelMinutesForFollowTheLegs,
+  Construction.ZoningKeepsHomesAndWorkApart,
+  Construction.ARedevelopmentMovesAHomeOut..., TransitGrowth (three lines).
 
 ## Steps
 

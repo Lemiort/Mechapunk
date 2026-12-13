@@ -159,21 +159,3 @@ TEST(Construction, HomesShortRaisesAHabitat) {
     }
     EXPECT_TRUE(WorkplaceSite(state) == nullptr) << "jobs are not short in this city";
 }
-
-TEST(Construction, HomesNotShortLeavesNoHabitat) {
-    // The same city 15 nights in: 44 per cent of the market's homes still stand
-    // empty, well over the quarter, so nothing is raised.
-    sim::World world = sim::World::Generate({.seed = 5, .robots = 1000});
-    const std::size_t buildingsAtStart = world.State().city.buildings.size();
-    world.RunFor(15 * sim::kMinutesPerDay);
-    const sim::WorldState& state = world.State();
-
-    EXPECT_TRUE(state.projects.empty()) << "homes are not short yet";
-    EXPECT_EQ(state.city.buildings.size(), buildingsAtStart)
-        << "nothing was raised in these nights";
-    ASSERT_GE(state.history.size(), 7U);
-    for (std::size_t day = state.history.size() - 7; day != state.history.size(); ++day) {
-        EXPECT_GE(MarketVacancyPercent(state, state.history[day]), kMarketVacancyPercent + 10)
-            << "day " << state.history[day].day;
-    }
-}

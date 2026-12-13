@@ -50,7 +50,8 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | life-cycle | 20k | `World.hpp`, `Construction.hpp`, `LifeCycle.cpp`, `LifeCycleTests.cpp` |
 | bodies | 21k | `Body.hpp`, `World.hpp`, `Body.cpp`, `BodyTests.cpp` |
 | body-repairs | 11k | `Body.hpp`, `World.hpp`, `BodyRepairs.cpp` |
-| metro | 24k | `Metro.hpp`, `Metro.cpp`, `Transit.cpp`, `TransitGrowth.cpp`, `MetroTests.cpp`, `TransitTests.cpp`, `TransitGrowthTests.cpp` |
+| metro | 20k | `Metro.hpp`, `Metro.cpp`, `Transit.cpp`, `MetroTests.cpp`, `TransitTests.cpp` |
+| transit-growth | 9k | `Metro.hpp`, `TransitGrowth.cpp`, `TransitGrowthTests.cpp`: when the metro opens and grows lines |
 | guideway | 8k | `Guideway.hpp`, `Guideway.cpp`, `GuidewayTests.cpp` |
 | track-laying | 16k | `Guideway.hpp`, `City.hpp`, `TrackLaying.hpp`, `TrackLaying.cpp`, `TrackLayingTests.cpp` |
 | track-extension | 20k | `Guideway.hpp`, `City.hpp`, `TrackLaying.hpp`, `TrackExtension.cpp`, `TrackExtensionTests.cpp` |
@@ -122,6 +123,8 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | gang-officer | 8k | `Gangs.hpp`, `GangOfficerTests.cpp` |
 | staged | 6k | `Staged.hpp`, `Staged.cpp`, `StagedTests.cpp`: hand-built minimal scenes for seed-independent tests (`World::Staged`) |
 | staged-crime | 7k | `Staged.hpp`, `StagedCrimeTests.cpp`: fights, robberies, arrests, patrols, gangs joined and left, rap sheets, gang outings on staged scenes |
+| staged-life | 6k | `Staged.hpp`, `StagedLifeTests.cpp`: friendships, rivalries, a close friend's pull, a week of clocking in and resting, needs filled at venues |
+| staged-city | 3k | `Staged.hpp`, `StagedCityTests.cpp`: what construction raises and when, on staged towns |
 | gang-lists | 5k | `GangLists.hpp`, `GangLists.cpp`, `GangListsTests.cpp` |
 | chronicle-lists | 9k | `ChronicleLists.hpp`, `ChronicleLists.cpp`, `ChronicleListsTests.cpp` |
 | chronicle | 12k | `Chronicle.hpp`, `Chronicle.cpp`, `ChronicleTests.cpp`, `GrowthChronicleTests.cpp`, `World.hpp` |

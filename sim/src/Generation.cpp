@@ -148,6 +148,12 @@ std::expected<World, std::string> World::Staged(WorldState state) {
     for (Robot& robot : world.state_.robots) {
         if (robot.nextActionAt == 0) {
             world.ScheduleNextCommute(robot);
+        } else if (robot.activity != RobotActivity::Working) {
+            // Held where the test put it, but with its next commute known,
+            // so it does not set off for work the moment it gets home.
+            const Tick hold = robot.nextActionAt;
+            world.ScheduleNextCommute(robot);
+            robot.nextActionAt = hold;
         }
     }
     if (auto valid = ValidateWorldState(world.state_); !valid) {
