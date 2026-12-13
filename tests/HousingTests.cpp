@@ -149,27 +149,6 @@ TEST(Housing, FriendsShareFlats) {
     EXPECT_GT(shared, 0U);
 }
 
-// A new city's market homes mostly stand empty, so their rents fall night
-// by night while dorm rents stay where the housing office set them.
-TEST(Housing, RentsFallWhileHomesStandEmpty) {
-    // Seed 6's town grew no one-bedroom flats once the homes came from the
-    // plan (task S5b) - a small city's plan can miss a class - and with none
-    // on the market the class's percent never moves. Seed 2's town has
-    // studios, one-bedrooms and two-bedrooms to spare (204, 6 and 15;
-    // measured 2026-12-08), so it runs seed 2.
-    // Task Z moved the towns: seed 2 kept no spare one-bedrooms; seeds 3, 4
-    // and 6 to 8 pass, seed 3 (2026-12-13).
-    sim::World world = sim::World::Generate({.seed = 3, .robots = 400});
-    world.RunFor(5 * sim::kMinutesPerDay);
-    const auto& history = world.State().history;
-    ASSERT_EQ(history.size(), 5U);
-    // Studios and one-bedroom flats, which every town has.
-    EXPECT_LT(world.State().economy.rentPercent[0], 100);
-    EXPECT_LT(world.State().economy.rentPercent[1], 100);
-    EXPECT_LT(history.back().averageRent[1], history.front().averageRent[1]);
-    EXPECT_EQ(history.back().averageRent[0], history.front().averageRent[0]);
-}
-
 namespace {
 // The housing trust: the organization of the housing sector. It owns every
 // home on the market, and it owns a habitat site (Construction.cpp), which is

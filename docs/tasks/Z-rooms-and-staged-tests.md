@@ -91,11 +91,10 @@ and units, and the malls are venues that today hold nothing.
   week scene found a real bug: `PlanTrip` left out the doors' seconds the
   route walks (`nav.indoorSeconds`), so a commute whose walk ended late in a
   minute arrived a minute late. Transit.cpp now rounds the walk up once with
-  the doors in. Still on picked seeds: Banks.ATownFoundsABank...,
+  the doors in. Then rents falling, a bank founded, trip minutes by legs and
+  a redevelopment's move-out became scenes too. Still on picked seeds:
   GrowthChronicle.ATownTellsItsGrowth, Housing.CitiesHaveEveryClassOfHome,
-  Housing.RentsFallWhileHomesStandEmpty, Transit.TravelMinutesForFollowTheLegs,
-  Construction.ZoningKeepsHomesAndWorkApart,
-  Construction.ARedevelopmentMovesAHomeOut..., TransitGrowth (three lines).
+  Construction.ZoningKeepsHomesAndWorkApart, TransitGrowth (three lines).
 
 ## Steps
 

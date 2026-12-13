@@ -270,7 +270,7 @@ MODULES = {
                             "tests/ConstructionTests.cpp"],
     "construction-demolition": [I + "Construction.hpp", "sim/src/ConstructionDemolition.cpp",
                                 "sim/src/ConstructionRules.hpp", I + "World.hpp",
-                                "tests/ConstructionMoveOutTests.cpp"],
+                                "tests/StagedCityTests.cpp"],
     "construction-redevelopment": [I + "Construction.hpp", "sim/src/ConstructionRedevelopment.cpp",
                                    "sim/src/ConstructionRules.hpp", I + "World.hpp",
                                    "tests/ConstructionRedevelopmentTests.cpp"],

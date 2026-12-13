@@ -132,50 +132,6 @@ TEST(Transit, RidersPayAndBrokeRobotsWalk) {
     EXPECT_TRUE(sim::ValidateWorldState(world.State()));
 }
 
-// One trip time for a body (task L, step L7): healthy legs get today's
-// minutes, slow legs stretch the minutes spent walking but not the ones
-// underground, broken legs cannot walk far, and a robot with no legs crawls.
-TEST(Transit, TravelMinutesForFollowTheLegs) {
-    // Seed 3's town held no walk-over-ten-minutes commute once the
-    // plan-based homes shifted it (task S5b); seed 8 has both kinds of
-    // trip (2026-12-08). Once the workspaces came from the plan (task
-    // S5c) seed 8 held none again: seeds 1 to 12 give a walk over ten
-    // minutes only on seeds 1, 3 and 9, every seed keeping its metro
-    // ride, so the test runs seed 1 (2026-12-09).
-    sim::World world = sim::World::Generate({.seed = 1, .robots = 300});
-    const sim::BodySettings& settings = world.State().settings.body;
-    bool walkedFar = false;
-    bool rode = false;
-    for (const sim::Robot& original : world.State().robots) {
-        if (!original.workspace.IsValid()) {
-            continue;
-        }
-        const sim::Trip trip = world.PlanTrip(original.apartment, original.workspace);
-        const std::uint32_t walking = trip.minutes - trip.minutesUnderground;
-        sim::Robot robot = original;
-        EXPECT_EQ(world.TravelMinutesFor(robot, robot.apartment, robot.workspace), trip.minutes);
-
-        sim::Part(robot.body, sim::BodyPart::Legs).condition =
-            static_cast<std::int32_t>(settings.brokenLegsCondition);
-        const std::uint32_t broken =
-            world.TravelMinutesFor(robot, robot.apartment, robot.workspace);
-        if (trip.metro) {
-            rode = true;
-            EXPECT_EQ(broken, 3 * walking + trip.minutesUnderground);
-        } else if (walking > 10) {
-            walkedFar = true;
-            EXPECT_EQ(broken, sim::kCannotTravel);
-        }
-
-        sim::Part(robot.body, sim::BodyPart::Legs).lost = true;
-        sim::Part(robot.body, sim::BodyPart::Legs).condition = 0;
-        EXPECT_EQ(world.TravelMinutesFor(robot, robot.apartment, robot.workspace),
-                  (walking * 5) + trip.minutesUnderground);
-    }
-    EXPECT_TRUE(walkedFar);
-    EXPECT_TRUE(rode);
-}
-
 // Steps O2 and O5: a route is the trip cut into steps that join up, with a wait
 // opening when the robot reaches the platform and rides on the very legs the
 // timetable gives from that minute. Its arrival is its own, never before the

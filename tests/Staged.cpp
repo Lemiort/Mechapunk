@@ -93,12 +93,17 @@ sim::Building* Stage::BuildingOf(sim::EntityId room) {
     return nullptr;
 }
 
-sim::EntityId Stage::Home(std::uint32_t beds, sim::ApartmentClass kind) {
+sim::EntityId Stage::Home(std::uint32_t beds, sim::ApartmentClass kind, std::uint32_t rent) {
+    if (rent == 0) {
+        rent = static_cast<std::uint32_t>(kind == sim::ApartmentClass::Dorm
+                                              ? state_.settings.city.dormRent
+                                              : state_.settings.city.maxBaseRent);
+    }
     return AddBuilding(sim::BuildingKind::Habitat,
                        {.name = "Home " + std::to_string(lots_ + 1),
                         .kind = sim::RoomKind::Apartment,
                         .capacity = beds,
-                        .rent = 10,
+                        .rent = rent,
                         .apartmentClass = kind});
 }
 
@@ -120,6 +125,18 @@ sim::EntityId Stage::PoliceStation(std::uint32_t officers) {
                        {.name = "Police Station " + std::to_string(lots_ + 1),
                         .kind = sim::RoomKind::PoliceStation,
                         .capacity = officers});
+}
+
+sim::EntityId Stage::AddRoom(sim::EntityId neighbour, sim::Room room) {
+    sim::Building* building = BuildingOf(neighbour);
+    EXPECT_NE(building, nullptr) << "no room " << neighbour.value << " on the stage";
+    if (building == nullptr) {
+        return {};
+    }
+    room.id = state_.ids.Allocate();
+    building->floors = std::max(building->floors, room.floor + 1);
+    building->rooms.push_back(std::move(room));
+    return building->rooms.back().id;
 }
 
 sim::EntityId Stage::Gang(std::string name, sim::EntityId turfHome) {

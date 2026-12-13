@@ -49,15 +49,21 @@ public:
     explicit Stage(std::uint64_t seed = 1, sim::Tick tick = 0,
                    sim::SimSettings settings = {});
 
-    // A habitat of one apartment for `beds` robots; returns the room.
+    // A habitat of one apartment for `beds` robots; returns the room. Its
+    // rent: `rent`, or by default the settings' dorm rent for a dorm and the
+    // top base rent for a market home.
     sim::EntityId Home(std::uint32_t beds = 4,
-                       sim::ApartmentClass kind = sim::ApartmentClass::Studio);
+                       sim::ApartmentClass kind = sim::ApartmentClass::Studio,
+                       std::uint32_t rent = 0);
     // A workplace whose one room is a venue of `kind` for `guests`.
     sim::EntityId Venue(sim::RoomKind kind, std::uint32_t guests = 20);
     // A workplace whose one room is a workspace for `workers`.
     sim::EntityId Workspace(std::uint32_t workers = 10);
     // A workplace whose one room is a police station.
     sim::EntityId PoliceStation(std::uint32_t officers = 4);
+    // Another room in the building that holds `neighbour`, on `room.floor`
+    // (the building grows to fit); returns its id.
+    sim::EntityId AddRoom(sim::EntityId neighbour, sim::Room room);
     // A gang with its turf on the habitat holding `turfHome` (none: no turf).
     sim::EntityId Gang(std::string name, sim::EntityId turfHome = {});
     // How two gangs stand to each other, both ways round.

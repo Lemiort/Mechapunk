@@ -11,6 +11,7 @@
 #include <map>
 
 #include "Staged.hpp"
+#include "mechapunk/sim/Body.hpp"
 #include "mechapunk/sim/Social.hpp"
 #include "mechapunk/sim/World.hpp"
 
@@ -248,4 +249,54 @@ TEST(StagedLife, ARobotLowOnANeedGetsItBack) {
             EXPECT_GT(worst, 0) << "the need ran out while the venue was open";
         }
     });
+}
+
+// One trip time for a body (task L, step L7): healthy legs get the plain
+// minutes; legs at the broken mark cannot walk more than ten minutes but walk
+// a short trip; a robot with no legs crawls five times as long. A walk of
+// three blocks and one next door.
+TEST(StagedLife, TravelMinutesFollowTheLegs) {
+    staged::ForEachSeed(10, [](std::uint64_t seed) {
+        staged::Stage stage(seed);
+        const sim::EntityId office = stage.Workspace(2);
+        const sim::EntityId near = stage.Home(1);
+        stage.Skip(3);
+        const sim::EntityId far = stage.Home(1);
+        const sim::EntityId robot = stage.Robot({.home = far, .job = office});
+        sim::World world = stage.Build();
+        const sim::BodySettings& settings = world.State().settings.body;
+        sim::Robot body = *world.FindRobot(robot);
+        const std::uint32_t walk = world.PlanTrip(far, office).minutes;
+        const std::uint32_t step = world.PlanTrip(near, office).minutes;
+        ASSERT_GT(walk, 10U);
+        ASSERT_LE(step, 10U);
+        EXPECT_EQ(world.TravelMinutesFor(body, far, office), walk);
+
+        sim::Part(body.body, sim::BodyPart::Legs).condition =
+            static_cast<std::int32_t>(settings.brokenLegsCondition);
+        EXPECT_EQ(world.TravelMinutesFor(body, far, office), sim::kCannotTravel);
+        EXPECT_NE(world.TravelMinutesFor(body, near, office), sim::kCannotTravel);
+
+        sim::Part(body.body, sim::BodyPart::Legs).lost = true;
+        sim::Part(body.body, sim::BodyPart::Legs).condition = 0;
+        EXPECT_EQ(world.TravelMinutesFor(body, far, office), walk * 5);
+    });
+}
+
+// The legs stretch the walking part of a trip by metro, never the ride:
+// broken legs walk three times as long, no legs five times.
+TEST(StagedLife, LegsStretchTheWalkNotTheRide) {
+    const sim::BodySettings settings;
+    const sim::Trip trip{.minutes = 30, .metro = true, .minutesToStation = 8,
+                         .minutesUnderground = 12};
+    sim::Body broken;
+    sim::Part(broken, sim::BodyPart::Legs).condition =
+        static_cast<std::int32_t>(settings.brokenLegsCondition);
+    EXPECT_EQ(sim::ScaledForLegs(trip, sim::WalkFactorPercent(broken, settings)).minutes,
+              (3 * 18) + 12);
+    sim::Body crawling;
+    sim::Part(crawling, sim::BodyPart::Legs).lost = true;
+    sim::Part(crawling, sim::BodyPart::Legs).condition = 0;
+    EXPECT_EQ(sim::ScaledForLegs(trip, sim::WalkFactorPercent(crawling, settings)).minutes,
+              (5 * 18) + 12);
 }
