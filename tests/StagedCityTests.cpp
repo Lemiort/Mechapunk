@@ -379,3 +379,66 @@ TEST(StagedCity, AMoveOutTheNightAnotherBuildingComesDownWalksFromItsOwnStairs) 
         EXPECT_TRUE(valid.has_value()) << (valid ? "" : valid.error());
     });
 }
+
+// Organizations build and own dorms; robots only rent them. A rich robot
+// renting a dorm bed and one renting a studio, both keen to buy every night:
+// the studio is bought, a dorm never. A robot
+// that owns a dorm all the same (an inheritance, an older save) sells it to
+// the housing trust at midnight, and the money adds up.
+TEST(StagedCity, RobotsRentDormsButNeverOwnThem) {
+    staged::ForEachSeed(10, [](std::uint64_t seed) {
+        sim::SimSettings settings;
+        settings.economy.buyPercent = 100;
+        staged::Stage stage(seed, sim::kMinutesPerDay - 60, settings);
+        const sim::EntityId office = stage.Workspace(4);
+        const sim::EntityId dorm = stage.Home(4, sim::ApartmentClass::Dorm);
+        const sim::EntityId spareDorm = stage.Home(4, sim::ApartmentClass::Dorm);
+        const sim::EntityId studio = stage.Home(1, sim::ApartmentClass::Studio);
+        const sim::EntityId lodger = stage.Robot({.home = dorm, .job = office, .credits = 200000});
+        stage.Robot({.home = studio, .job = office, .credits = 200000});
+        sim::WorldState state = stage.Build().State();
+        const auto ownerOf = [](const sim::WorldState& world, sim::EntityId room) {
+            for (const sim::Building& building : world.city.buildings) {
+                for (const sim::Room& each : building.rooms) {
+                    if (each.id == room) {
+                        return each.owner;
+                    }
+                }
+            }
+            return sim::EntityId{};
+        };
+        const sim::EntityId trust = ownerOf(state, studio);
+        ASSERT_TRUE(std::ranges::none_of(state.robots, [&](const sim::Robot& robot) { return robot.id == trust; }))
+            << "homes start the trust's";
+        // The lodger's dorm is a dormitory the trust built, as construction
+        // raises them; the spare dorm is the lodger's already, as an
+        // inheritance leaves it.
+        for (sim::Building& building : state.city.buildings) {
+            for (sim::Room& room : building.rooms) {
+                room.owner = room.id == dorm ? trust : room.id == spareDorm ? lodger : room.owner;
+            }
+        }
+        auto loaded = sim::World::FromState(std::move(state));
+        ASSERT_TRUE(loaded.has_value()) << loaded.error();
+        sim::World world = std::move(*loaded);
+        const staged::Recorder log(world);
+
+        world.RunFor(61);  // Just past midnight.
+        EXPECT_EQ(ownerOf(world.State(), spareDorm), trust) << "sold back at midnight";
+        EXPECT_TRUE(std::ranges::any_of(log.Events(), [&](const sim::SimEvent& event) {
+            return event.kind == sim::EventKind::SoldProperty && event.robot == lodger && event.room == spareDorm &&
+                   event.credits > 0;
+        })) << "paid for it";
+        world.RunFor(3 * sim::kMinutesPerDay);
+        // The scene lets robots buy: the studio is a robot's now.
+        EXPECT_NE(world.FindRobot(ownerOf(world.State(), studio)), nullptr);
+        for (const sim::Building& building : world.State().city.buildings) {
+            for (const sim::Room& room : building.rooms) {
+                if (room.apartmentClass == sim::ApartmentClass::Dorm) {
+                    EXPECT_EQ(world.FindRobot(room.owner), nullptr) << room.name;
+                }
+            }
+        }
+        EXPECT_TRUE(sim::ValidateEconomy(world.State()).has_value());
+    });
+}

@@ -20,10 +20,19 @@
 #include "mechapunk/sim/Economy.hpp"
 #include "mechapunk/sim/World.hpp"
 
+#include "ConstructionRules.hpp"
 #include "EconomyInternal.hpp"
 
 namespace mechapunk::sim {
 namespace {
+
+// A dorm bed, or any room of a dormitory: organizations build and own them,
+// robots only rent them.
+bool IsDormProperty(const RoomRef& apartment) {
+    return apartment.room->apartmentClass == ApartmentClass::Dorm ||
+           apartment.building->style == BuildingStyle::Dorm ||
+           construction::IsDormitorySite(*apartment.building);
+}
 
 }  // namespace
 
@@ -126,8 +135,16 @@ void World::TradeProperty() {
     for (const Robot& robot : state_.robots) {
         lived.insert(robot.apartment.value);
     }
-    // Robots with apartments nobody lives in sell them to the trust.
     Organization* trust = MutableOrganization(housing_);
+    // A robot owns no dorm: one it inherited, or held from before the rule,
+    // goes to the trust tonight at the price a vacant home fetches.
+    for (const RoomRef& apartment : rooms_.RoomsOfKind(RoomKind::Apartment)) {
+        if (trust != nullptr && IsDormProperty(apartment) && FindRobot(apartment.room->owner) != nullptr) {
+            Transfer(apartment.room->id, housing_,
+                     PriceOf(*apartment.room) * static_cast<std::int64_t>(state_.settings.economy.sellPercent) / 100);
+        }
+    }
+    // Robots with apartments nobody lives in sell them to the trust.
     for (const RoomRef& apartment : rooms_.RoomsOfKind(RoomKind::Apartment)) {
         const Room& room = *apartment.room;
         if (lived.contains(room.id.value) || FindRobot(room.owner) == nullptr ||
@@ -161,8 +178,8 @@ void World::TradeProperty() {
         }
     }
     // Robots with a job and a fifth of the price saved buy their first
-    // home with a mortgage: an empty studio or flat of the trust's, and
-    // they move in.
+    // home with a mortgage: an empty studio or flat of the trust's (never a
+    // dorm), and they move in.
     std::unordered_set<std::uint64_t> taken = lived;
     for (Robot& robot : state_.robots) {
         const auto home = rooms_.Find(robot.apartment);
@@ -183,7 +200,7 @@ void World::TradeProperty() {
         for (const RoomRef& apartment : rooms_.RoomsOfKind(RoomKind::Apartment)) {
             const Room& room = *apartment.room;
             if (room.owner != housing_ || taken.contains(room.id.value) ||
-                Sleeps(room.apartmentClass) != 1 ||
+                Sleeps(room.apartmentClass) != 1 || IsDormProperty(apartment) ||
                 RentFor(room) <= RentFor(*home->room) ||
                 IsUnderConstruction(state_.projects, apartment.building->id)) {
                 continue;
@@ -224,10 +241,12 @@ void World::TradeProperty() {
     CountResidents();
 
     // Robots with savings buy: first the home they rent from the trust,
-    // then a let apartment of the trust's to collect its rent.
+    // then a let apartment of the trust's to collect its rent - a dorm
+    // neither.
     std::vector<EntityId> letByTrust;
     for (const RoomRef& apartment : rooms_.RoomsOfKind(RoomKind::Apartment)) {
-        if (apartment.room->owner == housing_ && lived.contains(apartment.room->id.value)) {
+        if (apartment.room->owner == housing_ && lived.contains(apartment.room->id.value) &&
+            !IsDormProperty(apartment)) {
             letByTrust.push_back(apartment.room->id);
         }
     }
@@ -240,7 +259,8 @@ void World::TradeProperty() {
         const std::int64_t keep = static_cast<std::int64_t>(state_.settings.economy.buyReserveNights) * (home ? RentFor(*home->room) : 0);
         const std::int64_t means = robot.credits + robot.savings;
         EntityId target;
-        if (home && home->room->owner == housing_ && means >= PriceOf(*home->room) + keep) {
+        if (home && home->room->owner == housing_ && !IsDormProperty(*home) &&
+            means >= PriceOf(*home->room) + keep) {
             target = robot.apartment;
         } else if (!letByTrust.empty()) {
             const EntityId candidate = letByTrust.at(state_.random.UniformInt(
