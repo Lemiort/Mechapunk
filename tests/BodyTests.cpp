@@ -291,47 +291,6 @@ TEST(Body, HurtBodyHurtsOnePartPickedWithoutADraw) {
     EXPECT_FALSE(sim::Part(head.body, sim::BodyPart::Head).lost);
 }
 
-// A fight hurts one part of each fighter (step L6). With everything else that
-// wears or hurts a body switched off (walking, shifts, dodgy parts,
-// robberies), a blow that destroys a part and every meeting of rivals a fight,
-// a town with fights has robots whose hands or legs are gone; the same town
-// with blows that do no harm has none, so only the fights can have done it.
-TEST(Body, FightsHurtOnePartOfEachFighter) {
-    const auto run = [](std::int64_t blow) {
-        sim::SimSettings settings;
-        settings.body.legWearPerHundredMinutes = 0;
-        settings.body.handWearPerShift = 0;
-        settings.body.badPartDamage = 0;
-        settings.crime.robberyDamage = 0;
-        settings.crime.fightPartDamage = blow;
-        settings.crime.fightWear = 0;
-        // Every meeting of rivals is a fight, so a small town sees some in days.
-        settings.crime.fightPercent = 100;
-        // Seed 1 gave 18 fights (2026-11-30) and none once the stacked and
-        // staggered styles went (task S, step S0); seed 2 gave 46, and none
-        // once the plan-based homes capped the floors (task S5b); seed 4
-        // gives 51 (2026-12-08). Since task X, step X7c4 spread the gang
-        // turfs every seed 1 to 24 has fights; seed 4 gives 46 (2026-12-13).
-        sim::World world = sim::World::Generate({.seed = 4, .robots = 1500, .settings = settings});
-        world.RunFor(20 * sim::kMinutesPerDay);
-        std::uint64_t fights = 0;
-        for (const sim::DailyStats& day : world.State().history) {
-            fights += day.counted.fights;
-        }
-        EXPECT_GE(fights, 5U);
-        std::size_t hurt = 0;
-        for (const sim::Robot& robot : world.State().robots) {
-            for (const sim::BodyPart part : {sim::BodyPart::LeftHand, sim::BodyPart::RightHand,
-                                             sim::BodyPart::Legs}) {
-                hurt += Condition(robot, part) < 1000 ? 1 : 0;
-            }
-        }
-        return hurt;
-    };
-    EXPECT_GT(run(1000), 0U);
-    EXPECT_EQ(run(0), 0U) << "something besides the fights hurt a hand or the legs";
-}
-
 // A robot with lost legs crawls to a clinic and goes nowhere else for its
 // outings (step L8); a town of healthy robots visits every kind of venue.
 TEST(Body, RobotsWithoutLegsOnlyGoToClinics) {

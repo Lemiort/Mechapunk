@@ -382,43 +382,6 @@ Pair RunPair(sim::WorldState state, std::size_t memberSeat,
     return {toOther->affinity, toMember->affinity, toOther->talks};
 }
 
-// An officer on shift in the room is a rival to the gang member: on top of
-// what the one talk itself was worth, both feelings drop by 20. The minutes
-// give exactly one talk at this seed, which is what makes the band below
-// exact: two robots with no interests of their own talk like strangers, so
-// one talk moves feelings from -5 to +3, and only a talk plus the rule's -20
-// lands in -25 to -17. Any other talk count shows up in the bond's own
-// counter, which the test pins as well.
-TEST(Gangs, OfficerCoolsTheBondToAMember) {
-    // Seed 38 talked from 40 minutes on and kept talking once the floors of
-    // buildings took their shapes (task R, step R1); seed 69 talks once
-    // anywhere from 20 to 140 minutes. Once the homes and stores came from
-    // the plan (task S5b) the stage's ground floor - and with it the seat
-    // order of the pair in the room - changed: the room's talk roll is now
-    // the venue's 40 per cent a robot a period, not the officer's seat's 5,
-    // so a 100 minute run gives several talks on every seed. The run is one
-    // social period instead (19 minutes, `kSocialPeriod` 10) so exactly one
-    // talk still lands: seed 8 gives it on both sides (2026-12-08; seeds 2,
-    // 3, 5, 6, 9 and 10 give it too).
-    // Task Z moved the stage: seeds 2, 3, 5, 6, 9 and 14 to 16 give the one
-    // talk; seed 9 (2026-12-13).
-    const std::uint32_t seed = 9;
-    Stage stage = MakeStage(seed, 300, 1, true);
-    ASSERT_TRUE(stage.room.IsValid());
-    ASSERT_EQ(stage.crowd.size(), 1U);
-    ASSERT_TRUE(stage.officer.has_value());
-    const std::size_t member = stage.crowd[0];
-    const std::size_t other = *stage.officer;
-
-    const Pair onShift =
-        RunPair(PairVariant(stage, member, true, 4), member, other, 19);
-    EXPECT_EQ(onShift.talks, 2U);  // The talk, then what the rule did.
-    EXPECT_LE(onShift.memberSide, -17);
-    EXPECT_GE(onShift.memberSide, -25);
-    EXPECT_LE(onShift.otherSide, -17);
-    EXPECT_GE(onShift.otherSide, -25);
-}
-
 // The same robot visiting the room, its police job behind it, is off shift
 // and nobody's rival: feelings move by the one talk alone.
 TEST(Gangs, OfficerOffShiftCoolsNothing) {

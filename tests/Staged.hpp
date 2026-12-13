@@ -13,6 +13,7 @@
 
 #include <cstdint>
 #include <functional>
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -63,6 +64,12 @@ public:
     void Relate(sim::EntityId a, sim::EntityId b, sim::Stance stance);
     // A robot; returns its id.
     sim::EntityId Robot(RobotSpec spec);
+    // A robot already on the stage, to set what `RobotSpec` leaves out
+    // (shift start, arrests, age, memories, bonds).
+    sim::Robot& RobotOf(sim::EntityId robot);
+    // Leaves `edges` street edges empty before the next building, so it
+    // stands `edges` * 200 m further along than it would have.
+    void Skip(std::uint32_t edges);
 
     // The state as built so far, for a test to adjust before `Build`.
     [[nodiscard]] sim::WorldState& State() { return state_; }
@@ -77,6 +84,17 @@ private:
 
     sim::WorldState state_;
     std::uint32_t lots_{};
+};
+
+// Every event a world emits from its creation on, in order.
+class Recorder {
+public:
+    explicit Recorder(sim::World& world);
+    [[nodiscard]] const std::vector<sim::SimEvent>& Events() const { return *events_; }
+    [[nodiscard]] std::size_t Count(sim::EventKind kind) const;
+
+private:
+    std::shared_ptr<std::vector<sim::SimEvent>> events_;
 };
 
 // Runs `test` once per seed of 1 to `seeds`: a staged test's outcome must

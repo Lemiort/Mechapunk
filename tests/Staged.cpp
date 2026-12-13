@@ -38,7 +38,7 @@ sim::EntityId Stage::AddBuilding(sim::BuildingKind kind, sim::Room room) {
     const std::uint32_t edge = lots_ / kLotsPerEdge;
     const std::int32_t side = lots_ % kLotsPerEdge == 0 ? 1 : -1;
     ++lots_;
-    if (state_.city.edges.size() <= edge) {
+    while (state_.city.edges.size() <= edge) {
         const auto from = static_cast<std::uint32_t>(state_.city.nodes.size() - 1);
         state_.city.nodes.push_back({.id = sim::NodeId{from + 1},
                                      .x = static_cast<std::int32_t>(from + 1) * kBlock,
@@ -70,6 +70,16 @@ sim::EntityId Stage::AddBuilding(sim::BuildingKind kind, sim::Room room) {
     const sim::EntityId id = building.rooms.back().id;
     state_.city.buildings.push_back(std::move(building));
     return id;
+}
+
+void Stage::Skip(std::uint32_t edges) {
+    lots_ = (((lots_ + kLotsPerEdge - 1) / kLotsPerEdge) + edges) * kLotsPerEdge;
+}
+
+sim::Robot& Stage::RobotOf(sim::EntityId robot) {
+    const auto found = std::ranges::find(state_.robots, robot, &sim::Robot::id);
+    EXPECT_NE(found, state_.robots.end()) << "no robot " << robot.value << " on the stage";
+    return *found;
 }
 
 sim::Building* Stage::BuildingOf(sim::EntityId room) {
@@ -164,6 +174,17 @@ sim::World Stage::Build() {
         return sim::World::Generate({.seed = 1, .robots = 1});
     }
     return std::move(*world);
+}
+
+Recorder::Recorder(sim::World& world)
+    : events_(std::make_shared<std::vector<sim::SimEvent>>()) {
+    world.SetEventSink([events = events_](const sim::SimEvent& event) {
+        events->push_back(event);
+    });
+}
+
+std::size_t Recorder::Count(sim::EventKind kind) const {
+    return static_cast<std::size_t>(std::ranges::count(*events_, kind, &sim::SimEvent::kind));
 }
 
 void ForEachSeed(std::uint64_t seeds, const std::function<void(std::uint64_t)>& test) {

@@ -39,6 +39,7 @@ add_executable(sim_tests
     CityRoomsTests.cpp
     Staged.cpp
     StagedTests.cpp
+    StagedCrimeTests.cpp
     PlanFitsShellTests.cpp
     CityStreetTests.cpp
     CityStyleTests.cpp

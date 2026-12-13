@@ -216,49 +216,6 @@ TEST(Gangs, NoOfficerIsAGangMember) {
     }
 }
 
-// Seed 20 grew no members in its few midnights once the homes and stores
-// came from the plan (task S5b) and with them the town's debts and jobless
-// nights shifted, and seed 11 - picked then - grew none once the homes per
-// floor were capped to the frames the view draws; seed 15 grows three
-// members in the same run and names no other test here (2026-12-08). Once
-// the workspaces came from the plan (task S5c) seed 15 grew none again
-// (2026-12-09): seeds 1 to 20 grow 0 to 3 members in the same run, seed 19
-// growing the three seed 15 did and naming no other test here, so it runs
-// seed 19. Task S8a grew the blocks from 80 m to 140 m, so the city and the
-// walks through it change and the nightly join rolls land elsewhere: seed 19
-// now grows none, seeds 1 to 20 grow 0 to 2 in the same run, and seed 4 grows
-// two while naming no other test here (measured on 2026-12-11), so it runs
-// seed 4.
-TEST(Gangs, CounterIncrementsOnJoinAndLeave) {
-    sim::World world = sim::World::Generate({.seed = 4, .robots = 300});
-
-    // Check initial conditions before running.
-    std::uint64_t gangsWithTurf = 0;
-    for (const auto& gang : world.State().gangs) {
-        if (gang.turf.value) ++gangsWithTurf;
-    }
-
-    // Run long enough to hit multiple midnights with ReviewGangs.
-    std::uint64_t joinedBeforeHistory = 0;
-    if (!world.State().history.empty()) {
-        joinedBeforeHistory = world.State().history.back().counted.joinedGangs;
-    }
-
-    EXPECT_NO_THROW(world.RunFor(3500));  // Several midnights
-
-    // Count how many robots have gang members after running past several midnights.
-    std::uint64_t gangMembersAfter = 0;
-    for (const auto& robot : world.State().robots) {
-        if (robot.gang.value) ++gangMembersAfter;
-    }
-
-    EXPECT_GT(gangMembersAfter, 0U)
-        << "No gang members after running past several midnights (eligible="
-        << "young+dorm" << ", gangs-with-turf=" << gangsWithTurf
-        << ", joinedGangs counter in history="
-        << (world.State().history.empty() ? 0 : world.State().history.back().counted.joinedGangs) << ")";
-}
-
 TEST(Gangs, CrimeValidationPasses) {
     // Verify that crime data integrates correctly into validation.
     sim::World world = sim::World::Generate({.seed = 100, .robots = 500});
