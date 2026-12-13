@@ -127,6 +127,13 @@ that the failure is not a real bug (see task X, X7c4).
 put into a generated state), `sim/include/mechapunk/sim/Land.hpp`
 (`FindFrontage`, `EntranceOf`, `LotRect`), `sim/include/mechapunk/sim/World.hpp`
 (`World::FromState`, `ValidateWorldState`).
+**Start from what exists:** `tests/GangCrimeTests.cpp` and
+`tests/GangOfficerTests.cpp` each carry a copy of `Stage`/`MakeStage`: a
+generated town where a crowd of robots stands in one bar at 21:00, the only
+gang members, with an optional officer, and every other robot held still
+(`nextActionAt` a day away). Move that into the new files first (one copy,
+both test files using it, a pure move with the tests unchanged), then grow
+it into the builder below.
 **Do:** new `tests/Staged.hpp` and `tests/Staged.cpp` (add the .cpp to
 `tests/CMakeLists.txt` and to the `context_budget.py` modules, new module
 `staged-tests`). A small builder:
