@@ -125,6 +125,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | staged-crime | 7k | `Staged.hpp`, `StagedCrimeTests.cpp`: fights, robberies, arrests, patrols, gangs joined and left, rap sheets, gang outings on staged scenes |
 | staged-life | 6k | `Staged.hpp`, `StagedLifeTests.cpp`: friendships, rivalries, a close friend's pull, a week of clocking in and resting, needs filled at venues |
 | staged-city | 6k | `Staged.hpp`, `StagedCityTests.cpp`: what construction raises and when, rents, banks, move-out, zoning and growth told, on staged towns |
+| functional | 5k | `Functional.hpp`, `Functional.cpp`, `CityHousingClaims.cpp`, `MetroGrowthClaims.cpp` (tests/functional): claims about whole generated cities, held on a share of seeds 1-20; `ctest -L functional` |
 | gang-lists | 5k | `GangLists.hpp`, `GangLists.cpp`, `GangListsTests.cpp` |
 | chronicle-lists | 9k | `ChronicleLists.hpp`, `ChronicleLists.cpp`, `ChronicleListsTests.cpp` |
 | chronicle | 17k | `Chronicle.hpp`, `Chronicle.cpp`, `ChronicleTests.cpp`, `StagedCityTests.cpp` (growth told), `World.hpp` |

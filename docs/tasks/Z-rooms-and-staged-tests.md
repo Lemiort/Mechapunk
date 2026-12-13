@@ -95,8 +95,13 @@ and units, and the malls are venues that today hold nothing.
   a redevelopment's move-out became scenes too, then zoning (a long street
   whose middle falls between crossings) and the growth chronicle (a second
   gang, a bank and a corporation in one night; a station's opening told by
-  name). Still on picked seeds, both about generation or long-run growth:
-  Housing.CitiesHaveEveryClassOfHome and TransitGrowth (three lines).
+  name). The last two, about generation and growth, moved to a new
+  functional suite (tests/functional, `ctest -L functional`): claims on seeds
+  1-20, each needing 20 of 20. Measured 2026-12-13: homes match their plans
+  20/20, beds 20/20, every class of home 13/20 (no penthouse on 6, 7, 9, 13,
+  14, 18, 19), three metro lines in 15 days 2/20 (most stall at two lines even
+  by day 45), lines form a grid 19/20 (seed 2's run the same way). Seed 9
+  fails validation on day 39 (a route step from floor 4 of a 1-floor building).
 
 ## Steps
 

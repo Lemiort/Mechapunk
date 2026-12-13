@@ -51,11 +51,18 @@ Windows, LLVM-MinGW clang, Conan, CMake. From the repo root:
 conan install . --output-folder=build --build=missing --build=editable -pr:a mingw   # once
 cmake --build build/build/Release                                                    # everything
 cmake --build build/build/Release --target sim_tests mechapunk-sim                   # sim only, faster
-ctest --test-dir build/build/Release -j 8                                            # all tests, 8 at a time (about 25 s)
+ctest --test-dir build/build/Release -j 8 -LE functional                            # the quick check: unit tests, 8 at a time (about 60 s)
+ctest --test-dir build/build/Release -L functional                                   # claims about whole cities on seeds 1-20 (about 40 s)
 build/build/Release/tests/sim_tests.exe --gtest_brief=1 --gtest_filter=Economy.*     # some tests
 python scripts/context_budget.py                                                     # module sizes
 ```
 
+- **Two kinds of test.** Unit tests (`sim_tests`, `layout_tests`) check a
+  rule on a staged scene (`tests/Staged.hpp`) or a pure function and hold on
+  every seed. Functional tests (`tests/functional`, label `functional`)
+  check claims about whole generated cities across seeds 1 to 20; each claim
+  states how many seeds it must hold on and lists every seed it fails on.
+  Never pick a seed to make a test pass.
 - The build tree is `build/build/Release`. A running `mechapunk.exe` or
   `mechapunk-sim.exe` locks its exe and the link fails with "Permission
   denied": stop it first.
@@ -67,6 +74,7 @@ python scripts/context_budget.py                                                
   | View, interface, tools, docs (`app/`, `tools/`, `docs/`) | build, ctest. No headless run: it does not run that code. The user looks in the game. |
   | Pure move of code (a split, a rename) | build, ctest, and the seed 7 replay below, byte for byte. |
   | A simulation rule (`sim/`) | build, ctest, a test of the rule, and the quick run: `build/build/Release/mechapunk-sim.exe --seed 1 --robots 2000 --days 6 --quiet` (about 2 s). |
+  | City generation or growth (what the generator lays out, the metro planner, construction) | the above, plus the functional claims: `ctest -L functional`. |
   | The long-run balance of the economy, crime or growth (prices, wages, rates, who gets built) | the above, plus the long run the step asks for: `--seed 1 --robots 10000 --days 40 --quiet` (4 to 7 minutes) or `--town --days N --quiet`. |
   | Speed | the measurement the step names. |
 

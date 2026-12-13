@@ -103,6 +103,17 @@ target_compile_definitions(layout_tests PRIVATE
 )
 gtest_discover_tests(layout_tests)
 
+# Functional tests: claims about whole generated cities, held on a share of a
+# seed sweep (tests/functional/Functional.hpp). Labelled, so the quick check
+# skips them: ctest -LE functional; run them with ctest -L functional.
+add_executable(functional_tests
+    functional/Functional.cpp
+    functional/CityHousingClaims.cpp
+    functional/MetroGrowthClaims.cpp
+)
+target_link_libraries(functional_tests PRIVATE mechapunk::sim GTest::gtest_main)
+gtest_discover_tests(functional_tests PROPERTIES LABELS functional DISCOVERY_TIMEOUT 60)
+
 # Every module must fit a small model's context: see docs/MODULES.md.
 find_package(Python3 COMPONENTS Interpreter)
 if(Python3_Interpreter_FOUND)

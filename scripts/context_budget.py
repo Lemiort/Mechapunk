@@ -241,6 +241,8 @@ MODULES = {
     "staged-crime": ["tests/Staged.hpp", "tests/StagedCrimeTests.cpp"],
     "staged-life": ["tests/Staged.hpp", "tests/StagedLifeTests.cpp"],
     "staged-city": ["tests/Staged.hpp", "tests/StagedCityTests.cpp"],
+    "functional": ["tests/functional/Functional.hpp", "tests/functional/Functional.cpp",
+                   "tests/functional/CityHousingClaims.cpp", "tests/functional/MetroGrowthClaims.cpp"],
     "gang-lists": ["app/GangLists.hpp", "app/GangLists.cpp", "tests/GangListsTests.cpp"],
     "chronicle-lists": ["app/ChronicleLists.hpp", "app/ChronicleLists.cpp",
                         "tests/ChronicleListsTests.cpp"],

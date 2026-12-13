@@ -1,6 +1,6 @@
 // A city's metro planned night by night by the time it saves its commuters
-// (NetworkPlan.hpp): a grid of straight lines along the station lattice, every
-// two crossing lines meeting at a station.
+// (NetworkPlan.hpp). That a planned city grows a grid of lines is a claim
+// about whole cities: tests/functional/MetroGrowthClaims.cpp.
 
 #include <gtest/gtest.h>
 
@@ -35,13 +35,6 @@ sim::SimSettings Planned() {
     return settings;
 }
 
-// A line's axis: whether its stations all stand on one row (true) or one column.
-bool AlongX(const sim::City& city, const sim::TransitLine& line) {
-    const sim::CityNode& first = city.nodes[city.stations[line.stations.front()].node.value];
-    return std::ranges::all_of(line.stations, [&](std::uint32_t station) {
-        return city.nodes[city.stations[station].node.value].z == first.z;
-    });
-}
 }  // namespace
 
 // A town of today's size is crossed on foot in under ten minutes: no line
@@ -56,71 +49,6 @@ TEST(TransitGrowth, AFullCityAndADefaultTownOpenNone) {
     sim::World world = sim::World::Generate({.seed = 1, .robots = 30, .settings = Town(0)});
     world.RunFor(100 * sim::kMinutesPerDay);
     EXPECT_TRUE(world.State().city.stations.empty());
-}
-
-// A generated city laid without a metro plans one: straight lines along the
-// lattice's rows and columns, each crossing of two lines a station of both,
-// trains that carry robots, money that adds up and a state that saves and loads.
-TEST(TransitGrowth, APlannedCityGrowsAGridOfLines) {
-    // Task Z: of seeds 1-16 only 6 grows three lines in 15 days (2026-12-13).
-    sim::World world = sim::World::Generate({.seed = 6, .robots = 3000, .settings = Planned()});
-    EXPECT_TRUE(world.State().city.stations.empty());
-    for (int day = 1; day <= 15 && world.State().city.lines.size() < 4; ++day) {
-        world.RunFor(sim::kMinutesPerDay);
-        ASSERT_TRUE(sim::ValidateWorldState(world.State())) << "day " << day;
-    }
-    const sim::City& city = world.State().city;
-    ASSERT_GE(city.lines.size(), 3U);
-    std::set<bool> axes;
-    for (const sim::TransitLine& line : city.lines) {
-        for (const sim::TrackMove& move : line.cycle) {
-            EXPECT_NE(city.guideway.segments[move.segment].metersPerMinute, sim::kCurveMetersPerMinute)
-                << "a planned line runs straight";
-        }
-        axes.insert(AlongX(city, line));
-    }
-    EXPECT_EQ(axes.size(), 2U) << "lines both ways";
-    // Where a row line and a column line cross, both stop.
-    for (const sim::TransitLine& row : city.lines) {
-        for (const sim::TransitLine& column : city.lines) {
-            if (!AlongX(city, row) || AlongX(city, column)) {
-                continue;
-            }
-            const auto coordinates = [&](const sim::TransitLine& line, bool x) {
-                std::vector<std::int32_t> values;
-                for (const std::uint32_t station : line.stations) {
-                    const sim::CityNode& node = city.nodes[city.stations[station].node.value];
-                    values.push_back(x ? node.x : node.z);
-                }
-                return std::pair{std::ranges::min(values), std::ranges::max(values)};
-            };
-            const std::int32_t z = city.nodes[city.stations[row.stations.front()].node.value].z;
-            const std::int32_t x = city.nodes[city.stations[column.stations.front()].node.value].x;
-            const auto [west, east] = coordinates(row, true);
-            const auto [north, south] = coordinates(column, false);
-            if (x < west || x > east || z < north || z > south) {
-                continue;
-            }
-            const auto stopsAt = [&](const sim::TransitLine& line) {
-                return std::ranges::any_of(line.stations, [&](std::uint32_t station) {
-                    const sim::CityNode& node = city.nodes[city.stations[station].node.value];
-                    return node.x == x && node.z == z;
-                });
-            };
-            EXPECT_TRUE(stopsAt(row) && stopsAt(column)) << "lines cross at (" << x << ", " << z << ") without a station";
-        }
-    }
-    std::int64_t rides = 0;
-    for (const sim::DailyStats& day : world.State().history) {
-        rides += day.counted.metroRides;
-    }
-    EXPECT_GT(rides, 0);
-    EXPECT_TRUE(sim::ValidateEconomy(world.State()));
-    auto json = sim::SerializeWorld(world.State());
-    ASSERT_TRUE(json.has_value()) << json.error();
-    auto loaded = sim::DeserializeWorld(*json);
-    ASSERT_TRUE(loaded.has_value()) << loaded.error();
-    EXPECT_EQ(loaded->city.lines.size(), city.lines.size());
 }
 
 // The same city with the bar set out of reach builds nothing: the planner
