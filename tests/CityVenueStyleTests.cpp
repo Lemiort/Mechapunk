@@ -36,7 +36,8 @@ sim::City Generate(std::uint64_t seed, std::uint32_t residents) {
 }  // namespace
 
 // Over a few seeds every venue style stands at least once; each venue stands
-// as a workplace whose rooms are all workspaces, at its style's least lot
+// as a workplace whose rooms are all workspaces (a mall's are its shops,
+// task Z, step Z3), at its style's least lot
 // (the style's own most for a style that fits the corner), at the lab's
 // floors, and the city's save reads back.
 TEST(CityVenues, EveryVenueStyleStandsOnTheLabsLot) {
@@ -69,7 +70,12 @@ TEST(CityVenues, EveryVenueStyleStandsOnTheLabsLot) {
             EXPECT_GE(building.floors, static_cast<std::uint32_t>(rules.minFloors)) << where;
             EXPECT_LE(building.floors, static_cast<std::uint32_t>(rules.maxFloors)) << where;
             for (const sim::Room& room : building.rooms) {
-                EXPECT_EQ(room.kind, sim::RoomKind::Workspace) << where;
+                // A mall's units are venues (task Z, step Z3).
+                if (building.style == sim::BuildingStyle::Mall) {
+                    EXPECT_TRUE(sim::IsVenue(room.kind)) << where;
+                } else {
+                    EXPECT_EQ(room.kind, sim::RoomKind::Workspace) << where;
+                }
             }
         }
     }

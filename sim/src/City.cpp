@@ -264,7 +264,13 @@ City GenerateCity(const CityParams& requested, Pcg32& random,
         Building workplace =
             MakeWorkplace(params, random, city, land, ids, typeCounts);
         for (const Room& room : workplace.rooms) {
-            jobs += room.capacity;
+            // A venue's jobs are its staff, a shift's worth for every
+            // `guestsPerWorker` places (task Z, step Z3), not its guests.
+            const StaffRules* staff = FindStaffRules(room.kind);
+            jobs += staff != nullptr
+                        ? staff->shifts * std::max<std::uint32_t>(
+                                              1, room.capacity / staff->guestsPerWorker)
+                        : room.capacity;
         }
         city.buildings.push_back(std::move(workplace));
     }

@@ -157,7 +157,9 @@ TEST(Housing, RentsFallWhileHomesStandEmpty) {
     // on the market the class's percent never moves. Seed 2's town has
     // studios, one-bedrooms and two-bedrooms to spare (204, 6 and 15;
     // measured 2026-12-08), so it runs seed 2.
-    sim::World world = sim::World::Generate({.seed = 2, .robots = 400});
+    // Task Z moved the towns: seed 2 kept no spare one-bedrooms; seeds 3, 4
+    // and 6 to 8 pass, seed 3 (2026-12-13).
+    sim::World world = sim::World::Generate({.seed = 3, .robots = 400});
     world.RunFor(5 * sim::kMinutesPerDay);
     const auto& history = world.State().history;
     ASSERT_EQ(history.size(), 5U);
@@ -329,4 +331,42 @@ TEST(Housing, BuyersSkipSiteHomes) {
             << "a robot bought into a building going up";
     }
     EXPECT_TRUE(sim::ValidateWorldState(world.State()));
+}
+
+// Task Z, step Z1: every building generation makes has at least one room - a
+// habitat a home, a workplace a workspace or a venue. A tower of homes once
+// laid out offices when its core fit nowhere, and malls made no rooms at all.
+namespace {
+std::vector<std::string> EmptyBuildings(std::uint64_t seed, std::uint32_t robots, bool habitatsOnly) {
+    std::vector<std::string> empty;
+    const sim::World world = sim::World::Generate({.seed = seed, .robots = robots});
+    for (const sim::Building& building : world.State().city.buildings) {
+        if (habitatsOnly && building.kind != sim::BuildingKind::Habitat) {
+            continue;
+        }
+        const bool homes = std::ranges::any_of(building.rooms, [](const sim::Room& room) {
+            return room.kind == sim::RoomKind::Apartment;
+        });
+        if (habitatsOnly ? !homes : building.rooms.empty()) {
+            empty.push_back(building.name);
+        }
+    }
+    return empty;
+}
+}  // namespace
+
+TEST(Housing, EveryGeneratedHabitatHasHomes) {
+    for (const auto& [seed, robots] : {std::pair{1U, 3000U}, {2U, 3000U}, {3U, 3000U}, {1U, 10000U}}) {
+        const auto empty = EmptyBuildings(seed, robots, true);
+        EXPECT_TRUE(empty.empty()) << "seed " << seed << ", " << robots << " robots: " << empty.size()
+                                   << " habitats without homes, the first " << (empty.empty() ? "" : empty.front());
+    }
+}
+
+TEST(Housing, EveryGeneratedBuildingHasRooms) {
+    for (const auto& [seed, robots] : {std::pair{1U, 3000U}, {2U, 3000U}, {3U, 3000U}, {1U, 10000U}}) {
+        const auto empty = EmptyBuildings(seed, robots, false);
+        EXPECT_TRUE(empty.empty()) << "seed " << seed << ", " << robots << " robots: " << empty.size()
+                                   << " buildings without rooms, the first " << (empty.empty() ? "" : empty.front());
+    }
 }

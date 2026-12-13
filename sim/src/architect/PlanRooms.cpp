@@ -294,30 +294,11 @@ std::vector<std::pair<std::size_t, sim::ApartmentClass>> HomesOfFloor(
         }
         homes.emplace_back(unit, kind);
     }
-    if (homes.empty()) {
-        return homes;
-    }
-    // Only as many homes as the view draws frames for (task S5b): a home past
-    // them would stand in no frame, and a room the view cannot draw has no
-    // way for its robot. The ground floor is drawn store by store - one frame
-    // per bay of the two arms, and every shop unit of the plan stands in one
-    // as a store or an empty unit; a home floor is drawn one class per floor -
-    // `HomesOn` gives its frames for the class of the floor's first home.
-    const FloorPlate plate = PlateOf(building, floor);
-    std::uint32_t capacity = 0;
-    if (floor == 0) {
-        std::uint32_t shops = 0;
-        for (const LabUnit& unit : plan.units) {
-            shops += IsShop(unit.kind) ? 1U : 0U;
-        }
-        const std::uint32_t frames = ArmBays(plate, 0) + ArmBays(plate, 1);
-        capacity = frames > shops ? frames - shops : 0U;
-    } else {
-        capacity = HomesOn(plate, homes.front().second);
-    }
-    if (homes.size() > capacity) {
-        homes.resize(capacity);
-    }
+    // Every home of the plan is a room (task Z, step Z2): the view draws each
+    // room in its own plan unit (FloorRooms, `UnitRectOf`). The old cap - as
+    // many homes as the floor plate had frames for the class of the floor's
+    // first home - dropped every home of a slim tower whose first unit was a
+    // two-bedroom flat, and left such towers with no homes at all.
     return homes;
 }
 

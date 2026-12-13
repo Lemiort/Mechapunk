@@ -132,6 +132,33 @@ void PlaceWorkspaces(Building& building, std::string_view workspace,
     }
 }
 
+// A mall's venues (task Z, step Z3): every shop unit of its plan, and every
+// kiosk of its food court, opens as a store, the kinds taken in
+// `kStoreOrder` from a place the building's id picks, so the malls of a city
+// differ; the capacity is drawn within the kind's rules, as a habitat's
+// shopfront stores are.
+void PlaceMallStores(Building& building, Pcg32& random, EntityIdAllocator& ids) {
+    const LabInterior interior = PlanInterior(WorkplacePlanParams(building));
+    std::size_t rotation = static_cast<std::size_t>(building.id.value % kStoreOrder.size());
+    for (const LabFloorPlan& plan : interior.floors) {
+        for (std::size_t unit = 0; unit < plan.units.size(); ++unit) {
+            const LabSpace space = plan.units[unit].kind;
+            if (!IsShop(space) && space != LabSpace::Kiosk) {
+                continue;
+            }
+            const RoomKind kind = kStoreOrder.at(rotation++ % kStoreOrder.size());
+            const VenueRules& rules = *FindVenueRules(kind);
+            building.rooms.push_back(
+                {.id = ids.Allocate(),
+                 .name = std::string{Pick(VenueNames(kind), random)},
+                 .kind = kind,
+                 .floor = plan.floor,
+                 .capacity = random.UniformInt(rules.minCapacity, rules.maxCapacity),
+                 .unit = static_cast<std::uint32_t>(unit)});
+        }
+    }
+}
+
 // Puts the building on the street `FindFrontage` finds near its corner
 // (task X, step X4): the frontage and the lot's rectangle taken on the
 // land, so no later building's lot stands on it. The building stands where
@@ -330,8 +357,15 @@ Building MakeWorkplace(const CityParams& params, Pcg32& random, const City& city
             break;
         }
     }
-    PlaceWorkspaces(building, type.workspace, ids,
-                    static_cast<std::uint32_t>(params.city.deskAreaSquareMeters));
+    // A mall's plan is shops and a food court, not workspaces (task Z, step
+    // Z3): its shop and kiosk units open as venues robots visit, and its jobs
+    // are their staff.
+    if (type.venue && type.venue->style == BuildingStyle::Mall) {
+        PlaceMallStores(building, random, ids);
+    } else {
+        PlaceWorkspaces(building, type.workspace, ids,
+                        static_cast<std::uint32_t>(params.city.deskAreaSquareMeters));
+    }
     return building;
 }
 

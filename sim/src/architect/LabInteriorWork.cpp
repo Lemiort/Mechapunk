@@ -176,6 +176,12 @@ public:
                 const Rect behind = mall_->Core(shared, CoreWidth(p_, interior_.lifts), kBarDepth);
                 core = behind.x1 > behind.x0 ? behind : core;
             }
+            // A slim tower too narrow for a core of two lifts takes one
+            // (task Z, step Z2), so it still gets its homes.
+            if (homes_ && core.x1 <= core.x0 && interior_.lifts > 1) {
+                interior_.lifts = 1;
+                core = PlaceCore(shared);
+            }
             if (homes_ && core.x1 > core.x0) {
                 core = TowerCore(shared, floors, core);
             }

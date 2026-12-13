@@ -8,6 +8,8 @@
 
 #include <gtest/gtest.h>
 
+#include <optional>
+
 #include <array>
 #include <cmath>
 #include <cstdint>
@@ -247,17 +249,25 @@ TEST(CityWorkplaces, AWorkplacesHeightIsTheLeastThatCovers) {
             continue;
         }
         ++workplaces;
-        const double centrality = Centrality(building.entrance.value, gridSize) *
-                                  Urbanity(kResidents);
         // The building stands in what its height read: the style and the
-        // lot `StyleOf` and `LotFor` give at it.
+        // lot `StyleOf` and `LotFor` give at the corner generation picked.
+        // Since task X (step X7c2) the entrance is the nearer end of the
+        // street the lot found, up to two streets from that corner, so the
+        // corner is the node whose centrality gives the building's lot.
         EXPECT_EQ(building.style, sim::StyleOf(building.kind, building.id, building.floors))
             << building.name;
-        const mechapunk::Lot lot =
-            mechapunk::LotFor(building.kind, building.style, building.floors,
-                              building.id, centrality);
-        EXPECT_EQ(building.lotWidth, lot.width) << building.name;
-        EXPECT_EQ(building.lotDepth, lot.depth) << building.name;
+        std::optional<double> picked;
+        for (std::uint32_t node = 0; node < city.nodes.size() && !picked; ++node) {
+            const double at = Centrality(node, gridSize) * Urbanity(kResidents);
+            const mechapunk::Lot lot =
+                mechapunk::LotFor(building.kind, building.style, building.floors,
+                                  building.id, at);
+            if (building.lotWidth == lot.width && building.lotDepth == lot.depth) {
+                picked = at;
+            }
+        }
+        ASSERT_TRUE(picked.has_value()) << building.name << " has a lot no corner gives";
+        const double centrality = *picked;
         // The jobs generation asked reach at least this far at the corner
         // (the draw is between the lerped bounds), and the rooms hold them.
         std::uint32_t staffed = 0;

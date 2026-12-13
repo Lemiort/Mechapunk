@@ -400,7 +400,9 @@ TEST(Gangs, OfficerCoolsTheBondToAMember) {
     // social period instead (19 minutes, `kSocialPeriod` 10) so exactly one
     // talk still lands: seed 8 gives it on both sides (2026-12-08; seeds 2,
     // 3, 5, 6, 9 and 10 give it too).
-    const std::uint32_t seed = 8;
+    // Task Z moved the stage: seeds 2, 3, 5, 6, 9 and 14 to 16 give the one
+    // talk; seed 9 (2026-12-13).
+    const std::uint32_t seed = 9;
     Stage stage = MakeStage(seed, 300, 1, true);
     ASSERT_TRUE(stage.room.IsValid());
     ASSERT_EQ(stage.crowd.size(), 1U);

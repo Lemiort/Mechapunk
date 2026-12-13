@@ -77,6 +77,10 @@ TEST(City, BuildingsHaveFloorsAndRooms) {
                             room.kind == sim::RoomKind::Theater)
                     << room.name;
                 venueKinds.insert(room.kind);
+            } else if (building.style == sim::BuildingStyle::Mall) {
+                // A mall's shop and kiosk units are venues (task Z, step Z3).
+                EXPECT_TRUE(sim::IsVenue(room.kind)) << room.name;
+                venueKinds.insert(room.kind);
             } else {
                 EXPECT_EQ(room.kind, sim::RoomKind::Workspace);
             }
