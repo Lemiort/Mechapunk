@@ -92,9 +92,11 @@ and units, and the malls are venues that today hold nothing.
   route walks (`nav.indoorSeconds`), so a commute whose walk ended late in a
   minute arrived a minute late. Transit.cpp now rounds the walk up once with
   the doors in. Then rents falling, a bank founded, trip minutes by legs and
-  a redevelopment's move-out became scenes too. Still on picked seeds:
-  GrowthChronicle.ATownTellsItsGrowth, Housing.CitiesHaveEveryClassOfHome,
-  Construction.ZoningKeepsHomesAndWorkApart, TransitGrowth (three lines).
+  a redevelopment's move-out became scenes too, then zoning (a long street
+  whose middle falls between crossings) and the growth chronicle (a second
+  gang, a bank and a corporation in one night; a station's opening told by
+  name). Still on picked seeds, both about generation or long-run growth:
+  Housing.CitiesHaveEveryClassOfHome and TransitGrowth (three lines).
 
 ## Steps
 

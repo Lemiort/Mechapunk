@@ -124,12 +124,12 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | staged | 6k | `Staged.hpp`, `Staged.cpp`, `StagedTests.cpp`: hand-built minimal scenes for seed-independent tests (`World::Staged`) |
 | staged-crime | 7k | `Staged.hpp`, `StagedCrimeTests.cpp`: fights, robberies, arrests, patrols, gangs joined and left, rap sheets, gang outings on staged scenes |
 | staged-life | 6k | `Staged.hpp`, `StagedLifeTests.cpp`: friendships, rivalries, a close friend's pull, a week of clocking in and resting, needs filled at venues |
-| staged-city | 3k | `Staged.hpp`, `StagedCityTests.cpp`: what construction raises and when, on staged towns |
+| staged-city | 6k | `Staged.hpp`, `StagedCityTests.cpp`: what construction raises and when, rents, banks, move-out, zoning and growth told, on staged towns |
 | gang-lists | 5k | `GangLists.hpp`, `GangLists.cpp`, `GangListsTests.cpp` |
 | chronicle-lists | 9k | `ChronicleLists.hpp`, `ChronicleLists.cpp`, `ChronicleListsTests.cpp` |
-| chronicle | 12k | `Chronicle.hpp`, `Chronicle.cpp`, `ChronicleTests.cpp`, `GrowthChronicleTests.cpp`, `World.hpp` |
+| chronicle | 17k | `Chronicle.hpp`, `Chronicle.cpp`, `ChronicleTests.cpp`, `StagedCityTests.cpp` (growth told), `World.hpp` |
 | construction-rules | 1k | `ConstructionRules.hpp`, `ConstructionRules.cpp` |
-| zoning | 2k | `Construction.hpp`, `Zoning.cpp`, `ZoningTests.cpp` |
+| zoning | 6k | `Construction.hpp`, `Zoning.cpp`, `StagedCityTests.cpp` (zoning scene) |
 | construction | 23k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `World.hpp`, `ConstructionTests.cpp` |
 | construction-plots | 20k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `World.hpp`, `ConstructionPlotsTests.cpp` |
 | construction-demand | 20k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `World.hpp`, `ConstructionDemandTests.cpp` |

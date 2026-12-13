@@ -4,6 +4,8 @@
 #include <gtest/gtest.h>
 
 #include <algorithm>
+#include <cstdlib>
+#include <string>
 #include <cstdint>
 #include <vector>
 
@@ -204,4 +206,131 @@ TEST(StagedCity, ARedevelopmentMovesAHomeOutBeforeItComesDown) {
         ASSERT_TRUE(json.has_value());
         EXPECT_TRUE(sim::DeserializeWorld(*json).has_value());
     });
+}
+
+namespace {
+
+// A town short of homes and of jobs for a streak, its buildings at the west
+// end of a long street with empty land either side of its middle; returns the
+// habitat and the workplace sites it raised (null if it raised none).
+struct Sites {
+    sim::City city;
+    const sim::Building* habitat{};
+    const sim::Building* workplace{};
+};
+
+Sites ShortOfHomesAndJobs(std::uint64_t seed, std::int64_t zoning) {
+    sim::SimSettings settings;
+    settings.construction.zoning = zoning;
+    staged::Stage stage(seed, 0, settings);
+    const sim::EntityId office = stage.Workspace(2);
+    stage.Home(10, sim::ApartmentClass::Dorm);
+    std::vector<sim::EntityId> studios;
+    for (int home = 0; home != 4; ++home) {
+        studios.push_back(stage.Home(1, sim::ApartmentClass::Studio));
+    }
+    // Ten street nodes, so their middle falls between two of them.
+    stage.Skip(5);
+    // The street's far end: a dorm, so it offers no jobs to the jobless.
+    stage.Home(4, sim::ApartmentClass::Dorm);
+    for (std::size_t robot = 0; robot != studios.size(); ++robot) {
+        // Two of the four have jobs: half the town out of work.
+        stage.Robot({.home = studios[robot], .job = robot < 2 ? office : sim::EntityId{},
+                     .credits = 5000});
+    }
+    sim::World world = stage.Build();
+    const auto streak = static_cast<sim::Tick>(settings.construction.streakNights);
+    world.RunFor(((streak + 1) * sim::kMinutesPerDay) + 60);
+    Sites sites{.city = world.State().city};
+    for (const sim::Project& project : world.State().projects) {
+        const auto building = std::ranges::find(sites.city.buildings, project.building, &sim::Building::id);
+        if (building == sites.city.buildings.end()) {
+            continue;
+        }
+        (building->kind == sim::BuildingKind::Habitat ? sites.habitat : sites.workplace) = &*building;
+    }
+    return sites;
+}
+
+}  // namespace
+
+// Zoning (construction.zoning): a town raises its homes west of its middle and
+// its workplaces east of it, so its robots commute across it. With zoning off
+// both search the crossings nearest the middle first, so each stands on a
+// street from one of them: its entrance, the street's nearer end, is at most
+// a block (200 m) past the crossing (100 m from the middle). The street's
+// middle falls between two crossings, so the zoned sides are strict.
+TEST(StagedCity, ZoningKeepsHomesAndWorkApart) {
+    staged::ForEachSeed(10, [](std::uint64_t seed) {
+        const Sites zoned = ShortOfHomesAndJobs(seed, 1);
+        ASSERT_NE(zoned.habitat, nullptr);
+        ASSERT_NE(zoned.workplace, nullptr);
+        const sim::Zoning middle = sim::ZoningOf(zoned.city);
+        const auto x = [](const Sites& sites, const sim::Building* building) {
+            return static_cast<std::int64_t>(sites.city.nodes[building->entrance.value].x);
+        };
+        EXPECT_LT(x(zoned, zoned.habitat), middle.x);
+        EXPECT_GT(x(zoned, zoned.workplace), middle.x);
+
+        const Sites mixed = ShortOfHomesAndJobs(seed, 0);
+        ASSERT_NE(mixed.habitat, nullptr);
+        ASSERT_NE(mixed.workplace, nullptr);
+        EXPECT_LE(std::abs(x(mixed, mixed.habitat) - middle.x), 300);
+        EXPECT_LE(std::abs(x(mixed, mixed.workplace) - middle.x), 300);
+    });
+}
+
+// The growth of a town is in its chronicle (task K, step K19): a night that
+// founds a second gang (robots outnumber robotsPerGang to one), a bank (robots outnumber robotsPerBank to one) and
+// a corporation (jobs short, the one corporation of industry full) is told,
+// each entry reading as a sentence that names what was founded.
+TEST(StagedCity, ATownTellsItsGrowth) {
+    staged::ForEachSeed(10, [](std::uint64_t seed) {
+        sim::SimSettings settings;
+        settings.city.seedTown = 1;
+        settings.economy.robotsPerBank = 4;
+        settings.economy.workplacesPerCorporation = 1;
+        settings.construction.streakNights = 1;
+        settings.crime.robotsPerGang = 6;
+        staged::Stage stage(seed, 0, settings);
+        const sim::EntityId office = stage.Workspace(2);
+        const sim::EntityId dorm = stage.Home(20, sim::ApartmentClass::Dorm);
+        stage.Home(4, sim::ApartmentClass::Dorm);  // Turf for the new gang.
+        stage.Gang("Old Gang", dorm);
+        for (int robot = 0; robot != 12; ++robot) {
+            // Two with jobs, the rest out of work: jobs are short.
+            stage.Robot({.home = dorm, .job = robot < 2 ? office : sim::EntityId{},
+                         .credits = 5000});
+        }
+        sim::World world = stage.Build();
+        const staged::Recorder log(world);
+        world.RunFor((2 * sim::kMinutesPerDay) + 60);
+        for (const sim::EventKind kind : {sim::EventKind::BankFounded, sim::EventKind::CorporationFounded,
+                                          sim::EventKind::GangFormed}) {
+            EXPECT_GE(log.Count(kind), 1U) << "kind " << static_cast<int>(kind);
+            const auto& chronicle = world.State().chronicle;
+            const auto found = std::ranges::find(chronicle, kind, &sim::ChronicleEntry::kind);
+            ASSERT_NE(found, chronicle.end()) << "kind " << static_cast<int>(kind);
+            const sim::SimEvent event{.tick = found->tick, .kind = found->kind,
+                                      .credits = found->credits, .account = found->account};
+            const std::string told = world.Describe(event);
+            EXPECT_EQ(told.find("unknown"), std::string::npos) << told;
+            EXPECT_EQ(told.find("(none)"), std::string::npos) << told;
+        }
+        EXPECT_TRUE(sim::ValidateWorldState(world.State()).has_value());
+    });
+}
+
+// A station's opening is told by the station's name (the chronicle keeps
+// every StationOpened, Chronicle.cpp's IsNotable).
+TEST(StagedCity, AStationOpeningIsToldByName) {
+    staged::Stage stage;
+    stage.Home();
+    sim::WorldState state = stage.State();
+    state.city.stations.push_back({.node = sim::NodeId{0}, .name = "Ash Gate"});
+    auto staged = sim::World::Staged(std::move(state));
+    ASSERT_TRUE(staged.has_value()) << staged.error();
+    const sim::World& world = *staged;
+    const std::string told = world.Describe({.tick = 60, .kind = sim::EventKind::StationOpened, .credits = 0});
+    EXPECT_NE(told.find("Ash Gate"), std::string::npos) << told;
 }

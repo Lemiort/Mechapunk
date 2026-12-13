@@ -52,7 +52,6 @@ add_executable(sim_tests
     MetroAuthorityTests.cpp
     BanksTests.cpp
     GangGrowthTests.cpp
-    GrowthChronicleTests.cpp
     EconomyTests.cpp
     HousingTests.cpp
     VenueTests.cpp
@@ -66,7 +65,6 @@ add_executable(sim_tests
     TransitTests.cpp
     WeatherTests.cpp
     WorldTests.cpp
-    ZoningTests.cpp
 )
 target_link_libraries(sim_tests PRIVATE mechapunk::sim GTest::gtest_main)
 target_compile_definitions(sim_tests PRIVATE
