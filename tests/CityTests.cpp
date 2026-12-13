@@ -157,3 +157,11 @@ TEST(City, CentralityIsMeasuredInMetres) {
     EXPECT_NEAR(sim::CentralityOf(city, sim::NodeId{8}), 0.0, 1e-9);
     EXPECT_NEAR(sim::CentralityOf(city, sim::NodeId{0}), 0.0, 1e-9);
 }
+
+// A city whose grid has no room for its buildings fails instead of picking
+// corners for ever (task X, step X8b).
+TEST(City, ACityTooSmallForItsBuildingsThrows) {
+    sim::Pcg32 random = sim::Pcg32::FromSeed(1);
+    sim::EntityIdAllocator ids;
+    EXPECT_ANY_THROW(static_cast<void>(sim::GenerateCity({.gridSize = 2, .residents = 3000}, random, ids)));
+}

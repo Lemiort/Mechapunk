@@ -159,6 +159,10 @@ void PlaceMallStores(Building& building, Pcg32& random, EntityIdAllocator& ids) 
     }
 }
 
+// The corners a building is tried at before generation calls the land
+// full (task X, step X8b): `OutOfLand` then makes the city grow.
+constexpr std::uint32_t kPicksPerBuilding = 200;
+
 // Puts the building on the street `FindFrontage` finds near its corner
 // (task X, step X4): the frontage and the lot's rectangle taken on the
 // land, so no later building's lot stands on it. The building stands where
@@ -203,7 +207,10 @@ Building MakeHabitat(const CityParams& params, Pcg32& random, const City& city,
     // it (task X, step X4), where `EntranceOf` puts it. When no frontage
     // fits the lot there the picked corner is full (task X, step X7c2) and
     // another is picked.
-    for (;;) {
+    for (std::uint32_t pick = 0;; ++pick) {
+        if (pick == kPicksPerBuilding) {
+            throw OutOfLand{};
+        }
         building.entrance = RandomNodeInColumns(params, random, 0,
                                                 dormitory ? params.gridSize / 4
                                                           : params.gridSize / 2);
@@ -323,7 +330,10 @@ Building MakeWorkplace(const CityParams& params, Pcg32& random, const City& city
     // (task X, step X4), where `EntranceOf` puts it; when no frontage fits
     // the lot there the picked corner is full (task X, step X7c2) and
     // another is picked, as in `MakeHabitat`.
-    for (;;) {
+    for (std::uint32_t pick = 0;; ++pick) {
+        if (pick == kPicksPerBuilding) {
+            throw OutOfLand{};
+        }
         building.entrance = RandomNodeInColumns(params, random, params.gridSize / 2,
                                                 params.gridSize - 1);
         const double centrality =
@@ -394,7 +404,10 @@ Building MakeVenueBuilding(const CityParams& params, Pcg32& random,
     // `FindFrontage` finds near it (task X, step X4), where `EntranceOf`
     // puts it; when no frontage fits the lot there the picked corner is full
     // (task X, step X7c2) and another is picked, as in `MakeHabitat`.
-    for (;;) {
+    for (std::uint32_t pick = 0;; ++pick) {
+        if (pick == kPicksPerBuilding) {
+            throw OutOfLand{};
+        }
         building.entrance = RandomNodeInColumns(params, random, 0, params.gridSize - 1);
         building.floors = cinema ? random.UniformInt(3, 4) : random.UniformInt(4, 6);
         const double centrality =

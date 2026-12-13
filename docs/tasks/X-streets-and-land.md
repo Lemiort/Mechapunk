@@ -565,7 +565,7 @@ a hand-made `sim::City` of 3 x 3 nodes at x = 0, 100, 400 and z = 0, 100, 400
 The quick run may differ from before (regular grids keep their centrality,
 uneven blocks do not).
 
-### - [ ] X8b. Generation gives up when the land runs out (city-buildings)
+### - [x] X8b. Generation gives up when the land runs out (city-buildings)
 **Depends on:** X8a. **Save change:** no.
 **Open:** `sim/src/CityInternal.hpp`, `sim/src/CityBuildings.cpp` (`rg -n "for \(;;\)" sim/src/CityBuildings.cpp`).
 **Do:**
