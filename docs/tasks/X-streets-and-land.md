@@ -480,33 +480,177 @@ until X7c4 replaces it.
 **Tests:** ctest passes; seeds re-picked by sweep where the smaller blocks moved
 counts. **Check:** build, ctest, the quick run.
 
-### - [ ] X8. A city sized for its frontage (generation) - held, needs a design pass
+### X8. Density measured in metres (2026-12-13, with the user)
 
-**Tried 2026-12-13 and reverted:** the formula below gives about 6.9 buildings a
-node instead of 3, so the grid shrinks and four tests fail for real reasons:
-fewer metro lines (TransitGrowth, MetroAuthority.EachLineSavesItsOwnDepot),
-fewer commuters (Transit.RidersPayAndBrokeRobotsWalk), and workplaces whose
-height no longer covers their staff (CityWorkplaces.AWorkplacesHeightIsTheLeastThatCovers).
-Decide with the user how dense a city should be, and how the metro and
-centrality scale, before redoing it.
+The user's call: density is defined by real distance, not by blocks or
+crossings. A generated city today builds on only about 13 % of its street
+frontage (seeds 1-3, 300 to 10000 robots), so it looks empty; the old guess
+`GridSizeFor` sized it at 3 buildings per crossing, and `Centrality` counts
+rows and columns from the middle node, whatever the blocks measure. Lots are
+also capped at the old corner's 32 m (`kLotCornerMeters`), so every building
+looks 32 x 32.
 
-Long run after X7c4, `--seed 1 --robots 10000 --days 40`, day 40:
-- `homes: 5190 in dorms, 3167 in studios, 536 in flats, 1003 in two-bedroom flats, 104 in penthouses; 796 sharing; supplies at 95%; 302 venues, 10 empty units`
-- `economy: money 5096293 ... 5096293 in all, destroyed 0; wages 950719 at 101%`
-- `crime: 85 robberies, 8 arrests, 4 gang fights; 985 in gangs`; metro 19304 trips.
+Decisions:
+- **D1. Centrality in metres.** 1 at the middle of the box round every node
+  of the city, falling straight to 0 at half that box's diagonal, measured in
+  metres. Uneven blocks and the rings a town lays count as they measure.
+- **D2. Density is the share of street frontage built.**
+  `CitySettings::builtFrontagePercent`, default 60: generation stops a city
+  from building more than that share of its frontage. The frontage of an edge
+  is both its sides, the street's length less 11 m at each end
+  (`2 * max(0, length - 2 * kStreetHalfMeters)`); a building uses its lot
+  width plus its margins (`lotWidth + 2 * kLotMarginMeters`).
+- **D3. A city grows until its buildings fit.** No guess from crossings:
+  generation tries a 4 x 4 grid and, whenever the land runs out (a building
+  finds no frontage, or the built share would pass D2's), starts again from
+  the same seed on a bigger grid. The next size is the current one times
+  `sqrt(1 / progress)` (frontage grows with the square of the size), at
+  least one more and at most double; `progress` is how much of the city was
+  placed when the land ran out.
+- **D4. Lots by style.** A lot is drawn within its style's own rules
+  (`minWidth` to `maxWidth`, `minDepth` to `maxDepth`), with no 32 m corner
+  cap. A lot already saved keeps its size (no save change).
+- Not in X8: stations of a generated city still stand every
+  `city.stationSpacing` nodes; construction's new sites still use
+  centrality 0.5 for their lot. Later steps if the user asks.
 
-**Found, not part of X:** generation leaves some buildings with no rooms at all
-(seed 2, 3000 robots: 7 twin-tower habitats and all 6 malls of 148
-buildings). Rooms come from the plan, which reads only style, lot, floors and
-id, so this is from task S, not X. Needs its own fix.
+Order: X8a, X8b, X8c1, X8c2, X8c3, X8d. X8b comes before X8d, so bigger lots
+can never hang generation. Expect smaller cities after X8c3: tests about the
+metro or commuting may then fail (on the 2026-12-13 try: TransitGrowth,
+MetroAuthority.EachLineSavesItsOwnDepot, Transit.RidersPayAndBrokeRobotsWalk,
+CityWorkplaces.AWorkplacesHeightIsTheLeastThatCovers). **Do not change those
+tests and do not commit X8c3 if any fail**: stop, and list them with their
+failure lines under "State so far" for the reviewer.
 
+### - [ ] X8a. Centrality in metres (city-buildings, construction-redevelopment)
 **Depends on:** X7c4. **Save change:** no.
-**Open:** `sim/src/City.cpp` (`GridSizeFor`).
-**Do:** `kBuildingsPerNode` (3.0, from the corner rule) becomes
-`0.5 * 4.0 * (mean block - 22) / 40.0`, where the mean block is the mean of
-`CityParams{}`'s range. That is half of the frontage a node's two edges have
-on both sides, at about 40 m per building.
-**Tests:** seed-dependent tests re-picked by sweep. **Check:** build, ctest, the
-quick run, and the long run `--seed 1 --robots 10000 --days 40 --quiet`.
-Write down in this file the day-40 `homes:` and `economy:` lines, and the
-node count before and after.
+**Open:** `sim/include/mechapunk/sim/City.hpp` (near `GenerateCity`), `sim/src/CityInternal.hpp`, `sim/src/CityPlacement.cpp`,
+`tests/CityWorkplacesTests.cpp` (`rg -n "Centrality" tests/CityWorkplacesTests.cpp`),
+and the callers only through `rg -n "Centrality\(|GridSizeOf|gridSize" sim/src/CityBuildings.cpp sim/src/ConstructionRedevelopment.cpp`.
+**Do:**
+1. Delete `double Centrality(NodeId node, std::uint32_t gridSize)` from
+   `CityInternal.hpp` and declare in `City.hpp`, namespace `mechapunk::sim`
+   (tests cannot include `sim/src` headers):
+   `[[nodiscard]] double CentralityOf(const City& city, NodeId node);`,
+   commented with D1.
+2. Define it in `CityPlacement.cpp` (outside `city_build`, in `mechapunk::sim`): the box is the least and greatest `x` and `z` over
+   `city.nodes`; `middle` its centre; `half` half its diagonal,
+   `0.5 * sqrt(w*w + d*d)` in metres (doubles). Return 1.0 when `half` is 0,
+   else `std::clamp(1.0 - distance(node, middle) / half, 0.0, 1.0)`, the node
+   being `city.nodes[node.value]`. Drop `<numbers>` if it is no longer used.
+3. `CityBuildings.cpp`: the calls become `CentralityOf(city, building.entrance)`
+   or `CentralityOf(city, node)`; every `Make*` already has `const City& city`.
+4. `ConstructionRedevelopment.cpp`: the two calls become
+   `CentralityOf(state_.city, node)` and
+   `CentralityOf(state_.city, candidate.entrance)`. Delete the
+   `gridSize` locals and the anonymous `GridSizeOf` there once unused. If
+   `rg -n "GridSizeOf" sim` still finds a declaration with no other user, delete it too.
+5. `tests/CityWorkplacesTests.cpp` has its own copy of the old formula
+   (`double Centrality(std::uint64_t node, std::uint32_t gridSize)`, line 42):
+   delete it and call `sim::CentralityOf(city, sim::NodeId{...})` instead.
+**Tests:** add to `tests/CityTests.cpp` `TEST(City, CentralityIsMeasuredInMetres)`:
+a hand-made `sim::City` of 3 x 3 nodes at x = 0, 100, 400 and z = 0, 100, 400
+(ids row-major) - the node at (100, 100) is not the middle in metres. Expect
+`sim::CentralityOf(city, sim::NodeId{4})` (100, 100) to be about
+`1 - hypot(100, 100) / (0.5 * hypot(400, 400))` (EXPECT_NEAR 1e-9), the corner
+(400, 400) 0, and (0, 0) 0.
+**Check:** build, `ctest -LE functional`, `python scripts/context_budget.py`.
+The quick run may differ from before (regular grids keep their centrality,
+uneven blocks do not).
+
+### - [ ] X8b. Generation gives up when the land runs out (city-buildings)
+**Depends on:** X8a. **Save change:** no.
+**Open:** `sim/src/CityInternal.hpp`, `sim/src/CityBuildings.cpp` (`rg -n "for \(;;\)" sim/src/CityBuildings.cpp`).
+**Do:**
+1. In `CityInternal.hpp` add `struct OutOfLand {};` with a comment: thrown
+   by a `Make*` whose building finds no land; `GenerateCity` catches it (X8c3).
+2. In `CityBuildings.cpp` add `constexpr std::uint32_t kPicksPerBuilding = 200;`.
+   Each `for (;;)` loop that picks a corner and calls `StandOnStreet`
+   (MakeHabitat, MakeWorkplace, MakeVenueBuilding) becomes
+   `for (std::uint32_t pick = 0;; ++pick)` with, before the draw,
+   `if (pick == kPicksPerBuilding) { throw OutOfLand{}; }`. Every draw stays as
+   it was, so cities that fit are unchanged.
+3. Update the comments that said another corner is picked "until".
+**Tests:** `tests/CityTests.cpp` `TEST(City, ACityTooSmallForItsBuildingsThrows)`:
+`sim::Pcg32 random = sim::Pcg32::FromSeed(1)`,
+`sim::EntityIdAllocator ids`, `EXPECT_ANY_THROW(sim::GenerateCity({.gridSize = 2, .residents = 3000}, random, ids))`
+(designated initializers in `CityParams`'s field order)
+- today that call never returns.
+**Check:** build, `ctest -LE functional`, budget, and the quick run is
+byte-identical to before the step (`--seed 1 --robots 2000 --days 6 --quiet`).
+
+### - [ ] X8c1. The frontage of a city (land)
+**Depends on:** X8b. **Save change:** no.
+**Open:** `sim/include/mechapunk/sim/Land.hpp`, `sim/src/Land.cpp`, `tests/LandTests.cpp`.
+**Do:** add `[[nodiscard]] std::uint64_t FrontageMeters(const City& city);` to
+`Land.hpp` (after `LandOf`), commented with D2: the sum over `city.edges`
+of `2 * max(0, lengthMeters - 2 * kStreetHalfMeters)`. Implement in `Land.cpp`.
+**Tests:** `TEST(Land, FrontageIsBothSidesOfEveryStreetLessTheCrossings)`:
+a city of 3 nodes in a row 100 m and 15 m apart with two edges (lengths 100
+and 15) gives `2 * 78 + 0 = 156`.
+**Check:** build, `ctest -LE functional`, budget.
+
+### - [ ] X8c2. The density setting (settings)
+**Depends on:** X8c1. **Save change:** no (settings are listed once in `Settings.cpp`
+with the `MECHAPUNK_SETTING` macro, which saving and range checks read).
+**Open:** `sim/include/mechapunk/sim/Settings.hpp` (`struct CitySettings`), `sim/src/Settings.cpp`, `tests/SettingsTests.cpp`.
+**Do:** add `std::int64_t builtFrontagePercent{60};` to `CitySettings` after
+`marketHomesPercent`, commented with D2, and in `Settings.cpp`
+`MECHAPUNK_SETTING(city, builtFrontagePercent, 5, 95),` after the
+`marketHomesPercent` line. Nothing reads it yet.
+**Tests:** `Settings.EveryNameIsKnownAndRangeChecked` covers it; run it.
+**Check:** build, `ctest -LE functional`, budget; quick run byte-identical.
+
+### - [ ] X8c3. A city grows until its buildings fit (generation)
+**Depends on:** X8c2. **Save change:** no.
+**Open:** `sim/src/City.cpp`, `sim/include/mechapunk/sim/City.hpp` (`CityParams`,
+the comment over `GenerateCity`), `tests/CityTests.cpp`.
+**Do:**
+1. Delete `GridSizeFor` and its `kBuildingsPerNode`.
+2. Move the body of `GenerateCity` into
+   `City GenerateAt(const CityParams& params, Pcg32& random, EntityIdAllocator& ids, double& progress)`
+   in the anonymous namespace; `params.gridSize` is set on entry. Inside it:
+   - after the edges are laid: `const std::uint64_t frontage = FrontageMeters(city);`
+     and `std::uint64_t built = 0;`;
+   - after every building pushed by the habitat loop, the workplace loop and
+     the venue loop: `built += lotWidth + 2 * kLotMarginMeters`, and when the
+     city is not a seed town and `built * 100 > builtFrontagePercent * frontage`,
+     `throw OutOfLand{}`;
+   - after every habitat and workplace pushed: `progress = (min(dormBeds, residents)
+     + min(marketBeds, marketGoal) + min(jobs, residents)) / (residents + marketGoal + residents)`
+     as a double (0 when the denominator is 0).
+3. `GenerateCity`: a seed town, or `requested.gridSize != 0`, calls `GenerateAt`
+   once; an `OutOfLand` from it becomes
+   `std::runtime_error(std::format("{} residents do not fit a {}x{} grid", ...))`.
+   Otherwise, from `n = 4`: copy `random` and `ids`, call `GenerateAt` with the
+   copies and `gridSize = n`; on success assign the copies back and return the
+   city; on `OutOfLand`, `n = clamp(ceil(n * sqrt(1 / max(progress, 0.05))), n + 1, 2 * n)`
+   and try again; past `n = 256` throw `std::runtime_error`.
+4. Rewrite the comment over `GenerateCity` in `City.hpp` (it still speaks of
+   four corners per intersection) with D2 and D3.
+**Tests:** `tests/CityTests.cpp`:
+- `TEST(City, BuildsNoMoreThanItsShareOfFrontage)`: seeds 1 to 5, 3000
+  robots, default settings: the sum of `lotWidth + 2 * kLotMarginMeters` over
+  buildings with a set frontage is at most 60 % of `FrontageMeters`.
+- `TEST(City, ADenserCityIsSmaller)`: seed 1, 3000 robots, with
+  `builtFrontagePercent` 60 has fewer nodes than with 15.
+**Check:** build, `ctest -LE functional` (see the warning above X8a: stop on
+failures, do not commit), budget, quick run (it will differ: report its
+`homes:` and `economy:` lines and the number of nodes printed by a 3000-robot city).
+
+### - [ ] X8d. Lots by style (game-kit, validation)
+**Depends on:** X8c3. **Save change:** no.
+**Open:** `sim/include/mechapunk/sim/architect/BuildingPlan.hpp`,
+`sim/src/architect/BuildingPlan.cpp` (`LotFor`), `tests/BuildingPlanTests.cpp` (`rg -n "kLotCornerMeters" tests`),
+`sim/src/Validation.cpp` (`rg -n "kLotCornerMeters" sim/src/Validation.cpp`), `tests/CityVenueStyleTests.cpp`.
+**Do:**
+1. `LotFor`: `most` is the style's own `maxWidth`/`maxDepth` for every style
+   (never below `least`); the `venue` special case and the corner go.
+   Delete `kLotCornerMeters`; rewrite `LotFor`'s comment (D4).
+2. Validation: a building's lot lies within its style's `[min, max]` each way
+   (the check at the `kLotCornerMeters` lines).
+3. The tests that compare with `kLotCornerMeters` compare with the rules' max.
+**Tests:** `BuildingPlanTests`: over ids 1 to 200 and centralities 0 and 1,
+some apartment-slab lot is wider than 32 m.
+**Check:** build, `ctest -LE functional`, budget, quick run (report the lines
+as in X8c3).
