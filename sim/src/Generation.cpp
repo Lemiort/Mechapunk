@@ -140,6 +140,22 @@ std::string RandomRobotName(Pcg32& random) {
     return std::format("{}-{} {}", prefix, serial, given);
 }
 
+std::expected<World, std::string> World::Staged(WorldState state) {
+    World world(std::move(state));
+    world.FoundEconomy(world.state_.seed);
+    world.IndexEconomy();
+    world.CountResidents();
+    for (Robot& robot : world.state_.robots) {
+        if (robot.nextActionAt == 0) {
+            world.ScheduleNextCommute(robot);
+        }
+    }
+    if (auto valid = ValidateWorldState(world.state_); !valid) {
+        return std::unexpected(std::move(valid.error()));
+    }
+    return world;
+}
+
 World World::Generate(const WorldParams& params) {
     WorldState state;
     state.seed = params.seed;

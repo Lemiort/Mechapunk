@@ -313,6 +313,9 @@ public:
     // Validates a loaded or hand-made state and rebuilds derived data.
     [[nodiscard]] static std::expected<World, std::string> FromState(
         WorldState state);
+    // A hand-built world for staged tests (tests/Staged.hpp): city, robots
+    // and gangs as given, the economy founded on them, first commutes planned.
+    [[nodiscard]] static std::expected<World, std::string> Staged(WorldState state);
     // The settings this world runs with: part of its state, so saved.
     [[nodiscard]] const SimSettings& Settings() const noexcept { return state_.settings; }
     void SetSettings(const SimSettings& settings) noexcept { state_.settings = settings; }

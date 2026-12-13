@@ -73,7 +73,16 @@ and units, and the malls are venues that today hold nothing.
 - Tests that moved: two checks updated for malls (CityRooms, CityVenueStyle);
   CityWorkplaces finds the corner whose centrality gives the lot (since X7c2
   the entrance can be up to two streets from it); five seeds re-picked by
-  sweep, each with a comment.
+  sweep, each with a comment. Picking seeds until a test passes is wrong (the
+  user, 2026-12-13): Z5/Z6 replace those picks with staged or margin tests.
+- Z4: `World::Staged(WorldState)` founds the economy on a hand-built state;
+  `tests/Staged.hpp` builds the scene (`Stage`: Home, Venue, Workspace,
+  PoliceStation, Gang, Relate, Robot with `holdUntil` to keep a robot in
+  place) and `ForEachSeed` runs a test on seeds 1-10. `StagedTests.cpp`:
+  a day runs with money adding up, a worker clocks in on time, rival members
+  fight, friendly ones do not, a member robs a stranger at night, an officer
+  on patrol arrests instead. Settings at 100 per cent make each outcome
+  certain, so the stage, not the seed, decides it.
 
 ## Steps
 

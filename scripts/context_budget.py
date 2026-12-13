@@ -236,6 +236,7 @@ MODULES = {
     "gangs": [I + "Gangs.hpp", "sim/src/Gangs.cpp", "tests/GangRosterTests.cpp",
               "tests/GangCrimeTests.cpp", "tests/GangGrowthTests.cpp"],
     "gang-officer": [I + "Gangs.hpp", "tests/GangOfficerTests.cpp"],
+    "staged": ["tests/Staged.hpp", "tests/Staged.cpp", "tests/StagedTests.cpp"],
     "gang-lists": ["app/GangLists.hpp", "app/GangLists.cpp", "tests/GangListsTests.cpp"],
     "chronicle-lists": ["app/ChronicleLists.hpp", "app/ChronicleLists.cpp",
                         "tests/ChronicleListsTests.cpp"],
