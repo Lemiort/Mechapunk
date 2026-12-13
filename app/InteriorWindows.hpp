@@ -35,7 +35,7 @@ inline constexpr std::size_t kWindowRooms = 6;
 // window (v = 0) to the back (v = 1), as seen from outside. The corner glazing
 // is the next wall's glass seen from inside, where a hall behind panorama
 // glass meets an outside corner: alpha 1 for what stands indoors (mullions,
-// slab edges, blinds), 0 for the street seen through it.
+// slab edges, blinds), 0 for clear glass the real city shows through.
 inline constexpr std::size_t kFacesAcross = 4;
 inline constexpr std::size_t kRoomVariants = 8;
 inline constexpr std::size_t kFaceTexels = 128;

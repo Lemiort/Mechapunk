@@ -414,6 +414,7 @@ void Builder::Panorama(const Edge& edge, const Opening& opening, float s0, float
             pieces_.back().cornerLow = index == 0 && a < 1e-3F && OutsideCorner(edge, false);
             pieces_.back().cornerHigh =
                 index == panes - 1 && a + pane > length - 1e-3F && OutsideCorner(edge, true);
+            pieces_.back().outward = edge.out > 0.0F ? 1 : -1;
         }
         if (index > 0) {
             AddAlong(edge, a - 0.025F, a + 0.025F, y0, y1, -0.07F, 0.0F, PieceKind::Frame);

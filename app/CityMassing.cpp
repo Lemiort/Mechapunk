@@ -66,7 +66,7 @@ std::vector<CityView::StaticItem> CityView::KitItems(const sim::Building& buildi
                          .material = draw.pane && assets_.windows != nullptr
                                          ? assets_.windows->Get(WindowRoomOf(building, draw.floor),
                                                                 draw.glow != vec3(0.0F), draw.panorama,
-                                                                draw.cornerLow, draw.cornerHigh)
+                                                                draw.cornerLow, draw.cornerHigh, draw.outward < 0)
                                      : draw.glow == vec3(0.0F) ? assets_.palette->Get(draw.color)
                                                                : assets_.palette->GetGlowing(draw.color, draw.glow)});
     }

@@ -153,7 +153,7 @@ that the failure is not a real bug (see task X, X7c4).
 **Check:** build, ctest, the quick run, and `--seed 1 --robots 10000 --days 40`
 (write the day-40 `homes:` and `economy:` lines here, with the venues count).
 
-### - [ ] Z4. A staged world to test rules in (tests only)
+### - [x] Z4. A staged world to test rules in (tests only)
 **Depends on:** nothing. **Save change:** no.
 **Open:** `tests/ConstructionTests.cpp` lines 315-345 (a hand-made building
 put into a generated state), `sim/include/mechapunk/sim/Land.hpp`
@@ -184,7 +184,7 @@ One test, `Staged.ABuiltWorldIsValidAndRuns`: build a world with two homes,
 a bar and three robots, run it a day, and validate it.
 **Check:** build, ctest.
 
-### - [ ] Z5. Staged tests for fights and arrests (tests only)
+### - [x] Z5. Staged tests for fights and arrests (tests only)
 **Depends on:** Z4. **Save change:** no.
 **Open:** `tests/Staged.hpp`, `sim/src/Gangs.cpp` lines 560-600 (the fight
 roll), `rg -n "arrest" sim/src/Gangs.cpp sim/src/BehaviourPatrols.cpp` for the arrest rule.
@@ -199,7 +199,7 @@ roll), `rg -n "arrest" sim/src/Gangs.cpp sim/src/BehaviourPatrols.cpp` for the a
 Each test runs seeds 1 to 5 in a loop and must pass on all of them.
 **Check:** build, ctest.
 
-### - [ ] Z6. Population tests run several seeds (tests only)
+### - [x] Z6. Population tests run several seeds (tests only)
 **Depends on:** Z5. **Save change:** no.
 **Open:** `tests/GangCrimeTests.cpp` (`RivalMembersMeetAtGangOutings`),
 `tests/WorldTests.cpp` (`OfficersPatrolWhereTheCityWasRobbed`),

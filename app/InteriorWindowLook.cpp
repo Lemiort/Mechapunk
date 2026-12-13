@@ -17,6 +17,7 @@ bool Lit(std::size_t look) { return (look & 1U) != 0; }
 bool Hall(std::size_t look) { return (look & 2U) != 0; }
 bool CornerLow(std::size_t look) { return (look & 4U) != 0; }
 bool CornerHigh(std::size_t look) { return (look & 8U) != 0; }
+bool FacesLow(std::size_t look) { return (look & 16U) != 0; }
 
 }  // namespace
 
@@ -43,10 +44,11 @@ InteriorWindowLook::InteriorWindowLook(std::shared_ptr<Shader> surface, std::sha
 }
 
 std::shared_ptr<const Material> InteriorWindowLook::Get(WindowRoom room, bool lit, bool panorama, bool cornerLow,
-                                                        bool cornerHigh) const {
-    // Only a hall ends at a corner: a room has its own side walls.
+                                                        bool cornerHigh, bool facesLow) const {
+    // Only a hall ends at a corner: a room has its own side walls. Only
+    // panorama glass reads which way it faces (clear from inside).
     const std::size_t look = (lit ? 1U : 0U) + (panorama ? 2U : 0U) + (panorama && cornerLow ? 4U : 0U) +
-                             (panorama && cornerHigh ? 8U : 0U);
+                             (panorama && cornerHigh ? 8U : 0U) + (panorama && facesLow ? 16U : 0U);
     return materials_.at(static_cast<std::size_t>(room)).at(look);
 }
 
@@ -58,6 +60,7 @@ void InteriorWindowLook::SetUnitsPerMeter(float unitsPerMeter) {
                                                   kRoomWidthMeters * unitsPerMeter, kSillMeters * unitsPerMeter});
             material->SetVector("pane", glm::vec4{Hall(look) ? 1.0F : 0.0F, unitsPerMeter, CornerLow(look) ? 1.0F : 0.0F,
                                                   CornerHigh(look) ? 1.0F : 0.0F});
+            material->SetVector("outward", glm::vec4{FacesLow(look) ? -1.0F : 1.0F, 0.0F, 0.0F, 0.0F});
         }
     }
 }

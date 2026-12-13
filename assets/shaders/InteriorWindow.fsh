@@ -8,8 +8,9 @@
 // behind the next panes: its back wall, floor and furniture repeat in bays
 // measured along the facade, so neighbouring panes look into the same hall.
 // At an outside corner (pane.z for the pane's low end, pane.w its high end)
-// the hall ends where the glass turns: the next wall's glazing, seen from
-// inside, with the street through it.
+// the hall ends where the glass turns: the next wall's glazing seen from
+// inside - its mullions, slab and blinds - and clear where it is glass, so the
+// city behind shows through; a corner pane seen from inside is clear too.
 // Curtains, blinds or a roller shade may hang at the glass, in front of it
 // all. The pane's thin edges are its frame. Writes the G-buffer as
 // DSGeometryPass.fsh does: the room lit a little by the daylight, its own light
@@ -40,6 +41,8 @@ uniform vec4 atlas;
 // x: 1 behind panorama glass (a hall), y: world units in a meter; z, w: 1
 // where the hall ends at an outside corner at the pane's low or high end.
 uniform vec4 pane;
+// x: which way a panorama pane faces out along its thin axis (+1 or -1).
+uniform vec4 outward;
 
 layout(location = 0) out vec4 fColor0;  // world position
 layout(location = 1) out vec4 fColor1;  // diffuse
@@ -170,6 +173,11 @@ void main() {
     }
     bool hall = pane.x > 0.5;
     float meter = max(pane.y, 1e-6);
+    // Panorama glass seen from inside the building is clear: it is what a
+    // ray through a corner's glazing meets on the other wall.
+    if (hall && (thinX ? localEye.x : localEye.z) * outward.x < 0.0) {
+        discard;
+    }
     int type = int(room.x + 0.5);
     vec3 d = normalize(localPos - localEye);
     float dThin = thinX ? d.x : d.z;
@@ -235,13 +243,15 @@ void main() {
         u = (hereAcross * view) / width + 0.5;
     }
     vec4 color;
-    // The street seen through a corner's glazing: lit by the day, not the room.
-    bool street = false;
+    // Clear glass at a corner: the city shows through unless something stands
+    // or hangs in front of it.
+    bool clear = false;
     if (hit == toBack) {
         color = Face(0, vec2(u, v), variant, lod);
     } else if (hit == toSide && hall) {
+        // The corner's glazing: clear glass shows the city behind it.
         color = Face(kGlazing, vec2(inward, v), variant, lod);
-        street = color.a < 0.5;
+        clear = color.a < 0.5;
     } else if (hit == toSide) {
         bool left = (dAcross * view) < 0.0;
         color = Face(left ? 1 : 2, vec2(inward, v), variant, lod);
@@ -269,6 +279,7 @@ void main() {
             vec4 furniture = Face(5, fUV, fVariant, lod);
             if (furniture.a > 0.5) {
                 color = furniture;
+                clear = false;
             }
         }
     }
@@ -281,11 +292,6 @@ void main() {
     float fresnel = 0.04 + 0.96 * pow(1.0 - toward, 5.0);
     vec3 diffuse = roomColor * kDaylight;
     vec3 emissive = roomColor * light * kRoomLight;
-    if (street) {
-        // The far side of the street: its own lit windows, dim by day.
-        diffuse = color.rgb * kDaylight * 0.6;
-        emissive = color.rgb * 0.35;
-    }
 
     // At the glass: curtains, blinds or a shade, lit through from behind.
     float s = across / paneWidth + 0.5;
@@ -294,6 +300,8 @@ void main() {
     if (hanging.a > 0.5) {
         diffuse = hanging.rgb * 0.8;
         emissive = hanging.rgb * light * kRoomLight * 0.45;
+    } else if (clear) {
+        discard;
     }
     diffuse = mix(diffuse, kGlass * 0.25, fresnel);
     emissive *= 1.0 - fresnel;

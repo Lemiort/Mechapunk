@@ -25,9 +25,11 @@ public:
                        std::shared_ptr<Texture2D> specular);
     // A pane looking into a room of `room`, its light on or off; panorama
     // glass looks into a hall, which ends in the glazing of the next wall at
-    // an outside corner (its low end, toward -x or -z of the pane, or high).
+    // an outside corner (its low end, toward -x or -z of the pane, or high);
+    // panorama glass faces out toward -x or -z when `facesLow`.
     [[nodiscard]] std::shared_ptr<const Material> Get(WindowRoom room, bool lit, bool panorama,
-                                                      bool cornerLow = false, bool cornerHigh = false) const;
+                                                      bool cornerLow = false, bool cornerHigh = false,
+                                                      bool facesLow = false) const;
     // How many world units make a meter: the rooms' sizes follow it.
     void SetUnitsPerMeter(float unitsPerMeter);
     // How strongly lit rooms shine, as MaterialPalette::SetGlow.
@@ -36,9 +38,9 @@ public:
 private:
     std::shared_ptr<Shader> window_;
     std::shared_ptr<Texture2D> atlas_;  // Materials borrow its handle.
-    // Per room type, by look: lit (1), panorama (2), corner low (4) and
-    // high (8) added up.
-    static constexpr std::size_t kLooks = 16;
+    // Per room type, by look: lit (1), panorama (2), corner low (4), corner
+    // high (8) and facing low (16) added up.
+    static constexpr std::size_t kLooks = 32;
     std::array<std::array<std::shared_ptr<Material>, kLooks>, kWindowRooms> materials_;
 };
 

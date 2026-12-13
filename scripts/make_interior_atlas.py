@@ -6,8 +6,8 @@ variant (kRoomVariants), each cell four faces wide and two high - back wall,
 left wall, right wall, corner glazing; floor, ceiling, furniture (RGBA,
 transparent where nothing stands), a spare face. The corner glazing is the next
 wall's panorama glass seen from inside where a hall meets an outside corner:
-alpha 255 for what stands indoors (mullions, slab edges, blinds), 0 for the
-street seen through it (the shader lights that by the day, not the room). The side walls run from the window (left of the face) to the
+alpha 255 for what stands indoors (mullions, slab edges, blinds), 0 for clear
+glass, which the shader leaves see-through. The side walls run from the window (left of the face) to the
 back; the floor and ceiling from the window (bottom of the face) to the back.
 The back wall is shaded only at its top and bottom, so a hall behind panorama
 glass can repeat it bay after bay. Every variant rolls its own wall finish,
@@ -394,28 +394,12 @@ BLINDS = {"home": 0.3, "dorm": 0.3, "office": 0.6, "shop": 0.15, "leisure": 0.2,
 
 
 def glazing(image, box, room, rng):
-    """The next wall's glass from inside: the street through it, mullions, the
+    """The next wall's glass from inside: clear (alpha 0), with mullions, the
     slab under it and the ceiling's edge over it, blinds let down in some."""
     x0, y0, x1, y1 = box
     layer = Image.new("RGBA", (F, F), (0, 0, 0, 0))
     d = ImageDraw.Draw(layer)
-    # The street, alpha 0: dusk sky over the far side's towers and their windows.
-    for y in range(F):
-        t = y / (F - 1)
-        sky = (int(70 - 35 * t), int(85 - 40 * t), int(115 - 55 * t), 0)
-        d.line((0, y, F - 1, y), fill=sky)
-    x = 0
-    while x < F:
-        w = rng.randint(14, 34)
-        top = rng.randint(4, int(F * 0.45))
-        tower = jitter((38, 40, 48), rng, 10)
-        d.rectangle((x, top, x + w - 2, F - 1), fill=tower + (0,))
-        for wy in range(top + 4, F - 4, 6):
-            for wx in range(x + 2, x + w - 4, 5):
-                if rng.random() < 0.3:
-                    lit = rng.choice([(230, 200, 140), (200, 220, 240), (240, 180, 110)])
-                    d.rectangle((wx, wy, wx + 2, wy + 2), fill=lit + (0,))
-        x += w
+    # Clear glass, alpha 0: the shader lets the city behind show through.
     # Indoors, alpha 255: the slab and a low upstand, the ceiling's edge, and
     # mullions every 3 m or so (a hall is about 6.4 m deep: two bays a face).
     steel = jitter((45, 48, 52), rng, 8)

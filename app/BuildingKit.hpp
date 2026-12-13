@@ -131,6 +131,9 @@ struct KitPiece {
     // end does, or both. The room drawn behind it ends there in glazing.
     bool cornerLow{false};
     bool cornerHigh{false};
+    // Which way a panorama pane faces out along its thin axis (+1 toward +x
+    // or +z, -1 the other way): seen from inside it is clear glass.
+    std::int8_t outward{};
 };
 
 [[nodiscard]] std::vector<KitPiece> GenerateBuilding(const KitParams& params);

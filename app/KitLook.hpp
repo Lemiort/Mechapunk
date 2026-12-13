@@ -63,6 +63,7 @@ struct KitDraw {
     // its room ends in the next wall's glazing at that end.
     bool cornerLow{false};
     bool cornerHigh{false};
+    std::int8_t outward{};  // KitPiece::outward
     std::uint32_t floor{};
 };
 
