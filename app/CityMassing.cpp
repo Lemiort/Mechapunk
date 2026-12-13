@@ -75,10 +75,14 @@ std::vector<CityView::StaticItem> CityView::KitItems(const sim::Building& buildi
 
 // A building going up: its finished floors as bare concrete plates on columns,
 // wrapped in scaffolding (poles a little out from the walls, a plank deck and a
-// guard rail at every floor) that rises with it, and a tower crane beside it.
-// All lengths in meters.
+// guard rail at every floor) that rises with it, and a tower crane behind it.
+// All lengths in meters, on the lot as the building stands on it: x along its
+// street, +z towards the street, turned by `facing` as `ShapeToWorld` turns a
+// building's pieces, so a site on a street that runs north-south stands on
+// its lot and not across the street.
 void CityView::AddScaffold(std::uint32_t floors, vec3 center,
-                           std::uint32_t lotWidth, std::uint32_t lotDepth) {
+                           std::uint32_t lotWidth, std::uint32_t lotDepth,
+                           std::uint8_t facing) {
     constexpr vec3 kScaffoldSteel{0.78F, 0.56F, 0.14F};
     constexpr vec3 kPlank{0.42F, 0.31F, 0.18F};
     constexpr float kOut = 1.3F;          // Scaffold poles out from the walls.
@@ -90,8 +94,11 @@ void CityView::AddScaffold(std::uint32_t floors, vec3 center,
     const float halfD = static_cast<float>(lotDepth) * 0.5F;
     const float floorMeters = kFloorHeight / kS;
     const float top = static_cast<float>(floors) * floorMeters;
+    const BuildingShape turn{.center = center, .facing = facing};
     const auto box = [&](float x0, float y0, float z0, float x1, float y1, float z1, vec3 color) {
-        AddStaticBox(center + (vec3{x0, y0, z0} * kS), center + (vec3{x1, y1, z1} * kS), color);
+        const vec3 a = ShapeToWorld(turn, {x0, y0, z0});
+        const vec3 b = ShapeToWorld(turn, {x1, y1, z1});
+        AddStaticBox(glm::min(a, b), glm::max(a, b), color);
     };
 
     // The floor plates, the lowest just clear of the ground so the two never
@@ -140,15 +147,16 @@ void CityView::AddScaffold(std::uint32_t floors, vec3 center,
         box(outerW - 0.04F, rail, -outerD, outerW + 0.04F, rail + 0.08F, outerD, kScaffoldSteel);
     }
 
-    // A tower crane at the east side, its jib reaching over the building and a
-    // counterweight behind; it stands a few meters over the floors going up.
-    const float mastX = outerW + 2.5F;
+    // A tower crane behind the building, away from the street, its jib
+    // reaching over the building to its front and a counterweight behind; it
+    // stands a few meters over the floors going up.
+    const float mastZ = -(outerD + 2.5F);
     const float craneTop = top + 8.0F;
-    box(mastX - 0.8F, 0.0F, -0.8F, mastX + 0.8F, craneTop, 0.8F, kScaffoldSteel);
-    box(-halfW, craneTop, -0.5F, mastX + 0.8F, craneTop + 1.0F, 0.5F, kScaffoldSteel);
-    box(mastX + 0.8F, craneTop, -0.5F, mastX + 8.0F, craneTop + 1.0F, 0.5F, kScaffoldSteel);
-    box(mastX + 5.5F, craneTop - 2.0F, -1.0F, mastX + 8.0F, craneTop, 1.0F, kConcrete);
-    box(mastX - 1.2F, craneTop - 2.2F, 0.8F, mastX + 0.8F, craneTop - 0.2F, 2.4F, kScaffoldSteel);
+    box(-0.8F, 0.0F, mastZ - 0.8F, 0.8F, craneTop, mastZ + 0.8F, kScaffoldSteel);
+    box(-0.5F, craneTop, mastZ - 0.8F, 0.5F, craneTop + 1.0F, halfD, kScaffoldSteel);
+    box(-0.5F, craneTop, mastZ - 8.0F, 0.5F, craneTop + 1.0F, mastZ - 0.8F, kScaffoldSteel);
+    box(-1.0F, craneTop - 2.0F, mastZ - 8.0F, 1.0F, craneTop, mastZ - 5.5F, kConcrete);
+    box(0.8F, craneTop - 2.2F, mastZ - 0.8F, 2.4F, craneTop - 0.2F, mastZ + 1.2F, kScaffoldSteel);
     // The hook's cable and its load, hanging over the middle of the building.
     box(-0.05F, top + 2.0F, -0.05F, 0.05F, craneTop, 0.05F, kConcrete);
     box(-1.0F, top + 1.2F, -0.6F, 1.0F, top + 2.0F, 0.6F, kPlank);

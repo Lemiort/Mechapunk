@@ -1,5 +1,7 @@
 #include "ConstructionRules.hpp"
 
+#include "CityInternal.hpp"
+
 #include <cstddef>
 
 #include "mechapunk/sim/Construction.hpp"
@@ -107,6 +109,16 @@ bool JobsShort(const WorldState& state) {
         }
     }
     return true;
+}
+
+std::uint32_t LeastHabitatFloors(const WorldState& state, NodeId node) {
+    const double centrality =
+        CentralityOf(state.city, node) *
+        city_build::Urbanity(static_cast<std::uint32_t>(state.robots.size()));
+    return city_build::Lerp(static_cast<std::uint32_t>(state.settings.city.minFloors),
+                            static_cast<std::uint32_t>(state.settings.city.minCentralFloors),
+                            centrality) +
+           1;
 }
 
 }  // namespace mechapunk::sim::construction

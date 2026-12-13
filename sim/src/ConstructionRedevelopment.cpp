@@ -226,6 +226,13 @@ void World::ReviewRedevelopment(bool homesShortNow) {
             city_build::Lerp(static_cast<std::uint32_t>(state_.settings.city.maxFloors),
                              static_cast<std::uint32_t>(state_.settings.city.maxCentralFloors), centrality));
         const std::uint32_t newFloors = drawn + 1;
+        // Only a habitat lower than the least its land now holds is rebuilt:
+        // one that stands as high as a new one there could be drawn is worth
+        // keeping, however a lucky estimate reads. The land holds more as
+        // the city grows, so old low blocks still come down.
+        if (candidate.floors >= LeastHabitatFloors(state_, candidate.entrance)) {
+            continue;
+        }
         // New: the rent a night of the building the plot would take now, the
         // plan read the way `raiseFloor` reads (Construction.cpp) - a copy of
         // the candidate at the drawn height, the live `HomeDemand()`, the

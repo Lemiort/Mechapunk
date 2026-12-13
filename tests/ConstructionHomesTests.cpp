@@ -9,6 +9,8 @@
 
 #include <gtest/gtest.h>
 
+#include <algorithm>
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
 
@@ -158,4 +160,43 @@ TEST(Construction, HomesShortRaisesAHabitat) {
             << "day " << state.history[day].day;
     }
     EXPECT_TRUE(WorkplaceSite(state) == nullptr) << "jobs are not short in this city";
+}
+
+// A new habitat site rises at least as high as its land holds: in a city of
+// 5000 robots the middle's least is well over `habitatFloors` (6), and the
+// first site the nightly review raises there is planned to reach it, ground
+// floor counted, so the owner's rule finds nothing to rebuild once it stands.
+TEST(Construction, ANewHabitatRisesAsHighAsItsLandHolds) {
+    sim::SimSettings eager;
+    ASSERT_TRUE(sim::ApplySetting(eager, "construction.streakNights", 1));
+    ASSERT_TRUE(sim::ApplySetting(eager, "construction.marketVacancyPercent", 100));
+    sim::World world = sim::World::Generate({.seed = 5, .robots = 5000, .settings = eager});
+    const std::uint32_t habitatFloors = static_cast<std::uint32_t>(eager.construction.habitatFloors);
+    for (int night = 0; night != 5 && world.State().projects.empty(); ++night) {
+        world.RunFor(sim::kMinutesPerDay);
+    }
+    const sim::WorldState& state = world.State();
+    const auto site = std::ranges::find_if(state.projects, [&](const sim::Project& project) {
+        const sim::Building* building = BuildingWithId(state, project.building);
+        return project.kind == sim::ProjectKind::Build && building != nullptr &&
+               building->kind == sim::BuildingKind::Habitat;
+    });
+    ASSERT_NE(site, state.projects.end()) << "homes short every night: a habitat site starts";
+    const sim::Building* building = BuildingWithId(state, site->building);
+    // The height it will reach: the floors standing and the nights to come.
+    const std::uint32_t reach = building->floors + site->daysLeft;
+    EXPECT_GT(reach, habitatFloors + 1) << "the middle of a big city holds more than the least a site builds";
+    // The owner's rule reads the same least: the finished block is not
+    // lower than it (it would come down the night it stands).
+    const sim::Building& finished = *building;
+    // How much a city of this many robots rises in the middle and the low
+    // end of generation's draw there (City.cpp's `Urbanity` and `Lerp`).
+    const double urbanity =
+        std::clamp((static_cast<double>(state.robots.size()) - 500.0) / (6000.0 - 500.0), 0.0, 1.0);
+    const double centrality = sim::CentralityOf(state.city, finished.entrance) * urbanity;
+    const auto edge = static_cast<std::uint32_t>(state.settings.city.minFloors);
+    const auto central = static_cast<std::uint32_t>(state.settings.city.minCentralFloors);
+    const std::uint32_t least =
+        edge + static_cast<std::uint32_t>(std::lround(static_cast<double>(central - edge) * centrality));
+    EXPECT_GE(reach, least + 1) << building->name;
 }

@@ -278,7 +278,7 @@ CityView::CityView(const sim::City& city, std::uint64_t seed,
             // crane stand outside its footprint - goes when the site is done.
             BatchApart(building.id.value,
                        [&] { AddScaffold(building.floors, centerOnGround,
-                                         building.lotWidth, building.lotDepth); });
+                                         building.lotWidth, building.lotDepth, facing); });
             continue;
         }
         buildingBlocks_.emplace(building.id.value, KitItems(building, shape));
@@ -452,7 +452,7 @@ void CityView::AddBuilding(const sim::Building& building, const bool site) {
         // A building going up is a scaffold: one thin slab per finished
         // floor, no block, no facade and no signs until its project ends.
         AddScaffold(building.floors, centerOnGround, building.lotWidth,
-                    building.lotDepth);
+                    building.lotDepth, facing);
         BatchStaticsFor(building.id.value);
         return;
     }

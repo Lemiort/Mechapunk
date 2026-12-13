@@ -36,6 +36,13 @@ inline constexpr std::string_view kDormitoryPrefix = "Dormitory";
 
 [[nodiscard]] bool IsDormitorySite(const Building& building) noexcept;
 
+// The least floors, ground floor counted, a habitat at `node` stands at now:
+// the low end of generation's draw for the node's centrality, which rises as
+// the city grows (`Urbanity`). A new habitat site rises at least this high,
+// and the owner's rule pulls down only a habitat lower than this, so a block
+// is not built only to be rebuilt once it stands.
+[[nodiscard]] std::uint32_t LeastHabitatFloors(const WorldState& state, NodeId node);
+
 // A dorm bed, or any room of a dormitory: organizations build and own them,
 // robots only rent them, and a robot living in one wants an apartment.
 [[nodiscard]] bool IsDorm(const RoomRef& apartment) noexcept;

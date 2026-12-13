@@ -596,3 +596,28 @@ TEST(Construction, RedevelopmentWaitsUntilHomesHaveBeenShortForTheStreak) {
             << robot.name << " left the block without a notice";
     }
 }
+
+// A habitat that stands as high as the least its land now holds is not torn
+// down, however a lucky estimate reads (the owner's rule, `LeastHabitatFloors`
+// in ConstructionRules.hpp): the same hand-made block, homes full and short
+// for the streak, stands as high as the highest a central habitat is ever
+// drawn, and the night the rule runs it pushes no Demolish project. Without
+// the floor, a new block rose at `habitatFloors` and came down the week it
+// stood for a taller one.
+TEST(Construction, AHabitatAsHighAsItsLandHoldsIsNotRedeveloped) {
+    sim::WorldState state = sim::World::Generate({.seed = 5, .robots = 1000}).State();
+    const ShapedCity shaped = ShapeCity(state);
+    ASSERT_EQ(shaped.blockRooms.size(), 16U);
+    for (sim::Building& building : state.city.buildings) {
+        if (building.id == shaped.block) {
+            building.floors = static_cast<std::uint32_t>(state.settings.city.maxCentralFloors) + 1;
+        }
+    }
+    FabricateFullHomes(state, shaped);
+    sim::World world = Load(std::move(state));
+    world.RunFor(2 * sim::kMinutesPerDay);
+    EXPECT_EQ(ProjectOf(world.State().projects, sim::ProjectKind::Demolish,
+                        sim::ProjectReason::Redevelopment),
+              nullptr)
+        << "a block as high as its land holds stands";
+}

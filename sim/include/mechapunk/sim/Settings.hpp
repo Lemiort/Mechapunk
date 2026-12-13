@@ -97,7 +97,9 @@ struct ConstructionSettings {
     std::int64_t streakNights{7};
 
     // Floors a new site raises above its ground floor, one of them a night, so
-    // `daysLeft` is also the floors still to come. The ground floor stands from
+    // `daysLeft` is also the floors still to come. A habitat site rises higher
+    // where its land holds more (`LeastHabitatFloors`, ConstructionRules.hpp):
+    // this is the least it builds. The ground floor stands from
     // the first night and holds only the site office (step D3b): `ReviewUnits`,
     // which only works on ground-floor units, branches that loop by kind - a venue,
     // a workspace, an empty unit - and so leaves the office alone.

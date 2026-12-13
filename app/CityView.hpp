@@ -544,7 +544,8 @@ private:
     // The thin slab of every standing floor of a building going up, on the
     // building's lot (task S4a).
     void AddScaffold(std::uint32_t floors, glm::vec3 center,
-                     std::uint32_t lotWidth, std::uint32_t lotDepth);
+                     std::uint32_t lotWidth, std::uint32_t lotDepth,
+                     std::uint8_t facing);
     // Groups statics_ and the building blocks into batches by building,
     // or for the rest by area, mesh and material.
     void BuildStaticBatches();

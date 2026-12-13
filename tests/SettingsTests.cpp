@@ -99,6 +99,10 @@ TEST(Settings, ConstructionKnobsRaiseASiteInTwoNights) {
     ASSERT_TRUE(sim::ApplySetting(eager, "construction.streakNights", 1));
     ASSERT_TRUE(sim::ApplySetting(eager, "construction.marketVacancyPercent", 100));
     ASSERT_TRUE(sim::ApplySetting(eager, "construction.habitatFloors", 2));
+    // Land that holds one floor anywhere, so the knob alone sets the height:
+    // a site rises at least as high as its land holds (`LeastHabitatFloors`).
+    ASSERT_TRUE(sim::ApplySetting(eager, "city.minFloors", 1));
+    ASSERT_TRUE(sim::ApplySetting(eager, "city.minCentralFloors", 1));
 
     sim::World world = sim::World::Generate({.seed = 5, .robots = 1000, .settings = eager});
     world.RunFor(3 * sim::kMinutesPerDay);

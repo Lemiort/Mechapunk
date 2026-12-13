@@ -109,6 +109,13 @@ void World::ReviewConstruction() {
         // site is searched with is fixed. A site that finds no node wastes
         // the id; the waste is deterministic and no test pins these ids.
         const EntityId id = state_.ids.Allocate();
+        // A habitat rises at least as high as the land it is searched for
+        // holds (`LeastHabitatFloors`, read at the first node tried), so the
+        // owner's rule finds nothing to rebuild the day it stands.
+        if (kind == BuildingKind::Habitat) {
+            const NodeId first{static_cast<std::uint32_t>(order.front())};
+            floors = std::max(floors, LeastHabitatFloors(state_, first) - 1);
+        }
         const BuildingStyle style = StyleOf(kind, id, floors + 1);
         // The lot the style's rules and a half-central corner give, as
         // generation gives its buildings (task S4a). The lot is read once and
