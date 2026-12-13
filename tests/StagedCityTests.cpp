@@ -334,3 +334,48 @@ TEST(StagedCity, AStationOpeningIsToldByName) {
     const std::string told = world.Describe({.tick = 60, .kind = sim::EventKind::StationOpened, .credits = 0});
     EXPECT_NE(told.find("Ash Gate"), std::string::npos) << told;
 }
+
+// Two demolitions the same night (found by the functional suite, seed 9 on
+// day 39): the first erases its building, which shifts the buildings after
+// it, and the second moves its tenant out. The tenant's walk must start down
+// its own building's stairs, not those of the building that now stands
+// where its building stood in the list - a one-floor home whose floor 2 does
+// not exist.
+TEST(StagedCity, AMoveOutTheNightAnotherBuildingComesDownWalksFromItsOwnStairs) {
+    staged::ForEachSeed(10, [](std::uint64_t seed) {
+        const sim::Tick start = sim::kMinutesPerDay - 10;
+        staged::Stage stage(seed, start);
+        const sim::EntityId first = stage.Home(1);  // Empty: it comes down tonight.
+        const sim::EntityId lobby = stage.Home(1);
+        const sim::EntityId flat = stage.AddRoom(
+            lobby, {.name = "Top Flat", .kind = sim::RoomKind::Apartment, .floor = 2, .capacity = 2,
+                    .rent = 40, .apartmentClass = sim::ApartmentClass::OneBedroom});
+        stage.Home(1);  // One floor, next in the list after the tenant's.
+        stage.Home(2);
+        const sim::EntityId tenant =
+            stage.Robot({.home = flat, .holdUntil = sim::kMinutesPerDay + 600, .credits = 0});
+        sim::WorldState state = stage.Build().State();
+        const auto utilities = std::ranges::find(state.economy.organizations, sim::Sector::Utilities,
+                                                 &sim::Organization::sector);
+        ASSERT_NE(utilities, state.economy.organizations.end());
+        const auto buildingOf = [&](sim::EntityId room) {
+            return std::ranges::find_if(state.city.buildings, [&](const sim::Building& b) {
+                return std::ranges::any_of(b.rooms, [&](const sim::Room& r) { return r.id == room; });
+            })->id;
+        };
+        state.projects.push_back({.building = buildingOf(first), .owner = utilities->id, .daysLeft = 1,
+                                  .reason = sim::ProjectReason::Redevelopment,
+                                  .kind = sim::ProjectKind::Demolish});
+        state.projects.push_back({.building = buildingOf(lobby), .owner = utilities->id, .daysLeft = 1,
+                                  .reason = sim::ProjectReason::Redevelopment,
+                                  .kind = sim::ProjectKind::Demolish, .noticeLeft = 2});
+        auto loaded = sim::World::FromState(std::move(state));
+        ASSERT_TRUE(loaded.has_value()) << loaded.error();
+        sim::World world = std::move(*loaded);
+        world.RunFor(sim::kMinutesPerDay - start);
+        const sim::Robot& moved = *world.FindRobot(tenant);
+        ASSERT_EQ(moved.activity, sim::RobotActivity::Walking);
+        const auto valid = sim::ValidateWorldState(world.State());
+        EXPECT_TRUE(valid.has_value()) << (valid ? "" : valid.error());
+    });
+}

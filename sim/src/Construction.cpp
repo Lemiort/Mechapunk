@@ -278,19 +278,23 @@ void World::ReviewConstruction() {
     // (task S7c, spec step 4 - a new project is pushed after the walk, a push
     // during it invalidating the iterator; task X, step X5a).
     std::vector<Redevelopment> redeveloped;
+    // A raised floor or an erased building (which shifts the list) leaves the
+    // room index stale; a demolition plans its movers' walks through it.
+    bool indexStale = false;
+    const auto freshIndex = [this, &indexStale] {
+        if (indexStale) {
+            rooms_ = RoomIndex(state_.city);
+            indexStale = false;
+        }
+    };
     for (Project& project : state_.projects) {
         const bool demolishing = project.kind == ProjectKind::Demolish;
         Organization* owner = MutableOrganization(project.owner);
         if (owner != nullptr) {
-            // The site's own books count what its owner was charged tonight:
-            // `PaySupplies` (Money.cpp) moves the owner's sector's share of
-            // the night's ask - half for the housing trust, nothing for an
-            // industry corporation - out of the owner's credits, and those
-            // credits are the amount added up here. Counting the difference
-            // the call made, rather than the ask, keeps the site's cost equal
-            // to money that really moved (rule 2: no new accounting path,
-            // nothing counted twice). A demolition asks `demolitionCostNight`
-            // instead of the site's supplies (task S7).
+            // The site's books count what `PaySupplies` (Money.cpp) really
+            // took from the owner tonight - its sector's share of the ask - so
+            // the cost is money that moved (rule 2). A demolition asks
+            // `demolitionCostNight` instead (task S7).
             const std::int64_t creditsBefore = owner->credits;
             PaySupplies(*owner,
                         demolishing ? state_.settings.construction.demolitionCostNight
@@ -323,7 +327,11 @@ void World::ReviewConstruction() {
             // lot fits the land without the old lot (task X, step X5a).
             const Frontage oldFrontage = building->frontage;
             NodeId node{};
-            ReviewDemolition(*building, project, cityChanged, &node);
+            freshIndex();
+            bool changed = false;
+            ReviewDemolition(*building, project, changed, &node);
+            cityChanged = cityChanged || changed;
+            indexStale = indexStale || changed;
             if (project.reason == ProjectReason::Redevelopment &&
                 buildingFor(project.building) == nullptr) {
                 redeveloped.emplace_back(project.owner, node, oldFrontage);
@@ -332,8 +340,10 @@ void World::ReviewConstruction() {
             RaiseFloor(*building, project);
             --project.daysLeft;
             cityChanged = true;
+            indexStale = true;
         }
     }
+    freshIndex();
     // A site whose nights are used up: its office becomes an ordinary empty
     // unit (step D3d), which `ReviewUnits` may then reopen as a venue or a
     // workspace like any other. `CloseUnit` (Units.cpp) is the existing way

@@ -96,6 +96,16 @@ std::expected<void, std::string> ValidateRoutes(const WorldState& state) {
                             "city does not have",
                             robot.name, step, part.room.value));
                     }
+                    // The step names the building its room stands in: a
+                    // route planned from a stale room index named the
+                    // building that had moved into the room's place.
+                    if (found->building->id != part.building) {
+                        return fail(std::format(
+                            "Robot '{}'s step {} crosses room {} of building "
+                            "{} but names building {}",
+                            robot.name, step, part.room.value,
+                            found->building->id.value, part.building.value));
+                    }
                     building = found->building;
                     break;
                 }

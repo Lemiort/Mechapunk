@@ -101,7 +101,11 @@ and units, and the malls are venues that today hold nothing.
   20/20, beds 20/20, every class of home 13/20 (no penthouse on 6, 7, 9, 13,
   14, 18, 19), three metro lines in 15 days 2/20 (most stall at two lines even
   by day 45), lines form a grid 19/20 (seed 2's run the same way). Seed 9
-  fails validation on day 39 (a route step from floor 4 of a 1-floor building).
+  failed validation on day 39: two demolitions in one night, the first
+  erasing its building, left the room index stale, and the second's movers
+  walked from the wrong building's stairs. Fixed (index rebuilt within the
+  pass; validation now refuses an indoor step naming another building).
+  The construction module is at 24965 of 25000: split it before adding to it.
 
 ## Steps
 
