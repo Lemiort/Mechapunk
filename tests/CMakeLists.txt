@@ -83,6 +83,7 @@ add_executable(
     LineListsTests.cpp
     LayoutTests.cpp
     BuildingKitTests.cpp
+    KitCornerTests.cpp
     BuildingPlanTests.cpp
     InteriorCutTests.cpp
     FloorRoomsTests.cpp

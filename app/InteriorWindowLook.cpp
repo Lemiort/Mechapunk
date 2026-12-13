@@ -13,8 +13,10 @@ namespace {
 // The atlas's texture unit: custom units run from 4 (Material::SetTexture).
 constexpr unsigned kAtlasUnit = 4;
 
-bool Lit(std::size_t look) { return look % 2 == 1; }
-bool Hall(std::size_t look) { return look >= 2; }
+bool Lit(std::size_t look) { return (look & 1U) != 0; }
+bool Hall(std::size_t look) { return (look & 2U) != 0; }
+bool CornerLow(std::size_t look) { return (look & 4U) != 0; }
+bool CornerHigh(std::size_t look) { return (look & 8U) != 0; }
 
 }  // namespace
 
@@ -24,7 +26,7 @@ InteriorWindowLook::InteriorWindowLook(std::shared_ptr<Shader> surface, std::sha
                                        std::shared_ptr<Texture2D> specular)
     : window_(std::move(window)), atlas_(std::move(atlas)) {
     for (std::size_t room = 0; room < kWindowRooms; ++room) {
-        for (std::size_t look = 0; look < 4; ++look) {
+        for (std::size_t look = 0; look < kLooks; ++look) {
             auto material = std::make_shared<Material>(gsl_lite::not_null{surface});
             material->SetNormalTexture(flatNormal);
             material->SetSpecularTexture(specular);
@@ -40,24 +42,29 @@ InteriorWindowLook::InteriorWindowLook(std::shared_ptr<Shader> surface, std::sha
     SetUnitsPerMeter(1.0F);
 }
 
-std::shared_ptr<const Material> InteriorWindowLook::Get(WindowRoom room, bool lit, bool panorama) const {
-    return materials_.at(static_cast<std::size_t>(room)).at((panorama ? 2 : 0) + (lit ? 1 : 0));
+std::shared_ptr<const Material> InteriorWindowLook::Get(WindowRoom room, bool lit, bool panorama, bool cornerLow,
+                                                        bool cornerHigh) const {
+    // Only a hall ends at a corner: a room has its own side walls.
+    const std::size_t look = (lit ? 1U : 0U) + (panorama ? 2U : 0U) + (panorama && cornerLow ? 4U : 0U) +
+                             (panorama && cornerHigh ? 8U : 0U);
+    return materials_.at(static_cast<std::size_t>(room)).at(look);
 }
 
 void InteriorWindowLook::SetUnitsPerMeter(float unitsPerMeter) {
     for (std::size_t room = 0; room < kWindowRooms; ++room) {
-        for (std::size_t look = 0; look < 4; ++look) {
+        for (std::size_t look = 0; look < kLooks; ++look) {
             const auto& material = materials_.at(room).at(look);
             material->SetVector("room", glm::vec4{static_cast<float>(room), kRoomDepthMeters * unitsPerMeter,
                                                   kRoomWidthMeters * unitsPerMeter, kSillMeters * unitsPerMeter});
-            material->SetVector("pane", glm::vec4{Hall(look) ? 1.0F : 0.0F, unitsPerMeter, 0.0F, 0.0F});
+            material->SetVector("pane", glm::vec4{Hall(look) ? 1.0F : 0.0F, unitsPerMeter, CornerLow(look) ? 1.0F : 0.0F,
+                                                  CornerHigh(look) ? 1.0F : 0.0F});
         }
     }
 }
 
 void InteriorWindowLook::SetGlow(float glow) {
     for (const auto& looks : materials_) {
-        for (std::size_t look = 0; look < 4; ++look) {
+        for (std::size_t look = 0; look < kLooks; ++look) {
             if (Lit(look)) {
                 looks.at(look)->SetEmissiveColor(kKitWindowLight * glow);
             }

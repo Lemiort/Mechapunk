@@ -105,6 +105,8 @@ std::vector<KitDraw> LookOf(std::span<const KitPiece> pieces, std::uint64_t seed
                                            .scale = piece.maximum - piece.minimum},
                              .pane = piece.kind == PieceKind::Glass || piece.kind == PieceKind::Panorama,
                              .panorama = piece.kind == PieceKind::Panorama,
+                             .cornerLow = piece.cornerLow,
+                             .cornerHigh = piece.cornerHigh,
                              .floor = piece.floor});
             continue;
         }

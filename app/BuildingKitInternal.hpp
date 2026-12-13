@@ -109,6 +109,15 @@ private:
         return index >= 0 && MassOf(index).kind == MassKind::Hall && floor > MassOf(index).firstFloor;
     }
 
+    // Whether the wall turns round an outside corner at the edge's start (or
+    // its end): the floor's plate does not go on past it on the inside.
+    [[nodiscard]] bool OutsideCorner(const Edge& edge, bool atEnd) const {
+        const Floorplate plate = PlateAt(floor_);
+        const int inside = edge.out > 0.0F ? edge.line - 1 : edge.line;
+        const int past = atEnd ? edge.a1 : edge.a0 - 1;
+        return (edge.alongX ? plate.At(past, inside) : plate.At(inside, past)) < 0;
+    }
+
     void Add(vec3 a, vec3 b, PieceKind kind) {
         if (std::abs(b.x - a.x) < 1e-4F || std::abs(b.y - a.y) < 1e-4F || std::abs(b.z - a.z) < 1e-4F) {
             return;

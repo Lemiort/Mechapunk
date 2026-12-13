@@ -27,11 +27,16 @@ inline constexpr std::size_t kWindowRooms = 6;
 [[nodiscard]] WindowRoom WindowRoomOf(const sim::Building& building, std::uint32_t floor);
 
 // The atlas: a row of cells per room type (Home at the top), a column per
-// variant, each cell three faces wide and two high - the back wall, the left
-// wall and the right wall, then the floor, the ceiling and the furniture (with
-// transparency, standing at kFurnitureDepth of the room's depth). The left and
-// right walls run from the window (u = 0) to the back (u = 1); the floor and
-// ceiling from the window (v = 0) to the back (v = 1), as seen from outside.
+// variant, each cell four faces wide and two high - the back wall, the left
+// wall, the right wall and the corner glazing, then the floor, the ceiling and
+// the furniture (with transparency, standing at kFurnitureDepth of the room's
+// depth) and a spare face. The left and right walls and the glazing run from
+// the window (u = 0) to the back (u = 1); the floor and ceiling from the
+// window (v = 0) to the back (v = 1), as seen from outside. The corner glazing
+// is the next wall's glass seen from inside, where a hall behind panorama
+// glass meets an outside corner: alpha 1 for what stands indoors (mullions,
+// slab edges, blinds), 0 for the street seen through it.
+inline constexpr std::size_t kFacesAcross = 4;
 inline constexpr std::size_t kRoomVariants = 8;
 inline constexpr std::size_t kFaceTexels = 128;
 inline constexpr float kFurnitureDepth = 0.55F;

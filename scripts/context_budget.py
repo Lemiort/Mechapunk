@@ -167,6 +167,8 @@ MODULES = {
     "building-kit": ["app/BuildingKit.hpp", I + "architect/KitPlan.hpp", I + "architect/KitFloorplate.hpp",
                      "app/BuildingKitInternal.hpp", "app/BuildingKit.cpp",
                      "sim/src/architect/BuildingStyles.cpp", "tests/BuildingKitTests.cpp"],
+    "kit-corners": ["app/BuildingKit.hpp", "app/KitCorners.cpp", "tests/KitCornerTests.cpp", "app/InteriorWindows.hpp",
+                    "app/InteriorWindowLook.hpp", "app/InteriorWindowLook.cpp", "assets/shaders/InteriorWindow.fsh"],
     "building-features": ["app/BuildingKit.hpp", I + "architect/KitPlan.hpp", I + "architect/KitFloorplate.hpp",
                           "app/BuildingKitInternal.hpp", "app/BuildingFeatures.cpp"],
     "building-ornaments": ["app/BuildingKit.hpp", I + "architect/KitPlan.hpp", I + "architect/KitFloorplate.hpp",

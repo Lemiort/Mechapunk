@@ -2,9 +2,12 @@
 
 Placeholder rooms drawn in code: a row per room type (InteriorWindows.hpp's
 WindowRoom order: home, dorm, office, shop, leisure, empty), a column per
-variant (kRoomVariants), each cell three faces wide and two high - back wall,
-left wall, right wall; floor, ceiling, furniture (RGBA, transparent where
-nothing stands). The side walls run from the window (left of the face) to the
+variant (kRoomVariants), each cell four faces wide and two high - back wall,
+left wall, right wall, corner glazing; floor, ceiling, furniture (RGBA,
+transparent where nothing stands), a spare face. The corner glazing is the next
+wall's panorama glass seen from inside where a hall meets an outside corner:
+alpha 255 for what stands indoors (mullions, slab edges, blinds), 0 for the
+street seen through it (the shader lights that by the day, not the room). The side walls run from the window (left of the face) to the
 back; the floor and ceiling from the window (bottom of the face) to the back.
 The back wall is shaded only at its top and bottom, so a hall behind panorama
 glass can repeat it bay after bay. Every variant rolls its own wall finish,
@@ -385,6 +388,49 @@ def ceiling_face(draw, box, color, lamp):
         draw.rectangle((x0 + 10, y0 + 60, x1 - 10, y0 + 64), fill=(255, 60, 200))
 
 
+# ---------------------------------------------------------- corner glazing
+
+BLINDS = {"home": 0.3, "dorm": 0.3, "office": 0.6, "shop": 0.15, "leisure": 0.2, "empty": 0.0}
+
+
+def glazing(image, box, room, rng):
+    """The next wall's glass from inside: the street through it, mullions, the
+    slab under it and the ceiling's edge over it, blinds let down in some."""
+    x0, y0, x1, y1 = box
+    layer = Image.new("RGBA", (F, F), (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    # The street, alpha 0: dusk sky over the far side's towers and their windows.
+    for y in range(F):
+        t = y / (F - 1)
+        sky = (int(70 - 35 * t), int(85 - 40 * t), int(115 - 55 * t), 0)
+        d.line((0, y, F - 1, y), fill=sky)
+    x = 0
+    while x < F:
+        w = rng.randint(14, 34)
+        top = rng.randint(4, int(F * 0.45))
+        tower = jitter((38, 40, 48), rng, 10)
+        d.rectangle((x, top, x + w - 2, F - 1), fill=tower + (0,))
+        for wy in range(top + 4, F - 4, 6):
+            for wx in range(x + 2, x + w - 4, 5):
+                if rng.random() < 0.3:
+                    lit = rng.choice([(230, 200, 140), (200, 220, 240), (240, 180, 110)])
+                    d.rectangle((wx, wy, wx + 2, wy + 2), fill=lit + (0,))
+        x += w
+    # Indoors, alpha 255: the slab and a low upstand, the ceiling's edge, and
+    # mullions every 3 m or so (a hall is about 6.4 m deep: two bays a face).
+    steel = jitter((45, 48, 52), rng, 8)
+    d.rectangle((0, F - 14, F - 1, F - 1), fill=shade(steel, 1.3) + (255,))
+    d.rectangle((0, 0, F - 1, 8), fill=shade(steel, 1.6) + (255,))
+    for mx in (0, F // 2, F - 3):
+        d.rectangle((mx, 0, mx + 2, F - 1), fill=steel + (255,))
+    if rng.random() < BLINDS[room]:
+        color = jitter(rng.choice([(205, 205, 200), (190, 180, 160), (110, 112, 118)]), rng, 10)
+        down = rng.randint(int(F * 0.2), int(F * 0.85))
+        for y in range(9, down, 4):
+            d.rectangle((0, y, F - 1, y + 2), fill=color + (255,))
+    image.paste(layer, (x0, y0))
+
+
 # --------------------------------------------------------------- the atlas
 
 def side_wall(draw, image, box, kind, color, rng):
@@ -401,12 +447,12 @@ def side_wall(draw, image, box, kind, color, rng):
 
 
 def main():
-    img = Image.new("RGBA", (VARIANTS * 3 * F, len(ROOMS) * 2 * F), (0, 0, 0, 255))
+    img = Image.new("RGBA", (VARIANTS * 4 * F, len(ROOMS) * 2 * F), (0, 0, 0, 255))
     draw = ImageDraw.Draw(img)
     for row, room in enumerate(ROOMS):
         for variant in range(VARIANTS):
             rng = random.Random(row * 1009 + variant * 31 + 5)
-            ox, oy = variant * 3 * F, row * 2 * F
+            ox, oy = variant * 4 * F, row * 2 * F
 
             def face(c, r):
                 return (ox + c * F, oy + r * F, ox + c * F + F - 1, oy + r * F + F - 1)
@@ -425,6 +471,9 @@ def main():
             ceiling_face(draw, face(1, 1), ceiling, rng.choice(LAMPS[room]))
             draw.rectangle(face(2, 1), fill=(0, 0, 0, 0))
             furniture(img, (ox + 2 * F, oy + F), room, rng)
+            # Its own stream, so the rooms drawn before it stay as they were.
+            glazing(img, face(3, 0), room, random.Random(row * 1009 + variant * 31 + 77))
+            draw.rectangle(face(3, 1), fill=(0, 0, 0, 0))
     OUT.parent.mkdir(parents=True, exist_ok=True)
     img.save(OUT)
     print(f"wrote {OUT} ({img.width}x{img.height})")

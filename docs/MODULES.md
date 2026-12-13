@@ -83,6 +83,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | view-interiors | 22k | `CityView.hpp`, `CityViewInternal.hpp`, `CityInteriors.cpp`, `Interior.hpp`, `InteriorCut.hpp`, `InteriorCut.cpp` |
 | floor-ways | 14k | `Interior.hpp`, `InteriorCut.hpp`, `FloorRooms.hpp`, `PlanWays.hpp`, `LayoutTests.cpp`, `WaySources.hpp`, `InteriorCutTests.cpp` |
 | building-kit | 24k | `BuildingKit.hpp`, `KitPlan.hpp`, `KitFloorplate.hpp`, `BuildingKitInternal.hpp`, `BuildingKit.cpp`, `BuildingStyles.cpp`, `BuildingKitTests.cpp` |
+| kit-corners | 9k | `BuildingKit.hpp`, `KitCorners.cpp`, `KitCornerTests.cpp`, `InteriorWindows.hpp`, `InteriorWindowLook.hpp`, `InteriorWindowLook.cpp`, `InteriorWindow.fsh`: panorama panes that turn an outside corner, and the glazing their hall ends in |
 | building-features | 17k | `BuildingKit.hpp`, `KitPlan.hpp`, `KitFloorplate.hpp`, `BuildingKitInternal.hpp`, `BuildingFeatures.cpp` |
 | building-ornaments | 20k | `BuildingKit.hpp`, `KitPlan.hpp`, `KitFloorplate.hpp`, `BuildingKitInternal.hpp`, `BuildingOrnaments.cpp` |
 | building-windows | 14k | `BuildingKit.hpp`, `KitPlan.hpp`, `KitFloorplate.hpp`, `BuildingKitInternal.hpp`, `BuildingWindows.cpp` |
@@ -279,7 +280,7 @@ anonymous namespace. `docs/MODULES.md` says which files to open for a task.
 | A building's architectural style | city-styles | `CityStyle.cpp` (`StyleOf`) |
 | The shape of each floor and what it holds | city-buildings | `CityBuildings.cpp` (`FloorsFor`, `PlaceWorkspaces`) reading the plans `PlanRooms.cpp` reads |
 | A building's outside: the building kit's pieces in the city | view-massing | `GameKit.cpp` (params), `KitLook.cpp` (colours, lit windows, ornaments), `CityMassing.cpp` (statics, turned to the street); the sign height (`SignHeightMeters`) in `KitLook.cpp` |
-| The rooms seen through windows (interior mapping): which room a pane shows, the shader, the room atlas | interior-windows | `InteriorWindows.cpp` (room per floor, atlas layout), `InteriorWindow.fsh` (the trace), `make_interior_atlas.py` (placeholder rooms); panes pick their material in `CityMassing.cpp` |
+| The rooms seen through windows (interior mapping): which room a pane shows, the shader, the room atlas | interior-windows | `InteriorWindows.cpp` (room per floor, atlas layout), `InteriorWindow.fsh` (the trace; a hall ends in the corner glazing face at an outside corner), `make_interior_atlas.py` (placeholder rooms, four faces across); panes pick their material in `CityMassing.cpp`, corners flagged by `BuildingOrnaments.cpp` (`Panorama`) and `KitCorners.cpp` |
 | How habitats and workplaces are made (`MakeHabitat`, `MakeWorkplace`, `kWorkplaceTypes`) | city-buildings | `CityBuildings.cpp`, `CityInternal.hpp`, `CityWorkplaceTypes.hpp` |
 | What a new habitat is asked to build, per class (`World::HomeDemand`) | city-buildings | `HousingDemand.cpp` |
 | The seed town (a small start for a growing city) | city-buildings | `MakeSeedDormitory`, `MakeSeedWorkshop` in `CityBuildings.cpp`; `GenerateCity` in `City.cpp` |

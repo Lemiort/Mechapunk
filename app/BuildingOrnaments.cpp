@@ -402,9 +402,19 @@ void Builder::Panorama(const Edge& edge, const Opening& opening, float s0, float
     const float y1 = slabTop_ + opening.y1;
     const int panes = std::max(1, static_cast<int>((s1 - s0) / std::max(3.0F, p_.mullionSpacing)));
     const float pane = (s1 - s0) / static_cast<float>(panes);
+    const float length = static_cast<float>(edge.a1 - edge.a0);
     for (int index = 0; index < panes; ++index) {
         const float a = s0 + (pane * static_cast<float>(index));
+        const std::size_t before = pieces_.size();
         AddAlong(edge, a, a + pane, y0, y1, -0.06F, -0.03F, PieceKind::Panorama);
+        if (pieces_.size() > before) {
+            // The glass of the edge's first and last panes turns the corner
+            // when the floor does not go on past the edge's end. AddAlong lays
+            // s along +x or +z, so the edge's start is the pane's low end.
+            pieces_.back().cornerLow = index == 0 && a < 1e-3F && OutsideCorner(edge, false);
+            pieces_.back().cornerHigh =
+                index == panes - 1 && a + pane > length - 1e-3F && OutsideCorner(edge, true);
+        }
         if (index > 0) {
             AddAlong(edge, a - 0.025F, a + 0.025F, y0, y1, -0.07F, 0.0F, PieceKind::Frame);
         }

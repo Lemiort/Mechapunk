@@ -20,6 +20,7 @@ std::vector<KitPiece> GenerateBuilding(const KitParams& params) {
         return pieces;
     }
     kit::Builder(clamped, pieces).Build();
+    KeepTurningCorners(pieces);
     if (clamped.interiors && HasInterior(clamped.style)) {
         std::vector<KitPiece> inside;
         BuildInterior(clamped, PlanInterior(clamped), inside);

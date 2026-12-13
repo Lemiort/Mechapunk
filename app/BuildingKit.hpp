@@ -126,8 +126,19 @@ struct KitPiece {
     // Quarter turns of an ornament's front: 0 toward +z (the street), 1 +x,
     // 2 -z, 3 -x.
     std::uint8_t facing{};
+    // A panorama pane at an outside corner of its floor, where the glass
+    // turns onto the next wall: its low end (toward -x or -z) does, its high
+    // end does, or both. The room drawn behind it ends there in glazing.
+    bool cornerLow{false};
+    bool cornerHigh{false};
 };
 
 [[nodiscard]] std::vector<KitPiece> GenerateBuilding(const KitParams& params);
+
+// The glass turns a corner only where the next wall's panorama glass meets it
+// there: a flagged end (KitPiece::cornerLow, cornerHigh) with no flagged end
+// of a pane across it on its floor - a shopfront's pier stands there, or plain
+// wall - loses its flag. GenerateBuilding's last step (KitCorners.cpp).
+void KeepTurningCorners(std::vector<KitPiece>& pieces);
 
 }  // namespace mechapunk

@@ -59,6 +59,10 @@ struct KitDraw {
     // draws a room behind it (InteriorWindows.hpp), a hall behind panorama.
     bool pane{false};
     bool panorama{false};
+    // A panorama pane at an outside corner (KitPiece::cornerLow, cornerHigh):
+    // its room ends in the next wall's glazing at that end.
+    bool cornerLow{false};
+    bool cornerHigh{false};
     std::uint32_t floor{};
 };
 

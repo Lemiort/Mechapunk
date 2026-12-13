@@ -7,6 +7,9 @@
 // panorama glass (pane.x = 1) the room is a hall with no side walls, running on
 // behind the next panes: its back wall, floor and furniture repeat in bays
 // measured along the facade, so neighbouring panes look into the same hall.
+// At an outside corner (pane.z for the pane's low end, pane.w its high end)
+// the hall ends where the glass turns: the next wall's glazing, seen from
+// inside, with the street through it.
 // Curtains, blinds or a roller shade may hang at the glass, in front of it
 // all. The pane's thin edges are its frame. Writes the G-buffer as
 // DSGeometryPass.fsh does: the room lit a little by the daylight, its own light
@@ -34,7 +37,8 @@ uniform vec4 room;
 // x: variants (columns), y: room types (rows), z: texels of a face, w: where
 // the furniture stands, as a share of the room's depth.
 uniform vec4 atlas;
-// x: 1 behind panorama glass (a hall), y: world units in a meter.
+// x: 1 behind panorama glass (a hall), y: world units in a meter; z, w: 1
+// where the hall ends at an outside corner at the pane's low or high end.
 uniform vec4 pane;
 
 layout(location = 0) out vec4 fColor0;  // world position
@@ -71,13 +75,19 @@ float Roll(uint h, uint salt) {
     return float(Hash(uvec3(h, salt, 7u)) & 65535u) / 65535.0;
 }
 
-// Face 0 to 5 of variant 'variant' of this room type at (u, v), v up.
+// Faces of a cell: back, left, right, floor, ceiling, furniture, and the
+// corner glazing (InteriorWindows.hpp: four across, two down).
+const int kGlazing = 6;
+
+// A face of variant 'variant' of this room type at (u, v), v up.
 vec4 Face(int face, vec2 uv, int variant, float lod) {
     float texels = atlas.z;
     vec2 inset = clamp(uv, vec2(1.5 / texels), vec2(1.0 - 1.5 / texels));
-    float column = float(variant * 3 + face % 3) + inset.x;
-    float fromTop = float(int(room.x) * 2 + face / 3) + (1.0 - inset.y);
-    vec2 size = vec2(atlas.x * 3.0, atlas.y * 2.0);
+    int across = face == kGlazing ? 3 : face % 3;
+    int down = face == kGlazing ? 0 : face / 3;
+    float column = float(variant * 4 + across) + inset.x;
+    float fromTop = float(int(room.x) * 2 + down) + (1.0 - inset.y);
+    vec2 size = vec2(atlas.x * 4.0, atlas.y * 2.0);
     // The texture is loaded flipped: its first row is at v = 1.
     return textureLod(gSampler4, vec2(column / size.x, 1.0 - fromTop / size.y), lod);
 }
@@ -186,7 +196,11 @@ void main() {
     float ceilingY = floorY + max(room.w * 3.4, height - floorY + room.w * 0.4);
 
     float toBack = depth / toward;
-    float toSide = hall ? 1e9
+    // A hall has no side walls but the glazing where it meets a corner.
+    bool cornerLow = hall && pane.z > 0.5;
+    bool cornerHigh = hall && pane.w > 0.5;
+    float toSide = hall ? (cornerHigh && dAcross > 0.0 ? (paneWidth * 0.5 - across) / dAcross
+                           : cornerLow && dAcross < 0.0 ? (-paneWidth * 0.5 - across) / dAcross : 1e9)
                  : dAcross > 0.0 ? (width * 0.5 - across) / dAcross
                  : dAcross < 0.0 ? (-width * 0.5 - across) / dAcross : 1e9;
     float toFlat = d.y > 0.0 ? (ceilingY - localPos.y) / d.y
@@ -221,8 +235,13 @@ void main() {
         u = (hereAcross * view) / width + 0.5;
     }
     vec4 color;
+    // The street seen through a corner's glazing: lit by the day, not the room.
+    bool street = false;
     if (hit == toBack) {
         color = Face(0, vec2(u, v), variant, lod);
+    } else if (hit == toSide && hall) {
+        color = Face(kGlazing, vec2(inward, v), variant, lod);
+        street = color.a < 0.5;
     } else if (hit == toSide) {
         bool left = (dAcross * view) < 0.0;
         color = Face(left ? 1 : 2, vec2(inward, v), variant, lod);
@@ -262,6 +281,11 @@ void main() {
     float fresnel = 0.04 + 0.96 * pow(1.0 - toward, 5.0);
     vec3 diffuse = roomColor * kDaylight;
     vec3 emissive = roomColor * light * kRoomLight;
+    if (street) {
+        // The far side of the street: its own lit windows, dim by day.
+        diffuse = color.rgb * kDaylight * 0.6;
+        emissive = color.rgb * 0.35;
+    }
 
     // At the glass: curtains, blinds or a shade, lit through from behind.
     float s = across / paneWidth + 0.5;
