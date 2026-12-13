@@ -7,6 +7,7 @@
 #include <limits>
 
 #include "mechapunk/sim/architect/BuildingPlan.hpp"
+#include "mechapunk/sim/architect/PlanRooms.hpp"
 
 namespace mechapunk {
 namespace {
@@ -96,8 +97,12 @@ LabStyle PlanStyleOf(const sim::Building& building) {
         using enum sim::BuildingStyle;
         return RulesStyleOf(building.kind, building.style);
     }
-    // A dormitory wears the dorm style (task S5a); the rooms are never read.
-    if (building.style == sim::BuildingStyle::Dorm) {
+    // A dormitory wears the dorm style (task S5a), and so does a habitat
+    // named a dormitory whatever its height chose: its rooms are planned as
+    // the lab's dorm (`HabitatPlanParams` and the dormitory override), so its
+    // shell must be the dorm's too, or the rooms stand outside a stepped or
+    // towered shell (PlanFitsShellTests).
+    if (building.style == sim::BuildingStyle::Dorm || sim::construction::IsDormitorySite(building)) {
         return LabStyle::Dorm;
     }
     return RulesStyleOf(building.kind, building.style);

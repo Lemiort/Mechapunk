@@ -37,9 +37,11 @@ inline constexpr float kPlatformHalfLength = 14.0F;
 // (InfraLook.cpp); riders wait in front of them (RouteWalks.hpp).
 inline constexpr float kBenchRowMeters = 2.3F;
 
-// The metro stairs stand on the pavement, 1 m inside the street line
-// (task X, decision 1). Units.
-inline constexpr float kStairsAcross = kStreetWidth * 0.5F - (1.0F * kS);
+// The metro stairs run on from the platform's end, 0.6 m in from its outer
+// edge, so their top meets the platform. Task X1b put them on the pavement
+// (1 m inside the street line, 10 m out) when the streets widened to 22 m,
+// but the platform stayed at 3.4-6.4 m and a 3.6 m gap opened. Units.
+inline constexpr float kStairsAcross = (kPlatformOuter - 0.6F) * kS;
 
 inline constexpr vec3 kTrackSteel{0.22F, 0.23F, 0.27F};
 

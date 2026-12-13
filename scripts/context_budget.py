@@ -178,7 +178,7 @@ MODULES = {
     "game-kit": ["app/BuildingKit.hpp", I + "architect/KitPlan.hpp", I + "architect/BuildingPlan.hpp",
                  I + "architect/PlanRooms.hpp", "app/KitLook.hpp", "app/KitLook.cpp",
                  "sim/src/architect/BuildingPlan.cpp", "sim/src/architect/PlanRooms.cpp",
-                 "tests/BuildingPlanTests.cpp"],
+                 "tests/BuildingPlanTests.cpp", "tests/PlanFitsShellTests.cpp"],
     "lab-panels": ["app/BuildingKit.hpp", I + "architect/KitPlan.hpp", "app/LabPanels.hpp", "app/LabPanels.cpp"],
     "lab-plan": [I + "architect/KitPlan.hpp", I + "architect/KitFloorplate.hpp", I + "architect/LabPlan.hpp",
                  "sim/src/architect/LabInteriorPlan.cpp"],
