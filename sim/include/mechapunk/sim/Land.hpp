@@ -34,6 +34,12 @@ namespace mechapunk::sim {
 //   +y, yaw = 90 degrees x facing: 0 front toward +z, 1 toward +x, 2 toward
 //   -z, 3 toward -x (`FacingOf`).
 
+// Every building keeps a 1 m gap round its footprint: `LotRect` stands the
+// footprint 1 m in from its plot (the frontage's offset and the street
+// line), and `LandMap` counts that ring as taken and wants it clear for a
+// new lot, so neighbours stand 2 m apart and 1 m back from the street.
+inline constexpr std::int32_t kLotMarginMeters = 1;
+
 // A rectangle of the land grid, whole metres, half-open: it covers the cells
 // x0 <= x < x1 and z0 <= z < z1.
 struct LandRect {
@@ -43,10 +49,11 @@ struct LandRect {
 // True when the two rectangles share at least one cell.
 [[nodiscard]] bool Overlaps(const LandRect& a, const LandRect& b) noexcept;
 
-// The rectangle a lot of `width` by `depth` metres takes on `frontage`:
-// along the street over [offset, offset + width), and back from the street
-// line - 11 m from the centre line, `kStreetHalfMeters` - over [11, 11 +
-// depth) on the frontage's side. The frontage must stand on an axis-aligned
+// The rectangle a lot of `width` by `depth` metres takes on `frontage`, the
+// building's footprint: along the street over [offset + m, offset + m +
+// width), and back from the street line - 11 m from the centre line,
+// `kStreetHalfMeters` - over [11 + m, 11 + m + depth) on the frontage's side,
+// m being `kLotMarginMeters`. The frontage must stand on an axis-aligned
 // edge of the city; otherwise throws `std::invalid_argument`.
 [[nodiscard]] LandRect LotRect(const City& city, const Frontage& frontage,
                                std::uint32_t width, std::uint32_t depth);
@@ -77,10 +84,12 @@ public:
     // intersection squares are covered too. Every edge must be axis-aligned.
     explicit LandMap(const City& city);
 
-    // Takes a rectangle - a building's lot stands on it, it no longer fits.
+    // Takes a rectangle - a building's lot stands on it, it no longer fits -
+    // and the `kLotMarginMeters` ring round it.
     void Take(const LandRect& rect);
 
-    // True when the rectangle overlaps no street and nothing taken.
+    // True when the rectangle, with the `kLotMarginMeters` ring round it,
+    // overlaps no street and nothing taken.
     [[nodiscard]] bool Fits(const LandRect& rect) const;
 
 private:

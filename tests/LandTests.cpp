@@ -65,29 +65,31 @@ void ExpectRect(const sim::LandRect& got, const sim::LandRect& want) {
 
 }  // namespace
 
-TEST(Land, LotRectStandsElevenMetresFromItsStreetOnTheRight) {
+TEST(Land, LotRectStandsAMetreInFromItsPlotOnTheRight) {
     const sim::City city = MakeGrid();
 
     // Edge 0 -> 1 runs east along z = 0. Right of east is +z, so side +1
-    // puts the lot south of the street, starting 11 m from the centre line
-    // (kStreetHalfMeters) and running back over [11, 11 + depth).
+    // puts the lot south of the street: its plot starts at the street line,
+    // 11 m from the centre line (kStreetHalfMeters), and the footprint stands
+    // kLotMarginMeters (1 m) in from it on every side, over [12, 12 + depth)
+    // and [offset + 1, offset + 1 + width).
     const sim::Frontage right{.from = nodeAt(0, 0), .to = nodeAt(0, 1),
                               .side = 1, .offset = 0};
     ExpectRect(sim::LotRect(city, right, 20, 30),
-               sim::LandRect{.x0 = 0, .z0 = 11, .x1 = 20, .z1 = 41});
+               sim::LandRect{.x0 = 1, .z0 = 12, .x1 = 21, .z1 = 42});
 
-    // side -1 is the left of east, -z: the lot stands 11 m north of it.
+    // side -1 is the left of east, -z: the lot stands 12 m north of it.
     const sim::Frontage left{.from = nodeAt(0, 0), .to = nodeAt(0, 1),
                              .side = -1, .offset = 0};
     ExpectRect(sim::LotRect(city, left, 20, 30),
-               sim::LandRect{.x0 = 0, .z0 = -41, .x1 = 20, .z1 = -11});
+               sim::LandRect{.x0 = 1, .z0 = -42, .x1 = 21, .z1 = -12});
 
     // Edge 0 -> 3 runs south along x = 0. Right of south is -x (west), so
-    // side +1 puts the lot 11 m west of the centre line.
+    // side +1 puts the lot 12 m west of the centre line.
     const sim::Frontage southRight{.from = nodeAt(0, 0), .to = nodeAt(1, 0),
                                    .side = 1, .offset = 0};
     ExpectRect(sim::LotRect(city, southRight, 20, 30),
-               sim::LandRect{.x0 = -41, .z0 = 0, .x1 = -11, .z1 = 20});
+               sim::LandRect{.x0 = -42, .z0 = 1, .x1 = -12, .z1 = 21});
 }
 
 TEST(Land, FacingOfGivesAllFourValuesOnTheFourSidesOfABlock) {
@@ -150,25 +152,41 @@ TEST(Land, TwoLotsFoundOneAfterTheOtherNearOneNodeDoNotOverlap) {
     EXPECT_FALSE(sim::Overlaps(firstRect, secondRect));
 }
 
+// Every building keeps a 1 m gap round it: the next lot along the street
+// fits only with its own 1 m ring clear of the first's, 2 m between them.
+TEST(Land, NeighboursAlongAStreetStandTwoMetresApart) {
+    const sim::City city = MakeGrid();
+    sim::LandMap land(city);
+    const sim::Frontage first{.from = nodeAt(1, 1), .to = nodeAt(1, 2), .side = 1, .offset = 11};
+    land.Take(sim::LotRect(city, first, 20, 30));
+    // The first plot covers offsets [11, 33): its footprint [12, 32) and a
+    // metre either side. The next plot may start at 33, not at 32.
+    const sim::Frontage touching{.from = nodeAt(1, 1), .to = nodeAt(1, 2), .side = 1, .offset = 32};
+    const sim::Frontage next{.from = nodeAt(1, 1), .to = nodeAt(1, 2), .side = 1, .offset = 33};
+    EXPECT_FALSE(land.Fits(sim::LotRect(city, touching, 20, 30)));
+    ASSERT_TRUE(land.Fits(sim::LotRect(city, next, 20, 30)));
+    EXPECT_EQ(sim::LotRect(city, next, 20, 30).x0 - sim::LotRect(city, first, 20, 30).x1, 2);
+}
+
 TEST(Land, ACornerRegionClaimedByOneStreetRefusesTheCrossingStreet) {
     const sim::City city = MakeGrid();
 
     // The corner region south-east of node 4 (150, 150), just past the
     // crossing streets. The horizontal street's lot (edge 4 -> 5, side +1,
-    // offset 11) claims it: x [161, 181), z [161, 191).
+    // offset 11) claims it: x [162, 182), z [162, 192).
     const sim::Frontage horizontal{.from = nodeAt(1, 1), .to = nodeAt(1, 2),
                                    .side = 1, .offset = 11};
     const sim::LandRect claimed = sim::LotRect(city, horizontal, 20, 30);
     ExpectRect(claimed,
-               sim::LandRect{.x0 = 161, .z0 = 161, .x1 = 181, .z1 = 191});
+               sim::LandRect{.x0 = 162, .z0 = 162, .x1 = 182, .z1 = 192});
 
     // The crossing street's lot (edge 4 -> 7, side -1, offset 11) would stand
-    // in the same corner: x [161, 191), z [161, 181).
+    // in the same corner: x [162, 192), z [162, 182).
     const sim::Frontage crossing{.from = nodeAt(1, 1), .to = nodeAt(2, 1),
                                  .side = -1, .offset = 11};
     const sim::LandRect crossingRect = sim::LotRect(city, crossing, 20, 30);
     ExpectRect(crossingRect,
-               sim::LandRect{.x0 = 161, .z0 = 161, .x1 = 191, .z1 = 181});
+               sim::LandRect{.x0 = 162, .z0 = 162, .x1 = 192, .z1 = 182});
 
     // On free land the crossing lot fits...
     const sim::LandMap free(city);

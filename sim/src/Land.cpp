@@ -121,11 +121,12 @@ std::optional<Frontage> FrontageOn(const City& city, const LandMap& land,
                                    const Extent& extent,
                                    const std::function<bool(const CityEdge&)>& street) {
     if (street != nullptr && !street(edge)) return std::nullopt;
-    if (width > edge.lengthMeters) return std::nullopt;
+    // The plot: the lot and its margin at both ends along the street.
+    const std::int32_t plot = static_cast<std::int32_t>(width) + (2 * kLotMarginMeters);
+    if (plot > static_cast<std::int32_t>(edge.lengthMeters)) return std::nullopt;
     const bool fromEnd = (node == edge.from);
     if (!fromEnd && node != edge.to) return std::nullopt;
-    const std::int32_t last = static_cast<std::int32_t>(edge.lengthMeters) -
-                              static_cast<std::int32_t>(width);
+    const std::int32_t last = static_cast<std::int32_t>(edge.lengthMeters) - plot;
     for (std::int32_t side : {1, -1}) {
         // On the far side of an edge on the city's bounding column or row a
         // future ring's spoke would run its street band over the lot: the
@@ -189,6 +190,12 @@ std::int32_t BucketCoord(std::int32_t metres) noexcept {
     return metres >= 0 ? metres / 64 : (metres - 63) / 64;
 }
 
+// The rectangle with the `kLotMarginMeters` ring round it.
+LandRect Grown(const LandRect& rect) noexcept {
+    return LandRect{rect.x0 - kLotMarginMeters, rect.z0 - kLotMarginMeters,
+                    rect.x1 + kLotMarginMeters, rect.z1 + kLotMarginMeters};
+}
+
 }  // namespace
 
 bool Overlaps(const LandRect& a, const LandRect& b) noexcept {
@@ -210,9 +217,11 @@ LandRect LotRect(const City& city, const Frontage& frontage,
     const std::int32_t sz = frontage.side * ux;
     // Along the edge from `from`: [offset, offset + width); across it, from
     // the street line back over [11, 11 + depth) on the side.
-    const std::int32_t s0 = static_cast<std::int32_t>(frontage.offset);
+    // The footprint stands kLotMarginMeters in from the plot's start and
+    // from the street line.
+    const std::int32_t s0 = static_cast<std::int32_t>(frontage.offset) + kLotMarginMeters;
     const std::int32_t s1 = s0 + static_cast<std::int32_t>(width);
-    const std::int32_t p0 = kStreetHalfMeters;
+    const std::int32_t p0 = kStreetHalfMeters + kLotMarginMeters;
     const std::int32_t p1 = p0 + static_cast<std::int32_t>(depth);
     // The edge is axis-aligned, so the lot's corners are the rectangle's
     // extremes on both axes: start from one corner, take the min and max
@@ -256,7 +265,7 @@ NodeId EntranceOf(const City& city, const Frontage& frontage,
     // (offset + width / 2). `from` is the nearer end when that is at most
     // half the edge, `from` on a tie.
     const std::int64_t middle2 =
-        2 * static_cast<std::int64_t>(frontage.offset) + width;
+        2 * static_cast<std::int64_t>(frontage.offset + kLotMarginMeters) + width;
     return middle2 <= static_cast<std::int64_t>(edge->lengthMeters)
                ? edge->from
                : edge->to;
@@ -290,9 +299,10 @@ LandMap::LandMap(const City& city) {
     }
 }
 
-void LandMap::Take(const LandRect& rect) { Index(taken_, rect); }
+void LandMap::Take(const LandRect& rect) { Index(taken_, Grown(rect)); }
 
-bool LandMap::Fits(const LandRect& rect) const {
+bool LandMap::Fits(const LandRect& lot) const {
+    const LandRect rect = Grown(lot);
     // The rectangles that can overlap `rect` are the ones in the buckets
     // its cells touch; the rest are far away by construction.
     for (std::int32_t bx = BucketCoord(rect.x0);

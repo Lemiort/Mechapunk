@@ -7,9 +7,9 @@ current version is kept.
 
 | File            | Version | How it was made                                                           |
 | --------------- | ------- | ------------------------------------------------------------------------- |
-| `v80-city.json` | 80      | `mechapunk-sim --seed 8 --robots 100 --minutes 28440 --save v80-city.json` (game 0.80.0) |
+| `v81-city.json` | 81      | `mechapunk-sim --seed 11 --robots 100 --minutes 28440 --save v81-city.json` (game 0.81.0) |
 
-`v80-city.json` stops on the third Saturday (Day 20, 18:00) in a town of 100
+`v81-city.json` stops on the third Saturday (Day 20, 18:00) in a town of 100
 robots, with every system of the game running: City Hall collecting taxes,
 venues with prices and rents moved, apartment classes, police and metro
 staff, gangs, a chronicle that names accounts, every building's architectural style and the lot it stands on (task S, step
@@ -164,3 +164,11 @@ whatever the streets and the lots leave. The blocks run 90 to 230 m. Seed 8
 is the first seed whose town passes `Save.CurrentVersionFixtureLoadsAndRoundTrips`
 (seeds 8, 9 and 10 do; measured on 2026-12-13). The numbers quoted above for
 older versions are not re-measured for this town.
+
+From version 81 every building keeps a 1 m gap round it (`kLotMarginMeters`
+in `Land.hpp`): a frontage's `offset` names where the building's plot starts,
+its footprint stands 1 m in from the plot and from the street line, and no
+two plots overlap, so neighbours stand 2 m apart. A version 80 frontage would
+put its building a metre off, so the version is new. Seed 11 is the first
+seed from 8 up whose town passes the fixture test: the towns of seeds 8 to 10
+hold no workspace with items in it (measured on 2026-12-13).
