@@ -7,9 +7,9 @@ current version is kept.
 
 | File            | Version | How it was made                                                           |
 | --------------- | ------- | ------------------------------------------------------------------------- |
-| `v81-city.json` | 81      | `mechapunk-sim --seed 11 --robots 100 --minutes 28440 --save v81-city.json` (game 0.81.0) |
+| `v82-city.json` | 82      | `mechapunk-sim --seed 11 --robots 100 --minutes 28440 --save v82-city.json` (game 0.82.0) |
 
-`v81-city.json` stops on the third Saturday (Day 20, 18:00) in a town of 100
+`v82-city.json` stops on the third Saturday (Day 20, 18:00) in a town of 100
 robots, with every system of the game running: City Hall collecting taxes,
 venues with prices and rents moved, apartment classes, police and metro
 staff, gangs, a chronicle that names accounts, every building's architectural style and the lot it stands on (task S, step
@@ -172,3 +172,13 @@ two plots overlap, so neighbours stand 2 m apart. A version 80 frontage would
 put its building a metre off, so the version is new. Seed 11 is the first
 seed from 8 up whose town passes the fixture test: the towns of seeds 8 to 10
 hold no workspace with items in it (measured on 2026-12-13).
+
+From version 82 the city settings have `builtFrontagePercent` (5-95,
+default 60; task X, step X8c2): the most of the street frontage a generated
+city's lots may take. Generation starts at a 4 x 4 grid and grows it until
+the buildings fit (X8c3), and lots follow each style's own rules with no
+32 m cap (X8d), so this town is compact: unlike the version 81 town it raised
+a construction site in its twenty days - the fixture carries a project, its
+site office and the floor demands of raised floors - and it scrapped nobody,
+so its `departed` is empty (`LifeCycle.TheCityRenewsItself` saves and reads
+back a city that scrapped robots).

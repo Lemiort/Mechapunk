@@ -67,8 +67,7 @@ void World::StartRedevelopmentSites(
         const BuildingStyle style = StyleOf(BuildingKind::Habitat, id, drawn + 1);
         // The lot the style's rules and the corner's actual centrality give,
         // as generation gives its buildings (task S4a).
-        const Lot siteLot = LotFor(BuildingKind::Habitat, style, drawn + 1, id,
-                                   centrality);
+        const Lot siteLot = LotFor(Building{.id = id, .kind = BuildingKind::Habitat, .style = style}, centrality);
         const std::uint32_t width = siteLot.width;
         const std::uint32_t depth = siteLot.depth;
         // The frontage the new building stands on (task X, step X5a): it keeps

@@ -89,23 +89,17 @@ std::expected<void, std::string> ValidateWorldState(const WorldState& state) {
                                     "floors",
                                     building.name));
         }
-        // The lot stands within the style's rules and the corner's room
-        // (task S4a): `LotFor` picks it so, and a save that breaks that
-        // is broken.
-        const StyleRules& rules = RulesOf(PlanStyleOf(building));
-        // A style whose least is past the corner (a mall, a hospital) stands
-        // at its least, so its bound is that least (task S8b).
-        const auto widest = std::max(kLotCornerMeters, static_cast<std::uint32_t>(rules.minWidth));
-        const auto deepest = std::max(kLotCornerMeters, static_cast<std::uint32_t>(rules.minDepth));
-        if (building.lotWidth < static_cast<std::uint32_t>(rules.minWidth) ||
-            building.lotWidth > widest ||
-            building.lotDepth < static_cast<std::uint32_t>(rules.minDepth) ||
-            building.lotDepth > deepest) {
+        // The lot stands within the range its shell and plan accept (task
+        // S4a; task X, D4 of X8): `LotFor` picks it so, and a save that
+        // breaks that is broken.
+        const LotRange range = LotRangeOf(building);
+        if (building.lotWidth < range.minWidth || building.lotWidth > range.maxWidth ||
+            building.lotDepth < range.minDepth || building.lotDepth > range.maxDepth) {
             return fail(std::format(
                 "Building '{}' has a lot of {} x {} m, under its style's "
-                "{} x {} m least or over the corner's {} m",
+                "{} x {} m least or over its {} x {} m most",
                 building.name, building.lotWidth, building.lotDepth,
-                rules.minWidth, rules.minDepth, kLotCornerMeters));
+                range.minWidth, range.minDepth, range.maxWidth, range.maxDepth));
         }
         // Metro depots (workplaces whose rooms are all crew rooms) carry no
         // building-level shift by design; their staff follow room-kind rules,

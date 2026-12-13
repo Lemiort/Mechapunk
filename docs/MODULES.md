@@ -84,7 +84,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | floor-ways | 14k | `Interior.hpp`, `InteriorCut.hpp`, `FloorRooms.hpp`, `PlanWays.hpp`, `LayoutTests.cpp`, `WaySources.hpp`, `InteriorCutTests.cpp` |
 | building-kit | 24k | `BuildingKit.hpp`, `KitPlan.hpp`, `KitFloorplate.hpp`, `BuildingKitInternal.hpp`, `BuildingKit.cpp`, `BuildingStyles.cpp`, `BuildingKitTests.cpp` |
 | kit-corners | 9k | `BuildingKit.hpp`, `KitCorners.cpp`, `KitCornerTests.cpp`, `InteriorWindows.hpp`, `InteriorWindowLook.hpp`, `InteriorWindowLook.cpp`, `InteriorWindow.fsh`: panorama panes that turn an outside corner, and the glazing their hall ends in |
-| building-features | 17k | `BuildingKit.hpp`, `KitPlan.hpp`, `KitFloorplate.hpp`, `BuildingKitInternal.hpp`, `BuildingFeatures.cpp` |
+| building-features | 17k | `BuildingKit.hpp`, `KitPlan.hpp`, `KitFloorplate.hpp`, `BuildingKitInternal.hpp`, `BuildingFeatures.cpp`, `MassingTests.cpp` |
 | building-ornaments | 20k | `BuildingKit.hpp`, `KitPlan.hpp`, `KitFloorplate.hpp`, `BuildingKitInternal.hpp`, `BuildingOrnaments.cpp` |
 | building-windows | 14k | `BuildingKit.hpp`, `KitPlan.hpp`, `KitFloorplate.hpp`, `BuildingKitInternal.hpp`, `BuildingWindows.cpp` |
 | building-lab | 16k | `BuildingKit.hpp`, `KitPlan.hpp`, `KitLook.hpp`, `BuildingLab.cpp`, `GameRenderer.hpp`, `OrbitCamera.hpp`, `LabLines.hpp`, `LabPanels.hpp` |

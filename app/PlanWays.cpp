@@ -271,6 +271,18 @@ std::vector<LabRect> PathBetween(const std::vector<LabRect>& spaces, glm::vec3 s
     return path;
 }
 
+// The point a walk steps to from a unit's door into the space beyond: the
+// space's middle across the door's wall, the door's own place along it - a
+// point clamped onto the space's edge line would walk the wall's own line.
+// A turned unit's door stands in an x wall (LabUnit), so its step runs along
+// x into a spine hall that runs along z.
+glm::vec3 StepInto(const LabRect& space, glm::vec3 door, const LabUnit& unit) {
+    if (unit.turned) {
+        return {(space.x0 + space.x1) * 0.5F, 0.0F, std::clamp(door.z, space.z0, space.z1)};
+    }
+    return {std::clamp(door.x, space.x0, space.x1), 0.0F, (space.z0 + space.z1) * 0.5F};
+}
+
 // A point of `rect` nearest `want`, clamped into it: where a walk steps from a
 // door into the space beyond.
 glm::vec3 ClampInto(const LabRect& rect, glm::vec3 want) {
@@ -546,8 +558,16 @@ std::vector<NavPoint> WayOut(const KitParams& params, const LabInterior& interio
         // to the link's gap in the corridor wall over the link's x-range, and
         // through the link into the core's hall on the side the link touches -
         // never back along the corridor's wall line to the core's middle gap.
+        // The chain is walked first: a door may open on a tower's spine
+        // hall rather than the corridor the link stands on.
         const LabRect& space = chain.empty() ? corridor : chain.front();
-        add({std::clamp(door.x, space.x0, space.x1), 0.0F, (space.z0 + space.z1) * 0.5F}, floor);
+        add(StepInto(space, door, unit), floor);
+        for (std::size_t index = 0; index + 1 < chain.size(); ++index) {
+            const auto meet = MeetPoint(chain[index], chain[index + 1]);
+            if (meet.has_value()) {
+                add(meet.value(), floor);
+            }
+        }
         const bool linkBelow = std::abs(link->z1 - plan.corridorZ0) < 0.01F;
         const float linkMiddle = (link->x0 + link->x1) * 0.5F;
         add({linkMiddle, 0.0F, linkBelow ? plan.corridorZ0 : plan.corridorZ1}, floor);
@@ -558,8 +578,7 @@ std::vector<NavPoint> WayOut(const KitParams& params, const LabInterior& interio
             // one space: the way steps into the space's middle - a point clamped
             // onto its edge line would walk the wall's own line to the core's gap.
             const LabRect& space = chain.empty() ? spaces.front() : chain.front();
-            add({std::clamp(door.x, space.x0, space.x1), 0.0F, (space.z0 + space.z1) * 0.5F},
-                floor);
+            add(StepInto(space, door, unit), floor);
         } else {
             add(ClampInto(chain[0], door), floor);
             for (std::size_t index = 0; index + 1 < chain.size(); ++index) {
@@ -571,6 +590,12 @@ std::vector<NavPoint> WayOut(const KitParams& params, const LabInterior& interio
             }
         }
         if (link == nullptr) {
+            // Along the corridor's middle to the core's gap, then through it:
+            // a long corridor's shallow diagonal to the gap would graze the
+            // core's wall on the way.
+            if (coreBehind || coreFront) {
+                add({coreMiddle, 0.0F, (plan.corridorZ0 + plan.corridorZ1) * 0.5F}, floor);
+            }
             add({coreMiddle, 0.0F, gapZ}, floor);
             add({coreMiddle, 0.0F, hallZ}, floor);
         }

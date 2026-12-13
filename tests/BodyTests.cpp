@@ -421,10 +421,13 @@ TEST(Body, PickUpFillsFreeHandsAndPutDownEmptiesTheNamedItems) {
 }
 
 // A job that needs two hands, done with one, goes badly (step L11): a town of
-// robots that each lost a hand has far more robots out of work after a week
-// than the same town with its hands, and a job that needs one does not mind.
+// robots that each lost a hand loses far more jobs in a week than the same
+// town with its hands, and a job that needs one does not mind. The jobs lost
+// are counted, not the robots still out of work at the end: a town with
+// openings hires the fired back within days (task X, X8: denser towns have
+// them), which says nothing about the rule.
 TEST(Body, OneHandedWorkersLoseTheirJobsInWorkshops) {
-    const auto outOfWork = [](bool loseAHand) {
+    const auto jobsLost = [](bool loseAHand) {
         sim::WorldState state = sim::World::Generate({.seed = 5, .robots = 600}).State();
         // A lost hand stays lost: no part is affordable (step L12 fits them).
         state.settings.body.newPartPrice = 100000;
@@ -438,14 +441,14 @@ TEST(Body, OneHandedWorkersLoseTheirJobsInWorkshops) {
         }
         auto world = sim::World::FromState(std::move(state));
         EXPECT_TRUE(world.has_value());
+        std::size_t lost = 0;
+        world->SetEventSink([&](const sim::SimEvent& event) {
+            lost += event.kind == sim::EventKind::Remembered && event.memory == sim::MemoryKind::LostJob ? 1 : 0;
+        });
         world->RunFor(8 * sim::kMinutesPerDay);
-        std::size_t out = 0;
-        for (const sim::Robot& robot : world->State().robots) {
-            out += robot.workspace.IsValid() ? 0 : 1;
-        }
-        return out;
+        return lost;
     };
-    EXPECT_GT(outOfWork(true), outOfWork(false) + 20);
+    EXPECT_GT(jobsLost(true), jobsLost(false) + 20);
 }
 
 namespace {

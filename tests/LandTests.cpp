@@ -215,3 +215,15 @@ TEST(Land, FindFrontageReturnsNothingForAWideLotAndTheSameAnswerTwice) {
     ASSERT_TRUE(first.has_value());
     EXPECT_EQ(second, first);
 }
+
+// The frontage of a city: both sides of every street, less the crossings'
+// 11 m at each end; a street shorter than two crossings has none.
+TEST(Land, FrontageIsBothSidesOfEveryStreetLessTheCrossings) {
+    sim::City city;
+    city.nodes = {{.id = sim::NodeId{0}, .x = 0, .z = 0},
+                  {.id = sim::NodeId{1}, .x = 100, .z = 0},
+                  {.id = sim::NodeId{2}, .x = 115, .z = 0}};
+    city.edges = {{.from = sim::NodeId{0}, .to = sim::NodeId{1}, .lengthMeters = 100},
+                  {.from = sim::NodeId{1}, .to = sim::NodeId{2}, .lengthMeters = 15}};
+    EXPECT_EQ(sim::FrontageMeters(city), 156U);
+}

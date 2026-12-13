@@ -65,6 +65,11 @@ TEST(Economy, EverythingHasAnOwnerFromTheStart) {
                     << room.name;
                 continue;
             }
+            // An empty unit belongs to no one until a chain opens a venue in
+            // it (task S5b; `ValidateEconomy` skips it too).
+            if (room.kind == sim::RoomKind::VacantStore) {
+                continue;
+            }
             const sim::Organization* owner = world.FindOrganization(room.owner);
             ASSERT_NE(owner, nullptr) << room.name;
             const sim::Sector expected = room.kind == sim::RoomKind::Workspace ? sim::Sector::Industry

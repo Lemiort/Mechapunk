@@ -83,15 +83,24 @@ TEST(Transit, TripsTakeTheMetroOnlyWhenFaster) {
 // a robot that cannot spare the fare walks instead.
 TEST(Transit, RidersPayAndBrokeRobotsWalk) {
     sim::World start = sim::World::Generate({.seed = 9, .robots = 2000});
+    // The robots whose commute is fastest by metro, read at the generated
+    // midnight while the last trains still run: `PlanTrip` plans for the
+    // world's minute, and at 01:00 no train runs, so a compact town walks
+    // everywhere then. A ride that wins at midnight wins in the morning too.
+    std::set<std::uint64_t> riders;
+    for (const sim::Robot& robot : start.State().robots) {
+        if (robot.workspace.IsValid() && robot.commuteAt != sim::kNoCommute &&
+            start.PlanTrip(robot.apartment, robot.workspace).metro) {
+            riders.insert(robot.id.value);
+        }
+    }
     start.RunFor(60);  // Day 1, 01:00: everyone at home.
     sim::WorldState state = start.State();
-    // Of the robots whose commute is fastest by metro, half keep their
-    // credits and the other half have none.
+    // Of them, half keep their credits and the other half have none.
     std::set<std::uint64_t> broke;
     std::set<std::uint64_t> commuters;
     for (sim::Robot& robot : state.robots) {
-        if (!robot.workspace.IsValid() || robot.commuteAt == sim::kNoCommute ||
-            !start.PlanTrip(robot.apartment, robot.workspace).metro) {
+        if (!riders.contains(robot.id.value)) {
             continue;
         }
         commuters.insert(robot.id.value);

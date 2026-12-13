@@ -74,11 +74,11 @@ std::uint32_t FloorsFor(BuildingKind kind, EntityId id, std::uint32_t jobs,
         // the venue stands at its least in its own style all the same.
         fullest = lowest;
         fullestStyle = venue->style;
-        fullestLot = LotFor(kind, venue->style, lowest, id, centrality);
+        fullestLot = LotFor(Building{.id = id, .kind = kind, .style = venue->style}, centrality);
     }
     for (std::uint32_t floors = lowest; floors <= highest; ++floors) {
         const BuildingStyle at = venue ? venue->style : StyleOf(kind, id, floors);
-        const Lot there = LotFor(kind, at, floors, id, centrality);
+        const Lot there = LotFor(Building{.id = id, .kind = kind, .style = at}, centrality);
         const auto probe = Building{.id = EntityId{id.value},
                                     .name = "Workplace",
                                     .kind = kind,
@@ -225,8 +225,7 @@ Building MakeHabitat(const CityParams& params, Pcg32& random, const City& city,
         building.floors = floors + 1;
         building.style = StyleOf(building.kind, building.id, building.floors);
         // The lot the style's rules and this corner's centrality give (S4a).
-        const Lot lot = LotFor(building.kind, building.style, building.floors,
-                               building.id, centrality);
+        const Lot lot = LotFor(building, centrality);
         building.lotWidth = lot.width;
         building.lotDepth = lot.depth;
         if (StandOnStreet(city, land, building, 2)) {
@@ -412,7 +411,7 @@ Building MakeVenueBuilding(const CityParams& params, Pcg32& random,
         building.floors = cinema ? random.UniformInt(3, 4) : random.UniformInt(4, 6);
         const double centrality =
             CentralityOf(city, building.entrance) * Urbanity(params.residents);
-        const Lot lot = LotFor(building.kind, building.style, building.floors, building.id, centrality);
+        const Lot lot = LotFor(building, centrality);
         building.lotWidth = lot.width;
         building.lotDepth = lot.depth;
         if (StandOnStreet(city, land, building, 2)) {

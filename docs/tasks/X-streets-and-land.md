@@ -106,6 +106,25 @@ land by its station is always free. Mall kiosks are rooms' units in the view
 (`RoomUnitsOf`, FloorRooms.cpp). `Careers.DebtorsAreEvicted` became the
 staged `StagedCity.DebtorsAreEvictedToTheCheapestFreeHome`.
 
+After X8b-X8d (2026-12-13, save version 82): a generated city starts at a
+4 x 4 grid and grows until its lots fit within `builtFrontagePercent` (60) of
+its frontage: 300 and 2000 robots stand on 4 x 4 (about 0.5 km across),
+3000 to 5000 on 5 x 5, 10000 on 7 x 7; mean lot 36-44 m. Lots follow
+`LotRangeOf`, the overlap of the drawn style's rules and, for a habitat, its
+interior's (a dormitory plans as the dorm, a skyscraper's homes as a point
+tower), so the plan always stands inside its shell; validation checks the
+same range. Bugs the bigger lots showed, fixed: a short spiral megatower
+wrapped a body's floors below its base (MassingTests.cpp); the view's way
+out ignored a tower's spine hall when the core stood behind a link, and cut
+a shallow diagonal along a long corridor into the core's wall
+(app/PlanWays.cpp). Tests that read a generated city and moved with it were
+restated on what they claim (rent budget per sharer, fights over seeds 1-10,
+jobs lost rather than still out of work, metro riders read while trains
+run). Functional claims: classes 13 -> 20 of 20, beds and plans 20, grid 19;
+**the planned metro grows mostly 2 lines in 15 days (0 of 20 reach 3, was
+3)**: a compact town's commuters save little by a third line - for the
+user to decide (stations in metres, or the claim scaled to the city).
+
 ## Steps
 
 Each step: build, ctest, the step's check, then commit and push to master with
@@ -586,7 +605,7 @@ uneven blocks do not).
 **Check:** build, `ctest -LE functional`, budget, and the quick run is
 byte-identical to before the step (`--seed 1 --robots 2000 --days 6 --quiet`).
 
-### - [ ] X8c1. The frontage of a city (land)
+### - [x] X8c1. The frontage of a city (land)
 **Depends on:** X8b. **Save change:** no.
 **Open:** `sim/include/mechapunk/sim/Land.hpp`, `sim/src/Land.cpp`, `tests/LandTests.cpp`.
 **Do:** add `[[nodiscard]] std::uint64_t FrontageMeters(const City& city);` to
@@ -597,7 +616,7 @@ a city of 3 nodes in a row 100 m and 15 m apart with two edges (lengths 100
 and 15) gives `2 * 78 + 0 = 156`.
 **Check:** build, `ctest -LE functional`, budget.
 
-### - [ ] X8c2. The density setting (settings)
+### - [x] X8c2. The density setting (settings)
 **Depends on:** X8c1. **Save change:** no (settings are listed once in `Settings.cpp`
 with the `MECHAPUNK_SETTING` macro, which saving and range checks read).
 **Open:** `sim/include/mechapunk/sim/Settings.hpp` (`struct CitySettings`), `sim/src/Settings.cpp`, `tests/SettingsTests.cpp`.
@@ -608,7 +627,7 @@ with the `MECHAPUNK_SETTING` macro, which saving and range checks read).
 **Tests:** `Settings.EveryNameIsKnownAndRangeChecked` covers it; run it.
 **Check:** build, `ctest -LE functional`, budget; quick run byte-identical.
 
-### - [ ] X8c3. A city grows until its buildings fit (generation)
+### - [x] X8c3. A city grows until its buildings fit (generation)
 **Depends on:** X8c2. **Save change:** no.
 **Open:** `sim/src/City.cpp`, `sim/include/mechapunk/sim/City.hpp` (`CityParams`,
 the comment over `GenerateCity`), `tests/CityTests.cpp`.
@@ -645,7 +664,7 @@ the comment over `GenerateCity`), `tests/CityTests.cpp`.
 failures, do not commit), budget, quick run (it will differ: report its
 `homes:` and `economy:` lines and the number of nodes printed by a 3000-robot city).
 
-### - [ ] X8d. Lots by style (game-kit, validation)
+### - [x] X8d. Lots by style (game-kit, validation)
 **Depends on:** X8c3. **Save change:** no.
 **Open:** `sim/include/mechapunk/sim/architect/BuildingPlan.hpp`,
 `sim/src/architect/BuildingPlan.cpp` (`LotFor`), `tests/BuildingPlanTests.cpp` (`rg -n "kLotCornerMeters" tests`),

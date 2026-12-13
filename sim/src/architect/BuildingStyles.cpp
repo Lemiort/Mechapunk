@@ -241,7 +241,14 @@ void MegaTower(const KitParams& p, Massing& m, const TowerSite& site, bool offic
             // Where this body's roof is.
             std::uint32_t top = site.end;
             if (shape == TowerShape::Spiral) {
-                top = site.end - static_cast<std::uint32_t>(rank * spiralStep);
+                // A short tower of many bodies: a body the step takes down
+                // to its base or past it is not built (unsigned floors would
+                // wrap below the base).
+                const auto drop = static_cast<std::uint32_t>(rank * spiralStep);
+                if (drop >= site.end - site.first) {
+                    continue;
+                }
+                top = site.end - drop;
             } else {
                 const std::size_t drop = std::min(static_cast<std::size_t>(rank), tiers.size() - 1U);
                 top = tiers.at(tiers.size() - 1U - drop).end;

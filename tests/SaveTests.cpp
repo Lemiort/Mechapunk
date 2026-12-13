@@ -325,7 +325,10 @@ TEST(Save, SiteOfficeRoomKindRoundTrips) {
               document["world"]["city"]["buildings"].get_array()) {
             for (sim::SaveDocument& room : building["rooms"].get_array()) {
                 const std::uint64_t id = room["id"].as<std::uint64_t>();
-                if (std::binary_search(used.begin(), used.end(), id)) {
+                // A depot's crew rooms keep it a depot: a depot with another
+                // room would need a building shift.
+                if (std::binary_search(used.begin(), used.end(), id) ||
+                    room["kind"].as<std::string>() == "crewRoom") {
                     continue;
                 }
                 room["kind"] = "siteOffice";

@@ -44,7 +44,7 @@ const std::filesystem::path kFixtureDirectory{MECHAPUNK_FIXTURE_DIR};
 // tests/fixtures/saves/README.md).
 TEST(Save, CurrentVersionFixtureLoadsAndRoundTrips) {
     const std::filesystem::path path =
-        kFixtureDirectory / "saves" / "v81-city.json";
+        kFixtureDirectory / "saves" / "v82-city.json";
     const std::string fixture = ReadText(path);
     ASSERT_FALSE(fixture.empty()) << "missing " << path.string();
 
@@ -103,7 +103,9 @@ TEST(Save, CurrentVersionFixtureLoadsAndRoundTrips) {
     EXPECT_TRUE(std::ranges::any_of(state->robots,
                                     [](const sim::Robot& robot) { return robot.savings > 0; }));
     EXPECT_GT(state->economy.loans.size(), 1U);
-    EXPECT_FALSE(state->departed.empty());
+    // No robot of this town was scrapped in its twenty days, so its
+    // `departed` is empty; LifeCycle.TheCityRenewsItself saves a city that
+    // scrapped some and reads them back.
     EXPECT_GT(state->history.size(), 10U);
     EXPECT_FALSE(state->economy.emissions.empty());
     // The fixture carries friendships and memories.
@@ -137,16 +139,12 @@ TEST(Save, CurrentVersionFixtureLoadsAndRoundTrips) {
     // Versions 22 to 79 saved free corner plots; from version 80 (task X,
     // step X7c3) the free land is the land itself, so there are none.
     // And from version 23 the world saves its projects: buildings under
-    // construction. The nightly review (step D2b) ran through this fixture's
-    // twenty days but never saw a shortage last seven nights, so its list
-    // is empty; the round trip above is what proves the save carries the key
-    // at all.
-    EXPECT_TRUE(state->projects.empty());
-    // And from version 24 rooms may be site offices of a building going up
-    // (step D3a): nothing raises one until step D3b, so this fixture has
-    // none, and the hand-written save in `SiteOfficeRoomKindRoundTrips` is
-    // what proves the new kind name reads and writes.
-    EXPECT_TRUE(std::ranges::none_of(state->city.buildings, [](const sim::Building& building) {
+    // construction. From version 82 (task X, X8: a compact town) the nightly
+    // review raised a site in this fixture's twenty days, so it saves one,
+    // with its site office (version 24), and the round trip above proves both
+    // read and write with data in them.
+    EXPECT_FALSE(state->projects.empty());
+    EXPECT_TRUE(std::ranges::any_of(state->city.buildings, [](const sim::Building& building) {
         return std::ranges::any_of(building.rooms, [](const sim::Room& room) {
             return room.kind == sim::RoomKind::SiteOffice;
         });
@@ -158,17 +156,19 @@ TEST(Save, CurrentVersionFixtureLoadsAndRoundTrips) {
     // write.
     // And from version 26 the daily statistics count construction (step D5e2):
     // the sites the review started and ended in a day, and the robots whose
-    // job is a site office. This fixture ran the review through its twenty
-    // days and raised no site, so today's books and every saved day count
-    // none; the round trip above is what proves the save carries the keys
-    // at all.
-    EXPECT_EQ(state->today.projectsStarted, 0);
-    EXPECT_EQ(state->today.projectsFinished, 0);
+    // job is a site office. This fixture's sites were counted as they
+    // started, and its builders on the days they worked: every site that
+    // still stands was started on a counted day.
+    std::int64_t started = state->today.projectsStarted;
+    std::int64_t finished = state->today.projectsFinished;
+    bool builders = false;
     for (const sim::DailyStats& day : state->history) {
-        EXPECT_EQ(day.counted.projectsStarted, 0);
-        EXPECT_EQ(day.counted.projectsFinished, 0);
-        EXPECT_EQ(day.buildersEmployed, 0);
+        started += day.counted.projectsStarted;
+        finished += day.counted.projectsFinished;
+        builders = builders || day.buildersEmployed > 0;
     }
+    EXPECT_GE(started - finished, static_cast<std::int64_t>(state->projects.size()));
+    EXPECT_TRUE(builders);
     // And from version 27 every building names the style it is dressed in
     // (task I, step I1b): its massing and its roof, which change nothing a
     // robot does. The round trip above is what proves the key is written and
@@ -360,15 +360,20 @@ TEST(Save, CurrentVersionFixtureLoadsAndRoundTrips) {
     }
     // And from version 73 a habitat's construction-raised floors carry the
     // demand their plans were cut with (task S6, step S6a): floor to demand
-    // per raised floor, empty for a generated building. This fixture ran its
-    // twenty days without raising a site, so no building carries the list;
-    // the round trip above is what proves the key reads and writes at all,
-    // and `RaisedFloorsRecordTheDemandTheirPlanRead` in
+    // per raised floor, empty for a generated building. From version 82 this
+    // fixture raised a site, so its raised floors carry the list - only a
+    // habitat's, and only floors it has - and the round trip above reads them
+    // back; `RaisedFloorsRecordTheDemandTheirPlanRead` in
     // tests/ConstructionDemandTests.cpp recounts a raise's demands.
-    EXPECT_TRUE(std::ranges::all_of(state->city.buildings,
-                                    [](const sim::Building& building) {
-                                        return building.floorDemand.empty();
-                                    }));
+    bool demand = false;
+    for (const sim::Building& building : state->city.buildings) {
+        for (const auto& raised : building.floorDemand) {
+            demand = true;
+            EXPECT_EQ(building.kind, sim::BuildingKind::Habitat) << building.name;
+            EXPECT_LT(raised.floor, building.floors) << building.name;
+        }
+    }
+    EXPECT_TRUE(demand);
 
     auto world = sim::World::FromState(std::move(*state));
     ASSERT_TRUE(world.has_value()) << world.error();

@@ -15,6 +15,7 @@
 #include <vector>
 
 #include "CityInternal.hpp"
+#include "mechapunk/sim/Land.hpp"
 #include "mechapunk/sim/Metro.hpp"
 #include "mechapunk/sim/TrackLaying.hpp"
 #include "mechapunk/sim/Venues.hpp"
@@ -62,33 +63,6 @@ std::uint32_t NodeDistanceMeters(const CityNode& a, const CityNode& b) {
     return static_cast<std::uint32_t>(std::lround(std::sqrt(dx * dx + dz * dz)));
 }
 
-// The smallest grid of at least kMinGridSize on which the buildings for
-// `residents` take about kBuildingsPerNode of every intersection's corners.
-std::uint32_t GridSizeFor(std::uint32_t residents, const CitySettings& cfg) {
-    constexpr std::uint32_t kMinGridSize = 4;
-    // Sizes at the average centrality of a grid's intersections, about 0.45.
-    const double averageCentrality = 0.45 * Urbanity(residents);
-    const double averageFloors =
-        ((static_cast<std::uint32_t>(cfg.minFloors) + static_cast<std::uint32_t>(cfg.maxFloors)) / 2.0) +
-        ((((static_cast<std::uint32_t>(cfg.minCentralFloors) + static_cast<std::uint32_t>(cfg.maxCentralFloors)) - (static_cast<std::uint32_t>(cfg.minFloors) + static_cast<std::uint32_t>(cfg.maxFloors))) / 2.0) *
-         averageCentrality);
-    const double averageJobs =
-        ((static_cast<std::uint32_t>(cfg.minWorkplaceJobs) + static_cast<std::uint32_t>(cfg.maxWorkplaceJobs)) / 2.0) +
-        ((((static_cast<std::uint32_t>(cfg.minCentralJobs) + static_cast<std::uint32_t>(cfg.maxCentralJobs)) -
-           (static_cast<std::uint32_t>(cfg.minWorkplaceJobs) + static_cast<std::uint32_t>(cfg.maxWorkplaceJobs))) / 2.0) * averageCentrality);
-    // Dormitories sleep about 8 a floor and other habitats about 3.5, over the
-    // shapes their floors take (the plates the view draws): 12 and 5 on a
-    // whole slab.
-    constexpr double kBuildingsPerNode = 3.0;
-    const double habitats = std::ceil(residents / (8.0 * averageFloors)) +
-                            std::ceil(residents * (static_cast<std::uint32_t>(cfg.marketHomesPercent) / 100.0) /
-                                      (3.5 * averageFloors));
-    const double buildings = habitats + std::ceil(residents / averageJobs);
-    const auto size =
-        static_cast<std::uint32_t>(std::ceil(std::sqrt(buildings / kBuildingsPerNode)));
-    return std::max(kMinGridSize, size);
-}
-
 constexpr std::array<std::string_view, 12> kStationNames{
     "Neon Square",  "Foundry Gate", "Old Grid",     "Chrome Market",
     "Circuit Park", "Signal Hill",  "Rust Docks",   "Ion Plaza",
@@ -109,16 +83,15 @@ namespace {
 
 }  // namespace
 
-City GenerateCity(const CityParams& requested, Pcg32& random,
-                  EntityIdAllocator& ids) {
-    CityParams params = requested;
+namespace {
+
+// The city on a grid of `params.gridSize` (task X, step X8c3): throws
+// `OutOfLand` when its buildings find no land or would take more than
+// `city.builtFrontagePercent` of its street frontage; `progress` says how
+// much of its homes and jobs stood by then, 0 to 1.
+City GenerateAt(const CityParams& params, Pcg32& random, EntityIdAllocator& ids,
+                double& progress) {
     const bool seedTown = params.city.seedTown != 0;
-    if (seedTown) {
-        params.gridSize = static_cast<std::uint32_t>(params.city.seedGridSize);
-    }
-    if (params.gridSize == 0) {
-        params.gridSize = GridSizeFor(params.residents, params.city);
-    }
     if (params.gridSize < 2 || params.blockMinMeters == 0 ||
         params.blockMaxMeters < params.blockMinMeters) {
         throw std::invalid_argument(
@@ -205,6 +178,18 @@ City GenerateCity(const CityParams& requested, Pcg32& random,
     // grid's edges are all axis-aligned by construction, which `LandMap`
     // requires.
     LandMap land(city);
+    // The density (task X, decision D2 of X8): the buildings' lots, each
+    // with its margins, take at most this share of the street frontage.
+    const std::uint64_t frontage = FrontageMeters(city);
+    std::uint64_t built = 0;
+    const auto stand = [&](Building building) {
+        built += building.lotWidth + (2 * static_cast<std::uint64_t>(kLotMarginMeters));
+        city.buildings.push_back(std::move(building));
+        if (!seedTown &&
+            built * 100 > static_cast<std::uint64_t>(params.city.builtFrontagePercent) * frontage) {
+            throw OutOfLand{};
+        }
+    };
 
     // One metro depot per line, at its first station's corner, laid before
     // any other building so the yard's land by the station is free (task X,
@@ -283,6 +268,16 @@ City GenerateCity(const CityParams& requested, Pcg32& random,
     const std::uint64_t marketGoal =
         (static_cast<std::uint64_t>(params.residents) * static_cast<std::uint32_t>(params.city.marketHomesPercent)) / 100;
     std::uint32_t storeRotation = 0;
+    std::uint32_t jobs = 0;
+    // How much of the city stands: its dorm beds, market beds and jobs, each
+    // up to its goal, over the three goals.
+    const auto measure = [&] {
+        const double goals = (2.0 * params.residents) + static_cast<double>(marketGoal);
+        progress = goals > 0.0 ? (static_cast<double>(std::min<std::uint64_t>(dormBeds, params.residents)) +
+                                  static_cast<double>(std::min(marketBeds, marketGoal)) +
+                                  std::min(jobs, params.residents)) / goals
+                               : 0.0;
+    };
     while (!seedTown && (dormBeds < params.residents || marketBeds < marketGoal)) {
         const bool dormitory =
             dormBeds < params.residents &&
@@ -296,7 +291,8 @@ City GenerateCity(const CityParams& requested, Pcg32& random,
                     room.capacity;
             }
         }
-        city.buildings.push_back(std::move(habitat));
+        measure();
+        stand(std::move(habitat));
     }
 
     // One police station per 3000 robots, taking over a ground-floor store of
@@ -318,7 +314,6 @@ City GenerateCity(const CityParams& requested, Pcg32& random,
     }
 
     std::array<std::uint32_t, kWorkplaceTypes.size()> typeCounts{};
-    std::uint32_t jobs = 0;
     while (!seedTown && jobs < params.residents) {
         Building workplace =
             MakeWorkplace(params, random, city, land, ids, typeCounts);
@@ -331,7 +326,8 @@ City GenerateCity(const CityParams& requested, Pcg32& random,
                                               1, room.capacity / staff->guestsPerWorker)
                         : room.capacity;
         }
-        city.buildings.push_back(std::move(workplace));
+        measure();
+        stand(std::move(workplace));
     }
 
     // The cinemas and theaters (task S8c): venue buildings on lots of their
@@ -341,9 +337,7 @@ City GenerateCity(const CityParams& requested, Pcg32& random,
         const std::uint32_t pairs = std::max<std::uint32_t>(1, params.residents / 2500);
         for (const RoomKind kind : {RoomKind::Cinema, RoomKind::Theater}) {
             for (std::uint32_t number = 1; number <= pairs; ++number) {
-                city.buildings.push_back(
-                    MakeVenueBuilding(params, random, city, land, ids, kind,
-                                      number));
+                stand(MakeVenueBuilding(params, random, city, land, ids, kind, number));
             }
         }
     }
@@ -356,6 +350,47 @@ City GenerateCity(const CityParams& requested, Pcg32& random,
         LayDepotTrack(city, line);
     }
     return city;
+}
+
+}  // namespace
+
+City GenerateCity(const CityParams& requested, Pcg32& random, EntityIdAllocator& ids) {
+    CityParams params = requested;
+    double progress = 0.0;
+    // A seed town and a grid asked for are laid as asked.
+    if (params.city.seedTown != 0 || params.gridSize != 0) {
+        if (params.city.seedTown != 0) {
+            params.gridSize = static_cast<std::uint32_t>(params.city.seedGridSize);
+        }
+        try {
+            return GenerateAt(params, random, ids, progress);
+        } catch (const OutOfLand&) {
+            throw std::runtime_error(std::format("{} residents do not fit a {}x{} grid", params.residents,
+                                                 params.gridSize, params.gridSize));
+        }
+    }
+    // Otherwise the city grows until its buildings fit (task X, decision D3
+    // of X8): from a 4 x 4 grid, again from the same seed on a bigger grid
+    // whenever the land runs out. Frontage grows with the square of the size,
+    // so the next size is the size times sqrt(1 / progress), at least one more
+    // and at most double.
+    constexpr std::uint32_t kFirstGridSize = 4;
+    constexpr std::uint32_t kLargestGridSize = 256;
+    for (std::uint32_t size = kFirstGridSize; size <= kLargestGridSize;) {
+        Pcg32 tryRandom = random;
+        EntityIdAllocator tryIds = ids;
+        params.gridSize = size;
+        try {
+            City city = GenerateAt(params, tryRandom, tryIds, progress);
+            random = tryRandom;
+            ids = tryIds;
+            return city;
+        } catch (const OutOfLand&) {
+            const double grown = std::ceil(size * std::sqrt(1.0 / std::max(progress, 0.05)));
+            size = static_cast<std::uint32_t>(std::clamp(grown, size + 1.0, 2.0 * size));
+        }
+    }
+    throw std::runtime_error(std::format("{} residents do not fit any grid", params.residents));
 }
 
 }  // namespace mechapunk::sim

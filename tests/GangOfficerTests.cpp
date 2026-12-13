@@ -1,5 +1,7 @@
 #include <gtest/gtest.h>
 
+#include <string>
+
 #include <cstdint>
 #include <cstddef>
 #include <initializer_list>
@@ -472,34 +474,36 @@ Drift MeasureDrift(Stage&& stage) {
 // drift on their own while a robot sits idle, so the same crowd is run twice
 // - once ganged, once not - and the difference is what the fights cost.
 TEST(Gangs, RivalFightsCutWearAndCondition) {
-    // A seed with eight fights over the night: one is enough to prove the
-    // cost, more make the figure stand out.
-    const std::uint32_t seed = 6;
-    Stage rival = MakeStage(seed, 400, 120, false, /*maxWear=*/300);
-    Stage control = MakeStage(seed, 400, 120, false, /*maxWear=*/300);
-    ASSERT_TRUE(rival.room.IsValid());
-    ASSERT_EQ(rival.crowd.size(), 120U);
-    ASSERT_GE(rival.state.gangs.size(), 2U);
-    const sim::EntityId first = rival.state.gangs[0].id;
-    const sim::EntityId second = rival.state.gangs[1].id;
-    SetStance(rival.state, first, second, sim::Stance::Rival);
-    SetStance(rival.state, second, first, sim::Stance::Rival);
-    for (std::size_t seat = 0; seat < rival.crowd.size(); ++seat) {
-        rival.state.robots[rival.crowd[seat]].gang =
-            seat % 2 == 0 ? first : second;
+    // Over seeds 1 to 10 (never one picked for its fights): every seed's
+    // fights cost exactly their price, and the seeds fight at least once.
+    std::int64_t fights = 0;
+    for (std::uint32_t seed = 1; seed <= 10; ++seed) {
+        SCOPED_TRACE("seed " + std::to_string(seed));
+        Stage rival = MakeStage(seed, 400, 120, false, /*maxWear=*/300);
+        Stage control = MakeStage(seed, 400, 120, false, /*maxWear=*/300);
+        ASSERT_TRUE(rival.room.IsValid());
+        ASSERT_EQ(rival.crowd.size(), 120U);
+        ASSERT_GE(rival.state.gangs.size(), 2U);
+        const sim::EntityId first = rival.state.gangs[0].id;
+        const sim::EntityId second = rival.state.gangs[1].id;
+        SetStance(rival.state, first, second, sim::Stance::Rival);
+        SetStance(rival.state, second, first, sim::Stance::Rival);
+        for (std::size_t seat = 0; seat < rival.crowd.size(); ++seat) {
+            rival.state.robots[rival.crowd[seat]].gang = seat % 2 == 0 ? first : second;
+        }
+        // The control crowd is the same robots in the same room with nobody
+        // in a gang: no crime can touch them.
+        const Drift idle = MeasureDrift(std::move(control));
+        const Drift fighting = MeasureDrift(std::move(rival));
+        // Nothing else moves these two figures inside a day: wear only grows
+        // at midnight, and the room cannot raise condition, so the control
+        // run says exactly what the idle decay costs and the difference is
+        // the fights - 20 wear and 100 condition each side.
+        EXPECT_EQ(fighting.conditionLoss - idle.conditionLoss, 200 * fighting.fights);
+        EXPECT_EQ(fighting.wearGain - idle.wearGain, 40 * fighting.fights);
+        fights += fighting.fights;
     }
-    // The control crowd is the same robots in the same room with nobody
-    // in a gang: no crime can touch them.
-
-    const Drift idle = MeasureDrift(std::move(control));
-    const Drift fighting = MeasureDrift(std::move(rival));
-    EXPECT_GT(fighting.fights, 0);
-    // Nothing else moves these two figures inside a day: wear only grows at
-    // midnight, and the room cannot raise condition, so the control run
-    // says exactly what the idle decay costs and the difference is the
-    // fights - 20 wear and 100 condition each side.
-    EXPECT_EQ(fighting.conditionLoss - idle.conditionLoss, 200 * fighting.fights);
-    EXPECT_EQ(fighting.wearGain - idle.wearGain, 40 * fighting.fights);
+    EXPECT_GT(fights, 0);
 }
 
 // B4 asked for two ways an officer takes a robber, and the code had one: the

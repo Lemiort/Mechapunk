@@ -64,21 +64,6 @@ LabStyle RulesStyleOf(sim::BuildingKind kind, sim::BuildingStyle style) noexcept
     return LabStyle::Slab;
 }
 
-// The eight venue styles of the lab (task S8b).
-bool IsVenueStyle(LabStyle style) noexcept {
-    switch (style) {
-        case LabStyle::Mall:
-        case LabStyle::MiniMarket:
-        case LabStyle::Cinema:
-        case LabStyle::Theater:
-        case LabStyle::PoliceStation:
-        case LabStyle::Hospital:
-        case LabStyle::Warehouse:
-        case LabStyle::Factory: return true;
-        default: return false;
-    }
-}
-
 // A hash of the building's id, written out rather than taken from
 // `std::hash` - the number must be the same on every machine - in the
 // manner of StyleHash in CityStyle.cpp.
@@ -123,32 +108,41 @@ KitParams PlanParamsOf(const sim::Building& building) {
     return Clamped(params);
 }
 
-Lot LotFor(sim::BuildingKind kind, sim::BuildingStyle style,
-           std::uint32_t /*floors*/, sim::EntityId id,
-           double centrality) noexcept {
-    const StyleRules& rules = RulesOf(RulesStyleOf(kind, style));
+LotRange LotRangeOf(const sim::Building& building) {
+    const StyleRules& drawn = RulesOf(PlanStyleOf(building));
+    int minWidth = drawn.minWidth;
+    int maxWidth = drawn.maxWidth;
+    int minDepth = drawn.minDepth;
+    int maxDepth = drawn.maxDepth;
+    if (building.kind == sim::BuildingKind::Habitat) {
+        const StyleRules& planned = RulesOf(HabitatInteriorStyle(building));
+        minWidth = std::max(minWidth, planned.minWidth);
+        maxWidth = std::min(maxWidth, planned.maxWidth);
+        minDepth = std::max(minDepth, planned.minDepth);
+        maxDepth = std::min(maxDepth, planned.maxDepth);
+    }
+    return {.minWidth = static_cast<std::uint32_t>(minWidth),
+            .maxWidth = static_cast<std::uint32_t>(std::max(minWidth, maxWidth)),
+            .minDepth = static_cast<std::uint32_t>(minDepth),
+            .maxDepth = static_cast<std::uint32_t>(std::max(minDepth, maxDepth))};
+}
+
+Lot LotFor(const sim::Building& building, double centrality) {
+    const LotRange range = LotRangeOf(building);
     const double share =
-        (static_cast<double>(LotHash(id)) /
+        (static_cast<double>(LotHash(building.id)) /
              static_cast<double>(std::numeric_limits<std::uint64_t>::max())) *
             0.5 +
         centrality * 0.5;
-    // One axis of the lot: the style's least, plus the share of the room
-    // left up to the corner's most. A style whose least is already past
-    // the corner (the game's styles never are) keeps its least.
-    // The venue styles (task S8b) also keep to their own most: a mini-market
-    // never grows past its 18 x 14 m, a police station is one fixed lot. The
-    // home and office styles keep the corner's most as ever.
-    const bool venue = IsVenueStyle(RulesStyleOf(kind, style));
-    const auto side = [share, venue](int least, int ownMost) {
-        const int corner = static_cast<int>(kLotCornerMeters);
-        const int most = std::max(least, venue ? std::min(ownMost, corner) : corner);
-        const int pick = static_cast<int>(
-            std::lround(static_cast<double>(least) +
-                        share * static_cast<double>(most - least)));
+    // One axis of the lot: the least, plus the share of the room up to the
+    // most (task X, decision D4 of X8: no corner cap; a mini-market never
+    // grows past its 18 x 14 m, a point tower may stand on its full plot).
+    const auto side = [share](std::uint32_t least, std::uint32_t most) {
+        const auto pick = static_cast<std::uint32_t>(
+            std::lround(static_cast<double>(least) + share * static_cast<double>(most - least)));
         return std::clamp(pick, least, most);
     };
-    return {.width = static_cast<std::uint32_t>(side(rules.minWidth, rules.maxWidth)),
-            .depth = static_cast<std::uint32_t>(side(rules.minDepth, rules.maxDepth))};
+    return {.width = side(range.minWidth, range.maxWidth), .depth = side(range.minDepth, range.maxDepth)};
 }
 
 }  // namespace mechapunk

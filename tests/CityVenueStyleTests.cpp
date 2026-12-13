@@ -55,18 +55,10 @@ TEST(CityVenues, EveryVenueStyleStandsOnTheLabsLot) {
                 mechapunk::RulesOf(mechapunk::PlanStyleOf(building));
             EXPECT_GE(building.lotWidth, static_cast<std::uint32_t>(rules.minWidth)) << where;
             EXPECT_GE(building.lotDepth, static_cast<std::uint32_t>(rules.minDepth)) << where;
-            EXPECT_LE(building.lotWidth, std::max<std::uint32_t>(mechapunk::kLotCornerMeters,
-                                                                 rules.minWidth))
+            EXPECT_LE(building.lotWidth, static_cast<std::uint32_t>(std::max(rules.minWidth, rules.maxWidth)))
                 << where;
-            EXPECT_LE(building.lotDepth, std::max<std::uint32_t>(mechapunk::kLotCornerMeters,
-                                                                 rules.minDepth))
+            EXPECT_LE(building.lotDepth, static_cast<std::uint32_t>(std::max(rules.minDepth, rules.maxDepth)))
                 << where;
-            if (rules.minWidth > static_cast<int>(mechapunk::kLotCornerMeters)) {
-                EXPECT_EQ(building.lotWidth, static_cast<std::uint32_t>(rules.minWidth)) << where;
-            }
-            if (rules.minDepth > static_cast<int>(mechapunk::kLotCornerMeters)) {
-                EXPECT_EQ(building.lotDepth, static_cast<std::uint32_t>(rules.minDepth)) << where;
-            }
             EXPECT_GE(building.floors, static_cast<std::uint32_t>(rules.minFloors)) << where;
             EXPECT_LE(building.floors, static_cast<std::uint32_t>(rules.maxFloors)) << where;
             for (const sim::Room& room : building.rooms) {

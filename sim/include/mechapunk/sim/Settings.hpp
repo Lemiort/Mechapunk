@@ -331,6 +331,11 @@ struct CitySettings {
     // A new city has a dorm bed for every robot, and homes on the market for
     // this share of them, in percent.
     std::int64_t marketHomesPercent{60};
+    // How dense a generated city is (task X, step X8c2): the most of its
+    // street frontage (`FrontageMeters`) its buildings' lots may take, a lot
+    // taking its width and a metre's margin each side. Generation grows the
+    // street grid until its buildings fit within this share.
+    std::int64_t builtFrontagePercent{60};
 
     std::int64_t minStores{2};
 

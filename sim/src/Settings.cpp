@@ -105,6 +105,7 @@ const std::array kEntries{
     MECHAPUNK_SETTING(city, maxBaseRent, 0, 4000),
     MECHAPUNK_SETTING(city, dormRent, 0, 1000),
     MECHAPUNK_SETTING(city, marketHomesPercent, 0, 600),
+    MECHAPUNK_SETTING(city, builtFrontagePercent, 5, 95),
     MECHAPUNK_SETTING(city, minStores, 0, 1000),
     MECHAPUNK_SETTING(city, maxStores, 0, 1000),
     MECHAPUNK_SETTING(city, minWorkplaceJobs, 0, 1500),

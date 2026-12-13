@@ -113,6 +113,13 @@ private:
 // the city and never saved.
 [[nodiscard]] LandMap LandOf(const City& city);
 
+// The street frontage of a city in metres (task X, step X8c1): both sides of
+// every edge, less the 11 m the crossing covers at each end -
+// `2 * max(0, lengthMeters - 2 * kStreetHalfMeters)` summed over the edges.
+// Generation's density is the share of it the buildings' lots take
+// (`CitySettings::builtFrontagePercent`).
+[[nodiscard]] std::uint64_t FrontageMeters(const City& city);
+
 // The first frontage near `near` on which a lot of `width` by `depth`
 // metres fits the free land, or nothing. Edges touching `near` in
 // `City::edges` order, skipping those `street` rejects when it is set, side

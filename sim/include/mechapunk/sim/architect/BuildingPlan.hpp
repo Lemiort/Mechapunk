@@ -15,10 +15,6 @@
 
 namespace mechapunk {
 
-// The most a corner of a street intersection has room for, in meters
-// (task S4): a building's lot never goes past it on either axis.
-inline constexpr std::uint32_t kLotCornerMeters = 32;
-
 // The lab style a building is drawn in: a habitat of dorm rooms is a dorm,
 // other homes keep their style; offices are office towers, but for sheds
 // and skyscrapers.
@@ -37,16 +33,28 @@ struct Lot {
     bool operator==(const Lot&) const = default;
 };
 
-// The lot a building of `kind` and `style` stands on: the style's rules'
-// least width and depth plus a share of the room up to `kLotCornerMeters`,
-// the share half the building's id's hash (mapped 0 to 1) and half
-// `centrality` (0 to 1), rounded to whole meters. Never under the style's
-// least and never over the corner's 32 m. `floors` plays no part: a lot is
-// read once, where the building is made, and a site's lot must not move
-// while its floors rise. The hash is written out, never `std::hash`, so
-// one seed gives one city on every machine (rule 1).
-[[nodiscard]] Lot LotFor(sim::BuildingKind kind, sim::BuildingStyle style,
-                         std::uint32_t floors, sim::EntityId id,
-                         double centrality) noexcept;
+// The least and the most lot a building may stand on, in whole meters: its
+// drawn style's rules (`PlanStyleOf`) and, for a habitat, its interior's
+// too (`HabitatInteriorStyle`: a dormitory plans as the lab's dorm, a
+// skyscraper's homes as a point tower), so the plan always stands inside
+// the shell drawn round it. Where the two disagree the overlap is taken,
+// and an overlap that is empty keeps the larger least.
+struct LotRange {
+    std::uint32_t minWidth{};
+    std::uint32_t maxWidth{};
+    std::uint32_t minDepth{};
+    std::uint32_t maxDepth{};
+};
+[[nodiscard]] LotRange LotRangeOf(const sim::Building& building);
+
+// The lot `building` stands on, read off its id, kind, style and name (a
+// dormitory's name makes it one): `LotRangeOf`'s least width and depth plus
+// a share of the room up to its most (task X, decision D4 of X8), the share
+// half the building's id's hash (mapped 0 to 1) and half `centrality` (0 to
+// 1), rounded to whole meters. Its floors and lot play no part: a lot is read
+// once, where the building is made, and a site's lot must not move while its
+// floors rise. The hash is written out, never `std::hash`, so one seed gives
+// one city on every machine (rule 1).
+[[nodiscard]] Lot LotFor(const sim::Building& building, double centrality);
 
 }  // namespace mechapunk

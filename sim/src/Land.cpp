@@ -373,4 +373,13 @@ std::optional<Frontage> FindFrontage(
     return std::nullopt;
 }
 
+std::uint64_t FrontageMeters(const City& city) {
+    std::uint64_t meters = 0;
+    for (const CityEdge& edge : city.edges) {
+        const std::int64_t street = static_cast<std::int64_t>(edge.lengthMeters) - (2 * static_cast<std::int64_t>(kStreetHalfMeters));
+        meters += 2 * static_cast<std::uint64_t>(std::max<std::int64_t>(0, street));
+    }
+    return meters;
+}
+
 }  // namespace mechapunk::sim

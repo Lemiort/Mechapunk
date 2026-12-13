@@ -113,7 +113,8 @@ void World::ReviewConstruction() {
         // The lot the style's rules and a half-central corner give, as
         // generation gives its buildings (task S4a). The lot is read once and
         // does not move while the site rises.
-        const Lot siteLot = LotFor(kind, style, floors + 1, id, 0.5);
+        const Lot siteLot =
+            LotFor(Building{.id = id, .name = std::string(prefix), .kind = kind, .style = style}, 0.5);
         const std::uint32_t width = siteLot.width;
         const std::uint32_t depth = siteLot.depth;
         // The land of the city, every building's set frontage taken, built

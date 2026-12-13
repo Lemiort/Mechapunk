@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <cstdint>
 #include <set>
+#include <string>
 #include <tuple>
 #include <utility>
 #include <vector>
@@ -16,6 +17,7 @@
 #include "mechapunk/sim/Land.hpp"
 #include "mechapunk/sim/Random.hpp"
 #include "mechapunk/sim/architect/BuildingPlan.hpp"
+#include "mechapunk/sim/architect/PlanRooms.hpp"
 
 namespace mechapunk {
 namespace {
@@ -182,31 +184,75 @@ LabStyle RulesStyleOf(sim::BuildingKind kind, sim::BuildingStyle style) {
     return LabStyle::Slab;
 }
 
-// Every style StyleOf gives a kind, at every floor count it gives it (dorm
-// habitats are not covered here: `StyleOf` never gives the dorm style, and
-// `RulesStyleOf` above maps it), is stood on a lot within the style's rules
-// and the corner's 32 m, and the same building gives the same lot twice
-// (rule 1).
-TEST(BuildingPlan, LotFitsTheStylesRulesAndTheCorner) {
+// Every style StyleOf gives a kind, at every floor count it gives it, and a
+// dormitory of each, is stood on a lot within its drawn style's rules and,
+// for a habitat, its interior's (`HabitatInteriorStyle`: the plan must stand
+// inside the shell), and the same building gives the same lot twice (rule 1).
+TEST(BuildingPlan, LotFitsTheStylesRules) {
+    const auto within = [](const Lot& lot, const StyleRules& rules, const std::string& where) {
+        EXPECT_GE(lot.width, static_cast<std::uint32_t>(rules.minWidth)) << where;
+        EXPECT_LE(lot.width, static_cast<std::uint32_t>(std::max(rules.minWidth, rules.maxWidth))) << where;
+        EXPECT_GE(lot.depth, static_cast<std::uint32_t>(rules.minDepth)) << where;
+        EXPECT_LE(lot.depth, static_cast<std::uint32_t>(std::max(rules.minDepth, rules.maxDepth))) << where;
+    };
+    for (const sim::BuildingKind kind : {sim::BuildingKind::Habitat, sim::BuildingKind::Workplace}) {
+        for (const std::uint32_t floors : {1U, 2U, 3U, 4U, 6U, 8U, 12U, 16U, 24U, 40U}) {
+            for (std::uint64_t id = 1; id < 400; ++id) {
+                const sim::BuildingStyle style = sim::StyleOf(kind, sim::EntityId{id}, floors);
+                for (const char* name : {"Hab Block 1", "Dormitory 1"}) {
+                    const sim::Building building{.id = sim::EntityId{id}, .name = name, .kind = kind,
+                                                 .floors = floors, .style = style};
+                    for (const double centrality : {0.0, 0.5, 1.0}) {
+                        const Lot lot = LotFor(building, centrality);
+                        const std::string where = std::string(name) + " id " + std::to_string(id);
+                        EXPECT_EQ(lot, LotFor(building, centrality)) << where;
+                        within(lot, RulesOf(PlanStyleOf(building)), where);
+                        if (kind == sim::BuildingKind::Habitat) {
+                            within(lot, RulesOf(HabitatInteriorStyle(building)), where);
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+// The old test, kept for the workplaces' and plain habitats' drawn style.
+TEST(BuildingPlan, LotFitsTheDrawnStylesRules) {
     for (const sim::BuildingKind kind : {sim::BuildingKind::Habitat, sim::BuildingKind::Workplace}) {
         for (const std::uint32_t floors : {1U, 2U, 3U, 4U, 6U, 8U, 12U, 16U, 24U, 40U}) {
             for (std::uint64_t id = 1; id < 400; ++id) {
                 const sim::BuildingStyle style = sim::StyleOf(kind, sim::EntityId{id}, floors);
                 const StyleRules& rules = RulesOf(RulesStyleOf(kind, style));
+                const sim::Building building{.id = sim::EntityId{id}, .kind = kind, .style = style};
                 for (const double centrality : {0.0, 0.25, 0.5, 0.75, 1.0}) {
-                    const Lot lot = LotFor(kind, style, floors, sim::EntityId{id}, centrality);
-                    const Lot again = LotFor(kind, style, floors, sim::EntityId{id}, centrality);
+                    const Lot lot = LotFor(building, centrality);
+                    const Lot again = LotFor(building, centrality);
                     EXPECT_EQ(lot, again) << "id " << id << " " << rules.name;
                     EXPECT_GE(lot.width, static_cast<std::uint32_t>(rules.minWidth))
                         << "id " << id << " " << rules.name;
-                    EXPECT_LE(lot.width, kLotCornerMeters) << "id " << id << " " << rules.name;
+                    EXPECT_LE(lot.width, static_cast<std::uint32_t>(std::max(rules.minWidth, rules.maxWidth))) << "id " << id << " " << rules.name;
                     EXPECT_GE(lot.depth, static_cast<std::uint32_t>(rules.minDepth))
                         << "id " << id << " " << rules.name;
-                    EXPECT_LE(lot.depth, kLotCornerMeters) << "id " << id << " " << rules.name;
+                    EXPECT_LE(lot.depth, static_cast<std::uint32_t>(std::max(rules.minDepth, rules.maxDepth))) << "id " << id << " " << rules.name;
                 }
             }
         }
     }
+}
+
+// No corner cap (task X, D4 of X8): an apartment slab may stand on a lot
+// wider than the old corner's 32 m.
+TEST(BuildingPlan, ASlabsLotMayPassTheOldCorner) {
+    std::uint32_t widest = 0;
+    for (std::uint64_t id = 1; id <= 200; ++id) {
+        for (const double centrality : {0.0, 1.0}) {
+            const sim::Building slab{.id = sim::EntityId{id}, .kind = sim::BuildingKind::Habitat,
+                                     .style = sim::BuildingStyle::Slab};
+            widest = std::max(widest, LotFor(slab, centrality).width);
+        }
+    }
+    EXPECT_GT(widest, 32U);
 }
 
 // A generated city's buildings never overlap: each stands on its own

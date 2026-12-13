@@ -57,9 +57,9 @@ std::uint32_t Lerp(std::uint32_t edge, std::uint32_t central, double centrality)
 std::uint32_t PlacesAt(const sim::Building& building, std::uint32_t floors,
                        double centrality) {
     const sim::BuildingStyle at = sim::StyleOf(building.kind, building.id, floors);
-    const mechapunk::Lot lot =
-        mechapunk::LotFor(building.kind, at, floors, building.id, centrality);
     sim::Building probe = building;
+    probe.style = at;
+    const mechapunk::Lot lot = mechapunk::LotFor(probe, centrality);
     probe.floors = floors;
     probe.style = at;
     probe.lotWidth = lot.width;
@@ -244,9 +244,7 @@ TEST(CityWorkplaces, AWorkplacesHeightIsTheLeastThatCovers) {
         std::optional<double> picked;
         for (std::uint32_t node = 0; node < city.nodes.size() && !picked; ++node) {
             const double at = sim::CentralityOf(city, sim::NodeId{node}) * Urbanity(kResidents);
-            const mechapunk::Lot lot =
-                mechapunk::LotFor(building.kind, building.style, building.floors,
-                                  building.id, at);
+            const mechapunk::Lot lot = mechapunk::LotFor(building, at);
             if (building.lotWidth == lot.width && building.lotDepth == lot.depth) {
                 picked = at;
             }

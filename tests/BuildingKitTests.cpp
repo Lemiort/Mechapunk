@@ -74,22 +74,6 @@ TEST(BuildingKit, LotsStayInsideTheStyleRules) {
     }
 }
 
-TEST(BuildingKit, MassesStayOnTheLot) {
-    for (int index = 0; index < mechapunk::kLabStyles; ++index) {
-        const KitParams params = mechapunk::Clamped(mechapunk::DefaultsOf(static_cast<LabStyle>(index)));
-        const auto masses = mechapunk::MassingOf(params);
-        ASSERT_FALSE(masses.empty()) << mechapunk::RulesOf(params.style).name;
-        for (const auto& mass : masses) {
-            EXPECT_GE(mass.x0, 0);
-            EXPECT_LE(mass.x1, params.lotWidth);
-            EXPECT_GE(mass.z0, 0);
-            EXPECT_LE(mass.z1, params.lotDepth);
-            // A mall's roof deck stands one floor up, a megatower's shafts three.
-            EXPECT_LE(mass.endFloor, params.floors + 3);
-        }
-    }
-}
-
 TEST(BuildingKit, ASkyscraperIsATowerOnAPodium) {
     KitParams params = mechapunk::DefaultsOf(LabStyle::Skyscraper);
     params = mechapunk::Clamped(params);

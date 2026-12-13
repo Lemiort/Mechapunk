@@ -11,6 +11,7 @@
 #include "mechapunk/sim/Body.hpp"
 #include "mechapunk/sim/Construction.hpp"
 #include "mechapunk/sim/GameTime.hpp"
+#include "mechapunk/sim/Save.hpp"
 #include "mechapunk/sim/Social.hpp"
 #include "mechapunk/sim/Venues.hpp"
 #include "mechapunk/sim/World.hpp"
@@ -372,6 +373,19 @@ TEST(LifeCycle, TheCityRenewsItself) {
     }
     for (const sim::DepartedRobot& departed : world.State().departed) {
         EXPECT_TRUE(remembered.contains(departed.id.value)) << departed.name;
+    }
+    // The departed survive a save (the version 82 fixture's town scrapped
+    // nobody in its twenty days, so the round trip with names in it is here).
+    ASSERT_FALSE(world.State().departed.empty());
+    const auto json = sim::SerializeWorld(world.State());
+    ASSERT_TRUE(json.has_value()) << json.error();
+    const auto loaded = sim::DeserializeWorld(*json);
+    ASSERT_TRUE(loaded.has_value()) << loaded.error();
+    ASSERT_EQ(loaded->departed.size(), world.State().departed.size());
+    for (std::size_t index = 0; index < loaded->departed.size(); ++index) {
+        EXPECT_EQ(loaded->departed[index].id, world.State().departed[index].id);
+        EXPECT_EQ(loaded->departed[index].name, world.State().departed[index].name);
+        EXPECT_EQ(loaded->departed[index].scrappedAt, world.State().departed[index].scrappedAt);
     }
 }
 

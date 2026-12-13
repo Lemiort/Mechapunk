@@ -161,10 +161,20 @@ TEST(World, RobotsKeepABudgetForRent) {
         if (sim::StartOfDay(robot->departedAt) != sim::StartOfDay(event.tick)) {
             return;
         }
-        // Tonight's bill: rent for a tenant, upkeep for an owner.
+        // Tonight's bill: upkeep for an owner; for a tenant the rent the
+        // market asks now (a market class's rent moves with
+        // `economy.rentPercent`), split between the flatmates.
         const sim::Room& home = *world.Rooms().Find(robot->apartment)->room;
+        const auto kind = static_cast<std::size_t>(home.apartmentClass);
+        const std::int64_t rent =
+            home.apartmentClass == sim::ApartmentClass::Dorm || kind < 2
+                ? home.rent
+                : std::max<std::int64_t>(1, home.rent * world.State().economy.rentPercent.at(kind - 2) / 100);
+        const auto sharers = static_cast<std::int64_t>(std::ranges::count_if(
+            world.State().robots, [&](const sim::Robot& other) { return other.apartment == robot->apartment; }));
         const std::int64_t bill =
-            home.owner == robot->id ? home.rent * static_cast<std::int64_t>(sim::SimSettings{}.economy.upkeepPercent) / 100 : home.rent;
+            home.owner == robot->id ? home.rent * static_cast<std::int64_t>(sim::SimSettings{}.economy.upkeepPercent) / 100
+                                    : (rent + sharers - 1) / std::max<std::int64_t>(1, sharers);
         // Repairs a worn robot needs may come out of its savings.
         EXPECT_GE(robot->credits + robot->savings, bill + robot->rentOwed) << robot->name;
     });
