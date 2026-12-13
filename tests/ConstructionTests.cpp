@@ -429,6 +429,11 @@ TEST(Construction, KeepsTheCityValidAndSavable) {
     for (const sim::Project& project : state.projects) {
         const sim::Building* building = ProjectBuilding(state, project);
         ASSERT_TRUE(building != nullptr) << project.building.value;
+        if (project.kind != sim::ProjectKind::Build) {
+            // A redevelopment's demolition (S7c) stands over a finished
+            // building: no site, no office.
+            continue;
+        }
         EXPECT_GE(building->floors, project.floorsDone);
         EXPECT_GT(project.daysLeft, 0U) << "a finished site is dropped";
         int offices = 0;

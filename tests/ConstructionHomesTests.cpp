@@ -42,11 +42,11 @@ constexpr std::int64_t kMarketVacancyPercent = 25;
     return homes;
 }
 
-// The robots living in the market's homes on a saved day: `residentsByClass`
-// starts at the dorm beds, so the market is the entries after it.
+// The robots who want a market home on a saved day: those living in one and
+// those in dorm beds (`residentsByClass[0]`), who all want out.
 [[nodiscard]] std::int64_t MarketResidents(const sim::DailyStats& stats) {
     std::int64_t lived = 0;
-    for (std::size_t index = 1; index != stats.residentsByClass.size(); ++index) {
+    for (std::size_t index = 0; index != stats.residentsByClass.size(); ++index) {
         lived += stats.residentsByClass.at(index);
     }
     return lived;
@@ -127,9 +127,9 @@ constexpr std::int64_t kMarketVacancyPercent = 25;
 }  // namespace
 
 TEST(Construction, HomesShortRaisesAHabitat) {
-    // A young city fills its market: robots move up out of the dorm beds, and
-    // by the 27th night fewer than a quarter of the market's homes stand empty
-    // seven nights running, so the review raises a habitat.
+    // A young city's dorm lodgers all want a market home: with them counted,
+    // fewer than a quarter of the market's homes stand free for them seven
+    // nights running, so the review raises a habitat.
     sim::World world = sim::World::Generate({.seed = 5, .robots = 1000});
     const sim::Project* site = RunUntilSiteOf(world, 40, sim::BuildingKind::Habitat);
     ASSERT_TRUE(site != nullptr) << "no habitat site in 40 days";

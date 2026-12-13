@@ -143,8 +143,11 @@ constexpr std::int64_t kUnemploymentPercent = 5;
 TEST(Construction, JobsShortRaisesAWorkplace) {
     // A city whose workspaces are gone: 76 per cent of its robots are out of
     // work, far over the 5 per cent the rule asks for, so it raises a workplace
-    // owned by an industry corporation - and no habitat, its homes are roomy.
-    auto made = sim::World::FromState(JobsTakenState(5, 1000));
+    // owned by an industry corporation - and no habitat: the scene asks no
+    // homes to stand empty, so its dorm lodgers make homes short never.
+    sim::WorldState jobsTaken = JobsTakenState(5, 1000);
+    jobsTaken.settings.construction.marketVacancyPercent = 0;
+    auto made = sim::World::FromState(std::move(jobsTaken));
     ASSERT_TRUE(made.has_value()) << made.error();
     const sim::Project* site = RunUntilSiteOf(*made, 20, sim::BuildingKind::Workplace);
     ASSERT_TRUE(site != nullptr) << "no workplace site in 20 days";

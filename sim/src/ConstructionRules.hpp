@@ -36,11 +36,30 @@ inline constexpr std::string_view kDormitoryPrefix = "Dormitory";
 
 [[nodiscard]] bool IsDormitorySite(const Building& building) noexcept;
 
+// A dorm bed, or any room of a dormitory: organizations build and own them,
+// robots only rent them, and a robot living in one wants an apartment.
+[[nodiscard]] bool IsDorm(const RoomRef& apartment) noexcept;
+
 // Whether the city is short of dorm beds: for `construction.streakNights`
 // nights running, the beds of finished dormitories were filled up to within
 // `construction.freeBedsPercent` of all of them. The robots that slept in
 // dorms on a past night are `DailyStats::residentsByClass[0]`; the beds are
 // counted as they are now, as the homes rule does with the market's homes.
 [[nodiscard]] bool DormBedsShort(const WorldState& state, const RoomIndex& rooms);
+
+// Whether the city is short of market homes: for `construction.streakNights`
+// nights running, fewer than `construction.marketVacancyPercent` of them stood
+// free for the robots who want one - those living in one and every dorm
+// lodger, for robots hate dorms. The market is the four classes from
+// `ApartmentClass::Studio` up, as `SetPrices` (Units.cpp) counts it; a town
+// of dorms alone is short of all of it. A home two robots share reads as one
+// vacancy fewer than it is, and the share is set with room for that. The
+// homes are counted as they are now: a past day's are not saved.
+[[nodiscard]] bool HomesShort(const WorldState& state, const RoomIndex& rooms);
+
+// Whether the city is short of jobs: for `construction.streakNights` nights
+// running, more than `construction.unemploymentPercent` of its robots had no
+// workplace (`DailyStats::unemployed`, as `ReviewUnits` counts them).
+[[nodiscard]] bool JobsShort(const WorldState& state);
 
 }  // namespace mechapunk::sim::construction

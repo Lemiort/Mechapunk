@@ -280,6 +280,70 @@ TEST(StagedCity, ZoningKeepsHomesAndWorkApart) {
     });
 }
 
+// Robots hate dorms (CareersHomes.cpp): a lodger who can pay for an apartment
+// a while moves into one the first night, though the town's robots otherwise
+// never move up (no dice, no savings enough); one who cannot stays put.
+TEST(StagedCity, DormLodgersMoveOutTheFirstNightTheyCanPay) {
+    staged::ForEachSeed(10, [](std::uint64_t seed) {
+        sim::SimSettings settings;
+        settings.careers.moveUpPercent = 0;
+        settings.careers.moveUpSavings = 50000;
+        staged::Stage stage(seed, sim::kMinutesPerDay - 60, settings);
+        const sim::EntityId office = stage.Workspace(4);
+        const sim::EntityId dorm = stage.Home(4, sim::ApartmentClass::Dorm);
+        const sim::EntityId studio = stage.Home(1, sim::ApartmentClass::Studio);
+        const sim::EntityId saver = stage.Robot({.home = dorm, .job = office, .credits = 20000});
+        const sim::EntityId broke = stage.Robot({.home = dorm, .job = office, .credits = 1});
+        sim::World world = stage.Build();
+        world.RunFor(61);  // Just past midnight.
+        EXPECT_EQ(world.FindRobot(saver)->apartment, studio);
+        EXPECT_EQ(world.FindRobot(broke)->apartment, dorm);
+        EXPECT_TRUE(sim::ValidateWorldState(world.State()).has_value());
+    });
+}
+
+// Every dorm lodger wants an apartment, so a town counts them when it asks
+// whether it is short of homes: here three of four studios stand empty, but
+// ten lodgers too poor to rent one yet are waiting, and the town raises a hab
+// block - market homes, not another dormitory (its dorm has beds to spare).
+TEST(StagedCity, ATownRaisesHomesForItsDormLodgers) {
+    staged::ForEachSeed(10, [](std::uint64_t seed) {
+        sim::SimSettings settings;
+        staged::Stage stage(seed, 0, settings);
+        const sim::EntityId office = stage.Workspace(12);
+        const sim::EntityId dorm = stage.Home(20, sim::ApartmentClass::Dorm);
+        std::vector<sim::EntityId> studios;
+        for (int home = 0; home != 4; ++home) {
+            studios.push_back(stage.Home(1, sim::ApartmentClass::Studio));
+        }
+        stage.Skip(3);
+        stage.Robot({.home = studios.front(), .job = office, .credits = 5000});
+        for (int lodger = 0; lodger != 10; ++lodger) {
+            stage.Robot({.home = dorm, .job = office, .credits = 1});
+        }
+        sim::World world = stage.Build();
+        const auto streak = static_cast<sim::Tick>(settings.construction.streakNights);
+        world.RunFor(((streak + 1) * sim::kMinutesPerDay) + 60);
+        const sim::City& city = world.State().city;
+        const bool homes = std::ranges::any_of(world.State().projects, [&](const sim::Project& project) {
+            const auto building = std::ranges::find(city.buildings, project.building, &sim::Building::id);
+            return building != city.buildings.end() && building->kind == sim::BuildingKind::Habitat &&
+                   !building->name.starts_with("Dormitory");
+        });
+        EXPECT_TRUE(homes) << "no hab block for the lodgers";
+        // One habitat goes up at a time, though homes stay short.
+        world.RunFor(sim::kMinutesPerDay);
+        EXPECT_EQ(std::ranges::count_if(world.State().projects,
+                                        [&](const sim::Project& project) {
+                                            const auto building = std::ranges::find(world.State().city.buildings,
+                                                                                    project.building, &sim::Building::id);
+                                            return project.kind == sim::ProjectKind::Build &&
+                                                   building->kind == sim::BuildingKind::Habitat;
+                                        }),
+                  1);
+    });
+}
+
 // The growth of a town is in its chronicle (task K, step K19): a night that
 // founds a second gang (robots outnumber robotsPerGang to one), a bank (robots outnumber robotsPerBank to one) and
 // a corporation (jobs short, the one corporation of industry full) is told,

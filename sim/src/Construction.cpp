@@ -208,65 +208,10 @@ void World::ReviewConstruction() {
         }
     };
 
-    // The shortage that decides what to raise, read off the saved history: the
-    // last `kStreakNights` days each. The homes a past day was counted over are
-    // not saved, so every day of the streak is measured against the homes the
-    // city has now - which is what `SetPrices` does with the market tonight.
-    // The market's homes, counted as `SetPrices` (Units.cpp) counts them: the
-    // four classes from `ApartmentClass::Studio` up, a government dorm bed
-    // being off the market, and `DailyStats::residentsByClass` from the same
-    // classes being who lives in them. A home two robots share therefore reads
-    // as one vacancy fewer than it is; the share is set with room for that.
-    std::array<std::int64_t, 4> marketHomes{};
-    for (const RoomRef& apartment : rooms_.RoomsOfKind(RoomKind::Apartment)) {
-        const std::size_t kind = static_cast<std::size_t>(apartment.room->apartmentClass);
-        if (kind < 2) {
-            // `None` and `Dorm`: not homes the market sells.
-            continue;
-        }
-        ++marketHomes.at(kind - 2);
-    }
-    const std::int64_t market = marketHomes[0] + marketHomes[1] + marketHomes[2] + marketHomes[3];
-    const auto homesShort = [this, market]() {
-        if (state_.history.size() < static_cast<std::size_t>(state_.settings.construction.streakNights) || market == 0) {
-            return false;
-        }
-        const std::size_t first = state_.history.size() - static_cast<std::size_t>(state_.settings.construction.streakNights);
-        for (std::size_t day = first; day != state_.history.size(); ++day) {
-            const DailyStats& stats = state_.history[day];
-            // Robots living in the market's homes: `residentsByClass` starts at
-            // the dorm beds, so the market is the entries after it.
-            std::int64_t lived = 0;
-            for (std::size_t index = 1; index != stats.residentsByClass.size(); ++index) {
-                lived += stats.residentsByClass.at(index);
-            }
-            const std::int64_t vacant = market > lived ? market - lived : 0;
-            if (vacant * 100 >= state_.settings.construction.marketVacancyPercent * market) {
-                return false;
-            }
-        }
-        return true;
-    };
-    const auto jobsShort = [this]() {
-        if (state_.history.size() < static_cast<std::size_t>(state_.settings.construction.streakNights)) {
-            return false;
-        }
-        const std::size_t first = state_.history.size() - static_cast<std::size_t>(state_.settings.construction.streakNights);
-        for (std::size_t day = first; day != state_.history.size(); ++day) {
-            const DailyStats& stats = state_.history[day];
-            // `DailyStats::unemployed` counts the robots with no workplace, as
-            // `ReviewUnits` counts them when it decides whether to reopen a
-            // unit; `population` is the robots that night.
-            if (stats.unemployed * 100 <= state_.settings.construction.unemploymentPercent * stats.population) {
-                return false;
-            }
-        }
-        return true;
-    };
-
-    const bool homesShortNow = homesShort();
+    // The shortages that decide what to raise (ConstructionRules.cpp).
+    const bool homesShortNow = HomesShort(state_, rooms_);
     const bool bedsShortNow = DormBedsShort(state_, rooms_);
-    const bool jobsShortNow = jobsShort();
+    const bool jobsShortNow = JobsShort(state_);
 
     // The sites going up and the buildings going down: pay each its night's
     // price, raise or take a floor, and end the ones whose nights are used
@@ -410,19 +355,24 @@ void World::ReviewConstruction() {
     // the middle, and a workplace the next one, so the two never share a
     // corner. The housing trust owns the homes nobody else owns; an
     // industry corporation owns the jobs.
-    if (homesShortNow && housing_.IsValid()) {
-        startSite(BuildingKind::Habitat, housing_, static_cast<std::uint32_t>(state_.settings.construction.habitatFloors), "Hab Block",
-                  ProjectReason::HomesShort);
-        cityChanged = true;
-    } else if (bedsShortNow && housing_.IsValid() &&
-               std::ranges::none_of(state_.projects, [&](const Project& project) {
-                   const Building* site = buildingFor(project.building);
-                   return site != nullptr && site->kind == BuildingKind::Habitat;
-               })) {
-        // Beds run short: a dormitory, one habitat at a time. It shares the
-        // homes shortage's reason, which keeps the saved reasons as they were.
+    // One habitat goes up at a time: the homes it brings are counted before
+    // the next is started.
+    const bool habitatGoingUp = std::ranges::any_of(state_.projects, [&](const Project& project) {
+        const Building* site = buildingFor(project.building);
+        return project.kind == ProjectKind::Build && site != nullptr && site->kind == BuildingKind::Habitat;
+    });
+    if (habitatGoingUp || !housing_.IsValid()) {
+        // Nothing for homes tonight.
+    } else if (bedsShortNow) {
+        // Beds run short: a dormitory first, for a newcomer needs a bed
+        // before a lodger gets its flat. It shares the homes shortage's
+        // reason, which keeps the saved reasons as they were.
         startSite(BuildingKind::Habitat, housing_, static_cast<std::uint32_t>(state_.settings.construction.habitatFloors),
                   std::string_view{kDormitoryPrefix}, ProjectReason::HomesShort);
+        cityChanged = true;
+    } else if (homesShortNow) {
+        startSite(BuildingKind::Habitat, housing_, static_cast<std::uint32_t>(state_.settings.construction.habitatFloors), "Hab Block",
+                  ProjectReason::HomesShort);
         cityChanged = true;
     }
     if (jobsShortNow) {

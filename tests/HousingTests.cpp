@@ -20,10 +20,12 @@ namespace sim = mechapunk::sim;
 TEST(Housing, FriendsShareFlats) {
     sim::World world = sim::World::Generate({.seed = 4, .robots = 1000});
     std::map<std::uint64_t, std::int64_t> rentPaid;
+    std::map<std::uint64_t, sim::EntityId> paidFor;
     world.RunFor(20 * sim::kMinutesPerDay);
     world.SetEventSink([&](const sim::SimEvent& event) {
         if (event.kind == sim::EventKind::RentPaid) {
             rentPaid[event.robot.value] = event.credits;
+            paidFor[event.robot.value] = event.room;
         }
     });
     world.RunFor(sim::kMinutesPerDay);
@@ -45,8 +47,11 @@ TEST(Housing, FriendsShareFlats) {
         const sim::Room& flat = *world.Rooms().Find(sim::EntityId{apartment})->room;
         EXPECT_GE(sim::Sleeps(flat.apartmentClass), residents.size()) << flat.name;
         for (const sim::Robot* robot : residents) {
-            if (flat.owner == robot->id || rentPaid[robot->id.value] == 0 || robot->rentOwed > 0) {
-                continue;  // Owners pay upkeep; and those short tonight paid less.
+            if (flat.owner == robot->id || rentPaid[robot->id.value] == 0 || robot->rentOwed > 0 ||
+                paidFor[robot->id.value] != robot->apartment) {
+                // Owners pay upkeep; those short tonight paid less; and one
+                // who moved in after the rent paid it for its old home.
+                continue;
             }
             // Its share of tonight's market rent.
             const auto kind = static_cast<std::size_t>(flat.apartmentClass);

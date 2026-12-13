@@ -24,18 +24,6 @@
 #include "EconomyInternal.hpp"
 
 namespace mechapunk::sim {
-namespace {
-
-// A dorm bed, or any room of a dormitory: organizations build and own them,
-// robots only rent them.
-bool IsDormProperty(const RoomRef& apartment) {
-    return apartment.room->apartmentClass == ApartmentClass::Dorm ||
-           apartment.building->style == BuildingStyle::Dorm ||
-           construction::IsDormitorySite(*apartment.building);
-}
-
-}  // namespace
-
 void World::Transfer(EntityId apartment, EntityId buyer, std::int64_t price) {
     Room& room = MutableRoom(apartment);
     const EntityId seller = room.owner;
@@ -139,7 +127,7 @@ void World::TradeProperty() {
     // A robot owns no dorm: one it inherited, or held from before the rule,
     // goes to the trust tonight at the price a vacant home fetches.
     for (const RoomRef& apartment : rooms_.RoomsOfKind(RoomKind::Apartment)) {
-        if (trust != nullptr && IsDormProperty(apartment) && FindRobot(apartment.room->owner) != nullptr) {
+        if (trust != nullptr && construction::IsDorm(apartment) && FindRobot(apartment.room->owner) != nullptr) {
             Transfer(apartment.room->id, housing_,
                      PriceOf(*apartment.room) * static_cast<std::int64_t>(state_.settings.economy.sellPercent) / 100);
         }
@@ -200,7 +188,7 @@ void World::TradeProperty() {
         for (const RoomRef& apartment : rooms_.RoomsOfKind(RoomKind::Apartment)) {
             const Room& room = *apartment.room;
             if (room.owner != housing_ || taken.contains(room.id.value) ||
-                Sleeps(room.apartmentClass) != 1 || IsDormProperty(apartment) ||
+                Sleeps(room.apartmentClass) != 1 || construction::IsDorm(apartment) ||
                 RentFor(room) <= RentFor(*home->room) ||
                 IsUnderConstruction(state_.projects, apartment.building->id)) {
                 continue;
@@ -246,7 +234,7 @@ void World::TradeProperty() {
     std::vector<EntityId> letByTrust;
     for (const RoomRef& apartment : rooms_.RoomsOfKind(RoomKind::Apartment)) {
         if (apartment.room->owner == housing_ && lived.contains(apartment.room->id.value) &&
-            !IsDormProperty(apartment)) {
+            !construction::IsDorm(apartment)) {
             letByTrust.push_back(apartment.room->id);
         }
     }
@@ -259,7 +247,7 @@ void World::TradeProperty() {
         const std::int64_t keep = static_cast<std::int64_t>(state_.settings.economy.buyReserveNights) * (home ? RentFor(*home->room) : 0);
         const std::int64_t means = robot.credits + robot.savings;
         EntityId target;
-        if (home && home->room->owner == housing_ && !IsDormProperty(*home) &&
+        if (home && home->room->owner == housing_ && !construction::IsDorm(*home) &&
             means >= PriceOf(*home->room) + keep) {
             target = robot.apartment;
         } else if (!letByTrust.empty()) {

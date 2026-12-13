@@ -369,14 +369,19 @@ TEST(SeedTown, ImmigrantsArriveWhileThereIsRoom) {
         settings.population.immigrantsPerNight = 3;
         sim::World world =
             sim::World::Generate({.seed = 1, .robots = 10, .settings = settings});
-        std::uint32_t beds = 0;
-        for (const sim::Building& building : world.State().city.buildings) {
-            for (const sim::Room& room : building.rooms) {
-                if (room.kind == sim::RoomKind::Apartment) {
-                    beds += room.capacity;
+        // The beds the town has tonight: its lodgers make homes short, so it
+        // raises a hab block within the fortnight.
+        const auto bedsNow = [&world] {
+            std::uint32_t beds = 0;
+            for (const sim::Building& building : world.State().city.buildings) {
+                for (const sim::Room& room : building.rooms) {
+                    if (room.kind == sim::RoomKind::Apartment) {
+                        beds += room.capacity;
+                    }
                 }
             }
-        }
+            return beds;
+        };
         std::size_t before = world.State().robots.size();
         std::size_t largest = 0;
         for (int night = 0; night < 15; ++night) {
@@ -386,7 +391,7 @@ TEST(SeedTown, ImmigrantsArriveWhileThereIsRoom) {
                 EXPECT_GT(now, before) << "nobody arrived the first night";
                 EXPECT_LE(now - before, 3U + 1U);  // Three, and a replacement.
             }
-            EXPECT_LE(now, beds) << "more robots than beds";
+            EXPECT_LE(now, bedsNow()) << "more robots than beds";
             largest = std::max(largest, now);
         }
         if (immigration) {

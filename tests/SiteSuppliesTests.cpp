@@ -85,11 +85,36 @@ namespace {
     return nullptr;
 }
 
+// The world with money moved from City Hall's treasury to the housing trust,
+// so the money of the city is what it was: a generated trust spends what it
+// has on its first nights, and these scenes are about what a site pays.
+[[nodiscard]] sim::World FundTheTrust(const sim::World& world) {
+    sim::WorldState state = world.State();
+    sim::Organization* hall = nullptr;
+    sim::Organization* trust = nullptr;
+    for (sim::Organization& organization : state.economy.organizations) {
+        if (organization.sector == sim::Sector::Government && hall == nullptr) {
+            hall = &organization;
+        }
+        if (organization.sector == sim::Sector::Housing && trust == nullptr) {
+            trust = &organization;
+        }
+    }
+    constexpr std::int64_t kFunds = 2000;
+    EXPECT_GE(hall->credits, kFunds);
+    hall->credits -= kFunds;
+    trust->credits += kFunds;
+    auto funded = sim::World::FromState(std::move(state));
+    EXPECT_TRUE(funded.has_value()) << funded.error();
+    return std::move(*funded);
+}
+
 }  // namespace
 
 TEST(SiteSupplies, TheOwnerPaysTheSuppliesTheSiteCosts) {
-    sim::World world = sim::World::Generate({.seed = 5, .robots = 1000});
-    ASSERT_TRUE(RunUntilSiteOf(world, 40, sim::BuildingKind::Habitat) != nullptr);
+    sim::World started = sim::World::Generate({.seed = 5, .robots = 1000});
+    ASSERT_TRUE(RunUntilSiteOf(started, 40, sim::BuildingKind::Habitat) != nullptr);
+    sim::World world = FundTheTrust(started);
     // One night more, so the site has paid its supplies and raised a floor.
     world.RunFor(sim::kMinutesPerDay);
 
@@ -146,13 +171,14 @@ TEST(SiteSupplies, TheOwnerPaysTheSuppliesTheSiteCosts) {
 // housing trust's half of the 200 a site asks for (PaySupplies, Money.cpp) -
 // and the reason is the shortage the review read off the saved history.
 TEST(SiteSupplies, SiteCountsItsCostAndNamesItsReason) {
-    sim::World world = sim::World::Generate({.seed = 5, .robots = 1000});
-    const sim::Project* site = RunUntilSiteOf(world, 40, sim::BuildingKind::Habitat);
+    sim::World started = sim::World::Generate({.seed = 5, .robots = 1000});
+    const sim::Project* site = RunUntilSiteOf(started, 40, sim::BuildingKind::Habitat);
     ASSERT_TRUE(site != nullptr) << "no habitat site in 40 days";
     // The review advances the sites going up and starts new ones after, so
     // the site raised this very midnight has paid nothing yet.
     EXPECT_EQ(site->costSoFar, 0);
     EXPECT_EQ(site->reason, sim::ProjectReason::HomesShort);
+    sim::World world = FundTheTrust(started);
 
     world.RunFor(sim::kMinutesPerDay);
     const sim::Project* going = HabitatSite(world.State());

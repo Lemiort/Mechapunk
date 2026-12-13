@@ -40,6 +40,11 @@ bool IsDormitorySite(const Building& building) noexcept {
            building.name.starts_with(kDormitoryPrefix);
 }
 
+bool IsDorm(const RoomRef& apartment) noexcept {
+    return apartment.room->apartmentClass == ApartmentClass::Dorm || apartment.building->style == BuildingStyle::Dorm ||
+           IsDormitorySite(*apartment.building);
+}
+
 bool DormBedsShort(const WorldState& state, const RoomIndex& rooms) {
     const auto streak = static_cast<std::size_t>(state.settings.construction.streakNights);
     if (state.history.size() < streak) {
@@ -59,6 +64,45 @@ bool DormBedsShort(const WorldState& state, const RoomIndex& rooms) {
         const std::int64_t lived = state.history[day].residentsByClass.at(0);
         const std::int64_t free = beds > lived ? beds - lived : 0;
         if (free * 100 >= state.settings.construction.freeBedsPercent * beds) {
+            return false;
+        }
+    }
+    return true;
+}
+
+bool HomesShort(const WorldState& state, const RoomIndex& rooms) {
+    std::int64_t market = 0;
+    for (const RoomRef& apartment : rooms.RoomsOfKind(RoomKind::Apartment)) {
+        // `None` and `Dorm` are not homes the market sells.
+        market += static_cast<std::size_t>(apartment.room->apartmentClass) >= 2 ? 1 : 0;
+    }
+    const auto streak = static_cast<std::size_t>(state.settings.construction.streakNights);
+    if (state.history.size() < streak) {
+        return false;
+    }
+    for (std::size_t day = state.history.size() - streak; day != state.history.size(); ++day) {
+        // `residentsByClass` starts at the dorm beds.
+        std::int64_t wanting = 0;
+        for (const std::int64_t residents : state.history[day].residentsByClass) {
+            wanting += residents;
+        }
+        const std::int64_t vacant = market > wanting ? market - wanting : 0;
+        if (wanting == 0 ||
+            vacant * 100 >= state.settings.construction.marketVacancyPercent * std::max<std::int64_t>(market, 1)) {
+            return false;
+        }
+    }
+    return true;
+}
+
+bool JobsShort(const WorldState& state) {
+    const auto streak = static_cast<std::size_t>(state.settings.construction.streakNights);
+    if (state.history.size() < streak) {
+        return false;
+    }
+    for (std::size_t day = state.history.size() - streak; day != state.history.size(); ++day) {
+        const DailyStats& stats = state.history[day];
+        if (stats.unemployed * 100 <= state.settings.construction.unemploymentPercent * stats.population) {
             return false;
         }
     }
