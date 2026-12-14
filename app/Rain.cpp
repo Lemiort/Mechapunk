@@ -1,38 +1,47 @@
 #include "Rain.hpp"
 
+#include <glad/gl.h>
+
 #include <algorithm>
 #include <cstddef>
 #include <utility>
+
+#include <glm/geometric.hpp>
 
 #include "mechapunk/sim/Weather.hpp"
 
 namespace mechapunk {
 
 namespace {
-constexpr std::size_t kDrops = 20000;
+constexpr std::size_t kDrops = 40000;
 // Fraction of full rain the drops fade by per second.
 constexpr float kFadePerSecond = 0.4F;
 // Real rain falls at about 9 m/s; drops never fall slower.
 constexpr float kFallMetersPerSecond = 9.0F;
-// Seen from `d` away, rain fills a box d * kSpread to each side and
-// d * kHeight tall, falls d * kFallPerDistance per second, and draws drops
-// d * kWidthPerDistance wide in streaks d * kStreakPerDistance long.
-constexpr float kSpread = 0.9F;
-constexpr float kHeight = 1.3F;
-// The rain's top stays d * kBelowEye under the camera, and at least
-// d * kMinHeight above the ground.
-constexpr float kBelowEye = 0.3F;
-constexpr float kMinHeight = 0.2F;
+// Seen from `d` away the drops fall d * kFallPerDistance per second, so the
+// rain moves the same on screen at every zoom.
 constexpr float kFallPerDistance = 1.1F;
-constexpr float kWidthPerDistance = 0.0012F;
-constexpr float kStreakPerDistance = 0.035F;
+// The drops fill a box over everything the camera sees: from the ground to
+// d * kAboveEye over the camera, d * kReach to each side of a point
+// d * kAhead in front of it: the view to well past what it looks at. Any
+// farther, streaks of one size on screen would crowd into a curtain.
+constexpr float kReach = 1.4F;
+constexpr float kAhead = 1.0F;
+constexpr float kAboveEye = 0.1F;
+// A drop's streak, as a share of its distance from the camera (the rain
+// shader draws streaks one size on screen): about a pixel wide, 3 % long.
+constexpr float kWidthPerDistance = 0.0011F;
+constexpr float kStreakPerDistance = 0.03F;
+// Streaks show at half strength d * kFadeDistance from the camera.
+constexpr float kFadeDistance = 1.0F;
 constexpr glm::vec3 kDropColor{0.62F, 0.68F, 0.8F};
 }  // namespace
 
 RainEffect::RainEffect(std::shared_ptr<Shader> updateShader,
                        std::shared_ptr<Shader> renderShader, float unitsPerMeter)
     : particles_(gsl_lite::not_null{std::move(updateShader)},
-                 gsl_lite::not_null{std::move(renderShader)}, kDrops),
+                 gsl_lite::not_null{renderShader}, kDrops),
+      renderShader_(std::move(renderShader)),
       unitsPerMeter_(unitsPerMeter) {}
 
 void RainEffect::Update(float seconds, std::uint32_t rain, glm::vec3 focus,
@@ -50,17 +59,17 @@ void RainEffect::Update(float seconds, std::uint32_t rain, glm::vec3 focus,
         // Fill the view at once instead of waiting for drops to be born.
         particles_.Reset();
     }
-    const float spread = viewDistance * kSpread;
     const float speed = std::max(kFallMetersPerSecond * unitsPerMeter_,
                                  viewDistance * kFallPerDistance);
-    // Up to kHeight above the ground, but well below the camera.
-    const float height = std::max(
-        viewDistance * kMinHeight,
-        std::min(focus.y + (viewDistance * kHeight),
-                 eye.y - (viewDistance * kBelowEye)));
+    glm::vec3 ahead{focus.x - eye.x, 0.0F, focus.z - eye.z};
+    const float aheadLength = glm::length(ahead);
+    ahead = aheadLength > 1e-5F ? ahead / aheadLength : glm::vec3{0.0F};
+    const glm::vec3 middle = eye + (ahead * (viewDistance * kAhead));
+    const float reach = viewDistance * kReach;
+    const float height = std::max(eye.y, 0.0F) + (viewDistance * kAboveEye);
     particles_.SetEmitter(
-        {.boxMin = {focus.x - spread, 0.0F, focus.z - spread},
-         .boxMax = {focus.x + spread, height, focus.z + spread},
+        {.boxMin = {middle.x - reach, 0.0F, middle.z - reach},
+         .boxMax = {middle.x + reach, height, middle.z + reach},
          // A little wind from the west.
          .velocity = {speed * 0.08F, -speed, 0.0F},
          .velocityJitter = {speed * 0.02F, speed * 0.1F, speed * 0.02F},
@@ -68,9 +77,18 @@ void RainEffect::Update(float seconds, std::uint32_t rain, glm::vec3 focus,
     // Drizzle shows faintly, a downpour as a curtain.
     particles_.SetLook({.color = kDropColor * (0.3F + (0.7F * daylight)),
                         .opacity = level_ * (0.25F + (0.35F * level_)),
-                        .width = viewDistance * kWidthPerDistance,
-                        .stretch = (viewDistance * kStreakPerDistance) / speed});
+                        .width = kWidthPerDistance,
+                        .stretch = kStreakPerDistance / speed});
+    // The streaks fade with their distance against the zoom (rain.gsh); the
+    // program keeps the value for the particle system's draw.
+    renderShader_->Use();
+    glUniform1f(renderShader_->GetUniformLocation("fadeDistance"), viewDistance * kFadeDistance);
     particles_.Update(std::min(seconds, 0.1F));
+}
+
+void RainEffect::Settle(std::uint32_t rain) noexcept {
+    level_ = static_cast<float>(rain) / static_cast<float>(sim::kMaxRain);
+    particles_.Reset();
 }
 
 void RainEffect::Submit(RenderQueue& queue) const {

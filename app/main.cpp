@@ -522,8 +522,14 @@ private:
         // The time of day and cloud the city is lit as (--look-at sets them).
         const double dayMinute = dayMinuteOverride_.value_or(
             std::fmod(renderTick, static_cast<double>(sim::kMinutesPerDay)));
+        // A rainy --look-at shot pours from its first frame.
+        const std::uint32_t rain = overcastOverride_ ? (*overcastOverride_ > 0.0F ? sim::kMaxRain : 0U)
+                                                     : frame != nullptr ? frame->rain : 0U;
+        if (overcastOverride_ && lookFrames_ == 1) {
+            rain_->Settle(rain);
+        }
         rain_->Update(
-            frameSeconds, frame != nullptr ? frame->rain : 0, camera_.Target(),
+            frameSeconds, rain, camera_.Target(),
             camera_.MakeCamera(width_, height_).GetPos(), camera_.Distance(),
             CityView::DaylightAt(dayMinute));
         rain_->Submit(queue_);

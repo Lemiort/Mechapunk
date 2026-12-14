@@ -292,9 +292,9 @@ GameRenderer::GameRenderer(int width, int height) {
     particleUpdateShader_ =
         LoadShader({{"shaders/particle_update.vsh", ShaderType::Vertex}});
     particleShader_ =
-        LoadShader({{"shaders/particle.vsh", ShaderType::Vertex},
-                    {"shaders/particle.gsh", ShaderType::Geometry},
-                    {"shaders/particle.fsh", ShaderType::Fragment}});
+        LoadShader({{"shaders/rain.vsh", ShaderType::Vertex},
+                    {"shaders/rain.gsh", ShaderType::Geometry},
+                    {"shaders/rain.fsh", ShaderType::Fragment}});
 
     gBuffer_ = std::make_shared<GBuffer>(width, height);
     postProcess_ = std::make_shared<PostProcess>(PostProcessResources{
