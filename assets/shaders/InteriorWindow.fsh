@@ -13,9 +13,12 @@
 // city behind shows through; a corner pane seen from inside is clear too.
 // Curtains, blinds or a roller shade may hang at the glass, in front of it
 // all. The pane's thin edges are its frame. Writes the G-buffer as
-// DSGeometryPass.fsh does: the room lit a little by the daylight, its own light
-// (emissiveColor's strength, in one of a few colours a window) on top, and the
-// glass's reflection by Fresnel. The atlas layout is InteriorWindows.hpp's.
+// DSGeometryPass.fsh does (NEE's metallic-roughness G-buffer): the room lit a
+// little by the daylight, its own light (emissiveColor's strength, in one of a
+// few colours a window) on top, and the glass's reflection by Fresnel. The
+// colours here are worked in as they show on screen (sRGB, as the atlas is
+// read) and turned to linear light as they are written. The atlas layout is
+// InteriorWindows.hpp's.
 
 in vec3 fN;
 in vec2 UV;
@@ -29,9 +32,9 @@ flat in vec3 paneCenter;
 flat in vec3 axisX;
 flat in vec3 axisZ;
 
-uniform sampler2D specTexSampler;
-uniform sampler2D gSampler4;  // The room atlas.
+uniform sampler2D gSampler5;  // The room atlas (Material's first custom unit).
 uniform vec3 emissiveColor;
+uniform float exposureScale;  // The camera's pre-exposure, set by the pass.
 // x: the room type's row, y: a room's depth, z: its least width (a hall's bay),
 // w: a sill's height over the room's floor - lengths in world units.
 uniform vec4 room;
@@ -45,11 +48,10 @@ uniform vec4 pane;
 uniform vec4 outward;
 
 layout(location = 0) out vec4 fColor0;  // world position
-layout(location = 1) out vec4 fColor1;  // diffuse
+layout(location = 1) out vec4 fColor1;  // linear base color, occlusion in .a
 layout(location = 2) out vec4 fColor2;  // normal
-layout(location = 3) out vec4 fColor3;  // texture coordinates
-layout(location = 4) out vec4 fColor4;  // specular
-layout(location = 5) out vec4 fColor5;  // emissive
+layout(location = 3) out vec4 fColor3;  // metallic in .r, roughness in .g
+layout(location = 4) out vec4 fColor4;  // emissive, linear and pre-exposed
 
 const vec3 kGlass = vec3(0.6, 0.8, 0.92);
 const vec3 kFrame = vec3(0.07, 0.07, 0.08);
@@ -92,7 +94,7 @@ vec4 Face(int face, vec2 uv, int variant, float lod) {
     float fromTop = float(int(room.x) * 2 + down) + (1.0 - inset.y);
     vec2 size = vec2(atlas.x * 4.0, atlas.y * 2.0);
     // The texture is loaded flipped: its first row is at v = 1.
-    return textureLod(gSampler4, vec2(column / size.x, 1.0 - fromTop / size.y), lod);
+    return textureLod(gSampler5, vec2(column / size.x, 1.0 - fromTop / size.y), lod);
 }
 
 // The colour of a window's light, from its hash: warm bulbs mostly, some
@@ -154,13 +156,24 @@ vec4 Hanging(uint h, int type, float s, float acrossMeters, float downMeters, fl
     return vec4(0.0);
 }
 
-void Write(vec3 diffuse, vec3 emissive, float specular) {
+// A screen colour in linear light (the sRGB curve, as NEE's SrgbToLinear).
+vec3 ToLinear(vec3 c) {
+    c = clamp(c, 0.0, 1.0);
+    return mix(pow((c + 0.055) / 1.055, vec3(2.4)), c / 12.92, lessThanEqual(c, vec3(0.04045)));
+}
+
+// As the game's LinearColor: a light brighter than 1 keeps its strength.
+vec3 LightToLinear(vec3 c) {
+    float strongest = max(max(c.r, c.g), c.b);
+    return strongest > 1.0 ? ToLinear(c / strongest) * strongest : ToLinear(c);
+}
+
+void Write(vec3 diffuse, vec3 emissive, float roughness) {
     fColor0 = Position;
-    fColor1 = vec4(diffuse, 1.0);
+    fColor1 = vec4(ToLinear(diffuse), 1.0);
     fColor2 = vec4(normalize(fN), 1.0);
-    fColor3 = vec4(UV, 0.0, 1.0);
-    fColor4 = vec4(texture(specTexSampler, UV).xyz * specular, 1.0);
-    fColor5 = vec4(emissive, 1.0);
+    fColor3 = vec4(0.0, roughness, 0.0, 1.0);
+    fColor4 = vec4(LightToLinear(emissive) * exposureScale, 1.0);
 }
 
 void main() {
@@ -168,7 +181,7 @@ void main() {
     bool thinX = paneSize.x < paneSize.z;
     float facing = thinX ? localNormal.x : localNormal.z;
     if (abs(facing) < 0.5) {
-        Write(kFrame, vec3(0.0), 0.3);
+        Write(kFrame, vec3(0.0), 0.5);
         return;
     }
     bool hall = pane.x > 0.5;
@@ -305,5 +318,6 @@ void main() {
     }
     diffuse = mix(diffuse, kGlass * 0.25, fresnel);
     emissive *= 1.0 - fresnel;
-    Write(diffuse, emissive, 0.3 + 0.7 * fresnel);
+    // Glass is smooth: the sun and lamps show in it as sharp highlights.
+    Write(diffuse, emissive, 0.08);
 }

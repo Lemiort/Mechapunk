@@ -10,8 +10,9 @@
 namespace mechapunk {
 namespace {
 
-// The atlas's texture unit: custom units run from 4 (Material::SetTexture).
-constexpr unsigned kAtlasUnit = 4;
+// The atlas's texture unit, the first custom one (Material::SetTexture);
+// the shader reads it as gSampler5.
+constexpr unsigned kAtlasUnit = Material::kFirstCustomTextureUnit;
 
 bool Lit(std::size_t look) { return (look & 1U) != 0; }
 bool Hall(std::size_t look) { return (look & 2U) != 0; }
@@ -23,14 +24,12 @@ bool FacesLow(std::size_t look) { return (look & 16U) != 0; }
 
 InteriorWindowLook::InteriorWindowLook(std::shared_ptr<Shader> surface, std::shared_ptr<Shader> window,
                                        std::shared_ptr<Texture2D> atlas,
-                                       std::shared_ptr<Texture2D> flatNormal,
-                                       std::shared_ptr<Texture2D> specular)
+                                       std::shared_ptr<Texture2D> flatNormal)
     : window_(std::move(window)), atlas_(std::move(atlas)) {
     for (std::size_t room = 0; room < kWindowRooms; ++room) {
         for (std::size_t look = 0; look < kLooks; ++look) {
             auto material = std::make_shared<Material>(gsl_lite::not_null{surface});
             material->SetNormalTexture(flatNormal);
-            material->SetSpecularTexture(specular);
             material->SetTexture(atlas_, kAtlasUnit);
             material->SetGeometryPassShader(window_);
             material->SetVector("atlas", glm::vec4{static_cast<float>(kRoomVariants),

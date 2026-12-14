@@ -58,9 +58,9 @@ public:
     explicit Lab(GLFWwindow& window)
         : window_(window), renderer_(kWindowWidth, kWindowHeight), camera_(vec3{0.0F, 0.6F, 0.0F}, 5.0F) {
         // Sun, sky fill, and a light from the camera's side for the cutaway.
-        scene_.AddDirectionalLight(DirectionalLight(0.0F, -1.0F, 0.0F, 0.0F, 0.0F, 0.0F));
-        scene_.AddDirectionalLight(DirectionalLight(0.3F, -1.0F, 0.5F, 0.0F, 0.0F, 0.0F));
-        scene_.AddDirectionalLight(DirectionalLight(-0.4F, -0.6F, -0.3F, 0.0F, 0.0F, 0.0F));
+        scene_.AddDirectionalLight(DirectionalLight(0.0F, -1.0F, 0.0F, 0.0F, 0.0F, 0.0F, LightOn(1.0F)));
+        scene_.AddDirectionalLight(DirectionalLight(0.3F, -1.0F, 0.5F, 0.0F, 0.0F, 0.0F, LightOn(1.0F)));
+        scene_.AddDirectionalLight(DirectionalLight(-0.4F, -0.6F, -0.3F, 0.0F, 0.0F, 0.0F, LightOn(1.0F)));
         for (std::size_t kind = 0; kind < colors_.size(); ++kind) {
             colors_.at(kind) = PieceColor(static_cast<PieceKind>(kind));
         }
@@ -368,7 +368,7 @@ private:
                                                vec3{1.4F, 1.2F, 0.8F}, vec3{0.75F}};
                 color *= kFinishes.at(piece.index % kFinishes.size());
             }
-            std::shared_ptr<const Material> material = palette.Get(color);
+            std::shared_ptr<const Material> material = palette.Get(color, PieceFinish(piece.kind));
             if (piece.kind == PieceKind::Neon) {
                 const vec3 neon = neonFromSeed_ ? KitNeon(p_.seed) : color;
                 material = palette.GetGlowing(neon, neon * 3.0F);
@@ -510,9 +510,9 @@ private:
         const vec3 toSun{std::cos(height) * std::sin(bearing), std::sin(height), std::cos(height) * std::cos(bearing)};
         auto lights = scene_.GetDirectionalLights();
         lights[0].SetDirection(-toSun);
-        lights[0].SetColor(vec3{1.0F, 0.95F, 0.85F} * 2.2F * daylight_);
-        lights[1].SetColor(glm::mix(vec3{0.03F, 0.035F, 0.06F}, vec3{0.35F, 0.4F, 0.5F}, daylight_));
-        lights[2].SetColor(cutaway_ ? vec3{0.5F, 0.48F, 0.45F} : vec3(0.0F));
+        lights[0].SetColor(LinearColor(vec3{1.0F, 0.95F, 0.85F}) * 2.2F * daylight_);
+        lights[1].SetColor(LinearColor(glm::mix(vec3{0.03F, 0.035F, 0.06F}, vec3{0.35F, 0.4F, 0.5F}, daylight_)));
+        lights[2].SetColor(cutaway_ ? LinearColor(vec3{0.5F, 0.48F, 0.45F}) : vec3(0.0F));
         assets.palette->SetGlow(1.0F - (0.75F * daylight_));
         renderer_.Render(scene_, queue_, camera_.MakeCamera(width_, height_));
         if ((wireframe_ || gizmos_) && !edges_.empty()) {

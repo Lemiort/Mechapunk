@@ -406,6 +406,18 @@ const char* PartMeshName(PartMesh mesh) {
     return "";
 }
 
+namespace {
+// A robot's parts are painted steel; glass stays as it is.
+PropModel Painted(PropModel model) {
+    for (PropPart& part : model) {
+        if (!part.glass) {
+            part.finish = Finish::Satin;
+        }
+    }
+    return model;
+}
+}  // namespace
+
 PropModel RobotFigure(Pose pose, float phase, vec3 accent, const FigureBody& body) {
     using Mesh = PartMesh;
     const auto dented = [&](std::size_t part) { return ((body.dents >> part) & 1U) != 0; };
@@ -459,7 +471,7 @@ PropModel RobotFigure(Pose pose, float phase, vec3 accent, const FigureBody& bod
         if (dented(1)) {
             m.push_back(Box(-0.1F, kHip + 0.3F, 0.12F, 0.14F, 0.14F, 0.06F, kBlack));
         }
-        return m;
+        return Painted(std::move(m));
     }
     // Standing, walking, and lying (the standing figure tipped onto its
     // back by whoever places it).
@@ -533,7 +545,7 @@ PropModel RobotFigure(Pose pose, float phase, vec3 accent, const FigureBody& bod
                              .size = {0.19F, 0.12F, 0.19F}, .angleX = swing * (body.limp ? 0.5F : 1.0F),
                              .color = kBlack});
     }
-    return m;
+    return Painted(std::move(m));
 }
 
 }  // namespace mechapunk

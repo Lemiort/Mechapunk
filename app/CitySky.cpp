@@ -16,10 +16,14 @@ namespace mechapunk {
 namespace {
 using glm::vec3;
 
-// Sunlight at the top of the air; the air dims and reddens it.
-constexpr vec3 kSunlight{20.0F, 19.4F, 18.6F};
+// Sunlight at the top of the air, a tint and lux; the air dims and reddens
+// it. The game's light is a scale of its own (UpdateLights brings the sun's
+// down to about 1.1 at noon), not real daylight.
+constexpr vec3 kSunTint{1.0F, 0.97F, 0.93F};
+constexpr float kSunlight = 20.0F;
 // A full moon, far brighter than a real one so the night sky reads.
-constexpr vec3 kMoonlight{1.0F, 1.0F, 1.1F};
+constexpr vec3 kMoonTint{1.0F, 1.0F, 1.1F};
+constexpr float kMoonlight = 1.0F;
 constexpr float kSunRadiusDegrees = 1.2F;
 constexpr float kMoonRadiusDegrees = 1.4F;
 constexpr float kStars = 1.5F;
@@ -46,8 +50,14 @@ SkySettings CityView::SkyAt(double minuteOfDay, float overcast) {
     const vec3 sun = TowardSun(minuteOfDay);
     SkySettings sky{.enabled = true, .model = SkyModel::Atmosphere};
     sky.ground = kGround;
-    sky.sun = {.direction = sun, .color = kSunlight, .radiusDegrees = kSunRadiusDegrees};
-    sky.moon = {.direction = -sun, .color = kMoonlight, .radiusDegrees = kMoonRadiusDegrees};
+    sky.sun = {.direction = sun,
+               .color = kSunTint,
+               .illuminance = Illuminance{kSunlight},
+               .radiusDegrees = kSunRadiusDegrees};
+    sky.moon = {.direction = -sun,
+                .color = kMoonTint,
+                .illuminance = Illuminance{kMoonlight},
+                .radiusDegrees = kMoonRadiusDegrees};
     sky.stars = kStars;
     sky.horizonGlow = kCityGlow * (1.0F - daylight);
     sky.cloudColor = glm::mix(kCloudAtNight, kCloud, daylight);

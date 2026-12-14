@@ -37,6 +37,24 @@ vec3 PieceColor(PieceKind kind) {
     return kColors.at(static_cast<std::size_t>(kind));
 }
 
+Finish PieceFinish(PieceKind kind) {
+    switch (kind) {
+        case PieceKind::Frame:
+        case PieceKind::Fin:
+        case PieceKind::Louvre:
+        case PieceKind::Rail:
+        case PieceKind::Clutter:
+        case PieceKind::Furniture: return Finish::Satin;
+        case PieceKind::Glass:
+        case PieceKind::Spandrel:
+        case PieceKind::Panorama:
+        case PieceKind::Beacon:
+        case PieceKind::Sign:
+        case PieceKind::Neon: return Finish::Gloss;
+        default: return Finish::Matte;
+    }
+}
+
 vec3 KindLineColor(PieceKind kind) {
     const float hue = static_cast<float>(kind) / static_cast<float>(kPieceKinds) * 6.0F;
     const auto channel = [&](float offset) {
@@ -108,14 +126,19 @@ std::vector<KitDraw> LookOf(std::span<const KitPiece> pieces, std::uint64_t seed
                              .cornerLow = piece.cornerLow,
                              .cornerHigh = piece.cornerHigh,
                              .outward = piece.outward,
-                             .floor = piece.floor});
+                             .floor = piece.floor,
+                             .finish = PieceFinish(piece.kind)});
             continue;
         }
         const Transform fitted = FitOrnament(*mesh, piece);
-        draws.push_back({.ornament = piece.ornament, .color = color, .glow = glow, .transform = fitted});
+        draws.push_back({.ornament = piece.ornament,
+                         .color = color,
+                         .glow = glow,
+                         .transform = fitted,
+                         .finish = PieceFinish(piece.kind)});
         if (meshes.accent.at(ornament)) {
             draws.push_back({.ornament = piece.ornament, .accent = true, .color = neon, .glow = neon * 2.0F,
-                             .transform = fitted});
+                             .transform = fitted, .finish = Finish::Gloss});
         }
     }
     return draws;

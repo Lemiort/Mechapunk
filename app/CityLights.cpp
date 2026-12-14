@@ -104,28 +104,30 @@ std::vector<float> NearestWeights(std::span<const vec3> positions, vec3 focus,
 }  // namespace
 
 void CityView::AddLights(Scene& scene) {
+    // Each light's colour is how bright a white surface facing it shows
+    // (LightOn); UpdateLights sets them.
     scene.AddDirectionalLight(DirectionalLight(0.0F, -1.0F, 0.0F, 0.0F, 0.0F,
-                                               0.0F));  // sun
+                                               0.0F, LightOn(1.0F)));  // sun
     scene.AddDirectionalLight(DirectionalLight(0.4F, -1.0F, 0.6F, 0.0F, 0.0F,
-                                               0.0F));  // sky fill
+                                               0.0F, LightOn(1.0F)));  // sky fill
     scene.AddDirectionalLight(DirectionalLight(-0.3F, -1.0F, -0.4F, 0.0F, 0.0F,
-                                               0.0F));  // inspection
+                                               0.0F, LightOn(1.0F)));  // inspection
     // The trains' head lamps first, so the street lamps SyncLights adds as
     // the city grows follow them.
     trainBeamStart_ = scene.GetSpotLights().size();
     for (std::size_t beam = 0; beam < kTrainBeamPool; ++beam) {
         scene.AddSpotLight(SpotLight(0.0F, kHiddenDepth, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, kHiddenDepth, 0.0F,
-                                     kHeadlampCutoff));
+                                     kHeadlampCutoff, WorldIntensity(0.0F)));
     }
     SyncLights(scene);
     trainSaloonStart_ = scene.GetPointLights().size();
     for (std::size_t saloon = 0; saloon < kTrainSaloonPool; ++saloon) {
-        scene.AddPointLight(PointLight(0.0F, kHiddenDepth, 0.0F, 0.0F, 0.0F, 0.0F, kLampPower));
+        scene.AddPointLight(PointLight(0.0F, kHiddenDepth, 0.0F, 0.0F, 0.0F, 0.0F, WorldIntensity(kLampPower)));
     }
     lampPoolStart_ = scene.GetPointLights().size();
     for (std::size_t lamp = 0; lamp < kLampPool; ++lamp) {
         scene.AddPointLight(PointLight(0.0F, kHiddenDepth, 0.0F, 0.0F, 0.0F,
-                                       0.0F, kLampPower));
+                                       0.0F, WorldIntensity(kLampPower)));
     }
 }
 
@@ -133,9 +135,12 @@ void CityView::SyncLights(Scene& scene) {
     // Street lamps of streets the city grew since the last call (all of them
     // the first time): a spot light each, off by day like the others.
     for (; streetLampsLit_ < streetLamps_.size(); ++streetLampsLit_) {
+        // As bright under the lamp as the lamps were before they fell off
+        // with distance: the pavement is the bulb's height away.
         const vec3& bulb = streetLamps_[streetLampsLit_];
         scene.AddSpotLight(SpotLight(bulb.x, 0.0F, bulb.z, 0.0F, 0.0F, 0.0F,
-                                     bulb.x, bulb.y, bulb.z, kStreetLampCutoff));
+                                     bulb.x, bulb.y, bulb.z, kStreetLampCutoff,
+                                     WorldIntensity(bulb.y * bulb.y)));
     }
     for (NeonSign& sign : neonSigns_) {
         if (sign.lit) {
@@ -156,7 +161,8 @@ void CityView::SyncLights(Scene& scene) {
         }
         neons_.push_back(fresh);
         scene.AddPointLight(PointLight(sign.position.x, sign.position.y, sign.position.z,
-                                       sign.color.r, sign.color.g, sign.color.b, kNeonPower));
+                                       sign.color.r, sign.color.g, sign.color.b,
+                                       WorldIntensity(kNeonPower)));
     }
 }
 
@@ -175,11 +181,11 @@ void CityView::UpdateLights(Scene& scene, double minuteOfDay,
         toward.y = std::max(toward.y, 0.05F);
         directional[0].SetDirection(-glm::normalize(toward));
         directional[0].SetColor(LightThroughSky(sky, sky.sun) * kSunlightScale * sun);
-        directional[1].SetColor(glm::max(kNightSky * (1.0F - (0.35F * overcast)),
+        directional[1].SetColor(glm::max(LinearColor(kNightSky) * (1.0F - (0.35F * overcast)),
                                          SkyLightOf(sky) * kSkyLightScale));
         // Brighter at night, when the sky no longer lights the rooms.
         directional[2].SetColor(selection.building.IsValid()
-                                    ? kInspectionLight * (2.0F - daylight)
+                                    ? LinearColor(kInspectionLight) * (2.0F - daylight)
                                     : vec3(0.0F));
     }
     // Neon dims in daylight but never goes out. Lights shine through walls,
@@ -207,7 +213,7 @@ void CityView::UpdateLights(Scene& scene, double minuteOfDay,
             const vec3 color = sign.unit.IsValid() ? UnitColor(sign.unit) : sign.color;
             points[sign.lightIndex].SetPos(neonPositions[index]);
             points[sign.lightIndex].SetColor(
-                inspected || sign.retired ? vec3(0.0F) : color * neon * neonWeights[index]);
+                inspected || sign.retired ? vec3(0.0F) : LinearColor(color) * neon * neonWeights[index]);
         }
     }
     for (std::size_t lamp = 0; lamp < kLampPool; ++lamp) {
@@ -217,7 +223,7 @@ void CityView::UpdateLights(Scene& scene, double minuteOfDay,
         }
         if (lamp < litLamps_.size()) {
             points[index].SetPos(litLamps_[lamp].position);
-            points[index].SetColor(litLamps_[lamp].color);
+            points[index].SetColor(LinearColor(litLamps_[lamp].color));
         } else {
             points[index].SetPos({0.0F, kHiddenDepth, 0.0F});
             points[index].SetColor(vec3(0.0F));
@@ -246,7 +252,11 @@ void CityView::UpdateLights(Scene& scene, double minuteOfDay,
             SpotLight& lamp = spots[trainBeamStart_ + slot++];
             lamp.SetPos(trainBeams_[index].headlamp);
             lamp.SetTarget(trainBeams_[index].beamTarget);
-            lamp.SetColor(kHeadlampColor * night * weights[index]);
+            // As bright half way down the beam as the beam was all along
+            // before lights fell off with distance.
+            const vec3 beam = trainBeams_[index].beamTarget - trainBeams_[index].headlamp;
+            lamp.SetIntensity(WorldIntensity(glm::dot(beam, beam) * 0.25F));
+            lamp.SetColor(LinearColor(kHeadlampColor) * night * weights[index]);
         }
         for (; slot < kTrainBeamPool && trainBeamStart_ + slot < spots.size(); ++slot) {
             SpotLight& lamp = spots[trainBeamStart_ + slot];
@@ -263,7 +273,7 @@ void CityView::UpdateLights(Scene& scene, double minuteOfDay,
             }
             PointLight& lamp = points[trainSaloonStart_ + slot++];
             lamp.SetPos(trainSaloons_[index]);
-            lamp.SetColor(kSaloonLampColor * night * saloonWeights[index]);
+            lamp.SetColor(LinearColor(kSaloonLampColor) * night * saloonWeights[index]);
         }
         for (; slot < kTrainSaloonPool && trainSaloonStart_ + slot < points.size(); ++slot) {
             points[trainSaloonStart_ + slot].SetPos({0.0F, kHiddenDepth, 0.0F});
@@ -272,7 +282,7 @@ void CityView::UpdateLights(Scene& scene, double minuteOfDay,
     }
     // Street lamps come on at dusk. By day they point nowhere, which the
     // renderer skips.
-    const vec3 street = kStreetLampColor * (1.0F - daylight);
+    const vec3 street = LinearColor(kStreetLampColor) * (1.0F - daylight);
     const bool lit = daylight < 1.0F;
     std::vector<vec3> bulbs;
     bulbs.reserve(spots.size());

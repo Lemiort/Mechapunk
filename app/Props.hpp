@@ -6,6 +6,8 @@
 
 #include <glm/ext/vector_float3.hpp>
 
+#include "Finish.hpp"
+
 namespace mechapunk {
 
 // A model a prop's box can be drawn as (PropPart::mesh).
@@ -24,7 +26,8 @@ enum class PartMesh : std::uint8_t {
 
 // One box of a prop, in meters. The box's base-center sits at `pivot + base`
 // before rotating by `angleX` degrees around the X axis through `pivot`, so
-// limbs can swing about a joint. Colors are linear RGB in [0, 1].
+// limbs can swing about a joint. Colors are as they show on screen (sRGB), in
+// [0, 1]; the renderer turns them to linear light (LinearColor).
 struct PropPart {
     glm::vec3 pivot{0.0F};
     glm::vec3 base{0.0F};
@@ -40,6 +43,8 @@ struct PropPart {
     // The model the box is drawn as, stretched onto it (PartMeshName); none
     // draws the box itself, as does a model that did not load.
     PartMesh mesh{PartMesh::None};
+    // Robots are painted steel (satin); furniture is matte unless it says.
+    Finish finish{Finish::Matte};
 };
 inline constexpr std::size_t kPartMeshes = static_cast<std::size_t>(PartMesh::Count);
 // The model of a part's mesh: "robot_head" for models/robot/robot_head.obj,

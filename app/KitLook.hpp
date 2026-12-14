@@ -15,6 +15,7 @@
 #include <glm/ext/vector_float3.hpp>
 
 #include "BuildingKit.hpp"
+#include "Finish.hpp"
 #include "Transform.hpp"
 
 namespace mechapunk {
@@ -26,6 +27,10 @@ inline constexpr float kKitLitShare = 0.4F;
 // The colour a kind of piece is painted: brick walls, stone trim, dark steel
 // window frames, bronze ornaments, off-white air conditioners, under neon.
 [[nodiscard]] glm::vec3 PieceColor(PieceKind kind);
+// How a kind of piece reflects light: walls, slabs and roofs matte, painted
+// steel (frames, fins, louvres, rails, the clutter) satin, glass and lit
+// tubes glossy.
+[[nodiscard]] Finish PieceFinish(PieceKind kind);
 // A bright colour for each kind's lines in the lab, round the colour wheel.
 [[nodiscard]] glm::vec3 KindLineColor(PieceKind kind);
 // The neon a building takes, picked by its seed.
@@ -65,6 +70,7 @@ struct KitDraw {
     bool cornerHigh{false};
     std::int8_t outward{};  // KitPiece::outward
     std::uint32_t floor{};
+    Finish finish{Finish::Matte};
 };
 
 // The mesh fitted into the piece's box, its front turned out of the wall.

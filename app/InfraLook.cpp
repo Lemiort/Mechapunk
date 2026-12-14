@@ -76,7 +76,10 @@ InfraItem ViaductBetween(vec3 from, vec3 to, float widthMeters, float unit) {
 }
 
 InfraItem RailBetween(vec3 from, vec3 to, float unit) {
-    return {.piece = InfraPiece::Rail, .transform = Spanning(from, to, 1.0F, 1.0F, unit), .color = kRail};
+    return {.piece = InfraPiece::Rail,
+            .transform = Spanning(from, to, 1.0F, 1.0F, unit),
+            .color = kRail,
+            .finish = Finish::Metal};
 }
 
 std::vector<InfraItem> PierUnder(vec3 top, vec3 along, float deckMeters, float unit) {
@@ -103,8 +106,15 @@ std::array<InfraItem, 2> BufferStopAt(vec3 at, vec3 toTrain, float unit) {
     const Transform transform{.position = at,
                               .rotationDegrees = {0.0F, YawAlong(toTrain), 0.0F},
                               .scale = vec3(unit)};
-    return {InfraItem{.piece = InfraPiece::BufferStop, .transform = transform, .color = kTrackSteel},
-            InfraItem{.piece = InfraPiece::BufferHeads, .transform = transform, .color = kBumper, .glows = true}};
+    return {InfraItem{.piece = InfraPiece::BufferStop,
+                      .transform = transform,
+                      .color = kTrackSteel,
+                      .finish = Finish::Satin},
+            InfraItem{.piece = InfraPiece::BufferHeads,
+                      .transform = transform,
+                      .color = kBumper,
+                      .glows = true,
+                      .finish = Finish::Gloss}};
 }
 
 std::vector<InfraItem> PlatformFurniture(vec3 edge, vec3 out, float unit) {
@@ -115,7 +125,8 @@ std::vector<InfraItem> PlatformFurniture(vec3 edge, vec3 out, float unit) {
                                        .rotationDegrees = {0.0F, yaw, 0.0F},
                                        .scale = vec3(unit)},
                          .color = color,
-                         .glows = glows};
+                         .glows = glows,
+                         .finish = glows || piece == InfraPiece::Bench ? Finish::Satin : Finish::Matte};
     };
     std::vector<InfraItem> items{at(InfraPiece::Canopy, edge, kCanopy, false),
                                  at(InfraPiece::CanopyLights, edge, kCanopyLamp, true)};
@@ -131,7 +142,8 @@ std::vector<InfraItem> PlatformFurniture(vec3 edge, vec3 out, float unit) {
 InfraItem SignPostAt(vec3 foot, float unit) {
     return {.piece = InfraPiece::SignPost,
             .transform = {.position = foot, .scale = vec3(unit)},
-            .color = kTrackSteel};
+            .color = kTrackSteel,
+            .finish = Finish::Satin};
 }
 
 }  // namespace mechapunk

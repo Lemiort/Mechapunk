@@ -21,8 +21,7 @@ public:
     // `surface` is the shader the materials name for the forward pipeline
     // (the palette's), `window` the interior-mapping geometry shader.
     InteriorWindowLook(std::shared_ptr<Shader> surface, std::shared_ptr<Shader> window,
-                       std::shared_ptr<Texture2D> atlas, std::shared_ptr<Texture2D> flatNormal,
-                       std::shared_ptr<Texture2D> specular);
+                       std::shared_ptr<Texture2D> atlas, std::shared_ptr<Texture2D> flatNormal);
     // A pane looking into a room of `room`, its light on or off; panorama
     // glass looks into a hall, which ends in the glazing of the next wall at
     // an outside corner (its low end, toward -x or -z of the pane, or high);

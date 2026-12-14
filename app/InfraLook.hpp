@@ -13,6 +13,7 @@
 
 #include <glm/ext/vector_float3.hpp>
 
+#include "Finish.hpp"
 #include "Transform.hpp"
 
 namespace mechapunk {
@@ -41,6 +42,7 @@ struct InfraItem {
     Transform transform;
     glm::vec3 color{};
     bool glows{false};
+    Finish finish{Finish::Matte};
 };
 
 // One track's viaduct between two points of its rails' foot, `widthMeters`

@@ -631,9 +631,9 @@ private:
                 bool changed =
                     ImGui::Combo("Tone mapping", &selected, kOperators.data(),
                                  static_cast<int>(kOperators.size()));
-                changed |= ImGui::SliderFloat("Exposure", &toneMapping.exposure,
-                                              0.25F, 4.0F, "%.2f",
-                                              ImGuiSliderFlags_Logarithmic);
+                // Stops of correction on the camera's exposure.
+                changed |= ImGui::SliderFloat("Exposure (EV)", &toneMapping.exposure,
+                                              -4.0F, 4.0F, "%+.1f");
                 if (changed) {
                     toneMapping.op = static_cast<ToneMapOperator>(selected);
                     renderer_.SetToneMapping(toneMapping);

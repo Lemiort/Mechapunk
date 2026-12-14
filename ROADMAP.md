@@ -177,6 +177,22 @@ game:
 6. Optionally, more point and spot lights: the game's lamp pool is 32 for
    the open floor. That would need instanced light volumes or clustered
    lighting.
+7. **PBR materials.** Done (NEE #77-#83, steps 1-5 of NEE's
+   `docs/pbr-plan.md`): linear light with an sRGB frame, glTF
+   metallic-roughness materials, Cook-Torrance lights in photometric units
+   and a camera exposure. The game names a `Finish` (matte, satin, gloss,
+   metal; `app/Finish.hpp`) on kit pieces, metro pieces, train pieces and
+   props, and `MaterialPalette` makes a material per colour and finish.
+   Colours stay written as they show on screen (`LinearColor`). The light
+   values keep their old scale: a directional light's colour is how bright
+   a white surface facing it shows (`LightOn`, pi lux each), point and
+   spot intensities are in world units (`WorldIntensity`), and the camera
+   stays at EV100 0. Street lamps and train head lamps now fall off with
+   distance, set to match their old brightness under the lamp and half way
+   down the beam. Real daylight, lux and an exposure that follows the time
+   of day are still to do, as is light from the sky on unlit sides (NEE
+   step 6): until then bare metal (rails, wheels) shows dark except where
+   it catches the sun.
 
 ## Recommended next
 

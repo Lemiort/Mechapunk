@@ -247,16 +247,17 @@ void CityView::AddInfra(const InfraItem& item) {
     if (const Mesh* mesh = infraMeshes_.Of(item.piece); mesh != nullptr) {
         statics_.push_back({.mesh = mesh,
                             .transform = item.transform,
-                            .material = item.glows ? assets_.palette->GetGlowing(item.color, item.color * kGlow)
-                                                   : assets_.palette->Get(item.color)});
+                            .material = item.glows ? assets_.palette->GetGlowing(item.color, item.color * kGlow, item.finish)
+                                                   : assets_.palette->Get(item.color, item.finish)});
     }
 }
 
 std::shared_ptr<const Material> CityView::PartMaterial(const PropPart& part,
                                                        vec3 tint) const {
     const vec3 color = part.tinted ? tint : part.color;
-    return part.glows ? assets_.palette->GetGlowing(color, color * kGlow)
-                      : assets_.palette->Get(color);
+    const Finish finish = part.glass ? Finish::Gloss : part.finish;
+    return part.glows ? assets_.palette->GetGlowing(color, color * kGlow, finish)
+                      : assets_.palette->Get(color, finish);
 }
 
 void CityView::AddStaticModel(const PropModel& model, vec3 origin,

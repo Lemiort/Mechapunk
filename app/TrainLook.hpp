@@ -19,6 +19,7 @@
 
 #include <glm/ext/vector_float3.hpp>
 
+#include "Finish.hpp"
 #include "Transform.hpp"
 
 namespace mechapunk {
@@ -46,12 +47,13 @@ inline constexpr std::size_t kTrainPieces = static_cast<std::size_t>(TrainPiece:
 // assets/models/metro/metro_body.obj.
 [[nodiscard]] const char* TrainPieceName(TrainPiece piece);
 
-// What a piece is painted: a colour, a glow (black for none) and whether it
-// is glass, drawn see-through.
+// What a piece is painted: a colour, a glow (black for none), whether it
+// is glass, drawn see-through, and its finish.
 struct TrainPieceLook {
     glm::vec3 color{0.0F};
     glm::vec3 glow{0.0F};
     bool glass{false};
+    Finish finish{Finish::Satin};
 };
 [[nodiscard]] TrainPieceLook TrainPieceLookOf(TrainPiece piece);
 

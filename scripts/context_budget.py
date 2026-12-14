@@ -201,7 +201,7 @@ MODULES = {
     "lab-work-rooms": ["app/BuildingKit.hpp", I + "architect/KitPlan.hpp", I + "architect/LabPlan.hpp", "app/LabFurnish.hpp",
                        "app/LabInteriorWorkRooms.cpp"],
     "lab-homes": [I + "architect/LabPlan.hpp", "sim/src/architect/LabInteriorHomes.cpp"],
-    "rendering": ["app/GameRenderer.hpp", "app/GameRenderer.cpp", "app/Props.hpp",
+    "rendering": ["app/GameRenderer.hpp", "app/GameRenderer.cpp", "app/Finish.hpp", "app/Props.hpp",
                   "app/Props.cpp", "app/ModelSet.hpp", "tests/FigureTests.cpp", "app/Rain.hpp", "app/Rain.cpp", "app/OrbitCamera.hpp"],
     "interior-windows": ["app/InteriorWindows.hpp", "app/InteriorWindows.cpp", "app/InteriorWindowLook.hpp",
                          "app/InteriorWindowLook.cpp", "tests/InteriorWindowTests.cpp",

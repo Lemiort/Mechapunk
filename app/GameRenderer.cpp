@@ -6,6 +6,7 @@
 
 #include <algorithm>
 #include <array>
+#include <numbers>
 #include <exception>
 #include <vector>
 #include <cstdint>
@@ -16,6 +17,7 @@
 #include <string>
 #include <utility>
 
+#include "ColorSpace.hpp"
 #include "Shader.hpp"
 #include "Texture.hpp"
 #include "Util.hpp"
@@ -23,7 +25,8 @@
 namespace mechapunk {
 
 namespace {
-constexpr float kExposure = 1.0F;
+// Stops on top of the camera's exposure (EV100 0): the look tuned before PBR.
+constexpr float kExposure = 0.0F;
 constexpr float kBloomStrength = 0.4F;
 
 struct ShaderStage {
@@ -34,38 +37,36 @@ struct ShaderStage {
 std::shared_ptr<Shader> LoadShader(std::initializer_list<ShaderStage> stages) {
     auto shader = std::make_shared<Shader>();
     for (const auto& [path, type] : stages) {
-        shader->AddShader(ReadFile(path), type);
+        shader->AddShader(ReadShaderSource(path), type);
     }
     shader->Link();
     return shader;
 }
 
-std::shared_ptr<Texture2D> LoadTexture(const std::string& path) {
+std::shared_ptr<Texture2D> LoadTexture(const std::string& path,
+                                       ColorSpace colorSpace) {
     auto texture = std::make_shared<Texture2D>();
-    if (!texture->Load(path)) {
+    if (!texture->Load(path, colorSpace)) {
         throw std::runtime_error("Unable to load texture " + path);
     }
     return texture;
 }
 
-// Flat, mostly matte surface of one color texture.
+// A surface of one color texture and a finish.
 std::shared_ptr<Material> MakeSurface(
     const std::shared_ptr<Shader>& shader, const std::string& colorTexture,
-    const std::shared_ptr<Texture2D>& flatNormal,
-    const std::shared_ptr<Texture2D>& specular) {
+    const std::shared_ptr<Texture2D>& flatNormal, Finish finish) {
     auto material = std::make_shared<Material>(gsl_lite::not_null{shader});
-    material->SetColorTexture(LoadTexture(colorTexture));
+    material->SetBaseColorTexture(LoadTexture(colorTexture, ColorSpace::Srgb));
     material->SetNormalTexture(flatNormal);
-    material->SetSpecularTexture(specular);
+    const FinishValues values = ValuesOf(finish);
+    material->SetMetallic(values.metallic);
+    material->SetRoughness(values.roughness);
     return material;
 }
-// A 1x1 texture of one color.
-std::shared_ptr<Texture2D> SolidTexture(glm::vec3 color) {
-    const std::array<std::uint8_t, 4> pixel{
-        static_cast<std::uint8_t>(std::clamp(color.r, 0.0F, 1.0F) * 255.0F),
-        static_cast<std::uint8_t>(std::clamp(color.g, 0.0F, 1.0F) * 255.0F),
-        static_cast<std::uint8_t>(std::clamp(color.b, 0.0F, 1.0F) * 255.0F),
-        255};
+// A 1x1 white texture: the palette's colors are base color factors over it.
+std::shared_ptr<Texture2D> WhiteTexture() {
+    const std::array<std::uint8_t, 4> pixel{255, 255, 255, 255};
     GLuint texture = 0;
     glCreateTextures(GL_TEXTURE_2D, 1, &texture);
     glTextureStorage2D(texture, 1, GL_RGBA8, 1, 1);
@@ -77,47 +78,84 @@ std::shared_ptr<Texture2D> SolidTexture(glm::vec3 color) {
 }
 }  // namespace
 
+glm::vec3 LinearColor(glm::vec3 color) {
+    const float strongest = std::max({color.r, color.g, color.b});
+    const float scale = strongest > 1.0F ? strongest : 1.0F;
+    const auto channel = [scale](float value) {
+        return SrgbToLinear(std::clamp(value / scale, 0.0F, 1.0F)) * scale;
+    };
+    return {channel(color.r), channel(color.g), channel(color.b)};
+}
+
+Illuminance LightOn(float shown) {
+    return Illuminance{shown * std::numbers::pi_v<float>};
+}
+
+LuminousIntensity WorldIntensity(float shown) {
+    return LuminousIntensity{shown * std::numbers::pi_v<float>};
+}
+
+FinishValues ValuesOf(Finish finish) {
+    switch (finish) {
+        case Finish::Matte: return {.metallic = 0.0F, .roughness = 0.85F};
+        case Finish::Satin: return {.metallic = 0.0F, .roughness = 0.5F};
+        case Finish::Gloss: return {.metallic = 0.0F, .roughness = 0.22F};
+        case Finish::Metal: return {.metallic = 1.0F, .roughness = 0.4F};
+    }
+    return {};
+}
+
 MaterialPalette::MaterialPalette(std::shared_ptr<Shader> shader,
-                                 std::shared_ptr<Texture2D> flatNormal,
-                                 std::shared_ptr<Texture2D> specular)
+                                 std::shared_ptr<Texture2D> white,
+                                 std::shared_ptr<Texture2D> flatNormal)
     : shader_(std::move(shader)),
-      flatNormal_(std::move(flatNormal)),
-      specular_(std::move(specular)) {}
+      white_(std::move(white)),
+      flatNormal_(std::move(flatNormal)) {}
 
 namespace {
-// Colors are shared at 8 bits per channel.
-std::uint32_t ColorKey(glm::vec3 color) {
+// Colors are shared at 8 bits per channel, and by finish.
+std::uint32_t ColorKey(glm::vec3 color, Finish finish = Finish::Matte) {
     const auto channel = [](float value) {
         return static_cast<std::uint32_t>(std::clamp(value, 0.0F, 1.0F) * 255.0F);
     };
-    return (channel(color.r) << 16U) | (channel(color.g) << 8U) | channel(color.b);
+    return (static_cast<std::uint32_t>(finish) << 24U) | (channel(color.r) << 16U) |
+           (channel(color.g) << 8U) | channel(color.b);
 }
 }  // namespace
 
-std::shared_ptr<Material> MaterialPalette::Make(glm::vec3 color) const {
+std::shared_ptr<Material> MaterialPalette::Make(glm::vec3 color, Finish finish) const {
     auto material = std::make_shared<Material>(gsl_lite::not_null{shader_});
-    material->SetColorTexture(SolidTexture(color));
+    material->SetBaseColorTexture(white_);
+    material->SetBaseColor(glm::vec4{LinearColor(glm::clamp(color, 0.0F, 1.0F)), 1.0F});
     material->SetNormalTexture(flatNormal_);
-    material->SetSpecularTexture(specular_);
+    const FinishValues values = ValuesOf(finish);
+    material->SetMetallic(values.metallic);
+    material->SetRoughness(values.roughness);
     return material;
 }
 
-std::shared_ptr<const Material> MaterialPalette::Get(glm::vec3 color) {
-    const std::uint32_t key = ColorKey(color);
+std::shared_ptr<const Material> MaterialPalette::Get(glm::vec3 color, Finish finish) {
+    const std::uint32_t key = ColorKey(color, finish);
     auto found = cache_.find(key);
     if (found == cache_.end()) {
-        found = cache_.emplace(key, Make(color)).first;
+        found = cache_.emplace(key, Make(color, finish)).first;
     }
     return found->second;
 }
 
 std::shared_ptr<const Material> MaterialPalette::GetGlowing(glm::vec3 color,
-                                                            glm::vec3 emissive) {
-    const auto key = std::make_pair(ColorKey(color), ColorKey(emissive));
+                                                            glm::vec3 emissive,
+                                                            Finish finish) {
+    // Emissive colors may pass 1: the key keeps their hue at 8 bits and their
+    // strength apart.
+    const float strength = std::max({emissive.r, emissive.g, emissive.b, 1.0F});
+    const auto key = std::make_pair(ColorKey(color, finish),
+                                    ColorKey(emissive / strength) ^
+                                        (static_cast<std::uint32_t>(strength * 16.0F) << 24U));
     auto found = glowing_.find(key);
     if (found == glowing_.end()) {
-        Glowing glowing{.material = Make(color), .emissive = emissive};
-        glowing.material->SetEmissiveColor(emissive * glow_);
+        Glowing glowing{.material = Make(color, finish), .emissive = LinearColor(emissive)};
+        glowing.material->SetEmissiveColor(glowing.emissive * glow_);
         found = glowing_.emplace(key, std::move(glowing)).first;
     }
     return found->second.material;
@@ -173,6 +211,11 @@ GameRenderer::GameRenderer(int width, int height) {
                     {"shaders/particle.fsh", ShaderType::Fragment}});
 
     gBuffer_ = std::make_shared<GBuffer>(width, height);
+    postProcess_ = std::make_shared<PostProcess>(PostProcessResources{
+        .toneMapShader = gsl_lite::not_null{toneMapShader_},
+        .bloomDownsampleShader = gsl_lite::not_null{bloomDownsampleShader_},
+        .bloomUpsampleShader = gsl_lite::not_null{bloomUpsampleShader_},
+        .skyShader = gsl_lite::not_null{skyShader_}});
     forwardPipeline_ =
         std::make_unique<ForwardPipeline>(gsl_lite::not_null{meshShader_});
     const auto passMaterial = [](const std::shared_ptr<Shader>& shader) {
@@ -188,41 +231,39 @@ GameRenderer::GameRenderer(int width, int height) {
             .spotLightShader = gsl_lite::not_null{spotLightShader_},
             .directionalLightShader =
                 gsl_lite::not_null{directionalLightShader_},
-            .toneMapShader = gsl_lite::not_null{toneMapShader_},
-            .bloomDownsampleShader = gsl_lite::not_null{bloomDownsampleShader_},
-            .bloomUpsampleShader = gsl_lite::not_null{bloomUpsampleShader_},
-            .skyShader = gsl_lite::not_null{skyShader_},
+            .postProcess = gsl_lite::not_null{postProcess_},
             .stencilMaterial = passMaterial(stencilShader_),
             .pointLightMaterial = passMaterial(pointLightShader_),
             .spotLightMaterial = passMaterial(spotLightShader_),
             .directionalLightMaterial =
                 passMaterial(directionalLightShader_)});
     // Filmic: bright neon and lamps roll off instead of clipping flat.
-    deferredPipeline_->SetToneMapping(
+    postProcess_->SetToneMapping(
         {.op = ToneMapOperator::Aces, .exposure = kExposure});
     // Neon and bulbs shine above 1 and spill a soft halo.
-    deferredPipeline_->SetBloom({.strength = kBloomStrength});
+    postProcess_->SetBloom({.strength = kBloomStrength});
 
-    const auto flatNormal = LoadTexture("textures/normal_up.jpg");
-    const auto matte = LoadTexture("textures/mp_specular_low.png");
-    const auto surface = [&](const char* texture) {
-        return MakeSurface(meshShader_, texture, flatNormal, matte);
+    const auto flatNormal = LoadTexture("textures/normal_up.jpg", ColorSpace::Linear);
+    const auto surface = [&](const char* texture, Finish finish = Finish::Matte) {
+        return MakeSurface(meshShader_, texture, flatNormal, finish);
     };
     assets_.ground = surface("textures/mp_ground.png");
     assets_.street = surface("textures/mp_street.png");
     assets_.habitat = surface("textures/mp_habitat.png");
     assets_.workplace = surface("textures/mp_workplace.png");
     assets_.tower = surface("textures/mp_tower.png");
-    assets_.robot = surface("textures/mp_robot.png");
+    assets_.robot = surface("textures/mp_robot.png", Finish::Satin);
     assets_.highlight = surface("textures/mp_highlight.png");
     assets_.palette =
-        std::make_unique<MaterialPalette>(meshShader_, flatNormal, matte);
+        std::make_unique<MaterialPalette>(meshShader_, WhiteTexture(), flatNormal);
     try {
         assets_.windows = std::make_unique<InteriorWindowLook>(
             meshShader_,
             LoadShader({{"shaders/InteriorWindow.vsh", ShaderType::Vertex},
                         {"shaders/InteriorWindow.fsh", ShaderType::Fragment}}),
-            LoadTexture("textures/interiors.png"), flatNormal, matte);
+            // Read as stored: the window shader works in screen colours
+            // and converts what it writes to linear light.
+            LoadTexture("textures/interiors.png", ColorSpace::Linear), flatNormal);
     } catch (const std::exception& error) {
         spdlog::warn("interior windows off: {}", error.what());
     }
