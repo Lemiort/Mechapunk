@@ -32,7 +32,8 @@ inline constexpr float kKitLitShare = 0.4F;
 // tubes glossy.
 [[nodiscard]] Finish PieceFinish(PieceKind kind);
 // What a kind of piece is made of: brick walls, concrete slabs and parapets,
-// gravel roofs, painted steel fins, louvres, rails and clutter.
+// gravel roofs, plaster partitions and laminate floors inside. Painted steel
+// (frames, fins, louvres, rails, clutter) is plain paint.
 [[nodiscard]] Pattern PiecePattern(PieceKind kind);
 // A bright colour for each kind's lines in the lab, round the colour wheel.
 [[nodiscard]] glm::vec3 KindLineColor(PieceKind kind);

@@ -113,7 +113,7 @@ std::array<InfraItem, 2> BufferStopAt(vec3 at, vec3 toTrain, float unit) {
                       .transform = transform,
                       .color = kTrackSteel,
                       .finish = Finish::Satin,
-                      .pattern = Pattern::PaintedMetal},
+                      .pattern = Pattern::BareMetal},
             InfraItem{.piece = InfraPiece::BufferHeads,
                       .transform = transform,
                       .color = kBumper,
@@ -131,9 +131,7 @@ std::vector<InfraItem> PlatformFurniture(vec3 edge, vec3 out, float unit) {
                          .color = color,
                          .glows = glows,
                          .finish = glows || piece == InfraPiece::Bench ? Finish::Satin : Finish::Matte,
-                         .pattern = piece == InfraPiece::Bench    ? Pattern::PaintedMetal
-                                    : piece == InfraPiece::Canopy ? Pattern::Concrete
-                                                                  : Pattern::None};
+                         .pattern = piece == InfraPiece::Canopy ? Pattern::Concrete : Pattern::None};
     };
     std::vector<InfraItem> items{at(InfraPiece::Canopy, edge, kCanopy, false),
                                  at(InfraPiece::CanopyLights, edge, kCanopyLamp, true)};
@@ -151,7 +149,7 @@ InfraItem SignPostAt(vec3 foot, float unit) {
             .transform = {.position = foot, .scale = vec3(unit)},
             .color = kTrackSteel,
             .finish = Finish::Satin,
-            .pattern = Pattern::PaintedMetal};
+            .pattern = Pattern::BareMetal};
 }
 
 }  // namespace mechapunk

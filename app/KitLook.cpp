@@ -60,14 +60,10 @@ Pattern PiecePattern(PieceKind kind) {
         case PieceKind::Wall: return Pattern::Brick;
         case PieceKind::Slab:
         case PieceKind::Parapet:
-        case PieceKind::Partition: return Pattern::Concrete;
+            return Pattern::Concrete;
+        case PieceKind::Partition: return Pattern::Plaster;
+        case PieceKind::Finish: return Pattern::Floor;
         case PieceKind::Roof: return Pattern::Roof;
-        // Frames (sills, mullions, copings) stay plain paint: a few
-        // centimetres across, a scan's wear reads as noise on them.
-        case PieceKind::Fin:
-        case PieceKind::Louvre:
-        case PieceKind::Rail:
-        case PieceKind::Clutter: return Pattern::PaintedMetal;
         default: return Pattern::None;
     }
 }

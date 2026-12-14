@@ -20,7 +20,8 @@ enum class Finish : std::uint8_t {
 // What a surface is made of, drawn with a scanned texture set (Poly Haven,
 // CC0; assets/textures/pbr, see CREDITS.md) at its real size: the look's
 // colour stays the surface's colour, the texture adds grain, bumps and
-// worn patches. None is a plain colour.
+// worn patches. None is a plain colour: painted steel and train bodies are
+// smooth paint, their finish alone.
 enum class Pattern : std::uint8_t {
     None,
     Concrete,      // slabs, parapets, viaducts, piers
@@ -29,8 +30,9 @@ enum class Pattern : std::uint8_t {
     Asphalt,       // roads
     Paving,        // pavements and paths
     Grass,         // parks and verges
-    PaintedMetal,  // frames, fins, louvres, rails, train bodies
-    BareMetal,     // rails, wheels, running gear
+    BareMetal,     // rails, wheels, running gear, track steel
+    Plaster,       // inside walls
+    Floor,         // laminate floors inside
     Count
 };
 inline constexpr std::size_t kPatterns = static_cast<std::size_t>(Pattern::Count);

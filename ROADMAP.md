@@ -199,11 +199,13 @@ game:
    Surfaces carry scanned texture sets too (Poly Haven, CC0, 1k;
    `assets/textures/pbr`, credits there): a `Pattern` beside the finish
    (brick walls, concrete slabs, parapets and viaducts, gravel roofs,
-   asphalt roads, paving, grass, painted and bare steel), drawn by
+   asphalt roads, paving, grass, bare steel; plaster partitions and
+   laminate floors inside), drawn by
    `shaders/Textured.fsh` projected from three sides at its real size, so
    no mesh needs UVs. The look's colour stays the surface's colour: the
    texture is divided by its own mean and adds only grain, bumps and
-   roughness. Trim (frames, sills, copings) stays plain. `--look-at 12:00c`
+   roughness. Painted steel (trim, fins, louvres, rails, train bodies) is
+   smooth paint with no scan. The cut-open interior is not yet seen in game. `--look-at 12:00c`
    takes close shots (40 m) to see them. Brick is chosen by piece kind, not
    by the building's style: a glass tower's solid walls are brick too.
 

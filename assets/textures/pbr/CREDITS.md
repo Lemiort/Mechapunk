@@ -13,5 +13,6 @@ map (OpenGL), `<name>_arm.jpg` occlusion, roughness, metal. Drawn as patterns
 | concrete | concrete_wall_008 | 2.71 |
 | brick | brick_wall_02 | 2.00 |
 | roof | gravel_concrete_02 | 2.10 |
-| painted_metal | rusty_painted_metal | 2.20 |
 | bare_metal | metal_plate_02 | 2.00 |
+| plaster | plaster_grey_04 | 1.50 |
+| floor | laminate_floor_02 | 1.70 |

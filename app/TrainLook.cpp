@@ -63,7 +63,7 @@ const char* TrainPieceName(TrainPiece piece) {
 TrainPieceLook TrainPieceLookOf(TrainPiece piece) {
     switch (piece) {
         // Lacquered outside, worn inside, bare steel where it rolls.
-        case TrainPiece::Body: return {.color = kYellow, .finish = Finish::Gloss, .pattern = Pattern::PaintedMetal};
+        case TrainPiece::Body: return {.color = kYellow, .finish = Finish::Gloss};
         case TrainPiece::Poles: return {.color = kYellow};
         case TrainPiece::Mask:
         case TrainPiece::Door: return {.color = kBlack, .finish = Finish::Gloss};

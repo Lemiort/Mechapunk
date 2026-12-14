@@ -67,8 +67,8 @@ std::shared_ptr<Material> MakeSurface(
 // The scanned texture sets (assets/textures/pbr/<name>_diff, _nor_gl, _arm
 // .jpg, Poly Haven, CC0) and the meters each covers, by pattern. A set that
 // does not load leaves its pattern plain.
-// Hue: brick keeps its mortar and grass its straw; painted metal shows only
-// its wear, so the paint is the look's colour and not the scan's blue.
+// Hue: brick keeps its mortar, grass its straw and a floor its wood grain;
+// the rest show only lightness under the look's colour.
 struct PatternFile {
     Pattern pattern;
     const char* name;
@@ -82,8 +82,9 @@ constexpr std::array kPatternFiles{
     PatternFile{Pattern::Asphalt, "asphalt", 3.0F, 0.0F},
     PatternFile{Pattern::Paving, "paving", 2.0F, 0.3F},
     PatternFile{Pattern::Grass, "grass", 2.0F, 1.0F},
-    PatternFile{Pattern::PaintedMetal, "painted_metal", 2.2F, 0.0F},
     PatternFile{Pattern::BareMetal, "bare_metal", 2.0F, 0.0F},
+    PatternFile{Pattern::Plaster, "plaster", 1.5F, 0.0F},
+    PatternFile{Pattern::Floor, "floor", 1.7F, 1.0F},
 };
 
 // The colours of roads and of the land round the city.
