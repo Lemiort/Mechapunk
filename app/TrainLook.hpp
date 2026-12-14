@@ -54,6 +54,7 @@ struct TrainPieceLook {
     glm::vec3 glow{0.0F};
     bool glass{false};
     Finish finish{Finish::Satin};
+    Pattern pattern{Pattern::None};
 };
 [[nodiscard]] TrainPieceLook TrainPieceLookOf(TrainPiece piece);
 

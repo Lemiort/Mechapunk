@@ -1,8 +1,12 @@
 #pragma once
 
+#include <array>
 #include <cstdint>
 #include <map>
 #include <memory>
+#include <optional>
+#include <utility>
+#include <vector>
 #include <span>
 #include <string>
 
@@ -49,14 +53,31 @@ struct FinishValues {
 };
 [[nodiscard]] FinishValues ValuesOf(Finish finish);
 
-// Solid-color surfaces, made on first use and shared by color and finish.
+// A pattern's textures (Finish.hpp) and how many meters one covers.
+struct PatternTextures {
+    std::shared_ptr<Texture2D> base;    // sRGB
+    std::shared_ptr<Texture2D> normal;  // GL normal map
+    std::shared_ptr<Texture2D> arm;     // occlusion, roughness, metal
+    float meters{2.0F};
+    // How much of the texture's own hue shows over the surface's colour.
+    float hue{1.0F};
+};
+
+// Surfaces of a colour, a finish and a pattern, made on first use and shared.
 class MaterialPalette {
 public:
     MaterialPalette(std::shared_ptr<Shader> shader,
                     std::shared_ptr<Texture2D> white,
                     std::shared_ptr<Texture2D> flatNormal);
+    // Patterns drawn with `textured` (shaders/Textured.vsh and .fsh); a
+    // pattern without textures is drawn plain.
+    void SetPatterns(std::shared_ptr<Shader> textured,
+                     std::array<std::optional<PatternTextures>, kPatterns> patterns);
+    // How many world units make a meter: patterns are drawn at their size.
+    void SetUnitsPerMeter(float unitsPerMeter);
     [[nodiscard]] std::shared_ptr<const Material> Get(glm::vec3 color,
-                                                      Finish finish = Finish::Matte);
+                                                      Finish finish = Finish::Matte,
+                                                      Pattern pattern = Pattern::None);
     // A surface of `color` that also gives off light of `emissive`, such as
     // a neon tube, a screen or a lit window. Every glowing surface is scaled
     // by the glow set with SetGlow.
@@ -71,11 +92,17 @@ private:
         std::shared_ptr<Material> material;
         glm::vec3 emissive;
     };
-    [[nodiscard]] std::shared_ptr<Material> Make(glm::vec3 color, Finish finish) const;
+    [[nodiscard]] std::shared_ptr<Material> Make(glm::vec3 color, Finish finish,
+                                                 Pattern pattern = Pattern::None);
+    void SetTiling(Material& material, Pattern pattern) const;
 
     std::shared_ptr<Shader> shader_;
     std::shared_ptr<Texture2D> white_;
     std::shared_ptr<Texture2D> flatNormal_;
+    std::shared_ptr<Shader> textured_;
+    std::array<std::optional<PatternTextures>, kPatterns> patterns_{};
+    std::vector<std::pair<std::shared_ptr<Material>, Pattern>> patterned_;
+    float unitsPerMeter_{1.0F};
     std::map<std::uint32_t, std::shared_ptr<Material>> cache_;
     std::map<std::pair<std::uint32_t, std::uint32_t>, Glowing> glowing_;
     float glow_{1.0F};
@@ -93,6 +120,9 @@ struct RenderAssets {
     std::shared_ptr<Material> tower;
     std::shared_ptr<Material> robot;
     std::shared_ptr<Material> highlight;
+    // Roads and the land round the city: asphalt and concrete (patterns).
+    std::shared_ptr<const Material> road;
+    std::shared_ptr<const Material> land;
     // Colors of walls, furniture and robots.
     std::unique_ptr<MaterialPalette> palette;
     // Window panes with a room behind them; null when the shader or the room

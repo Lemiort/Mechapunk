@@ -55,6 +55,23 @@ Finish PieceFinish(PieceKind kind) {
     }
 }
 
+Pattern PiecePattern(PieceKind kind) {
+    switch (kind) {
+        case PieceKind::Wall: return Pattern::Brick;
+        case PieceKind::Slab:
+        case PieceKind::Parapet:
+        case PieceKind::Partition: return Pattern::Concrete;
+        case PieceKind::Roof: return Pattern::Roof;
+        // Frames (sills, mullions, copings) stay plain paint: a few
+        // centimetres across, a scan's wear reads as noise on them.
+        case PieceKind::Fin:
+        case PieceKind::Louvre:
+        case PieceKind::Rail:
+        case PieceKind::Clutter: return Pattern::PaintedMetal;
+        default: return Pattern::None;
+    }
+}
+
 vec3 KindLineColor(PieceKind kind) {
     const float hue = static_cast<float>(kind) / static_cast<float>(kPieceKinds) * 6.0F;
     const auto channel = [&](float offset) {
@@ -127,7 +144,8 @@ std::vector<KitDraw> LookOf(std::span<const KitPiece> pieces, std::uint64_t seed
                              .cornerHigh = piece.cornerHigh,
                              .outward = piece.outward,
                              .floor = piece.floor,
-                             .finish = PieceFinish(piece.kind)});
+                             .finish = PieceFinish(piece.kind),
+                             .pattern = PiecePattern(piece.kind)});
             continue;
         }
         const Transform fitted = FitOrnament(*mesh, piece);
@@ -135,7 +153,8 @@ std::vector<KitDraw> LookOf(std::span<const KitPiece> pieces, std::uint64_t seed
                          .color = color,
                          .glow = glow,
                          .transform = fitted,
-                         .finish = PieceFinish(piece.kind)});
+                         .finish = PieceFinish(piece.kind),
+                         .pattern = PiecePattern(piece.kind)});
         if (meshes.accent.at(ornament)) {
             draws.push_back({.ornament = piece.ornament, .accent = true, .color = neon, .glow = neon * 2.0F,
                              .transform = fitted, .finish = Finish::Gloss});

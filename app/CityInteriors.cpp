@@ -284,7 +284,7 @@ void CityView::SubmitInterior(RenderQueue& queue, const WorldFrame& frame,
                                                                     : draw.accent ? kitAccents_.at(ornament).get()
                                                                                   : kitMeshes_.at(ornament).get();
                 const std::shared_ptr<const Material> material = draw.glow == vec3(0.0F)
-                                                                      ? assets_.palette->Get(draw.color, draw.finish)
+                                                                      ? assets_.palette->Get(draw.color, draw.finish, draw.pattern)
                                                                       : assets_.palette->GetGlowing(draw.color, draw.glow, draw.finish);
                 queue.SubmitOpaqueMesh(*mesh, Transform{.position = ShapeToWorld(shape, draw.transform.position),
                                                         .rotationDegrees = draw.transform.rotationDegrees + vec3{0.0F, turn, 0.0F},
@@ -351,7 +351,7 @@ void CityView::SubmitInterior(RenderQueue& queue, const WorldFrame& frame,
                                                      : kitMeshes_.at(ornament).get();
                 const std::shared_ptr<const Material> material =
                     draw.glow == vec3(0.0F)
-                        ? assets_.palette->Get(draw.color, draw.finish)
+                        ? assets_.palette->Get(draw.color, draw.finish, draw.pattern)
                         : assets_.palette->GetGlowing(draw.color, draw.glow, draw.finish);
                 Group& group = groups[{mesh, material.get()}];
                 group.mesh = mesh;

@@ -72,14 +72,16 @@ const char* InfraPieceName(InfraPiece piece) {
 InfraItem ViaductBetween(vec3 from, vec3 to, float widthMeters, float unit) {
     return {.piece = InfraPiece::Viaduct,
             .transform = Spanning(from, to, kViaductModelLength, widthMeters / kViaductModelWidth, unit),
-            .color = kConcrete};
+            .color = kConcrete,
+            .pattern = Pattern::Concrete};
 }
 
 InfraItem RailBetween(vec3 from, vec3 to, float unit) {
     return {.piece = InfraPiece::Rail,
             .transform = Spanning(from, to, 1.0F, 1.0F, unit),
             .color = kRail,
-            .finish = Finish::Metal};
+            .finish = Finish::Metal,
+            .pattern = Pattern::BareMetal};
 }
 
 std::vector<InfraItem> PierUnder(vec3 top, vec3 along, float deckMeters, float unit) {
@@ -92,7 +94,8 @@ std::vector<InfraItem> PierUnder(vec3 top, vec3 along, float deckMeters, float u
                          .transform = {.position = {top.x, y, top.z},
                                        .rotationDegrees = {0.0F, yaw, 0.0F},
                                        .scale = scale},
-                         .color = kConcrete};
+                         .color = kConcrete,
+                         .pattern = Pattern::Concrete};
     };
     std::vector<InfraItem> pier{at(InfraPiece::PierFoot, 0.0F, vec3(unit)),
                                 at(InfraPiece::PierCap, capTop, vec3(unit))};
@@ -109,7 +112,8 @@ std::array<InfraItem, 2> BufferStopAt(vec3 at, vec3 toTrain, float unit) {
     return {InfraItem{.piece = InfraPiece::BufferStop,
                       .transform = transform,
                       .color = kTrackSteel,
-                      .finish = Finish::Satin},
+                      .finish = Finish::Satin,
+                      .pattern = Pattern::PaintedMetal},
             InfraItem{.piece = InfraPiece::BufferHeads,
                       .transform = transform,
                       .color = kBumper,
@@ -126,7 +130,10 @@ std::vector<InfraItem> PlatformFurniture(vec3 edge, vec3 out, float unit) {
                                        .scale = vec3(unit)},
                          .color = color,
                          .glows = glows,
-                         .finish = glows || piece == InfraPiece::Bench ? Finish::Satin : Finish::Matte};
+                         .finish = glows || piece == InfraPiece::Bench ? Finish::Satin : Finish::Matte,
+                         .pattern = piece == InfraPiece::Bench    ? Pattern::PaintedMetal
+                                    : piece == InfraPiece::Canopy ? Pattern::Concrete
+                                                                  : Pattern::None};
     };
     std::vector<InfraItem> items{at(InfraPiece::Canopy, edge, kCanopy, false),
                                  at(InfraPiece::CanopyLights, edge, kCanopyLamp, true)};
@@ -143,7 +150,8 @@ InfraItem SignPostAt(vec3 foot, float unit) {
     return {.piece = InfraPiece::SignPost,
             .transform = {.position = foot, .scale = vec3(unit)},
             .color = kTrackSteel,
-            .finish = Finish::Satin};
+            .finish = Finish::Satin,
+            .pattern = Pattern::PaintedMetal};
 }
 
 }  // namespace mechapunk

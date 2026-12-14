@@ -70,7 +70,7 @@ void CityView::BuildStaticBatches() {
     // hide with its block while it is open; streets never do. Each
     // building's footprint is its own lot (task S4a).
     const auto owner = [&](const StaticItem& item) -> std::uint64_t {
-        if (item.mesh != assets_.cube.get() || item.material == assets_.street) {
+        if (item.mesh != assets_.cube.get() || item.material == assets_.road) {
             return 0;
         }
         for (const auto& [id, shape] : shapes_) {
@@ -142,8 +142,8 @@ void CityView::AddPark(sim::LandRect lot, sim::Pcg32& random) {
     const float across = std::min(widthMeters, depthMeters);
     const vec3 center{(static_cast<float>(lot.x0 + lot.x1)) * 0.5F * kS, 0.0F,
                       (static_cast<float>(lot.z0 + lot.z1)) * 0.5F * kS};
-    const std::shared_ptr<const Material> grass = assets_.palette->Get(kGrass);
-    const std::shared_ptr<const Material> path = assets_.palette->Get(kPavement);
+    const std::shared_ptr<const Material> grass = assets_.palette->Get(kGrass, Finish::Matte, Pattern::Grass);
+    const std::shared_ptr<const Material> path = assets_.palette->Get(kPavement, Finish::Matte, Pattern::Paving);
     statics_.push_back({.mesh = assets_.cube.get(),
                         .transform = {.position = center,
                                       .rotationDegrees = vec3(0.0F),
@@ -248,7 +248,7 @@ void CityView::AddInfra(const InfraItem& item) {
         statics_.push_back({.mesh = mesh,
                             .transform = item.transform,
                             .material = item.glows ? assets_.palette->GetGlowing(item.color, item.color * kGlow, item.finish)
-                                                   : assets_.palette->Get(item.color, item.finish)});
+                                                   : assets_.palette->Get(item.color, item.finish, item.pattern)});
     }
 }
 

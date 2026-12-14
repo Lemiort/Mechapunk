@@ -84,7 +84,7 @@ void CityView::SubmitTrains(RenderQueue& queue, double renderTick) {
                 }
                 const TrainPieceLook look = TrainPieceLookOf(draw.piece);
                 const auto material = look.glow == vec3(0.0F)
-                                          ? assets_.palette->Get(look.color, look.finish)
+                                          ? assets_.palette->Get(look.color, look.finish, look.pattern)
                                           : assets_.palette->GetGlowing(look.color, look.glow, look.finish);
                 if (look.glass) {
                     queue.SubmitTransparentMesh(*mesh, draw.transform, material, kTrainGlassOpacity);

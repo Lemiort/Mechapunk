@@ -43,6 +43,7 @@ struct InfraItem {
     glm::vec3 color{};
     bool glows{false};
     Finish finish{Finish::Matte};
+    Pattern pattern{Pattern::None};
 };
 
 // One track's viaduct between two points of its rails' foot, `widthMeters`

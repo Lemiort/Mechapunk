@@ -16,6 +16,8 @@ namespace mechapunk {
 struct LookAt {
     double minuteOfDay{};
     bool rain{false};
+    // Close up: low over the city's middle, 40 m away, to see surfaces.
+    bool close{false};
 };
 
 struct Options {

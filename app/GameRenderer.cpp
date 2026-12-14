@@ -64,6 +64,54 @@ std::shared_ptr<Material> MakeSurface(
     material->SetRoughness(values.roughness);
     return material;
 }
+// The scanned texture sets (assets/textures/pbr/<name>_diff, _nor_gl, _arm
+// .jpg, Poly Haven, CC0) and the meters each covers, by pattern. A set that
+// does not load leaves its pattern plain.
+// Hue: brick keeps its mortar and grass its straw; painted metal shows only
+// its wear, so the paint is the look's colour and not the scan's blue.
+struct PatternFile {
+    Pattern pattern;
+    const char* name;
+    float meters;
+    float hue;
+};
+constexpr std::array kPatternFiles{
+    PatternFile{Pattern::Concrete, "concrete", 2.71F, 0.3F},
+    PatternFile{Pattern::Brick, "brick", 2.0F, 1.0F},
+    PatternFile{Pattern::Roof, "roof", 2.1F, 0.3F},
+    PatternFile{Pattern::Asphalt, "asphalt", 3.0F, 0.0F},
+    PatternFile{Pattern::Paving, "paving", 2.0F, 0.3F},
+    PatternFile{Pattern::Grass, "grass", 2.0F, 1.0F},
+    PatternFile{Pattern::PaintedMetal, "painted_metal", 2.2F, 0.0F},
+    PatternFile{Pattern::BareMetal, "bare_metal", 2.0F, 0.0F},
+};
+
+// The colours of roads and of the land round the city.
+constexpr glm::vec3 kRoad{0.17F, 0.17F, 0.19F};
+constexpr glm::vec3 kLand{0.13F, 0.13F, 0.14F};
+
+void LoadPatterns(MaterialPalette& palette) {
+    std::array<std::optional<PatternTextures>, kPatterns> patterns{};
+    std::shared_ptr<Shader> textured;
+    try {
+        textured = LoadShader({{"shaders/Textured.vsh", ShaderType::Vertex},
+                               {"shaders/Textured.fsh", ShaderType::Fragment}});
+        for (const PatternFile& file : kPatternFiles) {
+            const std::string stem = std::string("textures/pbr/") + file.name;
+            patterns.at(static_cast<std::size_t>(file.pattern)) =
+                PatternTextures{.base = LoadTexture(stem + "_diff.jpg", ColorSpace::Srgb),
+                                .normal = LoadTexture(stem + "_nor_gl.jpg", ColorSpace::Linear),
+                                .arm = LoadTexture(stem + "_arm.jpg", ColorSpace::Linear),
+                                .meters = file.meters,
+                                .hue = file.hue};
+        }
+    } catch (const std::exception& error) {
+        spdlog::warn("surface textures off: {}", error.what());
+        return;
+    }
+    palette.SetPatterns(std::move(textured), std::move(patterns));
+}
+
 // A 1x1 white texture: the palette's colors are base color factors over it.
 std::shared_ptr<Texture2D> WhiteTexture() {
     const std::array<std::uint8_t, 4> pixel{255, 255, 255, 255};
@@ -131,7 +179,26 @@ std::uint32_t ColorKey(glm::vec3 color, Finish finish = Finish::Matte) {
 }
 }  // namespace
 
-std::shared_ptr<Material> MaterialPalette::Make(glm::vec3 color, Finish finish) const {
+void MaterialPalette::SetPatterns(std::shared_ptr<Shader> textured,
+                                  std::array<std::optional<PatternTextures>, kPatterns> patterns) {
+    textured_ = std::move(textured);
+    patterns_ = std::move(patterns);
+}
+
+void MaterialPalette::SetTiling(Material& material, Pattern pattern) const {
+    const float meters = patterns_.at(static_cast<std::size_t>(pattern))->meters;
+    const float hue = patterns_.at(static_cast<std::size_t>(pattern))->hue;
+    material.SetVector("tiling", glm::vec4{1.0F / (meters * unitsPerMeter_), hue, 0.0F, 0.0F});
+}
+
+void MaterialPalette::SetUnitsPerMeter(float unitsPerMeter) {
+    unitsPerMeter_ = unitsPerMeter;
+    for (const auto& [material, pattern] : patterned_) {
+        SetTiling(*material, pattern);
+    }
+}
+
+std::shared_ptr<Material> MaterialPalette::Make(glm::vec3 color, Finish finish, Pattern pattern) {
     auto material = std::make_shared<Material>(gsl_lite::not_null{shader_});
     material->SetBaseColorTexture(white_);
     material->SetBaseColor(glm::vec4{LinearColor(glm::clamp(color, 0.0F, 1.0F)), 1.0F});
@@ -139,14 +206,24 @@ std::shared_ptr<Material> MaterialPalette::Make(glm::vec3 color, Finish finish) 
     const FinishValues values = ValuesOf(finish);
     material->SetMetallic(values.metallic);
     material->SetRoughness(values.roughness);
+    const auto& textures = patterns_.at(static_cast<std::size_t>(pattern));
+    if (pattern != Pattern::None && textures.has_value() && textured_ != nullptr) {
+        material->SetBaseColorTexture(textures->base);
+        material->SetNormalTexture(textures->normal);
+        material->SetMetallicRoughnessTexture(textures->arm);
+        material->SetOcclusionTexture(textures->arm);
+        material->SetGeometryPassShader(textured_);
+        SetTiling(*material, pattern);
+        patterned_.emplace_back(material, pattern);
+    }
     return material;
 }
 
-std::shared_ptr<const Material> MaterialPalette::Get(glm::vec3 color, Finish finish) {
-    const std::uint32_t key = ColorKey(color, finish);
+std::shared_ptr<const Material> MaterialPalette::Get(glm::vec3 color, Finish finish, Pattern pattern) {
+    const std::uint32_t key = ColorKey(color, finish) | (static_cast<std::uint32_t>(pattern) << 28U);
     auto found = cache_.find(key);
     if (found == cache_.end()) {
-        found = cache_.emplace(key, Make(color, finish)).first;
+        found = cache_.emplace(key, Make(color, finish, pattern)).first;
     }
     return found->second;
 }
@@ -264,6 +341,9 @@ GameRenderer::GameRenderer(int width, int height) {
     assets_.highlight = surface("textures/mp_highlight.png");
     assets_.palette =
         std::make_unique<MaterialPalette>(meshShader_, WhiteTexture(), flatNormal);
+    LoadPatterns(*assets_.palette);
+    assets_.road = assets_.palette->Get(kRoad, Finish::Matte, Pattern::Asphalt);
+    assets_.land = assets_.palette->Get(kLand, Finish::Matte, Pattern::Concrete);
     try {
         assets_.windows = std::make_unique<InteriorWindowLook>(
             meshShader_,

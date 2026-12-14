@@ -132,7 +132,7 @@ void CityView::AddGrownStreets(std::size_t firstEdge) {
                            .rotationDegrees = vec3(0.0F),
                            .scale = {std::max(span.x, kStreetWidth), kStreetHeight,
                                      std::max(span.z, kStreetWidth)}},
-             .material = assets_.street});
+             .material = assets_.road});
     }
     AddStreetLamps(firstEdge);
     BatchStaticsFor(0);
@@ -161,7 +161,7 @@ void CityView::DrawGround() {
                             .transform = {.position = center_,
                                           .rotationDegrees = vec3(0.0F),
                                           .scale = {groundSize, 1.0F, groundSize}},
-                            .material = assets_.ground});
+                            .material = assets_.land});
     });
 }
 
@@ -237,6 +237,7 @@ CityView::CityView(const sim::City& city, std::uint64_t seed,
     if (assets_.windows != nullptr) {
         assets_.windows->SetUnitsPerMeter(kS);
     }
+    assets_.palette->SetUnitsPerMeter(kS);
 
     DrawGround();
 
@@ -251,7 +252,7 @@ CityView::CityView(const sim::City& city, std::uint64_t seed,
                            .scale = {std::max(span.x, kStreetWidth),
                                      kStreetHeight,
                                      std::max(span.z, kStreetWidth)}},
-             .material = assets_.street});
+             .material = assets_.road});
     }
 
     AddStreetLamps();

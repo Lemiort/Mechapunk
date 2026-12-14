@@ -196,6 +196,17 @@ game:
    step 6): until then bare metal (rails, wheels) shows dark except where
    it catches the sun.
 
+   Surfaces carry scanned texture sets too (Poly Haven, CC0, 1k;
+   `assets/textures/pbr`, credits there): a `Pattern` beside the finish
+   (brick walls, concrete slabs, parapets and viaducts, gravel roofs,
+   asphalt roads, paving, grass, painted and bare steel), drawn by
+   `shaders/Textured.fsh` projected from three sides at its real size, so
+   no mesh needs UVs. The look's colour stays the surface's colour: the
+   texture is divided by its own mean and adds only grain, bumps and
+   roughness. Trim (frames, sills, copings) stays plain. `--look-at 12:00c`
+   takes close shots (40 m) to see them. Brick is chosen by piece kind, not
+   by the building's style: a glass tower's solid walls are brick too.
+
 ## Recommended next
 
 The open tasks and their order are in section 8 of

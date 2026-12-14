@@ -31,6 +31,9 @@ inline constexpr float kKitLitShare = 0.4F;
 // steel (frames, fins, louvres, rails, the clutter) satin, glass and lit
 // tubes glossy.
 [[nodiscard]] Finish PieceFinish(PieceKind kind);
+// What a kind of piece is made of: brick walls, concrete slabs and parapets,
+// gravel roofs, painted steel fins, louvres, rails and clutter.
+[[nodiscard]] Pattern PiecePattern(PieceKind kind);
 // A bright colour for each kind's lines in the lab, round the colour wheel.
 [[nodiscard]] glm::vec3 KindLineColor(PieceKind kind);
 // The neon a building takes, picked by its seed.
@@ -71,6 +74,7 @@ struct KitDraw {
     std::int8_t outward{};  // KitPiece::outward
     std::uint32_t floor{};
     Finish finish{Finish::Matte};
+    Pattern pattern{Pattern::None};
 };
 
 // The mesh fitted into the piece's box, its front turned out of the wall.

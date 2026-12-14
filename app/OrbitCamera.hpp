@@ -53,6 +53,7 @@ public:
         yaw_ = glm::degrees(std::atan2(-direction.x, -direction.z));
     }
     [[nodiscard]] float Distance() const noexcept { return distance_; }
+    [[nodiscard]] float Pitch() const noexcept { return pitch_; }
     [[nodiscard]] glm::vec3 Target() const noexcept { return target_; }
 
     // Moves the target in the camera's ground plane; units scale with zoom.
