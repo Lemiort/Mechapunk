@@ -87,12 +87,20 @@ glm::vec3 LinearColor(glm::vec3 color) {
     return {channel(color.r), channel(color.g), channel(color.b)};
 }
 
+namespace {
+// The game's colours were tuned on a renderer that lit them as written; in
+// linear light its dark paints (0.1 to 0.3) lose about 1.3 stops, which the
+// lights give back, so lit surfaces show about as bright as before while
+// the sky and glowing surfaces keep theirs.
+constexpr float kPaintGain = 2.5F;
+}  // namespace
+
 Illuminance LightOn(float shown) {
-    return Illuminance{shown * std::numbers::pi_v<float>};
+    return Illuminance{shown * kPaintGain * std::numbers::pi_v<float>};
 }
 
 LuminousIntensity WorldIntensity(float shown) {
-    return LuminousIntensity{shown * std::numbers::pi_v<float>};
+    return LuminousIntensity{shown * kPaintGain * std::numbers::pi_v<float>};
 }
 
 FinishValues ValuesOf(Finish finish) {

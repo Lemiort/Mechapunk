@@ -186,8 +186,10 @@ game:
    Colours stay written as they show on screen (`LinearColor`). The light
    values keep their old scale: a directional light's colour is how bright
    a white surface facing it shows (`LightOn`, pi lux each), point and
-   spot intensities are in world units (`WorldIntensity`), and the camera
-   stays at EV100 0. Street lamps and train head lamps now fall off with
+   spot intensities are in world units (`WorldIntensity`), both 2.5 times
+   brighter to give back what the game's dark paints lose in linear light,
+   and the camera stays at EV100 0. Checked in game against the 6 December
+   look-at shots (morning, dusk, night, noon). Street lamps and train head lamps now fall off with
    distance, set to match their old brightness under the lamp and half way
    down the beam. Real daylight, lux and an exposure that follows the time
    of day are still to do, as is light from the sky on unlit sides (NEE
