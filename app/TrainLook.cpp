@@ -63,17 +63,17 @@ const char* TrainPieceName(TrainPiece piece) {
 TrainPieceLook TrainPieceLookOf(TrainPiece piece) {
     switch (piece) {
         // Lacquered outside, worn inside, bare steel where it rolls.
-        case TrainPiece::Body: return {.color = kYellow, .finish = Finish::Gloss};
+        case TrainPiece::Body: return {.color = kYellow, .finish = Finish::Lacquer};
         case TrainPiece::Poles: return {.color = kYellow};
         case TrainPiece::Mask:
-        case TrainPiece::Door: return {.color = kBlack, .finish = Finish::Gloss};
+        case TrainPiece::Door: return {.color = kBlack, .finish = Finish::Lacquer};
         case TrainPiece::Underframe:
-        case TrainPiece::Gangway: return {.color = kRunningGear, .finish = Finish::Matte, .pattern = Pattern::BareMetal};
+        case TrainPiece::Gangway: return {.color = kRunningGear, .finish = Finish::Matte};
         case TrainPiece::Interior: return {.color = kInside};
         case TrainPiece::Seat: return {.color = kSeatBlue};
         case TrainPiece::Glass:
         case TrainPiece::DoorGlass: return {.color = kGlassTint, .glass = true, .finish = Finish::Gloss};
-        case TrainPiece::Wheels: return {.color = kSteel, .finish = Finish::Metal, .pattern = Pattern::BareMetal};
+        case TrainPiece::Wheels: return {.color = kSteel, .finish = Finish::Metal};
         case TrainPiece::Lights: return {.color = kWarmWhite, .glow = kWarmWhite * kGlow, .finish = Finish::Gloss};
         case TrainPiece::Headlights: return {.color = kWhite, .glow = kWhite * kGlow, .finish = Finish::Gloss};
         case TrainPiece::TailLights: return {.color = kRed, .glow = kRed * kGlow, .finish = Finish::Gloss};

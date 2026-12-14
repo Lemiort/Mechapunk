@@ -8,6 +8,7 @@
 #include <filesystem>
 #include <string>
 
+#include <glm/common.hpp>
 #include <spdlog/spdlog.h>
 
 #include "CityViewInternal.hpp"
@@ -39,6 +40,19 @@ void CityView::LoadKitMeshes() {
                 spdlog::warn("ornament {}_accent not loaded: {}", name, error.what());
             }
         }
+        // Padding, drawn in fabric; the piece is fitted to both meshes' box.
+        if (std::filesystem::exists(name + "_soft.obj")) {
+            try {
+                kitSofts_.at(at) = std::make_unique<Mesh>(gsl_lite::not_null{assets_.ground}, name + "_soft.obj");
+                const Bounds& soft = kitSofts_.at(at)->GetBounds();
+                KitMeshBounds& both = *kitMeshBounds_.bounds.at(at);
+                both.minimum = glm::min(both.minimum, soft.min);
+                both.maximum = glm::max(both.maximum, soft.max);
+                kitMeshBounds_.soft.at(at) = true;
+            } catch (const std::exception& error) {
+                spdlog::warn("ornament {}_soft not loaded: {}", name, error.what());
+            }
+        }
     }
 }
 
@@ -57,6 +71,7 @@ std::vector<CityView::StaticItem> CityView::KitItems(const sim::Building& buildi
         const auto ornament = static_cast<std::size_t>(draw.ornament);
         const Mesh* mesh = draw.ornament == Ornament::None ? assets_.cube.get()
                            : draw.accent                   ? kitAccents_.at(ornament).get()
+                           : draw.soft                     ? kitSofts_.at(ornament).get()
                                                            : kitMeshes_.at(ornament).get();
         const vec3 at = draw.transform.position;
         items.push_back({.mesh = mesh,

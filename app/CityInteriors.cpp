@@ -282,6 +282,7 @@ void CityView::SubmitInterior(RenderQueue& queue, const WorldFrame& frame,
                 const auto ornament = static_cast<std::size_t>(draw.ornament);
                 const Mesh* mesh = draw.ornament == Ornament::None ? assets_.cube.get()
                                                                     : draw.accent ? kitAccents_.at(ornament).get()
+                                                                    : draw.soft   ? kitSofts_.at(ornament).get()
                                                                                   : kitMeshes_.at(ornament).get();
                 const std::shared_ptr<const Material> material = draw.glow == vec3(0.0F)
                                                                       ? assets_.palette->Get(draw.color, draw.finish, draw.pattern)
@@ -348,6 +349,7 @@ void CityView::SubmitInterior(RenderQueue& queue, const WorldFrame& frame,
                 const Mesh* mesh = draw.ornament == Ornament::None
                                        ? assets_.cube.get()
                                        : draw.accent ? kitAccents_.at(ornament).get()
+                                       : draw.soft   ? kitSofts_.at(ornament).get()
                                                      : kitMeshes_.at(ornament).get();
                 const std::shared_ptr<const Material> material =
                     draw.glow == vec3(0.0F)

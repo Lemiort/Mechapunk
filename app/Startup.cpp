@@ -3,21 +3,43 @@
 #include "Startup.hpp"
 
 #include <charconv>
+#include <limits>
 #include <expected>
 #include <string>
 #include <string_view>
 #include <system_error>
 #include <utility>
 
+#include <glm/geometric.hpp>
 #include <spdlog/spdlog.h>
+
+#include "CityView.hpp"
 
 #include "mechapunk/sim/GameTime.hpp"
 #include "mechapunk/sim/Save.hpp"
 #include "mechapunk/sim/Settings.hpp"
 
 namespace mechapunk {
+
+sim::EntityId HabitatNear(const CityView& city, glm::vec3 near) {
+    sim::EntityId best;
+    float bestDistance = std::numeric_limits<float>::max();
+    for (const sim::Building& building : city.City().buildings) {
+        if (building.kind != sim::BuildingKind::Habitat || building.floors < 2) {
+            continue;
+        }
+        const float distance = glm::length(city.FloorCenter(building.id, 0) - near);
+        if (distance < bestDistance) {
+            bestDistance = distance;
+            best = building.id;
+        }
+    }
+    return best;
+}
+
 namespace {
-// "HH:MM", "HH:MMr" (rain), "HH:MMc" (close up) or "HH:MMrc", comma separated.
+// "HH:MM", then r (rain), c (close up) or i (inside a habitat), in that
+// order, comma separated: "05:30,20:15r,12:00c,21:00i".
 std::optional<std::vector<LookAt>> ParseLookAt(std::string_view text) {
     std::vector<LookAt> looks;
     while (!text.empty()) {
@@ -25,6 +47,10 @@ std::optional<std::vector<LookAt>> ParseLookAt(std::string_view text) {
         std::string_view item = text.substr(0, comma);
         text = comma == std::string_view::npos ? std::string_view{} : text.substr(comma + 1);
         LookAt look;
+        if (item.ends_with('i')) {
+            look.inside = true;
+            item.remove_suffix(1);
+        }
         if (item.ends_with('c')) {
             look.close = true;
             item.remove_suffix(1);
@@ -83,14 +109,14 @@ std::optional<Options> ParseOptions(std::span<char*> arguments) {
         } else if (name == "--look-at" && hasValue) {
             auto looks = ParseLookAt(arguments[++index]);
             if (!looks) {
-                spdlog::error("--look-at takes times like 05:30,20:15r,12:00c");
+                spdlog::error("--look-at takes times like 05:30,20:15r,12:00c,21:00i");
                 return std::nullopt;
             }
             options.lookAt = std::move(*looks);
         } else {
             spdlog::error(
                 "Usage: mechapunk [--new] [--town] [--plan-metro] [--seed N] [--robots N] "
-                "[--save FILE] [--follow ROBOT_ID] [--look-at HH:MM[r][c],...]");
+                "[--save FILE] [--follow ROBOT_ID] [--look-at HH:MM[r][c][i],...]");
             return std::nullopt;
         }
     }

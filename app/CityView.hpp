@@ -609,6 +609,7 @@ private:
     KitMeshes kitMeshBounds_;
     std::array<std::unique_ptr<Mesh>, kOrnaments> kitMeshes_{};
     std::array<std::unique_ptr<Mesh>, kOrnaments> kitAccents_{};
+    std::array<std::unique_ptr<Mesh>, kOrnaments> kitSofts_{};
     std::map<std::uint64_t, BuildingShape> shapes_;
     std::map<std::pair<std::uint64_t, std::uint32_t>, std::vector<RoomPlan>> floorRooms_;
     // The plans of buildings not open, for their rooms' ways: re-planned

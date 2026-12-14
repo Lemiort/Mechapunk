@@ -32,8 +32,8 @@ inline constexpr float kKitLitShare = 0.4F;
 // tubes glossy.
 [[nodiscard]] Finish PieceFinish(PieceKind kind);
 // What a kind of piece is made of: brick walls, concrete slabs and parapets,
-// gravel roofs, plaster partitions and laminate floors inside. Painted steel
-// (frames, fins, louvres, rails, clutter) is plain paint.
+// gravel roofs and laminate floors inside. Painted steel (frames, fins,
+// louvres, rails, clutter) and inside walls are plain paint.
 [[nodiscard]] Pattern PiecePattern(PieceKind kind);
 // A bright colour for each kind's lines in the lab, round the colour wheel.
 [[nodiscard]] glm::vec3 KindLineColor(PieceKind kind);
@@ -50,17 +50,25 @@ struct KitMeshBounds {
     glm::vec3 maximum{1.0F};
 };
 // The ornament meshes there are: those not loaded are drawn as boxes; an
-// ornament with a lit part has an accent mesh drawn glowing over it.
+// ornament with a lit part has an accent mesh drawn glowing over it, and
+// furniture with padding a soft mesh (`<name>_soft.obj`) drawn in fabric;
+// the bounds are those of the mesh and its soft part together.
 struct KitMeshes {
     std::array<std::optional<KitMeshBounds>, kOrnaments> bounds{};
     std::array<bool, kOrnaments> accent{};
+    std::array<bool, kOrnaments> soft{};
 };
+
+// The fabric of a piece of furniture's soft part: bedding on beds, upholstery
+// in a few colours, one a piece, on the rest.
+[[nodiscard]] glm::vec3 UpholsteryColor(Ornament ornament, std::uint32_t index);
 
 // A piece as drawn: the cube (Ornament::None) or an ornament's mesh or its
 // accent, in a colour, glowing when `glow` is not black.
 struct KitDraw {
     Ornament ornament{Ornament::None};
     bool accent{false};
+    bool soft{false};  // the ornament's soft part (KitMeshes::soft)
     glm::vec3 color{0.0F};
     glm::vec3 glow{0.0F};
     Transform transform;  // Meters on the lot; the cube's base sits on y.

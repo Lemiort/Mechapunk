@@ -68,7 +68,7 @@ std::shared_ptr<Material> MakeSurface(
 // .jpg, Poly Haven, CC0) and the meters each covers, by pattern. A set that
 // does not load leaves its pattern plain.
 // Hue: brick keeps its mortar, grass its straw and a floor its wood grain;
-// the rest show only lightness under the look's colour.
+// the rest show only lightness under the look's colour (fabric its weave).
 struct PatternFile {
     Pattern pattern;
     const char* name;
@@ -82,9 +82,8 @@ constexpr std::array kPatternFiles{
     PatternFile{Pattern::Asphalt, "asphalt", 3.0F, 0.0F},
     PatternFile{Pattern::Paving, "paving", 2.0F, 0.3F},
     PatternFile{Pattern::Grass, "grass", 2.0F, 1.0F},
-    PatternFile{Pattern::BareMetal, "bare_metal", 2.0F, 0.0F},
-    PatternFile{Pattern::Plaster, "plaster", 1.5F, 0.0F},
     PatternFile{Pattern::Floor, "floor", 1.7F, 1.0F},
+    PatternFile{Pattern::Fabric, "fabric", 0.28F, 0.0F},
 };
 
 // The colours of roads and of the land round the city.
@@ -157,7 +156,8 @@ FinishValues ValuesOf(Finish finish) {
         case Finish::Matte: return {.metallic = 0.0F, .roughness = 0.85F};
         case Finish::Satin: return {.metallic = 0.0F, .roughness = 0.5F};
         case Finish::Gloss: return {.metallic = 0.0F, .roughness = 0.22F};
-        case Finish::Metal: return {.metallic = 1.0F, .roughness = 0.4F};
+        case Finish::Metal: return {.metallic = 1.0F, .roughness = 0.3F};
+        case Finish::Lacquer: return {.metallic = 0.0F, .roughness = 0.12F};
     }
     return {};
 }

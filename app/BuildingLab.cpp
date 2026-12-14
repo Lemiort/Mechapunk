@@ -22,6 +22,7 @@
 
 #include <glm/ext/matrix_transform.hpp>
 #include <glm/matrix.hpp>
+#include <glm/common.hpp>
 #include <glm/ext/vector_float3.hpp>
 #include <glm/trigonometric.hpp>
 
@@ -389,9 +390,16 @@ private:
                 auto& lit = groups[{accent, glowing.get()}];
                 lit.mesh = accent;
                 lit.material = glowing;
-                lit.transforms.push_back(FitOrnament(*mesh, piece));
+                lit.transforms.push_back(FitOrnament(ornament, piece));
             }
-            group.transforms.push_back(mesh != nullptr ? FitOrnament(*mesh, piece)
+            if (const Mesh* soft = softMeshes_.at(ornament).get(); mesh != nullptr && soft != nullptr) {
+                const auto fabric = palette.Get(UpholsteryColor(piece.ornament, piece.index), Finish::Matte, Pattern::Fabric);
+                auto& padded = groups[{soft, fabric.get()}];
+                padded.mesh = soft;
+                padded.material = fabric;
+                padded.transforms.push_back(FitOrnament(ornament, piece));
+            }
+            group.transforms.push_back(mesh != nullptr ? FitOrnament(ornament, piece)
                                                        : Transform{.position = vec3{(piece.minimum.x + piece.maximum.x) * 0.5F,
                                                                                     piece.minimum.y,
                                                                                     (piece.minimum.z + piece.maximum.z) * 0.5F} * kS,
@@ -456,6 +464,8 @@ private:
             try {
                 ornamentMeshes_.at(static_cast<std::size_t>(index)) =
                     std::make_unique<Mesh>(gsl_lite::not_null{renderer_.Assets().ground}, path);
+                const Bounds& bounds = ornamentMeshes_.at(static_cast<std::size_t>(index))->GetBounds();
+                fitBounds_.at(static_cast<std::size_t>(index)) = {.minimum = bounds.min, .maximum = bounds.max};
             } catch (const std::exception& error) {
                 spdlog::warn("ornament {} not loaded: {}", path, error.what());
             }
@@ -470,13 +480,27 @@ private:
                     spdlog::warn("ornament {} not loaded: {}", accent, error.what());
                 }
             }
+            // Padding, drawn in fabric; the piece is fitted to both meshes.
+            const std::string soft =
+                std::string("models/deco/") + OrnamentName(static_cast<Ornament>(index)) + "_soft.obj";
+            if (ornamentMeshes_.at(static_cast<std::size_t>(index)) != nullptr && std::filesystem::exists(soft)) {
+                try {
+                    auto& mesh = softMeshes_.at(static_cast<std::size_t>(index));
+                    mesh = std::make_unique<Mesh>(gsl_lite::not_null{renderer_.Assets().ground}, soft);
+                    KitMeshBounds& both = fitBounds_.at(static_cast<std::size_t>(index));
+                    both.minimum = glm::min(both.minimum, mesh->GetBounds().min);
+                    both.maximum = glm::max(both.maximum, mesh->GetBounds().max);
+                } catch (const std::exception& error) {
+                    spdlog::warn("ornament {} not loaded: {}", soft, error.what());
+                }
+            }
         }
     }
 
-    // The mesh fitted into the piece's box (KitLook.hpp), at the game's scale.
-    static Transform FitOrnament(const Mesh& mesh, const KitPiece& piece) {
-        const Bounds& bounds = mesh.GetBounds();
-        Transform fitted = mechapunk::FitOrnament({.minimum = bounds.min, .maximum = bounds.max}, piece);
+    // The ornament fitted into the piece's box (KitLook.hpp), at the game's
+    // scale: its mesh and soft part together.
+    [[nodiscard]] Transform FitOrnament(std::size_t ornament, const KitPiece& piece) const {
+        Transform fitted = mechapunk::FitOrnament(fitBounds_.at(ornament), piece);
         fitted.position *= kS;
         fitted.scale *= kS;
         return fitted;
@@ -558,6 +582,8 @@ private:
     bool ornamentsLoaded_{false};
     std::array<std::unique_ptr<Mesh>, kOrnaments> ornamentMeshes_{};
     std::array<std::unique_ptr<Mesh>, kOrnaments> accentMeshes_{};
+    std::array<std::unique_ptr<Mesh>, kOrnaments> softMeshes_{};
+    std::array<KitMeshBounds, kOrnaments> fitBounds_{};
     int topFloor_{1};
     float daylight_{1.0F};
     float sunHeight_{40.0F};

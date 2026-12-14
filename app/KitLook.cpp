@@ -28,6 +28,14 @@ constexpr std::array kNeon{vec3{1.0F, 0.15F, 0.6F}, vec3{0.1F, 0.9F, 1.0F}, vec3
 constexpr std::array kFinishes{vec3{1.0F}, vec3{1.6F, 0.7F, 0.7F}, vec3{0.6F, 1.1F, 1.2F},
                                vec3{1.4F, 1.2F, 0.8F}, vec3{0.75F}};
 
+// Upholstery, one a piece: charcoal, slate blue, olive, rust, teal, plum.
+constexpr std::array kUpholstery{vec3{0.16F, 0.16F, 0.17F}, vec3{0.2F, 0.26F, 0.36F}, vec3{0.3F, 0.32F, 0.18F},
+                                 vec3{0.45F, 0.2F, 0.12F},  vec3{0.12F, 0.3F, 0.32F}, vec3{0.3F, 0.16F, 0.26F}};
+// Bedding: linen, grey, sand, dusty blue.
+constexpr std::array kBedding{vec3{0.72F, 0.7F, 0.64F}, vec3{0.45F, 0.46F, 0.48F}, vec3{0.62F, 0.55F, 0.42F},
+                              vec3{0.42F, 0.5F, 0.58F}};
+constexpr vec3 kHospitalLinen{0.78F, 0.82F, 0.82F};
+
 // Neon and lit signs shine this many times their colour, so they bloom.
 constexpr float kShine = 3.0F;
 
@@ -61,10 +69,18 @@ Pattern PiecePattern(PieceKind kind) {
         case PieceKind::Slab:
         case PieceKind::Parapet:
             return Pattern::Concrete;
-        case PieceKind::Partition: return Pattern::Plaster;
         case PieceKind::Finish: return Pattern::Floor;
         case PieceKind::Roof: return Pattern::Roof;
         default: return Pattern::None;
+    }
+}
+
+vec3 UpholsteryColor(Ornament ornament, std::uint32_t index) {
+    switch (ornament) {
+        case Ornament::Bed:
+        case Ornament::BedSingle: return kBedding.at(index % kBedding.size());
+        case Ornament::HospitalBed: return kHospitalLinen;
+        default: return kUpholstery.at(index % kUpholstery.size());
     }
 }
 
@@ -154,6 +170,13 @@ std::vector<KitDraw> LookOf(std::span<const KitPiece> pieces, std::uint64_t seed
         if (meshes.accent.at(ornament)) {
             draws.push_back({.ornament = piece.ornament, .accent = true, .color = neon, .glow = neon * 2.0F,
                              .transform = fitted, .finish = Finish::Gloss});
+        }
+        if (meshes.soft.at(ornament)) {
+            draws.push_back({.ornament = piece.ornament,
+                             .soft = true,
+                             .color = UpholsteryColor(piece.ornament, piece.index),
+                             .transform = fitted,
+                             .pattern = Pattern::Fabric});
         }
     }
     return draws;

@@ -8,6 +8,8 @@
 #include <span>
 #include <vector>
 
+#include <glm/ext/vector_float3.hpp>
+
 #include "mechapunk/sim/World.hpp"
 
 namespace mechapunk {
@@ -18,7 +20,15 @@ struct LookAt {
     bool rain{false};
     // Close up: low over the city's middle, 40 m away, to see surfaces.
     bool close{false};
+    // Inside: a habitat near the middle opened on its first flat floor.
+    bool inside{false};
 };
+
+class CityView;
+
+// The habitat of at least two floors nearest `near`, for a --look-at shot
+// inside; none when the city has none.
+[[nodiscard]] sim::EntityId HabitatNear(const CityView& city, glm::vec3 near);
 
 struct Options {
     bool startNew{false};

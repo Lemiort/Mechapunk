@@ -1,6 +1,7 @@
 """Exports the Forma models (assets/forma/*.forma) to the game's OBJ files
 (assets/models/deco/*.obj; the metro car's models, named metro_*, to
-assets/models/metro/) with flat face normals and box-projected UVs.
+assets/models/metro/) with flat face normals (smooth ones for SMOOTH below)
+and box-projected UVs.
 
 Forma's OBJ export has positions and faces only. The engine builds tangents
 from UVs for its normal mapping, and without UVs the tangents are zero and the
@@ -23,6 +24,11 @@ SOURCES = ROOT / "assets" / "forma"
 MODELS = ROOT / "assets" / "models" / "deco"
 METRO = ROOT / "assets" / "models" / "metro"
 ROBOT = ROOT / "assets" / "models" / "robot"
+# Models shaded smooth: their faces share normals across edges sharper than
+# SMOOTH_CREASE degrees apart, so the metro car's rounded roof reads as a
+# curve, not as stripes; real corners stay sharp.
+SMOOTH = {"metro_body", "metro_mask", "metro_door", "metro_gangway"}
+SMOOTH_CREASE = 40.0
 
 
 def target_of(name: str) -> pathlib.Path:
@@ -43,6 +49,40 @@ def export(source: pathlib.Path, raw: pathlib.Path) -> None:
     raise RuntimeError(f"{source.name}: {result.stdout}{result.stderr}")
 
 
+def smooth_normals(vertices, faces, face_normals, crease):
+    """Per corner normals: the area-weighted mean of the face normals at the
+    corner's point that lie within `crease` degrees of its own face's."""
+    import math
+    limit = math.cos(math.radians(crease))
+    at_point = {}
+    weights = []
+    for number, face in enumerate(faces):
+        a, b, c = (vertices[index - 1] for index in face[:3])
+        u = [b[axis] - a[axis] for axis in range(3)]
+        w = [c[axis] - a[axis] for axis in range(3)]
+        cross = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]]
+        weights.append(sum(value * value for value in cross) ** 0.5 * 0.5 * max(len(face) - 2, 1))
+        for index in face:
+            key = tuple(round(value, 5) for value in vertices[index - 1])
+            at_point.setdefault(key, []).append(number)
+    corners = []
+    for number, face in enumerate(faces):
+        own = face_normals[number]
+        normals = []
+        for index in face:
+            key = tuple(round(value, 5) for value in vertices[index - 1])
+            total = [0.0, 0.0, 0.0]
+            for other in at_point[key]:
+                theirs = face_normals[other]
+                if sum(own[axis] * theirs[axis] for axis in range(3)) >= limit:
+                    for axis in range(3):
+                        total[axis] += theirs[axis] * weights[other]
+            length = sum(value * value for value in total) ** 0.5
+            normals.append([value / length for value in total] if length > 0 else own)
+        corners.append(normals)
+    return corners
+
+
 def finish(raw: pathlib.Path, target: pathlib.Path) -> None:
     vertices = []
     faces = []
@@ -59,20 +99,24 @@ def finish(raw: pathlib.Path, target: pathlib.Path) -> None:
     uvs = []
     normals = []
     out_faces = []
+    flat = []
     for face in faces:
         a, b, c = (vertices[index - 1] for index in face[:3])
         u = [b[axis] - a[axis] for axis in range(3)]
         w = [c[axis] - a[axis] for axis in range(3)]
         n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]]
         length = sum(value * value for value in n) ** 0.5 or 1.0
-        n = [value / length for value in n]
-        normals.append(n)
+        flat.append([value / length for value in n])
+    smooth = smooth_normals(vertices, faces, flat, SMOOTH_CREASE) if target.stem in SMOOTH else None
+    for number, face in enumerate(faces):
+        n = flat[number]
         main = max(range(3), key=lambda axis: abs(n[axis]))
         first, second = [axis for axis in range(3) if axis != main]
         corners = []
-        for index in face:
+        for corner, index in enumerate(face):
             point = vertices[index - 1]
             uvs.append((point[first], point[second]))
+            normals.append(smooth[number][corner] if smooth else n)
             corners.append(f"{index}/{len(uvs)}/{len(normals)}")
         out_faces.append("f " + " ".join(corners))
     lines += [f"vt {s:.6g} {t:.6g}" for s, t in uvs]

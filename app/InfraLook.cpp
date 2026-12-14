@@ -80,8 +80,7 @@ InfraItem RailBetween(vec3 from, vec3 to, float unit) {
     return {.piece = InfraPiece::Rail,
             .transform = Spanning(from, to, 1.0F, 1.0F, unit),
             .color = kRail,
-            .finish = Finish::Metal,
-            .pattern = Pattern::BareMetal};
+            .finish = Finish::Metal};
 }
 
 std::vector<InfraItem> PierUnder(vec3 top, vec3 along, float deckMeters, float unit) {
@@ -112,8 +111,7 @@ std::array<InfraItem, 2> BufferStopAt(vec3 at, vec3 toTrain, float unit) {
     return {InfraItem{.piece = InfraPiece::BufferStop,
                       .transform = transform,
                       .color = kTrackSteel,
-                      .finish = Finish::Satin,
-                      .pattern = Pattern::BareMetal},
+                      .finish = Finish::Satin},
             InfraItem{.piece = InfraPiece::BufferHeads,
                       .transform = transform,
                       .color = kBumper,
@@ -148,8 +146,7 @@ InfraItem SignPostAt(vec3 foot, float unit) {
     return {.piece = InfraPiece::SignPost,
             .transform = {.position = foot, .scale = vec3(unit)},
             .color = kTrackSteel,
-            .finish = Finish::Satin,
-            .pattern = Pattern::BareMetal};
+            .finish = Finish::Satin};
 }
 
 }  // namespace mechapunk

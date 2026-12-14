@@ -15,13 +15,14 @@ enum class Finish : std::uint8_t {
     Satin,  // painted steel and plastic, worn by use
     Gloss,  // fresh paint, lacquer, glass, lit tubes
     Metal,  // bare steel: rails, wheels, poles
+    Lacquer,  // a car's shell: smooth glossy paint, like plastic
 };
 
 // What a surface is made of, drawn with a scanned texture set (Poly Haven,
 // CC0; assets/textures/pbr, see CREDITS.md) at its real size: the look's
 // colour stays the surface's colour, the texture adds grain, bumps and
-// worn patches. None is a plain colour: painted steel and train bodies are
-// smooth paint, their finish alone.
+// worn patches. None is a plain colour in its finish: paint, steel, glass,
+// inside walls.
 enum class Pattern : std::uint8_t {
     None,
     Concrete,      // slabs, parapets, viaducts, piers
@@ -30,9 +31,8 @@ enum class Pattern : std::uint8_t {
     Asphalt,       // roads
     Paving,        // pavements and paths
     Grass,         // parks and verges
-    BareMetal,     // rails, wheels, running gear, track steel
-    Plaster,       // inside walls
     Floor,         // laminate floors inside
+    Fabric,        // upholstery: cushions, mattresses, padded seats
     Count
 };
 inline constexpr std::size_t kPatterns = static_cast<std::size_t>(Pattern::Count);

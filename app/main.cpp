@@ -678,11 +678,22 @@ private:
         camera_.LookAlong(toward ? sun : -sun);
         if (!lookView_) {
             lookView_ = std::pair{camera_.Distance(), camera_.Pitch()};
+            lookTarget_ = camera_.Target();
         }
         constexpr float kCloseDistance = 40.0F * CityView::kUnitsPerMeter;
         constexpr float kClosePitch = 15.0F;
-        camera_.Focus(camera_.Target(), look.close ? kCloseDistance : lookView_->first);
-        camera_.SetPitch(look.close ? kClosePitch : lookView_->second);
+        if (look.inside) {
+            if (lookFrames_ == 0) {
+                OpenBuilding(HabitatNear(city_, *lookTarget_));
+            }
+        } else {
+            selection_ = {};
+            if (lookFrames_ == 0 && lookTarget_) {
+                camera_.FocusTarget(*lookTarget_);
+            }
+            camera_.Focus(camera_.Target(), look.close ? kCloseDistance : lookView_->first);
+            camera_.SetPitch(look.close ? kClosePitch : lookView_->second);
+        }
         if (++lookFrames_ >= kSettleFrames) {
             lookFrames_ = 0;
             lookShot_ = true;
@@ -694,8 +705,8 @@ private:
         const LookAt& look = looks_[lookIndex_ / 2];
         const auto minute = static_cast<int>(look.minuteOfDay);
         const std::filesystem::path path =
-            std::format("screenshots/look-{:02}{:02}{}{}-{}.png", minute / 60, minute % 60,
-                        look.rain ? "r" : "", look.close ? "c" : "",
+            std::format("screenshots/look-{:02}{:02}{}{}{}-{}.png", minute / 60, minute % 60,
+                        look.rain ? "r" : "", look.close ? "c" : "", look.inside ? "i" : "",
                         lookIndex_ % 2 == 0 ? "toward" : "away");
         if (auto saved = SaveScreenshot(path, width_, height_); !saved) {
             spdlog::error("Screenshot failed: {}", saved.error());
@@ -773,6 +784,8 @@ private:
     std::vector<LookAt> looks_;
     // The camera's distance and pitch before the first shot, for the far ones.
     std::optional<std::pair<float, float>> lookView_;
+    std::optional<glm::vec3> lookTarget_;
+
     std::size_t lookIndex_{};
     int lookFrames_{};
     bool lookShot_{false};
