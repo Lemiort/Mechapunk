@@ -3,11 +3,15 @@
 #include "Startup.hpp"
 
 #include <charconv>
-#include <limits>
+#include <exception>
 #include <expected>
+#include <limits>
+#include <mutex>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <system_error>
+#include <thread>
 #include <utility>
 
 #include <glm/geometric.hpp>
@@ -169,13 +173,63 @@ sim::World LoadOrCreateWorld(const Options& options, const StatusSink& status) {
 
 sim::World LoadWorldOnScreen(GLFWwindow& window, const Options& options) {
     LoadingScreen loading(window);
-    loading.Show("Starting ...");
-    sim::World world = LoadOrCreateWorld(
-        options, [&loading](std::string_view status) { loading.Show(status); });
+
+    // The world loads on a worker thread while this thread keeps the screen
+    // alive: the GL context belongs to this thread, the load does not. The
+    // worker reports each step into `progress` through the status sink; the
+    // loop below shows the latest status and turns the spinner until the
+    // load is done. `progress` is declared before the thread, so the thread
+    // is joined - and its last writes to `progress` finish - before
+    // `progress` is destroyed, even if a Show throws on the way out.
+    struct Progress {
+        std::mutex mutex;
+        std::string status = "Starting ...";
+        std::optional<sim::World> world;
+        std::exception_ptr failure;
+        bool finished = false;
+    };
+    Progress progress;
+    std::jthread worker([&progress, &options] {
+        try {
+            progress.world = LoadOrCreateWorld(
+                options, [&](std::string_view step) {
+                    const std::scoped_lock lock(progress.mutex);
+                    progress.status = step;
+                });
+        } catch (...) {
+            progress.failure = std::current_exception();
+        }
+        const std::scoped_lock lock(progress.mutex);
+        progress.finished = true;
+    });
+
+    // Every Show blocks on the swap with vsync on, so the loop turns the
+    // spinner at the display's rate while the worker loads.
+    while (true) {
+        std::string status;
+        bool finished;
+        {
+            const std::scoped_lock lock(progress.mutex);
+            status = progress.status;
+            finished = progress.finished;
+        }
+        loading.Show(status);
+        if (finished) {
+            break;
+        }
+    }
+    // The join orders the worker's writes to the world and the failure
+    // before the reads below.
+    worker.join();
+
+    if (progress.failure != nullptr) {
+        std::rethrow_exception(progress.failure);
+    }
+
     // The renderer and the city view are made inside the Game; the window
     // keeps this last frame until the first game frame.
     loading.Show("Preparing the game ...");
-    return world;
+    return std::move(*progress.world);
 }
 
 }  // namespace mechapunk

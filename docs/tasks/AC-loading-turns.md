@@ -1,6 +1,10 @@
 # AC. The loading screen turns while the world loads on a worker thread
 
-Status: planned 2026-12-15.
+Status: done 2026-12-15; user to check the loading screen in the game:
+launching now shows the status of each step with a spinner turning under it
+while the world loads on a worker thread - reading the save, rebuilding the
+city, generating a new one - then "Preparing the game ..." until the first
+frame. Build and ctest (487) pass. Save version unchanged: 83.
 
 Task AB's loading screen shows the status of each step, but the window sits
 still between them: `Show` is called once as a step begins, then the slow
@@ -31,7 +35,7 @@ world to load in the background while the screen stays up.
   the first game frame, as in AB. Backgrounding the load keeps the window
   responsive and the screen moving; it does not shorten the wall-clock start.
 
-### - [ ] AC1. The spinner turns under the status (loading-screen)
+### - [x] AC1. The spinner turns under the status (loading-screen)
 **Depends on:** nothing. **Save change:** no.
 **Open:** `app/LoadingScreen.hpp`, `app/LoadingScreen.cpp`.
 **Do:**
@@ -43,7 +47,7 @@ world to load in the background while the screen stays up.
 **Tests:** none - window code; the build is the check.
 **Check:** build, `python scripts/context_budget.py`.
 
-### - [ ] AC2. The world loads on a worker while the screen turns (startup)
+### - [x] AC2. The world loads on a worker while the screen turns (startup)
 **Depends on:** AC1. **Save change:** no.
 **Open:** `app/Startup.hpp`, `app/Startup.cpp`.
 **Do:**

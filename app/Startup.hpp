@@ -67,10 +67,12 @@ using StatusSink = std::function<void(std::string_view)>;
 [[nodiscard]] sim::World LoadOrCreateWorld(const Options& options,
                                            const StatusSink& status = {});
 
-// Loads the world under the loading screen (task AB): a black window shows
-// the status of each step while the world loads. The screen is destroyed
-// when this returns, before the game makes its own overlay; the window
-// keeps the screen's last frame until the game's first frame.
+// Loads the world under the loading screen (task AB, on a worker thread in
+// task AC): the world loads on a worker while the main thread keeps the
+// black window alive - the status of each step and a spinner turning under
+// it. The screen is destroyed when this returns, before the game makes its
+// own overlay; the window keeps the screen's last frame until the game's
+// first frame.
 [[nodiscard]] sim::World LoadWorldOnScreen(GLFWwindow& window,
                                            const Options& options);
 
