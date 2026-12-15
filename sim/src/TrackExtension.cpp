@@ -21,6 +21,7 @@
 #include "mechapunk/sim/City.hpp"
 #include "mechapunk/sim/Guideway.hpp"
 #include "mechapunk/sim/TrackLaying.hpp"
+#include "mechapunk/sim/Metro.hpp"
 
 namespace mechapunk::sim {
 
@@ -46,7 +47,8 @@ Step StepOf(const City& city, NodeId from, NodeId to) {
 
 constexpr std::int32_t kTailMm = 40000;   // kTailMeters: the crossover node.
 constexpr std::int32_t kBackMm = 20000;   // Where the crossover meets the other track.
-constexpr std::int32_t kStubMm = 53500;   // Each track ends half a train beyond.
+// Each track ends a train and a little beyond (kTailMeters + kStubMeters).
+constexpr std::int32_t kStubMm = kTailMm + static_cast<std::int32_t>(kStubMeters * 1000.0);
 // Two tracks of one level closer than this at any sample cross in plan.
 constexpr double kCrossingMm = 1500.0;
 constexpr double kSampleMm = 2000.0;
@@ -208,7 +210,7 @@ struct Layer {
 
     // The turn at an end station: the arriving track runs on 40 m to a
     // crossover node, the crossover takes the train 20 m back onto the other
-    // track, and that track runs back to the station; both end 53.5 m out.
+    // track, and that track runs back to the station; both end 70 m out.
     // `outward` points away from the line. The segments in cycle order.
     std::array<std::uint32_t, 3> Tail(NodeId station, Step outward, std::uint32_t arriving,
                                       std::uint32_t departing) {

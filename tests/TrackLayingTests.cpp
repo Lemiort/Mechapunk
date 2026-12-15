@@ -237,8 +237,8 @@ TEST(TrackLaying, HandBuiltGridLaysEveryLineItsOwnTrack) {
         EXPECT_EQ(laid.lines[index].stations, grid[index].stations) << index;
         ExpectLaidLine(city, laid, index, "line " + std::to_string(index));
     }
-    // Each tail runs 13.5 m further than its crossover and ends there: the
-    // row through x = 0, 40 and 80 ends 53.5 m past each end station, on its
+    // Each tail runs 30 m further than its crossover and ends there: the
+    // row through x = 0, 40 and 80 ends 70 m past each end station, on its
     // own track's side.
     const auto hasNode = [&](std::int32_t x, std::int32_t y,
                              std::int32_t z) {
@@ -246,10 +246,10 @@ TEST(TrackLaying, HandBuiltGridLaysEveryLineItsOwnTrack) {
                                  sim::TrackPoint{x, y, z}) !=
                laid.guideway.nodes.end();
     };
-    EXPECT_TRUE(hasNode(133500, 8000, 1800));   // up stub, east of x = 80
-    EXPECT_TRUE(hasNode(133500, 8000, -1800));  // down stub, same end
-    EXPECT_TRUE(hasNode(-53500, 8000, -1800));  // down stub, west of x = 0
-    EXPECT_TRUE(hasNode(-53500, 8000, 1800));   // up stub, same end
+    EXPECT_TRUE(hasNode(150000, 8000, 1800));   // up stub, east of x = 80
+    EXPECT_TRUE(hasNode(150000, 8000, -1800));  // down stub, same end
+    EXPECT_TRUE(hasNode(-70000, 8000, -1800));  // down stub, west of x = 0
+    EXPECT_TRUE(hasNode(-70000, 8000, 1800));   // up stub, same end
 
     // Its two tracks never share a node, and neither do two lines.
     std::vector<sim::TrackPoint> points = laid.guideway.nodes;

@@ -65,7 +65,8 @@ void LayLine(LaidNetwork& laid, const City& city, const GridLine& metroLine) {
   const std::int32_t tailMm =
       static_cast<std::int32_t>(std::lround(kTailMeters * 1000.0));
   const std::int32_t backMm = tailMm / 2;
-  const std::int32_t stubMm = tailMm + 13500;
+  const std::int32_t stubMm =
+      tailMm + static_cast<std::int32_t>(std::lround(kStubMeters * 1000.0));
 
   const auto addNode = [&](std::int32_t metersMm, std::int32_t acrossMm) {
     const std::array<std::int32_t, 2> right{-along[1], along[0]};
@@ -86,8 +87,9 @@ void LayLine(LaidNetwork& laid, const City& city, const GridLine& metroLine) {
   const auto farDown = addNode(placeMm.back() + backMm, -offsetMm);
   const auto nearCrossover = addNode(-tailMm, -offsetMm);
   const auto nearBack = addNode(-backMm, offsetMm);
-  // The tails do not stop at the crossovers: each track runs 13.5 m further
-  // and ends there, so a train standing in a tail clear of the crossover.
+  // The tails do not stop at the crossovers: each track runs on a whole
+  // train and a little (kStubMeters) and ends there, so a train fits in a
+  // tail clear of the switch.
   const auto farUpStub = addNode(placeMm.back() + stubMm, offsetMm);
   const auto farDownStub = addNode(placeMm.back() + stubMm, -offsetMm);
   const auto nearDownStub = addNode(-stubMm, -offsetMm);

@@ -29,6 +29,9 @@ inline constexpr double kTrainMetersPerMinute = 500.0;  // 30 km/h
 inline constexpr double kDwellMinutes = 0.5;       // At each platform.
 inline constexpr double kReverseMinutes = 1.0;     // In a tail track.
 inline constexpr double kTailMeters = 40.0;        // Beyond an end station.
+// How far each track runs on past its tail's crossover before it ends: a
+// whole train (27 m) and a little, so a train fits clear of the switch.
+inline constexpr double kStubMeters = 30.0;
 inline constexpr double kDepotMinutes = 1.5;       // Depot to first platform.
 inline constexpr double kDoorMinutes = 0.05;       // Doors sliding open or shut.
 inline constexpr double kTargetHeadwayMinutes = 4.0;
