@@ -55,6 +55,7 @@ add_executable(sim_tests
     EconomyTests.cpp
     HousingTests.cpp
     VenueTests.cpp
+    VenueFirmsTests.cpp
     LifeCycleTests.cpp
     MetroTests.cpp
     RandomTests.cpp

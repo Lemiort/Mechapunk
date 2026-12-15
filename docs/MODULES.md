@@ -40,6 +40,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | property | 20k | `World.hpp`, `Economy.hpp`, `EconomyInternal.hpp`, `Property.cpp`, `HousingTests.cpp` |
 | founding | 19k | `World.hpp`, `Economy.hpp`, `EconomyInternal.hpp`, `Founding.cpp`, `Banks.cpp`, `Corporations.cpp`, `BanksTests.cpp` |
 | units | 17k | `World.hpp`, `Economy.hpp`, `EconomyInternal.hpp`, `Units.cpp`, `VenueTests.cpp` |
+| venue-firms | 14k | `World.hpp`, `Economy.hpp`, `VenueFirms.cpp`, `VenueFirmsTests.cpp` |
 | statistics | 22k | `Economy.hpp`, `EconomyInternal.hpp`, `EconomyStatistics.cpp`, `Statistics.hpp`, `StatisticsInternal.hpp`, `Statistics.cpp`, `StatisticsChronicle.cpp`, `StatisticsConstruction.cpp` |
 | statistics-transport | 3k | `StatisticsInternal.hpp`, `StatisticsTransport.cpp`, `LineLists.hpp` |
 | careers | 22k | `World.hpp`, `Careers.hpp`, `Construction.hpp`, `Careers.cpp`, `Venues.hpp`, `Venues.cpp`, `CareersTests.cpp` |
@@ -189,6 +190,7 @@ anonymous namespace. `docs/MODULES.md` says which files to open for a task.
 | `Founding.cpp` | `FoundEconomy` (organizations, owners, starting money), `IndexEconomy` |
 | `Money.cpp` | Accounts and all money movement: `Pay`, `ChangeMoney`, `Lend`, `Withdraw`, `PayBill`, `PayOrBorrow`, `Sell`, `PayWage`, budgets |
 | `Units.cpp` | Prices and rents, `CloseUnit`, `OpenUnit`, `ReviewUnits`, `SetPrices` |
+| `VenueFirms.cpp` | Robots founding venue firms, firms opening venues, `WindUpVenueFirms` |
 | `Property.cpp` | `Transfer`, `Bequeath`, `TradeProperty` (sales, mortgages) |
 | `Settlement.cpp` | `SettleEconomy`, `RunCityHall`, `SetPolicyRate` |
 | `EconomyStatistics.cpp` | `RecordStatistics`, `GiniPerMille`, sector and emission names, and the builders employed at the site offices |

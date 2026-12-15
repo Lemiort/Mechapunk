@@ -53,6 +53,7 @@ std::string_view WhatName(const sim::ChronicleEntry& entry) {
         case sim::EventKind::StationOpened:   return "a metro station opened";
         case sim::EventKind::BankFounded:     return "a bank founded";
         case sim::EventKind::CorporationFounded: return "a corporation founded";
+        case sim::EventKind::CorporationClosed: return "a corporation wound up";
         case sim::EventKind::GangFormed:      return "a gang formed";
         case sim::EventKind::Redevelopment:   return "a block redeveloped";
         case sim::EventKind::MoneySupplyChanged:

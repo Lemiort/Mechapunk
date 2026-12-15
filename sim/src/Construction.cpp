@@ -1,13 +1,8 @@
-// Buildings going up: `World::ReviewConstruction` pays a site the supplies
-// it costs and a demolition the price it costs - counting into the project
-// what it has paid so far - raises a site's floor (task S7), ends a project
-// whose nights are up - its office becoming an empty unit again (step D3d) -
-// and starts a new habitat or workplace when homes or jobs have run short
-// for a week, naming the shortage that started it. A demolition's move-out
-// and its floors coming down are `ReviewDemolition`
-// (ConstructionDemolition.cpp), moved out to make room (task S7b).
-// A site's floor going up is `RaiseFloor` (ConstructionFloors.cpp), moved
-// out to make room (task X, step X5a).
+// Buildings going up: `World::ReviewConstruction` pays sites and
+// demolitions what they cost, raises floors, ends projects whose nights are
+// up (the office becomes an empty unit) and starts a habitat or workplace
+// when homes or jobs have run short for a week. Demolition is in
+// ConstructionDemolition.cpp, a rising floor in ConstructionFloors.cpp.
 
 #include <algorithm>
 #include <array>
@@ -32,16 +27,11 @@
 namespace mechapunk::sim {
 using namespace construction;
 
-// Runs at midnight after `SettleEconomy`, so tonight's statistics are already
-// in `state_.history` and the supplies a site pays count into the new day's
-// books, as do the sites this review starts and ends: their counts go into
-// `state_.today`, which that day's `RecordStatistics` snapshots into its
-// `DailyStats` at the next midnight. The sites this review raises take no
-// random number, but the owner's rule for redevelopment (task S7c) draws a
-// floor for every candidate while homes are short - the draw made all the
-// same whether or not the candidate redevelops, as `ReviewJobs`' driver draw
-// is (Careers.cpp), so the saved random stream moves the same way on every
-// machine (rule 1).
+// Runs at midnight after `SettleEconomy`: what sites pay and the sites
+// started and ended count into the new day (`state_.today`). The owner's
+// rule for redevelopment (task S7c) draws a floor for every candidate while
+// homes are short, whether or not it redevelops, so the random stream moves
+// the same way on every machine (rule 1).
 void World::ReviewConstruction() {
     // The city's buildings by id, the order `City::buildings` keeps.
     const auto buildingFor = [this](EntityId id) -> Building* {

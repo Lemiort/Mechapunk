@@ -120,7 +120,8 @@ void World::FoundEconomy(std::uint64_t seed) {
         }
     }
 
-    // Venues: up to three chains of each kind.
+    // Venues: many small firms, two venues each at most, so no kind starts
+    // in one or two hands (VenueFirms.cpp founds and winds up more later).
     std::unordered_map<std::uint8_t, std::vector<Room*>> venues;
     for (Building& building : state_.city.buildings) {
         for (Room& room : building.rooms) {
@@ -135,10 +136,14 @@ void World::FoundEconomy(std::uint64_t seed) {
         if (rooms == venues.end()) {
             continue;
         }
-        const std::size_t chains = std::clamp<std::size_t>(rooms->second.size() / 12, 1, 3);
+        const std::size_t chains = (rooms->second.size() + 1) / 2;
         const std::size_t first = economy.organizations.size();
         for (std::size_t index = 0; index < chains; ++index) {
-            found(std::format("{} {}", kChainNames.at(chain++ % kChainNames.size()), ChainKind(kind)),
+            const std::size_t name = chain++;
+            const std::string_view prefix = kChainNames.at(name % kChainNames.size());
+            found(name < kChainNames.size()
+                      ? std::format("{} {}", prefix, ChainKind(kind))
+                      : std::format("{} {} {}", prefix, ChainKind(kind), (name / kChainNames.size()) + 1),
                   OrganizationKind::Corporation, Sector::Venues);
         }
         for (std::size_t index = 0; index < rooms->second.size(); ++index) {

@@ -74,23 +74,18 @@ void World::CloseUnit(Room& room) {
 }
 
 void World::OpenUnit(Room& room, RoomKind kind) {
-    // City Hall opens a police station. Otherwise the chain with most
-    // venues of the kind takes it on, or for a workspace the corporation
-    // owning the rest of its workplace.
-    std::unordered_map<std::uint64_t, std::uint32_t> held;
-    const auto building = rooms_.Find(room.id);
+    // City Hall opens a police station; a workspace goes to the corporation
+    // owning most of its workplace's other workspaces; a venue to a robot
+    // founding a firm for it or a firm with money to spare (VenueFirms.cpp),
+    // and stays empty when there is neither.
+    VenueOwner venueOwner;
     if (kind == RoomKind::PoliceStation) {
         room.owner = cityHall_;
-    } else {
-        if (kind == RoomKind::Workspace) {
-            for (const Room& other : building->building->rooms) {
-                if (other.kind == RoomKind::Workspace) {
-                    ++held[other.owner.value];
-                }
-            }
-        } else {
-            for (const RoomRef& venue : rooms_.RoomsOfKind(kind)) {
-                ++held[venue.room->owner.value];
+    } else if (kind == RoomKind::Workspace) {
+        std::unordered_map<std::uint64_t, std::uint32_t> held;
+        for (const Room& other : rooms_.Find(room.id)->building->rooms) {
+            if (other.kind == RoomKind::Workspace) {
+                ++held[other.owner.value];
             }
         }
         EntityId owner;
@@ -98,8 +93,7 @@ void World::OpenUnit(Room& room, RoomKind kind) {
         for (const Organization& organization : state_.economy.organizations) {
             const auto found = held.find(organization.id.value);
             const std::uint32_t count = found != held.end() ? found->second : 0;
-            const Sector wanted = kind == RoomKind::Workspace ? Sector::Industry : Sector::Venues;
-            if (organization.sector == wanted && (!owner.IsValid() || count > most)) {
+            if (organization.sector == Sector::Industry && (!owner.IsValid() || count > most)) {
                 owner = organization.id;
                 most = count;
             }
@@ -108,7 +102,7 @@ void World::OpenUnit(Room& room, RoomKind kind) {
             room.owner = owner;
         }
     }
-    room.kind = kind;
+    const std::uint32_t was = room.capacity;
     if (kind == RoomKind::PoliceStation) {
         room.name = "Police Station";
         room.capacity = 2;
@@ -116,13 +110,25 @@ void World::OpenUnit(Room& room, RoomKind kind) {
         room.name = std::string{VenueNames(kind)[state_.random.UniformInt(
             0, static_cast<std::uint32_t>(VenueNames(kind).size() - 1))]};
         room.capacity = state_.random.UniformInt(rules->minCapacity, rules->maxCapacity);
+        venueOwner = ChooseVenueOwner(room, kind);
+        if (!venueOwner.founder.IsValid() && !venueOwner.firm.IsValid()) {
+            room.name = "Empty Unit";
+            room.capacity = was;
+            return;
+        }
     } else {
         room.name = "Workshop";
         room.capacity = state_.random.UniformInt(static_cast<std::uint32_t>(state_.settings.venues.minWorkspaceStaff), static_cast<std::uint32_t>(state_.settings.venues.maxWorkspaceStaff));
     }
+    room.kind = kind;
     room.pricePercent = 100;
     room.visits = 0;
     room.quietNights = 0;
+    if (venueOwner.founder.IsValid()) {
+        room.owner = FoundVenueFirm(venueOwner.founder, room, venueOwner.capital);
+    } else if (venueOwner.firm.IsValid()) {
+        room.owner = venueOwner.firm;
+    }
     ++cityVersion_;
     ++state_.today.venuesOpened;
     Emit({.tick = state_.tick, .kind = EventKind::UnitOpened, .room = room.id,
@@ -203,8 +209,10 @@ void World::ReviewUnits() {
                     ++stations;
                 } else if (const auto kind = mostWanted()) {
                     OpenUnit(room, *kind);
-                    demand[*kind].first += 100;
-                    ++demand[*kind].second;
+                    if (room.kind == *kind) {
+                        demand[*kind].first += 100;
+                        ++demand[*kind].second;
+                    }
                 }
             }
         }
@@ -213,6 +221,7 @@ void World::ReviewUnits() {
         // Kinds changed: the index of rooms by kind must follow.
         rooms_ = RoomIndex(state_.city);
     }
+    WindUpVenueFirms();
 }
 
 void World::SetPrices() {

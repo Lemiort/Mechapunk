@@ -151,6 +151,7 @@ std::optional<ChronicleGroup> GroupOf(const sim::ChronicleEntry& entry) {
         case sim::EventKind::BankFounded:
             return ChronicleGroup::Money;
         case sim::EventKind::CorporationFounded:
+        case sim::EventKind::CorporationClosed:
             return ChronicleGroup::Work;
         case sim::EventKind::StationOpened:
             return ChronicleGroup::Venues;

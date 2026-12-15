@@ -137,6 +137,8 @@ std::string World::Describe(const SimEvent& event) const {
             return std::format("{}  {} was founded, a new bank", when, AccountName(event.account));
         case EventKind::CorporationFounded:
             return std::format("{}  {} was founded", when, AccountName(event.account));
+        case EventKind::CorporationClosed:
+            return std::format("{}  {} was wound up", when, AccountName(event.account));
         case EventKind::GangFormed: {
             const auto gang = std::ranges::find(state_.gangs, event.account, &Gang::id);
             return std::format("{}  The {} formed", when,

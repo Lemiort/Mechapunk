@@ -264,6 +264,7 @@ enum class EventKind : std::uint8_t {
     GangFormed,
     // The owner redeveloped a habitat; account: the owner, it names no robot.
     Redevelopment,
+    CorporationClosed,  // A venue firm wound up; account: its id (gone after).
 };
 
 // Something that happened during a step, for logs and observers. Events are
@@ -577,6 +578,14 @@ private:
     void ReviewUnits();
     void CloseUnit(Room& room);
     void OpenUnit(Room& room, RoomKind kind);
+    struct VenueOwner {  // VenueFirms.cpp
+        EntityId founder, firm;
+        std::int64_t capital{};
+    };
+    [[nodiscard]] VenueOwner ChooseVenueOwner(const Room& room, RoomKind kind);
+    EntityId FoundVenueFirm(EntityId founder, Room& room, std::int64_t capital);
+    void WindUpVenueFirms();
+    [[nodiscard]] bool RunsOwnVenue(const Robot& robot) const;
     // At midnight, after the units: a site going up pays its supplies and
     // raises a floor (Construction.cpp).
     void ReviewConstruction();

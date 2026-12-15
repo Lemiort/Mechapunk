@@ -179,7 +179,7 @@ struct glz::meta<mechapunk::sim::EventKind> {
         "robbed", Robbed, "arrested", Arrested, "fought", Fought, "joinedGang",
         JoinedGang, "leftGang", LeftGang, "stationOpened", StationOpened, "bankFounded",
         BankFounded, "corporationFounded", CorporationFounded, "gangFormed", GangFormed,
-        "redevelopment", Redevelopment);
+        "redevelopment", Redevelopment, "corporationClosed", CorporationClosed);
 };
 
 // A segment's end attaches to one of a node's two sides (see Guideway.hpp);

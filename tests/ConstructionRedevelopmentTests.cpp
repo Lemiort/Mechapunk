@@ -380,18 +380,12 @@ void FabricateFullHomes(sim::WorldState& state, const ShapedCity& shaped) {
 
 }  // namespace
 
-// The owner's rule on a hand-made city (task S7c): a 4-floor habitat owned
-// by the power and water corporation stands on the free land nearest the most
-// central node, its homes full, and homes have been short for the streak. The
-// night the rule
-// runs it picks the block - the only habitat it may read - and pushes a
-// Demolish project with the notice standing. The notice's nights run: the
-// tenants move out the way an eviction moves them, the notice counts down,
-// and the night it reaches 0 and the block holds nobody, the floors come
-// down all at once (the default rate takes 4 floors a night) and the Build
-// site of the new floors starts on the very node the block stood on, the
-// chronicle telling of it the same pass. The site's first floor goes up the
-// night after, and the city stays valid and savable throughout.
+// The owner's rule on a hand-made city (task S7c): a full 4-floor habitat of
+// the power and water corporation stands nearest the middle while homes are
+// short. The rule picks it and pushes a Demolish project; the tenants move
+// out over the notice, the floors come down, and the new Build site starts
+// where the block stood, the chronicle telling of it. Its first floor goes
+// up the night after, and the city stays valid and savable throughout.
 TEST(Construction, ARedevelopmentTearsDownAnOldHabitatAndRaisesANewOneOnItsPlot) {
     sim::WorldState state = sim::World::Generate({.seed = 5, .robots = 1000}).State();
     const ShapedCity shaped = ShapeCity(state);
@@ -405,20 +399,19 @@ TEST(Construction, ARedevelopmentTearsDownAnOldHabitatAndRaisesANewOneOnItsPlot)
     sim::World world = Load(std::move(state));
 
     // The floors the new site draws: the corner's centrality over the city's
-    // urbanity, the range generation gives for it - the same range the
-    // estimate's draw reads and the site's own floors.
+    // urbanity, the range generation gives for it. The draw reads that
+    // night's city: new robots and streets move it.
     const sim::WorldState& start = world.State();
-    const double centrality =
-        CentralityOf(shaped.central, shaped.gridSize) *
-        UrbanityOf(static_cast<std::uint32_t>(start.robots.size()));
-    const std::uint32_t drawnLow = LerpOf(
-        static_cast<std::uint32_t>(start.settings.city.minFloors),
-        static_cast<std::uint32_t>(start.settings.city.minCentralFloors),
-        centrality);
-    const std::uint32_t drawnHigh = LerpOf(
-        static_cast<std::uint32_t>(start.settings.city.maxFloors),
-        static_cast<std::uint32_t>(start.settings.city.maxCentralFloors),
-        centrality);
+    const auto rangeFor = [&](std::size_t residents) {
+        const double here = sim::CentralityOf(world.State().city, shaped.central) *
+                            UrbanityOf(static_cast<std::uint32_t>(residents));
+        return std::pair{
+            LerpOf(static_cast<std::uint32_t>(start.settings.city.minFloors),
+                   static_cast<std::uint32_t>(start.settings.city.minCentralFloors), here),
+            LerpOf(static_cast<std::uint32_t>(start.settings.city.maxFloors),
+                   static_cast<std::uint32_t>(start.settings.city.maxCentralFloors), here)};
+    };
+    const auto [drawnLow, drawnHigh] = rangeFor(start.robots.size());
     ASSERT_LE(drawnLow, drawnHigh);
 
     // Night 1: the rule reads the shortage and picks the block. The
@@ -477,13 +470,14 @@ TEST(Construction, ARedevelopmentTearsDownAnOldHabitatAndRaisesANewOneOnItsPlot)
     }
 
     // Night 4: the notice reaches 0 and the block holds nobody: the floors
-    // come down, the building is gone, and the Build site of the new floors
-    // starts on the frontage near where the block stood - the block's own
-    // frontage when the new lot fits it, a frontage `FindFrontage` finds near
-    // the old entrance otherwise - not the nearest free land - the same pass,
-    // its ground floor finished and its nights drawn. The chronicle tells of
-    // it, the account the owner.
+    // come down and the new Build site starts on a frontage near where the
+    // block stood (not the nearest free land), its nights drawn. The
+    // chronicle tells of it, the account the owner.
+    const auto before = rangeFor(world.State().robots.size());
     world.RunFor(sim::kMinutesPerDay);
+    const auto afterRange = rangeFor(world.State().robots.size());
+    const std::uint32_t nightLow = std::min({drawnLow, before.first, afterRange.first});
+    const std::uint32_t nightHigh = std::max({drawnHigh, before.second, afterRange.second});
     std::uint32_t drawn = 0;
     {
         const sim::WorldState& after = world.State();
@@ -498,8 +492,8 @@ TEST(Construction, ARedevelopmentTearsDownAnOldHabitatAndRaisesANewOneOnItsPlot)
         ASSERT_TRUE(rising != nullptr)
             << "night 4: the new site starts on the old node";
         drawn = rising->daysLeft;
-        EXPECT_GE(drawn, drawnLow);
-        EXPECT_LE(drawn, drawnHigh);
+        EXPECT_GE(drawn, nightLow);
+        EXPECT_LE(drawn, nightHigh);
         const sim::Building* site = BuildingWithId(after, rising->building);
         ASSERT_TRUE(site != nullptr);
         // The new site stands where the old block stood (task X, step X7c2):
