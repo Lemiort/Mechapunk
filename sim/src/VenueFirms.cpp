@@ -6,8 +6,10 @@
 // can, the venue firm with the most profit to spare opens it, and when
 // none has, the unit stays empty. A firm left with no venue is wound up:
 // its debt is paid from what it holds, the rest is shared out to its
-// owners, and it is gone. Money only moves between accounts, so it still
-// adds up.
+// owners, its owners are cleared and it is closed - but it stays in the
+// economy as a husk, never erased (task Y), and its vacant rooms keep it
+// as owner until they reopen. Money only moves between accounts, so it
+// still adds up.
 
 #include <algorithm>
 #include <cstddef>
@@ -123,8 +125,9 @@ EntityId World::FoundVenueFirm(EntityId founderId, Room& room, std::int64_t capi
 void World::WindUpVenueFirms() {
     std::vector<EntityId> idle;
     for (const Organization& organization : state_.economy.organizations) {
-        if (organization.kind != OrganizationKind::Corporation || organization.sector != Sector::Venues) {
-            continue;
+        if (!IsOpen(organization) || organization.kind != OrganizationKind::Corporation ||
+            organization.sector != Sector::Venues) {
+            continue;  // A husk is closed and never wound up again.
         }
         const bool runsOne = std::ranges::any_of(state_.city.buildings, [&](const Building& building) {
             return std::ranges::any_of(building.rooms, [&](const Room& room) {
@@ -167,20 +170,16 @@ void World::WindUpVenueFirms() {
         if (const std::int64_t rest = MutableOrganization(id)->credits; rest > 0) {
             Pay(id, cityHall_, rest);
         }
-        // Its empty units belong to no one, and nobody holds its shares.
-        for (Building& building : state_.city.buildings) {
-            for (Room& room : building.rooms) {
-                if (room.owner == id) {
-                    room.owner = {};
-                }
-            }
-        }
+        // The firm is closed but stays in the economy as a husk (task Y): its
+        // owners are cleared, it is no longer a shareholder anywhere, and its
+        // vacant rooms keep it as owner until they reopen. It is never erased.
+        firm.closedAt = state_.tick;
+        firm.owners.clear();
         for (Organization& other : state_.economy.organizations) {
             std::erase_if(other.owners, [&](const Share& share) { return share.owner == id; });
         }
         Emit({.tick = state_.tick, .kind = EventKind::CorporationClosed, .account = id});
         std::erase_if(state_.economy.loans, [](const Loan& loan) { return loan.owed <= 0; });
-        std::erase_if(state_.economy.organizations, [&](const Organization& each) { return each.id == id; });
         IndexEconomy();
     }
 }

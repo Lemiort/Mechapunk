@@ -159,11 +159,20 @@ TEST(VenueFirms, AFirmWithNoVenueLeftIsWoundUp) {
     ASSERT_TRUE(world.has_value()) << world.error();
     world->RunFor(1);
     const sim::WorldState& after = world->State();
-    EXPECT_TRUE(std::ranges::none_of(after.economy.organizations,
-                                     [&](const sim::Organization& each) { return each.id == firm; }));
+    // The wound-up firm stays in the economy as a husk (task Y): closed, its
+    // owners cleared, never erased.
+    const auto husk = std::ranges::find(after.economy.organizations, firm, &sim::Organization::id);
+    ASSERT_NE(husk, after.economy.organizations.end()) << "the firm is not erased";
+    EXPECT_FALSE(sim::IsOpen(*husk)) << "the husk is closed";
+    EXPECT_NE(husk->closedAt, 0) << "closedAt names the night it was wound up";
+    EXPECT_TRUE(husk->owners.empty()) << "its owners are cleared";
+    // Its former venues stand empty and keep the husk as owner until they
+    // reopen.
     for (const sim::Building& building : after.city.buildings) {
         for (const sim::Room& room : building.rooms) {
-            EXPECT_NE(room.owner, firm) << room.name;
+            if (room.owner == firm) {
+                EXPECT_EQ(room.kind, sim::RoomKind::VacantStore) << room.name;
+            }
         }
     }
     ExpectValid(after);
