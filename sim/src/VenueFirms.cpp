@@ -1,11 +1,13 @@
 // Venue firms (task: venues without a monopoly): the bars, diners and shops
 // of the city belong to many small firms. When an empty unit opens as a
 // venue, a robot with savings to spare founds a firm for it, puts its
-// savings in as capital and runs the venue itself; when no robot can, the
-// venue firm with the most profit to spare opens it, and when none has,
-// the unit stays empty. A firm left with no venue is wound up: its debt is
-// paid from what it holds, the rest is shared out to its owners, and it is
-// gone. Money only moves between accounts, so it still adds up.
+// savings in as capital and runs the venue itself; a founder that already
+// owns an open firm adds the room to it instead (task Y). When no robot
+// can, the venue firm with the most profit to spare opens it, and when
+// none has, the unit stays empty. A firm left with no venue is wound up:
+// its debt is paid from what it holds, the rest is shared out to its
+// owners, and it is gone. Money only moves between accounts, so it still
+// adds up.
 
 #include <algorithm>
 #include <cctype>
@@ -63,12 +65,13 @@ bool World::RunsOwnVenue(const Robot& robot) const {
 
 World::VenueOwner World::ChooseVenueOwner(const Room& room, RoomKind kind) {
     const std::int64_t capital = CapitalFor(room, kind);
-    // A robot at home with the capital beyond its pocket money and no debt,
-    // that does not run a venue of its own already.
+    // A robot at home with the capital beyond its pocket money and no debt.
+    // One that already owns an open venue firm is welcome: FoundVenueFirm
+    // adds the room to its firm instead of founding another (task Y).
     std::vector<EntityId> founders;
     for (const Robot& robot : state_.robots) {
         if (robot.activity != RobotActivity::Resting || LoanOf(robot.id) != nullptr ||
-            robot.credits + robot.savings - PocketOf(robot) < capital || RunsOwnVenue(robot)) {
+            robot.credits + robot.savings - PocketOf(robot) < capital) {
             continue;
         }
         founders.push_back(robot.id);
@@ -83,8 +86,8 @@ World::VenueOwner World::ChooseVenueOwner(const Room& room, RoomKind kind) {
     EntityId firm;
     std::int64_t most = capital - 1;
     for (const Organization& organization : state_.economy.organizations) {
-        if (organization.kind != OrganizationKind::Corporation || organization.sector != Sector::Venues ||
-            LoanOf(organization.id) != nullptr) {
+        if (!IsOpen(organization) || organization.kind != OrganizationKind::Corporation ||
+            organization.sector != Sector::Venues || LoanOf(organization.id) != nullptr) {
             continue;
         }
         const std::int64_t spare = organization.credits - (2 * ReserveOf(organization));
@@ -98,6 +101,28 @@ World::VenueOwner World::ChooseVenueOwner(const Room& room, RoomKind kind) {
 
 EntityId World::FoundVenueFirm(EntityId founderId, Room& room, std::int64_t capital) {
     Robot& founder = *MutableRobot(founderId);
+    const std::uint32_t shares =
+        static_cast<std::uint32_t>(std::max<std::int64_t>(1, capital / kCreditsPerShare));
+    // A founder that already owns an open venue firm adds the room to that
+    // firm: no new firm, no cap (task Y). It puts the capital in and takes
+    // shares for it, and keeps the job it has; the firm's staff work the
+    // new room.
+    for (Organization& organization : state_.economy.organizations) {
+        if (!IsOpen(organization) || organization.kind != OrganizationKind::Corporation ||
+            organization.sector != Sector::Venues) {
+            continue;
+        }
+        const auto owned = std::ranges::find(organization.owners, founderId, &Share::owner);
+        if (owned == organization.owners.end()) {
+            continue;
+        }
+        owned->shares += shares;
+        if (founder.credits < capital) {
+            Withdraw(founder, capital - founder.credits);
+        }
+        Pay(founder.id, organization.id, capital);
+        return organization.id;
+    }
     const EntityId id = state_.ids.Allocate();
     const VenueRules* rules = FindVenueRules(room.kind);
     // The newest id is the highest, so the list stays sorted by id.
@@ -106,8 +131,7 @@ EntityId World::FoundVenueFirm(EntityId founderId, Room& room, std::int64_t capi
          .name = std::format("{}'s {}", founder.name, Title(rules != nullptr ? rules->label : "Venue")),
          .kind = OrganizationKind::Corporation,
          .sector = Sector::Venues,
-         .owners = {{.owner = founder.id,
-                     .shares = static_cast<std::uint32_t>(std::max<std::int64_t>(1, capital / kCreditsPerShare))}},
+         .owners = {{.owner = founder.id, .shares = shares}},
          .bank = founder.bank});
     IndexEconomy();
     if (founder.credits < capital) {
