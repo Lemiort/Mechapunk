@@ -1,7 +1,9 @@
 # Task Y: businesses that are born, grow and die
 
-Status: planned 2026-12-12, not started. Runs after task X (both change the save:
-X takes v79 and v80, so Y1 takes v81). Takeovers are a later task.
+Status: the venue part was built 2026-12-15 in adjusted form — the five steps
+of `Y-businesses-adjusted.md`, at save v83. The rest is still planned.
+Takeovers are a later task. What was adjusted and deferred is recorded at the
+end of this file.
 
 ## What and why
 
@@ -263,3 +265,40 @@ Healthy means:
 If not, tune only the four `business` settings (one at a time, written down
 here), never the rules.
 **Check:** the runs above.
+
+## What was built 2026-12-15, and what was adjusted
+
+The venue businesses were built in adjusted form — the five steps of
+`Y-businesses-adjusted.md` (commits `5bbb899`, `7d94a60`, `519c37a`,
+`03f08ad`, and the test rework that follows) — at save v83, not v81. Where
+this file and the adjusted one differ, the adjusted one wins. Adjusted and
+deferred:
+
+- **`foundingPercent` is not built.** Every newly opened venue room goes to a
+  founder robot; the fallback is the debt-free venue firm with the most spare
+  credits, else the unit stays empty. Decision 4's profit-based opening and
+  decision 6's eligibility list (officer, gang, home) are not built either:
+  a founder qualifies by resting, being debt-free and holding the capital
+  beyond its pocket money, and the capital is the room's own (`CapitalFor`),
+  not a flat `venueCapital`.
+- **`BusinessSettings` is not added** (step Y1 item 2): nothing reads
+  `profitAverage` or `lossNights` yet, so no config group exists.
+- **The decline rule is deferred** (decision 5): `lossNights` counts the
+  nightly losses, but no room closes for losses yet. Quiet venues and empty
+  workspaces close as before.
+- **Founders expand** (adjusted decision 2): a founder that already owns an
+  open venue firm adds new rooms to it, so decision 6's "not run an open
+  business already" and the old `RunsOwnVenue` exclusion are gone. A founder
+  starts junior (`jobLevel = 0`, adjusted decision 4); decision 3's
+  owner-manager rules — leaving its job at its old level, never taking
+  another — are not built.
+- **The start spread is one founder per venue room** (adjusted decision 3),
+  replacing decision 9's chains for a third of the rooms.
+- **Wind-up keeps the husk** (adjusted decision 8): the wound-up firm stays
+  in `economy.organizations`, closed, its loan paid or written off and its
+  credits paid out to its owners as decision 7 says.
+- **Not touched**: the `BusinessNames` module (Y2 — firm names keep the forms
+  `FoundVenueFirm` uses), the `Businesses.cpp` module (Y3 — the venue code
+  stays in `VenueFirms.cpp`), industry founders (Y5), loss-driven closings in
+  a nightly review (Y6), owner-manager job keeping (Y7), the
+  inspector/statistics/chronicle pages (Y9) and the balance run (Y10).

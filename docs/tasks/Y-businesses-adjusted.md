@@ -1,9 +1,12 @@
 # Task Y, adjusted: the venue-business work of 2026-12-15
 
-Status: agreed 2026-12-15, not started. This adjusts `Y-businesses.md` to what
-is built today (commit `5f5d4a8`, "Venues belong to many small firms that
-robots found and wind up") and to the user's decisions. Where the two files
-differ, this one wins; the decisions are listed below.
+Status: built 2026-12-15 — the five steps below are done, at save v83
+(commits `5bbb899`, `7d94a60`, `519c37a`, `03f08ad` and the step-5 test
+rework). This adjusts `Y-businesses.md` to what is built today (commit
+`5f5d4a8`, "Venues belong to many small firms that robots found and wind up")
+and to the user's decisions. Where the two files differ, this one wins; the
+decisions are listed below. What was adjusted and deferred against the
+original plan is recorded in `Y-businesses.md`.
 
 ## Decisions (2026-12-12 and 2026-12-15, with the user)
 
