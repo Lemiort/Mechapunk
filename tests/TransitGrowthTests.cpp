@@ -6,9 +6,13 @@
 
 #include <algorithm>
 #include <cstdint>
+#include <optional>
 #include <set>
+#include <utility>
+#include <vector>
 
 #include "mechapunk/sim/Guideway.hpp"
+#include "mechapunk/sim/NetworkPlan.hpp"
 #include "mechapunk/sim/Save.hpp"
 #include "mechapunk/sim/TrackLaying.hpp"
 #include "mechapunk/sim/World.hpp"
@@ -112,4 +116,58 @@ TEST(TransitGrowth, AStraightSpanningSeveralBlocksArrives) {
     // on past it, its midpoint 250 m away: it arrives from b, not from d on
     // the far side of the station.
     EXPECT_EQ(sim::ArrivesFrom(city, 0, 1, {}), b);
+}
+
+// The walk from a line's end steps to the next node on the axis, however far
+// on it stands (task AA2): street edges run 90-230 m, so the next node is
+// rarely exactly one block on, and a walk that looks for the node exactly one
+// block on stops at once. The hand-built city: a row of three nodes with
+// blocks of 143 m and 300 m, a line from the first to the second, its track
+// one straight beside the row, a building at the third and a commute along
+// the row. The walk steps the 300 m block to the third node; a walk that
+// steps exactly one block looks for a node 143 m on and finds none.
+TEST(TransitGrowth, AnExtensionStepsTheBlockLongerThanTheShortestStreet) {
+    sim::City city;
+    const sim::NodeId a{0}, b{1}, c{2};
+    city.nodes.push_back({a, 0, 0});
+    city.nodes.push_back({b, 143, 0});
+    city.nodes.push_back({c, 443, 0});
+    city.edges.push_back({a, b, 143});
+    city.edges.push_back({b, c, 300});
+    city.stations.push_back({.node = a, .name = "West"});
+    city.stations.push_back({.node = b, .name = "East"});
+    sim::Building building;
+    building.id = sim::EntityId{1};
+    building.entrance = c;
+    city.buildings.push_back(std::move(building));
+
+    sim::Guideway guideway;
+    guideway.nodes.push_back({0, sim::kLevelDeckMm[0], -sim::kTrackOffsetMm});
+    guideway.nodes.push_back({143000, sim::kLevelDeckMm[0], -sim::kTrackOffsetMm});
+    guideway.segments.push_back(
+        sim::Straight(guideway, {.node = 0, .side = sim::NodeSide::A},
+                      {.node = 1, .side = sim::NodeSide::B}));
+    city.guideway = std::move(guideway);
+
+    sim::TransitLine line;
+    line.stations = {0, 1};
+    line.level = 0;
+    line.cycle = {{.segment = 0, .forward = true}};
+    city.lines.push_back(std::move(line));
+
+    // The commute rides from the first station to the third once the line
+    // extends past the 300 m block; the default bar (2 minutes a day per
+    // thousand credits) the 2500-credit step clears.
+    const std::vector<sim::Commute> commutes{{.home = a, .work = c, .robots = 10}};
+    const sim::MetroSettings settings;
+    const std::optional<sim::NetworkStep> step = sim::PlanNetwork(city, commutes, settings);
+    ASSERT_TRUE(step.has_value());
+    EXPECT_TRUE(step->extend);
+    EXPECT_EQ(step->line, 0U);
+    EXPECT_TRUE(step->atEnd);
+    ASSERT_EQ(step->path.size(), 2U);
+    EXPECT_EQ(step->path[0].value, b.value);
+    EXPECT_EQ(step->path[1].value, c.value);
+    ASSERT_EQ(step->stops.size(), 1U);
+    EXPECT_EQ(step->stops[0].value, c.value);
 }

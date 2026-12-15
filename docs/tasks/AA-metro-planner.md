@@ -117,7 +117,7 @@ returns the node on the line's side, where today it returns
 (`build/build/Release/mechapunk-sim.exe --seed 1 --robots 2000 --days 6
 --quiet`).
 
-### - [ ] AA2. The extension walk steps to the next node on the axis (network-plan)
+### - [x] AA2. The extension walk steps to the next node on the axis (network-plan)
 **Depends on:** AA1 (a walk needs a direction from `ArrivesFrom`).
 **Save change:** no.
 **Open:** `sim/src/NetworkPlan.cpp` (the walk, lines 435-448; the `Grid`

@@ -151,11 +151,14 @@ private:
     RoutePlanner routes_;
 };
 
-// The streets as a grid: the node at a point, and whether two nodes are joined.
+// The streets as a grid: the node at a point, the nodes of every row and
+// column in order along it, and whether two nodes are joined.
 struct Grid {
     explicit Grid(const City& city) {
         for (const CityNode& node : city.nodes) {
             at[{node.x, node.z}] = node.id;
+            rows[node.z][node.x] = node.id;
+            columns[node.x][node.z] = node.id;
         }
         for (std::size_t index = 0; index != city.edges.size(); ++index) {
             const CityEdge& edge = city.edges[index];
@@ -166,7 +169,32 @@ struct Grid {
         const auto found = edges.find({std::min(a.value, b.value), std::max(a.value, b.value)});
         return found == edges.end() ? std::nullopt : std::optional{found->second};
     }
+    // The nearest node on the same row or column strictly ahead of (x, z) in
+    // the walk's direction (dx, dz): the next node on the axis, however far
+    // on it stands - street edges run 90-230 m, so the next node is rarely
+    // exactly one block on (task AA2). Nothing when the axis stands no node
+    // further on.
+    std::optional<NodeId> NodeAhead(std::int32_t x, std::int32_t z, std::int32_t dx, std::int32_t dz) const {
+        const auto& axis = dx != 0 ? rows : columns;
+        const auto found = axis.find(dx != 0 ? z : x);
+        if (found == axis.end()) {
+            return std::nullopt;
+        }
+        const std::map<std::int32_t, NodeId>& along = found->second;
+        const std::int32_t ahead = dx != 0 ? x : z;
+        if (dx > 0 || dz > 0) {
+            const auto next = along.upper_bound(ahead);
+            return next == along.end() ? std::nullopt : std::optional{next->second};
+        }
+        const auto before = along.lower_bound(ahead);
+        if (before == along.begin()) {
+            return std::nullopt;
+        }
+        return std::prev(before)->second;
+    }
     std::map<std::pair<std::int32_t, std::int32_t>, NodeId> at;
+    std::map<std::int32_t, std::map<std::int32_t, NodeId>> rows;     // z, then x
+    std::map<std::int32_t, std::map<std::int32_t, NodeId>> columns;  // x, then z
     std::map<std::pair<std::uint32_t, std::uint32_t>, std::size_t> edges;
 };
 
@@ -434,17 +462,19 @@ std::optional<NetworkStep> PlanNetwork(const City& city, const std::vector<Commu
             std::vector<NodeId> path{end};
             for (;;) {
                 const CityNode& here = city.nodes[path.back().value];
-                const auto next = grid.at.find({here.x + (dx * static_cast<std::int32_t>(block)),
-                                                here.z + (dz * static_cast<std::int32_t>(block))});
-                if (next == grid.at.end()) {
+                // The next node on the axis, however far on it stands (task
+                // AA2): street edges run 90-230 m, so the next node is rarely
+                // exactly one block on.
+                const std::optional<NodeId> next = grid.NodeAhead(here.x, here.z, dx, dz);
+                if (!next) {
                     break;
                 }
-                const auto edge = grid.Edge(path.back(), next->second);
-                if (!edge || free[*edge] || !built[next->second.value] || TurnsAt(city, next->second) ||
-                    TooCloseToParallel(city, next->second, alongX, lineSpacing, line)) {
+                const auto edge = grid.Edge(path.back(), *next);
+                if (!edge || free[*edge] || !built[next->value] || TurnsAt(city, *next) ||
+                    TooCloseToParallel(city, *next, alongX, lineSpacing, line)) {
                     break;
                 }
-                path.push_back(next->second);
+                path.push_back(*next);
             }
             if (path.size() < 2) {
                 continue;
