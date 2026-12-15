@@ -159,6 +159,11 @@ bool MayShare(const City& city, const std::vector<NodeId>& path, std::optional<s
 }
 }  // namespace
 
+// Which node the line's track comes into `station` from, so an extension runs
+// straight on away from it: the far end of a street edge at the station that
+// carries a straight of the line's own cycle (not of `tail`, its turn there).
+// The straight may run past several street blocks - its ends, not its
+// midpoint, decide whether it arrives (task AA1).
 NodeId ArrivesFrom(const City& city, std::uint32_t line, std::uint32_t station,
                    const std::vector<std::uint32_t>& tail) {
     const NodeId end = city.stations[station].node;
@@ -182,9 +187,15 @@ NodeId ArrivesFrom(const City& city, std::uint32_t line, std::uint32_t station,
             const TrackPoint& b = guideway.nodes[piece.to.node];
             const double mx = ((a.x + b.x) * 0.5) - (at.x * 1000.0);
             const double mz = ((a.z + b.z) * 0.5) - (at.z * 1000.0);
-            const double along = ((mx * dx) + (mz * dz)) / length;
             const double across = std::abs((mx * dz) - (mz * dx)) / length;
-            if (along > 0.0 && along < length && across <= kTrackOffsetMm + 100.0) {
+            // The segment's span on the street axis, from the station toward
+            // `other`: it arrives when the span reaches the station and runs
+            // on toward `other`, however many blocks it spans.
+            const double aAlong = (((a.x - at.x * 1000.0) * dx) + ((a.z - at.z * 1000.0) * dz)) / length;
+            const double bAlong = (((b.x - at.x * 1000.0) * dx) + ((b.z - at.z * 1000.0) * dz)) / length;
+            const double lo = std::min(aAlong, bAlong);
+            const double hi = std::max(aAlong, bAlong);
+            if (hi > 0.0 && lo < length && across <= kTrackOffsetMm + 100.0) {
                 return other;
             }
         }

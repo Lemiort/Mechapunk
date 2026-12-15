@@ -10,6 +10,7 @@
 
 #include "mechapunk/sim/Guideway.hpp"
 #include "mechapunk/sim/Save.hpp"
+#include "mechapunk/sim/TrackLaying.hpp"
 #include "mechapunk/sim/World.hpp"
 
 namespace sim = mechapunk::sim;
@@ -71,4 +72,44 @@ TEST(TransitGrowth, AMidnightExtensionRepairsTheRideBookedUnderneathIt) {
         const auto valid = sim::ValidateWorldState(world.State());
         ASSERT_TRUE(valid.has_value()) << "day " << day << ": " << valid.error();
     }
+}
+
+// A straight arriving at a line's end station runs past several street blocks
+// (task AA1): ArrivesFrom reads the segment's span on the street, not its
+// midpoint, which lies blocks away once the segment outlasts the block at the
+// station. The hand-built city: an uneven north-south row with nodes at
+// z = 0, 300, 500 and 700 m, a line from the first station to the third, its
+// track one straight beside the row, offset 1800 mm - a southbound train's
+// right - running from beside the first node to beside the third.
+TEST(TransitGrowth, AStraightSpanningSeveralBlocksArrives) {
+    sim::City city;
+    const sim::NodeId a{0}, b{1}, c{2}, d{3};
+    city.nodes.push_back({a, 0, 0});
+    city.nodes.push_back({b, 0, 300});
+    city.nodes.push_back({c, 0, 500});
+    city.nodes.push_back({d, 0, 700});
+    city.edges.push_back({a, b, 300});
+    city.edges.push_back({b, c, 200});
+    city.edges.push_back({c, d, 200});
+    city.stations.push_back({.node = a, .name = "North"});
+    city.stations.push_back({.node = c, .name = "South"});
+
+    sim::Guideway guideway;
+    guideway.nodes.push_back({-sim::kTrackOffsetMm, sim::kLevelDeckMm[0], 0});
+    guideway.nodes.push_back({-sim::kTrackOffsetMm, sim::kLevelDeckMm[0], 500000});
+    guideway.segments.push_back(
+        sim::Straight(guideway, {.node = 0, .side = sim::NodeSide::A},
+                      {.node = 1, .side = sim::NodeSide::B}));
+    city.guideway = std::move(guideway);
+
+    sim::TransitLine line;
+    line.stations = {0, 1};
+    line.level = 0;
+    line.cycle = {{.segment = 0, .forward = true}};
+    city.lines.push_back(std::move(line));
+
+    // At the end station (c) the straight spans the 200 m block c-b and runs
+    // on past it, its midpoint 250 m away: it arrives from b, not from d on
+    // the far side of the station.
+    EXPECT_EQ(sim::ArrivesFrom(city, 0, 1, {}), b);
 }

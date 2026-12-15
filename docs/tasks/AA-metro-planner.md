@@ -91,7 +91,7 @@ never touched.
 Each step: build, ctest, the step's check, then commit and push to master
 with the step ticked. Steps run one at a time, in order.
 
-### - [ ] AA1. ArrivesFrom reads the arriving segment's span (transit-growth)
+### - [x] AA1. ArrivesFrom reads the arriving segment's span (transit-growth)
 **Depends on:** nothing. **Save change:** no.
 **Open:** `sim/src/TransitGrowth.cpp` (`ArrivesFrom`, lines 162-193),
 `tests/TransitGrowthTests.cpp`, and the hand-built city of
