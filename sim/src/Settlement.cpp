@@ -229,6 +229,20 @@ void World::SettleEconomy() {
     RunCityHall();
     SetPolicyRate();
 
+    // A business keeps a running average of its nightly profit and the
+    // streak of losing nights behind it (task Y). Taxes are booked by now,
+    // so they count; nothing reads the two yet.
+    for (Organization& organization : economy.organizations) {
+        if (!IsBusiness(organization) || !IsOpen(organization)) {
+            continue;
+        }
+        const Books& books = organization.today;
+        const std::int64_t profit =
+            books.revenue - (books.wages + books.supplies + books.upkeep + books.rent + books.taxes);
+        organization.profitAverage = (organization.profitAverage * 6 + profit) / 7;
+        organization.lossNights = profit < 0 ? organization.lossNights + 1 : 0;
+    }
+
     // Dividends from what organizations without debts have to spare.
     for (Organization& organization : economy.organizations) {
         if (organization.kind == OrganizationKind::CentralBank || organization.owners.empty() ||

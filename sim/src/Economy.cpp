@@ -35,6 +35,15 @@ void SetCredits(WorldState& state, Robot& robot, std::int64_t credits) {
     robot.credits = credits;
 }
 
+bool IsOpen(const Organization& organization) noexcept {
+    return organization.closedAt == 0;
+}
+
+bool IsBusiness(const Organization& organization) noexcept {
+    return organization.kind == OrganizationKind::Corporation &&
+           (organization.sector == Sector::Venues || organization.sector == Sector::Industry);
+}
+
 std::expected<void, std::string> ValidateEconomy(const WorldState& state) {
     const Economy& economy = state.economy;
     const auto fail = [](std::string message) { return std::unexpected(std::move(message)); };

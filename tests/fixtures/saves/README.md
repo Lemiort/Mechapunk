@@ -7,9 +7,9 @@ current version is kept.
 
 | File            | Version | How it was made                                                           |
 | --------------- | ------- | ------------------------------------------------------------------------- |
-| `v82-city.json` | 82      | `mechapunk-sim --seed 11 --robots 100 --minutes 28440 --save v82-city.json` (game 0.82.0) |
+| `v83-city.json` | 83      | `mechapunk-sim --seed 11 --robots 100 --minutes 28440 --save v83-city.json` (game 0.83.0) |
 
-`v82-city.json` stops on the third Saturday (Day 20, 18:00) in a town of 100
+`v83-city.json` stops on the third Saturday (Day 20, 18:00) in a town of 100
 robots, with every system of the game running: City Hall collecting taxes,
 venues with prices and rents moved, apartment classes, police and metro
 staff, gangs, a chronicle that names accounts, every building's architectural style and the lot it stands on (task S, step
@@ -182,3 +182,11 @@ a construction site in its twenty days - the fixture carries a project, its
 site office and the floor demands of raised floors - and it scrapped nobody,
 so its `departed` is empty (`LifeCycle.TheCityRenewsItself` saves and reads
 back a city that scrapped robots).
+
+From version 83 every organization keeps its business's records (task Y,
+step 1): `founder`, the robot that founded it (none for the chains the city
+starts with), `foundedAt` and `closedAt` (0 while open), and `profitAverage`
+and `lossNights`, its running nightly profit and the streak of losing nights
+behind it. SettleEconomy updates the two from each open business's books each
+midnight, taxes booked and all; nothing reads them yet, and the fixture's
+town had settled nineteen midnights before it stopped.

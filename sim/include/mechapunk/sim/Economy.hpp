@@ -72,9 +72,25 @@ struct Organization {
     // Industry: wages paid, in percent of the workplaces' base wages. It
     // falls while the corporation loses money and rises while it earns.
     std::uint32_t payPercent{100};
+    // The business's life (task Y): the robot that founded it (none for the
+    // chains the city starts with), the tick it was founded and the tick it
+    // was wound up (0 while open), and its running nightly profit with the
+    // streak of losing nights behind it. Nothing reads the last two yet.
+    EntityId founder;
+    Tick foundedAt{};
+    Tick closedAt{};
+    std::int64_t profitAverage{};
+    std::uint32_t lossNights{};
     Books today;
     Books yesterday;
 };
+
+// Still open: closedAt is 0 while an organization runs and names the tick it
+// was wound up once. It coexists with the IsOpen of a VenueRules and a
+// minute of the day (Venues.hpp).
+[[nodiscard]] bool IsOpen(const Organization& organization) noexcept;
+// A business: a corporation of venues or industry (task Y).
+[[nodiscard]] bool IsBusiness(const Organization& organization) noexcept;
 
 struct Loan {
     EntityId id;

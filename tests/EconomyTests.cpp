@@ -375,6 +375,61 @@ TEST(Economy, SaversEarnInterest) {
     EXPECT_GT(world->State().history.back().counted.savingsInterest, 0);
 }
 
+// Businesses keep a running average of their nightly profit and the streak
+// of losing nights behind it (task Y): SettleEconomy updates both each
+// midnight from the books, taxes booked and all. A winning night raises the
+// average without counting a loss; a losing night counts one.
+TEST(Economy, ProfitAverageFollowsTheBooks) {
+    sim::World start = sim::World::Generate({.seed = 10, .robots = 400});
+    start.RunFor(sim::kMinutesPerDay - 1);
+    sim::WorldState state = start.State();
+    // No profit tax, so the night settles exactly the books set below; the
+    // day's wages and property tax are booked before this minute and are
+    // overwritten with them.
+    state.settings.economy.profitTaxPercent = 0;
+    sim::Organization* business = nullptr;
+    for (sim::Organization& organization : state.economy.organizations) {
+        if (organization.kind == sim::OrganizationKind::Corporation &&
+            organization.sector == sim::Sector::Venues) {
+            business = &organization;
+            break;
+        }
+    }
+    ASSERT_NE(business, nullptr);
+    const sim::EntityId id = business->id;
+    // A winning night: 1000 in, 500 out, a profit of 500.
+    business->today = sim::Books{.revenue = 1000, .wages = 300, .supplies = 100,
+                                 .upkeep = 50, .rent = 50};
+    auto world = sim::World::FromState(std::move(state));
+    ASSERT_TRUE(world.has_value()) << world.error();
+    world->RunFor(1);
+    const sim::Organization* after = world->FindOrganization(id);
+    ASSERT_NE(after, nullptr);
+    EXPECT_EQ(after->profitAverage, 71);  // (0 * 6 + 500) / 7.
+    EXPECT_EQ(after->lossNights, 0U);
+    // The next night loses money: 100 in, 300 out, a loss of 200.
+    world->RunFor(sim::kMinutesPerDay - 1);
+    sim::WorldState later = world->State();
+    sim::Organization* businessNow = nullptr;
+    for (sim::Organization& organization : later.economy.organizations) {
+        if (organization.id == id) {
+            businessNow = &organization;
+            break;
+        }
+    }
+    ASSERT_NE(businessNow, nullptr);
+    ASSERT_EQ(businessNow->closedAt, 0ULL);  // Still open: the firm lives on.
+    businessNow->today = sim::Books{.revenue = 100, .wages = 300};
+    auto settled = sim::World::FromState(std::move(later));
+    ASSERT_TRUE(settled.has_value()) << settled.error();
+    settled->RunFor(1);
+    const sim::Organization* last = settled->FindOrganization(id);
+    ASSERT_NE(last, nullptr);
+    EXPECT_EQ(last->profitAverage, 32);  // (71 * 6 - 200) / 7.
+    EXPECT_EQ(last->lossNights, 1U);
+    EXPECT_TRUE(sim::ValidateWorldState(settled->State()));
+}
+
 namespace {
 // The city's public buildings: police stations run by City Hall and metro
 // crew rooms run by the Metro Authority. FoundEconomy assigns them to those

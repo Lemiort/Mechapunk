@@ -1,7 +1,7 @@
 {
    "format": "mechapunk-save",
-   "version": 82,
-   "gameVersion": "0.82.0",
+   "version": 83,
+   "gameVersion": "0.83.0",
    "world": {
       "tick": 28440,
       "seed": 11,
@@ -4382,22 +4382,22 @@
                   "z": 163800
                },
                {
-                  "x": 650500,
+                  "x": 667000,
                   "y": 8000,
                   "z": 163800
                },
                {
-                  "x": 650500,
+                  "x": 667000,
                   "y": 8000,
                   "z": 160200
                },
                {
-                  "x": 158500,
+                  "x": 142000,
                   "y": 8000,
                   "z": 160200
                },
                {
-                  "x": 158500,
+                  "x": 142000,
                   "y": 8000,
                   "z": 163800
                },
@@ -4442,22 +4442,22 @@
                   "z": 499800
                },
                {
-                  "x": 650500,
+                  "x": 667000,
                   "y": 8000,
                   "z": 499800
                },
                {
-                  "x": 650500,
+                  "x": 667000,
                   "y": 8000,
                   "z": 496200
                },
                {
-                  "x": 158500,
+                  "x": 142000,
                   "y": 8000,
                   "z": 496200
                },
                {
-                  "x": 158500,
+                  "x": 142000,
                   "y": 8000,
                   "z": 499800
                },
@@ -4504,22 +4504,22 @@
                {
                   "x": 210200,
                   "y": 14000,
-                  "z": 551500
+                  "z": 568000
                },
                {
                   "x": 213800,
                   "y": 14000,
-                  "z": 551500
+                  "z": 568000
                },
                {
                   "x": 213800,
                   "y": 14000,
-                  "z": 108500
+                  "z": 92000
                },
                {
                   "x": 210200,
                   "y": 14000,
-                  "z": 108500
+                  "z": 92000
                },
                {
                   "x": 595200,
@@ -4564,22 +4564,22 @@
                {
                   "x": 595200,
                   "y": 14000,
-                  "z": 551500
+                  "z": 568000
                },
                {
                   "x": 598800,
                   "y": 14000,
-                  "z": 551500
+                  "z": 568000
                },
                {
                   "x": 598800,
                   "y": 14000,
-                  "z": 108500
+                  "z": 92000
                },
                {
                   "x": 595200,
                   "y": 14000,
-                  "z": 108500
+                  "z": 92000
                },
                {
                   "x": 185000,
@@ -4909,16 +4909,16 @@
                      "side": "a"
                   },
                   "control1": {
-                     "x": 641500,
+                     "x": 647000,
                      "y": 8000,
                      "z": 163800
                   },
                   "control2": {
-                     "x": 646000,
+                     "x": 657000,
                      "y": 8000,
                      "z": 163800
                   },
-                  "lengthMm": 13500,
+                  "lengthMm": 30000,
                   "metersPerMinute": 500
                },
                {
@@ -4953,16 +4953,16 @@
                      "side": "a"
                   },
                   "control1": {
-                     "x": 628167,
+                     "x": 633667,
                      "y": 8000,
                      "z": 160200
                   },
                   "control2": {
-                     "x": 639333,
+                     "x": 650333,
                      "y": 8000,
                      "z": 160200
                   },
-                  "lengthMm": 33500,
+                  "lengthMm": 50000,
                   "metersPerMinute": 500
                },
                {
@@ -4975,16 +4975,16 @@
                      "side": "b"
                   },
                   "control1": {
-                     "x": 163000,
+                     "x": 152000,
                      "y": 8000,
                      "z": 160200
                   },
                   "control2": {
-                     "x": 167500,
+                     "x": 162000,
                      "y": 8000,
                      "z": 160200
                   },
-                  "lengthMm": 13500,
+                  "lengthMm": 30000,
                   "metersPerMinute": 500
                },
                {
@@ -5173,16 +5173,16 @@
                      "side": "a"
                   },
                   "control1": {
-                     "x": 641500,
+                     "x": 647000,
                      "y": 8000,
                      "z": 499800
                   },
                   "control2": {
-                     "x": 646000,
+                     "x": 657000,
                      "y": 8000,
                      "z": 499800
                   },
-                  "lengthMm": 13500,
+                  "lengthMm": 30000,
                   "metersPerMinute": 500
                },
                {
@@ -5217,16 +5217,16 @@
                      "side": "a"
                   },
                   "control1": {
-                     "x": 628167,
+                     "x": 633667,
                      "y": 8000,
                      "z": 496200
                   },
                   "control2": {
-                     "x": 639333,
+                     "x": 650333,
                      "y": 8000,
                      "z": 496200
                   },
-                  "lengthMm": 33500,
+                  "lengthMm": 50000,
                   "metersPerMinute": 500
                },
                {
@@ -5239,16 +5239,16 @@
                      "side": "b"
                   },
                   "control1": {
-                     "x": 163000,
+                     "x": 152000,
                      "y": 8000,
                      "z": 496200
                   },
                   "control2": {
-                     "x": 167500,
+                     "x": 162000,
                      "y": 8000,
                      "z": 496200
                   },
-                  "lengthMm": 13500,
+                  "lengthMm": 30000,
                   "metersPerMinute": 500
                },
                {
@@ -5439,14 +5439,14 @@
                   "control1": {
                      "x": 210200,
                      "y": 14000,
-                     "z": 542500
+                     "z": 548000
                   },
                   "control2": {
                      "x": 210200,
                      "y": 14000,
-                     "z": 547000
+                     "z": 558000
                   },
-                  "lengthMm": 13500,
+                  "lengthMm": 30000,
                   "metersPerMinute": 500
                },
                {
@@ -5483,14 +5483,14 @@
                   "control1": {
                      "x": 213800,
                      "y": 14000,
-                     "z": 529167
+                     "z": 534667
                   },
                   "control2": {
                      "x": 213800,
                      "y": 14000,
-                     "z": 540333
+                     "z": 551333
                   },
-                  "lengthMm": 33500,
+                  "lengthMm": 50000,
                   "metersPerMinute": 500
                },
                {
@@ -5505,14 +5505,14 @@
                   "control1": {
                      "x": 213800,
                      "y": 14000,
-                     "z": 113000
+                     "z": 102000
                   },
                   "control2": {
                      "x": 213800,
                      "y": 14000,
-                     "z": 117500
+                     "z": 112000
                   },
-                  "lengthMm": 13500,
+                  "lengthMm": 30000,
                   "metersPerMinute": 500
                },
                {
@@ -5703,14 +5703,14 @@
                   "control1": {
                      "x": 595200,
                      "y": 14000,
-                     "z": 542500
+                     "z": 548000
                   },
                   "control2": {
                      "x": 595200,
                      "y": 14000,
-                     "z": 547000
+                     "z": 558000
                   },
-                  "lengthMm": 13500,
+                  "lengthMm": 30000,
                   "metersPerMinute": 500
                },
                {
@@ -5747,14 +5747,14 @@
                   "control1": {
                      "x": 598800,
                      "y": 14000,
-                     "z": 529167
+                     "z": 534667
                   },
                   "control2": {
                      "x": 598800,
                      "y": 14000,
-                     "z": 540333
+                     "z": 551333
                   },
-                  "lengthMm": 33500,
+                  "lengthMm": 50000,
                   "metersPerMinute": 500
                },
                {
@@ -5769,14 +5769,14 @@
                   "control1": {
                      "x": 598800,
                      "y": 14000,
-                     "z": 113000
+                     "z": 102000
                   },
                   "control2": {
                      "x": 598800,
                      "y": 14000,
-                     "z": 117500
+                     "z": 112000
                   },
-                  "lengthMm": 13500,
+                  "lengthMm": 30000,
                   "metersPerMinute": 500
                },
                {
@@ -5789,16 +5789,16 @@
                      "side": "a"
                   },
                   "control1": {
-                     "x": 176167,
+                     "x": 170667,
                      "y": 8000,
                      "z": 163800
                   },
                   "control2": {
-                     "x": 167333,
+                     "x": 156333,
                      "y": 8000,
                      "z": 163800
                   },
-                  "lengthMm": 26500,
+                  "lengthMm": 43000,
                   "metersPerMinute": 500
                },
                {
@@ -5943,16 +5943,16 @@
                      "side": "a"
                   },
                   "control1": {
-                     "x": 176167,
+                     "x": 170667,
                      "y": 8000,
                      "z": 499800
                   },
                   "control2": {
-                     "x": 167333,
+                     "x": 156333,
                      "y": 8000,
                      "z": 499800
                   },
-                  "lengthMm": 26500,
+                  "lengthMm": 43000,
                   "metersPerMinute": 500
                },
                {
@@ -6099,14 +6099,14 @@
                   "control1": {
                      "x": 210200,
                      "y": 14000,
-                     "z": 126167
+                     "z": 120667
                   },
                   "control2": {
                      "x": 210200,
                      "y": 14000,
-                     "z": 117333
+                     "z": 106333
                   },
-                  "lengthMm": 26500,
+                  "lengthMm": 43000,
                   "metersPerMinute": 500
                },
                {
@@ -6253,14 +6253,14 @@
                   "control1": {
                      "x": 595200,
                      "y": 14000,
-                     "z": 126167
+                     "z": 120667
                   },
                   "control2": {
                      "x": 595200,
                      "y": 14000,
-                     "z": 117333
+                     "z": 106333
                   },
-                  "lengthMm": 26500,
+                  "lengthMm": 43000,
                   "metersPerMinute": 500
                },
                {
@@ -27942,6 +27942,11 @@
                "owners": [],
                "bank": 0,
                "payPercent": 100,
+               "founder": 0,
+               "foundedAt": 0,
+               "closedAt": 0,
+               "profitAverage": 0,
+               "lossNights": 0,
                "today": {
                   "revenue": 0,
                   "wages": 0,
@@ -27985,6 +27990,11 @@
                ],
                "bank": 286,
                "payPercent": 100,
+               "founder": 0,
+               "foundedAt": 0,
+               "closedAt": 0,
+               "profitAverage": 0,
+               "lossNights": 0,
                "today": {
                   "revenue": 0,
                   "wages": 0,
@@ -28020,6 +28030,11 @@
                ],
                "bank": 286,
                "payPercent": 100,
+               "founder": 0,
+               "foundedAt": 0,
+               "closedAt": 0,
+               "profitAverage": 0,
+               "lossNights": 0,
                "today": {
                   "revenue": 0,
                   "wages": 0,
@@ -28063,6 +28078,11 @@
                ],
                "bank": 286,
                "payPercent": 100,
+               "founder": 0,
+               "foundedAt": 0,
+               "closedAt": 0,
+               "profitAverage": 0,
+               "lossNights": 0,
                "today": {
                   "revenue": 0,
                   "wages": 0,
@@ -28102,6 +28122,11 @@
                ],
                "bank": 288,
                "payPercent": 100,
+               "founder": 0,
+               "foundedAt": 0,
+               "closedAt": 0,
+               "profitAverage": 0,
+               "lossNights": 0,
                "today": {
                   "revenue": 0,
                   "wages": 0,
@@ -28132,6 +28157,11 @@
                "owners": [],
                "bank": 288,
                "payPercent": 100,
+               "founder": 0,
+               "foundedAt": 0,
+               "closedAt": 0,
+               "profitAverage": 0,
+               "lossNights": 0,
                "today": {
                   "revenue": 541,
                   "wages": 120,
@@ -28171,6 +28201,11 @@
                ],
                "bank": 288,
                "payPercent": 100,
+               "founder": 0,
+               "foundedAt": 0,
+               "closedAt": 0,
+               "profitAverage": 0,
+               "lossNights": 0,
                "today": {
                   "revenue": 0,
                   "wages": 0,
@@ -28206,6 +28241,11 @@
                ],
                "bank": 289,
                "payPercent": 100,
+               "founder": 0,
+               "foundedAt": 0,
+               "closedAt": 0,
+               "profitAverage": 0,
+               "lossNights": 0,
                "today": {
                   "revenue": 196,
                   "wages": 1344,
@@ -28249,6 +28289,11 @@
                ],
                "bank": 288,
                "payPercent": 115,
+               "founder": 0,
+               "foundedAt": 0,
+               "closedAt": 0,
+               "profitAverage": 914,
+               "lossNights": 0,
                "today": {
                   "revenue": 0,
                   "wages": 2872,
@@ -28292,6 +28337,11 @@
                ],
                "bank": 288,
                "payPercent": 86,
+               "founder": 0,
+               "foundedAt": 0,
+               "closedAt": 0,
+               "profitAverage": -59,
+               "lossNights": 3,
                "today": {
                   "revenue": 231,
                   "wages": 77,
@@ -28331,6 +28381,11 @@
                ],
                "bank": 287,
                "payPercent": 103,
+               "founder": 0,
+               "foundedAt": 0,
+               "closedAt": 0,
+               "profitAverage": 108,
+               "lossNights": 0,
                "today": {
                   "revenue": 176,
                   "wages": 200,
@@ -28370,6 +28425,11 @@
                ],
                "bank": 289,
                "payPercent": 88,
+               "founder": 0,
+               "foundedAt": 0,
+               "closedAt": 0,
+               "profitAverage": -56,
+               "lossNights": 0,
                "today": {
                   "revenue": 670,
                   "wages": 363,
@@ -28409,6 +28469,11 @@
                ],
                "bank": 287,
                "payPercent": 119,
+               "founder": 0,
+               "foundedAt": 0,
+               "closedAt": 0,
+               "profitAverage": 853,
+               "lossNights": 0,
                "today": {
                   "revenue": 1428,
                   "wages": 0,
@@ -28452,6 +28517,11 @@
                ],
                "bank": 289,
                "payPercent": 84,
+               "founder": 0,
+               "foundedAt": 0,
+               "closedAt": 0,
+               "profitAverage": -199,
+               "lossNights": 4,
                "today": {
                   "revenue": 180,
                   "wages": 249,
@@ -28491,6 +28561,11 @@
                ],
                "bank": 287,
                "payPercent": 119,
+               "founder": 0,
+               "foundedAt": 0,
+               "closedAt": 0,
+               "profitAverage": 343,
+               "lossNights": 0,
                "today": {
                   "revenue": 16,
                   "wages": 390,
