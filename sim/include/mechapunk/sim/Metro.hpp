@@ -128,6 +128,10 @@ struct TrainState {
     // driven toward the line, or back toward the shed when `depotBackward`.
     bool onDepotWay{false};
     bool depotBackward{false};
+    // Running and standing at a reversal: how far through its stand there,
+    // from 0 (just arrived) to 1 (leaving); -1 anywhere else. The view runs
+    // the train on into the tail's dead end and back meanwhile.
+    double reversing{-1.0};
     // Running and standing at a platform: how far its doors are open, from 0
     // (shut) to 1. They slide open over kDoorMinutes after it stops and shut
     // over the same time before it leaves.

@@ -327,3 +327,24 @@ TEST(Metro, TheCabWalksToTheBackWhileTheTrainReverses) {
     }
     EXPECT_LT(lowest, -0.9) << "the driver never reached the back";
 }
+
+// A train tells how far it is through its stand at a reversal, so the view
+// can run it on into the dead end and back: 0 to 1 there and only there.
+TEST(Metro, ATrainKnowsHowFarThroughItsTurnItIs) {
+    const sim::Metro metro(City().State().city);
+    const sim::MetroLine& line = metro.Lines().front();
+    double highest = -1.0;
+    bool runningElsewhere = false;
+    for (double time = kNoon; time < kNoon + line.roundTripMinutes; time += 0.01) {
+        const sim::TrainState state = metro.TrainAt(0, 0, time);
+        if (state.reversing >= 0.0) {
+            EXPECT_LE(state.reversing, 1.0);
+            EXPECT_LT(state.cabAhead, 1.0 - (2.0 * state.reversing) + 1e-9);
+            highest = std::max(highest, state.reversing);
+        } else {
+            runningElsewhere = true;
+        }
+    }
+    EXPECT_GT(highest, 0.9) << "no train stood through a whole reversal";
+    EXPECT_TRUE(runningElsewhere);
+}

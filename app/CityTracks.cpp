@@ -43,6 +43,23 @@ vec3 ForwardOf(const sim::TrackPose& pose) {
     return glm::length(forward) > 0.0F ? glm::normalize(forward) : vec3{1.0F, 0.0F, 0.0F};
 }
 
+// How far a train turning at a reversal (TrainState::reversing, 0 to 1 over
+// its stand) has run on past the crossover into the dead end: in over the
+// first 30% until its back is a meter clear of the switch, standing there
+// while the driver changes ends, and out again over the last 30%.
+float TailShiftMeters(double reversing) {
+    if (reversing < 0.0) {
+        return 0.0F;
+    }
+    const auto ease = [](double t) {
+        t = std::clamp(t, 0.0, 1.0);
+        return t * t * (3.0 - (2.0 * t));
+    };
+    const double in = ease(reversing / 0.3);
+    const double out = ease((1.0 - reversing) / 0.3);
+    return (kTrainHalfMeters + 1.0F) * static_cast<float>(std::min(in, out));
+}
+
 }  // namespace
 
 void CityView::AddGuideway() {
@@ -166,6 +183,14 @@ CityView::TrainPose CityView::TrainPoseOf(const sim::TrainState& train) const {
                              .forward = train.towardEnd ? frame.along : -frame.along});
         }
         const CarPose middle = CarOnCycle(train, 0.0F);
+        // Turning at a reversal the train runs on into the dead end until its
+        // back clears the switch, stands while the driver changes ends, and
+        // comes back out to the crossover (a stand on the straight tail).
+        const float shift = TailShiftMeters(train.reversing);
+        if (shift > 0.0F) {
+            return straight({.position = middle.position + (middle.forward * (shift * kS)),
+                             .forward = middle.forward});
+        }
         TrainPose pose{.position = middle.position, .forward = middle.forward};
         for (std::size_t car = 0; car < kCarOffsets.size(); ++car) {
             pose.cars.at(car) = CarOnCycle(train, kCarOffsets.at(car));

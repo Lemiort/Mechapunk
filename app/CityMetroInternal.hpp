@@ -56,6 +56,10 @@ inline constexpr vec3 kBumper{1.0F, 0.15F, 0.1F};
 // A train's middle runs kTailMeters past an end station before it turns; the
 // track runs on past that crossover a whole train and a little
 // (sim::kStubMeters), where its buffers stand.
+// Half a train (two 13.5 m cars): how far its middle runs on into a tail's
+// dead end past the crossover for its back to clear the switch.
+inline constexpr float kTrainHalfMeters = 13.5F;
+
 inline float TrackEndMeters() {
     return static_cast<float>(sim::kTailMeters + sim::kStubMeters);
 }
