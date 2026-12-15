@@ -14,6 +14,7 @@
 #include <spdlog/spdlog.h>
 
 #include "CityView.hpp"
+#include "LoadingScreen.hpp"
 
 #include "mechapunk/sim/GameTime.hpp"
 #include "mechapunk/sim/Save.hpp"
@@ -130,9 +131,15 @@ std::optional<Options> ParseOptions(std::span<char*> arguments) {
     return options;
 }
 
-sim::World LoadOrCreateWorld(const Options& options) {
+sim::World LoadOrCreateWorld(const Options& options, const StatusSink& status) {
     if (!options.startNew && std::filesystem::exists(options.savePath)) {
+        if (status) {
+            status("Reading the save ...");
+        }
         auto state = sim::LoadWorldFromFile(options.savePath);
+        if (state && status) {
+            status("Rebuilding the city ...");
+        }
         std::expected<sim::World, std::string> world =
             state ? sim::World::FromState(std::move(*state))
                   : std::unexpected(state.error());
@@ -150,11 +157,25 @@ sim::World LoadOrCreateWorld(const Options& options) {
             "Cannot continue {}: {}. Moved it to {} and started a new city.",
             options.savePath.string(), world.error(), broken.string());
     }
+    if (status) {
+        status("Generating a new city ...");
+    }
     spdlog::info("Starting a new city: seed {}, {} robots", options.seed,
                  options.robots);
     sim::SimSettings settings = options.town ? sim::TownSettings() : sim::SimSettings{};
     settings.city.plannedMetro = options.planMetro ? 1 : 0;
     return sim::World::Generate({.seed = options.seed, .robots = options.robots, .settings = settings});
+}
+
+sim::World LoadWorldOnScreen(GLFWwindow& window, const Options& options) {
+    LoadingScreen loading(window);
+    loading.Show("Starting ...");
+    sim::World world = LoadOrCreateWorld(
+        options, [&loading](std::string_view status) { loading.Show(status); });
+    // The renderer and the city view are made inside the Game; the window
+    // keeps this last frame until the first game frame.
+    loading.Show("Preparing the game ...");
+    return world;
 }
 
 }  // namespace mechapunk

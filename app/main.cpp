@@ -806,7 +806,7 @@ private:
 };
 
 int RunGame(GLFWwindow& window, const Options& options) {
-    Game game(window, options, LoadOrCreateWorld(options));
+    Game game(window, options, LoadWorldOnScreen(window, options));
     return game.Run();
 }
 

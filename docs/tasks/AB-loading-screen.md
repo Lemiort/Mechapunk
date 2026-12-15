@@ -1,6 +1,10 @@
 # AB. A loading screen while the city starts
 
-Status: planned 2026-12-15. Save version at the start: 83.
+Status: done 2026-12-15; user to check the loading screen in the game:
+launching now shows a black window with the status of each step while the
+world loads - reading the save, rebuilding the city, generating a new one -
+then "Preparing the game ..." until the first frame. Build and ctest (487)
+pass. Save version unchanged: 83.
 
 Starting the game takes some seconds with a bare window and no sign of
 life: the world loads from its save (measured 2026-12-15: about 1 s to read
@@ -24,9 +28,11 @@ line that says what is loading now - nothing fancier.
 - `LoadOrCreateWorld` (app/Startup) takes an optional status sink and calls
   it as each slow step begins: reading the save, rebuilding the city from
   it, or generating a new one.
-- `RunGame` (app/main.cpp) wraps the world load in the loading screen.
+- `LoadWorldOnScreen` (app/Startup) wraps the world load in the loading
+  screen; `RunGame` (app/main.cpp) starts the game on it. The wiring lives
+  in Startup because app/main.cpp is at its file budget.
 
-### - [ ] AB1. The loading-screen module (loading-screen)
+### - [x] AB1. The loading-screen module (loading-screen)
 **Depends on:** nothing. **Save change:** no.
 **Open:** new `app/LoadingScreen.hpp`, `app/LoadingScreen.cpp`; root
 `CMakeLists.txt`; `scripts/context_budget.py`; `docs/MODULES.md`.
@@ -39,7 +45,7 @@ line that says what is loading now - nothing fancier.
 **Tests:** none - window code; the build is the check.
 **Check:** build, `python scripts/context_budget.py`.
 
-### - [ ] AB2. The game starts on its loading screen (startup, ui)
+### - [x] AB2. The game starts on its loading screen (startup, ui)
 **Depends on:** AB1. **Save change:** no.
 **Open:** `app/Startup.hpp`, `app/Startup.cpp`, `app/main.cpp`,
 `docs/IMPLEMENTATION_GUIDE.md` (section 8's table row, set to done).
@@ -47,9 +53,9 @@ line that says what is loading now - nothing fancier.
 1. `LoadOrCreateWorld` takes `const StatusSink& status = {}` - a function
    of the status text - and calls it before reading the save, before
    rebuilding the city from it and before generating a new one.
-2. `RunGame` shows the screen: "Starting ...", each status of the world
-   load, then "Preparing the game ..." for the renderer and the city view;
-   the screen is destroyed before the Game is constructed (one overlay at
-   a time).
+2. `LoadWorldOnScreen` (app/Startup) shows the screen: "Starting ...", each
+   status of the world load, then "Preparing the game ..." for the renderer
+   and the city view; the screen is destroyed before the Game is constructed
+   (one overlay at a time). `RunGame` starts the game on it.
 **Tests:** none - window code.
 **Check:** build, ctest; the user looks in the game.

@@ -4,6 +4,7 @@
 
 #include <cstdint>
 #include <filesystem>
+#include <functional>
 #include <optional>
 #include <span>
 #include <vector>
@@ -11,6 +12,8 @@
 #include <glm/ext/vector_float3.hpp>
 
 #include "mechapunk/sim/World.hpp"
+
+struct GLFWwindow;
 
 namespace mechapunk {
 
@@ -55,7 +58,20 @@ struct Options {
 // The options, or nothing (and the usage logged) when an argument is wrong.
 [[nodiscard]] std::optional<Options> ParseOptions(std::span<char*> arguments);
 
+// Reports the status of each slow step of loading the world, so the loading
+// screen can show what is happening. An empty sink does nothing.
+using StatusSink = std::function<void(std::string_view)>;
+
 // Continues the saved world when there is one, otherwise starts a new city.
-[[nodiscard]] sim::World LoadOrCreateWorld(const Options& options);
+// Reports the status of each slow step to `status` as the step begins.
+[[nodiscard]] sim::World LoadOrCreateWorld(const Options& options,
+                                           const StatusSink& status = {});
+
+// Loads the world under the loading screen (task AB): a black window shows
+// the status of each step while the world loads. The screen is destroyed
+// when this returns, before the game makes its own overlay; the window
+// keeps the screen's last frame until the game's first frame.
+[[nodiscard]] sim::World LoadWorldOnScreen(GLFWwindow& window,
+                                           const Options& options);
 
 }  // namespace mechapunk
