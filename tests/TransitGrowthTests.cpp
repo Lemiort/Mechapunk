@@ -171,3 +171,47 @@ TEST(TransitGrowth, AnExtensionStepsTheBlockLongerThanTheShortestStreet) {
     ASSERT_EQ(step->stops.size(), 1U);
     EXPECT_EQ(step->stops[0].value, c.value);
 }
+
+// New lines leave the lattice (task AA3): every row and column is an axis,
+// and stops stand at every node `spacing` metres or so from the one before,
+// not only at lattice points. The hand-built city: a row at z = 5 - no
+// lattice coordinate but 0 - with blocks of 100, 240, 100 and 240 m, so the
+// shortest street sets `block` at 100 and the spacing at 200 m; a building at
+// every node and a commute along the row. The line runs the whole row and
+// stops at the first, middle and last node - stops every spacing metres or
+// so, not only at its ends.
+TEST(TransitGrowth, ANewLineRunsAlongAnAxisOutsideTheLattice) {
+    sim::City city;
+    const sim::NodeId a{0}, b{1}, c{2}, d{3}, e{4};
+    city.nodes.push_back({a, 0, 5});
+    city.nodes.push_back({b, 100, 5});
+    city.nodes.push_back({c, 340, 5});
+    city.nodes.push_back({d, 440, 5});
+    city.nodes.push_back({e, 680, 5});
+    city.edges.push_back({a, b, 100});
+    city.edges.push_back({b, c, 240});
+    city.edges.push_back({c, d, 100});
+    city.edges.push_back({d, e, 240});
+    std::uint32_t id = 1;
+    for (const sim::NodeId node : {a, b, c, d, e}) {
+        sim::Building building;
+        building.id = sim::EntityId{id++};
+        building.entrance = node;
+        city.buildings.push_back(std::move(building));
+    }
+
+    const std::vector<sim::Commute> commutes{{.home = a, .work = e, .robots = 10}};
+    const sim::MetroSettings settings;
+    const std::optional<sim::NetworkStep> step = sim::PlanNetwork(city, commutes, settings);
+    ASSERT_TRUE(step.has_value());
+    EXPECT_FALSE(step->extend);
+    ASSERT_EQ(step->path.size(), 5U);
+    EXPECT_EQ(step->path[0].value, a.value);
+    EXPECT_EQ(step->path[4].value, e.value);
+    // Stops every 200 m or so along the row: a, c and e, the nodes 100 m
+    // short of a stop left out.
+    ASSERT_EQ(step->stops.size(), 3U);
+    EXPECT_EQ(step->stops[0].value, a.value);
+    EXPECT_EQ(step->stops[1].value, c.value);
+    EXPECT_EQ(step->stops[2].value, e.value);
+}

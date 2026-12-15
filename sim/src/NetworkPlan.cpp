@@ -242,36 +242,24 @@ bool TooCloseToParallel(const City& city, NodeId node, bool alongX, std::int64_t
     return false;
 }
 
-// Stations stand on a lattice: at every intersection whose coordinates are
-// both multiples of the spacing (from the town's first intersection, 0, 0), and
-// lines run only along its rows and columns. So every two crossing lines meet
-// at a station, and a trip changes once at most.
-bool OnLattice(std::int32_t coordinate, std::int64_t spacing) {
-    return ((coordinate % spacing) + spacing) % spacing == 0;
-}
-
 struct Placed {
     std::vector<NodeId> path;
     Stops stops;
 };
 
-// Stops along straight street nodes: at the lattice's intersections and
-// wherever a station stands already, a stop too near the one before left out;
-// the path cut back to its last stop at either end unless that end is half a
-// spacing on from it, when the end is a stop too. `first` false: the first
-// node is a line's end station, kept and not a new stop.
-Placed PlaceStops(const City& city, std::vector<NodeId> path, std::int64_t spacing, bool alongX, bool first) {
+// Stops along straight street nodes: at every node a spacing or more from the
+// one before, and wherever a station stands already; the path cut back to its
+// last stop at either end unless that end is half a spacing on from it, when
+// the end is a stop too. `first` false: the first node is a line's end
+// station, kept and not a new stop.
+Placed PlaceStops(const City& city, std::vector<NodeId> path, std::int64_t spacing, bool first) {
     const auto stationAt = [&](NodeId node) {
         return std::ranges::any_of(city.stations, [&](const Station& station) { return station.node == node; });
     };
-    const auto lattice = [&](NodeId node) {
-        const CityNode& at = city.nodes[node.value];
-        return OnLattice(alongX ? at.x : at.z, spacing) || stationAt(node);
-    };
     std::vector<std::size_t> at;
     for (std::size_t index = first ? 0 : 1; index < path.size(); ++index) {
-        if (lattice(path[index]) &&
-            (at.empty() || stationAt(path[index]) || Manhattan(city, path[at.back()], path[index]) * 2 >= spacing)) {
+        if (stationAt(path[index]) ||
+            (at.empty() || Manhattan(city, path[at.back()], path[index]) >= spacing)) {
             at.push_back(index);
         }
     }
@@ -335,7 +323,8 @@ std::optional<NetworkStep> PlanNetwork(const City& city, const std::vector<Commu
     for (const CityEdge& edge : city.edges) {
         block = std::min(block, edge.lengthMeters);
     }
-    // Whole blocks: the lattice's intersections are intersections.
+    // Whole blocks: the spacing rounds up to whole blocks of the shortest
+    // street, so it stays a whole number of blocks in every town.
     const std::int64_t spacing =
         std::max<std::int64_t>(1, (settings.stationSpacingMeters + (block / 2)) / block) * block;
     const std::int64_t lineSpacing = std::max<std::int64_t>(settings.lineSpacingMeters, block);
@@ -383,10 +372,8 @@ std::optional<NetworkStep> PlanNetwork(const City& city, const std::vector<Commu
         for (const auto& [point, node] : grid.at) {
             axes[alongX ? point.second : point.first].push_back(node);
         }
-        for (auto& [coordinate, nodes] : axes) {
-            if (!OnLattice(coordinate, spacing)) {
-                continue;  // Lines run along the lattice's rows and columns only.
-            }
+        for (auto& entry : axes) {
+            std::vector<NodeId>& nodes = entry.second;
             std::ranges::sort(nodes, [&](NodeId a, NodeId b) {
                 return alongX ? city.nodes[a.value].x < city.nodes[b.value].x
                               : city.nodes[a.value].z < city.nodes[b.value].z;
@@ -402,7 +389,7 @@ std::optional<NetworkStep> PlanNetwork(const City& city, const std::vector<Commu
                     piece.clear();
                     return;
                 }
-                Placed placed = PlaceStops(city, piece, spacing, alongX, true);
+                Placed placed = PlaceStops(city, piece, spacing, true);
                 piece.clear();
                 while (placed.stops.size() >= 2 && !TailFits(city, placed.path.front(), placed.path[1])) {
                     placed.stops.erase(placed.stops.begin());
@@ -479,7 +466,7 @@ std::optional<NetworkStep> PlanNetwork(const City& city, const std::vector<Commu
             if (path.size() < 2) {
                 continue;
             }
-            const Stops all = PlaceStops(city, path, spacing, alongX, false).stops;
+            const Stops all = PlaceStops(city, path, spacing, false).stops;
             for (std::size_t count = 1; count <= std::min(all.size(), kMostStations); ++count) {
                 const NodeId last = all[count - 1];
                 const auto upTo = std::ranges::find(path, last);

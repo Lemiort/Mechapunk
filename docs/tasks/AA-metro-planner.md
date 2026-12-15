@@ -140,7 +140,7 @@ one block on.
 **Check:** build, ctest, the quick run; the night's planning time is
 unchanged in it.
 
-### - [ ] AA3. New lines leave the lattice (network-plan)
+### - [x] AA3. New lines leave the lattice (network-plan)
 **Depends on:** AA2. **Save change:** no.
 **Open:** `sim/src/NetworkPlan.cpp` (the axis gate, lines 353-361;
 `PlaceStops`, lines 235-264; `OnLattice`, lines 221-223),
