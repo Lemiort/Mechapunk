@@ -58,7 +58,7 @@ std::string_view ChainKind(RoomKind kind) {
 
 }  // namespace
 
-void World::FoundEconomy(std::uint64_t seed) {
+void World::FoundEconomy(std::uint64_t seed, bool founders) {
     Pcg32 random = Pcg32::FromSeed(seed, kEconomyStream);
     Economy& economy = state_.economy;
     const auto found = [&](std::string name, OrganizationKind kind, Sector sector) -> Organization& {
@@ -120,36 +120,39 @@ void World::FoundEconomy(std::uint64_t seed) {
         }
     }
 
-    // Venues: many small firms, two venues each at most, so no kind starts
-    // in one or two hands (VenueFirms.cpp founds and winds up more later).
-    std::unordered_map<std::uint8_t, std::vector<Room*>> venues;
-    for (Building& building : state_.city.buildings) {
-        for (Room& room : building.rooms) {
-            if (IsVenue(room.kind)) {
-                venues[static_cast<std::uint8_t>(room.kind)].push_back(&room);
+    // Venues of a staged world: many small chain firms, two venues each at
+    // most, so no kind starts in one or two hands. A generated city hands its
+    // venue rooms to robot founders instead, below (task Y).
+    if (!founders) {
+        std::unordered_map<std::uint8_t, std::vector<Room*>> venues;
+        for (Building& building : state_.city.buildings) {
+            for (Room& room : building.rooms) {
+                if (IsVenue(room.kind)) {
+                    venues[static_cast<std::uint8_t>(room.kind)].push_back(&room);
+                }
             }
         }
-    }
-    std::size_t chain = 0;
-    for (const RoomKind kind : VenueKinds()) {
-        const auto rooms = venues.find(static_cast<std::uint8_t>(kind));
-        if (rooms == venues.end()) {
-            continue;
-        }
-        const std::size_t chains = (rooms->second.size() + 1) / 2;
-        const std::size_t first = economy.organizations.size();
-        for (std::size_t index = 0; index < chains; ++index) {
-            const std::size_t name = chain++;
-            const std::string_view prefix = kChainNames.at(name % kChainNames.size());
-            found(name < kChainNames.size()
-                      ? std::format("{} {}", prefix, ChainKind(kind))
-                      : std::format("{} {} {}", prefix, ChainKind(kind), (name / kChainNames.size()) + 1),
-                  OrganizationKind::Corporation, Sector::Venues);
-        }
-        for (std::size_t index = 0; index < rooms->second.size(); ++index) {
-            Organization& owner = economy.organizations[first + (index % chains)];
-            rooms->second[index]->owner = owner.id;
-            owner.credits += 100;
+        std::size_t chain = 0;
+        for (const RoomKind kind : VenueKinds()) {
+            const auto rooms = venues.find(static_cast<std::uint8_t>(kind));
+            if (rooms == venues.end()) {
+                continue;
+            }
+            const std::size_t chains = (rooms->second.size() + 1) / 2;
+            const std::size_t first = economy.organizations.size();
+            for (std::size_t index = 0; index < chains; ++index) {
+                const std::size_t name = chain++;
+                const std::string_view prefix = kChainNames.at(name % kChainNames.size());
+                found(name < kChainNames.size()
+                          ? std::format("{} {}", prefix, ChainKind(kind))
+                          : std::format("{} {} {}", prefix, ChainKind(kind), (name / kChainNames.size()) + 1),
+                      OrganizationKind::Corporation, Sector::Venues);
+            }
+            for (std::size_t index = 0; index < rooms->second.size(); ++index) {
+                Organization& owner = economy.organizations[first + (index % chains)];
+                rooms->second[index]->owner = owner.id;
+                owner.credits += 100;
+            }
         }
     }
 
@@ -252,11 +255,177 @@ void World::FoundEconomy(std::uint64_t seed) {
     economy.emissions.push_back(
         {.tick = state_.tick, .account = {}, .amount = savings, .reason = EmissionReason::Founding});
 
+    // One founder per venue room (task Y): a generated city hands every venue
+    // room to a random robot that can afford its capital — robots hold their
+    // starting credits and their jobs by now. A founder that already holds an
+    // open venue firm from an earlier room adds the room to it instead of
+    // founding another. The founder keeps its pocket money and pays the capital
+    // into the firm; the bank lends what the pocket, the capital and the
+    // savings cannot cover, so money only moves between accounts and still adds
+    // up. Rooms nobody can afford are deferred to a second pass, so the firms
+    // the first pass founds exist before the fallback looks for one: the
+    // debt-free venue firm with the most credits to spare takes the room, and
+    // when there is no such firm the unit stays empty and its staff are laid
+    // off. It runs after the starting money is booked, so the lending and the
+    // payment are not double-counted with the booking above.
+    if (founders) {
+        std::vector<Room*> venueRooms;
+        for (Building& building : state_.city.buildings) {
+            for (Room& room : building.rooms) {
+                if (IsVenue(room.kind)) {
+                    venueRooms.push_back(&room);
+                }
+            }
+        }
+        // Pass 1: every room a robot can afford gets a founder robot, which
+        // founds a firm or adds the room to one it holds. The rooms nobody can
+        // afford are deferred to pass 2, so the firms found here exist before
+        // the fallback looks for one.
+        std::vector<Room*> deferred;
+        for (Room* venue : venueRooms) {
+            Room& room = *venue;
+            const RoomKind kind = room.kind;
+            const std::int64_t capital = CapitalFor(room, kind);
+            // Robots that can pay the capital plus the pocket money they keep
+            // out of credits, savings and the debt they may take on their wage.
+            // Those that already hold an open venue firm may only add the room
+            // to it.
+            std::vector<EntityId> starters;
+            std::vector<EntityId> expanders;
+            for (const Robot& robot : state_.robots) {
+                if (!robot.workspace.IsValid() || !robot.bank.IsValid()) {
+                    continue;  // Jobless: no wage to borrow against.
+                }
+                const Loan* loan = LoanOf(robot.id);
+                const std::int64_t owed = loan != nullptr ? loan->owed : 0;
+                const std::int64_t borrowable = std::max<std::int64_t>(
+                    0, static_cast<std::int64_t>(state_.settings.economy.robotDebtShifts) * WageOf(robot) - owed);
+                if (robot.credits + robot.savings + borrowable < capital + PocketOf(robot)) {
+                    continue;
+                }
+                const bool holdsFirm = std::ranges::any_of(
+                    economy.organizations, [&](const Organization& each) {
+                        return IsOpen(each) && each.kind == OrganizationKind::Corporation &&
+                               each.sector == Sector::Venues &&
+                               std::ranges::contains(each.owners, robot.id, &Share::owner);
+                    });
+                (holdsFirm ? expanders : starters).push_back(robot.id);
+            }
+            if (starters.empty() && expanders.empty()) {
+                deferred.push_back(venue);  // Nobody can afford it: pass 2.
+                continue;
+            }
+            const auto pick = [&](std::vector<EntityId>& pool) {
+                return pool.at(random.UniformInt(0, static_cast<std::uint32_t>(pool.size() - 1)));
+            };
+            const bool foundNew = !starters.empty();
+            const EntityId founderId = foundNew ? pick(starters) : pick(expanders);
+            Robot& founder = *MutableRobot(founderId);
+            const std::uint32_t shares =
+                static_cast<std::uint32_t>(std::max<std::int64_t>(1, capital / kCreditsPerShare));
+            EntityId firm;
+            if (foundNew) {
+                const VenueRules* rules = FindVenueRules(kind);
+                // The newest id is the highest, so the list stays sorted.
+                firm = state_.ids.Allocate();
+                economy.organizations.push_back(
+                    {.id = firm,
+                     .name = std::format("{}'s {}", founder.name,
+                                         Title(rules != nullptr ? rules->label : "Venue")),
+                     .kind = OrganizationKind::Corporation,
+                     .sector = Sector::Venues,
+                     .owners = {{.owner = founder.id, .shares = shares}},
+                     .bank = founder.bank,
+                     .founder = founder.id,
+                     .foundedAt = state_.tick});
+            } else {
+                // The room joins the firm the founder already holds.
+                for (Organization& each : economy.organizations) {
+                    if (!IsOpen(each) || each.kind != OrganizationKind::Corporation ||
+                        each.sector != Sector::Venues) {
+                        continue;
+                    }
+                    const auto owned = std::ranges::find(each.owners, founderId, &Share::owner);
+                    if (owned != each.owners.end()) {
+                        owned->shares += shares;
+                        firm = each.id;
+                        break;
+                    }
+                }
+            }
+            // The founder keeps its pocket money and pays the capital in: it
+            // draws its savings, the bank lends the rest, then the payment goes
+            // through. The founder keeps its job; the firm's staff work the new
+            // room.
+            const std::int64_t pocket = PocketOf(founder);
+            const std::int64_t target = capital + pocket;
+            if (founder.credits < target) {
+                Withdraw(founder, target - founder.credits);
+                if (const std::int64_t shortfall = target - founder.credits; shortfall > 0) {
+                    Lend(founder.bank, founder.id, shortfall);
+                }
+            }
+            Pay(founder.id, firm, capital);
+            room.owner = firm;
+        }
+        // Pass 2: the rooms nobody could afford fall back to the debt-free
+        // venue firm with the most credits to spare beyond twice its reserve,
+        // without paying capital (as OpenUnit does); when there is no such firm
+        // the unit stays empty and its staff are laid off. The commute loop
+        // after FoundEconomy plans the days of the jobless.
+        bool emptyUnits = false;
+        for (Room* venue : deferred) {
+            Room& room = *venue;
+            EntityId firm;
+            std::int64_t most{};
+            for (const Organization& each : economy.organizations) {
+                if (!IsOpen(each) || each.kind != OrganizationKind::Corporation ||
+                    each.sector != Sector::Venues || LoanOf(each.id) != nullptr) {
+                    continue;
+                }
+                const std::int64_t spare = each.credits - (2 * ReserveOf(each));
+                if (!firm.IsValid() || spare > most) {
+                    firm = each.id;
+                    most = spare;
+                }
+            }
+            if (firm.IsValid()) {
+                room.owner = firm;
+            } else {
+                // Stay empty: back to an empty unit, and its staff are laid off.
+                for (Robot& robot : state_.robots) {
+                    if (robot.workspace != room.id) {
+                        continue;
+                    }
+                    robot.workspace = {};
+                    robot.jobLevel = 0;
+                    robot.performance = 0;
+                    robot.commuteAt = kNoCommute;
+                }
+                room.kind = RoomKind::VacantStore;
+                room.name = "Empty Unit";
+                room.pricePercent = 100;
+                room.visits = 0;
+                room.quietNights = 0;
+                room.owner = {};
+                emptyUnits = true;
+            }
+        }
+        if (emptyUnits) {
+            // Room kinds changed, so the index that caches them is rebuilt,
+            // as ReviewUnits does when units open and close.
+            rooms_ = RoomIndex(state_.city);
+        }
+    }
+
     // Owners: one to three robots or banks for every corporation and bank.
     for (Organization& organization : economy.organizations) {
         if (organization.kind == OrganizationKind::CentralBank ||
             organization.kind == OrganizationKind::Government) {
             continue;  // Public: nobody's to own.
+        }
+        if (organization.founder.IsValid()) {
+            continue;  // A founder robot owns its firm outright (task Y).
         }
         if (seedTown && sold(organization)) {
             continue;  // Its owners are the robots that buy its shares.

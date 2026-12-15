@@ -58,18 +58,45 @@ TEST(VenueFirms, ARobotWithSavingsFoundsAFirmAndRunsTheVenue) {
     for (sim::Robot& robot : state.robots) {
         robot.savings += 5000;
     }
-    // A bar no one is in stands empty, and bars are in demand.
+    // Bars are in demand: the midnight review reopens an empty floor-0 unit
+    // as the kind most wanted, and bars priced up are wanted.
+    for (sim::Building& building : state.city.buildings) {
+        for (sim::Room& room : building.rooms) {
+            if (room.kind == sim::RoomKind::Bar) {
+                room.pricePercent = 150;
+            }
+        }
+    }
+    // A floor-0 room no one is in stands empty for the midnight review. A bar
+    // is the preferred target; when the day's last minute has someone in every
+    // bar, any floor-0 room that is not a home, a station or a crew room will
+    // do — the unit reopens as the wanted kind, not as the kind it was.
     const std::set<std::uint64_t> busy = BusyRooms(state);
+    const auto freeFloor0 = [&](const sim::Room& room) {
+        return room.floor == 0 && !busy.contains(room.id.value) &&
+               room.kind != sim::RoomKind::Apartment && room.kind != sim::RoomKind::PoliceStation &&
+               room.kind != sim::RoomKind::CrewRoom;
+    };
     bool vacated = false;
     for (sim::Building& building : state.city.buildings) {
         for (sim::Room& room : building.rooms) {
-            if (room.kind != sim::RoomKind::Bar) {
-                continue;
-            }
-            room.pricePercent = 150;
-            if (!vacated && room.floor == 0 && !busy.contains(room.id.value)) {
+            if (!vacated && room.kind == sim::RoomKind::Bar && freeFloor0(room)) {
                 Vacate(state, room);
                 vacated = true;
+            }
+        }
+    }
+    if (!vacated) {
+        for (sim::Building& building : state.city.buildings) {
+            for (sim::Room& room : building.rooms) {
+                if (freeFloor0(room)) {
+                    Vacate(state, room);
+                    vacated = true;
+                    break;
+                }
+            }
+            if (vacated) {
+                break;
             }
         }
     }
@@ -144,9 +171,10 @@ TEST(VenueFirms, AFirmWithNoVenueLeftIsWoundUp) {
 
 TEST(VenueFirms, ANewCitySpreadsItsVenuesOverManyFirms) {
     const sim::World world = sim::World::Generate({.seed = 6, .robots = 2000});
+    const sim::WorldState& state = world.State();
     std::map<std::uint64_t, std::size_t> held;
     std::size_t venues = 0;
-    for (const sim::Building& building : world.State().city.buildings) {
+    for (const sim::Building& building : state.city.buildings) {
         for (const sim::Room& room : building.rooms) {
             if (sim::IsVenue(room.kind)) {
                 ++held[room.owner.value];
@@ -155,7 +183,22 @@ TEST(VenueFirms, ANewCitySpreadsItsVenuesOverManyFirms) {
         }
     }
     ASSERT_GT(venues, 10U);
+    // Every venue belongs to a firm a robot founded: the firm is open, in the
+    // venues sector, and names its founder (task Y).
     for (const auto& [owner, count] : held) {
-        EXPECT_LE(count, 2U) << "firm " << owner;
+        const auto firm = std::ranges::find(state.economy.organizations, sim::EntityId{owner},
+                                            &sim::Organization::id);
+        ASSERT_NE(firm, state.economy.organizations.end()) << "firm " << owner;
+        EXPECT_EQ(firm->sector, sim::Sector::Venues) << firm->name;
+        EXPECT_TRUE(sim::IsOpen(*firm)) << firm->name;
+        EXPECT_TRUE(firm->founder.IsValid()) << firm->name;
     }
+    // The venues sit with many small firms: at most one firm is a chain — the
+    // debt-free firm with the most spare credits that took the rooms no
+    // founder could afford — and every other firm runs what it founded.
+    std::size_t chains = 0;
+    for (const auto& [owner, count] : held) {
+        chains += count > 2 ? 1 : 0;
+    }
+    EXPECT_LE(chains, 1U);
 }

@@ -142,7 +142,7 @@ std::string RandomRobotName(Pcg32& random) {
 
 std::expected<World, std::string> World::Staged(WorldState state) {
     World world(std::move(state));
-    world.FoundEconomy(world.state_.seed);
+    world.FoundEconomy(world.state_.seed, false);
     world.IndexEconomy();
     world.CountResidents();
     for (Robot& robot : world.state_.robots) {
@@ -241,7 +241,7 @@ World World::Generate(const WorldParams& params) {
     World world(std::move(state));
     Pcg32 gangRandom = Pcg32::FromSeed(params.seed, kGangStream);
     world.FoundGangs(gangRandom);
-    world.FoundEconomy(params.seed);
+    world.FoundEconomy(params.seed, true);
     world.IndexEconomy();
     world.CountResidents();
     for (Robot& robot : world.state_.robots) {

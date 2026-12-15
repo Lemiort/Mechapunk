@@ -5,6 +5,7 @@
 #include <fstream>
 #include <filesystem>
 #include <iterator>
+#include <map>
 #include <set>
 #include <string>
 #include <utility>
@@ -140,9 +141,9 @@ TEST(Save, CurrentVersionFixtureLoadsAndRoundTrips) {
     // step X7c3) the free land is the land itself, so there are none.
     // And from version 23 the world saves its projects: buildings under
     // construction. From version 82 (task X, X8: a compact town) the nightly
-    // review raised a site in this fixture's twenty days, so it saves one,
-    // with its site office (version 24), and the round trip above proves both
-    // read and write with data in them.
+    // review raised sites in this fixture's twenty days, so it saves them,
+    // with their site offices (version 24), and the round trip above proves
+    // both read and write with data in them.
     EXPECT_FALSE(state->projects.empty());
     EXPECT_TRUE(std::ranges::any_of(state->city.buildings, [](const sim::Building& building) {
         return std::ranges::any_of(building.rooms, [](const sim::Room& room) {
@@ -176,8 +177,23 @@ TEST(Save, CurrentVersionFixtureLoadsAndRoundTrips) {
     // than one style and that each building carries the one its own id, kind
     // and floor count give it.
     {
+        // A site rising carries the style of the building it will be, read of
+        // the height the site will reach the night it started (task X,
+        // Construction.cpp): its standing floors and the nights left add up
+        // to that height until the site ends, so a rising building's style
+        // equals `StyleOf` of the two together.
+        std::map<std::uint64_t, std::uint32_t> rising;
+        for (const sim::Project& project : state->projects) {
+            if (project.kind == sim::ProjectKind::Build &&
+                project.daysLeft > 0) {
+                rising[project.building.value] = project.daysLeft;
+            }
+        }
         std::set<sim::BuildingStyle> styles;
         for (const sim::Building& building : state->city.buildings) {
+            const auto nights = rising.find(building.id.value);
+            const std::uint32_t height =
+                building.floors + (nights == rising.end() ? 0U : nights->second);
             // The seed dormitory carries `BuildingStyle::Dorm`, which
             // `StyleOf` never gives (task S5a); S6's rooms make the switch
             // complete, so every other building still equals `StyleOf`.
@@ -186,8 +202,7 @@ TEST(Save, CurrentVersionFixtureLoadsAndRoundTrips) {
                 !(building.style >= sim::BuildingStyle::Mall &&
                   building.style < sim::BuildingStyle::Dorm)) {
                 EXPECT_EQ(building.style,
-                          sim::StyleOf(building.kind, building.id,
-                                       building.floors))
+                          sim::StyleOf(building.kind, building.id, height))
                     << building.name;
             }
             styles.insert(building.style);

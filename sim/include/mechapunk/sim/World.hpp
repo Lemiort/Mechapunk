@@ -510,7 +510,8 @@ private:
                        std::size_t officerIndex);
     // The economy, in Founding.cpp, Money.cpp, Units.cpp, Property.cpp,
     // Settlement.cpp and EconomyStatistics.cpp (see docs/MODULES.md).
-    void FoundEconomy(std::uint64_t seed);
+    // `founders`: generated cities hand venue rooms to robot founders.
+    void FoundEconomy(std::uint64_t seed, bool founders);
     // Robots buy the shares of the organizations in `capital` (id, credits wanted):
     // each keeps back `keep` credits, or two fifths of what it has when `keep` is
     // negative. A `bank` short of its capital is lent the rest by `central`.
