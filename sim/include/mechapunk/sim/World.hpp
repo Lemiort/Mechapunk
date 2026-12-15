@@ -467,6 +467,7 @@ private:
     // Founds one more gang, on the edge habitat no gang holds, with a stance to
     // every gang there is (both ways), drawn from kGangStream and its index.
     void FoundGang();
+    [[nodiscard]] EntityId FarthestFreeHabitat() const;  // GangFounding.cpp
     // On a gang outing: the venues within a walk of one turf, its gang's own
     // or a rival gang's, picked by lot. Empty means an ordinary outing over
     // the whole city; `Decide` only weighs these venues otherwise (B14b: rival
@@ -609,6 +610,7 @@ private:
     [[nodiscard]] std::array<std::uint16_t, 4> HomeDemand() const;
     // Adds a ring of streets around the grid when free plots run short.
     void ReviewStreets();
+    bool LayStreetRing();  // Streets.cpp; false when it cannot grow.
     // Opens metro stations where buildings are out of reach of every station.
     void ReviewTransit();
     // Lays track to a station no line serves; whether it did (TransitGrowth.cpp).

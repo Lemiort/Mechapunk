@@ -102,12 +102,10 @@ void World::ReviewConstruction() {
                                                  ProjectReason reason) {
         const std::vector<std::size_t> order = nodesInOrder(kind);
         if (order.empty()) {
-            return;
+            return false;
         }
-        // The id and the lot's metres are read once, before the land is
-        // searched: `LotFor` hashes the id, so the lot every node of this
-        // site is searched with is fixed. A site that finds no node wastes
-        // the id; the waste is deterministic and no test pins these ids.
+        // The id and lot are read once, before the land is searched (`LotFor`
+        // hashes the id); a site that finds no node wastes the id.
         const EntityId id = state_.ids.Allocate();
         // A habitat rises at least as high as the land it is searched for
         // holds (`LeastHabitatFloors`, read at the first node tried), so the
@@ -212,8 +210,10 @@ void World::ReviewConstruction() {
             // the supplies that day's sites pay: `RecordStatistics` snapshots
             // these books into that day's `DailyStats` at the next midnight.
             ++state_.today.projectsStarted;
-            return;
+            return true;
         }
+        // No land at any node for this lot.
+        return false;
     };
 
     // The shortages that decide what to raise (ConstructionRules.cpp).
@@ -365,6 +365,14 @@ void World::ReviewConstruction() {
     // industry corporation owns the jobs.
     // One habitat goes up at a time: the homes it brings are counted before
     // the next is started.
+    // A site that finds no land lays a street ring and tries again on it.
+    const auto startOnLand = [&](BuildingKind kind, EntityId owner, std::uint32_t floors,
+                                 std::string_view prefix, ProjectReason reason) {
+        if (!startSite(kind, owner, floors, prefix, reason) && state_.settings.city.freePlotsMin != 0 &&
+            LayStreetRing()) {
+            startSite(kind, owner, floors, prefix, reason);
+        }
+    };
     const bool habitatGoingUp = std::ranges::any_of(state_.projects, [&](const Project& project) {
         const Building* site = buildingFor(project.building);
         return project.kind == ProjectKind::Build && site != nullptr && site->kind == BuildingKind::Habitat;
@@ -375,20 +383,20 @@ void World::ReviewConstruction() {
         // Beds run short: a dormitory first, for a newcomer needs a bed
         // before a lodger gets its flat. It shares the homes shortage's
         // reason, which keeps the saved reasons as they were.
-        startSite(BuildingKind::Habitat, housing_, static_cast<std::uint32_t>(state_.settings.construction.habitatFloors),
-                  std::string_view{kDormitoryPrefix}, ProjectReason::HomesShort);
+        startOnLand(BuildingKind::Habitat, housing_, static_cast<std::uint32_t>(state_.settings.construction.habitatFloors),
+                    std::string_view{kDormitoryPrefix}, ProjectReason::HomesShort);
         cityChanged = true;
     } else if (homesShortNow) {
-        startSite(BuildingKind::Habitat, housing_, static_cast<std::uint32_t>(state_.settings.construction.habitatFloors), "Hab Block",
-                  ProjectReason::HomesShort);
+        startOnLand(BuildingKind::Habitat, housing_, static_cast<std::uint32_t>(state_.settings.construction.habitatFloors), "Hab Block",
+                    ProjectReason::HomesShort);
         cityChanged = true;
     }
     if (jobsShortNow) {
         // The corporation that owns a new workplace (Corporations.cpp).
         const EntityId employer = EmployerForNewWorkplace();
         if (employer.IsValid()) {
-            startSite(BuildingKind::Workplace, employer, static_cast<std::uint32_t>(state_.settings.construction.workplaceFloors), "Work Yard",
-                      ProjectReason::JobsShort);
+            startOnLand(BuildingKind::Workplace, employer, static_cast<std::uint32_t>(state_.settings.construction.workplaceFloors), "Work Yard",
+                        ProjectReason::JobsShort);
             cityChanged = true;
         }
     }

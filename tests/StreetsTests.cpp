@@ -44,6 +44,31 @@ TEST(Streets, ARingGrowsWhenPlotsRunOut) {
     EXPECT_EQ(made->State().city.nodes.size(), 25U);
 }
 
+// The free-plot count probes with a small lot; a workplace's or a habitat's
+// lot is larger. A town whose probe still finds room but whose sites do not
+// lays a ring anyway, the night a site finds no land, and keeps growing.
+TEST(Streets, ASiteWithNoLandLaysARing) {
+    sim::SimSettings settings;
+    settings.city.seedTown = 1;
+    settings.city.freePlotsMin = 1;  // The probe alone almost never asks.
+    // Jobs are short every night, so a workplace site starts every night
+    // until no lot for one is left.
+    settings.construction.unemploymentPercent = -1;
+    settings.construction.streakNights = 1;
+    auto world = sim::World::Generate({.seed = 1, .robots = 20, .settings = settings});
+    for (int day = 0; day < 60; ++day) {
+        world.RunFor(sim::kMinutesPerDay);
+    }
+    // 3 by 3 grows to 5 by 5 although the probe still finds a gap.
+    EXPECT_GT(world.State().city.nodes.size(), 9U) << "the town stopped at its grid";
+    EXPECT_FALSE(world.State().projects.empty()) << "no site found land";
+    // The world is checked with a legal setting in place of the test's -1.
+    sim::WorldState checked = world.State();
+    checked.settings.construction.unemploymentPercent = 0;
+    const auto valid = sim::ValidateWorldState(checked);
+    EXPECT_TRUE(valid.has_value()) << valid.error();
+}
+
 TEST(Streets, ADefaultCityNeverGrowsStreets) {
     auto made = sim::World::FromState(FullSeedTown(0));
     ASSERT_TRUE(made.has_value()) << made.error();

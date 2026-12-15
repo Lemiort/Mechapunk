@@ -236,7 +236,7 @@ MODULES = {
     "chronicle-pages": ["app/InspectorHistory.cpp", "app/InspectorChronicle.cpp",
                         "app/ChroniclePagesInternal.hpp", "app/InspectorInternal.hpp",
                         "app/Links.hpp", "app/ChronicleLists.hpp", "app/Inspector.hpp"],
-    "gangs": [I + "Gangs.hpp", "sim/src/Gangs.cpp", "tests/GangRosterTests.cpp",
+    "gangs": [I + "Gangs.hpp", "sim/src/Gangs.cpp", "sim/src/GangFounding.cpp", "tests/GangRosterTests.cpp",
               "tests/GangCrimeTests.cpp", "tests/GangGrowthTests.cpp"],
     "gang-officer": [I + "Gangs.hpp", "tests/GangOfficerTests.cpp"],
     "staged": ["tests/Staged.hpp", "tests/Staged.cpp", "tests/StagedTests.cpp"],

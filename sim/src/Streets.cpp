@@ -1,5 +1,8 @@
 // World::ReviewStreets: when a growing town runs out of free plots, a ring of
-// new streets is laid around its grid, so construction always has land. The
+// new streets is laid around its grid, so construction always has land; and
+// `LayStreetRing` lays one the night a site finds no land for its lot,
+// which the small probe lot here may still miss (a workplace's lot is
+// larger). The
 // ring is appended to the city (a node's id is its index, so no id changes),
 // and the land between the grid and the ring is free for buildings to stand
 // on.
@@ -71,6 +74,14 @@ void World::ReviewStreets() {
                  plotsFor(BuildingKind::Workplace)) >= freePlotsMin) {
         return;
     }
+    LayStreetRing();
+}
+
+bool World::LayStreetRing() {
+    City& city = state_.city;
+    if (city.nodes.empty() || city.edges.empty()) {
+        return false;
+    }
     // The grid: its columns and rows are the distinct node x and z values,
     // so a city whose blocks differ in size grows the same way (task X).
     std::vector<std::int32_t> columns;
@@ -87,7 +98,7 @@ void World::ReviewStreets() {
     rows.erase(std::unique(rows.begin(), rows.end()), rows.end());
     if (static_cast<std::int64_t>(columns.size()) >=
         state_.settings.city.maxGridSize) {
-        return;
+        return false;
     }
 
     // The ring stands one gap beyond the grid on every side; the gap is
@@ -181,6 +192,7 @@ void World::ReviewStreets() {
     nearestStation_.clear();
     metersToStation_.clear();
     ++cityVersion_;
+    return true;
 }
 
 }  // namespace mechapunk::sim

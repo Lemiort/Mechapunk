@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <cstdint>
+#include <string>
 
 #include "mechapunk/sim/World.hpp"
 
@@ -25,6 +26,65 @@ sim::SimSettings Town() {
     return settings;
 }
 }  // namespace
+
+// A town of two gangs, the second's turf pulled down (as a demolition
+// leaves it), with or without its members.
+sim::WorldState TwoGangsOneTurfless(bool keepMembers) {
+    sim::World world = sim::World::Generate({.seed = 1, .robots = 30, .settings = Town()});
+    for (int day = 0; day < 200 && world.State().gangs.size() < 2; ++day) {
+        world.RunFor(sim::kMinutesPerDay);
+    }
+    sim::WorldState state = world.State();
+    if (state.gangs.size() < 2) {
+        return state;
+    }
+    state.gangs[1].turf = sim::EntityId{};
+    if (!keepMembers) {
+        for (sim::Robot& robot : state.robots) {
+            if (robot.gang == state.gangs[1].id) {
+                robot.gang = sim::EntityId{};
+            }
+        }
+    } else if (std::ranges::none_of(state.robots, [&](const sim::Robot& r) { return r.gang == state.gangs[1].id; })) {
+        state.robots.front().gang = state.gangs[1].id;
+    }
+    return state;
+}
+
+TEST(GangGrowth, AGangThatLostItsTurfTakesAnother) {
+    sim::WorldState state = TwoGangsOneTurfless(true);
+    ASSERT_EQ(state.gangs.size(), 2U);
+    const sim::EntityId kept = state.gangs[0].turf;
+    auto world = sim::World::FromState(std::move(state));
+    ASSERT_TRUE(world.has_value()) << world.error();
+    world->RunFor(sim::kMinutesPerDay);
+    const auto& gangs = world->State().gangs;
+    ASSERT_EQ(gangs.size(), 2U);
+    EXPECT_TRUE(gangs[1].turf.IsValid()) << "it stayed without a turf";
+    EXPECT_NE(gangs[1].turf, kept);
+    EXPECT_TRUE(sim::ValidateWorldState(world->State()));
+}
+
+TEST(GangGrowth, AnEmptyGangWithoutTurfDisbandsAndANewOneTakesItsPlace) {
+    sim::WorldState state = TwoGangsOneTurfless(false);
+    ASSERT_EQ(state.gangs.size(), 2U);
+    const sim::EntityId gone = state.gangs[1].id;
+    const std::string name = state.gangs[1].name;
+    auto world = sim::World::FromState(std::move(state));
+    ASSERT_TRUE(world.has_value()) << world.error();
+    world->RunFor(sim::kMinutesPerDay);
+    const auto& gangs = world->State().gangs;
+    EXPECT_TRUE(std::ranges::none_of(gangs, [&](const sim::Gang& gang) { return gang.id == gone; }));
+    for (const sim::Gang& gang : gangs) {
+        EXPECT_TRUE(gang.turf.IsValid()) << gang.name;
+        EXPECT_TRUE(std::ranges::none_of(gang.relations, [&](const sim::GangRelation& r) { return r.gang == gone; }));
+    }
+    // The town still has robots enough for two: a new gang, under the name
+    // the old one left free.
+    ASSERT_EQ(gangs.size(), 2U);
+    EXPECT_EQ(gangs[1].name, name);
+    EXPECT_TRUE(sim::ValidateWorldState(world->State()));
+}
 
 TEST(GangGrowth, NoGangAtThirtyRobotsAndOneAfterFortyAndRelationsStaySymmetric) {
     sim::World world = sim::World::Generate({.seed = 1, .robots = 30, .settings = Town()});
