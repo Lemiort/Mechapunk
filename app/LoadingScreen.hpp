@@ -1,8 +1,9 @@
 #pragma once
 
-// The game's loading screen (task AB): while the world loads and the game
-// is prepared - the seconds between the window appearing and its first
-// frame - a black window shows one line of status. It owns an ImGui
+// The game's loading screen (task AB, turned in task AC): while the world
+// loads and the game is prepared - the seconds between the window appearing
+// and its first frame - a black window shows one line of status with a
+// spinner turning under it, so the screen is never static. It owns an ImGui
 // overlay of its own (ImGui allows one context per thread, and the engine
 // one overlay at a time), so it is destroyed before the game's own overlay
 // is made; until then the window keeps its last frame.
@@ -23,9 +24,9 @@ public:
     LoadingScreen& operator=(const LoadingScreen&) = delete;
 
     // Shows the status: a full-screen black window draws the status centred
-    // in it and a little larger than the UI's, then the frame is swapped and
-    // the window's events polled. Between calls the window keeps the last
-    // frame.
+    // in it and a little larger than the UI's, with the spinner turning
+    // under it, then the frame is swapped and the window's events polled.
+    // Between calls the window keeps the last frame.
     void Show(std::string_view status);
 
 private:
