@@ -195,18 +195,25 @@ CityView::TrainPose CityView::TrainPoseOf(const sim::TrainState& train) const {
                                                    static_cast<float>(train.side) * kTrackOffset),
                              .forward = train.towardEnd ? frame.along : -frame.along});
         }
-        const CarPose middle = CarOnCycle(train, 0.0F);
-        // Turning at a reversal the train runs on into the dead end until its
-        // back clears the switch, stands while the driver changes ends, and
-        // comes back out to the crossover (a stand on the straight tail).
+        // Turning at a reversal (standing at the end of the move that arrives
+        // at the crossover) the train runs on into the dead end until its back
+        // clears the switch, stands while the driver changes ends, and backs
+        // out again: from halfway through the stand it is posed as already on
+        // the crossover's move, its middle still `shift` short of it, so its
+        // leading car takes the crossover as it reaches the switch while the
+        // other follows out of the tail (PoseOnCycle).
+        sim::TrainState posed = train;
         const float shift = TailShiftMeters(train.reversing);
-        if (shift > 0.0F) {
-            return straight({.position = middle.position + (middle.forward * (shift * kS)),
-                             .forward = middle.forward});
+        if (shift > 0.0F && train.reversing < 0.5) {
+            posed.alongMm += static_cast<double>(shift) * 1000.0;
+        } else if (shift > 0.0F) {
+            posed.move = (train.move + 1) % static_cast<std::uint32_t>(city_.lines[train.line].cycle.size());
+            posed.alongMm = -static_cast<double>(shift) * 1000.0;
         }
+        const CarPose middle = CarOnCycle(posed, 0.0F);
         TrainPose pose{.position = middle.position, .forward = middle.forward};
         for (std::size_t car = 0; car < kCarOffsets.size(); ++car) {
-            pose.cars.at(car) = CarOnCycle(train, kCarOffsets.at(car));
+            pose.cars.at(car) = CarOnCycle(posed, kCarOffsets.at(car));
         }
         return pose;
     }
