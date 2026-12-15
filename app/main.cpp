@@ -542,6 +542,7 @@ private:
         renderer_.SetSky(CityView::SkyAt(
             dayMinute,
             overcast));
+        renderer_.SetWetness(rain_->Level());
         renderer_.Render(scene_, queue_, camera_.MakeCamera(width_, height_));
         // The navigation debug lines, seen through everything.
         if (city_.showNavigation && !city_.NavigationLines().empty()) {

@@ -189,7 +189,18 @@ void MaterialPalette::SetPatterns(std::shared_ptr<Shader> textured,
 void MaterialPalette::SetTiling(Material& material, Pattern pattern) const {
     const float meters = patterns_.at(static_cast<std::size_t>(pattern))->meters;
     const float hue = patterns_.at(static_cast<std::size_t>(pattern))->hue;
-    material.SetVector("tiling", glm::vec4{1.0F / (meters * unitsPerMeter_), hue, 0.0F, 0.0F});
+    // Floors and upholstery are indoors: rain never wets them.
+    const float outdoors = pattern == Pattern::Floor || pattern == Pattern::Fabric ? 0.0F : 1.0F;
+    material.SetVector("tiling", glm::vec4{1.0F / (meters * unitsPerMeter_), hue, outdoors, 0.0F});
+}
+
+void MaterialPalette::SetWetness(float wetness) const {
+    if (textured_ == nullptr) {
+        return;
+    }
+    // No material sets it: the program keeps the value for every draw.
+    textured_->Use();
+    glUniform1f(textured_->GetUniformLocation("wetness"), wetness);
 }
 
 void MaterialPalette::SetUnitsPerMeter(float unitsPerMeter) {

@@ -75,6 +75,9 @@ public:
                      std::array<std::optional<PatternTextures>, kPatterns> patterns);
     // How many world units make a meter: patterns are drawn at their size.
     void SetUnitsPerMeter(float unitsPerMeter);
+    // How wet the city is from rain, 0 dry to 1 soaked: the textured
+    // surfaces facing the sky turn dark and glossy (Textured.fsh).
+    void SetWetness(float wetness) const;
     [[nodiscard]] std::shared_ptr<const Material> Get(glm::vec3 color,
                                                       Finish finish = Finish::Matte,
                                                       Pattern pattern = Pattern::None);
@@ -160,6 +163,7 @@ public:
     }
     // The sky behind everything; off (black) until set.
     void SetSky(const SkySettings& sky) { postProcess_->SetSky(sky); }
+    void SetWetness(float wetness) const { assets_.palette->SetWetness(wetness); }
     // What the last frame drew and culled of the opaque geometry.
     [[nodiscard]] const RenderStatistics& GetStatistics() const {
         return deferredPipeline_->GetStatistics();

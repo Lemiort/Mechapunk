@@ -19,8 +19,11 @@ uniform vec4 metallicRoughnessFactor = vec4(0.0, 0.5, 0.0, 0.0);
 uniform vec3 emissiveColor;
 uniform float exposureScale;
 // x: texture repeats per world unit; y: how much of the texture's own hue
-// shows (0: its lightness alone, as grain under the surface's colour).
+// shows (0: its lightness alone, as grain under the surface's colour);
+// z: 1 outdoors, where rain wets it, 0 indoors.
 uniform vec4 tiling = vec4(1.0);
+// How wet the city is from rain, 0 dry to 1 soaked (MaterialPalette).
+uniform float wetness = 0.0;
 
 layout(location = 0) out vec4 fColor0;
 layout(location = 1) out vec4 fColor1;
@@ -68,6 +71,14 @@ void main() {
     vec3 base = clamp(baseColorFactor.rgb * grain, 0.0, 1.0);
     float roughness = clamp(metallicRoughnessFactor.y * arm.g / max(meanArm.g, 0.02), 0.045, 1.0);
     float metallic = clamp(metallicRoughnessFactor.x * arm.b / max(meanArm.b, 0.5), 0.0, 1.0);
+
+    // Rain: what faces the sky (streets, roofs, ledges) darkens as water
+    // fills its pores and turns glossy, so lamps and signs glint in it;
+    // walls take a little of it.
+    float sky = smoothstep(0.3, 0.9, normal.y);
+    float wet = wetness * tiling.z * mix(0.25, 1.0, sky);
+    base *= 1.0 - 0.25 * wet;
+    roughness = mix(roughness, 0.2, wet);
 
     fColor0 = Position;
     fColor1 = vec4(base, arm.r);
