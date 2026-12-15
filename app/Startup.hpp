@@ -22,6 +22,8 @@ struct LookAt {
     bool close{false};
     // Inside: a habitat near the middle opened on its first flat floor.
     bool inside{false};
+    // With the navigation debug lines on.
+    bool navigation{false};
 };
 
 class CityView;

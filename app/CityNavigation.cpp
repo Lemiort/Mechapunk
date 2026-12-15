@@ -28,8 +28,10 @@ constexpr vec3 kStairLine{0.2F, 0.9F, 1.0F};
 // where they are not drawn through it.
 constexpr vec3 kLift{0.0F, 0.05F * kS, 0.0F};
 constexpr float kCrossMeters = 0.25F;
-constexpr vec3 kTrainLine{1.0F, 0.5F, 0.1F};
-constexpr vec3 kDepotLine{0.65F, 0.35F, 1.0F};
+constexpr vec3 kTrainLine{1.0F, 0.35F, 0.0F};
+constexpr vec3 kDepotLine{0.75F, 0.3F, 1.0F};
+// Train paths at a car's floor over the rails, clear of the deck and rails.
+constexpr vec3 kTrainLift{0.0F, 1.2F * kS, 0.0F};
 // Train paths are sampled this often along curves.
 constexpr double kTrainSampleMm = 2000.0;
 
@@ -56,8 +58,8 @@ void CityView::AddTrainPaths() {
             vec3 last = TrackPoint(sim::PoseAt(guideway, move, 0.0));
             for (int step = 1; step <= steps; ++step) {
                 const vec3 next = TrackPoint(sim::PoseAt(guideway, move, length * step / steps));
-                navLines_.push_back({.position = last + kLift, .color = color});
-                navLines_.push_back({.position = next + kLift, .color = color});
+                navLines_.push_back({.position = last + kTrainLift, .color = color});
+                navLines_.push_back({.position = next + kTrainLift, .color = color});
                 last = next;
             }
         }
@@ -79,8 +81,8 @@ void CityView::AddTrainPaths() {
             const vec3 to = from + (vec3{static_cast<float>(end.dx), static_cast<float>(end.dy),
                                          static_cast<float>(end.dz)} *
                                     static_cast<float>(sim::kTurnInMeters * kS));
-            navLines_.push_back({.position = from + kLift, .color = kTrainLine});
-            navLines_.push_back({.position = to + kLift, .color = kTrainLine});
+            navLines_.push_back({.position = from + kTrainLift, .color = kTrainLine});
+            navLines_.push_back({.position = to + kTrainLift, .color = kTrainLine});
         }
     }
 }

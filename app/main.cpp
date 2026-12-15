@@ -680,6 +680,7 @@ private:
         const bool toward = lookIndex_ % 2 == 0;
         dayMinuteOverride_ = look.minuteOfDay;
         overcastOverride_ = look.rain ? 1.0F : 0.0F;
+        city_.showNavigation = look.navigation;
         glm::vec3 sun = CityView::TowardSun(look.minuteOfDay);
         sun.y = 0.0F;
         camera_.LookAlong(toward ? sun : -sun);
@@ -712,8 +713,9 @@ private:
         const LookAt& look = looks_[lookIndex_ / 2];
         const auto minute = static_cast<int>(look.minuteOfDay);
         const std::filesystem::path path =
-            std::format("screenshots/look-{:02}{:02}{}{}{}-{}.png", minute / 60, minute % 60,
+            std::format("screenshots/look-{:02}{:02}{}{}{}{}-{}.png", minute / 60, minute % 60,
                         look.rain ? "r" : "", look.close ? "c" : "", look.inside ? "i" : "",
+                        look.navigation ? "n" : "",
                         lookIndex_ % 2 == 0 ? "toward" : "away");
         if (auto saved = SaveScreenshot(path, width_, height_); !saved) {
             spdlog::error("Screenshot failed: {}", saved.error());

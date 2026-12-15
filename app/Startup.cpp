@@ -38,8 +38,8 @@ sim::EntityId HabitatNear(const CityView& city, glm::vec3 near) {
 }
 
 namespace {
-// "HH:MM", then r (rain), c (close up) or i (inside a habitat), in that
-// order, comma separated: "05:30,20:15r,12:00c,21:00i".
+// "HH:MM", then r (rain), c (close up), i (inside a habitat) or n (the
+// navigation lines), in that order, comma separated: "05:30,20:15r,12:00cn".
 std::optional<std::vector<LookAt>> ParseLookAt(std::string_view text) {
     std::vector<LookAt> looks;
     while (!text.empty()) {
@@ -47,6 +47,10 @@ std::optional<std::vector<LookAt>> ParseLookAt(std::string_view text) {
         std::string_view item = text.substr(0, comma);
         text = comma == std::string_view::npos ? std::string_view{} : text.substr(comma + 1);
         LookAt look;
+        if (item.ends_with('n')) {
+            look.navigation = true;
+            item.remove_suffix(1);
+        }
         if (item.ends_with('i')) {
             look.inside = true;
             item.remove_suffix(1);
@@ -109,14 +113,14 @@ std::optional<Options> ParseOptions(std::span<char*> arguments) {
         } else if (name == "--look-at" && hasValue) {
             auto looks = ParseLookAt(arguments[++index]);
             if (!looks) {
-                spdlog::error("--look-at takes times like 05:30,20:15r,12:00c,21:00i");
+                spdlog::error("--look-at takes times like 05:30,20:15r,12:00c,21:00in");
                 return std::nullopt;
             }
             options.lookAt = std::move(*looks);
         } else {
             spdlog::error(
                 "Usage: mechapunk [--new] [--town] [--plan-metro] [--seed N] [--robots N] "
-                "[--save FILE] [--follow ROBOT_ID] [--look-at HH:MM[r][c][i],...]");
+                "[--save FILE] [--follow ROBOT_ID] [--look-at HH:MM[r][c][i][n],...]");
             return std::nullopt;
         }
     }

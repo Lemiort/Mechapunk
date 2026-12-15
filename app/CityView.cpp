@@ -622,9 +622,10 @@ void CityView::Submit(RenderQueue& queue, const WorldFrame& frame,
         // robots stay visible from afar.
         const float scale = indoors || placed->aboard ? kS : figureScale;
         const bool selected = robot.id == selection.robot;
-        // Legs swing once per 1.5 m walked.
+        // Legs swing once per 1.5 m walked: wrapped to one stride in double,
+        // since metres walked since a shift began are too many for a float.
         const float walked = static_cast<float>(
-            (renderTick - static_cast<double>(robot.departedAt)) * 75.0);
+            std::fmod((renderTick - static_cast<double>(robot.departedAt)) * 75.0, 1.5));
         const float phase = walked / 0.75F * std::numbers::pi_v<float>;
         const float yaw = glm::degrees(std::atan2(direction.x, direction.z));
         // The simulation says what the robot holds and how its body is.
