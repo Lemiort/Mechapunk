@@ -214,7 +214,7 @@ void CityView::SubmitBox(RenderQueue& queue, vec3 minimum, vec3 maximum,
                      (minimum.z + maximum.z) * 0.5F},
         .rotationDegrees = vec3(0.0F),
         .scale = maximum - minimum};
-    const auto material = assets_.palette->Get(color);
+    const auto material = assets_.palette->Get(color, Finish::Matte, Pattern::None, Shelter::Indoors);
     if (glass) {
         queue.SubmitTransparentMesh(*assets_.cube, transform, material,
                                     kGlassOpacity);
@@ -285,8 +285,8 @@ void CityView::SubmitInterior(RenderQueue& queue, const WorldFrame& frame,
                                                                     : draw.soft   ? kitSofts_.at(ornament).get()
                                                                                   : kitMeshes_.at(ornament).get();
                 const std::shared_ptr<const Material> material = draw.glow == vec3(0.0F)
-                                                                      ? assets_.palette->Get(draw.color, draw.finish, draw.pattern)
-                                                                      : assets_.palette->GetGlowing(draw.color, draw.glow, draw.finish);
+                                                                      ? assets_.palette->Get(draw.color, draw.finish, draw.pattern, Shelter::Indoors)
+                                                                      : assets_.palette->GetGlowing(draw.color, draw.glow, draw.finish, Shelter::Indoors);
                 queue.SubmitOpaqueMesh(*mesh, Transform{.position = ShapeToWorld(shape, draw.transform.position),
                                                         .rotationDegrees = draw.transform.rotationDegrees + vec3{0.0F, turn, 0.0F},
                                                         .scale = draw.transform.scale * kS}, material);
@@ -353,8 +353,8 @@ void CityView::SubmitInterior(RenderQueue& queue, const WorldFrame& frame,
                                                      : kitMeshes_.at(ornament).get();
                 const std::shared_ptr<const Material> material =
                     draw.glow == vec3(0.0F)
-                        ? assets_.palette->Get(draw.color, draw.finish, draw.pattern)
-                        : assets_.palette->GetGlowing(draw.color, draw.glow, draw.finish);
+                        ? assets_.palette->Get(draw.color, draw.finish, draw.pattern, Shelter::Indoors)
+                        : assets_.palette->GetGlowing(draw.color, draw.glow, draw.finish, Shelter::Indoors);
                 Group& group = groups[{mesh, material.get()}];
                 group.mesh = mesh;
                 group.material = material;

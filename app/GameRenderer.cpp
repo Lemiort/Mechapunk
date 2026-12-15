@@ -92,8 +92,11 @@ constexpr glm::vec3 kLand{0.13F, 0.13F, 0.14F};
 
 void LoadPatterns(MaterialPalette& palette) {
     std::array<std::optional<PatternTextures>, kPatterns> patterns{};
+    std::shared_ptr<Shader> plain;
     std::shared_ptr<Shader> textured;
     try {
+        plain = LoadShader({{"shaders/DSGeometryPass.vsh", ShaderType::Vertex},
+                            {"shaders/Plain.fsh", ShaderType::Fragment}});
         textured = LoadShader({{"shaders/Textured.vsh", ShaderType::Vertex},
                                {"shaders/Textured.fsh", ShaderType::Fragment}});
         for (const PatternFile& file : kPatternFiles) {
@@ -109,7 +112,7 @@ void LoadPatterns(MaterialPalette& palette) {
         spdlog::warn("surface textures off: {}", error.what());
         return;
     }
-    palette.SetPatterns(std::move(textured), std::move(patterns));
+    palette.SetPatterns(std::move(plain), std::move(textured), std::move(patterns));
 }
 
 // A 1x1 white texture: the palette's colors are base color factors over it.
@@ -178,39 +181,47 @@ std::uint32_t ColorKey(glm::vec3 color, Finish finish = Finish::Matte) {
     return (static_cast<std::uint32_t>(finish) << 24U) | (channel(color.r) << 16U) |
            (channel(color.g) << 8U) | channel(color.b);
 }
+// Bit 27, between the finish and the pattern.
+std::uint32_t ShelterKey(Shelter shelter) {
+    return shelter == Shelter::Indoors ? (1U << 27U) : 0U;
+}
 }  // namespace
 
-void MaterialPalette::SetPatterns(std::shared_ptr<Shader> textured,
+void MaterialPalette::SetPatterns(std::shared_ptr<Shader> plain, std::shared_ptr<Shader> textured,
                                   std::array<std::optional<PatternTextures>, kPatterns> patterns) {
+    plain_ = std::move(plain);
     textured_ = std::move(textured);
     patterns_ = std::move(patterns);
 }
 
-void MaterialPalette::SetTiling(Material& material, Pattern pattern) const {
+void MaterialPalette::SetTiling(Material& material, Pattern pattern, Shelter shelter) const {
     const float meters = patterns_.at(static_cast<std::size_t>(pattern))->meters;
     const float hue = patterns_.at(static_cast<std::size_t>(pattern))->hue;
     // Floors and upholstery are indoors: rain never wets them.
-    const float outdoors = pattern == Pattern::Floor || pattern == Pattern::Fabric ? 0.0F : 1.0F;
+    const bool indoors = shelter == Shelter::Indoors || pattern == Pattern::Floor || pattern == Pattern::Fabric;
+    const float outdoors = indoors ? 0.0F : 1.0F;
     material.SetVector("tiling", glm::vec4{1.0F / (meters * unitsPerMeter_), hue, outdoors, 0.0F});
 }
 
 void MaterialPalette::SetWetness(float wetness) const {
-    if (textured_ == nullptr) {
-        return;
+    // No material sets it: each program keeps the value for every draw.
+    for (const auto& shader : {plain_, textured_}) {
+        if (shader != nullptr) {
+            shader->Use();
+            glUniform1f(shader->GetUniformLocation("wetness"), wetness);
+        }
     }
-    // No material sets it: the program keeps the value for every draw.
-    textured_->Use();
-    glUniform1f(textured_->GetUniformLocation("wetness"), wetness);
 }
 
 void MaterialPalette::SetUnitsPerMeter(float unitsPerMeter) {
     unitsPerMeter_ = unitsPerMeter;
-    for (const auto& [material, pattern] : patterned_) {
-        SetTiling(*material, pattern);
+    for (const auto& [material, pattern, shelter] : patterned_) {
+        SetTiling(*material, pattern, shelter);
     }
 }
 
-std::shared_ptr<Material> MaterialPalette::Make(glm::vec3 color, Finish finish, Pattern pattern) {
+std::shared_ptr<Material> MaterialPalette::Make(glm::vec3 color, Finish finish, Pattern pattern,
+                                                Shelter shelter) {
     auto material = std::make_shared<Material>(gsl_lite::not_null{shader_});
     material->SetBaseColorTexture(white_);
     material->SetBaseColor(glm::vec4{LinearColor(glm::clamp(color, 0.0F, 1.0F)), 1.0F});
@@ -218,6 +229,10 @@ std::shared_ptr<Material> MaterialPalette::Make(glm::vec3 color, Finish finish, 
     const FinishValues values = ValuesOf(finish);
     material->SetMetallic(values.metallic);
     material->SetRoughness(values.roughness);
+    if (plain_ != nullptr) {
+        material->SetGeometryPassShader(plain_);
+        material->SetVector("shelter", glm::vec4{shelter == Shelter::Indoors ? 0.0F : 1.0F});
+    }
     const auto& textures = patterns_.at(static_cast<std::size_t>(pattern));
     if (pattern != Pattern::None && textures.has_value() && textured_ != nullptr) {
         material->SetBaseColorTexture(textures->base);
@@ -225,33 +240,35 @@ std::shared_ptr<Material> MaterialPalette::Make(glm::vec3 color, Finish finish, 
         material->SetMetallicRoughnessTexture(textures->arm);
         material->SetOcclusionTexture(textures->arm);
         material->SetGeometryPassShader(textured_);
-        SetTiling(*material, pattern);
-        patterned_.emplace_back(material, pattern);
+        SetTiling(*material, pattern, shelter);
+        patterned_.emplace_back(material, pattern, shelter);
     }
     return material;
 }
 
-std::shared_ptr<const Material> MaterialPalette::Get(glm::vec3 color, Finish finish, Pattern pattern) {
-    const std::uint32_t key = ColorKey(color, finish) | (static_cast<std::uint32_t>(pattern) << 28U);
+std::shared_ptr<const Material> MaterialPalette::Get(glm::vec3 color, Finish finish, Pattern pattern,
+                                                     Shelter shelter) {
+    const std::uint32_t key = ColorKey(color, finish) | ShelterKey(shelter) |
+                              (static_cast<std::uint32_t>(pattern) << 28U);
     auto found = cache_.find(key);
     if (found == cache_.end()) {
-        found = cache_.emplace(key, Make(color, finish, pattern)).first;
+        found = cache_.emplace(key, Make(color, finish, pattern, shelter)).first;
     }
     return found->second;
 }
 
 std::shared_ptr<const Material> MaterialPalette::GetGlowing(glm::vec3 color,
                                                             glm::vec3 emissive,
-                                                            Finish finish) {
+                                                            Finish finish, Shelter shelter) {
     // Emissive colors may pass 1: the key keeps their hue at 8 bits and their
     // strength apart.
     const float strength = std::max({emissive.r, emissive.g, emissive.b, 1.0F});
-    const auto key = std::make_pair(ColorKey(color, finish),
+    const auto key = std::make_pair(ColorKey(color, finish) | ShelterKey(shelter),
                                     ColorKey(emissive / strength) ^
                                         (static_cast<std::uint32_t>(strength * 16.0F) << 24U));
     auto found = glowing_.find(key);
     if (found == glowing_.end()) {
-        Glowing glowing{.material = Make(color, finish), .emissive = LinearColor(emissive)};
+        Glowing glowing{.material = Make(color, finish, Pattern::None, shelter), .emissive = LinearColor(emissive)};
         glowing.material->SetEmissiveColor(glowing.emissive * glow_);
         found = glowing_.emplace(key, std::move(glowing)).first;
     }

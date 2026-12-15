@@ -9,6 +9,7 @@
 #include <vector>
 #include <span>
 #include <string>
+#include <tuple>
 
 #include "Camera.hpp"
 #include "DebugRenderer.hpp"
@@ -63,30 +64,36 @@ struct PatternTextures {
     float hue{1.0F};
 };
 
+// Indoors stays dry in the rain.
+enum class Shelter : std::uint8_t { Outdoors, Indoors };
+
 // Surfaces of a colour, a finish and a pattern, made on first use and shared.
 class MaterialPalette {
 public:
     MaterialPalette(std::shared_ptr<Shader> shader,
                     std::shared_ptr<Texture2D> white,
                     std::shared_ptr<Texture2D> flatNormal);
-    // Patterns drawn with `textured` (shaders/Textured.vsh and .fsh); a
-    // pattern without textures is drawn plain.
-    void SetPatterns(std::shared_ptr<Shader> textured,
+    // Plain surfaces drawn with `plain` (shaders/Plain.fsh), which wets
+    // them in the rain; patterns with `textured` (shaders/Textured.vsh and
+    // .fsh); a pattern without textures is drawn plain.
+    void SetPatterns(std::shared_ptr<Shader> plain, std::shared_ptr<Shader> textured,
                      std::array<std::optional<PatternTextures>, kPatterns> patterns);
     // How many world units make a meter: patterns are drawn at their size.
     void SetUnitsPerMeter(float unitsPerMeter);
-    // How wet the city is from rain, 0 dry to 1 soaked: the textured
-    // surfaces facing the sky turn dark and glossy (Textured.fsh).
+    // How wet the city is from rain, 0 dry to 1 soaked: every surface not
+    // indoors turns darker and glossy, most where it faces the sky.
     void SetWetness(float wetness) const;
     [[nodiscard]] std::shared_ptr<const Material> Get(glm::vec3 color,
                                                       Finish finish = Finish::Matte,
-                                                      Pattern pattern = Pattern::None);
+                                                      Pattern pattern = Pattern::None,
+                                                      Shelter shelter = Shelter::Outdoors);
     // A surface of `color` that also gives off light of `emissive`, such as
     // a neon tube, a screen or a lit window. Every glowing surface is scaled
     // by the glow set with SetGlow.
     [[nodiscard]] std::shared_ptr<const Material> GetGlowing(glm::vec3 color,
                                                              glm::vec3 emissive,
-                                                             Finish finish = Finish::Gloss);
+                                                             Finish finish = Finish::Gloss,
+                                                             Shelter shelter = Shelter::Outdoors);
     // How strongly glowing surfaces shine, 1 at night.
     void SetGlow(float glow);
 
@@ -96,15 +103,16 @@ private:
         glm::vec3 emissive;
     };
     [[nodiscard]] std::shared_ptr<Material> Make(glm::vec3 color, Finish finish,
-                                                 Pattern pattern = Pattern::None);
-    void SetTiling(Material& material, Pattern pattern) const;
+                                                 Pattern pattern, Shelter shelter);
+    void SetTiling(Material& material, Pattern pattern, Shelter shelter) const;
 
     std::shared_ptr<Shader> shader_;
     std::shared_ptr<Texture2D> white_;
     std::shared_ptr<Texture2D> flatNormal_;
+    std::shared_ptr<Shader> plain_;
     std::shared_ptr<Shader> textured_;
     std::array<std::optional<PatternTextures>, kPatterns> patterns_{};
-    std::vector<std::pair<std::shared_ptr<Material>, Pattern>> patterned_;
+    std::vector<std::tuple<std::shared_ptr<Material>, Pattern, Shelter>> patterned_;
     float unitsPerMeter_{1.0F};
     std::map<std::uint32_t, std::shared_ptr<Material>> cache_;
     std::map<std::pair<std::uint32_t, std::uint32_t>, Glowing> glowing_;
