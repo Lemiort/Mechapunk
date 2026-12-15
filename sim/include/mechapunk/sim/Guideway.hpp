@@ -205,7 +205,8 @@ TrackPose PoseAt(const Guideway& guideway, TrackMove move, double mm);
 // move `move` of a cycle, walking into the next or the previous move when the
 // offset passes a move's end. Where the cycle reverses there (a train changes
 // ends), the track runs on past that node, so the pose goes on straight along
-// the end's tangent instead. Only the view calls it, to pose each car.
+// the arriving move's tangent there instead, into the tail: ahead of a train
+// arriving, and behind one that has turned (facing back toward the node). Only the view calls it, to pose each car.
 // With `wrap` false the moves are a way with two ends (a train's way out of its
 // depot), and the pose goes on straight past either end.
 TrackPose PoseOnCycle(const Guideway& guideway, const std::vector<TrackMove>& cycle,

@@ -250,8 +250,16 @@ TrackPose PoseOnCycle(const Guideway& guideway, const std::vector<TrackMove>& cy
         if (!wrap && at == 0) {
             return onward(at, 0.0, mm);
         }
-        if (turnsBack(PoseAt(guideway, cycle[previous], length(previous)), PoseAt(guideway, cycle[at], 0.0))) {
-            return onward(at, 0.0, mm);
+        const TrackPose arrived = PoseAt(guideway, cycle[previous], length(previous));
+        if (turnsBack(arrived, PoseAt(guideway, cycle[at], 0.0))) {
+            // Behind a train that has turned lies the tail it backed out of:
+            // on along the arriving move past the node, travelling back
+            // toward it.
+            TrackPose pose = onward(previous, length(previous), -mm);
+            pose.dx = -pose.dx;
+            pose.dy = -pose.dy;
+            pose.dz = -pose.dz;
+            return pose;
         }
         at = previous;
         mm += length(at);

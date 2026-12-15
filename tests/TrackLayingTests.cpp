@@ -308,4 +308,12 @@ TEST(TrackLaying, CarsArePosedAlongTheCycle) {
     EXPECT_NEAR(beyond.x, end.x + (end.dx * 5.0), 1e-6);
     EXPECT_NEAR(beyond.z, end.z + (end.dz * 5.0), 1e-6);
     EXPECT_NEAR(std::hypot(beyond.x - end.x, beyond.z - end.z), 5.0, 1e-6);
+    // Behind a train that has turned and left by the crossover: in the same
+    // tail, not off along the crossover's line, and facing the node.
+    const std::uint32_t after = (move + 1) % static_cast<std::uint32_t>(cycle.size());
+    const sim::TrackPose behind = sim::PoseOnCycle(guideway, cycle, after, 0.0, -5000.0);
+    EXPECT_NEAR(behind.x, end.x + (end.dx * 5.0), 1e-6);
+    EXPECT_NEAR(behind.z, end.z + (end.dz * 5.0), 1e-6);
+    EXPECT_NEAR(behind.dx, -end.dx, 1e-9);
+    EXPECT_NEAR(behind.dz, -end.dz, 1e-9);
 }

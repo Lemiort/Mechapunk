@@ -43,6 +43,9 @@ vec3 ForwardOf(const sim::TrackPose& pose) {
     return glm::length(forward) > 0.0F ? glm::normalize(forward) : vec3{1.0F, 0.0F, 0.0F};
 }
 
+// A car's bogies, this far ahead of and behind its middle.
+constexpr float kBogieMeters = 4.5F;
+
 // How far a train turning at a reversal (TrainState::reversing, 0 to 1 over
 // its stand) has run on past the crossover into the dead end: in over the
 // first 30% until its back is a meter clear of the switch, standing there
@@ -159,10 +162,20 @@ void CityView::AddGuideway() {
 }
 
 CityView::CarPose CityView::CarOnCycle(const sim::TrainState& train, float offsetMeters) const {
-    const sim::TrackPose pose =
-        sim::PoseOnCycle(city_.guideway, city_.lines.at(train.line).cycle, train.move, train.alongMm,
-                         static_cast<double>(offsetMeters) * 1000.0);
-    return {.position = ToView(pose), .forward = ForwardOf(pose)};
+    const auto at = [&](float meters) {
+        return sim::PoseOnCycle(city_.guideway, city_.lines.at(train.line).cycle, train.move, train.alongMm,
+                                static_cast<double>(meters) * 1000.0);
+    };
+    // A car rides on two bogies on the rails: its body lies between them, so
+    // through a switch or a curve it turns as its bogies do, not all at once.
+    const vec3 front = ToView(at(offsetMeters + kBogieMeters));
+    const vec3 back = ToView(at(offsetMeters - kBogieMeters));
+    const vec3 chord = front - back;
+    if (glm::length(chord) < 1e-6F) {
+        const sim::TrackPose pose = at(offsetMeters);
+        return {.position = ToView(pose), .forward = ForwardOf(pose)};
+    }
+    return {.position = (front + back) * 0.5F, .forward = glm::normalize(chord)};
 }
 
 CityView::TrainPose CityView::TrainPoseOf(const sim::TrainState& train) const {
