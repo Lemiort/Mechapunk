@@ -81,6 +81,7 @@ add_executable(mechapunk
     app/InspectorProject.cpp
     app/InspectorRobot.cpp
     app/Links.cpp
+    app/LoadingScreen.cpp
     app/StatisticsChronicle.cpp
     app/StatisticsConstruction.cpp
     app/StatisticsTransport.cpp
