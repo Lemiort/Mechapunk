@@ -263,8 +263,18 @@ std::optional<CityView::Placement> CityView::DriverPlacement(const RobotFrame& r
     };
     const auto driving = [&](double time) {
         const sim::TrainState state = metro_.TrainAt(plan->line, run.train, time);
+        const vec3 forward = TrainPoseOf(state).forward;
+        // Turning in a tail, once the train has stopped: up out of the seat
+        // and walking back through the train to the other cab, facing the
+        // way it walks; seated again there once the train is turned.
+        if (!state.turned && state.cabAhead < 1.0) {
+            return Placement{.position = CabOf(plan->line, state),
+                             .direction = -forward,
+                             .building = {},
+                             .aboard = true};
+        }
         return Placement{.position = CabOf(plan->line, state),
-                         .direction = TrainPoseOf(state).forward * (state.cabAhead >= 0.0 ? 1.0F : -1.0F),
+                         .direction = forward * (state.cabAhead >= 0.0 ? 1.0F : -1.0F),
                          .building = {},
                          .aboard = true,
                          .riding = true,
@@ -301,14 +311,7 @@ std::optional<CityView::Placement> CityView::DriverPlacement(const RobotFrame& r
         return FollowWalk(robot, run.boards, run.departs, renderTick, true);
     }
     if (renderTick < run.alights) {
-        // Driving: in the cab for every round trip until the handover.
-        const sim::TrainState state = metro_.TrainAt(plan->line, run.train, renderTick);
-        return Placement{.position = CabOf(plan->line, state),
-                         .direction = TrainPoseOf(state).forward * (state.cabAhead >= 0.0 ? 1.0F : -1.0F),
-                         .building = {},
-                         .aboard = true,
-                         .riding = true,
-                         .seated = true};
+        return driving(renderTick);  // In the cab every round trip until the handover.
     }
     const double off = run.alights + sim::kDwellMinutes;
     if (renderTick < off) {
