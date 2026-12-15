@@ -22,8 +22,8 @@ public:
     LoadingScreen(const LoadingScreen&) = delete;
     LoadingScreen& operator=(const LoadingScreen&) = delete;
 
-    // Shows the status: the screen is cleared to black, the status drawn
-    // centred in it and a little larger than the UI's, then swapped and
+    // Shows the status: a full-screen black window draws the status centred
+    // in it and a little larger than the UI's, then the frame is swapped and
     // the window's events polled. Between calls the window keeps the last
     // frame.
     void Show(std::string_view status);

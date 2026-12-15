@@ -3,8 +3,6 @@
 
 #include "LoadingScreen.hpp"
 
-#include <glad/gl.h>
-// glad goes first
 #include <GLFW/glfw3.h>
 
 #include <algorithm>
@@ -17,9 +15,8 @@ LoadingScreen::LoadingScreen(GLFWwindow& window)
     : window_(&window), overlay_(std::make_unique<ImGuiOverlay>(window)) {}
 
 void LoadingScreen::Show(std::string_view status) {
-    // The framebuffer holds the last frame until it is cleared, so the
-    // screen is black behind the status.
-    glClear(GL_COLOR_BUFFER_BIT);
+    // The full-screen opaque window below paints every pixel black, so the
+    // framebuffer needs no clear of its own.
     overlay_->BeginFrame();
     const ImGuiIO& io = ImGui::GetIO();
     ImGui::SetNextWindowPos({0.0F, 0.0F});
