@@ -235,11 +235,15 @@ TEST(Metro, TheCabChangesEndsSmoothly) {
     const sim::Metro metro(City().State().city);
     const sim::MetroLine& line = metro.Lines().front();
     constexpr double kStep = 0.005;
+    // The driver walks while the train stands in the tail, between its run
+    // in and its run out (each 2 D / v at most).
+    const double run = std::min(2.0 * sim::kTurnInMeters / sim::kTrainMetersPerMinute, sim::kReverseMinutes * 0.25);
+    const double walk = sim::kReverseMinutes - (2.0 * run);
     double last = metro.TrainAt(0, 0, kNoon).cab;
     bool between = false;
     for (double time = kNoon; time < kNoon + line.roundTripMinutes; time += kStep) {
         const sim::TrainState state = metro.TrainAt(0, 0, time);
-        EXPECT_LE(std::abs(state.cab - last), (2.0 * kStep / sim::kReverseMinutes) + 1e-9) << time;
+        EXPECT_LE(std::abs(state.cab - last), (2.0 * kStep / walk) + 1e-9) << time;
         if (std::abs(state.cab) < 0.99) {
             between = true;
         } else {
@@ -328,23 +332,29 @@ TEST(Metro, TheCabWalksToTheBackWhileTheTrainReverses) {
     EXPECT_LT(lowest, -0.9) << "the driver never reached the back";
 }
 
-// A train tells how far it is through its stand at a reversal, so the view
-// can run it on into the dead end and back: 0 to 1 there and only there.
-TEST(Metro, ATrainKnowsHowFarThroughItsTurnItIs) {
+// A turning train runs into the tail until its back clears the switch, and
+// turns round only once its driver has reached the back cab: while it is
+// in the tail facing on the driver walks back, and once turned it drives
+// from the front.
+TEST(Metro, ATrainTurnsRoundOnlyWhenItsDriverReachesTheBack) {
     const sim::Metro metro(City().State().city);
     const sim::MetroLine& line = metro.Lines().front();
-    double highest = -1.0;
-    bool runningElsewhere = false;
-    for (double time = kNoon; time < kNoon + line.roundTripMinutes; time += 0.01) {
+    double deepest = 0.0;
+    double lowestBeforeTurning = 1.0;
+    bool turned = false;
+    for (double time = kNoon; time < kNoon + line.roundTripMinutes; time += 0.001) {
         const sim::TrainState state = metro.TrainAt(0, 0, time);
-        if (state.reversing >= 0.0) {
-            EXPECT_LE(state.reversing, 1.0);
-            EXPECT_LT(state.cabAhead, 1.0 - (2.0 * state.reversing) + 1e-9);
-            highest = std::max(highest, state.reversing);
-        } else {
-            runningElsewhere = true;
+        EXPECT_LE(state.tailMm, (sim::kTurnInMeters * 1000.0) + 1e-6);
+        EXPECT_GE(state.tailMm, 0.0);
+        deepest = std::max(deepest, state.tailMm);
+        if (state.turned) {
+            turned = true;
+            EXPECT_EQ(state.cabAhead, 1.0);
+        } else if (state.tailMm > 0.0) {
+            lowestBeforeTurning = std::min(lowestBeforeTurning, state.cabAhead);
         }
     }
-    EXPECT_GT(highest, 0.9) << "no train stood through a whole reversal";
-    EXPECT_TRUE(runningElsewhere);
+    EXPECT_NEAR(deepest, sim::kTurnInMeters * 1000.0, 1.0) << "no train ran right into the tail";
+    EXPECT_TRUE(turned);
+    EXPECT_LT(lowestBeforeTurning, -0.99) << "it turned before its driver reached the back";
 }

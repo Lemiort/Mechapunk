@@ -603,6 +603,8 @@ private:
     void AddInfra(const InfraItem& item);  // A static infrastructure model.
     std::vector<LabVertex> navLines_;
     void AddNavigation(sim::EntityId building, std::uint32_t floor);
+    // The navigation lines of the metro trains' ways (CityNavigation.cpp).
+    void AddTrainPaths();
     void AddNavigationWalk(const Walk& walk, glm::vec3 color);
     std::array<std::unique_ptr<Mesh>, kTrainPieces> trainMeshes_{};
     bool kitLoaded_{false};

@@ -46,23 +46,6 @@ vec3 ForwardOf(const sim::TrackPose& pose) {
 // A car's bogies, this far ahead of and behind its middle.
 constexpr float kBogieMeters = 4.5F;
 
-// How far a train turning at a reversal (TrainState::reversing, 0 to 1 over
-// its stand) has run on past the crossover into the dead end: in over the
-// first 30% until its back is a meter clear of the switch, standing there
-// while the driver changes ends, and out again over the last 30%.
-float TailShiftMeters(double reversing) {
-    if (reversing < 0.0) {
-        return 0.0F;
-    }
-    const auto ease = [](double t) {
-        t = std::clamp(t, 0.0, 1.0);
-        return t * t * (3.0 - (2.0 * t));
-    };
-    const double in = ease(reversing / 0.3);
-    const double out = ease((1.0 - reversing) / 0.3);
-    return (kTrainHalfMeters + 1.0F) * static_cast<float>(std::min(in, out));
-}
-
 }  // namespace
 
 void CityView::AddGuideway() {
@@ -195,20 +178,18 @@ CityView::TrainPose CityView::TrainPoseOf(const sim::TrainState& train) const {
                                                    static_cast<float>(train.side) * kTrackOffset),
                              .forward = train.towardEnd ? frame.along : -frame.along});
         }
-        // Turning at a reversal (standing at the end of the move that arrives
-        // at the crossover) the train runs on into the dead end until its back
-        // clears the switch, stands while the driver changes ends, and backs
-        // out again: from halfway through the stand it is posed as already on
-        // the crossover's move, its middle still `shift` short of it, so its
-        // leading car takes the crossover as it reaches the switch while the
-        // other follows out of the tail (PoseOnCycle).
+        // Turning at a reversal (the timetable stands it at the end of the
+        // move that arrives at the crossover): on into the tail until its
+        // back clears the switch while the driver walks to the back cab;
+        // then turned round, posed on the crossover's move short of its
+        // start, so its leading car takes the crossover at the switch while
+        // the other follows out of the tail (PoseOnCycle).
         sim::TrainState posed = train;
-        const float shift = TailShiftMeters(train.reversing);
-        if (shift > 0.0F && train.reversing < 0.5) {
-            posed.alongMm += static_cast<double>(shift) * 1000.0;
-        } else if (shift > 0.0F) {
+        if (train.turned) {
             posed.move = (train.move + 1) % static_cast<std::uint32_t>(city_.lines[train.line].cycle.size());
-            posed.alongMm = -static_cast<double>(shift) * 1000.0;
+            posed.alongMm = -train.tailMm;
+        } else {
+            posed.alongMm += train.tailMm;
         }
         const CarPose middle = CarOnCycle(posed, 0.0F);
         TrainPose pose{.position = middle.position, .forward = middle.forward};

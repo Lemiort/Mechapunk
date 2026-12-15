@@ -287,9 +287,23 @@ TrainState Metro::TrainAt(std::uint32_t line, std::uint32_t train, double time) 
                 state.meters += (onward.to - state.meters) * cross;
                 state.side += (onward.sideTo - state.side) * cross;
                 state.towardEnd = since < half ? outward > 0.0 : outward < 0.0;
-                state.cab = outward * (1.0 - (2.0 * since / kReverseMinutes));
-                state.cabAhead = std::clamp(1.0 - (2.0 * since / kReverseMinutes), -1.0, 1.0);
-                state.reversing = std::clamp(since / kReverseMinutes, 0.0, 1.0);
+                // Into the tail and braking, at rest while the driver walks
+                // through, then out from rest up to line speed: each run
+                // takes 2 D / v, so its speed meets the line's at the node.
+                const double brake = std::min(2.0 * kTurnInMeters / kTrainMetersPerMinute, kReverseMinutes * 0.25);
+                const double walk = std::clamp((since - brake) / (kReverseMinutes - (2.0 * brake)), 0.0, 1.0);
+                const double out = since - (kReverseMinutes - brake);
+                if (out < 0.0) {
+                    const double left = 1.0 - std::min(since / brake, 1.0);
+                    state.tailMm = kTurnInMeters * 1000.0 * (1.0 - (left * left));
+                    state.cabAhead = 1.0 - (2.0 * walk);
+                } else {
+                    const double gone = std::min(out / brake, 1.0);
+                    state.tailMm = kTurnInMeters * 1000.0 * (1.0 - (gone * gone));
+                    state.turned = true;
+                    state.cabAhead = 1.0;
+                }
+                state.cab = outward * (1.0 - (2.0 * walk));
             }
         }
         return state;

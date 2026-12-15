@@ -32,6 +32,9 @@ inline constexpr double kTailMeters = 40.0;        // Beyond an end station.
 // How far each track runs on past its tail's crossover before it ends: a
 // whole train (27 m) and a little, so a train fits clear of the switch.
 inline constexpr double kStubMeters = 30.0;
+// How far a turning train's middle runs on past the crossover into the tail:
+// half the train (13.5 m) and a meter, so its back clears the switch.
+inline constexpr double kTurnInMeters = 14.5;
 inline constexpr double kDepotMinutes = 1.5;       // Depot to first platform.
 inline constexpr double kDoorMinutes = 0.05;       // Doors sliding open or shut.
 inline constexpr double kTargetHeadwayMinutes = 4.0;
@@ -121,17 +124,22 @@ struct TrainState {
     // The driving end along the way the train is posed (its move's direction
     // of travel): +1 at the front, -1 at the back. It slides from front to
     // back while the train stands reversing, so the cab and the lights move
-    // with the driver through the train.
+    // with the driver through the train; once the driver is at the back the
+    // train is `turned` and that end is its front again (+1).
     double cabAhead{1.0};
     // In or out of its depot by laid depot track (TransitLine::fromDepot): the
     // train's middle is `alongMm` along move `move` of its way out of the shed,
     // driven toward the line, or back toward the shed when `depotBackward`.
     bool onDepotWay{false};
     bool depotBackward{false};
-    // Running and standing at a reversal: how far through its stand there,
-    // from 0 (just arrived) to 1 (leaving); -1 anywhere else. The view runs
-    // the train on into the tail's dead end and back meanwhile.
-    double reversing{-1.0};
+    // Turning at a reversal, as the timetable stands it at the crossover
+    // node: the train runs on into the tail at line speed and brakes, its
+    // middle `tailMm` past the node (up to kTurnInMeters); stands while the
+    // driver walks to the back cab; then, `turned`, faces the other way and
+    // pulls out through the switch onto the crossover's move, `tailMm` short
+    // of the node. 0 and false anywhere else.
+    double tailMm{};
+    bool turned{false};
     // Running and standing at a platform: how far its doors are open, from 0
     // (shut) to 1. They slide open over kDoorMinutes after it stops and shut
     // over the same time before it leaves.
