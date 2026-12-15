@@ -242,6 +242,83 @@ bool TooCloseToParallel(const City& city, NodeId node, bool alongX, std::int64_t
     return false;
 }
 
+// A line's axis, as the grid claim reads it (MetroGrowthClaims.cpp): whether
+// its stations all stand on one row (true), or not - a column, or a line the
+// claim reads as one.
+bool StationsOnRow(const City& city, const TransitLine& line) {
+    if (line.stations.empty()) {
+        return false;
+    }
+    const CityNode& first = city.nodes[city.stations[line.stations.front()].node.value];
+    return std::ranges::all_of(line.stations, [&](std::uint32_t station) {
+        return city.nodes[city.stations[station].node.value].z == first.z;
+    });
+}
+
+// The nearest crossing of a line of the other direction that the other line
+// has no station at (task AA4), as the grid claim reads a crossing
+// (MetroGrowthClaims.cpp): the step's stations span [lo, hi] along its axis at
+// the fixed coordinate, the other line stands across it at its first
+// station's coordinate along the step's axis, and the crossing counts within
+// both lines' station spans. `direction` not 0: only crossings ahead of the
+// step's end coordinate `from` in that direction (-1 or +1) count - an
+// extension's track may cross but no new stop may stand at or past such a
+// crossing. A new line has no end, so `direction` is 0 and every crossing
+// within the span counts. The crossing's coordinate along the step's axis, or
+// nullopt when no line crosses it unserved. (A crossing at a coordinate where
+// no node stands leaves no station of both possible, so it counts unserved
+// too.)
+std::optional<std::int32_t> UnservedCrossing(const City& city, bool alongX, std::int32_t lo, std::int32_t hi,
+                                             std::int32_t fixed, std::int32_t from, std::int32_t direction,
+                                             std::optional<std::uint32_t> self) {
+    std::optional<std::int32_t> first;
+    std::int64_t nearest = std::numeric_limits<std::int64_t>::max();
+    for (std::uint32_t line = 0; line != city.lines.size(); ++line) {
+        if (self && *self == line) {
+            continue;
+        }
+        const TransitLine& other = city.lines[line];
+        if (other.stations.empty() || StationsOnRow(city, other) == alongX) {
+            continue;
+        }
+        const CityNode& acrossAt = city.nodes[city.stations[other.stations.front()].node.value];
+        const std::int32_t across = alongX ? acrossAt.x : acrossAt.z;
+        if (across < lo || across > hi) {
+            continue;
+        }
+        if (direction != 0 && (across - from) * direction <= 0) {
+            continue;
+        }
+        std::int32_t spanLow = std::numeric_limits<std::int32_t>::max();
+        std::int32_t spanHigh = std::numeric_limits<std::int32_t>::min();
+        for (const std::uint32_t station : other.stations) {
+            const CityNode& node = city.nodes[city.stations[station].node.value];
+            const std::int32_t value = alongX ? node.z : node.x;
+            spanLow = std::min(spanLow, value);
+            spanHigh = std::max(spanHigh, value);
+        }
+        if (fixed < spanLow || fixed > spanHigh) {
+            continue;
+        }
+        const bool served = std::ranges::any_of(other.stations, [&](std::uint32_t station) {
+            const CityNode& node = city.nodes[city.stations[station].node.value];
+            return alongX ? node.x == across && node.z == fixed : node.z == across && node.x == fixed;
+        });
+        if (served) {
+            continue;
+        }
+        if (direction == 0) {
+            return across;
+        }
+        const std::int64_t howFar = std::abs(static_cast<std::int64_t>(across) - from);
+        if (howFar < nearest) {
+            nearest = howFar;
+            first = across;
+        }
+    }
+    return first;
+}
+
 struct Placed {
     std::vector<NodeId> path;
     Stops stops;
@@ -403,6 +480,21 @@ std::optional<NetworkStep> PlanNetwork(const City& city, const std::vector<Commu
                 if (placed.stops.size() < 2) {
                     return;
                 }
+                // The piece may not cross a line of the other direction at a
+                // node where that line has no station (task AA4): its track
+                // would cross without a transfer there, and the grid claim
+                // holds every crossing within both station spans to be a
+                // station of both. A crossing at an existing station stands -
+                // PlaceStops already sets a stop there.
+                const auto along = [&](NodeId stop) {
+                    const CityNode& node = city.nodes[stop.value];
+                    return alongX ? node.x : node.z;
+                };
+                const CityNode& fixedAt = city.nodes[placed.path.front().value];
+                if (UnservedCrossing(city, alongX, along(placed.stops.front()), along(placed.stops.back()),
+                                     alongX ? fixedAt.z : fixedAt.x, 0, 0, std::nullopt)) {
+                    return;
+                }
                 NetworkStep step{.path = placed.path, .stops = placed.stops};
                 step.cost = CostOf(city, settings, step.stops, step.path.size() - 1);
                 std::vector<Stops> lines = base;
@@ -466,9 +558,33 @@ std::optional<NetworkStep> PlanNetwork(const City& city, const std::vector<Commu
             if (path.size() < 2) {
                 continue;
             }
+            // The walk's track may cross a line of the other direction -
+            // AddCrossings joins the guideways where they meet - but no new
+            // stop may stand at or past the first such crossing the other
+            // line has no station at (task AA4): the line's station span
+            // would hold a crossing without a transfer (the grid claim).
+            const std::int32_t axisEnd = alongX ? e.x : e.z;
+            const std::int32_t axisStep = alongX ? dx : dz;
+            std::int32_t pathLow = axisEnd;
+            std::int32_t pathHigh = axisEnd;
+            for (const NodeId node : path) {
+                const CityNode& at = city.nodes[node.value];
+                const std::int32_t value = alongX ? at.x : at.z;
+                pathLow = std::min(pathLow, value);
+                pathHigh = std::max(pathHigh, value);
+            }
+            const std::optional<std::int32_t> limit = UnservedCrossing(
+                city, alongX, pathLow, pathHigh, alongX ? e.z : e.x, axisEnd, axisStep, line);
             const Stops all = PlaceStops(city, path, spacing, false).stops;
             for (std::size_t count = 1; count <= std::min(all.size(), kMostStations); ++count) {
                 const NodeId last = all[count - 1];
+                if (limit) {
+                    const CityNode& stopAt = city.nodes[last.value];
+                    const std::int32_t value = alongX ? stopAt.x : stopAt.z;
+                    if ((value - axisEnd) * axisStep >= (*limit - axisEnd) * axisStep) {
+                        continue;  // At or past the first unserved crossing.
+                    }
+                }
                 const auto upTo = std::ranges::find(path, last);
                 const std::vector<NodeId> stretch(path.begin(), upTo + 1);
                 if (!TailFits(city, last, stretch[stretch.size() - 2], tail)) {

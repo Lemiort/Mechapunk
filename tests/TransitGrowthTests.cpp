@@ -215,3 +215,93 @@ TEST(TransitGrowth, ANewLineRunsAlongAnAxisOutsideTheLattice) {
     EXPECT_EQ(step->stops[1].value, c.value);
     EXPECT_EQ(step->stops[2].value, e.value);
 }
+
+// A new line may not cross a line of the other direction where that line has
+// no station (task AA4): its track would cross without a transfer there, and
+// the grid claim (MetroGrowthClaims.cpp) holds every crossing within both
+// station spans to be a station of both. The hand-built city: a row at
+// z = 200 with stations at its ends x = 0 and x = 500, and a column at x = 200
+// running from z = 0 to z = 500 through the row. The column would cross the
+// row at (200, 200), where the row has no station, so the planner proposes
+// nothing across it.
+TEST(TransitGrowth, ANewLineDoesNotCrossWhereTheOtherLineHasNoStation) {
+    sim::City city;
+    const sim::NodeId a{0}, b{1}, c{2}, d{3}, e{4};
+    city.nodes.push_back({a, 0, 200});
+    city.nodes.push_back({b, 200, 200});
+    city.nodes.push_back({c, 500, 200});
+    city.nodes.push_back({d, 200, 0});
+    city.nodes.push_back({e, 200, 500});
+    city.edges.push_back({a, b, 200});
+    city.edges.push_back({b, c, 300});
+    city.edges.push_back({d, b, 200});
+    city.edges.push_back({b, e, 300});
+    // Buildings at the column's nodes only: the row's ends stand without one,
+    // so the row's own axis is no candidate and the column is the only one.
+    std::uint32_t id = 1;
+    for (const sim::NodeId node : {d, b, e}) {
+        sim::Building building;
+        building.id = sim::EntityId{id++};
+        building.entrance = node;
+        city.buildings.push_back(std::move(building));
+    }
+    // The existing row: a station at each end, none at the crossing node b.
+    city.stations.push_back({.node = a, .name = "West"});
+    city.stations.push_back({.node = c, .name = "East"});
+    sim::TransitLine line;
+    line.stations = {0, 1};
+    line.level = 0;
+    city.lines.push_back(std::move(line));
+
+    const std::vector<sim::Commute> commutes{{.home = d, .work = e, .robots = 10}};
+    const sim::MetroSettings settings;
+    EXPECT_FALSE(sim::PlanNetwork(city, commutes, settings).has_value());
+}
+
+// The same column crossing the row where the row has a station (task AA4):
+// the crossing is a transfer, PlaceStops already sets a stop at the station's
+// node, so the planner proposes the line and stops there - the gate does not
+// block a crossing that is a station of both.
+TEST(TransitGrowth, ANewLineCrossesAtAStationAndStopsThere) {
+    sim::City city;
+    const sim::NodeId a{0}, b{1}, c{2}, d{3}, e{4};
+    city.nodes.push_back({a, 0, 200});
+    city.nodes.push_back({b, 200, 200});
+    city.nodes.push_back({c, 500, 200});
+    city.nodes.push_back({d, 200, 0});
+    city.nodes.push_back({e, 200, 500});
+    city.edges.push_back({a, b, 200});
+    city.edges.push_back({b, c, 300});
+    city.edges.push_back({d, b, 200});
+    city.edges.push_back({b, e, 300});
+    std::uint32_t id = 1;
+    for (const sim::NodeId node : {d, b, e}) {
+        sim::Building building;
+        building.id = sim::EntityId{id++};
+        building.entrance = node;
+        city.buildings.push_back(std::move(building));
+    }
+    // The existing row: a station at the crossing node b as well as its ends.
+    city.stations.push_back({.node = a, .name = "West"});
+    city.stations.push_back({.node = b, .name = "Middle"});
+    city.stations.push_back({.node = c, .name = "East"});
+    sim::TransitLine line;
+    line.stations = {0, 1, 2};
+    line.level = 0;
+    city.lines.push_back(std::move(line));
+
+    const std::vector<sim::Commute> commutes{{.home = d, .work = e, .robots = 10}};
+    const sim::MetroSettings settings;
+    const std::optional<sim::NetworkStep> step = sim::PlanNetwork(city, commutes, settings);
+    ASSERT_TRUE(step.has_value());
+    EXPECT_FALSE(step->extend);
+    ASSERT_EQ(step->path.size(), 3U);
+    EXPECT_EQ(step->path[0].value, d.value);
+    EXPECT_EQ(step->path[1].value, b.value);
+    EXPECT_EQ(step->path[2].value, e.value);
+    // Stops at the column's ends and at the crossing station b.
+    ASSERT_EQ(step->stops.size(), 3U);
+    EXPECT_EQ(step->stops[0].value, d.value);
+    EXPECT_EQ(step->stops[1].value, b.value);
+    EXPECT_EQ(step->stops[2].value, e.value);
+}

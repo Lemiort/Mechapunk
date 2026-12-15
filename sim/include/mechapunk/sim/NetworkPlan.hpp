@@ -7,10 +7,14 @@
 // a wait at each boarding - and weighs every way it could grow the network:
 //
 // - a new straight line along a street axis, the length of the built-up part
-//   of that street, crossing the lines of the other direction at a station
-//   wherever they have one (a grid of lines: every east-west line meets every
-//   north-south one, so a trip changes at most once);
-// - one, two or three more stations straight on from either end of a line.
+//   of that street, crossing the lines of the other direction only where
+//   they have a station, and stopping there, so every crossing is a transfer
+//   and a trip changes at most once (a grid of lines: every east-west line
+//   meets every north-south one); a piece that would cross one without a
+//   station is not proposed;
+// - one, two or three more stations straight on from either end of a line;
+//   its track may cross the lines of the other direction, but no new stop
+//   stands at or past a crossing where they have no station.
 //
 // A new line keeps `lineSpacingMeters` from every parallel line and never
 // shares its street; stations stand every `stationSpacingMeters` or so, only

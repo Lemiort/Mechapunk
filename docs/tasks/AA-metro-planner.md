@@ -174,7 +174,7 @@ new line along a non-lattice axis, with stops every `spacing` metres or so
 and not only at its ends.
 **Check:** build, ctest, the quick run.
 
-### - [ ] AA4. A crossing is a station of both lines, or the step does not cross (network-plan)
+### - [x] AA4. A crossing is a station of both lines, or the step does not cross (network-plan)
 **Depends on:** AA3. **Save change:** no.
 **Open:** `sim/src/NetworkPlan.cpp` (the piece flush, lines 371-396; the
 extension loop, lines 415-459), `sim/include/mechapunk/sim/NetworkPlan.hpp`
