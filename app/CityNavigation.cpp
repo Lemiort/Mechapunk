@@ -5,7 +5,8 @@
 // ways out of its rooms, with a magenta cross at each spot they start from.
 // Cyan: each platform's stairs. Orange: the way each metro line's trains
 // run, its cycle of moves, with the run on into each tail where they turn
-// (kTurnInMeters); violet: the trains' ways in and out of their depots.
+// (kTurnInMeters); violet: the trains' ways in and out of their depots;
+// light grey, lower: every piece of track laid, where a train could ride.
 // Nothing here changes what is drawn or simulated.
 
 #include "CityView.hpp"
@@ -30,14 +31,18 @@ constexpr vec3 kLift{0.0F, 0.05F * kS, 0.0F};
 constexpr float kCrossMeters = 0.25F;
 constexpr vec3 kTrainLine{1.0F, 0.35F, 0.0F};
 constexpr vec3 kDepotLine{0.75F, 0.3F, 1.0F};
+// Every piece of track, whether a timetable runs it or not: where a train
+// could ride, switches, dead ends and depot sidings included.
+constexpr vec3 kTrackLine{0.85F, 0.85F, 0.85F};
+constexpr vec3 kTrackLift{0.0F, 0.6F * kS, 0.0F};
 // Train paths at a car's floor over the rails, clear of the deck and rails.
 constexpr vec3 kTrainLift{0.0F, 1.2F * kS, 0.0F};
 // Train paths are sampled this often along curves.
 constexpr double kTrainSampleMm = 2000.0;
 
+// A pose on the guideway (meters) in the view.
 vec3 TrackPoint(const sim::TrackPose& pose) {
-    return vec3{static_cast<float>(pose.x), static_cast<float>(pose.y), static_cast<float>(pose.z)} *
-           (kS / 1000.0F);
+    return vec3{static_cast<float>(pose.x), static_cast<float>(pose.y), static_cast<float>(pose.z)} * kS;
 }
 
 }  // namespace
@@ -51,23 +56,28 @@ void CityView::AddNavigationWalk(const Walk& walk, vec3 color) {
 
 void CityView::AddTrainPaths() {
     const sim::Guideway& guideway = city_.guideway;
-    const auto path = [&](const std::vector<sim::TrackMove>& moves, vec3 color) {
+    const auto path = [&](const std::vector<sim::TrackMove>& moves, vec3 color, vec3 lift) {
         for (const sim::TrackMove& move : moves) {
             const double length = static_cast<double>(guideway.segments.at(move.segment).lengthMm);
             const auto steps = static_cast<int>(std::max(1.0, std::ceil(length / kTrainSampleMm)));
             vec3 last = TrackPoint(sim::PoseAt(guideway, move, 0.0));
             for (int step = 1; step <= steps; ++step) {
                 const vec3 next = TrackPoint(sim::PoseAt(guideway, move, length * step / steps));
-                navLines_.push_back({.position = last + kTrainLift, .color = color});
-                navLines_.push_back({.position = next + kTrainLift, .color = color});
+                navLines_.push_back({.position = last + lift, .color = color});
+                navLines_.push_back({.position = next + lift, .color = color});
                 last = next;
             }
         }
     };
+    std::vector<sim::TrackMove> every;
+    for (std::uint32_t segment = 0; segment < guideway.segments.size(); ++segment) {
+        every.push_back({.segment = segment, .forward = true});
+    }
+    path(every, kTrackLine, kTrackLift);
     for (const sim::TransitLine& line : city_.lines) {
-        path(line.cycle, kTrainLine);
+        path(line.cycle, kTrainLine, kTrainLift);
         for (const auto& way : line.fromDepot) {
-            path(way, kDepotLine);
+            path(way, kDepotLine, kTrainLift);
         }
         // Where its trains turn they run on past the crossover into the tail.
         for (const sim::LineStop& stop : line.stops) {
