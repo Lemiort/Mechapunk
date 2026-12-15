@@ -1,6 +1,10 @@
 # AA. The metro planner grows the metro again
 
-Status: planned 2026-12-15, not started. Save version at the start: 83.
+Status: done 2026-12-15; user to check the metro in the game: the play save's
+planner proposes steps again - the save that stood still at 3 stations and 2
+lines grew to 11 stations and 3 lines over 4 nights, 40 to 89 track segments -
+and the functional claim that failed 0 of 20 passes on all 20 seeds. Save
+version unchanged: 83.
 
 The planner (NetworkPlan.hpp) proposes nothing in a generated city: the metro
 stands still at its opening lines while the city grows around it. Diagnosed
@@ -204,7 +208,7 @@ station - `PlanNetwork` proposes nothing across it; the same axis crossing
 at an existing station - it proposes the line and stops there.
 **Check:** build, ctest, the quick run.
 
-### - [ ] AA5. The functional claim grows again (tests, docs)
+### - [x] AA5. The functional claim grows again (tests, docs)
 **Depends on:** AA4. **Save change:** no.
 **Open:** `tests/functional/MetroGrowthClaims.cpp`, this file,
 `docs/IMPLEMENTATION_GUIDE.md` (section 8's table row for this task, set to
