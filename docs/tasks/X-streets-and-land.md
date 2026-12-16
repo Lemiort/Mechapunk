@@ -1,6 +1,6 @@
 # Task X: streets with buildings along them
 
-Status: planned 2026-12-12, not started. Save version at the start: 78.
+Status: done 2026-12-13 - every step below is done. Save version at the start: 78, at the end: 82.
 Follows task S (lots per style) and the building lab's 1 m tile grid (task R).
 
 ## What and why

@@ -7,10 +7,10 @@ Status: planned 2026-12-12, not started. No save change.
 The building lab (`mechapunk-buildings.exe`, `app/BuildingLab.cpp`) shows one
 building of the kit with every option of its generation. The game's other
 building blocks have no such place: to see a prop, the robot figure in a pose,
-the metro car or one of the Forma models, you have to find it in the running
+the metro car or one of the sculta models, you have to find it in the running
 city. This task turns the lab into the game's asset viewer: an **Asset** choice
 at the top of its window - Building (the lab as it is), Prop, Robot, Metro car,
-Forma model - and for each the asset alone on the lab's ground, under the lab's
+sculta model - and for each the asset alone on the lab's ground, under the lab's
 camera and light, with its generation options in the panel and a list of what
 it is made of.
 
@@ -35,7 +35,7 @@ It shows assets, not the city's entities: nothing reads a save.
      as `kCarOffsets` stand them), and a checkbox per `TrainPiece` to hide it.
      At night (the Light panel's daylight under 1) the lab lights its saloon
      lamp and head lamp beam where `CarLightsOf` puts them.
-   - *Forma model*: every `.obj` in `models/deco` and `models/metro`
+   - *sculta model*: every `.obj` in `models/deco` and `models/metro`
      (the lab's working directory, as it loads ornaments), `*_accent` files
      left out of the list and drawn glowing with their model; a colour and an
      accent colour; its size from the mesh's bounds; the source file it is
@@ -114,7 +114,7 @@ tilt 0, scale 1.
    [[nodiscard]] std::vector<AssetDraw> PropDraws(PropKind kind, glm::vec3 tint);
    [[nodiscard]] std::vector<AssetDraw> RobotDraws(const RobotLook& look);
    [[nodiscard]] std::vector<AssetDraw> CarAssetDraws(const CarLook& look);
-   // A Forma model and, when `accent` is not empty, its lit parts glowing.
+   // A sculta model and, when `accent` is not empty, its lit parts glowing.
    [[nodiscard]] std::vector<AssetDraw> ModelDraws(const std::string& mesh, const std::string& accent,
                                                    glm::vec3 color, glm::vec3 accentColor);
    // The box round the draws, in meters; unit boxes by their transform, a
@@ -197,7 +197,7 @@ tilt 0, scale 1.
 1. `enum class Asset { Building, Prop, Robot, MetroCar, Model };` and a
    member `asset_` (Building). At the top of the window (renamed from
    "Building generator" to "Lab"), a combo "asset" with "building", "prop",
-   "robot", "metro car", "Forma model". Building shows the panels as today;
+   "robot", "metro car", "sculta model". Building shows the panels as today;
    any other shows its panel (W3) and `PartsList`, then the Light panel
    (keep that one for every asset). Changing the asset sets `dirty_` and
    re-aims the camera (decision 5) once the new draws are made:
@@ -238,7 +238,7 @@ tilt 0, scale 1.
    its target equal to its position, as the street lamps by day).
 6. The window title becomes "Mechapunk lab". The guide's lab paragraph: the
    lab shows a building of the kit or any asset - a prop, the robot figure, the
-   metro car, a Forma model - with its generation options.
+   metro car, a sculta model - with its generation options.
 **Tests:** none new (the draws are tested in W2).
 **Check:** build, ctest. Run `mechapunk-buildings.exe` from
 `build/build/Release` only if the user says the machine is free; otherwise

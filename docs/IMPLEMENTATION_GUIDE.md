@@ -4,7 +4,7 @@ How to continue the game without earlier conversations. Written for models
 with a small context (about 57k tokens): everything is split so one step of
 one task needs only this guide, one task file and one module.
 
-State as of 2026-12-07: save version 68, game version 0.68.0, 398 tests
+State as of 2026-12-16: save version 83, game version 0.83.0, 487 tests
 passing (`sim_tests`, `layout_tests` and `ContextBudget`; ctest counts them
 individually, the slowest is a settings sweep of about a minute).
 
@@ -110,23 +110,23 @@ python scripts/context_budget.py                                                
   the game), shows one building of the building kit (`app/BuildingKit.*`)
   with every parameter of its generation in its window. It is where
   building shapes are tried before the game uses them.
-- **Model files are made with Forma** (`D:\Projects\forma`, a headless
-  modeling engine; `forma.exe` and `forma-mcp.exe` in its
-  `target/release`, the MCP server `forma` in Claude Code). It is for props
+- **Model files are made with sculta** (`D:\Projects\sculta`, a headless
+  modeling engine; `sculta.exe` and `sculta-mcp.exe` in its
+  `target/release`, the MCP server `sculta` in Claude Code). It is for props
   and parts that are meshes (task P's step P9: `models/props/<name>.obj`),
   and for the ornaments the building kit puts on its buildings
   (`assets/forma/<name>.forma` to `assets/models/deco/<name>.obj`; those are
   written straight in the game's axes, Y up and front +z, as a wall relief
   is easiest drawn with `extrude2d` in the xy plane). The buildings
-  themselves the building kit makes in code. Forma is Z up and
-  in meters; the game is Y up, base on y = 0, front +z. Build the part with
+  themselves the building kit makes in code. sculta is Z up (right-handed)
+  and in meters; the game is Y up, base on y = 0, front +z. Build the part with
   its base on z = 0 and its front toward **-y**, and end with
-  `rot(-90, 0, 0)`: Forma's z becomes the game's y and -y its +z (checked
-  2026-12-06 on an `.obj` export, which keeps Forma's axes as they are).
+  `rot(-90, 0, 0)`: sculta's z becomes the game's y and -y its +z (checked
+  2026-12-06 on an `.obj` export, which keeps sculta's axes as they are).
   Example: `printf 'cup = cyl(0.04, 0.09) | align_z0(0) | rot(-90, 0, 0)\n' |
-  forma.exe eval --out cup.obj --render cup.png -`. Exports are checked
+  sculta.exe eval --out cup.obj --render cup.png -`. Exports are checked
   watertight (`--strict`, the default; never pass `--no-strict`); look at the
-  `--render` PNG before using a model. `forma spec` lists every operation.
+  `--render` PNG before using a model. `sculta spec` lists every operation.
 - **Do not drive or screenshot the game window unless the user says the
   machine is free.** `tools/drive-game.ps1` activates the window and clicks
   can land in other applications; a screen capture may show the user's
@@ -142,7 +142,7 @@ python scripts/context_budget.py                                                
 
 1. **Determinism.** The same `WorldState` and the same `SimSettings` give the
    same future on every machine. Settings (`sim/include/mechapunk/sim/Settings.hpp`)
-   are the knobs of the simulation (237 of them: crime, construction,
+   are the knobs of the simulation (239 of them: crime, construction,
    behaviour, careers, the city's layout, money, population, social life,
    venues, items' stock; defaults = the game's values; `mechapunk-sim --list-settings`) - passed with the seed to
    `World::Generate` (`WorldParams::settings`) or to `World::FromState`, set
@@ -335,16 +335,26 @@ Then tasks A to D, I, K, L, N, O and R (section 8): organizations and links,
 gangs, the chronicle, construction, a town that grows from one dormitory,
 body parts, track as Bézier segments with a timetable, every walk a booked
 route through rooms, elevators and trains, and ten building styles from
-floor plates. Most of the view side of these was never looked at in the
-game: the "user to check in game" notes in section 8.
+floor plates. Then task S (the game builds with the lab's kit, S0 to S8:
+exteriors, the architect's plan in the sim, lots and rooms, the inside view,
+demolition and redevelopment and the venue styles; saves 68 to 78), task T
+(detailed metro trains), task X (streets with buildings along them, blocks
+of different sizes, the land a 1 m grid; saves 79 to 82), the venue
+businesses of task Y (save 83) and task Z's staged tests. Since 2026-12-15
+the metro planner grows the metro again (AA) and the game starts on a
+loading screen that turns (AB, AC). Most of the view side of these was
+never looked at in the game: the "user to check in game" notes in section 8.
 
 ## 8. Tasks
 
-Each file lists its steps and which are done. **Open, in this order:**
-S (the game builds with the lab's kit: S0 removes the Stacked and Staggered
-styles, S1 and S2 the exteriors; planned with the user, not dispatched), then P (items), then J (performance) and M (skins). E4, F
-and G are optional; Q is a draft. Read a task's status line first: some
-were written before later tasks changed the code they name, and say so.
+Each file lists its steps and which are done. **Still open:** U (the
+sanitized test build, U1; U2 is done), the rest of Y (the venue businesses
+are built, save 83), V (venues in construction, to be re-planned now that X
+and Y's venue part are done), W (the asset viewer), and Z's last step (Z7).
+P (items) is paused. **Done since 2026-12-07:** S (the kit in the game, S0
+to S8), T, X, AA, AB and AC. E, F, G, H, J, M and Q were dropped as outdated
+(2026-12-07). Read a task's status line first: some were written before
+later tasks changed the code they name, and say so.
 
 | Task | File | Modules | Save change |
 | --- | --- | --- | --- |
@@ -366,19 +376,19 @@ were written before later tasks changed the code they name, and say so.
 | P. Items, phase 1: plates, cups, bottles, meals, batteries, tools, weapons as saved objects with material, quality and wear; venues serve from stock and run out; meshes and item pages | dropped as outdated (2026-12-07), file in git history: `docs/tasks/P-items.md` | arrivals (new), items (new), item-uses (new), saves, validation, bodies, careers, gangs, rendering, ui, view-core, view-interiors, item-lists (new), inspector, statistics | yes |
 | Q. Items, phase 2: production, skills, trade and hauling (**draft, not to be dispatched before it is re-planned**) | dropped as outdated (2026-12-07), file in git history: `docs/tasks/Q-production.md` | - | yes |
 | R. Buildings: ten styles (slab, setback, terraced, deck-access, stacked, staggered, point tower, skyscraper, twin towers, shed) whose floor plates shape both the outside and the floor plans; cutaway of the open floor (R1-R4 done, R5 left: user to check in game; follow-up in its "After R" section) | dropped as outdated (2026-12-07), file in git history: `docs/tasks/R-buildings.md` | building-form (new), plates (new), floor-shell (new), city-buildings, construction, saves, view-massing, floor-plans, view-interiors | done (v64) |
-| S. The game builds with the lab's kit: no Stacked and Staggered, exteriors from kit pieces (S0-S2), then one description for sim and view, lots, new venue styles (planned) | `docs/tasks/S-kit-in-game.md` | generation, saves, view-massing, game-kit (new) | yes (v68 in S0) |
+| S. The game builds with the lab's kit: no Stacked and Staggered, exteriors from kit pieces, one description for sim and view, lots, new venue styles (done 2026-12-12, S0-S8; user to look in the game) | `docs/tasks/S-kit-in-game.md` | generation, saves, view-massing, game-kit (new) | yes (v68 to v78) |
 | S3. The architect's plan moves into the sim (done 2026-12-08; user to look in the game) | `docs/tasks/S3-architect-in-sim.md` (done, keep for S4's anchors) | building-kit, lab-plan, lab-*, sim/architect (new) | no |
 | S4-S5. Lots of every size; rooms from the architect's units; plates go (S4a done 2026-12-08, save 69; S5a done 2026-12-08, save 70; S5b done 2026-12-08, save 71; S5c done 2026-12-09, save 72 - the sim's plates are gone, the view's copy in `app/Plates.*` until S6c; S6 next) | `docs/tasks/S4-lots-and-rooms.md` | saves, city-buildings, construction, view-massing, game-kit | yes, each step |
 | S6. The inside view is the lab's cutaway; robots at its furniture and on its ways (S6a-S6f done 2026-12-11; user to look at the cutaway, the workplaces' ground floors first) | `docs/tasks/S6-inside-view.md` | view-interiors, view-robots, view-routes, floor-plans | yes in S6a only |
-| S7. Demolition and redevelopment when the extra rent pays | `docs/tasks/S7-redevelopment.md` | construction, careers, property, saves | yes |
+| S7. Demolition and redevelopment when the extra rent pays (done 2026-12-11, S7a-S7c; user to look in the game) | `docs/tasks/S7-redevelopment.md` | construction, careers, property, saves | yes (v74 to v76) |
 | S8. The venue styles in the game: bigger blocks (140 m), the six workplace venue styles, cinema and theater as standalone venue buildings (done 2026-12-12, saves 77 and 78; user to look in the game) | `docs/tasks/S8-venue-styles.md` | city-buildings, city-styles, generation, saves, validation, outings, units, careers, view-massing, view-core | yes (v77, v78) |
-| T. Detailed metro trains from Forma, inside and out; two doors a side (done 2026-12-12; user to look in the game) | `docs/tasks/T-metro-trains.md` | assets, boarding, view-metro, metro-look (new), view-robots | no |
-| U. A sanitized test build (libc++ hardening + UBSan; ASan has no runtime in this toolchain) and lift places after a raise (after S7 and T; the bad_alloc fix dce0773 done) | `docs/tasks/U-sanitizer-and-lifts.md` | build, tests, elevators | maybe (U2) |
+| T. Detailed metro trains from sculta, inside and out; two doors a side (done 2026-12-12; user to look in the game) | `docs/tasks/T-metro-trains.md` | assets, boarding, view-metro, metro-look (new), view-robots | no |
+| U. A sanitized test build (libc++ hardening + UBSan; ASan has no runtime in this toolchain) and lift places after a raise (U2 done 2026-12-12; U1 open; the bad_alloc fix dce0773 done) | `docs/tasks/U-sanitizer-and-lifts.md` | build, tests, elevators | maybe (U2) |
 | V. Venues in construction: a town raises cinemas and theaters as it grows or as their halls fill; hall kinds stay in their halls (planned 2026-12-12; re-plan after X and Y: lots and owners change) | `docs/tasks/V-venue-construction.md` | game-kit, units, construction, construction-sites (new), construction-venues (new), inspector, statistics | yes |
-| W. The asset viewer: the lab shows any prop, the robot figure, the metro car or a Forma model with its generation options (planned 2026-12-12) | `docs/tasks/W-asset-viewer.md` | rendering, asset-draws (new), lab-assets (new), building-lab | no |
-| X. Streets with buildings along them: 22 m streets, blocks of different sizes, the land a 1 m grid, every building on a frontage of its street, corners gone (planned 2026-12-12; V waits for it) | `docs/tasks/X-streets-and-land.md` | depot-track, view-core, view-metro, generation, streets, land (new), saves, city-buildings, validation, construction, construction-redevelopment, metro-authority, view-massing, view-interiors, view-robots, construction-plots, project-lists | yes (v79, v80) |
-| Y. Businesses that are born, grow and die: robots found venues and companies and run them, growth by profit, losing ones close and are wound up (planned 2026-12-12; after X) | `docs/tasks/Y-businesses.md` | saves, settlement, business-names (new), businesses (new), units, corporations, careers, founding, inspector, statistics, chronicle | yes (v81) |
-| Z. No empty buildings (homes towers laid out as offices, malls with no shops) and staged tests that build a tiny world by hand (planned 2026-12-13; before Y) | `docs/tasks/Z-rooms-and-staged-tests.md` | architect, city-buildings, generation, staged-tests (new) | no |
+| W. The asset viewer: the lab shows any prop, the robot figure, the metro car or a sculta model with its generation options (planned 2026-12-12, not started) | `docs/tasks/W-asset-viewer.md` | rendering, asset-draws (new), lab-assets (new), building-lab | no |
+| X. Streets with buildings along them: 22 m streets, blocks of different sizes, the land a 1 m grid, every building on a frontage of its street, corners gone (done 2026-12-13; user to look in the game) | `docs/tasks/X-streets-and-land.md` | depot-track, view-core, view-metro, generation, streets, land (new), saves, city-buildings, validation, construction, construction-redevelopment, metro-authority, view-massing, view-interiors, view-robots, construction-plots, project-lists | yes (v79 to v82) |
+| Y. Businesses that are born, grow and die: the venue part is built (robots found venue businesses that grow and close, save 83, 2026-12-15); the rest is planned | `docs/tasks/Y-businesses-adjusted.md` (the venue part), `docs/tasks/Y-businesses.md` (the rest) | saves, settlement, business-names (new), businesses (new), units, corporations, careers, founding, inspector, statistics, chronicle | yes (v83) |
+| Z. No empty buildings (homes towers laid out as offices, malls with no shops) and staged tests that build a tiny world by hand (Z1-Z6 done 2026-12-13; Z7 open) | `docs/tasks/Z-rooms-and-staged-tests.md` | architect, city-buildings, generation, staged-tests (new) | no |
 | AA. The metro planner grows the metro again: extensions step to the next node on the axis, `ArrivesFrom` reads the arriving segment's span, new lines leave the lattice, and a crossing is a station of both lines or the step does not cross (done 2026-12-15; user to check the metro in the game) | `docs/tasks/AA-metro-planner.md` | transit-growth, network-plan, tests | no |
 | AB. A loading screen while the city starts: a black window with the status of the step loading - the save is read and rebuilt, the renderer and the city view are prepared (done 2026-12-15; user to check the loading screen in the game) | `docs/tasks/AB-loading-screen.md` | loading-screen (new), startup, ui | no |
 | AC. The loading screen turns while the world loads on a worker thread: a spinner under the status, the world loaded on a worker while the screen stays alive (done 2026-12-15; user to check the loading screen in the game) | `docs/tasks/AC-loading-turns.md` | loading-screen, startup | no |
