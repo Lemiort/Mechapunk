@@ -108,10 +108,17 @@ void CityView::AddLights(Scene& scene) {
     // (LightOn); UpdateLights sets them.
     scene.AddDirectionalLight(DirectionalLight(0.0F, -1.0F, 0.0F, 0.0F, 0.0F,
                                                0.0F, LightOn(1.0F)));  // sun
-    scene.AddDirectionalLight(DirectionalLight(0.4F, -1.0F, 0.6F, 0.0F, 0.0F,
-                                               0.0F, LightOn(1.0F)));  // sky fill
-    scene.AddDirectionalLight(DirectionalLight(-0.3F, -1.0F, -0.4F, 0.0F, 0.0F,
-                                               0.0F, LightOn(1.0F)));  // inspection
+    // NEE enables shadows on every directional light it builds; only the sun
+    // should cast one. A fill's shadow falls beside the sun's and points a
+    // different way, so the two fills turn theirs off.
+    DirectionalLight& skyFill =
+        scene.AddDirectionalLight(DirectionalLight(0.4F, -1.0F, 0.6F, 0.0F, 0.0F,
+                                                   0.0F, LightOn(1.0F)));  // sky fill
+    skyFill.SetShadowsEnabled(false);
+    DirectionalLight& inspection =
+        scene.AddDirectionalLight(DirectionalLight(-0.3F, -1.0F, -0.4F, 0.0F, 0.0F,
+                                                   0.0F, LightOn(1.0F)));  // inspection
+    inspection.SetShadowsEnabled(false);
     // The trains' head lamps first, so the street lamps SyncLights adds as
     // the city grows follow them.
     trainBeamStart_ = scene.GetSpotLights().size();

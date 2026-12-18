@@ -59,9 +59,16 @@ public:
     explicit Lab(GLFWwindow& window)
         : window_(window), renderer_(kWindowWidth, kWindowHeight), camera_(vec3{0.0F, 0.6F, 0.0F}, 5.0F) {
         // Sun, sky fill, and a light from the camera's side for the cutaway.
+        // NEE enables shadows on every directional light it builds; only the
+        // sun should cast one, or the two fills would drop a second shadow
+        // beside the sun's, pointing a different way.
         scene_.AddDirectionalLight(DirectionalLight(0.0F, -1.0F, 0.0F, 0.0F, 0.0F, 0.0F, LightOn(1.0F)));
-        scene_.AddDirectionalLight(DirectionalLight(0.3F, -1.0F, 0.5F, 0.0F, 0.0F, 0.0F, LightOn(1.0F)));
-        scene_.AddDirectionalLight(DirectionalLight(-0.4F, -0.6F, -0.3F, 0.0F, 0.0F, 0.0F, LightOn(1.0F)));
+        DirectionalLight& skyFill =
+            scene_.AddDirectionalLight(DirectionalLight(0.3F, -1.0F, 0.5F, 0.0F, 0.0F, 0.0F, LightOn(1.0F)));
+        skyFill.SetShadowsEnabled(false);
+        DirectionalLight& cutaway =
+            scene_.AddDirectionalLight(DirectionalLight(-0.4F, -0.6F, -0.3F, 0.0F, 0.0F, 0.0F, LightOn(1.0F)));
+        cutaway.SetShadowsEnabled(false);
         for (std::size_t kind = 0; kind < colors_.size(); ++kind) {
             colors_.at(kind) = PieceColor(static_cast<PieceKind>(kind));
         }
