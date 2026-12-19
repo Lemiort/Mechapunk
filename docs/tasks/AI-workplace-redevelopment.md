@@ -1,6 +1,6 @@
 # Task AI: workplace redevelopment on the wage payback
 
-Status: AI1 done 2026-12-19; AI2-AI5 not started. Save version at the start:
+Status: AI1-AI2 done 2026-12-19; AI3-AI5 not started. Save version at the start:
 83 (and unchanged at the end - no saved state moves).
 
 ## What and why
@@ -138,7 +138,7 @@ plot (X7c1), as the habitat's does.
 `--town --seed 1 --days 40 --quiet` byte-identical to before the step - a
 move changes nothing.
 
-### - [ ] AI2. The demolition closes workspaces (construction-demolition)
+### - [x] AI2. The demolition closes workspaces (construction-demolition)
 **Depends on:** nothing. **Save change:** no.
 **Open:** `sim/src/ConstructionDemolition.cpp`
 (`rg -n "IsVenue|holdsNobody" -B4 -A12 sim/src/ConstructionDemolition.cpp`),

@@ -208,6 +208,68 @@ TEST(StagedCity, ARedevelopmentMovesAHomeOutBeforeItComesDown) {
     });
 }
 
+// A demolition closes a workplace's workspace and lays its staff off in the
+// same midnight pass (task AI): a 09:00-17:00 workplace with two employed
+// robots and a Demolish project with no notice left - the `UnitClosed` event
+// names the room, the staff lose the workplace, the floors come down the
+// same night and the city stays valid and saves. (The `LostJob` memory the
+// layoff makes names the room and `takeFloors` takes it with the room;
+// `Redevelopment` as the reason would start the new site - AI4's story.)
+TEST(StagedCity, ADemolitionClosesAWorkplaceAndLaysItsStaffOff) {
+    staged::ForEachSeed(10, [](std::uint64_t seed) {
+        const sim::Tick start = sim::kMinutesPerDay - 60;
+        staged::Stage stage(seed, start);
+        const sim::EntityId office = stage.Workspace(10);
+        const sim::EntityId dorm = stage.Home(4, sim::ApartmentClass::Dorm);
+        const sim::Tick midnight = sim::kMinutesPerDay;
+        std::vector<sim::EntityId> staff;
+        for (int worker = 0; worker != 2; ++worker) {
+            // Held at home until the midnight, resting: nobody is busy there.
+            staff.push_back(stage.Robot({.home = dorm, .job = office, .holdUntil = midnight}));
+        }
+        sim::WorldState state = stage.Build().State();
+
+        const auto officeBuilding = std::ranges::find_if(state.city.buildings, [&](const sim::Building& b) {
+            return std::ranges::any_of(b.rooms, [&](const sim::Room& room) { return room.id == office; });
+        });
+        const sim::EntityId officeId = officeBuilding->id;
+        const auto utilities = std::ranges::find(state.economy.organizations, sim::Sector::Utilities,
+                                                 &sim::Organization::sector);
+        ASSERT_NE(utilities, state.economy.organizations.end());
+        state.projects.push_back({.building = officeId,
+                                  .owner = utilities->id,
+                                  .daysLeft = 1,
+                                  .reason = sim::ProjectReason::JobsShort,
+                                  .kind = sim::ProjectKind::Demolish});
+        auto loaded = sim::World::FromState(std::move(state));
+        ASSERT_TRUE(loaded.has_value()) << loaded.error();
+        sim::World world = std::move(*loaded);
+
+        const staged::Recorder log(world);
+        world.RunFor(midnight - start);
+        const auto closed = std::ranges::find_if(log.Events(), [](const sim::SimEvent& event) {
+            return event.kind == sim::EventKind::UnitClosed;
+        });
+        ASSERT_NE(closed, log.Events().end()) << "the workspace never closed";
+        EXPECT_EQ(closed->room, office);
+        EXPECT_EQ(closed->change, static_cast<std::int32_t>(sim::RoomKind::Workspace));
+        for (const sim::EntityId id : staff) {
+            const sim::Robot& worker = *world.FindRobot(id);
+            EXPECT_FALSE(worker.workspace.IsValid()) << "staff " << id.value << " still works there";
+        }
+        // The building and the project are gone: the notice had run. The id
+        // is read before the move - the pointer into `state` dangles after.
+        EXPECT_TRUE(std::ranges::none_of(world.State().city.buildings,
+                                         [&](const sim::Building& b) { return b.id == officeId; }));
+        EXPECT_TRUE(world.State().projects.empty());
+        const auto valid = sim::ValidateWorldState(world.State());
+        EXPECT_TRUE(valid.has_value()) << (valid ? "" : valid.error());
+        const auto json = sim::SerializeWorld(world.State());
+        ASSERT_TRUE(json.has_value());
+        EXPECT_TRUE(sim::DeserializeWorld(*json).has_value());
+    });
+}
+
 namespace {
 
 // A town short of homes and of jobs for a streak, its buildings at the west

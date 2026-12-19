@@ -1,11 +1,12 @@
 // A demolition going down: `World::ReviewDemolition` runs one night of a
 // Demolish project whose building still stands - it closes the building's
-// venue rooms, moves its residents out the way an eviction moves them, clears
-// a gang's turf on the building, counts the notice down, and once the notice
-// has run and the building holds nobody takes its floors down until the
-// building is gone. No plot is inserted for any demolition (task X, step
-// X7c1). Moved out of `World::ReviewConstruction` (Construction.cpp) to make
-// room (task S7b, step S7b); the logic is unchanged.
+// venue rooms, its police station and its workspaces, moves its residents
+// out the way an eviction moves them, clears a gang's turf on the building,
+// counts the notice down, and once the notice has run and the building holds
+// nobody takes its floors down until the building is gone. No plot is
+// inserted for any demolition (task X, step X7c1). Moved out of
+// `World::ReviewConstruction` (Construction.cpp) to make room (task S7b, step
+// S7b).
 
 #include <algorithm>
 #include <cstdint>
@@ -103,23 +104,25 @@ void World::ReviewDemolition(Building& building, Project& project, bool& cityCha
         roomsOfBuilding.insert(room.id.value);
     }
 
-    // Close the building's venue rooms with `CloseUnit`
-    // (Units.cpp): its staff are laid off (the `LostJob` memory,
-    // `PlanAtHome` when resting) and the units stand empty. A room
-    // someone stands in or is on the way to stays as it is tonight
-    // - the same busy rule `ReviewUnits` applies (Units.cpp): a
-    // night venue's staff are on shift inside at midnight, and
-    // `CloseUnit` laying them off while they work would leave them
-    // `Working` with no job for `ShiftOf` to throw on. A station
-    // whose officer is out on patrol stays too: the layoff would
-    // leave the officer `Working` at the venue it walks to with no
-    // station workspace, which validation refuses (Validation.cpp
-    // :236-265). Only rooms that are still venues or stations
-    // close: `CloseUnit` on a room already an `Empty Unit` would
-    // lay off nobody, rename it again and emit again. A habitat's
-    // venues are its ground-floor shopfronts and the police
-    // station that takes one over (City.cpp:328-344); a habitat
-    // holds no crew room.
+    // Close the building's venue rooms, its police station and its
+    // workspaces with `CloseUnit` (Units.cpp): its staff are laid off
+    // (the `LostJob` memory, `PlanAtHome` when resting, the workplace
+    // cleared) and the units stand empty. A room someone stands in or
+    // is on the way to stays as it is tonight - the same busy rule
+    // `ReviewUnits` applies (Units.cpp): a night venue's or a past-
+    // midnight workplace's staff are on shift inside, and `CloseUnit`
+    // laying them off while they work would leave them `Working` with
+    // no job for `ShiftOf` to throw on (task AI). A station whose
+    // officer is out on patrol stays too: the layoff would leave the
+    // officer `Working` at the venue it walks to with no station
+    // workspace, which validation refuses (Validation.cpp :236-265).
+    // Only rooms that are still venues, stations or workspaces close:
+    // `CloseUnit` on a room already an `Empty Unit` would lay off
+    // nobody, rename it again and emit again. A habitat's venues are
+    // its ground-floor shopfronts and the police station that takes
+    // one over (City.cpp:328-344); a habitat holds no crew room. The
+    // cleared workplace reads as nobody standing in it, so `holdsNobody`
+    // lets the floors come down (task AI).
     std::unordered_set<std::uint64_t> busy;
     std::unordered_set<std::uint64_t> onPatrol;
     for (const Robot& robot : state_.robots) {
@@ -131,8 +134,8 @@ void World::ReviewDemolition(Building& building, Project& project, bool& cityCha
         }
     }
     for (Room& room : building.rooms) {
-        if ((!IsVenue(room.kind) &&
-             room.kind != RoomKind::PoliceStation) ||
+        if ((!IsVenue(room.kind) && room.kind != RoomKind::PoliceStation &&
+             room.kind != RoomKind::Workspace) ||
             busy.contains(room.id.value) ||
             onPatrol.contains(room.id.value)) {
             continue;
