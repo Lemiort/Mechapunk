@@ -7,6 +7,7 @@
 
 #include <spdlog/spdlog.h>
 
+#include "BootAssets.hpp"
 #include "CityView.hpp"
 #include "CityViewInternal.hpp"
 #include "RouteWalks.hpp"
@@ -24,13 +25,19 @@ constexpr float kTrainGlassOpacity = 0.6F;
 void CityView::LoadTrainMeshes() {
     trainLoaded_ = true;
     for (std::size_t index = 0; index < kTrainPieces; ++index) {
-        const std::string name =
-            std::string("models/metro/") + TrainPieceName(static_cast<TrainPiece>(index)) + ".obj";
+        const std::string name = ModelPath("metro", TrainPieceName(static_cast<TrainPiece>(index)));
+        // The boot's store first (task AH4), as the kit's and the parts':
+        // its ModelData when the piece was enqueued and imported, else the
+        // synchronous import. A loss of the store's already drew this
+        // file's warning when the boot's task failed, so the fallback
+        // draws none; with nothing prepared the warning is today's.
         try {
-            trainMeshes_.at(index) = std::make_unique<Mesh>(gsl_lite::not_null{assets_.ground}, name);
+            trainMeshes_.at(index) = ModelMesh(assets_.ground, name, prepared_);
         } catch (const std::exception& error) {
             // A piece not loaded is left out of the car; the rest still draw.
-            spdlog::warn("train model {} not loaded: {}", name, error.what());
+            if (prepared_ == nullptr) {
+                spdlog::warn("train model {} not loaded: {}", name, error.what());
+            }
         }
     }
 }

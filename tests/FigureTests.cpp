@@ -1,12 +1,15 @@
 // The robot figure shows its body (task L, step L14): worn legs limp, a lost
 // hand is not drawn, a damaged part wears a dent, and what the hands hold is in
-// them.
+// them. And the model store's keys (task AH4): the parts' and the metro's
+// meshes ask the boot's models by ModelPath, which these tests pin.
 #include <gtest/gtest.h>
 
 #include <cstddef>
 
 #include <glm/ext/vector_float3.hpp>
 
+#include "BootAssets.hpp"
+#include "InfraLook.hpp"
 #include "Props.hpp"
 
 namespace {
@@ -60,4 +63,31 @@ TEST(Figure, TheOldCarriedOverloadStillDrawsBagAndParcel) {
               Parts({.shopping = true}));
     EXPECT_EQ(mechapunk::RobotFigure(Pose::Walking, 1.0F, kAccent, mechapunk::Carried::Parcel).size(),
               Parts({.parcel = true}));
+}
+
+// The boot enqueues the city's models by ModelPath and the consumers ask the
+// store by it (task AH4); these pin the key's shape and the lookup, without a
+// GL context to build a mesh in.
+TEST(ModelStore, KeysNameTheFileRelativeToTheWorkingDirectory) {
+    EXPECT_EQ(mechapunk::ModelPath("deco", "sunburst"), "models/deco/sunburst.obj");
+    EXPECT_EQ(mechapunk::ModelPath("robot", mechapunk::PartMeshName(mechapunk::PartMesh::RobotHead)),
+              "models/robot/robot_head.obj");
+    EXPECT_EQ(mechapunk::ModelPath("metro", mechapunk::InfraPieceName(mechapunk::InfraPiece::Rail)),
+              "models/metro/metro_rail.obj");
+}
+
+TEST(ModelStore, TheStoreAnswersByTheKeyTheConsumerAsks) {
+    mechapunk::BootAssets assets;
+    // Nothing prepared, and a store that lacks the path, both answer nothing.
+    EXPECT_EQ(mechapunk::PreparedModel(nullptr, "models/cube.obj"), nullptr);
+    EXPECT_EQ(mechapunk::PreparedModel(&assets, "models/cube.obj"), nullptr);
+    // The boot stores by ModelPath and the load asks by it, so a part's key
+    // is the same from both sides.
+    assets.models[mechapunk::ModelPath("robot", "robot_torso")] = ModelData{};
+    const ModelData* found =
+        mechapunk::PreparedModel(&assets,
+                                 mechapunk::ModelPath("robot", mechapunk::PartMeshName(
+                                                                 mechapunk::PartMesh::RobotTorso)));
+    ASSERT_NE(found, nullptr);
+    EXPECT_EQ(found, &assets.models.at("models/robot/robot_torso.obj"));
 }

@@ -131,7 +131,12 @@ public:
     static constexpr float kUnitsPerMeter = 0.05F;
     static constexpr float kFloorHeight = kFloorHeightMeters * kUnitsPerMeter;
 
-    CityView(const sim::City& city, std::uint64_t seed, RenderAssets& assets);
+    // `prepared` is what the boot prepared (task AH4): the kit's, the
+    // robot parts' and the trains' meshes build from its models when it
+    // has them. nullptr - the lab, and the game until AH6 hands the
+    // boot's over - loads exactly as today.
+    CityView(const sim::City& city, std::uint64_t seed, RenderAssets& assets,
+             const BootAssets* prepared = nullptr);
     CityView(const CityView&) = delete;
     CityView& operator=(const CityView&) = delete;
     CityView(CityView&&) = delete;
@@ -572,6 +577,10 @@ private:
     RenderAssets& assets_;
     // The city seed: each park's decoration is drawn from it and the plot.
     std::uint64_t seed_{};
+    // What the boot prepared (task AH4), nullptr when nothing was: the
+    // kit's, the parts' and the trains' meshes ask its model store first.
+    // Outlives the view: the Game holds the BootAssets it points at.
+    const BootAssets* prepared_{nullptr};
     std::vector<StaticItem> statics_;
     // Statics drawn as batches, made once by BuildStaticBatches. A batch
     // of a building's outside (its block, windows and signs) is skipped

@@ -220,8 +220,9 @@ void CityView::DrawParks() {
 }
 
 CityView::CityView(const sim::City& city, std::uint64_t seed,
-                   RenderAssets& assets)
-    : city_(city), rooms_(city_), routes_(city_), metro_(city_), assets_(assets), seed_(seed) {
+                   RenderAssets& assets, const BootAssets* prepared)
+    : city_(city), rooms_(city_), routes_(city_), metro_(city_), assets_(assets), seed_(seed),
+      prepared_(prepared) {
     vec3 minimum{0.0F};
     vec3 maximum{0.0F};
     for (const sim::CityNode& node : city_.nodes) {

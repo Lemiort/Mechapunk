@@ -242,7 +242,7 @@ void CityView::AddStaticBox(vec3 minimum, vec3 maximum, vec3 color, bool glows) 
 
 void CityView::AddInfra(const InfraItem& item) {
     if (!infraMeshes_.loaded) {
-        infraMeshes_.Load(assets_.ground, "metro", InfraPieceName);
+        infraMeshes_.Load(assets_.ground, "metro", InfraPieceName, prepared_);
     }
     if (const Mesh* mesh = infraMeshes_.Of(item.piece); mesh != nullptr) {
         statics_.push_back({.mesh = mesh,

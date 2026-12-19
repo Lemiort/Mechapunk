@@ -111,7 +111,7 @@ thread.
 **Tests:** none - window code.
 **Check:** build, ctest; the user looks at the boot in the game.
 
-### - [ ] AH4. The city's meshes consume the prepared models (boot-assets, view-*)
+### - [x] AH4. The city's meshes consume the prepared models (boot-assets, view-*)
 **Depends on:** AH3. **Save change:** no.
 **Open:** `app/BootAssets.hpp`, `app/BootAssets.cpp` (the lists),
 `app/CityView.hpp`, `app/CityMassing.cpp`, `app/CityStatic.cpp`,

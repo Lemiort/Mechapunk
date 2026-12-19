@@ -3,15 +3,21 @@
 #include <spdlog/spdlog.h>
 
 #include <array>
+#include <cstddef>
 #include <exception>
 #include <expected>
+#include <filesystem>
 #include <stdexcept>
 #include <string>
 #include <utility>
 
+#include "BuildingKit.hpp"
 #include "ColorSpace.hpp"
+#include "InfraLook.hpp"
 #include "Mesh.hpp"
+#include "Props.hpp"
 #include "SignAds.hpp"
+#include "TrainLook.hpp"
 
 namespace mechapunk {
 namespace {
@@ -97,6 +103,24 @@ void EnqueueBootAssets(AsyncAssetLoader& loader, BootAssets& assets) {
             });
     };
 
+    // One model task: import on a worker through LoadModelData, which
+    // throws what the mesh path constructor has always thrown. The payload
+    // lands in the store by path, or the failure is noted; `required` says
+    // whether its loss ends the boot (the primitives) or degrades with the
+    // warning it already drew (the city's models).
+    auto enqueueModel = [&](const std::string& path, bool required) {
+        loader.Enqueue(
+            path, [path] { return LoadModelData(path); },
+            [&assets, path, required](std::expected<ModelData, std::exception_ptr>
+                                          result) {
+                if (result) {
+                    assets.models.emplace(path, std::move(*result));
+                } else {
+                    NoteBootFailure(assets, path, required, result.error());
+                }
+            });
+    };
+
     // The required textures: the seven surfaces and the flat normal.
     for (const char* texture : kSurfaceTextures) {
         const std::string path{texture};
@@ -145,17 +169,44 @@ void EnqueueBootAssets(AsyncAssetLoader& loader, BootAssets& assets) {
     // demo's model tasks. LoadModelData throws what the mesh path
     // constructor has always thrown.
     for (const char* model : kPrimitiveModels) {
-        const std::string path{model};
-        loader.Enqueue(
-            path, [path] { return LoadModelData(path); },
-            [&assets, path](std::expected<ModelData, std::exception_ptr>
-                                result) {
-                if (result) {
-                    assets.models.emplace(path, std::move(*result));
-                } else {
-                    NoteBootFailure(assets, path, true, result.error());
-                }
-            });
+        enqueueModel(std::string(model), true);
+    }
+
+    // The city's models, optional per file (task AH4): every ornament the
+    // kit's load names (kOrnaments, OrnamentName; index 0 is None, which
+    // loads no file) with its _accent and _soft variants when the file
+    // exists - the check the kit's load does today moves here, to where
+    // the boot names the files - the robot parts, the metro infrastructure
+    // and the train pieces. The consumers ask the store by these same
+    // paths (ModelSet.hpp, CityMassing.cpp, CityTrains.cpp): relative to
+    // the working directory, models/<folder>/<name>.obj.
+    for (int index = 1; index < kOrnaments; ++index) {
+        const std::string name{OrnamentName(static_cast<Ornament>(index))};
+        enqueueModel(ModelPath("deco", name), false);
+        for (const char* variant : {"_accent", "_soft"}) {
+            const std::string path{ModelPath("deco", name + variant)};
+            if (std::filesystem::exists(path)) {
+                enqueueModel(path, false);
+            }
+        }
+    }
+    for (std::size_t index = 0; index < kPartMeshes; ++index) {
+        const char* file = PartMeshName(static_cast<PartMesh>(index));
+        if (file[0] != '\0') {
+            enqueueModel(ModelPath("robot", file), false);
+        }
+    }
+    for (std::size_t index = 0; index < kInfraPieces; ++index) {
+        const char* file = InfraPieceName(static_cast<InfraPiece>(index));
+        if (file[0] != '\0') {
+            enqueueModel(ModelPath("metro", file), false);
+        }
+    }
+    for (std::size_t index = 0; index < kTrainPieces; ++index) {
+        const char* file = TrainPieceName(static_cast<TrainPiece>(index));
+        if (file[0] != '\0') {
+            enqueueModel(ModelPath("metro", file), false);
+        }
     }
 }
 

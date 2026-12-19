@@ -11,6 +11,7 @@
 #include <glm/common.hpp>
 #include <spdlog/spdlog.h>
 
+#include "BootAssets.hpp"
 #include "CityViewInternal.hpp"
 #include "InteriorWindows.hpp"
 #include "KitLook.hpp"
@@ -23,16 +24,32 @@ void CityView::LoadKitMeshes() {
     for (int index = 1; index < kOrnaments; ++index) {
         const auto at = static_cast<std::size_t>(index);
         const std::string name = std::string("models/deco/") + OrnamentName(static_cast<Ornament>(index));
+        // The boot's store first (task AH4): its ModelData when the file
+        // was enqueued and imported, else the synchronous import as today.
+        // A loss of the store's already drew this file's warning when the
+        // boot's task failed - one warning per failed file - so the
+        // fallback draws none; with nothing prepared the warning is
+        // today's, and the only one.
         try {
-            kitMeshes_.at(at) = std::make_unique<Mesh>(gsl_lite::not_null{assets_.ground}, name + ".obj");
+            kitMeshes_.at(at) = ModelMesh(assets_.ground, name + ".obj", prepared_);
             const Bounds& bounds = kitMeshes_.at(at)->GetBounds();
             kitMeshBounds_.bounds.at(at) = KitMeshBounds{.minimum = bounds.min, .maximum = bounds.max};
         } catch (const std::exception& error) {
-            spdlog::warn("ornament {} not loaded, drawn as its box: {}", name, error.what());
+            if (prepared_ == nullptr) {
+                spdlog::warn("ornament {} not loaded, drawn as its box: {}", name, error.what());
+            }
             continue;
         }
-        // Lit parts, drawn glowing in the building's neon colour.
-        if (std::filesystem::exists(name + "_accent.obj")) {
+        // Lit parts, drawn glowing in the building's neon colour. The boot
+        // enqueued the variants that exist on disk (task AH4 moved the
+        // check to the enqueue), so with the store consulted its membership
+        // is the check; a variant it lacks draws no warning - the file was
+        // not there, or its loss already warned when it landed.
+        if (const ModelData* accent = PreparedModel(prepared_, name + "_accent.obj");
+            accent != nullptr) {
+            kitAccents_.at(at) = std::make_unique<Mesh>(gsl_lite::not_null{assets_.ground}, *accent);
+            kitMeshBounds_.accent.at(at) = true;
+        } else if (prepared_ == nullptr && std::filesystem::exists(name + "_accent.obj")) {
             try {
                 kitAccents_.at(at) = std::make_unique<Mesh>(gsl_lite::not_null{assets_.ground}, name + "_accent.obj");
                 kitMeshBounds_.accent.at(at) = true;
@@ -41,7 +58,15 @@ void CityView::LoadKitMeshes() {
             }
         }
         // Padding, drawn in fabric; the piece is fitted to both meshes' box.
-        if (std::filesystem::exists(name + "_soft.obj")) {
+        if (const ModelData* padding = PreparedModel(prepared_, name + "_soft.obj");
+            padding != nullptr) {
+            kitSofts_.at(at) = std::make_unique<Mesh>(gsl_lite::not_null{assets_.ground}, *padding);
+            const Bounds& soft = kitSofts_.at(at)->GetBounds();
+            KitMeshBounds& both = *kitMeshBounds_.bounds.at(at);
+            both.minimum = glm::min(both.minimum, soft.min);
+            both.maximum = glm::max(both.maximum, soft.max);
+            kitMeshBounds_.soft.at(at) = true;
+        } else if (prepared_ == nullptr && std::filesystem::exists(name + "_soft.obj")) {
             try {
                 kitSofts_.at(at) = std::make_unique<Mesh>(gsl_lite::not_null{assets_.ground}, name + "_soft.obj");
                 const Bounds& soft = kitSofts_.at(at)->GetBounds();

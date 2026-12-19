@@ -4,10 +4,11 @@
 // needs before its first frame that reads as pure CPU work, image decodes
 // and model imports, is enqueued on NEE's AsyncAssetLoader and held here by
 // role until the main thread consumes it: the renderer builds its textures
-// and primitives from these payloads, and the boot loop polls the loader
-// under the loading screen. The GL work, the texture uploads and the buffer
-// setup, stays on the main thread; nothing here holds a GL handle. The file
-// paths live here too, so the boot and the renderer name the same files.
+// and primitives from these payloads, the city's views build their meshes
+// from the models, and the boot loop polls the loader under the loading
+// screen. The GL work, the texture uploads and the buffer setup, stays on
+// the main thread; nothing here holds a GL handle. The file paths live here
+// too, so the boot and the consumers name the same files.
 
 #include <array>
 #include <map>
@@ -67,6 +68,15 @@ inline constexpr std::array<const char*, 3> kPrimitiveModels{
     "models/normal_geosphere.obj",
 };
 
+// The path a model in `folder` lives at, relative to the working directory:
+// models/<folder>/<name>.obj. The boot enqueues the city's models by it
+// (BootAssets.cpp) and the consumers ask the store by it (ModelSet.hpp,
+// CityTrains.cpp), so both name the same file.
+[[nodiscard]] inline std::string ModelPath(const std::string& folder,
+                                           const std::string& name) {
+    return std::string("models/") + folder + "/" + name + ".obj";
+}
+
 // One pattern set's decoded maps, by file, mirroring the renderer's
 // PatternTextures minus the meters and the hue. A set is worn whole or left
 // plain: the consumer builds its pattern when all three decoded, and one
@@ -105,7 +115,12 @@ struct BootAssets {
     std::map<int, DecodedImage> posters;
     // The interiors atlas (kInteriorsAtlas): optional.
     std::optional<DecodedImage> interiors;
-    // The three primitive models, by path (kPrimitiveModels): required.
+    // The models by path, relative to the working directory: the three
+    // primitives (kPrimitiveModels), required, and the city's - the kit
+    // ornaments with their _accent and _soft variants, the robot parts, the
+    // metro infrastructure and the train pieces - optional per file, each a
+    // file EnqueueBootAssets enqueued (task AH4) that a consumer asks by
+    // ModelPath.
     std::map<std::string, ModelData> models;
     // What failed, in the order the failures landed: every entry names the
     // file and the reason, for the log. The optional ones already drew
@@ -118,10 +133,25 @@ struct BootAssets {
     [[nodiscard]] const BootFailure* FirstRequiredFailure() const;
 };
 
+// One model from what the boot prepared: nullptr when nothing was prepared
+// or the store lacks the path. A consumer builds its mesh from the ModelData
+// it finds and falls back to the synchronous import for the one it does not
+// (ModelSet.hpp): a failure of the boot's task already drew its warning
+// when it landed, so the consumer's fallback draws none.
+[[nodiscard]] inline const ModelData* PreparedModel(const BootAssets* prepared,
+                                                    const std::string& path) {
+    if (prepared == nullptr) {
+        return nullptr;
+    }
+    const auto found = prepared->models.find(path);
+    return found == prepared->models.end() ? nullptr : &found->second;
+}
+
 // Enqueues every CPU-loadable boot asset on `loader`: one texture task per
 // image through DecodeImage, throwing when the file cannot be decoded so
-// the failure reaches onDone like any other, and one model task per
-// primitive through LoadModelData. Each onDone stores the payload or notes
+// the failure reaches onDone like any other, and one model task per model -
+// the primitives and the city's (ornaments, robot parts, metro pieces,
+// trains) - through LoadModelData. Each onDone stores the payload or notes
 // the failure, and warns for an optional file; a required file's failure
 // reaches the boot as one (FirstRequiredFailure). Call from the main
 // thread; the loader's Poll delivers the payloads from there.
