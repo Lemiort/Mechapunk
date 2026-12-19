@@ -382,6 +382,12 @@ private:
                 material = palette.GetGlowing(neon, neon * 3.0F);
             } else if (piece.kind == PieceKind::Beacon || piece.kind == PieceKind::Sign) {
                 material = palette.GetGlowing(color, color * 3.0F);
+                if (piece.kind == PieceKind::Sign) {
+                    // A sign's poster when its texture loaded (task AG).
+                    if (const std::shared_ptr<const Material> poster = palette.GetPoster(piece.ad); poster != nullptr) {
+                        material = poster;
+                    }
+                }
             } else if (piece.kind == PieceKind::Glass || piece.kind == PieceKind::Panorama) {
                 if (WindowLit(p_.seed, piece.floor, piece.index, litShare_)) {
                     material = palette.GetGlowing(color, kKitWindowLight);

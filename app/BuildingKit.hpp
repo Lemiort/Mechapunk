@@ -134,6 +134,8 @@ struct KitPiece {
     // Which way a panorama pane faces out along its thin axis (+1 toward +x
     // or +z, -1 the other way): seen from inside it is clear glass.
     std::int8_t outward{};
+    // A Sign's poster (SignAds.hpp); -1 for none.
+    int ad{-1};
 };
 
 [[nodiscard]] std::vector<KitPiece> GenerateBuilding(const KitParams& params);

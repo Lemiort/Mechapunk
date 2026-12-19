@@ -351,10 +351,14 @@ void CityView::SubmitInterior(RenderQueue& queue, const WorldFrame& frame,
                                        : draw.accent ? kitAccents_.at(ornament).get()
                                        : draw.soft   ? kitSofts_.at(ornament).get()
                                                      : kitMeshes_.at(ornament).get();
-                const std::shared_ptr<const Material> material =
-                    draw.glow == vec3(0.0F)
-                        ? assets_.palette->Get(draw.color, draw.finish, draw.pattern, Shelter::Indoors)
-                        : assets_.palette->GetGlowing(draw.color, draw.glow, draw.finish, Shelter::Indoors);
+                // A sign's poster when its texture loaded (task AG).
+                std::shared_ptr<const Material> material =
+                    draw.ad >= 0 ? assets_.palette->GetPoster(draw.ad) : nullptr;
+                if (material == nullptr) {
+                    material = draw.glow == vec3(0.0F)
+                                   ? assets_.palette->Get(draw.color, draw.finish, draw.pattern, Shelter::Indoors)
+                                   : assets_.palette->GetGlowing(draw.color, draw.glow, draw.finish, Shelter::Indoors);
+                }
                 Group& group = groups[{mesh, material.get()}];
                 group.mesh = mesh;
                 group.material = material;

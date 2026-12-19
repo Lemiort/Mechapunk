@@ -146,6 +146,7 @@ std::vector<KitDraw> LookOf(std::span<const KitPiece> pieces, std::uint64_t seed
         if (!mesh.has_value()) {
             draws.push_back({.color = color,
                              .glow = glow,
+                             .ad = piece.ad,
                              .transform = {.position = vec3{(piece.minimum.x + piece.maximum.x) * 0.5F, piece.minimum.y,
                                                             (piece.minimum.z + piece.maximum.z) * 0.5F},
                                            .rotationDegrees = vec3(0.0F),
@@ -164,6 +165,7 @@ std::vector<KitDraw> LookOf(std::span<const KitPiece> pieces, std::uint64_t seed
         draws.push_back({.ornament = piece.ornament,
                          .color = color,
                          .glow = glow,
+                         .ad = piece.ad,
                          .transform = fitted,
                          .finish = PieceFinish(piece.kind),
                          .pattern = PiecePattern(piece.kind)});

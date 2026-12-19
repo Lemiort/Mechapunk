@@ -296,8 +296,13 @@ void Builder::Features() {
             Add({cx + 1.7F, top + 1.5F, cz - 3.0F}, {cx + 2.5F, top + 1.55F, cz + 3.0F}, PieceKind::Frame);
             const float sy = Base(2) + 1.0F;
             const float sx = static_cast<float>(p_.wingWidth) * 0.5F;
+            const std::size_t cross = pieces_.size();
             Add({sx - 2.0F, sy - 0.5F, d + 0.05F}, {sx + 2.0F, sy + 0.5F, d + 0.3F}, PieceKind::Sign);
             Add({sx - 0.5F, sy - 2.0F, d + 0.05F}, {sx + 0.5F, sy + 2.0F, d + 0.3F}, PieceKind::Sign);
+            // The lit cross is the hospital's own sign, not an ad (task AG).
+            for (std::size_t i = cross; i < pieces_.size(); ++i) {
+                pieces_[i].ad = -1;
+            }
             break;
         }
         case Mall: {

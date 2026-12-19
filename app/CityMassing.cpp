@@ -74,16 +74,23 @@ std::vector<CityView::StaticItem> CityView::KitItems(const sim::Building& buildi
                            : draw.soft                     ? kitSofts_.at(ornament).get()
                                                            : kitMeshes_.at(ornament).get();
         const vec3 at = draw.transform.position;
+        // A sign's poster when its texture loaded (task AG); else the pane or
+        // the piece's own colour.
+        auto material = draw.ad >= 0 ? assets_.palette->GetPoster(draw.ad) : nullptr;
+        if (material == nullptr) {
+            material = draw.pane && assets_.windows != nullptr
+                           ? assets_.windows->Get(WindowRoomOf(building, draw.floor),
+                                                  draw.glow != vec3(0.0F), draw.panorama,
+                                                  draw.cornerLow, draw.cornerHigh, draw.outward < 0)
+                           : draw.glow == vec3(0.0F)
+                                 ? assets_.palette->Get(draw.color, draw.finish, draw.pattern)
+                                 : assets_.palette->GetGlowing(draw.color, draw.glow, draw.finish);
+        }
         items.push_back({.mesh = mesh,
                          .transform = {.position = ShapeToWorld(shape, at),
                                        .rotationDegrees = draw.transform.rotationDegrees + vec3{0.0F, turn, 0.0F},
                                        .scale = draw.transform.scale * kS},
-                         .material = draw.pane && assets_.windows != nullptr
-                                         ? assets_.windows->Get(WindowRoomOf(building, draw.floor),
-                                                                draw.glow != vec3(0.0F), draw.panorama,
-                                                                draw.cornerLow, draw.cornerHigh, draw.outward < 0)
-                                     : draw.glow == vec3(0.0F) ? assets_.palette->Get(draw.color, draw.finish, draw.pattern)
-                                                               : assets_.palette->GetGlowing(draw.color, draw.glow, draw.finish)});
+                         .material = std::move(material)});
     }
     return items;
 }

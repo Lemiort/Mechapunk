@@ -156,6 +156,7 @@ MODULES = {
                    "app/CityMetro.cpp", "app/CityDepots.cpp", I + "Metro.hpp"],
     "station-roofs": ["app/CityStationRoofs.cpp", "app/CityView.hpp", "app/CityViewInternal.hpp",
                       "app/CityMetroInternal.hpp"],
+    "sign-ads": ["app/SignAds.hpp", "app/SignAds.cpp", "scripts/make_ad_textures.py"],
     "view-routes": ["app/CityView.hpp", "app/CityViewInternal.hpp", "app/CityMetroInternal.hpp",
                     "app/CityRoutes.cpp", I + "Route.hpp", "app/Interior.hpp"],
     "route-walks": ["app/RouteWalks.hpp", "app/CityViewInternal.hpp", "app/CityMetroInternal.hpp",

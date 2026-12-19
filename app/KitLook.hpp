@@ -71,6 +71,7 @@ struct KitDraw {
     bool soft{false};  // the ornament's soft part (KitMeshes::soft)
     glm::vec3 color{0.0F};
     glm::vec3 glow{0.0F};
+    int ad{-1};  // the sign's poster (KitPiece::ad)
     Transform transform;  // Meters on the lot; the cube's base sits on y.
     // A window pane (Glass or Panorama) and the floor it is on: the city
     // draws a room behind it (InteriorWindows.hpp), a hall behind panorama.

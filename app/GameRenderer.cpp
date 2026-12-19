@@ -19,6 +19,7 @@
 
 #include "ColorSpace.hpp"
 #include "Shader.hpp"
+#include "SignAds.hpp"
 #include "Texture.hpp"
 #include "Util.hpp"
 
@@ -113,6 +114,23 @@ void LoadPatterns(MaterialPalette& palette) {
         return;
     }
     palette.SetPatterns(std::move(plain), std::move(textured), std::move(patterns));
+}
+
+// The posters of the signs (task AG): one texture per poster index in
+// SignAds.hpp, made into lit materials by the palette. A file that did not
+// load leaves no poster for its index, and its signs keep their glow.
+void LoadSignAds(MaterialPalette& palette) {
+    std::vector<std::shared_ptr<Texture2D>> posters;
+    posters.reserve(kSignAds);
+    for (int i = 0; i < kSignAds; ++i) {
+        try {
+            posters.push_back(LoadTexture(std::string("textures/ads/") + SignAdName(i), ColorSpace::Srgb));
+        } catch (const std::exception& error) {
+            spdlog::warn("sign ad {} did not load: {}", SignAdName(i), error.what());
+            posters.push_back(nullptr);
+        }
+    }
+    palette.SetPosters(std::move(posters));
 }
 
 // A 1x1 white texture: the palette's colors are base color factors over it.
@@ -275,6 +293,9 @@ std::shared_ptr<const Material> MaterialPalette::GetGlowing(glm::vec3 color,
     return found->second.material;
 }
 
+// How strongly a poster glows in its own colours at night (task AG).
+constexpr float kPosterGlow = 1.0F;
+
 void MaterialPalette::SetGlow(float glow) {
     if (glow == glow_) {
         return;
@@ -283,6 +304,40 @@ void MaterialPalette::SetGlow(float glow) {
     for (auto& [key, glowing] : glowing_) {
         glowing.material->SetEmissiveColor(glowing.emissive * glow_);
     }
+    for (auto& material : posters_) {
+        if (material != nullptr) {
+            material->SetEmissiveColor(glm::vec3{kPosterGlow * glow_});
+        }
+    }
+}
+
+void MaterialPalette::SetPosters(std::vector<std::shared_ptr<Texture2D>> posters) {
+    for (std::shared_ptr<Texture2D>& texture : posters) {
+        if (texture == nullptr) {
+            posters_.push_back(nullptr);
+            continue;
+        }
+        auto material = std::make_shared<Material>(gsl_lite::not_null{shader_});
+        material->SetBaseColorTexture(texture);
+        material->SetBaseColor(glm::vec4{1.0F});
+        material->SetNormalTexture(flatNormal_);
+        material->SetMetallic(0.0F);
+        material->SetRoughness(0.4F);
+        // The poster is its own light: a backlit panel glowing in its colours.
+        material->SetEmissiveTexture(texture);
+        material->SetEmissiveColor(glm::vec3{kPosterGlow});
+        if (plain_ != nullptr) {
+            material->SetGeometryPassShader(plain_);
+            material->SetVector("shelter", glm::vec4{1.0F});  // out in the rain
+        }
+        posters_.push_back(std::move(material));
+    }
+}
+
+std::shared_ptr<const Material> MaterialPalette::GetPoster(int index) const {
+    return index >= 0 && index < static_cast<int>(posters_.size())
+               ? posters_.at(static_cast<std::size_t>(index))
+               : nullptr;
 }
 
 GameRenderer::GameRenderer(int width, int height) {
@@ -389,6 +444,7 @@ GameRenderer::GameRenderer(int width, int height) {
     assets_.palette =
         std::make_unique<MaterialPalette>(meshShader_, WhiteTexture(), flatNormal);
     LoadPatterns(*assets_.palette);
+    LoadSignAds(*assets_.palette);
     assets_.road = assets_.palette->Get(kRoad, Finish::Matte, Pattern::Asphalt);
     assets_.land = assets_.palette->Get(kLand, Finish::Matte, Pattern::Concrete);
     try {

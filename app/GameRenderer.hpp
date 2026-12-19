@@ -96,6 +96,10 @@ public:
                                                              Shelter shelter = Shelter::Outdoors);
     // How strongly glowing surfaces shine, 1 at night.
     void SetGlow(float glow);
+    // The posters of the signs (task AG), one per poster index in SignAds.hpp;
+    // each is drawn lit in its own colours. A null texture leaves no poster.
+    void SetPosters(std::vector<std::shared_ptr<Texture2D>> posters);
+    [[nodiscard]] std::shared_ptr<const Material> GetPoster(int index) const;
 
 private:
     struct Glowing {
@@ -116,6 +120,7 @@ private:
     float unitsPerMeter_{1.0F};
     std::map<std::uint32_t, std::shared_ptr<Material>> cache_;
     std::map<std::pair<std::uint32_t, std::uint32_t>, Glowing> glowing_;
+    std::vector<std::shared_ptr<Material>> posters_;
     float glow_{1.0F};
 };
 

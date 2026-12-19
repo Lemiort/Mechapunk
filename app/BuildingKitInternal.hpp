@@ -16,6 +16,7 @@
 #include "BuildingKit.hpp"
 #include "mechapunk/sim/architect/KitFloorplate.hpp"
 #include "mechapunk/sim/architect/LabPlan.hpp"
+#include "SignAds.hpp"
 
 namespace mechapunk::kit {
 
@@ -125,6 +126,9 @@ private:
         KitPiece piece{.minimum = glm::min(a, b), .maximum = glm::max(a, b), .kind = kind, .floor = floor_};
         if (kind == PieceKind::Glass) {
             piece.index = glassIndex_++;
+        }
+        if (kind == PieceKind::Sign) {
+            piece.ad = SignAd(p_.seed, signCount_++, a, b);
         }
         pieces_.push_back(piece);
     }
@@ -538,6 +542,7 @@ private:
     std::uint32_t top_{};
     std::uint32_t floor_{};
     std::uint32_t glassIndex_{};
+    std::uint32_t signCount_{};
     float base_{};
     float slabTop_{};
     float ceiling_{};
