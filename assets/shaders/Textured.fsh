@@ -72,13 +72,17 @@ void main() {
     float roughness = clamp(metallicRoughnessFactor.y * arm.g / max(meanArm.g, 0.02), 0.045, 1.0);
     float metallic = clamp(metallicRoughnessFactor.x * arm.b / max(meanArm.b, 0.5), 0.0, 1.0);
 
-    // Rain (MaterialPalette::SetWetness): what faces the sky darkens as
-    // water soaks in and turns glossy, so lamps and signs glint in it; walls
-    // take a quarter of it. Indoors stays dry.
+    // Rain (MaterialPalette::SetWetness): water soaks in and darkens - a
+    // third on what faces the sky, a quarter of that on walls, less rain
+    // landing on them head-on - and a water film turns every outdoor face
+    // glossy, rain driving onto walls too. The film drops a wet wall under
+    // the screen-space reflections' gate (full weight at roughness 0.45)
+    // and mirrors the city; a drizzle stays near matte. Indoors stays dry.
     float sky = smoothstep(0.3, 0.9, normal.y);
     float wet = wetness * tiling.z * mix(0.25, 1.0, sky);
-    base *= 1.0 - 0.25 * wet * (1.0 - metallic);
-    roughness = mix(roughness, min(roughness, 0.2), wet);
+    float film = wetness * tiling.z;
+    base *= 1.0 - 0.35 * wet * (1.0 - metallic);
+    roughness = mix(roughness, min(roughness, 0.2), film);
 
     fColor0 = Position;
     fColor1 = vec4(base, arm.r);

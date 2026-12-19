@@ -194,6 +194,8 @@ private:
     std::shared_ptr<Shader> bloomDownsampleShader_;
     std::shared_ptr<Shader> bloomUpsampleShader_;
     std::shared_ptr<Shader> skyShader_;
+    std::shared_ptr<Shader> ssrMarchShader_;
+    std::shared_ptr<Shader> ssrFoldShader_;
     std::shared_ptr<Shader> particleUpdateShader_;
     std::shared_ptr<Shader> particleShader_;
     std::shared_ptr<GBuffer> gBuffer_;

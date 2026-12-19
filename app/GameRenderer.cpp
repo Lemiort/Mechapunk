@@ -316,6 +316,13 @@ GameRenderer::GameRenderer(int width, int height) {
                     {"shaders/bloom_upsample.fsh", ShaderType::Fragment}});
     skyShader_ = LoadShader({{"shaders/sky.vsh", ShaderType::Vertex},
                              {"shaders/sky.fsh", ShaderType::Fragment}});
+    // The screen-space reflections' march and its additive fold.
+    ssrMarchShader_ =
+        LoadShader({{"shaders/fullscreen.vsh", ShaderType::Vertex},
+                    {"shaders/DSScreenSpaceReflections.fsh", ShaderType::Fragment}});
+    ssrFoldShader_ =
+        LoadShader({{"shaders/fullscreen.vsh", ShaderType::Vertex},
+                    {"shaders/DSAddToLight.fsh", ShaderType::Fragment}});
 
     particleUpdateShader_ =
         LoadShader({{"shaders/particle_update.vsh", ShaderType::Vertex}});
@@ -350,12 +357,23 @@ GameRenderer::GameRenderer(int width, int height) {
             .pointLightMaterial = passMaterial(pointLightShader_),
             .spotLightMaterial = passMaterial(spotLightShader_),
             .directionalLightMaterial =
-                passMaterial(directionalLightShader_)});
+                passMaterial(directionalLightShader_),
+            .ssrMarchShader = ssrMarchShader_,
+            .ssrFoldShader = ssrFoldShader_});
     // Filmic: bright neon and lamps roll off instead of clipping flat.
     postProcess_->SetToneMapping(
         {.op = ToneMapOperator::Aces, .exposure = kExposure});
     // Neon and bulbs shine above 1 and spill a soft halo.
     postProcess_->SetBloom({.strength = kBloomStrength});
+    // Screen-space reflections: the glass towers, the metal and, while it
+    // rains, the streets mirror what stands around them; the march reaches
+    // the street-to-tower span, and the roughness gate (the engine's
+    // defaults: full at 0.45, none at 0.75) keeps matte surfaces out.
+    deferredPipeline_->SetScreenSpaceReflections(
+        ScreenSpaceReflectionSettings{.enabled = true,
+                                      .maxSteps = 128,
+                                      .maxDistance = 80.0F,
+                                      .stepScale = 4.0F});
 
     const auto flatNormal = LoadTexture("textures/normal_up.jpg", ColorSpace::Linear);
     const auto surface = [&](const char* texture, Finish finish = Finish::Matte) {

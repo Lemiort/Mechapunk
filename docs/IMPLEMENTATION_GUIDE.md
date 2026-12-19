@@ -392,6 +392,7 @@ later tasks changed the code they name, and say so.
 | AA. The metro planner grows the metro again: extensions step to the next node on the axis, `ArrivesFrom` reads the arriving segment's span, new lines leave the lattice, and a crossing is a station of both lines or the step does not cross (done 2026-12-15; user to check the metro in the game) | `docs/tasks/AA-metro-planner.md` | transit-growth, network-plan, tests | no |
 | AB. A loading screen while the city starts: a black window with the status of the step loading - the save is read and rebuilt, the renderer and the city view are prepared (done 2026-12-15; user to check the loading screen in the game) | `docs/tasks/AB-loading-screen.md` | loading-screen (new), startup, ui | no |
 | AC. The loading screen turns while the world loads on a worker thread: a spinner under the status, the world loaded on a worker while the screen stays alive (done 2026-12-15; user to check the loading screen in the game) | `docs/tasks/AC-loading-turns.md` | loading-screen, startup | no |
+| AD. Screen-space reflections: wet streets, walls, glass and metal mirror the city on the fresh NEE master (done 2026-12-19; user to check in the game) | `docs/tasks/AD-screen-space-reflections.md` | rendering | no |
 | P. Items (paused): P0-P2c done (items saved and stocked, nothing uses them); to be planned again later as items' production and distribution | `docs/tasks/P-items.md` | items | - |
 
 ## 9. Detail pages (the pattern from task A)
