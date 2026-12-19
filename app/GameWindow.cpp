@@ -19,11 +19,12 @@
 
 namespace mechapunk {
 
-Game::Game(GLFWwindow& window, const Options& options, sim::World world)
+Game::Game(GLFWwindow& window, const Options& options, BootResult boot)
     : window_(window),
       savePath_(options.savePath),
-      renderer_(kWindowWidth, kWindowHeight),
-      host_(std::move(world)),
+      assets_(std::move(boot.assets)),
+      renderer_(kWindowWidth, kWindowHeight, &assets_),
+      host_(std::move(boot.world)),
       city_(host_.City(), host_.Seed(), renderer_.Assets()),
       camera_(city_.Center(), city_.Extent() * 1.1F),
       rain_(renderer_.MakeRain(CityView::kUnitsPerMeter)),

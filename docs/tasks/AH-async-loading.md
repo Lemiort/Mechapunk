@@ -93,7 +93,7 @@ thread.
 **Tests:** none - window code.
 **Check:** build, ctest.
 
-### - [ ] AH3. The loader runs beside the world worker (startup, ui)
+### - [x] AH3. The loader runs beside the world worker (startup, ui)
 **Depends on:** AH1, AH2. **Save change:** no.
 **Open:** `app/Startup.hpp`, `app/Startup.cpp`, `app/main.cpp`,
 `app/Game.hpp`, `app/GameWindow.cpp`.

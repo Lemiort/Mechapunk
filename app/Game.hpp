@@ -20,6 +20,7 @@
 
 #include <glm/ext/vector_float3.hpp>
 
+#include "BootAssets.hpp"
 #include "CityView.hpp"
 #include "GameRenderer.hpp"
 #include "ImGuiOverlay.hpp"
@@ -63,7 +64,7 @@ constexpr float kMaxFigureScale = 6.0F;
 
 class Game {
  public:
-    Game(GLFWwindow& window, const Options& options, sim::World world);
+    Game(GLFWwindow& window, const Options& options, BootResult boot);
     ~Game();
     Game(const Game&) = delete;
     Game& operator=(const Game&) = delete;
@@ -124,6 +125,10 @@ class Game {
     std::filesystem::path savePath_;
     int width_{kWindowWidth};
     int height_{kWindowHeight};
+    // What the boot prepared on NEE's loader workers (BootAssets.hpp):
+    // declared before the renderer, whose constructor takes their address
+    // and consumes them, so they outlive it.
+    BootAssets assets_;
     GameRenderer renderer_;
     Scene scene_;
     RenderQueue queue_;

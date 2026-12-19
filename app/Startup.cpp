@@ -5,9 +5,11 @@
 #include <charconv>
 #include <exception>
 #include <expected>
+#include <format>
 #include <limits>
 #include <mutex>
 #include <optional>
+#include <stdexcept>
 #include <string>
 #include <string_view>
 #include <system_error>
@@ -17,6 +19,7 @@
 #include <glm/geometric.hpp>
 #include <spdlog/spdlog.h>
 
+#include "BootAssets.hpp"
 #include "CityView.hpp"
 #include "LoadingScreen.hpp"
 
@@ -171,8 +174,18 @@ sim::World LoadOrCreateWorld(const Options& options, const StatusSink& status) {
     return sim::World::Generate({.seed = options.seed, .robots = options.robots, .settings = settings});
 }
 
-sim::World LoadWorldOnScreen(GLFWwindow& window, const Options& options) {
+BootResult LoadWorldOnScreen(GLFWwindow& window, const Options& options) {
     LoadingScreen loading(window);
+
+    // The boot's assets load on NEE's loader workers beside the world
+    // worker below: asset import and city generation are independent, so
+    // they overlap instead of following each other. The assets are
+    // declared before the loader that fills them, so the loader's
+    // destructor joins its workers before the payloads they write are
+    // destroyed (the loader's rule).
+    BootAssets assets;
+    AsyncAssetLoader loader;
+    EnqueueBootAssets(loader, assets);
 
     // The world loads on a worker thread while this thread keeps the screen
     // alive: the GL context belongs to this thread, the load does not. The
@@ -204,17 +217,26 @@ sim::World LoadWorldOnScreen(GLFWwindow& window, const Options& options) {
     });
 
     // Every Show blocks on the swap with vsync on, so the loop turns the
-    // spinner at the display's rate while the worker loads.
+    // spinner at the display's rate while the world loads and the loader
+    // delivers: it shows the world worker's step while it runs, then the
+    // loader's done over total, and is done when both are.
     while (true) {
+        loader.Poll();
+        const AsyncAssetLoader::Status assetStatus = loader.GetStatus();
         std::string status;
-        bool finished;
+        bool worldFinished;
         {
             const std::scoped_lock lock(progress.mutex);
             status = progress.status;
-            finished = progress.finished;
+            worldFinished = progress.finished;
         }
-        loading.Show(status);
-        if (finished) {
+        if (worldFinished) {
+            loading.Show(std::format("Loading assets ... {}/{}",
+                                     assetStatus.done, assetStatus.total));
+        } else {
+            loading.Show(status);
+        }
+        if (worldFinished && assetStatus.done == assetStatus.total) {
             break;
         }
     }
@@ -225,11 +247,19 @@ sim::World LoadWorldOnScreen(GLFWwindow& window, const Options& options) {
     if (progress.failure != nullptr) {
         std::rethrow_exception(progress.failure);
     }
+    // A required file's failure ends the boot as today's LoadTexture throw
+    // does: it leaves this function as an exception, and main logs it and
+    // exits. The optional failures already warned per file when they
+    // landed; nothing more to do here.
+    if (const BootFailure* failure = assets.FirstRequiredFailure()) {
+        throw std::runtime_error(failure->path + ": " + failure->reason);
+    }
 
     // The renderer and the city view are made inside the Game; the window
     // keeps this last frame until the first game frame.
     loading.Show("Preparing the game ...");
-    return std::move(*progress.world);
+    return BootResult{.world = std::move(*progress.world),
+                      .assets = std::move(assets)};
 }
 
 }  // namespace mechapunk
