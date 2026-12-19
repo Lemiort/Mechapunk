@@ -176,6 +176,14 @@ their word).
   it has no caller in the app today; riders still stand, the driver still
   stands at 11.5 m.
 
+**Follow-up (2026-12-19):** the user found the body like a mirror and the
+windows too transparent. `Finish::Lacquer` (only the train's body and doors
+wear it) moves to a painted car body's values - metallic 0, roughness 0.3,
+between the basecoat's 0.3-0.5 and the clearcoat gloss NEE has no layer
+for - and the windows darken (`kGlassTint` 0.2/0.27/0.3) and thicken
+(`kTrainGlassOpacity` 0.6): tinted glass that mirrors the city by day and
+lets a hint of the lit saloon through at night.
+
 ### - [x] T4. Riders sit, drivers sit in the cab (view-robots, route-walks)
 **Depends on:** T3. **Save change:** no.
 **Open:** `app/CityDrivers.cpp` (`kCabMeters`), `app/RouteWalks.hpp`

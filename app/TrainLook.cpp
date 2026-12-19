@@ -20,7 +20,8 @@ constexpr glm::vec3 kBlack{0.03F, 0.03F, 0.03F};
 constexpr glm::vec3 kRunningGear{0.12F, 0.12F, 0.12F};
 constexpr glm::vec3 kInside{0.45F, 0.45F, 0.45F};
 constexpr glm::vec3 kSeatBlue{0.08F, 0.1F, 0.25F};
-constexpr glm::vec3 kGlassTint{0.35F, 0.45F, 0.5F};
+// The windows: dark tinted glass, like a real metro's.
+constexpr glm::vec3 kGlassTint{0.2F, 0.27F, 0.3F};
 constexpr glm::vec3 kWhite{1.0F, 1.0F, 1.0F};
 constexpr glm::vec3 kRed{1.0F, 0.05F, 0.05F};
 constexpr glm::vec3 kSteel{0.42F, 0.42F, 0.44F};

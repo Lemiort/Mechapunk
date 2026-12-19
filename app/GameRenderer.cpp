@@ -178,7 +178,7 @@ FinishValues ValuesOf(Finish finish) {
         case Finish::Satin: return {.metallic = 0.0F, .roughness = 0.5F};
         case Finish::Gloss: return {.metallic = 0.0F, .roughness = 0.22F};
         case Finish::Metal: return {.metallic = 1.0F, .roughness = 0.3F};
-        case Finish::Lacquer: return {.metallic = 0.0F, .roughness = 0.12F};
+        case Finish::Lacquer: return {.metallic = 0.0F, .roughness = 0.3F};
     }
     return {};
 }

@@ -15,8 +15,9 @@
 namespace mechapunk {
 namespace {
 
-// How much of the light behind a train's glass shows through it.
-constexpr float kTrainGlassOpacity = 0.35F;
+// How opaque a train's window is: the tinted glass mirrors the city by
+// day, with a hint of the lit saloon showing through at night.
+constexpr float kTrainGlassOpacity = 0.6F;
 
 }  // namespace
 
