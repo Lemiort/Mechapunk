@@ -394,6 +394,7 @@ later tasks changed the code they name, and say so.
 | AC. The loading screen turns while the world loads on a worker thread: a spinner under the status, the world loaded on a worker while the screen stays alive (done 2026-12-15; user to check the loading screen in the game) | `docs/tasks/AC-loading-turns.md` | loading-screen, startup | no |
 | AD. Screen-space reflections: wet streets, walls, glass and metal mirror the city on the fresh NEE master (done 2026-12-19; user to check in the game) | `docs/tasks/AD-screen-space-reflections.md` | rendering | no |
 | AE. Noir weather: the city rains often - dry spells 4-24 hours, rain 1-10, every spell real rain (done 2026-12-19; user to check in the game) | `docs/tasks/AE-noir-weather.md` | basics | no |
+| AF. Glass roofs over the metro stops: a semi-transparent panel over each canopy keeps the riders dry and visible from above (done 2026-12-19; user to check in the game) | `docs/tasks/AF-metro-glass-roofs.md` | station-roofs (new) | no |
 | P. Items (paused): P0-P2c done (items saved and stocked, nothing uses them); to be planned again later as items' production and distribution | `docs/tasks/P-items.md` | items | - |
 
 ## 9. Detail pages (the pattern from task A)

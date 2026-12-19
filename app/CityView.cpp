@@ -569,6 +569,7 @@ void CityView::Submit(RenderQueue& queue, const WorldFrame& frame,
             queue.SubmitOpaqueBatch(part.batch);
         }
     }
+    SubmitStationRoofs(queue);
 
     const float figureScale = kS * streetFigureScale;
     // Drivers on shift. Within a crew room (one per line) the drivers of a

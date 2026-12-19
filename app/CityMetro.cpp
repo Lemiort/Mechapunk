@@ -98,8 +98,10 @@ void CityView::AddStations() {
             top, kConcrete);
         box(-kPlatformHalfLength, kPlatformHalfLength, inner, inner + 0.25F, top, top + (0.03F * kS),
             kStationSign, true);
-        // The canopy is an open steel frame, so the riders waiting under it
-        // show from above; lamps under it and benches by its posts.
+        // The canopy is an open steel frame with a glass panel lying over it
+        // (SubmitStationRoofs, CityStationRoofs.cpp), so the riders waiting
+        // under it still show from above; lamps under it and benches by its
+        // posts.
         const vec3 edge = vec3{ground.x, top, ground.z} + (across * (inner * kS));
         for (const InfraItem& item : PlatformFurniture(edge, across, kS)) {
             AddInfra(item);

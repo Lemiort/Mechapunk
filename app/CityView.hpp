@@ -408,6 +408,9 @@ private:
     const std::vector<glm::vec3>& StationRoute(sim::EntityId building,
                                                std::uint32_t station);
     void AddStations();
+    // The glass roofs over the platforms' canopies, drawn every frame over
+    // the metro's batches (CityStationRoofs.cpp).
+    void SubmitStationRoofs(RenderQueue& queue) const;
     // A metro driver's shift: crew room to its line's first platform, into
     // the cab, driving until its last stop there before the shift ends, then
     // back. Planned once per shift; nothing when it has no train.

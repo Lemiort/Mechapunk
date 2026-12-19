@@ -154,6 +154,8 @@ MODULES = {
                      I + "architect/LabPlan.hpp"],
     "view-metro": ["app/CityView.hpp", "app/CityViewInternal.hpp", "app/CityMetroInternal.hpp",
                    "app/CityMetro.cpp", "app/CityDepots.cpp", I + "Metro.hpp"],
+    "station-roofs": ["app/CityStationRoofs.cpp", "app/CityView.hpp", "app/CityViewInternal.hpp",
+                      "app/CityMetroInternal.hpp"],
     "view-routes": ["app/CityView.hpp", "app/CityViewInternal.hpp", "app/CityMetroInternal.hpp",
                     "app/CityRoutes.cpp", I + "Route.hpp", "app/Interior.hpp"],
     "route-walks": ["app/RouteWalks.hpp", "app/CityViewInternal.hpp", "app/CityMetroInternal.hpp",
