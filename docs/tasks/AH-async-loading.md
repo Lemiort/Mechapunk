@@ -1,6 +1,6 @@
 # AH. The boot loads through NEE's AsyncAssetLoader
 
-Status: planned 2026-12-19; not started.
+Status: in progress 2026-12-19.
 
 NEE's async loading is merged and in the pinned submodule: the
 `AsyncAssetLoader` (Enqueue, Poll, GetStatus, Cancel - workers do pure CPU
@@ -57,7 +57,7 @@ thread.
   (milliseconds), and `Cancel` or a re-pick (there is no menu to re-pick
   from).
 
-### - [ ] AH1. BootAssets: the CPU half of the boot's loads (boot-assets, new)
+### - [x] AH1. BootAssets: the CPU half of the boot's loads (boot-assets, new)
 **Depends on:** nothing. **Save change:** no.
 **Open:** `app/BootAssets.hpp`, `app/BootAssets.cpp` (new),
 `scripts/context_budget.py`, `docs/MODULES.md`.
