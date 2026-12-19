@@ -88,6 +88,10 @@ add_executable(mechapunk
     app/Statistics.cpp
     app/Rain.cpp
     app/SimulationHost.cpp
+    app/GameWindow.cpp
+    app/GameSelection.cpp
+    app/GamePanels.cpp
+    app/GameLookAt.cpp
     app/main.cpp
     app/Startup.cpp
     app/UiPanels.cpp

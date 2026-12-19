@@ -103,7 +103,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | lab-homes | 7k | `LabPlan.hpp`, `LabInteriorHomes.cpp` |
 | rendering | 20k | `GameRenderer.hpp`, `GameRenderer.cpp`, `Finish.hpp`, `Props.hpp`, `Props.cpp`, `ModelSet.hpp`, `FigureTests.cpp`, `Rain.hpp`, `Rain.cpp`, `OrbitCamera.hpp` |
 | interior-windows | 14k | `InteriorWindows.hpp`, `InteriorWindows.cpp`, `InteriorWindowLook.hpp`, `InteriorWindowLook.cpp`, `InteriorWindowTests.cpp`, `InteriorWindow.vsh`, `InteriorWindow.fsh`, `make_interior_atlas.py` |
-| ui | 17k | `main.cpp`, `SimulationHost.hpp`, `SimulationHost.cpp` |
+| ui | 18k | `main.cpp`, `Game.hpp`, `GameWindow.cpp`, `GameSelection.cpp`, `GamePanels.cpp`, `GameLookAt.cpp`, `SimulationHost.hpp`, `SimulationHost.cpp` |
 | startup | 3k | `Startup.hpp`, `Startup.cpp` |
 | loading-screen | 1k | `LoadingScreen.hpp`, `LoadingScreen.cpp` |
 | ui-theme | 5k | `UiTheme.hpp`, `UiTheme.cpp`, `UiPanels.cpp` |
@@ -111,7 +111,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | route-lists | 2k | `RouteLists.hpp`, `RouteLists.cpp`, `RouteListsTests.cpp` |
 | sockets | 1k | `Sockets.hpp`, `SocketsTests.cpp` |
 | metro-models | 5k | `export_forma.py`, `MetroModelTests.cpp` (the car's models in `assets/forma/metro_*.forma`, task T1, and the robot's parts in `robot_*.forma`) |
-| view-navigation | 13k | `CityView.hpp`, `CityViewInternal.hpp`, `CityNavigation.cpp`, `LabVertex.hpp` (the City panel's Navigation box: streets, robots' walks, the open floor's ways and spots, stairs, drawn by `LabLines` in `main.cpp`) |
+| view-navigation | 13k | `CityView.hpp`, `CityViewInternal.hpp`, `CityNavigation.cpp`, `LabVertex.hpp` (the City panel's Navigation box: streets, robots' walks, the open floor's ways and spots, stairs, drawn by `LabLines` in `GamePanels.cpp`) |
 | metro-infra | 5k | `InfraLook.hpp`, `InfraLook.cpp`, `CityMetroInternal.hpp`, `ModelSet.hpp`, `InfraLookTests.cpp` (the viaduct, rails, piers, canopies, benches, sign posts and buffer stops as sculta models, `assets/forma/metro_*.forma`; placed from `CityMetro.cpp`, `CityTracks.cpp`, `CityDepots.cpp` through `CityView::AddInfra`) |
 | metro-look | 9k | `TrainLook.hpp`, `TrainLook.cpp`, `CityTrains.cpp`, `Sockets.hpp`, `MetroModelTests.cpp` (the car as drawn, task T3; turning wheelsets and where the lamps stand; the lamps are lit in `CityLights.cpp`) |
 | line-lists | 2k | `LineLists.hpp`, `LineLists.cpp`, `LineListsTests.cpp` |
@@ -265,7 +265,12 @@ anonymous namespace. `docs/MODULES.md` says which files to open for a task.
 | `InspectorProject.cpp` | The construction project's page in the inspector: what the site is raising and where, its owner, its progress as a bar, what it has cost so far and asks a night, the shortage that started it, and the builders at its office as a clipped table. |
 | `Statistics` | Statistics window (T): Overview, Economy, Society, Property, Organizations, Central bank, Crime and Chronicle tabs, plots from `DailyStats`; the Chronicle tab and its filter controls (group buttons, day range, name box, held in `StatisticsView`) are drawn in `StatisticsChronicle.cpp`, and the Property tab's Construction section in `StatisticsConstruction.cpp`. |
 | `StatisticsConstruction.cpp` | The Construction section of the Property tab: the by-day plots of the construction counters (step D5e2a's save change), the sites going up now (`WorldFrame::projects`), their facts - the last kept day's counters among them - and each one as a link to its project page. |
-| `main.cpp` | Window, input, camera, panels, applying frames. |
+| `main.cpp` | The window and the start: GLFW, the GL context, `RunGame`. |
+| `Game.hpp` | The `Game` class and the game's constants (window size, speeds, the test aid's rain); the bodies are split by topic into the files below. |
+| `GameWindow.cpp` | The run loop, GLFW's callbacks, the keys and the held keys and mouse, the status messages, a failed simulation's logging. |
+| `GameSelection.cpp` | The click's pick, opening a building on its floors, the floor keys, a selection chosen in the inspector, the followed robot kept in view. |
+| `GamePanels.cpp` | Drawing a frame - the rain, the lights, the camera - and the City panel with its speed, save and "Force rain" test aids. |
+| `GameLookAt.cpp` | The --look-at shots: each one's light and camera and saved file; the F12 screenshot. |
 | `UiTheme.hpp/.cpp` | The panels' neon look (`theme::Apply`: font, shape, colours) and the palette the panels colour text and bars with (`theme::kTitle`, `kLink`, `kGood`, `kBad`, `kWarning`, ...). |
 
 
@@ -343,7 +348,7 @@ anonymous namespace. `docs/MODULES.md` says which files to open for a task.
 | The owner's rule for redevelopment: the nightly estimate, the decision, the new site on the old plot | construction-redevelopment | `ConstructionRedevelopment.cpp` (`ReviewRedevelopment`, `StartRedevelopmentSites`) |
 | The rules of a new building's floors (shift, home class, rent, label) | construction-rules | `ConstructionRules.cpp` |
 | The middle of the city, homes west and workplaces east (`ZoningOf`) | zoning | `Zoning.cpp` |
-| Panels, input, camera; frames from the simulation thread | ui | `main.cpp`, `SimulationHost.cpp` |
+| Panels, input, camera; frames from the simulation thread | ui | `main.cpp`, `GameWindow.cpp`, `GameSelection.cpp`, `GamePanels.cpp`, `GameLookAt.cpp`, `SimulationHost.cpp` |
 | The panels' colours, font and shape | ui-theme | `UiTheme.cpp` |
 
 A task touching two modules (a new robot field shown in the inspector, say)
