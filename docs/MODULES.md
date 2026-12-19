@@ -103,7 +103,8 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | lab-work-rooms | 12k | `BuildingKit.hpp`, `KitPlan.hpp`, `LabPlan.hpp`, `LabFurnish.hpp`, `LabInteriorWorkRooms.cpp` |
 | lab-homes | 7k | `LabPlan.hpp`, `LabInteriorHomes.cpp` |
 | boot-assets | 3k | `BootAssets.hpp`, `BootAssets.cpp`: the boot's CPU half - the texture decodes and model imports enqueued on NEE's loader, held by role until the main thread consumes them |
-| rendering | 20k | `GameRenderer.hpp`, `GameRenderer.cpp`, `Finish.hpp`, `Props.hpp`, `Props.cpp`, `ModelSet.hpp`, `FigureTests.cpp`, `Rain.hpp`, `Rain.cpp`, `OrbitCamera.hpp` |
+| rendering | 21k | `GameRenderer.hpp`, `GameRenderer.cpp`, `Finish.hpp`, `Props.hpp`, `Props.cpp`, `ModelSet.hpp`, `FigureTests.cpp`, `Rain.hpp`, `Rain.cpp`, `OrbitCamera.hpp` |
+| palette | 2k | `MaterialPalette.cpp` |
 | interior-windows | 14k | `InteriorWindows.hpp`, `InteriorWindows.cpp`, `InteriorWindowLook.hpp`, `InteriorWindowLook.cpp`, `InteriorWindowTests.cpp`, `InteriorWindow.vsh`, `InteriorWindow.fsh`, `make_interior_atlas.py` |
 | ui | 18k | `main.cpp`, `Game.hpp`, `GameWindow.cpp`, `GameSelection.cpp`, `GamePanels.cpp`, `GameLookAt.cpp`, `SimulationHost.hpp`, `SimulationHost.cpp` |
 | startup | 3k | `Startup.hpp`, `Startup.cpp` |

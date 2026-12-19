@@ -74,6 +74,7 @@ add_executable(mechapunk
     app/LabLines.cpp
     app/BootAssets.cpp
     app/GameRenderer.cpp
+    app/MaterialPalette.cpp
     app/InteriorWindowLook.cpp
     app/Inspector.cpp
     app/InspectorGang.cpp
@@ -109,6 +110,7 @@ add_executable(mechapunk-buildings
     app/LabLines.cpp
     app/LabPanels.cpp
     app/GameRenderer.cpp
+    app/MaterialPalette.cpp
     app/InteriorWindowLook.cpp
     app/Rain.cpp
     app/UiTheme.cpp)

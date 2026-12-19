@@ -209,6 +209,7 @@ MODULES = {
     "boot-assets": ["app/BootAssets.hpp", "app/BootAssets.cpp"],
     "rendering": ["app/GameRenderer.hpp", "app/GameRenderer.cpp", "app/Finish.hpp", "app/Props.hpp",
                   "app/Props.cpp", "app/ModelSet.hpp", "tests/FigureTests.cpp", "app/Rain.hpp", "app/Rain.cpp", "app/OrbitCamera.hpp"],
+    "palette": ["app/MaterialPalette.cpp"],
     "interior-windows": ["app/InteriorWindows.hpp", "app/InteriorWindows.cpp", "app/InteriorWindowLook.hpp",
                          "app/InteriorWindowLook.cpp", "tests/InteriorWindowTests.cpp",
                          "assets/shaders/InteriorWindow.vsh", "assets/shaders/InteriorWindow.fsh",
