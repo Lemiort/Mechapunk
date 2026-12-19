@@ -149,7 +149,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | construction-demolition | 23k | `Construction.hpp`, `ConstructionDemolition.cpp`, `ConstructionRules.hpp`, `World.hpp`, `StagedCityTests.cpp` (the move-out scene) |
 | construction-redevelopment | 24k | `Construction.hpp`, `ConstructionRedevelopment.cpp`, `ConstructionRules.hpp`, `World.hpp`, `ConstructionRedevelopmentTests.cpp` |
 | construction-sites | 16k | `Construction.hpp`, `ConstructionSites.cpp`, `ConstructionRules.hpp`, `World.hpp` |
-| construction-workplace-redevelopment | 15k | `Construction.hpp`, `ConstructionWorkplaceRedevelopment.cpp`, `ConstructionRules.hpp`, `World.hpp` |
+| construction-workplace-redevelopment | 24k | `Construction.hpp`, `ConstructionWorkplaceRedevelopment.cpp`, `ConstructionRules.hpp`, `World.hpp`, `ConstructionWorkplaceRedevelopmentTests.cpp` |
 
 ### Simulation library (`sim/`, namespace `mechapunk::sim`)
 

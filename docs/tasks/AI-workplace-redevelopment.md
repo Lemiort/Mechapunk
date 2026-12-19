@@ -1,7 +1,8 @@
 # Task AI: workplace redevelopment on the wage payback
 
-Status: AI1-AI4 done 2026-12-19; AI5 not started. Save version at the start:
-83 (and unchanged at the end - no saved state moves).
+Status: AI1-AI5 done 2026-12-19. Save version at the start: 83 (and unchanged
+at the end - no saved state moves). The functional suite passed unchanged -
+no seed moved.
 
 ## What and why
 
@@ -208,7 +209,7 @@ must still pass.
 **Check:** build, ctest, the quick run (the streak is out of its reach - it
 checks the money adds up), budget.
 
-### - [ ] AI5. The rule's tests (construction-workplace-redevelopment)
+### - [x] AI5. The rule's tests (construction-workplace-redevelopment)
 **Depends on:** AI4. **Save change:** no.
 **Open:** `tests/ConstructionRedevelopmentTests.cpp` (the whole file - the
 hand-made city, the history fabrication and the `ProjectOf`/`Chronicked`
