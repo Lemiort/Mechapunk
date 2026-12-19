@@ -680,3 +680,5 @@ failures, do not commit), budget, quick run (it will differ: report its
 some apartment-slab lot is wider than 32 m.
 **Check:** build, `ctest -LE functional`, budget, quick run (report the lines
 as in X8c3).
+
+**Follow-up (2026-12-19):** the concrete looked like one solid colour at city distances: Poly Haven's concrete_wall_008 has only thin formwork seams and tie holes, which average away when minified to a facade's on-screen size (lightness stddev ~1.6/255 at 64 px). `scripts/make_concrete_mottle.py` composites a seeded, seamless large-scale mottle (broad stains, mid patches, fine grain) onto the pristine scan's diffuse lightness - a touch warm where lighter, cool where darker - and its arm roughness, so walls and the land read as weathered concrete at any distance (stddev 4.9 at 64 px) while the scan's seams stay close up. The script is rerunnable: it refetches the pristine scan by md5 when the local file is already mottled.

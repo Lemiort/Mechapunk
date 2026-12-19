@@ -15,3 +15,9 @@ map (OpenGL), `<name>_arm.jpg` occlusion, roughness, metal. Drawn as patterns
 | roof | gravel_concrete_02 | 2.10 |
 | floor | laminate_floor_02 | 1.70 |
 | fabric | poly_wool_herringbone | 0.28 |
+
+The concrete `_diff` and `_arm` carry a large-scale mottle composited by
+`scripts/make_concrete_mottle.py` over the pristine scan: the clean scan's only
+features average away at city distances and its walls rendered one flat colour.
+The script is rerunnable - it refetches the pristine scan when the local file
+has already been mottled.
