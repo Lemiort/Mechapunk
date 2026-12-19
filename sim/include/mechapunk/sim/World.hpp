@@ -620,6 +620,8 @@ private:
     // one habitat at most, the oldest first, goes down for a newer one while
     // homes are short (ConstructionRedevelopment.cpp).
     void ReviewRedevelopment(bool homesShortNow);
+    // The workplace rule (task AI), the habitat rule's sibling on the wage bill.
+    void ReviewWorkplaceRedevelopment(bool jobsShortNow);
     // What a new habitat is asked to build, per market class (Studio up):
     // 10 + 90 x the share of that class's homes that are let, a class with no
     // homes asking 10 (HousingDemand.cpp).

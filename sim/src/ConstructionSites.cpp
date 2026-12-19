@@ -239,12 +239,16 @@ void World::StartRedevelopmentSites(
         const std::uint32_t depth = siteLot.depth;
         // The frontage the new building stands on (task X, step X5a): it keeps
         // the erased building's frontage when its lot fits the land without
-        // the old lot, and `FindFrontage` searches near the old entrance
-        // otherwise, reach 1. When no frontage fits, no site starts.
+        // the old lot and keeps the spoke clearance `FrontageOn` gives (task X,
+        // step X4 - a workplace redevelopment's lot can be wider than the old
+        // one's and reach past it), and `FindFrontage` searches near the old
+        // entrance otherwise, reach 1. When no frontage fits, no site starts.
         std::optional<Frontage> frontage;
         if (redevelopment.oldFrontage.IsSet() &&
             land.Fits(LotRect(state_.city, redevelopment.oldFrontage, width,
-                              depth))) {
+                              depth)) &&
+            FrontageKeepsSpokeClear(state_.city, redevelopment.oldFrontage,
+                                    width)) {
             frontage = redevelopment.oldFrontage;
         } else {
             frontage = FindFrontage(state_.city, land, node, width, depth,

@@ -225,11 +225,14 @@ void World::ReviewConstruction() {
         }
     }
 
-    // The owner's rule for redevelopment, after the new-site decisions (task
-    // S7c, spec step 2): each night, for one habitat at most, the oldest
-    // first, while homes are short. It pushes a Demolish project only, which
-    // neither the room index nor the view reads, so it sets no `cityChanged`.
+    // The owner's rules for redevelopment, after the new-site decisions (task
+    // S7c, spec step 2): each night, for one building at most per rule, the
+    // oldest first, while the shortage the rule reads stands - homes for the
+    // habitat, jobs for the workplace's wage bill (task AI). They push a
+    // Demolish project only, which neither the room index nor the view reads,
+    // so they set no `cityChanged`.
     ReviewRedevelopment(homesShortNow);
+    ReviewWorkplaceRedevelopment(jobsShortNow);
 
     if (cityChanged) {
         // Rooms were added, and buildings: the index of rooms by kind and

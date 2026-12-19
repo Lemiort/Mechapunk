@@ -73,6 +73,20 @@ struct LandRect {
 [[nodiscard]] NodeId EntranceOf(const City& city, const Frontage& frontage,
                                 std::uint32_t width);
 
+// True when a lot of `width` metres may stand on `frontage` by the placement
+// rules `FrontageOn` gives: the plot - the lot and its `kLotMarginMeters` ring
+// at both ends along the street - fits the edge's length, and on a side a
+// future ring's spoke would come from (the side faces away from the city's
+// bounding column or row) it keeps `kStreetHalfMeters` clear of both the
+// edge's ends (task X, step X4). A frontage `FindFrontage` returns always
+// keeps it, so a kept old frontage - which `land.Fits` alone does not vouch
+// for once the new lot is wider than the old one's - is checked against the
+// new lot's width here. Throws `std::invalid_argument` when the frontage does
+// not stand on an axis-aligned edge of the city.
+[[nodiscard]] bool FrontageKeepsSpokeClear(const City& city,
+                                           const Frontage& frontage,
+                                           std::uint32_t width);
+
 // The land a city has: its streets (decision 3) and the lots taken on it.
 // Derived from a City and never saved. Taken rectangles are indexed in
 // buckets of 64 m squares (`std::unordered_map` keyed by bucket x and z),

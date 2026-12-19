@@ -271,6 +271,31 @@ NodeId EntranceOf(const City& city, const Frontage& frontage,
                : edge->to;
 }
 
+bool FrontageKeepsSpokeClear(const City& city, const Frontage& frontage,
+                             std::uint32_t width) {
+    const CityEdge* edge = AxisAlignedEdgeOf(city, frontage);
+    // The plot: the lot and its `kLotMarginMeters` ring at both ends along
+    // the street, as `FrontageOn` measures it. It must fit the edge.
+    const std::int32_t plot =
+        static_cast<std::int32_t>(width) + (2 * kLotMarginMeters);
+    if (plot > static_cast<std::int32_t>(edge->lengthMeters)) return false;
+    // On a side a future ring's spoke would come from - the side faces away
+    // from the city's bounding column or row - the plot keeps
+    // `kStreetHalfMeters` clear of both the edge's ends; on the city's inner
+    // side the crossing streets' intersection squares already keep it clear.
+    const std::int32_t clear =
+        FacesAway(ExtentOf(city), city.nodes[edge->from.value],
+                  city.nodes[edge->to.value], frontage.side)
+            ? kStreetHalfMeters
+            : 0;
+    // The plot spans [offset, offset + plot] from `from`; it keeps `clear`
+    // at both ends.
+    const std::int32_t offset = static_cast<std::int32_t>(frontage.offset);
+    return offset >= clear &&
+           (offset + plot) <=
+               static_cast<std::int32_t>(edge->lengthMeters) - clear;
+}
+
 LandMap::Bucket LandMap::BucketOf(std::int32_t x, std::int32_t z) noexcept {
     // Packs the bucket coordinates it is given (already divided by 64 by
     // BucketCoord) into one integer. The two 32-bit halves never overlap,

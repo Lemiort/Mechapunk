@@ -1,6 +1,6 @@
 # Task AI: workplace redevelopment on the wage payback
 
-Status: AI1-AI3 done 2026-12-19; AI4-AI5 not started. Save version at the start:
+Status: AI1-AI4 done 2026-12-19; AI5 not started. Save version at the start:
 83 (and unchanged at the end - no saved state moves).
 
 ## What and why
@@ -179,7 +179,7 @@ habitat suite (`ConstructionRedevelopmentTests.cpp`) is the check that the
 habitat path is unchanged.
 **Check:** build, ctest, budget.
 
-### - [ ] AI4. The workplace rule (construction, construction-workplace-redevelopment, new)
+### - [x] AI4. The workplace rule (construction, construction-workplace-redevelopment, new)
 **Depends on:** AI2, AI3. **Save change:** no.
 **Open:** `sim/src/ConstructionRedevelopment.cpp` (the rule to mirror whole),
 `sim/include/mechapunk/sim/World.hpp` (as in AI1), `sim/src/Construction.cpp`

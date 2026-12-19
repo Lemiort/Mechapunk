@@ -149,6 +149,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | construction-demolition | 23k | `Construction.hpp`, `ConstructionDemolition.cpp`, `ConstructionRules.hpp`, `World.hpp`, `StagedCityTests.cpp` (the move-out scene) |
 | construction-redevelopment | 24k | `Construction.hpp`, `ConstructionRedevelopment.cpp`, `ConstructionRules.hpp`, `World.hpp`, `ConstructionRedevelopmentTests.cpp` |
 | construction-sites | 16k | `Construction.hpp`, `ConstructionSites.cpp`, `ConstructionRules.hpp`, `World.hpp` |
+| construction-workplace-redevelopment | 15k | `Construction.hpp`, `ConstructionWorkplaceRedevelopment.cpp`, `ConstructionRules.hpp`, `World.hpp` |
 
 ### Simulation library (`sim/`, namespace `mechapunk::sim`)
 
@@ -190,6 +191,7 @@ anonymous namespace. `docs/MODULES.md` says which files to open for a task.
 | `ConstructionFloors.cpp` | `World::RaiseFloor`: one floor of a site going up - the floor above those standing, read off the architect's plan at the height the site will reach, a habitat's homes and a workplace's workspaces alike; moved out of `Construction.cpp` to make room (task X, step X5a) |
 | `ConstructionDemolition.cpp` | `World::ReviewDemolition`: one night of a demolition - the building's venue rooms closed, its residents moved out the way an eviction moves them, a gang's turf on it cleared, the notice counted down, and once the notice has run and the building holds nobody its floors taken down until the building is gone and its plot is free; moved out of `Construction.cpp` to make room (task S7b) |
 | `ConstructionSites.cpp` | `World::NodesInOrder` and `World::StartSite`: the nodes in the order construction tries them and a new habitat or workplace site on the first node whose frontage the lot fits; `World::StartRedevelopmentSites`: the Build sites of redevelopments whose demolition ended its nights, each on the erased building's entrance node on no plot; moved out of `Construction.cpp` and `ConstructionRedevelopment.cpp` to make room (task V3, step AI1) |
+| `ConstructionWorkplaceRedevelopment.cpp` | `World::ReviewWorkplaceRedevelopment`: the owner's rule for workplaces - the wage bill where the habitat rule has rent, the oldest workplace whose owner sees a wage payback in rebuilding it goes down for a newer, higher Work Yard while jobs are short, at most one a night; the habitat rule's sibling (task AI) |
 | `Zoning.cpp` | `ZoningOf`: the mean of the city's intersections - the middle homes stand west of and workplaces east of; moved out of `Construction.cpp` to keep that module small (task S5b) |
 | `Economy.hpp` | Organizations, loans, emissions, `DayCounters`, `DailyStats` |
 | `Economy.cpp` | `SetCredits` (tests), `ValidateEconomy` |
@@ -352,6 +354,7 @@ anonymous namespace. `docs/MODULES.md` says which files to open for a task.
 | A site's floor going up: one floor a night, its rooms from the architect's plan | construction-floors | `ConstructionFloors.cpp` (`RaiseFloor`) |
 | A building going down: its notice, its move-out, its floors | construction-demolition | `ConstructionDemolition.cpp` (`ReviewDemolition`) |
 | The owner's rule for redevelopment: the nightly estimate, the decision | construction-redevelopment | `ConstructionRedevelopment.cpp` (`ReviewRedevelopment`) |
+| The owner's rule for workplace redevelopment: the nightly estimate, the decision | construction-workplace-redevelopment | `ConstructionWorkplaceRedevelopment.cpp` (`ReviewWorkplaceRedevelopment`) |
 | The sites start: the node order, a new site on the node the search finds, a redevelopment's site on the old node | construction-sites | `ConstructionSites.cpp` (`NodesInOrder`, `StartSite`, `StartRedevelopmentSites`) |
 | The rules of a new building's floors (shift, home class, rent, label) | construction-rules | `ConstructionRules.cpp` |
 | The middle of the city, homes west and workplaces east (`ZoningOf`) | zoning | `Zoning.cpp` |

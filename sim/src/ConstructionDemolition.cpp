@@ -75,11 +75,10 @@ void World::ReviewDemolition(Building& building, Project& project, bool& cityCha
         if (standing != 0) {
             return false;
         }
-        // The last floor is down: the building is gone. No plot is inserted
-        // for it (task X, step X7c1). A redevelopment's erased building hands
-        // its entrance node back to the review, so the Build site of the new
-        // floors can stand on it the same pass (task S7c); any other
-        // demolition leaves the node to the land.
+        // The last floor is down: the building is gone. A redevelopment's
+        // erased building hands its entrance node back to the review, so the
+        // Build site of the new floors can stand on it the same pass (task
+        // S7c); any other demolition leaves the node to the land.
         const NodeId node = building.entrance;
         const auto site = std::ranges::lower_bound(state_.city.buildings, building.id,
                                                    std::less{}, &Building::id);
@@ -94,9 +93,7 @@ void World::ReviewDemolition(Building& building, Project& project, bool& cityCha
     // floors come down. Every night the building stands, its
     // venues close and its residents move; the notice counts down;
     // and the floors come down (S7a's branch) only once the notice
-    // has run and the building holds nobody. A project must not
-    // end while its building stands, so `daysLeft` counts down
-    // only on the nights floors actually come down.
+    // has run and the building holds nobody.
 
     // The building's rooms, by id.
     std::unordered_set<std::uint64_t> roomsOfBuilding;
