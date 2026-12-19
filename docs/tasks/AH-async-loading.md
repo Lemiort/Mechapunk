@@ -79,7 +79,7 @@ thread.
 **Tests:** none - window code; the build is the check.
 **Check:** build, ctest, `python scripts/context_budget.py`.
 
-### - [ ] AH2. The renderer consumes what the boot prepared (rendering)
+### - [x] AH2. The renderer consumes what the boot prepared (rendering)
 **Depends on:** AH1. **Save change:** no.
 **Open:** `app/GameRenderer.hpp`, `app/GameRenderer.cpp`.
 **Do:**

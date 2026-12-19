@@ -134,6 +134,13 @@ void EnqueueBootAssets(AsyncAssetLoader& loader, BootAssets& assets) {
                        });
     }
 
+    // The interiors atlas, read as stored like the renderer loads it: a
+    // missing one leaves the window panes plain glass, as today's catch does.
+    enqueueTexture(kInteriorsAtlas, ColorSpace::Linear, false,
+                   [&assets](DecodedImage image) {
+                       assets.interiors = std::move(image);
+                   });
+
     // The three primitives: required, imported on a worker like the NEE
     // demo's model tasks. LoadModelData throws what the mesh path
     // constructor has always thrown.

@@ -8,6 +8,7 @@
 #include <array>
 #include <numbers>
 #include <exception>
+#include <optional>
 #include <vector>
 #include <cstdint>
 #include <filesystem>
@@ -17,6 +18,7 @@
 #include <string>
 #include <utility>
 
+#include "BootAssets.hpp"
 #include "ColorSpace.hpp"
 #include "Shader.hpp"
 #include "SignAds.hpp"
@@ -53,45 +55,93 @@ std::shared_ptr<Texture2D> LoadTexture(const std::string& path,
     return texture;
 }
 
+// One texture from what the boot prepared: the decode ran on a loader
+// worker, the upload happens here on the render thread. Required - a store
+// that lacks it throws as today's LoadTexture does, and the boot ends on
+// it, as the throw has always ended it.
+std::shared_ptr<Texture2D> PreparedTexture(const std::optional<DecodedImage>& image,
+                                           const std::string& path) {
+    if (!image) {
+        throw std::runtime_error("Unable to load texture " + path);
+    }
+    return std::make_shared<Texture2D>(*image);
+}
+
+// A surface texture by path: the boot's decoded image when the boot
+// prepared it, else the synchronous load, exactly as today.
+std::shared_ptr<Texture2D> SurfaceTexture(const BootAssets* prepared,
+                                          const std::string& path) {
+    if (prepared == nullptr) {
+        return LoadTexture(path, ColorSpace::Srgb);
+    }
+    const auto found = prepared->surfaces.find(path);
+    if (found == prepared->surfaces.end()) {
+        throw std::runtime_error("Unable to load texture " + path);
+    }
+    return std::make_shared<Texture2D>(found->second);
+}
+
 // A surface of one color texture and a finish.
 std::shared_ptr<Material> MakeSurface(
     const std::shared_ptr<Shader>& shader, const std::string& colorTexture,
-    const std::shared_ptr<Texture2D>& flatNormal, Finish finish) {
+    const std::shared_ptr<Texture2D>& flatNormal, Finish finish,
+    const BootAssets* prepared) {
     auto material = std::make_shared<Material>(gsl_lite::not_null{shader});
-    material->SetBaseColorTexture(LoadTexture(colorTexture, ColorSpace::Srgb));
+    material->SetBaseColorTexture(SurfaceTexture(prepared, colorTexture));
     material->SetNormalTexture(flatNormal);
     const FinishValues values = ValuesOf(finish);
     material->SetMetallic(values.metallic);
     material->SetRoughness(values.roughness);
     return material;
 }
-// The scanned texture sets (assets/textures/pbr/<name>_diff, _nor_gl, _arm
-// .jpg, Poly Haven, CC0) and the meters each covers, by pattern. A set that
-// does not load leaves its pattern plain.
+
+// One primitive mesh: the boot's imported ModelData when the boot prepared
+// it, else the synchronous import, exactly as today. Required - the city
+// cannot be drawn without it: a store that lacks it throws as today's
+// LoadModelData does, and the boot ends on it.
+std::unique_ptr<Mesh> PrimitiveMesh(const std::shared_ptr<Material>& material,
+                                    const std::string& path,
+                                    const BootAssets* prepared) {
+    if (prepared == nullptr) {
+        return std::make_unique<Mesh>(gsl_lite::not_null{material}, path);
+    }
+    const auto found = prepared->models.find(path);
+    if (found == prepared->models.end()) {
+        throw std::runtime_error("Unable to load mesh model: " + path);
+    }
+    return std::make_unique<Mesh>(gsl_lite::not_null{material}, found->second);
+}
+
+// The scanned texture sets (assets/textures/pbr/<stem>_diff, _nor_gl, _arm
+// .jpg, Poly Haven, CC0): one row per stem of kPatternStems, in the order of
+// that array, with the meters each covers and how much of its hue shows -
+// the stems themselves live there, the one source of truth the boot enqueues
+// by. A set whose maps do not all decode leaves its pattern plain.
 // Hue: brick keeps its mortar, grass its straw and a floor its wood grain;
 // the rest show only lightness under the look's colour (fabric its weave).
 struct PatternFile {
     Pattern pattern;
-    const char* name;
     float meters;
     float hue;
 };
 constexpr std::array kPatternFiles{
-    PatternFile{Pattern::Concrete, "concrete", 2.71F, 0.3F},
-    PatternFile{Pattern::Brick, "brick", 2.0F, 1.0F},
-    PatternFile{Pattern::Roof, "roof", 2.1F, 0.3F},
-    PatternFile{Pattern::Asphalt, "asphalt", 3.0F, 0.0F},
-    PatternFile{Pattern::Paving, "paving", 2.0F, 0.3F},
-    PatternFile{Pattern::Grass, "grass", 2.0F, 1.0F},
-    PatternFile{Pattern::Floor, "floor", 1.7F, 1.0F},
-    PatternFile{Pattern::Fabric, "fabric", 0.28F, 0.0F},
+    PatternFile{Pattern::Concrete, 2.71F, 0.3F},
+    PatternFile{Pattern::Brick, 2.0F, 1.0F},
+    PatternFile{Pattern::Roof, 2.1F, 0.3F},
+    PatternFile{Pattern::Asphalt, 3.0F, 0.0F},
+    PatternFile{Pattern::Paving, 2.0F, 0.3F},
+    PatternFile{Pattern::Grass, 2.0F, 1.0F},
+    PatternFile{Pattern::Floor, 1.7F, 1.0F},
+    PatternFile{Pattern::Fabric, 0.28F, 0.0F},
 };
+static_assert(kPatternFiles.size() == kPatternStems.size(),
+              "the pattern table has one row per prepared stem, in its order");
 
 // The colours of roads and of the land round the city.
 constexpr glm::vec3 kRoad{0.17F, 0.17F, 0.19F};
 constexpr glm::vec3 kLand{0.13F, 0.13F, 0.14F};
 
-void LoadPatterns(MaterialPalette& palette) {
+void LoadPatterns(MaterialPalette& palette, const BootAssets* prepared) {
     std::array<std::optional<PatternTextures>, kPatterns> patterns{};
     std::shared_ptr<Shader> plain;
     std::shared_ptr<Shader> textured;
@@ -100,14 +150,38 @@ void LoadPatterns(MaterialPalette& palette) {
                             {"shaders/Plain.fsh", ShaderType::Fragment}});
         textured = LoadShader({{"shaders/Textured.vsh", ShaderType::Vertex},
                                {"shaders/Textured.fsh", ShaderType::Fragment}});
-        for (const PatternFile& file : kPatternFiles) {
-            const std::string stem = std::string("textures/pbr/") + file.name;
-            patterns.at(static_cast<std::size_t>(file.pattern)) =
-                PatternTextures{.base = LoadTexture(stem + "_diff.jpg", ColorSpace::Srgb),
-                                .normal = LoadTexture(stem + "_nor_gl.jpg", ColorSpace::Linear),
-                                .arm = LoadTexture(stem + "_arm.jpg", ColorSpace::Linear),
-                                .meters = file.meters,
-                                .hue = file.hue};
+        if (prepared == nullptr) {
+            // Today's single catch: any map's failure switches every pattern
+            // off, so the loop loads every file or the palette stays plain.
+            for (std::size_t i = 0; i < kPatternFiles.size(); ++i) {
+                const PatternFile& file = kPatternFiles[i];
+                const std::string stem = std::string("textures/pbr/") + kPatternStems[i];
+                patterns.at(static_cast<std::size_t>(file.pattern)) =
+                    PatternTextures{.base = LoadTexture(stem + "_diff.jpg", ColorSpace::Srgb),
+                                    .normal = LoadTexture(stem + "_nor_gl.jpg", ColorSpace::Linear),
+                                    .arm = LoadTexture(stem + "_arm.jpg", ColorSpace::Linear),
+                                    .meters = file.meters,
+                                    .hue = file.hue};
+            }
+        } else {
+            // The boot decoded the maps on its workers: a set wears them when
+            // all three decoded, and one missing map leaves just that pattern
+            // plain instead of switching every pattern off. The loss already
+            // drew its warning when the failure landed.
+            for (std::size_t i = 0; i < kPatternFiles.size(); ++i) {
+                const PatternFile& file = kPatternFiles[i];
+                const auto set = prepared->patterns.find(kPatternStems[i]);
+                if (set == prepared->patterns.end() || !set->second.base ||
+                    !set->second.normal || !set->second.arm) {
+                    continue;
+                }
+                patterns.at(static_cast<std::size_t>(file.pattern)) =
+                    PatternTextures{.base = std::make_shared<Texture2D>(*set->second.base),
+                                    .normal = std::make_shared<Texture2D>(*set->second.normal),
+                                    .arm = std::make_shared<Texture2D>(*set->second.arm),
+                                    .meters = file.meters,
+                                    .hue = file.hue};
+            }
         }
     } catch (const std::exception& error) {
         spdlog::warn("surface textures off: {}", error.what());
@@ -119,12 +193,22 @@ void LoadPatterns(MaterialPalette& palette) {
 // The posters of the signs (task AG): one texture per poster index in
 // SignAds.hpp, made into lit materials by the palette. A file that did not
 // load leaves no poster for its index, and its signs keep their glow.
-void LoadSignAds(MaterialPalette& palette) {
+void LoadSignAds(MaterialPalette& palette, const BootAssets* prepared) {
     std::vector<std::shared_ptr<Texture2D>> posters;
     posters.reserve(kSignAds);
     for (int i = 0; i < kSignAds; ++i) {
+        if (prepared != nullptr) {
+            // The boot decoded the poster on a worker; a store that lacks it
+            // degrades as the catch below does. The loss already drew its
+            // warning when the failure landed.
+            const auto poster = prepared->posters.find(i);
+            posters.push_back(poster == prepared->posters.end()
+                                  ? nullptr
+                                  : std::make_shared<Texture2D>(poster->second));
+            continue;
+        }
         try {
-            posters.push_back(LoadTexture(std::string("textures/ads/") + SignAdName(i), ColorSpace::Srgb));
+            posters.push_back(LoadTexture(std::string(kPosterDirectory) + SignAdName(i), ColorSpace::Srgb));
         } catch (const std::exception& error) {
             spdlog::warn("sign ad {} did not load: {}", SignAdName(i), error.what());
             posters.push_back(nullptr);
@@ -340,7 +424,7 @@ std::shared_ptr<const Material> MaterialPalette::GetPoster(int index) const {
                : nullptr;
 }
 
-GameRenderer::GameRenderer(int width, int height) {
+GameRenderer::GameRenderer(int width, int height, const BootAssets* prepared) {
     meshShader_ = LoadShader({{"shaders/vertexShader.vsh", ShaderType::Vertex},
                               {"shaders/fragmentShader.fsh",
                                ShaderType::Fragment}});
@@ -430,40 +514,58 @@ GameRenderer::GameRenderer(int width, int height) {
                                       .maxDistance = 80.0F,
                                       .stepScale = 4.0F});
 
-    const auto flatNormal = LoadTexture("textures/normal_up.jpg", ColorSpace::Linear);
+    // The flat normal every surface leans on: the boot's decoded image when
+    // the boot prepared it, else the synchronous load. Required: a store that
+    // lacks it throws as today's LoadTexture does, and the boot ends on it.
+    const std::shared_ptr<Texture2D> flatNormal =
+        prepared == nullptr
+            ? LoadTexture(kFlatNormal, ColorSpace::Linear)
+            : PreparedTexture(prepared->flatNormal, kFlatNormal);
+    // The seven surfaces in the order of kSurfaceTextures: the ground, the
+    // streets, the habitats, the workplaces, the towers, the robots - satin,
+    // worn by use - and the highlight.
     const auto surface = [&](const char* texture, Finish finish = Finish::Matte) {
-        return MakeSurface(meshShader_, texture, flatNormal, finish);
+        return MakeSurface(meshShader_, texture, flatNormal, finish, prepared);
     };
-    assets_.ground = surface("textures/mp_ground.png");
-    assets_.street = surface("textures/mp_street.png");
-    assets_.habitat = surface("textures/mp_habitat.png");
-    assets_.workplace = surface("textures/mp_workplace.png");
-    assets_.tower = surface("textures/mp_tower.png");
-    assets_.robot = surface("textures/mp_robot.png", Finish::Satin);
-    assets_.highlight = surface("textures/mp_highlight.png");
+    assets_.ground = surface(kSurfaceTextures[0]);
+    assets_.street = surface(kSurfaceTextures[1]);
+    assets_.habitat = surface(kSurfaceTextures[2]);
+    assets_.workplace = surface(kSurfaceTextures[3]);
+    assets_.tower = surface(kSurfaceTextures[4]);
+    assets_.robot = surface(kSurfaceTextures[5], Finish::Satin);
+    assets_.highlight = surface(kSurfaceTextures[6]);
     assets_.palette =
         std::make_unique<MaterialPalette>(meshShader_, WhiteTexture(), flatNormal);
-    LoadPatterns(*assets_.palette);
-    LoadSignAds(*assets_.palette);
+    LoadPatterns(*assets_.palette, prepared);
+    LoadSignAds(*assets_.palette, prepared);
     assets_.road = assets_.palette->Get(kRoad, Finish::Matte, Pattern::Asphalt);
     assets_.land = assets_.palette->Get(kLand, Finish::Matte, Pattern::Concrete);
-    try {
-        assets_.windows = std::make_unique<InteriorWindowLook>(
-            meshShader_,
-            LoadShader({{"shaders/InteriorWindow.vsh", ShaderType::Vertex},
-                        {"shaders/InteriorWindow.fsh", ShaderType::Fragment}}),
-            // Read as stored: the window shader works in screen colours
-            // and converts what it writes to linear light.
-            LoadTexture("textures/interiors.png", ColorSpace::Linear), flatNormal);
-    } catch (const std::exception& error) {
-        spdlog::warn("interior windows off: {}", error.what());
+    // The window panes with a room behind them; null when the shader or the
+    // room atlas did not load, and panes are drawn as plain glass. The atlas
+    // is the boot's decoded image when the boot prepared it, else the
+    // synchronous load, read as stored: the window shader works in screen
+    // colours and converts what it writes to linear light. A prepared store
+    // that lacks the atlas skips the look without a second warning - the
+    // loss drew its warning when the failure landed.
+    if (prepared == nullptr || prepared->interiors) {
+        try {
+            assets_.windows = std::make_unique<InteriorWindowLook>(
+                meshShader_,
+                LoadShader({{"shaders/InteriorWindow.vsh", ShaderType::Vertex},
+                            {"shaders/InteriorWindow.fsh", ShaderType::Fragment}}),
+                prepared == nullptr
+                    ? LoadTexture(kInteriorsAtlas, ColorSpace::Linear)
+                    : PreparedTexture(prepared->interiors, kInteriorsAtlas),
+                flatNormal);
+        } catch (const std::exception& error) {
+            spdlog::warn("interior windows off: {}", error.what());
+        }
     }
-    assets_.cube = std::make_unique<Mesh>(gsl_lite::not_null{assets_.ground},
-                                          "models/cube.obj");
-    assets_.plane = std::make_unique<Mesh>(gsl_lite::not_null{assets_.ground},
-                                           "models/normal_plane.obj");
-    assets_.sphere = std::make_unique<Mesh>(
-        gsl_lite::not_null{assets_.robot}, "models/normal_geosphere.obj");
+    // The three primitives in the order of kPrimitiveModels: the cube and
+    // the plane wear the ground, the sphere the robot's satin.
+    assets_.cube = PrimitiveMesh(assets_.ground, kPrimitiveModels[0], prepared);
+    assets_.plane = PrimitiveMesh(assets_.ground, kPrimitiveModels[1], prepared);
+    assets_.sphere = PrimitiveMesh(assets_.robot, kPrimitiveModels[2], prepared);
 }
 
 GameRenderer::~GameRenderer() = default;

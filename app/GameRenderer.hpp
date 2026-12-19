@@ -33,6 +33,13 @@
 
 namespace mechapunk {
 
+// What the boot prepared on NEE's loader workers (BootAssets.hpp): the
+// renderer uploads its textures from these decoded images and builds its
+// primitives from their ModelData. Forward-declared here - this header is
+// included widely and the constructor only needs the pointer; the .cpp that
+// consumes the store includes BootAssets.hpp.
+struct BootAssets;
+
 // The game's colours are written as they show on screen (sRGB); NEE lights in
 // linear light. A colour in linear light; one brighter than 1, a light's
 // strength, keeps its strongest channel and only its hue is converted.
@@ -150,7 +157,12 @@ struct RenderAssets {
 // and destroyed while the OpenGL context is current.
 class GameRenderer {
 public:
-    GameRenderer(int width, int height);
+    // `prepared` is what the boot decoded and imported on NEE's loader
+    // workers (task AH): with it the textures upload from the decoded
+    // images and the primitives build from their ModelData; nullptr - the
+    // lab, and the game until AH3 wires the loader - loads every file
+    // synchronously, exactly as today.
+    GameRenderer(int width, int height, const BootAssets* prepared = nullptr);
     ~GameRenderer();
     GameRenderer(const GameRenderer&) = delete;
     GameRenderer& operator=(const GameRenderer&) = delete;

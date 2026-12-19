@@ -55,6 +55,10 @@ inline constexpr std::array<const char*, 8> kPatternStems{
 // signs' glow.
 inline constexpr const char* kPosterDirectory = "textures/ads/";
 
+// The interiors atlas the window panes read their rooms from. Optional: a
+// missing atlas leaves the panes plain glass, as today's catch does.
+inline constexpr const char* kInteriorsAtlas = "textures/interiors.png";
+
 // The three primitive models the renderer's first meshes are built from.
 // Required - the city cannot be drawn without them.
 inline constexpr std::array<const char*, 3> kPrimitiveModels{
@@ -99,6 +103,8 @@ struct BootAssets {
     // The sixteen posters, by poster index: optional, each the file
     // kPosterDirectory joined with SignAdName(index).
     std::map<int, DecodedImage> posters;
+    // The interiors atlas (kInteriorsAtlas): optional.
+    std::optional<DecodedImage> interiors;
     // The three primitive models, by path (kPrimitiveModels): required.
     std::map<std::string, ModelData> models;
     // What failed, in the order the failures landed: every entry names the
