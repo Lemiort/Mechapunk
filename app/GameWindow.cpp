@@ -18,12 +18,29 @@
 #include "UiTheme.hpp"
 
 namespace mechapunk {
+namespace {
+
+// Builds the renderer and runs its GL steps in order, right after
+// construction (task AH5): the city and the rain are made from the
+// renderer in the Game's init list, so the steps must be done before
+// those members are built. A step that throws is a required failure and
+// propagates, as the constructor's work did.
+[[nodiscard]] GameRenderer MakeReadyRenderer(int width, int height,
+                                             const BootAssets* prepared) {
+    GameRenderer renderer(width, height, prepared);
+    for (const auto& step : renderer.GlSteps()) {
+        step.run();
+    }
+    return renderer;
+}
+
+}  // namespace
 
 Game::Game(GLFWwindow& window, const Options& options, BootResult boot)
     : window_(window),
       savePath_(options.savePath),
       assets_(std::move(boot.assets)),
-      renderer_(kWindowWidth, kWindowHeight, &assets_),
+      renderer_(MakeReadyRenderer(kWindowWidth, kWindowHeight, &assets_)),
       host_(std::move(boot.world)),
       city_(host_.City(), host_.Seed(), renderer_.Assets()),
       camera_(city_.Center(), city_.Extent() * 1.1F),

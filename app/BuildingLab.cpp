@@ -58,6 +58,13 @@ class Lab {
 public:
     explicit Lab(GLFWwindow& window)
         : window_(window), renderer_(kWindowWidth, kWindowHeight), camera_(vec3{0.0F, 0.6F, 0.0F}, 5.0F) {
+        // The renderer's GL work as ordered steps (task AH5), run right
+        // after construction while the context is current: a step that
+        // throws is a required failure and propagates, as the
+        // constructor's work did.
+        for (const auto& step : renderer_.GlSteps()) {
+            step.run();
+        }
         // Sun, sky fill, and a light from the camera's side for the cutaway.
         // NEE enables shadows on every directional light it builds; only the
         // sun should cast one, or the two fills would drop a second shadow

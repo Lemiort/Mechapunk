@@ -130,7 +130,7 @@ thread.
 **Tests:** none - window code; `FigureTests` covers the `ModelSet` change.
 **Check:** build, ctest; the user looks at the city in the game.
 
-### - [ ] AH5. The renderer's GL work as labelled steps (rendering)
+### - [x] AH5. The renderer's GL work as labelled steps (rendering)
 **Depends on:** AH2. **Save change:** no.
 **Open:** `app/GameRenderer.hpp`, `app/GameRenderer.cpp`.
 **Do:**

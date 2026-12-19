@@ -231,148 +231,164 @@ std::shared_ptr<Texture2D> WhiteTexture() {
 }
 }  // namespace
 
-GameRenderer::GameRenderer(int width, int height, const BootAssets* prepared) {
-    meshShader_ = LoadShader({{"shaders/vertexShader.vsh", ShaderType::Vertex},
-                              {"shaders/fragmentShader.fsh",
-                               ShaderType::Fragment}});
-    geometryShader_ =
-        LoadShader({{"shaders/DSGeometryPass.vsh", ShaderType::Vertex},
-                    {"shaders/DSGeometryPass.fsh", ShaderType::Fragment}});
-    stencilShader_ =
-        LoadShader({{"shaders/DSStencilPass.vsh", ShaderType::Vertex}});
-    pointLightShader_ =
-        LoadShader({{"shaders/DSPointLight.vsh", ShaderType::Vertex},
-                    {"shaders/DSPointLight.fsh", ShaderType::Fragment}});
-    spotLightShader_ =
-        LoadShader({{"shaders/DSSpotLight.vsh", ShaderType::Vertex},
-                    {"shaders/DSSpotLight.fsh", ShaderType::Fragment}});
-    directionalLightShader_ =
-        LoadShader({{"shaders/DSDirectionalLight.vsh", ShaderType::Vertex},
-                    {"shaders/DSDirectionalLight.fsh", ShaderType::Fragment}});
+GameRenderer::GameRenderer(int width, int height, const BootAssets* prepared)
+    : width_(width), height_(height), prepared_(prepared) {}
 
-    toneMapShader_ =
-        LoadShader({{"shaders/tonemap.vsh", ShaderType::Vertex},
-                    {"shaders/tonemap.fsh", ShaderType::Fragment}});
+std::vector<GameRenderer::GlStep> GameRenderer::GlSteps() {
+    return {
+        {.label = "Compiling shaders and building pipelines",
+         .run =
+             [this] {
+                 meshShader_ = LoadShader({{"shaders/vertexShader.vsh", ShaderType::Vertex},
+                                           {"shaders/fragmentShader.fsh",
+                                            ShaderType::Fragment}});
+                 geometryShader_ =
+                     LoadShader({{"shaders/DSGeometryPass.vsh", ShaderType::Vertex},
+                                 {"shaders/DSGeometryPass.fsh", ShaderType::Fragment}});
+                 stencilShader_ =
+                     LoadShader({{"shaders/DSStencilPass.vsh", ShaderType::Vertex}});
+                 pointLightShader_ =
+                     LoadShader({{"shaders/DSPointLight.vsh", ShaderType::Vertex},
+                                 {"shaders/DSPointLight.fsh", ShaderType::Fragment}});
+                 spotLightShader_ =
+                     LoadShader({{"shaders/DSSpotLight.vsh", ShaderType::Vertex},
+                                 {"shaders/DSSpotLight.fsh", ShaderType::Fragment}});
+                 directionalLightShader_ =
+                     LoadShader({{"shaders/DSDirectionalLight.vsh", ShaderType::Vertex},
+                                 {"shaders/DSDirectionalLight.fsh", ShaderType::Fragment}});
 
-    bloomDownsampleShader_ =
-        LoadShader({{"shaders/fullscreen.vsh", ShaderType::Vertex},
-                    {"shaders/bloom_downsample.fsh", ShaderType::Fragment}});
-    bloomUpsampleShader_ =
-        LoadShader({{"shaders/fullscreen.vsh", ShaderType::Vertex},
-                    {"shaders/bloom_upsample.fsh", ShaderType::Fragment}});
-    skyShader_ = LoadShader({{"shaders/sky.vsh", ShaderType::Vertex},
-                             {"shaders/sky.fsh", ShaderType::Fragment}});
-    // The screen-space reflections' march and its additive fold.
-    ssrMarchShader_ =
-        LoadShader({{"shaders/fullscreen.vsh", ShaderType::Vertex},
-                    {"shaders/DSScreenSpaceReflections.fsh", ShaderType::Fragment}});
-    ssrFoldShader_ =
-        LoadShader({{"shaders/fullscreen.vsh", ShaderType::Vertex},
-                    {"shaders/DSAddToLight.fsh", ShaderType::Fragment}});
+                 toneMapShader_ =
+                     LoadShader({{"shaders/tonemap.vsh", ShaderType::Vertex},
+                                 {"shaders/tonemap.fsh", ShaderType::Fragment}});
 
-    particleUpdateShader_ =
-        LoadShader({{"shaders/particle_update.vsh", ShaderType::Vertex}});
-    particleShader_ =
-        LoadShader({{"shaders/rain.vsh", ShaderType::Vertex},
-                    {"shaders/rain.gsh", ShaderType::Geometry},
-                    {"shaders/rain.fsh", ShaderType::Fragment}});
+                 bloomDownsampleShader_ =
+                     LoadShader({{"shaders/fullscreen.vsh", ShaderType::Vertex},
+                                 {"shaders/bloom_downsample.fsh", ShaderType::Fragment}});
+                 bloomUpsampleShader_ =
+                     LoadShader({{"shaders/fullscreen.vsh", ShaderType::Vertex},
+                                 {"shaders/bloom_upsample.fsh", ShaderType::Fragment}});
+                 skyShader_ = LoadShader({{"shaders/sky.vsh", ShaderType::Vertex},
+                                          {"shaders/sky.fsh", ShaderType::Fragment}});
+                 // The screen-space reflections' march and its additive fold.
+                 ssrMarchShader_ =
+                     LoadShader({{"shaders/fullscreen.vsh", ShaderType::Vertex},
+                                 {"shaders/DSScreenSpaceReflections.fsh", ShaderType::Fragment}});
+                 ssrFoldShader_ =
+                     LoadShader({{"shaders/fullscreen.vsh", ShaderType::Vertex},
+                                 {"shaders/DSAddToLight.fsh", ShaderType::Fragment}});
 
-    gBuffer_ = std::make_shared<GBuffer>(width, height);
-    postProcess_ = std::make_shared<PostProcess>(PostProcessResources{
-        .toneMapShader = gsl_lite::not_null{toneMapShader_},
-        .bloomDownsampleShader = gsl_lite::not_null{bloomDownsampleShader_},
-        .bloomUpsampleShader = gsl_lite::not_null{bloomUpsampleShader_},
-        .skyShader = gsl_lite::not_null{skyShader_}});
-    forwardPipeline_ =
-        std::make_unique<ForwardPipeline>(gsl_lite::not_null{meshShader_});
-    const auto passMaterial = [](const std::shared_ptr<Shader>& shader) {
-        return gsl_lite::not_null{std::make_shared<Material>(
-            gsl_lite::not_null{shader})};
+                 particleUpdateShader_ =
+                     LoadShader({{"shaders/particle_update.vsh", ShaderType::Vertex}});
+                 particleShader_ =
+                     LoadShader({{"shaders/rain.vsh", ShaderType::Vertex},
+                                 {"shaders/rain.gsh", ShaderType::Geometry},
+                                 {"shaders/rain.fsh", ShaderType::Fragment}});
+
+                 gBuffer_ = std::make_shared<GBuffer>(width_, height_);
+                 postProcess_ = std::make_shared<PostProcess>(PostProcessResources{
+                     .toneMapShader = gsl_lite::not_null{toneMapShader_},
+                     .bloomDownsampleShader = gsl_lite::not_null{bloomDownsampleShader_},
+                     .bloomUpsampleShader = gsl_lite::not_null{bloomUpsampleShader_},
+                     .skyShader = gsl_lite::not_null{skyShader_}});
+                 forwardPipeline_ =
+                     std::make_unique<ForwardPipeline>(gsl_lite::not_null{meshShader_});
+                 const auto passMaterial = [](const std::shared_ptr<Shader>& shader) {
+                     return gsl_lite::not_null{std::make_shared<Material>(
+                         gsl_lite::not_null{shader})};
+                 };
+                 deferredPipeline_ =
+                     std::make_unique<DeferredPipeline>(DeferredPipelineResources{
+                         .gBuffer = gsl_lite::not_null{gBuffer_},
+                         .geometryShader = gsl_lite::not_null{geometryShader_},
+                         .stencilShader = gsl_lite::not_null{stencilShader_},
+                         .pointLightShader = gsl_lite::not_null{pointLightShader_},
+                         .spotLightShader = gsl_lite::not_null{spotLightShader_},
+                         .directionalLightShader =
+                             gsl_lite::not_null{directionalLightShader_},
+                         .postProcess = gsl_lite::not_null{postProcess_},
+                         .stencilMaterial = passMaterial(stencilShader_),
+                         .pointLightMaterial = passMaterial(pointLightShader_),
+                         .spotLightMaterial = passMaterial(spotLightShader_),
+                         .directionalLightMaterial =
+                             passMaterial(directionalLightShader_),
+                         .ssrMarchShader = ssrMarchShader_,
+                         .ssrFoldShader = ssrFoldShader_});
+                 // Filmic: bright neon and lamps roll off instead of clipping flat.
+                 postProcess_->SetToneMapping(
+                     {.op = ToneMapOperator::Aces, .exposure = kExposure});
+                 // Neon and bulbs shine above 1 and spill a soft halo.
+                 postProcess_->SetBloom({.strength = kBloomStrength});
+                 // Screen-space reflections: the glass towers, the metal and, while it
+                 // rains, the streets mirror what stands around them; the march reaches
+                 // the street-to-tower span, and the roughness gate (the engine's
+                 // defaults: full at 0.45, none at 0.75) keeps matte surfaces out.
+                 deferredPipeline_->SetScreenSpaceReflections(
+                     ScreenSpaceReflectionSettings{.enabled = true,
+                                                   .maxSteps = 128,
+                                                   .maxDistance = 80.0F,
+                                                   .stepScale = 4.0F});
+             }},
+        {.label = "Uploading textures and materials",
+         .run =
+             [this] {
+                 // The flat normal every surface leans on: the boot's decoded image when
+                 // the boot prepared it, else the synchronous load. Required: a store that
+                 // lacks it throws as today's LoadTexture does, and the boot ends on it.
+                 const std::shared_ptr<Texture2D> flatNormal =
+                     prepared_ == nullptr
+                         ? LoadTexture(kFlatNormal, ColorSpace::Linear)
+                         : PreparedTexture(prepared_->flatNormal, kFlatNormal);
+                 // The seven surfaces in the order of kSurfaceTextures: the ground, the
+                 // streets, the habitats, the workplaces, the towers, the robots - satin,
+                 // worn by use - and the highlight.
+                 const auto surface = [&](const char* texture, Finish finish = Finish::Matte) {
+                     return MakeSurface(meshShader_, texture, flatNormal, finish, prepared_);
+                 };
+                 assets_.ground = surface(kSurfaceTextures[0]);
+                 assets_.street = surface(kSurfaceTextures[1]);
+                 assets_.habitat = surface(kSurfaceTextures[2]);
+                 assets_.workplace = surface(kSurfaceTextures[3]);
+                 assets_.tower = surface(kSurfaceTextures[4]);
+                 assets_.robot = surface(kSurfaceTextures[5], Finish::Satin);
+                 assets_.highlight = surface(kSurfaceTextures[6]);
+                 assets_.palette =
+                     std::make_unique<MaterialPalette>(meshShader_, WhiteTexture(), flatNormal);
+                 LoadPatterns(*assets_.palette, prepared_);
+                 LoadSignAds(*assets_.palette, prepared_);
+                 assets_.road = assets_.palette->Get(kRoad, Finish::Matte, Pattern::Asphalt);
+                 assets_.land = assets_.palette->Get(kLand, Finish::Matte, Pattern::Concrete);
+                 // The window panes with a room behind them; null when the shader or the
+                 // room atlas did not load, and panes are drawn as plain glass. The atlas
+                 // is the boot's decoded image when the boot prepared it, else the
+                 // synchronous load, read as stored: the window shader works in screen
+                 // colours and converts what it writes to linear light. A prepared store
+                 // that lacks the atlas skips the look without a second warning - the
+                 // loss drew its warning when the failure landed.
+                 if (prepared_ == nullptr || prepared_->interiors) {
+                     try {
+                         assets_.windows = std::make_unique<InteriorWindowLook>(
+                             meshShader_,
+                             LoadShader({{"shaders/InteriorWindow.vsh", ShaderType::Vertex},
+                                         {"shaders/InteriorWindow.fsh", ShaderType::Fragment}}),
+                             prepared_ == nullptr
+                                 ? LoadTexture(kInteriorsAtlas, ColorSpace::Linear)
+                                 : PreparedTexture(prepared_->interiors, kInteriorsAtlas),
+                             flatNormal);
+                     } catch (const std::exception& error) {
+                         spdlog::warn("interior windows off: {}", error.what());
+                     }
+                 }
+             }},
+        {.label = "Building primitive meshes",
+         .run =
+             [this] {
+                 // The three primitives in the order of kPrimitiveModels: the cube and
+                 // the plane wear the ground, the sphere the robot's satin.
+                 assets_.cube = PrimitiveMesh(assets_.ground, kPrimitiveModels[0], prepared_);
+                 assets_.plane = PrimitiveMesh(assets_.ground, kPrimitiveModels[1], prepared_);
+                 assets_.sphere = PrimitiveMesh(assets_.robot, kPrimitiveModels[2], prepared_);
+             }},
     };
-    deferredPipeline_ =
-        std::make_unique<DeferredPipeline>(DeferredPipelineResources{
-            .gBuffer = gsl_lite::not_null{gBuffer_},
-            .geometryShader = gsl_lite::not_null{geometryShader_},
-            .stencilShader = gsl_lite::not_null{stencilShader_},
-            .pointLightShader = gsl_lite::not_null{pointLightShader_},
-            .spotLightShader = gsl_lite::not_null{spotLightShader_},
-            .directionalLightShader =
-                gsl_lite::not_null{directionalLightShader_},
-            .postProcess = gsl_lite::not_null{postProcess_},
-            .stencilMaterial = passMaterial(stencilShader_),
-            .pointLightMaterial = passMaterial(pointLightShader_),
-            .spotLightMaterial = passMaterial(spotLightShader_),
-            .directionalLightMaterial =
-                passMaterial(directionalLightShader_),
-            .ssrMarchShader = ssrMarchShader_,
-            .ssrFoldShader = ssrFoldShader_});
-    // Filmic: bright neon and lamps roll off instead of clipping flat.
-    postProcess_->SetToneMapping(
-        {.op = ToneMapOperator::Aces, .exposure = kExposure});
-    // Neon and bulbs shine above 1 and spill a soft halo.
-    postProcess_->SetBloom({.strength = kBloomStrength});
-    // Screen-space reflections: the glass towers, the metal and, while it
-    // rains, the streets mirror what stands around them; the march reaches
-    // the street-to-tower span, and the roughness gate (the engine's
-    // defaults: full at 0.45, none at 0.75) keeps matte surfaces out.
-    deferredPipeline_->SetScreenSpaceReflections(
-        ScreenSpaceReflectionSettings{.enabled = true,
-                                      .maxSteps = 128,
-                                      .maxDistance = 80.0F,
-                                      .stepScale = 4.0F});
-
-    // The flat normal every surface leans on: the boot's decoded image when
-    // the boot prepared it, else the synchronous load. Required: a store that
-    // lacks it throws as today's LoadTexture does, and the boot ends on it.
-    const std::shared_ptr<Texture2D> flatNormal =
-        prepared == nullptr
-            ? LoadTexture(kFlatNormal, ColorSpace::Linear)
-            : PreparedTexture(prepared->flatNormal, kFlatNormal);
-    // The seven surfaces in the order of kSurfaceTextures: the ground, the
-    // streets, the habitats, the workplaces, the towers, the robots - satin,
-    // worn by use - and the highlight.
-    const auto surface = [&](const char* texture, Finish finish = Finish::Matte) {
-        return MakeSurface(meshShader_, texture, flatNormal, finish, prepared);
-    };
-    assets_.ground = surface(kSurfaceTextures[0]);
-    assets_.street = surface(kSurfaceTextures[1]);
-    assets_.habitat = surface(kSurfaceTextures[2]);
-    assets_.workplace = surface(kSurfaceTextures[3]);
-    assets_.tower = surface(kSurfaceTextures[4]);
-    assets_.robot = surface(kSurfaceTextures[5], Finish::Satin);
-    assets_.highlight = surface(kSurfaceTextures[6]);
-    assets_.palette =
-        std::make_unique<MaterialPalette>(meshShader_, WhiteTexture(), flatNormal);
-    LoadPatterns(*assets_.palette, prepared);
-    LoadSignAds(*assets_.palette, prepared);
-    assets_.road = assets_.palette->Get(kRoad, Finish::Matte, Pattern::Asphalt);
-    assets_.land = assets_.palette->Get(kLand, Finish::Matte, Pattern::Concrete);
-    // The window panes with a room behind them; null when the shader or the
-    // room atlas did not load, and panes are drawn as plain glass. The atlas
-    // is the boot's decoded image when the boot prepared it, else the
-    // synchronous load, read as stored: the window shader works in screen
-    // colours and converts what it writes to linear light. A prepared store
-    // that lacks the atlas skips the look without a second warning - the
-    // loss drew its warning when the failure landed.
-    if (prepared == nullptr || prepared->interiors) {
-        try {
-            assets_.windows = std::make_unique<InteriorWindowLook>(
-                meshShader_,
-                LoadShader({{"shaders/InteriorWindow.vsh", ShaderType::Vertex},
-                            {"shaders/InteriorWindow.fsh", ShaderType::Fragment}}),
-                prepared == nullptr
-                    ? LoadTexture(kInteriorsAtlas, ColorSpace::Linear)
-                    : PreparedTexture(prepared->interiors, kInteriorsAtlas),
-                flatNormal);
-        } catch (const std::exception& error) {
-            spdlog::warn("interior windows off: {}", error.what());
-        }
-    }
-    // The three primitives in the order of kPrimitiveModels: the cube and
-    // the plane wear the ground, the sphere the robot's satin.
-    assets_.cube = PrimitiveMesh(assets_.ground, kPrimitiveModels[0], prepared);
-    assets_.plane = PrimitiveMesh(assets_.ground, kPrimitiveModels[1], prepared);
-    assets_.sphere = PrimitiveMesh(assets_.robot, kPrimitiveModels[2], prepared);
 }
 
 GameRenderer::~GameRenderer() = default;

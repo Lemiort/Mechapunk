@@ -2,6 +2,7 @@
 
 #include <array>
 #include <cstdint>
+#include <functional>
 #include <map>
 #include <memory>
 #include <optional>
@@ -157,17 +158,42 @@ struct RenderAssets {
 // and destroyed while the OpenGL context is current.
 class GameRenderer {
 public:
-    // `prepared` is what the boot decoded and imported on NEE's loader
-    // workers (task AH): with it the textures upload from the decoded
-    // images and the primitives build from their ModelData; nullptr - the
-    // lab, and the game until AH3 wires the loader - loads every file
-    // synchronously, exactly as today.
+    // One labelled step of the renderer's GL work, the NEE demo's
+    // BootGlStep: `label` feeds the boot screen's status line, `run` does
+    // the work on the render thread. A step that throws is a required
+    // failure like the demo's: the exception propagates to whoever runs
+    // the steps.
+    struct GlStep {
+        const char* label;
+        std::function<void()> run;
+    };
+
+    // Constructs empty - the constructor does no GL work, it only takes
+    // what the steps read: the window's `width` and `height` for the
+    // G-buffer, and `prepared`, what the boot decoded and imported on
+    // NEE's loader workers (task AH): with it the steps upload their
+    // textures from the decoded images and build their primitives from
+    // their ModelData; nullptr - the lab, and the game until AH3 wires
+    // the loader - the steps load every file synchronously, exactly as
+    // today. `prepared` must outlive the steps' run. The caller runs
+    // GlSteps() in order, right after construction, while the context is
+    // current.
     GameRenderer(int width, int height, const BootAssets* prepared = nullptr);
     ~GameRenderer();
     GameRenderer(const GameRenderer&) = delete;
     GameRenderer& operator=(const GameRenderer&) = delete;
-    GameRenderer(GameRenderer&&) = delete;
+    // Movable so the boot can hand a finished renderer to the Game (AH6):
+    // the move carries the GL handles across, and the moved-from stays
+    // safe to destroy. Assignment stays deleted - only construction moves.
+    GameRenderer(GameRenderer&&) = default;
     GameRenderer& operator=(GameRenderer&&) = delete;
+
+    // The renderer's GL work as ordered steps: the shaders and the
+    // pipelines, the texture uploads and the materials, the primitive
+    // meshes. Run them all in order, right after construction; a step
+    // that throws is a required failure and the exception propagates,
+    // ending the boot as today's constructor throw does.
+    [[nodiscard]] std::vector<GlStep> GlSteps();
 
     [[nodiscard]] RenderAssets& Assets() noexcept { return assets_; }
 
@@ -220,6 +246,13 @@ private:
     std::unique_ptr<ForwardPipeline> forwardPipeline_;
     std::unique_ptr<DeferredPipeline> deferredPipeline_;
     RenderAssets assets_;
+    // What the construction was told, for the GL steps to read: the
+    // window's size for the G-buffer, and the boot's prepared store
+    // (nullptr for the synchronous path). The constructor itself does no
+    // GL work.
+    int width_{0};
+    int height_{0};
+    const BootAssets* prepared_{nullptr};
 };
 
 }  // namespace mechapunk
