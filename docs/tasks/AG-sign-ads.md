@@ -7,7 +7,9 @@ city's signs: every `PieceKind::Sign` piece in the building kit - the
 rooftop billboards, the panels on the beacon beams, the blade signs, the
 storefront and factory bands - wears a poster instead of a plain glow. The
 street-level stands of the first plan (design A) were dropped; the stands'
-mesh and textures are gone with it.
+mesh and textures are gone with it. Afterwards the user did not like that
+every building carried a billboard on its roof: billboards now stand on some
+roofs only, ~10% of them by default (AG4).
 
 ### - [x] AG1. Which poster a sign wears (sign-ads)
 **Depends on:** nothing. **Save change:** no - a `KitPiece` is built for the
@@ -53,6 +55,18 @@ view and the lab from the building's saved params, never saved itself.
 2. Each brand in the four shapes of its signs: blade 512x1024, panel
    640x800, board 1000x400, band 2048x256, the words stacked on a tall
    poster and set beside the picture on a wide one.
+
+### - [x] AG4. Billboards on some roofs only (building-features)
+**Depends on:** AG1. **Save change:** no.
+**Open:** `sim/include/mechapunk/sim/architect/KitPlan.hpp`
+(`KitParams::billboardChance`), `app/BuildingFeatures.cpp`
+(`Builder::CityMarks`), `app/BuildingLab.cpp`, `tests/BuildingKitTests.cpp`.
+**Do:**
+1. `KitParams` gains `billboardChance` (0 to 1, 0.1 by default): the share
+   of roofs that carry a billboard. `CityMarks` rolls the building's seed
+   against it, so most roofs stay clear - the dishes and the antennas stay
+   on every roof - and the lab gets a slider for the chance.
+2. A test: no chance leaves the roof clear, all of it puts one billboard up.
 
 **Check:** build, `ctest -LE functional`, the budget, the quick sim run, and
 the game: every sign kind wears a poster in its own shape; the hospital's

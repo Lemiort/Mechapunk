@@ -166,6 +166,7 @@ struct KitParams {
     float clutter{0.7F};          // AC units and pipes bolted onto the walls (0 to 1).
     bool bladeSigns{true};        // Vertical signs standing out over the street.
     bool billboards{true};        // Billboards and dishes on the roofs.
+    float billboardChance{0.1F};  // Chance a roof carries a billboard (0 to 1).
     bool ornaments{true};         // Ornaments modelled in Forma.
     bool windowFrames{true};      // Homes' windows framed, with sills (Forma).
     bool bevels{true};            // Megatowers' steps and overhangs sloped, not square.

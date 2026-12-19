@@ -300,6 +300,7 @@ private:
             Changed(ImGui::SliderFloat("clutter (AC units, pipes)", &p_.clutter, 0.0F, 1.0F));
             Changed(ImGui::Checkbox("blade signs over the street", &p_.bladeSigns));
             Changed(ImGui::Checkbox("billboards and dishes", &p_.billboards));
+            Changed(ImGui::SliderFloat("billboard chance", &p_.billboardChance, 0.0F, 1.0F));
             Changed(ImGui::Checkbox("ornaments (Forma)", &p_.ornaments));
             Changed(ImGui::Checkbox("framed windows with sills (Forma)", &p_.windowFrames));
             Changed(ImGui::Checkbox("bevelled towers (Forma)", &p_.bevels));

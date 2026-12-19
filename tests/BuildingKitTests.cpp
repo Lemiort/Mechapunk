@@ -308,3 +308,19 @@ TEST(BuildingKit, ADormHasNoBladeSigns) {
               }),
               0);
 }
+
+TEST(BuildingKit, BillboardsOnlyOnSomeRoofs) {
+    KitParams params = mechapunk::DefaultsOf(LabStyle::Gallery);
+    const float street = static_cast<float>(mechapunk::Clamped(params).lotDepth) * 0.5F;
+    const auto billboards = [&](float chance) {
+        params.billboardChance = chance;
+        const auto pieces = mechapunk::GenerateBuilding(params);
+        return std::ranges::count_if(pieces, [&](const auto& piece) {
+            return piece.kind == PieceKind::Sign && piece.minimum.z <= street && piece.minimum.y > 3.0F * params.floorHeight;
+        });
+    };
+    // The seed's roll keeps most roofs clear: no chance, no billboard; all
+    // of it, one on the roof (the gallery's low block has no other high sign).
+    EXPECT_EQ(billboards(0.0F), 0);
+    EXPECT_EQ(billboards(1.0F), 1);
+}

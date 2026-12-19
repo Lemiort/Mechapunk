@@ -155,7 +155,8 @@ void Builder::CityMarks(const Mass* highest) {
         }
     }
     // Billboards go on homes and offices, not on the civic buildings that
-    // have signs of their own.
+    // have signs of their own, and only on some roofs: the building's seed
+    // rolls it, and most of the city's roofs stay clear.
     const bool civic = p_.style == LabStyle::Theater || p_.style == LabStyle::Cinema ||
                        p_.style == LabStyle::Hospital || p_.style == LabStyle::PoliceStation ||
                        p_.style == LabStyle::MiniMarket || p_.style == LabStyle::Mall;
@@ -163,17 +164,19 @@ void Builder::CityMarks(const Mass* highest) {
         const float top = RoofOf(*highest);
         const auto x0 = static_cast<float>(highest->x0);
         const auto x1 = static_cast<float>(highest->x1);
-        const auto z1 = static_cast<float>(highest->z1);
-        const float width = std::min(12.0F, (x1 - x0) * 0.4F);
-        if (width > 4.0F) {
-            const float cx = x0 + 1.5F + (width * 0.5F);
-            const float z = z1 - 2.0F;
-            for (const float dx : {-width * 0.4F, width * 0.4F}) {
-                Add({cx + dx - 0.12F, top, z - 0.12F}, {cx + dx + 0.12F, top + 3.0F, z + 0.12F}, PieceKind::Frame);
+        if (Hash(p_.seed, 511U) % 1000U < static_cast<std::uint32_t>(p_.billboardChance * 1000.0F)) {
+            const auto z1 = static_cast<float>(highest->z1);
+            const float width = std::min(12.0F, (x1 - x0) * 0.4F);
+            if (width > 4.0F) {
+                const float cx = x0 + 1.5F + (width * 0.5F);
+                const float z = z1 - 2.0F;
+                for (const float dx : {-width * 0.4F, width * 0.4F}) {
+                    Add({cx + dx - 0.12F, top, z - 0.12F}, {cx + dx + 0.12F, top + 3.0F, z + 0.12F}, PieceKind::Frame);
+                }
+                Add({cx - (width * 0.5F), top + 3.0F, z - 0.1F}, {cx + (width * 0.5F), top + 3.0F + (width * 0.4F), z + 0.1F},
+                    PieceKind::Sign);
+                Add({cx - (width * 0.5F), top + 2.8F, z - 0.6F}, {cx + (width * 0.5F), top + 2.95F, z + 0.6F}, PieceKind::Frame);
             }
-            Add({cx - (width * 0.5F), top + 3.0F, z - 0.1F}, {cx + (width * 0.5F), top + 3.0F + (width * 0.4F), z + 0.1F},
-                PieceKind::Sign);
-            Add({cx - (width * 0.5F), top + 2.8F, z - 0.6F}, {cx + (width * 0.5F), top + 2.95F, z + 0.6F}, PieceKind::Frame);
         }
         // Dishes and an antenna array at the back of the roof.
         const auto zb = static_cast<float>(highest->z0) + 1.5F;
