@@ -12,6 +12,7 @@
 #include <glm/ext/vector_float3.hpp>
 
 #include "BootAssets.hpp"
+#include "GameRenderer.hpp"
 
 #include "mechapunk/sim/World.hpp"
 
@@ -69,23 +70,28 @@ using StatusSink = std::function<void(std::string_view)>;
 [[nodiscard]] sim::World LoadOrCreateWorld(const Options& options,
                                            const StatusSink& status = {});
 
-// What the boot prepared (task AH): the world the worker loaded and the
-// assets the loader's workers decoded and imported beside it. The Game
-// keeps the assets - declared before the renderer, whose constructor needs
-// their address - and hands the world to the simulation host.
+// What the boot prepared (task AH): the world the worker loaded, the
+// assets the loader's workers decoded and imported beside it, and the
+// renderer whose GL steps ran under the screen. The Game moves the
+// renderer in and keeps the assets - declared before the city view, which
+// takes their address and builds its meshes from them - and hands the
+// world to the simulation host.
 struct BootResult {
     sim::World world;
     BootAssets assets;
+    GameRenderer renderer;
 };
 
 // Loads the world under the loading screen (task AB, on a worker thread in
 // task AC): the world loads on a worker while the boot's assets load on
-// NEE's loader workers beside it (task AH), and the main thread keeps the
-// black window alive - the status of the step and a spinner turning under
-// it. The screen is destroyed when this returns, before the game makes its
-// own overlay; the window keeps the screen's last frame until the game's
-// first frame. A required asset's failure ends the boot: it leaves this
-// function as an exception, for main to log and exit on.
+// NEE's loader workers beside it (task AH), the renderer's GL steps run
+// one per frame under the screen once the loads are done (task AH6), and
+// the main thread keeps the black window alive - the status of the step
+// and a spinner turning under it. The screen is destroyed when this
+// returns, before the game makes its own overlay; the window keeps the
+// screen's last frame until the game's first frame. A required asset's
+// failure ends the boot: it leaves this function as an exception, for
+// main to log and exit on.
 [[nodiscard]] BootResult LoadWorldOnScreen(GLFWwindow& window,
                                            const Options& options);
 

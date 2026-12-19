@@ -16,11 +16,13 @@
 #include <thread>
 #include <utility>
 
+#include <GLFW/glfw3.h>
 #include <glm/geometric.hpp>
 #include <spdlog/spdlog.h>
 
 #include "BootAssets.hpp"
 #include "CityView.hpp"
+#include "GameRenderer.hpp"
 #include "LoadingScreen.hpp"
 
 #include "mechapunk/sim/GameTime.hpp"
@@ -216,27 +218,67 @@ BootResult LoadWorldOnScreen(GLFWwindow& window, const Options& options) {
         progress.finished = true;
     });
 
+    // The renderer is made empty under the boot window's size, with the
+    // store's address: the window's GL context exists under it the whole
+    // boot, and the loading screen's Show stays the only drawer while it
+    // runs. Its GL steps - the shaders and pipelines, the texture uploads
+    // and the primitive meshes - run one per frame below, once the world
+    // and the loader are done: the steps read the store's decoded images
+    // and models, so they wait for the loader to deliver them, and their
+    // labels follow the world worker's step and the loader's done over
+    // total on the screen, as the design's order says. The steps are the
+    // renderer's last readers of the store - the city's models are not
+    // theirs, they stay for the CityView in the Game - so once they are
+    // spent the renderer may move on, its pointer to the store never read
+    // again.
+    int width = 0;
+    int height = 0;
+    glfwGetFramebufferSize(&window, &width, &height);
+    GameRenderer renderer(width, height, &assets);
+    const std::vector<GameRenderer::GlStep> glSteps = renderer.GlSteps();
+    std::size_t nextGlStep = 0;
+
     // Every Show blocks on the swap with vsync on, so the loop turns the
     // spinner at the display's rate while the world loads and the loader
     // delivers: it shows the world worker's step while it runs, then the
-    // loader's done over total, and is done when both are.
+    // loader's done over total, then each GL step's label as the steps
+    // run one per frame, and is done when the world is done, the loader
+    // is done and the steps are spent.
     while (true) {
         loader.Poll();
         const AsyncAssetLoader::Status assetStatus = loader.GetStatus();
+        const bool assetsDone = assetStatus.done == assetStatus.total;
         std::string status;
         bool worldFinished;
+        bool worldFailed;
         {
             const std::scoped_lock lock(progress.mutex);
             status = progress.status;
             worldFinished = progress.finished;
+            worldFailed = progress.failure != nullptr;
         }
-        if (worldFinished) {
+        if (!worldFinished) {
+            loading.Show(status);
+        } else if (!assetsDone) {
             loading.Show(std::format("Loading assets ... {}/{}",
                                      assetStatus.done, assetStatus.total));
+        } else if (worldFailed || assets.FirstRequiredFailure() != nullptr) {
+            // A failure landed - the world's or a required file's: once
+            // one has, the remaining steps are moot, and some cannot even
+            // run without what failed (the demo's bootError_ check says
+            // as much), so the loop ends here and the throw below ends
+            // the boot on the failure, as AH3's path does.
+            break;
+        } else if (nextGlStep < glSteps.size()) {
+            // One GL step per frame after the poll, as the NEE demo does:
+            // the step runs before this frame is drawn, and its label is
+            // what the screen shows for it. A step that throws ends the
+            // boot as a required failure: the exception leaves this
+            // function, for main to log and exit on.
+            glSteps[nextGlStep].run();
+            loading.Show(glSteps[nextGlStep].label);
+            ++nextGlStep;
         } else {
-            loading.Show(status);
-        }
-        if (worldFinished && assetStatus.done == assetStatus.total) {
             break;
         }
     }
@@ -255,11 +297,13 @@ BootResult LoadWorldOnScreen(GLFWwindow& window, const Options& options) {
         throw std::runtime_error(failure->path + ": " + failure->reason);
     }
 
-    // The renderer and the city view are made inside the Game; the window
-    // keeps this last frame until the first game frame.
+    // The city view is made inside the Game, from the finished renderer
+    // and the store's models; the window keeps this last frame until the
+    // first game frame.
     loading.Show("Preparing the game ...");
     return BootResult{.world = std::move(*progress.world),
-                      .assets = std::move(assets)};
+                      .assets = std::move(assets),
+                      .renderer = std::move(renderer)};
 }
 
 }  // namespace mechapunk

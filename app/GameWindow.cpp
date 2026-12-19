@@ -18,31 +18,20 @@
 #include "UiTheme.hpp"
 
 namespace mechapunk {
-namespace {
 
-// Builds the renderer and runs its GL steps in order, right after
-// construction (task AH5): the city and the rain are made from the
-// renderer in the Game's init list, so the steps must be done before
-// those members are built. A step that throws is a required failure and
-// propagates, as the constructor's work did.
-[[nodiscard]] GameRenderer MakeReadyRenderer(int width, int height,
-                                             const BootAssets* prepared) {
-    GameRenderer renderer(width, height, prepared);
-    for (const auto& step : renderer.GlSteps()) {
-        step.run();
-    }
-    return renderer;
-}
-
-}  // namespace
-
+// The boot finished the renderer under the loading screen (task AH6) and
+// decoded the assets beside the world worker (task AH3): the constructor
+// moves both in and makes the city, the camera and the rain from them,
+// behind the screen's last "Preparing the game ..." frame. The city view
+// takes the store's address for its kit, part and train meshes; the
+// massing stays on this thread, as the design's out-of-scope says.
 Game::Game(GLFWwindow& window, const Options& options, BootResult boot)
     : window_(window),
       savePath_(options.savePath),
       assets_(std::move(boot.assets)),
-      renderer_(MakeReadyRenderer(kWindowWidth, kWindowHeight, &assets_)),
+      renderer_(std::move(boot.renderer)),
       host_(std::move(boot.world)),
-      city_(host_.City(), host_.Seed(), renderer_.Assets()),
+      city_(host_.City(), host_.Seed(), renderer_.Assets(), &assets_),
       camera_(city_.Center(), city_.Extent() * 1.1F),
       rain_(renderer_.MakeRain(CityView::kUnitsPerMeter)),
       lastFrameAt_(glfwGetTime()),

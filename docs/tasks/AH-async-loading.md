@@ -1,6 +1,10 @@
 # AH. The boot loads through NEE's AsyncAssetLoader
 
-Status: in progress 2026-12-19.
+Status: done 2026-12-19; user to check the boot in the game: the screen now
+turns through the world load and the asset loads, then the renderer's GL
+steps one per frame under it with their labels, then "Preparing the game ..."
+until the first frame, and the city appears when they are done. Build and
+ctest (490) pass. Save version unchanged: 83.
 
 NEE's async loading is merged and in the pinned submodule: the
 `AsyncAssetLoader` (Enqueue, Poll, GetStatus, Cancel - workers do pure CPU
@@ -145,7 +149,7 @@ thread.
 **Tests:** none - window code.
 **Check:** build, ctest.
 
-### - [ ] AH6. The screen stays up through the GL steps (startup, ui)
+### - [x] AH6. The screen stays up through the GL steps (startup, ui)
 **Depends on:** AH3, AH4, AH5. **Save change:** no.
 **Open:** `app/Startup.hpp`, `app/Startup.cpp`, `app/Game.hpp`,
 `app/GameWindow.cpp`.

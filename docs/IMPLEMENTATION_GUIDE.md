@@ -350,8 +350,8 @@ never looked at in the game: the "user to check in game" notes in section 8.
 Each file lists its steps and which are done. **Still open:** U (the
 sanitized test build, U1; U2 is done), the rest of Y (the venue businesses
 are built, save 83), V (venues in construction, to be re-planned now that X
-and Y's venue part are done), W (the asset viewer), Z's last step (Z7), and
-AH (the async boot, planned). P (items) is paused. **Done since 2026-12-07:**
+and Y's venue part are done), W (the asset viewer), Z's last step (Z7).
+P (items) is paused. **Done since 2026-12-07:**
 S (the kit in the game, S0
 to S8), T, X, AA, AB and AC. E, F, G, H, J, M and Q were dropped as outdated
 (2026-12-07). Read a task's status line first: some were written before
@@ -397,7 +397,7 @@ later tasks changed the code they name, and say so.
 | AE. Noir weather: the city rains often - dry spells 4-24 hours, rain 1-10, every spell real rain (done 2026-12-19; user to check in the game) | `docs/tasks/AE-noir-weather.md` | basics | no |
 | AF. Glass roofs over the metro stops: a semi-transparent panel over each canopy keeps the riders dry and visible from above (done 2026-12-19; user to check in the game) | `docs/tasks/AF-metro-glass-roofs.md` | station-roofs (new) | no |
 | AG. Sign ads: every `PieceKind::Sign` piece - billboards, beam panels, blade signs, storefront and factory bands - wears a poster of the Ozon671 universe (Brepsi, Колхоз, Тихий Дэн) in one of four shapes; the hospital's lit cross stays neon; AG4 keeps billboards off most roofs, ~10% of them carrying one (done 2026-12-19; user to check in the game) | `docs/tasks/AG-sign-ads.md` | sign-ads (new), building-kit, building-features, view-massing, view-interiors, building-lab, rendering | no |
-| AH. The boot loads through NEE's AsyncAssetLoader: the textures decode and the models import on the loader's workers beside the world worker, the renderer and the city view consume what they prepared, and the renderer's GL steps run under the loading screen (planned 2026-12-19) | `docs/tasks/AH-async-loading.md` | boot-assets (new), rendering, startup, ui, view-massing, view-interiors, metro-infra, view-trains | no |
+| AH. The boot loads through NEE's AsyncAssetLoader: the textures decode and the models import on the loader's workers beside the world worker, the renderer and the city view consume what they prepared, and the renderer's GL steps run under the loading screen (done 2026-12-19; user to check the boot in the game) | `docs/tasks/AH-async-loading.md` | boot-assets (new), rendering, startup, ui, view-massing, view-interiors, metro-infra, view-trains | no |
 | P. Items (paused): P0-P2c done (items saved and stocked, nothing uses them); to be planned again later as items' production and distribution | `docs/tasks/P-items.md` | items | - |
 
 ## 9. Detail pages (the pattern from task A)
