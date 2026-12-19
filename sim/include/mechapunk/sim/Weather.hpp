@@ -10,8 +10,9 @@ namespace mechapunk::sim {
 // Heaviest rain: a downpour.
 inline constexpr std::uint32_t kMaxRain = 100;
 
-// Rain over the city. It comes in spells: dry spells of 8 to 48 hours, then
-// rain for 1 to 8 hours, light rain more often than heavy. Each spell is
+// Rain over the city. It comes in spells: dry spells of 4 to 24 hours, then
+// rain for 1 to 10 hours, light rain more often than heavy, and every spell
+// brings real rain - the city is noir and should look wet. Each spell is
 // picked from the world's seed and the spell's number, so weather never
 // draws from the random stream robots use, and the same seed always brings
 // the same weather.

@@ -7,11 +7,14 @@
 namespace mechapunk::sim {
 
 namespace {
-constexpr Tick kMinDryMinutes = 8 * kMinutesPerHour;
-constexpr Tick kMaxDryMinutes = 48 * kMinutesPerHour;
+// Noir: the city rains often. Dry spells of 4 to 24 hours, rain spells of
+// 1 to 10, and every spell brings real rain (kMinRain clears the drizzle
+// band, where the wet look does not read).
+constexpr Tick kMinDryMinutes = 4 * kMinutesPerHour;
+constexpr Tick kMaxDryMinutes = 24 * kMinutesPerHour;
 constexpr Tick kMinRainMinutes = 1 * kMinutesPerHour;
-constexpr Tick kMaxRainMinutes = 8 * kMinutesPerHour;
-constexpr std::uint32_t kMinRain = 10;
+constexpr Tick kMaxRainMinutes = 10 * kMinutesPerHour;
+constexpr std::uint32_t kMinRain = 25;
 
 // SplitMix64: a well-mixed 64-bit value for every input.
 std::uint64_t Mix(std::uint64_t value) noexcept {

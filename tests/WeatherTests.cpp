@@ -32,21 +32,21 @@ TEST(Weather, StartsDryAndAlternatesDrySpellsAndRain) {
         EXPECT_EQ(spell.spells, index);
         EXPECT_EQ(spell.rain == 0, index % 2 == 0) << "spell " << index;
         if (spell.rain == 0) {
-            EXPECT_GE(length, 8U * sim::kMinutesPerHour);
-            EXPECT_LE(length, 48U * sim::kMinutesPerHour);
+            EXPECT_GE(length, 4U * sim::kMinutesPerHour);
+            EXPECT_LE(length, 24U * sim::kMinutesPerHour);
         } else {
-            EXPECT_GE(spell.rain, 10U);
+            EXPECT_GE(spell.rain, 25U);
             EXPECT_LE(spell.rain, sim::kMaxRain);
             EXPECT_GE(length, 1U * sim::kMinutesPerHour);
-            EXPECT_LE(length, 8U * sim::kMinutesPerHour);
+            EXPECT_LE(length, 10U * sim::kMinutesPerHour);
             raining += length;
         }
     }
-    // Rain about a seventh of the time: 4.5 hours of rain after 28 dry.
+    // Rain about a quarter of the time: 5.5 hours of rain after 14 dry.
     const double share =
         static_cast<double>(raining) / static_cast<double>(spells.back().changesAt);
-    EXPECT_GT(share, 0.08);
-    EXPECT_LT(share, 0.25);
+    EXPECT_GT(share, 0.15);
+    EXPECT_LT(share, 0.35);
 }
 
 TEST(Weather, LightRainIsCommonerThanHeavy) {
