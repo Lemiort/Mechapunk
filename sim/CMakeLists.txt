@@ -10,6 +10,7 @@ add_library(mechapunk_sim STATIC
     src/ConstructionDemolition.cpp
     src/ConstructionFloors.cpp
     src/ConstructionRedevelopment.cpp
+    src/ConstructionSites.cpp
     src/Corporations.cpp
     src/ConstructionRules.cpp
     src/Economy.cpp

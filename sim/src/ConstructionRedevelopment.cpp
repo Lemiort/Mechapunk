@@ -1,146 +1,29 @@
 // The owner's rule for redevelopment (task S7c): each night, after the new
 // sites, the oldest habitat whose owner sees a payback in rebuilding it goes
 // down for a newer, higher one - at most one a night, the first that
-// redevelops ending the rule - and when a redevelopment's demolition ends
-// its nights, the Build site of the new floors starts on the entrance node
-// the erased building stood on, the same pass (task X, step X7c1). The
-// estimate's floor draw is made for every candidate whether or not it
-// redevelops, as `ReviewJobs`' driver draw is made all the same (Careers.cpp),
-// so the saved random stream moves the same way on every machine (rule 1).
+// redevelops ending the rule. The estimate's floor draw is made for every
+// candidate whether or not it redevelops, as `ReviewJobs`' driver draw is
+// made all the same (Careers.cpp), so the saved random stream moves the same
+// way on every machine (rule 1). The Build sites of the redevelopments stand
+// in ConstructionSites.cpp.
 
 #include <algorithm>
 #include <array>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
-#include <format>
-#include <utility>
 #include <vector>
 
 #include "CityInternal.hpp"
 #include "ConstructionRules.hpp"
 #include "mechapunk/sim/Construction.hpp"
 #include "mechapunk/sim/Economy.hpp"
-#include "mechapunk/sim/Land.hpp"
 #include "mechapunk/sim/World.hpp"
 #include "mechapunk/sim/architect/BuildingPlan.hpp"
 #include "mechapunk/sim/architect/PlanRooms.hpp"
 
 namespace mechapunk::sim {
 using namespace construction;
-
-void World::StartRedevelopmentSites(
-    const std::vector<Redevelopment>& redeveloped) {
-    if (redeveloped.empty()) {
-        return;
-    }
-    const std::uint32_t residents = static_cast<std::uint32_t>(state_.robots.size());
-    // The land of the city, every standing building's set frontage taken,
-    // built once for this pass (task X, step X5a). The erased buildings are
-    // already gone, so their lots are not taken here: the new building's lot
-    // is checked against the land without them.
-    LandMap land(state_.city);
-    for (const Building& standing : state_.city.buildings) {
-        if (standing.frontage.IsSet()) {
-            land.Take(LotRect(state_.city, standing.frontage,
-                              standing.lotWidth, standing.lotDepth));
-        }
-    }
-    for (const Redevelopment& redevelopment : redeveloped) {
-        const EntityId owner = redevelopment.owner;
-        // The entrance node the erased building stood on (task X, step
-        // X7c1): the new site stands where the old one stood, on no plot -
-        // the demolition inserted none, and none is consumed here.
-        const NodeId node = redevelopment.node;
-        // The floors the corner draws now: the decision's draw was the
-        // estimate; the site's own floors are drawn as generation gives for
-        // the corner's centrality then.
-        const double centrality =
-            CentralityOf(state_.city, node) *
-            city_build::Urbanity(residents);
-        const std::uint32_t drawn = state_.random.UniformInt(
-            city_build::Lerp(static_cast<std::uint32_t>(state_.settings.city.minFloors),
-                             static_cast<std::uint32_t>(state_.settings.city.minCentralFloors), centrality),
-            city_build::Lerp(static_cast<std::uint32_t>(state_.settings.city.maxFloors),
-                             static_cast<std::uint32_t>(state_.settings.city.maxCentralFloors), centrality));
-        const EntityId id = state_.ids.Allocate();
-        const BuildingStyle style = StyleOf(BuildingKind::Habitat, id, drawn + 1);
-        // The lot the style's rules and the corner's actual centrality give,
-        // as generation gives its buildings (task S4a).
-        const Lot siteLot = LotFor(Building{.id = id, .kind = BuildingKind::Habitat, .style = style}, centrality);
-        const std::uint32_t width = siteLot.width;
-        const std::uint32_t depth = siteLot.depth;
-        // The frontage the new building stands on (task X, step X5a): it keeps
-        // the erased building's frontage when its lot fits the land without
-        // the old lot, and `FindFrontage` searches near the old entrance
-        // otherwise, reach 1. When no frontage fits, no site starts.
-        std::optional<Frontage> frontage;
-        if (redevelopment.oldFrontage.IsSet() &&
-            land.Fits(LotRect(state_.city, redevelopment.oldFrontage, width,
-                              depth))) {
-            frontage = redevelopment.oldFrontage;
-        } else {
-            frontage = FindFrontage(state_.city, land, node, width, depth,
-                                    1);
-        }
-        if (!frontage.has_value()) {
-            // No frontage fits the lot near the old entrance; the new site is
-            // not started.
-            continue;
-        }
-        // The building stands where `EntranceOf` puts it - the edge end
-        // nearer the lot (task X, step X7c2), as `startSite` and generation
-        // do - on the frontage found here. No plot is consumed (task X, step
-        // X7c1).
-        Building building{
-            .id = id,
-            .name = std::format("Hab Block {}", id.value),
-            .kind = BuildingKind::Habitat,
-            .entrance = EntranceOf(state_.city, *frontage, width),
-            .floors = 1,
-            // The style of the building it will be: the ground floor plus the
-            // `drawn` nights it takes, as `startSite` and generation read it.
-            .style = style,
-            .shift = {},
-            .rooms = {},
-        };
-        building.lotWidth = width;
-        building.lotDepth = depth;
-        building.frontage = *frontage;
-        // The office of the site, owned by the project's owner like its
-        // floors, asking no rent.
-        building.rooms.push_back({
-            .id = state_.ids.Allocate(),
-            .name = "Site Office",
-            .kind = RoomKind::SiteOffice,
-            .floor = 0,
-            .capacity = static_cast<std::uint32_t>(state_.settings.construction.siteBuilders),
-            .owner = owner,
-        });
-        // The new id is the highest there is, so both lists stay sorted.
-        state_.city.buildings.push_back(std::move(building));
-        // The new building stands on the land: its lot is taken here, so a
-        // second redevelopment ending its nights in this same pass searches
-        // the land the first leaves (task X, step X5a).
-        land.Take(LotRect(state_.city, *frontage, width, depth));
-        state_.projects.push_back({
-            .building = id,
-            .owner = owner,
-            .daysLeft = drawn,
-            // The ground floor is finished the night the site starts.
-            .floorsDone = 1,
-            // Nothing paid yet: the review advances the sites going up
-            // before it starts this one.
-            .costSoFar = 0,
-            .reason = ProjectReason::Redevelopment,
-            .kind = ProjectKind::Build,
-        });
-        // The chronicle line: the old block came down and a new one rises
-        // where it stood; the entry's account is the owner, it names no robot.
-        Emit({.tick = state_.tick, .kind = EventKind::Redevelopment, .account = owner});
-        ++state_.today.projectsStarted;
-    }
-}
 
 void World::ReviewRedevelopment(bool homesShortNow) {
     if (!homesShortNow) {

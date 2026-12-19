@@ -1,7 +1,7 @@
 # Task AI: workplace redevelopment on the wage payback
 
-Status: planned 2026-12-19, not started. Save version at the start: 83 (and
-unchanged at the end - no saved state moves).
+Status: AI1 done 2026-12-19; AI2-AI5 not started. Save version at the start:
+83 (and unchanged at the end - no saved state moves).
 
 ## What and why
 
@@ -107,7 +107,7 @@ plot (X7c1), as the habitat's does.
 
 ## Steps
 
-### - [ ] AI1. Sites start in their own file (construction-sites, new)
+### - [x] AI1. Sites start in their own file (construction-sites, new)
 **Depends on:** nothing. **Save change:** no.
 **Open:** `sim/src/Construction.cpp` (the two lambdas and the
 `ReviewConstruction` body: `rg -n "nodesInOrder|startSite|startOnLand" sim/src/Construction.cpp`),

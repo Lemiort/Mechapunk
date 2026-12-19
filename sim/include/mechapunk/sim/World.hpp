@@ -590,6 +590,18 @@ private:
     // At midnight, after the units: a site going up pays its supplies and
     // raises a floor (Construction.cpp).
     void ReviewConstruction();
+    // The nodes in the order construction tries them (ConstructionSites.cpp).
+    [[nodiscard]] std::vector<std::size_t> NodesInOrder(BuildingKind kind) const;
+    // Starts a habitat or workplace site on the node the search finds
+    // (ConstructionSites.cpp).
+    bool StartSite(BuildingKind kind, EntityId owner, std::uint32_t floors,
+                   std::string_view prefix, ProjectReason reason);
+    // The Build sites of redevelopments whose demolition ended its nights: each
+    // stands on the erased building's entrance node, not on a plot (task X,
+    // step X7c1), on free land like any new site, keeping the erased
+    // building's frontage when its lot fits the land without the old lot
+    // (task X, step X5a; ConstructionSites.cpp).
+    void StartRedevelopmentSites(const std::vector<Redevelopment>& redeveloped);
     // One floor of a site going up: the floor above those standing, read off
     // the architect's plan at the height the site will reach - a habitat's
     // homes and a workplace's workspaces alike (ConstructionFloors.cpp,
@@ -604,12 +616,6 @@ private:
     // erased building stood on (task S7c).
     void ReviewDemolition(Building& building, Project& project, bool& cityChanged,
                           NodeId* redevelopNode = nullptr);
-    // The Build sites of redevelopments whose demolition ended its nights: each
-    // stands on the erased building's entrance node, not on a plot (task X,
-    // step X7c1), on free land like any new site, keeping the erased
-    // building's frontage when its lot fits the land without the old lot
-    // (task X, step X5a).
-    void StartRedevelopmentSites(const std::vector<Redevelopment>& redeveloped);
     // The owner's rule (task S7c), after the new-site decisions: each night,
     // one habitat at most, the oldest first, goes down for a newer one while
     // homes are short (ConstructionRedevelopment.cpp).

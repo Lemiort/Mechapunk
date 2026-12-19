@@ -2,15 +2,13 @@
 // demolitions what they cost, raises floors, ends projects whose nights are
 // up (the office becomes an empty unit) and starts a habitat or workplace
 // when homes or jobs have run short for a week. Demolition is in
-// ConstructionDemolition.cpp, a rising floor in ConstructionFloors.cpp.
+// ConstructionDemolition.cpp, a rising floor in ConstructionFloors.cpp, the
+// sites' start in ConstructionSites.cpp.
 
 #include <algorithm>
 #include <array>
 #include <cstddef>
 #include <cstdint>
-#include <format>
-#include <functional>
-#include <string>
 #include <string_view>
 #include <utility>
 #include <vector>
@@ -19,10 +17,7 @@
 #include "mechapunk/sim/City.hpp"
 #include "mechapunk/sim/Construction.hpp"
 #include "mechapunk/sim/Economy.hpp"
-#include "mechapunk/sim/Land.hpp"
 #include "mechapunk/sim/World.hpp"
-#include "mechapunk/sim/architect/BuildingPlan.hpp"
-#include "mechapunk/sim/architect/PlanRooms.hpp"
 
 namespace mechapunk::sim {
 using namespace construction;
@@ -39,171 +34,6 @@ void World::ReviewConstruction() {
                                                     &Building::id);
         return found != state_.city.buildings.end() && found->id == id ? &*found
                                                                        : nullptr;
-    };
-
-    // The nodes in the order construction tries them: the ones in the kind's
-    // zone nearest the middle first, then every node, each pass nearest
-    // first (task X, step X7a). Every node stands as a candidate (task X,
-    // step X7c2): a node's free plot is the land its frontages leave, so a
-    // node whose frontage does not fit the free land is skipped and the next
-    // one tried. A node id is its position in `City::nodes` (Ids.hpp).
-    const auto nodesInOrder = [this](BuildingKind kind) {
-        std::vector<std::size_t> order;
-        if (state_.city.nodes.empty()) {
-            return order;
-        }
-        // Zoning: homes on the west side, workplaces on the east, while nodes
-        // there are left; each side fills from the middle out.
-        const Zoning zoning = ZoningOf(state_.city);
-        const bool zoned = state_.settings.construction.zoning != 0;
-        for (const bool keepOut : {zoned, false}) {
-            std::vector<std::pair<std::int64_t, std::size_t>> pass;
-            for (std::size_t index = 0; index != state_.city.nodes.size(); ++index) {
-                const CityNode& node = state_.city.nodes[index];
-                if (keepOut && !zoning.Allows(kind, node)) {
-                    continue;
-                }
-                pass.emplace_back(zoning.DistanceSquared(node), index);
-            }
-            if (pass.empty()) {
-                continue;
-            }
-            // Nearest first, ties broken by the node's index, so the order is
-            // the same on every machine (rule 1).
-            std::ranges::sort(pass);
-            for (const auto& [distance, index] : pass) {
-                order.push_back(index);
-            }
-            break;
-        }
-        return order;
-    };
-
-    // Starts a site: the building stands from the first night on the node
-    // the project consumes, its ground floor is the site office, and
-    // `daysLeft` nights raise the floors above it. `reason` names the
-    // shortage that started it, which the site's page shows and the save
-    // carries. The site stands on free land (task X, step X7a): each node in
-    // turn is searched for a frontage the lot fits at it (reach 0), and the
-    // first node whose frontage is found is the one consumed.
-    const auto startSite = [this, &nodesInOrder](BuildingKind kind, EntityId owner,
-                                                 std::uint32_t floors,
-                                                 std::string_view prefix,
-                                                 ProjectReason reason) {
-        const std::vector<std::size_t> order = nodesInOrder(kind);
-        if (order.empty()) {
-            return false;
-        }
-        // The id and lot are read once, before the land is searched (`LotFor`
-        // hashes the id); a site that finds no node wastes the id.
-        const EntityId id = state_.ids.Allocate();
-        // A habitat rises at least as high as the land it is searched for
-        // holds (`LeastHabitatFloors`, read at the first node tried), so the
-        // owner's rule finds nothing to rebuild the day it stands.
-        if (kind == BuildingKind::Habitat) {
-            const NodeId first{static_cast<std::uint32_t>(order.front())};
-            floors = std::max(floors, LeastHabitatFloors(state_, first) - 1);
-        }
-        const BuildingStyle style = StyleOf(kind, id, floors + 1);
-        // The lot the style's rules and a half-central corner give, as
-        // generation gives its buildings (task S4a). The lot is read once and
-        // does not move while the site rises.
-        const Lot siteLot =
-            LotFor(Building{.id = id, .name = std::string(prefix), .kind = kind, .style = style}, 0.5);
-        const std::uint32_t width = siteLot.width;
-        const std::uint32_t depth = siteLot.depth;
-        // The land of the city, every building's set frontage taken, built
-        // once for this site (task X, step X5a), as `ValidateWorldState` and
-        // generation rebuild it.
-        LandMap land(state_.city);
-        for (const Building& standing : state_.city.buildings) {
-            if (standing.frontage.IsSet()) {
-                land.Take(LotRect(state_.city, standing.frontage,
-                                  standing.lotWidth, standing.lotDepth));
-            }
-        }
-        for (const std::size_t nodeIndex : order) {
-            // A node id is the node's position in `City::nodes` (Ids.hpp).
-            const NodeId nodeId{static_cast<std::uint32_t>(nodeIndex)};
-            // With zoning, a lot stands only on a street whose both ends are
-            // in its kind's zone: its entrance is whichever end is nearer
-            // (`EntranceOf`), so a street running across the zone line would
-            // put the entrance on the wrong side. A node outside the zone is
-            // only searched when the zone has no node left, and takes any
-            // street.
-            const Zoning zoning = ZoningOf(state_.city);
-            const bool keepInZone = state_.settings.construction.zoning != 0 &&
-                                    zoning.Allows(kind, state_.city.nodes[nodeIndex]);
-            const std::function<bool(const CityEdge&)> inZone =
-                [this, &zoning, kind](const CityEdge& edge) {
-                    return zoning.Allows(kind, state_.city.nodes[edge.from.value]) &&
-                           zoning.Allows(kind, state_.city.nodes[edge.to.value]);
-                };
-            const std::optional<Frontage> frontage =
-                FindFrontage(state_.city, land, nodeId, width, depth, 0,
-                             keepInZone ? inZone : nullptr);
-            if (!frontage.has_value()) {
-                // No frontage fits the lot here; try the next node.
-                continue;
-            }
-            // The building stands where `EntranceOf` puts it - the edge end
-            // nearer the lot (task X, step X7c2), as the generated buildings
-            // do - on the frontage found here.
-            Building building{
-                .id = id,
-                .name = std::format("{} {}", prefix, id.value),
-                .kind = kind,
-                .entrance = EntranceOf(state_.city, *frontage, width),
-                .floors = 1,
-                // The style of the building it will be: the site is drawn as a
-                // scaffold until it ends, and the final height is the ground
-                // floor plus the `floors` nights it takes. A pure function of
-                // the id, the kind and that height, so no draw from the random
-                // stream. A rising dormitory site keeps `StyleOf`'s style until
-                // S6 replaces the plates with the architect's units (task S5a).
-                .style = style,
-                .shift = kind == BuildingKind::Workplace ? kSiteShift : Shift{},
-                .rooms = {},
-            };
-            building.lotWidth = width;
-            building.lotDepth = depth;
-            building.frontage = *frontage;
-            // The office of the site: the builders' room, owned by the site's
-            // owner like its floors, asking no rent because nobody is charged
-            // for an office. It is the only room on the ground floor, and
-            // `ReviewUnits` (Units.cpp) leaves a room of its kind alone.
-            building.rooms.push_back({
-                .id = state_.ids.Allocate(),
-                .name = "Site Office",
-                .kind = RoomKind::SiteOffice,
-                .floor = 0,
-                .capacity = static_cast<std::uint32_t>(state_.settings.construction.siteBuilders),
-                .owner = owner,
-            });
-            // The new id is the highest there is, so the buildings list stays
-            // sorted. The site takes its land from the frontage alone (task X,
-            // step X7c2).
-            state_.city.buildings.push_back(std::move(building));
-            state_.projects.push_back({
-                .building = id,
-                .owner = owner,
-                .daysLeft = floors,
-                // The ground floor is finished the night the site starts.
-                .floorsDone = 1,
-                // Nothing paid yet: the review advances the sites going up
-                // before it starts this one, so its first night's supplies
-                // come at the next midnight.
-                .costSoFar = 0,
-                .reason = reason,
-            });
-            // The day the review ran into counts the site it started, beside
-            // the supplies that day's sites pay: `RecordStatistics` snapshots
-            // these books into that day's `DailyStats` at the next midnight.
-            ++state_.today.projectsStarted;
-            return true;
-        }
-        // No land at any node for this lot.
-        return false;
     };
 
     // The shortages that decide what to raise (ConstructionRules.cpp).
@@ -358,9 +188,9 @@ void World::ReviewConstruction() {
     // A site that finds no land lays a street ring and tries again on it.
     const auto startOnLand = [&](BuildingKind kind, EntityId owner, std::uint32_t floors,
                                  std::string_view prefix, ProjectReason reason) {
-        if (!startSite(kind, owner, floors, prefix, reason) && state_.settings.city.freePlotsMin != 0 &&
+        if (!StartSite(kind, owner, floors, prefix, reason) && state_.settings.city.freePlotsMin != 0 &&
             LayStreetRing()) {
-            startSite(kind, owner, floors, prefix, reason);
+            StartSite(kind, owner, floors, prefix, reason);
         }
     };
     const bool habitatGoingUp = std::ranges::any_of(state_.projects, [&](const Project& project) {
