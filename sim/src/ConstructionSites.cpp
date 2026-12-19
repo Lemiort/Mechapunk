@@ -2,11 +2,11 @@
 // planned): `World::NodesInOrder` the nodes in the order construction tries
 // them, `World::StartSite` a habitat or workplace site on the node the search
 // finds, and `World::StartRedevelopmentSites` the Build sites of
-// redevelopments whose demolition ended its nights - each on the erased
-// building's entrance node, on no plot (task X, step X7c1), keeping its
-// frontage when the new lot fits the land without the old lot (task X, step
-// X5a). The rules that call them are in Construction.cpp and
-// ConstructionRedevelopment.cpp.
+// redevelopments whose demolition ended its nights - each rising as the kind
+// the erased building stood as, on the erased building's entrance node, on no
+// plot (task X, step X7c1), keeping its frontage when the new lot fits the
+// land without the old lot (task X, step X5a). The rules that call them are
+// in Construction.cpp and ConstructionRedevelopment.cpp.
 
 #include <algorithm>
 #include <cstddef>
@@ -210,6 +210,10 @@ void World::StartRedevelopmentSites(
         }
     }
     for (const Redevelopment& redevelopment : redeveloped) {
+        // The kind the erased building stood as: the new site rises as it -
+        // a habitat as before, a workplace as a Work Yard on the site shift
+        // (task AI).
+        const BuildingKind kind = redevelopment.kind;
         const EntityId owner = redevelopment.owner;
         // The entrance node the erased building stood on (task X, step
         // X7c1): the new site stands where the old one stood, on no plot -
@@ -227,10 +231,10 @@ void World::StartRedevelopmentSites(
             city_build::Lerp(static_cast<std::uint32_t>(state_.settings.city.maxFloors),
                              static_cast<std::uint32_t>(state_.settings.city.maxCentralFloors), centrality));
         const EntityId id = state_.ids.Allocate();
-        const BuildingStyle style = StyleOf(BuildingKind::Habitat, id, drawn + 1);
+        const BuildingStyle style = StyleOf(kind, id, drawn + 1);
         // The lot the style's rules and the corner's actual centrality give,
         // as generation gives its buildings (task S4a).
-        const Lot siteLot = LotFor(Building{.id = id, .kind = BuildingKind::Habitat, .style = style}, centrality);
+        const Lot siteLot = LotFor(Building{.id = id, .kind = kind, .style = style}, centrality);
         const std::uint32_t width = siteLot.width;
         const std::uint32_t depth = siteLot.depth;
         // The frontage the new building stands on (task X, step X5a): it keeps
@@ -255,16 +259,20 @@ void World::StartRedevelopmentSites(
         // nearer the lot (task X, step X7c2), as `StartSite` and generation
         // do - on the frontage found here. No plot is consumed (task X, step
         // X7c1).
+        // The site's name, as `StartSite` takes its prefix: a habitat "Hab
+        // Block" as before, a workplace "Work Yard" (task AI).
+        const std::string_view prefix =
+            kind == BuildingKind::Workplace ? "Work Yard" : "Hab Block";
         Building building{
             .id = id,
-            .name = std::format("Hab Block {}", id.value),
-            .kind = BuildingKind::Habitat,
+            .name = std::format("{} {}", prefix, id.value),
+            .kind = kind,
             .entrance = EntranceOf(state_.city, *frontage, width),
             .floors = 1,
             // The style of the building it will be: the ground floor plus the
             // `drawn` nights it takes, as `StartSite` and generation read it.
             .style = style,
-            .shift = {},
+            .shift = kind == BuildingKind::Workplace ? kSiteShift : Shift{},
             .rooms = {},
         };
         building.lotWidth = width;

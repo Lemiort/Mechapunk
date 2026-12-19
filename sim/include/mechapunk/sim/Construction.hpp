@@ -66,13 +66,15 @@ struct Project {
 };
 
 // One redevelopment whose demolition ended its nights and whose building is
-// gone (task S7c): the owner of the new site, the entrance node the erased
-// building stood on, and the frontage the erased building stood on. The new
-// building keeps that frontage when its lot fits the land without the old
-// lot, and searches near the old entrance node otherwise (task X, step X5a);
-// no plot is consumed, the node standing where the old one stood (task X,
-// step X7c1).
+// gone (task S7c): the kind the erased building stood as, the owner of the
+// new site, the entrance node the erased building stood on, and the frontage
+// the erased building stood on. The new building keeps that frontage when its
+// lot fits the land without the old lot, and searches near the old entrance
+// node otherwise (task X, step X5a); no plot is consumed, the node standing
+// where the old one stood (task X, step X7c1).
 struct Redevelopment {
+    // The kind the erased building stood as; the new site rises as it.
+    BuildingKind kind;
     EntityId owner;
     NodeId node;
     Frontage oldFrontage;

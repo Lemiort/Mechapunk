@@ -45,9 +45,10 @@ void World::ReviewConstruction() {
     // price, raise or take a floor, and end the ones whose nights are used
     // up.
     bool cityChanged = false;
-    // The redevelopments whose demolition ends its nights this pass: the owner,
-    // the entrance node the erased building stood on and the frontage it stood
-    // on, so the Build site of the new floors can stand on it after the walk
+    // The redevelopments whose demolition ends its nights this pass: the kind
+    // the erased building stood as, the owner, the entrance node the erased
+    // building stood on and the frontage it stood on, so the Build site of the
+    // new floors can stand on it after the walk
     // (task S7c, spec step 4 - a new project is pushed after the walk, a push
     // during it invalidating the iterator; task X, step X5a).
     std::vector<Redevelopment> redeveloped;
@@ -97,7 +98,10 @@ void World::ReviewConstruction() {
             // (task S7c), collected here for the new site to stand on after
             // the walk. The frontage the building stands on is read before
             // the demolition can take it down: the new site keeps it when its
-            // lot fits the land without the old lot (task X, step X5a).
+            // lot fits the land without the old lot (task X, step X5a). The
+            // kind the building stood as is read the same way, before the
+            // erase: the new site rises as it (task AI).
+            const BuildingKind kind = building->kind;
             const Frontage oldFrontage = building->frontage;
             NodeId node{};
             freshIndex();
@@ -107,7 +111,7 @@ void World::ReviewConstruction() {
             indexStale = indexStale || changed;
             if (project.reason == ProjectReason::Redevelopment &&
                 buildingFor(project.building) == nullptr) {
-                redeveloped.emplace_back(project.owner, node, oldFrontage);
+                redeveloped.emplace_back(kind, project.owner, node, oldFrontage);
             }
         } else {
             RaiseFloor(*building, project);

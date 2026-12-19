@@ -1,6 +1,6 @@
 # Task AI: workplace redevelopment on the wage payback
 
-Status: AI1-AI2 done 2026-12-19; AI3-AI5 not started. Save version at the start:
+Status: AI1-AI3 done 2026-12-19; AI4-AI5 not started. Save version at the start:
 83 (and unchanged at the end - no saved state moves).
 
 ## What and why
@@ -159,7 +159,7 @@ move changes nothing.
 **Tests:** the staged scene above.
 **Check:** build, ctest, budget.
 
-### - [ ] AI3. The Redevelopment carries its kind (construction-sites)
+### - [x] AI3. The Redevelopment carries its kind (construction-sites)
 **Depends on:** AI1. **Save change:** no (the struct is transient).
 **Open:** `sim/include/mechapunk/sim/Construction.hpp` (`struct Redevelopment`),
 `sim/src/Construction.cpp` (`rg -n "redeveloped.emplace_back" -B12 -A2 sim/src/Construction.cpp`),
