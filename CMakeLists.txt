@@ -208,6 +208,10 @@ install(FILES "${CMAKE_BINARY_DIR}/bundle/Mechapunk.bat" DESTINATION .)
 install(FILES docs/PLAYER_README.md DESTINATION . RENAME README.md)
 install(FILES "${NEE_ASSET_DIR}/LICENSE" DESTINATION . OPTIONAL)
 
+# The bundle target's working directory must exist before its shell enters
+# it, so configure creates it rather than the target.
+file(MAKE_DIRECTORY "${CMAKE_BINARY_DIR}/dist")
+
 add_custom_target(bundle
     COMMAND ${CMAKE_COMMAND} -E rm -rf "${MECHAPUNK_BUNDLE_DIR}"
     COMMAND ${CMAKE_COMMAND} --install "${CMAKE_BINARY_DIR}"
