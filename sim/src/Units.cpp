@@ -70,7 +70,7 @@ void World::CloseUnit(Room& room) {
     ++cityVersion_;
     ++state_.today.venuesClosed;
     Emit({.tick = state_.tick, .kind = EventKind::UnitClosed, .room = room.id,
-          .account = room.owner, .change = static_cast<std::int32_t>(was)});
+          .change = static_cast<std::int32_t>(was), .account = room.owner});
 }
 
 void World::OpenUnit(Room& room, RoomKind kind) {
