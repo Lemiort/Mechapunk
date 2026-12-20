@@ -1,7 +1,8 @@
-// The main menu (task AJ3): the splash art letterboxed on black with the
-// buttons over it, Continue, New Game - asking first when a save exists -
-// Quit, and the version in the corner. The loop mirrors the loading
-// screen's: one opaque full-screen ImGui window, drawn, swapped, polled.
+// The main menu (task AJ3): the splash art filling the window - cut where
+// the ratios differ - with the buttons over it, Continue, New Game - asking
+// first when a save exists - Quit, and the version in the corner. The loop
+// mirrors the loading screen's: one opaque full-screen ImGui window, drawn,
+// swapped, polled.
 
 #include <glad/gl.h>
 // glad goes first
