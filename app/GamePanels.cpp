@@ -215,6 +215,14 @@ void Game::DrawStatusWindow(const WorldFrame* frame, double renderTick) {
                         frame->walking);
         }
         ImGui::TextDisabled("%.0f fps", ImGui::GetIO().Framerate);
+        const glm::vec3 eye = camera_.Position();
+        const glm::vec3 aim = camera_.Target();
+        constexpr float metresPerUnit = 1.0F / CityView::kUnitsPerMeter;
+        ImGui::TextDisabled(
+            "cam %.0f, %.0f, %.0f m looking at %.0f, %.0f, %.0f m",
+            eye.x * metresPerUnit, eye.y * metresPerUnit, eye.z * metresPerUnit,
+            aim.x * metresPerUnit, aim.y * metresPerUnit,
+            aim.z * metresPerUnit);
         if (ImGui::Button("Save")) {
             auto saved = host_.Save(savePath_);
             ShowMessage(

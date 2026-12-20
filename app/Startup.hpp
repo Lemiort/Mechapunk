@@ -20,6 +20,17 @@ struct GLFWwindow;
 
 namespace mechapunk {
 
+// The camera pose --camera places for the --look-at shots: the orbit point
+// on the ground (x, z) in world units, the viewing direction in degrees,
+// the distance in world units and the pitch in degrees.
+struct CameraPose {
+    float x{};
+    float z{};
+    float yaw{};
+    float distance{};
+    float pitch{};
+};
+
 // A time of day to light the city as, for --look-at.
 struct LookAt {
     double minuteOfDay{};
@@ -56,6 +67,9 @@ struct Options {
     // screenshots/look-HHMM[r]-toward.png and -away.png, then quit. The
     // simulation runs as usual; only the lighting and sky are set.
     std::vector<LookAt> lookAt;
+    // --camera X,Z,YAW,DIST,PITCH: place the orbit camera at this pose for
+    // the shots instead of the sun-facing far or close views.
+    std::optional<CameraPose> cameraPose;
 };
 
 // The options, or nothing (and the usage logged) when an argument is wrong.

@@ -8,6 +8,10 @@
 #include <system_error>
 #include <utility>
 
+#include <cmath>
+
+#include <glm/trigonometric.hpp>
+
 #include "Game.hpp"
 #include "Screenshot.hpp"
 
@@ -44,6 +48,13 @@ bool Game::StepLook() {
         camera_.Focus(camera_.Target(), look.close ? kCloseDistance : lookView_->first);
         camera_.SetPitch(look.close ? kClosePitch : lookView_->second);
     }
+    if (cameraPose_) {
+        const float yaw = glm::radians(cameraPose_->yaw);
+        camera_.LookAlong({-std::sin(yaw), 0.0F, -std::cos(yaw)});
+        camera_.FocusTarget({cameraPose_->x, 0.0F, cameraPose_->z});
+        camera_.Focus(camera_.Target(), cameraPose_->distance);
+        camera_.SetPitch(cameraPose_->pitch);
+    }
     if (++lookFrames_ >= kSettleFrames) {
         lookFrames_ = 0;
         lookShot_ = true;
@@ -55,14 +66,19 @@ void Game::SaveLookShot() {
     const LookAt& look = looks_[lookIndex_ / 2];
     const auto minute = static_cast<int>(look.minuteOfDay);
     const std::filesystem::path path =
-        std::format("screenshots/look-{:02}{:02}{}{}{}{}-{}.png", minute / 60, minute % 60,
+        std::format("screenshots/look-{:02}{:02}{}{}{}{}{}-{}.png", minute / 60, minute % 60,
                     look.rain ? "r" : "", look.close ? "c" : "", look.inside ? "i" : "",
-                    look.navigation ? "n" : "",
+                    look.navigation ? "n" : "", cameraPose_ ? "p" : "",
                     lookIndex_ % 2 == 0 ? "toward" : "away");
     if (auto saved = SaveScreenshot(path, width_, height_); !saved) {
         spdlog::error("Screenshot failed: {}", saved.error());
     } else {
-        spdlog::info("Saved {}", path.string());
+        const glm::vec3 eye = camera_.Position();
+        const glm::vec3 aim = camera_.Target();
+        spdlog::info(
+            "Saved {}: camera at {:.1f}, {:.1f}, {:.1f} looking at "
+            "{:.1f}, {:.1f}, {:.1f}",
+            path.string(), eye.x, eye.y, eye.z, aim.x, aim.y, aim.z);
     }
     ++lookIndex_;
 }

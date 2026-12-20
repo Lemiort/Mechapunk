@@ -163,6 +163,8 @@ class Game {
     // --look-at: the shots to take, the one being set up, and the lighting it
     // overrides.
     std::vector<LookAt> looks_;
+    // The --camera pose the shots place the camera at, when given.
+    std::optional<CameraPose> cameraPose_;
     // The camera's distance and pitch before the first shot, for the far ones.
     std::optional<std::pair<float, float>> lookView_;
     std::optional<glm::vec3> lookTarget_;

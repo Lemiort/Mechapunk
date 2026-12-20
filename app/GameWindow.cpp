@@ -35,11 +35,15 @@ Game::Game(GLFWwindow& window, const Options& options, BootResult boot)
       camera_(city_.Center(), city_.Extent() * 1.1F),
       rain_(renderer_.MakeRain(CityView::kUnitsPerMeter)),
       lastFrameAt_(glfwGetTime()),
-      looks_(options.lookAt) {
+      looks_(options.lookAt),
+      cameraPose_(options.cameraPose) {
     city_.AddLights(scene_);
     if (!looks_.empty()) {
         // Low, to show the sky over the whole city.
         camera_.SetPitch(OrbitCamera::kMinPitch);
+        // The shots compare like with like: freeze the world so every run
+        // settles on the same city, whatever the frame pace.
+        host_.SetPaused(true);
     }
     if (options.follow != 0) {
         selection_.robot = sim::EntityId{options.follow};

@@ -2,6 +2,7 @@
 
 #include "Startup.hpp"
 
+#include <algorithm>
 #include <charconv>
 #include <exception>
 #include <expected>
@@ -89,6 +90,27 @@ std::optional<std::vector<LookAt>> ParseLookAt(std::string_view text) {
     }
     return looks;
 }
+
+// "X,Z,YAW,DISTANCE,PITCH", exactly five numbers: the orbit point, the
+// viewing direction in degrees, the distance and the pitch in degrees.
+std::optional<CameraPose> ParseCameraPose(std::string_view text) {
+    if (std::count(text.begin(), text.end(), ',') != 4) {
+        return std::nullopt;
+    }
+    CameraPose pose;
+    float* fields[] = {&pose.x, &pose.z, &pose.yaw, &pose.distance, &pose.pitch};
+    for (float* field : fields) {
+        const auto comma = text.find(',');
+        const std::string_view item = text.substr(0, comma);
+        const auto [end, error] =
+            std::from_chars(item.data(), item.data() + item.size(), *field);
+        if (error != std::errc{} || end != item.data() + item.size()) {
+            return std::nullopt;
+        }
+        text = text.substr(comma + 1);
+    }
+    return pose;
+}
 }  // namespace
 
 std::optional<Options> ParseOptions(std::span<char*> arguments) {
@@ -127,10 +149,18 @@ std::optional<Options> ParseOptions(std::span<char*> arguments) {
                 return std::nullopt;
             }
             options.lookAt = std::move(*looks);
+        } else if (name == "--camera" && hasValue) {
+            auto pose = ParseCameraPose(arguments[++index]);
+            if (!pose) {
+                spdlog::error("--camera takes X,Z,YAW,DIST,PITCH like 8,7,35,22,40");
+                return std::nullopt;
+            }
+            options.cameraPose = std::move(*pose);
         } else {
             spdlog::error(
                 "Usage: mechapunk [--new] [--town] [--plan-metro] [--seed N] [--robots N] "
-                "[--save FILE] [--follow ROBOT_ID] [--look-at HH:MM[r][c][i][n],...]");
+                "[--save FILE] [--follow ROBOT_ID] [--look-at HH:MM[r][c][i][n],...] "
+                "[--camera X,Z,YAW,DIST,PITCH]");
             return std::nullopt;
         }
     }

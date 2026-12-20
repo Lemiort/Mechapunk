@@ -65,15 +65,23 @@ public:
         target_ += ((rightAxis * right) + (forwardAxis * forward)) * scale;
     }
 
-    [[nodiscard]] Camera MakeCamera(int width, int height) const {
+    // The offset from the target to the eye for the viewing angle.
+    [[nodiscard]] glm::vec3 Offset() const noexcept {
         const float yaw = glm::radians(yaw_);
         const float pitch = glm::radians(pitch_);
-        const glm::vec3 offset{std::sin(yaw) * std::cos(pitch),
-                               std::sin(pitch),
-                               std::cos(yaw) * std::cos(pitch)};
-        const glm::vec3 position = target_ + (offset * distance_);
+        return {std::sin(yaw) * std::cos(pitch), std::sin(pitch),
+                std::cos(yaw) * std::cos(pitch)};
+    }
+
+    // The eye: the target pushed back along the offset by the distance.
+    [[nodiscard]] glm::vec3 Position() const noexcept {
+        return target_ + (Offset() * distance_);
+    }
+
+    [[nodiscard]] Camera MakeCamera(int width, int height) const {
+        const glm::vec3 offset = Offset();
         return {width,    height,         kFieldOfView,
-                std::max(kNear, distance_ * kNearPerUnit), kFar, position,
+                std::max(kNear, distance_ * kNearPerUnit), kFar, Position(),
                 -offset,  {0.0F, 1.0F, 0.0F}};
     }
 
