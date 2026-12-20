@@ -15,6 +15,18 @@ its shaders, models and textures from it.
   saves when you quit, and F5 saves at any time.
 - Delete that save file to start over, or see the options below.
 
+## The menu
+
+Starting the game without options shows the menu:
+
+- **Continue** enters your city; it is greyed out when no city exists yet.
+- **New Game** starts a fresh city. When a city exists it asks first: the
+  old city is overwritten the next time the game saves, not at the click.
+- **Quit** closes the game.
+
+The version stands in the bottom-right corner. Starting with any option
+(see below) skips the menu.
+
 ## Controls
 
 | Input                          | Action                                          |

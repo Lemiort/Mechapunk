@@ -100,6 +100,7 @@ add_executable(
     MetroModelTests.cpp
     InfraLookTests.cpp
     InteriorWindowTests.cpp
+    MenuTests.cpp
 )
 target_link_libraries(layout_tests PRIVATE mechapunk_layout GTest::gtest_main)
 target_compile_definitions(layout_tests PRIVATE

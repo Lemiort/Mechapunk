@@ -13,6 +13,7 @@
 #include <span>
 
 #include "Game.hpp"
+#include "MainMenu.hpp"
 #include "Startup.hpp"
 
 namespace {
@@ -27,7 +28,7 @@ int RunGame(GLFWwindow& window, const Options& options) {
 }  // namespace
 
 int main(int argc, char* argv[]) {
-    const auto options =
+    auto options =
         ParseOptions(std::span(argv, static_cast<std::size_t>(argc)));
     if (!options) {
         return EXIT_FAILURE;
@@ -62,7 +63,26 @@ int main(int argc, char* argv[]) {
 
     int result = EXIT_FAILURE;
     try {
-        result = RunGame(*window, *options);
+        if (argc == 1) {
+            // A bare launch gets the main menu (task AJ3); any argument
+            // keeps the boot as it was, so scripts and tools/drive-game.ps1
+            // work unchanged.
+            MenuChoice choice;
+            {
+                MainMenu menu(*window, *options);
+                choice = menu.Run();
+            }  // The menu's overlay is gone before the boot makes its own.
+            if (choice.proceed) {
+                if (choice.startNew) {
+                    options->startNew = true;
+                }
+                result = RunGame(*window, *options);
+            } else {
+                result = EXIT_SUCCESS;
+            }
+        } else {
+            result = RunGame(*window, *options);
+        }
     } catch (const std::exception& error) {
         spdlog::critical("Mechapunk failed: {}", error.what());
     }

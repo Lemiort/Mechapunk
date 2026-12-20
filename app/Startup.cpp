@@ -187,7 +187,7 @@ void PickUpWorkingDirectorySave(const Options& options) {
     if (options.startNew || options.saveGiven) {
         return;
     }
-    const std::filesystem::path legacy{"mechapunk-save.json"};
+    const std::filesystem::path legacy{kLegacySaveName};
     if (legacy == options.savePath || std::filesystem::exists(options.savePath) ||
         !std::filesystem::exists(legacy)) {
         return;
@@ -253,6 +253,13 @@ sim::World LoadOrCreateWorld(const Options& options, const StatusSink& status) {
     sim::SimSettings settings = options.town ? sim::TownSettings() : sim::SimSettings{};
     settings.city.plannedMetro = options.planMetro ? 1 : 0;
     return sim::World::Generate({.seed = options.seed, .robots = options.robots, .settings = settings});
+}
+
+bool SaveAvailable(const Options& options) {
+    if (std::filesystem::exists(options.savePath)) {
+        return true;
+    }
+    return !options.saveGiven && std::filesystem::exists(kLegacySaveName);
 }
 
 BootResult LoadWorldOnScreen(GLFWwindow& window, const Options& options) {

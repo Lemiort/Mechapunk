@@ -1,8 +1,8 @@
 # Task AJ: delivery - the game updates itself, optionally
 
 Status: re-planned twice on 2026-12-20; the second pass adds the main menu
-(user's proposal) after GitHub Releases replaced itch.io. AJ1 and AJ2 are
-done; AJ3-AJ7 not started.
+(user's proposal) after GitHub Releases replaced itch.io. AJ1-AJ3 are done;
+AJ4-AJ7 not started.
 
 ## What and why
 
@@ -140,7 +140,7 @@ window's rows: `rg -n "robots|speed" app/GamePanels.cpp | head`).
 **Tests:** none - a define and a line.
 **Check:** build, ctest; the game shows its version.
 
-### - [ ] AJ3. The main menu before any world exists (menu (new), assets)
+### - [x] AJ3. The main menu before any world exists (menu (new), assets)
 **Depends on:** AJ1 (Continue must know where the save lives), AJ2 (the
 corner line shows the version). **Save change:** no.
 **Open:** `app/main.cpp` (where the boot runs today), `app/Startup.hpp`
@@ -151,17 +151,21 @@ text-less cover; `assets/textures/` is where the asset copy reads),
 1. Copy the chosen text-less cover to `assets/textures/splash.png` and
    commit it; the bundle's asset copy picks it up with the textures.
 2. New module `menu` (`app/MainMenu.hpp`, `app/MainMenu.cpp`): the menu
-   state - the splash drawn full-screen (blur-filled or letterboxed to the
-   window ratio), Continue, New Game, Quit buttons, the version in a
-   corner, and a slot for the update result (AJ4) that repaints when it
-   arrives. Header-inline what a test can read; the module goes in
-   `scripts/context_budget.py` and `docs/MODULES.md`.
+   state - the splash drawn full-screen, letterboxed to the window ratio
+   (blur would need a shader the menu has no), Continue, New Game, Quit
+   buttons, the version in a corner, and a slot for the update result (AJ4)
+   that repaints when it arrives. Header-inline what a test can read; the
+   module goes in `scripts/context_budget.py` and `docs/MODULES.md`.
 3. `app/main.cpp` runs the menu before any world is created: Continue
    takes the boot path as today (with AJ1's pickup behind it); New Game
    with a save present shows the confirm step first - the overwrite lands
    at the next save, not at the click - and then creates a fresh world;
-   Quit closes. `--save` and any flag that names a save skip straight to
-   the world as today, so scripts and `tools/drive-game.ps1` keep working.
+   Quit closes. The menu shows on a bare launch (no arguments); any
+   argument skips straight to the world as today, so scripts and
+   `tools/drive-game.ps1` keep working. (The plan first said "--save and
+   any flag that names a save"; the wider rule is what makes `--new` alone
+   and the `--look-at` and `--camera` shots work untouched - a menu in
+   front of them would need a click nothing sends.)
 4. `docs/PLAYER_README.md` grows the menu: what the buttons mean, that
    New Game overwrites at the next save.
 **Tests:** the menu's pure parts (which button is live given "a save

@@ -50,6 +50,11 @@ class CityView;
 // inside; none when the city has none.
 [[nodiscard]] sim::EntityId HabitatNear(const CityView& city, glm::vec3 near);
 
+// The save's name in the working directory before task AJ moved the save to
+// the user data directory: the one-time pickup looks for it there, and an
+// Options built without ParseOptions still defaults to it.
+inline constexpr const char* kLegacySaveName{"mechapunk-save.json"};
+
 struct Options {
     bool startNew{false};
     std::uint64_t seed{1};
@@ -57,7 +62,7 @@ struct Options {
     // The save file: ParseOptions resolves it to DefaultSavePath() - the
     // user data directory (task AJ) - unless --save names one; the member
     // default is the name the save used to carry in the working directory.
-    std::filesystem::path savePath{"mechapunk-save.json"};
+    std::filesystem::path savePath{kLegacySaveName};
     // --save named the file: the one-time pickup of a working-directory save
     // then leaves the old file alone.
     bool saveGiven{false};
@@ -90,6 +95,11 @@ using StatusSink = std::function<void(std::string_view)>;
 // Reports the status of each slow step to `status` as the step begins.
 [[nodiscard]] sim::World LoadOrCreateWorld(const Options& options,
                                            const StatusSink& status = {});
+
+// True when continuing would find a save: one at the resolved path, or the
+// working-directory one the one-time pickup would move (task AJ1). The menu
+// (task AJ3) asks it to make Continue live and New Game confirm.
+[[nodiscard]] bool SaveAvailable(const Options& options);
 
 // What the boot prepared (task AH): the world the worker loaded, the
 // assets the loader's workers decoded and imported beside it, and the

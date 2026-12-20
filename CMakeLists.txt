@@ -90,6 +90,7 @@ add_executable(mechapunk
     app/InspectorRobot.cpp
     app/Links.cpp
     app/LoadingScreen.cpp
+    app/MainMenu.cpp
     app/StatisticsChronicle.cpp
     app/StatisticsConstruction.cpp
     app/StatisticsTransport.cpp

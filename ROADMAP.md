@@ -38,7 +38,8 @@ The build tree is `build/build/Release`. `build/build` is not a build tree.
 The game build rebuilds `external/NEE/build/Release` first. Quit a running
 `mechapunk.exe` before building, or the link fails.
 
-- `build/build/Release/mechapunk.exe`: the game. It continues
+- `build/build/Release/mechapunk.exe`: the game. A bare launch shows the
+  main menu (task AJ3); any option skips it. It continues
   `%LOCALAPPDATA%\Mechapunk\mechapunk-save.json` (task AJ moved the save out
   of the working directory; a first start moves an old save there). To leave
   the save alone, use `--new --save <scratch file>`.
