@@ -151,11 +151,12 @@ text-less cover; `assets/textures/` is where the asset copy reads),
 1. Copy the chosen text-less cover to `assets/textures/splash.png` and
    commit it; the bundle's asset copy picks it up with the textures.
 2. New module `menu` (`app/MainMenu.hpp`, `app/MainMenu.cpp`): the menu
-   state - the splash drawn full-screen, letterboxed to the window ratio
-   (blur would need a shader the menu has no), Continue, New Game, Quit
-   buttons, the version in a corner, and a slot for the update result (AJ4)
-   that repaints when it arrives. Header-inline what a test can read; the
-   module goes in `scripts/context_budget.py` and `docs/MODULES.md`.
+   state - the splash drawn full-screen, filling the window with its ratio
+   kept and cut where they differ (the user's call after seeing the
+   letterbox; blur would need a shader the menu has no), Continue, New Game,
+   Quit buttons, the version in a corner, and a slot for the update result
+   (AJ4) that repaints when it arrives. Header-inline what a test can read;
+   the module goes in `scripts/context_budget.py` and `docs/MODULES.md`.
 3. `app/main.cpp` runs the menu before any world is created: Continue
    takes the boot path as today (with AJ1's pickup behind it); New Game
    with a save present shows the confirm step first - the overwrite lands

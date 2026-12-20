@@ -1,7 +1,7 @@
 #pragma once
 
 // The main menu shown before any world exists (task AJ3): the splash art
-// letterboxed on black, Continue, New Game - asking first when a save
+// filling the window - cropped where the ratios differ - with Continue, New Game - asking first when a save
 // exists, because the city is overwritten at the next save, not at the
 // click - Quit, the version in a corner, and the slot task AJ4 fills with
 // the update check's result. The pure parts are header-inline so any test

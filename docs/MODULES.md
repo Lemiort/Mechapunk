@@ -279,7 +279,7 @@ anonymous namespace. `docs/MODULES.md` says which files to open for a task.
 | `GameSelection.cpp` | The click's pick, opening a building on its floors, the floor keys, a selection chosen in the inspector, the followed robot kept in view. |
 | `GamePanels.cpp` | Drawing a frame - the rain, the lights, the camera - and the City panel with its speed, save and "Force rain" test aids. |
 | `GameLookAt.cpp` | The --look-at shots: each one's light and camera and saved file; the F12 screenshot. |
-| `MainMenu.hpp/.cpp` | The main menu before any world exists (task AJ3): the splash letterboxed on black, Continue, New Game with its confirmation, Quit, the version in the corner. The pure parts (what the buttons do, what the confirmation's answer decides) are header-inline for `MenuTests.cpp`; the update slot is public for task AJ4. A bare launch shows it; any argument skips it. |
+| `MainMenu.hpp/.cpp` | The main menu before any world exists (task AJ3): the splash cropped to fill the window, Continue, New Game with its confirmation, Quit, the version in the corner. The pure parts (what the buttons do, what the confirmation's answer decides) are header-inline for `MenuTests.cpp`; the update slot is public for task AJ4. A bare launch shows it; any argument skips it. |
 | `UserData.hpp` | Where the player's files live (task AJ): the user data directory under `%LOCALAPPDATA%`, the default save path and the UI ini paths - header-only, shared by the startup and the building lab (which does not link `Startup.cpp`). |
 | `UiTheme.hpp/.cpp` | The panels' neon look (`theme::Apply`: font, shape, colours) and the palette the panels colour text and bars with (`theme::kTitle`, `kLink`, `kGood`, `kBad`, `kWarning`, ...). |
 

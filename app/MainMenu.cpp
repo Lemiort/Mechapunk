@@ -64,14 +64,15 @@ void MainMenu::DrawFrame() {
                      ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoScrollbar |
                      ImGuiWindowFlags_NoSavedSettings);
 
-    // The splash letterboxed: scaled to fit, centred, black around it. The
+    // The splash covering the window: scaled to fill it while keeping its
+    // ratio, centred, and cut where the window's ratio differs. The
     // decoded pixels are bottom-left first - the engine's upload order,
     // where v = 0 is the bottom row - while ImGui draws top-down and takes
     // v = 0 at the top of the image, so the UVs go upside down or the art
     // shows inverted.
     if (splash_ != nullptr) {
         const float scale =
-            std::min(io.DisplaySize.x / splashWidth_,
+            std::max(io.DisplaySize.x / splashWidth_,
                      io.DisplaySize.y / splashHeight_);
         const ImVec2 size{splashWidth_ * scale, splashHeight_ * scale};
         ImGui::SetCursorPos(
