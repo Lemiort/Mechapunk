@@ -271,7 +271,8 @@ void SpawnUpdaterIfStaged() {
     // stands under the update folder, spawn the updater exe detached with
     // the paths and this process's id: it waits for the process to exit -
     // so the mirror never runs while the install folder holds an open
-    // file - then mirrors the staging payload and clears the marker.
+    // file - then mirrors the staging payload, replaces its own exe
+    // (decision 16) and clears the marker.
     const std::filesystem::path updateDirectory =
         UserDataDirectory() / "update";
     const std::filesystem::path markerPath = updateDirectory / kUpdateMarkerName;

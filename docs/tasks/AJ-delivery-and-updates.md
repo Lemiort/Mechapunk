@@ -73,11 +73,11 @@ never forced.
     process id; the updater waits for the game to exit - so the mirror
     never runs while the install folder holds an open file - mirrors the
     staging payload over the install folder (plain std::filesystem,
-    skipping the updater's own exe, which ships with the bundle and never
-    self-updates) and clears the marker. No relaunch: the next start is
-    the new version. A crashed game spawns nothing, the marker stays and
-    the next clean exit tries again. The old shape - the apply script and
-    Mechapunk.bat applying it on the next start - is gone.
+    skipping the updater's own exe; decision 16 has the updater replace
+    itself after the mirror) and clears the marker. No relaunch: the next
+    start is the new version. A crashed game spawns nothing, the marker
+    stays and the next clean exit tries again. The old shape - the apply
+    script and Mechapunk.bat applying it on the next start - is gone.
 11. **Windows built-ins only** (revised 2026-12-20 by decision 14; the
     original choice stands for the shape of the code, the libraries moved):
     `URLDownloadToFile` (shell32) for the downloads, bcrypt for the hash,
@@ -107,6 +107,34 @@ never forced.
     guard (a double-click must find the assets without `cd /d %~dp0`) the
     only place an exe path is read - both in `Platform.hpp` or the
     updater's own tiny main.
+15. **The download moves in-process** (user-driven, 2026-12-20, after the
+    curl.exe probe): the user did not want to rely on an external tool, so
+    the download becomes **libcurl** (conan, 8.24.0) linked in-process -
+    `curl_easy_perform` with a write-to-file sink in `Updater.cpp`, no
+    process spawned. On Windows the recipe carries **Schannel**, the OS'
+    own TLS and cert store, compiled into the library; elsewhere openssl,
+    which builds fine on Linux (only the mingw path failed). The conanfile
+    becomes a `conanfile.py` so the option can branch on `settings.os`; a
+    txt file cannot. `RunProcessSync` leaves `Platform.hpp` with curl - the
+    spawn and wait lines stay for the updater exe. The same day the game's
+    two silent self-exits got their diagnostic: the window's close callback
+    and the Esc that closes both log now, so the next occurrence says in
+    the log who asked.
+ 16. **The updater updates itself** (user-driven, 2026-12-20, from the
+    question "how does the updater update itself?"): decision 10's mirror
+    skips the updater's exe - a running exe cannot be overwritten, Windows
+    answers a sharing violation on writes to the image file, POSIX
+    ETXTBSY - and "never self-updates" froze every install on the first
+    updater it ever got. The user picked the modular shape, the updater
+    owning its own replacement: after the mirror, `ReplaceOwnUpdater`
+    (`UpdateApply.hpp`, read by `UpdateApplyTests.cpp`) renames the
+    running exe aside - a running exe can be renamed and deleted, Windows
+    holds the image with share-delete, POSIX detaches the inode - copies
+    the payload's over its path, removes the old and lets the process
+    exit from the renamed image. Any failure renames the old back: the
+    install folder never loses its updater, the marker stands and the
+    next clean exit tries again. A payload without an updater leaves the
+    installed one alone.
 
 ## Steps
 

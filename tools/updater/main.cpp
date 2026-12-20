@@ -4,8 +4,9 @@
 // game's process id in argv; it waits for that process to exit - so the
 // mirror never runs while the game still holds a file of the install folder
 // open - then mirrors the staging payload over the install folder (skipping
-// its own running exe) and clears the marker. On any failure it exits
-// without clearing: the marker stands and the next clean exit tries again.
+// its own running exe), replaces its own exe with the payload's (decision
+// 16) and clears the marker. On any failure it exits without clearing: the
+// marker stands and the next clean exit tries again.
 // No logging - a tiny exe with no dependencies; the game's log says what it
 // spawned. Platform.hpp carries the process line, the one OS reading here.
 
@@ -47,8 +48,17 @@ int main(int argc, char** argv) {
     // file open, which is when the mirror is safe.
     mechapunk::WaitForProcessExit(gamePid);
 
-    if (!mechapunk::MirrorStagingToInstall(
-            mechapunk::ResolvePayloadDir(staging), install)) {
+    const std::filesystem::path payload =
+        mechapunk::ResolvePayloadDir(staging);
+    if (!mechapunk::MirrorStagingToInstall(payload, install)) {
+        return 1;
+    }
+    // Decision 16: the mirror skips the updater's own exe - a running exe
+    // cannot be overwritten - so the updater replaces itself now: the
+    // running exe goes aside by rename, the payload's lands over its path,
+    // the old is removed. A failure leaves the old in place, the marker
+    // stands and the next clean exit tries again.
+    if (!mechapunk::ReplaceOwnUpdater(payload, install)) {
         return 1;
     }
     std::error_code ec;

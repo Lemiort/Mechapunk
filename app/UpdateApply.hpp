@@ -1,13 +1,14 @@
 #pragma once
 
-// The update's mirror (decision 14): the work the old Mechapunk.bat handed
-// to robocopy, in plain std::filesystem so layout_tests reads it on any
+// The update's mirror (decision 14) and the updater's own replacement
+// (decision 16), in plain std::filesystem so layout_tests reads them on any
 // platform. The staging payload lands over the install folder: every file
-// the payload holds copies over, files it does not hold are deleted, and the
-// updater's own running exe is left alone - it ships with the bundle and
-// never self-updates, the old bat's /XF Mechapunk.bat role. The mirror runs
-// from the updater exe only after the game has exited, so nothing of the
-// install holds a file open while it runs.
+// the payload holds copies over, files it does not hold are deleted; the
+// mirror skips the updater's own exe - the old bat's /XF role - because a
+// running exe cannot be overwritten, and ReplaceOwnUpdater replaces it
+// after the mirror instead. The mirror runs from the updater exe only after
+// the game has exited, so nothing of the install holds a file open while
+// it runs.
 
 #include <filesystem>
 #include <string>
@@ -151,6 +152,56 @@ namespace detail {
         return false;
     }
     return detail::MirrorPurge(payload, installDir, skipName);
+}
+
+// The updater's own replacement (decision 16): the mirror skips the
+// updater's exe because a running exe cannot be overwritten - Windows
+// answers a sharing violation on writes to the image file, POSIX ETXTBSY -
+// but it can be renamed and deleted: Windows holds the image with
+// share-delete, POSIX detaches the inode. So the payload's updater lands
+// by renaming the running exe aside, copying the new one over its path and
+// removing the old; the process exits from the renamed image. A payload
+// without an updater leaves the installed one alone. Any failure renames
+// the old back - the install folder never loses its updater - and answers
+// false: the marker stands and the next clean exit tries again.
+[[nodiscard]] inline bool ReplaceOwnUpdater(
+        const std::filesystem::path& payload,
+        const std::filesystem::path& installDir) {
+    const std::filesystem::path source = payload / kUpdaterExeName;
+    std::error_code ec;
+    if (!std::filesystem::exists(source, ec)) {
+        return true;
+    }
+    const std::filesystem::path installed = installDir / kUpdaterExeName;
+    const std::filesystem::path aside =
+        installDir / (std::string(kUpdaterExeName) + ".old");
+    const bool hadInstalled = std::filesystem::exists(installed, ec);
+    if (hadInstalled) {
+        // A leftover aside from an earlier attempt must not block the rename.
+        std::filesystem::remove(aside, ec);
+        std::filesystem::rename(installed, aside, ec);
+        if (ec) {
+            return false;
+        }
+    }
+    std::filesystem::copy_file(
+            source, installed,
+            std::filesystem::copy_options::overwrite_existing, ec);
+    if (ec) {
+        if (hadInstalled) {
+            // The old exe comes back: the install folder keeps its updater.
+            std::filesystem::rename(aside, installed, ec);
+        } else {
+            std::filesystem::remove(installed, ec);  // a partial copy
+        }
+        return false;
+    }
+    // The old image goes: delete-pending on Windows - the file leaves the
+    // directory when this process exits - unlinked on POSIX. Should
+    // something hold it, the next mirror's purge takes it: the payload does
+    // not hold it and its name is not the skip name.
+    std::filesystem::remove(aside, ec);
+    return true;
 }
 
 }  // namespace mechapunk
