@@ -1,27 +1,21 @@
 #pragma once
 
-// The update's files (task AJ5, decision 10): the hash check and the
+// The update's files (task AJ5, decision 14): the hash check and the
 // staging, header-only like UserData.hpp - the game reaches them through
-// Updater.cpp and layout_tests reads them without linking it. Windows
-// built-ins only (decision 11): bcrypt hashes the zip, the tar.exe Windows
-// ships extracts it - a zip is a zip to bsdtar.
+// Updater.cpp and layout_tests reads them without linking it. The zip comes
+// out with miniz, the conan library decision 14 named in place of the
+// tar.exe decision 11 chose; the hash is the tree's own SHA256, because no
+// conan recipe fits it (picohash is absent from conan-center and openssl
+// does not build under mingw).
 
-#ifndef NOMINMAX
-#define NOMINMAX
-#endif
-#ifndef WIN32_LEAN_AND_MEAN
-#define WIN32_LEAN_AND_MEAN
-#endif
-#include <windows.h>
-#include <bcrypt.h>
+#include <miniz/miniz.h>
 
 #include <algorithm>
-#include <array>
 #include <cctype>
-#include <cstdlib>
+#include <cstdint>
 #include <filesystem>
-#include <format>
 #include <fstream>
+#include <iterator>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -30,65 +24,165 @@
 
 namespace mechapunk {
 
-// The names the update folder's files carry (decision 10): the marker task
-// AJ6's Mechapunk.bat looks for, the apply script the bat calls, the
-// staging folder the zip lands in.
+// The names the update folder's files carry (decision 10): the marker the
+// updater exe looks for, the staging folder the zip lands in.
 inline constexpr const char* kUpdateMarkerName = "pending";
-inline constexpr const char* kUpdateScriptName = "apply-update.cmd";
 inline constexpr const char* kUpdateStagingName = "staging";
 
+// SHA256 (decision 14), the published algorithm in the tree: the state, the
+// block accumulator and the compression rounds, chunked over the file so a
+// tens-of-megabytes zip keeps the memory flat.
+namespace detail {
+
+inline constexpr std::uint32_t ShaRotate(std::uint32_t value, int bits) {
+    return (value >> bits) | (value << (32 - bits));
+}
+
+inline constexpr std::uint32_t kSha256K[64] = {
+    0x428a2f98U, 0x71374491U, 0xb5c0fbcfU, 0xe9b5dba5U, 0x3956c25bU,
+    0x59f111f1U, 0x923f82a4U, 0xab1c5ed5U, 0xd807aa98U, 0x12835b01U,
+    0x243185beU, 0x550c7dc3U, 0x72be5d74U, 0x80deb1feU, 0x9bdc06a7U,
+    0xc19bf174U, 0xe49b69c1U, 0xefbe4786U, 0x0fc19dc6U, 0x240ca1ccU,
+    0x2de92c6fU, 0x4a7484aaU, 0x5cb0a9dcU, 0x76f988daU, 0x983e5152U,
+    0xa831c66dU, 0xb00327c8U, 0xbf597fc7U, 0xc6e00bf3U, 0xd5a79147U,
+    0x06ca6351U, 0x14292967U, 0x27b70a85U, 0x2e1b2138U, 0x4d2c6dfcU,
+    0x53380d13U, 0x650a7354U, 0x766a0abbU, 0x81c2c92eU, 0x92722c85U,
+    0xa2bfe8a1U, 0xa81a664bU, 0xc24b8b70U, 0xc76c51a3U, 0xd192e819U,
+    0xd6990624U, 0xf40e3585U, 0x106aa070U, 0x19a4c116U, 0x1e376c08U,
+    0x2748774cU, 0x34b0bcb5U, 0x391c0cb3U, 0x4ed8aa4aU, 0x5b9cca4fU,
+    0x682e6ff3U, 0x748f82eeU, 0x78a5636fU, 0x84c87814U, 0x8cc70208U,
+    0x90befffaU, 0xa4506cebU, 0xbef9a3f7U, 0xc67178f2U,
+};
+
+struct Sha256 {
+    std::uint32_t state[8] = {0x6a09e667U, 0xbb67ae85U, 0x3c6ef372U,
+                              0xa54ff53aU, 0x510e527fU, 0x9b05688cU,
+                              0x1f83d9abU, 0x5be0cd19U};
+    std::uint64_t bitCount = 0;
+    std::uint8_t block[64]{};
+    std::size_t blockFill = 0;
+
+    void Compress(const std::uint8_t* data) {
+        std::uint32_t words[64];
+        for (int index = 0; index < 16; ++index) {
+            words[index] = (static_cast<std::uint32_t>(data[index * 4]) << 24) |
+                           (static_cast<std::uint32_t>(data[index * 4 + 1]) << 16) |
+                           (static_cast<std::uint32_t>(data[index * 4 + 2]) << 8) |
+                           static_cast<std::uint32_t>(data[index * 4 + 3]);
+        }
+        for (int index = 16; index < 64; ++index) {
+            const std::uint32_t previous = words[index - 15];
+            const std::uint32_t second = words[index - 2];
+            const std::uint32_t smallSigma =
+                ShaRotate(previous, 7) ^ ShaRotate(previous, 18) ^
+                (previous >> 3);
+            const std::uint32_t bigSigma =
+                ShaRotate(second, 17) ^ ShaRotate(second, 19) ^ (second >> 10);
+            words[index] = words[index - 16] + smallSigma + words[index - 7] +
+                           bigSigma;
+        }
+        std::uint32_t working[8];
+        std::copy(std::begin(state), std::end(state), std::begin(working));
+        for (int index = 0; index < 64; ++index) {
+            const std::uint32_t upper = ShaRotate(working[4], 6) ^
+                                        ShaRotate(working[4], 11) ^
+                                        ShaRotate(working[4], 25);
+            const std::uint32_t choice =
+                (working[4] & working[5]) ^ ((~working[4]) & working[6]);
+            const std::uint32_t temporary = working[7] + upper + choice +
+                                            kSha256K[index] + words[index];
+            const std::uint32_t lower = ShaRotate(working[0], 2) ^
+                                        ShaRotate(working[0], 13) ^
+                                        ShaRotate(working[0], 22);
+            const std::uint32_t majority =
+                (working[0] & working[1]) ^ (working[0] & working[2]) ^
+                (working[1] & working[2]);
+            working[7] = working[6];
+            working[6] = working[5];
+            working[5] = working[4];
+            working[4] = working[3] + temporary;
+            working[3] = working[2];
+            working[2] = working[1];
+            working[1] = working[0];
+            working[0] = temporary + lower + majority;
+        }
+        for (int index = 0; index < 8; ++index) {
+            state[index] += working[index];
+        }
+    }
+
+    void Update(const std::uint8_t* data, std::size_t size) {
+        bitCount += static_cast<std::uint64_t>(size) * 8;
+        while (size > 0) {
+            const std::size_t take = std::min(size, 64 - blockFill);
+            std::copy(data, data + take, block + blockFill);
+            blockFill += take;
+            data += take;
+            size -= take;
+            if (blockFill == 64) {
+                Compress(block);
+                blockFill = 0;
+            }
+        }
+    }
+
+    void Finish(std::uint8_t digest[32]) {
+        // The padding: a 1 bit, zeros up to 56 bytes into the block, then
+        // the message length in bits, big-endian.
+        const std::uint64_t bits = bitCount;
+        block[blockFill++] = 0x80;
+        if (blockFill > 56) {
+            std::fill(block + blockFill, block + 64, 0);
+            Compress(block);
+            blockFill = 0;
+        }
+        std::fill(block + blockFill, block + 56, 0);
+        for (int index = 0; index < 8; ++index) {
+            block[56 + index] =
+                static_cast<std::uint8_t>(bits >> (56 - index * 8));
+        }
+        Compress(block);
+        for (int index = 0; index < 8; ++index) {
+            digest[index * 4] = static_cast<std::uint8_t>(state[index] >> 24);
+            digest[index * 4 + 1] = static_cast<std::uint8_t>(state[index] >> 16);
+            digest[index * 4 + 2] = static_cast<std::uint8_t>(state[index] >> 8);
+            digest[index * 4 + 3] = static_cast<std::uint8_t>(state[index]);
+        }
+    }
+};
+
+}  // namespace detail
+
 // The SHA256 of a file as lower-case hex, nothing when the file cannot be
-// read or the hash fails. bcrypt does the hashing (decision 11).
+// read. The tree's own SHA256 (decision 14), chunked over the file.
 [[nodiscard]] inline std::optional<std::string> ComputeFileSha256(
         const std::filesystem::path& path) {
     std::ifstream file(path, std::ios::binary);
     if (!file) {
         return std::nullopt;
     }
-
-    BCRYPT_ALG_HANDLE algorithm = nullptr;
-    if (BCryptOpenAlgorithmProvider(&algorithm, BCRYPT_SHA256_ALGORITHM,
-                                    nullptr, 0) != 0) {
-        return std::nullopt;
-    }
-    BCRYPT_HASH_HANDLE hash = nullptr;
-    bool ok = BCryptCreateHash(algorithm, &hash, nullptr, 0, nullptr, 0, 0) == 0;
-
-    // The zip is tens of megabytes; hashing it in chunks keeps the memory
-    // flat whatever its size.
+    detail::Sha256 sha;
     std::vector<char> buffer(64 * 1024);
-    while (ok) {
+    while (file) {
         file.read(buffer.data(), static_cast<std::streamsize>(buffer.size()));
         const std::streamsize got = file.gcount();
         if (got <= 0) {
             break;
         }
-        ok = BCryptHashData(hash,
-                            reinterpret_cast<PUCHAR>(buffer.data()),
-                            static_cast<ULONG>(got), 0) == 0;
+        sha.Update(reinterpret_cast<const std::uint8_t*>(buffer.data()),
+                   static_cast<std::size_t>(got));
     }
-
-    // SHA256's digest is 32 bytes; mingw's bcrypt.h names no constant for
-    // it, so the length stands here.
-    std::array<std::uint8_t, 32> digest{};
-    if (ok) {
-        ok = BCryptFinishHash(hash, digest.data(),
-                              static_cast<ULONG>(digest.size()), 0) == 0;
-    }
-    if (hash != nullptr) {
-        BCryptDestroyHash(hash);
-    }
-    BCryptCloseAlgorithmProvider(algorithm, 0);
-    if (!ok) {
+    if (!file.eof() && !file) {
         return std::nullopt;
     }
-
+    std::uint8_t digest[32];
+    sha.Finish(digest);
     static constexpr char kHex[] = "0123456789abcdef";
     std::string hex;
-    hex.reserve(digest.size() * 2);
-    for (const std::uint8_t byte : digest) {
-        hex.push_back(kHex[byte >> 4]);
-        hex.push_back(kHex[byte & 0x0F]);
+    hex.reserve(64);
+    for (int index = 0; index < 32; ++index) {
+        hex.push_back(kHex[digest[index] >> 4]);
+        hex.push_back(kHex[digest[index] & 0x0F]);
     }
     return hex;
 }
@@ -121,7 +215,7 @@ inline constexpr const char* kUpdateStagingName = "staging";
             std::transform(lowered.begin(), lowered.end(), lowered.begin(),
                            [](char character) {
                                return static_cast<char>(
-                                       std::tolower(static_cast<unsigned char>(character)));
+                                   std::tolower(static_cast<unsigned char>(character)));
                            });
             return lowered;
         }
@@ -146,58 +240,17 @@ inline constexpr const char* kUpdateStagingName = "staging";
     return !expected.empty() && expected == *actual;
 }
 
-// The folder the game runs from: the exe's own folder. The apply script
-// reads the install folder off it (decision 10).
-[[nodiscard]] inline std::filesystem::path InstallFolder() {
-    std::wstring buffer(MAX_PATH, L'\0');
-    const DWORD length =
-        GetModuleFileNameW(nullptr, buffer.data(), static_cast<DWORD>(buffer.size()));
-    if (length == 0 || length >= buffer.size() - 1) {
-        return std::filesystem::current_path();
-    }
-    buffer.resize(length);
-    return std::filesystem::path(buffer).parent_path();
-}
-
-// Runs the tar.exe Windows ships with a wide command line, waiting for it:
-// true when it exits 0. The wide line keeps a user folder whose name sits
-// outside the ANSI code page readable - path::string() could not.
-[[nodiscard]] inline bool RunTar(const std::wstring& arguments) {
-    STARTUPINFOW startup{};
-    startup.cb = sizeof(startup);
-    PROCESS_INFORMATION process{};
-    // Non-const: CreateProcessW takes a writable command line, even though
-    // it does not write to it (C++17's data() on a non-const string).
-    std::wstring commandLine = L"tar.exe " + arguments;
-    if (CreateProcessW(nullptr, commandLine.data(), nullptr, nullptr, FALSE, 0,
-                       nullptr, nullptr, &startup, &process)) {
-        WaitForSingleObject(process.hProcess, INFINITE);
-        DWORD exitCode = 1;
-        GetExitCodeProcess(process.hProcess, &exitCode);
-        CloseHandle(process.hProcess);
-        CloseHandle(process.hThread);
-        return exitCode == 0;
-    }
-    return false;
-}
-
-// The staging (decision 10, task AJ5): the zip extracted into the staging
-// folder - cleaned first, so an update stages over what an earlier attempt
-// left - then the marker and the apply script with the concrete paths. The
-// payload is the zip's one folder when it holds exactly one (the bundle's
-// zip carries Mechapunk-<version>/ inside) and the staging folder itself
-// when the zip is flat; the apply script mirrors that payload over the
-// install folder when task AJ6's Mechapunk.bat calls it. False when the
-// staging cannot be cleaned, tar fails or the marker or script cannot be
-// written. The script's paths are written as text, so a user folder whose
-// name sits outside the ANSI code page would read wrong there - the
-// extraction itself stays wide throughout.
+// The staging (decision 10, task AJ5, reworked by decision 14): the zip
+// extracted into the staging folder - cleaned first, so an update stages
+// over what an earlier attempt left - then the marker the updater exe looks
+// for. The payload inside the staging folder is the updater's business
+// (UpdateApply.hpp); the staging just has to hold the zip's tree. False
+// when the staging cannot be cleaned, the zip cannot be read or an entry
+// cannot be written.
 [[nodiscard]] inline bool StageUpdate(
         const std::filesystem::path& zipPath,
         const std::filesystem::path& stagingDir,
-        const std::filesystem::path& installDir,
-        const std::filesystem::path& markerPath,
-        const std::filesystem::path& scriptPath) {
+        const std::filesystem::path& markerPath) {
     std::error_code ec;
     std::filesystem::remove_all(stagingDir, ec);
     std::filesystem::create_directories(stagingDir, ec);
@@ -205,54 +258,77 @@ inline constexpr const char* kUpdateStagingName = "staging";
         return false;
     }
 
-    if (!RunTar(std::format(L"-xf \"{}\" -C \"{}\"", zipPath.c_str(),
-                            stagingDir.c_str()))) {
+    // The zip in memory: tens of megabytes at most, and miniz reads it from
+    // there entry by entry.
+    std::ifstream zipFile(zipPath, std::ios::binary);
+    if (!zipFile) {
+        return false;
+    }
+    const std::vector<char> bytes((std::istreambuf_iterator<char>(zipFile)),
+                                  std::istreambuf_iterator<char>());
+    mz_zip_archive archive{};
+    if (!mz_zip_reader_init_mem(&archive, bytes.data(), bytes.size(), 0)) {
         return false;
     }
 
-    // The zip's one folder is the payload when there is exactly one; the
-    // staging folder itself is the payload when the zip is flat.
-    std::filesystem::path payload = stagingDir;
-    int folders = 0;
-    for (const std::filesystem::directory_entry& entry :
-         std::filesystem::directory_iterator(stagingDir, ec)) {
-        if (entry.is_directory()) {
-            ++folders;
-            payload = entry.path();
+    bool ok = true;
+    const mz_uint entries = mz_zip_reader_get_num_files(&archive);
+    for (mz_uint index = 0; ok && index < entries; ++index) {
+        mz_zip_archive_file_stat stat{};
+        if (!mz_zip_reader_file_stat(&archive, index, &stat) ||
+            stat.m_is_directory) {
+            continue;
+        }
+        // The entry's name as a relative path: a name reaching out of the
+        // staging folder with ".." or an absolute one is no payload. The
+        // name buffer is fixed, so its length is walked by hand.
+        std::size_t nameLength = 0;
+        while (nameLength < sizeof(stat.m_filename) &&
+               stat.m_filename[nameLength] != '\0') {
+            ++nameLength;
+        }
+        const std::string name(stat.m_filename, nameLength);
+        std::filesystem::path relative(name);
+        if (relative.empty() || relative.is_absolute() ||
+            std::ranges::any_of(relative, [](const std::filesystem::path& part) {
+                return part == "..";
+            })) {
+            ok = false;
+            break;
+        }
+        const std::filesystem::path destination = stagingDir / relative;
+        std::filesystem::create_directories(destination.parent_path(), ec);
+        if (ec) {
+            ok = false;
+            break;
+        }
+        std::vector<char> content(static_cast<std::size_t>(stat.m_uncomp_size));
+        if (!mz_zip_reader_extract_to_mem(&archive, index, content.data(),
+                                          content.size(), 0)) {
+            ok = false;
+            break;
+        }
+        std::ofstream file(destination, std::ios::binary);
+        file.write(content.data(), static_cast<std::streamsize>(content.size()));
+        if (!file) {
+            ok = false;
+            break;
         }
     }
-    if (folders != 1) {
-        payload = stagingDir;
+    mz_zip_reader_end(&archive);
+    if (!ok) {
+        return false;
     }
 
-    // The marker: task AJ6's Mechapunk.bat looks for it and calls the
-    // apply script while it stands (decision 10).
-    {
-        std::ofstream marker(markerPath);
-        if (!marker) {
-            return false;
-        }
-        marker << "Mechapunk update staged; apply-update.cmd applies it.\n";
+    // The marker: the updater exe waits for the game to exit, then mirrors
+    // the staging payload over the install folder while the marker stands
+    // (decision 14).
+    std::ofstream marker(markerPath);
+    if (!marker) {
+        return false;
     }
-
-    // The apply script (decision 10): mirror the payload over the install
-    // folder, excluding the bat that ships with the bundle and never
-    // changes, then clear the marker. robocopy answers 0-7 on success and
-    // 8 and above on failure; a failed mirror keeps the marker so the next
-    // start tries again.
-    {
-        std::ofstream script(scriptPath);
-        if (!script) {
-            return false;
-        }
-        script << "@echo off\r\n"
-               << "robocopy \"" << payload.string() << "\" \""
-               << installDir.string() << "\" /MIR /XF Mechapunk.bat"
-               << " /NFL /NDL /NJH /NJS\r\n"
-               << "if errorlevel 8 exit /b 1\r\n"
-               << "del \"" << markerPath.string() << "\"\r\n"
-               << "exit /b 0\r\n";
-    }
+    marker << "Mechapunk update staged; the updater applies it when the game "
+              "closes.\n";
     return true;
 }
 

@@ -5,8 +5,8 @@ own. You don't control them: you watch, follow and look inside their lives.
 
 ## Starting
 
-Double-click **Mechapunk.bat**. Keep the whole folder together; the game reads
-its shaders, models and textures from it.
+Double-click **mechapunk.exe**. Keep the whole folder together; the game
+reads its shaders, models and textures from it.
 
 - Needs Windows 10 or 11 (64-bit) and a graphics driver with **OpenGL 4.6**.
 - The first start makes a new city. After that the game continues your city
@@ -32,9 +32,9 @@ The version stands in the bottom-right corner. Starting with any option
 When a newer version stands, the menu offers an **Update to ...** button.
 Clicking it downloads the update, checks it against its hash and stages it
 under `%LOCALAPPDATA%\Mechapunk\update`. Updating is optional - Continue
-and New Game ignore it. The next start through **Mechapunk.bat** applies
-the staged update and then starts the game; starting `mechapunk.exe`
-directly skips the apply.
+and New Game ignore it. The staged update applies when the game closes:
+a small updater (`mechapunk-update.exe`) mirrors the update over this
+folder while the game exits, and the next start is the new version.
 
 ## Controls
 

@@ -101,6 +101,13 @@ using StatusSink = std::function<void(std::string_view)>;
 // (task AJ3) asks it to make Continue live and New Game confirm.
 [[nodiscard]] bool SaveAvailable(const Options& options);
 
+// Spawns the updater exe detached when an update stands staged: it waits
+// for this process to exit, mirrors the staging payload over the install
+// folder and clears the marker (decision 14). main calls it at clean exit,
+// after the window is gone; a crash skips it and the marker stays for the
+// next clean exit.
+void SpawnUpdaterIfStaged();
+
 // What the boot prepared (task AH): the world the worker loaded, the
 // assets the loader's workers decoded and imported beside it, and the
 // renderer whose GL steps ran under the screen. The Game moves the

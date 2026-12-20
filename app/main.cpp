@@ -10,10 +10,12 @@
 #include <cstddef>
 #include <cstdlib>
 #include <exception>
+#include <filesystem>
 #include <span>
 
 #include "Game.hpp"
 #include "MainMenu.hpp"
+#include "Platform.hpp"
 #include "Startup.hpp"
 
 namespace {
@@ -28,6 +30,13 @@ int RunGame(GLFWwindow& window, const Options& options) {
 }  // namespace
 
 int main(int argc, char* argv[]) {
+    // The bat is gone (decision 14): a double-click must still find the
+    // game's assets, so when the working directory holds none the game runs
+    // from its own exe's folder instead. Scripts pass a working directory
+    // that holds them and keep their behaviour, --save included.
+    if (!std::filesystem::exists("shaders")) {
+        std::filesystem::current_path(ExeFolder());
+    }
     auto options =
         ParseOptions(std::span(argv, static_cast<std::size_t>(argc)));
     if (!options) {
@@ -89,5 +98,9 @@ int main(int argc, char* argv[]) {
     // GL resources are released inside RunGame while the context is alive.
     glfwDestroyWindow(window);
     glfwTerminate();
+    // Decision 14: the updater applies the staged update at a clean exit -
+    // after the window is gone and every file of the install has closed. A
+    // crash skips this and the marker stands for the next clean exit.
+    SpawnUpdaterIfStaged();
     return result;
 }

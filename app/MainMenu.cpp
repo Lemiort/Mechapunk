@@ -181,8 +181,8 @@ void MainMenu::DrawFrame() {
 
     // The update (task AJ5): the check's answer offers the Update button
     // while a newer version stands, and the line under it shows what the
-    // click set in motion - downloading, staged (the next start through
-    // Mechapunk.bat applies it, task AJ6) or failed (the log says why).
+    // click set in motion - downloading, staged (decision 14's updater
+    // exe applies it when the game closes) or failed (the log says why).
     UpdateCheckResult check;
     {
         const std::scoped_lock lock(updateMutex_);
@@ -213,7 +213,7 @@ void MainMenu::DrawFrame() {
         if (downloading) {
             line = "Downloading the update ...";
         } else if (flow == UpdateFlowState::Staged) {
-            line = "Update staged - applies on the next start.";
+            line = "Update staged - applies when the game closes.";
             lineColor = theme::kGood;
         } else if (flow == UpdateFlowState::Failed) {
             line = "Update failed - see the log.";

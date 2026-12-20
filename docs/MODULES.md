@@ -106,11 +106,11 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | rendering | 21k | `GameRenderer.hpp`, `GameRenderer.cpp`, `Finish.hpp`, `Props.hpp`, `Props.cpp`, `ModelSet.hpp`, `FigureTests.cpp`, `Rain.hpp`, `Rain.cpp`, `OrbitCamera.hpp` |
 | palette | 2k | `MaterialPalette.cpp` |
 | interior-windows | 14k | `InteriorWindows.hpp`, `InteriorWindows.cpp`, `InteriorWindowLook.hpp`, `InteriorWindowLook.cpp`, `InteriorWindowTests.cpp`, `InteriorWindow.vsh`, `InteriorWindow.fsh`, `make_interior_atlas.py` |
-| ui | 18k | `main.cpp`, `Game.hpp`, `GameWindow.cpp`, `GameSelection.cpp`, `GamePanels.cpp`, `GameLookAt.cpp`, `SimulationHost.hpp`, `SimulationHost.cpp` |
-| startup | 6k | `Startup.hpp`, `Startup.cpp`, `UserData.hpp` |
+| ui | 21k | `main.cpp`, `Game.hpp`, `GameWindow.cpp`, `GameSelection.cpp`, `GamePanels.cpp`, `GameLookAt.cpp`, `SimulationHost.hpp`, `SimulationHost.cpp`, `Platform.hpp` |
+| startup | 9k | `Startup.hpp`, `Startup.cpp`, `UserData.hpp`, `Platform.hpp` |
 | loading-screen | 1k | `LoadingScreen.hpp`, `LoadingScreen.cpp` |
 | menu | 2k | `MainMenu.hpp`, `MainMenu.cpp`, `MenuTests.cpp` |
-| updater | 5k | `Updater.hpp`, `Updater.cpp`, `UpdateFiles.hpp`, `UpdateVersionTests.cpp`, `UpdateFilesTests.cpp` |
+| updater | 16k | `Updater.hpp`, `Updater.cpp`, `UpdateFiles.hpp`, `UpdateApply.hpp`, `Platform.hpp`, `main.cpp` (the updater exe's, `tools/updater/`), `UpdateVersionTests.cpp`, `UpdateFilesTests.cpp`, `UpdateApplyTests.cpp` |
 | ui-theme | 5k | `UiTheme.hpp`, `UiTheme.cpp`, `UiPanels.cpp` |
 | body-lists | 2k | `BodyLists.hpp`, `BodyLists.cpp`, `BodyListsTests.cpp` |
 | route-lists | 2k | `RouteLists.hpp`, `RouteLists.cpp`, `RouteListsTests.cpp` |
@@ -281,8 +281,10 @@ anonymous namespace. `docs/MODULES.md` says which files to open for a task.
 | `GamePanels.cpp` | Drawing a frame - the rain, the lights, the camera - and the City panel with its speed, save and "Force rain" test aids. |
 | `GameLookAt.cpp` | The --look-at shots: each one's light and camera and saved file; the F12 screenshot. |
 | `MainMenu.hpp/.cpp` | The main menu before any world exists (task AJ3): the splash cropped to fill the window, Continue, New Game with its confirmation, Quit, the version in the corner. The pure parts (what the buttons do, what the confirmation's answer decides) are header-inline for `MenuTests.cpp`. The update check (task AJ4) starts on a worker when the menu appears; while a newer version stands the Update button (task AJ5) downloads, verifies and stages it on a worker of its own, its line showing the state. A bare launch shows it; any argument skips it. |
-| `Updater.hpp/.cpp` | The update check (task AJ4) and the download's flow (task AJ5): `CompareVersions`, `ParseLatestRelease` and `AssetFileName` header-inline for `UpdateVersionTests.cpp`; `CheckLatestRelease` - the `URLDownloadToFile` of `releases/latest`, parsed with glaze and compared with the compiled-in version, silent on failure - and `DownloadAndStageUpdate` - the zip and its `.sha256` downloaded, the hash checked, the update staged. |
-| `UpdateFiles.hpp` | The update's files (task AJ5): the bcrypt hash check and the staging (tar.exe extraction, marker, apply script), header-only like `UserData.hpp` so `layout_tests` reads them without linking `Updater.cpp`. |
+| `Updater.hpp/.cpp` | The update check (task AJ4) and the download's flow (task AJ5): `CompareVersions`, `ParseLatestRelease` and `AssetFileName` header-inline for `UpdateVersionTests.cpp`; `CheckLatestRelease` - the curl download of `releases/latest`, parsed with glaze and compared with the compiled-in version, silent on failure - and `DownloadAndStageUpdate` - the zip and its `.sha256` downloaded, the hash checked, the update staged. |
+| `UpdateFiles.hpp` | The update's files (task AJ5, reworked by decision 14): the tree's own SHA256 and the staging (miniz extraction, marker), header-only like `UserData.hpp` so `layout_tests` reads them without linking `Updater.cpp`. |
+| `UpdateApply.hpp` | The update's mirror (decision 14): what the old Mechapunk.bat handed to robocopy, in plain std::filesystem - the payload folder's place inside the staging folder and the mirror that copies the payload over the install folder, deletes what it lacks and skips the updater's own exe. Header-only, read by `UpdateApplyTests.cpp` and the updater exe. |
+| `Platform.hpp` | The game's platform lines (decision 14): the folder its own exe runs from (the startup's working-directory guard) and the process spawn and wait (the detached updater exe, the synchronous curl run). Header-only, Windows and POSIX branches; nothing else in the game reads an exe path or spawns a process. |
 | `UserData.hpp` | Where the player's files live (task AJ): the user data directory under `%LOCALAPPDATA%`, the default save path and the UI ini paths - header-only, shared by the startup and the building lab (which does not link `Startup.cpp`). |
 | `UiTheme.hpp/.cpp` | The panels' neon look (`theme::Apply`: font, shape, colours) and the palette the panels colour text and bars with (`theme::kTitle`, `kLink`, `kGood`, `kBad`, `kWarning`, ...). |
 

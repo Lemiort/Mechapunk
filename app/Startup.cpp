@@ -16,6 +16,7 @@
 #include <system_error>
 #include <thread>
 #include <utility>
+#include <vector>
 
 #include <GLFW/glfw3.h>
 #include <glm/geometric.hpp>
@@ -25,6 +26,9 @@
 #include "CityView.hpp"
 #include "GameRenderer.hpp"
 #include "LoadingScreen.hpp"
+#include "Platform.hpp"
+#include "UpdateApply.hpp"
+#include "UpdateFiles.hpp"
 
 #include "mechapunk/sim/GameTime.hpp"
 #include "mechapunk/sim/Save.hpp"
@@ -260,6 +264,35 @@ bool SaveAvailable(const Options& options) {
         return true;
     }
     return !options.saveGiven && std::filesystem::exists(kLegacySaveName);
+}
+
+void SpawnUpdaterIfStaged() {
+    // Decision 14: the update applies when the game closes. When the marker
+    // stands under the update folder, spawn the updater exe detached with
+    // the paths and this process's id: it waits for the process to exit -
+    // so the mirror never runs while the install folder holds an open
+    // file - then mirrors the staging payload and clears the marker.
+    const std::filesystem::path updateDirectory =
+        UserDataDirectory() / "update";
+    const std::filesystem::path markerPath = updateDirectory / kUpdateMarkerName;
+    std::error_code ec;
+    if (!std::filesystem::exists(markerPath, ec)) {
+        return;
+    }
+    const std::filesystem::path exeFolder = ExeFolder();
+    const std::vector<std::string> arguments = {
+        "--staging", (updateDirectory / kUpdateStagingName).string(),
+        "--install", exeFolder.string(),
+        "--marker", markerPath.string(),
+        "--pid", std::to_string(CurrentProcessId()),
+    };
+    if (SpawnDetached(exeFolder / kUpdaterExeName, arguments)) {
+        spdlog::info("Update: staged - the updater applies it when the game "
+                     "closes.");
+    } else {
+        spdlog::warn("Update: the updater did not start; the marker stays "
+                     "for the next clean exit.");
+    }
 }
 
 BootResult LoadWorldOnScreen(GLFWwindow& window, const Options& options) {

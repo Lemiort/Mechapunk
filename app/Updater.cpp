@@ -1,13 +1,10 @@
-// The update check itself (task AJ4) and the download's flow (task AJ5):
-// the downloads, the logs and the comparison the menu's workers call. The
-// pure parts - the version comparison, the parse of the release JSON - are
-// header-inline in Updater.hpp, the update's files in UpdateFiles.hpp; this
-// file is the part that needs Windows.
-
-// First of the includes: UpdateFiles.hpp defines NOMINMAX and the lean
-// windows.h, which must land before urlmon.h's own windows.h chain or the
-// min and max macros would follow it into this file.
-#include "UpdateFiles.hpp"
+// The update check itself (task AJ4) and the download's flow (task AJ5,
+// reworked by decision 14): the downloads, the logs and the comparison the
+// menu's workers call. The pure parts - the version comparison, the parse
+// of the release JSON - are header-inline in Updater.hpp and the update's
+// files in UpdateFiles.hpp; the download runs the curl the OS carries on
+// both platforms through the process line in Platform.hpp, so this file
+// needs no OS header of its own.
 
 #include <spdlog/spdlog.h>
 
@@ -15,17 +12,11 @@
 #include <fstream>
 #include <iterator>
 #include <string>
+#include <vector>
 
-// The download is a Windows built-in (decision 11): urlmon's
-// URLDownloadToFile - the spec said shell32, but the function lives in
-// urlmon, and mingw's liburlmon.a is what links it. It fails on every HTTP
-// error status and writes nothing: a repository without releases answers
-// 404, and that lands here as any other failure - the silent answer the
-// check wants (decision 9).
-#include <urlmon.h>
-
+#include "Platform.hpp"
+#include "UpdateFiles.hpp"
 #include "Updater.hpp"
-
 #include "UserData.hpp"
 
 namespace mechapunk {
@@ -34,21 +25,16 @@ namespace {
 // The public repository's releases endpoint: the check asks whether a
 // newer version stands (decisions 1 and 9). Unauthenticated calls are
 // rate-limited to 60 an hour, enough for a start-up check.
-constexpr const wchar_t* kReleasesLatestUrl =
-    L"https://api.github.com/repos/Lemiort/Mechapunk/releases/latest";
+constexpr const char* kReleasesLatestUrl =
+    "https://api.github.com/repos/Lemiort/Mechapunk/releases/latest";
 
-// A URL as the wide string URLDownloadToFileW takes: the JSON's URLs are
-// ASCII in practice, UTF-8 decoded all the same.
-std::wstring ToWide(std::string_view text) {
-    if (text.empty()) {
-        return {};
-    }
-    const int length = MultiByteToWideChar(
-        CP_UTF8, 0, text.data(), static_cast<int>(text.size()), nullptr, 0);
-    std::wstring wide(static_cast<std::size_t>(length), L'\0');
-    MultiByteToWideChar(CP_UTF8, 0, text.data(), static_cast<int>(text.size()),
-                        wide.data(), length);
-    return wide;
+// The curl the OS carries (decision 14): Windows 10 1803 and later ship it
+// in System32, every Linux carries it beside the system. -f fails on HTTP
+// error statuses, -sS stays quiet but speaks up, -L follows the redirect to
+// the download host, -o writes the file. True when curl exits 0.
+bool DownloadWithCurl(const std::string& url,
+                      const std::filesystem::path& destination) {
+    return RunProcessSync("curl", {"-fsSL", "-o", destination.string(), url});
 }
 
 }  // namespace
@@ -65,15 +51,11 @@ UpdateCheckResult CheckLatestRelease() {
     const std::filesystem::path jsonPath = updateDirectory / "latest.json";
 
     // The download blocks - it runs on the menu's worker, never on the
-    // thread that draws. S_OK or nothing: no network, no release or any
-    // HTTP error are the same silent answer, logged once (decision 9).
-    const HRESULT hr =
-        URLDownloadToFileW(nullptr, kReleasesLatestUrl, jsonPath.c_str(), 0,
-                           nullptr);
-    if (hr != S_OK) {
-        spdlog::info("Update check: no release known (download HRESULT "
-                     "0x{:08X}).",
-                     static_cast<unsigned long>(hr));
+    // thread that draws. No network, no release (the endpoint answers 404
+    // while the repository holds none) or any HTTP error: the same silent
+    // answer, logged once (decision 9).
+    if (!DownloadWithCurl(kReleasesLatestUrl, jsonPath)) {
+        spdlog::info("Update check: no release known (the download failed).");
         return result;
     }
 
@@ -117,10 +99,8 @@ UpdateFlowState DownloadAndStageUpdate(const std::string& zipUrl,
     const std::string zipName = AssetFileName(zipUrl);
     const std::filesystem::path zipPath = updateDirectory / zipName;
     const std::filesystem::path hashPath = updateDirectory / (zipName + ".sha256");
-    if (URLDownloadToFileW(nullptr, ToWide(zipUrl).c_str(), zipPath.c_str(), 0,
-                           nullptr) != S_OK ||
-        URLDownloadToFileW(nullptr, ToWide(sha256Url).c_str(),
-                           hashPath.c_str(), 0, nullptr) != S_OK) {
+    if (!DownloadWithCurl(zipUrl, zipPath) ||
+        !DownloadWithCurl(sha256Url, hashPath)) {
         spdlog::info("Update: download failed ({}).", zipUrl);
         return UpdateFlowState::Failed;
     }
@@ -135,17 +115,16 @@ UpdateFlowState DownloadAndStageUpdate(const std::string& zipUrl,
         return UpdateFlowState::Failed;
     }
 
-    // The staging (decision 10): the zip extracted into the staging
-    // folder, then the marker and the apply script with the concrete
-    // paths - the install folder read of the exe's own path.
+    // The staging (decision 10, reworked by decision 14): the zip
+    // extracted into the staging folder with miniz, then the marker the
+    // updater exe looks for. The updater applies it when the game closes.
     if (!StageUpdate(zipPath, updateDirectory / kUpdateStagingName,
-                     InstallFolder(), updateDirectory / kUpdateMarkerName,
-                     updateDirectory / kUpdateScriptName)) {
+                     updateDirectory / kUpdateMarkerName)) {
         spdlog::info("Update: staging failed.");
         return UpdateFlowState::Failed;
     }
-    spdlog::info("Update: staged - it applies on the next start through "
-                 "Mechapunk.bat.");
+    spdlog::info("Update: staged - the updater applies it when the game "
+                 "closes.");
     return UpdateFlowState::Staged;
 }
 

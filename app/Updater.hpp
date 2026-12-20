@@ -87,8 +87,8 @@ struct UpdateCheckResult {
 };
 
 // What the Update button's click set in motion (task AJ5): the menu shows
-// the state while it stands - downloading, staged (the next start through
-// Mechapunk.bat applies it, task AJ6) or failed (the log says why). Idle
+// the state while it stands - downloading, staged (decision 14's updater
+// exe applies it when the game closes) or failed (the log says why). Idle
 // is before the click.
 enum class UpdateFlowState { Idle, Downloading, Staged, Failed };
 
@@ -172,16 +172,16 @@ struct ReleaseJson {
 // release, a parse error - logs through spdlog and leaves the result "no
 // update known". The menu starts it on a worker when it appears, once per
 // start, and never blocks on it. Defined in Updater.cpp: it needs the
-// Windows download and the compiled-in version.
+// process line and the compiled-in version.
 [[nodiscard]] UpdateCheckResult CheckLatestRelease();
 
-// The download's flow (decision 10, task AJ5): the release's zip and its
-// .sha256 asset into the update folder, the hash checked with bcrypt (a
-// mismatch deletes both files), then the update staged - the zip extracted
-// with the tar.exe Windows ships, the marker and the apply script written.
-// Runs on the menu's worker when the Update button is clicked; every
-// failure logs and answers Failed. Defined in Updater.cpp: it needs the
-// Windows download.
+// The download's flow (decision 10, task AJ5, reworked by decision 14): the
+// release's zip and its .sha256 asset into the update folder - the curl the
+// OS carries downloads them - the hash checked with the tree's own SHA256
+// (a mismatch deletes both files), then the update staged - the zip
+// extracted with miniz, the marker written. Runs on the menu's worker when
+// the Update button is clicked; every failure logs and answers Failed.
+// Defined in Updater.cpp: it needs the process line.
 [[nodiscard]] UpdateFlowState DownloadAndStageUpdate(const std::string& zipUrl,
                                                      const std::string& sha256Url);
 

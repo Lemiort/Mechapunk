@@ -103,9 +103,11 @@ add_executable(
     MenuTests.cpp
     UpdateVersionTests.cpp
     UpdateFilesTests.cpp
+    UpdateApplyTests.cpp
 )
-# bcrypt: UpdateFiles.hpp hashes with it header-only (task AJ5).
-target_link_libraries(layout_tests PRIVATE mechapunk_layout GTest::gtest_main bcrypt)
+# miniz: UpdateFiles.hpp extracts with it header-only (task AJ5, decision
+# 14); the mirror tests read UpdateApply.hpp, which is plain std::filesystem.
+target_link_libraries(layout_tests PRIVATE mechapunk_layout GTest::gtest_main miniz::miniz)
 target_compile_definitions(layout_tests PRIVATE
     MECHAPUNK_MODEL_DIR="${CMAKE_SOURCE_DIR}/assets/models"
 )

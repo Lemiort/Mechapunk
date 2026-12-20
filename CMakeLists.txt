@@ -14,6 +14,9 @@ set(MECHAPUNK_VERSION "0.1.0" CACHE STRING "Release version")
 # Dear ImGui with it. The simulation writes its saves with glaze.
 find_package(nee REQUIRED CONFIG)
 find_package(glaze CONFIG REQUIRED)
+# The update's zip extraction (decision 14): miniz carries the zip the
+# release serves, where decision 11 named the tar.exe Windows ships.
+find_package(miniz CONFIG REQUIRED)
 
 include(CTest)
 
@@ -107,11 +110,20 @@ add_executable(mechapunk
     app/UiPanels.cpp
     app/UiTheme.cpp
 )
-# urlmon: the update check's URLDownloadToFile; bcrypt: the update's
-# SHA256 hash (task AJ4/AJ5, decision 11).
-target_link_libraries(mechapunk PRIVATE mechapunk_layout nee::nee mechapunk::sim urlmon bcrypt)
+# miniz: the update's zip extraction (decision 14). The download runs the
+# curl the OS carries and the hash is the tree's own SHA256 - no other
+# library the game links.
+target_link_libraries(mechapunk PRIVATE mechapunk_layout nee::nee mechapunk::sim miniz::miniz)
 # The version the game shows (task AJ2), read of MECHAPUNK_VERSION above.
 target_compile_definitions(mechapunk PRIVATE MECHAPUNK_RELEASE_VERSION="${MECHAPUNK_VERSION}")
+
+# The tiny updater exe (decision 14): the update's last step. The game
+# spawns it detached at clean exit when the marker stands; it waits for the
+# game's process to exit, mirrors the staging payload over its own folder
+# and clears the marker. Plain std::filesystem plus Platform.hpp's process
+# line - no engine, no simulation, nothing to load.
+add_executable(mechapunk-update tools/updater/main.cpp)
+target_include_directories(mechapunk-update PRIVATE app)
 
 # The building lab: one building of the building kit, every parameter of its
 # generation in the UI.
@@ -186,13 +198,14 @@ file(COPY "${MECHAPUNK_UI_FONT}" DESTINATION ${CMAKE_CURRENT_BINARY_DIR}/fonts)
 
 # ---- Release bundle -------------------------------------------------------
 # `cmake --build <dir> --target bundle` makes <dir>/dist/Mechapunk-<version>/
-# (game, assets, compiler runtime DLLs, launcher) and a .zip beside it.
-# The game loads assets relative to the working directory, so players start
-# it through Mechapunk.bat, which changes to its own folder first.
+# (game, updater, assets, compiler runtime DLLs) and a .zip beside it. The
+# game loads assets relative to its working directory, and the double-click
+# path is covered inside: when the working directory holds none, startup
+# runs the game from its own exe's folder (decision 14).
 set(MECHAPUNK_BUNDLE_NAME "Mechapunk-${MECHAPUNK_VERSION}")
 set(MECHAPUNK_BUNDLE_DIR "${CMAKE_BINARY_DIR}/dist/${MECHAPUNK_BUNDLE_NAME}")
 
-install(TARGETS mechapunk mechapunk-sim RUNTIME DESTINATION .)
+install(TARGETS mechapunk mechapunk-update mechapunk-sim RUNTIME DESTINATION .)
 foreach(dir shaders fonts models textures)
     install(DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/${dir}" DESTINATION .)
 endforeach()
@@ -211,18 +224,11 @@ if(MECHAPUNK_RUNTIME_DLLS)
     install(FILES ${MECHAPUNK_RUNTIME_DLLS} DESTINATION .)
 endif()
 
-# The launcher (task AJ6, decision 10): start through it and a staged
-# update applies first - the marker stands when the menu's Update button
-# staged one (AJ5), and the apply script it wrote mirrors the staging
-# payload over this folder and clears the marker. The game starts either
-# way: an update is never forced (decision 9). Starting mechapunk.exe
-# directly skips the apply.
-file(WRITE "${CMAKE_BINARY_DIR}/bundle/Mechapunk.bat"
-    "@echo off\r\n"
-    "cd /d \"%~dp0\"\r\n"
-    "if exist \"%LOCALAPPDATA%\\Mechapunk\\update\\pending\" call \"%LOCALAPPDATA%\\Mechapunk\\update\\apply-update.cmd\"\r\n"
-    "start \"\" \"%~dp0mechapunk.exe\" %*\r\n")
-install(FILES "${CMAKE_BINARY_DIR}/bundle/Mechapunk.bat" DESTINATION .)
+# The updater exe (decision 14) rides along: the game spawns it at clean
+# exit when a staged update stands, and it mirrors the staging payload over
+# this folder while skipping its own running exe. The bundle ships no
+# launcher and no scripts - a double-click starts mechapunk.exe and the
+# working-directory guard inside reads the game's assets from its folder.
 install(FILES docs/PLAYER_README.md DESTINATION . RENAME README.md)
 install(FILES "${NEE_ASSET_DIR}/LICENSE" DESTINATION . OPTIONAL)
 
@@ -238,6 +244,6 @@ add_custom_target(bundle
             "${CMAKE_BINARY_DIR}/dist/${MECHAPUNK_BUNDLE_NAME}.zip"
             --format=zip "${MECHAPUNK_BUNDLE_NAME}"
     WORKING_DIRECTORY "${CMAKE_BINARY_DIR}/dist"
-    DEPENDS mechapunk mechapunk-sim
+    DEPENDS mechapunk mechapunk-update mechapunk-sim
     COMMENT "Packing ${MECHAPUNK_BUNDLE_NAME}"
     VERBATIM)

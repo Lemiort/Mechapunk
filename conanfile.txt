@@ -5,6 +5,12 @@
 nee/0.1.0
 # Saves are JSON, written by the simulation itself.
 glaze/8.4.0
+# The update (decision 14): miniz extracts the release's zip - cross-platform
+# C where decision 11 named the tar.exe Windows ships. The download shells
+# out to the curl the OS carries on both platforms and the hash is the
+# tree's own SHA256: no conan recipe fits the hash (picohash is absent from
+# conan-center) and openssl does not build under mingw here.
+miniz/3.0.2
 
 [test_requires]
 gtest/1.14.0

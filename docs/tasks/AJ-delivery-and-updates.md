@@ -64,20 +64,24 @@ never forced.
    compared component-wise with the compiled-in one. A failure - no network,
    no release, a parse error - is silent and logged; the menu never blocks
    on it and never nags twice in one start.
-10. **The update flow.** Download the zip and its `.sha256` to
-    `%LOCALAPPDATA%\Mechapunk\update`, verify the hash (bcrypt's SHA256),
-    extract with the `tar.exe` Windows ships (a zip is a zip to bsdtar),
-    stage it, and write the marker plus an apply script holding the
-    concrete paths. **The apply happens on the next start, through
-    Mechapunk.bat**: it mirrors the staging folder over the install folder
-    (`robocopy /MIR`, excluding the bat itself, which ships with the
-    bundle and never changes), clears the marker and starts the game. No
-    helper process, no automatic relaunch: the update lands when the
-    player next starts. Launching `mechapunk.exe` directly skips the
-    apply - the README teaches the bat.
-11. **Windows built-ins only**: `URLDownloadToFile` (shell32) for the
-    downloads, bcrypt for the hash, `tar.exe` for the extraction - no new
-    Conan dependencies, no COM fiddling.
+10. **The update flow** (revised 2026-12-20 by decision 14). Download the
+    zip and its `.sha256` to `%LOCALAPPDATA%\Mechapunk\update`, verify the
+    hash (the tree's own SHA256), extract with miniz, stage it and write the
+    marker. **The apply happens at a clean exit, through a tiny updater
+    exe**: when the marker stands, the game spawns `mechapunk-update.exe`
+    detached at its last clean moment, passing the paths and its own
+    process id; the updater waits for the game to exit - so the mirror
+    never runs while the install folder holds an open file - mirrors the
+    staging payload over the install folder (plain std::filesystem,
+    skipping the updater's own exe, which ships with the bundle and never
+    self-updates) and clears the marker. No relaunch: the next start is
+    the new version. A crashed game spawns nothing, the marker stays and
+    the next clean exit tries again. The old shape - the apply script and
+    Mechapunk.bat applying it on the next start - is gone.
+11. **Windows built-ins only** (revised 2026-12-20 by decision 14; the
+    original choice stands for the shape of the code, the libraries moved):
+    `URLDownloadToFile` (shell32) for the downloads, bcrypt for the hash,
+    `tar.exe` for the extraction. Decision 14 replaced all three.
 12. **Publishing** (AJ7): `scripts/release.ps1` reconfigures the build
     with the version, builds the bundle, hashes the zip and
     `gh release create`s the tag, the release and the assets (the user's
@@ -87,6 +91,22 @@ never forced.
     manifests, an automatic relaunch after the apply, save slots, and
     moving the F12 screenshots (throwaway; the install folder holds them
     today).
+14. **The libraries move off the Windows built-ins** (user-driven,
+    2026-12-20): no `windows.h`, bcrypt or urlmon in the game code, no
+    `.bat`/`.cmd` scripts - the apply becomes a tiny compiled updater exe
+    ("like other games do"), decision 10 revised above. What landed, after
+    the conan probe: **miniz** (conan) extracts the zip; the download
+    shells out to the **curl the OS carries** on both platforms (one
+    synchronous process line in `Platform.hpp`, the OS cert store
+    verifies); the hash is a **small in-tree SHA256** in `UpdateFiles.hpp`,
+    tested against the RFC vectors. Rejected on the probe's facts:
+    cpp-httplib's TLS is OpenSSL-only and openssl publishes no mingw
+    binaries - its conan build dies on a cygwin perl the build environment
+    injects; picohash is absent from conan-center. The updater exe is the
+    only place a process wait lives, and startup's working-directory
+    guard (a double-click must find the assets without `cd /d %~dp0`) the
+    only place an exe path is read - both in `Platform.hpp` or the
+    updater's own tiny main.
 
 ## Steps
 
