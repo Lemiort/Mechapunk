@@ -63,6 +63,10 @@ CURLcode DownloadFile(const std::string& url,
     CURLcode code = CURLE_WRITE_ERROR;
     if (file) {
         curl_easy_setopt(curl, CURLOPT_URL, url.c_str());
+        // GitHub's API refuses requests without a User-Agent with a 403,
+        // and this libcurl build sends no default - the app names itself.
+        curl_easy_setopt(curl, CURLOPT_USERAGENT,
+                         "Mechapunk/" MECHAPUNK_RELEASE_VERSION);
         curl_easy_setopt(curl, CURLOPT_FOLLOWLOCATION, 1L);
         curl_easy_setopt(curl, CURLOPT_FAILONERROR, 1L);
         curl_easy_setopt(curl, CURLOPT_CONNECTTIMEOUT, 15L);
@@ -74,8 +78,16 @@ CURLcode DownloadFile(const std::string& url,
             code = CURLE_WRITE_ERROR;
         }
     }
+    // What the server answered, for the failure's log line: libcurl's
+    // error string alone cannot tell a 404 from a 403 from a 400.
+    long httpCode = 0;
+    if (code != CURLE_OK) {
+        curl_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, &httpCode);
+    }
     curl_easy_cleanup(curl);
     if (code != CURLE_OK) {
+        spdlog::warn("Download failed ({}): {} - the server answered {}.",
+                     url, curl_easy_strerror(code), httpCode);
         std::error_code ec;
         std::filesystem::remove(destination, ec);
     }
