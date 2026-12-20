@@ -64,7 +64,11 @@ void MainMenu::DrawFrame() {
                      ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoScrollbar |
                      ImGuiWindowFlags_NoSavedSettings);
 
-    // The splash letterboxed: scaled to fit, centred, black around it.
+    // The splash letterboxed: scaled to fit, centred, black around it. The
+    // decoded pixels are bottom-left first - the engine's upload order,
+    // where v = 0 is the bottom row - while ImGui draws top-down and takes
+    // v = 0 at the top of the image, so the UVs go upside down or the art
+    // shows inverted.
     if (splash_ != nullptr) {
         const float scale =
             std::min(io.DisplaySize.x / splashWidth_,
@@ -73,7 +77,8 @@ void MainMenu::DrawFrame() {
         ImGui::SetCursorPos(
             ImVec2{(io.DisplaySize.x - size.x) * 0.5F,
                    (io.DisplaySize.y - size.y) * 0.5F});
-        ImGui::Image((ImTextureID)(std::intptr_t)splash_->GetTextureID(), size);
+        ImGui::Image((ImTextureID)(std::intptr_t)splash_->GetTextureID(), size,
+                     ImVec2{0.0F, 1.0F}, ImVec2{1.0F, 0.0F});
     }
 
     // The buttons, centred as one group.
