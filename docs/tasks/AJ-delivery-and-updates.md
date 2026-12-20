@@ -135,6 +135,23 @@ never forced.
     install folder never loses its updater, the marker stands and the
     next clean exit tries again. A payload without an updater leaves the
     installed one alone.
+ 17. **The menu warns before Continue on another version's save**
+    (user-driven, 2026-12-20, from the question "do you have a warning
+    dialog if the save loaded on Continue has a different version?"): an
+    update that raises the save version leaves the player's city at a
+    version this game no longer reads - and Continue, live on the save's
+    existence alone, used to drop the player into a new city with nothing
+    on screen saying so (the old save survived as `.broken`, the boot's
+    doing, but only the log knew). The user picked the menu-side
+    pre-check: `ReadSaveStanding` (`Startup.cpp`, replacing
+    `SaveAvailable`) reads the version from the save's head -
+    `sim::ParseSaveVersion` (`Save.hpp/.cpp`, read by `SaveTests.cpp`),
+    a bounded prefix, no parse of the city - and the menu
+    (`MainMenu.hpp/.cpp`, read by `MenuTests.cpp`) warns before Continue
+    when the version stands outside the window: the save's version, the
+    window this game reads, and the choice - start the new city (the
+    boot keeps the old save as `.broken`) or stay. A version that
+    cannot be read is left to the boot's refusal.
 
 ## Steps
 

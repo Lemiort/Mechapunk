@@ -22,6 +22,8 @@
 #include "MainMenu.hpp"
 #include "Startup.hpp"
 
+#include "mechapunk/sim/Save.hpp"
+
 namespace mechapunk {
 namespace {
 
@@ -45,7 +47,7 @@ MainMenu::MainMenu(GLFWwindow& window, const Options& options)
         splashHeight_ = image->height;
         splash_ = std::make_unique<Texture2D>(std::move(*image));
     }
-    saveAvailable_ = SaveAvailable(options);
+    save_ = ReadSaveStanding(options);
 
     // The update check starts the moment the menu appears (task AJ4,
     // decision 9): once per start, on its own worker, never blocking the
@@ -127,7 +129,7 @@ void MainMenu::DrawFrame() {
     }
 
     // The buttons, centred as one group.
-    const MenuLayout layout = MenuLayoutFor(saveAvailable_);
+    const MenuLayout layout = MenuLayoutFor(save_.state);
     const float buttonHeight = ImGui::GetFrameHeight();
     const float gap = ImGui::GetStyle().ItemSpacing.y;
     const float groupHeight = 3.0F * buttonHeight + 2.0F * gap;
@@ -137,8 +139,14 @@ void MainMenu::DrawFrame() {
     ImGui::BeginDisabled(!layout.canContinue);
     ImGui::SetCursorPos(ImVec2{x, y});
     if (ImGui::Button("Continue", ImVec2{kButtonWidth, 0.0F})) {
-        choice_ = {.proceed = true, .startNew = false};
-        decided_ = true;
+        if (save_.state == SaveState::Stale) {
+            // Decision 17: the version stands outside the window - the
+            // warning comes before the city is left, not after.
+            ImGui::OpenPopup("Old save?");
+        } else {
+            choice_ = {.proceed = true, .startNew = false};
+            decided_ = true;
+        }
     }
     ImGui::EndDisabled();
     y += buttonHeight + gap;
@@ -173,6 +181,38 @@ void MainMenu::DrawFrame() {
             ImGui::CloseCurrentPopup();
             if (NewGameOutcomeFor(start) == NewGameOutcome::Start) {
                 choice_ = {.proceed = true, .startNew = true};
+                decided_ = true;
+            }
+        }
+        ImGui::EndPopup();
+    }
+
+    // The stale save's warning (decision 17): the boot would refuse the
+    // version, keep the save as .broken and start a new city - the menu
+    // says so before the click instead of after it.
+    if (ImGui::BeginPopupModal("Old save?", nullptr,
+                               ImGuiWindowFlags_AlwaysAutoResize)) {
+        const std::string window =
+            sim::kOldestSupportedSaveVersion == sim::kCurrentSaveVersion
+                ? std::to_string(sim::kCurrentSaveVersion)
+                : std::format("{} to {}", sim::kOldestSupportedSaveVersion,
+                              sim::kCurrentSaveVersion);
+        ImGui::Text("This city was saved by version %llu; this game reads %s.",
+                    static_cast<unsigned long long>(
+                        save_.version.value_or(0)),
+                    window.c_str());
+        ImGui::Text("Continuing starts a new city - the old save");
+        ImGui::Text("stays as .broken.");
+        const bool start = ImGui::Button("Start a new city");
+        ImGui::SameLine();
+        const bool stay = ImGui::Button("Stay");
+        if (start || stay) {
+            ImGui::CloseCurrentPopup();
+            if (start) {
+                // The boot takes the continue path: it refuses the
+                // version, keeps the save as .broken and generates the
+                // new city (Startup.cpp).
+                choice_ = {.proceed = true, .startNew = false};
                 decided_ = true;
             }
         }

@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <expected>
 #include <filesystem>
+#include <optional>
 #include <span>
 #include <string>
 #include <string_view>
@@ -61,6 +62,15 @@ struct Migration {
 // not validate it; World::FromState does.
 [[nodiscard]] std::expected<WorldState, std::string> DeserializeWorld(
     std::string_view json);
+
+// Reads the save's version from the head of its file - the caller hands a
+// bounded prefix, the version standing near the top (format, version,
+// gameVersion, world, in that order). Nothing when the head is not a
+// Mechapunk save's or holds no readable version: the menu's pre-check
+// (decision 17) asks this before Continue, and the boot's full read
+// refuses what it cannot parse.
+[[nodiscard]] std::optional<std::uint64_t> ParseSaveVersion(
+    std::string_view head);
 
 // Writes to a temporary file next to `path`, then renames it over `path`, so
 // an interrupted save never leaves a truncated file behind.

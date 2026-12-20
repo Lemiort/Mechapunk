@@ -226,6 +226,36 @@ TEST(Save, RejectsForeignNewerAndBrokenSaves) {
     EXPECT_FALSE(unknown);
 }
 
+TEST(Save, ParseSaveVersionReadsTheHeadsVersion) {
+    // The writer's head: the format line, then the version, prettified -
+    // the menu's pre-check (decision 17) reads this much without parsing
+    // the city.
+    EXPECT_EQ(sim::ParseSaveVersion(
+                  "{\n   \"format\": \"mechapunk-save\",\n   \"version\": 83,\n"
+                  "   \"gameVersion\": \"0.83.0\","),
+              83u);
+    // A compact head reads the same.
+    EXPECT_EQ(
+        sim::ParseSaveVersion(
+            R"({"format":"mechapunk-save","version":82,"gameVersion":"0.82.0",)"),
+        82u);
+    // Not a save's head, or no version in it.
+    EXPECT_FALSE(sim::ParseSaveVersion(""));
+    EXPECT_FALSE(sim::ParseSaveVersion("{\"version\": 83}"));
+    EXPECT_FALSE(sim::ParseSaveVersion("{\"format\": \"other\"}"));
+    EXPECT_FALSE(sim::ParseSaveVersion(
+        "{\"format\": \"mechapunk-save\", \"world\": {"));
+    // The version key without a number.
+    EXPECT_FALSE(sim::ParseSaveVersion(
+        "{\"format\": \"mechapunk-save\", \"version\": ,\"world\": {"));
+    // The version stands before the world's contents: a "version" string
+    // deeper in the head does not confuse the read.
+    EXPECT_EQ(sim::ParseSaveVersion(
+                  "{\n   \"format\": \"mechapunk-save\",\n   \"version\": 83,\n"
+                  "   \"world\": {\"note\": \"version 99 inside\"}"),
+              83u);
+}
+
 TEST(Save, ShippedMigrationsCoverEveryVersion) {
     for (std::uint32_t version = sim::kOldestSupportedSaveVersion;
          version < sim::kCurrentSaveVersion; ++version) {

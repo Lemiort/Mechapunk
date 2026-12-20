@@ -2,12 +2,14 @@
 #include "mechapunk/sim/Save.hpp"
 
 #include <array>
+#include <charconv>
 #include <cstdint>
 #include <expected>
 #include <filesystem>
 #include <format>
 #include <fstream>
 #include <iterator>
+#include <optional>
 #include <span>
 #include <string>
 #include <string_view>
@@ -341,6 +343,40 @@ std::expected<WorldState, std::string> DeserializeWorld(std::string_view json) {
             glz::format_error(error, *worldJson)));
     }
     return state;
+}
+
+std::optional<std::uint64_t> ParseSaveVersion(std::string_view head) {
+    // Anchor on the format's value - the head of every Mechapunk save -
+    // then the version key that follows it, and parse its number.
+    const std::size_t format = head.find(kSaveFormatName);
+    if (format == std::string_view::npos) {
+        return std::nullopt;
+    }
+    constexpr std::string_view kVersionKey = "\"version\"";
+    const std::size_t key = head.find(kVersionKey, format);
+    if (key == std::string_view::npos) {
+        return std::nullopt;
+    }
+    // The colon, then the number - the writer prettifies, so spaces may
+    // stand around both.
+    const std::string_view rest = head.substr(key + kVersionKey.length());
+    const std::size_t colon = rest.find(':');
+    if (colon == std::string_view::npos) {
+        return std::nullopt;
+    }
+    std::string_view number = rest.substr(colon + 1);
+    const std::size_t first = number.find_first_not_of(" \t\r\n");
+    if (first == std::string_view::npos) {
+        return std::nullopt;
+    }
+    number = number.substr(first);
+    std::uint64_t version = 0;
+    const std::from_chars_result parsed = std::from_chars(
+        number.data(), number.data() + number.size(), version);
+    if (parsed.ec != std::errc{} || parsed.ptr == number.data()) {
+        return std::nullopt;
+    }
+    return version;
 }
 
 std::expected<void, std::string> SaveWorldToFile(

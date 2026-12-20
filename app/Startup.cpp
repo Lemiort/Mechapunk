@@ -7,6 +7,7 @@
 #include <exception>
 #include <expected>
 #include <format>
+#include <fstream>
 #include <limits>
 #include <mutex>
 #include <optional>
@@ -53,6 +54,11 @@ sim::EntityId HabitatNear(const CityView& city, glm::vec3 near) {
 }
 
 namespace {
+// The save's head the version pre-check reads (decision 17): the writer
+// pins format, version and gameVersion near the top, so a fraction of a
+// kilobyte covers any save.
+constexpr std::size_t kSaveHeadBytes = 512;
+
 // "HH:MM", then r (rain), c (close up), i (inside a habitat) or n (the
 // navigation lines), in that order, comma separated: "05:30,20:15r,12:00cn".
 std::optional<std::vector<LookAt>> ParseLookAt(std::string_view text) {
@@ -259,11 +265,31 @@ sim::World LoadOrCreateWorld(const Options& options, const StatusSink& status) {
     return sim::World::Generate({.seed = options.seed, .robots = options.robots, .settings = settings});
 }
 
-bool SaveAvailable(const Options& options) {
+SaveStanding ReadSaveStanding(const Options& options) {
+    // The save's path: the resolved one, or the working-directory one the
+    // pickup would move (the old SaveAvailable's shape, decision 17
+    // carrying the version along).
+    std::filesystem::path path;
     if (std::filesystem::exists(options.savePath)) {
-        return true;
+        path = options.savePath;
+    } else if (!options.saveGiven &&
+               std::filesystem::exists(kLegacySaveName)) {
+        path = kLegacySaveName;
+    } else {
+        return {.state = SaveState::None, .version = std::nullopt};
     }
-    return !options.saveGiven && std::filesystem::exists(kLegacySaveName);
+    // The version from the file's head - sim::ParseSaveVersion reads it
+    // without parsing the city; a head that cannot be read leaves the
+    // boot to refuse the file.
+    std::ifstream file(path, std::ios::binary);
+    std::string head(kSaveHeadBytes, '\0');
+    file.read(head.data(), static_cast<std::streamsize>(head.size()));
+    head.resize(static_cast<std::size_t>(file.gcount()));
+    const std::optional<std::uint64_t> version =
+        file ? sim::ParseSaveVersion(head) : std::nullopt;
+    return {.state = SaveStateFor(version, sim::kOldestSupportedSaveVersion,
+                                  sim::kCurrentSaveVersion),
+            .version = version};
 }
 
 void SpawnUpdaterIfStaged() {

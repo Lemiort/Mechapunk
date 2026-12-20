@@ -13,6 +13,7 @@
 
 #include "BootAssets.hpp"
 #include "GameRenderer.hpp"
+#include "MainMenu.hpp"
 #include "UserData.hpp"
 
 #include "mechapunk/sim/World.hpp"
@@ -96,10 +97,12 @@ using StatusSink = std::function<void(std::string_view)>;
 [[nodiscard]] sim::World LoadOrCreateWorld(const Options& options,
                                            const StatusSink& status = {});
 
-// True when continuing would find a save: one at the resolved path, or the
-// working-directory one the one-time pickup would move (task AJ1). The menu
-// (task AJ3) asks it to make Continue live and New Game confirm.
-[[nodiscard]] bool SaveAvailable(const Options& options);
+// The save's standing for the menu (task AJ3, decision 17): none, or one
+// at the resolved path (or the working-directory one the one-time pickup
+// would move, task AJ1) with the version its head holds - the menu makes
+// Continue live and New Game confirm, and warns before Continue when the
+// version stands outside the window.
+[[nodiscard]] SaveStanding ReadSaveStanding(const Options& options);
 
 // Spawns the updater exe detached when an update stands staged: it waits
 // for this process to exit, mirrors the staging payload over the install

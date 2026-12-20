@@ -9,8 +9,10 @@
 // needs the window, its current GL context and the ImGui overlay, so its
 // bodies live in MainMenu.cpp.
 
+#include <cstdint>
 #include <memory>
 #include <mutex>
+#include <optional>
 #include <string>
 #include <thread>
 
@@ -24,17 +26,45 @@ namespace mechapunk {
 
 struct Options;
 
-// What the menu offers, given whether a save is available (one at the
-// resolved path, or the working-directory one the one-time pickup would
-// move): a save makes Continue live, and New Game asks before it
-// overwrites the city at the next save.
+// The save's standing for the menu's pre-check (decision 17): no save
+// stands; a save stands whose version this game reads - or whose version
+// cannot be read, left for the boot to refuse it (Startup.cpp keeps such
+// a save as .broken and starts a new city); or a save of a version
+// outside the window stands, and Continue warns before it does. The
+// version rides along for the warning's text.
+enum class SaveState { None, Readable, Stale };
+
+struct SaveStanding {
+    SaveState state{SaveState::None};
+    std::optional<std::uint64_t> version;
+};
+
+// What a save's version says: no version read leaves the boot to handle
+// the file; a version inside the window reads; a version outside it is
+// stale, older or newer alike.
+[[nodiscard]] inline SaveState SaveStateFor(
+        std::optional<std::uint64_t> version,
+        std::uint64_t oldestSupported, std::uint64_t currentVersion) {
+    if (!version) {
+        return SaveState::Readable;
+    }
+    return (*version >= oldestSupported && *version <= currentVersion)
+            ? SaveState::Readable
+            : SaveState::Stale;
+}
+
+// What the menu offers, given the save's standing: a save - readable or
+// stale - makes Continue live, and New Game asks before it overwrites the
+// city at the next save; the stale save's Continue warns instead of
+// proceeding (decision 17).
 struct MenuLayout {
     bool canContinue;
     bool confirmNewGame;
 };
 
-[[nodiscard]] inline MenuLayout MenuLayoutFor(bool saveAvailable) {
-    return {.canContinue = saveAvailable, .confirmNewGame = saveAvailable};
+[[nodiscard]] inline MenuLayout MenuLayoutFor(SaveState state) {
+    const bool saveStands = state != SaveState::None;
+    return {.canContinue = saveStands, .confirmNewGame = saveStands};
 }
 
 // What the New Game confirmation's answer decides: yes starts the new
@@ -82,7 +112,10 @@ private:
     std::unique_ptr<Texture2D> splash_;
     int splashWidth_{};
     int splashHeight_{};
-    bool saveAvailable_{};
+    // The save's standing (decision 17), read once when the menu is made -
+    // the save does not change under it - with the version for the stale
+    // save's warning.
+    SaveStanding save_;
     bool decided_{false};
     MenuChoice choice_;
     // The update check's answer (task AJ4), written by its worker and read
