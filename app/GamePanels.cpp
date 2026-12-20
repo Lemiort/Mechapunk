@@ -223,6 +223,7 @@ void Game::DrawStatusWindow(const WorldFrame* frame, double renderTick) {
             eye.x * metresPerUnit, eye.y * metresPerUnit, eye.z * metresPerUnit,
             aim.x * metresPerUnit, aim.y * metresPerUnit,
             aim.z * metresPerUnit);
+        ImGui::TextDisabled("Mechapunk " MECHAPUNK_RELEASE_VERSION);
         if (ImGui::Button("Save")) {
             auto saved = host_.Save(savePath_);
             ShowMessage(

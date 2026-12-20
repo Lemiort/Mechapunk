@@ -1,7 +1,8 @@
 # Task AJ: delivery - the game updates itself, optionally
 
 Status: re-planned twice on 2026-12-20; the second pass adds the main menu
-(user's proposal) after GitHub Releases replaced itch.io. AJ1-AJ7 not started.
+(user's proposal) after GitHub Releases replaced itch.io. AJ1 and AJ2 are
+done; AJ3-AJ7 not started.
 
 ## What and why
 
@@ -89,7 +90,7 @@ never forced.
 
 ## Steps
 
-### - [ ] AJ1. The save and the UI settings move to %LOCALAPPDATA% (startup, ui)
+### - [x] AJ1. The save and the UI settings move to %LOCALAPPDATA% (startup, ui)
 **Depends on:** nothing. **Save change:** no (the format is untouched; the file moves).
 **Open:** `app/Startup.hpp` (`Options::savePath`), `app/Startup.cpp`
 (`rg -n "savePath" app/Startup.cpp` - the default, `--save` and
@@ -126,7 +127,7 @@ working-directory save to `%LOCALAPPDATA%\Mechapunk` and says so; later
 saves, F5 and both ini files land there; `--save scratch.json` still
 writes where it is told; `tools/drive-game.ps1` still drives.
 
-### - [ ] AJ2. The game knows its release version (build, ui)
+### - [x] AJ2. The game knows its release version (build, ui)
 **Depends on:** nothing. **Save change:** no.
 **Open:** root `CMakeLists.txt` (`rg -n "MECHAPUNK_VERSION" CMakeLists.txt`
 - the cache variable, the bundle name), `app/GamePanels.cpp` (the City

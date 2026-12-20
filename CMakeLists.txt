@@ -6,6 +6,10 @@ set(CMAKE_CXX_STANDARD_REQUIRED YES)
 set(CMAKE_CXX_EXTENSIONS NO)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
+# The release version (task AJ): it names the bundle and is compiled into
+# the game, which shows it and compares it with GitHub Releases.
+set(MECHAPUNK_VERSION "0.1.0" CACHE STRING "Release version")
+
 # The engine is the Conan package nee/0.1.0 and brings GLFW, spdlog, GLM and
 # Dear ImGui with it. The simulation writes its saves with glaze.
 find_package(nee REQUIRED CONFIG)
@@ -102,6 +106,8 @@ add_executable(mechapunk
     app/UiTheme.cpp
 )
 target_link_libraries(mechapunk PRIVATE mechapunk_layout nee::nee mechapunk::sim)
+# The version the game shows (task AJ2), read of MECHAPUNK_VERSION above.
+target_compile_definitions(mechapunk PRIVATE MECHAPUNK_RELEASE_VERSION="${MECHAPUNK_VERSION}")
 
 # The building lab: one building of the building kit, every parameter of its
 # generation in the UI.
@@ -179,7 +185,6 @@ file(COPY "${MECHAPUNK_UI_FONT}" DESTINATION ${CMAKE_CURRENT_BINARY_DIR}/fonts)
 # (game, assets, compiler runtime DLLs, launcher) and a .zip beside it.
 # The game loads assets relative to the working directory, so players start
 # it through Mechapunk.bat, which changes to its own folder first.
-set(MECHAPUNK_VERSION "0.1.0" CACHE STRING "Version used in the bundle name")
 set(MECHAPUNK_BUNDLE_NAME "Mechapunk-${MECHAPUNK_VERSION}")
 set(MECHAPUNK_BUNDLE_DIR "${CMAKE_BINARY_DIR}/dist/${MECHAPUNK_BUNDLE_NAME}")
 
