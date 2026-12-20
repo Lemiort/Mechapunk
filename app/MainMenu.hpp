@@ -1,8 +1,8 @@
 #pragma once
 
 // The main menu shown before any world exists (task AJ3): the splash art
-// filling the window - cropped where the ratios differ - with Continue,
-// New Game - asking first when a save exists, because the city is
+// filling the window - cropped where the ratios differ - with the name over
+// Continue, New Game - asking first when a save exists, because the city is
 // overwritten at the next save, not at the click - Quit, the version in a
 // corner, and the update check's answer (task AJ4) shown while it stands.
 // The pure parts are header-inline so any test can read them; the class
@@ -19,6 +19,7 @@
 #include "Updater.hpp"
 
 struct GLFWwindow;
+struct ImFont;
 class ImGuiOverlay;
 class Texture2D;
 
@@ -112,6 +113,10 @@ private:
     std::unique_ptr<Texture2D> splash_;
     int splashWidth_{};
     int splashHeight_{};
+    // The title's face: the UI font at title size on this menu's context's
+    // atlas, null when no font file exists - the title then stands on the
+    // default face.
+    ImFont* titleFont_{};
     // The save's standing (decision 17), read once when the menu is made -
     // the save does not change under it - with the version for the stale
     // save's warning.

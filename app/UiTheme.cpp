@@ -21,16 +21,9 @@ constexpr ImVec4 WithAlpha(ImVec4 colour, float alpha) {
 }
 
 void LoadFont() {
-    ImGuiIO& io = ImGui::GetIO();
-    for (const char* path : kFonts) {
-        std::error_code error;
-        if (!std::filesystem::exists(path, error)) {
-            continue;
-        }
-        if (ImFont* font = io.Fonts->AddFontFromFileTTF(path, kFontSize)) {
-            io.FontDefault = font;
-            return;
-        }
+    if (ImFont* font = AddUiFont(kFontSize)) {
+        ImGui::GetIO().FontDefault = font;
+        return;
     }
     spdlog::warn("No UI font found; using ImGui's default");
 }
@@ -124,6 +117,20 @@ void SetColours(ImGuiStyle& style) {
     c[ImGuiCol_ModalWindowDimBg] = WithAlpha(kVoid, 0.6F);
 }
 }  // namespace
+
+ImFont* AddUiFont(float size) {
+    ImGuiIO& io = ImGui::GetIO();
+    for (const char* path : kFonts) {
+        std::error_code error;
+        if (!std::filesystem::exists(path, error)) {
+            continue;
+        }
+        if (ImFont* font = io.Fonts->AddFontFromFileTTF(path, size)) {
+            return font;
+        }
+    }
+    return nullptr;
+}
 
 void Apply() {
     LoadFont();

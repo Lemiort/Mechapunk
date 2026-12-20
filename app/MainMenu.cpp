@@ -36,11 +36,21 @@ constexpr const char* kSplashPath = "textures/splash.png";
 constexpr float kButtonWidth = 260.0F;
 constexpr float kMargin = 10.0F;
 
+// The name over the buttons: the game's, in the title face - the UI font at
+// a size that reads across the splash - with the neon fringes the art wears.
+constexpr const char* kTitle = "MECHAPUNK";
+constexpr float kTitleFontSize = 64.0F;
+constexpr float kTitleFringe = 2.0F;
+
 }  // namespace
 
 MainMenu::MainMenu(GLFWwindow& window, const Options& options)
     : window_(&window), overlay_(std::make_unique<ImGuiOverlay>(window)) {
     theme::Apply();
+    // The title's face rides the same atlas as the UI's, at title size;
+    // null when no font file exists, and PushFont takes null as the
+    // default face, so the menu stands all the same without it.
+    titleFont_ = theme::AddUiFont(kTitleFontSize);
     auto image = DecodeImage(kSplashPath, ColorSpace::Linear);
     if (image) {
         splashWidth_ = image->width;
@@ -128,13 +138,34 @@ void MainMenu::DrawFrame() {
                      ImVec2{0.0F, 1.0F}, ImVec2{1.0F, 0.0F});
     }
 
-    // The buttons, centred as one group.
+    // The name over the buttons, the pair centred as one group.
     const MenuLayout layout = MenuLayoutFor(save_.state);
     const float buttonHeight = ImGui::GetFrameHeight();
     const float gap = ImGui::GetStyle().ItemSpacing.y;
+    ImGui::PushFont(titleFont_);
+    const ImVec2 titleSize = ImGui::CalcTextSize(kTitle);
+    ImGui::PopFont();
     const float groupHeight = 3.0F * buttonHeight + 2.0F * gap;
-    float y = std::max(0.0F, (io.DisplaySize.y - groupHeight) * 0.5F);
+    const float stackHeight = titleSize.y + 2.0F * gap + groupHeight;
+    float y = std::max(0.0F, (io.DisplaySize.y - stackHeight) * 0.5F);
     const float x = (io.DisplaySize.x - kButtonWidth) * 0.5F;
+
+    // The title: a cyan and a magenta copy nudged aside under the face, the
+    // splash's neon fringing the name instead of a flat white one.
+    const ImVec2 titlePos{(io.DisplaySize.x - titleSize.x) * 0.5F, y};
+    ImGui::PushFont(titleFont_);
+    ImGui::SetCursorPos(ImVec2{titlePos.x - kTitleFringe, titlePos.y});
+    ImGui::TextColored(ImVec4{theme::kCyan.x, theme::kCyan.y, theme::kCyan.z,
+                              0.45F},
+                       "%s", kTitle);
+    ImGui::SetCursorPos(ImVec2{titlePos.x + kTitleFringe, titlePos.y});
+    ImGui::TextColored(ImVec4{theme::kMagenta.x, theme::kMagenta.y,
+                              theme::kMagenta.z, 0.45F},
+                       "%s", kTitle);
+    ImGui::SetCursorPos(titlePos);
+    ImGui::Text("%s", kTitle);
+    ImGui::PopFont();
+    y += titleSize.y + 2.0F * gap;
 
     ImGui::BeginDisabled(!layout.canContinue);
     ImGui::SetCursorPos(ImVec2{x, y});

@@ -27,6 +27,12 @@ constexpr ImVec4 kInfo{0.55F, 0.75F, 1.0F, 1.0F};  // weather and notes
 // exists and before the first frame.
 void Apply();
 
+// Adds the UI face - the first font file that exists - to the current
+// context's atlas at `size` pixels, before the first frame; null when no
+// font file exists. Apply reads it for the default face; the menu reads it
+// for its title's larger face.
+ImFont* AddUiFont(float size);
+
 // A themed top-level window, in place of ImGui::Begin/End: call EndPanel
 // whatever BeginPanel returns. A close button shows when open is given.
 // Unless the window resizes itself, its body scrolls under a fixed header.
