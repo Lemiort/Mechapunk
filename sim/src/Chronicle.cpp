@@ -69,9 +69,9 @@ void World::Chronicle(const SimEvent& event) {
         .tick = event.tick,
         .kind = event.kind,
         .robot = event.robot,
-        .otherRobot = event.otherRobot,
         .room = event.room,
         .credits = event.credits,
+        .otherRobot = event.otherRobot,
         .memory = event.memory,
         .account = event.account,
     });
