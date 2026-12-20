@@ -1,9 +1,9 @@
-"""Exports the Forma models (assets/forma/*.forma) to the game's OBJ files
+"""Exports the sculta models (assets/forma/*.forma) to the game's OBJ files
 (assets/models/deco/*.obj; the metro car's models, named metro_*, to
 assets/models/metro/) with flat face normals (smooth ones for SMOOTH below)
 and box-projected UVs.
 
-Forma's OBJ export has positions and faces only. The engine builds tangents
+sculta's OBJ export has positions and faces only. The engine builds tangents
 from UVs for its normal mapping, and without UVs the tangents are zero and the
 geometry pass normalises a zero vector: the mesh renders black. So every face
 gets its own normal (flat, boxy shading) and UVs projected along its main
@@ -19,7 +19,7 @@ import sys
 import tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-FORMA = pathlib.Path("D:/Projects/forma/target/release/forma.exe")
+SCULLA = pathlib.Path("D:/Projects/sculta/target/release/sculta.exe")
 SOURCES = ROOT / "assets" / "forma"
 MODELS = ROOT / "assets" / "models" / "deco"
 METRO = ROOT / "assets" / "models" / "metro"
@@ -27,7 +27,7 @@ ROBOT = ROOT / "assets" / "models" / "robot"
 # Models shaded smooth: their faces share normals across edges sharper than
 # SMOOTH_CREASE degrees apart, so the metro car's rounded roof reads as a
 # curve, not as stripes; real corners stay sharp.
-SMOOTH = {"metro_body", "metro_mask", "metro_door", "metro_gangway"}
+SMOOTH = {"metro_body", "metro_mask", "metro_door", "metro_gangway", "sofa_soft"}
 SMOOTH_CREASE = 40.0
 
 
@@ -40,7 +40,7 @@ def target_of(name: str) -> pathlib.Path:
 
 def export(source: pathlib.Path, raw: pathlib.Path) -> None:
     for strict in ("--strict", "--no-strict"):
-        result = subprocess.run([str(FORMA), "eval", strict, "--out", str(raw), str(source)],
+        result = subprocess.run([str(SCULLA), "eval", strict, "--out", str(raw), str(source)],
                                 capture_output=True, text=True, check=False)
         if result.returncode == 0:
             return

@@ -8,3 +8,4 @@ tools/pid.txt
 tools/out.txt
 tools/err.txt
 graphify-out/
+.zed/
