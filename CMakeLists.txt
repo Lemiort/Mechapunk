@@ -95,6 +95,7 @@ add_executable(mechapunk
     app/StatisticsConstruction.cpp
     app/StatisticsTransport.cpp
     app/Statistics.cpp
+    app/Updater.cpp
     app/Rain.cpp
     app/SimulationHost.cpp
     app/GameWindow.cpp
@@ -106,7 +107,8 @@ add_executable(mechapunk
     app/UiPanels.cpp
     app/UiTheme.cpp
 )
-target_link_libraries(mechapunk PRIVATE mechapunk_layout nee::nee mechapunk::sim)
+# urlmon: the update check's URLDownloadToFile (task AJ4, decision 11).
+target_link_libraries(mechapunk PRIVATE mechapunk_layout nee::nee mechapunk::sim urlmon)
 # The version the game shows (task AJ2), read of MECHAPUNK_VERSION above.
 target_compile_definitions(mechapunk PRIVATE MECHAPUNK_RELEASE_VERSION="${MECHAPUNK_VERSION}")
 

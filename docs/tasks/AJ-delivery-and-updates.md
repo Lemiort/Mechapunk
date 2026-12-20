@@ -1,8 +1,8 @@
 # Task AJ: delivery - the game updates itself, optionally
 
 Status: re-planned twice on 2026-12-20; the second pass adds the main menu
-(user's proposal) after GitHub Releases replaced itch.io. AJ1-AJ3 are done;
-AJ4-AJ7 not started.
+(user's proposal) after GitHub Releases replaced itch.io. AJ1-AJ4 are done;
+AJ5-AJ7 not started.
 
 ## What and why
 
@@ -175,7 +175,7 @@ exists / not", "the confirm was answered yes / no") in `layout_tests`.
 the city, New Game confirms and then starts empty, Quit closes; the
 version sits in the corner.
 
-### - [ ] AJ4. The update check, asked from the menu (updater (new), tests)
+### - [x] AJ4. The update check, asked from the menu (updater (new), tests)
 **Depends on:** AJ2, AJ3. **Save change:** no.
 **Open:** `app/MainMenu.cpp` (the menu appears; the check starts there),
 `sim/src/Save.cpp` (the glaze read pattern: `rg -n "glaze|json" sim/src/Save.cpp | head`),
@@ -191,6 +191,13 @@ version sits in the corner.
    outcome in a small result struct the menu reads each frame. Started on
    a `std::jthread` when the menu appears, once per start; every failure
    logs through spdlog and leaves the result "no update known".
+    (Two corrections found while building: the function lives in **urlmon**,
+    not shell32 - decision 11 named the wrong library - and glaze 8 errors
+    on unknown keys by default, so the read passes
+    `glz::opts{.error_on_unknown_keys = false}` or GitHub's many extra
+    fields would fail the parse. Probed on the machine: the download works,
+    GitHub answers a repository without releases with 404, which lands as
+    any other failure - the silent answer decision 9 wants.)
 3. The module "updater" (`Updater.hpp`, `Updater.cpp`) in
    `scripts/context_budget.py` and `docs/MODULES.md`.
 4. `tests/UpdateVersionTests.cpp` in `layout_tests` (beside
@@ -200,6 +207,10 @@ version sits in the corner.
 **Check:** build, ctest (ContextBudget passes); in the game: against a
 real newer release the menu shows the Update button while the player
 reads it, with the network down the menu stays silent and the log says why.
+(The menu shows a line - "Update available: Mechapunk x.y.z" - until AJ5
+gives it the button that takes the update; no release exists yet, so the
+line waits for the first one. The in-game check rides on AJ7's first
+release.)
 
 ### - [ ] AJ5. Download, verify and stage (updater, menu)
 **Depends on:** AJ4. **Save change:** no.

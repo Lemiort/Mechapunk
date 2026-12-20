@@ -46,12 +46,25 @@ MainMenu::MainMenu(GLFWwindow& window, const Options& options)
         splash_ = std::make_unique<Texture2D>(std::move(*image));
     }
     saveAvailable_ = SaveAvailable(options);
+
+    // The update check starts the moment the menu appears (task AJ4,
+    // decision 9): once per start, on its own worker, never blocking the
+    // menu. Every failure leaves the result "no update known" and is
+    // logged; the destructor joins the worker before the result goes.
+    updateCheck_ = std::jthread([this] {
+        UpdateCheckResult result = CheckLatestRelease();
+        const std::scoped_lock lock(updateMutex_);
+        update = result;
+    });
 }
 
 MainMenu::~MainMenu() {
     // The overlay restores the window's GLFW callbacks while the GL context
     // is current, as its rule says; main destroys the window after this.
     overlay_.reset();
+    // The update worker is joined by its own destruction, before the
+    // result and the mutex it wrote to go (the members are declared in the
+    // order they die).
 }
 
 void MainMenu::DrawFrame() {
@@ -134,6 +147,23 @@ void MainMenu::DrawFrame() {
             }
         }
         ImGui::EndPopup();
+    }
+
+    // The update check's answer (task AJ4): a newer version stands, the
+    // menu says so while the player reads it. Task AJ5 gives this line the
+    // button that takes the update; until then it only speaks.
+    UpdateCheckResult check;
+    {
+        const std::scoped_lock lock(updateMutex_);
+        check = update;
+    }
+    if (check.answered && check.updateAvailable) {
+        const std::string line =
+            std::format("Update available: Mechapunk {}", check.latestVersion);
+        const ImVec2 lineSize = ImGui::CalcTextSize(line.c_str());
+        ImGui::SetCursorPos(ImVec2{(io.DisplaySize.x - lineSize.x) * 0.5F,
+                                   y + buttonHeight + gap});
+        ImGui::TextColored(theme::kGreen, "%s", line.c_str());
     }
 
     // The version in the corner, as the City window's line reads it.

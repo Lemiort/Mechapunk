@@ -1,15 +1,20 @@
 #pragma once
 
 // The main menu shown before any world exists (task AJ3): the splash art
-// filling the window - cropped where the ratios differ - with Continue, New Game - asking first when a save
-// exists, because the city is overwritten at the next save, not at the
-// click - Quit, the version in a corner, and the slot task AJ4 fills with
-// the update check's result. The pure parts are header-inline so any test
-// can read them; the class needs the window, its current GL context and
-// the ImGui overlay, so its bodies live in MainMenu.cpp.
+// filling the window - cropped where the ratios differ - with Continue,
+// New Game - asking first when a save exists, because the city is
+// overwritten at the next save, not at the click - Quit, the version in a
+// corner, and the update check's answer (task AJ4) shown while it stands.
+// The pure parts are header-inline so any test can read them; the class
+// needs the window, its current GL context and the ImGui overlay, so its
+// bodies live in MainMenu.cpp.
 
 #include <memory>
+#include <mutex>
 #include <string>
+#include <thread>
+
+#include "Updater.hpp"
 
 struct GLFWwindow;
 class ImGuiOverlay;
@@ -47,18 +52,10 @@ struct MenuChoice {
     bool startNew{false};
 };
 
-// What the update check found (task AJ4 fills this when its worker
-// answers; the menu shows the result when it arrives). Nothing answered:
-// the check runs, failed, or is not built yet - the menu shows nothing.
-struct UpdateResult {
-    bool answered{false};
-    bool updateAvailable{false};
-    std::string latestVersion;
-};
-
 // The menu itself. Make it while the window's GL context is current; Run
 // draws frames until the player decides or closes the window. The update
-// slot is public so the check (task AJ4) can fill it from its worker.
+// check (task AJ4) starts on a worker when the menu is made, once per
+// start, and its answer is read under the mutex each frame.
 class MainMenu {
 public:
     explicit MainMenu(GLFWwindow& window, const Options& options);
@@ -69,8 +66,6 @@ public:
     // Runs the menu until the player decides or closes the window, and
     // returns what they chose.
     [[nodiscard]] MenuChoice Run();
-
-    UpdateResult update;
 
 private:
     void DrawFrame();
@@ -87,6 +82,15 @@ private:
     bool saveAvailable_{};
     bool decided_{false};
     MenuChoice choice_;
+    // The update check's answer (task AJ4), written by the worker and read
+    // under the mutex each frame. The worker is declared last so the
+    // destructor joins it before the result and the mutex go: the check is
+    // a small JSON request that finishes in seconds, so the join is
+    // instant in practice; on a hung network it waits out the download's
+    // timeouts rather than leave a worker writing into a destroyed menu.
+    std::mutex updateMutex_;
+    UpdateCheckResult update;
+    std::jthread updateCheck_;
 };
 
 }  // namespace mechapunk
