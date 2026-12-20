@@ -56,9 +56,10 @@ jobs:
             ${{ runner.os }}-conan-
 
       # The engine is the Conan package nee/0.1.0: the submodule checkout,
-      # registered as an editable as the README does. The simulation links
-      # only glaze, so the engine itself is never built here - its package
-      # config and asset folders are all the configure step reads.
+      # registered as an editable and built in place as the README does. The
+      # simulation's tests never link it, but find_package(nee) is required at
+      # the top level and Conan's CMakeDeps checks the library exists at
+      # configure time - so the engine builds, and the tests ignore it.
       - name: Register the engine editable
         run: conan editable add external/NEE
 
@@ -67,6 +68,7 @@ jobs:
           conan install . \
             --output-folder=build \
             --build=missing \
+            --build=editable \
             -s build_type=Release \
             -s compiler.cppstd=23 \
             -c tools.system.package_manager:mode=install \
