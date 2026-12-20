@@ -1,0 +1,84 @@
+name: Build and test
+
+on:
+  push:
+    branches: ["master"]
+  pull_request:
+    branches: ["master"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  simulation:
+    name: Build and test the simulation
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          architecture: "x64"
+          python-version: "3.x"
+
+      - name: Install Conan 2
+        run: |
+          pip install conan
+          conan --version
+
+      - name: Detect Conan profile
+        run: conan profile detect --force
+
+      - name: Cache Conan packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.conan2/p
+          key: ${{ runner.os }}-conan-${{ hashFiles('conanfile.txt') }}
+          restore-keys: |
+            ${{ runner.os }}-conan-
+
+      # The engine is the Conan package nee/0.1.0: the submodule checkout,
+      # registered as an editable as the README does. The simulation links
+      # only glaze, so the engine itself is never built here - its package
+      # config and asset folders are all the configure step reads.
+      - name: Register the engine editable
+        run: conan editable add external/NEE
+
+      - name: Install dependencies
+        run: |
+          conan install . \
+            --output-folder=build \
+            --build=missing \
+            -s build_type=Release \
+            -s compiler.cppstd=23
+
+      - name: Configure CMake
+        run: cmake --preset conan-release
+
+      - name: Build the simulation and its tests
+        run: cmake --build --preset conan-release --target sim_tests functional_tests
+
+      - name: Run the tests
+        run: ctest --test-dir build/build/Release --output-on-failure --no-tests=error -j 8 -LE functional
+
+      # The seed-claim suite: for changes to generation or growth, and the
+      # guide names known gaps among them - run it, but do not gate the push
+      # on it.
+      - name: Run the functional seed claims
+        continue-on-error: true
+        run: ctest --test-dir build/build/Release --output-on-failure --no-tests=error -L functional
+
+      - name: Upload test diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-diagnostics
+          path: build/build/Release/Testing/Temporary/
+          if-no-files-found: ignore
