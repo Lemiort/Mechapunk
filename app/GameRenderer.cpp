@@ -319,14 +319,16 @@ std::vector<GameRenderer::GlStep> GameRenderer::GlSteps() {
                  // Neon and bulbs shine above 1 and spill a soft halo.
                  postProcess_->SetBloom({.strength = kBloomStrength});
                  // Screen-space reflections: the glass towers, the metal and, while it
-                 // rains, the streets mirror what stands around them; the march reaches
-                 // the street-to-tower span, and the roughness gate (the engine's
-                 // defaults: full at 0.45, none at 0.75) keeps matte surfaces out.
+                 // rains, the streets mirror what stands around them. The march steps
+                 // every two pixels so the towers' regular pane grid does not beat into
+                 // hatch; the engine's 64-step cap bounds the reach at aerial range, so
+                 // misses fall to the sky. The roughness gate (the engine's defaults:
+                 // full at 0.45, none at 0.75) keeps matte surfaces out.
                  deferredPipeline_->SetScreenSpaceReflections(
                      ScreenSpaceReflectionSettings{.enabled = true,
-                                                   .maxSteps = 128,
+                                                   .maxSteps = 64,
                                                    .maxDistance = 80.0F,
-                                                   .stepScale = 4.0F});
+                                                   .stepScale = 2.0F});
              }},
         {.label = "Uploading textures and materials",
          .run =
