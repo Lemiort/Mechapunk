@@ -1,8 +1,8 @@
 # Task AJ: delivery - the game updates itself, optionally
 
 Status: re-planned twice on 2026-12-20; the second pass adds the main menu
-(user's proposal) after GitHub Releases replaced itch.io. AJ1-AJ6 are done;
-AJ7 not started.
+(user's proposal) after GitHub Releases replaced itch.io. AJ1-AJ7 are done;
+the first real release is the user's call.
 
 ## What and why
 
@@ -270,7 +270,7 @@ dry-run of the bat's own `if exist`/`call` block: the mirror landed, the
 marker cleared, the bat's hash unchanged, and a second run behaved. The
 double-click with the game starting is the player's.)
 
-### - [ ] AJ7. The publish script (scripts, docs)
+### - [x] AJ7. The publish script (scripts, docs)
 **Depends on:** AJ2 (the version lands in the binary). **Save change:** no.
 **Open:** root `CMakeLists.txt` (the bundle target), `scripts/` (the
 script's home; `tools/drive-game.ps1` is the house PowerShell style),
@@ -291,6 +291,14 @@ script's home; `tools/drive-game.ps1` is the house PowerShell style),
 confirmation when the release exists or the version is odd; with `-Confirm`
 on a fresh version it publishes - the first real release is the user's
 call, and AJ4/AJ5's end-to-end check rides on it.
+(Two things the building settled: the script grew a `-Confirm` switch so
+the ritual can run unattended once the human vouches for the version, and
+the first run of it caught a PowerShell parse bug - `"$tag: ..."` reads as
+a drive-qualified variable, fixed as `"${tag}: ..."`. The guards were
+checked without publishing: an odd version (`0.2`) is refused before `gh`
+or `cmake` run, and `gh release view v0.1.0` answers 1 while the repository
+holds no releases, so the refusal cannot fire on a fresh version. The hash
+file follows AJ5's contract - the hex first in the text, sha256sum-style.)
 
 ## Release ritual (once AJ1-AJ7 are done)
 

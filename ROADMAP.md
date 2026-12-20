@@ -51,6 +51,18 @@ The game build rebuilds `external/NEE/build/Release` first. Quit a running
   screenshots to the running game. Its comments explain how. Screenshots
   land in `build/build/Release/screenshots/`.
 
+### Releasing
+
+`scripts/release.ps1 <version> "<notes>"` is the ritual (task AJ7): pick the
+next version number, run the script with the release notes, and it
+reconfigures the build tree with `-DMECHAPUNK_VERSION`, builds the bundle,
+hashes the zip into a `.sha256` beside it, asks, and `gh release create
+v<version>` tags and publishes the release with both assets. A version that
+is not X.Y.Z, or whose release already stands, is refused before anything
+builds; `-Confirm` skips the asking. The build tree keeps the released
+version afterwards - the next release simply picks a newer number. Players
+see the Update button on their menu (task AJ), and updating stays optional.
+
 ## Milestones
 
 | Milestone | State |
