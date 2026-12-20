@@ -211,8 +211,17 @@ if(MECHAPUNK_RUNTIME_DLLS)
     install(FILES ${MECHAPUNK_RUNTIME_DLLS} DESTINATION .)
 endif()
 
+# The launcher (task AJ6, decision 10): start through it and a staged
+# update applies first - the marker stands when the menu's Update button
+# staged one (AJ5), and the apply script it wrote mirrors the staging
+# payload over this folder and clears the marker. The game starts either
+# way: an update is never forced (decision 9). Starting mechapunk.exe
+# directly skips the apply.
 file(WRITE "${CMAKE_BINARY_DIR}/bundle/Mechapunk.bat"
-    "@echo off\r\ncd /d \"%~dp0\"\r\nstart \"\" \"%~dp0mechapunk.exe\" %*\r\n")
+    "@echo off\r\n"
+    "cd /d \"%~dp0\"\r\n"
+    "if exist \"%LOCALAPPDATA%\\Mechapunk\\update\\pending\" call \"%LOCALAPPDATA%\\Mechapunk\\update\\apply-update.cmd\"\r\n"
+    "start \"\" \"%~dp0mechapunk.exe\" %*\r\n")
 install(FILES "${CMAKE_BINARY_DIR}/bundle/Mechapunk.bat" DESTINATION .)
 install(FILES docs/PLAYER_README.md DESTINATION . RENAME README.md)
 install(FILES "${NEE_ASSET_DIR}/LICENSE" DESTINATION . OPTIONAL)

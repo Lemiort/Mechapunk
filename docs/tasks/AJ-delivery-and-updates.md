@@ -1,8 +1,8 @@
 # Task AJ: delivery - the game updates itself, optionally
 
 Status: re-planned twice on 2026-12-20; the second pass adds the main menu
-(user's proposal) after GitHub Releases replaced itch.io. AJ1-AJ5 are done;
-AJ6-AJ7 not started.
+(user's proposal) after GitHub Releases replaced itch.io. AJ1-AJ6 are done;
+AJ7 not started.
 
 ## What and why
 
@@ -245,7 +245,7 @@ first 64-character hex word.)
 **Check:** build, ctest; the end-to-end run waits for the first release
 (AJ7) - until then a staged folder is mirrored by hand (AJ6).
 
-### - [ ] AJ6. The launcher applies the staged update (build, ui)
+### - [x] AJ6. The launcher applies the staged update (build, ui)
 **Depends on:** AJ5. **Save change:** no.
 **Open:** root `CMakeLists.txt` (the bundle's bat generation:
 `rg -n "Mechapunk.bat" CMakeLists.txt`), `docs/PLAYER_README.md`.
@@ -261,6 +261,14 @@ first 64-character hex word.)
 **Check:** build the bundle; stage a hand-made update (a renamed file is
 enough), double-click the bat - the mirror lands, the marker clears, the
 game starts; a second start without a marker behaves as today.
+(Checked without the game window, per the machine rule: the bundle built
+with the new bat; a robocopy probe proved `/XF` protects the bat from the
+`/MIR` purge and that exit codes 0-7 are success; and a simulation staged
+a hand-made update the way AJ5 stages one - a changed README, a new file,
+a stale file to purge - then applied it through the script and through a
+dry-run of the bat's own `if exist`/`call` block: the mirror landed, the
+marker cleared, the bat's hash unchanged, and a second run behaved. The
+double-click with the game starting is the player's.)
 
 ### - [ ] AJ7. The publish script (scripts, docs)
 **Depends on:** AJ2 (the version lands in the binary). **Save change:** no.
