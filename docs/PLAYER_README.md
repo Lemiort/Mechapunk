@@ -10,9 +10,10 @@ its shaders, models and textures from it.
 
 - Needs Windows 10 or 11 (64-bit) and a graphics driver with **OpenGL 4.6**.
 - The first start makes a new city. After that the game continues your city
-  from `mechapunk-save.json` in this folder. It saves when you quit, and F5
-  saves at any time.
-- Delete `mechapunk-save.json` to start over, or see the options below.
+  from `%LOCALAPPDATA%\Mechapunk\mechapunk-save.json` - the save lives
+  outside this folder, so updating the game never puts your city at risk. It
+  saves when you quit, and F5 saves at any time.
+- Delete that save file to start over, or see the options below.
 
 ## Controls
 
@@ -35,7 +36,7 @@ its shaders, models and textures from it.
 
 The **City** window shows the time, speed and how many robots are resting,
 working or out. Its *Display* section has exposure, tone mapping and bloom.
-Window positions are kept in `mechapunk-ui.ini`.
+Window positions are kept in `mechapunk-ui.ini` in the same folder.
 
 ## Options
 
@@ -58,7 +59,7 @@ slower machines.
 - **Window does not open or closes at once:** update your graphics driver;
   OpenGL 4.6 is required.
 - **A save cannot be read:** the game renames it to `mechapunk-save.json.broken`
-  and starts a new city, so nothing is overwritten.
+  in the same folder and starts a new city, so nothing is overwritten.
 - **Saves from older game versions** are not supported; start a new city after
   updating.
 

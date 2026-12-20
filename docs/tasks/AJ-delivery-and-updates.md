@@ -100,17 +100,21 @@ overlay; it already includes Startup.hpp), `app/BuildingLab.cpp` (the
 `docs/PLAYER_README.md` and `ROADMAP.md`
 (`rg -n "mechapunk-save" docs ROADMAP.md`).
 **Do:**
-1. A helper in `app/Startup.*`: the user data directory
-   (`%LOCALAPPDATA%\Mechapunk`, created on first use) and the default
-   save path under it. `Options::savePath` defaults to it; `--save` keeps
-   overriding.
+1. A header-only helper in `app/UserData.hpp` - not `app/Startup.*`: the
+   building lab does not link `Startup.cpp`, and a header keeps the helper
+   out of the lab's heavy includes: the user data directory
+   (`%LOCALAPPDATA%\Mechapunk`, created on first use), the default save path
+   under it, and a file-under-it path for the inis. `ParseOptions` resolves
+   `Options::savePath` to it; `--save` keeps overriding. `Startup.hpp`
+   includes the header.
 2. The one-time pickup (decision 7) in `LoadOrCreateWorld`: when the game
    would continue, the resolved save does not exist, `--save` was not given
    and the working directory holds `mechapunk-save.json`, the file moves
    to the resolved path (the directory created first) and the log says
    where from and to. A failed move logs an error and starts a new city.
 3. Both overlays take the absolute ini path under the user data directory
-   (`GameWindow.cpp`, `BuildingLab.cpp`), the helper exported from Startup.
+   (`GameWindow.cpp`, `BuildingLab.cpp`), via `UserDataFile` in
+   `app/UserData.hpp`.
 4. Docs: `docs/PLAYER_README.md` (shipped as the bundle's README.md) says
    the save and the settings live in `%LOCALAPPDATA%\Mechapunk` and where
    to delete for a new city; `ROADMAP.md`'s building section drops the

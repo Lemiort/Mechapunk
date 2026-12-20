@@ -39,8 +39,9 @@ The game build rebuilds `external/NEE/build/Release` first. Quit a running
 `mechapunk.exe` before building, or the link fails.
 
 - `build/build/Release/mechapunk.exe`: the game. It continues
-  `mechapunk-save.json` in the working directory. To leave that save alone,
-  use `--new --save <scratch file>`.
+  `%LOCALAPPDATA%\Mechapunk\mechapunk-save.json` (task AJ moved the save out
+  of the working directory; a first start moves an old save there). To leave
+  the save alone, use `--new --save <scratch file>`.
 - `build/build/Release/mechapunk-sim.exe --seed N --robots N --days N --quiet`:
   headless run with daily statistics.
 - `build/build/Release/mechapunk-buildings.exe`: the building lab, one

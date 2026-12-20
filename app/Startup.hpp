@@ -13,6 +13,7 @@
 
 #include "BootAssets.hpp"
 #include "GameRenderer.hpp"
+#include "UserData.hpp"
 
 #include "mechapunk/sim/World.hpp"
 
@@ -53,7 +54,13 @@ struct Options {
     bool startNew{false};
     std::uint64_t seed{1};
     std::uint32_t robots{10000};
+    // The save file: ParseOptions resolves it to DefaultSavePath() - the
+    // user data directory (task AJ) - unless --save names one; the member
+    // default is the name the save used to carry in the working directory.
     std::filesystem::path savePath{"mechapunk-save.json"};
+    // --save named the file: the one-time pickup of a working-directory save
+    // then leaves the old file alone.
+    bool saveGiven{false};
     // A robot to select and follow from the start, by id; 0 for none.
     std::uint64_t follow{0};
     // --plan-metro: a generated city of --robots robots, laid without a metro,

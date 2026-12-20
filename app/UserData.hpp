@@ -1,0 +1,45 @@
+#pragma once
+
+// Where the game keeps the files that belong to the player, not to the
+// install (task AJ): the save and the UI inis live in the user's data
+// directory, so an update that replaces the install folder cannot touch a
+// city. The startup and the building lab share this one header; Startup.hpp
+// includes it, so the game's own files need no extra include. It is a header
+// only because the building lab does not link Startup.cpp.
+
+#include <cstdlib>
+#include <filesystem>
+#include <string>
+
+namespace mechapunk {
+
+// %LOCALAPPDATA%\Mechapunk on Windows, $HOME/Mechapunk elsewhere, the
+// working directory only if even that is missing. Created on first use; a
+// failed creation is left to the write that follows to report.
+[[nodiscard]] inline std::filesystem::path UserDataDirectory() {
+#ifdef _WIN32
+    const char* base = std::getenv("LOCALAPPDATA");
+#else
+    const char* base = std::getenv("HOME");
+#endif
+    std::filesystem::path dir = (base != nullptr && *base != '\0')
+                                    ? std::filesystem::path(base) / "Mechapunk"
+                                    : std::filesystem::current_path() /
+                                          "Mechapunk";
+    std::error_code ec;
+    std::filesystem::create_directories(dir, ec);
+    return dir;
+}
+
+// The save under it: where the save lives unless --save names another.
+[[nodiscard]] inline std::filesystem::path DefaultSavePath() {
+    return UserDataDirectory() / "mechapunk-save.json";
+}
+
+// A file under it by name (the UI inis), as the path string ImGui's
+// io.IniFilename takes.
+[[nodiscard]] inline std::string UserDataFile(const std::string& name) {
+    return (UserDataDirectory() / name).string();
+}
+
+}  // namespace mechapunk

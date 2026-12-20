@@ -56,9 +56,11 @@ Game::Game(GLFWwindow& window, const Options& options, BootResult boot)
     glfwSetFramebufferSizeCallback(&window_, &Game::OnResize);
     glfwGetFramebufferSize(&window_, &width_, &height_);
     renderer_.Resize(width_, height_);
-    // After the game's own callbacks: ImGui forwards events to them.
+    // After the game's own callbacks: ImGui forwards events to them. The ini
+    // lives under the user data directory (task AJ), not the working
+    // directory.
     overlay_ = std::make_unique<ImGuiOverlay>(
-        window_, ImGuiOverlaySettings{.iniFile = "mechapunk-ui.ini"});
+        window_, ImGuiOverlaySettings{.iniFile = UserDataFile("mechapunk-ui.ini")});
     theme::Apply();
 }
 

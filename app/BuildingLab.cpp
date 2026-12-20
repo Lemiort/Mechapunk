@@ -37,6 +37,7 @@
 #include "RenderQueue.hpp"
 #include "Scene.hpp"
 #include "UiTheme.hpp"
+#include "UserData.hpp"
 #include "imgui.h"
 
 namespace {
@@ -98,7 +99,7 @@ public:
         });
         glfwGetFramebufferSize(&window_, &width_, &height_);
         renderer_.Resize(width_, height_);
-        overlay_ = std::make_unique<ImGuiOverlay>(window_, ImGuiOverlaySettings{.iniFile = "mechapunk-buildings-ui.ini"});
+        overlay_ = std::make_unique<ImGuiOverlay>(window_, ImGuiOverlaySettings{.iniFile = UserDataFile("mechapunk-buildings-ui.ini")});
         theme::Apply();
         Regenerate();
     }
