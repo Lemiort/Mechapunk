@@ -130,6 +130,15 @@ target_compile_definitions(mechapunk PRIVATE MECHAPUNK_RELEASE_VERSION="${MECHAP
 # std::filesystem and Process.hpp's wait and own-exe path - liftable into
 # another game as it stands, so nothing of the game reaches into it.
 add_executable(mechapunk-update tools/updater/main.cpp)
+# The updater links statically (decision 19): the mirror overwrites the
+# install folder - the folder the updater exe runs from - and a dynamically
+# linked exe holds libc++.dll and libunwind.dll, loaded from its own folder,
+# as mapped images the mirror cannot overwrite: every apply failed with the
+# real install. Static leaves no mapped image but its own exe, which the
+# mirror skips by name and the replacement renames.
+if(WIN32 AND NOT MSVC)
+    target_link_options(mechapunk-update PRIVATE -static)
+endif()
 
 # The exes' icons: the resource compiler folds resources/<name>.ico into the
 # exe, so the bundle's game and updater carry their mark in Explorer and on

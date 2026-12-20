@@ -23,7 +23,10 @@ antivirus scan leaves behind), replaces its own exe with the payload's and
 clears the marker. `UpdateApply.hpp` is plain std::filesystem and takes the
 own exe's name from its caller; `Process.hpp` carries the kit's one OS
 reading - the wait and the own-exe path - in a Windows and a POSIX branch.
-No logging, no dependencies, no engine: a tiny exe on purpose.
+The exe links statically on Windows (decision 19): the mirror overwrites the
+folder the exe runs from, and a dynamic exe would hold its DLLs there as
+mapped images nothing can overwrite. No logging, no dependencies, no
+engine: a tiny exe on purpose.
 
 The host game supplies the rest, and keeps it to itself: where its update
 folder stands, the staging and the marker, the spawn at clean exit, and -

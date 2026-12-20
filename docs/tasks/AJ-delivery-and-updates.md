@@ -172,6 +172,28 @@ never forced.
      the attempts run out. The game's log, which until then died with its
      console, rotates under the user's data directory now (`main.cpp`'s
      `SetupLogging`), so the spawn leaves a trace too.
+19. **The updater links statically** (user-driven, 2026-12-21,
+    from the 0.1.2 install's failed 0.1.3 apply): decision 18's retry
+    window could not fix the real failure, which was deterministic,
+    not transient. The updater exe linked dynamically, so at startup
+    Windows mapped `libc++.dll` and `libunwind.dll` **from its own
+    folder - the install folder it mirrors onto** - and a mapped image
+    cannot be overwritten: the mirror lost on those two DLLs on every
+    attempt, eight seconds of retrying notwithstanding. (The scratch
+    re-runs that "proved" a transient lock succeeded only because they
+    ran the updater from elsewhere, so the DLLs were not in the target
+    tree; the 23:20 incident was this same failure.) The fix is
+    decision 14's tiny exe taken literally: `-static` on the
+    MinGW/Windows build (`CMakeLists.txt`), which leaves no mapped
+    image but the updater's own exe - the one file the mirror skips by
+    name and the replacement renames. Verified on the real install:
+    the apply lands in one second where the dynamic one never could.
+    The bootstrap it forces: an install whose updater is dynamic can
+    never apply an update itself, because the dynamic updater runs
+    the apply - so the first static hop is done by hand (copy the
+    static updater over the installed one, run the kit's apply, copy
+    the static one back over the payload's), and from v0.1.4 on every
+    bundle carries the static updater.
 
 ## Steps
 
