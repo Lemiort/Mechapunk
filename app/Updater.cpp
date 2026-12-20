@@ -49,17 +49,18 @@ std::size_t WriteToFile(char* data, std::size_t size, std::size_t nmemb,
 
 // Downloads url into destination with libcurl (decision 15): redirects
 // followed (the API's asset links point at the download host), HTTP error
-// statuses failed, a partial file removed on any failure. True when the
-// whole file landed.
-bool DownloadFile(const std::string& url,
-                  const std::filesystem::path& destination) {
+// statuses failed, a partial file removed on any failure. CURLE_OK when
+// the whole file landed; the code the callers log - a 404 and a broken
+// TLS look alike on the wire, and the log should tell them apart.
+CURLcode DownloadFile(const std::string& url,
+                      const std::filesystem::path& destination) {
     InitCurlOnce();
     CURL* curl = curl_easy_init();
     if (curl == nullptr) {
-        return false;
+        return CURLE_FAILED_INIT;
     }
     std::ofstream file(destination, std::ios::binary);
-    bool ok = false;
+    CURLcode code = CURLE_WRITE_ERROR;
     if (file) {
         curl_easy_setopt(curl, CURLOPT_URL, url.c_str());
         curl_easy_setopt(curl, CURLOPT_FOLLOWLOCATION, 1L);
@@ -67,16 +68,18 @@ bool DownloadFile(const std::string& url,
         curl_easy_setopt(curl, CURLOPT_CONNECTTIMEOUT, 15L);
         curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, &WriteToFile);
         curl_easy_setopt(curl, CURLOPT_WRITEDATA, &file);
-        ok = curl_easy_perform(curl) == CURLE_OK;
+        code = curl_easy_perform(curl);
         file.close();
-        ok = ok && file.good();
+        if (code == CURLE_OK && !file.good()) {
+            code = CURLE_WRITE_ERROR;
+        }
     }
     curl_easy_cleanup(curl);
-    if (!ok) {
+    if (code != CURLE_OK) {
         std::error_code ec;
         std::filesystem::remove(destination, ec);
     }
-    return ok;
+    return code;
 }
 
 }  // namespace
@@ -96,8 +99,10 @@ UpdateCheckResult CheckLatestRelease() {
     // thread that draws. No network, no release (the endpoint answers 404
     // while the repository holds none) or any HTTP error: the same silent
     // answer, logged once (decision 9).
-    if (!DownloadFile(kReleasesLatestUrl, jsonPath)) {
-        spdlog::info("Update check: no release known (the download failed).");
+    const CURLcode checkCode = DownloadFile(kReleasesLatestUrl, jsonPath);
+    if (checkCode != CURLE_OK) {
+        spdlog::info("Update check: no release known (the download failed: {}).",
+                     curl_easy_strerror(checkCode));
         return result;
     }
 
@@ -141,9 +146,16 @@ UpdateFlowState DownloadAndStageUpdate(const std::string& zipUrl,
     const std::string zipName = AssetFileName(zipUrl);
     const std::filesystem::path zipPath = updateDirectory / zipName;
     const std::filesystem::path hashPath = updateDirectory / (zipName + ".sha256");
-    if (!DownloadFile(zipUrl, zipPath) ||
-        !DownloadFile(sha256Url, hashPath)) {
-        spdlog::info("Update: download failed ({}).", zipUrl);
+    const CURLcode zipCode = DownloadFile(zipUrl, zipPath);
+    if (zipCode != CURLE_OK) {
+        spdlog::info("Update: download failed ({}: {}).", zipUrl,
+                     curl_easy_strerror(zipCode));
+        return UpdateFlowState::Failed;
+    }
+    const CURLcode hashCode = DownloadFile(sha256Url, hashPath);
+    if (hashCode != CURLE_OK) {
+        spdlog::info("Update: download failed ({}: {}).", sha256Url,
+                     curl_easy_strerror(hashCode));
         return UpdateFlowState::Failed;
     }
 
