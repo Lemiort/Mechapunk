@@ -1,20 +1,20 @@
 // The update check itself (task AJ4) and the download's flow (task AJ5,
-// reworked by decision 14): the downloads, the logs and the comparison the
-// menu's workers call. The pure parts - the version comparison, the parse
-// of the release JSON - are header-inline in Updater.hpp and the update's
-// files in UpdateFiles.hpp; the download runs the curl the OS carries on
-// both platforms through the process line in Platform.hpp, so this file
-// needs no OS header of its own.
+// reworked by decision 14, the download by decision 15): the downloads, the
+// logs and the comparison the menu's workers call. The pure parts - the
+// version comparison, the parse of the release JSON - are header-inline in
+// Updater.hpp and the update's files in UpdateFiles.hpp; the download is
+// libcurl, linked in-process (Schannel on Windows, the OS' own TLS), so no
+// process is spawned and this file needs no OS header of its own.
 
+#include <curl/curl.h>
 #include <spdlog/spdlog.h>
 
 #include <filesystem>
 #include <fstream>
 #include <iterator>
+#include <mutex>
 #include <string>
-#include <vector>
 
-#include "Platform.hpp"
 #include "UpdateFiles.hpp"
 #include "Updater.hpp"
 #include "UserData.hpp"
@@ -28,13 +28,55 @@ namespace {
 constexpr const char* kReleasesLatestUrl =
     "https://api.github.com/repos/Lemiort/Mechapunk/releases/latest";
 
-// The curl the OS carries (decision 14): Windows 10 1803 and later ship it
-// in System32, every Linux carries it beside the system. -f fails on HTTP
-// error statuses, -sS stays quiet but speaks up, -L follows the redirect to
-// the download host, -o writes the file. True when curl exits 0.
-bool DownloadWithCurl(const std::string& url,
-                      const std::filesystem::path& destination) {
-    return RunProcessSync("curl", {"-fsSL", "-o", destination.string(), url});
+// The library's one-time initialisation: libcurl wants it before the first
+// easy handle, once for the whole process.
+void InitCurlOnce() {
+    static std::once_flag once;
+    std::call_once(once, [] { curl_global_init(CURL_GLOBAL_DEFAULT); });
+}
+
+// The download's sink: libcurl hands the body over in chunks and the file
+// takes them; a write that fails stops the transfer (zero back).
+std::size_t WriteToFile(char* data, std::size_t size, std::size_t nmemb,
+                        void* user) {
+    auto* file = static_cast<std::ofstream*>(user);
+    file->write(data, static_cast<std::streamsize>(size * nmemb));
+    if (!file) {
+        return 0;
+    }
+    return size * nmemb;
+}
+
+// Downloads url into destination with libcurl (decision 15): redirects
+// followed (the API's asset links point at the download host), HTTP error
+// statuses failed, a partial file removed on any failure. True when the
+// whole file landed.
+bool DownloadFile(const std::string& url,
+                  const std::filesystem::path& destination) {
+    InitCurlOnce();
+    CURL* curl = curl_easy_init();
+    if (curl == nullptr) {
+        return false;
+    }
+    std::ofstream file(destination, std::ios::binary);
+    bool ok = false;
+    if (file) {
+        curl_easy_setopt(curl, CURLOPT_URL, url.c_str());
+        curl_easy_setopt(curl, CURLOPT_FOLLOWLOCATION, 1L);
+        curl_easy_setopt(curl, CURLOPT_FAILONERROR, 1L);
+        curl_easy_setopt(curl, CURLOPT_CONNECTTIMEOUT, 15L);
+        curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, &WriteToFile);
+        curl_easy_setopt(curl, CURLOPT_WRITEDATA, &file);
+        ok = curl_easy_perform(curl) == CURLE_OK;
+        file.close();
+        ok = ok && file.good();
+    }
+    curl_easy_cleanup(curl);
+    if (!ok) {
+        std::error_code ec;
+        std::filesystem::remove(destination, ec);
+    }
+    return ok;
 }
 
 }  // namespace
@@ -54,7 +96,7 @@ UpdateCheckResult CheckLatestRelease() {
     // thread that draws. No network, no release (the endpoint answers 404
     // while the repository holds none) or any HTTP error: the same silent
     // answer, logged once (decision 9).
-    if (!DownloadWithCurl(kReleasesLatestUrl, jsonPath)) {
+    if (!DownloadFile(kReleasesLatestUrl, jsonPath)) {
         spdlog::info("Update check: no release known (the download failed).");
         return result;
     }
@@ -99,8 +141,8 @@ UpdateFlowState DownloadAndStageUpdate(const std::string& zipUrl,
     const std::string zipName = AssetFileName(zipUrl);
     const std::filesystem::path zipPath = updateDirectory / zipName;
     const std::filesystem::path hashPath = updateDirectory / (zipName + ".sha256");
-    if (!DownloadWithCurl(zipUrl, zipPath) ||
-        !DownloadWithCurl(sha256Url, hashPath)) {
+    if (!DownloadFile(zipUrl, zipPath) ||
+        !DownloadFile(sha256Url, hashPath)) {
         spdlog::info("Update: download failed ({}).", zipUrl);
         return UpdateFlowState::Failed;
     }

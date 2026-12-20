@@ -15,8 +15,13 @@ set(MECHAPUNK_VERSION "0.1.0" CACHE STRING "Release version")
 find_package(nee REQUIRED CONFIG)
 find_package(glaze CONFIG REQUIRED)
 # The update's zip extraction (decision 14): miniz carries the zip the
-# release serves, where decision 11 named the tar.exe Windows ships.
+# release serves, where decision 11 named the tar.exe Windows ships. The
+# download (decision 15) is libcurl in-process: Schannel on Windows, the
+# OS' own TLS; openssl elsewhere.
 find_package(miniz CONFIG REQUIRED)
+# The conan package is libcurl; its CMake config file and target carry the
+# upstream names (CURLConfig.cmake, CURL::libcurl).
+find_package(CURL CONFIG REQUIRED)
 
 include(CTest)
 
@@ -110,10 +115,9 @@ add_executable(mechapunk
     app/UiPanels.cpp
     app/UiTheme.cpp
 )
-# miniz: the update's zip extraction (decision 14). The download runs the
-# curl the OS carries and the hash is the tree's own SHA256 - no other
-# library the game links.
-target_link_libraries(mechapunk PRIVATE mechapunk_layout nee::nee mechapunk::sim miniz::miniz)
+# miniz: the update's zip extraction (decision 14); libcurl: the update's
+# download (decision 15), in-process - Schannel on Windows, openssl else.
+target_link_libraries(mechapunk PRIVATE mechapunk_layout nee::nee mechapunk::sim miniz::miniz CURL::libcurl)
 # The version the game shows (task AJ2), read of MECHAPUNK_VERSION above.
 target_compile_definitions(mechapunk PRIVATE MECHAPUNK_RELEASE_VERSION="${MECHAPUNK_VERSION}")
 

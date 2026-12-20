@@ -54,6 +54,12 @@ int main(int argc, char* argv[]) {
         glfwTerminate();
         return EXIT_FAILURE;
     }
+    // The game died on its own twice and the log said nothing: when the
+    // window's close is requested (the X button, Alt+F4, the system) the
+    // log says so, and Game::Key says the same for an Esc that closes.
+    glfwSetWindowCloseCallback(window, [](GLFWwindow*) {
+        spdlog::info("Window close requested (system close).");
+    });
     glfwMakeContextCurrent(window);
     glfwSwapInterval(1);
     if (gladLoadGL(static_cast<GLADloadfunc>(glfwGetProcAddress)) == 0 ||

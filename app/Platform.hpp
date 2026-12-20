@@ -28,7 +28,6 @@
 #undef far
 #else
 #include <signal.h>
-#include <sys/wait.h>
 #include <unistd.h>
 #endif
 
@@ -136,48 +135,6 @@ namespace mechapunk {
         _exit(127);
     }
     return true;
-#endif
-}
-
-// Runs exePath with the arguments and waits for it: true when it exits 0.
-// The download reads it - curl, the OS' own, on both platforms (decision
-// 14) - and the wait is the whole point: the flow asks for the file before
-// it reads it.
-[[nodiscard]] inline bool RunProcessSync(const std::filesystem::path& exePath,
-                                         const std::vector<std::string>& arguments) {
-#ifdef _WIN32
-    const std::wstring wide = WidenCommandLine(BuildCommandLine(exePath, arguments));
-    if (wide.empty()) {
-        return false;
-    }
-    STARTUPINFOW startup{};
-    startup.cb = sizeof(startup);
-    PROCESS_INFORMATION process{};
-    // Non-const: CreateProcessW takes a writable command line.
-    if (!CreateProcessW(nullptr, const_cast<LPWSTR>(wide.c_str()), nullptr,
-                        nullptr, FALSE, CREATE_NO_WINDOW, nullptr, nullptr,
-                        &startup, &process)) {
-        return false;
-    }
-    WaitForSingleObject(process.hProcess, INFINITE);
-    DWORD exitCode = 1;
-    GetExitCodeProcess(process.hProcess, &exitCode);
-    CloseHandle(process.hProcess);
-    CloseHandle(process.hThread);
-    return exitCode == 0;
-#else
-    std::vector<char*> argv = BuildArgv(exePath, arguments);
-    const pid_t pid = fork();
-    if (pid < 0) {
-        return false;
-    }
-    if (pid == 0) {
-        execvp(exePath.string().c_str(), argv.data());
-        _exit(127);
-    }
-    int status = 1;
-    waitpid(pid, &status, 0);
-    return WIFEXITED(status) && WEXITSTATUS(status) == 0;
 #endif
 }
 

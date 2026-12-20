@@ -153,6 +153,9 @@ void Game::Key(int key, int action) {
         } else if (selection_.building.IsValid()) {
             selection_ = {};
         } else {
+            // Decision 15's diagnostic: an Esc that closes says so in the
+            // log, like the window's close callback does for the system.
+            spdlog::info("Window close requested (Esc).");
             glfwSetWindowShouldClose(&window_, GLFW_TRUE);
         }
     } else if (key == GLFW_KEY_E || key == GLFW_KEY_PAGE_UP) {

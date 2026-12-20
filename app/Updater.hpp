@@ -172,16 +172,16 @@ struct ReleaseJson {
 // release, a parse error - logs through spdlog and leaves the result "no
 // update known". The menu starts it on a worker when it appears, once per
 // start, and never blocks on it. Defined in Updater.cpp: it needs the
-// process line and the compiled-in version.
+// libcurl download and the compiled-in version.
 [[nodiscard]] UpdateCheckResult CheckLatestRelease();
 
-// The download's flow (decision 10, task AJ5, reworked by decision 14): the
-// release's zip and its .sha256 asset into the update folder - the curl the
-// OS carries downloads them - the hash checked with the tree's own SHA256
-// (a mismatch deletes both files), then the update staged - the zip
-// extracted with miniz, the marker written. Runs on the menu's worker when
-// the Update button is clicked; every failure logs and answers Failed.
-// Defined in Updater.cpp: it needs the process line.
+// The download's flow (decision 10, task AJ5, reworked by decision 14, the
+// download by decision 15): the release's zip and its .sha256 asset into the
+// update folder - libcurl downloads them in-process - the hash checked with
+// the tree's own SHA256 (a mismatch deletes both files), then the update
+// staged - the zip extracted with miniz, the marker written. Runs on the
+// menu's worker when the Update button is clicked; every failure logs and
+// answers Failed.
 [[nodiscard]] UpdateFlowState DownloadAndStageUpdate(const std::string& zipUrl,
                                                      const std::string& sha256Url);
 
