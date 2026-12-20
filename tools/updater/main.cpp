@@ -5,8 +5,9 @@
 // mirror never runs while the game still holds a file of the install folder
 // open - then mirrors the staging payload over the install folder (skipping
 // its own running exe), replaces its own exe with the payload's (decision
-// 16) and clears the marker. On any failure it exits without clearing: the
-// marker stands and the next clean exit tries again.
+// 16) and clears the marker. The apply retries (decision 18): a transient
+// lock clears in seconds, and on any failure after its attempts it exits
+// without clearing - the marker stands and the next clean exit tries again.
 // No logging - a tiny exe with no dependencies; the game's log says what it
 // spawned. Platform.hpp carries the process line, the one OS reading here.
 
@@ -50,15 +51,21 @@ int main(int argc, char** argv) {
 
     const std::filesystem::path payload =
         mechapunk::ResolvePayloadDir(staging);
-    if (!mechapunk::MirrorStagingToInstall(payload, install)) {
-        return 1;
-    }
-    // Decision 16: the mirror skips the updater's own exe - a running exe
-    // cannot be overwritten - so the updater replaces itself now: the
-    // running exe goes aside by rename, the payload's lands over its path,
-    // the old is removed. A failure leaves the old in place, the marker
-    // stands and the next clean exit tries again.
-    if (!mechapunk::ReplaceOwnUpdater(payload, install)) {
+    // The apply - the mirror, then the self-replacement (decision 16, which
+    // lands the payload's updater over the running exe's path) - under
+    // decision 18's retry: a transient lock, an AV scan holding a freshly
+    // extracted file, costs an attempt and a pause instead of the whole
+    // apply. Repeating is safe - the mirror copies over and purges, and a
+    // failed replacement renames the old exe back - so every attempt starts
+    // from a whole install, and the marker clears only when an attempt
+    // lands whole.
+    const bool applied = mechapunk::ApplyWithRetry(
+        [&] {
+            return mechapunk::MirrorStagingToInstall(payload, install) &&
+                   mechapunk::ReplaceOwnUpdater(payload, install);
+        },
+        mechapunk::kApplyAttempts, mechapunk::kApplyRetryDelay);
+    if (!applied) {
         return 1;
     }
     std::error_code ec;

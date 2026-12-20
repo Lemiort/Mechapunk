@@ -1,13 +1,17 @@
-// The update's mirror (decision 14) and the updater's own replacement
-// (decision 16): the plain std::filesystem work the old Mechapunk.bat
-// handed to robocopy - the payload folder's place inside the staging
-// folder, the mirror that copies what the payload holds over the install
-// folder and deletes what it does not, leaving the updater's own running
-// exe alone, and the replacement that lands the payload's updater over
-// the installed one. Portable, so layout_tests reads it on ubuntu.
+// The update's mirror (decision 14), the updater's own replacement
+// (decision 16) and the retry that runs them (decision 18): the plain
+// std::filesystem work the old Mechapunk.bat handed to robocopy - the
+// payload folder's place inside the staging folder, the mirror that copies
+// what the payload holds over the install folder and deletes what it does
+// not, leaving the updater's own running exe alone, the replacement that
+// lands the payload's updater over the installed one, and the attempts
+// that ride out a transient lock. Portable, so layout_tests reads it on
+// ubuntu.
 
 #include <gtest/gtest.h>
 
+#include <chrono>
+#include <cstddef>
 #include <filesystem>
 #include <fstream>
 #include <random>
@@ -178,4 +182,59 @@ TEST_F(UpdateApplyTest, AMirrorOntoNothingBuildsTheInstallFolder) {
 
     EXPECT_TRUE(MirrorStagingToInstall(staging, install, kUpdaterExeName));
     EXPECT_EQ(ReadFile(install / "mechapunk.exe"), "exe");
+}
+
+// Decision 18's retry: the attempts run until one holds, the pause between
+// them belongs to the caller's shape, and giving up leaves the answer false
+// - the marker stands. The tests pass a zero delay so none sleeps.
+
+TEST_F(UpdateApplyTest, TheRetryStopsAtTheFirstAttemptThatHolds) {
+    std::size_t calls = 0;
+    EXPECT_TRUE(ApplyWithRetry([&] { ++calls; return true; },
+                               kApplyAttempts, std::chrono::milliseconds(0)));
+    EXPECT_EQ(calls, 1U);
+}
+
+TEST_F(UpdateApplyTest, TheRetryKeepsTryingUntilOneHolds) {
+    std::size_t calls = 0;
+    EXPECT_TRUE(ApplyWithRetry(
+        [&] { return ++calls >= 3; }, kApplyAttempts,
+        std::chrono::milliseconds(0)));
+    EXPECT_EQ(calls, 3U);
+}
+
+TEST_F(UpdateApplyTest, TheRetryGivesUpAfterItsLastAttempt) {
+    std::size_t calls = 0;
+    EXPECT_FALSE(ApplyWithRetry([&] { ++calls; return false; },
+                                kApplyAttempts, std::chrono::milliseconds(0)));
+    EXPECT_EQ(calls, kApplyAttempts);
+}
+
+TEST_F(UpdateApplyTest, TheRetryRidesOutATransientBlocker) {
+    // A folder sits where the payload's file must land: the first mirror
+    // answers a failure, the way a scan holding a freshly extracted file
+    // does - and when the way clears, the retry lands the tree whole. The
+    // attempt itself clears the way, as the scan's release would between
+    // the updater's attempts.
+    const fs::path staging = root_ / "staging";
+    const fs::path payload = staging / "Mechapunk-0.2.0";
+    const fs::path install = root_ / "install";
+    WriteFile(payload / "mechapunk.exe", "new exe");
+    fs::create_directories(install / "mechapunk.exe");
+
+    std::size_t attempts = 0;
+    const bool applied = ApplyWithRetry(
+        [&] {
+            ++attempts;
+            if (attempts == 2) {
+                std::error_code ec;
+                fs::remove_all(install / "mechapunk.exe", ec);
+            }
+            return MirrorStagingToInstall(payload, install, kUpdaterExeName);
+        },
+        kApplyAttempts, std::chrono::milliseconds(0));
+
+    EXPECT_TRUE(applied);
+    EXPECT_EQ(attempts, 2U);
+    EXPECT_EQ(ReadFile(install / "mechapunk.exe"), "new exe");
 }

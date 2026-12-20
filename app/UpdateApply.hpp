@@ -1,18 +1,21 @@
 #pragma once
 
-// The update's mirror (decision 14) and the updater's own replacement
-// (decision 16), in plain std::filesystem so layout_tests reads them on any
-// platform. The staging payload lands over the install folder: every file
-// the payload holds copies over, files it does not hold are deleted; the
-// mirror skips the updater's own exe - the old bat's /XF role - because a
-// running exe cannot be overwritten, and ReplaceOwnUpdater replaces it
-// after the mirror instead. The mirror runs from the updater exe only after
-// the game has exited, so nothing of the install holds a file open while
-// it runs.
+// The update's mirror (decision 14), the updater's own replacement
+// (decision 16) and the retry that runs them (decision 18), in plain
+// std::filesystem so layout_tests reads them on any platform. The staging
+// payload lands over the install folder: every file the payload holds
+// copies over, files it does not hold are deleted; the mirror skips the
+// updater's own exe - the old bat's /XF role - because a running exe cannot
+// be overwritten, and ReplaceOwnUpdater replaces it after the mirror
+// instead. The mirror runs from the updater exe only after the game has
+// exited, so nothing of the install holds a file open while it runs.
 
+#include <chrono>
+#include <cstddef>
 #include <filesystem>
 #include <string>
 #include <system_error>
+#include <thread>
 
 namespace mechapunk {
 
@@ -202,6 +205,34 @@ namespace detail {
     // not hold it and its name is not the skip name.
     std::filesystem::remove(aside, ec);
     return true;
+}
+
+// Decision 18's retry shape: the apply's attempts, and the pause between
+// two of them. A transient lock - an AV scan holding a file the extraction
+// just wrote, the class the first real update's apply hit - clears in
+// seconds; five attempts with two seconds between them ride out that class,
+// and the marker stands for the next clean exit when they do not.
+inline constexpr std::size_t kApplyAttempts = 5;
+inline constexpr std::chrono::milliseconds kApplyRetryDelay{2000};
+
+// The retry (decision 18): runs `attempt` until it holds, pausing `delay`
+// between the attempts, and answers whether one landed. Repeating the
+// attempt is safe: the mirror is idempotent - it copies over what stands
+// and purges what the payload lacks - and ReplaceOwnUpdater renames any
+// failure back, so every attempt starts from a whole install.
+template <typename Attempt>
+[[nodiscard]] inline bool ApplyWithRetry(Attempt attempt,
+                                         std::size_t attempts,
+                                         std::chrono::milliseconds delay) {
+    for (std::size_t tryIndex = 0; tryIndex < attempts; ++tryIndex) {
+        if (attempt()) {
+            return true;
+        }
+        if (tryIndex + 1 < attempts) {
+            std::this_thread::sleep_for(delay);
+        }
+    }
+    return false;
 }
 
 }  // namespace mechapunk

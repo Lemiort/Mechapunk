@@ -152,6 +152,26 @@ never forced.
     window this game reads, and the choice - start the new city (the
     boot keeps the old save as `.broken`) or stay. A version that
     cannot be read is left to the boot's refusal.
+  18. **The apply retries before it gives up** (user-driven, 2026-12-20,
+     from the first real update's failure): the 0.1.0 install staged
+     v0.1.1 and quit through the menu - the clean-exit path that spawns
+     the updater - yet the apply left the install folder untouched and
+     the marker standing, and nothing recorded why: the game's log died
+     with its console and the updater exe is silent by design. Re-running
+     the same binary and args lands the apply, and the diagnosis
+     reproduced the failure class once: a transient lock right after the
+     extraction's bulk write - a scan holding a freshly extracted file,
+     the copy answering a sharing violation. Decision 10's contract made
+     that cost the player a whole launch-and-quit cycle, so the updater
+     retries the apply - mirror and self-replacement together,
+     `ApplyWithRetry` (`UpdateApply.hpp`, read by `UpdateApplyTests.cpp`),
+     five attempts with two seconds between them. Repeating is safe: the
+     mirror copies over and purges, and a failed replacement renames the
+     old exe back, so every attempt starts from a whole install; the
+     marker clears only when an attempt lands whole and still stands when
+     the attempts run out. The game's log, which until then died with its
+     console, rotates under the user's data directory now (`main.cpp`'s
+     `SetupLogging`), so the spawn leaves a trace too.
 
 ## Steps
 
