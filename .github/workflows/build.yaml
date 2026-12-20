@@ -78,7 +78,7 @@ jobs:
         run: cmake --preset conan-release
 
       - name: Build the simulation and its tests
-        run: cmake --build --preset conan-release --target sim_tests functional_tests
+        run: cmake --build --preset conan-release --target sim_tests functional_tests layout_tests
 
       - name: Run the tests
         run: ctest --test-dir build/build/Release --output-on-failure --no-tests=error -j 8 -LE functional
