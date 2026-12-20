@@ -5,12 +5,15 @@
 #include <glad/gl.h>
 // glad goes first
 #include <GLFW/glfw3.h>
+#include <spdlog/sinks/rotating_file_sink.h>
+#include <spdlog/sinks/stdout_color_sinks.h>
 #include <spdlog/spdlog.h>
 
 #include <cstddef>
 #include <cstdlib>
 #include <exception>
 #include <filesystem>
+#include <memory>
 #include <span>
 
 #include "Game.hpp"
@@ -22,6 +25,36 @@ namespace {
 
 using namespace mechapunk;
 
+// The log's shape: each file rolls at 2 MB and three rotated files stay
+// beside it, so the trace of a failed session survives the next launches and
+// the folder stays bounded.
+constexpr std::size_t kLogMaxFileSize = 2 * 1024 * 1024;
+constexpr std::size_t kLogRotatedFiles = 3;
+
+// The log's two lines: the console as before, and a rotating file under the
+// user's data directory (UserData.hpp's LogFilePath). A console-only log is
+// a black box after the fact - the window's stderr dies with it, and the
+// updater exe is silent by design (decision 14) - so the update's spawn and
+// the game's own errors leave a trace beside the save. A log the machine
+// refuses must not keep the game from running: spdlog's console logger stays
+// and the failure says so there.
+void SetupLogging() {
+    try {
+        auto console = std::make_shared<spdlog::sinks::stderr_color_sink_mt>();
+        auto file = std::make_shared<spdlog::sinks::rotating_file_sink_mt>(
+            LogFilePath().string(), kLogMaxFileSize, kLogRotatedFiles);
+        auto logger = std::make_shared<spdlog::logger>(
+            "mechapunk", spdlog::sinks_init_list{console, file});
+        // Flush at info: the update's lines are info, and a kill right after
+        // them must not lose the trace.
+        logger->flush_on(spdlog::level::info);
+        spdlog::set_default_logger(std::move(logger));
+        spdlog::info("Logging to '{}'", LogFilePath().string());
+    } catch (const spdlog::spdlog_ex& error) {
+        spdlog::warn("Unable to open the log file: {}", error.what());
+    }
+}
+
 int RunGame(GLFWwindow& window, const Options& options) {
     Game game(window, options, LoadWorldOnScreen(window, options));
     return game.Run();
@@ -30,6 +63,9 @@ int RunGame(GLFWwindow& window, const Options& options) {
 }  // namespace
 
 int main(int argc, char* argv[]) {
+    // The log stands up first: every failure below - the options parsing
+    // included - leaves its trace in the user's data directory.
+    SetupLogging();
     // The bat is gone (decision 14): a double-click must still find the
     // game's assets, so when the working directory holds none the game runs
     // from its own exe's folder instead. Scripts pass a working directory

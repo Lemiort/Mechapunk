@@ -107,7 +107,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | palette | 2k | `MaterialPalette.cpp` |
 | interior-windows | 14k | `InteriorWindows.hpp`, `InteriorWindows.cpp`, `InteriorWindowLook.hpp`, `InteriorWindowLook.cpp`, `InteriorWindowTests.cpp`, `InteriorWindow.vsh`, `InteriorWindow.fsh`, `make_interior_atlas.py` |
 | ui | 21k | `main.cpp`, `Game.hpp`, `GameWindow.cpp`, `GameSelection.cpp`, `GamePanels.cpp`, `GameLookAt.cpp`, `SimulationHost.hpp`, `SimulationHost.cpp`, `Platform.hpp` |
-| startup | 9k | `Startup.hpp`, `Startup.cpp`, `UserData.hpp`, `Platform.hpp` |
+| startup | 9k | `Startup.hpp`, `Startup.cpp`, `UserData.hpp`, `Platform.hpp`, `UserDataTests.cpp` |
 | loading-screen | 1k | `LoadingScreen.hpp`, `LoadingScreen.cpp` |
 | menu | 2k | `MainMenu.hpp`, `MainMenu.cpp`, `MenuTests.cpp` |
 | updater | 16k | `Updater.hpp`, `Updater.cpp`, `UpdateFiles.hpp`, `UpdateApply.hpp`, `Platform.hpp`, `main.cpp` (the updater exe's, `tools/updater/`), `UpdateVersionTests.cpp`, `UpdateFilesTests.cpp`, `UpdateApplyTests.cpp` |
@@ -274,7 +274,7 @@ anonymous namespace. `docs/MODULES.md` says which files to open for a task.
 | `InspectorProject.cpp` | The construction project's page in the inspector: what the site is raising and where, its owner, its progress as a bar, what it has cost so far and asks a night, the shortage that started it, and the builders at its office as a clipped table. |
 | `Statistics` | Statistics window (T): Overview, Economy, Society, Property, Organizations, Central bank, Crime and Chronicle tabs, plots from `DailyStats`; the Chronicle tab and its filter controls (group buttons, day range, name box, held in `StatisticsView`) are drawn in `StatisticsChronicle.cpp`, and the Property tab's Construction section in `StatisticsConstruction.cpp`. |
 | `StatisticsConstruction.cpp` | The Construction section of the Property tab: the by-day plots of the construction counters (step D5e2a's save change), the sites going up now (`WorldFrame::projects`), their facts - the last kept day's counters among them - and each one as a link to its project page. |
-| `main.cpp` | The window and the start: GLFW, the GL context, `RunGame`. |
+| `main.cpp` | The window and the start: the log's setup (the console plus a rotating file under the user's data directory, `SetupLogging`), GLFW, the GL context, `RunGame`. |
 | `Game.hpp` | The `Game` class and the game's constants (window size, speeds, the test aid's rain); the bodies are split by topic into the files below. |
 | `GameWindow.cpp` | The run loop, GLFW's callbacks, the keys and the held keys and mouse, the status messages, a failed simulation's logging. |
 | `GameSelection.cpp` | The click's pick, opening a building on its floors, the floor keys, a selection chosen in the inspector, the followed robot kept in view. |
@@ -285,7 +285,7 @@ anonymous namespace. `docs/MODULES.md` says which files to open for a task.
 | `UpdateFiles.hpp` | The update's files (task AJ5, reworked by decision 14): the tree's own SHA256 and the staging (miniz extraction, marker), header-only like `UserData.hpp` so `layout_tests` reads them without linking `Updater.cpp`. |
 | `UpdateApply.hpp` | The update's mirror (decision 14) and the updater's own replacement (decision 16): what the old Mechapunk.bat handed to robocopy, in plain std::filesystem - the payload folder's place inside the staging folder, the mirror that copies the payload over the install folder, deletes what it lacks and skips the updater's own exe, and `ReplaceOwnUpdater`, which renames the running exe aside, copies the payload's over its path and removes the old. Header-only, read by `UpdateApplyTests.cpp` and the updater exe. |
 | `Platform.hpp` | The game's platform lines (decision 14): the folder its own exe runs from (the startup's working-directory guard) and the process spawn and wait (the detached updater exe). Header-only, Windows and POSIX branches; nothing else in the game reads an exe path or spawns a process - the download is libcurl in-process (decision 15). |
-| `UserData.hpp` | Where the player's files live (task AJ): the user data directory under `%LOCALAPPDATA%`, the default save path and the UI ini paths - header-only, shared by the startup and the building lab (which does not link `Startup.cpp`). |
+| `UserData.hpp` | Where the player's files live (task AJ): the user data directory under `%LOCALAPPDATA%`, the default save path, the log path (`LogFilePath`, read by `main.cpp`'s sink setup) and the UI ini paths - header-only, shared by the startup and the building lab (which does not link `Startup.cpp`). |
 | `UiTheme.hpp/.cpp` | The panels' neon look (`theme::Apply`: font, shape, colours) and the palette the panels colour text and bars with (`theme::kTitle`, `kLink`, `kGood`, `kBad`, `kWarning`, ...). |
 
 
@@ -366,7 +366,7 @@ anonymous namespace. `docs/MODULES.md` says which files to open for a task.
 | The sites start: the node order, a new site on the node the search finds, a redevelopment's site on the old node | construction-sites | `ConstructionSites.cpp` (`NodesInOrder`, `StartSite`, `StartRedevelopmentSites`) |
 | The rules of a new building's floors (shift, home class, rent, label) | construction-rules | `ConstructionRules.cpp` |
 | The middle of the city, homes west and workplaces east (`ZoningOf`) | zoning | `Zoning.cpp` |
-| Where the player's files live: the save and the UI inis (task AJ) | startup | `UserData.hpp` |
+| Where the player's files live: the save, the UI inis and the log (task AJ) | startup | `UserData.hpp` |
 | The main menu before any world exists (task AJ3) | menu | `MainMenu.cpp` |
 | The update check from the menu (task AJ4) | updater | `Updater.cpp` |
 | Panels, input, camera; frames from the simulation thread | ui | `main.cpp`, `GameWindow.cpp`, `GameSelection.cpp`, `GamePanels.cpp`, `GameLookAt.cpp`, `SimulationHost.cpp` |

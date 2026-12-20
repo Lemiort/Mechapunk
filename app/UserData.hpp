@@ -1,9 +1,9 @@
 #pragma once
 
 // Where the game keeps the files that belong to the player, not to the
-// install (task AJ): the save and the UI inis live in the user's data
-// directory, so an update that replaces the install folder cannot touch a
-// city. The startup and the building lab share this one header; Startup.hpp
+// install (task AJ): the save, the UI inis and the log live in the user's
+// data directory, so an update that replaces the install folder cannot touch
+// a city. The startup and the building lab share this one header; Startup.hpp
 // includes it, so the game's own files need no extra include. It is a header
 // only because the building lab does not link Startup.cpp.
 
@@ -34,6 +34,14 @@ namespace mechapunk {
 // The save under it: where the save lives unless --save names another.
 [[nodiscard]] inline std::filesystem::path DefaultSavePath() {
     return UserDataDirectory() / "mechapunk-save.json";
+}
+
+// The game's log under it: main.cpp's rotating file sink writes here. The
+// console dies with the window and the updater exe is silent by design
+// (decision 14), so a file is the only trace an update's spawn or a failed
+// session leaves after the fact.
+[[nodiscard]] inline std::filesystem::path LogFilePath() {
+    return UserDataDirectory() / "mechapunk.log";
 }
 
 // A file under it by name (the UI inis), as the path string ImGui's

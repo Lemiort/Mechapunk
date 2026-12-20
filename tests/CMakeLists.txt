@@ -101,6 +101,7 @@ add_executable(
     InfraLookTests.cpp
     InteriorWindowTests.cpp
     MenuTests.cpp
+    UserDataTests.cpp
     UpdateVersionTests.cpp
     UpdateFilesTests.cpp
     UpdateApplyTests.cpp

@@ -100,9 +100,12 @@ python scripts/context_budget.py                                                
   **Start it with the working directory `build/build/Release`**: it opens
   `fonts/Roboto-Medium.ttf` and the engine's `shaders/`, `models/` and
   `textures/` by a path relative to the working directory (CMake copies them
-  next to the exe), and writes `shader-cache/`, `mechapunk-ui.ini` and the save
-  there; from the repo root it finds no font and no shaders, and `--save FILE`
-  names a file in the working directory. `tools/drive-game.ps1` starts it that
+  next to the exe) and writes `shader-cache/` there; the ui ini, the save and
+  the log live under the user's data directory (`%LOCALAPPDATA%\Mechapunk`,
+  `UserData.hpp`) - the log (`mechapunk.log`, rotating) is where the update's
+  spawn and the game's errors leave their trace; from the repo root it finds
+  no font and no shaders, and `--save FILE` names a file in the working
+  directory. `tools/drive-game.ps1` starts it that
   way, with `-WorkingDirectory build/build/Release`. The headless runner needs
   no assets, so the `mechapunk-sim.exe` commands above do run from the repo
   root.
