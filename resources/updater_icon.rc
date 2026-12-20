@@ -1,0 +1,4 @@
+// The updater exe's icon: the head inside the update ring, the companion
+// mark to the game's. Same rule as game_icon.rc - relative name, resolved
+// against this script's folder, compiled on Windows only.
+100 ICON "updater.ico"

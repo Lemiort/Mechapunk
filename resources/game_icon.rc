@@ -1,0 +1,5 @@
+// The game exe's icon: the robot-head mark the splash art's city keeps for
+// itself, folded into the exe at build time so Explorer and the taskbar
+// carry it. The name is relative to this script; windres resolves it
+// against the script's own folder, and CMake compiles this only on Windows.
+100 ICON "mechapunk.ico"

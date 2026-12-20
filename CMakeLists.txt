@@ -129,6 +129,16 @@ target_compile_definitions(mechapunk PRIVATE MECHAPUNK_RELEASE_VERSION="${MECHAP
 add_executable(mechapunk-update tools/updater/main.cpp)
 target_include_directories(mechapunk-update PRIVATE app)
 
+# The exes' icons: the resource compiler folds resources/<name>.ico into the
+# exe, so the bundle's game and updater carry their mark in Explorer and on
+# the taskbar. Windows only - ubuntu's CI never sees the resource - and the
+# .rc names the .ico relative to itself, which windres resolves against the
+# script's own folder.
+if(WIN32)
+    target_sources(mechapunk PRIVATE resources/game_icon.rc)
+    target_sources(mechapunk-update PRIVATE resources/updater_icon.rc)
+endif()
+
 # The building lab: one building of the building kit, every parameter of its
 # generation in the UI.
 add_executable(mechapunk-buildings

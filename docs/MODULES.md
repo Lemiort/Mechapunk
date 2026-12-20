@@ -287,6 +287,7 @@ anonymous namespace. `docs/MODULES.md` says which files to open for a task.
 | `Platform.hpp` | The game's platform lines (decision 14): the folder its own exe runs from (the startup's working-directory guard) and the process spawn and wait (the detached updater exe). Header-only, Windows and POSIX branches; nothing else in the game reads an exe path or spawns a process - the download is libcurl in-process (decision 15). |
 | `UserData.hpp` | Where the player's files live (task AJ): the user data directory under `%LOCALAPPDATA%`, the default save path, the log path (`LogFilePath`, read by `main.cpp`'s sink setup) and the UI ini paths - header-only, shared by the startup and the building lab (which does not link `Startup.cpp`). |
 | `UiTheme.hpp/.cpp` | The panels' neon look (`theme::Apply`: font, shape, colours), the palette the panels colour text and bars with (`theme::kTitle`, `kLink`, `kGood`, `kBad`, `kWarning`, ...) and `AddUiFont`, which reads the UI face into the current context's atlas at any size - the menu reads it for the title's larger face. |
+| `resources/` | The exes' faces, Windows only: `mechapunk.ico` and `updater.ico` - the robot-head mark and the head inside its update ring, drawn from the `*-icon.png` sources in the splash's palette - which the `.rc` scripts fold into the game and the updater exe at build time (CMake, `if(WIN32)`). |
 
 
 ## Which module for which task
