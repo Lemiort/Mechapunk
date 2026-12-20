@@ -110,7 +110,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | startup | 6k | `Startup.hpp`, `Startup.cpp`, `UserData.hpp` |
 | loading-screen | 1k | `LoadingScreen.hpp`, `LoadingScreen.cpp` |
 | menu | 2k | `MainMenu.hpp`, `MainMenu.cpp`, `MenuTests.cpp` |
-| updater | 2k | `Updater.hpp`, `Updater.cpp`, `UpdateVersionTests.cpp` |
+| updater | 5k | `Updater.hpp`, `Updater.cpp`, `UpdateFiles.hpp`, `UpdateVersionTests.cpp`, `UpdateFilesTests.cpp` |
 | ui-theme | 5k | `UiTheme.hpp`, `UiTheme.cpp`, `UiPanels.cpp` |
 | body-lists | 2k | `BodyLists.hpp`, `BodyLists.cpp`, `BodyListsTests.cpp` |
 | route-lists | 2k | `RouteLists.hpp`, `RouteLists.cpp`, `RouteListsTests.cpp` |
@@ -280,8 +280,9 @@ anonymous namespace. `docs/MODULES.md` says which files to open for a task.
 | `GameSelection.cpp` | The click's pick, opening a building on its floors, the floor keys, a selection chosen in the inspector, the followed robot kept in view. |
 | `GamePanels.cpp` | Drawing a frame - the rain, the lights, the camera - and the City panel with its speed, save and "Force rain" test aids. |
 | `GameLookAt.cpp` | The --look-at shots: each one's light and camera and saved file; the F12 screenshot. |
-| `MainMenu.hpp/.cpp` | The main menu before any world exists (task AJ3): the splash cropped to fill the window, Continue, New Game with its confirmation, Quit, the version in the corner. The pure parts (what the buttons do, what the confirmation's answer decides) are header-inline for `MenuTests.cpp`. The update check (task AJ4) starts on a worker when the menu appears and its answer is drawn when it stands. A bare launch shows it; any argument skips it. |
-| `Updater.hpp/.cpp` | The update check (task AJ4): `CompareVersions` and `ParseLatestRelease` header-inline for `UpdateVersionTests.cpp`, and `CheckLatestRelease` - the `URLDownloadToFile` of `releases/latest`, parsed with glaze and compared with the compiled-in version, silent on failure. |
+| `MainMenu.hpp/.cpp` | The main menu before any world exists (task AJ3): the splash cropped to fill the window, Continue, New Game with its confirmation, Quit, the version in the corner. The pure parts (what the buttons do, what the confirmation's answer decides) are header-inline for `MenuTests.cpp`. The update check (task AJ4) starts on a worker when the menu appears; while a newer version stands the Update button (task AJ5) downloads, verifies and stages it on a worker of its own, its line showing the state. A bare launch shows it; any argument skips it. |
+| `Updater.hpp/.cpp` | The update check (task AJ4) and the download's flow (task AJ5): `CompareVersions`, `ParseLatestRelease` and `AssetFileName` header-inline for `UpdateVersionTests.cpp`; `CheckLatestRelease` - the `URLDownloadToFile` of `releases/latest`, parsed with glaze and compared with the compiled-in version, silent on failure - and `DownloadAndStageUpdate` - the zip and its `.sha256` downloaded, the hash checked, the update staged. |
+| `UpdateFiles.hpp` | The update's files (task AJ5): the bcrypt hash check and the staging (tar.exe extraction, marker, apply script), header-only like `UserData.hpp` so `layout_tests` reads them without linking `Updater.cpp`. |
 | `UserData.hpp` | Where the player's files live (task AJ): the user data directory under `%LOCALAPPDATA%`, the default save path and the UI ini paths - header-only, shared by the startup and the building lab (which does not link `Startup.cpp`). |
 | `UiTheme.hpp/.cpp` | The panels' neon look (`theme::Apply`: font, shape, colours) and the palette the panels colour text and bars with (`theme::kTitle`, `kLink`, `kGood`, `kBad`, `kWarning`, ...). |
 

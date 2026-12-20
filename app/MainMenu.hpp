@@ -55,7 +55,9 @@ struct MenuChoice {
 // The menu itself. Make it while the window's GL context is current; Run
 // draws frames until the player decides or closes the window. The update
 // check (task AJ4) starts on a worker when the menu is made, once per
-// start, and its answer is read under the mutex each frame.
+// start, and its answer is read under the mutex each frame; the Update
+// button's click (task AJ5) starts the download on a worker of its own,
+// and its state stands beside the check's answer.
 class MainMenu {
 public:
     explicit MainMenu(GLFWwindow& window, const Options& options);
@@ -69,6 +71,7 @@ public:
 
 private:
     void DrawFrame();
+    void StartDownload();
 
     GLFWwindow* window_;
     // The overlay is destroyed first (the destructor), restoring the
@@ -82,15 +85,21 @@ private:
     bool saveAvailable_{};
     bool decided_{false};
     MenuChoice choice_;
-    // The update check's answer (task AJ4), written by the worker and read
-    // under the mutex each frame. The worker is declared last so the
-    // destructor joins it before the result and the mutex go: the check is
-    // a small JSON request that finishes in seconds, so the join is
-    // instant in practice; on a hung network it waits out the download's
-    // timeouts rather than leave a worker writing into a destroyed menu.
+    // The update check's answer (task AJ4), written by its worker and read
+    // under the mutex each frame.
     std::mutex updateMutex_;
     UpdateCheckResult update;
+    // What the Update button's click set in motion (task AJ5), written by
+    // the download worker and read under the mutex each frame.
+    std::mutex updateFlowMutex_;
+    UpdateFlowState flow_{UpdateFlowState::Idle};
+    // The workers, declared last so the destructor joins them before the
+    // results and the mutexes they wrote to go: the check is a small JSON
+    // request that finishes in seconds, so the join is instant in
+    // practice; on a hung network it waits out the download's timeouts
+    // rather than leave a worker writing into a destroyed menu.
     std::jthread updateCheck_;
+    std::jthread updateDownload_;
 };
 
 }  // namespace mechapunk

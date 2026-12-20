@@ -60,13 +60,34 @@ constexpr const char* kReleaseJson = R"({
 
 }  // namespace
 
-TEST(ParseLatestRelease, TheTagAndTheZipAsset) {
+TEST(ParseLatestRelease, TheTagAndTheAssets) {
     const std::optional<LatestRelease> release = ParseLatestRelease(kReleaseJson);
     ASSERT_TRUE(release.has_value());
     EXPECT_EQ(release->tagVersion, "0.2.0");
     EXPECT_EQ(release->zipUrl, "https://github.test/Mechapunk-0.2.0.zip");
+    EXPECT_EQ(release->sha256Url, "https://github.test/Mechapunk-0.2.0.sha256");
     // The parsed tag compares newer than the compiled-in one.
     EXPECT_GT(CompareVersions(release->tagVersion, "0.1.0"), 0);
+}
+
+TEST(ParseLatestRelease, NoSha256AssetIsNothingToOffer) {
+    // The update cannot be verified without its hash file (decision 10),
+    // so a release missing one offers nothing all the same.
+    constexpr const char* kNoSha = R"({
+  "tag_name": "v0.2.0",
+  "assets": [
+    {"name": "Mechapunk-0.2.0.zip",
+     "browser_download_url": "https://github.test/Mechapunk-0.2.0.zip"}
+  ]
+})";
+    EXPECT_FALSE(ParseLatestRelease(kNoSha).has_value());
+}
+
+TEST(AssetFileName, TheUrlsLastSegment) {
+    EXPECT_EQ(AssetFileName("https://github.test/Lemiort/Mechapunk/releases/download/v0.2.0/Mechapunk-0.2.0.zip"),
+              "Mechapunk-0.2.0.zip");
+    EXPECT_EQ(AssetFileName("Mechapunk-0.2.0.zip.sha256"),
+              "Mechapunk-0.2.0.zip.sha256");
 }
 
 TEST(ParseLatestRelease, NoZipAssetIsNothingToOffer) {

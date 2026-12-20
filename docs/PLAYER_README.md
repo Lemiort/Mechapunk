@@ -27,6 +27,15 @@ Starting the game without options shows the menu:
 The version stands in the bottom-right corner. Starting with any option
 (see below) skips the menu.
 
+## Updating
+
+When a newer version stands, the menu offers an **Update to ...** button.
+Clicking it downloads the update, checks it against its hash and stages it
+under `%LOCALAPPDATA%\Mechapunk\update`. Updating is optional - Continue
+and New Game ignore it. The next start through **Mechapunk.bat** applies
+the staged update and then starts the game; starting `mechapunk.exe`
+directly skips the apply.
+
 ## Controls
 
 | Input                          | Action                                          |
@@ -48,7 +57,8 @@ The version stands in the bottom-right corner. Starting with any option
 
 The **City** window shows the time, speed and how many robots are resting,
 working or out. Its *Display* section has exposure, tone mapping and bloom.
-Window positions are kept in `mechapunk-ui.ini` in the same folder.
+Window positions are kept in `mechapunk-ui.ini` in your user data folder
+(`%LOCALAPPDATA%\Mechapunk`), beside the save.
 
 ## Options
 

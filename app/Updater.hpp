@@ -75,20 +75,31 @@ namespace mechapunk {
 
 // What the check decided for the menu: nothing answered - the check runs,
 // failed, or found no release - the menu shows nothing; answered with an
-// update, the menu says so (task AJ5 gives it the button that takes the
-// update). The latestVersion is the release's version when there is one.
+// update, the menu offers the Update button (task AJ5). The URLs are the
+// release's zip asset and its .sha256 companion, which the button's click
+// downloads.
 struct UpdateCheckResult {
     bool answered{false};
     bool updateAvailable{false};
     std::string latestVersion;
+    std::string zipUrl;
+    std::string sha256Url;
 };
 
+// What the Update button's click set in motion (task AJ5): the menu shows
+// the state while it stands - downloading, staged (the next start through
+// Mechapunk.bat applies it, task AJ6) or failed (the log says why). Idle
+// is before the click.
+enum class UpdateFlowState { Idle, Downloading, Staged, Failed };
+
 // What the check found in the release: the version to compare with the
-// compiled-in one, and the zip asset's download URL (task AJ5 downloads
-// it).
+// compiled-in one, and the zip and .sha256 assets' download URLs. A
+// release without either asset offers nothing - the update cannot be
+// verified or taken without them.
 struct LatestRelease {
     std::string tagVersion;
     std::string zipUrl;
+    std::string sha256Url;
 };
 
 // The shape of the releases/latest JSON the check reads: the tag and the
@@ -106,10 +117,21 @@ struct ReleaseJson {
     std::vector<ReleaseAssetJson> assets;
 };
 
+// The asset's file name: the URL's last path segment - the zip GitHub
+// serves under its release's asset name, and the name the download lands
+// under in the update folder.
+[[nodiscard]] inline std::string AssetFileName(std::string_view url) {
+    const std::size_t slash = url.find_last_of('/');
+    return slash == std::string_view::npos
+               ? std::string(url)
+               : std::string(url.substr(slash + 1));
+}
+
 // Parse the releases/latest JSON: the tag's version - the leading 'v'
-// stripped - and the first .zip asset's download URL. Nothing when the
-// JSON is malformed, carries no tag, or offers no zip: the check treats
-// all of those as "no update known" (decision 9).
+// stripped - and the first .zip and .sha256 assets' download URLs. Nothing
+// when the JSON is malformed, carries no tag, or offers either asset
+// missing: the check treats all of those as "no update known" (decision
+// 9), and an update without its hash file cannot be verified (task AJ5).
 [[nodiscard]] inline std::optional<LatestRelease> ParseLatestRelease(
         std::string_view jsonText) {
     // glaze errors on unknown keys by default; GitHub's reply is full of
@@ -125,16 +147,23 @@ struct ReleaseJson {
     if (!release.tag_name) {
         return std::nullopt;
     }
+    LatestRelease parsed;
+    parsed.tagVersion = std::string(VersionBody(*release.tag_name));
     for (const ReleaseAssetJson& asset : release.assets) {
-        if (asset.name && asset.browser_download_url &&
-            asset.name->ends_with(".zip")) {
-            LatestRelease parsed;
-            parsed.tagVersion = std::string(VersionBody(*release.tag_name));
+        if (!asset.name || !asset.browser_download_url) {
+            continue;
+        }
+        if (parsed.zipUrl.empty() && asset.name->ends_with(".zip")) {
             parsed.zipUrl = *asset.browser_download_url;
-            return parsed;
+        }
+        if (parsed.sha256Url.empty() && asset.name->ends_with(".sha256")) {
+            parsed.sha256Url = *asset.browser_download_url;
         }
     }
-    return std::nullopt;
+    if (parsed.zipUrl.empty() || parsed.sha256Url.empty()) {
+        return std::nullopt;
+    }
+    return parsed;
 }
 
 // The check itself (decision 9): downloads the releases/latest JSON into
@@ -145,5 +174,15 @@ struct ReleaseJson {
 // start, and never blocks on it. Defined in Updater.cpp: it needs the
 // Windows download and the compiled-in version.
 [[nodiscard]] UpdateCheckResult CheckLatestRelease();
+
+// The download's flow (decision 10, task AJ5): the release's zip and its
+// .sha256 asset into the update folder, the hash checked with bcrypt (a
+// mismatch deletes both files), then the update staged - the zip extracted
+// with the tar.exe Windows ships, the marker and the apply script written.
+// Runs on the menu's worker when the Update button is clicked; every
+// failure logs and answers Failed. Defined in Updater.cpp: it needs the
+// Windows download.
+[[nodiscard]] UpdateFlowState DownloadAndStageUpdate(const std::string& zipUrl,
+                                                     const std::string& sha256Url);
 
 }  // namespace mechapunk

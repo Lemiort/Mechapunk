@@ -62,9 +62,39 @@ MainMenu::~MainMenu() {
     // The overlay restores the window's GLFW callbacks while the GL context
     // is current, as its rule says; main destroys the window after this.
     overlay_.reset();
-    // The update worker is joined by its own destruction, before the
-    // result and the mutex it wrote to go (the members are declared in the
-    // order they die).
+    // The update workers are joined by their own destruction, before the
+    // results and the mutexes they wrote to go (the members are declared
+    // in the order they die).
+}
+
+void MainMenu::StartDownload() {
+    // The URLs ride in the check's answer, copied under its mutex: the
+    // click that gets here means the answer arrived.
+    std::string zipUrl;
+    std::string sha256Url;
+    {
+        const std::scoped_lock lock(updateMutex_);
+        zipUrl = update.zipUrl;
+        sha256Url = update.sha256Url;
+    }
+    if (zipUrl.empty() || sha256Url.empty()) {
+        return;
+    }
+    {
+        const std::scoped_lock lock(updateFlowMutex_);
+        flow_ = UpdateFlowState::Downloading;
+    }
+    // The download runs on a worker of its own (task AJ5, decision 10);
+    // the assignment joins the worker before - at a retry its predecessor
+    // has already finished, so the join is instant.
+    updateDownload_ = std::jthread(
+        [this, zipUrl = std::move(zipUrl),
+         sha256Url = std::move(sha256Url)] {
+            const UpdateFlowState done =
+                DownloadAndStageUpdate(zipUrl, sha256Url);
+            const std::scoped_lock lock(updateFlowMutex_);
+            flow_ = done;
+        });
 }
 
 void MainMenu::DrawFrame() {
@@ -149,21 +179,52 @@ void MainMenu::DrawFrame() {
         ImGui::EndPopup();
     }
 
-    // The update check's answer (task AJ4): a newer version stands, the
-    // menu says so while the player reads it. Task AJ5 gives this line the
-    // button that takes the update; until then it only speaks.
+    // The update (task AJ5): the check's answer offers the Update button
+    // while a newer version stands, and the line under it shows what the
+    // click set in motion - downloading, staged (the next start through
+    // Mechapunk.bat applies it, task AJ6) or failed (the log says why).
     UpdateCheckResult check;
     {
         const std::scoped_lock lock(updateMutex_);
         check = update;
     }
+    UpdateFlowState flow;
+    {
+        const std::scoped_lock lock(updateFlowMutex_);
+        flow = flow_;
+    }
     if (check.answered && check.updateAvailable) {
-        const std::string line =
-            std::format("Update available: Mechapunk {}", check.latestVersion);
-        const ImVec2 lineSize = ImGui::CalcTextSize(line.c_str());
-        ImGui::SetCursorPos(ImVec2{(io.DisplaySize.x - lineSize.x) * 0.5F,
-                                   y + buttonHeight + gap});
-        ImGui::TextColored(theme::kGreen, "%s", line.c_str());
+        const bool downloading = flow == UpdateFlowState::Downloading;
+        const float updateY = y + buttonHeight + 2.0F * gap;
+        if (flow != UpdateFlowState::Staged) {
+            // Greyed out while the download runs; after a failure it is
+            // the way to try again.
+            ImGui::BeginDisabled(downloading);
+            ImGui::SetCursorPos(ImVec2{x, updateY});
+            const std::string label =
+                std::format("Update to {}", check.latestVersion);
+            if (ImGui::Button(label.c_str(), ImVec2{kButtonWidth, 0.0F})) {
+                StartDownload();
+            }
+            ImGui::EndDisabled();
+        }
+        const char* line = nullptr;
+        ImVec4 lineColor = theme::kInfo;
+        if (downloading) {
+            line = "Downloading the update ...";
+        } else if (flow == UpdateFlowState::Staged) {
+            line = "Update staged - applies on the next start.";
+            lineColor = theme::kGood;
+        } else if (flow == UpdateFlowState::Failed) {
+            line = "Update failed - see the log.";
+            lineColor = theme::kWarning;
+        }
+        if (line != nullptr) {
+            const ImVec2 lineSize = ImGui::CalcTextSize(line);
+            ImGui::SetCursorPos(ImVec2{(io.DisplaySize.x - lineSize.x) * 0.5F,
+                                       updateY + buttonHeight + gap});
+            ImGui::TextColored(lineColor, "%s", line);
+        }
     }
 
     // The version in the corner, as the City window's line reads it.

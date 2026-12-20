@@ -102,8 +102,10 @@ add_executable(
     InteriorWindowTests.cpp
     MenuTests.cpp
     UpdateVersionTests.cpp
+    UpdateFilesTests.cpp
 )
-target_link_libraries(layout_tests PRIVATE mechapunk_layout GTest::gtest_main)
+# bcrypt: UpdateFiles.hpp hashes with it header-only (task AJ5).
+target_link_libraries(layout_tests PRIVATE mechapunk_layout GTest::gtest_main bcrypt)
 target_compile_definitions(layout_tests PRIVATE
     MECHAPUNK_MODEL_DIR="${CMAKE_SOURCE_DIR}/assets/models"
 )

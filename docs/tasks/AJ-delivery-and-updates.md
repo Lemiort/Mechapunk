@@ -1,8 +1,8 @@
 # Task AJ: delivery - the game updates itself, optionally
 
 Status: re-planned twice on 2026-12-20; the second pass adds the main menu
-(user's proposal) after GitHub Releases replaced itch.io. AJ1-AJ4 are done;
-AJ5-AJ7 not started.
+(user's proposal) after GitHub Releases replaced itch.io. AJ1-AJ5 are done;
+AJ6-AJ7 not started.
 
 ## What and why
 
@@ -212,7 +212,7 @@ gives it the button that takes the update; no release exists yet, so the
 line waits for the first one. The in-game check rides on AJ7's first
 release.)
 
-### - [ ] AJ5. Download, verify and stage (updater, menu)
+### - [x] AJ5. Download, verify and stage (updater, menu)
 **Depends on:** AJ4. **Save change:** no.
 **Open:** `app/Updater.cpp` (the flow of decision 10), `app/MainMenu.cpp`
 (the Update button and its status line), root `CMakeLists.txt` (the
@@ -230,6 +230,18 @@ release.)
    `docs/PLAYER_README.md` grows an Updating section.
 **Tests:** the hash check and the staging on hand-made files (a zip and a
 wrong hash) - the rest needs a real release and is checked in the game.
+(Building it settled three things the plan left open: the hash check and
+the staging live in a header-only `app/UpdateFiles.hpp` - like
+`UserData.hpp`, so `layout_tests` tests them without linking `Updater.cpp`
+- and bcrypt is linked into both the game and the test binary; `tar.exe`
+runs through `CreateProcessW` on a wide line, so a user folder outside the
+ANSI code page survives the extraction, though the apply script's text
+paths stay narrow for cmd; and the release parse now wants the `.sha256`
+asset beside the zip - an update without its hash file cannot be verified,
+so a release missing either offers nothing. The `.sha256` file's format is
+a contract with AJ7: the hex hash wherever it sits in the text - bare,
+`hex  filename` or PowerShell's Algorithm/Hash lines - the parse takes the
+first 64-character hex word.)
 **Check:** build, ctest; the end-to-end run waits for the first release
 (AJ7) - until then a staged folder is mirrored by hand (AJ6).
 

@@ -107,8 +107,9 @@ add_executable(mechapunk
     app/UiPanels.cpp
     app/UiTheme.cpp
 )
-# urlmon: the update check's URLDownloadToFile (task AJ4, decision 11).
-target_link_libraries(mechapunk PRIVATE mechapunk_layout nee::nee mechapunk::sim urlmon)
+# urlmon: the update check's URLDownloadToFile; bcrypt: the update's
+# SHA256 hash (task AJ4/AJ5, decision 11).
+target_link_libraries(mechapunk PRIVATE mechapunk_layout nee::nee mechapunk::sim urlmon bcrypt)
 # The version the game shows (task AJ2), read of MECHAPUNK_VERSION above.
 target_compile_definitions(mechapunk PRIVATE MECHAPUNK_RELEASE_VERSION="${MECHAPUNK_VERSION}")
 

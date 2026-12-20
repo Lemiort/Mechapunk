@@ -220,7 +220,7 @@ MODULES = {
     "startup": ["app/Startup.hpp", "app/Startup.cpp", "app/UserData.hpp"],
     "loading-screen": ["app/LoadingScreen.hpp", "app/LoadingScreen.cpp"],
     "menu": ["app/MainMenu.hpp", "app/MainMenu.cpp", "tests/MenuTests.cpp"],
-    "updater": ["app/Updater.hpp", "app/Updater.cpp", "tests/UpdateVersionTests.cpp"],
+    "updater": ["app/Updater.hpp", "app/Updater.cpp", "app/UpdateFiles.hpp", "tests/UpdateVersionTests.cpp", "tests/UpdateFilesTests.cpp"],
     "ui-theme": ["app/UiTheme.hpp", "app/UiTheme.cpp", "app/UiPanels.cpp"],
     "body-lists": ["app/BodyLists.hpp", "app/BodyLists.cpp", "tests/BodyListsTests.cpp"],
     "route-lists": ["app/RouteLists.hpp", "app/RouteLists.cpp", "tests/RouteListsTests.cpp"],
