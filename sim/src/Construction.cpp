@@ -52,8 +52,9 @@ void World::ReviewConstruction() {
     // (task S7c, spec step 4 - a new project is pushed after the walk, a push
     // during it invalidating the iterator; task X, step X5a).
     std::vector<Redevelopment> redeveloped;
-    // A raised floor or an erased building (which shifts the list) leaves the
-    // room index stale; a demolition plans its movers' walks through it.
+    // A raised floor, an erased building or a site's first building (which
+    // shift the list) leaves the room index stale; a demolition plans its
+    // movers' walks through it.
     bool indexStale = false;
     const auto freshIndex = [this, &indexStale] {
         if (indexStale) {
@@ -180,6 +181,9 @@ void World::ReviewConstruction() {
     // a node of its own (task S7c, spec step 4).
     if (!redeveloped.empty()) {
         StartRedevelopmentSites(redeveloped);
+        // The sites may have risen: their buildings shifted the list the
+        // room index points into.
+        indexStale = true;
         cityChanged = true;
     }
 
@@ -192,9 +196,14 @@ void World::ReviewConstruction() {
     // A site that finds no land lays a street ring and tries again on it.
     const auto startOnLand = [&](BuildingKind kind, EntityId owner, std::uint32_t floors,
                                  std::string_view prefix, ProjectReason reason) {
-        if (!StartSite(kind, owner, floors, prefix, reason) && state_.settings.city.freePlotsMin != 0 &&
-            LayStreetRing()) {
-            StartSite(kind, owner, floors, prefix, reason);
+        bool started = StartSite(kind, owner, floors, prefix, reason);
+        if (!started && state_.settings.city.freePlotsMin != 0 && LayStreetRing()) {
+            started = StartSite(kind, owner, floors, prefix, reason);
+        }
+        if (started) {
+            // The site's building shifted the list the room index points
+            // into, and the rules below read that index.
+            indexStale = true;
         }
     };
     const bool habitatGoingUp = std::ranges::any_of(state_.projects, [&](const Project& project) {
@@ -224,6 +233,10 @@ void World::ReviewConstruction() {
             cityChanged = true;
         }
     }
+
+    // The rules below read the room index, and the sites started above
+    // shifted the buildings list: it is fresh before them.
+    freshIndex();
 
     // The owner's rules for redevelopment, after the new-site decisions (task
     // S7c, spec step 2): each night, for one building at most per rule, the
