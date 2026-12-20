@@ -4,7 +4,8 @@
 // from, and the detached spawn of a process. Everything else in the app is
 // plain C++; these two need the OS - Windows on the bundle, the POSIX branch
 // so the tree builds anywhere - and nothing else in the game reads an exe
-// path or spawns a process.
+// path or spawns a process. The updater's wait and own-exe path ride its
+// kit instead (tools/updater/Process.hpp), so the kit lifts on its own.
 
 #ifndef NOMINMAX
 #define NOMINMAX
@@ -13,11 +14,9 @@
 #define WIN32_LEAN_AND_MEAN
 #endif
 
-#include <chrono>
 #include <cstdint>
 #include <filesystem>
 #include <string>
-#include <thread>
 #include <vector>
 
 #ifdef _WIN32
@@ -27,7 +26,6 @@
 #undef near
 #undef far
 #else
-#include <signal.h>
 #include <unistd.h>
 #endif
 
@@ -145,29 +143,6 @@ namespace mechapunk {
     return static_cast<std::uint64_t>(GetCurrentProcessId());
 #else
     return static_cast<std::uint64_t>(getpid());
-#endif
-}
-
-// Waits until the process with the id is gone: a gone process holds no file
-// of the install folder open, which is when the mirror is safe.
-inline void WaitForProcessExit(std::uint64_t processId) {
-#ifdef _WIN32
-    // The SDK's PROCESS_SYNCHRONIZE constant (0x001F0001) this toolchain's
-    // winnt.h omits; the wait needs the standard rights plus SYNCHRONIZE,
-    // which is what that value carries.
-    constexpr DWORD kProcessSynchronize = STANDARD_RIGHTS_REQUIRED | SYNCHRONIZE;
-    const HANDLE handle = OpenProcess(kProcessSynchronize, FALSE,
-                                      static_cast<DWORD>(processId));
-    if (handle == nullptr) {
-        // Already gone, or out of reach: nothing to wait for.
-        return;
-    }
-    WaitForSingleObject(handle, INFINITE);
-    CloseHandle(handle);
-#else
-    while (kill(static_cast<pid_t>(processId), 0) == 0) {
-        std::this_thread::sleep_for(std::chrono::milliseconds(100));
-    }
 #endif
 }
 

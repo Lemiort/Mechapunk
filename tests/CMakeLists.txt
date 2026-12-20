@@ -109,6 +109,9 @@ add_executable(
 # miniz: UpdateFiles.hpp extracts with it header-only (task AJ5, decision
 # 14); the mirror tests read UpdateApply.hpp, which is plain std::filesystem.
 target_link_libraries(layout_tests PRIVATE mechapunk_layout GTest::gtest_main miniz::miniz)
+# The updater kit sits beside its exe: UpdateApplyTests.cpp reads its
+# UpdateApply.hpp from tools/updater.
+target_include_directories(layout_tests PRIVATE ${CMAKE_SOURCE_DIR}/tools/updater)
 target_compile_definitions(layout_tests PRIVATE
     MECHAPUNK_MODEL_DIR="${CMAKE_SOURCE_DIR}/assets/models"
 )

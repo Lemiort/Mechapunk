@@ -28,6 +28,10 @@ namespace mechapunk {
 // updater exe looks for, the staging folder the zip lands in.
 inline constexpr const char* kUpdateMarkerName = "pending";
 inline constexpr const char* kUpdateStagingName = "staging";
+// The updater exe's name in the install folder (decision 14): the game
+// spawns it by this name at clean exit. The kit reads its own name from the
+// process, so this is the game side's half of the contract.
+inline constexpr const char* kUpdaterExeName = "mechapunk-update.exe";
 
 // SHA256 (decision 14), the published algorithm in the tree: the state, the
 // block accumulator and the compression rounds, chunked over the file so a

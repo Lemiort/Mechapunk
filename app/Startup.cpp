@@ -28,7 +28,6 @@
 #include "GameRenderer.hpp"
 #include "LoadingScreen.hpp"
 #include "Platform.hpp"
-#include "UpdateApply.hpp"
 #include "UpdateFiles.hpp"
 
 #include "mechapunk/sim/GameTime.hpp"

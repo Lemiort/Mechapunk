@@ -125,9 +125,11 @@ target_compile_definitions(mechapunk PRIVATE MECHAPUNK_RELEASE_VERSION="${MECHAP
 # spawns it detached at clean exit when the marker stands; it waits for the
 # game's process to exit, mirrors the staging payload over its own folder
 # and clears the marker. Plain std::filesystem plus Platform.hpp's process
-# line - no engine, no simulation, nothing to load.
+# line - no engine, no simulation, nothing to load. The kit is self-contained
+# beside its exe (tools/updater/, README.md): UpdateApply.hpp's plain
+# std::filesystem and Process.hpp's wait and own-exe path - liftable into
+# another game as it stands, so nothing of the game reaches into it.
 add_executable(mechapunk-update tools/updater/main.cpp)
-target_include_directories(mechapunk-update PRIVATE app)
 
 # The exes' icons: the resource compiler folds resources/<name>.ico into the
 # exe, so the bundle's game and updater carry their mark in Explorer and on

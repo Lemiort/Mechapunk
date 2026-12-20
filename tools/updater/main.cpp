@@ -1,6 +1,6 @@
 // The tiny updater exe (decision 14): the update's last step, like other
-// games' updaters. The game spawns it detached at clean exit when the marker
-// stands under %LOCALAPPDATA%\Mechapunk\update, passing its paths plus the
+// games' updaters, and the updater kit's whole program. The game spawns it
+// detached at clean exit when the marker stands, passing its paths plus the
 // game's process id in argv; it waits for that process to exit - so the
 // mirror never runs while the game still holds a file of the install folder
 // open - then mirrors the staging payload over the install folder (skipping
@@ -8,14 +8,18 @@
 // 16) and clears the marker. The apply retries (decision 18): a transient
 // lock clears in seconds, and on any failure after its attempts it exits
 // without clearing - the marker stands and the next clean exit tries again.
+// The kit lifts into another game as it stands (README.md beside this file):
+// the argv contract below is the whole interface, the own-exe name comes
+// from the process, and nothing here reads the host game's code or names.
 // No logging - a tiny exe with no dependencies; the game's log says what it
-// spawned. Platform.hpp carries the process line, the one OS reading here.
+// spawned.
 
 #include <cstdlib>
 #include <filesystem>
+#include <string>
 #include <string_view>
 
-#include "Platform.hpp"
+#include "Process.hpp"
 #include "UpdateApply.hpp"
 
 int main(int argc, char** argv) {
@@ -47,10 +51,19 @@ int main(int argc, char** argv) {
     // The wait: the game spawns the updater at its last clean moment, so
     // the process exits within milliseconds; a gone pid holds no install
     // file open, which is when the mirror is safe.
-    mechapunk::WaitForProcessExit(gamePid);
+    updater::WaitForProcessExit(gamePid);
+
+    // The own exe's name: the name the mirror leaves alone and the
+    // replacement replaces, read from the process; argv[0] - which the
+    // spawn carries as the exe's own path - when the OS reading fails.
+    std::filesystem::path own = updater::OwnExePath();
+    if (own.empty() && argc > 0 && argv[0] != nullptr) {
+        own = std::filesystem::path(argv[0]);
+    }
+    const std::string ownName = own.filename().string();
 
     const std::filesystem::path payload =
-        mechapunk::ResolvePayloadDir(staging);
+        updater::ResolvePayloadDir(staging);
     // The apply - the mirror, then the self-replacement (decision 16, which
     // lands the payload's updater over the running exe's path) - under
     // decision 18's retry: a transient lock, an AV scan holding a freshly
@@ -59,12 +72,12 @@ int main(int argc, char** argv) {
     // failed replacement renames the old exe back - so every attempt starts
     // from a whole install, and the marker clears only when an attempt
     // lands whole.
-    const bool applied = mechapunk::ApplyWithRetry(
+    const bool applied = updater::ApplyWithRetry(
         [&] {
-            return mechapunk::MirrorStagingToInstall(payload, install) &&
-                   mechapunk::ReplaceOwnUpdater(payload, install);
+            return updater::MirrorStagingToInstall(payload, install, ownName) &&
+                   updater::ReplaceOwnUpdater(payload, install, ownName);
         },
-        mechapunk::kApplyAttempts, mechapunk::kApplyRetryDelay);
+        updater::kApplyAttempts, updater::kApplyRetryDelay);
     if (!applied) {
         return 1;
     }

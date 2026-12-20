@@ -1,14 +1,15 @@
 #pragma once
 
-// The update's mirror (decision 14), the updater's own replacement
-// (decision 16) and the retry that runs them (decision 18), in plain
-// std::filesystem so layout_tests reads them on any platform. The staging
-// payload lands over the install folder: every file the payload holds
-// copies over, files it does not hold are deleted; the mirror skips the
-// updater's own exe - the old bat's /XF role - because a running exe cannot
-// be overwritten, and ReplaceOwnUpdater replaces it after the mirror
-// instead. The mirror runs from the updater exe only after the game has
-// exited, so nothing of the install holds a file open while it runs.
+// The updater kit's apply (decisions 14, 16 and 18), in plain
+// std::filesystem so layout_tests reads it on any platform and another game
+// can lift the kit as it stands: the staging payload lands over the install
+// folder - every file the payload holds copies over, files it does not hold
+// are deleted; the mirror skips the updater's own exe - the old bat's /XF
+// role - because a running exe cannot be overwritten, and ReplaceOwnUpdater
+// replaces it after the mirror instead. The mirror runs from the updater exe
+// only after the game has exited, so nothing of the install holds a file
+// open while it runs. The own-exe name is the caller's, read from the
+// process by Process.hpp: no game's name is baked in here.
 
 #include <chrono>
 #include <cstddef>
@@ -17,14 +18,10 @@
 #include <system_error>
 #include <thread>
 
-namespace mechapunk {
-
-// The updater exe's name: the bundle ships it, the mirror skips it while it
-// runs, and nothing else in the tree carries it.
-inline constexpr const char* kUpdaterExeName = "mechapunk-update.exe";
+namespace updater {
 
 // The payload inside the staging folder: its one folder when it holds
-// exactly one (the bundle's zip carries Mechapunk-<version>/ inside) and the
+// exactly one (the bundle's zip carries its one game folder inside) and the
 // staging folder itself when the zip is flat.
 [[nodiscard]] inline std::filesystem::path ResolvePayloadDir(
         const std::filesystem::path& stagingDir) {
@@ -145,7 +142,7 @@ namespace detail {
 [[nodiscard]] inline bool MirrorStagingToInstall(
         const std::filesystem::path& payload,
         const std::filesystem::path& installDir,
-        const std::string& skipName = kUpdaterExeName) {
+        const std::string& skipName) {
     std::error_code ec;
     std::filesystem::create_directories(installDir, ec);
     if (ec) {
@@ -166,18 +163,19 @@ namespace detail {
 // removing the old; the process exits from the renamed image. A payload
 // without an updater leaves the installed one alone. Any failure renames
 // the old back - the install folder never loses its updater - and answers
-// false: the marker stands and the next clean exit tries again.
+// false: the marker stands and the next clean exit tries again. `ownName`
+// is the running exe's name, which Process.hpp reads from the process.
 [[nodiscard]] inline bool ReplaceOwnUpdater(
         const std::filesystem::path& payload,
-        const std::filesystem::path& installDir) {
-    const std::filesystem::path source = payload / kUpdaterExeName;
+        const std::filesystem::path& installDir,
+        const std::string& ownName) {
+    const std::filesystem::path source = payload / ownName;
     std::error_code ec;
     if (!std::filesystem::exists(source, ec)) {
         return true;
     }
-    const std::filesystem::path installed = installDir / kUpdaterExeName;
-    const std::filesystem::path aside =
-        installDir / (std::string(kUpdaterExeName) + ".old");
+    const std::filesystem::path installed = installDir / ownName;
+    const std::filesystem::path aside = installDir / (ownName + ".old");
     const bool hadInstalled = std::filesystem::exists(installed, ec);
     if (hadInstalled) {
         // A leftover aside from an earlier attempt must not block the rename.
@@ -235,4 +233,4 @@ template <typename Attempt>
     return false;
 }
 
-}  // namespace mechapunk
+}  // namespace updater

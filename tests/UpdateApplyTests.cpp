@@ -19,8 +19,12 @@
 
 #include "UpdateApply.hpp"
 
-using namespace mechapunk;
+using namespace updater;
 namespace fs = std::filesystem;
+
+// The own exe's name the mirror skips and the replacement replaces: the kit
+// takes it from its caller, so the tests pick their own.
+constexpr const char* kOwnExe = "fake-updater.exe";
 
 namespace {
 
@@ -96,7 +100,7 @@ TEST_F(UpdateApplyTest, TheMirrorCopiesOverAndDeletesWhatThePayloadLacks) {
     WriteFile(payload / "mechapunk.exe", "new exe");
     WriteFile(payload / "textures" / "splash.png", "new");
 
-    EXPECT_TRUE(MirrorStagingToInstall(payload, install, kUpdaterExeName));
+    EXPECT_TRUE(MirrorStagingToInstall(payload, install, kOwnExe));
 
     EXPECT_EQ(ReadFile(install / "mechapunk.exe"), "new exe");
     EXPECT_EQ(ReadFile(install / "textures" / "splash.png"), "new");
@@ -115,12 +119,12 @@ TEST_F(UpdateApplyTest, TheMirrorLeavesItsOwnExeAlone) {
     const fs::path payload = staging / "Mechapunk-0.2.0";
     const fs::path install = root_ / "install";
 
-    WriteFile(payload / kUpdaterExeName, "payload copy");
+    WriteFile(payload / kOwnExe, "payload copy");
     WriteFile(payload / "mechapunk.exe", "new exe");
-    WriteFile(install / kUpdaterExeName, "running copy");
+    WriteFile(install / kOwnExe, "running copy");
 
-    EXPECT_TRUE(MirrorStagingToInstall(payload, install, kUpdaterExeName));
-    EXPECT_EQ(ReadFile(install / kUpdaterExeName), "running copy");
+    EXPECT_TRUE(MirrorStagingToInstall(payload, install, kOwnExe));
+    EXPECT_EQ(ReadFile(install / kOwnExe), "running copy");
     EXPECT_EQ(ReadFile(install / "mechapunk.exe"), "new exe");
 }
 
@@ -131,33 +135,33 @@ TEST_F(UpdateApplyTest, TheUpdaterReplacesItsOwnExeAfterTheMirror) {
     const fs::path staging = root_ / "staging";
     const fs::path payload = staging / "Mechapunk-0.2.0";
     const fs::path install = root_ / "install";
-    WriteFile(payload / kUpdaterExeName, "payload copy");
-    WriteFile(install / kUpdaterExeName, "running copy");
+    WriteFile(payload / kOwnExe, "payload copy");
+    WriteFile(install / kOwnExe, "running copy");
 
-    EXPECT_TRUE(ReplaceOwnUpdater(payload, install));
-    EXPECT_EQ(ReadFile(install / kUpdaterExeName), "payload copy");
-    EXPECT_FALSE(fs::exists(install / (std::string(kUpdaterExeName) + ".old")));
+    EXPECT_TRUE(ReplaceOwnUpdater(payload, install, kOwnExe));
+    EXPECT_EQ(ReadFile(install / kOwnExe), "payload copy");
+    EXPECT_FALSE(fs::exists(install / (std::string(kOwnExe) + ".old")));
 }
 
 TEST_F(UpdateApplyTest, TheUpdaterLeavesItsOwnExeWhenThePayloadLacksIt) {
     // A payload without an updater leaves the installed one alone.
     const fs::path payload = root_ / "payload";
     const fs::path install = root_ / "install";
-    WriteFile(install / kUpdaterExeName, "running copy");
+    WriteFile(install / kOwnExe, "running copy");
 
-    EXPECT_TRUE(ReplaceOwnUpdater(payload, install));
-    EXPECT_EQ(ReadFile(install / kUpdaterExeName), "running copy");
+    EXPECT_TRUE(ReplaceOwnUpdater(payload, install, kOwnExe));
+    EXPECT_EQ(ReadFile(install / kOwnExe), "running copy");
 }
 
 TEST_F(UpdateApplyTest, TheUpdaterCopiesWhenNoUpdaterIsInstalled) {
     // The install folder holds the game but no updater yet.
     const fs::path payload = root_ / "payload";
     const fs::path install = root_ / "install";
-    WriteFile(payload / kUpdaterExeName, "payload copy");
+    WriteFile(payload / kOwnExe, "payload copy");
     WriteFile(install / "mechapunk.exe", "game");
 
-    EXPECT_TRUE(ReplaceOwnUpdater(payload, install));
-    EXPECT_EQ(ReadFile(install / kUpdaterExeName), "payload copy");
+    EXPECT_TRUE(ReplaceOwnUpdater(payload, install, kOwnExe));
+    EXPECT_EQ(ReadFile(install / kOwnExe), "payload copy");
 }
 
 TEST_F(UpdateApplyTest, AFailedReplacementLeavesTheOldExeInPlace) {
@@ -166,13 +170,13 @@ TEST_F(UpdateApplyTest, AFailedReplacementLeavesTheOldExeInPlace) {
     // marker stands for the next clean exit.
     const fs::path payload = root_ / "payload";
     const fs::path install = root_ / "install";
-    WriteFile(payload / kUpdaterExeName, "payload copy");
-    WriteFile(install / kUpdaterExeName, "running copy");
+    WriteFile(payload / kOwnExe, "payload copy");
+    WriteFile(install / kOwnExe, "running copy");
     fs::create_directories(
-        install / (std::string(kUpdaterExeName) + ".old") / "blocker");
+        install / (std::string(kOwnExe) + ".old") / "blocker");
 
-    EXPECT_FALSE(ReplaceOwnUpdater(payload, install));
-    EXPECT_EQ(ReadFile(install / kUpdaterExeName), "running copy");
+    EXPECT_FALSE(ReplaceOwnUpdater(payload, install, kOwnExe));
+    EXPECT_EQ(ReadFile(install / kOwnExe), "running copy");
 }
 
 TEST_F(UpdateApplyTest, AMirrorOntoNothingBuildsTheInstallFolder) {
@@ -180,7 +184,7 @@ TEST_F(UpdateApplyTest, AMirrorOntoNothingBuildsTheInstallFolder) {
     const fs::path install = root_ / "install";
     WriteFile(staging / "mechapunk.exe", "exe");
 
-    EXPECT_TRUE(MirrorStagingToInstall(staging, install, kUpdaterExeName));
+    EXPECT_TRUE(MirrorStagingToInstall(staging, install, kOwnExe));
     EXPECT_EQ(ReadFile(install / "mechapunk.exe"), "exe");
 }
 
@@ -230,7 +234,7 @@ TEST_F(UpdateApplyTest, TheRetryRidesOutATransientBlocker) {
                 std::error_code ec;
                 fs::remove_all(install / "mechapunk.exe", ec);
             }
-            return MirrorStagingToInstall(payload, install, kUpdaterExeName);
+            return MirrorStagingToInstall(payload, install, kOwnExe);
         },
         kApplyAttempts, std::chrono::milliseconds(0));
 
