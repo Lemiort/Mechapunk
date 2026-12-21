@@ -133,6 +133,7 @@ void World::Arrive(Robot& robot) {
             now > robot.shiftStartsAt ? now - robot.shiftStartsAt : 0);
         if (late > 0) {
             robot.performance -= static_cast<std::int32_t>(state_.settings.behaviour.latePerformance);
+            // REQ-085
             // A walk that took longer than its estimate - a full train, a
             // wait for a car - teaches the robot to leave a minute earlier
             // from now on (task O, step O8).

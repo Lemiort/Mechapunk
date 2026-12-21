@@ -1,5 +1,6 @@
 #pragma once
 
+// REQ-079
 // A robot's trip, cut into steps. The simulation plans the steps when the
 // robot sets off and saves them with the robot; the view only follows them
 // (task O). A route goes out of the robot's room to its building's core,

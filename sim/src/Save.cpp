@@ -106,6 +106,7 @@ struct glz::meta<mechapunk::sim::RobotActivity> {
         enumerate("resting", Resting, "walking", Walking, "working", Working,
                   "visiting", Visiting);
 };
+// REQ-088
 template <>
 struct glz::meta<mechapunk::sim::StepKind> {
     using enum mechapunk::sim::StepKind;

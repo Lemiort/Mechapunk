@@ -11,6 +11,7 @@
 
 namespace sim = mechapunk::sim;
 
+// REQ-087
 TEST(RouteLists, EveryStepOfAWalkingRobotsRouteGetsARow) {
     sim::World world = sim::World::Generate({.seed = 3, .robots = 2000});
     std::size_t checked = 0;
@@ -47,6 +48,7 @@ TEST(RouteLists, EveryStepOfAWalkingRobotsRouteGetsARow) {
     EXPECT_GT(withCurrent, 0U);
 }
 
+// REQ-087
 TEST(RouteLists, ARobotWithoutARouteHasNoRows) {
     const sim::World world = sim::World::Generate({.seed = 3, .robots = 50});
     const mechapunk::RobotFrame frame{};

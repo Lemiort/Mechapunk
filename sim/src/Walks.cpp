@@ -190,6 +190,7 @@ std::vector<RouteStep> World::PlanRoute(const Robot& robot, EntityId fromRoomId,
         finish();
         return route;
     }
+    // REQ-083
     // By metro. The robot reaches its platform at `boardsAt`; the timetable
     // answers with the trains it can take from then. The robot enters the
     // station by the end of the platform nearer where it came from, and rides

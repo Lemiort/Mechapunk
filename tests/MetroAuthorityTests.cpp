@@ -206,6 +206,7 @@ TEST(MetroAuthority, EachLineSavesItsOwnDepot) {
 
 // Step O10: a line whose platforms left robots behind all day gets one more
 // train at 03:00, when no train runs, paid for by City Hall.
+// REQ-084
 TEST(MetroAuthority, ACrowdedLineGetsATrainAtThreeInTheMorning) {
     sim::World world = sim::World::Generate({.seed = 3, .robots = 1500});
     world.RunFor((3 * sim::kMinutesPerDay) + 5);

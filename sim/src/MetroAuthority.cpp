@@ -23,6 +23,7 @@
 
 namespace mechapunk::sim {
 
+// REQ-084
 void World::ReviewTrains() {
     Organization* hall = MutableOrganization(cityHall_);
     const std::vector<MetroLine>& lines = metro_.Lines();

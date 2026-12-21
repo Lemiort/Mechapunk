@@ -145,6 +145,7 @@ TEST(Transit, RidersPayAndBrokeRobotsWalk) {
 // opening when the robot reaches the platform and rides on the very legs the
 // timetable gives from that minute. Its arrival is its own, never before the
 // next minute.
+// REQ-079
 TEST(Transit, PlanRouteCutsTrips) {
     sim::World world = sim::World::Generate({.seed = 9, .robots = 2000});
     std::vector<sim::EntityId> rooms;

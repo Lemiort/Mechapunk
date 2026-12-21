@@ -36,6 +36,7 @@ void ExpectPlacesInsideAndApart(std::uint32_t seats, std::uint32_t standing) {
     }
 }
 
+// REQ-082
 TEST(Boarding, PlacesAreInsideTheCarAndApart) {
     ExpectPlacesInsideAndApart(16, 24);
     ExpectPlacesInsideAndApart(0, 1);
@@ -44,6 +45,7 @@ TEST(Boarding, PlacesAreInsideTheCarAndApart) {
     ExpectPlacesInsideAndApart(1, 0);
 }
 
+// REQ-083
 TEST(Boarding, TheNearestDoorOnASide) {
     EXPECT_EQ(sim::DoorOf({-2000, 0, false}, -1), 0U);
     EXPECT_EQ(sim::DoorOf({2000, 0, false}, -1), 1U);
@@ -51,6 +53,7 @@ TEST(Boarding, TheNearestDoorOnASide) {
     EXPECT_EQ(sim::DoorOf({2000, 0, false}, 1), 3U);
 }
 
+// REQ-082
 TEST(Boarding, TheFortyFirstRiderTakesTheOtherCar) {
     sim::TrainBookings bookings;
     for (std::uint32_t rider = 0; rider < 40; ++rider) {
@@ -72,6 +75,7 @@ TEST(Boarding, TheFortyFirstRiderTakesTheOtherCar) {
     EXPECT_TRUE(bookings.Book(0, 3, 1, 1, 4, 6, 0, 16, 24).has_value());
 }
 
+// REQ-082
 TEST(Boarding, ARideFromOneStopToTheNextSharesAPlace) {
     sim::TrainBookings bookings;
     const auto first = bookings.Book(2, 5, 0, 1, 3, 8, 0, 2, 2);
@@ -88,6 +92,7 @@ TEST(Boarding, ARideFromOneStopToTheNextSharesAPlace) {
     EXPECT_FALSE(bookings.Book(2, 5, 0, 4, 4, 8, 0, 2, 2));
 }
 
+// REQ-080
 TEST(Boarding, RebuildEqualsTheCacheThatMadeTheBookings) {
     sim::City city;
     city.lines.resize(1);

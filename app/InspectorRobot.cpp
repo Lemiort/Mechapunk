@@ -276,6 +276,7 @@ void DrawPerformance(const RobotFrame& robot, const sim::SimSettings& settings) 
 
 // What the robot remembers, newest first. A memory of a robot still in the
 // city links to it, else a memory of a place links to the room.
+// REQ-087
 // The saved route as a table: its times, what each step is, and a link for each
 // building, room, line and station it names; the step under way is marked
 // (task O, step O11; the rows come from RouteLists.cpp).

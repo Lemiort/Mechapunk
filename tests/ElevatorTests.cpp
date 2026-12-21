@@ -13,6 +13,7 @@ namespace {
 
 sim::ElevatorRules Rules() { return sim::ElevatorRules{}; }
 
+// REQ-081
 TEST(Elevators, CarsFollowTheFloors) {
     EXPECT_EQ(sim::CarsOf(3, Rules()), 0U);
     EXPECT_EQ(sim::CarsOf(4, Rules()), 1U);
@@ -22,6 +23,7 @@ TEST(Elevators, CarsFollowTheFloors) {
 
 // A 5 floor building: a floor takes 3 s of moving and 6 s of stopping, 9 s
 // (0.15 minute) a floor, so the cycle is 8 * 0.15 = 1.2 minutes.
+// REQ-081
 TEST(Elevators, PassesFollowTheSweep) {
     const auto rules = Rules();
     EXPECT_NEAR(sim::CycleMinutes(5, rules), 1.2, 1e-9);
@@ -35,6 +37,7 @@ TEST(Elevators, PassesFollowTheSweep) {
     EXPECT_NEAR(sim::PassAt(5, 0, 2, true, 0.4, rules), 0.4, 1e-9);
 }
 
+// REQ-081
 TEST(Elevators, TheNinthRiderTakesTheNextPass) {
     sim::ElevatorBookings bookings;
     const auto rules = Rules();
@@ -58,6 +61,7 @@ TEST(Elevators, TheNinthRiderTakesTheNextPass) {
     EXPECT_GT(other->boardsAt, 0.3);
 }
 
+// REQ-081
 TEST(Elevators, TwoCarsRunHalfACycleApartAndLowBuildingsHaveNone) {
     sim::ElevatorBookings bookings;
     const auto rules = Rules();
@@ -68,6 +72,7 @@ TEST(Elevators, TwoCarsRunHalfACycleApartAndLowBuildingsHaveNone) {
                 cycle / 2, 1e-9);
 }
 
+// REQ-080
 TEST(Elevators, RebuildGivesTheSameNextBooking) {
     const auto rules = Rules();
     sim::City city;

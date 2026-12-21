@@ -696,6 +696,7 @@ struct MetroSettings {
     // least this many minutes a day for every thousand credits it costs.
     std::int64_t minutesPerThousandCredits{2};
 
+    // REQ-082
     // The places of a train car (task O, step O8): seats, then standing
     // places, at most 64 together; at most 30 seats, the 15 slots a row the
     // car of task T has between its doors. A car with none takes nobody and robots

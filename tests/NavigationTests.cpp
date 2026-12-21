@@ -37,6 +37,7 @@ std::vector<sim::RoomRef> AllRooms(const sim::World& world) {
 // Step O5: the high floors of a tall building are mostly reached by its
 // elevator (a robot takes whichever arrives first, so not always), the low
 // ones on foot.
+// REQ-081
 TEST(Navigation, TallFloorsTakeTheElevator) {
     sim::World world = sim::World::Generate({.seed = 3, .robots = 1000});
     const sim::Robot& robot = world.State().robots.front();
@@ -74,6 +75,7 @@ TEST(Navigation, TallFloorsTakeTheElevator) {
 }
 
 // A robot with broken legs takes the elevator wherever there is one.
+// REQ-081
 TEST(Navigation, BrokenLegsTakeTheElevator) {
     sim::World world = sim::World::Generate({.seed = 3, .robots = 1000});
     sim::Robot robot = world.State().robots.front();
@@ -101,6 +103,7 @@ TEST(Navigation, BrokenLegsTakeTheElevator) {
 
 // Nine robots leaving one room at the same minute: no two hold the same place
 // of the same car's pass.
+// REQ-081
 TEST(Navigation, ACarHoldsEightRidersAtOnce) {
     sim::World world = sim::World::Generate({.seed = 3, .robots = 1000});
     const sim::Robot& robot = world.State().robots.front();
@@ -141,6 +144,7 @@ TEST(Navigation, ACarHoldsEightRidersAtOnce) {
 
 // A world saved and loaded at 08:00 runs a day on exactly like the one that
 // was not: the elevator bookings are a cache of the saved routes.
+// REQ-080
 TEST(Navigation, ASavedWorldRunsOnLikeTheOneThatWasNot) {
     sim::World world = sim::World::Generate({.seed = 3, .robots = 600});
     world.RunFor(8 * 60);
@@ -190,6 +194,7 @@ std::vector<MetroTrip> MetroTrips(sim::World& world, std::size_t wanted) {
 
 // Step O8: a train of two cars of two places takes four of six waiting robots;
 // the other two let it go and board the next run.
+// REQ-082
 TEST(Navigation, AFullTrainLeavesTheRestForTheNextRun) {
     sim::SimSettings settings;
     settings.metro.seatsPerCar = 2;
@@ -220,6 +225,7 @@ TEST(Navigation, AFullTrainLeavesTheRestForTheNextRun) {
 }
 
 // A robot that gets off where the exit is ahead of its train rides car 0.
+// REQ-083
 TEST(Navigation, TheCarIsTheOneNearerTheExit) {
     sim::World world = sim::World::Generate({.seed = 3, .robots = 1500});
     world.RunFor(7 * 60);
@@ -282,6 +288,7 @@ TEST(Navigation, ACrowdedMorningKeepsTheMoneyAndTheSave) {
 // while the train stands there - never beside a car that has left. Its train
 // stands with its doors open a moment after the step starts and a moment
 // before it ends.
+// REQ-083
 TEST(Navigation, ARideStartsAndEndsWithTheTrainsDoorsOpen) {
     sim::World world = sim::World::Generate({.seed = 1, .robots = 2000});
     const double moment = sim::kDwellMinutes * 0.5;

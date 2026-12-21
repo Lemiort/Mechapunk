@@ -152,6 +152,7 @@ void AcceptsRoute(const std::string& json) {
 // A route that is not the walk its robot is in the middle of: no steps at all,
 // steps that jump, steps of another minute than the robot's own.
 
+// REQ-079
 TEST(ValidationRoutes, RejectsARouteThatIsNotTheWalk) {
     const sim::World city = WalkedCity(300, WalksAcrossTheCity);
     const std::size_t walker = FindWalker(city, WalksAcrossTheCity);
@@ -196,6 +197,7 @@ TEST(ValidationRoutes, RejectsARouteThatIsNotTheWalk) {
 
 // A route names the city it walks: its buildings and rooms, the floors of one
 // of those buildings, and the street nodes it walks between.
+// REQ-079
 TEST(ValidationRoutes, RejectsARouteNamingWhatTheCityDoesNotHave) {
     const sim::World city = WalkedCity(300, WalksAcrossTheCity);
     const std::size_t walker = FindWalker(city, WalksAcrossTheCity);
@@ -281,6 +283,7 @@ TEST(ValidationRoutes, RejectsARouteNamingWhatTheCityDoesNotHave) {
 // The train a route rides belongs to the metro that runs now: one of the
 // city's lines, one of its runs of a service day, the two stops of that run it
 // boards and alights at, and the platform it waits on at one of its two ends.
+// REQ-079
 TEST(ValidationRoutes, RejectsARideOnTrainsTheCityDoesNotRun) {
     const sim::World city = WalkedCity(600, RidesTheMetro);
     const std::size_t rider = FindWalker(city, RidesTheMetro);
@@ -327,6 +330,7 @@ TEST(ValidationRoutes, RejectsARideOnTrainsTheCityDoesNotRun) {
 
 // Steps are the record of a trip under way: `Arrive` clears them with the five
 // ride fields, so a robot that is not walking keeps none.
+// REQ-079
 TEST(ValidationRoutes, RejectsStepsOnARobotThatIsNotWalking) {
     const sim::World city = WalkedCity(300, WalksFromHome);
     const std::size_t sitter = FindWalker(city, WalksFromHome);
@@ -341,6 +345,7 @@ TEST(ValidationRoutes, RejectsStepsOnARobotThatIsNotWalking) {
 }
 
 // None of those rules refuses the steps the game writes itself.
+// REQ-079
 TEST(ValidationRoutes, LoadsTheStepsTheCityWroteItself) {
     const sim::World city = WalkedCity(300, WalksAcrossTheCity);
     const std::size_t walker = FindWalker(city, WalksAcrossTheCity);

@@ -87,6 +87,7 @@ std::vector<sim::RouteStep> Gapped() {
 
 }  // namespace
 
+// REQ-080
 TEST(Route, ArrivalTickRoundsTheLastEndUp) {
     const std::vector<sim::RouteStep> trip = HandTrip();
     // The route ends 157.5 plus the last step's three minutes, and the last
@@ -107,6 +108,7 @@ TEST(Route, ArrivalTickRoundsTheLastEndUp) {
     EXPECT_EQ(sim::ArrivalTick({}), 0U);
 }
 
+// REQ-080
 TEST(Route, StepAtFindsTheStepUnderWay) {
     const std::vector<sim::RouteStep> trip = HandTrip();
     const sim::RouteStep* indoors = sim::StepAt(trip, 100.0);
@@ -134,6 +136,7 @@ TEST(Route, StepAtFindsTheStepUnderWay) {
     EXPECT_EQ(sim::StepAt(std::vector<sim::RouteStep>{}, 110.0), nullptr);
 }
 
+// REQ-080
 TEST(Route, ContinuousChecksTheJoins) {
     EXPECT_TRUE(sim::Continuous(HandTrip()));
     EXPECT_TRUE(sim::Continuous(std::vector<sim::RouteStep>{}));
@@ -151,6 +154,7 @@ TEST(Route, ContinuousChecksTheJoins) {
     EXPECT_FALSE(sim::Continuous(joined));
 }
 
+// REQ-080
 TEST(Route, StepsCompareByWhatTheyDo) {
     const std::vector<sim::RouteStep> trip = HandTrip();
     const sim::RouteStep ride = trip[5];
@@ -178,6 +182,7 @@ TEST(Route, StepsCompareByWhatTheyDo) {
 // the separate copy of the ride, so the view, the statistics and the inspector
 // all ask this). A ride step says line, run and the two stops it boards and
 // leaves at; the two minutes are the wait's start and the last ride's end.
+// REQ-080
 TEST(Route, RideOfReadsTheRideBackFromTheSteps) {
     const auto span = sim::RideOf(HandTrip());
     ASSERT_TRUE(span.has_value());

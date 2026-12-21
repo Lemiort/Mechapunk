@@ -69,6 +69,7 @@ TEST(RouteWalks, APlatformsStairsStandAtBothOfItsEnds) {
     EXPECT_EQ(route::NearerEnd(city, platform, behind.bottom), -1.0F);
 }
 
+// REQ-083
 TEST(RouteWalks, ARobotWaitsInsideThePlatformClearOfItsEdge) {
     const sim::World world = sim::World::Generate({.seed = 3, .robots = 1000});
     const sim::City& city = world.State().city;
@@ -88,6 +89,7 @@ TEST(RouteWalks, ARobotWaitsInsideThePlatformClearOfItsEdge) {
     EXPECT_NE(route::PlatformSpot(sim::EntityId{42}, city, platform), spot);
 }
 
+// REQ-086
 TEST(RouteWalks, ABoardingRobotStandsInItsCarAndStepsInByTheNearestDoor) {
     const glm::vec3 middle{1.0F, 2.0F, 3.0F};
     const mechapunk::CarPose car{
@@ -118,6 +120,7 @@ TEST(RouteWalks, ABoardingRobotStandsInItsCarAndStepsInByTheNearestDoor) {
                 -mechapunk::kDoorInsideMeters, 1e-4F);
 }
 
+// REQ-086
 TEST(RouteWalks, ABoardingRobotRidesOneCarOfItsTrain) {
     const mechapunk::TrainPose train{
         .position = glm::vec3{0.0F},
@@ -175,6 +178,7 @@ TEST(RouteWalks, AStreetLegWalksOverWholeBlocks) {
 // stood (rule 4). Each step is also checked to name the places its own fields
 // give it, so a robot is drawn at its spot, at its node, at its platform's
 // stairs, at its place in the car.
+// REQ-086
 TEST(RouteWalks, EveryStepOfASavedRouteBeginsWhereTheStepBeforeEnds) {
     using mechapunk::CarPose;
     using mechapunk::NavPoint;
@@ -462,6 +466,7 @@ TEST(RouteWalks, EveryStepOfASavedRouteBeginsWhereTheStepBeforeEnds) {
 // where it ends. Built by hand: a route from the ground floor's lobby to the
 // top of a building with an elevator and back, its walks in the same world
 // points the view makes.
+// REQ-086
 TEST(RouteWalks, AnElevatorStepWalksThroughItsShaft) {
     using mechapunk::WalkPoint;
     const glm::vec3 core{-10.5F, 0.0F, -1.0F};
@@ -516,6 +521,7 @@ TEST(RouteWalks, AnElevatorStepWalksThroughItsShaft) {
 // A rider walks between the platform and the car only while the train stands
 // there: in during the boarding dwell, at its place while the train runs (so
 // it moves with the car), out during the alighting dwell.
+// REQ-086
 TEST(RouteWalks, ARiderIsNeverOutsideAMovingCar) {
     const auto point = [](float x) {
         return mechapunk::WalkPoint{.position = glm::vec3{x, 0.0F, 0.0F}, .spread = 0.0F, .building = {}, .floor = 0};
