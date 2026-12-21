@@ -283,6 +283,7 @@ std::uint32_t RentPercentOf(sim::ApartmentClass kind) noexcept {
 }  // namespace
 
 // REQ-100
+// REQ-174
 std::vector<std::pair<std::size_t, sim::ApartmentClass>> HomesOfFloor(
     const sim::Building& building, const LabFloorPlan& plan, std::uint32_t floor) {
     // The homes of the floor, in plan order, to count them and name the rooms

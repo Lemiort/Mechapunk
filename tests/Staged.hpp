@@ -1,5 +1,6 @@
 #pragma once
 
+// REQ-177
 // Staged worlds for tests (task Z, step Z4): a minimal scene built by hand -
 // the few buildings, rooms and robots a rule needs - instead of a generated
 // city. Nothing in a stage depends on a seed but the runtime stream, and a

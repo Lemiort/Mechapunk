@@ -99,6 +99,7 @@ std::expected<void, std::string> ValidateRoutes(const WorldState& state) {
                     // The step names the building its room stands in: a
                     // route planned from a stale room index named the
                     // building that had moved into the room's place.
+                    // REQ-181
                     if (found->building->id != part.building) {
                         return fail(std::format(
                             "Robot '{}'s step {} crosses room {} of building "

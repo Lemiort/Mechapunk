@@ -253,6 +253,7 @@ std::vector<std::string> EmptyBuildings(std::uint64_t seed, std::uint32_t robots
 }
 }  // namespace
 
+// REQ-174
 TEST(Housing, EveryGeneratedHabitatHasHomes) {
     for (const auto& [seed, robots] : {std::pair{1U, 3000U}, {2U, 3000U}, {3U, 3000U}, {1U, 10000U}}) {
         const auto empty = EmptyBuildings(seed, robots, true);

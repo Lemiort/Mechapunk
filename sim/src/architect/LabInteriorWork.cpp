@@ -178,6 +178,7 @@ public:
             }
             // A slim tower too narrow for a core of two lifts takes one
             // (task Z, step Z2), so it still gets its homes.
+            // REQ-175
             if (homes_ && core.x1 <= core.x0 && interior_.lifts > 1) {
                 interior_.lifts = 1;
                 core = PlaceCore(shared);
@@ -297,6 +298,7 @@ private:
     }
 
     // A tower's core: where its floors of homes lay out best.
+    // REQ-173
     Rect TowerCore(const std::vector<char>& shared, const std::vector<std::uint32_t>& floors, Rect core) {
         std::map<std::vector<char>, int> shapes;
         for (const std::uint32_t floor : floors) {

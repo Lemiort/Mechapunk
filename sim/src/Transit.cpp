@@ -27,6 +27,7 @@ double IndoorMinutes(const NavSettings& nav, const Room& room) {
 
 // Out of a room, along the street, into a room, rounded up once as the route
 // does: without the doors, commutes arrived a minute late (task Z, Z6).
+// REQ-180
 std::uint32_t WalkMinutes(std::uint32_t meters, double indoorBefore = 0.0,
                           double indoorAfter = 0.0) {
     const double minutes = indoorBefore +

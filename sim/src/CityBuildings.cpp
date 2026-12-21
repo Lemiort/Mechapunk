@@ -139,6 +139,7 @@ void PlaceWorkspaces(Building& building, std::string_view workspace,
 // `kStoreOrder` from a place the building's id picks, so the malls of a city
 // differ; the capacity is drawn within the kind's rules, as a habitat's
 // shopfront stores are.
+// REQ-176
 void PlaceMallStores(Building& building, Pcg32& random, EntityIdAllocator& ids) {
     const LabInterior interior = PlanInterior(WorkplacePlanParams(building));
     std::size_t rotation = static_cast<std::size_t>(building.id.value % kStoreOrder.size());

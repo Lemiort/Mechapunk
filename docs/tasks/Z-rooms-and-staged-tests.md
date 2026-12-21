@@ -121,7 +121,7 @@ at least one room; print the names of the ones that have none. Mark it
 fails and names Hab Blocks 5, 7, 8, 9, 43, 58, 79 and Malls 1-6 for seed 2.
 **Check:** build, ctest.
 
-### - [x] Z2. A tower of homes always finds its core (architect)
+### - [x] Z2. A tower of homes always finds its core (architect) [REQ-173] [REQ-174] [REQ-175]
 **Depends on:** Z1. **Save change:** no.
 **Open:** `sim/src/architect/LabInteriorWork.cpp` lines 130-190 (the constructor:
 `homes_`, `podium_`, `PlaceCore`, `TowerCore`) and 240-260 (`Floor`),
@@ -136,7 +136,7 @@ now, and the malls stay in the disabled part. The building lab tests
 (`BuildingPlanTests`, `BuildingKitTests`, `LabInterior*`) still pass.
 **Check:** build, ctest, the quick run (homes and money add up).
 
-### - [x] Z3. Malls open their shops (city-buildings)
+### - [x] Z3. Malls open their shops (city-buildings) [REQ-176]
 **Depends on:** Z2. **Save change:** no.
 **Open:** `sim/src/CityBuildings.cpp`: `kStoreOrder` (line ~36), `PlaceWorkspaces`
 (~118), the store loop of `MakeHabitat` (~240-270), `MakeWorkplace` (~280),
@@ -153,7 +153,7 @@ that the failure is not a real bug (see task X, X7c4).
 **Check:** build, ctest, the quick run, and `--seed 1 --robots 10000 --days 40`
 (write the day-40 `homes:` and `economy:` lines here, with the venues count).
 
-### - [x] Z4. A staged world to test rules in (tests only)
+### - [x] Z4. A staged world to test rules in (tests only) [REQ-177]
 **Depends on:** nothing. **Save change:** no.
 **Open:** `tests/ConstructionTests.cpp` lines 315-345 (a hand-made building
 put into a generated state), `sim/include/mechapunk/sim/Land.hpp`
@@ -184,7 +184,7 @@ One test, `Staged.ABuiltWorldIsValidAndRuns`: build a world with two homes,
 a bar and three robots, run it a day, and validate it.
 **Check:** build, ctest.
 
-### - [x] Z5. Staged tests for fights and arrests (tests only)
+### - [x] Z5. Staged tests for fights and arrests (tests only) [REQ-178]
 **Depends on:** Z4. **Save change:** no.
 **Open:** `tests/Staged.hpp`, `sim/src/Gangs.cpp` lines 560-600 (the fight
 roll), `rg -n "arrest" sim/src/Gangs.cpp sim/src/BehaviourPatrols.cpp` for the arrest rule.
@@ -199,7 +199,7 @@ roll), `rg -n "arrest" sim/src/Gangs.cpp sim/src/BehaviourPatrols.cpp` for the a
 Each test runs seeds 1 to 5 in a loop and must pass on all of them.
 **Check:** build, ctest.
 
-### - [x] Z6. Population tests run several seeds (tests only)
+### - [x] Z6. Population tests run several seeds (tests only) [REQ-179] [REQ-180] [REQ-181] [REQ-182]
 **Depends on:** Z5. **Save change:** no.
 **Open:** `tests/GangCrimeTests.cpp` (`RivalMembersMeetAtGangOutings`),
 `tests/WorldTests.cpp` (`OfficersPatrolWhereTheCityWasRobbed`),

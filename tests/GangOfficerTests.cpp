@@ -475,6 +475,7 @@ Drift MeasureDrift(Stage&& stage) {
 // drift on their own while a robot sits idle, so the same crowd is run twice
 // - once ganged, once not - and the difference is what the fights cost.
 // REQ-013
+// REQ-179
 TEST(Gangs, RivalFightsCutWearAndCondition) {
     // Over seeds 1 to 10 (never one picked for its fights): every seed's
     // fights cost exactly their price, and the seeds fight at least once.

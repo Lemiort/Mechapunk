@@ -1,3 +1,4 @@
+// REQ-178
 // Crime on staged scenes (task Z, step Z5): fights, robberies, arrests,
 // patrols, gangs joined and left, and the rap sheet a robot keeps. Each scene
 // holds only the robots and rooms its rule needs, each rule's chance is set to

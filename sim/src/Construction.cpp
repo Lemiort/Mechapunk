@@ -55,6 +55,7 @@ void World::ReviewConstruction() {
     // A raised floor, an erased building or a site's first building (which
     // shift the list) leaves the room index stale; a demolition plans its
     // movers' walks through it.
+    // REQ-181
     bool indexStale = false;
     const auto freshIndex = [this, &indexStale] {
         if (indexStale) {
