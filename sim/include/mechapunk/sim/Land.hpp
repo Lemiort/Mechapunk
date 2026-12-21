@@ -15,7 +15,7 @@ namespace mechapunk::sim {
 // The land between the streets (task X): a 1 m grid on which buildings
 // stand, as in the building lab. Land is derived and never saved; only each
 // building's frontage is saved (task X, step X4). The decisions it sums up
-// (docs/tasks/X-streets-and-land.md):
+// (git history: docs/tasks/X-streets-and-land.md):
 //
 // - Decision 3, the 1 m land grid. Coordinates are whole metres. Streets
 //   cover a rectangle 11 m either side of each edge's centre line, running
