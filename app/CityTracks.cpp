@@ -1,3 +1,4 @@
+// REQ-076
 // The guideway as the view draws it (task N, step N6a): each segment of the
 // saved track sampled every 2 m into a viaduct and two rails, piers to the
 // street, a buffer stop where track ends (the models in InfraLook.hpp), and the trains posed on it, each car on

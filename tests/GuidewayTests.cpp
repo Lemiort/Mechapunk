@@ -40,6 +40,7 @@ constexpr double kSampleTangentTolerance = 0.02;
 
 // A straight segment's saved length is the distance between its ends, and
 // its handles lie on the line between them.
+// REQ-068
 TEST(Guideway, StraightSegmentLengthIsItsDistance) {
     sim::Guideway guideway;
     guideway.nodes = {{0, 0, 0}, {100000, 20000, 0}};
@@ -55,6 +56,7 @@ TEST(Guideway, StraightSegmentLengthIsItsDistance) {
 // A 15 m quarter arc is as long as the true quarter circle within 0.1%, and
 // at both tangent points it runs along the street it comes from and the one
 // it leaves on.
+// REQ-068
 TEST(Guideway, QuarterArcIsRoundAndLeavesAlongItsStreets) {
     sim::Guideway guideway;
     // East along x, turning south along z, on the street centre line's radius.
@@ -87,6 +89,7 @@ TEST(Guideway, QuarterArcIsRoundAndLeavesAlongItsStreets) {
 
 // Two segments on one side of a node are a switch: arriving through the other
 // side, a train may leave by either of them and never back the way it came.
+// REQ-068
 TEST(Guideway, SwitchOffersBothBranchesNotTheWayBack) {
     sim::Guideway guideway;
     const std::vector<std::array<std::int32_t, 2>> points = {

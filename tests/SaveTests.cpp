@@ -312,6 +312,7 @@ TEST(Save, MigrationsRunInOrderAndReportGaps) {
 // same graph of nodes, segments, crossings and platforms and the same lines
 // with their cycles and stops, and the node sides are written by name (task
 // N, step N2b).
+// REQ-068
 TEST(Save, GuidewayAndLinesSurviveASaveRoundTrip) {
     const sim::World world = sim::World::Generate({.seed = 3, .robots = 300});
     const sim::WorldState& made = world.State();

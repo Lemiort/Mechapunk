@@ -165,6 +165,7 @@ public:
     // A station's place along a line.
     [[nodiscard]] std::optional<std::size_t> IndexOn(std::uint32_t line,
                                                      std::uint32_t station) const;
+    // REQ-071
     // The earliest ride from one station to another on a line whose doors
     // open (kDwellMinutes before it leaves) at or after `readyAt`. Nothing when they are not both on it or no more
     // trains run before the next day's service.

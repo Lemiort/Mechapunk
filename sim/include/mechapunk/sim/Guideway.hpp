@@ -1,5 +1,6 @@
 #pragma once
 
+// REQ-068
 // The guideway: a saved graph of track nodes and track segments that any
 // vehicle on a fixed way could use (for now, only metro trains). A segment is
 // a cubic Bézier curve whose endpoints are attached to a node's side A or

@@ -181,6 +181,8 @@ TEST(MetroAuthority, TheMetroGrowsAndEachLineGetsADepot) {
 // Each line keeps its own depot, saved with it (task N, step N8a): a generated
 // city gives every line the depot at its first station, no two the same, and a
 // save that names a building that is no depot is refused.
+// REQ-075
+// REQ-078
 TEST(MetroAuthority, EachLineSavesItsOwnDepot) {
     sim::World world = sim::World::Generate({.seed = 3, .robots = 1000});
     const sim::City& city = world.State().city;

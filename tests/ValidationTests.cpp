@@ -178,6 +178,7 @@ TEST(Validation, RejectsBasicPartsAboveTheWearCap) {
 // segment's end, a crossing or a platform names, and the station a platform
 // belongs to, must be there, or the timetable and the view would read past the
 // end of an array.
+// REQ-078
 TEST(Validation, RejectsTrackNamingPartsTheCityDoesNotHave) {
     const sim::World world = sim::World::Generate({.seed = 3, .robots = 100});
     const auto city = world.State().city;
@@ -213,6 +214,7 @@ TEST(Validation, RejectsTrackNamingPartsTheCityDoesNotHave) {
 // segment's two nodes, so it cannot be shorter than the straight between them
 // nor longer than that straight doubled plus a metre; and a platform stands
 // within its segment.
+// REQ-078
 TEST(Validation, RejectsTrackOfAnImpossibleShape) {
     const sim::World world = sim::World::Generate({.seed = 3, .robots = 100});
     ASSERT_LT(std::size_t{1}, world.State().city.guideway.segments.size());
@@ -232,6 +234,7 @@ TEST(Validation, RejectsTrackOfAnImpossibleShape) {
 // more, on a level the guideway has a deck for, a cycle of moves that runs on
 // and closes, and stops that lie within the cycle in the order a train reaches
 // them.
+// REQ-078
 TEST(Validation, RejectsABrokenLine) {
     const sim::World world = sim::World::Generate({.seed = 3, .robots = 100});
     const auto city = world.State().city;
@@ -302,6 +305,7 @@ TEST(Validation, RejectsABrokenLine) {
 
 // The rules above must not refuse the track the game lays itself: the guideway
 // and the lines of a new city, written to a save and read back untouched, load.
+// REQ-078
 TEST(Validation, LoadsTheTrackTheCityLaidItself) {
     const sim::World world = sim::World::Generate({.seed = 3, .robots = 100});
     ASSERT_FALSE(world.State().city.lines.empty());

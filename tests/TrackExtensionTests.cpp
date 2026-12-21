@@ -109,6 +109,7 @@ bool HasCurves(const sim::Guideway& guideway) {
 
 }  // namespace
 
+// REQ-072
 TEST(TrackExtension, ALineExtendedRoundACornerAtItsEndRuns) {
     sim::City city = GridCity({{40, 80}, {80, 80}, {80, 40}, {80, 160}});
     ASSERT_FALSE(city.lines.empty());
@@ -202,6 +203,7 @@ TEST(TrackExtension, ErasingSegmentsRenumbersTheRest) {
 // off again. The row line's segment is split at both junctions, both lines
 // validate and run, and the timetable keeps their trains apart on the shared
 // block.
+// REQ-073
 TEST(TrackExtension, ANewLineSharesABlockOfAnotherLinesTrack) {
     sim::City city = GridCity({{40, 80}, {160, 80}});
     const std::size_t segmentsBefore = city.guideway.segments.size();

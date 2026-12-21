@@ -271,6 +271,7 @@ std::optional<TrackConnection> PlanConnection(const City& city, std::uint32_t st
     return best;  // Nothing when there is no way there yet.
 }
 
+// REQ-074
 bool World::ConnectStation(std::uint32_t station) {
     City& city = state_.city;
     const auto plan = PlanConnection(city, station);

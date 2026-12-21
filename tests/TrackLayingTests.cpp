@@ -202,6 +202,7 @@ void ExpectLaidLine(const sim::City& city, const sim::LaidNetwork& laid,
 
 // Laying a generated city's grid lines gives the same lines, in the same order
 // and on the same levels, as deriving them with Metro.
+// REQ-069
 TEST(TrackLaying, GridLinesMatchTheDerivedMetroLines) {
     sim::CityParams params;
     params.residents = 2000;
@@ -225,6 +226,7 @@ TEST(TrackLaying, GridLinesMatchTheDerivedMetroLines) {
 // A hand-built grid: two row lines and three column lines, each with its own
 // nodes - no two guideway nodes stand at one point - each with its platforms
 // outside its tracks and its turn 40 m past an end station.
+// REQ-069
 TEST(TrackLaying, HandBuiltGridLaysEveryLineItsOwnTrack) {
     const sim::City city =
         MakeGridCity({{0, 0}, {40, 0}, {0, 40}, {40, 40}, {80, 0}, {80, 40}});
@@ -264,6 +266,7 @@ TEST(TrackLaying, HandBuiltGridLaysEveryLineItsOwnTrack) {
 
 // Stations no two of which share a row or a column make no line, so no track
 // is laid at all.
+// REQ-069
 TEST(TrackLaying, StationsThatMakeNoLineLayNoTrack) {
     const sim::City city = MakeGridCity({{0, 0}, {40, 40}});
     const sim::LaidNetwork laid = sim::LayGridTracks(city);

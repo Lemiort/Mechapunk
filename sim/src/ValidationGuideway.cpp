@@ -1,3 +1,4 @@
+// REQ-078
 // The metro's guideway and lines, checked on load: what `ValidateGuideway`
 // (declared in TrackLaying.hpp, called by `ValidateWorldState`) accepts of the
 // city's track, its platforms and a line's cycle before a save may run on it.

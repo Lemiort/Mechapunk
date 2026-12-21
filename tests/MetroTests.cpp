@@ -59,6 +59,7 @@ TEST(Metro, TimetableRunsUpTurnsAndRunsDown) {
     }
 }
 
+// REQ-071
 TEST(Metro, RidesWaitForTheNextTrainEveryHeadway) {
     const sim::Metro metro(City().State().city);
     const sim::MetroLine& line = metro.Lines().front();
@@ -82,6 +83,7 @@ TEST(Metro, RidesWaitForTheNextTrainEveryHeadway) {
     EXPECT_EQ(back->direction, sim::Direction::Down);
 }
 
+// REQ-071
 TEST(Metro, NoTrainsRunAtNight) {
     const sim::Metro metro(City().State().city);
     const sim::MetroLine& line = metro.Lines().front();
@@ -110,6 +112,7 @@ TEST(Metro, NoTrainsRunAtNight) {
     }
 }
 
+// REQ-071
 TEST(Metro, ChangesLinesWhereTheyCross) {
     const sim::World world = City();
     const sim::Metro metro(world.State().city);
@@ -161,6 +164,7 @@ TEST(Metro, TrainsStandAtThePlatformTheyLeaveFrom) {
 
 // A driver takes its own train at the line's first station and hands it on
 // there, at the first stop from the handover, to the next driver ready then.
+// REQ-071
 TEST(Metro, DriversHandTheirTrainOnAtTheSamePlatform) {
     const sim::Metro metro(City().State().city);
     const sim::MetroLine& line = metro.Lines().front();
@@ -274,6 +278,7 @@ TEST(Metro, DoorsOpenOnlyWhileATrainStandsAtAPlatform) {
 // A ride names the stops of its line's cycle it boards and leaves at, and
 // their platforms are the two stations' (task N, step N6b: the view puts a
 // rider on that platform).
+// REQ-076
 TEST(Metro, ARideNamesThePlatformsItUses) {
     const auto world = City();
     const sim::City& city = world.State().city;

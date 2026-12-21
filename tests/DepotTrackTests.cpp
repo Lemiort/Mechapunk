@@ -16,6 +16,7 @@
 
 namespace sim = mechapunk::sim;
 
+// REQ-075
 TEST(DepotTrack, EveryGeneratedLineLeavesItsDepotByTrack) {
     const sim::World world = sim::World::Generate({.seed = 3, .robots = 1000});
     const sim::City& city = world.State().city;
@@ -50,6 +51,7 @@ TEST(DepotTrack, EveryGeneratedLineLeavesItsDepotByTrack) {
 // its track ends within that lot: the last node of a siding - its switch,
 // where the train leaves the shed toward the line - stands on the depot's
 // lot. The shed's far end runs on across the yard behind it.
+// REQ-075
 TEST(DepotTrack, ATrackReachesItsDepotsLot) {
     const sim::World world = sim::World::Generate({.seed = 1, .robots = 2000});
     const sim::City& city = world.State().city;
@@ -80,6 +82,7 @@ TEST(DepotTrack, ATrackReachesItsDepotsLot) {
     }
 }
 
+// REQ-075
 TEST(DepotTrack, ATrainLeavingItsDepotIsOnTheDepotTrack) {
     const sim::World world = sim::World::Generate({.seed = 3, .robots = 1000});
     const sim::Metro metro(world.State().city);
@@ -128,6 +131,7 @@ TEST(DepotTrack, TakingTheTrackUpLeavesTheLinesOwnTrack) {
 // depot way off the line's street lies in its depot's footprint, in no other
 // building's (a play-test found a line's sidings in a block of flats, its
 // depot standing on a street the line had turned off).
+// REQ-075
 TEST(DepotTrack, APlannedCitysDepotTrackEndsInItsOwnDepot) {
     sim::SimSettings settings;
     settings.city.plannedMetro = 1;

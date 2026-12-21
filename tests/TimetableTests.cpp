@@ -122,6 +122,7 @@ Y BuildY() {
     return y;
 }
 
+// REQ-070
 TEST(Timetable, SharedTrackHoldsOneTrainPerBlock) {
     const auto y = BuildY();
     const sim::Timetable timetable(y.way, y.lines);
@@ -244,6 +245,7 @@ Loop BuildLoop() {
 
 }  // namespace
 
+// REQ-070
 TEST(Timetable, GridLinesRunAtTheMetrosMinutes) {
     const sim::World world = City();
     const sim::City& city = world.State().city;

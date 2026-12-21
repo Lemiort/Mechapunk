@@ -53,6 +53,7 @@ constexpr std::int32_t kStubMm = kTailMm + static_cast<std::int32_t>(kStubMeters
 constexpr double kCrossingMm = 1500.0;
 constexpr double kSampleMm = 2000.0;
 
+// REQ-073
 // The straight segments some line's cycle runs over, which another line may
 // share: not curves, not stubs.
 std::vector<bool> SharedTrack(const City& city, std::optional<std::uint32_t> self = std::nullopt) {
@@ -159,6 +160,7 @@ struct Layer {
         return moves;
     }
 
+    // REQ-072
     // One track along `path` (street nodes) in its direction of travel, on its
     // right: from node `start` (on the track, beside path[0]) to a node beside
     // the path's last node, `end` if given, else a new one. Turning corners get
