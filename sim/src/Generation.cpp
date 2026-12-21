@@ -254,6 +254,7 @@ World World::Generate(const WorldParams& params) {
     // stocked; the item ids come from the world's own item counter, and the
     // qualities from a fixed stream off the seed, so the same seed stocks the
     // same city on every machine.
+    // REQ-107
     StockCity(world.state_, params.seed);
     return world;
 }

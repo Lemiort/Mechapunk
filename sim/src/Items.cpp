@@ -173,6 +173,7 @@ std::string_view ItemPlaceName(ItemPlace place) noexcept {
     return kItemPlaceNames[static_cast<std::size_t>(place)];
 }
 
+// REQ-103
 std::int32_t WearOf(const Item& item) {
     const std::int32_t wear = RulesOf(item.kind).wearPerUse;
     if (wear == 0) {

@@ -168,6 +168,7 @@ bool WorkspaceKeepsTool(const std::string& name) {
 // cups, every bar, diner, shop, clinic and black market its equipment, every
 // workspace that keeps a tool one tool per seat, the items sorted by id, and
 // the count under six per robot. A save round trip keeps them all.
+// REQ-106
 TEST(Items, StockCityStocksVenuesHomesAndWorkplaces) {
     sim::CityParams params;
     params.residents = 2000;

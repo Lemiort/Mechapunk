@@ -827,6 +827,7 @@ struct BodySettings {
 // share of today's supplies its owner could pay, a home its plates and cups
 // per sleeper. Nothing reads them before step P2b stocks a new city and the
 // steps after it let the stock run out.
+// REQ-104
 struct ItemSettings {
     // Cups and bottles a bar stocks per seat; one opened bottle pours
     // `drinksPerBottle` drinks before the next is opened.

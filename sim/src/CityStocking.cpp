@@ -42,6 +42,7 @@ std::optional<ItemKind> ToolOf(std::string_view workspace) {
 
 }  // namespace
 
+// REQ-106
 void StockCity(WorldState& state, std::uint64_t seed) {
     Pcg32 random = Pcg32::FromSeed(seed, kItemStream);
     const ItemSettings& cfg = state.settings.items;

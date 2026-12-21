@@ -85,6 +85,7 @@ enum class ItemPlace : std::uint8_t { Room, Held, Inside };
 // is a battery's stored charge (0 to `Needs::kMax` from Venues.hpp) or the
 // drinks left in an open bottle. `owner` is a robot or an organization;
 // `maker` and `madeAt` stay empty until task Q gives items a maker.
+// REQ-102
 struct Item {
     EntityId id;
     ItemKind kind{};

@@ -165,6 +165,7 @@ struct WorldState {
     // The item ids, from their own counter at kItemIdsBase so they never
     // collide with entity ids and never shift them; saved with the world,
     // so a load keeps the counter (task P, step P2c).
+    // REQ-108
     EntityIdAllocator itemIds{kItemIdsBase};
     Pcg32 random;
     City city;
@@ -190,6 +191,7 @@ struct WorldState {
     // The city's items (task P, step P2b): plates, cups, tools and weapons
     // in rooms, in robots' hands and inside bags, sorted by id. `StockCity`
     // in Items.cpp fills it; nothing reads it yet.
+    // REQ-105
     std::vector<Item> items;
 };
 

@@ -358,6 +358,7 @@ TEST(Save, CurrentVersionFixtureLoadsAndRoundTrips) {
     // their own counter (version 67, step P2c), raised to kItemIdsBase so
     // they never meet an entity's id and never shift one; the byte-for-byte
     // round trip above is what proves they survive a save and a load.
+    // REQ-105 REQ-108
     EXPECT_FALSE(state->items.empty());
     {
         const sim::RoomIndex rooms(state->city);

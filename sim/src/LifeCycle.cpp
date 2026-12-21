@@ -274,6 +274,7 @@ void World::AddNewcomer() {
     // `StockCity` stocks an apartment's, plain and without a draw, owned by
     // the room's owner (task P, step P2c). The item ids come after every
     // item's already in the city, so `items` stays sorted.
+    // REQ-107
     if (const auto apartment = rooms_.Find(arrived.apartment)) {
         const ItemSettings& cfg = state_.settings.items;
         const std::uint64_t sleepers = Sleeps(apartment->room->apartmentClass);
