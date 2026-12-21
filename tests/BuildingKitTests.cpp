@@ -309,6 +309,7 @@ TEST(BuildingKit, ADormHasNoBladeSigns) {
               0);
 }
 
+// REQ-218
 TEST(BuildingKit, BillboardsOnlyOnSomeRoofs) {
     KitParams params = mechapunk::DefaultsOf(LabStyle::Gallery);
     const float street = static_cast<float>(mechapunk::Clamped(params).lotDepth) * 0.5F;

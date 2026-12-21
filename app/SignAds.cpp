@@ -12,6 +12,7 @@ namespace {
 // The file of each poster, in index order: four artworks of the Ozon671
 // universe (scripts/make_ad_textures.py) in four shapes, the shape first in
 // each group of four.
+// REQ-214
 constexpr std::array<const char*, kSignAds> kSignAdFiles{
     "brepsi_blade.png",      "brepsi_panel.png",     "brepsi_board.png",     "brepsi_band.png",
     "brepsi_merch_blade.png", "brepsi_merch_panel.png", "brepsi_merch_board.png", "brepsi_merch_band.png",
@@ -21,6 +22,7 @@ constexpr std::array<const char*, kSignAds> kSignAdFiles{
 
 }  // namespace
 
+// REQ-215
 int SignAd(std::uint64_t seed, std::uint32_t n, glm::vec3 a, glm::vec3 b) {
     // The shape from the piece's face - its widest horizontal side over its
     // height: a blade is tall and narrow, a band a strip.

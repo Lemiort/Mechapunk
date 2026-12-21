@@ -11,7 +11,7 @@ mesh and textures are gone with it. Afterwards the user did not like that
 every building carried a billboard on its roof: billboards now stand on some
 roofs only, ~10% of them by default (AG4).
 
-### - [x] AG1. Which poster a sign wears (sign-ads)
+### - [x] AG1. Which poster a sign wears (sign-ads) [REQ-213] [REQ-215] [REQ-216]
 **Depends on:** nothing. **Save change:** no - a `KitPiece` is built for the
 view and the lab from the building's saved params, never saved itself.
 **Open:** `app/SignAds.hpp`, `app/SignAds.cpp`,
@@ -29,7 +29,7 @@ view and the lab from the building's saved params, never saved itself.
    own sign, not an ad.
 3. `KitDraw` carries the piece's `ad` through `LookOf` to the consumers.
 
-### - [x] AG2. The posters as materials (rendering)
+### - [x] AG2. The posters as materials (rendering) [REQ-217]
 **Depends on:** AG1. **Save change:** no.
 **Open:** `app/GameRenderer.hpp`, `app/GameRenderer.cpp`
 (`MaterialPalette`), `app/CityMassing.cpp`, `app/CityInteriors.cpp`,
@@ -45,7 +45,7 @@ view and the lab from the building's saved params, never saved itself.
    batches, the cutaway and the lab - each falling back to the pane or the
    piece's own glow when there is no poster.
 
-### - [x] AG3. The artwork (sign-ads)
+### - [x] AG3. The artwork (sign-ads) [REQ-214]
 **Depends on:** nothing. **Open:** `scripts/make_ad_textures.py`,
 `assets/textures/ads/`.
 **Do:**
@@ -56,7 +56,7 @@ view and the lab from the building's saved params, never saved itself.
    640x800, board 1000x400, band 2048x256, the words stacked on a tall
    poster and set beside the picture on a wide one.
 
-### - [x] AG4. Billboards on some roofs only (building-features)
+### - [x] AG4. Billboards on some roofs only (building-features) [REQ-218]
 **Depends on:** AG1. **Save change:** no.
 **Open:** `sim/include/mechapunk/sim/architect/KitPlan.hpp`
 (`KitParams::billboardChance`), `app/BuildingFeatures.cpp`

@@ -127,6 +127,7 @@ private:
         if (kind == PieceKind::Glass) {
             piece.index = glassIndex_++;
         }
+        // REQ-213
         if (kind == PieceKind::Sign) {
             piece.ad = SignAd(p_.seed, signCount_++, a, b);
         }

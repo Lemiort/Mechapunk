@@ -157,6 +157,7 @@ void Builder::CityMarks(const Mass* highest) {
     // Billboards go on homes and offices, not on the civic buildings that
     // have signs of their own, and only on some roofs: the building's seed
     // rolls it, and most of the city's roofs stay clear.
+    // REQ-218
     const bool civic = p_.style == LabStyle::Theater || p_.style == LabStyle::Cinema ||
                        p_.style == LabStyle::Hospital || p_.style == LabStyle::PoliceStation ||
                        p_.style == LabStyle::MiniMarket || p_.style == LabStyle::Mall;
@@ -303,6 +304,7 @@ void Builder::Features() {
             Add({sx - 2.0F, sy - 0.5F, d + 0.05F}, {sx + 2.0F, sy + 0.5F, d + 0.3F}, PieceKind::Sign);
             Add({sx - 0.5F, sy - 2.0F, d + 0.05F}, {sx + 0.5F, sy + 2.0F, d + 0.3F}, PieceKind::Sign);
             // The lit cross is the hospital's own sign, not an ad (task AG).
+            // REQ-216
             for (std::size_t i = cross; i < pieces_.size(); ++i) {
                 pieces_[i].ad = -1;
             }

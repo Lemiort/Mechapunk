@@ -186,6 +186,7 @@ void MaterialPalette::SetGlow(float glow) {
     }
 }
 
+// REQ-217
 void MaterialPalette::SetPosters(std::vector<std::shared_ptr<Texture2D>> posters) {
     for (std::shared_ptr<Texture2D>& texture : posters) {
         if (texture == nullptr) {
