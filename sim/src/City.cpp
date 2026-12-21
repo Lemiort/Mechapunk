@@ -91,6 +91,7 @@ namespace {
 // much of its homes and jobs stood by then, 0 to 1.
 City GenerateAt(const CityParams& params, Pcg32& random, EntityIdAllocator& ids,
                 double& progress) {
+    // REQ-044
     const bool seedTown = params.city.seedTown != 0;
     if (params.gridSize < 2 || params.blockMinMeters == 0 ||
         params.blockMaxMeters < params.blockMinMeters) {

@@ -110,6 +110,7 @@ TEST(Economy, EverythingHasAnOwnerFromTheStart) {
 // every creation is in its log.
 // The price index (task K, step K16): 1000 while prices stand where they started,
 // and it follows prices and rents.
+// REQ-053
 TEST(Economy, PriceIndexStartsAtAThousandAndMoves) {
     sim::World world = sim::World::Generate({.seed = 5, .robots = 200});
     world.RunFor(sim::kMinutesPerDay + 5);
@@ -128,6 +129,7 @@ TEST(Economy, PriceIndexStartsAtAThousandAndMoves) {
 
 // The inflation target (task K, step K17): prices rising fast raise the policy
 // rate, flat prices lower it toward the minimum.
+// REQ-053
 TEST(Economy, TheCentralBankSteersByThePriceIndex) {
     const auto rateAfterADay = [](std::int64_t indexStep) {
         sim::SimSettings settings;

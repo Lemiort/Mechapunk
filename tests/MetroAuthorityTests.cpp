@@ -38,6 +38,7 @@ std::int64_t Authorities(const sim::WorldState& state) {
 }
 }  // namespace
 
+// REQ-051
 TEST(MetroAuthority, ComesWithTheFirstLineAndGetsACrewRoom) {
     sim::World world = sim::World::Generate({.seed = 1, .robots = 30, .settings = Town()});
     EXPECT_EQ(Authorities(world.State()), 0);

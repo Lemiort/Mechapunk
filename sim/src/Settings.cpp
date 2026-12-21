@@ -362,6 +362,7 @@ std::expected<void, std::string> ValidateSettings(const SimSettings& settings) {
     return {};
 }
 
+// REQ-055
 SimSettings TownSettings() {
     SimSettings settings;
     settings.city.seedTown = 1;

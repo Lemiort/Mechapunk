@@ -24,6 +24,7 @@ sim::WorldState FullSeedTown(std::int64_t freePlotsMin) {
 }
 }  // namespace
 
+// REQ-050
 TEST(Streets, ARingGrowsWhenPlotsRunOut) {
     auto made = sim::World::FromState(FullSeedTown(4));
     ASSERT_TRUE(made.has_value()) << made.error();
@@ -47,6 +48,7 @@ TEST(Streets, ARingGrowsWhenPlotsRunOut) {
 // The free-plot count probes with a small lot; a workplace's or a habitat's
 // lot is larger. A town whose probe still finds room but whose sites do not
 // lays a ring anyway, the night a site finds no land, and keeps growing.
+// REQ-050
 TEST(Streets, ASiteWithNoLandLaysARing) {
     sim::SimSettings settings;
     settings.city.seedTown = 1;
@@ -69,6 +71,7 @@ TEST(Streets, ASiteWithNoLandLaysARing) {
     EXPECT_TRUE(valid.has_value()) << valid.error();
 }
 
+// REQ-050
 TEST(Streets, ADefaultCityNeverGrowsStreets) {
     auto made = sim::World::FromState(FullSeedTown(0));
     ASSERT_TRUE(made.has_value()) << made.error();
@@ -76,6 +79,7 @@ TEST(Streets, ADefaultCityNeverGrowsStreets) {
     EXPECT_EQ(made->State().city.nodes.size(), 9U);
 }
 
+// REQ-050
 TEST(Streets, StopsAtTheLargestGrid) {
     sim::WorldState state = FullSeedTown(4);
     state.settings.city.maxGridSize = 5;
@@ -104,6 +108,7 @@ TEST(Streets, GrownStreetsSurviveASave) {
     EXPECT_TRUE(sim::ValidateWorldState(*loaded));
 }
 
+// REQ-050
 TEST(Streets, GrowAfterGrowKeepsTheTownConnected) {
     sim::SimSettings settings;
     settings.city.seedTown = 1;

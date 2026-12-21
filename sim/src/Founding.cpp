@@ -58,6 +58,7 @@ std::string_view ChainKind(RoomKind kind) {
 
 }  // namespace
 
+// REQ-045
 void World::FoundEconomy(std::uint64_t seed, bool founders) {
     Pcg32 random = Pcg32::FromSeed(seed, kEconomyStream);
     Economy& economy = state_.economy;
@@ -212,6 +213,7 @@ void World::FoundEconomy(std::uint64_t seed, bool founders) {
                 break;
         }
     }
+    // REQ-047
     // A seed town's industry, venue chains and bank are not handed their
     // capital: robots buy shares in them below, and the central bank lends a
     // bank what the shares leave short.

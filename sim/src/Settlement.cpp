@@ -40,6 +40,7 @@ void World::SetPolicyRate() {
         bank->today.wages += interest;  // A cost of the bank's, like wages.
         state_.today.savingsInterest += interest;
     }
+    // REQ-053
     // With an inflation target the rate follows prices, not the money created:
     // the price index now against thirty days ago, scaled to a year. Until
     // there are thirty days of history the older rule below applies.

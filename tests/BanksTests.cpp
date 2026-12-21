@@ -32,6 +32,7 @@ std::int64_t Banks(const sim::WorldState& state) {
 }  // namespace
 
 // A fourth workplace goes to a new corporation when each owns three (K15).
+// REQ-052
 TEST(Banks, ANewCorporationOwnsTheWorkplaceThatWouldBeOneTooMany) {
     sim::SimSettings settings = Town(0);
     settings.economy.workplacesPerCorporation = 2;
@@ -60,6 +61,7 @@ TEST(Banks, ANewCorporationOwnsTheWorkplaceThatWouldBeOneTooMany) {
     EXPECT_TRUE(sim::ValidateWorldState(world.State()));
 }
 
+// REQ-052
 TEST(Banks, TheDefaultFoundsNone) {
     sim::World world = sim::World::Generate({.seed = 1, .robots = 30, .settings = Town(0)});
     world.RunFor(150 * sim::kMinutesPerDay);

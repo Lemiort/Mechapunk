@@ -44,12 +44,14 @@ sim::SimSettings Planned() {
 
 // A town of today's size is crossed on foot in under ten minutes: no line
 // saves its commuters enough to be worth building, so it walks.
+// REQ-051
 TEST(TransitGrowth, ASmallTownWalks) {
     sim::World world = sim::World::Generate({.seed = 2, .robots = 30, .settings = sim::TownSettings()});
     world.RunFor(60 * sim::kMinutesPerDay);
     EXPECT_TRUE(world.State().city.stations.empty());
 }
 
+// REQ-051
 TEST(TransitGrowth, AFullCityAndADefaultTownOpenNone) {
     sim::World world = sim::World::Generate({.seed = 1, .robots = 30, .settings = Town(0)});
     world.RunFor(100 * sim::kMinutesPerDay);
@@ -58,6 +60,7 @@ TEST(TransitGrowth, AFullCityAndADefaultTownOpenNone) {
 
 // The same city with the bar set out of reach builds nothing: the planner
 // builds only what saves enough for what it costs.
+// REQ-051
 TEST(TransitGrowth, NothingIsBuiltThatSavesTooLittle) {
     sim::SimSettings settings = Planned();
     settings.metro.minutesPerThousandCredits = 1000000;

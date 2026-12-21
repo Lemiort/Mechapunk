@@ -42,6 +42,7 @@ constexpr std::uint64_t kInterestStream = 4;
 constexpr std::uint64_t kCareerStream = 5;
 
 constexpr std::uint64_t kAgeStream = 6;
+// REQ-046
 // Which robots are rich (population.wealthSpread). A stream of its own, so a
 // city without the spread draws exactly what it always did.
 constexpr std::uint64_t kWealthStream = 8;

@@ -38,6 +38,7 @@ std::uint32_t NodeDistanceMeters(const CityNode& a, const CityNode& b) {
 
 }  // namespace
 
+// REQ-050
 void World::ReviewStreets() {
     City& city = state_.city;
     const auto freePlotsMin = static_cast<std::size_t>(state_.settings.city.freePlotsMin);

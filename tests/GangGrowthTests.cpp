@@ -86,6 +86,7 @@ TEST(GangGrowth, AnEmptyGangWithoutTurfDisbandsAndANewOneTakesItsPlace) {
     EXPECT_TRUE(sim::ValidateWorldState(world->State()));
 }
 
+// REQ-054
 TEST(GangGrowth, NoGangAtThirtyRobotsAndOneAfterFortyAndRelationsStaySymmetric) {
     sim::World world = sim::World::Generate({.seed = 1, .robots = 30, .settings = Town()});
     EXPECT_TRUE(world.State().gangs.empty());

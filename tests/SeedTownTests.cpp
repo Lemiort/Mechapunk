@@ -36,6 +36,7 @@ std::uint32_t Count(const sim::City& city, sim::RoomKind kind) {
 }
 }  // namespace
 
+// REQ-044
 TEST(SeedTown, IsOneDormitoryAndOneWorkshop) {
     const sim::City city = SeedTown(1);
     ASSERT_EQ(city.buildings.size(), 2U);
@@ -51,6 +52,7 @@ TEST(SeedTown, IsOneDormitoryAndOneWorkshop) {
     EXPECT_EQ(city.nodes.size(), 9U);
 }
 
+// REQ-044
 TEST(SeedTown, HasTheRoomsAskedFor) {
     sim::CitySettings settings;
     settings.seedDormFloors = 6;
@@ -106,6 +108,7 @@ TEST(SeedTown, HasTheRoomsAskedFor) {
     }
 }
 
+// REQ-044
 TEST(SeedTown, ItsBuildingsStandOnTheLandAndTheRestStaysFree) {
     const sim::City city = SeedTown(3);
     // Generation writes no plots (task X, step X7c2): the land decides what
@@ -134,6 +137,7 @@ TEST(SeedTown, SameSeedSameTown) {
     EXPECT_EQ(first.edges.size(), second.edges.size());
 }
 
+// REQ-055
 TEST(SeedTown, AFullCityIsStillTheDefault) {
     EXPECT_EQ(sim::CitySettings{}.seedTown, 0);
     sim::Pcg32 random = sim::Pcg32::FromSeed(5);
@@ -145,6 +149,7 @@ TEST(SeedTown, AFullCityIsStillTheDefault) {
 
 // A seed town of 30 robots runs for twenty days, valid after every day. The
 // town's workshops cover its robots, so every robot starts with a workplace.
+// REQ-045
 TEST(SeedTown, RunsTwentyDaysValid) {
     for (const std::uint64_t seed : {1U, 2U, 3U}) {
         sim::SimSettings settings;
@@ -180,6 +185,7 @@ std::int64_t RichRobots(const sim::World& world, std::int64_t usualMaximum) {
 
 // Poor to rich (task K, step K4): about richPercent of the robots start with
 // richMultiplier times the usual credits; with the spread off nobody does.
+// REQ-046
 TEST(SeedTown, WealthSpreadMakesSomeRobotsRich) {
     sim::SimSettings settings;
     const std::int64_t usualMaximum = settings.population.maxStartingCredits;
@@ -201,6 +207,7 @@ TEST(SeedTown, WealthSpreadMakesSomeRobotsRich) {
 
 // Newcomers bring savings the same way: with every robot rich and the
 // multiplier at 50, each arrival's savings are 50 times the fixed draw.
+// REQ-046
 TEST(SeedTown, RichNewcomersBringMoreSavings) {
     for (const bool spread : {false, true}) {
         sim::SimSettings settings;
@@ -239,6 +246,7 @@ TEST(SeedTown, RichNewcomersBringMoreSavings) {
 // The smallest economy that adds up (task K, step K5): one bank, a trust, City
 // Hall and the corporations that own the town's rooms; their capital is bought
 // as shares by robots, and the central bank lends what a bank still lacks.
+// REQ-047
 TEST(SeedTown, SmallestEconomyAddsUp) {
     sim::SimSettings settings;
     settings.city.seedTown = 1;
@@ -316,6 +324,7 @@ TEST(SeedTown, SmallestEconomyAddsUp) {
 
 // The beds rule (task K, step K6): with every dorm bed taken for two nights the
 // city raises a dormitory, on its own, of dorm rooms on every floor.
+// REQ-048
 TEST(SeedTown, FullDormsRaiseADormitory) {
     sim::SimSettings settings;
     settings.city.seedTown = 1;
@@ -360,6 +369,7 @@ TEST(SeedTown, FullDormsRaiseADormitory) {
 
 // Immigration (task K, step K7): each night up to immigrantsPerNight robots
 // arrive while a dorm bed and a job are free, and never more robots than beds.
+// REQ-049
 TEST(SeedTown, ImmigrantsArriveWhileThereIsRoom) {
     for (const bool immigration : {false, true}) {
         sim::SimSettings settings;

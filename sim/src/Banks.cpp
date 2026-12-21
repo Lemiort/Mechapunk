@@ -1,3 +1,4 @@
+// REQ-052
 // World::ReviewBanks: a growing town founds a bank when its robots outnumber
 // `economy.robotsPerBank` to a bank. Its capital is bought as shares by the
 // robots with credits to spare, and the central bank lends what the shares

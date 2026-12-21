@@ -20,6 +20,7 @@ constexpr std::int64_t kMoneyNoteCredits = 10000;
 // friendships and rivalries forming, being fired, promoted to lead and
 // evicted; finding a job, making peace or drifting apart repeats too much
 // to keep.
+// REQ-054
 bool IsNotable(const SimEvent& event) noexcept {
     switch (event.kind) {
         case EventKind::Scrapped:

@@ -47,6 +47,7 @@ bool IsDorm(const RoomRef& apartment) noexcept {
            IsDormitorySite(*apartment.building);
 }
 
+// REQ-048
 bool DormBedsShort(const WorldState& state, const RoomIndex& rooms) {
     const auto streak = static_cast<std::size_t>(state.settings.construction.streakNights);
     if (state.history.size() < streak) {

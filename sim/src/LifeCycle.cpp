@@ -87,6 +87,7 @@ void World::AgeRobots() {
     for (std::size_t newcomer = 0; newcomer < wornOut.size(); ++newcomer) {
         AddNewcomer();
     }
+    // REQ-049
     // Immigrants come on top of the replacements, while there is room.
     if (state_.settings.population.immigration != 0) {
         for (std::int64_t arrived = 0;

@@ -172,6 +172,7 @@ TEST(Settings, OneKnobOfEveryGroupChangesTheCityOrItsDays) {
 // skipped here.
 // The town's settings (task K, step K20) are valid, change what a town needs and
 // leave a full city's defaults alone.
+// REQ-055
 TEST(Settings, TheTownSettingsAreValidAndRunATown) {
     const sim::SimSettings town = sim::TownSettings();
     EXPECT_TRUE(sim::ValidateSettings(town));
