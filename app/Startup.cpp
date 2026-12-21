@@ -323,6 +323,7 @@ void SpawnUpdaterIfStaged() {
     }
 }
 
+// REQ-198
 BootResult LoadWorldOnScreen(GLFWwindow& window, const Options& options) {
     LoadingScreen loading(window);
 
@@ -447,6 +448,7 @@ BootResult LoadWorldOnScreen(GLFWwindow& window, const Options& options) {
     // The city view is made inside the Game, from the finished renderer
     // and the store's models; the window keeps this last frame until the
     // first game frame.
+    // REQ-197
     loading.Show("Preparing the game ...");
     return BootResult{.world = std::move(*progress.world),
                       .assets = std::move(assets),

@@ -38,6 +38,7 @@ void DrawSpinner(ImVec2 center) {
 LoadingScreen::LoadingScreen(GLFWwindow& window)
     : window_(&window), overlay_(std::make_unique<ImGuiOverlay>(window)) {}
 
+// REQ-196
 void LoadingScreen::Show(std::string_view status) {
     // The full-screen opaque window below paints every pixel black, so the
     // framebuffer needs no clear of its own.

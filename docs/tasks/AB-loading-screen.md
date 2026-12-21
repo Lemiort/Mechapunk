@@ -32,7 +32,7 @@ line that says what is loading now - nothing fancier.
   screen; `RunGame` (app/main.cpp) starts the game on it. The wiring lives
   in Startup because app/main.cpp is at its file budget.
 
-### - [x] AB1. The loading-screen module (loading-screen)
+### - [x] AB1. The loading-screen module (loading-screen) [REQ-196]
 **Depends on:** nothing. **Save change:** no.
 **Open:** new `app/LoadingScreen.hpp`, `app/LoadingScreen.cpp`; root
 `CMakeLists.txt`; `scripts/context_budget.py`; `docs/MODULES.md`.
@@ -45,7 +45,7 @@ line that says what is loading now - nothing fancier.
 **Tests:** none - window code; the build is the check.
 **Check:** build, `python scripts/context_budget.py`.
 
-### - [x] AB2. The game starts on its loading screen (startup, ui)
+### - [x] AB2. The game starts on its loading screen (startup, ui) [REQ-197] [REQ-198]
 **Depends on:** AB1. **Save change:** no.
 **Open:** `app/Startup.hpp`, `app/Startup.cpp`, `app/main.cpp`,
 `docs/IMPLEMENTATION_GUIDE.md` (section 8's table row, set to done).

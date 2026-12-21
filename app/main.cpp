@@ -56,6 +56,7 @@ void SetupLogging() {
 }
 
 int RunGame(GLFWwindow& window, const Options& options) {
+    // REQ-197
     Game game(window, options, LoadWorldOnScreen(window, options));
     return game.Run();
 }

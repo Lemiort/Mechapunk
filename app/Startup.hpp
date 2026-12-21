@@ -90,6 +90,7 @@ struct Options {
 
 // Reports the status of each slow step of loading the world, so the loading
 // screen can show what is happening. An empty sink does nothing.
+// REQ-198
 using StatusSink = std::function<void(std::string_view)>;
 
 // Continues the saved world when there is one, otherwise starts a new city.
