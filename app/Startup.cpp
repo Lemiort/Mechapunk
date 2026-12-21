@@ -344,6 +344,7 @@ BootResult LoadWorldOnScreen(GLFWwindow& window, const Options& options) {
     // load is done. `progress` is declared before the thread, so the thread
     // is joined - and its last writes to `progress` finish - before
     // `progress` is destroyed, even if a Show throws on the way out.
+    // REQ-201
     struct Progress {
         std::mutex mutex;
         std::string status = "Starting ...";
@@ -352,6 +353,7 @@ BootResult LoadWorldOnScreen(GLFWwindow& window, const Options& options) {
         bool finished = false;
     };
     Progress progress;
+    // REQ-200
     std::jthread worker([&progress, &options] {
         try {
             progress.world = LoadOrCreateWorld(

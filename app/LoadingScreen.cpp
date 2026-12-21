@@ -20,6 +20,7 @@ constexpr float kSpinnerThickness = 2.0F;
 constexpr float kSpinnerPeriod = 1.2F;  // seconds for one turn
 constexpr float kPi = 3.14159265F;
 
+// REQ-199
 void DrawSpinner(ImVec2 center) {
     ImDrawList* dl = ImGui::GetWindowDrawList();
     dl->AddCircle(center, kSpinnerRadius, IM_COL32(255, 255, 255, 40), 0,

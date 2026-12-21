@@ -35,7 +35,7 @@ world to load in the background while the screen stays up.
   the first game frame, as in AB. Backgrounding the load keeps the window
   responsive and the screen moving; it does not shorten the wall-clock start.
 
-### - [x] AC1. The spinner turns under the status (loading-screen)
+### - [x] AC1. The spinner turns under the status (loading-screen) [REQ-199]
 **Depends on:** nothing. **Save change:** no.
 **Open:** `app/LoadingScreen.hpp`, `app/LoadingScreen.cpp`.
 **Do:**
@@ -47,7 +47,7 @@ world to load in the background while the screen stays up.
 **Tests:** none - window code; the build is the check.
 **Check:** build, `python scripts/context_budget.py`.
 
-### - [x] AC2. The world loads on a worker while the screen turns (startup)
+### - [x] AC2. The world loads on a worker while the screen turns (startup) [REQ-200] [REQ-201]
 **Depends on:** AC1. **Save change:** no.
 **Open:** `app/Startup.hpp`, `app/Startup.cpp`.
 **Do:**
