@@ -164,6 +164,7 @@ bool MayShare(const City& city, const std::vector<NodeId>& path, std::optional<s
 // carries a straight of the line's own cycle (not of `tail`, its turn there).
 // The straight may run past several street blocks - its ends, not its
 // midpoint, decide whether it arrives (task AA1).
+// REQ-190
 NodeId ArrivesFrom(const City& city, std::uint32_t line, std::uint32_t station,
                    const std::vector<std::uint32_t>& tail) {
     const NodeId end = city.stations[station].node;

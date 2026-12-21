@@ -174,6 +174,7 @@ struct Grid {
     // on it stands - street edges run 90-230 m, so the next node is rarely
     // exactly one block on (task AA2). Nothing when the axis stands no node
     // further on.
+    // REQ-191
     std::optional<NodeId> NodeAhead(std::int32_t x, std::int32_t z, std::int32_t dx, std::int32_t dz) const {
         const auto& axis = dx != 0 ? rows : columns;
         const auto found = axis.find(dx != 0 ? z : x);
@@ -329,6 +330,7 @@ struct Placed {
 // last stop at either end unless that end is half a spacing on from it, when
 // the end is a stop too. `first` false: the first node is a line's end
 // station, kept and not a new stop.
+// REQ-192
 Placed PlaceStops(const City& city, std::vector<NodeId> path, std::int64_t spacing, bool first) {
     const auto stationAt = [&](NodeId node) {
         return std::ranges::any_of(city.stations, [&](const Station& station) { return station.node == node; });
@@ -444,6 +446,7 @@ std::optional<NetworkStep> PlanNetwork(const City& city, const std::vector<Commu
     // New lines: every street axis, cut where it ends, where track runs along
     // it already, where a line turns, where a parallel line runs too near and
     // where no building stands; each piece long enough is one candidate.
+    // REQ-192
     for (const bool alongX : {true, false}) {
         std::map<std::int32_t, std::vector<NodeId>> axes;
         for (const auto& [point, node] : grid.at) {
@@ -486,6 +489,7 @@ std::optional<NetworkStep> PlanNetwork(const City& city, const std::vector<Commu
                 // holds every crossing within both station spans to be a
                 // station of both. A crossing at an existing station stands -
                 // PlaceStops already sets a stop there.
+                // REQ-193
                 const auto along = [&](NodeId stop) {
                     const CityNode& node = city.nodes[stop.value];
                     return alongX ? node.x : node.z;

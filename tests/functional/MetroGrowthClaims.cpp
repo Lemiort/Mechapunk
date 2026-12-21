@@ -125,6 +125,7 @@ functional::Problems GridProblems(const Grown& grown) {
 // A generated city laid without a metro plans one night by night, as it saves
 // its commuters time (NetworkPlan.hpp): within kDays it has three lines, and
 // whatever lines it has form a grid.
+// REQ-194
 TEST(MetroGrowth, APlannedCityGrowsAGridOfLines) {
     std::vector<Grown> grown(kSeeds);
     functional::ExpectHoldsOn("a planned city grows three lines in 15 days", kSeeds, kSeeds,

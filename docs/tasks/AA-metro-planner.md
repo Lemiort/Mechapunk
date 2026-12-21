@@ -95,7 +95,7 @@ never touched.
 Each step: build, ctest, the step's check, then commit and push to master
 with the step ticked. Steps run one at a time, in order.
 
-### - [x] AA1. ArrivesFrom reads the arriving segment's span (transit-growth)
+### - [x] AA1. ArrivesFrom reads the arriving segment's span (transit-growth) [REQ-190]
 **Depends on:** nothing. **Save change:** no.
 **Open:** `sim/src/TransitGrowth.cpp` (`ArrivesFrom`, lines 162-193),
 `tests/TransitGrowthTests.cpp`, and the hand-built city of
@@ -121,7 +121,7 @@ returns the node on the line's side, where today it returns
 (`build/build/Release/mechapunk-sim.exe --seed 1 --robots 2000 --days 6
 --quiet`).
 
-### - [x] AA2. The extension walk steps to the next node on the axis (network-plan)
+### - [x] AA2. The extension walk steps to the next node on the axis (network-plan) [REQ-191]
 **Depends on:** AA1 (a walk needs a direction from `ArrivesFrom`).
 **Save change:** no.
 **Open:** `sim/src/NetworkPlan.cpp` (the walk, lines 435-448; the `Grid`
@@ -144,7 +144,7 @@ one block on.
 **Check:** build, ctest, the quick run; the night's planning time is
 unchanged in it.
 
-### - [x] AA3. New lines leave the lattice (network-plan)
+### - [x] AA3. New lines leave the lattice (network-plan) [REQ-192]
 **Depends on:** AA2. **Save change:** no.
 **Open:** `sim/src/NetworkPlan.cpp` (the axis gate, lines 353-361;
 `PlaceStops`, lines 235-264; `OnLattice`, lines 221-223),
@@ -178,7 +178,7 @@ new line along a non-lattice axis, with stops every `spacing` metres or so
 and not only at its ends.
 **Check:** build, ctest, the quick run.
 
-### - [x] AA4. A crossing is a station of both lines, or the step does not cross (network-plan)
+### - [x] AA4. A crossing is a station of both lines, or the step does not cross (network-plan) [REQ-193]
 **Depends on:** AA3. **Save change:** no.
 **Open:** `sim/src/NetworkPlan.cpp` (the piece flush, lines 371-396; the
 extension loop, lines 415-459), `sim/include/mechapunk/sim/NetworkPlan.hpp`
@@ -208,7 +208,7 @@ station - `PlanNetwork` proposes nothing across it; the same axis crossing
 at an existing station - it proposes the line and stops there.
 **Check:** build, ctest, the quick run.
 
-### - [x] AA5. The functional claim grows again (tests, docs)
+### - [x] AA5. The functional claim grows again (tests, docs) [REQ-194] [REQ-195]
 **Depends on:** AA4. **Save change:** no.
 **Open:** `tests/functional/MetroGrowthClaims.cpp`, this file,
 `docs/IMPLEMENTATION_GUIDE.md` (section 8's table row for this task, set to

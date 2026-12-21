@@ -88,6 +88,7 @@ TEST(TransitGrowth, AMidnightExtensionRepairsTheRideBookedUnderneathIt) {
 // z = 0, 300, 500 and 700 m, a line from the first station to the third, its
 // track one straight beside the row, offset 1800 mm - a southbound train's
 // right - running from beside the first node to beside the third.
+// REQ-190
 TEST(TransitGrowth, AStraightSpanningSeveralBlocksArrives) {
     sim::City city;
     const sim::NodeId a{0}, b{1}, c{2}, d{3};
@@ -129,6 +130,7 @@ TEST(TransitGrowth, AStraightSpanningSeveralBlocksArrives) {
 // one straight beside the row, a building at the third and a commute along
 // the row. The walk steps the 300 m block to the third node; a walk that
 // steps exactly one block looks for a node 143 m on and finds none.
+// REQ-191
 TEST(TransitGrowth, AnExtensionStepsTheBlockLongerThanTheShortestStreet) {
     sim::City city;
     const sim::NodeId a{0}, b{1}, c{2};
@@ -183,6 +185,7 @@ TEST(TransitGrowth, AnExtensionStepsTheBlockLongerThanTheShortestStreet) {
 // every node and a commute along the row. The line runs the whole row and
 // stops at the first, middle and last node - stops every spacing metres or
 // so, not only at its ends.
+// REQ-192
 TEST(TransitGrowth, ANewLineRunsAlongAnAxisOutsideTheLattice) {
     sim::City city;
     const sim::NodeId a{0}, b{1}, c{2}, d{3}, e{4};
@@ -227,6 +230,7 @@ TEST(TransitGrowth, ANewLineRunsAlongAnAxisOutsideTheLattice) {
 // running from z = 0 to z = 500 through the row. The column would cross the
 // row at (200, 200), where the row has no station, so the planner proposes
 // nothing across it.
+// REQ-193
 TEST(TransitGrowth, ANewLineDoesNotCrossWhereTheOtherLineHasNoStation) {
     sim::City city;
     const sim::NodeId a{0}, b{1}, c{2}, d{3}, e{4};
@@ -265,6 +269,7 @@ TEST(TransitGrowth, ANewLineDoesNotCrossWhereTheOtherLineHasNoStation) {
 // the crossing is a transfer, PlaceStops already sets a stop at the station's
 // node, so the planner proposes the line and stops there - the gate does not
 // block a crossing that is a station of both.
+// REQ-193
 TEST(TransitGrowth, ANewLineCrossesAtAStationAndStopsThere) {
     sim::City city;
     const sim::NodeId a{0}, b{1}, c{2}, d{3}, e{4};
