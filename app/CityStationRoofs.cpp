@@ -18,6 +18,7 @@ namespace {
 // from the platform's track edge on its floor: the fascia at 0.17, the
 // gutter at 3.31, the purlins' tops at 3.53, the frame's ends at +-12.15.
 // The glass lies just over the frame and covers all of it.
+// REQ-210
 constexpr float kRoofFrom = 0.17F;
 constexpr float kRoofTo = 3.31F;
 constexpr float kRoofBottom = 3.55F;
@@ -29,6 +30,7 @@ constexpr float kRoofHalfLength = 12.15F;
 // palette makes every colour linear, and that dark tint vanished over the
 // dark canopy at night - the roof has to read as glass from above.
 constexpr vec3 kRoofGlass{0.58F, 0.68F, 0.75F};
+// REQ-211
 constexpr float kRoofOpacity = 0.5F;
 // The frame round the glass: a curb along its four edges, in the canopy's
 // own colour, so the panel reads as a roof from every angle.
@@ -38,6 +40,7 @@ constexpr float kFrameTop = 3.64F;
 
 }  // namespace
 
+// REQ-212
 void CityView::SubmitStationRoofs(RenderQueue& queue) const {
     const auto material = assets_.palette->Get(kRoofGlass, Finish::Gloss);
     const auto frameMaterial = assets_.palette->Get(kCanopy, Finish::Matte);

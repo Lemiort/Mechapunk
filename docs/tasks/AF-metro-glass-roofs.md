@@ -9,7 +9,7 @@ so the riders under it show from above" (metro_canopy.forma). In a city
 that rains often (task AE), a stop with a glass roof keeps the riders dry
 while the semi-transparent panel still lets them be seen from above.
 
-### - [x] AF1. The glass panel over each canopy (station-roofs)
+### - [x] AF1. The glass panel over each canopy (station-roofs) [REQ-210] [REQ-211] [REQ-212]
 **Depends on:** nothing. **Save change:** no - the roof is drawn, the
 platform's saved state does not change.
 **Open:** `app/CityStationRoofs.cpp`, `app/CityView.hpp`,
