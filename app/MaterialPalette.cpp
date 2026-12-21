@@ -46,6 +46,7 @@ LuminousIntensity WorldIntensity(float shown) {
     return LuminousIntensity{shown * kPaintGain * std::numbers::pi_v<float>};
 }
 
+// REQ-204
 FinishValues ValuesOf(Finish finish) {
     switch (finish) {
         case Finish::Matte: return {.metallic = 0.0F, .roughness = 0.85F};

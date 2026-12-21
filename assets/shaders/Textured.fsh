@@ -78,6 +78,8 @@ void main() {
     // glossy, rain driving onto walls too. The film drops a wet wall under
     // the screen-space reflections' gate (full weight at roughness 0.45)
     // and mirrors the city; a drizzle stays near matte. Indoors stays dry.
+    // REQ-203
+    // REQ-205
     float sky = smoothstep(0.3, 0.9, normal.y);
     float wet = wetness * tiling.z * mix(0.25, 1.0, sky);
     float film = wetness * tiling.z;

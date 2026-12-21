@@ -45,6 +45,7 @@ constexpr std::array<double, 8> kSpeeds{1.0,    2.0,     10.0,    100.0,
                                         1000.0, 10000.0, 100000.0, 1000000.0};
 // The "Force rain" test aid's starting amount: a heavy spell (the weather's
 // rain runs 0 to sim::kMaxRain, 100, with a downpour from 85).
+// REQ-206
 constexpr std::uint32_t kForceRain{80U};
 constexpr double kOrbitDegreesPerPixel = 0.25;
 constexpr float kPanPerSecond = 40.0F;

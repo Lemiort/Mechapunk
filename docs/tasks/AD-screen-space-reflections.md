@@ -34,7 +34,7 @@ shaders arrive with the checkout; the build re-copies them.
 **Tests:** none - the engine's own suite runs in its repository.
 **Check:** build, ctest.
 
-### - [x] AD1. SSR on in the city renderer (rendering)
+### - [x] AD1. SSR on in the city renderer (rendering) [REQ-202] [REQ-204]
 **Depends on:** AD0. **Save change:** no.
 **Open:** `app/GameRenderer.hpp`, `app/GameRenderer.cpp`.
 **Do:**
@@ -47,7 +47,7 @@ shaders arrive with the checkout; the build re-copies them.
 **Tests:** none - window code; the build is the check.
 **Check:** build, ctest; the user looks in the game.
 
-### - [x] AD2. Wet walls enter the reflection gate (rendering)
+### - [x] AD2. Wet walls enter the reflection gate (rendering) [REQ-205]
 **Depends on:** AD1. **Save change:** no.
 **Open:** `assets/shaders/Plain.fsh`, `assets/shaders/Textured.fsh`.
 **Do:**
@@ -58,7 +58,7 @@ shaders arrive with the checkout; the build re-copies them.
 **Tests:** none - shader code; the build is the check.
 **Check:** build, ctest; the user looks in the game while it rains.
 
-### - [x] AD3. The wet look reads at the city's usual rain (rendering)
+### - [x] AD3. The wet look reads at the city's usual rain (rendering) [REQ-203] [REQ-206]
 **Depends on:** AD1. **Save change:** no.
 **Open:** `assets/shaders/Plain.fsh`, `assets/shaders/Textured.fsh`, `app/GamePanels.cpp` (the City panel; then `app/main.cpp`).
 **Do:**

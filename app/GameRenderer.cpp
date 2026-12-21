@@ -324,6 +324,7 @@ std::vector<GameRenderer::GlStep> GameRenderer::GlSteps() {
                  // hatch; the engine's 64-step cap bounds the reach at aerial range, so
                  // misses fall to the sky. The roughness gate (the engine's defaults:
                  // full at 0.45, none at 0.75) keeps matte surfaces out.
+                 // REQ-202
                  deferredPipeline_->SetScreenSpaceReflections(
                      ScreenSpaceReflectionSettings{.enabled = true,
                                                    .maxSteps = 64,

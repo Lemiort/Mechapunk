@@ -193,6 +193,7 @@ void Game::DrawStatusWindow(const WorldFrame* frame, double renderTick) {
         // A test aid: wet the city without waiting for the weather's
         // next spell. The slider dials the amount from drizzle to
         // downpour; unchecked, the city's weather rules.
+        // REQ-206
         bool forceRain = rainOverride_.has_value();
         if (ImGui::Checkbox("Force rain", &forceRain)) {
             rainOverride_ = forceRain ? std::optional<std::uint32_t>{kForceRain}
