@@ -131,6 +131,7 @@ inline FigureBody FigureBodyOf(const RobotFrame& robot, const sim::BodySettings&
     return look;
 }
 
+// REQ-016
 inline vec3 Accent(sim::EntityId robot, std::uint32_t gangColor) {
     if (gangColor != 0) {
         return vec3{

@@ -87,6 +87,7 @@ sim::EntityId Counterpart(const GangCrime& crime) {
 
 }  // namespace
 
+// REQ-015
 // Draw the gang page in the inspector.
 std::optional<InspectorRequest> DrawGangPage(
     const Selection& selection, const WorldFrame& frame, const CityView& city) {

@@ -373,6 +373,7 @@ TEST(World, ValidationRejectsInconsistentStates) {
     rejects(floating, "floor");
 }
 
+// REQ-017
 TEST(World, DescribesEventsWithRoomsAndBuildings) {
     sim::World world = sim::World::Generate({.seed = 1, .robots = 40});
     std::vector<std::string> lines;

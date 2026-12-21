@@ -24,6 +24,7 @@
 namespace mechapunk::sim {
 
 namespace {
+// REQ-018
 constexpr std::size_t kMaxCrimeMemories = 12;
 
 // What a robot remembers, in two shares that cannot push each other out:

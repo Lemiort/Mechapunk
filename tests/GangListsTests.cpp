@@ -80,6 +80,7 @@ void AddThreeGangs(std::vector<sim::Gang>& gangs) {
 }
 
 // Test MembersOf returns the right robots sorted by id.
+// REQ-015
 TEST(GangListsTests, MembersOfReturnsSorted) {
     WorldFrame frame = MakeFrame(
         {{sim::EntityId{1}, sim::EntityId{10}},
@@ -108,6 +109,7 @@ TEST(GangListsTests, MembersOfEmpty) {
 
 // GangCrimes shows only the memories of the gang's own members: a rival
 // robot's identical memory must not appear.
+// REQ-015
 TEST(GangListsTests, GangCrimesCollectsOnlyMembers) {
     std::vector<std::vector<sim::Memory>> memories = {
         {MakeMemory(sim::Tick{100}, sim::MemoryKind::RobbedSomeone,
@@ -205,6 +207,7 @@ TEST(GangListsTests, GangCrimesEmptyWithoutSocial) {
 // RivalsInTurf lists a rival gang's robots inside the turf building only:
 // not rivals standing elsewhere, not friendly or own members standing on the
 // turf.
+// REQ-015
 TEST(GangListsTests, RivalsInTurfOnlyRivalsInside) {
     WorldFrame frame = MakeFrame(
         {{sim::EntityId{1}, sim::EntityId{20}}, // Bravo (rival) on turf room 1001.

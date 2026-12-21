@@ -32,6 +32,7 @@ constexpr std::uint32_t kGangColor[kGangNames] = {
 
 }  // namespace
 
+// REQ-008
 void World::FoundGangs(Pcg32& random) {
     std::uint32_t numRobots = static_cast<std::uint32_t>(state_.robots.size());
     const auto minGangs = static_cast<std::uint32_t>(state_.settings.crime.minGangs);

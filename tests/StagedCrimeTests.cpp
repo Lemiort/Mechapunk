@@ -64,6 +64,7 @@ std::size_t PartsHurt(const sim::Robot& robot) {
 
 // Two members of rival gangs in one bar in the afternoon fight; no robbery,
 // which is a night crime.
+// REQ-013
 TEST(StagedCrime, RivalMembersInABarFight) {
     staged::ForEachSeed(10, [](std::uint64_t seed) {
         staged::Stage stage(seed, kAfternoon, CertainCrime());
@@ -132,6 +133,7 @@ TEST(StagedCrime, AFightHurtsOnePartOfEachFighter) {
 // the victim's pocket for the robber's, credit for credit, and the money
 // still adds up. Nothing else moves their credits in the half hour - both
 // are held in the bar.
+// REQ-010
 TEST(StagedCrime, ARobberyMovesTheLootAndMoneyAddsUp) {
     staged::ForEachSeed(10, [](std::uint64_t seed) {
         staged::Stage stage(seed, kLateEvening, CertainCrime());
@@ -165,6 +167,8 @@ TEST(StagedCrime, ARobberyMovesTheLootAndMoneyAddsUp) {
 // The same night with an officer on its rounds in the bar: the member is
 // arrested instead, nobody is robbed, the fine goes to City Hall, the rap
 // sheet grows, and both cards name the other (B15).
+// REQ-011
+// REQ-017
 TEST(StagedCrime, AnOfficerInTheBarTurnsTheRobberyIntoAnArrest) {
     staged::ForEachSeed(10, [](std::uint64_t seed) {
         staged::Stage stage(seed, kLateEvening, CertainCrime());
@@ -243,6 +247,7 @@ TEST(StagedCrime, AnOfficerCoolsTheBondToAMember) {
 // An officer at its station picks, on the hour, a venue robbed in the last
 // hour (B14) over one that was not, both in reach: the chronicle's robbery
 // sends it to the right bar on every seed.
+// REQ-012
 TEST(StagedCrime, AnOfficerPatrolsTheBarThatWasRobbed) {
     staged::ForEachSeed(10, [](std::uint64_t seed) {
         // The stage starts a minute before the hour: the clock moves on
@@ -272,6 +277,7 @@ TEST(StagedCrime, AnOfficerPatrolsTheBarThatWasRobbed) {
 // crowd of jobless young robots in a gang's turf dorm some join it. The join
 // chance is fixed at 4 per cent for such a robot, so four hundred of them
 // leave none joining with a chance of 0.96^400, under one in ten million.
+// REQ-009
 TEST(StagedCrime, RobotsJoinAndLeaveGangsAtMidnight) {
     staged::ForEachSeed(10, [](std::uint64_t seed) {
         const sim::Tick start = sim::kMinutesPerDay - 10;
@@ -304,6 +310,7 @@ TEST(StagedCrime, RobotsJoinAndLeaveGangsAtMidnight) {
 // then twelve ordinary memories; leaving its gang at midnight (three
 // arrests) adds a thirteenth. A single store of twelve would have lost the
 // arrest.
+// REQ-018
 TEST(StagedCrime, ARobotKeepsItsRapSheetAsLongAsItFits) {
     staged::ForEachSeed(10, [](std::uint64_t seed) {
         const sim::Tick start = sim::kMinutesPerDay - 10;
@@ -337,6 +344,7 @@ TEST(StagedCrime, ARobotKeepsItsRapSheetAsLongAsItFits) {
 // A gang outing (B14b) goes only to venues round one gang's turf, the
 // member's own or a rival's: with every outing a gang outing, a member never
 // drinks in the bar far from both turfs, and does go out to the bars by them.
+// REQ-013
 TEST(StagedCrime, AGangOutingStaysRoundTheTurfs) {
     staged::ForEachSeed(10, [](std::uint64_t seed) {
         sim::SimSettings settings;

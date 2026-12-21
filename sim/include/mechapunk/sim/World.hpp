@@ -170,6 +170,7 @@ struct WorldState {
     std::vector<Robot> robots;
     // Scrapped robots someone remembers, sorted by id.
     std::vector<DepartedRobot> departed;
+    // REQ-007
     // Gangs, sorted by id.
     std::vector<Gang> gangs;
     Weather weather;

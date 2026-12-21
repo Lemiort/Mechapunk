@@ -284,6 +284,7 @@ void SetStance(sim::WorldState& state, sim::EntityId from, sim::EntityId to,
 // it), so if the same-gang rule in ConsiderCrime broke, every talking pair
 // of the crowd would rob - StanceOfGang of a gang with itself reads Neutral
 // - and these counts would be far above zero.
+// REQ-010
 TEST(Gangs, SameGangNoRobbery) {
     Stage stage = MakeStage(1, 60, 12, false);
     ASSERT_TRUE(stage.room.IsValid());
@@ -318,6 +319,7 @@ TEST(Gangs, SameGangNoRobbery) {
 // would rob nearly every one of those pairs instead.
 // Seed 7 gave no robbery once the plan-based homes shifted the town (task
 // S5b); seed 8 rolls five on its 3% roll (2026-12-08).
+// REQ-010
 TEST(Gangs, RobberyNeedsThePairRoll) {
     Stage stage = MakeStage(8, 300, 100, false, /*maxWear=*/300);
     ASSERT_TRUE(stage.room.IsValid());

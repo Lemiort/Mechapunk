@@ -17,6 +17,7 @@
 
 namespace sim = mechapunk::sim;
 
+// REQ-008
 TEST(Gangs, NewCityHasAtLeastTwo) {
     // Small city: fewer than 3000 robots, still gets at least 2.
     sim::World world = sim::World::Generate({.seed = 1, .robots = 60});
@@ -27,6 +28,7 @@ TEST(Gangs, NewCityHasAtLeastTwo) {
     EXPECT_LE(big.State().gangs.size(), 6U);
 }
 
+// REQ-008
 TEST(Gangs, RelationsAreSymmetric) {
     sim::World world = sim::World::Generate({.seed = 42, .robots = 500});
     const auto& gangs = world.State().gangs;
@@ -62,6 +64,7 @@ TEST(Gangs, RelationsAreSymmetric) {
     }
 }
 
+// REQ-008
 TEST(Gangs, AtLeastOneRivalPair) {
     sim::World world = sim::World::Generate({.seed = 100, .robots = 500});
     const auto& gangs = world.State().gangs;
@@ -103,6 +106,7 @@ TEST(Gangs, NoSelfRelation) {
     }
 }
 
+// REQ-007
 TEST(Gangs, SaveRoundTrips) {
     sim::World world = sim::World::Generate({.seed = 7, .robots = 100});
     auto json = sim::SerializeWorld(world.State());
@@ -130,6 +134,7 @@ TEST(Gangs, SaveRoundTrips) {
     }
 }
 
+// REQ-008
 TEST(Gangs, TurfIsHabitatOrNone) {
     sim::World world = sim::World::Generate({.seed = 3, .robots = 500});
     const auto& gangs = world.State().gangs;
@@ -153,6 +158,7 @@ TEST(Gangs, TurfIsHabitatOrNone) {
     }
 }
 
+// REQ-008
 TEST(Gangs, DeterministicAcrossRuns) {
     sim::World first = sim::World::Generate({.seed = 42, .robots = 500});
     sim::World second = sim::World::Generate({.seed = 42, .robots = 500});
@@ -172,6 +178,7 @@ TEST(Gangs, DeterministicAcrossRuns) {
     }
 }
 
+// REQ-009
 TEST(Gangs, RobotsJoinGangsOverTime) {
     // Population test: 300 robots for 20 days (480 hours = 28800 minutes).
     sim::World world = sim::World::Generate({.seed = 5, .robots = 300});
@@ -195,6 +202,7 @@ TEST(Gangs, RobotsJoinGangsOverTime) {
     EXPECT_GT(finalGangMembers, initialGangMembers);
 }
 
+// REQ-009
 TEST(Gangs, NoOfficerIsAGangMember) {
     // Population test: 300 robots for 20 days.
     sim::World world = sim::World::Generate({.seed = 10, .robots = 300});

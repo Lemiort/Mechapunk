@@ -67,6 +67,7 @@ TEST(Social, DescribesInterestsAndMemories) {
               "fell behind on rent");
 }
 
+// REQ-017
 TEST(Social, ArrestMemoryLinesNameTheOfficer) {
     // B15c: both sides of an arrest on the personal cards; memories from
     // version 19 saves never filled the other robot, so they keep the old,

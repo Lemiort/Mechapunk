@@ -105,6 +105,7 @@ void World::HandleOfficerAffinity(Robot& first, Robot& second) {
     }
 }
 
+// REQ-009
 void World::ReviewGangs() {
     // A world saved before gangs existed (version 17) has none: found them
     // on this first midnight, from the saved seed and kGangStream - the
@@ -292,6 +293,8 @@ void World::ReviewGangs() {
     }
 }
 
+// REQ-011
+// REQ-017
 // The whole of an arrest, so both paths that end in one cannot drift apart.
 // No credit is taken: the fine (B4: credits plus savings, at most 100) is paid
 // to City Hall through PayBill, which is why the money still adds up. The
@@ -357,6 +360,7 @@ void World::ConsiderCrime(Robot& first, Robot& second,
     if (gangA && gangB) {
         bool isRival = IsRivalGangs(*gangA, *gangB);
 
+        // REQ-013
         if (isRival) {
             // Members of rival gangs lose 30 affinity.
             ChangeBond(first, second.id, -30);
@@ -446,6 +450,7 @@ void World::ConsiderCrime(Robot& first, Robot& second,
         return;
     }
 
+    // REQ-010
     // The pair roll (B4): only 3 percent of the pairs where a member could
     // take something try it. One roll per pair decides both what follows:
     // an officer on shift standing in this room (officerInRoom is built once

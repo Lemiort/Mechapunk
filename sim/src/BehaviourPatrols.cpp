@@ -46,6 +46,7 @@ void World::Patrol(Robot& robot, Tick shiftEnd) {
         }
         // Sorted, so the pick below is deterministic.
         std::ranges::sort(candidates);
+        // REQ-012
         // The chronicle keeps every `Robbed` event oldest first (task B
         // made the crimes notable, task C keeps them), so walking it back
         // from the newest entry stops at the first robbery older than the

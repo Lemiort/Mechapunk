@@ -406,6 +406,7 @@ TEST(Gangs, OfficerOffShiftCoolsNothing) {
 
 // Two gangs that are friendly both ways never rob each other, and never
 // fight (only rivals fight).
+// REQ-010
 TEST(Gangs, FriendlyGangsNeverRob) {
     Stage stage = MakeStage(7, 60, 12, false);
     ASSERT_TRUE(stage.room.IsValid());
@@ -473,6 +474,7 @@ Drift MeasureDrift(Stage&& stage) {
 // 100 (B4; needs.condition, not a condition field - B7 was wrong). Needs
 // drift on their own while a robot sits idle, so the same crowd is run twice
 // - once ganged, once not - and the difference is what the fights cost.
+// REQ-013
 TEST(Gangs, RivalFightsCutWearAndCondition) {
     // Over seeds 1 to 10 (never one picked for its fights): every seed's
     // fights cost exactly their price, and the seeds fight at least once.
@@ -515,6 +517,8 @@ TEST(Gangs, RivalFightsCutWearAndCondition) {
 // halves - the night half with no officer in the room, so the robberies can
 // happen at all, then the officer arrives after 04:00, where `ConsiderCrime`
 // does not act at all and an arrest can only come from the hour it walked into.
+// REQ-011
+// REQ-017
 TEST(Gangs, OfficerCatchesRobbersOfTheHourBefore) {
     Stage stage = MakeStage(7, 300, 100, /*wantOfficer=*/true);
     ASSERT_TRUE(stage.room.IsValid());

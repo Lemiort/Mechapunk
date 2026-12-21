@@ -431,6 +431,7 @@ void DrawCentralBank(const WorldFrame& frame, const std::vector<sim::DailyStats>
     }
 }
 
+// REQ-014
 // Draws the Crime tab. Links in it report what the player clicked through
 // `request`, as the Central bank tab does: a link only returns on the frame
 // it is clicked, so a drawing function that drops that value has links the
