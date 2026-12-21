@@ -134,36 +134,46 @@ done.
 
 ### Gate 3: End-to-End Traceability
 
-Every requirement in a feature's `spec.md` is tagged `REQ-XXX`. Every task
-in the feature's `tasks.md`, and every step in `docs/tasks/*.md`, is
-linked to `[REQ-XXX]` and names its target file path. Implementing code
-and tests carry the tag in a comment: `// REQ-XXX` (C++ comment syntax).
+Every requirement carries a REQ number in the requirements registry
+(`docs/REQUIREMENTS.md`), the sole source of requirements: REQ-001..REQ-241
+are the rules of completed tasks (34 task positions, final - never renumber,
+never reuse), REQ-242..REQ-263 are open or paused steps, one REQ per
+unfinished step. Each registry entry carries the rule's full text and its
+task's provenance (sources, tests, modules, notes) or, for an open step,
+its work instructions (module, save change, dependencies, what to do,
+tests, check); read one domain slice or grep a REQ id, never the whole
+file. Open work is dispatched from its registry entry; the commit that
+finishes a step ticks its entry. Implementing code and tests carry the tag
+in a comment: `// REQ-XXX` (C++ comment syntax), `# REQ-XXX` in scripts.
 The chain runs both ways: from a requirement to the tasks, files, code and
 tests that implement it, and from any changed file back to the requirement
-it serves. A task with no REQ link, or code with no REQ tag, is not
+it serves. Work with no REQ link, or code with no REQ tag, is not
 complete.
 
-The gate is retroactive: work already done is tagged too. Requirements are
-extracted from the completed task files in `docs/tasks/` (from git history
-where a task file was removed), and those tasks, their implementing code
-and their tests carry their tags. The backfill runs task by task - one
-commit per task file; code changes in a backfill step are comments only,
-proven by the build and ctest. A file changed by other work before its
-backfill carries its tag from that change on.
+The gate is retroactive: work already done is tagged too. The registry
+absorbed the requirements of the completed task files in `docs/tasks/` and
+of the retro-trace index (`.specify/memory/retro-trace-index.md`); both
+were retired to git history on 2026-12-21 (task files: `git log --
+docs/tasks/`; the full first items plan: `git show
+e400599^:docs/tasks/P-items.md`). The backfill that built the tags ran
+task by task - one commit per task file; code changes in a backfill step
+are comments only, proven by the build and ctest. A file changed by other
+work before its backfill carries its tag from that change on.
 
 ### Gate 4: Verification Gate
 
-A task step is never marked `[x]` until all four hold:
+A task step is never marked done in `docs/REQUIREMENTS.md` until all four
+hold:
 
 1. Build passes: `cmake --build build/build/Release`.
 2. Tests pass: the checks that fit the change (Build, Test and
    Toolchain).
 3. `python scripts/context_budget.py` passes (exit 0, no PROBLEM lines).
 4. A read-only review by the `reviewer` agent verifies the change aligns
-   with `spec.md` and this constitution.
+   with its registry entry and this constitution.
 
-Marking `[x]` before all four hold is a governance violation. The same
-commit that ticks a step carries its change, per
+Marking a step done before all four hold is a governance violation. The
+same commit that ticks the entry carries its change, per
 `docs/IMPLEMENTATION_GUIDE.md` section 1.
 
 ## Governance
@@ -195,7 +205,8 @@ before more work lands on it.
 
 Runtime guidance files: `CLAUDE.md` (quick reference),
 `docs/IMPLEMENTATION_GUIDE.md` (how to work, the rules, the task list),
-`docs/MODULES.md` (module map, splitting recipe), `graphify-out/` (the
-architecture graph).
+`docs/MODULES.md` (module map, splitting recipe), `docs/REQUIREMENTS.md`
+(the requirements registry, the sole source of requirements),
+`graphify-out/` (the architecture graph).
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-21 | **Last Amended**: 2026-12-21
+**Version**: 1.1.0 | **Ratified**: 2026-12-21 | **Last Amended**: 2026-12-21
