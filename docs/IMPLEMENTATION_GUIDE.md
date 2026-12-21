@@ -4,7 +4,7 @@ How to continue the game without earlier conversations. Written for models
 with a small context (about 57k tokens): everything is split so one step of
 one task needs only this guide, one task file and one module.
 
-State as of 2026-12-16: save version 83, game version 0.83.0, 487 tests
+State as of 2026-12-21: save version 83, game version 0.83.0, 540 tests
 passing (`sim_tests`, `layout_tests` and `ContextBudget`; ctest counts them
 individually, the slowest is a settings sweep of about a minute).
 
@@ -61,8 +61,10 @@ python scripts/context_budget.py                                                
   rule on a staged scene (`tests/Staged.hpp`) or a pure function and hold on
   every seed. Functional tests (`tests/functional`, label `functional`)
   check claims about whole generated cities across seeds 1 to 20; each claim
-  states how many seeds it must hold on and lists every seed it fails on.
-  Never pick a seed to make a test pass.
+  states how many seeds it must hold on and lists every seed it fails on
+  (`tests/functional/CityHousingClaims.cpp` is the example: `ExpectHoldsOn`
+  runs each claim on the sweep of `kSeeds` = 20 seeds, and all of them must
+  hold). Never pick a seed to make a test pass.
 - The build tree is `build/build/Release`. A running `mechapunk.exe` or
   `mechapunk-sim.exe` locks its exe and the link fails with "Permission
   denied": stop it first.
@@ -197,9 +199,10 @@ python scripts/context_budget.py                                                
       --save tests/fixtures/saves/vN-city.json`, plus a row and a sentence
       in `tests/fixtures/saves/README.md`; delete the fixture of a version
       that is no longer supported.
-   5. In `tests/SaveTests.cpp`, point `CurrentVersionFixtureLoadsAndRoundTrips`
-      at the new fixture (check the new data); a migration kept for the
-      previous version gets its own `VersionN-1FixtureMigratesAndRuns`.
+   5. In `tests/SaveFixtureTests.cpp`, point
+      `CurrentVersionFixtureLoadsAndRoundTrips` at the new fixture (check
+      the new data); a migration kept for the previous version gets its own
+      `VersionN-1FixtureMigratesAndRuns`.
    **Recipe: adding a setting** (a tunable number; most new rules need one):
    1. Add the field with its default and a comment to its group's struct in
       `sim/include/mechapunk/sim/Settings.hpp` (`std::int64_t name{default};`).
@@ -229,7 +232,10 @@ python scripts/context_budget.py                                                
    (`scripts/context_budget.py`, run by ctest as `ContextBudget`). Every
    new source file goes into a module in that script. A new feature with
    its own data gets its own files (`Gangs.hpp`, `Gangs.cpp`,
-   `GangTests.cpp`) instead of growing `World.hpp` or a big file.
+   `GangTests.cpp`) instead of growing `World.hpp` or a big file. The
+   `construction-demolition` module stands at 24998/25000 (2026-12-21): a
+   step that touches it begins with the split of the making-room recipe
+   (section 1), not with its feature.
 7. **Workflow.** Game work is committed straight to `master` and pushed,
    one commit per step. NEE (`external/NEE`) changes only through GitHub
    pull requests that the user merges. Commit messages: a short imperative
@@ -376,7 +382,7 @@ later tasks changed the code they name, and say so.
 | L. Body parts (done; user to check in game: the figure and the robot page were not looked at) (head, torso, hands, legs): walking, holding things, working, injuries, replacement parts | done, file removed (git history: `docs/tasks/L-body-parts.md`) | bodies (new), saves, world, life-cycle, metro, units, careers, social, money, gangs, chronicle, view-robots, robot-pages, statistics | done (v42 to v51) |
 | M. Skins: basic chameleon coverage on every body part; own colours, dress codes on duty, gang colours | dropped as outdated (2026-12-07), file in git history: `docs/tasks/M-skins.md` | skins (new), city-buildings, settings, ui, rendering, view-core, view-interiors, robot-pages, inspector | yes |
 | N. Tracks (done; user to check in game): a saved guideway of Bézier track segments; lines as paths that turn, branch and share track; a timetable that keeps trains apart; growth lays track round corners | done, file removed (git history: `docs/tasks/N-tracks.md`) | guideway, track-laying, timetable, saves, validation, metro, view-tracks, view-metro, line-lists, inspector | done (v52 to v56) |
-| O. Routes (done; user to check in game: the elevator and train views were not looked at): every walk a saved, booked list of steps (rooms, stairs, elevator cars, streets, platforms, a place in a train car, its doors); elevators and trains fill up | done, file removed (git history: `docs/tasks/O-routes.md`) | walks (new), routes (new), elevators (new), boarding (new), saves, validation, ui, view-routes (new), floor-plans, metro-authority, route-lists (new), robot-pages, statistics | done (v57 to v63) |
+| O. Routes (done; user to check in game: the elevator and train views were not looked at): every walk a saved, booked list of steps (rooms, stairs, elevator cars, streets, platforms, a place in a train car, its doors); elevators and trains fill up | done, file removed (git history: `docs/tasks/O-routes.md`) | walks (new), routes (new), elevators (new), boarding (new), saves, validation, ui, view-routes (new), floor-plans, metro-authority, route-lists (new), robot-pages, statistics | done (v59 to v63) |
 | P. Items, phase 1: plates, cups, bottles, meals, batteries, tools, weapons as saved objects with material, quality and wear; venues serve from stock and run out; meshes and item pages | dropped as outdated (2026-12-07), file in git history: `docs/tasks/P-items.md` | arrivals (new), items (new), item-uses (new), saves, validation, bodies, careers, gangs, rendering, ui, view-core, view-interiors, item-lists (new), inspector, statistics | yes |
 | Q. Items, phase 2: production, skills, trade and hauling (**draft, not to be dispatched before it is re-planned**) | dropped as outdated (2026-12-07), file in git history: `docs/tasks/Q-production.md` | - | yes |
 | R. Buildings: ten styles (slab, setback, terraced, deck-access, stacked, staggered, point tower, skyscraper, twin towers, shed) whose floor plates shape both the outside and the floor plans; cutaway of the open floor (R1-R4 done, R5 left: user to check in game; follow-up in its "After R" section) | dropped as outdated (2026-12-07), file in git history: `docs/tasks/R-buildings.md` | building-form (new), plates (new), floor-shell (new), city-buildings, construction, saves, view-massing, floor-plans, view-interiors | done (v64) |
@@ -401,7 +407,7 @@ later tasks changed the code they name, and say so.
 | AF. Glass roofs over the metro stops: a semi-transparent panel over each canopy keeps the riders dry and visible from above (done 2026-12-19; user to check in the game) | `docs/tasks/AF-metro-glass-roofs.md` | station-roofs (new) | no |
 | AG. Sign ads: every `PieceKind::Sign` piece - billboards, beam panels, blade signs, storefront and factory bands - wears a poster of the Ozon671 universe (Brepsi, Колхоз, Тихий Дэн) in one of four shapes; the hospital's lit cross stays neon; AG4 keeps billboards off most roofs, ~10% of them carrying one (done 2026-12-19; user to check in the game) | `docs/tasks/AG-sign-ads.md` | sign-ads (new), building-kit, building-features, view-massing, view-interiors, building-lab, rendering | no |
 | AH. The boot loads through NEE's AsyncAssetLoader: the textures decode and the models import on the loader's workers beside the world worker, the renderer and the city view consume what they prepared, and the renderer's GL steps run under the loading screen (done 2026-12-19; user to check the boot in the game) | `docs/tasks/AH-async-loading.md` | boot-assets (new), rendering, startup, ui, view-massing, view-interiors, metro-infra, view-trains | no |
-| AI. Workplace redevelopment on the wage payback: while jobs are short, the oldest workplace whose owner sees a wage payback in rebuilding it goes down for a taller Work Yard; the demolition closes its workspaces and the staff are laid off (planned 2026-12-19) | `docs/tasks/AI-workplace-redevelopment.md` | construction, construction-demolition, construction-redevelopment, construction-sites (new), construction-workplace-redevelopment (new) | no |
+| AI. Workplace redevelopment on the wage payback: while jobs are short, the oldest workplace whose owner sees a wage payback in rebuilding it goes down for a taller Work Yard; the demolition closes its workspaces and the staff are laid off (done 2026-12-19) | `docs/tasks/AI-workplace-redevelopment.md` | construction, construction-demolition, construction-redevelopment, construction-sites (new), construction-workplace-redevelopment (new) | no |
 | AJ. Delivery: the save and the UI settings move to %LOCALAPPDATA% so an update never touches a city; a main menu (splash, Continue, New Game) comes first and asks GitHub Releases for a newer version from there - optional, staged, applied by a tiny updater exe the game spawns at clean exit (re-planned 2026-12-20: itch.io dropped over its AI-content rules, then the menu added; reworked 2026-12-20: decision 14 swaps the Windows built-ins for conan libraries and the updater exe; the download moves to libcurl with Schannel, decision 15) | `docs/tasks/AJ-delivery-and-updates.md` | startup, ui, menu (new), updater (new) | no |
 | P. Items (paused): P0-P2c done (items saved and stocked, nothing uses them); to be planned again later as items' production and distribution | `docs/tasks/P-items.md` | items | - |
 
@@ -436,3 +442,18 @@ step that does what task A did for organizations:
    `RobotFrame` (or a shared list in `WorldFrame`), never match on a name
    or a colour.
 6. Add the new files to modules in `scripts/context_budget.py`.
+
+## 10. REQ tags (the retro-trace index)
+
+Every rule of a completed task carries a REQ number in the retro-trace
+index (`.specify/memory/retro-trace-index.md`): 34 task positions,
+REQ-001..REQ-241, final - never renumber. A rule's site in the code
+carries a bare tag - `// REQ-XXX` in C++, `# REQ-XXX` in scripts - and
+the task file's step headers carry `[REQ-XXX]` tokens; the chain runs
+both ways, requirement to code and code back to requirement (the
+constitution's Gate 3, `.specify/memory/constitution.md`). Find a rule's
+site with `rg "REQ-237"`; the index's entry for its task gives the rule's
+full text, its Sources and Tests files and its notes. The backfill ran
+one commit per task with REQs - 33 in all, J carrying none - from
+bea7b30 (task A) to efe2dfb (task AJ, 2026-12-21); a backfill commit is
+comments only, proven by build and ctest.
