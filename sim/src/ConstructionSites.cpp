@@ -36,6 +36,7 @@ using namespace construction;
 // node whose frontage does not fit the free land is skipped and the next
 // one tried. A node id is its position in `City::nodes` (Ids.hpp).
 // REQ-167
+// REQ-229
 std::vector<std::size_t> World::NodesInOrder(BuildingKind kind) const {
     std::vector<std::size_t> order;
     if (state_.city.nodes.empty()) {
@@ -216,6 +217,7 @@ void World::StartRedevelopmentSites(
         // The kind the erased building stood as: the new site rises as it -
         // a habitat as before, a workplace as a Work Yard on the site shift
         // (task AI).
+        // REQ-228
         const BuildingKind kind = redevelopment.kind;
         const EntityId owner = redevelopment.owner;
         // The entrance node the erased building stood on (task X, step

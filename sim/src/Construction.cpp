@@ -250,6 +250,7 @@ void World::ReviewConstruction() {
     // Demolish project only, which neither the room index nor the view reads,
     // so they set no `cityChanged`.
     ReviewRedevelopment(homesShortNow);
+    // REQ-231
     ReviewWorkplaceRedevelopment(jobsShortNow);
 
     if (cityChanged) {

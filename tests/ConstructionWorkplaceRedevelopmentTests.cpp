@@ -512,6 +512,7 @@ TEST(ConstructionWorkplaceRedevelopment, AWorkplaceAsHighAsItsLandHoldsIsNotRede
 
 // The ownership gate (decision 3): all the candidate's workspace rooms must
 // be owned by one organization; a second room in the other's hands disqualifies.
+// REQ-230
 TEST(ConstructionWorkplaceRedevelopment, ASplitOwnershipRedevelopsNothing) {
     sim::WorldState state = sim::World::Generate({.seed = 5, .robots = 1000}).State();
     const ShapedWorkplace shaped = ShapeCity(state);
@@ -548,6 +549,7 @@ TEST(ConstructionWorkplaceRedevelopment, ASplitOwnershipRedevelopsNothing) {
 // At most one workplace redevelops a night, the oldest first (decision 2):
 // two eligible blocks near the middle, the first allocated the older. The
 // rule picks it; the younger stands with its staff.
+// REQ-226
 TEST(ConstructionWorkplaceRedevelopment, TwoEligibleWorkplacesRedevelopTheOlderOneOnly) {
     sim::WorldState state = sim::World::Generate({.seed = 5, .robots = 1000}).State();
     ShapedWorkplace shaped = ShapeCity(state);

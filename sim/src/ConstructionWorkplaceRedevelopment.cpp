@@ -25,6 +25,7 @@
 namespace mechapunk::sim {
 using namespace construction;
 
+// REQ-226
 void World::ReviewWorkplaceRedevelopment(bool jobsShortNow) {
     if (!jobsShortNow) {
         // No redevelopment without the shortage the nightly build reads.
@@ -62,6 +63,7 @@ void World::ReviewWorkplaceRedevelopment(bool jobsShortNow) {
         // (Founding.cpp), a robot-bought room disqualifies the building
         // (Property.cpp). Malls fall out: their rooms are stores, not
         // workspaces.
+        // REQ-230
         EntityId owner{};
         bool anyWorkspace = false;
         bool oneOwner = true;

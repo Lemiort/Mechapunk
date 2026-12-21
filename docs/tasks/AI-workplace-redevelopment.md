@@ -108,7 +108,7 @@ plot (X7c1), as the habitat's does.
 
 ## Steps
 
-### - [x] AI1. Sites start in their own file (construction-sites, new)
+### - [x] AI1. Sites start in their own file (construction-sites, new) [REQ-229]
 **Depends on:** nothing. **Save change:** no.
 **Open:** `sim/src/Construction.cpp` (the two lambdas and the
 `ReviewConstruction` body: `rg -n "nodesInOrder|startSite|startOnLand" sim/src/Construction.cpp`),
@@ -139,7 +139,7 @@ plot (X7c1), as the habitat's does.
 `--town --seed 1 --days 40 --quiet` byte-identical to before the step - a
 move changes nothing.
 
-### - [x] AI2. The demolition closes workspaces (construction-demolition)
+### - [x] AI2. The demolition closes workspaces (construction-demolition) [REQ-227]
 **Depends on:** nothing. **Save change:** no.
 **Open:** `sim/src/ConstructionDemolition.cpp`
 (`rg -n "IsVenue|holdsNobody" -B4 -A12 sim/src/ConstructionDemolition.cpp`),
@@ -160,7 +160,7 @@ move changes nothing.
 **Tests:** the staged scene above.
 **Check:** build, ctest, budget.
 
-### - [x] AI3. The Redevelopment carries its kind (construction-sites)
+### - [x] AI3. The Redevelopment carries its kind (construction-sites) [REQ-228]
 **Depends on:** AI1. **Save change:** no (the struct is transient).
 **Open:** `sim/include/mechapunk/sim/Construction.hpp` (`struct Redevelopment`),
 `sim/src/Construction.cpp` (`rg -n "redeveloped.emplace_back" -B12 -A2 sim/src/Construction.cpp`),
@@ -180,7 +180,7 @@ habitat suite (`ConstructionRedevelopmentTests.cpp`) is the check that the
 habitat path is unchanged.
 **Check:** build, ctest, budget.
 
-### - [x] AI4. The workplace rule (construction, construction-workplace-redevelopment, new)
+### - [x] AI4. The workplace rule (construction, construction-workplace-redevelopment, new) [REQ-226] [REQ-230] [REQ-231]
 **Depends on:** AI2, AI3. **Save change:** no.
 **Open:** `sim/src/ConstructionRedevelopment.cpp` (the rule to mirror whole),
 `sim/include/mechapunk/sim/World.hpp` (as in AI1), `sim/src/Construction.cpp`
@@ -209,7 +209,7 @@ must still pass.
 **Check:** build, ctest, the quick run (the streak is out of its reach - it
 checks the money adds up), budget.
 
-### - [x] AI5. The rule's tests (construction-workplace-redevelopment)
+### - [x] AI5. The rule's tests (construction-workplace-redevelopment) [REQ-226] [REQ-228] [REQ-230]
 **Depends on:** AI4. **Save change:** no.
 **Open:** `tests/ConstructionRedevelopmentTests.cpp` (the whole file - the
 hand-made city, the history fabrication and the `ProjectOf`/`Chronicked`
