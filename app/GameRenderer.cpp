@@ -231,9 +231,11 @@ std::shared_ptr<Texture2D> WhiteTexture() {
 }
 }  // namespace
 
+// REQ-222
 GameRenderer::GameRenderer(int width, int height, const BootAssets* prepared)
     : width_(width), height_(height), prepared_(prepared) {}
 
+// REQ-224
 std::vector<GameRenderer::GlStep> GameRenderer::GlSteps() {
     return {
         {.label = "Compiling shaders and building pipelines",

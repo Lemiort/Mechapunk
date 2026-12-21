@@ -28,6 +28,7 @@ namespace mechapunk {
 // that consulted the store stays silent - one warning per failed file -
 // and one that did not warns as today (ModelSet::Load, CityMassing.cpp,
 // CityTrains.cpp).
+// REQ-223
 template <typename Ground>
 [[nodiscard]] std::unique_ptr<Mesh> ModelMesh(const Ground& ground,
                                               const std::string& path,

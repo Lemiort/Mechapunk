@@ -394,6 +394,7 @@ BootResult LoadWorldOnScreen(GLFWwindow& window, const Options& options) {
     // loader's done over total, then each GL step's label as the steps
     // run one per frame, and is done when the world is done, the loader
     // is done and the steps are spent.
+    // REQ-225
     while (true) {
         loader.Poll();
         const AsyncAssetLoader::Status assetStatus = loader.GetStatus();
@@ -443,6 +444,7 @@ BootResult LoadWorldOnScreen(GLFWwindow& window, const Options& options) {
     // does: it leaves this function as an exception, and main logs it and
     // exits. The optional failures already warned per file when they
     // landed; nothing more to do here.
+    // REQ-220
     if (const BootFailure* failure = assets.FirstRequiredFailure()) {
         throw std::runtime_error(failure->path + ": " + failure->reason);
     }

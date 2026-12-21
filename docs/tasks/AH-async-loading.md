@@ -61,7 +61,7 @@ thread.
   (milliseconds), and `Cancel` or a re-pick (there is no menu to re-pick
   from).
 
-### - [x] AH1. BootAssets: the CPU half of the boot's loads (boot-assets, new)
+### - [x] AH1. BootAssets: the CPU half of the boot's loads (boot-assets, new) [REQ-219] [REQ-220] [REQ-221]
 **Depends on:** nothing. **Save change:** no.
 **Open:** `app/BootAssets.hpp`, `app/BootAssets.cpp` (new),
 `scripts/context_budget.py`, `docs/MODULES.md`.
@@ -83,7 +83,7 @@ thread.
 **Tests:** none - window code; the build is the check.
 **Check:** build, ctest, `python scripts/context_budget.py`.
 
-### - [x] AH2. The renderer consumes what the boot prepared (rendering)
+### - [x] AH2. The renderer consumes what the boot prepared (rendering) [REQ-222]
 **Depends on:** AH1. **Save change:** no.
 **Open:** `app/GameRenderer.hpp`, `app/GameRenderer.cpp`.
 **Do:**
@@ -97,7 +97,7 @@ thread.
 **Tests:** none - window code.
 **Check:** build, ctest.
 
-### - [x] AH3. The loader runs beside the world worker (startup, ui)
+### - [x] AH3. The loader runs beside the world worker (startup, ui) [REQ-219] [REQ-220] [REQ-225]
 **Depends on:** AH1, AH2. **Save change:** no.
 **Open:** `app/Startup.hpp`, `app/Startup.cpp`, `app/main.cpp`,
 `app/Game.hpp`, `app/GameWindow.cpp`.
@@ -115,7 +115,7 @@ thread.
 **Tests:** none - window code.
 **Check:** build, ctest; the user looks at the boot in the game.
 
-### - [x] AH4. The city's meshes consume the prepared models (boot-assets, view-*)
+### - [x] AH4. The city's meshes consume the prepared models (boot-assets, view-*) [REQ-223]
 **Depends on:** AH3. **Save change:** no.
 **Open:** `app/BootAssets.hpp`, `app/BootAssets.cpp` (the lists),
 `app/CityView.hpp`, `app/CityMassing.cpp`, `app/CityStatic.cpp`,
@@ -134,7 +134,7 @@ thread.
 **Tests:** none - window code; `FigureTests` covers the `ModelSet` change.
 **Check:** build, ctest; the user looks at the city in the game.
 
-### - [x] AH5. The renderer's GL work as labelled steps (rendering)
+### - [x] AH5. The renderer's GL work as labelled steps (rendering) [REQ-224]
 **Depends on:** AH2. **Save change:** no.
 **Open:** `app/GameRenderer.hpp`, `app/GameRenderer.cpp`.
 **Do:**
@@ -149,7 +149,7 @@ thread.
 **Tests:** none - window code.
 **Check:** build, ctest.
 
-### - [x] AH6. The screen stays up through the GL steps (startup, ui)
+### - [x] AH6. The screen stays up through the GL steps (startup, ui) [REQ-224] [REQ-225]
 **Depends on:** AH3, AH4, AH5. **Save change:** no.
 **Open:** `app/Startup.hpp`, `app/Startup.cpp`, `app/Game.hpp`,
 `app/GameWindow.cpp`.

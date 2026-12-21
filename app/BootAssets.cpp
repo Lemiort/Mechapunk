@@ -42,6 +42,7 @@ constexpr std::array<PatternMap, 3> kPatternMaps{
 // a time. A required failure is not logged here: the boot ends on the
 // first one (FirstRequiredFailure) and main logs it, as today's throw
 // does.
+// REQ-221
 void NoteBootFailure(BootAssets& assets, const std::string& path,
                      bool required, const std::exception_ptr& failure) {
     std::string reason{"unknown exception"};
@@ -70,6 +71,7 @@ const BootFailure* BootAssets::FirstRequiredFailure() const {
     return nullptr;
 }
 
+// REQ-219
 void EnqueueBootAssets(AsyncAssetLoader& loader, BootAssets& assets) {
     // A texture task: decode on a worker, throwing when the file cannot be
     // decoded so the failure reaches onDone like any other. DecodeImage
