@@ -88,6 +88,7 @@ void Fact(const char* label, const std::string& value) {
 
 }  // namespace
 
+// REQ-001
 std::optional<InspectorRequest> DrawOrganization(const Selection& selection,
                                                  const WorldFrame& frame,
                                                  const CityView& city) {
@@ -291,6 +292,7 @@ std::optional<InspectorRequest> DrawOrganization(const Selection& selection,
         ImGui::EndTable();
     }
 
+    // REQ-002
     // Banks: the loans they gave, and who saves with them.
     if (organization.kind == sim::OrganizationKind::Bank ||
         organization.kind == sim::OrganizationKind::CentralBank) {

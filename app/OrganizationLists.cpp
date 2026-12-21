@@ -5,6 +5,7 @@
 #include <iterator>
 #include <vector>
 
+// REQ-005
 namespace mechapunk {
 
 std::vector<OwnedRoom> RoomsOwnedBy(const EconomyFrame& economy,

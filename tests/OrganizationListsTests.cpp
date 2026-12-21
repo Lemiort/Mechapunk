@@ -81,6 +81,7 @@ static std::shared_ptr<WorldFrame> MakeWorldFrame(const sim::World& world,
 }
 
 // RoomsOwnedBy: Habitat Trust owns apartments and they are sorted.
+// REQ-005
 TEST(OrganizationLists, RoomsOwnedBySorted) {
     const sim::World world = sim::World::Generate({.seed = 3, .robots = 300});
     auto eco = MakeEconomy(world);
@@ -114,6 +115,7 @@ TEST(OrganizationLists, RoomsOwnedBySorted) {
 }
 
 // RoomsOwnedBy: City Hall owns dorm rooms and police stations.
+// REQ-005
 TEST(OrganizationLists, CityHallOwnsDorms) {
     const sim::World world = sim::World::Generate({.seed = 3, .robots = 300});
     auto eco = MakeEconomy(world);
@@ -144,6 +146,7 @@ TEST(OrganizationLists, CityHallOwnsDorms) {
 }
 
 // RoomsOwnedBy: unknown owner returns empty list.
+// REQ-005
 TEST(OrganizationLists, UnknownOwnerEmpty) {
     const sim::World world = sim::World::Generate({.seed = 3, .robots = 300});
     auto eco = MakeEconomy(world);
@@ -158,6 +161,7 @@ TEST(OrganizationLists, UnknownOwnerEmpty) {
 
 // WorkersOf: every robot with a job is listed exactly once, under the
 // organization that owns its job room, sorted by id.
+// REQ-005
 TEST(OrganizationLists, WorkersAreListedUnderTheirEmployer) {
     const sim::World world = sim::World::Generate({.seed = 3, .robots = 300});
     auto eco = MakeEconomy(world);
@@ -190,6 +194,7 @@ TEST(OrganizationLists, WorkersAreListedUnderTheirEmployer) {
 }
 
 // WorkersOf: an id that owns nothing, or none at all, has no workers.
+// REQ-005
 TEST(OrganizationLists, UnknownEmployerHasNoWorkers) {
     const sim::World world = sim::World::Generate({.seed = 3, .robots = 300});
     auto eco = MakeEconomy(world);
@@ -200,6 +205,7 @@ TEST(OrganizationLists, UnknownEmployerHasNoWorkers) {
 
 // LoansFrom: only the bank's loans, largest debt first, then by borrower.
 // A new city has no loans yet, so the test makes its own.
+// REQ-005
 TEST(OrganizationLists, LoansSortedByDebt) {
     const sim::World world = sim::World::Generate({.seed = 3, .robots = 300});
     auto eco = MakeEconomy(world);
@@ -219,6 +225,7 @@ TEST(OrganizationLists, LoansSortedByDebt) {
 }
 
 // Lists stay empty, not crash, before the first economy frame has owners.
+// REQ-005
 TEST(OrganizationLists, NoOwnersYetGivesEmptyLists) {
     const sim::World world = sim::World::Generate({.seed = 3, .robots = 300});
     auto eco = MakeEconomy(world);
@@ -230,6 +237,7 @@ TEST(OrganizationLists, NoOwnersYetGivesEmptyLists) {
 }
 
 // LoansFrom: unknown bank returns empty list.
+// REQ-005
 TEST(OrganizationLists, UnknownBankEmpty) {
     const sim::World world = sim::World::Generate({.seed = 3, .robots = 300});
     auto eco = MakeEconomy(world);

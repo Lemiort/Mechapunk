@@ -92,6 +92,7 @@ void Game::ChangeFloor(int delta) {
         city_.FloorCenter(selection_.building, selection_.floor));
 }
 
+// REQ-006
 void Game::ApplySelection(const Selection& next) {
     if (next.organization.IsValid() && !next.robot.IsValid() &&
         !next.room.IsValid() && !next.building.IsValid()) {

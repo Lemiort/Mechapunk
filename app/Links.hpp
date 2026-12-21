@@ -10,6 +10,7 @@
 
 namespace mechapunk {
 
+// REQ-003
 // Clickable names for the inspector and the statistics window.
 //
 // Every *Link function DRAWS the name itself, every frame, as a light blue

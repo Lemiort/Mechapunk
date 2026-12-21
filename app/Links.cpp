@@ -176,6 +176,7 @@ std::optional<InspectorRequest> OrganizationLink(const WorldFrame& frame,
 
 namespace {
 
+// REQ-004
 // AccountLink with or without the city: with it, a robot's link also opens
 // the building it is in.
 std::optional<InspectorRequest> AnyAccountLink(const WorldFrame& frame, const CityView* city,
