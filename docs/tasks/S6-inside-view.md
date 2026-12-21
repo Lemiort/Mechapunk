@@ -20,7 +20,7 @@ another unit, so the furniture and the robots of S6c-S6d would stand in the
 wrong home. The recon of the three reads (the S4/S5b/S5c decisions above):
 
 - A generated habitat's plan reads `HabitatPlanParams(building,
-  kHabitatDemand{40,30,20,10})` at the building's final height
+kHabitatDemand{40,30,20,10})` at the building's final height
   (CityBuildings.cpp `MakeHabitat`); a raised site's reads
   `HabitatPlanParams` at the target height with `World::HomeDemand()` read
   fresh each night (Construction.cpp `raiseFloor`). The demand drives the
@@ -83,6 +83,7 @@ interior, a dormitory the lab's dorm). The step below says the reads.
 ## Steps
 
 ### - [x] S6a. What the plan was cut with is saved (construction)
+
 **Depends on:** S5c. **Save change:** yes - 72 to 73.
 **Open:** `sim/src/Construction.cpp` (rg -n "raiseFloor|HomeDemand" for the
 habitat branch), `sim/include/mechapunk/sim/City.hpp` (`Building`),
@@ -91,6 +92,7 @@ habitat branch), `sim/include/mechapunk/sim/City.hpp` (`Building`),
 "raise|HabitatPlanParams"), `tests/SaveTests.cpp`,
 `tests/SaveFixtureTests.cpp`, `tests/fixtures/saves/README.md`.
 **Do:**
+
 1. `Building` gains the demands its construction-raised floors' plans read:
    a sorted list of floor to demand (`std::array<std::uint16_t, 4>`), empty
    for a generated building. `raiseFloor`'s habitat branch appends the
@@ -108,16 +110,17 @@ habitat branch), `sim/include/mechapunk/sim/City.hpp` (`Building`),
    unchanged, so the minute still stands; verify at least one robot walks
    at it), the README's version note, and every test that names the version
    or the fixture path.
-**Tests:** a raise test: a site's raised floors record their nights'
-demands, equal to the `HomeDemand()` the raise read (recount it in the
-test); a save round-trip keeps the list; the fixture tests load v73. No
-assertion deleted or weakened.
-**Check:** build, ctest; the quick run
-`--seed 1 --robots 2000 --days 6 --quiet` reproduces the S5c Day 6 record
-exactly (9794 walks, 10 late, 161064 earned, 107472 spent, 18471 rent,
-money 984721) - the simulation does not change, so neither do its numbers.
+   **Tests:** a raise test: a site's raised floors record their nights'
+   demands, equal to the `HomeDemand()` the raise read (recount it in the
+   test); a save round-trip keeps the list; the fixture tests load v73. No
+   assertion deleted or weakened.
+   **Check:** build, ctest; the quick run
+   `--seed 1 --robots 2000 --days 6 --quiet` reproduces the S5c Day 6 record
+   exactly (9794 walks, 10 late, 161064 earned, 107472 spent, 18471 rent,
+   money 984721) - the simulation does not change, so neither do its numbers.
 
 ### - [x] S6b. The cutaway draws the plan (view-interiors)
+
 **Depends on:** S6a. **Save change:** no.
 **Open:** `app/CityInteriors.cpp` (`SubmitInterior`, `PlanOf`, the
 `roomTiles_` loop), `app/LabInterior.hpp`, `app/KitLook.hpp` (`LookOf`,
@@ -130,10 +133,11 @@ already used by CityMassing.cpp), `app/BuildingKit.cpp`
 `sim/src/Construction.cpp` (rg -n "raiseFloor" for the read the view
 mirrors).
 **Do:**
+
 1. When a building is opened, re-plan its interior the way the sim cut it,
    once per opened building and cached while it stays open:
    - the height: the building at its target height - a copy at `floors +
-     daysLeft` while its project stands (`WorldFrame::projects`,
+daysLeft` while its project stands (`WorldFrame::projects`,
      `IsUnderConstruction`), at `floors` once it does not - since the
      params read the floors. The height is invariant through the build
      (`floors + daysLeft` never moves: a night adds one floor and drops
@@ -159,18 +163,18 @@ mirrors).
      flag, not `BuildInterior`'s. Shift the pieces by the lot's
      half-extents the way `GenerateBuilding` centres them
      (BuildingKit.cpp:27-30).
-   No store override: the sim gives its stores their kinds in order
-   (`kStoreOrder`, CityBuildings.cpp:200-213), so a room's kind need not
-   match its unit's plan kind - the plan is drawn as it cut it and each
-   unit is furnished by its plan kind. A raised site keeps its ground
-   floor for its office alone (Construction.cpp:191-192), so its ground
-   floor has no store rooms; a generated habitat's shopfront units are
-   its stores' rooms, the units no store took standing `VacantStore`
-   (CityBuildings.cpp:216-223).
+     No store override: the sim gives its stores their kinds in order
+     (`kStoreOrder`, CityBuildings.cpp:200-213), so a room's kind need not
+     match its unit's plan kind - the plan is drawn as it cut it and each
+     unit is furnished by its plan kind. A raised site keeps its ground
+     floor for its office alone (Construction.cpp:191-192), so its ground
+     floor has no store rooms; a generated habitat's shopfront units are
+     its stores' rooms, the units no store took standing `VacantStore`
+     (CityBuildings.cpp:216-223).
 2. Draw the pieces as the lab cuts them: floors under the open one whole,
    the open one cut at 1.3 m above its slab with its furniture whole,
    nothing above (BuildingLab.cpp's `Regenerate`: `cut = open *
-   floorHeight + slabThickness + kCutHeight`); through `LookOf` and the
+floorHeight + slabThickness + kCutHeight`); through `LookOf` and the
    city's materials; one set of batches per opened building and floor,
    dropped when it closes. The pieces replace the old plan's wall boxes
    and props in the drawing; the massing walls, the slab, the lamps, the
@@ -180,15 +184,16 @@ mirrors).
    unit (`Room::unit` - `RoomsOfPlan` for the homes, CityBuildings.cpp's
    store loop for the stores), and the re-planned floor's units give the
    rectangles.
-**Tests:** a layout test: the open floor's pieces stay at or under the
-cut, its furniture whole; every room of the floor has a tile inside its
-unit; and the alignment: every saved home room's `unit` indexes its
-floor's re-planned units with `ClassOf(unit.kind)` the room's class, and
-every saved store room's `unit` indexes the re-planned ground floor's
-units with `IsShop(unit.kind)` - the alignment S6c's robots stand on.
-**Check:** build, ctest; the user looks in the game.
+   **Tests:** a layout test: the open floor's pieces stay at or under the
+   cut, its furniture whole; every room of the floor has a tile inside its
+   unit; and the alignment: every saved home room's `unit` indexes its
+   floor's re-planned units with `ClassOf(unit.kind)` the room's class, and
+   every saved store room's `unit` indexes the re-planned ground floor's
+   units with `IsShop(unit.kind)` - the alignment S6c's robots stand on.
+   **Check:** build, ctest; the user looks in the game.
 
 ### - [x] S6c. Robots at the furniture (view-robots)
+
 **Depends on:** S6b. **Save change:** no.
 **Open:** `app/CityRobots.cpp` (`AssignSpots`), `app/Interior.hpp`
 (`Spot`, `RoomPlan`), `app/LabInterior.hpp`, `app/BuildingKit.hpp`
@@ -200,6 +205,7 @@ app/LabInteriorRooms.cpp` for the per-unit furnish.
 as the unit is furnished (`FurnishInterior` furnishes unit by unit;
 `KitPiece::index` is a mesh-variant hash, not the unit index - do not use
 it to map pieces to rooms):
+
 - `Bed`, `BedSingle`, `HospitalBed` lying on the bed; `Sofa`, `Chair`,
   `Stool`, `SeatRow`, `CafeTable` (a chair's place beside it), `Bench`
   sitting; `Desk`, `Workbench`, `Machine` working - `Pose::Standing` at
@@ -220,13 +226,14 @@ it to map pieces to rooms):
   order.
 - A room with fewer spots than robots stands the rest in its free floor,
   0.6 m apart.
-`AssignSpots` keeps its shape (kept spots, the favourite hash, the staff
-range); so does the drawing loop.
-**Tests:** every spot of a furnished home lies inside its unit and
-outside every wall; residents asleep stand on beds.
-**Check:** build, ctest; the user looks.
+  `AssignSpots` keeps its shape (kept spots, the favourite hash, the staff
+  range); so does the drawing loop.
+  **Tests:** every spot of a furnished home lies inside its unit and
+  outside every wall; residents asleep stand on beds.
+  **Check:** build, ctest; the user looks.
 
 ### - [x] S6d. Ways through the plan (view-routes, floor-plans)
+
 **Depends on:** S6c. **Save change:** no.
 **Open:** `app/Interior.cpp` (`WayToCore`, `Flights`, `ElevatorDoor`,
 `WayOut` at :51-130 — the contract to reproduce over the plan, with the
@@ -239,6 +246,7 @@ plan's real openings are cut), `sim/include/mechapunk/sim/architect/LabPlan.hpp`
 **Do:** a new `app/PlanWays.cpp` (with a small header; the floor-plans
 module is near its budget — give it to the module that fits and update
 `docs/MODULES.md`) with the three functions over the plan:
+
 - A way runs from the spot, through the unit's door and the floor's
   openings to the core, down the stair floor by floor to the lobby, and
   out to the pavement. The plan cuts its openings for real
@@ -278,16 +286,17 @@ module is near its budget — give it to the module that fits and update
   `LandingOf` (:243-254) reads the LAST point labelled with a floor as
   that floor's landing at the core, the ground floor's as the pavement,
   and consecutive floors differ by one (the tests assert it).
-**Tests:** re-source the old ways' tests onto the new functions, keeping
-their assertions (LayoutTests.cpp `WaysOutPassThroughDoors` :63-113 and
-`VenuesInWorkplacesHaveStreetDoors` :117+, `LayoutStyleTests.cpp` :200,
-`RouteWalksTests.cpp` :179-206 — walls now from the plan's pieces or
-`LabUnit::walls`); add the step's own: for every style and 4 seeds, every
-home's way reaches the pavement, each step under 2 m long and none
-crossing a wall.
-**Check:** build, ctest; the user follows a robot home.
+  **Tests:** re-source the old ways' tests onto the new functions, keeping
+  their assertions (LayoutTests.cpp `WaysOutPassThroughDoors` :63-113 and
+  `VenuesInWorkplacesHaveStreetDoors` :117+, `LayoutStyleTests.cpp` :200,
+  `RouteWalksTests.cpp` :179-206 — walls now from the plan's pieces or
+  `LabUnit::walls`); add the step's own: for every style and 4 seeds, every
+  home's way reaches the pavement, each step under 2 m long and none
+  crossing a wall.
+  **Check:** build, ctest; the user follows a robot home.
 
 ### - [x] S6e. The cutaway on the kit's massing, the lamps and the lift cars (view-interiors, view-robots, view-lights)
+
 **Depends on:** S6d. **Save change:** no.
 **Open:** `app/CityInteriors.cpp` (`SubmitInterior` — the cutaway's
 massing walls and slab, its lamps, its elevator-car loop),
@@ -307,6 +316,7 @@ DF-3 fix (2d) reads `RectsOf(PlateOf, CoreOf)` in `FurnitureSpots.cpp`.
 Re-sourcing all of that is **S6f** (the next step); this step lands the
 parts that stand on their own. Nothing is deleted here.
 **Do:**
+
 1. Massing: the cutaway's walls and slab — drawn today from
    `MassingOf`/`PlateOf`/`RectsOf`/`CoreOf` (line refs as of `1528eee`;
    verify by symbol) — come from the building's kit pieces instead: the
@@ -332,18 +342,19 @@ parts that stand on their own. Nothing is deleted here.
    moves. **Watch view-interiors' headroom (24,538/25,000 at
    `1528eee`):** if the edit grows a module over its cap, split files by
    topic per `docs/MODULES.md` before growing past it.
-**Do NOT:** delete a file or a test; drop an include a surviving caller
-needs (`CityView.hpp`'s `Massing.hpp` — `SignHeightMeters`;
-`Interior.hpp`'s `Plates.hpp` — `PlanFloor`; `CityInteriors.cpp`'s
-`Plates.hpp` only if item 1 removes its last direct use); change any
-`sim/` file (zero); touch `tests/`.
-**Tests:** build, ctest — 415/415, no test changes; `python
+   **Do NOT:** delete a file or a test; drop an include a surviving caller
+   needs (`CityView.hpp`'s `Massing.hpp` — `SignHeightMeters`;
+   `Interior.hpp`'s `Plates.hpp` — `PlanFloor`; `CityInteriors.cpp`'s
+   `Plates.hpp` only if item 1 removes its last direct use); change any
+   `sim/` file (zero); touch `tests/`.
+   **Tests:** build, ctest — 415/415, no test changes; `python
 scripts/context_budget.py` exits 0; the quick run reproduces the record
-exactly (view-side only — the sim binary does not link app; run as
-proof).
-**Check:** build, ctest; the user looks at the open building's cutaway.
+   exactly (view-side only — the sim binary does not link app; run as
+   proof).
+   **Check:** build, ctest; the user looks at the open building's cutaway.
 
 ### - [x] S6f. The old floor plans go (floor-plans, view-massing)
+
 **Depends on:** S6e. **Save change:** no — if the re-sourcing forces one,
 STOP; that is a different step.
 **Open:** K1's mapping below (line refs as of `1528eee`, verify by
@@ -357,6 +368,7 @@ its `Interior*` family, `app/Plates.*`, `app/Massing.*`,
 accepts it.** The old pipeline is alive and load-bearing. K1's gate
 mapping (session K1's record in `s6e-progress.md`; manager-verified
 2026-12-10):
+
 - Production consumers: G1 `PlanOf` -> `PlanFloor`
   (`CityInteriors.cpp:68`); G2 the car count from `plan.elevatorCars`
   (:323); G3 the room tiles, the sofa-to-bed `homeWalk` and
@@ -383,20 +395,20 @@ mapping (session K1's record in `s6e-progress.md`; manager-verified
   equivalent (LayoutTests + PlanWaysTests); (d) the Gallery deck outline
   (`Massing`'s `OutlineOf`) — the subject goes; (e) PointTower stair
   placement — the subject goes.
-The design decisions to record (in this step's progress file) before any
-deletion: where rooms/spots/tiles/`elevatorCars` come from for EVERY
-building (a plan-based `FloorPlan` source, a slimmed builder, or the
-view reading the units directly); the ways for unit-less rooms and
-non-open buildings (re-plan every building, or keep a plate-ways
-source); where `SignHeightMeters` is rebuilt from kit data; whether
-`Plates.*` stays for G8/(b) — if it stays, the deletion list shrinks;
-and where coverage classes (a)/(b)/(d)/(e) land (kit-based equivalents
-or an explicit retirement with evidence). The manager may cut this step
-into parts, as S6d was cut — each part one commit.
-**Design (2026-12-11, accepted by the main developer; done in two commits,
-see Outcome):**
+  The design decisions to record (in this step's progress file) before any
+  deletion: where rooms/spots/tiles/`elevatorCars` come from for EVERY
+  building (a plan-based `FloorPlan` source, a slimmed builder, or the
+  view reading the units directly); the ways for unit-less rooms and
+  non-open buildings (re-plan every building, or keep a plate-ways
+  source); where `SignHeightMeters` is rebuilt from kit data; whether
+  `Plates.*` stays for G8/(b) — if it stays, the deletion list shrinks;
+  and where coverage classes (a)/(b)/(d)/(e) land (kit-based equivalents
+  or an explicit retirement with evidence). The manager may cut this step
+  into parts, as S6d was cut — each part one commit.
+  **Design (2026-12-11, accepted by the main developer; done in two commits,
+  see Outcome):**
 - D1 rooms, spots, tiles: the view reads the units directly. `RoomsOfFloor`
-  (app/FloorRooms.*, the old FurnitureSpots.* renamed) builds a floor's
+  (app/FloorRooms._, the old FurnitureSpots._ renamed) builds a floor's
   `RoomPlan`s from the re-plan alone: per sim room its unit's rect for the
   tile, its spots off the unit's furniture (the S6c patch, now the only
   source), the free floor for the rest. `FloorPlan` and `PlanFloor` go;
@@ -467,6 +479,7 @@ reproduces the record exactly (the sim binary does not link app — proof
 **Check:** build, ctest; the user looks at the cutaway.
 
 **Outcome (2026-12-11, commits 3f30e2e and part 2):**
+
 - Coverage as recorded: G1-G3 `RoomsOn`/`ReplanOf`/`OpenInteriorOf`
   (CityInteriors.cpp), the cars from `sim::CarsOf`, the tiles from
   `RoomPlan::minimum/maximum`; G4/G5 `WaysOf` calls `WayOutOf`
@@ -495,6 +508,6 @@ reproduces the record exactly (the sim binary does not link app — proof
   next free one in room order; after kind changes this can put a robot in
   the next unit. Look at the workplaces' ground floors.
 - Tests: 415 - 2 (LayoutStyleTests) - 6 (MassingTests) - 3 (PlatesTests)
-  + 3 (FloorRooms) = 407, all green; context_budget.py exits 0; the quick
-  run reproduces the record (money 984721); no save change. The user has
-  not yet looked at the cutaway.
+  - 3 (FloorRooms) = 407, all green; context_budget.py exits 0; the quick
+    run reproduces the record (money 984721); no save change. The user has
+    not yet looked at the cutaway.
