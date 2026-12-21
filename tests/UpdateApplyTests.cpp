@@ -85,6 +85,7 @@ TEST_F(UpdateApplyTest, ThePayloadIsTheStagingFolderHoldingOneFolder) {
     EXPECT_EQ(ResolvePayloadDir(many), many);
 }
 
+// REQ-237
 TEST_F(UpdateApplyTest, TheMirrorCopiesOverAndDeletesWhatThePayloadLacks) {
     const fs::path staging = root_ / "staging";
     const fs::path payload = staging / "Mechapunk-0.2.0";
@@ -128,6 +129,7 @@ TEST_F(UpdateApplyTest, TheMirrorLeavesItsOwnExeAlone) {
     EXPECT_EQ(ReadFile(install / "mechapunk.exe"), "new exe");
 }
 
+// REQ-238
 TEST_F(UpdateApplyTest, TheUpdaterReplacesItsOwnExeAfterTheMirror) {
     // Decision 16: the payload's updater lands over the running exe's
     // path - renamed aside, copied over, the old removed - and nothing
@@ -164,6 +166,7 @@ TEST_F(UpdateApplyTest, TheUpdaterCopiesWhenNoUpdaterIsInstalled) {
     EXPECT_EQ(ReadFile(install / kOwnExe), "payload copy");
 }
 
+// REQ-238
 TEST_F(UpdateApplyTest, AFailedReplacementLeavesTheOldExeInPlace) {
     // A rename that cannot land - a folder sits on the aside's name -
     // leaves the installed exe untouched: the answer is false and the
@@ -192,6 +195,7 @@ TEST_F(UpdateApplyTest, AMirrorOntoNothingBuildsTheInstallFolder) {
 // them belongs to the caller's shape, and giving up leaves the answer false
 // - the marker stands. The tests pass a zero delay so none sleeps.
 
+// REQ-237
 TEST_F(UpdateApplyTest, TheRetryStopsAtTheFirstAttemptThatHolds) {
     std::size_t calls = 0;
     EXPECT_TRUE(ApplyWithRetry([&] { ++calls; return true; },

@@ -173,6 +173,7 @@ void MainMenu::DrawFrame() {
         if (save_.state == SaveState::Stale) {
             // Decision 17: the version stands outside the window - the
             // warning comes before the city is left, not after.
+            // REQ-240
             ImGui::OpenPopup("Old save?");
         } else {
             choice_ = {.proceed = true, .startNew = false};
@@ -299,6 +300,7 @@ void MainMenu::DrawFrame() {
     }
 
     // The version in the corner, as the City window's line reads it.
+    // REQ-233
     const std::string version =
         std::format("Mechapunk {}", MECHAPUNK_RELEASE_VERSION);
     const ImVec2 textSize = ImGui::CalcTextSize(version.c_str());

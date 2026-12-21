@@ -98,6 +98,7 @@ CURLcode DownloadFile(const std::string& url,
 
 }  // namespace
 
+// REQ-235
 UpdateCheckResult CheckLatestRelease() {
     UpdateCheckResult result;
 
@@ -154,6 +155,7 @@ UpdateCheckResult CheckLatestRelease() {
     return result;
 }
 
+// REQ-236
 UpdateFlowState DownloadAndStageUpdate(const std::string& zipUrl,
                                        const std::string& sha256Url) {
     // This install's update folder (decision 20): the check made it stand

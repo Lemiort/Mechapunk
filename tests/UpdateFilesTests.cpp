@@ -131,6 +131,7 @@ TEST(ParseHashWord, TheFormatsTheHashFileArrivesIn) {
     EXPECT_EQ(ParseHashWord(""), "");
 }
 
+// REQ-236
 TEST_F(UpdateFilesTest, TheZipAgainstItsHashFile) {
     const fs::path zip = root_ / "Mechapunk-0.2.0.zip";
     {
@@ -209,6 +210,7 @@ TEST_F(UpdateFilesTest, AZipThatIsNotThereFailsTheStage) {
 }
 
 // Decision 20: every install checks and stages by itself.
+// REQ-239
 TEST_F(UpdateFilesTest, TheInstallKeyStandsPerInstallFolder) {
     const fs::path first = root_ / "install-a";
     const fs::path second = root_ / "install-b";

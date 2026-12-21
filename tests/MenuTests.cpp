@@ -8,6 +8,7 @@
 
 using namespace mechapunk;
 
+// REQ-234
 TEST(MenuLayout, ASaveMakesContinueLiveAndNewGameAsk) {
     const MenuLayout withSave = MenuLayoutFor(SaveState::Readable);
     EXPECT_TRUE(withSave.canContinue);
@@ -24,6 +25,7 @@ TEST(MenuLayout, ASaveMakesContinueLiveAndNewGameAsk) {
     EXPECT_FALSE(withoutSave.confirmNewGame);
 }
 
+// REQ-240
 TEST(SaveStateFor, TheVersionsVerdict) {
     // No version read - no save, or one whose head cannot be read -
     // leaves the boot to refuse the file.
@@ -36,6 +38,7 @@ TEST(SaveStateFor, TheVersionsVerdict) {
     EXPECT_TRUE(SaveStateFor(85, 83, 84) == SaveState::Stale);
 }
 
+// REQ-234
 TEST(NewGameOutcome, TheAnswersDecide) {
     EXPECT_TRUE(NewGameOutcomeFor(true) == NewGameOutcome::Start);
     EXPECT_TRUE(NewGameOutcomeFor(false) == NewGameOutcome::Cancel);

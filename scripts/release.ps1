@@ -1,3 +1,4 @@
+# REQ-241
 # Publishes a release (task AJ7, decision 12): the ritual is pick the
 # version, run this script with the version and the notes, and let GitHub
 # carry the bundle.

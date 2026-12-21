@@ -11,6 +11,7 @@
 
 using namespace mechapunk;
 
+// REQ-235
 TEST(CompareVersions, NewerOlderEqual) {
     EXPECT_GT(CompareVersions("0.2.0", "0.1.0"), 0);
     EXPECT_LT(CompareVersions("0.1.0", "0.2.0"), 0);
@@ -60,6 +61,7 @@ constexpr const char* kReleaseJson = R"({
 
 }  // namespace
 
+// REQ-235
 TEST(ParseLatestRelease, TheTagAndTheAssets) {
     const std::optional<LatestRelease> release = ParseLatestRelease(kReleaseJson);
     ASSERT_TRUE(release.has_value());

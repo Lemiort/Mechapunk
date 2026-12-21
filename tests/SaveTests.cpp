@@ -226,6 +226,7 @@ TEST(Save, RejectsForeignNewerAndBrokenSaves) {
     EXPECT_FALSE(unknown);
 }
 
+// REQ-240
 TEST(Save, ParseSaveVersionReadsTheHeadsVersion) {
     // The writer's head: the format line, then the version, prettified -
     // the menu's pre-check (decision 17) reads this much without parsing

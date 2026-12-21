@@ -89,6 +89,7 @@ struct MenuChoice {
 // start, and its answer is read under the mutex each frame; the Update
 // button's click (task AJ5) starts the download on a worker of its own,
 // and its state stands beside the check's answer.
+// REQ-234
 class MainMenu {
 public:
     explicit MainMenu(GLFWwindow& window, const Options& options);

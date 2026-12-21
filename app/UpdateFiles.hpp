@@ -169,6 +169,7 @@ struct Sha256 {
 // the path the OS hands the exe is stable - and the hash keeps the key a
 // fixed-length name that is safe as a folder anywhere. A renamed folder
 // keys anew: the check re-stages and the install updates on from there.
+// REQ-239
 [[nodiscard]] inline std::string UpdateFolderKey(
         const std::filesystem::path& installDir) {
     std::error_code ec;

@@ -220,7 +220,7 @@ never forced.
 
 ## Steps
 
-### - [x] AJ1. The save and the UI settings move to %LOCALAPPDATA% (startup, ui)
+### - [x] AJ1. The save and the UI settings move to %LOCALAPPDATA% (startup, ui) [REQ-232]
 **Depends on:** nothing. **Save change:** no (the format is untouched; the file moves).
 **Open:** `app/Startup.hpp` (`Options::savePath`), `app/Startup.cpp`
 (`rg -n "savePath" app/Startup.cpp` - the default, `--save` and
@@ -257,7 +257,7 @@ working-directory save to `%LOCALAPPDATA%\Mechapunk` and says so; later
 saves, F5 and both ini files land there; `--save scratch.json` still
 writes where it is told; `tools/drive-game.ps1` still drives.
 
-### - [x] AJ2. The game knows its release version (build, ui)
+### - [x] AJ2. The game knows its release version (build, ui) [REQ-233]
 **Depends on:** nothing. **Save change:** no.
 **Open:** root `CMakeLists.txt` (`rg -n "MECHAPUNK_VERSION" CMakeLists.txt`
 - the cache variable, the bundle name), `app/GamePanels.cpp` (the City
@@ -270,7 +270,7 @@ window's rows: `rg -n "robots|speed" app/GamePanels.cpp | head`).
 **Tests:** none - a define and a line.
 **Check:** build, ctest; the game shows its version.
 
-### - [x] AJ3. The main menu before any world exists (menu (new), assets)
+### - [x] AJ3. The main menu before any world exists (menu (new), assets) [REQ-234]
 **Depends on:** AJ1 (Continue must know where the save lives), AJ2 (the
 corner line shows the version). **Save change:** no.
 **Open:** `app/main.cpp` (where the boot runs today), `app/Startup.hpp`
@@ -305,7 +305,7 @@ exists / not", "the confirm was answered yes / no") in `layout_tests`.
 the city, New Game confirms and then starts empty, Quit closes; the
 version sits in the corner.
 
-### - [x] AJ4. The update check, asked from the menu (updater (new), tests)
+### - [x] AJ4. The update check, asked from the menu (updater (new), tests) [REQ-235]
 **Depends on:** AJ2, AJ3. **Save change:** no.
 **Open:** `app/MainMenu.cpp` (the menu appears; the check starts there),
 `sim/src/Save.cpp` (the glaze read pattern: `rg -n "glaze|json" sim/src/Save.cpp | head`),
@@ -342,7 +342,7 @@ gives it the button that takes the update; no release exists yet, so the
 line waits for the first one. The in-game check rides on AJ7's first
 release.)
 
-### - [x] AJ5. Download, verify and stage (updater, menu)
+### - [x] AJ5. Download, verify and stage (updater, menu) [REQ-236]
 **Depends on:** AJ4. **Save change:** no.
 **Open:** `app/Updater.cpp` (the flow of decision 10), `app/MainMenu.cpp`
 (the Update button and its status line), root `CMakeLists.txt` (the
@@ -375,7 +375,7 @@ first 64-character hex word.)
 **Check:** build, ctest; the end-to-end run waits for the first release
 (AJ7) - until then a staged folder is mirrored by hand (AJ6).
 
-### - [x] AJ6. The launcher applies the staged update (build, ui)
+### - [x] AJ6. The launcher applies the staged update (build, ui) [REQ-237] [REQ-238]
 **Depends on:** AJ5. **Save change:** no.
 **Open:** root `CMakeLists.txt` (the bundle's bat generation:
 `rg -n "Mechapunk.bat" CMakeLists.txt`), `docs/PLAYER_README.md`.
@@ -400,7 +400,7 @@ dry-run of the bat's own `if exist`/`call` block: the mirror landed, the
 marker cleared, the bat's hash unchanged, and a second run behaved. The
 double-click with the game starting is the player's.)
 
-### - [x] AJ7. The publish script (scripts, docs)
+### - [x] AJ7. The publish script (scripts, docs) [REQ-241]
 **Depends on:** AJ2 (the version lands in the binary). **Save change:** no.
 **Open:** root `CMakeLists.txt` (the bundle target), `scripts/` (the
 script's home; `tools/drive-game.ps1` is the house PowerShell style),

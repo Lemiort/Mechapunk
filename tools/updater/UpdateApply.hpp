@@ -165,6 +165,7 @@ namespace detail {
 // the old back - the install folder never loses its updater - and answers
 // false: the marker stands and the next clean exit tries again. `ownName`
 // is the running exe's name, which Process.hpp reads from the process.
+// REQ-238
 [[nodiscard]] inline bool ReplaceOwnUpdater(
         const std::filesystem::path& payload,
         const std::filesystem::path& installDir,

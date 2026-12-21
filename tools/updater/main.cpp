@@ -23,6 +23,7 @@
 #include "Process.hpp"
 #include "UpdateApply.hpp"
 
+// REQ-237
 int main(int argc, char** argv) {
     // argv: --staging <dir> --install <dir> --marker <file> --pid <id>.
     std::filesystem::path staging;

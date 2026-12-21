@@ -16,6 +16,7 @@ namespace mechapunk {
 // %LOCALAPPDATA%\Mechapunk on Windows, $HOME/Mechapunk elsewhere, the
 // working directory only if even that is missing. Created on first use; a
 // failed creation is left to the write that follows to report.
+// REQ-232
 [[nodiscard]] inline std::filesystem::path UserDataDirectory() {
 #ifdef _WIN32
     const char* base = std::getenv("LOCALAPPDATA");
