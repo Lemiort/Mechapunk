@@ -116,6 +116,7 @@ void World::ReviewConstruction() {
                 redeveloped.emplace_back(kind, project.owner, node, oldFrontage);
             }
         } else {
+            // REQ-162
             RaiseFloor(*building, project);
             --project.daysLeft;
             cityChanged = true;

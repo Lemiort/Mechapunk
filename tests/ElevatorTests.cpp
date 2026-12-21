@@ -118,6 +118,7 @@ TEST(Elevators, RebuildGivesTheSameNextBooking) {
 // Construction raises a building while its passes hold bookings: a pass
 // booked at the old height takes riders to the new top floors, and gives
 // every place back.
+// REQ-162
 TEST(Elevators, APassBookedBeforeARaiseServesTheNewFloors) {
     sim::ElevatorBookings bookings;
     const auto rules = Rules();

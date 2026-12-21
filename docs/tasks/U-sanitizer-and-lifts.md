@@ -56,7 +56,7 @@ then the machine crashed (BSOD, not the game). Still open: the full
 4000-day run (expect well over an hour; send the output to a file, --quiet
 prints only the daily reports) and the one-command script.
 
-### - [x] U2. A ride booked before a raise gives its place back (elevators)
+### - [x] U2. A ride booked before a raise gives its place back (elevators) [REQ-160] [REQ-161] [REQ-162]
 
 `ElevatorBookings::Release` finds a step's pass from the building's floors
 *now* (cycle, car offset, arrival). After a raise those differ from the ones

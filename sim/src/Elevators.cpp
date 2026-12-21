@@ -186,6 +186,7 @@ std::optional<ElevatorRide> ElevatorBookings::Book(
     return ElevatorRide{best->car, best->place, best->boardsAt, best->arrivesAt};
 }
 
+// REQ-161
 void ElevatorBookings::Mark(const PassKey& key, std::uint32_t from,
                             std::uint32_t to, std::uint32_t floors,
                             std::uint32_t place, double arrives) {
@@ -194,6 +195,7 @@ void ElevatorBookings::Mark(const PassKey& key, std::uint32_t from,
     auto& masks = pass.masks;
     // Construction may have raised the building since the pass's first
     // booking: its masks grow to the floors it has now.
+    // REQ-162
     if (masks.size() < floors - 1) {
         masks.resize(floors - 1, 0);
     }
@@ -229,6 +231,7 @@ void ElevatorBookings::Release(const RouteStep& step, std::uint32_t floors,
     }
 }
 
+// REQ-160
 void ElevatorBookings::Forget(double minute) {
     std::erase_if(passes_, [minute](const auto& entry) { return entry.second.lastArrival < minute; });
 }
