@@ -111,6 +111,7 @@ namespace {
 
 }  // namespace
 
+// REQ-028
 TEST(SiteSupplies, TheOwnerPaysTheSuppliesTheSiteCosts) {
     sim::World started = sim::World::Generate({.seed = 5, .robots = 1000});
     ASSERT_TRUE(RunUntilSiteOf(started, 40, sim::BuildingKind::Habitat) != nullptr);
@@ -170,6 +171,7 @@ TEST(SiteSupplies, TheOwnerPaysTheSuppliesTheSiteCosts) {
 // raised: the cost is the credits its owner was charged night by night - the
 // housing trust's half of the 200 a site asks for (PaySupplies, Money.cpp) -
 // and the reason is the shortage the review read off the saved history.
+// REQ-032
 TEST(SiteSupplies, SiteCountsItsCostAndNamesItsReason) {
     sim::World started = sim::World::Generate({.seed = 5, .robots = 1000});
     const sim::Project* site = RunUntilSiteOf(started, 40, sim::BuildingKind::Habitat);

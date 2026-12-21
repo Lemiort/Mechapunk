@@ -140,6 +140,7 @@ constexpr std::int64_t kUnemploymentPercent = 5;
 
 }  // namespace
 
+// REQ-027
 TEST(Construction, JobsShortRaisesAWorkplace) {
     // A city whose workspaces are gone: 76 per cent of its robots are out of
     // work, far over the 5 per cent the rule asks for, so it raises a workplace
@@ -225,6 +226,7 @@ TEST(Construction, JobsShortRaisesAWorkplace) {
     EXPECT_EQ(workspaces, planned) << "the floor above holds its plan's zones";
 }
 
+// REQ-027
 TEST(Construction, JobsNotShortLeavesNoWorkplace) {
     // A young city has work for nearly all its robots: at most 3 per cent are
     // out of work, under the 5 per cent the rule asks for, so over 30 nights

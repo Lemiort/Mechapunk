@@ -148,6 +148,7 @@ TEST(Economy, TheCentralBankSteersByThePriceIndex) {
     EXPECT_LT(rateAfterADay(0), 20) << "flat prices";
 }
 
+// REQ-035
 TEST(Economy, MoneyAddsUpEveryDay) {
     sim::World world = sim::World::Generate({.seed = 5, .robots = 300});
     std::int64_t logged = 0;

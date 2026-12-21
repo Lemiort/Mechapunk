@@ -87,6 +87,7 @@ struct LandRect {
                                            const Frontage& frontage,
                                            std::uint32_t width);
 
+// REQ-026
 // The land a city has: its streets (decision 3) and the lots taken on it.
 // Derived from a City and never saved. Taken rectangles are indexed in
 // buckets of 64 m squares (`std::unordered_map` keyed by bucket x and z),

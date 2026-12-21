@@ -97,6 +97,7 @@ namespace {
 // ran out of: the review runs after the books roll over, beside the supplies
 // that night's sites pay into the same books. The day's statistics carry the
 // count once that day is over, and the same for the night the site ends.
+// REQ-032
 TEST(ConstructionCounters, SitesCountIntoTheDayTheReviewRanInto) {
     sim::World world = sim::World::Generate({.seed = 5, .robots = 1000});
     const sim::Project* site = RunUntilSiteOf(world, 40, sim::BuildingKind::Habitat);
@@ -136,6 +137,7 @@ TEST(ConstructionCounters, SitesCountIntoTheDayTheReviewRanInto) {
 // leaves the office one opening among thousands and hires nobody there
 // (step D3c's note) - by giving resting robots the office as their job,
 // which is what a builder off its shift looks like.
+// REQ-032
 TEST(ConstructionCounters, BuildersAtTheOfficeAreEmployedThatNight) {
     sim::World world = sim::World::Generate({.seed = 5, .robots = 1000});
     const sim::Project* site = RunUntilSiteOf(world, 40, sim::BuildingKind::Habitat);

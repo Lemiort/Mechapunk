@@ -128,6 +128,7 @@ constexpr std::int64_t kMarketVacancyPercent = 25;
 
 }  // namespace
 
+// REQ-027
 TEST(Construction, HomesShortRaisesAHabitat) {
     // A young city's dorm lodgers all want a market home: with them counted,
     // fewer than a quarter of the market's homes stand free for them seven

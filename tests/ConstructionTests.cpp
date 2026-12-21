@@ -208,6 +208,7 @@ namespace {
 
 }  // namespace
 
+// REQ-028
 TEST(Construction, GrowsOneFloorPerNightAndEndsWhenDone) {
     sim::World world = sim::World::Generate({.seed = 5, .robots = 1000});
     const sim::Project* site = RunUntilSiteOf(world, 40, sim::BuildingKind::Habitat);

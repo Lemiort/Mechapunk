@@ -43,6 +43,7 @@ const std::filesystem::path kFixtureDirectory{MECHAPUNK_FIXTURE_DIR};
 // bump kCurrentSaveVersion and kGameVersion, raise kOldestSupportedSaveVersion
 // with them and replace the fixture, writing no migration (see
 // tests/fixtures/saves/README.md).
+// REQ-035
 TEST(Save, CurrentVersionFixtureLoadsAndRoundTrips) {
     const std::filesystem::path path =
         kFixtureDirectory / "saves" / "v83-city.json";

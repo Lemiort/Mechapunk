@@ -358,6 +358,7 @@ vec3 CityView::UnitColor(sim::EntityId room) const {
 
 void CityView::UpdateCity(const sim::City& city,
                           const std::shared_ptr<const std::vector<sim::Project>>& projects) {
+    // REQ-031
     // Rooms change all the time: their kinds, names, owners and sizes. The
     // index and every plan of a floor follow. Buildings appear when a
     // project raises one (task D) and disappear when a Demolish project takes

@@ -43,6 +43,7 @@ struct Project {
     EntityId owner;
     std::uint32_t daysLeft{};
     std::uint32_t floorsDone{};
+    // REQ-032
     // Credits the site has paid for its supplies since the night it started:
     // the nightly advance adds up what `PaySupplies` took out of the owner
     // that night (Construction.cpp), so a project page can say what the site
@@ -80,6 +81,7 @@ struct Redevelopment {
     Frontage oldFrontage;
 };
 
+// REQ-029
 // True when a project stands over this building, raising it or taking it
 // down. Its rooms cannot be rented or staffed while a project is up: the
 // floors above the ground one are still going up, or are coming down, so

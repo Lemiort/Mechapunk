@@ -66,6 +66,7 @@ void World::ReviewConstruction() {
         const bool demolishing = project.kind == ProjectKind::Demolish;
         Organization* owner = MutableOrganization(project.owner);
         if (owner != nullptr) {
+            // REQ-028
             // The site's books count what `PaySupplies` (Money.cpp) really
             // took from the owner tonight - its sector's share of the ask - so
             // the cost is money that moved (rule 2). A demolition asks
@@ -122,6 +123,7 @@ void World::ReviewConstruction() {
         }
     }
     freshIndex();
+    // REQ-030
     // A site whose nights are used up: its office becomes an ordinary empty
     // unit (step D3d), which `ReviewUnits` may then reopen as a venue or a
     // workspace like any other. `CloseUnit` (Units.cpp) is the existing way
@@ -187,6 +189,7 @@ void World::ReviewConstruction() {
         cityChanged = true;
     }
 
+    // REQ-027
     // Then the new sites. Homes first: the habitat takes the plot nearest
     // the middle, and a workplace the next one, so the two never share a
     // corner. The housing trust owns the homes nobody else owns; an

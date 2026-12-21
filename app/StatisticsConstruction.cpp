@@ -1,3 +1,4 @@
+// REQ-034
 // The Construction section of the statistics window's Property tab: the by-day
 // plots of the construction counters (step D5e2a's save change, version 26:
 // `DayCounters::projectsStarted` and `projectsFinished` over the days kept,

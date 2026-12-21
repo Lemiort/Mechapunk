@@ -156,6 +156,7 @@ sim::EntityId FinishedBuilding(const sim::WorldState& state, sim::EntityId site)
 
 // BuildersOf: the robots whose job is a site's office, by robot id; a finished
 // building and a nonexistent one have none.
+// REQ-033
 TEST(ProjectLists, BuildersAreListedUnderTheirSite) {
     const sim::World world = sim::World::Generate({.seed = 3, .robots = 300});
     sim::WorldState state = world.State();
@@ -195,6 +196,7 @@ TEST(ProjectLists, BuildersAreListedUnderTheirSite) {
 }
 
 // ProjectsOf: only `owner`'s sites, in the saved order (by building id).
+// REQ-033
 TEST(ProjectLists, ProjectsOfOwnerInSavedOrder) {
     const sim::World world = sim::World::Generate({.seed = 3, .robots = 300});
     sim::WorldState state = world.State();
@@ -223,6 +225,7 @@ TEST(ProjectLists, ProjectsOfOwnerInSavedOrder) {
 }
 
 // ProjectOn: the project raising a building, or null on finished land.
+// REQ-033
 TEST(ProjectLists, ProjectOnFindsTheSite) {
     const sim::World world = sim::World::Generate({.seed = 3, .robots = 300});
     sim::WorldState state = world.State();
@@ -244,6 +247,7 @@ TEST(ProjectLists, ProjectOnFindsTheSite) {
 }
 
 // LotOf: the building a project raises and its entrance node.
+// REQ-033
 TEST(ProjectLists, LotOfProjectNamesTheBuilding) {
     const sim::World world = sim::World::Generate({.seed = 3, .robots = 300});
     sim::WorldState state = world.State();
@@ -270,6 +274,7 @@ TEST(ProjectLists, LotOfProjectNamesTheBuilding) {
 
 // A frame before the first project list, or a city with no sites, gives empty
 // lists rather than a crash.
+// REQ-033
 TEST(ProjectLists, NoProjectsYetGivesEmptyLists) {
     const sim::World world = sim::World::Generate({.seed = 3, .robots = 300});
     sim::WorldState state = world.State();

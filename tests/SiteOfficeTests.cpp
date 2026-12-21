@@ -148,6 +148,7 @@ void LayOff(sim::Robot& robot) {
 
 }  // namespace
 
+// REQ-029
 TEST(SiteOffice, AStartedSiteHasASiteOffice) {
     // The ground floor of a building going up is its site office: the builders'
     // room, on floor 0, owned by the site's owner, asking no rent (step D3b).
@@ -189,6 +190,7 @@ TEST(SiteOffice, AStartedSiteHasASiteOffice) {
         << sim::ValidateWorldState(world.State()).error();
 }
 
+// REQ-030
 TEST(SiteOffice, FinishedSiteOfficeBecomesAVacantUnit) {
     // While its project is up, a site's office holds builders (step D3c);
     // when the project's nights are used up, the builders are laid off as
