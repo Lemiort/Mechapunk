@@ -163,6 +163,7 @@ void PlaceMallStores(Building& building, Pcg32& random, EntityIdAllocator& ids) 
 
 // The corners a building is tried at before generation calls the land
 // full (task X, step X8b): `OutOfLand` then makes the city grow.
+// REQ-171
 constexpr std::uint32_t kPicksPerBuilding = 200;
 
 // Puts the building on the street `FindFrontage` finds near its corner
@@ -172,6 +173,7 @@ constexpr std::uint32_t kPicksPerBuilding = 200;
 // so the entrance follows the frontage whether the lot stands near the
 // picked corner or far along the edge. False when no frontage fits the lot
 // within `reach` edge hops; the caller then picks another corner.
+// REQ-166
 bool StandOnStreet(const City& city, LandMap& land, Building& building,
                    std::uint32_t reach,
                    const std::function<bool(const CityEdge&)>& street = {}) {

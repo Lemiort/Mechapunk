@@ -35,6 +35,7 @@ using namespace construction;
 // step X7c2): a node's free plot is the land its frontages leave, so a
 // node whose frontage does not fit the free land is skipped and the next
 // one tried. A node id is its position in `City::nodes` (Ids.hpp).
+// REQ-167
 std::vector<std::size_t> World::NodesInOrder(BuildingKind kind) const {
     std::vector<std::size_t> order;
     if (state_.city.nodes.empty()) {

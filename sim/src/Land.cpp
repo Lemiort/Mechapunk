@@ -258,6 +258,7 @@ std::uint8_t FacingOf(const City& city, const Frontage& frontage) {
         fz > 0 ? 0 : (fz < 0 ? 2 : (fx > 0 ? 1 : 3)));
 }
 
+// REQ-166
 NodeId EntranceOf(const City& city, const Frontage& frontage,
                   std::uint32_t width) {
     const CityEdge* edge = AxisAlignedEdgeOf(city, frontage);
@@ -398,6 +399,7 @@ std::optional<Frontage> FindFrontage(
     return std::nullopt;
 }
 
+// REQ-171
 std::uint64_t FrontageMeters(const City& city) {
     std::uint64_t meters = 0;
     for (const CityEdge& edge : city.edges) {

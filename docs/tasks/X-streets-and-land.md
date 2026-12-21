@@ -130,7 +130,7 @@ user to decide (stations in metres, or the claim scaled to the city).
 Each step: build, ctest, the step's check, then commit and push to master with
 the step ticked. Steps run one at a time, in order.
 
-### - [x] X1a. Street width constants; depot plot offsets follow (depot-track)
+### - [x] X1a. Street width constants; depot plot offsets follow (depot-track) [REQ-163]
 **Depends on:** nothing. **Save change:** no.
 **Open:** `sim/include/mechapunk/sim/City.hpp` (near `kCornersPerNode`),
 `sim/src/DepotTrack.cpp` (lines 1-60 and `rg -n "kPlotOffset|kFootprint" sim/src/DepotTrack.cpp`),
@@ -156,7 +156,7 @@ the expected numbers by the same 4400 mm, never loosen a tolerance.
 **Check:** build, ctest, and the quick run (`--seed 1 --robots 2000 --days 6 --quiet`):
 the metro runs (metro trips are not 0) and money adds up.
 
-### - [x] X1b. Wider streets in the view (view-core, view-metro)
+### - [x] X1b. Wider streets in the view (view-core, view-metro) [REQ-163]
 **Depends on:** X1a. **Save change:** no.
 **Open:** `app/CityViewInternal.hpp` (lines 30-50), `app/CityView.cpp` lines
 30-110 (`kQuadrantOffset`, `LotOffset`, `kQuadrants`), `app/CityStatic.cpp`
@@ -173,7 +173,7 @@ the metro runs (metro trips are not 0) and money adds up.
    street line: `kStreetWidth * 0.5F - (1.0F * kS)`.
 **Tests:** none new. **Check:** build, ctest. The user looks in the game.
 
-### - [x] X2. Blocks of different sizes (generation, streets)
+### - [x] X2. Blocks of different sizes (generation, streets) [REQ-164]
 **Depends on:** X1a. **Save change:** no (`CityParams` is not saved).
 **Open:** `sim/include/mechapunk/sim/City.hpp` (`struct CityParams`), `sim/src/City.cpp`
 lines 205-275 (`GenerateCity`'s nodes and edges), `sim/src/Streets.cpp`,
@@ -203,7 +203,7 @@ expectation.
 **Check:** build, ctest, the quick run (money adds up, metro trips not 0).
 Also `--town --days 200 --quiet`: the town grows a ring (nodes grow).
 
-### - [x] X3. The land: frontages, lots and a land map (land, new module)
+### - [x] X3. The land: frontages, lots and a land map (land, new module) [REQ-165]
 **Depends on:** X1a. **Save change:** no.
 **Open:** `sim/include/mechapunk/sim/City.hpp` (`CityNode`, `CityEdge`, `NodeId`),
 `sim/CMakeLists.txt`, `tests/CMakeLists.txt`, `scripts/context_budget.py` (the
@@ -248,7 +248,7 @@ module table).
   answer twice.
 **Check:** build, ctest.
 
-### - [x] X4. Buildings get a frontage (saves, generation, city-buildings, validation)
+### - [x] X4. Buildings get a frontage (saves, generation, city-buildings, validation) [REQ-166]
 **Depends on:** X2, X3. **Save change:** yes, v79 (guide, rule 3: fixture and tests).
 **Open:** `City.hpp` (`struct Building`), `sim/src/CityInternal.hpp`,
 `sim/src/City.cpp` (`rg -n "buildingsAt|PickNode|depotNode" sim/src/City.cpp`),
@@ -287,7 +287,7 @@ functions out (guide, section 1, step 7) in their own commit.
 all set, no overlaps). The save tests round-trip a frontage.
 **Check:** build, ctest, the quick run (money adds up, metro trips not 0).
 
-### - [x] X5a. Construction raises buildings on free land (construction, construction-redevelopment)
+### - [x] X5a. Construction raises buildings on free land (construction, construction-redevelopment) [REQ-167]
 **Depends on:** X4. **Save change:** no.
 **Open:** `sim/src/Construction.cpp` (`rg -n "lots|plot|entrance" sim/src/Construction.cpp`),
 `sim/src/ConstructionRedevelopment.cpp`, `Land.hpp`. Construction is at 24.8k:
@@ -306,7 +306,7 @@ first move whole functions out (guide, section 1, step 7) in their own commit.
 days; every site has a frontage and validation passes.
 **Check:** build, ctest, the quick run.
 
-### - [x] X5b1. One land map and the depot's frontage (land, depot-track)
+### - [x] X5b1. One land map and the depot's frontage (land, depot-track) [REQ-167]
 **Depends on:** X5a. **Save change:** no.
 **Open:** `sim/include/mechapunk/sim/Land.hpp`, `sim/src/Land.cpp` (only to add), `sim/src/DepotTrack.cpp` lines
 25-60 and 180-195, `sim/include/mechapunk/sim/TrackLaying.hpp` (`PlotCenterMm`'s declaration), and the
@@ -330,7 +330,7 @@ in a generated city (seed 1, 2000 robots), every depot's track ends within
 its `LotRect` (the last siding node).
 **Check:** build, ctest, the quick run (metro trips not 0, money adds up).
 
-### - [x] X5b2. Depots built later get a frontage (metro-authority)
+### - [x] X5b2. Depots built later get a frontage (metro-authority) [REQ-167]
 **Depends on:** X5b1. **Save change:** no.
 **Open:** `sim/src/MetroAuthority.cpp` lines 105-175 (the depot loop), `Land.hpp`
 (`LandOf`), `TrackLaying.hpp` (`DepotFrontageAt`).
@@ -344,7 +344,7 @@ Its `entrance` stays the plot's node.
 stands; every depot's frontage is set).
 **Check:** build, ctest, `--town --days 400 --quiet` (depots are built, metro runs).
 
-### - [x] X6a1. Shapes learn four facings (view-core)
+### - [x] X6a1. Shapes learn four facings (view-core) [REQ-168]
 **Depends on:** nothing. **Save change:** no. Nothing moves on screen.
 **Open:** `app/CityView.hpp` (`struct BuildingShape`), `app/CityViewInternal.hpp`, `app/CityView.cpp`
 (`rg -n "turned" app/CityView.cpp`).
@@ -363,7 +363,7 @@ stands; every depot's frontage is set).
 3. The reads of `turned` in `CityView.cpp` use the helpers.
 **Tests:** none new. **Check:** build, ctest.
 
-### - [x] X6a2. Massing, robots and statics use the facing (view-massing, view-robots)
+### - [x] X6a2. Massing, robots and statics use the facing (view-massing, view-robots) [REQ-168]
 **Depends on:** X6a1. **Save change:** no. Nothing moves on screen.
 **Open:** `app/CityViewInternal.hpp` (the helpers), and the reads:
 `rg -n "turned|halfWidth|halfDepth" app/CityMassing.cpp app/CityRobots.cpp app/CityStatic.cpp app/CityRoutes.cpp app/CityInteriorsLights.cpp`.
@@ -373,7 +373,7 @@ uses `ShapeHalfExtentsXZ`. Plan-space uses (along the front, back from it)
 stay.
 **Tests:** none new. **Check:** build, ctest.
 
-### - [x] X6a3. The cutaway uses the facing; `turned` goes (view-interiors)
+### - [x] X6a3. The cutaway uses the facing; `turned` goes (view-interiors) [REQ-168]
 **Depends on:** X6a2. **Save change:** no. Nothing moves on screen.
 **Open:** `app/CityInteriors.cpp` (`rg -n "turned|halfWidth|halfDepth|kFootprint" app/CityInteriors.cpp`),
 `app/CityViewInternal.hpp`, `app/CityView.hpp`.
@@ -382,7 +382,7 @@ and the `.turned =` lines. `rg -n "shape.turned|\.turned =" app` must find nothi
 (units' `turned` stay, see "State so far").
 **Tests:** none new. **Check:** build, ctest. The user looks in the game.
 
-### - [x] X6b1. Buildings stand on their frontage in the view (view-core)
+### - [x] X6b1. Buildings stand on their frontage in the view (view-core) [REQ-168]
 **Depends on:** X5b2, X6a3. **Save change:** no.
 **Open:** `app/CityView.cpp` (the constructor's building loop, `rg -n "usedSlots|LotOffset|kQuadrants" app/CityView.cpp`,
 and the shape made for a new project, `rg -n "centerOnGround.z" app/CityView.cpp`), `Land.hpp`.
@@ -393,7 +393,7 @@ its front: use `ShapeToWorld` with the front at `+halfDepth` in plan metres.
 A building without a frontage keeps the corner rule.
 **Tests:** none new. **Check:** build, ctest.
 
-### - [x] X6b2. Parks on free street front (view-core)
+### - [x] X6b2. Parks on free street front (view-core) [REQ-168]
 **Depends on:** X6b1. **Save change:** no.
 **Open:** `app/CityView.cpp` (`DrawParks`, `AddPark`'s signature), `Land.hpp`.
 **Do:** replace the per-corner parks.
@@ -406,7 +406,7 @@ A building without a frontage keeps the corner rule.
 - Parks outside the grid's bounding box are skipped, as now.
 **Tests:** none new. **Check:** build, ctest.
 
-### - [x] X6b3. Depots drawn on their lot (view-metro)
+### - [x] X6b3. Depots drawn on their lot (view-metro) [REQ-168]
 **Depends on:** X6b1. **Save change:** no.
 **Open:** `app/CityDepots.cpp` lines 70-110 (`PlotCenter`, `kFootprint*`), `app/CityView.hpp` (the shapes map).
 **Do:** a depot with a frontage is drawn from its shape (`shapes_`): centre,
@@ -414,7 +414,7 @@ facing, its lot's half sizes. `half` along the line is `lotWidth / 2`. Without
 a frontage, the old rule.
 **Tests:** none new. **Check:** build, ctest. The user looks in the game.
 
-### - [x] X7a. Construction picks nodes by land (construction)
+### - [x] X7a. Construction picks nodes by land (construction) [REQ-167]
 **Depends on:** X6b3. **Save change:** no.
 **Open:** `sim/src/Construction.cpp` lines 50-160 (`plotsInOrder`, `startSite`'s plot loop).
 **Do:**
@@ -439,7 +439,7 @@ never weaken. **Check:** build, ctest, the quick run, `--town --days 400 --quiet
 - The ring still pushes its corner lots (X7c1 removes that).
 **Tests:** `StreetsTests` pass. **Check:** build, ctest, `--town --days 400 --quiet` (rings are laid).
 
-### - [x] X7c1. Demolition, redevelopment and depots stop using plots (construction-demolition, construction-redevelopment, metro-authority)
+### - [x] X7c1. Demolition, redevelopment and depots stop using plots (construction-demolition, construction-redevelopment, metro-authority) [REQ-167]
 **Depends on:** X7b. **Save change:** no.
 **Open:** `sim/src/ConstructionDemolition.cpp` (`rg -n "lots|redevelopPlot|CityLot" sim/src/ConstructionDemolition.cpp`),
 `sim/src/ConstructionRedevelopment.cpp` lines 60-150, `Construction.hpp` (`struct Redevelopment`), `World.hpp`
@@ -456,7 +456,7 @@ never weaken. **Check:** build, ctest, the quick run, `--town --days 400 --quiet
 **Tests:** the redevelopment and depot tests pass (update ones that read `lots`).
 **Check:** build, ctest, `--town --days 400 --quiet`.
 
-### - [x] X7c2. Generation and construction without corner counts; entrances follow the frontage (generation, city-buildings, construction)
+### - [x] X7c2. Generation and construction without corner counts; entrances follow the frontage (generation, city-buildings, construction) [REQ-166]
 **Depends on:** X7c1. **Save change:** no.
 **Open:** `sim/src/CityBuildings.cpp` (`StandOnStreet` and its callers), `sim/src/CityInternal.hpp`, `sim/src/CityPlacement.cpp`,
 `sim/src/City.cpp` (`rg -n "buildingsAt|lots|kCorners" sim/src/City.cpp sim/src/CityPlacement.cpp`), `sim/src/Construction.cpp`
@@ -476,7 +476,7 @@ never weaken. **Check:** build, ctest, the quick run, `--town --days 400 --quiet
    grows past 9 nodes and builds homes.
 **Tests:** seeds re-picked by sweep where counts moved. **Check:** build, ctest, the quick run, `--town --days 400 --quiet`.
 
-### - [x] X7c3. The corner type goes (city-streets, validation, streets, project-lists, view-core)
+### - [x] X7c3. The corner type goes (city-streets, validation, streets, project-lists, view-core) [REQ-169]
 **Depends on:** X7c2. **Save change:** the field goes, so the save changes, but the bump is X7c4: commit both on the same day, X7c4 right after.
 **Open:** every hit of `rg -n "CityLot|\.lots\b|kCornersPerNode" sim app tests`, `sim/src/Validation.cpp` lines 140-205, `app/ProjectLists.hpp`/`.cpp` (`corner`).
 **Do:**
@@ -493,7 +493,7 @@ until X7c4 replaces it.
 **Tests:** ctest passes, apart from the fixture test skipped until X7c4.
 **Check:** build, ctest.
 
-### - [x] X7c4. Save v80 and blocks from 90 m (saves, generation)
+### - [x] X7c4. Save v80 and blocks from 90 m (saves, generation) [REQ-164] [REQ-169]
 **Depends on:** X7c3. **Save change:** yes, v80.
 **Open:** `Save.hpp`, `tests/SaveFixtureTests.cpp`, `tests/fixtures/saves/README.md`, `docs/IMPLEMENTATION_GUIDE.md`
 (`rg -n "fixtures/saves" docs/IMPLEMENTATION_GUIDE.md`), `City.hpp` (`CityParams`).
@@ -548,7 +548,7 @@ CityWorkplaces.AWorkplacesHeightIsTheLeastThatCovers). **Do not change those
 tests and do not commit X8c3 if any fail**: stop, and list them with their
 failure lines under "State so far" for the reviewer.
 
-### - [x] X8a. Centrality in metres (city-buildings, construction-redevelopment)
+### - [x] X8a. Centrality in metres (city-buildings, construction-redevelopment) [REQ-170]
 **Depends on:** X7c4. **Save change:** no.
 **Open:** `sim/include/mechapunk/sim/City.hpp` (near `GenerateCity`), `sim/src/CityInternal.hpp`, `sim/src/CityPlacement.cpp`,
 `tests/CityWorkplacesTests.cpp` (`rg -n "Centrality" tests/CityWorkplacesTests.cpp`),
@@ -584,7 +584,7 @@ a hand-made `sim::City` of 3 x 3 nodes at x = 0, 100, 400 and z = 0, 100, 400
 The quick run may differ from before (regular grids keep their centrality,
 uneven blocks do not).
 
-### - [x] X8b. Generation gives up when the land runs out (city-buildings)
+### - [x] X8b. Generation gives up when the land runs out (city-buildings) [REQ-171]
 **Depends on:** X8a. **Save change:** no.
 **Open:** `sim/src/CityInternal.hpp`, `sim/src/CityBuildings.cpp` (`rg -n "for \(;;\)" sim/src/CityBuildings.cpp`).
 **Do:**
@@ -605,7 +605,7 @@ uneven blocks do not).
 **Check:** build, `ctest -LE functional`, budget, and the quick run is
 byte-identical to before the step (`--seed 1 --robots 2000 --days 6 --quiet`).
 
-### - [x] X8c1. The frontage of a city (land)
+### - [x] X8c1. The frontage of a city (land) [REQ-171]
 **Depends on:** X8b. **Save change:** no.
 **Open:** `sim/include/mechapunk/sim/Land.hpp`, `sim/src/Land.cpp`, `tests/LandTests.cpp`.
 **Do:** add `[[nodiscard]] std::uint64_t FrontageMeters(const City& city);` to
@@ -616,7 +616,7 @@ a city of 3 nodes in a row 100 m and 15 m apart with two edges (lengths 100
 and 15) gives `2 * 78 + 0 = 156`.
 **Check:** build, `ctest -LE functional`, budget.
 
-### - [x] X8c2. The density setting (settings)
+### - [x] X8c2. The density setting (settings) [REQ-171]
 **Depends on:** X8c1. **Save change:** no (settings are listed once in `Settings.cpp`
 with the `MECHAPUNK_SETTING` macro, which saving and range checks read).
 **Open:** `sim/include/mechapunk/sim/Settings.hpp` (`struct CitySettings`), `sim/src/Settings.cpp`, `tests/SettingsTests.cpp`.
@@ -627,7 +627,7 @@ with the `MECHAPUNK_SETTING` macro, which saving and range checks read).
 **Tests:** `Settings.EveryNameIsKnownAndRangeChecked` covers it; run it.
 **Check:** build, `ctest -LE functional`, budget; quick run byte-identical.
 
-### - [x] X8c3. A city grows until its buildings fit (generation)
+### - [x] X8c3. A city grows until its buildings fit (generation) [REQ-171]
 **Depends on:** X8c2. **Save change:** no.
 **Open:** `sim/src/City.cpp`, `sim/include/mechapunk/sim/City.hpp` (`CityParams`,
 the comment over `GenerateCity`), `tests/CityTests.cpp`.
@@ -664,7 +664,7 @@ the comment over `GenerateCity`), `tests/CityTests.cpp`.
 failures, do not commit), budget, quick run (it will differ: report its
 `homes:` and `economy:` lines and the number of nodes printed by a 3000-robot city).
 
-### - [x] X8d. Lots by style (game-kit, validation)
+### - [x] X8d. Lots by style (game-kit, validation) [REQ-172]
 **Depends on:** X8c3. **Save change:** no.
 **Open:** `sim/include/mechapunk/sim/architect/BuildingPlan.hpp`,
 `sim/src/architect/BuildingPlan.cpp` (`LotFor`), `tests/BuildingPlanTests.cpp` (`rg -n "kLotCornerMeters" tests`),

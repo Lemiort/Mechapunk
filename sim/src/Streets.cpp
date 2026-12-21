@@ -106,6 +106,7 @@ bool World::LayStreetRing() {
     // drawn once per ring from the default range (task X, decision 2). Its
     // nodes take the grid's own column x and row z values, plus the four
     // ring corners.
+    // REQ-164
     std::int32_t gap = static_cast<std::int32_t>(state_.random.UniformInt(
         CityParams{}.blockMinMeters, CityParams{}.blockMaxMeters));
     // A lot on an edge street of the grid stands 11 m from its centre

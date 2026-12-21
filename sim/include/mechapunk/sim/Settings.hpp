@@ -338,6 +338,7 @@ struct CitySettings {
     // street frontage (`FrontageMeters`) its buildings' lots may take, a lot
     // taking its width and a metre's margin each side. Generation grows the
     // street grid until its buildings fit within this share.
+    // REQ-171
     std::int64_t builtFrontagePercent{60};
 
     std::int64_t minStores{2};

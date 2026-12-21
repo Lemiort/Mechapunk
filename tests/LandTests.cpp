@@ -218,6 +218,7 @@ TEST(Land, FindFrontageReturnsNothingForAWideLotAndTheSameAnswerTwice) {
 
 // The frontage of a city: both sides of every street, less the crossings'
 // 11 m at each end; a street shorter than two crossings has none.
+// REQ-171
 TEST(Land, FrontageIsBothSidesOfEveryStreetLessTheCrossings) {
     sim::City city;
     city.nodes = {{.id = sim::NodeId{0}, .x = 0, .z = 0},

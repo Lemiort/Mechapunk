@@ -11,6 +11,7 @@
 
 namespace mechapunk::sim {
 
+// REQ-165
 // The land between the streets (task X): a 1 m grid on which buildings
 // stand, as in the building lab. Land is derived and never saved; only each
 // building's frontage is saved (task X, step X4). The decisions it sums up
@@ -70,6 +71,7 @@ struct LandRect {
 // the edge nearer the middle of the lot along the street, `from` on a tie.
 // Throws `std::invalid_argument` when the frontage does not stand on an
 // axis-aligned edge of the city.
+// REQ-166
 [[nodiscard]] NodeId EntranceOf(const City& city, const Frontage& frontage,
                                 std::uint32_t width);
 
@@ -133,6 +135,7 @@ private:
 // `2 * max(0, lengthMeters - 2 * kStreetHalfMeters)` summed over the edges.
 // Generation's density is the share of it the buildings' lots take
 // (`CitySettings::builtFrontagePercent`).
+// REQ-171
 [[nodiscard]] std::uint64_t FrontageMeters(const City& city);
 
 // The first frontage near `near` on which a lot of `width` by `depth`
@@ -143,6 +146,7 @@ private:
 // first that `Fits` wins. When none fits, the same over nodes 1 to `reach`
 // edge hops away, breadth first, nodes in id order at each hop.
 // Deterministic: no random draws.
+// REQ-167
 [[nodiscard]] std::optional<Frontage> FindFrontage(
     const City& city, const LandMap& land, NodeId near, std::uint32_t width,
     std::uint32_t depth, std::uint32_t reach,

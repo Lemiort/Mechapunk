@@ -37,6 +37,7 @@ using glm::vec3;
 
 constexpr float kS = CityView::kUnitsPerMeter;
 
+// REQ-163
 constexpr float kStreetWidth = static_cast<float>(sim::kStreetWidthMeters) * kS;
 
 constexpr float kStreetHeight = 0.08F * kS;
@@ -148,6 +149,7 @@ inline vec3 Accent(sim::EntityId robot, std::uint32_t gangColor) {
 // maps +z to +x, so facing 0 keeps the plans, 1 turns the front to +x, 2 to
 // -z and 3 to -x), scaled by kS and placed on the building's centre. Facing
 // 2 is the old `turned` turn: (-x, y, -z).
+// REQ-168
 inline vec3 ShapeToWorld(const CityView::BuildingShape& shape, vec3 meters) {
     vec3 turned = meters;
     switch (shape.facing) {

@@ -135,6 +135,7 @@ void CityView::AddPark(sim::LandRect lot, sim::Pcg32& random) {
     // The park fills its lot (task X, step X6b2): grass over the whole rect,
     // a path along its longer axis - the stretch's direction - trees either
     // side of the path, and benches along it.
+    // REQ-168
     const float widthMeters = static_cast<float>(lot.x1 - lot.x0);
     const float depthMeters = static_cast<float>(lot.z1 - lot.z0);
     const bool alongX = widthMeters >= depthMeters;

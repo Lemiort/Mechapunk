@@ -130,6 +130,7 @@ LotRange LotRangeOf(const sim::Building& building) {
 }
 
 // REQ-149
+// REQ-172
 Lot LotFor(const sim::Building& building, double centrality) {
     const LotRange range = LotRangeOf(building);
     const double share =

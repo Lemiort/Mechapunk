@@ -216,6 +216,7 @@ struct Building {
     // Where the building stands on the land (task X, step X4): the street
     // edge, side and offset its lot stands on, saved like the other fields.
     // Last so the view's designated initialisers keep working.
+    // REQ-166
     Frontage frontage;
 };
 
@@ -236,6 +237,7 @@ struct Building {
 // The street's width (task X, decision 1): a 16 m carriageway and 3 m
 // pavements, read by the sim and the view. A building's front stands on the
 // street line, half the street from the centre line.
+// REQ-163
 inline constexpr std::int32_t kStreetWidthMeters = 22;
 inline constexpr std::int32_t kPavementMeters = 3;
 inline constexpr std::int32_t kStreetHalfMeters = kStreetWidthMeters / 2;
@@ -289,6 +291,7 @@ struct CityParams {
     // gone a lot stands anywhere along its street, so short blocks just hold
     // fewer buildings). Not saved state: only newly generated cities rescale.
     // REQ-147
+    // REQ-164
     std::uint32_t blockMinMeters{90};
     std::uint32_t blockMaxMeters{230};
     // Apartments and workspaces are added until both hold this many.
@@ -308,6 +311,7 @@ struct EntityIdAllocator {
 // 1 at the middle of the box round every node of the city, falling straight
 // to 0 at half that box's diagonal. Uneven blocks and the rings a town lays
 // count as they measure.
+// REQ-170
 [[nodiscard]] double CentralityOf(const City& city, NodeId node);
 
 // Builds a connected street grid with a few missing segments, and a metro

@@ -43,6 +43,7 @@ std::uint32_t Lerp(std::uint32_t edge, std::uint32_t central, double centrality)
 
 namespace mechapunk::sim {
 
+// REQ-170
 double CentralityOf(const City& city, NodeId node) {
     if (city.nodes.empty()) {
         return 1.0;

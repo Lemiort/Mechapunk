@@ -129,6 +129,7 @@ TEST(City, SameSeedGivesSameCity) {
 // is set, and its lot - `LotRect` over the frontage's width and depth -
 // overlaps no street and no other building's lot, the proof `LandMap::Fits`
 // gave where each building was made.
+// REQ-166
 TEST(CityBuildings, EveryBuildingHasAFrontage) {
     const sim::City city = Generate(1, 2000);
     ASSERT_GT(city.buildings.size(), 0U);
@@ -144,6 +145,7 @@ TEST(CityBuildings, EveryBuildingHasAFrontage) {
 
 // Centrality is measured in metres (task X, step X8a): on a lattice whose
 // blocks differ, the middle node by index is not the middle of the city.
+// REQ-170
 TEST(City, CentralityIsMeasuredInMetres) {
     sim::City city;
     const std::array<std::int32_t, 3> at{0, 100, 400};
@@ -160,6 +162,7 @@ TEST(City, CentralityIsMeasuredInMetres) {
 
 // A city whose grid has no room for its buildings fails instead of picking
 // corners for ever (task X, step X8b).
+// REQ-171
 TEST(City, ACityTooSmallForItsBuildingsThrows) {
     sim::Pcg32 random = sim::Pcg32::FromSeed(1);
     sim::EntityIdAllocator ids;

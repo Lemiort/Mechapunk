@@ -89,6 +89,7 @@ namespace {
 // `OutOfLand` when its buildings find no land or would take more than
 // `city.builtFrontagePercent` of its street frontage; `progress` says how
 // much of its homes and jobs stood by then, 0 to 1.
+// REQ-171
 City GenerateAt(const CityParams& params, Pcg32& random, EntityIdAllocator& ids,
                 double& progress) {
     // REQ-044
@@ -104,6 +105,7 @@ City GenerateAt(const CityParams& params, Pcg32& random, EntityIdAllocator& ids,
     // Blocks differ in size (task X, decision 2): every column gap and then
     // every row gap is drawn from the range before any other draw, and a
     // node stands at the sum of the gaps before it.
+    // REQ-164
     std::vector<std::int32_t> columnX{0};
     std::vector<std::int32_t> rowZ{0};
     columnX.reserve(size);

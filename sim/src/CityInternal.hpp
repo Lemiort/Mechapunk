@@ -24,6 +24,7 @@ NodeId RandomNodeInColumns(const CityParams& params, Pcg32& random,
 // Thrown by a `Make*` whose building finds no land: `kPicksPerBuilding`
 // corners were picked and no frontage near any of them fits its lot.
 // `GenerateCity` catches it and grows the city (task X, step X8c3).
+// REQ-171
 struct OutOfLand {};
 
 // How much a city of `residents` rises in the middle: 0 for a town, 1 for a

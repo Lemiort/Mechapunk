@@ -217,6 +217,7 @@ void CityView::SubmitFloorRobots(RenderQueue& queue, const WorldFrame& frame,
     const double minute = std::fmod(renderTick, static_cast<double>(sim::kMinutesPerDay));
     // The spot's yaw is a plan-space angle; the building's facing turns it
     // into the world's (ShapeYawDegrees, task X decision 6).
+    // REQ-168
     const float yawOffset = ShapeYawDegrees(shape);
     for (const RoomPlan& room : rooms) {
         const auto inside = occupants.find(room.room.value);

@@ -78,6 +78,7 @@ std::optional<CityView::Depot> CityView::FindDepot(std::uint32_t line,
     // A depot stands on its lot, drawn from the shape the building is drawn
     // from (task X, step X6b3). Every building has a frontage (task X, step
     // X7c3), so its shape is always there to draw from.
+    // REQ-168
     const BuildingShape& shape = shapes_.at(building->id.value);
     const vec3 plot = shape.center;
     // How far along the line its intersection is, on the line's street, and

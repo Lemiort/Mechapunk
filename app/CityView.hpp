@@ -211,6 +211,7 @@ public:
     // way it faces. Public rather than private because the helpers of
     // CityViewInternal.hpp - shared by the City*.cpp files that implement
     // the view - take it (task X, step X6a1).
+    // REQ-168
     struct BuildingShape {
         glm::vec3 center;  // On the ground.
         float height{};
@@ -524,6 +525,7 @@ private:
     void DrawGround();
     void DrawParks();
     // Grass, trees and benches on a park's lot (task X, step X6b2).
+    // REQ-168
     void AddPark(sim::LandRect lot, sim::Pcg32& random);
     void SubmitBox(RenderQueue& queue, glm::vec3 minimum, glm::vec3 maximum,
                    glm::vec3 color, bool glass);

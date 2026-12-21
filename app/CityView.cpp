@@ -172,6 +172,7 @@ void CityView::DrawGround() {
 // the cap. Parks outside the grid's bounding box are skipped, as the corner
 // parks were. Each park's trees come from its own stream, so a park keeps its
 // look when others go.
+// REQ-168
 void CityView::DrawParks() {
     BatchApart(kParksBatch, [this] {
         const sim::LandMap land = sim::LandOf(city_);
@@ -264,6 +265,7 @@ CityView::CityView(const sim::City& city, std::uint64_t seed,
     // step X7c3), so no corner rule remains to fall back on; the parks stand
     // on the free street front, not on the lots (task X, step X6b2).
     // REQ-124
+    // REQ-168
     for (const sim::Building& building : city_.buildings) {
         const vec3 centerOnGround = LotCenterOnGround(city_, building);
         const std::uint8_t facing = sim::FacingOf(city_, building.frontage);

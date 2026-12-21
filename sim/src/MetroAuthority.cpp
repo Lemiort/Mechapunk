@@ -114,6 +114,7 @@ void World::ReviewMetroAuthority() {
     // The land as it stands (task X, step X5b2): a depot is raised on a
     // frontage's lot that fits the free land, and takes its rectangle as it
     // stands, so the next depot finds the land around this one free.
+    // REQ-167
     LandMap land = LandOf(state_.city);
     for (std::size_t line = 0; line < lines.size(); ++line) {
         if (depots[line].IsValid()) {

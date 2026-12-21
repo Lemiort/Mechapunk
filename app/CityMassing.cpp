@@ -92,6 +92,7 @@ std::vector<CityView::StaticItem> CityView::KitItems(const sim::Building& buildi
     items.reserve(pieces.size());
     // The facing's quarter turn about +y turns the whole building; each
     // piece's own turn goes with it (ShapeYawDegrees, task X decision 6).
+    // REQ-168
     const float turn = ShapeYawDegrees(shape);
     for (const KitDraw& draw : LookOf(pieces, params.seed, kitMeshBounds_)) {
         const auto ornament = static_cast<std::size_t>(draw.ornament);

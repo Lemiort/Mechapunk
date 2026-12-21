@@ -247,6 +247,7 @@ TEST(BuildingPlan, LotFitsTheDrawnStylesRules) {
 
 // No corner cap (task X, D4 of X8): an apartment slab may stand on a lot
 // wider than the old corner's 32 m.
+// REQ-172
 TEST(BuildingPlan, ASlabsLotMayPassTheOldCorner) {
     std::uint32_t widest = 0;
     for (std::uint64_t id = 1; id <= 200; ++id) {

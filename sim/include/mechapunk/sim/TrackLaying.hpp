@@ -144,6 +144,7 @@ struct TrackConnection {
 // depot faces the street its trains run on. `land` is the city's land as it
 // stands (`LandOf`); the depot's lot must still be taken on it. Nothing
 // when no frontage fits.
+// REQ-167
 [[nodiscard]] std::optional<Frontage> DepotFrontageAt(const City& city,
                                                       const LandMap& land,
                                                       std::uint32_t line,

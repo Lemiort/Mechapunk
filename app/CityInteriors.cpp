@@ -280,6 +280,7 @@ void CityView::SubmitInterior(RenderQueue& queue, const WorldFrame& frame,
             // The facing's quarter turn about +y turns the whole building;
             // each piece's own turn goes with it (ShapeYawDegrees, task X
             // decision 6).
+            // REQ-168
             const float turn = ShapeYawDegrees(shape);
             for (const KitDraw& draw : draws) {
                 const auto ornament = static_cast<std::size_t>(draw.ornament);
