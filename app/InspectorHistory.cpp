@@ -35,6 +35,7 @@ sim::EntityId Counterpart(const sim::ChronicleEntry& entry, sim::EntityId robot)
 
 }  // namespace
 
+// REQ-023
 // Draws the robot page's "History" section: every chronicle entry naming this
 // robot, newest first, taken from `EntriesAboutRobot` - the same rows the room,
 // building and organization pages read, so one robot's story reads alike

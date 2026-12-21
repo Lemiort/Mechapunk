@@ -132,6 +132,7 @@ std::shared_ptr<WorldFrame> MakeHandFrame(
 
 // Entries about a robot: newest first, and only entries that name it - as
 // either of the two robots, so a robot robbed by another one finds the row.
+// REQ-023
 TEST(ChronicleLists, RobotHistoryIsNewestFirst) {
     const auto frame = MakeFrame(City());
 
@@ -153,6 +154,7 @@ TEST(ChronicleLists, RobotHistoryIsNewestFirst) {
 }
 
 // Entries about a room: newest first, and only entries whose room it is.
+// REQ-024
 TEST(ChronicleLists, RoomHistoryNamesItsRoom) {
     const auto frame = MakeFrame(City());
 
@@ -174,6 +176,7 @@ TEST(ChronicleLists, RoomHistoryNamesItsRoom) {
 
 // Entries about a building: every entry in one of its rooms, newest first,
 // and never one from another building.
+// REQ-024
 TEST(ChronicleLists, BuildingHistoryCoversItsRooms) {
     const auto frame = MakeFrame(City());
 
@@ -211,6 +214,7 @@ TEST(ChronicleLists, BuildingHistoryCoversItsRooms) {
 
 // Entries about an organization: its rooms, the robots it employs now and the
 // money moved for its own account, and nothing else.
+// REQ-025
 TEST(ChronicleLists, OrganizationHistoryIsItsRoomsWorkersAndAccount) {
     const auto frame = MakeFrame(City());
 
@@ -251,6 +255,7 @@ TEST(ChronicleLists, OrganizationHistoryIsItsRoomsWorkersAndAccount) {
 
 // The third rule on its own: an emission that funded an organization names no
 // room and no robot, so it reaches a page only through the entry's account.
+// REQ-025
 TEST(ChronicleLists, OrganizationHistoryFindsItsOwnEmissions) {
     const auto frame = MakeFrame(City());
 
@@ -282,6 +287,7 @@ TEST(ChronicleLists, OrganizationHistoryFindsItsOwnEmissions) {
 // row of its own, a unit whose owner was the organization is a row even after
 // the room changed hands, and an emission for a robot's savings account or
 // for another organization is not.
+// REQ-025
 TEST(ChronicleLists, OrganizationHistoryIsItsAccountEmissions) {
     constexpr sim::Tick kDay = sim::kMinutesPerDay;
     const auto employer = sim::EntityId{400};
@@ -359,6 +365,7 @@ TEST(ChronicleLists, NoChronicleOrNoIdGivesEmptyLists) {
 
 // The six filter buttons: each kind the chronicle keeps answers to one of
 // them, and a kind it never keeps answers to none, so a button hides it.
+// REQ-022
 TEST(ChronicleLists, GroupOfNamesTheButtons) {
     const auto entry = [](sim::EventKind kind, sim::MemoryKind memory = sim::MemoryKind{}) {
         return sim::ChronicleEntry{.tick = 0, .kind = kind, .memory = memory};
@@ -393,6 +400,7 @@ TEST(ChronicleLists, GroupOfNamesTheButtons) {
 }
 
 // The day range is inclusive at both ends, and a bound of 0 means no bound.
+// REQ-022
 TEST(ChronicleLists, FilterChronicleByGroupAndDay) {
     constexpr sim::Tick kDay = sim::kMinutesPerDay;
     const std::vector<sim::ChronicleEntry> entries = {
@@ -427,6 +435,7 @@ TEST(ChronicleLists, FilterChronicleByGroupAndDay) {
 
 // The search box finds a robot's name in any case, in either robot field,
 // and finds nothing for a name no entry has.
+// REQ-022
 TEST(ChronicleLists, FilterChronicleSearchesNames) {
     const std::vector<sim::ChronicleEntry> entries = {
         {.tick = 5, .kind = sim::EventKind::Scrapped, .robot = sim::EntityId{11}},

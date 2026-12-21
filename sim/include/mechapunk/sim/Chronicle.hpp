@@ -36,6 +36,7 @@ struct ChronicleEntry {
     EntityId room;
     std::int64_t credits{};
     MemoryKind memory{};
+    // REQ-021
     EntityId account;
 };
 

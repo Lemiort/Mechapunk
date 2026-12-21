@@ -399,6 +399,7 @@ std::expected<void, std::string> ValidateWorldState(const WorldState& state) {
             }
         }
     }
+    // REQ-020
     // The chronicle: oldest first, never longer than the game keeps. Entries
     // are not checked against the robots and rooms they name: an entry about
     // a scrapped robot outlives that robot on purpose.

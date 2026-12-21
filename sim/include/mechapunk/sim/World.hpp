@@ -181,6 +181,7 @@ struct WorldState {
     DayCounters today;
     // One entry per day, oldest first, at most kHistoryDays.
     std::vector<DailyStats> history;
+    // REQ-019
     // The city's story: notable events, oldest first, at most kChronicleCap.
     std::vector<ChronicleEntry> chronicle;
     // Buildings under construction, sorted by building id.

@@ -464,6 +464,7 @@ TEST(Save, RejectsProjectsOutOfOrderOrBroken) {
         << impossible.error();
 }
 
+// REQ-020
 TEST(Save, RejectsChroniclesOutOfOrderOrOverfull) {
     const sim::World world = sim::World::Generate({.seed = 3, .robots = 10});
     const std::string json = Serialize(world.State());

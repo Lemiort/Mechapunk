@@ -90,6 +90,7 @@ constexpr std::array<GroupButton, 6> kGroups{{
 
 }  // namespace
 
+// REQ-022
 // Draws the Chronicle tab: one table of the city's saved story, newest entry
 // first, and the controls that decide which entries the table holds. The
 // rooms and robots an entry names may be gone by now - the chronicle keeps a

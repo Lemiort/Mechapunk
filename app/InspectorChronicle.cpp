@@ -103,6 +103,7 @@ void DrawEntries(const char* tableId,
 
 }  // namespace
 
+// REQ-024
 // Draws the room page's "What happened here" section: the chronicle entries
 // whose room is this room, from `EntriesAboutRoom`, newest first. A unit that
 // closed since keeps its entries, so a room's history outlives its opening hours.
@@ -119,6 +120,7 @@ void DrawRoomChronicle(const WorldFrame& frame, const CityView& city,
     ImGui::TextDisabled("Click a name to open it in the inspector.");
 }
 
+// REQ-024
 // Draws the building page's "What happened here" section: the chronicle entries
 // in any of this building's rooms, from `EntriesAboutBuilding`, newest first,
 // each row naming the room it happened in.
@@ -135,6 +137,7 @@ void DrawBuildingChronicle(const WorldFrame& frame, const CityView& city,
     ImGui::TextDisabled("Click a name to open it in the inspector.");
 }
 
+// REQ-025
 // Draws the organization page's "History" section: the chronicle entries in a
 // room this organization owns, naming a robot that works for it today, or whose
 // account is this organization - an emission that funded it, money created or

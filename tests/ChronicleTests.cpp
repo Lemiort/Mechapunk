@@ -39,6 +39,7 @@ std::string KindCounts(const std::vector<sim::ChronicleEntry>& entries) {
     return out;
 }
 
+// REQ-019
 TEST(Chronicle, RecordsNotableEvents) {
     sim::World world = sim::World::Generate({.seed = 5, .robots = 1000});
     world.RunFor(30 * sim::kMinutesPerDay);
@@ -68,6 +69,8 @@ TEST(Chronicle, RecordsNotableEvents) {
     EXPECT_EQ(kinds.count(sim::EventKind::WeatherChanged), 0U);
 }
 
+// REQ-020
+// REQ-021
 TEST(Chronicle, SurvivesSave) {
     sim::World world = sim::World::Generate({.seed = 9, .robots = 300});
     world.RunFor(30 * sim::kMinutesPerDay);
