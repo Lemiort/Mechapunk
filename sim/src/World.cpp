@@ -40,6 +40,7 @@ constexpr NeedEffects kWorking{.charge = -12, .condition = -2, .social = -4,
 constexpr NeedEffects kVisiting{.charge = -3, .condition = -1, .social = -2,
                                 .fun = -1};
 
+// REQ-089
 void Apply(Needs& needs, const NeedEffects& effects) {
     const auto add = [](std::int32_t& need, std::int32_t delta) {
         need = std::clamp(need + delta * kPeriodScale, 0, Needs::kMax);
@@ -128,10 +129,12 @@ void World::Step() {
         ReviewGangs();
         FadeBonds();
     }
+    // REQ-089
     if (state_.tick % kNeedPeriod == 0) {
         UpdateNeeds();
     }
     // Talks keep their ten-minute rhythm: only the needs update less often.
+    // REQ-090
     if (state_.tick % kSocialPeriod == 0) {
         Socialize();
     }
@@ -205,6 +208,7 @@ void World::UpdateNeeds() {
                             rules->socialPerGuest,
                         rules->socialGuestCap);
                     Apply(robot.needs, effects);
+                    // REQ-089
                     if (venue->room->kind == RoomKind::Clinic) {
                         const std::int32_t wearBefore = robot.wear;
                         robot.wear = std::max(robot.wear - static_cast<std::int32_t>(state_.settings.behaviour.clinicWearRepair) * kPeriodScale, 0);

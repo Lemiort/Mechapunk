@@ -375,6 +375,7 @@ void World::ConsiderCrime(Robot& first, Robot& second,
                       .room = first.location,
                       .otherRobot = second.id});
 
+                // REQ-091
                 const auto fightWear = static_cast<std::int32_t>(state_.settings.crime.fightWear);
                 first.wear = std::min(first.wear + fightWear, kMaxWear);
                 second.wear = std::min(second.wear + fightWear, kMaxWear);

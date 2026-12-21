@@ -45,6 +45,7 @@ enum class RobotActivity : std::uint8_t {
 
 // Lasting damage at which a robot is scrapped. A robot's condition can
 // never be better than kMaxWear minus its wear.
+// REQ-091
 inline constexpr std::int32_t kMaxWear = 1000;
 
 // The wear a robot has gathered by `days` old, never fixed.

@@ -142,6 +142,7 @@ void World::Decide(Robot& robot) {
                 static_cast<std::int32_t>(GuestsIn(room.id)) *
                     rules.socialPerGuest,
                 rules.socialGuestCap);
+            // REQ-090
             const auto periods = static_cast<std::int32_t>(
                 (rules.minVisitMinutes + rules.maxVisitMinutes) / 2 /
                 kScoringPeriod);

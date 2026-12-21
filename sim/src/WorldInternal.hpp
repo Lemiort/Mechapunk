@@ -31,9 +31,11 @@ namespace world_detail {
 // in the game (activities, venues, clinic wear, mending) is written per ten
 // minutes; an update applies `kPeriodScale` times that, so a day's totals
 // stay what they were.
+// REQ-089
 constexpr Tick kNeedPeriod = 30;
 constexpr std::int32_t kPeriodScale = static_cast<std::int32_t>(kNeedPeriod / 10);
 
+// REQ-090
 // Robots talk every this many minutes, as before task E.
 constexpr Tick kSocialPeriod = 10;
 
