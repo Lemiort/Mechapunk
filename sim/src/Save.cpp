@@ -44,6 +44,7 @@ struct glz::meta<mechapunk::sim::BuildingKind> {
     static constexpr auto value =
         enumerate("habitat", Habitat, "workplace", Workplace, "venue", Venue);
 };
+// REQ-037
 template <>
 struct glz::meta<mechapunk::sim::BuildingStyle> {
     using enum mechapunk::sim::BuildingStyle;

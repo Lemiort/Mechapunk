@@ -158,6 +158,7 @@ std::optional<InspectorRequest> DrawBuilding(const Selection& selection,
                                  : building->kind == sim::BuildingKind::Venue ? "Venue"
                                                                               : "Workplace";
     ImGui::Text("%s, %u floors", kindName, building->floors);
+    // REQ-042
     // A site's style is the one of the finished block, which its standing
     // floors do not show yet: its project's page says what it will be.
     if (ProjectOn(frame, selection.building) != nullptr) {

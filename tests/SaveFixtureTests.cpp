@@ -44,6 +44,7 @@ const std::filesystem::path kFixtureDirectory{MECHAPUNK_FIXTURE_DIR};
 // with them and replace the fixture, writing no migration (see
 // tests/fixtures/saves/README.md).
 // REQ-035
+// REQ-037
 TEST(Save, CurrentVersionFixtureLoadsAndRoundTrips) {
     const std::filesystem::path path =
         kFixtureDirectory / "saves" / "v83-city.json";

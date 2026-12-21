@@ -40,6 +40,7 @@ sim::City Generate(std::uint64_t seed, std::uint32_t residents) {
 // gave 14 sheds among 25 workplaces and seed 33 13 among 24, while every
 // seed still wears four or five styles. Habitats keep the full rule: no
 // style fills half of them on any of the three seeds.
+// REQ-036
 TEST(City, StyleIsSettledAndSpreads) {
     for (const std::uint64_t seed : {1ULL, 7ULL, 33ULL}) {
         const sim::City city = Generate(seed, 1000);
@@ -83,6 +84,7 @@ TEST(City, StyleIsSettledAndSpreads) {
     }
 }
 
+// REQ-042
 TEST(City, EveryStyleHasItsOwnName) {
     constexpr sim::BuildingStyle kAll[] = {
         sim::BuildingStyle::Slab,       sim::BuildingStyle::Setback,
@@ -101,6 +103,7 @@ TEST(City, EveryStyleHasItsOwnName) {
 // Tall buildings get towers, low workshops sheds (task R's height rules,
 // moved here from `BuildingFormTests` with S5c; the skyscraper's machine
 // floors went to `PlatesTests` with the plates, retired with them in S6f).
+// REQ-036
 TEST(City, StylesFollowTheHeight) {
     std::map<sim::BuildingStyle, int> tall;
     for (std::uint64_t id = 1; id < 200; ++id) {

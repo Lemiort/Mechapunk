@@ -24,6 +24,7 @@ namespace {
 
 }  // namespace
 
+// REQ-041
 TEST(SiteStyle, ARaisedBuildingHasTheStyleOfItsFinalHeight) {
     sim::World world = sim::World::Generate({.seed = 5, .robots = 1000});
     sim::EntityId home;

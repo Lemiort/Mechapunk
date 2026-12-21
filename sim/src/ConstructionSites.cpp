@@ -90,6 +90,7 @@ bool World::StartSite(BuildingKind kind, EntityId owner, std::uint32_t floors,
         const NodeId first{static_cast<std::uint32_t>(order.front())};
         floors = std::max(floors, LeastHabitatFloors(state_, first) - 1);
     }
+    // REQ-041
     const BuildingStyle style = StyleOf(kind, id, floors + 1);
     // The lot the style's rules and a half-central corner give, as
     // generation gives its buildings (task S4a). The lot is read once and

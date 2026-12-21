@@ -421,6 +421,7 @@ KitParams Clamped(KitParams params) {
     return params;
 }
 
+// REQ-038
 std::vector<Mass> MassingOf(const KitParams& raw) {
     const KitParams p = Clamped(raw);
     std::vector<Mass> masses;

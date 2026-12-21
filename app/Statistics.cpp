@@ -299,6 +299,7 @@ void DrawProperty(const std::vector<sim::DailyStats>& history, const WorldFrame&
     PlotCount("Let by corporations", history, [](const auto& d) { return d.corporateApartments; });
     PlotCount("Sales", history, [](const auto& d) { return d.counted.propertySales; });
 
+    // REQ-043
     // Buildings by style, habitats and workplaces apart, counted from the
     // city the view holds: the style is saved with each building, so there is
     // no counter of its own (task I, step I7).

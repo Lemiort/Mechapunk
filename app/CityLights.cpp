@@ -149,6 +149,7 @@ void CityView::SyncLights(Scene& scene) {
                                      bulb.x, bulb.y, bulb.z, kStreetLampCutoff,
                                      WorldIntensity(bulb.y * bulb.y)));
     }
+    // REQ-040
     for (NeonSign& sign : neonSigns_) {
         if (sign.lit) {
             continue;

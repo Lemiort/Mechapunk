@@ -87,6 +87,7 @@ std::string_view StyleName(BuildingStyle style) noexcept {
     return "block";
 }
 
+// REQ-036
 // The style of a building, read off its id, its kind and its saved floor
 // count. No random number is drawn, so a city's layout, its rooms and its
 // story do not move when the styles are read, and one seed dresses the city

@@ -15,6 +15,7 @@ using mechapunk::LabStyle;
 // floors - over 40 seeds (so every megatower shape): its masses stay on the
 // lot and each holds a floor. A short spiral tower of six bodies once dropped
 // a roof below its base and wrapped the floor count round (task X, X8d).
+// REQ-038
 TEST(Massing, MassesStayOnTheLotAndHoldAFloor) {
     for (int index = 0; index < mechapunk::kLabStyles; ++index) {
         const mechapunk::StyleRules& rules = mechapunk::RulesOf(static_cast<LabStyle>(index));
