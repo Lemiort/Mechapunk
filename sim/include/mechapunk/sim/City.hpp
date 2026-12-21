@@ -85,6 +85,7 @@ enum class BuildingStyle : std::uint8_t {
     // A dormitory: dorm rooms on every floor. Last on purpose - the view and
     // the statistics count the styles below by `static_cast` (task S5a);
     // `StyleOf` never picks it, dormitories set it where they are made.
+    // REQ-125
     Dorm,
 };
 
@@ -104,6 +105,7 @@ enum class RoomKind : std::uint8_t {
     Theater,      // The auditorium of a theater building (task S8c).
     // A ground-floor unit standing empty: a venue that closed, or a
     // workspace given up, until someone opens it again.
+    // REQ-129
     VacantStore,
     PoliceStation,
     CrewRoom,
@@ -159,6 +161,7 @@ struct Room {
     // `LabFloorPlan::units`, read from the building's plan (task S5b); 0 for
     // rooms no plan unit was read for. Last so the view's designated
     // initialisers keep working.
+    // REQ-127
     std::uint32_t unit{};
 };
 
@@ -196,6 +199,7 @@ struct Building {
     // depth back from it (task S4a). `LotFor` picks it where generation
     // makes the building and where construction raises one; the view
     // stands the block on it.
+    // REQ-121
     std::uint32_t lotWidth{26};
     std::uint32_t lotDepth{22};
     // Used by workplaces only.

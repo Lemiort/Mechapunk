@@ -262,6 +262,7 @@ CityView::CityView(const sim::City& city, std::uint64_t seed,
     // LotRect, facing its street. Every building has a frontage (task X,
     // step X7c3), so no corner rule remains to fall back on; the parks stand
     // on the free street front, not on the lots (task X, step X6b2).
+    // REQ-124
     for (const sim::Building& building : city_.buildings) {
         const vec3 centerOnGround = LotCenterOnGround(city_, building);
         const std::uint8_t facing = sim::FacingOf(city_, building.frontage);

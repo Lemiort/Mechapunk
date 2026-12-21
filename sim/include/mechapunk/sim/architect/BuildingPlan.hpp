@@ -55,6 +55,7 @@ struct LotRange {
 // once, where the building is made, and a site's lot must not move while its
 // floors rise. The hash is written out, never `std::hash`, so one seed gives
 // one city on every machine (rule 1).
+// REQ-123
 [[nodiscard]] Lot LotFor(const sim::Building& building, double centrality);
 
 }  // namespace mechapunk

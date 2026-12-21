@@ -173,6 +173,7 @@ TEST(City, GeneratedFloorsHoldWhatTheirPlansHold) {
 // clamped from 2 to 40 however small the zone or generous the setting (task
 // S5c, decision 4): the clamp's ends with a custom desk area, and every
 // generated workplace's rooms inside it.
+// REQ-131
 TEST(CityWorkplaces, CapacityFollowsTheZonesArea) {
     const auto zone = [](float width, float depth) {
         mechapunk::LabUnit unit;

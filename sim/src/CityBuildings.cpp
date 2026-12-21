@@ -21,6 +21,7 @@ namespace mechapunk::sim::city_build {
 // The public architect header declares it `extern const` (task S6a) so the
 // view re-plans a generated building with the very demand generation cut
 // with; this definition gives it external linkage.
+// REQ-130
 constexpr std::array<std::uint16_t, 4> kHabitatDemand{40, 30, 20, 10};
 
 namespace {
@@ -223,6 +224,7 @@ Building MakeHabitat(const CityParams& params, Pcg32& random, const City& city,
         // generated dormitory keeps `StyleOf`'s style until S6 replaces the
         // plates with the architect's units (task S5a: only the seed dormitory
         // carries `BuildingStyle::Dorm` for now).
+        // REQ-125
         building.floors = floors + 1;
         building.style = StyleOf(building.kind, building.id, building.floors);
         // The lot the style's rules and this corner's centrality give (S4a).
@@ -292,6 +294,7 @@ Building MakeHabitat(const CityParams& params, Pcg32& random, const City& city,
     }
     // The shopfront units the stores did not take stand empty, as `CloseUnit`
     // leaves a closed venue (Units.cpp).
+    // REQ-129
     for (std::size_t store = opened; store < shopUnits.size(); ++store) {
         building.rooms.push_back(
             {.id = ids.Allocate(),

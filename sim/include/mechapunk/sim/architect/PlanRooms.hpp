@@ -86,6 +86,7 @@ namespace sim::construction {
 // ground floor are returned, in plan order, as indices into its `units`.
 // Lobby, shared kitchen, shower room and every other unit becomes no room. No
 // draw from any random stream.
+// REQ-127
 void RoomsOfPlan(const sim::Building& building, const LabInterior& interior,
                  std::uint32_t baseRent, std::uint32_t dormRent,
                  sim::EntityIdAllocator& ids,
@@ -95,6 +96,7 @@ void RoomsOfPlan(const sim::Building& building, const LabInterior& interior,
 // A plan space a workplace works in: offices, workshops, production lines,
 // market aisles, pallet racking and hospital wards. Meeting rooms,
 // restrooms, stock and plant are not (task S5c).
+// REQ-131
 [[nodiscard]] constexpr bool IsWorkspaceZone(LabSpace space) {
     return space == LabSpace::Office || space == LabSpace::Workshop ||
            space == LabSpace::Production || space == LabSpace::Market ||

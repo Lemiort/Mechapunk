@@ -72,6 +72,7 @@ std::optional<Pick> CityView::PickAt(const Ray& ray) const {
     }
     for (const auto& [id, shape] : shapes_) {
         // Each building's pick box is its own lot on the ground (S4a).
+        // REQ-124
         const vec3 half{shape.halfWidth, 0.0F, shape.halfDepth};
         // The open building is cut away above the floor being viewed, so its
         // rooms and robots are not hidden behind its full height.

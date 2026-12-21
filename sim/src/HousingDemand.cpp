@@ -15,6 +15,7 @@
 
 namespace mechapunk::sim {
 
+// REQ-130
 std::array<std::uint16_t, 4> World::HomeDemand() const {
     std::array<std::int64_t, 4> homes{};
     std::array<std::int64_t, 4> empty{};

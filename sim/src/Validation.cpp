@@ -92,6 +92,7 @@ std::expected<void, std::string> ValidateWorldState(const WorldState& state) {
         // The lot stands within the range its shell and plan accept (task
         // S4a; task X, D4 of X8): `LotFor` picks it so, and a save that
         // breaks that is broken.
+        // REQ-121
         const LotRange range = LotRangeOf(building);
         if (building.lotWidth < range.minWidth || building.lotWidth > range.maxWidth ||
             building.lotDepth < range.minDepth || building.lotDepth > range.maxDepth) {
