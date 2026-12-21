@@ -2,7 +2,8 @@
 
 How to continue the game without earlier conversations. Written for models
 with a small context (about 57k tokens): everything is split so one step of
-one task needs only this guide, one task file and one module.
+one task needs only this guide, one domain slice of `docs/REQUIREMENTS.md`
+and one module.
 
 State as of 2026-12-21: save version 83, game version 0.83.0, 540 tests
 passing (`sim_tests`, `layout_tests` and `ContextBudget`; ctest counts them
@@ -11,18 +12,23 @@ individually, the slowest is a settings sweep of about a minute).
 ## 1. How to work with a small context
 
 1. Read this guide (about 5k tokens).
-2. Pick the next open task from section 8 and read its file in
-   `docs/tasks/` (at most about 4k tokens). It is cut into **steps**; each
-   step names the module to open and ends in one commit.
+2. Pick the next open requirement from section 8 and read its entry in
+   `docs/REQUIREMENTS.md`, the requirements registry (the sole source of
+   requirements; constitution Gate 3). NEVER dump the whole registry (about
+   190 KB) into your context: read its header's task -> domain map, then
+   one domain section, or grep the single entry with
+   `rg -n "REQ-253" docs/REQUIREMENTS.md`. Each open requirement names the
+   module to open and ends in one commit.
 3. Open only the files of that step's module, as listed in
    `docs/MODULES.md`. Do not read other big files whole: find a function
    with `rg -n "FunctionName" sim app` and read just those lines.
 4. Do one step, build, run the checks the step names (section 2 says which
    check fits which change), commit, push. Then start
-   the next step fresh: the commit and the task file carry everything over.
-   Tick the step in the task file (`- [x]`) in the same commit.
+   the next step fresh: the commit and the registry entry carry everything
+   over. Tick the requirement in `docs/REQUIREMENTS.md` (mark its entry
+   done) in the same commit.
 5. If a step does not fit (a compile error leads into a third module, say),
-   stop, commit what builds, and split the step in the task file.
+   stop, commit what builds, and split the step in its registry entry.
 6. **Dispatching steps to several models at once:** run `git pull` before
    starting a step and again before pushing. Two steps with a save change
    must never run at the same time: both would take the same next save
@@ -356,17 +362,22 @@ never looked at in the game: the "user to check in game" notes in section 8.
 
 ## 8. Tasks
 
-Each file lists its steps and which are done. **Still open:** U (the
-sanitized test build, U1; U2 is done), the rest of Y (the venue businesses
-are built, save 83), V (venues in construction, to be re-planned now that X
-and Y's venue part are done), W (the asset viewer), Z's last step (Z7).
-P (items) is paused. **Done since 2026-12-07:**
+Each task's plan, status and provenance live in the requirements registry
+`docs/REQUIREMENTS.md`: grep the task's REQ range (the Plan column names
+it), then read that entry or its one domain slice - never the whole ~190 KB
+file. The task files in `docs/tasks/` were retired to git history on
+2026-12-21; the Plan column keeps the git-history pointer. **Still open:**
+U (the sanitized test build, U1 = REQ-242; U2 is done), the rest of Y (the
+venue businesses are built, save 83; REQ-243..REQ-252), V (venues in
+construction, REQ-253..REQ-257, to be re-planned now that X and Y's venue
+part are done), W (the asset viewer, REQ-258..REQ-261), Z's last step
+(Z7 = REQ-262). P (items) is paused (REQ-263). **Done since 2026-12-07:**
 S (the kit in the game, S0
 to S8), T, X, AA, AB and AC. E, F, G, H, J, M and Q were dropped as outdated
-(2026-12-07). Read a task's status line first: some were written before
+(2026-12-07). Read a task's registry entry first: some were planned before
 later tasks changed the code they name, and say so.
 
-| Task | File | Modules | Save change |
+| Task | Plan | Modules | Save change |
 | --- | --- | --- | --- |
 | A. Organizations in the inspector; every name a link (done; user to check in game) | done, file removed (git history: `docs/tasks/A-organizations-and-links.md`) | inspector, statistics | no |
 | B. Gangs (B1-B11d done, all steps) | done, file removed (git history: `docs/tasks/B-gangs.md`) | gangs, inspector, statistics | done (v18) |
@@ -386,30 +397,30 @@ later tasks changed the code they name, and say so.
 | P. Items, phase 1: plates, cups, bottles, meals, batteries, tools, weapons as saved objects with material, quality and wear; venues serve from stock and run out; meshes and item pages | dropped as outdated (2026-12-07), file in git history: `docs/tasks/P-items.md` | arrivals (new), items (new), item-uses (new), saves, validation, bodies, careers, gangs, rendering, ui, view-core, view-interiors, item-lists (new), inspector, statistics | yes |
 | Q. Items, phase 2: production, skills, trade and hauling (**draft, not to be dispatched before it is re-planned**) | dropped as outdated (2026-12-07), file in git history: `docs/tasks/Q-production.md` | - | yes |
 | R. Buildings: ten styles (slab, setback, terraced, deck-access, stacked, staggered, point tower, skyscraper, twin towers, shed) whose floor plates shape both the outside and the floor plans; cutaway of the open floor (R1-R4 done, R5 left: user to check in game; follow-up in its "After R" section) | dropped as outdated (2026-12-07), file in git history: `docs/tasks/R-buildings.md` | building-form (new), plates (new), floor-shell (new), city-buildings, construction, saves, view-massing, floor-plans, view-interiors | done (v64) |
-| S. The game builds with the lab's kit: no Stacked and Staggered, exteriors from kit pieces, one description for sim and view, lots, new venue styles (done 2026-12-12, S0-S8; user to look in the game) | `docs/tasks/S-kit-in-game.md` | generation, saves, view-massing, game-kit (new) | yes (v68 to v78) |
-| S3. The architect's plan moves into the sim (done 2026-12-08; user to look in the game) | `docs/tasks/S3-architect-in-sim.md` (done, keep for S4's anchors) | building-kit, lab-plan, lab-*, sim/architect (new) | no |
-| S4-S5. Lots of every size; rooms from the architect's units; plates go (S4a done 2026-12-08, save 69; S5a done 2026-12-08, save 70; S5b done 2026-12-08, save 71; S5c done 2026-12-09, save 72 - the sim's plates are gone, the view's copy in `app/Plates.*` until S6c; S6 next) | `docs/tasks/S4-lots-and-rooms.md` | saves, city-buildings, construction, view-massing, game-kit | yes, each step |
-| S6. The inside view is the lab's cutaway; robots at its furniture and on its ways (S6a-S6f done 2026-12-11; user to look at the cutaway, the workplaces' ground floors first) | `docs/tasks/S6-inside-view.md` | view-interiors, view-robots, view-routes, floor-plans | yes in S6a only |
-| S7. Demolition and redevelopment when the extra rent pays (done 2026-12-11, S7a-S7c; user to look in the game) | `docs/tasks/S7-redevelopment.md` | construction, careers, property, saves | yes (v74 to v76) |
-| S8. The venue styles in the game: bigger blocks (140 m), the six workplace venue styles, cinema and theater as standalone venue buildings (done 2026-12-12, saves 77 and 78; user to look in the game) | `docs/tasks/S8-venue-styles.md` | city-buildings, city-styles, generation, saves, validation, outings, units, careers, view-massing, view-core | yes (v77, v78) |
-| T. Detailed metro trains from sculta, inside and out; two doors a side (done 2026-12-12; user to look in the game) | `docs/tasks/T-metro-trains.md` | assets, boarding, view-metro, metro-look (new), view-robots | no |
-| U. A sanitized test build (libc++ hardening + UBSan; ASan has no runtime in this toolchain) and lift places after a raise (U2 done 2026-12-12; U1 open; the bad_alloc fix dce0773 done) | `docs/tasks/U-sanitizer-and-lifts.md` | build, tests, elevators | maybe (U2) |
-| V. Venues in construction: a town raises cinemas and theaters as it grows or as their halls fill; hall kinds stay in their halls (planned 2026-12-12; re-plan after X and Y: lots and owners change) | `docs/tasks/V-venue-construction.md` | game-kit, units, construction, construction-sites (new), construction-venues (new), inspector, statistics | yes |
-| W. The asset viewer: the lab shows any prop, the robot figure, the metro car or a sculta model with its generation options (planned 2026-12-12, not started) | `docs/tasks/W-asset-viewer.md` | rendering, asset-draws (new), lab-assets (new), building-lab | no |
-| X. Streets with buildings along them: 22 m streets, blocks of different sizes, the land a 1 m grid, every building on a frontage of its street, corners gone (done 2026-12-13; user to look in the game) | `docs/tasks/X-streets-and-land.md` | depot-track, view-core, view-metro, generation, streets, land (new), saves, city-buildings, validation, construction, construction-redevelopment, metro-authority, view-massing, view-interiors, view-robots, construction-plots, project-lists | yes (v79 to v82) |
-| Y. Businesses that are born, grow and die: the venue part is built (robots found venue businesses that grow and close, save 83, 2026-12-15); the rest is planned | `docs/tasks/Y-businesses-adjusted.md` (the venue part), `docs/tasks/Y-businesses.md` (the rest) | saves, settlement, business-names (new), businesses (new), units, corporations, careers, founding, inspector, statistics, chronicle | yes (v83) |
-| Z. No empty buildings (homes towers laid out as offices, malls with no shops) and staged tests that build a tiny world by hand (Z1-Z6 done 2026-12-13; Z7 open) | `docs/tasks/Z-rooms-and-staged-tests.md` | architect, city-buildings, generation, staged-tests (new) | no |
-| AA. The metro planner grows the metro again: extensions step to the next node on the axis, `ArrivesFrom` reads the arriving segment's span, new lines leave the lattice, and a crossing is a station of both lines or the step does not cross (done 2026-12-15; user to check the metro in the game) | `docs/tasks/AA-metro-planner.md` | transit-growth, network-plan, tests | no |
-| AB. A loading screen while the city starts: a black window with the status of the step loading - the save is read and rebuilt, the renderer and the city view are prepared (done 2026-12-15; user to check the loading screen in the game) | `docs/tasks/AB-loading-screen.md` | loading-screen (new), startup, ui | no |
-| AC. The loading screen turns while the world loads on a worker thread: a spinner under the status, the world loaded on a worker while the screen stays alive (done 2026-12-15; user to check the loading screen in the game) | `docs/tasks/AC-loading-turns.md` | loading-screen, startup | no |
-| AD. Screen-space reflections: wet streets, walls, glass and metal mirror the city on the fresh NEE master (done 2026-12-19; user to check in the game) | `docs/tasks/AD-screen-space-reflections.md` | rendering | no |
-| AE. Noir weather: the city rains often - dry spells 4-24 hours, rain 1-10, every spell real rain (done 2026-12-19; user to check in the game) | `docs/tasks/AE-noir-weather.md` | basics | no |
-| AF. Glass roofs over the metro stops: a semi-transparent panel over each canopy keeps the riders dry and visible from above (done 2026-12-19; user to check in the game) | `docs/tasks/AF-metro-glass-roofs.md` | station-roofs (new) | no |
-| AG. Sign ads: every `PieceKind::Sign` piece - billboards, beam panels, blade signs, storefront and factory bands - wears a poster of the Ozon671 universe (Brepsi, Колхоз, Тихий Дэн) in one of four shapes; the hospital's lit cross stays neon; AG4 keeps billboards off most roofs, ~10% of them carrying one (done 2026-12-19; user to check in the game) | `docs/tasks/AG-sign-ads.md` | sign-ads (new), building-kit, building-features, view-massing, view-interiors, building-lab, rendering | no |
-| AH. The boot loads through NEE's AsyncAssetLoader: the textures decode and the models import on the loader's workers beside the world worker, the renderer and the city view consume what they prepared, and the renderer's GL steps run under the loading screen (done 2026-12-19; user to check the boot in the game) | `docs/tasks/AH-async-loading.md` | boot-assets (new), rendering, startup, ui, view-massing, view-interiors, metro-infra, view-trains | no |
-| AI. Workplace redevelopment on the wage payback: while jobs are short, the oldest workplace whose owner sees a wage payback in rebuilding it goes down for a taller Work Yard; the demolition closes its workspaces and the staff are laid off (done 2026-12-19) | `docs/tasks/AI-workplace-redevelopment.md` | construction, construction-demolition, construction-redevelopment, construction-sites (new), construction-workplace-redevelopment (new) | no |
-| AJ. Delivery: the save and the UI settings move to %LOCALAPPDATA% so an update never touches a city; a main menu (splash, Continue, New Game) comes first and asks GitHub Releases for a newer version from there - optional, staged, applied by a tiny updater exe the game spawns at clean exit (re-planned 2026-12-20: itch.io dropped over its AI-content rules, then the menu added; reworked 2026-12-20: decision 14 swaps the Windows built-ins for conan libraries and the updater exe; the download moves to libcurl with Schannel, decision 15) | `docs/tasks/AJ-delivery-and-updates.md` | startup, ui, menu (new), updater (new) | no |
-| P. Items (paused): P0-P2c done (items saved and stocked, nothing uses them); to be planned again later as items' production and distribution | `docs/tasks/P-items.md` | items | - |
+| S. The game builds with the lab's kit: no Stacked and Staggered, exteriors from kit pieces, one description for sim and view, lots, new venue styles (done 2026-12-12, S0-S8; user to look in the game) | git history: `docs/tasks/S-kit-in-game.md` | generation, saves, view-massing, game-kit (new) | yes (v68 to v78) |
+| S3. The architect's plan moves into the sim (done 2026-12-08; user to look in the game) | git history: `docs/tasks/S3-architect-in-sim.md` (done, keep for S4's anchors) | building-kit, lab-plan, lab-*, sim/architect (new) | no |
+| S4-S5. Lots of every size; rooms from the architect's units; plates go (S4a done 2026-12-08, save 69; S5a done 2026-12-08, save 70; S5b done 2026-12-08, save 71; S5c done 2026-12-09, save 72 - the sim's plates are gone, the view's copy in `app/Plates.*` until S6c; S6 next) | git history: `docs/tasks/S4-lots-and-rooms.md` | saves, city-buildings, construction, view-massing, game-kit | yes, each step |
+| S6. The inside view is the lab's cutaway; robots at its furniture and on its ways (S6a-S6f done 2026-12-11; user to look at the cutaway, the workplaces' ground floors first) | git history: `docs/tasks/S6-inside-view.md` | view-interiors, view-robots, view-routes, floor-plans | yes in S6a only |
+| S7. Demolition and redevelopment when the extra rent pays (done 2026-12-11, S7a-S7c; user to look in the game) | git history: `docs/tasks/S7-redevelopment.md` | construction, careers, property, saves | yes (v74 to v76) |
+| S8. The venue styles in the game: bigger blocks (140 m), the six workplace venue styles, cinema and theater as standalone venue buildings (done 2026-12-12, saves 77 and 78; user to look in the game) | git history: `docs/tasks/S8-venue-styles.md` | city-buildings, city-styles, generation, saves, validation, outings, units, careers, view-massing, view-core | yes (v77, v78) |
+| T. Detailed metro trains from sculta, inside and out; two doors a side (done 2026-12-12; user to look in the game) | git history: `docs/tasks/T-metro-trains.md` | assets, boarding, view-metro, metro-look (new), view-robots | no |
+| U. A sanitized test build (libc++ hardening + UBSan; ASan has no runtime in this toolchain) and lift places after a raise (U2 done 2026-12-12; U1 open; the bad_alloc fix dce0773 done) | git history: `docs/tasks/U-sanitizer-and-lifts.md`; open step U1: REQ-242 | build, tests, elevators | maybe (U2) |
+| V. Venues in construction: a town raises cinemas and theaters as it grows or as their halls fill; hall kinds stay in their halls (planned 2026-12-12; re-plan after X and Y: lots and owners change) | git history: `docs/tasks/V-venue-construction.md`; open steps V1-V5: REQ-253..REQ-257 | game-kit, units, construction, construction-sites (new), construction-venues (new), inspector, statistics | yes |
+| W. The asset viewer: the lab shows any prop, the robot figure, the metro car or a sculta model with its generation options (planned 2026-12-12, not started) | git history: `docs/tasks/W-asset-viewer.md`; open steps W1-W4: REQ-258..REQ-261 | rendering, asset-draws (new), lab-assets (new), building-lab | no |
+| X. Streets with buildings along them: 22 m streets, blocks of different sizes, the land a 1 m grid, every building on a frontage of its street, corners gone (done 2026-12-13; user to look in the game) | git history: `docs/tasks/X-streets-and-land.md` | depot-track, view-core, view-metro, generation, streets, land (new), saves, city-buildings, validation, construction, construction-redevelopment, metro-authority, view-massing, view-interiors, view-robots, construction-plots, project-lists | yes (v79 to v82) |
+| Y. Businesses that are born, grow and die: the venue part is built (robots found venue businesses that grow and close, save 83, 2026-12-15); the rest is planned | git history: `docs/tasks/Y-businesses-adjusted.md` (the venue part), `docs/tasks/Y-businesses.md` (the rest); open steps Y1-Y10: REQ-243..REQ-252 | saves, settlement, business-names (new), businesses (new), units, corporations, careers, founding, inspector, statistics, chronicle | yes (v83) |
+| Z. No empty buildings (homes towers laid out as offices, malls with no shops) and staged tests that build a tiny world by hand (Z1-Z6 done 2026-12-13; Z7 open) | git history: `docs/tasks/Z-rooms-and-staged-tests.md`; open step Z7: REQ-262 | architect, city-buildings, generation, staged-tests (new) | no |
+| AA. The metro planner grows the metro again: extensions step to the next node on the axis, `ArrivesFrom` reads the arriving segment's span, new lines leave the lattice, and a crossing is a station of both lines or the step does not cross (done 2026-12-15; user to check the metro in the game) | git history: `docs/tasks/AA-metro-planner.md` | transit-growth, network-plan, tests | no |
+| AB. A loading screen while the city starts: a black window with the status of the step loading - the save is read and rebuilt, the renderer and the city view are prepared (done 2026-12-15; user to check the loading screen in the game) | git history: `docs/tasks/AB-loading-screen.md` | loading-screen (new), startup, ui | no |
+| AC. The loading screen turns while the world loads on a worker thread: a spinner under the status, the world loaded on a worker while the screen stays alive (done 2026-12-15; user to check the loading screen in the game) | git history: `docs/tasks/AC-loading-turns.md` | loading-screen, startup | no |
+| AD. Screen-space reflections: wet streets, walls, glass and metal mirror the city on the fresh NEE master (done 2026-12-19; user to check in the game) | git history: `docs/tasks/AD-screen-space-reflections.md` | rendering | no |
+| AE. Noir weather: the city rains often - dry spells 4-24 hours, rain 1-10, every spell real rain (done 2026-12-19; user to check in the game) | git history: `docs/tasks/AE-noir-weather.md` | basics | no |
+| AF. Glass roofs over the metro stops: a semi-transparent panel over each canopy keeps the riders dry and visible from above (done 2026-12-19; user to check in the game) | git history: `docs/tasks/AF-metro-glass-roofs.md` | station-roofs (new) | no |
+| AG. Sign ads: every `PieceKind::Sign` piece - billboards, beam panels, blade signs, storefront and factory bands - wears a poster of the Ozon671 universe (Brepsi, Колхоз, Тихий Дэн) in one of four shapes; the hospital's lit cross stays neon; AG4 keeps billboards off most roofs, ~10% of them carrying one (done 2026-12-19; user to check in the game) | git history: `docs/tasks/AG-sign-ads.md` | sign-ads (new), building-kit, building-features, view-massing, view-interiors, building-lab, rendering | no |
+| AH. The boot loads through NEE's AsyncAssetLoader: the textures decode and the models import on the loader's workers beside the world worker, the renderer and the city view consume what they prepared, and the renderer's GL steps run under the loading screen (done 2026-12-19; user to check the boot in the game) | git history: `docs/tasks/AH-async-loading.md` | boot-assets (new), rendering, startup, ui, view-massing, view-interiors, metro-infra, view-trains | no |
+| AI. Workplace redevelopment on the wage payback: while jobs are short, the oldest workplace whose owner sees a wage payback in rebuilding it goes down for a taller Work Yard; the demolition closes its workspaces and the staff are laid off (done 2026-12-19) | git history: `docs/tasks/AI-workplace-redevelopment.md` | construction, construction-demolition, construction-redevelopment, construction-sites (new), construction-workplace-redevelopment (new) | no |
+| AJ. Delivery: the save and the UI settings move to %LOCALAPPDATA% so an update never touches a city; a main menu (splash, Continue, New Game) comes first and asks GitHub Releases for a newer version from there - optional, staged, applied by a tiny updater exe the game spawns at clean exit (re-planned 2026-12-20: itch.io dropped over its AI-content rules, then the menu added; reworked 2026-12-20: decision 14 swaps the Windows built-ins for conan libraries and the updater exe; the download moves to libcurl with Schannel, decision 15) | git history: `docs/tasks/AJ-delivery-and-updates.md` | startup, ui, menu (new), updater (new) | no |
+| P. Items (paused): P0-P2c done (items saved and stocked, nothing uses them); to be planned again later as items' production and distribution | git history: `docs/tasks/P-items.md`; paused: REQ-263 | items | - |
 
 ## 9. Detail pages (the pattern from task A)
 
@@ -443,19 +454,22 @@ step that does what task A did for organizations:
    or a colour.
 6. Add the new files to modules in `scripts/context_budget.py`.
 
-## 10. REQ tags (the retro-trace index)
+## 10. REQ tags (the requirements registry)
 
-Every rule of a completed task carries a REQ number in the retro-trace
-index (`.specify/memory/retro-trace-index.md`): 34 task positions,
-REQ-001..REQ-241, final - never renumber. A rule's site in the code
-carries a bare tag - `// REQ-XXX` in C++, `# REQ-XXX` in scripts - and
-the task file's step headers carry `[REQ-XXX]` tokens; the chain runs
-both ways, requirement to code and code back to requirement (the
-constitution's Gate 3, `.specify/memory/constitution.md`). Find a rule's
-site with `rg "REQ-237"`; the index's entry for its task gives the rule's
-full text, its Sources and Tests files and its notes. The backfill ran
-one commit per task with REQs - 33 in all, J carrying none - from
-bea7b30 (task A) to efe2dfb (task AJ, 2026-12-21); a backfill commit is
-comments only, proven by build and ctest - 32 of 33; task O's
-backfill, 3d3d349, was proven by diff review instead (every hunk a
-pure insertion, zero deletions).
+Every rule carries a REQ number in the requirements registry
+(`docs/REQUIREMENTS.md`), the sole source of requirements: 34 task
+positions, REQ-001..REQ-241, final - never renumber; open and paused
+steps carry REQ-242..REQ-263, one per step. A rule's site in the code
+carries a bare tag - `// REQ-XXX` in C++, `# REQ-XXX` in scripts; the
+chain runs both ways, requirement to code and code back to requirement
+(the constitution's Gate 3, `.specify/memory/constitution.md`). Find a
+rule's site with `rg "REQ-237"`; the registry's entry for its task gives
+the rule's full text, its Sources and Tests files and its notes (read one
+domain slice or grep the REQ id, never the whole ~190 KB file). The
+registry replaced the retro-trace index (`.specify/memory/retro-trace-index.md`)
+and the task files (`docs/tasks/`), both retired to git history on
+2026-12-21. The backfill ran one commit per task with REQs - 33 in all,
+J carrying none - from bea7b30 (task A) to efe2dfb (task AJ, 2026-12-21);
+a backfill commit is comments only, proven by build and ctest - 32 of
+33; task O's backfill, 3d3d349, was proven by diff review instead (every
+hunk a pure insertion, zero deletions).

@@ -1,8 +1,10 @@
 # Mechapunk roadmap
 
 Where the game and its engine stand, and what is left, as of 2026-12-06.
-Plans for every remaining task, cut into steps that fit a small model,
-are in `docs/tasks/`, indexed by `docs/IMPLEMENTATION_GUIDE.md`.
+Plans for every remaining task, cut into steps that fit a small model, live
+in the requirements registry `docs/REQUIREMENTS.md` (REQ-242..REQ-263; read
+one domain slice or grep a REQ id, never the whole file), indexed by
+`docs/IMPLEMENTATION_GUIDE.md`. The retired task files are in git history.
 The goal is a cyberpunk robot city at Dwarf Fortress level of detail: every
 building, room, store and robot can be seen and inspected.
 

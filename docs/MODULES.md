@@ -4,9 +4,10 @@ Mechapunk is split so that any one task fits a small model's context (about
 57k tokens). A **module** is what a task needs open at once: its sources, the
 headers it leans on, and its tests. Each is at most 25k tokens, leaving room
 for the instructions, the guide's section and the work. Open one module, plus
-`docs/IMPLEMENTATION_GUIDE.md` and the task file in `docs/tasks/` for the
-step you are doing, and nothing else unless a compile error points
-elsewhere.
+`docs/IMPLEMENTATION_GUIDE.md` and the requirement's entry in
+`docs/REQUIREMENTS.md` for the step you are doing (grep `REQ-XXX`; read one
+domain slice, never the whole ~190 KB file), and nothing else unless a
+compile error points elsewhere.
 
 `scripts/context_budget.py` holds the list below and checks it (ctest runs it
 as `ContextBudget`): every source file belongs to a module, no file is over
