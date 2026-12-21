@@ -199,6 +199,7 @@ private:
         }
     }
 
+    // REQ-097
     [[nodiscard]] FacadeKit KitOf(const Mass& mass) const {
         switch (mass.kind) {
             case MassKind::Glass: return FacadeKit::Curtain;

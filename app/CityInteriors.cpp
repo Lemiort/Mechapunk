@@ -105,6 +105,7 @@ const InteriorReplan& CityView::ReplanOf(const sim::Building& building) {
                                  : std::span<const sim::Project>{};
         // The plans alone: a building not open draws no inside, and its rooms'
         // ways start at their doors.
+        // REQ-099
         found = replans_
                     .insert_or_assign(building.id.value,
                                       ClosedReplan{.floors = building.floors,
@@ -255,6 +256,7 @@ void CityView::SubmitInterior(RenderQueue& queue, const WorldFrame& frame,
     // The cutaway (task R, step R4): the building's own walls up to the open
     // floor, nothing above it, and the open floor standing on a slab the
     // shape of its plate.
+    // REQ-099
     const sim::Building* building = city_.FindBuilding(selection.building);
     const auto worldBox = [&](vec3 minimum, vec3 maximum) {
         const vec3 a = ToWorld(shape, current, minimum);

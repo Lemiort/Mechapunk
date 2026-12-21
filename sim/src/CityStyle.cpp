@@ -20,6 +20,7 @@ namespace {
 // habitat is never a shed; a workplace never a pair of twin towers. The
 // order is the order the styles are counted in below,
 // so it is part of the style a given building gets.
+// REQ-093
 struct Massing {
     BuildingStyle style;
     std::uint32_t minFloors;

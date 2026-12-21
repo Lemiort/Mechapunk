@@ -314,6 +314,7 @@ private:
             Changed(ImGui::Checkbox("bevelled towers (Forma)", &p_.bevels));
         }
         Changed(DetailPanels(p_));
+        // REQ-099
         if (ImGui::CollapsingHeader("Cutaway", ImGuiTreeNodeFlags_DefaultOpen)) {
             Changed(ImGui::Checkbox("open a floor", &cutaway_));
             if (cutaway_) {

@@ -55,6 +55,7 @@ struct RoomUnit {
 // its door - out of the unit it stands in (`WayOut`), or, where no unit is
 // left for it, from the spot to its floor's core and on (`WayFromCore`).
 // Lot-centred metres. Nothing where the floor holds no plan.
+// REQ-098
 [[nodiscard]] std::vector<NavPoint> WayOutOf(const InteriorReplan& replan, std::uint32_t floor,
                                              const RoomPlan& room, std::size_t spot);
 

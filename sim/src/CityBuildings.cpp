@@ -56,6 +56,7 @@ constexpr std::array kStoreOrder{
 // rule however tall the building asks - is held by no height at all; then
 // the workplace stands at the height that held the most places, the most a
 // plan gives it, rather than climbing forever.
+// REQ-095
 std::uint32_t FloorsFor(BuildingKind kind, EntityId id, std::uint32_t jobs,
                         BuildingStyle& style, Lot& lot, double centrality,
                         std::uint32_t deskArea, const VenueLook* venue = nullptr) {

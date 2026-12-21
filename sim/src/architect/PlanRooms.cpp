@@ -13,6 +13,7 @@
 namespace mechapunk {
 namespace {
 
+// REQ-092
 // The plates of every floor, verbatim from the simulation's BuildingForm.cpp
 // (task R, step R1), a file-local copy as `app/Plates.cpp` keeps: `HomesOfFloor`
 // caps the homes at the frames the view draws, and a room the view cannot draw
@@ -38,6 +39,7 @@ struct FloorPlate {
     bool slimCore{false};
 };
 
+// REQ-096
 enum class CorePlace : std::uint8_t { West, Middle };
 
 // A number from the id and a salt, the same on every machine, for the choices
@@ -203,6 +205,7 @@ std::uint32_t HomesOn(const FloorPlate& plate, sim::ApartmentClass kind) noexcep
 // draws a room in a frame of one of these, so a workspace past the count
 // would stand in no frame and its robots would have no way out (task S5c,
 // the cap `HomesOfFloor` keeps, for the workplaces' rooms).
+// REQ-094
 std::uint32_t WorkspacesOn(const FloorPlate& plate) noexcept {
     if (plate.plant) {
         return 0;
@@ -279,6 +282,7 @@ std::uint32_t RentPercentOf(sim::ApartmentClass kind) noexcept {
 
 }  // namespace
 
+// REQ-100
 std::vector<std::pair<std::size_t, sim::ApartmentClass>> HomesOfFloor(
     const sim::Building& building, const LabFloorPlan& plan, std::uint32_t floor) {
     // The homes of the floor, in plan order, to count them and name the rooms

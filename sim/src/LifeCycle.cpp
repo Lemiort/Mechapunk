@@ -250,6 +250,7 @@ void World::AddNewcomer() {
                                               (1U << ((firstDayOff + 1) % kDaysPerWeek)));
     // No more interests than there are: a setting above that would never be
     // reached and the loop would never end.
+    // REQ-101
     const int interests = static_cast<int>(std::min<std::int64_t>(
         state_.settings.population.newcomerInterests, kInterestCount));
     while (std::popcount(robot.interests) < interests) {

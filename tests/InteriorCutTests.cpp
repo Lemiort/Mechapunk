@@ -42,6 +42,7 @@ float CutAt(std::uint32_t open, const mechapunk::KitParams& params) {
 // pieces with no ornament mesh loaded, and on two with one loaded: floors
 // under the open one whole, the open floor cut at the lab's height with its
 // furniture whole, nothing above it.
+// REQ-099
 TEST(InteriorCut, TheCutKeepsTheOpenFloorAtOrUnderTheCut) {
     const mechapunk::KitParams params;
     constexpr std::uint32_t open = 1;
