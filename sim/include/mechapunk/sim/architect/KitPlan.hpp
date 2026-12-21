@@ -1,5 +1,6 @@
 #pragma once
 
+// REQ-119
 // The building lab's architect's recipe (mechapunk-buildings). A building
 // stands on a lot of 1 x 1 m tiles, a rectangle of the street grid like a
 // lot in a city builder. Its style is the recipe: the lot sizes it accepts
