@@ -26,7 +26,9 @@ Quick reference:
   machine is free.
 - Keep modules small: `python scripts/context_budget.py` (also in ctest) must
   pass; split files by topic as `docs/MODULES.md` describes.
-- Subagent dispatches pin the model to `basalt/qwen4-35b#medium`: OpenCode
-  leaves the reasoning effort unset when none is given and the provider's
-  default applies, so pin it explicitly - the user's standing choice is
-  medium unless they say otherwise.
+- Dispatch work to the OpenCode agent roster by name - planner, coder,
+  researcher, reviewer, task-runner, quick-fixer. Model and reasoning
+  settings are pinned in the agent configs, not in instruction files:
+  OpenCode leaves the reasoning effort unset when none is given and the
+  provider's default applies, so pin it explicitly there - the user's
+  standing choice is medium unless they say otherwise.
