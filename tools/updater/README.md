@@ -19,8 +19,11 @@ below is the whole interface:
 
 The exe waits, then mirrors the payload over the install folder under a
 retry (five attempts, two seconds apart, for the transient locks an
-antivirus scan leaves behind), replaces its own exe with the payload's and
-clears the marker. `UpdateApply.hpp` is plain std::filesystem and takes the
+antivirus scan leaves behind), replaces its own exe with the payload's,
+cleans the staging folder - the install folder is the source of truth from
+then on, and the host's data directory must not keep an update's worth of
+payload per version - and clears the marker. `UpdateApply.hpp` is plain
+std::filesystem and takes the
 own exe's name from its caller; `Process.hpp` carries the kit's one OS
 reading - the wait and the own-exe path - in a Windows and a POSIX branch.
 The exe links statically on Windows (decision 19): the mirror overwrites the

@@ -207,3 +207,59 @@ TEST_F(UpdateFilesTest, AZipThatIsNotThereFailsTheStage) {
     // The stage failed before the marker: no update stands.
     EXPECT_FALSE(fs::exists(marker));
 }
+
+// Decision 20: every install checks and stages by itself.
+TEST_F(UpdateFilesTest, TheInstallKeyStandsPerInstallFolder) {
+    const fs::path first = root_ / "install-a";
+    const fs::path second = root_ / "install-b";
+    fs::create_directories(first);
+    fs::create_directories(second);
+
+    const std::string key = UpdateFolderKey(first);
+    // The same folder keys the same everywhere...
+    EXPECT_EQ(UpdateFolderKey(first), key);
+    // ...and a different folder keys differently.
+    EXPECT_NE(UpdateFolderKey(second), key);
+    // Sixteen lower-case hex characters - a folder name safe anywhere.
+    ASSERT_EQ(key.size(), 16u);
+    EXPECT_TRUE(std::all_of(key.begin(), key.end(), [](char character) {
+        return (character >= '0' && character <= '9') ||
+               (character >= 'a' && character <= 'f');
+    }));
+}
+
+TEST_F(UpdateFilesTest, TheUpdateFolderStandsUnderTheInstallKey) {
+    const fs::path install = root_ / "install";
+    fs::create_directories(install);
+    const fs::path update = UpdateDirectoryFor(root_, install);
+    EXPECT_EQ(update, root_ / "update" / UpdateFolderKey(install));
+    // Two installs stand side by side under update, never in one another's
+    // folder.
+    EXPECT_NE(UpdateDirectoryFor(root_, root_ / "install-2"), update);
+}
+
+TEST_F(UpdateFilesTest, TheSweepTakesTheSharedLayoutsLeftovers) {
+    const fs::path updateRoot = root_ / "update";
+    fs::create_directories(updateRoot / kUpdateStagingName / "Mechapunk-0.1.3");
+    {
+        std::ofstream(updateRoot / "Mechapunk-0.1.3.zip") << "zip";
+        std::ofstream(updateRoot / "Mechapunk-0.1.3.zip.sha256") << "hash";
+        std::ofstream(updateRoot / "latest.json") << "{}";
+        std::ofstream(updateRoot / kUpdateMarkerName) << "marker";
+        std::ofstream(updateRoot / kUpdateStagingName / "Mechapunk-0.1.3" /
+                      "file.txt") << "payload";
+        // A per-install folder (decision 20) stands beside the old-layout
+        // names and survives the sweep with its files.
+        fs::create_directories(updateRoot / "0123456789abcdef");
+        std::ofstream(updateRoot / "0123456789abcdef" / "pending") << "keep";
+    }
+
+    SweepOldUpdateLayout(updateRoot);
+
+    EXPECT_FALSE(fs::exists(updateRoot / "Mechapunk-0.1.3.zip"));
+    EXPECT_FALSE(fs::exists(updateRoot / "Mechapunk-0.1.3.zip.sha256"));
+    EXPECT_FALSE(fs::exists(updateRoot / "latest.json"));
+    EXPECT_FALSE(fs::exists(updateRoot / kUpdateMarkerName));
+    EXPECT_FALSE(fs::exists(updateRoot / kUpdateStagingName));
+    EXPECT_TRUE(fs::exists(updateRoot / "0123456789abcdef" / "pending"));
+}

@@ -1,12 +1,17 @@
 #pragma once
 
-// The update's files (task AJ5, decision 14): the hash check and the
-// staging, header-only like UserData.hpp - the game reaches them through
-// Updater.cpp and layout_tests reads them without linking it. The zip comes
-// out with miniz, the conan library decision 14 named in place of the
-// tar.exe decision 11 chose; the hash is the tree's own SHA256, because no
-// conan recipe fits it (picohash is absent from conan-center and openssl
-// does not build under mingw).
+// The update's files (task AJ5, decision 14; decision 20): the hash check
+// and the staging, header-only like UserData.hpp - the game reaches them
+// through Updater.cpp and layout_tests reads them without linking it. The
+// zip comes out with miniz, the conan library decision 14 named in place of
+// the tar.exe decision 11 chose; the hash is the tree's own SHA256, because
+// no conan recipe fits it (picohash is absent from conan-center and openssl
+// does not build under mingw). Decision 20 gives every install its own
+// update folder under the user data directory - update/<key>, the key a
+// short SHA256 of the install folder's path - so two installs never share a
+// marker, a staging or a zip, and the game cleans what an applied update
+// leaves behind (the zip once the staging stands, the staging once the
+// apply lands - the kit's RemoveStaging).
 
 #include <miniz/miniz.h>
 
@@ -156,6 +161,68 @@ struct Sha256 {
 };
 
 }  // namespace detail
+
+// The install's update folder key (decision 20): the first 16 hex characters
+// of the SHA256 of the install folder's absolute path, so every install
+// stands under its own key and two installs sharing the user data directory
+// never share an update's files. The same folder keys the same everywhere -
+// the path the OS hands the exe is stable - and the hash keeps the key a
+// fixed-length name that is safe as a folder anywhere. A renamed folder
+// keys anew: the check re-stages and the install updates on from there.
+[[nodiscard]] inline std::string UpdateFolderKey(
+        const std::filesystem::path& installDir) {
+    std::error_code ec;
+    const std::filesystem::path absolute =
+        std::filesystem::weakly_canonical(installDir, ec);
+    const std::u8string text = (ec ? installDir : absolute).u8string();
+    detail::Sha256 sha;
+    sha.Update(reinterpret_cast<const std::uint8_t*>(text.data()),
+               text.size());
+    std::uint8_t digest[32];
+    sha.Finish(digest);
+    static constexpr char kHex[] = "0123456789abcdef";
+    std::string key;
+    key.reserve(16);
+    for (int index = 0; index < 8; ++index) {
+        key.push_back(kHex[digest[index] >> 4]);
+        key.push_back(kHex[digest[index] & 0x0F]);
+    }
+    return key;
+}
+
+// The install's update folder (decision 20): update/<key> under the user
+// data directory, holding the marker, the staging and - only between the
+// download and the staging - the zip and its .sha256.
+[[nodiscard]] inline std::filesystem::path UpdateDirectoryFor(
+        const std::filesystem::path& userDataDir,
+        const std::filesystem::path& installDir) {
+    return userDataDir / "update" / UpdateFolderKey(installDir);
+}
+
+// Sweeps the shared layout's leftovers (decision 20): the update folder's
+// root once held one install's marker, staging folder, zips and hash dump,
+// shared by every install; the per-install folders now stand under it, and
+// these old-layout names go. The per-install folders - hex keys - do not
+// match any of the names and are left alone. Best effort: the sweep never
+// fails the check that runs it.
+inline void SweepOldUpdateLayout(const std::filesystem::path& updateRoot) {
+    std::error_code ec;
+    for (std::filesystem::directory_iterator begin(updateRoot, ec), end{};
+         begin != end; begin.increment(ec)) {
+        if (ec) {
+            break;
+        }
+        const std::string name = begin->path().filename().string();
+        const bool zip = name.size() > 4 &&
+                         name.compare(name.size() - 4, 4, ".zip") == 0;
+        const bool hashFile = name.size() > 7 &&
+                              name.compare(name.size() - 7, 7, ".sha256") == 0;
+        if (zip || hashFile || name == "latest.json" ||
+            name == kUpdateMarkerName || name == kUpdateStagingName) {
+            std::filesystem::remove_all(begin->path(), ec);
+        }
+    }
+}
 
 // The SHA256 of a file as lower-case hex, nothing when the file cannot be
 // read. The tree's own SHA256 (decision 14), chunked over the file.

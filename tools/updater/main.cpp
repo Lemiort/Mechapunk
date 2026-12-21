@@ -5,7 +5,8 @@
 // mirror never runs while the game still holds a file of the install folder
 // open - then mirrors the staging payload over the install folder (skipping
 // its own running exe), replaces its own exe with the payload's (decision
-// 16) and clears the marker. The apply retries (decision 18): a transient
+// 16), cleans the staging folder it no longer needs and clears the marker.
+// The apply retries (decision 18): a transient
 // lock clears in seconds, and on any failure after its attempts it exits
 // without clearing - the marker stands and the next clean exit tries again.
 // The kit lifts into another game as it stands (README.md beside this file):
@@ -81,6 +82,11 @@ int main(int argc, char** argv) {
     if (!applied) {
         return 1;
     }
+    // The cleanup (decision 20's contract): the staging folder goes once
+    // the apply lands - the install folder is the source of truth from now
+    // on, and the host's user data directory must not keep an update's
+    // worth of extracted payload. Best effort, as RemoveStaging answers.
+    updater::RemoveStaging(staging);
     std::error_code ec;
     std::filesystem::remove(marker, ec);
     return 0;

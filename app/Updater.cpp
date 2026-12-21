@@ -4,7 +4,8 @@
 // version comparison, the parse of the release JSON - are header-inline in
 // Updater.hpp and the update's files in UpdateFiles.hpp; the download is
 // libcurl, linked in-process (Schannel on Windows, the OS' own TLS), so no
-// process is spawned and this file needs no OS header of its own.
+// process is spawned. The one OS reading is Platform.hpp's ExeFolder - the
+// install folder the update's files stand under (decision 20).
 
 #include <curl/curl.h>
 #include <spdlog/spdlog.h>
@@ -15,6 +16,7 @@
 #include <mutex>
 #include <string>
 
+#include "Platform.hpp"
 #include "UpdateFiles.hpp"
 #include "Updater.hpp"
 #include "UserData.hpp"
@@ -99,12 +101,18 @@ CURLcode DownloadFile(const std::string& url,
 UpdateCheckResult CheckLatestRelease() {
     UpdateCheckResult result;
 
-    // The JSON lands in the update folder under the user data directory,
-    // beside where task AJ5 stages the download.
+    // The JSON lands in this install's update folder (decision 20): the
+    // install folder's own key under the user data directory, so every
+    // install checks and stages by itself and two installs never share the
+    // update's files. The shared layout's leftovers - one install's marker,
+    // staging, zips and hash dump beside every other install's - are swept
+    // from the root once, best effort.
+    const std::filesystem::path updateRoot = UserDataDirectory() / "update";
     const std::filesystem::path updateDirectory =
-        UserDataDirectory() / "update";
+        UpdateDirectoryFor(UserDataDirectory(), ExeFolder());
     std::error_code ec;
     std::filesystem::create_directories(updateDirectory, ec);
+    SweepOldUpdateLayout(updateRoot);
     const std::filesystem::path jsonPath = updateDirectory / "latest.json";
 
     // The download blocks - it runs on the menu's worker, never on the
@@ -148,8 +156,11 @@ UpdateCheckResult CheckLatestRelease() {
 
 UpdateFlowState DownloadAndStageUpdate(const std::string& zipUrl,
                                        const std::string& sha256Url) {
+    // This install's update folder (decision 20): the check made it stand
+    // moments ago, and the zip, its hash, the staging and the marker all
+    // live under it - the install's own, keyed by its folder.
     const std::filesystem::path updateDirectory =
-        UserDataDirectory() / "update";
+        UpdateDirectoryFor(UserDataDirectory(), ExeFolder());
     std::error_code ec;
     std::filesystem::create_directories(updateDirectory, ec);
 
@@ -189,6 +200,14 @@ UpdateFlowState DownloadAndStageUpdate(const std::string& zipUrl,
         spdlog::info("Update: staging failed.");
         return UpdateFlowState::Failed;
     }
+    // The zip and its .sha256 go once the staging stands (decision 20):
+    // the apply mirrors from the staging, never from the zip, so they are
+    // dead weight from now on - and the user data directory must not grow
+    // an update's worth per version. Best effort: a leftover zip only costs
+    // its disk, a re-staging of the same version overwrites it, and the
+    // staged update never waits on it.
+    std::filesystem::remove(zipPath, ec);
+    std::filesystem::remove(hashPath, ec);
     spdlog::info("Update: staged - the updater applies it when the game "
                  "closes.");
     return UpdateFlowState::Staged;

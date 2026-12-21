@@ -293,19 +293,21 @@ SaveStanding ReadSaveStanding(const Options& options) {
 
 void SpawnUpdaterIfStaged() {
     // Decision 14: the update applies when the game closes. When the marker
-    // stands under the update folder, spawn the updater exe detached with
-    // the paths and this process's id: it waits for the process to exit -
-    // so the mirror never runs while the install folder holds an open
-    // file - then mirrors the staging payload, replaces its own exe
-    // (decision 16) and clears the marker.
+    // stands under this install's update folder (decision 20: the folder
+    // the install's own key stands under, so two installs never share a
+    // marker), spawn the updater exe detached with the paths and this
+    // process's id: it waits for the process to exit - so the mirror never
+    // runs while the install folder holds an open file - then mirrors the
+    // staging payload, replaces its own exe (decision 16), cleans the
+    // staging it no longer needs and clears the marker.
+    const std::filesystem::path exeFolder = ExeFolder();
     const std::filesystem::path updateDirectory =
-        UserDataDirectory() / "update";
+        UpdateDirectoryFor(UserDataDirectory(), exeFolder);
     const std::filesystem::path markerPath = updateDirectory / kUpdateMarkerName;
     std::error_code ec;
     if (!std::filesystem::exists(markerPath, ec)) {
         return;
     }
-    const std::filesystem::path exeFolder = ExeFolder();
     const std::vector<std::string> arguments = {
         "--staging", (updateDirectory / kUpdateStagingName).string(),
         "--install", exeFolder.string(),

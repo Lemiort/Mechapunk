@@ -242,3 +242,20 @@ TEST_F(UpdateApplyTest, TheRetryRidesOutATransientBlocker) {
     EXPECT_EQ(attempts, 2U);
     EXPECT_EQ(ReadFile(install / "mechapunk.exe"), "new exe");
 }
+
+// Decision 20's cleanup: the staging folder goes once the apply lands - the
+// install folder is the source of truth from then on, and the host's data
+// directory must not keep an update's worth of payload.
+TEST_F(UpdateApplyTest, RemoveStagingTakesTheStagingFolder) {
+    const fs::path staging = root_ / "staging";
+    WriteFile(staging / "Mechapunk-0.2.0" / "mechapunk.exe", "exe");
+    WriteFile(staging / "Mechapunk-0.2.0" / "textures" / "a.png", "png");
+
+    EXPECT_TRUE(RemoveStaging(staging));
+    EXPECT_FALSE(fs::exists(staging));
+}
+
+TEST_F(UpdateApplyTest, RemoveStagingAnswersTrueWhenThereIsNothing) {
+    // A staging that is not there is already clean: true, no error raised.
+    EXPECT_TRUE(RemoveStaging(root_ / "missing"));
+}

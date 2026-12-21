@@ -194,6 +194,29 @@ never forced.
     static updater over the installed one, run the kit's apply, copy
     the static one back over the payload's), and from v0.1.4 on every
     bundle carries the static updater.
+20. **Every install checks and stages by itself, and the data directory
+    stops growing** (user-driven, 2026-12-21, from the 0.1.2-folder
+    install's 0.1.4 apply that the 0.1.3-folder install ate): the
+    update's files - the marker, the staging, the zips and the hash
+    dump - stood under one shared folder (`%LOCALAPPDATA%\Mechapunk\
+    update`), while the apply's target is each exe's own folder. Two
+    installs sharing the data directory therefore raced: whichever
+    exited first applied the shared payload to its own folder and
+    cleared the marker, and the other install's staged update never
+    applied. The update folder is per-install now: `update/<key>`, the
+    key the first 16 hex characters of the SHA256 of the install
+    folder's path (`UpdateFiles.hpp`'s `UpdateFolderKey`, and
+    `UpdateDirectoryFor`), so two installs never share an update's
+    files - latest.json rides along per install. And the growth goes:
+    the zip and its .sha256 leave once the staging stands (the apply
+    mirrors from the staging, never from the zip), the staging folder
+    leaves once the apply lands (the kit's `RemoveStaging`, called by
+    the updater's main after the retry holds), and the check sweeps
+    the shared layout's leftovers from the root once
+    (`SweepOldUpdateLayout`). What decision 20 does not change: two
+    games from one install still race - the updater waits for the pid
+    that spawned it, and a sibling's mapped files still block the
+    mirror; single-instance is a door of its own.
 
 ## Steps
 

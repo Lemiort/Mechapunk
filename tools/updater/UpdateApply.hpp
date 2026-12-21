@@ -205,6 +205,19 @@ namespace detail {
     return true;
 }
 
+// The cleanup: the staging folder goes once an apply lands - the install
+// folder is the source of truth from then on, and the user data directory
+// must not keep an update's worth of extracted payload per version. Best
+// effort: a leftover staging costs disk, never correctness - the next
+// staging cleans it anyway - so the answer is logged nowhere and fails
+// nothing. True when the folder is gone or was never there.
+[[nodiscard]] inline bool RemoveStaging(
+        const std::filesystem::path& stagingDir) {
+    std::error_code ec;
+    std::filesystem::remove_all(stagingDir, ec);
+    return !ec;
+}
+
 // Decision 18's retry shape: the apply's attempts, and the pause between
 // two of them. A transient lock - an AV scan holding a file the extraction
 // just wrote, the class the first real update's apply hit - clears in
