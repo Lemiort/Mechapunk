@@ -144,6 +144,7 @@ struct ConstructionSettings {
     // an eviction does (CareersHomes.cpp). At 0 the notice has no nights:
     // a project made with it moves its tenants out the night it is made and
     // demolishes when the building stands empty.
+    // REQ-141 REQ-142 REQ-146
     std::int64_t noticeNights{3};
 
     // Nights of extra rent a redevelopment must pay back before the owner

@@ -38,6 +38,7 @@ enum class ProjectKind : std::uint8_t { Build, Demolish };
 // `daysLeft` counts the nights still to go. `WorldState` keeps the projects
 // sorted by building id, so the same world reviews them the same way
 // everywhere (rule 1).
+// REQ-145 REQ-146
 struct Project {
     EntityId building;
     EntityId owner;

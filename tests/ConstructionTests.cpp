@@ -288,6 +288,7 @@ TEST(Construction, GrowsOneFloorPerNightAndEndsWhenDone) {
     }
 }
 
+// REQ-140
 TEST(Construction, ADemolitionTakesAnEmptyBuildingDownFloorByFloor) {
     // The other kind of project (task S7a): a hand-made empty block on free
     // land, and a Demolish project of the nights a 12-floor building takes at

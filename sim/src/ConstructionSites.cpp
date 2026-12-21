@@ -193,6 +193,7 @@ bool World::StartSite(BuildingKind kind, EntityId owner, std::uint32_t floors,
     return false;
 }
 
+// REQ-144
 void World::StartRedevelopmentSites(
     const std::vector<Redevelopment>& redeveloped) {
     if (redeveloped.empty()) {

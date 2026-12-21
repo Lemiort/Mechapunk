@@ -25,6 +25,7 @@
 namespace mechapunk::sim {
 using namespace construction;
 
+// REQ-143
 void World::ReviewRedevelopment(bool homesShortNow) {
     if (!homesShortNow) {
         // No redevelopment without the shortage the nightly build reads.

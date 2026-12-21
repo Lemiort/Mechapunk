@@ -13,7 +13,7 @@ how to make room in a module). One step, one commit; tick it in this file.
 
 ## Steps
 
-### - [x] S7a. Demolition is a project (construction, saves)
+### - [x] S7a. Demolition is a project (construction, saves) [REQ-140] [REQ-145]
 **Depends on:** S5c. **Save change:** yes.
 **Open:** `sim/include/mechapunk/sim/Construction.hpp` (`Project`,
 `ProjectReason`, `IsUnderConstruction`), `sim/src/Construction.cpp`
@@ -134,7 +134,7 @@ at it, the v73 fixture goes, and the README's table row and prose follow
   repointed, the v73 fixture deleted and the README's table row and prose
   updated; `SaveTests`' hand-made project JSON carries the new `kind` key.
 
-### - [x] S7b. Moving out (careers, property)
+### - [x] S7b. Moving out (careers, property) [REQ-141] [REQ-142] [REQ-146]
 **Depends on:** S7a. **Save change:** yes.
 **Open:** `sim/src/CareersHomes.cpp` (`ReviewHomes`: the eviction path at
 :52-74 - the debt trigger at :61, `pick`'s skip of a building a project
@@ -280,7 +280,7 @@ sim number moves).
   run reproduces the S5c Day 6 record exactly (9794 walks, 10 late,
   161064 earned, 107472 spent, 18471 rent, money 984721).
 
-### - [x] S7c. The owner's rule (construction)
+### - [x] S7c. The owner's rule (construction) [REQ-143] [REQ-144]
 **Depends on:** S7b. **Save change:** yes - the setting is saved state (the
 guide's recipe, step 4: "It is saved state: bump the version"), and the new
 event kind is a format change too (rule 3: "an enum value").
