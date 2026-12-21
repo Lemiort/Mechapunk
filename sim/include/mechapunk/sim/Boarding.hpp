@@ -44,6 +44,7 @@ struct PlacePoint {
 // 30 seats); standing places in the aisle and by the doors, within ±4000
 // along; everything within ±1200 across and at least 400 mm apart. The cab
 // and the gangway take the ends of the car (task T).
+// REQ-157
 [[nodiscard]] PlacePoint PlaceOf(std::uint32_t place, std::uint32_t seats,
                                  std::uint32_t standing);
 

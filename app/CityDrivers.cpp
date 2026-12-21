@@ -33,6 +33,7 @@ namespace {
 
 // A driver's place at the driving end of its train, from the train's middle:
 // the cab's seat of the car there (task T, step T4).
+// REQ-159
 constexpr float kCabMeters = kCarOffsets.back() + kCabSeatMeters;
 
 // Crew room to platform and back, and how early a driver is on the platform.

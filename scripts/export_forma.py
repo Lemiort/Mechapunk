@@ -33,6 +33,7 @@ SMOOTH_CREASE = 40.0
 
 def target_of(name: str) -> pathlib.Path:
     """The OBJ a model exports to: the metro car's (task T1) and the robot's in their own folders."""
+    # REQ-155
     folder = METRO if name.startswith("metro_") else ROBOT if name.startswith("robot_") else MODELS
     folder.mkdir(parents=True, exist_ok=True)
     return folder / f"{name}.obj"

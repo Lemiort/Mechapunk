@@ -60,6 +60,7 @@ void CityView::SubmitTrains(RenderQueue& queue, double renderTick) {
         const bool running = state.phase == sim::TrainState::Phase::Running;
         const LineFrame frame = FrameOf(state.line);
         // The doors on the platform's side slide open while it stands there.
+        // REQ-156
         const vec3 right = RightOf(train.forward);
         const bool platformRight =
             glm::dot(frame.across * static_cast<float>(state.side), right) > 0.0F;
@@ -67,6 +68,7 @@ void CityView::SubmitTrains(RenderQueue& queue, double renderTick) {
         // Head lamps at the driving end and tail lamps at the other, out of
         // the depot; a train reversing in a tail track changes them over. The
         // car ahead (`cars` back) has its cab ahead, the other is turned.
+        // REQ-158
         const bool frontDrives = state.cabAhead >= 0.0;
         const bool lit = state.phase != sim::TrainState::Phase::InDepot;
         for (std::size_t index = 0; index < train.cars.size(); ++index) {

@@ -193,6 +193,7 @@ inline constexpr std::uint32_t kDrawnStanding = 24;
 // The way a rider on place `place` faces once seated (task T, step T4):
 // across the car toward the aisle, its back to the wall its seat hangs on;
 // nothing for a standing place.
+// REQ-159
 [[nodiscard]] inline std::optional<vec3> SeatedFacing(std::uint32_t place, const CarPose& car) {
     const sim::PlacePoint point = sim::PlaceOf(place, kDrawnSeats, kDrawnStanding);
     if (!point.seated) {

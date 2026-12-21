@@ -60,7 +60,7 @@ one at each seated place.
 
 ## Steps
 
-### - [x] T1. The models (assets, scripts)
+### - [x] T1. The models (assets, scripts) [REQ-155]
 **Depends on:** nothing. **Save change:** no.
 **Open:** `scripts/export_forma.py`; one ornament for the style:
 `assets/forma/door.forma`; the Forma skill (`~/.agents/skills/forma/SKILL.md`).
@@ -105,7 +105,7 @@ above; the body has no vertex in the four door openings; the door leaf is
   (iso, front, side, cut from above), not committed; the game has not drawn
   them yet (T3).
 
-### - [x] T2. Places fit the car (boarding)
+### - [x] T2. Places fit the car (boarding) [REQ-157]
 **Depends on:** nothing. **Save change:** no (places are not saved
 geometry; bookings are rebuilt from routes).
 **Open:** `sim/src/Boarding.cpp` (lines 1-90), `sim/include/mechapunk/sim/Boarding.hpp`,
@@ -128,7 +128,7 @@ lopsided, and a seat at 4600 would reach 4825 mm, into the cab's wall at
 `Boarding.PlacesAreInsideTheCarAndApart` checks 30 + 32. The quick run is
 unchanged (money 1028190): the places move only where riders are drawn.
 
-### - [x] T3. The view draws the new train (view-metro, new module metro-look)
+### - [x] T3. The view draws the new train (view-metro, new module metro-look) [REQ-156] [REQ-158]
 **Depends on:** T1, T2. **Save change:** no.
 **Open:** `app/CityMetro.cpp` (`SubmitTrains` and the constants above it),
 `app/KitLook.hpp` (how meshes are loaded and lit), `external/NEE/include/RenderQueue.hpp`
@@ -184,7 +184,7 @@ for - and the windows darken (`kGlassTint` 0.2/0.27/0.3) and thicken
 (`kTrainGlassOpacity` 0.6): tinted glass that mirrors the city by day and
 lets a hint of the lit saloon through at night.
 
-### - [x] T4. Riders sit, drivers sit in the cab (view-robots, route-walks)
+### - [x] T4. Riders sit, drivers sit in the cab (view-robots, route-walks) [REQ-159]
 **Depends on:** T3. **Save change:** no.
 **Open:** `app/CityDrivers.cpp` (`kCabMeters`), `app/RouteWalks.hpp`
 (`PlaceAboardAt`), `rg -n "Pose::Standing|riding" app/CityView.cpp`.

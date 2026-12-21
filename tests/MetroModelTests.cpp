@@ -137,6 +137,7 @@ TEST(MetroModel, DoorsPushOutBeforeTheySlide) {
 // Task T, step T3: on a posed car - level, or climbing a ramp, its cab
 // ahead or turned back - each pair of door leaves stands round a door the
 // riders use (`DoorAt`, RouteWalks.hpp), closed, and slides apart open.
+// REQ-156
 TEST(MetroModel, DoorLeavesStandAtTheRidersDoors) {
     constexpr float kUnit = mechapunk::CityView::kUnitsPerMeter;
     for (const glm::vec3 forward : {glm::vec3{0.0F, 0.0F, 1.0F},
