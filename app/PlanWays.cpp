@@ -479,6 +479,7 @@ std::vector<NavPoint> WayOut(const KitParams& params, const LabInterior& interio
                 // the way. A closed unit there keeps the walk below, through
                 // its door. A coreless floor above the ground has no way down
                 // at all; venue rooms stand only on the ground floor.
+                // REQ-154
                 const glm::vec3 front{start.x, 0.0F, inside.z1 + wall + 0.8F};
                 const std::vector<LabRect> halls = WallsIn(plan, inside, &unit);
                 const bool crossed = std::ranges::any_of(halls, [&](const LabRect& box) {

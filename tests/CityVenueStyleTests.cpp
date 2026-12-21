@@ -40,6 +40,7 @@ sim::City Generate(std::uint64_t seed, std::uint32_t residents) {
 // task Z, step Z3), at its style's least lot
 // (the style's own most for a style that fits the corner), at the lab's
 // floors, and the city's save reads back.
+// REQ-148 REQ-149
 TEST(CityVenues, EveryVenueStyleStandsOnTheLabsLot) {
     std::map<sim::BuildingStyle, std::uint32_t> seen;
     for (const std::uint64_t seed : {1ULL, 7ULL, 33ULL, 90ULL}) {

@@ -57,6 +57,7 @@ struct Station {
 
 // A venue building (task S8c) is neither: a cinema or a theater standing on
 // its own lot, whose rooms are venues robots visit and work in.
+// REQ-150
 enum class BuildingKind : std::uint8_t { Habitat, Workplace, Venue };
 
 // How a building is built: the shape of each of its floors and its roof. The
@@ -74,6 +75,7 @@ enum class BuildingStyle : std::uint8_t {
     Shed,        // A low workshop under sawtooth roof lights.
     // The lab's venue styles, which a workplace type stands in (task S8b):
     // `StyleOf` never picks them, the type does.
+    // REQ-152
     Mall,           // A sales hall of two to four floors.
     MiniMarket,     // A small corner shop.
     PoliceStation,  // Three floors of desks and cells.
@@ -286,6 +288,7 @@ struct CityParams {
     // to the next in 90 to 230 m (task X, step X7c4: with the corner lots
     // gone a lot stands anywhere along its street, so short blocks just hold
     // fewer buildings). Not saved state: only newly generated cities rescale.
+    // REQ-147
     std::uint32_t blockMinMeters{90};
     std::uint32_t blockMaxMeters{230};
     // Apartments and workspaces are added until both hold this many.

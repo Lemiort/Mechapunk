@@ -129,6 +129,7 @@ LotRange LotRangeOf(const sim::Building& building) {
             .maxDepth = static_cast<std::uint32_t>(std::max(minDepth, maxDepth))};
 }
 
+// REQ-149
 Lot LotFor(const sim::Building& building, double centrality) {
     const LotRange range = LotRangeOf(building);
     const double share =

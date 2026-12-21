@@ -38,6 +38,7 @@ struct glz::meta<mechapunk::sim::NodeId> {
 
 // Enum names are spelled out so renaming a C++ enumerator cannot silently
 // change the save format.
+// REQ-153
 template <>
 struct glz::meta<mechapunk::sim::BuildingKind> {
     using enum mechapunk::sim::BuildingKind;
@@ -57,6 +58,7 @@ struct glz::meta<mechapunk::sim::BuildingStyle> {
                   "hospital", Hospital, "warehouse", Warehouse, "factory", Factory,
                   "cinema", Cinema, "theater", Theater, "dorm", Dorm);
 };
+// REQ-153
 template <>
 struct glz::meta<mechapunk::sim::RoomKind> {
     using enum mechapunk::sim::RoomKind;

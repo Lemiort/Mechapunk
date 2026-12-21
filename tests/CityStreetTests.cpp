@@ -115,6 +115,7 @@ TEST(City, BuildingsStandOnSeparateLots) {
 // Blocks differ in size (task X, decision 2): every column gap and every
 // row gap is drawn from [blockMinMeters, blockMaxMeters], and every street
 // edge is as long as the distance between its two nodes.
+// REQ-147
 TEST(City, BlockGapsAreInRangeAndEdgesMatchNodeDistance) {
     const sim::CityParams params;
     sim::Pcg32 random = sim::Pcg32::FromSeed(5);

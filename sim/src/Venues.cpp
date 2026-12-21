@@ -125,6 +125,7 @@ constexpr VenueRules kBlackMarket{.label = "black market",
 // The cinema and the theater (task S8c) stand in venue buildings of their
 // own, never in a habitat's shopfront. Seats are a screen's or an
 // auditorium's; the staff are the projectionist and ushers, the crew.
+// REQ-150
 constexpr VenueRules kCinema{.label = "cinema",
                              .opensAt = Hour(12),
                              .closesAt = Hour(2),

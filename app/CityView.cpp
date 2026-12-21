@@ -57,6 +57,7 @@ constexpr vec3 kHabitatNeon{0.1F, 0.9F, 1.0F};
 constexpr vec3 kWorkplaceNeon{1.0F, 0.2F, 0.8F};
 
 // A venue building (a cinema, a theater; task S8d) glows amber.
+// REQ-154
 constexpr vec3 kVenueNeon{1.0F, 0.75F, 0.15F};
 
 vec3 NeonOf(const sim::Building& building) {

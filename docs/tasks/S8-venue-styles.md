@@ -70,7 +70,7 @@ one heavy process at a time; sim output goes to files under
 `Select-String` only. Foreground ctest dies near the end - run it in the
 background.
 
-### - [x] S8a. Bigger blocks (blockMeters 80 -> 140)
+### - [x] S8a. Bigger blocks (blockMeters 80 -> 140) [REQ-147]
 **Depends on:** nothing. **Save change:** no (`blockMeters` is not saved
 state; only newly generated cities rescale).
 **Open:** `sim/include/mechapunk/sim/City.hpp` (`CityParams::blockMeters`
@@ -95,7 +95,7 @@ numbers down as the baseline later steps reproduce); the 40-day run at 10000
 robots before and after, because blockMeters rescales the whole city and
 shifts every walk distance.
 
-### - [x] S8b. The six workplace venue styles
+### - [x] S8b. The six workplace venue styles [REQ-148] [REQ-149] [REQ-152]
 **Depends on:** S8a. **Save change:** yes, v77 (oldest 77).
 **Open:** `sim/include/mechapunk/sim/City.hpp` (`BuildingStyle` :46,
 `RoomKind` :61), `sim/src/CityStyle.cpp` (`kWorkplaceMassing` :38-46,
@@ -142,7 +142,7 @@ validates; the fixture round-trips.
 **Check:** build; ctest; quick run (record moves - new baseline); 40-day
 before/after (new jobs and wages shift long-run balance).
 
-### - [x] S8c. Cinema and theater venue buildings (sim)
+### - [x] S8c. Cinema and theater venue buildings (sim) [REQ-150] [REQ-151] [REQ-153]
 **Depends on:** S8a, S8b. **Save change:** yes, v78 (oldest 78).
 **Open:** `sim/include/mechapunk/sim/City.hpp` (`BuildingKind` :40,
 `BuildingStyle` :46, `RoomKind` :61), `sim/include/mechapunk/sim/Venues.hpp`,
@@ -182,7 +182,7 @@ round-trips.
 **Check:** build; ctest; quick run (record moves - new baseline); 40-day
 before/after (new entertainment venues shift social/fun balance).
 
-### - [x] S8d. Cinema and theater in the view
+### - [x] S8d. Cinema and theater in the view [REQ-154]
 **Depends on:** S8c. **Save change:** no (view only).
 **Open:** `app/CityView.cpp` (the `kind == Habitat` checks :234, :442, the
 placement loop :219-255), `app/CityViewInternal.hpp` (`kQuadrantOffset` :36,

@@ -334,6 +334,7 @@ City GenerateAt(const CityParams& params, Pcg32& random, EntityIdAllocator& ids,
     // The cinemas and theaters (task S8c): venue buildings on lots of their
     // own, a pair for every 2500 residents and at least one of each. Drawn
     // after the workplaces, so no earlier draw moves.
+    // REQ-151
     if (!seedTown) {
         const std::uint32_t pairs = std::max<std::uint32_t>(1, params.residents / 2500);
         for (const RoomKind kind : {RoomKind::Cinema, RoomKind::Theater}) {

@@ -54,6 +54,7 @@ inline constexpr std::array kWorkplaceTypes{
                   .shift = {.startMinute = 22 * 60, .lengthMinutes = 480,
                             .wage = 120, .handsNeeded = 1}},
     // The venue workplaces (task S8b), each in the lab's style of its own.
+    // REQ-148
     WorkplaceType{"Mall", "Sales Floor", {10 * 60, 600, 95, 2}, VenueLook{BuildingStyle::Mall, 2, 4}},
     WorkplaceType{"Mini-Market", "Counter", {6 * 60, 900, 85, 1},
                   VenueLook{BuildingStyle::MiniMarket, 1, 2}},
