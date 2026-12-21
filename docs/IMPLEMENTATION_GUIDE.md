@@ -456,4 +456,6 @@ site with `rg "REQ-237"`; the index's entry for its task gives the rule's
 full text, its Sources and Tests files and its notes. The backfill ran
 one commit per task with REQs - 33 in all, J carrying none - from
 bea7b30 (task A) to efe2dfb (task AJ, 2026-12-21); a backfill commit is
-comments only, proven by build and ctest.
+comments only, proven by build and ctest - 32 of 33; task O's
+backfill, 3d3d349, was proven by diff review instead (every hunk a
+pure insertion, zero deletions).
