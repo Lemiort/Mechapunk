@@ -86,6 +86,7 @@ std::vector<CityView::StaticItem> CityView::KitItems(const sim::Building& buildi
         LoadKitMeshes();
     }
     const KitParams params = PlanParamsOf(building);
+    // REQ-116
     const std::vector<KitPiece> pieces = GenerateBuilding(params);
     std::vector<StaticItem> items;
     items.reserve(pieces.size());

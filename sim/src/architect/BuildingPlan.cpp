@@ -77,6 +77,7 @@ std::uint64_t LotHash(sim::EntityId id) noexcept {
 
 }  // namespace
 
+// REQ-112
 LabStyle PlanStyleOf(const sim::Building& building) {
     if (building.kind == sim::BuildingKind::Workplace) {
         using enum sim::BuildingStyle;
@@ -93,6 +94,7 @@ LabStyle PlanStyleOf(const sim::Building& building) {
     return RulesStyleOf(building.kind, building.style);
 }
 
+// REQ-111
 KitParams PlanParamsOf(const sim::Building& building) {
     KitParams params = DefaultsOf(PlanStyleOf(building));
     params.lotWidth = static_cast<int>(building.lotWidth);

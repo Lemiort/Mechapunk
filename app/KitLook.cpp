@@ -97,6 +97,7 @@ vec3 KitNeon(std::uint64_t seed) {
     return kNeon.at(seed % kNeon.size());
 }
 
+// REQ-118
 bool WindowLit(std::uint64_t seed, std::uint32_t floor, std::uint32_t index, float share) {
     std::uint32_t hash = (index * 2654435761U) ^ (floor * 83492791U) ^ static_cast<std::uint32_t>(seed * 73856093U);
     hash ^= hash >> 15U;

@@ -16,6 +16,7 @@ using enum LabStyle;
 
 // The ranges of the home and office styles take in the game's lot (26 by 22)
 // and every floor count the game gives them (task S, step S1).
+// REQ-114
 constexpr std::array<StyleRules, kLabStyles> kRules{{
     {.name = "dorm", .minWidth = 14, .maxWidth = 80, .minDepth = 10, .maxDepth = 22,
      .minFloors = 1, .maxFloors = 40, .kit = FacadeKit::Punched, .shopfront = true},

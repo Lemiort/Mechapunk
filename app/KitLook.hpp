@@ -1,5 +1,6 @@
 #pragma once
 
+// REQ-117
 // How the building kit's pieces look (task S, step S2): the colour of each
 // kind of piece, the building's neon, which windows are lit at night, and
 // each piece as a draw - a box, or an ornament's mesh fitted into the

@@ -52,6 +52,7 @@ std::vector<sim::Building> Buildings() {
     return buildings;
 }
 
+// REQ-111
 TEST(BuildingPlan, KeepsTheLotsFloorsAndStorey) {
     for (const sim::Building& building : Buildings()) {
         const KitParams params = PlanParamsOf(building);
@@ -66,6 +67,7 @@ TEST(BuildingPlan, KeepsTheLotsFloorsAndStorey) {
     }
 }
 
+// REQ-112
 TEST(BuildingPlan, StylesFollowKindAndRooms) {
     sim::Building home{.id = sim::EntityId{3}, .kind = sim::BuildingKind::Habitat, .floors = 6};
     home.style = sim::BuildingStyle::Terraced;
@@ -86,6 +88,7 @@ bool Same(const KitPiece& a, const KitPiece& b) {
            a.ornament == b.ornament && a.facing == b.facing;
 }
 
+// REQ-115
 TEST(BuildingPlan, PiecesStayOnTheLot) {
     int buildings = 0;
     for (const sim::Building& building : Buildings()) {
@@ -116,6 +119,7 @@ TEST(BuildingPlan, PiecesStayOnTheLot) {
 // A building costs the view a draw per mesh and material (task S, step
 // S2): no more than its materials and its ornaments' meshes, whatever its
 // style, with every ornament loaded and a lit part on every third.
+// REQ-117
 TEST(BuildingPlan, ABuildingDrawsOncePerMaterialAndOrnament) {
     KitMeshes meshes;
     for (std::size_t ornament = 1; ornament < static_cast<std::size_t>(kOrnaments); ++ornament) {

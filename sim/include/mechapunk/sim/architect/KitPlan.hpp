@@ -125,6 +125,7 @@ struct KitParams {
     std::uint64_t seed{1};
     // Where the front door stands along the street (lot meters from the
     // west end); unset, the middle of the front block.
+    // REQ-113
     std::optional<float> doorX;
 
     // The massing.
