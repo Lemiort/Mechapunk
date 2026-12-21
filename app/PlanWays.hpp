@@ -52,6 +52,7 @@ namespace mechapunk {
 // floor 0. Ground shops leave through their own street frontage; deck
 // access (a gallery) walks the deck to the core's door. Nothing when the
 // floor has no plan. Every leg is split so no step is 2 m or more long.
+// REQ-137
 [[nodiscard]] std::vector<NavPoint> WayOut(const KitParams& params, const LabInterior& interior,
                                            std::uint32_t floor, const LabUnit& unit,
                                            std::optional<glm::vec3> from);

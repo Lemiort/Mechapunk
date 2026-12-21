@@ -265,6 +265,7 @@ void CityView::SubmitInterior(RenderQueue& queue, const WorldFrame& frame,
     };
     if (building != nullptr) {
         // Kit massing: below the open floor whole, the open floor cut, nothing above.
+        // REQ-138
         const std::span<const KitPiece> massing = interior_ && interior_->building == building->id.value
                                                       ? std::span<const KitPiece>{interior_->massing}
                                                       : std::span<const KitPiece>{};
@@ -306,6 +307,7 @@ void CityView::SubmitInterior(RenderQueue& queue, const WorldFrame& frame,
     // height or its recorded demands change (`OpenInteriorOf`); the batches,
     // when the floor changes. A building gone from the city keeps its
     // fallback slab alone.
+    // REQ-134
     if (building != nullptr) {
         if (!kitLoaded_) {
             LoadKitMeshes();
@@ -383,6 +385,7 @@ void CityView::SubmitInterior(RenderQueue& queue, const WorldFrame& frame,
     }
     const std::vector<RoomPlan>& rooms = RoomsOn(selection.building, current);
     // Lift cars in shaft-based boxes from the re-planned floor's core.
+    // REQ-138
     std::vector<float> doorMiddles;
     std::vector<LabRect> shaftRects;
     glm::vec3 shift{0.0F, 0.0F, 0.0F};
@@ -432,6 +435,7 @@ void CityView::SubmitInterior(RenderQueue& queue, const WorldFrame& frame,
         // The tile a room is picked by (task S6, steps S6b and S6f): the
         // rectangle of the unit the room stands in on the re-planned floor,
         // or its floor's core where no unit is left for it (`RoomsOfFloor`).
+        // REQ-135
         const auto [tileMinimum, tileMaximum] = worldBox(room.minimum, room.maximum);
         roomTiles_.push_back({.room = room.room, .box = {tileMinimum, tileMaximum}});
         if (room.room == selection.room) {

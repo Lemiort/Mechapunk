@@ -82,7 +82,7 @@ interior, a dormitory the lab's dorm). The step below says the reads.
 
 ## Steps
 
-### - [x] S6a. What the plan was cut with is saved (construction)
+### - [x] S6a. What the plan was cut with is saved (construction) [REQ-133]
 
 **Depends on:** S5c. **Save change:** yes - 72 to 73.
 **Open:** `sim/src/Construction.cpp` (rg -n "raiseFloor|HomeDemand" for the
@@ -119,7 +119,7 @@ habitat branch), `sim/include/mechapunk/sim/City.hpp` (`Building`),
    exactly (9794 walks, 10 late, 161064 earned, 107472 spent, 18471 rent,
    money 984721) - the simulation does not change, so neither do its numbers.
 
-### - [x] S6b. The cutaway draws the plan (view-interiors)
+### - [x] S6b. The cutaway draws the plan (view-interiors) [REQ-134] [REQ-135]
 
 **Depends on:** S6a. **Save change:** no.
 **Open:** `app/CityInteriors.cpp` (`SubmitInterior`, `PlanOf`, the
@@ -192,7 +192,7 @@ floorHeight + slabThickness + kCutHeight`); through `LookOf` and the
    units with `IsShop(unit.kind)` - the alignment S6c's robots stand on.
    **Check:** build, ctest; the user looks in the game.
 
-### - [x] S6c. Robots at the furniture (view-robots)
+### - [x] S6c. Robots at the furniture (view-robots) [REQ-136]
 
 **Depends on:** S6b. **Save change:** no.
 **Open:** `app/CityRobots.cpp` (`AssignSpots`), `app/Interior.hpp`
@@ -232,7 +232,7 @@ it to map pieces to rooms):
   outside every wall; residents asleep stand on beds.
   **Check:** build, ctest; the user looks.
 
-### - [x] S6d. Ways through the plan (view-routes, floor-plans)
+### - [x] S6d. Ways through the plan (view-routes, floor-plans) [REQ-137]
 
 **Depends on:** S6c. **Save change:** no.
 **Open:** `app/Interior.cpp` (`WayToCore`, `Flights`, `ElevatorDoor`,
@@ -295,7 +295,7 @@ module is near its budget — give it to the module that fits and update
   crossing a wall.
   **Check:** build, ctest; the user follows a robot home.
 
-### - [x] S6e. The cutaway on the kit's massing, the lamps and the lift cars (view-interiors, view-robots, view-lights)
+### - [x] S6e. The cutaway on the kit's massing, the lamps and the lift cars (view-interiors, view-robots, view-lights) [REQ-138]
 
 **Depends on:** S6d. **Save change:** no.
 **Open:** `app/CityInteriors.cpp` (`SubmitInterior` — the cutaway's
@@ -353,7 +353,7 @@ scripts/context_budget.py` exits 0; the quick run reproduces the record
    proof).
    **Check:** build, ctest; the user looks at the open building's cutaway.
 
-### - [x] S6f. The old floor plans go (floor-plans, view-massing)
+### - [x] S6f. The old floor plans go (floor-plans, view-massing) [REQ-139]
 
 **Depends on:** S6e. **Save change:** no — if the re-sourcing forces one,
 STOP; that is a different step.

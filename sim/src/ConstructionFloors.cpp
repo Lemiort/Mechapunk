@@ -44,6 +44,7 @@ void World::RaiseFloor(Building& building, Project& project) {
         // (task S6, step S6a), before a room of the plan is pushed; a site
         // rising the same night records its own read, and a dormitory's
         // plan ignores the demand just the same.
+        // REQ-133
         building.floorDemand.push_back({.floor = floor, .demand = demand});
         KitParams plan = HabitatPlanParams(target, demand);
         if (IsDormitorySite(building)) {

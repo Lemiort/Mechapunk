@@ -1,3 +1,4 @@
+// REQ-139
 // A floor's rooms read off the re-plan (task S6, steps S6c and S6f): each
 // sim room stands in the unit `RoomUnitsOf` gives it, its tile the unit's
 // rectangle, and its spots come from the pieces `FurnishInterior` laid in
@@ -42,6 +43,7 @@ struct SpotForm {
     bool counter{false};
 };
 
+// REQ-136
 std::optional<SpotForm> FormOf(Ornament ornament) {
     switch (ornament) {
         // Lying on the bed: the mattress top under the robot.

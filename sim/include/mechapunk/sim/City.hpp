@@ -180,6 +180,7 @@ struct Shift {
 // OneBedroom, TwoBedroom, Penthouse), the same array `HabitatPlanParams`
 // reads. Only construction-raised floors are listed, sorted by floor; a
 // building generation made has none.
+// REQ-133
 struct FloorDemand {
     std::uint32_t floor{};
     std::array<std::uint16_t, 4> demand{};
