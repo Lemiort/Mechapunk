@@ -92,6 +92,7 @@ void AcceptsTracks(const std::string& json) {
 
 // A part's condition runs from destroyed to whole and no further, in either
 // direction.
+// REQ-067
 TEST(Validation, RejectsAPartOutOfConditionRange) {
     const sim::World world = sim::World::Generate({.seed = 3, .robots = 60});
     RejectsBody(EditBody(world, 0, [](sim::SaveDocument& body) {
@@ -143,6 +144,7 @@ TEST(Validation, RejectsAnImpossibleDominantHand) {
 // whole (step L12). A robot at no wear would sit at the whole cap, where one
 // more condition is already outside 0 to 1000 and refused by the rule of
 // step L2a, so the city's first robot with some wear is the one checked.
+// REQ-067
 TEST(Validation, RejectsBasicPartsAboveTheWearCap) {
     const sim::World world = sim::World::Generate({.seed = 3, .robots = 60});
     const auto state = world.State();

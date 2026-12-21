@@ -16,6 +16,7 @@ struct Robot;
 struct BodySettings;
 enum class RoomKind : std::uint8_t;
 
+// REQ-056
 enum class BodyPart : std::uint8_t { Head, Torso, LeftHand, RightHand, Legs };
 
 // What a robot can carry in a hand: one item per working hand.

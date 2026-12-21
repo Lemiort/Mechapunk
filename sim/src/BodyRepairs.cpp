@@ -9,6 +9,7 @@
 
 namespace mechapunk::sim {
 
+// REQ-065
 std::uint32_t World::TendBody(Robot& robot, const Room& venue) {
     const BodySettings& settings = state_.settings.body;
     const bool clinic = venue.kind == RoomKind::Clinic;

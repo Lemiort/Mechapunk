@@ -31,6 +31,7 @@ void WalksForAWhile(sim::Robot& robot, const sim::City& city) {
                                   .toNode = city.nodes.front().id}};
 }
 
+// REQ-057
 TEST(Body, CapBodyCapsHeadAndTorsoOnly) {
     sim::Robot robot;
     robot.wear = 400;
@@ -70,6 +71,7 @@ TEST(Body, WornOutRobotHasDestroyedHeadAndTorso) {
 // exactly as much condition as wear it took, never above the cap; a part
 // damaged beyond what the wear explains is mended only by that much, and a
 // hand or a leg is not mended by wear at all (step L12 fits those).
+// REQ-057
 TEST(Body, MendBodyFollowsTheWearItTook) {
     sim::Robot robot;
     for (sim::PartState& part : robot.body.parts) {
@@ -108,6 +110,7 @@ TEST(Body, MendBodyNeverGoesAboveTheCap) {
     EXPECT_EQ(Condition(robot, sim::BodyPart::Head), 50);
 }
 
+// REQ-056
 TEST(Body, TheFivePartsAreEachTheirOwn) {
     sim::Body body;
     for (const sim::BodyPart part :
@@ -196,6 +199,7 @@ TEST(Body, BodySurvivesASaveRoundTrip) {
 // Walking wears the legs: one condition point for every hundred minutes on
 // the way (step L4). Nothing reads leg condition yet, so the walk is the only
 // thing the test needs to see.
+// REQ-059
 TEST(Body, WalkingWearsTheLegs) {
     // A new city starts at tick 0, too early for a walk of 1000 minutes.
     sim::World city = sim::World::Generate({.seed = 5, .robots = 20});
@@ -236,6 +240,7 @@ TEST(Body, WalkingWearsTheLegs) {
 // Work wears the hands, the dominant one more (step L5): after ten nights of a
 // town at work, every robot with a job has lost more in its dominant hand than
 // in the other, and robots without a job lost nothing.
+// REQ-059
 TEST(Body, WorkWearsTheDominantHandMore) {
     // Injuries (fights, dodgy parts, robberies) hurt a hand too, so they are
     // off here.
@@ -261,6 +266,7 @@ TEST(Body, WorkWearsTheDominantHandMore) {
 
 // An injury takes condition from the one part `(id + tick) % 5` names, never
 // below 0, and a lost part has nothing to hurt (step L6).
+// REQ-060
 TEST(Body, HurtBodyHurtsOnePartPickedWithoutADraw) {
     sim::Robot robot;
     robot.id = sim::EntityId{7};
@@ -293,6 +299,7 @@ TEST(Body, HurtBodyHurtsOnePartPickedWithoutADraw) {
 
 // A robot with lost legs crawls to a clinic and goes nowhere else for its
 // outings (step L8); a town of healthy robots visits every kind of venue.
+// REQ-061
 TEST(Body, RobotsWithoutLegsOnlyGoToClinics) {
     sim::WorldState state = sim::World::Generate({.seed = 5, .robots = 1000}).State();
     for (sim::Robot& robot : state.robots) {
@@ -406,6 +413,7 @@ TEST(Body, RobotsPickThingsUpAndPutThemDown) {
     EXPECT_TRUE(sim::ValidateWorldState(city.State()));
 }
 
+// REQ-064
 TEST(Body, PickUpFillsFreeHandsAndPutDownEmptiesTheNamedItems) {
     const sim::BodySettings settings;
     sim::Robot robot;
@@ -426,6 +434,7 @@ TEST(Body, PickUpFillsFreeHandsAndPutDownEmptiesTheNamedItems) {
 // are counted, not the robots still out of work at the end: a town with
 // openings hires the fired back within days (task X, X8: denser towns have
 // them), which says nothing about the rule.
+// REQ-062
 TEST(Body, OneHandedWorkersLoseTheirJobsInWorkshops) {
     const auto jobsLost = [](bool loseAHand) {
         sim::WorldState state = sim::World::Generate({.seed = 5, .robots = 600}).State();
@@ -472,6 +481,7 @@ void WearOut(sim::Robot& robot, sim::BodyPart part) {
 
 // The torso is the power (step L11): a robot with a damaged torso runs its
 // battery down faster, so the town's average charge after a day is lower.
+// REQ-063
 TEST(Body, ADamagedTorsoDrainsTheBatteryFaster) {
     sim::World whole = Town([](sim::Robot&) {});
     sim::World damaged = Town([](sim::Robot& robot) { WearOut(robot, sim::BodyPart::Torso); });
@@ -489,6 +499,7 @@ TEST(Body, ADamagedTorsoDrainsTheBatteryFaster) {
 
 // The head is the talker and the clock (step L11): with damaged heads the
 // town's bonds end the days worse and more robots clock in late.
+// REQ-063
 TEST(Body, ADamagedHeadTalksWorseAndComesLate) {
     sim::World whole = Town([](sim::Robot&) {});
     sim::World damaged = Town([](sim::Robot& robot) { WearOut(robot, sim::BodyPart::Head); });
@@ -544,6 +555,7 @@ Visit AtAVenue(sim::RoomKind kind, const std::function<void(sim::WorldState&, si
 
 // A clinic fits a lost hand as good as new, for the price (step L12), and the
 // money adds up.
+// REQ-065
 TEST(Body, AClinicFitsANewHand) {
     Visit visit = AtAVenue(sim::RoomKind::Clinic, [](sim::WorldState& state, sim::Robot& robot) {
         sim::SetCredits(state, robot, 5000);
@@ -598,6 +610,7 @@ TEST(Body, TorsoSurgeryGivesANewTorso) {
 }
 
 // A repair shop mends the worst of the hands and the legs while the robot stays.
+// REQ-065
 TEST(Body, ARepairShopMendsTheWorstLimb) {
     Visit visit = AtAVenue(sim::RoomKind::RepairShop, [](sim::WorldState& state, sim::Robot& robot) {
         sim::SetCredits(state, robot, 5000);

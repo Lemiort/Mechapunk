@@ -37,6 +37,7 @@ TEST(Figure, HeldItemsAreInTheHands) {
     EXPECT_EQ(Parts({.tool = true}), empty + 1);
 }
 
+// REQ-066
 TEST(Figure, DamagedPartsWearADent) {
     const std::size_t whole = Parts({});
     EXPECT_EQ(Parts({.dents = 0b00001}), whole + 1);
@@ -45,6 +46,7 @@ TEST(Figure, DamagedPartsWearADent) {
     EXPECT_EQ(Parts({.dents = 0b00011}, Pose::Sitting), Parts({}, Pose::Sitting) + 2);
 }
 
+// REQ-066
 TEST(Figure, ALimpHalvesOneLegsSwing) {
     const auto left = [](const FigureBody& body) {
         for (const mechapunk::PropPart& part : mechapunk::RobotFigure(Pose::Walking, 1.0F, kAccent, body)) {

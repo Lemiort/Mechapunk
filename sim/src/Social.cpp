@@ -372,6 +372,7 @@ void World::Talk(Robot& first, Robot& second) {
               .topic = topic,
               .change = change});
     }
+    // REQ-063
     // A talk goes worse with a damaged head across the table (task L, step
     // L11): each robot's bond falls by what its partner's head lacks.
     const auto headLack = [&](const Robot& robot) {

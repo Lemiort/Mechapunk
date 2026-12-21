@@ -247,6 +247,7 @@ TEST(LifeCycle, TheBasicPartsFollowTheWearBothWays) {
 // midnight even at half wear, on the very minute a robot whose `wear` runs out
 // is scrapped - the two rules pick the same robots, which is why the headless
 // log stays byte-identical.
+// REQ-058
 TEST(LifeCycle, DestroyedHeadOrTorsoScrapsAtMidnight) {
     sim::World start = sim::World::Generate({.seed = 7, .robots = 150});
     start.RunFor(sim::kMinutesPerDay + (23 * 60));  // Day 2, 23:00.
@@ -314,6 +315,7 @@ TEST(LifeCycle, DestroyedHeadOrTorsoScrapsAtMidnight) {
 // (decision 2 of task L): only the head and the torso scrap a robot, so a robot
 // with both hands and its legs gone lives on (a repair may mend them since
 // step L12).
+// REQ-058
 TEST(LifeCycle, BrokenHandsAndLegsDoNotScrap) {
     sim::World start = sim::World::Generate({.seed = 7, .robots = 150});
     start.RunFor(sim::kMinutesPerDay + (23 * 60));  // Day 2, 23:00.

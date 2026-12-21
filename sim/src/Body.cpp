@@ -30,6 +30,7 @@ const PartState& Part(const Body& body, BodyPart part) noexcept {
     return body.parts[static_cast<std::size_t>(part)];
 }
 
+// REQ-057
 void CapBody(Robot& robot) noexcept {
     // A robot worn out completely has a destroyed head and torso: step L3b
     // scraps on those parts instead of on `wear`, which is the same moment as
@@ -54,6 +55,7 @@ void MendBody(Robot& robot, std::int32_t wearTaken) noexcept {
     }
 }
 
+// REQ-060
 bool HurtBody(Robot& robot, std::int32_t amount, std::uint64_t tick) noexcept {
     const auto which = static_cast<BodyPart>((robot.id.value + tick) % 5);
     PartState& part = Part(robot.body, which);
@@ -70,6 +72,7 @@ bool HurtBody(Robot& robot, std::int32_t amount, std::uint64_t tick) noexcept {
     return false;
 }
 
+// REQ-061
 std::uint32_t WalkFactorPercent(const Body& body, const BodySettings& settings) noexcept {
     const PartState& legs = Part(body, BodyPart::Legs);
     if (legs.lost) {
@@ -100,6 +103,7 @@ std::uint32_t FreeHands(const Robot& robot, const BodySettings& settings) noexce
     return working > robot.held.size() ? static_cast<std::uint32_t>(working - robot.held.size()) : 0;
 }
 
+// REQ-064
 void PickUp(Robot& robot, HeldItem item, const BodySettings& settings) {
     if (FreeHands(robot, settings) > 0) {
         robot.held.push_back(item);

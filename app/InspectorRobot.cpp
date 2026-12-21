@@ -219,6 +219,7 @@ void DrawWear(const RobotFrame& robot) {
         sim::kMaxWear - robot.wear, sim::kMaxWear);
 }
 
+// REQ-066
 // The five parts of the body, each a bar of its condition (the hands with what
 // they hold), and what the body means for the robot (task L, step L15). The
 // rows and the sentences come from BodyLists.

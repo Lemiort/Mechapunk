@@ -84,6 +84,7 @@ void World::Arrive(Robot& robot) {
         // hundred minutes it did not use is settled by the robot and the
         // minute, not by a draw: the same wear on average, and no random draw
         // moves.
+        // REQ-059
         const auto worn = (static_cast<std::int64_t>(now - robot.departedAt) *
                                state_.settings.body.legWearPerHundredMinutes +
                            static_cast<std::int64_t>((robot.id.value + now) % 100)) /

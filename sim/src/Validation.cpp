@@ -282,6 +282,7 @@ std::expected<void, std::string> ValidateWorldState(const WorldState& state) {
                                     "range",
                                     robot.name));
         }
+        // REQ-067
         // The body (task L, steps L2a and L2b): five parts, each with a condition
         // between destroyed and whole, and a part that is lost has no condition
         // left. The head and the torso are never lost, because a robot without

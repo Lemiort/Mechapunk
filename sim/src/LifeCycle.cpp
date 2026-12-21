@@ -81,6 +81,7 @@ void World::AgeRobots() {
             wornOut.push_back(robot.id);
         }
     }
+    // REQ-058
     for (const EntityId id : wornOut) {
         Scrap(id);
     }

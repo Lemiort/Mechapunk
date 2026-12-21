@@ -104,6 +104,7 @@ TEST(StagedCrime, FriendlyMembersInABarDoNotFight) {
 // A fight hurts one part of each fighter (step L6): one social period, one
 // fight, one part each. With the blow at no harm, no part is touched, so only
 // the fight can have done it.
+// REQ-060
 TEST(StagedCrime, AFightHurtsOnePartOfEachFighter) {
     const auto hurt = [](std::uint64_t seed, std::int64_t blow) {
         sim::SimSettings settings = CertainCrime();
