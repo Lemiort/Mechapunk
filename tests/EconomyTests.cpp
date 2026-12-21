@@ -382,6 +382,7 @@ TEST(Economy, SaversEarnInterest) {
 // of losing nights behind it (task Y): SettleEconomy updates both each
 // midnight from the books, taxes booked and all. A winning night raises the
 // average without counting a loss; a losing night counts one.
+// REQ-184
 TEST(Economy, ProfitAverageFollowsTheBooks) {
     sim::World start = sim::World::Generate({.seed = 10, .robots = 400});
     start.RunFor(sim::kMinutesPerDay - 1);

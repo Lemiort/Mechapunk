@@ -233,6 +233,7 @@ void World::SettleEconomy() {
     // A business keeps a running average of its nightly profit and the
     // streak of losing nights behind it (task Y). Taxes are booked by now,
     // so they count; nothing reads the two yet.
+    // REQ-184
     for (Organization& organization : economy.organizations) {
         if (!IsBusiness(organization) || !IsOpen(organization)) {
             continue;

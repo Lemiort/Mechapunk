@@ -65,7 +65,7 @@ run (`build/build/Release/mechapunk-sim.exe --seed 1 --robots 2000 --days 6
 (`docs/tasks/S6-inside-view.md`, `.zed/`) is never committed. Steps 1–4
 regenerate the save fixture, because they change saved bytes or behavior.
 
-### Step 1. Business records, nightly profit, save v83
+### Step 1. Business records, nightly profit, save v83 [REQ-183] [REQ-184] [REQ-189]
 
 - `sim/include/mechapunk/sim/Economy.hpp`: `Organization` gains `EntityId
   founder`, `Tick foundedAt{}`, `Tick closedAt{}` (0 = open),
@@ -92,7 +92,7 @@ regenerate the save fixture, because they change saved bytes or behavior.
   losing night.
 - Check: build, ctest, quick run.
 
-### Step 2. Founders expand their firms
+### Step 2. Founders expand their firms [REQ-185] [REQ-186]
 
 - `sim/src/VenueFirms.cpp`: drop the `RunsOwnVenue(robot)` exclusion in
   `ChooseVenueOwner`; the firm-fallback loop skips closed firms (`IsOpen`);
@@ -102,7 +102,7 @@ regenerate the save fixture, because they change saved bytes or behavior.
 - Rework the `tests/VenueFirmsTests.cpp` assertions the change breaks.
 - Check: build, ctest, quick run, fixture regeneration.
 
-### Step 3. One founder per venue room at the start
+### Step 3. One founder per venue room at the start [REQ-187]
 
 - `sim/src/Founding.cpp` (the venue spread): every venue room gets a random
   robot founder that can afford its capital — robots already hold their
@@ -115,7 +115,7 @@ regenerate the save fixture, because they change saved bytes or behavior.
   the 20-day town changed.
 - Check: build, ctest, quick run.
 
-### Step 4. Wind-up keeps the husk
+### Step 4. Wind-up keeps the husk [REQ-188]
 
 - `sim/src/VenueFirms.cpp` `WindUpVenueFirms`: set `closedAt`, clear the
   owners, pay the remaining credits out, and keep the organization — drop the

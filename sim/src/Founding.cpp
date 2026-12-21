@@ -270,6 +270,7 @@ void World::FoundEconomy(std::uint64_t seed, bool founders) {
     // when there is no such firm the unit stays empty and its staff are laid
     // off. It runs after the starting money is booked, so the lending and the
     // payment are not double-counted with the booking above.
+    // REQ-187
     if (founders) {
         std::vector<Room*> venueRooms;
         for (Building& building : state_.city.buildings) {
@@ -375,6 +376,7 @@ void World::FoundEconomy(std::uint64_t seed, bool founders) {
         // without paying capital (as OpenUnit does); when there is no such firm
         // the unit stays empty and its staff are laid off. The commute loop
         // after FoundEconomy plans the days of the jobless.
+        // REQ-185
         bool emptyUnits = false;
         for (Room* venue : deferred) {
             Room& room = *venue;

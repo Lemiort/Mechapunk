@@ -52,6 +52,7 @@ void ExpectValid(const sim::WorldState& state) {
 }
 }  // namespace
 
+// REQ-185
 TEST(VenueFirms, ARobotWithSavingsFoundsAFirmAndRunsTheVenue) {
     sim::WorldState state = BeforeMidnight();
     state.settings.venues.openUnitPercent = 100;
@@ -140,6 +141,7 @@ TEST(VenueFirms, ARobotWithSavingsFoundsAFirmAndRunsTheVenue) {
 // to a firm it already owns. (A founder keeps the job it has — the adding
 // path never moves it — but the night's own firings and closings move other
 // robots' work, so the test reads the firms and shares, not the jobs.)
+// REQ-186
 TEST(VenueFirms, AFounderAddsANewVenueToItsFirm) {
     sim::WorldState state = BeforeMidnight();
     state.settings.venues.openUnitPercent = 100;
@@ -346,6 +348,7 @@ TEST(VenueFirms, AFounderAddsANewVenueToItsFirm) {
     ExpectValid(after);
 }
 
+// REQ-188
 TEST(VenueFirms, AFirmWithNoVenueLeftIsWoundUp) {
     sim::WorldState state = BeforeMidnight();
     state.settings.venues.openUnitPercent = 0;  // Nobody reopens the units tonight.
@@ -393,6 +396,7 @@ TEST(VenueFirms, AFirmWithNoVenueLeftIsWoundUp) {
     ExpectValid(after);
 }
 
+// REQ-187
 TEST(VenueFirms, ANewCitySpreadsItsVenuesOverManyFirms) {
     const sim::World world = sim::World::Generate({.seed = 6, .robots = 2000});
     const sim::WorldState& state = world.State();

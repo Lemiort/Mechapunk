@@ -37,6 +37,7 @@ bool World::RunsOwnVenue(const Robot& robot) const {
            });
 }
 
+// REQ-185
 World::VenueOwner World::ChooseVenueOwner(const Room& room, RoomKind kind) {
     const std::int64_t capital = CapitalFor(room, kind);
     // A robot at home with the capital beyond its pocket money and no debt.
@@ -81,6 +82,7 @@ EntityId World::FoundVenueFirm(EntityId founderId, Room& room, std::int64_t capi
     // firm: no new firm, no cap (task Y). It puts the capital in and takes
     // shares for it, and keeps the job it has; the firm's staff work the
     // new room.
+    // REQ-186
     for (Organization& organization : state_.economy.organizations) {
         if (!IsOpen(organization) || organization.kind != OrganizationKind::Corporation ||
             organization.sector != Sector::Venues) {
@@ -124,6 +126,7 @@ EntityId World::FoundVenueFirm(EntityId founderId, Room& room, std::int64_t capi
 
 void World::WindUpVenueFirms() {
     std::vector<EntityId> idle;
+    // REQ-189
     for (const Organization& organization : state_.economy.organizations) {
         if (!IsOpen(organization) || organization.kind != OrganizationKind::Corporation ||
             organization.sector != Sector::Venues) {
@@ -173,6 +176,7 @@ void World::WindUpVenueFirms() {
         // The firm is closed but stays in the economy as a husk (task Y): its
         // owners are cleared, it is no longer a shareholder anywhere, and its
         // vacant rooms keep it as owner until they reopen. It is never erased.
+        // REQ-188
         firm.closedAt = state_.tick;
         firm.owners.clear();
         for (Organization& other : state_.economy.organizations) {

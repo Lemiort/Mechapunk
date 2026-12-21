@@ -35,10 +35,12 @@ void SetCredits(WorldState& state, Robot& robot, std::int64_t credits) {
     robot.credits = credits;
 }
 
+// REQ-189
 bool IsOpen(const Organization& organization) noexcept {
     return organization.closedAt == 0;
 }
 
+// REQ-189
 bool IsBusiness(const Organization& organization) noexcept {
     return organization.kind == OrganizationKind::Corporation &&
            (organization.sector == Sector::Venues || organization.sector == Sector::Industry);

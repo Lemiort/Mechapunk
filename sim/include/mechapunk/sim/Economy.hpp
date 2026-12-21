@@ -76,6 +76,7 @@ struct Organization {
     // chains the city starts with), the tick it was founded and the tick it
     // was wound up (0 while open), and its running nightly profit with the
     // streak of losing nights behind it. Nothing reads the last two yet.
+    // REQ-183
     EntityId founder;
     Tick foundedAt{};
     Tick closedAt{};

@@ -24,6 +24,7 @@ namespace mechapunk::sim {
 // new fixture under tests/fixtures/saves.
 inline constexpr std::string_view kSaveFormatName = "mechapunk-save";
 // REQ-109 REQ-110
+// REQ-183
 inline constexpr std::uint32_t kCurrentSaveVersion = 83;
 // The oldest version this game still reads. Saves older than this are
 // refused: the migrations that upgraded them were removed, because nobody
