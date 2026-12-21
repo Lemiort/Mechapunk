@@ -21,6 +21,8 @@ std::vector<sim::Weather> Spells(std::uint64_t seed, std::uint32_t count) {
 }
 }  // namespace
 
+// REQ-207
+// REQ-208
 TEST(Weather, StartsDryAndAlternatesDrySpellsAndRain) {
     const auto spells = Spells(7, 200);
     EXPECT_EQ(spells.front().rain, 0U);
@@ -49,6 +51,7 @@ TEST(Weather, StartsDryAndAlternatesDrySpellsAndRain) {
     EXPECT_LT(share, 0.35);
 }
 
+// REQ-209
 TEST(Weather, LightRainIsCommonerThanHeavy) {
     std::uint32_t light = 0;
     std::uint32_t heavy = 0;

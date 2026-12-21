@@ -9,7 +9,7 @@ came rarely (about a seventh of the time) and weakly: with the heaviness
 squared, about two spells in five were drizzle, below the wet look's
 reflection gate.
 
-### - [x] AE1. Rainier spells (basics)
+### - [x] AE1. Rainier spells (basics) [REQ-207] [REQ-208] [REQ-209]
 **Depends on:** nothing. **Save change:** no - the weather's saved fields
 (rain, changesAt, spells) keep their format; old saves carry on under the
 new rules.

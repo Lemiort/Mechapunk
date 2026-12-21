@@ -10,10 +10,12 @@ namespace {
 // Noir: the city rains often. Dry spells of 4 to 24 hours, rain spells of
 // 1 to 10, and every spell brings real rain (kMinRain clears the drizzle
 // band, where the wet look does not read).
+// REQ-207
 constexpr Tick kMinDryMinutes = 4 * kMinutesPerHour;
 constexpr Tick kMaxDryMinutes = 24 * kMinutesPerHour;
 constexpr Tick kMinRainMinutes = 1 * kMinutesPerHour;
 constexpr Tick kMaxRainMinutes = 10 * kMinutesPerHour;
+// REQ-208
 constexpr std::uint32_t kMinRain = 25;
 
 // SplitMix64: a well-mixed 64-bit value for every input.
@@ -52,6 +54,7 @@ Weather NextWeather(const Weather& weather, std::uint64_t seed, Tick now) {
                 .spells = spell};
     }
     // Squaring makes light rain more common than heavy rain.
+    // REQ-209
     const double heaviness = Unit(seed, spell, 2);
     const auto rain = static_cast<std::uint32_t>(std::lround(
         kMinRain + (static_cast<double>(kMaxRain - kMinRain) * heaviness * heaviness)));
