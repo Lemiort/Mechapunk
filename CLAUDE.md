@@ -4,10 +4,11 @@ A cyberpunk robot city simulation (C++23, own engine NEE). Read
 `docs/IMPLEMENTATION_GUIDE.md` first: how to work with a small context,
 build and test commands, the rules that must never break (determinism,
 money adds up, saves of the current version, no teleporting robots) and the task list.
-Requirements live in the registry `docs/REQUIREMENTS.md` - the sole source
-of requirements; read one domain slice or grep a REQ id, never the whole
-~190 KB file. The task files are retired to git history. `ROADMAP.md` has
-the milestones and known gaps.
+Requirements live in the registry: the index `docs/REQUIREMENTS.md` and the
+per-feature files under `docs/requirements/` - the sole source of
+requirements; read one feature file or grep a REQ id, never every file.
+Design decisions live in `docs/DECISIONS.md`. The task files are retired to
+git history. `ROADMAP.md` has the milestones and known gaps.
 
 The code is split into modules that each fit a small model's context: see
 `docs/MODULES.md` for which files to open for a task, and open only those.

@@ -1,0 +1,36 @@
+# Rendering and weather
+
+How the city is drawn and feels: the inside cutaway, screen-space reflections, the wet look, noir weather and sign ads.
+
+REQ coverage: REQ-133..REQ-139, REQ-202..REQ-209, REQ-213..REQ-218.
+
+## Implemented rules
+
+- REQ-133 | Save format v73: a construction-raised building records the home demand each floor's plan read (a floor-to-demand list, empty for generated buildings); the v73 fixture loads and round-trips. | sim/include/mechapunk/sim/City.hpp, sim/src/ConstructionFloors.cpp
+- REQ-134 | Opening a building re-plans its interior as the sim cut it and draws the lab's cutaway - walls, doors and furniture at the cut height - replacing the old wall boxes. | app/CityInteriors.cpp
+- REQ-135 | Room picking tiles are the plan's unit rectangles; each saved home or store room's unit index matches its floor's re-planned units by class/shop. | app/CityInteriors.cpp, tests/InteriorCutTests.cpp
+- REQ-136 | Robots stand at the room's furniture: residents sleep on beds, sitters on sofas or chairs, workers at desks, workbenches or machines, staff behind counters. | app/FloorRooms.cpp
+- REQ-137 | Every room's way runs from its spot through the unit door, floor openings, the core, the stair and the lobby out to the pavement, crossing no wall. | app/PlanWays.hpp
+- REQ-138 | The cutaway's massing walls, slab, lamps and lift cars are drawn from the kit pieces and the plan's shafts. | app/CityInteriors.cpp
+- REQ-139 | The old floor-plan pipeline (Interior*, Massing, Plates, PlanFloor) is deleted; rooms, spots, tiles and ways come from the re-planned units. | app/FloorRooms.cpp
+- REQ-202 | Screen-space reflections run in the city renderer on the fresh NEE master: a deferred march at city scale (80 m, 128 steps), analytic sky fallback, roughness gate (full 0.45, none 0.75). | app/GameRenderer.cpp
+- REQ-203 | While it rains, streets, walls and grounds mirror the city; wet surfaces reflect more than dry ones. | app/GameRenderer.cpp, app/MaterialPalette.cpp, assets/shaders/Plain.fsh
+- REQ-204 | Glass (Gloss 0.22) and metal (1.0/0.3) reflect always, passing the gate with no material work. | app/MaterialPalette.cpp
+- REQ-205 | Rain splits a darkening soak from a water film that drops roughness toward 0.2: drizzle stays matte, a usual rain reflects at half weight, a heavy spell fully. | assets/shaders/Plain.fsh, app/MaterialPalette.cpp
+- REQ-206 | The City panel's "Force rain" aid: a checkbox with slider (10-100, heavy at 80) overriding the weather's rain, to check the wet look without waiting. | app/Game.hpp, app/GamePanels.cpp
+- REQ-207 | Dry spells last 4-24 hours and rain spells 1-10 hours, so rain falls about a quarter of the time instead of a seventh. | sim/src/Weather.cpp, tests/WeatherTests.cpp
+- REQ-208 | kMinRain is 25: every spell brings real rain or heavier; drizzle is only reachable through the City panel's Force-rain aid. | sim/src/Weather.cpp, tests/WeatherTests.cpp
+- REQ-209 | The heaviness square stays, so light rain is still more common than heavy (about two thirds to one third). | sim/src/Weather.cpp, tests/WeatherTests.cpp
+- REQ-213 | Every PieceKind::Sign piece - rooftop billboards, beacon-beam panels, blade signs, storefront and factory bands - wears a poster of the Ozon671 universe instead of a plain glow. | app/BuildingKitInternal.hpp
+- REQ-214 | Sixteen posters: four Ozon671 artworks (Brepsi standard and merch, Колхоз vodka, Тихий Дэн audiobook) in four shapes - blade 512x1024, panel 640x800, board 1000x400, band 2048x256. | app/SignAds.cpp
+- REQ-215 | The poster pick is deterministic from the piece's face and the Hash of the building's seed and the sign's number: the same building wears the same ads every session. | app/SignAds.cpp
+- REQ-216 | The hospital's lit cross stays neon (its ad is cleared - the cross is the hospital's own sign). | app/BuildingFeatures.cpp
+- REQ-217 | Posters are lit materials: emissive glows at night (SetGlow scales it), metallic 0, roughness 0.4, outdoors so rain wets them; a file that did not load leaves the sign's glow. | app/MaterialPalette.cpp
+- REQ-218 | Billboards stand on some roofs only: KitParams::billboardChance (default 0.1) rolls the building's seed, and ~10% of roofs carry one; dishes and antennas stay on every roof; the lab gets a slider. | app/BuildingFeatures.cpp, tests/BuildingKitTests.cpp
+
+## Pending user checks
+
+- User to look at the cutaway in the game; check the workplaces' ground floors first (known soft spot: a room without a valid saved unit gets the next free one in room order, which after kind changes can put a robot in the next unit).
+- User to check screen-space reflections in the game with the City panel's "Force rain" aid (wet streets, glass and metal).
+- User to check the noir rain in the game (checked with the Force-rain aid).
+- User to check the sign ads in the game: every sign kind wears a poster in its own shape, the hospital's cross stays neon, a poster glows at night and wets in the rain, and the same building wears the same ads every session.

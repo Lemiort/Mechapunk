@@ -2,7 +2,7 @@
 
 How to continue the game without earlier conversations. Written for models
 with a small context (about 57k tokens): everything is split so one step of
-one task needs only this guide, one domain slice of `docs/REQUIREMENTS.md`
+one task needs only this guide, one feature file of `docs/requirements/`
 and one module.
 
 State as of 2026-12-21: save version 83, game version 0.83.0, 540 tests
@@ -12,12 +12,12 @@ individually, the slowest is a settings sweep of about a minute).
 ## 1. How to work with a small context
 
 1. Read this guide (about 5k tokens).
-2. Pick the next open requirement from section 8 and read its entry in
-   `docs/REQUIREMENTS.md`, the requirements registry (the sole source of
-   requirements; constitution Gate 3). NEVER dump the whole registry (about
-   190 KB) into your context: read its header's task -> domain map, then
-   one domain section, or grep the single entry with
-   `rg -n "REQ-253" docs/REQUIREMENTS.md`. Each open requirement names the
+2. Pick the next open requirement from section 8 and read its entry under
+   `docs/requirements/`, the requirements registry (the sole source of
+   requirements; constitution Gate 3). NEVER dump every feature file into
+   your context: the index `docs/REQUIREMENTS.md` maps each feature to its
+   file; read that one feature file, or grep the single entry with
+   `rg -n "REQ-253" docs/requirements`. Each open requirement names the
    module to open and ends in one commit.
 3. Open only the files of that step's module, as listed in
    `docs/MODULES.md`. Do not read other big files whole: find a function
@@ -25,7 +25,7 @@ individually, the slowest is a settings sweep of about a minute).
 4. Do one step, build, run the checks the step names (section 2 says which
    check fits which change), commit, push. Then start
    the next step fresh: the commit and the registry entry carry everything
-   over. Tick the requirement in `docs/REQUIREMENTS.md` (mark its entry
+   over. Tick the requirement in `docs/requirements/` (mark its entry
    done) in the same commit.
 5. If a step does not fit (a compile error leads into a third module, say),
    stop, commit what builds, and split the step in its registry entry.
@@ -362,10 +362,11 @@ never looked at in the game: the "user to check in game" notes in section 8.
 
 ## 8. Tasks
 
-Each task's plan, status and provenance live in the requirements registry
-`docs/REQUIREMENTS.md`: grep the task's REQ range (the Plan column names
-it), then read that entry or its one domain slice - never the whole ~190 KB
-file. The task files in `docs/tasks/` were retired to git history on
+Each task's plan, status and provenance live in the requirements registry -
+the index `docs/REQUIREMENTS.md` and the per-feature files under
+`docs/requirements/`: grep the task's REQ range (the Plan column names it),
+then read that entry in its feature file - never every file. The task files
+in `docs/tasks/` were retired to git history on
 2026-12-21; the Plan column keeps the git-history pointer. **Still open:**
 U (the sanitized test build, U1 = REQ-242; U2 is done), the rest of Y (the
 venue businesses are built, save 83; REQ-243..REQ-252), V (venues in
@@ -456,20 +457,22 @@ step that does what task A did for organizations:
 
 ## 10. REQ tags (the requirements registry)
 
-Every rule carries a REQ number in the requirements registry
-(`docs/REQUIREMENTS.md`), the sole source of requirements: 34 task
-positions, REQ-001..REQ-241, final - never renumber; open and paused
-steps carry REQ-242..REQ-263, one per step. A rule's site in the code
-carries a bare tag - `// REQ-XXX` in C++, `# REQ-XXX` in scripts; the
-chain runs both ways, requirement to code and code back to requirement
-(the constitution's Gate 3, `.specify/memory/constitution.md`). Find a
-rule's site with `rg "REQ-237"`; the registry's entry for its task gives
-the rule's full text, its Sources and Tests files and its notes (read one
-domain slice or grep the REQ id, never the whole ~190 KB file). The
-registry replaced the retro-trace index (`.specify/memory/retro-trace-index.md`)
-and the task files (`docs/tasks/`), both retired to git history on
-2026-12-21. The backfill ran one commit per task with REQs - 33 in all,
-J carrying none - from bea7b30 (task A) to efe2dfb (task AJ, 2026-12-21);
-a backfill commit is comments only, proven by build and ctest - 32 of
-33; task O's backfill, 3d3d349, was proven by diff review instead (every
-hunk a pure insertion, zero deletions).
+Every rule carries a REQ number in the requirements registry - the index
+`docs/REQUIREMENTS.md` and the per-feature files under `docs/requirements/`
+- the sole source of requirements: REQ-001..REQ-241 are implemented rules,
+final - never renumber; open and paused steps carry REQ-242..REQ-263, one
+per step. A rule's site in the code carries a bare tag - `// REQ-XXX` in
+C++, `# REQ-XXX` in scripts; the chain runs both ways, requirement to code
+and code back to requirement (the constitution's Gate 3,
+`.specify/memory/constitution.md`). Find a rule's site with `rg "REQ-237"`;
+the index maps each feature to its file, and the entry gives the rule's
+full text and its current code and test anchors (read one feature file or
+grep the REQ id, never every file). The design decisions behind the
+systems live in `docs/DECISIONS.md`. The registry replaced the retro-trace
+index (`.specify/memory/retro-trace-index.md`) and the task files
+(`docs/tasks/`), both retired to git history on 2026-12-21. The backfill
+ran one commit per task with REQs - 33 in all, J carrying none - from
+bea7b30 (task A) to efe2dfb (task AJ, 2026-12-21); a backfill commit is
+comments only, proven by build and ctest - 32 of 33; task O's backfill,
+3d3d349, was proven by diff review instead (every hunk a pure insertion,
+zero deletions).

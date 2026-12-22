@@ -1,0 +1,25 @@
+# Walks and routes
+
+How robots get around: booked routes, walks, boarding, elevators and the route view.
+
+REQ coverage: REQ-079..REQ-088, REQ-160..REQ-162.
+
+## Implemented rules
+
+- REQ-079 | Every walk is a saved, booked route: an ordered list of steps (Indoors, Stairs, Elevator, Street, StationStairs, Wait, Ride, Transfer) planned once at StartWalk and validated on load. | sim/include/mechapunk/sim/Route.hpp, tests/TransitTests.cpp, tests/ValidationRouteTests.cpp
+- REQ-080 | The route, not the old five ride fields, answers trips; readers (view, robot page, statistics) follow its steps; booking is a cache rebuilt on load. | sim/src/Route.cpp, tests/BoardingTests.cpp, tests/ElevatorTests.cpp, tests/NavigationTests.cpp, tests/RouteTests.cpp
+- REQ-081 | Elevators: buildings of 4+ floors get one or two all-day sweeping cars; a car pass holds 8 riders; robots book a pass or take stairs, and worn or broken legs prefer the elevator. | sim/include/mechapunk/sim/Elevators.hpp, tests/ElevatorTests.cpp, tests/NavigationTests.cpp
+- REQ-082 | Train cars hold 16 seats and 24 standing places each, booked per place; a full train makes robots wait for the next run (up to 6), then walk. | sim/include/mechapunk/sim/Settings.hpp, tests/BoardingTests.cpp, tests/NavigationTests.cpp
+- REQ-083 | Robots board and alight through booked doors, in the car nearest their platform exit; waits stand beside the door's car on the platform. | sim/src/Walks.cpp, tests/BoardingTests.cpp, tests/NavigationTests.cpp, tests/RouteWalksTests.cpp
+- REQ-084 | Crowded lines get more trains: a 03:00 review adds one when a line left over 20 robots per train and headway stays above 1.5 minutes; City Hall pays metro.trainCost. | sim/src/MetroAuthority.cpp, tests/MetroAuthorityTests.cpp
+- REQ-085 | Commuters learn crowded lines: a robot late for work because its trip beat the estimate leaves a minute earlier from then on, up to its generated punctuality. | sim/src/Arrivals.cpp
+- REQ-086 | The view rides the booked route: elevator cars drawn moving in glass shafts, boarding through the booked door to the booked place, with no jumps between steps. | app/CityRoutes.cpp, tests/RouteWalksTests.cpp
+- REQ-087 | The robot page shows the route as a table of linked rows (current step highlighted); Transport statistics plot robots left on platforms per day. | app/InspectorRobot.cpp, tests/RouteListsTests.cpp
+- REQ-088 | Save formats v59-v63: Robot::route is saved (v59), the five ride fields are removed (v60), the nav settings group (v61), metro capacity settings and the leftOnPlatform counter (v62), and the per-line train count (v63). | sim/src/Save.cpp
+- REQ-160 | Elevator passes are forgotten nightly (ElevatorBookings::Forget, called in SettleEconomy): passes older than the current minute go, so a normally completed ride no longer holds its place forever. | sim/src/Elevators.cpp, sim/src/Settlement.cpp
+- REQ-161 | A ride booked before a building raise gives its place back: the booked pass (masks, lastArrival) is kept on the step so Release needs no recomputation. | sim/src/Elevators.cpp
+- REQ-162 | Elevator floor masks survive a building raise (heap-corruption fix); test Elevators.APassBookedBeforeARaiseServesTheNewFloors. | sim/src/Elevators.cpp, sim/src/Construction.cpp, tests/ElevatorTests.cpp
+
+## Pending user checks
+
+- User to check elevator rides, booked boarding and the route table in the game (most view steps not yet seen).

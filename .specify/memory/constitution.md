@@ -134,21 +134,22 @@ done.
 
 ### Gate 3: End-to-End Traceability
 
-Every requirement carries a REQ number in the requirements registry
-(`docs/REQUIREMENTS.md`), the sole source of requirements: REQ-001..REQ-241
-are the rules of completed tasks (34 task positions, final - never renumber,
-never reuse), REQ-242..REQ-263 are open or paused steps, one REQ per
-unfinished step. Each registry entry carries the rule's full text and its
-task's provenance (sources, tests, modules, notes) or, for an open step,
-its work instructions (module, save change, dependencies, what to do,
-tests, check); read one domain slice or grep a REQ id, never the whole
-file. Open work is dispatched from its registry entry; the commit that
-finishes a step ticks its entry. Implementing code and tests carry the tag
-in a comment: `// REQ-XXX` (C++ comment syntax), `# REQ-XXX` in scripts.
-The chain runs both ways: from a requirement to the tasks, files, code and
-tests that implement it, and from any changed file back to the requirement
-it serves. Work with no REQ link, or code with no REQ tag, is not
-complete.
+Every requirement carries a REQ number in the requirements registry - the
+index `docs/REQUIREMENTS.md` and the per-feature files under
+`docs/requirements/` - the sole source of requirements: REQ-001..REQ-241
+are the rules of completed work (final - never renumber, never reuse),
+REQ-242..REQ-263 are open or paused steps, one REQ per unfinished step.
+Each entry carries the rule's full text and its current code and test
+anchors, or, for an open step, its work instructions (module, save change,
+dependencies, what to do, tests, check); read one feature file or grep a
+REQ id, never every file. The design decisions behind the systems are
+recorded in `docs/DECISIONS.md`. Open work is dispatched from its entry;
+the commit that finishes a step ticks its entry. Implementing code and
+tests carry the tag in a comment: `// REQ-XXX` (C++ comment syntax),
+`# REQ-XXX` in scripts. The chain runs both ways: from a requirement to
+the files, code and tests that implement it, and from any changed file
+back to the requirement it serves. Work with no REQ link, or code with no
+REQ tag, is not complete.
 
 The gate is retroactive: work already done is tagged too. The registry
 absorbed the requirements of the completed task files in `docs/tasks/` and
@@ -162,8 +163,8 @@ work before its backfill carries its tag from that change on.
 
 ### Gate 4: Verification Gate
 
-A task step is never marked done in `docs/REQUIREMENTS.md` until all four
-hold:
+A task step is never marked done in the requirements registry
+(`docs/requirements/`) until all four hold:
 
 1. Build passes: `cmake --build build/build/Release`.
 2. Tests pass: the checks that fit the change (Build, Test and
@@ -206,7 +207,8 @@ before more work lands on it.
 Runtime guidance files: `CLAUDE.md` (quick reference),
 `docs/IMPLEMENTATION_GUIDE.md` (how to work, the rules, the task list),
 `docs/MODULES.md` (module map, splitting recipe), `docs/REQUIREMENTS.md`
-(the requirements registry, the sole source of requirements),
-`graphify-out/` (the architecture graph).
+(the requirements index), `docs/requirements/` (the per-feature requirement
+files, the sole source of requirements), `docs/DECISIONS.md` (the design
+decisions), `graphify-out/` (the architecture graph).
 
-**Version**: 1.1.0 | **Ratified**: 2026-12-21 | **Last Amended**: 2026-12-21
+**Version**: 1.1.1 | **Ratified**: 2026-12-21 | **Last Amended**: 2026-12-22
