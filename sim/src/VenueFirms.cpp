@@ -114,6 +114,7 @@ EntityId World::FoundVenueFirm(EntityId founderId, Room& room, std::int64_t capi
         Withdraw(founder, capital - founder.credits);
     }
     Pay(founder.id, id, capital);
+    // REQ-249
     // The founder leaves whatever job it had and runs the venue.
     founder.workspace = room.id;
     founder.jobLevel = 0;

@@ -86,11 +86,13 @@ struct Organization {
     Books yesterday;
 };
 
-// Still open: closedAt is 0 while an organization runs and names the tick it
-// was wound up once. It coexists with the IsOpen of a VenueRules and a
-// minute of the day (Venues.hpp).
+// True while the organization runs: closedAt is 0 while it is open, and names
+// the tick it was wound up once. Not the IsOpen of a VenueRules and a minute
+// of the day (Venues.hpp).
+// REQ-189
 [[nodiscard]] bool IsOpen(const Organization& organization) noexcept;
 // A business: a corporation of venues or industry (task Y).
+// REQ-189
 [[nodiscard]] bool IsBusiness(const Organization& organization) noexcept;
 
 struct Loan {

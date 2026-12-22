@@ -175,6 +175,7 @@ void World::EndShift(Robot& robot) {
         Remember(robot, MemoryKind::Promoted, {}, robot.workspace);
     } else if (robot.performance <= static_cast<std::int32_t>(state_.settings.careers.firingPerformance) &&
                !RunsOwnVenue(robot)) {
+        // REQ-249
         // Nobody fires the owner of the venue.
         const EntityId lost = robot.workspace;
         robot.workspace = {};
