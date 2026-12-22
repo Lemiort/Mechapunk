@@ -61,6 +61,7 @@ ctest --test-dir build/build/Release -j 8 -LE functional                        
 ctest --test-dir build/build/Release -L functional                                   # claims about whole cities on seeds 1-20 (about 40 s)
 build/build/Release/tests/sim_tests.exe --gtest_brief=1 --gtest_filter=Economy.*     # some tests
 python scripts/context_budget.py                                                     # module sizes
+python scripts/trace_report.py --check                                               # the trace report is current
 ```
 
 - **Two kinds of test.** Unit tests (`sim_tests`, `layout_tests`) check a
@@ -476,4 +477,7 @@ ran one commit per task with REQs - 33 in all, J carrying none - from
 bea7b30 (task A) to efe2dfb (task AJ, 2026-12-21); a backfill commit is
 comments only, proven by build and ctest - 32 of 33; task O's backfill,
 3d3d349, was proven by diff review instead (every hunk a pure insertion,
-zero deletions).
+zero deletions). The traceability report `docs/TRACE_REPORT.md` (generated
+by `python scripts/trace_report.py`, checked by ctest as `TraceReport`)
+ties the registry to the code both ways: regenerate it in the same commit
+that changes a requirement status or a REQ tag; never edit it by hand.
