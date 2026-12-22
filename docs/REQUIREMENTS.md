@@ -1,6 +1,6 @@
 # Mechapunk requirements
 
-The living index and the SOLE source of requirements (the constitution's Gate 3: End-to-End Traceability). The numbers are FINAL - never renumber, never reuse. REQ-001..REQ-241 are the implemented rules of finished work (done, tagged in the implementing code and tests); REQ-242..REQ-263 are the open or paused steps, one REQ per unfinished step, each carrying its work instructions. The entries live in the per-feature files under `docs/requirements/`; the design decisions behind the systems live in `docs/DECISIONS.md`. Task provenance is retired to git history.
+The living index and the SOLE source of requirements (the constitution's Gate 3: End-to-End Traceability). The numbers are FINAL - never renumber, never reuse. REQ-001..REQ-241 are the implemented rules of finished work (done, tagged in the implementing code and tests); REQ-242..REQ-263 are the open or paused steps, one REQ per unfinished step, each carrying its work instructions. Of REQ-242..REQ-263, seven (243, 245, 246, 248, 249, 250, 255) were audited against the code on 2026-12-22 and are marked Implemented in their feature files; the other fifteen are the open or paused steps below. The entries live in the per-feature files under `docs/requirements/`; the design decisions behind the systems live in `docs/DECISIONS.md`. Task provenance is retired to git history.
 
 ## How to read
 
@@ -36,19 +36,12 @@ Code and tests carry bare tags (`// REQ-XXX` in C++, `# REQ-XXX` in scripts); `r
 | REQ | Step | Status | Feature file |
 | --- | --- | --- | --- |
 | REQ-242 | U1 - A sanitized test build (build, tests) | Open | testing-and-tooling.md |
-| REQ-243 | Y1 - Business records and settings | Open | businesses-and-venues.md |
 | REQ-244 | Y2 - Business names | Open | businesses-and-venues.md |
-| REQ-245 | Y3 - A robot founds a business | Open | businesses-and-venues.md |
-| REQ-246 | Y4 - Who opens a venue | Open | businesses-and-venues.md |
 | REQ-247 | Y5 - Who builds a workplace | Open | businesses-and-venues.md |
-| REQ-248 | Y6 - Losing businesses close and are wound up | Open | businesses-and-venues.md |
-| REQ-249 | Y7 - Owner-managers stay | Open | businesses-and-venues.md |
-| REQ-250 | Y8 - Independents at the start | Open | businesses-and-venues.md |
 | REQ-251 | Y9 - Businesses in the inspector, statistics and chronicle | Open | businesses-and-venues.md |
 | REQ-252 | Y10 - Balance | Open | businesses-and-venues.md |
 | REQ-253 | V1 - Halls of a venue building in one function | Open | buildings-and-kit.md |
 | REQ-254 | V2 - Hall kinds stay in their halls | Open | construction.md |
-| REQ-255 | V3 - Make room in construction: sites start in their own file | Open | construction.md |
 | REQ-256 | V4 - Venue sites | Open | construction.md |
 | REQ-257 | V5 - Venue sites in the view | Open | ui-and-chronicle.md |
 | REQ-258 | W1 - A prop's parts without CityView | Open | building-lab.md |

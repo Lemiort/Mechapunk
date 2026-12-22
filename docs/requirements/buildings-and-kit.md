@@ -57,15 +57,15 @@ REQ coverage: REQ-036..REQ-043, REQ-092..REQ-101, REQ-109..REQ-120, REQ-125..REQ
 
 #### REQ-253 (Open): V1 - Halls of a venue building in one function
 
-- Status: Open (planned, dispatchable - after the re-plan)
-- Save-83 rebase caveat: planned 2026-12-12 at save 78 (stale - X took v79-v82, Y's venue part took v83; rebase on the next free version when re-planned). V is to be re-planned now that X and Y's venue part are done: V's decisions predate X (lots, frontages, streets, LotFor) and Y's venue businesses (businesses now own and run venues; OpenUnit/CloseUnit and chain ownership changed) - read the Do-text against today's code. Decisions 1-7: docs/DECISIONS.md.
+- Status: Open (planned, dispatchable)
 - Module(s): game-kit (the code lands in `sim/include/mechapunk/sim/architect/PlanRooms.hpp`, `sim/src/architect/PlanRooms.cpp` and `sim/src/CityBuildings.cpp`)
 - Save change: no
 - Depends on: nothing
 - Do: (1) In `PlanRooms.hpp`, namespace `sim::construction`, declare `[[nodiscard]] std::vector<sim::Room> VenueHallsOf(const sim::Building& building, sim::RoomKind kind, sim::EntityIdAllocator& ids);` with a comment: the rooms of a cinema's screens or a theater's auditorium, read off the building's plan (`PlanInterior(WorkplacePlanParams(building))`). (2) Define it in `PlanRooms.cpp` by moving the loop out of `MakeVenueBuilding` unchanged: for each plan floor below `building.floors`, each Open unit of the hall space (`LabSpace::Cinema` for a cinema, `LabSpace::Auditorium` otherwise), a room named "<building.name> Hall <n>", kind `kind`, that floor, capacity area/10 rounded and clamped to the kind's `FindVenueRules(kind)` min and max, `unit` set; ids are allocated in the same order as before. (3) `MakeVenueBuilding` sets `building.rooms = construction::VenueHallsOf(building, kind, ids);` after the lot is set.
-- Tests: none new; `CityVenueStyle.ACinemaAndATheaterStandAsVenueBuildings` covers it.
+- Tests: none new; `CityVenues.ACinemaAndATheaterStandAsVenueBuildings` (tests/CityVenueStyleTests.cpp) covers it.
 - Check: build, ctest; the quick run is byte-identical to the one before the step (`--seed 1 --robots 2000 --days 6 --quiet`, compare the whole output).
 - Open files: `sim/include/mechapunk/sim/architect/PlanRooms.hpp`, `sim/src/architect/PlanRooms.cpp`, and in `sim/src/CityBuildings.cpp` only `MakeVenueBuilding` (`rg -n "MakeVenueBuilding" -A 50 sim/src/CityBuildings.cpp`).
+- Audit note (2026-12-22): scope unchanged, re-read against save v83 - the hall loop is still inline in `MakeVenueBuilding` (sim/src/CityBuildings.cpp) and `VenueHallsOf` does not exist; V's decisions 1-7 live in docs/DECISIONS.md. The covering test's suite is `CityVenues` (tests/CityVenueStyleTests.cpp), not `CityVenueStyle`.
 
 ## Balance observations
 

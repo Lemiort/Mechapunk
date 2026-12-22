@@ -37,11 +37,12 @@ REQ coverage: REQ-056..REQ-067, REQ-089..REQ-091, REQ-102..REQ-108, REQ-262 (ope
 - Module(s): behaviour (sim/src/Behaviour.cpp)
 - Save change: no
 - Depends on: nothing
-- Context: found during the staged tests - `World.RobotsRestBeforeEveryShift` fails on seeds 3 and 9 of 16 (it runs seed 10 until this is fixed): a robot came home 340 minutes before it left for work, not 360. `LatestHomeTick` (`sim/src/Behaviour.cpp`, end of file) sets when a robot must be home from `MaxCommuteLead`, an ESTIMATE of the trip; when the real trip home is longer (stairs in a tall tower, a full train) it arrives late and still leaves at `commuteAt`.
-- Do: leave for home by the latest tick minus the trip home as the route planner would plan it NOW (`PlanRoute` from the venue), not the estimate, so the robot is home by `LatestHomeTick`; then put the test back on seed 9 and make it run seeds 1 to 16 in a loop.
-- Tests: `World.RobotsRestBeforeEveryShift` - currently run on seed 10 only; after the fix it runs on seed 9 and loops seeds 1 to 16, and must pass on all of them.
+- Context: found during the staged tests - a robot came home 340 minutes before it left for work, not 360. The one-minute-late arrival was fixed in Z6 (REQ-180, commit 406cb00: PlanTrip rounds the walk up once with the doors' seconds in). What remains: `LatestHomeTick` (`sim/src/Behaviour.cpp`) sets when a robot must be home from `MaxCommuteLead`, an ESTIMATE of the trip (`World.hpp`'s `PlanRoute` comment: its arrival "may be later than the estimate"); when the real trip home is longer (stairs in a tall tower, a full train) it arrives late and still leaves at `commuteAt`.
+- Do: leave for home by the latest tick minus the trip home as the route planner would plan it NOW (`PlanRoute` from the venue), not the estimate, so the robot is home by `LatestHomeTick`; widen the seed loop only if a failure reproduces on a seed the current loop does not cover.
+- Tests: `StagedLife.WorkersClockInOnTimeAndRestBeforeEveryShift` (tests/StagedLifeTests.cpp) - runs seeds 1-10 via `staged::ForEachSeed` and passes; after the fix it must still pass, and the loop widens only on a reproduced failure.
 - Check: build, ctest, the quick run.
-- Open files: `sim/src/Behaviour.cpp` (`LatestHomeTick`, `PlanAtHome`, `MaxCommuteLead`), and where a visit decides to leave for home (`rg -n "LatestHomeTick" sim/src`).
+- Open files: `sim/src/Behaviour.cpp` (`LatestHomeTick`, `MaxCommuteLead`, `PlanAtHome`), and the two call sites where a visit decides to leave for home: `sim/src/Outings.cpp` and `sim/src/Arrivals.cpp`.
+- Audit note (2026-12-22): anchors re-verified - the old `World.RobotsRestBeforeEveryShift` test and its seed 3/9-of-16 story are gone; the staged test above is the current one and passes.
 
 #### REQ-263 (Paused): P - items (the plan to make a plan)
 

@@ -48,7 +48,7 @@ Original plan (with the user, 2026-12-12, decisions 1-10):
 Adjusted build (with the user, 2026-12-15; the adjusted build wins where the two differ, decisions 1-9):
 
 1. Every newly opened venue room goes to a founder robot; the fallback is the debt-free venue firm with the most spare credits, else the unit stays empty; there is no `foundingPercent` split.
-2. Founders expand their firms: a founder who already owns an open venue firm adds the new room to it, with no new firm and no cap; the `RunsOwnVenue` exclusion is dropped.
+2. Founders expand their firms: a founder who already owns an open venue firm adds the new room to it, with no new firm and no cap; the `RunsOwnVenue` exclusion is dropped from the founder draw - `RunsOwnVenue` itself survives as the firing guard: an owner can never be fired from its venue (REQ-249).
 3. One founder per venue room at the start: every affordable room of a new city gets a random robot founder; unaffordable rooms fall back to chains, else stay empty.
 4. Founders start junior (`jobLevel = 0`).
 5. `profitAverage` and `lossNights` are saved and updated now but never read - groundwork for a future business-analysis function.

@@ -24,15 +24,15 @@ REQ coverage: REQ-001..REQ-006, REQ-019..REQ-025, REQ-257 (open).
 
 #### REQ-257 (Open): V5 - Venue sites in the view
 
-- Status: Open (planned, dispatchable - after the re-plan)
-- Save-83 rebase caveat: planned 2026-12-12 at save 78 (stale - X took v79-v82, Y's venue part took v83; rebase on the next free version when re-planned). V is to be re-planned now that X and Y's venue part are done: V's decisions predate X (lots, frontages, streets, LotFor) and Y's venue businesses (businesses now own and run venues; OpenUnit/CloseUnit and chain ownership changed) - read the Do-text against today's code. Decisions 1-7: docs/DECISIONS.md.
+- Status: Open (planned, dispatchable)
 - Module(s): inspector, statistics (this is the view-side half of task V)
 - Save change: no
 - Depends on: V4 (REQ-256)
 - Do: (1) Both `KindOf`: a Venue building reads "a venue" / "venue". (2) `ReasonOf`: `VenuesShort` reads "venues short: the city has fewer cinemas or theaters than one per {city.residentsPerVenue} robots, or its halls are packed" (pass the city settings in beside the construction ones).
 - Tests: none (view text).
 - Check: build, ctest; quick run byte-identical to V4's.
-- Open files: `app/InspectorProject.cpp`, `app/StatisticsConstruction.cpp` (`rg -n "KindOf" -A6 app/StatisticsConstruction.cpp`).
+- Open files: `app/InspectorProject.cpp` (`KindOf`, `ReasonOf`), `app/StatisticsConstruction.cpp` (`KindOf`).
+- Audit note (2026-12-22): scope unchanged - both `KindOf`s and `ReasonOf` exist and take the new Venue building and the `VenuesShort` reason once V4 lands; no save impact.
 
 ## Pending user checks
 

@@ -369,11 +369,12 @@ then read that entry in its feature file - never every file. The task files
 in `docs/tasks/` were retired to git history on
 2026-12-21; the Plan column keeps the git-history pointer. **Still open:**
 U (the sanitized test build, U1 = REQ-242; U2 is done), the rest of Y (the
-venue businesses are built, save 83; REQ-243..REQ-252), V (venues in
-construction, REQ-253..REQ-257, to be re-planned now that X and Y's venue
-part are done), W (the asset viewer, REQ-258..REQ-261), Z's last step
-(Z7 = REQ-262). P (items) is paused (REQ-263). **Done since 2026-12-07:**
-S (the kit in the game, S0
+venue businesses are built, save 83; audited 2026-12-22 - REQ-243, 245, 246,
+248, 249 and 250 landed in adjusted form, what remains is REQ-244, 247, 251
+and 252), V (venues in construction, REQ-253..REQ-257; V3 has landed, the
+rest re-read against save v83), W (the asset viewer, REQ-258..REQ-261), Z's
+last step (Z7 = REQ-262). P (items) is paused (REQ-263). **Done since
+2026-12-07:** S (the kit in the game, S0
 to S8), T, X, AA, AB and AC. E, F, G, H, J, M and Q were dropped as outdated
 (2026-12-07). Read a task's registry entry first: some were planned before
 later tasks changed the code they name, and say so.
@@ -406,10 +407,10 @@ later tasks changed the code they name, and say so.
 | S8. The venue styles in the game: bigger blocks (140 m), the six workplace venue styles, cinema and theater as standalone venue buildings (done 2026-12-12, saves 77 and 78; user to look in the game) | git history: `docs/tasks/S8-venue-styles.md` | city-buildings, city-styles, generation, saves, validation, outings, units, careers, view-massing, view-core | yes (v77, v78) |
 | T. Detailed metro trains from sculta, inside and out; two doors a side (done 2026-12-12; user to look in the game) | git history: `docs/tasks/T-metro-trains.md` | assets, boarding, view-metro, metro-look (new), view-robots | no |
 | U. A sanitized test build (libc++ hardening + UBSan; ASan has no runtime in this toolchain) and lift places after a raise (U2 done 2026-12-12; U1 open; the bad_alloc fix dce0773 done) | git history: `docs/tasks/U-sanitizer-and-lifts.md`; open step U1: REQ-242 | build, tests, elevators | maybe (U2) |
-| V. Venues in construction: a town raises cinemas and theaters as it grows or as their halls fill; hall kinds stay in their halls (planned 2026-12-12; re-plan after X and Y: lots and owners change) | git history: `docs/tasks/V-venue-construction.md`; open steps V1-V5: REQ-253..REQ-257 | game-kit, units, construction, construction-sites (new), construction-venues (new), inspector, statistics | yes |
+| V. Venues in construction: a town raises cinemas and theaters as it grows or as their halls fill; hall kinds stay in their halls (planned 2026-12-12; audited 2026-12-22 - V3 landed, the rest re-read against save v83) | git history: `docs/tasks/V-venue-construction.md`; open steps V1, V2, V4, V5: REQ-253, 254, 256, 257 (V3 done: REQ-255) | game-kit, units, construction, construction-sites (new), construction-venues (new), inspector, statistics | yes |
 | W. The asset viewer: the lab shows any prop, the robot figure, the metro car or a sculta model with its generation options (planned 2026-12-12, not started) | git history: `docs/tasks/W-asset-viewer.md`; open steps W1-W4: REQ-258..REQ-261 | rendering, asset-draws (new), lab-assets (new), building-lab | no |
 | X. Streets with buildings along them: 22 m streets, blocks of different sizes, the land a 1 m grid, every building on a frontage of its street, corners gone (done 2026-12-13; user to look in the game) | git history: `docs/tasks/X-streets-and-land.md` | depot-track, view-core, view-metro, generation, streets, land (new), saves, city-buildings, validation, construction, construction-redevelopment, metro-authority, view-massing, view-interiors, view-robots, construction-plots, project-lists | yes (v79 to v82) |
-| Y. Businesses that are born, grow and die: the venue part is built (robots found venue businesses that grow and close, save 83, 2026-12-15); the rest is planned | git history: `docs/tasks/Y-businesses-adjusted.md` (the venue part), `docs/tasks/Y-businesses.md` (the rest); open steps Y1-Y10: REQ-243..REQ-252 | saves, settlement, business-names (new), businesses (new), units, corporations, careers, founding, inspector, statistics, chronicle | yes (v83) |
+| Y. Businesses that are born, grow and die: the venue part is built (robots found venue businesses that grow and close, save 83, 2026-12-15); audited 2026-12-22 - REQ-243, 245, 246, 248, 249 and 250 landed in adjusted form; the rest is planned | git history: `docs/tasks/Y-businesses-adjusted.md` (the venue part), `docs/tasks/Y-businesses.md` (the rest); open steps Y2, Y5, Y9, Y10: REQ-244, 247, 251, 252 | saves, settlement, business-names (new), businesses (new), units, corporations, careers, founding, inspector, statistics, chronicle | yes (v83) |
 | Z. No empty buildings (homes towers laid out as offices, malls with no shops) and staged tests that build a tiny world by hand (Z1-Z6 done 2026-12-13; Z7 open) | git history: `docs/tasks/Z-rooms-and-staged-tests.md`; open step Z7: REQ-262 | architect, city-buildings, generation, staged-tests (new) | no |
 | AA. The metro planner grows the metro again: extensions step to the next node on the axis, `ArrivesFrom` reads the arriving segment's span, new lines leave the lattice, and a crossing is a station of both lines or the step does not cross (done 2026-12-15; user to check the metro in the game) | git history: `docs/tasks/AA-metro-planner.md` | transit-growth, network-plan, tests | no |
 | AB. A loading screen while the city starts: a black window with the status of the step loading - the save is read and rebuilt, the renderer and the city view are prepared (done 2026-12-15; user to check the loading screen in the game) | git history: `docs/tasks/AB-loading-screen.md` | loading-screen (new), startup, ui | no |
