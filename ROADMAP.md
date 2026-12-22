@@ -1,11 +1,14 @@
 # Mechapunk roadmap
 
-Where the game and its engine stand, and what is left, as of 2026-12-06.
-Plans for every remaining task, cut into steps that fit a small model, live
-in the requirements registry - the index `docs/REQUIREMENTS.md` and the
-per-feature files under `docs/requirements/` (REQ-242..REQ-263; read one
-feature file or grep a REQ id, never every file), indexed by
-`docs/IMPLEMENTATION_GUIDE.md`. The retired task files are in git history.
+Where the game and its engine stand, and what is left, as of 2026-12-22,
+audited against the code. Plans for every remaining task, cut into steps
+that fit a small model, live in the requirements registry - the index
+`docs/REQUIREMENTS.md` and the per-feature files under
+`docs/requirements/` (REQ-242..REQ-263; read one feature file or grep a
+REQ id, never every file), indexed by `docs/IMPLEMENTATION_GUIDE.md`. The
+2026-12-22 audit marked seven of those REQs Implemented (243, 245, 246,
+248, 249, 250, 255); fourteen are open and one (REQ-263, items) is
+paused. The retired task files are in git history.
 The goal is a cyberpunk robot city at Dwarf Fortress level of detail: every
 building, room, store and robot can be seen and inspected.
 
@@ -26,8 +29,8 @@ building, room, store and robot can be seen and inspected.
 - Saves are glaze JSON; only the current version loads (older migrations
   were removed). Any change to saved state bumps the save version and
   replaces the fixture (see
-  `tests/fixtures/saves/README.md`). The current save version is 64, game
-  version 0.64.0.
+  `tests/fixtures/saves/README.md`). The current save version is 83, game
+  version 0.83.0.
 
 ### Building and testing
 
@@ -73,9 +76,9 @@ see the Update button on their menu (task AJ), and updating stays optional.
 | M1 Headless sim | Done: ids, clock, seeded PCG32, city graph, home to work to home, CLI runner, save v1 with fixtures and determinism tests |
 | M2 See it | Done: buildings and robots drawn, smooth movement, picking, inspector, time controls |
 | M3 Needs and the economy | Done: charge, condition, social, fun; wages, rent, debt, venues, evenings out, days off |
-| M4 Social life | Done: interests, talks, bonds (friend, close friend, rival), memories. The "chronicle" is only the inspector's recent events, which are not saved |
+| M4 Social life | Done: interests, talks, bonds (friend, close friend, rival), memories. The chronicle is saved and searchable: the Statistics Chronicle tab lists newest first, with group, day-range and name filters (task C, REQ-022) |
 | M5 Atmosphere | Done: day and night, neon signs, street lamps, room lamps, walking animation, emissive surfaces, HDR, tone mapping, bloom, weather and rain |
-| M6 Scale and depth | **Partly done**: simulation on a worker thread, breakdowns and repairs (wear, clinics, black markets, scrapping, newcomers), a closed economy with banks, a central bank, corporations, property, venue staff, daily budgets and a market price for supplies, venues and workspaces opening and closing with demand, City Hall with taxes and support, a central bank rate, daily statistics, police officers who patrol venues, and metro drivers who walk to their trains and drive them. Since then: organization pages and links everywhere (task A), gangs (B), the chronicle (C), construction and a town that grows from one dormitory (D, K), body parts (L), track as Bézier segments with a timetable (N), booked routes with elevators and train places (O), ten building styles from floor plates (R). **Open: items (P), performance (J), skins (M), the game's exteriors from the building lab's pieces (after R), unions (G)** |
+| M6 Scale and depth | **Partly done**: simulation on a worker thread, breakdowns and repairs (wear, clinics, black markets, scrapping, newcomers), a closed economy with banks, a central bank, corporations, property, venue staff, daily budgets and a market price for supplies, venues and workspaces opening and closing with demand, City Hall with taxes and support, a central bank rate, daily statistics, police officers who patrol venues, and metro drivers who walk to their trains and drive them. Since then: organization pages and links everywhere (task A), gangs (B), the chronicle (C), construction and a town that grows from one dormitory (D, K), body parts (L), track as Bézier segments with a timetable (N), booked routes with elevators and train places (O), ten building styles from floor plates (R). **Open: the sanitized test build (U1 = REQ-242), the business remainder (REQ-244, 247, 251, 252), venues in construction (REQ-253, 254, 256, 257; V3 landed), the asset viewer (REQ-258..261), Z7's rest rule (REQ-262); items (P) is paused (REQ-263)** |
 
 Also done since the plan was written:
 
@@ -186,8 +189,11 @@ game:
    `RenderQueue::SubmitParticles`. The sim has weather (save version 8):
    spells of dry weather and rain picked from the seed. The game draws rain
    as `RainEffect` around the camera's focus, sized by zoom, and dims the
-   sun and sky while it rains. Wet streets could come later with a
-   reflection or specular tweak, and robots could react to rain.
+   sun and sky while it rains. Wet streets arrived 2026-12-19:
+   screen-space reflections run in the city renderer, and while it rains
+   streets, walls and grounds mirror the city, wet surfaces reflecting
+   more than dry ones (REQ-202..REQ-205). Robots still do not react to
+   rain.
 5. **Sky.** A procedural sky with sun, moon, stars, the city's glow and
    rain clouds, which the lights follow (NEE #72, open; the game points at
    its branch until it is merged).
@@ -231,33 +237,25 @@ game:
 ## Recommended next
 
 The open tasks and their order are in section 8 of
-`docs/IMPLEMENTATION_GUIDE.md`. In short: buildings that look built (the
-building lab's elemental pieces in the game, fewer and better styles), then
-items (P), then performance (J; saves are about 40 MB) and skins (M).
+`docs/IMPLEMENTATION_GUIDE.md`. In short: U1, the one-command sanitized
+test build (REQ-242); then V, venues in construction (V1 → V2 → V4 → V5:
+REQ-253, 254, 256, 257, V3 landed); then W, the asset viewer (W1 → W4:
+REQ-258..REQ-261); then the rest of Y (Y2 → Y5 → Y9 → Y10: REQ-244, 247,
+251, 252); then Z7, the rest rule (REQ-262). P (items) is paused
+(REQ-263).
 
 ## Known gaps and rough edges
 
 - Tall habitats have bigger stores rather than more of them, so busy
   stores hold more guests than their seats and spots; a retail podium
   (stores on the first floor too) would fix it.
-- Building outsides are boxes with window panes on them. The building lab
-  (`app/BuildingKit.cpp`) builds them from slabs, piers, sills, lintels,
-  recessed glass and fins instead; the game does not use it yet. The lit windows do
-  not follow which apartments are really occupied.
+- The lit windows do not follow which apartments are really occupied.
 - Workplaces sit in the east half, where only the western edge is central,
-  so office towers are lower than the tallest habitats.
-- Robots don't react to rain, and streets don't look wet.
-
+  so office towers are lower than the tallest habitats (the homes-west,
+  workplaces-east weight lives in `sim/src/Zoning.cpp`).
 - Indoor walks avoid walls (checked by `layout_tests`) but can clip through
   furniture in some rooms, such as charging bays with no aisle.
-- ~~Everyone takes the stairs~~ Done (task O): buildings of four floors or more have one or two booked elevator cars.
-- The fifth building at an intersection sits a block away, and its walk to
-  the intersection cuts diagonally.
 - Shopping bags show only while walking straight out of the shop.
-- Not yet seen in the running game: bags, bar bottles, robots on the
-  stairs.
-- ~~Trains have no limit on riders~~ Done (task O: booked places, left-on-platform counts, crowded lines get a train). Lines turn,
-  branch and share track (task N).
 - Robots never change jobs: a robot looks for work only while it has none,
   and takes a random opening (a place in a crew room first, so the trains
   get drivers); newcomers arrive only while there are openings and free dorm
@@ -270,21 +268,23 @@ items (P), then performance (J; saves are about 40 MB) and skins (M).
   the metro's losses, or opening the first line later, would fix it.
 - The economy settles with industry paying near full wages, but banks lend
   more than they hold, so the central bank creates money slowly, and wealth
-  inequality creeps up as owners pull ahead of robots still in dorms. The
+  inequality creeps up as owners pull ahead of robots still in dorms.
+  Inflation also runs about 10%/yr against the 1% target: the policy rate
+  moves only one step a night and small towns with few venues swing, and a
+  365-day run reached a price index of 1582 with the central bank stuck at
+  its maximum rate (`docs/requirements/economy-and-banks.md`). The
   Statistics window (T) shows it all.
 - From above, the upper deck of a station hides the lower level's trains.
-- Robots inside closed buildings aren't drawn (nobody can see them).
-- Gang crime used to be almost never seen in a running city: before task B's
-  step B14 a 40 day run at 10000 robots (seed 1) reported 1538 robberies, 9
-  arrests and 19 gang fights in all. Both rules work when the robots are
-  scripted into one room
-  (`Gangs.RivalFightsCutWearAndCondition`,
-  `Gangs.OfficerCatchesRobbersOfTheHourBefore`); what was rare was the
-  meeting. B14a sends officers to the venues the city robbed in the last
-  hour (337 arrests by day 40 of that run), and B14b spends half a gang
-  member's outings in one neighbourhood, its own gang's turf or, by lot,
-  a rival's (73 gang fights in the same 40 days, next to 1241 robberies).
-  A rival meeting is still rare next to the tens of thousands of talks a
-  day, and the police
-  are few: about 9 officers at 10000 robots, each visiting one venue for
-  15 minutes per shift hour out of ~484 venues.
+- Gang crime works in a running city (task B14, REQ-012, REQ-013); the
+  residue is rare rival meetings next to the day's talks, and few
+  officers - about 9 at 10000 robots.
+- Habitat redevelopment rarely fires in a 40-day window at 10000 robots:
+  no demolition ended inside the window, so no rebuild started and the
+  counter stayed 0 (`docs/requirements/construction.md`).
+- After the venue styles lengthened walks (city blocks grew from 80 m to
+  140 m), robots ending a fortnight with a need at zero rose from 27 to
+  100 of 300 on seeds 1-12 - worth a balance look
+  (`docs/requirements/buildings-and-kit.md`).
+- The "every class of home" functional claim passes only 13 of 20 seeds:
+  no penthouse on seeds 6, 7, 9, 13, 14, 18, 19
+  (`docs/requirements/testing-and-tooling.md`).
