@@ -386,6 +386,7 @@ void FabricateFullHomes(sim::WorldState& state, const ShapedCity& shaped) {
 // out over the notice, the floors come down, and the new Build site starts
 // where the block stood, the chronicle telling of it. Its first floor goes
 // up the night after, and the city stays valid and savable throughout.
+// REQ-141 REQ-143 REQ-144
 TEST(Construction, ARedevelopmentTearsDownAnOldHabitatAndRaisesANewOneOnItsPlot) {
     sim::WorldState state = sim::World::Generate({.seed = 5, .robots = 1000}).State();
     const ShapedCity shaped = ShapeCity(state);

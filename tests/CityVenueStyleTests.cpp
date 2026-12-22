@@ -98,6 +98,7 @@ TEST(CityVenues, ACityWithVenuesRoundTrips) {
 // The cinemas and theaters (task S8c): a venue building of each stands in its
 // own style on the lab's lot, with rooms of its kind on floors it has, seated
 // within the kind's capacities, and the city has at least one of each.
+// REQ-150 REQ-151
 TEST(CityVenues, ACinemaAndATheaterStandAsVenueBuildings) {
     std::map<sim::RoomKind, std::uint32_t> buildings;
     for (const std::uint64_t seed : {1ULL, 7ULL, 33ULL}) {
@@ -133,6 +134,7 @@ TEST(CityVenues, ACinemaAndATheaterStandAsVenueBuildings) {
 // Robots go to the cinemas and theaters and work shifts in them: a few days
 // of a city of 1500 robots see both kinds visited, their staff clock in, and
 // no venue holds more guests than it has places.
+// REQ-150
 TEST(CityVenues, RobotsVisitAndStaffTheVenueBuildings) {
     sim::World world = sim::World::Generate({.seed = 7, .robots = 1500});
     std::map<sim::RoomKind, std::uint64_t> visits;

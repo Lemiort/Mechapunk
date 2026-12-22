@@ -36,6 +36,7 @@ sim::City Generate(std::uint64_t seed, std::uint32_t residents) {
 // `StyleOf` never gives it; the generated dormitories keep `StyleOf`'s
 // style until S6 replaces the plates with the architect's units, which
 // this test pins so S6 has to change it deliberately.
+// REQ-125
 TEST(City, DormitoriesCarryTheDormStyle) {
     sim::CitySettings seedSettings;
     seedSettings.seedTown = 1;

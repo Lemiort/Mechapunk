@@ -596,6 +596,7 @@ TEST(ConstructionWorkplaceRedevelopment, TwoEligibleWorkplacesRedevelopTheOlderO
 // 3-floor workplace nearest the middle stands with its staff employed. The rule
 // picks it; the staff go over the notice, the floors come down, a higher Work
 // Yard rises on the old node. The city stays valid and savable.
+// REQ-228
 TEST(ConstructionWorkplaceRedevelopment, ARedevelopmentTearsDownAnOldWorkplaceAndRaisesANewWorkYardOnItsNode) {
     sim::WorldState state = sim::World::Generate({.seed = 5, .robots = 1000}).State();
     const ShapedWorkplace shaped = ShapeCity(state);

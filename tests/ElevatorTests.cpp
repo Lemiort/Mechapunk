@@ -160,6 +160,7 @@ TEST(Elevators, APassBookedBeforeARaiseServesTheNewFloors) {
 // A building raised (or lowered) after its rides were booked moves its
 // passes' times, so Release misses them: they are dropped once their last
 // ride has arrived, not held for ever (task U, step U2).
+// REQ-160
 TEST(Elevators, PassesReleaseMissedAreForgottenOnceTheirRidesAreOver) {
     sim::ElevatorBookings bookings;
     const auto rules = Rules();

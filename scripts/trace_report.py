@@ -3,12 +3,20 @@
 
 The report ties the requirements registry to the code, both ways (the
 constitution's Gate 3). It reads every REQ entry and its status from
-docs/requirements/*.md, scans sim/, app/, tests/, scripts/ and tools/ for
-the bare REQ tags (`// REQ-XXX` in C++, `# REQ-XXX` in scripts), and takes
-the recommended order of the open steps from ROADMAP.md. It writes one
-Markdown report: the project health summary with its anomalies and gaps,
-the open and paused backlog, the coverage per feature file, and the full
-requirement to code matrix with file:line links.
+docs/requirements/*.md, scans sim/, app/, tests/, scripts/, tools/ and
+assets/shaders/ (the game's shader files carry tags like any other
+source) for the bare REQ tags (`// REQ-XXX` in C++ and shaders,
+`# REQ-XXX` in scripts), and takes the recommended order of the open
+steps from ROADMAP.md. A registry entry may carry markers: `[retired-save]`
+for a save format no longer supported (its migration, fixture and tests
+were removed with it), `[historical-proof]` for a one-off run or move
+proven once, and `[alias: REQ-XXX, ...]` naming the rules an entry landed
+as. A rule with no code tag of its own that explicitly references the
+implemented rules it landed as is an alias too; both inherit the code and
+test sites of their targets instead of showing as false gaps. It writes
+one Markdown report: the project health summary with its anomalies and
+gaps, the open and paused backlog, the coverage per feature file, and the
+full requirement to code matrix with file:line links.
 
 Run it from the repository root:
     python scripts/trace_report.py           # regenerate docs/TRACE_REPORT.md
@@ -27,10 +35,13 @@ import sys
 REPORT = "docs/TRACE_REPORT.md"
 REGISTRY = "docs/requirements"
 # The directories whose REQ tags count: tests/ is the test side of the chain,
-# the other four the implementation side.
-SCAN_DIRS = ("sim", "app", "tests", "scripts", "tools")
+# the others the implementation side. The game's shaders live in
+# assets/shaders/ and carry tags in their comments.
+SCAN_DIRS = ("sim", "app", "tests", "scripts", "tools", "assets/shaders")
 TEST_DIR = "tests/"
-SOURCE_EXTS = (".cpp", ".hpp", ".py", ".ps1", ".sh")
+SOURCE_EXTS = (".cpp", ".hpp", ".py", ".ps1", ".sh",
+               # Shader sources, however they are named.
+               ".glsl", ".frag", ".vert", ".comp", ".fsh", ".vsh", ".gsh")
 SUMMARY_LIMIT = 150
 REF_LIMIT = 5
 
@@ -44,6 +55,10 @@ STEP_RE = re.compile(r"^#### (REQ-\d{3}) \((Open|Paused)\): (.+)$")
 # ids separated by spaces or commas (`// REQ-XXX REQ-YYY`).
 TAG_RE = re.compile(r"(?://|#)\s*(REQ-\d{3}\b(?:[ \t,]*REQ-\d{3}\b)*)")
 REQ_ID_RE = re.compile(r"REQ-\d{3}\b")
+# A marker in the rule text of an entry: [retired-save] or [historical-proof]
+# account for a rule apart from genuine gaps, and [alias: REQ-XXX, ...] names
+# the rules the entry landed as, whose code and test sites it inherits.
+MARKER_RE = re.compile(r"\[(retired-save|historical-proof|alias:[^\]]*)\]")
 
 # The recommended order of the open steps, from ROADMAP.md "Recommended
 # next": U1, then V (V1 V2 V4 V5), then W (W1..W4), then the rest of Y,
@@ -66,24 +81,37 @@ NO_CODE_TAG_EXCEPTIONS = frozenset({"REQ-227"})
 def parse_registry(root: pathlib.Path):
     """Reads the feature files into implemented rules and open or paused steps.
 
-    Also collects the entries that break the registry's one-entry-per-line
-    format: an id listed twice, or a pipe in the anchors column, which means
-    the rule text was split at the wrong pipe.
+    Also collects the markers of each rule entry ([retired-save],
+    [historical-proof], [alias: ...]) and the entries that break the
+    registry's one-entry-per-line format: an id listed twice, or a pipe in
+    the anchors column, which means the rule text was split at the wrong
+    pipe.
     """
     rules = {}  # REQ -> (feature file, summary, anchors)
+    marks = {}  # REQ -> ({"retired-save", "historical-proof"}, [alias targets])
     steps = {}  # REQ -> (feature file, status, title)
     problems = []
     for path in sorted((root / REGISTRY).glob("*.md")):
         for line in path.read_text(encoding="utf-8").splitlines():
             m = RULE_RE.match(line)
             if m:
-                rid, anchors = m.group(1), m.group(3)
+                rid, summary, anchors = m.group(1), m.group(2), m.group(3)
                 if rid in rules or rid in steps:
                     problems.append(f"{rid} is listed twice")
                 if "|" in anchors:
                     problems.append(f"{rid}: the anchors column holds a pipe; "
                                     "the rule text was split at the wrong pipe")
-                rules[rid] = (path.name, m.group(2), anchors)
+                kinds, alias = set(), []
+                for marker in MARKER_RE.findall(summary):
+                    if marker.startswith("alias:"):
+                        for target in REQ_ID_RE.findall(marker):
+                            if target not in alias:
+                                alias.append(target)
+                    else:
+                        kinds.add(marker)
+                if kinds or alias:
+                    marks[rid] = (kinds, alias)
+                rules[rid] = (path.name, summary, anchors)
                 continue
             m = STEP_RE.match(line)
             if m:
@@ -91,7 +119,7 @@ def parse_registry(root: pathlib.Path):
                 if rid in rules or rid in steps:
                     problems.append(f"{rid} is listed twice")
                 steps[rid] = (path.name, m.group(2), m.group(3))
-    return rules, steps, problems
+    return rules, steps, problems, marks
 
 
 def scan_tags(root: pathlib.Path):
@@ -110,6 +138,85 @@ def scan_tags(root: pathlib.Path):
                         tags.setdefault(rid, {"impl": [], "test": []})[side].append(
                             f"{rel}:{number}")
     return tags
+
+
+def resolve_aliases(rules: dict, marks: dict, tags: dict):
+    """The delegation of each implemented rule, and the sites it inherits.
+
+    A rule is an alias when it carries an `[alias: ...]` marker naming the
+    rules it landed as, or - when it has no code tag of its own - when its
+    rule text explicitly references implemented rules that all carry code
+    tags. References to open or paused steps are forward references, not
+    delegations, and an unknown id names nothing; a retired, historical or
+    test-side rule never aliases on its own. An alias inherits the code and
+    test sites of its targets, so a rule that landed in adjusted form does
+    not show as a false implementation gap. The decision repeats to a
+    fixpoint, so a chain of aliases (A landed as B, B landed as C) resolves
+    through the whole chain; a cycle never decides, so the loop always ends.
+    """
+    aliases = {}  # REQ -> [target REQs]
+    problems = []
+    decided = {}
+
+    def grow(rid: str, targets: list) -> bool:
+        """Append the targets' sites to rid's lists; True if any landed new."""
+        site = tags.setdefault(rid, {"impl": [], "test": []})
+        grew = False
+        for target in targets:
+            for side in ("impl", "test"):
+                for ref in tags.get(target, {}).get(side, []):
+                    if ref not in site[side]:
+                        site[side].append(ref)
+                        grew = True
+        return grew
+
+    changed = True
+    while changed:  # decisions and sites only ever grow; both are bounded
+        changed = False
+        for rid in sorted(rules):
+            if rid in decided:
+                # A target may inherit more after this rule was decided (an
+                # explicit chain landing in the other order), so keep flowing.
+                if grow(rid, decided[rid]):
+                    changed = True
+                continue
+            kinds, explicit = marks.get(rid, (frozenset(), ()))
+            if kinds & {"retired-save", "historical-proof"}:
+                continue
+            own_impl = bool(tags.get(rid, {}).get("impl"))
+            if explicit:
+                targets = []
+                for target in explicit:
+                    if target not in rules:
+                        problems.append(f"{rid}: the alias names {target}, "
+                                        "which the registry does not list as "
+                                        "an implemented rule")
+                    elif target not in targets:
+                        targets.append(target)
+                if targets:
+                    decided[rid] = targets
+                    grow(rid, targets)
+                    changed = True
+            elif not own_impl and not test_side_rule(rules[rid][2]):
+                targets = []
+                for ref in REQ_ID_RE.findall(rules[rid][1]):
+                    if ref != rid and ref in rules and ref not in targets:
+                        targets.append(ref)
+                if targets and all(tags.get(t, {}).get("impl") for t in targets):
+                    decided[rid] = targets
+                    grow(rid, targets)
+                    changed = True
+    # Only now, with every inheritance settled, can a target be judged: one
+    # that carries no code tag - inherited or its own - leaves its alias
+    # inheriting nothing, which is worth a problem line.
+    for rid in sorted(decided):
+        for target in decided[rid]:
+            if not tags.get(target, {}).get("impl"):
+                problems.append(f"{rid}: the alias target {target} "
+                                "carries no code tag of its own")
+    for rid in sorted(decided):
+        aliases[rid] = decided[rid]
+    return aliases, problems
 
 
 def md_cell(text: str, limit: int | None = None) -> str:
@@ -151,24 +258,54 @@ def test_side_rule(anchors: str) -> bool:
     return bool(parts) and all(a.startswith(TEST_DIR) for a in parts)
 
 
+def is_covered(rid: str, rules: dict, tags: dict) -> bool:
+    """True when a rule has both a code tag and a test tag, or is a test-side
+    rule (every anchor under tests/), which carries no implementation tag by
+    design and is covered by its tests alone."""
+    site = tags.get(rid, {"impl": [], "test": []})
+    return ((bool(site["impl"]) and bool(site["test"]))
+            or test_side_rule(rules[rid][2]))
+
+
+def id_list(lines: list[str], label: str, ids: list[str]) -> None:
+    """One anomaly bullet with its wrapped id list, or 'none'."""
+    if ids:
+        lines.append(f"- {label} ({len(ids)}):")
+        lines += [f"  {part}" for part in wrap_ids(ids)]
+    else:
+        lines.append(f"- {label} (0): none")
+
+
 def share(part: int, whole: int, fmt: str = ".1%") -> str:
     """part as a share of whole, or n/a when there is nothing to measure."""
     return format(part / whole, fmt) if whole else "n/a"
 
 
 def build_report(root: pathlib.Path) -> str:
-    rules, steps, problems = parse_registry(root)
+    rules, steps, problems, marks = parse_registry(root)
     tags = scan_tags(root)
+    aliases, alias_problems = resolve_aliases(rules, marks, tags)
     known = set(rules) | set(steps)
     orphans = sorted(set(tags) - known)
     implemented = sorted(rules)
     open_steps = sorted(r for r, s in steps.items() if s[1] == "Open")
     paused_steps = sorted(r for r, s in steps.items() if s[1] == "Paused")
+    retired = sorted(r for r in implemented
+                     if "retired-save" in marks.get(r, (frozenset(), ()))[0])
+    historical = sorted(r for r in implemented
+                        if "historical-proof" in marks.get(r, (frozenset(), ()))[0])
+    # The retired and historical rules are accounted for by their markers,
+    # and the declared exceptions carry no code tag on purpose: none of them
+    # is a genuine gap, and none of the retired ones expects a test.
+    accounted = set(retired) | set(historical)
     untagged = [r for r in implemented if not tags.get(r, {}).get("impl")]
-    no_test = [r for r in implemented if not tags.get(r, {}).get("test")]
+    no_test = [r for r in implemented
+               if not tags.get(r, {}).get("test") and r not in accounted]
     harness = {r for r in untagged if test_side_rule(rules[r][2])}
-    gaps = [r for r in untagged if r not in harness]
-    exceptions = sorted(NO_CODE_TAG_EXCEPTIONS & set(gaps))
+    gaps = [r for r in untagged
+            if r not in harness and r not in accounted
+            and r not in NO_CODE_TAG_EXCEPTIONS]
+    exceptions = sorted(NO_CODE_TAG_EXCEPTIONS & set(untagged))
     order = {rid: i for i, rid in enumerate(RECOMMENDED_ORDER)}
     unlisted = sorted(r for r in steps if r not in order)
 
@@ -192,17 +329,24 @@ def build_report(root: pathlib.Path) -> str:
         "",
         "### Anomalies",
         "",
-        f"- Implemented rules with no implementation tag ({len(gaps)}):",
     ]
-    lines += [f"  {part}" for part in wrap_ids(gaps)]
+    id_list(lines, "Implemented rules with no implementation tag", gaps)
     if exceptions:
         lines.append(f"- Known exception: {', '.join(exceptions)} carries no code "
                      "tag on purpose")
-    lines.append(f"- Test-side rules, every anchor under tests/, no implementation "
-                 f"tag expected ({len(harness)}):")
-    lines += [f"  {part}" for part in wrap_ids(sorted(harness))]
-    lines.append(f"- Implemented rules with no test tag ({len(no_test)}):")
-    lines += [f"  {part}" for part in wrap_ids(no_test)]
+    id_list(lines, "Test-side rules, every anchor under tests/, no "
+                   "implementation tag expected", sorted(harness))
+    id_list(lines, "Retired-save rules, save formats no longer supported, "
+                   "their migrations, fixtures and tests removed with them",
+            retired)
+    id_list(lines, "Historical-proof rules, one-off runs and moves proven "
+                   "once, no standing code expected", historical)
+    if aliases:
+        lines.append(f"- Alias rules, inheriting the code and test tags of the "
+                     f"rules they landed as ({len(aliases)}):")
+        for rid in sorted(aliases):
+            lines.append(f"  {rid} inherits from {', '.join(aliases[rid])}")
+    id_list(lines, "Implemented rules with no test tag", no_test)
     lines += [
         f"- Code tags for REQs the registry does not know ({len(orphans)}): "
         + (", ".join(orphans) if orphans else "none"),
@@ -210,6 +354,9 @@ def build_report(root: pathlib.Path) -> str:
         f"({len(unlisted)}): " + (", ".join(unlisted) if unlisted else "none"),
         f"- Registry entries breaking the one-entry-per-line format "
         f"({len(problems)}): " + ("; ".join(problems) if problems else "none"),
+        f"- Alias markers naming something the registry does not list "
+        f"({len(alias_problems)}): "
+        + ("; ".join(alias_problems) if alias_problems else "none"),
         "",
     ]
     lines += [
@@ -228,6 +375,11 @@ def build_report(root: pathlib.Path) -> str:
         "",
         "## 3. Coverage by feature",
         "",
+        "Covered counts a rule with both a code tag and a test tag, plus the "
+        "test-side rules, which carry no code tag by design. The retired-save "
+        "and historical-proof rules of section 1 carry no tags by design "
+        "either, so they count as uncovered here.",
+        "",
         "| Feature file | Implemented | Open/Paused | Code tagged | Test tagged | Covered |",
         "| --- | ---: | ---: | ---: | ---: | --- |",
     ]
@@ -238,8 +390,7 @@ def build_report(root: pathlib.Path) -> str:
         file_steps = [r for r in sorted(steps) if steps[r][0] == name]
         code = sum(1 for r in file_rules if tags.get(r, {}).get("impl"))
         test = sum(1 for r in file_rules if tags.get(r, {}).get("test"))
-        both = sum(1 for r in file_rules
-                   if tags.get(r, {}).get("impl") and tags.get(r, {}).get("test"))
+        both = sum(1 for r in file_rules if is_covered(r, rules, tags))
         covered = f"{both}/{len(file_rules)}"
         if file_rules:
             covered += f" ({both / len(file_rules):.0%})"
@@ -259,8 +410,9 @@ def build_report(root: pathlib.Path) -> str:
         "",
         "Every REQ of the registry, grouped by feature file. Code and Tests list "
         f"the `file:line` sites of the bare REQ tags (at most {REF_LIMIT} each, "
-        "the rest hidden); a rule with no site is a gap listed in section 1. "
-        "Open and paused steps carry no code by definition.",
+        "the rest hidden); an alias rule (section 1) lists the sites of the "
+        "rules it inherits from; a rule with no site is a gap listed in "
+        "section 1. Open and paused steps carry no code by definition.",
         "",
     ]
     for name in files:

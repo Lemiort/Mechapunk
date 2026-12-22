@@ -123,6 +123,7 @@ TEST(Social, SharedInterestsMakeFriends) {
 }
 
 // Both robots of a talk hear about it, and nobody is in two talks at once.
+// REQ-090
 TEST(Social, TalksComeInPairsOneAtATime) {
     sim::World world = sim::World::Generate({.seed = 5, .robots = 120});
     std::vector<sim::SimEvent> talks;

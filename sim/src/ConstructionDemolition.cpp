@@ -3,8 +3,7 @@
 // venue rooms, its police station and its workspaces, moves its residents
 // out the way an eviction moves them, clears a gang's turf on the building,
 // counts the notice down, and once the notice has run and the building holds
-// nobody takes its floors down until the building is gone. No plot is
-// inserted for any demolition (task X, step X7c1). Moved out of
+// nobody takes its floors down until the building is gone. Moved out of
 // `World::ReviewConstruction` (Construction.cpp) to make room (task S7b, step
 // S7b).
 
@@ -23,6 +22,7 @@
 
 namespace mechapunk::sim {
 
+// REQ-140
 void World::ReviewDemolition(Building& building, Project& project, bool& cityChanged,
                              NodeId* redevelopNode) {
     // One night of a demolition: the top floors of the building come down,

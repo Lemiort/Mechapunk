@@ -127,6 +127,7 @@ TEST(MetroAuthority, RaisesADepotOnTheLinesStreet) {
 // A depot the town raises later stands on its frontage's lot (task X, step
 // X5b2): the authority raises it only on free land along the line's street,
 // so every depot it raises has a frontage, as a generated depot does.
+// REQ-167
 TEST(MetroAuthority, ANewDepotHasAFrontage) {
     sim::World world = sim::World::Generate({.seed = 1, .robots = 30, .settings = Town()});
     const auto depots = [&world] {

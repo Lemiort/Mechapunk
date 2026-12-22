@@ -348,7 +348,7 @@ TEST(VenueFirms, AFounderAddsANewVenueToItsFirm) {
     ExpectValid(after);
 }
 
-// REQ-188
+// REQ-188 REQ-189
 TEST(VenueFirms, AFirmWithNoVenueLeftIsWoundUp) {
     sim::WorldState state = BeforeMidnight();
     state.settings.venues.openUnitPercent = 0;  // Nobody reopens the units tonight.

@@ -62,6 +62,7 @@ namespace {
 
 }  // namespace
 
+// REQ-130
 TEST(Construction, RaisedFloorsRecordTheDemandTheirPlanRead) {
     // A habitat site's raised floors record the demands their plans were cut
     // with (task S6, step S6a): each night's raise appends the floor and the

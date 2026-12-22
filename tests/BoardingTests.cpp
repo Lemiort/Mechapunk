@@ -36,7 +36,7 @@ void ExpectPlacesInsideAndApart(std::uint32_t seats, std::uint32_t standing) {
     }
 }
 
-// REQ-082
+// REQ-082 REQ-157
 TEST(Boarding, PlacesAreInsideTheCarAndApart) {
     ExpectPlacesInsideAndApart(16, 24);
     ExpectPlacesInsideAndApart(0, 1);

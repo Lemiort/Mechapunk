@@ -490,6 +490,7 @@ TEST(StagedCity, AStationOpeningIsToldByName) {
 // its own building's stairs, not those of the building that now stands
 // where its building stood in the list - a one-floor home whose floor 2 does
 // not exist.
+// REQ-181
 TEST(StagedCity, AMoveOutTheNightAnotherBuildingComesDownWalksFromItsOwnStairs) {
     staged::ForEachSeed(10, [](std::uint64_t seed) {
         const sim::Tick start = sim::kMinutesPerDay - 10;

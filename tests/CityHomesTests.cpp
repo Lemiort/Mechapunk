@@ -34,6 +34,7 @@ sim::City Generate(std::uint64_t seed, std::uint32_t residents) {
 // draws. The interior is recomputed the way `MakeHabitat` plans it:
 // `HabitatPlanParams` with the habitats' demand, a dormitory's read as the
 // lab's dorm.
+// REQ-127
 TEST(City, HomesStandInTheirPlanUnits) {
     const sim::City city = Generate(11, 250);
     const std::array<std::uint16_t, 4> demand{40, 30, 20, 10};
