@@ -12,6 +12,11 @@
           "speckit.bug.assess",
           "speckit.bug.fix",
           "speckit.bug.test"
+        ],
+        "claude": [
+          "speckit.bug.assess",
+          "speckit.bug.fix",
+          "speckit.bug.test"
         ]
       },
       "registered_skills": [],
@@ -25,6 +30,9 @@
       "priority": 10,
       "registered_commands": {
         "opencode": [
+          "speckit.agent-context.update"
+        ],
+        "claude": [
           "speckit.agent-context.update"
         ]
       },
@@ -40,6 +48,9 @@
       "registered_commands": {
         "opencode": [
           "speckit.github.taskstoissues"
+        ],
+        "claude": [
+          "speckit.github.taskstoissues"
         ]
       },
       "registered_skills": [],
@@ -53,6 +64,13 @@
       "priority": 10,
       "registered_commands": {
         "opencode": [
+          "speckit.assess.intake",
+          "speckit.assess.research",
+          "speckit.assess.define",
+          "speckit.assess.shape",
+          "speckit.assess.decide"
+        ],
+        "claude": [
           "speckit.assess.intake",
           "speckit.assess.research",
           "speckit.assess.define",
