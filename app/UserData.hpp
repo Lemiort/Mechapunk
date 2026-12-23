@@ -37,7 +37,7 @@ namespace mechapunk {
     return UserDataDirectory() / "mechapunk-save.json";
 }
 
-// The player's graphics settings under it: what the Graphics Settings menu
+// The player's graphics settings under it: what the settings screen
 // stores and loads - reflections, shadows, bloom and tone mapping - kept
 // out of the install folder like the save and the log, so an update cannot
 // touch them.

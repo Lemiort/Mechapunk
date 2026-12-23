@@ -68,7 +68,7 @@ aside to `FILE.broken` instead of being overwritten.
 | 1–5               | Speed x1, x2, x10, x100 or x1000; x1 is real time, a game minute per real minute |
 | F5                | Save now                                       |
 | F12               | Screenshot to `screenshots/`                   |
-| Esc               | Close the selection, then save and quit        |
+| Esc               | Close the selection, then the pause menu (settings, save and exit) |
 
 ### Inspecting
 

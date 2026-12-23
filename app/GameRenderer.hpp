@@ -214,7 +214,7 @@ public:
         return postProcess_->GetBloom();
     }
     // The whole collection at once - reflections, shadows, bloom and tone
-    // mapping - as the Graphics Settings menu edits it; NEE applies it to
+    // mapping - as the settings screen edits it; NEE applies it to
     // the three pipelines from the next frame.
     // REQ-265
     void SetRenderSettings(const RenderSettings& settings);

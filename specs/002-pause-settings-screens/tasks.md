@@ -39,12 +39,12 @@ None. Each story builds on the one before it.
 
 **Independent test**: quickstart.md steps 2 and 3. Committed together with Phase 5 (one REQ).
 
-- [ ] T014 [US2] Create `tests/PauseMenuTests.cpp` for every non-exit row of data-model.md "Pause state" (`Pause state.screen`, `Pause state.wasPaused`), and for `AnythingSelected` with each selection field set alone; add the file to `layout_tests` in `tests/CMakeLists.txt`
-- [ ] T015 [US2] Create `app/PauseMenu.hpp`: header-inline, ImGui-free state machine over data-model.md `Pause state.screen` and data-model.md `Pause state.wasPaused`, and a pure `AnythingSelected` check over the selection's fields (spec FR-009); tag `// REQ-268`
-- [ ] T016 [US2] Create `app/PauseMenu.cpp` drawing the buttons of contracts/ui-screens.md "Pause menu" (no background, centred, no ini); add it to `CMakeLists.txt`; add module `pause-menu` to `scripts/context_budget.py`, naming `app/PauseMenu.hpp`, `app/PauseMenu.cpp` and `tests/PauseMenuTests.cpp` (T017 adds `app/GamePause.cpp`)
-- [ ] T017 [US2] Create `app/GamePause.cpp` (declarations in `app/Game.hpp`, listed in `CMakeLists.txt` and the `pause-menu` module): open and close with pause restore, the left-column settings screen at alpha 0.6, preview on change, committed re-applied on Cancel
-- [ ] T018 [US2] In `app/GameWindow.cpp` handle Esc before the `WantsKeyboard` check while a menu is open; with none open, clear any selection first (spec FR-009, `AnythingSelected`) and open the menu only when nothing is selected. Block input per contracts/ui-screens.md "Keys while a menu is open" (keys, held input, mouse, wheel; research.md R6); remove F2 and the floating-window host
-- [ ] T019 [US2] In `app/GamePanels.cpp` draw only the menu while it is open (no City panel, statistics, inspector or double-click handling), remove the "Graphics..." button and F2 line, and set the Esc help line from contracts/ui-screens.md "Help text"
+- [X] T014 [US2] Create `tests/PauseMenuTests.cpp` for every non-exit row of data-model.md "Pause state" (`Pause state.screen`, `Pause state.wasPaused`), and for `AnythingSelected` with each selection field set alone; add the file to `layout_tests` in `tests/CMakeLists.txt`
+- [X] T015 [US2] Create `app/PauseMenu.hpp`: header-inline, ImGui-free state machine over data-model.md `Pause state.screen` and data-model.md `Pause state.wasPaused`, and a pure `AnythingSelected` check over the selection's fields (spec FR-009); tag `// REQ-268`
+- [X] T016 [US2] Create `app/PauseMenu.cpp` drawing the buttons of contracts/ui-screens.md "Pause menu" (no background, centred, no ini); add it to `CMakeLists.txt`; add module `pause-menu` to `scripts/context_budget.py`, naming `app/PauseMenu.hpp`, `app/PauseMenu.cpp` and `tests/PauseMenuTests.cpp` (T017 adds `app/GamePause.cpp`)
+- [X] T017 [US2] Create `app/GamePause.cpp` (declarations in `app/Game.hpp`, listed in `CMakeLists.txt` and the `pause-menu` module): open and close with pause restore, the left-column settings screen at alpha 0.6, preview on change, committed re-applied on Cancel
+- [X] T018 [US2] In `app/GameWindow.cpp` handle Esc before the `WantsKeyboard` check while a menu is open; with none open, clear any selection first (spec FR-009, `AnythingSelected`) and open the menu only when nothing is selected. Block input per contracts/ui-screens.md "Keys while a menu is open" (keys, held input, mouse, wheel; research.md R6); remove F2 and the floating-window host
+- [X] T019 [US2] In `app/GamePanels.cpp` draw only the menu while it is open (no City panel, statistics, inspector or double-click handling), remove the "Graphics..." button and F2 line, and set the Esc help line from contracts/ui-screens.md "Help text"
 
 ## Phase 5: US3 - Exit to desktop (P2, REQ-268)
 
@@ -52,10 +52,10 @@ None. Each story builds on the one before it.
 
 **Independent test**: quickstart.md steps 5 and 6.
 
-- [ ] T020 [US3] In `tests/PauseMenuTests.cpp` add the exit rows of data-model.md "Pause state", including `Pause state.error` on a failed save and its clearing
-- [ ] T021 [US3] Add the game outcome (data-model.md "Game outcome") to `app/Game.hpp`, `app/GameWindow.cpp` and `app/main.cpp`; in `app/GamePause.cpp` record an exit request, save after the frame while the simulation still runs, and leave on success without saving again, or on a failed save stay and set data-model.md `Pause state.error` (research.md R5); log which exit was chosen, replacing today's Esc log line; "Exit to desktop" in `app/PauseMenu.cpp`
-- [ ] T022 [US3] Correct REQ-265 in `docs/requirements/graphics-settings.md` (window, button and F2 replaced by REQ-268); update the Esc row in the root `README.md`; update `docs/DECISIONS.md`, `docs/PLAYER_README.md`, `docs/MODULES.md` and `graphify-out/`
-- [ ] T023 [US3] Run the checks and the `reviewer` agent; move REQ-268 to Implemented rules with its pending user check, update `docs/REQUIREMENTS.md`, `docs/IMPLEMENTATION_GUIDE.md`, `ROADMAP.md`, `scripts/trace_report.py` and the trace report; commit and push
+- [X] T020 [US3] In `tests/PauseMenuTests.cpp` add the exit rows of data-model.md "Pause state", including `Pause state.error` on a failed save and its clearing
+- [X] T021 [US3] Add the game outcome (data-model.md "Game outcome") to `app/Game.hpp`, `app/GameWindow.cpp` and `app/main.cpp`; in `app/GamePause.cpp` record an exit request, save after the frame while the simulation still runs, and leave on success without saving again, or on a failed save stay and set data-model.md `Pause state.error` (research.md R5); log which exit was chosen, replacing today's Esc log line; "Exit to desktop" in `app/PauseMenu.cpp`
+- [X] T022 [US3] Correct REQ-265 in `docs/requirements/graphics-settings.md` (window, button and F2 replaced by REQ-268); update the Esc row in the root `README.md`; update `docs/DECISIONS.md`, `docs/PLAYER_README.md`, `docs/MODULES.md` and `graphify-out/`
+- [X] T023 [US3] Run the checks and the `reviewer` agent; move REQ-268 to Implemented rules with its pending user check, update `docs/REQUIREMENTS.md`, `docs/IMPLEMENTATION_GUIDE.md`, `ROADMAP.md`, `scripts/trace_report.py` and the trace report; commit and push
 
 ## Phase 6: US4 - Return to the main menu (P2, REQ-269)
 

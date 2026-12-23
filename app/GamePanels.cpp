@@ -30,20 +30,12 @@ void Game::RenderFrame() {
     const double renderTick = host_.RenderTick();
 
     overlay_->BeginFrame();
-    // The first click on a robot's name opens its page in the inspector,
-    // so the second click of a double-click lands on whatever is there
-    // now. Take it as "look at" and keep it from reaching that widget.
-    ImGuiIO& io = ImGui::GetIO();
-    if (ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left) &&
-        overlay_->WantsMouse() && selection_.robot.IsValid() &&
-        selection_.robot == pickedRobot_ &&
-        ImGui::GetTime() - pickedAt_ < io.MouseDoubleClickTime) {
-        jumpTo_ = selection_.robot;
-        io.MouseClicked[ImGuiMouseButton_Left] = false;
-        io.MouseDoubleClicked[ImGuiMouseButton_Left] = false;
+    // An open menu stands in the panels' place. REQ-268
+    if (pauseMenu_.IsOpen()) {
+        DrawMenu();
+    } else {
+        DrawPanels(frame.get(), renderTick);
     }
-    DrawStatusWindow(frame.get(), renderTick);
-    DrawGraphicsSettings();
     // A selected robot that was scrapped is gone.
     if (frame != nullptr && selection_.robot.IsValid() &&
         SimulationHost::FindRobot(*frame, selection_.robot) == nullptr) {
@@ -53,31 +45,6 @@ void Game::RenderFrame() {
     if (frame != nullptr && frame->cityVersion != cityVersion_ && frame->city != nullptr) {
         city_.UpdateCity(*frame->city, frame->projects);  // Units opened or closed.
         cityVersion_ = frame->cityVersion;
-    }
-    if (frame != nullptr) {
-        if (const auto picked = DrawStatistics(statistics_, *frame, city_)) {
-            ApplySelection(picked->selection);
-            jumpTo_ = picked->selection.robot;
-        }
-        if (const auto next = DrawInspector(selection_, *frame, city_,
-                                            host_, following_)) {
-            ApplySelection(next->selection);
-            trainFollowed_ = next->jumpToTrain;
-            trainJump_ = next->jumpToTrain.has_value();
-            if (trainJump_) {
-                following_ = false;
-            }
-            if (next->jumpToStation) {
-                following_ = false;
-                camera_.Focus(city_.StationPosition(*next->jumpToStation), kRobotViewDistance * 2.0F);
-            }
-            if (next->jumpToRobot) {
-                jumpTo_ = next->selection.robot;
-            } else if (next->selection.robot.IsValid()) {
-                pickedRobot_ = next->selection.robot;
-                pickedAt_ = ImGui::GetTime();
-            }
-        }
     }
     following_ = following_ && selection_.robot.IsValid();
     if (following_ && frame != nullptr) {
@@ -153,6 +120,48 @@ void Game::RenderFrame() {
                      city_.NavigationLines());
     }
     overlay_->Render();
+}
+
+void Game::DrawPanels(const WorldFrame* frame, double renderTick) {
+    // The first click on a robot's name opens its page in the inspector,
+    // so the second click of a double-click lands on whatever is there
+    // now. Take it as "look at" and keep it from reaching that widget.
+    ImGuiIO& io = ImGui::GetIO();
+    if (ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left) &&
+        overlay_->WantsMouse() && selection_.robot.IsValid() &&
+        selection_.robot == pickedRobot_ &&
+        ImGui::GetTime() - pickedAt_ < io.MouseDoubleClickTime) {
+        jumpTo_ = selection_.robot;
+        io.MouseClicked[ImGuiMouseButton_Left] = false;
+        io.MouseDoubleClicked[ImGuiMouseButton_Left] = false;
+    }
+    DrawStatusWindow(frame, renderTick);
+    if (frame == nullptr) {
+        return;
+    }
+    if (const auto picked = DrawStatistics(statistics_, *frame, city_)) {
+        ApplySelection(picked->selection);
+        jumpTo_ = picked->selection.robot;
+    }
+    if (const auto next = DrawInspector(selection_, *frame, city_,
+                                        host_, following_)) {
+        ApplySelection(next->selection);
+        trainFollowed_ = next->jumpToTrain;
+        trainJump_ = next->jumpToTrain.has_value();
+        if (trainJump_) {
+            following_ = false;
+        }
+        if (next->jumpToStation) {
+            following_ = false;
+            camera_.Focus(city_.StationPosition(*next->jumpToStation), kRobotViewDistance * 2.0F);
+        }
+        if (next->jumpToRobot) {
+            jumpTo_ = next->selection.robot;
+        } else if (next->selection.robot.IsValid()) {
+            pickedRobot_ = next->selection.robot;
+            pickedAt_ = ImGui::GetTime();
+        }
+    }
 }
 
 void Game::DrawStatusWindow(const WorldFrame* frame, double renderTick) {
@@ -240,11 +249,6 @@ void Game::DrawStatusWindow(const WorldFrame* frame, double renderTick) {
         if (ImGui::Button("Statistics")) {
             statistics_.open = !statistics_.open;
         }
-        // The graphics settings window; F2 toggles it too. REQ-265
-        ImGui::SameLine();
-        if (ImGui::Button("Graphics...")) {
-            ToggleGraphicsSettings();
-        }
         ImGui::Checkbox("Navigation", &city_.showNavigation);
         ImGui::SetItemTooltip("Streets (blue), robots' walks (green, the selected one white), "
                               "the open floor's ways (yellow) and spots (magenta), stairs (cyan)");
@@ -260,14 +264,12 @@ void Game::DrawStatusWindow(const WorldFrame* frame, double renderTick) {
                 "Double-click a robot or its name: look at it");
             ImGui::BulletText("F: follow the selected robot");
             ImGui::BulletText("T: statistics");
-            ImGui::BulletText("F2: graphics settings");
             ImGui::BulletText("F5: save   F12: screenshot");
-            ImGui::BulletText("Esc: close the selection, then quit");
+            ImGui::BulletText("Esc: close the selection, then the pause menu");
         }
         if (ImGui::CollapsingHeader("Display")) {
-            // The controls moved to the graphics settings window (the
-            // "Graphics..." button or F2); the header keeps the draw
-            // statistics. REQ-265
+            // The look is set in the pause menu's settings; the header keeps
+            // the draw statistics. REQ-265
             // The opaque geometry of the last frame.
             const RenderStatistics& statistics = renderer_.GetStatistics();
             ImGui::Text("Meshes: %zu drawn, %zu culled",

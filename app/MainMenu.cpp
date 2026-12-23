@@ -37,9 +37,7 @@ constexpr const char* kSplashPath = "textures/splash.png";
 constexpr float kButtonWidth = 260.0F;
 constexpr float kMargin = 10.0F;
 
-// The settings screen: wide enough for its explanatory lines, on a dark
-// backing that lets the splash through.
-constexpr float kSettingsWidth = 600.0F;
+// The settings screen's dark backing, which lets the splash through.
 constexpr ImVec4 kSettingsBacking{0.02F, 0.03F, 0.05F, 0.85F};
 
 // The name over the buttons: the game's, in the title face - the UI font at

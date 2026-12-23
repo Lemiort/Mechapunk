@@ -325,7 +325,7 @@ std::vector<GameRenderer::GlStep> GameRenderer::GlSteps() {
                  // reflects out to a kilometre, so towers and buildings mirror at
                  // aerial range; it steps in pixel-sized increments, so a step grows
                  // with distance and thin things (lampposts, wires, railings) can be
-                 // missed - the Graphics Settings menu exposes the step size and the
+                 // missed - the settings screen exposes the step size and the
                  // step count (the shader stops the march at 128 steps), and at very
                  // high window resolutions the player raises them to restore
                  // coverage. The roughness gate stays at the engine's defaults (full
@@ -403,7 +403,7 @@ std::vector<GameRenderer::GlStep> GameRenderer::GlSteps() {
 
 GameRenderer::~GameRenderer() = default;
 
-// The Graphics Settings menu's collection, applied whole: NEE spreads it
+// The settings screen's collection, applied whole: NEE spreads it
 // over the renderer's three pipelines - the march and the shadows on the
 // deferred pipeline, the bloom and the tone mapping on the post process.
 // REQ-265

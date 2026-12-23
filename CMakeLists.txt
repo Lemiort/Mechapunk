@@ -100,6 +100,7 @@ add_executable(mechapunk
     app/Links.cpp
     app/LoadingScreen.cpp
     app/MainMenu.cpp
+    app/PauseMenu.cpp
     app/StatisticsChronicle.cpp
     app/StatisticsConstruction.cpp
     app/StatisticsTransport.cpp
@@ -110,6 +111,7 @@ add_executable(mechapunk
     app/GameWindow.cpp
     app/GameSelection.cpp
     app/GamePanels.cpp
+    app/GamePause.cpp
     app/GameLookAt.cpp
     app/main.cpp
     app/Startup.cpp

@@ -120,6 +120,10 @@ namespace mechapunk {
     return SaveRenderSettings(settings, DefaultRenderSettingsPath());
 }
 
+// The screen's width where it is hosted: enough for its explanatory lines.
+// REQ-267
+constexpr float kSettingsWidth = 600.0F;
+
 // What the settings screen's body reports for one frame: whether a control
 // or the reset changed the draft, and the footer button that ended the
 // screen, if any.

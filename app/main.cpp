@@ -61,7 +61,7 @@ int RunGame(GLFWwindow& window, const Options& options,
     // REQ-197
     Game game(window, options, LoadWorldOnScreen(window, options),
               graphicsSettings);
-    return game.Run();
+    return game.Run() == GameOutcome::Failure ? EXIT_FAILURE : EXIT_SUCCESS;
 }
 
 }  // namespace
@@ -96,7 +96,8 @@ int main(int argc, char* argv[]) {
     }
     // The game died on its own twice and the log said nothing: when the
     // window's close is requested (the X button, Alt+F4, the system) the
-    // log says so, and Game::Key says the same for an Esc that closes.
+    // log says so, and Game::SaveToLeave says the same for the pause
+    // menu's exit.
     glfwSetWindowCloseCallback(window, [](GLFWwindow*) {
         spdlog::info("Window close requested (system close).");
     });

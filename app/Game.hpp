@@ -4,7 +4,8 @@
 // running game. The declarations and the constants live here; the bodies are
 // split by topic: GameWindow.cpp (the run loop and input), GameSelection.cpp
 // (what a click or the inspector selects, and the camera that follows),
-// GamePanels.cpp (drawing a frame and the City panel) and GameLookAt.cpp (the
+// GamePanels.cpp (drawing a frame and the City panel), GamePause.cpp (the
+// pause menu, its settings screen and leaving) and GameLookAt.cpp (the
 // --look-at shots and the screenshots).
 
 #include <array>
@@ -27,6 +28,7 @@
 #include "ImGuiOverlay.hpp"
 #include "LabLines.hpp"
 #include "OrbitCamera.hpp"
+#include "PauseMenu.hpp"
 #include "Rain.hpp"
 #include "RenderQueue.hpp"
 #include "Scene.hpp"
@@ -64,6 +66,10 @@ constexpr float kFigureScalePerUnit = 0.12F;
 constexpr float kMaxFigureScale = 6.0F;
 // UI font shipped with the imgui package, copied next to the game.
 
+// How a game ended: the player left for the desktop with the city saved, or
+// the simulation or the last save failed. REQ-268
+enum class GameOutcome { Desktop, Failure };
+
 class Game {
  public:
     // `graphicsSettings` is main's and outlives the game.
@@ -75,7 +81,7 @@ class Game {
     Game(Game&&) = delete;
     Game& operator=(Game&&) = delete;
 
-    int Run();
+    [[nodiscard]] GameOutcome Run();
 
  private:
     static Game* From(GLFWwindow* window);
@@ -111,16 +117,28 @@ class Game {
 
     void RenderFrame();
 
-    // The graphics settings window while F2 or the City panel's button
-    // opened it; every change of the draft previews through the renderer.
-    // REQ-265 REQ-267
-    void DrawGraphicsSettings();
+    // Pauses the city and opens the pause menu; closing it restores the
+    // pause from before. REQ-268
+    void OpenPauseMenu();
+    void ClosePauseMenu();
 
-    // Opens the window on a fresh draft, or closes it as Cancel does.
-    void ToggleGraphicsSettings();
+    // Esc while a menu is open: Cancel in the settings, else close.
+    void MenuEscape();
 
-    // Closes the window; the committed look is the one in effect.
-    void CloseGraphicsSettings();
+    // Draws the menu that is open, in the panels' place.
+    void DrawMenu();
+    void DrawSettingsScreen();
+
+    // Back to the pause menu with the committed look in effect.
+    void CloseSettings();
+
+    // Saves the city before leaving; false, with the menu saying why,
+    // when it cannot be saved.
+    [[nodiscard]] bool SaveToLeave();
+
+    // The City panel, the statistics and the inspector, and what the
+    // player picks in them.
+    void DrawPanels(const WorldFrame* frame, double renderTick);
 
     void DrawStatusWindow(const WorldFrame* frame, double renderTick);
 
@@ -194,10 +212,10 @@ class Game {
     std::optional<std::uint32_t> rainOverride_{};
     Selection selection_;
     StatisticsView statistics_;
-    // The player's graphics settings, main's one instance, and whether the
-    // window editing them is open. REQ-265
+    // The player's graphics settings, main's one instance, which the pause
+    // menu's settings screen edits. REQ-267
     GraphicsSettings& graphicsSettings_;
-    bool graphicsSettingsOpen_{false};
+    PauseMenu pauseMenu_;
     std::uint64_t cityVersion_{};
 };
 

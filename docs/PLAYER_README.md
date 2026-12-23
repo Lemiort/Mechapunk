@@ -54,17 +54,24 @@ folder while the game exits, and the next start is the new version.
 | N                              | Step one minute while paused (hold to repeat)   |
 | 1 to 5                         | Game speed, from slowest to fastest             |
 | T                              | Statistics window                               |
-| F2                             | Graphics settings window                        |
 | F5                             | Save now                                        |
 | F12                            | Screenshot, saved in `screenshots/`             |
-| Esc                            | Close the selection; press again to save and quit |
+| Esc                            | Close the selection; with none, the pause menu  |
 
 The **City** window shows the time, speed and how many robots are resting,
-working or out. The look - screen-space reflections, shadows, bloom and tone
-mapping - stands in the **Graphics Settings** window: the *Graphics...*
-button beside *Statistics*, or F2. Changes show at once;
-**Save** keeps them in `render-settings.json` in your user data folder, and
-**Cancel** or closing the window brings the earlier look back. Window positions are kept in `mechapunk-ui.ini` in
+working or out.
+
+**Esc** pauses the city and opens the pause menu:
+
+- **Continue** (or Esc again) goes back to the city.
+- **Settings** changes the look - screen-space reflections, shadows, bloom
+  and tone mapping - and shows it on the city as you change it. **Save**
+  keeps it in `render-settings.json` in your user data folder; **Cancel**
+  or Esc brings the earlier look back.
+- **Exit to desktop** saves your city and closes the game. If the city
+  cannot be saved, the menu says why and the game stays open.
+
+Closing the window saves the city too. Window positions are kept in `mechapunk-ui.ini` in
 your user data folder (`%LOCALAPPDATA%\Mechapunk`), beside the save.
 
 ## Options

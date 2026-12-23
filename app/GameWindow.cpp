@@ -59,7 +59,7 @@ Game::Game(GLFWwindow& window, const Options& options, BootResult boot,
     glfwGetFramebufferSize(&window_, &width_, &height_);
     renderer_.Resize(width_, height_);
     // The player's graphics settings over the boot's, once at start; the
-    // window previews its draft the same way. REQ-265
+    // settings screen previews its draft the same way. REQ-265
     renderer_.SetRenderSettings(graphicsSettings_.Committed());
     // After the game's own callbacks: ImGui forwards events to them. The ini
     // lives under the user data directory (task AJ), not the working
@@ -75,7 +75,7 @@ Game::~Game() {
     glfwSetWindowUserPointer(&window_, nullptr);
 }
 
-int Game::Run() {
+GameOutcome Game::Run() {
     auto last = std::chrono::steady_clock::now();
     while (glfwWindowShouldClose(&window_) == 0) {
         const auto now = std::chrono::steady_clock::now();
@@ -84,7 +84,7 @@ int Game::Run() {
         last = now;
         if (const auto failure = host_.Failure()) {
             LogFailure(failure);
-            return EXIT_FAILURE;
+            return GameOutcome::Failure;
         }
         HandleHeldInput(seconds);
         if (!looks_.empty() && !StepLook()) {
@@ -103,55 +103,18 @@ int Game::Run() {
             }
             glfwSwapBuffers(&window_);
         }
+        if (pauseMenu_.TakeExit() && SaveToLeave()) {
+            return GameOutcome::Desktop;
+        }
         glfwPollEvents();
     }
     host_.Stop();
     if (auto saved = host_.Save(savePath_); !saved) {
         spdlog::error("Saving on exit failed: {}", saved.error());
-        return EXIT_FAILURE;
+        return GameOutcome::Failure;
     }
     spdlog::info("Saved {}", savePath_.string());
-    return EXIT_SUCCESS;
-}
-
-// The graphics settings window, drawn from the frame loop while it is
-// open: the draft previews through the renderer as it changes, Save keeps
-// it, and Cancel or the title bar's close brings the committed look back.
-// REQ-265 REQ-267
-void Game::DrawGraphicsSettings() {
-    if (!graphicsSettingsOpen_) {
-        return;
-    }
-    bool stays = true;
-    SettingsScreenResult result;
-    if (theme::BeginPanel("Graphics Settings", &stays,
-                          ImGuiWindowFlags_AlwaysAutoResize)) {
-        result = graphicsSettings_.DrawBody();
-    }
-    theme::EndPanel();
-    if (result.action == SettingsAction::Save) {
-        CloseGraphicsSettings();
-    } else if (result.action == SettingsAction::Cancel || !stays) {
-        graphicsSettings_.Cancel();
-        CloseGraphicsSettings();
-    } else if (result.changed) {
-        renderer_.SetRenderSettings(graphicsSettings_.Draft());
-    }
-}
-
-void Game::ToggleGraphicsSettings() {
-    if (graphicsSettingsOpen_) {
-        graphicsSettings_.Cancel();
-        CloseGraphicsSettings();
-    } else {
-        graphicsSettings_.Open();
-        graphicsSettingsOpen_ = true;
-    }
-}
-
-void Game::CloseGraphicsSettings() {
-    renderer_.SetRenderSettings(graphicsSettings_.Committed());
-    graphicsSettingsOpen_ = false;
+    return GameOutcome::Desktop;
 }
 
 Game* Game::From(GLFWwindow* window) {
@@ -167,7 +130,8 @@ void Game::OnKey(GLFWwindow* window, int key, int /*scancode*/, int action,
 
 void Game::OnScroll(GLFWwindow* window, double /*x*/, double y) {
     if (Game* game = From(window);
-        game != nullptr && !game->overlay_->WantsMouse()) {
+        game != nullptr && !game->pauseMenu_.IsOpen() &&
+        !game->overlay_->WantsMouse()) {
         game->camera_.Zoom(static_cast<float>(y));
     }
 }
@@ -181,6 +145,17 @@ void Game::OnResize(GLFWwindow* window, int width, int height) {
 }
 
 void Game::Key(int key, int action) {
+    // An open menu takes every key, even while one of its controls is being
+    // edited: Esc steps out of it and only the screenshot passes through.
+    // REQ-268
+    if (pauseMenu_.IsOpen()) {
+        if (action == GLFW_PRESS && key == GLFW_KEY_ESCAPE) {
+            MenuEscape();
+        } else if (action == GLFW_PRESS && key == GLFW_KEY_F12) {
+            screenshotRequested_ = true;
+        }
+        return;
+    }
     if (action == GLFW_RELEASE || overlay_->WantsKeyboard()) {
         return;
     }
@@ -191,17 +166,11 @@ void Game::Key(int key, int action) {
         return;
     }
     if (key == GLFW_KEY_ESCAPE) {
-        // Step back out of the selection before quitting.
-        if (selection_.robot.IsValid() || selection_.room.IsValid()) {
-            selection_.robot = {};
-            selection_.room = {};
-        } else if (selection_.building.IsValid()) {
-            selection_ = {};
+        // Step back out of the selection before the pause menu. REQ-268
+        if (AnythingSelected(selection_)) {
+            selection_ = SteppedBack(selection_);
         } else {
-            // Decision 15's diagnostic: an Esc that closes says so in the
-            // log, like the window's close callback does for the system.
-            spdlog::info("Window close requested (Esc).");
-            glfwSetWindowShouldClose(&window_, GLFW_TRUE);
+            OpenPauseMenu();
         }
     } else if (key == GLFW_KEY_E || key == GLFW_KEY_PAGE_UP) {
         ChangeFloor(1);
@@ -219,9 +188,6 @@ void Game::Key(int key, int action) {
         statistics_.open = !statistics_.open;
     } else if (key == GLFW_KEY_F12) {
         screenshotRequested_ = true;
-    } else if (key == GLFW_KEY_F2) {
-        // Toggles the graphics settings window; F2 is free (R10). REQ-265
-        ToggleGraphicsSettings();
     } else if (key == GLFW_KEY_F5) {
         auto saved = host_.Save(savePath_);
         ShowMessage(saved ? std::format("Saved {}", savePath_.string())
@@ -230,7 +196,8 @@ void Game::Key(int key, int action) {
 }
 
 void Game::HandleHeldInput(float seconds) {
-    const bool uiKeyboard = overlay_->WantsKeyboard();
+    const bool menuOpen = pauseMenu_.IsOpen();
+    const bool uiKeyboard = menuOpen || overlay_->WantsKeyboard();
     const auto held = [&](int key) {
         return !uiKeyboard && glfwGetKey(&window_, key) == GLFW_PRESS;
     };
@@ -262,8 +229,12 @@ void Game::HandleHeldInput(float seconds) {
         glfwGetMouseButton(&window_, GLFW_MOUSE_BUTTON_LEFT) ==
             GLFW_PRESS ||
         glfwGetMouseButton(&window_, GLFW_MOUSE_BUTTON_RIGHT) == GLFW_PRESS;
-    // A press that starts over a window belongs to the UI until release.
-    if (buttonDown && !wasDragging_) {
+    // A press that starts over a window belongs to the UI until release,
+    // and so does any press while a menu is open, wherever it lands: it
+    // neither turns the camera nor clicks once the menu closes. REQ-268
+    if (menuOpen) {
+        pressOnUi_ = true;
+    } else if (buttonDown && !wasDragging_) {
         pressOnUi_ = overlay_->WantsMouse();
     }
     const bool dragging = buttonDown && !pressOnUi_;
