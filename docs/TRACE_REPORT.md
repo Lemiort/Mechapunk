@@ -294,7 +294,7 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ-203 | Implemented | While it rains, streets, walls and grounds mirror the city; wet surfaces reflect more than dry ones. | `assets/shaders/Plain.fsh:56`, `assets/shaders/Textured.fsh:81` | — |
 | REQ-204 | Implemented | Glass (Gloss 0.22) and metal (1.0/0.3) reflect always, passing the gate with no material work. | `app/MaterialPalette.cpp:49` | — |
 | REQ-205 | Implemented | Rain splits a darkening soak from a water film that drops roughness toward 0.2: drizzle stays matte, a usual rain reflects at half weight, a heavy spe… | `assets/shaders/Plain.fsh:57`, `assets/shaders/Textured.fsh:82` | — |
-| REQ-206 | Implemented | The City panel's "Force rain" aid: a checkbox with slider (10-100, heavy at 80) overriding the weather's rain, to check the wet look without waiting. | `app/Game.hpp:48`, `app/GamePanels.cpp:196` | — |
+| REQ-206 | Implemented | The City panel's "Force rain" aid: a checkbox with slider (10-100, heavy at 80) overriding the weather's rain, to check the wet look without waiting. | `app/Game.hpp:49`, `app/GamePanels.cpp:197` | — |
 | REQ-207 | Implemented | Dry spells last 4-24 hours and rain spells 1-10 hours, so rain falls about a quarter of the time instead of a seventh. | `sim/src/Weather.cpp:13` | `tests/WeatherTests.cpp:24` |
 | REQ-208 | Implemented | kMinRain is 25: every spell brings real rain or heavier; drizzle is only reachable through the City panel's Force-rain aid. | `sim/src/Weather.cpp:18` | `tests/WeatherTests.cpp:25` |
 | REQ-209 | Implemented | The heaviness square stays, so light rain is still more common than heavy (about two thirds to one third). | `sim/src/Weather.cpp:57` | `tests/WeatherTests.cpp:54` |

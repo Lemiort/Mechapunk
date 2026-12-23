@@ -36,7 +36,8 @@ Game::Game(GLFWwindow& window, const Options& options, BootResult boot)
       rain_(renderer_.MakeRain(CityView::kUnitsPerMeter)),
       lastFrameAt_(glfwGetTime()),
       looks_(options.lookAt),
-      cameraPose_(options.cameraPose) {
+      cameraPose_(options.cameraPose),
+      graphicsSettings_(GameDefaultRenderSettings()) {
     city_.AddLights(scene_);
     if (!looks_.empty()) {
         // Low, to show the sky over the whole city.
@@ -56,6 +57,9 @@ Game::Game(GLFWwindow& window, const Options& options, BootResult boot)
     glfwSetFramebufferSizeCallback(&window_, &Game::OnResize);
     glfwGetFramebufferSize(&window_, &width_, &height_);
     renderer_.Resize(width_, height_);
+    // The player's graphics settings over the boot's, once at start; every
+    // change in the window applies the same way. REQ-265
+    renderer_.SetRenderSettings(graphicsSettings_.Settings());
     // After the game's own callbacks: ImGui forwards events to them. The ini
     // lives under the user data directory (task AJ), not the working
     // directory.
@@ -107,6 +111,19 @@ int Game::Run() {
     }
     spdlog::info("Saved {}", savePath_.string());
     return EXIT_SUCCESS;
+}
+
+// The graphics settings window, drawn from the frame loop while it is
+// open; every change applies through the renderer. REQ-265
+void Game::DrawGraphicsSettings() {
+    if (!graphicsSettingsOpen_) {
+        return;
+    }
+    graphicsSettings_.Draw(
+            graphicsSettingsOpen_,
+            [this](const RenderSettings& settings) {
+                renderer_.SetRenderSettings(settings);
+            });
 }
 
 Game* Game::From(GLFWwindow* window) {

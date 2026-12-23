@@ -130,7 +130,8 @@ namespace mechapunk {
 class GraphicsSettings {
 public:
     explicit GraphicsSettings(
-            RenderSettings settings = GameDefaultRenderSettings());
+            RenderSettings settings = GameDefaultRenderSettings())
+            : settings_(settings) {}
 
     // The current collection, for a host to apply once at start.
     [[nodiscard]] const RenderSettings& Settings() const { return settings_; }

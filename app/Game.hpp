@@ -23,6 +23,7 @@
 #include "BootAssets.hpp"
 #include "CityView.hpp"
 #include "GameRenderer.hpp"
+#include "GraphicsSettings.hpp"
 #include "ImGuiOverlay.hpp"
 #include "LabLines.hpp"
 #include "OrbitCamera.hpp"
@@ -108,6 +109,10 @@ class Game {
 
     void RenderFrame();
 
+    // The graphics settings window while F2 or the City panel's button
+    // opened it; every change applies through the renderer. REQ-265
+    void DrawGraphicsSettings();
+
     void DrawStatusWindow(const WorldFrame* frame, double renderTick);
 
     // Sets the lighting and camera for the current --look-at shot; false once
@@ -180,6 +185,10 @@ class Game {
     std::optional<std::uint32_t> rainOverride_{};
     Selection selection_;
     StatisticsView statistics_;
+    // The player's graphics settings and whether the window editing them is
+    // open. REQ-265
+    GraphicsSettings graphicsSettings_;
+    bool graphicsSettingsOpen_{false};
     std::uint64_t cityVersion_{};
 };
 

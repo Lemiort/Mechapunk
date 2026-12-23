@@ -43,6 +43,7 @@ void Game::RenderFrame() {
         io.MouseDoubleClicked[ImGuiMouseButton_Left] = false;
     }
     DrawStatusWindow(frame.get(), renderTick);
+    DrawGraphicsSettings();
     // A selected robot that was scrapped is gone.
     if (frame != nullptr && selection_.robot.IsValid() &&
         SimulationHost::FindRobot(*frame, selection_.robot) == nullptr) {
