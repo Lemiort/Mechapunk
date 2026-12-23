@@ -156,12 +156,14 @@ namespace {
 // $HOME elsewhere (UserData.hpp) - to a temp path for the test's duration,
 // so the file round-trip runs through the real UserDataDirectory() wiring
 // without touching the player's settings. Restores the base and removes
-// the directory afterwards.
+// the directory afterwards. The name keeps every test's directory unique:
+// gtest_discover_tests runs each TEST as its own ctest entry, so two
+// guarded tests can run at the same time under ctest -j.
 class ScopedUserDataBase {
 public:
-    ScopedUserDataBase() {
+    explicit ScopedUserDataBase(std::string name) {
         dir_ = std::filesystem::temp_directory_path() /
-               "mechapunk-graphics-settings-tests";
+               ("mechapunk-graphics-settings-tests-" + name);
         std::error_code ec;
         std::filesystem::remove_all(dir_, ec);
         if (const char* stood = std::getenv(key_)) {
@@ -294,7 +296,7 @@ TEST(GraphicsSettingsFile, AMissingFileFallsBackToTheShippedDefaults) {
     // Game side: through the real wiring - the user data directory's base
     // redirected to a temp path - a directory without the file loads the
     // shipped defaults, and a store lands under it and reads back.
-    const ScopedUserDataBase redirected;
+    const ScopedUserDataBase redirected{"missing-file"};
     const RenderSettings loaded = LoadGraphicsSettings();
     EXPECT_TRUE(loaded.reflections.enabled);
     EXPECT_EQ(loaded.reflections.maxSteps, 128);
@@ -347,7 +349,7 @@ TEST(GraphicsSettingsFile, AHandEditedOutOfRangeFileIsClampedOnLoad) {
     // The engine loads a hand-edited file as it stands; the game's clamp is
     // what keeps an out-of-range value out of the renderer and the next
     // store (contracts/render-settings-file.md, read rules' last row).
-    const ScopedUserDataBase redirected;
+    const ScopedUserDataBase redirected{"out-of-range"};
     const std::filesystem::path path = DefaultRenderSettingsPath();
     {
         std::ofstream file(path);
