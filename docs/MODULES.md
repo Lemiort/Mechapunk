@@ -110,7 +110,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | ui | 21k | `main.cpp`, `Game.hpp`, `GameWindow.cpp`, `GameSelection.cpp`, `GamePanels.cpp`, `GameLookAt.cpp`, `SimulationHost.hpp`, `SimulationHost.cpp`, `Platform.hpp` |
 | startup | 9k | `Startup.hpp`, `Startup.cpp`, `UserData.hpp`, `Platform.hpp`, `UserDataTests.cpp` |
 | loading-screen | 1k | `LoadingScreen.hpp`, `LoadingScreen.cpp` |
-| menu | 6k | `MainMenu.hpp`, `MainMenu.cpp`, `MenuTests.cpp` |
+| menu | 7k | `MainMenu.hpp`, `MainMenu.cpp`, `MenuTests.cpp` |
 | pause-menu | 3k | `PauseMenu.hpp`, `PauseMenu.cpp`, `GamePause.cpp`, `PauseMenuTests.cpp` |
 | graphics-settings | 9k | `GraphicsSettings.hpp`, `GraphicsSettings.cpp`, `GraphicsSettingsTests.cpp` |
 | updater | 21k | `Updater.hpp`, `Updater.cpp`, `UpdateFiles.hpp`, `UpdateApply.hpp` (the kit's, `tools/updater/`), `Process.hpp` (the kit's, `tools/updater/`), `main.cpp` (the updater exe's, `tools/updater/`), `UpdateVersionTests.cpp`, `UpdateFilesTests.cpp`, `UpdateApplyTests.cpp` |

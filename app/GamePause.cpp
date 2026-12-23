@@ -58,8 +58,11 @@ void Game::DrawMenu() {
             graphicsSettings_.Open();
             pauseMenu_.OpenSettings();
             break;
+        case PauseAction::ExitToMainMenu:
+            pauseMenu_.RequestExit(GameOutcome::MainMenu);
+            break;
         case PauseAction::ExitToDesktop:
-            pauseMenu_.RequestExit();
+            pauseMenu_.RequestExit(GameOutcome::Desktop);
             break;
     }
 }
@@ -93,13 +96,15 @@ void Game::DrawSettingsScreen() {
 
 // Saves while the simulation still runs, paused under the menu, so a failed
 // save leaves a city to go back to.
-bool Game::SaveToLeave() {
+bool Game::SaveToLeave(GameOutcome target) {
+    const char* exit = target == GameOutcome::MainMenu ? "Exit to main menu"
+                                                       : "Exit to desktop";
     if (auto saved = host_.Save(savePath_); !saved) {
-        spdlog::error("Exit to desktop: saving failed: {}", saved.error());
+        spdlog::error("{}: saving failed: {}", exit, saved.error());
         pauseMenu_.ExitFailed(std::format("Save failed: {}", saved.error()));
         return false;
     }
-    spdlog::info("Exit to desktop (pause menu): saved {}", savePath_.string());
+    spdlog::info("{} (pause menu): saved {}", exit, savePath_.string());
     return true;
 }
 

@@ -33,6 +33,7 @@ PauseAction DrawPauseMenu(const std::string& error) {
     };
     button("Continue", PauseAction::Continue);
     button("Settings", PauseAction::Settings);
+    button("Exit to main menu", PauseAction::ExitToMainMenu);
     button("Exit to desktop", PauseAction::ExitToDesktop);
     if (!error.empty()) {
         // Wrapped to the buttons' width, so a long path keeps the column.

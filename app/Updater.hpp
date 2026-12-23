@@ -10,6 +10,7 @@
 #include <charconv>
 #include <cstdint>
 #include <optional>
+#include <stop_token>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -171,9 +172,10 @@ struct ReleaseJson {
 // the tag with the compiled-in version. Every failure - no network, no
 // release, a parse error - logs through spdlog and leaves the result "no
 // update known". The menu starts it on a worker when it appears, once per
-// start, and never blocks on it. Defined in Updater.cpp: it needs the
+// start, and never blocks on it; a requested stop abandons the download
+// within a second (REQ-269). Defined in Updater.cpp: it needs the
 // libcurl download and the compiled-in version.
-[[nodiscard]] UpdateCheckResult CheckLatestRelease();
+[[nodiscard]] UpdateCheckResult CheckLatestRelease(std::stop_token stop);
 
 // The download's flow (decision 10, task AJ5, reworked by decision 14, the
 // download by decision 15): the release's zip and its .sha256 asset into the
@@ -181,8 +183,11 @@ struct ReleaseJson {
 // the tree's own SHA256 (a mismatch deletes both files), then the update
 // staged - the zip extracted with miniz, the marker written. Runs on the
 // menu's worker when the Update button is clicked; every failure logs and
-// answers Failed.
+// answers Failed. A requested stop abandons the downloads the same way, with
+// nothing staged; a staging already under way finishes, as it is only disk
+// work and half of one would be of no use. REQ-269
 [[nodiscard]] UpdateFlowState DownloadAndStageUpdate(const std::string& zipUrl,
-                                                     const std::string& sha256Url);
+                                                     const std::string& sha256Url,
+                                                     std::stop_token stop);
 
 }  // namespace mechapunk

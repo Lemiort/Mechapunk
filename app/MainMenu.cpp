@@ -13,6 +13,7 @@
 #include <cstdint>
 #include <format>
 #include <memory>
+#include <stop_token>
 #include <utility>
 
 #include "ImGuiOverlay.hpp"
@@ -50,8 +51,31 @@ constexpr float kTitleFringe = 2.0F;
 
 MainMenu::MainMenu(GLFWwindow& window, const Options& options,
                    GraphicsSettings& graphicsSettings)
-    : window_(&window), overlay_(std::make_unique<ImGuiOverlay>(window)),
+    : window_(&window), options_(options),
       graphicsSettings_(graphicsSettings) {
+    // The update check starts the moment the menu appears (task AJ4,
+    // decision 9): once per run, on its own worker, never blocking the
+    // menu. Every failure leaves the result "no update known" and is
+    // logged; the destructor joins the worker before the result goes.
+    updateCheck_ = std::jthread([this](std::stop_token stop) {
+        UpdateCheckResult result = CheckLatestRelease(std::move(stop));
+        const std::scoped_lock lock(updateMutex_);
+        update = result;
+    });
+}
+
+MainMenu::~MainMenu() {
+    // Left standing only when a frame threw out of Run.
+    CloseScreen();
+    // Both at once, so the joins that follow - the workers' own destruction,
+    // before the results and the mutexes they wrote to go - overlap.
+    // REQ-269
+    updateCheck_.request_stop();
+    updateDownload_.request_stop();
+}
+
+void MainMenu::OpenScreen() {
+    overlay_ = std::make_unique<ImGuiOverlay>(*window_);
     theme::Apply();
     // The title's face rides the same atlas as the UI's, at title size;
     // null when no font file exists, and PushFont takes null as the
@@ -63,26 +87,14 @@ MainMenu::MainMenu(GLFWwindow& window, const Options& options,
         splashHeight_ = image->height;
         splash_ = std::make_unique<Texture2D>(std::move(*image));
     }
-    save_ = ReadSaveStanding(options);
-
-    // The update check starts the moment the menu appears (task AJ4,
-    // decision 9): once per start, on its own worker, never blocking the
-    // menu. Every failure leaves the result "no update known" and is
-    // logged; the destructor joins the worker before the result goes.
-    updateCheck_ = std::jthread([this] {
-        UpdateCheckResult result = CheckLatestRelease();
-        const std::scoped_lock lock(updateMutex_);
-        update = result;
-    });
 }
 
-MainMenu::~MainMenu() {
+void MainMenu::CloseScreen() {
     // The overlay restores the window's GLFW callbacks while the GL context
-    // is current, as its rule says; main destroys the window after this.
+    // is current, as its rule says; the font goes with its atlas.
     overlay_.reset();
-    // The update workers are joined by their own destruction, before the
-    // results and the mutexes they wrote to go (the members are declared
-    // in the order they die).
+    titleFont_ = nullptr;
+    splash_.reset();
 }
 
 void MainMenu::StartDownload() {
@@ -107,9 +119,9 @@ void MainMenu::StartDownload() {
     // has already finished, so the join is instant.
     updateDownload_ = std::jthread(
         [this, zipUrl = std::move(zipUrl),
-         sha256Url = std::move(sha256Url)] {
+         sha256Url = std::move(sha256Url)](std::stop_token stop) {
             const UpdateFlowState done =
-                DownloadAndStageUpdate(zipUrl, sha256Url);
+                DownloadAndStageUpdate(zipUrl, sha256Url, std::move(stop));
             const std::scoped_lock lock(updateFlowMutex_);
             flow_ = done;
         });
@@ -371,12 +383,21 @@ void MainMenu::DrawButtons() {
     }
 }
 
+// REQ-269
 MenuChoice MainMenu::Run() {
+    // Each visit starts over: the save as the last city left it, no choice
+    // made and the buttons showing.
+    OpenScreen();
+    save_ = ReadSaveStanding(options_);
+    decided_ = false;
+    choice_ = {};
+    settingsOpen_ = false;
     while (!decided_ && !glfwWindowShouldClose(window_)) {
         DrawFrame();
         glfwSwapBuffers(window_);
         glfwPollEvents();
     }
+    CloseScreen();
     return choice_;
 }
 

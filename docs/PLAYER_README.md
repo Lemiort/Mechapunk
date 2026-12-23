@@ -28,14 +28,15 @@ Starting the game without options shows the menu:
 - **Quit** closes the game.
 
 The version stands in the bottom-right corner. Starting with any option
-(see below) skips the menu.
+(see below) skips the menu; the pause menu still leads to it.
 
 ## Updating
 
 When a newer version stands, the menu offers an **Update to ...** button.
 Clicking it downloads the update, checks it against its hash and stages it
 under `%LOCALAPPDATA%\Mechapunk\update`. Updating is optional - Continue
-and New Game ignore it. The staged update applies when the game closes:
+and New Game ignore it, and the download goes on while you play; closing
+the game before it is done drops it. The staged update applies when the game closes:
 a small updater (`mechapunk-update.exe`) mirrors the update over this
 folder while the game exits, and the next start is the new version.
 
@@ -68,8 +69,10 @@ working or out.
   and tone mapping - and shows it on the city as you change it. **Save**
   keeps it in `render-settings.json` in your user data folder; **Cancel**
   or Esc brings the earlier look back.
-- **Exit to desktop** saves your city and closes the game. If the city
-  cannot be saved, the menu says why and the game stays open.
+- **Exit to main menu** saves your city and goes back to the menu.
+- **Exit to desktop** saves your city and closes the game.
+
+If the city cannot be saved, the pause menu says why and stays open.
 
 Closing the window saves the city too. Window positions are kept in `mechapunk-ui.ini` in
 your user data folder (`%LOCALAPPDATA%\Mechapunk`), beside the save.

@@ -7,6 +7,7 @@
 // both to the game - its pause, its look and its save.
 
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <utility>
 
@@ -19,8 +20,19 @@ namespace mechapunk {
 enum class MenuScreen { Closed, Pause, Settings };
 
 // The pause menu's button pressed this frame, if any.
-// REQ-268
-enum class PauseAction { None, Continue, Settings, ExitToDesktop };
+// REQ-268 REQ-269
+enum class PauseAction {
+    None,
+    Continue,
+    Settings,
+    ExitToMainMenu,
+    ExitToDesktop
+};
+
+// How a game ended: the player left for the main menu or the desktop with
+// the city saved, or the simulation or the last save failed.
+// REQ-268 REQ-269
+enum class GameOutcome { MainMenu, Desktop, Failure };
 
 // Which screen stands, the city's pause from before the menu opened, the
 // exit asked for and the last save's failure.
@@ -54,9 +66,9 @@ public:
 
     // An exit is asked for while the frame is drawn and taken once after it,
     // when the city can be saved.
-    void RequestExit() { exitRequested_ = true; }
-    [[nodiscard]] bool TakeExit() {
-        return std::exchange(exitRequested_, false);
+    void RequestExit(GameOutcome target) { exit_ = target; }
+    [[nodiscard]] std::optional<GameOutcome> TakeExit() {
+        return std::exchange(exit_, std::nullopt);
     }
 
     // The city could not be saved, so the game stays and says why.
@@ -65,7 +77,7 @@ public:
 private:
     MenuScreen screen_{MenuScreen::Closed};
     bool wasPaused_{false};
-    bool exitRequested_{false};
+    std::optional<GameOutcome> exit_;
     std::string error_;
 };
 

@@ -70,8 +70,13 @@ Game::Game(GLFWwindow& window, const Options& options, BootResult boot,
 }
 
 Game::~Game() {
-    // Restores the game's callbacks while the GL context is current.
+    // Restores the game's callbacks while the GL context is current, then
+    // drops them: the window outlives this game, back at the main menu.
+    // REQ-269
     overlay_.reset();
+    glfwSetKeyCallback(&window_, nullptr);
+    glfwSetScrollCallback(&window_, nullptr);
+    glfwSetFramebufferSizeCallback(&window_, nullptr);
     glfwSetWindowUserPointer(&window_, nullptr);
 }
 
@@ -103,8 +108,9 @@ GameOutcome Game::Run() {
             }
             glfwSwapBuffers(&window_);
         }
-        if (pauseMenu_.TakeExit() && SaveToLeave()) {
-            return GameOutcome::Desktop;
+        if (const auto exit = pauseMenu_.TakeExit();
+            exit && SaveToLeave(*exit)) {
+            return *exit;
         }
         glfwPollEvents();
     }

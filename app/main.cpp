@@ -1,7 +1,7 @@
 // Mechapunk: observe a simulated cyberpunk city. The simulation runs on its
 // own thread; this file opens the window and starts the game. The Game class
 // lives in Game.hpp; its bodies are split by topic into GameWindow.cpp,
-// GameSelection.cpp, GamePanels.cpp and GameLookAt.cpp.
+// GameSelection.cpp, GamePanels.cpp, GamePause.cpp and GameLookAt.cpp.
 #include <glad/gl.h>
 // glad goes first
 #include <GLFW/glfw3.h>
@@ -14,6 +14,7 @@
 #include <exception>
 #include <filesystem>
 #include <memory>
+#include <optional>
 #include <span>
 
 #include "Game.hpp"
@@ -56,12 +57,74 @@ void SetupLogging() {
     }
 }
 
-int RunGame(GLFWwindow& window, const Options& options,
-            GraphicsSettings& graphicsSettings) {
+// The GL state the menu and the game's renderer start from. The engine
+// leaves its own behind, so a second city must not begin on what the first
+// one ended with.
+// REQ-269
+void ResetGlState() {
+    glBindFramebuffer(GL_FRAMEBUFFER, 0);
+    glEnable(GL_CULL_FACE);
+    glCullFace(GL_BACK);
+    glFrontFace(GL_CCW);
+    glEnable(GL_DEPTH_TEST);
+    glDepthFunc(GL_LESS);
+    glDepthMask(GL_TRUE);
+    glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
+    glDisable(GL_BLEND);
+    glDisable(GL_STENCIL_TEST);
+    glDisable(GL_SCISSOR_TEST);
+    glDisable(GL_POLYGON_OFFSET_FILL);
+    glDisable(GL_RASTERIZER_DISCARD);
+    glDisable(GL_FRAMEBUFFER_SRGB);
+    glClearColor(0.0F, 0.0F, 0.0F, 1.0F);
+}
+
+GameOutcome RunGame(GLFWwindow& window, const Options& options,
+                    GraphicsSettings& graphicsSettings) {
+    ResetGlState();
     // REQ-197
     Game game(window, options, LoadWorldOnScreen(window, options),
               graphicsSettings);
-    return game.Run() == GameOutcome::Failure ? EXIT_FAILURE : EXIT_SUCCESS;
+    return game.Run();
+}
+
+// The run: the menu, the city chosen there, and the menu again whenever the
+// player leaves a city for it, until they leave for the desktop or something
+// fails. A bare launch gets the main menu first (task AJ3); any argument
+// keeps the boot as it was, so scripts and tools/drive-game.ps1 work
+// unchanged, and such a run makes the menu only when it is first asked for.
+// REQ-269
+int RunSessions(GLFWwindow& window, const Options& launch, bool menuFirst) {
+    // The run's one copy of the player's graphics settings, lent to the menu
+    // and the games. A missing file means the shipped defaults, and so does
+    // a malformed one, which the engine logs.
+    // REQ-264 REQ-267
+    GraphicsSettings graphicsSettings(LoadGraphicsSettings());
+    std::optional<MainMenu> menu;
+    Options session = launch;
+    bool atMenu = menuFirst;
+    while (true) {
+        if (atMenu) {
+            ResetGlState();
+            if (!menu) {
+                menu.emplace(window, launch, graphicsSettings);
+            }
+            const MenuChoice choice = menu->Run();
+            if (!choice.proceed) {
+                return EXIT_SUCCESS;
+            }
+            session = SessionOptions(launch, choice);
+        }
+        switch (RunGame(window, session, graphicsSettings)) {
+            case GameOutcome::MainMenu:
+                atMenu = true;
+                break;
+            case GameOutcome::Desktop:
+                return EXIT_SUCCESS;
+            case GameOutcome::Failure:
+                return EXIT_FAILURE;
+        }
+    }
 }
 
 }  // namespace
@@ -110,44 +173,16 @@ int main(int argc, char* argv[]) {
         glfwTerminate();
         return EXIT_FAILURE;
     }
-    glEnable(GL_CULL_FACE);
-    glCullFace(GL_BACK);
-    glFrontFace(GL_CCW);
-    glEnable(GL_DEPTH_TEST);
-    glDepthFunc(GL_LESS);
-    glClearColor(0.0F, 0.0F, 0.0F, 1.0F);
 
     int result = EXIT_FAILURE;
     try {
-        // The run's one copy of the player's graphics settings, lent to
-        // the menu and the game. A missing file means the shipped
-        // defaults, and so does a malformed one, which the engine logs.
-        // REQ-264 REQ-267
-        GraphicsSettings graphicsSettings(LoadGraphicsSettings());
-        if (argc == 1) {
-            // A bare launch gets the main menu (task AJ3); any argument
-            // keeps the boot as it was, so scripts and tools/drive-game.ps1
-            // work unchanged.
-            MenuChoice choice;
-            {
-                MainMenu menu(*window, *options, graphicsSettings);
-                choice = menu.Run();
-            }  // The menu's overlay is gone before the boot makes its own.
-            if (choice.proceed) {
-                if (choice.startNew) {
-                    options->startNew = true;
-                }
-                result = RunGame(*window, *options, graphicsSettings);
-            } else {
-                result = EXIT_SUCCESS;
-            }
-        } else {
-            result = RunGame(*window, *options, graphicsSettings);
-        }
+        result = RunSessions(*window, *options, argc == 1);
     } catch (const std::exception& error) {
         spdlog::critical("Mechapunk failed: {}", error.what());
     }
-    // GL resources are released inside RunGame while the context is alive.
+    // GL resources are released inside RunSessions while the context is
+    // alive, and so are the menu's update workers, before the updater below
+    // looks for a staged update.
     glfwDestroyWindow(window);
     glfwTerminate();
     // Decision 14: the updater applies the staged update at a clean exit -

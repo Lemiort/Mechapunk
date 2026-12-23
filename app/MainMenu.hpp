@@ -1,6 +1,7 @@
 #pragma once
 
-// The main menu shown before any world exists (task AJ3): the splash art
+// The main menu shown before any world exists (task AJ3), and again when
+// the player leaves a city for it (REQ-269): the splash art
 // filling the window - cropped where the ratios differ - with the name over
 // Continue, New Game - asking first when a save exists, because the city is
 // overwritten at the next save, not at the click - Settings, which shows
@@ -86,27 +87,35 @@ struct MenuChoice {
     bool startNew{false};
 };
 
-// The menu itself. Make it while the window's GL context is current; Run
-// draws frames until the player decides or closes the window. The update
-// check (task AJ4) starts on a worker when the menu is made, once per
-// start, and its answer is read under the mutex each frame; the Update
-// button's click (task AJ5) starts the download on a worker of its own,
-// and its state stands beside the check's answer.
-// REQ-234
+// The menu itself, one for the whole run: Run shows it, any number of
+// times, with the window's GL context current, and draws frames until the
+// player decides or closes the window. What it draws with lives only as
+// long as Run, because ImGui allows one overlay at a time and the loading
+// screen and the game make their own. The update check (task AJ4) starts
+// on a worker when the menu is made, once per run, and its answer is read
+// under the mutex each frame; the Update button's click (task AJ5) starts
+// the download on a worker of its own, which goes on while a city runs,
+// and its state stands beside the check's answer. Destroying the menu
+// abandons a transfer still under way.
+// REQ-234 REQ-269
 class MainMenu {
 public:
-    // `graphicsSettings` is main's and outlives the menu.
+    // `options` - the launch's, for the save's place - and
+    // `graphicsSettings` are main's and outlive the menu.
     MainMenu(GLFWwindow& window, const Options& options,
              GraphicsSettings& graphicsSettings);
     ~MainMenu();
     MainMenu(const MainMenu&) = delete;
     MainMenu& operator=(const MainMenu&) = delete;
 
-    // Runs the menu until the player decides or closes the window, and
-    // returns what they chose.
+    // Shows the menu over the save as it is now until the player decides or
+    // closes the window, and returns what they chose.
     [[nodiscard]] MenuChoice Run();
 
 private:
+    // What the menu draws with, made and released by Run.
+    void OpenScreen();
+    void CloseScreen();
     void DrawFrame();
     // The title, the buttons with their questions, and the update.
     void DrawButtons();
@@ -115,7 +124,8 @@ private:
     void StartDownload();
 
     GLFWwindow* window_;
-    // The overlay is destroyed first (the destructor), restoring the
+    const Options& options_;
+    // The overlay goes before the splash (CloseScreen), restoring the
     // window's GLFW callbacks while the GL context is current.
     std::unique_ptr<ImGuiOverlay> overlay_;
     // The splash, or nothing when the art is missing: the menu then stands
@@ -127,7 +137,7 @@ private:
     // atlas, null when no font file exists - the title then stands on the
     // default face.
     ImFont* titleFont_{};
-    // The save's standing (decision 17), read once when the menu is made -
+    // The save's standing (decision 17), read each time the menu opens -
     // the save does not change under it - with the version for the stale
     // save's warning.
     SaveStanding save_;
@@ -149,11 +159,9 @@ private:
     // the download worker and read under the mutex each frame.
     std::mutex updateFlowMutex_;
     UpdateFlowState flow_{UpdateFlowState::Idle};
-    // The workers, declared last so the destructor joins them before the
-    // results and the mutexes they wrote to go: the check is a small JSON
-    // request that finishes in seconds, so the join is instant in
-    // practice; on a hung network it waits out the download's timeouts
-    // rather than leave a worker writing into a destroyed menu.
+    // The workers, declared last so they are joined before the results and
+    // the mutexes they wrote to go. The destructor asks both to stop first,
+    // so the join waits a second or two, not for the network. REQ-269
     std::jthread updateCheck_;
     std::jthread updateDownload_;
 };

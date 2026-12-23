@@ -14,6 +14,7 @@
 #include <fstream>
 #include <iterator>
 #include <mutex>
+#include <stop_token>
 #include <string>
 
 #include "Platform.hpp"
@@ -49,13 +50,22 @@ std::size_t WriteToFile(char* data, std::size_t size, std::size_t nmemb,
     return size * nmemb;
 }
 
+// Asked by libcurl as the transfer goes and about once a second while it
+// stalls: anything but zero abandons it. REQ-269
+int StopTransfer(void* user, curl_off_t /*total*/, curl_off_t /*now*/,
+                 curl_off_t /*uploadTotal*/, curl_off_t /*uploadNow*/) {
+    return static_cast<const std::stop_token*>(user)->stop_requested() ? 1 : 0;
+}
+
 // Downloads url into destination with libcurl (decision 15): redirects
 // followed (the API's asset links point at the download host), HTTP error
 // statuses failed, a partial file removed on any failure. CURLE_OK when
 // the whole file landed; the code the callers log - a 404 and a broken
-// TLS look alike on the wire, and the log should tell them apart.
+// TLS look alike on the wire, and the log should tell them apart. A
+// requested stop ends it as CURLE_ABORTED_BY_CALLBACK.
 CURLcode DownloadFile(const std::string& url,
-                      const std::filesystem::path& destination) {
+                      const std::filesystem::path& destination,
+                      const std::stop_token& stop) {
     InitCurlOnce();
     CURL* curl = curl_easy_init();
     if (curl == nullptr) {
@@ -74,6 +84,11 @@ CURLcode DownloadFile(const std::string& url,
         curl_easy_setopt(curl, CURLOPT_CONNECTTIMEOUT, 15L);
         curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, &WriteToFile);
         curl_easy_setopt(curl, CURLOPT_WRITEDATA, &file);
+        curl_easy_setopt(curl, CURLOPT_NOPROGRESS, 0L);
+        curl_easy_setopt(curl, CURLOPT_XFERINFOFUNCTION, &StopTransfer);
+        curl_easy_setopt(curl, CURLOPT_XFERINFODATA, &stop);
+        // A name lookup that hangs is left behind, not waited for.
+        curl_easy_setopt(curl, CURLOPT_QUICK_EXIT, 1L);
         code = curl_easy_perform(curl);
         file.close();
         if (code == CURLE_OK && !file.good()) {
@@ -99,7 +114,7 @@ CURLcode DownloadFile(const std::string& url,
 }  // namespace
 
 // REQ-235
-UpdateCheckResult CheckLatestRelease() {
+UpdateCheckResult CheckLatestRelease(std::stop_token stop) {
     UpdateCheckResult result;
 
     // The JSON lands in this install's update folder (decision 20): the
@@ -120,7 +135,7 @@ UpdateCheckResult CheckLatestRelease() {
     // thread that draws. No network, no release (the endpoint answers 404
     // while the repository holds none) or any HTTP error: the same silent
     // answer, logged once (decision 9).
-    const CURLcode checkCode = DownloadFile(kReleasesLatestUrl, jsonPath);
+    const CURLcode checkCode = DownloadFile(kReleasesLatestUrl, jsonPath, stop);
     if (checkCode != CURLE_OK) {
         spdlog::info("Update check: no release known (the download failed: {}).",
                      curl_easy_strerror(checkCode));
@@ -157,7 +172,8 @@ UpdateCheckResult CheckLatestRelease() {
 
 // REQ-236
 UpdateFlowState DownloadAndStageUpdate(const std::string& zipUrl,
-                                       const std::string& sha256Url) {
+                                       const std::string& sha256Url,
+                                       std::stop_token stop) {
     // This install's update folder (decision 20): the check made it stand
     // moments ago, and the zip, its hash, the staging and the marker all
     // live under it - the install's own, keyed by its folder.
@@ -171,16 +187,18 @@ UpdateFlowState DownloadAndStageUpdate(const std::string& zipUrl,
     const std::string zipName = AssetFileName(zipUrl);
     const std::filesystem::path zipPath = updateDirectory / zipName;
     const std::filesystem::path hashPath = updateDirectory / (zipName + ".sha256");
-    const CURLcode zipCode = DownloadFile(zipUrl, zipPath);
+    const CURLcode zipCode = DownloadFile(zipUrl, zipPath, stop);
     if (zipCode != CURLE_OK) {
         spdlog::info("Update: download failed ({}: {}).", zipUrl,
                      curl_easy_strerror(zipCode));
         return UpdateFlowState::Failed;
     }
-    const CURLcode hashCode = DownloadFile(sha256Url, hashPath);
+    const CURLcode hashCode = DownloadFile(sha256Url, hashPath, stop);
     if (hashCode != CURLE_OK) {
         spdlog::info("Update: download failed ({}: {}).", sha256Url,
                      curl_easy_strerror(hashCode));
+        // The zip without its hash is of no use to a later attempt.
+        std::filesystem::remove(zipPath, ec);
         return UpdateFlowState::Failed;
     }
 

@@ -63,17 +63,17 @@ None. Each story builds on the one before it.
 
 **Independent test**: quickstart.md step 4.
 
-- [ ] T024 [US4] In `tests/MenuTests.cpp` test the next-session options of research.md R9 (Continue after `--new` or New Game generates no city; `lookAt`, `cameraPose`, `follow` cleared; save path and city settings kept); in `tests/PauseMenuTests.cpp` test the main-menu exit
-- [ ] T025 [US4] Add the next-session options function to `app/MainMenu.hpp` (research.md R9); tag `// REQ-269`
-- [ ] T026 [US4] In `app/MainMenu.hpp` and `app/MainMenu.cpp` make the menu reusable: overlay, splash, title font and save standing made inside `Run()` and released on return; decision state reset; update check and download state kept (research.md R8). In `app/Updater.hpp` and `app/Updater.cpp` let the workers' transfers stop on request, so destroying the menu never waits for the network, leaving no staged marker behind (research.md R8)
-- [ ] T027 [US4] Add "Exit to main menu" and its outcome to `app/PauseMenu.hpp`, `app/PauseMenu.cpp` and `app/GamePause.cpp`; make `~Game` in `app/GameWindow.cpp` clear its GLFW callbacks
-- [ ] T028 [US4] In `app/main.cpp` loop menu and game per data-model.md "Run loop": launches with arguments start at the game and make the menu only when first needed; destroy the menu before the window and before `SpawnUpdaterIfStaged`
-- [ ] T029 [US4] Update `docs/DECISIONS.md`, `docs/PLAYER_README.md`, `docs/MODULES.md` and `graphify-out/`
-- [ ] T030 [US4] Run the checks and the `reviewer` agent; move REQ-269 to Implemented rules with its pending user check, update `docs/REQUIREMENTS.md`, `docs/IMPLEMENTATION_GUIDE.md`, `ROADMAP.md`, `scripts/trace_report.py` and the trace report; commit and push
+- [X] T024 [US4] In `tests/MenuTests.cpp` test the next-session options of research.md R9 (Continue after `--new` or New Game generates no city; `lookAt`, `cameraPose`, `follow` cleared; save path and city settings kept); in `tests/PauseMenuTests.cpp` test the main-menu exit
+- [X] T025 [US4] Add the next-session options function to `app/Startup.hpp`, where `Options` is defined (research.md R9); tag `// REQ-269`
+- [X] T026 [US4] In `app/MainMenu.hpp` and `app/MainMenu.cpp` make the menu reusable: overlay, splash, title font and save standing made inside `Run()` and released on return; decision state reset; update check and download state kept (research.md R8). In `app/Updater.hpp` and `app/Updater.cpp` let the workers' transfers stop on request, so destroying the menu never waits for the network, leaving no staged marker behind (research.md R8)
+- [X] T027 [US4] Add "Exit to main menu" and its outcome to `app/PauseMenu.hpp`, `app/PauseMenu.cpp` and `app/GamePause.cpp`; make `~Game` in `app/GameWindow.cpp` clear its GLFW callbacks
+- [X] T028 [US4] In `app/main.cpp` loop menu and game per data-model.md "Run loop": launches with arguments start at the game and make the menu only when first needed; destroy the menu before the window and before `SpawnUpdaterIfStaged`
+- [X] T029 [US4] Update `docs/DECISIONS.md`, `docs/PLAYER_README.md`, `docs/MODULES.md` and `graphify-out/`
+- [X] T030 [US4] Run the checks and the `reviewer` agent; move REQ-269 to Implemented rules with its pending user check, update `docs/REQUIREMENTS.md`, `docs/IMPLEMENTATION_GUIDE.md`, `ROADMAP.md`, `scripts/trace_report.py` and the trace report; commit and push
 
 ## Phase 7: Polish
 
-- [ ] T031 Run quickstart.md "Every step", confirm `git log -p 3b8c2d3..HEAD -- sim/` is empty, tick this file, push, and hand the user the in-game steps 1-6
+- [X] T031 Run quickstart.md "Every step", confirm `git log -p 3b8c2d3..HEAD -- sim/` is empty, tick this file, push, and hand the user the in-game steps 1-6
 
 ## Dependencies and order
 

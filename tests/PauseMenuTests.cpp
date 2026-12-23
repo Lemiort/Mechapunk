@@ -59,27 +59,31 @@ TEST(PauseMenuState, SettingsReturnsToThePauseMenu) {
 
 // REQ-268
 TEST(PauseMenuState, AnExitIsTakenOnce) {
-    PauseMenu menu;
-    menu.Open(false);
-    EXPECT_FALSE(menu.TakeExit());
-    menu.RequestExit();
-    EXPECT_TRUE(menu.TakeExit());
-    EXPECT_FALSE(menu.TakeExit());
+    // REQ-269: each exit leaves for the place it names.
+    for (const GameOutcome target :
+         {GameOutcome::MainMenu, GameOutcome::Desktop}) {
+        PauseMenu menu;
+        menu.Open(false);
+        EXPECT_FALSE(menu.TakeExit().has_value());
+        menu.RequestExit(target);
+        EXPECT_TRUE(menu.TakeExit() == target);
+        EXPECT_FALSE(menu.TakeExit().has_value());
+    }
 }
 
 // REQ-268
 TEST(PauseMenuState, AFailedSaveStaysInTheMenuWithTheError) {
     PauseMenu menu;
     menu.Open(false);
-    menu.RequestExit();
-    ASSERT_TRUE(menu.TakeExit());
+    menu.RequestExit(GameOutcome::MainMenu);
+    ASSERT_TRUE(menu.TakeExit().has_value());
     menu.ExitFailed("no space");
     EXPECT_EQ(menu.Screen(), MenuScreen::Pause);
     EXPECT_EQ(menu.Error(), "no space");
     // Nothing leaves on its own afterwards; the player can try again.
-    EXPECT_FALSE(menu.TakeExit());
-    menu.RequestExit();
-    EXPECT_TRUE(menu.TakeExit());
+    EXPECT_FALSE(menu.TakeExit().has_value());
+    menu.RequestExit(GameOutcome::Desktop);
+    EXPECT_TRUE(menu.TakeExit() == GameOutcome::Desktop);
 }
 
 // REQ-268

@@ -66,10 +66,6 @@ constexpr float kFigureScalePerUnit = 0.12F;
 constexpr float kMaxFigureScale = 6.0F;
 // UI font shipped with the imgui package, copied next to the game.
 
-// How a game ended: the player left for the desktop with the city saved, or
-// the simulation or the last save failed. REQ-268
-enum class GameOutcome { Desktop, Failure };
-
 class Game {
  public:
     // `graphicsSettings` is main's and outlives the game.
@@ -134,7 +130,7 @@ class Game {
 
     // Saves the city before leaving; false, with the menu saying why,
     // when it cannot be saved.
-    [[nodiscard]] bool SaveToLeave();
+    [[nodiscard]] bool SaveToLeave(GameOutcome target);
 
     // The City panel, the statistics and the inspector, and what the
     // player picks in them.

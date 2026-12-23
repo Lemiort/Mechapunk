@@ -85,6 +85,21 @@ struct Options {
     std::optional<CameraPose> cameraPose;
 };
 
+// The options the city chosen at the menu starts with: the launch's, with
+// the menu's choice deciding whether a new city is generated - a run started
+// with --new still continues its save - and without what the launch asked of
+// its first city alone, the robot to follow and the --look-at shots.
+// REQ-269
+[[nodiscard]] inline Options SessionOptions(const Options& launch,
+                                            const MenuChoice& choice) {
+    Options session = launch;
+    session.startNew = choice.startNew;
+    session.follow = 0;
+    session.lookAt.clear();
+    session.cameraPose.reset();
+    return session;
+}
+
 // The options, or nothing (and the usage logged) when an argument is wrong.
 [[nodiscard]] std::optional<Options> ParseOptions(std::span<char*> arguments);
 
