@@ -278,7 +278,7 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ-137 | Implemented | Every room's way runs from its spot through the unit door, floor openings, the core, the stair and the lobby out to the pavement, crossing no wall. | `app/PlanWays.hpp:55` | — |
 | REQ-138 | Implemented | The cutaway's massing walls, slab, lamps and lift cars are drawn from the kit pieces and the plan's shafts. | `app/CityInteriors.cpp:268`, `app/CityInteriors.cpp:389` | — |
 | REQ-139 | Implemented | The old floor-plan pipeline (Interior*, Massing, Plates, PlanFloor) is deleted; rooms, spots, tiles and ways come from the re-planned units. | `app/FloorRooms.cpp:1` | — |
-| REQ-202 | Implemented | Screen-space reflections run in the city renderer on the fresh NEE master: a deferred march at city scale (80 m, 128 steps), analytic sky fallback, ro… | `app/GameRenderer.cpp:329` | — |
+| REQ-202 | Implemented | Screen-space reflections run in the city renderer on the fresh NEE master: a deferred march at city scale (1 km reach, 128 steps at 12-pixel steps, 0.… | `app/GameRenderer.cpp:333` | — |
 | REQ-203 | Implemented | While it rains, streets, walls and grounds mirror the city; wet surfaces reflect more than dry ones. | `assets/shaders/Plain.fsh:56`, `assets/shaders/Textured.fsh:81` | — |
 | REQ-204 | Implemented | Glass (Gloss 0.22) and metal (1.0/0.3) reflect always, passing the gate with no material work. | `app/MaterialPalette.cpp:49` | — |
 | REQ-205 | Implemented | Rain splits a darkening soak from a water film that drops roughness toward 0.2: drizzle stays matte, a usual rain reflects at half weight, a heavy spe… | `assets/shaders/Plain.fsh:57`, `assets/shaders/Textured.fsh:82` | — |

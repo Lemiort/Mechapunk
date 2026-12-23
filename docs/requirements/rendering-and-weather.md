@@ -13,7 +13,7 @@ REQ coverage: REQ-133..REQ-139, REQ-202..REQ-209, REQ-213..REQ-218.
 - REQ-137 | Every room's way runs from its spot through the unit door, floor openings, the core, the stair and the lobby out to the pavement, crossing no wall. | app/PlanWays.hpp
 - REQ-138 | The cutaway's massing walls, slab, lamps and lift cars are drawn from the kit pieces and the plan's shafts. | app/CityInteriors.cpp
 - REQ-139 | The old floor-plan pipeline (Interior*, Massing, Plates, PlanFloor) is deleted; rooms, spots, tiles and ways come from the re-planned units. | app/FloorRooms.cpp
-- REQ-202 | Screen-space reflections run in the city renderer on the fresh NEE master: a deferred march at city scale (80 m, 128 steps), analytic sky fallback, roughness gate (full 0.45, none 0.75). | app/GameRenderer.cpp
+- REQ-202 | Screen-space reflections run in the city renderer on the fresh NEE master: a deferred march at city scale (1 km reach, 128 steps at 12-pixel steps, 0.05 thickness - the tested starting values the Graphics Settings menu opens from), analytic sky fallback, roughness gate (full 0.45, none 0.75). | app/GameRenderer.cpp
 - REQ-203 | While it rains, streets, walls and grounds mirror the city; wet surfaces reflect more than dry ones. | app/GameRenderer.cpp, app/MaterialPalette.cpp, assets/shaders/Plain.fsh
 - REQ-204 | Glass (Gloss 0.22) and metal (1.0/0.3) reflect always, passing the gate with no material work. | app/MaterialPalette.cpp
 - REQ-205 | Rain splits a darkening soak from a water film that drops roughness toward 0.2: drizzle stays matte, a usual rain reflects at half weight, a heavy spell fully. | assets/shaders/Plain.fsh, app/MaterialPalette.cpp
@@ -31,6 +31,6 @@ REQ coverage: REQ-133..REQ-139, REQ-202..REQ-209, REQ-213..REQ-218.
 ## Pending user checks
 
 - User to look at the cutaway in the game; check the workplaces' ground floors first (known soft spot: a room without a valid saved unit gets the next free one in room order, which after kind changes can put a robot in the next unit).
-- User to check screen-space reflections in the game with the City panel's "Force rain" aid (wet streets, glass and metal).
+- User to check screen-space reflections in the game with the City panel's "Force rain" aid (wet streets, glass and metal) at the new shipped defaults (1 km reach, 12-pixel steps), and to tune them through the Graphics Settings menu.
 - User to check the noir rain in the game (checked with the Force-rain aid).
 - User to check the sign ads in the game: every sign kind wears a poster in its own shape, the hospital's cross stays neon, a poster glows at night and wets in the rain, and the same building wears the same ads every session.

@@ -321,17 +321,22 @@ std::vector<GameRenderer::GlStep> GameRenderer::GlSteps() {
                  // Neon and bulbs shine above 1 and spill a soft halo.
                  postProcess_->SetBloom({.strength = kBloomStrength});
                  // Screen-space reflections: the glass towers, the metal and, while it
-                 // rains, the streets mirror what stands around them. The march steps
-                 // every two pixels so the towers' regular pane grid does not beat into
-                 // hatch; the engine's 64-step cap bounds the reach at aerial range, so
-                 // misses fall to the sky. The roughness gate (the engine's defaults:
-                 // full at 0.45, none at 0.75) keeps matte surfaces out.
+                 // rains, the streets mirror what stands around them. The march
+                 // reflects out to a kilometre, so towers and buildings mirror at
+                 // aerial range; it steps in pixel-sized increments, so a step grows
+                 // with distance and thin things (lampposts, wires, railings) can be
+                 // missed - the Graphics Settings menu exposes the step size and the
+                 // step count (the shader stops the march at 128 steps), and at very
+                 // high window resolutions the player raises them to restore
+                 // coverage. The roughness gate stays at the engine's defaults (full
+                 // at 0.45, none at 0.75), which keep matte surfaces out.
                  // REQ-202
                  deferredPipeline_->SetScreenSpaceReflections(
                      ScreenSpaceReflectionSettings{.enabled = true,
-                                                   .maxSteps = 64,
-                                                   .maxDistance = 80.0F,
-                                                   .stepScale = 2.0F});
+                                                   .maxSteps = 128,
+                                                   .maxDistance = 1000.0F,
+                                                   .thickness = 0.05F,
+                                                   .stepScale = 12.0F});
              }},
         {.label = "Uploading textures and materials",
          .run =
