@@ -31,6 +31,5 @@ REQ coverage: REQ-133..REQ-139, REQ-202..REQ-209, REQ-213..REQ-218.
 ## Pending user checks
 
 - User to look at the cutaway in the game; check the workplaces' ground floors first (known soft spot: a room without a valid saved unit gets the next free one in room order, which after kind changes can put a robot in the next unit).
-- User to check reflections in the game from close up, after the depth slack's fix of 2026-12-23: building glass, and wet streets under "Force rain" (their earlier passes were seen before the fix). The train passed on 2026-12-23.
 - User to check the noir rain in the game (checked with the Force-rain aid).
 - User to check the sign ads in the game: every sign kind wears a poster in its own shape, the hospital's cross stays neon, a poster glows at night and wets in the rain, and the same building wears the same ads every session.
