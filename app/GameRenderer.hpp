@@ -25,6 +25,7 @@
 #include "PostProcess.hpp"
 #include "Rain.hpp"
 #include "RenderQueue.hpp"
+#include "RenderSettings.hpp"
 #include "Scene.hpp"
 #include "Shader.hpp"
 #include "Texture.hpp"
@@ -212,6 +213,11 @@ public:
     [[nodiscard]] const BloomSettings& GetBloom() const {
         return postProcess_->GetBloom();
     }
+    // The whole collection at once - reflections, shadows, bloom and tone
+    // mapping - as the Graphics Settings menu edits it; NEE applies it to
+    // the three pipelines from the next frame.
+    // REQ-265
+    void SetRenderSettings(const RenderSettings& settings);
     // The sky behind everything; off (black) until set.
     void SetSky(const SkySettings& sky) { postProcess_->SetSky(sky); }
     void SetWetness(float wetness) const { assets_.palette->SetWetness(wetness); }

@@ -403,6 +403,15 @@ std::vector<GameRenderer::GlStep> GameRenderer::GlSteps() {
 
 GameRenderer::~GameRenderer() = default;
 
+// The Graphics Settings menu's collection, applied whole: NEE spreads it
+// over the renderer's three pipelines - the march and the shadows on the
+// deferred pipeline, the bloom and the tone mapping on the post process.
+// REQ-265
+void GameRenderer::SetRenderSettings(const RenderSettings& settings) {
+    ApplyRenderSettings(settings, *deferredPipeline_, *forwardPipeline_,
+                        *postProcess_);
+}
+
 std::unique_ptr<RainEffect> GameRenderer::MakeRain(float unitsPerMeter) const {
     return std::make_unique<RainEffect>(particleUpdateShader_, particleShader_,
                                         unitsPerMeter);
