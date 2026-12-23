@@ -240,6 +240,11 @@ void Game::DrawStatusWindow(const WorldFrame* frame, double renderTick) {
         if (ImGui::Button("Statistics")) {
             statistics_.open = !statistics_.open;
         }
+        // The graphics settings window; F2 toggles it too. REQ-265
+        ImGui::SameLine();
+        if (ImGui::Button("Graphics...")) {
+            graphicsSettingsOpen_ = !graphicsSettingsOpen_;
+        }
         ImGui::Checkbox("Navigation", &city_.showNavigation);
         ImGui::SetItemTooltip("Streets (blue), robots' walks (green, the selected one white), "
                               "the open floor's ways (yellow) and spots (magenta), stairs (cyan)");
@@ -255,35 +260,14 @@ void Game::DrawStatusWindow(const WorldFrame* frame, double renderTick) {
                 "Double-click a robot or its name: look at it");
             ImGui::BulletText("F: follow the selected robot");
             ImGui::BulletText("T: statistics");
+            ImGui::BulletText("F2: graphics settings");
             ImGui::BulletText("F5: save   F12: screenshot");
             ImGui::BulletText("Esc: close the selection, then quit");
         }
         if (ImGui::CollapsingHeader("Display")) {
-            // How the frame's light maps to the screen.
-            ToneMapping toneMapping = renderer_.GetToneMapping();
-            constexpr std::array<const char*, 3> kOperators{
-                "None (clamp)", "Reinhard", "ACES"};
-            int selected = static_cast<int>(toneMapping.op);
-            bool changed =
-                ImGui::Combo("Tone mapping", &selected, kOperators.data(),
-                             static_cast<int>(kOperators.size()));
-            // Stops of correction on the camera's exposure.
-            changed |= ImGui::SliderFloat("Exposure (EV)", &toneMapping.exposure,
-                                          -4.0F, 4.0F, "%+.1f");
-            if (changed) {
-                toneMapping.op = static_cast<ToneMapOperator>(selected);
-                renderer_.SetToneMapping(toneMapping);
-            }
-            BloomSettings bloom = renderer_.GetBloom();
-            bool bloomChanged = ImGui::SliderFloat("Bloom", &bloom.strength,
-                                                   0.0F, 0.5F, "%.3f");
-            bloomChanged |= ImGui::SliderFloat(
-                "Bloom threshold", &bloom.threshold, 0.0F, 4.0F, "%.2f");
-            bloomChanged |= ImGui::SliderFloat(
-                "Bloom radius", &bloom.radius, 0.5F, 3.0F, "%.2f");
-            if (bloomChanged) {
-                renderer_.SetBloom(bloom);
-            }
+            // The controls moved to the graphics settings window (the
+            // "Graphics..." button or F2); the header keeps the draw
+            // statistics. REQ-265
             // The opaque geometry of the last frame.
             const RenderStatistics& statistics = renderer_.GetStatistics();
             ImGui::Text("Meshes: %zu drawn, %zu culled",
