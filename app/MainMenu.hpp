@@ -3,11 +3,12 @@
 // The main menu shown before any world exists (task AJ3): the splash art
 // filling the window - cropped where the ratios differ - with the name over
 // Continue, New Game - asking first when a save exists, because the city is
-// overwritten at the next save, not at the click - Quit, the version in a
-// corner, and the update check's answer (task AJ4) shown while it stands.
-// The pure parts are header-inline so any test can read them; the class
-// needs the window, its current GL context and the ImGui overlay, so its
-// bodies live in MainMenu.cpp.
+// overwritten at the next save, not at the click - Quit, the graphics
+// settings window (REQ-266), the version in a corner, and the update
+// check's answer (task AJ4) shown while it stands. The pure parts are
+// header-inline so any test can read them; the class needs the window, its
+// current GL context and the ImGui overlay, so its bodies live in
+// MainMenu.cpp.
 
 #include <cstdint>
 #include <memory>
@@ -16,6 +17,7 @@
 #include <string>
 #include <thread>
 
+#include "GraphicsSettings.hpp"
 #include "Updater.hpp"
 
 struct GLFWwindow;
@@ -124,6 +126,12 @@ private:
     SaveStanding save_;
     bool decided_{false};
     MenuChoice choice_;
+    // The player's graphics settings (REQ-266), loaded from the user data
+    // directory when the menu is made: the menu has no renderer, so the
+    // window's changes store only and take effect from the session that
+    // follows - quitting from the menu keeps them.
+    GraphicsSettings graphicsSettings_;
+    bool graphicsSettingsOpen_{false};
     // The update check's answer (task AJ4), written by its worker and read
     // under the mutex each frame.
     std::mutex updateMutex_;

@@ -1,8 +1,8 @@
 // The main menu (task AJ3): the splash art filling the window - cut where
 // the ratios differ - with the buttons over it, Continue, New Game - asking
-// first when a save exists - Quit, and the version in the corner. The loop
-// mirrors the loading screen's: one opaque full-screen ImGui window, drawn,
-// swapped, polled.
+// first when a save exists - Quit, the graphics settings window (REQ-266),
+// and the version in the corner. The loop mirrors the loading screen's: one
+// opaque full-screen ImGui window, drawn, swapped, polled.
 
 #include <glad/gl.h>
 // glad goes first
@@ -45,7 +45,8 @@ constexpr float kTitleFringe = 2.0F;
 }  // namespace
 
 MainMenu::MainMenu(GLFWwindow& window, const Options& options)
-    : window_(&window), overlay_(std::make_unique<ImGuiOverlay>(window)) {
+    : window_(&window), overlay_(std::make_unique<ImGuiOverlay>(window)),
+      graphicsSettings_(LoadGraphicsSettings()) {
     theme::Apply();
     // The title's face rides the same atlas as the UI's, at title size;
     // null when no font file exists, and PushFont takes null as the
@@ -145,7 +146,7 @@ void MainMenu::DrawFrame() {
     ImGui::PushFont(titleFont_);
     const ImVec2 titleSize = ImGui::CalcTextSize(kTitle);
     ImGui::PopFont();
-    const float groupHeight = 3.0F * buttonHeight + 2.0F * gap;
+    const float groupHeight = 4.0F * buttonHeight + 3.0F * gap;
     const float stackHeight = titleSize.y + 2.0F * gap + groupHeight;
     float y = std::max(0.0F, (io.DisplaySize.y - stackHeight) * 0.5F);
     const float x = (io.DisplaySize.x - kButtonWidth) * 0.5F;
@@ -198,6 +199,15 @@ void MainMenu::DrawFrame() {
     if (ImGui::Button("Quit", ImVec2{kButtonWidth, 0.0F})) {
         choice_ = {.proceed = false, .startNew = false};
         decided_ = true;
+    }
+    y += buttonHeight + gap;
+
+    // The graphics settings (REQ-266): the menu has no renderer, so the
+    // window stores its changes and they take effect from the session
+    // that follows - quitting from the menu keeps them.
+    ImGui::SetCursorPos(ImVec2{x, y});
+    if (ImGui::Button("Graphics", ImVec2{kButtonWidth, 0.0F})) {
+        graphicsSettingsOpen_ = !graphicsSettingsOpen_;
     }
 
     // The New Game confirmation: the city is overwritten at the next save,
@@ -310,6 +320,9 @@ void MainMenu::DrawFrame() {
 
     ImGui::End();
     ImGui::PopStyleColor();
+    // The graphics window (REQ-266) over the menu: no apply callback - the
+    // menu has no renderer - and every change stores on its own.
+    graphicsSettings_.Draw(graphicsSettingsOpen_);
     overlay_->Render();
 }
 
