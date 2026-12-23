@@ -37,7 +37,7 @@ Game::Game(GLFWwindow& window, const Options& options, BootResult boot)
       lastFrameAt_(glfwGetTime()),
       looks_(options.lookAt),
       cameraPose_(options.cameraPose),
-      graphicsSettings_(GameDefaultRenderSettings()) {
+      graphicsSettings_(LoadGraphicsSettings()) {
     city_.AddLights(scene_);
     if (!looks_.empty()) {
         // Low, to show the sky over the whole city.
@@ -57,8 +57,11 @@ Game::Game(GLFWwindow& window, const Options& options, BootResult boot)
     glfwSetFramebufferSizeCallback(&window_, &Game::OnResize);
     glfwGetFramebufferSize(&window_, &width_, &height_);
     renderer_.Resize(width_, height_);
-    // The player's graphics settings over the boot's, once at start; every
-    // change in the window applies the same way. REQ-265
+    // The player's graphics settings over the boot's, once at start - the
+    // stored collection under the user data directory, or the shipped
+    // defaults when no file stands (a malformed one the engine has already
+    // warned about; REQ-264) - and every change in the window applies the
+    // same way. REQ-265
     renderer_.SetRenderSettings(graphicsSettings_.Settings());
     // After the game's own callbacks: ImGui forwards events to them. The ini
     // lives under the user data directory (task AJ), not the working

@@ -1,13 +1,16 @@
-// The Graphics Settings window (task G2): the four exposed groups - screen-
-// space reflections, shadows, bloom and tone mapping - editing the held
-// RenderSettings within the G1 clamps' bounds, each control showing its
-// value. Every change runs the host's apply callback with the new collection;
-// the main menu passes none, as it has no renderer. Thickness and the
-// roughness band stay hidden at their tuned defaults, and the point-light
-// resolution follows the combo as a quarter of it - one control, not two.
-// The labels are unique within the window, and ImGui scopes item ids per
-// window, so the guide's repeated-label ## suffixes do not apply here.
-// REQ-265
+// The Graphics Settings window (tasks G2, G3): the four exposed groups -
+// screen-space reflections, shadows, bloom and tone mapping - editing the
+// held RenderSettings within the G1 clamps' bounds, each control showing its
+// value. Every change runs the host's apply callback with the new collection
+// and stores on its own (contracts/render-settings-file.md): the file is a
+// cache of preferences, and a failed write logs engine-side while the
+// session keeps running with the in-memory value. The main menu passes no
+// callback, as it has no renderer - its changes store only. Thickness and
+// the roughness band stay hidden at their tuned defaults, and the point-
+// light resolution follows the combo as a quarter of it - one control, not
+// two. The labels are unique within the window, and ImGui scopes item ids
+// per window, so the guide's repeated-label ## suffixes do not apply here.
+// REQ-264 REQ-265
 
 #include "GraphicsSettings.hpp"
 
@@ -79,8 +82,13 @@ void GraphicsSettings::Draw(
         changed |= ImGui::SliderFloat("Exposure (EV)",
                                       &settings_.toneMapping.exposure, -4.0F,
                                       4.0F, "%+.1f");
-        if (changed && apply) {
-            apply(settings_);
+        if (changed) {
+            if (apply) {
+                apply(settings_);
+            }
+            // Store-on-change (research R4): the write logs engine-side on
+            // failure; the in-memory value stands either way.
+            (void)StoreGraphicsSettings(settings_);
         }
     }
     theme::EndPanel();

@@ -1,11 +1,19 @@
-// The graphics settings' pure parts (task G1): the shipped collection and
-// the clamps that bound every exposed control - the menu (REQ-265) edits
-// within them and a loaded file passes through them once. The window's
-// ImGui body is verified by build plus the user in the game
+// The graphics settings' pure parts (tasks G1, G3): the shipped collection
+// and the clamps that bound every exposed control - the menu (REQ-265)
+// edits within them and a loaded file passes through them once - and the
+// file round-trip through the engine's glaze I/O, the user data directory's
+// base redirected to a temp path so no test touches the player's settings.
+// The window's ImGui body is verified by build plus the user in the game
 // (quickstart.md), not here.
 // REQ-264 REQ-265
 
 #include <gtest/gtest.h>
+
+#include <cstdlib>
+#include <filesystem>
+#include <fstream>
+#include <optional>
+#include <string>
 
 #include "GraphicsSettings.hpp"
 
@@ -140,4 +148,166 @@ TEST(ClampRenderSettings, TheWholeCollectionClamped) {
     EXPECT_EQ(again.reflections.maxSteps, 128);
     EXPECT_FLOAT_EQ(again.bloom.strength, 0.4F);
     EXPECT_FLOAT_EQ(again.toneMapping.exposure, 0.0F);
+}
+
+namespace {
+
+// Redirects the user data directory's base - %LOCALAPPDATA% on Windows,
+// $HOME elsewhere (UserData.hpp) - to a temp path for the test's duration,
+// so the file round-trip runs through the real UserDataDirectory() wiring
+// without touching the player's settings. Restores the base and removes
+// the directory afterwards.
+class ScopedUserDataBase {
+public:
+    ScopedUserDataBase() {
+        dir_ = std::filesystem::temp_directory_path() /
+               "mechapunk-graphics-settings-tests";
+        std::error_code ec;
+        std::filesystem::remove_all(dir_, ec);
+        if (const char* stood = std::getenv(key_)) {
+            stoodBase_ = true;
+            oldBase_ = stood;
+        }
+        Apply(dir_.string());
+    }
+
+    ~ScopedUserDataBase() {
+        Apply(stoodBase_ ? oldBase_ : std::string());
+        std::error_code ec;
+        std::filesystem::remove_all(dir_, ec);
+    }
+
+    ScopedUserDataBase(const ScopedUserDataBase&) = delete;
+    ScopedUserDataBase& operator=(const ScopedUserDataBase&) = delete;
+
+private:
+    static void Apply(const std::string& value) {
+#ifdef _WIN32
+        _putenv_s(key_, value.c_str());
+#else
+        if (value.empty()) {
+            ::unsetenv(key_);
+        } else {
+            ::setenv(key_, value.c_str(), 1);
+        }
+#endif
+    }
+
+    std::filesystem::path dir_;
+#ifdef _WIN32
+    static constexpr const char* key_ = "LOCALAPPDATA";
+#else
+    static constexpr const char* key_ = "HOME";
+#endif
+    std::string oldBase_;
+    bool stoodBase_ = false;
+};
+
+}  // namespace
+
+// REQ-264
+TEST(GraphicsSettingsFile, TheRoundTripPreservesEveryExposedValue) {
+    // Entity 1's exposed rows, every one off its shipped default: the file
+    // carries them back unchanged through the engine's glaze I/O.
+    const std::filesystem::path path =
+        std::filesystem::temp_directory_path() /
+        "mechapunk-graphics-settings-roundtrip.json";
+    std::filesystem::remove(path);
+    RenderSettings edited = GameDefaultRenderSettings();
+    edited.reflections.enabled = false;
+    edited.reflections.maxDistance = 2345.0F;
+    edited.reflections.stepScale = 20.0F;
+    edited.reflections.maxSteps = 64;
+    edited.shadows.resolution = 2048;
+    edited.shadows.pointResolution = 512;
+    edited.bloom.strength = 0.25F;
+    edited.bloom.threshold = 2.5F;
+    edited.bloom.radius = 1.75F;
+    edited.toneMapping.op = ToneMapOperator::Reinhard;
+    edited.toneMapping.exposure = -1.5F;
+    ASSERT_TRUE(SaveRenderSettings(edited, path));
+    const std::optional<RenderSettings> loaded =
+        LoadRenderSettings(path, GameDefaultRenderSettings());
+    ASSERT_TRUE(loaded.has_value());
+    EXPECT_FALSE(loaded->reflections.enabled);
+    EXPECT_FLOAT_EQ(loaded->reflections.maxDistance, 2345.0F);
+    EXPECT_FLOAT_EQ(loaded->reflections.stepScale, 20.0F);
+    EXPECT_EQ(loaded->reflections.maxSteps, 64);
+    EXPECT_EQ(loaded->shadows.resolution, 2048);
+    EXPECT_EQ(loaded->shadows.pointResolution, 512);
+    EXPECT_FLOAT_EQ(loaded->bloom.strength, 0.25F);
+    EXPECT_FLOAT_EQ(loaded->bloom.threshold, 2.5F);
+    EXPECT_FLOAT_EQ(loaded->bloom.radius, 1.75F);
+    EXPECT_TRUE(loaded->toneMapping.op == ToneMapOperator::Reinhard);
+    EXPECT_FLOAT_EQ(loaded->toneMapping.exposure, -1.5F);
+    std::filesystem::remove(path);
+}
+
+// REQ-264
+TEST(GraphicsSettingsFile, APartialFileKeepsTheDefaultsForMissingKeys) {
+    // A few keys on paper, nothing else: glaze fills the rest from the
+    // defaults the caller passes - here the shipped collection, so a
+    // partial file never resets a row to an engine default.
+    const std::filesystem::path path =
+        std::filesystem::temp_directory_path() /
+        "mechapunk-graphics-settings-partial.json";
+    std::filesystem::remove(path);
+    {
+        std::ofstream file(path);
+        file << R"JSON({
+  "reflections": { "maxDistance": 250.0 },
+  "bloom": { "strength": 0.1 },
+  "toneMapping": { "op": "None", "exposure": 2.0 }
+}
+)JSON";
+    }
+    const std::optional<RenderSettings> loaded =
+        LoadRenderSettings(path, GameDefaultRenderSettings());
+    ASSERT_TRUE(loaded.has_value());
+    // The written keys take the file's values ...
+    EXPECT_FLOAT_EQ(loaded->reflections.maxDistance, 250.0F);
+    EXPECT_FLOAT_EQ(loaded->bloom.strength, 0.1F);
+    EXPECT_TRUE(loaded->toneMapping.op == ToneMapOperator::None);
+    EXPECT_FLOAT_EQ(loaded->toneMapping.exposure, 2.0F);
+    // ... and every missing one keeps the shipped default.
+    EXPECT_TRUE(loaded->reflections.enabled);
+    EXPECT_EQ(loaded->reflections.maxSteps, 128);
+    EXPECT_FLOAT_EQ(loaded->reflections.stepScale, 12.0F);
+    EXPECT_FLOAT_EQ(loaded->reflections.thickness, 0.05F);
+    EXPECT_EQ(loaded->shadows.resolution, 4096);
+    EXPECT_EQ(loaded->shadows.pointResolution, 1024);
+    EXPECT_FLOAT_EQ(loaded->bloom.threshold, 1.0F);
+    EXPECT_FLOAT_EQ(loaded->bloom.radius, 1.0F);
+    std::filesystem::remove(path);
+}
+
+// REQ-264
+TEST(GraphicsSettingsFile, AMissingFileFallsBackToTheShippedDefaults) {
+    // Engine side: a path with no file loads as nullopt, silently.
+    const std::filesystem::path absent =
+        std::filesystem::temp_directory_path() /
+        "mechapunk-graphics-settings-absent.json";
+    std::filesystem::remove(absent);
+    EXPECT_FALSE(LoadRenderSettings(absent, GameDefaultRenderSettings())
+                     .has_value());
+
+    // Game side: through the real wiring - the user data directory's base
+    // redirected to a temp path - a directory without the file loads the
+    // shipped defaults, and a store lands under it and reads back.
+    const ScopedUserDataBase redirected;
+    const RenderSettings loaded = LoadGraphicsSettings();
+    EXPECT_TRUE(loaded.reflections.enabled);
+    EXPECT_EQ(loaded.reflections.maxSteps, 128);
+    EXPECT_FLOAT_EQ(loaded.reflections.maxDistance, 1000.0F);
+    EXPECT_EQ(loaded.shadows.resolution, 4096);
+    EXPECT_FLOAT_EQ(loaded.bloom.strength, 0.4F);
+    EXPECT_TRUE(loaded.toneMapping.op == ToneMapOperator::Aces);
+
+    RenderSettings edited = loaded;
+    edited.reflections.maxDistance = 500.0F;
+    edited.toneMapping.op = ToneMapOperator::Reinhard;
+    ASSERT_TRUE(StoreGraphicsSettings(edited));
+    const RenderSettings again = LoadGraphicsSettings();
+    EXPECT_FLOAT_EQ(again.reflections.maxDistance, 500.0F);
+    EXPECT_TRUE(again.toneMapping.op == ToneMapOperator::Reinhard);
 }
