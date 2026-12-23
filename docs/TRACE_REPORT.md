@@ -265,7 +265,7 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ-076 | Implemented | The view draws the guideway - deck beams, rails, columns, bumpers, curves - with stations and stairs per platform; riders use the platform end their r… | `app/CityTracks.cpp:1` | `tests/MetroTests.cpp:281` |
 | REQ-077 | Implemented | Lines and stations are inspectable: a line page, a station page, and links from the robot page's riding line. | `app/InspectorLine.cpp:1` | — |
 | REQ-078 | Implemented | Save formats v52-v56: the guideway, lines, per-line depot and validation of the whole graph; validation refuses broken geometry, cycles and depots. | `sim/src/ValidationGuideway.cpp:1` | `tests/MetroAuthorityTests.cpp:186`, `tests/ValidationTests.cpp:181`, `tests/ValidationTests.cpp:217`, `tests/ValidationTests.cpp:237`, `tests/ValidationTests.cpp:308` |
-| REQ-155 | Implemented | Detailed models draw the metro train - yellow body, black front mask, black doors, glass windows, an interior with poles, seats, bogies and lights - r… | `app/TrainLook.hpp:3`, `scripts/export_forma.py:36` | — |
+| REQ-155 | Implemented | Detailed models draw the metro train - yellow body in glossy car paint that shows reflections of the city, black front mask, black doors, glass window… | `app/TrainLook.hpp:3`, `scripts/export_forma.py:36` | — |
 | REQ-156 | Implemented | Each car has two doors a side; the door leaves slide apart on the platform side as the doors open, standing round the sim's booked DoorAt points. | `app/CityTrains.cpp:63` | `tests/MetroModelTests.cpp:140` |
 | REQ-157 | Implemented | Seats and standing places fit the car: a seat sits at least 0.9 m from a door's middle and ends before the cab; 16 seats and 24 standing places fit. | `sim/include/mechapunk/sim/Boarding.hpp:47` | `tests/BoardingTests.cpp:39` |
 | REQ-158 | Implemented | The car behind is the same model turned half round so each end is a cab; head lamps light at the driving end, tail lamps at the other. | `app/CityTrains.cpp:71` | — |
@@ -303,7 +303,7 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ-214 | Implemented | Sixteen posters: four Ozon671 artworks (Brepsi standard and merch, Колхоз vodka, Тихий Дэн audiobook) in four shapes - blade 512x1024, panel 640x800,… | `app/SignAds.cpp:15` | — |
 | REQ-215 | Implemented | The poster pick is deterministic from the piece's face and the Hash of the building's seed and the sign's number: the same building wears the same ads… | `app/SignAds.cpp:25` | — |
 | REQ-216 | Implemented | The hospital's lit cross stays neon (its ad is cleared - the cross is the hospital's own sign). | `app/BuildingFeatures.cpp:307` | — |
-| REQ-217 | Implemented | Posters are lit materials: emissive glows at night (SetGlow scales it), metallic 0, roughness 0.4, outdoors so rain wets them; a file that did not loa… | `app/MaterialPalette.cpp:189` | — |
+| REQ-217 | Implemented | Posters are lit materials: emissive glows at night (SetGlow scales it), metallic 0, roughness 0.4, outdoors so rain wets them; a file that did not loa… | `app/MaterialPalette.cpp:192` | — |
 | REQ-218 | Implemented | Billboards stand on some roofs only: KitParams::billboardChance (default 0.1) rolls the building's seed, and ~10% of roofs carry one; dishes and anten… | `app/BuildingFeatures.cpp:160` | `tests/BuildingKitTests.cpp:312` |
 
 ### robots-and-bodies.md

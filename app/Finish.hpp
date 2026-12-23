@@ -15,7 +15,8 @@ enum class Finish : std::uint8_t {
     Satin,  // painted steel and plastic, worn by use
     Gloss,  // fresh paint, lacquer, glass, lit tubes
     Metal,  // bare steel: rails, wheels, poles
-    Lacquer,  // a car's shell: painted body, semi-gloss paint, no mirror
+    Lacquer,  // a car's doors and mask: semi-gloss paint, no mirror
+    CarPaint,  // a car's body: glossy paint that shows the city around it
 };
 
 // What a surface is made of, drawn with a scanned texture set (Poly Haven,

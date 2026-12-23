@@ -21,7 +21,7 @@ A durable record of the architectural and gameplay design decisions behind Mecha
 
 - **Metro Authority with the first line (K, user 2026-11-27).** The Metro Authority is founded with the first line and a crew room (REQ-051).
 - **Car furniture follows the seat grids.** Seats end at 4400 mm and standing places at 4000 mm (not the drafted 4600) to stay on the seat grids and clear the cab wall; `metro.seatsPerCar` runs 0-30 (REQ-157).
-- **Painted body, tinted glass (2026-12-19).** The train body is painted, not mirrored, and the windows are tinted glass (darkened and thickened) after the body looked like a mirror (REQ-155).
+- **Painted body, tinted glass (2026-12-19).** The train body is painted, not mirrored, and the windows are tinted glass (darkened and thickened) after the body looked like a mirror (REQ-155). Revised 2026-12-23 (user): the yellow body wears glossy car paint that shows reflections of the city, between that mirror and the plain paint; the doors and the mask keep the plain lacquer.
 - **Depot spurs are not reserved.** The timetable does not reserve depot spur blocks - depot track is used only outside service (REQ-075).
 - **Conservative crossing gate.** The planner's crossing gate is conservative by design: a crossing is a station of both lines or the step does not cross, and mid-line stations are not opened (denser lines would be a follow-up feature) (REQ-193).
 

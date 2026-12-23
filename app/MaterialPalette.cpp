@@ -54,6 +54,9 @@ FinishValues ValuesOf(Finish finish) {
         case Finish::Gloss: return {.metallic = 0.0F, .roughness = 0.22F};
         case Finish::Metal: return {.metallic = 1.0F, .roughness = 0.3F};
         case Finish::Lacquer: return {.metallic = 0.0F, .roughness = 0.3F};
+        // NEE has no clearcoat: a share of metal stands in for it, lifting
+        // the reflection seen head-on from 4% to about a quarter.
+        case Finish::CarPaint: return {.metallic = 0.25F, .roughness = 0.2F};
     }
     return {};
 }
