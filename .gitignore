@@ -9,3 +9,7 @@ tools/out.txt
 tools/err.txt
 graphify-out/
 .zed/
+
+# Python bytecode
+__pycache__/
+*.pyc
