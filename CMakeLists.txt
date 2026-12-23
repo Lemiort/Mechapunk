@@ -86,6 +86,7 @@ add_executable(mechapunk
     app/LabLines.cpp
     app/BootAssets.cpp
     app/GameRenderer.cpp
+    app/GraphicsSettings.cpp
     app/MaterialPalette.cpp
     app/InteriorWindowLook.cpp
     app/Inspector.cpp

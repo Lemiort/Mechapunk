@@ -111,7 +111,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | startup | 9k | `Startup.hpp`, `Startup.cpp`, `UserData.hpp`, `Platform.hpp`, `UserDataTests.cpp` |
 | loading-screen | 1k | `LoadingScreen.hpp`, `LoadingScreen.cpp` |
 | menu | 5k | `MainMenu.hpp`, `MainMenu.cpp`, `MenuTests.cpp` |
-| graphics-settings | 1k | `GraphicsSettings.hpp`, `GraphicsSettingsTests.cpp` |
+| graphics-settings | 1k | `GraphicsSettings.hpp`, `GraphicsSettings.cpp`, `GraphicsSettingsTests.cpp` |
 | updater | 21k | `Updater.hpp`, `Updater.cpp`, `UpdateFiles.hpp`, `UpdateApply.hpp` (the kit's, `tools/updater/`), `Process.hpp` (the kit's, `tools/updater/`), `main.cpp` (the updater exe's, `tools/updater/`), `UpdateVersionTests.cpp`, `UpdateFilesTests.cpp`, `UpdateApplyTests.cpp` |
 | ui-theme | 5k | `UiTheme.hpp`, `UiTheme.cpp`, `UiPanels.cpp` |
 | body-lists | 2k | `BodyLists.hpp`, `BodyLists.cpp`, `BodyListsTests.cpp` |
