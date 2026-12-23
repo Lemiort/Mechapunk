@@ -1,6 +1,6 @@
 # Mechapunk requirements
 
-The living index and the SOLE source of requirements (the constitution's Gate 3: End-to-End Traceability). The numbers are FINAL - never renumber, never reuse. REQ-001..REQ-241 are the implemented rules of finished work (done, tagged in the implementing code and tests); REQ-242..REQ-266 are the open or paused steps, one REQ per unfinished step, each carrying its work instructions. Of REQ-242..REQ-266, seven (243, 245, 246, 248, 249, 250, 255) were audited against the code on 2026-12-22 and are marked Implemented in their feature files; the other eighteen are the open or paused steps below. The entries live in the per-feature files under `docs/requirements/`; the design decisions behind the systems live in `docs/DECISIONS.md`. Task provenance is retired to git history.
+The living index and the SOLE source of requirements (the constitution's Gate 3: End-to-End Traceability). The numbers are FINAL - never renumber, never reuse. REQ-001..REQ-241 are the implemented rules of finished work (done, tagged in the implementing code and tests); REQ-242..REQ-266 are the open or paused steps, one REQ per unfinished step, each carrying its work instructions. Of REQ-242..REQ-266, seven (243, 245, 246, 248, 249, 250, 255) were audited against the code on 2026-12-22 and three (264, 265, 266) were implemented and closed on 2026-12-23 - all marked Implemented in their feature files; the other fifteen are the open or paused steps below. The entries live in the per-feature files under `docs/requirements/`; the design decisions behind the systems live in `docs/DECISIONS.md`. Task provenance is retired to git history.
 
 ## How to read
 
@@ -51,6 +51,3 @@ Code and tests carry bare tags (`// REQ-XXX` in C++, `# REQ-XXX` in scripts); `r
 | REQ-261 | W4 - The lab shows every asset | Open | building-lab.md |
 | REQ-262 | Z7 - A robot rests its full six hours however long the way home was | Open | robots-and-bodies.md |
 | REQ-263 | P - items (the plan to make a plan) | Paused | robots-and-bodies.md |
-| REQ-264 | G1 - Graphics settings stored under the user data directory | Open | graphics-settings.md |
-| REQ-265 | G2 - The Graphics Settings menu in the city | Open | graphics-settings.md |
-| REQ-266 | G3 - The Graphics Settings entry in the main menu | Open | graphics-settings.md |

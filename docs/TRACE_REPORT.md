@@ -5,9 +5,9 @@ The same tree gives the same report: no timestamps, every list sorted.
 
 ## 1. Project health
 
-- REQs in the registry: 266 (248 implemented rules, 17 open, 1 paused)
-- Code coverage: 234 of 248 implemented rules (94.4%) carry an implementation tag
-- Test coverage: 149 of 248 implemented rules (60.1%) carry a test tag
+- REQs in the registry: 266 (251 implemented rules, 14 open, 1 paused)
+- Code coverage: 237 of 251 implemented rules (94.4%) carry an implementation tag
+- Test coverage: 151 of 251 implemented rules (60.2%) carry a test tag
 
 ### Anomalies
 
@@ -26,7 +26,7 @@ The same tree gives the same report: no timestamps, every list sorted.
   REQ-248 inherits from REQ-188
   REQ-250 inherits from REQ-187, REQ-185
   REQ-255 inherits from REQ-229
-- Implemented rules with no test tag (99):
+- Implemented rules with no test tag (100):
   REQ-001, REQ-002, REQ-003, REQ-004, REQ-006, REQ-014, REQ-016, REQ-026, REQ-031, REQ-034, REQ-039
   REQ-040, REQ-043, REQ-074, REQ-077, REQ-085, REQ-088, REQ-089, REQ-091, REQ-092, REQ-094, REQ-095
   REQ-096, REQ-097, REQ-098, REQ-100, REQ-101, REQ-102, REQ-103, REQ-104, REQ-107, REQ-109, REQ-110
@@ -36,8 +36,9 @@ The same tree gives the same report: no timestamps, every list sorted.
   REQ-197, REQ-198, REQ-199, REQ-200, REQ-201, REQ-202, REQ-203, REQ-204, REQ-205, REQ-206, REQ-210
   REQ-211, REQ-212, REQ-213, REQ-214, REQ-215, REQ-216, REQ-217, REQ-219, REQ-220, REQ-221, REQ-222
   REQ-223, REQ-224, REQ-225, REQ-227, REQ-229, REQ-231, REQ-232, REQ-233, REQ-241, REQ-249, REQ-255
+  REQ-266
 - Code tags for REQs the registry does not know (0): none
-- Open or paused steps missing from the ROADMAP recommended order (3): REQ-264, REQ-265, REQ-266
+- Open or paused steps missing from the ROADMAP recommended order (0): none
 - Registry entries breaking the one-entry-per-line format (0): none
 - Alias markers naming something the registry does not list (0): none
 
@@ -62,9 +63,6 @@ In the order ROADMAP.md recommends ("Recommended next"):
 | REQ-252 | businesses-and-venues.md | Open | Y10 - Balance |
 | REQ-262 | robots-and-bodies.md | Open | Z7 - A robot rests its full six hours however long the way home was |
 | REQ-263 | robots-and-bodies.md | Paused | P - items (the plan to make a plan) |
-| REQ-264 | graphics-settings.md | Open | G1 - Graphics settings stored under the user data directory |
-| REQ-265 | graphics-settings.md | Open | G2 - The Graphics Settings menu in the city |
-| REQ-266 | graphics-settings.md | Open | G3 - The Graphics Settings entry in the main menu |
 
 ## 3. Coverage by feature
 
@@ -78,7 +76,7 @@ Covered counts a rule with both a code tag and a test tag, plus the test-side ru
 | construction.md | 30 | 2 | 28 | 21 | 21/30 (70%) |
 | economy-and-banks.md | 5 | 0 | 5 | 5 | 5/5 (100%) |
 | gangs-and-crime.md | 12 | 0 | 12 | 10 | 10/12 (83%) |
-| graphics-settings.md | 0 | 3 | 0 | 0 | 0/0 |
+| graphics-settings.md | 3 | 0 | 3 | 2 | 2/3 (67%) |
 | metro.md | 26 | 0 | 24 | 17 | 17/26 (65%) |
 | rendering-and-weather.md | 21 | 0 | 21 | 5 | 5/21 (24%) |
 | robots-and-bodies.md | 22 | 2 | 22 | 16 | 16/22 (73%) |
@@ -87,7 +85,7 @@ Covered counts a rule with both a code tag and a test tag, plus the test-side ru
 | testing-and-tooling.md | 10 | 1 | 6 | 6 | 6/10 (60%) |
 | ui-and-chronicle.md | 13 | 1 | 13 | 8 | 8/13 (62%) |
 | walks-and-routes.md | 13 | 0 | 13 | 10 | 10/13 (77%) |
-| **All files** | 248 | 18 | 234 | 143 | 143/248 (58%) |
+| **All files** | 251 | 15 | 237 | 145 | 145/251 (58%) |
 
 ## 4. Traceability matrix
 
@@ -244,9 +242,9 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 
 | REQ | Status | Rule | Code | Tests |
 | --- | --- | --- | --- | --- |
-| REQ-264 | Open | G1 - Graphics settings stored under the user data directory | — | — |
-| REQ-265 | Open | G2 - The Graphics Settings menu in the city | — | — |
-| REQ-266 | Open | G3 - The Graphics Settings entry in the main menu | — | — |
+| REQ-264 | Implemented | The graphics settings store on every change in render-settings.json under the user data directory; loading clamps every exposed value into its range -… | `app/GraphicsSettings.cpp:15`, `app/GraphicsSettings.hpp:27`, `app/GraphicsSettings.hpp:46`, `app/GraphicsSettings.hpp:105`, `app/GraphicsSettings.hpp:117` +2 more | `tests/GraphicsSettingsTests.cpp:8`, `tests/GraphicsSettingsTests.cpp:22`, `tests/GraphicsSettingsTests.cpp:46`, `tests/GraphicsSettingsTests.cpp:69`, `tests/GraphicsSettingsTests.cpp:97` +7 more |
+| REQ-265 | Implemented | The city's Graphics Settings window - the Graphics... button or F2 - exposes SSR on/off, reach, step size and count, shadow resolution (point resoluti… | `app/GameRenderer.cpp:409`, `app/GameRenderer.hpp:219`, `app/GraphicsSettings.cpp:15`, `app/GraphicsSettings.hpp:129`, `app/GraphicsSettings.hpp:142` | `tests/GraphicsSettingsTests.cpp:8`, `tests/GraphicsSettingsTests.cpp:376` |
+| REQ-266 | Implemented | The main menu's Graphics button opens the same window with no renderer: changes store only and take effect from the next game session, and quitting th… | `app/MainMenu.cpp:208`, `app/MainMenu.cpp:326` | — |
 
 ### metro.md
 
@@ -352,7 +350,7 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ-224 | Implemented | The renderer's GL work runs as labelled GlSteps (shaders/pipelines, texture uploads/materials, primitive meshes), one per frame under the loading scre… | `app/GameRenderer.cpp:238` | — |
 | REQ-225 | Implemented | The loading screen shows the world worker's step, then the loader's done-over-total progress, then each GL step's label, then "Preparing the game ..."… | `app/Startup.cpp:397` | — |
 | REQ-232 | Implemented | The save and the UI settings move to %LOCALAPPDATA%\Mechapunk; --save keeps overriding; a one-time pickup moves the working-directory mechapunk-save.j… | `app/UserData.hpp:19` | — |
-| REQ-233 | Implemented | The game knows its release version: MECHAPUNK_VERSION compiled in, shown in the menu corner and the City window. | `app/MainMenu.cpp:313` | — |
+| REQ-233 | Implemented | The game knows its release version: MECHAPUNK_VERSION compiled in, shown in the menu corner and the City window. | `app/MainMenu.cpp:314` | — |
 | REQ-234 | Implemented | A main menu comes before any world: splash cropped to fill, Continue, New Game (confirms; overwrites at the next save), Quit; any argument skips it, k… | `app/MainMenu.hpp:94` | `tests/MenuTests.cpp:11`, `tests/MenuTests.cpp:41` |
 | REQ-235 | Implemented | An update check runs from the menu on a worker, once per start: releases/latest parsed with glaze (unknown keys allowed), compared component-wise with… | `app/Updater.cpp:101` | `tests/UpdateVersionTests.cpp:14`, `tests/UpdateVersionTests.cpp:64` |
 | REQ-236 | Implemented | The update downloads in-process (libcurl, Schannel on Windows), verifies with the tree's own SHA256 and stages under a per-install update folder (mini… | `app/Updater.cpp:158` | `tests/UpdateFilesTests.cpp:134` |

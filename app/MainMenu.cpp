@@ -205,6 +205,7 @@ void MainMenu::DrawFrame() {
     // The graphics settings (REQ-266): the menu has no renderer, so the
     // window stores its changes and they take effect from the session
     // that follows - quitting from the menu keeps them.
+    // REQ-266
     ImGui::SetCursorPos(ImVec2{x, y});
     if (ImGui::Button("Graphics", ImVec2{kButtonWidth, 0.0F})) {
         graphicsSettingsOpen_ = !graphicsSettingsOpen_;
@@ -322,6 +323,7 @@ void MainMenu::DrawFrame() {
     ImGui::PopStyleColor();
     // The graphics window (REQ-266) over the menu: no apply callback - the
     // menu has no renderer - and every change stores on its own.
+    // REQ-266
     graphicsSettings_.Draw(graphicsSettingsOpen_);
     overlay_->Render();
 }
