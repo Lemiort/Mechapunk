@@ -31,6 +31,6 @@ REQ coverage: REQ-133..REQ-139, REQ-202..REQ-209, REQ-213..REQ-218.
 ## Pending user checks
 
 - User to look at the cutaway in the game; check the workplaces' ground floors first (known soft spot: a room without a valid saved unit gets the next free one in room order, which after kind changes can put a robot in the next unit).
-- User to check screen-space reflections in the game with the City panel's "Force rain" aid (wet streets, glass and metal) at the new shipped defaults (1 km reach, 12-pixel steps), and to tune them through the Graphics Settings menu.
+- User to check screen-space reflections on glass and metal in the game at the shipped defaults (1 km reach, 12-pixel steps); wet streets under "Force rain" and tuning through the settings passed on 2026-12-23.
 - User to check the noir rain in the game (checked with the Force-rain aid).
 - User to check the sign ads in the game: every sign kind wears a poster in its own shape, the hospital's cross stays neon, a poster glows at night and wets in the rain, and the same building wears the same ads every session.

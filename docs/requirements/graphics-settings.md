@@ -17,8 +17,6 @@ What and why: the engine grew the settings API this rides on (`external/NEE`: `R
 
 ## Pending user checks
 
-- User to run step 1 of `specs/002-pause-settings-screens/quickstart.md` (REQ-267): the main menu's settings screen with Save, Cancel, Esc and Reset, and a typed value out of range. It replaces sections D-E of 001's quickstart.
-- User to run steps 2, 3, 5 and 6 of the same quickstart (REQ-268): the pause menu and what it blocks, the live preview with Save and Cancel, an exit whose save fails, and closing the window while editing.
-- User to run step 4 of the same quickstart (REQ-269): city to main menu and back ten times with the frame rate, loading time and memory steady, New Game then Continue, and quitting during an update's download.
-- User to start once with a missing and once with a corrupt render-settings.json: the defaults load, with exactly one engine warning for the corrupt one (REQ-264).
-- User to run section F of `specs/001-graphics-settings-menu/quickstart.md`: the SSR look at the shipped defaults on wet streets, and the step size or step count raised at a high window resolution where coverage drops (the REQ-202 revision).
+- User to quit the game while an update downloads (REQ-269; needs an update on offer): the game closes promptly and stages nothing. A probe against a stalled local server stopped at once on 2026-12-23.
+
+Passed by the user in the game on 2026-12-23: the rest of `specs/002-pause-settings-screens/quickstart.md` (REQ-267, REQ-268, REQ-269), a missing and a corrupt render-settings.json (REQ-264), and section F of `specs/001-graphics-settings-menu/quickstart.md`, the SSR look on wet streets and at a high window resolution (REQ-202).
