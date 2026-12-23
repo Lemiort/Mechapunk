@@ -25,7 +25,8 @@ namespace mechapunk {
 // behind the screen's last "Preparing the game ..." frame. The city view
 // takes the store's address for its kit, part and train meshes; the
 // massing stays on this thread, as the design's out-of-scope says.
-Game::Game(GLFWwindow& window, const Options& options, BootResult boot)
+Game::Game(GLFWwindow& window, const Options& options, BootResult boot,
+           GraphicsSettings& graphicsSettings)
     : window_(window),
       savePath_(options.savePath),
       assets_(std::move(boot.assets)),
@@ -37,7 +38,7 @@ Game::Game(GLFWwindow& window, const Options& options, BootResult boot)
       lastFrameAt_(glfwGetTime()),
       looks_(options.lookAt),
       cameraPose_(options.cameraPose),
-      graphicsSettings_(LoadGraphicsSettings()) {
+      graphicsSettings_(graphicsSettings) {
     city_.AddLights(scene_);
     if (!looks_.empty()) {
         // Low, to show the sky over the whole city.
@@ -57,12 +58,9 @@ Game::Game(GLFWwindow& window, const Options& options, BootResult boot)
     glfwSetFramebufferSizeCallback(&window_, &Game::OnResize);
     glfwGetFramebufferSize(&window_, &width_, &height_);
     renderer_.Resize(width_, height_);
-    // The player's graphics settings over the boot's, once at start - the
-    // stored collection under the user data directory, or the shipped
-    // defaults when no file stands (a malformed one the engine has already
-    // warned about; REQ-264) - and every change in the window applies the
-    // same way. REQ-265
-    renderer_.SetRenderSettings(graphicsSettings_.Settings());
+    // The player's graphics settings over the boot's, once at start; the
+    // window previews its draft the same way. REQ-265
+    renderer_.SetRenderSettings(graphicsSettings_.Committed());
     // After the game's own callbacks: ImGui forwards events to them. The ini
     // lives under the user data directory (task AJ), not the working
     // directory.
@@ -117,16 +115,43 @@ int Game::Run() {
 }
 
 // The graphics settings window, drawn from the frame loop while it is
-// open; every change applies through the renderer. REQ-265
+// open: the draft previews through the renderer as it changes, Save keeps
+// it, and Cancel or the title bar's close brings the committed look back.
+// REQ-265 REQ-267
 void Game::DrawGraphicsSettings() {
     if (!graphicsSettingsOpen_) {
         return;
     }
-    graphicsSettings_.Draw(
-            graphicsSettingsOpen_,
-            [this](const RenderSettings& settings) {
-                renderer_.SetRenderSettings(settings);
-            });
+    bool stays = true;
+    SettingsScreenResult result;
+    if (theme::BeginPanel("Graphics Settings", &stays,
+                          ImGuiWindowFlags_AlwaysAutoResize)) {
+        result = graphicsSettings_.DrawBody();
+    }
+    theme::EndPanel();
+    if (result.action == SettingsAction::Save) {
+        CloseGraphicsSettings();
+    } else if (result.action == SettingsAction::Cancel || !stays) {
+        graphicsSettings_.Cancel();
+        CloseGraphicsSettings();
+    } else if (result.changed) {
+        renderer_.SetRenderSettings(graphicsSettings_.Draft());
+    }
+}
+
+void Game::ToggleGraphicsSettings() {
+    if (graphicsSettingsOpen_) {
+        graphicsSettings_.Cancel();
+        CloseGraphicsSettings();
+    } else {
+        graphicsSettings_.Open();
+        graphicsSettingsOpen_ = true;
+    }
+}
+
+void Game::CloseGraphicsSettings() {
+    renderer_.SetRenderSettings(graphicsSettings_.Committed());
+    graphicsSettingsOpen_ = false;
 }
 
 Game* Game::From(GLFWwindow* window) {
@@ -196,7 +221,7 @@ void Game::Key(int key, int action) {
         screenshotRequested_ = true;
     } else if (key == GLFW_KEY_F2) {
         // Toggles the graphics settings window; F2 is free (R10). REQ-265
-        graphicsSettingsOpen_ = !graphicsSettingsOpen_;
+        ToggleGraphicsSettings();
     } else if (key == GLFW_KEY_F5) {
         auto saved = host_.Save(savePath_);
         ShowMessage(saved ? std::format("Saved {}", savePath_.string())

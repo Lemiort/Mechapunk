@@ -7,8 +7,8 @@ that fit a small model, live in the requirements registry - the index
 `docs/requirements/` (REQ-242..REQ-269; read one feature file or grep a
 REQ id, never every file), indexed by `docs/IMPLEMENTATION_GUIDE.md`. The
 2026-12-22 audit marked seven of those REQs Implemented (243, 245, 246,
-248, 249, 250, 255) and three more landed on 2026-12-23 (264, 265, 266);
-seventeen are open and one (REQ-263, items) is paused. The retired task files are in git history.
+248, 249, 250, 255) and four more landed on 2026-12-23 (264 to 267);
+sixteen are open and one (REQ-263, items) is paused. The retired task files are in git history.
 The goal is a cyberpunk robot city at Dwarf Fortress level of detail: every
 building, room, store and robot can be seen and inspected.
 
@@ -237,8 +237,8 @@ game:
 ## Recommended next
 
 The open tasks and their order are in section 8 of
-`docs/IMPLEMENTATION_GUIDE.md`. In short: AK, the settings screen and the
-pause menu (H1, H2, H3: REQ-267, 268, 269); then U1, the one-command sanitized
+`docs/IMPLEMENTATION_GUIDE.md`. In short: AK, the pause menu
+(H2, H3: REQ-268, 269; H1, the settings screen, is done); then U1, the one-command sanitized
 test build (REQ-242); then V, venues in construction (V1 → V2 → V4 → V5:
 REQ-253, 254, 256, 257, V3 landed); then W, the asset viewer (W1 → W4:
 REQ-258..REQ-261); then the rest of Y (Y2 → Y5 → Y9 → Y10: REQ-244, 247,

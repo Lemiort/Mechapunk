@@ -17,6 +17,7 @@
 #include <span>
 
 #include "Game.hpp"
+#include "GraphicsSettings.hpp"
 #include "MainMenu.hpp"
 #include "Platform.hpp"
 #include "Startup.hpp"
@@ -55,9 +56,11 @@ void SetupLogging() {
     }
 }
 
-int RunGame(GLFWwindow& window, const Options& options) {
+int RunGame(GLFWwindow& window, const Options& options,
+            GraphicsSettings& graphicsSettings) {
     // REQ-197
-    Game game(window, options, LoadWorldOnScreen(window, options));
+    Game game(window, options, LoadWorldOnScreen(window, options),
+              graphicsSettings);
     return game.Run();
 }
 
@@ -115,25 +118,30 @@ int main(int argc, char* argv[]) {
 
     int result = EXIT_FAILURE;
     try {
+        // The run's one copy of the player's graphics settings, lent to
+        // the menu and the game. A missing file means the shipped
+        // defaults, and so does a malformed one, which the engine logs.
+        // REQ-264 REQ-267
+        GraphicsSettings graphicsSettings(LoadGraphicsSettings());
         if (argc == 1) {
             // A bare launch gets the main menu (task AJ3); any argument
             // keeps the boot as it was, so scripts and tools/drive-game.ps1
             // work unchanged.
             MenuChoice choice;
             {
-                MainMenu menu(*window, *options);
+                MainMenu menu(*window, *options, graphicsSettings);
                 choice = menu.Run();
             }  // The menu's overlay is gone before the boot makes its own.
             if (choice.proceed) {
                 if (choice.startNew) {
                     options->startNew = true;
                 }
-                result = RunGame(*window, *options);
+                result = RunGame(*window, *options, graphicsSettings);
             } else {
                 result = EXIT_SUCCESS;
             }
         } else {
-            result = RunGame(*window, *options);
+            result = RunGame(*window, *options, graphicsSettings);
         }
     } catch (const std::exception& error) {
         spdlog::critical("Mechapunk failed: {}", error.what());

@@ -3,9 +3,10 @@
 // The main menu shown before any world exists (task AJ3): the splash art
 // filling the window - cropped where the ratios differ - with the name over
 // Continue, New Game - asking first when a save exists, because the city is
-// overwritten at the next save, not at the click - Quit, the graphics
-// settings window (REQ-266), the version in a corner, and the update
-// check's answer (task AJ4) shown while it stands. The pure parts are
+// overwritten at the next save, not at the click - Settings, which shows
+// the settings screen in the buttons' place (REQ-267), Quit, the version
+// in a corner, and the update check's answer (task AJ4) shown while it
+// stands. The pure parts are
 // header-inline so any test can read them; the class needs the window, its
 // current GL context and the ImGui overlay, so its bodies live in
 // MainMenu.cpp.
@@ -94,7 +95,9 @@ struct MenuChoice {
 // REQ-234
 class MainMenu {
 public:
-    explicit MainMenu(GLFWwindow& window, const Options& options);
+    // `graphicsSettings` is main's and outlives the menu.
+    MainMenu(GLFWwindow& window, const Options& options,
+             GraphicsSettings& graphicsSettings);
     ~MainMenu();
     MainMenu(const MainMenu&) = delete;
     MainMenu& operator=(const MainMenu&) = delete;
@@ -105,6 +108,10 @@ public:
 
 private:
     void DrawFrame();
+    // The title, the buttons with their questions, and the update.
+    void DrawButtons();
+    // The settings screen, in the buttons' place.
+    void DrawSettings();
     void StartDownload();
 
     GLFWwindow* window_;
@@ -126,12 +133,14 @@ private:
     SaveStanding save_;
     bool decided_{false};
     MenuChoice choice_;
-    // The player's graphics settings (REQ-266), loaded from the user data
-    // directory when the menu is made: the menu has no renderer, so the
-    // window's changes store only and take effect from the session that
-    // follows - quitting from the menu keeps them.
-    GraphicsSettings graphicsSettings_;
-    bool graphicsSettingsOpen_{false};
+    // The player's graphics settings, main's one instance, and whether the
+    // settings screen stands in the buttons' place. The menu has no
+    // renderer: what Save commits takes effect from the session that
+    // follows. The screen's height is last frame's, to centre it by.
+    // REQ-266 REQ-267
+    GraphicsSettings& graphicsSettings_;
+    bool settingsOpen_{false};
+    float settingsHeight_{};
     // The update check's answer (task AJ4), written by its worker and read
     // under the mutex each frame.
     std::mutex updateMutex_;

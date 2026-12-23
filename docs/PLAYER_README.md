@@ -22,9 +22,10 @@ Starting the game without options shows the menu:
 - **Continue** enters your city; it is greyed out when no city exists yet.
 - **New Game** starts a fresh city. When a city exists it asks first: the
   old city is overwritten the next time the game saves, not at the click.
+- **Settings** opens the graphics settings. **Save** keeps your changes for
+  the city you start next, **Cancel** or Esc drops them, and **Reset to
+  defaults** brings the original values back once you save.
 - **Quit** closes the game.
-- **Graphics** opens the graphics settings; the changes store at once and
-  take effect from the next start.
 
 The version stands in the bottom-right corner. Starting with any option
 (see below) skips the menu.
@@ -61,9 +62,9 @@ folder while the game exits, and the next start is the new version.
 The **City** window shows the time, speed and how many robots are resting,
 working or out. The look - screen-space reflections, shadows, bloom and tone
 mapping - stands in the **Graphics Settings** window: the *Graphics...*
-button beside *Statistics*, or F2. Every change stores at once in
-`render-settings.json` in your user data folder, and the window's footer
-resets everything back. Window positions are kept in `mechapunk-ui.ini` in
+button beside *Statistics*, or F2. Changes show at once;
+**Save** keeps them in `render-settings.json` in your user data folder, and
+**Cancel** or closing the window brings the earlier look back. Window positions are kept in `mechapunk-ui.ini` in
 your user data folder (`%LOCALAPPDATA%\Mechapunk`), beside the save.
 
 ## Options

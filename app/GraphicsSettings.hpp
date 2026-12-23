@@ -1,17 +1,17 @@
 #pragma once
 
-// The graphics settings menu (tasks G1-G3, specs/001-graphics-settings-menu):
-// the player's render preferences - reflections, shadows, bloom and tone
-// mapping - as one value the menu edits, the game applies and the user data
-// directory stores. The pure parts are header-inline so any test can read
-// them; the window's ImGui body lives in GraphicsSettings.cpp, which only
+// The graphics settings (specs/001-graphics-settings-menu and
+// specs/002-pause-settings-screens): the player's render preferences -
+// reflections, shadows, bloom and tone mapping - as one value the settings
+// screen edits, the game applies and the user data directory stores. The
+// pure parts are header-inline so any test can read them; the screen's
+// ImGui body lives in GraphicsSettings.cpp, which only
 // the game executable links. Nothing here reaches the simulation: the
 // settings are view-layer only, and the same city plays out identically
 // whatever they say.
 
 #include <algorithm>
 #include <cstdlib>
-#include <functional>
 
 #include "RenderSettings.hpp"
 #include "UserData.hpp"
@@ -120,36 +120,57 @@ namespace mechapunk {
     return SaveRenderSettings(settings, DefaultRenderSettingsPath());
 }
 
-// The menu's state: the current collection, the window that edits it and
-// the store every change writes to. The game host constructs it from
-// LoadGraphicsSettings() and applies its value to the renderer at start;
-// the main menu constructs it the same way but draws it with no apply
-// callback - the menu has no renderer, so its changes store only and take
-// effect when the game session starts.
-// REQ-264 REQ-265
+// What the settings screen's body reports for one frame: whether a control
+// or the reset changed the draft, and the footer button that ended the
+// screen, if any.
+// REQ-267
+enum class SettingsAction { None, Save, Cancel };
+
+struct SettingsScreenResult {
+    bool changed{false};
+    SettingsAction action{SettingsAction::None};
+};
+
+// The settings of one run: the committed collection, in effect everywhere
+// outside the settings screen, and the draft the screen edits. main makes the
+// one instance from LoadGraphicsSettings() and lends it to the menu and the
+// game, so a value whose write failed still holds for the session.
+// REQ-265 REQ-267
 class GraphicsSettings {
 public:
     explicit GraphicsSettings(
             RenderSettings settings = GameDefaultRenderSettings())
-            : settings_(settings) {}
+            : committed_(settings), draft_(settings) {}
 
-    // The current collection, for a host to apply once at start.
-    [[nodiscard]] const RenderSettings& Settings() const { return settings_; }
+    [[nodiscard]] const RenderSettings& Committed() const { return committed_; }
+    [[nodiscard]] const RenderSettings& Draft() const { return draft_; }
+    [[nodiscard]] RenderSettings& Draft() { return draft_; }
 
-    // Replaces the held collection with the shipped one; the window applies
-    // and stores it after the click (FR-010), and any test reads the
-    // semantics here, the button living in the window's translation unit.
-    // REQ-265
-    void Reset() { settings_ = GameDefaultRenderSettings(); }
+    // Starts an edit from what is in effect: call it when the screen opens.
+    void Open() { draft_ = committed_; }
 
-    // Draws the window while `open` is true and clears it when the window
-    // closes; `apply` (empty on the main menu) runs after every change
-    // with the new collection. Every change stores on its own.
-    void Draw(bool& open,
-              const std::function<void(const RenderSettings&)>& apply = {});
+    // Drops the edit; a host that previewed the draft applies Committed().
+    void Cancel() { draft_ = committed_; }
+
+    // Puts the shipped collection into the draft, stored only on Save.
+    void Reset() { draft_ = GameDefaultRenderSettings(); }
+
+    // Commits the draft, clamped, and stores it; false when the file cannot
+    // be written - the engine has logged it and the values stay in effect.
+    bool Save() {
+        draft_ = ClampRenderSettings(draft_);
+        committed_ = draft_;
+        return StoreGraphicsSettings(committed_);
+    }
+
+    // Draws the screen's controls and its footer into the current ImGui
+    // window. Save and Cancel have run when the result names them; the host
+    // closes the screen and, in the game, applies the look.
+    [[nodiscard]] SettingsScreenResult DrawBody();
 
 private:
-    RenderSettings settings_;
+    RenderSettings committed_;
+    RenderSettings draft_;
 };
 
 }  // namespace mechapunk

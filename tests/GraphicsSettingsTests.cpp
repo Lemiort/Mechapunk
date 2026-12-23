@@ -1,7 +1,8 @@
 // The graphics settings' pure parts (tasks G1, G3): the shipped collection,
 // the clamps that bound every exposed control - the menu (REQ-265) edits
 // within them, a loaded file passes through them once and the reset returns
-// to them - and the file round-trip through the engine's glaze I/O, the
+// to them - the draft that Save commits and Cancel drops (REQ-267), and the
+// file round-trip through the engine's glaze I/O, the
 // user data directory's base redirected to a temp path so no test touches
 // the player's settings. The window's ImGui body is verified by build plus
 // the user in the game (quickstart.md), not here.
@@ -373,33 +374,120 @@ TEST(GraphicsSettingsFile, AHandEditedOutOfRangeFileIsClampedOnLoad) {
     EXPECT_FLOAT_EQ(loaded.toneMapping.exposure, 4.0F);
 }
 
-// REQ-265
-TEST(GraphicsSettingsReset, TheResetReturnsTheShippedCollection) {
-    // The footer button's semantics, pure: an instance edited off every
-    // group comes back as the shipped collection - which is what the button
-    // applies and stores (FR-010).
+namespace {
+
+// A collection off its shipped default in every group, inside the ranges.
+RenderSettings EditedCollection() {
     RenderSettings edited = GameDefaultRenderSettings();
     edited.reflections.enabled = false;
     edited.reflections.maxDistance = 123.0F;
     edited.reflections.stepScale = 2.0F;
     edited.reflections.maxSteps = 16;
     edited.shadows.resolution = 512;
+    edited.shadows.pointResolution = 128;
     edited.bloom.strength = 0.05F;
     edited.bloom.radius = 2.5F;
     edited.toneMapping.op = ToneMapOperator::Reinhard;
     edited.toneMapping.exposure = -3.0F;
-    GraphicsSettings settings(edited);
-    EXPECT_FLOAT_EQ(settings.Settings().reflections.maxDistance, 123.0F);
+    return edited;
+}
+
+void ExpectSame(const RenderSettings& left, const RenderSettings& right) {
+    EXPECT_EQ(left.reflections.enabled, right.reflections.enabled);
+    EXPECT_FLOAT_EQ(left.reflections.maxDistance,
+                    right.reflections.maxDistance);
+    EXPECT_FLOAT_EQ(left.reflections.stepScale, right.reflections.stepScale);
+    EXPECT_EQ(left.reflections.maxSteps, right.reflections.maxSteps);
+    EXPECT_EQ(left.shadows.resolution, right.shadows.resolution);
+    EXPECT_EQ(left.shadows.pointResolution, right.shadows.pointResolution);
+    EXPECT_FLOAT_EQ(left.bloom.strength, right.bloom.strength);
+    EXPECT_FLOAT_EQ(left.bloom.threshold, right.bloom.threshold);
+    EXPECT_FLOAT_EQ(left.bloom.radius, right.bloom.radius);
+    EXPECT_TRUE(left.toneMapping.op == right.toneMapping.op);
+    EXPECT_FLOAT_EQ(left.toneMapping.exposure, right.toneMapping.exposure);
+}
+
+}  // namespace
+
+// REQ-267
+TEST(GraphicsSettingsDraft, AnEditStaysInTheDraftUntilItIsSaved) {
+    const ScopedUserDataBase redirected{"draft-edit"};
+    GraphicsSettings settings;
+    settings.Open();
+    settings.Draft() = EditedCollection();
+    // Nothing is in effect and nothing is on disk yet.
+    ExpectSame(settings.Committed(), GameDefaultRenderSettings());
+    EXPECT_FALSE(std::filesystem::exists(DefaultRenderSettingsPath()));
+
+    EXPECT_TRUE(settings.Save());
+    ExpectSame(settings.Committed(), EditedCollection());
+    ExpectSame(LoadGraphicsSettings(), EditedCollection());
+}
+
+// REQ-267
+TEST(GraphicsSettingsDraft, CancelDropsEveryEditAndStoresNothing) {
+    const ScopedUserDataBase redirected{"draft-cancel"};
+    GraphicsSettings settings(EditedCollection());
+    settings.Open();
+    settings.Draft().reflections.maxDistance = 4000.0F;
+    settings.Draft().shadows.resolution = 2048;
+    settings.Cancel();
+    ExpectSame(settings.Committed(), EditedCollection());
+    ExpectSame(settings.Draft(), EditedCollection());
+    EXPECT_FALSE(std::filesystem::exists(DefaultRenderSettingsPath()));
+}
+
+// REQ-267
+TEST(GraphicsSettingsDraft, OpeningStartsFromTheCommittedCollection) {
+    // An edit abandoned without Cancel - the window closed under the
+    // screen - never shows up the next time the screen opens.
+    GraphicsSettings settings(EditedCollection());
+    settings.Draft().bloom.strength = 0.5F;
+    settings.Open();
+    ExpectSame(settings.Draft(), EditedCollection());
+}
+
+// REQ-265 REQ-267
+TEST(GraphicsSettingsDraft, ResetChangesOnlyTheDraft) {
+    const ScopedUserDataBase redirected{"draft-reset"};
+    GraphicsSettings settings(EditedCollection());
+    settings.Open();
     settings.Reset();
-    const RenderSettings reset = settings.Settings();
-    EXPECT_TRUE(reset.reflections.enabled);
-    EXPECT_FLOAT_EQ(reset.reflections.maxDistance, 1000.0F);
-    EXPECT_FLOAT_EQ(reset.reflections.stepScale, 12.0F);
-    EXPECT_EQ(reset.reflections.maxSteps, 128);
-    EXPECT_EQ(reset.shadows.resolution, 4096);
-    EXPECT_EQ(reset.shadows.pointResolution, 1024);
-    EXPECT_FLOAT_EQ(reset.bloom.strength, 0.4F);
-    EXPECT_FLOAT_EQ(reset.bloom.radius, 1.0F);
-    EXPECT_TRUE(reset.toneMapping.op == ToneMapOperator::Aces);
-    EXPECT_FLOAT_EQ(reset.toneMapping.exposure, 0.0F);
+    ExpectSame(settings.Draft(), GameDefaultRenderSettings());
+    ExpectSame(settings.Committed(), EditedCollection());
+    EXPECT_FALSE(std::filesystem::exists(DefaultRenderSettingsPath()));
+    // Cancel after a reset brings the earlier values back ...
+    settings.Cancel();
+    ExpectSame(settings.Draft(), EditedCollection());
+    // ... and Save after one stores the shipped collection.
+    settings.Reset();
+    EXPECT_TRUE(settings.Save());
+    ExpectSame(settings.Committed(), GameDefaultRenderSettings());
+    ExpectSame(LoadGraphicsSettings(), GameDefaultRenderSettings());
+}
+
+// REQ-267
+TEST(GraphicsSettingsDraft, SaveClampsWhatItCommits) {
+    const ScopedUserDataBase redirected{"draft-clamp"};
+    GraphicsSettings settings;
+    settings.Open();
+    settings.Draft().reflections.maxDistance = 99999.0F;
+    settings.Draft().shadows.resolution = 700;
+    EXPECT_TRUE(settings.Save());
+    EXPECT_FLOAT_EQ(settings.Committed().reflections.maxDistance, 5000.0F);
+    EXPECT_EQ(settings.Committed().shadows.resolution, 512);
+    EXPECT_EQ(settings.Committed().shadows.pointResolution, 128);
+    ExpectSame(settings.Draft(), settings.Committed());
+}
+
+// REQ-267
+TEST(GraphicsSettingsDraft, AFailedWriteKeepsTheValuesForTheSession) {
+    const ScopedUserDataBase redirected{"draft-failed-write"};
+    // A directory stands where the file belongs, so the write fails.
+    std::filesystem::create_directories(DefaultRenderSettingsPath());
+    GraphicsSettings settings;
+    settings.Open();
+    settings.Draft() = EditedCollection();
+    EXPECT_FALSE(settings.Save());
+    ExpectSame(settings.Committed(), EditedCollection());
 }

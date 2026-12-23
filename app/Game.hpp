@@ -66,7 +66,9 @@ constexpr float kMaxFigureScale = 6.0F;
 
 class Game {
  public:
-    Game(GLFWwindow& window, const Options& options, BootResult boot);
+    // `graphicsSettings` is main's and outlives the game.
+    Game(GLFWwindow& window, const Options& options, BootResult boot,
+         GraphicsSettings& graphicsSettings);
     ~Game();
     Game(const Game&) = delete;
     Game& operator=(const Game&) = delete;
@@ -110,8 +112,15 @@ class Game {
     void RenderFrame();
 
     // The graphics settings window while F2 or the City panel's button
-    // opened it; every change applies through the renderer. REQ-265
+    // opened it; every change of the draft previews through the renderer.
+    // REQ-265 REQ-267
     void DrawGraphicsSettings();
+
+    // Opens the window on a fresh draft, or closes it as Cancel does.
+    void ToggleGraphicsSettings();
+
+    // Closes the window; the committed look is the one in effect.
+    void CloseGraphicsSettings();
 
     void DrawStatusWindow(const WorldFrame* frame, double renderTick);
 
@@ -185,9 +194,9 @@ class Game {
     std::optional<std::uint32_t> rainOverride_{};
     Selection selection_;
     StatisticsView statistics_;
-    // The player's graphics settings and whether the window editing them is
-    // open. REQ-265
-    GraphicsSettings graphicsSettings_;
+    // The player's graphics settings, main's one instance, and whether the
+    // window editing them is open. REQ-265
+    GraphicsSettings& graphicsSettings_;
     bool graphicsSettingsOpen_{false};
     std::uint64_t cityVersion_{};
 };

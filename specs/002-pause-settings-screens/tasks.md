@@ -24,14 +24,14 @@ None. Each story builds on the one before it.
 
 **Independent test**: quickstart.md step 1.
 
-- [ ] T006 [US1] In `tests/GraphicsSettingsTests.cpp` add tests for open, edit, reset, save and cancel over data-model.md `Graphics settings.committed` and `Graphics settings.draft`, including: reset then cancel keeps the old values, save clamps, a failed write keeps committed. Reuse `ScopedUserDataBase` with a unique name per test
-- [ ] T007 [US1] In `app/GraphicsSettings.hpp` hold data-model.md `Graphics settings.committed` and data-model.md `Graphics settings.draft`, with Open, Save (clamp with `ClampRenderSettings`, then store), Cancel and Reset; tag `// REQ-267`
-- [ ] T008 [US1] In `app/GraphicsSettings.cpp` turn `Draw` into the screen body of contracts/ui-screens.md "Settings screen": edits the draft, footer Save / Cancel / Reset to defaults, reports whether the draft changed and which button was pressed; `ImGuiSliderFlags_AlwaysClamp` on every slider (research.md R3); remove store-on-change
-- [ ] T009 [US1] In `app/GameWindow.cpp` adapt the existing in-game window to the new body: Open when shown, apply the draft on change, apply committed on Cancel; Save and Cancel close it; the title-bar close and a second F2 count as Cancel
-- [ ] T010 [US1] Load one `GraphicsSettings` in `app/main.cpp` and pass it by reference to `MainMenu` and `Game` (`app/MainMenu.hpp`, `app/Game.hpp`, `app/GameWindow.cpp`), research.md R1
-- [ ] T011 [US1] In `app/MainMenu.cpp` rename the button to "Settings" and draw the screen over the splash in place of the title, buttons and update controls; Esc is Cancel
-- [ ] T012 [US1] Correct the store-on-change text of REQ-264..266 in `docs/requirements/graphics-settings.md` (name REQ-267); update `docs/DECISIONS.md` and `docs/PLAYER_README.md`; refresh `docs/MODULES.md` and `graphify-out/`
-- [ ] T013 [US1] Run the checks and the `reviewer` agent; move REQ-267 to Implemented rules with its pending user check, update `docs/REQUIREMENTS.md`, `docs/IMPLEMENTATION_GUIDE.md`, `ROADMAP.md`, `scripts/trace_report.py` and the trace report; commit and push
+- [X] T006 [US1] In `tests/GraphicsSettingsTests.cpp` add tests for open, edit, reset, save and cancel over data-model.md `Graphics settings.committed` and `Graphics settings.draft`, including: reset then cancel keeps the old values, save clamps, a failed write keeps committed. Reuse `ScopedUserDataBase` with a unique name per test
+- [X] T007 [US1] In `app/GraphicsSettings.hpp` hold data-model.md `Graphics settings.committed` and data-model.md `Graphics settings.draft`, with Open, Save (clamp with `ClampRenderSettings`, then store), Cancel and Reset; tag `// REQ-267`
+- [X] T008 [US1] In `app/GraphicsSettings.cpp` turn `Draw` into the screen body of contracts/ui-screens.md "Settings screen": edits the draft, footer Save / Cancel / Reset to defaults, reports whether the draft changed and which button was pressed; `ImGuiSliderFlags_AlwaysClamp` on every slider (research.md R3); remove store-on-change
+- [X] T009 [US1] In `app/GameWindow.cpp` adapt the existing in-game window to the new body: Open when shown, apply the draft on change, apply committed on Cancel; Save and Cancel close it; the title-bar close and a second F2 count as Cancel
+- [X] T010 [US1] Load one `GraphicsSettings` in `app/main.cpp` and pass it by reference to `MainMenu` and `Game` (`app/MainMenu.hpp`, `app/Game.hpp`, `app/GameWindow.cpp`), research.md R1
+- [X] T011 [US1] In `app/MainMenu.cpp` rename the button to "Settings" and draw the screen over the splash in place of the title, buttons and update controls; Esc is Cancel
+- [X] T012 [US1] Correct the store-on-change text of REQ-264..266 in `docs/requirements/graphics-settings.md` (name REQ-267); update `docs/DECISIONS.md` and `docs/PLAYER_README.md`; refresh `docs/MODULES.md` and `graphify-out/`
+- [X] T013 [US1] Run the checks and the `reviewer` agent; move REQ-267 to Implemented rules with its pending user check, update `docs/REQUIREMENTS.md`, `docs/IMPLEMENTATION_GUIDE.md`, `ROADMAP.md`, `scripts/trace_report.py` and the trace report; commit and push
 
 ## Phase 4: US2 - Pause menu with live settings (P1, REQ-268)
 

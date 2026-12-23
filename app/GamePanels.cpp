@@ -243,7 +243,7 @@ void Game::DrawStatusWindow(const WorldFrame* frame, double renderTick) {
         // The graphics settings window; F2 toggles it too. REQ-265
         ImGui::SameLine();
         if (ImGui::Button("Graphics...")) {
-            graphicsSettingsOpen_ = !graphicsSettingsOpen_;
+            ToggleGraphicsSettings();
         }
         ImGui::Checkbox("Navigation", &city_.showNavigation);
         ImGui::SetItemTooltip("Streets (blue), robots' walks (green, the selected one white), "

@@ -1,8 +1,9 @@
 // The main menu (task AJ3): the splash art filling the window - cut where
 // the ratios differ - with the buttons over it, Continue, New Game - asking
-// first when a save exists - Quit, the graphics settings window (REQ-266),
-// and the version in the corner. The loop mirrors the loading screen's: one
-// opaque full-screen ImGui window, drawn, swapped, polled.
+// first when a save exists - Settings, whose screen takes the buttons'
+// place (REQ-267), Quit, and the version in the corner. The loop mirrors
+// the loading screen's: one opaque full-screen ImGui window, drawn,
+// swapped, polled.
 
 #include <glad/gl.h>
 // glad goes first
@@ -36,6 +37,11 @@ constexpr const char* kSplashPath = "textures/splash.png";
 constexpr float kButtonWidth = 260.0F;
 constexpr float kMargin = 10.0F;
 
+// The settings screen: wide enough for its explanatory lines, on a dark
+// backing that lets the splash through.
+constexpr float kSettingsWidth = 600.0F;
+constexpr ImVec4 kSettingsBacking{0.02F, 0.03F, 0.05F, 0.85F};
+
 // The name over the buttons: the game's, in the title face - the UI font at
 // a size that reads across the splash - with the neon fringes the art wears.
 constexpr const char* kTitle = "MECHAPUNK";
@@ -44,9 +50,10 @@ constexpr float kTitleFringe = 2.0F;
 
 }  // namespace
 
-MainMenu::MainMenu(GLFWwindow& window, const Options& options)
+MainMenu::MainMenu(GLFWwindow& window, const Options& options,
+                   GraphicsSettings& graphicsSettings)
     : window_(&window), overlay_(std::make_unique<ImGuiOverlay>(window)),
-      graphicsSettings_(LoadGraphicsSettings()) {
+      graphicsSettings_(graphicsSettings) {
     theme::Apply();
     // The title's face rides the same atlas as the UI's, at title size;
     // null when no font file exists, and PushFont takes null as the
@@ -139,6 +146,64 @@ void MainMenu::DrawFrame() {
                      ImVec2{0.0F, 1.0F}, ImVec2{1.0F, 0.0F});
     }
 
+    if (settingsOpen_) {
+        DrawSettings();
+    } else {
+        DrawButtons();
+    }
+
+    // The version in the corner, as the City window's line reads it.
+    // REQ-233
+    const std::string version =
+        std::format("Mechapunk {}", MECHAPUNK_RELEASE_VERSION);
+    const ImVec2 textSize = ImGui::CalcTextSize(version.c_str());
+    ImGui::SetCursorPos(ImVec2{io.DisplaySize.x - textSize.x - kMargin,
+                               io.DisplaySize.y - textSize.y - kMargin});
+    ImGui::TextDisabled("%s", version.c_str());
+
+    ImGui::End();
+    ImGui::PopStyleColor();
+    overlay_->Render();
+}
+
+// The settings screen: the shared body in a column centred over the splash,
+// scrolling when the window is shorter than it. Esc is Cancel, whatever
+// control is being edited: the frame that sees it draws no control, so
+// nothing writes to the draft after the cancel.
+// REQ-266 REQ-267
+void MainMenu::DrawSettings() {
+    if (ImGui::IsKeyPressed(ImGuiKey_Escape, false)) {
+        graphicsSettings_.Cancel();
+        settingsOpen_ = false;
+        return;
+    }
+    const ImVec2 display = ImGui::GetIO().DisplaySize;
+    const float width = std::min(kSettingsWidth, display.x - 2.0F * kMargin);
+    // Clear of the version's line at the bottom.
+    const float maxHeight =
+        std::max(1.0F, display.y - 2.0F * ImGui::GetFrameHeightWithSpacing() -
+                           2.0F * kMargin);
+    ImGui::SetCursorPos(
+        ImVec2{(display.x - width) * 0.5F,
+               std::max(kMargin, (display.y - settingsHeight_) * 0.5F)});
+    ImGui::SetNextWindowSizeConstraints(ImVec2{width, 0.0F},
+                                        ImVec2{width, maxHeight});
+    ImGui::PushStyleColor(ImGuiCol_ChildBg, kSettingsBacking);
+    ImGui::BeginChild("settings", ImVec2{width, 0.0F},
+                      ImGuiChildFlags_AutoResizeY |
+                          ImGuiChildFlags_AlwaysUseWindowPadding);
+    ImGui::TextColored(theme::kTitle, "Settings");
+    const SettingsScreenResult result = graphicsSettings_.DrawBody();
+    ImGui::EndChild();
+    ImGui::PopStyleColor();
+    settingsHeight_ = ImGui::GetItemRectSize().y;
+    if (result.action != SettingsAction::None) {
+        settingsOpen_ = false;
+    }
+}
+
+void MainMenu::DrawButtons() {
+    const ImGuiIO& io = ImGui::GetIO();
     // The name over the buttons, the pair centred as one group.
     const MenuLayout layout = MenuLayoutFor(save_.state);
     const float buttonHeight = ImGui::GetFrameHeight();
@@ -196,19 +261,16 @@ void MainMenu::DrawFrame() {
     y += buttonHeight + gap;
 
     ImGui::SetCursorPos(ImVec2{x, y});
-    if (ImGui::Button("Quit", ImVec2{kButtonWidth, 0.0F})) {
-        choice_ = {.proceed = false, .startNew = false};
-        decided_ = true;
+    if (ImGui::Button("Settings", ImVec2{kButtonWidth, 0.0F})) {
+        graphicsSettings_.Open();
+        settingsOpen_ = true;
     }
     y += buttonHeight + gap;
 
-    // The graphics settings (REQ-266): the menu has no renderer, so the
-    // window stores its changes and they take effect from the session
-    // that follows - quitting from the menu keeps them.
-    // REQ-266
     ImGui::SetCursorPos(ImVec2{x, y});
-    if (ImGui::Button("Graphics", ImVec2{kButtonWidth, 0.0F})) {
-        graphicsSettingsOpen_ = !graphicsSettingsOpen_;
+    if (ImGui::Button("Quit", ImVec2{kButtonWidth, 0.0F})) {
+        choice_ = {.proceed = false, .startNew = false};
+        decided_ = true;
     }
 
     // The New Game confirmation: the city is overwritten at the next save,
@@ -309,23 +371,6 @@ void MainMenu::DrawFrame() {
             ImGui::TextColored(lineColor, "%s", line);
         }
     }
-
-    // The version in the corner, as the City window's line reads it.
-    // REQ-233
-    const std::string version =
-        std::format("Mechapunk {}", MECHAPUNK_RELEASE_VERSION);
-    const ImVec2 textSize = ImGui::CalcTextSize(version.c_str());
-    ImGui::SetCursorPos(ImVec2{io.DisplaySize.x - textSize.x - kMargin,
-                               io.DisplaySize.y - textSize.y - kMargin});
-    ImGui::TextDisabled("%s", version.c_str());
-
-    ImGui::End();
-    ImGui::PopStyleColor();
-    // The graphics window (REQ-266) over the menu: no apply callback - the
-    // menu has no renderer - and every change stores on its own.
-    // REQ-266
-    graphicsSettings_.Draw(graphicsSettingsOpen_);
-    overlay_->Render();
 }
 
 MenuChoice MainMenu::Run() {
