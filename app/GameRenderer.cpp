@@ -427,6 +427,17 @@ void GameRenderer::Resize(int width, int height) {
 void GameRenderer::Render(const Scene& scene, const RenderQueue& queue,
                           const Camera& camera) {
     const SceneView view = scene.CreateView(camera, queue);
+    // How far behind a surface the reflections' march must be to count as
+    // hidden is a window depth, which a world distance turns into through
+    // the near plane. The shader's own value suits a near plane of 0.2 and
+    // up; at this city's scale (20 m to a unit) it let rays pass 5 to 10 m
+    // behind what they met, and the hits seen from close up were
+    // refused. Half the near plane holds it at half the march's thickness.
+    // REQ-202
+    constexpr float kDepthSlackPerNear = 0.5F;
+    ssrMarchShader_->Use();
+    glUniform1f(ssrMarchShader_->GetUniformLocation("depthBiasScale"),
+                kDepthSlackPerNear * camera.GetZNear());
     deferredPipeline_->Render(view, *forwardPipeline_);
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
 }
