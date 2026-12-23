@@ -5,7 +5,7 @@ The same tree gives the same report: no timestamps, every list sorted.
 
 ## 1. Project health
 
-- REQs in the registry: 263 (248 implemented rules, 14 open, 1 paused)
+- REQs in the registry: 266 (248 implemented rules, 17 open, 1 paused)
 - Code coverage: 234 of 248 implemented rules (94.4%) carry an implementation tag
 - Test coverage: 149 of 248 implemented rules (60.1%) carry a test tag
 
@@ -37,7 +37,7 @@ The same tree gives the same report: no timestamps, every list sorted.
   REQ-211, REQ-212, REQ-213, REQ-214, REQ-215, REQ-216, REQ-217, REQ-219, REQ-220, REQ-221, REQ-222
   REQ-223, REQ-224, REQ-225, REQ-227, REQ-229, REQ-231, REQ-232, REQ-233, REQ-241, REQ-249, REQ-255
 - Code tags for REQs the registry does not know (0): none
-- Open or paused steps missing from the ROADMAP recommended order (0): none
+- Open or paused steps missing from the ROADMAP recommended order (3): REQ-264, REQ-265, REQ-266
 - Registry entries breaking the one-entry-per-line format (0): none
 - Alias markers naming something the registry does not list (0): none
 
@@ -62,6 +62,9 @@ In the order ROADMAP.md recommends ("Recommended next"):
 | REQ-252 | businesses-and-venues.md | Open | Y10 - Balance |
 | REQ-262 | robots-and-bodies.md | Open | Z7 - A robot rests its full six hours however long the way home was |
 | REQ-263 | robots-and-bodies.md | Paused | P - items (the plan to make a plan) |
+| REQ-264 | graphics-settings.md | Open | G1 - Graphics settings stored under the user data directory |
+| REQ-265 | graphics-settings.md | Open | G2 - The Graphics Settings menu in the city |
+| REQ-266 | graphics-settings.md | Open | G3 - The Graphics Settings entry in the main menu |
 
 ## 3. Coverage by feature
 
@@ -75,6 +78,7 @@ Covered counts a rule with both a code tag and a test tag, plus the test-side ru
 | construction.md | 30 | 2 | 28 | 21 | 21/30 (70%) |
 | economy-and-banks.md | 5 | 0 | 5 | 5 | 5/5 (100%) |
 | gangs-and-crime.md | 12 | 0 | 12 | 10 | 10/12 (83%) |
+| graphics-settings.md | 0 | 3 | 0 | 0 | 0/0 |
 | metro.md | 26 | 0 | 24 | 17 | 17/26 (65%) |
 | rendering-and-weather.md | 21 | 0 | 21 | 5 | 5/21 (24%) |
 | robots-and-bodies.md | 22 | 2 | 22 | 16 | 16/22 (73%) |
@@ -83,7 +87,7 @@ Covered counts a rule with both a code tag and a test tag, plus the test-side ru
 | testing-and-tooling.md | 10 | 1 | 6 | 6 | 6/10 (60%) |
 | ui-and-chronicle.md | 13 | 1 | 13 | 8 | 8/13 (62%) |
 | walks-and-routes.md | 13 | 0 | 13 | 10 | 10/13 (77%) |
-| **All files** | 248 | 15 | 234 | 143 | 143/248 (58%) |
+| **All files** | 248 | 18 | 234 | 143 | 143/248 (58%) |
 
 ## 4. Traceability matrix
 
@@ -235,6 +239,14 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ-016 | Implemented | Gang members wear their gang's colour in the city view (the accent uses gangColor). | `app/CityViewInternal.hpp:135` | — |
 | REQ-017 | Implemented | Save format v20: arrests name the arresting officer - the chronicle reads "X arrested Y", the officer remembers "arrested <robber>" and the robber "ar… | `sim/src/Gangs.cpp:297` | `tests/GangOfficerTests.cpp:522`, `tests/SocialTests.cpp:70`, `tests/StagedCrimeTests.cpp:173`, `tests/WorldTests.cpp:376` |
 | REQ-018 | Implemented | Robots keep two memory shares (12 ordinary, 12 crime) so arrest memories outlive the card. | `sim/src/Social.cpp:27` | `tests/StagedCrimeTests.cpp:315` |
+
+### graphics-settings.md
+
+| REQ | Status | Rule | Code | Tests |
+| --- | --- | --- | --- | --- |
+| REQ-264 | Open | G1 - Graphics settings stored under the user data directory | — | — |
+| REQ-265 | Open | G2 - The Graphics Settings menu in the city | — | — |
+| REQ-266 | Open | G3 - The Graphics Settings entry in the main menu | — | — |
 
 ### metro.md
 
