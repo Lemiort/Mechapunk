@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-23
 
-**Status**: Draft
+**Status**: Implemented; superseded in part by [002](../002-pause-settings-screens/spec.md) (2026-12-23): FR-001, FR-002, FR-010 and the storing of every change as it is made; FR-004 and FR-013 in that a change becomes permanent on Save.
 
 **Input**: User description: "Add a Graphics Settings menu accessible from both the Main Menu and the in-game pause/City menu, persisted in UI settings without touching WorldState."
 

@@ -5,7 +5,7 @@ The same tree gives the same report: no timestamps, every list sorted.
 
 ## 1. Project health
 
-- REQs in the registry: 266 (251 implemented rules, 14 open, 1 paused)
+- REQs in the registry: 269 (251 implemented rules, 17 open, 1 paused)
 - Code coverage: 237 of 251 implemented rules (94.4%) carry an implementation tag
 - Test coverage: 151 of 251 implemented rules (60.2%) carry a test tag
 
@@ -48,6 +48,9 @@ In the order ROADMAP.md recommends ("Recommended next"):
 
 | REQ | Feature file | Status | Step |
 | --- | --- | --- | --- |
+| REQ-267 | graphics-settings.md | Open | H1 - The settings screen with Save and Cancel |
+| REQ-268 | graphics-settings.md | Open | H2 - The pause menu, live settings and exit to desktop |
+| REQ-269 | graphics-settings.md | Open | H3 - Exit to the main menu |
 | REQ-242 | testing-and-tooling.md | Open | U1 - A sanitized test build (build, tests) |
 | REQ-253 | buildings-and-kit.md | Open | V1 - Halls of a venue building in one function |
 | REQ-254 | construction.md | Open | V2 - Hall kinds stay in their halls |
@@ -76,7 +79,7 @@ Covered counts a rule with both a code tag and a test tag, plus the test-side ru
 | construction.md | 30 | 2 | 28 | 21 | 21/30 (70%) |
 | economy-and-banks.md | 5 | 0 | 5 | 5 | 5/5 (100%) |
 | gangs-and-crime.md | 12 | 0 | 12 | 10 | 10/12 (83%) |
-| graphics-settings.md | 3 | 0 | 3 | 2 | 2/3 (67%) |
+| graphics-settings.md | 3 | 3 | 3 | 2 | 2/3 (67%) |
 | metro.md | 26 | 0 | 24 | 17 | 17/26 (65%) |
 | rendering-and-weather.md | 21 | 0 | 21 | 5 | 5/21 (24%) |
 | robots-and-bodies.md | 22 | 2 | 22 | 16 | 16/22 (73%) |
@@ -85,7 +88,7 @@ Covered counts a rule with both a code tag and a test tag, plus the test-side ru
 | testing-and-tooling.md | 10 | 1 | 6 | 6 | 6/10 (60%) |
 | ui-and-chronicle.md | 13 | 1 | 13 | 8 | 8/13 (62%) |
 | walks-and-routes.md | 13 | 0 | 13 | 10 | 10/13 (77%) |
-| **All files** | 251 | 15 | 237 | 145 | 145/251 (58%) |
+| **All files** | 251 | 18 | 237 | 145 | 145/251 (58%) |
 
 ## 4. Traceability matrix
 
@@ -245,6 +248,9 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ-264 | Implemented | The graphics settings store on every change in render-settings.json under the user data directory; loading clamps every exposed value into its range -… | `app/GraphicsSettings.cpp:15`, `app/GraphicsSettings.hpp:27`, `app/GraphicsSettings.hpp:46`, `app/GraphicsSettings.hpp:105`, `app/GraphicsSettings.hpp:117` +2 more | `tests/GraphicsSettingsTests.cpp:8`, `tests/GraphicsSettingsTests.cpp:22`, `tests/GraphicsSettingsTests.cpp:46`, `tests/GraphicsSettingsTests.cpp:69`, `tests/GraphicsSettingsTests.cpp:97` +7 more |
 | REQ-265 | Implemented | The city's Graphics Settings window - the Graphics... button or F2 - exposes SSR on/off, reach, step size and count, shadow resolution (point resoluti… | `app/GameRenderer.cpp:409`, `app/GameRenderer.hpp:219`, `app/GraphicsSettings.cpp:15`, `app/GraphicsSettings.hpp:129`, `app/GraphicsSettings.hpp:142` | `tests/GraphicsSettingsTests.cpp:8`, `tests/GraphicsSettingsTests.cpp:376` |
 | REQ-266 | Implemented | The main menu's Graphics button opens the same window with no renderer: changes store only and take effect from the next game session, and quitting th… | `app/MainMenu.cpp:208`, `app/MainMenu.cpp:326` | — |
+| REQ-267 | Open | H1 - The settings screen with Save and Cancel | — | — |
+| REQ-268 | Open | H2 - The pause menu, live settings and exit to desktop | — | — |
+| REQ-269 | Open | H3 - Exit to the main menu | — | — |
 
 ### metro.md
 

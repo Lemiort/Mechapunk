@@ -35,3 +35,9 @@ Quick reference:
   OpenCode leaves the reasoning effort unset when none is given and the
   provider's default applies, so pin it explicitly there - the user's
   standing choice is medium unless they say otherwise.
+
+<!-- SPECKIT START -->
+For additional context about technologies to be used, project structure,
+shell commands, and other important information, read the current plan
+at specs/002-pause-settings-screens/plan.md
+<!-- SPECKIT END -->

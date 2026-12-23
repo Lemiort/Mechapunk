@@ -374,7 +374,8 @@ venue businesses are built, save 83; audited 2026-12-22 - REQ-243, 245, 246,
 248, 249 and 250 landed in adjusted form, what remains is REQ-244, 247, 251
 and 252), V (venues in construction, REQ-253..REQ-257; V3 has landed, the
 rest re-read against save v83), W (the asset viewer, REQ-258..REQ-261), Z's
-last step (Z7 = REQ-262). P (items) is paused (REQ-263). **Done since
+last step (Z7 = REQ-262), AK (the settings screen and the pause menu,
+REQ-267..REQ-269). P (items) is paused (REQ-263). **Done since
 2026-12-07:** S (the kit in the game, S0
 to S8), T, X, AA, AB and AC. E, F, G, H, J, M and Q were dropped as outdated
 (2026-12-07). Read a task's registry entry first: some were planned before
@@ -423,6 +424,7 @@ later tasks changed the code they name, and say so.
 | AH. The boot loads through NEE's AsyncAssetLoader: the textures decode and the models import on the loader's workers beside the world worker, the renderer and the city view consume what they prepared, and the renderer's GL steps run under the loading screen (done 2026-12-19; user to check the boot in the game) | git history: `docs/tasks/AH-async-loading.md` | boot-assets (new), rendering, startup, ui, view-massing, view-interiors, metro-infra, view-trains | no |
 | AI. Workplace redevelopment on the wage payback: while jobs are short, the oldest workplace whose owner sees a wage payback in rebuilding it goes down for a taller Work Yard; the demolition closes its workspaces and the staff are laid off (done 2026-12-19) | git history: `docs/tasks/AI-workplace-redevelopment.md` | construction, construction-demolition, construction-redevelopment, construction-sites (new), construction-workplace-redevelopment (new) | no |
 | AJ. Delivery: the save and the UI settings move to %LOCALAPPDATA% so an update never touches a city; a main menu (splash, Continue, New Game) comes first and asks GitHub Releases for a newer version from there - optional, staged, applied by a tiny updater exe the game spawns at clean exit (re-planned 2026-12-20: itch.io dropped over its AI-content rules, then the menu added; reworked 2026-12-20: decision 14 swaps the Windows built-ins for conan libraries and the updater exe; the download moves to libcurl with Schannel, decision 15) | git history: `docs/tasks/AJ-delivery-and-updates.md` | startup, ui, menu (new), updater (new) | no |
+| AK. The settings screen and the pause menu: settings with Save and Cancel, an Esc pause menu with a live preview, exits to the desktop and the main menu (planned 2026-12-23; follows the graphics settings menu, REQ-264..REQ-266) | `specs/002-pause-settings-screens/`; open steps H1-H3: REQ-267..REQ-269 | graphics-settings, menu, ui, pause-menu (new), updater | no |
 | P. Items (paused): P0-P2c done (items saved and stocked, nothing uses them); to be planned again later as items' production and distribution | git history: `docs/tasks/P-items.md`; paused: REQ-263 | items | - |
 
 ## 9. Detail pages (the pattern from task A)
@@ -462,7 +464,7 @@ step that does what task A did for organizations:
 Every rule carries a REQ number in the requirements registry - the index
 `docs/REQUIREMENTS.md` and the per-feature files under `docs/requirements/`
 - the sole source of requirements: REQ-001..REQ-241 are implemented rules,
-final - never renumber; open and paused steps carry REQ-242..REQ-263, one
+final - never renumber; open and paused steps carry REQ-242..REQ-269, one
 per step. A rule's site in the code carries a bare tag - `// REQ-XXX` in
 C++, `# REQ-XXX` in scripts; the chain runs both ways, requirement to code
 and code back to requirement (the constitution's Gate 3,
