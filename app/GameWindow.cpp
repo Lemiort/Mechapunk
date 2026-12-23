@@ -191,6 +191,9 @@ void Game::Key(int key, int action) {
         statistics_.open = !statistics_.open;
     } else if (key == GLFW_KEY_F12) {
         screenshotRequested_ = true;
+    } else if (key == GLFW_KEY_F2) {
+        // Toggles the graphics settings window; F2 is free (R10). REQ-265
+        graphicsSettingsOpen_ = !graphicsSettingsOpen_;
     } else if (key == GLFW_KEY_F5) {
         auto saved = host_.Save(savePath_);
         ShowMessage(saved ? std::format("Saved {}", savePath_.string())
