@@ -136,6 +136,12 @@ public:
     // The current collection, for a host to apply once at start.
     [[nodiscard]] const RenderSettings& Settings() const { return settings_; }
 
+    // Replaces the held collection with the shipped one; the window applies
+    // and stores it after the click (FR-010), and any test reads the
+    // semantics here, the button living in the window's translation unit.
+    // REQ-265
+    void Reset() { settings_ = GameDefaultRenderSettings(); }
+
     // Draws the window while `open` is true and clears it when the window
     // closes; `apply` (empty on the main menu) runs after every change
     // with the new collection. Every change stores on its own.

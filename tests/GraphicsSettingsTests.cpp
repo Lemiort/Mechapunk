@@ -1,10 +1,10 @@
-// The graphics settings' pure parts (tasks G1, G3): the shipped collection
-// and the clamps that bound every exposed control - the menu (REQ-265)
-// edits within them and a loaded file passes through them once - and the
-// file round-trip through the engine's glaze I/O, the user data directory's
-// base redirected to a temp path so no test touches the player's settings.
-// The window's ImGui body is verified by build plus the user in the game
-// (quickstart.md), not here.
+// The graphics settings' pure parts (tasks G1, G3): the shipped collection,
+// the clamps that bound every exposed control - the menu (REQ-265) edits
+// within them, a loaded file passes through them once and the reset returns
+// to them - and the file round-trip through the engine's glaze I/O, the
+// user data directory's base redirected to a temp path so no test touches
+// the player's settings. The window's ImGui body is verified by build plus
+// the user in the game (quickstart.md), not here.
 // REQ-264 REQ-265
 
 #include <gtest/gtest.h>
@@ -310,4 +310,94 @@ TEST(GraphicsSettingsFile, AMissingFileFallsBackToTheShippedDefaults) {
     const RenderSettings again = LoadGraphicsSettings();
     EXPECT_FLOAT_EQ(again.reflections.maxDistance, 500.0F);
     EXPECT_TRUE(again.toneMapping.op == ToneMapOperator::Reinhard);
+}
+
+// REQ-264
+TEST(GraphicsSettingsFile, AFileWithUnknownKeysLoadsTheKnownOnes) {
+    // The file is a cache of preferences, not a contract with other
+    // software: a newer version may add keys, an older game ignores them -
+    // the known keys load, the unknown ones pass through at every level.
+    const std::filesystem::path path =
+        std::filesystem::temp_directory_path() /
+        "mechapunk-graphics-settings-unknown.json";
+    std::filesystem::remove(path);
+    {
+        std::ofstream file(path);
+        file << R"JSON({
+  "shadows": { "resolution": 2048, "futureSetting": 7 },
+  "reflections": { "maxDistance": 800.0, "legacyName": true },
+  "futureSection": { "anything": 1 }
+}
+)JSON";
+    }
+    const std::optional<RenderSettings> loaded =
+        LoadRenderSettings(path, GameDefaultRenderSettings());
+    ASSERT_TRUE(loaded.has_value());
+    EXPECT_EQ(loaded->shadows.resolution, 2048);
+    EXPECT_FLOAT_EQ(loaded->reflections.maxDistance, 800.0F);
+    // Everything the file leaves out keeps the shipped default.
+    EXPECT_EQ(loaded->shadows.pointResolution, 1024);
+    EXPECT_TRUE(loaded->reflections.enabled);
+    EXPECT_FLOAT_EQ(loaded->bloom.strength, 0.4F);
+    std::filesystem::remove(path);
+}
+
+// REQ-264
+TEST(GraphicsSettingsFile, AHandEditedOutOfRangeFileIsClampedOnLoad) {
+    // The engine loads a hand-edited file as it stands; the game's clamp is
+    // what keeps an out-of-range value out of the renderer and the next
+    // store (contracts/render-settings-file.md, read rules' last row).
+    const ScopedUserDataBase redirected;
+    const std::filesystem::path path = DefaultRenderSettingsPath();
+    {
+        std::ofstream file(path);
+        file << R"JSON({
+  "shadows": { "resolution": 77777, "pointResolution": 3 },
+  "reflections": { "maxDistance": 99999.0, "stepScale": 0.0, "maxSteps": 1000 },
+  "bloom": { "strength": 2.0, "threshold": -1.0, "radius": 10.0 },
+  "toneMapping": { "op": "Aces", "exposure": 9.0 }
+}
+)JSON";
+    }
+    const RenderSettings loaded = LoadGraphicsSettings();
+    EXPECT_EQ(loaded.shadows.resolution, 4096);
+    EXPECT_EQ(loaded.shadows.pointResolution, 1024);
+    EXPECT_FLOAT_EQ(loaded.reflections.maxDistance, 5000.0F);
+    EXPECT_FLOAT_EQ(loaded.reflections.stepScale, 1.0F);
+    EXPECT_EQ(loaded.reflections.maxSteps, 128);
+    EXPECT_FLOAT_EQ(loaded.bloom.strength, 0.5F);
+    EXPECT_FLOAT_EQ(loaded.bloom.threshold, 0.0F);
+    EXPECT_FLOAT_EQ(loaded.bloom.radius, 3.0F);
+    EXPECT_FLOAT_EQ(loaded.toneMapping.exposure, 4.0F);
+}
+
+// REQ-265
+TEST(GraphicsSettingsReset, TheResetReturnsTheShippedCollection) {
+    // The footer button's semantics, pure: an instance edited off every
+    // group comes back as the shipped collection - which is what the button
+    // applies and stores (FR-010).
+    RenderSettings edited = GameDefaultRenderSettings();
+    edited.reflections.enabled = false;
+    edited.reflections.maxDistance = 123.0F;
+    edited.reflections.stepScale = 2.0F;
+    edited.reflections.maxSteps = 16;
+    edited.shadows.resolution = 512;
+    edited.bloom.strength = 0.05F;
+    edited.bloom.radius = 2.5F;
+    edited.toneMapping.op = ToneMapOperator::Reinhard;
+    edited.toneMapping.exposure = -3.0F;
+    GraphicsSettings settings(edited);
+    EXPECT_FLOAT_EQ(settings.Settings().reflections.maxDistance, 123.0F);
+    settings.Reset();
+    const RenderSettings reset = settings.Settings();
+    EXPECT_TRUE(reset.reflections.enabled);
+    EXPECT_FLOAT_EQ(reset.reflections.maxDistance, 1000.0F);
+    EXPECT_FLOAT_EQ(reset.reflections.stepScale, 12.0F);
+    EXPECT_EQ(reset.reflections.maxSteps, 128);
+    EXPECT_EQ(reset.shadows.resolution, 4096);
+    EXPECT_EQ(reset.shadows.pointResolution, 1024);
+    EXPECT_FLOAT_EQ(reset.bloom.strength, 0.4F);
+    EXPECT_FLOAT_EQ(reset.bloom.radius, 1.0F);
+    EXPECT_TRUE(reset.toneMapping.op == ToneMapOperator::Aces);
+    EXPECT_FLOAT_EQ(reset.toneMapping.exposure, 0.0F);
 }

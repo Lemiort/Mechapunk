@@ -8,8 +8,10 @@
 // callback, as it has no renderer - its changes store only. Thickness and
 // the roughness band stay hidden at their tuned defaults, and the point-
 // light resolution follows the combo as a quarter of it - one control, not
-// two. The labels are unique within the window, and ImGui scopes item ids
-// per window, so the guide's repeated-label ## suffixes do not apply here.
+// two. The footer's "Reset to defaults" restores the shipped collection and
+// applies and stores it like any other change. The labels are unique within
+// the window, and ImGui scopes item ids per window, so the guide's
+// repeated-label ## suffixes do not apply here.
 // REQ-264 REQ-265
 
 #include "GraphicsSettings.hpp"
@@ -82,6 +84,15 @@ void GraphicsSettings::Draw(
         changed |= ImGui::SliderFloat("Exposure (EV)",
                                       &settings_.toneMapping.exposure, -4.0F,
                                       4.0F, "%+.1f");
+        // The footer: reset restores the shipped collection and treats it
+        // like any other change - applied and stored (FR-010).
+        if (ImGui::Button("Reset to defaults")) {
+            Reset();
+            if (apply) {
+                apply(settings_);
+            }
+            (void)StoreGraphicsSettings(settings_);
+        }
         if (changed) {
             if (apply) {
                 apply(settings_);
