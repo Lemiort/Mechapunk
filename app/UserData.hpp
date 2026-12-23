@@ -37,6 +37,15 @@ namespace mechapunk {
     return UserDataDirectory() / "mechapunk-save.json";
 }
 
+// The player's graphics settings under it: what the Graphics Settings menu
+// stores and loads - reflections, shadows, bloom and tone mapping - kept
+// out of the install folder like the save and the log, so an update cannot
+// touch them.
+// REQ-264
+[[nodiscard]] inline std::filesystem::path DefaultRenderSettingsPath() {
+    return UserDataDirectory() / "render-settings.json";
+}
+
 // The game's log under it: main.cpp's rotating file sink writes here. The
 // console dies with the window and the updater exe is silent by design
 // (decision 14), so a file is the only trace an update's spawn or a failed

@@ -9,6 +9,7 @@
 
 #include "UserData.hpp"
 
+using mechapunk::DefaultRenderSettingsPath;
 using mechapunk::DefaultSavePath;
 using mechapunk::LogFilePath;
 using mechapunk::UserDataDirectory;
@@ -24,4 +25,10 @@ TEST(UserData, TheSaveAndTheLogLiveUnderIt) {
     const std::filesystem::path directory = UserDataDirectory();
     EXPECT_EQ(DefaultSavePath(), directory / "mechapunk-save.json");
     EXPECT_EQ(LogFilePath(), directory / "mechapunk.log");
+}
+
+TEST(UserData, TheRenderSettingsLiveUnderIt) {
+    // REQ-264
+    EXPECT_EQ(DefaultRenderSettingsPath(),
+              UserDataDirectory() / "render-settings.json");
 }
