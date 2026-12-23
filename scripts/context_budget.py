@@ -221,6 +221,7 @@ MODULES = {
                 "tests/UserDataTests.cpp"],
     "loading-screen": ["app/LoadingScreen.hpp", "app/LoadingScreen.cpp"],
     "menu": ["app/MainMenu.hpp", "app/MainMenu.cpp", "tests/MenuTests.cpp"],
+    "graphics-settings": ["app/GraphicsSettings.hpp"],
     "updater": ["app/Updater.hpp", "app/Updater.cpp", "app/UpdateFiles.hpp",
                 "tools/updater/UpdateApply.hpp", "tools/updater/Process.hpp",
                 "tools/updater/main.cpp", "tests/UpdateVersionTests.cpp",
