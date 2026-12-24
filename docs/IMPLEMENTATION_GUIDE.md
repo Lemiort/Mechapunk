@@ -85,13 +85,24 @@ python scripts/trace_report.py --check                                          
   | A simulation rule (`sim/`) | build, ctest, a test of the rule, and the quick run: `build/build/Release/mechapunk-sim.exe --seed 1 --robots 2000 --days 6 --quiet` (about 2 s). |
   | City generation or growth (what the generator lays out, the metro planner, construction) | the above, plus the functional claims: `ctest -L functional`. |
   | The long-run balance of the economy, crime or growth (prices, wages, rates, who gets built) | the above, plus the long run the step asks for: `--seed 1 --robots 10000 --days 40 --quiet` (4 to 7 minutes) or `--town --days N --quiet`. |
-  | Speed | the measurement the step names. |
+  | Speed | build, ctest, the same city byte for byte (`specs/003-simulation-speed/contracts/same-city.md`), and "Measuring speed" below. |
 
   The long run is not a stress test and not a routine check: it answers
   whether a balance holds after weeks (do wages drift, does crime settle). A
   step that needs it says so in its **Check** line, with the numbers to
   write down; do not add it to other steps. Run it in the background and
   read its output file.
+- **Measuring speed.** `mechapunk-sim ... --quiet --speed` reports on standard
+  error how long ordinary minutes, talks (every ten minutes), half hours (when
+  shifts end) and midnights took, and the peak memory
+  (`specs/003-simulation-speed/contracts/speed-report.md`). The four cases:
+  `--seed 1 --robots 10000 --days 3`; `--load` of that city's save at day 3 with
+  `--days 3` (by then lines have gained trains); `--seed 1 --robots 30000
+  --days 1`; and `--load` of a town grown with `--seed 1 --town --days 1000`
+  with `--days 7`. Run the build before and the build after in turn, three times
+  each, with nothing else running, and record the best of each in
+  `docs/requirements/simulation-speed.md`. ctest never checks a time: it checks
+  answers and the amount of work.
 - The headless runner prints, each day, walks, visits, careers, metro and
   weather, then `economy:`, `wealth:`, `city hall:`, `homes:` and `crime:`
   lines. **Money adds up** when every `economy:` line has `money` equal to
@@ -369,7 +380,7 @@ the index `docs/REQUIREMENTS.md` and the per-feature files under
 then read that entry in its feature file - never every file. The task files
 in `docs/tasks/` were retired to git history on
 2026-12-21; the Plan column keeps the git-history pointer. **Still open:**
-AL (simulation speed, REQ-270..REQ-276, first in the order),
+AL (simulation speed, REQ-271, REQ-272, REQ-273, REQ-274, REQ-275, REQ-276 left, first in the order),
 U (the sanitized test build, U1 = REQ-242; U2 is done), the rest of Y (the
 venue businesses are built, save 83; audited 2026-12-22 - REQ-243, 245, 246,
 248, 249 and 250 landed in adjusted form, what remains is REQ-244, 247, 251
@@ -425,7 +436,7 @@ later tasks changed the code they name, and say so.
 | AI. Workplace redevelopment on the wage payback: while jobs are short, the oldest workplace whose owner sees a wage payback in rebuilding it goes down for a taller Work Yard; the demolition closes its workspaces and the staff are laid off (done 2026-12-19) | git history: `docs/tasks/AI-workplace-redevelopment.md` | construction, construction-demolition, construction-redevelopment, construction-sites (new), construction-workplace-redevelopment (new) | no |
 | AJ. Delivery: the save and the UI settings move to %LOCALAPPDATA% so an update never touches a city; a main menu (splash, Continue, New Game) comes first and asks GitHub Releases for a newer version from there - optional, staged, applied by a tiny updater exe the game spawns at clean exit (re-planned 2026-12-20: itch.io dropped over its AI-content rules, then the menu added; reworked 2026-12-20: decision 14 swaps the Windows built-ins for conan libraries and the updater exe; the download moves to libcurl with Schannel, decision 15) | git history: `docs/tasks/AJ-delivery-and-updates.md` | startup, ui, menu (new), updater (new) | no |
 | AK. The settings screen and the pause menu: settings with Save and Cancel, an Esc pause menu with a live preview, exits to the desktop and the main menu (done 2026-12-23; follows the graphics settings menu, REQ-264..REQ-266) | `specs/002-pause-settings-screens/`; H1-H3: REQ-267..REQ-269 | graphics-settings, menu, ui, pause-menu, updater | no |
-| AL. Simulation speed: a speed report, faster ride lookups, nights without repeated work, frames on demand; every city's future unchanged (planned 2026-12-24) | `specs/003-simulation-speed/`; open steps SP1-SP7: REQ-270..REQ-276 | runner, timetable, metro, outings, walks, depot-track, careers-homes, careers, ui, speed-report (new), timetable-queries (new), ride-memory (new), free-homes (new), openings (new), simulation-host (new) | no |
+| AL. Simulation speed: a speed report, faster ride lookups, nights without repeated work, frames on demand; every city's future unchanged (planned 2026-12-24) | `specs/003-simulation-speed/`; open steps: REQ-271, REQ-272, REQ-273, REQ-274, REQ-275, REQ-276 | runner, timetable, metro, outings, walks, depot-track, careers-homes, careers, ui, speed-report (new), timetable-queries (new), ride-memory (new), free-homes (new), openings (new), simulation-host (new) | no |
 | P. Items (paused): P0-P2c done (items saved and stocked, nothing uses them); to be planned again later as items' production and distribution | git history: `docs/tasks/P-items.md`; paused: REQ-263 | items | - |
 
 ## 9. Detail pages (the pattern from task A)

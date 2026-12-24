@@ -67,7 +67,8 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | saves | 17k | `Save.hpp`, `Save.cpp`, `Migrations.hpp`, `Migrations.cpp`, `SaveTests.cpp`, `SaveFixtureTests.cpp` |
 | settings | 18k | `Settings.hpp`, `Settings.cpp`, `SettingsTests.cpp` |
 | basics | 4k | `GameTime.hpp`, `Ids.hpp`, `Random.hpp`, `Weather.hpp`, `GameTime.cpp`, `Random.cpp`, `Weather.cpp`, `RandomTests.cpp`, `WeatherTests.cpp` |
-| runner | 15k | `World.hpp`, `main.cpp` |
+| runner | 16k | `World.hpp`, `main.cpp`, `SpeedReport.hpp` |
+| speed-report | 1k | `SpeedReport.hpp`, `SpeedReport.cpp`, `SpeedReportTests.cpp` |
 | view-core | 24k | `CityView.hpp`, `CityViewInternal.hpp`, `CityView.cpp`, `CityStatic.cpp` |
 | view-picking | 12k | `CityView.hpp`, `CityViewInternal.hpp`, `CityPicking.cpp` |
 | view-lights | 18k | `CityView.hpp`, `CityViewInternal.hpp`, `CityLights.cpp`, `CitySky.cpp`, `CityInteriorsLights.cpp` |
@@ -335,6 +336,7 @@ anonymous namespace. `docs/MODULES.md` says which files to open for a task.
 | Places in a train's cars: points, doors, booked places | boarding | `Boarding.hpp`, `Boarding.cpp` |
 | Any change to saved state (new version, migration, fixture) | saves | `Save.cpp` (`kMigrations`, enum names) |
 | The headless runner's report | runner | `tools/sim_runner/main.cpp` |
+| How long each kind of minute takes (`--speed`) | speed-report | `tools/sim_runner/SpeedReport.cpp` |
 | What the city looks like from outside; lights | view-core | `CityStatic.cpp`, `CityLights.cpp` |
 | What the mouse picks in the city: a robot, a room, a building's lot | view-picking | `CityPicking.cpp` |
 | Where a robot is drawn | view-robots | `CityRobots.cpp` |

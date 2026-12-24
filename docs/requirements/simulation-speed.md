@@ -2,27 +2,28 @@
 
 How fast the city runs, how that is measured, and the data kept to make it fast. None of it may change a city's future: the same seed, settings and days give byte for byte the same log and save.
 
-REQ coverage: REQ-270..REQ-276 (open).
+REQ coverage: REQ-270..REQ-276 (open: REQ-271, REQ-272, REQ-273, REQ-274, REQ-275, REQ-276).
 
 What and why: `specs/003-simulation-speed/` holds the specification, the measurements, the design (`research.md`, `data-model.md`) and the task list. Its targets are for the development PC: days 4 to 6 of a 10000 robot city in 8 s (62.8 s before), a week of a town grown to day 1000 in 2 s (3.8 s before).
 
 ## Implemented rules
 
-None yet.
+- REQ-270 | `mechapunk-sim --speed` reports on standard error how long the simulated minutes took - ordinary ones, talks, half hours when shifts end, and midnights, each with its mean, worst and share - with the time to make or load the city and the peak memory; standard output stays the same but for the timing line. The guide, section 2 "Measuring speed", names the four cases, and every step of this file records its numbers in the table below. | tools/sim_runner/SpeedReport.hpp, tools/sim_runner/SpeedReport.cpp, tools/sim_runner/main.cpp, tests/SpeedReportTests.cpp
+
+## Speed measured
+
+Best of three runs on the development PC (Ryzen 5 7600), seed 1, by `mechapunk-sim --speed`; the guide, section 2 "Measuring speed", says how. Times are seconds; "midnight" is the mean, then the worst. The PC's own speed varies by up to a third between sessions, so a step is judged against the build before it, measured in the same session.
+
+| Build | Case | Time | Minutes/s | Worst minute | Midnight | Peak memory |
+| --- | --- | ---: | ---: | ---: | --- | ---: |
+| before (2026-12-24) | city of 10000, days 1 to 3 | 19.15 | 226 | 0.75 | 0.68 / 0.75 | 36 MB |
+| before (2026-12-24) | city of 10000, days 4 to 6 | 73.34 | 59 | 2.09 | 0.70 / 0.72 | 299 MB, from a save |
+| before (2026-12-24) | city of 30000, day 1 | 60.20 | 24 | 6.38 | 6.38 | 83 MB |
+| before (2026-12-24) | town, the week after day 1000 | 3.87 | 2608 | 1.42 | 0.36 / 1.42 | 171 MB, from a save |
+
+Reading a save takes several times the memory of the city it holds, so only the runs that start from a seed show what the city itself needs: 36 MB at 10000 robots, 83 MB at 30000. One game minute takes 4.4 ms at 10000 robots and 41.8 ms at 30000 on the first days: three times the robots, nine times the work.
 
 ## Open and paused steps
-
-#### REQ-270 (Open): SP1 - The speed report of the headless runner
-
-- Status: Open (planned, dispatchable)
-- Module(s): runner, speed-report (new)
-- Save change: no
-- Depends on: nothing
-- Context: the runner prints one time for the whole run, so a slow midnight or shift end does not show, and nothing noticed that grown cities had become slower.
-- Do: `--speed` times every `World::Step` and reports overall speed, ordinary minutes, talks, half hours, midnights, loading and peak memory on standard error (`specs/003-simulation-speed/contracts/speed-report.md`); the baselines of a created city and a grown town are recorded here; the guide documents the measurement.
-- Tests: `tests/SpeedReportTests.cpp` - which line a minute counts in, and lines without minutes left out.
-- Check: build, ctest; standard output is the same with and without `--speed` but for the timing line.
-- Open files: `tools/sim_runner/main.cpp`
 
 #### REQ-271 (Open): SP2 - The next train by binary search
 

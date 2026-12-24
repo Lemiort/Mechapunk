@@ -27,7 +27,7 @@ include(CTest)
 
 # Headless simulation library and its command-line runner.
 add_subdirectory(sim)
-add_executable(mechapunk-sim tools/sim_runner/main.cpp)
+add_executable(mechapunk-sim tools/sim_runner/main.cpp tools/sim_runner/SpeedReport.cpp)
 target_link_libraries(mechapunk-sim PRIVATE mechapunk::sim)
 
 # Floor plans and prop models: geometry only, shared by the game and tests.

@@ -2,6 +2,7 @@
 //
 //   mechapunk-sim --seed 42 --robots 200 --days 3 --save city.json
 //   mechapunk-sim --load city.json --days 1 --follow 5
+//   mechapunk-sim --seed 1 --robots 10000 --days 3 --quiet --speed
 #include <algorithm>
 #include <array>
 #include <chrono>
@@ -20,6 +21,7 @@
 #include <utility>
 #include <vector>
 
+#include "SpeedReport.hpp"
 #include "mechapunk/sim/GameTime.hpp"
 #include "mechapunk/sim/Save.hpp"
 #include "mechapunk/sim/Venues.hpp"
@@ -39,6 +41,7 @@ struct Options {
     std::uint32_t follow{3};
     bool all{false};
     bool quiet{false};
+    bool speed{false};
     bool help{false};
     // --town: a seed town that grows (sim::TownSettings), 30 robots unless --robots says.
     bool town{false};
@@ -65,6 +68,8 @@ void PrintUsage() {
         "  --follow N    print events of the first N robots (default 3)\n"
         "  --all         print events of every robot\n"
         "  --quiet       print only daily summaries\n"
+        "  --speed       report on standard error how long each kind of minute took\n"
+        "                (with --quiet: printing events counts as part of the minute)\n"
         "  --save FILE   save the world when done\n"
         "  --set NAME=N  change a simulation setting, e.g. crime.robberyPercent=100\n"
         "                (the settings are saved with the city; --load keeps them)\n"
@@ -122,6 +127,8 @@ std::optional<Options> ParseOptions(std::span<char*> arguments) {
             options.all = true;
         } else if (name == "--quiet") {
             options.quiet = true;
+        } else if (name == "--speed") {
+            options.speed = true;
         } else if (name == "--load" || name == "--save") {
             const auto path = next();
             ok = path.has_value();
@@ -413,6 +420,7 @@ int Run(std::span<char*> arguments) {
         return EXIT_SUCCESS;
     }
 
+    const auto making = std::chrono::steady_clock::now();
     std::optional<sim::World> world;
     if (options->load) {
         auto state = sim::LoadWorldFromFile(*options->load);
@@ -447,6 +455,8 @@ int Run(std::span<char*> arguments) {
                      world->State().city.buildings.size());
     }
 
+    const auto made = std::chrono::steady_clock::now() - making;
+
     // Robots are sorted by id; follow the first few.
     std::vector<sim::EntityId> followed;
     for (const sim::Robot& robot : world->State().robots) {
@@ -474,9 +484,16 @@ int Run(std::span<char*> arguments) {
     const sim::Tick minutes = (days * sim::kMinutesPerDay) +
                               (options->hours * sim::kMinutesPerHour) +
                               options->minutes;
+    mechapunk::SpeedReport speed;
     const auto started = std::chrono::steady_clock::now();
     for (sim::Tick minute = 0; minute < minutes; ++minute) {
-        world->Step();
+        if (options->speed) {  // REQ-270
+            const auto stepping = std::chrono::steady_clock::now();
+            world->Step();
+            speed.Add(world->CurrentTick(), std::chrono::steady_clock::now() - stepping);
+        } else {
+            world->Step();
+        }
         if (sim::MinuteOfDay(world->CurrentTick()) == 0) {
             PrintSummary(sim::DayNumber(world->CurrentTick()) - 1, *world,
                          stats);
@@ -488,6 +505,14 @@ int Run(std::span<char*> arguments) {
                              .count();
     std::println("Simulated {} minutes to {} in {:.3f} s", minutes,
                  sim::FormatTime(world->CurrentTick()), elapsed);
+    if (options->speed) {
+        const sim::WorldState& state = world->State();
+        std::print(stderr, "{}",
+                   speed.Text({.robots = state.robots.size(),
+                               .buildings = state.city.buildings.size(),
+                               .stations = state.city.stations.size(),
+                               .made = made}));
+    }
 
     if (options->save) {
         if (auto saved = sim::SaveWorldToFile(world->State(), *options->save);
