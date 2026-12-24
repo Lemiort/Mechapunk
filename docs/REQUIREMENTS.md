@@ -1,6 +1,6 @@
 # Mechapunk requirements
 
-The living index and the SOLE source of requirements (the constitution's Gate 3: End-to-End Traceability). The numbers are FINAL - never renumber, never reuse. REQ-001..REQ-241 are the implemented rules of finished work (done, tagged in the implementing code and tests); REQ-242..REQ-269 are the open or paused steps, one REQ per unfinished step, each carrying its work instructions. Of REQ-242..REQ-269, seven (243, 245, 246, 248, 249, 250, 255) were audited against the code on 2026-12-22 and six (264 to 269) were implemented and closed on 2026-12-23 - all marked Implemented in their feature files; the other fifteen are the open or paused steps below. The entries live in the per-feature files under `docs/requirements/`; the design decisions behind the systems live in `docs/DECISIONS.md`. Task provenance is retired to git history.
+The living index and the SOLE source of requirements (the constitution's Gate 3: End-to-End Traceability). The numbers are FINAL - never renumber, never reuse. REQ-001..REQ-241 are the implemented rules of finished work (done, tagged in the implementing code and tests); REQ-242..REQ-276 are the open or paused steps, one REQ per unfinished step, each carrying its work instructions. Of REQ-242..REQ-276, seven (243, 245, 246, 248, 249, 250, 255) were audited against the code on 2026-12-22 and six (264 to 269) were implemented and closed on 2026-12-23 - all marked Implemented in their feature files; the other twenty-two are the open or paused steps below. The entries live in the per-feature files under `docs/requirements/`; the design decisions behind the systems live in `docs/DECISIONS.md`. Task provenance is retired to git history.
 
 ## How to read
 
@@ -30,6 +30,7 @@ Code and tests carry bare tags (`// REQ-XXX` in C++, `# REQ-XXX` in scripts); `r
 | `requirements/building-lab.md` | The building lab grown into the game's asset viewer. | REQ-258..261 |
 | `requirements/shell-and-updater.md` | Startup, loading screen, main menu, async boot, the updater and releases, data paths. | REQ-196..201, 219..225, 232..241 |
 | `requirements/graphics-settings.md` | The Graphics Settings menu: stored player render settings, the settings screen and the pause menu. | REQ-264..269 |
+| `requirements/simulation-speed.md` | How fast the city runs, how it is measured, and the data kept to make it fast. | REQ-270..276 |
 | `requirements/testing-and-tooling.md` | Staged test worlds, population and functional methodology, the sanitized build. | REQ-173..182, 242 |
 
 ## Open and paused
@@ -50,4 +51,11 @@ Code and tests carry bare tags (`// REQ-XXX` in C++, `# REQ-XXX` in scripts); `r
 | REQ-260 | W3 - The asset panels | Open | building-lab.md |
 | REQ-261 | W4 - The lab shows every asset | Open | building-lab.md |
 | REQ-262 | Z7 - A robot rests its full six hours however long the way home was | Open | robots-and-bodies.md |
+| REQ-270 | SP1 - The speed report of the headless runner | Open | simulation-speed.md |
+| REQ-271 | SP2 - The next train by binary search | Open | simulation-speed.md |
+| REQ-272 | SP3 - Remembered rides and a cheaper outing | Open | simulation-speed.md |
+| REQ-273 | SP4 - The metro's night without timetables | Open | simulation-speed.md |
+| REQ-274 | SP5 - Homes and jobs at midnight | Open | simulation-speed.md |
+| REQ-275 | SP6 - Frames published on demand | Open | simulation-speed.md |
+| REQ-276 | SP7 - Weighing a venue costs less | Open | simulation-speed.md |
 | REQ-263 | P - items (the plan to make a plan) | Paused | robots-and-bodies.md |

@@ -5,7 +5,7 @@ The same tree gives the same report: no timestamps, every list sorted.
 
 ## 1. Project health
 
-- REQs in the registry: 269 (254 implemented rules, 14 open, 1 paused)
+- REQs in the registry: 276 (254 implemented rules, 21 open, 1 paused)
 - Code coverage: 240 of 254 implemented rules (94.5%) carry an implementation tag
 - Test coverage: 154 of 254 implemented rules (60.6%) carry a test tag
 
@@ -48,6 +48,13 @@ In the order ROADMAP.md recommends ("Recommended next"):
 
 | REQ | Feature file | Status | Step |
 | --- | --- | --- | --- |
+| REQ-270 | simulation-speed.md | Open | SP1 - The speed report of the headless runner |
+| REQ-271 | simulation-speed.md | Open | SP2 - The next train by binary search |
+| REQ-272 | simulation-speed.md | Open | SP3 - Remembered rides and a cheaper outing |
+| REQ-273 | simulation-speed.md | Open | SP4 - The metro's night without timetables |
+| REQ-274 | simulation-speed.md | Open | SP5 - Homes and jobs at midnight |
+| REQ-275 | simulation-speed.md | Open | SP6 - Frames published on demand |
+| REQ-276 | simulation-speed.md | Open | SP7 - Weighing a venue costs less |
 | REQ-242 | testing-and-tooling.md | Open | U1 - A sanitized test build (build, tests) |
 | REQ-253 | buildings-and-kit.md | Open | V1 - Halls of a venue building in one function |
 | REQ-254 | construction.md | Open | V2 - Hall kinds stay in their halls |
@@ -81,11 +88,12 @@ Covered counts a rule with both a code tag and a test tag, plus the test-side ru
 | rendering-and-weather.md | 21 | 0 | 21 | 5 | 5/21 (24%) |
 | robots-and-bodies.md | 22 | 2 | 22 | 16 | 16/22 (73%) |
 | shell-and-updater.md | 23 | 0 | 23 | 7 | 7/23 (30%) |
+| simulation-speed.md | 0 | 7 | 0 | 0 | 0/0 |
 | streets-and-lots.md | 14 | 0 | 13 | 6 | 6/14 (43%) |
 | testing-and-tooling.md | 10 | 1 | 6 | 6 | 6/10 (60%) |
 | ui-and-chronicle.md | 13 | 1 | 13 | 8 | 8/13 (62%) |
 | walks-and-routes.md | 13 | 0 | 13 | 10 | 10/13 (77%) |
-| **All files** | 254 | 15 | 240 | 148 | 148/254 (58%) |
+| **All files** | 254 | 22 | 240 | 148 | 148/254 (58%) |
 
 ## 4. Traceability matrix
 
@@ -362,6 +370,18 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ-239 | Implemented | Every install checks and stages by itself (update/<key> from the install path's SHA256); zips, staging and the shared layout's leftovers are cleaned u… | `app/UpdateFiles.hpp:172` | `tests/UpdateFilesTests.cpp:213` |
 | REQ-240 | Implemented | The menu warns before Continue on a save whose version stands outside the window (ReadSaveStanding + sim::ParseSaveVersion): start the new city or sta… | `app/MainMenu.cpp:252` | `tests/MenuTests.cpp:30`, `tests/SaveTests.cpp:229` |
 | REQ-241 | Implemented | The publish ritual: scripts/release.ps1 reconfigures with the version, builds the bundle, hashes the zip and gh release create's the tag (with -Confir… | `scripts/release.ps1:1` | — |
+
+### simulation-speed.md
+
+| REQ | Status | Rule | Code | Tests |
+| --- | --- | --- | --- | --- |
+| REQ-270 | Open | SP1 - The speed report of the headless runner | — | — |
+| REQ-271 | Open | SP2 - The next train by binary search | — | — |
+| REQ-272 | Open | SP3 - Remembered rides and a cheaper outing | — | — |
+| REQ-273 | Open | SP4 - The metro's night without timetables | — | — |
+| REQ-274 | Open | SP5 - Homes and jobs at midnight | — | — |
+| REQ-275 | Open | SP6 - Frames published on demand | — | — |
+| REQ-276 | Open | SP7 - Weighing a venue costs less | — | — |
 
 ### streets-and-lots.md
 
