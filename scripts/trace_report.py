@@ -91,7 +91,7 @@ def parse_registry(root: pathlib.Path):
     marks = {}  # REQ -> ({"retired-save", "historical-proof"}, [alias targets])
     steps = {}  # REQ -> (feature file, status, title)
     problems = []
-    for path in sorted((root / REGISTRY).glob("*.md")):
+    for path in sorted((root / REGISTRY).glob("*.md"), key=pathlib.Path.as_posix):
         for line in path.read_text(encoding="utf-8").splitlines():
             m = RULE_RE.match(line)
             if m:
@@ -126,7 +126,7 @@ def scan_tags(root: pathlib.Path):
     """Finds every bare REQ tag in the scanned directories."""
     tags = {}  # REQ -> {"impl": [file:line], "test": [file:line]}
     for directory in SCAN_DIRS:
-        for path in sorted((root / directory).rglob("*")):
+        for path in sorted((root / directory).rglob("*"), key=pathlib.Path.as_posix):
             if not path.is_file() or path.suffix not in SOURCE_EXTS:
                 continue
             rel = path.relative_to(root).as_posix()
