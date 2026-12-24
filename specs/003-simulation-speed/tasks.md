@@ -75,9 +75,9 @@
 
 ### REQ-274, first half: openings
 
-- [ ] T026 [P] [US2] Create `tests/OpeningsTests.cpp`: the shared list equals `OpeningsFor` for robots of every shift slot, before and after a job fills; the number of slots is a multiple of every venue kind's shifts, so a new kind cannot break it silently
-- [ ] T027 [US2] Create private `sim/src/Openings.hpp` and `sim/src/Openings.cpp` holding data-model.md `Openings`, and use them in `ReviewJobs` in `sim/src/Careers.cpp`; random draws stay in the same order, one per robot looking and one per robot with openings; add module `openings`; tag `// REQ-274` (research.md R6)
-- [ ] T028 [US2] Compare the town at day 1000; measure SC-008 and record it in the open REQ-274 entry of `docs/requirements/simulation-speed.md`. If the week is above 2 s, profile the rest (the staff count made for every newcomer in `sim/src/LifeCycle.cpp` and construction's floor plans come first), and bring the numbers to the user before changing the target. Commit and push
+- [X] T026 [P] [US2] Create `tests/OpeningsTests.cpp`: the shared list equals `OpeningsFor` for robots of every shift slot, before and after a job fills; the number of slots is a multiple of every venue kind's shifts, so a new kind cannot break it silently
+- [X] T027 [US2] Create private `sim/src/Openings.hpp` and `sim/src/Openings.cpp` holding data-model.md `Openings`, and use them in `ReviewJobs` in `sim/src/Careers.cpp`; random draws stay in the same order, one per robot looking and one per robot with openings; add module `openings`; tag `// REQ-274` (research.md R6)
+- [X] T028 [US2] Compare the town at day 1000; measure SC-008 and record it in the open REQ-274 entry of `docs/requirements/simulation-speed.md`. If the week is above 2 s, profile the rest (the staff count made for every newcomer in `sim/src/LifeCycle.cpp` and construction's floor plans come first), and bring the numbers to the user before changing the target. Commit and push
 
 **Checkpoint**: New Game towns keep their pace for years.
 
@@ -87,10 +87,10 @@
 
 **Independent test**: the midnight line of the speed report for both cities, and contracts/same-city.md.
 
-- [ ] T029 [US3] Create `tests/FreeHomesTests.cpp`: against a plain scan of all apartments in city order, over seeded random rents with many ties, the same answer for the dearest home a renter, an owner and a sharer can pay for and for the cheapest home; the same again after homes are taken and given back, and with a flatmate staying behind; homes in buildings going up never appear (FR-008)
-- [ ] T030 [US3] Create private `sim/src/FreeHomes.hpp` and `sim/src/FreeHomes.cpp`: data-model.md `Free homes.market`, data-model.md `Free homes.dorms` and data-model.md `Free homes.home: rent, order, room`, with the rules there; add module `free-homes`; tag `// REQ-274` (research.md R6)
-- [ ] T031 [US3] Use it in `ReviewHomes` in `sim/src/CareersHomes.cpp` for eviction, moving up and sharing; remove the scan it replaces
-- [ ] T032 [US3] Check SC-004 and SC-005; compare the town at day 1000; close REQ-274 in `docs/requirements/simulation-speed.md`
+- [X] T029 [US3] Create `tests/FreeHomesTests.cpp`: against a plain scan of all apartments in city order, over seeded random rents with many ties, the same answer for the dearest home a renter, an owner and a sharer can pay for and for the cheapest home; the same again after homes are taken and given back, and with a flatmate staying behind; homes in buildings going up never appear (FR-008)
+- [X] T030 [US3] Create private `sim/src/FreeHomes.hpp` and `sim/src/FreeHomes.cpp`: data-model.md `Free homes.market`, data-model.md `Free homes.dorms` and data-model.md `Free homes.home: rent, order, room`, with the rules there; add module `free-homes`; tag `// REQ-274` (research.md R6)
+- [X] T031 [US3] Use it in `ReviewHomes` in `sim/src/CareersHomes.cpp` for eviction, moving up and sharing; remove the scan it replaces
+- [X] T032 [US3] Check SC-004 and SC-005; compare the town at day 1000; close REQ-274 in `docs/requirements/simulation-speed.md`
 
 **Checkpoint**: no visible stop at midnight.
 

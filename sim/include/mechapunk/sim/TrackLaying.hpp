@@ -73,7 +73,8 @@ struct LaidNetwork {
 
 // The blocks each segment runs along, worked out once for asking the same with
 // many different `ignore`s. It holds while streets and track stay as they are,
-// so it is made where they do and never kept. REQ-273
+// so it is made where they do and never kept.
+// REQ-273
 class TrackMarks {
 public:
     explicit TrackMarks(const City& city);

@@ -456,7 +456,7 @@ bool PublicRoomsArePublic(const sim::World& world) {
     return true;
 }
 
-// Robots whose workspace is a police station or crew room. OpeningsFor now
+// Robots whose workspace is a police station or crew room. FindOpenJobs
 // offers these rooms through StaffPerShift, so staff are hired as expected.
 std::uint32_t PublicBuildingStaff(const sim::World& world) {
     std::uint32_t staff = 0;

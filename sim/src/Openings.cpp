@@ -1,0 +1,83 @@
+#include "Openings.hpp"
+
+#include <array>
+#include <cstdint>
+#include <vector>
+
+#include "mechapunk/sim/Construction.hpp"
+#include "mechapunk/sim/Venues.hpp"
+
+namespace mechapunk::sim {
+
+OpenJobs FindOpenJobs(const WorldState& state, const RoomIndex& rooms, EntityId robot,
+                      const StaffOfJobs& staff) {
+    OpenJobs open;
+    // A building a project is still raising takes no staff: none of its rooms
+    // is an opening until the project is done (task D, step D2c). Its site
+    // office is the one exception, and the last loop below asks no skip: that
+    // room exists only while the project is going up (step D3d turns it into
+    // a vacant unit when the project ends), so it is where the builders work.
+    const auto onSite = [&state](const RoomRef& place) {
+        return IsUnderConstruction(state.projects, place.building->id);
+    };
+    const auto taken = [&](const Room& room) {
+        const auto found = staff.find(JobKey(room, robot));
+        return found != staff.end() ? found->second : 0U;
+    };
+    for (const RoomRef& workspace : rooms.RoomsOfKind(RoomKind::Workspace)) {
+        if (!onSite(workspace) && taken(*workspace.room) < workspace.room->capacity) {
+            open.jobs.push_back(workspace.room->id);
+        }
+    }
+    for (const RoomKind kind : VenueKinds()) {
+        for (const RoomRef& venue : rooms.RoomsOfKind(kind)) {
+            if (!onSite(venue) && taken(*venue.room) < StaffPerShift(*venue.room)) {
+                open.jobs.push_back(venue.room->id);
+            }
+        }
+    }
+    // Police stations and crew rooms: one slot per capacity, checked via JobKey.
+    for (const RoomKind kind : std::array{RoomKind::PoliceStation, RoomKind::CrewRoom}) {
+        for (const RoomRef& room : rooms.RoomsOfKind(kind)) {
+            if (!onSite(room) && taken(*room.room) < StaffPerShift(*room.room)) {
+                open.jobs.push_back(room.room->id);
+                if (kind == RoomKind::CrewRoom && !open.crewRoom.IsValid()) {
+                    open.crewRoom = room.room->id;
+                }
+            }
+        }
+    }
+    // Site offices: the builders' jobs, asked for the same way but without the
+    // skip above, since the office is the site's own room and stands only while
+    // the project is up.
+    for (const RoomRef& office : rooms.RoomsOfKind(RoomKind::SiteOffice)) {
+        if (taken(*office.room) < StaffPerShift(*office.room)) {
+            open.jobs.push_back(office.room->id);
+        }
+    }
+    return open;
+}
+
+// REQ-274
+const OpenJobs& Openings::For(EntityId robot) {
+    List& list = lists_.at(ShiftSlot(robot, StaffRules{.shifts = kSlots}));
+    if (!list.known) {
+        list = {.known = true, .open = FindOpenJobs(*state_, *rooms_, robot, staff_)};
+        ++made_;
+    }
+    return list.open;
+}
+
+void Openings::Hire(EntityId robot, EntityId job) {
+    const Room& room = *rooms_->Find(job)->room;
+    const std::uint32_t holders = ++staff_[JobKey(room, robot)];
+    const std::uint32_t places =
+        room.kind == RoomKind::Workspace ? room.capacity : StaffPerShift(room);
+    if (holders >= places) {
+        for (List& list : lists_) {
+            list.known = false;
+        }
+    }
+}
+
+}  // namespace mechapunk::sim

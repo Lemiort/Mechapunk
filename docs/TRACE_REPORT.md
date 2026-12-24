@@ -5,9 +5,9 @@ The same tree gives the same report: no timestamps, every list sorted.
 
 ## 1. Project health
 
-- REQs in the registry: 276 (258 implemented rules, 17 open, 1 paused)
-- Code coverage: 244 of 258 implemented rules (94.6%) carry an implementation tag
-- Test coverage: 158 of 258 implemented rules (61.2%) carry a test tag
+- REQs in the registry: 276 (259 implemented rules, 16 open, 1 paused)
+- Code coverage: 245 of 259 implemented rules (94.6%) carry an implementation tag
+- Test coverage: 159 of 259 implemented rules (61.4%) carry a test tag
 
 ### Anomalies
 
@@ -48,7 +48,6 @@ In the order ROADMAP.md recommends ("Recommended next"):
 
 | REQ | Feature file | Status | Step |
 | --- | --- | --- | --- |
-| REQ-274 | simulation-speed.md | Open | SP5 - Homes and jobs at midnight |
 | REQ-275 | simulation-speed.md | Open | SP6 - Frames published on demand |
 | REQ-276 | simulation-speed.md | Open | SP7 - Weighing a venue costs less |
 | REQ-242 | testing-and-tooling.md | Open | U1 - A sanitized test build (build, tests) |
@@ -84,12 +83,12 @@ Covered counts a rule with both a code tag and a test tag, plus the test-side ru
 | rendering-and-weather.md | 21 | 0 | 21 | 5 | 5/21 (24%) |
 | robots-and-bodies.md | 22 | 2 | 22 | 16 | 16/22 (73%) |
 | shell-and-updater.md | 23 | 0 | 23 | 7 | 7/23 (30%) |
-| simulation-speed.md | 4 | 3 | 4 | 4 | 4/4 (100%) |
+| simulation-speed.md | 5 | 2 | 5 | 5 | 5/5 (100%) |
 | streets-and-lots.md | 14 | 0 | 13 | 6 | 6/14 (43%) |
 | testing-and-tooling.md | 10 | 1 | 6 | 6 | 6/10 (60%) |
 | ui-and-chronicle.md | 13 | 1 | 13 | 8 | 8/13 (62%) |
 | walks-and-routes.md | 13 | 0 | 13 | 10 | 10/13 (77%) |
-| **All files** | 258 | 18 | 244 | 152 | 152/258 (59%) |
+| **All files** | 259 | 17 | 245 | 153 | 153/259 (59%) |
 
 ## 4. Traceability matrix
 
@@ -125,7 +124,7 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ-098 | Implemented | Interiors come from plates: core at its place, corridors, windows per bay aligned to the facade, homes per side, penthouses, galleries, plant floors;… | `app/FloorRooms.hpp:58` | — |
 | REQ-099 | Implemented | The cutaway: opening a building draws the floors below as shells and the open floor's slab by its plate, nothing above; the city view draws no interio… | `app/BuildingLab.cpp:317`, `app/CityInteriors.cpp:108`, `app/CityInteriors.cpp:259` | `tests/InteriorCutTests.cpp:45` |
 | REQ-100 | Implemented | Save format v64: plates and styles saved, kOldestSupportedSaveVersion 64, fixture v64-city.json; ApartmentsPerFloor replaced by HomesOn(PlateOf(...)). | `sim/src/architect/PlanRooms.cpp:285` | — |
-| REQ-101 | Implemented | A newcomer with population.newcomerInterests above the number of interests no longer loops forever. | `sim/src/LifeCycle.cpp:253` | — |
+| REQ-101 | Implemented | A newcomer with population.newcomerInterests above the number of interests no longer loops forever. | `sim/src/LifeCycle.cpp:251` | — |
 | REQ-109 | Implemented | The Stacked and Staggered building styles are removed; old saves stop loading (no migration, rule 3). | `sim/include/mechapunk/sim/Save.hpp:26` | — |
 | REQ-110 | Implemented | Save format v68: save version 68, kOldestSupportedSaveVersion 68, game version 0.68.0; fixture replaced. | `sim/include/mechapunk/sim/Save.hpp:26` | — |
 | REQ-111 | Implemented | Every game building is described as kit params (KitOf): style mapped, 26 x 22 lot, seed id, 3.2 m floor height constant, interiors off. | `sim/src/architect/BuildingPlan.cpp:97` | `tests/BuildingPlanTests.cpp:55` |
@@ -171,7 +170,7 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ-245 | Implemented | Y3 a robot founds a business: landed on the venue side - Founding.cpp's capital and eligibility pass (REQ-185, REQ-187) and FoundVenueFirm (shares = c… | `sim/src/Founding.cpp:379`, `sim/src/VenueFirms.cpp:40`, `sim/src/Founding.cpp:273` | `tests/VenueFirmsTests.cpp:55`, `tests/VenueFirmsTests.cpp:399` |
 | REQ-246 | Implemented | Y4 who opens a venue: landed in adjusted form - OpenUnit's venue branch goes through ChooseVenueOwner (REQ-185), a founder owning an open venue firm e… | `sim/src/Founding.cpp:379`, `sim/src/VenueFirms.cpp:40`, `sim/src/VenueFirms.cpp:85`, `sim/include/mechapunk/sim/Economy.hpp:92`, `sim/include/mechapunk/sim/Economy.hpp:95` +3 more | `tests/VenueFirmsTests.cpp:55`, `tests/VenueFirmsTests.cpp:144`, `tests/VenueFirmsTests.cpp:351` |
 | REQ-248 | Implemented | Y6 wind-up: landed - WindUpVenueFirms (nightly, from the units review) pays or writes off the loan of a firm that runs no venue room, pays its credits… | `sim/src/VenueFirms.cpp:180` | `tests/VenueFirmsTests.cpp:351` |
-| REQ-249 | Implemented | Y7 owner-managers stay: the founder takes the room's job and runs the venue, and an owner can never be fired from it (both sites tagged // REQ-249; th… | `sim/src/Careers.cpp:178`, `sim/src/VenueFirms.cpp:117` | — |
+| REQ-249 | Implemented | Y7 owner-managers stay: the founder takes the room's job and runs the venue, and an owner can never be fired from it (both sites tagged // REQ-249; th… | `sim/src/Careers.cpp:132`, `sim/src/VenueFirms.cpp:117` | — |
 | REQ-250 | Implemented | Y8 independents at the start: landed per REQ-187 - one founder per venue room at the start, unaffordable rooms falling back per REQ-185; decision 9's… | `sim/src/Founding.cpp:273`, `sim/src/Founding.cpp:379`, `sim/src/VenueFirms.cpp:40` | `tests/VenueFirmsTests.cpp:399`, `tests/VenueFirmsTests.cpp:55` |
 | REQ-244 | Open | Y2 - Business names | — | — |
 | REQ-247 | Open | Y5 - Who builds a workplace | — | — |
@@ -195,7 +194,7 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ-044 | Implemented | Seed-town mode: city.seedTown/seedGridSize/seedDormFloors/seedWorkspaces lay out one dormitory with charging bay and diner, one workshop and free plot… | `sim/src/City.cpp:95` | `tests/SeedTownTests.cpp:39`, `tests/SeedTownTests.cpp:55`, `tests/SeedTownTests.cpp:111` |
 | REQ-045 | Implemented | Seed towns run valid: FoundGangs, IndexStations, metro drivers and officers, and FoundEconomy are fixed so towns without stations, police, crew room o… | `sim/src/Founding.cpp:61` | `tests/SeedTownTests.cpp:152` |
 | REQ-048 | Implemented | Beds rule: free dorm beds under construction.freeBedsPercent for streakNights nights raise a dormitory owned by the housing trust. | `sim/src/ConstructionRules.cpp:50` | `tests/SeedTownTests.cpp:327` |
-| REQ-049 | Implemented | Immigration: population.immigration/immigrantsPerNight brings newcomers each night while a free dorm bed and job exist. | `sim/src/LifeCycle.cpp:91` | `tests/SeedTownTests.cpp:372` |
+| REQ-049 | Implemented | Immigration: population.immigration/immigrantsPerNight brings newcomers each night while a free dorm bed and job exist. | `sim/src/LifeCycle.cpp:92` | `tests/SeedTownTests.cpp:372` |
 | REQ-050 | Implemented | Streets grow at the edge: ReviewStreets adds a ring of nodes, edges and lots when plots fall under city.freePlotsMin, up to city.maxGridSize; the view… | `sim/src/Streets.cpp:41` | `tests/StreetsTests.cpp:27`, `tests/StreetsTests.cpp:51`, `tests/StreetsTests.cpp:74`, `tests/StreetsTests.cpp:82`, `tests/StreetsTests.cpp:111` |
 | REQ-055 | Implemented | Save formats v30-v41: settings keys, DailyStats.priceIndex and the new EventKind names are saved state; defaults leave full cities and old tests uncha… | `sim/src/Settings.cpp:365` | `tests/SeedTownTests.cpp:140`, `tests/SettingsTests.cpp:175` |
 | REQ-140 | Implemented | Demolition is a project: nightly it pays a demolition cost and removes up to demolishFloorsPerNight floors; the last floor gone erases the building, r… | `sim/src/ConstructionDemolition.cpp:25` | `tests/ConstructionTests.cpp:291` |
@@ -316,11 +315,11 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | --- | --- | --- | --- | --- |
 | REQ-056 | Implemented | Every robot has five saved body parts - head, torso, left hand, right hand, legs - each with a condition 0-1000 plus a lost flag. | `sim/include/mechapunk/sim/Body.hpp:19` | `tests/BodyTests.cpp:113` |
 | REQ-057 | Implemented | Head and torso condition is capped by wear (max(0, kMaxWear - wear)) and mended back by clinics, wherever wear grows or is taken away. | `sim/src/Body.cpp:33` | `tests/BodyTests.cpp:34`, `tests/BodyTests.cpp:74` |
-| REQ-058 | Implemented | A robot is scrapped at midnight when its head or torso reaches 0; hands and legs never scrap. | `sim/src/LifeCycle.cpp:84` | `tests/LifeCycleTests.cpp:250`, `tests/LifeCycleTests.cpp:318` |
+| REQ-058 | Implemented | A robot is scrapped at midnight when its head or torso reaches 0; hands and legs never scrap. | `sim/src/LifeCycle.cpp:85` | `tests/LifeCycleTests.cpp:250`, `tests/LifeCycleTests.cpp:318` |
 | REQ-059 | Implemented | Walking wears the legs (body.legWearPerHundredMinutes); shifts wear the hands, the dominant hand more (body.handWearPerShift, dominantHandPercent). | `sim/src/Arrivals.cpp:87` | `tests/BodyTests.cpp:202`, `tests/BodyTests.cpp:243` |
 | REQ-060 | Implemented | Fights, black-market bad parts and robberies hurt one part chosen by (id + tick) % 5, so no random draw moves; an arrest hurts nobody. | `sim/src/Body.cpp:58` | `tests/BodyTests.cpp:269`, `tests/StagedCrimeTests.cpp:108` |
 | REQ-061 | Implemented | Leg condition sets speed: slow below slowLegsCondition, broken legs metro-only, lost legs crawl to clinics only. | `sim/src/Body.cpp:75` | `tests/BodyTests.cpp:302` |
-| REQ-062 | Implemented | Work needs hands: each workplace has handsNeeded; too few working hands costs body.missingHandPenalty performance points per shift. | `sim/src/Careers.cpp:139` | `tests/BodyTests.cpp:437` |
+| REQ-062 | Implemented | Work needs hands: each workplace has handsNeeded; too few working hands costs body.missingHandPenalty performance points per shift. | `sim/src/Careers.cpp:93` | `tests/BodyTests.cpp:437` |
 | REQ-063 | Implemented | A damaged head worsens talks (bond divisor) and punctuality (extra late minutes); a damaged torso raises the activity charge drain. | `sim/src/Social.cpp:375` | `tests/BodyTests.cpp:484`, `tests/BodyTests.cpp:502` |
 | REQ-064 | Implemented | Held items (Shopping, Parcel, Baton, Tool) are saved state; free hands limit picking up; robots drop items at home, and clock in and out at stations a… | `sim/src/Body.cpp:106` | `tests/BodyTests.cpp:416` |
 | REQ-065 | Implemented | Repairs: a clinic mends head and torso, the repair shop the worse of hands and legs; lost parts are replaced new at a clinic or dodgy second-hand at t… | `sim/src/BodyRepairs.cpp:12` | `tests/BodyTests.cpp:558`, `tests/BodyTests.cpp:613` |
@@ -334,7 +333,7 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ-104 | Implemented | Save format v65: the items settings group - nine stocking targets (cups, bottles, plates, meals per seat, shop goods, home plates and cups, drinks per… | `sim/include/mechapunk/sim/Settings.hpp:832` | — |
 | REQ-105 | Implemented | Save format v66: the city's items are saved (WorldState::items, sorted by id) with their enums named in the save. | `sim/include/mechapunk/sim/World.hpp:177` | `tests/SaveFixtureTests.cpp:362` |
 | REQ-106 | Implemented | StockCity stocks every home, venue, workspace, site office, clinic, police station and black market with stock and tools; qualities are drawn from a f… | `sim/src/CityStocking.cpp:45` | `tests/ItemTests.cpp:171` |
-| REQ-107 | Implemented | Every new city starts stocked (World::Generate calls StockCity); a newcomer's apartment gets its plain plates and cups without a draw. | `sim/src/Generation.cpp:257`, `sim/src/LifeCycle.cpp:277` | — |
+| REQ-107 | Implemented | Every new city starts stocked (World::Generate calls StockCity); a newcomer's apartment gets its plain plates and cups without a draw. | `sim/src/Generation.cpp:257`, `sim/src/LifeCycle.cpp:275` | — |
 | REQ-108 | Implemented | Save format v67: items draw ids from their own saved counter at 2^48, so stocking never shifts existing entity ids. | `sim/include/mechapunk/sim/World.hpp:151` | `tests/SaveFixtureTests.cpp:362` |
 | REQ-262 | Open | Z7 - A robot rests its full six hours however long the way home was | — | — |
 | REQ-263 | Paused | P - items (the plan to make a plan) | — | — |
@@ -372,10 +371,10 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ | Status | Rule | Code | Tests |
 | --- | --- | --- | --- | --- |
 | REQ-270 | Implemented | `mechapunk-sim --speed` reports on standard error how long the simulated minutes took - ordinary ones, talks, half hours when shifts end, and midnight… | `tools/sim_runner/main.cpp:490`, `tools/sim_runner/SpeedReport.cpp:28` | `tests/SpeedReportTests.cpp:16`, `tests/SpeedReportTests.cpp:28`, `tests/SpeedReportTests.cpp:46`, `tests/SpeedReportTests.cpp:57` |
-| REQ-271 | Implemented | `Timetable::Ride` finds the next train by binary search: each stop keeps, per run, the latest arrival of any run up to it, which never falls, so one v… | `sim/include/mechapunk/sim/Timetable.hpp:209`, `sim/src/Timetable.cpp:53` | `tests/TimetableRideTests.cpp:237`, `tests/TimetableRideTests.cpp:245`, `tests/TimetableRideTests.cpp:261`, `tests/TimetableRideTests.cpp:277`, `tests/TimetableRideTests.cpp:286` |
-| REQ-272 | Implemented | Robots that end a shift together ask the metro the same questions thousands of times a minute, so trip planning remembers its answers (`RideMemory`: 6… | `sim/include/mechapunk/sim/RideMemory.hpp:26`, `sim/src/Outings.cpp:134`, `sim/src/RideMemory.cpp:18`, `sim/src/Transit.cpp:63` | `tests/RideMemoryTests.cpp:65`, `tests/RideMemoryTests.cpp:80`, `tests/RideMemoryTests.cpp:97`, `tests/RideMemoryTests.cpp:112`, `tests/RideMemoryTests.cpp:129` +2 more |
-| REQ-273 | Implemented | Planning the metro's night asks for no timetable: how many trains a line has comes from that line's profile alone (`Timetable::TrainsFor`), where ever… | `sim/src/NetworkPlan.cpp:411`, `sim/src/Timetable.cpp:203`, `sim/src/TrackPaths.cpp:107` | `tests/DepotTrackTests.cpp:181`, `tests/MetroAuthorityTests.cpp:251`, `tests/TrackMarksTests.cpp:42`, `tests/TrackMarksTests.cpp:51`, `tests/TrackMarksTests.cpp:63` +1 more |
-| REQ-274 | Open | SP5 - Homes and jobs at midnight | — | — |
+| REQ-271 | Implemented | `Timetable::Ride` finds the next train by binary search: each stop keeps, per run, the latest arrival of any run up to it, which never falls, so one v… | `sim/include/mechapunk/sim/Timetable.hpp:210`, `sim/src/Timetable.cpp:53` | `tests/TimetableRideTests.cpp:237`, `tests/TimetableRideTests.cpp:245`, `tests/TimetableRideTests.cpp:261`, `tests/TimetableRideTests.cpp:277`, `tests/TimetableRideTests.cpp:286` |
+| REQ-272 | Implemented | Robots that end a shift together ask the metro the same questions thousands of times a minute, so trip planning remembers its answers (`RideMemory`: 6… | `sim/include/mechapunk/sim/RideMemory.hpp:26`, `sim/include/mechapunk/sim/Trip.hpp:30`, `sim/src/Outings.cpp:134`, `sim/src/RideMemory.cpp:18`, `sim/src/Transit.cpp:63` | `tests/RideMemoryTests.cpp:65`, `tests/RideMemoryTests.cpp:80`, `tests/RideMemoryTests.cpp:97`, `tests/RideMemoryTests.cpp:112`, `tests/RideMemoryTests.cpp:129` +2 more |
+| REQ-273 | Implemented | Planning the metro's night asks for no timetable: how many trains a line has comes from that line's profile alone (`Timetable::TrainsFor`), where ever… | `sim/include/mechapunk/sim/Timetable.hpp:50`, `sim/include/mechapunk/sim/TrackLaying.hpp:77`, `sim/src/DepotTrack.cpp:215`, `sim/src/NetworkPlan.cpp:411`, `sim/src/Timetable.cpp:203` +1 more | `tests/DepotTrackTests.cpp:181`, `tests/MetroAuthorityTests.cpp:251`, `tests/TrackMarksTests.cpp:42`, `tests/TrackMarksTests.cpp:51`, `tests/TrackMarksTests.cpp:63` +1 more |
+| REQ-274 | Implemented | The night's reviews share what every robot used to work out for itself. Homes: `FreeHomes` lists the free ones dearest first, with the city's order am… | `sim/src/Careers.cpp:144`, `sim/src/CareersHomes.cpp:27`, `sim/src/FreeHomes.cpp:28`, `sim/src/FreeHomes.hpp:28`, `sim/src/LifeCycle.cpp:206` +2 more | `tests/CareersHomesTests.cpp:75`, `tests/CareersHomesTests.cpp:123`, `tests/FreeHomesTests.cpp:91`, `tests/FreeHomesTests.cpp:100`, `tests/FreeHomesTests.cpp:120` +5 more |
 | REQ-275 | Open | SP6 - Frames published on demand | — | — |
 | REQ-276 | Open | SP7 - Weighing a venue costs less | — | — |
 
@@ -391,7 +390,7 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ-164 | Implemented | Blocks differ in size: every column and row gap is drawn independently from [blockMinMeters, blockMaxMeters]. | `sim/include/mechapunk/sim/City.hpp:294`, `sim/src/City.cpp:108`, `sim/src/Streets.cpp:109` | `tests/CityStreetTests.cpp:119` |
 | REQ-165 | Implemented | Land between streets is a 1 m grid; a building takes a whole-metre lot rectangle fronting a street; land is derived, never saved. | `sim/include/mechapunk/sim/Land.hpp:14` | — |
 | REQ-166 | Implemented | Save format v79: every building has a saved Frontage (edge from/to, side, offset); the entrance is the lot's nearer end node. | `sim/include/mechapunk/sim/City.hpp:219`, `sim/include/mechapunk/sim/Land.hpp:74`, `sim/src/CityBuildings.cpp:177`, `sim/src/Land.cpp:261` | `tests/CityTests.cpp:133` |
-| REQ-167 | Implemented | Construction, redevelopment and depots (generated and later built) stand on free frontage found by FindFrontage on a LandMap. | `sim/include/mechapunk/sim/Land.hpp:149`, `sim/include/mechapunk/sim/TrackLaying.hpp:165`, `sim/src/ConstructionSites.cpp:38`, `sim/src/MetroAuthority.cpp:117` | `tests/MetroAuthorityTests.cpp:131` |
+| REQ-167 | Implemented | Construction, redevelopment and depots (generated and later built) stand on free frontage found by FindFrontage on a LandMap. | `sim/include/mechapunk/sim/Land.hpp:149`, `sim/include/mechapunk/sim/TrackLaying.hpp:166`, `sim/src/ConstructionSites.cpp:38`, `sim/src/MetroAuthority.cpp:117` | `tests/MetroAuthorityTests.cpp:131` |
 | REQ-168 | Implemented | The view draws buildings on their frontage lot with four facings; parks on free street-front stretches; depots on their lot. | `app/CityDepots.cpp:81`, `app/CityInteriors.cpp:283`, `app/CityMassing.cpp:95`, `app/CityRobots.cpp:220`, `app/CityStatic.cpp:138` +5 more | — |
 | REQ-169 | Implemented | Save format v80 removes CityLot, City::lots and kCornersPerNode; corners are gone, and validation fails a building without a frontage. | `sim/src/Validation.cpp:148` | — |
 | REQ-170 | Implemented | CentralityOf measures centrality in metres over the city's bounding box (one centrality; GridSizeOf is gone). | `sim/include/mechapunk/sim/City.hpp:314`, `sim/src/CityPlacement.cpp:46` | `tests/CityTests.cpp:149` |

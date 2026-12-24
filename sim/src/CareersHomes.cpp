@@ -1,11 +1,10 @@
 // Where robots live: eviction of robots far behind on rent, moving up when
 // they have saved, and friends moving in together. Moved out of Careers.cpp
-// to make room (task L, step L5); the code is unchanged.
+// to make room (task L, step L5).
 #include <algorithm>
 #include <cstdint>
-#include <functional>
-#include <optional>
 #include <unordered_set>
+#include <utility>
 #include <vector>
 
 #include "mechapunk/sim/Careers.hpp"
@@ -13,6 +12,7 @@
 #include "mechapunk/sim/World.hpp"
 
 #include "ConstructionRules.hpp"
+#include "FreeHomes.hpp"
 
 namespace mechapunk::sim {
 
@@ -21,27 +21,22 @@ void World::ReviewHomes() {
     for (const Robot& robot : state_.robots) {
         taken.insert(robot.apartment.value);
     }
-    const std::vector<RoomRef>& apartments = rooms_.RoomsOfKind(RoomKind::Apartment);
-    // The free apartment that `better` prefers, if any. A home in a building a
-    // project is still raising is not free: its floors are going up, so no
-    // robot moves into it until the project is done (task D, step D2c).
-    const auto pick = [&](const std::function<bool(const Room&, const Room&)>& better,
-                          const std::function<bool(const RoomRef&)>& allowed)
-        -> std::optional<EntityId> {
-        const Room* best = nullptr;
-        for (const RoomRef& apartment : apartments) {
-            const Room& room = *apartment.room;
-            if (taken.contains(room.id.value) ||
-                IsUnderConstruction(state_.projects, apartment.building->id) ||
-                !allowed(apartment)) {
-                continue;
-            }
-            if (best == nullptr || better(room, *best)) {
-                best = &room;
-            }
+    // A home in a building a project is still raising is not free: its floors
+    // are going up, so no robot moves into it until the project is done (task D,
+    // step D2c).
+    // REQ-274
+    std::vector<HomeOffer> offers;
+    for (const RoomRef& apartment : rooms_.RoomsOfKind(RoomKind::Apartment)) {
+        const Room& room = *apartment.room;
+        if (!IsUnderConstruction(state_.projects, apartment.building->id)) {
+            offers.push_back({.room = room.id,
+                              .rent = RentFor(room),
+                              .sleeps = room.capacity,
+                              .dorm = construction::IsDorm(apartment),
+                              .free = !taken.contains(room.id.value)});
         }
-        return best != nullptr ? std::optional{best->id} : std::nullopt;
-    };
+    }
+    FreeHomes freeHomes(std::move(offers));
     const auto move = [&](Robot& robot, EntityId to) {
         // The old home is free only when no flatmate still lives in it: a
         // shared flat a flatmate leaves (an eviction, say) stays taken, or the
@@ -50,9 +45,9 @@ void World::ReviewHomes() {
             return other.id != robot.id && other.apartment == robot.apartment;
         });
         if (!flatmate) {
-            taken.erase(robot.apartment.value);
+            freeHomes.GiveBack(robot.apartment);
         }
-        taken.insert(to.value);
+        freeHomes.Take(to);
         robot.apartment = to;
         if (robot.activity == RobotActivity::Resting) {
             StartWalk(robot, to);  // Moving out tonight.
@@ -70,9 +65,7 @@ void World::ReviewHomes() {
         const bool owns = home && home->room->owner == robot.id;
         if (!owns && rent > 0 && robot.rentOwed >= static_cast<std::int64_t>(state_.settings.careers.evictionNights) * rent) {
             // Out to the cheapest place there is; the debt is written off.
-            const auto cheapest = pick(
-                [&](const Room& a, const Room& b) { return RentFor(a) < RentFor(b); },
-                [](const RoomRef&) { return true; });
+            const auto cheapest = freeHomes.Cheapest();
             if (cheapest) {
                 const EntityId old = robot.apartment;
                 state_.today.writtenOff += robot.rentOwed;
@@ -99,16 +92,12 @@ void World::ReviewHomes() {
         // owner sells its home to the trust and buys the new one.
         const std::int64_t homeRent = home ? RentFor(*home->room) : 0;
         const std::int64_t sale = owns ? PriceOf(*home->room) * static_cast<std::int64_t>(state_.settings.economy.sellPercent) / 100 : 0;
-        const auto nicer = pick(
-            [&](const Room& a, const Room& b) { return RentFor(a) > RentFor(b); },
-            [&](const RoomRef& apartment) {
-                const Room& room = *apartment.room;
-                if (RentFor(room) <= homeRent || construction::IsDorm(apartment)) {
-                    return false;
-                }
-                return owns ? PriceOf(room) + (static_cast<std::int64_t>(state_.settings.careers.affordNights) * RentFor(room)) <= means + sale
-                            : RentFor(room) * static_cast<std::int64_t>(state_.settings.careers.affordNights) <= means;
-            });
+        // A home to buy costs its price and must leave the upkeep affordable;
+        // both follow its rent.
+        const std::int64_t nights = state_.settings.careers.affordNights;
+        const auto nicer = freeHomes.Dearest(
+            homeRent, owns ? MostRent(means + sale, state_.settings.economy.priceNights + nights)
+                           : MostRent(means, nights));
         if (nicer) {
             if (owns) {
                 const EntityId old = robot.apartment;
@@ -160,16 +149,8 @@ void World::ReviewHomes() {
             continue;
         }
         const std::int64_t means = std::min(robot.credits + robot.savings, mate->credits + mate->savings);
-        const auto shared = pick(
-            [&](const Room& a, const Room& b) { return RentFor(a) > RentFor(b); },
-            [&](const RoomRef& apartment) {
-                const Room& room = *apartment.room;
-                if (room.capacity < 2 || construction::IsDorm(apartment)) {
-                    return false;
-                }
-                const std::int64_t share = (RentFor(room) + room.capacity - 1) / room.capacity;
-                return share * static_cast<std::int64_t>(state_.settings.careers.shareAffordNights) <= means;
-            });
+        const auto shared =
+            freeHomes.DearestToShare(MostRent(means, state_.settings.careers.shareAffordNights));
         if (!shared) {
             continue;
         }

@@ -442,12 +442,6 @@ private:
     [[nodiscard]] Shift ShiftOf(const Robot& robot) const;
     // Robots holding each job, by JobKey.
     [[nodiscard]] std::unordered_map<std::uint64_t, std::uint32_t> StaffCounts() const;
-    // Jobs a robot could take now: workspaces with room, venues short of staff
-    // on the shift it would work, and the site office of a building going up,
-    // whose other rooms open only when the project is done (task D, steps D2c
-    // and D3c).
-    [[nodiscard]] std::vector<EntityId> OpeningsFor(
-        EntityId robot, const std::unordered_map<std::uint64_t, std::uint32_t>& staff) const;
     // The event log and the saved story. Neither is const: the chronicle
     // lives in `state_`, so emitting an event can change saved state.
     void Emit(const SimEvent& event);

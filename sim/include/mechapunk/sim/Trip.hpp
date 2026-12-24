@@ -26,7 +26,8 @@ struct Trip {
 
 // The minutes it takes to change floors in a building of each height, by the
 // stairs or an elevator, worked out once for a world's settings. A cache: never
-// saved. REQ-272
+// saved.
+// REQ-272
 class FloorTimes {
 public:
     // The same table, for these settings: made afresh if it was for others.

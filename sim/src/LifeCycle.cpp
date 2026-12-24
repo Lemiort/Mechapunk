@@ -13,6 +13,7 @@
 #include <vector>
 
 #include "Names.hpp"
+#include "Openings.hpp"
 #include "mechapunk/sim/Body.hpp"
 #include "mechapunk/sim/Construction.hpp"
 #include "mechapunk/sim/World.hpp"
@@ -114,7 +115,7 @@ bool World::FreeDormBed() const {
 
 bool World::RoomForNewcomer() const {
     // A job as the next robot would be offered it: ids only grow.
-    return FreeDormBed() && !OpeningsFor(EntityId{state_.ids.next}, StaffCounts()).empty();
+    return FreeDormBed() && !FindOpenJobs(state_, rooms_, EntityId{state_.ids.next}, StaffCounts()).jobs.empty();
 }
 
 void World::Scrap(EntityId id) {
@@ -202,16 +203,13 @@ void World::AddNewcomer() {
     robot.id = state_.ids.Allocate();
     robot.name = RandomRobotName(random);
     robot.apartment = pick(freeHomes);
-    const std::vector<EntityId> openings = OpeningsFor(robot.id, StaffCounts());
-    robot.workspace = openings.empty() ? EntityId{} : pick(openings);
-    // The trains need drivers: a place in a crew room comes first. The draw
-    // above is made all the same, so the random stream does not move.
-    if (const auto driver = std::ranges::find_if(openings, [&](EntityId job) {
-            const auto found = rooms_.Find(job);
-            return found && found->room->kind == RoomKind::CrewRoom;
-        });
-        driver != openings.end()) {
-        robot.workspace = *driver;
+    // REQ-274
+    const OpenJobs open = FindOpenJobs(state_, rooms_, robot.id, StaffCounts());
+    robot.workspace = open.jobs.empty() ? EntityId{} : pick(open.jobs);
+    // The draw above is made even when a crew room comes first, so the random
+    // stream does not move.
+    if (open.crewRoom.IsValid()) {
+        robot.workspace = open.crewRoom;
     }
     robot.location = robot.apartment;
     robot.punctualityMinutes = random.UniformInt(static_cast<std::uint32_t>(state_.settings.population.minPunctuality), static_cast<std::uint32_t>(state_.settings.population.maxPunctuality));

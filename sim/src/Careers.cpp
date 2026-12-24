@@ -14,7 +14,7 @@
 #include <unordered_set>
 #include <vector>
 
-#include "mechapunk/sim/Construction.hpp"
+#include "Openings.hpp"
 #include "mechapunk/sim/World.hpp"
 
 namespace mechapunk::sim {
@@ -80,52 +80,6 @@ std::unordered_map<std::uint64_t, std::uint32_t> World::StaffCounts() const {
     return staff;
 }
 
-std::vector<EntityId> World::OpeningsFor(
-    EntityId robot, const std::unordered_map<std::uint64_t, std::uint32_t>& staff) const {
-    std::vector<EntityId> openings;
-    // A building a project is still raising takes no staff: none of its rooms
-    // is an opening until the project is done (task D, step D2c). Its site
-    // office is the one exception, and the last loop below asks no skip: that
-    // room exists only while the project is going up (step D3d turns it into
-    // a vacant unit when the project ends), so it is where the builders work.
-    const auto onSite = [this](const RoomRef& place) {
-        return IsUnderConstruction(state_.projects, place.building->id);
-    };
-    const auto taken = [&](const Room& room) {
-        const auto found = staff.find(JobKey(room, robot));
-        return found != staff.end() ? found->second : 0U;
-    };
-    for (const RoomRef& workspace : rooms_.RoomsOfKind(RoomKind::Workspace)) {
-        if (!onSite(workspace) && taken(*workspace.room) < workspace.room->capacity) {
-            openings.push_back(workspace.room->id);
-        }
-    }
-    for (const RoomKind kind : VenueKinds()) {
-        for (const RoomRef& venue : rooms_.RoomsOfKind(kind)) {
-            if (!onSite(venue) && taken(*venue.room) < StaffPerShift(*venue.room)) {
-                openings.push_back(venue.room->id);
-            }
-        }
-    }
-    // Police stations and crew rooms: one slot per capacity, checked via JobKey.
-    for (const RoomKind kind : std::array{RoomKind::PoliceStation, RoomKind::CrewRoom}) {
-        for (const RoomRef& room : rooms_.RoomsOfKind(kind)) {
-            if (!onSite(room) && taken(*room.room) < StaffPerShift(*room.room)) {
-                openings.push_back(room.room->id);
-            }
-        }
-    }
-    // Site offices: the builders' jobs, asked for the same way but without the
-    // skip above, since the office is the site's own room and stands only while
-    // the project is up.
-    for (const RoomRef& office : rooms_.RoomsOfKind(RoomKind::SiteOffice)) {
-        if (taken(*office.room) < StaffPerShift(*office.room)) {
-            openings.push_back(office.room->id);
-        }
-    }
-    return openings;
-}
-
 void World::ScoreArrivalAtWork(Robot& robot) {
     const Needs& needs = robot.needs;
     // An old robot cannot be in better condition than its wear allows; it
@@ -187,28 +141,23 @@ void World::EndShift(Robot& robot) {
 }
 
 void World::ReviewJobs() {
-    std::unordered_map<std::uint64_t, std::uint32_t> staff = StaffCounts();
+    // REQ-274
+    Openings openings(state_, rooms_, StaffCounts());
     for (Robot& robot : state_.robots) {
         if (robot.workspace.IsValid() ||
             state_.random.UniformInt(1, 100) > static_cast<std::uint32_t>(state_.settings.careers.hirePercent)) {
             continue;
         }
-        const std::vector<EntityId> openings = OpeningsFor(robot.id, staff);
-        if (openings.empty()) {
+        const OpenJobs& open = openings.For(robot.id);
+        if (open.jobs.empty()) {
             continue;  // Nothing on the shifts it could work.
         }
-        EntityId job = openings.at(state_.random.UniformInt(
-            0, static_cast<std::uint32_t>(openings.size() - 1)));
-        // The trains need drivers: a place in a crew room comes first. The
-        // draw above is made all the same, so the random stream does not move.
-        if (const auto driver = std::ranges::find_if(openings, [&](EntityId opening) {
-                const auto found = rooms_.Find(opening);
-                return found && found->room->kind == RoomKind::CrewRoom;
-            });
-            driver != openings.end()) {
-            job = *driver;
-        }
-        ++staff[JobKey(*rooms_.Find(job)->room, robot.id)];
+        // The draw is made even when a crew room comes first, so the random
+        // stream does not move.
+        const EntityId drawn = open.jobs.at(
+            state_.random.UniformInt(0, static_cast<std::uint32_t>(open.jobs.size() - 1)));
+        const EntityId job = open.crewRoom.IsValid() ? open.crewRoom : drawn;
+        openings.Hire(robot.id, job);
         robot.workspace = job;
         robot.jobLevel = 0;
         robot.performance = 0;

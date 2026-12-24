@@ -86,8 +86,8 @@ struct Redevelopment {
 // True when a project stands over this building, raising it or taking it
 // down. Its rooms cannot be rented or staffed while a project is up: the
 // floors above the ground one are still going up, or are coming down, so
-// hiring (`OpeningsFor`, Careers.cpp) and the homes a robot may move into
-// (`ReviewHomes`, Careers.cpp) skip them; a newcomer's choice of
+// hiring (`FindOpenJobs`, Openings.cpp) and the homes a robot may move into
+// (`ReviewHomes`, CareersHomes.cpp) skip them; a newcomer's choice of
 // apartment does the same in step D2c2 (LifeCycle.cpp). `WorldState` keeps the
 // projects sorted by building id, so the lookup is a binary search; callers ask
 // per room and never iterate the list.

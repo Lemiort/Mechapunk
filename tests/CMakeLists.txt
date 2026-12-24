@@ -13,6 +13,9 @@ add_executable(sim_tests
     TimetableRideTests.cpp
     RideMemoryTests.cpp
     TrackMarksTests.cpp
+    OpeningsTests.cpp
+    FreeHomesTests.cpp
+    CareersHomesTests.cpp
     RouteTests.cpp
     ElevatorTests.cpp
     BoardingTests.cpp
@@ -75,7 +78,8 @@ add_executable(sim_tests
 )
 target_link_libraries(sim_tests PRIVATE mechapunk::sim GTest::gtest_main)
 # The runner's speed report is tested without the runner.
-target_include_directories(sim_tests PRIVATE ${CMAKE_SOURCE_DIR}/tools/sim_runner)
+target_include_directories(sim_tests PRIVATE ${CMAKE_SOURCE_DIR}/tools/sim_runner
+    ${CMAKE_SOURCE_DIR}/sim/src)
 target_compile_definitions(sim_tests PRIVATE
     MECHAPUNK_FIXTURE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fixtures"
 )

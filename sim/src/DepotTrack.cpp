@@ -211,7 +211,8 @@ void Lay(const City& city, Guideway& guideway, std::vector<TransitLine>& lines, 
     const double half = depot.lotWidth * 500.0;
     const double lead = at + (alongSign * (half - kSidingInsetMm));
     // The one line's count, not everybody's timetable: this is asked for every
-    // corner a depot might stand at. REQ-273
+    // corner a depot might stand at.
+    // REQ-273
     const std::uint32_t trains = std::max<std::uint32_t>(1, Timetable::TrainsFor(guideway, lines.at(line)));
     // The junction on the up track, and the up track's straight pieces through it.
     const double junction = lead - (alongSign * kCurveRadiusDepotMm);

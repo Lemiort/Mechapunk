@@ -46,7 +46,8 @@ public:
     explicit Timetable(const Guideway& guideway, const std::vector<TransitLine>& lines);
 
     // How many trains a timetable gives a line, as its profile says, without
-    // placing anybody's day. REQ-273
+    // placing anybody's day.
+    // REQ-273
     [[nodiscard]] static std::uint32_t TrainsFor(const Guideway& guideway, const TransitLine& line);
 
     // A line's run profile: minutes from a run's start, one per stop of

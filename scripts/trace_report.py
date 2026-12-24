@@ -65,7 +65,7 @@ MARKER_RE = re.compile(r"\[(retired-save|historical-proof|alias:[^\]]*)\]")
 # then Z7, and finally the paused P. A step missing from this list sorts
 # last, by id, and is named as an anomaly.
 RECOMMENDED_ORDER = (
-    "REQ-274", "REQ-275", "REQ-276",
+    "REQ-275", "REQ-276",
     "REQ-242",
     "REQ-253", "REQ-254", "REQ-256", "REQ-257",
     "REQ-258", "REQ-259", "REQ-260", "REQ-261",

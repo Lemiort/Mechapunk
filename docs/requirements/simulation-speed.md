@@ -2,7 +2,7 @@
 
 How fast the city runs, how that is measured, and the data kept to make it fast. None of it may change a city's future: the same seed, settings and days give byte for byte the same log and save.
 
-REQ coverage: REQ-270..REQ-276 (open: REQ-274, REQ-275, REQ-276).
+REQ coverage: REQ-270..REQ-276 (open: REQ-275, REQ-276).
 
 What and why: `specs/003-simulation-speed/` holds the specification, the measurements, the design (`research.md`, `data-model.md`) and the task list. Its targets are for the development PC: days 4 to 6 of a 10000 robot city in 8 s (62.8 s before), a week of a town grown to day 1000 in 2 s (3.8 s before).
 
@@ -12,6 +12,7 @@ What and why: `specs/003-simulation-speed/` holds the specification, the measure
 - REQ-271 | `Timetable::Ride` finds the next train by binary search: each stop keeps, per run, the latest arrival of any run up to it, which never falls, so one very late run no longer makes every lookup go through hours of runs. The answers are those of a plain search over every run, to the last bit, on reversing lines and on loops. | sim/src/TimetableQueries.cpp, sim/src/Timetable.cpp, sim/include/mechapunk/sim/Timetable.hpp, tests/TimetableRideTests.cpp
 - REQ-272 | Robots that end a shift together ask the metro the same questions thousands of times a minute, so trip planning remembers its answers (`RideMemory`: 65536 places however large the city, emptied when the timetable is another; a booked route still asks the metro itself). `Decide` passes on the rooms it holds and tests whether a venue is open before it plans the way home, and the minutes between floors come from a table made for the world's own settings. Neither is saved, and a world plans as one freshly loaded does. | sim/src/RideMemory.cpp, sim/include/mechapunk/sim/RideMemory.hpp, sim/src/Transit.cpp, sim/src/Outings.cpp, tests/RideMemoryTests.cpp, tests/TransitTests.cpp
 - REQ-273 | Planning the metro's night asks for no timetable: how many trains a line has comes from that line's profile alone (`Timetable::TrainsFor`), where every corner a depot might stand at used to build everybody's whole day, and which street blocks each piece of track runs along is worked out once per planning call (`TrackMarks`), never kept. A night that changes no station, line or track leaves the metro its timetable. Answers cannot tell the old way from the new in the depot's case, so only the measurement below guards it. | sim/src/Timetable.cpp, sim/src/DepotTrack.cpp, sim/src/TrackPaths.cpp, sim/src/NetworkPlan.cpp, sim/include/mechapunk/sim/TrackLaying.hpp, tests/TrackMarksTests.cpp, tests/DepotTrackTests.cpp, tests/MetroAuthorityTests.cpp
+- REQ-274 | The night's reviews share what every robot used to work out for itself. Homes: `FreeHomes` lists the free ones dearest first, with the city's order among equals, so the dearest a robot can pay for is a binary search away and a move only takes one home off and puts one back; homes in buildings going up are never listed. Jobs: robots that would work the same shifts read one list of open jobs (`Openings`), made again when a job fills. Every random draw and every choice stays as it was. | sim/src/FreeHomes.cpp, sim/src/FreeHomes.hpp, sim/src/CareersHomes.cpp, sim/src/Openings.cpp, sim/src/Openings.hpp, sim/src/Careers.cpp, sim/src/LifeCycle.cpp, tests/FreeHomesTests.cpp, tests/OpeningsTests.cpp, tests/CareersHomesTests.cpp
 
 ## Speed measured
 
@@ -33,22 +34,14 @@ Best of three runs on the development PC (Ryzen 5 7600), seed 1, by `mechapunk-s
 | REQ-272 | town, the week after day 1000 | 3.03 (3.31 before) | 3328 | 1.31 | 0.31 / 1.31 | 171 MB, from a save |
 | REQ-273 | town, the week after day 1000 | 1.82 (2.96 before) | 5527 | 0.37 | 0.14 / 0.37 | 171 MB, from a save |
 | REQ-273 | city of 10000, days 1 to 3 | 6.12 (6.29 before) | 706 | 0.65 | 0.63 / 0.65 | 38 MB |
+| REQ-274 | city of 10000, days 1 to 3 | 4.29 (6.08 before) | 1006 | 0.09 | 0.04 / 0.04 | 39 MB |
+| REQ-274 | city of 10000, days 4 to 6 | 4.52 (6.03 before) | 955 | 0.09 | 0.04 / 0.04 | 299 MB, from a save |
+| REQ-274 | city of 30000, day 1 | 10.96 (16.38 before) | 131 | 0.74 | 0.22 | 85 MB |
+| REQ-274 | town, the week after day 1000 | 1.58 (1.82 before) | 6360 | 0.33 | 0.11 / 0.33 | 171 MB, from a save |
 
 Reading a save takes several times the memory of the city it holds, so only the runs that start from a seed show what the city itself needs: 36 MB at 10000 robots, 83 MB at 30000. One game minute takes 4.4 ms at 10000 robots and 41.8 ms at 30000 on the first days: three times the robots, nine times the work. With REQ-272 a save of 30000 robots still loads in 1.8 s with a peak of 740 MB, as before.
 
 ## Open and paused steps
-
-#### REQ-274 (Open): SP5 - Homes and jobs at midnight
-
-- Status: Open (planned, dispatchable)
-- Module(s): careers, careers-homes, free-homes (new), openings (new)
-- Save change: no
-- Depends on: REQ-270
-- Context: `ReviewHomes` goes through every apartment for each robot looking for one (96% of midnight at 30000 robots); `ReviewJobs` lists every opening for each robot out of work.
-- Do: a list of free homes, dearest first, equal rents in the city's order, searched by binary search and kept up as robots move; one list of openings for all robots of a shift slot, made again when a job fills.
-- Tests: `tests/FreeHomesTests.cpp`, `tests/OpeningsTests.cpp` - the same homes and openings as a plain scan.
-- Check: build, ctest, the quick run, `specs/003-simulation-speed/contracts/same-city.md` with the town at day 1000 too.
-- Open files: `sim/src/CareersHomes.cpp`, `sim/src/Careers.cpp`
 
 #### REQ-275 (Open): SP6 - Frames published on demand
 
