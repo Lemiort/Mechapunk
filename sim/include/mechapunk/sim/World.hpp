@@ -31,6 +31,7 @@
 #include "mechapunk/sim/Random.hpp"
 #include "mechapunk/sim/Route.hpp"
 #include "mechapunk/sim/Social.hpp"
+#include "mechapunk/sim/Trip.hpp"
 #include "mechapunk/sim/Venues.hpp"
 #include "mechapunk/sim/Weather.hpp"
 
@@ -120,25 +121,6 @@ struct Robot {
     // the one thing that says where a robot is on its way.
     std::vector<RouteStep> route;
 };
-
-// How to get from one room to another: on foot, or partly by metro.
-struct Trip {
-    std::uint32_t minutes{};  // Door to door.
-    bool metro{false};
-    std::uint32_t fromStation{};  // Indices into City::stations.
-    std::uint32_t viaStation{};   // Where it changes lines; toStation if not.
-    std::uint32_t toStation{};
-    std::uint32_t minutesToStation{};    // Walk and stairs to the station.
-    // From reaching the platform to getting off the last train: waiting,
-    // riding and changing.
-    std::uint32_t minutesUnderground{};
-};
-
-// The trip with its walking minutes scaled by `factorPercent`, rounded up.
-[[nodiscard]] Trip ScaledForLegs(Trip trip, std::uint32_t factorPercent) noexcept;
-
-// Fare of a metro ride; a robot that cannot pay it all pays what it has.
-inline constexpr std::uint32_t kMetroFare = 4;
 
 // A robot that was scrapped, kept while others still remember it.
 struct DepartedRobot {

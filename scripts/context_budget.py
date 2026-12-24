@@ -31,7 +31,7 @@ MODULES = {
                 "tests/WorldTests.cpp"],
     "officer-patrols": [I + "World.hpp", "sim/src/WorldInternal.hpp",
                         "sim/src/BehaviourPatrols.cpp", "tests/WorldTests.cpp"],
-    "walks": [I + "World.hpp", "sim/src/WorldInternal.hpp", "sim/src/Walks.cpp",
+    "walks": [I + "World.hpp", I + "Trip.hpp", "sim/src/WorldInternal.hpp", "sim/src/Walks.cpp",
               "sim/src/Transit.cpp", "tests/TransitTests.cpp"],
     "routes": [I + "Ids.hpp", I + "Route.hpp", "sim/src/Route.cpp",
                "tests/RouteTests.cpp"],
