@@ -61,7 +61,8 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | network-plan | 19k | `NetworkPlan.hpp`, `City.hpp`, `TrackLaying.hpp`, `NetworkPlan.cpp`, `TransitGrowthTests.cpp` |
 | depot-track | 18k | `Guideway.hpp`, `City.hpp`, `TrackLaying.hpp`, `DepotTrack.cpp`, `DepotTrackTests.cpp` |
 | track-paths | 14k | `Guideway.hpp`, `City.hpp`, `TrackLaying.hpp`, `TrackPaths.cpp`, `TrackPathsTests.cpp` |
-| timetable | 24k | `Guideway.hpp`, `Metro.hpp`, `Timetable.hpp`, `Timetable.cpp`, `TimetableTests.cpp` |
+| timetable | 21k | `Guideway.hpp`, `Metro.hpp`, `Timetable.hpp`, `Timetable.cpp`, `TimetableTests.cpp` |
+| timetable-queries | 15k | `Metro.hpp`, `Timetable.hpp`, `TimetableQueries.cpp`, `TimetableTests.cpp` |
 | items | 22k | `Items.hpp`, `Items.cpp`, `ItemTests.cpp`, `Ids.hpp`, `Random.hpp`, `City.hpp`, `World.hpp`, `Save.hpp`, `CityWorkplaceTypes.hpp` |
 | stocking | 23k | `CityStocking.cpp`, `ItemTests.cpp`, `Items.hpp`, `Ids.hpp`, `Random.hpp`, `City.hpp`, `World.hpp`, `Save.hpp`, `CityWorkplaceTypes.hpp` |
 | saves | 17k | `Save.hpp`, `Save.cpp`, `Migrations.hpp`, `Migrations.cpp`, `SaveTests.cpp`, `SaveFixtureTests.cpp` |
@@ -331,6 +332,7 @@ anonymous namespace. `docs/MODULES.md` says which files to open for a task.
 | The guideway's nodes, segments, sides and moves | guideway | `Guideway.cpp` (`NextMoves`, `FindPath`) |
 | An item's kind, material, quality, wear, price and name | items | `Items.cpp` (`RulesOf`, `WearOf`, `ItemName`) |
 | When every train runs, the guideway's blocks and where trains hold | timetable | `Timetable.hpp`, `Timetable.cpp` |
+| The next ride, where a train is, a driver's run | timetable-queries | `TimetableQueries.cpp` |
 | A robot's trip as steps: its car, place, doors and platform end | routes | `Route.hpp`, `Route.cpp` |
 | Elevator cars, their sweep and their booked places | elevators | `Elevators.hpp`, `Elevators.cpp` |
 | Places in a train's cars: points, doors, booked places | boarding | `Boarding.hpp`, `Boarding.cpp` |

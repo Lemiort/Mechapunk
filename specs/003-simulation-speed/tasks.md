@@ -31,7 +31,7 @@
 - [X] T007 Add `--speed` to `tools/sim_runner/main.cpp` (option, usage text, timing only `World::Step`, report on standard error); check that standard output is the same with and without it, apart from the timing line
 - [X] T008 Outside the repository, make the saves of quickstart.md "Speed" (city at day 3, town at day 1000) and keep a copy of this build's runner; record the baselines of all four cases in the REQ-270 entry of `docs/requirements/simulation-speed.md`, 10,000 and 30,000 robots side by side with memory (FR-018)
 - [X] T009 Document the measurement under "Speed" in section 2 of `docs/IMPLEMENTATION_GUIDE.md` (FR-015); close REQ-270
-- [ ] T010 Pure move, own commit: `Ride`, `TrainRunAt`, `NextStopAt` and `PlanDriverRun` from `sim/src/Timetable.cpp` to new `sim/src/TimetableQueries.cpp`; add module `timetable-queries` to `scripts/context_budget.py` and `docs/MODULES.md` (research.md R9)
+- [X] T010 Pure move, own commit: `Ride`, `TrainRunAt`, `NextStopAt` and `PlanDriverRun` from `sim/src/Timetable.cpp` to new `sim/src/TimetableQueries.cpp`; add module `timetable-queries` to `scripts/context_budget.py` and `docs/MODULES.md` (research.md R9)
 
 **Checkpoint**: the speed of any build can be measured and compared.
 
