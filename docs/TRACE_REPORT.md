@@ -5,9 +5,9 @@ The same tree gives the same report: no timestamps, every list sorted.
 
 ## 1. Project health
 
-- REQs in the registry: 276 (255 implemented rules, 20 open, 1 paused)
-- Code coverage: 241 of 255 implemented rules (94.5%) carry an implementation tag
-- Test coverage: 155 of 255 implemented rules (60.8%) carry a test tag
+- REQs in the registry: 276 (256 implemented rules, 19 open, 1 paused)
+- Code coverage: 242 of 256 implemented rules (94.5%) carry an implementation tag
+- Test coverage: 156 of 256 implemented rules (60.9%) carry a test tag
 
 ### Anomalies
 
@@ -48,7 +48,6 @@ In the order ROADMAP.md recommends ("Recommended next"):
 
 | REQ | Feature file | Status | Step |
 | --- | --- | --- | --- |
-| REQ-271 | simulation-speed.md | Open | SP2 - The next train by binary search |
 | REQ-272 | simulation-speed.md | Open | SP3 - Remembered rides and a cheaper outing |
 | REQ-273 | simulation-speed.md | Open | SP4 - The metro's night without timetables |
 | REQ-274 | simulation-speed.md | Open | SP5 - Homes and jobs at midnight |
@@ -87,12 +86,12 @@ Covered counts a rule with both a code tag and a test tag, plus the test-side ru
 | rendering-and-weather.md | 21 | 0 | 21 | 5 | 5/21 (24%) |
 | robots-and-bodies.md | 22 | 2 | 22 | 16 | 16/22 (73%) |
 | shell-and-updater.md | 23 | 0 | 23 | 7 | 7/23 (30%) |
-| simulation-speed.md | 1 | 6 | 1 | 1 | 1/1 (100%) |
+| simulation-speed.md | 2 | 5 | 2 | 2 | 2/2 (100%) |
 | streets-and-lots.md | 14 | 0 | 13 | 6 | 6/14 (43%) |
 | testing-and-tooling.md | 10 | 1 | 6 | 6 | 6/10 (60%) |
 | ui-and-chronicle.md | 13 | 1 | 13 | 8 | 8/13 (62%) |
 | walks-and-routes.md | 13 | 0 | 13 | 10 | 10/13 (77%) |
-| **All files** | 255 | 21 | 241 | 149 | 149/255 (58%) |
+| **All files** | 256 | 20 | 242 | 150 | 150/256 (59%) |
 
 ## 4. Traceability matrix
 
@@ -375,7 +374,7 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ | Status | Rule | Code | Tests |
 | --- | --- | --- | --- | --- |
 | REQ-270 | Implemented | `mechapunk-sim --speed` reports on standard error how long the simulated minutes took - ordinary ones, talks, half hours when shifts end, and midnight… | `tools/sim_runner/main.cpp:490`, `tools/sim_runner/SpeedReport.cpp:28` | `tests/SpeedReportTests.cpp:16`, `tests/SpeedReportTests.cpp:28`, `tests/SpeedReportTests.cpp:46`, `tests/SpeedReportTests.cpp:57` |
-| REQ-271 | Open | SP2 - The next train by binary search | — | — |
+| REQ-271 | Implemented | `Timetable::Ride` finds the next train by binary search: each stop keeps, per run, the latest arrival of any run up to it, which never falls, so one v… | `sim/include/mechapunk/sim/Timetable.hpp:205`, `sim/src/Timetable.cpp:53` | `tests/TimetableRideTests.cpp:237`, `tests/TimetableRideTests.cpp:245`, `tests/TimetableRideTests.cpp:261`, `tests/TimetableRideTests.cpp:277`, `tests/TimetableRideTests.cpp:286` |
 | REQ-272 | Open | SP3 - Remembered rides and a cheaper outing | — | — |
 | REQ-273 | Open | SP4 - The metro's night without timetables | — | — |
 | REQ-274 | Open | SP5 - Homes and jobs at midnight | — | — |

@@ -43,9 +43,9 @@
 
 ### REQ-271: the next train by binary search
 
-- [ ] T011 [US1] Create `tests/TimetableRideTests.cpp`: on a generated city whose lines get extra `TransitLine::trains` until a run is over 60 minutes late (assert that one is), `Ride` equals a plain search over all runs of the day before, the day and the day after, for every station pair at minutes across a day, including around midnight, 01:00 and 05:00; and the runs examined stay within a small fixed bound, the same as without the late runs (FR-004)
-- [ ] T012 [US1] In `sim/include/mechapunk/sim/Timetable.hpp` and `sim/src/Timetable.cpp` build data-model.md `Peak arrivals.peak[run]` when a line's day is placed; in `sim/src/TimetableQueries.cpp` start `Ride` at the first run found by binary search over it and report data-model.md `Peak arrivals.examined` in `Boarding`; remove `maxLateMinutes` if nothing else reads it; tag `// REQ-271` (research.md R2)
-- [ ] T013 [US1] Close REQ-271 in `docs/requirements/simulation-speed.md`
+- [X] T011 [US1] Create `tests/TimetableRideTests.cpp`: on a generated city whose lines get extra `TransitLine::trains` until a run is over 60 minutes late (assert that one is), `Ride` equals a plain search over all runs of the day before, the day and the day after, for every station pair at minutes across a day, including around midnight, 01:00 and 05:00; and the runs examined stay within a small fixed bound, the same as without the late runs (FR-004)
+- [X] T012 [US1] In `sim/include/mechapunk/sim/Timetable.hpp` and `sim/src/Timetable.cpp` build data-model.md `Peak arrivals.peak[run]` when a line's day is placed; in `sim/src/TimetableQueries.cpp` start `Ride` at the first run found by binary search over it and report data-model.md `Peak arrivals.examined` in `Boarding`; remove `maxLateMinutes` if nothing else reads it; tag `// REQ-271` (research.md R2)
+- [X] T013 [US1] Close REQ-271 in `docs/requirements/simulation-speed.md`
 
 ### REQ-272: remembered rides and a cheaper outing
 

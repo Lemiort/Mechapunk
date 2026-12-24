@@ -118,7 +118,7 @@ MODULES = {
     "timetable": [I + "Guideway.hpp", I + "Metro.hpp", I + "Timetable.hpp",
                   "sim/src/Timetable.cpp", "tests/TimetableTests.cpp"],
     "timetable-queries": [I + "Metro.hpp", I + "Timetable.hpp", "sim/src/TimetableQueries.cpp",
-                          "tests/TimetableTests.cpp"],
+                          "tests/TimetableRideTests.cpp"],
     "items": [I + "Items.hpp", "sim/src/Items.cpp", "tests/ItemTests.cpp",
               I + "Ids.hpp", I + "Random.hpp", I + "City.hpp", I + "World.hpp",
               I + "Save.hpp", "sim/src/CityWorkplaceTypes.hpp"],

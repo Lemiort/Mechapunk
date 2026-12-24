@@ -62,7 +62,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | depot-track | 18k | `Guideway.hpp`, `City.hpp`, `TrackLaying.hpp`, `DepotTrack.cpp`, `DepotTrackTests.cpp` |
 | track-paths | 14k | `Guideway.hpp`, `City.hpp`, `TrackLaying.hpp`, `TrackPaths.cpp`, `TrackPathsTests.cpp` |
 | timetable | 21k | `Guideway.hpp`, `Metro.hpp`, `Timetable.hpp`, `Timetable.cpp`, `TimetableTests.cpp` |
-| timetable-queries | 15k | `Metro.hpp`, `Timetable.hpp`, `TimetableQueries.cpp`, `TimetableTests.cpp` |
+| timetable-queries | 14k | `Metro.hpp`, `Timetable.hpp`, `TimetableQueries.cpp`, `TimetableRideTests.cpp` |
 | items | 22k | `Items.hpp`, `Items.cpp`, `ItemTests.cpp`, `Ids.hpp`, `Random.hpp`, `City.hpp`, `World.hpp`, `Save.hpp`, `CityWorkplaceTypes.hpp` |
 | stocking | 23k | `CityStocking.cpp`, `ItemTests.cpp`, `Items.hpp`, `Ids.hpp`, `Random.hpp`, `City.hpp`, `World.hpp`, `Save.hpp`, `CityWorkplaceTypes.hpp` |
 | saves | 17k | `Save.hpp`, `Save.cpp`, `Migrations.hpp`, `Migrations.cpp`, `SaveTests.cpp`, `SaveFixtureTests.cpp` |

@@ -74,6 +74,8 @@ public:
         std::int64_t dayStart{};
         std::uint32_t fromStop{}, toStop{};
         double fromDeparts{}, toArrives{};
+        // How many times of runs the search read; only the tests ask.
+        std::uint32_t examined{};
     };
 
     // Where a running train's middle is: the move of its line's cycle and how
@@ -196,13 +198,14 @@ private:
         std::vector<std::uint32_t> stationOfStop;
         std::vector<Run> runs;
         bool loop{};  // A cycle with no reversal stop: a ride may run on.
-        // The most any run of the day arrives at a stop later than its profile
-        // says, from waiting for shared blocks: how far back `Ride` looks.
-        double maxLateMinutes{};
-        // Per station index: the stops of the cycle at it, and the latest of
-        // their profile arrivals - where `Ride` may board.
+        // Per stop at a platform and run: the latest any run up to and including
+        // this one arrives there. It never falls, so `Ride` finds the first run
+        // still to come by binary search, however late some of them are. Nobody
+        // boards a run that starts after service ends, so it leaves it as it was.
+        // REQ-271
+        std::vector<std::vector<double>> peakArrivals;
+        // Per station index: the stops of the cycle at it, where `Ride` may board.
         std::vector<std::vector<std::uint32_t>> stopsAtStation;
-        std::vector<double> latestOffsetAt;
     };
     // A leg's piece, measured along its segment rather than along the move, so
     // the blocks of that segment can be found: `from` and `to` are the segment's
@@ -237,6 +240,18 @@ private:
     [[nodiscard]] double FirstRunMinute(std::uint32_t line, std::uint32_t train) const;
     // A leg's piece along its segment, entered at minute `enter`.
     [[nodiscard]] Measured MeasuredFor(const Piece& piece, double enter) const;
+    // Where a rider who boards at stop `from` of the cycle gets off for a station:
+    // at a later stop of the run, else on a loop line at a stop of the same
+    // train's next run. In either run it looks no further than where the train is
+    // back at the station boarded at: that is a wait, not a ride. It is the same
+    // stop for every run.
+    struct WayOff {
+        std::size_t stop{};
+        bool inNextRun{false};
+    };
+    [[nodiscard]] static std::optional<WayOff> WayOffFrom(const LineData& data, std::size_t from,
+                                                          std::uint32_t toStation);
+    [[nodiscard]] static std::size_t NextRunOf(const LineData& data, std::size_t run);
     // The interval a train measured along a segment spends on one of that
     // segment's blocks, when the two overlap at all.
     [[nodiscard]] std::optional<std::pair<double, double>> OverBlock(const Measured& track,

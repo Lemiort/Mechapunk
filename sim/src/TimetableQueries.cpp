@@ -19,6 +19,29 @@ constexpr double kSlack = 1e-9;
 
 }  // namespace
 
+std::optional<Timetable::WayOff> Timetable::WayOffFrom(const LineData& data, std::size_t from,
+                                                       std::uint32_t toStation) {
+    const std::uint32_t fromStation = data.stationOfStop[from];
+    const auto next = [&](std::size_t stop) -> std::optional<std::size_t> {
+        for (; stop != data.stops.size(); ++stop) {
+            if (data.stationOfStop[stop] == fromStation) {
+                return std::nullopt;  // Back where it boarded.
+            }
+            if (data.stationOfStop[stop] == toStation) {
+                return stop;
+            }
+        }
+        return std::nullopt;
+    };
+    if (const auto stop = next(from + 1)) {
+        return WayOff{.stop = *stop};
+    }
+    if (const auto stop = data.loop ? next(0) : std::nullopt) {
+        return WayOff{.stop = *stop, .inNextRun = true};
+    }
+    return std::nullopt;
+}
+
 std::optional<Timetable::Boarding> Timetable::Ride(std::uint32_t line, std::uint32_t fromStation,
                                                    std::uint32_t toStation,
                                                    double readyAt) const {
@@ -26,83 +49,73 @@ std::optional<Timetable::Boarding> Timetable::Ride(std::uint32_t line, std::uint
         return std::nullopt;
     }
     const auto& data = lines_[line];
+    // The stops of the cycle at the boarding station, the only ones a ride can
+    // start from.
+    if (fromStation >= data.stopsAtStation.size() || data.runs.empty()) {
+        return std::nullopt;
+    }
+    std::uint32_t examined = 0;
     const auto today = std::floor(readyAt / kDay) * kDay;
     // The service day that began yesterday may still run after midnight;
     // tomorrow's trains come if none of today's will take the rider.
-    // The stops of the cycle at the boarding station, the only ones a ride can
-    // start from.
-    if (fromStation >= data.stopsAtStation.size() || data.stopsAtStation[fromStation].empty()) {
-        return std::nullopt;
-    }
-    const auto& boardingStops = data.stopsAtStation[fromStation];
-    const double latestOffset = data.latestOffsetAt[fromStation];
     for (const double dayStart : {today - kDay, today, today + kDay}) {
-        // Runs are sorted by start, and none reaches a stop later than its
-        // profile plus the most any run waits: skip the ones that are long gone.
-        const double earliestStart =
-            readyAt - dayStart - latestOffset - data.maxLateMinutes - (2.0 * kSlack);
-        auto index = static_cast<std::size_t>(std::ranges::lower_bound(
-            data.runs, earliestStart, {}, [](const Run& run) { return run.arrives.front(); }) - data.runs.begin());
-        for (; index != data.runs.size(); ++index) {
-            const auto& run = data.runs[index];
-            if (run.arrives.front() >= kServiceEndMinute) {
-                continue;  // As today, no run of the day starts after service ends.
+        const auto gone = [&](double arrives) {
+            ++examined;
+            return arrives + dayStart + kSlack < readyAt;
+        };
+        // The day's first run, in the order they start, whose doors open at a
+        // stop here at or after `readyAt` and that goes on to `toStation`; of two
+        // stops of one run, the earlier one in the cycle. REQ-271
+        std::optional<Boarding> best;
+        for (const std::uint32_t from : data.stopsAtStation[fromStation]) {
+            const auto& peaks = data.peakArrivals[from];
+            if (gone(peaks.back())) {
+                continue;  // Nothing comes here any more on this day.
             }
-            // Where a rider boarding stop `from` of this run leaves at
-            // `toStation`: at a later stop of the run, and on a loop line at a
-            // stop of the same train's next run - but not past the place where
-            // the cycle comes back to the platform boarded at, since a train
-            // that returns to that station is a wait, not a ride.
-            const auto alight = [&](std::size_t from)
-                -> std::optional<std::pair<std::size_t, std::size_t>> {
-                const auto inRun = [&](std::size_t first) -> std::optional<std::size_t> {
-                    for (std::size_t to = first; to != data.stops.size(); ++to) {
-                        if (data.stationOfStop[to] == fromStation) {
-                            return std::nullopt;  // Back where it boarded.
-                        }
-                        if (data.stationOfStop[to] == toStation) {
-                            return to;
-                        }
+            const auto off = WayOffFrom(data, from, toStation);
+            if (!off) {
+                continue;
+            }
+            auto run = static_cast<std::size_t>(std::ranges::partition_point(peaks, gone) -
+                                                peaks.begin());
+            std::size_t offRun = run;
+            if (off->inNextRun) {
+                // Not every run has a next one, so look on from there.
+                for (offRun = NextRunOf(data, run); offRun == data.runs.size() && ++run != offRun;) {
+                    if (data.runs[run].arrives.front() < kServiceEndMinute &&
+                        !gone(data.runs[run].arrives[from])) {
+                        offRun = NextRunOf(data, run);
                     }
-                    return std::nullopt;
-                };
-                if (const auto to = inRun(from + 1)) {
-                    return std::make_pair(index, *to);
                 }
-                if (!data.loop) {
-                    return std::nullopt;
-                }
-                for (std::size_t next = index + 1; next != data.runs.size(); ++next) {
-                    if (data.runs[next].train != run.train) {
-                        continue;
-                    }
-                    if (const auto to = inRun(0)) {
-                        return std::make_pair(next, *to);
-                    }
-                    return std::nullopt;  // That train runs no more this service day.
-                }
-                return std::nullopt;
-            };
-            for (const std::size_t from : boardingStops) {
-                if (run.arrives[from] + dayStart + kSlack < readyAt) {
-                    continue;  // The doors are not open at or after `readyAt`.
-                }
-                const auto where = alight(from);
-                if (!where) {
+                if (offRun == data.runs.size()) {
                     continue;
                 }
-                const auto& carried = data.runs[where->first];
-                return Boarding{.run = static_cast<std::uint32_t>(index),
-                                .train = run.train,
-                                .dayStart = static_cast<std::int64_t>(dayStart),
-                                .fromStop = static_cast<std::uint32_t>(from),
-                                .toStop = static_cast<std::uint32_t>(where->second),
-                                .fromDeparts = dayStart + run.departs[from],
-                                .toArrives = dayStart + carried.arrives[where->second]};
             }
+            if (!best || run < best->run) {
+                best = Boarding{.run = static_cast<std::uint32_t>(run),
+                                .train = data.runs[run].train,
+                                .dayStart = static_cast<std::int64_t>(dayStart),
+                                .fromStop = from,
+                                .toStop = static_cast<std::uint32_t>(off->stop),
+                                .fromDeparts = dayStart + data.runs[run].departs[from],
+                                .toArrives = dayStart + data.runs[offRun].arrives[off->stop]};
+            }
+        }
+        if (best) {
+            best->examined = examined;
+            return best;
         }
     }
     return std::nullopt;
+}
+
+// The same train's next run of the day, or the number of runs if it has none.
+std::size_t Timetable::NextRunOf(const LineData& data, std::size_t run) {
+    std::size_t next = run + 1;
+    while (next < data.runs.size() && data.runs[next].train != data.runs[run].train) {
+        ++next;
+    }
+    return std::min(next, data.runs.size());
 }
 
 // Where a line's train is at `time`: today's service day's run of it, or

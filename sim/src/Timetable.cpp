@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
+#include <limits>
 #include <map>
 #include <optional>
 #include <utility>
@@ -39,6 +40,7 @@ Timetable::Timetable(const Guideway& guideway, const std::vector<TransitLine>& l
     for (std::uint32_t line = 0; line != lines_.size(); ++line) {
         PlaceLine(line);
         auto& data = lines_[line];
+        data.peakArrivals.resize(data.stops.size());
         for (std::uint32_t stop = 0; stop != data.stops.size(); ++stop) {
             const std::uint32_t station = data.stationOfStop[stop];
             if (station == kNoPlatform) {
@@ -46,17 +48,17 @@ Timetable::Timetable(const Guideway& guideway, const std::vector<TransitLine>& l
             }
             if (station >= data.stopsAtStation.size()) {
                 data.stopsAtStation.resize(station + 1);
-                data.latestOffsetAt.resize(station + 1, 0.0);
             }
             data.stopsAtStation[station].push_back(stop);
-            data.latestOffsetAt[station] =
-                std::max(data.latestOffsetAt[station], data.profile.stops[stop].arrives);
-        }
-        for (const auto& run : data.runs) {
-            for (std::size_t stop = 0; stop != run.arrives.size(); ++stop) {
-                data.maxLateMinutes = std::max(
-                    data.maxLateMinutes,
-                    run.arrives[stop] - run.arrives.front() - data.profile.stops[stop].arrives);
+            // REQ-271
+            auto& peaks = data.peakArrivals[stop];
+            peaks.reserve(data.runs.size());
+            double peak = std::numeric_limits<double>::lowest();
+            for (const auto& run : data.runs) {
+                if (run.arrives.front() < kServiceEndMinute) {
+                    peak = std::max(peak, run.arrives[stop]);
+                }
+                peaks.push_back(peak);
             }
         }
     }

@@ -10,6 +10,7 @@ add_executable(sim_tests
     DepotTrackTests.cpp
     TrackExtensionTests.cpp
     TimetableTests.cpp
+    TimetableRideTests.cpp
     RouteTests.cpp
     ElevatorTests.cpp
     BoardingTests.cpp

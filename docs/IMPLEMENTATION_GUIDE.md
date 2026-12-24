@@ -380,7 +380,7 @@ the index `docs/REQUIREMENTS.md` and the per-feature files under
 then read that entry in its feature file - never every file. The task files
 in `docs/tasks/` were retired to git history on
 2026-12-21; the Plan column keeps the git-history pointer. **Still open:**
-AL (simulation speed, REQ-271, REQ-272, REQ-273, REQ-274, REQ-275, REQ-276 left, first in the order),
+AL (simulation speed, REQ-272, REQ-273, REQ-274, REQ-275, REQ-276 left, first in the order),
 U (the sanitized test build, U1 = REQ-242; U2 is done), the rest of Y (the
 venue businesses are built, save 83; audited 2026-12-22 - REQ-243, 245, 246,
 248, 249 and 250 landed in adjusted form, what remains is REQ-244, 247, 251
