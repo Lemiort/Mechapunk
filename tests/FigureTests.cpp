@@ -14,11 +14,12 @@
 
 namespace {
 using mechapunk::FigureBody;
-using mechapunk::Pose;
+// Not `Pose`: the engine has a global type of that name (Animation.hpp).
+using FigurePose = mechapunk::Pose;
 
 constexpr glm::vec3 kAccent{0.5F, 0.5F, 0.5F};
 
-std::size_t Parts(const FigureBody& body, Pose pose = Pose::Walking) {
+std::size_t Parts(const FigureBody& body, FigurePose pose = FigurePose::Walking) {
     return mechapunk::RobotFigure(pose, 1.0F, kAccent, body).size();
 }
 }  // namespace
@@ -43,13 +44,13 @@ TEST(Figure, DamagedPartsWearADent) {
     EXPECT_EQ(Parts({.dents = 0b00001}), whole + 1);
     EXPECT_EQ(Parts({.dents = 0b11111}), whole + 5);
     // A seated figure shows the dents of its head and its torso.
-    EXPECT_EQ(Parts({.dents = 0b00011}, Pose::Sitting), Parts({}, Pose::Sitting) + 2);
+    EXPECT_EQ(Parts({.dents = 0b00011}, FigurePose::Sitting), Parts({}, FigurePose::Sitting) + 2);
 }
 
 // REQ-066
 TEST(Figure, ALimpHalvesOneLegsSwing) {
     const auto left = [](const FigureBody& body) {
-        for (const mechapunk::PropPart& part : mechapunk::RobotFigure(Pose::Walking, 1.0F, kAccent, body)) {
+        for (const mechapunk::PropPart& part : mechapunk::RobotFigure(FigurePose::Walking, 1.0F, kAccent, body)) {
             if (part.pivot.x < -0.1F && part.pivot.x > -0.12F && part.size.x > 0.16F) {
                 return part.angleX;
             }
@@ -61,9 +62,9 @@ TEST(Figure, ALimpHalvesOneLegsSwing) {
 }
 
 TEST(Figure, TheOldCarriedOverloadStillDrawsBagAndParcel) {
-    EXPECT_EQ(mechapunk::RobotFigure(Pose::Walking, 1.0F, kAccent, mechapunk::Carried::ShoppingBag).size(),
+    EXPECT_EQ(mechapunk::RobotFigure(FigurePose::Walking, 1.0F, kAccent, mechapunk::Carried::ShoppingBag).size(),
               Parts({.shopping = true}));
-    EXPECT_EQ(mechapunk::RobotFigure(Pose::Walking, 1.0F, kAccent, mechapunk::Carried::Parcel).size(),
+    EXPECT_EQ(mechapunk::RobotFigure(FigurePose::Walking, 1.0F, kAccent, mechapunk::Carried::Parcel).size(),
               Parts({.parcel = true}));
 }
 
