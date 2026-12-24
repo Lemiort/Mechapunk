@@ -59,7 +59,7 @@ void World::ReviewConstruction() {
     bool indexStale = false;
     const auto freshIndex = [this, &indexStale] {
         if (indexStale) {
-            rooms_ = RoomIndex(state_.city);
+            IndexRooms();
             indexStale = false;
         }
     };
@@ -256,7 +256,7 @@ void World::ReviewConstruction() {
     if (cityChanged) {
         // Rooms were added, and buildings: the index of rooms by kind and
         // the views of the city must follow.
-        rooms_ = RoomIndex(state_.city);
+        IndexRooms();
         ++cityVersion_;
     }
 }

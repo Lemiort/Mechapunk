@@ -193,6 +193,7 @@ bool World::LayStreetRing() {
     // The nearest station of every node was worked out for the old nodes.
     nearestStation_.clear();
     metersToStation_.clear();
+    venueEnds_.clear();  // They say how far their station is. REQ-276
     ++cityVersion_;
     return true;
 }

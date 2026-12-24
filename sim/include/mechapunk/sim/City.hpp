@@ -2,6 +2,7 @@
 
 #include <array>
 #include <cstdint>
+#include <limits>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -332,6 +333,10 @@ public:
     // Nothing when `to` cannot be reached from `from`.
     [[nodiscard]] std::optional<std::uint32_t> DistanceMeters(NodeId from,
                                                               NodeId to);
+    // Meters to each node, and as streets run both ways, back; kUnreachable
+    // where no way leads.
+    static constexpr std::uint32_t kUnreachable = std::numeric_limits<std::uint32_t>::max();
+    [[nodiscard]] const std::vector<std::uint32_t>& DistancesFrom(NodeId from);
     // Nodes of a shortest route, from `from` to `to` inclusive. Empty when
     // unreachable. Ties between equally short routes are broken the same way
     // on every run.

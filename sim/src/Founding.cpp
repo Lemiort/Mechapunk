@@ -418,7 +418,7 @@ void World::FoundEconomy(std::uint64_t seed, bool founders) {
         if (emptyUnits) {
             // Room kinds changed, so the index that caches them is rebuilt,
             // as ReviewUnits does when units open and close.
-            rooms_ = RoomIndex(state_.city);
+            IndexRooms();
         }
     }
 

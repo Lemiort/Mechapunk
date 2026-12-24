@@ -115,9 +115,9 @@
 
 **Independent test**: a day at 30,000 robots before and after this story alone.
 
-- [ ] T039 [US5] In `tests/VenueTests.cpp` add: within one minute a robot choosing after another sees the place it took, a changed price, and a venue that opened or closed (FR-009). It pins today's behaviour and stays whatever T040 finds
-- [ ] T040 [US5] In a throwaway copy outside the repository try research.md R8 (two distance trees per outing, a row per venue) and measure the 30,000 robot day; write the numbers into the REQ-276 entry of `docs/requirements/simulation-speed.md`
-- [ ] T041 [US5] If the trial saves at least a quarter of that day: implement it in `sim/src/Outings.cpp` and `sim/src/Transit.cpp`, rows remade when rooms, streets or settings change, price, guests and places read where they live; check SC-005; close REQ-276. If not: set REQ-276 to Paused with the numbers and the reason in `docs/requirements/simulation-speed.md` and `docs/REQUIREMENTS.md`; commit with T039 and push
+- [X] T039 [US5] In `tests/VenueTests.cpp` add: within one minute a robot choosing after another sees the place it took, a changed price, and a venue that opened or closed (FR-009). It pins today's behaviour and stays whatever T040 finds
+- [X] T040 [US5] In a throwaway copy outside the repository try research.md R8 (two distance trees per outing, a row per venue) and measure the 30,000 robot day; write the numbers into the REQ-276 entry of `docs/requirements/simulation-speed.md`
+- [X] T041 [US5] If the trial saves at least a quarter of that day: implement it in `sim/src/Outings.cpp` and `sim/src/Transit.cpp`, rows remade when rooms, streets or settings change, price, guests and places read where they live; check SC-005; close REQ-276. If not: set REQ-276 to Paused with the numbers and the reason in `docs/requirements/simulation-speed.md` and `docs/REQUIREMENTS.md`; commit with T039 and push
 
 ## Phase 8: US6 - Speed is measured and does not slip back (P3)
 

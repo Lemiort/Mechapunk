@@ -15,10 +15,6 @@
 
 namespace mechapunk::sim {
 
-namespace {
-constexpr std::uint32_t kUnreachable = std::numeric_limits<std::uint32_t>::max();
-}  // namespace
-
 RoutePlanner::RoutePlanner(const City& city) : adjacency_(city.nodes.size()) {
     for (const CityEdge& edge : city.edges) {
         adjacency_.at(edge.from.value)
@@ -40,6 +36,11 @@ std::optional<std::uint32_t> RoutePlanner::DistanceMeters(NodeId from,
         return std::nullopt;
     }
     return distance;
+}
+
+const std::vector<std::uint32_t>& RoutePlanner::DistancesFrom(NodeId from) {
+    (void)adjacency_.at(from.value);  // Throws for a node the city has not.
+    return TreeFrom(from.value).distances;
 }
 
 std::vector<NodeId> RoutePlanner::Path(NodeId from, NodeId to) {

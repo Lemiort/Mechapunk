@@ -275,12 +275,14 @@ minutes (`kNeedPeriod`; effects are written per ten minutes and scaled by
 employers' pay → `RunCityHall` → `SetPolicyRate` → dividends → deposits →
 `ReviewUnits` → `SetPrices` → `RecordStatistics` → books roll over.
 
-Unsaved caches in `World`, rebuilt on load: `routes_`, `rooms_` (rebuild
-with `rooms_ = RoomIndex(state_.city)` after a room changes kind),
+Unsaved caches in `World`, rebuilt on load: `routes_`, `rooms_` (call
+`IndexRooms()` after rooms are added, removed or change kind: `venueEnds_`,
+what trips need to know about every venue, must go with it, and does with the
+stations and streets as well),
 `metro_`, `reserved_`/`guests_` (venue occupancy; only guest trips count,
 see `IsGuestTrip`), `residents_`, `loanOf_`, `rides_` (the metro's answers;
 empties itself when the timetable is another), `floorTimes_` (minutes between
-floors, for the current settings), `cityVersion_` (bump when rooms change so
+floors and along streets, for the current settings), `cityVersion_` (bump when rooms change so
 the view reloads them).
 
 The game (`app/`) runs the World on a worker thread (`SimulationHost`),
@@ -385,7 +387,6 @@ the index `docs/REQUIREMENTS.md` and the per-feature files under
 then read that entry in its feature file - never every file. The task files
 in `docs/tasks/` were retired to git history on
 2026-12-21; the Plan column keeps the git-history pointer. **Still open:**
-AL (simulation speed, REQ-276 left, first in the order),
 U (the sanitized test build, U1 = REQ-242; U2 is done), the rest of Y (the
 venue businesses are built, save 83; audited 2026-12-22 - REQ-243, 245, 246,
 248, 249 and 250 landed in adjusted form, what remains is REQ-244, 247, 251
@@ -393,7 +394,7 @@ and 252), V (venues in construction, REQ-253..REQ-257; V3 has landed, the
 rest re-read against save v83), W (the asset viewer, REQ-258..REQ-261), Z's
 last step (Z7 = REQ-262). P (items) is paused (REQ-263). **Done since
 2026-12-07:** S (the kit in the game, S0
-to S8), T, X, AA, AB, AC and AK. E, F, G, H, J, M and Q were dropped as outdated
+to S8), T, X, AA, AB, AC, AK and AL (simulation speed). E, F, G, H, J, M and Q were dropped as outdated
 (2026-12-07). Read a task's registry entry first: some were planned before
 later tasks changed the code they name, and say so.
 
@@ -441,7 +442,7 @@ later tasks changed the code they name, and say so.
 | AI. Workplace redevelopment on the wage payback: while jobs are short, the oldest workplace whose owner sees a wage payback in rebuilding it goes down for a taller Work Yard; the demolition closes its workspaces and the staff are laid off (done 2026-12-19) | git history: `docs/tasks/AI-workplace-redevelopment.md` | construction, construction-demolition, construction-redevelopment, construction-sites (new), construction-workplace-redevelopment (new) | no |
 | AJ. Delivery: the save and the UI settings move to %LOCALAPPDATA% so an update never touches a city; a main menu (splash, Continue, New Game) comes first and asks GitHub Releases for a newer version from there - optional, staged, applied by a tiny updater exe the game spawns at clean exit (re-planned 2026-12-20: itch.io dropped over its AI-content rules, then the menu added; reworked 2026-12-20: decision 14 swaps the Windows built-ins for conan libraries and the updater exe; the download moves to libcurl with Schannel, decision 15) | git history: `docs/tasks/AJ-delivery-and-updates.md` | startup, ui, menu (new), updater (new) | no |
 | AK. The settings screen and the pause menu: settings with Save and Cancel, an Esc pause menu with a live preview, exits to the desktop and the main menu (done 2026-12-23; follows the graphics settings menu, REQ-264..REQ-266) | `specs/002-pause-settings-screens/`; H1-H3: REQ-267..REQ-269 | graphics-settings, menu, ui, pause-menu, updater | no |
-| AL. Simulation speed: a speed report, faster ride lookups, nights without repeated work, frames on demand; every city's future unchanged (planned 2026-12-24) | `specs/003-simulation-speed/`; open steps: REQ-276 | runner, timetable, metro, outings, walks, depot-track, careers-homes, careers, ui, speed-report (new), timetable-queries (new), ride-memory (new), free-homes (new), openings (new), simulation-host (new) | no |
+| AL. Simulation speed: a speed report, faster ride lookups, nights without repeated work, frames on demand; every city's future unchanged (planned 2026-12-24) | `specs/003-simulation-speed/`; done | runner, timetable, metro, outings, walks, depot-track, careers-homes, careers, ui, speed-report (new), timetable-queries (new), ride-memory (new), free-homes (new), openings (new), simulation-host (new) | no |
 | P. Items (paused): P0-P2c done (items saved and stocked, nothing uses them); to be planned again later as items' production and distribution | git history: `docs/tasks/P-items.md`; paused: REQ-263 | items | - |
 
 ## 9. Detail pages (the pattern from task A)

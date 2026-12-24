@@ -69,7 +69,7 @@ void World::ReviewTrains() {
     }
     if (changed) {
         RefreshTransit();
-        rooms_ = RoomIndex(state_.city);
+        IndexRooms();
     }
 }
 
@@ -194,7 +194,7 @@ void World::ReviewMetroAuthority() {
     }
     if (changed) {
         metro_ = Metro(state_.city);  // The new depot's track: trains leave by it.
-        rooms_ = RoomIndex(state_.city);
+        IndexRooms();
         ++cityVersion_;
     }
 }

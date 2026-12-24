@@ -219,7 +219,7 @@ void World::ReviewUnits() {
     }
     if (cityVersion_ != version) {
         // Kinds changed: the index of rooms by kind must follow.
-        rooms_ = RoomIndex(state_.city);
+        IndexRooms();
     }
     WindUpVenueFirms();
 }

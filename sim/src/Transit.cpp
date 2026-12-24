@@ -18,18 +18,13 @@ constexpr std::uint32_t kWalkingMetersPerMinute = 75;
 // Trains run at 30 km/h along the elevated lines.
 constexpr double kRideMetersPerMinute = 500.0;
 
-// A room to its floor's core, as `PlanRoute` walks it (a ground-floor venue
-// opens on the street).
-double IndoorMinutes(const NavSettings& nav, const Room& room) {
-    return room.floor == 0 && IsVenue(room.kind) ? 0.0
-                                                 : static_cast<double>(nav.indoorSeconds) / 60.0;
-}
+// Streets up to this long have their minutes in a table.
+constexpr std::uint32_t kTableMeters = 16384;
 
 // Out of a room, along the street, into a room, rounded up once as the route
 // does: without the doors, commutes arrived a minute late (task Z, Z6).
 // REQ-180
-std::uint32_t WalkMinutes(std::uint32_t meters, double indoorBefore = 0.0,
-                          double indoorAfter = 0.0) {
+std::uint32_t WalkMinutes(std::uint32_t meters, double indoorBefore, double indoorAfter) {
     const double minutes = indoorBefore +
                            (static_cast<double>(meters) / kWalkingMetersPerMinute) +
                            indoorAfter;
@@ -65,6 +60,17 @@ FloorTimes& FloorTimes::For(const NavSettings& settings) {
     if (minutes_.empty() || settings != settings_) {
         settings_ = settings;
         minutes_.assign(std::size_t{kTableFloors} * kTableFloors, 0);
+        const double indoors = static_cast<double>(settings.indoorSeconds) / 60.0;
+        walks_.clear();
+        walks_.reserve(std::size_t{kTableMeters} * 4);
+        for (std::uint32_t meters = 0; meters != kTableMeters; ++meters) {
+            for (const double before : {0.0, indoors}) {
+                for (const double after : {0.0, indoors}) {
+                    walks_.push_back(
+                        static_cast<std::uint16_t>(WalkMinutes(meters, before, after)));
+                }
+            }
+        }
     }
     return *this;
 }
@@ -78,6 +84,19 @@ std::uint32_t FloorTimes::Minutes(std::uint32_t buildingFloors, std::uint32_t fl
         known = WorkOutFloorMinutes(settings_, buildingFloors, floors) + 1;
     }
     return known - 1;
+}
+
+std::uint32_t FloorTimes::Walk(std::uint32_t meters, bool roomBefore, bool roomAfter) const {
+    if (meters < kTableMeters) {
+        return walks_[(std::size_t{meters} * 4) + (roomBefore ? 2U : 0U) + (roomAfter ? 1U : 0U)];
+    }
+    const double indoors = static_cast<double>(settings_.indoorSeconds) / 60.0;
+    return WalkMinutes(meters, roomBefore ? indoors : 0.0, roomAfter ? indoors : 0.0);
+}
+
+void World::IndexRooms() {
+    rooms_ = RoomIndex(state_.city);
+    venueEnds_.clear();
 }
 
 void World::IndexStations() {
@@ -111,64 +130,67 @@ Trip World::PlanTrip(EntityId fromRoom, EntityId toRoom, bool metroAllowed) {
     return PlanTrip(KnownRoom(fromRoom), KnownRoom(toRoom), metroAllowed);
 }
 
-Trip World::PlanTrip(const RoomRef& from, const RoomRef& to, bool metroAllowed) {
-    const NavSettings& nav = state_.settings.nav;
-    FloorTimes& floorTimes = floorTimes_.For(nav);
-    Trip trip;
-    if (from.building == to.building) {
-        const std::uint32_t floors = from.room->floor > to.room->floor
-                                         ? from.room->floor - to.room->floor
-                                         : to.room->floor - from.room->floor;
-        // Even next door takes a minute.
-        trip.minutes = std::max<std::uint32_t>(
-            1, floorTimes.Minutes(from.building->floors, floors) +
-                   WalkMinutes(0, IndoorMinutes(nav, *from.room),
-                               IndoorMinutes(nav, *to.room)));
-        return trip;
+// REQ-276
+TripEnd World::EndOf(const RoomRef& place) {
+    IndexStations();
+    FloorTimes& times = floorTimes_.For(state_.settings.nav);
+    const Room& room = *place.room;
+    TripEnd end{.building = place.building,
+                .corner = place.building->entrance.value,
+                .floor = room.floor,
+                .floorMinutes = times.Minutes(place.building->floors, room.floor),
+                // The way from a room to its floor's core, as `PlanRoute` walks
+                // it; a ground-floor venue opens on the street.
+                .indoors = room.floor != 0 || !IsVenue(room.kind)};
+    if (!nearestStation_.empty()) {
+        const std::uint32_t meters = metersToStation_.at(end.corner);
+        end.station = nearestStation_.at(end.corner);
+        end.toStation = times.Walk(meters, end.indoors, false) + end.floorMinutes;
+        end.fromStation = times.Walk(meters, false, end.indoors) + end.floorMinutes;
     }
-    const NodeId start = from.building->entrance;
-    const NodeId end = to.building->entrance;
-    const auto meters = routes_.DistanceMeters(start, end);
-    if (!meters) {
+    return end;
+}
+
+Trip World::PlanTrip(const RoomRef& from, const RoomRef& to, bool metroAllowed) {
+    const TripEnd start = EndOf(from);
+    const TripEnd end = EndOf(to);
+    return PlanTrip(start, end, routes_.DistancesFrom(NodeId{start.corner}).at(end.corner),
+                    metroAllowed);
+}
+
+Trip World::PlanTrip(const TripEnd& from, const TripEnd& to, std::uint32_t meters,
+                     bool metroAllowed) {
+    if (from.building == to.building) {
+        const std::uint32_t floors =
+            from.floor > to.floor ? from.floor - to.floor : to.floor - from.floor;
+        // Even next door takes a minute.
+        return {.minutes = std::max<std::uint32_t>(
+                    1, floorTimes_.Minutes(from.building->floors, floors) +
+                           floorTimes_.Walk(0, from.indoors, to.indoors))};
+    }
+    if (meters == RoutePlanner::kUnreachable) {
         throw std::logic_error("No route between buildings");
     }
-    trip.minutes = std::max<std::uint32_t>(
-        1, WalkMinutes(*meters, IndoorMinutes(nav, *from.room),
-                       IndoorMinutes(nav, *to.room)) +
-               floorTimes.Minutes(from.building->floors, from.room->floor) +
-               floorTimes.Minutes(to.building->floors, to.room->floor));
-
-    IndexStations();
-    if (!metroAllowed || nearestStation_.empty()) {
+    Trip trip{.minutes = std::max<std::uint32_t>(
+                  1, floorTimes_.Walk(meters, from.indoors, to.indoors) + from.floorMinutes +
+                         to.floorMinutes)};
+    if (!metroAllowed || nearestStation_.empty() || from.station == to.station) {
         return trip;
     }
-    const std::uint32_t board = nearestStation_.at(start.value);
-    const std::uint32_t alight = nearestStation_.at(end.value);
-    if (board == alight) {
-        return trip;
-    }
-    const std::uint32_t toStation =
-        WalkMinutes(metersToStation_.at(start.value),
-                    IndoorMinutes(nav, *from.room)) +
-        floorTimes.Minutes(from.building->floors, from.room->floor);
-    const Tick onPlatform = state_.tick + toStation;
-    const RideEstimate ride = rides_.Ask(metro_, board, alight, onPlatform);
+    const Tick onPlatform = state_.tick + from.toStation;
+    const RideEstimate ride = rides_.Ask(metro_, from.station, to.station, onPlatform);
     if (!ride.found) {
         return trip;
     }
     const auto underground = static_cast<std::uint32_t>(ride.off - onPlatform);
-    const std::uint32_t fromStation =
-        WalkMinutes(metersToStation_.at(end.value), 0.0,
-                    IndoorMinutes(nav, *to.room)) +
-        floorTimes.Minutes(to.building->floors, to.room->floor);
-    const std::uint32_t byMetro = toStation + underground + fromStation;
+    const std::uint32_t byMetro = from.toStation + underground + to.fromStation;
     if (byMetro < trip.minutes) {
         trip = {.minutes = byMetro,
                 .metro = true,
-                .fromStation = board,
+                .fromStation = from.station,
                 .viaStation = ride.via,
-                .toStation = alight,
-                .minutesToStation = toStation,
+                .toStation = to.station,
+                .minutesToStation = from.toStation,
                 .minutesUnderground = underground};
     }
     return trip;
@@ -197,15 +219,38 @@ std::uint32_t World::TravelMinutesFor(const Robot& robot, EntityId fromRoom, Ent
 
 std::uint32_t World::TravelMinutesFor(const Robot& robot, const RoomRef& from, const RoomRef& to,
                                       bool strict) {
-    const Trip trip = PlanTrip(from, to);
-    const BodySettings& settings = state_.settings.body;
-    const PartState& legs = Part(robot.body, BodyPart::Legs);
+    return Legs(robot.body, state_.settings.body).Minutes(PlanTrip(from, to), strict);
+}
+
+Legs::Legs(const Body& body, const BodySettings& settings) noexcept
+    : factorPercent_(WalkFactorPercent(body, settings)),
+      broken_(!Part(body, BodyPart::Legs).lost &&
+              Part(body, BodyPart::Legs).condition <= settings.brokenLegsCondition) {}
+
+std::uint32_t Legs::Minutes(const Trip& trip, bool strict) const noexcept {
     constexpr std::uint32_t kLongestBrokenWalk = 10;
-    if (strict && !trip.metro && !legs.lost && legs.condition <= settings.brokenLegsCondition &&
-        trip.minutes > kLongestBrokenWalk) {
+    if (strict && broken_ && !trip.metro && trip.minutes > kLongestBrokenWalk) {
         return kCannotTravel;
     }
-    return ScaledForLegs(trip, WalkFactorPercent(robot.body, settings)).minutes;
+    return factorPercent_ == 100 ? trip.minutes : ScaledForLegs(trip, factorPercent_).minutes;
+}
+
+// REQ-276
+const std::vector<TripEnd>& World::VenueEnds(RoomKind kind) {
+    if (settingsOfEnds_ != state_.settings.nav) {
+        venueEnds_.clear();
+        settingsOfEnds_ = state_.settings.nav;
+    }
+    if (const auto known = venueEnds_.find(kind); known != venueEnds_.end()) {
+        return known->second;
+    }
+    const std::vector<RoomRef>& venues = rooms_.RoomsOfKind(kind);
+    std::vector<TripEnd> ends;
+    ends.reserve(venues.size());
+    for (const RoomRef& venue : venues) {
+        ends.push_back(EndOf(venue));
+    }
+    return venueEnds_.emplace(kind, std::move(ends)).first->second;
 }
 
 }  // namespace mechapunk::sim

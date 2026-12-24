@@ -52,7 +52,17 @@ void World::Decide(Robot& robot) {
     const Tick latestHome = LatestHomeTick(robot);
     const RoomRef here = KnownRoom(robot.location);
     const RoomRef home = KnownRoom(robot.apartment);
-    const std::uint32_t walkHome = TravelMinutesFor(robot, here, home, false);
+    // Every venue is weighed from the same two places, so what depends on them
+    // alone is worked out once: their ends of the trips, the meters from both
+    // to every corner, and what the robot's legs make of a walk.
+    // REQ-276
+    const TripEnd hereEnd = EndOf(here);
+    const TripEnd homeEnd = EndOf(home);
+    const std::vector<std::uint32_t>& fromHere = routes_.DistancesFrom(NodeId{hereEnd.corner});
+    const std::vector<std::uint32_t>& fromHome = routes_.DistancesFrom(NodeId{homeEnd.corner});
+    const Legs legs(robot.body, state_.settings.body);
+    const std::uint32_t walkHome =
+        legs.Minutes(PlanTrip(hereEnd, homeEnd, fromHere[homeEnd.corner]), false);
     // Legs that are lost carry a robot to a clinic and nowhere else (task L,
     // step L8); legs too broken to walk far keep it off the venues the metro
     // does not reach.
@@ -104,8 +114,11 @@ void World::Decide(Robot& robot) {
         // robot pays for repairs out of its savings, budget or not.
         const bool needsRepair = (kind == RoomKind::Clinic || kind == RoomKind::RepairShop) &&
                                  robot.needs.condition < static_cast<std::int32_t>(state_.settings.behaviour.repairUrgentCondition);
-        for (const RoomRef& venue : rooms_.RoomsOfKind(kind)) {
-            const Room& room = *venue.room;
+        const std::vector<RoomRef>& venues = rooms_.RoomsOfKind(kind);
+        const std::vector<TripEnd>& ends = VenueEnds(kind);
+        for (std::size_t place = 0; place != venues.size(); ++place) {
+            const Room& room = *venues[place].room;
+            const TripEnd& venueEnd = ends[place];
             // A gang outing only goes to the neighbourhood it was drawn to.
             if (!gangOuting.empty() &&
                 !std::binary_search(gangOuting.cbegin(), gangOuting.cend(),
@@ -120,11 +133,11 @@ void World::Decide(Robot& robot) {
             }
             // Leaving a venue means going somewhere else, and nobody goes
             // out to the venue it works at.
-            if (room.id == robot.location || room.id == robot.workspace ||
-                reserved_[room.id.value] >= room.capacity) {
+            if (room.id == robot.location || room.id == robot.workspace) {
                 continue;
             }
-            const std::uint32_t walk = TravelMinutesFor(robot, here, venue);
+            const std::uint32_t walk =
+                legs.Minutes(PlanTrip(hereEnd, venueEnd, fromHere[venueEnd.corner]), true);
             if (walk == kCannotTravel) {
                 continue;
             }
@@ -136,8 +149,13 @@ void World::Decide(Robot& robot) {
                 MinutesUntilClose(rules, arrivalMinute) < rules.minVisitMinutes) {
                 continue;
             }
-            const Tick walkBack = TravelMinutesFor(robot, venue, home, false);
+            const Tick walkBack =
+                legs.Minutes(PlanTrip(venueEnd, homeEnd, fromHome[venueEnd.corner]), false);
             if (arrival + rules.minVisitMinutes + walkBack > latestHome) {
+                continue;
+            }
+            // Asked last of all, for these are looked up in tables.
+            if (reserved_[room.id.value] >= room.capacity) {
                 continue;
             }
             NeedEffects effects = rules.effects;

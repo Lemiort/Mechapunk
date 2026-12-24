@@ -399,6 +399,15 @@ private:
     void CollectRent();
     // Metro, in Transit.cpp.
     void IndexStations();
+    // After rooms were added, removed or changed kind.
+    void IndexRooms();
+    // The ends of a trip, the first for one room, the second for all venues of
+    // a kind in the order of `RoomsOfKind`, kept until rooms, stations or
+    // settings change; `meters` lie between their corners.
+    [[nodiscard]] TripEnd EndOf(const RoomRef& place);
+    [[nodiscard]] const std::vector<TripEnd>& VenueEnds(RoomKind kind);
+    [[nodiscard]] Trip PlanTrip(const TripEnd& from, const TripEnd& to, std::uint32_t meters,
+                                bool metroAllowed = true);
     [[nodiscard]] RoomRef KnownRoom(EntityId room) const;
     // Work and money, in Careers.cpp.
     [[nodiscard]] std::uint32_t WageOf(const Robot& robot) const;
@@ -657,6 +666,8 @@ private:
     std::vector<std::uint32_t> metersToStation_;
     // What planning a trip works out again and again.
     RideMemory rides_;
+    std::unordered_map<RoomKind, std::vector<TripEnd>> venueEnds_;  // REQ-276
+    NavSettings settingsOfEnds_;
     FloorTimes floorTimes_;
     // Robots living in each apartment.
     std::unordered_map<std::uint64_t, std::uint32_t> residents_;

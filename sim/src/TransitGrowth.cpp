@@ -85,6 +85,7 @@ void World::RefreshTransit() {
     }
     nearestStation_.clear();
     metersToStation_.clear();
+    venueEnds_.clear();  // They say how far their station is. REQ-276
     IndexStations();
     ++cityVersion_;
 }
