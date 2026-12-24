@@ -50,8 +50,9 @@ std::int64_t Relief(const Needs& needs, const NeedEffects& effects,
 void World::Decide(Robot& robot) {
     const Tick now = state_.tick;
     const Tick latestHome = LatestHomeTick(robot);
-    const std::uint32_t walkHome =
-        TravelMinutesFor(robot, robot.location, robot.apartment, false);
+    const RoomRef here = KnownRoom(robot.location);
+    const RoomRef home = KnownRoom(robot.apartment);
+    const std::uint32_t walkHome = TravelMinutesFor(robot, here, home, false);
     // Legs that are lost carry a robot to a clinic and nowhere else (task L,
     // step L8); legs too broken to walk far keep it off the venues the metro
     // does not reach.
@@ -85,8 +86,7 @@ void World::Decide(Robot& robot) {
         RentOf(robot) + robot.rentOwed + static_cast<std::int64_t>(kMetroFare) +
         (loan != nullptr ? std::min(loan->owed, PocketOf(robot)) : 0);
     const std::int64_t budget = BudgetOf(robot);
-    const auto here = rooms_.Find(robot.location);
-    const RoomKind hereKind = here ? here->room->kind : RoomKind::Apartment;
+    const RoomKind hereKind = here.room->kind;
     // Where this outing may go at all: on a gang outing, the venues round one
     // gang's turf (`GangOuting`, in Gangs.cpp); empty means the whole city,
     // as it always was.
@@ -124,17 +124,20 @@ void World::Decide(Robot& robot) {
                 reserved_[room.id.value] >= room.capacity) {
                 continue;
             }
-            const std::uint32_t walk = TravelMinutesFor(robot, robot.location, room.id);
+            const std::uint32_t walk = TravelMinutesFor(robot, here, venue);
             if (walk == kCannotTravel) {
                 continue;
             }
             const Tick arrival = now + walk;
             const std::uint32_t arrivalMinute = MinuteOfDay(arrival);
-            const Tick walkBack = TravelMinutesFor(robot, room.id, robot.apartment, false);
+            // Whether it is open comes first: the way home takes longer to plan.
+            // REQ-272
             if (!IsOpen(rules, arrivalMinute) ||
-                MinutesUntilClose(rules, arrivalMinute) <
-                    rules.minVisitMinutes ||
-                arrival + rules.minVisitMinutes + walkBack > latestHome) {
+                MinutesUntilClose(rules, arrivalMinute) < rules.minVisitMinutes) {
+                continue;
+            }
+            const Tick walkBack = TravelMinutesFor(robot, venue, home, false);
+            if (arrival + rules.minVisitMinutes + walkBack > latestHome) {
                 continue;
             }
             NeedEffects effects = rules.effects;

@@ -101,6 +101,8 @@ MODULES = {
     "body-repairs": [I + "Body.hpp", I + "World.hpp", "sim/src/BodyRepairs.cpp"],
     "metro": [I + "Metro.hpp", "sim/src/Metro.cpp", "sim/src/Transit.cpp",
               "tests/MetroTests.cpp", "tests/TransitTests.cpp"],
+    "ride-memory": [I + "RideMemory.hpp", I + "Metro.hpp", "sim/src/RideMemory.cpp",
+                    "tests/RideMemoryTests.cpp"],
     "transit-growth": [I + "Metro.hpp", "sim/src/TransitGrowth.cpp", "tests/TransitGrowthTests.cpp"],
     "guideway": [I + "Guideway.hpp", "sim/src/Guideway.cpp", "tests/GuidewayTests.cpp"],
     "track-laying": [I + "Guideway.hpp", I + "City.hpp", I + "TrackLaying.hpp",

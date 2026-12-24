@@ -278,8 +278,10 @@ employers' pay → `RunCityHall` → `SetPolicyRate` → dividends → deposits 
 Unsaved caches in `World`, rebuilt on load: `routes_`, `rooms_` (rebuild
 with `rooms_ = RoomIndex(state_.city)` after a room changes kind),
 `metro_`, `reserved_`/`guests_` (venue occupancy; only guest trips count,
-see `IsGuestTrip`), `residents_`, `loanOf_`, `cityVersion_` (bump when
-rooms change so the view reloads them).
+see `IsGuestTrip`), `residents_`, `loanOf_`, `rides_` (the metro's answers;
+empties itself when the timetable is another), `floorTimes_` (minutes between
+floors, for the current settings), `cityVersion_` (bump when rooms change so
+the view reloads them).
 
 The game (`app/`) runs the World on a worker thread (`SimulationHost`),
 which publishes an immutable `WorldFrame` after each step: `RobotFrame`s,
@@ -380,7 +382,7 @@ the index `docs/REQUIREMENTS.md` and the per-feature files under
 then read that entry in its feature file - never every file. The task files
 in `docs/tasks/` were retired to git history on
 2026-12-21; the Plan column keeps the git-history pointer. **Still open:**
-AL (simulation speed, REQ-272, REQ-273, REQ-274, REQ-275, REQ-276 left, first in the order),
+AL (simulation speed, REQ-273, REQ-274, REQ-275, REQ-276 left, first in the order),
 U (the sanitized test build, U1 = REQ-242; U2 is done), the rest of Y (the
 venue businesses are built, save 83; audited 2026-12-22 - REQ-243, 245, 246,
 248, 249 and 250 landed in adjusted form, what remains is REQ-244, 247, 251
@@ -436,7 +438,7 @@ later tasks changed the code they name, and say so.
 | AI. Workplace redevelopment on the wage payback: while jobs are short, the oldest workplace whose owner sees a wage payback in rebuilding it goes down for a taller Work Yard; the demolition closes its workspaces and the staff are laid off (done 2026-12-19) | git history: `docs/tasks/AI-workplace-redevelopment.md` | construction, construction-demolition, construction-redevelopment, construction-sites (new), construction-workplace-redevelopment (new) | no |
 | AJ. Delivery: the save and the UI settings move to %LOCALAPPDATA% so an update never touches a city; a main menu (splash, Continue, New Game) comes first and asks GitHub Releases for a newer version from there - optional, staged, applied by a tiny updater exe the game spawns at clean exit (re-planned 2026-12-20: itch.io dropped over its AI-content rules, then the menu added; reworked 2026-12-20: decision 14 swaps the Windows built-ins for conan libraries and the updater exe; the download moves to libcurl with Schannel, decision 15) | git history: `docs/tasks/AJ-delivery-and-updates.md` | startup, ui, menu (new), updater (new) | no |
 | AK. The settings screen and the pause menu: settings with Save and Cancel, an Esc pause menu with a live preview, exits to the desktop and the main menu (done 2026-12-23; follows the graphics settings menu, REQ-264..REQ-266) | `specs/002-pause-settings-screens/`; H1-H3: REQ-267..REQ-269 | graphics-settings, menu, ui, pause-menu, updater | no |
-| AL. Simulation speed: a speed report, faster ride lookups, nights without repeated work, frames on demand; every city's future unchanged (planned 2026-12-24) | `specs/003-simulation-speed/`; open steps: REQ-271, REQ-272, REQ-273, REQ-274, REQ-275, REQ-276 | runner, timetable, metro, outings, walks, depot-track, careers-homes, careers, ui, speed-report (new), timetable-queries (new), ride-memory (new), free-homes (new), openings (new), simulation-host (new) | no |
+| AL. Simulation speed: a speed report, faster ride lookups, nights without repeated work, frames on demand; every city's future unchanged (planned 2026-12-24) | `specs/003-simulation-speed/`; open steps: REQ-273, REQ-274, REQ-275, REQ-276 | runner, timetable, metro, outings, walks, depot-track, careers-homes, careers, ui, speed-report (new), timetable-queries (new), ride-memory (new), free-homes (new), openings (new), simulation-host (new) | no |
 | P. Items (paused): P0-P2c done (items saved and stocked, nothing uses them); to be planned again later as items' production and distribution | git history: `docs/tasks/P-items.md`; paused: REQ-263 | items | - |
 
 ## 9. Detail pages (the pattern from task A)

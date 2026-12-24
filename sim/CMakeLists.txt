@@ -47,6 +47,7 @@ add_library(mechapunk_sim STATIC
     src/Metro.cpp
     src/Timetable.cpp
     src/TimetableQueries.cpp
+    src/RideMemory.cpp
     src/Route.cpp
     src/Elevators.cpp
     src/Boarding.cpp

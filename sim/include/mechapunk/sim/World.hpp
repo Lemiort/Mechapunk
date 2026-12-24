@@ -29,6 +29,7 @@
 #include "mechapunk/sim/Items.hpp"
 #include "mechapunk/sim/Metro.hpp"
 #include "mechapunk/sim/Random.hpp"
+#include "mechapunk/sim/RideMemory.hpp"
 #include "mechapunk/sim/Route.hpp"
 #include "mechapunk/sim/Social.hpp"
 #include "mechapunk/sim/Trip.hpp"
@@ -343,12 +344,15 @@ public:
     // riding the metro and walking on. Includes stairs.
     [[nodiscard]] Trip PlanTrip(EntityId fromRoom, EntityId toRoom,
                                 bool metroAllowed = true);
+    [[nodiscard]] Trip PlanTrip(const RoomRef& from, const RoomRef& to, bool metroAllowed = true);
     // Minutes door to door between two rooms, the fastest way.
     [[nodiscard]] std::uint32_t TravelMinutes(EntityId fromRoom,
                                               EntityId toRoom);
     // The same for this robot's legs; strict: broken legs give kCannotTravel.
     [[nodiscard]] std::uint32_t TravelMinutesFor(const Robot& robot, EntityId fromRoom,
                                                  EntityId toRoom, bool strict = true);
+    [[nodiscard]] std::uint32_t TravelMinutesFor(const Robot& robot, const RoomRef& from,
+                                                 const RoomRef& to, bool strict = true);
     // The robot's trip as the steps it will take, booked: indoors, the
     // stairs or a place in an elevator car (whichever arrives first), the
     // streets, the station's stairs, the wait and the rides on the metro
@@ -395,6 +399,7 @@ private:
     void CollectRent();
     // Metro, in Transit.cpp.
     void IndexStations();
+    [[nodiscard]] RoomRef KnownRoom(EntityId room) const;
     // Work and money, in Careers.cpp.
     [[nodiscard]] std::uint32_t WageOf(const Robot& robot) const;
     // Costs performance for turning up worn down or miserable.
@@ -656,6 +661,9 @@ private:
     // For every street node, its nearest station and the walk there.
     std::vector<std::uint32_t> nearestStation_;
     std::vector<std::uint32_t> metersToStation_;
+    // What planning a trip works out again and again.
+    RideMemory rides_;
+    FloorTimes floorTimes_;
     // Robots living in each apartment.
     std::unordered_map<std::uint64_t, std::uint32_t> residents_;
     std::uint64_t cityVersion_{};

@@ -2,7 +2,7 @@
 
 How fast the city runs, how that is measured, and the data kept to make it fast. None of it may change a city's future: the same seed, settings and days give byte for byte the same log and save.
 
-REQ coverage: REQ-270..REQ-276 (open: REQ-272, REQ-273, REQ-274, REQ-275, REQ-276).
+REQ coverage: REQ-270..REQ-276 (open: REQ-273, REQ-274, REQ-275, REQ-276).
 
 What and why: `specs/003-simulation-speed/` holds the specification, the measurements, the design (`research.md`, `data-model.md`) and the task list. Its targets are for the development PC: days 4 to 6 of a 10000 robot city in 8 s (62.8 s before), a week of a town grown to day 1000 in 2 s (3.8 s before).
 
@@ -10,6 +10,7 @@ What and why: `specs/003-simulation-speed/` holds the specification, the measure
 
 - REQ-270 | `mechapunk-sim --speed` reports on standard error how long the simulated minutes took - ordinary ones, talks, half hours when shifts end, and midnights, each with its mean, worst and share - with the time to make or load the city and the peak memory; standard output stays the same but for the timing line. The guide, section 2 "Measuring speed", names the four cases, and every step of this file records its numbers in the table below. | tools/sim_runner/SpeedReport.hpp, tools/sim_runner/SpeedReport.cpp, tools/sim_runner/main.cpp, tests/SpeedReportTests.cpp
 - REQ-271 | `Timetable::Ride` finds the next train by binary search: each stop keeps, per run, the latest arrival of any run up to it, which never falls, so one very late run no longer makes every lookup go through hours of runs. The answers are those of a plain search over every run, to the last bit, on reversing lines and on loops. | sim/src/TimetableQueries.cpp, sim/src/Timetable.cpp, sim/include/mechapunk/sim/Timetable.hpp, tests/TimetableRideTests.cpp
+- REQ-272 | Robots that end a shift together ask the metro the same questions thousands of times a minute, so trip planning remembers its answers (`RideMemory`: 65536 places however large the city, emptied when the timetable is another; a booked route still asks the metro itself). `Decide` passes on the rooms it holds and tests whether a venue is open before it plans the way home, and the minutes between floors come from a table made for the world's own settings. Neither is saved, and a world plans as one freshly loaded does. | sim/src/RideMemory.cpp, sim/include/mechapunk/sim/RideMemory.hpp, sim/src/Transit.cpp, sim/src/Outings.cpp, tests/RideMemoryTests.cpp, tests/TransitTests.cpp
 
 ## Speed measured
 
@@ -25,22 +26,14 @@ Best of three runs on the development PC (Ryzen 5 7600), seed 1, by `mechapunk-s
 | REQ-271 | city of 10000, days 4 to 6 | 21.01 (71.03 before) | 206 | 0.82 | 0.74 / 0.82 | 299 MB, from a save |
 | REQ-271 | city of 30000, day 1 | 55.07 (60.46 before) | 26 | 6.27 | 6.27 | 83 MB |
 | REQ-271 | town, the week after day 1000 | 4.30 (4.61 before) | 2346 | 1.51 | 0.38 / 1.51 | 171 MB, from a save |
+| REQ-272 | city of 10000, days 1 to 3 | 6.33 (16.09 before) | 683 | 0.66 | 0.64 / 0.66 | 39 MB |
+| REQ-272 | city of 10000, days 4 to 6 | 6.37 (17.02 before) | 678 | 0.59 | 0.56 / 0.59 | 299 MB, from a save |
+| REQ-272 | city of 30000, day 1 | 18.44 (54.41 before) | 78 | 6.28 | 6.28 | 85 MB |
+| REQ-272 | town, the week after day 1000 | 3.03 (3.31 before) | 3328 | 1.31 | 0.31 / 1.31 | 171 MB, from a save |
 
-Reading a save takes several times the memory of the city it holds, so only the runs that start from a seed show what the city itself needs: 36 MB at 10000 robots, 83 MB at 30000. One game minute takes 4.4 ms at 10000 robots and 41.8 ms at 30000 on the first days: three times the robots, nine times the work.
+Reading a save takes several times the memory of the city it holds, so only the runs that start from a seed show what the city itself needs: 36 MB at 10000 robots, 83 MB at 30000. One game minute takes 4.4 ms at 10000 robots and 41.8 ms at 30000 on the first days: three times the robots, nine times the work. With REQ-272 a save of 30000 robots still loads in 1.8 s with a peak of 740 MB, as before.
 
 ## Open and paused steps
-
-#### REQ-272 (Open): SP3 - Remembered rides and a cheaper outing
-
-- Status: Open (planned, dispatchable)
-- Module(s): ride-memory (new), metro, outings, walks
-- Save change: no
-- Depends on: REQ-271
-- Context: robots that end a shift together ask the metro the same questions thousands of times a minute, each weighing every venue there and back.
-- Do: remember ride answers in a table of fixed size that empties itself when the timetable is another; `Decide` passes the rooms it holds and tests opening on arrival before planning the way home; the minutes between floors come from a table made for the world's own settings.
-- Tests: `tests/RideMemoryTests.cpp`; `tests/TransitTests.cpp` - a world that ran for days plans as one freshly loaded, and after the metro grows by the new network.
-- Check: build, ctest, the quick run, `specs/003-simulation-speed/contracts/same-city.md`; loading and memory (SC-007).
-- Open files: `sim/src/Transit.cpp`, `sim/src/Outings.cpp`, `sim/include/mechapunk/sim/Metro.hpp`
 
 #### REQ-273 (Open): SP4 - The metro's night without timetables
 

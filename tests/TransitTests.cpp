@@ -1,10 +1,12 @@
 #include <gtest/gtest.h>
 
 #include <algorithm>
+#include <cstddef>
 #include <cstdint>
 #include <optional>
 #include <set>
 #include <utility>
+#include <vector>
 
 #include "mechapunk/sim/Body.hpp"
 #include "mechapunk/sim/GameTime.hpp"
@@ -17,6 +19,20 @@ sim::World Load(sim::WorldState state) {
     auto world = sim::World::FromState(std::move(state));
     EXPECT_TRUE(world.has_value()) << world.error();
     return std::move(*world);
+}
+
+// Trips between a few hundred pairs of rooms, as the world plans them now.
+std::vector<sim::Trip> SomeTrips(sim::World& world) {
+    const auto& homes = world.Rooms().RoomsOfKind(sim::RoomKind::Apartment);
+    const auto& works = world.Rooms().RoomsOfKind(sim::RoomKind::Workspace);
+    std::vector<sim::Trip> trips;
+    for (std::size_t n = 0; n != 400; ++n) {
+        const sim::EntityId home = homes[(n * 37) % homes.size()].room->id;
+        const sim::EntityId work = works[(n * 101) % works.size()].room->id;
+        trips.push_back(world.PlanTrip(home, work));
+        trips.push_back(world.PlanTrip(work, home));
+    }
+    return trips;
 }
 }  // namespace
 
@@ -217,4 +233,47 @@ TEST(Transit, WalkFactorRisesLinearlyBetweenSlowAndBroken) {
     EXPECT_EQ(sim::WalkFactorPercent(body, settings), 300U);
     sim::Part(body, sim::BodyPart::Legs).lost = true;
     EXPECT_EQ(sim::WalkFactorPercent(body, settings), 500U);
+}
+
+// What a world remembers about rides never shows: it plans as one just loaded
+// from its save does, which remembers nothing, also after its metro has grown.
+// REQ-272
+TEST(Transit, PlansAsAFreshlyLoadedWorldDoes) {
+    sim::SimSettings settings;
+    settings.city.plannedMetro = 1;
+    sim::World world = sim::World::Generate({.seed = 1, .robots = 3000, .settings = settings});
+    const std::size_t stationsAtFirst = world.State().city.stations.size();
+    const std::size_t linesAtFirst = world.State().city.lines.size();
+    for (int day = 0; day != 20; ++day) {
+        // The metro changes at midnight, so what is asked just before it is
+        // asked again just after, about the same trains or the ones instead.
+        while (sim::MinuteOfDay(world.State().tick) != sim::kMinutesPerDay - 1) {
+            world.Step();
+        }
+        const std::vector<sim::Trip> before = SomeTrips(world);
+        EXPECT_EQ(before, SomeTrips(world)) << "day " << day;
+        world.RunFor(3);
+        sim::World fresh = Load(world.State());
+        EXPECT_EQ(SomeTrips(world), SomeTrips(fresh)) << "day " << day;
+    }
+    EXPECT_GT(world.State().city.stations.size() + world.State().city.lines.size(),
+              stationsAtFirst + linesAtFirst);
+}
+
+// REQ-272
+TEST(Transit, FloorMinutesFollowTheWorldsOwnSettings) {
+    const sim::WorldParams usual{.seed = 3, .robots = 1000};
+    sim::WorldParams slow = usual;
+    slow.settings.nav.stairFloorsPerMinute = 1;
+    slow.settings.nav.elevatorFloorsPerMinute = 2;
+    sim::World first = sim::World::Generate(usual);
+    sim::World second = sim::World::Generate(slow);
+    const std::vector<sim::Trip> fast = SomeTrips(first);
+    const std::vector<sim::Trip> slower = SomeTrips(second);
+    EXPECT_NE(fast, slower);
+    // Neither has touched what the other knows.
+    EXPECT_EQ(SomeTrips(first), fast);
+    // And a world whose settings are changed forgets the old ones.
+    first.SetSettings(slow.settings);
+    EXPECT_EQ(SomeTrips(first), slower);
 }

@@ -3,6 +3,9 @@
 #pragma once
 
 #include <cstdint>
+#include <vector>
+
+#include "mechapunk/sim/Settings.hpp"
 
 namespace mechapunk::sim {
 
@@ -17,6 +20,23 @@ struct Trip {
     // From reaching the platform to getting off the last train: waiting,
     // riding and changing.
     std::uint32_t minutesUnderground{};
+
+    bool operator==(const Trip&) const = default;
+};
+
+// The minutes it takes to change floors in a building of each height, by the
+// stairs or an elevator, worked out once for a world's settings. A cache: never
+// saved. REQ-272
+class FloorTimes {
+public:
+    // The same table, for these settings: made afresh if it was for others.
+    FloorTimes& For(const NavSettings& settings);
+    // Minutes to change `floors` floors in a building of `buildingFloors`.
+    [[nodiscard]] std::uint32_t Minutes(std::uint32_t buildingFloors, std::uint32_t floors);
+
+private:
+    NavSettings settings_;
+    std::vector<std::uint32_t> minutes_;  // One more than the minutes; 0: not known yet.
 };
 
 // The trip with its walking minutes scaled by `factorPercent`, rounded up.

@@ -179,6 +179,10 @@ public:
     [[nodiscard]] std::vector<Leg> Route(std::uint32_t fromStation,
                                          std::uint32_t toStation,
                                          double readyAt) const;
+    // The timetable the answers above come from; another metro has another one.
+    [[nodiscard]] const std::shared_ptr<const Timetable>& SharedTimetable() const noexcept {
+        return timetable_;
+    }
     // Every train of every line at `time`.
     [[nodiscard]] std::vector<TrainState> TrainsAt(double time) const;
     // One train of a line at `time`.

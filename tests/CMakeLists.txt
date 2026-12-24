@@ -11,6 +11,7 @@ add_executable(sim_tests
     TrackExtensionTests.cpp
     TimetableTests.cpp
     TimetableRideTests.cpp
+    RideMemoryTests.cpp
     RouteTests.cpp
     ElevatorTests.cpp
     BoardingTests.cpp
