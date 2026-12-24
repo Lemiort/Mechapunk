@@ -5,9 +5,9 @@ The same tree gives the same report: no timestamps, every list sorted.
 
 ## 1. Project health
 
-- REQs in the registry: 276 (257 implemented rules, 18 open, 1 paused)
-- Code coverage: 243 of 257 implemented rules (94.6%) carry an implementation tag
-- Test coverage: 157 of 257 implemented rules (61.1%) carry a test tag
+- REQs in the registry: 276 (258 implemented rules, 17 open, 1 paused)
+- Code coverage: 244 of 258 implemented rules (94.6%) carry an implementation tag
+- Test coverage: 158 of 258 implemented rules (61.2%) carry a test tag
 
 ### Anomalies
 
@@ -48,7 +48,6 @@ In the order ROADMAP.md recommends ("Recommended next"):
 
 | REQ | Feature file | Status | Step |
 | --- | --- | --- | --- |
-| REQ-273 | simulation-speed.md | Open | SP4 - The metro's night without timetables |
 | REQ-274 | simulation-speed.md | Open | SP5 - Homes and jobs at midnight |
 | REQ-275 | simulation-speed.md | Open | SP6 - Frames published on demand |
 | REQ-276 | simulation-speed.md | Open | SP7 - Weighing a venue costs less |
@@ -85,12 +84,12 @@ Covered counts a rule with both a code tag and a test tag, plus the test-side ru
 | rendering-and-weather.md | 21 | 0 | 21 | 5 | 5/21 (24%) |
 | robots-and-bodies.md | 22 | 2 | 22 | 16 | 16/22 (73%) |
 | shell-and-updater.md | 23 | 0 | 23 | 7 | 7/23 (30%) |
-| simulation-speed.md | 3 | 4 | 3 | 3 | 3/3 (100%) |
+| simulation-speed.md | 4 | 3 | 4 | 4 | 4/4 (100%) |
 | streets-and-lots.md | 14 | 0 | 13 | 6 | 6/14 (43%) |
 | testing-and-tooling.md | 10 | 1 | 6 | 6 | 6/10 (60%) |
 | ui-and-chronicle.md | 13 | 1 | 13 | 8 | 8/13 (62%) |
 | walks-and-routes.md | 13 | 0 | 13 | 10 | 10/13 (77%) |
-| **All files** | 257 | 19 | 243 | 151 | 151/257 (59%) |
+| **All files** | 258 | 18 | 244 | 152 | 152/258 (59%) |
 
 ## 4. Traceability matrix
 
@@ -258,7 +257,7 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 
 | REQ | Status | Rule | Code | Tests |
 | --- | --- | --- | --- | --- |
-| REQ-051 | Implemented | Metro opens stations as the town spreads (metro.stationReachMeters/minBuildings/stationCost, City Hall pays); the Metro Authority is founded with the… | `sim/src/MetroAuthority.cpp:76` | `tests/MetroAuthorityTests.cpp:41`, `tests/TransitGrowthTests.cpp:47`, `tests/TransitGrowthTests.cpp:54`, `tests/TransitGrowthTests.cpp:63` |
+| REQ-051 | Implemented | Metro opens stations as the town spreads (metro.stationReachMeters/minBuildings/stationCost, City Hall pays); the Metro Authority is founded with the… | `sim/src/MetroAuthority.cpp:76` | `tests/MetroAuthorityTests.cpp:42`, `tests/TransitGrowthTests.cpp:47`, `tests/TransitGrowthTests.cpp:54`, `tests/TransitGrowthTests.cpp:63` |
 | REQ-068 | Implemented | A guideway is saved: track nodes with two sides, cubic Bezier segments with lengths laid in mm once, crossings and platforms; moves are segment plus d… | `sim/include/mechapunk/sim/Guideway.hpp:3` | `tests/GuidewayTests.cpp:43`, `tests/GuidewayTests.cpp:59`, `tests/GuidewayTests.cpp:92`, `tests/SaveTests.cpp:316` |
 | REQ-069 | Implemented | Lines are saved paths over the guideway - stations, level, cycle of moves, stops including reversal stops - laid at generation and checked on load. | `sim/src/TrackLaying.cpp:1` | `tests/TrackLayingTests.cpp:205`, `tests/TrackLayingTests.cpp:229`, `tests/TrackLayingTests.cpp:269` |
 | REQ-070 | Implemented | A timetable built from guideway and lines keeps trains of different lines apart on shared track, crossings and switches; a grid city's timetable match… | `sim/include/mechapunk/sim/Timetable.hpp:3` | `tests/TimetableTests.cpp:125`, `tests/TimetableTests.cpp:248` |
@@ -266,10 +265,10 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ-072 | Implemented | Growth lays track round corners (quarter arcs, 15 m radius, 200 m/min), climbing or dropping 6 m on the curve; level follows street direction. | `sim/src/TrackExtension.cpp:163` | `tests/TrackExtensionTests.cpp:112` |
 | REQ-073 | Implemented | Lines can branch and share track: shared blocks split segments into junctions; the timetable holds both lines' trains apart on them. | `sim/src/TrackExtension.cpp:56` | `tests/TrackExtensionTests.cpp:206` |
 | REQ-074 | Implemented | City Hall opens a station at any reachable node and pays metro.trackCostPerBlock for its connecting track; an unconnected station waits and is retried… | `sim/src/TransitGrowth.cpp:275` | — |
-| REQ-075 | Implemented | Each line saves its own depot; depot track (spur, throat, sidings) is laid in the sim and trains leave by it; depots are only raised where track fits. | `sim/src/DepotTrack.cpp:1` | `tests/DepotTrackTests.cpp:19`, `tests/DepotTrackTests.cpp:54`, `tests/DepotTrackTests.cpp:85`, `tests/DepotTrackTests.cpp:134`, `tests/MetroAuthorityTests.cpp:185` |
+| REQ-075 | Implemented | Each line saves its own depot; depot track (spur, throat, sidings) is laid in the sim and trains leave by it; depots are only raised where track fits. | `sim/src/DepotTrack.cpp:1` | `tests/DepotTrackTests.cpp:20`, `tests/DepotTrackTests.cpp:55`, `tests/DepotTrackTests.cpp:86`, `tests/DepotTrackTests.cpp:135`, `tests/MetroAuthorityTests.cpp:186` |
 | REQ-076 | Implemented | The view draws the guideway - deck beams, rails, columns, bumpers, curves - with stations and stairs per platform; riders use the platform end their r… | `app/CityTracks.cpp:1` | `tests/MetroTests.cpp:281` |
 | REQ-077 | Implemented | Lines and stations are inspectable: a line page, a station page, and links from the robot page's riding line. | `app/InspectorLine.cpp:1` | — |
-| REQ-078 | Implemented | Save formats v52-v56: the guideway, lines, per-line depot and validation of the whole graph; validation refuses broken geometry, cycles and depots. | `sim/src/ValidationGuideway.cpp:1` | `tests/MetroAuthorityTests.cpp:186`, `tests/ValidationTests.cpp:181`, `tests/ValidationTests.cpp:217`, `tests/ValidationTests.cpp:237`, `tests/ValidationTests.cpp:308` |
+| REQ-078 | Implemented | Save formats v52-v56: the guideway, lines, per-line depot and validation of the whole graph; validation refuses broken geometry, cycles and depots. | `sim/src/ValidationGuideway.cpp:1` | `tests/MetroAuthorityTests.cpp:187`, `tests/ValidationTests.cpp:181`, `tests/ValidationTests.cpp:217`, `tests/ValidationTests.cpp:237`, `tests/ValidationTests.cpp:308` |
 | REQ-155 | Implemented | Detailed models draw the metro train - yellow body in glossy car paint that shows reflections of the city, black front mask, black doors, glass window… | `app/TrainLook.hpp:3`, `scripts/export_forma.py:36` | — |
 | REQ-156 | Implemented | Each car has two doors a side; the door leaves slide apart on the platform side as the doors open, standing round the sim's booked DoorAt points. | `app/CityTrains.cpp:63` | `tests/MetroModelTests.cpp:140` |
 | REQ-157 | Implemented | Seats and standing places fit the car: a seat sits at least 0.9 m from a door's middle and ends before the cab; 16 seats and 24 standing places fit. | `sim/include/mechapunk/sim/Boarding.hpp:47` | `tests/BoardingTests.cpp:39` |
@@ -277,8 +276,8 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ-159 | Implemented | A rider on a seated place is drawn sitting facing across the car toward the aisle; the driver sits in the cab's seat facing ahead. | `app/CityDrivers.cpp:36`, `app/RouteWalks.hpp:196` | — |
 | REQ-190 | Implemented | ArrivesFrom reads the arriving segment's span (both endpoints projected on the street axis), not its midpoint: segments spanning several street edges… | `sim/src/TransitGrowth.cpp:167` | `tests/TransitGrowthTests.cpp:91` |
 | REQ-191 | Implemented | The extension walk steps to the nearest node on the axis however far on it stands (street edges run 90-230 m), keeping per-node checks; lines extend o… | `sim/src/NetworkPlan.cpp:177` | `tests/TransitGrowthTests.cpp:133` |
-| REQ-192 | Implemented | New lines leave the lattice: every row and column is an axis; PlaceStops sets a stop at every node stationSpacingMeters or more from the one before. | `sim/src/NetworkPlan.cpp:333`, `sim/src/NetworkPlan.cpp:449` | `tests/TransitGrowthTests.cpp:188` |
-| REQ-193 | Implemented | Crossings are stations of both lines or the step does not cross: unserved ones drop pieces and stop extensions; every crossing is a transfer, and trip… | `sim/include/mechapunk/sim/NetworkPlan.hpp:24`, `sim/src/NetworkPlan.cpp:492` | `tests/TransitGrowthTests.cpp:233`, `tests/TransitGrowthTests.cpp:272` |
+| REQ-192 | Implemented | New lines leave the lattice: every row and column is an axis; PlaceStops sets a stop at every node stationSpacingMeters or more from the one before. | `sim/src/NetworkPlan.cpp:333`, `sim/src/NetworkPlan.cpp:452` | `tests/TransitGrowthTests.cpp:188` |
+| REQ-193 | Implemented | Crossings are stations of both lines or the step does not cross: unserved ones drop pieces and stop extensions; every crossing is a transfer, and trip… | `sim/include/mechapunk/sim/NetworkPlan.hpp:24`, `sim/src/NetworkPlan.cpp:495` | `tests/TransitGrowthTests.cpp:233`, `tests/TransitGrowthTests.cpp:272` |
 | REQ-194 | Implemented | The functional claim MetroGrowth.APlannedCityGrowsAGridOfLines passes on all 20 seeds (three lines in 15 days; grid invariant). | — | `tests/functional/MetroGrowthClaims.cpp:128` |
 | REQ-195 | Implemented | [historical-proof] The planner proposes steps again on a stalled play save: 3 stations and 2 lines grew to 11 stations and 3 lines over 4 nights, 40 t… | — | — |
 | REQ-210 | Implemented | Each metro stop's canopy carries a semi-transparent glass panel over its whole width and length (box y 3.55-3.60, trains' window-glass tint, opacity 0… | `app/CityStationRoofs.cpp:21` | — |
@@ -373,9 +372,9 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ | Status | Rule | Code | Tests |
 | --- | --- | --- | --- | --- |
 | REQ-270 | Implemented | `mechapunk-sim --speed` reports on standard error how long the simulated minutes took - ordinary ones, talks, half hours when shifts end, and midnight… | `tools/sim_runner/main.cpp:490`, `tools/sim_runner/SpeedReport.cpp:28` | `tests/SpeedReportTests.cpp:16`, `tests/SpeedReportTests.cpp:28`, `tests/SpeedReportTests.cpp:46`, `tests/SpeedReportTests.cpp:57` |
-| REQ-271 | Implemented | `Timetable::Ride` finds the next train by binary search: each stop keeps, per run, the latest arrival of any run up to it, which never falls, so one v… | `sim/include/mechapunk/sim/Timetable.hpp:205`, `sim/src/Timetable.cpp:53` | `tests/TimetableRideTests.cpp:237`, `tests/TimetableRideTests.cpp:245`, `tests/TimetableRideTests.cpp:261`, `tests/TimetableRideTests.cpp:277`, `tests/TimetableRideTests.cpp:286` |
+| REQ-271 | Implemented | `Timetable::Ride` finds the next train by binary search: each stop keeps, per run, the latest arrival of any run up to it, which never falls, so one v… | `sim/include/mechapunk/sim/Timetable.hpp:209`, `sim/src/Timetable.cpp:53` | `tests/TimetableRideTests.cpp:237`, `tests/TimetableRideTests.cpp:245`, `tests/TimetableRideTests.cpp:261`, `tests/TimetableRideTests.cpp:277`, `tests/TimetableRideTests.cpp:286` |
 | REQ-272 | Implemented | Robots that end a shift together ask the metro the same questions thousands of times a minute, so trip planning remembers its answers (`RideMemory`: 6… | `sim/include/mechapunk/sim/RideMemory.hpp:26`, `sim/src/Outings.cpp:134`, `sim/src/RideMemory.cpp:18`, `sim/src/Transit.cpp:63` | `tests/RideMemoryTests.cpp:65`, `tests/RideMemoryTests.cpp:80`, `tests/RideMemoryTests.cpp:97`, `tests/RideMemoryTests.cpp:112`, `tests/RideMemoryTests.cpp:129` +2 more |
-| REQ-273 | Open | SP4 - The metro's night without timetables | — | — |
+| REQ-273 | Implemented | Planning the metro's night asks for no timetable: how many trains a line has comes from that line's profile alone (`Timetable::TrainsFor`), where ever… | `sim/src/NetworkPlan.cpp:411`, `sim/src/Timetable.cpp:203`, `sim/src/TrackPaths.cpp:107` | `tests/DepotTrackTests.cpp:181`, `tests/MetroAuthorityTests.cpp:251`, `tests/TrackMarksTests.cpp:42`, `tests/TrackMarksTests.cpp:51`, `tests/TrackMarksTests.cpp:63` +1 more |
 | REQ-274 | Open | SP5 - Homes and jobs at midnight | — | — |
 | REQ-275 | Open | SP6 - Frames published on demand | — | — |
 | REQ-276 | Open | SP7 - Weighing a venue costs less | — | — |
@@ -392,7 +391,7 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ-164 | Implemented | Blocks differ in size: every column and row gap is drawn independently from [blockMinMeters, blockMaxMeters]. | `sim/include/mechapunk/sim/City.hpp:294`, `sim/src/City.cpp:108`, `sim/src/Streets.cpp:109` | `tests/CityStreetTests.cpp:119` |
 | REQ-165 | Implemented | Land between streets is a 1 m grid; a building takes a whole-metre lot rectangle fronting a street; land is derived, never saved. | `sim/include/mechapunk/sim/Land.hpp:14` | — |
 | REQ-166 | Implemented | Save format v79: every building has a saved Frontage (edge from/to, side, offset); the entrance is the lot's nearer end node. | `sim/include/mechapunk/sim/City.hpp:219`, `sim/include/mechapunk/sim/Land.hpp:74`, `sim/src/CityBuildings.cpp:177`, `sim/src/Land.cpp:261` | `tests/CityTests.cpp:133` |
-| REQ-167 | Implemented | Construction, redevelopment and depots (generated and later built) stand on free frontage found by FindFrontage on a LandMap. | `sim/include/mechapunk/sim/Land.hpp:149`, `sim/include/mechapunk/sim/TrackLaying.hpp:147`, `sim/src/ConstructionSites.cpp:38`, `sim/src/MetroAuthority.cpp:117` | `tests/MetroAuthorityTests.cpp:130` |
+| REQ-167 | Implemented | Construction, redevelopment and depots (generated and later built) stand on free frontage found by FindFrontage on a LandMap. | `sim/include/mechapunk/sim/Land.hpp:149`, `sim/include/mechapunk/sim/TrackLaying.hpp:165`, `sim/src/ConstructionSites.cpp:38`, `sim/src/MetroAuthority.cpp:117` | `tests/MetroAuthorityTests.cpp:131` |
 | REQ-168 | Implemented | The view draws buildings on their frontage lot with four facings; parks on free street-front stretches; depots on their lot. | `app/CityDepots.cpp:81`, `app/CityInteriors.cpp:283`, `app/CityMassing.cpp:95`, `app/CityRobots.cpp:220`, `app/CityStatic.cpp:138` +5 more | — |
 | REQ-169 | Implemented | Save format v80 removes CityLot, City::lots and kCornersPerNode; corners are gone, and validation fails a building without a frontage. | `sim/src/Validation.cpp:148` | — |
 | REQ-170 | Implemented | CentralityOf measures centrality in metres over the city's bounding box (one centrality; GridSizeOf is gone). | `sim/include/mechapunk/sim/City.hpp:314`, `sim/src/CityPlacement.cpp:46` | `tests/CityTests.cpp:149` |
@@ -443,7 +442,7 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ-081 | Implemented | Elevators: buildings of 4+ floors get one or two all-day sweeping cars; a car pass holds 8 riders; robots book a pass or take stairs, and worn or brok… | `sim/include/mechapunk/sim/Elevators.hpp:3` | `tests/ElevatorTests.cpp:16`, `tests/ElevatorTests.cpp:26`, `tests/ElevatorTests.cpp:40`, `tests/ElevatorTests.cpp:64`, `tests/NavigationTests.cpp:40` +2 more |
 | REQ-082 | Implemented | Train cars hold 16 seats and 24 standing places each, booked per place; a full train makes robots wait for the next run (up to 6), then walk. | `sim/include/mechapunk/sim/Settings.hpp:701` | `tests/BoardingTests.cpp:39`, `tests/BoardingTests.cpp:56`, `tests/BoardingTests.cpp:78`, `tests/NavigationTests.cpp:197` |
 | REQ-083 | Implemented | Robots board and alight through booked doors, in the car nearest their platform exit; waits stand beside the door's car on the platform. | `sim/src/Walks.cpp:193` | `tests/BoardingTests.cpp:48`, `tests/NavigationTests.cpp:228`, `tests/NavigationTests.cpp:291`, `tests/RouteWalksTests.cpp:72` |
-| REQ-084 | Implemented | Crowded lines get more trains: a 03:00 review adds one when a line left over 20 robots per train and headway stays above 1.5 minutes; City Hall pays m… | `sim/src/MetroAuthority.cpp:26` | `tests/MetroAuthorityTests.cpp:210` |
+| REQ-084 | Implemented | Crowded lines get more trains: a 03:00 review adds one when a line left over 20 robots per train and headway stays above 1.5 minutes; City Hall pays m… | `sim/src/MetroAuthority.cpp:26` | `tests/MetroAuthorityTests.cpp:211` |
 | REQ-085 | Implemented | Commuters learn crowded lines: a robot late for work because its trip beat the estimate leaves a minute earlier from then on, up to its generated punc… | `sim/src/Arrivals.cpp:136` | — |
 | REQ-086 | Implemented | The view rides the booked route: elevator cars drawn moving in glass shafts, boarding through the booked door to the booked place, with no jumps betwe… | `app/CityRoutes.cpp:1` | `tests/RouteWalksTests.cpp:92`, `tests/RouteWalksTests.cpp:123`, `tests/RouteWalksTests.cpp:181`, `tests/RouteWalksTests.cpp:469`, `tests/RouteWalksTests.cpp:524` |
 | REQ-087 | Implemented | The robot page shows the route as a table of linked rows (current step highlighted); Transport statistics plot robots left on platforms per day. | `app/InspectorRobot.cpp:279` | `tests/RouteListsTests.cpp:14`, `tests/RouteListsTests.cpp:51` |

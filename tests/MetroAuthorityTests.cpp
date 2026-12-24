@@ -7,6 +7,7 @@
 
 #include <algorithm>
 #include <cstdint>
+#include <memory>
 #include <optional>
 #include <vector>
 
@@ -243,4 +244,37 @@ TEST(MetroAuthority, ACrowdedLineGetsATrainAtThreeInTheMorning) {
     EXPECT_EQ(next->State().city.lines[crowded].trains, trains + 1);
     EXPECT_TRUE(sim::ValidateEconomy(next->State()).has_value());
     EXPECT_TRUE(sim::ValidateWorldState(next->State()));
+}
+
+// A timetable is worked out for a changed metro only: after a night that left
+// stations, lines and track as they were, the metro answers from the same one.
+// REQ-273
+TEST(MetroAuthority, AQuietNightKeepsTheTimetable) {
+    sim::SimSettings settings;
+    settings.city.plannedMetro = 1;
+    sim::World world = sim::World::Generate({.seed = 1, .robots = 3000, .settings = settings});
+    // The lines but for their counts of robots left on the platforms.
+    const auto linesNow = [&world] {
+        auto lines = world.State().city.lines;
+        for (sim::TransitLine& line : lines) {
+            line.crowdedToday = line.crowdedYesterday = 0;
+        }
+        return lines;
+    };
+    int quiet = 0;
+    int busy = 0;
+    for (int night = 0; night != 12; ++night) {
+        const std::shared_ptr<const sim::Timetable> before = world.GetMetro().SharedTimetable();
+        const auto lines = linesNow();
+        const auto segments = world.State().city.guideway.segments;
+        const std::size_t stations = world.State().city.stations.size();
+        world.RunFor(sim::kMinutesPerDay);
+        const sim::City& city = world.State().city;
+        const bool same = linesNow() == lines && city.guideway.segments == segments &&
+                          city.stations.size() == stations;
+        EXPECT_EQ(world.GetMetro().SharedTimetable() == before, same) << "night " << night;
+        ++(same ? quiet : busy);
+    }
+    EXPECT_GT(quiet, 0);
+    EXPECT_GT(busy, 0);
 }

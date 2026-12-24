@@ -210,10 +210,9 @@ void Lay(const City& city, Guideway& guideway, std::vector<TransitLine>& lines, 
     // the half along the line is the lot's width half.
     const double half = depot.lotWidth * 500.0;
     const double lead = at + (alongSign * (half - kSidingInsetMm));
-    const std::uint32_t trains = [&] {
-        const Timetable table(guideway, lines);
-        return std::max<std::uint32_t>(1, table.ProfileOf(line).trains);
-    }();
+    // The one line's count, not everybody's timetable: this is asked for every
+    // corner a depot might stand at. REQ-273
+    const std::uint32_t trains = std::max<std::uint32_t>(1, Timetable::TrainsFor(guideway, lines.at(line)));
     // The junction on the up track, and the up track's straight pieces through it.
     const double junction = lead - (alongSign * kCurveRadiusDepotMm);
     const TrackPoint joint = point(junction, -static_cast<double>(kTrackOffsetMm));

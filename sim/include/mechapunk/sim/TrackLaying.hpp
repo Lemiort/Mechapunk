@@ -15,6 +15,7 @@
 // (`kNoPlatform`) and where a down train meets its up train.
 
 #include <array>
+#include <cstddef>
 #include <cstdint>
 #include <expected>
 #include <optional>
@@ -70,10 +71,27 @@ struct LaidNetwork {
 [[nodiscard]] std::vector<bool> BlocksWithTrack(const City& city,
                                               const std::vector<std::uint32_t>& ignore = {});
 
+// The blocks each segment runs along, worked out once for asking the same with
+// many different `ignore`s. It holds while streets and track stay as they are,
+// so it is made where they do and never kept. REQ-273
+class TrackMarks {
+public:
+    explicit TrackMarks(const City& city);
+    // As `BlocksWithTrack` answers.
+    [[nodiscard]] std::vector<bool> Blocks(const std::vector<std::uint32_t>& ignore = {}) const;
+
+private:
+    std::size_t blocks_{};
+    std::vector<std::vector<std::uint32_t>> along_;  // Per segment.
+};
+
 // Whether the 53.5 m tail beyond an end `station`, reached from street node
 // `from`, runs over blocks free of track along them.
 [[nodiscard]] bool TailFits(const City& city, NodeId station, NodeId from,
                             const std::vector<std::uint32_t>& ignore = {});
+// The same, where the blocks that carry track are known already.
+[[nodiscard]] bool TailFits(const City& city, NodeId station, NodeId from,
+                            const std::vector<bool>& carries);
 
 // The segments of a line's turn at one end, stubs included: what ExtendLine
 // takes up there.

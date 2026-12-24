@@ -2,7 +2,7 @@
 
 How fast the city runs, how that is measured, and the data kept to make it fast. None of it may change a city's future: the same seed, settings and days give byte for byte the same log and save.
 
-REQ coverage: REQ-270..REQ-276 (open: REQ-273, REQ-274, REQ-275, REQ-276).
+REQ coverage: REQ-270..REQ-276 (open: REQ-274, REQ-275, REQ-276).
 
 What and why: `specs/003-simulation-speed/` holds the specification, the measurements, the design (`research.md`, `data-model.md`) and the task list. Its targets are for the development PC: days 4 to 6 of a 10000 robot city in 8 s (62.8 s before), a week of a town grown to day 1000 in 2 s (3.8 s before).
 
@@ -11,6 +11,7 @@ What and why: `specs/003-simulation-speed/` holds the specification, the measure
 - REQ-270 | `mechapunk-sim --speed` reports on standard error how long the simulated minutes took - ordinary ones, talks, half hours when shifts end, and midnights, each with its mean, worst and share - with the time to make or load the city and the peak memory; standard output stays the same but for the timing line. The guide, section 2 "Measuring speed", names the four cases, and every step of this file records its numbers in the table below. | tools/sim_runner/SpeedReport.hpp, tools/sim_runner/SpeedReport.cpp, tools/sim_runner/main.cpp, tests/SpeedReportTests.cpp
 - REQ-271 | `Timetable::Ride` finds the next train by binary search: each stop keeps, per run, the latest arrival of any run up to it, which never falls, so one very late run no longer makes every lookup go through hours of runs. The answers are those of a plain search over every run, to the last bit, on reversing lines and on loops. | sim/src/TimetableQueries.cpp, sim/src/Timetable.cpp, sim/include/mechapunk/sim/Timetable.hpp, tests/TimetableRideTests.cpp
 - REQ-272 | Robots that end a shift together ask the metro the same questions thousands of times a minute, so trip planning remembers its answers (`RideMemory`: 65536 places however large the city, emptied when the timetable is another; a booked route still asks the metro itself). `Decide` passes on the rooms it holds and tests whether a venue is open before it plans the way home, and the minutes between floors come from a table made for the world's own settings. Neither is saved, and a world plans as one freshly loaded does. | sim/src/RideMemory.cpp, sim/include/mechapunk/sim/RideMemory.hpp, sim/src/Transit.cpp, sim/src/Outings.cpp, tests/RideMemoryTests.cpp, tests/TransitTests.cpp
+- REQ-273 | Planning the metro's night asks for no timetable: how many trains a line has comes from that line's profile alone (`Timetable::TrainsFor`), where every corner a depot might stand at used to build everybody's whole day, and which street blocks each piece of track runs along is worked out once per planning call (`TrackMarks`), never kept. A night that changes no station, line or track leaves the metro its timetable. Answers cannot tell the old way from the new in the depot's case, so only the measurement below guards it. | sim/src/Timetable.cpp, sim/src/DepotTrack.cpp, sim/src/TrackPaths.cpp, sim/src/NetworkPlan.cpp, sim/include/mechapunk/sim/TrackLaying.hpp, tests/TrackMarksTests.cpp, tests/DepotTrackTests.cpp, tests/MetroAuthorityTests.cpp
 
 ## Speed measured
 
@@ -30,22 +31,12 @@ Best of three runs on the development PC (Ryzen 5 7600), seed 1, by `mechapunk-s
 | REQ-272 | city of 10000, days 4 to 6 | 6.37 (17.02 before) | 678 | 0.59 | 0.56 / 0.59 | 299 MB, from a save |
 | REQ-272 | city of 30000, day 1 | 18.44 (54.41 before) | 78 | 6.28 | 6.28 | 85 MB |
 | REQ-272 | town, the week after day 1000 | 3.03 (3.31 before) | 3328 | 1.31 | 0.31 / 1.31 | 171 MB, from a save |
+| REQ-273 | town, the week after day 1000 | 1.82 (2.96 before) | 5527 | 0.37 | 0.14 / 0.37 | 171 MB, from a save |
+| REQ-273 | city of 10000, days 1 to 3 | 6.12 (6.29 before) | 706 | 0.65 | 0.63 / 0.65 | 38 MB |
 
 Reading a save takes several times the memory of the city it holds, so only the runs that start from a seed show what the city itself needs: 36 MB at 10000 robots, 83 MB at 30000. One game minute takes 4.4 ms at 10000 robots and 41.8 ms at 30000 on the first days: three times the robots, nine times the work. With REQ-272 a save of 30000 robots still loads in 1.8 s with a peak of 740 MB, as before.
 
 ## Open and paused steps
-
-#### REQ-273 (Open): SP4 - The metro's night without timetables
-
-- Status: Open (planned, dispatchable)
-- Module(s): depot-track, metro-authority, track-laying, transit-growth
-- Save change: no
-- Depends on: REQ-270
-- Context: 40% of a grown town's midnight is `DepotTrackFits`, which builds the whole day's timetable of every line for every candidate corner only to read how many trains one line has.
-- Do: `Timetable::TrainsFor` works out one line's profile; `PlanNetwork` marks once which blocks each track segment runs along.
-- Tests: `tests/DepotTrackTests.cpp`, `tests/MetroAuthorityTests.cpp`, `tests/TrackMarksTests.cpp` - the same numbers and blocks as before, and no new timetable after a night that changed nothing.
-- Check: build, ctest, `ctest -L functional`, the quick run, `specs/003-simulation-speed/contracts/same-city.md` with the town at day 1000 too.
-- Open files: `sim/src/DepotTrack.cpp`, `sim/src/TrackPaths.cpp`, `sim/src/NetworkPlan.cpp`
 
 #### REQ-274 (Open): SP5 - Homes and jobs at midnight
 

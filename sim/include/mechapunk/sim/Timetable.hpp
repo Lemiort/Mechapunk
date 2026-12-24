@@ -45,6 +45,10 @@ class Timetable {
 public:
     explicit Timetable(const Guideway& guideway, const std::vector<TransitLine>& lines);
 
+    // How many trains a timetable gives a line, as its profile says, without
+    // placing anybody's day. REQ-273
+    [[nodiscard]] static std::uint32_t TrainsFor(const Guideway& guideway, const TransitLine& line);
+
     // A line's run profile: minutes from a run's start, one per stop of
     // `TransitLine::stops` in cycle order.
     struct StopTime {
@@ -227,6 +231,7 @@ private:
     };
 
     void AddBlocks(const Guideway& guideway);
+    Timetable() = default;
     void BuildLine(const Guideway& guideway, const TransitLine& saved);
     // One service day's runs of one line, against the blocks the lines placed
     // before it already hold.

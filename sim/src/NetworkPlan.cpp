@@ -407,7 +407,10 @@ std::optional<NetworkStep> PlanNetwork(const City& city, const std::vector<Commu
     const std::int64_t spacing =
         std::max<std::int64_t>(1, (settings.stationSpacingMeters + (block / 2)) / block) * block;
     const std::int64_t lineSpacing = std::max<std::int64_t>(settings.lineSpacingMeters, block);
-    const std::vector<bool> carries = BlocksWithTrack(city);
+    // Which blocks carry track, asked again below for every end of every line.
+    // REQ-273
+    const TrackMarks marks(city);
+    const std::vector<bool> carries = marks.Blocks();
     // Where buildings stand: a stretch of street with none near is not served.
     std::vector<bool> built(city.nodes.size(), false);
     for (const Building& building : city.buildings) {
@@ -471,12 +474,12 @@ std::optional<NetworkStep> PlanNetwork(const City& city, const std::vector<Commu
                 }
                 Placed placed = PlaceStops(city, piece, spacing, true);
                 piece.clear();
-                while (placed.stops.size() >= 2 && !TailFits(city, placed.path.front(), placed.path[1])) {
+                while (placed.stops.size() >= 2 && !TailFits(city, placed.path.front(), placed.path[1], carries)) {
                     placed.stops.erase(placed.stops.begin());
                     placed.path.erase(placed.path.begin(), std::ranges::find(placed.path, placed.stops.front()));
                 }
                 while (placed.stops.size() >= 2 &&
-                       !TailFits(city, placed.path.back(), placed.path[placed.path.size() - 2])) {
+                       !TailFits(city, placed.path.back(), placed.path[placed.path.size() - 2], carries)) {
                     placed.stops.pop_back();
                     placed.path.erase(std::ranges::find(placed.path, placed.stops.back()) + 1, placed.path.end());
                 }
@@ -541,7 +544,8 @@ std::optional<NetworkStep> PlanNetwork(const City& city, const std::vector<Commu
             const std::int32_t dx = (e.x > b.x) - (e.x < b.x);
             const std::int32_t dz = (e.z > b.z) - (e.z < b.z);
             const bool alongX = dx != 0;
-            const std::vector<bool> free = BlocksWithTrack(city, tail);
+            // The tail there is taken up when the line is extended.
+            const std::vector<bool> taken = marks.Blocks(tail);
             std::vector<NodeId> path{end};
             for (;;) {
                 const CityNode& here = city.nodes[path.back().value];
@@ -553,7 +557,7 @@ std::optional<NetworkStep> PlanNetwork(const City& city, const std::vector<Commu
                     break;
                 }
                 const auto edge = grid.Edge(path.back(), *next);
-                if (!edge || free[*edge] || !built[next->value] || TurnsAt(city, *next) ||
+                if (!edge || taken[*edge] || !built[next->value] || TurnsAt(city, *next) ||
                     TooCloseToParallel(city, *next, alongX, lineSpacing, line)) {
                     break;
                 }
@@ -591,7 +595,7 @@ std::optional<NetworkStep> PlanNetwork(const City& city, const std::vector<Commu
                 }
                 const auto upTo = std::ranges::find(path, last);
                 const std::vector<NodeId> stretch(path.begin(), upTo + 1);
-                if (!TailFits(city, last, stretch[stretch.size() - 2], tail)) {
+                if (!TailFits(city, last, stretch[stretch.size() - 2], taken)) {
                     continue;
                 }
                 NetworkStep step{.extend = true, .line = line, .atEnd = atEnd, .path = stretch};

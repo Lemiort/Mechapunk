@@ -11,6 +11,7 @@
 #include "mechapunk/sim/Land.hpp"
 #include "mechapunk/sim/Metro.hpp"
 #include "mechapunk/sim/Settings.hpp"
+#include "mechapunk/sim/Timetable.hpp"
 #include "mechapunk/sim/TrackLaying.hpp"
 #include "mechapunk/sim/World.hpp"
 
@@ -175,3 +176,21 @@ TEST(DepotTrack, APlannedCitysDepotTrackEndsInItsOwnDepot) {
     }
 }
 
+// A depot is laid with a siding per train, and how many trains a line has is
+// known without a timetable for everybody.
+// REQ-273
+TEST(DepotTrack, TrainsForIsWhatAWholeTimetableGives) {
+    sim::City city = sim::World::Generate({.seed = 5, .robots = 2000}).State().city;
+    ASSERT_FALSE(city.lines.empty());
+    for (const std::uint32_t trains : {0U, 1U, 4U}) {  // 0: as many as the headway asks for.
+        for (sim::TransitLine& line : city.lines) {
+            line.trains = trains;
+        }
+        const sim::Timetable whole(city.guideway, city.lines);
+        for (std::uint32_t line = 0; line != city.lines.size(); ++line) {
+            EXPECT_EQ(sim::Timetable::TrainsFor(city.guideway, city.lines[line]),
+                      whole.ProfileOf(line).trains)
+                << "line " << line << ", " << trains << " trains";
+        }
+    }
+}

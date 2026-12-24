@@ -200,6 +200,13 @@ void Timetable::BuildLine(const Guideway& guideway, const TransitLine& saved) {
     profile.headwayMinutes = time / static_cast<double>(profile.trains);
 }
 
+// REQ-273
+std::uint32_t Timetable::TrainsFor(const Guideway& guideway, const TransitLine& line) {
+    Timetable alone;
+    alone.BuildLine(guideway, line);
+    return alone.lines_.front().profile.trains;
+}
+
 // Runs of one service day, minutes from its start, each train's runs back to
 // back; a run that would enter a held block waits at its previous stop.
 void Timetable::PlaceLine(std::uint32_t line) {

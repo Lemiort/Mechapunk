@@ -67,11 +67,11 @@
 
 ### REQ-273: the metro's night
 
-- [ ] T021 [P] [US2] In `tests/DepotTrackTests.cpp` add: `Timetable::TrainsFor` equals the profile's trains of a full timetable for every line, with `TransitLine::trains` 0 and set. In `tests/MetroAuthorityTests.cpp` add: after a midnight that changed no station, line, train or track, `GetMetro()` still answers from the same timetable; after a night that laid track, from a new one (FR-020)
-- [ ] T022 [P] [US2] Create `tests/TrackMarksTests.cpp`: for a grown town, blocks with track from data-model.md `Track marks` equal `BlocksWithTrack` worked out afresh, with nothing ignored and with each line's tail ignored
-- [ ] T023 [US2] Add `Timetable::TrainsFor(guideway, line)` to `sim/include/mechapunk/sim/Timetable.hpp` and `sim/src/Timetable.cpp`, building the one profile; use it in `Lay` in `sim/src/DepotTrack.cpp` so that no timetable is built there; tag `// REQ-273` (research.md R5)
-- [ ] T024 [US2] Add data-model.md `Track marks` to `sim/include/mechapunk/sim/TrackLaying.hpp` and `sim/src/TrackPaths.cpp`; make them once in `PlanNetwork` in `sim/src/NetworkPlan.cpp` and pass them to its checks as a parameter, not through a global as the prototype did
-- [ ] T025 [US2] Run `ctest --test-dir build/build/Release -L functional` and compare its failures with the commit before; compare the town at day 1000 too; close REQ-273 in `docs/requirements/simulation-speed.md`
+- [X] T021 [P] [US2] In `tests/DepotTrackTests.cpp` add: `Timetable::TrainsFor` equals the profile's trains of a full timetable for every line, with `TransitLine::trains` 0 and set. In `tests/MetroAuthorityTests.cpp` add: after a midnight that changed no station, line, train or track, `GetMetro()` still answers from the same timetable; after a night that laid track, from a new one (FR-020)
+- [X] T022 [P] [US2] Create `tests/TrackMarksTests.cpp`: for a grown town, blocks with track from data-model.md `Track marks` equal `BlocksWithTrack` worked out afresh, with nothing ignored and with each line's tail ignored
+- [X] T023 [US2] Add `Timetable::TrainsFor(guideway, line)` to `sim/include/mechapunk/sim/Timetable.hpp` and `sim/src/Timetable.cpp`, building the one profile; use it in `Lay` in `sim/src/DepotTrack.cpp` so that no timetable is built there; tag `// REQ-273` (research.md R5)
+- [X] T024 [US2] Add data-model.md `Track marks` to `sim/include/mechapunk/sim/TrackLaying.hpp` and `sim/src/TrackPaths.cpp`; make them once in `PlanNetwork` in `sim/src/NetworkPlan.cpp` and pass them to its checks as a parameter, not through a global as the prototype did
+- [X] T025 [US2] Run `ctest --test-dir build/build/Release -L functional` and compare its failures with the commit before; compare the town at day 1000 too; close REQ-273 in `docs/requirements/simulation-speed.md`
 
 ### REQ-274, first half: openings
 

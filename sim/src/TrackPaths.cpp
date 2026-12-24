@@ -58,48 +58,82 @@ bool Along(double ax, double az, double bx, double bz, const CityNode& u, const 
     return high - low >= 1000.0;
 }
 
+// Calls `visit` with every block (edge index) `segment` runs along that
+// `wanted` asks about; a curve may come to the same block twice.
+template <typename Wanted, typename Visit>
+void ForBlocksAlong(const City& city, const TrackSegment& segment, const Wanted& wanted,
+                    const Visit& visit) {
+    const auto mark = [&](double ax, double az, double bx, double bz) {
+        for (std::uint32_t edge = 0; edge != city.edges.size(); ++edge) {
+            if (wanted(edge) && Along(ax, az, bx, bz, city.nodes.at(city.edges[edge].from.value),
+                                      city.nodes.at(city.edges[edge].to.value))) {
+                visit(edge);
+            }
+        }
+    };
+    const TrackPoint& a = city.guideway.nodes.at(segment.from.node);
+    const TrackPoint& b = city.guideway.nodes.at(segment.to.node);
+    if (segment.metersPerMinute != kCurveMetersPerMinute) {
+        mark(a.x, a.z, b.x, b.z);
+        return;
+    }
+    // A curve runs along the two blocks it joins, 15 m into each: as two
+    // straight pieces through the corner it rounds, the one of (a.x, b.z)
+    // and (b.x, a.z) its handles point to.
+    const double c1x = segment.control1.x - a.x;
+    const double c1z = segment.control1.z - a.z;
+    const bool alongX = std::abs(c1x) > std::abs(c1z);
+    const double cx = alongX ? b.x : a.x;
+    const double cz = alongX ? a.z : b.z;
+    mark(a.x, a.z, cx, cz);
+    mark(cx, cz, b.x, b.z);
+}
+
 }  // namespace
 
 std::vector<bool> BlocksWithTrack(const City& city, const std::vector<std::uint32_t>& ignore) {
     std::vector<bool> carries(city.edges.size(), false);
-    const Guideway& guideway = city.guideway;
-    const auto mark = [&](double ax, double az, double bx, double bz) {
-        for (std::size_t edge = 0; edge != city.edges.size(); ++edge) {
-            if (!carries[edge] && Along(ax, az, bx, bz, city.nodes.at(city.edges[edge].from.value),
-                                        city.nodes.at(city.edges[edge].to.value))) {
-                carries[edge] = true;
+    const auto& segments = city.guideway.segments;
+    for (std::uint32_t index = 0; index != segments.size(); ++index) {
+        if (!std::ranges::contains(ignore, index)) {
+            ForBlocksAlong(
+                city, segments[index], [&](std::uint32_t block) { return !carries[block]; },
+                [&](std::uint32_t block) { carries[block] = true; });
+        }
+    }
+    return carries;
+}
+
+// REQ-273
+TrackMarks::TrackMarks(const City& city) : blocks_(city.edges.size()) {
+    along_.reserve(city.guideway.segments.size());
+    for (const TrackSegment& segment : city.guideway.segments) {
+        auto& along = along_.emplace_back();
+        ForBlocksAlong(
+            city, segment, [](std::uint32_t) { return true; },
+            [&](std::uint32_t block) { along.push_back(block); });
+    }
+}
+
+std::vector<bool> TrackMarks::Blocks(const std::vector<std::uint32_t>& ignore) const {
+    std::vector<bool> carries(blocks_, false);
+    for (std::uint32_t index = 0; index != along_.size(); ++index) {
+        if (!std::ranges::contains(ignore, index)) {
+            for (const std::uint32_t block : along_[index]) {
+                carries[block] = true;
             }
         }
-    };
-    for (std::uint32_t index = 0; index != guideway.segments.size(); ++index) {
-        if (std::ranges::contains(ignore, index)) {
-            continue;
-        }
-        const TrackSegment& segment = guideway.segments[index];
-        const TrackPoint& a = guideway.nodes.at(segment.from.node);
-        const TrackPoint& b = guideway.nodes.at(segment.to.node);
-        if (segment.metersPerMinute != kCurveMetersPerMinute) {
-            mark(a.x, a.z, b.x, b.z);
-            continue;
-        }
-        // A curve runs along the two blocks it joins, 15 m into each: as two
-        // straight pieces through the corner it rounds, the one of (a.x, b.z)
-        // and (b.x, a.z) its handles point to.
-        const double c1x = segment.control1.x - a.x;
-        const double c1z = segment.control1.z - a.z;
-        const bool alongX = std::abs(c1x) > std::abs(c1z);
-        const double cx = alongX ? b.x : a.x;
-        const double cz = alongX ? a.z : b.z;
-        mark(a.x, a.z, cx, cz);
-        mark(cx, cz, b.x, b.z);
     }
     return carries;
 }
 
 bool TailFits(const City& city, NodeId station, NodeId from, const std::vector<std::uint32_t>& ignore) {
+    return TailFits(city, station, from, BlocksWithTrack(city, ignore));
+}
+
+bool TailFits(const City& city, NodeId station, NodeId from, const std::vector<bool>& carries) {
     // The tail runs 53.5 m on past the station: the next block and part of
     // the one after it, both of which must be free of track along them.
-    const std::vector<bool> carries = BlocksWithTrack(city, ignore);
     const CityNode& end = city.nodes.at(station.value);
     const CityNode& back = city.nodes.at(from.value);
     const std::int32_t dx = (end.x > back.x) - (end.x < back.x);
@@ -130,8 +164,6 @@ bool TailFits(const City& city, NodeId station, NodeId from, const std::vector<s
     }
     return true;
 }
-
-
 
 std::vector<NodeId> PlanTrackPath(const City& city, NodeId from, NodeId before, NodeId to,
                                   bool shareTrack, const std::vector<std::uint32_t>& ignore) {
