@@ -54,6 +54,22 @@ The host of the game, without its window: `SimulationHost` on the save of a city
 
 Reading a save takes several times the memory of the city it holds, so only the runs that start from a seed show what the city itself needs: 36 MB at 10000 robots, 83 MB at 30000. One game minute takes 4.4 ms at 10000 robots and 41.8 ms at 30000 on the first days: three times the robots, nine times the work. With REQ-272 a save of 30000 robots still loads in 1.8 s with a peak of 740 MB, as before.
 
+After all steps, the first day of a new city, side by side (REQ-270, seed 1, the better of two runs; one run of 30000 before):
+
+| | 10000 robots | 30000 robots | Growth |
+| --- | ---: | ---: | ---: |
+| One game minute before | 3.68 ms | 39.1 ms | 10.6 times |
+| One game minute now | 0.52 ms | 4.53 ms | 8.7 times |
+| Midnight before | 0.72 s | 6.11 s | 8.5 times |
+| Midnight now | 0.04 s | 0.22 s | 5.7 times |
+| Peak memory before | 32 MB | 82 MB | 2.6 times |
+| Peak memory now | 34 MB | 85 MB | 2.5 times |
+| Making the city (untouched) | 1.6 s | 15.8 s | 9.8 times |
+
+What is kept to save time takes 2 MB and 3 MB of that. The measurement repeats within 5% on a quiet PC (the REQ-276 rows were run twice: 1%, 1%, 5% and 4% apart); loading varies more, with single runs far above the rest. The tests give the same result with twelve cities running beside them.
+
+The final target is 10 million robots at x1, which leaves 60 s for a game minute. The work still grows with nearly the square of the robots, for each weighs every venue in the city: carried on from these two sizes, a minute would take about 7 minutes, some seven times too long. If the work grew with the robots alone, it would take 1.5 s. So the next step towards the target is that robots weigh only venues near them, which changes how cities play out and needs a specification of its own; making a city that large is the other obstacle. These are extrapolations over a factor of 300, not measurements.
+
 ## Pending user checks
 
 - User to check fast-forward in the game (REQ-275): `specs/003-simulation-speed/quickstart.md`, "In the game", steps 1 to 7.

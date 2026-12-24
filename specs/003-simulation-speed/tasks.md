@@ -125,15 +125,15 @@
 
 **Independent test**: T042 and T043.
 
-- [ ] T042 [US6] Run each case of quickstart.md "Speed" twice on one build and record the spread in the REQ-270 entry of `docs/requirements/simulation-speed.md`; check that ctest gives the same result with the PC busy (spec US6 scenario 3)
-- [ ] T043 [US6] In a throwaway copy bring back each old way in turn and see a test fail: `Ride` starting as far back as the latest run (`tests/TimetableRideTests.cpp`), a ride memory that never remembers, and one that is not emptied (`tests/RideMemoryTests.cpp`). Strengthen a test that does not fail (FR-016)
-- [ ] T044 [US6] Record 10,000 and 30,000 robots side by side after all steps, with time per game minute and memory, and what that means for 10 million robots at x1 (FR-018); check that kept data at 30,000 is at most four times that at 10,000 (FR-019); in the REQ-270 entry of `docs/requirements/simulation-speed.md`
+- [X] T042 [US6] Run each case of quickstart.md "Speed" twice on one build and record the spread in the REQ-270 entry of `docs/requirements/simulation-speed.md`; check that ctest gives the same result with the PC busy (spec US6 scenario 3)
+- [X] T043 [US6] In a throwaway copy bring back each old way in turn and see a test fail: `Ride` starting as far back as the latest run (`tests/TimetableRideTests.cpp`), a ride memory that never remembers, and one that is not emptied (`tests/RideMemoryTests.cpp`). Strengthen a test that does not fail (FR-016)
+- [X] T044 [US6] Record 10,000 and 30,000 robots side by side after all steps, with time per game minute and memory, and what that means for 10 million robots at x1 (FR-018); check that kept data at 30,000 is at most four times that at 10,000 (FR-019); in the REQ-270 entry of `docs/requirements/simulation-speed.md`
 
 ## Phase 9: Polish
 
-- [ ] T045 Run contracts/same-city.md between the REQ-270 runner and the last build, all four cases and the town at day 1000 (SC-006); confirm that `git log -p` since T004 shows no change (FR-002) to `sim/include/mechapunk/sim/Save.hpp`, `tests/fixtures/` or the settings
-- [ ] T046 Fill a last column of measured results into "Targets confirmed" in `specs/003-simulation-speed/plan.md`; tick this file; commit and push
-- [ ] T047 Report to the user: results against SC-001 to SC-008, the in-game checks still to do, and the late trains (research.md R10) as a candidate for `/speckit-bug-assess`
+- [X] T045 Run contracts/same-city.md between the REQ-270 runner and the last build, all four cases and the town at day 1000 (SC-006); confirm that `git log -p` since T004 shows no change (FR-002) to `sim/include/mechapunk/sim/Save.hpp`, `tests/fixtures/` or the settings
+- [X] T046 Fill a last column of measured results into "Targets confirmed" in `specs/003-simulation-speed/plan.md`; tick this file; commit and push
+- [X] T047 Report to the user: results against SC-001 to SC-008, the in-game checks still to do, and the late trains (research.md R10) as a candidate for `/speckit-bug-assess`
 
 ## Dependencies and order
 

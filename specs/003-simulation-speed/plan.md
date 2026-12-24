@@ -46,15 +46,15 @@ FR-001..003 bind every step. SP1 comes first although US6 is P3, because every l
 
 Prototype against today, development PC. The PC ran up to a third slower in some sessions, so compare only numbers of one session (R1).
 
-| Criterion | Target | Today | Prototype | Verdict |
-| --- | --- | --- | --- | --- |
-| SC-001 days 4 to 6, 10,000 | 8 s | 62.8 s | 5.3 to 6.8 s | confirmed |
-| SC-002 game day at x10000 | 10 s | not measured | 8.7 s | confirmed |
-| SC-003 slowdown in days 4 to 6 | 20% | 74% | 9%, with SP2 and SP3 only | confirmed |
-| SC-004 longest minute / midnight, 10,000 | 0.3 / 0.15 s | 1.75 / 0.56 s | 0.17 / 0.07 s | confirmed |
-| SC-005 midnight / first day, 30,000 | 1 s / a quarter | 6.7 s / 59.2 s | 0.28 / 14.4 s at worst | confirmed |
-| SC-007 memory, 30,000 | +50 MB | - | 86 MB peak in all, table 2 MB | confirmed; loading is checked in SP3 |
-| SC-008 town week / midnight mean / worst | 2 / 0.1 / 0.4 s | 3.8 / 0.34 / 1.40 s | 2.2 / 0.15 / 0.39 s in a slow session | mean corrected to 0.15 s; week is tight |
+| Criterion | Target | Today | Prototype | Verdict | Result (2026-12-24) |
+| --- | --- | --- | --- | --- | --- |
+| SC-001 days 4 to 6, 10,000 | 8 s | 62.8 s | 5.3 to 6.8 s | confirmed | 2.55 s: met |
+| SC-002 game day at x10000 | 10 s | not measured | 8.7 s | confirmed | 8.7 s, host without the window: met; in the game to be checked by the user |
+| SC-003 slowdown in days 4 to 6 | 20% | 74% | 9%, with SP2 and SP3 only | confirmed | 2%: met |
+| SC-004 longest minute / midnight, 10,000 | 0.3 / 0.15 s | 1.75 / 0.56 s | 0.17 / 0.07 s | confirmed | 0.06 / 0.04 s: met |
+| SC-005 midnight / first day, 30,000 | 1 s / a quarter | 6.7 s / 59.2 s | 0.28 / 14.4 s at worst | confirmed | 0.22 / 6.5 s: met |
+| SC-007 memory, 30,000 | +50 MB | - | 86 MB peak in all, table 2 MB | confirmed; loading is checked in SP3 | +3 MB, loading as before: met |
+| SC-008 town week / midnight mean / worst | 2 / 0.1 / 0.4 s | 3.8 / 0.34 / 1.40 s | 2.2 / 0.15 / 0.39 s in a slow session | mean corrected to 0.15 s; week is tight | 1.54 / 0.11 / 0.33 s: met |
 
 ## Constitution Check
 
