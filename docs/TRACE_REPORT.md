@@ -5,9 +5,9 @@ The same tree gives the same report: no timestamps, every list sorted.
 
 ## 1. Project health
 
-- REQs in the registry: 276 (259 implemented rules, 16 open, 1 paused)
-- Code coverage: 245 of 259 implemented rules (94.6%) carry an implementation tag
-- Test coverage: 159 of 259 implemented rules (61.4%) carry a test tag
+- REQs in the registry: 276 (260 implemented rules, 15 open, 1 paused)
+- Code coverage: 246 of 260 implemented rules (94.6%) carry an implementation tag
+- Test coverage: 160 of 260 implemented rules (61.5%) carry a test tag
 
 ### Anomalies
 
@@ -48,7 +48,6 @@ In the order ROADMAP.md recommends ("Recommended next"):
 
 | REQ | Feature file | Status | Step |
 | --- | --- | --- | --- |
-| REQ-275 | simulation-speed.md | Open | SP6 - Frames published on demand |
 | REQ-276 | simulation-speed.md | Open | SP7 - Weighing a venue costs less |
 | REQ-242 | testing-and-tooling.md | Open | U1 - A sanitized test build (build, tests) |
 | REQ-253 | buildings-and-kit.md | Open | V1 - Halls of a venue building in one function |
@@ -83,12 +82,12 @@ Covered counts a rule with both a code tag and a test tag, plus the test-side ru
 | rendering-and-weather.md | 21 | 0 | 21 | 5 | 5/21 (24%) |
 | robots-and-bodies.md | 22 | 2 | 22 | 16 | 16/22 (73%) |
 | shell-and-updater.md | 23 | 0 | 23 | 7 | 7/23 (30%) |
-| simulation-speed.md | 5 | 2 | 5 | 5 | 5/5 (100%) |
+| simulation-speed.md | 6 | 1 | 6 | 6 | 6/6 (100%) |
 | streets-and-lots.md | 14 | 0 | 13 | 6 | 6/14 (43%) |
 | testing-and-tooling.md | 10 | 1 | 6 | 6 | 6/10 (60%) |
 | ui-and-chronicle.md | 13 | 1 | 13 | 8 | 8/13 (62%) |
 | walks-and-routes.md | 13 | 0 | 13 | 10 | 10/13 (77%) |
-| **All files** | 259 | 17 | 245 | 153 | 153/259 (59%) |
+| **All files** | 260 | 16 | 246 | 154 | 154/260 (59%) |
 
 ## 4. Traceability matrix
 
@@ -249,7 +248,7 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ-265 | Implemented | The settings screen exposes SSR on/off, reach, step size and count, shadow resolution (point resolution derived as resolution / 4), bloom and tone map… | `app/GameRenderer.cpp:409`, `app/GameRenderer.hpp:219`, `app/GraphicsSettings.cpp:10`, `app/GraphicsSettings.hpp:142` | `tests/GraphicsSettingsTests.cpp:9`, `tests/GraphicsSettingsTests.cpp:450` |
 | REQ-266 | Implemented | The main menu edits the same settings with no renderer, through its Settings button (REQ-267): what is saved there takes effect from the next game ses… | `app/MainMenu.cpp:183`, `app/MainMenu.hpp:150` | — |
 | REQ-267 | Implemented | The settings screen edits a draft: Save clamps it, puts it in effect and stores it - a failed write is logged and the values hold for the run - Cancel… | `app/GraphicsSettings.cpp:10`, `app/GraphicsSettings.hpp:124`, `app/GraphicsSettings.hpp:130`, `app/GraphicsSettings.hpp:142`, `app/main.cpp:101` +2 more | `tests/GraphicsSettingsTests.cpp:412`, `tests/GraphicsSettingsTests.cpp:427`, `tests/GraphicsSettingsTests.cpp:440`, `tests/GraphicsSettingsTests.cpp:450`, `tests/GraphicsSettingsTests.cpp:469` +1 more |
-| REQ-268 | Implemented | In a running city Esc first clears any selection - the room or robot, then the building and every other page - and with nothing selected pauses the ci… | `app/GamePause.cpp:6`, `app/GameWindow.cpp:156`, `app/PauseMenu.cpp:5`, `app/PauseMenu.hpp:19`, `app/PauseMenu.hpp:23` +5 more | `tests/PauseMenuTests.cpp:7`, `tests/PauseMenuTests.cpp:17`, `tests/PauseMenuTests.cpp:25`, `tests/PauseMenuTests.cpp:37`, `tests/PauseMenuTests.cpp:46` +6 more |
+| REQ-268 | Implemented | In a running city Esc first clears any selection - the room or robot, then the building and every other page - and with nothing selected pauses the ci… | `app/GamePause.cpp:6`, `app/GameWindow.cpp:158`, `app/PauseMenu.cpp:5`, `app/PauseMenu.hpp:19`, `app/PauseMenu.hpp:23` +5 more | `tests/PauseMenuTests.cpp:7`, `tests/PauseMenuTests.cpp:17`, `tests/PauseMenuTests.cpp:25`, `tests/PauseMenuTests.cpp:37`, `tests/PauseMenuTests.cpp:46` +6 more |
 | REQ-269 | Implemented | The pause menu's Exit to main menu saves the city like the exit to the desktop and shows the main menu again, any number of times in one run; the menu… | `app/GameWindow.cpp:75`, `app/main.cpp:63`, `app/main.cpp:96`, `app/MainMenu.cpp:72`, `app/MainMenu.cpp:386` +4 more | `tests/MenuTests.cpp:49`, `tests/MenuTests.cpp:64`, `tests/MenuTests.cpp:77`, `tests/PauseMenuTests.cpp:62` |
 
 ### metro.md
@@ -375,7 +374,7 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ-272 | Implemented | Robots that end a shift together ask the metro the same questions thousands of times a minute, so trip planning remembers its answers (`RideMemory`: 6… | `sim/include/mechapunk/sim/RideMemory.hpp:26`, `sim/include/mechapunk/sim/Trip.hpp:30`, `sim/src/Outings.cpp:134`, `sim/src/RideMemory.cpp:18`, `sim/src/Transit.cpp:63` | `tests/RideMemoryTests.cpp:65`, `tests/RideMemoryTests.cpp:80`, `tests/RideMemoryTests.cpp:97`, `tests/RideMemoryTests.cpp:112`, `tests/RideMemoryTests.cpp:129` +2 more |
 | REQ-273 | Implemented | Planning the metro's night asks for no timetable: how many trains a line has comes from that line's profile alone (`Timetable::TrainsFor`), where ever… | `sim/include/mechapunk/sim/Timetable.hpp:50`, `sim/include/mechapunk/sim/TrackLaying.hpp:77`, `sim/src/DepotTrack.cpp:215`, `sim/src/NetworkPlan.cpp:411`, `sim/src/Timetable.cpp:203` +1 more | `tests/DepotTrackTests.cpp:181`, `tests/MetroAuthorityTests.cpp:251`, `tests/TrackMarksTests.cpp:42`, `tests/TrackMarksTests.cpp:51`, `tests/TrackMarksTests.cpp:63` +1 more |
 | REQ-274 | Implemented | The night's reviews share what every robot used to work out for itself. Homes: `FreeHomes` lists the free ones dearest first, with the city's order am… | `sim/src/Careers.cpp:144`, `sim/src/CareersHomes.cpp:27`, `sim/src/FreeHomes.cpp:28`, `sim/src/FreeHomes.hpp:28`, `sim/src/LifeCycle.cpp:206` +2 more | `tests/CareersHomesTests.cpp:75`, `tests/CareersHomesTests.cpp:123`, `tests/FreeHomesTests.cpp:91`, `tests/FreeHomesTests.cpp:100`, `tests/FreeHomesTests.cpp:120` +5 more |
-| REQ-275 | Open | SP6 - Frames published on demand | — | — |
+| REQ-275 | Implemented | The simulation host makes a `WorldFrame` only of a minute the game asked for by reading the last one (`PublishPolicy`), so fast-forward no longer copi… | `app/PublishPolicy.hpp:15`, `app/SimulationHost.cpp:108`, `app/SimulationHost.cpp:136`, `app/SimulationHost.cpp:276`, `app/SimulationHost.hpp:179` | `tests/PublishPolicyTests.cpp:11`, `tests/PublishPolicyTests.cpp:25`, `tests/PublishPolicyTests.cpp:35`, `tests/PublishPolicyTests.cpp:53`, `tests/PublishPolicyTests.cpp:69` +13 more |
 | REQ-276 | Open | SP7 - Weighing a venue costs less | — | — |
 
 ### streets-and-lots.md

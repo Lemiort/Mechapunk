@@ -56,6 +56,7 @@ One list of open jobs per shift slot, with its first crew room; thrown away when
 | Asked | A minute passes | Shown | publish it |
 | Behind or Asked | Pause, or change of speed | Flush due | ask the worker to pause |
 | Flush due | The worker reports it is paused, seen once a picture | Shown | publish the current minute; run on if it was running |
+| Behind | The game reads a frame while paused, or at a speed where a minute lasts a tenth of a second or more (no pictures were drawn for a while) | Asked | publish the current minute first |
 
 Bonds, memories, the economy and gangs are shared by the frames of the same ten minutes: copied when a frame is published in other ten minutes than the last copy, and always on a flush.
 

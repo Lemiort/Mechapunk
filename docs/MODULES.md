@@ -112,7 +112,8 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | rendering | 21k | `GameRenderer.hpp`, `GameRenderer.cpp`, `Finish.hpp`, `Props.hpp`, `Props.cpp`, `ModelSet.hpp`, `FigureTests.cpp`, `Rain.hpp`, `Rain.cpp`, `OrbitCamera.hpp` |
 | palette | 2k | `MaterialPalette.cpp` |
 | interior-windows | 14k | `InteriorWindows.hpp`, `InteriorWindows.cpp`, `InteriorWindowLook.hpp`, `InteriorWindowLook.cpp`, `InteriorWindowTests.cpp`, `InteriorWindow.vsh`, `InteriorWindow.fsh`, `make_interior_atlas.py` |
-| ui | 21k | `main.cpp`, `Game.hpp`, `GameWindow.cpp`, `GameSelection.cpp`, `GamePanels.cpp`, `GameLookAt.cpp`, `SimulationHost.hpp`, `SimulationHost.cpp`, `Platform.hpp` |
+| ui | 18k | `main.cpp`, `Game.hpp`, `GameWindow.cpp`, `GameSelection.cpp`, `GamePanels.cpp`, `GameLookAt.cpp`, `SimulationHost.hpp`, `Platform.hpp` |
+| simulation-host | 14k | `PublishPolicy.hpp`, `SimulationHost.hpp`, `SimulationHost.cpp`, `PublishPolicyTests.cpp`, `SimulationHostTests.cpp` |
 | startup | 9k | `Startup.hpp`, `Startup.cpp`, `UserData.hpp`, `Platform.hpp`, `UserDataTests.cpp` |
 | loading-screen | 1k | `LoadingScreen.hpp`, `LoadingScreen.cpp` |
 | menu | 7k | `MainMenu.hpp`, `MainMenu.cpp`, `MenuTests.cpp` |
@@ -229,7 +230,7 @@ anonymous namespace. `docs/MODULES.md` says which files to open for a task.
 
 | File | What lives there |
 | --- | --- |
-| `SimulationHost` | Runs the World on a worker thread; publishes an immutable `WorldFrame` after each step: `RobotFrame`s, shared `RobotSocial`, `RobotDirectory`, `EconomyFrame` (organizations, loans, emissions, history, room owners; refreshed every 10 minutes), the projects (the buildings going up; refreshed at midnight, where the review that changes them runs), and `city` + `cityVersion` when rooms changed. |
+| `SimulationHost` | Runs the World on a worker thread; publishes an immutable `WorldFrame` when `PublishPolicy` says so (the game has read the last one; a pause, a step or a change of speed): `RobotFrame`s, shared `RobotSocial`, `RobotDirectory`, `EconomyFrame` (organizations, loans, emissions, history, room owners; shared by the frames of ten minutes), the projects (the buildings going up; refreshed at midnight, where the review that changes them runs), and `city` + `cityVersion` when rooms changed. |
 | `CityView.hpp` | The `CityView` class: everything drawn |
 | `CityView.cpp` | Construction, `UpdateCity` (redrawing buildings a project raised or dropped, `AddBuilding`/`RemoveBuilding`), `Submit` (the frame: robots, signs, trains, interior), picking, routes |
 | `CityStatic.cpp` | Static batches: buildings, parks, street lamps, and the batches of one new building (`BatchStaticsFor`) |
@@ -384,7 +385,8 @@ anonymous namespace. `docs/MODULES.md` says which files to open for a task.
 | Where the player's files live: the save, the UI inis and the log (task AJ) | startup | `UserData.hpp` |
 | The main menu before any world exists (task AJ3) | menu | `MainMenu.cpp` |
 | The update check from the menu (task AJ4) | updater | `Updater.cpp` |
-| Panels, input, camera; frames from the simulation thread | ui | `main.cpp`, `GameWindow.cpp`, `GameSelection.cpp`, `GamePanels.cpp`, `GameLookAt.cpp`, `SimulationHost.cpp` |
+| Panels, input, camera | ui | `main.cpp`, `GameWindow.cpp`, `GameSelection.cpp`, `GamePanels.cpp`, `GameLookAt.cpp` |
+| Frames from the simulation thread: what is in them, when they are made | simulation-host | `PublishPolicy.hpp`, `SimulationHost.hpp`, `SimulationHost.cpp` |
 | The panels' colours, font and shape | ui-theme | `UiTheme.cpp` |
 
 A task touching two modules (a new robot field shown in the inspector, say)

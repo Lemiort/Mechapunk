@@ -107,6 +107,8 @@ GameOutcome Game::Run() {
                 TakeScreenshot();
             }
             glfwSwapBuffers(&window_);
+        } else {
+            host_.Settle();  // A minimised window must not hold the city. REQ-275
         }
         if (const auto exit = pauseMenu_.TakeExit();
             exit && SaveToLeave(*exit)) {

@@ -157,7 +157,8 @@ again when the robot steps outside. Moving the camera with the keys, or
 deselecting the robot, stops following.
 
 The simulation steps once per game minute on its own thread and publishes a
-snapshot after each step. The renderer places walking robots from their
+snapshot of a minute whenever the renderer has read the last one, so that
+fast-forward makes no more of them than are drawn. The renderer places walking robots from their
 departure and arrival times, so movement stays smooth at any frame rate
 and speed.
 

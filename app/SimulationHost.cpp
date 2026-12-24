@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <chrono>
+#include <cmath>
 #include <cstddef>
 #include <functional>
 #include <mutex>
@@ -27,6 +28,10 @@ namespace {
 constexpr std::uint32_t kMaxStepsPerWake = 4000;
 constexpr auto kPauseTimeout = std::chrono::seconds(2);
 constexpr std::size_t kEventsPerRobot = 40;
+// Minutes whose frames share one copy of bonds, memories, economy and gangs.
+constexpr sim::Tick kSharedPeriod = 10;
+// Real seconds a minute lasts at least for a frame that is behind to be seen.
+constexpr double kLongMinuteSeconds = 0.1;
 }  // namespace
 
 SimulationHost::SimulationHost(sim::World world)
@@ -36,7 +41,8 @@ SimulationHost::SimulationHost(sim::World world)
       baseTick_(world_.CurrentTick()) {
     // Runs on the worker inside World::Step, where reading the world is safe.
     world_.SetEventSink([this](const sim::SimEvent& event) { Record(event); });
-    Publish();
+    Publish(true);
+    shownTick_ = baseTick_;
     thread_ = std::make_unique<SimulationThread>(
         FixedStepClockSettings{.stepSeconds = kSecondsPerMinute,
                                .maxStepsPerAdvance = kMaxStepsPerWake},
@@ -99,11 +105,18 @@ void SimulationHost::Record(const sim::SimEvent& event) {
     }
 }
 
-std::shared_ptr<const WorldFrame> SimulationHost::LatestFrame() const {
+// REQ-275
+std::shared_ptr<const WorldFrame> SimulationHost::LatestFrame() {
+    Settle();
+    {
+        const std::scoped_lock lock(policyMutex_);
+        policy_.FrameRead();
+    }
     const auto sample = frames_.SampleAt(0.0);
     if (!sample) {
         return nullptr;
     }
+    shownTick_ = sample->current->value.tick;
     // Aliasing constructor: share ownership of the entry, point at its value.
     return {sample->current, &sample->current->value};
 }
@@ -113,29 +126,98 @@ double SimulationHost::RenderTick() const {
         return static_cast<double>(world_.CurrentTick());
     }
     const SimulationTiming timing = thread_->GetTiming();
-    return static_cast<double>(baseTick_) +
-           (timing.estimatedSeconds / timing.stepSeconds);
+    const double now =
+        static_cast<double>(baseTick_) + (timing.estimatedSeconds / timing.stepSeconds);
+    // Minutes may have passed that no frame was made of. A robot drawn beyond
+    // the frame's own minute would go on where it has long turned.
+    return std::min(now, static_cast<double>(shownTick_ + 1));
+}
+
+// REQ-275
+void SimulationHost::Settle() {
+    if (thread_ == nullptr) {
+        return;
+    }
+    bool flush = false;
+    bool catchUp = false;
+    {
+        const std::scoped_lock lock(policyMutex_);
+        flush = policy_.FlushDue();
+        catchUp = policy_.CatchUpDue(speed_ * kLongMinuteSeconds <= kSecondsPerMinute);
+    }
+    if (flush) {
+        // The report trails the commands. The speed is given after the pause, so
+        // a report with the new speed knows of the pause too.
+        const SimulationTiming timing = thread_->GetTiming();
+        flush = timing.paused && timing.timeScale == speed_;
+    }
+    if (!flush && !catchUp) {
+        return;  // Looked at again with the next picture.
+    }
+    const std::unique_lock world(worldMutex_, std::try_to_lock);
+    if (!world.owns_lock()) {
+        return;
+    }
+    Publish(true);
+    {
+        const std::scoped_lock lock(policyMutex_);
+        if (flush) {
+            policy_.Flushed();
+        } else {
+            policy_.CaughtUp();
+        }
+    }
+    ApplyPause();
+}
+
+void SimulationHost::ApplyPause() {
+    bool hold = false;
+    {
+        const std::scoped_lock lock(policyMutex_);
+        hold = policy_.HoldWorker();
+    }
+    thread_->SetPaused(hold);
 }
 
 void SimulationHost::SetPaused(bool paused) {
     if (thread_ != nullptr) {
-        thread_->SetPaused(paused);
+        {
+            const std::scoped_lock lock(policyMutex_);
+            policy_.SetPaused(paused);
+        }
+        ApplyPause();
     }
 }
 
 bool SimulationHost::IsPaused() const {
-    return thread_ == nullptr || thread_->IsPaused();
+    const std::scoped_lock lock(policyMutex_);
+    return thread_ == nullptr || policy_.Paused();
 }
 
 void SimulationHost::RequestStep() {
-    if (thread_ != nullptr) {
-        thread_->RequestSingleStep();
+    // Only for a player who paused: the worker would also take a step while it
+    // is held for a flush.
+    if (thread_ == nullptr || !IsPaused()) {
+        return;
     }
+    {
+        const std::scoped_lock lock(policyMutex_);
+        policy_.StepRequested();
+    }
+    thread_->RequestSingleStep();
 }
 
 void SimulationHost::SetSpeed(double timeScale) {
+    if (timeScale == speed_ || !std::isfinite(timeScale) || timeScale < 0.0) {
+        return;  // The worker ignores such speeds, too.
+    }
     speed_ = timeScale;
     if (thread_ != nullptr) {
+        {
+            const std::scoped_lock lock(policyMutex_);
+            policy_.SpeedChanged();
+        }
+        ApplyPause();  // First the pause, then the speed: see `Settle`.
         thread_->SetTimeScale(timeScale);
     }
 }
@@ -145,21 +227,23 @@ std::expected<void, std::string> SimulationHost::Save(
     if (thread_ == nullptr) {
         return sim::SaveWorldToFile(world_.State(), path);
     }
-    const bool wasPaused = thread_->IsPaused();
     thread_->SetPaused(true);
-    // Once the worker reports the pause it waits for the next command, so
-    // the world is not touched while it is serialized here.
+    // Once the worker reports the pause it takes no more minutes than were
+    // already asked of it.
     const auto deadline = std::chrono::steady_clock::now() + kPauseTimeout;
     while (!thread_->GetTiming().paused) {
         if (thread_->GetFailure() != nullptr ||
             std::chrono::steady_clock::now() > deadline) {
-            thread_->SetPaused(wasPaused);
+            ApplyPause();
             return std::unexpected("The simulation did not pause for saving");
         }
         std::this_thread::sleep_for(std::chrono::milliseconds(1));
     }
-    auto saved = sim::SaveWorldToFile(world_.State(), path);
-    thread_->SetPaused(wasPaused);
+    auto saved = [&] {
+        const std::scoped_lock world(worldMutex_);
+        return sim::SaveWorldToFile(world_.State(), path);
+    }();
+    ApplyPause();
     return saved;
 }
 
@@ -175,17 +259,30 @@ void SimulationHost::Stop() {
 }
 
 void SimulationHost::Step() {
+    const std::scoped_lock world(worldMutex_);
     world_.Step();
-    Publish();
+    bool publish = false;
+    bool stepped = false;  // The player looks at this very minute.
+    {
+        const std::scoped_lock lock(policyMutex_);
+        publish = policy_.MinutePassed();
+        stepped = policy_.Paused();
+    }
+    if (publish) {
+        Publish(stepped);
+    }
 }
 
-void SimulationHost::Publish() {
-    constexpr sim::Tick kSocialPeriod = 10;
+// REQ-275
+void SimulationHost::Publish(bool fresh) {
     WorldFrame frame;
     frame.tick = world_.CurrentTick();
+    // Not "when the minute divides by ten": that minute may have had no frame.
+    const bool copyShared = fresh || sharedPeriod_ != frame.tick / kSharedPeriod;
+    sharedPeriod_ = frame.tick / kSharedPeriod;
     frame.rain = world_.State().weather.rain;
     frame.settings = world_.State().settings;
-    if (social_ == nullptr || frame.tick % kSocialPeriod == 0) {
+    if (copyShared) {
         auto social = std::make_shared<std::vector<RobotSocial>>();
         social->reserve(world_.State().robots.size());
         for (const sim::Robot& robot : world_.State().robots) {
@@ -211,7 +308,7 @@ void SimulationHost::Publish() {
         directoryVersion_ = world_.PopulationVersion();
     }
     frame.directory = directory_;
-    if (economy_ == nullptr || frame.tick % kSocialPeriod == 0) {
+    if (copyShared) {
         const sim::WorldState& state = world_.State();
         const sim::Tick day = sim::StartOfDay(frame.tick);
         if (history_ == nullptr || economyDay_ != day) {
@@ -237,7 +334,7 @@ void SimulationHost::Publish() {
         economy->owners = owners_;
         economy_ = std::move(economy);
     }
-    if (gangs_ == nullptr || frame.tick % kSocialPeriod == 0) {
+    if (copyShared) {
         gangs_ = std::make_shared<const std::vector<sim::Gang>>(world_.State().gangs);
     }
     frame.gangs = gangs_;
@@ -345,6 +442,7 @@ void SimulationHost::Publish() {
         frame.robots.push_back(robotFrame);
     }
     frames_.Publish(static_cast<double>(frame.tick), std::move(frame));
+    ++framesMade_;
 }
 
 

@@ -1,5 +1,6 @@
 #pragma once
 
+#include <atomic>
 #include <cstddef>
 #include <cstdint>
 #include <deque>
@@ -12,6 +13,7 @@
 #include <unordered_map>
 #include <vector>
 
+#include "PublishPolicy.hpp"
 #include "SimulationThread.hpp"
 #include "SnapshotBuffer.hpp"
 #include "mechapunk/sim/City.hpp"
@@ -101,7 +103,8 @@ struct EconomyFrame {
     [[nodiscard]] sim::EntityId OwnerOf(sim::EntityId room) const;
 };
 
-// Immutable copy of the world's visible state, published after every step.
+// Immutable copy of the world's visible state at one minute; `PublishPolicy`
+// says which minutes get one.
 struct WorldFrame {
     sim::Tick tick{};
     // The weather's rain, 0 (dry) to sim::kMaxRain.
@@ -114,8 +117,8 @@ struct WorldFrame {
     std::uint32_t working{};
     std::uint32_t visiting{};
     std::uint32_t walking{};
-    // In the order of `robots`. Bonds and memories only change every ten
-    // minutes, so frames in between share one copy.
+    // In the order of `robots`. Frames of the same ten minutes share one copy,
+    // as they do of the economy and the gangs.
     std::shared_ptr<const std::vector<RobotSocial>> social;
     // Every living robot and every remembered scrapped one; shared by frames
     // until the population changes.
@@ -170,12 +173,20 @@ public:
     [[nodiscard]] std::vector<std::string> RecentEvents(sim::EntityId robot,
                                                         std::size_t count) const;
 
-    [[nodiscard]] std::shared_ptr<const WorldFrame> LatestFrame() const;
+    // Call once a picture, from the thread that gives the commands below: it
+    // asks for the next frame, and brings the current minute after a pause or a
+    // change of speed. It never waits for the simulation.
+    // REQ-275
+    [[nodiscard]] std::shared_ptr<const WorldFrame> LatestFrame();
+    // The part of `LatestFrame` that lets the city run on after a change of
+    // speed: call it in its place while no pictures are drawn.
+    void Settle();
     // Current simulation time in minutes, with a fractional part, for smooth
-    // movement between steps.
+    // movement between steps; at most a minute past the frame last read.
     [[nodiscard]] double RenderTick() const;
 
     void SetPaused(bool paused);
+    // What the player chose, whatever the worker is doing.
     [[nodiscard]] bool IsPaused() const;
     void RequestStep();
     // Simulated minutes per real second.
@@ -188,6 +199,9 @@ public:
     [[nodiscard]] std::expected<void, std::string> Save(
         const std::filesystem::path& path);
 
+    // How many frames were made; only the tests ask.
+    [[nodiscard]] std::uint64_t FramesMade() const noexcept { return framesMade_; }
+
     // Non-null once a simulation step has thrown.
     [[nodiscard]] std::exception_ptr Failure() const;
 
@@ -196,15 +210,29 @@ public:
 
 private:
     void Step();
-    void Publish();
+    // Only with worldMutex_ held, but for the first frame. `fresh` copies also
+    // what the frames of ten minutes share.
+    void Publish(bool fresh);
+    void ApplyPause();
     void Record(const sim::SimEvent& event);
 
+    // Held by the worker for each step and by whoever else reads the world or
+    // publishes. That the worker reports a pause is not enough: a step queued
+    // while paused runs under that same report.
+    std::mutex worldMutex_;
     sim::World world_;
     sim::City city_;
     std::uint64_t seed_;
     sim::Tick baseTick_;
     double speed_{1.0};
+    mutable std::mutex policyMutex_;
+    PublishPolicy policy_;  // Guarded by policyMutex_.
+    std::atomic<std::uint64_t> framesMade_{};
+    // Minute of the frame last read; only the reading thread uses it.
+    sim::Tick shownTick_{};
     SnapshotBuffer<WorldFrame> frames_;
+    // The ten minutes social_, economy_ and gangs_ were copied in.
+    sim::Tick sharedPeriod_{};
     std::shared_ptr<const std::vector<RobotSocial>> social_;
     std::shared_ptr<const RobotDirectory> directory_;
     std::uint64_t directoryVersion_{};
