@@ -6,6 +6,7 @@ in vec3 fN;
 in vec2 UV;
 in vec4 Position;
 in vec3 Tangent;
+in float BitangentSign;
 
 uniform sampler2D colTexSampler;         // 0: base colour, sRGB
 uniform sampler2D normTexSampler;        // 1: normal map
@@ -35,7 +36,7 @@ vec3 CalcBumpedNormal() {
         return normal;
     }
     vec3 t = normalize(tangent);
-    vec3 b = cross(t, normal);
+    vec3 b = cross(normal, t) * BitangentSign;
     vec3 bump = 2.0 * texture(normTexSampler, UV).xyz - vec3(1.0);
     return normalize(mat3(t, b, normal) * bump);
 }
