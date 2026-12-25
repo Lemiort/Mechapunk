@@ -65,6 +65,7 @@ add_library(mechapunk_sim STATIC
     src/TransitGrowth.cpp
     src/NetworkPlan.cpp
     src/Venues.cpp
+    src/Wardrobe.cpp
     src/Weather.cpp
     src/World.cpp
     src/Behaviour.cpp

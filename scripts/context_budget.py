@@ -129,6 +129,7 @@ MODULES = {
     "items": [I + "Items.hpp", "sim/src/Items.cpp", "tests/ItemTests.cpp",
               I + "Ids.hpp", I + "Random.hpp", I + "City.hpp", I + "World.hpp",
               I + "Save.hpp", "sim/src/CityWorkplaceTypes.hpp"],
+    "wardrobe": [I + "Wardrobe.hpp", "sim/src/Wardrobe.cpp"],
     "stocking": ["sim/src/CityStocking.cpp", "tests/ItemTests.cpp",
                  I + "Items.hpp", I + "Ids.hpp", I + "Random.hpp", I + "City.hpp",
                  I + "World.hpp", I + "Save.hpp", "sim/src/CityWorkplaceTypes.hpp"],
