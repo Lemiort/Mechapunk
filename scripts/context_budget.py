@@ -320,6 +320,8 @@ MODULES = {
                                              "sim/src/ConstructionWorkplaceRedevelopment.cpp",
                                              "sim/src/ConstructionRules.hpp", I + "World.hpp",
                                              "tests/ConstructionWorkplaceRedevelopmentTests.cpp"],
+    "robot-assets": ["app/RobotAssets.hpp", "app/RobotAssets.cpp",
+                     "tests/RobotAssetsTests.cpp"],
 }
 SOURCE_DIRS = ["sim", "app", "tests", "tools"]
 

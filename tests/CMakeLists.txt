@@ -123,6 +123,9 @@ add_executable(
     # The host stands apart from the window, so it is tested without one.
     SimulationHostTests.cpp
     ../app/SimulationHost.cpp
+    # The robot assets are read without a graphics card.
+    RobotAssetsTests.cpp
+    ../app/RobotAssets.cpp
 )
 # miniz: UpdateFiles.hpp extracts with it header-only (task AJ5, decision
 # 14); the mirror tests read UpdateApply.hpp, which is plain std::filesystem.
