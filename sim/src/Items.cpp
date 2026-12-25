@@ -22,8 +22,8 @@ namespace {
 
 // How much a material multiplies wear, in integer percents, in Material's
 // order: glass 2, ceramic 1.5, plastic 1, steel 0.5, copper 0.7, carbon 0.6,
-// synthfood 1.
-constexpr std::array<std::int32_t, 7> kMaterialWearPercent{
+// synthfood 1, fabric 1.
+constexpr std::array<std::int32_t, 8> kMaterialWearPercent{
     100,  // Plastic
     200,  // Glass
     150,  // Ceramic
@@ -31,6 +31,7 @@ constexpr std::array<std::int32_t, 7> kMaterialWearPercent{
     70,   // Copper
     60,   // Carbon
     100,  // Synthfood
+    100,  // Fabric
 };
 
 // What a quality multiplies price and wear, in integer percents, in Quality's
@@ -43,7 +44,7 @@ constexpr std::array<std::int32_t, 6> kQualityWearPercent{200, 100, 80,
 // The rules of every kind, in ItemKind's order. A kind with fewer materials
 // repeats its first, so an unused slot is a harmless duplicate;
 // `materialCount` says how many are real.
-constexpr std::array<ItemRules, 16> kItemRules{{
+constexpr std::array<ItemRules, 18> kItemRules{{
     // name, stacks, materials, count, base price, wear per use
     {"plate",
      true,
@@ -141,15 +142,29 @@ constexpr std::array<ItemRules, 16> kItemRules{{
      1,
      1,
      0},
+    // REQ-278: a robot's body part and a piece of clothing; neither stacks.
+    {"body part",
+     false,
+     {Material::Steel, Material::Steel, Material::Steel},
+     1,
+     40,
+     4},
+    {"garment",
+     false,
+     {Material::Fabric, Material::Fabric, Material::Fabric},
+     1,
+     15,
+     8},
 }};
 
 // The names of the enums, in each enum's order.
-constexpr std::array<std::string_view, 7> kMaterialNames{
-    "plastic", "glass", "ceramic", "steel", "copper", "carbon", "synthfood"};
+constexpr std::array<std::string_view, 8> kMaterialNames{
+    "plastic", "glass", "ceramic", "steel", "copper", "carbon", "synthfood",
+    "fabric"};
 constexpr std::array<std::string_view, 6> kQualityNames{
     "junk", "plain", "fine", "superior", "exceptional", "masterwork"};
-constexpr std::array<std::string_view, 3> kItemPlaceNames{"room", "held",
-                                                          "inside"};
+constexpr std::array<std::string_view, 4> kItemPlaceNames{
+    "room", "held", "inside", "worn"};
 
 }  // namespace
 

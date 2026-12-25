@@ -230,6 +230,17 @@ struct glz::meta<mechapunk::sim::ItemPlace> {
     static constexpr auto value =
         enumerate("room", Room, "held", Held, "inside", Inside);
 };
+// REQ-278: an item's design is not part of a save yet; a later task gives
+// saved items their designs and raises the version. Until then this meta
+// keeps the design field out of the save's bytes, so the format stays as it
+// was and the fixture round trip is unchanged.
+template <>
+struct glz::meta<mechapunk::sim::Item> {
+    static constexpr bool skip(std::string_view field,
+                               const glz::meta_context&) {
+        return field == "design";
+    }
+};
 
 namespace mechapunk::sim {
 

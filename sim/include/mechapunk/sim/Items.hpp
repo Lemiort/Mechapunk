@@ -49,11 +49,16 @@ enum class ItemKind : std::uint8_t {
     Pistol,
     Bag,
     Parcel,
+    // REQ-278: a robot's own part (of steel) and a piece of clothing (of
+    // fabric); both are worn on a robot (ItemPlace::Worn) and never stack.
+    BodyPart,
+    Garment,
 };
 
 // What a thing is made of. A material multiplies the wear a use takes
 // (see WearOf): glass 2, ceramic 1.5, plastic 1, steel 0.5, copper 0.7,
 // carbon 0.6, synthfood 1.
+// REQ-278 adds fabric, what garments are made of (wear 1).
 enum class Material : std::uint8_t {
     Plastic,
     Glass,
@@ -62,6 +67,7 @@ enum class Material : std::uint8_t {
     Copper,
     Carbon,
     Synthfood,
+    Fabric,
 };
 
 // Quality, Dwarf Fortress's ladder. A quality multiplies the price and the
@@ -78,7 +84,9 @@ enum class Quality : std::uint8_t {
 // Where an item is. `Item::where` is then a room (Room), the robot whose
 // hand holds it (Held; that robot's `held` lists it in hand order), or the
 // bag or parcel it sits inside (Inside). An item is never in two places.
-enum class ItemPlace : std::uint8_t { Room, Held, Inside };
+// REQ-278 adds Worn: a body part or garment sits on the robot it dresses,
+// and `where` is that robot.
+enum class ItemPlace : std::uint8_t { Room, Held, Inside, Worn };
 
 // One thing, or one stack of identical things, in the city. `condition` is
 // per mille and 1000 is full; a stack's is that of the one in use. `charge`
@@ -99,6 +107,10 @@ struct Item {
     EntityId where;
     EntityId maker;
     Tick madeAt{};
+    // REQ-278: the design of a body part or garment, its name in the
+    // Wardrobe's table; empty for every other kind. Not saved yet: a later
+    // task gives saved items their designs.
+    std::string design;
 
     bool operator==(const Item&) const = default;
 };
