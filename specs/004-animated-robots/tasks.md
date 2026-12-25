@@ -43,11 +43,11 @@
 
 ### REQ-278: the wardrobe
 
-- [ ] T016 [P] Create `tests/WardrobeTests.cpp`: every design has a name of its own; every suit and outfit names existing designs; there are 64 outfits and 60 for new robots; the clear raincoat's 4 are the ones left out; a look chosen for a robot is always a valid outfit of one style; the same seed and id always give the same look; over 1,000 robots every outfit for new robots appears; a suit that hides the hair comes without hair
-- [ ] T017 [P] In `tests/ItemTests.cpp` add: the names, prices and materials of body parts and garments; neither stacks; the item index finds what is on a robot
-- [ ] T018 In `sim/include/mechapunk/sim/Items.hpp` and `sim/src/Items.cpp` add the new values of data-model.md `Item.kind`, data-model.md `Item.material` and data-model.md `Item.place`, and the field data-model.md `Item.design`; tag `// REQ-278` (research.md R11)
-- [ ] T019 Create `sim/include/mechapunk/sim/Wardrobe.hpp` and `sim/src/Wardrobe.cpp`: the tables Design, Suit and Outfit of data-model.md "Tables in the simulation", filled from the export's `parts.json`; finding the outfit for a set of designs; choosing a look with a generator for each robot; module `wardrobe`; tag `// REQ-278` (research.md R12, R13)
-- [ ] T020 Close REQ-278 in `docs/requirements/animated-robots.md`
+- [X] T016 [P] Create `tests/WardrobeTests.cpp`: every design has a name of its own; every suit and outfit names existing designs; there are 64 outfits and 60 for new robots; the clear raincoat's 4 are the ones left out; a look chosen for a robot is always a valid outfit of one style; the same seed and id always give the same look; over 1,000 robots every outfit for new robots appears; a suit that hides the hair comes without hair
+- [X] T017 [P] In `tests/ItemTests.cpp` add: the names, prices and materials of body parts and garments; neither stacks; the item index finds what is on a robot
+- [X] T018 In `sim/include/mechapunk/sim/Items.hpp` and `sim/src/Items.cpp` add the new values of data-model.md `Item.kind`, data-model.md `Item.material` and data-model.md `Item.place`, and the field data-model.md `Item.design`; tag `// REQ-278` (research.md R11)
+- [X] T019 Create `sim/include/mechapunk/sim/Wardrobe.hpp` and `sim/src/Wardrobe.cpp`: the tables Design, Suit and Outfit of data-model.md "Tables in the simulation", filled from the export's `parts.json`; finding the outfit for a set of designs; choosing a look with a generator for each robot; module `wardrobe`; tag `// REQ-278` (research.md R12, R13)
+- [X] T020 Close REQ-278 in `docs/requirements/animated-robots.md`
 
 **Checkpoint**: the drawing is known to be fast enough, and a look can be chosen.
 

@@ -387,8 +387,9 @@ the index `docs/REQUIREMENTS.md` and the per-feature files under
 then read that entry in its feature file - never every file. The task files
 in `docs/tasks/` were retired to git history on
 2026-12-21; the Plan column keeps the git-history pointer. **Still open:**
-animated robots (AR1-AR8: REQ-277..REQ-284, planned 2026-12-25),
-U (the sanitized test build, U1 = REQ-242; U2 is done), the rest of Y (the
+animated robots (AR1, AR3-AR8: REQ-277, REQ-279..REQ-284, planned
+2026-12-25; AR2 has landed), U (the sanitized test build, U1 = REQ-242;
+U2 is done), the rest of Y (the
 venue businesses are built, save 83; audited 2026-12-22 - REQ-243, 245, 246,
 248, 249 and 250 landed in adjusted form, what remains is REQ-244, 247, 251
 and 252), V (venues in construction, REQ-253..REQ-257; V3 has landed, the
@@ -444,7 +445,7 @@ later tasks changed the code they name, and say so.
 | AJ. Delivery: the save and the UI settings move to %LOCALAPPDATA% so an update never touches a city; a main menu (splash, Continue, New Game) comes first and asks GitHub Releases for a newer version from there - optional, staged, applied by a tiny updater exe the game spawns at clean exit (re-planned 2026-12-20: itch.io dropped over its AI-content rules, then the menu added; reworked 2026-12-20: decision 14 swaps the Windows built-ins for conan libraries and the updater exe; the download moves to libcurl with Schannel, decision 15) | git history: `docs/tasks/AJ-delivery-and-updates.md` | startup, ui, menu (new), updater (new) | no |
 | AK. The settings screen and the pause menu: settings with Save and Cancel, an Esc pause menu with a live preview, exits to the desktop and the main menu (done 2026-12-23; follows the graphics settings menu, REQ-264..REQ-266) | `specs/002-pause-settings-screens/`; H1-H3: REQ-267..REQ-269 | graphics-settings, menu, ui, pause-menu, updater | no |
 | AL. Simulation speed: a speed report, faster ride lookups, nights without repeated work, frames on demand; every city's future unchanged (planned 2026-12-24) | `specs/003-simulation-speed/`; done | runner, timetable, metro, outings, walks, depot-track, careers-homes, careers, ui, speed-report (new), timetable-queries (new), ride-memory (new), free-homes (new), openings (new), simulation-host (new) | no |
-| AM. Animated robots: robots drawn from body parts and clothes that are items of the city, with animation and levels of detail; the box figures stay until AR6 (planned 2026-12-25; the steps are named AR1-AR8 in the plan) | `specs/004-animated-robots/`; open steps AR1-AR8: REQ-277..REQ-284 | wardrobe (new), dressing (new), robot-assets (new), robot-crowds (new), robot-look (new), robot-motion (new), robot-trial (new), robot-pictures (new), items, generation, life-cycle, saves, validation, boot-assets, simulation-host, view-robots, rendering | yes (v84) |
+| AM. Animated robots: robots drawn from body parts and clothes that are items of the city, with animation and levels of detail; the box figures stay until AR6 (planned 2026-12-25; the steps are named AR1-AR8 in the plan) | `specs/004-animated-robots/`; open steps AR1, AR3-AR8: REQ-277, REQ-279..REQ-284 (AR2 landed) | wardrobe, dressing (new), robot-assets (new), robot-crowds (new), robot-look (new), robot-motion (new), robot-trial (new), robot-pictures (new), items, generation, life-cycle, saves, validation, boot-assets, simulation-host, view-robots, rendering | yes (v84) |
 | P. Items (paused): P0-P2c done (items saved and stocked, nothing uses them); to be planned again later as items' production and distribution | git history: `docs/tasks/P-items.md`; paused: REQ-263 | items | - |
 
 ## 9. Detail pages (the pattern from task A)

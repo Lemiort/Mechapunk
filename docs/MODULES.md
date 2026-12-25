@@ -66,8 +66,9 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | track-paths | 16k | `Guideway.hpp`, `City.hpp`, `TrackLaying.hpp`, `TrackPaths.cpp`, `TrackPathsTests.cpp`, `TrackMarksTests.cpp` |
 | timetable | 22k | `Guideway.hpp`, `Metro.hpp`, `Timetable.hpp`, `Timetable.cpp`, `TimetableTests.cpp` |
 | timetable-queries | 14k | `Metro.hpp`, `Timetable.hpp`, `TimetableQueries.cpp`, `TimetableRideTests.cpp` |
-| items | 22k | `Items.hpp`, `Items.cpp`, `ItemTests.cpp`, `Ids.hpp`, `Random.hpp`, `City.hpp`, `World.hpp`, `Save.hpp`, `CityWorkplaceTypes.hpp` |
-| stocking | 23k | `CityStocking.cpp`, `ItemTests.cpp`, `Items.hpp`, `Ids.hpp`, `Random.hpp`, `City.hpp`, `World.hpp`, `Save.hpp`, `CityWorkplaceTypes.hpp` |
+| items | 24k | `Items.hpp`, `Items.cpp`, `ItemTests.cpp`, `Ids.hpp`, `Random.hpp`, `City.hpp`, `World.hpp`, `Save.hpp`, `CityWorkplaceTypes.hpp` |
+| wardrobe | 10k | `Wardrobe.hpp`, `Wardrobe.cpp`, `WardrobeTests.cpp` |
+| stocking | 24k | `CityStocking.cpp`, `ItemTests.cpp`, `Items.hpp`, `Ids.hpp`, `Random.hpp`, `City.hpp`, `World.hpp`, `Save.hpp`, `CityWorkplaceTypes.hpp` |
 | saves | 17k | `Save.hpp`, `Save.cpp`, `Migrations.hpp`, `Migrations.cpp`, `SaveTests.cpp`, `SaveFixtureTests.cpp` |
 | settings | 18k | `Settings.hpp`, `Settings.cpp`, `SettingsTests.cpp` |
 | basics | 4k | `GameTime.hpp`, `Ids.hpp`, `Random.hpp`, `Weather.hpp`, `GameTime.cpp`, `Random.cpp`, `Weather.cpp`, `RandomTests.cpp`, `WeatherTests.cpp` |
@@ -219,7 +220,8 @@ anonymous namespace. `docs/MODULES.md` says which files to open for a task.
 | `Body.hpp/.cpp` | The five body parts (`BodyPart`, `PartState`, `Body`), which part of a robot `Part` names, and `CapBody`, the cap that holds the head and the torso to what its wear allows |
 | `Transit.cpp`, `Metro.hpp/.cpp` | Trip planning, the metro network, timetable, trains, `PlanDriverRun` |
 | `Guideway.hpp/.cpp` | The guideway graph (`TrackPoint`, `NodeSide`, `TrackEnd`, `TrackSegment`, `TrackCrossing`, `Platform`, `TrackMove`, `Guideway`) and what the graph answers: `LayLength`, `Straight`, `QuarterArc`, `PoseAt`, `NextMoves`, `Reversed`, `FindPath` (task N, step N1) |
-| `Items.hpp/.cpp` | Items as saved objects (`Item`, `ItemKind`, `Material`, `Quality`, `ItemPlace`), a kind's rules (`RulesOf`), wear, price and the name the game shows (`WearOf`, `PriceOf`, `ItemName`), and the `ItemIndex` cache of where the city's items are (task P, step P1) |
+| `Items.hpp/.cpp` | Items as saved objects (`Item`, with the `design` a body part or a garment names, `ItemKind`, `Material`, `Quality`, `ItemPlace`), a kind's rules (`RulesOf`), wear, price and the name the game shows (`WearOf`, `PriceOf`, `ItemName`), and the `ItemIndex` cache of where the city's items are (task P, step P1; the designs and the worn place, REQ-278) |
+| `Wardrobe.hpp/.cpp` | The wardrobe's tables - the 77 designs (`Design`), the 19 suits (`Suit`) and the 64 outfits (`Outfit`), of which 60 are for new robots - and the look a robot is drawn with: `FindOutfit` matches a set of designs, `ChooseLook` draws each robot's look from a generator of its own (animated robots, REQ-278) |
 | `CityStocking.cpp` | `StockCity` and `ToolOf`: the stream a city's stock is drawn from, the tool one shift seat of a workplace keeps, and the first stocking of a city - one stack or tool per room by kind; moved out of `Items.cpp` unchanged to keep the items module small (task X, step X4) |
 | `Route.hpp/.cpp` | A robot's trip as the steps the simulation plans and books (`StepKind`, `RouteStep`) and what a route answers: `ArrivalTick`, `StepAt`, `Continuous` (task O, step O1) |
 | `Weather.*`, `Random.*`, `GameTime.*`, `Ids.hpp` | As named |
@@ -336,6 +338,7 @@ anonymous namespace. `docs/MODULES.md` says which files to open for a task.
 | Timetable, trains, trips, driver runs | metro | `Metro.cpp`, `Transit.cpp` |
 | The guideway's nodes, segments, sides and moves | guideway | `Guideway.cpp` (`NextMoves`, `FindPath`) |
 | An item's kind, material, quality, wear, price and name | items | `Items.cpp` (`RulesOf`, `WearOf`, `ItemName`) |
+| A robot's designs, suits and outfits, and the look it is drawn with | wardrobe | `Wardrobe.cpp` (`Designs`, `FindOutfit`, `ChooseLook`) |
 | When every train runs, the guideway's blocks and where trains hold | timetable | `Timetable.hpp`, `Timetable.cpp` |
 | The next ride, where a train is, a driver's run | timetable-queries | `TimetableQueries.cpp` |
 | What the metro answered, remembered for trip planning | ride-memory | `RideMemory.hpp`, `RideMemory.cpp` |

@@ -2,9 +2,13 @@
 
 Robots drawn from body parts and clothes that are items of the city, animated, with levels of detail.
 
-REQ coverage: REQ-277..REQ-284 (open: all eight).
+REQ coverage: REQ-277..REQ-284 (REQ-277, REQ-279..REQ-284 open).
 
 What and why: robots are drawn today as figures of plain boxes (`RobotFigure`; REQ-066 and the figure part of REQ-016). This feature gives every robot body parts and clothes as saved items of the city, like its cups and tools (REQ-102..REQ-108), and draws it from them with animation and levels of detail; the same robot looks the same every time they meet it. Movements come from two CC0 animation packs; no Mixamo file enters the repository. The specification, design, contracts and task list live in `specs/004-animated-robots/`: spec.md, plan.md (the steps AR1 to AR8 below are its table), research.md, data-model.md, quickstart.md, contracts/robot-assets.md, contracts/same-city.md and tasks.md - the task numbers (T001..T051) in the entries below refer to that tasks.md. The box figures stay until AR6 lands (REQ-282); AR2 and AR3 do not depend on AR1.
+
+## Implemented rules
+
+- REQ-278 | Robots can have body parts and clothes as items of the city. `Item` gains the kinds `BodyPart` and `Garment` (neither stacks, each with the one material it is made of - steel, fabric), the place `Worn` whose `where` is the robot it dresses, and a `design` field naming the part or garment; the design is not part of a save yet, and a later task gives saved items their designs and raises the version. The new `wardrobe` module holds the tables of data-model.md: 77 designs (34 body parts, 43 garments), 19 suits and 64 outfits, of which 60 are for new robots - the clear raincoat's four are left out until the engine can draw see-through crowds (research.md R10). `FindOutfit` matches a set of designs to an outfit; `ChooseLook` draws each robot's look from its own generator `Pcg32::FromSeed(seed, 12 + robotId)`, so the same seed and id always give the same look, a look depends on no robot that arrived before, and no existing draw moves (research.md R12). A suit whose hat or hood hides the hair - Street, ShirtJoggers, RainRunner and Detective - comes without hair (research.md R13). | sim/include/mechapunk/sim/Wardrobe.hpp, sim/src/Wardrobe.cpp, sim/include/mechapunk/sim/Items.hpp, sim/src/Items.cpp, sim/src/Save.cpp, tests/WardrobeTests.cpp, tests/ItemTests.cpp
 
 ## Open and paused steps
 
@@ -19,23 +23,12 @@ What and why: robots are drawn today as figures of plain boxes (`RobotFigure`; R
 - Check: build, ctest (ContextBudget passes); the trial opens no visible window - run it only when nothing else uses the graphics card (quickstart.md "The trial").
 - Open files: `specs/004-animated-robots/contracts/robot-assets.md`, `research.md` (R2, R3, R4, R6, R7, R8), `quickstart.md` ("The trial"); the user's model folder, read only.
 
-#### REQ-278 (Open): AR2 - The wardrobe: designs, suits and outfits; items can be body parts and garments and be on a robot
-
-- Status: Open (planned, dispatchable)
-- Module(s): wardrobe (new); items
-- Save change: no
-- Depends on: nothing
-- Do: (T016-T020) (1) `sim/include/mechapunk/sim/Items.hpp` and `sim/src/Items.cpp`: the new values of data-model.md `Item.kind` (body parts and garments), `Item.material` (the fabrics) and `Item.place` (worn on a robot), and the field `Item.design` (research.md R11). (2) `sim/include/mechapunk/sim/Wardrobe.hpp` and `sim/src/Wardrobe.cpp`: the tables Design, Suit and Outfit of data-model.md "Tables in the simulation", filled from the export's `parts.json`; finding the outfit for a set of designs; choosing a look with a generator for each robot (research.md R12, R13). List the new files in `sim/CMakeLists.txt` and `scripts/context_budget.py` in the same task, and close.
-- Tests: `tests/WardrobeTests.cpp`: every design has a name of its own; every suit and outfit names existing designs; there are 64 outfits and 60 for new robots; the clear raincoat's 4 are the ones left out; a look chosen for a robot is always a valid outfit of one style; the same seed and id always give the same look; over 1,000 robots every outfit for new robots appears; a suit that hides the hair comes without hair. `tests/ItemTests.cpp`: the names, prices and materials of body parts and garments; neither stacks; the item index finds what is on a robot.
-- Check: build, ctest, and the quick run `build/build/Release/mechapunk-sim.exe --seed 1 --robots 2000 --days 6 --quiet` (a simulation step).
-- Open files: `specs/004-animated-robots/data-model.md` (the Item extensions, "Tables in the simulation"), `research.md` (R11, R12, R13); `sim/include/mechapunk/sim/Items.hpp`, `sim/src/Items.cpp`, `tests/ItemTests.cpp`.
-
 #### REQ-279 (Open): AR3 - Every robot gets its items; saved and checked, save version 84
 
-- Status: Open (planned; waits for REQ-278)
+- Status: Open (planned; dispatchable)
 - Module(s): dressing (new); items, generation, life-cycle, saves, validation
 - Save change: yes (v84; `kGameVersion` 0.84.0)
-- Depends on: REQ-278
+- Depends on: nothing (REQ-278 landed)
 - Do: (T021-T028) (1) Keep a copy of the runner built before this phase outside the repository, and create `scripts/compare_saves.py` as contracts/same-city.md describes, tried on two equal saves and on one changed by hand. (2) `sim/src/Dressing.cpp`, declared in `sim/include/mechapunk/sim/Wardrobe.hpp`: give a robot its items, with `Item.count`, `Item.condition` and `Item.owner` as data-model.md sets, and take them away. (3) Call it in `sim/src/Generation.cpp` after `StockCity`, and in `sim/src/LifeCycle.cpp` after a newcomer's plates and cups and when a robot is scrapped (data-model.md "Life of an item on a robot"). (4) `sim/src/Save.cpp` names the new values, designs by name; create `sim/src/ValidationItems.cpp` and call it from `sim/src/Validation.cpp`. (5) Raise `kCurrentSaveVersion` and `kOldestSupportedSaveVersion` to 84 and `kGameVersion` to 0.84.0 in `sim/include/mechapunk/sim/Save.hpp`; replace `tests/fixtures/saves/v83-city.json` with `v84-city.json` (`mechapunk-sim --seed 11 --robots 100 --minutes 28440 --save tests/fixtures/saves/v84-city.json`), with its row in `tests/fixtures/saves/README.md` and `tests/SaveFixtureTests.cpp`. (6) Run all three cases of contracts/same-city.md against the runner of (1) (SC-008), and a city of 10,000 saved and loaded (SC-009); update REQ-263 and the text "nothing reads them" in `docs/requirements/robots-and-bodies.md`; close.
 - Tests: `tests/DressingTests.cpp`: every robot of a new city and every newcomer has a full set and one suit, owned by it; a scrapped robot leaves none; items stay sorted by id; a robot's free hands do not change; items survive a save and a load. `tests/ValidationTests.cpp`: one broken state for each of the five points of data-model.md "Rules checked on load", each refused with its own message.
 - Check: build, ctest, the quick run, and the comparison of contracts/same-city.md - all three cases plus the 10,000 robot save and load.

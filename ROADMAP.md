@@ -9,8 +9,9 @@ REQ id, never every file), indexed by `docs/IMPLEMENTATION_GUIDE.md`. The
 2026-12-22 audit marked seven of those REQs Implemented (243, 245, 246,
 248, 249, 250, 255), six more landed on 2026-12-23 (264 to 269), seven on
 2026-12-24 (270 to 276), and eight were added on 2026-12-25 for animated
-robots (277 to 284); twenty-two are open and one (REQ-263, items) is
-paused. The retired task files are in git history.
+robots (277 to 284), of which one (278, the wardrobe) landed the same day;
+twenty-one are open and one (REQ-263, items) is paused. The retired task
+files are in git history.
 The goal is a cyberpunk robot city at Dwarf Fortress level of detail: every
 building, room, store and robot can be seen and inspected.
 
@@ -239,11 +240,12 @@ game:
 ## Recommended next
 
 The open tasks and their order are in section 8 of
-`docs/IMPLEMENTATION_GUIDE.md`. In short: animated robots (AR1 → AR8:
-REQ-277..REQ-284; the trial AR1 and the wardrobe AR2 side by side, then
-items on robots AR3, the parts in the repository AR4, loading and crowds
-AR5, the city shows them AR6, full-size pictures AR7, and the box figure
-goes last AR8); then U1, the one-command sanitized test build (REQ-242);
+`docs/IMPLEMENTATION_GUIDE.md`. In short: animated robots (AR1 and AR3 →
+AR8: REQ-277, REQ-279..REQ-284; the trial AR1, then items on robots AR3,
+the parts in the repository AR4, loading and crowds AR5, the city shows
+them AR6, full-size pictures AR7, and the box figure goes last AR8; the
+wardrobe AR2 has landed); then U1, the one-command sanitized test build
+(REQ-242);
 then V, venues in construction (V1 → V2 → V4 → V5: REQ-253, 254, 256,
 257, V3 landed); then W, the asset viewer (W1 → W4: REQ-258..REQ-261);
 then the rest of Y (Y2 → Y5 → Y9 → Y10: REQ-244, 247, 251, 252); then
