@@ -90,6 +90,7 @@ add_executable(mechapunk
     app/RobotCrowds.cpp
     app/RobotMotion.cpp
     app/RobotLook.cpp
+    app/RobotPictures.cpp
     app/RobotStore.cpp
     app/GameRenderer.cpp
     app/GraphicsSettings.cpp
@@ -179,6 +180,7 @@ add_executable(mechapunk-robot-trial
     app/RobotAssets.cpp
     app/RobotCrowds.cpp
     app/RobotLook.cpp
+    app/RobotPictures.cpp
     app/RobotStore.cpp
     app/GameRenderer.cpp
     app/MaterialPalette.cpp

@@ -1,6 +1,6 @@
 # Mechapunk requirements
 
-The living index and the SOLE source of requirements (the constitution's Gate 3: End-to-End Traceability). The numbers are FINAL - never renumber, never reuse. REQ-001..REQ-241 are the implemented rules of finished work (done, tagged in the implementing code and tests); REQ-242..REQ-284 are the open or paused steps, one REQ per unfinished step, each carrying its work instructions. Of REQ-242..REQ-276, seven (243, 245, 246, 248, 249, 250, 255) were audited against the code on 2026-12-22 and six (264 to 269) were implemented and closed on 2026-12-23, and seven (270, 271, 272, 273, 274, 275, 276) from 2026-12-24 on - all marked Implemented in their feature files; REQ-277 to REQ-284 were added on 2026-12-25 for animated robots, of which REQ-277, REQ-278, REQ-279, REQ-281 and REQ-282 were implemented and closed the same day; the other eighteen are the open or paused steps below. The entries live in the per-feature files under `docs/requirements/`; the design decisions behind the systems live in `docs/DECISIONS.md`. Task provenance is retired to git history.
+The living index and the SOLE source of requirements (the constitution's Gate 3: End-to-End Traceability). The numbers are FINAL - never renumber, never reuse. REQ-001..REQ-241 are the implemented rules of finished work (done, tagged in the implementing code and tests); REQ-242..REQ-284 are the open or paused steps, one REQ per unfinished step, each carrying its work instructions. Of REQ-242..REQ-276, seven (243, 245, 246, 248, 249, 250, 255) were audited against the code on 2026-12-22 and six (264 to 269) were implemented and closed on 2026-12-23, and seven (270, 271, 272, 273, 274, 275, 276) from 2026-12-24 on - all marked Implemented in their feature files; REQ-277 to REQ-284 were added on 2026-12-25 for animated robots, of which REQ-277, REQ-278, REQ-279, REQ-281, REQ-282 and REQ-283 were implemented and closed the same day; the other seventeen are the open or paused steps below. The entries live in the per-feature files under `docs/requirements/`; the design decisions behind the systems live in `docs/DECISIONS.md`. Task provenance is retired to git history.
 
 ## How to read
 
@@ -56,5 +56,5 @@ Code and tests carry bare tags (`// REQ-XXX` in C++, `# REQ-XXX` in scripts); `r
 | REQ-280 | AR4 - All parts packed and in the repository, with credits | Open | animated-robots.md |
 | REQ-281 | AR5 - Loading the parts, and the crowds that draw them | Implemented | animated-robots.md |
 | REQ-282 | AR6 - The city shows them: streets, trains, floors, movement, selection | Implemented | animated-robots.md |
-| REQ-283 | AR7 - Full-size pictures only for robots seen up close | Open | animated-robots.md |
+| REQ-283 | AR7 - Full-size pictures only for robots seen up close | Implemented | animated-robots.md |
 | REQ-284 | AR8 - The box figure goes; registry, tests and release brought up to date | Open | animated-robots.md |

@@ -15,6 +15,7 @@
 #include <glm/trigonometric.hpp>
 
 #include "AsyncAssetLoader.hpp"
+#include "MeshInstanceRenderer.hpp"
 #include "ModelSet.hpp"
 #include "Props.hpp"
 #include "RobotStore.hpp"
@@ -47,8 +48,8 @@ public:
     }
 
     // The boxes and models of CityView::SubmitModel, one draw item a piece.
-    void Submit(RenderQueue& queue, const glm::vec3& /*cameraPosition*/,
-                float /*pixelsPerUnit*/, float seconds) override {
+    void Submit(RenderQueue& queue, const Camera& /*camera*/,
+                float seconds) override {
         constexpr glm::vec3 kUp{0.0F, 1.0F, 0.0F};
         constexpr glm::vec3 kSide{1.0F, 0.0F, 0.0F};
         for (std::size_t robot = 0; robot < robots_; ++robot) {
@@ -139,8 +140,11 @@ public:
         }
     }
 
-    void Submit(RenderQueue& queue, const glm::vec3& cameraPosition,
-                float pixelsPerUnit, float seconds) override {
+    void Submit(RenderQueue& queue, const Camera& camera,
+                float seconds) override {
+        const glm::vec3& cameraPosition = camera.GetPos();
+        const float pixelsPerUnit =
+            LodSettings::FromCamera(camera, 1.0F).pixelsPerUnit;
         for (std::size_t robot = 0; robot < robots_; ++robot) {
             const float duration = store_->ClipSeconds()[drawn_[robot].clip];
             drawn_[robot].clipSeconds =
@@ -148,10 +152,22 @@ public:
                     ? std::fmod(seconds + duration * Chance(robot, 5), duration)
                     : 0.0F;
         }
+        heights_.assign(store_->PartCount(), 0.0F);
+        TallestWearers(drawn_,
+                       store_->Crowds()->ViewFrom(cameraPosition,
+                                                  pixelsPerUnit, kScale),
+                       camera.GetViewProjectionMatrix(), heights_);
+        store_->Pictures()->Update(heights_);
         store_->Crowds()->Update(drawn_, cameraPosition, pixelsPerUnit, kScale);
         store_->Crowds()->Submit(queue);
     }
 
+    [[nodiscard]] bool Settled() const override {
+        return store_->Pictures()->Settled();
+    }
+    [[nodiscard]] std::size_t FullParts() const override {
+        return store_->Pictures()->FullParts();
+    }
     [[nodiscard]] std::size_t CrowdCount() const override {
         return store_->Crowds()->CrowdCount();
     }
@@ -161,6 +177,7 @@ private:
     std::shared_ptr<RobotStore> store_;
     std::vector<std::vector<RobotPiece>> looks_;
     std::vector<RobotToDraw> drawn_;
+    std::vector<float> heights_;
 };
 
 }  // namespace

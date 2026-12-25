@@ -12,6 +12,7 @@
 
 #include <glm/ext/vector_float3.hpp>
 
+#include "Camera.hpp"
 #include "RenderQueue.hpp"
 #include "RobotCrowds.hpp"
 #include "RobotMotion.hpp"
@@ -35,9 +36,8 @@ public:
     // to draw its box figure.
     [[nodiscard]] bool Add(std::uint64_t id, RobotAct act, glm::vec3 position,
                            float yawDegrees, float scale, bool selected);
-    // Queues everyone added since `Begin`.
-    void Submit(RenderQueue& queue, const glm::vec3& cameraPosition,
-                float pixelsPerUnit);
+    // Queues everyone added since `Begin`, seen from `camera`.
+    void Submit(RenderQueue& queue, const Camera& camera);
 
 private:
     // Where a robot was last drawn and how many rounds its legs have made.
@@ -55,6 +55,8 @@ private:
     std::unordered_map<std::uint64_t, std::vector<RobotPiece>> looks_;
     std::vector<RobotToDraw> drawn_;
     std::vector<RobotToDraw> selected_;
+    // By part.
+    std::vector<float> heights_;
     double seconds_{};
     float frameSeconds_{};
 };

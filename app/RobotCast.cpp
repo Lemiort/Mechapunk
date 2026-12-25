@@ -7,6 +7,8 @@
 #include <glm/geometric.hpp>
 #include <glm/trigonometric.hpp>
 
+#include "MeshInstanceRenderer.hpp"
+#include "RobotPictures.hpp"
 #include "RobotStore.hpp"
 
 namespace mechapunk {
@@ -86,12 +88,22 @@ bool RobotCast::Add(std::uint64_t id, RobotAct act, glm::vec3 position,
     return true;
 }
 
-void RobotCast::Submit(RenderQueue& queue, const glm::vec3& cameraPosition,
-                       float pixelsPerUnit) {
-    if (store_ == nullptr || store_->Crowds() == nullptr) {
+void RobotCast::Submit(RenderQueue& queue, const Camera& camera) {
+    if (store_ == nullptr || store_->Crowds() == nullptr ||
+        store_->Crowds()->CrowdCount() == 0) {
         return;
     }
     RobotCrowds& crowds = *store_->Crowds();
+    const glm::vec3& cameraPosition = camera.GetPos();
+    const float pixelsPerUnit =
+        LodSettings::FromCamera(camera, 1.0F).pixelsPerUnit;
+    // REQ-283
+    const RobotView view = crowds.ViewFrom(cameraPosition, pixelsPerUnit);
+    const glm::mat4 viewProjection = camera.GetViewProjectionMatrix();
+    heights_.assign(store_->PartCount(), 0.0F);
+    TallestWearers(drawn_, view, viewProjection, heights_);
+    TallestWearers(selected_, view, viewProjection, heights_);
+    store_->Pictures()->Update(heights_);
     crowds.Update(drawn_, cameraPosition, pixelsPerUnit);
     crowds.UpdateHighlighted(selected_, cameraPosition, pixelsPerUnit);
     crowds.Submit(queue);

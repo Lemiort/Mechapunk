@@ -5,9 +5,9 @@ The same tree gives the same report: no timestamps, every list sorted.
 
 ## 1. Project health
 
-- REQs in the registry: 284 (266 implemented rules, 17 open, 1 paused)
-- Code coverage: 252 of 266 implemented rules (94.7%) carry an implementation tag
-- Test coverage: 166 of 266 implemented rules (62.4%) carry a test tag
+- REQs in the registry: 284 (267 implemented rules, 16 open, 1 paused)
+- Code coverage: 253 of 267 implemented rules (94.8%) carry an implementation tag
+- Test coverage: 167 of 267 implemented rules (62.5%) carry a test tag
 
 ### Anomalies
 
@@ -49,7 +49,6 @@ In the order ROADMAP.md recommends ("Recommended next"):
 | REQ | Feature file | Status | Step |
 | --- | --- | --- | --- |
 | REQ-280 | animated-robots.md | Open | AR4 - All parts packed and in the repository, with credits |
-| REQ-283 | animated-robots.md | Open | AR7 - Full-size pictures only for robots seen up close |
 | REQ-284 | animated-robots.md | Open | AR8 - The box figure goes; registry, tests and release brought up to date |
 | REQ-242 | testing-and-tooling.md | Open | U1 - A sanitized test build (build, tests) |
 | REQ-253 | buildings-and-kit.md | Open | V1 - Halls of a venue building in one function |
@@ -73,7 +72,7 @@ Covered counts a rule with both a code tag and a test tag, plus the test-side ru
 
 | Feature file | Implemented | Open/Paused | Code tagged | Test tagged | Covered |
 | --- | ---: | ---: | ---: | ---: | --- |
-| animated-robots.md | 5 | 3 | 5 | 5 | 5/5 (100%) |
+| animated-robots.md | 6 | 2 | 6 | 6 | 6/6 (100%) |
 | building-lab.md | 0 | 4 | 0 | 0 | 0/0 |
 | buildings-and-kit.md | 46 | 1 | 41 | 20 | 20/46 (43%) |
 | businesses-and-venues.md | 13 | 4 | 13 | 12 | 12/13 (92%) |
@@ -90,7 +89,7 @@ Covered counts a rule with both a code tag and a test tag, plus the test-side ru
 | testing-and-tooling.md | 10 | 1 | 6 | 6 | 6/10 (60%) |
 | ui-and-chronicle.md | 13 | 1 | 13 | 8 | 8/13 (62%) |
 | walks-and-routes.md | 13 | 0 | 13 | 10 | 10/13 (77%) |
-| **All files** | 266 | 18 | 252 | 160 | 160/266 (60%) |
+| **All files** | 267 | 17 | 253 | 161 | 161/267 (60%) |
 
 ## 4. Traceability matrix
 
@@ -105,8 +104,8 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ-279 | Implemented | What a robot is made of and wears are its items, save version 84 (game 0.84.0). Every robot wears the parts and garments of the look `ChooseLook` draw… | `sim/include/mechapunk/sim/Save.hpp:28`, `sim/include/mechapunk/sim/Wardrobe.hpp:140`, `sim/include/mechapunk/sim/Wardrobe.hpp:145`, `sim/include/mechapunk/sim/Wardrobe.hpp:149`, `sim/include/mechapunk/sim/Wardrobe.hpp:154` +6 more | `tests/DressingTests.cpp:1`, `tests/ValidationTests.cpp:316` |
 | REQ-281 | Implemented | The robot parts are loaded at the start and each robot's look comes from its items. `RobotLook` picks parts and fits through the outfit table; a missi… | `app/BootAssets.cpp:178`, `app/RobotLook.cpp:1`, `app/RobotStore.cpp:1`, `app/Startup.cpp:437` | `tests/RobotLookTests.cpp:1` |
 | REQ-282 | Implemented | The city draws its robots from their parts: walkers, riders and the robots of the open floor, standing, sitting, lying and walking, with today's place… | `app/CityRobots.cpp:280`, `app/CityRobots.cpp:302`, `app/CityView.cpp:640`, `app/CityView.hpp:130`, `app/Game.hpp:167` +5 more | `tests/RobotMotionTests.cpp:1`, `tests/SimulationHostTests.cpp:324` |
+| REQ-283 | Implemented | Parts of robots seen up close get their full-size pictures. A part wants them once the tallest robot in view that wears it is 300 pixels high, and unt… | `app/RobotCast.cpp:100`, `app/RobotPictures.cpp:1` | `tests/RobotPicturesTests.cpp:1` |
 | REQ-280 | Open | AR4 - All parts packed and in the repository, with credits | — | — |
-| REQ-283 | Open | AR7 - Full-size pictures only for robots seen up close | — | — |
 | REQ-284 | Open | AR8 - The box figure goes; registry, tests and release brought up to date | — | — |
 
 ### building-lab.md
@@ -313,7 +312,7 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ-203 | Implemented | While it rains, streets, walls and grounds mirror the city; wet surfaces reflect more than dry ones. | `assets/shaders/Plain.fsh:57`, `assets/shaders/Textured.fsh:81` | — |
 | REQ-204 | Implemented | Glass (Gloss 0.22) and metal (1.0/0.3) reflect always, passing the gate with no material work. | `app/MaterialPalette.cpp:49` | — |
 | REQ-205 | Implemented | Rain splits a darkening soak from a water film that drops roughness toward 0.2: drizzle stays matte, a usual rain reflects at half weight, a heavy spe… | `assets/shaders/Plain.fsh:58`, `assets/shaders/Textured.fsh:82` | — |
-| REQ-206 | Implemented | The City panel's "Force rain" aid: a checkbox with slider (10-100, heavy at 80) overriding the weather's rain, to check the wet look without waiting. | `app/Game.hpp:52`, `app/GamePanels.cpp:212` | — |
+| REQ-206 | Implemented | The City panel's "Force rain" aid: a checkbox with slider (10-100, heavy at 80) overriding the weather's rain, to check the wet look without waiting. | `app/Game.hpp:52`, `app/GamePanels.cpp:210` | — |
 | REQ-207 | Implemented | Dry spells last 4-24 hours and rain spells 1-10 hours, so rain falls about a quarter of the time instead of a seventh. | `sim/src/Weather.cpp:13` | `tests/WeatherTests.cpp:24` |
 | REQ-208 | Implemented | kMinRain is 25: every spell brings real rain or heavier; drizzle is only reachable through the City panel's Force-rain aid. | `sim/src/Weather.cpp:18` | `tests/WeatherTests.cpp:25` |
 | REQ-209 | Implemented | The heaviness square stays, so light rain is still more common than heavy (about two thirds to one third). | `sim/src/Weather.cpp:57` | `tests/WeatherTests.cpp:54` |

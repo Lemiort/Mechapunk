@@ -38,6 +38,8 @@ namespace fs = std::filesystem;
 constexpr int kWidth = 1600;
 constexpr int kHeight = 900;
 constexpr int kWarmupFrames = 30;
+// The longest wait for a view's pictures.
+constexpr int kLoadingFrames = 3000;
 constexpr int kMeasuredFrames = 120;
 // GL_NVX_gpu_memory_info: the memory still free, in KiB.
 constexpr GLenum kGpuMemoryAvailable = 0x9049;
@@ -60,6 +62,7 @@ constexpr View kViews[]{
     {"city", {0.0F, 300.0F, 400.0F}, {0.0F, 0.0F, 0.0F}},
     {"district", {0.0F, 30.0F, 50.0F}, {0.0F, 0.0F, 0.0F}},
     {"street", {0.5F, 3.0F, 8.0F}, {0.5F, 1.0F, 0.0F}},
+    {"close", {0.9F, 1.6F, 2.6F}, {0.3F, 1.0F, 0.0F}},
 };
 
 std::optional<Options> Parse(int argc, char** argv) {
@@ -103,6 +106,12 @@ double Median(std::vector<double>& values) {
     return values[values.size() / 2];
 }
 
+// The slowest hundredth of the frames starts here.
+double Slowest(std::vector<double>& values) {
+    std::ranges::sort(values);
+    return values[values.size() * 99 / 100];
+}
+
 void Run(const Options& options) {
     const std::optional<double> freeAtStart = FreeMemory();
     GameRenderer renderer(kWidth, kHeight);
@@ -120,11 +129,16 @@ void Run(const Options& options) {
                                                1.0F, LightOn(0.4F)))
         .SetShadowsEnabled(false);
 
+    const auto loadedFrom = std::chrono::steady_clock::now();
     const auto figures =
         options.parts
             ? trial::MakePartFigures(renderer.Assets(), options.robots,
                                      options.assets)
             : trial::MakeBoxFigures(renderer.Assets(), options.robots);
+    std::println("loaded in {:.2f} s",
+                 std::chrono::duration<double>(
+                     std::chrono::steady_clock::now() - loadedFrom)
+                     .count());
 
     std::array<GLuint, 2> stamps{};
     glGenQueries(2, stamps.data());
@@ -139,11 +153,13 @@ void Run(const Options& options) {
             kWidth, kHeight, 60.0F, 0.02F, 100.0F, position,
             glm::normalize(view.target * trial::kScale - position),
             {0.0F, 1.0F, 0.0F});
-        const float pixelsPerUnit =
-            LodSettings::FromCamera(camera, 1.0F).pixelsPerUnit;
         std::vector<double> processor;
         std::vector<double> graphics;
-        for (int frame = 0; frame < kWarmupFrames + kMeasuredFrames; ++frame) {
+        std::vector<double> whole;
+        // The longest frame while pictures were loading, past the first few.
+        double loading = 0.0;
+        int measured = 0;
+        for (int frame = 0; measured < kMeasuredFrames; ++frame) {
             seconds += 1.0F / 60.0F;
             glQueryCounter(stamps[0], GL_TIMESTAMP);
             const auto start = std::chrono::steady_clock::now();
@@ -154,12 +170,24 @@ void Run(const Options& options) {
                           .rotationDegrees = {0.0F, 0.0F, 0.0F},
                           .scale = {20.0F, 1.0F, 20.0F}},
                 renderer.Assets().land);
-            figures->Submit(queue, position, pixelsPerUnit, seconds);
+            figures->Submit(queue, camera, seconds);
             renderer.Render(scene, queue, camera);
             const auto end = std::chrono::steady_clock::now();
             glQueryCounter(stamps[1], GL_TIMESTAMP);
             glFinish();
-            if (frame >= kWarmupFrames) {
+            const double lasted =
+                std::chrono::duration<double, std::milli>(
+                    std::chrono::steady_clock::now() - start)
+                    .count();
+            const bool warm =
+                frame >= kWarmupFrames &&
+                (measured > 0 || figures->Settled() || frame >= kLoadingFrames);
+            if (!warm && frame >= 5) {
+                loading = std::max(loading, lasted);
+            }
+            if (warm) {
+                ++measured;
+                whole.push_back(lasted);
                 std::array<GLuint64, 2> times{};
                 glGetQueryObjectui64v(stamps[0], GL_QUERY_RESULT, &times[0]);
                 glGetQueryObjectui64v(stamps[1], GL_QUERY_RESULT, &times[1]);
@@ -180,8 +208,10 @@ void Run(const Options& options) {
             throw std::runtime_error(saved.error());
         }
         std::println("{:>8}: processor {:7.2f} ms, graphics card {:7.2f} ms, "
-                     "{}",
+                     "slowest 1% {:7.2f} ms, warming up {:7.2f} ms, {} parts "
+                     "in full size, {}",
                      view.name, Median(processor), Median(graphics),
+                     Slowest(whole), loading, figures->FullParts(),
                      picture.string());
     }
     glDeleteQueries(2, stamps.data());

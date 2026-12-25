@@ -154,14 +154,16 @@ public:
     // Submits the crowds that have instances.
     void Submit(RenderQueue& queue) const;
 
+    // What the crowds' robots are measured with. There must be a crowd.
+    [[nodiscard]] RobotView ViewFrom(const glm::vec3& cameraPosition,
+                                     float pixelsPerUnit,
+                                     float scale = 1.0F) const;
+
     [[nodiscard]] std::size_t CrowdCount() const noexcept {
         return groups_.size();
     }
 
 private:
-    [[nodiscard]] RobotView ViewFrom(const glm::vec3& cameraPosition,
-                                     float pixelsPerUnit, float scale) const;
-
     // The groups borrow the meshes and the clips, so they are declared last
     // and destroyed first.
     std::vector<std::unique_ptr<Mesh>> meshes_;

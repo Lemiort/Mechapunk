@@ -118,9 +118,9 @@
 
 ### REQ-283: full-size pictures only up close
 
-- [ ] T043 [P] [US4] Create `tests/RobotPicturesTests.cpp`: which parts want full size for given heights; a part near the limit does not switch back and forth; the total never passes the budget, nearest robots first
-- [ ] T044 [US4] Create `app/RobotPictures.hpp` and `app/RobotPictures.cpp`: load full-size pictures in the background for parts of robots taller than about 300 pixels, exchange them in the materials, and let them go when unused; module `robot-pictures`; tag `// REQ-283` (research.md R5)
-- [ ] T045 [US4] Run the trial with the real parts and looks; record SC-002, SC-003 and SC-004 (memory, and the start of the game against the build before) in the REQ-283 entry of `docs/requirements/animated-robots.md`; correct what misses its target; close REQ-283 and hand the user quickstart.md "In the game" 4 and 7
+- [X] T043 [P] [US4] Create `tests/RobotPicturesTests.cpp`: which parts want full size for given heights; a part near the limit does not switch back and forth; the total never passes the budget, nearest robots first
+- [X] T044 [US4] Create `app/RobotPictures.hpp` and `app/RobotPictures.cpp`: load full-size pictures in the background for parts of robots taller than about 300 pixels, exchange them in the materials, and let them go when unused; module `robot-pictures`; tag `// REQ-283` (research.md R5)
+- [X] T045 [US4] Run the trial with the real parts and looks; record SC-002, SC-003 and SC-004 (memory, and the start of the game against the build before) in the REQ-283 entry of `docs/requirements/animated-robots.md`; correct what misses its target; close REQ-283 and hand the user quickstart.md "In the game" 4 and 7
 
 **Checkpoint**: big cities are as smooth as before.
 

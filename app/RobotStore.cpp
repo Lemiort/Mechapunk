@@ -21,16 +21,6 @@ namespace {
 // White, the game's colour of the selected (kSelected).
 constexpr float kHighlightGlow = 0.35F;
 
-struct PictureKind {
-    const char* suffix;
-    ColorSpace space;
-};
-constexpr std::array<PictureKind, 4> kPictures{
-    PictureKind{"_BaseColor.jpg", ColorSpace::Srgb},
-    PictureKind{"_Normal.jpg", ColorSpace::Linear},
-    PictureKind{"_ORM.jpg", ColorSpace::Linear},
-    PictureKind{"_Emissive.jpg", ColorSpace::Srgb}};
-
 // One loader task whose failure is logged and otherwise ignored.
 template <typename Task, typename Store>
 void EnqueueOptional(AsyncAssetLoader& loader, const std::string& path,
@@ -71,6 +61,7 @@ std::shared_ptr<RobotStore> RobotStore::Enqueue(
         return nullptr;
     }
     auto store = std::make_shared<RobotStore>();
+    store->directory_ = directory;
     store->catalogue_ = std::move(*catalogue);
     store->loaded_.resize(store->PartCount());
     store->built_.resize(store->PartCount());
@@ -106,8 +97,8 @@ std::shared_ptr<RobotStore> RobotStore::Enqueue(
             [into, part](RobotPartFile read) {
                 into->loaded_[part].file = std::move(read);
             });
-        for (std::size_t kind = 0; kind < kPictures.size(); ++kind) {
-            const std::string name = entry.name + kPictures[kind].suffix;
+        for (std::size_t kind = 0; kind < kRobotPictures.size(); ++kind) {
+            const std::string name = entry.name + kRobotPictures[kind].suffix;
             // A part has the pictures its catalogue entry names, no others.
             if (!entry.pictures ||
                 !std::ranges::contains(*entry.pictures, name)) {
@@ -116,7 +107,7 @@ std::shared_ptr<RobotStore> RobotStore::Enqueue(
             const std::string path = (directory / "half" / name).string();
             EnqueueOptional(
                 loader, path,
-                [path, space = kPictures[kind].space] {
+                [path, space = kRobotPictures[kind].space] {
                     auto image = DecodeImage(path, space);
                     if (!image) {
                         throw std::runtime_error("cannot decode");
@@ -135,39 +126,37 @@ RobotCrowdPart RobotStore::MakePart(MaterialPalette& palette,
                                     std::size_t part) {
     const RobotCataloguePart& entry = catalogue_.parts[part];
     Loaded& loaded = loaded_[part];
-    const auto texture = [&loaded](std::size_t kind) {
-        std::shared_ptr<Texture2D> made;
-        if (loaded.pictures[kind]) {
-            made = std::make_shared<Texture2D>(
-                std::move(*loaded.pictures[kind]));
+    RobotTextures textures;
+    // A full-size picture has four times the pixels, of four bytes, and a
+    // third more for its smaller copies.
+    std::size_t fullBytes = 0;
+    for (std::size_t kind = 0; kind < textures.size(); ++kind) {
+        if (std::optional<DecodedImage>& image = loaded.pictures[kind]) {
+            fullBytes += static_cast<std::size_t>(image->width) *
+                         static_cast<std::size_t>(image->height) * 64 / 3;
+            textures[kind] = std::make_shared<Texture2D>(std::move(*image));
         }
-        return made;
-    };
+    }
 
     auto material = std::make_shared<Material>(
         *palette.Get(glm::vec3{1.0F}, Finish::Satin));
     // White, which leaves the emissive colour as it is.
     const std::shared_ptr<Texture2D> allOver = material->GetEmissiveTexture();
-    if (auto base = texture(0)) {
-        material->SetBaseColorTexture(std::move(base));
+    for (std::size_t kind = 0; kind < textures.size(); ++kind) {
+        if (textures[kind]) {
+            SetRobotPicture(*material, kind, textures[kind]);
+        }
     }
-    if (auto normal = texture(1)) {
-        material->SetNormalTexture(std::move(normal));
-    }
-    if (const auto orm = texture(2)) {
-        material->SetOcclusionTexture(orm);
-        material->SetMetallicRoughnessTexture(orm);
+    if (textures[2]) {
         material->SetMetallic(1.0F);
         material->SetRoughness(1.0F);
     }
-    if (auto emissive = texture(3)) {
+    if (textures[3]) {
         // The palette's glow of white is the game's strength of a light.
         const auto white = palette.GetGlowing(glm::vec3{1.0F},
                                               glm::vec3{1.0F}, Finish::Satin);
         material->SetEmissiveColor(white->GetEmissiveColor() *
-                                   entry.emissiveStrength.value_or(0.0F));
-        material->SetEmissiveTexture(std::move(emissive));
-    }
+                                   entry.emissiveStrength.value_or(0.0F));    }
 
     const auto tier = tiers_.find(entry.name);
     // The selected robot: the same surfaces, lit from within in the
@@ -176,6 +165,11 @@ RobotCrowdPart RobotStore::MakePart(MaterialPalette& palette,
     auto highlight = std::make_shared<Material>(*material);
     highlight->SetEmissiveTexture(allOver);
     highlight->SetEmissiveColor(glm::vec3{kHighlightGlow});
+    pictureParts_.push_back({.name = entry.name,
+                             .material = material,
+                             .highlight = highlight,
+                             .half = std::move(textures),
+                             .fullBytes = fullBytes});
 
     RobotCrowdPart made{.fits = {},
                         .tier = tier != tiers_.end()
@@ -223,6 +217,8 @@ bool RobotStore::Build(MaterialPalette& palette, std::size_t count) {
     }
     if (!looks_) {
         looks_.emplace(catalogue_, built_);
+        pictures_ = std::make_unique<RobotPictures>(directory_,
+                                                    std::move(pictureParts_));
     }
     return true;
 }

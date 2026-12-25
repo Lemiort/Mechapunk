@@ -7,6 +7,7 @@
 // part left out; without the catalogue or the clips there is no store, and
 // the game runs without it (FR-029).
 
+#include <array>
 #include <cstddef>
 #include <filesystem>
 #include <map>
@@ -22,6 +23,7 @@
 #include "RobotAssets.hpp"
 #include "RobotCrowds.hpp"
 #include "RobotLook.hpp"
+#include "RobotPictures.hpp"
 #include "Texture.hpp"
 
 namespace mechapunk {
@@ -50,6 +52,10 @@ public:
     [[nodiscard]] const RobotLookBook* Looks() const noexcept {
         return looks_ ? &*looks_ : nullptr;
     }
+    // The parts' full-size pictures (REQ-283); null as long as `Crowds`.
+    [[nodiscard]] RobotPictures* Pictures() const noexcept {
+        return pictures_.get();
+    }
     // The clip of that name, if clips.glb has it.
     [[nodiscard]] std::optional<std::size_t> ClipIndex(
         std::string_view name) const;
@@ -62,15 +68,16 @@ public:
     }
 
 private:
-    // A part's four pictures: base colour, normal, ORM, emissive.
     struct Loaded {
         std::optional<RobotPartFile> file;
-        std::optional<DecodedImage> pictures[4];
+        // As in kRobotPictures.
+        std::array<std::optional<DecodedImage>, kRobotPictures.size()> pictures;
     };
 
     [[nodiscard]] RobotCrowdPart MakePart(MaterialPalette& palette,
                                           std::size_t part);
 
+    std::filesystem::path directory_;
     RobotCatalogue catalogue_;
     std::vector<Loaded> loaded_;
     std::optional<SkinnedModelData> clips_;
@@ -80,6 +87,8 @@ private:
     std::vector<std::string> clipNames_;
     std::unique_ptr<RobotCrowds> crowds_;
     std::optional<RobotLookBook> looks_;
+    std::vector<RobotPicturePart> pictureParts_;
+    std::unique_ptr<RobotPictures> pictures_;
     std::size_t next_{};
 };
 

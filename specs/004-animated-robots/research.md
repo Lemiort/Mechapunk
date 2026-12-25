@@ -50,7 +50,7 @@ Checked on 2026-12-24 and 25 by reading the code of the game and of NEE `1538ec6
 
 ## R5. Graphics memory
 
-- **Decision**: load every part's pictures at half size, and the full size only for parts of robots taller than about 300 pixels, letting it go again when unused.
+- **Decision**: load every part's pictures at half size, and the full size only for parts of robots taller than about 300 pixels, letting it go again when unused, within a budget of 224 MiB.
 - **Rationale**: the packed pictures at half size take roughly a quarter of 1.4 GB plus the packing's waste, about 0.4 GB. Few robots are ever that close. `TextureCache` already loads in the background and releases what is unused.
 - **Alternatives**: compressed textures (NEE does not support them, and they would make the download larger than the JPEGs); leaving out level 0 (the user wants it).
 

@@ -331,6 +331,8 @@ MODULES = {
     "robot-look": ["app/RobotLook.hpp", "app/RobotLook.cpp",
                    "tests/RobotLookTests.cpp"],
     "robot-store": ["app/RobotStore.hpp", "app/RobotStore.cpp"],
+    "robot-pictures": ["app/RobotPictures.hpp", "app/RobotPictures.cpp",
+                       "tests/RobotPicturesTests.cpp"],
     "robot-crowds": ["app/RobotCrowds.hpp", "app/RobotCrowds.cpp",
                      "tests/RobotCrowdsTests.cpp"],
     "robot-pack": ["scripts/pack_robot_parts.py",

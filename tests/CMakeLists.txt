@@ -133,6 +133,8 @@ add_executable(
     ../app/RobotLook.cpp
     RobotMotionTests.cpp
     ../app/RobotMotion.cpp
+    RobotPicturesTests.cpp
+    ../app/RobotPictures.cpp
 )
 # miniz: UpdateFiles.hpp extracts with it header-only (task AJ5, decision
 # 14); the mirror tests read UpdateApply.hpp, which is plain std::filesystem.
