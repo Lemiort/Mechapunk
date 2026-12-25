@@ -249,3 +249,49 @@ TEST(Items, StockCityStocksVenuesHomesAndWorkplaces) {
     ASSERT_TRUE(loaded.has_value()) << loaded.error();
     EXPECT_EQ(loaded->items, state.items);
 }
+
+// Body parts and garments: their own names, prices, wear and materials,
+// neither stacks, and the item index finds what is worn on a robot.
+// REQ-278
+TEST(Items, BodyPartsAndGarmentsHaveTheirOwnWords) {
+    sim::Item part = MakeItem(Id(11), sim::ItemKind::BodyPart);
+    part.material = sim::Material::Steel;
+    EXPECT_EQ(sim::ItemName(part), "steel body part");
+    EXPECT_EQ(sim::RulesOf(sim::ItemKind::BodyPart).stacks, false);
+    EXPECT_EQ(sim::RulesOf(sim::ItemKind::BodyPart).materialCount, 1);
+    EXPECT_EQ(sim::RulesOf(sim::ItemKind::BodyPart).materials[0],
+              sim::Material::Steel);
+    EXPECT_EQ(sim::PriceOf(part), 40);
+    part.quality = sim::Quality::Fine;
+    EXPECT_EQ(sim::PriceOf(part), 60);
+    // Fine wears 80 percent: 4 wears a use, steel's half, so 4 × 50 × 80
+    // over 10000 leaves exactly 1.
+    EXPECT_EQ(sim::WearOf(part), 1);
+
+    sim::Item garment = MakeItem(Id(12), sim::ItemKind::Garment);
+    garment.material = sim::Material::Fabric;
+    EXPECT_EQ(sim::ItemName(garment), "fabric garment");
+    EXPECT_EQ(sim::RulesOf(sim::ItemKind::Garment).stacks, false);
+    EXPECT_EQ(sim::RulesOf(sim::ItemKind::Garment).materials[0],
+              sim::Material::Fabric);
+    EXPECT_EQ(sim::PriceOf(garment), 15);
+    garment.quality = sim::Quality::Junk;
+    EXPECT_EQ(sim::PriceOf(garment), 7);
+    // Junk wears twice: 8 × fabric's whole × 200 over 10000 is 16.
+    EXPECT_EQ(sim::WearOf(garment), 16);
+
+    // What is worn on a robot: the index finds it in id order.
+    std::vector<sim::Item> worn{MakeItem(Id(13), sim::ItemKind::BodyPart),
+                                MakeItem(Id(14), sim::ItemKind::Garment)};
+    for (sim::Item& item : worn) {
+        item.place = sim::ItemPlace::Worn;
+        item.where = Id(9);
+    }
+    sim::ItemIndex index;
+    index.Build(worn);
+    const std::vector<sim::EntityId> onRobot = index.In(Id(9));
+    ASSERT_EQ(onRobot.size(), 2U);
+    EXPECT_EQ(onRobot[0], Id(13));
+    EXPECT_EQ(onRobot[1], Id(14));
+    EXPECT_NE(index.First(Id(9), sim::ItemKind::Garment), nullptr);
+}
