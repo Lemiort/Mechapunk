@@ -126,6 +126,8 @@ add_executable(
     # The robot assets are read without a graphics card.
     RobotAssetsTests.cpp
     ../app/RobotAssets.cpp
+    RobotCrowdsTests.cpp
+    ../app/RobotCrowds.cpp
 )
 # miniz: UpdateFiles.hpp extracts with it header-only (task AJ5, decision
 # 14); the mirror tests read UpdateApply.hpp, which is plain std::filesystem.

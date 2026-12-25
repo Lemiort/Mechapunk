@@ -322,6 +322,8 @@ MODULES = {
                                              "tests/ConstructionWorkplaceRedevelopmentTests.cpp"],
     "robot-assets": ["app/RobotAssets.hpp", "app/RobotAssets.cpp",
                      "tests/RobotAssetsTests.cpp"],
+    "robot-crowds": ["app/RobotCrowds.hpp", "app/RobotCrowds.cpp",
+                     "tests/RobotCrowdsTests.cpp"],
 }
 SOURCE_DIRS = ["sim", "app", "tests", "tools"]
 

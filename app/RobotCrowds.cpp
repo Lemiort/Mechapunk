@@ -1,0 +1,184 @@
+// REQ-277
+#include "RobotCrowds.hpp"
+
+#include <algorithm>
+#include <array>
+#include <cmath>
+#include <limits>
+#include <numeric>
+#include <stdexcept>
+#include <utility>
+
+#include <glm/geometric.hpp>
+
+namespace mechapunk {
+namespace {
+
+// A quaternion's components are int16, where this is 1.
+constexpr float kQuaternionOne = 32767.0F;
+
+constexpr std::array<std::string_view, 13> kAccessories{
+    "Cat-ear headset", "Chest harness",    "Detective fedora",
+    "Diva feather pin", "Glow choker",     "LED mask",
+    "Neon kasa hat",    "Neon visor",      "Opera gloves",
+    "Street beanie",    "Thigh holster",   "Body_LeftHand",
+    "Body_RightHand"};
+
+constexpr std::array<std::string_view, 5> kSmallGarments{
+    "Detective belt", "Detective tie", "Diva brooch", "Monk rope belt",
+    "Utility belt"};
+
+GroupInstance Instance(const RobotToDraw& robot) {
+    const float half = 0.5F * robot.heading;
+    return {.position = robot.place,
+            .scale = 1.0F,
+            .rotation = {0,
+                         static_cast<std::int16_t>(
+                             std::lround(std::sin(half) * kQuaternionOne)),
+                         0,
+                         static_cast<std::int16_t>(
+                             std::lround(std::cos(half) * kQuaternionOne))},
+            .clip = robot.clip,
+            .startSeconds = robot.clipSeconds};
+}
+
+}  // namespace
+
+RobotPartTier RobotPartTierOf(std::string_view design) {
+    if (design.starts_with("Body_Torso")) {
+        return RobotPartTier::Chest;
+    }
+    if (design.starts_with("Body_Ears") || design.starts_with("Body_Jaw") ||
+        std::ranges::find(kSmallGarments, design) != kSmallGarments.end()) {
+        return RobotPartTier::Small;
+    }
+    // The hands come in one design per style.
+    if (std::ranges::any_of(kAccessories, [design](std::string_view name) {
+            return design == name ||
+                   (name.starts_with("Body_") && design.starts_with(name));
+        })) {
+        return RobotPartTier::Extremity;
+    }
+    return RobotPartTier::Body;
+}
+
+bool RobotPartDrawn(RobotPartTier tier, float heightPixels) {
+    switch (tier) {
+        case RobotPartTier::Chest:
+            return true;
+        case RobotPartTier::Body:
+            return heightPixels >= kRobotBodyPixels;
+        case RobotPartTier::Extremity:
+            return heightPixels >= kRobotExtremityPixels;
+        case RobotPartTier::Small:
+            return heightPixels >= kRobotSmallPixels;
+    }
+    return true;
+}
+
+float RobotHeightPixels(const RobotView& view, const glm::vec3& place) {
+    const float distance =
+        glm::length(place + view.sphereCenter - view.cameraPosition) -
+        view.sphereRadius;
+    if (distance <= 0.0F) {
+        return std::numeric_limits<float>::max();
+    }
+    return view.boundsHeight * view.pixelsPerUnit / distance;
+}
+
+RobotCrowdLists::RobotCrowdLists(std::span<const RobotPartShape> parts)
+    : parts_(parts.begin(), parts.end()) {
+    std::size_t crowds = 0;
+    for (const RobotPartShape& part : parts_) {
+        firstCrowd_.push_back(crowds);
+        crowds += part.fitCount;
+    }
+    lists_.resize(crowds);
+}
+
+std::size_t RobotCrowdLists::CrowdOf(const RobotPiece& piece) const {
+    if (piece.fit >= parts_.at(piece.part).fitCount) {
+        throw std::out_of_range("The robot part has no such fit");
+    }
+    return firstCrowd_[piece.part] + piece.fit;
+}
+
+void RobotCrowdLists::Fill(std::span<const RobotToDraw> robots,
+                           const RobotView& view) {
+    for (std::vector<GroupInstance>& list : lists_) {
+        list.clear();
+    }
+    order_.resize(robots.size());
+    std::iota(order_.begin(), order_.end(), std::size_t{0});
+    const auto byId = [robots](std::size_t index) { return robots[index].id; };
+    if (!std::ranges::is_sorted(robots, {}, &RobotToDraw::id)) {
+        std::ranges::sort(order_, {}, byId);
+    }
+    for (const std::size_t index : order_) {
+        const RobotToDraw& robot = robots[index];
+        const float height = RobotHeightPixels(view, robot.place);
+        const GroupInstance instance = Instance(robot);
+        for (const RobotPiece& piece : robot.look) {
+            const std::size_t crowd = CrowdOf(piece);
+            if (RobotPartDrawn(parts_[piece.part].tier, height)) {
+                lists_[crowd].push_back(instance);
+            }
+        }
+    }
+}
+
+RobotCrowds::RobotCrowds(std::vector<RobotCrowdPart> parts, ModelData standIn,
+                         const AnimationSet& animations) {
+    if (parts.empty()) {
+        throw std::invalid_argument("The robot crowds need a part");
+    }
+    // The stand-in is never drawn; a mesh only needs some material.
+    standIn_ =
+        std::make_unique<Mesh>(
+        gsl_lite::not_null<std::shared_ptr<Material>>(parts.front().material),
+        std::move(standIn));
+    clips_ = std::make_unique<BakedClips>(animations, *standIn_);
+    std::vector<RobotPartShape> shapes;
+    shapes.reserve(parts.size());
+    for (RobotCrowdPart& part : parts) {
+        shapes.push_back({part.tier, part.fits.size()});
+        for (ModelData& fit : part.fits) {
+            meshes_.push_back(
+                std::make_unique<Mesh>(
+                gsl_lite::not_null<std::shared_ptr<Material>>(part.material),
+                std::move(fit)));
+            const std::array<std::shared_ptr<const Material>, 1> materials{
+                part.material};
+            groups_.emplace_back(*meshes_.back(), materials, *clips_);
+        }
+    }
+    lists_ = std::make_unique<RobotCrowdLists>(shapes);
+}
+
+void RobotCrowds::Update(std::span<const RobotToDraw> robots,
+                         const glm::vec3& cameraPosition,
+                         float pixelsPerUnit) {
+    if (groups_.empty()) {
+        return;
+    }
+    const InstanceGroup& shared = groups_.front();
+    lists_->Fill(robots, {.cameraPosition = cameraPosition,
+                          .pixelsPerUnit = pixelsPerUnit,
+                          .sphereCenter = shared.GetSphereCenter(),
+                          .sphereRadius = shared.GetSphereRadius(),
+                          .boundsHeight = shared.GetBoundsHeight()});
+    for (std::size_t crowd = 0; crowd < groups_.size(); ++crowd) {
+        groups_[crowd].Update(lists_->List(crowd));
+    }
+}
+
+void RobotCrowds::Submit(RenderQueue& queue) const {
+    for (const InstanceGroup& group : groups_) {
+        if (group.GetInstanceCount() > 0) {
+            // Each instance carries its own time in the clip.
+            queue.SubmitInstances(group, 0.0F);
+        }
+    }
+}
+
+}  // namespace mechapunk
