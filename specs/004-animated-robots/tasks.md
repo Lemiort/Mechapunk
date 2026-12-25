@@ -78,7 +78,7 @@
 
 ### REQ-280: the parts in the repository
 
-- [ ] T029 [US1] Pack all parts and the clips with `scripts/pack_robot_parts.py` and `scripts/make_robot_clips.py` into a folder outside the repository, and put all 64 outfits together in Blender beside the finished characters, as `check_robots.py` did for seven; record the differences in the REQ-280 entry of `docs/requirements/animated-robots.md`, and correct any outfit with gaps or body showing through
+- [X] T029 [US1] Pack all parts and the clips with `scripts/pack_robot_parts.py` and `scripts/make_robot_clips.py` into a folder outside the repository, and put all 64 outfits together in Blender beside the finished characters, as `check_robots.py` did for seven; record the differences in the REQ-280 entry of `docs/requirements/animated-robots.md`, and correct any outfit with gaps or body showing through
 - [ ] T030 [US1] In `tests/RobotAssetsTests.cpp` add the four checks of contracts/robot-assets.md "Checks", run on `assets/robots/`; until T036 commits that folder it is only on the development PC, so commit this test with T036
 
 ### REQ-281: loading and drawing them
