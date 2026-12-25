@@ -18,10 +18,10 @@
 
 ## Phase 1: Setup (registry, one commit)
 
-- [ ] T001 Create `docs/requirements/animated-robots.md` with open entries REQ-277 to REQ-284, scope from the table in plan.md, in the registry's step format (Status, Module(s), Save change: yes for REQ-279 only, Depends on, Do, Tests, Check, Open files)
-- [ ] T002 [P] In `docs/REQUIREMENTS.md` add the feature row, the eight open rows, and the new ranges and counts in the intro
-- [ ] T003 [P] Add the eight steps to "Recommended next" in `ROADMAP.md` and section 8 of `docs/IMPLEMENTATION_GUIDE.md`, and to `RECOMMENDED_ORDER` in `scripts/trace_report.py`; extend the REQ ranges in both documents; note at REQ-259 to REQ-261 in `docs/requirements/building-lab.md` that the robot in the lab waits for REQ-284
-- [ ] T004 Regenerate `docs/TRACE_REPORT.md`, run ctest, commit with `specs/004-animated-robots/` and `CLAUDE.md`, and push
+- [X] T001 Create `docs/requirements/animated-robots.md` with open entries REQ-277 to REQ-284, scope from the table in plan.md, in the registry's step format (Status, Module(s), Save change: yes for REQ-279 only, Depends on, Do, Tests, Check, Open files)
+- [X] T002 [P] In `docs/REQUIREMENTS.md` add the feature row, the eight open rows, and the new ranges and counts in the intro
+- [X] T003 [P] Add the eight steps to "Recommended next" in `ROADMAP.md` and section 8 of `docs/IMPLEMENTATION_GUIDE.md`, and to `RECOMMENDED_ORDER` in `scripts/trace_report.py`; extend the REQ ranges in both documents; note at REQ-259 to REQ-261 in `docs/requirements/building-lab.md` that the robot in the lab waits for REQ-284
+- [X] T004 Regenerate `docs/TRACE_REPORT.md`, run ctest, commit with `specs/004-animated-robots/` and `CLAUDE.md`, and push
 
 ## Phase 2: Foundational (blocks the stories)
 
