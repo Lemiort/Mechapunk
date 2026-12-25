@@ -131,7 +131,7 @@
 **Independent test**: T046 and T047.
 
 - [X] T046 [US5] Build the release bundle locally with the CMake target `scripts/release.ps1` uses, without publishing; record its size (SC-005) in the REQ-280 entry of `docs/requirements/animated-robots.md`
-- [ ] T047 [US5] Clone the public repository into an empty folder, build it, run ctest and the trial there; search the history of both repositories for Mixamo clips; start with one `.mpart` file renamed and read the log (spec US5 scenarios 2 to 4); record it in the same entry
+- [X] T047 [US5] Clone the public repository into an empty folder, build it, run ctest and the trial there; search the history of both repositories for Mixamo clips; start with one `.mpart` file renamed and read the log (spec US5 scenarios 2 to 4); record it in the same entry
 
 ## Phase 8: Polish
 

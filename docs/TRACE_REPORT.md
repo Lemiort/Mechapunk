@@ -5,13 +5,14 @@ The same tree gives the same report: no timestamps, every list sorted.
 
 ## 1. Project health
 
-- REQs in the registry: 284 (267 implemented rules, 16 open, 1 paused)
-- Code coverage: 253 of 267 implemented rules (94.8%) carry an implementation tag
-- Test coverage: 167 of 267 implemented rules (62.5%) carry a test tag
+- REQs in the registry: 284 (268 implemented rules, 15 open, 1 paused)
+- Code coverage: 253 of 268 implemented rules (94.4%) carry an implementation tag
+- Test coverage: 168 of 268 implemented rules (62.7%) carry a test tag
 
 ### Anomalies
 
-- Implemented rules with no implementation tag (0): none
+- Implemented rules with no implementation tag (1):
+  REQ-280
 - Known exception: REQ-227 carries no code tag on purpose
 - Test-side rules, every anchor under tests/, no implementation tag expected (7):
   REQ-035, REQ-115, REQ-177, REQ-178, REQ-179, REQ-182, REQ-194
@@ -48,7 +49,6 @@ In the order ROADMAP.md recommends ("Recommended next"):
 
 | REQ | Feature file | Status | Step |
 | --- | --- | --- | --- |
-| REQ-280 | animated-robots.md | Open | AR4 - All parts packed and in the repository, with credits |
 | REQ-284 | animated-robots.md | Open | AR8 - The box figure goes; registry, tests and release brought up to date |
 | REQ-242 | testing-and-tooling.md | Open | U1 - A sanitized test build (build, tests) |
 | REQ-253 | buildings-and-kit.md | Open | V1 - Halls of a venue building in one function |
@@ -72,7 +72,7 @@ Covered counts a rule with both a code tag and a test tag, plus the test-side ru
 
 | Feature file | Implemented | Open/Paused | Code tagged | Test tagged | Covered |
 | --- | ---: | ---: | ---: | ---: | --- |
-| animated-robots.md | 6 | 2 | 6 | 6 | 6/6 (100%) |
+| animated-robots.md | 7 | 1 | 6 | 7 | 6/7 (86%) |
 | building-lab.md | 0 | 4 | 0 | 0 | 0/0 |
 | buildings-and-kit.md | 46 | 1 | 41 | 20 | 20/46 (43%) |
 | businesses-and-venues.md | 13 | 4 | 13 | 12 | 12/13 (92%) |
@@ -89,7 +89,7 @@ Covered counts a rule with both a code tag and a test tag, plus the test-side ru
 | testing-and-tooling.md | 10 | 1 | 6 | 6 | 6/10 (60%) |
 | ui-and-chronicle.md | 13 | 1 | 13 | 8 | 8/13 (62%) |
 | walks-and-routes.md | 13 | 0 | 13 | 10 | 10/13 (77%) |
-| **All files** | 267 | 17 | 253 | 161 | 161/267 (60%) |
+| **All files** | 268 | 16 | 253 | 162 | 161/268 (60%) |
 
 ## 4. Traceability matrix
 
@@ -102,10 +102,10 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ-277 | Implemented | Robots can be drawn from packed parts: `scripts/pack_robot_parts.py` turns the exported parts into `.mpart` files, one picture set a part and `catalog… | `app/RobotAssets.cpp:1`, `app/RobotCrowds.cpp:1`, `scripts/make_robot_clips.py:1`, `scripts/pack_robot_parts.py:1`, `tools/robot_trial/Figures.cpp:1` +1 more | `tests/RobotAssetsTests.cpp:1`, `tests/RobotCrowdsTests.cpp:1` |
 | REQ-278 | Implemented | Robots can have body parts and clothes as items of the city. `Item` gains the kinds `BodyPart` and `Garment` (neither stacks, each with the one materi… | `sim/include/mechapunk/sim/Items.hpp:52`, `sim/include/mechapunk/sim/Items.hpp:61`, `sim/include/mechapunk/sim/Items.hpp:87`, `sim/include/mechapunk/sim/Items.hpp:110`, `sim/include/mechapunk/sim/Wardrobe.hpp:5` +14 more | `tests/ItemTests.cpp:255`, `tests/WardrobeTests.cpp:1`, `tests/WardrobeTests.cpp:81`, `tests/WardrobeTests.cpp:113`, `tests/WardrobeTests.cpp:139` +6 more |
 | REQ-279 | Implemented | What a robot is made of and wears are its items, save version 84 (game 0.84.0). Every robot wears the parts and garments of the look `ChooseLook` draw… | `sim/include/mechapunk/sim/Save.hpp:28`, `sim/include/mechapunk/sim/Wardrobe.hpp:140`, `sim/include/mechapunk/sim/Wardrobe.hpp:145`, `sim/include/mechapunk/sim/Wardrobe.hpp:149`, `sim/include/mechapunk/sim/Wardrobe.hpp:154` +6 more | `tests/DressingTests.cpp:1`, `tests/ValidationTests.cpp:316` |
+| REQ-280 | Implemented | All parts, clips and pictures are in `assets/robots/` (103 parts, 64 outfits, 197 MB in 790 files, largest 18.7 MB) with `CREDITS.md`, copied beside t… | — | `tests/RobotAssetsTests.cpp:233` |
 | REQ-281 | Implemented | The robot parts are loaded at the start and each robot's look comes from its items. `RobotLook` picks parts and fits through the outfit table; a missi… | `app/BootAssets.cpp:178`, `app/RobotLook.cpp:1`, `app/RobotStore.cpp:1`, `app/Startup.cpp:437` | `tests/RobotLookTests.cpp:1` |
 | REQ-282 | Implemented | The city draws its robots from their parts: walkers, riders and the robots of the open floor, standing, sitting, lying and walking, with today's place… | `app/CityRobots.cpp:280`, `app/CityRobots.cpp:302`, `app/CityView.cpp:640`, `app/CityView.hpp:130`, `app/Game.hpp:167` +5 more | `tests/RobotMotionTests.cpp:1`, `tests/SimulationHostTests.cpp:324` |
 | REQ-283 | Implemented | Parts of robots seen up close get their full-size pictures. A part wants them once the tallest robot in view that wears it is 300 pixels high, and unt… | `app/RobotCast.cpp:100`, `app/RobotPictures.cpp:1` | `tests/RobotPicturesTests.cpp:1` |
-| REQ-280 | Open | AR4 - All parts packed and in the repository, with credits | — | — |
 | REQ-284 | Open | AR8 - The box figure goes; registry, tests and release brought up to date | — | — |
 
 ### building-lab.md
