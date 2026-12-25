@@ -56,6 +56,8 @@ struct RobotView {
     glm::vec3 sphereCenter{};
     float sphereRadius{};
     float boundsHeight{};
+    // World units per metre: the models are in metres.
+    float scale{1.0F};
 };
 
 // The height in pixels of a robot standing at `place`, as NEE's culling
@@ -132,7 +134,8 @@ public:
 
     // Refills the crowds for one frame's view.
     void Update(std::span<const RobotToDraw> robots,
-                const glm::vec3& cameraPosition, float pixelsPerUnit);
+                const glm::vec3& cameraPosition, float pixelsPerUnit,
+                float scale = 1.0F);
     // Submits the crowds that have instances.
     void Submit(RenderQueue& queue) const;
 

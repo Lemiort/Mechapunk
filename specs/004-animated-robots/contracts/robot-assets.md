@@ -7,8 +7,8 @@ Everything under `assets/robots/`, written by `scripts/pack_robot_parts.py` and 
 - `version`
 - `joints`: the 158 joint names in the order every part uses
 - `parts`: name, file, fits by name, picture files, material numbers where a picture is one colour
-- `outfits`: style, suit, and the list of part and fit it is drawn with, including the body pieces that stay visible
-- `designs`: which parts belong to each body part design of the simulation
+- `outfits`: style, suit, and `parts`, the list of `{"part": name, "fit": name}` it is drawn with, including the body pieces that stay visible
+- `designs`: which parts belong to each body part design of the simulation, as `{"design name": ["part name"]}`
 
 ## `<part>.mpart`
 

@@ -166,6 +166,18 @@ add_executable(mechapunk-buildings
     app/UiTheme.cpp)
 target_link_libraries(mechapunk-buildings PRIVATE mechapunk_layout nee::nee mechapunk::sim)
 
+# The robot trial: times box figures against parts in a hidden window.
+add_executable(mechapunk-robot-trial
+    tools/robot_trial/main.cpp
+    tools/robot_trial/Figures.cpp
+    app/RobotAssets.cpp
+    app/RobotCrowds.cpp
+    app/GameRenderer.cpp
+    app/MaterialPalette.cpp
+    app/InteriorWindowLook.cpp
+    app/Rain.cpp)
+target_link_libraries(mechapunk-robot-trial PRIVATE mechapunk_layout nee::nee mechapunk::sim)
+
 # While the engine is the editable checkout in external/NEE, rebuild it
 # before the game, so engine edits reach the game in one build.
 set(NEE_EDITABLE_BUILD "${CMAKE_CURRENT_SOURCE_DIR}/external/NEE/build/Release")
@@ -184,6 +196,7 @@ if(EXISTS "${NEE_EDITABLE_BUILD}/CMakeCache.txt")
         USES_TERMINAL)
     add_dependencies(mechapunk nee_engine)
     add_dependencies(mechapunk-buildings nee_engine)
+    add_dependencies(mechapunk-robot-trial nee_engine)
 endif()
 
 # Engine assets come from the package's resource directory: the checkout's

@@ -49,6 +49,13 @@ TEST(RobotCrowds, SmallPartsGoFirstAndOnlyTheChestStays) {
     EXPECT_TRUE(RobotPartDrawn(RobotPartTier::Chest, 0.1F));
 }
 
+TEST(RobotCrowds, HeightOnScreenFollowsTheWorldScale) {
+    RobotView view = kView;
+    view.scale = 0.05F;
+    // 50 units away, a twentieth of a unit high.
+    EXPECT_FLOAT_EQ(RobotHeightPixels(view, {50.0F, 0.0F, 0.0F}), 1.0F);
+}
+
 TEST(RobotCrowds, FillsEachCrowdInTheOrderOfRobotIds) {
     const std::array<RobotPartShape, 2> parts{
         {{RobotPartTier::Chest, 2}, {RobotPartTier::Small, 1}}};

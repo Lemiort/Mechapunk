@@ -28,10 +28,10 @@ constexpr std::array<std::string_view, 5> kSmallGarments{
     "Detective belt", "Detective tie", "Diva brooch", "Monk rope belt",
     "Utility belt"};
 
-GroupInstance Instance(const RobotToDraw& robot) {
+GroupInstance Instance(const RobotToDraw& robot, float scale) {
     const float half = 0.5F * robot.heading;
     return {.position = robot.place,
-            .scale = 1.0F,
+            .scale = scale,
             .rotation = {0,
                          static_cast<std::int16_t>(
                              std::lround(std::sin(half) * kQuaternionOne)),
@@ -78,12 +78,13 @@ bool RobotPartDrawn(RobotPartTier tier, float heightPixels) {
 
 float RobotHeightPixels(const RobotView& view, const glm::vec3& place) {
     const float distance =
-        glm::length(place + view.sphereCenter - view.cameraPosition) -
-        view.sphereRadius;
+        glm::length(place + view.scale * view.sphereCenter -
+                    view.cameraPosition) -
+        view.scale * view.sphereRadius;
     if (distance <= 0.0F) {
         return std::numeric_limits<float>::max();
     }
-    return view.boundsHeight * view.pixelsPerUnit / distance;
+    return view.scale * view.boundsHeight * view.pixelsPerUnit / distance;
 }
 
 RobotCrowdLists::RobotCrowdLists(std::span<const RobotPartShape> parts)
@@ -117,7 +118,7 @@ void RobotCrowdLists::Fill(std::span<const RobotToDraw> robots,
     for (const std::size_t index : order_) {
         const RobotToDraw& robot = robots[index];
         const float height = RobotHeightPixels(view, robot.place);
-        const GroupInstance instance = Instance(robot);
+        const GroupInstance instance = Instance(robot, view.scale);
         for (const RobotPiece& piece : robot.look) {
             const std::size_t crowd = CrowdOf(piece);
             if (RobotPartDrawn(parts_[piece.part].tier, height)) {
@@ -157,7 +158,7 @@ RobotCrowds::RobotCrowds(std::vector<RobotCrowdPart> parts, ModelData standIn,
 
 void RobotCrowds::Update(std::span<const RobotToDraw> robots,
                          const glm::vec3& cameraPosition,
-                         float pixelsPerUnit) {
+                         float pixelsPerUnit, float scale) {
     if (groups_.empty()) {
         return;
     }
@@ -166,7 +167,8 @@ void RobotCrowds::Update(std::span<const RobotToDraw> robots,
                           .pixelsPerUnit = pixelsPerUnit,
                           .sphereCenter = shared.GetSphereCenter(),
                           .sphereRadius = shared.GetSphereRadius(),
-                          .boundsHeight = shared.GetBoundsHeight()});
+                          .boundsHeight = shared.GetBoundsHeight(),
+                          .scale = scale});
     for (std::size_t crowd = 0; crowd < groups_.size(); ++crowd) {
         groups_[crowd].Update(lists_->List(crowd));
     }
