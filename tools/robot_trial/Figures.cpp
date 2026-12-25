@@ -34,7 +34,12 @@ struct OutfitPieceJson {
 struct OutfitJson {
     std::vector<OutfitPieceJson> parts;
 };
+struct PartGlowJson {
+    std::string name;
+    float emissiveStrength{};
+};
 struct OutfitsJson {
+    std::vector<PartGlowJson> parts;
     std::vector<OutfitJson> outfits;
     std::map<std::string, std::vector<std::string>> designs;
 };
@@ -134,6 +139,10 @@ public:
                 tiers[name] = RobotPartTierOf(design);
             }
         }
+        std::map<std::string, float> glows;
+        for (const PartGlowJson& part : outfits.parts) {
+            glows[part.name] = part.emissiveStrength;
+        }
         std::vector<RobotCrowdPart> parts;
         std::map<std::pair<std::string, std::string>, RobotPiece> pieces;
         for (const RobotCataloguePart& entry : catalogue->parts) {
@@ -163,7 +172,7 @@ public:
                  .tier = tier != tiers.end() ? tier->second
                                              : RobotPartTierOf(entry.name),
                  .material = MaterialOf(assets, directory, entry.name,
-                                        parts.size())});
+                                        glows[entry.name], parts.size())});
         }
         for (const OutfitJson& outfit : outfits.outfits) {
             std::vector<RobotPiece> look;
@@ -225,29 +234,50 @@ private:
         return json;
     }
 
-    // The part's half-size picture if there is one, else a colour of its own.
+    // The part's half-size pictures if there are any, else a colour of its own.
     static std::shared_ptr<Material> MaterialOf(
         RenderAssets& assets, const std::filesystem::path& directory,
-        const std::string& name, std::size_t part) {
-        const auto picture = directory / "half" / (name + "_BaseColor.jpg");
-        const bool textured = std::filesystem::exists(picture);
+        const std::string& name, float glow, std::size_t part) {
+        const auto load = [&](const char* map, ColorSpace space) {
+            const auto path = directory / "half" / (name + "_" + map + ".jpg");
+            std::shared_ptr<Texture2D> texture;
+            if (std::filesystem::exists(path)) {
+                texture = std::make_shared<Texture2D>();
+                if (!texture->Load(path.string(), space)) {
+                    throw std::runtime_error("cannot load " + path.string());
+                }
+            }
+            return texture;
+        };
+        const auto base = load("BaseColor", ColorSpace::Srgb);
         const glm::vec3 color =
-            textured ? glm::vec3{1.0F}
-                     : glm::vec3{0.3F + 0.6F * Chance(part, 6),
-                                 0.3F + 0.6F * Chance(part, 7),
-                                 0.3F + 0.6F * Chance(part, 8)};
+            base ? glm::vec3{1.0F}
+                 : glm::vec3{0.3F + 0.6F * Chance(part, 6),
+                             0.3F + 0.6F * Chance(part, 7),
+                             0.3F + 0.6F * Chance(part, 8)};
         auto material = std::make_shared<Material>(
             *assets.palette->Get(color, Finish::Satin));
-        if (textured) {
-            auto texture = std::make_shared<Texture2D>();
-            if (!texture->Load(picture.string(), ColorSpace::Srgb)) {
-                throw std::runtime_error("cannot load " + picture.string());
-            }
-            material->SetBaseColorTexture(std::move(texture));
+        if (base) {
+            material->SetBaseColorTexture(base);
+        }
+        if (auto normal = load("Normal", ColorSpace::Linear)) {
+            material->SetNormalTexture(std::move(normal));
+        }
+        if (const auto orm = load("ORM", ColorSpace::Linear)) {
+            material->SetOcclusionTexture(orm);
+            material->SetMetallicRoughnessTexture(orm);
+            material->SetMetallic(1.0F);
+            material->SetRoughness(1.0F);
+        }
+        if (auto emissive = load("Emissive", ColorSpace::Srgb)) {
+            // The palette's glow of white is the game's strength of a light.
+            const auto white = assets.palette->GetGlowing(
+                glm::vec3{1.0F}, glm::vec3{1.0F}, Finish::Satin);
+            material->SetEmissiveColor(white->GetEmissiveColor() * glow);
+            material->SetEmissiveTexture(std::move(emissive));
         }
         return material;
     }
-
     std::size_t robots_;
     std::vector<float> durations_;
     std::vector<std::vector<RobotPiece>> looks_;

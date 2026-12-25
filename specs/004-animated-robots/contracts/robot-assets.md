@@ -1,12 +1,12 @@
 # Contract: Robot Assets
 
-Everything under `assets/robots/`, written by `scripts/pack_robot_parts.py` and `scripts/make_robot_clips.py`, read by `app/RobotParts.cpp`. Little-endian. The game refuses a file with another version.
+Everything under `assets/robots/`, written by `scripts/pack_robot_parts.py` and `scripts/make_robot_clips.py`, read by `app/RobotAssets.cpp`. Little-endian. The game refuses a file with another version.
 
 ## `catalogue.json`
 
 - `version`
 - `joints`: the 158 joint names in the order every part uses
-- `parts`: name, file, fits by name, picture files, material numbers where a picture is one colour
+- `parts`: name, file, fits by name, picture files, and `emissiveStrength` for a part that glows. A material of one colour is a patch in the part's pictures, not a number. A part that no design and no outfit uses is left out
 - `outfits`: style, suit, and `parts`, the list of `{"part": name, "fit": name}` it is drawn with, including the body pieces that stay visible
 - `designs`: which parts belong to each body part design of the simulation, as `{"design name": ["part name"]}`
 
@@ -31,7 +31,7 @@ Six levels in one picture, level 0 largest, each with a border of its own colour
 
 ## `clips.glb`
 
-The skeleton with the 158 joints, a stand-in body, and the clips `Walk`, `Stand`, `Sit`, `Lie`. `Walk` stays in place; its stride in metres is in the catalogue.
+The skeleton with the 158 joints, a stand-in body with weight on every one of them (NEE drops a joint no vertex uses), and the clips `Walk`, `Stand`, `Sit`, `Lie`. `Walk` stays in place; its stride in metres is in the catalogue.
 
 ## `CREDITS.md`
 

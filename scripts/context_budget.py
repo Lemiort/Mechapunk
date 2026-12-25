@@ -324,6 +324,7 @@ MODULES = {
                      "tests/RobotAssetsTests.cpp"],
     "robot-crowds": ["app/RobotCrowds.hpp", "app/RobotCrowds.cpp",
                      "tests/RobotCrowdsTests.cpp"],
+    "robot-pack": ["scripts/pack_robot_parts.py"],
     "robot-trial": ["tools/robot_trial/main.cpp", "tools/robot_trial/Figures.hpp",
                     "tools/robot_trial/Figures.cpp", "app/RobotCrowds.hpp"],
 }
