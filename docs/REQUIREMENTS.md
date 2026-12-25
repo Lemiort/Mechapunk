@@ -1,6 +1,6 @@
 # Mechapunk requirements
 
-The living index and the SOLE source of requirements (the constitution's Gate 3: End-to-End Traceability). The numbers are FINAL - never renumber, never reuse. REQ-001..REQ-241 are the implemented rules of finished work (done, tagged in the implementing code and tests); REQ-242..REQ-276 are the open or paused steps, one REQ per unfinished step, each carrying its work instructions. Of REQ-242..REQ-276, seven (243, 245, 246, 248, 249, 250, 255) were audited against the code on 2026-12-22 and six (264 to 269) were implemented and closed on 2026-12-23, and seven (270, 271, 272, 273, 274, 275, 276) from 2026-12-24 on - all marked Implemented in their feature files; the other fifteen are the open or paused steps below. The entries live in the per-feature files under `docs/requirements/`; the design decisions behind the systems live in `docs/DECISIONS.md`. Task provenance is retired to git history.
+The living index and the SOLE source of requirements (the constitution's Gate 3: End-to-End Traceability). The numbers are FINAL - never renumber, never reuse. REQ-001..REQ-241 are the implemented rules of finished work (done, tagged in the implementing code and tests); REQ-242..REQ-284 are the open or paused steps, one REQ per unfinished step, each carrying its work instructions. Of REQ-242..REQ-276, seven (243, 245, 246, 248, 249, 250, 255) were audited against the code on 2026-12-22 and six (264 to 269) were implemented and closed on 2026-12-23, and seven (270, 271, 272, 273, 274, 275, 276) from 2026-12-24 on - all marked Implemented in their feature files; REQ-277 to REQ-284 were added on 2026-12-25 for animated robots; the other twenty-three are the open or paused steps below. The entries live in the per-feature files under `docs/requirements/`; the design decisions behind the systems live in `docs/DECISIONS.md`. Task provenance is retired to git history.
 
 ## How to read
 
@@ -31,6 +31,7 @@ Code and tests carry bare tags (`// REQ-XXX` in C++, `# REQ-XXX` in scripts); `r
 | `requirements/shell-and-updater.md` | Startup, loading screen, main menu, async boot, the updater and releases, data paths. | REQ-196..201, 219..225, 232..241 |
 | `requirements/graphics-settings.md` | The Graphics Settings menu: stored player render settings, the settings screen and the pause menu. | REQ-264..269 |
 | `requirements/simulation-speed.md` | How fast the city runs, how it is measured, and the data kept to make it fast. | REQ-270..276 |
+| `requirements/animated-robots.md` | Robots drawn from body parts and clothes that are items of the city, with animation and levels of detail. | REQ-277..284 |
 | `requirements/testing-and-tooling.md` | Staged test worlds, population and functional methodology, the sanitized build. | REQ-173..182, 242 |
 
 ## Open and paused
@@ -52,3 +53,11 @@ Code and tests carry bare tags (`// REQ-XXX` in C++, `# REQ-XXX` in scripts); `r
 | REQ-261 | W4 - The lab shows every asset | Open | building-lab.md |
 | REQ-262 | Z7 - A robot rests its full six hours however long the way home was | Open | robots-and-bodies.md |
 | REQ-263 | P - items (the plan to make a plan) | Paused | robots-and-bodies.md |
+| REQ-277 | AR1 - The trial: a few packed parts, the four clips, 10,000 robots measured against the box figures | Open | animated-robots.md |
+| REQ-278 | AR2 - The wardrobe: designs, suits and outfits; items can be body parts and garments and be on a robot | Open | animated-robots.md |
+| REQ-279 | AR3 - Every robot gets its items; saved and checked, save version 84 | Open | animated-robots.md |
+| REQ-280 | AR4 - All parts packed and in the repository, with credits | Open | animated-robots.md |
+| REQ-281 | AR5 - Loading the parts, and the crowds that draw them | Open | animated-robots.md |
+| REQ-282 | AR6 - The city shows them: streets, trains, floors, movement, selection | Open | animated-robots.md |
+| REQ-283 | AR7 - Full-size pictures only for robots seen up close | Open | animated-robots.md |
+| REQ-284 | AR8 - The box figure goes; registry, tests and release brought up to date | Open | animated-robots.md |

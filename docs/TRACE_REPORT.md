@@ -5,7 +5,7 @@ The same tree gives the same report: no timestamps, every list sorted.
 
 ## 1. Project health
 
-- REQs in the registry: 276 (261 implemented rules, 14 open, 1 paused)
+- REQs in the registry: 284 (261 implemented rules, 22 open, 1 paused)
 - Code coverage: 247 of 261 implemented rules (94.6%) carry an implementation tag
 - Test coverage: 161 of 261 implemented rules (61.7%) carry a test tag
 
@@ -48,6 +48,14 @@ In the order ROADMAP.md recommends ("Recommended next"):
 
 | REQ | Feature file | Status | Step |
 | --- | --- | --- | --- |
+| REQ-277 | animated-robots.md | Open | AR1 - The trial: a few packed parts, the four clips, 10,000 robots measured against the box figures |
+| REQ-278 | animated-robots.md | Open | AR2 - The wardrobe: designs, suits and outfits; items can be body parts and garments and be on a robot |
+| REQ-279 | animated-robots.md | Open | AR3 - Every robot gets its items; saved and checked, save version 84 |
+| REQ-280 | animated-robots.md | Open | AR4 - All parts packed and in the repository, with credits |
+| REQ-281 | animated-robots.md | Open | AR5 - Loading the parts, and the crowds that draw them |
+| REQ-282 | animated-robots.md | Open | AR6 - The city shows them: streets, trains, floors, movement, selection |
+| REQ-283 | animated-robots.md | Open | AR7 - Full-size pictures only for robots seen up close |
+| REQ-284 | animated-robots.md | Open | AR8 - The box figure goes; registry, tests and release brought up to date |
 | REQ-242 | testing-and-tooling.md | Open | U1 - A sanitized test build (build, tests) |
 | REQ-253 | buildings-and-kit.md | Open | V1 - Halls of a venue building in one function |
 | REQ-254 | construction.md | Open | V2 - Hall kinds stay in their halls |
@@ -70,6 +78,7 @@ Covered counts a rule with both a code tag and a test tag, plus the test-side ru
 
 | Feature file | Implemented | Open/Paused | Code tagged | Test tagged | Covered |
 | --- | ---: | ---: | ---: | ---: | --- |
+| animated-robots.md | 0 | 8 | 0 | 0 | 0/0 |
 | building-lab.md | 0 | 4 | 0 | 0 | 0/0 |
 | buildings-and-kit.md | 46 | 1 | 41 | 20 | 20/46 (43%) |
 | businesses-and-venues.md | 13 | 4 | 13 | 12 | 12/13 (92%) |
@@ -86,11 +95,24 @@ Covered counts a rule with both a code tag and a test tag, plus the test-side ru
 | testing-and-tooling.md | 10 | 1 | 6 | 6 | 6/10 (60%) |
 | ui-and-chronicle.md | 13 | 1 | 13 | 8 | 8/13 (62%) |
 | walks-and-routes.md | 13 | 0 | 13 | 10 | 10/13 (77%) |
-| **All files** | 261 | 15 | 247 | 155 | 155/261 (59%) |
+| **All files** | 261 | 23 | 247 | 155 | 155/261 (59%) |
 
 ## 4. Traceability matrix
 
 Every REQ of the registry, grouped by feature file. Code and Tests list the `file:line` sites of the bare REQ tags (at most 5 each, the rest hidden); an alias rule (section 1) lists the sites of the rules it inherits from; a rule with no site is a gap listed in section 1. Open and paused steps carry no code by definition.
+
+### animated-robots.md
+
+| REQ | Status | Rule | Code | Tests |
+| --- | --- | --- | --- | --- |
+| REQ-277 | Open | AR1 - The trial: a few packed parts, the four clips, 10,000 robots measured against the box figures | — | — |
+| REQ-278 | Open | AR2 - The wardrobe: designs, suits and outfits; items can be body parts and garments and be on a robot | — | — |
+| REQ-279 | Open | AR3 - Every robot gets its items; saved and checked, save version 84 | — | — |
+| REQ-280 | Open | AR4 - All parts packed and in the repository, with credits | — | — |
+| REQ-281 | Open | AR5 - Loading the parts, and the crowds that draw them | — | — |
+| REQ-282 | Open | AR6 - The city shows them: streets, trains, floors, movement, selection | — | — |
+| REQ-283 | Open | AR7 - Full-size pictures only for robots seen up close | — | — |
+| REQ-284 | Open | AR8 - The box figure goes; registry, tests and release brought up to date | — | — |
 
 ### building-lab.md
 
