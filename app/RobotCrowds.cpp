@@ -10,6 +10,7 @@
 #include <utility>
 
 #include <glm/geometric.hpp>
+#include <glm/trigonometric.hpp>
 
 namespace mechapunk {
 namespace {
@@ -117,8 +118,10 @@ void RobotCrowdLists::Fill(std::span<const RobotToDraw> robots,
     }
     for (const std::size_t index : order_) {
         const RobotToDraw& robot = robots[index];
-        const float height = RobotHeightPixels(view, robot.place);
-        const GroupInstance instance = Instance(robot, view.scale);
+        RobotView sized = view;
+        sized.scale *= robot.scale;
+        const float height = RobotHeightPixels(sized, robot.place);
+        const GroupInstance instance = Instance(robot, sized.scale);
         for (const RobotPiece& piece : robot.look) {
             const std::size_t crowd = CrowdOf(piece);
             if (RobotPartDrawn(parts_[piece.part].tier, height)) {
@@ -145,6 +148,7 @@ void RobotCrowds::Add(RobotCrowdPart part) {
         const std::array<std::shared_ptr<const Material>, 1> materials{
             part.material};
         groups_.emplace_back(*meshes_.back(), materials, *clips_);
+        highlights_.push_back(part.highlight ? part.highlight : part.material);
     }
     lists_.reset();
 }
@@ -176,6 +180,23 @@ void RobotCrowds::Submit(RenderQueue& queue) const {
             // Each instance carries its own time in the clip.
             queue.SubmitInstances(group, 0.0F);
         }
+    }
+}
+
+void RobotCrowds::SubmitHighlighted(RenderQueue& queue,
+                                    const RobotToDraw& robot) const {
+    if (!lists_) {
+        return;
+    }
+    const Transform transform{
+        .position = robot.place,
+        .rotationDegrees = {0.0F, glm::degrees(robot.heading), 0.0F},
+        .scale = glm::vec3(robot.scale)};
+    for (const RobotPiece& piece : robot.look) {
+        const std::size_t crowd = lists_->CrowdOf(piece);
+        queue.SubmitOpaqueMesh(
+            *meshes_[crowd], transform, highlights_[crowd],
+            BakedPose{*clips_, robot.clip, robot.clipSeconds});
     }
 }
 

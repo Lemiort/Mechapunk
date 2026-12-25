@@ -18,6 +18,9 @@
 namespace mechapunk {
 namespace {
 
+// White, the game's colour of the selected (kSelected).
+constexpr float kHighlightGlow = 0.35F;
+
 struct PictureKind {
     const char* suffix;
     ColorSpace space;
@@ -51,6 +54,14 @@ void EnqueueOptional(AsyncAssetLoader& loader, const std::string& path,
 }
 
 }  // namespace
+
+std::optional<std::size_t> RobotStore::ClipIndex(std::string_view name) const {
+    const auto found = std::ranges::find(clipNames_, name);
+    if (found == clipNames_.end()) {
+        return std::nullopt;
+    }
+    return static_cast<std::size_t>(found - clipNames_.begin());
+}
 
 std::shared_ptr<RobotStore> RobotStore::Enqueue(
     AsyncAssetLoader& loader, const std::filesystem::path& directory) {
@@ -157,11 +168,17 @@ RobotCrowdPart RobotStore::MakePart(MaterialPalette& palette,
     }
 
     const auto tier = tiers_.find(entry.name);
+    // The selected robot: the same surfaces, lit from within in the
+    // highlight colour.
+    auto highlight = std::make_shared<Material>(*material);
+    highlight->SetEmissiveColor(glm::vec3{kHighlightGlow});
+
     RobotCrowdPart made{.fits = {},
                         .tier = tier != tiers_.end()
                                     ? tier->second
                                     : RobotPartTierOf(entry.name),
-                        .material = std::move(material)};
+                        .material = std::move(material),
+                        .highlight = std::move(highlight)};
     if (loaded.file) {
         auto models = BuildRobotFitModels(*loaded.file, catalogue_.joints,
                                           clips_->animations.skeleton);
@@ -187,6 +204,7 @@ bool RobotStore::Build(MaterialPalette& palette, std::size_t count) {
     if (!crowds_) {
         for (const AnimationClip& clip : clips_->animations.clips) {
             clipSeconds_.push_back(clip.durationSeconds);
+            clipNames_.push_back(clip.name);
         }
         crowds_ = std::make_unique<RobotCrowds>(
             std::make_shared<Material>(

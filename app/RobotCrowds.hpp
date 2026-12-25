@@ -80,6 +80,7 @@ struct RobotToDraw {
     float heading{};
     std::uint32_t clip{};
     float clipSeconds{};
+    float scale{1.0F};
 };
 
 // What choosing needs to know of a part.
@@ -121,6 +122,8 @@ struct RobotCrowdPart {
     std::vector<ModelData> fits;
     RobotPartTier tier{RobotPartTier::Body};
     std::shared_ptr<Material> material;
+    // What the selected robot wears it in.
+    std::shared_ptr<const Material> highlight;
 };
 
 // The crowds on the GPU. Create, update and destroy while the OpenGL context
@@ -143,6 +146,8 @@ public:
                 float scale = 1.0F);
     // Submits the crowds that have instances.
     void Submit(RenderQueue& queue) const;
+    // One robot on its own, in the highlight materials (research.md R9).
+    void SubmitHighlighted(RenderQueue& queue, const RobotToDraw& robot) const;
 
     [[nodiscard]] std::size_t CrowdCount() const noexcept {
         return groups_.size();
@@ -156,6 +161,8 @@ private:
     std::unique_ptr<BakedClips> clips_;
     std::vector<InstanceGroup> groups_;
     std::vector<RobotPartShape> shapes_;
+    // By crowd.
+    std::vector<std::shared_ptr<const Material>> highlights_;
     std::unique_ptr<RobotCrowdLists> lists_;
 };
 

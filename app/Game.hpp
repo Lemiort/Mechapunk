@@ -22,6 +22,7 @@
 #include <glm/ext/vector_float3.hpp>
 
 #include "BootAssets.hpp"
+#include "RobotCast.hpp"
 #include "CityView.hpp"
 #include "GameRenderer.hpp"
 #include "GraphicsSettings.hpp"
@@ -163,6 +164,7 @@ class Game {
     RenderQueue queue_;
     SimulationHost host_;
     CityView city_;
+    RobotCast cast_;  // REQ-282
     std::unique_ptr<LabLines> lines_;  // The navigation lines' drawing.
     OrbitCamera camera_;
     std::unique_ptr<RainEffect> rain_;

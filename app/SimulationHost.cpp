@@ -19,6 +19,7 @@
 #include "FixedStepClock.hpp"
 #include "SimulationThread.hpp"
 #include "mechapunk/sim/Save.hpp"
+#include "mechapunk/sim/Wardrobe.hpp"
 
 namespace mechapunk {
 
@@ -303,6 +304,17 @@ void SimulationHost::Publish(bool fresh) {
         for (const sim::DepartedRobot& robot : world_.State().departed) {
             directory->emplace(robot.id.value,
                                RobotInfo{.name = robot.name, .departed = true});
+        }
+        // REQ-282: items change only with the population.
+        for (const sim::Item& item : world_.State().items) {
+            if (item.place != sim::ItemPlace::Worn) {
+                continue;
+            }
+            const auto design = std::ranges::find(sim::Designs(), item.design,
+                                                  &sim::Design::name);
+            if (design != sim::Designs().end()) {
+                (*directory)[item.where.value].worn.push_back(design->name);
+            }
         }
         directory_ = std::move(directory);
         directoryVersion_ = world_.PopulationVersion();

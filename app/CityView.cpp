@@ -26,6 +26,7 @@
 #include "mechapunk/sim/Venues.hpp"
 
 #include "CityViewInternal.hpp"
+#include "RobotCast.hpp"
 
 namespace mechapunk {
 namespace {
@@ -636,13 +637,22 @@ void CityView::Submit(RenderQueue& queue, const WorldFrame& frame,
         const float phase = walked / 0.75F * std::numbers::pi_v<float>;
         const float yaw = glm::degrees(std::atan2(direction.x, direction.z));
         // The simulation says what the robot holds and how its body is.
-        SubmitModel(queue, RobotFigure(!placed->riding ? Pose::Walking
+        // REQ-282
+        const RobotAct act = !placed->riding   ? RobotAct::Walking
+                             : placed->seated ? RobotAct::Sitting
+                                              : RobotAct::Standing;
+        const bool fromParts =
+            cast != nullptr &&
+            cast->Add(robot.id.value, act, position, yaw, scale, selected);
+        if (!fromParts) {
+            SubmitModel(queue, RobotFigure(!placed->riding ? Pose::Walking
                                        : placed->seated ? Pose::Sitting
                                                         : Pose::Standing,
                                        phase, selected ? kSelected : Accent(robot.id, robot.gangColor),
                                        FigureBodyOf(robot, frame.settings.body)),
                     position, yaw, 0.0F, vec3(1.0F),
                     scale * (selected ? 1.2F : 1.0F));
+        }
         robotMarkers_.push_back(
             {.id = robot.id,
              .position = position + vec3{0.0F, 1.0F * scale, 0.0F},

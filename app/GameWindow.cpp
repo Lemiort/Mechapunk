@@ -33,6 +33,7 @@ Game::Game(GLFWwindow& window, const Options& options, BootResult boot,
       renderer_(std::move(boot.renderer)),
       host_(std::move(boot.world)),
       city_(host_.City(), host_.Seed(), renderer_.Assets(), &assets_),
+      cast_(assets_.robots.get()),
       camera_(city_.Center(), city_.Extent() * 1.1F),
       rain_(renderer_.MakeRain(CityView::kUnitsPerMeter)),
       lastFrameAt_(glfwGetTime()),
@@ -40,6 +41,7 @@ Game::Game(GLFWwindow& window, const Options& options, BootResult boot,
       cameraPose_(options.cameraPose),
       graphicsSettings_(graphicsSettings) {
     city_.AddLights(scene_);
+    city_.cast = &cast_;
     if (!looks_.empty()) {
         // Low, to show the sky over the whole city.
         camera_.SetPitch(OrbitCamera::kMinPitch);

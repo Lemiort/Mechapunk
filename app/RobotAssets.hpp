@@ -132,6 +132,8 @@ struct RobotCatalogue {
     std::vector<RobotCataloguePart> parts;
     std::optional<std::vector<RobotCatalogueOutfit>> outfits;
     std::optional<std::map<std::string, std::vector<std::string>>> designs;
+    // Metres of ground in one round of the walking clip.
+    std::optional<float> walkStride;
 };
 
 // Reads the catalogue at `path`. Every refusal names what is wrong.

@@ -10,6 +10,7 @@
 #include <memory>
 #include <mutex>
 #include <string>
+#include <string_view>
 #include <unordered_map>
 #include <vector>
 
@@ -74,6 +75,9 @@ struct RobotInfo {
     std::uint8_t interests{};
     // Scrapped, but still remembered by someone.
     bool departed{false};
+    // The designs of what it wears, which give the figure its look (REQ-282);
+    // the names are the wardrobe's own.
+    std::vector<std::string_view> worn;
 };
 using RobotDirectory = std::unordered_map<std::uint64_t, RobotInfo>;
 

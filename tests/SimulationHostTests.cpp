@@ -321,4 +321,16 @@ TEST(SimulationHost, TheDrawnTimeStaysWithTheFrame) {
               nullptr);
 }
 
+// REQ-282: the frame says what every robot wears, for its figure.
+TEST(SimulationHost, AFrameSaysWhatEveryRobotWears) {
+    SimulationHost host(SmallCity());
+    const auto frame = host.LatestFrame();
+    for (const auto& robot : frame->robots) {
+        const auto* info = SimulationHost::FindRobotInfo(*frame, robot.id);
+        ASSERT_NE(info, nullptr);
+        // Head, body and at least three garments.
+        EXPECT_GE(info->worn.size(), 11U) << info->name;
+    }
+}
+
 }  // namespace

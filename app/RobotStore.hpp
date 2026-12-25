@@ -13,6 +13,7 @@
 #include <memory>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include "AsyncAssetLoader.hpp"
@@ -49,6 +50,12 @@ public:
     [[nodiscard]] const RobotLookBook* Looks() const noexcept {
         return looks_ ? &*looks_ : nullptr;
     }
+    // The clip of that name, if clips.glb has it.
+    [[nodiscard]] std::optional<std::size_t> ClipIndex(
+        std::string_view name) const;
+    [[nodiscard]] float WalkStride() const noexcept {
+        return catalogue_.walkStride.value_or(0.0F);
+    }
     // Each clip's length in seconds, in the order of clips.glb.
     [[nodiscard]] const std::vector<float>& ClipSeconds() const noexcept {
         return clipSeconds_;
@@ -70,6 +77,7 @@ private:
     std::map<std::string, RobotPartTier> tiers_;
     std::vector<bool> built_;
     std::vector<float> clipSeconds_;
+    std::vector<std::string> clipNames_;
     std::unique_ptr<RobotCrowds> crowds_;
     std::optional<RobotLookBook> looks_;
     std::size_t next_{};

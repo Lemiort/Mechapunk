@@ -127,6 +127,7 @@ struct WalkPoint {
 // Owned and used on the render thread.
 class CityView {
 public:
+    class RobotCast* cast{};  // REQ-282
     // Render units per meter: one unit is 20 m.
     static constexpr float kUnitsPerMeter = 0.05F;
     static constexpr float kFloorHeight = kFloorHeightMeters * kUnitsPerMeter;

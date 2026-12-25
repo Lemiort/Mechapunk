@@ -86,7 +86,9 @@ add_executable(mechapunk
     app/LabLines.cpp
     app/BootAssets.cpp
     app/RobotAssets.cpp
+    app/RobotCast.cpp
     app/RobotCrowds.cpp
+    app/RobotMotion.cpp
     app/RobotLook.cpp
     app/RobotStore.cpp
     app/GameRenderer.cpp

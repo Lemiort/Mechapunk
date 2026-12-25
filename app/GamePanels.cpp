@@ -59,7 +59,13 @@ void Game::RenderFrame() {
         const float figureScale =
             std::clamp(camera_.Distance() * kFigureScalePerUnit, 1.0F,
                        kMaxFigureScale);
+        // REQ-282
+        cast_.Begin(frameSeconds, host_.IsPaused(),
+                    frame->directory);
         city_.Submit(queue_, *frame, renderTick, selection_, figureScale);
+        const Camera camera = camera_.MakeCamera(width_, height_);
+        cast_.Submit(queue_, camera.GetPos(),
+                     LodSettings::FromCamera(camera, 1.0F).pixelsPerUnit);
     }
     // Robots are placed by Submit, so the camera moves to them after it.
     if (jumpTo_.IsValid()) {

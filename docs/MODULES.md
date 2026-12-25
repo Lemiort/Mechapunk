@@ -116,6 +116,8 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | ui | 18k | `main.cpp`, `Game.hpp`, `GameWindow.cpp`, `GameSelection.cpp`, `GamePanels.cpp`, `GameLookAt.cpp`, `SimulationHost.hpp`, `Platform.hpp` |
 | simulation-host | 14k | `PublishPolicy.hpp`, `SimulationHost.hpp`, `SimulationHost.cpp`, `PublishPolicyTests.cpp`, `SimulationHostTests.cpp` |
 | dressing | 6k | `Dressing.cpp`, `ValidationItems.cpp`, `Wardrobe.hpp`, `DressingTests.cpp` |
+| robot-motion | 2k | `RobotMotion.hpp/.cpp`, `RobotMotionTests.cpp` |
+| robot-cast | 2k | `RobotCast.hpp/.cpp` |
 | robot-look | 3k | `RobotLook.hpp/.cpp`, `RobotLookTests.cpp` |
 | robot-store | 3k | `RobotStore.hpp/.cpp` |
 | robot-assets | 8k | `RobotAssets.hpp`, `RobotAssets.cpp`, `RobotAssetsTests.cpp` |

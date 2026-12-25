@@ -90,11 +90,11 @@
 
 ### REQ-282: the city shows them
 
-- [ ] T035 [US1] In `app/SimulationHost.hpp` and `app/SimulationHost.cpp` publish every robot's look, one copy shared by frames until the population or a robot's items change (FR-007)
+- [X] T035 [US1] In `app/SimulationHost.hpp` and `app/SimulationHost.cpp` publish every robot's look, one copy shared by frames until the population or a robot's items change (FR-007)
 - [X] T036 [US1] After T013 to T015, T029 and T030 pass: add `assets/robots/` with `CREDITS.md` in one commit; check its size and that no Mixamo clip is in it; close REQ-280. Ask the user before this push, since the size stays in the repository for good
-- [ ] T037 [US1] In `app/CityView.cpp` and `app/CityRobots.cpp` submit walkers, riders, drivers and the robots of the open floor to `RobotCrowds` in place of `RobotFigure`, with today's place, direction and size; seats and beds from the room's spots; the markers for picking stay as they are (FR-009, FR-013, FR-019)
-- [ ] T038 [US1] Draw the selected robot on its own in `app/RobotCrowds.cpp`, in the highlight colour and 1.2 times as large (FR-020, research.md R9)
-- [ ] T039 [US1] Close REQ-281 in `docs/requirements/animated-robots.md`
+- [X] T037 [US1] In `app/CityView.cpp` and `app/CityRobots.cpp` submit walkers, riders, drivers and the robots of the open floor to `RobotCrowds` in place of `RobotFigure`, with today's place, direction and size; seats and beds from the room's spots; the markers for picking stay as they are (FR-009, FR-013, FR-019)
+- [X] T038 [US1] Draw the selected robot on its own in `app/RobotCrowds.cpp`, in the highlight colour and 1.2 times as large (FR-020, research.md R9)
+- [X] T039 [US1] Close REQ-281 in `docs/requirements/animated-robots.md`
 
 **Checkpoint**: robots stand, sit, lie and walk in the city, with a simple walk.
 
@@ -104,9 +104,9 @@
 
 **Independent test**: quickstart.md "In the game" 3.
 
-- [ ] T040 [P] [US3] Create `tests/RobotMotionTests.cpp`: one stride of ground is one round of the walking clip; paused time does not move; two robots side by side differ; above a quarter of a stride for each picture the legs keep a steady pace; every place a robot can be in gives the right clip
-- [ ] T041 [US3] Create `app/RobotMotion.hpp` and `app/RobotMotion.cpp`, pure: clip and time from what the robot does, the distance walked, real seconds and its id; module `robot-motion`; tag `// REQ-282` (research.md R8)
-- [ ] T042 [US3] Use it in `app/CityView.cpp` and `app/CityRobots.cpp`, with real seconds that stop while the city is paused; check SC-007 by calculation from stride and speed; close REQ-282 with its pending user checks, and hand the user quickstart.md "In the game" 1 to 6
+- [X] T040 [P] [US3] Create `tests/RobotMotionTests.cpp`: one stride of ground is one round of the walking clip; paused time does not move; two robots side by side differ; above a quarter of a stride for each picture the legs keep a steady pace; every place a robot can be in gives the right clip
+- [X] T041 [US3] Create `app/RobotMotion.hpp` and `app/RobotMotion.cpp`, pure: clip and time from what the robot does, the distance walked, real seconds and its id; module `robot-motion`; tag `// REQ-282` (research.md R8)
+- [X] T042 [US3] Use it in `app/CityView.cpp` and `app/CityRobots.cpp`, with real seconds that stop while the city is paused; check SC-007 by calculation from stride and speed; close REQ-282 with its pending user checks, and hand the user quickstart.md "In the game" 1 to 6
 
 **Checkpoint**: MVP. The city is full of moving robots made of their items.
 
