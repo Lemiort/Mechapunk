@@ -1,0 +1,6886 @@
+{
+ "version": 1,
+ "joints": [
+  "root",
+  "mixamorig:Hips",
+  "HLP_LeftWaistBack_sleeve",
+  "HLP_LeftWaistBack_rod",
+  "HLP_LeftWaistFront_sleeve",
+  "HLP_LeftWaistFront_rod",
+  "HLP_RightWaistBack_sleeve",
+  "HLP_RightWaistBack_rod",
+  "HLP_RightWaistFront_sleeve",
+  "HLP_RightWaistFront_rod",
+  "mixamorig:LeftUpLeg",
+  "mixamorig:LeftLeg",
+  "HLP_LeftAnkleA_sleeve",
+  "HLP_LeftAnkleA_rod",
+  "HLP_LeftAnkleB_sleeve",
+  "HLP_LeftAnkleB_rod",
+  "mixamorig:LeftFoot",
+  "mixamorig:LeftToeBase",
+  "mixamorig:LeftToe_End",
+  "mixamorig:RightUpLeg",
+  "mixamorig:RightLeg",
+  "HLP_RightAnkleA_sleeve",
+  "HLP_RightAnkleA_rod",
+  "HLP_RightAnkleB_sleeve",
+  "HLP_RightAnkleB_rod",
+  "mixamorig:RightFoot",
+  "mixamorig:RightToeBase",
+  "mixamorig:RightToe_End",
+  "mixamorig:Spine",
+  "mixamorig:Spine1",
+  "mixamorig:Spine2",
+  "HLP_LeftClavBack_sleeve",
+  "HLP_LeftClavBack_rod",
+  "HLP_LeftClavFront_sleeve",
+  "HLP_LeftClavFront_rod",
+  "HLP_LeftNeckBack_sleeve",
+  "HLP_LeftNeckBack_rod",
+  "HLP_LeftNeckFront_sleeve",
+  "HLP_LeftNeckFront_rod",
+  "HLP_RightClavBack_sleeve",
+  "HLP_RightClavBack_rod",
+  "HLP_RightClavFront_sleeve",
+  "HLP_RightClavFront_rod",
+  "HLP_RightNeckBack_sleeve",
+  "HLP_RightNeckBack_rod",
+  "HLP_RightNeckFront_sleeve",
+  "HLP_RightNeckFront_rod",
+  "mixamorig:LeftShoulder",
+  "mixamorig:LeftArm",
+  "mixamorig:LeftForeArm",
+  "mixamorig:LeftHand",
+  "mixamorig:LeftHandIndex1",
+  "mixamorig:LeftHandIndex2",
+  "mixamorig:LeftHandIndex3",
+  "mixamorig:LeftHandIndex4",
+  "mixamorig:LeftHandMiddle1",
+  "mixamorig:LeftHandMiddle2",
+  "mixamorig:LeftHandMiddle3",
+  "mixamorig:LeftHandMiddle4",
+  "mixamorig:LeftHandPinky1",
+  "mixamorig:LeftHandPinky2",
+  "mixamorig:LeftHandPinky3",
+  "mixamorig:LeftHandPinky4",
+  "mixamorig:LeftHandRing1",
+  "mixamorig:LeftHandRing2",
+  "mixamorig:LeftHandRing3",
+  "mixamorig:LeftHandRing4",
+  "mixamorig:LeftHandThumb1",
+  "mixamorig:LeftHandThumb2",
+  "mixamorig:LeftHandThumb3",
+  "mixamorig:LeftHandThumb4",
+  "mixamorig:Neck",
+  "mixamorig:Head",
+  "mixamorig:HeadTop_End",
+  "mixamorig:RightShoulder",
+  "mixamorig:RightArm",
+  "mixamorig:RightForeArm",
+  "mixamorig:RightHand",
+  "mixamorig:RightHandIndex1",
+  "mixamorig:RightHandIndex2",
+  "mixamorig:RightHandIndex3",
+  "mixamorig:RightHandIndex4",
+  "mixamorig:RightHandMiddle1",
+  "mixamorig:RightHandMiddle2",
+  "mixamorig:RightHandMiddle3",
+  "mixamorig:RightHandMiddle4",
+  "mixamorig:RightHandPinky1",
+  "mixamorig:RightHandPinky2",
+  "mixamorig:RightHandPinky3",
+  "mixamorig:RightHandPinky4",
+  "mixamorig:RightHandRing1",
+  "mixamorig:RightHandRing2",
+  "mixamorig:RightHandRing3",
+  "mixamorig:RightHandRing4",
+  "mixamorig:RightHandThumb1",
+  "mixamorig:RightHandThumb2",
+  "mixamorig:RightHandThumb3",
+  "mixamorig:RightHandThumb4",
+  "SWG_000_1",
+  "SWG_000_2",
+  "SWG_000_3",
+  "SWG_000_4",
+  "SWG_000_5",
+  "SWG_030_1",
+  "SWG_030_2",
+  "SWG_030_3",
+  "SWG_030_4",
+  "SWG_030_5",
+  "SWG_060_1",
+  "SWG_060_2",
+  "SWG_060_3",
+  "SWG_060_4",
+  "SWG_060_5",
+  "SWG_090_1",
+  "SWG_090_2",
+  "SWG_090_3",
+  "SWG_090_4",
+  "SWG_090_5",
+  "SWG_120_1",
+  "SWG_120_2",
+  "SWG_120_3",
+  "SWG_120_4",
+  "SWG_120_5",
+  "SWG_150_1",
+  "SWG_150_2",
+  "SWG_150_3",
+  "SWG_150_4",
+  "SWG_150_5",
+  "SWG_180_1",
+  "SWG_180_2",
+  "SWG_180_3",
+  "SWG_180_4",
+  "SWG_180_5",
+  "SWG_210_1",
+  "SWG_210_2",
+  "SWG_210_3",
+  "SWG_210_4",
+  "SWG_210_5",
+  "SWG_240_1",
+  "SWG_240_2",
+  "SWG_240_3",
+  "SWG_240_4",
+  "SWG_240_5",
+  "SWG_270_1",
+  "SWG_270_2",
+  "SWG_270_3",
+  "SWG_270_4",
+  "SWG_270_5",
+  "SWG_300_1",
+  "SWG_300_2",
+  "SWG_300_3",
+  "SWG_300_4",
+  "SWG_300_5",
+  "SWG_330_1",
+  "SWG_330_2",
+  "SWG_330_3",
+  "SWG_330_4",
+  "SWG_330_5"
+ ],
+ "parts": [
+  {
+   "name": "Body_Arms",
+   "file": "Body_Arms.mpart",
+   "fits": [
+    "Any"
+   ],
+   "pictures": [
+    "Body_Arms_BaseColor.jpg",
+    "Body_Arms_Normal.jpg",
+    "Body_Arms_ORM.jpg"
+   ]
+  },
+  {
+   "name": "Body_Arms_Feminine_1",
+   "file": "Body_Arms_Feminine_1.mpart",
+   "fits": [
+    "Any"
+   ],
+   "pictures": [
+    "Body_Arms_Feminine_1_BaseColor.jpg",
+    "Body_Arms_Feminine_1_Normal.jpg",
+    "Body_Arms_Feminine_1_ORM.jpg"
+   ]
+  },
+  {
+   "name": "Body_Arms_Feminine_2",
+   "file": "Body_Arms_Feminine_2.mpart",
+   "fits": [
+    "Any"
+   ],
+   "pictures": [
+    "Body_Arms_Feminine_2_BaseColor.jpg",
+    "Body_Arms_Feminine_2_Normal.jpg",
+    "Body_Arms_Feminine_2_ORM.jpg",
+    "Body_Arms_Feminine_2_Emissive.jpg"
+   ],
+   "emissiveStrength": 7
+  },
+  {
+   "name": "Body_Arms_Heavy_1",
+   "file": "Body_Arms_Heavy_1.mpart",
+   "fits": [
+    "Any"
+   ],
+   "pictures": [
+    "Body_Arms_Heavy_1_BaseColor.jpg",
+    "Body_Arms_Heavy_1_Normal.jpg",
+    "Body_Arms_Heavy_1_ORM.jpg"
+   ]
+  },
+  {
+   "name": "Body_Arms_Heavy_2",
+   "file": "Body_Arms_Heavy_2.mpart",
+   "fits": [
+    "Any"
+   ],
+   "pictures": [
+    "Body_Arms_Heavy_2_BaseColor.jpg",
+    "Body_Arms_Heavy_2_Normal.jpg",
+    "Body_Arms_Heavy_2_ORM.jpg"
+   ]
+  },
+  {
+   "name": "Body_Arms_Light_1",
+   "file": "Body_Arms_Light_1.mpart",
+   "fits": [
+    "Any"
+   ],
+   "pictures": [
+    "Body_Arms_Light_1_BaseColor.jpg",
+    "Body_Arms_Light_1_Normal.jpg",
+    "Body_Arms_Light_1_ORM.jpg"
+   ]
+  },
+  {
+   "name": "Body_Arms_Light_2",
+   "file": "Body_Arms_Light_2.mpart",
+   "fits": [
+    "Any"
+   ],
+   "pictures": [
+    "Body_Arms_Light_2_BaseColor.jpg",
+    "Body_Arms_Light_2_Normal.jpg",
+    "Body_Arms_Light_2_ORM.jpg"
+   ]
+  },
+  {
+   "name": "Body_Arms_Standard_1",
+   "file": "Body_Arms_Standard_1.mpart",
+   "fits": [
+    "Any"
+   ],
+   "pictures": [
+    "Body_Arms_Standard_1_BaseColor.jpg",
+    "Body_Arms_Standard_1_Normal.jpg",
+    "Body_Arms_Standard_1_ORM.jpg"
+   ]
+  },
+  {
+   "name": "Body_Arms_Standard_2",
+   "file": "Body_Arms_Standard_2.mpart",
+   "fits": [
+    "Any"
+   ],
+   "pictures": [
+    "Body_Arms_Standard_2_BaseColor.jpg",
+    "Body_Arms_Standard_2_Normal.jpg",
+    "Body_Arms_Standard_2_ORM.jpg"
+   ]
+  },
+  {
+   "name": "Body_Ears0",
+   "file": "Body_Ears0.mpart",
+   "fits": [
+    "Any"
+   ],
+   "pictures": [
+    "Body_Ears0_BaseColor.jpg",
+    "Body_Ears0_Normal.jpg",
+    "Body_Ears0_ORM.jpg"
+   ]
+  },
+  {
+   "name": "Body_Ears1",
+   "file": "Body_Ears1.mpart",
+   "fits": [
+    "Any"
+   ],
+   "pictures": [
+    "Body_Ears1_BaseColor.jpg",
+    "Body_Ears1_Normal.jpg",
+    "Body_Ears1_ORM.jpg"
+   ]
+  },
+  {
+   "name": "Body_Face0",
+   "file": "Body_Face0.mpart",
+   "fits": [
+    "Any"
+   ],
+   "pictures": [
+    "Body_Face0_BaseColor.jpg",
+    "Body_Face0_Normal.jpg",
+    "Body_Face0_ORM.jpg",
+    "Body_Face0_Emissive.jpg"
+   ],
+   "emissiveStrength": 7
+  },
+  {
+   "name": "Body_Face1",
+   "file": "Body_Face1.mpart",
+   "fits": [
+    "Any"
+   ],
+   "pictures": [
+    "Body_Face1_BaseColor.jpg",
+    "Body_Face1_Normal.jpg",
+    "Body_Face1_ORM.jpg",
+    "Body_Face1_Emissive.jpg"
+   ],
+   "emissiveStrength": 7
+  },
+  {
+   "name": "Body_Face2",
+   "file": "Body_Face2.mpart",
+   "fits": [
+    "Any"
+   ],
+   "pictures": [
+    "Body_Face2_BaseColor.jpg",
+    "Body_Face2_Normal.jpg",
+    "Body_Face2_ORM.jpg",
+    "Body_Face2_Emissive.jpg"
+   ],
+   "emissiveStrength": 7
+  },
+  {
+   "name": "Body_Face3",
+   "file": "Body_Face3.mpart",
+   "fits": [
+    "Any"
+   ],
+   "pictures": [
+    "Body_Face3_BaseColor.jpg",
+    "Body_Face3_Normal.jpg",
+    "Body_Face3_ORM.jpg",
+    "Body_Face3_Emissive.jpg"
+   ],
+   "emissiveStrength": 7
+  },
+  {
+   "name": "Body_Feet",
+   "file": "Body_Feet.mpart",
+   "fits": [
+    "Any"
+   ],
+   "pictures": [
+    "Body_Feet_BaseColor.jpg",
+    "Body_Feet_Normal.jpg",
+    "Body_Feet_ORM.jpg"
+   ]
+  },
+  {
+   "name": "Body_Hair1",
+   "file": "Body_Hair1.mpart",
+   "fits": [
+    "Any"
+   ],
+   "pictures": [
+    "Body_Hair1_BaseColor.jpg",
+    "Body_Hair1_Normal.jpg",
+    "Body_Hair1_ORM.jpg"
+   ]
+  },
+  {
+   "name": "Body_Hair2",
+   "file": "Body_Hair2.mpart",
+   "fits": [
+    "Any"
+   ],
+   "pictures": [
+    "Body_Hair2_BaseColor.jpg",
+    "Body_Hair2_Normal.jpg",
+    "Body_Hair2_ORM.jpg"
+   ]
+  },
+  {
+   "name": "Body_Hair3",
+   "file": "Body_Hair3.mpart",
+   "fits": [
+    "Any"
+   ],
+   "pictures": [
+    "Body_Hair3_BaseColor.jpg",
+    "Body_Hair3_Normal.jpg",
+    "Body_Hair3_ORM.jpg"
+   ]
+  },
+  {
+   "name": "Body_Hair4",
+   "file": "Body_Hair4.mpart",
+   "fits": [
+    "Any"
+   ],
+   "pictures": [
+    "Body_Hair4_BaseColor.jpg",
+    "Body_Hair4_Normal.jpg",
+    "Body_Hair4_ORM.jpg"
+   ]
+  },
+  {
+   "name": "Body_HandL",
+   "file": "Body_HandL.mpart",
+   "fits": [
+    "Any"
+   ],
+   "pictures": [
+    "Body_HandL_BaseColor.jpg",
+    "Body_HandL_Normal.jpg",
+    "Body_HandL_ORM.jpg"
+   ]
+  },
+  {
+   "name": "Body_HandL_Feminine",
+   "file": "Body_HandL_Feminine.mpart",
+   "fits": [
+    "Any"
+   ],
+   "pictures": [
+    "Body_HandL_Feminine_BaseColor.jpg",
+    "Body_HandL_Feminine_Normal.jpg",
+    "Body_HandL_Feminine_ORM.jpg",
+    "Body_HandL_Feminine_Emissive.jpg"
+   ],
+   "emissiveStrength": 7
+  },
+  {
+   "name": "Body_HandL_Heavy",
+   "file": "Body_HandL_Heavy.mpart",
+   "fits": [
+    "Any"
+   ],
+   "pictures": [
+    "Body_HandL_Heavy_BaseColor.jpg",
+    "Body_HandL_Heavy_Normal.jpg",
+    "Body_HandL_Heavy_ORM.jpg"
+   ]
+  },
+  {
+   "name": "Body_HandL_Light",
+   "file": "Body_HandL_Light.mpart",
+   "fits": [
+    "Any"
+   ],
+   "pictures": [
+    "Body_HandL_Light_BaseColor.jpg",
+    "Body_HandL_Light_Normal.jpg",
+    "Body_HandL_Light_ORM.jpg"
+   ]
+  },
+  {
+   "name": "Body_HandL_Standard",
+   "file": "Body_HandL_Standard.mpart",
+   "fits": [
+    "Any"
+   ],
+   "pictures": [
+    "Body_HandL_Standard_BaseColor.jpg",
+    "Body_HandL_Standard_Normal.jpg",
+    "Body_HandL_Standard_ORM.jpg"
+   ]
+  },
+  {
+   "name": "Body_HandR",
+   "file": "Body_HandR.mpart",
+   "fits": [
+    "Any"
+   ],
+   "pictures": [
+    "Body_HandR_BaseColor.jpg",
+    "Body_HandR_Normal.jpg",
+    "Body_HandR_ORM.jpg"
+   ]
+  },
+  {
+   "name": "Body_HandR_Feminine",
+   "file": "Body_HandR_Feminine.mpart",
+   "fits": [
+    "Any"
+   ],
+   "pictures": [
+    "Body_HandR_Feminine_BaseColor.jpg",
+    "Body_HandR_Feminine_Normal.jpg",
+    "Body_HandR_Feminine_ORM.jpg",
+    "Body_HandR_Feminine_Emissive.jpg"
+   ],
+   "emissiveStrength": 7
+  },
+  {
+   "name": "Body_HandR_Heavy",
+   "file": "Body_HandR_Heavy.mpart",
+   "fits": [
+    "Any"
+   ],
+   "pictures": [
+    "Body_HandR_Heavy_BaseColor.jpg",
+    "Body_HandR_Heavy_Normal.jpg",
+    "Body_HandR_Heavy_ORM.jpg"
+   ]
+  },
+  {
+   "name": "Body_HandR_Light",
+   "file": "Body_HandR_Light.mpart",
+   "fits": [
+    "Any"
+   ],
+   "pictures": [
+    "Body_HandR_Light_BaseColor.jpg",
+    "Body_HandR_Light_Normal.jpg",
+    "Body_HandR_Light_ORM.jpg"
+   ]
+  },
+  {
+   "name": "Body_HandR_Standard",
+   "file": "Body_HandR_Standard.mpart",
+   "fits": [
+    "Any"
+   ],
+   "pictures": [
+    "Body_HandR_Standard_BaseColor.jpg",
+    "Body_HandR_Standard_Normal.jpg",
+    "Body_HandR_Standard_ORM.jpg"
+   ]
+  },
+  {
+   "name": "Body_Head",
+   "file": "Body_Head.mpart",
+   "fits": [
+    "Any"
+   ],
+   "pictures": [
+    "Body_Head_BaseColor.jpg",
+    "Body_Head_Normal.jpg",
+    "Body_Head_ORM.jpg"
+   ]
+  },
+  {
+   "name": "Body_Hips",
+   "file": "Body_Hips.mpart",
+   "fits": [
+    "Any"
+   ],
+   "pictures": [
+    "Body_Hips_BaseColor.jpg",
+    "Body_Hips_Normal.jpg",
+    "Body_Hips_ORM.jpg"
+   ]
+  },
+  {
+   "name": "Body_Hips_Feminine",
+   "file": "Body_Hips_Feminine.mpart",
+   "fits": [
+    "Any"
+   ],
+   "pictures": [
+    "Body_Hips_Feminine_BaseColor.jpg",
+    "Body_Hips_Feminine_Normal.jpg",
+    "Body_Hips_Feminine_ORM.jpg"
+   ]
+  },
+  {
+   "name": "Body_Hips_Heavy",
+   "file": "Body_Hips_Heavy.mpart",
+   "fits": [
+    "Any"
+   ],
+   "pictures": [
+    "Body_Hips_Heavy_BaseColor.jpg",
+    "Body_Hips_Heavy_Normal.jpg",
+    "Body_Hips_Heavy_ORM.jpg"
+   ]
+  },
+  {
+   "name": "Body_Hips_Light",
+   "file": "Body_Hips_Light.mpart",
+   "fits": [
+    "Any"
+   ],
+   "pictures": [
+    "Body_Hips_Light_BaseColor.jpg",
+    "Body_Hips_Light_Normal.jpg",
+    "Body_Hips_Light_ORM.jpg"
+   ]
+  },
+  {
+   "name": "Body_Hips_Standard",
+   "file": "Body_Hips_Standard.mpart",
+   "fits": [
+    "Any"
+   ],
+   "pictures": [
+    "Body_Hips_Standard_BaseColor.jpg",
+    "Body_Hips_Standard_Normal.jpg",
+    "Body_Hips_Standard_ORM.jpg"
+   ]
+  },
+  {
+   "name": "Body_Jaw0",
+   "file": "Body_Jaw0.mpart",
+   "fits": [
+    "Any"
+   ],
+   "pictures": [
+    "Body_Jaw0_BaseColor.jpg",
+    "Body_Jaw0_Normal.jpg",
+    "Body_Jaw0_ORM.jpg"
+   ]
+  },
+  {
+   "name": "Body_Jaw1",
+   "file": "Body_Jaw1.mpart",
+   "fits": [
+    "Any"
+   ],
+   "pictures": [
+    "Body_Jaw1_BaseColor.jpg",
+    "Body_Jaw1_Normal.jpg",
+    "Body_Jaw1_ORM.jpg"
+   ]
+  },
+  {
+   "name": "Body_Jaw2",
+   "file": "Body_Jaw2.mpart",
+   "fits": [
+    "Any"
+   ],
+   "pictures": [
+    "Body_Jaw2_BaseColor.jpg",
+    "Body_Jaw2_Normal.jpg",
+    "Body_Jaw2_ORM.jpg"
+   ]
+  },
+  {
+   "name": "Body_Jaw3",
+   "file": "Body_Jaw3.mpart",
+   "fits": [
+    "Any"
+   ],
+   "pictures": [
+    "Body_Jaw3_BaseColor.jpg",
+    "Body_Jaw3_Normal.jpg",
+    "Body_Jaw3_ORM.jpg"
+   ]
+  },
+  {
+   "name": "Body_Legs_1",
+   "file": "Body_Legs_1.mpart",
+   "fits": [
+    "Any",
+    "Any_slimPleatedMiniSkirt",
+    "Any_slimDivaPetalOverskirtDivaPleatedSkirt",
+    "Any_slimNeonQipao"
+   ],
+   "pictures": [
+    "Body_Legs_1_BaseColor.jpg",
+    "Body_Legs_1_Normal.jpg",
+    "Body_Legs_1_ORM.jpg"
+   ]
+  },
+  {
+   "name": "Body_Legs_2",
+   "file": "Body_Legs_2.mpart",
+   "fits": [
+    "Any_slimPleatedMiniSkirt",
+    "Any_slimDivaPetalOverskirtDivaPleatedSkirt",
+    "Any_slimNeonQipao",
+    "Any"
+   ],
+   "pictures": [
+    "Body_Legs_2_BaseColor.jpg",
+    "Body_Legs_2_Normal.jpg",
+    "Body_Legs_2_ORM.jpg"
+   ]
+  },
+  {
+   "name": "Body_Legs_Feminine_1",
+   "file": "Body_Legs_Feminine_1.mpart",
+   "fits": [
+    "Any_slimPleatedMiniSkirt",
+    "Any_slimDivaPetalOverskirtDivaPleatedSkirt",
+    "Any_slimNeonQipao",
+    "Any"
+   ],
+   "pictures": [
+    "Body_Legs_Feminine_1_BaseColor.jpg",
+    "Body_Legs_Feminine_1_Normal.jpg",
+    "Body_Legs_Feminine_1_ORM.jpg"
+   ]
+  },
+  {
+   "name": "Body_Legs_Feminine_2",
+   "file": "Body_Legs_Feminine_2.mpart",
+   "fits": [
+    "Any_slimDivaPetalOverskirtDivaPleatedSkirt",
+    "Any_slimNeonQipao",
+    "Any"
+   ],
+   "pictures": [
+    "Body_Legs_Feminine_2_BaseColor.jpg",
+    "Body_Legs_Feminine_2_Normal.jpg",
+    "Body_Legs_Feminine_2_ORM.jpg",
+    "Body_Legs_Feminine_2_Emissive.jpg"
+   ],
+   "emissiveStrength": 7
+  },
+  {
+   "name": "Body_Legs_Feminine_3",
+   "file": "Body_Legs_Feminine_3.mpart",
+   "fits": [
+    "Any_slimDivaPetalOverskirtDivaPleatedSkirt",
+    "Any_slimNeonQipao",
+    "Any"
+   ],
+   "pictures": [
+    "Body_Legs_Feminine_3_BaseColor.jpg",
+    "Body_Legs_Feminine_3_Normal.jpg",
+    "Body_Legs_Feminine_3_ORM.jpg"
+   ]
+  },
+  {
+   "name": "Body_Legs_Heavy_1",
+   "file": "Body_Legs_Heavy_1.mpart",
+   "fits": [
+    "Any_slimPleatedMiniSkirt",
+    "Any"
+   ],
+   "pictures": [
+    "Body_Legs_Heavy_1_BaseColor.jpg",
+    "Body_Legs_Heavy_1_Normal.jpg",
+    "Body_Legs_Heavy_1_ORM.jpg"
+   ]
+  },
+  {
+   "name": "Body_Legs_Heavy_2",
+   "file": "Body_Legs_Heavy_2.mpart",
+   "fits": [
+    "Any"
+   ],
+   "pictures": [
+    "Body_Legs_Heavy_2_BaseColor.jpg",
+    "Body_Legs_Heavy_2_Normal.jpg",
+    "Body_Legs_Heavy_2_ORM.jpg"
+   ]
+  },
+  {
+   "name": "Body_Legs_Heavy_3",
+   "file": "Body_Legs_Heavy_3.mpart",
+   "fits": [
+    "Any"
+   ],
+   "pictures": [
+    "Body_Legs_Heavy_3_BaseColor.jpg",
+    "Body_Legs_Heavy_3_Normal.jpg",
+    "Body_Legs_Heavy_3_ORM.jpg"
+   ]
+  },
+  {
+   "name": "Body_Legs_Light_1",
+   "file": "Body_Legs_Light_1.mpart",
+   "fits": [
+    "Any_slimPleatedMiniSkirt",
+    "Any_slimNeonQipao",
+    "Any"
+   ],
+   "pictures": [
+    "Body_Legs_Light_1_BaseColor.jpg",
+    "Body_Legs_Light_1_Normal.jpg",
+    "Body_Legs_Light_1_ORM.jpg"
+   ]
+  },
+  {
+   "name": "Body_Legs_Light_2",
+   "file": "Body_Legs_Light_2.mpart",
+   "fits": [
+    "Any"
+   ],
+   "pictures": [
+    "Body_Legs_Light_2_BaseColor.jpg",
+    "Body_Legs_Light_2_Normal.jpg",
+    "Body_Legs_Light_2_ORM.jpg"
+   ]
+  },
+  {
+   "name": "Body_Legs_Light_3",
+   "file": "Body_Legs_Light_3.mpart",
+   "fits": [
+    "Any"
+   ],
+   "pictures": [
+    "Body_Legs_Light_3_BaseColor.jpg",
+    "Body_Legs_Light_3_Normal.jpg",
+    "Body_Legs_Light_3_ORM.jpg"
+   ]
+  },
+  {
+   "name": "Body_Legs_Standard_1",
+   "file": "Body_Legs_Standard_1.mpart",
+   "fits": [
+    "Any_slimPleatedMiniSkirt",
+    "Any"
+   ],
+   "pictures": [
+    "Body_Legs_Standard_1_BaseColor.jpg",
+    "Body_Legs_Standard_1_Normal.jpg",
+    "Body_Legs_Standard_1_ORM.jpg"
+   ]
+  },
+  {
+   "name": "Body_Legs_Standard_2",
+   "file": "Body_Legs_Standard_2.mpart",
+   "fits": [
+    "Any"
+   ],
+   "pictures": [
+    "Body_Legs_Standard_2_BaseColor.jpg",
+    "Body_Legs_Standard_2_Normal.jpg",
+    "Body_Legs_Standard_2_ORM.jpg"
+   ]
+  },
+  {
+   "name": "Body_Legs_Standard_3",
+   "file": "Body_Legs_Standard_3.mpart",
+   "fits": [
+    "Any"
+   ],
+   "pictures": [
+    "Body_Legs_Standard_3_BaseColor.jpg",
+    "Body_Legs_Standard_3_Normal.jpg",
+    "Body_Legs_Standard_3_ORM.jpg"
+   ]
+  },
+  {
+   "name": "Body_Torso_1",
+   "file": "Body_Torso_1.mpart",
+   "fits": [
+    "Any"
+   ],
+   "pictures": [
+    "Body_Torso_1_BaseColor.jpg",
+    "Body_Torso_1_Normal.jpg",
+    "Body_Torso_1_ORM.jpg"
+   ]
+  },
+  {
+   "name": "Body_Torso_2",
+   "file": "Body_Torso_2.mpart",
+   "fits": [
+    "Any"
+   ],
+   "pictures": [
+    "Body_Torso_2_BaseColor.jpg",
+    "Body_Torso_2_Normal.jpg",
+    "Body_Torso_2_ORM.jpg"
+   ]
+  },
+  {
+   "name": "Body_Torso_Feminine",
+   "file": "Body_Torso_Feminine.mpart",
+   "fits": [
+    "Any"
+   ],
+   "pictures": [
+    "Body_Torso_Feminine_BaseColor.jpg",
+    "Body_Torso_Feminine_Normal.jpg",
+    "Body_Torso_Feminine_ORM.jpg",
+    "Body_Torso_Feminine_Emissive.jpg"
+   ],
+   "emissiveStrength": 7
+  },
+  {
+   "name": "Body_Torso_Heavy",
+   "file": "Body_Torso_Heavy.mpart",
+   "fits": [
+    "Any"
+   ],
+   "pictures": [
+    "Body_Torso_Heavy_BaseColor.jpg",
+    "Body_Torso_Heavy_Normal.jpg",
+    "Body_Torso_Heavy_ORM.jpg",
+    "Body_Torso_Heavy_Emissive.jpg"
+   ],
+   "emissiveStrength": 7
+  },
+  {
+   "name": "Body_Torso_Light",
+   "file": "Body_Torso_Light.mpart",
+   "fits": [
+    "Any"
+   ],
+   "pictures": [
+    "Body_Torso_Light_BaseColor.jpg",
+    "Body_Torso_Light_Normal.jpg",
+    "Body_Torso_Light_ORM.jpg",
+    "Body_Torso_Light_Emissive.jpg"
+   ],
+   "emissiveStrength": 7
+  },
+  {
+   "name": "Body_Torso_Standard",
+   "file": "Body_Torso_Standard.mpart",
+   "fits": [
+    "Any"
+   ],
+   "pictures": [
+    "Body_Torso_Standard_BaseColor.jpg",
+    "Body_Torso_Standard_Normal.jpg",
+    "Body_Torso_Standard_ORM.jpg",
+    "Body_Torso_Standard_Emissive.jpg"
+   ],
+   "emissiveStrength": 7
+  },
+  {
+   "name": "CatEarHeadset",
+   "file": "CatEarHeadset.mpart",
+   "fits": [
+    "Any"
+   ],
+   "pictures": [
+    "CatEarHeadset_BaseColor.jpg",
+    "CatEarHeadset_Normal.jpg",
+    "CatEarHeadset_ORM.jpg",
+    "CatEarHeadset_Emissive.jpg"
+   ],
+   "emissiveStrength": 7
+  },
+  {
+   "name": "ChestHarness",
+   "file": "ChestHarness.mpart",
+   "fits": [
+    "Standard_underClearRaincoat",
+    "Standard",
+    "Heavy_underClearRaincoat",
+    "Heavy",
+    "Light_underClearRaincoat",
+    "Light",
+    "Feminine_underClearRaincoat",
+    "Feminine"
+   ],
+   "pictures": [
+    "ChestHarness_BaseColor.jpg",
+    "ChestHarness_Normal.jpg",
+    "ChestHarness_ORM.jpg",
+    "ChestHarness_Emissive.jpg"
+   ],
+   "emissiveStrength": 7
+  },
+  {
+   "name": "ClearRaincoat",
+   "file": "ClearRaincoat.mpart",
+   "fits": [
+    "Standard",
+    "Heavy",
+    "Light",
+    "Feminine"
+   ],
+   "pictures": [
+    "ClearRaincoat_BaseColor.jpg",
+    "ClearRaincoat_Normal.jpg",
+    "ClearRaincoat_ORM.jpg",
+    "ClearRaincoat_Emissive.jpg"
+   ],
+   "emissiveStrength": 7
+  },
+  {
+   "name": "Corset",
+   "file": "Corset.mpart",
+   "fits": [
+    "Standard",
+    "Standard_underNeonBomberJacket",
+    "Heavy",
+    "Heavy_underNeonBomberJacket",
+    "Light",
+    "Light_underNeonBomberJacket",
+    "Feminine",
+    "Feminine_underNeonBomberJacket"
+   ],
+   "pictures": [
+    "Corset_BaseColor.jpg",
+    "Corset_Normal.jpg",
+    "Corset_ORM.jpg"
+   ]
+  },
+  {
+   "name": "DetectiveBelt",
+   "file": "DetectiveBelt.mpart",
+   "fits": [
+    "Standard",
+    "Heavy",
+    "Light",
+    "Feminine",
+    "Standard_underDetectiveTrenchCoat"
+   ],
+   "pictures": [
+    "DetectiveBelt_BaseColor.jpg",
+    "DetectiveBelt_Normal.jpg",
+    "DetectiveBelt_ORM.jpg"
+   ]
+  },
+  {
+   "name": "DetectiveFedora",
+   "file": "DetectiveFedora.mpart",
+   "fits": [
+    "Any"
+   ],
+   "pictures": [
+    "DetectiveFedora_BaseColor.jpg",
+    "DetectiveFedora_Normal.jpg",
+    "DetectiveFedora_ORM.jpg"
+   ]
+  },
+  {
+   "name": "DetectiveShirt",
+   "file": "DetectiveShirt.mpart",
+   "fits": [
+    "Standard_underCorset_underPleatedMiniSkirt",
+    "Standard_underDetectiveTrousers",
+    "Standard_underDetectiveTrousers_underDetectiveWaistcoat",
+    "Standard_underStreetJoggers",
+    "Standard_underCorset_underNeonBomberJacket_underTechwearTrousers",
+    "Heavy_underCorset_underPleatedMiniSkirt",
+    "Heavy_underDetectiveTrousers",
+    "Heavy_underDetectiveTrousers_underDetectiveWaistcoat",
+    "Heavy_underStreetJoggers",
+    "Heavy_underCorset_underNeonBomberJacket_underTechwearTrousers",
+    "Light_underCorset_underPleatedMiniSkirt",
+    "Light_underDetectiveTrousers",
+    "Light_underDetectiveTrousers_underDetectiveWaistcoat",
+    "Light_underStreetJoggers",
+    "Light_underCorset_underNeonBomberJacket_underTechwearTrousers",
+    "Feminine_underCorset_underPleatedMiniSkirt",
+    "Feminine_underDetectiveTrousers",
+    "Feminine_underDetectiveTrousers_underDetectiveWaistcoat",
+    "Feminine_underStreetJoggers",
+    "Feminine_underCorset_underNeonBomberJacket_underTechwearTrousers",
+    "Standard_underDetectiveTrenchCoat_underDetectiveTrousers_underDetectiveWaistcoat"
+   ],
+   "pictures": [
+    "DetectiveShirt_BaseColor.jpg",
+    "DetectiveShirt_Normal.jpg",
+    "DetectiveShirt_ORM.jpg"
+   ]
+  },
+  {
+   "name": "DetectiveShoes",
+   "file": "DetectiveShoes.mpart",
+   "fits": [
+    "Standard_underDetectiveTrousers"
+   ],
+   "pictures": [
+    "DetectiveShoes_BaseColor.jpg",
+    "DetectiveShoes_Normal.jpg",
+    "DetectiveShoes_ORM.jpg"
+   ]
+  },
+  {
+   "name": "DetectiveTie",
+   "file": "DetectiveTie.mpart",
+   "fits": [
+    "Standard_underCorset",
+    "Heavy_underCorset",
+    "Light_underCorset",
+    "Feminine_underCorset",
+    "Standard_underDetectiveWaistcoat"
+   ],
+   "pictures": [
+    "DetectiveTie_BaseColor.jpg",
+    "DetectiveTie_Normal.jpg",
+    "DetectiveTie_ORM.jpg"
+   ]
+  },
+  {
+   "name": "DetectiveTrenchCoat",
+   "file": "DetectiveTrenchCoat.mpart",
+   "fits": [
+    "Standard"
+   ],
+   "pictures": [
+    "DetectiveTrenchCoat_BaseColor.jpg",
+    "DetectiveTrenchCoat_Normal.jpg",
+    "DetectiveTrenchCoat_ORM.jpg"
+   ]
+  },
+  {
+   "name": "DetectiveTrousers",
+   "file": "DetectiveTrousers.mpart",
+   "fits": [
+    "Standard",
+    "Standard_underDetectiveWaistcoat",
+    "Heavy",
+    "Heavy_underDetectiveWaistcoat",
+    "Light",
+    "Light_underDetectiveWaistcoat",
+    "Feminine",
+    "Feminine_underDetectiveWaistcoat",
+    "Standard_underDetectiveTrenchCoat_underDetectiveWaistcoat"
+   ],
+   "pictures": [
+    "DetectiveTrousers_BaseColor.jpg",
+    "DetectiveTrousers_Normal.jpg",
+    "DetectiveTrousers_ORM.jpg"
+   ]
+  },
+  {
+   "name": "DetectiveWaistcoat",
+   "file": "DetectiveWaistcoat.mpart",
+   "fits": [
+    "Standard",
+    "Heavy",
+    "Light",
+    "Feminine",
+    "Standard_underDetectiveTrenchCoat"
+   ],
+   "pictures": [
+    "DetectiveWaistcoat_BaseColor.jpg",
+    "DetectiveWaistcoat_Normal.jpg",
+    "DetectiveWaistcoat_ORM.jpg"
+   ]
+  },
+  {
+   "name": "DivaBodice",
+   "file": "DivaBodice.mpart",
+   "fits": [
+    "Feminine"
+   ],
+   "pictures": [
+    "DivaBodice_BaseColor.jpg",
+    "DivaBodice_Normal.jpg",
+    "DivaBodice_ORM.jpg"
+   ]
+  },
+  {
+   "name": "DivaBrooch",
+   "file": "DivaBrooch.mpart",
+   "fits": [
+    "Feminine"
+   ],
+   "pictures": [
+    "DivaBrooch_BaseColor.jpg",
+    "DivaBrooch_Normal.jpg",
+    "DivaBrooch_ORM.jpg"
+   ]
+  },
+  {
+   "name": "DivaFeatherPin",
+   "file": "DivaFeatherPin.mpart",
+   "fits": [
+    "Standard"
+   ],
+   "pictures": [
+    "DivaFeatherPin_BaseColor.jpg",
+    "DivaFeatherPin_Normal.jpg",
+    "DivaFeatherPin_ORM.jpg",
+    "DivaFeatherPin_Emissive.jpg"
+   ],
+   "emissiveStrength": 7
+  },
+  {
+   "name": "DivaHeels",
+   "file": "DivaHeels.mpart",
+   "fits": [
+    "Any"
+   ],
+   "pictures": [
+    "DivaHeels_BaseColor.jpg",
+    "DivaHeels_Normal.jpg",
+    "DivaHeels_ORM.jpg",
+    "DivaHeels_Emissive.jpg"
+   ],
+   "emissiveStrength": 7
+  },
+  {
+   "name": "DivaPetalOverskirt",
+   "file": "DivaPetalOverskirt.mpart",
+   "fits": [
+    "Feminine_underDivaBodice"
+   ],
+   "pictures": [
+    "DivaPetalOverskirt_BaseColor.jpg",
+    "DivaPetalOverskirt_Normal.jpg",
+    "DivaPetalOverskirt_ORM.jpg"
+   ]
+  },
+  {
+   "name": "DivaPleatedSkirt",
+   "file": "DivaPleatedSkirt.mpart",
+   "fits": [
+    "Feminine_underDivaPetalOverskirt"
+   ],
+   "pictures": [
+    "DivaPleatedSkirt_BaseColor.jpg",
+    "DivaPleatedSkirt_Normal.jpg",
+    "DivaPleatedSkirt_ORM.jpg"
+   ]
+  },
+  {
+   "name": "EveningGown",
+   "file": "EveningGown.mpart",
+   "fits": [
+    "Standard",
+    "Heavy",
+    "Light",
+    "Feminine"
+   ],
+   "pictures": [
+    "EveningGown_BaseColor.jpg",
+    "EveningGown_Normal.jpg",
+    "EveningGown_ORM.jpg",
+    "EveningGown_Emissive.jpg"
+   ],
+   "emissiveStrength": 7
+  },
+  {
+   "name": "FishnetStockings",
+   "file": "FishnetStockings.mpart",
+   "fits": [
+    "Standard",
+    "Heavy",
+    "Light",
+    "Feminine"
+   ],
+   "pictures": [
+    "FishnetStockings_BaseColor.jpg",
+    "FishnetStockings_Normal.jpg",
+    "FishnetStockings_ORM.jpg"
+   ]
+  },
+  {
+   "name": "GlowChoker",
+   "file": "GlowChoker.mpart",
+   "fits": [
+    "Any"
+   ],
+   "pictures": [
+    "GlowChoker_BaseColor.jpg",
+    "GlowChoker_Normal.jpg",
+    "GlowChoker_ORM.jpg",
+    "GlowChoker_Emissive.jpg"
+   ],
+   "emissiveStrength": 7
+  },
+  {
+   "name": "HalterCropTop",
+   "file": "HalterCropTop.mpart",
+   "fits": [
+    "Standard",
+    "Standard_underClearRaincoat",
+    "Standard_underNeonBomberJacket",
+    "Heavy",
+    "Heavy_underClearRaincoat",
+    "Heavy_underNeonBomberJacket",
+    "Light",
+    "Light_underClearRaincoat",
+    "Light_underNeonBomberJacket",
+    "Feminine",
+    "Feminine_underClearRaincoat",
+    "Feminine_underNeonBomberJacket"
+   ],
+   "pictures": [
+    "HalterCropTop_BaseColor.jpg",
+    "HalterCropTop_Normal.jpg",
+    "HalterCropTop_ORM.jpg",
+    "HalterCropTop_Emissive.jpg"
+   ],
+   "emissiveStrength": 7
+  },
+  {
+   "name": "LEDMask",
+   "file": "LEDMask.mpart",
+   "fits": [
+    "Any"
+   ],
+   "pictures": [
+    "LEDMask_BaseColor.jpg",
+    "LEDMask_Normal.jpg",
+    "LEDMask_ORM.jpg",
+    "LEDMask_Emissive.jpg"
+   ],
+   "emissiveStrength": 7
+  },
+  {
+   "name": "MonkCowl",
+   "file": "MonkCowl.mpart",
+   "fits": [
+    "Standard",
+    "Heavy",
+    "Light",
+    "Feminine"
+   ],
+   "pictures": [
+    "MonkCowl_BaseColor.jpg",
+    "MonkCowl_Normal.jpg",
+    "MonkCowl_ORM.jpg"
+   ]
+  },
+  {
+   "name": "MonkRopeBelt",
+   "file": "MonkRopeBelt.mpart",
+   "fits": [
+    "Standard",
+    "Heavy",
+    "Light",
+    "Feminine"
+   ],
+   "pictures": [
+    "MonkRopeBelt_BaseColor.jpg",
+    "MonkRopeBelt_Normal.jpg",
+    "MonkRopeBelt_ORM.jpg"
+   ]
+  },
+  {
+   "name": "MonkSkirt",
+   "file": "MonkSkirt.mpart",
+   "fits": [
+    "Standard",
+    "Heavy",
+    "Light",
+    "Feminine"
+   ],
+   "pictures": [
+    "MonkSkirt_BaseColor.jpg",
+    "MonkSkirt_Normal.jpg",
+    "MonkSkirt_ORM.jpg"
+   ]
+  },
+  {
+   "name": "MonkWrap",
+   "file": "MonkWrap.mpart",
+   "fits": [
+    "Standard",
+    "Heavy",
+    "Light",
+    "Feminine"
+   ],
+   "pictures": [
+    "MonkWrap_BaseColor.jpg",
+    "MonkWrap_Normal.jpg",
+    "MonkWrap_ORM.jpg"
+   ]
+  },
+  {
+   "name": "NeonBomberJacket",
+   "file": "NeonBomberJacket.mpart",
+   "fits": [
+    "Standard",
+    "Heavy",
+    "Light",
+    "Feminine"
+   ],
+   "pictures": [
+    "NeonBomberJacket_BaseColor.jpg",
+    "NeonBomberJacket_Normal.jpg",
+    "NeonBomberJacket_ORM.jpg",
+    "NeonBomberJacket_Emissive.jpg"
+   ],
+   "emissiveStrength": 7
+  },
+  {
+   "name": "NeonKasaHat",
+   "file": "NeonKasaHat.mpart",
+   "fits": [
+    "Any"
+   ],
+   "pictures": [
+    "NeonKasaHat_BaseColor.jpg",
+    "NeonKasaHat_Normal.jpg",
+    "NeonKasaHat_ORM.jpg",
+    "NeonKasaHat_Emissive.jpg"
+   ],
+   "emissiveStrength": 7
+  },
+  {
+   "name": "NeonQipao",
+   "file": "NeonQipao.mpart",
+   "fits": [
+    "Feminine_underNeonBomberJacket",
+    "Light"
+   ],
+   "pictures": [
+    "NeonQipao_BaseColor.jpg",
+    "NeonQipao_Normal.jpg",
+    "NeonQipao_ORM.jpg",
+    "NeonQipao_Emissive.jpg"
+   ],
+   "emissiveStrength": 7
+  },
+  {
+   "name": "NeonVisor",
+   "file": "NeonVisor.mpart",
+   "fits": [
+    "Any"
+   ],
+   "pictures": [
+    "NeonVisor_BaseColor.jpg",
+    "NeonVisor_Normal.jpg",
+    "NeonVisor_ORM.jpg",
+    "NeonVisor_Emissive.jpg"
+   ],
+   "emissiveStrength": 7
+  },
+  {
+   "name": "NetrunnerBodysuit",
+   "file": "NetrunnerBodysuit.mpart",
+   "fits": [
+    "Standard_underNeonBomberJacket_underPlatformBoots",
+    "Standard_underStreetSneakers_underTechwearTrousers",
+    "Heavy_underNeonBomberJacket_underPlatformBoots",
+    "Heavy_underStreetSneakers_underTechwearTrousers",
+    "Light_underNeonBomberJacket_underPlatformBoots",
+    "Light_underStreetSneakers_underTechwearTrousers",
+    "Feminine_underNeonBomberJacket_underPlatformBoots",
+    "Feminine_underStreetSneakers_underTechwearTrousers"
+   ],
+   "pictures": [
+    "NetrunnerBodysuit_BaseColor.jpg",
+    "NetrunnerBodysuit_Normal.jpg",
+    "NetrunnerBodysuit_ORM.jpg",
+    "NetrunnerBodysuit_Emissive.jpg"
+   ],
+   "emissiveStrength": 7
+  },
+  {
+   "name": "OperaGloves",
+   "file": "OperaGloves.mpart",
+   "fits": [
+    "Standard",
+    "Heavy",
+    "Light",
+    "Feminine"
+   ],
+   "pictures": [
+    "OperaGloves_BaseColor.jpg",
+    "OperaGloves_Normal.jpg",
+    "OperaGloves_ORM.jpg",
+    "OperaGloves_Emissive.jpg"
+   ],
+   "emissiveStrength": 7
+  },
+  {
+   "name": "PlatformBoots",
+   "file": "PlatformBoots.mpart",
+   "fits": [
+    "Standard_slimPleatedMiniSkirt",
+    "Standard",
+    "Heavy_slimPleatedMiniSkirt",
+    "Heavy",
+    "Light_slimPleatedMiniSkirt",
+    "Light",
+    "Feminine_slimPleatedMiniSkirt",
+    "Feminine",
+    "Light_underNeonQipao_slimNeonQipao"
+   ],
+   "pictures": [
+    "PlatformBoots_BaseColor.jpg",
+    "PlatformBoots_Normal.jpg",
+    "PlatformBoots_ORM.jpg",
+    "PlatformBoots_Emissive.jpg"
+   ],
+   "emissiveStrength": 7
+  },
+  {
+   "name": "PleatedMiniSkirt",
+   "file": "PleatedMiniSkirt.mpart",
+   "fits": [
+    "Standard",
+    "Standard_underCorset",
+    "Standard_underStreetHoodie",
+    "Heavy",
+    "Heavy_underCorset",
+    "Heavy_underStreetHoodie",
+    "Light",
+    "Light_underCorset",
+    "Light_underStreetHoodie",
+    "Feminine",
+    "Feminine_underCorset",
+    "Feminine_underStreetHoodie"
+   ],
+   "pictures": [
+    "PleatedMiniSkirt_BaseColor.jpg",
+    "PleatedMiniSkirt_Normal.jpg",
+    "PleatedMiniSkirt_ORM.jpg",
+    "PleatedMiniSkirt_Emissive.jpg"
+   ],
+   "emissiveStrength": 7
+  },
+  {
+   "name": "StreetBeanie",
+   "file": "StreetBeanie.mpart",
+   "fits": [
+    "Any"
+   ],
+   "pictures": [
+    "StreetBeanie_BaseColor.jpg",
+    "StreetBeanie_Normal.jpg",
+    "StreetBeanie_ORM.jpg"
+   ]
+  },
+  {
+   "name": "StreetHoodie",
+   "file": "StreetHoodie.mpart",
+   "fits": [
+    "Standard",
+    "Heavy",
+    "Light",
+    "Feminine"
+   ],
+   "pictures": [
+    "StreetHoodie_BaseColor.jpg",
+    "StreetHoodie_Normal.jpg",
+    "StreetHoodie_ORM.jpg"
+   ]
+  },
+  {
+   "name": "StreetJoggers",
+   "file": "StreetJoggers.mpart",
+   "fits": [
+    "Standard_underStreetHoodie",
+    "Standard",
+    "Standard_underPlatformBoots",
+    "Heavy_underStreetHoodie",
+    "Heavy",
+    "Heavy_underPlatformBoots",
+    "Light_underStreetHoodie",
+    "Light",
+    "Light_underPlatformBoots",
+    "Feminine_underStreetHoodie",
+    "Feminine",
+    "Feminine_underPlatformBoots"
+   ],
+   "pictures": [
+    "StreetJoggers_BaseColor.jpg",
+    "StreetJoggers_Normal.jpg",
+    "StreetJoggers_ORM.jpg"
+   ]
+  },
+  {
+   "name": "StreetSneakers",
+   "file": "StreetSneakers.mpart",
+   "fits": [
+    "Standard_underStreetJoggers",
+    "Standard_slimPleatedMiniSkirt",
+    "Standard_underTechwearTrousers",
+    "Standard_underDetectiveTrousers",
+    "Standard_slimNeonQipao"
+   ],
+   "pictures": [
+    "StreetSneakers_BaseColor.jpg",
+    "StreetSneakers_Normal.jpg",
+    "StreetSneakers_ORM.jpg"
+   ]
+  },
+  {
+   "name": "TechwearTrousers",
+   "file": "TechwearTrousers.mpart",
+   "fits": [
+    "Standard_underClearRaincoat_underPlatformBoots",
+    "Standard",
+    "Standard_underPlatformBoots_underStreetHoodie",
+    "Standard_underCorset_underPlatformBoots",
+    "Heavy_underClearRaincoat_underPlatformBoots",
+    "Heavy",
+    "Heavy_underPlatformBoots_underStreetHoodie",
+    "Heavy_underCorset_underPlatformBoots",
+    "Light_underClearRaincoat_underPlatformBoots",
+    "Light",
+    "Light_underPlatformBoots_underStreetHoodie",
+    "Light_underCorset_underPlatformBoots",
+    "Feminine_underClearRaincoat_underPlatformBoots",
+    "Feminine",
+    "Feminine_underPlatformBoots_underStreetHoodie",
+    "Feminine_underCorset_underPlatformBoots"
+   ],
+   "pictures": [
+    "TechwearTrousers_BaseColor.jpg",
+    "TechwearTrousers_Normal.jpg",
+    "TechwearTrousers_ORM.jpg",
+    "TechwearTrousers_Emissive.jpg"
+   ],
+   "emissiveStrength": 7
+  },
+  {
+   "name": "ThighHighStockings",
+   "file": "ThighHighStockings.mpart",
+   "fits": [
+    "Standard_underPlatformBoots_slimPleatedMiniSkirt",
+    "Standard_underStreetSneakers_slimPleatedMiniSkirt",
+    "Heavy_underPlatformBoots_slimPleatedMiniSkirt",
+    "Heavy_underStreetSneakers_slimPleatedMiniSkirt",
+    "Light_underPlatformBoots_slimPleatedMiniSkirt",
+    "Light_underStreetSneakers_slimPleatedMiniSkirt",
+    "Feminine_underPlatformBoots_slimPleatedMiniSkirt",
+    "Feminine_underStreetSneakers_slimPleatedMiniSkirt",
+    "Light_underNeonQipao_underPlatformBoots_slimNeonQipao"
+   ],
+   "pictures": [
+    "ThighHighStockings_BaseColor.jpg",
+    "ThighHighStockings_Normal.jpg",
+    "ThighHighStockings_ORM.jpg",
+    "ThighHighStockings_Emissive.jpg"
+   ],
+   "emissiveStrength": 7
+  },
+  {
+   "name": "ThighHolster",
+   "file": "ThighHolster.mpart",
+   "fits": [
+    "Standard_slimPleatedMiniSkirt",
+    "Heavy_slimPleatedMiniSkirt",
+    "Light_slimPleatedMiniSkirt",
+    "Feminine_slimPleatedMiniSkirt"
+   ],
+   "pictures": [
+    "ThighHolster_BaseColor.jpg",
+    "ThighHolster_Normal.jpg",
+    "ThighHolster_ORM.jpg",
+    "ThighHolster_Emissive.jpg"
+   ],
+   "emissiveStrength": 7
+  },
+  {
+   "name": "UtilityBelt",
+   "file": "UtilityBelt.mpart",
+   "fits": [
+    "Standard",
+    "Heavy",
+    "Light",
+    "Feminine"
+   ],
+   "pictures": [
+    "UtilityBelt_BaseColor.jpg",
+    "UtilityBelt_Normal.jpg",
+    "UtilityBelt_ORM.jpg",
+    "UtilityBelt_Emissive.jpg"
+   ],
+   "emissiveStrength": 7
+  }
+ ],
+ "outfits": [
+  {
+   "style": "Standard",
+   "suit": "Street",
+   "parts": [
+    {
+     "part": "Body_Arms",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Ears0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Ears1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Face0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandL",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandR",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Head",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Jaw0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Legs_1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Torso_1",
+     "fit": "Any"
+    },
+    {
+     "part": "StreetBeanie",
+     "fit": "Any"
+    },
+    {
+     "part": "StreetHoodie",
+     "fit": "Standard"
+    },
+    {
+     "part": "StreetJoggers",
+     "fit": "Standard_underStreetHoodie"
+    },
+    {
+     "part": "StreetSneakers",
+     "fit": "Standard_underStreetJoggers"
+    }
+   ]
+  },
+  {
+   "style": "Standard",
+   "suit": "Arcade",
+   "parts": [
+    {
+     "part": "Body_Arms",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Arms_Standard_1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Arms_Standard_2",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Ears0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Face1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Hair1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandL",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandR",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Head",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Hips",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Hips_Standard",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Jaw1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Legs_1",
+     "fit": "Any_slimPleatedMiniSkirt"
+    },
+    {
+     "part": "Body_Legs_2",
+     "fit": "Any_slimPleatedMiniSkirt"
+    },
+    {
+     "part": "Body_Legs_Standard_1",
+     "fit": "Any_slimPleatedMiniSkirt"
+    },
+    {
+     "part": "Body_Torso_1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Torso_2",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Torso_Standard",
+     "fit": "Any"
+    },
+    {
+     "part": "CatEarHeadset",
+     "fit": "Any"
+    },
+    {
+     "part": "GlowChoker",
+     "fit": "Any"
+    },
+    {
+     "part": "HalterCropTop",
+     "fit": "Standard"
+    },
+    {
+     "part": "OperaGloves",
+     "fit": "Standard"
+    },
+    {
+     "part": "PlatformBoots",
+     "fit": "Standard_slimPleatedMiniSkirt"
+    },
+    {
+     "part": "PleatedMiniSkirt",
+     "fit": "Standard"
+    },
+    {
+     "part": "ThighHighStockings",
+     "fit": "Standard_underPlatformBoots_slimPleatedMiniSkirt"
+    }
+   ]
+  },
+  {
+   "style": "Standard",
+   "suit": "Netrunner",
+   "parts": [
+    {
+     "part": "Body_Arms",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Ears0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Face2",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Hair1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandL",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandR",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Head",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Jaw2",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Legs_1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Torso_1",
+     "fit": "Any"
+    },
+    {
+     "part": "NeonBomberJacket",
+     "fit": "Standard"
+    },
+    {
+     "part": "NeonVisor",
+     "fit": "Any"
+    },
+    {
+     "part": "NetrunnerBodysuit",
+     "fit": "Standard_underNeonBomberJacket_underPlatformBoots"
+    },
+    {
+     "part": "PlatformBoots",
+     "fit": "Standard"
+    },
+    {
+     "part": "UtilityBelt",
+     "fit": "Standard"
+    }
+   ]
+  },
+  {
+   "style": "Standard",
+   "suit": "RainRunner",
+   "parts": [
+    {
+     "part": "Body_Arms",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Arms_Standard_1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Arms_Standard_2",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Ears0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Face0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandL",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandL_Standard",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandR",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandR_Standard",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Head",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Jaw1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Legs_1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Torso_1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Torso_2",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Torso_Standard",
+     "fit": "Any"
+    },
+    {
+     "part": "ChestHarness",
+     "fit": "Standard_underClearRaincoat"
+    },
+    {
+     "part": "ClearRaincoat",
+     "fit": "Standard"
+    },
+    {
+     "part": "HalterCropTop",
+     "fit": "Standard_underClearRaincoat"
+    },
+    {
+     "part": "LEDMask",
+     "fit": "Any"
+    },
+    {
+     "part": "NeonKasaHat",
+     "fit": "Any"
+    },
+    {
+     "part": "PlatformBoots",
+     "fit": "Standard"
+    },
+    {
+     "part": "TechwearTrousers",
+     "fit": "Standard_underClearRaincoat_underPlatformBoots"
+    }
+   ]
+  },
+  {
+   "style": "Standard",
+   "suit": "CorsetPunk",
+   "parts": [
+    {
+     "part": "Body_Arms",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Ears0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Ears1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Face1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Hair1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandL",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandL_Standard",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandR",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandR_Standard",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Head",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Hips",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Hips_Standard",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Jaw2",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Legs_1",
+     "fit": "Any_slimPleatedMiniSkirt"
+    },
+    {
+     "part": "Body_Legs_2",
+     "fit": "Any_slimPleatedMiniSkirt"
+    },
+    {
+     "part": "Body_Legs_Standard_1",
+     "fit": "Any_slimPleatedMiniSkirt"
+    },
+    {
+     "part": "Body_Torso_1",
+     "fit": "Any"
+    },
+    {
+     "part": "Corset",
+     "fit": "Standard"
+    },
+    {
+     "part": "DetectiveShirt",
+     "fit": "Standard_underCorset_underPleatedMiniSkirt"
+    },
+    {
+     "part": "GlowChoker",
+     "fit": "Any"
+    },
+    {
+     "part": "PlatformBoots",
+     "fit": "Standard_slimPleatedMiniSkirt"
+    },
+    {
+     "part": "PleatedMiniSkirt",
+     "fit": "Standard_underCorset"
+    },
+    {
+     "part": "ThighHighStockings",
+     "fit": "Standard_underPlatformBoots_slimPleatedMiniSkirt"
+    },
+    {
+     "part": "ThighHolster",
+     "fit": "Standard_slimPleatedMiniSkirt"
+    }
+   ]
+  },
+  {
+   "style": "Standard",
+   "suit": "HoodieSkirt",
+   "parts": [
+    {
+     "part": "Body_Arms",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Ears0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Ears1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Face2",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Hair3",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandL",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandR",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Head",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Hips",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Hips_Standard",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Jaw0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Legs_1",
+     "fit": "Any_slimPleatedMiniSkirt"
+    },
+    {
+     "part": "Body_Legs_2",
+     "fit": "Any_slimPleatedMiniSkirt"
+    },
+    {
+     "part": "Body_Legs_Standard_1",
+     "fit": "Any_slimPleatedMiniSkirt"
+    },
+    {
+     "part": "Body_Torso_1",
+     "fit": "Any"
+    },
+    {
+     "part": "PleatedMiniSkirt",
+     "fit": "Standard_underStreetHoodie"
+    },
+    {
+     "part": "StreetHoodie",
+     "fit": "Standard"
+    },
+    {
+     "part": "StreetSneakers",
+     "fit": "Standard_slimPleatedMiniSkirt"
+    },
+    {
+     "part": "ThighHighStockings",
+     "fit": "Standard_underStreetSneakers_slimPleatedMiniSkirt"
+    }
+   ]
+  },
+  {
+   "style": "Standard",
+   "suit": "BomberTechwear",
+   "parts": [
+    {
+     "part": "Body_Arms",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Ears0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Face0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandL",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandR",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Head",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Jaw2",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Legs_1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Torso_1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Torso_2",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Torso_Standard",
+     "fit": "Any"
+    },
+    {
+     "part": "HalterCropTop",
+     "fit": "Standard_underNeonBomberJacket"
+    },
+    {
+     "part": "NeonBomberJacket",
+     "fit": "Standard"
+    },
+    {
+     "part": "StreetSneakers",
+     "fit": "Standard_underTechwearTrousers"
+    },
+    {
+     "part": "TechwearTrousers",
+     "fit": "Standard"
+    }
+   ]
+  },
+  {
+   "style": "Standard",
+   "suit": "Office",
+   "parts": [
+    {
+     "part": "Body_Arms",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Ears0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Face1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Hair1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandL",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandL_Standard",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandR",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandR_Standard",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Head",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Jaw0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Legs_1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Torso_1",
+     "fit": "Any"
+    },
+    {
+     "part": "DetectiveBelt",
+     "fit": "Standard"
+    },
+    {
+     "part": "DetectiveShirt",
+     "fit": "Standard_underDetectiveTrousers"
+    },
+    {
+     "part": "DetectiveShoes",
+     "fit": "Standard_underDetectiveTrousers"
+    },
+    {
+     "part": "DetectiveTrousers",
+     "fit": "Standard"
+    }
+   ]
+  },
+  {
+   "style": "Standard",
+   "suit": "Bartender",
+   "parts": [
+    {
+     "part": "Body_Arms",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Ears0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Face2",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Hair2",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandL",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandL_Standard",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandR",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandR_Standard",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Head",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Jaw1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Legs_1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Torso_1",
+     "fit": "Any"
+    },
+    {
+     "part": "DetectiveBelt",
+     "fit": "Standard"
+    },
+    {
+     "part": "DetectiveShirt",
+     "fit": "Standard_underDetectiveTrousers_underDetectiveWaistcoat"
+    },
+    {
+     "part": "DetectiveTrousers",
+     "fit": "Standard_underDetectiveWaistcoat"
+    },
+    {
+     "part": "DetectiveWaistcoat",
+     "fit": "Standard"
+    },
+    {
+     "part": "StreetSneakers",
+     "fit": "Standard_underDetectiveTrousers"
+    }
+   ]
+  },
+  {
+   "style": "Standard",
+   "suit": "Techwear",
+   "parts": [
+    {
+     "part": "Body_Arms",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Ears0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Ears1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Face0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandL",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandR",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Head",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Jaw0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Legs_1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Torso_1",
+     "fit": "Any"
+    },
+    {
+     "part": "LEDMask",
+     "fit": "Any"
+    },
+    {
+     "part": "PlatformBoots",
+     "fit": "Standard"
+    },
+    {
+     "part": "StreetHoodie",
+     "fit": "Standard"
+    },
+    {
+     "part": "TechwearTrousers",
+     "fit": "Standard_underPlatformBoots_underStreetHoodie"
+    }
+   ]
+  },
+  {
+   "style": "Standard",
+   "suit": "Courier",
+   "parts": [
+    {
+     "part": "Body_Arms",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Ears0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Ears1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Face1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Hair1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandL",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandR",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Head",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Jaw1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Legs_1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Torso_1",
+     "fit": "Any"
+    },
+    {
+     "part": "ChestHarness",
+     "fit": "Standard"
+    },
+    {
+     "part": "NetrunnerBodysuit",
+     "fit": "Standard_underStreetSneakers_underTechwearTrousers"
+    },
+    {
+     "part": "StreetSneakers",
+     "fit": "Standard_underTechwearTrousers"
+    },
+    {
+     "part": "TechwearTrousers",
+     "fit": "Standard"
+    },
+    {
+     "part": "UtilityBelt",
+     "fit": "Standard"
+    }
+   ]
+  },
+  {
+   "style": "Standard",
+   "suit": "Gym",
+   "parts": [
+    {
+     "part": "Body_Arms",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Arms_Standard_1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Arms_Standard_2",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Ears0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Face2",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Hair3",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandL",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandL_Standard",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandR",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandR_Standard",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Head",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Jaw2",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Legs_1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Torso_1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Torso_2",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Torso_Standard",
+     "fit": "Any"
+    },
+    {
+     "part": "HalterCropTop",
+     "fit": "Standard"
+    },
+    {
+     "part": "StreetJoggers",
+     "fit": "Standard"
+    },
+    {
+     "part": "StreetSneakers",
+     "fit": "Standard_underStreetJoggers"
+    }
+   ]
+  },
+  {
+   "style": "Standard",
+   "suit": "BomberJoggers",
+   "parts": [
+    {
+     "part": "Body_Arms",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Ears0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Face0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandL",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandR",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Head",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Jaw1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Legs_1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Torso_1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Torso_2",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Torso_Standard",
+     "fit": "Any"
+    },
+    {
+     "part": "HalterCropTop",
+     "fit": "Standard_underNeonBomberJacket"
+    },
+    {
+     "part": "NeonBomberJacket",
+     "fit": "Standard"
+    },
+    {
+     "part": "NeonVisor",
+     "fit": "Any"
+    },
+    {
+     "part": "PlatformBoots",
+     "fit": "Standard"
+    },
+    {
+     "part": "StreetJoggers",
+     "fit": "Standard_underPlatformBoots"
+    }
+   ]
+  },
+  {
+   "style": "Standard",
+   "suit": "ShirtJoggers",
+   "parts": [
+    {
+     "part": "Body_Arms",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Ears0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Face1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandL",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandL_Standard",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandR",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandR_Standard",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Head",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Jaw2",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Legs_1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Torso_1",
+     "fit": "Any"
+    },
+    {
+     "part": "DetectiveShirt",
+     "fit": "Standard_underStreetJoggers"
+    },
+    {
+     "part": "StreetBeanie",
+     "fit": "Any"
+    },
+    {
+     "part": "StreetJoggers",
+     "fit": "Standard"
+    },
+    {
+     "part": "StreetSneakers",
+     "fit": "Standard_underStreetJoggers"
+    }
+   ]
+  },
+  {
+   "style": "Standard",
+   "suit": "BomberTie",
+   "parts": [
+    {
+     "part": "Body_Arms",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Ears0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Ears1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Face2",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Hair1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandL",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandR",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Head",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Jaw0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Legs_1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Torso_1",
+     "fit": "Any"
+    },
+    {
+     "part": "Corset",
+     "fit": "Standard_underNeonBomberJacket"
+    },
+    {
+     "part": "DetectiveShirt",
+     "fit": "Standard_underCorset_underNeonBomberJacket_underTechwearTrousers"
+    },
+    {
+     "part": "DetectiveTie",
+     "fit": "Standard_underCorset"
+    },
+    {
+     "part": "NeonBomberJacket",
+     "fit": "Standard"
+    },
+    {
+     "part": "PlatformBoots",
+     "fit": "Standard"
+    },
+    {
+     "part": "TechwearTrousers",
+     "fit": "Standard_underCorset_underPlatformBoots"
+    }
+   ]
+  },
+  {
+   "style": "Heavy",
+   "suit": "Street",
+   "parts": [
+    {
+     "part": "Body_Arms",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Ears0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Face1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandL",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandR",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Head",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Jaw1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Legs_1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Torso_1",
+     "fit": "Any"
+    },
+    {
+     "part": "StreetBeanie",
+     "fit": "Any"
+    },
+    {
+     "part": "StreetHoodie",
+     "fit": "Heavy"
+    },
+    {
+     "part": "StreetJoggers",
+     "fit": "Heavy_underStreetHoodie"
+    },
+    {
+     "part": "StreetSneakers",
+     "fit": "Standard_underStreetJoggers"
+    }
+   ]
+  },
+  {
+   "style": "Heavy",
+   "suit": "Arcade",
+   "parts": [
+    {
+     "part": "Body_Arms",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Arms_Heavy_1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Arms_Heavy_2",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Ears0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Face2",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandL",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandR",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Head",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Hips",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Hips_Heavy",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Jaw2",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Legs_1",
+     "fit": "Any_slimPleatedMiniSkirt"
+    },
+    {
+     "part": "Body_Legs_2",
+     "fit": "Any_slimPleatedMiniSkirt"
+    },
+    {
+     "part": "Body_Legs_Heavy_1",
+     "fit": "Any_slimPleatedMiniSkirt"
+    },
+    {
+     "part": "Body_Torso_1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Torso_2",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Torso_Heavy",
+     "fit": "Any"
+    },
+    {
+     "part": "CatEarHeadset",
+     "fit": "Any"
+    },
+    {
+     "part": "GlowChoker",
+     "fit": "Any"
+    },
+    {
+     "part": "HalterCropTop",
+     "fit": "Heavy"
+    },
+    {
+     "part": "OperaGloves",
+     "fit": "Heavy"
+    },
+    {
+     "part": "PlatformBoots",
+     "fit": "Heavy_slimPleatedMiniSkirt"
+    },
+    {
+     "part": "PleatedMiniSkirt",
+     "fit": "Heavy"
+    },
+    {
+     "part": "ThighHighStockings",
+     "fit": "Heavy_underPlatformBoots_slimPleatedMiniSkirt"
+    }
+   ]
+  },
+  {
+   "style": "Heavy",
+   "suit": "Netrunner",
+   "parts": [
+    {
+     "part": "Body_Arms",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Ears0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Ears1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Face0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Hair3",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandL",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandR",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Head",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Jaw0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Legs_1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Torso_1",
+     "fit": "Any"
+    },
+    {
+     "part": "NeonBomberJacket",
+     "fit": "Heavy"
+    },
+    {
+     "part": "NeonVisor",
+     "fit": "Any"
+    },
+    {
+     "part": "NetrunnerBodysuit",
+     "fit": "Heavy_underNeonBomberJacket_underPlatformBoots"
+    },
+    {
+     "part": "PlatformBoots",
+     "fit": "Heavy"
+    },
+    {
+     "part": "UtilityBelt",
+     "fit": "Heavy"
+    }
+   ]
+  },
+  {
+   "style": "Heavy",
+   "suit": "RainRunner",
+   "parts": [
+    {
+     "part": "Body_Arms",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Arms_Heavy_1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Arms_Heavy_2",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Ears0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Face1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandL",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandL_Heavy",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandR",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandR_Heavy",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Head",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Jaw2",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Legs_1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Torso_1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Torso_2",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Torso_Heavy",
+     "fit": "Any"
+    },
+    {
+     "part": "ChestHarness",
+     "fit": "Heavy_underClearRaincoat"
+    },
+    {
+     "part": "ClearRaincoat",
+     "fit": "Heavy"
+    },
+    {
+     "part": "HalterCropTop",
+     "fit": "Heavy_underClearRaincoat"
+    },
+    {
+     "part": "LEDMask",
+     "fit": "Any"
+    },
+    {
+     "part": "NeonKasaHat",
+     "fit": "Any"
+    },
+    {
+     "part": "PlatformBoots",
+     "fit": "Heavy"
+    },
+    {
+     "part": "TechwearTrousers",
+     "fit": "Heavy_underClearRaincoat_underPlatformBoots"
+    }
+   ]
+  },
+  {
+   "style": "Heavy",
+   "suit": "CorsetPunk",
+   "parts": [
+    {
+     "part": "Body_Arms",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Ears0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Face2",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Hair1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandL",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandL_Heavy",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandR",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandR_Heavy",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Head",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Hips",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Hips_Heavy",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Jaw0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Legs_1",
+     "fit": "Any_slimPleatedMiniSkirt"
+    },
+    {
+     "part": "Body_Legs_2",
+     "fit": "Any_slimPleatedMiniSkirt"
+    },
+    {
+     "part": "Body_Legs_Heavy_1",
+     "fit": "Any_slimPleatedMiniSkirt"
+    },
+    {
+     "part": "Body_Torso_1",
+     "fit": "Any"
+    },
+    {
+     "part": "Corset",
+     "fit": "Heavy"
+    },
+    {
+     "part": "DetectiveShirt",
+     "fit": "Heavy_underCorset_underPleatedMiniSkirt"
+    },
+    {
+     "part": "GlowChoker",
+     "fit": "Any"
+    },
+    {
+     "part": "PlatformBoots",
+     "fit": "Heavy_slimPleatedMiniSkirt"
+    },
+    {
+     "part": "PleatedMiniSkirt",
+     "fit": "Heavy_underCorset"
+    },
+    {
+     "part": "ThighHighStockings",
+     "fit": "Heavy_underPlatformBoots_slimPleatedMiniSkirt"
+    },
+    {
+     "part": "ThighHolster",
+     "fit": "Heavy_slimPleatedMiniSkirt"
+    }
+   ]
+  },
+  {
+   "style": "Heavy",
+   "suit": "HoodieSkirt",
+   "parts": [
+    {
+     "part": "Body_Arms",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Ears0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Face0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandL",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandR",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Head",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Hips",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Hips_Heavy",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Jaw1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Legs_1",
+     "fit": "Any_slimPleatedMiniSkirt"
+    },
+    {
+     "part": "Body_Legs_2",
+     "fit": "Any_slimPleatedMiniSkirt"
+    },
+    {
+     "part": "Body_Legs_Heavy_1",
+     "fit": "Any_slimPleatedMiniSkirt"
+    },
+    {
+     "part": "Body_Torso_1",
+     "fit": "Any"
+    },
+    {
+     "part": "PleatedMiniSkirt",
+     "fit": "Heavy_underStreetHoodie"
+    },
+    {
+     "part": "StreetHoodie",
+     "fit": "Heavy"
+    },
+    {
+     "part": "StreetSneakers",
+     "fit": "Standard_slimPleatedMiniSkirt"
+    },
+    {
+     "part": "ThighHighStockings",
+     "fit": "Heavy_underStreetSneakers_slimPleatedMiniSkirt"
+    }
+   ]
+  },
+  {
+   "style": "Heavy",
+   "suit": "BomberTechwear",
+   "parts": [
+    {
+     "part": "Body_Arms",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Ears0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Ears1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Face1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Hair3",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandL",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandR",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Head",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Jaw0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Legs_1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Torso_1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Torso_2",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Torso_Heavy",
+     "fit": "Any"
+    },
+    {
+     "part": "HalterCropTop",
+     "fit": "Heavy_underNeonBomberJacket"
+    },
+    {
+     "part": "NeonBomberJacket",
+     "fit": "Heavy"
+    },
+    {
+     "part": "StreetSneakers",
+     "fit": "Standard_underTechwearTrousers"
+    },
+    {
+     "part": "TechwearTrousers",
+     "fit": "Heavy"
+    }
+   ]
+  },
+  {
+   "style": "Heavy",
+   "suit": "Office",
+   "parts": [
+    {
+     "part": "Body_Arms",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Ears0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Ears1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Face2",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandL",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandL_Heavy",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandR",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandR_Heavy",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Head",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Jaw1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Legs_1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Torso_1",
+     "fit": "Any"
+    },
+    {
+     "part": "DetectiveBelt",
+     "fit": "Heavy"
+    },
+    {
+     "part": "DetectiveShirt",
+     "fit": "Heavy_underDetectiveTrousers"
+    },
+    {
+     "part": "DetectiveShoes",
+     "fit": "Standard_underDetectiveTrousers"
+    },
+    {
+     "part": "DetectiveTrousers",
+     "fit": "Heavy"
+    }
+   ]
+  },
+  {
+   "style": "Heavy",
+   "suit": "Bartender",
+   "parts": [
+    {
+     "part": "Body_Arms",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Ears0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Face0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Hair1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandL",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandL_Heavy",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandR",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandR_Heavy",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Head",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Jaw2",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Legs_1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Torso_1",
+     "fit": "Any"
+    },
+    {
+     "part": "DetectiveBelt",
+     "fit": "Heavy"
+    },
+    {
+     "part": "DetectiveShirt",
+     "fit": "Heavy_underDetectiveTrousers_underDetectiveWaistcoat"
+    },
+    {
+     "part": "DetectiveTrousers",
+     "fit": "Heavy_underDetectiveWaistcoat"
+    },
+    {
+     "part": "DetectiveWaistcoat",
+     "fit": "Heavy"
+    },
+    {
+     "part": "StreetSneakers",
+     "fit": "Standard_underDetectiveTrousers"
+    }
+   ]
+  },
+  {
+   "style": "Heavy",
+   "suit": "Techwear",
+   "parts": [
+    {
+     "part": "Body_Arms",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Ears0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Face1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandL",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandR",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Head",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Jaw1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Legs_1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Torso_1",
+     "fit": "Any"
+    },
+    {
+     "part": "LEDMask",
+     "fit": "Any"
+    },
+    {
+     "part": "PlatformBoots",
+     "fit": "Heavy"
+    },
+    {
+     "part": "StreetHoodie",
+     "fit": "Heavy"
+    },
+    {
+     "part": "TechwearTrousers",
+     "fit": "Heavy_underPlatformBoots_underStreetHoodie"
+    }
+   ]
+  },
+  {
+   "style": "Heavy",
+   "suit": "Courier",
+   "parts": [
+    {
+     "part": "Body_Arms",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Ears0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Face2",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Hair3",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandL",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandR",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Head",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Jaw2",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Legs_1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Torso_1",
+     "fit": "Any"
+    },
+    {
+     "part": "ChestHarness",
+     "fit": "Heavy"
+    },
+    {
+     "part": "NetrunnerBodysuit",
+     "fit": "Heavy_underStreetSneakers_underTechwearTrousers"
+    },
+    {
+     "part": "StreetSneakers",
+     "fit": "Standard_underTechwearTrousers"
+    },
+    {
+     "part": "TechwearTrousers",
+     "fit": "Heavy"
+    },
+    {
+     "part": "UtilityBelt",
+     "fit": "Heavy"
+    }
+   ]
+  },
+  {
+   "style": "Heavy",
+   "suit": "Gym",
+   "parts": [
+    {
+     "part": "Body_Arms",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Arms_Heavy_1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Arms_Heavy_2",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Ears0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Ears1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Face0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandL",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandL_Heavy",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandR",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandR_Heavy",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Head",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Jaw0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Legs_1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Torso_1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Torso_2",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Torso_Heavy",
+     "fit": "Any"
+    },
+    {
+     "part": "HalterCropTop",
+     "fit": "Heavy"
+    },
+    {
+     "part": "StreetJoggers",
+     "fit": "Heavy"
+    },
+    {
+     "part": "StreetSneakers",
+     "fit": "Standard_underStreetJoggers"
+    }
+   ]
+  },
+  {
+   "style": "Heavy",
+   "suit": "BomberJoggers",
+   "parts": [
+    {
+     "part": "Body_Arms",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Ears0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Ears1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Face1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Hair1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandL",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandR",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Head",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Jaw2",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Legs_1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Torso_1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Torso_2",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Torso_Heavy",
+     "fit": "Any"
+    },
+    {
+     "part": "HalterCropTop",
+     "fit": "Heavy_underNeonBomberJacket"
+    },
+    {
+     "part": "NeonBomberJacket",
+     "fit": "Heavy"
+    },
+    {
+     "part": "NeonVisor",
+     "fit": "Any"
+    },
+    {
+     "part": "PlatformBoots",
+     "fit": "Heavy"
+    },
+    {
+     "part": "StreetJoggers",
+     "fit": "Heavy_underPlatformBoots"
+    }
+   ]
+  },
+  {
+   "style": "Heavy",
+   "suit": "ShirtJoggers",
+   "parts": [
+    {
+     "part": "Body_Arms",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Ears0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Face2",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandL",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandL_Heavy",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandR",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandR_Heavy",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Head",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Jaw0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Legs_1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Torso_1",
+     "fit": "Any"
+    },
+    {
+     "part": "DetectiveShirt",
+     "fit": "Heavy_underStreetJoggers"
+    },
+    {
+     "part": "StreetBeanie",
+     "fit": "Any"
+    },
+    {
+     "part": "StreetJoggers",
+     "fit": "Heavy"
+    },
+    {
+     "part": "StreetSneakers",
+     "fit": "Standard_underStreetJoggers"
+    }
+   ]
+  },
+  {
+   "style": "Heavy",
+   "suit": "BomberTie",
+   "parts": [
+    {
+     "part": "Body_Arms",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Ears0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Face0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Hair3",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandL",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandR",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Head",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Jaw1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Legs_1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Torso_1",
+     "fit": "Any"
+    },
+    {
+     "part": "Corset",
+     "fit": "Heavy_underNeonBomberJacket"
+    },
+    {
+     "part": "DetectiveShirt",
+     "fit": "Heavy_underCorset_underNeonBomberJacket_underTechwearTrousers"
+    },
+    {
+     "part": "DetectiveTie",
+     "fit": "Heavy_underCorset"
+    },
+    {
+     "part": "NeonBomberJacket",
+     "fit": "Heavy"
+    },
+    {
+     "part": "PlatformBoots",
+     "fit": "Heavy"
+    },
+    {
+     "part": "TechwearTrousers",
+     "fit": "Heavy_underCorset_underPlatformBoots"
+    }
+   ]
+  },
+  {
+   "style": "Light",
+   "suit": "Street",
+   "parts": [
+    {
+     "part": "Body_Arms",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Ears0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Face2",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandL",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandR",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Head",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Jaw1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Legs_1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Torso_1",
+     "fit": "Any"
+    },
+    {
+     "part": "StreetBeanie",
+     "fit": "Any"
+    },
+    {
+     "part": "StreetHoodie",
+     "fit": "Light"
+    },
+    {
+     "part": "StreetJoggers",
+     "fit": "Light_underStreetHoodie"
+    },
+    {
+     "part": "StreetSneakers",
+     "fit": "Standard_underStreetJoggers"
+    }
+   ]
+  },
+  {
+   "style": "Light",
+   "suit": "Arcade",
+   "parts": [
+    {
+     "part": "Body_Arms",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Arms_Light_1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Arms_Light_2",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Ears0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Face3",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Hair2",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandL",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandR",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Head",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Hips",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Hips_Light",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Jaw3",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Legs_1",
+     "fit": "Any_slimPleatedMiniSkirt"
+    },
+    {
+     "part": "Body_Legs_2",
+     "fit": "Any_slimPleatedMiniSkirt"
+    },
+    {
+     "part": "Body_Legs_Light_1",
+     "fit": "Any_slimPleatedMiniSkirt"
+    },
+    {
+     "part": "Body_Torso_1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Torso_2",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Torso_Light",
+     "fit": "Any"
+    },
+    {
+     "part": "CatEarHeadset",
+     "fit": "Any"
+    },
+    {
+     "part": "GlowChoker",
+     "fit": "Any"
+    },
+    {
+     "part": "HalterCropTop",
+     "fit": "Light"
+    },
+    {
+     "part": "OperaGloves",
+     "fit": "Light"
+    },
+    {
+     "part": "PlatformBoots",
+     "fit": "Light_slimPleatedMiniSkirt"
+    },
+    {
+     "part": "PleatedMiniSkirt",
+     "fit": "Light"
+    },
+    {
+     "part": "ThighHighStockings",
+     "fit": "Light_underPlatformBoots_slimPleatedMiniSkirt"
+    }
+   ]
+  },
+  {
+   "style": "Light",
+   "suit": "Netrunner",
+   "parts": [
+    {
+     "part": "Body_Arms",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Ears0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Face1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Hair4",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandL",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandR",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Head",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Jaw2",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Legs_1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Torso_1",
+     "fit": "Any"
+    },
+    {
+     "part": "NeonBomberJacket",
+     "fit": "Light"
+    },
+    {
+     "part": "NeonVisor",
+     "fit": "Any"
+    },
+    {
+     "part": "NetrunnerBodysuit",
+     "fit": "Light_underNeonBomberJacket_underPlatformBoots"
+    },
+    {
+     "part": "PlatformBoots",
+     "fit": "Light"
+    },
+    {
+     "part": "UtilityBelt",
+     "fit": "Light"
+    }
+   ]
+  },
+  {
+   "style": "Light",
+   "suit": "RainRunner",
+   "parts": [
+    {
+     "part": "Body_Arms",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Arms_Light_1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Arms_Light_2",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Ears0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Ears1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Face0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandL",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandL_Light",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandR",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandR_Light",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Head",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Jaw1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Legs_1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Torso_1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Torso_2",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Torso_Light",
+     "fit": "Any"
+    },
+    {
+     "part": "ChestHarness",
+     "fit": "Light_underClearRaincoat"
+    },
+    {
+     "part": "ClearRaincoat",
+     "fit": "Light"
+    },
+    {
+     "part": "HalterCropTop",
+     "fit": "Light_underClearRaincoat"
+    },
+    {
+     "part": "LEDMask",
+     "fit": "Any"
+    },
+    {
+     "part": "NeonKasaHat",
+     "fit": "Any"
+    },
+    {
+     "part": "PlatformBoots",
+     "fit": "Light"
+    },
+    {
+     "part": "TechwearTrousers",
+     "fit": "Light_underClearRaincoat_underPlatformBoots"
+    }
+   ]
+  },
+  {
+   "style": "Light",
+   "suit": "CorsetPunk",
+   "parts": [
+    {
+     "part": "Body_Arms",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Ears0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Ears1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Face2",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Hair3",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandL",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandL_Light",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandR",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandR_Light",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Head",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Hips",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Hips_Light",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Jaw0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Legs_1",
+     "fit": "Any_slimPleatedMiniSkirt"
+    },
+    {
+     "part": "Body_Legs_2",
+     "fit": "Any_slimPleatedMiniSkirt"
+    },
+    {
+     "part": "Body_Legs_Light_1",
+     "fit": "Any_slimPleatedMiniSkirt"
+    },
+    {
+     "part": "Body_Torso_1",
+     "fit": "Any"
+    },
+    {
+     "part": "Corset",
+     "fit": "Light"
+    },
+    {
+     "part": "DetectiveShirt",
+     "fit": "Light_underCorset_underPleatedMiniSkirt"
+    },
+    {
+     "part": "GlowChoker",
+     "fit": "Any"
+    },
+    {
+     "part": "PlatformBoots",
+     "fit": "Light_slimPleatedMiniSkirt"
+    },
+    {
+     "part": "PleatedMiniSkirt",
+     "fit": "Light_underCorset"
+    },
+    {
+     "part": "ThighHighStockings",
+     "fit": "Light_underPlatformBoots_slimPleatedMiniSkirt"
+    },
+    {
+     "part": "ThighHolster",
+     "fit": "Light_slimPleatedMiniSkirt"
+    }
+   ]
+  },
+  {
+   "style": "Light",
+   "suit": "HoodieSkirt",
+   "parts": [
+    {
+     "part": "Body_Arms",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Ears0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Face3",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandL",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandR",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Head",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Hips",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Hips_Light",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Jaw3",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Legs_1",
+     "fit": "Any_slimPleatedMiniSkirt"
+    },
+    {
+     "part": "Body_Legs_2",
+     "fit": "Any_slimPleatedMiniSkirt"
+    },
+    {
+     "part": "Body_Legs_Light_1",
+     "fit": "Any_slimPleatedMiniSkirt"
+    },
+    {
+     "part": "Body_Torso_1",
+     "fit": "Any"
+    },
+    {
+     "part": "PleatedMiniSkirt",
+     "fit": "Light_underStreetHoodie"
+    },
+    {
+     "part": "StreetHoodie",
+     "fit": "Light"
+    },
+    {
+     "part": "StreetSneakers",
+     "fit": "Standard_slimPleatedMiniSkirt"
+    },
+    {
+     "part": "ThighHighStockings",
+     "fit": "Light_underStreetSneakers_slimPleatedMiniSkirt"
+    }
+   ]
+  },
+  {
+   "style": "Light",
+   "suit": "BomberTechwear",
+   "parts": [
+    {
+     "part": "Body_Arms",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Ears0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Face1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Hair1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandL",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandR",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Head",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Jaw1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Legs_1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Torso_1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Torso_2",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Torso_Light",
+     "fit": "Any"
+    },
+    {
+     "part": "HalterCropTop",
+     "fit": "Light_underNeonBomberJacket"
+    },
+    {
+     "part": "NeonBomberJacket",
+     "fit": "Light"
+    },
+    {
+     "part": "StreetSneakers",
+     "fit": "Standard_underTechwearTrousers"
+    },
+    {
+     "part": "TechwearTrousers",
+     "fit": "Light"
+    }
+   ]
+  },
+  {
+   "style": "Light",
+   "suit": "Office",
+   "parts": [
+    {
+     "part": "Body_Arms",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Ears0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Face0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Hair4",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandL",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandL_Light",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandR",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandR_Light",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Head",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Jaw0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Legs_1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Torso_1",
+     "fit": "Any"
+    },
+    {
+     "part": "DetectiveBelt",
+     "fit": "Light"
+    },
+    {
+     "part": "DetectiveShirt",
+     "fit": "Light_underDetectiveTrousers"
+    },
+    {
+     "part": "DetectiveShoes",
+     "fit": "Standard_underDetectiveTrousers"
+    },
+    {
+     "part": "DetectiveTrousers",
+     "fit": "Light"
+    }
+   ]
+  },
+  {
+   "style": "Light",
+   "suit": "Bartender",
+   "parts": [
+    {
+     "part": "Body_Arms",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Ears0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Ears1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Face2",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Hair1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandL",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandL_Light",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandR",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandR_Light",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Head",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Jaw2",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Legs_1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Torso_1",
+     "fit": "Any"
+    },
+    {
+     "part": "DetectiveBelt",
+     "fit": "Light"
+    },
+    {
+     "part": "DetectiveShirt",
+     "fit": "Light_underDetectiveTrousers_underDetectiveWaistcoat"
+    },
+    {
+     "part": "DetectiveTrousers",
+     "fit": "Light_underDetectiveWaistcoat"
+    },
+    {
+     "part": "DetectiveWaistcoat",
+     "fit": "Light"
+    },
+    {
+     "part": "StreetSneakers",
+     "fit": "Standard_underDetectiveTrousers"
+    }
+   ]
+  },
+  {
+   "style": "Light",
+   "suit": "Techwear",
+   "parts": [
+    {
+     "part": "Body_Arms",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Ears0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Ears1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Face3",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Hair3",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandL",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandR",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Head",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Jaw3",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Legs_1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Torso_1",
+     "fit": "Any"
+    },
+    {
+     "part": "LEDMask",
+     "fit": "Any"
+    },
+    {
+     "part": "PlatformBoots",
+     "fit": "Light"
+    },
+    {
+     "part": "StreetHoodie",
+     "fit": "Light"
+    },
+    {
+     "part": "TechwearTrousers",
+     "fit": "Light_underPlatformBoots_underStreetHoodie"
+    }
+   ]
+  },
+  {
+   "style": "Light",
+   "suit": "Courier",
+   "parts": [
+    {
+     "part": "Body_Arms",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Ears0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Face1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandL",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandR",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Head",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Jaw0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Legs_1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Torso_1",
+     "fit": "Any"
+    },
+    {
+     "part": "ChestHarness",
+     "fit": "Light"
+    },
+    {
+     "part": "NetrunnerBodysuit",
+     "fit": "Light_underStreetSneakers_underTechwearTrousers"
+    },
+    {
+     "part": "StreetSneakers",
+     "fit": "Standard_underTechwearTrousers"
+    },
+    {
+     "part": "TechwearTrousers",
+     "fit": "Light"
+    },
+    {
+     "part": "UtilityBelt",
+     "fit": "Light"
+    }
+   ]
+  },
+  {
+   "style": "Light",
+   "suit": "Gym",
+   "parts": [
+    {
+     "part": "Body_Arms",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Arms_Light_1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Arms_Light_2",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Ears0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Face0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Hair2",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandL",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandL_Light",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandR",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandR_Light",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Head",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Jaw2",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Legs_1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Torso_1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Torso_2",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Torso_Light",
+     "fit": "Any"
+    },
+    {
+     "part": "HalterCropTop",
+     "fit": "Light"
+    },
+    {
+     "part": "StreetJoggers",
+     "fit": "Light"
+    },
+    {
+     "part": "StreetSneakers",
+     "fit": "Standard_underStreetJoggers"
+    }
+   ]
+  },
+  {
+   "style": "Light",
+   "suit": "BomberJoggers",
+   "parts": [
+    {
+     "part": "Body_Arms",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Ears0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Face2",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Hair4",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandL",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandR",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Head",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Jaw1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Legs_1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Torso_1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Torso_2",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Torso_Light",
+     "fit": "Any"
+    },
+    {
+     "part": "HalterCropTop",
+     "fit": "Light_underNeonBomberJacket"
+    },
+    {
+     "part": "NeonBomberJacket",
+     "fit": "Light"
+    },
+    {
+     "part": "NeonVisor",
+     "fit": "Any"
+    },
+    {
+     "part": "PlatformBoots",
+     "fit": "Light"
+    },
+    {
+     "part": "StreetJoggers",
+     "fit": "Light_underPlatformBoots"
+    }
+   ]
+  },
+  {
+   "style": "Light",
+   "suit": "ShirtJoggers",
+   "parts": [
+    {
+     "part": "Body_Arms",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Ears0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Ears1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Face3",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandL",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandL_Light",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandR",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandR_Light",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Head",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Jaw3",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Legs_1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Torso_1",
+     "fit": "Any"
+    },
+    {
+     "part": "DetectiveShirt",
+     "fit": "Light_underStreetJoggers"
+    },
+    {
+     "part": "StreetBeanie",
+     "fit": "Any"
+    },
+    {
+     "part": "StreetJoggers",
+     "fit": "Light"
+    },
+    {
+     "part": "StreetSneakers",
+     "fit": "Standard_underStreetJoggers"
+    }
+   ]
+  },
+  {
+   "style": "Light",
+   "suit": "BomberTie",
+   "parts": [
+    {
+     "part": "Body_Arms",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Ears0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Ears1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Face1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Hair3",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandL",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandR",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Head",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Jaw2",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Legs_1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Torso_1",
+     "fit": "Any"
+    },
+    {
+     "part": "Corset",
+     "fit": "Light_underNeonBomberJacket"
+    },
+    {
+     "part": "DetectiveShirt",
+     "fit": "Light_underCorset_underNeonBomberJacket_underTechwearTrousers"
+    },
+    {
+     "part": "DetectiveTie",
+     "fit": "Light_underCorset"
+    },
+    {
+     "part": "NeonBomberJacket",
+     "fit": "Light"
+    },
+    {
+     "part": "PlatformBoots",
+     "fit": "Light"
+    },
+    {
+     "part": "TechwearTrousers",
+     "fit": "Light_underCorset_underPlatformBoots"
+    }
+   ]
+  },
+  {
+   "style": "Feminine",
+   "suit": "Street",
+   "parts": [
+    {
+     "part": "Body_Arms",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Ears0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Ears1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Face3",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandL",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandR",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Head",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Jaw3",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Legs_1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Torso_1",
+     "fit": "Any"
+    },
+    {
+     "part": "StreetBeanie",
+     "fit": "Any"
+    },
+    {
+     "part": "StreetHoodie",
+     "fit": "Feminine"
+    },
+    {
+     "part": "StreetJoggers",
+     "fit": "Feminine_underStreetHoodie"
+    },
+    {
+     "part": "StreetSneakers",
+     "fit": "Standard_underStreetJoggers"
+    }
+   ]
+  },
+  {
+   "style": "Feminine",
+   "suit": "Arcade",
+   "parts": [
+    {
+     "part": "Body_Arms",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Arms_Feminine_1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Arms_Feminine_2",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Ears0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Face3",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Hair3",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandL",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandR",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Head",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Hips",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Hips_Feminine",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Jaw3",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Legs_1",
+     "fit": "Any_slimPleatedMiniSkirt"
+    },
+    {
+     "part": "Body_Legs_2",
+     "fit": "Any_slimPleatedMiniSkirt"
+    },
+    {
+     "part": "Body_Legs_Feminine_1",
+     "fit": "Any_slimPleatedMiniSkirt"
+    },
+    {
+     "part": "Body_Torso_1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Torso_2",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Torso_Feminine",
+     "fit": "Any"
+    },
+    {
+     "part": "CatEarHeadset",
+     "fit": "Any"
+    },
+    {
+     "part": "GlowChoker",
+     "fit": "Any"
+    },
+    {
+     "part": "HalterCropTop",
+     "fit": "Feminine"
+    },
+    {
+     "part": "OperaGloves",
+     "fit": "Feminine"
+    },
+    {
+     "part": "PlatformBoots",
+     "fit": "Feminine_slimPleatedMiniSkirt"
+    },
+    {
+     "part": "PleatedMiniSkirt",
+     "fit": "Feminine"
+    },
+    {
+     "part": "ThighHighStockings",
+     "fit": "Feminine_underPlatformBoots_slimPleatedMiniSkirt"
+    }
+   ]
+  },
+  {
+   "style": "Feminine",
+   "suit": "Netrunner",
+   "parts": [
+    {
+     "part": "Body_Arms",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Ears0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Face0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Hair1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandL",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandR",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Head",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Jaw0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Legs_1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Torso_1",
+     "fit": "Any"
+    },
+    {
+     "part": "NeonBomberJacket",
+     "fit": "Feminine"
+    },
+    {
+     "part": "NeonVisor",
+     "fit": "Any"
+    },
+    {
+     "part": "NetrunnerBodysuit",
+     "fit": "Feminine_underNeonBomberJacket_underPlatformBoots"
+    },
+    {
+     "part": "PlatformBoots",
+     "fit": "Feminine"
+    },
+    {
+     "part": "UtilityBelt",
+     "fit": "Feminine"
+    }
+   ]
+  },
+  {
+   "style": "Feminine",
+   "suit": "RainRunner",
+   "parts": [
+    {
+     "part": "Body_Arms",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Arms_Feminine_1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Arms_Feminine_2",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Ears0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Face3",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandL",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandL_Feminine",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandR",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandR_Feminine",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Head",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Jaw3",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Legs_1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Torso_1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Torso_2",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Torso_Feminine",
+     "fit": "Any"
+    },
+    {
+     "part": "ChestHarness",
+     "fit": "Feminine_underClearRaincoat"
+    },
+    {
+     "part": "ClearRaincoat",
+     "fit": "Feminine"
+    },
+    {
+     "part": "HalterCropTop",
+     "fit": "Feminine_underClearRaincoat"
+    },
+    {
+     "part": "LEDMask",
+     "fit": "Any"
+    },
+    {
+     "part": "NeonKasaHat",
+     "fit": "Any"
+    },
+    {
+     "part": "PlatformBoots",
+     "fit": "Feminine"
+    },
+    {
+     "part": "TechwearTrousers",
+     "fit": "Feminine_underClearRaincoat_underPlatformBoots"
+    }
+   ]
+  },
+  {
+   "style": "Feminine",
+   "suit": "CorsetPunk",
+   "parts": [
+    {
+     "part": "Body_Arms",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Ears0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Face2",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Hair4",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandL",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandL_Feminine",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandR",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandR_Feminine",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Head",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Hips",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Hips_Feminine",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Jaw0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Legs_1",
+     "fit": "Any_slimPleatedMiniSkirt"
+    },
+    {
+     "part": "Body_Legs_2",
+     "fit": "Any_slimPleatedMiniSkirt"
+    },
+    {
+     "part": "Body_Legs_Feminine_1",
+     "fit": "Any_slimPleatedMiniSkirt"
+    },
+    {
+     "part": "Body_Torso_1",
+     "fit": "Any"
+    },
+    {
+     "part": "Corset",
+     "fit": "Feminine"
+    },
+    {
+     "part": "DetectiveShirt",
+     "fit": "Feminine_underCorset_underPleatedMiniSkirt"
+    },
+    {
+     "part": "GlowChoker",
+     "fit": "Any"
+    },
+    {
+     "part": "PlatformBoots",
+     "fit": "Feminine_slimPleatedMiniSkirt"
+    },
+    {
+     "part": "PleatedMiniSkirt",
+     "fit": "Feminine_underCorset"
+    },
+    {
+     "part": "ThighHighStockings",
+     "fit": "Feminine_underPlatformBoots_slimPleatedMiniSkirt"
+    },
+    {
+     "part": "ThighHolster",
+     "fit": "Feminine_slimPleatedMiniSkirt"
+    }
+   ]
+  },
+  {
+   "style": "Feminine",
+   "suit": "HoodieSkirt",
+   "parts": [
+    {
+     "part": "Body_Arms",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Ears0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Ears1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Face3",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Hair3",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandL",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandR",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Head",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Hips",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Hips_Feminine",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Jaw3",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Legs_1",
+     "fit": "Any_slimPleatedMiniSkirt"
+    },
+    {
+     "part": "Body_Legs_2",
+     "fit": "Any_slimPleatedMiniSkirt"
+    },
+    {
+     "part": "Body_Legs_Feminine_1",
+     "fit": "Any_slimPleatedMiniSkirt"
+    },
+    {
+     "part": "Body_Torso_1",
+     "fit": "Any"
+    },
+    {
+     "part": "PleatedMiniSkirt",
+     "fit": "Feminine_underStreetHoodie"
+    },
+    {
+     "part": "StreetHoodie",
+     "fit": "Feminine"
+    },
+    {
+     "part": "StreetSneakers",
+     "fit": "Standard_slimPleatedMiniSkirt"
+    },
+    {
+     "part": "ThighHighStockings",
+     "fit": "Feminine_underStreetSneakers_slimPleatedMiniSkirt"
+    }
+   ]
+  },
+  {
+   "style": "Feminine",
+   "suit": "BomberTechwear",
+   "parts": [
+    {
+     "part": "Body_Arms",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Ears0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Ears1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Face3",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Hair1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandL",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandR",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Head",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Jaw3",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Legs_1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Torso_1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Torso_2",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Torso_Feminine",
+     "fit": "Any"
+    },
+    {
+     "part": "HalterCropTop",
+     "fit": "Feminine_underNeonBomberJacket"
+    },
+    {
+     "part": "NeonBomberJacket",
+     "fit": "Feminine"
+    },
+    {
+     "part": "StreetSneakers",
+     "fit": "Standard_underTechwearTrousers"
+    },
+    {
+     "part": "TechwearTrousers",
+     "fit": "Feminine"
+    }
+   ]
+  },
+  {
+   "style": "Feminine",
+   "suit": "Office",
+   "parts": [
+    {
+     "part": "Body_Arms",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Ears0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Face0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Hair2",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandL",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandL_Feminine",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandR",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandR_Feminine",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Head",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Jaw1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Legs_1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Torso_1",
+     "fit": "Any"
+    },
+    {
+     "part": "DetectiveBelt",
+     "fit": "Feminine"
+    },
+    {
+     "part": "DetectiveShirt",
+     "fit": "Feminine_underDetectiveTrousers"
+    },
+    {
+     "part": "DetectiveShoes",
+     "fit": "Standard_underDetectiveTrousers"
+    },
+    {
+     "part": "DetectiveTrousers",
+     "fit": "Feminine"
+    }
+   ]
+  },
+  {
+   "style": "Feminine",
+   "suit": "Bartender",
+   "parts": [
+    {
+     "part": "Body_Arms",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Ears0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Face3",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Hair4",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandL",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandL_Feminine",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandR",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandR_Feminine",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Head",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Jaw3",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Legs_1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Torso_1",
+     "fit": "Any"
+    },
+    {
+     "part": "DetectiveBelt",
+     "fit": "Feminine"
+    },
+    {
+     "part": "DetectiveShirt",
+     "fit": "Feminine_underDetectiveTrousers_underDetectiveWaistcoat"
+    },
+    {
+     "part": "DetectiveTrousers",
+     "fit": "Feminine_underDetectiveWaistcoat"
+    },
+    {
+     "part": "DetectiveWaistcoat",
+     "fit": "Feminine"
+    },
+    {
+     "part": "StreetSneakers",
+     "fit": "Standard_underDetectiveTrousers"
+    }
+   ]
+  },
+  {
+   "style": "Feminine",
+   "suit": "Techwear",
+   "parts": [
+    {
+     "part": "Body_Arms",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Ears0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Face2",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Hair1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandL",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandR",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Head",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Jaw1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Legs_1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Torso_1",
+     "fit": "Any"
+    },
+    {
+     "part": "LEDMask",
+     "fit": "Any"
+    },
+    {
+     "part": "PlatformBoots",
+     "fit": "Feminine"
+    },
+    {
+     "part": "StreetHoodie",
+     "fit": "Feminine"
+    },
+    {
+     "part": "TechwearTrousers",
+     "fit": "Feminine_underPlatformBoots_underStreetHoodie"
+    }
+   ]
+  },
+  {
+   "style": "Feminine",
+   "suit": "Courier",
+   "parts": [
+    {
+     "part": "Body_Arms",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Ears0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Ears1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Face3",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Hair3",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandL",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandR",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Head",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Jaw3",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Legs_1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Torso_1",
+     "fit": "Any"
+    },
+    {
+     "part": "ChestHarness",
+     "fit": "Feminine"
+    },
+    {
+     "part": "NetrunnerBodysuit",
+     "fit": "Feminine_underStreetSneakers_underTechwearTrousers"
+    },
+    {
+     "part": "StreetSneakers",
+     "fit": "Standard_underTechwearTrousers"
+    },
+    {
+     "part": "TechwearTrousers",
+     "fit": "Feminine"
+    },
+    {
+     "part": "UtilityBelt",
+     "fit": "Feminine"
+    }
+   ]
+  },
+  {
+   "style": "Feminine",
+   "suit": "Gym",
+   "parts": [
+    {
+     "part": "Body_Arms",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Arms_Feminine_1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Arms_Feminine_2",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Ears0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Ears1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Face3",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Hair4",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandL",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandL_Feminine",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandR",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandR_Feminine",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Head",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Jaw3",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Legs_1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Torso_1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Torso_2",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Torso_Feminine",
+     "fit": "Any"
+    },
+    {
+     "part": "HalterCropTop",
+     "fit": "Feminine"
+    },
+    {
+     "part": "StreetJoggers",
+     "fit": "Feminine"
+    },
+    {
+     "part": "StreetSneakers",
+     "fit": "Standard_underStreetJoggers"
+    }
+   ]
+  },
+  {
+   "style": "Feminine",
+   "suit": "BomberJoggers",
+   "parts": [
+    {
+     "part": "Body_Arms",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Ears0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Face0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Hair3",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandL",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandR",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Head",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Jaw0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Legs_1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Torso_1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Torso_2",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Torso_Feminine",
+     "fit": "Any"
+    },
+    {
+     "part": "HalterCropTop",
+     "fit": "Feminine_underNeonBomberJacket"
+    },
+    {
+     "part": "NeonBomberJacket",
+     "fit": "Feminine"
+    },
+    {
+     "part": "NeonVisor",
+     "fit": "Any"
+    },
+    {
+     "part": "PlatformBoots",
+     "fit": "Feminine"
+    },
+    {
+     "part": "StreetJoggers",
+     "fit": "Feminine_underPlatformBoots"
+    }
+   ]
+  },
+  {
+   "style": "Feminine",
+   "suit": "ShirtJoggers",
+   "parts": [
+    {
+     "part": "Body_Arms",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Ears0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Face3",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandL",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandL_Feminine",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandR",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandR_Feminine",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Head",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Jaw3",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Legs_1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Torso_1",
+     "fit": "Any"
+    },
+    {
+     "part": "DetectiveShirt",
+     "fit": "Feminine_underStreetJoggers"
+    },
+    {
+     "part": "StreetBeanie",
+     "fit": "Any"
+    },
+    {
+     "part": "StreetJoggers",
+     "fit": "Feminine"
+    },
+    {
+     "part": "StreetSneakers",
+     "fit": "Standard_underStreetJoggers"
+    }
+   ]
+  },
+  {
+   "style": "Feminine",
+   "suit": "BomberTie",
+   "parts": [
+    {
+     "part": "Body_Arms",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Ears0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Face2",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Hair1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandL",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandR",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Head",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Jaw0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Legs_1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Torso_1",
+     "fit": "Any"
+    },
+    {
+     "part": "Corset",
+     "fit": "Feminine_underNeonBomberJacket"
+    },
+    {
+     "part": "DetectiveShirt",
+     "fit": "Feminine_underCorset_underNeonBomberJacket_underTechwearTrousers"
+    },
+    {
+     "part": "DetectiveTie",
+     "fit": "Feminine_underCorset"
+    },
+    {
+     "part": "NeonBomberJacket",
+     "fit": "Feminine"
+    },
+    {
+     "part": "PlatformBoots",
+     "fit": "Feminine"
+    },
+    {
+     "part": "TechwearTrousers",
+     "fit": "Feminine_underCorset_underPlatformBoots"
+    }
+   ]
+  },
+  {
+   "style": "Standard",
+   "suit": "Detective",
+   "parts": [
+    {
+     "part": "Body_Arms",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Ears0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Ears1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Face0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandL",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandL_Standard",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandR",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandR_Standard",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Head",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Jaw1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Legs_1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Torso_1",
+     "fit": "Any"
+    },
+    {
+     "part": "DetectiveBelt",
+     "fit": "Standard_underDetectiveTrenchCoat"
+    },
+    {
+     "part": "DetectiveFedora",
+     "fit": "Any"
+    },
+    {
+     "part": "DetectiveShirt",
+     "fit": "Standard_underDetectiveTrenchCoat_underDetectiveTrousers_underDetectiveWaistcoat"
+    },
+    {
+     "part": "DetectiveShoes",
+     "fit": "Standard_underDetectiveTrousers"
+    },
+    {
+     "part": "DetectiveTie",
+     "fit": "Standard_underDetectiveWaistcoat"
+    },
+    {
+     "part": "DetectiveTrenchCoat",
+     "fit": "Standard"
+    },
+    {
+     "part": "DetectiveTrousers",
+     "fit": "Standard_underDetectiveTrenchCoat_underDetectiveWaistcoat"
+    },
+    {
+     "part": "DetectiveWaistcoat",
+     "fit": "Standard_underDetectiveTrenchCoat"
+    }
+   ]
+  },
+  {
+   "style": "Feminine",
+   "suit": "Diva",
+   "parts": [
+    {
+     "part": "Body_Arms",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Arms_Feminine_1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Arms_Feminine_2",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Ears0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Face3",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Hair4",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandL",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandL_Feminine",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandR",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandR_Feminine",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Head",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Hips",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Hips_Feminine",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Jaw3",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Legs_1",
+     "fit": "Any_slimDivaPetalOverskirtDivaPleatedSkirt"
+    },
+    {
+     "part": "Body_Legs_2",
+     "fit": "Any_slimDivaPetalOverskirtDivaPleatedSkirt"
+    },
+    {
+     "part": "Body_Legs_Feminine_1",
+     "fit": "Any_slimDivaPetalOverskirtDivaPleatedSkirt"
+    },
+    {
+     "part": "Body_Legs_Feminine_2",
+     "fit": "Any_slimDivaPetalOverskirtDivaPleatedSkirt"
+    },
+    {
+     "part": "Body_Legs_Feminine_3",
+     "fit": "Any_slimDivaPetalOverskirtDivaPleatedSkirt"
+    },
+    {
+     "part": "Body_Torso_1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Torso_2",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Torso_Feminine",
+     "fit": "Any"
+    },
+    {
+     "part": "DivaBodice",
+     "fit": "Feminine"
+    },
+    {
+     "part": "DivaBrooch",
+     "fit": "Feminine"
+    },
+    {
+     "part": "DivaFeatherPin",
+     "fit": "Standard"
+    },
+    {
+     "part": "DivaHeels",
+     "fit": "Any"
+    },
+    {
+     "part": "DivaPetalOverskirt",
+     "fit": "Feminine_underDivaBodice"
+    },
+    {
+     "part": "DivaPleatedSkirt",
+     "fit": "Feminine_underDivaPetalOverskirt"
+    }
+   ]
+  },
+  {
+   "style": "Feminine",
+   "suit": "QipaoBomber",
+   "parts": [
+    {
+     "part": "Body_Arms",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Ears0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Face0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Hair3",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandL",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandR",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Head",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Jaw3",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Legs_1",
+     "fit": "Any_slimNeonQipao"
+    },
+    {
+     "part": "Body_Legs_2",
+     "fit": "Any_slimNeonQipao"
+    },
+    {
+     "part": "Body_Legs_Feminine_1",
+     "fit": "Any_slimNeonQipao"
+    },
+    {
+     "part": "Body_Legs_Feminine_2",
+     "fit": "Any_slimNeonQipao"
+    },
+    {
+     "part": "Body_Legs_Feminine_3",
+     "fit": "Any_slimNeonQipao"
+    },
+    {
+     "part": "Body_Torso_1",
+     "fit": "Any"
+    },
+    {
+     "part": "NeonBomberJacket",
+     "fit": "Feminine"
+    },
+    {
+     "part": "NeonQipao",
+     "fit": "Feminine_underNeonBomberJacket"
+    },
+    {
+     "part": "StreetSneakers",
+     "fit": "Standard_slimNeonQipao"
+    }
+   ]
+  },
+  {
+   "style": "Light",
+   "suit": "Qipao",
+   "parts": [
+    {
+     "part": "Body_Arms",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Arms_Light_1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Arms_Light_2",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Ears0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Ears1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Face2",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Hair1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandL",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandR",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Head",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Jaw0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Legs_1",
+     "fit": "Any_slimNeonQipao"
+    },
+    {
+     "part": "Body_Legs_2",
+     "fit": "Any_slimNeonQipao"
+    },
+    {
+     "part": "Body_Legs_Light_1",
+     "fit": "Any_slimNeonQipao"
+    },
+    {
+     "part": "Body_Torso_1",
+     "fit": "Any"
+    },
+    {
+     "part": "NeonQipao",
+     "fit": "Light"
+    },
+    {
+     "part": "OperaGloves",
+     "fit": "Light"
+    },
+    {
+     "part": "PlatformBoots",
+     "fit": "Light_underNeonQipao_slimNeonQipao"
+    },
+    {
+     "part": "ThighHighStockings",
+     "fit": "Light_underNeonQipao_underPlatformBoots_slimNeonQipao"
+    }
+   ]
+  }
+ ],
+ "designs": {
+  "Body_Torso_Standard": [
+   "Body_Torso_1",
+   "Body_Torso_2",
+   "Body_Torso_Standard",
+   "Body_Hips",
+   "Body_Hips_Standard",
+   "Body_Head"
+  ],
+  "Body_Arms_Standard": [
+   "Body_Arms",
+   "Body_Arms_Standard_1",
+   "Body_Arms_Standard_2"
+  ],
+  "Body_Legs_Standard": [
+   "Body_Legs_1",
+   "Body_Legs_2",
+   "Body_Feet",
+   "Body_Legs_Standard_1",
+   "Body_Legs_Standard_2",
+   "Body_Legs_Standard_3"
+  ],
+  "Body_LeftHand_Standard": [
+   "Body_HandL",
+   "Body_HandL_Standard"
+  ],
+  "Body_RightHand_Standard": [
+   "Body_HandR",
+   "Body_HandR_Standard"
+  ],
+  "Body_Torso_Heavy": [
+   "Body_Torso_1",
+   "Body_Torso_2",
+   "Body_Torso_Heavy",
+   "Body_Hips",
+   "Body_Hips_Heavy",
+   "Body_Head"
+  ],
+  "Body_Arms_Heavy": [
+   "Body_Arms",
+   "Body_Arms_Heavy_1",
+   "Body_Arms_Heavy_2"
+  ],
+  "Body_Legs_Heavy": [
+   "Body_Legs_1",
+   "Body_Legs_2",
+   "Body_Feet",
+   "Body_Legs_Heavy_1",
+   "Body_Legs_Heavy_2",
+   "Body_Legs_Heavy_3"
+  ],
+  "Body_LeftHand_Heavy": [
+   "Body_HandL",
+   "Body_HandL_Heavy"
+  ],
+  "Body_RightHand_Heavy": [
+   "Body_HandR",
+   "Body_HandR_Heavy"
+  ],
+  "Body_Torso_Light": [
+   "Body_Torso_1",
+   "Body_Torso_2",
+   "Body_Torso_Light",
+   "Body_Hips",
+   "Body_Hips_Light",
+   "Body_Head"
+  ],
+  "Body_Arms_Light": [
+   "Body_Arms",
+   "Body_Arms_Light_1",
+   "Body_Arms_Light_2"
+  ],
+  "Body_Legs_Light": [
+   "Body_Legs_1",
+   "Body_Legs_2",
+   "Body_Feet",
+   "Body_Legs_Light_1",
+   "Body_Legs_Light_2",
+   "Body_Legs_Light_3"
+  ],
+  "Body_LeftHand_Light": [
+   "Body_HandL",
+   "Body_HandL_Light"
+  ],
+  "Body_RightHand_Light": [
+   "Body_HandR",
+   "Body_HandR_Light"
+  ],
+  "Body_Torso_Feminine": [
+   "Body_Torso_1",
+   "Body_Torso_2",
+   "Body_Torso_Feminine",
+   "Body_Hips",
+   "Body_Hips_Feminine",
+   "Body_Head"
+  ],
+  "Body_Arms_Feminine": [
+   "Body_Arms",
+   "Body_Arms_Feminine_1",
+   "Body_Arms_Feminine_2"
+  ],
+  "Body_Legs_Feminine": [
+   "Body_Legs_1",
+   "Body_Legs_2",
+   "Body_Feet",
+   "Body_Legs_Feminine_1",
+   "Body_Legs_Feminine_2",
+   "Body_Legs_Feminine_3"
+  ],
+  "Body_LeftHand_Feminine": [
+   "Body_HandL",
+   "Body_HandL_Feminine"
+  ],
+  "Body_RightHand_Feminine": [
+   "Body_HandR",
+   "Body_HandR_Feminine"
+  ],
+  "Body_Face0": [
+   "Body_Face0"
+  ],
+  "Body_Face1": [
+   "Body_Face1"
+  ],
+  "Body_Face2": [
+   "Body_Face2"
+  ],
+  "Body_Face3": [
+   "Body_Face3"
+  ],
+  "Body_Jaw0": [
+   "Body_Jaw0"
+  ],
+  "Body_Jaw1": [
+   "Body_Jaw1"
+  ],
+  "Body_Jaw2": [
+   "Body_Jaw2"
+  ],
+  "Body_Jaw3": [
+   "Body_Jaw3"
+  ],
+  "Body_Ears0": [
+   "Body_Ears0"
+  ],
+  "Body_Ears1": [
+   "Body_Ears1"
+  ],
+  "Body_Hair1": [
+   "Body_Hair1"
+  ],
+  "Body_Hair2": [
+   "Body_Hair2"
+  ],
+  "Body_Hair3": [
+   "Body_Hair3"
+  ],
+  "Body_Hair4": [
+   "Body_Hair4"
+  ],
+  "Street hoodie": [
+   "StreetHoodie"
+  ],
+  "Street joggers": [
+   "StreetJoggers"
+  ],
+  "Street sneakers": [
+   "StreetSneakers"
+  ],
+  "Street beanie": [
+   "StreetBeanie"
+  ],
+  "Halter crop top": [
+   "HalterCropTop"
+  ],
+  "Pleated mini skirt": [
+   "PleatedMiniSkirt"
+  ],
+  "Thigh-high stockings": [
+   "ThighHighStockings"
+  ],
+  "Platform boots": [
+   "PlatformBoots"
+  ],
+  "Glow choker": [
+   "GlowChoker"
+  ],
+  "Cat-ear headset": [
+   "CatEarHeadset"
+  ],
+  "Opera gloves": [
+   "OperaGloves"
+  ],
+  "Netrunner bodysuit": [
+   "NetrunnerBodysuit"
+  ],
+  "Neon bomber jacket": [
+   "NeonBomberJacket"
+  ],
+  "Utility belt": [
+   "UtilityBelt"
+  ],
+  "Neon visor": [
+   "NeonVisor"
+  ],
+  "Techwear trousers": [
+   "TechwearTrousers"
+  ],
+  "Clear raincoat": [
+   "ClearRaincoat"
+  ],
+  "Chest harness": [
+   "ChestHarness"
+  ],
+  "LED mask": [
+   "LEDMask"
+  ],
+  "Neon kasa hat": [
+   "NeonKasaHat"
+  ],
+  "Detective shirt": [
+   "DetectiveShirt"
+  ],
+  "Corset": [
+   "Corset"
+  ],
+  "Thigh holster": [
+   "ThighHolster"
+  ],
+  "Detective trousers": [
+   "DetectiveTrousers"
+  ],
+  "Detective belt": [
+   "DetectiveBelt"
+  ],
+  "Detective shoes": [
+   "DetectiveShoes"
+  ],
+  "Detective waistcoat": [
+   "DetectiveWaistcoat"
+  ],
+  "Detective tie": [
+   "DetectiveTie"
+  ],
+  "Detective trench coat": [
+   "DetectiveTrenchCoat"
+  ],
+  "Detective fedora": [
+   "DetectiveFedora"
+  ],
+  "Diva bodice": [
+   "DivaBodice"
+  ],
+  "Diva petal overskirt": [
+   "DivaPetalOverskirt"
+  ],
+  "Diva pleated skirt": [
+   "DivaPleatedSkirt"
+  ],
+  "Diva brooch": [
+   "DivaBrooch"
+  ],
+  "Diva heels": [
+   "DivaHeels"
+  ],
+  "Diva feather pin": [
+   "DivaFeatherPin"
+  ],
+  "Neon qipao": [
+   "NeonQipao"
+  ],
+  "Evening gown": [
+   "EveningGown"
+  ],
+  "Fishnet stockings": [
+   "FishnetStockings"
+  ],
+  "Monk cowl": [
+   "MonkCowl"
+  ],
+  "Monk rope belt": [
+   "MonkRopeBelt"
+  ],
+  "Monk skirt": [
+   "MonkSkirt"
+  ],
+  "Monk wrap": [
+   "MonkWrap"
+  ]
+ },
+ "walkStride": 1.286
+}

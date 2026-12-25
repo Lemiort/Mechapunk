@@ -8,8 +8,16 @@
 #include <string>
 #include <system_error>
 #include <vector>
+#include <algorithm>
+#include <map>
+#include <set>
+#include <utility>
 
+#include <glaze/glaze.hpp>
+
+#include "Mesh.hpp"
 #include "RobotAssets.hpp"
+#include "mechapunk/sim/Wardrobe.hpp"
 
 namespace mechapunk {
 namespace {
@@ -221,4 +229,124 @@ TEST_F(RobotAssetsTest, ReadsTheCatalogueAndToleratesWhatItDoesNotUse) {
 }
 
 }  // namespace
+
+// REQ-280: the four checks of contracts/robot-assets.md, on the files the
+// repository ships.
+namespace shipped {
+
+struct PartFit {
+    std::string part;
+    std::string fit;
+};
+struct Outfit {
+    std::string style;
+    std::string suit;
+    std::vector<PartFit> parts;
+};
+struct Part {
+    std::string name;
+    std::string file;
+    std::vector<std::string> fits;
+    std::vector<std::string> pictures;
+};
+struct Catalogue {
+    std::vector<Part> parts;
+    std::vector<Outfit> outfits;
+    std::map<std::string, std::vector<std::string>> designs;
+};
+
+const fs::path kFolder{MECHAPUNK_ROBOT_DIR};
+
+Catalogue Read() {
+    Catalogue catalogue;
+    std::string buffer;
+    const auto error = glz::read_file_json<
+        glz::opts{.error_on_unknown_keys = false}>(
+        catalogue, (kFolder / "catalogue.json").string(), buffer);
+    EXPECT_FALSE(error) << glz::format_error(error, buffer);
+    return catalogue;
+}
+
+TEST(ShippedRobotAssets, HoldsExactlyTheDesignsAndOutfitsOfTheSimulation) {
+    const Catalogue catalogue = Read();
+    std::set<std::string> designs;
+    for (const auto& [name, parts] : catalogue.designs) {
+        designs.insert(name);
+    }
+    std::set<std::string> wanted;
+    for (const sim::Design& design : sim::Designs()) {
+        wanted.emplace(design.name);
+    }
+    EXPECT_EQ(designs, wanted);
+
+    constexpr std::array<const char*, 4> kStyles{"Standard", "Heavy", "Light",
+                                                 "Feminine"};
+    std::multiset<std::pair<std::string, std::string>> outfits;
+    std::multiset<std::pair<std::string, std::string>> known;
+    for (const Outfit& outfit : catalogue.outfits) {
+        outfits.emplace(outfit.style, outfit.suit);
+    }
+    for (const sim::Outfit& outfit : sim::Outfits()) {
+        known.emplace(kStyles[static_cast<std::size_t>(outfit.style)],
+                      std::string{outfit.suit->name});
+    }
+    EXPECT_EQ(outfits, known);
+}
+
+TEST(ShippedRobotAssets, EveryFileNamedIsThereAndReads) {
+    const Catalogue catalogue = Read();
+    const auto read = ReadRobotCatalogue(kFolder / "catalogue.json");
+    ASSERT_TRUE(read.has_value()) << read.error();
+    const SkinnedModelData clips =
+        LoadSkinnedModelData((kFolder / "clips.glb").string());
+    ASSERT_FALSE(catalogue.parts.empty());
+    for (const Part& part : catalogue.parts) {
+        const auto file =
+            ReadRobotPartFile(kFolder / part.file, read->joints.size());
+        ASSERT_TRUE(file.has_value()) << part.file << ": " << file.error();
+        EXPECT_EQ(file->fits.size(), part.fits.size()) << part.file;
+        const auto models = BuildRobotFitModels(*file, read->joints,
+                                                clips.animations.skeleton);
+        EXPECT_TRUE(models.has_value()) << part.file << ": " << models.error();
+        for (const std::string& picture : part.pictures) {
+            EXPECT_TRUE(fs::exists(kFolder / picture)) << picture;
+            EXPECT_TRUE(fs::exists(kFolder / "half" / picture)) << picture;
+        }
+    }
+}
+
+TEST(ShippedRobotAssets, EveryOutfitsFitsExist) {
+    const Catalogue catalogue = Read();
+    ASSERT_FALSE(catalogue.outfits.empty());
+    for (const Outfit& outfit : catalogue.outfits) {
+        for (const PartFit& worn : outfit.parts) {
+            const auto part =
+                std::ranges::find(catalogue.parts, worn.part, &Part::name);
+            ASSERT_NE(part, catalogue.parts.end()) << worn.part;
+            EXPECT_TRUE(std::ranges::contains(part->fits, worn.fit))
+                << outfit.style << ' ' << outfit.suit << ": " << worn.part
+                << ' ' << worn.fit;
+        }
+    }
+}
+
+// The clips are the four baked from the CC0 libraries; the model folder's own
+// clips are named Anim_*.
+TEST(ShippedRobotAssets, HasNoClipOfTheModelFolder) {
+    const SkinnedModelData clips =
+        LoadSkinnedModelData((kFolder / "clips.glb").string());
+    std::vector<std::string> names;
+    for (const AnimationClip& clip : clips.animations.clips) {
+        names.push_back(clip.name);
+    }
+    std::ranges::sort(names);
+    EXPECT_EQ(names,
+              (std::vector<std::string>{"Lie", "Sit", "Stand", "Walk"}));
+    for (const auto& entry : fs::recursive_directory_iterator(kFolder)) {
+        EXPECT_FALSE(entry.path().filename().string().starts_with("Anim_"))
+            << entry.path();
+    }
+}
+
+}  // namespace shipped
 }  // namespace mechapunk

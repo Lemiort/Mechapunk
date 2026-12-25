@@ -224,6 +224,12 @@ foreach(dir shaders fonts models textures)
              DESTINATION ${CMAKE_CURRENT_BINARY_DIR})
     endif()
 endforeach()
+# The robot parts, clips and pictures are the game's alone (REQ-280).
+file(GLOB_RECURSE robot_files CONFIGURE_DEPENDS
+    ${CMAKE_CURRENT_SOURCE_DIR}/assets/robots/*)
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${robot_files})
+file(COPY ${CMAKE_CURRENT_SOURCE_DIR}/assets/robots
+     DESTINATION ${CMAKE_CURRENT_BINARY_DIR})
 
 # UI font from the imgui package (Roboto, Apache License 2.0).
 find_file(MECHAPUNK_UI_FONT Roboto-Medium.ttf
@@ -247,7 +253,7 @@ set(MECHAPUNK_BUNDLE_NAME "Mechapunk-${MECHAPUNK_VERSION}")
 set(MECHAPUNK_BUNDLE_DIR "${CMAKE_BINARY_DIR}/dist/${MECHAPUNK_BUNDLE_NAME}")
 
 install(TARGETS mechapunk mechapunk-update mechapunk-sim RUNTIME DESTINATION .)
-foreach(dir shaders fonts models textures)
+foreach(dir shaders fonts models textures robots)
     install(DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/${dir}" DESTINATION .)
 endforeach()
 

@@ -138,6 +138,7 @@ target_link_libraries(layout_tests PRIVATE mechapunk_layout GTest::gtest_main mi
 target_include_directories(layout_tests PRIVATE ${CMAKE_SOURCE_DIR}/tools/updater)
 target_compile_definitions(layout_tests PRIVATE
     MECHAPUNK_MODEL_DIR="${CMAKE_SOURCE_DIR}/assets/models"
+    MECHAPUNK_ROBOT_DIR="${CMAKE_SOURCE_DIR}/assets/robots"
 )
 gtest_discover_tests(layout_tests)
 

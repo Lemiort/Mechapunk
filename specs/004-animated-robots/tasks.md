@@ -79,19 +79,19 @@
 ### REQ-280: the parts in the repository
 
 - [X] T029 [US1] Pack all parts and the clips with `scripts/pack_robot_parts.py` and `scripts/make_robot_clips.py` into a folder outside the repository, and put all 64 outfits together in Blender beside the finished characters, as `check_robots.py` did for seven; record the differences in the REQ-280 entry of `docs/requirements/animated-robots.md`, and correct any outfit with gaps or body showing through
-- [ ] T030 [US1] In `tests/RobotAssetsTests.cpp` add the four checks of contracts/robot-assets.md "Checks", run on `assets/robots/`; until T036 commits that folder it is only on the development PC, so commit this test with T036
+- [X] T030 [US1] In `tests/RobotAssetsTests.cpp` add the four checks of contracts/robot-assets.md "Checks", run on `assets/robots/`; until T036 commits that folder it is only on the development PC, so commit this test with T036
 
 ### REQ-281: loading and drawing them
 
 - [ ] T031 [P] [US1] Create `tests/RobotLookTests.cpp`: each outfit gives the parts and fits of the catalogue; another garment that fits gives another look; a missing part gives another of the same sort, or no garment
 - [ ] T032 [US1] Create `app/RobotLook.hpp` and `app/RobotLook.cpp`: from a robot's items to part and fit numbers through the outfit table; module `robot-look`; tag `// REQ-281` (research.md R13)
 - [ ] T033 [US1] In `app/BootAssets.hpp` and `app/BootAssets.cpp` load the catalogue, parts, clips and half-size pictures on the loader's threads, optional for each file; in `app/RobotCrowds.cpp` build the models a few for each picture so the loading screen keeps moving; log a part that fails (FR-026, FR-029)
-- [ ] T034 [US1] Copy `assets/robots/` beside the game and into the bundle in `CMakeLists.txt`; commit it with T036
+- [X] T034 [US1] Copy `assets/robots/` beside the game and into the bundle in `CMakeLists.txt`; commit it with T036
 
 ### REQ-282: the city shows them
 
 - [ ] T035 [US1] In `app/SimulationHost.hpp` and `app/SimulationHost.cpp` publish every robot's look, one copy shared by frames until the population or a robot's items change (FR-007)
-- [ ] T036 [US1] After T013 to T015, T029 and T030 pass: add `assets/robots/` with `CREDITS.md` in one commit; check its size and that no Mixamo clip is in it; close REQ-280. Ask the user before this push, since the size stays in the repository for good
+- [X] T036 [US1] After T013 to T015, T029 and T030 pass: add `assets/robots/` with `CREDITS.md` in one commit; check its size and that no Mixamo clip is in it; close REQ-280. Ask the user before this push, since the size stays in the repository for good
 - [ ] T037 [US1] In `app/CityView.cpp` and `app/CityRobots.cpp` submit walkers, riders, drivers and the robots of the open floor to `RobotCrowds` in place of `RobotFigure`, with today's place, direction and size; seats and beds from the room's spots; the markers for picking stay as they are (FR-009, FR-013, FR-019)
 - [ ] T038 [US1] Draw the selected robot on its own in `app/RobotCrowds.cpp`, in the highlight colour and 1.2 times as large (FR-020, research.md R9)
 - [ ] T039 [US1] Close REQ-281 in `docs/requirements/animated-robots.md`
@@ -130,7 +130,7 @@
 
 **Independent test**: T046 and T047.
 
-- [ ] T046 [US5] Build the release bundle locally with the CMake target `scripts/release.ps1` uses, without publishing; record its size (SC-005) in the REQ-280 entry of `docs/requirements/animated-robots.md`
+- [X] T046 [US5] Build the release bundle locally with the CMake target `scripts/release.ps1` uses, without publishing; record its size (SC-005) in the REQ-280 entry of `docs/requirements/animated-robots.md`
 - [ ] T047 [US5] Clone the public repository into an empty folder, build it, run ctest and the trial there; search the history of both repositories for Mixamo clips; start with one `.mpart` file renamed and read the log (spec US5 scenarios 2 to 4); record it in the same entry
 
 ## Phase 8: Polish
