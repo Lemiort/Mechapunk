@@ -232,9 +232,8 @@ std::expected<RobotCatalogue, std::string> ReadRobotCatalogue(
     const std::string text((std::istreambuf_iterator<char>(file)),
                            std::istreambuf_iterator<char>());
     RobotCatalogue catalogue;
-    // The catalogue names fields the game does not read yet - the pictures,
-    // the outfits, the designs - so the read tolerates unknown keys; the
-    // fields it reads must all be there.
+    // Unknown keys are tolerated; every field read that is not optional
+    // must be there.
     if (const auto error = glz::read<
             glz::opts{.error_on_unknown_keys = false,
                       .error_on_missing_keys = true}>(catalogue, text)) {

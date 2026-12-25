@@ -83,9 +83,9 @@
 
 ### REQ-281: loading and drawing them
 
-- [ ] T031 [P] [US1] Create `tests/RobotLookTests.cpp`: each outfit gives the parts and fits of the catalogue; another garment that fits gives another look; a missing part gives another of the same sort, or no garment
-- [ ] T032 [US1] Create `app/RobotLook.hpp` and `app/RobotLook.cpp`: from a robot's items to part and fit numbers through the outfit table; module `robot-look`; tag `// REQ-281` (research.md R13)
-- [ ] T033 [US1] In `app/BootAssets.hpp` and `app/BootAssets.cpp` load the catalogue, parts, clips and half-size pictures on the loader's threads, optional for each file; in `app/RobotCrowds.cpp` build the models a few for each picture so the loading screen keeps moving; log a part that fails (FR-026, FR-029)
+- [X] T031 [P] [US1] Create `tests/RobotLookTests.cpp`: each outfit gives the parts and fits of the catalogue; another garment that fits gives another look; a missing part gives another of the same sort, or no garment
+- [X] T032 [US1] Create `app/RobotLook.hpp` and `app/RobotLook.cpp`: from a robot's items to part and fit numbers through the outfit table; module `robot-look`; tag `// REQ-281` (research.md R13)
+- [X] T033 [US1] In `app/BootAssets.hpp` and `app/BootAssets.cpp` load the catalogue, parts, clips and half-size pictures on the loader's threads, optional for each file; in `app/RobotCrowds.cpp` build the models a few for each picture so the loading screen keeps moving; log a part that fails (FR-026, FR-029)
 - [X] T034 [US1] Copy `assets/robots/` beside the game and into the bundle in `CMakeLists.txt`; commit it with T036
 
 ### REQ-282: the city shows them

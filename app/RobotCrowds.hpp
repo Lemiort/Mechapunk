@@ -128,9 +128,14 @@ struct RobotCrowdPart {
 class RobotCrowds {
 public:
     // `standIn` is the body as large as a dressed robot that the clips are
-    // baked on; it gives every crowd the same bounds.
-    RobotCrowds(std::vector<RobotCrowdPart> parts, ModelData standIn,
+    // baked on; it gives every crowd the same bounds. It is never drawn, so
+    // any material does.
+    RobotCrowds(std::shared_ptr<Material> material, ModelData standIn,
                 const AnimationSet& animations);
+
+    // Makes the crowds of the next part, one per fit; a part without fits
+    // only takes its number.
+    void Add(RobotCrowdPart part);
 
     // Refills the crowds for one frame's view.
     void Update(std::span<const RobotToDraw> robots,
@@ -150,6 +155,7 @@ private:
     std::unique_ptr<Mesh> standIn_;
     std::unique_ptr<BakedClips> clips_;
     std::vector<InstanceGroup> groups_;
+    std::vector<RobotPartShape> shapes_;
     std::unique_ptr<RobotCrowdLists> lists_;
 };
 

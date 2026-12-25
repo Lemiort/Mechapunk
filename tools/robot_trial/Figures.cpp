@@ -4,45 +4,24 @@
 #include <array>
 #include <cmath>
 #include <cstdint>
-#include <fstream>
-#include <iterator>
-#include <map>
 #include <numbers>
 #include <stdexcept>
-#include <string>
+#include <string_view>
+#include <thread>
 #include <utility>
 #include <vector>
 
 #include <glm/ext/matrix_transform.hpp>
 #include <glm/trigonometric.hpp>
-#include <glaze/glaze.hpp>
 
+#include "AsyncAssetLoader.hpp"
 #include "ModelSet.hpp"
 #include "Props.hpp"
-#include "RobotAssets.hpp"
-#include "RobotCrowds.hpp"
-#include "Texture.hpp"
+#include "RobotStore.hpp"
+#include "mechapunk/sim/Wardrobe.hpp"
+#include "mechapunk/sim/World.hpp"
 
 namespace mechapunk::trial {
-
-// What the trial reads of the catalogue beyond RobotCatalogue (RobotAssets):
-// the outfits its robots wear and the designs that give a part its tier.
-struct OutfitPieceJson {
-    std::string part;
-    std::string fit;
-};
-struct OutfitJson {
-    std::vector<OutfitPieceJson> parts;
-};
-struct PartGlowJson {
-    std::string name;
-    float emissiveStrength{};
-};
-struct OutfitsJson {
-    std::vector<PartGlowJson> parts;
-    std::vector<OutfitJson> outfits;
-    std::map<std::string, std::vector<std::string>> designs;
-};
 
 namespace {
 
@@ -118,171 +97,70 @@ public:
     PartFigures(RenderAssets& assets, std::size_t robots,
                 const std::filesystem::path& directory)
         : robots_(robots) {
-        SkinnedModelData clips =
-            LoadSkinnedModelData((directory / "clips.glb").string());
-        if (clips.animations.clips.empty()) {
-            throw std::runtime_error("clips.glb has no clip");
+        AsyncAssetLoader loader;
+        store_ = RobotStore::Enqueue(loader, directory);
+        if (!store_) {
+            throw std::runtime_error("no robot catalogue");
         }
-        for (const AnimationClip& clip : clips.animations.clips) {
-            durations_.push_back(clip.durationSeconds);
+        for (auto status = loader.GetStatus(); status.done < status.total;
+             status = loader.GetStatus()) {
+            loader.Poll(32);
+            std::this_thread::yield();
         }
-        const auto catalogue =
-            ReadRobotCatalogue(directory / "catalogue.json");
-        if (!catalogue) {
-            throw std::runtime_error("catalogue.json " + catalogue.error());
+        while (!store_->Build(*assets.palette, 8)) {
         }
-        const OutfitsJson outfits = ReadOutfits(directory / "catalogue.json");
-
-        std::map<std::string, RobotPartTier> tiers;
-        for (const auto& [design, names] : outfits.designs) {
-            for (const std::string& name : names) {
-                tiers[name] = RobotPartTierOf(design);
-            }
+        if (store_->Crowds() == nullptr) {
+            throw std::runtime_error("the robot clips did not load");
         }
-        std::map<std::string, float> glows;
-        for (const PartGlowJson& part : outfits.parts) {
-            glows[part.name] = part.emissiveStrength;
-        }
-        std::vector<RobotCrowdPart> parts;
-        std::map<std::pair<std::string, std::string>, RobotPiece> pieces;
-        for (const RobotCataloguePart& entry : catalogue->parts) {
-            const auto file = ReadRobotPartFile(directory / entry.file,
-                                                catalogue->joints.size());
-            if (!file) {
-                throw std::runtime_error(entry.file + " " + file.error());
-            }
-            auto models = BuildRobotFitModels(*file, catalogue->joints,
-                                              clips.animations.skeleton);
-            if (!models) {
-                throw std::runtime_error(entry.file + ": " + models.error());
-            }
-            if (models->size() != entry.fits.size()) {
-                throw std::runtime_error(entry.file +
-                                         " has another number of fits than "
-                                         "the catalogue");
-            }
-            for (std::size_t fit = 0; fit < entry.fits.size(); ++fit) {
-                pieces[{entry.name, entry.fits[fit]}] = {
-                    static_cast<std::uint16_t>(parts.size()),
-                    static_cast<std::uint16_t>(fit)};
-            }
-            const auto tier = tiers.find(entry.name);
-            parts.push_back(
-                {.fits = std::move(*models),
-                 .tier = tier != tiers.end() ? tier->second
-                                             : RobotPartTierOf(entry.name),
-                 .material = MaterialOf(assets, directory, entry.name,
-                                        glows[entry.name], parts.size())});
-        }
-        for (const OutfitJson& outfit : outfits.outfits) {
-            std::vector<RobotPiece> look;
-            for (const OutfitPieceJson& piece : outfit.parts) {
-                const auto found = pieces.find({piece.part, piece.fit});
-                if (found == pieces.end()) {
-                    throw std::runtime_error("an outfit wears " + piece.part +
-                                             " " + piece.fit +
-                                             ", which no part has");
-                }
-                look.push_back(found->second);
-            }
-            looks_.push_back(std::move(look));
-        }
-        if (looks_.empty()) {
-            throw std::runtime_error("catalogue.json has no outfit");
-        }
-        crowds_ = std::make_unique<RobotCrowds>(
-            std::move(parts), std::move(clips.mesh), clips.animations);
-        drawn_.resize(robots_);
+        // Each robot wears what the simulation would dress it in.
+        sim::WorldState state;
+        state.seed = 1;
         for (std::size_t robot = 0; robot < robots_; ++robot) {
+            sim::DressRobot(state, sim::EntityId{robot + 1});
+        }
+        std::vector<std::vector<std::string_view>> worn(robots_);
+        for (const sim::Item& item : state.items) {
+            worn[item.where.value - 1].push_back(item.design);
+        }
+        drawn_.resize(robots_);
+        looks_.reserve(robots_);
+        for (std::size_t robot = 0; robot < robots_; ++robot) {
+            looks_.push_back(store_->Looks()->LookOf(worn[robot]));
+            if (looks_[robot].empty()) {
+                throw std::runtime_error("a robot has no look");
+            }
             drawn_[robot] = {
                 .id = robot + 1,
-                .look = looks_[robot % looks_.size()],
+                .look = looks_[robot],
                 .place = PlaceOf(robot, robots_),
                 .heading = HeadingOf(robot),
-                .clip = static_cast<std::uint32_t>(robot % durations_.size())};
+                .clip = static_cast<std::uint32_t>(
+                    robot % store_->ClipSeconds().size())};
         }
     }
 
     void Submit(RenderQueue& queue, const glm::vec3& cameraPosition,
                 float pixelsPerUnit, float seconds) override {
         for (std::size_t robot = 0; robot < robots_; ++robot) {
-            const float duration = durations_[drawn_[robot].clip];
+            const float duration = store_->ClipSeconds()[drawn_[robot].clip];
             drawn_[robot].clipSeconds =
                 duration > 0.0F
                     ? std::fmod(seconds + duration * Chance(robot, 5), duration)
                     : 0.0F;
         }
-        crowds_->Update(drawn_, cameraPosition, pixelsPerUnit, kScale);
-        crowds_->Submit(queue);
+        store_->Crowds()->Update(drawn_, cameraPosition, pixelsPerUnit, kScale);
+        store_->Crowds()->Submit(queue);
     }
 
     [[nodiscard]] std::size_t CrowdCount() const override {
-        return crowds_->CrowdCount();
+        return store_->Crowds()->CrowdCount();
     }
 
 private:
-    static OutfitsJson ReadOutfits(const std::filesystem::path& path) {
-        std::ifstream file(path, std::ios::binary);
-        const std::string text((std::istreambuf_iterator<char>(file)),
-                               std::istreambuf_iterator<char>());
-        OutfitsJson json;
-        if (const auto error = glz::read<glz::opts{
-                .error_on_unknown_keys = false}>(json, text)) {
-            throw std::runtime_error("catalogue.json: " +
-                                     glz::format_error(error, text));
-        }
-        return json;
-    }
-
-    // The part's half-size pictures if there are any, else a colour of its own.
-    static std::shared_ptr<Material> MaterialOf(
-        RenderAssets& assets, const std::filesystem::path& directory,
-        const std::string& name, float glow, std::size_t part) {
-        const auto load = [&](const char* map, ColorSpace space) {
-            const auto path = directory / "half" / (name + "_" + map + ".jpg");
-            std::shared_ptr<Texture2D> texture;
-            if (std::filesystem::exists(path)) {
-                texture = std::make_shared<Texture2D>();
-                if (!texture->Load(path.string(), space)) {
-                    throw std::runtime_error("cannot load " + path.string());
-                }
-            }
-            return texture;
-        };
-        const auto base = load("BaseColor", ColorSpace::Srgb);
-        const glm::vec3 color =
-            base ? glm::vec3{1.0F}
-                 : glm::vec3{0.3F + 0.6F * Chance(part, 6),
-                             0.3F + 0.6F * Chance(part, 7),
-                             0.3F + 0.6F * Chance(part, 8)};
-        auto material = std::make_shared<Material>(
-            *assets.palette->Get(color, Finish::Satin));
-        if (base) {
-            material->SetBaseColorTexture(base);
-        }
-        if (auto normal = load("Normal", ColorSpace::Linear)) {
-            material->SetNormalTexture(std::move(normal));
-        }
-        if (const auto orm = load("ORM", ColorSpace::Linear)) {
-            material->SetOcclusionTexture(orm);
-            material->SetMetallicRoughnessTexture(orm);
-            material->SetMetallic(1.0F);
-            material->SetRoughness(1.0F);
-        }
-        if (auto emissive = load("Emissive", ColorSpace::Srgb)) {
-            // The palette's glow of white is the game's strength of a light.
-            const auto white = assets.palette->GetGlowing(
-                glm::vec3{1.0F}, glm::vec3{1.0F}, Finish::Satin);
-            material->SetEmissiveColor(white->GetEmissiveColor() * glow);
-            material->SetEmissiveTexture(std::move(emissive));
-        }
-        return material;
-    }
     std::size_t robots_;
-    std::vector<float> durations_;
+    std::shared_ptr<RobotStore> store_;
     std::vector<std::vector<RobotPiece>> looks_;
     std::vector<RobotToDraw> drawn_;
-    std::unique_ptr<RobotCrowds> crowds_;
 };
 
 }  // namespace

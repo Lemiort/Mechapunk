@@ -16,6 +16,7 @@
 #include "InfraLook.hpp"
 #include "Mesh.hpp"
 #include "Props.hpp"
+#include "RobotStore.hpp"
 #include "SignAds.hpp"
 #include "TrainLook.hpp"
 
@@ -173,6 +174,9 @@ void EnqueueBootAssets(AsyncAssetLoader& loader, BootAssets& assets) {
     for (const char* model : kPrimitiveModels) {
         enqueueModel(std::string(model), true);
     }
+
+    // REQ-281
+    assets.robots = RobotStore::Enqueue(loader, "robots");
 
     // The city's models, optional per file (task AH4): every ornament the
     // kit's load names (kOrnaments, OrnamentName; index 0 is None, which

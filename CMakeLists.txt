@@ -85,6 +85,10 @@ add_executable(mechapunk
     app/CityPicking.cpp
     app/LabLines.cpp
     app/BootAssets.cpp
+    app/RobotAssets.cpp
+    app/RobotCrowds.cpp
+    app/RobotLook.cpp
+    app/RobotStore.cpp
     app/GameRenderer.cpp
     app/GraphicsSettings.cpp
     app/MaterialPalette.cpp
@@ -172,6 +176,8 @@ add_executable(mechapunk-robot-trial
     tools/robot_trial/Figures.cpp
     app/RobotAssets.cpp
     app/RobotCrowds.cpp
+    app/RobotLook.cpp
+    app/RobotStore.cpp
     app/GameRenderer.cpp
     app/MaterialPalette.cpp
     app/InteriorWindowLook.cpp

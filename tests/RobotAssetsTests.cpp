@@ -213,7 +213,7 @@ TEST_F(RobotAssetsTest, ReadsTheCatalogueAndToleratesWhatItDoesNotUse) {
     const auto catalogue = ReadRobotCatalogue(Write("catalogue.json",
         R"({"version":1,"joints":["hip","head"],"outfits":[],)"
         R"("parts":[{"name":"Body_Legs","file":"Body_Legs.mpart",)"
-        R"("fits":["male","female"],"pictures":{}}]})"));
+        R"("fits":["male","female"],"pictures":[],"unused":{}}]})"));
     ASSERT_TRUE(catalogue.has_value()) << catalogue.error();
     EXPECT_EQ(catalogue->joints.size(), 2U);
     ASSERT_EQ(catalogue->parts.size(), 1U);

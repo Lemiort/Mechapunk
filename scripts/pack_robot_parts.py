@@ -321,9 +321,11 @@ def designs_of(names):
                                            f"Body_HandR_{style}"]
     for single in [f"Body_Face{n}" for n in range(4)] + [
             f"Body_Jaw{n}" for n in range(4)] + [
-            "Body_Ears0", "Body_Ears1"] + [
+            "Body_Ears0"] + [
             f"Body_Hair{n}" for n in range(1, 5)]:
         body[single] = [single]
+    # The blades of ears 1 grow out of the discs of ears 0.
+    body["Body_Ears1"] = ["Body_Ears0", "Body_Ears1"]
     return {design: [p for p in parts if p in names]
             for design, parts in body.items()
             if any(p in names for p in parts)}

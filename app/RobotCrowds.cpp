@@ -128,32 +128,25 @@ void RobotCrowdLists::Fill(std::span<const RobotToDraw> robots,
     }
 }
 
-RobotCrowds::RobotCrowds(std::vector<RobotCrowdPart> parts, ModelData standIn,
+RobotCrowds::RobotCrowds(std::shared_ptr<Material> material, ModelData standIn,
                          const AnimationSet& animations) {
-    if (parts.empty()) {
-        throw std::invalid_argument("The robot crowds need a part");
-    }
-    // The stand-in is never drawn; a mesh only needs some material.
-    standIn_ =
-        std::make_unique<Mesh>(
-        gsl_lite::not_null<std::shared_ptr<Material>>(parts.front().material),
+    standIn_ = std::make_unique<Mesh>(
+        gsl_lite::not_null<std::shared_ptr<Material>>(std::move(material)),
         std::move(standIn));
     clips_ = std::make_unique<BakedClips>(animations, *standIn_);
-    std::vector<RobotPartShape> shapes;
-    shapes.reserve(parts.size());
-    for (RobotCrowdPart& part : parts) {
-        shapes.push_back({part.tier, part.fits.size()});
-        for (ModelData& fit : part.fits) {
-            meshes_.push_back(
-                std::make_unique<Mesh>(
-                gsl_lite::not_null<std::shared_ptr<Material>>(part.material),
-                std::move(fit)));
-            const std::array<std::shared_ptr<const Material>, 1> materials{
-                part.material};
-            groups_.emplace_back(*meshes_.back(), materials, *clips_);
-        }
+}
+
+void RobotCrowds::Add(RobotCrowdPart part) {
+    shapes_.push_back({part.tier, part.fits.size()});
+    for (ModelData& fit : part.fits) {
+        meshes_.push_back(std::make_unique<Mesh>(
+            gsl_lite::not_null<std::shared_ptr<Material>>(part.material),
+            std::move(fit)));
+        const std::array<std::shared_ptr<const Material>, 1> materials{
+            part.material};
+        groups_.emplace_back(*meshes_.back(), materials, *clips_);
     }
-    lists_ = std::make_unique<RobotCrowdLists>(shapes);
+    lists_.reset();
 }
 
 void RobotCrowds::Update(std::span<const RobotToDraw> robots,
@@ -161,6 +154,9 @@ void RobotCrowds::Update(std::span<const RobotToDraw> robots,
                          float pixelsPerUnit, float scale) {
     if (groups_.empty()) {
         return;
+    }
+    if (!lists_) {
+        lists_ = std::make_unique<RobotCrowdLists>(shapes_);
     }
     const InstanceGroup& shared = groups_.front();
     lists_->Fill(robots, {.cameraPosition = cameraPosition,

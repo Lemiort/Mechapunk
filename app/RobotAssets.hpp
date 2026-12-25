@@ -16,6 +16,8 @@
 #include <cstdint>
 #include <expected>
 #include <filesystem>
+#include <map>
+#include <optional>
 #include <span>
 #include <string>
 #include <vector>
@@ -100,24 +102,36 @@ struct RobotPartFile {
 [[nodiscard]] std::expected<RobotPartFile, std::string> ReadRobotPartFile(
     const std::filesystem::path& path, std::size_t jointCount);
 
-// One part of the catalogue: its name, its file and the fits it is drawn
-// with, in order. The picture files and the material numbers the catalogue
-// also names stay unread until the task that needs them (REQ-281); the read
-// tolerates them.
+// One part of the catalogue: its name, its file, the fits it is drawn with,
+// in order, its pictures and how strongly it glows.
 struct RobotCataloguePart {
     std::string name;
     std::string file;
     std::vector<std::string> fits;
+    std::optional<std::vector<std::string>> pictures;
+    std::optional<float> emissiveStrength;
+};
+
+// One piece of a catalogue outfit, by names.
+struct RobotCataloguePiece {
+    std::string part;
+    std::string fit;
+};
+
+struct RobotCatalogueOutfit {
+    std::string style;
+    std::string suit;
+    std::vector<RobotCataloguePiece> parts;
 };
 
 // The catalogue (catalogue.json): the version, the joint names every part
-// indexes, and the parts. The outfits and designs the catalogue also names
-// stay unread until RobotLook (REQ-281) and the asset checks (REQ-280)
-// need them; the read tolerates them.
+// indexes, the parts, the outfits and the parts of each design.
 struct RobotCatalogue {
     std::uint32_t version{};
     std::vector<std::string> joints;
     std::vector<RobotCataloguePart> parts;
+    std::optional<std::vector<RobotCatalogueOutfit>> outfits;
+    std::optional<std::map<std::string, std::vector<std::string>>> designs;
 };
 
 // Reads the catalogue at `path`. Every refusal names what is wrong.

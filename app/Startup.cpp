@@ -24,6 +24,7 @@
 #include <spdlog/spdlog.h>
 
 #include "BootAssets.hpp"
+#include "RobotStore.hpp"
 #include "CityView.hpp"
 #include "GameRenderer.hpp"
 #include "LoadingScreen.hpp"
@@ -396,7 +397,9 @@ BootResult LoadWorldOnScreen(GLFWwindow& window, const Options& options) {
     // is done and the steps are spent.
     // REQ-225
     while (true) {
-        loader.Poll();
+        // Decoded data only changes hands here, so many deliveries a frame
+        // cost little (REQ-281).
+        loader.Poll(32);
         const AsyncAssetLoader::Status assetStatus = loader.GetStatus();
         const bool assetsDone = assetStatus.done == assetStatus.total;
         std::string status;
@@ -429,6 +432,12 @@ BootResult LoadWorldOnScreen(GLFWwindow& window, const Options& options) {
             glSteps[nextGlStep].run();
             loading.Show(glSteps[nextGlStep].label);
             ++nextGlStep;
+        } else if (assets.robots &&
+                   !assets.robots->Build(*renderer.Assets().palette, 3)) {
+            // REQ-281
+            loading.Show(std::format("Building robots ... {}/{}",
+                                     assets.robots->Built(),
+                                     assets.robots->PartCount()));
         } else {
             break;
         }

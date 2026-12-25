@@ -12,6 +12,7 @@
 
 #include <array>
 #include <map>
+#include <memory>
 #include <optional>
 #include <string>
 #include <vector>
@@ -21,6 +22,8 @@
 #include "Texture.hpp"
 
 namespace mechapunk {
+
+class RobotStore;
 
 // The seven surface textures, by path: the ground, the streets, the
 // habitats, the workplaces, the towers, the robots and the highlight.
@@ -122,6 +125,9 @@ struct BootAssets {
     // file EnqueueBootAssets enqueued (task AH4) that a consumer asks by
     // ModelPath.
     std::map<std::string, ModelData> models;
+    // The robot parts, clips and pictures (REQ-281); null when their
+    // catalogue cannot be read.
+    std::shared_ptr<RobotStore> robots;
     // What failed, in the order the failures landed: every entry names the
     // file and the reason, for the log. The optional ones already drew
     // their warning when they landed.

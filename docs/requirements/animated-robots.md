@@ -31,6 +31,7 @@ What and why: robots are drawn today as figures of plain boxes (`RobotFigure`; R
 
 - Status: Open (planned; waits for REQ-277, REQ-279 and the assets commit of REQ-280)
 - Module(s): robot-look (new); robot-crowds, robot-assets, boot-assets, view-robots
+- Done so far (T031-T033): `RobotLook` picks a robot's parts from its items; `RobotStore` reads the parts, clips and half-size pictures on the loader's threads and builds 3 parts a frame under the loading screen; the trial loads through both, and a missing part file there gives one warning and a run without it. The catalogue listed only the blades for `Body_Ears1`; it now lists the discs too. The game's own loading screen has not been watched. Left: T039, after the city shows them.
 - Save change: no
 - Depends on: REQ-277 and REQ-279 (US1 needs both); the assets commit of REQ-280 before robots are submitted
 - Do: (T031-T033, T039) (1) `app/RobotLook.hpp/.cpp`: from a robot's items to part and fit numbers through the outfit table (research.md R13). (2) `app/BootAssets.hpp/.cpp`: load the catalogue, parts, clips and half-size pictures on the loader's threads, optional for each file; in `app/RobotCrowds.cpp` build the models a few for each picture so the loading screen keeps moving; log a part that fails (FR-026, FR-029). (3) Close at the US1 checkpoint, after the city shows them (T035 to T038 of tasks.md, under REQ-282): the checkpoint is robots stand, sit, lie and walk in the city, with a simple walk.
