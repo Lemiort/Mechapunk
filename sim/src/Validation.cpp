@@ -22,6 +22,7 @@
 #include "mechapunk/sim/Guideway.hpp"
 #include "mechapunk/sim/Land.hpp"
 #include "mechapunk/sim/Venues.hpp"
+#include "mechapunk/sim/Wardrobe.hpp"
 #include "mechapunk/sim/architect/BuildingPlan.hpp"
 
 #include "WorldInternal.hpp"
@@ -474,6 +475,10 @@ std::expected<void, std::string> ValidateWorldState(const WorldState& state) {
     // track they name: a ride step counts a run of a line's service day.
     if (auto steps = ValidateRoutes(state); !steps) {
         return fail(std::move(steps.error()));
+    }
+    // REQ-279
+    if (auto items = ValidateItems(state); !items) {
+        return items;
     }
     return ValidateSocial(state);
 }

@@ -19,6 +19,7 @@
 #include "Names.hpp"
 #include "mechapunk/sim/Body.hpp"
 #include "mechapunk/sim/Venues.hpp"
+#include "mechapunk/sim/Wardrobe.hpp"
 
 #include "WorldInternal.hpp"
 
@@ -146,6 +147,7 @@ std::expected<World, std::string> World::Staged(WorldState state) {
     world.FoundEconomy(world.state_.seed, false);
     world.IndexEconomy();
     world.CountResidents();
+    DressUndressed(world.state_);  // REQ-279
     for (Robot& robot : world.state_.robots) {
         if (robot.nextActionAt == 0) {
             world.ScheduleNextCommute(robot);
@@ -251,11 +253,10 @@ World World::Generate(const WorldParams& params) {
     // The city is stocked with its first items (task P, step P2c): plates and
     // cups in the homes, the equipment and stock of the venues and a tool per
     // shift seat of the workplaces. Last, so the city is whole before it is
-    // stocked; the item ids come from the world's own item counter, and the
-    // qualities from a fixed stream off the seed, so the same seed stocks the
-    // same city on every machine.
+    // stocked, from its own item counter and a fixed stream off the seed.
     // REQ-107
     StockCity(world.state_, params.seed);
+    DressUndressed(world.state_);  // REQ-279
     return world;
 }
 

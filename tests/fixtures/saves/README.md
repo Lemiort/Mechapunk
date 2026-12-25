@@ -7,9 +7,9 @@ current version is kept.
 
 | File            | Version | How it was made                                                           |
 | --------------- | ------- | ------------------------------------------------------------------------- |
-| `v83-city.json` | 83      | `mechapunk-sim --seed 11 --robots 100 --minutes 28440 --save v83-city.json` (game 0.83.0) |
+| `v84-city.json` | 84      | `mechapunk-sim --seed 11 --robots 100 --minutes 28440 --save v84-city.json` (game 0.84.0) |
 
-`v83-city.json` stops on the third Saturday (Day 20, 18:00) in a town of 100
+`v84-city.json` stops on the third Saturday (Day 20, 18:00) in a town of 100
 robots, with every system of the game running: City Hall collecting taxes,
 venues with prices and rents moved, apartment classes, police and metro
 staff, gangs, a chronicle that names accounts, every building's architectural style and the lot it stands on (task S, step
@@ -190,3 +190,9 @@ and `lossNights`, its running nightly profit and the streak of losing nights
 behind it. SettleEconomy updates the two from each open business's books each
 midnight, taxes booked and all; nothing reads them yet, and the fixture's
 town had settled nineteen midnights before it stopped.
+
+From version 84 every robot wears its body parts and a suit (REQ-279): items
+of kind `bodyPart` (steel) and `garment` (fabric), place `worn` with the
+robot as `where` and owner, and every item saves its `design` by name, empty
+for other kinds. A load checks that each robot wears one outfit of the
+wardrobe.

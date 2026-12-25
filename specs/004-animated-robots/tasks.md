@@ -59,14 +59,14 @@
 
 ### REQ-279: robots get their items
 
-- [ ] T021 [US2] Keep a copy of the runner built before this phase outside the repository, and create `scripts/compare_saves.py` as contracts/same-city.md describes, tried on two equal saves and on one changed by hand; tag `# REQ-279`
-- [ ] T022 [P] [US2] Create `tests/DressingTests.cpp`: every robot of a new city and every newcomer has a full set and one suit, owned by it; a scrapped robot leaves none; items stay sorted by id; a robot's free hands do not change; items survive a save and a load
-- [ ] T023 [P] [US2] In `tests/ValidationTests.cpp` add one broken state for each of the five points of data-model.md "Rules checked on load", each refused with its own message
-- [ ] T024 [US2] Create `sim/src/Dressing.cpp`, declared in `sim/include/mechapunk/sim/Wardrobe.hpp`: give a robot its items, with data-model.md `Item.count`, data-model.md `Item.condition` and data-model.md `Item.owner` as set there, and take them away; module `dressing`; tag `// REQ-279`
-- [ ] T025 [US2] Call it in `sim/src/Generation.cpp` after `StockCity`, and in `sim/src/LifeCycle.cpp` after a newcomer's plates and cups and when a robot is scrapped (data-model.md "Life of an item on a robot")
-- [ ] T026 [US2] In `sim/src/Save.cpp` name the new values, designs by name; create `sim/src/ValidationItems.cpp` and call it from `sim/src/Validation.cpp`
-- [ ] T027 [US2] Raise `kCurrentSaveVersion` and `kOldestSupportedSaveVersion` to 84 and `kGameVersion` to 0.84.0 in `sim/include/mechapunk/sim/Save.hpp`; replace `tests/fixtures/saves/v83-city.json` with `v84-city.json` by the constitution's command, with its row in `tests/fixtures/saves/README.md` and `tests/SaveFixtureTests.cpp`
-- [ ] T028 [US2] Run all three cases of contracts/same-city.md against the runner of T021 (SC-008), and a city of 10,000 saved and loaded (SC-009); update REQ-263 and the text "nothing reads them" in `docs/requirements/robots-and-bodies.md`; close REQ-279
+- [X] T021 [US2] Keep a copy of the runner built before this phase outside the repository, and create `scripts/compare_saves.py` as contracts/same-city.md describes, tried on two equal saves and on one changed by hand; tag `# REQ-279`
+- [X] T022 [P] [US2] Create `tests/DressingTests.cpp`: every robot of a new city and every newcomer has a full set and one suit, owned by it; a scrapped robot leaves none; items stay sorted by id; a robot's free hands do not change; items survive a save and a load
+- [X] T023 [P] [US2] In `tests/ValidationTests.cpp` add one broken state for each of the five points of data-model.md "Rules checked on load", each refused with its own message
+- [X] T024 [US2] Create `sim/src/Dressing.cpp`, declared in `sim/include/mechapunk/sim/Wardrobe.hpp`: give a robot its items, with data-model.md `Item.count`, data-model.md `Item.condition` and data-model.md `Item.owner` as set there, and take them away; module `dressing`; tag `// REQ-279`
+- [X] T025 [US2] Call it in `sim/src/Generation.cpp` after `StockCity`, and in `sim/src/LifeCycle.cpp` after a newcomer's plates and cups and when a robot is scrapped (data-model.md "Life of an item on a robot")
+- [X] T026 [US2] In `sim/src/Save.cpp` name the new values, designs by name; create `sim/src/ValidationItems.cpp` and call it from `sim/src/Validation.cpp`
+- [X] T027 [US2] Raise `kCurrentSaveVersion` and `kOldestSupportedSaveVersion` to 84 and `kGameVersion` to 0.84.0 in `sim/include/mechapunk/sim/Save.hpp`; replace `tests/fixtures/saves/v83-city.json` with `v84-city.json` by the constitution's command, with its row in `tests/fixtures/saves/README.md` and `tests/SaveFixtureTests.cpp`
+- [X] T028 [US2] Run all three cases of contracts/same-city.md against the runner of T021 (SC-008), and a city of 10,000 saved and loaded (SC-009); update REQ-263 and the text "nothing reads them" in `docs/requirements/robots-and-bodies.md`; close REQ-279
 
 **Checkpoint**: robots own what they wear. The game looks as before.
 

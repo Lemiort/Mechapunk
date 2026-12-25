@@ -206,7 +206,8 @@ struct glz::meta<mechapunk::sim::ItemKind> {
         "plate", Plate, "cup", Cup, "bottle", Bottle, "meal", Meal, "snack",
         Snack, "coolant", Coolant, "battery", Battery, "wrench", Wrench,
         "welder", Welder, "scanner", Scanner, "baton", Baton, "knife", Knife,
-        "pipe", Pipe, "pistol", Pistol, "bag", Bag, "parcel", Parcel);
+        "pipe", Pipe, "pistol", Pistol, "bag", Bag, "parcel", Parcel,
+        "bodyPart", BodyPart, "garment", Garment);
 };
 template <>
 struct glz::meta<mechapunk::sim::Material> {
@@ -214,7 +215,8 @@ struct glz::meta<mechapunk::sim::Material> {
     static constexpr auto value = enumerate("plastic", Plastic, "glass", Glass,
                                             "ceramic", Ceramic, "steel", Steel,
                                             "copper", Copper, "carbon", Carbon,
-                                            "synthfood", Synthfood);
+                                            "synthfood", Synthfood,
+                                            "fabric", Fabric);
 };
 template <>
 struct glz::meta<mechapunk::sim::Quality> {
@@ -228,20 +230,8 @@ template <>
 struct glz::meta<mechapunk::sim::ItemPlace> {
     using enum mechapunk::sim::ItemPlace;
     static constexpr auto value =
-        enumerate("room", Room, "held", Held, "inside", Inside);
+        enumerate("room", Room, "held", Held, "inside", Inside, "worn", Worn);
 };
-// REQ-278: an item's design is not part of a save yet; a later task gives
-// saved items their designs and raises the version. Until then this meta
-// keeps the design field out of the save's bytes, so the format stays as it
-// was and the fixture round trip is unchanged.
-template <>
-struct glz::meta<mechapunk::sim::Item> {
-    static constexpr bool skip(std::string_view field,
-                               const glz::meta_context&) {
-        return field == "design";
-    }
-};
-
 namespace mechapunk::sim {
 
 namespace {

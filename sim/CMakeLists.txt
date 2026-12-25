@@ -66,6 +66,7 @@ add_library(mechapunk_sim STATIC
     src/NetworkPlan.cpp
     src/Venues.cpp
     src/Wardrobe.cpp
+    src/Dressing.cpp
     src/Weather.cpp
     src/World.cpp
     src/Behaviour.cpp
@@ -78,6 +79,7 @@ add_library(mechapunk_sim STATIC
     src/Residents.cpp
     src/Validation.cpp
     src/ValidationGuideway.cpp
+    src/ValidationItems.cpp
     src/ValidationRoutes.cpp
     # The architect (task S3): the styles' tables and the floor plans, moved
     # from app/ so the sim can take its rooms from them (namespace mechapunk).

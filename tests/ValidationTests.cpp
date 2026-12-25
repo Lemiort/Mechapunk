@@ -6,6 +6,7 @@
 
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <expected>
 #include <format>
 #include <functional>
@@ -310,4 +311,76 @@ TEST(Validation, LoadsTheTrackTheCityLaidItself) {
     const sim::World world = sim::World::Generate({.seed = 3, .robots = 100});
     ASSERT_FALSE(world.State().city.lines.empty());
     AcceptsTracks(EditTracks(world, [](sim::SaveDocument&) {}));
+}
+
+// REQ-279: the five rules on what robots wear (data-model.md "Rules checked on
+// load"), each broken on its own in a new town.
+namespace {
+
+void RejectsItems(const std::function<void(sim::WorldState&)>& edit,
+                  std::string_view reason) {
+    const sim::World world = sim::World::Generate({.seed = 5, .robots = 50});
+    sim::WorldState state = world.State();
+    edit(state);
+    const auto valid = sim::ValidateWorldState(state);
+    ASSERT_FALSE(valid);
+    EXPECT_NE(valid.error().find(reason), std::string::npos) << valid.error();
+}
+
+// The first robot's first worn item of `kind`.
+sim::Item& WornItem(sim::WorldState& state, sim::ItemKind kind) {
+    return *std::ranges::find_if(state.items, [&](const sim::Item& item) {
+        return item.place == sim::ItemPlace::Worn && item.kind == kind &&
+               item.where == state.robots.front().id;
+    });
+}
+
+}  // namespace
+
+TEST(Validation, RejectsAnItemWornByNoRobot) {
+    RejectsItems(
+        [](sim::WorldState& state) {
+            WornItem(state, sim::ItemKind::BodyPart).where = sim::EntityId{1};
+        },
+        "which is no robot");
+}
+
+TEST(Validation, RejectsAWornPlateAndAPartWithoutADesign) {
+    RejectsItems(
+        [](sim::WorldState& state) {
+            sim::Item& item = WornItem(state, sim::ItemKind::BodyPart);
+            item.kind = sim::ItemKind::Plate;
+            item.design.clear();
+        },
+        "which only body parts and garments are");
+    RejectsItems(
+        [](sim::WorldState& state) {
+            WornItem(state, sim::ItemKind::BodyPart).design.clear();
+        },
+        "which is not one of its kind");
+}
+
+TEST(Validation, RejectsARobotMissingAPart) {
+    RejectsItems(
+        [](sim::WorldState& state) {
+            // The first item a robot is given is its face.
+            std::erase(state.items,
+                       WornItem(state, sim::ItemKind::BodyPart));
+        },
+        "has 0 parts for its face");
+}
+
+TEST(Validation, RejectsGarmentsThatAreNoOutfit) {
+    RejectsItems(
+        [](sim::WorldState& state) {
+            // No suit wears the evening gown.
+            WornItem(state, sim::ItemKind::Garment).design = "Evening gown";
+        },
+        "that are no outfit of its style");
+}
+
+TEST(Validation, RejectsRepeatedItemIds) {
+    RejectsItems(
+        [](sim::WorldState& state) { state.items[1].id = state.items[0].id; },
+        "repeated or out-of-order id");
 }

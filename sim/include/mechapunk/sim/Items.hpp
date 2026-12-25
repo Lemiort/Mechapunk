@@ -108,8 +108,7 @@ struct Item {
     EntityId maker;
     Tick madeAt{};
     // REQ-278: the design of a body part or garment, its name in the
-    // Wardrobe's table; empty for every other kind. Not saved yet: a later
-    // task gives saved items their designs.
+    // Wardrobe's table; empty for every other kind.
     std::string design;
 
     bool operator==(const Item&) const = default;

@@ -16,6 +16,7 @@
 #include "Openings.hpp"
 #include "mechapunk/sim/Body.hpp"
 #include "mechapunk/sim/Construction.hpp"
+#include "mechapunk/sim/Wardrobe.hpp"
 #include "mechapunk/sim/World.hpp"
 
 namespace mechapunk::sim {
@@ -141,6 +142,7 @@ void World::Scrap(EntityId id) {
           .room = robot.apartment});
     ++state_.today.scrapped;
     Bequeath(robot);
+    UndressRobot(state_, id);  // REQ-279
     const auto departed = std::ranges::lower_bound(
         state_.departed, id, std::less{}, &DepartedRobot::id);
     state_.departed.insert(
@@ -295,6 +297,7 @@ void World::AddNewcomer() {
         addKit(ItemKind::Plate, static_cast<std::uint64_t>(cfg.homePlates) * sleepers);
         addKit(ItemKind::Cup, static_cast<std::uint64_t>(cfg.homeCups) * sleepers);
     }
+    DressRobot(state_, arrived.id);  // REQ-279
     ++state_.today.arrivals;
     // It brings its savings from outside: new money in the city.
     ChangeMoney(arrived.id, savings, EmissionReason::NewcomerSavings);

@@ -6,6 +6,7 @@ add_executable(sim_tests
     GuidewayTests.cpp
     ItemTests.cpp
     WardrobeTests.cpp
+    DressingTests.cpp
     TrackLayingTests.cpp
     TrackPathsTests.cpp
     DepotTrackTests.cpp

@@ -48,7 +48,7 @@ const std::filesystem::path kFixtureDirectory{MECHAPUNK_FIXTURE_DIR};
 // REQ-183
 TEST(Save, CurrentVersionFixtureLoadsAndRoundTrips) {
     const std::filesystem::path path =
-        kFixtureDirectory / "saves" / "v83-city.json";
+        kFixtureDirectory / "saves" / "v84-city.json";
     const std::string fixture = ReadText(path);
     ASSERT_FALSE(fixture.empty()) << "missing " << path.string();
 
@@ -171,7 +171,11 @@ TEST(Save, CurrentVersionFixtureLoadsAndRoundTrips) {
         finished += day.counted.projectsFinished;
         builders = builders || day.buildersEmployed > 0;
     }
-    EXPECT_GE(started - finished, static_cast<std::int64_t>(state->projects.size()));
+    // A redevelopment's demolition is not counted as a site started.
+    EXPECT_GE(started - finished,
+              std::ranges::count_if(state->projects, [](const sim::Project& p) {
+                  return p.reason != sim::ProjectReason::Redevelopment;
+              }));
     EXPECT_TRUE(builders);
     // And from version 27 every building names the style it is dressed in
     // (task I, step I1b): its massing and its roof, which change nothing a
@@ -355,7 +359,8 @@ TEST(Save, CurrentVersionFixtureLoadsAndRoundTrips) {
     // by name. Generation stocks the city with them (step P2c), so this
     // town's list is full: the homes hold their plates and cups, the venues
     // their equipment and stock and the workplaces their tools, all in
-    // rooms - nobody holds an item until task P4. The items' ids come from
+    // rooms - nobody holds an item until task P4. From version 84 every
+    // robot also wears its body parts and a suit (REQ-279). The items' ids come from
     // their own counter (version 67, step P2c), raised to kItemIdsBase so
     // they never meet an entity's id and never shift one; the byte-for-byte
     // round trip above is what proves they survive a save and a load.
@@ -365,8 +370,12 @@ TEST(Save, CurrentVersionFixtureLoadsAndRoundTrips) {
         const sim::RoomIndex rooms(state->city);
         std::set<sim::RoomKind> stocked;
         for (const sim::Item& item : state->items) {
-            ASSERT_EQ(item.place, sim::ItemPlace::Room) << item.id.value;
             ASSERT_GE(item.id.value, sim::kItemIdsBase) << item.id.value;
+            if (item.place == sim::ItemPlace::Worn) {
+                EXPECT_FALSE(item.design.empty()) << item.id.value;
+                continue;
+            }
+            ASSERT_EQ(item.place, sim::ItemPlace::Room) << item.id.value;
             const auto where = rooms.Find(item.where);
             ASSERT_TRUE(where.has_value()) << item.id.value;
             stocked.insert(where->room->kind);

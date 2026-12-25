@@ -8,13 +8,15 @@
 // arrived before it (R12). Suits with a hat or hood that hides the hair come
 // without hair, as the finished characters do (R13).
 //
-// Nothing here is saved: the tables are the game's shape, and a robot's items
-// (task REQ-279) name a design from them. The view looks a robot's items up in
+// The tables are not saved: they are the game's shape, and a robot's saved
+// items (REQ-279) name a design from them. The view looks a robot's items up in
 // the outfit table to draw it (R13).
 
 #include <cstdint>
+#include <expected>
 #include <optional>
 #include <span>
+#include <string>
 #include <string_view>
 #include <vector>
 
@@ -131,5 +133,26 @@ struct Look {
 // slots.
 // REQ-278
 [[nodiscard]] Look ChooseLook(std::uint64_t seed, std::uint64_t robotId);
+
+// Gives robot `robot` its items: the body parts and garments of the look
+// `ChooseLook` draws for it, worn, plain, whole and its own (data-model.md
+// "Life of an item on a robot"). The robot must not be dressed already.
+// REQ-279
+void DressRobot(WorldState& state, EntityId robot);
+
+// Dresses every robot that wears nothing: all of a new city's, and those a
+// test built by hand.
+// REQ-279
+void DressUndressed(WorldState& state);
+
+// Removes what robot `robot` wears, when it is scrapped.
+// REQ-279
+void UndressRobot(WorldState& state, EntityId robot);
+
+// The rules on items a loaded or running world keeps (data-model.md "Rules
+// checked on load"); the robots must be sorted by id.
+// REQ-279
+[[nodiscard]] std::expected<void, std::string> ValidateItems(
+    const WorldState& state);
 
 }  // namespace mechapunk::sim
