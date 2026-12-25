@@ -1,0 +1,336 @@
+# REQ-277
+"""Puts the four movements of the CC0 libraries onto the robots' skeleton and
+writes clips.glb, as specs/004-animated-robots/contracts/robot-assets.md
+describes. Runs in Blender on the master model, which is only read:
+
+    blender -b <model>/robot_rigged.blend --python scripts/make_robot_clips.py
+        -- <model> <UAL1_Standard.glb> <UAL1_Standard_RM.glb>
+           <UAL2_Standard.glb> <out> [--check]
+
+<out> holds the catalogue.json of pack_robot_parts.py, which gets the walk's
+stride. --check also renders each clip on the four bodies into <out>/../check.
+The model's own scripts (<model>/source/export) do the retargeting, the
+pistons and the skirt bones.
+"""
+import json
+import os
+import struct
+import sys
+
+import bpy
+from mathutils import Matrix, Quaternion, Vector
+
+ARGS = sys.argv[sys.argv.index("--") + 1:]
+CHECK = "--check" in ARGS
+MODEL, UAL1, UAL1_RM, UAL2, OUT = [os.path.abspath(a) for a in ARGS
+                                   if a != "--check"]
+EXPORT = os.path.join(MODEL, "source", "export")
+if os.path.commonpath([OUT, MODEL]) == MODEL:
+    sys.exit("the output must not be inside the model folder")
+sys.path.insert(0, EXPORT)
+
+import explib  # noqa: E402  (the model's own helpers)
+from explib import *  # noqa: E402,F401,F403
+from pokefix import patch_swing  # noqa: E402
+
+CLIPS = (("Walk", UAL1, "Walk_Loop"), ("Stand", UAL1, "Idle_Loop"),
+         ("Sit", UAL1, "Sitting_Idle_Loop"), ("Lie", UAL2, "LayToIdle"))
+
+
+def mixamo_names():
+    """The libraries' bone names as the retargeting knows them."""
+    names = {"root": "_root", "pelvis": "Hips", "spine_01": "Spine",
+             "spine_02": "Spine1", "spine_03": "Spine2", "neck_01": "Neck",
+             "Head": "Head"}
+    limbs = {"clavicle": "Shoulder", "upperarm": "Arm", "lowerarm": "ForeArm",
+             "hand": "Hand", "thigh": "UpLeg", "calf": "Leg", "foot": "Foot",
+             "ball": "ToeBase"}
+    for short, side in (("l", "Left"), ("r", "Right")):
+        for theirs, ours in limbs.items():
+            names[f"{theirs}_{short}"] = side + ours
+        for finger in ("thumb", "index", "middle", "ring", "pinky"):
+            for joint in (1, 2, 3):
+                names[f"{finger}_0{joint}_{short}"] = (
+                    f"{side}Hand{finger.title()}{joint}")
+    return names
+
+
+def load(path, want):
+    """The library's armature playing `want`, with Mixamo's bone names, and
+    everything the import added."""
+    before = set(bpy.data.objects)
+    actions = set(bpy.data.actions)
+    bpy.ops.import_scene.gltf(filepath=path)
+    new = [o for o in bpy.data.objects if o not in before]
+    source = next(o for o in new if o.type == "ARMATURE")
+    action = next(a for a in bpy.data.actions if a not in actions
+                  and (a.name == want or a.name.startswith(want + "_Armature")
+                       or a.name.startswith(want + ".")))
+    source.animation_data_create()
+    for track in list(source.animation_data.nla_tracks):
+        source.animation_data.nla_tracks.remove(track)
+    source.animation_data.action = action
+    source.animation_data.action_slot = action.slots[0]
+    for theirs, ours in mixamo_names().items():
+        if theirs in source.data.bones:
+            source.data.bones[theirs].name = ours
+    return source, new
+
+
+def drop(objects):
+    for o in objects:
+        bpy.data.objects.remove(o)
+
+
+def retargeted(name, path, want):
+    source, new = load(path, want)
+    explib.ns["retarget"](source, explib.rig, "clip_" + name)
+    action = explib.rig.animation_data.action
+    drop(new)
+    return action
+
+
+def hold_first_frame(action):
+    """Lying is the first frame of getting up, held."""
+    for layer in action.layers:
+        for strip in layer.strips:
+            for bag in strip.channelbags:
+                for curve in bag.fcurves:
+                    points = curve.keyframe_points
+                    while len(points) > 1:
+                        points.remove(points[-1])
+                    curve.update()
+    action.use_frame_range = True
+    action.frame_start, action.frame_end = 1, 2
+
+
+def stride():
+    """Metres of ground one round of the walk covers, on the robots' legs."""
+    source, new = load(UAL1_RM, "Walk_Loop")
+    action = source.animation_data.action
+    first, last = (int(round(x)) for x in action.frame_range)
+    scene = bpy.context.scene
+    places = []
+    for frame in (first, last):
+        scene.frame_set(frame)
+        bpy.context.view_layer.update()
+        posed = source.evaluated_get(bpy.context.evaluated_depsgraph_get())
+        places.append(posed.matrix_world @ posed.pose.bones["_root"].head)
+
+    def leg(data, prefix):
+        return (data.bones[prefix + "LeftUpLeg"].head_local
+                - data.bones[prefix + "LeftFoot"].head_local).length
+
+    scale = (leg(explib.rig.data, "mixamorig:")
+             / (leg(source.data, "") * source.matrix_world.to_scale().x))
+    travel = places[1] - places[0]
+    drop(new)
+    return Vector((travel.x, travel.y, 0)).length * scale
+
+
+# ---------- one clips.glb from the four exports ----------
+def read_glb(path):
+    with open(path, "rb") as file:
+        data = file.read()
+    length = struct.unpack_from("<I", data, 12)[0]
+    return json.loads(data[20:20 + length]), bytearray(data[28 + length:])
+
+
+def add_accessor(gltf, binary, raw, component, count, kind, **extra):
+    while len(binary) % 4:
+        binary.append(0)
+    gltf["bufferViews"].append(
+        {"buffer": 0, "byteOffset": len(binary), "byteLength": len(raw)})
+    binary.extend(raw)
+    gltf["accessors"].append(
+        {"bufferView": len(gltf["bufferViews"]) - 1,
+         "componentType": component, "count": count, "type": kind, **extra})
+    return len(gltf["accessors"]) - 1
+
+
+def merge_clip(gltf, binary, path):
+    other, data = read_glb(path)
+    nodes = {n["name"]: i for i, n in enumerate(gltf["nodes"])}
+    copied = {}
+
+    def copy(index):
+        if index not in copied:
+            accessor = dict(other["accessors"][index])
+            view = other["bufferViews"][accessor.pop("bufferView")]
+            start = view.get("byteOffset", 0)
+            raw = data[start:start + view["byteLength"]]
+            component = accessor.pop("componentType")
+            count, kind = accessor.pop("count"), accessor.pop("type")
+            copied[index] = add_accessor(gltf, binary, raw, component, count,
+                                         kind, **accessor)
+        return copied[index]
+
+    for animation in other["animations"]:
+        for sampler in animation["samplers"]:
+            sampler["input"] = copy(sampler["input"])
+            sampler["output"] = copy(sampler["output"])
+        for channel in animation["channels"]:
+            name = other["nodes"][channel["target"]["node"]]["name"]
+            channel["target"]["node"] = nodes[name]
+        gltf["animations"].append(animation)
+
+
+def add_stand_in(gltf, binary):
+    """A box as large as a dressed robot, and a point at every joint: NEE
+    drops a joint that no vertex uses."""
+    skin = gltf["skins"][0]
+    hips = next(i for i, n in enumerate(skin["joints"])
+                if gltf["nodes"][n]["name"].endswith("Hips"))
+    accessor = gltf["accessors"][skin["inverseBindMatrices"]]
+    view = gltf["bufferViews"][accessor["bufferView"]]
+    start = view.get("byteOffset", 0) + accessor.get("byteOffset", 0)
+    corners = [(x, y, z) for x in (-0.4, 0.4) for y in (0.0, 1.8)
+               for z in (-0.25, 0.25)]
+    faces = ((0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6),
+             (0, 2, 6, 4), (1, 5, 7, 3))
+    indices = [f[i] for f in faces for i in (0, 1, 2, 0, 2, 3)]
+    points, bound = list(corners), [hips] * len(corners)
+    for joint in range(len(skin["joints"])):
+        m = struct.unpack_from("<16f", binary, start + 64 * joint)
+        place = tuple(-sum(m[4 * c + r] * m[12 + r] for r in range(3))
+                      for c in range(3))
+        indices += [len(points) + i for i in range(3)]
+        points += [place] * 3
+        bound += [joint] * 3
+    count = len(points)
+    position = add_accessor(
+        gltf, binary, b"".join(struct.pack("<3f", *p) for p in points), 5126,
+        count, "VEC3", min=[min(p[i] for p in points) for i in range(3)],
+        max=[max(p[i] for p in points) for i in range(3)])
+    joints = add_accessor(
+        gltf, binary,
+        b"".join(struct.pack("<4H", j, 0, 0, 0) for j in bound), 5123, count,
+        "VEC4")
+    weights = add_accessor(
+        gltf, binary, struct.pack("<4f", 1, 0, 0, 0) * count, 5126, count,
+        "VEC4")
+    index = add_accessor(
+        gltf, binary, struct.pack(f"<{len(indices)}H", *indices), 5123,
+        len(indices), "SCALAR")
+    gltf["meshes"] = [{"name": "StandIn", "primitives": [{
+        "attributes": {"POSITION": position, "JOINTS_0": joints,
+                       "WEIGHTS_0": weights}, "indices": index}]}]
+    gltf["nodes"].append({"name": "StandIn", "mesh": 0, "skin": 0})
+    gltf["scenes"][0]["nodes"].append(len(gltf["nodes"]) - 1)
+
+
+def write_clips(paths, out):
+    gltf, binary = read_glb(paths[0])
+    for path in paths[1:]:
+        merge_clip(gltf, binary, path)
+    add_stand_in(gltf, binary)
+    while len(binary) % 4:
+        binary.append(0)
+    gltf["buffers"] = [{"byteLength": len(binary)}]
+    text = json.dumps(gltf).encode()
+    text += b" " * (-len(text) % 4)
+    with open(out, "wb") as file:
+        file.write(struct.pack("<4sII", b"glTF", 2,
+                               28 + len(text) + len(binary)))
+        file.write(struct.pack("<I4s", len(text), b"JSON") + text)
+        file.write(struct.pack("<I4s", len(binary), b"BIN\0") + binary)
+
+
+# ---------- the pictures to look at ----------
+def box(name, size, place):
+    bpy.ops.mesh.primitive_cube_add(location=place)
+    cube = bpy.context.object
+    cube.name = name
+    cube.scale = [s / 2 for s in size]
+    return cube
+
+
+def check_pictures(actions, characters, folder):
+    """Each clip on the four bodies in trousers, a skirt and the long coat,
+    the sitting one with a chair whose seat is 0.45 m high. The skirt bones
+    move as clips.glb moves them: simulated once, for the qipao."""
+    os.makedirs(folder, exist_ok=True)
+    by_name = {tuple(c["name"].split("_", 3)[2:]): c for c in characters}
+    coat = by_name["Standard", "Detective"]["wear"]
+    chair = box("check_chair", (0.45, 0.45, 0.45), (0, 0.1, 0.225))
+    floor = box("check_floor", (6, 6, 0.02), (0, 0, -0.011))
+    for name, action in actions.items():
+        lie = name == "Lie"
+        explib.wear(by_name["Light", "Qipao"])
+        explib.play(action, 1)
+        scene = explib.sc
+        scene.frame_start, scene.frame_end = (
+            int(round(x)) for x in action.frame_range)
+        if not lie:
+            explib.WD["swing_bake"](0.5)
+        frame = 1 if lie else (scene.frame_start + scene.frame_end) // 2
+        chair.hide_render = name != "Sit"
+        eye, height = ((3.0, -1.6, 2.6), 0.2) if lie else (
+            (3.4, -2.4, 1.6), 0.85)
+        for style in ("Standard", "Heavy", "Light", "Feminine"):
+            office = by_name[style, "Office"]
+            for dress_name, character in (
+                    ("trousers", office),
+                    ("skirt", by_name[style, "HoodieSkirt"]),
+                    ("coat", dict(office, wear=coat))):
+                explib.wear(character)
+                scene.frame_set(frame)
+                explib.cam(eye, (0, 0, height), 60, 360, 440,
+                           f"{folder}/{style}_{dress_name}_{name}.png", 8)
+        if not lie:
+            explib.WD["swing_clear"]()
+    drop([chair, floor])
+
+def main():
+    explib.LIST = os.path.join(EXPORT, "characters_list.py")
+    with open(explib.LIST, encoding="utf-8") as file:
+        exec(file.read(), explib.__dict__)
+    explib.tint_ = explib.__dict__.get("tint", explib.tint_)
+    all_characters = explib.__dict__["ALL_CH"]
+
+    skeleton, export_scene = explib.clean_skeleton()
+    explib.XS = export_scene
+    export_scene.render.fps = explib.sc.render.fps
+    actions = {name: retargeted(name, path, want)
+               for name, path, want in CLIPS}
+    hold_first_frame(actions["Lie"])
+    walk_stride = stride()
+
+    # The bake of one clip is the model's own, as export_animations.py has it.
+    with open(os.path.join(EXPORT, "export_animations.py"),
+              encoding="utf-8") as file:
+        text = file.read()
+    bake = text[text.index("B=[b.name"):text.index("from pokefix")]
+    space = dict(explib.__dict__, SK=skeleton, XS=export_scene,
+                 Quaternion=Quaternion, Matrix=Matrix, os=os)
+    exec(bake, space)
+    patch_swing(explib.WD, EXPORT, 0.06, 0.5)
+    explib.wear(next(c for c in all_characters
+                     if c["name"].endswith("Light_Qipao")))
+    parts = os.path.join(OUT, "_clips")
+    os.makedirs(parts, exist_ok=True)
+    paths = []
+    for name, action in actions.items():
+        paths.append(f"{parts}/{name}.glb")
+        # Lying, the simulated cloth is thrown up; it follows the hips.
+        space["bake_clip"](name, action, paths[-1], name != "Lie")
+    write_clips(paths, os.path.join(OUT, "clips.glb"))
+    for path in paths:
+        os.remove(path)
+    os.rmdir(parts)
+
+    catalogue = os.path.join(OUT, "catalogue.json")
+    with open(catalogue, encoding="utf-8") as file:
+        listing = json.load(file)
+    listing["walkStride"] = round(walk_stride, 3)
+    with open(catalogue, "w", encoding="utf-8") as file:
+        json.dump(listing, file, indent=1)
+    print(f"## stride {walk_stride:.3f} m", flush=True)
+
+    if CHECK:
+        check_pictures(actions, all_characters,
+                       os.path.join(os.path.dirname(OUT), "robot-check"))
+    print("## clips done", flush=True)
+
+
+main()

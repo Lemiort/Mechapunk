@@ -31,7 +31,7 @@ Six levels in one picture, level 0 largest, each with a border of its own colour
 
 ## `clips.glb`
 
-The skeleton with the 158 joints, a stand-in body with weight on every one of them (NEE drops a joint no vertex uses), and the clips `Walk`, `Stand`, `Sit`, `Lie`. `Walk` stays in place; its stride in metres is in the catalogue.
+The skeleton with the 158 joints, a stand-in body with weight on every one of them (NEE drops a joint no vertex uses), and the clips `Walk`, `Stand`, `Sit`, `Lie`, in this order. `Walk` stays in place; its stride in metres is `walkStride` in the catalogue, which `make_robot_clips.py` adds, so it runs after `pack_robot_parts.py`. `Lie` is one held pose on the floor with the skirt bones following the hips; `Sit` puts the hips on a seat 0.45 m high above the origin.
 
 ## `CREDITS.md`
 

@@ -5,9 +5,9 @@ The same tree gives the same report: no timestamps, every list sorted.
 
 ## 1. Project health
 
-- REQs in the registry: 284 (262 implemented rules, 21 open, 1 paused)
-- Code coverage: 248 of 262 implemented rules (94.7%) carry an implementation tag
-- Test coverage: 162 of 262 implemented rules (61.8%) carry a test tag
+- REQs in the registry: 284 (263 implemented rules, 20 open, 1 paused)
+- Code coverage: 249 of 263 implemented rules (94.7%) carry an implementation tag
+- Test coverage: 163 of 263 implemented rules (62.0%) carry a test tag
 
 ### Anomalies
 
@@ -48,7 +48,6 @@ In the order ROADMAP.md recommends ("Recommended next"):
 
 | REQ | Feature file | Status | Step |
 | --- | --- | --- | --- |
-| REQ-277 | animated-robots.md | Open | AR1 - The trial: a few packed parts, the four clips, 10,000 robots measured against the box figures |
 | REQ-279 | animated-robots.md | Open | AR3 - Every robot gets its items; saved and checked, save version 84 |
 | REQ-280 | animated-robots.md | Open | AR4 - All parts packed and in the repository, with credits |
 | REQ-281 | animated-robots.md | Open | AR5 - Loading the parts, and the crowds that draw them |
@@ -77,7 +76,7 @@ Covered counts a rule with both a code tag and a test tag, plus the test-side ru
 
 | Feature file | Implemented | Open/Paused | Code tagged | Test tagged | Covered |
 | --- | ---: | ---: | ---: | ---: | --- |
-| animated-robots.md | 1 | 7 | 1 | 1 | 1/1 (100%) |
+| animated-robots.md | 2 | 6 | 2 | 2 | 2/2 (100%) |
 | building-lab.md | 0 | 4 | 0 | 0 | 0/0 |
 | buildings-and-kit.md | 46 | 1 | 41 | 20 | 20/46 (43%) |
 | businesses-and-venues.md | 13 | 4 | 13 | 12 | 12/13 (92%) |
@@ -94,7 +93,7 @@ Covered counts a rule with both a code tag and a test tag, plus the test-side ru
 | testing-and-tooling.md | 10 | 1 | 6 | 6 | 6/10 (60%) |
 | ui-and-chronicle.md | 13 | 1 | 13 | 8 | 8/13 (62%) |
 | walks-and-routes.md | 13 | 0 | 13 | 10 | 10/13 (77%) |
-| **All files** | 262 | 22 | 248 | 156 | 156/262 (60%) |
+| **All files** | 263 | 21 | 249 | 157 | 157/263 (60%) |
 
 ## 4. Traceability matrix
 
@@ -104,8 +103,8 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 
 | REQ | Status | Rule | Code | Tests |
 | --- | --- | --- | --- | --- |
+| REQ-277 | Implemented | Robots can be drawn from packed parts: `scripts/pack_robot_parts.py` turns the exported parts into `.mpart` files, one picture set a part and `catalog… | `app/RobotAssets.cpp:1`, `app/RobotCrowds.cpp:1`, `scripts/make_robot_clips.py:1`, `scripts/pack_robot_parts.py:1`, `tools/robot_trial/Figures.cpp:1` +1 more | `tests/RobotAssetsTests.cpp:1`, `tests/RobotCrowdsTests.cpp:1` |
 | REQ-278 | Implemented | Robots can have body parts and clothes as items of the city. `Item` gains the kinds `BodyPart` and `Garment` (neither stacks, each with the one materi… | `sim/include/mechapunk/sim/Items.hpp:52`, `sim/include/mechapunk/sim/Items.hpp:61`, `sim/include/mechapunk/sim/Items.hpp:87`, `sim/include/mechapunk/sim/Items.hpp:110`, `sim/include/mechapunk/sim/Wardrobe.hpp:5` +15 more | `tests/ItemTests.cpp:255`, `tests/WardrobeTests.cpp:1`, `tests/WardrobeTests.cpp:81`, `tests/WardrobeTests.cpp:113`, `tests/WardrobeTests.cpp:139` +6 more |
-| REQ-277 | Open | AR1 - The trial: a few packed parts, the four clips, 10,000 robots measured against the box figures | — | — |
 | REQ-279 | Open | AR3 - Every robot gets its items; saved and checked, save version 84 | — | — |
 | REQ-280 | Open | AR4 - All parts packed and in the repository, with credits | — | — |
 | REQ-281 | Open | AR5 - Loading the parts, and the crowds that draw them | — | — |

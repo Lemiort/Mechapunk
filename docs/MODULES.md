@@ -117,7 +117,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | simulation-host | 14k | `PublishPolicy.hpp`, `SimulationHost.hpp`, `SimulationHost.cpp`, `PublishPolicyTests.cpp`, `SimulationHostTests.cpp` |
 | robot-assets | 8k | `RobotAssets.hpp`, `RobotAssets.cpp`, `RobotAssetsTests.cpp` |
 | robot-crowds | 4k | `RobotCrowds.hpp`, `RobotCrowds.cpp`, `RobotCrowdsTests.cpp` |
-| robot-pack | 5k | `scripts/pack_robot_parts.py` |
+| robot-pack | 9k | `scripts/pack_robot_parts.py`, `make_robot_clips.py` |
 | robot-trial | 8k | `tools/robot_trial/main.cpp`, `Figures.hpp`, `Figures.cpp`, `RobotCrowds.hpp` |
 | startup | 9k | `Startup.hpp`, `Startup.cpp`, `UserData.hpp`, `Platform.hpp`, `UserDataTests.cpp` |
 | loading-screen | 1k | `LoadingScreen.hpp`, `LoadingScreen.cpp` |

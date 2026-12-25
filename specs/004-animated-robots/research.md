@@ -65,6 +65,7 @@ Checked on 2026-12-24 and 25 by reading the code of the game and of NEE `1538ec6
 - **Decision**: four clips from Quaternius' two Universal Animation Libraries, Standard, both CC0 1.0 by the licence in the download: `Walk_Loop`, `Idle_Loop`, `Sitting_Idle_Loop` (library 1), and the first frame of `LayToIdle` (library 2) held as lying. A script moves them onto the robots' skeleton in Blender and bakes the pistons and skirt bones with the model's own scripts.
 - **Rationale**: the clips were found by opening both downloads. None of the Mixamo clips is needed.
 - **Risk**: the packs use other skeletons, so shoulders, feet and skirts while sitting have to be looked at. If a clip cannot be made to fit, that pose is made by hand in Blender.
+- **Result (trial, 2026-12-25)**: the four clips fit without hand-made poses. The skirt bones are simulated once a clip, for the qipao, and every skirt and coat shares them; `Lie` leaves them on the hips. R2's heights and R3's limits stay as written.
 - Joints keep their names from the Mixamo rig (`mixamorig:...`). These are names, not animation.
 
 ## R8. Time in a clip
