@@ -10,6 +10,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <map>
 #include <memory>
 #include <span>
 #include <string_view>
@@ -144,16 +145,23 @@ public:
     void Update(std::span<const RobotToDraw> robots,
                 const glm::vec3& cameraPosition, float pixelsPerUnit,
                 float scale = 1.0F);
+    // The same for the robots drawn in the highlight materials (research.md
+    // R9). They have crowds of their own, so that they too take one level for
+    // all their parts.
+    void UpdateHighlighted(std::span<const RobotToDraw> robots,
+                           const glm::vec3& cameraPosition,
+                           float pixelsPerUnit, float scale = 1.0F);
     // Submits the crowds that have instances.
     void Submit(RenderQueue& queue) const;
-    // One robot on its own, in the highlight materials (research.md R9).
-    void SubmitHighlighted(RenderQueue& queue, const RobotToDraw& robot) const;
 
     [[nodiscard]] std::size_t CrowdCount() const noexcept {
         return groups_.size();
     }
 
 private:
+    [[nodiscard]] RobotView ViewFrom(const glm::vec3& cameraPosition,
+                                     float pixelsPerUnit, float scale) const;
+
     // The groups borrow the meshes and the clips, so they are declared last
     // and destroyed first.
     std::vector<std::unique_ptr<Mesh>> meshes_;
@@ -164,6 +172,9 @@ private:
     // By crowd.
     std::vector<std::shared_ptr<const Material>> highlights_;
     std::unique_ptr<RobotCrowdLists> lists_;
+    // The highlighted crowds by crowd, each made when it is first needed.
+    std::map<std::size_t, InstanceGroup> highlighted_;
+    std::unique_ptr<RobotCrowdLists> highlightedLists_;
 };
 
 }  // namespace mechapunk

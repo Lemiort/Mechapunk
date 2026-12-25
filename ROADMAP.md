@@ -32,7 +32,7 @@ building, room, store and robot can be seen and inspected.
 - Saves are glaze JSON; only the current version loads (older migrations
   were removed). Any change to saved state bumps the save version and
   replaces the fixture (see
-  `tests/fixtures/saves/README.md`). The current save version is 83, game
+  `tests/fixtures/saves/README.md`). The current save version is 84, game
   version 0.84.0.
 
 ### Building and testing

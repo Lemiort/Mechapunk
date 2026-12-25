@@ -146,6 +146,8 @@ RobotCrowdPart RobotStore::MakePart(MaterialPalette& palette,
 
     auto material = std::make_shared<Material>(
         *palette.Get(glm::vec3{1.0F}, Finish::Satin));
+    // White, which leaves the emissive colour as it is.
+    const std::shared_ptr<Texture2D> allOver = material->GetEmissiveTexture();
     if (auto base = texture(0)) {
         material->SetBaseColorTexture(std::move(base));
     }
@@ -169,8 +171,10 @@ RobotCrowdPart RobotStore::MakePart(MaterialPalette& palette,
 
     const auto tier = tiers_.find(entry.name);
     // The selected robot: the same surfaces, lit from within in the
-    // highlight colour.
+    // highlight colour, all over: the neon's picture is nearly all black and
+    // would mask it.
     auto highlight = std::make_shared<Material>(*material);
+    highlight->SetEmissiveTexture(allOver);
     highlight->SetEmissiveColor(glm::vec3{kHighlightGlow});
 
     RobotCrowdPart made{.fits = {},

@@ -70,13 +70,13 @@ Checked on 2026-12-24 and 25 by reading the code of the game and of NEE `1538ec6
 
 ## R8. Time in a clip
 
-- **Decision**: the crowd's own clock stays at 0 and every robot carries its time in the clip. Walking: distance walked divided by the clip's stride. Standing and sitting: real seconds, stopped while paused, plus an offset from the robot's id. When a robot would pass more than a quarter of a stride in one picture, its legs move at a steady normal pace instead.
+- **Decision**: the crowd's own clock stays at 0 and every robot carries its time in the clip. Walking: distance walked divided by the clip's stride. Standing and sitting: real seconds, stopped while paused, plus an offset from the robot's id. When a robot would pass more than a quarter of a stride in one picture, its legs move at a steady normal pace instead. Each picture's part of a round is added to the robot's own count, so a change between the two does not make the legs jump.
 - **Rationale**: feet then follow the ground at every speed, a paused city holds still, and fast-forward does not flicker.
 
 ## R9. The selected robot
 
-- **Decision**: draw it on its own, not in the crowds, with copies of its materials in the highlight colour and 1.2 times as large, as today.
-- **Rationale**: crowds have no colour for each instance, and single meshes can already play the same clips.
+- **Decision**: draw it in crowds of its own, made when first needed, with copies of its materials lit all over in the highlight colour and 1.2 times as large, as today.
+- **Rationale**: crowds have no colour for each instance. Single meshes could play the same clips, but NEE would pick a level for each part by the part's own bounds; crowds give all parts one level.
 
 ## R10. Clear clothes
 

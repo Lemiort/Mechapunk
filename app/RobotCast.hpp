@@ -40,12 +40,10 @@ public:
                 float pixelsPerUnit);
 
 private:
-    // Where a robot was last drawn and the ground its legs have covered, in
-    // metres of its own size.
+    // Where a robot was last drawn and how many rounds its legs have made.
     struct Gait {
         glm::vec3 place{};
-        double walked{};
-        float step{};
+        double rounds{};
         std::uint64_t picture{};
     };
 
@@ -58,6 +56,7 @@ private:
     std::vector<RobotToDraw> drawn_;
     std::vector<RobotToDraw> selected_;
     double seconds_{};
+    float frameSeconds_{};
 };
 
 }  // namespace mechapunk

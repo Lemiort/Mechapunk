@@ -19,22 +19,24 @@ enum class RobotAct : std::uint8_t { Walking, Standing, Sitting, Lying };
 // a bed's spot is at the sleeper's feet.
 [[nodiscard]] float RobotClipShift(RobotAct act);
 
+// How many rounds of the walking clip a walker's legs go on by in one picture,
+// in which it covers `metres` and `seconds` pass: by the ground, so feet
+// follow it, unless that is more than a quarter of a `stride` (the metres of
+// ground in one round), when the legs keep their own pace. The rounds are added
+// up, so a change between the two never makes the legs jump.
+[[nodiscard]] float RobotWalkRounds(float metres, float stride, float seconds,
+                                    float clipSeconds);
+
 struct RobotTime {
-    // Metres walked on this trip.
-    double walked{};
-    // Metres a walker covers between two pictures at the city's speed.
-    float metresPerPicture{};
+    // Rounds of the walking clip so far.
+    double rounds{};
     // Real seconds the city has run, standing still while it is paused.
     double seconds{};
     float clipSeconds{};
-    // Metres of ground in one round of the walking clip.
-    float stride{};
 };
 
-// The time into the clip: walkers by the ground covered, so feet follow it,
-// unless that would be more than a quarter of a stride a picture, when the
-// legs keep their own pace; the others by the clock. Robots differ by their
-// id.
+// The time into the clip: walkers by their rounds, the others by the clock.
+// Robots differ by their id.
 [[nodiscard]] float RobotClipTime(RobotAct act, std::uint64_t id,
                                   const RobotTime& time);
 

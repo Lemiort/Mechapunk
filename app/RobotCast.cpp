@@ -20,6 +20,7 @@ void RobotCast::Begin(float frameSeconds, bool paused,
                       std::shared_ptr<const RobotDirectory> directory) {
     // A paused city keeps its clock and every walker's step, so nobody moves.
     paused_ = paused;
+    frameSeconds_ = frameSeconds;
     if (!paused) {
         seconds_ += frameSeconds;
     }
@@ -58,22 +59,21 @@ bool RobotCast::Add(std::uint64_t id, RobotAct act, glm::vec3 position,
     const float heading = glm::radians(yawDegrees);
     const glm::vec3 forward{std::sin(heading), 0.0F, std::cos(heading)};
     Gait& gait = gaits_[id];
-    if (!paused_) {
-        // One not drawn in the picture before has no step to take.
-        gait.step = gait.picture + 1 == picture_
-                        ? glm::distance(position, gait.place) / scale
-                        : 0.0F;
-        gait.walked += gait.step;
+    const float clipSeconds = store_->ClipSeconds()[*clip];
+    // One not drawn in the picture before has no step to take.
+    if (!paused_ && act == RobotAct::Walking &&
+        gait.picture + 1 == picture_) {
+        gait.rounds += RobotWalkRounds(
+            glm::distance(position, gait.place) / scale, store_->WalkStride(),
+            frameSeconds_, clipSeconds);
     }
     gait.place = position;
     gait.picture = picture_;
     const float seconds = RobotClipTime(
         act, id,
-        {.walked = gait.walked,
-         .metresPerPicture = gait.step,
+        {.rounds = gait.rounds,
          .seconds = seconds_,
-         .clipSeconds = store_->ClipSeconds()[*clip],
-         .stride = store_->WalkStride()});
+         .clipSeconds = clipSeconds});
     (selected ? selected_ : drawn_)
         .push_back({.id = id,
                     .look = found->second,
@@ -93,10 +93,8 @@ void RobotCast::Submit(RenderQueue& queue, const glm::vec3& cameraPosition,
     }
     RobotCrowds& crowds = *store_->Crowds();
     crowds.Update(drawn_, cameraPosition, pixelsPerUnit);
+    crowds.UpdateHighlighted(selected_, cameraPosition, pixelsPerUnit);
     crowds.Submit(queue);
-    for (const RobotToDraw& robot : selected_) {
-        crowds.SubmitHighlighted(queue, robot);
-    }
 }
 
 }  // namespace mechapunk

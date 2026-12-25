@@ -6,11 +6,11 @@
 #include <cmath>
 #include <limits>
 #include <numeric>
+#include <ranges>
 #include <stdexcept>
 #include <utility>
 
 #include <glm/geometric.hpp>
-#include <glm/trigonometric.hpp>
 
 namespace mechapunk {
 namespace {
@@ -151,6 +151,18 @@ void RobotCrowds::Add(RobotCrowdPart part) {
         highlights_.push_back(part.highlight ? part.highlight : part.material);
     }
     lists_.reset();
+    highlightedLists_.reset();
+}
+
+RobotView RobotCrowds::ViewFrom(const glm::vec3& cameraPosition,
+                                float pixelsPerUnit, float scale) const {
+    const InstanceGroup& shared = groups_.front();
+    return {.cameraPosition = cameraPosition,
+            .pixelsPerUnit = pixelsPerUnit,
+            .sphereCenter = shared.GetSphereCenter(),
+            .sphereRadius = shared.GetSphereRadius(),
+            .boundsHeight = shared.GetBoundsHeight(),
+            .scale = scale};
 }
 
 void RobotCrowds::Update(std::span<const RobotToDraw> robots,
@@ -162,42 +174,51 @@ void RobotCrowds::Update(std::span<const RobotToDraw> robots,
     if (!lists_) {
         lists_ = std::make_unique<RobotCrowdLists>(shapes_);
     }
-    const InstanceGroup& shared = groups_.front();
-    lists_->Fill(robots, {.cameraPosition = cameraPosition,
-                          .pixelsPerUnit = pixelsPerUnit,
-                          .sphereCenter = shared.GetSphereCenter(),
-                          .sphereRadius = shared.GetSphereRadius(),
-                          .boundsHeight = shared.GetBoundsHeight(),
-                          .scale = scale});
+    lists_->Fill(robots, ViewFrom(cameraPosition, pixelsPerUnit, scale));
     for (std::size_t crowd = 0; crowd < groups_.size(); ++crowd) {
         groups_[crowd].Update(lists_->List(crowd));
     }
 }
 
-void RobotCrowds::Submit(RenderQueue& queue) const {
-    for (const InstanceGroup& group : groups_) {
-        if (group.GetInstanceCount() > 0) {
-            // Each instance carries its own time in the clip.
-            queue.SubmitInstances(group, 0.0F);
+void RobotCrowds::UpdateHighlighted(std::span<const RobotToDraw> robots,
+                                    const glm::vec3& cameraPosition,
+                                    float pixelsPerUnit, float scale) {
+    if (groups_.empty()) {
+        return;
+    }
+    if (!highlightedLists_) {
+        highlightedLists_ = std::make_unique<RobotCrowdLists>(shapes_);
+    }
+    highlightedLists_->Fill(robots,
+                            ViewFrom(cameraPosition, pixelsPerUnit, scale));
+    for (std::size_t crowd = 0; crowd < groups_.size(); ++crowd) {
+        const std::span<const GroupInstance> list =
+            highlightedLists_->List(crowd);
+        auto found = highlighted_.find(crowd);
+        if (found == highlighted_.end()) {
+            if (list.empty()) {
+                continue;
+            }
+            found = highlighted_
+                        .try_emplace(crowd, *meshes_[crowd],
+                                     std::span{&highlights_[crowd], 1},
+                                     *clips_)
+                        .first;
         }
+        // One that had the robot selected before is emptied.
+        found->second.Update(list);
     }
 }
 
-void RobotCrowds::SubmitHighlighted(RenderQueue& queue,
-                                    const RobotToDraw& robot) const {
-    if (!lists_) {
-        return;
-    }
-    const Transform transform{
-        .position = robot.place,
-        .rotationDegrees = {0.0F, glm::degrees(robot.heading), 0.0F},
-        .scale = glm::vec3(robot.scale)};
-    for (const RobotPiece& piece : robot.look) {
-        const std::size_t crowd = lists_->CrowdOf(piece);
-        queue.SubmitOpaqueMesh(
-            *meshes_[crowd], transform, highlights_[crowd],
-            BakedPose{*clips_, robot.clip, robot.clipSeconds});
-    }
+void RobotCrowds::Submit(RenderQueue& queue) const {
+    // Each instance carries its own time in the clip.
+    const auto submit = [&queue](const InstanceGroup& group) {
+        if (group.GetInstanceCount() > 0) {
+            queue.SubmitInstances(group, 0.0F);
+        }
+    };
+    std::ranges::for_each(groups_, submit);
+    std::ranges::for_each(highlighted_ | std::views::values, submit);
 }
 
 }  // namespace mechapunk
