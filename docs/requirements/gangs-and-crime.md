@@ -15,7 +15,7 @@ REQ coverage: REQ-007..REQ-018.
 - REQ-013 | Rival gang members in one room lose 30 affinity and fight at 1%; gang outings concentrate near own or rival turf so rivals actually meet. | sim/src/Gangs.cpp, tests/GangOfficerTests.cpp, tests/StagedCrimeTests.cpp
 - REQ-014 | The Statistics Crime tab plots robberies, robbed credits, arrests, fights and gang members, with a linked gang table. | app/Statistics.cpp
 - REQ-015 | The gang inspector page shows colour, turf, relations, members, recent crimes and rivals in turf; a gang link opens the page and moves the camera to its turf. | app/InspectorGang.cpp, tests/GangListsTests.cpp
-- REQ-016 | Gang members wear their gang's colour in the city view (the accent uses gangColor). | app/CityViewInternal.hpp
+- REQ-016 | Each robot's frame carries its gang's colour (`gangColor`, 0 for none) for the city view. Not shown for now: robots drawn from parts (REQ-284) have no colour of their own yet. | app/SimulationHost.cpp, app/SimulationHost.hpp
 - REQ-017 | Save format v20: arrests name the arresting officer - the chronicle reads "X arrested Y", the officer remembers "arrested <robber>" and the robber "arrested by X". | sim/src/Gangs.cpp, tests/GangOfficerTests.cpp, tests/SocialTests.cpp, tests/StagedCrimeTests.cpp, tests/WorldTests.cpp
 - REQ-018 | Robots keep two memory shares (12 ordinary, 12 crime) so arrest memories outlive the card. | sim/src/Social.cpp, tests/StagedCrimeTests.cpp
 

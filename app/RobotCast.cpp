@@ -35,17 +35,17 @@ void RobotCast::Begin(float frameSeconds, bool paused,
     selected_.clear();
 }
 
-bool RobotCast::Add(std::uint64_t id, RobotAct act, glm::vec3 position,
+void RobotCast::Add(std::uint64_t id, RobotAct act, glm::vec3 position,
                     float yawDegrees, float scale, bool selected) {
     if (store_ == nullptr || store_->Crowds() == nullptr ||
         directory_ == nullptr) {
-        return false;
+        return;
     }
     auto found = looks_.find(id);
     if (found == looks_.end()) {
         const auto info = directory_->find(id);
         if (info == directory_->end()) {
-            return false;
+            return;
         }
         found =
             looks_.emplace(id, store_->Looks()->LookOf(info->second.worn))
@@ -53,7 +53,7 @@ bool RobotCast::Add(std::uint64_t id, RobotAct act, glm::vec3 position,
     }
     const auto clip = store_->ClipIndex(RobotClipName(act));
     if (found->second.empty() || !clip) {
-        return false;
+        return;
     }
     if (selected) {
         scale *= kSelectedScale;
@@ -85,7 +85,6 @@ bool RobotCast::Add(std::uint64_t id, RobotAct act, glm::vec3 position,
                     .clip = static_cast<std::uint32_t>(*clip),
                     .clipSeconds = seconds,
                     .scale = scale});
-    return true;
 }
 
 void RobotCast::Submit(RenderQueue& queue, const Camera& camera) {

@@ -104,3 +104,9 @@ slower machines.
 
 `mechapunk-sim.exe` is a command-line runner that simulates a city without
 graphics; most players can ignore it.
+
+## Credits
+
+The robots' movements come from the Universal Animation Library and the
+Universal Animation Library 2 by [Quaternius](https://quaternius.com), both
+CC0 1.0 (public domain). Details are in `robots/CREDITS.md`.

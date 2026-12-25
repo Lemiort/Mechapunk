@@ -109,8 +109,8 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | lab-tower | 14k | `BuildingKit.hpp`, `KitPlan.hpp`, `KitFloorplate.hpp`, `LabPlan.hpp`, `LabWorkGrid.hpp`, `LabTowerHomes.hpp`, `LabInteriorTower.cpp` |
 | lab-work-rooms | 12k | `BuildingKit.hpp`, `KitPlan.hpp`, `LabPlan.hpp`, `LabFurnish.hpp`, `LabInteriorWorkRooms.cpp` |
 | lab-homes | 7k | `LabPlan.hpp`, `LabInteriorHomes.cpp` |
-| boot-assets | 3k | `BootAssets.hpp`, `BootAssets.cpp`: the boot's CPU half - the texture decodes and model imports enqueued on NEE's loader, held by role until the main thread consumes them |
-| rendering | 21k | `GameRenderer.hpp`, `GameRenderer.cpp`, `Finish.hpp`, `Props.hpp`, `Props.cpp`, `ModelSet.hpp`, `FigureTests.cpp`, `Rain.hpp`, `Rain.cpp`, `OrbitCamera.hpp` |
+| boot-assets | 5k | `BootAssets.hpp`, `BootAssets.cpp`, `ModelStoreTests.cpp`: the boot's CPU half - the texture decodes and model imports enqueued on NEE's loader, held by role until the main thread consumes them |
+| rendering | 19k | `GameRenderer.hpp`, `GameRenderer.cpp`, `Finish.hpp`, `Props.hpp`, `Props.cpp`, `ModelSet.hpp`, `Rain.hpp`, `Rain.cpp`, `OrbitCamera.hpp` |
 | palette | 2k | `MaterialPalette.cpp` |
 | interior-windows | 14k | `InteriorWindows.hpp`, `InteriorWindows.cpp`, `InteriorWindowLook.hpp`, `InteriorWindowLook.cpp`, `InteriorWindowTests.cpp`, `InteriorWindow.vsh`, `InteriorWindow.fsh`, `make_interior_atlas.py` |
 | ui | 18k | `main.cpp`, `Game.hpp`, `GameWindow.cpp`, `GameSelection.cpp`, `GamePanels.cpp`, `GameLookAt.cpp`, `SimulationHost.hpp`, `Platform.hpp` |
@@ -124,7 +124,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | robot-assets | 8k | `RobotAssets.hpp`, `RobotAssets.cpp`, `RobotAssetsTests.cpp` |
 | robot-crowds | 4k | `RobotCrowds.hpp`, `RobotCrowds.cpp`, `RobotCrowdsTests.cpp` |
 | robot-pack | 9k | `scripts/pack_robot_parts.py`, `make_robot_clips.py` |
-| robot-trial | 8k | `tools/robot_trial/main.cpp`, `Figures.hpp`, `Figures.cpp`, `RobotCrowds.hpp` |
+| robot-trial | 6k | `tools/robot_trial/main.cpp`, `Figures.hpp`, `Figures.cpp`, `RobotCrowds.hpp` |
 | startup | 9k | `Startup.hpp`, `Startup.cpp`, `UserData.hpp`, `Platform.hpp`, `UserDataTests.cpp` |
 | loading-screen | 1k | `LoadingScreen.hpp`, `LoadingScreen.cpp` |
 | menu | 7k | `MainMenu.hpp`, `MainMenu.cpp`, `MenuTests.cpp` |
@@ -135,7 +135,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | body-lists | 2k | `BodyLists.hpp`, `BodyLists.cpp`, `BodyListsTests.cpp` |
 | route-lists | 2k | `RouteLists.hpp`, `RouteLists.cpp`, `RouteListsTests.cpp` |
 | sockets | 1k | `Sockets.hpp`, `SocketsTests.cpp` |
-| metro-models | 5k | `export_forma.py`, `MetroModelTests.cpp` (the car's models in `assets/forma/metro_*.forma`, task T1, and the robot's parts in `robot_*.forma`) |
+| metro-models | 5k | `export_forma.py`, `MetroModelTests.cpp` (the car's models in `assets/forma/metro_*.forma`, task T1) |
 | view-navigation | 13k | `CityView.hpp`, `CityViewInternal.hpp`, `CityNavigation.cpp`, `LabVertex.hpp` (the City panel's Navigation box: streets, robots' walks, the open floor's ways and spots, stairs, drawn by `LabLines` in `GamePanels.cpp`) |
 | metro-infra | 5k | `InfraLook.hpp`, `InfraLook.cpp`, `CityMetroInternal.hpp`, `ModelSet.hpp`, `InfraLookTests.cpp` (the viaduct, rails, piers, canopies, benches, sign posts and buffer stops as sculta models, `assets/forma/metro_*.forma`; placed from `CityMetro.cpp`, `CityTracks.cpp`, `CityDepots.cpp` through `CityView::AddInfra`) |
 | metro-look | 9k | `TrainLook.hpp`, `TrainLook.cpp`, `CityTrains.cpp`, `Sockets.hpp`, `MetroModelTests.cpp` (the car as drawn, task T3; turning wheelsets and where the lamps stand; the lamps are lit in `CityLights.cpp`) |
@@ -284,7 +284,7 @@ anonymous namespace. `docs/MODULES.md` says which files to open for a task.
 | `LabInteriorWalls.cpp` | Floor finishes, corridor walls with doors, party walls, the core's dog-leg stair and lift shafts |
 | `LabPanels.hpp` / `LabPanels.cpp` | The lab's parameter panels: massing, interiors (demand per home type, dorm residents per shower and kitchen), storey, facade, roof |
 | `LabLines.hpp` / `LabLines.cpp` | The lab's lines: block edges drawn over the lit frame, seen through (wireframe) or hidden behind the blocks' own depth (gizmos) |
-| `Props` | Box models of every prop and the robot figure; the figure's boxes name the part models (`PartMesh`) the view stretches onto them, loaded by `ModelSet.hpp`. |
+| `Props` | Box models of every prop, and the poses robots take at a spot. |
 | `Inspector` | The inspector window itself, the room page and the building page; a building going up says "Being built" with its site's link and lists its builders. |
 | `InspectorRobot.cpp` | The robot's page in the inspector: what it is doing now, its needs, wear, money, bank and landlord, its gang, its home and work with the site it is building, the people it knows and what it remembers. |
 | `Links.hpp/.cpp` | Clickable names in the inspector: `RoomLabel`, `ShowRoom`, `RoomLink`, `ShowRobot`, `RobotLink`. |

@@ -1,9 +1,8 @@
 #pragma once
 
 // A set of models, one per value of an enum (`Piece`), loaded once from
-// models/<folder>/<name>.obj: the robot figure's parts (PartMesh, Props.hpp)
-// and the metro's infrastructure (InfraPiece, InfraLook.hpp). A model that
-// does not load is left empty and its caller draws without it. Since task
+// models/<folder>/<name>.obj: the metro's infrastructure
+// (InfraPiece, InfraLook.hpp). A model that does not load is left empty and its caller draws without it. Since task
 // AH4 the load asks the boot's model store first (ModelMesh below).
 
 #include <array>
@@ -12,8 +11,6 @@
 #include <memory>
 #include <string>
 
-#include <glm/common.hpp>
-#include <glm/ext/vector_float3.hpp>
 #include <spdlog/spdlog.h>
 
 #include "BootAssets.hpp"
@@ -42,8 +39,6 @@ template <typename Ground>
 template <typename Piece, std::size_t N>
 struct ModelSet {
     std::array<std::unique_ptr<Mesh>, N> meshes{};
-    // The size each was modelled at, for a caller stretching it onto a box.
-    std::array<glm::vec3, N> sizes{};
     bool loaded{false};
 
     // `nameOf` gives a piece's file name, "" for a piece with no model.
@@ -62,8 +57,6 @@ struct ModelSet {
             const std::string name = ModelPath(folder, file);
             try {
                 meshes.at(index) = ModelMesh(ground, name, prepared);
-                const Bounds& bounds = meshes.at(index)->GetBounds();
-                sizes.at(index) = glm::max(bounds.max - bounds.min, glm::vec3(1e-4F));
             } catch (const std::exception& error) {
                 // The store lacked the piece and its synchronous import
                 // failed too. A store miss is a file the boot's task failed

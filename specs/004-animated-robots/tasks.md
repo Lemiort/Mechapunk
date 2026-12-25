@@ -137,10 +137,10 @@
 
 ### REQ-284: the box figure goes
 
-- [ ] T048 After the user has confirmed quickstart.md "In the game" 1 to 7: remove `RobotFigure`, `FigureBody` and `FigureBodyOf` from `app/Props.hpp`, `app/Props.cpp` and `app/CityViewInternal.hpp`, the robot models from `assets/models/robot` and `app/BootAssets.cpp`, `tests/FigureTests.cpp`, and the boxes of `tools/robot_trial/main.cpp`; keep what the lab or other props still use
-- [ ] T049 [P] Mark REQ-066 in `docs/requirements/robots-and-bodies.md` and the figure part of REQ-016 in `docs/requirements/gangs-and-crime.md` as not shown for now; rewrite REQ-259 to REQ-261 in `docs/requirements/building-lab.md` for the new robots
-- [ ] T050 [P] Add the two animation libraries to the credits in `docs/PLAYER_README.md` and `README.md`
-- [ ] T051 Close REQ-284 in `docs/requirements/animated-robots.md`; tick this file; report to the user the results against SC-001 to SC-010 and what comes later: a colour for each item, robots changing clothes and parts, and the state of the body on the figure
+- [X] T048 After the user has confirmed quickstart.md "In the game" 1 to 7: remove `RobotFigure`, `FigureBody` and `FigureBodyOf` from `app/Props.hpp`, `app/Props.cpp` and `app/CityViewInternal.hpp`, the robot models from `assets/models/robot` and `app/BootAssets.cpp`, `tests/FigureTests.cpp`, and the boxes of `tools/robot_trial/main.cpp`; keep what the lab or other props still use
+- [X] T049 [P] Mark REQ-066 in `docs/requirements/robots-and-bodies.md` and the figure part of REQ-016 in `docs/requirements/gangs-and-crime.md` as not shown for now; rewrite REQ-259 to REQ-261 in `docs/requirements/building-lab.md` for the new robots
+- [X] T050 [P] Add the two animation libraries to the credits in `docs/PLAYER_README.md` and `README.md`
+- [X] T051 Close REQ-284 in `docs/requirements/animated-robots.md`; tick this file; report to the user the results against SC-001 to SC-010 and what comes later: a colour for each item, robots changing clothes and parts, and the state of the body on the figure
 
 ## Dependencies and order
 

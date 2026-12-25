@@ -59,11 +59,6 @@ constexpr vec3 kConcrete{0.3F, 0.31F, 0.35F};
 
 constexpr vec3 kSelected{1.0F, 1.0F, 1.0F};
 
-constexpr std::array kRobotAccents{
-    vec3{0.85F, 0.3F, 0.2F}, vec3{0.2F, 0.55F, 0.85F}, vec3{0.9F, 0.75F, 0.2F},
-    vec3{0.3F, 0.7F, 0.4F},  vec3{0.7F, 0.35F, 0.8F},  vec3{0.25F, 0.75F, 0.75F},
-    vec3{0.9F, 0.5F, 0.15F}, vec3{0.55F, 0.55F, 0.6F}};
-
 inline vec3 StoreNeon(sim::RoomKind kind) {
     switch (kind) {
         case sim::RoomKind::Bar:
@@ -105,43 +100,6 @@ inline float SunHeight(double minuteOfDay) {
     constexpr double kDaylight = 14.0 * 60.0;
     const double phase = (minuteOfDay - kSunrise) / kDaylight;
     return static_cast<float>(std::sin(phase * std::numbers::pi));
-}
-
-// What a robot's body shows on its figure (task L, step L14): the parts and
-// the held items the frame carries, instead of a guess from the room it left.
-inline FigureBody FigureBodyOf(const RobotFrame& robot, const sim::BodySettings& settings) {
-    const auto part = [&](sim::BodyPart which) -> const sim::PartState& {
-        return sim::Part(robot.body, which);
-    };
-    FigureBody look;
-    look.limp = !part(sim::BodyPart::Legs).lost &&
-                part(sim::BodyPart::Legs).condition < settings.slowLegsCondition;
-    look.leftHand = !part(sim::BodyPart::LeftHand).lost;
-    look.rightHand = !part(sim::BodyPart::RightHand).lost;
-    for (std::size_t index = 0; index < robot.body.parts.size(); ++index) {
-        if (!robot.body.parts[index].lost && robot.body.parts[index].condition < kDentCondition) {
-            look.dents = static_cast<std::uint8_t>(look.dents | (1U << index));
-        }
-    }
-    for (const sim::HeldItem item : robot.held) {
-        look.shopping = look.shopping || item == sim::HeldItem::Shopping;
-        look.parcel = look.parcel || item == sim::HeldItem::Parcel;
-        look.baton = look.baton || item == sim::HeldItem::Baton;
-        look.tool = look.tool || item == sim::HeldItem::Tool;
-    }
-    return look;
-}
-
-// REQ-016
-inline vec3 Accent(sim::EntityId robot, std::uint32_t gangColor) {
-    if (gangColor != 0) {
-        return vec3{
-            static_cast<float>((gangColor >> 16) & 0xFF) / 255.0F,
-            static_cast<float>((gangColor >> 8) & 0xFF) / 255.0F,
-            static_cast<float>(gangColor & 0xFF) / 255.0F};
-    }
-    return kRobotAccents.at(static_cast<std::size_t>(
-        (robot.value * 2654435761ULL >> 9U) % kRobotAccents.size()));
 }
 
 // A building's plan metres to world units for its shape: `meters` turned by

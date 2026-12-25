@@ -15,7 +15,6 @@
 #include "ColorSpace.hpp"
 #include "InfraLook.hpp"
 #include "Mesh.hpp"
-#include "Props.hpp"
 #include "RobotStore.hpp"
 #include "SignAds.hpp"
 #include "TrainLook.hpp"
@@ -182,8 +181,8 @@ void EnqueueBootAssets(AsyncAssetLoader& loader, BootAssets& assets) {
     // kit's load names (kOrnaments, OrnamentName; index 0 is None, which
     // loads no file) with its _accent and _soft variants when the file
     // exists - the check the kit's load does today moves here, to where
-    // the boot names the files - the robot parts, the metro infrastructure
-    // and the train pieces. The consumers ask the store by these same
+    // the boot names the files - the metro infrastructure and the train
+    // pieces. The consumers ask the store by these same
     // paths (ModelSet.hpp, CityMassing.cpp, CityTrains.cpp): relative to
     // the working directory, models/<folder>/<name>.obj.
     for (int index = 1; index < kOrnaments; ++index) {
@@ -194,12 +193,6 @@ void EnqueueBootAssets(AsyncAssetLoader& loader, BootAssets& assets) {
             if (std::filesystem::exists(path)) {
                 enqueueModel(path, false);
             }
-        }
-    }
-    for (std::size_t index = 0; index < kPartMeshes; ++index) {
-        const char* file = PartMeshName(static_cast<PartMesh>(index));
-        if (file[0] != '\0') {
-            enqueueModel(ModelPath("robot", file), false);
         }
     }
     for (std::size_t index = 0; index < kInfraPieces; ++index) {

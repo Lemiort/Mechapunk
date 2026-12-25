@@ -24,11 +24,10 @@ and, for REQ-279, the comparison in [contracts/same-city.md](./contracts/same-ci
 ## The trial (agent, REQ-277)
 
 ```powershell
-build/build/Release/mechapunk-robot-trial.exe --robots 10000 --figure boxes
-build/build/Release/mechapunk-robot-trial.exe --robots 10000 --figure parts
+build/build/Release/mechapunk-robot-trial.exe --robots 10000
 ```
 
-No window appears. Each prints the time per picture on processor and graphics card for three views (city, district, street), the graphics memory, and writes a picture. Expected: parts take no longer than boxes in any view, and in the pictures no part is on another level than its robot. Run it only when nothing else uses the graphics card.
+No window appears. It prints the time per picture on processor and graphics card for four views (city, district, street, close), the graphics memory, and writes a picture. Expected: no view takes longer than the numbers for parts in REQ-283, and in the pictures no part is on another level than its robot. Run it only when nothing else uses the graphics card.
 
 ## Assets (agent, REQ-280)
 

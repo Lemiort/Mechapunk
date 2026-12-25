@@ -32,10 +32,10 @@ public:
                std::shared_ptr<const RobotDirectory> directory);
     // A robot at `position`, facing `yawDegrees` about +Y, `scale` world
     // units a metre. A walker's legs follow how far it has moved since the
-    // last picture. False when it cannot be drawn from parts, for the caller
-    // to draw its box figure.
-    [[nodiscard]] bool Add(std::uint64_t id, RobotAct act, glm::vec3 position,
-                           float yawDegrees, float scale, bool selected);
+    // last picture. One that has no look or clip is not drawn.
+    // REQ-284
+    void Add(std::uint64_t id, RobotAct act, glm::vec3 position,
+             float yawDegrees, float scale, bool selected);
     // Queues everyone added since `Begin`, seen from `camera`.
     void Submit(RenderQueue& queue, const Camera& camera);
 

@@ -1,8 +1,7 @@
 // REQ-277
 // The robot trial (task T012; specs/004-animated-robots/quickstart.md "The
-// trial"): draws a city of robots in a hidden window, as box figures or as
-// parts, and reports the time per picture for three views and the graphics
-// memory, with a picture of each view.
+// trial"): draws a city of robots in a hidden window and reports the time per
+// picture for four views and the graphics memory, with a picture of each view.
 
 #include <glad/gl.h>
 
@@ -46,7 +45,6 @@ constexpr GLenum kGpuMemoryAvailable = 0x9049;
 
 struct Options {
     std::size_t robots{10000};
-    bool parts{false};
     fs::path assets{"assets/robots"};
     fs::path out{"robot-trial"};
 };
@@ -72,9 +70,6 @@ std::optional<Options> Parse(int argc, char** argv) {
         const std::string value = argv[index + 1];
         if (name == "--robots") {
             options.robots = std::stoul(value);
-        } else if (name == "--figure" &&
-                   (value == "boxes" || value == "parts")) {
-            options.parts = value == "parts";
         } else if (name == "--assets") {
             options.assets = value;
         } else if (name == "--out") {
@@ -130,11 +125,8 @@ void Run(const Options& options) {
         .SetShadowsEnabled(false);
 
     const auto loadedFrom = std::chrono::steady_clock::now();
-    const auto figures =
-        options.parts
-            ? trial::MakePartFigures(renderer.Assets(), options.robots,
-                                     options.assets)
-            : trial::MakeBoxFigures(renderer.Assets(), options.robots);
+    const auto figures = trial::MakePartFigures(
+        renderer.Assets(), options.robots, options.assets);
     std::println("loaded in {:.2f} s",
                  std::chrono::duration<double>(
                      std::chrono::steady_clock::now() - loadedFrom)
@@ -142,9 +134,8 @@ void Run(const Options& options) {
 
     std::array<GLuint, 2> stamps{};
     glGenQueries(2, stamps.data());
-    std::println("{} robots, {}, {}x{}; medians of {} frames", options.robots,
-                 options.parts ? "parts" : "boxes", kWidth, kHeight,
-                 kMeasuredFrames);
+    std::println("{} robots, {}x{}; medians of {} frames", options.robots,
+                 kWidth, kHeight, kMeasuredFrames);
     RenderQueue queue;
     float seconds = 0.0F;
     for (const View& view : kViews) {
@@ -199,9 +190,7 @@ void Run(const Options& options) {
             }
         }
         const fs::path picture =
-            options.out / std::format("{}-{}.png",
-                                      options.parts ? "parts" : "boxes",
-                                      view.name);
+            options.out / std::format("parts-{}.png", view.name);
         glBindFramebuffer(GL_READ_FRAMEBUFFER, 0);
         if (const auto saved = SaveScreenshot(picture, kWidth, kHeight);
             !saved) {
@@ -215,9 +204,7 @@ void Run(const Options& options) {
                      picture.string());
     }
     glDeleteQueries(2, stamps.data());
-    if (options.parts) {
-        std::println("crowds: {}", figures->CrowdCount());
-    }
+    std::println("crowds: {}", figures->CrowdCount());
     if (const auto freeNow = FreeMemory(); freeAtStart && freeNow) {
         std::println("graphics memory: {:.0f} MiB", *freeAtStart - *freeNow);
     } else {
@@ -233,7 +220,7 @@ int main(int argc, char** argv) {
         if (!options) {
             std::println(stderr,
                          "usage: mechapunk-robot-trial [--robots N] "
-                         "[--figure boxes|parts] [--assets DIR] [--out DIR]");
+                         "[--assets DIR] [--out DIR]");
             return 2;
         }
         // The paths given are the caller's; the game's shaders and models sit

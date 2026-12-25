@@ -16,7 +16,7 @@ REQ coverage: REQ-056..REQ-067, REQ-089..REQ-091, REQ-102..REQ-108, REQ-262 (ope
 - REQ-063 | A damaged head worsens talks (bond divisor) and punctuality (extra late minutes); a damaged torso raises the activity charge drain. | sim/src/Social.cpp, tests/BodyTests.cpp
 - REQ-064 | Held items (Shopping, Parcel, Baton, Tool) are saved state; free hands limit picking up; robots drop items at home, and clock in and out at stations and sites. | sim/src/Body.cpp, tests/BodyTests.cpp
 - REQ-065 | Repairs: a clinic mends head and torso, the repair shop the worse of hands and legs; lost parts are replaced new at a clinic or dodgy second-hand at the black market; torso surgery when wear passes surgeryWear. | sim/src/BodyRepairs.cpp, tests/BodyTests.cpp
-- REQ-066 | The view shows the body (limp, missing hands, held items, dents); the robot page has a Body section; statistics count injuries, partsLost, partsFitted and torsoSurgeries. | app/InspectorRobot.cpp, tests/FigureTests.cpp
+- REQ-066 | The robot page has a Body section (the parts, their condition and what the hands hold); statistics count injuries, partsLost, partsFitted and torsoSurgeries. Not shown for now: limps, missing hands, held items and dents on the robots in the city, which are drawn from parts (REQ-284). | app/InspectorRobot.cpp, tests/BodyListsTests.cpp
 - REQ-067 | Save formats v42-v51: the body, held items, the injured memory kind and body day-counters are saved; body settings groups; validation refuses uncapped or broken states. | sim/src/Validation.cpp, tests/ValidationTests.cpp
 - REQ-089 | Needs update every 30 minutes for every robot; effects stay written per ten minutes, with kPeriodScale (3) multiplying them in Apply, clinic wear repair and MendParts, so day totals are equal. | sim/src/World.cpp, sim/src/WorldInternal.hpp
 - REQ-090 | Decide scores outings in kScoringPeriod (10) units; talks keep their ten-minute rhythm (kSocialPeriod). | sim/src/Outings.cpp, sim/src/World.cpp, sim/src/WorldInternal.hpp
@@ -57,4 +57,4 @@ REQ coverage: REQ-056..REQ-067, REQ-089..REQ-091, REQ-102..REQ-108, REQ-262 (ope
 
 ## Pending user checks
 
-- User to check arm, dent and tool placement on the figure in the game (the figure and the robot page were not looked at).
+- User to check the robot page's Body section in the game (it was not looked at).

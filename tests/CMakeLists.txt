@@ -93,7 +93,7 @@ add_executable(
     BodyListsTests.cpp
     RouteListsTests.cpp
     ChronicleListsTests.cpp
-    FigureTests.cpp
+    ModelStoreTests.cpp
     GangListsTests.cpp
     LineListsTests.cpp
     LayoutTests.cpp

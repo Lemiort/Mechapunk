@@ -40,10 +40,7 @@ inline constexpr std::uint32_t kRobotCatalogueVersion = 1;
 // which its file marks with a zero count and the crowds draw as nothing.
 inline constexpr std::size_t kRobotLevelCount = 6;
 
-// The robot's height in metres: the box figure's top today (app/Props.cpp -
-// the head box stands at 1.5 m with 0.28 m of height). The packed models'
-// height is settled with the assets (task T015); the level errors are
-// measured against this until then.
+// The robot's height in metres that the level errors are measured against.
 inline constexpr float kRobotHeight = 1.78F;
 
 // The height in pixels at which each level takes over, research.md R2: the

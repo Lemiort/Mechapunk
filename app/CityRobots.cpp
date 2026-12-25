@@ -273,19 +273,11 @@ void CityView::SubmitFloorRobots(RenderQueue& queue, const WorldFrame& frame,
             if (const auto walking = homeWalk(robot)) {
                 const bool selected = robot == selection.robot;
                 const auto [origin, direction] = *walking;
-                const float phase =
-                    static_cast<float>(renderTick * 75.0 / 0.75) * std::numbers::pi_v<float>;
                 const float yaw =
                     glm::degrees(std::atan2(direction.x, direction.z));
                 // REQ-282
-                if (cast == nullptr ||
-                    !cast->Add(robot.value, RobotAct::Walking, origin, yaw, kS,
-                               selected)) {
-                    SubmitModel(queue,
-                            RobotFigure(Pose::Walking, phase,
-                                        selected ? kSelected : Accent(robot, robotFrame ? robotFrame->gangColor : 0),
-                                        robotFrame ? FigureBodyOf(*robotFrame, frame.settings.body) : FigureBody{}),
-                            origin, yaw, 0.0F, vec3(1.0F), kS);
+                if (cast != nullptr) {
+                    cast->Add(robot.value, RobotAct::Walking, origin, yaw, kS, selected);
                 }
                 robotMarkers_.push_back({.id = robot,
                                          .position = origin + vec3{0.0F, 0.9F * kS, 0.0F},
@@ -303,15 +295,8 @@ void CityView::SubmitFloorRobots(RenderQueue& queue, const WorldFrame& frame,
             const RobotAct act = lying                       ? RobotAct::Lying
                                  : spot.pose == Pose::Sitting ? RobotAct::Sitting
                                                               : RobotAct::Standing;
-            if (cast == nullptr ||
-                !cast->Add(robot.value, act, origin, spot.yawDegrees + yawOffset,
-                           kS, selected)) {
-                SubmitModel(queue,
-                        RobotFigure(lying ? Pose::Standing : spot.pose, 0.0F,
-                                    selected ? kSelected : Accent(robot, robotFrame ? robotFrame->gangColor : 0),
-                                    robotFrame ? FigureBodyOf(*robotFrame, frame.settings.body) : FigureBody{}),
-                        origin, spot.yawDegrees + yawOffset, lying ? -90.0F : 0.0F,
-                        vec3(1.0F), kS);
+            if (cast != nullptr) {
+                cast->Add(robot.value, act, origin, spot.yawDegrees + yawOffset, kS, selected);
             }
             if (spot.item) {
                 SubmitModel(queue, Prop(spot.item->kind),

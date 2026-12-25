@@ -99,8 +99,9 @@ someone works there.
   plate and a cup at the diner or in their kitchen, a mug on the office
   desk, a basket in hand at the shop shelves.
 
-Furniture and robots are built from boxes in `app/Props.cpp`, one catalog
-entry per kind, so each can later be replaced by a model. Floor plans are
+Furniture is built from boxes in `app/Props.cpp`, one catalog entry per kind,
+so each can later be replaced by a model. Robots are drawn from the body parts
+and clothes they wear, models in `assets/robots/`. Floor plans are
 laid out in `app/Interior*.cpp`, with the way into every room and to every
 spot in it; `layout_tests` checks that none of them goes through a wall.
 
@@ -348,3 +349,9 @@ conan install . --output-folder=build --build=missing --build=editable -s build_
 
 Re-run `conan install` after moving the submodule when the engine's
 `conanfile.py` changed, so its dependencies and build tree are up to date.
+
+## Credits
+
+The robots' movements come from the Universal Animation Library and the
+Universal Animation Library 2 by [Quaternius](https://quaternius.com), both
+CC0 1.0 (public domain). Details are in `assets/robots/CREDITS.md`.

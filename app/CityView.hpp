@@ -613,7 +613,6 @@ private:
     // The car's meshes (TrainLook.hpp), loaded with the first train.
     void LoadTrainMeshes();
     bool trainLoaded_{false};
-    ModelSet<PartMesh, kPartMeshes> partMeshes_;
     ModelSet<InfraPiece, kInfraPieces> infraMeshes_;
     void AddInfra(const InfraItem& item);  // A static infrastructure model.
     std::vector<LabVertex> navLines_;

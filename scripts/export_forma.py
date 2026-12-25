@@ -23,7 +23,6 @@ SCULLA = pathlib.Path("D:/Projects/sculta/target/release/sculta.exe")
 SOURCES = ROOT / "assets" / "forma"
 MODELS = ROOT / "assets" / "models" / "deco"
 METRO = ROOT / "assets" / "models" / "metro"
-ROBOT = ROOT / "assets" / "models" / "robot"
 # Models shaded smooth: their faces share normals across edges sharper than
 # SMOOTH_CREASE degrees apart, so the metro car's rounded roof reads as a
 # curve, not as stripes; real corners stay sharp.
@@ -32,9 +31,9 @@ SMOOTH_CREASE = 40.0
 
 
 def target_of(name: str) -> pathlib.Path:
-    """The OBJ a model exports to: the metro car's (task T1) and the robot's in their own folders."""
+    """The OBJ a model exports to: the metro car's (task T1) in their own folder."""
     # REQ-155
-    folder = METRO if name.startswith("metro_") else ROBOT if name.startswith("robot_") else MODELS
+    folder = METRO if name.startswith("metro_") else MODELS
     folder.mkdir(parents=True, exist_ok=True)
     return folder / f"{name}.obj"
 

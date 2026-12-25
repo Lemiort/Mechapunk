@@ -1,7 +1,7 @@
 #pragma once
 
-// The two ways the trial draws its city of robots (task T012, REQ-277): the
-// box figures of today, or parts in crowds (app/RobotCrowds.hpp).
+// The trial's city of robots (task T012, REQ-277), drawn from parts in crowds
+// (app/RobotCrowds.hpp).
 
 #include <cstddef>
 #include <filesystem>
@@ -39,14 +39,11 @@ public:
                         float seconds) = 0;
     // Whether nothing is being loaded for the view any more.
     [[nodiscard]] virtual bool Settled() const { return true; }
-    // The parts with full-size pictures; 0 for the box figures.
+    // The parts with full-size pictures.
     [[nodiscard]] virtual std::size_t FullParts() const { return 0; }
-    // The crowds the robots are drawn in; 0 for the box figures.
+    // The crowds the robots are drawn in.
     [[nodiscard]] virtual std::size_t CrowdCount() const { return 0; }
 };
-
-[[nodiscard]] std::unique_ptr<Figures> MakeBoxFigures(RenderAssets& assets,
-                                                      std::size_t robots);
 
 // Reads clips.glb, catalogue.json, the part files and the pictures from
 // `directory`. Throws std::runtime_error with the reason.

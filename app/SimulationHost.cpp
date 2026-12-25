@@ -430,6 +430,7 @@ void SimulationHost::Publish(bool fresh) {
                 robotFrame.arrivesAt = walk->arrivesAt;
             }
         }
+        // REQ-016
         // Look up gang colour for this robot.
         if (robot.gang.value != 0 && gangs_ != nullptr) {
             for (const sim::Gang& gang : *gangs_) {

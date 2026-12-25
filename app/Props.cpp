@@ -28,7 +28,6 @@ constexpr vec3 kGreen{0.2F, 0.9F, 0.4F};
 constexpr vec3 kYellow{0.95F, 0.75F, 0.1F};
 constexpr vec3 kLeaf{0.15F, 0.48F, 0.2F};
 constexpr vec3 kPot{0.5F, 0.3F, 0.25F};
-constexpr vec3 kChrome{0.7F, 0.72F, 0.76F};
 constexpr vec3 kLampShade{0.85F, 0.78F, 0.6F};
 constexpr vec3 kBulb{1.0F, 0.95F, 0.8F};
 constexpr vec3 kTailLight{1.0F, 0.08F, 0.05F};
@@ -36,8 +35,6 @@ constexpr vec3 kBottle{0.12F, 0.45F, 0.22F};
 constexpr vec3 kAmber{0.85F, 0.55F, 0.15F};
 constexpr vec3 kFood{0.75F, 0.4F, 0.2F};
 constexpr vec3 kBasket{0.85F, 0.15F, 0.2F};
-constexpr vec3 kPaperBag{0.78F, 0.62F, 0.4F};
-constexpr vec3 kParcel{0.42F, 0.3F, 0.18F};
 constexpr std::array<vec3, 6> kGoods{
     vec3{0.85F, 0.2F, 0.2F}, vec3{0.2F, 0.5F, 0.9F}, vec3{0.95F, 0.8F, 0.2F},
     vec3{0.3F, 0.8F, 0.4F},  vec3{0.8F, 0.4F, 0.9F}, vec3{0.9F, 0.55F, 0.2F}};
@@ -381,171 +378,6 @@ const PropModel& Prop(PropKind kind) {
         found = cache.emplace(kind, Make(kind)).first;
     }
     return found->second;
-}
-
-PropModel RobotFigure(Pose pose, float phase, vec3 accent, Carried carried) {
-    return RobotFigure(pose, phase, accent,
-                       FigureBody{.shopping = carried == Carried::ShoppingBag,
-                                  .parcel = carried == Carried::Parcel});
-}
-
-const char* PartMeshName(PartMesh mesh) {
-    using enum PartMesh;
-    switch (mesh) {
-        case RobotHead: return "robot_head";
-        case RobotTorso: return "robot_torso";
-        case RobotUpperArm: return "robot_upper_arm";
-        case RobotForearm: return "robot_forearm";
-        case RobotHand: return "robot_hand";
-        case RobotThigh: return "robot_thigh";
-        case RobotShin: return "robot_shin";
-        case RobotFoot: return "robot_foot";
-        case None:
-        case Count: break;
-    }
-    return "";
-}
-
-namespace {
-// A robot's parts are painted steel; glass stays as it is.
-PropModel Painted(PropModel model) {
-    for (PropPart& part : model) {
-        if (!part.glass) {
-            part.finish = Finish::Satin;
-        }
-    }
-    return model;
-}
-}  // namespace
-
-PropModel RobotFigure(Pose pose, float phase, vec3 accent, const FigureBody& body) {
-    using Mesh = PartMesh;
-    const auto dented = [&](std::size_t part) { return ((body.dents >> part) & 1U) != 0; };
-    const float swing = pose == Pose::Walking ? std::sin(phase) * 28.0F : 0.0F;
-    PropModel m;
-    // A segment of a limb: from `from` to `to` meters below its joint at
-    // `pivot`, swung by `angle` with the rest of the limb, drawn as `mesh`.
-    // `forward` moves it ahead of the limb's line (a foot).
-    const auto segment = [](vec3 pivot, float from, float to, float thickness, float angle, vec3 color,
-                            Mesh mesh, float depth = 0.0F, float forward = 0.0F) {
-        return PropPart{.pivot = pivot,
-                        .base = {0.0F, -to, forward},
-                        .size = {thickness, to - from, depth > 0.0F ? depth : thickness},
-                        .angleX = angle,
-                        .color = color,
-                        .mesh = mesh};
-    };
-    // An arm from its shoulder: the upper arm, the forearm and, unless it is
-    // lost, the hand, 0.62 m in all.
-    const auto arm = [&](vec3 shoulder, float angle, bool hand) {
-        m.push_back(segment(shoulder, 0.0F, 0.28F, 0.11F, angle, kChrome, Mesh::RobotUpperArm));
-        m.push_back(segment(shoulder, 0.28F, 0.52F, 0.1F, angle, kChrome, Mesh::RobotForearm));
-        if (hand) {
-            m.push_back(segment(shoulder, 0.52F, 0.62F, 0.11F, angle, kDarkMetal, Mesh::RobotHand));
-        }
-    };
-    if (pose == Pose::Sitting) {
-        // Hips on a 0.45 m seat, thighs forward, shins down.
-        constexpr float kHip = 0.45F;
-        PropPart torso = Box(0, kHip, 0, 0.46F, 0.62F, 0.28F, accent);
-        torso.mesh = Mesh::RobotTorso;
-        m.push_back(torso);
-        for (const float side : {-0.11F, 0.11F}) {
-            m.push_back(segment({side, kHip + 0.08F, 0}, 0.0F, 0.45F, 0.17F, -90.0F, kDarkMetal, Mesh::RobotThigh));
-            PropPart shin = Box(side, 0.08F, 0.4F, 0.15F, kHip - 0.08F, 0.15F, kDarkMetal);
-            shin.mesh = Mesh::RobotShin;
-            m.push_back(shin);
-            PropPart foot = Box(side, 0.0F, 0.45F, 0.15F, 0.08F, 0.26F, kDarkMetal);
-            foot.mesh = Mesh::RobotFoot;
-            m.push_back(foot);
-        }
-        arm({0.11F * 2.7F, kHip + 0.6F, 0}, -40.0F, body.rightHand);
-        arm({-0.11F * 2.7F, kHip + 0.6F, 0}, -40.0F, body.leftHand);
-        PropPart head = Box(0, kHip + 0.65F, 0, 0.3F, 0.28F, 0.3F, kChrome);
-        head.mesh = Mesh::RobotHead;
-        m.push_back(head);
-        m.push_back(Box(0, kHip + 0.73F, 0.15F, 0.24F, 0.07F, 0.03F, kNeonCyan));
-        if (dented(0)) {
-            m.push_back(Box(0.08F, kHip + 0.78F, 0.1F, 0.1F, 0.1F, 0.1F, kBlack));
-        }
-        if (dented(1)) {
-            m.push_back(Box(-0.1F, kHip + 0.3F, 0.12F, 0.14F, 0.14F, 0.06F, kBlack));
-        }
-        return Painted(std::move(m));
-    }
-    // Standing, walking, and lying (the standing figure tipped onto its
-    // back by whoever places it).
-    PropPart torso = Box(0, 0.85F, 0, 0.46F, 0.62F, 0.28F, accent);
-    torso.mesh = Mesh::RobotTorso;
-    m.push_back(torso);
-    for (const float side : {-0.11F, 0.11F}) {
-        // A limp halves the swing of the left leg. The leg: thigh, shin and
-        // foot, 0.85 m from the hip to the ground, swinging as one.
-        const float legSwing = (side < 0.0F ? swing : -swing) * (side < 0.0F && body.limp ? 0.5F : 1.0F);
-        const vec3 hip{side, 0.85F, 0.0F};
-        m.push_back(segment(hip, 0.0F, 0.42F, 0.17F, legSwing, kDarkMetal, Mesh::RobotThigh));
-        m.push_back(segment(hip, 0.42F, 0.77F, 0.15F, legSwing, kDarkMetal, Mesh::RobotShin));
-        m.push_back(segment(hip, 0.77F, 0.85F, 0.15F, legSwing, kDarkMetal, Mesh::RobotFoot, 0.26F, 0.05F));
-    }
-    PropPart head = Box(0, 1.5F, 0, 0.3F, 0.28F, 0.3F, kChrome);
-    head.mesh = Mesh::RobotHead;
-    m.push_back(head);
-    m.push_back(Box(0, 1.58F, 0.15F, 0.24F, 0.07F, 0.03F, kNeonCyan));
-    // The arms, the right one swinging with the old shopping bag's angle, the
-    // left one against it; a lost hand leaves the arm bare.
-    const vec3 rightShoulder{0.11F * 2.7F, 1.45F, 0.0F};
-    const vec3 leftShoulder{-0.11F * 2.7F, 1.45F, 0.0F};
-    arm(rightShoulder, swing, body.rightHand);
-    arm(leftShoulder, -swing, body.leftHand);
-    if (body.shopping) {
-        // Hanging from the right hand, swinging with the arm.
-        m.push_back(PropPart{.pivot = rightShoulder,
-                             .base = {0.0F, -0.98F, 0.0F},
-                             .size = {0.12F, 0.32F, 0.3F},
-                             .angleX = swing,
-                             .color = kPaperBag});
-        m.push_back(PropPart{.pivot = rightShoulder,
-                             .base = {0.0F, -0.68F, 0.0F},
-                             .size = {0.02F, 0.08F, 0.16F},
-                             .angleX = swing,
-                             .color = kPaperBag});
-    }
-    if (body.parcel) {
-        // Under the left arm.
-        m.push_back(Box(-0.3F, 1.0F, 0.04F, 0.2F, 0.24F, 0.36F, kParcel));
-        m.push_back(Box(-0.3F, 1.1F, 0.04F, 0.21F, 0.03F, 0.37F, kYellow));
-    }
-    if (body.baton) {
-        // A baton held forward in the right hand.
-        m.push_back(PropPart{.pivot = rightShoulder, .base = {0.0F, -0.62F, 0.2F},
-                             .size = {0.04F, 0.04F, 0.45F}, .angleX = swing, .color = kBlack});
-    }
-    if (body.tool) {
-        // A tool in the left hand.
-        m.push_back(PropPart{.pivot = leftShoulder, .base = {0.0F, -0.72F, 0.0F},
-                             .size = {0.07F, 0.22F, 0.07F}, .angleX = -swing, .color = kYellow});
-    }
-    // Dents on the parts that are badly damaged.
-    if (dented(0)) {
-        m.push_back(Box(0.08F, 1.6F, 0.1F, 0.1F, 0.1F, 0.1F, kBlack));
-    }
-    if (dented(1)) {
-        m.push_back(Box(-0.1F, 0.95F, 0.12F, 0.14F, 0.14F, 0.06F, kBlack));
-    }
-    if (dented(2)) {
-        m.push_back(PropPart{.pivot = leftShoulder, .base = {0.0F, -0.3F, 0.0F},
-                             .size = {0.11F, 0.1F, 0.11F}, .angleX = -swing, .color = kBlack});
-    }
-    if (dented(3)) {
-        m.push_back(PropPart{.pivot = rightShoulder, .base = {0.0F, -0.3F, 0.0F},
-                             .size = {0.11F, 0.1F, 0.11F}, .angleX = swing, .color = kBlack});
-    }
-    if (dented(4)) {
-        m.push_back(PropPart{.pivot = {-0.11F, 0.85F, 0.0F}, .base = {0.0F, -0.5F, 0.0F},
-                             .size = {0.19F, 0.12F, 0.19F}, .angleX = swing * (body.limp ? 0.5F : 1.0F),
-                             .color = kBlack});
-    }
-    return Painted(std::move(m));
 }
 
 }  // namespace mechapunk

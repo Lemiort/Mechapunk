@@ -173,7 +173,7 @@ add_executable(mechapunk-buildings
     app/UiTheme.cpp)
 target_link_libraries(mechapunk-buildings PRIVATE mechapunk_layout nee::nee mechapunk::sim)
 
-# The robot trial: times box figures against parts in a hidden window.
+# The robot trial: times a city of robots in a hidden window.
 add_executable(mechapunk-robot-trial
     tools/robot_trial/main.cpp
     tools/robot_trial/Figures.cpp
