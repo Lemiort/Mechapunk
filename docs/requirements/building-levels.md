@@ -16,7 +16,7 @@ What and why: every building is drawn with all its pieces however far away it is
 
 ## Changing buildings, flying and faults (REQ-289, 2026-12-26)
 
-Reference city, 1600x900, noon, in `mechapunk-building-trial --parts b` with the game's own view. REQ-289 stays open until the user has tried it in the game and the depots are decided on.
+Reference city, 1600x900, noon, in `mechapunk-building-trial --parts b` with the game's own view. The user tried it in the game on 2026-12-26: the loading screen counts the buildings, no change of level catches the eye, a far building opens and closes, and no stutter shows at high speed while buildings go up or come down. REQ-289 stays open until the depots are decided on.
 
 - Shown at once: buildings demolished, put back, scaffolded, finished, opened and closed at about 60, 250, 500 and 2,800 m are right in the next picture, and afterwards the picture is that of before. Only a building between 400 and 440 m may come back simple where it was medium: a new building takes its level without the margin.
 - One building, whole update (2.5 ms of it is there without any change): finishing one takes 2.4 ms in the middle of all 1,045 buildings, 11 at 99 of 100, 20 at most; adding one 3.5, 17 and 20. It was about 49 ms more than a usual picture for any building that came or went, because all parks of the city were made again: `ParkPlan` now makes only those beside the lot. The slow ones are a few large buildings whose rooms take long to plan.

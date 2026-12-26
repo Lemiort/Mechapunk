@@ -118,7 +118,7 @@
 **Independent test**: the flight of T016 with the game's classes, and the user's check in the game.
 
 - [X] T044 [US4] Repeat the flight of T016 with the game's classes in `tools/building_trial/main.cpp`, also at the camera's highest speed and with small movements at 100 and 400 m; measure the slowest picture after a camera jump and propose a limit; adjust distances and margin in `app/BuildingLevel.hpp` within SC-001
-- [ ] T045 [US4] Hand the user quickstart.md "In the game" 1, 2, 5 and 6, and correct what they find in `app/BuildingLevel.cpp` or `assets/shaders/SimpleFacade.fsh` (SC-007)
+- [ ] T045 [US4] (1 and 2 confirmed by the user on 2026-12-26; 5 and 6, metro and shadows, not reported yet) Hand the user quickstart.md "In the game" 1, 2, 5 and 6, and correct what they find in `app/BuildingLevel.cpp` or `assets/shaders/SimpleFacade.fsh` (SC-007)
 
 ## Phase 7: US5 - Changes to buildings show at once (P2)
 
@@ -130,7 +130,7 @@
 
 - [X] T046 [US5] In `tools/building_trial/main.cpp` open, close, add, change and remove buildings at three distances, one alone and many in one picture, and print the slowest picture against the average (SC-006); check pictures before and after for the building and its neighbours
 - [ ] T047 [US5] (done but for the depots, about 70 ms: see `docs/requirements/building-levels.md`) Correct what misses SC-006 in `app/BuildingDistricts.cpp`; measure the time to open the reference city against the build before (SC-008), and make the forms and first districts behind the loading screen in `app/CityView.cpp` with progress shown (FR-017)
-- [ ] T048 [US5] Run quickstart.md "Faults (agent)" with a missing and with a cut-off catalogue and picture, each logged and drawn at Medium; record it in `docs/requirements/building-levels.md`; hand the user quickstart.md "In the game" 3 and 4; close REQ-289
+- [ ] T048 [US5] (faults done, 3 and 4 confirmed by the user on 2026-12-26; REQ-289 waits for the depots of T047) Run quickstart.md "Faults (agent)" with a missing and with a cut-off catalogue and picture, each logged and drawn at Medium; record it in `docs/requirements/building-levels.md`; hand the user quickstart.md "In the game" 3 and 4; close REQ-289
 
 **Checkpoint**: the MVP is complete.
 
