@@ -77,6 +77,7 @@ Checked on 2026-12-24 and 25 by reading the code of the game and of NEE `1538ec6
 
 - **Decision**: draw it in crowds of its own, made when first needed, with copies of its materials lit all over in the highlight colour and 1.2 times as large, as today.
 - **Rationale**: crowds have no colour for each instance. Single meshes could play the same clips, but NEE would pick a level for each part by the part's own bounds; crowds give all parts one level.
+- **Changed on 2026-12-26**: at the user's wish the selected robot is marked by an outline only (REQ-282). It is drawn with the others; its own crowds are drawn once more into a depth mask, and a white line goes round it.
 
 ## R10. Clear clothes
 

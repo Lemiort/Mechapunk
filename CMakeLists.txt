@@ -108,6 +108,7 @@ add_executable(mechapunk
     app/RobotPictures.cpp
     app/RobotStore.cpp
     app/GameRenderer.cpp
+    app/SelectionOutline.cpp
     app/GraphicsSettings.cpp
     app/MaterialPalette.cpp
     app/InteriorWindowLook.cpp
@@ -182,6 +183,7 @@ add_executable(mechapunk-buildings
     app/LabLines.cpp
     app/LabPanels.cpp
     app/GameRenderer.cpp
+    app/SelectionOutline.cpp
     app/MaterialPalette.cpp
     app/InteriorWindowLook.cpp
     app/Rain.cpp
@@ -198,6 +200,7 @@ add_executable(mechapunk-robot-trial
     app/RobotPictures.cpp
     app/RobotStore.cpp
     app/GameRenderer.cpp
+    app/SelectionOutline.cpp
     app/MaterialPalette.cpp
     app/InteriorWindowLook.cpp
     app/Rain.cpp)
@@ -242,6 +245,7 @@ add_executable(mechapunk-building-trial
     app/RobotPictures.cpp
     app/RobotStore.cpp
     app/GameRenderer.cpp
+    app/SelectionOutline.cpp
     app/MaterialPalette.cpp
     app/InteriorWindowLook.cpp
     app/Rain.cpp
@@ -283,6 +287,7 @@ add_executable(mechapunk-facade-bake
     app/RobotPictures.cpp
     app/RobotStore.cpp
     app/GameRenderer.cpp
+    app/SelectionOutline.cpp
     app/MaterialPalette.cpp
     app/InteriorWindowLook.cpp
     app/Rain.cpp

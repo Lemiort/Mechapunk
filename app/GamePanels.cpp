@@ -123,6 +123,9 @@ void Game::RenderFrame() {
         overcast));
     renderer_.SetWetness(rain_->Level());
     renderer_.Render(scene_, queue_, camera_.MakeCamera(width_, height_));
+    if (frame != nullptr) {
+        renderer_.Outline(cast_.Outlined(), camera_.MakeCamera(width_, height_));
+    }
     // The navigation debug lines, seen through everything.
     if (city_.showNavigation && !city_.NavigationLines().empty()) {
         if (!lines_) {

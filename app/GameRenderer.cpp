@@ -241,6 +241,7 @@ std::vector<GameRenderer::GlStep> GameRenderer::GlSteps() {
         {.label = "Compiling shaders and building pipelines",
          .run =
              [this] {
+                 outline_ = std::make_unique<SelectionOutline>();
                  meshShader_ = LoadShader({{"shaders/vertexShader.vsh", ShaderType::Vertex},
                                            {"shaders/fragmentShader.fsh",
                                             ShaderType::Fragment}});
@@ -449,6 +450,10 @@ void GameRenderer::Render(const Scene& scene, const RenderQueue& queue,
                 kDepthSlackPerNear * camera.GetZNear());
     deferredPipeline_->Render(view, *forwardPipeline_);
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
+}
+
+void GameRenderer::Outline(std::span<const InstanceGroupCommand> crowds, const Camera& camera) {
+    outline_->Draw(crowds, camera, gBuffer_->GetDepthTexture(), gBuffer_->GetWidth(), gBuffer_->GetHeight());
 }
 
 }  // namespace mechapunk

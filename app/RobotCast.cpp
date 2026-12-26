@@ -12,12 +12,6 @@
 #include "RobotStore.hpp"
 
 namespace mechapunk {
-namespace {
-
-constexpr float kSelectedScale = 1.2F;
-
-}  // namespace
-
 void RobotCast::Begin(float frameSeconds, bool paused,
                       std::shared_ptr<const RobotDirectory> directory) {
     // A paused city keeps its clock and every walker's step, so nobody moves.
@@ -55,9 +49,6 @@ void RobotCast::Add(std::uint64_t id, RobotAct act, glm::vec3 position,
     if (found->second.empty() || !clip) {
         return;
     }
-    if (selected) {
-        scale *= kSelectedScale;
-    }
     const float heading = glm::radians(yawDegrees);
     const glm::vec3 forward{std::sin(heading), 0.0F, std::cos(heading)};
     Gait& gait = gaits_[id];
@@ -76,15 +67,23 @@ void RobotCast::Add(std::uint64_t id, RobotAct act, glm::vec3 position,
         {.rounds = gait.rounds,
          .seconds = seconds_,
          .clipSeconds = clipSeconds});
-    (selected ? selected_ : drawn_)
-        .push_back({.id = id,
-                    .look = found->second,
-                    .place = position +
-                             (forward * (RobotClipShift(act) * scale)),
-                    .heading = heading,
-                    .clip = static_cast<std::uint32_t>(*clip),
-                    .clipSeconds = seconds,
-                    .scale = scale});
+    drawn_.push_back({.id = id,
+                      .look = found->second,
+                      .place = position + (forward * (RobotClipShift(act) * scale)),
+                      .heading = heading,
+                      .clip = static_cast<std::uint32_t>(*clip),
+                      .clipSeconds = seconds,
+                      .scale = scale});
+    if (selected) {
+        selected_.push_back(drawn_.back());
+    }
+}
+
+std::vector<InstanceGroupCommand> RobotCast::Outlined() const {
+    if (store_ == nullptr || store_->Crowds() == nullptr) {
+        return {};
+    }
+    return store_->Crowds()->Outlined();
 }
 
 void RobotCast::Submit(RenderQueue& queue, const Camera& camera, const ShadowReach& reach) {
@@ -101,7 +100,6 @@ void RobotCast::Submit(RenderQueue& queue, const Camera& camera, const ShadowRea
     const glm::mat4 viewProjection = camera.GetViewProjectionMatrix();
     heights_.assign(store_->PartCount(), 0.0F);
     TallestWearers(drawn_, view, viewProjection, heights_);
-    TallestWearers(selected_, view, viewProjection, heights_);
     store_->Pictures()->Update(heights_);
     for (std::vector<RobotToDraw>* robots : {&drawn_, &selected_}) {
         for (RobotToDraw& robot : *robots) {
@@ -111,7 +109,7 @@ void RobotCast::Submit(RenderQueue& queue, const Camera& camera, const ShadowRea
         }
     }
     crowds.Update(drawn_, cameraPosition, pixelsPerUnit);
-    crowds.UpdateHighlighted(selected_, cameraPosition, pixelsPerUnit);
+    crowds.UpdateOutlined(selected_, cameraPosition, pixelsPerUnit);
     crowds.Submit(queue);
 }
 

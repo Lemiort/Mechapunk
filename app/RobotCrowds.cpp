@@ -140,7 +140,8 @@ void RobotCrowdLists::Fill(std::span<const RobotToDraw> robots,
 }
 
 RobotCrowds::RobotCrowds(std::shared_ptr<Material> material, ModelData standIn,
-                         const AnimationSet& animations) {
+                         const AnimationSet& animations)
+    : material_(material) {
     standIn_ = std::make_unique<Mesh>(
         gsl_lite::not_null<std::shared_ptr<Material>>(std::move(material)),
         std::move(standIn));
@@ -156,10 +157,9 @@ void RobotCrowds::Add(RobotCrowdPart part) {
         const std::array<std::shared_ptr<const Material>, 1> materials{
             part.material};
         groups_.emplace_back(*meshes_.back(), materials, *clips_);
-        highlights_.push_back(part.highlight ? part.highlight : part.material);
     }
     lists_.reset();
-    highlightedLists_.reset();
+    outlinedLists_.reset();
 }
 
 RobotView RobotCrowds::ViewFrom(const glm::vec3& cameraPosition,
@@ -188,28 +188,28 @@ void RobotCrowds::Update(std::span<const RobotToDraw> robots,
     }
 }
 
-void RobotCrowds::UpdateHighlighted(std::span<const RobotToDraw> robots,
-                                    const glm::vec3& cameraPosition,
-                                    float pixelsPerUnit, float scale) {
+void RobotCrowds::UpdateOutlined(std::span<const RobotToDraw> robots,
+                                 const glm::vec3& cameraPosition,
+                                 float pixelsPerUnit, float scale) {
     if (groups_.empty()) {
         return;
     }
-    if (!highlightedLists_) {
-        highlightedLists_ = std::make_unique<RobotCrowdLists>(shapes_);
+    if (!outlinedLists_) {
+        outlinedLists_ = std::make_unique<RobotCrowdLists>(shapes_);
     }
-    highlightedLists_->Fill(robots,
-                            ViewFrom(cameraPosition, pixelsPerUnit, scale));
+    outlinedLists_->Fill(robots,
+                         ViewFrom(cameraPosition, pixelsPerUnit, scale));
     for (std::size_t crowd = 0; crowd < groups_.size(); ++crowd) {
         const std::span<const GroupInstance> list =
-            highlightedLists_->List(crowd);
-        auto found = highlighted_.find(crowd);
-        if (found == highlighted_.end()) {
+            outlinedLists_->List(crowd);
+        auto found = outlined_.find(crowd);
+        if (found == outlined_.end()) {
             if (list.empty()) {
                 continue;
             }
-            found = highlighted_
+            found = outlined_
                         .try_emplace(crowd, *meshes_[crowd],
-                                     std::span{&highlights_[crowd], 1},
+                                     std::array{material_},
                                      *clips_)
                         .first;
         }
@@ -220,13 +220,21 @@ void RobotCrowds::UpdateHighlighted(std::span<const RobotToDraw> robots,
 
 void RobotCrowds::Submit(RenderQueue& queue) const {
     // Each instance carries its own time in the clip.
-    const auto submit = [&queue](const InstanceGroup& group) {
+    for (const InstanceGroup& group : groups_) {
         if (group.GetInstanceCount() > 0) {
             queue.SubmitInstances(group, 0.0F);
         }
-    };
-    std::ranges::for_each(groups_, submit);
-    std::ranges::for_each(highlighted_ | std::views::values, submit);
+    }
+}
+
+std::vector<InstanceGroupCommand> RobotCrowds::Outlined() const {
+    std::vector<InstanceGroupCommand> crowds;
+    for (const InstanceGroup& group : outlined_ | std::views::values) {
+        if (group.GetInstanceCount() > 0) {
+            crowds.push_back({.group = group, .seconds = 0.0F});
+        }
+    }
+    return crowds;
 }
 
 }  // namespace mechapunk

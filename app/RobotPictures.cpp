@@ -118,9 +118,6 @@ RobotPictures::RobotPictures(std::filesystem::path directory,
 void RobotPictures::Put(std::size_t part, std::size_t kind,
                         const std::shared_ptr<Texture2D>& texture) {
     SetRobotPicture(*parts_[part].material, kind, texture);
-    if (kind != kEmissive) {
-        SetRobotPicture(*parts_[part].highlight, kind, texture);
-    }
 }
 
 void RobotPictures::Load(std::size_t part, std::size_t kind) {

@@ -128,8 +128,6 @@ struct RobotCrowdPart {
     std::vector<ModelData> fits;
     RobotPartTier tier{RobotPartTier::Body};
     std::shared_ptr<Material> material;
-    // What the selected robot wears it in.
-    std::shared_ptr<const Material> highlight;
 };
 
 // The crowds on the GPU. Create, update and destroy while the OpenGL context
@@ -150,14 +148,15 @@ public:
     void Update(std::span<const RobotToDraw> robots,
                 const glm::vec3& cameraPosition, float pixelsPerUnit,
                 float scale = 1.0F);
-    // The same for the robots drawn in the highlight materials (research.md
-    // R9). They have crowds of their own, so that they too take one level for
-    // all their parts.
-    void UpdateHighlighted(std::span<const RobotToDraw> robots,
-                           const glm::vec3& cameraPosition,
-                           float pixelsPerUnit, float scale = 1.0F);
+    // The same for the robots with an outline. They have crowds of their own
+    // besides those they are drawn in (research.md R9).
+    void UpdateOutlined(std::span<const RobotToDraw> robots,
+                        const glm::vec3& cameraPosition, float pixelsPerUnit,
+                        float scale = 1.0F);
     // Submits the crowds that have instances.
     void Submit(RenderQueue& queue) const;
+    // The crowds to draw an outline round (SelectionOutline.hpp).
+    [[nodiscard]] std::vector<InstanceGroupCommand> Outlined() const;
 
     // What the crowds' robots are measured with. There must be a crowd.
     [[nodiscard]] RobotView ViewFrom(const glm::vec3& cameraPosition,
@@ -173,15 +172,14 @@ private:
     // and destroyed first.
     std::vector<std::unique_ptr<Mesh>> meshes_;
     std::unique_ptr<Mesh> standIn_;
+    std::shared_ptr<const Material> material_;  // The outlined crowds', never seen.
     std::unique_ptr<BakedClips> clips_;
     std::vector<InstanceGroup> groups_;
     std::vector<RobotPartShape> shapes_;
-    // By crowd.
-    std::vector<std::shared_ptr<const Material>> highlights_;
     std::unique_ptr<RobotCrowdLists> lists_;
-    // The highlighted crowds by crowd, each made when it is first needed.
-    std::map<std::size_t, InstanceGroup> highlighted_;
-    std::unique_ptr<RobotCrowdLists> highlightedLists_;
+    // The outlined crowds by crowd, each made when it is first needed.
+    std::map<std::size_t, InstanceGroup> outlined_;
+    std::unique_ptr<RobotCrowdLists> outlinedLists_;
 };
 
 }  // namespace mechapunk

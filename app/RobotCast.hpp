@@ -2,8 +2,8 @@
 
 // The robots of one picture drawn from their parts (tasks T037, T038, T042;
 // REQ-282): the city view says who is where and doing what, and the cast
-// gives the crowds their looks, clips and times. The selected robot is drawn
-// on its own, highlighted and larger.
+// gives the crowds their looks, clips and times. The selected robot
+// gets an outline.
 
 #include <cstdint>
 #include <memory>
@@ -39,6 +39,8 @@ public:
              float yawDegrees, float scale, bool selected);
     // Queues those added since `Begin` that a picture from `camera` needs.
     void Submit(RenderQueue& queue, const Camera& camera, const ShadowReach& reach);
+    // The selected robot of the last `Submit`, for GameRenderer::Outline.
+    [[nodiscard]] std::vector<InstanceGroupCommand> Outlined() const;
 
 private:
     // Where a robot was last drawn and how many rounds its legs have made.

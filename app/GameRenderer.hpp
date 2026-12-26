@@ -28,6 +28,7 @@
 #include "RenderQueue.hpp"
 #include "RenderSettings.hpp"
 #include "Scene.hpp"
+#include "SelectionOutline.hpp"
 #include "Shader.hpp"
 #include "Texture.hpp"
 #include "mechapunk/sim/City.hpp"
@@ -235,6 +236,9 @@ public:
     // framebuffer, which stays bound for UI drawn on top.
     void Render(const Scene& scene, const RenderQueue& queue,
                 const Camera& camera);
+    // Draws an outline round `crowds` over the picture Render has just made.
+    // REQ-282
+    void Outline(std::span<const InstanceGroupCommand> crowds, const Camera& camera);
 
 private:
     friend struct BuildingTrial;  // REQ-285: tools/building_trial
@@ -256,6 +260,7 @@ private:
     std::shared_ptr<PostProcess> postProcess_;
     std::unique_ptr<ForwardPipeline> forwardPipeline_;
     std::unique_ptr<DeferredPipeline> deferredPipeline_;
+    std::unique_ptr<SelectionOutline> outline_;
     RenderAssets assets_;
     // What the construction was told, for the GL steps to read: the
     // window's size for the G-buffer, and the boot's prepared store

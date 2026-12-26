@@ -86,8 +86,6 @@ void SetRobotPicture(Material& material, std::size_t kind,
 struct RobotPicturePart {
     std::string name;
     std::shared_ptr<Material> material;
-    // The selected robot's; it glows all over, so it has no emissive picture.
-    std::shared_ptr<Material> highlight;
     // The half-size pictures; null where the part has none.
     RobotTextures half;
     std::size_t fullBytes{};

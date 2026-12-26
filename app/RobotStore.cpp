@@ -18,9 +18,6 @@
 namespace mechapunk {
 namespace {
 
-// White, the game's colour of the selected (kSelected).
-constexpr float kHighlightGlow = 0.35F;
-
 // One loader task whose failure is logged and otherwise ignored.
 template <typename Task, typename Store>
 void EnqueueOptional(AsyncAssetLoader& loader, const std::string& path,
@@ -140,8 +137,6 @@ RobotCrowdPart RobotStore::MakePart(MaterialPalette& palette,
 
     auto material = std::make_shared<Material>(
         *palette.Get(glm::vec3{1.0F}, Finish::Satin));
-    // White, which leaves the emissive colour as it is.
-    const std::shared_ptr<Texture2D> allOver = material->GetEmissiveTexture();
     for (std::size_t kind = 0; kind < textures.size(); ++kind) {
         if (textures[kind]) {
             SetRobotPicture(*material, kind, textures[kind]);
@@ -156,18 +151,12 @@ RobotCrowdPart RobotStore::MakePart(MaterialPalette& palette,
         const auto white = palette.GetGlowing(glm::vec3{1.0F},
                                               glm::vec3{1.0F}, Finish::Satin);
         material->SetEmissiveColor(white->GetEmissiveColor() *
-                                   entry.emissiveStrength.value_or(0.0F));    }
+                                   entry.emissiveStrength.value_or(0.0F));
+    }
 
     const auto tier = tiers_.find(entry.name);
-    // The selected robot: the same surfaces, lit from within in the
-    // highlight colour, all over: the neon's picture is nearly all black and
-    // would mask it.
-    auto highlight = std::make_shared<Material>(*material);
-    highlight->SetEmissiveTexture(allOver);
-    highlight->SetEmissiveColor(glm::vec3{kHighlightGlow});
     pictureParts_.push_back({.name = entry.name,
                              .material = material,
-                             .highlight = highlight,
                              .half = std::move(textures),
                              .fullBytes = fullBytes});
 
@@ -175,8 +164,7 @@ RobotCrowdPart RobotStore::MakePart(MaterialPalette& palette,
                         .tier = tier != tiers_.end()
                                     ? tier->second
                                     : RobotPartTierOf(entry.name),
-                        .material = std::move(material),
-                        .highlight = std::move(highlight)};
+                        .material = std::move(material)};
     if (loaded.file) {
         auto models = BuildRobotFitModels(*loaded.file, catalogue_.joints,
                                           clips_->animations.skeleton);
