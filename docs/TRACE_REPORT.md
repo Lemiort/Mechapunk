@@ -5,14 +5,14 @@ The same tree gives the same report: no timestamps, every list sorted.
 
 ## 1. Project health
 
-- REQs in the registry: 291 (275 implemented rules, 15 open, 1 paused)
-- Code coverage: 260 of 275 implemented rules (94.5%) carry an implementation tag
-- Test coverage: 174 of 275 implemented rules (63.3%) carry a test tag
+- REQs in the registry: 291 (276 implemented rules, 14 open, 1 paused)
+- Code coverage: 260 of 276 implemented rules (94.2%) carry an implementation tag
+- Test coverage: 174 of 276 implemented rules (63.0%) carry a test tag
 
 ### Anomalies
 
-- Implemented rules with no implementation tag (1):
-  REQ-280
+- Implemented rules with no implementation tag (2):
+  REQ-280, REQ-291
 - Known exception: REQ-227 carries no code tag on purpose
 - Test-side rules, every anchor under tests/, no implementation tag expected (7):
   REQ-035, REQ-115, REQ-177, REQ-178, REQ-179, REQ-182, REQ-194
@@ -27,7 +27,7 @@ The same tree gives the same report: no timestamps, every list sorted.
   REQ-248 inherits from REQ-188
   REQ-250 inherits from REQ-187, REQ-185
   REQ-255 inherits from REQ-229
-- Implemented rules with no test tag (101):
+- Implemented rules with no test tag (102):
   REQ-001, REQ-002, REQ-003, REQ-004, REQ-006, REQ-014, REQ-016, REQ-026, REQ-031, REQ-034, REQ-039
   REQ-040, REQ-043, REQ-074, REQ-077, REQ-085, REQ-088, REQ-089, REQ-091, REQ-092, REQ-094, REQ-095
   REQ-096, REQ-097, REQ-098, REQ-100, REQ-101, REQ-102, REQ-103, REQ-104, REQ-107, REQ-109, REQ-110
@@ -37,7 +37,7 @@ The same tree gives the same report: no timestamps, every list sorted.
   REQ-197, REQ-198, REQ-199, REQ-200, REQ-201, REQ-202, REQ-203, REQ-204, REQ-205, REQ-206, REQ-210
   REQ-211, REQ-212, REQ-213, REQ-214, REQ-215, REQ-216, REQ-217, REQ-219, REQ-220, REQ-221, REQ-222
   REQ-223, REQ-224, REQ-225, REQ-227, REQ-229, REQ-231, REQ-232, REQ-233, REQ-241, REQ-249, REQ-255
-  REQ-266, REQ-284
+  REQ-266, REQ-284, REQ-291
 - Code tags for REQs the registry does not know (0): none
 - Open or paused steps missing from the ROADMAP recommended order (0): none
 - Registry entries breaking the one-entry-per-line format (0): none
@@ -49,7 +49,6 @@ In the order ROADMAP.md recommends ("Recommended next"):
 
 | REQ | Feature file | Status | Step |
 | --- | --- | --- | --- |
-| REQ-291 | building-levels.md | Open | BL7 - Pictures approved, limits measured, documents |
 | REQ-242 | testing-and-tooling.md | Open | U1 - A sanitized test build (build, tests) |
 | REQ-253 | buildings-and-kit.md | Open | V1 - Halls of a venue building in one function |
 | REQ-254 | construction.md | Open | V2 - Hall kinds stay in their halls |
@@ -74,7 +73,7 @@ Covered counts a rule with both a code tag and a test tag, plus the test-side ru
 | --- | ---: | ---: | ---: | ---: | --- |
 | animated-robots.md | 8 | 0 | 7 | 7 | 6/8 (75%) |
 | building-lab.md | 0 | 4 | 0 | 0 | 0/0 |
-| building-levels.md | 6 | 1 | 6 | 6 | 6/6 (100%) |
+| building-levels.md | 7 | 0 | 6 | 6 | 6/7 (86%) |
 | buildings-and-kit.md | 46 | 1 | 41 | 20 | 20/46 (43%) |
 | businesses-and-venues.md | 13 | 4 | 13 | 12 | 12/13 (92%) |
 | construction.md | 30 | 2 | 28 | 21 | 21/30 (70%) |
@@ -90,7 +89,7 @@ Covered counts a rule with both a code tag and a test tag, plus the test-side ru
 | testing-and-tooling.md | 10 | 1 | 6 | 6 | 6/10 (60%) |
 | ui-and-chronicle.md | 13 | 1 | 13 | 8 | 8/13 (62%) |
 | walks-and-routes.md | 13 | 0 | 13 | 10 | 10/13 (77%) |
-| **All files** | 275 | 16 | 260 | 168 | 167/275 (61%) |
+| **All files** | 276 | 15 | 260 | 168 | 167/276 (61%) |
 
 ## 4. Traceability matrix
 
@@ -128,7 +127,7 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ-288 | Implemented | A building far away is its simple form: walls with tiles, roofs, roof gear, neon, signs and loose panes. `LightWindows` lights the panes `WindowLit` l… | `app/SimpleBuilding.cpp:1`, `app/SimpleBuilding.hpp:3`, `app/WindowMap.cpp:1`, `app/WindowMap.hpp:3` | `tests/SimpleBuildingTests.cpp:1`, `tests/WindowMapTests.cpp:1` |
 | REQ-289 | Implemented | Buildings beyond 440 m are drawn in the game as their simple forms, joined in one mesh a material for each district of 400 m (`DistrictPlan`). A chang… | `app/BootAssets.cpp:170`, `app/BuildingBatches.cpp:89`, `app/BuildingBatches.hpp:69`, `app/BuildingDistricts.cpp:1`, `app/BuildingDistricts.hpp:3` +11 more | `tests/BuildingDistrictsTests.cpp:1`, `tests/ParkPlanTests.cpp:1` |
 | REQ-290 | Implemented | Viaducts and rails are batches by squares of 200 m (`TrackCells`), so that those out of view are skipped; they were one batch each for the whole city,… | `app/CityStatic.cpp:234`, `app/TrackCells.cpp:1`, `app/TrackCells.hpp:3` | `tests/InfraLookTests.cpp:99` |
-| REQ-291 | Open | BL7 - Pictures approved, limits measured, documents | — | — |
+| REQ-291 | Implemented | The whole was measured in the reference city against the limits of the specification, the user approved side-by-side pictures of all 18 styles, and a… | — | — |
 
 ### buildings-and-kit.md
 

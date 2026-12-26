@@ -65,4 +65,4 @@ Code and tests carry bare tags (`// REQ-XXX` in C++, `# REQ-XXX` in scripts); `r
 | REQ-288 | BL4 - Simple forms and the window map | Implemented | building-levels.md |
 | REQ-289 | BL5 - Districts: the simple level in the game | Implemented | building-levels.md |
 | REQ-290 | BL6 - The viaduct from afar | Implemented | building-levels.md |
-| REQ-291 | BL7 - Pictures approved, limits measured, documents | Open | building-levels.md |
+| REQ-291 | BL7 - Pictures approved, limits measured, documents | Implemented | building-levels.md |

@@ -2,7 +2,7 @@
 
 Large cities drawn smoothly: each building at one of three levels by its distance - full, medium without trim, simple boxes with shared facade tiles - without looking different.
 
-REQ coverage: REQ-285..REQ-290 (implemented), REQ-291 (open).
+REQ coverage: REQ-285..REQ-291 (all implemented).
 
 What and why: every building is drawn with all its pieces however far away it is, about 24,000 batches and 1.6 million pieces in a city of 1,057 buildings, so a picture of the whole city at noon takes 203 ms. A building is made simpler as a whole, never piece by piece, and the simple form is generated from its plan. The specification, design, contract and task list live in `specs/005-building-lod/`: spec.md, plan.md (the steps BL1 to BL7 below are its table), research.md (R1..R11), data-model.md, quickstart.md, contracts/facade-tiles.md and tasks.md - the task numbers (T001..T052) in the entries below refer to that tasks.md.
 
@@ -14,6 +14,7 @@ What and why: every building is drawn with all its pieces however far away it is
 - REQ-288 | A building far away is its simple form: walls with tiles, roofs, roof gear, neon, signs and loose panes. `LightWindows` lights the panes `WindowLit` lights and rolls the dice `InteriorWindow.fsh` rolls, so every level shows the same rooms; `kDiceNudge` in both places keeps processor and graphics card on the same side of a rounding step (it changed the colour of a few lit windows once). `WindowMap` holds the cells of all buildings; a demolished building's place is used again. Compared over all styles on the city's and on generated buildings, 43 of 37,701 panes differ, most on ground floors. The windows the trial had missed before were there: its pixels were coarser than the 13 cm of glass in a slit. | app/SimpleBuilding.hpp, app/SimpleBuilding.cpp, app/WindowMap.hpp, app/WindowMap.cpp, assets/shaders/InteriorWindow.fsh, tests/SimpleBuildingTests.cpp, tests/WindowMapTests.cpp
 - REQ-289 | Buildings beyond 440 m are drawn in the game as their simple forms, joined in one mesh a material for each district of 400 m (`DistrictPlan`). A change of a building shows in the next picture; a change of level alone keeps to 2 ms a picture. Tiles are read and districts made behind the loading screen, which counts the buildings; missing or damaged tiles are logged and the medium level is drawn. `ParkPlan` makes again only the parks beside a lot that changed, `KitPlans` plans many buildings on all cores. A depot, ten buildings at once and the slowest hundredth of the buildings take more than 10 ms in one picture, known limits; the user saw no stutter in the game and approved (2026-12-26). | app/BuildingDistricts.hpp, app/BuildingDistricts.cpp, app/FacadeLook.hpp, app/FacadeLook.cpp, app/ParkPlan.cpp, app/KitPlans.cpp, app/CityView.cpp, tests/BuildingDistrictsTests.cpp, tests/ParkPlanTests.cpp
 - REQ-290 | Viaducts and rails are batches by squares of 200 m (`TrackCells`), so that those out of view are skipped; they were one batch each for the whole city, 14 million triangles in every pass of every view. In a square beyond 440 m (and until it is nearer than 400) a span is a beam of 12 triangles with the ends, width and height of the model of 578 (`BeamOf`). Seen from above the city and from 440 m, by day and night, the lines stay visible and at most 0.3% of the pixels change. | app/TrackCells.hpp, app/TrackCells.cpp, app/InfraLook.hpp, app/InfraLook.cpp, app/CityStatic.cpp, app/CityMetro.cpp, tests/InfraLookTests.cpp
+- REQ-291 | The whole was measured in the reference city against the limits of the specification, the user approved side-by-side pictures of all 18 styles, and a clean copy of the public repository builds and passes its tests (2026-12-26). The numbers and the limits that do not hold are under "The last measurement" below. | tools/building_trial/main.cpp, tools/building_trial/Changes.cpp
 
 ## Changing buildings, flying and faults (REQ-289, 2026-12-26)
 
@@ -57,15 +58,24 @@ After REQ-286 and REQ-290 (three runs, 2026-12-26), milliseconds a picture. "In 
 | Low | 63 to 69 | 61 to 65 | 27 to 31 | 21 to 22 | 15 to 17 |
 | Street | 61 to 64 | 59 to 62 | 27 to 31 | 18 to 19 | 14 to 17 |
 
-## Open and paused steps
+## The last measurement (REQ-291, 2026-12-26)
 
-#### REQ-291 (Open): BL7 - Pictures approved, limits measured, documents
+Reference city, 1600x900, three runs with nothing else on the graphics card, milliseconds a picture. "Before" is every building at the full level and the viaducts as spans.
 
-- Status: Open (planned 2026-12-26)
-- Module(s): building-trial
-- Save change: no
-- Depends on: REQ-286 to REQ-290
-- Do: T049 to T052. Side-by-side pictures of all 18 styles at both distances, noon and night, approved by the user; SC-001 to SC-008 measured; REQ-116 to REQ-118 brought up to date.
-- Tests: none new.
-- Check: quickstart.md; a clean copy of the public repository builds and passes its tests.
-- Open files: quickstart.md, `docs/requirements/buildings-and-kit.md`.
+| View | Noon: before | Noon: now | Night: before | Night: now |
+| --- | --- | --- | --- | --- |
+| Whole city | 190.7 to 202.8 | 19.5 to 20.2 | 73.4 to 75 | 14.2 to 14.6 |
+| District | 77.9 to 78.3 | 28.7 to 29.4 | 19.7 to 20.5 | 14.8 to 15 |
+| Low | 60.4 to 61.6 | 28 to 29 | 19.8 to 20.5 | 15.2 to 15.6 |
+| Street | 58.7 to 60 | 27.5 to 28 | 17.4 to 18 | 14.3 to 14.7 |
+
+- SC-001 and SC-002 hold: at most 33 ms at noon, no view slower than before. The margin is thin: while another program works on the graphics card the closer views take 34 to 39, and one of the four runs before took 34.2 in the low view.
+- SC-003: the user approved the pictures of all 18 styles at 100 and 400 m, noon and night.
+- SC-004: night brightness within 0.3%, the district view 2.5% brighter.
+- SC-005: 13 of 8,503 panes differ, 2 of them in whether they are lit; the other 11 have no pane at that spot in the simple picture.
+- SC-006 holds for single buildings but the slowest hundredth; not for ten at once and for depots (above), accepted by the user.
+- SC-007: no change of level catches the user's eye in the game.
+- SC-008: opening a city takes no longer than before. Nothing is prepared at the first start; the tiles come with the game.
+- Parks by squares of 400 m cost 1 to 3 ms a picture against one batch for the city; squares of 1,600 m gained 1.5 ms in the whole city only and made a change of a building slower.
+- FR-018: nothing in `sim/` changed since the first step. FR-019: a clean copy of the public repository at `5340bf7` builds and passes its 705 tests.
+- The bundle holds the tiles and both shaders of the simple form and is 193 MB, 5.6 more than before.

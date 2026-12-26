@@ -139,7 +139,7 @@
 - [X] T049 Make the side-by-side pictures of all 18 styles at both distances, noon and night, with `tools/building_trial/main.cpp`, and show them to the user for approval (SC-003)
 - [X] T050 [P] Bring REQ-116, REQ-117 and REQ-118 in `docs/requirements/buildings-and-kit.md` up to date, and add the design decisions to `docs/DECISIONS.md`
 - [X] T051 [P] Build the release bundle locally with the target `scripts/release.ps1` uses, without publishing; check that it holds `textures/facades/` and both new shaders, and record its size in `docs/requirements/building-levels.md`
-- [ ] T052 Run a last full measurement against SC-001 to SC-008, check that `git diff` shows no change in `sim/` since T004 (FR-018) and that a clean copy of the public repository builds and passes its tests (FR-019), close REQ-291 in `docs/requirements/building-levels.md`, tick `specs/005-building-lod/tasks.md`, and report the results to the user
+- [X] T052 Run a last full measurement against SC-001 to SC-008, check that `git diff` shows no change in `sim/` since T004 (FR-018) and that a clean copy of the public repository builds and passes its tests (FR-019), close REQ-291 in `docs/requirements/building-levels.md`, tick `specs/005-building-lod/tasks.md`, and report the results to the user
 
 ## Dependencies and order
 
