@@ -44,6 +44,18 @@ Not tested: the switch in motion, the medium level, changes to a building, distr
 
 The test's source and pictures are kept outside the repository in `build/facade_test/`.
 
+## The trial (measured, 2026-12-26)
+
+The numbers are in the REQ-285 entry of `docs/requirements/building-levels.md`. What it changed in the decisions below:
+
+- **R2, trim**: only frames that do not stand on a roof. Without clutter, white air conditioners, pipes and roof vents vanish visibly at 100 m. Masts stay for the same reason. The simple form keeps clutter longer than 0.5 m, air conditioners as plain boxes.
+- **R3, tiles**: 111 kinds of wall, not 35, because room and block are part of the kind. They are layers of an array texture and need no borders. Pieces drawn as boxes stay out of the bake. Walkway sides have no tile: their doors follow the flats, so their pieces are drawn as they are. Porticoes are boxes too.
+- **R4, roof lights**: only the shed has them today; the kit's own warehouse and factory features are never called.
+- **R4, rounding**: panes stand on whole centimetres, where processor and graphics card can round to different sides. Adding 0.0137 steps in both places removed every difference of colour. The game's window shader needs the same line, which changes the colour of a few lit windows once.
+- **R6, R7, districts**: 400 m is the best of the three. Its 526 draws for the whole city are over the 300 hoped for, and its longest rebuild, 3.6 ms, is over 2 ms. Most of the draws are the boxes; T040 has to spread a rebuild or join the boxes.
+- **R9, viaduct**: leaving it out more than halves the triangles but saves only about 1 ms.
+- **Time left**: at noon about 24 to 30 of the 30 to 35 ms are the graphics card's. Where they go has not been measured.
+
 ## Decisions
 
 ### R1. A level for a whole building, chosen by the game
@@ -69,7 +81,7 @@ The test's source and pictures are kept outside the repository in `build/facade_
 
 - **Decision**: when a building is added, each of its panes is known with its floor, number and place. `WindowLit` says whether it is lit, as today, and the light's colour follows from the pane's place by the same hash as in `InteriorWindow.fsh`. The results go into a small texture, the window map: one texel for each window cell, one byte for each of up to four panes in it. A wall's texture coordinates count window cells and start at its place in the window map, so the whole part finds the texel and the rest finds the place in the tile. The tile says which pane a point belongs to.
 - **Rationale**: exact by construction, which chance per cell can never be. About 421,000 panes need a few MB. Lit windows do not change during the night; only their strength does, and that is one number for the city as today.
-- **Glass off the walls**: the roof lights of sheds, warehouses and factories are panes too, but lie on no wall. They become boxes of the simple form, lit by the same rule.
+- **Glass off the walls**: the roof lights of sheds are panes too, but lie on no wall. They become boxes of the simple form, lit by the same rule.
 - **Consequence**: tiles hold the room without its light; colour and strength come from the map.
 - **Risk**: the hash in the shader rounds a position down, and the processor may round a pane on the edge the other way. The trial counts such panes. If there are any, the full level gets its colour from the same calculation.
 

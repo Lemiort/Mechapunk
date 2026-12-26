@@ -38,13 +38,13 @@ All of this belongs to the view. Nothing is saved and nothing in the simulation 
 | boxes | roofs, parapets, roof gear, walkways: corners and material |
 | lights | neon and signs: corners and glowing material |
 | windows | the texels of its walls in the window map |
-| roofPanes | glass that is not on an outer wall, such as roof lights and sawtooth roofs: corners, lit or not, colour of the light; drawn as boxes |
+| loosePanes | glass without a tile: roof lights, and doors and windows of walkway sides: corners, lit or not, colour of the light; drawn as boxes |
 
 Rules:
 
 - Made from the same `KitPiece` list as the full building, and from the plan's blocks (`MassingOf`).
-- Every pane of the building is in exactly one window cell or in `roofPanes`.
-- A pane is lit in `windows` or `roofPanes` exactly when `WindowLit` says so.
+- Every pane of the building is in exactly one window cell or in `loosePanes`.
+- A pane is lit in `windows` or `loosePanes` exactly when `WindowLit` says so.
 - The same building gives the same form.
 
 ## Window map

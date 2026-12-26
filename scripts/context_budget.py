@@ -341,6 +341,11 @@ MODULES = {
                         "tests/BuildingLevelTests.cpp"],
     "facade-tiles": ["app/FacadeKinds.hpp", "app/FacadeKinds.cpp",
                      "app/BuildingKitInternal.hpp", "tests/FacadeKindsTests.cpp"],
+    "building-trial": ["tools/building_trial/main.cpp", "tools/building_trial/Stage.hpp",
+                       "tools/building_trial/Stage.cpp", "tools/building_trial/Buildings.hpp",
+                       "tools/building_trial/Buildings.cpp", "tools/building_trial/Simple.hpp",
+                       "tools/building_trial/Simple.cpp", "tools/building_trial/Tiles.hpp",
+                       "tools/building_trial/Tiles.cpp", "tools/building_trial/Pictures.cpp"],
     "robot-trial": ["tools/robot_trial/main.cpp", "tools/robot_trial/Figures.hpp",
                     "tools/robot_trial/Figures.cpp", "app/RobotCrowds.hpp"],
 }

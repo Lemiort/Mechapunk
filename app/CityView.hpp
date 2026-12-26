@@ -232,6 +232,7 @@ public:
     };
 
 private:
+    friend struct BuildingTrial;  // REQ-285: tools/building_trial
     struct StaticItem {
         const Mesh* mesh;
         Transform transform;

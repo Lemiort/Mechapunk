@@ -74,7 +74,7 @@ TEST(FacadeKinds, EveryPaneHasOnePlace) {
             EXPECT_LT(pane.number, mechapunk::kPanesPerCell);
             EXPECT_TRUE(places.emplace(pane.wall, pane.column, pane.row, pane.number).second);
         }
-        for (const std::uint32_t piece : facades.roofPanes) {
+        for (const std::uint32_t piece : facades.loosePanes) {
             ++found.at(piece);
         }
         for (std::size_t index = 0; index < pieces.size(); ++index) {
@@ -92,11 +92,8 @@ TEST(FacadeKinds, APaneLiesInItsCell) {
             const float length = glm::distance(wall.left, wall.right);
             const glm::vec3 right = (wall.right - wall.left) / length;
             const float column = glm::dot(center - wall.left, right) / length * static_cast<float>(wall.cells);
-            // Walkway doors may share out cells unevenly; elsewhere the
-            // middle of a pane is in its own cell.
-            if (!wall.kind.walkway) {
-                EXPECT_NEAR(column, static_cast<float>(pane.column) + 0.5F, 0.51F);
-            }
+            EXPECT_FALSE(wall.kind.walkway);
+            EXPECT_NEAR(column, static_cast<float>(pane.column) + 0.5F, 0.51F);
             const float row = (center.y / wall.floorHeight) - static_cast<float>(wall.firstFloor);
             EXPECT_GE(row, static_cast<float>(pane.row));
             EXPECT_LE(row, static_cast<float>(pane.row) + 1.0F);
@@ -121,11 +118,12 @@ TEST(FacadeKinds, LeftAndRightAreSeenFromOutside) {
 TEST(FacadeKinds, RoofLightsAreRoofPanes) {
     std::set<LabStyle> with;
     ForEachBuilding([&](const KitParams& params, const std::vector<KitPiece>&, const Facades& facades) {
-        if (!facades.roofPanes.empty()) {
+        if (!facades.loosePanes.empty()) {
             with.insert(params.style);
         }
     });
     EXPECT_TRUE(with.contains(LabStyle::Shed));
+    EXPECT_TRUE(with.contains(LabStyle::Gallery));  // Its walkways.
 }
 
 TEST(FacadeKinds, TheSameBuildingGivesTheSameWalls) {
@@ -138,6 +136,6 @@ TEST(FacadeKinds, TheSameBuildingGivesTheSameWalls) {
             EXPECT_EQ(again.walls[index].cells, facades.walls[index].cells);
         }
         EXPECT_EQ(again.panes.size(), facades.panes.size());
-        EXPECT_EQ(again.roofPanes, facades.roofPanes);
+        EXPECT_EQ(again.loosePanes, facades.loosePanes);
     });
 }

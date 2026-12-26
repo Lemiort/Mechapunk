@@ -190,6 +190,48 @@ add_executable(mechapunk-robot-trial
     app/Rain.cpp)
 target_link_libraries(mechapunk-robot-trial PRIVATE mechapunk_layout nee::nee mechapunk::sim)
 
+# The building trial: times a saved city with levels of detail in a hidden
+# window and compares its pictures.
+add_executable(mechapunk-building-trial
+    tools/building_trial/main.cpp
+    tools/building_trial/Buildings.cpp
+    tools/building_trial/Pictures.cpp
+    tools/building_trial/Simple.cpp
+    tools/building_trial/Stage.cpp
+    tools/building_trial/Tiles.cpp
+    app/CityView.cpp
+    app/CityDrivers.cpp
+    app/CityInteriors.cpp
+    app/CityInteriorsLights.cpp
+    app/CityLights.cpp
+    app/CitySky.cpp
+    app/CityMassing.cpp
+    app/CityMetro.cpp
+    app/CityTrains.cpp
+    app/CityRoutes.cpp
+    app/CityTracks.cpp
+    app/CityDepots.cpp
+    app/CityRobots.cpp
+    app/CityStatic.cpp
+    app/CityStationRoofs.cpp
+    app/CityNavigation.cpp
+    app/CityPicking.cpp
+    app/LabLines.cpp
+    app/BootAssets.cpp
+    app/RobotAssets.cpp
+    app/RobotCast.cpp
+    app/RobotCrowds.cpp
+    app/RobotMotion.cpp
+    app/RobotLook.cpp
+    app/RobotPictures.cpp
+    app/RobotStore.cpp
+    app/GameRenderer.cpp
+    app/MaterialPalette.cpp
+    app/InteriorWindowLook.cpp
+    app/Rain.cpp
+    app/SimulationHost.cpp)
+target_link_libraries(mechapunk-building-trial PRIVATE mechapunk_layout nee::nee mechapunk::sim)
+
 # While the engine is the editable checkout in external/NEE, rebuild it
 # before the game, so engine edits reach the game in one build.
 set(NEE_EDITABLE_BUILD "${CMAKE_CURRENT_SOURCE_DIR}/external/NEE/build/Release")
@@ -209,6 +251,7 @@ if(EXISTS "${NEE_EDITABLE_BUILD}/CMakeCache.txt")
     add_dependencies(mechapunk nee_engine)
     add_dependencies(mechapunk-buildings nee_engine)
     add_dependencies(mechapunk-robot-trial nee_engine)
+    add_dependencies(mechapunk-building-trial nee_engine)
 endif()
 
 # Engine assets come from the package's resource directory: the checkout's

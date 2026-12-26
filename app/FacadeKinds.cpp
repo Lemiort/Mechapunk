@@ -147,7 +147,7 @@ Facades FacadesOf(const KitParams& given, std::span<const KitPiece> pieces,
         if (floor < floors) {
             glass[floor].push_back(index);
         } else {
-            facades.roofPanes.push_back(index);
+            facades.loosePanes.push_back(index);
         }
     }
 
@@ -177,8 +177,14 @@ Facades FacadesOf(const KitParams& given, std::span<const KitPiece> pieces,
             }
             std::ranges::sort(panes, {}, &Found::along);
             FacadeKind kind = reader.KindOf(edge, floor);
-            if (!panes.empty()) {
+            if (!panes.empty() && !kind.walkway) {
                 kind.room = room(floor);
+            }
+            if (kind.walkway) {
+                for (const Found& pane : panes) {
+                    facades.loosePanes.push_back(pane.piece);
+                }
+                panes.clear();
             }
             const Layout layout = LayOut(kind, panes, length, reader.BaysOf(length));
 
@@ -223,7 +229,7 @@ Facades FacadesOf(const KitParams& given, std::span<const KitPiece> pieces,
         }
         for (std::size_t at = 0; at < placed.size(); ++at) {
             if (!placed[at]) {
-                facades.roofPanes.push_back(glass[floor][at]);
+                facades.loosePanes.push_back(glass[floor][at]);
             }
         }
         growing = std::move(next);

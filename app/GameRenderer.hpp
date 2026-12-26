@@ -233,6 +233,7 @@ public:
                 const Camera& camera);
 
 private:
+    friend struct BuildingTrial;  // REQ-285: tools/building_trial
     std::shared_ptr<Shader> meshShader_;
     std::shared_ptr<Shader> geometryShader_;
     std::shared_ptr<Shader> stencilShader_;

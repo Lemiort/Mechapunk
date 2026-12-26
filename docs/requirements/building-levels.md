@@ -21,6 +21,21 @@ None yet.
 - Do: T005 to T020. Pure rules for a building's level and for its walls, window cells and panes; a tool that draws the reference city in a hidden window with the medium level, simple buildings with the real lit windows, districts of 200, 400 and 800 m, the night view, shadows, a flight across both switches and all 18 styles. The game does not change. Stop rule: nothing else starts until the user has seen the pictures and numbers and agreed; the feature stops or its design changes if lit windows cannot be made to match, the night view still glows, a reference view stays over 33 ms at noon, or the switches catch the eye.
 - Tests: `tests/BuildingLevelTests.cpp`, `tests/FacadeKindsTests.cpp`.
 - Check: build, ctest; quickstart.md "The trial"; the user decides (T019).
+- Trial (T005 to T018 done 2026-12-26; waits for the user's decision, T019). Reference city, 1600x900, milliseconds a picture, today and with levels (districts of 400 m; trim is frames that do not stand on a roof; viaduct as today). Ranges are repeated runs of the same scene.
+
+  | View | Noon: today | Noon: levels | Without the viaduct |
+  | --- | --- | --- | --- |
+  | Whole city | 195 to 202 | 29 to 31 | 29 |
+  | District | 81 to 83 | 33 to 34 | 33 |
+  | Low | 64 to 66 | 32 to 34 | 33 |
+  | Street | 62 to 64 | 33 to 35 | 31 to 32 |
+
+  At night the whole city goes from about 78 to 18, the other views from about 20 to 16. Three views stand at the limit of 33 at noon, not safely under it.
+  - Windows: 30 of 8,794 panes compared over all styles differ: 7 in whether they are lit, 23 where the comparison found no pane in the simple picture.
+  - Night brightness: the whole city within 1.4%, the district view up to 3.9% brighter, low and street within 0.4%. No glow. A small camera step changes 15% more pixels strongly in the whole city than today (46,673 against 40,642), 2% more in the district, so FR-011 is not quite met there.
+  - Flight (240 pictures, 2 m apart, from 520 m down to 42 m): neighbouring pictures differ as much as they do today, at most 0.2 of 255 more. Whether the switches catch the eye is for the user to say.
+  - Districts of 200, 400, 800 m for the whole city: 1,429, 526, 216 draws; putting one together takes 0.5, 1.4, 4.6 ms, at most 1.3, 3.6, 11.4. No size meets both limits of the plan (300 draws, 2 ms).
+  - 111 tiles, baked in 50 s.
 - Open files: research.md, data-model.md, `app/KitLook.*`, `app/BuildingKitInternal.hpp`, `app/CityMassing.cpp`, `tools/robot_trial/main.cpp` as the pattern of a trial.
 
 #### REQ-286 (Open): BL2 - Batches by building, and the medium level

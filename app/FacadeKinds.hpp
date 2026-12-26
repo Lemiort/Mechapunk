@@ -60,8 +60,10 @@ inline constexpr std::uint32_t kPanesPerCell = 4;
 struct Facades {
     std::vector<FacadeWall> walls;
     std::vector<WallPane> panes;
-    // Panes on no outside wall, such as roof lights: which pieces they are.
-    std::vector<std::uint32_t> roofPanes;
+    // Panes that are drawn by themselves: which pieces they are. Those on no
+    // outside wall, such as roof lights, and those of walkway sides, whose
+    // doors and windows follow the flats and not the bays.
+    std::vector<std::uint32_t> loosePanes;
 };
 
 // `pieces` are GenerateBuilding's for the same params; `room` gives the room

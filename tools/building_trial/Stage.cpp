@@ -1,0 +1,252 @@
+// REQ-285
+// See Stage.hpp.
+
+#include "Stage.hpp"
+
+#include <algorithm>
+#include <chrono>
+#include <set>
+#include <stdexcept>
+#include <string>
+#include <thread>
+#include <utility>
+
+#include <glm/common.hpp>
+
+#include "GraphicsSettings.hpp"
+#include "KitLook.hpp"
+#include "OrbitCamera.hpp"
+#include "RobotStore.hpp"
+#include "Screenshot.hpp"
+#include "mechapunk/sim/Save.hpp"
+
+namespace mechapunk::trial {
+namespace {
+
+using Clock = std::chrono::steady_clock;
+constexpr int kWarmupFrames = 10;
+constexpr int kMeasuredFrames = 40;
+
+double Median(std::vector<double>& values) {
+    std::ranges::sort(values);
+    return values[values.size() / 2];
+}
+
+}  // namespace
+
+Stage::Stage(const std::filesystem::path& save, const std::filesystem::path& settings, std::filesystem::path out)
+    : out_(std::move(out)) {
+    auto state = sim::LoadWorldFromFile(save);
+    if (!state) {
+        throw std::runtime_error(state.error());
+    }
+    auto world = sim::World::FromState(std::move(*state));
+    if (!world) {
+        throw std::runtime_error(world.error());
+    }
+    {
+        AsyncAssetLoader loader;
+        EnqueueBootAssets(loader, assets_);
+        for (;;) {
+            loader.Poll(100);
+            const auto status = loader.GetStatus();
+            if (status.done >= status.total) {
+                break;
+            }
+            std::this_thread::sleep_for(std::chrono::milliseconds(2));
+        }
+    }
+    renderer_ = std::make_unique<GameRenderer>(kWidth, kHeight, &assets_);
+    for (const auto& step : renderer_->GlSteps()) {
+        step.run();
+    }
+    renderer_->Resize(kWidth, kHeight);
+    renderer_->SetRenderSettings(
+        settings.empty() ? GameDefaultRenderSettings()
+                         : LoadRenderSettings(settings, GameDefaultRenderSettings()).value_or(GameDefaultRenderSettings()));
+    if (assets_.robots) {
+        while (!assets_.robots->Build(*renderer_->Assets().palette, 8)) {
+        }
+    }
+    host_ = std::make_unique<SimulationHost>(std::move(*world));
+    host_->SetPaused(true);
+    while (!(frame_ = host_->LatestFrame())) {
+        std::this_thread::sleep_for(std::chrono::milliseconds(5));
+    }
+    city_ = std::make_unique<CityView>(host_->City(), host_->Seed(), renderer_->Assets(), &assets_);
+    cast_ = std::make_unique<RobotCast>(assets_.robots.get());
+    city_->cast = cast_.get();
+    city_->AddLights(scene_);
+    city_->UpdateCity(*frame_->city, frame_->projects);
+    renderer_->SetWetness(0.0F);
+    full_ = BuildingTrial::TakeBuildings(*city_, host_->City(), buildings_);
+
+    // A building of each style the city lacks.
+    std::set<LabStyle> styles;
+    for (const TrialBuilding& building : buildings_) {
+        styles.insert(building.params.style);
+    }
+    for (int index = 0; index < kLabStyles; ++index) {
+        const auto style = static_cast<LabStyle>(index);
+        if (styles.contains(style)) {
+            continue;
+        }
+        KitParams params = DefaultsOf(style);
+        params.seed = 7;
+        params = Clamped(params);
+        const WindowRoom room = style == LabStyle::Cinema || style == LabStyle::Theater ? WindowRoom::Leisure
+                                : style == LabStyle::Mall || style == LabStyle::MiniMarket ? WindowRoom::Shop
+                                : style <= LabStyle::TwinTowers                           ? WindowRoom::Home
+                                                                                          : WindowRoom::Office;
+        const float floors = static_cast<float>(params.floors);
+        samples_.push_back(MakeBuilding(1'000'000'000ULL + static_cast<std::uint64_t>(index), params,
+                                        [room](std::uint32_t floor) { return floor == 0 ? WindowRoom::Shop : room; },
+                                        {.center = {0.0F, 0.0F, 0.0F},
+                                         .height = floors * params.floorHeight * kScale,
+                                         .floors = params.floors,
+                                         .halfWidth = static_cast<float>(params.lotWidth) * 0.5F * kScale,
+                                         .halfDepth = static_cast<float>(params.lotDepth) * 0.5F * kScale}));
+        full_[samples_.back().id] = BatchItems(BuildingTrial::ItemsOf(*city_, samples_.back(), [](const KitPiece&) { return true; }));
+    }
+}
+
+void Stage::SetTrim(const Trim& trim) {
+    medium_.clear();
+    for (const auto* list : {&buildings_, &samples_}) {
+        for (const TrialBuilding& building : *list) {
+            medium_[building.id] = BatchItems(BuildingTrial::ItemsOf(*city_, building, [&](const KitPiece& piece) { return !trim(building, piece); }));
+        }
+    }
+}
+
+void Stage::Light(double minute, glm::vec3 focus) {
+    city_->SyncLights(scene_);
+    city_->UpdateLights(scene_, minute, {}, focus, 0.0F);
+    renderer_->SetSky(CityView::SkyAt(minute, 0.0F));
+    if (simple_ != nullptr) {
+        const auto lit = renderer_->Assets().windows->Get(WindowRoom::Home, true, false);
+        simple_->SetGlow(lit->GetEmissiveColor().x / kKitWindowLight.x);
+    }
+}
+
+void Stage::SetLevels(Draw draw, const Camera& camera) {
+    for (const TrialBuilding& building : buildings_) {
+        BuildingLevel level = BuildingLevel::Full;
+        const auto before = levels_.find(building.id);
+        if (draw != Draw::Today) {
+            const float distance = DistanceToBox(camera.GetPos(), building.low, building.high) / kScale;
+            level = LevelAt(distance, before == levels_.end() ? std::nullopt : std::optional{before->second}, draw == Draw::Levels);
+        }
+        if (simple_ != nullptr) {
+            simple_->Set(building.id, level == BuildingLevel::Simple);
+        }
+        levels_[building.id] = level;
+    }
+}
+
+void Stage::Frame(Draw draw, const Camera& camera, double minute, glm::vec3 focus) {
+    queue_.Clear();
+    cast_->Begin(1.0F / 60.0F, true, frame_->directory);
+    city_->Submit(queue_, *frame_, host_->RenderTick(), {}, 1.0F);
+    cast_->Submit(queue_, camera);
+    Light(minute, focus);
+    SetLevels(draw, camera);
+    for (const auto& [id, level] : levels_) {
+        if (level != BuildingLevel::Simple) {
+            for (const MeshBatch& batch : (level == BuildingLevel::Full ? full_ : medium_).at(id)) {
+                queue_.SubmitOpaqueBatch(batch);
+            }
+        }
+    }
+    if (simple_ != nullptr) {
+        simple_->Update();
+        simple_->Submit(queue_);
+    }
+    renderer_->Render(scene_, queue_, camera);
+}
+
+Times Stage::Measure(Draw draw, const ViewPoint& view, double minute) {
+    levels_.clear();
+    std::array<GLuint, 2> stamps{};
+    glGenQueries(2, stamps.data());
+    std::vector<double> whole;
+    std::vector<double> processor;
+    std::vector<double> graphics;
+    for (int frame = 0; frame < kWarmupFrames + kMeasuredFrames; ++frame) {
+        glFinish();
+        glQueryCounter(stamps[0], GL_TIMESTAMP);
+        const auto start = Clock::now();
+        Frame(draw, view.camera, minute, view.focus);
+        const auto end = Clock::now();
+        glQueryCounter(stamps[1], GL_TIMESTAMP);
+        glFinish();
+        const auto finished = Clock::now();
+        std::array<GLuint64, 2> times{};
+        glGetQueryObjectui64v(stamps[0], GL_QUERY_RESULT, &times[0]);
+        glGetQueryObjectui64v(stamps[1], GL_QUERY_RESULT, &times[1]);
+        if (frame >= kWarmupFrames) {
+            whole.push_back(std::chrono::duration<double, std::milli>(finished - start).count());
+            processor.push_back(std::chrono::duration<double, std::milli>(end - start).count());
+            graphics.push_back(static_cast<double>(times[1] - times[0]) / 1.0e6);
+        }
+    }
+    glDeleteQueries(2, stamps.data());
+    const RenderStatistics& drawn = renderer_->GetStatistics();
+    return {.whole = Median(whole), .processor = Median(processor), .graphics = Median(graphics), .draws = drawn.drawCalls, .triangles = drawn.trianglesDrawn};
+}
+
+void Stage::Alone(const TrialBuilding& building, BuildingLevel level, const Camera& camera, double minute) {
+    if (level == BuildingLevel::Simple) {
+        simple_->SetDistricts(1000.0F);
+        simple_->Set(building.id, true);
+        simple_->Update();
+    }
+    for (int frame = 0; frame < 2; ++frame) {
+        queue_.Clear();
+        Light(minute, building.shape.center);
+        queue_.SubmitOpaqueMesh(*renderer_->Assets().plane,
+                                Transform{.position = building.shape.center, .rotationDegrees = {0.0F, 0.0F, 0.0F}, .scale = {60.0F, 1.0F, 60.0F}},
+                                renderer_->Assets().land);
+        if (level == BuildingLevel::Simple) {
+            simple_->Submit(queue_);
+        } else {
+            for (const MeshBatch& batch : (level == BuildingLevel::Full ? full_ : medium_).at(building.id)) {
+                queue_.SubmitOpaqueBatch(batch);
+            }
+        }
+        renderer_->Render(scene_, queue_, camera);
+    }
+}
+
+void Stage::Shot(const std::string& name) const {
+    glBindFramebuffer(GL_READ_FRAMEBUFFER, 0);
+    if (const auto saved = SaveScreenshot(out_ / (name + ".png"), kWidth, kHeight); !saved) {
+        throw std::runtime_error(saved.error());
+    }
+}
+
+std::vector<ViewPoint> Stage::Views() const {
+    struct Place {
+        const char* name;
+        float distance;
+        float pitch;
+    };
+    std::vector<ViewPoint> views;
+    for (const Place& place : {Place{"city", city_->Extent() * 1.1F, 45.0F}, Place{"district", 15.0F, 35.0F},
+                               Place{"low", 6.0F, 12.0F}, Place{"street", 2.0F, 15.0F}}) {
+        OrbitCamera orbit(city_->Center(), place.distance);
+        orbit.SetPitch(place.pitch);
+        views.push_back({.name = place.name, .camera = orbit.MakeCamera(kWidth, kHeight), .focus = orbit.Target()});
+    }
+    return views;
+}
+
+std::map<BuildingLevel, std::size_t> Stage::CountLevels() const {
+    std::map<BuildingLevel, std::size_t> counts;
+    for (const auto& [id, level] : levels_) {
+        ++counts[level];
+    }
+    return counts;
+}
+
+}  // namespace mechapunk::trial

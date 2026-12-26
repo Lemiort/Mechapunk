@@ -1,0 +1,96 @@
+#pragma once
+
+// REQ-285
+// The trial's city with its light and its levels: what each part of the trial
+// draws and times (specs/005-building-lod/quickstart.md "The trial").
+
+#include <GLFW/glfw3.h>
+
+#include <filesystem>
+#include <map>
+#include <memory>
+#include <optional>
+#include <string>
+#include <vector>
+
+#include "BootAssets.hpp"
+#include "BuildingLevel.hpp"
+#include "Buildings.hpp"
+#include "Camera.hpp"
+#include "RobotCast.hpp"
+#include "Scene.hpp"
+#include "Simple.hpp"
+#include "SimulationHost.hpp"
+#include "Tiles.hpp"
+
+namespace mechapunk::trial {
+
+inline constexpr int kWidth = 1600;
+inline constexpr int kHeight = 900;
+inline constexpr double kNoon = 720.0;
+inline constexpr double kNight = 1320.0;
+
+enum class Draw : std::uint8_t {
+    Today,   // every building with all its pieces
+    Medium,  // full and medium
+    Levels,  // all three
+};
+
+struct Times {
+    double whole{};
+    double processor{};
+    double graphics{};
+    std::size_t draws{};      // Of the camera's own pass.
+    std::size_t triangles{};
+};
+
+struct ViewPoint {
+    const char* name;
+    Camera camera;
+    glm::vec3 focus;
+};
+
+class Stage {
+public:
+    Stage(const std::filesystem::path& save, const std::filesystem::path& settings, std::filesystem::path out);
+
+    // Which pieces the medium level leaves out.
+    using Trim = std::function<bool(const TrialBuilding&, const KitPiece&)>;
+    void SetTrim(const Trim& trim);
+    void Light(double minute, glm::vec3 focus);
+    void SetLevels(Draw draw, const Camera& camera);
+    void Frame(Draw draw, const Camera& camera, double minute, glm::vec3 focus);
+    [[nodiscard]] Times Measure(Draw draw, const ViewPoint& view, double minute);
+    // One building alone on the ground, at one level.
+    void Alone(const TrialBuilding& building, BuildingLevel level, const Camera& camera, double minute);
+    void Shot(const std::string& name) const;
+    [[nodiscard]] std::vector<ViewPoint> Views() const;
+    [[nodiscard]] std::map<BuildingLevel, std::size_t> CountLevels() const;
+    [[nodiscard]] std::filesystem::path Out(const std::string& name) const { return out_ / name; }
+
+    std::filesystem::path out_;
+    BootAssets assets_;
+    std::unique_ptr<GameRenderer> renderer_;
+    std::unique_ptr<SimulationHost> host_;
+    std::shared_ptr<const WorldFrame> frame_;
+    std::unique_ptr<CityView> city_;
+    std::unique_ptr<RobotCast> cast_;
+    Scene scene_;
+    std::vector<TrialBuilding> buildings_;  // The city's.
+    std::vector<TrialBuilding> samples_;    // Made for the styles it lacks.
+    std::map<std::uint64_t, Batches> full_;
+    std::map<std::uint64_t, Batches> medium_;
+    std::map<std::uint64_t, BuildingLevel> levels_;
+    Tiles tiles_;
+    std::unique_ptr<SimpleCity> simple_;
+    RenderQueue queue_;
+};
+
+// The parts of the trial that make pictures (Pictures.cpp).
+void CompareStyles(Stage& stage);
+void CompareWindows(Stage& stage);
+void CompareNights(Stage& stage);
+void CompareShadows(Stage& stage);
+void Fly(Stage& stage);
+
+}  // namespace mechapunk::trial
