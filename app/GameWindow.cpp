@@ -54,6 +54,9 @@ Game::Game(GLFWwindow& window, const Options& options, BootResult boot,
       looks_(options.lookAt),
       cameraPose_(options.cameraPose),
       graphicsSettings_(graphicsSettings) {
+    // Before the game's callbacks: its overlay puts back the ones it found,
+    // which would drop the game's keys and mouse wheel.
+    boot.screen.reset();
     city_.AddLights(scene_);
     city_.cast = &cast_;
     if (!looks_.empty()) {
@@ -80,7 +83,6 @@ Game::Game(GLFWwindow& window, const Options& options, BootResult boot,
     // After the game's own callbacks: ImGui forwards events to them. The ini
     // lives under the user data directory (task AJ), not the working
     // directory.
-    boot.screen.reset();
     overlay_ = std::make_unique<ImGuiOverlay>(
         window_, ImGuiOverlaySettings{.iniFile = UserDataFile("mechapunk-ui.ini")});
     theme::Apply();
