@@ -1,89 +1,114 @@
-# Building lab (asset viewer)
+# Object viewer (the building lab, grown)
 
-The building lab (`mechapunk-buildings.exe`) grown into the game's asset viewer: a building of the kit, or a prop, a robot, the metro car or a sculta model, shown alone with its generation options.
+The building lab (`mechapunk-buildings.exe`) grown into a viewer of the game's objects: pick a building, a piece of furniture, a robot, a train or a station, put it in any of its states and look at it at any level of detail, without running a city. A robot can be put together part by part, as in a character editor, and each of its parts and clothes is an object of its own too.
 
-REQ coverage: REQ-258..REQ-261 (open).
+REQ coverage: REQ-258..REQ-261, REQ-293..REQ-295 (open).
 
-What and why: the lab shows one building of the kit with every option of its generation; the game's other building blocks have no such place - to see a prop, a robot in one of its outfits, the metro car or a sculta model, you have to find it in the running city. This turns the lab into an asset viewer: an Asset choice at the top of its window (Building, Prop, Robot, Metro car, sculta model) and, for each, the asset alone on the lab's ground under its camera and light, with its generation options and a list of what it is made of. It shows assets, not the city's entities: nothing reads a save. Decisions 1-5 (2026-12-12): docs/DECISIONS.md (View & rendering).
+What and why: many objects show in the game only under conditions - a building going up needs a project, a depot needs a line, a lying robot needs a bedtime. To look at one you have to run a city and wait. The viewer shows it at once. It shows **objects, not model files**: "bed" is the bed as a room has it, with its padding and lit parts in the game's colours, never `bed_soft.obj`; "train" is two cars with doors, wheels and lamps. It opens no save and runs no simulation. Decided by the user on 2026-12-27; decisions: docs/DECISIONS.md (View & rendering). This replaces the asset viewer planned on 2026-12-12, whose text is in git history.
+
+## What holds for every step
+
+- **As in the game.** An object is drawn by the functions the game draws it with: same meshes, colours, finishes, patterns, glow and glass. Where that code sits inside `CityView`, the step moves it out and both call it; nothing is copied. The game's picture does not change by it.
+- **States are chosen, not awaited.** Each condition that changes how an object looks is a control of that object.
+- **Unused objects are marked.** An object the game has code for but never draws is listed with "(unused)" after its name and can be shown like any other. A checkbox "hide unused" is off at the start.
+- **Levels.** Every object with levels of detail has a switch for them (REQ-294).
+- **Not in it:** choosing model files, free recolouring of objects, saving (a robot put together in the viewer is gone when it closes), sounds. The Building object keeps the generator controls and colours the lab has today.
+
+## The objects
+
+| Group | Objects | States to choose |
+| --- | --- | --- |
+| Buildings | the 18 styles, with the lab's generator controls | finished, open at a floor, going up or coming down with N floors standing; lit windows; level |
+| Furniture | each `Ornament` from `Bed` on, by its everyday name | upholstery colour, from those the game uses |
+| Building parts | each `Ornament` before `Bed`: windows, air conditioners, portals, spires | none |
+| Street | street lamp, tree, park bench, a whole park, a sign with each of its posters | the park's size and seed |
+| Metro | train, station platform, viaduct with its piers, buffer stop, depot | train: one car or two, doors, lamps, rolling; depot: at the city's edge or on a roof, number of sidings; viaduct: level |
+| Robots | a whole robot, put together freely | every body part and garment by itself, movement; level |
+| Robot parts and clothes | each of the 77 designs of `sim::Designs()`, as an item without a robot | for clothes the body style they are cut for; level |
+| Old box props | the other kinds of `PropKind` | tint, where a part takes it |
+
+By the code of 2026-12-27 only three of the 47 kinds of `PropKind` are named by the game's drawing code: `Tree`, `Bench` and `StreetLamp`. `CityRobots.cpp` can also draw a spot's `item`, but nothing was found that sets one. The other 44 are expected to be unused; REQ-258 settles it.
 
 ## Open and paused steps
 
-#### REQ-258 (Open): W1 - A prop's parts without CityView
+#### REQ-258 (Open): W1 - The list of objects, and which are unused
 
 - Status: Open (planned, dispatchable)
-- Module(s): rendering (this step is the rendering part; the guide's W row also names asset-draws, lab-assets, building-lab)
+- Module(s): object-list (new), rendering
 - Save change: no
 - Depends on: nothing
-- Do: (1) In `Props.hpp` declare `void ForEachPropPart(const PropModel& model, glm::vec3 origin, float yawDegrees, float tiltDegrees, float scale, const std::function<void(const PropPart&, const Transform&)>& part);` (include `<functional>` and `"Transform.hpp"`), with the comment of `CityView::ForEachPart`. Move the body of `CityView::ForEachPart` into `Props.cpp` unchanged; `CityView::ForEachPart` becomes a one-line call to it (keep the member, its callers stay as they are). (2) Declare `inline constexpr int kPropKinds = static_cast<int>(PropKind::Basket) + 1;` after the enum and `[[nodiscard]] const char* PropKindName(PropKind kind);` - the enumerator's name in lower case words ("ceiling lamp", "car lift"), one `case` per kind, `""` for none.
-- Tests: new `tests/PropsTests.cpp` (add to `layout_tests`): `Props.EveryKindHasANameAndParts` - for every kind below `kPropKinds`, the name is not empty and unique, and `Prop(kind)` has at least one part. `Props.ForEachPropPartMatchesThePivots` - a one-part model with `pivot {0,1,0}`, `base {0,0.5,0}`, `angleX` 90 gives a transform whose position is `{0, 1, 0.5}` (within 1e-5) at origin 0, yaw 0, tilt 0, scale 1.
+- Do: (1) New `app/ObjectList.hpp/.cpp` in `mechapunk_layout`: every object of the table above with its group, its name as shown ("hospital bed", not `HospitalBed`), what it is (a `LabStyle`, an `Ornament`, a `PropKind` or one of the composed objects) and whether the game uses it. (2) Move the body of `CityView::ForEachPart` into `Props.cpp` as `ForEachPropPart`, unchanged; the member calls it. (3) Settle which objects are used. A prop is used when the game's drawing code names its kind or a `Spot` gets it as `item`. An ornament is used when `GenerateBuilding` makes a piece with it for some style, with interiors on; `ForEachExampleBuilding` (`FacadeExamples.hpp`) shows how to go over all styles, sizes and seeds.
+- Tests: new `tests/ObjectListTests.cpp`: every style, ornament (but `None`) and prop kind is listed exactly once, names are not empty and unique within a group; the ornaments marked unused are exactly those no generated building has, so the test fails when one comes into use; the used prop kinds are exactly those named in `app/` outside `Props.*` and `ObjectList.*`.
 - Check: build, ctest.
-- Open files: `app/Props.hpp`, `app/Props.cpp` (only `rg -n "^[A-Za-z].*\\(|kKinds|switch \\(kind\\)" app/Props.cpp` and the `Prop(` function), and in `app/CityInteriors.cpp` only `CityView::ForEachPart` (`rg -n "void CityView::ForEachPart" -A 20 app/CityInteriors.cpp`); `app/CityView.hpp` only by `rg -n "ForEachPart" app/CityView.hpp`.
+- Open files: `app/Props.hpp`, `app/BuildingKit.hpp`, `app/FacadeExamples.hpp`; `ForEachPart` in `app/CityInteriors.cpp`.
 
-#### REQ-259 (Open): W2 - What an asset draws
+#### REQ-259 (Open): W2 - What an object draws, shared with the game
 
 - Status: Open (planned, dispatchable)
-- Module(s): asset-draws (new)
+- Module(s): object-draws (new), view-metro and the view's other modules only where code moves out
 - Save change: no
 - Depends on: W1
-- Do (1): new `app/AssetDraws.hpp`, namespace `mechapunk` - the interface to carry:
+- Do: (1) New `app/ObjectDraws.hpp/.cpp` in `mechapunk_layout`: a plain draw in meters - mesh name (empty for the unit box), transform, colour, glow, finish, pattern, glass and its opacity, poster - and a box round a list of draws. No renderer, so tests can read it. (2) Draws of furniture and building parts: one `KitPiece` of the ornament at `ModelSizeOf`, through `LookOf` (`KitLook.hpp`), which adds the lit and padded parts itself. (3) Draws of props through `ForEachPropPart`, with the glow and opacity the city uses. (4) Move out of `CityView`, into functions that return such draws and that the view then calls: the building site (`AddScaffold`) and the park (`AddPark`). The metro follows in REQ-261.
+- Tests: new `tests/ObjectDrawsTests.cpp`: every listed furniture, part and prop draws something, stands on the ground or hangs at its `lift`, and is not larger than its kind can be; a bed has its padding in `Pattern::Fabric`; a site has one plate a floor; the same seed gives the same park.
+- Check: build, ctest. Pictures of a city with parks and sites before and after are the same (`mechapunk-building-trial`), if the machine is free; otherwise say so in the Outcome.
+- Open files: `app/KitLook.hpp`, `app/BuildingKit.hpp`, `app/Props.hpp`, `app/Finish.hpp`; `AddScaffold` in `app/CityMassing.cpp`, `AddPark` and `PartMaterial` in `app/CityStatic.cpp`.
 
-```cpp
-// One thing to draw of an asset, in meters: a unit box (mesh empty) or the
-// OBJ at `mesh` (a path under the working directory, "models/...").
-struct AssetDraw {
-    std::string mesh;
-    glm::vec3 color{1.0F};
-    glm::vec3 glow{0.0F};  // Black for none.
-    bool glass{false};
-    Transform transform;
-};
-struct CarLook {
-    bool turned{false};
-    float slide{0.0F};
-    CarLamps lamps{CarLamps::Head};
-    std::uint32_t seats{16};
-    std::uint32_t standing{24};
-    float rolled{0.0F};
-    bool twoCars{false};
-    std::array<bool, kTrainPieces> hidden{};
-};
-[[nodiscard]] std::vector<AssetDraw> PropDraws(PropKind kind, glm::vec3 tint);
-[[nodiscard]] std::vector<AssetDraw> CarAssetDraws(const CarLook& look);
-// A sculta model and, when `accent` is not empty, its lit parts glowing.
-[[nodiscard]] std::vector<AssetDraw> ModelDraws(const std::string& mesh, const std::string& accent,
-                                                glm::vec3 color, glm::vec3 accentColor);
-// The box round the draws, in meters; unit boxes by their transform, a
-// mesh draw by its position and scale only (the lab widens it by the
-// mesh's bounds).
-struct AssetBounds { glm::vec3 minimum{0.0F}; glm::vec3 maximum{0.0F}; };
-[[nodiscard]] AssetBounds BoundsOf(const std::vector<AssetDraw>& draws);
-```
-
-- Do (2): `app/AssetDraws.cpp`: `PropDraws`: `ForEachPropPart(Prop(kind), {0,0,0}, 0, 0, 1, ...)`; colour `tint` for a `tinted` part, else `part.color`; glow = colour times 3 for a `glows` part; `glass` from the part. A robot has no draws here: it is drawn from its parts (REQ-261). `CarAssetDraws`: `CarDraws({0,0,0}, {0,0,1}, look.turned, look.slide, look.slide, look.lamps, look.seats, look.standing, 1.0F, look.rolled)`; with `twoCars`, also the second car at `{0, 0, kCarOffsets[0] - kCarOffsets[1]}` (-13.6 m), turned the other way, lamps `Tail` when the first has `Head` and none otherwise; each draw: mesh `"models/metro/" + TrainPieceName(piece) + ".obj"`, colour, glow and glass from `TrainPieceLookOf`; pieces with `hidden` set are left out; use the literal 13.6 with a comment naming `kCarOffsets` (CityViewInternal.hpp is the view's private header). `ModelDraws`: one draw of `mesh` (identity transform, scale 1) in `color`, and when `accent` is set one of `accent` in `accentColor` with glow `accentColor * 2`. `BoundsOf`: a unit box's draw spans x and z `position +- scale / 2` and y `position.y` to `position.y + scale.y` (the cube's base sits on its position, as the city draws boxes); rotation is ignored (a box's rotated corners stay within its widest side times 1.42, so widen x and z by `max(scale) * 0.21` when any rotation is not zero).
-- Do (3): add both files to `mechapunk_layout` in the root `CMakeLists.txt`.
-- Do (4): `docs/MODULES.md`: a module "asset-draws" (`AssetDraws.hpp`, `AssetDraws.cpp`, `Props.hpp`, `TrainLook.hpp`, `AssetDrawsTests.cpp`) and lines for the files in the file table; the same module in `scripts/context_budget.py`.
-- Tests: new `tests/AssetDrawsTests.cpp` (add to `layout_tests`): `AssetDraws.EveryPropDrawsWithinAFewMeters` - every kind gives draws, all boxes, and `BoundsOf` lies within x, z +-4 m and y -0.1 to 7 m. `AssetDraws.TheCarDrawsItsWheelsAndHidesWhatIsHidden` - four draws of "models/metro/metro_wheelset.obj"; with `hidden` set for `Wheels` none; `twoCars` doubles the body draws and puts the second car's middle 13.6 m behind. `AssetDraws.AModelDrawsItsAccentGlowing` - two draws, the second with a glow.
-- Check: build, ctest (ContextBudget passes).
-- Open files: `app/Props.hpp`, `app/TrainLook.hpp`, `app/CityViewInternal.hpp` only by `rg -n "kCarOffsets" app/CityViewInternal.hpp`, `external/NEE/include/Transform.hpp`, the root `CMakeLists.txt` (the `mechapunk_layout` list), `tests/CMakeLists.txt` (the `layout_tests` list); the module tables only by `rg -n "metro-look" docs/MODULES.md scripts/context_budget.py` (add beside those lines).
-
-#### REQ-260 (Open): W3 - The asset panels
+#### REQ-260 (Open): W3 - The viewer: pick an object and look at it
 
 - Status: Open (planned, dispatchable)
-- Module(s): lab-assets (new)
+- Module(s): building-lab, object-view (new)
 - Save change: no
 - Depends on: W2
-- Do: new `app/AssetPanels.hpp/.cpp` (add the .cpp to `mechapunk-buildings` beside `LabPanels.cpp`), each function drawing ImGui widgets and true when a value changed: (1) `bool PropPanel(PropKind& kind, glm::vec3& tint);` - a combo of `PropKindName` for every kind, a `ColorEdit3` "tint". (2) in the header `struct RobotChoice { std::size_t outfit{0}; std::string_view face, jaw, ears, hair; RobotAct act{RobotAct::Standing}; bool animate{true}; };` and `bool RobotPanel(RobotChoice& choice);` - a combo over `sim::Outfits()`, named by style and suit; combos over the face, jaw, ears and hair designs of `sim::Designs()`, hair with "none"; a combo of `RobotAct` named by `RobotClipName`; a checkbox "animate". Lost parts, held items and colours are not shown by the robots yet, so they get no widgets. (3) `bool CarPanel(CarLook& look, bool& animate);` - checkboxes "turned" and "two cars"; `SliderFloat` "doors open" 0 to `kDoorSlideMeters`; a combo "lamps" (none, head, tail); `SliderInt` "seats" 0 to 30 and "standing" 0 to 40; `SliderFloat` "rolled (m)" 0 to 50, disabled while "animate" is checked; under a "Pieces" tree node a checkbox per `TrainPiece`, named by `TrainPieceName`, checked = shown. (4) `bool ModelPanel(const std::vector<std::string>& names, int& chosen, glm::vec3& color, glm::vec3& accentColor);` - a combo over `names` (with a text filter above it: `InputText` "filter", case-insensitive substring) and the two `ColorEdit3`s. (5) `void PartsList(const std::vector<AssetDraw>& draws, glm::vec3 size);` - the "Parts" list of decision 3 (count, size "%.2f x %.2f x %.2f m", then a line per draw in a child region 240 px high). (6) `docs/MODULES.md` and `scripts/context_budget.py`: a module "lab-assets" (`AssetDraws.hpp`, `AssetPanels.hpp`, `AssetPanels.cpp`, `LabPanels.hpp`).
-- Tests: none (ImGui widgets); it builds with the lab.
-- Check: build, ctest.
-- Open files: `app/AssetDraws.hpp`, `app/LabPanels.hpp`, `app/LabPanels.cpp` (the ImGui style the lab's panels use), `app/Props.hpp`, `app/TrainLook.hpp`, `app/RobotMotion.hpp`, `sim/include/mechapunk/sim/Wardrobe.hpp`; the root `CMakeLists.txt` (the `mechapunk-buildings` list); the module tables by `rg -n "lab-panels" docs/MODULES.md scripts/context_budget.py`.
+- Do: (1) The window is titled "Mechapunk objects"; the program keeps its name. On top of its panel stands the list by group, with a text filter and "hide unused". Building is chosen at the start, with everything the lab does today. (2) The chosen object stands alone on the ground, its front to the camera, on the one-meter grid for its size; the lot's street is drawn only for Building. (3) Choosing an object aims the camera at its middle, far enough to see all of it; changing a state leaves the camera alone. `OrbitCamera` stops at 0.2 units, 4 m: let the viewer come nearer, down to about 0.5 m, without changing the game's limit. (4) Under the list: the object's states, then its size in meters. (5) The Light panel serves every object: daylight, sun height and bearing. (6) `--object "hospital bed"` opens with that object; an unknown name is logged and the list opens as usual. (7) Building gets the state "going up or coming down" with the number of floors standing. (8) A mesh that does not load is logged once by name and the rest is drawn. (9) New code goes into files of its own (`app/ObjectView.*`, `app/ObjectPanels.*`): `building-lab` has about 20,500 of its 25,000 tokens in use.
+- After this step Buildings, Furniture, Building parts, Street and Old box props can be shown.
+- Tests: finding an object by name and the filter; the camera's distance for a small and a large box.
+- Check: build, ctest. Run the viewer only if the user says the machine is free; otherwise say in the Outcome that it was not looked at.
+- Open files: `app/BuildingLab.cpp`, `app/LabPanels.hpp`, `app/OrbitCamera.hpp`, `app/ObjectList.hpp`, `app/ObjectDraws.hpp`.
 
-#### REQ-261 (Open): W4 - The lab shows every asset
+#### REQ-261 (Open): W4 - The metro's objects
 
 - Status: Open (planned, dispatchable)
-- Module(s): building-lab
+- Module(s): object-draws, metro-look, metro-infra, view-metro
 - Save change: no
 - Depends on: W3
-- Do: (1) `enum class Asset { Building, Prop, Robot, MetroCar, Model };` and a member `asset_` (Building). At the top of the window (renamed from "Building generator" to "Lab"), a combo "asset" with "building", "prop", "robot", "metro car", "sculta model". Building shows the panels as today; any other shows its panel (W3) and `PartsList`, then the Light panel (keep that one for every asset). Changing the asset sets `dirty_` and re-aims the camera (decision 5) once the new draws are made: `camera_ = OrbitCamera(middle * kS, std::max(2.0F, 2.5F * largest) * kS);`. (2) State for each asset: `PropKind propKind_{PropKind::Bed}`, `vec3 tint_`, `RobotChoice robot_`, `CarLook car_`, `bool carAnimate_{false}`, `std::vector<std::string> modelNames_`, `int model_{0}`, the two model colours. `modelNames_` is filled once, the first time Model is chosen, from `std::filesystem::directory_iterator` over "models/deco" and "models/metro" (entries "deco/<name>" and "metro/<name>", sorted, `_accent` files left out); the draw's mesh is "models/" + entry + ".obj", its accent the "_accent.obj" next to it when `std::filesystem::exists`. Under the panel, the line "from assets/forma/<name>.forma". (3) Robot: the first time it is chosen, `RobotStore::Enqueue(loader, "robots")`, then `Poll` the loader and `Build(palette, 3)` each frame until it is true (`app/RobotStore.hpp`; add the robot sources that `mechapunk-robot-trial` lists to `mechapunk-buildings`). Each frame `Looks()->LookOf` the designs of the choice (the outfit's body parts and garments, the chosen face, jaw, ears and hair) gives the pieces of one `RobotToDraw`; `Crowds()->Update` with the camera and `kS` as the scale, then `Submit`, as `RobotCast::Submit` does. Its level of detail follows the zoom, as in the game. `PartsList` shows the names of the pieces and the robot's height, `kRobotHeight`. Without the store the panel says that the robot parts are missing. `Regenerate` for Building stays; for Prop, Metro car and sculta model: the asset's draws (W2), turned into batches the way it groups pieces today - by mesh and material (`palette.Get(color)`, or `GetGlowing(color, glow)` when the glow is not black); each transform's position and scale times `kS`. Meshes come from a cache `std::map<std::string, std::unique_ptr<Mesh>> meshes_`, loaded with `std::make_unique<Mesh>(gsl_lite::not_null{renderer_.Assets().ground}, path)` as `LoadOrnaments` does; one that fails to load is warned about once and left out. Glass draws go to `queue_.SubmitTransparentMesh` in `Render` with opacity 0.35 (keep them in their own list, not in `batches_`). The bounds for the camera and `PartsList`: `BoundsOf` widened by each mesh draw's `Mesh::GetBounds()` scaled by its transform. The tile grid stays (a 20 m square round the origin when the asset is not Building); the lot's street is drawn only for Building. (4) Animation: while "animate" is checked, each frame adds the frame's seconds (`glfwGetTime` difference) to the robot's clip time (`RobotClipTime`) or times 10 to `car_.rolled` (wrapped at 1000), and sets `dirty_`. (5) Night for the car: in the constructor add one `PointLight` (power 0.009, as the city's lamps) and one `SpotLight` (cutoff 14 degrees) far under the ground. In `Render`, for Metro car with daylight under 1, put them where `CarLightsOf({0,0,0}, {0,0,1}, car_.turned, kS)` says (the spot only with lamps Head), colours `{1.0, 0.8, 0.55}` and `{1.1, 1.05, 0.95}` times `1 - daylight`; otherwise back under the ground with colour 0 (a spot by its target equal to its position, as the street lamps by day). (6) The window title becomes "Mechapunk lab". The guide's lab paragraph: the lab shows a building of the kit or any asset - a prop, a robot, the metro car, a sculta model - with its generation options.
-- Tests: none new (the draws are tested in W2).
-- Check: build, ctest. Run `mechapunk-buildings.exe` from `build/build/Release` only if the user says the machine is free; otherwise say in the Outcome that the viewer was not looked at.
-- Open files: `app/BuildingLab.cpp`, `app/AssetDraws.hpp`, `app/AssetPanels.hpp`, `app/RobotStore.hpp`, `app/RobotCrowds.hpp`, `app/RobotMotion.hpp`, `app/OrbitCamera.hpp`, `app/TrainLook.hpp`, `external/NEE/include/Mesh.hpp` (`GetBounds`); the guide only by `rg -n "The building lab" -A 4 docs/IMPLEMENTATION_GUIDE.md`.
+- Do: (1) Train: `CarDraws` and `TrainPieceLookOf`, with the seats the game draws (`route_detail::kDrawnSeats`). States: one car or the train of two (`kCarOffsets`), doors from closed to open on either side, lamps none, head or tail, standing or rolling (the wheels turn). At night its head lamps and saloon are lit where `CarLightsOf` says. (2) Viaduct with rails and piers, and the buffer stop: the functions of `InfraLook.hpp`. (3) Station platform: move what `AddStations` and `SubmitStationRoofs` draw for one platform into a function both call - platform, canopy with its glass roof, benches, stairs and M signs. (4) Depot: the same for what `AddDepot` draws, at the city's edge and on a roof, for a number of sidings. If the roof depot cannot be separated from its line in this step, do the edge one, and record the other as an open step instead of dropping it.
+- Tests: a train of two has twice the bodies of one car, 13.6 m apart; open doors stand further out than closed ones; a platform has two stairs and two signs; a depot has a siding for each train asked for.
+- Check: build, ctest. Pictures of a city's metro before and after are the same, if the machine is free; otherwise say so in the Outcome.
+- Open files: `app/TrainLook.hpp`, `app/InfraLook.hpp`, `app/CityMetroInternal.hpp`; `AddStations` in `app/CityMetro.cpp`, `app/CityStationRoofs.cpp`, `AddDepot` in `app/CityDepots.cpp`.
+
+#### REQ-293 (Open): W5 - A robot put together part by part
+
+- Status: Open (planned, dispatchable)
+- Module(s): object-view, robot-look, robot-store, robot-crowds, robot-motion
+- Save change: no
+- Depends on: W3
+- Do: (1) The first time a robot is chosen, load the parts through `RobotStore`, with the progress shown in the panel; `tools/robot_trial/Figures.cpp` does it outside the game. Without the catalogue or the clips the panel says so. (2) Start from one of the outfits, by style and suit, from "a robot of the city" (a seed and a robot's number give the look `sim::ChooseLook` draws for it) or from a random look. (3) Then change anything by itself: a choice for each slot of `sim::WardrobeSlot` - face, jaw, ears, torso, arms, left hand, right hand, legs, hair - each with "none", as robots can lose parts; body parts of different styles may be mixed; each garment is put on or taken off by itself. (4) Every choice is drawn, also one no robot of the game has. `RobotLookBook::LookOf` returns nothing for those, so `robot-look` gets a second function beside it, for any set of designs; `LookOf` stays as it is. For a set that is an outfit it gives the same pieces as `LookOf`. Otherwise: a garment takes the fit made for the torso's style and most of the other garments worn, else the nearest there is; a piece of the body is left out only when every outfit of that style with one of the garments worn leaves it out. (5) The panel says whether the game has this look, and if not why: mixed styles, a part missing, clothes that are no suit, hair under a suit that hides it (`Suit::hairAllowed`), or a suit new robots do not get (`Suit::forNewRobots`, the clear raincoats, drawn opaque for now). It also says that clothes may then cut into each other or leave gaps: they were cut for the 64 outfits only (specs/004-animated-robots/research.md R13). That is a limit of the models, not a fault to mend here. (6) Movement: walking on its spot, standing, sitting or lying; playing or held at a moment of the clip. A change of parts keeps the movement and the camera.
+- Tests: for each of the 64 outfits the new function gives the pieces of `LookOf`; every design worn is drawn in every mix tried (each part of one style with each other style, each garment alone on each style); a slot set to "none" draws nothing of it; the reasons of (5).
+- Check: build, ctest; look at it only if the machine is free.
+- Open files: `app/RobotLook.hpp`, `app/RobotLook.cpp`, `app/RobotStore.hpp`, `app/RobotCrowds.hpp`, `app/RobotMotion.hpp`, `sim/include/mechapunk/sim/Wardrobe.hpp`, `tools/robot_trial/Figures.cpp`.
+
+#### REQ-295 (Open): W6 - A robot's parts and clothes as objects of their own
+
+- Status: Open (planned, dispatchable)
+- Module(s): loose-parts (new), object-list, object-view, robot-assets
+- Save change: no
+- Depends on: W5
+- Why: robots will be able to drop parts and clothes in a room or elsewhere, where each is drawn without a robot. The viewer shows them first, by the code the game will then use.
+- Do: (1) New `app/LooseParts.hpp/.cpp`: the draws of one design as an object, from the same part files and pictures the robots wear. It knows nothing of the viewer, so that the city view can call it later. One design is one object, also where it is made of several files (`designs` in the catalogue): "arms" is the pair, a hand is one hand. (2) An object has no skeleton: its vertices are taken once in the rest pose and drawn as a plain mesh, not as a crowd. (3) It is drawn as it is, not turned, folded or crumpled, and put on the ground by its bounding box: the middle of the box over its place, the bottom of the box on the ground (user 2026-12-27). Body parts and clothes alike. (4) A garment has a fit for each body style; the plain one ("Standard" and so on) is taken where there is one, else the first of that style. It keeps the shape of a body without one in it. (5) Body parts were made to be seen on a body: go through all 34 for open ends and insides that show, and list those that need closing in this entry. Clothes the same. Mending the models is work of its own. (6) The panel shows what the item is in the simulation: its kind, body slot and style, base price, and the outfits it belongs to. (7) A button on each part in the robot's panel opens it as an object, and one leads back to the robot as it was left. (8) Levels: the six of its part file.
+- Tests: each of the 77 designs draws something, has the bottom of its box on the ground and its middle over its place, and is no larger than a robot; "arms" has both arms, a hand is on its own side only; loading needs no robot and no clip playing.
+- Check: build, ctest; look at it only if the machine is free.
+- Not in it: dropping parts in the game. That needs the simulation too: today a load refuses a robot without one part in each slot (REQ-279), and items are waiting for their plan (REQ-263).
+- Open files: `app/RobotAssets.hpp`, `app/RobotStore.hpp`, `app/RobotLook.hpp`, `app/ObjectList.hpp`, `sim/include/mechapunk/sim/Wardrobe.hpp`, `sim/include/mechapunk/sim/Items.hpp`.
+
+#### REQ-294 (Open): W7 - The switch for levels of detail
+
+- Status: Open (planned, dispatchable)
+- Module(s): object-view, building-levels, robot-crowds, loose-parts
+- Save change: no
+- Depends on: W4, W6
+- Do: (1) An object with levels has a switch: "as in the game", then each level by name. "As in the game" chooses by the camera's distance with the game's own limits; the panel shows the level drawn and the distance in meters. A chosen level is drawn at any distance, so that the simple form can be seen from close by. Objects without levels show "one level". (2) Buildings: full, medium, simple, for every finished building the generator makes. Full and medium come from `TakeDetail`, simple from `MakeSimpleForm` and `LightWindows`, drawn through `BuildingBatches` with the game's `FacadeLook`, so the lit windows are the same at all three. A building without a tile for one of its walls has no simple form, as in the game: the panel says so and names the walls. An open building and a site have one level. Colours changed in the lab do not reach the facade tiles; the panel says that too. (3) Viaduct: near and far (`BeamOf`). (4) Robots: each level of the parts' meshes, and with "as in the game" also the small parts left out by height on screen (`RobotPartDrawn`). NEE picks a robot's level itself and has no setting to force one; try crowds made from the chosen level's mesh alone before asking for a change of NEE, which goes only through a pull request. A part or garment as an object has the levels of its file. (5) The key L goes to the next level, so that two can be compared from the same place.
+- Tests: "as in the game" gives the levels of `LevelAt`; a chosen level holds at every distance; an open building has no switch.
+- Check: build, ctest; look at it only if the machine is free. Then the guide's paragraph on the lab and `docs/MODULES.md` describe the finished viewer.
+- Open files: `app/BuildingLevel.hpp`, `app/BuildingBatches.hpp`, `app/SimpleBuilding.hpp`, `app/FacadeLook.hpp`, `app/InfraLook.hpp`, `app/RobotCrowds.hpp`; `AddKit` in `app/CityMassing.cpp`.
+
+New modules go into `docs/MODULES.md` and `scripts/context_budget.py` in the step that makes them.

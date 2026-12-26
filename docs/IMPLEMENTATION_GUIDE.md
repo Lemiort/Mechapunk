@@ -401,7 +401,7 @@ U2 is done), the rest of Y (the
 venue businesses are built, save 83; audited 2026-12-22 - REQ-243, 245, 246,
 248, 249 and 250 landed in adjusted form, what remains is REQ-244, 247, 251
 and 252), V (venues in construction, REQ-253..REQ-257; V3 has landed, the
-rest re-read against save v83), W (the asset viewer, REQ-258..REQ-261), Z's
+rest re-read against save v83), W (the object viewer, REQ-258..REQ-261, REQ-293..REQ-295), Z's
 last step (Z7 = REQ-262). P (items) is paused (REQ-263). **Done since
 2026-12-07:** S (the kit in the game, S0
 to S8), T, X, AA, AB, AC, AK and AL (simulation speed). E, F, G, H, J, M and Q were dropped as outdated
@@ -437,7 +437,7 @@ later tasks changed the code they name, and say so.
 | T. Detailed metro trains from sculta, inside and out; two doors a side (done 2026-12-12; user to look in the game) | git history: `docs/tasks/T-metro-trains.md` | assets, boarding, view-metro, metro-look (new), view-robots | no |
 | U. A sanitized test build (libc++ hardening + UBSan; ASan has no runtime in this toolchain) and lift places after a raise (U2 done 2026-12-12; U1 open; the bad_alloc fix dce0773 done) | git history: `docs/tasks/U-sanitizer-and-lifts.md`; open step U1: REQ-242 | build, tests, elevators | maybe (U2) |
 | V. Venues in construction: a town raises cinemas and theaters as it grows or as their halls fill; hall kinds stay in their halls (planned 2026-12-12; audited 2026-12-22 - V3 landed, the rest re-read against save v83) | git history: `docs/tasks/V-venue-construction.md`; open steps V1, V2, V4, V5: REQ-253, 254, 256, 257 (V3 done: REQ-255) | game-kit, units, construction, construction-sites (new), construction-venues (new), inspector, statistics | yes |
-| W. The asset viewer: the lab shows any prop, a robot, the metro car or a sculta model with its generation options (planned 2026-12-12, not started) | git history: `docs/tasks/W-asset-viewer.md`; open steps W1-W4: REQ-258..REQ-261 | rendering, asset-draws (new), lab-assets (new), building-lab | no |
+| W. The object viewer: any object of the game in any of its states and levels of detail, without running a city; robots put together part by part, and their parts as objects (planned again 2026-12-27, not started) | `docs/requirements/building-lab.md`; open steps W1-W7: REQ-258..REQ-261, REQ-293..REQ-295 | object-list, object-draws, object-view, loose-parts (all new), robot-look, building-lab, metro-look, view-metro, robot-crowds | no |
 | X. Streets with buildings along them: 22 m streets, blocks of different sizes, the land a 1 m grid, every building on a frontage of its street, corners gone (done 2026-12-13; user to look in the game) | git history: `docs/tasks/X-streets-and-land.md` | depot-track, view-core, view-metro, generation, streets, land (new), saves, city-buildings, validation, construction, construction-redevelopment, metro-authority, view-massing, view-interiors, view-robots, construction-plots, project-lists | yes (v79 to v82) |
 | Y. Businesses that are born, grow and die: the venue part is built (robots found venue businesses that grow and close, save 83, 2026-12-15); audited 2026-12-22 - REQ-243, 245, 246, 248, 249 and 250 landed in adjusted form; the rest is planned | git history: `docs/tasks/Y-businesses-adjusted.md` (the venue part), `docs/tasks/Y-businesses.md` (the rest); open steps Y2, Y5, Y9, Y10: REQ-244, 247, 251, 252 | saves, settlement, business-names (new), businesses (new), units, corporations, careers, founding, inspector, statistics, chronicle | yes (v83) |
 | Z. No empty buildings (homes towers laid out as offices, malls with no shops) and staged tests that build a tiny world by hand (Z1-Z6 done 2026-12-13; Z7 open) | git history: `docs/tasks/Z-rooms-and-staged-tests.md`; open step Z7: REQ-262 | architect, city-buildings, generation, staged-tests (new) | no |
@@ -494,7 +494,7 @@ step that does what task A did for organizations:
 Every rule carries a REQ number in the requirements registry - the index
 `docs/REQUIREMENTS.md` and the per-feature files under `docs/requirements/`
 - the sole source of requirements: REQ-001..REQ-241 are implemented rules,
-final - never renumber; open and paused steps carry REQ-242..REQ-291, one
+final - never renumber; open and paused steps carry REQ-242..REQ-295, one
 per step. A rule's site in the code carries a bare tag - `// REQ-XXX` in
 C++, `# REQ-XXX` in scripts; the chain runs both ways, requirement to code
 and code back to requirement (the constitution's Gate 3,

@@ -62,14 +62,15 @@ MARKER_RE = re.compile(r"\[(retired-save|historical-proof|alias:[^\]]*)\]")
 
 # The recommended order of the open steps, from ROADMAP.md "Recommended
 # next": U1, then V
-# (V1 V2 V4 V5), then W (W1..W4), then the rest of Y, then Z7, and finally
+# (V1 V2 V4 V5), then W (W1..W7), then the rest of Y, then Z7, and finally
 # the paused P. A step missing from this list sorts last, by id, and is
 # named as an anomaly.
 RECOMMENDED_ORDER = (
     "REQ-285", "REQ-286", "REQ-290", "REQ-287", "REQ-288", "REQ-289", "REQ-291",
     "REQ-242",
     "REQ-253", "REQ-254", "REQ-256", "REQ-257",
-    "REQ-258", "REQ-259", "REQ-260", "REQ-261",
+    "REQ-258", "REQ-259", "REQ-260", "REQ-261", "REQ-293", "REQ-295",
+    "REQ-294",
     "REQ-244", "REQ-247", "REQ-251", "REQ-252",
     "REQ-262",
     "REQ-263",

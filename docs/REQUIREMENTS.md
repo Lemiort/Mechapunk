@@ -1,6 +1,6 @@
 # Mechapunk requirements
 
-The living index and the SOLE source of requirements (the constitution's Gate 3: End-to-End Traceability). The numbers are FINAL - never renumber, never reuse. REQ-001..REQ-241 are the implemented rules of finished work (done, tagged in the implementing code and tests); REQ-242..REQ-292 are the open or paused steps, one REQ per unfinished step, each carrying its work instructions. Of REQ-242..REQ-276, seven (243, 245, 246, 248, 249, 250, 255) were audited against the code on 2026-12-22 and six (264 to 269) were implemented and closed on 2026-12-23, and seven (270, 271, 272, 273, 274, 275, 276) from 2026-12-24 on - all marked Implemented in their feature files; REQ-277 to REQ-284 were added on 2026-12-25 for animated robots, of which REQ-277, REQ-278, REQ-279 to REQ-284 were implemented and closed the same day; REQ-285 to REQ-291 were added on 2026-12-26 for building levels of detail, and REQ-292 the same day for clicks on robots, all implemented; with the other fifteen they are the open or paused steps below. The entries live in the per-feature files under `docs/requirements/`; the design decisions behind the systems live in `docs/DECISIONS.md`. Task provenance is retired to git history.
+The living index and the SOLE source of requirements (the constitution's Gate 3: End-to-End Traceability). The numbers are FINAL - never renumber, never reuse. REQ-001..REQ-241 are the implemented rules of finished work (done, tagged in the implementing code and tests); REQ-242..REQ-295 are the open or paused steps, one REQ per unfinished step, each carrying its work instructions. Of REQ-242..REQ-276, seven (243, 245, 246, 248, 249, 250, 255) were audited against the code on 2026-12-22 and six (264 to 269) were implemented and closed on 2026-12-23, and seven (270, 271, 272, 273, 274, 275, 276) from 2026-12-24 on - all marked Implemented in their feature files; REQ-277 to REQ-284 were added on 2026-12-25 for animated robots, of which REQ-277, REQ-278, REQ-279 to REQ-284 were implemented and closed the same day; REQ-285 to REQ-291 were added on 2026-12-26 for building levels of detail, and REQ-292 the same day for clicks on robots, all implemented; REQ-293 to REQ-295 were added on 2026-12-27 for the object viewer, whose REQ-258 to REQ-261 were rewritten the same day; with the other fifteen they are the open or paused steps below. The entries live in the per-feature files under `docs/requirements/`; the design decisions behind the systems live in `docs/DECISIONS.md`. Task provenance is retired to git history.
 
 ## How to read
 
@@ -27,7 +27,7 @@ Code and tests carry bare tags (`// REQ-XXX` in C++, `# REQ-XXX` in scripts); `r
 | `requirements/robots-and-bodies.md` | Robot behaviour and needs, body parts and injuries, items, the tick rhythm. | REQ-056..067, 089..091, 102..108, 262, 263 |
 | `requirements/rendering-and-weather.md` | The inside cutaway, screen-space reflections, the wet look, noir weather, sign ads. | REQ-133..139, 202..209, 213..218 |
 | `requirements/ui-and-chronicle.md` | The inspector's organization pages, links and lists, and the chronicle. | REQ-001..006, 019..025, 257, 292 |
-| `requirements/building-lab.md` | The building lab grown into the game's asset viewer. | REQ-258..261 |
+| `requirements/building-lab.md` | The object viewer: any object of the game in any of its states and levels of detail, without running a city. | REQ-258..261, 293..295 |
 | `requirements/shell-and-updater.md` | Startup, loading screen, main menu, async boot, the updater and releases, data paths. | REQ-196..201, 219..225, 232..241 |
 | `requirements/graphics-settings.md` | The Graphics Settings menu: stored player render settings, the settings screen and the pause menu. | REQ-264..269 |
 | `requirements/simulation-speed.md` | How fast the city runs, how it is measured, and the data kept to make it fast. | REQ-270..276 |
@@ -48,10 +48,13 @@ Code and tests carry bare tags (`// REQ-XXX` in C++, `# REQ-XXX` in scripts); `r
 | REQ-254 | V2 - Hall kinds stay in their halls | Open | construction.md |
 | REQ-256 | V4 - Venue sites | Open | construction.md |
 | REQ-257 | V5 - Venue sites in the view | Open | ui-and-chronicle.md |
-| REQ-258 | W1 - A prop's parts without CityView | Open | building-lab.md |
-| REQ-259 | W2 - What an asset draws | Open | building-lab.md |
-| REQ-260 | W3 - The asset panels | Open | building-lab.md |
-| REQ-261 | W4 - The lab shows every asset | Open | building-lab.md |
+| REQ-258 | W1 - The list of objects, and which are unused | Open | building-lab.md |
+| REQ-259 | W2 - What an object draws, shared with the game | Open | building-lab.md |
+| REQ-260 | W3 - The viewer: pick an object and look at it | Open | building-lab.md |
+| REQ-261 | W4 - The metro's objects | Open | building-lab.md |
+| REQ-293 | W5 - A robot put together part by part | Open | building-lab.md |
+| REQ-295 | W6 - A robot's parts and clothes as objects of their own | Open | building-lab.md |
+| REQ-294 | W7 - The switch for levels of detail | Open | building-lab.md |
 | REQ-262 | Z7 - A robot rests its full six hours however long the way home was | Open | robots-and-bodies.md |
 | REQ-263 | P - items (the plan to make a plan) | Paused | robots-and-bodies.md |
 | REQ-280 | AR4 - All parts packed and in the repository, with credits | Implemented | animated-robots.md |
