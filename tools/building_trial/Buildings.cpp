@@ -3,6 +3,8 @@
 
 #include "Buildings.hpp"
 
+#include <algorithm>
+#include <iterator>
 #include <span>
 #include <unordered_map>
 #include <utility>
@@ -59,25 +61,25 @@ BuildingBatches BuildingTrial::TakeBuildings(CityView& view, const sim::City& ci
 }
 
 std::vector<trial::Item> BuildingTrial::ItemsOf(CityView& view, const trial::TrialBuilding& building,
-                                                const std::function<bool(const KitPiece&)>& keep, bool plain) {
+                                                const std::function<bool(const KitPiece&)>& keep) {
+    std::vector<KitPiece> kept;
+    std::ranges::copy_if(building.pieces, std::back_inserter(kept), keep);
+    return ItemsOf(view, building, LookOf(kept, building.params.seed, Meshes(view)));
+}
+
+const KitMeshes& BuildingTrial::Meshes(CityView& view) {
     if (!view.kitLoaded_) {
         view.LoadKitMeshes();
     }
-    std::vector<KitPiece> kept;
-    for (const KitPiece& piece : building.pieces) {
-        if (keep(piece)) {
-            kept.push_back(piece);
-            const Ornament shape = piece.ornament;
-            if (plain && (shape == Ornament::AirCon || shape == Ornament::WindowUnit || shape == Ornament::BoxFan)) {
-                kept.back().ornament = Ornament::None;
-            }
-        }
-    }
+    return view.kitMeshBounds_;
+}
+
+std::vector<trial::Item> BuildingTrial::ItemsOf(CityView& view, const trial::TrialBuilding& building, std::span<const KitDraw> draws) {
     std::vector<trial::Item> items;
     const float turn = ShapeYawDegrees(building.shape);
     RenderAssets& assets = view.assets_;
     // As CityView::KitItems.
-    for (const KitDraw& draw : LookOf(kept, building.params.seed, view.kitMeshBounds_)) {
+    for (const KitDraw& draw : draws) {
         const auto ornament = static_cast<std::size_t>(draw.ornament);
         const Mesh* mesh = draw.ornament == Ornament::None ? assets.cube.get()
                            : draw.accent                   ? view.kitAccents_.at(ornament).get()

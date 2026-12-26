@@ -39,6 +39,7 @@ No window appears. It writes pictures and prints numbers:
 
 ```powershell
 build/build/Release/mechapunk-facade-bake.exe --check
+build/build/Release/mechapunk-facade-bake.exe --out assets/textures/facades   # makes them again, 45 s
 ctest --test-dir build/build/Release -R FacadeTiles
 ```
 
@@ -46,7 +47,7 @@ Then change one colour in `app/KitLook.cpp`, run the test, see it fail with the 
 
 ## Side-by-side pictures (agent makes them, user approves; SC-003)
 
-All 18 styles, real and simple, at both distances, noon and night. The 8 styles that the reference city lacks come from generated buildings.
+All 18 styles, real and simple, at both distances, noon and night. `--samples <seed>` compares buildings generated with that seed for all 18 styles instead of those of the city.
 
 ## In the game (user; agents do not drive the window)
 

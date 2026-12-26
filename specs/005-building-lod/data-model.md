@@ -35,7 +35,7 @@ All of this belongs to the view. Nothing is saved and nothing in the simulation 
 | Field | Meaning |
 | --- | --- |
 | walls | rectangles: corners, outward direction, tile, place in the window map, size in window cells |
-| boxes | roofs, parapets, roof gear, walkways: corners and material |
+| boxes | roofs, parapets, roof gear, walkways, open parking decks, slopes and struts: corners and material |
 | lights | neon and signs: corners and glowing material |
 | windows | the texels of its walls in the window map |
 | loosePanes | glass without a tile: roof lights, and doors and windows of walkway sides: corners, lit or not, colour of the light; drawn as boxes |
@@ -59,7 +59,7 @@ Rules:
 
 | Field | Meaning |
 | --- | --- |
-| kind | style, facade kit, home window, room type, kind of block, walkway side: unique |
+| kind | style, facade kit, home window, kind of block, shopfront or not, with windows or without: unique |
 | place | its place in the tile picture |
 | cells | window cells across and floors up, 1 to 4 each |
 | fingerprint | of everything it was made from |

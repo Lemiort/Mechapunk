@@ -8,6 +8,7 @@
 #include <functional>
 #include <map>
 #include <memory>
+#include <span>
 #include <vector>
 
 #include "BuildingBatches.hpp"
@@ -15,6 +16,7 @@
 #include "CityView.hpp"
 #include "FacadeKinds.hpp"
 #include "GameRenderer.hpp"
+#include "KitLook.hpp"
 #include "MeshBatch.hpp"
 
 namespace mechapunk {
@@ -44,9 +46,11 @@ struct BuildingTrial {
     // everything else; `buildings` are filled in the city's order.
     static BuildingBatches TakeBuildings(CityView& view, const sim::City& city,
                                          std::vector<trial::TrialBuilding>& buildings);
-    // The pieces `keep` takes, as the game draws them, or `plain`, with air conditioners as boxes.
+    // The pieces `keep` takes, as the game draws them.
     static std::vector<trial::Item> ItemsOf(CityView& view, const trial::TrialBuilding& building,
-                                            const std::function<bool(const KitPiece&)>& keep, bool plain = false);
+                                            const std::function<bool(const KitPiece&)>& keep);
+    static std::vector<trial::Item> ItemsOf(CityView& view, const trial::TrialBuilding& building, std::span<const KitDraw> draws);
+    static const KitMeshes& Meshes(CityView& view);
     // Whether viaducts far away are drawn as beams.
     static void SetBeams(CityView& view, bool beams) { view.tracks_.beams = beams; }
     static GBuffer& Buffer(GameRenderer& renderer) { return *renderer.gBuffer_; }

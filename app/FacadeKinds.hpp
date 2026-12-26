@@ -30,6 +30,7 @@ struct FacadeKind {
     MassKind block{MassKind::Block};
     bool walkway{false};    // The side with the open walkways of deck access.
     bool shopfront{false};  // Street glass on the ground floor.
+    bool glazed{false};     // Has panes in window cells.
 
     auto operator<=>(const FacadeKind&) const = default;
 };

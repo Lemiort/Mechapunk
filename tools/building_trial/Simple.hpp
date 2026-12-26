@@ -27,7 +27,7 @@ namespace mechapunk::trial {
 // own, .y the storey and the wall that a hall's bays and light go by.
 [[nodiscard]] glm::uvec2 DiceOf(const TrialBuilding& building, const KitPiece& pane);
 
-struct SimpleForm {
+struct FormMeshes {
     std::vector<ModelVertex> walls;  // Four a wall.
     std::vector<Item> boxes;
 };
@@ -75,7 +75,7 @@ private:
 
     std::shared_ptr<Material> surface_;
     std::shared_ptr<Material> facade_;
-    std::map<std::uint64_t, SimpleForm> forms_;
+    std::map<std::uint64_t, FormMeshes> forms_;
     std::map<std::uint64_t, glm::vec3> places_;
     std::map<Square, District> districts_;
     float size_{};

@@ -32,8 +32,12 @@ vec3 Direction(float yawDegrees, float pitchDegrees) {
 // One building of each style: the tallest that is not too tall to fit.
 std::vector<const TrialBuilding*> OneOfEachStyle(const Stage& stage) {
     std::map<LabStyle, const TrialBuilding*> found;
+    const bool samplesOnly = stage.samples_.size() == static_cast<std::size_t>(kLabStyles);
     for (const auto* list : {&stage.buildings_, &stage.samples_}) {
         for (const TrialBuilding& building : *list) {
+            if (samplesOnly && list == &stage.buildings_) {
+                continue;
+            }
             const TrialBuilding*& best = found[building.params.style];
             if (best == nullptr || (building.params.floors > best->params.floors && building.shape.height < 120.0F * kScale)) {
                 best = &building;

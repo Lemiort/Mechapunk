@@ -34,7 +34,8 @@ double Median(std::vector<double>& values) {
 
 }  // namespace
 
-Stage::Stage(const std::filesystem::path& save, const std::filesystem::path& settings, std::filesystem::path out)
+Stage::Stage(const std::filesystem::path& save, const std::filesystem::path& settings, std::filesystem::path out,
+             std::uint64_t samples)
     : out_(std::move(out)) {
     auto state = sim::LoadWorldFromFile(save);
     if (!state) {
@@ -84,7 +85,9 @@ Stage::Stage(const std::filesystem::path& save, const std::filesystem::path& set
     // A building of each style the city lacks.
     std::set<LabStyle> styles;
     for (const TrialBuilding& building : buildings_) {
-        styles.insert(building.params.style);
+        if (samples == 0) {
+            styles.insert(building.params.style);
+        }
     }
     for (int index = 0; index < kLabStyles; ++index) {
         const auto style = static_cast<LabStyle>(index);
@@ -92,7 +95,7 @@ Stage::Stage(const std::filesystem::path& save, const std::filesystem::path& set
             continue;
         }
         KitParams params = DefaultsOf(style);
-        params.seed = 7;
+        params.seed = samples == 0 ? 7 : samples;
         params = Clamped(params);
         const WindowRoom room = style == LabStyle::Cinema || style == LabStyle::Theater ? WindowRoom::Leisure
                                 : style == LabStyle::Mall || style == LabStyle::MiniMarket ? WindowRoom::Shop

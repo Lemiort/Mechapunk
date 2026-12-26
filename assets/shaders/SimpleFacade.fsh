@@ -12,7 +12,7 @@
 in vec3 fN;
 in vec4 Position;
 in vec2 cell;
-// tile + 1024 * way, first cell in the maps, cells across and cells up, each
+// tile + 1024 * way + 4096 * room, first cell in the maps, cells across and cells up, each
 // + 4096 * a cell's size that way in centimetres
 flat in vec4 wall;
 
@@ -60,12 +60,12 @@ vec3 LightOf(uint pane) {
 // 'off' is how far the point is from the middle of the tile's texel, 'lod' the
 // atlas's level.
 void Room(uvec4 here, vec2 off, float lod, uvec2 dice, bool lit, vec3 normal, vec3 right, out vec3 diffuse, out vec3 emissive) {
-    int way = int(wall.x) / 1024;
+    int way = (int(wall.x) / 1024) % 4;
     // The pane's own axis along the wall against 'right', and its side.
     float turn = way == 0 || way == 3 ? 1.0 : -1.0;
     float side = way == 0 || way == 2 ? -1.0 : 1.0;
     bool hall = (here.r & 256u) != 0u;
-    int type = int((here.r >> 4u) & 15u);
+    int type = int(wall.x) / 4096;
     room.x = float(type);
     float paneWidth = float(here.a >> 8u) / 8.0;
     float height = float(here.a & 255u) / 32.0;

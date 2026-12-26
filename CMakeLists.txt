@@ -41,7 +41,10 @@ add_library(mechapunk_layout STATIC
     app/BuildingBatches.cpp
     app/BuildingLevel.cpp
     app/TrackCells.cpp
+    app/FacadeExamples.cpp
     app/FacadeKinds.cpp
+    app/FacadeTiles.cpp
+    app/SimpleBuilding.cpp
     app/SignAds.cpp
     app/KitCorners.cpp
     app/InteriorCut.cpp
@@ -235,6 +238,45 @@ add_executable(mechapunk-building-trial
     app/SimulationHost.cpp)
 target_link_libraries(mechapunk-building-trial PRIVATE mechapunk_layout nee::nee mechapunk::sim)
 
+# Makes the facade tiles of far buildings (REQ-287); run by hand when a test
+# says they are outdated.
+add_executable(mechapunk-facade-bake
+    tools/facade_bake/main.cpp
+    tools/facade_bake/Photograph.cpp
+    tools/building_trial/Buildings.cpp
+    app/CityView.cpp
+    app/CityDrivers.cpp
+    app/CityInteriors.cpp
+    app/CityInteriorsLights.cpp
+    app/CityLights.cpp
+    app/CitySky.cpp
+    app/CityMassing.cpp
+    app/CityMetro.cpp
+    app/CityTrains.cpp
+    app/CityRoutes.cpp
+    app/CityTracks.cpp
+    app/CityDepots.cpp
+    app/CityRobots.cpp
+    app/CityStatic.cpp
+    app/CityStationRoofs.cpp
+    app/CityNavigation.cpp
+    app/CityPicking.cpp
+    app/LabLines.cpp
+    app/BootAssets.cpp
+    app/RobotAssets.cpp
+    app/RobotCast.cpp
+    app/RobotCrowds.cpp
+    app/RobotMotion.cpp
+    app/RobotLook.cpp
+    app/RobotPictures.cpp
+    app/RobotStore.cpp
+    app/GameRenderer.cpp
+    app/MaterialPalette.cpp
+    app/InteriorWindowLook.cpp
+    app/Rain.cpp
+    app/SimulationHost.cpp)
+target_link_libraries(mechapunk-facade-bake PRIVATE mechapunk_layout nee::nee mechapunk::sim miniz::miniz)
+
 # While the engine is the editable checkout in external/NEE, rebuild it
 # before the game, so engine edits reach the game in one build.
 set(NEE_EDITABLE_BUILD "${CMAKE_CURRENT_SOURCE_DIR}/external/NEE/build/Release")
@@ -255,6 +297,7 @@ if(EXISTS "${NEE_EDITABLE_BUILD}/CMakeCache.txt")
     add_dependencies(mechapunk-buildings nee_engine)
     add_dependencies(mechapunk-robot-trial nee_engine)
     add_dependencies(mechapunk-building-trial nee_engine)
+    add_dependencies(mechapunk-facade-bake nee_engine)
 endif()
 
 # Engine assets come from the package's resource directory: the checkout's

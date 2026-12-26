@@ -179,6 +179,7 @@ Facades FacadesOf(const KitParams& given, std::span<const KitPiece> pieces,
             FacadeKind kind = reader.KindOf(edge, floor);
             if (!panes.empty() && !kind.walkway) {
                 kind.room = room(floor);
+                kind.glazed = true;
             }
             if (kind.walkway) {
                 for (const Found& pane : panes) {

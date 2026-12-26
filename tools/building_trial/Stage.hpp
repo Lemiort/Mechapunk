@@ -62,7 +62,8 @@ struct Leave {
 
 class Stage {
 public:
-    Stage(const std::filesystem::path& save, const std::filesystem::path& settings, std::filesystem::path out);
+    Stage(const std::filesystem::path& save, const std::filesystem::path& settings, std::filesystem::path out,
+          std::uint64_t samples);
 
     void Light(double minute, glm::vec3 focus);
     void SetLevels(Draw draw, const Camera& camera);
@@ -84,7 +85,7 @@ public:
     std::unique_ptr<RobotCast> cast_;
     Scene scene_;
     std::vector<TrialBuilding> buildings_;  // The city's.
-    std::vector<TrialBuilding> samples_;    // Made for the styles it lacks.
+    std::vector<TrialBuilding> samples_;    // Made for the styles it lacks, or for all.
     BuildingBatches batches_;
     BuildingBatches sampleBatches_;
     std::map<std::uint64_t, BuildingLevel> levels_;

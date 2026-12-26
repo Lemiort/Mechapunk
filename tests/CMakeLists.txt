@@ -101,6 +101,8 @@ add_executable(
     BuildingBatchesTests.cpp
     BuildingLevelTests.cpp
     FacadeKindsTests.cpp
+    FacadeTilesTests.cpp
+    SimpleBuildingTests.cpp
     MassingTests.cpp
     KitCornerTests.cpp
     BuildingPlanTests.cpp
@@ -147,6 +149,7 @@ target_link_libraries(layout_tests PRIVATE mechapunk_layout GTest::gtest_main mi
 target_include_directories(layout_tests PRIVATE ${CMAKE_SOURCE_DIR}/tools/updater)
 target_compile_definitions(layout_tests PRIVATE
     MECHAPUNK_MODEL_DIR="${CMAKE_SOURCE_DIR}/assets/models"
+    MECHAPUNK_ASSET_DIR="${CMAKE_SOURCE_DIR}/assets"
     MECHAPUNK_ROBOT_DIR="${CMAKE_SOURCE_DIR}/assets/robots"
 )
 gtest_discover_tests(layout_tests)

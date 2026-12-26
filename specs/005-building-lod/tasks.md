@@ -75,17 +75,17 @@
 
 ### REQ-287: the tiles
 
-- [ ] T028 [P] [US2] Create `tests/FacadeTilesTests.cpp` with the three tests of contracts/facade-tiles.md "Tests"
-- [ ] T029 [US2] Create `app/FacadeTiles.hpp` and `app/FacadeTiles.cpp`: read and check the catalogue, find the tile of a kind of wall, work out data-model.md `Tile.fingerprint`, with data-model.md `Tile.place` and data-model.md `Tile.cells` as defined there; module `facade-tiles`; tag `// REQ-287`
-- [ ] T030 [US2] Create `tools/facade_bake/main.cpp` and the target `mechapunk-facade-bake` in `CMakeLists.txt`, from the baking of T011: `--out` and `--check` as in contracts/facade-tiles.md "The tool", example buildings generated for all 18 styles, only walls that stand free; module `facade-bake`; tag `// REQ-287` (research.md R3)
-- [ ] T031 [US2] Bake all tiles, look at every one for empty, mirrored or cut-off cells, and bake twice and compare the files; keep `assets/textures/facades/`, and the tests of T028 that need it, out of git until T035
+- [X] T028 [P] [US2] Create `tests/FacadeTilesTests.cpp` with the three tests of contracts/facade-tiles.md "Tests"
+- [X] T029 [US2] Create `app/FacadeTiles.hpp` and `app/FacadeTiles.cpp`: read and check the catalogue, find the tile of a kind of wall, work out data-model.md `Tile.fingerprint`, with data-model.md `Tile.place` and data-model.md `Tile.cells` as defined there; module `facade-tiles`; tag `// REQ-287`
+- [X] T030 [US2] Create `tools/facade_bake/main.cpp` and the target `mechapunk-facade-bake` in `CMakeLists.txt`, from the baking of T011: `--out` and `--check` as in contracts/facade-tiles.md "The tool", example buildings generated for all 18 styles, only walls that stand free; module `facade-bake`; tag `// REQ-287` (research.md R3)
+- [X] T031 [US2] Bake all tiles, look at every one for empty, mirrored or cut-off cells, and bake twice and compare the files; keep `assets/textures/facades/`, and the tests of T028 that need it, out of git until T035
 - [ ] T032 [US2] After T035: prove the fingerprint test as in quickstart.md "Tiles", write "When baking is needed" into `docs/IMPLEMENTATION_GUIDE.md`, and close REQ-287
 
 ### REQ-288, first half: simple forms
 
-- [ ] T033 [P] [US2] Create `tests/SimpleBuildingTests.cpp`: over all 18 styles, the form's outline matches the blocks of the plan, setbacks, towers and walkways included; neon and signs keep place and colour; the roof lights of the shed, the warehouse and the factory are there; the same building gives the same form; a wall without a tile gives no form (research.md R11)
-- [ ] T034 [US2] Create `app/SimpleBuilding.hpp` and `app/SimpleBuilding.cpp`: data-model.md `SimpleForm.walls`, data-model.md `SimpleForm.boxes`, data-model.md `SimpleForm.lights` and data-model.md `SimpleForm.loosePanes` from a building's pieces and blocks; pure; module `simple-buildings`; tag `// REQ-288`
-- [ ] T035 [US2] Let `tools/building_trial/main.cpp` use the real tiles and forms, make the pictures of all 18 styles at 400 m at noon, and correct what does not match; show them to the user (night follows in US3), and commit `assets/textures/facades/` with its tests only after they approve; a style that cannot be made to match stays at Medium if the user approves it, and is named in the REQ-288 entry of `docs/requirements/building-levels.md`
+- [X] T033 [P] [US2] Create `tests/SimpleBuildingTests.cpp`: over all 18 styles, the form's outline matches the blocks of the plan, setbacks, towers and walkways included; neon and signs keep place and colour; the roof lights of the shed, the warehouse and the factory are there; the same building gives the same form; a wall without a tile gives no form (research.md R11)
+- [X] T034 [US2] Create `app/SimpleBuilding.hpp` and `app/SimpleBuilding.cpp`: data-model.md `SimpleForm.walls`, data-model.md `SimpleForm.boxes`, data-model.md `SimpleForm.lights` and data-model.md `SimpleForm.loosePanes` from a building's pieces and blocks; pure; module `simple-buildings`; tag `// REQ-288`
+- [X] T035 [US2] Let `tools/building_trial/main.cpp` use the real tiles and forms, make the pictures of all 18 styles at 400 m at noon, and correct what does not match; show them to the user (night follows in US3), and commit `assets/textures/facades/` with its tests only after they approve; a style that cannot be made to match stays at Medium if the user approves it, and is named in the REQ-288 entry of `docs/requirements/building-levels.md`
 
 **Checkpoint**: every style has an accepted simple look by day.
 

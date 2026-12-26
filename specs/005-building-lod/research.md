@@ -58,6 +58,17 @@ The numbers are in the REQ-285 entry of `docs/requirements/building-levels.md`. 
 - **Where the time went** (noon, levels on, before REQ-286 and REQ-290; the trial's part `c` leaves out one thing at a time): about half of every picture was the sun's shadows. By object: buildings about 5 ms in the whole city and 7 to 9 in the other views; robots 0 and 6 to 8; street pieces about 10 and 3, in 1,797 batches; trains and other single models about 8 and 7; viaduct and rails about 2 and 4, one batch each for the whole city. Lamps, reflections and the size of the shadow maps cost next to nothing.
 - **What followed**: squares of 400 m for street pieces, squares of 200 m for track. All views are then at 17 to 31 ms at noon. Left for later, and outside this feature: the 5,678 single models of trains, and the shadows of robots.
 
+## The shipped tiles (measured, 2026-12-26)
+
+- **66 tiles for all 18 styles**, 6.6 MB of files, about 80 MB of graphics memory. The room behind a window is no longer part of the kind, because the shader draws it. Walls with and without windows are separate kinds.
+- **Repeatable**: two bakes give the same bytes, since every piece is drawn on its own in a fixed order. Overlapping surfaces look different when the order changes; that is also the 0.03% difference between two runs of the trial.
+- **Photographed** are only the pieces within 1 m behind and 3 m before the wall, so nothing stands in the way and no wall has to stand free.
+- **Floor height**: the examples must have the city's 3.2 m (`PlanParamsOf`), not the lab's own height for a style. Otherwise windows sit at the wrong height in sheds, malls and factories.
+- **No tile, drawn as pieces**: walkway sides, open parking decks, and the slopes and struts round a narrower floor.
+- **Seen from 400 m**: every style over three buildings each keeps its colour within 2% of the whole picture. Fewer window frames glint in the sun, so facades with many frames look calmer.
+- **Panes**: 14,761 compared on generated buildings of all styles, 6 lit wrongly, 122 without a pane at that spot in the simple building, most of them in slabs, setback and terraced blocks. With another seed it was 2 and 314 of 15,219. The reason is not known yet; T036 has to find it.
+- **Times** (noon, levels on): 17.9 ms city, 29.0 district, 28.0 low, 28.4 street.
+
 ## Decisions
 
 ### R1. A level for a whole building, chosen by the game

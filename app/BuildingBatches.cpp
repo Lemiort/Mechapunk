@@ -14,6 +14,8 @@ namespace {
 // Lower frames on a roof are the edges of its hatches and lights.
 constexpr float kMastMeters = 0.7F;
 
+}  // namespace
+
 bool StandsOnRoof(const KitParams& params, std::span<const Mass> masses, const KitPiece& piece) {
     if (piece.ornament != Ornament::None || piece.maximum.y - piece.minimum.y < kMastMeters) {
         return false;
@@ -31,8 +33,6 @@ bool StandsOnRoof(const KitParams& params, std::span<const Mass> masses, const K
     }
     return roof > 0.0F && piece.minimum.y > roof - 0.1F;
 }
-
-}  // namespace
 
 std::vector<MeshBatch> BatchCopies(std::span<const StaticCopy> copies) {
     struct Group {

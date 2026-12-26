@@ -1,41 +1,35 @@
 #pragma once
 
 // REQ-285
-// The facade tiles of the trial: a photograph of up to 4 by 4 window cells of
-// a real wall for each kind of wall, one layer of an array texture each
-// (specs/005-building-lod/contracts/facade-tiles.md), made without what is
-// behind the panes, which SimpleFacade.fsh draws from the window map (Simple.hpp).
+// The shipped facade tiles as textures (FacadeTiles.hpp), one layer of an array
+// texture each, and the window shader changed so that windows can be compared.
 
 #include <glad/gl.h>
 
 #include <array>
 #include <cstdint>
-#include <filesystem>
-#include <map>
-#include <string>
-#include <vector>
+#include <memory>
 
 #include "Buildings.hpp"
+#include "FacadeTiles.hpp"
 
 namespace mechapunk::trial {
 
-inline constexpr int kTileCells = 4;
-inline constexpr int kCellTexels = 64;
-inline constexpr int kTileTexels = kTileCells * kCellTexels;
-
-// Which of the tile's pictures.
+// Which of the tiles' pictures.
 enum TilePicture : std::uint8_t {
-    TileColor,    // sRGB; the panes with their rooms by daylight
+    TileColor,    // sRGB
     TileSurface,  // the normal's right and up, metallic, roughness
-    TilePane,     // 0 on the wall, else what SimpleFacade.fsh's PaneHere reads, 16 bits each
+    TilePane,     // 0 on the wall, else what SimpleFacade.fsh reads, 16 bits each
     kTilePictures
 };
 
 struct Tiles {
-    std::map<FacadeKind, int> layers;
+    TileCatalogue catalogue;
     std::array<GLuint, kTilePictures> pictures{};
-    double seconds{};
 };
+
+// From textures/facades. Throws when they cannot be read.
+[[nodiscard]] Tiles LoadTiles();
 
 // Added to a pane's place, in steps of the windows' dice.
 inline constexpr float kNudge = 0.0137F;
@@ -43,7 +37,6 @@ inline constexpr float kNudge = 0.0137F;
 // The interior window shader changed for a purpose: what it writes as light.
 enum class WindowPicture : std::uint8_t {
     Game,   // as the game draws it, but for kNudge
-    Room,   // the room without any light's colour, for the tiles
     Light,  // the light's colour alone, to compare windows
 };
 // Draws the game's window panes with a changed shader until destroyed.
@@ -62,14 +55,5 @@ private:
 // Whether the G-buffer's metallic and roughness are those of a pane drawn by
 // WindowPictures.
 [[nodiscard]] bool IsPane(float metallic, float roughness);
-
-// Changes the renderer's size. Writes the tiles' colours as raw RGBA to `out`.
-[[nodiscard]] Tiles BakeTiles(GameRenderer& renderer, CityView& view, const std::vector<const TrialBuilding*>& buildings,
-                              const std::filesystem::path& out);
-
-[[nodiscard]] std::string NameOf(const FacadeKind& kind);
-
-// Pieces that are drawn as boxes of the simple form and so not in the tiles.
-[[nodiscard]] bool IsBoxOfSimple(const TrialBuilding& building, const KitPiece& piece);
 
 }  // namespace mechapunk::trial

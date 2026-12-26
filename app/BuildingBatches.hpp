@@ -41,6 +41,10 @@ struct StaticCopy {
 // roof, such as masts, stay: they are seen against the sky.
 [[nodiscard]] std::vector<KitPiece> TakeDetail(const KitParams& params, std::vector<KitPiece>& pieces);
 
+// Whether the piece is a mast, a tank's legs or the like, on the roof of the
+// highest of `masses` under it.
+[[nodiscard]] bool StandsOnRoof(const KitParams& params, std::span<const Mass> masses, const KitPiece& piece);
+
 // Which of a building's batches are drawn: none while it is open.
 struct PartsDrawn {
     bool always{};

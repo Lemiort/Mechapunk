@@ -7,12 +7,15 @@
 #include <array>
 #include <chrono>
 #include <cmath>
+#include <stdexcept>
+#include <string>
 #include <utility>
 
 #include <glm/geometric.hpp>
 
 #include "KitLook.hpp"
 #include "Shader.hpp"
+#include "SimpleBuilding.hpp"
 
 namespace mechapunk::trial {
 namespace {
@@ -90,25 +93,25 @@ glm::uvec2 DiceOf(const TrialBuilding& building, const KitPiece& pane) {
 SimpleCity::SimpleCity(GameRenderer& renderer, CityView& view, const Tiles& tiles,
                        const std::vector<const TrialBuilding*>& buildings) {
     const auto start = Clock::now();
-    auto& palette = *renderer.Assets().palette;
-    const auto roof = palette.Get(PieceColor(PieceKind::Slab), PieceFinish(PieceKind::Slab), PiecePattern(PieceKind::Slab));
     std::vector<std::array<std::uint8_t, 4>> windows;
     std::vector<std::array<glm::uvec2, 4>> dice;
     for (const TrialBuilding* building : buildings) {
-        SimpleForm form;
+        FormMeshes form;
         const Facades& facades = building->facades;
-        std::vector<std::size_t> first;
-        for (const FacadeWall& wall : facades.walls) {
-            first.push_back(windows.size());
-            if (wall.kind.walkway) {
-                continue;
-            }
+        const auto made = MakeSimpleForm(building->params, building->pieces, facades, tiles.catalogue, BuildingTrial::Meshes(view));
+        if (!made) {
+            throw std::runtime_error(std::string("a wall without a tile: ") + RulesOf(building->params.style).name);
+        }
+        std::vector<std::size_t> first(facades.walls.size(), 0);
+        for (const SimpleWall& simple : made->walls) {
+            const FacadeWall& wall = simple.wall;
+            first[simple.facade] = windows.size();
             const std::uint32_t rows = wall.endFloor - wall.firstFloor;
             const auto cells = static_cast<float>(wall.cells);
             const vec3 normal = Turned(*building, wall.outward);
             // Which of the building's own ways it faces: +z, -z, +x, -x.
             const int way = wall.outward.z > 0.5F ? 0 : wall.outward.z < -0.5F ? 1 : wall.outward.x > 0.5F ? 2 : 3;
-            const glm::vec4 tag{static_cast<float>(tiles.layers.at(wall.kind) + (1024 * way)), static_cast<float>(windows.size()),
+            const glm::vec4 tag{static_cast<float>(simple.tile + (1024U * static_cast<unsigned>(way)) + (4096U * static_cast<unsigned>(wall.kind.room))), static_cast<float>(windows.size()),
                                 // With a cell's width and height in centimetres.
                                 cells + (4096.0F * std::round(glm::distance(wall.left, wall.right) / cells * 100.0F)),
                                 static_cast<float>(rows) + (4096.0F * std::round(wall.floorHeight * 100.0F))};
@@ -129,25 +132,10 @@ SimpleCity::SimpleCity(GameRenderer& renderer, CityView& view, const Tiles& tile
             windows[cell].at(pane.number) = LightByte(*building, building->pieces[pane.piece]);
             dice[cell].at(pane.number) = DiceOf(*building, building->pieces[pane.piece]);
         }
-        // A roof on every block, then what stands on the roofs and hangs on
-        // the walls, and the panes that lie on no wall.
-        const KitParams& params = building->params;
-        for (const Mass& mass : MassingOf(params)) {
-            const vec3 middle{(static_cast<float>(mass.x0 + mass.x1 - params.lotWidth) * 0.5F),
-                              static_cast<float>(mass.endFloor) * params.floorHeight,
-                              (static_cast<float>(mass.z0 + mass.z1 - params.lotDepth) * 0.5F)};
-            const vec3 size{static_cast<float>(mass.x1 - mass.x0), params.slabThickness, static_cast<float>(mass.z1 - mass.z0)};
-            form.boxes.push_back({.mesh = renderer.Assets().cube.get(),
-                                  .transform = {.position = ToWorld(*building, middle),
-                                                .rotationDegrees = {0.0F, 90.0F * static_cast<float>(building->shape.facing), 0.0F},
-                                                .scale = size * kScale},
-                                  .material = roof});
+        for (const auto* draws : {&made->boxes, &made->lights, &made->loosePanes}) {
+            const auto items = BuildingTrial::ItemsOf(view, *building, *draws);
+            form.boxes.insert(form.boxes.end(), items.begin(), items.end());
         }
-        const auto more = BuildingTrial::ItemsOf(view, *building, [&](const KitPiece& piece) {
-            const auto index = static_cast<std::uint32_t>(&piece - building->pieces.data());
-            return IsBoxOfSimple(*building, piece) || std::ranges::find(facades.loosePanes, index) != facades.loosePanes.end();
-        }, true);
-        form.boxes.insert(form.boxes.end(), more.begin(), more.end());
         places_[building->id] = building->shape.center;
         forms_[building->id] = std::move(form);
     }
@@ -210,7 +198,7 @@ void SimpleCity::Build(District& district) {
     ModelData model;
     std::vector<Item> boxes;
     for (const std::uint64_t id : district.simple) {
-        const SimpleForm& form = forms_.at(id);
+        const FormMeshes& form = forms_.at(id);
         const auto base = static_cast<std::uint32_t>(model.vertices.size());
         model.vertices.insert(model.vertices.end(), form.walls.begin(), form.walls.end());
         for (std::uint32_t quad = 0; quad < form.walls.size(); quad += 4) {

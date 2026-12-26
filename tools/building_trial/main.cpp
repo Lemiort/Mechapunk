@@ -8,6 +8,7 @@
 
 #include <GLFW/glfw3.h>
 
+#include <cstdint>
 #include <cstdio>
 #include <exception>
 #include <filesystem>
@@ -37,6 +38,8 @@ struct Options {
     // windows, styles, night, shadows, flight, viaduct, costs.
     std::string parts{"tdwsnhfvc"};
     float district{400.0F};
+    // Compare styles by buildings made with this seed instead of the city's.
+    std::uint64_t samples{0};
 };
 
 std::optional<Options> Parse(int argc, char** argv) {
@@ -54,6 +57,8 @@ std::optional<Options> Parse(int argc, char** argv) {
             options.parts = value;
         } else if (name == "--district") {
             options.district = std::stof(value);
+        } else if (name == "--samples") {
+            options.samples = std::stoull(value);
         } else {
             return std::nullopt;
         }
@@ -124,7 +129,7 @@ void MeasureDistricts(Stage& stage) {
 }
 
 void Run(const Options& options) {
-    Stage stage(options.save, options.settings, options.out);
+    Stage stage(options.save, options.settings, options.out, options.samples);
     std::println("{} buildings, {} robots; {}", stage.buildings_.size(), stage.frame_->robots.size(),
                  reinterpret_cast<const char*>(glGetString(GL_RENDERER)));
     const auto wants = [&](char part) { return options.parts.contains(part); };
@@ -139,10 +144,10 @@ void Run(const Options& options) {
             all.push_back(&building);
         }
     }
-    stage.tiles_ = BakeTiles(*stage.renderer_, *stage.city_, all, options.out);
+    stage.tiles_ = LoadTiles();
     stage.renderer_->Resize(kWidth, kHeight);
     stage.simple_ = std::make_unique<SimpleCity>(*stage.renderer_, *stage.city_, stage.tiles_, all);
-    std::println("{} tiles baked in {:.1f} s; {} window cells; forms made in {:.2f} s", stage.tiles_.layers.size(), stage.tiles_.seconds,
+    std::println("{} tiles; {} window cells; forms made in {:.2f} s", stage.tiles_.catalogue.tiles.size(),
                  stage.simple_->Cells(), stage.simple_->FormSeconds());
     if (wants('w')) {
         CompareWindows(stage);
@@ -182,7 +187,7 @@ int main(int argc, char** argv) {
     try {
         std::optional<Options> options = Parse(argc, argv);
         if (!options) {
-            std::println(stderr, "usage: mechapunk-building-trial --save FILE [--settings FILE] [--out DIR] [--parts tdwsnhfvc] [--district METRES]");
+            std::println(stderr, "usage: mechapunk-building-trial --save FILE [--settings FILE] [--out DIR] [--parts tdwsnhfvc] [--district METRES] [--samples SEED]");
             return 2;
         }
         // The paths given are the caller's; the game's files sit beside the exe.
