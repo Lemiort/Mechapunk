@@ -75,7 +75,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | runner | 16k | `World.hpp`, `main.cpp`, `SpeedReport.hpp` |
 | speed-report | 1k | `SpeedReport.hpp`, `SpeedReport.cpp`, `SpeedReportTests.cpp` |
 | view-core | 24k | `CityView.hpp`, `CityViewInternal.hpp`, `CityView.cpp`, `CityStatic.cpp` |
-| view-picking | 12k | `CityView.hpp`, `CityViewInternal.hpp`, `CityPicking.cpp` |
+| view-picking | 12k | `CityView.hpp`, `CityViewInternal.hpp`, `CityPicking.cpp`, `PickChoice.hpp`, `PickChoiceTests.cpp` |
 | view-lights | 18k | `CityView.hpp`, `CityViewInternal.hpp`, `CityLights.cpp`, `CitySky.cpp`, `CityInteriorsLights.cpp` |
 | view-massing | 16k | `CityView.hpp`, `CityViewInternal.hpp`, `CityMassing.cpp`, `BuildingPlan.hpp`, `KitLook.hpp` |
 | site-style | 13k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `City.hpp`, `SiteStyleTests.cpp` |

@@ -2,7 +2,7 @@
 
 The inspector's organization pages, links and lists, and the saved chronicle of notable events with its pages.
 
-REQ coverage: REQ-001..REQ-006, REQ-019..REQ-025, REQ-257 (open).
+REQ coverage: REQ-001..REQ-006, REQ-019..REQ-025, REQ-257 (open), REQ-292.
 
 ## Implemented rules
 
@@ -19,6 +19,7 @@ REQ coverage: REQ-001..REQ-006, REQ-019..REQ-025, REQ-257 (open).
 - REQ-023 | The robot page's History section shows that robot's entries. | app/InspectorHistory.cpp, tests/ChronicleListsTests.cpp
 - REQ-024 | Room and building pages show "What happened here" (entries about the room or any of its rooms). | app/InspectorChronicle.cpp, tests/ChronicleListsTests.cpp
 - REQ-025 | The organization page's History covers its rooms, its workers and emissions naming it as account. | app/InspectorChronicle.cpp, tests/ChronicleListsTests.cpp
+- REQ-292 | A click on a robot selects it, also on the open floor of a building: a robot wins over the room it stands in, of robots close together the one aimed at best is taken, and a robot behind another building is not. | app/PickChoice.hpp, app/CityPicking.cpp, tests/PickChoiceTests.cpp
 
 ## Open and paused steps
 

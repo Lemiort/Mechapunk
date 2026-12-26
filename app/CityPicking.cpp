@@ -1,6 +1,6 @@
 // What the mouse picks in the city view: a ray against the robots'
 // markers, the open floor's room tiles and each building's lot box,
-// nearest first (task S4a: buildings stand on their own lots, so the
+// chosen by PickChoice.hpp (task S4a: buildings stand on their own lots, so the
 // pick box is the lot on the ground).
 
 #include "CityView.hpp"
@@ -12,18 +12,27 @@
 #include <utility>
 
 #include "CityViewInternal.hpp"
+#include "PickChoice.hpp"
 
 namespace mechapunk {
 
 std::optional<Pick> CityView::PickAt(const Ray& ray) const {
-    float nearest = std::numeric_limits<float>::max();
-    std::optional<Pick> result;
-    const auto consider = [&](float distance, Pick pick) {
-        if (distance >= 0.0F && distance < nearest) {
-            nearest = distance;
-            result = pick;
+    // The nearest thing of one kind.
+    struct Nearest {
+        std::optional<float> distance;
+        Pick pick;
+        void Consider(float at, const Pick& candidate) {
+            if (at >= 0.0F && (!distance || at < *distance)) {
+                distance = at;
+                pick = candidate;
+            }
         }
     };
+    // Of robots close together, the one the ray passes nearest to the middle of.
+    Nearest robots;
+    float robotMiss = 0.0F;
+    Nearest rooms;
+    Nearest buildings;
     // Slab test: distance along the ray to where it enters `box`.
     const auto hitBox = [&](const Box& box) -> std::optional<float> {
         float enter = 0.0F;
@@ -57,17 +66,22 @@ std::optional<Pick> CityView::PickAt(const Ray& ray) const {
         const float c = glm::dot(offset, offset) - (marker.radius * marker.radius);
         const float discriminant = (b * b) - c;
         if (discriminant >= 0.0F) {
-            // Robots sit inside rooms; let them win over the room's box.
-            consider(-b - std::sqrt(discriminant) - (0.5F * kS),
-                     {.robot = marker.id});
+            const float distance = -b - std::sqrt(discriminant);
+            const float miss = (marker.radius * marker.radius) - discriminant;
+            const float apart = robots.distance ? distance - *robots.distance : 0.0F;
+            if (distance >= 0.0F && (!robots.distance || apart < -2.0F * marker.radius ||
+                                     (apart < 2.0F * marker.radius && miss < robotMiss))) {
+                robots = {.distance = distance, .pick = {.robot = marker.id}};
+                robotMiss = miss;
+            }
         }
     }
     for (const Tile& tile : roomTiles_) {
         if (const auto distance = hitBox(tile.box)) {
             const auto room = rooms_.Find(tile.room);
-            consider(*distance,
-                     {.building = room ? room->building->id : sim::EntityId{},
-                      .room = tile.room});
+            rooms.Consider(*distance,
+                           {.building = room ? room->building->id : sim::EntityId{},
+                            .room = tile.room});
         }
     }
     for (const auto& [id, shape] : shapes_) {
@@ -83,10 +97,20 @@ std::optional<Pick> CityView::PickAt(const Ray& ray) const {
         const Box box{.minimum = shape.center - half,
                       .maximum = shape.center + half + vec3{0.0F, height, 0.0F}};
         if (const auto distance = hitBox(box)) {
-            consider(*distance + (0.01F * kS), {.building = sim::EntityId{id}});
+            buildings.Consider(*distance + (0.01F * kS), {.building = sim::EntityId{id}});
         }
     }
-    return result;
+    switch (ChoosePick(robots.distance, rooms.distance, buildings.distance, 0.5F * kS)) {
+        case PickKind::Robot:
+            return robots.pick;
+        case PickKind::Room:
+            return rooms.pick;
+        case PickKind::Building:
+            return buildings.pick;
+        case PickKind::None:
+            break;
+    }
+    return std::nullopt;
 }
 
 }  // namespace mechapunk

@@ -5,9 +5,9 @@ The same tree gives the same report: no timestamps, every list sorted.
 
 ## 1. Project health
 
-- REQs in the registry: 291 (276 implemented rules, 14 open, 1 paused)
-- Code coverage: 260 of 276 implemented rules (94.2%) carry an implementation tag
-- Test coverage: 175 of 276 implemented rules (63.4%) carry a test tag
+- REQs in the registry: 292 (277 implemented rules, 14 open, 1 paused)
+- Code coverage: 261 of 277 implemented rules (94.2%) carry an implementation tag
+- Test coverage: 176 of 277 implemented rules (63.5%) carry a test tag
 
 ### Anomalies
 
@@ -87,9 +87,9 @@ Covered counts a rule with both a code tag and a test tag, plus the test-side ru
 | simulation-speed.md | 7 | 0 | 7 | 7 | 7/7 (100%) |
 | streets-and-lots.md | 14 | 0 | 13 | 6 | 6/14 (43%) |
 | testing-and-tooling.md | 10 | 1 | 6 | 6 | 6/10 (60%) |
-| ui-and-chronicle.md | 13 | 1 | 13 | 8 | 8/13 (62%) |
+| ui-and-chronicle.md | 14 | 1 | 14 | 9 | 9/14 (64%) |
 | walks-and-routes.md | 13 | 0 | 13 | 10 | 10/13 (77%) |
-| **All files** | 276 | 15 | 260 | 169 | 168/276 (61%) |
+| **All files** | 277 | 15 | 261 | 170 | 169/277 (61%) |
 
 ## 4. Traceability matrix
 
@@ -411,7 +411,7 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ-121 | Implemented | A building saves its lot (lotWidth along the street, lotDepth back from it, in metres); validation refuses a lot under the style's least or over 32 m. | `sim/include/mechapunk/sim/City.hpp:206`, `sim/src/Validation.cpp:96` | — |
 | REQ-122 | Implemented | [retired-save] Save format v69: a building's lot is saved; the oldest supported version is 69, no migration; fixture v69-city.json. | — | — |
 | REQ-123 | Implemented | LotFor sizes a lot: the style's least plus a share of the room up to 32 m (from an id hash and centrality); deterministic - one seed gives one lot at… | `sim/include/mechapunk/sim/architect/BuildingPlan.hpp:58` | — |
-| REQ-124 | Implemented | The view stands, picks, signs and scaffolds buildings on their own lot (centre offset by street/2 + 1.6 m pavement + lot/2), not the fixed 26 x 22. | `app/CityPicking.cpp:75`, `app/CityView.cpp:223` | — |
+| REQ-124 | Implemented | The view stands, picks, signs and scaffolds buildings on their own lot (centre offset by street/2 + 1.6 m pavement + lot/2), not the fixed 26 x 22. | `app/CityPicking.cpp:89`, `app/CityView.cpp:223` | — |
 | REQ-163 | Implemented | Streets are 22 m wide everywhere (16 m carriageway, 3 m pavements); building fronts stand on the street line, 11 m from the centre. | `sim/include/mechapunk/sim/City.hpp:241`, `app/CityViewInternal.hpp:40` | — |
 | REQ-164 | Implemented | Blocks differ in size: every column and row gap is drawn independently from [blockMinMeters, blockMaxMeters]. | `sim/include/mechapunk/sim/City.hpp:295`, `sim/src/City.cpp:108`, `sim/src/Streets.cpp:109` | `tests/CityStreetTests.cpp:119` |
 | REQ-165 | Implemented | Land between streets is a 1 m grid; a building takes a whole-metre lot rectangle fronting a street; land is derived, never saved. | `sim/include/mechapunk/sim/Land.hpp:14` | — |
@@ -456,6 +456,7 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ-023 | Implemented | The robot page's History section shows that robot's entries. | `app/InspectorHistory.cpp:38` | `tests/ChronicleListsTests.cpp:135` |
 | REQ-024 | Implemented | Room and building pages show "What happened here" (entries about the room or any of its rooms). | `app/InspectorChronicle.cpp:106`, `app/InspectorChronicle.cpp:123` | `tests/ChronicleListsTests.cpp:157`, `tests/ChronicleListsTests.cpp:179` |
 | REQ-025 | Implemented | The organization page's History covers its rooms, its workers and emissions naming it as account. | `app/InspectorChronicle.cpp:140` | `tests/ChronicleListsTests.cpp:217`, `tests/ChronicleListsTests.cpp:258`, `tests/ChronicleListsTests.cpp:290` |
+| REQ-292 | Implemented | A click on a robot selects it, also on the open floor of a building: a robot wins over the room it stands in, of robots close together the one aimed a… | `app/PickChoice.hpp:3` | `tests/PickChoiceTests.cpp:1` |
 | REQ-257 | Open | V5 - Venue sites in the view | — | — |
 
 ### walks-and-routes.md

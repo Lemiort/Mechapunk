@@ -1,6 +1,6 @@
 # Mechapunk requirements
 
-The living index and the SOLE source of requirements (the constitution's Gate 3: End-to-End Traceability). The numbers are FINAL - never renumber, never reuse. REQ-001..REQ-241 are the implemented rules of finished work (done, tagged in the implementing code and tests); REQ-242..REQ-291 are the open or paused steps, one REQ per unfinished step, each carrying its work instructions. Of REQ-242..REQ-276, seven (243, 245, 246, 248, 249, 250, 255) were audited against the code on 2026-12-22 and six (264 to 269) were implemented and closed on 2026-12-23, and seven (270, 271, 272, 273, 274, 275, 276) from 2026-12-24 on - all marked Implemented in their feature files; REQ-277 to REQ-284 were added on 2026-12-25 for animated robots, of which REQ-277, REQ-278, REQ-279 to REQ-284 were implemented and closed the same day; REQ-285 to REQ-291 were added on 2026-12-26 for building levels of detail and are open; with the other fifteen they are the open or paused steps below. The entries live in the per-feature files under `docs/requirements/`; the design decisions behind the systems live in `docs/DECISIONS.md`. Task provenance is retired to git history.
+The living index and the SOLE source of requirements (the constitution's Gate 3: End-to-End Traceability). The numbers are FINAL - never renumber, never reuse. REQ-001..REQ-241 are the implemented rules of finished work (done, tagged in the implementing code and tests); REQ-242..REQ-292 are the open or paused steps, one REQ per unfinished step, each carrying its work instructions. Of REQ-242..REQ-276, seven (243, 245, 246, 248, 249, 250, 255) were audited against the code on 2026-12-22 and six (264 to 269) were implemented and closed on 2026-12-23, and seven (270, 271, 272, 273, 274, 275, 276) from 2026-12-24 on - all marked Implemented in their feature files; REQ-277 to REQ-284 were added on 2026-12-25 for animated robots, of which REQ-277, REQ-278, REQ-279 to REQ-284 were implemented and closed the same day; REQ-285 to REQ-291 were added on 2026-12-26 for building levels of detail, and REQ-292 the same day for clicks on robots, all implemented; with the other fifteen they are the open or paused steps below. The entries live in the per-feature files under `docs/requirements/`; the design decisions behind the systems live in `docs/DECISIONS.md`. Task provenance is retired to git history.
 
 ## How to read
 
@@ -26,7 +26,7 @@ Code and tests carry bare tags (`// REQ-XXX` in C++, `# REQ-XXX` in scripts); `r
 | `requirements/gangs-and-crime.md` | Gangs, joining, robbery, arrests, officers, gang fights, crime statistics. | REQ-007..018 |
 | `requirements/robots-and-bodies.md` | Robot behaviour and needs, body parts and injuries, items, the tick rhythm. | REQ-056..067, 089..091, 102..108, 262, 263 |
 | `requirements/rendering-and-weather.md` | The inside cutaway, screen-space reflections, the wet look, noir weather, sign ads. | REQ-133..139, 202..209, 213..218 |
-| `requirements/ui-and-chronicle.md` | The inspector's organization pages, links and lists, and the chronicle. | REQ-001..006, 019..025, 257 |
+| `requirements/ui-and-chronicle.md` | The inspector's organization pages, links and lists, and the chronicle. | REQ-001..006, 019..025, 257, 292 |
 | `requirements/building-lab.md` | The building lab grown into the game's asset viewer. | REQ-258..261 |
 | `requirements/shell-and-updater.md` | Startup, loading screen, main menu, async boot, the updater and releases, data paths. | REQ-196..201, 219..225, 232..241 |
 | `requirements/graphics-settings.md` | The Graphics Settings menu: stored player render settings, the settings screen and the pause menu. | REQ-264..269 |
@@ -60,6 +60,7 @@ Code and tests carry bare tags (`// REQ-XXX` in C++, `# REQ-XXX` in scripts); `r
 | REQ-283 | AR7 - Full-size pictures only for robots seen up close | Implemented | animated-robots.md |
 | REQ-284 | AR8 - The box figure goes; registry, tests and release brought up to date | Implemented | animated-robots.md |
 | REQ-285 | BL1 - The trial | Implemented | building-levels.md |
+| REQ-292 | A click selects a robot in an open building | Implemented | ui-and-chronicle.md |
 | REQ-286 | BL2 - Batches by building, and the medium level | Implemented | building-levels.md |
 | REQ-287 | BL3 - The facade tiles and the tool that bakes them | Implemented | building-levels.md |
 | REQ-288 | BL4 - Simple forms and the window map | Implemented | building-levels.md |
