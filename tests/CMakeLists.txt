@@ -98,6 +98,7 @@ add_executable(
     LineListsTests.cpp
     LayoutTests.cpp
     BuildingKitTests.cpp
+    BuildingBatchesTests.cpp
     BuildingLevelTests.cpp
     FacadeKindsTests.cpp
     MassingTests.cpp

@@ -30,6 +30,8 @@ No window appears. It writes pictures and prints numbers:
 | Night | the whole city, real and simple, at true size | points of light; brightness within 5% (SC-004) |
 | Flight | one picture every few metres across both switches, noon and night, and as a film strip | no jump that catches the eye |
 | Districts | time to put one together, for 200, 400 and 800 m | under 2 ms |
+| Costs | the same views with one thing left out at a time | what a picture's time goes to |
+| Viaduct | the metro alone with spans and with beams | the lines look alike (FR-016) |
 
 **Stop here and show the user the pictures and numbers.** The rest starts only after their go-ahead.
 

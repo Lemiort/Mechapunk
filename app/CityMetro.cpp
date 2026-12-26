@@ -160,10 +160,12 @@ void CityView::DrawMetro() {
     for (std::uint32_t line = 0; line < metro_.Lines().size(); ++line) {
         depots_.push_back(FindDepot(line, depots[line]));
     }
+    tracks_.Clear();
     BatchApart(kMetroBatch, [this] {
         AddGuideway();
         AddStations();
     });
+    tracks_.Batch();
 }
 
 void CityView::AddTrackSlab(const LineFrame& frame, float from, float to, float acrossFrom,

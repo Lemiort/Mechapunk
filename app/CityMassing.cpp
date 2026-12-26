@@ -81,45 +81,50 @@ void CityView::LoadKitMeshes() {
     }
 }
 
-std::vector<CityView::StaticItem> CityView::KitItems(const sim::Building& building, const BuildingShape& shape) {
+void CityView::AddKit(const sim::Building& building, const BuildingShape& shape) {
     if (!kitLoaded_) {
         LoadKitMeshes();
     }
     const KitParams params = PlanParamsOf(building);
     // REQ-116
-    const std::vector<KitPiece> pieces = GenerateBuilding(params);
-    std::vector<StaticItem> items;
-    items.reserve(pieces.size());
+    std::vector<KitPiece> pieces = GenerateBuilding(params);
+    // REQ-286
+    const std::vector<KitPiece> detail = TakeDetail(params, pieces);
     // The facing's quarter turn about +y turns the whole building; each
     // piece's own turn goes with it (ShapeYawDegrees, task X decision 6).
     // REQ-168
     const float turn = ShapeYawDegrees(shape);
-    for (const KitDraw& draw : LookOf(pieces, params.seed, kitMeshBounds_)) {
-        const auto ornament = static_cast<std::size_t>(draw.ornament);
-        const Mesh* mesh = draw.ornament == Ornament::None ? assets_.cube.get()
-                           : draw.accent                   ? kitAccents_.at(ornament).get()
-                           : draw.soft                     ? kitSofts_.at(ornament).get()
-                                                           : kitMeshes_.at(ornament).get();
-        const vec3 at = draw.transform.position;
-        // A sign's poster when its texture loaded (task AG); else the pane or
-        // the piece's own colour.
-        auto material = draw.ad >= 0 ? assets_.palette->GetPoster(draw.ad) : nullptr;
-        if (material == nullptr) {
-            material = draw.pane && assets_.windows != nullptr
-                           ? assets_.windows->Get(WindowRoomOf(building, draw.floor),
-                                                  draw.glow != vec3(0.0F), draw.panorama,
-                                                  draw.cornerLow, draw.cornerHigh, draw.outward < 0)
-                           : draw.glow == vec3(0.0F)
-                                 ? assets_.palette->Get(draw.color, draw.finish, draw.pattern)
-                                 : assets_.palette->GetGlowing(draw.color, draw.glow, draw.finish);
+    const auto itemsOf = [&](const std::vector<KitPiece>& some) {
+        std::vector<StaticItem> items;
+        items.reserve(some.size());
+        for (const KitDraw& draw : LookOf(some, params.seed, kitMeshBounds_)) {
+            const auto ornament = static_cast<std::size_t>(draw.ornament);
+            const Mesh* mesh = draw.ornament == Ornament::None ? assets_.cube.get()
+                               : draw.accent                   ? kitAccents_.at(ornament).get()
+                               : draw.soft                     ? kitSofts_.at(ornament).get()
+                                                               : kitMeshes_.at(ornament).get();
+            const vec3 at = draw.transform.position;
+            // A sign's poster when its texture loaded (task AG); else the pane or
+            // the piece's own colour.
+            auto material = draw.ad >= 0 ? assets_.palette->GetPoster(draw.ad) : nullptr;
+            if (material == nullptr) {
+                material = draw.pane && assets_.windows != nullptr
+                               ? assets_.windows->Get(WindowRoomOf(building, draw.floor),
+                                                      draw.glow != vec3(0.0F), draw.panorama,
+                                                      draw.cornerLow, draw.cornerHigh, draw.outward < 0)
+                               : draw.glow == vec3(0.0F)
+                                     ? assets_.palette->Get(draw.color, draw.finish, draw.pattern)
+                                     : assets_.palette->GetGlowing(draw.color, draw.glow, draw.finish);
+            }
+            items.push_back({.mesh = mesh,
+                             .transform = {.position = ShapeToWorld(shape, at),
+                                           .rotationDegrees = draw.transform.rotationDegrees + vec3{0.0F, turn, 0.0F},
+                                           .scale = draw.transform.scale * kS},
+                             .material = std::move(material)});
         }
-        items.push_back({.mesh = mesh,
-                         .transform = {.position = ShapeToWorld(shape, at),
-                                       .rotationDegrees = draw.transform.rotationDegrees + vec3{0.0F, turn, 0.0F},
-                                       .scale = draw.transform.scale * kS},
-                         .material = std::move(material)});
-    }
-    return items;
+        return items;
+    };
+    buildings_.Set(building.id.value, itemsOf(pieces), itemsOf(detail));
 }
 
 // A building going up: its finished floors as bare concrete plates on columns,

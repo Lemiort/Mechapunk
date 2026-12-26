@@ -77,4 +77,4 @@ Files: [contracts/facade-tiles.md](./contracts/facade-tiles.md).
 
 ## Metro cells
 
-Each 100 m cell with viaduct spans has a near and a far set of batches, and the level `Full` or `Simple` with the distances 440 and 400 m.
+Each 200 m cell with track has its rails, a near and a far set of batches of its viaduct spans, and a level: far beyond 440 m, near again below 400 m. (Cells of 100 m would add hundreds of batches to the view of the whole city.)

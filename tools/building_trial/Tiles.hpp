@@ -69,9 +69,6 @@ private:
 
 [[nodiscard]] std::string NameOf(const FacadeKind& kind);
 
-// A mast, a tank's legs: a frame that stands on a roof, seen against the sky.
-[[nodiscard]] bool StandsOnRoof(const TrialBuilding& building, const KitPiece& piece);
-
 // Pieces that are drawn as boxes of the simple form and so not in the tiles.
 [[nodiscard]] bool IsBoxOfSimple(const TrialBuilding& building, const KitPiece& piece);
 

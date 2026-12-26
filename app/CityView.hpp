@@ -17,6 +17,7 @@
 #include <glm/ext/vector_float3.hpp>
 
 #include "Sky.hpp"
+#include "BuildingBatches.hpp"
 #include "GameRenderer.hpp"
 #include "Interior.hpp"
 #include "FloorRooms.hpp"
@@ -33,6 +34,7 @@
 #include "InfraLook.hpp"
 #include "LabVertex.hpp"
 #include "ModelSet.hpp"
+#include "TrackCells.hpp"
 #include "TrainLook.hpp"
 #include "Transform.hpp"
 #include "mechapunk/sim/City.hpp"
@@ -177,8 +179,9 @@ public:
     // Navigation debug lines (CityNavigation.cpp), made while shown.
     bool showNavigation{false};
     [[nodiscard]] const std::vector<LabVertex>& NavigationLines() const { return navLines_; }
+    // `eye` is the camera, for how simply far things are drawn.
     void Submit(RenderQueue& queue, const WorldFrame& frame, double renderTick,
-                const Selection& selection, float streetFigureScale);
+                const Selection& selection, float streetFigureScale, glm::vec3 eye);
     // The closest robot, room or building along `ray` in the last frame.
     [[nodiscard]] std::optional<Pick> PickAt(const Ray& ray) const;
     // Where a robot was drawn in the last frame; nothing when it was not
@@ -233,11 +236,7 @@ public:
 
 private:
     friend struct BuildingTrial;  // REQ-285: tools/building_trial
-    struct StaticItem {
-        const Mesh* mesh;
-        Transform transform;
-        std::shared_ptr<const Material> material;
-    };
+    using StaticItem = StaticCopy;
     struct Box {
         glm::vec3 minimum;
         glm::vec3 maximum;
@@ -549,8 +548,8 @@ private:
     // step S2; CityMassing.cpp): every piece of the building's plan params
     // (BuildingPlan.hpp) as a box or an ornament's mesh, turned with its
     // plans when it faces north. Batched under the building, a draw per
-    // mesh and material.
-    std::vector<StaticItem> KitItems(const sim::Building& building, const BuildingShape& shape);
+    // mesh and material (REQ-286).
+    void AddKit(const sim::Building& building, const BuildingShape& shape);
     // The ornaments' meshes, loaded once, on the first building drawn.
     void LoadKitMeshes();
     // The thin slab of every standing floor of a building going up, on the
@@ -558,8 +557,8 @@ private:
     void AddScaffold(std::uint32_t floors, glm::vec3 center,
                      std::uint32_t lotWidth, std::uint32_t lotDepth,
                      std::uint8_t facing);
-    // Groups statics_ and the building blocks into batches by building,
-    // or for the rest by area, mesh and material.
+    // Groups statics_ into batches by building, or for the rest by area,
+    // mesh and material.
     void BuildStaticBatches();
     // Draws one building the view has not drawn yet (raised by a project, or
     // being demolished): its block or scaffold, facade and signs, batched
@@ -609,8 +608,8 @@ private:
         std::vector<KitPiece> massing;
     };
     std::optional<OpenInterior> interior_;
-    // The kit's pieces of each building, until BuildStaticBatches batches them.
-    std::map<std::uint64_t, std::vector<StaticItem>> buildingBlocks_;
+    BuildingBatches buildings_;  // The finished buildings (REQ-286).
+    TrackCells tracks_;          // Viaducts and rails (REQ-290).
     // The car's meshes (TrainLook.hpp), loaded with the first train.
     void LoadTrainMeshes();
     bool trainLoaded_{false};

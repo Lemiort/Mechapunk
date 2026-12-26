@@ -79,7 +79,7 @@ Stage::Stage(const std::filesystem::path& save, const std::filesystem::path& set
     city_->AddLights(scene_);
     city_->UpdateCity(*frame_->city, frame_->projects);
     renderer_->SetWetness(0.0F);
-    full_ = BuildingTrial::TakeBuildings(*city_, host_->City(), buildings_);
+    batches_ = BuildingTrial::TakeBuildings(*city_, host_->City(), buildings_);
 
     // A building of each style the city lacks.
     std::set<LabStyle> styles;
@@ -106,16 +106,13 @@ Stage::Stage(const std::filesystem::path& save, const std::filesystem::path& set
                                          .floors = params.floors,
                                          .halfWidth = static_cast<float>(params.lotWidth) * 0.5F * kScale,
                                          .halfDepth = static_cast<float>(params.lotDepth) * 0.5F * kScale}));
-        full_[samples_.back().id] = BatchItems(BuildingTrial::ItemsOf(*city_, samples_.back(), [](const KitPiece&) { return true; }));
-    }
-}
-
-void Stage::SetTrim(const Trim& trim) {
-    medium_.clear();
-    for (const auto* list : {&buildings_, &samples_}) {
-        for (const TrialBuilding& building : *list) {
-            medium_[building.id] = BatchItems(BuildingTrial::ItemsOf(*city_, building, [&](const KitPiece& piece) { return !trim(building, piece); }));
-        }
+        // Split as the game splits them.
+        const TrialBuilding whole = samples_.back();
+        TrialBuilding part = whole;
+        TrialBuilding detail = whole;
+        detail.pieces = TakeDetail(whole.params, part.pieces);
+        const auto all = [](const KitPiece&) { return true; };
+        sampleBatches_.Set(whole.id, BuildingTrial::ItemsOf(*city_, part, all), BuildingTrial::ItemsOf(*city_, detail, all));
     }
 }
 
@@ -147,20 +144,38 @@ void Stage::SetLevels(Draw draw, const Camera& camera) {
 void Stage::Frame(Draw draw, const Camera& camera, double minute, glm::vec3 focus) {
     queue_.Clear();
     cast_->Begin(1.0F / 60.0F, true, frame_->directory);
-    city_->Submit(queue_, *frame_, host_->RenderTick(), {}, 1.0F);
-    cast_->Submit(queue_, camera);
+    if (!leave_.rest) {
+        city_->Submit(queue_, *frame_, host_->RenderTick(), {}, 1.0F, camera.GetPos());
+        if (leave_.city) {
+            queue_.Clear();
+        }
+        if (!leave_.robots) {
+            cast_->Submit(queue_, camera);
+        }
+    }
     Light(minute, focus);
     SetLevels(draw, camera);
+    if (draw == Draw::Medium) {
+        // As the game draws them.
+        batches_.Submit(queue_, camera.GetPos(), kScale, 0);
+    }
     for (const auto& [id, level] : levels_) {
-        if (level != BuildingLevel::Simple) {
-            for (const MeshBatch& batch : (level == BuildingLevel::Full ? full_ : medium_).at(id)) {
-                queue_.SubmitOpaqueBatch(batch);
-            }
+        if (draw == Draw::Medium) {
+            break;
+        }
+        const bool left = level == BuildingLevel::Full ? leave_.full : leave_.medium;
+        if (level != BuildingLevel::Simple && !left) {
+            BuildingBatches::Submit(queue_, batches_.Entries().at(id), PartsAt(level, false));
         }
     }
     if (simple_ != nullptr) {
         simple_->Update();
-        simple_->Submit(queue_);
+        if (!leave_.simple) {
+            simple_->Submit(queue_);
+        }
+    }
+    if (tweak_) {
+        tweak_(scene_);
     }
     renderer_->Render(scene_, queue_, camera);
 }
@@ -210,9 +225,8 @@ void Stage::Alone(const TrialBuilding& building, BuildingLevel level, const Came
         if (level == BuildingLevel::Simple) {
             simple_->Submit(queue_);
         } else {
-            for (const MeshBatch& batch : (level == BuildingLevel::Full ? full_ : medium_).at(building.id)) {
-                queue_.SubmitOpaqueBatch(batch);
-            }
+            const auto& entries = batches_.Entries().contains(building.id) ? batches_.Entries() : sampleBatches_.Entries();
+            BuildingBatches::Submit(queue_, entries.at(building.id), PartsAt(level, false));
         }
         renderer_->Render(scene_, queue_, camera);
     }
@@ -225,7 +239,7 @@ void Stage::Shot(const std::string& name) const {
     }
 }
 
-std::vector<ViewPoint> Stage::Views() const {
+std::vector<ViewPoint> Stage::Views(int divide) const {
     struct Place {
         const char* name;
         float distance;
@@ -236,7 +250,7 @@ std::vector<ViewPoint> Stage::Views() const {
                                Place{"low", 6.0F, 12.0F}, Place{"street", 2.0F, 15.0F}}) {
         OrbitCamera orbit(city_->Center(), place.distance);
         orbit.SetPitch(place.pitch);
-        views.push_back({.name = place.name, .camera = orbit.MakeCamera(kWidth, kHeight), .focus = orbit.Target()});
+        views.push_back({.name = place.name, .camera = orbit.MakeCamera(kWidth / divide, kHeight / divide), .focus = orbit.Target()});
     }
     return views;
 }

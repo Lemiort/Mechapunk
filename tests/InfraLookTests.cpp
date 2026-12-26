@@ -96,6 +96,27 @@ TEST(InfraLook, TheViaductStretchesAlongItsSpan) {
     EXPECT_NEAR(mechapunk::RailBetween(from, to, kUnit).transform.scale.z, 6.0F * kUnit, kNear);
 }
 
+// REQ-290
+TEST(InfraLook, TheFarBeamHasTheSpansEndsWidthAndHeight) {
+    const Box model = BoundsOf(InfraPiece::Viaduct);
+    // Level, turned, and up a ramp.
+    for (const vec3 to : {vec3{0.0F, 8.0F, 6.0F}, vec3{6.0F, 8.0F, 0.0F}, vec3{4.0F, 8.8F, -5.0F}}) {
+        const InfraItem span = mechapunk::ViaductBetween(vec3{0.0F, 8.0F, 0.0F} * kUnit, to * kUnit, 3.4F, kUnit);
+        const glm::mat4 real = span.transform.ModelMatrix();
+        const glm::mat4 beam = mechapunk::BeamOf(span).ModelMatrix();
+        // The unit cube, which stands on its base, against the model's box.
+        for (const float x : {0.0F, 1.0F}) {
+            for (const float y : {0.0F, 1.0F}) {
+                for (const float z : {0.0F, 1.0F}) {
+                    const vec3 at = beam * glm::vec4{x - 0.5F, y, z - 0.5F, 1.0F};
+                    const vec3 wanted = real * glm::vec4{glm::mix(model.low, model.high, vec3{x, y, z}), 1.0F};
+                    EXPECT_NEAR(glm::distance(at, wanted), 0.0F, 0.01F * kUnit);
+                }
+            }
+        }
+    }
+}
+
 TEST(InfraLook, APierReachesFromThePavementToTheDeck) {
     const vec3 top{1.0F, 8.0F * kUnit, 2.0F};
     const std::vector<InfraItem> pier = mechapunk::PierUnder(top, vec3{0.0F, 0.0F, 1.0F}, 0.7F, kUnit);

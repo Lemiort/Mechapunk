@@ -49,6 +49,9 @@ struct InfraItem {
 // One track's viaduct between two points of its rails' foot, `widthMeters`
 // wide (the model is 3.6 m), stretched along to the span.
 [[nodiscard]] InfraItem ViaductBetween(glm::vec3 from, glm::vec3 to, float widthMeters, float unit);
+// What a viaduct's span is drawn as from afar (REQ-290): the unit cube, which
+// stands on its base, as a beam with the span's ends, width and height.
+[[nodiscard]] Transform BeamOf(const InfraItem& viaduct);
 // A rail from one point of its foot to another.
 [[nodiscard]] InfraItem RailBetween(glm::vec3 from, glm::vec3 to, float unit);
 // A pier from the pavement (y 0) up under a deck `deckMeters` thick whose

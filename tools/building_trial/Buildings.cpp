@@ -42,27 +42,10 @@ TrialBuilding MakeBuilding(std::uint64_t id, const KitParams& params, std::funct
     return made;
 }
 
-Batches BatchItems(const std::vector<Item>& items) {
-    using Group = std::pair<std::shared_ptr<const Material>, std::vector<Transform>>;
-    std::map<std::pair<const Mesh*, const Material*>, Group> groups;
-    for (const Item& item : items) {
-        Group& group = groups[{item.mesh, item.material.get()}];
-        group.first = item.material;
-        group.second.push_back(item.transform);
-    }
-    Batches batches;
-    batches.reserve(groups.size());
-    for (auto& [key, group] : groups) {
-        batches.emplace_back(*key.first, gsl_lite::not_null{group.first}, std::span<const Transform>(group.second));
-    }
-    return batches;
-}
-
 }  // namespace trial
 
-std::map<std::uint64_t, trial::Batches> BuildingTrial::TakeBuildings(CityView& view, const sim::City& city,
-                                                                     std::vector<trial::TrialBuilding>& buildings) {
-    std::map<std::uint64_t, trial::Batches> taken;
+BuildingBatches BuildingTrial::TakeBuildings(CityView& view, const sim::City& city,
+                                             std::vector<trial::TrialBuilding>& buildings) {
     for (const sim::Building& building : city.buildings) {
         const auto shape = view.shapes_.find(building.id.value);
         if (shape == view.shapes_.end() || shape->second.scaffold) {
@@ -71,30 +54,8 @@ std::map<std::uint64_t, trial::Batches> BuildingTrial::TakeBuildings(CityView& v
         buildings.push_back(trial::MakeBuilding(
             building.id.value, PlanParamsOf(building),
             [&building](std::uint32_t floor) { return WindowRoomOf(building, floor); }, shape->second));
-        taken[building.id.value];
     }
-    std::vector<CityView::StaticBatch> rest;
-    for (CityView::StaticBatch& batch : view.staticBatches_) {
-        const auto owner = taken.find(batch.building);
-        if (owner != taken.end()) {
-            owner->second.push_back(std::move(batch.batch));
-        } else {
-            rest.push_back(std::move(batch));
-        }
-    }
-    view.staticBatches_ = std::move(rest);
-    return taken;
-}
-
-std::size_t BuildingTrial::DropSpans(CityView& view) {
-    constexpr std::size_t kSpanTriangles = 578;
-    std::size_t spans = 0;
-    std::erase_if(view.staticBatches_, [&](const CityView::StaticBatch& batch) {
-        const bool span = batch.batch.GetMesh().GetNumFaces() == kSpanTriangles;
-        spans += span ? batch.batch.GetCount() : 0;
-        return span;
-    });
-    return spans;
+    return std::exchange(view.buildings_, {});
 }
 
 std::vector<trial::Item> BuildingTrial::ItemsOf(CityView& view, const trial::TrialBuilding& building,

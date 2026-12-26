@@ -41,8 +41,8 @@
 - [X] T016 In `tools/building_trial/` add the flight: a picture every few metres across both switches at noon and night, as film strips and as numbered pictures, and the difference between neighbouring pictures with and without levels
 - [X] T017 In `tools/building_trial/` add generated buildings of the 8 styles the reference city lacks, real and simple side by side, noon and night
 - [X] T018 Run everything with the final choice of district size and trim; write the numbers, and what the pictures show, into the REQ-285 entry of `docs/requirements/building-levels.md` and correct `specs/005-building-lod/research.md` and `specs/005-building-lod/data-model.md` where the trial changed something
-- [ ] T019 **STOP**: show the user the pictures and numbers against the stop rule of plan.md and wait for their decision. If the switches catch the eye, propose the fade of research.md R1. If NEE must change, prepare a pull request for the user to merge. Record the decision in `docs/requirements/building-levels.md`
-- [ ] T020 Close REQ-285 in `docs/requirements/building-levels.md`
+- [X] T019 **STOP**: show the user the pictures and numbers against the stop rule of plan.md and wait for their decision. If the switches catch the eye, propose the fade of research.md R1. If NEE must change, prepare a pull request for the user to merge. Record the decision in `docs/requirements/building-levels.md`
+- [X] T020 Close REQ-285 in `docs/requirements/building-levels.md`
 
 **Checkpoint**: the user has agreed to the look and the speed.
 
@@ -54,16 +54,16 @@
 
 ### REQ-286: batches by building, and the medium level
 
-- [ ] T021 [P] [US1] Create `tests/BuildingBatchesTests.cpp` for the parts that need no graphics card: which pieces go into data-model.md `BuildingBatches.always` and which into data-model.md `BuildingBatches.detail`; what is submitted at each level; an open building submits nothing
-- [ ] T022 [US1] Create `app/BuildingBatches.hpp` and `app/BuildingBatches.cpp`: the batches of each building under data-model.md `BuildingBatches.building`, split as T018 settled, with its box and level; tag `// REQ-286` (research.md R2)
-- [ ] T023 [US1] Use it in `app/CityStatic.cpp`, `app/CityView.cpp` and `app/CityView.hpp`: the batch code of buildings moves out (only that: `BatchStaticsFor` stays for streets and metro), building sites and everything that is not a finished building stay as they are, and the camera's place is handed to `Submit`
-- [ ] T024 [US1] Let `tools/building_trial/main.cpp` use `BuildingBatches` instead of its own medium level, repeat its times and pictures, compare close-up pictures from before and after, which must be equal (FR-002), and close REQ-286
+- [X] T021 [P] [US1] Create `tests/BuildingBatchesTests.cpp` for the parts that need no graphics card: which pieces go into data-model.md `BuildingBatches.always` and which into data-model.md `BuildingBatches.detail`; what is submitted at each level; an open building submits nothing
+- [X] T022 [US1] Create `app/BuildingBatches.hpp` and `app/BuildingBatches.cpp`: the batches of each building under data-model.md `BuildingBatches.building`, split as T018 settled, with its box and level; tag `// REQ-286` (research.md R2)
+- [X] T023 [US1] Use it in `app/CityStatic.cpp`, `app/CityView.cpp` and `app/CityView.hpp`: the batch code of buildings moves out (only that: `BatchStaticsFor` stays for streets and metro), building sites and everything that is not a finished building stay as they are, and the camera's place is handed to `Submit`
+- [X] T024 [US1] Let `tools/building_trial/main.cpp` use `BuildingBatches` instead of its own medium level, repeat its times and pictures, compare close-up pictures from before and after, which must be equal (FR-002), and close REQ-286
 
 ### REQ-290: the viaduct from afar
 
-- [ ] T025 [P] [US1] In `tests/InfraLookTests.cpp` add: the far beam of a span has the same ends, width and height as the span's model and 12 triangles
-- [ ] T026 [US1] Add the far form of a span to `app/InfraLook.hpp` and `app/InfraLook.cpp`, and near and far batches for each cell as in data-model.md "Metro cells" to `app/CityMetro.cpp`, `app/CityTracks.cpp`, `app/CityStatic.cpp` and, where depots use spans, `app/CityDepots.cpp`; new track replaces both; tag `// REQ-290` (research.md R9)
-- [ ] T027 [US1] Compare the whole city and a line at 400 m with and without the far form in `tools/building_trial/main.cpp`, noon and night (FR-016), and close REQ-290
+- [X] T025 [P] [US1] In `tests/InfraLookTests.cpp` add: the far beam of a span has the same ends, width and height as the span's model and 12 triangles
+- [X] T026 [US1] Add the far form of a span to `app/InfraLook.hpp` and `app/InfraLook.cpp`, and near and far batches for each cell as in data-model.md "Metro cells" to `app/CityMetro.cpp`, `app/CityTracks.cpp`, `app/CityStatic.cpp` and, where depots use spans, `app/CityDepots.cpp`; new track replaces both; tag `// REQ-290` (research.md R9)
+- [X] T027 [US1] Compare the whole city and a line at 400 m with and without the far form in `tools/building_trial/main.cpp`, noon and night (FR-016), and close REQ-290
 
 **Checkpoint**: the game is faster and looks the same. The user may play it.
 

@@ -38,7 +38,9 @@ add_library(mechapunk_layout STATIC
     app/GangLists.cpp
     app/LineLists.cpp
     app/BuildingKit.cpp
+    app/BuildingBatches.cpp
     app/BuildingLevel.cpp
+    app/TrackCells.cpp
     app/FacadeKinds.cpp
     app/SignAds.cpp
     app/KitCorners.cpp
@@ -195,6 +197,7 @@ target_link_libraries(mechapunk-robot-trial PRIVATE mechapunk_layout nee::nee me
 add_executable(mechapunk-building-trial
     tools/building_trial/main.cpp
     tools/building_trial/Buildings.cpp
+    tools/building_trial/Costs.cpp
     tools/building_trial/Pictures.cpp
     tools/building_trial/Simple.cpp
     tools/building_trial/Stage.cpp

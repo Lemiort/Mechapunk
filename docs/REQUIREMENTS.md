@@ -59,10 +59,10 @@ Code and tests carry bare tags (`// REQ-XXX` in C++, `# REQ-XXX` in scripts); `r
 | REQ-282 | AR6 - The city shows them: streets, trains, floors, movement, selection | Implemented | animated-robots.md |
 | REQ-283 | AR7 - Full-size pictures only for robots seen up close | Implemented | animated-robots.md |
 | REQ-284 | AR8 - The box figure goes; registry, tests and release brought up to date | Implemented | animated-robots.md |
-| REQ-285 | BL1 - The trial | Open | building-levels.md |
-| REQ-286 | BL2 - Batches by building, and the medium level | Open | building-levels.md |
+| REQ-285 | BL1 - The trial | Implemented | building-levels.md |
+| REQ-286 | BL2 - Batches by building, and the medium level | Implemented | building-levels.md |
 | REQ-287 | BL3 - The facade tiles and the tool that bakes them | Open | building-levels.md |
 | REQ-288 | BL4 - Simple forms and the window map | Open | building-levels.md |
 | REQ-289 | BL5 - Districts: the simple level in the game | Open | building-levels.md |
-| REQ-290 | BL6 - The viaduct from afar | Open | building-levels.md |
+| REQ-290 | BL6 - The viaduct from afar | Implemented | building-levels.md |
 | REQ-291 | BL7 - Pictures approved, limits measured, documents | Open | building-levels.md |

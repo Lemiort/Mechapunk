@@ -14,11 +14,12 @@
 #include <format>
 #include <optional>
 #include <print>
-#include <set>
 #include <string>
 #include <string_view>
 #include <vector>
 
+#include "GraphicsSettings.hpp"
+#include "OrbitCamera.hpp"
 #include "Platform.hpp"
 #include "Stage.hpp"
 
@@ -32,9 +33,9 @@ struct Options {
     fs::path save;
     fs::path settings;
     fs::path out{"building-trial"};
-    // Which parts to run, by their first letters: times, medium, districts,
-    // windows, styles, night, shadows, flight, viaduct.
-    std::string parts{"tmdwsnhfv"};
+    // Which parts to run, by their first letters: times, districts,
+    // windows, styles, night, shadows, flight, viaduct, costs.
+    std::string parts{"tdwsnhfvc"};
     float district{400.0F};
 };
 
@@ -63,12 +64,6 @@ std::optional<Options> Parse(int argc, char** argv) {
     return options;
 }
 
-// Clutter and masts stay: they are seen from further than the medium level
-// begins.
-bool IsTrim(const TrialBuilding& building, const KitPiece& piece) {
-    return piece.kind == PieceKind::Frame && !StandsOnRoof(building, piece);
-}
-
 void Print(const char* what, const ViewPoint& view, double minute, const Times& times, const Stage& stage) {
     auto levels = stage.CountLevels();
     std::println("{:>16} {:>8} {:>5}: {:6.1f} ms (processor {:6.1f}, graphics card {:6.1f}), {:6} draws, {:5.1f} M triangles; "
@@ -80,6 +75,7 @@ void Print(const char* what, const ViewPoint& view, double minute, const Times& 
 }
 
 void MeasureViews(Stage& stage, const char* what, Draw draw, bool shots) {
+    BuildingTrial::SetBeams(*stage.city_, draw != Draw::Today);
     for (const ViewPoint& view : stage.Views()) {
         for (const double minute : {kNoon, kNight}) {
             Print(what, view, minute, stage.Measure(draw, view, minute), stage);
@@ -90,34 +86,25 @@ void MeasureViews(Stage& stage, const char* what, Draw draw, bool shots) {
     }
 }
 
-// The medium level with more and more left out.
-void MeasureTrim(Stage& stage) {
-    struct Choice {
-        const char* name;
-        std::set<PieceKind> kinds;
-    };
-    using enum PieceKind;
-    for (const Choice& choice : {Choice{"frames", {Frame}}, Choice{"+clutter", {Frame, Clutter}},
-                                 Choice{"+fins", {Frame, Clutter, Fin, Louvre}}, Choice{"+rails", {Frame, Clutter, Fin, Louvre, Rail}},
-                                 Choice{"+slabs", {Frame, Clutter, Fin, Louvre, Rail, Slab}}}) {
-        stage.SetTrim([&](const TrialBuilding&, const KitPiece& piece) { return choice.kinds.contains(piece.kind); });
-        MeasureViews(stage, choice.name, Draw::Medium, false);
-        int shown = 0;
-        std::set<LabStyle> styles;
-        for (const TrialBuilding& building : stage.buildings_) {
-            if (shown < 4 && building.params.floors > 5 && styles.insert(building.params.style).second) {
-                const glm::vec3 middle = (building.low + building.high) * 0.5F;
-                const glm::vec3 from = glm::normalize(glm::vec3{0.6F, 0.3F, 0.8F});
-                const Camera camera(kWidth, kHeight, 45.0F, 0.05F, 500.0F, middle + (from * 100.0F * kScale), -from, {0.0F, 1.0F, 0.0F});
-                stage.Alone(building, BuildingLevel::Medium, camera, kNoon);
-                stage.Shot(std::format("trim-{}-{}", shown, choice.name));
-                stage.Alone(building, BuildingLevel::Full, camera, kNoon);
-                stage.Shot(std::format("trim-{}-none", shown));
-                ++shown;
+// The metro alone, from above the city and from 440 m, with and without beams.
+void CompareTracks(Stage& stage) {
+    stage.leave_ = {.full = true, .medium = true, .simple = true, .robots = true};
+    std::vector<ViewPoint> views = stage.Views();
+    views.erase(views.begin() + 1, views.end());
+    OrbitCamera orbit(stage.city_->Center(), 440.0F * kScale);
+    orbit.SetPitch(20.0F);
+    views.push_back({.name = "line", .camera = orbit.MakeCamera(kWidth, kHeight), .focus = orbit.Target()});
+    for (const bool beams : {false, true}) {
+        BuildingTrial::SetBeams(*stage.city_, beams);
+        for (const ViewPoint& view : views) {
+            for (const double minute : {kNoon, kNight}) {
+                const char* const what = beams ? "beams" : "spans";
+                Print(what, view, minute, stage.Measure(Draw::Levels, view, minute), stage);
+                stage.Shot(std::format("track-{}-{}-{}", view.name, minute == kNoon ? "noon" : "night", what));
             }
         }
     }
-    stage.SetTrim(IsTrim);
+    stage.leave_ = {};
 }
 
 void MeasureDistricts(Stage& stage) {
@@ -143,9 +130,9 @@ void Run(const Options& options) {
     const auto wants = [&](char part) { return options.parts.contains(part); };
     if (wants('t')) {
         MeasureViews(stage, "today", Draw::Today, true);
+        MeasureViews(stage, "medium", Draw::Medium, true);
     }
     const WindowPictures nudged(stage.renderer_->Assets(), WindowPicture::Game);
-    stage.SetTrim(IsTrim);
     std::vector<const TrialBuilding*> all;
     for (const auto* list : {&stage.buildings_, &stage.samples_}) {
         for (const TrialBuilding& building : *list) {
@@ -164,9 +151,6 @@ void Run(const Options& options) {
         CompareStyles(stage);
     }
     stage.simple_->SetDistricts(options.district);
-    if (wants('m')) {
-        MeasureTrim(stage);
-    }
     if (wants('d')) {
         MeasureDistricts(stage);
     }
@@ -183,9 +167,12 @@ void Run(const Options& options) {
     if (wants('f')) {
         Fly(stage);
     }
+    if (wants('c')) {
+        MeasureCosts(stage, options.settings.empty() ? GameDefaultRenderSettings()
+                                                     : LoadRenderSettings(options.settings, GameDefaultRenderSettings()).value_or(GameDefaultRenderSettings()));
+    }
     if (wants('v')) {
-        std::println("without the metro's {} spans:", BuildingTrial::DropSpans(*stage.city_));
-        MeasureViews(stage, "no-spans", Draw::Levels, false);
+        CompareTracks(stage);
     }
 }
 
@@ -195,7 +182,7 @@ int main(int argc, char** argv) {
     try {
         std::optional<Options> options = Parse(argc, argv);
         if (!options) {
-            std::println(stderr, "usage: mechapunk-building-trial --save FILE [--settings FILE] [--out DIR] [--parts tmdwsnhfv] [--district METRES]");
+            std::println(stderr, "usage: mechapunk-building-trial --save FILE [--settings FILE] [--out DIR] [--parts tdwsnhfvc] [--district METRES]");
             return 2;
         }
         // The paths given are the caller's; the game's files sit beside the exe.

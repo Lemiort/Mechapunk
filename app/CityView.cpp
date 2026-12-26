@@ -288,7 +288,7 @@ CityView::CityView(const sim::City& city, std::uint64_t seed,
                                          building.lotWidth, building.lotDepth, facing); });
             continue;
         }
-        buildingBlocks_.emplace(building.id.value, KitItems(building, shape));
+        AddKit(building, shape);
         // The building's neon lights the street from high on its front (the
         // kit draws its signs); a sign per store at street level above its
         // door. The sign hangs on the wall that reaches the street, not in
@@ -465,7 +465,7 @@ void CityView::AddBuilding(const sim::Building& building, const bool site) {
         return;
     }
     const BuildingShape& shape = shapes_.at(building.id.value);
-    std::vector<StaticItem> kit = KitItems(building, shape);
+    AddKit(building, shape);
     // The building's neon lights the street from high on its front (the
     // kit draws its signs): the spot is the plan's front edge, 2.5 m out
     // from the lot, turned by the facing.
@@ -502,15 +502,11 @@ void CityView::AddBuilding(const sim::Building& building, const bool site) {
                               .building = building.id,
                               .unit = units[index]->id});
     }
-    // The kit's pieces, batched under the building with its signs so they
-    // hide while it is open.
-    statics_.insert(statics_.end(), kit.begin(), kit.end());
-    BatchStaticsFor(building.id.value);
 }
 
 void CityView::RemoveBuilding(sim::EntityId building) {
     shapes_.erase(building.value);
-    buildingBlocks_.erase(building.value);
+    buildings_.Remove(building.value);
     std::erase_if(staticBatches_, [id = building.value](const StaticBatch& batch) {
         return batch.building == id;
     });
@@ -543,7 +539,7 @@ void CityView::IndexResidents(const WorldFrame& frame) {
 
 void CityView::Submit(RenderQueue& queue, const WorldFrame& frame,
                       double renderTick, const Selection& selection,
-                      float streetFigureScale) {
+                      float streetFigureScale, vec3 eye) {
     IndexResidents(frame);
     projects_ = frame.projects;
     SubmitUnitSigns(queue);
@@ -576,6 +572,8 @@ void CityView::Submit(RenderQueue& queue, const WorldFrame& frame,
             queue.SubmitOpaqueBatch(part.batch);
         }
     }
+    buildings_.Submit(queue, eye, kS, selection.building.value);
+    tracks_.Submit(queue, eye, kS);
     SubmitStationRoofs(queue);
 
     const float figureScale = kS * streetFigureScale;

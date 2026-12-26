@@ -19,6 +19,7 @@ using cityview_detail::kTrackSteel;
 
 constexpr float kViaductModelWidth = 3.6F;
 constexpr float kViaductModelLength = 2.0F;
+constexpr float kViaductModelHeight = 0.7F;
 constexpr float kPierCapMeters = 1.2F;
 constexpr float kPierFootMeters = 0.4F;
 constexpr vec3 kCanopyLamp{1.0F, 0.85F, 0.6F};
@@ -74,6 +75,16 @@ InfraItem ViaductBetween(vec3 from, vec3 to, float widthMeters, float unit) {
             .transform = Spanning(from, to, kViaductModelLength, widthMeters / kViaductModelWidth, unit),
             .color = kConcrete,
             .pattern = Pattern::Concrete};
+}
+
+Transform BeamOf(const InfraItem& viaduct) {
+    const Transform& span = viaduct.transform;
+    const vec3 scale{span.scale.x * kViaductModelWidth, span.scale.y * kViaductModelHeight, span.scale.z * kViaductModelLength};
+    // The model hangs from the track's height, the cube stands on its base.
+    const float pitch = glm::radians(span.rotationDegrees.x);
+    const float yaw = glm::radians(span.rotationDegrees.y);
+    const vec3 up{std::sin(yaw) * std::sin(pitch), std::cos(pitch), std::cos(yaw) * std::sin(pitch)};
+    return {.position = span.position - (up * scale.y), .rotationDegrees = span.rotationDegrees, .scale = scale};
 }
 
 InfraItem RailBetween(vec3 from, vec3 to, float unit) {

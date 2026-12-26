@@ -225,7 +225,7 @@ void SimpleCity::Build(District& district) {
         district.triangles += static_cast<std::size_t>(box.mesh->GetNumFaces());
     }
     district.walls = model.indices.empty() ? nullptr : std::make_unique<Mesh>(gsl_lite::not_null{surface_}, std::move(model));
-    district.boxes = BatchItems(boxes);
+    district.boxes = BatchCopies(boxes);
     district.stale = false;
 }
 

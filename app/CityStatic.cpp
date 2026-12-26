@@ -44,8 +44,10 @@ constexpr vec3 kStreetLampBulb{0.0F, 5.82F * kS, 1.45F * kS};
 
 void CityView::BuildStaticBatches() {
     // Statics away from buildings are grouped in square cells this wide, so
-    // the renderer can skip the cells out of view.
-    constexpr float kCell = 100.0F * kS;
+    // the renderer can skip the cells out of view. Large ones: a cell takes a
+    // draw a material in every shadow layer, and from above all are in view
+    // (REQ-286).
+    constexpr float kCell = 400.0F * kS;
     using Key = std::tuple<std::uint64_t, std::int64_t, std::int64_t, const Mesh*,
                            const Material*>;
     struct Group {
@@ -88,12 +90,6 @@ void CityView::BuildStaticBatches() {
     for (const StaticItem& item : statics_) {
         add(owner(item), item);
     }
-    for (const auto& [id, blocks] : buildingBlocks_) {
-        for (const StaticItem& block : blocks) {
-            add(id, block);
-        }
-    }
-    buildingBlocks_.clear();
     staticBatches_.reserve(groups.size());
     for (auto& [key, group] : groups) {
         staticBatches_.push_back(
@@ -109,23 +105,8 @@ void CityView::BuildStaticBatches() {
 // so they hide with its block while it is open. Unlike BuildStaticBatches this
 // runs after the constructor, one building at a time (task D, step D4).
 void CityView::BatchStaticsFor(std::uint64_t building) {
-    struct Group {
-        const Mesh* mesh;
-        std::shared_ptr<const Material> material;
-        std::vector<Transform> transforms;
-    };
-    std::map<std::pair<const Mesh*, const Material*>, Group> groups;
-    for (const StaticItem& item : statics_) {
-        Group& group = groups[{item.mesh, item.material.get()}];
-        group.mesh = item.mesh;
-        group.material = item.material;
-        group.transforms.push_back(item.transform);
-    }
-    for (auto& [key, group] : groups) {
-        staticBatches_.push_back(
-            {.building = building,
-             .batch = MeshBatch(*group.mesh, gsl_lite::not_null{group.material},
-                                group.transforms)});
+    for (MeshBatch& batch : BatchCopies(statics_)) {
+        staticBatches_.push_back({.building = building, .batch = std::move(batch)});
     }
     statics_.clear();
     statics_.shrink_to_fit();
@@ -246,10 +227,19 @@ void CityView::AddInfra(const InfraItem& item) {
         infraMeshes_.Load(assets_.ground, "metro", InfraPieceName, prepared_);
     }
     if (const Mesh* mesh = infraMeshes_.Of(item.piece); mesh != nullptr) {
-        statics_.push_back({.mesh = mesh,
-                            .transform = item.transform,
-                            .material = item.glows ? assets_.palette->GetGlowing(item.color, item.color * kGlow, item.finish)
-                                                   : assets_.palette->Get(item.color, item.finish, item.pattern)});
+        StaticItem made{.mesh = mesh,
+                        .transform = item.transform,
+                        .material = item.glows ? assets_.palette->GetGlowing(item.color, item.color * kGlow, item.finish)
+                                               : assets_.palette->Get(item.color, item.finish, item.pattern)};
+        // REQ-290
+        if (item.piece == InfraPiece::Viaduct) {
+            const StaticItem beam{.mesh = assets_.cube.get(), .transform = BeamOf(item), .material = made.material};
+            tracks_.Add(std::move(made), beam, kS);
+        } else if (item.piece == InfraPiece::Rail) {
+            tracks_.Add(std::move(made), std::nullopt, kS);
+        } else {
+            statics_.push_back(std::move(made));
+        }
     }
 }
 

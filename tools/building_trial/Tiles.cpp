@@ -268,8 +268,8 @@ bool OnWalkway(const TrialBuilding& building, const KitPiece& piece) {
     return building.params.style == LabStyle::Gallery && std::max(size.x, size.z) > 0.5F &&
            piece.maximum.z > (static_cast<float>(building.params.lotDepth) * 0.5F) - 2.1F;
 }
-}  // namespace
 
+// A mast, a tank's legs: a frame that stands on a roof, seen against the sky.
 bool StandsOnRoof(const TrialBuilding& building, const KitPiece& piece) {
     const KitParams& params = building.params;
     const vec3 middle = CenterOf(piece) + (vec3{static_cast<float>(params.lotWidth), 0.0F, static_cast<float>(params.lotDepth)} * 0.5F);
@@ -286,6 +286,8 @@ bool StandsOnRoof(const TrialBuilding& building, const KitPiece& piece) {
     }
     return roof > 0.0F && piece.minimum.y > roof - 0.1F;
 }
+
+}  // namespace
 
 bool IsBoxOfSimple(const TrialBuilding& building, const KitPiece& piece) {
     const vec3 size = piece.maximum - piece.minimum;
@@ -357,7 +359,7 @@ Tiles BakeTiles(GameRenderer& renderer, CityView& view, const std::vector<const 
         const TrialBuilding& building = *example.building;
         const FacadeWall& wall = building.facades.walls[example.wall];
         const Patch patch = PatchOf(wall);
-        const Batches batches = BatchItems(BuildingTrial::ItemsOf(
+        const Batches batches = BatchCopies(BuildingTrial::ItemsOf(
             view, building, [&](const KitPiece& piece) {
                 const auto index = static_cast<std::uint32_t>(&piece - building.pieces.data());
                 return !IsBoxOfSimple(building, piece) &&

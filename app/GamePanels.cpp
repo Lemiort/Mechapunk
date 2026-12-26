@@ -62,8 +62,9 @@ void Game::RenderFrame() {
         // REQ-282
         cast_.Begin(frameSeconds, host_.IsPaused(),
                     frame->directory);
-        city_.Submit(queue_, *frame, renderTick, selection_, figureScale);
-        cast_.Submit(queue_, camera_.MakeCamera(width_, height_));
+        const Camera camera = camera_.MakeCamera(width_, height_);
+        city_.Submit(queue_, *frame, renderTick, selection_, figureScale, camera.GetPos());
+        cast_.Submit(queue_, camera);
     }
     // Robots are placed by Submit, so the camera moves to them after it.
     if (jumpTo_.IsValid()) {

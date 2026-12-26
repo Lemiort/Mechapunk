@@ -10,6 +10,7 @@
 #include <memory>
 #include <vector>
 
+#include "BuildingBatches.hpp"
 #include "BuildingKit.hpp"
 #include "CityView.hpp"
 #include "FacadeKinds.hpp"
@@ -19,12 +20,6 @@
 namespace mechapunk {
 
 namespace trial {
-
-struct Item {
-    const Mesh* mesh{};
-    Transform transform;
-    std::shared_ptr<const Material> material;
-};
 
 struct TrialBuilding {
     std::uint64_t id{};
@@ -39,6 +34,7 @@ struct TrialBuilding {
 };
 
 using Batches = std::vector<MeshBatch>;
+using Item = StaticCopy;
 
 }  // namespace trial
 
@@ -46,13 +42,13 @@ using Batches = std::vector<MeshBatch>;
 struct BuildingTrial {
     // Takes the batches of finished buildings out of the view, which then draws
     // everything else; `buildings` are filled in the city's order.
-    static std::map<std::uint64_t, trial::Batches> TakeBuildings(CityView& view, const sim::City& city,
-                                                                 std::vector<trial::TrialBuilding>& buildings);
+    static BuildingBatches TakeBuildings(CityView& view, const sim::City& city,
+                                         std::vector<trial::TrialBuilding>& buildings);
     // The pieces `keep` takes, as the game draws them, or `plain`, with air conditioners as boxes.
     static std::vector<trial::Item> ItemsOf(CityView& view, const trial::TrialBuilding& building,
                                             const std::function<bool(const KitPiece&)>& keep, bool plain = false);
-    // Takes the metro's spans out of the view: what a simpler viaduct can save.
-    static std::size_t DropSpans(CityView& view);
+    // Whether viaducts far away are drawn as beams.
+    static void SetBeams(CityView& view, bool beams) { view.tracks_.beams = beams; }
     static GBuffer& Buffer(GameRenderer& renderer) { return *renderer.gBuffer_; }
     static std::shared_ptr<Shader> Surface(GameRenderer& renderer) { return renderer.meshShader_; }
 };
@@ -64,7 +60,6 @@ inline constexpr float kScale = CityView::kUnitsPerMeter;
 [[nodiscard]] TrialBuilding MakeBuilding(std::uint64_t id, const KitParams& params,
                                          std::function<WindowRoom(std::uint32_t)> room,
                                          const CityView::BuildingShape& shape);
-[[nodiscard]] Batches BatchItems(const std::vector<Item>& items);
 [[nodiscard]] glm::vec3 ToWorld(const TrialBuilding& building, glm::vec3 meters);
 // A direction of the lot, in the world.
 [[nodiscard]] glm::vec3 Turned(const TrialBuilding& building, glm::vec3 direction);

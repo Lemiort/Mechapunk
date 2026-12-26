@@ -50,13 +50,20 @@ struct ViewPoint {
     glm::vec3 focus;
 };
 
+// What a picture leaves out, to see what it costs.
+struct Leave {
+    bool full{false};
+    bool medium{false};
+    bool simple{false};
+    bool rest{false};  // Everything but buildings.
+    bool robots{false};
+    bool city{false};  // Everything but buildings and robots.
+};
+
 class Stage {
 public:
     Stage(const std::filesystem::path& save, const std::filesystem::path& settings, std::filesystem::path out);
 
-    // Which pieces the medium level leaves out.
-    using Trim = std::function<bool(const TrialBuilding&, const KitPiece&)>;
-    void SetTrim(const Trim& trim);
     void Light(double minute, glm::vec3 focus);
     void SetLevels(Draw draw, const Camera& camera);
     void Frame(Draw draw, const Camera& camera, double minute, glm::vec3 focus);
@@ -64,7 +71,7 @@ public:
     // One building alone on the ground, at one level.
     void Alone(const TrialBuilding& building, BuildingLevel level, const Camera& camera, double minute);
     void Shot(const std::string& name) const;
-    [[nodiscard]] std::vector<ViewPoint> Views() const;
+    [[nodiscard]] std::vector<ViewPoint> Views(int divide = 1) const;
     [[nodiscard]] std::map<BuildingLevel, std::size_t> CountLevels() const;
     [[nodiscard]] std::filesystem::path Out(const std::string& name) const { return out_ / name; }
 
@@ -78,12 +85,14 @@ public:
     Scene scene_;
     std::vector<TrialBuilding> buildings_;  // The city's.
     std::vector<TrialBuilding> samples_;    // Made for the styles it lacks.
-    std::map<std::uint64_t, Batches> full_;
-    std::map<std::uint64_t, Batches> medium_;
+    BuildingBatches batches_;
+    BuildingBatches sampleBatches_;
     std::map<std::uint64_t, BuildingLevel> levels_;
     Tiles tiles_;
     std::unique_ptr<SimpleCity> simple_;
     RenderQueue queue_;
+    Leave leave_;
+    std::function<void(Scene&)> tweak_;  // Runs before each picture is drawn.
 };
 
 // The parts of the trial that make pictures (Pictures.cpp).
@@ -92,5 +101,7 @@ void CompareWindows(Stage& stage);
 void CompareNights(Stage& stage);
 void CompareShadows(Stage& stage);
 void Fly(Stage& stage);
+// What a picture's time is spent on (Costs.cpp).
+void MeasureCosts(Stage& stage, const RenderSettings& settings);
 
 }  // namespace mechapunk::trial
