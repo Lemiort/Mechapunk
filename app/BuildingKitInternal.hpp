@@ -78,9 +78,9 @@ std::vector<Edge> EdgesWhere(int width, int depth, Inside inside, Outside outsid
 
 class Builder {
 public:
-    Builder(const KitParams& params, std::vector<KitPiece>& pieces)
+    Builder(const KitParams& params, std::vector<KitPiece>& pieces, bool interior = true)
         : p_(params), rules_(RulesOf(params.style)), masses_(MassingOf(params)), pieces_(pieces),
-          interior_(PlanInterior(params)) {
+          interior_(interior ? PlanInterior(params) : LabInterior{}) {
         for (const Mass& mass : masses_) {
             top_ = std::max(top_, mass.endFloor);
         }

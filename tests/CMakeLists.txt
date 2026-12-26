@@ -105,6 +105,7 @@ add_executable(
     SimpleBuildingTests.cpp
     WindowMapTests.cpp
     BuildingDistrictsTests.cpp
+    ParkPlanTests.cpp
     MassingTests.cpp
     KitCornerTests.cpp
     BuildingPlanTests.cpp

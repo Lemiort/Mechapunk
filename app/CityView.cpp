@@ -26,6 +26,7 @@
 #include "mechapunk/sim/Venues.hpp"
 
 #include "CityViewInternal.hpp"
+#include "FacadeLook.hpp"
 #include "RobotCast.hpp"
 
 namespace mechapunk {
@@ -42,16 +43,6 @@ vec3 LotCenterOnGround(const sim::City& city, const sim::Building& building) {
 }
 
 constexpr float kWalkerPickRadius = 0.7F * kS;
-
-// Separate random stream so decoration never affects the simulation.
-constexpr std::uint64_t kDecorationStream = 100;
-
-// A park on the free street front (task X, step X6b2): a lot 16 m deep,
-// back from the street like a building's lot, on a stretch of at least
-// 16 m along the street, capped at 40 m.
-constexpr std::uint32_t kParkDepthMeters = 16;
-constexpr std::uint32_t kParkMinMeters = 16;
-constexpr std::uint32_t kParkMaxMeters = 40;
 
 constexpr vec3 kHabitatNeon{0.1F, 0.9F, 1.0F};
 
@@ -167,63 +158,27 @@ void CityView::DrawGround() {
     });
 }
 
-// Parks on the free street front (task X, step X6b2): on each side of each
-// edge, every stretch of at least 16 m where a 16 m deep lot fits the free
-// land gets a park on that rect, capped at 40 m with the next starting after
-// the cap. Parks outside the grid's bounding box are skipped, as the corner
-// parks were. Each park's trees come from its own stream, so a park keeps its
-// look when others go.
+// Parks on the free street front (task X, step X6b2), those of each square
+// apart, so that only squares whose parks changed are drawn again.
 // REQ-168
+// REQ-289
 void CityView::DrawParks() {
-    BatchApart(kParksBatch, [this] {
-        const sim::LandMap land = sim::LandOf(city_);
-        const auto fits = [&](const sim::CityEdge& edge, std::int32_t side,
-                              std::uint32_t offset, std::uint32_t width) {
-            const sim::Frontage frontage{edge.from, edge.to, side, offset};
-            return land.Fits(sim::LotRect(city_, frontage, width, kParkDepthMeters));
-        };
-        for (std::size_t i = 0; i < city_.edges.size(); ++i) {
-            const sim::CityEdge& edge = city_.edges[i];
-            for (const std::int32_t side : {1, -1}) {
-                std::uint32_t offset = 0;
-                while (offset + kParkMinMeters <= edge.lengthMeters) {
-                    // A stretch starts where the smallest lot fits; it grows
-                    // to the cap as far as the free land allows.
-                    if (!fits(edge, side, offset, kParkMinMeters)) {
-                        ++offset;
-                        continue;
-                    }
-                    std::uint32_t width = kParkMinMeters;
-                    while (width < kParkMaxMeters &&
-                           offset + width + 1 <= edge.lengthMeters &&
-                           fits(edge, side, offset, width + 1)) {
-                        ++width;
-                    }
-                    const sim::LandRect lot = sim::LotRect(
-                        city_, sim::Frontage{edge.from, edge.to, side, offset},
-                        width, kParkDepthMeters);
-                    const vec3 position{(static_cast<float>(lot.x0 + lot.x1)) * 0.5F * kS,
-                                        0.0F,
-                                        (static_cast<float>(lot.z0 + lot.z1)) * 0.5F * kS};
-                    // A park outside the grid's bounding box gets none.
-                    if (position.x > minimum_.x && position.z > minimum_.z &&
-                        position.x < maximum_.x && position.z < maximum_.z) {
-                        const std::uint64_t stream =
-                            kDecorationStream + 1 +
-                            (static_cast<std::uint64_t>(i) * 2 + (side > 0 ? 0 : 1)) * 4096 +
-                            offset;
-                        sim::Pcg32 random = sim::Pcg32::FromSeed(seed_, stream);
-                        AddPark(lot, random);
-                    }
-                    offset += width;
-                }
+    for (const ParkPlan::Square& square : parks_.Update(city_)) {
+        // No entity id has the highest bit.
+        const std::uint64_t key = (std::uint64_t{1} << 63U) | (static_cast<std::uint64_t>(static_cast<std::uint16_t>(square.first)) << 16U) |
+                                  static_cast<std::uint16_t>(square.second);
+        BatchApart(key, [&] {
+            for (const ParkLot& park : parks_.In(square)) {
+                sim::Pcg32 random = sim::Pcg32::FromSeed(seed_, park.stream);
+                AddPark(park.lot, random);
             }
-        }
-    });
+        });
+    }
 }
 
 CityView::CityView(const sim::City& city, std::uint64_t seed,
-                   RenderAssets& assets, const BootAssets* prepared)
+                   RenderAssets& assets, const BootAssets* prepared,
+                   const std::function<void(std::size_t)>& progress)
     : city_(city), rooms_(city_), routes_(city_), metro_(city_), assets_(assets), seed_(seed),
       prepared_(prepared) {
     vec3 minimum{0.0F};
@@ -267,7 +222,19 @@ CityView::CityView(const sim::City& city, std::uint64_t seed,
     // on the free street front, not on the lots (task X, step X6b2).
     // REQ-124
     // REQ-168
-    for (const sim::Building& building : city_.buildings) {
+    std::size_t planned = 0;
+    for (std::size_t index = 0; index < city_.buildings.size(); ++index) {
+        const sim::Building& building = city_.buildings[index];
+        // Some at a time: all their pieces at once would take much memory.
+        if (index == planned) {
+            std::vector<const sim::Building*> next;
+            for (; planned < std::min(index + 64, city_.buildings.size()); ++planned) {
+                if (!IsSite(city_.buildings[planned])) {
+                    next.push_back(&city_.buildings[planned]);
+                }
+            }
+            PrepareKits(next);
+        }
         const vec3 centerOnGround = LotCenterOnGround(city_, building);
         const std::uint8_t facing = sim::FacingOf(city_, building.frontage);
         const float height = static_cast<float>(building.floors) * kFloorHeight;
@@ -289,6 +256,9 @@ CityView::CityView(const sim::City& city, std::uint64_t seed,
             continue;
         }
         AddKit(building, shape);
+        if (progress) {
+            progress(shapes_.size());
+        }
         // The building's neon lights the street from high on its front (the
         // kit draws its signs); a sign per store at street level above its
         // door. The sign hangs on the wall that reaches the street, not in
@@ -415,6 +385,8 @@ void CityView::UpdateCity(const sim::City& city,
     assignedSpots_.clear();
     crewLines_.clear();
     driverPlans_.clear();
+    std::vector<std::pair<const sim::Building*, bool>> changed;
+    std::vector<const sim::Building*> finished;
     for (const sim::Building& building : city_.buildings) {
         // A scaffold for a site going up and for a building coming down: the
         // Demolish project names it, the site office room does not (task S7).
@@ -424,8 +396,15 @@ void CityView::UpdateCity(const sim::City& city,
             drawn->second.scaffold == site) {
             continue;
         }
-        RemoveBuilding(building.id);
-        AddBuilding(building, site);
+        changed.emplace_back(&building, site);
+        if (!site) {
+            finished.push_back(&building);
+        }
+    }
+    PrepareKits(finished);
+    for (const auto& [building, site] : changed) {
+        RemoveBuilding(building->id);
+        AddBuilding(*building, site);
     }
     std::vector<std::uint64_t> gone;
     for (const auto& [id, shape] : shapes_) {
@@ -440,6 +419,21 @@ void CityView::UpdateCity(const sim::City& city,
     if (DepotsMoved()) {
         DrawMetro();
     }
+}
+
+// REQ-289
+void CityView::PrepareKits(std::span<const sim::Building* const> buildings) {
+    if (!kitLoaded_) {
+        LoadKitMeshes();
+    }
+    std::vector<KitSite> sites;
+    for (const sim::Building* building : buildings) {
+        sites.push_back({.building = building,
+                         .placement = {.center = LotCenterOnGround(city_, *building),
+                                       .facing = sim::FacingOf(city_, building->frontage),
+                                       .unitsPerMeter = kS}});
+    }
+    kitPlans_.Prepare(sites, kitMeshBounds_, assets_.facades != nullptr ? &assets_.facades->Tiles() : nullptr);
 }
 
 void CityView::AddBuilding(const sim::Building& building, const bool site) {

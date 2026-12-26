@@ -127,7 +127,8 @@ Facades FacadesOf(const KitParams& given, std::span<const KitPiece> pieces,
                   const std::function<WindowRoom(std::uint32_t)>& room) {
     const KitParams params = Clamped(given);
     std::vector<KitPiece> none;
-    const kit::Builder builder(params, none);
+    // Without its interior: planning that is slow, and walls do not need it.
+    const kit::Builder builder(params, none, false);
     const kit::FacadeReader reader(builder);
     const vec3 middle{static_cast<float>(params.lotWidth) * 0.5F, 0.0F, static_cast<float>(params.lotDepth) * 0.5F};
     std::uint32_t floors = 0;

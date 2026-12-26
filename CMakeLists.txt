@@ -42,6 +42,7 @@ add_library(mechapunk_layout STATIC
     app/BuildingDistricts.cpp
     app/BuildingLevel.cpp
     app/FacadeLook.cpp
+    app/ParkPlan.cpp
     app/WindowMap.cpp
     app/TrackCells.cpp
     app/FacadeExamples.cpp
@@ -83,6 +84,7 @@ add_executable(mechapunk
     app/CityLights.cpp
     app/CitySky.cpp
     app/CityMassing.cpp
+    app/KitPlans.cpp
     app/CityMetro.cpp
     app/CityTrains.cpp
     app/CityRoutes.cpp
@@ -203,6 +205,7 @@ target_link_libraries(mechapunk-robot-trial PRIVATE mechapunk_layout nee::nee me
 add_executable(mechapunk-building-trial
     tools/building_trial/main.cpp
     tools/building_trial/Buildings.cpp
+    tools/building_trial/Changes.cpp
     tools/building_trial/Costs.cpp
     tools/building_trial/Pictures.cpp
     tools/building_trial/Stage.cpp
@@ -214,6 +217,7 @@ add_executable(mechapunk-building-trial
     app/CityLights.cpp
     app/CitySky.cpp
     app/CityMassing.cpp
+    app/KitPlans.cpp
     app/CityMetro.cpp
     app/CityTrains.cpp
     app/CityRoutes.cpp
@@ -253,6 +257,7 @@ add_executable(mechapunk-facade-bake
     app/CityLights.cpp
     app/CitySky.cpp
     app/CityMassing.cpp
+    app/KitPlans.cpp
     app/CityMetro.cpp
     app/CityTrains.cpp
     app/CityRoutes.cpp

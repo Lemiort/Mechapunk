@@ -326,7 +326,8 @@ void SpawnUpdaterIfStaged() {
 
 // REQ-198
 BootResult LoadWorldOnScreen(GLFWwindow& window, const Options& options) {
-    LoadingScreen loading(window);
+    auto screen = std::make_unique<LoadingScreen>(window);
+    LoadingScreen& loading = *screen;
 
     // The boot's assets load on NEE's loader workers beside the world
     // worker below: asset import and city generation are independent, so
@@ -465,7 +466,8 @@ BootResult LoadWorldOnScreen(GLFWwindow& window, const Options& options) {
     loading.Show("Preparing the game ...");
     return BootResult{.world = std::move(*progress.world),
                       .assets = std::move(assets),
-                      .renderer = std::move(renderer)};
+                      .renderer = std::move(renderer),
+                      .screen = std::move(screen)};
 }
 
 }  // namespace mechapunk

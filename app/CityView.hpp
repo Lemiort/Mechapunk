@@ -25,6 +25,8 @@
 #include "KitLook.hpp"
 #include "Light.hpp"
 #include "Material.hpp"
+#include "KitPlans.hpp"
+#include "ParkPlan.hpp"
 #include "MeshBatch.hpp"
 #include "Mesh.hpp"
 #include "Props.hpp"
@@ -136,10 +138,9 @@ public:
 
     // `prepared` is what the boot prepared (task AH4): the kit's, the
     // robot parts' and the trains' meshes build from its models when it
-    // has them. nullptr - the lab, and the game until AH6 hands the
-    // boot's over - loads exactly as today.
+    // has them. `progress` hears how many buildings are made.
     CityView(const sim::City& city, std::uint64_t seed, RenderAssets& assets,
-             const BootAssets* prepared = nullptr);
+             const BootAssets* prepared = nullptr, const std::function<void(std::size_t)>& progress = {});
     CityView(const CityView&) = delete;
     CityView& operator=(const CityView&) = delete;
     CityView(CityView&&) = delete;
@@ -518,13 +519,13 @@ private:
     // the city now is; the parks and the metro are redrawn whole by UpdateCity.
     void AddGrownStreets(std::size_t firstEdge);
     // Batches drawn apart from the others, so each can be replaced whole: the
-    // ground, the parks and the metro. Keys no entity id reaches.
+    // ground, each square of parks and the metro. Keys no entity id reaches.
     static constexpr std::uint64_t kGroundBatch = ~std::uint64_t{0};
-    static constexpr std::uint64_t kParksBatch = ~std::uint64_t{0} - 1;
     static constexpr std::uint64_t kMetroBatch = ~std::uint64_t{0} - 2;
     void BatchApart(std::uint64_t key, const std::function<void()>& draw);
     void DrawGround();
     void DrawParks();
+    ParkPlan parks_;
     // Grass, trees and benches on a park's lot (task X, step X6b2).
     // REQ-168
     void AddPark(sim::LandRect lot, sim::Pcg32& random);
@@ -544,11 +545,11 @@ private:
     void SubmitInteriorLamps(const WorldFrame& frame, double renderTick,
                              const BuildingShape& shape, std::uint32_t floor,
                              const sim::Building* building);
-    // The outside of a finished building from the building kit (task S,
-    // step S2; CityMassing.cpp): every piece of the building's plan params
-    // (BuildingPlan.hpp) as a box or an ornament's mesh, turned with its
-    // plans when it faces north. Batched under the building, a draw per
-    // mesh and material (REQ-286).
+    // The outside of finished buildings from the building kit (task S, step
+    // S2; CityMassing.cpp): planned together (KitPlans.hpp), then added, a draw
+    // per mesh and material of each building (REQ-286).
+    void PrepareKits(std::span<const sim::Building* const> buildings);
+    KitPlans kitPlans_;
     void AddKit(const sim::Building& building, const BuildingShape& shape);
     // The ornaments' meshes, loaded once, on the first building drawn.
     void LoadKitMeshes();

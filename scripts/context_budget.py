@@ -355,7 +355,9 @@ MODULES = {
                        "tools/building_trial/Stage.cpp", "tools/building_trial/Buildings.hpp",
                        "tools/building_trial/Buildings.cpp", "tools/building_trial/Tiles.hpp",
                        "tools/building_trial/Tiles.cpp", "tools/building_trial/Pictures.cpp",
-                       "tools/building_trial/Costs.cpp"],
+                       "tools/building_trial/Costs.cpp", "tools/building_trial/Changes.cpp"],
+    "view-parks": ["app/ParkPlan.hpp", "app/ParkPlan.cpp", "tests/ParkPlanTests.cpp"],
+    "kit-plans": ["app/KitPlans.hpp", "app/KitPlans.cpp", "app/SimpleBuilding.hpp", "app/KitLook.hpp"],
     "robot-trial": ["tools/robot_trial/main.cpp", "tools/robot_trial/Figures.hpp",
                     "tools/robot_trial/Figures.cpp", "app/RobotCrowds.hpp"],
 }

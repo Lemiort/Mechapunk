@@ -36,8 +36,8 @@ struct Options {
     fs::path settings;
     fs::path out{"building-trial"};
     // Which parts to run, by their first letters: times, districts,
-    // windows, styles, night, shadows, flight, viaduct, costs.
-    std::string parts{"tdwsnhfvc"};
+    // windows, styles, night, shadows, flight, viaduct, costs, building changes.
+    std::string parts{"tdwsnhfvcb"};
     // Compare styles by buildings made with this seed instead of the city's.
     std::uint64_t samples{0};
 };
@@ -165,6 +165,9 @@ void Run(const Options& options) {
     if (wants('f')) {
         Fly(stage);
     }
+    if (wants('b')) {
+        MeasureChanges(stage);
+    }
     if (wants('c')) {
         MeasureCosts(stage, options.settings.empty() ? GameDefaultRenderSettings()
                                                      : LoadRenderSettings(options.settings, GameDefaultRenderSettings()).value_or(GameDefaultRenderSettings()));
@@ -180,7 +183,7 @@ int main(int argc, char** argv) {
     try {
         std::optional<Options> options = Parse(argc, argv);
         if (!options) {
-            std::println(stderr, "usage: mechapunk-building-trial --save FILE [--settings FILE] [--out DIR] [--parts tdwsnhfvc] [--district METRES] [--samples SEED]");
+            std::println(stderr, "usage: mechapunk-building-trial --save FILE [--settings FILE] [--out DIR] [--parts tdwsnhfvcb] [--samples SEED]");
             return 2;
         }
         // The paths given are the caller's; the game's files sit beside the exe.

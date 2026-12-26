@@ -137,6 +137,8 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | sockets | 1k | `Sockets.hpp`, `SocketsTests.cpp` |
 | metro-models | 5k | `export_forma.py`, `MetroModelTests.cpp` (the car's models in `assets/forma/metro_*.forma`, task T1) |
 | view-navigation | 13k | `CityView.hpp`, `CityViewInternal.hpp`, `CityNavigation.cpp`, `LabVertex.hpp` (the City panel's Navigation box: streets, robots' walks, the open floor's ways and spots, stairs, drawn by `LabLines` in `GamePanels.cpp`) |
+| view-parks | 2k | `ParkPlan.hpp/.cpp` (where parks stand, by square, made again only beside changed lots), `ParkPlanTests.cpp` |
+| kit-plans | 4k | `KitPlans.hpp/.cpp` (what buildings about to be drawn look like, on all cores), `SimpleBuilding.hpp`, `KitLook.hpp` |
 | building-levels | 5k | `BuildingLevel.hpp/.cpp` (which level at which distance), `BuildingBatches.hpp/.cpp` (a building's batches, with and without trim), `TrackCells.hpp/.cpp` (viaducts and rails by square, beams from afar), `BuildingLevelTests.cpp`, `BuildingBatchesTests.cpp` |
 | facade-kinds | 5k | `FacadeKinds.hpp/.cpp` (the kinds of wall of a building, its walls and panes), `FacadeKindsTests.cpp` |
 | facade-tiles | 6k | `FacadeTiles.hpp/.cpp` (the catalogue of `assets/textures/facades`), `FacadeExamples.hpp/.cpp` (the example wall and fingerprint of each tile), `FacadeTilesTests.cpp` |

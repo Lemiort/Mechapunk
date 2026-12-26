@@ -102,6 +102,8 @@ void CompareShadows(Stage& stage);
 void CompareHours(Stage& stage);
 void CompareOpened(Stage& stage);
 void Fly(Stage& stage);
+// What changes, flights and the opening of a city cost (Changes.cpp).
+void MeasureChanges(Stage& stage);
 // What a picture's time is spent on (Costs.cpp).
 void MeasureCosts(Stage& stage, const RenderSettings& settings);
 

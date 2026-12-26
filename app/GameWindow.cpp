@@ -18,6 +18,20 @@
 #include "UiTheme.hpp"
 
 namespace mechapunk {
+namespace {
+
+// REQ-289
+// Shows how much of the city stands, ten times a second.
+std::function<void(std::size_t)> CityProgress(LoadingScreen& screen, std::size_t buildings) {
+    return [&screen, buildings, shown = 0.0](std::size_t made) mutable {
+        if (const double now = glfwGetTime(); now - shown > 0.1) {
+            shown = now;
+            screen.Show(std::format("Building the city ... {}/{}", made, buildings));
+        }
+    };
+}
+
+}  // namespace
 
 // The boot finished the renderer under the loading screen (task AH6) and
 // decoded the assets beside the world worker (task AH3): the constructor
@@ -32,7 +46,7 @@ Game::Game(GLFWwindow& window, const Options& options, BootResult boot,
       assets_(std::move(boot.assets)),
       renderer_(std::move(boot.renderer)),
       host_(std::move(boot.world)),
-      city_(host_.City(), host_.Seed(), renderer_.Assets(), &assets_),
+      city_(host_.City(), host_.Seed(), renderer_.Assets(), &assets_, CityProgress(*boot.screen, host_.City().buildings.size())),
       cast_(assets_.robots.get()),
       camera_(city_.Center(), city_.Extent() * 1.1F),
       rain_(renderer_.MakeRain(CityView::kUnitsPerMeter)),
@@ -66,6 +80,7 @@ Game::Game(GLFWwindow& window, const Options& options, BootResult boot,
     // After the game's own callbacks: ImGui forwards events to them. The ini
     // lives under the user data directory (task AJ), not the working
     // directory.
+    boot.screen.reset();
     overlay_ = std::make_unique<ImGuiOverlay>(
         window_, ImGuiOverlaySettings{.iniFile = UserDataFile("mechapunk-ui.ini")});
     theme::Apply();

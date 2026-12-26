@@ -5,6 +5,7 @@
 #include <cstdint>
 #include <filesystem>
 #include <functional>
+#include <memory>
 #include <optional>
 #include <span>
 #include <vector>
@@ -13,6 +14,7 @@
 
 #include "BootAssets.hpp"
 #include "GameRenderer.hpp"
+#include "LoadingScreen.hpp"
 #include "MainMenu.hpp"
 #include "UserData.hpp"
 
@@ -137,6 +139,8 @@ struct BootResult {
     sim::World world;
     BootAssets assets;
     GameRenderer renderer;
+    // Still up, for the game to show the city being built (REQ-289).
+    std::unique_ptr<LoadingScreen> screen;
 };
 
 // Loads the world under the loading screen (task AB, on a worker thread in
@@ -144,8 +148,8 @@ struct BootResult {
 // NEE's loader workers beside it (task AH), the renderer's GL steps run
 // one per frame under the screen once the loads are done (task AH6), and
 // the main thread keeps the black window alive - the status of the step
-// and a spinner turning under it. The screen is destroyed when this
-// returns, before the game makes its own overlay; the window keeps the
+// and a spinner turning under it. The game takes the
+// screen down before it makes its own overlay; the window keeps the
 // screen's last frame until the game's first frame. A required asset's
 // failure ends the boot: it leaves this function as an exception, for
 // main to log and exit on.

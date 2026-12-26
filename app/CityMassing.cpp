@@ -90,26 +90,11 @@ void CityView::LoadKitMeshes() {
 }
 
 void CityView::AddKit(const sim::Building& building, const BuildingShape& shape) {
-    if (!kitLoaded_) {
-        LoadKitMeshes();
+    KitPlan plan = kitPlans_.Take(building.id);
+    std::optional<SimpleForm>& simple = plan.simple;
+    if (assets_.facades != nullptr && !simple) {
+        assets_.facades->Missing(plan.facades);
     }
-    const KitParams params = PlanParamsOf(building);
-    // REQ-116
-    std::vector<KitPiece> pieces = GenerateBuilding(params);
-    // REQ-289: before the pieces are parted, as the facades name them by place.
-    std::optional<SimpleForm> simple;
-    if (assets_.facades != nullptr) {
-        const auto room = [&building](std::uint32_t floor) { return WindowRoomOf(building, floor); };
-        const Facades facades = FacadesOf(params, pieces, room);
-        simple = MakeSimpleForm(params, pieces, facades, assets_.facades->Tiles(), kitMeshBounds_);
-        if (simple) {
-            LightWindows(*simple, params, pieces, facades, PlacementOf(shape));
-        } else {
-            assets_.facades->Missing(facades);
-        }
-    }
-    // REQ-286
-    const std::vector<KitPiece> detail = TakeDetail(params, pieces);
     // The facing's quarter turn about +y turns the whole building; each
     // piece's own turn goes with it (ShapeYawDegrees, task X decision 6).
     // REQ-168
@@ -144,8 +129,7 @@ void CityView::AddKit(const sim::Building& building, const BuildingShape& shape)
         }
         return items;
     };
-    buildings_.Set(building.id.value, itemsOf(LookOf(pieces, params.seed, kitMeshBounds_)),
-                   itemsOf(LookOf(detail, params.seed, kitMeshBounds_)));
+    buildings_.Set(building.id.value, itemsOf(plan.pieces), itemsOf(plan.detail));
     if (simple) {
         std::vector<KitDraw> boxes = std::move(simple->boxes);
         boxes.insert(boxes.end(), simple->lights.begin(), simple->lights.end());
