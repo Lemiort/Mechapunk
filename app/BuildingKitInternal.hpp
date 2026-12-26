@@ -100,6 +100,7 @@ public:
     }
 
 private:
+    friend class FacadeReader;
     [[nodiscard]] Floorplate PlateAt(std::uint32_t floor) const {
         return {masses_, p_.lotWidth, p_.lotDepth, floor};
     }

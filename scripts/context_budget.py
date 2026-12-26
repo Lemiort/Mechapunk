@@ -337,6 +337,10 @@ MODULES = {
                      "tests/RobotCrowdsTests.cpp"],
     "robot-pack": ["scripts/pack_robot_parts.py",
                    "scripts/make_robot_clips.py"],
+    "building-levels": ["app/BuildingLevel.hpp", "app/BuildingLevel.cpp",
+                        "tests/BuildingLevelTests.cpp"],
+    "facade-tiles": ["app/FacadeKinds.hpp", "app/FacadeKinds.cpp",
+                     "app/BuildingKitInternal.hpp", "tests/FacadeKindsTests.cpp"],
     "robot-trial": ["tools/robot_trial/main.cpp", "tools/robot_trial/Figures.hpp",
                     "tools/robot_trial/Figures.cpp", "app/RobotCrowds.hpp"],
 }

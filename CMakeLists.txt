@@ -38,6 +38,8 @@ add_library(mechapunk_layout STATIC
     app/GangLists.cpp
     app/LineLists.cpp
     app/BuildingKit.cpp
+    app/BuildingLevel.cpp
+    app/FacadeKinds.cpp
     app/SignAds.cpp
     app/KitCorners.cpp
     app/InteriorCut.cpp
