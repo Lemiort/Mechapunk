@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <chrono>
 #include <cmath>
+#include <cstring>
 #include <format>
 #include <fstream>
 #include <print>
@@ -90,7 +91,7 @@ struct Layer {
     std::vector<vec4> room = std::vector<vec4>(kTexels, vec4(0.0F));
     std::vector<vec4> surface = std::vector<vec4>(kTexels, vec4(0.0F));  // .w counts the wall's samples
     std::vector<vec3> normal = std::vector<vec3>(kTexels, vec3(0.0F));
-    std::vector<std::uint8_t> pane = std::vector<std::uint8_t>(kTexels, 0);
+    std::vector<glm::u16vec4> pane = std::vector<glm::u16vec4>(kTexels, glm::u16vec4(0));
 };
 
 // Photographs a patch from the two sides and a little above, as the city is
@@ -175,12 +176,16 @@ void NumberPanes(const TrialBuilding& building, std::uint32_t wallIndex, const P
     const float length = glm::length(along);
     for (int cy = 0; cy < patch.rows; ++cy) {
         for (int cx = 0; cx < patch.cells; ++cx) {
-            std::vector<std::pair<float, std::uint32_t>> panes;  // Middle in the cell, number.
+            struct Spot {
+                float middle{};  // Along the cell.
+                const WallPane* pane{};
+            };
+            std::vector<Spot> panes;
             for (const WallPane& pane : building.facades.panes) {
                 if (pane.wall == wallIndex && static_cast<int>(pane.column) == cx + patch.firstCell &&
                     static_cast<int>(pane.row) == cy + patch.firstRow) {
                     const float at = glm::dot(CenterOf(building.pieces[pane.piece]) - wall.left, along / length) / length;
-                    panes.emplace_back((at * static_cast<float>(wall.cells)) - static_cast<float>(pane.column), pane.number);
+                    panes.emplace_back((at * static_cast<float>(wall.cells)) - static_cast<float>(pane.column), &pane);
                 }
             }
             for (int ty = cy * kCellTexels; ty < (cy + 1) * kCellTexels; ++ty) {
@@ -190,8 +195,22 @@ void NumberPanes(const TrialBuilding& building, std::uint32_t wallIndex, const P
                         continue;
                     }
                     const float at = (static_cast<float>(tx % kCellTexels) + 0.5F) / kCellTexels;
-                    const auto nearest = std::ranges::min_element(panes, {}, [at](const auto& pane) { return std::abs(pane.first - at); });
-                    layer.pane[to] = static_cast<std::uint8_t>(nearest->second + 1);
+                    const auto nearest = std::ranges::min_element(panes, {}, [at](const Spot& spot) { return std::abs(spot.middle - at); });
+                    const KitPiece& piece = building.pieces[nearest->pane->piece];
+                    const vec3 size = piece.maximum - piece.minimum;
+                    const float width = std::max(size.x, size.z);
+                    const float cellWide = length / static_cast<float>(wall.cells);
+                    const float height = (static_cast<float>(wall.firstFloor + nearest->pane->row) +
+                                          ((static_cast<float>(ty % kCellTexels) + 0.5F) / kCellTexels)) * wall.floorHeight;
+                    const float s = ((at - nearest->middle) * cellWide / width) + 0.5F;
+                    const float t = (height - piece.minimum.y) / size.y;
+                    const auto share = [](float v) { return static_cast<std::uint16_t>(std::lround(std::clamp(v, 0.0F, 1.0F) * 65535.0F)); };
+                    // The number, the room, whether it is a hall; where in the
+                    // pane; the pane's width and height in 1/32 of a metre.
+                    layer.pane[to] = {static_cast<std::uint16_t>((nearest->pane->number + 1) | (static_cast<unsigned>(wall.kind.room) << 4U) |
+                                                                 (piece.kind == PieceKind::Panorama ? 256U : 0U)),
+                                      share(s), share(t),
+                                      static_cast<std::uint16_t>((std::min(255L, std::lround(width * 32.0F / 4.0F)) << 8) | std::min(255L, std::lround(size.y * 32.0F)))};
                 }
             }
         }
@@ -317,7 +336,7 @@ Tiles BakeTiles(GameRenderer& renderer, CityView& view, const std::vector<const 
     }
     Tiles tiles;
     const auto count = static_cast<GLsizei>(examples.size());
-    constexpr std::array<GLenum, kTilePictures> kFormats{GL_SRGB8_ALPHA8, GL_RGBA8, GL_SRGB8_ALPHA8, GL_R8UI};
+    constexpr std::array<GLenum, kTilePictures> kFormats{GL_SRGB8_ALPHA8, GL_RGBA8, GL_RGBA16UI};
     for (std::size_t picture = 0; picture < kTilePictures; ++picture) {
         GLuint& texture = tiles.pictures.at(picture);
         const bool panes = picture == TilePane;
@@ -349,7 +368,7 @@ Tiles BakeTiles(GameRenderer& renderer, CityView& view, const std::vector<const 
         NumberPanes(building, example.wall, patch, layer);
         std::array<std::vector<std::uint8_t>, kTilePictures> bytes;
         for (std::size_t picture = 0; picture < kTilePictures; ++picture) {
-            bytes.at(picture).assign(static_cast<std::size_t>(kTexels) * (picture == TilePane ? 1U : 4U), 0);
+            bytes.at(picture).assign(static_cast<std::size_t>(kTexels) * (picture == TilePane ? 8U : 4U), 0);
         }
         float glassShare = 0.0F;
         for (int ty = 0; ty < kTileTexels; ++ty) {
@@ -365,15 +384,13 @@ Tiles BakeTiles(GameRenderer& renderer, CityView& view, const std::vector<const 
                 for (int channel = 0; channel < 3; ++channel) {
                     const auto c = static_cast<std::size_t>(channel);
                     bytes[TileColor][(to * 4) + c] = Byte(ToSrgb(layer.color[from][channel] / seen));
-                    bytes[TileRoom][(to * 4) + c] = Byte(ToSrgb(layer.room[from][channel] / seen));
                 }
                 bytes[TileColor][(to * 4) + 3] = 255;
-                bytes[TileRoom][(to * 4) + 3] = Byte(glass);
                 bytes[TileSurface][to * 4] = Byte((normal.x * 0.5F) + 0.5F);
                 bytes[TileSurface][(to * 4) + 1] = Byte((normal.y * 0.5F) + 0.5F);
                 bytes[TileSurface][(to * 4) + 2] = Byte(layer.surface[from].x / solid);
                 bytes[TileSurface][(to * 4) + 3] = Byte(layer.surface[from].w > 0.0F ? layer.surface[from].y / solid : 0.5F);
-                bytes[TilePane][to] = layer.pane[from];
+                std::memcpy(&bytes[TilePane][to * 8], &layer.pane[from], 8);
             }
         }
         const int index = static_cast<int>(tiles.layers.size());
@@ -382,15 +399,14 @@ Tiles BakeTiles(GameRenderer& renderer, CityView& view, const std::vector<const 
         for (std::size_t picture = 0; picture < kTilePictures; ++picture) {
             const bool panes = picture == TilePane;
             glTextureSubImage3D(tiles.pictures.at(picture), 0, 0, 0, index, kTileTexels, kTileTexels, 1,
-                                panes ? GL_RED_INTEGER : GL_RGBA, GL_UNSIGNED_BYTE, bytes.at(picture).data());
+                                panes ? GL_RGBA_INTEGER : GL_RGBA, panes ? GL_UNSIGNED_SHORT : GL_UNSIGNED_BYTE, bytes.at(picture).data());
         }
         glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
         colors.write(reinterpret_cast<const char*>(bytes[TileColor].data()), static_cast<std::streamsize>(bytes[TileColor].size()));
-        colors.write(reinterpret_cast<const char*>(bytes[TileRoom].data()), static_cast<std::streamsize>(bytes[TileRoom].size()));
         names << std::format("{} | {} | {}x{} cells, glass {:.2f}, building {}\n", index, NameOf(kind), patch.cells, patch.rows,
                              glassShare, building.id);
     }
-    for (const TilePicture picture : {TileColor, TileSurface, TileRoom}) {
+    for (const TilePicture picture : {TileColor, TileSurface}) {
         glGenerateTextureMipmap(tiles.pictures.at(picture));
     }
     glFinish();

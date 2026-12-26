@@ -23,6 +23,9 @@ namespace mechapunk::trial {
 // The light of a pane as the window map holds it, by the rules of WindowLit
 // and InteriorWindow.fsh.
 [[nodiscard]] std::uint8_t LightByte(const TrialBuilding& building, const KitPiece& pane);
+// The dice of a pane's room, as InteriorWindow.fsh rolls them: .x the pane's
+// own, .y the storey and the wall that a hall's bays and light go by.
+[[nodiscard]] glm::uvec2 DiceOf(const TrialBuilding& building, const KitPiece& pane);
 
 struct SimpleForm {
     std::vector<ModelVertex> walls;  // Four a wall.
@@ -79,6 +82,7 @@ private:
     std::size_t cells_{};
     double formSeconds_{};
     GLuint windows_{};
+    GLuint dice_{};
 };
 
 }  // namespace mechapunk::trial

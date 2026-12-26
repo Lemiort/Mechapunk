@@ -73,12 +73,27 @@ std::uint8_t LightByte(const TrialBuilding& building, const KitPiece& pane) {
     return static_cast<std::uint8_t>(1 + (LightIndex(lamp, room) * kSteps) + step);
 }
 
+glm::uvec2 DiceOf(const TrialBuilding& building, const KitPiece& pane) {
+    const vec3 size = pane.maximum - pane.minimum;
+    const vec3 center = ToWorld(building, CenterOf(pane)) / kScale;
+    if (pane.kind != PieceKind::Panorama) {
+        return {Hash(Cell(center.x * 3.0F), Cell(center.y * 3.0F), Cell(center.z * 3.0F)), 0U};
+    }
+    const bool thinX = size.x < size.z;
+    const vec3 out = Turned(building, thinX ? vec3{1.0F, 0.0F, 0.0F} : vec3{0.0F, 0.0F, 1.0F});
+    const vec3 along = Turned(building, thinX ? vec3{0.0F, 0.0F, 1.0F} : vec3{1.0F, 0.0F, 0.0F});
+    const std::uint32_t storey = Cell(center.y * 2.0F);
+    const std::uint32_t wall = Cell(glm::dot(center, out) * 2.0F);
+    return {Hash(Cell(glm::dot(center, along) * 2.0F), storey, wall), ((storey - 99000U) << 20U) | wall};
+}
+
 SimpleCity::SimpleCity(GameRenderer& renderer, CityView& view, const Tiles& tiles,
                        const std::vector<const TrialBuilding*>& buildings) {
     const auto start = Clock::now();
     auto& palette = *renderer.Assets().palette;
     const auto roof = palette.Get(PieceColor(PieceKind::Slab), PieceFinish(PieceKind::Slab), PiecePattern(PieceKind::Slab));
     std::vector<std::array<std::uint8_t, 4>> windows;
+    std::vector<std::array<glm::uvec2, 4>> dice;
     for (const TrialBuilding* building : buildings) {
         SimpleForm form;
         const Facades& facades = building->facades;
@@ -91,8 +106,12 @@ SimpleCity::SimpleCity(GameRenderer& renderer, CityView& view, const Tiles& tile
             const std::uint32_t rows = wall.endFloor - wall.firstFloor;
             const auto cells = static_cast<float>(wall.cells);
             const vec3 normal = Turned(*building, wall.outward);
-            const glm::vec4 tag{static_cast<float>(tiles.layers.at(wall.kind)), static_cast<float>(windows.size()), cells,
-                                static_cast<float>(rows)};
+            // Which of the building's own ways it faces: +z, -z, +x, -x.
+            const int way = wall.outward.z > 0.5F ? 0 : wall.outward.z < -0.5F ? 1 : wall.outward.x > 0.5F ? 2 : 3;
+            const glm::vec4 tag{static_cast<float>(tiles.layers.at(wall.kind) + (1024 * way)), static_cast<float>(windows.size()),
+                                // With a cell's width and height in centimetres.
+                                cells + (4096.0F * std::round(glm::distance(wall.left, wall.right) / cells * 100.0F)),
+                                static_cast<float>(rows) + (4096.0F * std::round(wall.floorHeight * 100.0F))};
             windows.resize(windows.size() + (static_cast<std::size_t>(wall.cells) * rows));
             for (const auto& [corner, u, v] : {std::tuple{wall.left, 0.0F, 0U}, std::tuple{wall.right, cells, 0U},
                                                std::tuple{wall.right, cells, rows}, std::tuple{wall.left, 0.0F, rows}}) {
@@ -104,9 +123,11 @@ SimpleCity::SimpleCity(GameRenderer& renderer, CityView& view, const Tiles& tile
                                       .tangent = {tag.x, tag.y, tag.z, tag.w}});
             }
         }
+        dice.resize(windows.size());
         for (const WallPane& pane : facades.panes) {
             const std::size_t cell = first[pane.wall] + (static_cast<std::size_t>(pane.row) * facades.walls[pane.wall].cells) + pane.column;
             windows[cell].at(pane.number) = LightByte(*building, building->pieces[pane.piece]);
+            dice[cell].at(pane.number) = DiceOf(*building, building->pieces[pane.piece]);
         }
         // A roof on every block, then what stands on the roofs and hangs on
         // the walls, and the panes that lie on no wall.
@@ -136,25 +157,41 @@ SimpleCity::SimpleCity(GameRenderer& renderer, CityView& view, const Tiles& tile
     glCreateTextures(GL_TEXTURE_2D, 1, &windows_);
     glTextureStorage2D(windows_, 1, GL_RGBA8UI, kMapWidth, rows);
     glTextureSubImage2D(windows_, 0, 0, 0, kMapWidth, rows, GL_RGBA_INTEGER, GL_UNSIGNED_BYTE, windows.data());
-    glTextureParameteri(windows_, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-    glTextureParameteri(windows_, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+    dice.resize(windows.size());
+    glCreateTextures(GL_TEXTURE_2D, 1, &dice_);
+    glTextureStorage2D(dice_, 1, GL_RG32UI, kMapWidth * 4, rows);
+    glTextureSubImage2D(dice_, 0, 0, 0, kMapWidth * 4, rows, GL_RG_INTEGER, GL_UNSIGNED_INT, dice.data());
+    for (const GLuint map : {windows_, dice_}) {
+        glTextureParameteri(map, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+        glTextureParameteri(map, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+    }
 
     auto shader = std::make_shared<Shader>();
     shader->AddShader(ReadShaderSource("shaders/SimpleFacade.vsh"), ShaderType::Vertex);
-    shader->AddShader(ReadShaderSource("shaders/SimpleFacade.fsh"), ShaderType::Fragment);
+    // The rooms' own functions, so that both levels draw the same rooms.
+    const std::string rooms = ReadShaderSource("shaders/InteriorWindow.fsh");
+    const auto begin = rooms.find("const vec3 kGlass");
+    std::string source = ReadShaderSource("shaders/SimpleFacade.fsh");
+    const std::string marker = "// InteriorWindow.fsh's functions";
+    source.replace(source.find(marker), marker.size(), rooms.substr(begin, rooms.find("void Write(") - begin));
+    shader->AddShader(source, ShaderType::Fragment);
     shader->Link();
     surface_ = std::make_shared<Material>(gsl_lite::not_null{BuildingTrial::Surface(renderer)});
     facade_ = std::make_shared<Material>(gsl_lite::not_null{BuildingTrial::Surface(renderer)});
     facade_->SetGeometryPassShader(shader);
     for (std::size_t picture = 0; picture < kTilePictures; ++picture) {
-        facade_->SetTexture(tiles.pictures.at(picture), Material::kFirstCustomTextureUnit + static_cast<unsigned>(picture));
+        facade_->SetTexture(tiles.pictures.at(picture), Material::kFirstCustomTextureUnit + 1 + static_cast<unsigned>(picture));
     }
-    facade_->SetTexture(windows_, Material::kFirstCustomTextureUnit + kTilePictures);
+    // As InteriorWindowLook's: gSampler5 is its atlas.
+    facade_->SetTexture(renderer.Assets().windows->Atlas(), Material::kFirstCustomTextureUnit);
+    facade_->SetVector("atlas", {static_cast<float>(kRoomVariants), static_cast<float>(kWindowRooms), static_cast<float>(kFaceTexels), kFurnitureDepth});
+    facade_->SetTexture(windows_, Material::kFirstCustomTextureUnit + kTilePictures + 1);
+    facade_->SetTexture(dice_, Material::kFirstCustomTextureUnit + kTilePictures + 2);
     Compare(false);
     formSeconds_ = Since(start) / 1000.0;
 }
 
-SimpleCity::~SimpleCity() { glDeleteTextures(1, &windows_); }
+SimpleCity::~SimpleCity() { glDeleteTextures(1, &windows_); glDeleteTextures(1, &dice_); }
 
 void SimpleCity::SetDistricts(float meters) {
     size_ = meters * kScale;

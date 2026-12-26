@@ -9,11 +9,11 @@ Between the bake tool, the game and the tests.
 | `facades_base.png` | colour of wall and rooms by daylight, sRGB |
 | `facades_normal.png` | direction of the surface, relative to the wall |
 | `facades_surface.png` | red metallic, green roughness, blue the pane: 0 wall, 1 to 4 the pane in its window cell |
-| `facades_room.png` | what a lit window gives off, without the colour and strength of its lamp |
+| `facades_panes.png` | 16 bits a channel: the pane in its cell with its kind of room and whether it is a hall; where across and up the pane the texel lies; the pane's width and height. The shader draws the room itself |
 | `facades.json` | the catalogue |
 
 - All pictures have the same size and layout. A window cell is 64 texels wide and high; tiles have a border that repeats their edge.
-- Blue in `facades_surface.png` is never averaged or filtered.
+- Blue in `facades_surface.png` and all of `facades_panes.png` are never averaged or filtered.
 
 ## Catalogue
 

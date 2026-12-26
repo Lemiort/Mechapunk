@@ -50,6 +50,7 @@ Rules:
 ## Window map
 
 - One texel for a window cell; its four bytes stand for up to four panes: 0 is dark, other values name the light's colour and strength.
+- Beside it, for each pane, the dice of its room as `InteriorWindow.fsh` rolls them (8 bytes), so that the simple form shows the same curtains, furniture and light.
 - Where a bay has more than four panes, each pane gets a cell of its own.
 - A wall owns a rectangle of cells: across the wall, and one row for each floor.
 - A demolished building gives its rectangles back.

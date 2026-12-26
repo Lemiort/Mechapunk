@@ -3,8 +3,8 @@
 // REQ-285
 // The facade tiles of the trial: a photograph of up to 4 by 4 window cells of
 // a real wall for each kind of wall, one layer of an array texture each
-// (specs/005-building-lod/contracts/facade-tiles.md), made without the light
-// of the rooms, which the window map brings (Simple.hpp).
+// (specs/005-building-lod/contracts/facade-tiles.md), made without what is
+// behind the panes, which SimpleFacade.fsh draws from the window map (Simple.hpp).
 
 #include <glad/gl.h>
 
@@ -27,8 +27,7 @@ inline constexpr int kTileTexels = kTileCells * kCellTexels;
 enum TilePicture : std::uint8_t {
     TileColor,    // sRGB; the panes with their rooms by daylight
     TileSurface,  // the normal's right and up, metallic, roughness
-    TileRoom,     // sRGB, times .a: the lit room in white light; .a the share of glass
-    TilePane,     // 0 on the wall, else the pane's number in its cell plus one
+    TilePane,     // 0 on the wall, else what SimpleFacade.fsh's PaneHere reads, 16 bits each
     kTilePictures
 };
 

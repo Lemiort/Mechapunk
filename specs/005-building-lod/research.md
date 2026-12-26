@@ -53,6 +53,7 @@ The numbers are in the REQ-285 entry of `docs/requirements/building-levels.md`. 
 - **R4, roof lights**: only the shed has them today; the kit's own warehouse and factory features are never called.
 - **R4, rounding**: panes stand on whole centimetres, where processor and graphics card can round to different sides. Adding 0.0137 steps in both places removed every difference of colour. The game's window shader needs the same line, which changes the colour of a few lit windows once.
 - **R6, R7, districts**: 400 m is the best of the three. Its 526 draws for the whole city are over the 300 hoped for, and its longest rebuild, 3.6 ms, is over 2 ms. Most of the draws are the boxes; T040 has to spread a rebuild or join the boxes.
+- **R4, rooms**: the light's colour is not enough: a window is as bright as its curtains and room let it be. The map also holds each pane's dice (8 bytes a pane, about 11 MB for the reference city), the tile says where in its pane a texel lies and how large the pane is, and `SimpleFacade.fsh` draws the room with the functions of `InteriorWindow.fsh`. The tile's picture of lit rooms falls away. No cost in time could be told from the differences between runs.
 - **R9, viaduct**: leaving it out more than halves the triangles but saves only about 1 ms.
 - **Time left**: at noon about 24 to 30 of the 30 to 35 ms are the graphics card's. Where they go has not been measured.
 

@@ -33,6 +33,8 @@ public:
     void SetUnitsPerMeter(float unitsPerMeter);
     // How strongly lit rooms shine, as MaterialPalette::SetGlow.
     void SetGlow(float glow);
+    // The rooms' pictures, for simple buildings (REQ-285).
+    [[nodiscard]] const std::shared_ptr<Texture2D>& Atlas() const { return atlas_; }
 
 private:
     std::shared_ptr<Shader> window_;

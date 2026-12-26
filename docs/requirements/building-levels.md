@@ -21,7 +21,7 @@ None yet.
 - Do: T005 to T020. Pure rules for a building's level and for its walls, window cells and panes; a tool that draws the reference city in a hidden window with the medium level, simple buildings with the real lit windows, districts of 200, 400 and 800 m, the night view, shadows, a flight across both switches and all 18 styles. The game does not change. Stop rule: nothing else starts until the user has seen the pictures and numbers and agreed; the feature stops or its design changes if lit windows cannot be made to match, the night view still glows, a reference view stays over 33 ms at noon, or the switches catch the eye.
 - Tests: `tests/BuildingLevelTests.cpp`, `tests/FacadeKindsTests.cpp`.
 - Check: build, ctest; quickstart.md "The trial"; the user decides (T019).
-- Trial (T005 to T018 done 2026-12-26; waits for the user's decision, T019). Reference city, 1600x900, milliseconds a picture, today and with levels (districts of 400 m; trim is frames that do not stand on a roof; viaduct as today). Ranges are repeated runs of the same scene.
+- Trial (T005 to T018 done 2026-12-26; waits for the user's decision, T019). Reference city, 1600x900, milliseconds a picture, today and with levels (districts of 400 m; trim is frames that do not stand on a roof; viaduct as today). Ranges are repeated runs of the same scene; in one run everything, today's form too, was up to a fifth slower (levels 32 to 39).
 
   | View | Noon: today | Noon: levels | Without the viaduct |
   | --- | --- | --- | --- |
@@ -32,7 +32,8 @@ None yet.
 
   At night the whole city goes from about 78 to 18, the other views from about 20 to 16. Three views stand at the limit of 33 at noon, not safely under it.
   - Windows: 30 of 8,794 panes compared over all styles differ: 7 in whether they are lit, 23 where the comparison found no pane in the simple picture.
-  - Night brightness: the whole city within 1.4%, the district view up to 3.9% brighter, low and street within 0.4%. No glow. A small camera step changes 15% more pixels strongly in the whole city than today (46,673 against 40,642), 2% more in the district, so FR-011 is not quite met there.
+  - Night brightness: the whole city within 1%, the district view up to 2.8% brighter, low and street within 0.4%. No glow. A small camera step changes 3% more pixels strongly than today in the whole city and the district.
+  - Brightness of each window: the user saw simple windows darker than real ones. They took their room from the tile, so a tile with dark curtains made whole buildings dim: 25% fewer pixels brighter than 160 of 255 in the whole city, 72% fewer for a point tower. Now each pane draws its own room from the same dice as InteriorWindow.fsh: 4,423 against 4,409 such pixels in the whole city, 4% more in the district.
   - Flight (240 pictures, 2 m apart, from 520 m down to 42 m): neighbouring pictures differ as much as they do today, at most 0.2 of 255 more. Whether the switches catch the eye is for the user to say.
   - Districts of 200, 400, 800 m for the whole city: 1,429, 526, 216 draws; putting one together takes 0.5, 1.4, 4.6 ms, at most 1.3, 3.6, 11.4. No size meets both limits of the plan (300 draws, 2 ms).
   - 111 tiles, baked in 50 s.
