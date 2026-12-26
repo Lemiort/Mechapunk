@@ -79,7 +79,7 @@
 - [X] T029 [US2] Create `app/FacadeTiles.hpp` and `app/FacadeTiles.cpp`: read and check the catalogue, find the tile of a kind of wall, work out data-model.md `Tile.fingerprint`, with data-model.md `Tile.place` and data-model.md `Tile.cells` as defined there; module `facade-tiles`; tag `// REQ-287`
 - [X] T030 [US2] Create `tools/facade_bake/main.cpp` and the target `mechapunk-facade-bake` in `CMakeLists.txt`, from the baking of T011: `--out` and `--check` as in contracts/facade-tiles.md "The tool", example buildings generated for all 18 styles, only walls that stand free; module `facade-bake`; tag `// REQ-287` (research.md R3)
 - [X] T031 [US2] Bake all tiles, look at every one for empty, mirrored or cut-off cells, and bake twice and compare the files; keep `assets/textures/facades/`, and the tests of T028 that need it, out of git until T035
-- [ ] T032 [US2] After T035: prove the fingerprint test as in quickstart.md "Tiles", write "When baking is needed" into `docs/IMPLEMENTATION_GUIDE.md`, and close REQ-287
+- [X] T032 [US2] After T035: prove the fingerprint test as in quickstart.md "Tiles", write "When baking is needed" into `docs/IMPLEMENTATION_GUIDE.md`, and close REQ-287
 
 ### REQ-288, first half: simple forms
 

@@ -242,7 +242,7 @@ game:
 
 The open tasks and their order are in section 8 of
 `docs/IMPLEMENTATION_GUIDE.md`. In short: AN, building levels of detail
-(BL1, BL2 and BL6 landed; BL3 → BL4 → BL5, BL7: REQ-287..REQ-289, 291); then U1, the one-command sanitized test build
+(BL1 to BL3 and BL6 landed; BL4 → BL5, BL7: REQ-288, 289, 291); then U1, the one-command sanitized test build
 (REQ-242);
 then V, venues in construction (V1 → V2 → V4 → V5: REQ-253, 254, 256,
 257, V3 landed); then W, the asset viewer (W1 → W4: REQ-258..REQ-261);

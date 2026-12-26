@@ -344,6 +344,15 @@ Which file holds what: `docs/MODULES.md`.
 - Interface code cannot be seen by a model (no driving the game window), so
   put the logic in plain functions with tests (`app/OrganizationLists.*`
   is the example) and keep the drawing code simple.
+- Far buildings wear facade tiles, pictures of the real walls in
+  `assets/textures/facades`. After a change to the building styles, the
+  facade code, the colours of pieces, the ornament models or the window
+  shader `FacadeTiles.AreCurrent` fails and names the outdated tiles. Bake
+  them in `build/build/Release` with
+  `mechapunk-facade-bake --out ../../../assets/textures/facades` (45 s, no
+  window appears), look at the pictures and commit them with the change. The
+  test does not see a change to the brick and concrete pattern pictures:
+  bake after those too.
 
 ## 6. Economy constants worth knowing
 

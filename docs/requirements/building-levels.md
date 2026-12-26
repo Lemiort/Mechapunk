@@ -2,7 +2,7 @@
 
 Large cities drawn smoothly: each building at one of three levels by its distance - full, medium without trim, simple boxes with shared facade tiles - without looking different.
 
-REQ coverage: REQ-285, REQ-286, REQ-290 (implemented), REQ-287..REQ-289, REQ-291 (open).
+REQ coverage: REQ-285..REQ-287, REQ-290 (implemented), REQ-288, REQ-289, REQ-291 (open).
 
 What and why: every building is drawn with all its pieces however far away it is, about 24,000 batches and 1.6 million pieces in a city of 1,057 buildings, so a picture of the whole city at noon takes 203 ms. A building is made simpler as a whole, never piece by piece, and the simple form is generated from its plan. The specification, design, contract and task list live in `specs/005-building-lod/`: spec.md, plan.md (the steps BL1 to BL7 below are its table), research.md (R1..R11), data-model.md, quickstart.md, contracts/facade-tiles.md and tasks.md - the task numbers (T001..T052) in the entries below refer to that tasks.md.
 
@@ -10,6 +10,7 @@ What and why: every building is drawn with all its pieces however far away it is
 
 - REQ-285 | The levels of detail of buildings were tried before they were built, in `tools/building_trial`, which draws a saved city in a hidden window: windows, night, shadows, a flight across both switches and all 18 styles. The user saw the pictures, had the brightness of far windows corrected and agreed to go on (2026-12-26). `BuildingLevel` holds the distances: medium beyond 110 m and back below 100, simple beyond 440 m and back below 400. `FacadeKinds` finds a building's walls, their window cells and the cell of every pane. The numbers are under "The trial" below. | app/BuildingLevel.hpp, app/BuildingLevel.cpp, app/FacadeKinds.hpp, app/FacadeKinds.cpp, tools/building_trial/main.cpp, tests/BuildingLevelTests.cpp, tests/FacadeKindsTests.cpp
 - REQ-286 | Every finished building keeps batches of its own (`BuildingBatches`), split into those always drawn and those of its trim - the frames that do not stand on a roof - which only the full level draws. An open building draws none of them. Streets, lamps and parks are grouped in squares of 400 m instead of 100, because their 1,797 batches took about 10 of the 30 ms of the whole city at noon. Close up the pictures are those of before, but for at most 0.03% of the pixels. The medium level alone saves little, about 5% at noon; the gain comes with the simple level (REQ-289). | app/BuildingBatches.hpp, app/BuildingBatches.cpp, app/CityMassing.cpp, app/CityStatic.cpp, app/CityView.cpp, tools/building_trial/Costs.cpp, tests/BuildingBatchesTests.cpp
+- REQ-287 | Each kind of wall of the 18 styles has a facade tile, a picture of up to 4 by 4 window cells of the real wall: 66 tiles in `assets/textures/facades`, 6.6 MB, with a catalogue. `mechapunk-facade-bake` makes them, the same bytes every time. The catalogue holds a fingerprint of the pieces, colours, ornament models and window shader behind each tile; a test works them out again and names the outdated ones (proven by changing the colour of the frames: 59 of 66 were named). Walkway sides, open parking decks and the slopes and struts round a narrower floor have no tile: their pieces are drawn. The user approved the look of all 18 styles by day at 400 m (2026-12-26); none has to stay at the medium level. | app/FacadeTiles.hpp, app/FacadeTiles.cpp, app/FacadeExamples.hpp, app/FacadeExamples.cpp, tools/facade_bake/main.cpp, tools/facade_bake/Photograph.cpp, tests/FacadeTilesTests.cpp
 - REQ-290 | Viaducts and rails are batches by squares of 200 m (`TrackCells`), so that those out of view are skipped; they were one batch each for the whole city, 14 million triangles in every pass of every view. In a square beyond 440 m (and until it is nearer than 400) a span is a beam of 12 triangles with the ends, width and height of the model of 578 (`BeamOf`). Seen from above the city and from 440 m, by day and night, the lines stay visible and at most 0.3% of the pixels change. | app/TrackCells.hpp, app/TrackCells.cpp, app/InfraLook.hpp, app/InfraLook.cpp, app/CityStatic.cpp, app/CityMetro.cpp, tests/InfraLookTests.cpp
 
 ## The trial
@@ -42,24 +43,14 @@ After REQ-286 and REQ-290 (three runs, 2026-12-26), milliseconds a picture. "In 
 
 ## Open and paused steps
 
-#### REQ-287 (Open): BL3 - The facade tiles and the tool that bakes them
-
-- Status: Open (planned 2026-12-26)
-- Module(s): facade-tiles, facade-bake (new)
-- Save change: no
-- Depends on: REQ-285
-- Do: T028 to T032. A tool bakes one tile for every kind of wall of the 18 styles; the files are shipped with a catalogue of fingerprints (contracts/facade-tiles.md). The user approves the pictures before they are committed.
-- Tests: `tests/FacadeTilesTests.cpp`: AreCurrent, CoverEveryStyle, CatalogueIsSound.
-- Check: build, ctest; quickstart.md "Tiles".
-- Open files: contracts/facade-tiles.md, `app/FacadeKinds.*`, `tools/building_trial/`.
-
 #### REQ-288 (Open): BL4 - Simple forms and the window map
 
 - Status: Open (planned 2026-12-26)
 - Module(s): simple-buildings (new)
 - Save change: no
 - Depends on: REQ-285; its pictures need REQ-287
-- Do: T033 to T038. A building's simple form from its blocks and pieces: walls, boxes, lights, roof panes and which windows are lit, exactly those of `WindowLit`. The window map holds them for the shader.
+- Done: T033 to T035, the simple form (`app/SimpleBuilding.*`), used by the trial only.
+- Do: T036 to T038. A building's simple form from its blocks and pieces: walls, boxes, lights, roof panes and which windows are lit, exactly those of `WindowLit`. The window map holds them for the shader.
 - Tests: `tests/SimpleBuildingTests.cpp`, `tests/WindowMapTests.cpp`.
 - Check: build, ctest; the trial's window comparison and pictures of all styles.
 - Open files: data-model.md, `app/FacadeKinds.*`, `assets/shaders/SimpleFacade.*`.

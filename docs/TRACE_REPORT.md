@@ -5,9 +5,9 @@ The same tree gives the same report: no timestamps, every list sorted.
 
 ## 1. Project health
 
-- REQs in the registry: 291 (272 implemented rules, 18 open, 1 paused)
-- Code coverage: 257 of 272 implemented rules (94.5%) carry an implementation tag
-- Test coverage: 171 of 272 implemented rules (62.9%) carry a test tag
+- REQs in the registry: 291 (273 implemented rules, 17 open, 1 paused)
+- Code coverage: 258 of 273 implemented rules (94.5%) carry an implementation tag
+- Test coverage: 172 of 273 implemented rules (63.0%) carry a test tag
 
 ### Anomalies
 
@@ -49,7 +49,6 @@ In the order ROADMAP.md recommends ("Recommended next"):
 
 | REQ | Feature file | Status | Step |
 | --- | --- | --- | --- |
-| REQ-287 | building-levels.md | Open | BL3 - The facade tiles and the tool that bakes them |
 | REQ-288 | building-levels.md | Open | BL4 - Simple forms and the window map |
 | REQ-289 | building-levels.md | Open | BL5 - Districts: the simple level in the game |
 | REQ-291 | building-levels.md | Open | BL7 - Pictures approved, limits measured, documents |
@@ -77,7 +76,7 @@ Covered counts a rule with both a code tag and a test tag, plus the test-side ru
 | --- | ---: | ---: | ---: | ---: | --- |
 | animated-robots.md | 8 | 0 | 7 | 7 | 6/8 (75%) |
 | building-lab.md | 0 | 4 | 0 | 0 | 0/0 |
-| building-levels.md | 3 | 4 | 3 | 3 | 3/3 (100%) |
+| building-levels.md | 4 | 3 | 4 | 4 | 4/4 (100%) |
 | buildings-and-kit.md | 46 | 1 | 41 | 20 | 20/46 (43%) |
 | businesses-and-venues.md | 13 | 4 | 13 | 12 | 12/13 (92%) |
 | construction.md | 30 | 2 | 28 | 21 | 21/30 (70%) |
@@ -93,7 +92,7 @@ Covered counts a rule with both a code tag and a test tag, plus the test-side ru
 | testing-and-tooling.md | 10 | 1 | 6 | 6 | 6/10 (60%) |
 | ui-and-chronicle.md | 13 | 1 | 13 | 8 | 8/13 (62%) |
 | walks-and-routes.md | 13 | 0 | 13 | 10 | 10/13 (77%) |
-| **All files** | 272 | 19 | 257 | 165 | 164/272 (60%) |
+| **All files** | 273 | 18 | 258 | 166 | 165/273 (60%) |
 
 ## 4. Traceability matrix
 
@@ -127,8 +126,8 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | --- | --- | --- | --- | --- |
 | REQ-285 | Implemented | The levels of detail of buildings were tried before they were built, in `tools/building_trial`, which draws a saved city in a hidden window: windows,… | `app/BuildingLevel.cpp:1`, `app/BuildingLevel.hpp:3`, `app/CityView.hpp:238`, `app/FacadeKinds.cpp:1`, `app/FacadeKinds.hpp:3` +13 more | `tests/BuildingLevelTests.cpp:1`, `tests/FacadeKindsTests.cpp:1` |
 | REQ-286 | Implemented | Every finished building keeps batches of its own (`BuildingBatches`), split into those always drawn and those of its trim - the frames that do not sta… | `app/BuildingBatches.cpp:1`, `app/BuildingBatches.hpp:3`, `app/CityMassing.cpp:91`, `tools/building_trial/Costs.cpp:1` | `tests/BuildingBatchesTests.cpp:1` |
+| REQ-287 | Implemented | Each kind of wall of the 18 styles has a facade tile, a picture of up to 4 by 4 window cells of the real wall: 66 tiles in `assets/textures/facades`,… | `app/FacadeExamples.cpp:1`, `app/FacadeExamples.hpp:3`, `app/FacadeTiles.cpp:1`, `app/FacadeTiles.hpp:3`, `tools/facade_bake/Photograph.cpp:1` +2 more | `tests/FacadeTilesTests.cpp:1` |
 | REQ-290 | Implemented | Viaducts and rails are batches by squares of 200 m (`TrackCells`), so that those out of view are skipped; they were one batch each for the whole city,… | `app/CityStatic.cpp:234`, `app/TrackCells.cpp:1`, `app/TrackCells.hpp:3` | `tests/InfraLookTests.cpp:99` |
-| REQ-287 | Open | BL3 - The facade tiles and the tool that bakes them | — | — |
 | REQ-288 | Open | BL4 - Simple forms and the window map | — | — |
 | REQ-289 | Open | BL5 - Districts: the simple level in the game | — | — |
 | REQ-291 | Open | BL7 - Pictures approved, limits measured, documents | — | — |
