@@ -5,9 +5,9 @@ The same tree gives the same report: no timestamps, every list sorted.
 
 ## 1. Project health
 
-- REQs in the registry: 291 (274 implemented rules, 16 open, 1 paused)
-- Code coverage: 259 of 274 implemented rules (94.5%) carry an implementation tag
-- Test coverage: 173 of 274 implemented rules (63.1%) carry a test tag
+- REQs in the registry: 291 (275 implemented rules, 15 open, 1 paused)
+- Code coverage: 260 of 275 implemented rules (94.5%) carry an implementation tag
+- Test coverage: 174 of 275 implemented rules (63.3%) carry a test tag
 
 ### Anomalies
 
@@ -49,7 +49,6 @@ In the order ROADMAP.md recommends ("Recommended next"):
 
 | REQ | Feature file | Status | Step |
 | --- | --- | --- | --- |
-| REQ-289 | building-levels.md | Open | BL5 - Districts: the simple level in the game |
 | REQ-291 | building-levels.md | Open | BL7 - Pictures approved, limits measured, documents |
 | REQ-242 | testing-and-tooling.md | Open | U1 - A sanitized test build (build, tests) |
 | REQ-253 | buildings-and-kit.md | Open | V1 - Halls of a venue building in one function |
@@ -75,7 +74,7 @@ Covered counts a rule with both a code tag and a test tag, plus the test-side ru
 | --- | ---: | ---: | ---: | ---: | --- |
 | animated-robots.md | 8 | 0 | 7 | 7 | 6/8 (75%) |
 | building-lab.md | 0 | 4 | 0 | 0 | 0/0 |
-| building-levels.md | 5 | 2 | 5 | 5 | 5/5 (100%) |
+| building-levels.md | 6 | 1 | 6 | 6 | 6/6 (100%) |
 | buildings-and-kit.md | 46 | 1 | 41 | 20 | 20/46 (43%) |
 | businesses-and-venues.md | 13 | 4 | 13 | 12 | 12/13 (92%) |
 | construction.md | 30 | 2 | 28 | 21 | 21/30 (70%) |
@@ -91,7 +90,7 @@ Covered counts a rule with both a code tag and a test tag, plus the test-side ru
 | testing-and-tooling.md | 10 | 1 | 6 | 6 | 6/10 (60%) |
 | ui-and-chronicle.md | 13 | 1 | 13 | 8 | 8/13 (62%) |
 | walks-and-routes.md | 13 | 0 | 13 | 10 | 10/13 (77%) |
-| **All files** | 274 | 17 | 259 | 167 | 166/274 (61%) |
+| **All files** | 275 | 16 | 260 | 168 | 167/275 (61%) |
 
 ## 4. Traceability matrix
 
@@ -127,8 +126,8 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ-286 | Implemented | Every finished building keeps batches of its own (`BuildingBatches`), split into those always drawn and those of its trim - the frames that do not sta… | `app/BuildingBatches.cpp:1`, `app/BuildingBatches.hpp:3`, `app/KitPlans.cpp:38`, `tools/building_trial/Costs.cpp:1` | `tests/BuildingBatchesTests.cpp:1` |
 | REQ-287 | Implemented | Each kind of wall of the 18 styles has a facade tile, a picture of up to 4 by 4 window cells of the real wall: 66 tiles in `assets/textures/facades`,… | `app/FacadeExamples.cpp:1`, `app/FacadeExamples.hpp:3`, `app/FacadeTiles.cpp:1`, `app/FacadeTiles.hpp:3`, `tools/facade_bake/Photograph.cpp:1` +2 more | `tests/FacadeTilesTests.cpp:1` |
 | REQ-288 | Implemented | A building far away is its simple form: walls with tiles, roofs, roof gear, neon, signs and loose panes. `LightWindows` lights the panes `WindowLit` l… | `app/SimpleBuilding.cpp:1`, `app/SimpleBuilding.hpp:3`, `app/WindowMap.cpp:1`, `app/WindowMap.hpp:3` | `tests/SimpleBuildingTests.cpp:1`, `tests/WindowMapTests.cpp:1` |
+| REQ-289 | Implemented | Buildings beyond 440 m are drawn in the game as their simple forms, joined in one mesh a material for each district of 400 m (`DistrictPlan`). A chang… | `app/BootAssets.cpp:170`, `app/BuildingBatches.cpp:89`, `app/BuildingBatches.hpp:69`, `app/BuildingDistricts.cpp:1`, `app/BuildingDistricts.hpp:3` +11 more | `tests/BuildingDistrictsTests.cpp:1`, `tests/ParkPlanTests.cpp:1` |
 | REQ-290 | Implemented | Viaducts and rails are batches by squares of 200 m (`TrackCells`), so that those out of view are skipped; they were one batch each for the whole city,… | `app/CityStatic.cpp:234`, `app/TrackCells.cpp:1`, `app/TrackCells.hpp:3` | `tests/InfraLookTests.cpp:99` |
-| REQ-289 | Open | BL5 - Districts: the simple level in the game | — | — |
 | REQ-291 | Open | BL7 - Pictures approved, limits measured, documents | — | — |
 
 ### buildings-and-kit.md
@@ -160,9 +159,9 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ-113 | Implemented | The kit's street door stands at the game's lobby door (CoreMiddle of the core), so a robot walks in through a door, not a wall. | `sim/include/mechapunk/sim/architect/KitPlan.hpp:129` | — |
 | REQ-114 | Implemented | Style rules widened: 26 x 22 lots, 1-40 floors (skyscraper from 16, twin towers from 8, deck access to 16, sheds to 3); terrace no shallower than 12 m… | `sim/src/architect/BuildingStyles.cpp:19` | — |
 | REQ-115 | Implemented | Determinism: the same building gives the same kit pieces twice; no piece lies outside the 26 x 22 footprint by more than 2 m (blade signs hang 2 m out… | — | `tests/BuildingPlanTests.cpp:91` |
-| REQ-116 | Implemented | The city view draws closed buildings with the lab's kit pieces (GenerateBuilding replaces MassingBlocks/AddFacade/AddRoof); opened buildings (cutaway)… | `app/KitPlans.cpp:25` | — |
+| REQ-116 | Implemented | The city view draws closed buildings with the lab's kit pieces (GenerateBuilding replaces MassingBlocks/AddFacade/AddRoof), all of them only near the… | `app/KitPlans.cpp:25` | — |
 | REQ-117 | Implemented | Piece colours, neon, lit windows and ornament fitting are shared by lab and view (KitLook); draws are instanced per mesh and material, built once per… | `app/KitLook.hpp:3` | `tests/BuildingPlanTests.cpp:122` |
-| REQ-118 | Implemented | Lit windows at night come from a hash of building, floor and piece index, as the old AddFacade did. | `app/KitLook.cpp:100` | — |
+| REQ-118 | Implemented | Lit windows at night come from a hash of building, floor and piece index, as the old AddFacade did; the simple form lights the same windows through th… | `app/KitLook.cpp:100` | — |
 | REQ-119 | Implemented | The architect (style rules, massing, floor plans: PlanInterior, PlanWorkInterior, LabStyle, StyleRules, KitParams) lives in the sim library at sim/arc… | `sim/include/mechapunk/sim/architect/KitPlan.hpp:3`, `sim/include/mechapunk/sim/architect/LabPlan.hpp:3` | — |
 | REQ-120 | Implemented | [historical-proof] Pure move, no behaviour change: the architect's piece output is byte-identical (SHA256 match, 18 styles, seeds 1-3) and the seed 7… | — | — |
 | REQ-125 | Implemented | The dormitory is a building style (saved "dorm", named "dormitory"); only the seed dormitory wears it and StyleOf never picks it. | `sim/include/mechapunk/sim/City.hpp:91`, `sim/src/CityBuildings.cpp:230` | `tests/CityTests.cpp:39` |

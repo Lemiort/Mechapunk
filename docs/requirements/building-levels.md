@@ -2,7 +2,7 @@
 
 Large cities drawn smoothly: each building at one of three levels by its distance - full, medium without trim, simple boxes with shared facade tiles - without looking different.
 
-REQ coverage: REQ-285..REQ-288, REQ-290 (implemented), REQ-289, REQ-291 (open).
+REQ coverage: REQ-285..REQ-290 (implemented), REQ-291 (open).
 
 What and why: every building is drawn with all its pieces however far away it is, about 24,000 batches and 1.6 million pieces in a city of 1,057 buildings, so a picture of the whole city at noon takes 203 ms. A building is made simpler as a whole, never piece by piece, and the simple form is generated from its plan. The specification, design, contract and task list live in `specs/005-building-lod/`: spec.md, plan.md (the steps BL1 to BL7 below are its table), research.md (R1..R11), data-model.md, quickstart.md, contracts/facade-tiles.md and tasks.md - the task numbers (T001..T052) in the entries below refer to that tasks.md.
 
@@ -12,11 +12,12 @@ What and why: every building is drawn with all its pieces however far away it is
 - REQ-286 | Every finished building keeps batches of its own (`BuildingBatches`), split into those always drawn and those of its trim - the frames that do not stand on a roof - which only the full level draws. An open building draws none of them. Streets, lamps and parks are grouped in squares of 400 m instead of 100, because their 1,797 batches took about 10 of the 30 ms of the whole city at noon. Close up the pictures are those of before, but for at most 0.03% of the pixels. The medium level alone saves little, about 5% at noon; the gain comes with the simple level (REQ-289). | app/BuildingBatches.hpp, app/BuildingBatches.cpp, app/CityMassing.cpp, app/CityStatic.cpp, app/CityView.cpp, tools/building_trial/Costs.cpp, tests/BuildingBatchesTests.cpp
 - REQ-287 | Each kind of wall of the 18 styles has a facade tile, a picture of up to 4 by 4 window cells of the real wall: 66 tiles in `assets/textures/facades`, 6.6 MB, with a catalogue. `mechapunk-facade-bake` makes them, the same bytes every time. The catalogue holds a fingerprint of the pieces, colours, ornament models and window shader behind each tile; a test works them out again and names the outdated ones (proven by changing the colour of the frames: 59 of 66 were named). Walkway sides, open parking decks and the slopes and struts round a narrower floor have no tile: their pieces are drawn. The user approved the look of all 18 styles by day at 400 m (2026-12-26); none has to stay at the medium level. | app/FacadeTiles.hpp, app/FacadeTiles.cpp, app/FacadeExamples.hpp, app/FacadeExamples.cpp, tools/facade_bake/main.cpp, tools/facade_bake/Photograph.cpp, tests/FacadeTilesTests.cpp
 - REQ-288 | A building far away is its simple form: walls with tiles, roofs, roof gear, neon, signs and loose panes. `LightWindows` lights the panes `WindowLit` lights and rolls the dice `InteriorWindow.fsh` rolls, so every level shows the same rooms; `kDiceNudge` in both places keeps processor and graphics card on the same side of a rounding step (it changed the colour of a few lit windows once). `WindowMap` holds the cells of all buildings; a demolished building's place is used again. Compared over all styles on the city's and on generated buildings, 43 of 37,701 panes differ, most on ground floors. The windows the trial had missed before were there: its pixels were coarser than the 13 cm of glass in a slit. | app/SimpleBuilding.hpp, app/SimpleBuilding.cpp, app/WindowMap.hpp, app/WindowMap.cpp, assets/shaders/InteriorWindow.fsh, tests/SimpleBuildingTests.cpp, tests/WindowMapTests.cpp
+- REQ-289 | Buildings beyond 440 m are drawn in the game as their simple forms, joined in one mesh a material for each district of 400 m (`DistrictPlan`). A change of a building shows in the next picture; a change of level alone keeps to 2 ms a picture. Tiles are read and districts made behind the loading screen, which counts the buildings; missing or damaged tiles are logged and the medium level is drawn. `ParkPlan` makes again only the parks beside a lot that changed, `KitPlans` plans many buildings on all cores. A depot, ten buildings at once and the slowest hundredth of the buildings take more than 10 ms in one picture, known limits; the user saw no stutter in the game and approved (2026-12-26). | app/BuildingDistricts.hpp, app/BuildingDistricts.cpp, app/FacadeLook.hpp, app/FacadeLook.cpp, app/ParkPlan.cpp, app/KitPlans.cpp, app/CityView.cpp, tests/BuildingDistrictsTests.cpp, tests/ParkPlanTests.cpp
 - REQ-290 | Viaducts and rails are batches by squares of 200 m (`TrackCells`), so that those out of view are skipped; they were one batch each for the whole city, 14 million triangles in every pass of every view. In a square beyond 440 m (and until it is nearer than 400) a span is a beam of 12 triangles with the ends, width and height of the model of 578 (`BeamOf`). Seen from above the city and from 440 m, by day and night, the lines stay visible and at most 0.3% of the pixels change. | app/TrackCells.hpp, app/TrackCells.cpp, app/InfraLook.hpp, app/InfraLook.cpp, app/CityStatic.cpp, app/CityMetro.cpp, tests/InfraLookTests.cpp
 
 ## Changing buildings, flying and faults (REQ-289, 2026-12-26)
 
-Reference city, 1600x900, noon, in `mechapunk-building-trial --parts b` with the game's own view. The user tried it in the game on 2026-12-26: the loading screen counts the buildings, no change of level catches the eye, a far building opens and closes, and no stutter shows at high speed while buildings go up or come down. REQ-289 stays open until the depots are decided on.
+Reference city, 1600x900, noon, in `mechapunk-building-trial --parts b` with the game's own view. The user tried it in the game on 2026-12-26: the loading screen counts the buildings, no change of level catches the eye, a far building opens and closes, and no stutter shows at high speed while buildings go up or come down. The depots stay as they are, a known limit (user, 2026-12-26).
 
 - Shown at once: buildings demolished, put back, scaffolded, finished, opened and closed at about 60, 250, 500 and 2,800 m are right in the next picture, and afterwards the picture is that of before. Only a building between 400 and 440 m may come back simple where it was medium: a new building takes its level without the margin.
 - One building, whole update (2.5 ms of it is there without any change): finishing one takes 2.4 ms in the middle of all 1,045 buildings, 11 at 99 of 100, 20 at most; adding one 3.5, 17 and 20. It was about 49 ms more than a usual picture for any building that came or went, because all parks of the city were made again: `ParkPlan` now makes only those beside the lot. The slow ones are a few large buildings whose rooms take long to plan.
@@ -26,6 +27,7 @@ Reference city, 1600x900, noon, in `mechapunk-building-trial --parts b` with the
 - Small movements change no level: the margins are 10 and 40 m (`BuildingLevelTests`). The flight across both switches with the game's classes differs from picture to picture as much as today, at most 0.3 of 255 more.
 - Opening the city: the view is made in about 1.2 s, against 1.3 to 1.5 without simple buildings before; the first picture takes as long as before. The loading screen counts the buildings.
 - Faults: with `facades.json` or `facades_base.png` missing or cut off, the log names the file and all 1,036 buildings are drawn at the medium level.
+- At first (T043, REQ-289, reference city, 1600x900, 2026-12-26, one run), milliseconds a picture before and now: noon 191 and 17.6 in the whole city, 77 and 27.1 district, 60 and 27.1 low, 59 and 26.6 street; night 73 and 13.5, 20 and 14.5, 19 and 14.5, 17 and 14.0. All 30 districts take 5.7 ms together, 0.62 the longest; in a flight at 150 m a second the longest picture spent 1.92 ms on them. Night brightness within 0.5%, the district view 2.3% brighter; twinkling at most 1.6% more. From 5 to 7 o'clock and from 18 to 20 the brightness stays within 2.4%. Shadows move in every picture as before. A far building opened and closed again shows as before.
 
 ## The trial
 
@@ -56,19 +58,6 @@ After REQ-286 and REQ-290 (three runs, 2026-12-26), milliseconds a picture. "In 
 | Street | 61 to 64 | 59 to 62 | 27 to 31 | 18 to 19 | 14 to 17 |
 
 ## Open and paused steps
-
-#### REQ-289 (Open): BL5 - Districts: the simple level in the game
-
-- Status: Open (planned 2026-12-26)
-- Module(s): building-districts (new), boot-assets, view-core, rendering
-- Save change: no
-- Depends on: REQ-286, REQ-287, REQ-288
-- Done: T039 to T043, the simple level in the game (`app/BuildingDistricts.*`, `app/FacadeLook.*`).
-- Measured (T043, reference city, 1600x900, 2026-12-26, one run), milliseconds a picture before and now: noon 191 and 17.6 in the whole city, 77 and 27.1 district, 60 and 27.1 low, 59 and 26.6 street; night 73 and 13.5, 20 and 14.5, 19 and 14.5, 17 and 14.0. All 30 districts take 5.7 ms together, 0.62 the longest; in a flight at 150 m a second the longest picture spent 1.92 ms on them. Night brightness within 0.5%, the district view 2.3% brighter; twinkling at most 1.6% more. From 5 to 7 o'clock and from 18 to 20 the brightness stays within 2.4%. Shadows move in every picture as before. A far building opened and closed again shows as before.
-- Do: T044 to T048. Simple buildings joined in one mesh a material for each district; a change to a building shows in the next picture, a change of level alone keeps to 2 ms a picture. Everything that can be prepared is prepared behind the loading screen. Missing or damaged tiles are logged and the medium level is drawn.
-- Tests: `tests/BuildingDistrictsTests.cpp`.
-- Check: build, ctest; the trial for SC-001, SC-002, SC-004, SC-006; the user checks in the game.
-- Open files: data-model.md, `app/BuildingBatches.*`, `app/CityView.cpp`, `app/CityMassing.cpp`, `app/BootAssets.*`.
 
 #### REQ-291 (Open): BL7 - Pictures approved, limits measured, documents
 
