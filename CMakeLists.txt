@@ -68,6 +68,8 @@ add_library(mechapunk_layout STATIC
     app/ProjectLists.cpp
     app/Props.cpp
     app/TrainLook.cpp
+    app/JoinedCopies.cpp
+    app/ShadowReach.cpp
     app/InfraLook.cpp)
 target_include_directories(mechapunk_layout PUBLIC app)
 target_link_libraries(mechapunk_layout PUBLIC nee::nee mechapunk::sim)
@@ -87,6 +89,7 @@ add_executable(mechapunk
     app/KitPlans.cpp
     app/CityMetro.cpp
     app/CityTrains.cpp
+    app/TrainModels.cpp
     app/CityRoutes.cpp
     app/CityTracks.cpp
     app/CityDepots.cpp
@@ -220,6 +223,7 @@ add_executable(mechapunk-building-trial
     app/KitPlans.cpp
     app/CityMetro.cpp
     app/CityTrains.cpp
+    app/TrainModels.cpp
     app/CityRoutes.cpp
     app/CityTracks.cpp
     app/CityDepots.cpp
@@ -260,6 +264,7 @@ add_executable(mechapunk-facade-bake
     app/KitPlans.cpp
     app/CityMetro.cpp
     app/CityTrains.cpp
+    app/TrainModels.cpp
     app/CityRoutes.cpp
     app/CityTracks.cpp
     app/CityDepots.cpp

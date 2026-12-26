@@ -151,4 +151,22 @@ std::vector<TrainDraw> CarDraws(glm::vec3 position, glm::vec3 forward, bool turn
     return draws;
 }
 
+Bounds CarBounds(glm::vec3 position, float unit) {
+    const glm::vec3 reach{kCarReachMeters, kCarReachMeters * 0.5F, kCarReachMeters};
+    const glm::vec3 middle = position + (glm::vec3{0.0F, 2.0F, 0.0F} * unit);
+    return {.min = middle - (reach * unit), .max = middle + (reach * unit)};
+}
+
+std::vector<Socket> CarPlaces(TrainPiece piece, std::uint32_t seats, std::uint32_t standing) {
+    std::vector<Socket> places;
+    for (const TrainDraw& draw : CarDraws(glm::vec3{0.0F}, {0.0F, 0.0F, 1.0F}, false, 0.0F, 0.0F, CarLamps::None,
+                                          seats, standing, 1.0F)) {
+        if (draw.piece == piece) {
+            places.push_back({.offset = draw.transform.position,
+                              .facesBack = std::abs(draw.transform.rotationDegrees.y) > 90.0F});
+        }
+    }
+    return places;
+}
+
 }  // namespace mechapunk

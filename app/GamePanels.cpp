@@ -62,9 +62,8 @@ void Game::RenderFrame() {
         // REQ-282
         cast_.Begin(frameSeconds, host_.IsPaused(),
                     frame->directory);
-        const Camera camera = camera_.MakeCamera(width_, height_);
-        city_.Submit(queue_, *frame, renderTick, selection_, figureScale, camera.GetPos());
-        cast_.Submit(queue_, camera);
+        city_.Submit(queue_, *frame, renderTick, selection_, figureScale,
+                     camera_.MakeCamera(width_, height_).GetPos());
     }
     // Robots are placed by Submit, so the camera moves to them after it.
     if (jumpTo_.IsValid()) {
@@ -92,6 +91,14 @@ void Game::RenderFrame() {
     // The time of day and cloud the city is lit as (--look-at sets them).
     const double dayMinute = dayMinuteOverride_.value_or(
         std::fmod(renderTick, static_cast<double>(sim::kMinutesPerDay)));
+    // What moves is left out by the camera of this very picture, so only after
+    // the camera has followed it.
+    if (frame != nullptr) {
+        const Camera camera = camera_.MakeCamera(width_, height_);
+        const ShadowReach reach(camera.GetViewProjectionMatrix(), CityView::SunWay(dayMinute));
+        city_.SubmitTrains(queue_, reach);
+        cast_.Submit(queue_, camera, reach);
+    }
     // A rainy --look-at shot pours from its first frame; the status
     // panel's "Force rain" test aid overrides the weather the same way.
     const std::uint32_t rain = rainOverride_.value_or(

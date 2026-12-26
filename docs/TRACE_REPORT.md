@@ -7,7 +7,7 @@ The same tree gives the same report: no timestamps, every list sorted.
 
 - REQs in the registry: 291 (276 implemented rules, 14 open, 1 paused)
 - Code coverage: 260 of 276 implemented rules (94.2%) carry an implementation tag
-- Test coverage: 174 of 276 implemented rules (63.0%) carry a test tag
+- Test coverage: 175 of 276 implemented rules (63.4%) carry a test tag
 
 ### Anomalies
 
@@ -27,17 +27,17 @@ The same tree gives the same report: no timestamps, every list sorted.
   REQ-248 inherits from REQ-188
   REQ-250 inherits from REQ-187, REQ-185
   REQ-255 inherits from REQ-229
-- Implemented rules with no test tag (102):
+- Implemented rules with no test tag (101):
   REQ-001, REQ-002, REQ-003, REQ-004, REQ-006, REQ-014, REQ-016, REQ-026, REQ-031, REQ-034, REQ-039
   REQ-040, REQ-043, REQ-074, REQ-077, REQ-085, REQ-088, REQ-089, REQ-091, REQ-092, REQ-094, REQ-095
   REQ-096, REQ-097, REQ-098, REQ-100, REQ-101, REQ-102, REQ-103, REQ-104, REQ-107, REQ-109, REQ-110
   REQ-113, REQ-114, REQ-116, REQ-118, REQ-119, REQ-121, REQ-123, REQ-124, REQ-129, REQ-133, REQ-134
-  REQ-136, REQ-137, REQ-138, REQ-139, REQ-145, REQ-146, REQ-152, REQ-153, REQ-154, REQ-155, REQ-158
-  REQ-159, REQ-161, REQ-163, REQ-165, REQ-168, REQ-169, REQ-173, REQ-175, REQ-176, REQ-180, REQ-196
-  REQ-197, REQ-198, REQ-199, REQ-200, REQ-201, REQ-202, REQ-203, REQ-204, REQ-205, REQ-206, REQ-210
-  REQ-211, REQ-212, REQ-213, REQ-214, REQ-215, REQ-216, REQ-217, REQ-219, REQ-220, REQ-221, REQ-222
-  REQ-223, REQ-224, REQ-225, REQ-227, REQ-229, REQ-231, REQ-232, REQ-233, REQ-241, REQ-249, REQ-255
-  REQ-266, REQ-284, REQ-291
+  REQ-136, REQ-137, REQ-138, REQ-139, REQ-145, REQ-146, REQ-152, REQ-153, REQ-154, REQ-158, REQ-159
+  REQ-161, REQ-163, REQ-165, REQ-168, REQ-169, REQ-173, REQ-175, REQ-176, REQ-180, REQ-196, REQ-197
+  REQ-198, REQ-199, REQ-200, REQ-201, REQ-202, REQ-203, REQ-204, REQ-205, REQ-206, REQ-210, REQ-211
+  REQ-212, REQ-213, REQ-214, REQ-215, REQ-216, REQ-217, REQ-219, REQ-220, REQ-221, REQ-222, REQ-223
+  REQ-224, REQ-225, REQ-227, REQ-229, REQ-231, REQ-232, REQ-233, REQ-241, REQ-249, REQ-255, REQ-266
+  REQ-284, REQ-291
 - Code tags for REQs the registry does not know (0): none
 - Open or paused steps missing from the ROADMAP recommended order (0): none
 - Registry entries breaking the one-entry-per-line format (0): none
@@ -80,7 +80,7 @@ Covered counts a rule with both a code tag and a test tag, plus the test-side ru
 | economy-and-banks.md | 5 | 0 | 5 | 5 | 5/5 (100%) |
 | gangs-and-crime.md | 12 | 0 | 12 | 10 | 10/12 (83%) |
 | graphics-settings.md | 6 | 0 | 6 | 5 | 5/6 (83%) |
-| metro.md | 26 | 0 | 24 | 17 | 17/26 (65%) |
+| metro.md | 26 | 0 | 24 | 18 | 18/26 (69%) |
 | rendering-and-weather.md | 21 | 0 | 21 | 5 | 5/21 (24%) |
 | robots-and-bodies.md | 22 | 2 | 22 | 16 | 16/22 (73%) |
 | shell-and-updater.md | 23 | 0 | 23 | 7 | 7/23 (30%) |
@@ -89,7 +89,7 @@ Covered counts a rule with both a code tag and a test tag, plus the test-side ru
 | testing-and-tooling.md | 10 | 1 | 6 | 6 | 6/10 (60%) |
 | ui-and-chronicle.md | 13 | 1 | 13 | 8 | 8/13 (62%) |
 | walks-and-routes.md | 13 | 0 | 13 | 10 | 10/13 (77%) |
-| **All files** | 276 | 15 | 260 | 168 | 167/276 (61%) |
+| **All files** | 276 | 15 | 260 | 169 | 168/276 (61%) |
 
 ## 4. Traceability matrix
 
@@ -104,9 +104,9 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ-279 | Implemented | What a robot is made of and wears are its items, save version 84 (game 0.84.0). Every robot wears the parts and garments of the look `ChooseLook` draw… | `sim/include/mechapunk/sim/Save.hpp:28`, `sim/include/mechapunk/sim/Wardrobe.hpp:140`, `sim/include/mechapunk/sim/Wardrobe.hpp:145`, `sim/include/mechapunk/sim/Wardrobe.hpp:149`, `sim/include/mechapunk/sim/Wardrobe.hpp:154` +6 more | `tests/DressingTests.cpp:1`, `tests/ValidationTests.cpp:316` |
 | REQ-280 | Implemented | All parts, clips and pictures are in `assets/robots/` (103 parts, 64 outfits, 197 MB in 790 files, largest 18.7 MB) with `CREDITS.md`, copied beside t… | — | `tests/RobotAssetsTests.cpp:233` |
 | REQ-281 | Implemented | The robot parts are loaded at the start and each robot's look comes from its items. `RobotLook` picks parts and fits through the outfit table; a missi… | `app/BootAssets.cpp:202`, `app/RobotLook.cpp:1`, `app/RobotStore.cpp:1`, `app/Startup.cpp:438` | `tests/RobotLookTests.cpp:1` |
-| REQ-282 | Implemented | The city draws its robots from their parts: walkers, riders and the robots of the open floor, standing, sitting, lying and walking, with today's place… | `app/CityRobots.cpp:278`, `app/CityRobots.cpp:294`, `app/CityView.cpp:626`, `app/CityView.hpp:134`, `app/Game.hpp:167` +5 more | `tests/RobotMotionTests.cpp:1`, `tests/SimulationHostTests.cpp:324` |
+| REQ-282 | Implemented | The city draws its robots from their parts: walkers, riders and the robots of the open floor, standing, sitting, lying and walking, with today's place… | `app/CityRobots.cpp:278`, `app/CityRobots.cpp:294`, `app/CityView.cpp:626`, `app/CityView.hpp:135`, `app/Game.hpp:167` +7 more | `tests/RobotCrowdsTests.cpp:93`, `tests/RobotMotionTests.cpp:1`, `tests/ShadowReachTests.cpp:2`, `tests/SimulationHostTests.cpp:324` |
 | REQ-283 | Implemented | Parts of robots seen up close get their full-size pictures. A part wants them once the tallest robot in view that wears it is 300 pixels high, and unt… | `app/RobotCast.cpp:99`, `app/RobotPictures.cpp:1` | `tests/RobotPicturesTests.cpp:1` |
-| REQ-284 | Implemented | Robots are drawn only from their parts. The box figure, its models (`assets/models/robot`, `assets/forma/robot_*.forma`) and its tests are gone, and s… | `app/RobotCast.hpp:36` | — |
+| REQ-284 | Implemented | Robots are drawn only from their parts. The box figure, its models (`assets/models/robot`, `assets/forma/robot_*.forma`) and its tests are gone, and s… | `app/RobotCast.hpp:37` | — |
 
 ### building-lab.md
 
@@ -121,7 +121,7 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 
 | REQ | Status | Rule | Code | Tests |
 | --- | --- | --- | --- | --- |
-| REQ-285 | Implemented | The levels of detail of buildings were tried before they were built, in `tools/building_trial`, which draws a saved city in a hidden window: windows,… | `app/BuildingLevel.cpp:1`, `app/BuildingLevel.hpp:3`, `app/CityView.hpp:239`, `app/FacadeKinds.cpp:1`, `app/FacadeKinds.hpp:3` +11 more | `tests/BuildingLevelTests.cpp:1`, `tests/FacadeKindsTests.cpp:1` |
+| REQ-285 | Implemented | The levels of detail of buildings were tried before they were built, in `tools/building_trial`, which draws a saved city in a hidden window: windows,… | `app/BuildingLevel.cpp:1`, `app/BuildingLevel.hpp:3`, `app/CityView.hpp:244`, `app/FacadeKinds.cpp:1`, `app/FacadeKinds.hpp:3` +11 more | `tests/BuildingLevelTests.cpp:1`, `tests/FacadeKindsTests.cpp:1` |
 | REQ-286 | Implemented | Every finished building keeps batches of its own (`BuildingBatches`), split into those always drawn and those of its trim - the frames that do not sta… | `app/BuildingBatches.cpp:1`, `app/BuildingBatches.hpp:3`, `app/KitPlans.cpp:38`, `tools/building_trial/Costs.cpp:1` | `tests/BuildingBatchesTests.cpp:1` |
 | REQ-287 | Implemented | Each kind of wall of the 18 styles has a facade tile, a picture of up to 4 by 4 window cells of the real wall: 66 tiles in `assets/textures/facades`,… | `app/FacadeExamples.cpp:1`, `app/FacadeExamples.hpp:3`, `app/FacadeTiles.cpp:1`, `app/FacadeTiles.hpp:3`, `tools/facade_bake/Photograph.cpp:1` +2 more | `tests/FacadeTilesTests.cpp:1` |
 | REQ-288 | Implemented | A building far away is its simple form: walls with tiles, roofs, roof gear, neon, signs and loose panes. `LightWindows` lights the panes `WindowLit` l… | `app/SimpleBuilding.cpp:1`, `app/SimpleBuilding.hpp:3`, `app/WindowMap.cpp:1`, `app/WindowMap.hpp:3` | `tests/SimpleBuildingTests.cpp:1`, `tests/WindowMapTests.cpp:1` |
@@ -294,10 +294,10 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ-076 | Implemented | The view draws the guideway - deck beams, rails, columns, bumpers, curves - with stations and stairs per platform; riders use the platform end their r… | `app/CityTracks.cpp:1` | `tests/MetroTests.cpp:281` |
 | REQ-077 | Implemented | Lines and stations are inspectable: a line page, a station page, and links from the robot page's riding line. | `app/InspectorLine.cpp:1` | — |
 | REQ-078 | Implemented | Save formats v52-v56: the guideway, lines, per-line depot and validation of the whole graph; validation refuses broken geometry, cycles and depots. | `sim/src/ValidationGuideway.cpp:1` | `tests/MetroAuthorityTests.cpp:187`, `tests/ValidationTests.cpp:182`, `tests/ValidationTests.cpp:218`, `tests/ValidationTests.cpp:238`, `tests/ValidationTests.cpp:309` |
-| REQ-155 | Implemented | Detailed models draw the metro train - yellow body in glossy car paint that shows reflections of the city, black front mask, black doors, glass window… | `app/TrainLook.hpp:3`, `scripts/export_forma.py:35` | — |
-| REQ-156 | Implemented | Each car has two doors a side; the door leaves slide apart on the platform side as the doors open, standing round the sim's booked DoorAt points. | `app/CityTrains.cpp:63` | `tests/MetroModelTests.cpp:140` |
+| REQ-155 | Implemented | Detailed models draw the metro train - yellow body in glossy car paint that shows reflections of the city, black front mask, black doors, glass window… | `app/JoinedCopies.cpp:1`, `app/JoinedCopies.hpp:3`, `app/ShadowReach.hpp:4`, `app/TrainLook.hpp:3`, `app/TrainModels.cpp:1` +2 more | `tests/JoinedCopiesTests.cpp:1`, `tests/ShadowReachTests.cpp:1` |
+| REQ-156 | Implemented | Each car has two doors a side; the door leaves slide apart on the platform side as the doors open, standing round the sim's booked DoorAt points. | `app/CityTrains.cpp:31` | `tests/MetroModelTests.cpp:140` |
 | REQ-157 | Implemented | Seats and standing places fit the car: a seat sits at least 0.9 m from a door's middle and ends before the cab; 16 seats and 24 standing places fit. | `sim/include/mechapunk/sim/Boarding.hpp:47` | `tests/BoardingTests.cpp:39` |
-| REQ-158 | Implemented | The car behind is the same model turned half round so each end is a cab; head lamps light at the driving end, tail lamps at the other. | `app/CityTrains.cpp:71` | — |
+| REQ-158 | Implemented | The car behind is the same model turned half round so each end is a cab; head lamps light at the driving end, tail lamps at the other. | `app/CityTrains.cpp:39` | — |
 | REQ-159 | Implemented | A rider on a seated place is drawn sitting facing across the car toward the aisle; the driver sits in the cab's seat facing ahead. | `app/CityDrivers.cpp:36`, `app/RouteWalks.hpp:196` | — |
 | REQ-190 | Implemented | ArrivesFrom reads the arriving segment's span (both endpoints projected on the street axis), not its midpoint: segments spanning several street edges… | `sim/src/TransitGrowth.cpp:168` | `tests/TransitGrowthTests.cpp:91` |
 | REQ-191 | Implemented | The extension walk steps to the nearest node on the axis however far on it stands (street edges run 90-230 m), keeping per-node checks; lines extend o… | `sim/src/NetworkPlan.cpp:177` | `tests/TransitGrowthTests.cpp:133` |
@@ -324,7 +324,7 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ-203 | Implemented | While it rains, streets, walls and grounds mirror the city; wet surfaces reflect more than dry ones. | `assets/shaders/Plain.fsh:57`, `assets/shaders/Textured.fsh:81` | — |
 | REQ-204 | Implemented | Glass (Gloss 0.22) and metal (1.0/0.3) reflect always, passing the gate with no material work. | `app/MaterialPalette.cpp:49` | — |
 | REQ-205 | Implemented | Rain splits a darkening soak from a water film that drops roughness toward 0.2: drizzle stays matte, a usual rain reflects at half weight, a heavy spe… | `assets/shaders/Plain.fsh:58`, `assets/shaders/Textured.fsh:82` | — |
-| REQ-206 | Implemented | The City panel's "Force rain" aid: a checkbox with slider (10-100, heavy at 80) overriding the weather's rain, to check the wet look without waiting. | `app/Game.hpp:52`, `app/GamePanels.cpp:211` | — |
+| REQ-206 | Implemented | The City panel's "Force rain" aid: a checkbox with slider (10-100, heavy at 80) overriding the weather's rain, to check the wet look without waiting. | `app/Game.hpp:52`, `app/GamePanels.cpp:218` | — |
 | REQ-207 | Implemented | Dry spells last 4-24 hours and rain spells 1-10 hours, so rain falls about a quarter of the time instead of a seventh. | `sim/src/Weather.cpp:13` | `tests/WeatherTests.cpp:24` |
 | REQ-208 | Implemented | kMinRain is 25: every spell brings real rain or heavier; drizzle is only reachable through the City panel's Force-rain aid. | `sim/src/Weather.cpp:18` | `tests/WeatherTests.cpp:25` |
 | REQ-209 | Implemented | The heaviness square stays, so light rain is still more common than heavy (about two thirds to one third). | `sim/src/Weather.cpp:57` | `tests/WeatherTests.cpp:54` |

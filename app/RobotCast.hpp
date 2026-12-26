@@ -16,6 +16,7 @@
 #include "RenderQueue.hpp"
 #include "RobotCrowds.hpp"
 #include "RobotMotion.hpp"
+#include "ShadowReach.hpp"
 #include "SimulationHost.hpp"
 
 namespace mechapunk {
@@ -36,8 +37,8 @@ public:
     // REQ-284
     void Add(std::uint64_t id, RobotAct act, glm::vec3 position,
              float yawDegrees, float scale, bool selected);
-    // Queues everyone added since `Begin`, seen from `camera`.
-    void Submit(RenderQueue& queue, const Camera& camera);
+    // Queues those added since `Begin` that a picture from `camera` needs.
+    void Submit(RenderQueue& queue, const Camera& camera, const ShadowReach& reach);
 
 private:
     // Where a robot was last drawn and how many rounds its legs have made.

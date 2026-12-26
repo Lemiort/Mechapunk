@@ -87,7 +87,7 @@ void RobotCast::Add(std::uint64_t id, RobotAct act, glm::vec3 position,
                     .scale = scale});
 }
 
-void RobotCast::Submit(RenderQueue& queue, const Camera& camera) {
+void RobotCast::Submit(RenderQueue& queue, const Camera& camera, const ShadowReach& reach) {
     if (store_ == nullptr || store_->Crowds() == nullptr ||
         store_->Crowds()->CrowdCount() == 0) {
         return;
@@ -103,6 +103,13 @@ void RobotCast::Submit(RenderQueue& queue, const Camera& camera) {
     TallestWearers(drawn_, view, viewProjection, heights_);
     TallestWearers(selected_, view, viewProjection, heights_);
     store_->Pictures()->Update(heights_);
+    for (std::vector<RobotToDraw>* robots : {&drawn_, &selected_}) {
+        for (RobotToDraw& robot : *robots) {
+            const glm::vec3 center = robot.place + (robot.scale * view.sphereCenter);
+            const glm::vec3 radius{robot.scale * view.sphereRadius};
+            robot.needed = reach.Needs({.min = center - radius, .max = center + radius});
+        }
+    }
     crowds.Update(drawn_, cameraPosition, pixelsPerUnit);
     crowds.UpdateHighlighted(selected_, cameraPosition, pixelsPerUnit);
     crowds.Submit(queue);

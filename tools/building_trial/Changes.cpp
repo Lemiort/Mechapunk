@@ -60,7 +60,9 @@ public:
         stage_.queue_.Clear();
         stage_.cast_->Begin(1.0F / kPicturesPerSecond, true, stage_.frame_->directory);
         view_->Submit(stage_.queue_, *stage_.frame_, stage_.host_->RenderTick(), selection, 1.0F, camera.GetPos());
-        stage_.cast_->Submit(stage_.queue_, camera);
+        const ShadowReach reach(camera.GetViewProjectionMatrix(), CityView::SunWay(kNoon));
+        view_->SubmitTrains(stage_.queue_, reach);
+        stage_.cast_->Submit(stage_.queue_, camera, reach);
         view_->SyncLights(scene_);
         view_->UpdateLights(scene_, kNoon, selection, focus, 0.0F);
         stage_.renderer_->SetSky(CityView::SkyAt(kNoon, 0.0F));

@@ -185,9 +185,7 @@ void CityView::UpdateLights(Scene& scene, double minuteOfDay,
     const auto directional = scene.GetDirectionalLights();
     if (directional.size() >= 3) {
         const SkySettings sky = SkyAt(minuteOfDay, overcast);
-        vec3 toward = sky.sun.direction;
-        toward.y = std::max(toward.y, 0.05F);
-        directional[0].SetDirection(-glm::normalize(toward));
+        directional[0].SetDirection(SunWay(minuteOfDay));
         directional[0].SetColor(LightThroughSky(sky, sky.sun) * kSunlightScale * sun);
         directional[1].SetColor(glm::max(LinearColor(kNightSky) * (1.0F - (0.35F * overcast)),
                                          SkyLightOf(sky) * kSkyLightScale));

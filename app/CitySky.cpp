@@ -45,6 +45,12 @@ vec3 CityView::TowardSun(double minuteOfDay) {
     return glm::normalize(vec3{horizontal, height, 0.35F});
 }
 
+vec3 CityView::SunWay(double minuteOfDay) {
+    vec3 toward = TowardSun(minuteOfDay);
+    toward.y = std::max(toward.y, 0.05F);
+    return -glm::normalize(toward);
+}
+
 SkySettings CityView::SkyAt(double minuteOfDay, float overcast) {
     const float daylight = DaylightAt(minuteOfDay);
     const vec3 sun = TowardSun(minuteOfDay);

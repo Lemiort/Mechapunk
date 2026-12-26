@@ -147,6 +147,8 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | facade-bake | 6k | `tools/facade_bake/` (makes the tiles: `mechapunk-facade-bake --out`, `--check`) |
 | metro-infra | 6k | `InfraLook.hpp`, `InfraLook.cpp`, `CityMetroInternal.hpp`, `ModelSet.hpp`, `InfraLookTests.cpp` (the viaduct, rails, piers, canopies, benches, sign posts and buffer stops as sculta models, `assets/forma/metro_*.forma`; placed from `CityMetro.cpp`, `CityTracks.cpp`, `CityDepots.cpp` through `CityView::AddInfra`) |
 | metro-look | 9k | `TrainLook.hpp`, `TrainLook.cpp`, `CityTrains.cpp`, `Sockets.hpp`, `MetroModelTests.cpp` (the car as drawn, task T3; turning wheelsets and where the lamps stand; the lamps are lit in `CityLights.cpp`) |
+| train-models | 6k | `TrainModels.hpp/.cpp` (the cars of a picture queued, seats and closed doors joined, unseen cars left out), `JoinedCopies.hpp/.cpp`, `TrainLook.hpp`, `JoinedCopiesTests.cpp` |
+| shadow-reach | 1k | `ShadowReach.hpp/.cpp` (whether a picture shows a moving thing or its shadow), `ShadowReachTests.cpp` |
 | line-lists | 2k | `LineLists.hpp`, `LineLists.cpp`, `LineListsTests.cpp` |
 | organization-lists | 3k | `OrganizationLists.hpp`, `OrganizationLists.cpp`, `OrganizationListsTests.cpp` |
 | project-lists | 4k | `ProjectLists.hpp`, `ProjectLists.cpp`, `ProjectListsTests.cpp` |
@@ -255,7 +257,7 @@ anonymous namespace. `docs/MODULES.md` says which files to open for a task.
 | `CityView.cpp` | Construction, `UpdateCity` (redrawing buildings a project raised or dropped, `AddBuilding`/`RemoveBuilding`), `Submit` (the frame: robots, signs, trains, interior), picking, routes |
 | `CityStatic.cpp` | Static batches: buildings, parks, street lamps, and the batches of one new building (`BatchStaticsFor`) |
 | `CityMetro.cpp` | Track pieces for the depots, stations, stairs, platforms, `LegsOf`, `StationRoute` |
-| `CityTrains.cpp` | `SubmitTrains`: the trains from the car's models (task T3), doors sliding open at a stop, lamps at the cabs |
+| `CityTrains.cpp` | `PlaceTrains`: every train of the timetable posed for `TrainModels` (task T3), doors sliding open at a stop, lamps at the cabs |
 | `TrainLook.hpp`/`.cpp` | The car as drawn: its meshes, their colours, `CarDraws` (the shell, turned for the car behind, the door leaves, a seat at each seated place, the lamps) |
 | `CityTracks.cpp` | The guideway drawn from the saved track (decks, rails, columns, bumpers), `TrainPoseOf`, `CarOnCycle` (each car posed on the cycle) |
 | `RouteWalks.hpp` | The points of a robot's route from the guideway and a train's cars, over plain data: `PlatformFrameOf`, `StairsOf`, `NearerEnd`, `PlatformSpot`, `RiderCar`, `PlaceAboard`, `DoorFor` |

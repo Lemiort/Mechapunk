@@ -2,50 +2,18 @@
 // task T1 (TrainLook.hpp), the doors on the platform's side sliding open at a
 // stop, a seat at each drawn seated place and the lamps at the cabs.
 
-#include <exception>
-#include <string>
-
-#include <spdlog/spdlog.h>
-
-#include "BootAssets.hpp"
 #include "CityView.hpp"
 #include "CityViewInternal.hpp"
-#include "RouteWalks.hpp"
 #include "TrainLook.hpp"
 
 namespace mechapunk {
-namespace {
 
-// How opaque a train's window is: the tinted glass mirrors the city by
-// day, with a hint of the lit saloon showing through at night.
-constexpr float kTrainGlassOpacity = 0.6F;
-
-}  // namespace
-
-void CityView::LoadTrainMeshes() {
-    trainLoaded_ = true;
-    for (std::size_t index = 0; index < kTrainPieces; ++index) {
-        const std::string name = ModelPath("metro", TrainPieceName(static_cast<TrainPiece>(index)));
-        // The boot's store first (task AH4), as the kit's and the parts':
-        // its ModelData when the piece was enqueued and imported, else the
-        // synchronous import. A loss of the store's already drew this
-        // file's warning when the boot's task failed, so the fallback
-        // draws none; with nothing prepared the warning is today's.
-        try {
-            trainMeshes_.at(index) = ModelMesh(assets_.ground, name, prepared_);
-        } catch (const std::exception& error) {
-            // A piece not loaded is left out of the car; the rest still draw.
-            if (prepared_ == nullptr) {
-                spdlog::warn("train model {} not loaded: {}", name, error.what());
-            }
-        }
-    }
+void CityView::SubmitTrains(RenderQueue& queue, const ShadowReach& reach) {
+    trains_.Submit(queue, reach, assets_, prepared_, kS);
 }
 
-void CityView::SubmitTrains(RenderQueue& queue, double renderTick) {
-    if (!trainLoaded_) {
-        LoadTrainMeshes();
-    }
+void CityView::PlaceTrains(double renderTick) {
+    trains_.Clear();
     // The lights of this frame's cars, lit by UpdateLights (CityLights.cpp).
     trainBeams_.clear();
     trainSaloons_.clear();
@@ -84,24 +52,13 @@ void CityView::SubmitTrains(RenderQueue& queue, double renderTick) {
                     trainBeams_.push_back(lights);
                 }
             }
-            for (const TrainDraw& draw :
-                 CarDraws(car.position, car.forward, !ahead, platformRight ? 0.0F : slide,
-                          platformRight ? slide : 0.0F, lamps, route_detail::kDrawnSeats,
-                          route_detail::kDrawnStanding, kS, static_cast<float>(rolled))) {
-                const Mesh* mesh = trainMeshes_.at(static_cast<std::size_t>(draw.piece)).get();
-                if (mesh == nullptr) {
-                    continue;
-                }
-                const TrainPieceLook look = TrainPieceLookOf(draw.piece);
-                const auto material = look.glow == vec3(0.0F)
-                                          ? assets_.palette->Get(look.color, look.finish, look.pattern)
-                                          : assets_.palette->GetGlowing(look.color, look.glow, look.finish);
-                if (look.glass) {
-                    queue.SubmitTransparentMesh(*mesh, draw.transform, material, kTrainGlassOpacity);
-                } else {
-                    queue.SubmitOpaqueMesh(*mesh, draw.transform, material);
-                }
-            }
+            trains_.Add({.position = car.position,
+                         .forward = car.forward,
+                         .turned = !ahead,
+                         .slideLeft = platformRight ? 0.0F : slide,
+                         .slideRight = platformRight ? slide : 0.0F,
+                         .lamps = lamps,
+                         .rolledMeters = static_cast<float>(rolled)});
         }
     }
 }

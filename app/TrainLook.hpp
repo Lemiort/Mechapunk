@@ -20,7 +20,9 @@
 
 #include <glm/ext/vector_float3.hpp>
 
+#include "Bounds.hpp"
 #include "Finish.hpp"
+#include "Sockets.hpp"
 #include "Transform.hpp"
 
 namespace mechapunk {
@@ -119,5 +121,15 @@ struct TrainDraw {
                                               float slideLeft, float slideRight, CarLamps lamps,
                                               std::uint32_t seats, std::uint32_t standing,
                                               float unit, float rolledMeters = 0.0F);
+
+// Everything a car draws is within this of the middle of its floor, and half of
+// it up and down: a generous box, so a climbing car fits too.
+inline constexpr float kCarReachMeters = 9.0F;
+[[nodiscard]] Bounds CarBounds(glm::vec3 position, float unit);
+
+// Where a car's copies of a piece stand with its doors closed, in meters, in
+// the car's frame the way the train faces; `seats` and `standing` as CarDraws
+// takes them.
+[[nodiscard]] std::vector<Socket> CarPlaces(TrainPiece piece, std::uint32_t seats, std::uint32_t standing);
 
 }  // namespace mechapunk

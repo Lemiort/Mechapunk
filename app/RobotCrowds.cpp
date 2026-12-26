@@ -110,6 +110,7 @@ void RobotCrowdLists::Fill(std::span<const RobotToDraw> robots,
     for (std::vector<GroupInstance>& list : lists_) {
         list.clear();
     }
+    needed_.assign(lists_.size(), false);
     order_.resize(robots.size());
     std::iota(order_.begin(), order_.end(), std::size_t{0});
     const auto byId = [robots](std::size_t index) { return robots[index].id; };
@@ -124,9 +125,16 @@ void RobotCrowdLists::Fill(std::span<const RobotToDraw> robots,
         const GroupInstance instance = Instance(robot, sized.scale);
         for (const RobotPiece& piece : robot.look) {
             const std::size_t crowd = CrowdOf(piece);
-            if (RobotPartDrawn(parts_[piece.part].tier, height)) {
+            const RobotPartTier tier = parts_[piece.part].tier;
+            if ((robot.needed || tier == RobotPartTier::Chest) && RobotPartDrawn(tier, height)) {
                 lists_[crowd].push_back(instance);
+                needed_[crowd] = needed_[crowd] || robot.needed;
             }
+        }
+    }
+    for (std::size_t crowd = 0; crowd < lists_.size(); ++crowd) {
+        if (!needed_[crowd]) {
+            lists_[crowd].clear();
         }
     }
 }

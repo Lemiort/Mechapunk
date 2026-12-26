@@ -119,6 +119,8 @@ add_executable(
     RouteWalksTests.cpp
     SocketsTests.cpp
     MetroModelTests.cpp
+    JoinedCopiesTests.cpp
+    ShadowReachTests.cpp
     InfraLookTests.cpp
     InteriorWindowTests.cpp
     MenuTests.cpp

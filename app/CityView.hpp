@@ -38,6 +38,7 @@
 #include "ModelSet.hpp"
 #include "TrackCells.hpp"
 #include "TrainLook.hpp"
+#include "TrainModels.hpp"
 #include "Transform.hpp"
 #include "mechapunk/sim/City.hpp"
 #include "mechapunk/sim/Land.hpp"
@@ -167,6 +168,8 @@ public:
     [[nodiscard]] static float DaylightAt(double minuteOfDay);
     // From the city toward the sun (unit length); below the horizon at night.
     [[nodiscard]] static glm::vec3 TowardSun(double minuteOfDay);
+    // The way the sun's light travels; never quite level.
+    [[nodiscard]] static glm::vec3 SunWay(double minuteOfDay);
     // The sky drawn behind the city (NEE's atmosphere model): the sun where
     // the sun light comes from, a moon opposite, stars, the city's glow at
     // night and clouds in rain (`overcast`, 0 to 1).
@@ -183,6 +186,8 @@ public:
     // `eye` is the camera, for how simply far things are drawn.
     void Submit(RenderQueue& queue, const WorldFrame& frame, double renderTick,
                 const Selection& selection, float streetFigureScale, glm::vec3 eye);
+    // Queues the trains placed by Submit that the picture needs.
+    void SubmitTrains(RenderQueue& queue, const ShadowReach& reach);
     // The closest robot, room or building along `ray` in the last frame.
     [[nodiscard]] std::optional<Pick> PickAt(const Ray& ray) const;
     // Where a robot was drawn in the last frame; nothing when it was not
@@ -410,8 +415,8 @@ private:
                                         const TrainPose& train) const;
     [[nodiscard]] std::pair<glm::vec3, glm::vec3> DoorFor(
         sim::EntityId robot, const TrainPose& train, glm::vec3 from) const;
-    // Every train of the timetable.
-    void SubmitTrains(RenderQueue& queue, double renderTick);
+    // Every train of the timetable, for SubmitTrains to draw.
+    void PlaceTrains(double renderTick);
     // Intersections walked through from a building to a station.
     const std::vector<glm::vec3>& StationRoute(sim::EntityId building,
                                                std::uint32_t station);
@@ -611,9 +616,7 @@ private:
     std::optional<OpenInterior> interior_;
     BuildingBatches buildings_;  // The finished buildings (REQ-286).
     TrackCells tracks_;          // Viaducts and rails (REQ-290).
-    // The car's meshes (TrainLook.hpp), loaded with the first train.
-    void LoadTrainMeshes();
-    bool trainLoaded_{false};
+    TrainModels trains_;
     ModelSet<InfraPiece, kInfraPieces> infraMeshes_;
     void AddInfra(const InfraItem& item);  // A static infrastructure model.
     std::vector<LabVertex> navLines_;
@@ -621,7 +624,6 @@ private:
     // The navigation lines of the metro trains' ways (CityNavigation.cpp).
     void AddTrainPaths();
     void AddNavigationWalk(const Walk& walk, glm::vec3 color);
-    std::array<std::unique_ptr<Mesh>, kTrainPieces> trainMeshes_{};
     bool kitLoaded_{false};
     KitMeshes kitMeshBounds_;
     std::array<std::unique_ptr<Mesh>, kOrnaments> kitMeshes_{};

@@ -82,6 +82,8 @@ struct RobotToDraw {
     std::uint32_t clip{};
     float clipSeconds{};
     float scale{1.0F};
+    // False when neither it nor its shadow can be seen.
+    bool needed{true};
 };
 
 // What choosing needs to know of a part.
@@ -98,7 +100,8 @@ public:
 
     // Replaces the lists, robots in the order of their ids so an instance
     // keeps its index, and with it its dot, from frame to frame. Pieces too
-    // small to draw are left out. Throws std::out_of_range for a part or fit
+    // small to draw are left out, and so are robots not needed - but for their
+    // chests, which become the dots, as long as anyone in the crowd is. Throws std::out_of_range for a part or fit
     // there is none of.
     void Fill(std::span<const RobotToDraw> robots, const RobotView& view);
 
@@ -115,6 +118,8 @@ private:
     std::vector<std::size_t> firstCrowd_;
     std::vector<std::vector<GroupInstance>> lists_;
     std::vector<std::size_t> order_;
+    // By crowd: whether anyone in it is needed.
+    std::vector<bool> needed_;
 };
 
 // One part as the crowds take it: its models, one per fit, its tier and the

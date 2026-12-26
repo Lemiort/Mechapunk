@@ -90,5 +90,25 @@ TEST(RobotCrowds, FillsEachCrowdInTheOrderOfRobotIds) {
                  std::out_of_range);
 }
 
+// REQ-282
+TEST(RobotCrowds, LeavesOutWhoIsNotNeededButKeepsTheOrderOfTheDots) {
+    const std::array<RobotPartShape, 2> parts{{{RobotPartTier::Chest, 2}, {RobotPartTier::Body, 1}}};
+    RobotCrowdLists lists(parts);
+    const std::array<RobotPiece, 2> first{{{0, 0}, {1, 0}}};
+    const std::array<RobotPiece, 2> second{{{0, 1}, {1, 0}}};
+    const std::vector<RobotToDraw> robots{
+        {.id = 1, .look = first, .place = {10.0F, 0.0F, 0.0F}, .needed = false},
+        {.id = 2, .look = first, .place = {20.0F, 0.0F, 0.0F}},
+        {.id = 3, .look = second, .place = {30.0F, 0.0F, 0.0F}, .needed = false}};
+    lists.Fill(robots, kView);
+    // A dot is chosen by its number in the chests' crowd, so all stay there.
+    ASSERT_EQ(lists.List(0).size(), 2U);
+    EXPECT_FLOAT_EQ(lists.List(0)[1].position.x, 20.0F);
+    // Nobody in the crowd is needed.
+    EXPECT_TRUE(lists.List(1).empty());
+    ASSERT_EQ(lists.List(2).size(), 1U);
+    EXPECT_FLOAT_EQ(lists.List(2)[0].position.x, 20.0F);
+}
+
 }  // namespace
 }  // namespace mechapunk
