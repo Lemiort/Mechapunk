@@ -4,13 +4,14 @@ Where the game and its engine stand, and what is left, as of 2026-12-22,
 audited against the code. Plans for every remaining task, cut into steps
 that fit a small model, live in the requirements registry - the index
 `docs/REQUIREMENTS.md` and the per-feature files under
-`docs/requirements/` (REQ-242..REQ-284; read one feature file or grep a
+`docs/requirements/` (REQ-242..REQ-291; read one feature file or grep a
 REQ id, never every file), indexed by `docs/IMPLEMENTATION_GUIDE.md`. The
 2026-12-22 audit marked seven of those REQs Implemented (243, 245, 246,
 248, 249, 250, 255), six more landed on 2026-12-23 (264 to 269), seven on
 2026-12-24 (270 to 276), and eight were added on 2026-12-25 for animated
 robots (277 to 284), which all landed the
-same day; fourteen are open and one (REQ-263, items) is paused. The retired task
+same day, and seven on 2026-12-26 for building levels of detail (285 to 291);
+twenty-one are open and one (REQ-263, items) is paused. The retired task
 files are in git history.
 The goal is a cyberpunk robot city at Dwarf Fortress level of detail: every
 building, room, store and robot can be seen and inspected.
@@ -240,7 +241,8 @@ game:
 ## Recommended next
 
 The open tasks and their order are in section 8 of
-`docs/IMPLEMENTATION_GUIDE.md`. In short: U1, the one-command sanitized test build
+`docs/IMPLEMENTATION_GUIDE.md`. In short: AN, building levels of detail
+(BL1, then BL2 and BL6, BL3 → BL4 → BL5, BL7: REQ-285..REQ-291); then U1, the one-command sanitized test build
 (REQ-242);
 then V, venues in construction (V1 → V2 → V4 → V5: REQ-253, 254, 256,
 257, V3 landed); then W, the asset viewer (W1 → W4: REQ-258..REQ-261);

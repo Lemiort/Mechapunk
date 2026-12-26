@@ -1,6 +1,6 @@
 # Mechapunk requirements
 
-The living index and the SOLE source of requirements (the constitution's Gate 3: End-to-End Traceability). The numbers are FINAL - never renumber, never reuse. REQ-001..REQ-241 are the implemented rules of finished work (done, tagged in the implementing code and tests); REQ-242..REQ-284 are the open or paused steps, one REQ per unfinished step, each carrying its work instructions. Of REQ-242..REQ-276, seven (243, 245, 246, 248, 249, 250, 255) were audited against the code on 2026-12-22 and six (264 to 269) were implemented and closed on 2026-12-23, and seven (270, 271, 272, 273, 274, 275, 276) from 2026-12-24 on - all marked Implemented in their feature files; REQ-277 to REQ-284 were added on 2026-12-25 for animated robots, of which REQ-277, REQ-278, REQ-279 to REQ-284 were implemented and closed the same day; the other fifteen are the open or paused steps below. The entries live in the per-feature files under `docs/requirements/`; the design decisions behind the systems live in `docs/DECISIONS.md`. Task provenance is retired to git history.
+The living index and the SOLE source of requirements (the constitution's Gate 3: End-to-End Traceability). The numbers are FINAL - never renumber, never reuse. REQ-001..REQ-241 are the implemented rules of finished work (done, tagged in the implementing code and tests); REQ-242..REQ-291 are the open or paused steps, one REQ per unfinished step, each carrying its work instructions. Of REQ-242..REQ-276, seven (243, 245, 246, 248, 249, 250, 255) were audited against the code on 2026-12-22 and six (264 to 269) were implemented and closed on 2026-12-23, and seven (270, 271, 272, 273, 274, 275, 276) from 2026-12-24 on - all marked Implemented in their feature files; REQ-277 to REQ-284 were added on 2026-12-25 for animated robots, of which REQ-277, REQ-278, REQ-279 to REQ-284 were implemented and closed the same day; REQ-285 to REQ-291 were added on 2026-12-26 for building levels of detail and are open; with the other fifteen they are the open or paused steps below. The entries live in the per-feature files under `docs/requirements/`; the design decisions behind the systems live in `docs/DECISIONS.md`. Task provenance is retired to git history.
 
 ## How to read
 
@@ -32,6 +32,7 @@ Code and tests carry bare tags (`// REQ-XXX` in C++, `# REQ-XXX` in scripts); `r
 | `requirements/graphics-settings.md` | The Graphics Settings menu: stored player render settings, the settings screen and the pause menu. | REQ-264..269 |
 | `requirements/simulation-speed.md` | How fast the city runs, how it is measured, and the data kept to make it fast. | REQ-270..276 |
 | `requirements/animated-robots.md` | Robots drawn from body parts and clothes that are items of the city, with animation and levels of detail. | REQ-277..284 |
+| `requirements/building-levels.md` | Buildings drawn at three levels of detail by their distance, with shared facade tiles. | REQ-285..291 |
 | `requirements/testing-and-tooling.md` | Staged test worlds, population and functional methodology, the sanitized build. | REQ-173..182, 242 |
 
 ## Open and paused
@@ -58,3 +59,10 @@ Code and tests carry bare tags (`// REQ-XXX` in C++, `# REQ-XXX` in scripts); `r
 | REQ-282 | AR6 - The city shows them: streets, trains, floors, movement, selection | Implemented | animated-robots.md |
 | REQ-283 | AR7 - Full-size pictures only for robots seen up close | Implemented | animated-robots.md |
 | REQ-284 | AR8 - The box figure goes; registry, tests and release brought up to date | Implemented | animated-robots.md |
+| REQ-285 | BL1 - The trial | Open | building-levels.md |
+| REQ-286 | BL2 - Batches by building, and the medium level | Open | building-levels.md |
+| REQ-287 | BL3 - The facade tiles and the tool that bakes them | Open | building-levels.md |
+| REQ-288 | BL4 - Simple forms and the window map | Open | building-levels.md |
+| REQ-289 | BL5 - Districts: the simple level in the game | Open | building-levels.md |
+| REQ-290 | BL6 - The viaduct from afar | Open | building-levels.md |
+| REQ-291 | BL7 - Pictures approved, limits measured, documents | Open | building-levels.md |

@@ -387,7 +387,7 @@ the index `docs/REQUIREMENTS.md` and the per-feature files under
 then read that entry in its feature file - never every file. The task files
 in `docs/tasks/` were retired to git history on
 2026-12-21; the Plan column keeps the git-history pointer. **Still open:**
-U (the sanitized test build, U1 = REQ-242;
+AN (building levels of detail, REQ-285..REQ-291), U (the sanitized test build, U1 = REQ-242;
 U2 is done), the rest of Y (the
 venue businesses are built, save 83; audited 2026-12-22 - REQ-243, 245, 246,
 248, 249 and 250 landed in adjusted form, what remains is REQ-244, 247, 251
@@ -445,6 +445,7 @@ later tasks changed the code they name, and say so.
 | AK. The settings screen and the pause menu: settings with Save and Cancel, an Esc pause menu with a live preview, exits to the desktop and the main menu (done 2026-12-23; follows the graphics settings menu, REQ-264..REQ-266) | `specs/002-pause-settings-screens/`; H1-H3: REQ-267..REQ-269 | graphics-settings, menu, ui, pause-menu, updater | no |
 | AL. Simulation speed: a speed report, faster ride lookups, nights without repeated work, frames on demand; every city's future unchanged (planned 2026-12-24) | `specs/003-simulation-speed/`; done | runner, timetable, metro, outings, walks, depot-track, careers-homes, careers, ui, speed-report (new), timetable-queries (new), ride-memory (new), free-homes (new), openings (new), simulation-host (new) | no |
 | AM. Animated robots: robots drawn from body parts and clothes that are items of the city, with animation and levels of detail; the box figures are gone (done 2026-12-25; the steps are named AR1-AR8 in the plan) | `specs/004-animated-robots/`; done | wardrobe, dressing (new), robot-assets (new), robot-crowds (new), robot-look (new), robot-motion (new), robot-trial (new), robot-pictures (new), items, generation, life-cycle, saves, validation, boot-assets, simulation-host, view-robots, rendering | yes (v84) |
+| AN. Building levels of detail: full, medium and simple buildings by distance, shared facade tiles, a simpler viaduct from afar (planned 2026-12-26; the steps are named BL1-BL7 in the plan) | `specs/005-building-lod/`; REQ-285..REQ-291 | building-levels (new), facade-tiles (new), simple-buildings (new), building-districts (new), building-trial (new), facade-bake (new), view-core, view-metro, boot-assets, rendering | no |
 | P. Items (paused): P0-P2c done (items saved and stocked, nothing uses them); to be planned again later as items' production and distribution | git history: `docs/tasks/P-items.md`; paused: REQ-263 | items | - |
 
 ## 9. Detail pages (the pattern from task A)
@@ -484,7 +485,7 @@ step that does what task A did for organizations:
 Every rule carries a REQ number in the requirements registry - the index
 `docs/REQUIREMENTS.md` and the per-feature files under `docs/requirements/`
 - the sole source of requirements: REQ-001..REQ-241 are implemented rules,
-final - never renumber; open and paused steps carry REQ-242..REQ-284, one
+final - never renumber; open and paused steps carry REQ-242..REQ-291, one
 per step. A rule's site in the code carries a bare tag - `// REQ-XXX` in
 C++, `# REQ-XXX` in scripts; the chain runs both ways, requirement to code
 and code back to requirement (the constitution's Gate 3,

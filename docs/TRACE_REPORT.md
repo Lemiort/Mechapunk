@@ -5,7 +5,7 @@ The same tree gives the same report: no timestamps, every list sorted.
 
 ## 1. Project health
 
-- REQs in the registry: 284 (269 implemented rules, 14 open, 1 paused)
+- REQs in the registry: 291 (269 implemented rules, 21 open, 1 paused)
 - Code coverage: 254 of 269 implemented rules (94.4%) carry an implementation tag
 - Test coverage: 168 of 269 implemented rules (62.5%) carry a test tag
 
@@ -49,6 +49,13 @@ In the order ROADMAP.md recommends ("Recommended next"):
 
 | REQ | Feature file | Status | Step |
 | --- | --- | --- | --- |
+| REQ-285 | building-levels.md | Open | BL1 - The trial |
+| REQ-286 | building-levels.md | Open | BL2 - Batches by building, and the medium level |
+| REQ-290 | building-levels.md | Open | BL6 - The viaduct from afar |
+| REQ-287 | building-levels.md | Open | BL3 - The facade tiles and the tool that bakes them |
+| REQ-288 | building-levels.md | Open | BL4 - Simple forms and the window map |
+| REQ-289 | building-levels.md | Open | BL5 - Districts: the simple level in the game |
+| REQ-291 | building-levels.md | Open | BL7 - Pictures approved, limits measured, documents |
 | REQ-242 | testing-and-tooling.md | Open | U1 - A sanitized test build (build, tests) |
 | REQ-253 | buildings-and-kit.md | Open | V1 - Halls of a venue building in one function |
 | REQ-254 | construction.md | Open | V2 - Hall kinds stay in their halls |
@@ -73,6 +80,7 @@ Covered counts a rule with both a code tag and a test tag, plus the test-side ru
 | --- | ---: | ---: | ---: | ---: | --- |
 | animated-robots.md | 8 | 0 | 7 | 7 | 6/8 (75%) |
 | building-lab.md | 0 | 4 | 0 | 0 | 0/0 |
+| building-levels.md | 0 | 7 | 0 | 0 | 0/0 |
 | buildings-and-kit.md | 46 | 1 | 41 | 20 | 20/46 (43%) |
 | businesses-and-venues.md | 13 | 4 | 13 | 12 | 12/13 (92%) |
 | construction.md | 30 | 2 | 28 | 21 | 21/30 (70%) |
@@ -88,7 +96,7 @@ Covered counts a rule with both a code tag and a test tag, plus the test-side ru
 | testing-and-tooling.md | 10 | 1 | 6 | 6 | 6/10 (60%) |
 | ui-and-chronicle.md | 13 | 1 | 13 | 8 | 8/13 (62%) |
 | walks-and-routes.md | 13 | 0 | 13 | 10 | 10/13 (77%) |
-| **All files** | 269 | 15 | 254 | 162 | 161/269 (60%) |
+| **All files** | 269 | 22 | 254 | 162 | 161/269 (60%) |
 
 ## 4. Traceability matrix
 
@@ -115,6 +123,18 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ-259 | Open | W2 - What an asset draws | — | — |
 | REQ-260 | Open | W3 - The asset panels | — | — |
 | REQ-261 | Open | W4 - The lab shows every asset | — | — |
+
+### building-levels.md
+
+| REQ | Status | Rule | Code | Tests |
+| --- | --- | --- | --- | --- |
+| REQ-285 | Open | BL1 - The trial | — | — |
+| REQ-286 | Open | BL2 - Batches by building, and the medium level | — | — |
+| REQ-287 | Open | BL3 - The facade tiles and the tool that bakes them | — | — |
+| REQ-288 | Open | BL4 - Simple forms and the window map | — | — |
+| REQ-289 | Open | BL5 - Districts: the simple level in the game | — | — |
+| REQ-290 | Open | BL6 - The viaduct from afar | — | — |
+| REQ-291 | Open | BL7 - Pictures approved, limits measured, documents | — | — |
 
 ### buildings-and-kit.md
 
