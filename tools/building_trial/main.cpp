@@ -8,6 +8,7 @@
 
 #include <GLFW/glfw3.h>
 
+#include <algorithm>
 #include <cstdint>
 #include <cstdio>
 #include <exception>
@@ -37,7 +38,6 @@ struct Options {
     // Which parts to run, by their first letters: times, districts,
     // windows, styles, night, shadows, flight, viaduct, costs.
     std::string parts{"tdwsnhfvc"};
-    float district{400.0F};
     // Compare styles by buildings made with this seed instead of the city's.
     std::uint64_t samples{0};
 };
@@ -55,8 +55,6 @@ std::optional<Options> Parse(int argc, char** argv) {
             options.out = value;
         } else if (name == "--parts") {
             options.parts = value;
-        } else if (name == "--district") {
-            options.district = std::stof(value);
         } else if (name == "--samples") {
             options.samples = std::stoull(value);
         } else {
@@ -112,20 +110,27 @@ void CompareTracks(Stage& stage) {
     stage.leave_ = {};
 }
 
+// Every building simple at once, as when a city opens; then what one picture
+// spends on districts while the camera flies out over the city.
 void MeasureDistricts(Stage& stage) {
-    for (const float meters : {200.0F, 400.0F, 800.0F}) {
-        stage.simple_->SetDistricts(meters);
-        for (const TrialBuilding& building : stage.buildings_) {
-            stage.simple_->Set(building.id, true);
-        }
-        const SimpleCity::Work work = stage.simple_->Update();
-        std::println("districts of {:.0f} m: {}, {} draws and {:.2f} M triangles for the whole city; put together in {:.1f} ms, "
-                     "{:.2f} ms each, {:.2f} ms the longest",
-                     meters, stage.simple_->DistrictCount(), stage.simple_->Draws(), static_cast<double>(stage.simple_->Triangles()) / 1.0e6,
-                     work.milliseconds, work.milliseconds / static_cast<double>(work.districts), work.longest);
-        stage.simple_->SetDistricts(meters);
-        MeasureViews(stage, std::format("levels-{:.0f}", meters).c_str(), Draw::Levels, false);
+    BuildingBatches& batches = stage.batches_;
+    const glm::vec3 middle = stage.city_->Center();
+    batches.Update(middle + glm::vec3{0.0F, 1.0e4F, 0.0F}, kScale, 0);
+    const DistrictPlan::Work all = batches.LastWork();
+    std::println("{} districts put together in {:.1f} ms, {:.2f} ms each, {:.2f} ms the longest", all.districts, all.milliseconds,
+                 all.milliseconds / static_cast<double>(all.districts), all.longest);
+    // At 150 m a second, 60 pictures a second.
+    batches.Update(middle + glm::vec3{-2000.0F * kScale, 60.0F * kScale, 0.0F}, kScale, 0);
+    std::vector<double> spent;
+    std::size_t busy = 0;
+    for (float along = -2000.0F; along < 2000.0F; along += 2.5F) {
+        batches.Update(middle + glm::vec3{along * kScale, 60.0F * kScale, 0.0F}, kScale, 0);
+        spent.push_back(batches.LastWork().milliseconds);
+        busy += batches.LastWork().districts > 0 ? 1 : 0;
     }
+    std::ranges::sort(spent);
+    std::println("flying: {} of {} pictures make districts; {:.2f} ms at 99 of 100, {:.2f} ms the longest", busy, spent.size(),
+                 spent[spent.size() * 99 / 100], spent.back());
 }
 
 void Run(const Options& options) {
@@ -137,29 +142,15 @@ void Run(const Options& options) {
         MeasureViews(stage, "today", Draw::Today, true);
         MeasureViews(stage, "medium", Draw::Medium, true);
     }
-    const WindowPictures nudged(stage.renderer_->Assets(), WindowPicture::Game);
-    std::vector<const TrialBuilding*> all;
-    for (const auto* list : {&stage.buildings_, &stage.samples_}) {
-        for (const TrialBuilding& building : *list) {
-            all.push_back(&building);
-        }
-    }
-    stage.tiles_ = LoadTiles();
-    stage.renderer_->Resize(kWidth, kHeight);
-    stage.simple_ = std::make_unique<SimpleCity>(*stage.renderer_, *stage.city_, stage.tiles_, all);
-    std::println("{} tiles; {} window cells; forms made in {:.2f} s", stage.tiles_.catalogue.tiles.size(),
-                 stage.simple_->Cells(), stage.simple_->FormSeconds());
     if (wants('w')) {
         CompareWindows(stage);
     }
     if (wants('s')) {
         CompareStyles(stage);
     }
-    stage.simple_->SetDistricts(options.district);
     if (wants('d')) {
         MeasureDistricts(stage);
     }
-    stage.simple_->SetDistricts(options.district);
     if (wants('t')) {
         MeasureViews(stage, "levels", Draw::Levels, true);
     }
@@ -168,6 +159,8 @@ void Run(const Options& options) {
     }
     if (wants('h')) {
         CompareShadows(stage);
+        CompareHours(stage);
+        CompareOpened(stage);
     }
     if (wants('f')) {
         Fly(stage);

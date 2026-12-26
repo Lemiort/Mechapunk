@@ -59,6 +59,8 @@ const float kRoomLight = 2.2;
 const float kDaylight = 0.55;
 // kKitWindowLight's luminance: emissiveColor's strength is measured against it.
 const float kLightLuminance = 0.425;
+// InteriorWindows.hpp's: simple buildings roll the same dice on the processor.
+const float kDiceNudge = 0.0137;
 // Room types: home, dorm, office, shop, leisure, empty. How often a window has
 // curtains, blinds or a roller shade.
 const float kCurtains[6] = float[](0.45, 0.35, 0.05, 0.05, 0.25, 0.0);
@@ -204,8 +206,8 @@ void main() {
     vec3 alongAxis = thinX ? axisZ : axisX;
     vec3 outAxis = thinX ? axisX : axisZ;
     float along = dot(paneCenter, alongAxis);
-    uint wall = uint(int(floor(dot(paneCenter, outAxis) * 2.0 / meter)) + 100000);
-    uint storey = uint(int(floor(paneCenter.y * 2.0 / meter)) + 100000);
+    uint wall = uint(int(floor(dot(paneCenter, outAxis) * 2.0 / meter + kDiceNudge)) + 100000);
+    uint storey = uint(int(floor(paneCenter.y * 2.0 / meter + kDiceNudge)) + 100000);
 
     // The room: as deep as room.y (a hall deeper), at least room.z wide, its
     // floor a sill below the pane (or at its foot for tall glass) and its
@@ -230,8 +232,8 @@ void main() {
 
     // The window's own dice: its room's variant, mirroring, brightness, light
     // and what hangs at its glass. A hall's bays roll their own variants.
-    uint h = hall ? Hash(uvec3(uint(int(floor(along / meter * 2.0)) + 100000), storey, wall))
-                  : Hash(uvec3(ivec3(floor(paneCenter * 3.0 / meter)) + 100000));
+    uint h = hall ? Hash(uvec3(uint(int(floor(along / meter * 2.0 + kDiceNudge)) + 100000), storey, wall))
+                  : Hash(uvec3(ivec3(floor(paneCenter * 3.0 / meter + kDiceNudge)) + 100000));
     float lod = log2(max(length(dFdx(localPos)), length(dFdy(localPos))) * atlas.z / room.z + 1e-6);
 
     // Where a ray at distance 'at' is across the room: in a room, from 0 to 1

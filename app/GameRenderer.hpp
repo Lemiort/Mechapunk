@@ -16,6 +16,7 @@
 #include "DebugRenderer.hpp"
 #include "DeferredPipeline.hpp"
 #include "Finish.hpp"
+#include "FacadeLook.hpp"
 #include "ForwardPipeline.hpp"
 #include "GBuffer.hpp"
 #include "InteriorWindowLook.hpp"
@@ -153,6 +154,9 @@ struct RenderAssets {
     // Window panes with a room behind them; null when the shader or the room
     // atlas did not load, and panes are drawn as plain glass.
     std::unique_ptr<InteriorWindowLook> windows;
+    // The walls of buildings far away; null when the tiles, the room atlas or a
+    // shader did not load, and buildings keep their pieces at any distance.
+    std::shared_ptr<FacadeLook> facades;
 };
 
 // Owns NEE's deferred pipeline and the game's render assets. Must be created

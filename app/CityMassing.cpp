@@ -13,11 +13,19 @@
 
 #include "BootAssets.hpp"
 #include "CityViewInternal.hpp"
+#include "FacadeLook.hpp"
 #include "InteriorWindows.hpp"
 #include "KitLook.hpp"
 #include "mechapunk/sim/architect/BuildingPlan.hpp"
 
 namespace mechapunk {
+namespace {
+
+Placement PlacementOf(const CityView::BuildingShape& shape) {
+    return {.center = shape.center, .facing = shape.facing, .unitsPerMeter = kS};
+}
+
+}  // namespace
 
 void CityView::LoadKitMeshes() {
     kitLoaded_ = true;
@@ -88,16 +96,28 @@ void CityView::AddKit(const sim::Building& building, const BuildingShape& shape)
     const KitParams params = PlanParamsOf(building);
     // REQ-116
     std::vector<KitPiece> pieces = GenerateBuilding(params);
+    // REQ-289: before the pieces are parted, as the facades name them by place.
+    std::optional<SimpleForm> simple;
+    if (assets_.facades != nullptr) {
+        const auto room = [&building](std::uint32_t floor) { return WindowRoomOf(building, floor); };
+        const Facades facades = FacadesOf(params, pieces, room);
+        simple = MakeSimpleForm(params, pieces, facades, assets_.facades->Tiles(), kitMeshBounds_);
+        if (simple) {
+            LightWindows(*simple, params, pieces, facades, PlacementOf(shape));
+        } else {
+            assets_.facades->Missing(facades);
+        }
+    }
     // REQ-286
     const std::vector<KitPiece> detail = TakeDetail(params, pieces);
     // The facing's quarter turn about +y turns the whole building; each
     // piece's own turn goes with it (ShapeYawDegrees, task X decision 6).
     // REQ-168
     const float turn = ShapeYawDegrees(shape);
-    const auto itemsOf = [&](const std::vector<KitPiece>& some) {
+    const auto itemsOf = [&](const std::vector<KitDraw>& draws) {
         std::vector<StaticItem> items;
-        items.reserve(some.size());
-        for (const KitDraw& draw : LookOf(some, params.seed, kitMeshBounds_)) {
+        items.reserve(draws.size());
+        for (const KitDraw& draw : draws) {
             const auto ornament = static_cast<std::size_t>(draw.ornament);
             const Mesh* mesh = draw.ornament == Ornament::None ? assets_.cube.get()
                                : draw.accent                   ? kitAccents_.at(ornament).get()
@@ -124,7 +144,14 @@ void CityView::AddKit(const sim::Building& building, const BuildingShape& shape)
         }
         return items;
     };
-    buildings_.Set(building.id.value, itemsOf(pieces), itemsOf(detail));
+    buildings_.Set(building.id.value, itemsOf(LookOf(pieces, params.seed, kitMeshBounds_)),
+                   itemsOf(LookOf(detail, params.seed, kitMeshBounds_)));
+    if (simple) {
+        std::vector<KitDraw> boxes = std::move(simple->boxes);
+        boxes.insert(boxes.end(), simple->lights.begin(), simple->lights.end());
+        boxes.insert(boxes.end(), simple->loosePanes.begin(), simple->loosePanes.end());
+        buildings_.SetSimple(assets_.facades, building.id.value, *simple, PlacementOf(shape), itemsOf(boxes));
+    }
 }
 
 // A building going up: its finished floors as bare concrete plates on columns,

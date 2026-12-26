@@ -13,7 +13,7 @@
          "y": 0,
          "cellsAcross": 4,
          "cellsUp": 4,
-         "fingerprint": "1bac3c783b3a14a0"
+         "fingerprint": "7a4f1d9d3b1581b4"
       },
       {
          "name": "dorm: punched, shopfront",
@@ -27,7 +27,7 @@
          "y": 0,
          "cellsAcross": 4,
          "cellsUp": 1,
-         "fingerprint": "416f8a71878e1337"
+         "fingerprint": "0f46ce32ec4cfb59"
       },
       {
          "name": "apartment slab: punched, shopfront",
@@ -41,7 +41,7 @@
          "y": 0,
          "cellsAcross": 4,
          "cellsUp": 1,
-         "fingerprint": "7be1d01a38847834"
+         "fingerprint": "aaca11e218736988"
       },
       {
          "name": "apartment slab: punched, pods",
@@ -55,7 +55,7 @@
          "y": 0,
          "cellsAcross": 4,
          "cellsUp": 4,
-         "fingerprint": "98cc0b9666535f7b"
+         "fingerprint": "a6bfdb99e8b35c6d"
       },
       {
          "name": "apartment slab: punched, bands",
@@ -69,7 +69,7 @@
          "y": 0,
          "cellsAcross": 4,
          "cellsUp": 4,
-         "fingerprint": "88e13cb1b09ca3bf"
+         "fingerprint": "2301fd228c985a61"
       },
       {
          "name": "apartment slab: punched, slits",
@@ -83,7 +83,7 @@
          "y": 0,
          "cellsAcross": 4,
          "cellsUp": 4,
-         "fingerprint": "7bbc7c72a998e99c"
+         "fingerprint": "d8b356a249ed1190"
       },
       {
          "name": "apartment slab: punched, portals",
@@ -97,7 +97,7 @@
          "y": 0,
          "cellsAcross": 4,
          "cellsUp": 4,
-         "fingerprint": "61ab6bd3560df54b"
+         "fingerprint": "eb4bebabbf17925d"
       },
       {
          "name": "setback block: punched, shopfront",
@@ -111,7 +111,7 @@
          "y": 0,
          "cellsAcross": 4,
          "cellsUp": 1,
-         "fingerprint": "410e86decc4410ec"
+         "fingerprint": "2a836d553ffeb9c0"
       },
       {
          "name": "setback block: punched, pods",
@@ -125,7 +125,7 @@
          "y": 256,
          "cellsAcross": 4,
          "cellsUp": 4,
-         "fingerprint": "8d4ed55b3056bc59"
+         "fingerprint": "f879dc202681b917"
       },
       {
          "name": "setback block: punched, bands",
@@ -139,7 +139,7 @@
          "y": 256,
          "cellsAcross": 4,
          "cellsUp": 4,
-         "fingerprint": "727a6ffd0c126a52"
+         "fingerprint": "969a515d48d1c68a"
       },
       {
          "name": "setback block: punched, slits",
@@ -153,7 +153,7 @@
          "y": 256,
          "cellsAcross": 4,
          "cellsUp": 4,
-         "fingerprint": "63938e120fc0853a"
+         "fingerprint": "996c88439cb2ccb2"
       },
       {
          "name": "setback block: punched, portals",
@@ -167,7 +167,7 @@
          "y": 256,
          "cellsAcross": 4,
          "cellsUp": 4,
-         "fingerprint": "a55c90d105908e3f"
+         "fingerprint": "9093b98e7e5863e1"
       },
       {
          "name": "terraced: punched, shopfront",
@@ -181,7 +181,7 @@
          "y": 256,
          "cellsAcross": 4,
          "cellsUp": 1,
-         "fingerprint": "20bdd1f468b5f432"
+         "fingerprint": "59b4fab965b0f56a"
       },
       {
          "name": "terraced: punched, pods",
@@ -195,7 +195,7 @@
          "y": 256,
          "cellsAcross": 4,
          "cellsUp": 4,
-         "fingerprint": "4a7d80b82681cc16"
+         "fingerprint": "64c254c33e77adee"
       },
       {
          "name": "terraced: punched, bands",
@@ -209,7 +209,7 @@
          "y": 256,
          "cellsAcross": 4,
          "cellsUp": 4,
-         "fingerprint": "8508255b65b01e64"
+         "fingerprint": "2927bf9af53c3258"
       },
       {
          "name": "terraced: punched, slits",
@@ -223,7 +223,7 @@
          "y": 256,
          "cellsAcross": 4,
          "cellsUp": 4,
-         "fingerprint": "d6020b16050d3228"
+         "fingerprint": "824979531a0c9c1c"
       },
       {
          "name": "terraced: punched, portals",
@@ -237,7 +237,7 @@
          "y": 512,
          "cellsAcross": 4,
          "cellsUp": 4,
-         "fingerprint": "8c4265eff53e3aed"
+         "fingerprint": "ba53a368b63ffd0b"
       },
       {
          "name": "deck access: punched, pods",
@@ -251,7 +251,7 @@
          "y": 512,
          "cellsAcross": 4,
          "cellsUp": 4,
-         "fingerprint": "b77a00082cc13fd7"
+         "fingerprint": "b8d78a5b0a1e32f9"
       },
       {
          "name": "deck access: punched, bands",
@@ -265,7 +265,7 @@
          "y": 512,
          "cellsAcross": 4,
          "cellsUp": 4,
-         "fingerprint": "b6bcff86c25d4e74"
+         "fingerprint": "7019374b3583e9c8"
       },
       {
          "name": "deck access: punched, slits",
@@ -279,7 +279,7 @@
          "y": 512,
          "cellsAcross": 4,
          "cellsUp": 4,
-         "fingerprint": "110277aaa343ad98"
+         "fingerprint": "9c85f426ddf0266c"
       },
       {
          "name": "deck access: punched, portals",
@@ -293,7 +293,7 @@
          "y": 512,
          "cellsAcross": 4,
          "cellsUp": 4,
-         "fingerprint": "94e9c80d6272811a"
+         "fingerprint": "ee1e53e7d2006712"
       },
       {
          "name": "point tower: punched",
@@ -307,7 +307,7 @@
          "y": 512,
          "cellsAcross": 4,
          "cellsUp": 1,
-         "fingerprint": "b7181e20a7fc3dc9"
+         "fingerprint": "b34eff1541d89627"
       },
       {
          "name": "point tower: punched, shopfront",
@@ -321,7 +321,7 @@
          "y": 512,
          "cellsAcross": 4,
          "cellsUp": 1,
-         "fingerprint": "b9df215022d699b4"
+         "fingerprint": "5c288fb22d329208"
       },
       {
          "name": "point tower: ribbon, no windows",
@@ -335,7 +335,7 @@
          "y": 512,
          "cellsAcross": 1,
          "cellsUp": 4,
-         "fingerprint": "c52b905ff162059e"
+         "fingerprint": "4c37deb93a289356"
       },
       {
          "name": "point tower: ribbon",
@@ -349,7 +349,7 @@
          "y": 768,
          "cellsAcross": 4,
          "cellsUp": 4,
-         "fingerprint": "17febe91459e8c2e"
+         "fingerprint": "1e148855f51ddb06"
       },
       {
          "name": "point tower: grid, no windows",
@@ -363,7 +363,7 @@
          "y": 768,
          "cellsAcross": 1,
          "cellsUp": 4,
-         "fingerprint": "934e684f3992f80e"
+         "fingerprint": "e96aa6df3bd8f366"
       },
       {
          "name": "point tower: grid",
@@ -377,7 +377,7 @@
          "y": 768,
          "cellsAcross": 4,
          "cellsUp": 4,
-         "fingerprint": "4acee89b97354969"
+         "fingerprint": "3d69acd6384811c7"
       },
       {
          "name": "point tower: louvres, no windows",
@@ -391,7 +391,7 @@
          "y": 768,
          "cellsAcross": 4,
          "cellsUp": 2,
-         "fingerprint": "e5db1bdc5f5cb041"
+         "fingerprint": "f163b64abb55c87f"
       },
       {
          "name": "skyscraper: ribbon, no windows",
@@ -405,7 +405,7 @@
          "y": 768,
          "cellsAcross": 1,
          "cellsUp": 4,
-         "fingerprint": "bb61547576e093a7"
+         "fingerprint": "9ee573a0030ae3a9"
       },
       {
          "name": "skyscraper: ribbon",
@@ -419,7 +419,7 @@
          "y": 768,
          "cellsAcross": 4,
          "cellsUp": 4,
-         "fingerprint": "156c309faac27f90"
+         "fingerprint": "aae7220b1b534604"
       },
       {
          "name": "skyscraper: grid, no windows",
@@ -433,7 +433,7 @@
          "y": 768,
          "cellsAcross": 1,
          "cellsUp": 4,
-         "fingerprint": "77bbeb8562b1f04c"
+         "fingerprint": "4eac0711a0ab6ea0"
       },
       {
          "name": "skyscraper: grid",
@@ -447,7 +447,7 @@
          "y": 768,
          "cellsAcross": 4,
          "cellsUp": 4,
-         "fingerprint": "2a172cb54819f2dc"
+         "fingerprint": "cb43946a950d4ad0"
       },
       {
          "name": "skyscraper: panoramic, no windows",
@@ -461,7 +461,7 @@
          "y": 1024,
          "cellsAcross": 1,
          "cellsUp": 4,
-         "fingerprint": "cee2b4e7f3fd408d"
+         "fingerprint": "8053f21c7686432b"
       },
       {
          "name": "skyscraper: panoramic",
@@ -475,7 +475,7 @@
          "y": 1024,
          "cellsAcross": 4,
          "cellsUp": 4,
-         "fingerprint": "6cf6bc784b8104da"
+         "fingerprint": "cc56090fad4f77d2"
       },
       {
          "name": "skyscraper: panoramic, shopfront",
@@ -489,7 +489,7 @@
          "y": 1024,
          "cellsAcross": 4,
          "cellsUp": 1,
-         "fingerprint": "24d103c723390501"
+         "fingerprint": "9d34ad377060ea3f"
       },
       {
          "name": "skyscraper: louvres, no windows",
@@ -503,7 +503,7 @@
          "y": 1024,
          "cellsAcross": 4,
          "cellsUp": 2,
-         "fingerprint": "c909a02af7c19788"
+         "fingerprint": "a7d41c95cf6fabfc"
       },
       {
          "name": "tower cluster: punched",
@@ -517,7 +517,7 @@
          "y": 1024,
          "cellsAcross": 4,
          "cellsUp": 2,
-         "fingerprint": "bd7d8290f6c14e0f"
+         "fingerprint": "e5574fbae3608dd1"
       },
       {
          "name": "tower cluster: punched, shopfront",
@@ -531,7 +531,7 @@
          "y": 1024,
          "cellsAcross": 4,
          "cellsUp": 1,
-         "fingerprint": "0ef3ef3c4fff7429"
+         "fingerprint": "d3baac49029f0787"
       },
       {
          "name": "tower cluster: ribbon, no windows",
@@ -545,7 +545,7 @@
          "y": 1024,
          "cellsAcross": 1,
          "cellsUp": 4,
-         "fingerprint": "0776226a33227788"
+         "fingerprint": "3939eefea3364bfc"
       },
       {
          "name": "tower cluster: ribbon",
@@ -559,7 +559,7 @@
          "y": 1024,
          "cellsAcross": 4,
          "cellsUp": 4,
-         "fingerprint": "766469a0b0b63220"
+         "fingerprint": "ac62142145845234"
       },
       {
          "name": "tower cluster: grid, no windows",
@@ -573,7 +573,7 @@
          "y": 1280,
          "cellsAcross": 1,
          "cellsUp": 4,
-         "fingerprint": "4a872427e25b43fb"
+         "fingerprint": "ae8bf9127790ebed"
       },
       {
          "name": "tower cluster: grid",
@@ -587,7 +587,7 @@
          "y": 1280,
          "cellsAcross": 4,
          "cellsUp": 4,
-         "fingerprint": "36098cc0db3ea4fa"
+         "fingerprint": "b03eb30d60f2ee72"
       },
       {
          "name": "tower cluster: louvres, no windows",
@@ -601,7 +601,7 @@
          "y": 1280,
          "cellsAcross": 4,
          "cellsUp": 2,
-         "fingerprint": "701d24b6ca7e7792"
+         "fingerprint": "ec0940ad890ef1ca"
       },
       {
          "name": "office tower: ribbon, no windows",
@@ -615,7 +615,7 @@
          "y": 1280,
          "cellsAcross": 1,
          "cellsUp": 4,
-         "fingerprint": "42dad75cdea0abaa"
+         "fingerprint": "8ea6bbcd4ec10782"
       },
       {
          "name": "office tower: ribbon",
@@ -629,7 +629,7 @@
          "y": 1280,
          "cellsAcross": 4,
          "cellsUp": 4,
-         "fingerprint": "e143635fb045e7d5"
+         "fingerprint": "4d6b1d39d71ae873"
       },
       {
          "name": "office tower: grid, no windows",
@@ -643,7 +643,7 @@
          "y": 1280,
          "cellsAcross": 1,
          "cellsUp": 4,
-         "fingerprint": "821da133da1a1a98"
+         "fingerprint": "6bb8191d2c72f56c"
       },
       {
          "name": "office tower: grid",
@@ -657,7 +657,7 @@
          "y": 1280,
          "cellsAcross": 4,
          "cellsUp": 4,
-         "fingerprint": "d4d23203c6e4059e"
+         "fingerprint": "1dece4b24e6e9356"
       },
       {
          "name": "office tower: panoramic, no windows",
@@ -671,7 +671,7 @@
          "y": 1280,
          "cellsAcross": 1,
          "cellsUp": 4,
-         "fingerprint": "0ab8ff0d423bd7c8"
+         "fingerprint": "924477df9d19923c"
       },
       {
          "name": "office tower: panoramic",
@@ -685,7 +685,7 @@
          "y": 1536,
          "cellsAcross": 4,
          "cellsUp": 4,
-         "fingerprint": "bbfcc41d93c40da5"
+         "fingerprint": "d677e15711a6aea3"
       },
       {
          "name": "office tower: panoramic, shopfront",
@@ -699,7 +699,7 @@
          "y": 1536,
          "cellsAcross": 4,
          "cellsUp": 1,
-         "fingerprint": "c8ed4b7fc74e46a3"
+         "fingerprint": "9d4b86514ed1edb5"
       },
       {
          "name": "office tower: louvres, no windows",
@@ -713,7 +713,7 @@
          "y": 1536,
          "cellsAcross": 4,
          "cellsUp": 2,
-         "fingerprint": "a1f93e9a0cd52821"
+         "fingerprint": "809d134e3ed0b8df"
       },
       {
          "name": "workshop shed: ribbon, hall",
@@ -727,7 +727,7 @@
          "y": 1536,
          "cellsAcross": 4,
          "cellsUp": 2,
-         "fingerprint": "c2f34e4fa4e2506a"
+         "fingerprint": "9bbfa466c4766042"
       },
       {
          "name": "mall: curtain, glass block",
@@ -741,7 +741,7 @@
          "y": 1536,
          "cellsAcross": 4,
          "cellsUp": 4,
-         "fingerprint": "39b1c43d72d2b0ff"
+         "fingerprint": "40df8f018f0e77a1"
       },
       {
          "name": "mall: blank, no windows",
@@ -755,7 +755,7 @@
          "y": 1536,
          "cellsAcross": 4,
          "cellsUp": 3,
-         "fingerprint": "0776c228decc4480"
+         "fingerprint": "858456c2cc1ac914"
       },
       {
          "name": "mini-market: deco",
@@ -769,7 +769,7 @@
          "y": 1536,
          "cellsAcross": 4,
          "cellsUp": 1,
-         "fingerprint": "d59e16c4654ff048"
+         "fingerprint": "68642802f080a3bc"
       },
       {
          "name": "mini-market: deco, shopfront",
@@ -783,7 +783,7 @@
          "y": 1536,
          "cellsAcross": 4,
          "cellsUp": 1,
-         "fingerprint": "d5d5a1b2f4c5039c"
+         "fingerprint": "18532b0c2a621f90"
       },
       {
          "name": "cinema: curtain, glass block",
@@ -797,7 +797,7 @@
          "y": 1792,
          "cellsAcross": 4,
          "cellsUp": 1,
-         "fingerprint": "ed9468d72e66fbb9"
+         "fingerprint": "fb23780e93121877"
       },
       {
          "name": "cinema: blank, hall, no windows",
@@ -811,7 +811,7 @@
          "y": 1792,
          "cellsAcross": 4,
          "cellsUp": 3,
-         "fingerprint": "414ac390e4aab738"
+         "fingerprint": "c42dca320e99b30c"
       },
       {
          "name": "theater: blank, hall, no windows",
@@ -825,7 +825,7 @@
          "y": 1792,
          "cellsAcross": 4,
          "cellsUp": 4,
-         "fingerprint": "6e380204f1e1f1f2"
+         "fingerprint": "75f2181bc8965c2a"
       },
       {
          "name": "theater: deco",
@@ -839,7 +839,7 @@
          "y": 1792,
          "cellsAcross": 4,
          "cellsUp": 1,
-         "fingerprint": "332a209a06b64a5f"
+         "fingerprint": "de602a9506e32701"
       },
       {
          "name": "police station: deco",
@@ -853,7 +853,7 @@
          "y": 1792,
          "cellsAcross": 4,
          "cellsUp": 2,
-         "fingerprint": "12a476e9f3ca9811"
+         "fingerprint": "f08a421a17c301af"
       },
       {
          "name": "hospital: deco",
@@ -867,7 +867,7 @@
          "y": 1792,
          "cellsAcross": 4,
          "cellsUp": 4,
-         "fingerprint": "b085ddba45fcd123"
+         "fingerprint": "d33b174609de1535"
       },
       {
          "name": "warehouse: ribbon",
@@ -881,7 +881,7 @@
          "y": 1792,
          "cellsAcross": 4,
          "cellsUp": 1,
-         "fingerprint": "bcd4b0adc5569907"
+         "fingerprint": "84885df711a33789"
       },
       {
          "name": "warehouse: blank, hall, no windows",
@@ -895,7 +895,7 @@
          "y": 1792,
          "cellsAcross": 4,
          "cellsUp": 2,
-         "fingerprint": "8d482f692ebadbc0"
+         "fingerprint": "a95fddcbb3a5ee54"
       },
       {
          "name": "factory: ribbon",
@@ -909,7 +909,7 @@
          "y": 2048,
          "cellsAcross": 4,
          "cellsUp": 3,
-         "fingerprint": "70e52c2f28f7a3c1"
+         "fingerprint": "f12cf59b8fe298ff"
       },
       {
          "name": "factory: ribbon, hall",
@@ -923,7 +923,7 @@
          "y": 2048,
          "cellsAcross": 4,
          "cellsUp": 3,
-         "fingerprint": "d281a39c5872d9e3"
+         "fingerprint": "1d99be9202d762f5"
       }
    ]
 }

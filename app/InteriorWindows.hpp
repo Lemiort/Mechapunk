@@ -41,6 +41,11 @@ inline constexpr std::size_t kRoomVariants = 8;
 inline constexpr std::size_t kFaceTexels = 128;
 inline constexpr float kFurnitureDepth = 0.55F;
 
+// Panes stand on whole centimetres, where the processor and the graphics card
+// may round to different sides when a pane's place rolls its dice: this moves
+// the steps off them (InteriorWindow.fsh's kDiceNudge).
+inline constexpr float kDiceNudge = 0.0137F;
+
 // A room behind a pane, in meters: how deep it runs, its least width (a narrow
 // window looks into a room wider than itself) and how high a window's sill
 // stands over its floor. Behind panorama glass a hall runs on from pane to

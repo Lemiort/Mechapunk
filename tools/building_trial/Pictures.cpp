@@ -13,6 +13,7 @@
 
 #include "GBuffer.hpp"
 #include "Stage.hpp"
+#include "Tiles.hpp"
 
 namespace mechapunk::trial {
 namespace {
@@ -102,52 +103,65 @@ void CompareWindows(Stage& stage) {
         for (const vec3 side : {vec3{0.0F, 0.0F, 1.0F}, vec3{1.0F, 0.0F, 0.0F}, vec3{0.0F, 0.0F, -1.0F}, vec3{-1.0F, 0.0F, 0.0F}}) {
             const vec3 out = Turned(*building, side);
             const float distance = size * 0.55F / std::tan(glm::radians(1.0F));
-            const Camera camera(kWidth, kHeight, 2.0F, distance - size, distance + size, middle + (out * distance), -out, {0.0F, 1.0F, 0.0F});
-            Buffers real;
-            {
-                const WindowPictures light(stage.renderer_->Assets(), WindowPicture::Light);
-                stage.Alone(*building, BuildingLevel::Full, camera, kNight);
-                real = Read(*stage.renderer_);
-            }
-            stage.simple_->Compare(true);
-            stage.Alone(*building, BuildingLevel::Simple, camera, kNight);
-            const Buffers simple = Read(*stage.renderer_);
-            stage.simple_->Compare(false);
-            for (const WallPane& pane : building->facades.panes) {
-                if (glm::dot(building->facades.walls[pane.wall].outward, side) < 0.5F) {
-                    continue;
+            // In nine parts: a slit's glass is 13 cm wide, and coarser pixels
+            // would miss it now and then.
+            const float reach = 2.0F * distance * std::tan(glm::radians(0.3F));
+            const vec3 across = glm::cross(vec3{0.0F, 1.0F, 0.0F}, out);
+            for (int part = 0; part < 9; ++part) {
+                const vec3 aim = middle + (across * static_cast<float>((part % 3) - 1) * reach * (static_cast<float>(kWidth) / kHeight)) +
+                                 (vec3{0.0F, 1.0F, 0.0F} * static_cast<float>((part / 3) - 1) * reach);
+                const Camera camera(kWidth, kHeight, 0.6F, distance - size, distance + size, aim + (out * distance), -out, {0.0F, 1.0F, 0.0F});
+                Buffers real;
+                {
+                    const WindowPictures light(stage.renderer_->Assets());
+                    stage.Alone(*building, BuildingLevel::Full, camera, kNight);
+                    real = Read(*stage.renderer_);
                 }
-                const vec3 center = ToWorld(*building, CenterOf(building->pieces[pane.piece]));
-                const vec4 clip = camera.GetViewProjectionMatrix() * vec4(center, 1.0F);
-                const int x = static_cast<int>(((clip.x / clip.w * 0.5F) + 0.5F) * kWidth);
-                const int y = static_cast<int>(((clip.y / clip.w * 0.5F) + 0.5F) * kHeight);
-                if (x < 0 || y < 0 || x >= kWidth || y >= kHeight) {
-                    continue;
+                stage.renderer_->Assets().facades->Compare(true);
+                stage.Alone(*building, BuildingLevel::Simple, camera, kNight);
+                const Buffers simple = Read(*stage.renderer_);
+                stage.renderer_->Assets().facades->Compare(false);
+                const float pixel = reach / static_cast<float>(kHeight) / kScale;
+                std::vector<int> steps{0};
+                for (int step = 1; static_cast<float>(step) * pixel <= 0.2F || step <= 2; ++step) {
+                    steps.insert(steps.end(), {step, -step, step * kWidth, -step * kWidth});
                 }
-                const auto at = static_cast<std::size_t>((y * kWidth) + x);
-                if (!IsPane(real.surface[at].x, real.surface[at].y) || glm::distance(vec3(real.position[at]), center) > 0.5F * kScale) {
-                    continue;  // Something stands before it.
-                }
-                ++seen;
-                // Its middle may be a bar of the tile's window: look around it.
-                std::size_t near = at;
-                for (const int step : {0, 1, -1, 2, -2, kWidth, -kWidth, 2 * kWidth, -2 * kWidth}) {
-                    const auto beside = static_cast<std::size_t>(std::clamp(static_cast<int>(at) + step, 0, (kWidth * kHeight) - 1));
-                    if (IsPane(simple.surface[beside].x, simple.surface[beside].y)) {
-                        near = beside;
-                        break;
+                for (const WallPane& pane : building->facades.panes) {
+                    if (glm::dot(building->facades.walls[pane.wall].outward, side) < 0.5F) {
+                        continue;
                     }
-                }
-                if (!IsPane(simple.surface[near].x, simple.surface[near].y)) {
-                    ++missing;
-                    continue;
-                }
-                const vec3 a(real.light[at]);
-                const vec3 b(simple.light[near]);
-                if ((glm::length(a) > 0.01F) != (glm::length(b) > 0.01F)) {
-                    ++lit;
-                } else if (glm::length(a - b) > 0.02F) {
-                    ++colour;
+                    const vec3 center = ToWorld(*building, CenterOf(building->pieces[pane.piece]));
+                    const vec4 clip = camera.GetViewProjectionMatrix() * vec4(center, 1.0F);
+                    const int x = static_cast<int>(((clip.x / clip.w * 0.5F) + 0.5F) * kWidth);
+                    const int y = static_cast<int>(((clip.y / clip.w * 0.5F) + 0.5F) * kHeight);
+                    if (x < 0 || y < 0 || x >= kWidth || y >= kHeight) {
+                        continue;
+                    }
+                    const auto at = static_cast<std::size_t>((y * kWidth) + x);
+                    if (!IsPane(real.surface[at].x, real.surface[at].y) || glm::distance(vec3(real.position[at]), center) > 0.5F * kScale) {
+                        continue;  // Something stands before it.
+                    }
+                    ++seen;
+                    // Its middle may be a bar of the tile's window: look around it.
+                    std::size_t near = at;
+                    for (const int step : steps) {
+                        const auto beside = static_cast<std::size_t>(std::clamp(static_cast<int>(at) + step, 0, (kWidth * kHeight) - 1));
+                        if (IsPane(simple.surface[beside].x, simple.surface[beside].y)) {
+                            near = beside;
+                            break;
+                        }
+                    }
+                    if (!IsPane(simple.surface[near].x, simple.surface[near].y)) {
+                        ++missing;
+                        continue;
+                    }
+                    const vec3 a(real.light[at]);
+                    const vec3 b(simple.light[near]);
+                    if ((glm::length(a) > 0.01F) != (glm::length(b) > 0.01F)) {
+                        ++lit;
+                    } else if (glm::length(a - b) > 0.02F) {
+                        ++colour;
+                    }
                 }
             }
         }
@@ -187,6 +201,47 @@ void CompareShadows(Stage& stage) {
                 stage.Shot(std::format("shadow-{}-{}-{}", view.name, hour, draw == Draw::Today ? "today" : "levels"));
             }
         }
+    }
+}
+
+// The sun a little further in each picture, and the light around dawn and dusk.
+void CompareHours(Stage& stage) {
+    const ViewPoint view = stage.Views()[1];
+    for (const Draw draw : {Draw::Today, Draw::Levels}) {
+        const char* const what = draw == Draw::Today ? "today" : "levels";
+        stage.Frame(draw, view.camera, 480.0, view.focus);
+        for (int step = 0; step < 6; ++step) {
+            stage.Frame(draw, view.camera, 480.0 + (0.5 * step), view.focus);
+            stage.Shot(std::format("sun-{}-{}", step, what));
+        }
+        for (const double from : {300.0, 1080.0}) {
+            for (int step = 0; step <= 8; ++step) {
+                const double minute = from + (15.0 * step);
+                stage.Frame(draw, view.camera, minute, view.focus);
+                stage.Frame(draw, view.camera, minute, view.focus);
+                stage.Shot(std::format("hour-{:04.0f}-{}", minute, what));
+            }
+        }
+    }
+}
+
+// A building opened from 600 m, closed again, for each picture of them.
+void CompareOpened(Stage& stage) {
+    const auto building = std::ranges::max_element(stage.buildings_, {}, [](const TrialBuilding& one) { return one.shape.height; });
+    const vec3 target = (building->low + building->high) * 0.5F;
+    const vec3 from = Direction(35.0F, 25.0F);
+    // A narrow view, to see it large and yet from far away.
+    const Camera camera(kWidth, kHeight, 12.0F, 1.0F, kFar, target + (from * 600.0F * kScale), -from, {0.0F, 1.0F, 0.0F});
+    for (const Draw draw : {Draw::Today, Draw::Levels}) {
+        const char* const what = draw == Draw::Today ? "today" : "levels";
+        stage.Frame(draw, camera, kNoon, target);
+        stage.Shot(std::format("opened-before-{}", what));
+        stage.open_ = sim::EntityId{building->id};
+        stage.Frame(draw, camera, kNoon, target);
+        stage.Shot(std::format("opened-open-{}", what));
+        stage.open_ = {};
+        stage.Frame(draw, camera, kNoon, target);
+        stage.Shot(std::format("opened-after-{}", what));
     }
 }
 

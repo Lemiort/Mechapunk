@@ -4,7 +4,10 @@
 #include "SimpleBuilding.hpp"
 
 #include <algorithm>
+#include <cmath>
 #include <cstddef>
+
+#include <glm/geometric.hpp>
 
 #include "BuildingBatches.hpp"
 
@@ -43,6 +46,30 @@ bool StandsApart(const KitParams& params, std::span<const Mass> masses, const Ki
                return x > static_cast<float>(mass.x0) && x < static_cast<float>(mass.x1) && z > static_cast<float>(mass.z0) &&
                       z < static_cast<float>(mass.z1);
            });
+}
+
+constexpr std::uint32_t kLightSteps = 42;  // SimpleFacade.fsh's kSteps.
+
+// InteriorWindow.fsh's dice.
+std::uint32_t Hash(std::uint32_t x, std::uint32_t y, std::uint32_t z) {
+    std::uint32_t h = (x * 2654435761U) ^ (y * 2246822519U) ^ (z * 3266489917U);
+    h ^= h >> 15U;
+    h *= 2246822519U;
+    h ^= h >> 13U;
+    h *= 3266489917U;
+    h ^= h >> 16U;
+    return h;
+}
+float Roll(std::uint32_t h, std::uint32_t salt) { return static_cast<float>(Hash(h, salt, 7U) & 65535U) / 65535.0F; }
+std::uint32_t Step(float at) { return static_cast<std::uint32_t>(static_cast<int>(std::floor(at + kDiceNudge)) + 100000); }
+
+// Which of SimpleFacade.fsh's lights (InteriorWindow.fsh's LightColor).
+std::uint32_t LightIndex(std::uint32_t lamp, WindowRoom room) {
+    const float r = Roll(lamp, 11U);
+    if (room == WindowRoom::Leisure && r < 0.5F) {
+        return r < 0.25F ? 0 : 1;
+    }
+    return r < 0.5F ? 2 : r < 0.7F ? 3 : r < 0.88F ? 4 : 5;
 }
 
 }  // namespace
@@ -119,6 +146,57 @@ std::optional<SimpleForm> MakeSimpleForm(const KitParams& params, std::span<cons
             .push_back(draw);
     }
     return form;
+}
+
+vec3 Placement::Turned(vec3 direction) const {
+    switch (facing) {
+        case 1: return {direction.z, direction.y, -direction.x};
+        case 2: return {-direction.x, direction.y, -direction.z};
+        case 3: return {-direction.z, direction.y, direction.x};
+        default: return direction;
+    }
+}
+
+void LightWindows(SimpleForm& form, const KitParams& params, std::span<const KitPiece> pieces, const Facades& facades,
+                  const Placement& placement) {
+    std::vector<const SimpleWall*> walls(facades.walls.size(), nullptr);
+    std::uint32_t cells = 0;
+    for (SimpleWall& wall : form.walls) {
+        wall.firstCell = cells;
+        cells += wall.wall.cells * (wall.wall.endFloor - wall.wall.firstFloor);
+        walls[wall.facade] = &wall;
+    }
+    form.windows.assign(cells, {});
+    for (const WallPane& at : facades.panes) {
+        if (walls[at.wall] == nullptr) {
+            continue;
+        }
+        const FacadeWall& wall = walls[at.wall]->wall;
+        const KitPiece& pane = pieces[at.piece];
+        const vec3 size = pane.maximum - pane.minimum;
+        const vec3 center = placement.ToWorld((pane.minimum + pane.maximum) * 0.5F) / placement.unitsPerMeter;
+        glm::uvec2 dice{0U};
+        std::uint32_t lamp = 0;
+        if (pane.kind == PieceKind::Panorama) {
+            // The pane's box turns with the building, not with its wall.
+            const bool thinX = size.x < size.z;
+            const vec3 out = placement.Turned(thinX ? vec3{1.0F, 0.0F, 0.0F} : vec3{0.0F, 0.0F, 1.0F});
+            const vec3 along = placement.Turned(thinX ? vec3{0.0F, 0.0F, 1.0F} : vec3{1.0F, 0.0F, 0.0F});
+            const std::uint32_t storey = Step(center.y * 2.0F);
+            const std::uint32_t face = Step(glm::dot(center, out) * 2.0F);
+            dice = {Hash(Step(glm::dot(center, along) * 2.0F), storey, face), ((storey - 99000U) << 20U) | face};
+            lamp = Hash(storey, face, 3U);
+        } else {
+            lamp = Hash(Step(center.x * 3.0F), Step(center.y * 3.0F), Step(center.z * 3.0F));
+            dice = {lamp, 0U};
+        }
+        WindowCell& cell = form.windows[walls[at.wall]->firstCell + (at.row * wall.cells) + at.column];
+        cell.dice.at(at.number) = dice;
+        if (WindowLit(params.seed, pane.floor, pane.index)) {
+            const auto step = static_cast<std::uint32_t>(std::lround(Roll(lamp, 12U) * static_cast<float>(kLightSteps - 1)));
+            cell.light.at(at.number) = static_cast<std::uint8_t>(1 + (LightIndex(lamp, wall.kind.room) * kLightSteps) + step);
+        }
+    }
 }
 
 }  // namespace mechapunk

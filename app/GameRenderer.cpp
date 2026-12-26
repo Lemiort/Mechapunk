@@ -388,6 +388,15 @@ std::vector<GameRenderer::GlStep> GameRenderer::GlSteps() {
                          spdlog::warn("interior windows off: {}", error.what());
                      }
                  }
+                 // REQ-289: a file that did not load drew its warning then.
+                 if (prepared_ != nullptr && prepared_->facades.Whole() && assets_.windows != nullptr) {
+                     try {
+                         assets_.facades = std::make_shared<FacadeLook>(meshShader_, prepared_->facades,
+                                                                        assets_.windows->Atlas());
+                     } catch (const std::exception& error) {
+                         spdlog::warn("simple buildings off: {}", error.what());
+                     }
+                 }
              }},
         {.label = "Building primitive meshes",
          .run =

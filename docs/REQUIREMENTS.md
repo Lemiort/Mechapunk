@@ -62,7 +62,7 @@ Code and tests carry bare tags (`// REQ-XXX` in C++, `# REQ-XXX` in scripts); `r
 | REQ-285 | BL1 - The trial | Implemented | building-levels.md |
 | REQ-286 | BL2 - Batches by building, and the medium level | Implemented | building-levels.md |
 | REQ-287 | BL3 - The facade tiles and the tool that bakes them | Implemented | building-levels.md |
-| REQ-288 | BL4 - Simple forms and the window map | Open | building-levels.md |
+| REQ-288 | BL4 - Simple forms and the window map | Implemented | building-levels.md |
 | REQ-289 | BL5 - Districts: the simple level in the game | Open | building-levels.md |
 | REQ-290 | BL6 - The viaduct from afar | Implemented | building-levels.md |
 | REQ-291 | BL7 - Pictures approved, limits measured, documents | Open | building-levels.md |

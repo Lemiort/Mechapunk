@@ -7,12 +7,16 @@
 #include <utility>
 
 #include <glm/common.hpp>
+#include <glm/geometric.hpp>
 
 namespace mechapunk {
 namespace {
 
 // Lower frames on a roof are the edges of its hatches and lights.
 constexpr float kMastMeters = 0.7F;
+// A camera that moves further than this in a picture has jumped, and nobody
+// sees the levels change.
+constexpr float kJumpMeters = 200.0F;
 
 }  // namespace
 
@@ -82,12 +86,55 @@ void BuildingBatches::Set(std::uint64_t building, std::span<const StaticCopy> al
     entries_.insert_or_assign(building, std::move(entry));
 }
 
-void BuildingBatches::Submit(RenderQueue& queue, glm::vec3 eye, float unitsPerMeter, std::uint64_t open) {
+// REQ-289
+void BuildingBatches::SetSimple(const std::shared_ptr<FacadeLook>& look, std::uint64_t building, const SimpleForm& form,
+                                const Placement& placement, std::span<const StaticCopy> boxes) {
+    if (districts_ == nullptr) {
+        districts_ = std::make_unique<BuildingDistricts>(look, placement.unitsPerMeter);
+    }
+    districts_->Set(building, form, placement, boxes);
+}
+
+void BuildingBatches::Simplify(std::uint64_t building) {
+    districts_->Plan().Want(building, true, true);
+    work_ = districts_->Update({}, false);
+}
+
+void BuildingBatches::Remove(std::uint64_t building) {
+    entries_.erase(building);
+    if (districts_ != nullptr) {
+        districts_->Remove(building);
+    }
+}
+
+void BuildingBatches::Update(glm::vec3 eye, float unitsPerMeter, std::uint64_t open) {
     for (auto& [building, entry] : entries_) {
-        // An open building is drawn from close by when it is closed again.
         const float meters = DistanceToBox(eye, entry.box.min, entry.box.max) / unitsPerMeter;
-        entry.level = LevelAt(meters, entry.level, false);
-        Submit(queue, entry, PartsAt(*entry.level, building == open));
+        const bool hasSimple = districts_ != nullptr && districts_->Plan().Has(building);
+        entry.level = LevelAt(meters, entry.level, hasSimple && building != open);
+        if (hasSimple) {
+            // An opened building leaves its district at once; one that only
+            // changed its level may wait.
+            districts_->Plan().Want(building, *entry.level == BuildingLevel::Simple, building == open);
+        }
+    }
+    if (districts_ != nullptr) {
+        const bool jumped = !eye_ || glm::distance(*eye_, eye) > kJumpMeters * unitsPerMeter;
+        work_ = districts_->Update(eye, jumped);
+    }
+    eye_ = eye;
+}
+
+void BuildingBatches::Submit(RenderQueue& queue, glm::vec3 eye, float unitsPerMeter, std::uint64_t open) {
+    Update(eye, unitsPerMeter, open);
+    if (districts_ != nullptr) {
+        districts_->Submit(queue);
+    }
+    // The others by their own batches, also those that wait to become simple.
+    for (const auto& [building, entry] : entries_) {
+        if (!IsSimple(building)) {
+            Submit(queue, entry, PartsAt(*entry.level, building == open));
+        }
     }
 }
 

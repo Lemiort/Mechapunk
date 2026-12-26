@@ -15,6 +15,7 @@
 #include "FacadeKinds.hpp"
 #include "FacadeTiles.hpp"
 #include "KitLook.hpp"
+#include "WindowMap.hpp"
 
 namespace mechapunk {
 
@@ -22,6 +23,7 @@ struct SimpleWall {
     FacadeWall wall;
     std::uint32_t facade{};  // Which of Facades::walls it is.
     std::uint32_t tile{};    // Its place in the catalogue.
+    std::uint32_t firstCell{};  // Of SimpleForm::windows; row by row, from the lower left.
 };
 
 struct SimpleForm {
@@ -29,6 +31,7 @@ struct SimpleForm {
     std::vector<KitDraw> boxes;       // Roofs, parapets, roof gear, walkways.
     std::vector<KitDraw> lights;      // Neon, signs, beacons.
     std::vector<KitDraw> loosePanes;  // Glass without a tile, with its room.
+    std::vector<WindowCell> windows;  // Of all walls (LightWindows).
 };
 
 // Whether the simple form draws the piece by itself, so that no tile shows it.
@@ -38,5 +41,21 @@ struct SimpleForm {
 [[nodiscard]] std::optional<SimpleForm> MakeSimpleForm(const KitParams& params, std::span<const KitPiece> pieces,
                                                        const Facades& facades, const TileCatalogue& tiles,
                                                        const KitMeshes& meshes);
+
+// Where a building stands in the world.
+struct Placement {
+    glm::vec3 center{0.0F};  // Of its lot on the ground, in world units.
+    std::uint8_t facing{};   // Quarter turns about +y.
+    float unitsPerMeter{1.0F};
+    // A direction of the lot, in the world.
+    [[nodiscard]] glm::vec3 Turned(glm::vec3 direction) const;
+    // A place on the lot in metres, in the world.
+    [[nodiscard]] glm::vec3 ToWorld(glm::vec3 meters) const { return center + (Turned(meters) * unitsPerMeter); }
+};
+
+// Fills SimpleForm::windows: the panes WindowLit lights, and the light and room
+// InteriorWindow.fsh gives each pane by its place in the world.
+void LightWindows(SimpleForm& form, const KitParams& params, std::span<const KitPiece> pieces, const Facades& facades,
+                  const Placement& placement);
 
 }  // namespace mechapunk

@@ -51,6 +51,8 @@ struct BuildingTrial {
                                             const std::function<bool(const KitPiece&)>& keep);
     static std::vector<trial::Item> ItemsOf(CityView& view, const trial::TrialBuilding& building, std::span<const KitDraw> draws);
     static const KitMeshes& Meshes(CityView& view);
+    // Gives the building its simple form, as CityView::AddKit does.
+    static void SetSimple(CityView& view, const trial::TrialBuilding& building, BuildingBatches& batches);
     // Whether viaducts far away are drawn as beams.
     static void SetBeams(CityView& view, bool beams) { view.tracks_.beams = beams; }
     static GBuffer& Buffer(GameRenderer& renderer) { return *renderer.gBuffer_; }

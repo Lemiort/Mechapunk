@@ -19,9 +19,7 @@
 #include "Camera.hpp"
 #include "RobotCast.hpp"
 #include "Scene.hpp"
-#include "Simple.hpp"
 #include "SimulationHost.hpp"
-#include "Tiles.hpp"
 
 namespace mechapunk::trial {
 
@@ -66,7 +64,8 @@ public:
           std::uint64_t samples);
 
     void Light(double minute, glm::vec3 focus);
-    void SetLevels(Draw draw, const Camera& camera);
+    // Queues the buildings.
+    void SubmitBuildings(Draw draw, const Camera& camera);
     void Frame(Draw draw, const Camera& camera, double minute, glm::vec3 focus);
     [[nodiscard]] Times Measure(Draw draw, const ViewPoint& view, double minute);
     // One building alone on the ground, at one level.
@@ -89,10 +88,9 @@ public:
     BuildingBatches batches_;
     BuildingBatches sampleBatches_;
     std::map<std::uint64_t, BuildingLevel> levels_;
-    Tiles tiles_;
-    std::unique_ptr<SimpleCity> simple_;
     RenderQueue queue_;
     Leave leave_;
+    sim::EntityId open_;  // The building that is open.
     std::function<void(Scene&)> tweak_;  // Runs before each picture is drawn.
 };
 
@@ -101,6 +99,8 @@ void CompareStyles(Stage& stage);
 void CompareWindows(Stage& stage);
 void CompareNights(Stage& stage);
 void CompareShadows(Stage& stage);
+void CompareHours(Stage& stage);
+void CompareOpened(Stage& stage);
 void Fly(Stage& stage);
 // What a picture's time is spent on (Costs.cpp).
 void MeasureCosts(Stage& stage, const RenderSettings& settings);

@@ -203,6 +203,9 @@ void CityView::UpdateLights(Scene& scene, double minuteOfDay,
     if (assets_.windows != nullptr) {
         assets_.windows->SetGlow(neon);
     }
+    if (assets_.facades != nullptr) {
+        assets_.facades->SetGlow(neon);
+    }
     const auto points = scene.GetPointLights();
     std::vector<vec3> neonPositions;
     neonPositions.reserve(neons_.size());

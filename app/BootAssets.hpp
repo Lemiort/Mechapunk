@@ -18,6 +18,7 @@
 #include <vector>
 
 #include "AsyncAssetLoader.hpp"
+#include "FacadeLook.hpp"
 #include "ModelLoader.hpp"
 #include "Texture.hpp"
 
@@ -62,6 +63,10 @@ inline constexpr const char* kPosterDirectory = "textures/ads/";
 // The interiors atlas the window panes read their rooms from. Optional: a
 // missing atlas leaves the panes plain glass, as today's catch does.
 inline constexpr const char* kInteriorsAtlas = "textures/interiors.png";
+
+// The facade tiles of simple buildings (FacadeTiles.hpp). Optional: with any
+// of the files missing, buildings keep their pieces at any distance.
+inline constexpr const char* kFacadeDirectory = "textures/facades/";
 
 // The three primitive models the renderer's first meshes are built from.
 // Required - the city cannot be drawn without them.
@@ -118,6 +123,8 @@ struct BootAssets {
     std::map<int, DecodedImage> posters;
     // The interiors atlas (kInteriorsAtlas): optional.
     std::optional<DecodedImage> interiors;
+    // The facade tiles (kFacadeDirectory): optional.
+    FacadeFiles facades;
     // The models by path, relative to the working directory: the three
     // primitives (kPrimitiveModels), required, and the city's - the kit
     // ornaments with their _accent and _soft variants, the robot parts, the

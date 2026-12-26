@@ -103,6 +103,8 @@ add_executable(
     FacadeKindsTests.cpp
     FacadeTilesTests.cpp
     SimpleBuildingTests.cpp
+    WindowMapTests.cpp
+    BuildingDistrictsTests.cpp
     MassingTests.cpp
     KitCornerTests.cpp
     BuildingPlanTests.cpp

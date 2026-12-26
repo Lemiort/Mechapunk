@@ -3,6 +3,9 @@
 
 #include "Buildings.hpp"
 
+#include <stdexcept>
+#include <string>
+
 #include <algorithm>
 #include <iterator>
 #include <span>
@@ -65,6 +68,24 @@ std::vector<trial::Item> BuildingTrial::ItemsOf(CityView& view, const trial::Tri
     std::vector<KitPiece> kept;
     std::ranges::copy_if(building.pieces, std::back_inserter(kept), keep);
     return ItemsOf(view, building, LookOf(kept, building.params.seed, Meshes(view)));
+}
+
+void BuildingTrial::SetSimple(CityView& view, const trial::TrialBuilding& building, BuildingBatches& batches) {
+    const auto& facades = view.assets_.facades;
+    if (facades == nullptr) {
+        throw std::runtime_error("no facade tiles");
+    }
+    auto form = MakeSimpleForm(building.params, building.pieces, building.facades, facades->Tiles(), Meshes(view));
+    if (!form) {
+        throw std::runtime_error(std::string("a wall without a tile: ") + RulesOf(building.params.style).name);
+    }
+    const Placement placement{.center = building.shape.center, .facing = building.shape.facing, .unitsPerMeter = trial::kScale};
+    LightWindows(*form, building.params, building.pieces, building.facades, placement);
+    std::vector<KitDraw> boxes;
+    for (const auto* draws : {&form->boxes, &form->lights, &form->loosePanes}) {
+        boxes.insert(boxes.end(), draws->begin(), draws->end());
+    }
+    batches.SetSimple(facades, building.id, *form, placement, ItemsOf(view, building, boxes));
 }
 
 const KitMeshes& BuildingTrial::Meshes(CityView& view) {

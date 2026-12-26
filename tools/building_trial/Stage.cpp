@@ -121,26 +121,32 @@ Stage::Stage(const std::filesystem::path& save, const std::filesystem::path& set
 
 void Stage::Light(double minute, glm::vec3 focus) {
     city_->SyncLights(scene_);
-    city_->UpdateLights(scene_, minute, {}, focus, 0.0F);
+    city_->UpdateLights(scene_, minute, {.building = open_}, focus, 0.0F);
     renderer_->SetSky(CityView::SkyAt(minute, 0.0F));
-    if (simple_ != nullptr) {
-        const auto lit = renderer_->Assets().windows->Get(WindowRoom::Home, true, false);
-        simple_->SetGlow(lit->GetEmissiveColor().x / kKitWindowLight.x);
-    }
 }
 
-void Stage::SetLevels(Draw draw, const Camera& camera) {
-    for (const TrialBuilding& building : buildings_) {
+void Stage::SubmitBuildings(Draw draw, const Camera& camera) {
+    if (draw == Draw::Levels) {
+        batches_.Update(camera.GetPos(), kScale, open_.value);
+    }
+    for (const auto& [id, entry] : batches_.Entries()) {
+        const auto before = levels_.find(id);
         BuildingLevel level = BuildingLevel::Full;
-        const auto before = levels_.find(building.id);
-        if (draw != Draw::Today) {
-            const float distance = DistanceToBox(camera.GetPos(), building.low, building.high) / kScale;
-            level = LevelAt(distance, before == levels_.end() ? std::nullopt : std::optional{before->second}, draw == Draw::Levels);
+        if (draw == Draw::Levels) {
+            // Those that wait to become simple are drawn as medium.
+            level = batches_.IsSimple(id) ? BuildingLevel::Simple : std::min(*entry.level, BuildingLevel::Medium);
+        } else if (draw == Draw::Medium) {
+            const float distance = DistanceToBox(camera.GetPos(), entry.box.min, entry.box.max) / kScale;
+            level = LevelAt(distance, before == levels_.end() ? std::nullopt : std::optional{before->second}, false);
         }
-        if (simple_ != nullptr) {
-            simple_->Set(building.id, level == BuildingLevel::Simple);
+        levels_[id] = level;
+        const bool left = level == BuildingLevel::Full ? leave_.full : leave_.medium;
+        if (level != BuildingLevel::Simple && !left) {
+            BuildingBatches::Submit(queue_, entry, PartsAt(level, id == open_.value));
         }
-        levels_[building.id] = level;
+    }
+    if (draw == Draw::Levels && !leave_.simple) {
+        batches_.Districts()->Submit(queue_);
     }
 }
 
@@ -148,7 +154,7 @@ void Stage::Frame(Draw draw, const Camera& camera, double minute, glm::vec3 focu
     queue_.Clear();
     cast_->Begin(1.0F / 60.0F, true, frame_->directory);
     if (!leave_.rest) {
-        city_->Submit(queue_, *frame_, host_->RenderTick(), {}, 1.0F, camera.GetPos());
+        city_->Submit(queue_, *frame_, host_->RenderTick(), {.building = open_}, 1.0F, camera.GetPos());
         if (leave_.city) {
             queue_.Clear();
         }
@@ -157,26 +163,7 @@ void Stage::Frame(Draw draw, const Camera& camera, double minute, glm::vec3 focu
         }
     }
     Light(minute, focus);
-    SetLevels(draw, camera);
-    if (draw == Draw::Medium) {
-        // As the game draws them.
-        batches_.Submit(queue_, camera.GetPos(), kScale, 0);
-    }
-    for (const auto& [id, level] : levels_) {
-        if (draw == Draw::Medium) {
-            break;
-        }
-        const bool left = level == BuildingLevel::Full ? leave_.full : leave_.medium;
-        if (level != BuildingLevel::Simple && !left) {
-            BuildingBatches::Submit(queue_, batches_.Entries().at(id), PartsAt(level, false));
-        }
-    }
-    if (simple_ != nullptr) {
-        simple_->Update();
-        if (!leave_.simple) {
-            simple_->Submit(queue_);
-        }
-    }
+    SubmitBuildings(draw, camera);
     if (tweak_) {
         tweak_(scene_);
     }
@@ -214,10 +201,10 @@ Times Stage::Measure(Draw draw, const ViewPoint& view, double minute) {
 }
 
 void Stage::Alone(const TrialBuilding& building, BuildingLevel level, const Camera& camera, double minute) {
+    BuildingBatches simple;
     if (level == BuildingLevel::Simple) {
-        simple_->SetDistricts(1000.0F);
-        simple_->Set(building.id, true);
-        simple_->Update();
+        BuildingTrial::SetSimple(*city_, building, simple);
+        simple.Simplify(building.id);
     }
     for (int frame = 0; frame < 2; ++frame) {
         queue_.Clear();
@@ -226,7 +213,7 @@ void Stage::Alone(const TrialBuilding& building, BuildingLevel level, const Came
                                 Transform{.position = building.shape.center, .rotationDegrees = {0.0F, 0.0F, 0.0F}, .scale = {60.0F, 1.0F, 60.0F}},
                                 renderer_->Assets().land);
         if (level == BuildingLevel::Simple) {
-            simple_->Submit(queue_);
+            simple.Districts()->Submit(queue_);
         } else {
             const auto& entries = batches_.Entries().contains(building.id) ? batches_.Entries() : sampleBatches_.Entries();
             BuildingBatches::Submit(queue_, entries.at(building.id), PartsAt(level, false));

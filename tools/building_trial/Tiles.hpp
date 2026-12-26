@@ -1,48 +1,21 @@
 #pragma once
 
 // REQ-285
-// The shipped facade tiles as textures (FacadeTiles.hpp), one layer of an array
-// texture each, and the window shader changed so that windows can be compared.
+// The window shader changed so that the panes of real and simple buildings can
+// be compared.
 
-#include <glad/gl.h>
-
-#include <array>
-#include <cstdint>
 #include <memory>
 
 #include "Buildings.hpp"
-#include "FacadeTiles.hpp"
+#include "Shader.hpp"
 
 namespace mechapunk::trial {
 
-// Which of the tiles' pictures.
-enum TilePicture : std::uint8_t {
-    TileColor,    // sRGB
-    TileSurface,  // the normal's right and up, metallic, roughness
-    TilePane,     // 0 on the wall, else what SimpleFacade.fsh reads, 16 bits each
-    kTilePictures
-};
-
-struct Tiles {
-    TileCatalogue catalogue;
-    std::array<GLuint, kTilePictures> pictures{};
-};
-
-// From textures/facades. Throws when they cannot be read.
-[[nodiscard]] Tiles LoadTiles();
-
-// Added to a pane's place, in steps of the windows' dice.
-inline constexpr float kNudge = 0.0137F;
-
-// The interior window shader changed for a purpose: what it writes as light.
-enum class WindowPicture : std::uint8_t {
-    Game,   // as the game draws it, but for kNudge
-    Light,  // the light's colour alone, to compare windows
-};
-// Draws the game's window panes with a changed shader until destroyed.
+// Draws the game's window panes with the light's colour alone until destroyed,
+// as FacadeLook::Compare does simple buildings'.
 class WindowPictures {
 public:
-    WindowPictures(RenderAssets& assets, WindowPicture picture);
+    explicit WindowPictures(RenderAssets& assets);
     ~WindowPictures();
     WindowPictures(const WindowPictures&) = delete;
     WindowPictures& operator=(const WindowPictures&) = delete;

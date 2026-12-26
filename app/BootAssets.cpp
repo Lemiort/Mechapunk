@@ -167,6 +167,31 @@ void EnqueueBootAssets(AsyncAssetLoader& loader, BootAssets& assets) {
                        assets.interiors = std::move(image);
                    });
 
+    // REQ-289
+    const std::string facades{kFacadeDirectory};
+    loader.Enqueue(
+        facades + "facades.json",
+        [path = facades + "facades.json"] {
+            auto tiles = ReadTileCatalogue(path);
+            if (!tiles) {
+                throw std::runtime_error{tiles.error()};
+            }
+            return *std::move(tiles);
+        },
+        [&assets, path = facades + "facades.json"](std::expected<TileCatalogue, std::exception_ptr> result) {
+            if (result) {
+                assets.facades.catalogue = std::move(*result);
+            } else {
+                NoteBootFailure(assets, path, false, result.error());
+            }
+        });
+    enqueueTexture(facades + "facades_base.png", ColorSpace::Srgb, false,
+                   [&assets](DecodedImage image) { assets.facades.base = std::move(image); });
+    enqueueTexture(facades + "facades_surface.png", ColorSpace::Linear, false,
+                   [&assets](DecodedImage image) { assets.facades.surface = std::move(image); });
+    enqueueTexture(facades + "facades_panes.png", ColorSpace::Linear, false,
+                   [&assets](DecodedImage image) { assets.facades.panes = std::move(image); });
+
     // The three primitives: required, imported on a worker like the NEE
     // demo's model tasks. LoadModelData throws what the mesh path
     // constructor has always thrown.
