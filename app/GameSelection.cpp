@@ -50,19 +50,11 @@ void Game::Click(double cursorX, double cursorY) {
             jumpTo_ = pick->robot;
         }
         worldClickAt_ = glfwGetTime();
-        selection_.robot = pick->robot;
-        selection_.room = {};
-        selection_.organization = {};
-    } else if (pick->room.IsValid()) {
-        selection_.room = pick->room;
-        selection_.robot = {};
-        selection_.organization = {};
-    } else if (pick->building != selection_.building) {
-        OpenBuilding(pick->building);
+        selection_ = AfterClick(selection_, *pick);
+    } else if (pick->room.IsValid() || pick->building == selection_.building) {
+        selection_ = AfterClick(selection_, *pick);
     } else {
-        selection_.room = {};
-        selection_.robot = {};
-        selection_.organization = {};
+        OpenBuilding(pick->building);
     }
 }
 
@@ -94,36 +86,14 @@ void Game::ChangeFloor(int delta) {
 
 // REQ-006
 void Game::ApplySelection(const Selection& next) {
-    if (next.organization.IsValid() && !next.robot.IsValid() &&
-        !next.room.IsValid() && !next.building.IsValid()) {
-        selection_.organization = next.organization;
-        selection_.robot = {};
-        selection_.room = {};
-        // A page selected in place names no gang and no project, so neither
-        // page is what the player is looking at any more.
-        selection_.gang = {};
-        selection_.project = {};
-        return;
-    }
     if (!next.building.IsValid()) {
-        selection_ = next;
-        selection_.organization = {};
+        selection_ = AfterRequest(selection_, next, 0);
         return;
     }
     if (next.building != selection_.building) {
         OpenBuilding(next.building);
     }
-    const std::uint32_t floors = city_.Floors(next.building);
-    selection_.floor = std::min(next.floor, floors > 0 ? floors - 1 : 0);
-    selection_.room = next.room;
-    selection_.robot = next.robot;
-    selection_.organization = {};
-    // OpenBuilding replaced the whole selection, so the gang has to be
-    // put back: a gang link names its turf to move the camera and the
-    // gang to choose the page, and both must survive. A project link
-    // names its building and the project the same way.
-    selection_.gang = next.gang;
-    selection_.project = next.project;
+    selection_ = AfterRequest(selection_, next, city_.Floors(next.building));
     camera_.FocusTarget(
         city_.FloorCenter(selection_.building, selection_.floor));
 }

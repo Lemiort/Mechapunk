@@ -7,7 +7,7 @@ The same tree gives the same report: no timestamps, every list sorted.
 
 - REQs in the registry: 296 (285 implemented rules, 10 open, 1 paused)
 - Code coverage: 263 of 263 rules with code of their own (100.0%) carry an implementation tag
-- Test coverage: 231 of 251 testable rules (92.0%) carry a test tag; 20 are genuine test gaps
+- Test coverage: 232 of 251 testable rules (92.4%) carry a test tag; 19 are genuine test gaps
 - No test expected: 20 visual rules, checked by eye, and 14 retired-save or historical-proof rules
 
 ### Anomalies
@@ -31,9 +31,9 @@ The same tree gives the same report: no timestamps, every list sorted.
   REQ-001, REQ-002, REQ-003, REQ-004, REQ-014, REQ-031, REQ-034, REQ-077, REQ-134, REQ-138, REQ-196
   REQ-199, REQ-202, REQ-203, REQ-204, REQ-205, REQ-206, REQ-214, REQ-217, REQ-225
 - Visual rules that carry a test tag, so the marker is wrong (0): none
-- Testable rules with no test tag, the genuine test gaps (20):
-  REQ-006, REQ-040, REQ-043, REQ-113, REQ-124, REQ-158, REQ-197, REQ-198, REQ-200, REQ-201, REQ-219
-  REQ-220, REQ-221, REQ-222, REQ-223, REQ-224, REQ-232, REQ-233, REQ-241, REQ-266
+- Testable rules with no test tag, the genuine test gaps (19):
+  REQ-040, REQ-043, REQ-113, REQ-124, REQ-158, REQ-197, REQ-198, REQ-200, REQ-201, REQ-219, REQ-220
+  REQ-221, REQ-222, REQ-223, REQ-224, REQ-232, REQ-233, REQ-241, REQ-266
 - Code tags for REQs the registry does not know (0): none
 - Open or paused steps missing from the ROADMAP recommended order (0): none
 - Registry entries breaking the one-entry-per-line format (0): none
@@ -79,9 +79,9 @@ Covered counts a rule with both a code tag and a test tag, plus the test-side ru
 | simulation-speed.md | 7 | 0 | 7 | 7 | 0 | 7/7 (100%) |
 | streets-and-lots.md | 14 | 0 | 13 | 12 | 0 | 12/14 (86%) |
 | testing-and-tooling.md | 10 | 1 | 6 | 10 | 0 | 10/10 (100%) |
-| ui-and-chronicle.md | 14 | 1 | 14 | 9 | 4 | 9/10 (90%) |
+| ui-and-chronicle.md | 14 | 1 | 14 | 10 | 4 | 10/10 (100%) |
 | walks-and-routes.md | 13 | 0 | 13 | 13 | 0 | 13/13 (100%) |
-| **All files** | 285 | 11 | 268 | 231 | 20 | 230/265 (87%) |
+| **All files** | 285 | 11 | 268 | 232 | 20 | 231/265 (87%) |
 
 ## 4. Traceability matrix
 
@@ -96,7 +96,7 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ-279 | Implemented | What a robot is made of and wears are its items, save version 84 (game 0.84.0). Every robot wears the parts and garments of the look `ChooseLook` draw… | `sim/include/mechapunk/sim/Save.hpp:28`, `sim/include/mechapunk/sim/Wardrobe.hpp:140`, `sim/include/mechapunk/sim/Wardrobe.hpp:145`, `sim/include/mechapunk/sim/Wardrobe.hpp:149`, `sim/include/mechapunk/sim/Wardrobe.hpp:154` +6 more | `tests/DressingTests.cpp:1`, `tests/ValidationTests.cpp:316` |
 | REQ-280 | Implemented | All parts, clips and pictures are in `assets/robots/` (103 parts, 64 outfits, 197 MB in 790 files, largest 18.7 MB) with `CREDITS.md`, copied beside t… | `scripts/pack_robot_parts.py:1` | `tests/RobotAssetsTests.cpp:233` |
 | REQ-281 | Implemented | The robot parts are loaded at the start and each robot's look comes from its items. `RobotLook` picks parts and fits through the outfit table; a missi… | `app/BootAssets.cpp:202`, `app/RobotLook.cpp:1`, `app/RobotStore.cpp:1`, `app/Startup.cpp:438` | `tests/RobotLookTests.cpp:1` |
-| REQ-282 | Implemented | The city draws its robots from their parts: walkers, riders and the robots of the open floor, standing, sitting, lying and walking, with today's place… | `app/CityRobots.cpp:278`, `app/CityRobots.cpp:294`, `app/CityView.cpp:613`, `app/CityView.hpp:121`, `app/Game.hpp:167` +10 more | `tests/RobotCrowdsTests.cpp:93`, `tests/RobotMotionTests.cpp:1`, `tests/ShadowReachTests.cpp:2`, `tests/SimulationHostTests.cpp:324` |
+| REQ-282 | Implemented | The city draws its robots from their parts: walkers, riders and the robots of the open floor, standing, sitting, lying and walking, with today's place… | `app/CityRobots.cpp:278`, `app/CityRobots.cpp:294`, `app/CityView.cpp:613`, `app/CityView.hpp:93`, `app/Game.hpp:167` +10 more | `tests/RobotCrowdsTests.cpp:93`, `tests/RobotMotionTests.cpp:1`, `tests/ShadowReachTests.cpp:2`, `tests/SimulationHostTests.cpp:324` |
 | REQ-283 | Implemented | Parts of robots seen up close get their full-size pictures. A part wants them once the tallest robot in view that wears it is 300 pixels high, and unt… | `app/RobotCast.cpp:98`, `app/RobotPictures.cpp:1` | `tests/RobotPicturesTests.cpp:1` |
 | REQ-284 | Implemented | Robots are drawn only from their parts. The box figure, its models (`assets/models/robot`, `assets/forma/robot_*.forma`) and its tests are gone, and s… | `app/RobotCast.hpp:37` | `tests/PlaceRulesTests.cpp:317` |
 
@@ -117,7 +117,7 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 
 | REQ | Status | Rule | Code | Tests |
 | --- | --- | --- | --- | --- |
-| REQ-285 | Implemented | The levels of detail of buildings were tried before they were built, in `tools/building_trial`, which draws a saved city in a hidden window: windows,… | `app/BuildingLevel.cpp:1`, `app/BuildingLevel.hpp:3`, `app/CityView.hpp:230`, `app/FacadeKinds.cpp:1`, `app/FacadeKinds.hpp:3` +11 more | `tests/BuildingLevelTests.cpp:1`, `tests/FacadeKindsTests.cpp:1` |
+| REQ-285 | Implemented | The levels of detail of buildings were tried before they were built, in `tools/building_trial`, which draws a saved city in a hidden window: windows,… | `app/BuildingLevel.cpp:1`, `app/BuildingLevel.hpp:3`, `app/CityView.hpp:202`, `app/FacadeKinds.cpp:1`, `app/FacadeKinds.hpp:3` +11 more | `tests/BuildingLevelTests.cpp:1`, `tests/FacadeKindsTests.cpp:1` |
 | REQ-286 | Implemented | Every finished building keeps batches of its own (`BuildingBatches`), split into those always drawn and those of its trim - the frames that do not sta… | `app/BuildingBatches.cpp:1`, `app/BuildingBatches.hpp:3`, `app/KitPlans.cpp:38`, `tools/building_trial/Costs.cpp:1` | `tests/BuildingBatchesTests.cpp:1` |
 | REQ-287 | Implemented | Each kind of wall of the 18 styles has a facade tile, a picture of up to 4 by 4 window cells of the real wall: 66 tiles in `assets/textures/facades`,… | `app/FacadeExamples.cpp:1`, `app/FacadeExamples.hpp:3`, `app/FacadeTiles.cpp:1`, `app/FacadeTiles.hpp:3`, `tools/facade_bake/Photograph.cpp:1` +2 more | `tests/FacadeTilesTests.cpp:1` |
 | REQ-288 | Implemented | A building far away is its simple form: walls with tiles, roofs, roof gear, neon, signs and loose panes. `LightWindows` lights the panes `WindowLit` l… | `app/SimpleBuilding.cpp:1`, `app/SimpleBuilding.hpp:3`, `app/WindowMap.cpp:1`, `app/WindowMap.hpp:3` | `tests/SimpleBuildingTests.cpp:1`, `tests/WindowMapTests.cpp:1` |
@@ -444,7 +444,7 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ-003 | Implemented | [visual] Every robot, organization, building and room name in the inspector and statistics is a link that switches the inspector to that object; doubl… | `app/Links.hpp:13` | visual |
 | REQ-004 | Implemented | [visual] BuildingLink, OrganizationLink and AccountLink select their object; a scrapped robot reads as plain text; accounts with none read "nobody". | `app/Links.cpp:179` | visual |
 | REQ-005 | Implemented | Property, worker and loan lists are plain sorted functions (OrganizationLists) tested without a window; order never jumps between frames. | `app/OrganizationLists.cpp:8` | `tests/OrganizationListsTests.cpp:84`, `tests/OrganizationListsTests.cpp:118`, `tests/OrganizationListsTests.cpp:149`, `tests/OrganizationListsTests.cpp:164`, `tests/OrganizationListsTests.cpp:197` +3 more |
-| REQ-006 | Implemented | Selecting an organization keeps the open building; selecting a robot, room or building clears it; statistics names open pages through the same request… | `app/GameSelection.cpp:95` | — |
+| REQ-006 | Implemented | Selecting an organization keeps the open building; selecting a robot, room or building clears it; statistics names open pages through the same request… | `app/GameSelection.cpp:87`, `app/Selection.hpp:44`, `app/Selection.hpp:54` | `tests/SelectionTests.cpp:23`, `tests/SelectionTests.cpp:37` |
 | REQ-019 | Implemented | Save format v19: a saved chronicle of up to 5000 notable events (scrapped, arrived, friends/rivals, fired, promoted, evicted, bought home, unit opened… | `sim/include/mechapunk/sim/World.hpp:169` | `tests/ChronicleTests.cpp:42` |
 | REQ-020 | Implemented | Chronicle entries survive saves and migrations; validation rejects out-of-order or overfull chronicles. | `sim/src/Validation.cpp:407` | `tests/ChronicleTests.cpp:72`, `tests/SaveTests.cpp:496` |
 | REQ-021 | Implemented | Save format v21: each chronicle entry carries the account its money moved for; older entries carry none, so an organization's money history starts whe… | `sim/include/mechapunk/sim/Chronicle.hpp:39` | `tests/ChronicleTests.cpp:73` |

@@ -375,6 +375,7 @@ MODULES = {
     "object-panels": ["app/ObjectPanels.hpp", "app/ObjectPanels.cpp", "app/BuildingLab.hpp", "app/ViewerMain.cpp"],
     "view-parks": ["app/ParkPlan.hpp", "app/ParkPlan.cpp", "tests/ParkPlanTests.cpp"],
     "kit-plans": ["app/KitPlans.hpp", "app/KitPlans.cpp", "app/SimpleBuilding.hpp", "app/KitLook.hpp"],
+    "selection": ["app/Selection.hpp", "app/GameSelection.cpp", "tests/SelectionTests.cpp"],
     "life-rules": ["tests/Staged.hpp", I + "World.hpp", "tests/LifeRulesTests.cpp"],
     "city-rules": [I + "City.hpp", I + "Land.hpp", "tests/CityRulesTests.cpp"],
     "facade-rules": ["app/BuildingKit.hpp", "app/SignAds.hpp", "tests/FacadeRulesTests.cpp"],
