@@ -10,6 +10,7 @@
 #include <cstdint>
 #include <filesystem>
 #include <map>
+#include <set>
 #include <optional>
 #include <utility>
 #include <vector>
@@ -192,6 +193,52 @@ TEST(PlaceRules, RobotsStepOutAtTheDrawnStreetDoor) {
     EXPECT_GT(doors.size(), 5U);
     EXPECT_GT(offCentre, 0U);
     EXPECT_GT(doors[LabStyle::PoliceStation], 0U);
+}
+
+// The ground floor's shops, homes and halls have doors of their own: a leaf on
+// each face of the wall wherever a way out ends, and the cutaway of the ground
+// floor keeps them.
+// REQ-113
+TEST(PlaceRules, EveryWayOutOfTheGroundFloorHasADrawnDoor) {
+    mechapunk::KitMeshes meshes;
+    meshes.bounds.at(static_cast<std::size_t>(Ornament::Door)) = mechapunk::KitMeshBounds{};
+    std::set<LabStyle> styles;
+    std::size_t several = 0;
+    for (const std::uint64_t seed : {11U, 12U, 13U}) {
+        const sim::World world = sim::World::Generate({.seed = seed, .robots = 800});
+        for (const sim::Building& building : world.State().city.buildings) {
+            const mechapunk::KitParams drawn = mechapunk::DrawnParamsOf(building);
+            const auto pieces = mechapunk::GenerateBuilding(drawn);
+            const auto cut = mechapunk::CutPieces(pieces, 0, drawn, meshes);
+            const mechapunk::InteriorReplan replan = mechapunk::ReplanInterior(building, {}, false);
+            const mechapunk::LabFloorPlan* plan = mechapunk::FloorPlanOf(replan, 0);
+            if (plan == nullptr) {
+                continue;
+            }
+            const mechapunk::InteriorRead& read = replan.reads.at(replan.floorRead.front());
+            styles.insert(drawn.style);
+            several += drawn.streetDoors.size() > 1 ? 1 : 0;
+            for (const mechapunk::LabUnit& unit : plan->units) {
+                const auto way = mechapunk::WayOut(read.params, read.interior, 0, unit, std::nullopt);
+                ASSERT_FALSE(way.empty());
+                const float x = way.back().position.x;
+                for (const auto* shown : {&pieces, &cut}) {
+                    // The leaves in the street wall there, outside and inside.
+                    std::set<int> faces;
+                    for (const KitPiece& piece : *shown) {
+                        if (piece.ornament == Ornament::Door && piece.floor == 0 && piece.minimum.x - 0.01F <= x &&
+                            x <= piece.maximum.x + 0.01F && piece.maximum.z < way.back().position.z &&
+                            piece.maximum.y - piece.minimum.y > 2.0F) {
+                            faces.insert(static_cast<int>(std::lround(piece.minimum.z * 100.0F)));
+                        }
+                    }
+                    EXPECT_GE(faces.size(), 2U) << building.name << (shown == &cut ? ", cut open" : ", whole");
+                }
+            }
+        }
+    }
+    EXPECT_GT(styles.size(), 8U);
+    EXPECT_GT(several, 10U);
 }
 
 // Homes meet on the facade's bay lines, on both sides of a corridor or behind

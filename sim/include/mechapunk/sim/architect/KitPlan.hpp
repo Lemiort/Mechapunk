@@ -128,6 +128,8 @@ struct KitParams {
     // west end); unset, the middle of the front block.
     // REQ-113
     std::optional<float> doorX;
+    // All doors on the street, the front one too (app/StreetDoor.hpp).
+    std::vector<float> streetDoors;
 
     // The massing.
     std::uint32_t podiumFloors{3};

@@ -383,6 +383,7 @@ MODULES = {
     "save-pickup": ["app/SavePickup.hpp", "tests/SavePickupTests.cpp"],
     "boot-tests": ["app/BootAssets.hpp", "tests/BootAssetsTests.cpp"],
     "boot-gl-tests": ["app/LoadingScreen.hpp", "app/Startup.hpp", "tests/BootTests.cpp"],
+    "building-doors": ["app/BuildingKitInternal.hpp", "app/BuildingDoors.cpp", "app/StreetDoor.cpp"],
     "life-rules": ["tests/Staged.hpp", I + "World.hpp", "tests/LifeRulesTests.cpp"],
     "city-rules": [I + "City.hpp", I + "Land.hpp", "tests/CityRulesTests.cpp"],
     "facade-rules": ["app/BuildingKit.hpp", "app/SignAds.hpp", "tests/FacadeRulesTests.cpp"],

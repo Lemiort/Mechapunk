@@ -2,8 +2,7 @@
 
 // The building lab's builder, shared by BuildingKit.cpp (the storeys: slabs,
 // walls, windows, roofs and parapets on the lot's tiles) and
-// BuildingFeatures.cpp (roof gear, crowns, signs, canopies,
-// porticos, helipads, docks, chimneys and tanks).
+// BuildingFeatures.cpp (roof gear, crowns, signs, canopies, docks).
 
 #include <algorithm>
 #include <cmath>
@@ -520,6 +519,7 @@ private:
     void CityMarks(const Mass* highest);
     void Ornaments(const Mass* highest);
     void Entrance();
+    void StreetDoors();
     void Parapets(const Mass& mass);
     void Braces(const Mass& mass);
     void Bevels(const Mass& mass);
