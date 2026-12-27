@@ -167,6 +167,16 @@ public:
                 continue;
             }
             Pick(object);
+            if (object.kind == ObjectKind::Design) {
+                if (!DesignPictures(folder, object)) {
+                    return EXIT_FAILURE;
+                }
+                if (!objects_->Drew()) {
+                    empty.push_back(std::format("{}/{}", GroupName(object.group), object.name));
+                }
+                ++taken;
+                continue;
+            }
             bool drew = object_ == nullptr ? built_ : objects_->Drew();
             if (object.kind == ObjectKind::Outfit) {
                 while (objects_->Robot().Loading()) {
@@ -215,6 +225,29 @@ private:
         return std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - since).count();
     }
 
+    // Front, back and from below (contracts/viewer-program.md).
+    bool DesignPictures(const std::filesystem::path& folder, const Object& object) {
+        const OrbitCamera before = camera_;
+        constexpr std::array<const char*, 3> kViews{"front", "back", "below"};
+        for (std::size_t view = 0; view < kViews.size(); ++view) {
+            state_.upsideDown = view == 2;
+            objects_->Show(object, state_);
+            camera_.LookAlong(vec3{0.0F, 0.0F, view == 1 ? 1.0F : -1.0F});
+            camera_.SetPitch(30.0F);
+            Render();
+            Render();
+            glBindFramebuffer(GL_READ_FRAMEBUFFER, 0);
+            const std::string name = std::format("{} - {} - {}.png", GroupName(object.group), object.name, kViews.at(view));
+            if (const auto saved = SaveScreenshot(folder / name, width_, height_); !saved) {
+                spdlog::error("{}", saved.error());
+                return false;
+            }
+        }
+        state_.upsideDown = false;
+        camera_ = before;
+        return true;
+    }
+
     // Opens with the object named, or says why not.
     void Open(const std::string& name) {
         const std::vector<const Object*> found = FindObjects(name);
@@ -233,6 +266,7 @@ private:
     void Pick(const Object& object) {
         const auto began = std::chrono::steady_clock::now();
         note_.clear();
+        from_ = nullptr;
         if (object.kind == ObjectKind::Building) {
             object_ = nullptr;
             objects_->Clear();
@@ -257,12 +291,41 @@ private:
             }
             objects_->Show(object, state_);
             Aim(objects_->Bounds().minimum, objects_->Bounds().maximum);
+            if (!objects_->Drew()) {
+                note_ = std::format("\"{}\" could not be read; the log says why.", object.name);
+            }
         }
         spdlog::info("{}/{} shown in {} ms", GroupName(object.group), object.name, Milliseconds(began));
     }
 
     void Aim(vec3 low, vec3 high) {
         camera_.Focus((low + high) * 0.5F * kS, OrbitCamera::DistanceToSee(glm::length(high - low) * 0.5F * kS));
+    }
+
+    // From a part of the robot to the part as an item, and back to the robot
+    // as it was left (FR-022).
+    void MoveBetweenRobotAndItem(bool back) {
+        if (back) {
+            object_ = from_;
+            from_ = nullptr;
+            objects_->Show(*object_, state_);
+            camera_ = fromCamera_;  // The view as it was left.
+            return;
+        }
+        const std::string_view opened = objects_->Robot().TakeOpened();
+        if (opened.empty()) {
+            return;
+        }
+        for (const Object& object : Objects()) {
+            if (object.kind == ObjectKind::Design && sim::Designs().at(object.source).name == opened) {
+                const Object* robot = object_;
+                const OrbitCamera view = camera_;
+                Pick(object);
+                from_ = robot;
+                fromCamera_ = view;
+                return;
+            }
+        }
     }
 
     void HandleMouse() {
@@ -395,9 +458,16 @@ private:
                 changed |= objects_->Robot().Panel(state_.robot);
                 ImGui::End();
             }
+            bool back = false;
+            if (from_ != nullptr) {
+                ImGui::Begin("Objects");
+                back = ImGui::Button("back to the robot");
+                ImGui::End();
+            }
             if (changed) {
                 objects_->Show(*object_, state_);  // The camera stays.
             }
+            MoveBetweenRobotAndItem(back);
             ImGui::SetNextWindowPos(ImVec2{10.0F, 10.0F}, ImGuiCond_FirstUseEver);
             ImGui::SetNextWindowSize(ImVec2{390.0F, 70.0F}, ImGuiCond_FirstUseEver);
             ImGui::Begin("Light");
@@ -669,6 +739,8 @@ private:
     ModelCache models_{renderer_.Assets()};
     std::unique_ptr<ObjectView> objects_;
     const Object* object_{nullptr};  // The object shown; null: the building.
+    const Object* from_{nullptr};    // The robot a part was opened from.
+    OrbitCamera fromCamera_{vec3{0.0F}, 1.0F};  // And how it was looked at.
     ObjectState state_;
     ListState list_;
     std::string note_;

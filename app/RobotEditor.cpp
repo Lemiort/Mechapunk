@@ -332,6 +332,14 @@ bool RobotEditor::Panel(RobotState& state) {
         for (std::size_t slot = 0; slot < kRobotSlots; ++slot) {
             std::string_view& chosen = state.choice.slots[slot];
             const std::string shown = chosen.empty() ? "none" : DesignName(chosen);
+            if (!chosen.empty()) {
+                ImGui::PushID(static_cast<int>(slot));
+                if (ImGui::SmallButton("item")) {
+                    opened_ = chosen;
+                }
+                ImGui::PopID();
+                ImGui::SameLine();
+            }
             if (!ImGui::BeginCombo(kSlotNames.at(slot), shown.c_str())) {
                 continue;
             }
@@ -364,6 +372,14 @@ bool RobotEditor::Panel(RobotState& state) {
                     std::erase(garments, design.name);
                 }
                 changed = true;
+            }
+            if (worn) {
+                ImGui::SameLine();
+                ImGui::PushID(design.name.data());
+                if (ImGui::SmallButton("item")) {
+                    opened_ = design.name;
+                }
+                ImGui::PopID();
             }
         }
     }

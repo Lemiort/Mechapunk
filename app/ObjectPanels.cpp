@@ -7,6 +7,7 @@
 #include <set>
 
 #include "KitLook.hpp"
+#include "mechapunk/sim/Wardrobe.hpp"
 #include "LabBuilding.hpp"
 #include "SignAds.hpp"
 #include "imgui.h"
@@ -18,6 +19,36 @@ namespace {
 void SizeText(glm::vec3 meters) {
     ImGui::Text("%.2f x %.2f x %.2f m", static_cast<double>(meters.x), static_cast<double>(meters.y),
                 static_cast<double>(meters.z));
+}
+
+// What a part or garment is in the city (REQ-295).
+void DesignText(const sim::Design& design) {
+    constexpr std::array<const char*, kRobotSlots> kSlots{"face",      "jaw",        "ears", "torso", "arms",
+                                                          "left hand", "right hand", "legs", "hair"};
+    constexpr std::array<const char*, 4> kStyles{"Standard", "Heavy", "Light", "Feminine"};
+    ImGui::Text("%s", std::string(sim::ItemKindName(design.kind)).c_str());
+    if (design.slot) {
+        ImGui::Text("slot: %s", kSlots.at(static_cast<std::size_t>(*design.slot)));
+    }
+    if (design.style) {
+        ImGui::Text("style: %s", kStyles.at(static_cast<std::size_t>(*design.style)));
+    }
+    ImGui::Text("base price: %u", design.basePrice);
+    if (design.style) {
+        ImGui::TextWrapped("Worn with every %s outfit.", kStyles.at(static_cast<std::size_t>(*design.style)));
+    } else if (design.slot) {
+        ImGui::TextWrapped(design.slot == sim::WardrobeSlot::Hair ? "Worn with any outfit that leaves the hair free."
+                                                                  : "Worn with any outfit.");
+    } else {
+        std::string suits;
+        for (const sim::Suit& suit : sim::Suits()) {
+            if (std::ranges::contains(suit.garments, design.name)) {
+                suits += suits.empty() ? "" : ", ";
+                suits += suit.name;
+            }
+        }
+        ImGui::TextWrapped("Outfits: %s", suits.c_str());
+    }
 }
 
 }  // namespace
@@ -95,6 +126,9 @@ bool ObjectStatePanel(const Object& object, ObjectState& state, glm::vec3 sizeMe
     }
     if (object.kind != ObjectKind::Outfit) {
         SizeText(sizeMeters);
+    }
+    if (object.kind == ObjectKind::Design) {
+        DesignText(sim::Designs().at(object.source));
     }
     if (object.kind == ObjectKind::Ornament && static_cast<Ornament>(object.source) >= Ornament::Bed) {
         // The colors the game upholsters and beds with.

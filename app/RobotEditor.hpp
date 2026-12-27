@@ -58,6 +58,12 @@ public:
     // The choices, inside the window open; true when one changed.
     [[nodiscard]] bool Panel(RobotState& state);
     void Submit(RenderQueue& queue, const Camera& camera, float seconds);
+    // The design whose "as item" button was pressed in the panel, else empty;
+    // asked once.
+    [[nodiscard]] std::string_view TakeOpened() noexcept { return std::exchange(opened_, {}); }
+    // The catalogue read; call after `Ready`.
+    [[nodiscard]] const RobotCatalogue& Catalogue() const noexcept { return catalogue_; }
+    [[nodiscard]] const std::filesystem::path& Directory() const noexcept { return directory_; }
 
     // Whether parts are still being read.
     [[nodiscard]] bool Loading();
@@ -98,6 +104,7 @@ private:
     std::map<std::pair<std::uint16_t, std::uint16_t>, Drawn> drawn_;
     std::vector<RobotPiece> pieces_;
     RobotState state_;
+    std::string_view opened_;
     // Last, so its workers end before what their results go to.
     AsyncAssetLoader loader_;
 };

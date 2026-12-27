@@ -108,10 +108,10 @@
 
 **Independent test**: `--pictures` shows all 77 on the ground.
 
-- [ ] T039 [P] [US4] Create `tests/LoosePartsTests.cpp` with the tests of the REQ-295 entry (SC-006)
-- [ ] T040 [US4] Create `app/LooseParts.hpp` and `app/LooseParts.cpp`: one design as a plain mesh, placed by its box as FR-020 says; it includes nothing of the viewer; module `loose-parts` (research.md R8)
-- [ ] T041 [US4] Show them in `app/ObjectView.cpp`, with kind, slot, style, price and outfits in `app/ObjectPanels.cpp`; add the button from a part of the robot in `app/RobotEditor.cpp` to its object, and the way back to the robot as it was left (FR-022); switch them on in the list
-- [ ] T042 [US4] Run `--pictures`, with three pictures of each as in contracts/viewer-program.md, look at all 77 for open ends and insides that show, list them in the REQ-295 entry of `docs/requirements/building-lab.md` (FR-023), and close REQ-295
+- [X] T039 [P] [US4] Create `tests/LoosePartsTests.cpp` with the tests of the REQ-295 entry (SC-006)
+- [X] T040 [US4] Create `app/LooseParts.hpp` and `app/LooseParts.cpp`: one design as a plain mesh, placed by its box as FR-020 says; it includes nothing of the viewer; module `loose-parts` (research.md R8)
+- [X] T041 [US4] Show them in `app/ObjectView.cpp`, with kind, slot, style, price and outfits in `app/ObjectPanels.cpp`; add the button from a part of the robot in `app/RobotEditor.cpp` to its object, and the way back to the robot as it was left (FR-022); switch them on in the list
+- [X] T042 [US4] Run `--pictures`, with three pictures of each as in contracts/viewer-program.md, look at all 77 for open ends and insides that show, list them in the REQ-295 entry of `docs/requirements/building-lab.md` (FR-023), and close REQ-295
 
 **Checkpoint**: the game can draw dropped parts once the simulation has them.
 

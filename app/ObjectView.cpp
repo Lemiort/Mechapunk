@@ -10,7 +10,10 @@
 
 #include <glm/common.hpp>
 
+#include <spdlog/spdlog.h>
+
 #include "Light.hpp"
+#include "LooseParts.hpp"
 #include "PlaceholderItems.hpp"
 #include "StreetLamp.hpp"
 #include "TrainLights.hpp"
@@ -78,8 +81,9 @@ bool ObjectView::Offers(const Object& object) {
         case ObjectKind::Viaduct:
         case ObjectKind::BufferStop:
         case ObjectKind::Depot:
-        case ObjectKind::Outfit: return true;
-        default: return false;  // Parts and clothes (W6) come later.
+        case ObjectKind::Outfit:
+        case ObjectKind::Design: return true;
+        default: return false;
     }
 }
 
@@ -120,6 +124,7 @@ std::shared_ptr<const Material> ObjectView::MaterialOf(const ObjectDraw& draw) c
 void ObjectView::Clear() {
     batches_.clear();
     panes_.clear();
+    loose_.clear();
     lampShown_ = false;
     robotShown_ = false;
     trainLamps_ = {};
@@ -134,6 +139,10 @@ void ObjectView::Clear() {
 
 void ObjectView::Show(const Object& object, const ObjectState& state) {
     Clear();
+    if (object.kind == ObjectKind::Design) {
+        ShowItem(object, state.upsideDown);
+        return;
+    }
     if (object.kind == ObjectKind::Outfit) {
         robot_.Show(state.robot);
         robotShown_ = true;
@@ -196,6 +205,48 @@ void ObjectView::Show(const Object& object, const ObjectState& state) {
     }
 }
 
+// REQ-295
+void ObjectView::ShowItem(const Object& object, bool upsideDown) {
+    if (!robot_.Ready()) {
+        return;
+    }
+    auto item = MakeLooseItem(robot_.Catalogue(), robot_.Directory(), sim::Designs().at(object.source).name);
+    if (!item) {
+        spdlog::error("missing file: {}", item.error());
+        return;
+    }
+    bounds_ = {.minimum = {-item->size.x * 0.5F, 0.0F, -item->size.z * 0.5F},
+               .maximum = {item->size.x * 0.5F, item->size.y, item->size.z * 0.5F}};
+    for (LoosePiece& piece : item->pieces) {
+        RobotTextures textures;
+        for (std::size_t kind = 0; kind < textures.size(); ++kind) {
+            const std::string name = piece.entry.name + kRobotPictures[kind].suffix;
+            if (!piece.entry.pictures || !std::ranges::contains(*piece.entry.pictures, name)) {
+                continue;
+            }
+            const std::string path = (robot_.Directory() / name).string();
+            if (auto image = DecodeImage(path, kRobotPictures[kind].space)) {
+                textures[kind] = std::make_shared<Texture2D>(std::move(*image));
+            } else {
+                spdlog::error("missing file: {}", path);
+                drew_ = false;
+                return;
+            }
+        }
+        LooseMesh loose;
+        loose.material = MakeRobotMaterial(*assets_.palette, piece.entry, textures);
+        loose.mesh = std::make_unique<Mesh>(gsl_lite::not_null<std::shared_ptr<Material>>(loose.material),
+                                            std::move(piece.model));
+        // Turned over, it still stands on the ground over its place.
+        loose.transform = {.position = {0.0F, upsideDown ? item->size.y * unitsPerMeter_ : 0.0F, 0.0F},
+                           .rotationDegrees = {upsideDown ? 180.0F : 0.0F, 0.0F, 0.0F},
+                           .scale = vec3(unitsPerMeter_)};
+        loose_.push_back(std::move(loose));
+    }
+    drew_ = !loose_.empty();
+    AddGrid();
+}
+
 // The ground: a dark plate with a line every meter and a stronger one every
 // five.
 void ObjectView::AddGrid() {
@@ -234,6 +285,9 @@ void ObjectView::Submit(RenderQueue& queue, float daylight, const Camera& camera
     LightTrain(1.0F - daylight);
     for (const MeshBatch& batch : batches_) {
         queue.SubmitOpaqueBatch(batch);
+    }
+    for (const LooseMesh& loose : loose_) {
+        queue.SubmitOpaqueMesh(*loose.mesh, loose.transform, loose.material);
     }
     for (const Pane& pane : panes_) {
         queue.SubmitTransparentMesh(*pane.mesh, pane.transform, pane.material, pane.opacity);

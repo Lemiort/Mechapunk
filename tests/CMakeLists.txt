@@ -146,6 +146,8 @@ add_executable(
     ../app/RobotCrowds.cpp
     RobotLookTests.cpp
     ../app/RobotLook.cpp
+    LoosePartsTests.cpp
+    ../app/LooseParts.cpp
     RobotMotionTests.cpp
     ../app/RobotMotion.cpp
     RobotPicturesTests.cpp

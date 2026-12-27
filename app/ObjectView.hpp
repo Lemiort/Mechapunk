@@ -6,6 +6,7 @@
 
 #include <cstdint>
 #include <memory>
+#include <string>
 #include <vector>
 
 #include <glm/ext/vector_float3.hpp>
@@ -32,6 +33,7 @@ struct ObjectState {
     bool depotRoof{false};
     int depotSidings{2};
     RobotState robot;
+    bool upsideDown{false};  // A part or garment, to see under it.
 };
 
 class ObjectView {
@@ -62,6 +64,7 @@ private:
     [[nodiscard]] std::vector<ObjectDraw> DrawsOf(const Object& object, const ObjectState& state);
     [[nodiscard]] std::shared_ptr<const Material> MaterialOf(const ObjectDraw& draw) const;
     void AddGrid();
+    void ShowItem(const Object& object, bool upsideDown);
     void LightTrain(float night);
 
     RenderAssets& assets_;
@@ -69,6 +72,13 @@ private:
     ModelCache& models_;
     float unitsPerMeter_;
     RobotEditor robot_;
+    // The meshes of a part or garment shown as a thing of its own.
+    struct LooseMesh {
+        std::unique_ptr<Mesh> mesh;
+        std::shared_ptr<Material> material;
+        Transform transform;
+    };
+    std::vector<LooseMesh> loose_;
     bool robotShown_{false};
     std::size_t lamp_;  // The index of its spot light in the scene.
     // A train's lamps: the first of its two beams (spot lights) and of its two
