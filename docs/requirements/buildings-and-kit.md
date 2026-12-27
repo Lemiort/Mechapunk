@@ -22,10 +22,10 @@ REQ coverage: REQ-036..REQ-043, REQ-092..REQ-101, REQ-109..REQ-120, REQ-125..REQ
 - REQ-097 | Exteriors come from plates: massing runs, style facades (ribbon, punched, curtain glass, fins, louvres) and roofs (parapets, terraces, planters, machine rooms, crowns, sawtooth Shed). | app/BuildingKitInternal.hpp, app/BuildingOrnaments.cpp
 - REQ-098 | Interiors come from plates: core at its place, corridors, windows per bay aligned to the facade, homes per side, penthouses, galleries, plant floors; ways out take the core's place. | app/FloorRooms.hpp
 - REQ-099 | The cutaway: opening a building draws the floors below as shells and the open floor's slab by its plate, nothing above; the city view draws no interiors. | app/BuildingLab.cpp, app/CityInteriors.cpp, tests/InteriorCutTests.cpp
-- REQ-100 | Save format v64: plates and styles saved, kOldestSupportedSaveVersion 64, fixture v64-city.json; ApartmentsPerFloor replaced by HomesOn(PlateOf(...)). | sim/src/architect/PlanRooms.cpp
+- REQ-100 | [retired-save] Save format v64: plates and styles saved, kOldestSupportedSaveVersion 64, fixture v64-city.json; ApartmentsPerFloor replaced by HomesOn(PlateOf(...)). | sim/src/architect/PlanRooms.cpp
 - REQ-101 | A newcomer with population.newcomerInterests above the number of interests no longer loops forever. | sim/src/LifeCycle.cpp
-- REQ-109 | The Stacked and Staggered building styles are removed; old saves stop loading (no migration, rule 3). | sim/include/mechapunk/sim/Save.hpp
-- REQ-110 | Save format v68: save version 68, kOldestSupportedSaveVersion 68, game version 0.68.0; fixture replaced. | sim/include/mechapunk/sim/Save.hpp
+- REQ-109 | [retired-save] The Stacked and Staggered building styles are removed; old saves stop loading (no migration, rule 3). | sim/include/mechapunk/sim/Save.hpp
+- REQ-110 | [retired-save] Save format v68: save version 68, kOldestSupportedSaveVersion 68, game version 0.68.0; fixture replaced. | sim/include/mechapunk/sim/Save.hpp
 - REQ-111 | Every game building is described as kit params (KitOf): style mapped, 26 x 22 lot, seed id, 3.2 m floor height constant, interiors off. | sim/src/architect/BuildingPlan.cpp, tests/BuildingPlanTests.cpp
 - REQ-112 | Style mapping: habitat-with-dorms -> LabStyle::Dorm; home styles keep their names; workplaces Shed and Skyscraper keep theirs, all others -> OfficeTower. | sim/src/architect/BuildingPlan.cpp, tests/BuildingPlanTests.cpp
 - REQ-113 | The kit's street door stands at the game's lobby door (CoreMiddle of the core), so a robot walks in through a door, not a wall. | sim/include/mechapunk/sim/architect/KitPlan.hpp

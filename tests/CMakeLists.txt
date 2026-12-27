@@ -186,7 +186,9 @@ if(Python3_Interpreter_FOUND)
     add_test(NAME ContextBudget
              COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/scripts/context_budget.py)
     # The trace report must match the registry and the code: regenerate with
-    # python scripts/trace_report.py (docs/TRACE_REPORT.md).
+    # python scripts/trace_report.py (docs/TRACE_REPORT.md). --max-gaps is the
+    # number of rules still without a test (specs/007-test-coverage/plan.md):
+    # lower it with every gap closed, never raise it.
     add_test(NAME TraceReport
-             COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/scripts/trace_report.py --check)
+             COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/scripts/trace_report.py --check --max-gaps 74)
 endif()

@@ -1,4 +1,4 @@
-# REQ-277
+# REQ-277 REQ-280
 """Packs the exported robot parts into the game's files.
 
 Reads <source>/parts.json and <source>/<part>/<part>.gltf and writes into

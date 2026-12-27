@@ -6,41 +6,39 @@ The same tree gives the same report: no timestamps, every list sorted.
 ## 1. Project health
 
 - REQs in the registry: 296 (285 implemented rules, 10 open, 1 paused)
-- Code coverage: 268 of 285 implemented rules (94.0%) carry an implementation tag
-- Test coverage: 177 of 259 testable rules (68.3%) carry a test tag; 82 are genuine test gaps
-- No test expected: 20 visual rules, checked by eye, and 6 retired-save or historical-proof rules
+- Code coverage: 263 of 263 rules with code of their own (100.0%) carry an implementation tag
+- Test coverage: 177 of 251 testable rules (70.5%) carry a test tag; 74 are genuine test gaps
+- No test expected: 20 visual rules, checked by eye, and 14 retired-save or historical-proof rules
 
 ### Anomalies
 
-- Implemented rules with no implementation tag (3):
-  REQ-280, REQ-291, REQ-296
+- Implemented rules with no implementation tag (0): none
 - Known exception: REQ-227 carries no code tag on purpose
 - Test-side rules, every anchor under tests/, no implementation tag expected (7):
   REQ-035, REQ-115, REQ-177, REQ-178, REQ-179, REQ-182, REQ-194
-- Retired-save rules, save formats no longer supported, their migrations, fixtures and tests removed with them (4):
-  REQ-122, REQ-126, REQ-128, REQ-132
-- Historical-proof rules, one-off runs and moves proven once, no standing code expected (2):
-  REQ-120, REQ-195
+- Retired-save rules, save formats no longer supported, their migrations, fixtures and tests removed with them (7):
+  REQ-100, REQ-109, REQ-110, REQ-122, REQ-126, REQ-128, REQ-132
+- Historical-proof rules, one-off runs and moves proven once, no standing code expected (7):
+  REQ-120, REQ-139, REQ-195, REQ-229, REQ-255, REQ-291, REQ-296
 - Alias rules, inheriting the code and test tags of the rules they landed as (6):
+  REQ-026 inherits from REQ-165
   REQ-243 inherits from REQ-183, REQ-184, REQ-189
   REQ-245 inherits from REQ-185, REQ-187
   REQ-246 inherits from REQ-185, REQ-186, REQ-189
   REQ-248 inherits from REQ-188
   REQ-250 inherits from REQ-187, REQ-185
-  REQ-255 inherits from REQ-229
 - Visual rules, checked by eye on the screen, no test tag expected (20):
   REQ-001, REQ-002, REQ-003, REQ-004, REQ-014, REQ-031, REQ-034, REQ-077, REQ-134, REQ-138, REQ-196
   REQ-199, REQ-202, REQ-203, REQ-204, REQ-205, REQ-206, REQ-214, REQ-217, REQ-225
 - Visual rules that carry a test tag, so the marker is wrong (0): none
-- Testable rules with no test tag, the genuine test gaps (82):
+- Testable rules with no test tag, the genuine test gaps (74):
   REQ-006, REQ-016, REQ-026, REQ-039, REQ-040, REQ-043, REQ-074, REQ-085, REQ-088, REQ-089, REQ-091
-  REQ-092, REQ-094, REQ-095, REQ-096, REQ-097, REQ-098, REQ-100, REQ-101, REQ-102, REQ-103, REQ-104
-  REQ-107, REQ-109, REQ-110, REQ-113, REQ-114, REQ-116, REQ-118, REQ-119, REQ-121, REQ-123, REQ-124
-  REQ-129, REQ-133, REQ-136, REQ-137, REQ-139, REQ-145, REQ-146, REQ-152, REQ-153, REQ-154, REQ-158
-  REQ-159, REQ-161, REQ-163, REQ-165, REQ-168, REQ-169, REQ-173, REQ-175, REQ-176, REQ-180, REQ-197
-  REQ-198, REQ-200, REQ-201, REQ-210, REQ-211, REQ-212, REQ-213, REQ-215, REQ-216, REQ-219, REQ-220
-  REQ-221, REQ-222, REQ-223, REQ-224, REQ-227, REQ-229, REQ-231, REQ-232, REQ-233, REQ-241, REQ-249
-  REQ-255, REQ-266, REQ-284, REQ-291, REQ-296
+  REQ-092, REQ-094, REQ-095, REQ-096, REQ-097, REQ-098, REQ-101, REQ-102, REQ-103, REQ-104, REQ-107
+  REQ-113, REQ-114, REQ-116, REQ-118, REQ-119, REQ-121, REQ-123, REQ-124, REQ-129, REQ-133, REQ-136
+  REQ-137, REQ-145, REQ-146, REQ-152, REQ-153, REQ-154, REQ-158, REQ-159, REQ-161, REQ-163, REQ-165
+  REQ-168, REQ-169, REQ-173, REQ-175, REQ-176, REQ-180, REQ-197, REQ-198, REQ-200, REQ-201, REQ-210
+  REQ-211, REQ-212, REQ-213, REQ-215, REQ-216, REQ-219, REQ-220, REQ-221, REQ-222, REQ-223, REQ-224
+  REQ-227, REQ-231, REQ-232, REQ-233, REQ-241, REQ-249, REQ-266, REQ-284
 - Code tags for REQs the registry does not know (0): none
 - Open or paused steps missing from the ROADMAP recommended order (0): none
 - Registry entries breaking the one-entry-per-line format (0): none
@@ -70,12 +68,12 @@ Covered counts a rule with both a code tag and a test tag, plus the test-side ru
 
 | Feature file | Implemented | Open/Paused | Code tagged | Test tagged | Visual | Covered |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
-| animated-robots.md | 8 | 0 | 7 | 7 | 0 | 6/8 (75%) |
+| animated-robots.md | 8 | 0 | 8 | 7 | 0 | 7/8 (88%) |
 | building-lab.md | 8 | 0 | 7 | 7 | 0 | 7/8 (88%) |
 | building-levels.md | 7 | 0 | 6 | 6 | 0 | 6/7 (86%) |
 | buildings-and-kit.md | 46 | 1 | 41 | 20 | 0 | 20/46 (43%) |
 | businesses-and-venues.md | 13 | 4 | 13 | 12 | 0 | 12/13 (92%) |
-| construction.md | 30 | 2 | 28 | 21 | 2 | 21/28 (75%) |
+| construction.md | 30 | 2 | 27 | 21 | 2 | 21/28 (75%) |
 | economy-and-banks.md | 5 | 0 | 5 | 5 | 0 | 5/5 (100%) |
 | gangs-and-crime.md | 12 | 0 | 12 | 10 | 1 | 10/11 (91%) |
 | graphics-settings.md | 6 | 0 | 6 | 5 | 0 | 5/6 (83%) |
@@ -88,7 +86,7 @@ Covered counts a rule with both a code tag and a test tag, plus the test-side ru
 | testing-and-tooling.md | 10 | 1 | 6 | 6 | 0 | 6/10 (60%) |
 | ui-and-chronicle.md | 14 | 1 | 14 | 9 | 4 | 9/10 (90%) |
 | walks-and-routes.md | 13 | 0 | 13 | 10 | 0 | 10/13 (77%) |
-| **All files** | 285 | 11 | 268 | 177 | 20 | 176/265 (66%) |
+| **All files** | 285 | 11 | 268 | 177 | 20 | 177/265 (67%) |
 
 ## 4. Traceability matrix
 
@@ -101,7 +99,7 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ-277 | Implemented | Robots can be drawn from packed parts: `scripts/pack_robot_parts.py` turns the exported parts into `.mpart` files, one picture set a part and `catalog… | `app/RobotAssets.cpp:1`, `app/RobotCrowds.cpp:1`, `scripts/make_robot_clips.py:1`, `scripts/pack_robot_parts.py:1`, `tools/robot_trial/Figures.cpp:1` +1 more | `tests/RobotAssetsTests.cpp:1`, `tests/RobotCrowdsTests.cpp:1` |
 | REQ-278 | Implemented | Robots can have body parts and clothes as items of the city. `Item` gains the kinds `BodyPart` and `Garment` (neither stacks, each with the one materi… | `sim/include/mechapunk/sim/Items.hpp:52`, `sim/include/mechapunk/sim/Items.hpp:61`, `sim/include/mechapunk/sim/Items.hpp:87`, `sim/include/mechapunk/sim/Items.hpp:110`, `sim/include/mechapunk/sim/Wardrobe.hpp:5` +14 more | `tests/ItemTests.cpp:255`, `tests/WardrobeTests.cpp:1`, `tests/WardrobeTests.cpp:81`, `tests/WardrobeTests.cpp:113`, `tests/WardrobeTests.cpp:139` +6 more |
 | REQ-279 | Implemented | What a robot is made of and wears are its items, save version 84 (game 0.84.0). Every robot wears the parts and garments of the look `ChooseLook` draw… | `sim/include/mechapunk/sim/Save.hpp:28`, `sim/include/mechapunk/sim/Wardrobe.hpp:140`, `sim/include/mechapunk/sim/Wardrobe.hpp:145`, `sim/include/mechapunk/sim/Wardrobe.hpp:149`, `sim/include/mechapunk/sim/Wardrobe.hpp:154` +6 more | `tests/DressingTests.cpp:1`, `tests/ValidationTests.cpp:316` |
-| REQ-280 | Implemented | All parts, clips and pictures are in `assets/robots/` (103 parts, 64 outfits, 197 MB in 790 files, largest 18.7 MB) with `CREDITS.md`, copied beside t… | — | `tests/RobotAssetsTests.cpp:233` |
+| REQ-280 | Implemented | All parts, clips and pictures are in `assets/robots/` (103 parts, 64 outfits, 197 MB in 790 files, largest 18.7 MB) with `CREDITS.md`, copied beside t… | `scripts/pack_robot_parts.py:1` | `tests/RobotAssetsTests.cpp:233` |
 | REQ-281 | Implemented | The robot parts are loaded at the start and each robot's look comes from its items. `RobotLook` picks parts and fits through the outfit table; a missi… | `app/BootAssets.cpp:202`, `app/RobotLook.cpp:1`, `app/RobotStore.cpp:1`, `app/Startup.cpp:438` | `tests/RobotLookTests.cpp:1` |
 | REQ-282 | Implemented | The city draws its robots from their parts: walkers, riders and the robots of the open floor, standing, sitting, lying and walking, with today's place… | `app/CityRobots.cpp:278`, `app/CityRobots.cpp:294`, `app/CityView.cpp:613`, `app/CityView.hpp:121`, `app/Game.hpp:167` +10 more | `tests/RobotCrowdsTests.cpp:93`, `tests/RobotMotionTests.cpp:1`, `tests/ShadowReachTests.cpp:2`, `tests/SimulationHostTests.cpp:324` |
 | REQ-283 | Implemented | Parts of robots seen up close get their full-size pictures. A part wants them once the tallest robot in view that wears it is 300 pixels high, and unt… | `app/RobotCast.cpp:98`, `app/RobotPictures.cpp:1` | `tests/RobotPicturesTests.cpp:1` |
@@ -118,7 +116,7 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ-293 | Implemented | A robot put together part by part: from one of the 64 outfits, a random look or a city's seed and a robot's number; each slot (both arms are one) set… | `app/RobotEditor.cpp:1`, `app/RobotEditor.hpp:3`, `app/RobotLook.hpp:27`, `app/RobotLook.hpp:36`, `app/RobotLook.hpp:73` | `tests/RobotLookTests.cpp:130` |
 | REQ-294 | Implemented | The switch for levels of detail: "as in the game", which follows the game's rule at the camera's distance, or one level held at every distance; the ke… | `app/GameRenderer.cpp:432`, `app/GameRenderer.hpp:207`, `app/LabLevels.cpp:1`, `app/LabLevels.hpp:3`, `app/LevelInfo.hpp:3` +4 more | `tests/ObjectLevelsTests.cpp:1` |
 | REQ-295 | Implemented | Each of the 77 body parts and garments as a thing of its own: the file's vertices in the rest pose as a plain mesh, neither turned nor folded, the bot… | `app/LooseParts.cpp:1`, `app/LooseParts.hpp:3`, `app/ObjectView.cpp:213` | `tests/LoosePartsTests.cpp:1` |
-| REQ-296 | Implemented | The viewer is part of the download and its updates, beside the game with its icon and without a menu entry, and runs without the development tools: fr… | — | — |
+| REQ-296 | Implemented | [historical-proof] The viewer is part of the download and its updates, beside the game with its icon and without a menu entry, and runs without the de… | — | — |
 
 ### building-levels.md
 
@@ -130,7 +128,7 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ-288 | Implemented | A building far away is its simple form: walls with tiles, roofs, roof gear, neon, signs and loose panes. `LightWindows` lights the panes `WindowLit` l… | `app/SimpleBuilding.cpp:1`, `app/SimpleBuilding.hpp:3`, `app/WindowMap.cpp:1`, `app/WindowMap.hpp:3` | `tests/SimpleBuildingTests.cpp:1`, `tests/WindowMapTests.cpp:1` |
 | REQ-289 | Implemented | Buildings beyond 440 m are drawn in the game as their simple forms, joined in one mesh a material for each district of 400 m (`DistrictPlan`). A chang… | `app/BootAssets.cpp:170`, `app/BuildingBatches.cpp:89`, `app/BuildingBatches.hpp:69`, `app/BuildingDistricts.cpp:1`, `app/BuildingDistricts.hpp:3` +11 more | `tests/BuildingDistrictsTests.cpp:1`, `tests/ParkPlanTests.cpp:1` |
 | REQ-290 | Implemented | Viaducts and rails are batches by squares of 200 m (`TrackCells`), so that those out of view are skipped; they were one batch each for the whole city,… | `app/CityStatic.cpp:201`, `app/TrackCells.cpp:1`, `app/TrackCells.hpp:3` | `tests/InfraLookTests.cpp:99` |
-| REQ-291 | Implemented | The whole was measured in the reference city against the limits of the specification, the user approved side-by-side pictures of all 18 styles, and a… | — | — |
+| REQ-291 | Implemented | [historical-proof] The whole was measured in the reference city against the limits of the specification, the user approved side-by-side pictures of al… | — | — |
 
 ### buildings-and-kit.md
 
@@ -152,10 +150,10 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ-097 | Implemented | Exteriors come from plates: massing runs, style facades (ribbon, punched, curtain glass, fins, louvres) and roofs (parapets, terraces, planters, machi… | `app/BuildingKitInternal.hpp:204`, `app/BuildingOrnaments.cpp:1` | — |
 | REQ-098 | Implemented | Interiors come from plates: core at its place, corridors, windows per bay aligned to the facade, homes per side, penthouses, galleries, plant floors;… | `app/FloorRooms.hpp:58` | — |
 | REQ-099 | Implemented | The cutaway: opening a building draws the floors below as shells and the open floor's slab by its plate, nothing above; the city view draws no interio… | `app/CityInteriors.cpp:108`, `app/CityInteriors.cpp:234` | `tests/InteriorCutTests.cpp:45` |
-| REQ-100 | Implemented | Save format v64: plates and styles saved, kOldestSupportedSaveVersion 64, fixture v64-city.json; ApartmentsPerFloor replaced by HomesOn(PlateOf(...)). | `sim/src/architect/PlanRooms.cpp:285` | — |
+| REQ-100 | Implemented | [retired-save] Save format v64: plates and styles saved, kOldestSupportedSaveVersion 64, fixture v64-city.json; ApartmentsPerFloor replaced by HomesOn… | `sim/src/architect/PlanRooms.cpp:285` | — |
 | REQ-101 | Implemented | A newcomer with population.newcomerInterests above the number of interests no longer loops forever. | `sim/src/LifeCycle.cpp:253` | — |
-| REQ-109 | Implemented | The Stacked and Staggered building styles are removed; old saves stop loading (no migration, rule 3). | `sim/include/mechapunk/sim/Save.hpp:26` | — |
-| REQ-110 | Implemented | Save format v68: save version 68, kOldestSupportedSaveVersion 68, game version 0.68.0; fixture replaced. | `sim/include/mechapunk/sim/Save.hpp:26` | — |
+| REQ-109 | Implemented | [retired-save] The Stacked and Staggered building styles are removed; old saves stop loading (no migration, rule 3). | `sim/include/mechapunk/sim/Save.hpp:26` | — |
+| REQ-110 | Implemented | [retired-save] Save format v68: save version 68, kOldestSupportedSaveVersion 68, game version 0.68.0; fixture replaced. | `sim/include/mechapunk/sim/Save.hpp:26` | — |
 | REQ-111 | Implemented | Every game building is described as kit params (KitOf): style mapped, 26 x 22 lot, seed id, 3.2 m floor height constant, interiors off. | `sim/src/architect/BuildingPlan.cpp:97` | `tests/BuildingPlanTests.cpp:55` |
 | REQ-112 | Implemented | Style mapping: habitat-with-dorms -> LabStyle::Dorm; home styles keep their names; workplaces Shed and Skyscraper keep theirs, all others -> OfficeTow… | `sim/src/architect/BuildingPlan.cpp:80` | `tests/BuildingPlanTests.cpp:70` |
 | REQ-113 | Implemented | The kit's street door stands at the game's lobby door (CoreMiddle of the core), so a robot walks in through a door, not a wall. | `sim/include/mechapunk/sim/architect/KitPlan.hpp:129` | — |
@@ -210,7 +208,7 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 
 | REQ | Status | Rule | Code | Tests |
 | --- | --- | --- | --- | --- |
-| REQ-026 | Implemented | Free land is saved state: every intersection corner no building stands on is a lot (City::lots), filled at generation (City::lots and corners later re… | `sim/include/mechapunk/sim/Land.hpp:92` | — |
+| REQ-026 | Implemented | [alias: REQ-165] Free land is saved state: every intersection corner no building stands on is a lot (City::lots), filled at generation (City::lots and… | `sim/include/mechapunk/sim/Land.hpp:92`, `sim/include/mechapunk/sim/Land.hpp:14` | — |
 | REQ-027 | Implemented | Nightly ReviewConstruction raises a habitat when market homes run short, or a workplace when unemployment passes 5%, each after seven nights of shorta… | `sim/src/Construction.cpp:194` | `tests/ConstructionHomesTests.cpp:131`, `tests/ConstructionWorkplacesTests.cpp:143`, `tests/ConstructionWorkplacesTests.cpp:229` |
 | REQ-028 | Implemented | A site consumes its lot, raises one floor a night, pays 200 cr supplies a night through the owner's sector share, and ends when its nights are up. | `sim/src/Construction.cpp:70` | `tests/ConstructionTests.cpp:211`, `tests/SiteSuppliesTests.cpp:114` |
 | REQ-029 | Implemented | A site's rooms cannot be rented, staffed, moved into or bought until done; the ground floor holds a SiteOffice room. | `sim/include/mechapunk/sim/Construction.hpp:85` | `tests/SiteOfficeTests.cpp:151` |
@@ -236,10 +234,10 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ-226 | Implemented | Jobs short: the oldest workplace with a wage payback - new bill over old x paybackNights, against cost - becomes a higher Work Yard; one a night, olde… | `sim/src/ConstructionWorkplaceRedevelopment.cpp:28` | `tests/ConstructionWorkplaceRedevelopmentTests.cpp:552` |
 | REQ-227 | Implemented | The demolition closes the building's workspace rooms with the venue guards; CloseUnit lays the staff off (LostJob memory, workplace cleared, commute c… | — | — |
 | REQ-228 | Implemented | Redevelopment carries the erased building's kind; StartRedevelopmentSites builds it - "Work Yard" with kSiteShift, StyleOf and LotFor of the workplace… | `sim/src/ConstructionSites.cpp:220` | `tests/ConstructionWorkplaceRedevelopmentTests.cpp:599` |
-| REQ-229 | Implemented | Sites start in their own file: ConstructionSites.cpp holds NodesInOrder, StartSite and StartRedevelopmentSites. | `sim/src/ConstructionSites.cpp:39` | — |
+| REQ-229 | Implemented | [historical-proof] Sites start in their own file: ConstructionSites.cpp holds NodesInOrder, StartSite and StartRedevelopmentSites. | `sim/src/ConstructionSites.cpp:39` | — |
 | REQ-230 | Implemented | Candidates: one-organization workplaces with workspace rooms (malls fall out; cinemas and theaters are Venues; hospitals, warehouses, factories, preci… | `sim/src/ConstructionWorkplaceRedevelopment.cpp:66` | `tests/ConstructionWorkplaceRedevelopmentTests.cpp:515` |
 | REQ-231 | Implemented | The rule's draws move the midnight random stream once jobs are short for streakNights (7). | `sim/src/Construction.cpp:253` | — |
-| REQ-255 | Implemented | V3's split landed: sites start in their own file (REQ-229 - `ConstructionSites.cpp` holds `NodesInOrder`, `StartSite` and `StartRedevelopmentSites`; t… | `sim/src/ConstructionSites.cpp:39` | — |
+| REQ-255 | Implemented | [historical-proof] V3's split landed: sites start in their own file (REQ-229 - `ConstructionSites.cpp` holds `NodesInOrder`, `StartSite` and `StartRed… | — | — |
 | REQ-254 | Open | V2 - Hall kinds stay in their halls | — | — |
 | REQ-256 | Open | V4 - Venue sites | — | — |
 
@@ -322,7 +320,7 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ-136 | Implemented | Robots stand at the room's furniture: residents sleep on beds, sitters on sofas or chairs, workers at desks, workbenches or machines, staff behind cou… | `app/FloorRooms.cpp:46` | — |
 | REQ-137 | Implemented | Every room's way runs from its spot through the unit door, floor openings, the core, the stair and the lobby out to the pavement, crossing no wall. | `app/PlanWays.hpp:55` | — |
 | REQ-138 | Implemented | [visual] The cutaway's massing walls, slab, lamps and lift cars are drawn from the kit pieces and the plan's shafts. | `app/CityInteriors.cpp:243`, `app/CityInteriors.cpp:364` | visual |
-| REQ-139 | Implemented | The old floor-plan pipeline (Interior*, Massing, Plates, PlanFloor) is deleted; rooms, spots, tiles and ways come from the re-planned units. | `app/FloorRooms.cpp:1` | — |
+| REQ-139 | Implemented | [historical-proof] The old floor-plan pipeline (Interior*, Massing, Plates, PlanFloor) is deleted; rooms, spots, tiles and ways come from the re-plann… | `app/FloorRooms.cpp:1` | — |
 | REQ-202 | Implemented | [visual] Screen-space reflections run in the city renderer on the fresh NEE master: a deferred march at city scale (1 km reach, 128 steps at 12-pixel… | `app/GameRenderer.cpp:336`, `app/GameRenderer.cpp:475` | visual |
 | REQ-203 | Implemented | [visual] While it rains, streets, walls and grounds mirror the city; wet surfaces reflect more than dry ones. | `assets/shaders/Plain.fsh:57`, `assets/shaders/Textured.fsh:81` | visual |
 | REQ-204 | Implemented | [visual] Glass (Gloss 0.22) and metal (1.0/0.3) reflect always, passing the gate with no material work. | `app/MaterialPalette.cpp:49` | visual |

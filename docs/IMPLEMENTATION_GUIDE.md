@@ -522,3 +522,5 @@ that changes a requirement status or a REQ tag; never edit it by hand.
 Mark a rule that only a look at the screen can check with `[visual]` at the
 start of its text: the report then expects no test for it. A rule with logic
 a test could check stays unmarked, and shows as a test gap until it has one.
+The `TraceReport` ctest fails when there are more gaps than `--max-gaps` in
+`tests/CMakeLists.txt` allows: lower the number with every gap closed.

@@ -6,7 +6,7 @@ REQ coverage: REQ-026..REQ-035, REQ-044, REQ-045, REQ-048..REQ-050, REQ-055, REQ
 
 ## Implemented rules
 
-- REQ-026 | Free land is saved state: every intersection corner no building stands on is a lot (City::lots), filled at generation (City::lots and corners later removed by REQ-169). | sim/include/mechapunk/sim/Land.hpp
+- REQ-026 | [alias: REQ-165] Free land is saved state: every intersection corner no building stands on is a lot (City::lots), filled at generation (City::lots and corners later removed by REQ-169). | sim/include/mechapunk/sim/Land.hpp
 - REQ-027 | Nightly ReviewConstruction raises a habitat when market homes run short, or a workplace when unemployment passes 5%, each after seven nights of shortage. | sim/src/Construction.cpp, tests/ConstructionHomesTests.cpp, tests/ConstructionWorkplacesTests.cpp
 - REQ-028 | A site consumes its lot, raises one floor a night, pays 200 cr supplies a night through the owner's sector share, and ends when its nights are up. | sim/src/Construction.cpp, tests/ConstructionTests.cpp, tests/SiteSuppliesTests.cpp
 - REQ-029 | A site's rooms cannot be rented, staffed, moved into or bought until done; the ground floor holds a SiteOffice room. | sim/include/mechapunk/sim/Construction.hpp, tests/SiteOfficeTests.cpp
@@ -32,10 +32,10 @@ REQ coverage: REQ-026..REQ-035, REQ-044, REQ-045, REQ-048..REQ-050, REQ-055, REQ
 - REQ-226 | Jobs short: the oldest workplace with a wage payback - new bill over old x paybackNights, against cost - becomes a higher Work Yard; one a night, oldest first. | sim/src/ConstructionWorkplaceRedevelopment.cpp, tests/ConstructionWorkplaceRedevelopmentTests.cpp
 - REQ-227 | The demolition closes the building's workspace rooms with the venue guards; CloseUnit lays the staff off (LostJob memory, workplace cleared, commute cancelled) and holdsNobody lets the floors come down. | sim/src/ConstructionDemolition.cpp
 - REQ-228 | Redevelopment carries the erased building's kind; StartRedevelopmentSites builds it - "Work Yard" with kSiteShift, StyleOf and LotFor of the workplace kind - on the old node, on no plot. | sim/include/mechapunk/sim/Construction.hpp, sim/src/ConstructionSites.cpp
-- REQ-229 | Sites start in their own file: ConstructionSites.cpp holds NodesInOrder, StartSite and StartRedevelopmentSites. | sim/src/ConstructionSites.cpp
+- REQ-229 | [historical-proof] Sites start in their own file: ConstructionSites.cpp holds NodesInOrder, StartSite and StartRedevelopmentSites. | sim/src/ConstructionSites.cpp
 - REQ-230 | Candidates: one-organization workplaces with workspace rooms (malls fall out; cinemas and theaters are Venues; hospitals, warehouses, factories, precincts qualify); the dense gate and centrality floor draw mirror the habitat rule, same stream everywhere. | sim/src/ConstructionWorkplaceRedevelopment.cpp, tests/ConstructionWorkplaceRedevelopmentTests.cpp
 - REQ-231 | The rule's draws move the midnight random stream once jobs are short for streakNights (7). | sim/src/Construction.cpp
-- REQ-255 | V3's split landed: sites start in their own file (REQ-229 - `ConstructionSites.cpp` holds `NodesInOrder`, `StartSite` and `StartRedevelopmentSites`; the module `construction-sites` is in docs/MODULES.md and scripts/context_budget.py), and the `nearestLot` question is resolved by the node/frontage search. The only residue - a `StartSite` style-override parameter for V4's Cinema/Theater styles - folds into REQ-256. | sim/src/ConstructionSites.cpp, docs/MODULES.md
+- REQ-255 | [historical-proof] V3's split landed: sites start in their own file (REQ-229 - `ConstructionSites.cpp` holds `NodesInOrder`, `StartSite` and `StartRedevelopmentSites`; the module `construction-sites` is in docs/MODULES.md and scripts/context_budget.py), and the `nearestLot` question is resolved by the node/frontage search. The only residue - a `StartSite` style-override parameter for V4's Cinema/Theater styles - folds into REQ-256. | sim/src/ConstructionSites.cpp, docs/MODULES.md
 
 ## Open and paused steps
 

@@ -24,12 +24,16 @@ Run it from the repository root:
     python scripts/trace_report.py           # regenerate docs/TRACE_REPORT.md
     python scripts/trace_report.py --check   # exit 1 when the report is stale
                                              # (for CI or ctest)
+    python scripts/trace_report.py --check --max-gaps N
+                                             # also exit 1 when more than N
+                                             # testable rules have no test
 
 Regenerate the report in the same commit that changes a requirement status
 or a REQ tag; never edit the report by hand. The report is deterministic -
 the same tree gives the same bytes: no timestamps, every list sorted.
 """
 
+import argparse
 import pathlib
 import re
 import sys
@@ -287,7 +291,8 @@ def share(part: int, whole: int, fmt: str = ".1%") -> str:
     return format(part / whole, fmt) if whole else "n/a"
 
 
-def build_report(root: pathlib.Path) -> str:
+def build_report(root: pathlib.Path) -> tuple[str, int]:
+    """The report, and how many testable rules have no test tag."""
     rules, steps, problems, marks = parse_registry(root)
     tags = scan_tags(root)
     aliases, alias_problems = resolve_aliases(rules, marks, tags)
@@ -319,6 +324,9 @@ def build_report(root: pathlib.Path) -> str:
             if r not in harness and r not in accounted
             and r not in NO_CODE_TAG_EXCEPTIONS]
     exceptions = sorted(NO_CODE_TAG_EXCEPTIONS & set(untagged))
+    # The rules a code tag is expected of.
+    coded = [r for r in implemented
+             if r not in accounted and r not in harness and r not in exceptions]
     order = {rid: i for i, rid in enumerate(RECOMMENDED_ORDER)}
     unlisted = sorted(r for r in steps if r not in order)
 
@@ -333,8 +341,8 @@ def build_report(root: pathlib.Path) -> str:
         f"- REQs in the registry: {len(known)} "
         f"({len(implemented)} implemented rules, {len(open_steps)} open, "
         f"{len(paused_steps)} paused)",
-        f"- Code coverage: {len(implemented) - len(untagged)} of {len(implemented)} "
-        f"implemented rules ({share(len(implemented) - len(untagged), len(implemented))}) "
+        f"- Code coverage: {len(coded) - len(gaps)} of {len(coded)} "
+        f"rules with code of their own ({share(len(coded) - len(gaps), len(coded))}) "
         "carry an implementation tag",
         f"- Test coverage: {len(testable) - len(no_test)} of {len(testable)} "
         f"testable rules ({share(len(testable) - len(no_test), len(testable))}) "
@@ -457,14 +465,25 @@ def build_report(root: pathlib.Path) -> str:
             _, status, title = steps[rid]
             lines.append(f"| {rid} | {status} | {md_cell(title, SUMMARY_LIMIT)} | — | — |")
         lines.append("")
-    return "\n".join(lines).rstrip("\n") + "\n"
+    return "\n".join(lines).rstrip("\n") + "\n", len(no_test)
 
 
 def main() -> int:
+    parser = argparse.ArgumentParser(description="The traceability report.")
+    parser.add_argument("--check", action="store_true",
+                        help="only check that the report is current")
+    parser.add_argument("--max-gaps", type=int, metavar="N",
+                        help="fail when more than N testable rules have no test")
+    args = parser.parse_args()
     root = pathlib.Path(__file__).resolve().parent.parent
-    report = build_report(root)
+    report, test_gaps = build_report(root)
+    if args.max_gaps is not None and test_gaps > args.max_gaps:
+        print(f"{test_gaps} testable rules have no test tag, at most "
+              f"{args.max_gaps} may: add the missing test, or a marker when "
+              "no test can check the rule", file=sys.stderr)
+        return 1
     path = root / REPORT
-    if "--check" in sys.argv:
+    if args.check:
         # Compare content, not raw bytes: a checkout with CRLF endings
         # (core.autocrlf) is still the same report.
         current = path.read_bytes() if path.exists() else b""
