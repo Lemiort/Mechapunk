@@ -67,6 +67,7 @@ add_library(mechapunk_layout STATIC
     app/OrganizationLists.cpp
     app/ProjectLists.cpp
     app/Props.cpp
+    app/ObjectList.cpp
     app/TrainLook.cpp
     app/JoinedCopies.cpp
     app/ShadowReach.cpp

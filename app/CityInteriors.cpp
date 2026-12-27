@@ -164,20 +164,7 @@ void CityView::ForEachPart(
     const PropModel& model, vec3 origin, float yawDegrees, float tiltDegrees,
     float scale,
     const std::function<void(const PropPart&, const Transform&)>& part) {
-    const glm::mat4 base =
-        glm::rotate(glm::rotate(glm::translate(glm::mat4(1.0F), origin),
-                                glm::radians(yawDegrees), vec3{0.0F, 1.0F, 0.0F}),
-                    glm::radians(tiltDegrees), vec3{1.0F, 0.0F, 0.0F});
-    for (const PropPart& piece : model) {
-        const glm::mat4 joint =
-            glm::rotate(glm::translate(base, piece.pivot * scale),
-                        glm::radians(piece.angleX), vec3{1.0F, 0.0F, 0.0F});
-        part(piece,
-             Transform{.position = vec3(joint * glm::vec4(piece.base * scale, 1.0F)),
-                       .rotationDegrees = {tiltDegrees + piece.angleX, yawDegrees,
-                                           0.0F},
-                       .scale = piece.size * scale});
-    }
+    ForEachPropPart(model, origin, yawDegrees, tiltDegrees, scale, part);
 }
 
 void CityView::SubmitModel(RenderQueue& queue, const PropModel& model,

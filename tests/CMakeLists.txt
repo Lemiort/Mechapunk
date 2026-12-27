@@ -106,6 +106,7 @@ add_executable(
     WindowMapTests.cpp
     BuildingDistrictsTests.cpp
     ParkPlanTests.cpp
+    ObjectListTests.cpp
     PickChoiceTests.cpp
     MassingTests.cpp
     KitCornerTests.cpp
@@ -157,6 +158,7 @@ target_compile_definitions(layout_tests PRIVATE
     MECHAPUNK_MODEL_DIR="${CMAKE_SOURCE_DIR}/assets/models"
     MECHAPUNK_ASSET_DIR="${CMAKE_SOURCE_DIR}/assets"
     MECHAPUNK_ROBOT_DIR="${CMAKE_SOURCE_DIR}/assets/robots"
+    MECHAPUNK_APP_DIR="${CMAKE_SOURCE_DIR}/app"
 )
 gtest_discover_tests(layout_tests)
 

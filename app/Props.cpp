@@ -7,6 +7,10 @@
 #include <map>
 #include <utility>
 
+#include <glm/ext/matrix_float4x4.hpp>
+#include <glm/ext/matrix_transform.hpp>
+#include <glm/trigonometric.hpp>
+
 namespace mechapunk {
 
 namespace {
@@ -378,6 +382,21 @@ const PropModel& Prop(PropKind kind) {
         found = cache.emplace(kind, Make(kind)).first;
     }
     return found->second;
+}
+
+void ForEachPropPart(const PropModel& model, glm::vec3 origin, float yawDegrees, float tiltDegrees, float scale,
+                     const std::function<void(const PropPart&, const Transform&)>& part) {
+    const glm::mat4 base =
+        glm::rotate(glm::rotate(glm::translate(glm::mat4(1.0F), origin), glm::radians(yawDegrees),
+                                glm::vec3{0.0F, 1.0F, 0.0F}),
+                    glm::radians(tiltDegrees), glm::vec3{1.0F, 0.0F, 0.0F});
+    for (const PropPart& piece : model) {
+        const glm::mat4 joint = glm::rotate(glm::translate(base, piece.pivot * scale), glm::radians(piece.angleX),
+                                            glm::vec3{1.0F, 0.0F, 0.0F});
+        part(piece, Transform{.position = glm::vec3(joint * glm::vec4(piece.base * scale, 1.0F)),
+                              .rotationDegrees = {tiltDegrees + piece.angleX, yawDegrees, 0.0F},
+                              .scale = piece.size * scale});
+    }
 }
 
 }  // namespace mechapunk

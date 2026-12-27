@@ -2,11 +2,13 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <vector>
 
 #include <glm/ext/vector_float3.hpp>
 
 #include "Finish.hpp"
+#include "Transform.hpp"
 
 namespace mechapunk {
 
@@ -96,7 +98,15 @@ enum class PropKind : std::uint8_t {
     Basket,
 };
 
+inline constexpr int kPropKinds = 47;
+
 [[nodiscard]] const PropModel& Prop(PropKind kind);
+
+// Calls `part` with the transform of every part of `model` placed at `origin`,
+// turned by `yawDegrees` and tipped by `tiltDegrees`.
+// REQ-258
+void ForEachPropPart(const PropModel& model, glm::vec3 origin, float yawDegrees, float tiltDegrees, float scale,
+                     const std::function<void(const PropPart&, const Transform&)>& part);
 
 // How a robot uses a spot (FloorRooms.hpp).
 enum class Pose : std::uint8_t { Standing, Walking, Sitting, Lying };

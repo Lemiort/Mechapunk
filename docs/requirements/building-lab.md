@@ -2,7 +2,7 @@
 
 The building lab (`mechapunk-buildings.exe`) grown into a viewer of the game's objects: pick a building, a piece of furniture, a robot, a train or a station, put it in any of its states and look at it at any level of detail, without running a city. A robot can be put together part by part, as in a character editor, and each of its parts and clothes is an object of its own too.
 
-REQ coverage: REQ-258..REQ-261, REQ-293..REQ-296 (open).
+REQ coverage: REQ-258 (implemented), REQ-259..REQ-261, REQ-293..REQ-296 (open).
 
 What and why: many objects show in the game only under conditions - a building going up needs a project, a depot needs a line, a lying robot needs a bedtime. To look at one you have to run a city and wait. The viewer shows it at once. It shows **objects, not model files**: "bed" is the bed as a room has it, with its padding and lit parts in the game's colours, never `bed_soft.obj`; "train" is two cars with doors, wheels and lamps. It opens no save and runs no simulation. Decided by the user on 2026-12-27; decisions: docs/DECISIONS.md (View & rendering). This replaces the asset viewer planned on 2026-12-12, whose text is in git history. Specification and plan: `specs/006-object-viewer/`.
 
@@ -32,18 +32,13 @@ What and why: many objects show in the game only under conditions - a building g
 
 By the code of 2026-12-27 only three of the 47 kinds of `PropKind` are named by the game's drawing code: `Tree`, `Bench` and `StreetLamp`. `CityRobots.cpp` can also draw a spot's `item`, but nothing was found that sets one. The other 44 are expected to be unused; REQ-258 settles it.
 
+## Implemented rules
+
+- REQ-258 | `Objects()` lists every object the viewer shows with its group, everyday name, whether the game uses it and whether it has a model: the 18 building styles, every ornament, prop kind, design, outfit and item kind without a model, the park, the sign and the objects of the metro. Names are unique within a group, and `FindObjects` takes a name or `group/name`. Tests hold the unused marks against generated buildings, the code of `app/`, and what new robots can get. | `app/ObjectList.hpp`, `app/ObjectList.cpp`, `tests/ObjectListTests.cpp`
+
+Found while marking the unused (2026-12-27): nothing places `spire`: `app/BuildingFeatures.cpp` leaves the skyscraper's own spire out when ornaments are on, "the spire is an ornament", so skyscrapers have none (a gap of the game, not changed here). `brace` props a block without a facade of its own that stands out, or any block with the lab's bevels off; the game never turns them off and no generated building has such a block. Of the 47 prop kinds the game names only the street lamp, the tree and the bench. `grid window` is rare: it needs a building without sash windows or an opening over 2.3 m.
+
 ## Open and paused steps
-
-#### REQ-258 (Open): W1 - The list of objects, and which are unused
-
-- Status: Open (planned, dispatchable)
-- Module(s): object-list (new), rendering
-- Save change: no
-- Depends on: nothing
-- Do: A list of every object with its group, everyday name, whether the game uses it and whether it has a model; checked by tests. Details: specs/006-object-viewer/plan.md, step W1.
-- Tests: new `tests/ObjectListTests.cpp`: every style, ornament (but `None`), prop kind, design, outfit and other item kind is listed exactly once, names are not empty and unique within a group; the ornaments marked unused are exactly those no generated building has, so the test fails when one comes into use; the used prop kinds are exactly those named in `app/` outside `Props.*` and `ObjectList.*`; outfits, garments and body parts are used when new robots can get them, by the table in specs/006-object-viewer/data-model.md.
-- Check: build, ctest.
-- Open files: `app/Props.hpp`, `app/BuildingKit.hpp`, `app/FacadeExamples.hpp`; `ForEachPart` in `app/CityInteriors.cpp`.
 
 #### REQ-259 (Open): W2 - What an object draws, shared with the game
 

@@ -48,7 +48,7 @@ Code and tests carry bare tags (`// REQ-XXX` in C++, `# REQ-XXX` in scripts); `r
 | REQ-254 | V2 - Hall kinds stay in their halls | Open | construction.md |
 | REQ-256 | V4 - Venue sites | Open | construction.md |
 | REQ-257 | V5 - Venue sites in the view | Open | ui-and-chronicle.md |
-| REQ-258 | W1 - The list of objects, and which are unused | Open | building-lab.md |
+| REQ-258 | W1 - The list of objects, and which are unused | Implemented | building-lab.md |
 | REQ-259 | W2 - What an object draws, shared with the game | Open | building-lab.md |
 | REQ-260 | W3 - The viewer: pick an object and look at it | Open | building-lab.md |
 | REQ-261 | W4 - The metro's objects | Open | building-lab.md |

@@ -28,11 +28,11 @@
 
 ### REQ-258 (W1): the list
 
-- [ ] T003 [P] Create `tests/ObjectListTests.cpp`: the uniqueness of data-model.md `Object.name`, one entry for each data-model.md `Object.source`, the group of each as in data-model.md `Object.group`, data-model.md `Object.used` by the rule of each group given there, and data-model.md `Object.hasModel`; finding an object by name, by `group/name`, and by part of a name
-- [ ] T004 Move the body of `CityView::ForEachPart` from `app/CityInteriors.cpp` into `app/Props.hpp` and `app/Props.cpp` as `ForEachPropPart`, unchanged; the member calls it
-- [ ] T005 Find out why `brace` never appears in example buildings, in `app/BuildingOrnaments.cpp` and `app/SimpleBuilding.cpp`, and confirm `spire` and the 44 prop kinds; write the result into the REQ-258 entry of `docs/requirements/building-lab.md` (research.md R3)
-- [ ] T006 Create `app/ObjectList.hpp` and `app/ObjectList.cpp`: every object with data-model.md `Object.group`, data-model.md `Object.name`, data-model.md `Object.source`, data-model.md `Object.used` and data-model.md `Object.hasModel`, and the search; module `object-list`
-- [ ] T007 Close REQ-258 in `docs/requirements/building-lab.md`
+- [X] T003 [P] Create `tests/ObjectListTests.cpp`: the uniqueness of data-model.md `Object.name`, one entry for each data-model.md `Object.source`, the group of each as in data-model.md `Object.group`, data-model.md `Object.used` by the rule of each group given there, and data-model.md `Object.hasModel`; finding an object by name, by `group/name`, and by part of a name
+- [X] T004 Move the body of `CityView::ForEachPart` from `app/CityInteriors.cpp` into `app/Props.hpp` and `app/Props.cpp` as `ForEachPropPart`, unchanged; the member calls it
+- [X] T005 Find out why `brace` never appears in example buildings, in `app/BuildingOrnaments.cpp` and `app/SimpleBuilding.cpp`, and confirm `spire` and the 44 prop kinds; write the result into the REQ-258 entry of `docs/requirements/building-lab.md` (research.md R3)
+- [X] T006 Create `app/ObjectList.hpp` and `app/ObjectList.cpp`: every object with data-model.md `Object.group`, data-model.md `Object.name`, data-model.md `Object.source`, data-model.md `Object.used` and data-model.md `Object.hasModel`, and the search; module `object-list`
+- [X] T007 Close REQ-258 in `docs/requirements/building-lab.md`
 
 ### REQ-259 (W2): the draws
 
