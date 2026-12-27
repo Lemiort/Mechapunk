@@ -6,10 +6,10 @@ REQ coverage: REQ-196..REQ-201, REQ-219..REQ-225, REQ-232..REQ-241.
 
 ## Implemented rules
 
-- REQ-196 | Launching the game shows a black full-viewport window with a centred status line while the world loads: reading the save, rebuilding the city, generating a new one. | app/LoadingScreen.cpp
+- REQ-196 | [visual] Launching the game shows a black full-viewport window with a centred status line while the world loads: reading the save, rebuilding the city, generating a new one. | app/LoadingScreen.cpp
 - REQ-197 | The last frame "Preparing the game ..." stays until the first game frame; the loading overlay is destroyed before the Game's own ImGui overlay (one context per thread). | app/Startup.cpp, app/main.cpp
 - REQ-198 | RunGame starts the game on the loading screen: LoadWorldOnScreen wraps LoadOrCreateWorld, which reports each slow step through a status sink. | app/Startup.cpp, app/Startup.hpp
-- REQ-199 | The loading screen shows a spinner under the status: a faint ring with a bright arc, drawn with the ImGui draw list (no raw GL), turning steadily from ImGui's clock. | app/LoadingScreen.cpp
+- REQ-199 | [visual] The loading screen shows a spinner under the status: a faint ring with a bright arc, drawn with the ImGui draw list (no raw GL), turning steadily from ImGui's clock. | app/LoadingScreen.cpp
 - REQ-200 | The world load (read save, rebuild, generate) runs on a std::jthread while the main thread keeps the screen alive and responsive. | app/Startup.cpp
 - REQ-201 | The worker reports steps through a mutex-guarded slot; the main thread shows the latest status, joins, rethrows failures; the slot is declared before the thread, joined before destruction. | app/Startup.cpp
 - REQ-219 | Boot assets load through NEE's AsyncAssetLoader: ~49 textures decode and models import on the loader's workers (at most 4) beside the world worker, overlapping instead of following each other. | app/BootAssets.cpp
@@ -18,7 +18,7 @@ REQ coverage: REQ-196..REQ-201, REQ-219..REQ-225, REQ-232..REQ-241.
 - REQ-222 | The renderer consumes prepared data (Texture2D(DecodedImage), Mesh(material, ModelData)); without a prepared pointer every load stays exactly as today (the lab). | app/GameRenderer.cpp
 - REQ-223 | The city's meshes - ornaments with accent/soft variants, robot parts, metro infrastructure, train pieces - consume prepared ModelData, falling back to synchronous import per piece. | app/ModelSet.hpp
 - REQ-224 | The renderer's GL work runs as labelled GlSteps (shaders/pipelines, texture uploads/materials, primitive meshes), one per frame under the loading screen; the Game takes the finished renderer. | app/GameRenderer.cpp
-- REQ-225 | The loading screen shows the world worker's step, then the loader's done-over-total progress, then each GL step's label, then "Preparing the game ..." until the first frame. | app/Startup.cpp
+- REQ-225 | [visual] The loading screen shows the world worker's step, then the loader's done-over-total progress, then each GL step's label, then "Preparing the game ..." until the first frame. | app/Startup.cpp
 - REQ-232 | The save and the UI settings move to %LOCALAPPDATA%\Mechapunk; --save keeps overriding; a one-time pickup moves the working-directory mechapunk-save.json there when continuing. | app/UserData.hpp, app/Startup.cpp
 - REQ-233 | The game knows its release version: MECHAPUNK_VERSION compiled in, shown in the menu corner and the City window. | app/GamePanels.cpp, app/MainMenu.cpp
 - REQ-234 | A main menu comes before any world: splash cropped to fill, Continue, New Game (confirms; overwrites at the next save), Quit; any argument skips it, keeping scripts and shots working. | app/MainMenu.hpp, app/MainMenu.cpp, app/main.cpp, tests/MenuTests.cpp

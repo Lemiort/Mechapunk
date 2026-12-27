@@ -10,7 +10,9 @@ source) for the bare REQ tags (`// REQ-XXX` in C++ and shaders,
 steps from ROADMAP.md. A registry entry may carry markers: `[retired-save]`
 for a save format no longer supported (its migration, fixture and tests
 were removed with it), `[historical-proof]` for a one-off run or move
-proven once, and `[alias: REQ-XXX, ...]` naming the rules an entry landed
+proven once, `[visual]` for a purely visual, UI or rendering rule that only
+a look at the screen can check, so no test is expected (it still needs its
+code tag), and `[alias: REQ-XXX, ...]` naming the rules an entry landed
 as. A rule with no code tag of its own that explicitly references the
 implemented rules it landed as is an alias too; both inherit the code and
 test sites of their targets instead of showing as false gaps. It writes
@@ -56,9 +58,10 @@ STEP_RE = re.compile(r"^#### (REQ-\d{3}) \((Open|Paused)\): (.+)$")
 TAG_RE = re.compile(r"(?://|#)\s*(REQ-\d{3}\b(?:[ \t,]*REQ-\d{3}\b)*)")
 REQ_ID_RE = re.compile(r"REQ-\d{3}\b")
 # A marker in the rule text of an entry: [retired-save] or [historical-proof]
-# account for a rule apart from genuine gaps, and [alias: REQ-XXX, ...] names
+# account for a rule apart from genuine gaps, [visual] exempts it from the
+# test tag only, and [alias: REQ-XXX, ...] names
 # the rules the entry landed as, whose code and test sites it inherits.
-MARKER_RE = re.compile(r"\[(retired-save|historical-proof|alias:[^\]]*)\]")
+MARKER_RE = re.compile(r"\[(retired-save|historical-proof|visual|alias:[^\]]*)\]")
 
 # The recommended order of the open steps, from ROADMAP.md "Recommended
 # next": U1, then V
@@ -85,13 +88,13 @@ def parse_registry(root: pathlib.Path):
     """Reads the feature files into implemented rules and open or paused steps.
 
     Also collects the markers of each rule entry ([retired-save],
-    [historical-proof], [alias: ...]) and the entries that break the
+    [historical-proof], [visual], [alias: ...]) and the entries that break the
     registry's one-entry-per-line format: an id listed twice, or a pipe in
     the anchors column, which means the rule text was split at the wrong
     pipe.
     """
     rules = {}  # REQ -> (feature file, summary, anchors)
-    marks = {}  # REQ -> ({"retired-save", "historical-proof"}, [alias targets])
+    marks = {}  # REQ -> ({"retired-save", "historical-proof", "visual"}, [alias targets])
     steps = {}  # REQ -> (feature file, status, title)
     problems = []
     for path in sorted((root / REGISTRY).glob("*.md"), key=pathlib.Path.as_posix):
@@ -301,9 +304,16 @@ def build_report(root: pathlib.Path) -> str:
     # and the declared exceptions carry no code tag on purpose: none of them
     # is a genuine gap, and none of the retired ones expects a test.
     accounted = set(retired) | set(historical)
+    # A visual rule is exempt from the test tag, never from the code tag. One
+    # that does carry a test tag is testable after all: it counts as tested,
+    # and its marker is named as an anomaly.
+    marked_visual = [r for r in implemented
+                     if "visual" in marks.get(r, (frozenset(), ()))[0]]
+    visual = [r for r in marked_visual if not tags.get(r, {}).get("test")]
+    visual_tested = [r for r in marked_visual if tags.get(r, {}).get("test")]
+    testable = [r for r in implemented if r not in accounted and r not in visual]
     untagged = [r for r in implemented if not tags.get(r, {}).get("impl")]
-    no_test = [r for r in implemented
-               if not tags.get(r, {}).get("test") and r not in accounted]
+    no_test = [r for r in testable if not tags.get(r, {}).get("test")]
     harness = {r for r in untagged if test_side_rule(rules[r][2])}
     gaps = [r for r in untagged
             if r not in harness and r not in accounted
@@ -326,9 +336,11 @@ def build_report(root: pathlib.Path) -> str:
         f"- Code coverage: {len(implemented) - len(untagged)} of {len(implemented)} "
         f"implemented rules ({share(len(implemented) - len(untagged), len(implemented))}) "
         "carry an implementation tag",
-        f"- Test coverage: {len(implemented) - len(no_test)} of {len(implemented)} "
-        f"implemented rules ({share(len(implemented) - len(no_test), len(implemented))}) "
-        "carry a test tag",
+        f"- Test coverage: {len(testable) - len(no_test)} of {len(testable)} "
+        f"testable rules ({share(len(testable) - len(no_test), len(testable))}) "
+        f"carry a test tag; {len(no_test)} are genuine test gaps",
+        f"- No test expected: {len(visual)} visual rules, checked by eye, and "
+        f"{len(accounted)} retired-save or historical-proof rules",
         "",
         "### Anomalies",
         "",
@@ -349,7 +361,12 @@ def build_report(root: pathlib.Path) -> str:
                      f"rules they landed as ({len(aliases)}):")
         for rid in sorted(aliases):
             lines.append(f"  {rid} inherits from {', '.join(aliases[rid])}")
-    id_list(lines, "Implemented rules with no test tag", no_test)
+    id_list(lines, "Visual rules, checked by eye on the screen, no test tag "
+                   "expected", visual)
+    id_list(lines, "Visual rules that carry a test tag, so the marker is wrong",
+            visual_tested)
+    id_list(lines, "Testable rules with no test tag, the genuine test gaps",
+            no_test)
     lines += [
         f"- Code tags for REQs the registry does not know ({len(orphans)}): "
         + (", ".join(orphans) if orphans else "none"),
@@ -381,32 +398,37 @@ def build_report(root: pathlib.Path) -> str:
         "Covered counts a rule with both a code tag and a test tag, plus the "
         "test-side rules, which carry no code tag by design. The retired-save "
         "and historical-proof rules of section 1 carry no tags by design "
-        "either, so they count as uncovered here.",
+        "either, so they count as uncovered here. Visual rules expect no test, so "
+        "they have their own column and are left out of Covered.",
         "",
-        "| Feature file | Implemented | Open/Paused | Code tagged | Test tagged | Covered |",
-        "| --- | ---: | ---: | ---: | ---: | --- |",
+        "| Feature file | Implemented | Open/Paused | Code tagged | Test tagged | Visual | Covered |",
+        "| --- | ---: | ---: | ---: | ---: | ---: | --- |",
     ]
     files = sorted({v[0] for v in rules.values()} | {v[0] for v in steps.values()})
-    totals = [0, 0, 0, 0, 0]
+    totals = [0, 0, 0, 0, 0, 0]
     for name in files:
         file_rules = [r for r in implemented if rules[r][0] == name]
         file_steps = [r for r in sorted(steps) if steps[r][0] == name]
         code = sum(1 for r in file_rules if tags.get(r, {}).get("impl"))
         test = sum(1 for r in file_rules if tags.get(r, {}).get("test"))
-        both = sum(1 for r in file_rules if is_covered(r, rules, tags))
-        covered = f"{both}/{len(file_rules)}"
-        if file_rules:
-            covered += f" ({both / len(file_rules):.0%})"
+        seen = sum(1 for r in file_rules if r in visual)
+        expected = len(file_rules) - seen
+        both = sum(1 for r in file_rules
+                   if r not in visual and is_covered(r, rules, tags))
+        covered = f"{both}/{expected}"
+        if expected:
+            covered += f" ({both / expected:.0%})"
         lines.append(f"| {name} | {len(file_rules)} | {len(file_steps)} | "
-                     f"{code} | {test} | {covered} |")
+                     f"{code} | {test} | {seen} | {covered} |")
         totals[0] += len(file_rules)
         totals[1] += len(file_steps)
         totals[2] += code
         totals[3] += test
         totals[4] += both
+        totals[5] += seen
     lines.append(f"| **All files** | {totals[0]} | {totals[1]} | {totals[2]} | "
-                 f"{totals[3]} | {totals[4]}/{totals[0]} "
-                 f"({share(totals[4], totals[0], '.0%')}) |")
+                 f"{totals[3]} | {totals[5]} | {totals[4]}/{totals[0] - totals[5]} "
+                 f"({share(totals[4], totals[0] - totals[5], '.0%')}) |")
     lines.append("")
     lines += [
         "## 4. Traceability matrix",
@@ -414,8 +436,8 @@ def build_report(root: pathlib.Path) -> str:
         "Every REQ of the registry, grouped by feature file. Code and Tests list "
         f"the `file:line` sites of the bare REQ tags (at most {REF_LIMIT} each, "
         "the rest hidden); an alias rule (section 1) lists the sites of the "
-        "rules it inherits from; a rule with no site is a gap listed in "
-        "section 1. Open and paused steps carry no code by definition.",
+        "rules it inherits from; `visual` under Tests marks a rule checked by "
+        "eye; a rule with no site is a gap listed in section 1. Open and paused steps carry no code by definition.",
         "",
     ]
     for name in files:
@@ -428,8 +450,9 @@ def build_report(root: pathlib.Path) -> str:
         for rid in [r for r in implemented if rules[r][0] == name]:
             _, summary, _ = rules[rid]
             site = tags.get(rid, {"impl": [], "test": []})
+            tests = "visual" if rid in visual else refs_cell(site["test"])
             lines.append(f"| {rid} | Implemented | {md_cell(summary, SUMMARY_LIMIT)} | "
-                         f"{refs_cell(site['impl'])} | {refs_cell(site['test'])} |")
+                         f"{refs_cell(site['impl'])} | {tests} |")
         for rid in [r for r in sorted(steps) if steps[r][0] == name]:
             _, status, title = steps[rid]
             lines.append(f"| {rid} | {status} | {md_cell(title, SUMMARY_LIMIT)} | — | — |")

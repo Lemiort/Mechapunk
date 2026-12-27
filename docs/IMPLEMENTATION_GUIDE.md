@@ -519,3 +519,6 @@ zero deletions). The traceability report `docs/TRACE_REPORT.md` (generated
 by `python scripts/trace_report.py`, checked by ctest as `TraceReport`)
 ties the registry to the code both ways: regenerate it in the same commit
 that changes a requirement status or a REQ tag; never edit it by hand.
+Mark a rule that only a look at the screen can check with `[visual]` at the
+start of its text: the report then expects no test for it. A rule with logic
+a test could check stays unmarked, and shows as a test gap until it has one.

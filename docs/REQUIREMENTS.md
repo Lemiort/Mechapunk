@@ -10,7 +10,7 @@ For a small context: never dump every file. Read ONE feature file, or grep a sin
 rg -n "REQ-253" docs/requirements
 ```
 
-Code and tests carry bare tags (`// REQ-XXX` in C++, `# REQ-XXX` in scripts); `rg "REQ-237" sim app tests` finds a rule's sites, and its feature file gives the text and anchors. A step is ticked by marking its entry done, in the commit that finishes the step.
+Code and tests carry bare tags (`// REQ-XXX` in C++, `# REQ-XXX` in scripts); `rg "REQ-237" sim app tests` finds a rule's sites, and its feature file gives the text and anchors. A rule text starting with `[visual]` is purely visual, UI or rendering: it is checked by eye, so the trace report expects its code tag but no test tag; a rule with logic a test could check (a pick, a count, a hash, geometry) does not get the marker. A step is ticked by marking its entry done, in the commit that finishes the step.
 
 ## Features
 

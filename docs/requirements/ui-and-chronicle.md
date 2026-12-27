@@ -6,10 +6,10 @@ REQ coverage: REQ-001..REQ-006, REQ-019..REQ-025, REQ-257 (open), REQ-292.
 
 ## Implemented rules
 
-- REQ-001 | The inspector shows an organization: kind, sector, facts, books, owners with shares, every owned room grouped by building, every worker with shift and job. | app/InspectorOrganization.cpp
-- REQ-002 | Banks show loans given per borrower and savers count; industry shows pay percent; property and worker lists clip smoothly with thousands of rooms. | app/InspectorOrganization.cpp
-- REQ-003 | Every robot, organization, building and room name in the inspector and statistics is a link that switches the inspector to that object; double-click on a robot still jumps the camera. | app/Links.hpp
-- REQ-004 | BuildingLink, OrganizationLink and AccountLink select their object; a scrapped robot reads as plain text; accounts with none read "nobody". | app/Links.cpp
+- REQ-001 | [visual] The inspector shows an organization: kind, sector, facts, books, owners with shares, every owned room grouped by building, every worker with shift and job. | app/InspectorOrganization.cpp
+- REQ-002 | [visual] Banks show loans given per borrower and savers count; industry shows pay percent; property and worker lists clip smoothly with thousands of rooms. | app/InspectorOrganization.cpp
+- REQ-003 | [visual] Every robot, organization, building and room name in the inspector and statistics is a link that switches the inspector to that object; double-click on a robot still jumps the camera. | app/Links.hpp
+- REQ-004 | [visual] BuildingLink, OrganizationLink and AccountLink select their object; a scrapped robot reads as plain text; accounts with none read "nobody". | app/Links.cpp
 - REQ-005 | Property, worker and loan lists are plain sorted functions (OrganizationLists) tested without a window; order never jumps between frames. | app/OrganizationLists.cpp, tests/OrganizationListsTests.cpp
 - REQ-006 | Selecting an organization keeps the open building; selecting a robot, room or building clears it; statistics names open pages through the same request. | app/GameSelection.cpp
 - REQ-019 | Save format v19: a saved chronicle of up to 5000 notable events (scrapped, arrived, friends/rivals, fired, promoted, evicted, bought home, unit opened/closed, gang events, big emissions), oldest first. | sim/include/mechapunk/sim/World.hpp, tests/ChronicleTests.cpp

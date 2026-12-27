@@ -7,7 +7,8 @@ The same tree gives the same report: no timestamps, every list sorted.
 
 - REQs in the registry: 296 (285 implemented rules, 10 open, 1 paused)
 - Code coverage: 268 of 285 implemented rules (94.0%) carry an implementation tag
-- Test coverage: 183 of 285 implemented rules (64.2%) carry a test tag
+- Test coverage: 177 of 259 testable rules (68.3%) carry a test tag; 82 are genuine test gaps
+- No test expected: 20 visual rules, checked by eye, and 6 retired-save or historical-proof rules
 
 ### Anomalies
 
@@ -27,17 +28,19 @@ The same tree gives the same report: no timestamps, every list sorted.
   REQ-248 inherits from REQ-188
   REQ-250 inherits from REQ-187, REQ-185
   REQ-255 inherits from REQ-229
-- Implemented rules with no test tag (102):
-  REQ-001, REQ-002, REQ-003, REQ-004, REQ-006, REQ-014, REQ-016, REQ-026, REQ-031, REQ-034, REQ-039
-  REQ-040, REQ-043, REQ-074, REQ-077, REQ-085, REQ-088, REQ-089, REQ-091, REQ-092, REQ-094, REQ-095
-  REQ-096, REQ-097, REQ-098, REQ-100, REQ-101, REQ-102, REQ-103, REQ-104, REQ-107, REQ-109, REQ-110
-  REQ-113, REQ-114, REQ-116, REQ-118, REQ-119, REQ-121, REQ-123, REQ-124, REQ-129, REQ-133, REQ-134
-  REQ-136, REQ-137, REQ-138, REQ-139, REQ-145, REQ-146, REQ-152, REQ-153, REQ-154, REQ-158, REQ-159
-  REQ-161, REQ-163, REQ-165, REQ-168, REQ-169, REQ-173, REQ-175, REQ-176, REQ-180, REQ-196, REQ-197
-  REQ-198, REQ-199, REQ-200, REQ-201, REQ-202, REQ-203, REQ-204, REQ-205, REQ-206, REQ-210, REQ-211
-  REQ-212, REQ-213, REQ-214, REQ-215, REQ-216, REQ-217, REQ-219, REQ-220, REQ-221, REQ-222, REQ-223
-  REQ-224, REQ-225, REQ-227, REQ-229, REQ-231, REQ-232, REQ-233, REQ-241, REQ-249, REQ-255, REQ-266
-  REQ-284, REQ-291, REQ-296
+- Visual rules, checked by eye on the screen, no test tag expected (20):
+  REQ-001, REQ-002, REQ-003, REQ-004, REQ-014, REQ-031, REQ-034, REQ-077, REQ-134, REQ-138, REQ-196
+  REQ-199, REQ-202, REQ-203, REQ-204, REQ-205, REQ-206, REQ-214, REQ-217, REQ-225
+- Visual rules that carry a test tag, so the marker is wrong (0): none
+- Testable rules with no test tag, the genuine test gaps (82):
+  REQ-006, REQ-016, REQ-026, REQ-039, REQ-040, REQ-043, REQ-074, REQ-085, REQ-088, REQ-089, REQ-091
+  REQ-092, REQ-094, REQ-095, REQ-096, REQ-097, REQ-098, REQ-100, REQ-101, REQ-102, REQ-103, REQ-104
+  REQ-107, REQ-109, REQ-110, REQ-113, REQ-114, REQ-116, REQ-118, REQ-119, REQ-121, REQ-123, REQ-124
+  REQ-129, REQ-133, REQ-136, REQ-137, REQ-139, REQ-145, REQ-146, REQ-152, REQ-153, REQ-154, REQ-158
+  REQ-159, REQ-161, REQ-163, REQ-165, REQ-168, REQ-169, REQ-173, REQ-175, REQ-176, REQ-180, REQ-197
+  REQ-198, REQ-200, REQ-201, REQ-210, REQ-211, REQ-212, REQ-213, REQ-215, REQ-216, REQ-219, REQ-220
+  REQ-221, REQ-222, REQ-223, REQ-224, REQ-227, REQ-229, REQ-231, REQ-232, REQ-233, REQ-241, REQ-249
+  REQ-255, REQ-266, REQ-284, REQ-291, REQ-296
 - Code tags for REQs the registry does not know (0): none
 - Open or paused steps missing from the ROADMAP recommended order (0): none
 - Registry entries breaking the one-entry-per-line format (0): none
@@ -63,33 +66,33 @@ In the order ROADMAP.md recommends ("Recommended next"):
 
 ## 3. Coverage by feature
 
-Covered counts a rule with both a code tag and a test tag, plus the test-side rules, which carry no code tag by design. The retired-save and historical-proof rules of section 1 carry no tags by design either, so they count as uncovered here.
+Covered counts a rule with both a code tag and a test tag, plus the test-side rules, which carry no code tag by design. The retired-save and historical-proof rules of section 1 carry no tags by design either, so they count as uncovered here. Visual rules expect no test, so they have their own column and are left out of Covered.
 
-| Feature file | Implemented | Open/Paused | Code tagged | Test tagged | Covered |
-| --- | ---: | ---: | ---: | ---: | --- |
-| animated-robots.md | 8 | 0 | 7 | 7 | 6/8 (75%) |
-| building-lab.md | 8 | 0 | 7 | 7 | 7/8 (88%) |
-| building-levels.md | 7 | 0 | 6 | 6 | 6/7 (86%) |
-| buildings-and-kit.md | 46 | 1 | 41 | 20 | 20/46 (43%) |
-| businesses-and-venues.md | 13 | 4 | 13 | 12 | 12/13 (92%) |
-| construction.md | 30 | 2 | 28 | 21 | 21/30 (70%) |
-| economy-and-banks.md | 5 | 0 | 5 | 5 | 5/5 (100%) |
-| gangs-and-crime.md | 12 | 0 | 12 | 10 | 10/12 (83%) |
-| graphics-settings.md | 6 | 0 | 6 | 5 | 5/6 (83%) |
-| metro.md | 26 | 0 | 24 | 18 | 18/26 (69%) |
-| rendering-and-weather.md | 21 | 0 | 21 | 5 | 5/21 (24%) |
-| robots-and-bodies.md | 22 | 2 | 22 | 16 | 16/22 (73%) |
-| shell-and-updater.md | 23 | 0 | 23 | 7 | 7/23 (30%) |
-| simulation-speed.md | 7 | 0 | 7 | 7 | 7/7 (100%) |
-| streets-and-lots.md | 14 | 0 | 13 | 6 | 6/14 (43%) |
-| testing-and-tooling.md | 10 | 1 | 6 | 6 | 6/10 (60%) |
-| ui-and-chronicle.md | 14 | 1 | 14 | 9 | 9/14 (64%) |
-| walks-and-routes.md | 13 | 0 | 13 | 10 | 10/13 (77%) |
-| **All files** | 285 | 11 | 268 | 177 | 176/285 (62%) |
+| Feature file | Implemented | Open/Paused | Code tagged | Test tagged | Visual | Covered |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| animated-robots.md | 8 | 0 | 7 | 7 | 0 | 6/8 (75%) |
+| building-lab.md | 8 | 0 | 7 | 7 | 0 | 7/8 (88%) |
+| building-levels.md | 7 | 0 | 6 | 6 | 0 | 6/7 (86%) |
+| buildings-and-kit.md | 46 | 1 | 41 | 20 | 0 | 20/46 (43%) |
+| businesses-and-venues.md | 13 | 4 | 13 | 12 | 0 | 12/13 (92%) |
+| construction.md | 30 | 2 | 28 | 21 | 2 | 21/28 (75%) |
+| economy-and-banks.md | 5 | 0 | 5 | 5 | 0 | 5/5 (100%) |
+| gangs-and-crime.md | 12 | 0 | 12 | 10 | 1 | 10/11 (91%) |
+| graphics-settings.md | 6 | 0 | 6 | 5 | 0 | 5/6 (83%) |
+| metro.md | 26 | 0 | 24 | 18 | 1 | 18/25 (72%) |
+| rendering-and-weather.md | 21 | 0 | 21 | 5 | 9 | 5/12 (42%) |
+| robots-and-bodies.md | 22 | 2 | 22 | 16 | 0 | 16/22 (73%) |
+| shell-and-updater.md | 23 | 0 | 23 | 7 | 3 | 7/20 (35%) |
+| simulation-speed.md | 7 | 0 | 7 | 7 | 0 | 7/7 (100%) |
+| streets-and-lots.md | 14 | 0 | 13 | 6 | 0 | 6/14 (43%) |
+| testing-and-tooling.md | 10 | 1 | 6 | 6 | 0 | 6/10 (60%) |
+| ui-and-chronicle.md | 14 | 1 | 14 | 9 | 4 | 9/10 (90%) |
+| walks-and-routes.md | 13 | 0 | 13 | 10 | 0 | 10/13 (77%) |
+| **All files** | 285 | 11 | 268 | 177 | 20 | 176/265 (66%) |
 
 ## 4. Traceability matrix
 
-Every REQ of the registry, grouped by feature file. Code and Tests list the `file:line` sites of the bare REQ tags (at most 5 each, the rest hidden); an alias rule (section 1) lists the sites of the rules it inherits from; a rule with no site is a gap listed in section 1. Open and paused steps carry no code by definition.
+Every REQ of the registry, grouped by feature file. Code and Tests list the `file:line` sites of the bare REQ tags (at most 5 each, the rest hidden); an alias rule (section 1) lists the sites of the rules it inherits from; `visual` under Tests marks a rule checked by eye; a rule with no site is a gap listed in section 1. Open and paused steps carry no code by definition.
 
 ### animated-robots.md
 
@@ -212,10 +215,10 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ-028 | Implemented | A site consumes its lot, raises one floor a night, pays 200 cr supplies a night through the owner's sector share, and ends when its nights are up. | `sim/src/Construction.cpp:70` | `tests/ConstructionTests.cpp:211`, `tests/SiteSuppliesTests.cpp:114` |
 | REQ-029 | Implemented | A site's rooms cannot be rented, staffed, moved into or bought until done; the ground floor holds a SiteOffice room. | `sim/include/mechapunk/sim/Construction.hpp:85` | `tests/SiteOfficeTests.cpp:151` |
 | REQ-030 | Implemented | Site offices hire builders (crew of six, 07:00-15:00, wage 100); a finished site's office closes into a VacantStore and its builders are laid off. | `sim/src/Construction.cpp:128` | `tests/SiteOfficeTests.cpp:193` |
-| REQ-031 | Implemented | The view draws buildings under construction as scaffolds that regrow nightly and become finished buildings without a restart (AddBuilding/RemoveBuildi… | `app/CityView.cpp:323` | — |
+| REQ-031 | Implemented | [visual] The view draws buildings under construction as scaffolds that regrow nightly and become finished buildings without a restart (AddBuilding/Rem… | `app/CityView.cpp:323` | visual |
 | REQ-032 | Implemented | Save formats v25-v26: each project saves costSoFar and the reason it started (v25); daily stats count projects started, finished and builders employed… | `sim/include/mechapunk/sim/Construction.hpp:47` | `tests/ConstructionCountersTests.cpp:100`, `tests/ConstructionCountersTests.cpp:140`, `tests/SiteSuppliesTests.cpp:174` |
 | REQ-033 | Implemented | The inspector project page (progress, cost, reason, builders) is linked from its building, owner and builder robot pages; ProjectLists functions are t… | `app/InspectorProject.cpp:1` | `tests/ProjectListsTests.cpp:159`, `tests/ProjectListsTests.cpp:199`, `tests/ProjectListsTests.cpp:228`, `tests/ProjectListsTests.cpp:250`, `tests/ProjectListsTests.cpp:277` |
-| REQ-034 | Implemented | The Statistics Property tab has a Construction section: a current projects table plus by-day plots of started, finished and builders. | `app/StatisticsConstruction.cpp:1` | — |
+| REQ-034 | Implemented | [visual] The Statistics Property tab has a Construction section: a current projects table plus by-day plots of started, finished and builders. | `app/StatisticsConstruction.cpp:1` | visual |
 | REQ-035 | Implemented | Save formats v22-v26 each ship with a migration, fixture and tests. | — | `tests/EconomyTests.cpp:153`, `tests/SaveFixtureTests.cpp:46` |
 | REQ-044 | Implemented | Seed-town mode: city.seedTown/seedGridSize/seedDormFloors/seedWorkspaces lay out one dormitory with charging bay and diner, one workshop and free plot… | `sim/src/City.cpp:95` | `tests/SeedTownTests.cpp:39`, `tests/SeedTownTests.cpp:55`, `tests/SeedTownTests.cpp:111` |
 | REQ-045 | Implemented | Seed towns run valid: FoundGangs, IndexStations, metro drivers and officers, and FoundEconomy are fixed so towns without stations, police, crew room o… | `sim/src/Founding.cpp:61` | `tests/SeedTownTests.cpp:152` |
@@ -261,7 +264,7 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ-011 | Implemented | An officer on shift turns a robbery into an arrest; a member who robbed in the last hour is arrested when an officer arrives; the fine goes to City Ha… | `sim/src/Gangs.cpp:296` | `tests/GangOfficerTests.cpp:521`, `tests/StagedCrimeTests.cpp:172` |
 | REQ-012 | Implemented | Officers patrol venues the city was robbed in over the last hour, so arrests follow the crime's geography. | `sim/src/BehaviourPatrols.cpp:49` | `tests/StagedCrimeTests.cpp:252` |
 | REQ-013 | Implemented | Rival gang members in one room lose 30 affinity and fight at 1%; gang outings concentrate near own or rival turf so rivals actually meet. | `sim/src/Gangs.cpp:363` | `tests/GangOfficerTests.cpp:477`, `tests/StagedCrimeTests.cpp:68`, `tests/StagedCrimeTests.cpp:349` |
-| REQ-014 | Implemented | The Statistics Crime tab plots robberies, robbed credits, arrests, fights and gang members, with a linked gang table. | `app/Statistics.cpp:435` | — |
+| REQ-014 | Implemented | [visual] The Statistics Crime tab plots robberies, robbed credits, arrests, fights and gang members, with a linked gang table. | `app/Statistics.cpp:435` | visual |
 | REQ-015 | Implemented | The gang inspector page shows colour, turf, relations, members, recent crimes and rivals in turf; a gang link opens the page and moves the camera to i… | `app/InspectorGang.cpp:90` | `tests/GangListsTests.cpp:83`, `tests/GangListsTests.cpp:112`, `tests/GangListsTests.cpp:210` |
 | REQ-016 | Implemented | Each robot's frame carries its gang's colour (`gangColor`, 0 for none) for the city view. Not shown for now: robots drawn from parts (REQ-284) have no… | `app/SimulationHost.cpp:433` | — |
 | REQ-017 | Implemented | Save format v20: arrests name the arresting officer - the chronicle reads "X arrested Y", the officer remembers "arrested <robber>" and the robber "ar… | `sim/src/Gangs.cpp:297` | `tests/GangOfficerTests.cpp:522`, `tests/SocialTests.cpp:70`, `tests/StagedCrimeTests.cpp:173`, `tests/WorldTests.cpp:376` |
@@ -292,7 +295,7 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ-074 | Implemented | City Hall opens a station at any reachable node and pays metro.trackCostPerBlock for its connecting track; an unconnected station waits and is retried… | `sim/src/TransitGrowth.cpp:276` | — |
 | REQ-075 | Implemented | Each line saves its own depot; depot track (spur, throat, sidings) is laid in the sim and trains leave by it; depots are only raised where track fits. | `sim/src/DepotTrack.cpp:1` | `tests/DepotTrackTests.cpp:20`, `tests/DepotTrackTests.cpp:55`, `tests/DepotTrackTests.cpp:86`, `tests/DepotTrackTests.cpp:135`, `tests/MetroAuthorityTests.cpp:186` |
 | REQ-076 | Implemented | The view draws the guideway - deck beams, rails, columns, bumpers, curves - with stations and stairs per platform; riders use the platform end their r… | `app/CityTracks.cpp:1` | `tests/MetroTests.cpp:281` |
-| REQ-077 | Implemented | Lines and stations are inspectable: a line page, a station page, and links from the robot page's riding line. | `app/InspectorLine.cpp:1` | — |
+| REQ-077 | Implemented | [visual] Lines and stations are inspectable: a line page, a station page, and links from the robot page's riding line. | `app/InspectorLine.cpp:1` | visual |
 | REQ-078 | Implemented | Save formats v52-v56: the guideway, lines, per-line depot and validation of the whole graph; validation refuses broken geometry, cycles and depots. | `sim/src/ValidationGuideway.cpp:1` | `tests/MetroAuthorityTests.cpp:187`, `tests/ValidationTests.cpp:182`, `tests/ValidationTests.cpp:218`, `tests/ValidationTests.cpp:238`, `tests/ValidationTests.cpp:309` |
 | REQ-155 | Implemented | Detailed models draw the metro train - yellow body in glossy car paint that shows reflections of the city, black front mask, black doors, glass window… | `app/JoinedCopies.cpp:1`, `app/JoinedCopies.hpp:3`, `app/ShadowReach.hpp:4`, `app/TrainLook.hpp:3`, `app/TrainModels.cpp:1` +2 more | `tests/JoinedCopiesTests.cpp:1`, `tests/ShadowReachTests.cpp:1` |
 | REQ-156 | Implemented | Each car has two doors a side; the door leaves slide apart on the platform side as the doors open, standing round the sim's booked DoorAt points. | `app/CityTrains.cpp:31` | `tests/MetroModelTests.cpp:140` |
@@ -314,25 +317,25 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ | Status | Rule | Code | Tests |
 | --- | --- | --- | --- | --- |
 | REQ-133 | Implemented | Save format v73: a construction-raised building records the home demand each floor's plan read (a floor-to-demand list, empty for generated buildings)… | `sim/include/mechapunk/sim/City.hpp:186`, `sim/src/ConstructionFloors.cpp:47` | — |
-| REQ-134 | Implemented | Opening a building re-plans its interior as the sim cut it and draws the lab's cutaway - walls, doors and furniture at the cut height - replacing the… | `app/CityInteriors.cpp:286` | — |
+| REQ-134 | Implemented | [visual] Opening a building re-plans its interior as the sim cut it and draws the lab's cutaway - walls, doors and furniture at the cut height - repla… | `app/CityInteriors.cpp:286` | visual |
 | REQ-135 | Implemented | Room picking tiles are the plan's unit rectangles; each saved home or store room's unit index matches its floor's re-planned units by class/shop. | `app/CityInteriors.cpp:414` | `tests/InteriorCutTests.cpp:107` |
 | REQ-136 | Implemented | Robots stand at the room's furniture: residents sleep on beds, sitters on sofas or chairs, workers at desks, workbenches or machines, staff behind cou… | `app/FloorRooms.cpp:46` | — |
 | REQ-137 | Implemented | Every room's way runs from its spot through the unit door, floor openings, the core, the stair and the lobby out to the pavement, crossing no wall. | `app/PlanWays.hpp:55` | — |
-| REQ-138 | Implemented | The cutaway's massing walls, slab, lamps and lift cars are drawn from the kit pieces and the plan's shafts. | `app/CityInteriors.cpp:243`, `app/CityInteriors.cpp:364` | — |
+| REQ-138 | Implemented | [visual] The cutaway's massing walls, slab, lamps and lift cars are drawn from the kit pieces and the plan's shafts. | `app/CityInteriors.cpp:243`, `app/CityInteriors.cpp:364` | visual |
 | REQ-139 | Implemented | The old floor-plan pipeline (Interior*, Massing, Plates, PlanFloor) is deleted; rooms, spots, tiles and ways come from the re-planned units. | `app/FloorRooms.cpp:1` | — |
-| REQ-202 | Implemented | Screen-space reflections run in the city renderer on the fresh NEE master: a deferred march at city scale (1 km reach, 128 steps at 12-pixel steps, 0.… | `app/GameRenderer.cpp:336`, `app/GameRenderer.cpp:475` | — |
-| REQ-203 | Implemented | While it rains, streets, walls and grounds mirror the city; wet surfaces reflect more than dry ones. | `assets/shaders/Plain.fsh:57`, `assets/shaders/Textured.fsh:81` | — |
-| REQ-204 | Implemented | Glass (Gloss 0.22) and metal (1.0/0.3) reflect always, passing the gate with no material work. | `app/MaterialPalette.cpp:49` | — |
-| REQ-205 | Implemented | Rain splits a darkening soak from a water film that drops roughness toward 0.2: drizzle stays matte, a usual rain reflects at half weight, a heavy spe… | `assets/shaders/Plain.fsh:58`, `assets/shaders/Textured.fsh:82` | — |
-| REQ-206 | Implemented | The City panel's "Force rain" aid: a checkbox with slider (10-100, heavy at 80) overriding the weather's rain, to check the wet look without waiting. | `app/Game.hpp:52`, `app/GamePanels.cpp:221` | — |
+| REQ-202 | Implemented | [visual] Screen-space reflections run in the city renderer on the fresh NEE master: a deferred march at city scale (1 km reach, 128 steps at 12-pixel… | `app/GameRenderer.cpp:336`, `app/GameRenderer.cpp:475` | visual |
+| REQ-203 | Implemented | [visual] While it rains, streets, walls and grounds mirror the city; wet surfaces reflect more than dry ones. | `assets/shaders/Plain.fsh:57`, `assets/shaders/Textured.fsh:81` | visual |
+| REQ-204 | Implemented | [visual] Glass (Gloss 0.22) and metal (1.0/0.3) reflect always, passing the gate with no material work. | `app/MaterialPalette.cpp:49` | visual |
+| REQ-205 | Implemented | [visual] Rain splits a darkening soak from a water film that drops roughness toward 0.2: drizzle stays matte, a usual rain reflects at half weight, a… | `assets/shaders/Plain.fsh:58`, `assets/shaders/Textured.fsh:82` | visual |
+| REQ-206 | Implemented | [visual] The City panel's "Force rain" aid: a checkbox with slider (10-100, heavy at 80) overriding the weather's rain, to check the wet look without… | `app/Game.hpp:52`, `app/GamePanels.cpp:221` | visual |
 | REQ-207 | Implemented | Dry spells last 4-24 hours and rain spells 1-10 hours, so rain falls about a quarter of the time instead of a seventh. | `sim/src/Weather.cpp:13` | `tests/WeatherTests.cpp:24` |
 | REQ-208 | Implemented | kMinRain is 25: every spell brings real rain or heavier; drizzle is only reachable through the City panel's Force-rain aid. | `sim/src/Weather.cpp:18` | `tests/WeatherTests.cpp:25` |
 | REQ-209 | Implemented | The heaviness square stays, so light rain is still more common than heavy (about two thirds to one third). | `sim/src/Weather.cpp:57` | `tests/WeatherTests.cpp:54` |
 | REQ-213 | Implemented | Every PieceKind::Sign piece - rooftop billboards, beacon-beam panels, blade signs, storefront and factory bands - wears a poster of the Ozon671 univer… | `app/BuildingKitInternal.hpp:131` | — |
-| REQ-214 | Implemented | Sixteen posters: four Ozon671 artworks (Brepsi standard and merch, Колхоз vodka, Тихий Дэн audiobook) in four shapes - blade 512x1024, panel 640x800,… | `app/SignAds.cpp:15` | — |
+| REQ-214 | Implemented | [visual] Sixteen posters: four Ozon671 artworks (Brepsi standard and merch, Колхоз vodka, Тихий Дэн audiobook) in four shapes - blade 512x1024, panel… | `app/SignAds.cpp:15` | visual |
 | REQ-215 | Implemented | The poster pick is deterministic from the piece's face and the Hash of the building's seed and the sign's number: the same building wears the same ads… | `app/SignAds.cpp:25` | — |
 | REQ-216 | Implemented | The hospital's lit cross stays neon (its ad is cleared - the cross is the hospital's own sign). | `app/BuildingFeatures.cpp:292` | — |
-| REQ-217 | Implemented | Posters are lit materials: emissive glows at night (SetGlow scales it), metallic 0, roughness 0.4, outdoors so rain wets them; a file that did not loa… | `app/MaterialPalette.cpp:192` | — |
+| REQ-217 | Implemented | [visual] Posters are lit materials: emissive glows at night (SetGlow scales it), metallic 0, roughness 0.4, outdoors so rain wets them; a file that di… | `app/MaterialPalette.cpp:192` | visual |
 | REQ-218 | Implemented | Billboards stand on some roofs only: KitParams::billboardChance (default 0.1) rolls the building's seed, and ~10% of roofs carry one; dishes and anten… | `app/BuildingFeatures.cpp:160` | `tests/BuildingKitTests.cpp:312` |
 
 ### robots-and-bodies.md
@@ -368,10 +371,10 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 
 | REQ | Status | Rule | Code | Tests |
 | --- | --- | --- | --- | --- |
-| REQ-196 | Implemented | Launching the game shows a black full-viewport window with a centred status line while the world loads: reading the save, rebuilding the city, generat… | `app/LoadingScreen.cpp:42` | — |
+| REQ-196 | Implemented | [visual] Launching the game shows a black full-viewport window with a centred status line while the world loads: reading the save, rebuilding the city… | `app/LoadingScreen.cpp:42` | visual |
 | REQ-197 | Implemented | The last frame "Preparing the game ..." stays until the first game frame; the loading overlay is destroyed before the Game's own ImGui overlay (one co… | `app/Startup.cpp:465`, `app/main.cpp:85` | — |
 | REQ-198 | Implemented | RunGame starts the game on the loading screen: LoadWorldOnScreen wraps LoadOrCreateWorld, which reports each slow step through a status sink. | `app/Startup.cpp:327`, `app/Startup.hpp:110` | — |
-| REQ-199 | Implemented | The loading screen shows a spinner under the status: a faint ring with a bright arc, drawn with the ImGui draw list (no raw GL), turning steadily from… | `app/LoadingScreen.cpp:23` | — |
+| REQ-199 | Implemented | [visual] The loading screen shows a spinner under the status: a faint ring with a bright arc, drawn with the ImGui draw list (no raw GL), turning stea… | `app/LoadingScreen.cpp:23` | visual |
 | REQ-200 | Implemented | The world load (read save, rebuild, generate) runs on a std::jthread while the main thread keeps the screen alive and responsive. | `app/Startup.cpp:358` | — |
 | REQ-201 | Implemented | The worker reports steps through a mutex-guarded slot; the main thread shows the latest status, joins, rethrows failures; the slot is declared before… | `app/Startup.cpp:349` | — |
 | REQ-219 | Implemented | Boot assets load through NEE's AsyncAssetLoader: ~49 textures decode and models import on the loader's workers (at most 4) beside the world worker, ov… | `app/BootAssets.cpp:74` | — |
@@ -380,7 +383,7 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ-222 | Implemented | The renderer consumes prepared data (Texture2D(DecodedImage), Mesh(material, ModelData)); without a prepared pointer every load stays exactly as today… | `app/GameRenderer.cpp:236` | — |
 | REQ-223 | Implemented | The city's meshes - ornaments with accent/soft variants, robot parts, metro infrastructure, train pieces - consume prepared ModelData, falling back to… | `app/ModelSet.hpp:28` | — |
 | REQ-224 | Implemented | The renderer's GL work runs as labelled GlSteps (shaders/pipelines, texture uploads/materials, primitive meshes), one per frame under the loading scre… | `app/GameRenderer.cpp:240` | — |
-| REQ-225 | Implemented | The loading screen shows the world worker's step, then the loader's done-over-total progress, then each GL step's label, then "Preparing the game ..."… | `app/Startup.cpp:399` | — |
+| REQ-225 | Implemented | [visual] The loading screen shows the world worker's step, then the loader's done-over-total progress, then each GL step's label, then "Preparing the… | `app/Startup.cpp:399` | visual |
 | REQ-232 | Implemented | The save and the UI settings move to %LOCALAPPDATA%\Mechapunk; --save keeps overriding; a one-time pickup moves the working-directory mechapunk-save.j… | `app/UserData.hpp:19` | — |
 | REQ-233 | Implemented | The game knows its release version: MECHAPUNK_VERSION compiled in, shown in the menu corner and the City window. | `app/MainMenu.cpp:166` | — |
 | REQ-234 | Implemented | A main menu comes before any world: splash cropped to fill, Continue, New Game (confirms; overwrites at the next save), Quit; any argument skips it, k… | `app/MainMenu.hpp:100` | `tests/MenuTests.cpp:13`, `tests/MenuTests.cpp:43` |
@@ -443,10 +446,10 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 
 | REQ | Status | Rule | Code | Tests |
 | --- | --- | --- | --- | --- |
-| REQ-001 | Implemented | The inspector shows an organization: kind, sector, facts, books, owners with shares, every owned room grouped by building, every worker with shift and… | `app/InspectorOrganization.cpp:91` | — |
-| REQ-002 | Implemented | Banks show loans given per borrower and savers count; industry shows pay percent; property and worker lists clip smoothly with thousands of rooms. | `app/InspectorOrganization.cpp:295` | — |
-| REQ-003 | Implemented | Every robot, organization, building and room name in the inspector and statistics is a link that switches the inspector to that object; double-click o… | `app/Links.hpp:13` | — |
-| REQ-004 | Implemented | BuildingLink, OrganizationLink and AccountLink select their object; a scrapped robot reads as plain text; accounts with none read "nobody". | `app/Links.cpp:179` | — |
+| REQ-001 | Implemented | [visual] The inspector shows an organization: kind, sector, facts, books, owners with shares, every owned room grouped by building, every worker with… | `app/InspectorOrganization.cpp:91` | visual |
+| REQ-002 | Implemented | [visual] Banks show loans given per borrower and savers count; industry shows pay percent; property and worker lists clip smoothly with thousands of r… | `app/InspectorOrganization.cpp:295` | visual |
+| REQ-003 | Implemented | [visual] Every robot, organization, building and room name in the inspector and statistics is a link that switches the inspector to that object; doubl… | `app/Links.hpp:13` | visual |
+| REQ-004 | Implemented | [visual] BuildingLink, OrganizationLink and AccountLink select their object; a scrapped robot reads as plain text; accounts with none read "nobody". | `app/Links.cpp:179` | visual |
 | REQ-005 | Implemented | Property, worker and loan lists are plain sorted functions (OrganizationLists) tested without a window; order never jumps between frames. | `app/OrganizationLists.cpp:8` | `tests/OrganizationListsTests.cpp:84`, `tests/OrganizationListsTests.cpp:118`, `tests/OrganizationListsTests.cpp:149`, `tests/OrganizationListsTests.cpp:164`, `tests/OrganizationListsTests.cpp:197` +3 more |
 | REQ-006 | Implemented | Selecting an organization keeps the open building; selecting a robot, room or building clears it; statistics names open pages through the same request… | `app/GameSelection.cpp:95` | — |
 | REQ-019 | Implemented | Save format v19: a saved chronicle of up to 5000 notable events (scrapped, arrived, friends/rivals, fired, promoted, evicted, bought home, unit opened… | `sim/include/mechapunk/sim/World.hpp:169` | `tests/ChronicleTests.cpp:42` |
