@@ -2,7 +2,7 @@
 
 The building lab (`mechapunk-buildings.exe`) grown into a viewer of the game's objects: pick a building, a piece of furniture, a robot, a train or a station, put it in any of its states and look at it at any level of detail, without running a city. A robot can be put together part by part, as in a character editor, and each of its parts and clothes is an object of its own too.
 
-REQ coverage: REQ-258..REQ-261, REQ-293..REQ-295 (implemented), REQ-296 (open).
+REQ coverage: REQ-258..REQ-261, REQ-293..REQ-296 (implemented).
 
 What and why: many objects show in the game only under conditions - a building going up needs a project, a depot needs a line, a lying robot needs a bedtime. To look at one you have to run a city and wait. The viewer shows it at once. It shows **objects, not model files**: "bed" is the bed as a room has it, with its padding and lit parts in the game's colours, never `bed_soft.obj`; "train" is two cars with doors, wheels and lamps. It opens no save and runs no simulation. Decided by the user on 2026-12-27; decisions: docs/DECISIONS.md (View & rendering). This replaces the asset viewer planned on 2026-12-12, whose text is in git history. Specification and plan: `specs/006-object-viewer/`.
 
@@ -48,21 +48,10 @@ What shows without a body (FR-023, from the front, back and below pictures, 2026
 - REQ-294 | The switch for levels of detail: "as in the game", which follows the game's rule at the camera's distance, or one level held at every distance; the key L goes to the next, the camera stays, and the panel names the level drawn and the distance. Finished buildings have full, medium and, where every wall has a facade tile, simple, made and drawn as the game does; the viaduct near and far; a robot and a part or garment the levels of its meshes, held through their level errors. A building going up, opened or shown as a wireframe has one level. The same windows are lit at all levels of all 18 styles; close up the simple level shows them whole, where frames and louvres hide part of them at the others. Colours changed in the viewer do not reach the simple level. | app/ObjectLevels.hpp, app/ObjectLevels.cpp, app/LabLevels.hpp, app/LabLevels.cpp, app/LevelInfo.hpp, app/ObjectView.cpp, app/RobotEditor.cpp, app/BuildingLab.cpp, app/ObjectPanels.cpp, tests/ObjectLevelsTests.cpp
 
 Found while marking the unused (2026-12-27): nothing places `spire`: `app/BuildingFeatures.cpp` leaves the skyscraper's own spire out when ornaments are on, "the spire is an ornament", so skyscrapers have none (a gap of the game, not changed here). `brace` props a block without a facade of its own that stands out, or any block with the lab's bevels off; the game never turns them off and no generated building has such a block. Of the 47 prop kinds the game names only the street lamp, the tree and the bench. `grid window` is rare: it needs a building without sash windows or an opening over 2.3 m.
+- REQ-296 | The viewer is part of the download and its updates, beside the game with its icon and without a menu entry, and runs without the development tools: from a copy of the bundle outside the repository `--pictures` ended with exit code 0 (1336 pictures). The compressed download grew by 5.2 MB (202,402,027 to 207,574,436 bytes). The user confirmed on 2026-12-27 that everything works. | CMakeLists.txt, docs/PLAYER_README.md
 
 Unused by the list of 2026-12-27, for a later decision on what to tidy up: the ornaments `spire` and `overhang brace`; the four `rain runner` outfits; the garments `Clear raincoat`, `Evening gown`, `Fishnet stockings`, `Monk cowl`, `Monk rope belt`, `Monk skirt`, `Monk wrap` and `Neon kasa hat`; and the box props of every kind but the street lamp, the tree and the bench (44 kinds, the group "old box props"). No body part is unused.
 
 ## Open and paused steps
-
-#### REQ-296 (Open): W8 - The viewer in the download
-
-- Status: Open (planned, dispatchable)
-- Module(s): building-lab; `CMakeLists.txt`
-- Save change: no
-- Depends on: W7
-- Done so far (2026-12-27): in the bundle with the game's icon, and named in the player readme. From a copy of the bundle outside the repository, with only Windows on the PATH and another current folder, `--pictures` saved 1336 pictures and ended with exit code 0 (first picture after 6.2 s on that first start). The compressed download went from 202,402,027 to 207,574,436 bytes, 5.2 MB more. Left: the user goes through quickstart.md "In the viewer" (SC-003, SC-009) and starts the download on a PC without the development tools.
-- Do: The viewer is part of the game's download and updates, beside the game and without a menu entry, and runs there without the development tools. Details: specs/006-object-viewer/plan.md, step W8.
-- Tests: none in ctest; `--pictures` from a copy of the bundle outside the repository ends with exit code 0.
-- Check: build, ctest, the bundle; the compressed download grows by at most 10 MB. The user starts it once on a PC without the development tools.
-- Open files: `CMakeLists.txt`, `docs/PLAYER_README.md`.
 
 New modules go into `docs/MODULES.md` and `scripts/context_budget.py` in the step that makes them.

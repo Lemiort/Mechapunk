@@ -244,7 +244,7 @@ The open tasks and their order are in section 8 of
 `docs/IMPLEMENTATION_GUIDE.md`. In short: U1, the one-command sanitized test build
 (REQ-242);
 then V, venues in construction (V1 → V2 → V4 → V5: REQ-253, 254, 256,
-257, V3 landed); then W, the object viewer (W1 → W8: REQ-258..REQ-261, REQ-293, REQ-295, REQ-294, REQ-296);
+257, V3 landed); (W, the object viewer, REQ-258..REQ-261 and REQ-293..REQ-296, is done);
 then the rest of Y (Y2 → Y5 → Y9 → Y10: REQ-244, 247, 251, 252); then
 Z7, the rest rule (REQ-262). P (items) is paused (REQ-263).
 

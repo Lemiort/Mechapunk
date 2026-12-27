@@ -5,14 +5,14 @@ The same tree gives the same report: no timestamps, every list sorted.
 
 ## 1. Project health
 
-- REQs in the registry: 296 (284 implemented rules, 11 open, 1 paused)
-- Code coverage: 268 of 284 implemented rules (94.4%) carry an implementation tag
-- Test coverage: 183 of 284 implemented rules (64.4%) carry a test tag
+- REQs in the registry: 296 (285 implemented rules, 10 open, 1 paused)
+- Code coverage: 268 of 285 implemented rules (94.0%) carry an implementation tag
+- Test coverage: 183 of 285 implemented rules (64.2%) carry a test tag
 
 ### Anomalies
 
-- Implemented rules with no implementation tag (2):
-  REQ-280, REQ-291
+- Implemented rules with no implementation tag (3):
+  REQ-280, REQ-291, REQ-296
 - Known exception: REQ-227 carries no code tag on purpose
 - Test-side rules, every anchor under tests/, no implementation tag expected (7):
   REQ-035, REQ-115, REQ-177, REQ-178, REQ-179, REQ-182, REQ-194
@@ -27,7 +27,7 @@ The same tree gives the same report: no timestamps, every list sorted.
   REQ-248 inherits from REQ-188
   REQ-250 inherits from REQ-187, REQ-185
   REQ-255 inherits from REQ-229
-- Implemented rules with no test tag (101):
+- Implemented rules with no test tag (102):
   REQ-001, REQ-002, REQ-003, REQ-004, REQ-006, REQ-014, REQ-016, REQ-026, REQ-031, REQ-034, REQ-039
   REQ-040, REQ-043, REQ-074, REQ-077, REQ-085, REQ-088, REQ-089, REQ-091, REQ-092, REQ-094, REQ-095
   REQ-096, REQ-097, REQ-098, REQ-100, REQ-101, REQ-102, REQ-103, REQ-104, REQ-107, REQ-109, REQ-110
@@ -37,7 +37,7 @@ The same tree gives the same report: no timestamps, every list sorted.
   REQ-198, REQ-199, REQ-200, REQ-201, REQ-202, REQ-203, REQ-204, REQ-205, REQ-206, REQ-210, REQ-211
   REQ-212, REQ-213, REQ-214, REQ-215, REQ-216, REQ-217, REQ-219, REQ-220, REQ-221, REQ-222, REQ-223
   REQ-224, REQ-225, REQ-227, REQ-229, REQ-231, REQ-232, REQ-233, REQ-241, REQ-249, REQ-255, REQ-266
-  REQ-284, REQ-291
+  REQ-284, REQ-291, REQ-296
 - Code tags for REQs the registry does not know (0): none
 - Open or paused steps missing from the ROADMAP recommended order (0): none
 - Registry entries breaking the one-entry-per-line format (0): none
@@ -54,7 +54,6 @@ In the order ROADMAP.md recommends ("Recommended next"):
 | REQ-254 | construction.md | Open | V2 - Hall kinds stay in their halls |
 | REQ-256 | construction.md | Open | V4 - Venue sites |
 | REQ-257 | ui-and-chronicle.md | Open | V5 - Venue sites in the view |
-| REQ-296 | building-lab.md | Open | W8 - The viewer in the download |
 | REQ-244 | businesses-and-venues.md | Open | Y2 - Business names |
 | REQ-247 | businesses-and-venues.md | Open | Y5 - Who builds a workplace |
 | REQ-251 | businesses-and-venues.md | Open | Y9 - Businesses in the inspector, statistics and chronicle |
@@ -69,7 +68,7 @@ Covered counts a rule with both a code tag and a test tag, plus the test-side ru
 | Feature file | Implemented | Open/Paused | Code tagged | Test tagged | Covered |
 | --- | ---: | ---: | ---: | ---: | --- |
 | animated-robots.md | 8 | 0 | 7 | 7 | 6/8 (75%) |
-| building-lab.md | 7 | 1 | 7 | 7 | 7/7 (100%) |
+| building-lab.md | 8 | 0 | 7 | 7 | 7/8 (88%) |
 | building-levels.md | 7 | 0 | 6 | 6 | 6/7 (86%) |
 | buildings-and-kit.md | 46 | 1 | 41 | 20 | 20/46 (43%) |
 | businesses-and-venues.md | 13 | 4 | 13 | 12 | 12/13 (92%) |
@@ -86,7 +85,7 @@ Covered counts a rule with both a code tag and a test tag, plus the test-side ru
 | testing-and-tooling.md | 10 | 1 | 6 | 6 | 6/10 (60%) |
 | ui-and-chronicle.md | 14 | 1 | 14 | 9 | 9/14 (64%) |
 | walks-and-routes.md | 13 | 0 | 13 | 10 | 10/13 (77%) |
-| **All files** | 284 | 12 | 268 | 177 | 176/284 (62%) |
+| **All files** | 285 | 11 | 268 | 177 | 176/285 (62%) |
 
 ## 4. Traceability matrix
 
@@ -116,7 +115,7 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ-293 | Implemented | A robot put together part by part: from one of the 64 outfits, a random look or a city's seed and a robot's number; each slot (both arms are one) set… | `app/RobotEditor.cpp:1`, `app/RobotEditor.hpp:3`, `app/RobotLook.hpp:27`, `app/RobotLook.hpp:36`, `app/RobotLook.hpp:73` | `tests/RobotLookTests.cpp:130` |
 | REQ-294 | Implemented | The switch for levels of detail: "as in the game", which follows the game's rule at the camera's distance, or one level held at every distance; the ke… | `app/GameRenderer.cpp:432`, `app/GameRenderer.hpp:207`, `app/LabLevels.cpp:1`, `app/LabLevels.hpp:3`, `app/LevelInfo.hpp:3` +4 more | `tests/ObjectLevelsTests.cpp:1` |
 | REQ-295 | Implemented | Each of the 77 body parts and garments as a thing of its own: the file's vertices in the rest pose as a plain mesh, neither turned nor folded, the bot… | `app/LooseParts.cpp:1`, `app/LooseParts.hpp:3`, `app/ObjectView.cpp:213` | `tests/LoosePartsTests.cpp:1` |
-| REQ-296 | Open | W8 - The viewer in the download | — | — |
+| REQ-296 | Implemented | The viewer is part of the download and its updates, beside the game with its icon and without a menu entry, and runs without the development tools: fr… | — | — |
 
 ### building-levels.md
 

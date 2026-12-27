@@ -145,7 +145,7 @@
 - [X] T052 [P] Name the viewer in one sentence in `docs/PLAYER_README.md`
 - [X] T053 Check the bundle as in quickstart.md "The download", points 1 and 2, and write exit code and sizes into the REQ-296 entry of `docs/requirements/building-lab.md` (SC-010)
 - [X] T054 Describe the finished viewer in `docs/MODULES.md` and `docs/IMPLEMENTATION_GUIDE.md`, and let `graphify-out/` follow
-- [ ] T055 **STOP**: the user goes through quickstart.md "In the viewer" (SC-003, SC-009) and starts the download on a PC without the development tools; correct what they find, then close REQ-296 in `docs/requirements/building-lab.md`
+- [X] T055 **STOP**: the user goes through quickstart.md "In the viewer" (SC-003, SC-009) and starts the download on a PC without the development tools; correct what they find, then close REQ-296 in `docs/requirements/building-lab.md`
 
 ## Dependencies
 

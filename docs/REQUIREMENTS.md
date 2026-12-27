@@ -55,7 +55,7 @@ Code and tests carry bare tags (`// REQ-XXX` in C++, `# REQ-XXX` in scripts); `r
 | REQ-293 | W5 - A robot put together part by part | Implemented | building-lab.md |
 | REQ-295 | W6 - A robot's parts and clothes as objects of their own | Implemented | building-lab.md |
 | REQ-294 | W7 - The switch for levels of detail | Implemented | building-lab.md |
-| REQ-296 | W8 - The viewer in the download | Open | building-lab.md |
+| REQ-296 | W8 - The viewer in the download | Implemented | building-lab.md |
 | REQ-262 | Z7 - A robot rests its full six hours however long the way home was | Open | robots-and-bodies.md |
 | REQ-263 | P - items (the plan to make a plan) | Paused | robots-and-bodies.md |
 | REQ-280 | AR4 - All parts packed and in the repository, with credits | Implemented | animated-robots.md |
