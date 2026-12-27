@@ -23,6 +23,7 @@
 
 #include "BootAssets.hpp"
 #include "RobotStore.hpp"
+#include "SavePickup.hpp"
 #include "CityView.hpp"
 #include "GameRenderer.hpp"
 #include "LoadingScreen.hpp"
@@ -183,52 +184,8 @@ std::optional<Options> ParseOptions(std::span<char*> arguments) {
     return options;
 }
 
-namespace {
-
-// The one-time pickup of task AJ: the save used to live in the working
-// directory, next to the game. When the game would continue, the resolved
-// save does not exist, --save was not given and the working directory holds
-// the old save, move it to the user data directory - one source of truth
-// beats two diverging copies. Rename when the file system allows; copy and
-// delete when the two folders sit on different volumes. A failed move logs
-// and the game starts a new city, as an unreadable save does.
-void PickUpWorkingDirectorySave(const Options& options) {
-    if (options.startNew || options.saveGiven) {
-        return;
-    }
-    const std::filesystem::path legacy{kLegacySaveName};
-    if (legacy == options.savePath || std::filesystem::exists(options.savePath) ||
-        !std::filesystem::exists(legacy)) {
-        return;
-    }
-    std::error_code ec;
-    std::filesystem::rename(legacy, options.savePath, ec);
-    if (ec) {
-        std::error_code copyError;
-        std::filesystem::copy_file(legacy, options.savePath, {}, copyError);
-        if (copyError) {
-            spdlog::error("Cannot move {} to {}: {}; starting a new city.",
-                          legacy.string(), options.savePath.string(),
-                          copyError.message());
-            return;
-        }
-        std::error_code removeError;
-        std::filesystem::remove(legacy, removeError);
-        if (removeError) {
-            spdlog::warn(
-                "Moved {} to {} but the working-directory copy stays: {}",
-                legacy.string(), options.savePath.string(),
-                removeError.message());
-            return;
-        }
-    }
-    spdlog::info("Moved {} to {}.", legacy.string(), options.savePath.string());
-}
-
-}  // namespace
-
 sim::World LoadOrCreateWorld(const Options& options, const StatusSink& status) {
-    PickUpWorkingDirectorySave(options);
+    PickUpOldSave(kLegacySaveName, options.savePath, options.startNew, options.saveGiven);
     if (!options.startNew && std::filesystem::exists(options.savePath)) {
         if (status) {
             status("Reading the save ...");

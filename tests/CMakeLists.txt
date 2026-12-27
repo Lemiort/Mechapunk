@@ -141,6 +141,7 @@ add_executable(
     PauseMenuTests.cpp
     GraphicsSettingsTests.cpp
     UserDataTests.cpp
+    SavePickupTests.cpp
     UpdateVersionTests.cpp
     UpdateFilesTests.cpp
     UpdateApplyTests.cpp
@@ -199,5 +200,5 @@ if(Python3_Interpreter_FOUND)
     # number of rules still without a test (specs/007-test-coverage/plan.md):
     # lower it with every gap closed, never raise it.
     add_test(NAME TraceReport
-             COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/scripts/trace_report.py --check --max-gaps 13)
+             COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/scripts/trace_report.py --check --max-gaps 12)
 endif()
