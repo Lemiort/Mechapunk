@@ -15,6 +15,7 @@
 
 #include "MeshInstanceRenderer.hpp"
 #include "ModelLoader.hpp"
+#include "ObjectLevels.hpp"
 #include "ObjectList.hpp"
 #include "imgui.h"
 
@@ -190,10 +191,18 @@ RobotEditor::Drawn* RobotEditor::DrawnOf(const RobotPiece& piece) {
     }
     Drawn made;
     made.mesh = std::make_unique<Mesh>(gsl_lite::not_null<std::shared_ptr<Material>>(part->second.material),
-                                       std::move(part->second.fits[piece.fit]));
+                                       Held(part->second.fits[piece.fit]));
     const std::array<std::shared_ptr<const Material>, 1> materials{part->second.material};
     made.group = std::make_unique<InstanceGroup>(*made.mesh, materials, *clips_);
     return &drawn_.emplace(std::pair{piece.part, piece.fit}, std::move(made)).first->second;
+}
+
+ModelData RobotEditor::Held(const ModelData& fit) const {
+    ModelData model = fit;
+    if (held_ != kLevelAsInGame) {
+        HoldLevel(model, held_);
+    }
+    return model;
 }
 
 bool RobotEditor::Complete() {
@@ -202,7 +211,25 @@ bool RobotEditor::Complete() {
            std::ranges::all_of(pieces_, [this](const RobotPiece& piece) { return DrawnOf(piece) != nullptr; });
 }
 
-void RobotEditor::Show(const RobotState& state) {
+std::string RobotEditor::NothingAt(int level) const {
+    std::string names;
+    for (const RobotPiece& piece : pieces_) {
+        const auto part = parts_.find(piece.part);
+        if (part == parts_.end() || piece.fit >= part->second.fits.size() ||
+            HasTrianglesAt(part->second.fits[piece.fit], level)) {
+            continue;
+        }
+        names += (names.empty() ? "" : ", ") + DesignName(catalogue_.parts[piece.part].name);
+    }
+    return names;
+}
+
+void RobotEditor::Show(const RobotState& state, int held) {
+    // A level is held by the meshes, so another one makes them again.
+    if (held != held_) {
+        drawn_.clear();
+        held_ = held;
+    }
     state_ = state;
     pieces_.clear();
     if (!Ready()) {
@@ -231,24 +258,32 @@ void RobotEditor::Submit(RenderQueue& queue, const Camera& camera, float seconds
                                  .clip = number,
                                  .startSeconds = at};
     const float pixelsPerUnit = LodSettings::FromCamera(camera, 1.0F).pixelsPerUnit;
+    // One height for the whole robot, as the crowds of the game take it.
+    std::optional<float> height;
     for (const RobotPiece& piece : pieces_) {
         Drawn* drawn = DrawnOf(piece);
         if (drawn == nullptr) {
             continue;
         }
         // Parts too small to see are left out, as in the game.
-        const RobotView view{.cameraPosition = camera.GetPos(),
-                             .pixelsPerUnit = pixelsPerUnit,
-                             .sphereCenter = drawn->group->GetSphereCenter(),
-                             .sphereRadius = drawn->group->GetSphereRadius(),
-                             .boundsHeight = drawn->group->GetBoundsHeight(),
-                             .scale = unitsPerMeter_};
-        if (!RobotPartDrawn(RobotPartTierOf(catalogue_.parts[piece.part].name), RobotHeightPixels(view, {}))) {
+        if (!height) {
+            // The engine picks levels by the robot's standing height.
+            height = RobotHeightPixels({.cameraPosition = camera.GetPos(),
+                                        .pixelsPerUnit = pixelsPerUnit,
+                                        .sphereCenter = drawn->group->GetSphereCenter(),
+                                        .sphereRadius = drawn->group->GetSphereRadius(),
+                                        .boundsHeight = kRobotHeight,
+                                        .scale = unitsPerMeter_},
+                                       {});
+        }
+        // A held level draws every part, the game's own rule leaves some out.
+        if (held_ == kLevelAsInGame && !RobotPartDrawn(RobotPartTierOf(catalogue_.parts[piece.part].name), *height)) {
             continue;
         }
         drawn->group->Update(std::span{&instance, 1});
         queue.SubmitInstances(*drawn->group, 0.0F);
     }
+    drawnLevel_ = held_ == kLevelAsInGame ? RobotLevelAtHeight(height.value_or(0.0F)) : held_;
 }
 
 bool RobotEditor::Panel(RobotState& state) {

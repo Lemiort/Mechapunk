@@ -35,7 +35,11 @@
 #include "KitLook.hpp"
 #include "GameRenderer.hpp"
 #include "InteriorWindowLook.hpp"
+#include "BuildingLevel.hpp"
+#include "FacadeLook.hpp"
 #include "LabBuilding.hpp"
+#include "LabLevels.hpp"
+#include "ObjectLevels.hpp"
 #include "LabLines.hpp"
 #include "LabPanels.hpp"
 #include "ImGuiOverlay.hpp"
@@ -79,6 +83,7 @@ public:
         for (const auto& step : renderer_.GlSteps()) {
             step.run();
         }
+        renderer_.LoadFacades();
         // Sun, sky fill, and a light from the camera's side for the cutaway.
         // NEE enables shadows on every directional light it builds; only the
         // sun should cast one, or the two fills would drop a second shadow
@@ -168,7 +173,8 @@ public:
             }
             Pick(object);
             if (object.kind == ObjectKind::Design) {
-                if (!DesignPictures(folder, object)) {
+                if (!DesignPictures(folder, object) ||
+                    !LevelPictures(folder, std::format("{} - {}", GroupName(object.group), object.name))) {
                     return EXIT_FAILURE;
                 }
                 if (!objects_->Drew()) {
@@ -192,9 +198,7 @@ public:
             }
             std::string name = std::format("{} - {}", GroupName(object.group), object.name);
             std::ranges::replace_if(name, [](char c) { return c == '/' || c == ':' || c == '?'; }, '-');
-            glBindFramebuffer(GL_READ_FRAMEBUFFER, 0);
-            if (const auto saved = SaveScreenshot(folder / (name + ".png"), width_, height_); !saved) {
-                spdlog::error("{}", saved.error());
+            if (!Save(folder, name) || !LevelPictures(folder, name)) {
                 return EXIT_FAILURE;
             }
             if (taken++ == 0) {
@@ -223,6 +227,79 @@ public:
 private:
     [[nodiscard]] static long long Milliseconds(std::chrono::steady_clock::time_point since) {
         return std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - since).count();
+    }
+
+    bool Save(const std::filesystem::path& folder, const std::string& name) const {
+        glBindFramebuffer(GL_READ_FRAMEBUFFER, 0);
+        const auto saved = SaveScreenshot(folder / (name + ".png"), width_, height_);
+        if (!saved) {
+            spdlog::error("{}", saved.error());
+        }
+        return saved.has_value();
+    }
+
+    // The same view at each level the object has (REQ-294).
+    bool LevelPictures(const std::filesystem::path& folder, const std::string& name) {
+        const std::vector<std::string> levels = Levels().names;
+        for (std::size_t level = 0; level < levels.size(); ++level) {
+            HoldLevel(static_cast<int>(level));
+            while (object_ != nullptr && object_->kind == ObjectKind::Outfit && objects_->Robot().Loading()) {
+                std::this_thread::sleep_for(std::chrono::milliseconds(1));
+            }
+            Render();
+            Render();
+            if (!Save(folder, std::format("{} - {}", name, levels.at(level)))) {
+                return false;
+            }
+        }
+        HoldLevel(kLevelAsInGame);
+        return true;
+    }
+
+    void HoldLevel(int level) {
+        state_.level = level;
+        if (object_ != nullptr) {
+            objects_->Show(*object_, state_);  // The camera stays.
+        }
+    }
+
+    // What the level switch shows of the thing on screen.
+    [[nodiscard]] LevelInfo Levels() const {
+        if (object_ != nullptr) {
+            return objects_->Levels();
+        }
+        LevelInfo info{.drawn = drawnLevel_, .meters = meters_};
+        // A building going up or opened has one level, as in the game.
+        info.names = BuildingLevelNames(HasLevels(), levels_.HasSimple());
+        if (HasLevels()) {
+            info.note = levels_.WhyNot();
+            info.note += std::string{info.note.empty() ? "" : " "} +
+                         "Colours changed here do not reach the facade tiles of the simple level.";
+        }
+        return info;
+    }
+
+    // A wireframe, like a building going up or opened, is one level.
+    [[nodiscard]] bool HasLevels() const { return building_.stage == BuildingStage::Finished && !wireframe_; }
+
+    // The level of the finished building the camera sees, or the one held.
+    void MeasureBuilding() {
+        vec3 low(0.0F);
+        vec3 high(0.0F);
+        for (const KitPiece& piece : pieces_) {
+            low = glm::min(low, piece.minimum);
+            high = glm::max(high, piece.maximum);
+        }
+        meters_ = DistanceToBox(camera_.MakeCamera(width_, height_).GetPos(), low * kS, high * kS) / kS;
+        if (!HasLevels()) {
+            drawnLevel_ = 0;
+            gameLevel_.reset();
+            return;
+        }
+        gameLevel_ = BuildingLevelAtDistance(meters_, gameLevel_, levels_.HasSimple());
+        // A change of style may take the held level away.
+        state_.level = std::min(state_.level, levels_.HasSimple() ? 2 : 1);
+        drawnLevel_ = state_.level == kLevelAsInGame ? *gameLevel_ : state_.level;
     }
 
     // Front, back and from below (contracts/viewer-program.md).
@@ -267,6 +344,8 @@ private:
         const auto began = std::chrono::steady_clock::now();
         note_.clear();
         from_ = nullptr;
+        state_.level = kLevelAsInGame;
+        gameLevel_.reset();
         if (object.kind == ObjectKind::Building) {
             object_ = nullptr;
             objects_->Clear();
@@ -308,6 +387,7 @@ private:
         if (back) {
             object_ = from_;
             from_ = nullptr;
+            state_.level = fromLevel_;
             objects_->Show(*object_, state_);
             camera_ = fromCamera_;  // The view as it was left.
             return;
@@ -320,7 +400,9 @@ private:
             if (object.kind == ObjectKind::Design && sim::Designs().at(object.source).name == opened) {
                 const Object* robot = object_;
                 const OrbitCamera view = camera_;
+                const int level = state_.level;
                 Pick(object);
+                fromLevel_ = level;
                 from_ = robot;
                 fromCamera_ = view;
                 return;
@@ -395,32 +477,7 @@ private:
             return vec3(point) / point.w;
         };
         const vec3 from = unproject(-1.0F);
-        const vec3 direction = unproject(1.0F) - from;
-        float nearest = 2.0F;
-        for (std::size_t index = 0; index < shown_.size(); ++index) {
-            const KitPiece& piece = shown_[index];
-            float enter = 0.0F;
-            float leave = 1.0F;
-            for (int axis = 0; axis < 3 && enter <= leave; ++axis) {
-                if (std::abs(direction[axis]) < 1e-9F) {
-                    if (from[axis] < piece.minimum[axis] || from[axis] > piece.maximum[axis]) {
-                        leave = -1.0F;
-                    }
-                    continue;
-                }
-                float t0 = (piece.minimum[axis] - from[axis]) / direction[axis];
-                float t1 = (piece.maximum[axis] - from[axis]) / direction[axis];
-                if (t0 > t1) {
-                    std::swap(t0, t1);
-                }
-                enter = std::max(enter, t0);
-                leave = std::min(leave, t1);
-            }
-            if (enter <= leave && enter < nearest) {
-                nearest = enter;
-                hovered_ = static_cast<int>(index);
-            }
-        }
+        hovered_ = NearestBox(boxes_, from, unproject(1.0F) - from);
     }
 
     // The camera's view and projection over the lot's meters.
@@ -450,9 +507,11 @@ private:
         }
         if (object_ == nullptr) {
             Changed(BuildingStatePanel(building_, topFloor_, static_cast<int>(p_.floors), buildingSize_));
+            (void)LevelPanel(state_.level, Levels());
         } else {
             const DrawBounds bounds = objects_->Bounds();
             bool changed = ObjectStatePanel(*object_, state_, bounds.maximum - bounds.minimum);
+            changed |= LevelPanel(state_.level, Levels());
             if (object_->kind == ObjectKind::Outfit) {
                 ImGui::Begin("Objects");
                 changed |= objects_->Robot().Panel(state_.robot);
@@ -579,55 +638,21 @@ private:
                                                 models_, renderer_.Assets(), kS);
         shown_ = std::move(built.shown);
         batches_ = std::move(built.batches);
+        if (HasLevels()) {
+            levels_.Make(p_, pieces_,
+                         {.neonFromSeed = neonFromSeed_, .litShare = litShare_, .colors = colors_},
+                         models_, renderer_.Assets(), kS);
+        } else {
+            levels_.Clear();
+        }
         buildingSize_ = built.size;
         built_ = !batches_.empty() || wireframe_;  // Before the lot's grid joins them.
-        AddLotGrid();
+        gridBatches_ = showGrid_ ? LotGrid(p_, renderer_.Assets(), kS) : std::vector<MeshBatch>{};
         boxes_.clear();
         edges_.clear();
         for (const KitPiece& piece : shown_) {
             boxes_.push_back({piece.minimum, piece.maximum});
             AddBoxEdges(boxes_.back(), KindLineColor(piece.kind), edges_);
-        }
-    }
-
-    // The tile grid round the lot (a line every meter, a stronger one every
-    // five), and the lot's edge in a bright line.
-    void AddLotGrid() {
-        if (!showGrid_) {
-            return;
-        }
-        auto& palette = *renderer_.Assets().palette;
-        std::map<const Material*, std::pair<std::shared_ptr<const Material>, std::vector<Transform>>> groups;
-        const auto w = static_cast<float>(p_.lotWidth);
-        const auto d = static_cast<float>(p_.lotDepth);
-        const auto line = [&](vec3 centre, vec3 size, vec3 color) {
-            const auto material = palette.GetGlowing(color, color * 0.6F);
-            auto& group = groups[material.get()];
-            group.first = material;
-            group.second.push_back({.position = centre * kS, .rotationDegrees = vec3(0.0F), .scale = size * kS});
-        };
-        constexpr int kMargin = 20;
-        const float x0 = -(w * 0.5F) - kMargin;
-        const float z0 = -(d * 0.5F) - kMargin;
-        const float spanX = w + (2.0F * kMargin);
-        const float spanZ = d + (2.0F * kMargin);
-        for (int index = 0; index <= p_.lotWidth + (2 * kMargin); ++index) {
-            const bool major = (index - kMargin) % 5 == 0;
-            line({x0 + static_cast<float>(index), 0.03F, z0 + (spanZ * 0.5F)}, {major ? 0.35F : 0.15F, 0.03F, spanZ},
-                 major ? vec3{0.2F, 0.32F, 0.36F} : vec3{0.09F, 0.12F, 0.14F});
-        }
-        for (int index = 0; index <= p_.lotDepth + (2 * kMargin); ++index) {
-            const bool major = (index - kMargin) % 5 == 0;
-            line({x0 + (spanX * 0.5F), 0.03F, z0 + static_cast<float>(index)}, {spanX, 0.03F, major ? 0.35F : 0.15F},
-                 major ? vec3{0.2F, 0.32F, 0.36F} : vec3{0.09F, 0.12F, 0.14F});
-        }
-        const vec3 edge{0.1F, 0.9F, 1.0F};
-        line({0.0F, 0.05F, -(d * 0.5F)}, {w + 0.4F, 0.05F, 0.4F}, edge);
-        line({0.0F, 0.05F, d * 0.5F}, {w + 0.4F, 0.05F, 0.4F}, edge);
-        line({-(w * 0.5F), 0.05F, 0.0F}, {0.4F, 0.05F, d + 0.4F}, edge);
-        line({w * 0.5F, 0.05F, 0.0F}, {0.4F, 0.05F, d + 0.4F}, edge);
-        for (auto& [key, group] : groups) {
-            batches_.emplace_back(*renderer_.Assets().cube, gsl_lite::not_null{group.first}, group.second);
         }
     }
 
@@ -653,23 +678,16 @@ private:
     }
 
     void SubmitLot() {
-        auto& assets = renderer_.Assets();
-        // The ground, and a street along the front.
-        queue_.SubmitOpaqueMesh(*assets.cube,
-                                Transform{.position = {0.0F, -0.02F, 0.0F}, .rotationDegrees = vec3(0.0F),
-                                          .scale = {12.0F, 0.02F, 12.0F}},
-                                assets.palette->Get(vec3{0.09F, 0.09F, 0.1F}));
-        // The street along the lot's front: a 3 m pavement and the road.
-        const float front = static_cast<float>(p_.lotDepth) * 0.5F;
-        queue_.SubmitOpaqueMesh(*assets.cube,
-                                Transform{.position = {0.0F, -0.005F, (front + 1.5F) * kS}, .rotationDegrees = vec3(0.0F),
-                                          .scale = {12.0F, 0.012F, 3.0F * kS}},
-                                assets.palette->Get(vec3{0.14F, 0.14F, 0.15F}));
-        queue_.SubmitOpaqueMesh(*assets.cube,
-                                Transform{.position = {0.0F, -0.005F, (front + 9.0F) * kS}, .rotationDegrees = vec3(0.0F),
-                                          .scale = {12.0F, 0.006F, 12.0F * kS}},
-                                assets.palette->Get(vec3{0.05F, 0.05F, 0.06F}));
-        for (const MeshBatch& batch : batches_) {
+        SubmitLotGround(queue_, p_, renderer_.Assets(), kS);
+        MeasureBuilding();
+        if (drawnLevel_ == 0) {
+            for (const MeshBatch& batch : batches_) {
+                queue_.SubmitOpaqueBatch(batch);
+            }
+        } else {
+            levels_.Submit(queue_, drawnLevel_);
+        }
+        for (const MeshBatch& batch : gridBatches_) {
             queue_.SubmitOpaqueBatch(batch);
         }
     }
@@ -690,6 +708,9 @@ private:
         assets.palette->SetGlow(glow);
         if (assets.windows != nullptr) {
             assets.windows->SetGlow(glow);
+        }
+        if (assets.facades != nullptr) {
+            assets.facades->SetGlow(glow);
         }
     }
 
@@ -721,6 +742,11 @@ private:
     KitParams p_;
     std::vector<KitPiece> pieces_;
     std::vector<MeshBatch> batches_;
+    std::vector<MeshBatch> gridBatches_;
+    LabLevels levels_;
+    std::optional<int> gameLevel_;  // Of the building, as the game keeps it.
+    int drawnLevel_{};
+    float meters_{};
     // The blocks drawn this frame (after the cutaway), their boxes and edges.
     std::vector<KitPiece> shown_;
     std::vector<LabBox> boxes_;
@@ -741,6 +767,7 @@ private:
     const Object* object_{nullptr};  // The object shown; null: the building.
     const Object* from_{nullptr};    // The robot a part was opened from.
     OrbitCamera fromCamera_{vec3{0.0F}, 1.0F};  // And how it was looked at.
+    int fromLevel_{kLevelAsInGame};
     ObjectState state_;
     ListState list_;
     std::string note_;

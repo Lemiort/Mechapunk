@@ -6,9 +6,11 @@
 #include <array>
 #include <cstdint>
 #include <string>
+#include <vector>
 
 #include <glm/ext/vector_float3.hpp>
 
+#include "LevelInfo.hpp"
 #include "ObjectList.hpp"
 #include "ObjectView.hpp"
 
@@ -26,6 +28,10 @@ struct BuildingState {
     int openFloor{};
     int siteFloors{1};  // Floors standing of a site.
 };
+
+// The switch for levels of detail, at the same place; the key L goes to the
+// next. True when the choice changed.
+[[nodiscard]] bool LevelPanel(int& held, const LevelInfo& info);
 
 // The window of the list, by group; the object clicked, else null.
 [[nodiscard]] const Object* ObjectListPanel(ListState& state, const Object* shown, const std::string& note);

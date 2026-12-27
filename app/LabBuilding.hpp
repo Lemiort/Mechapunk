@@ -13,7 +13,9 @@
 
 #include "BuildingKit.hpp"
 #include "GameRenderer.hpp"
+#include "InteriorWindows.hpp"
 #include "MeshBatch.hpp"
+#include "RenderQueue.hpp"
 #include "ModelCache.hpp"
 
 namespace mechapunk {
@@ -34,6 +36,17 @@ struct LabBuild {
 };
 
 inline constexpr float kCutHeight = 1.3F;  // Walls of the open floor are cut here.
+
+// What stands behind the windows of a building of this style, which has no
+// rooms of the city to read it from.
+[[nodiscard]] WindowRoom LabRoomOf(LabStyle style);
+
+// The tile grid round the lot (a line every meter, a stronger one every five)
+// and the lot's edge in a bright line.
+[[nodiscard]] std::vector<MeshBatch> LotGrid(const KitParams& params, RenderAssets& assets, float unitsPerMeter);
+
+// Queues the ground and, along the lot's front, the pavement and the road.
+void SubmitLotGround(RenderQueue& queue, const KitParams& params, RenderAssets& assets, float unitsPerMeter);
 
 // `unitsPerMeter` turns the pieces' meters into the world's units.
 [[nodiscard]] LabBuild BuildLabBuilding(const KitParams& params, std::span<const KitPiece> pieces,

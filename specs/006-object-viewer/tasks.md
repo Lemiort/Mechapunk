@@ -121,12 +121,12 @@
 
 **Independent test**: each of the 18 styles at each level from the same place.
 
-- [ ] T043 [P] [US5] Create `tests/ObjectLevelsTests.cpp`: data-model.md "Level choice" for each kind of object, the game's distances, the order of the key L, and only the levels a part's file has
-- [ ] T044 [US5] Create `app/ObjectLevels.hpp` and `app/ObjectLevels.cpp`: which levels an object has, and the one to draw, as in data-model.md "Level choice"; module `object-view`
-- [ ] T045 [US5] Draw finished buildings in `app/ObjectView.cpp` through `app/BuildingBatches.hpp` at the chosen level, and the viaduct near and far; say which walls have no tile (research.md R9)
-- [ ] T046 [US5] Hold a robot's level in `app/RobotEditor.cpp` and an item's in `app/LooseParts.cpp` through the mesh's level errors; say when a part has nothing to draw at a level (research.md R5)
-- [ ] T047 [US5] Add the switch, the level and distance shown, and the key L to `app/ObjectPanels.cpp`; the camera stays (FR-025, FR-026)
-- [ ] T048 [US5] Let `--pictures` in `app/ObjectView.cpp` save every level; compare the lit windows of all 18 styles at night (SC-007). All groups are on now: see `--pictures` end with exit code 0 for the whole list (SC-002), and close REQ-294 in `docs/requirements/building-lab.md`
+- [X] T043 [P] [US5] Create `tests/ObjectLevelsTests.cpp`: data-model.md "Level choice" for each kind of object, the game's distances, the order of the key L, and only the levels a part's file has
+- [X] T044 [US5] Create `app/ObjectLevels.hpp` and `app/ObjectLevels.cpp`: which levels an object has, and the one to draw, as in data-model.md "Level choice"; module `object-view`
+- [X] T045 [US5] Draw finished buildings in `app/ObjectView.cpp` through `app/BuildingBatches.hpp` at the chosen level, and the viaduct near and far; say which walls have no tile (research.md R9)
+- [X] T046 [US5] Hold a robot's level in `app/RobotEditor.cpp` and an item's in `app/LooseParts.cpp` through the mesh's level errors; say when a part has nothing to draw at a level (research.md R5)
+- [X] T047 [US5] Add the switch, the level and distance shown, and the key L to `app/ObjectPanels.cpp`; the camera stays (FR-025, FR-026)
+- [X] T048 [US5] Let `--pictures` in `app/ObjectView.cpp` save every level; compare the lit windows of all 18 styles at night (SC-007). All groups are on now: see `--pictures` end with exit code 0 for the whole list (SC-002), and close REQ-294 in `docs/requirements/building-lab.md`
 
 **Checkpoint**: every level can be seen from close by.
 

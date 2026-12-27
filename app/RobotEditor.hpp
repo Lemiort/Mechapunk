@@ -53,8 +53,13 @@ public:
     // character the catalogue took it from.
     [[nodiscard]] RobotChoice OutfitChoice(std::size_t index);
 
-    // Asks for the parts of the look, to be drawn from then on.
-    void Show(const RobotState& state);
+    // Asks for the parts of the look, to be drawn from then on, at one level
+    // of detail when `held` is not `kLevelAsInGame` (research.md R5).
+    void Show(const RobotState& state, int held);
+    // The level of the last picture: the held one, or the game's own.
+    [[nodiscard]] int DrawnLevel() const noexcept { return drawnLevel_; }
+    // The parts of the look that have nothing to draw at `level`.
+    [[nodiscard]] std::string NothingAt(int level) const;
     // The choices, inside the window open; true when one changed.
     [[nodiscard]] bool Panel(RobotState& state);
     void Submit(RenderQueue& queue, const Camera& camera, float seconds);
@@ -88,6 +93,7 @@ private:
     void Request(std::size_t number);
     void Poll();
     [[nodiscard]] Drawn* DrawnOf(const RobotPiece& piece);
+    [[nodiscard]] ModelData Held(const ModelData& fit) const;
 
     RenderAssets& assets_;
     float unitsPerMeter_;
@@ -105,6 +111,8 @@ private:
     std::vector<RobotPiece> pieces_;
     RobotState state_;
     std::string_view opened_;
+    int held_{-1};
+    int drawnLevel_{};
     // Last, so its workers end before what their results go to.
     AsyncAssetLoader loader_;
 };

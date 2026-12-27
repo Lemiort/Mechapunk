@@ -172,4 +172,34 @@ void LabLines::Draw(const glm::mat4& viewProjection, std::span<const LabBox> occ
     glEnable(GL_CULL_FACE);
 }
 
+int NearestBox(std::span<const LabBox> boxes, glm::vec3 from, glm::vec3 direction) {
+    int found = -1;
+    float nearest = 2.0F;
+    for (std::size_t index = 0; index < boxes.size(); ++index) {
+        const LabBox& box = boxes[index];
+        float enter = 0.0F;
+        float leave = 1.0F;
+        for (int axis = 0; axis < 3 && enter <= leave; ++axis) {
+            if (std::abs(direction[axis]) < 1e-9F) {
+                if (from[axis] < box.minimum[axis] || from[axis] > box.maximum[axis]) {
+                    leave = -1.0F;
+                }
+                continue;
+            }
+            float t0 = (box.minimum[axis] - from[axis]) / direction[axis];
+            float t1 = (box.maximum[axis] - from[axis]) / direction[axis];
+            if (t0 > t1) {
+                std::swap(t0, t1);
+            }
+            enter = std::max(enter, t0);
+            leave = std::min(leave, t1);
+        }
+        if (enter <= leave && enter < nearest) {
+            nearest = enter;
+            found = static_cast<int>(index);
+        }
+    }
+    return found;
+}
+
 }  // namespace mechapunk

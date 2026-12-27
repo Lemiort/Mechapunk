@@ -202,6 +202,10 @@ public:
     [[nodiscard]] std::vector<GlStep> GlSteps();
 
     [[nodiscard]] RenderAssets& Assets() noexcept { return assets_; }
+    // For a program without a boot, after the steps: reads the facade tiles of
+    // simple buildings now. A file that does not load is logged.
+    // REQ-294
+    void LoadFacades();
 
     void Resize(int width, int height);
     // How the frame's HDR light maps to the screen.

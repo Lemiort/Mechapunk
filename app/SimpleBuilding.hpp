@@ -56,6 +56,6 @@ struct Placement {
 // Fills SimpleForm::windows: the panes WindowLit lights, and the light and room
 // InteriorWindow.fsh gives each pane by its place in the world.
 void LightWindows(SimpleForm& form, const KitParams& params, std::span<const KitPiece> pieces, const Facades& facades,
-                  const Placement& placement);
+                  const Placement& placement, float litShare = kKitLitShare);
 
 }  // namespace mechapunk

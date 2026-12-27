@@ -2,7 +2,7 @@
 
 The building lab (`mechapunk-buildings.exe`) grown into a viewer of the game's objects: pick a building, a piece of furniture, a robot, a train or a station, put it in any of its states and look at it at any level of detail, without running a city. A robot can be put together part by part, as in a character editor, and each of its parts and clothes is an object of its own too.
 
-REQ coverage: REQ-258..REQ-261, REQ-293, REQ-295 (implemented), REQ-294, REQ-296 (open).
+REQ coverage: REQ-258..REQ-261, REQ-293..REQ-295 (implemented), REQ-296 (open).
 
 What and why: many objects show in the game only under conditions - a building going up needs a project, a depot needs a line, a lying robot needs a bedtime. To look at one you have to run a city and wait. The viewer shows it at once. It shows **objects, not model files**: "bed" is the bed as a room has it, with its padding and lit parts in the game's colours, never `bed_soft.obj`; "train" is two cars with doors, wheels and lamps. It opens no save and runs no simulation. Decided by the user on 2026-12-27; decisions: docs/DECISIONS.md (View & rendering). This replaces the asset viewer planned on 2026-12-12, whose text is in git history. Specification and plan: `specs/006-object-viewer/`.
 
@@ -45,21 +45,11 @@ By the code of 2026-12-27 only three of the 47 kinds of `PropKind` are named by 
 - REQ-295 | Each of the 77 body parts and garments as a thing of its own: the file's vertices in the rest pose as a plain mesh, neither turned nor folded, the bottom of its box on the ground and the middle over its place, a garment in its plain fit; the code (`MakeLooseItem`) knows nothing of the viewer. The panel gives kind, slot, style, price and outfits; each part and garment of the editor's robot opens as an item, and the way back finds the robot and the view as they were. | `app/LooseParts.hpp`, `app/LooseParts.cpp`, `app/ObjectView.cpp`, `tests/LoosePartsTests.cpp`
 
 What shows without a body (FR-023, from the front, back and below pictures, 2026-12-27), for work on the models: the Detective fedora and the Street beanie are see-through from below, having no inside faces; the four faces are thin shells open at the back; the eight hands come with the forearm and a loose ring beyond its end; the two pairs of ears are small separate pieces that hang apart. Other garments show their linings through neck, sleeve, waist and leg openings, as empty clothes would.
+- REQ-294 | The switch for levels of detail: "as in the game", which follows the game's rule at the camera's distance, or one level held at every distance; the key L goes to the next, the camera stays, and the panel names the level drawn and the distance. Finished buildings have full, medium and, where every wall has a facade tile, simple, made and drawn as the game does; the viaduct near and far; a robot and a part or garment the levels of its meshes, held through their level errors. A building going up, opened or shown as a wireframe has one level. The same windows are lit at all levels of all 18 styles; close up the simple level shows them whole, where frames and louvres hide part of them at the others. Colours changed in the viewer do not reach the simple level. | app/ObjectLevels.hpp, app/ObjectLevels.cpp, app/LabLevels.hpp, app/LabLevels.cpp, app/LevelInfo.hpp, app/ObjectView.cpp, app/RobotEditor.cpp, app/BuildingLab.cpp, app/ObjectPanels.cpp, tests/ObjectLevelsTests.cpp
 
 Found while marking the unused (2026-12-27): nothing places `spire`: `app/BuildingFeatures.cpp` leaves the skyscraper's own spire out when ornaments are on, "the spire is an ornament", so skyscrapers have none (a gap of the game, not changed here). `brace` props a block without a facade of its own that stands out, or any block with the lab's bevels off; the game never turns them off and no generated building has such a block. Of the 47 prop kinds the game names only the street lamp, the tree and the bench. `grid window` is rare: it needs a building without sash windows or an opening over 2.3 m.
 
 ## Open and paused steps
-
-#### REQ-294 (Open): W7 - The switch for levels of detail
-
-- Status: Open (planned, dispatchable)
-- Module(s): object-view, building-levels, robot-crowds, loose-parts
-- Save change: no
-- Depends on: W4, W6
-- Do: "As in the game" or one level held at every distance, for buildings, viaduct, robots and their parts; the key L goes to the next. Details: specs/006-object-viewer/plan.md, step W7.
-- Tests: "as in the game" gives the levels of `LevelAt`; a chosen level holds at every distance; an open building has no switch.
-- Check: build, ctest; look at it only if the machine is free. Then the guide's paragraph on the lab and `docs/MODULES.md` describe the finished viewer.
-- Open files: `app/BuildingLevel.hpp`, `app/BuildingBatches.hpp`, `app/SimpleBuilding.hpp`, `app/FacadeLook.hpp`, `app/InfraLook.hpp`, `app/RobotCrowds.hpp`; `AddKit` in `app/CityMassing.cpp`.
 
 #### REQ-296 (Open): W8 - The viewer in the download
 

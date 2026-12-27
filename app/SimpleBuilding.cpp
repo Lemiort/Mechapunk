@@ -158,7 +158,7 @@ vec3 Placement::Turned(vec3 direction) const {
 }
 
 void LightWindows(SimpleForm& form, const KitParams& params, std::span<const KitPiece> pieces, const Facades& facades,
-                  const Placement& placement) {
+                  const Placement& placement, float litShare) {
     std::vector<const SimpleWall*> walls(facades.walls.size(), nullptr);
     std::uint32_t cells = 0;
     for (SimpleWall& wall : form.walls) {
@@ -192,7 +192,7 @@ void LightWindows(SimpleForm& form, const KitParams& params, std::span<const Kit
         }
         WindowCell& cell = form.windows[walls[at.wall]->firstCell + (at.row * wall.cells) + at.column];
         cell.dice.at(at.number) = dice;
-        if (WindowLit(params.seed, pane.floor, pane.index)) {
+        if (WindowLit(params.seed, pane.floor, pane.index, litShare)) {
             const auto step = static_cast<std::uint32_t>(std::lround(Roll(lamp, 12U) * static_cast<float>(kLightSteps - 1)));
             cell.light.at(at.number) = static_cast<std::uint8_t>(1 + (LightIndex(lamp, wall.kind.room) * kLightSteps) + step);
         }

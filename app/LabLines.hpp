@@ -21,6 +21,9 @@ namespace mechapunk {
 // The 12 edges of a box as 24 line vertices.
 void AddBoxEdges(const LabBox& box, glm::vec3 color, std::vector<LabVertex>& lines);
 
+// The nearest box the ray from `from` to `from + direction` enters; -1: none.
+[[nodiscard]] int NearestBox(std::span<const LabBox> boxes, glm::vec3 from, glm::vec3 direction);
+
 class LabLines {
 public:
     LabLines();

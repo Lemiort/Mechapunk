@@ -20,6 +20,8 @@
 
 #include "BootAssets.hpp"
 #include "ColorSpace.hpp"
+#include "FacadeLook.hpp"
+#include "FacadeTiles.hpp"
 #include "Shader.hpp"
 #include "SignAds.hpp"
 #include "Texture.hpp"
@@ -425,6 +427,33 @@ void GameRenderer::SetRenderSettings(const RenderSettings& settings) {
 std::unique_ptr<RainEffect> GameRenderer::MakeRain(float unitsPerMeter) const {
     return std::make_unique<RainEffect>(particleUpdateShader_, particleShader_,
                                         unitsPerMeter);
+}
+
+// REQ-294
+void GameRenderer::LoadFacades() {
+    if (assets_.windows == nullptr) {
+        return;
+    }
+    const std::string directory{kFacadeDirectory};
+    FacadeFiles files;
+    if (auto tiles = ReadTileCatalogue(directory + "facades.json")) {
+        files.catalogue = *std::move(tiles);
+    } else {
+        spdlog::warn("simple buildings off: {}", tiles.error());
+        return;
+    }
+    files.base = DecodeImage(directory + "facades_base.png", ColorSpace::Srgb);
+    files.surface = DecodeImage(directory + "facades_surface.png", ColorSpace::Linear);
+    files.panes = DecodeImage(directory + "facades_panes.png", ColorSpace::Linear);
+    if (!files.Whole()) {
+        spdlog::warn("simple buildings off: a facade picture did not load");
+        return;
+    }
+    try {
+        assets_.facades = std::make_shared<FacadeLook>(meshShader_, files, assets_.windows->Atlas());
+    } catch (const std::exception& error) {
+        spdlog::warn("simple buildings off: {}", error.what());
+    }
 }
 
 void GameRenderer::Resize(int width, int height) {

@@ -9,6 +9,7 @@
 #include "KitLook.hpp"
 #include "mechapunk/sim/Wardrobe.hpp"
 #include "LabBuilding.hpp"
+#include "ObjectLevels.hpp"
 #include "SignAds.hpp"
 #include "imgui.h"
 
@@ -52,6 +53,37 @@ void DesignText(const sim::Design& design) {
 }
 
 }  // namespace
+
+// REQ-294
+bool LevelPanel(int& held, const LevelInfo& info) {
+    ImGui::Begin("Objects");
+    bool changed = false;
+    const int count = static_cast<int>(info.names.size());
+    if (count == 0) {
+        ImGui::TextUnformatted("one level");
+    } else {
+        changed = ImGui::RadioButton("as in the game", &held, kLevelAsInGame);
+        for (int level = 0; level < count; ++level) {
+            ImGui::SameLine(0.0F, 8.0F);
+            if (level % 3 == 0) {
+                ImGui::NewLine();
+            }
+            changed |= ImGui::RadioButton(info.names[static_cast<std::size_t>(level)].c_str(), &held, level);
+        }
+        if (!ImGui::GetIO().WantTextInput && ImGui::IsKeyPressed(ImGuiKey_L, false)) {
+            held = NextLevel(held, count);
+            changed = true;
+        }
+        const int drawn = std::clamp(info.drawn, 0, count - 1);
+        ImGui::Text("drawn: %s, %.0f m away (L: next)", info.names[static_cast<std::size_t>(drawn)].c_str(),
+                    static_cast<double>(info.meters));
+    }
+    if (!info.note.empty()) {
+        ImGui::TextWrapped("%s", info.note.c_str());
+    }
+    ImGui::End();
+    return changed;
+}
 
 const Object* ObjectListPanel(ListState& state, const Object* shown, const std::string& note) {
     const ImVec2 screen = ImGui::GetIO().DisplaySize;

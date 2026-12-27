@@ -366,6 +366,8 @@ MODULES = {
     "metro-draws": ["app/MetroDraws.hpp", "app/MetroDraws.cpp", "tests/MetroDrawsTests.cpp"],
     "object-draws": ["app/ObjectDraws.hpp", "app/ObjectDraws.cpp", "tests/ObjectDrawsTests.cpp"],
     "lab-building": ["app/LabBuilding.hpp", "app/LabBuilding.cpp", "app/ModelCache.hpp", "app/ModelCache.cpp"],
+    "lab-levels": ["app/LabLevels.hpp", "app/LabLevels.cpp", "app/ObjectLevels.hpp", "app/ObjectLevels.cpp",
+                   "app/LevelInfo.hpp", "tests/ObjectLevelsTests.cpp"],
     "object-view": ["app/ObjectView.hpp", "app/ObjectView.cpp", "app/PlaceholderItems.hpp", "app/PlaceholderItems.cpp",
                     "app/StreetLamp.hpp", "app/TrainLights.hpp", "app/ViewerOptions.hpp", "app/ViewerOptions.cpp", "tests/ObjectViewTests.cpp"],
     "robot-editor": ["app/RobotEditor.hpp", "app/RobotEditor.cpp"],

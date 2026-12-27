@@ -21,9 +21,11 @@ namespace {
 
 using glm::vec3;
 
+}  // namespace
+
 // What stands behind the windows of a floor of this style, for a building
 // that has no rooms of the city to read it from.
-WindowRoom RoomOf(LabStyle style) {
+WindowRoom LabRoomOf(LabStyle style) {
     switch (style) {
         case LabStyle::Dorm: return WindowRoom::Dorm;
         case LabStyle::OfficeTower:
@@ -40,8 +42,6 @@ WindowRoom RoomOf(LabStyle style) {
         default: return WindowRoom::Home;
     }
 }
-
-}  // namespace
 
 LabBuild BuildLabSite(std::uint32_t floors, const KitParams& params, RenderAssets& assets, float unitsPerMeter) {
     std::map<const Material*, std::pair<std::shared_ptr<const Material>, std::vector<Transform>>> groups;
@@ -121,7 +121,7 @@ LabBuild BuildLabBuilding(const KitParams& params, std::span<const KitPiece> pie
             std::shared_ptr<const Material> material = draw.ad >= 0 ? palette.GetPoster(draw.ad) : nullptr;
             if (material == nullptr) {
                 material = draw.pane && assets.windows != nullptr
-                               ? assets.windows->Get(RoomOf(params.style), draw.glow != vec3(0.0F), draw.panorama,
+                               ? assets.windows->Get(LabRoomOf(params.style), draw.glow != vec3(0.0F), draw.panorama,
                                                      draw.cornerLow, draw.cornerHigh, draw.outward < 0)
                                : glow == vec3(0.0F) ? palette.Get(color, draw.finish, draw.pattern)
                                                     : palette.GetGlowing(color, glow, draw.finish);
@@ -148,6 +148,61 @@ LabBuild BuildLabBuilding(const KitParams& params, std::span<const KitPiece> pie
         build.batches.emplace_back(*group.mesh, gsl_lite::not_null{group.material}, group.transforms);
     }
     return build;
+}
+
+std::vector<MeshBatch> LotGrid(const KitParams& params, RenderAssets& assets, float unitsPerMeter) {
+    auto& palette = *assets.palette;
+    std::map<const Material*, std::pair<std::shared_ptr<const Material>, std::vector<Transform>>> groups;
+    const auto w = static_cast<float>(params.lotWidth);
+    const auto d = static_cast<float>(params.lotDepth);
+    const auto line = [&](vec3 centre, vec3 size, vec3 color) {
+        const auto material = palette.GetGlowing(color, color * 0.6F);
+        auto& group = groups[material.get()];
+        group.first = material;
+        group.second.push_back(
+            {.position = centre * unitsPerMeter, .rotationDegrees = vec3(0.0F), .scale = size * unitsPerMeter});
+    };
+    constexpr int kMargin = 20;
+    const float x0 = -(w * 0.5F) - kMargin;
+    const float z0 = -(d * 0.5F) - kMargin;
+    const float spanX = w + (2.0F * kMargin);
+    const float spanZ = d + (2.0F * kMargin);
+    const auto lineColor = [](int index) {
+        return (index - kMargin) % 5 == 0 ? vec3{0.2F, 0.32F, 0.36F} : vec3{0.09F, 0.12F, 0.14F};
+    };
+    const auto width = [](int index) { return (index - kMargin) % 5 == 0 ? 0.35F : 0.15F; };
+    for (int index = 0; index <= params.lotWidth + (2 * kMargin); ++index) {
+        line({x0 + static_cast<float>(index), 0.03F, z0 + (spanZ * 0.5F)}, {width(index), 0.03F, spanZ},
+             lineColor(index));
+    }
+    for (int index = 0; index <= params.lotDepth + (2 * kMargin); ++index) {
+        line({x0 + (spanX * 0.5F), 0.03F, z0 + static_cast<float>(index)}, {spanX, 0.03F, width(index)},
+             lineColor(index));
+    }
+    const vec3 edge{0.1F, 0.9F, 1.0F};
+    line({0.0F, 0.05F, -(d * 0.5F)}, {w + 0.4F, 0.05F, 0.4F}, edge);
+    line({0.0F, 0.05F, d * 0.5F}, {w + 0.4F, 0.05F, 0.4F}, edge);
+    line({-(w * 0.5F), 0.05F, 0.0F}, {0.4F, 0.05F, d + 0.4F}, edge);
+    line({w * 0.5F, 0.05F, 0.0F}, {0.4F, 0.05F, d + 0.4F}, edge);
+    std::vector<MeshBatch> batches;
+    for (auto& [key, group] : groups) {
+        batches.emplace_back(*assets.cube, gsl_lite::not_null{group.first}, group.second);
+    }
+    return batches;
+}
+
+void SubmitLotGround(RenderQueue& queue, const KitParams& params, RenderAssets& assets, float unitsPerMeter) {
+    const float front = static_cast<float>(params.lotDepth) * 0.5F;
+    const auto slab = [&](float along, float y, float thick, float depth, vec3 color) {
+        queue.SubmitOpaqueMesh(*assets.cube,
+                               Transform{.position = {0.0F, y, along * unitsPerMeter}, .rotationDegrees = vec3(0.0F),
+                                         .scale = {12.0F, thick, depth}},
+                               assets.palette->Get(color));
+    };
+    slab(0.0F, -0.02F, 0.02F, 12.0F, vec3{0.09F, 0.09F, 0.1F});
+    // The street along the lot's front: a 3 m pavement and the road.
+    slab(front + 1.5F, -0.005F, 0.012F, 3.0F * unitsPerMeter, vec3{0.14F, 0.14F, 0.15F});
+    slab(front + 9.0F, -0.005F, 0.006F, 12.0F * unitsPerMeter, vec3{0.05F, 0.05F, 0.06F});
 }
 
 }  // namespace mechapunk

@@ -12,7 +12,11 @@
 
 #include <spdlog/spdlog.h>
 
+#include "BuildingLevel.hpp"
+#include "InfraLook.hpp"
 #include "Light.hpp"
+#include "MeshInstanceRenderer.hpp"
+#include "ObjectLevels.hpp"
 #include "LooseParts.hpp"
 #include "PlaceholderItems.hpp"
 #include "StreetLamp.hpp"
@@ -123,8 +127,14 @@ std::shared_ptr<const Material> ObjectView::MaterialOf(const ObjectDraw& draw) c
 
 void ObjectView::Clear() {
     batches_.clear();
+    grid_.clear();
     panes_.clear();
     loose_.clear();
+    far_.clear();
+    gameLevel_.reset();
+    levelNames_.clear();
+    note_.clear();
+    drawn_ = 0;
     lampShown_ = false;
     robotShown_ = false;
     trainLamps_ = {};
@@ -138,13 +148,19 @@ void ObjectView::Clear() {
 }
 
 void ObjectView::Show(const Object& object, const ObjectState& state) {
+    // The same thing keeps the level the game gave it.
+    const std::optional<int> before = object.kind == kind_ ? gameLevel_ : std::nullopt;
     Clear();
+    kind_ = object.kind;
+    held_ = state.level;
+    gameLevel_ = before;
     if (object.kind == ObjectKind::Design) {
-        ShowItem(object, state.upsideDown);
+        ShowItem(object, state);
         return;
     }
     if (object.kind == ObjectKind::Outfit) {
-        robot_.Show(state.robot);
+        levelNames_ = NumberedLevelNames(static_cast<int>(kRobotLevelCount));
+        robot_.Show(state.robot, state.level);
         robotShown_ = true;
         // A standing robot's room, whatever it does, so the camera stays.
         bounds_ = {.minimum = {-0.5F, 0.0F, -0.5F}, .maximum = {0.5F, 1.85F, 0.5F}};
@@ -164,26 +180,18 @@ void ObjectView::Show(const Object& object, const ObjectState& state) {
                      -(bounds_.minimum.z + bounds_.maximum.z) * 0.5F};
     bounds_.minimum += shift;
     bounds_.maximum += shift;
-    std::map<std::pair<const Mesh*, const Material*>,
-             std::pair<std::shared_ptr<const Material>, std::vector<Transform>>>
-        groups;
-    for (const ObjectDraw& draw : draws) {
-        const Mesh* mesh = draw.mesh.empty() ? assets_.cube.get() : models_.Get(draw.mesh);
-        if (mesh == nullptr) {
-            continue;
+    AddBatches(draws, shift, batches_);
+    if (object.kind == ObjectKind::Viaduct) {
+        levelNames_ = ViaductLevelNames();
+        std::vector<ObjectDraw> distant = draws;
+        const std::string model = std::string{"models/metro/"} + InfraPieceName(InfraPiece::Viaduct);
+        for (ObjectDraw& draw : distant) {
+            if (draw.mesh == model) {
+                draw.mesh.clear();
+                draw.transform = BeamOf({.piece = InfraPiece::Viaduct, .transform = draw.transform});
+            }
         }
-        Transform placed = draw.transform;
-        placed.position = (placed.position + shift) * unitsPerMeter_;
-        placed.scale *= unitsPerMeter_;
-        std::shared_ptr<const Material> material = MaterialOf(draw);
-        drew_ = true;
-        if (draw.glass) {
-            panes_.push_back({.mesh = mesh, .transform = placed, .material = std::move(material), .opacity = draw.opacity});
-            continue;
-        }
-        auto& group = groups[{mesh, material.get()}];
-        group.first = std::move(material);
-        group.second.push_back(placed);
+        AddBatches(distant, shift, far_);
     }
     AddGrid();
     if (object.kind == ObjectKind::Train) {
@@ -196,9 +204,6 @@ void ObjectView::Show(const Object& object, const ObjectState& state) {
             beam.beamTarget += shift;
         }
     }
-    for (auto& [key, group] : groups) {
-        batches_.emplace_back(*key.first, gsl_lite::not_null{group.first}, group.second);
-    }
     if (object.kind == ObjectKind::Prop && static_cast<PropKind>(object.source) == PropKind::StreetLamp) {
         lampShown_ = true;
         bulb_ = (kStreetLampBulbMeters + shift) * unitsPerMeter_;
@@ -206,7 +211,8 @@ void ObjectView::Show(const Object& object, const ObjectState& state) {
 }
 
 // REQ-295
-void ObjectView::ShowItem(const Object& object, bool upsideDown) {
+void ObjectView::ShowItem(const Object& object, const ObjectState& state) {
+    const bool upsideDown = state.upsideDown;
     if (!robot_.Ready()) {
         return;
     }
@@ -234,6 +240,17 @@ void ObjectView::ShowItem(const Object& object, bool upsideDown) {
             }
         }
         LooseMesh loose;
+        loose.levels.lods = piece.model.lods;
+        const int levels = static_cast<int>(piece.model.lods.size()) + 1;
+        if (levels > static_cast<int>(levelNames_.size())) {
+            levelNames_ = NumberedLevelNames(levels);
+        }
+        if (state.level != kLevelAsInGame) {
+            if (!HasTrianglesAt(piece.model, state.level)) {
+                note_ = "Nothing to draw at this level, as in the game.";
+            }
+            HoldLevel(piece.model, state.level);
+        }
         loose.material = MakeRobotMaterial(*assets_.palette, piece.entry, textures);
         loose.mesh = std::make_unique<Mesh>(gsl_lite::not_null<std::shared_ptr<Material>>(loose.material),
                                             std::move(piece.model));
@@ -245,6 +262,61 @@ void ObjectView::ShowItem(const Object& object, bool upsideDown) {
     }
     drew_ = !loose_.empty();
     AddGrid();
+}
+
+void ObjectView::AddBatches(const std::vector<ObjectDraw>& draws, vec3 shift, std::vector<MeshBatch>& into) {
+    std::map<std::pair<const Mesh*, const Material*>,
+             std::pair<std::shared_ptr<const Material>, std::vector<Transform>>>
+        groups;
+    for (const ObjectDraw& draw : draws) {
+        const Mesh* mesh = draw.mesh.empty() ? assets_.cube.get() : models_.Get(draw.mesh);
+        if (mesh == nullptr) {
+            continue;
+        }
+        Transform placed = draw.transform;
+        placed.position = (placed.position + shift) * unitsPerMeter_;
+        placed.scale *= unitsPerMeter_;
+        std::shared_ptr<const Material> material = MaterialOf(draw);
+        drew_ = true;
+        if (draw.glass) {
+            if (&into == &batches_) {
+                panes_.push_back(
+                    {.mesh = mesh, .transform = placed, .material = std::move(material), .opacity = draw.opacity});
+            }
+            continue;
+        }
+        auto& group = groups[{mesh, material.get()}];
+        group.first = std::move(material);
+        group.second.push_back(placed);
+    }
+    for (auto& [key, group] : groups) {
+        into.emplace_back(*key.first, gsl_lite::not_null{group.first}, group.second);
+    }
+}
+
+// REQ-294
+void ObjectView::Measure(const Camera& camera) {
+    const vec3 eye = camera.GetPos();
+    meters_ = DistanceToBox(eye, bounds_.minimum * unitsPerMeter_, bounds_.maximum * unitsPerMeter_) / unitsPerMeter_;
+    if (kind_ == ObjectKind::Viaduct) {
+        gameLevel_ = ViaductLevelAtDistance(meters_, gameLevel_);
+        drawn_ = held_ == kLevelAsInGame ? *gameLevel_ : held_;
+    } else if (robotShown_) {
+        drawn_ = robot_.DrawnLevel();
+        const std::string missing = held_ == kLevelAsInGame ? std::string{} : robot_.NothingAt(held_);
+        note_ = missing.empty() ? std::string{} : "Nothing to draw at this level, as in the game: " + missing + ".";
+    } else if (!loose_.empty()) {
+        // As the engine picks a level: the error a pixel may show, in the
+        // mesh's own units.
+        const float pixelsPerUnit = LodSettings::FromCamera(camera, 1.0F).pixelsPerUnit;
+        drawn_ = held_ == kLevelAsInGame
+                     ? MeshLevelAt(loose_.front().levels, meters_ / pixelsPerUnit)
+                     : held_;
+    }
+}
+
+LevelInfo ObjectView::Levels() const {
+    return {.names = levelNames_, .drawn = drawn_, .meters = meters_, .note = note_};
 }
 
 // The ground: a dark plate with a line every meter and a stronger one every
@@ -269,7 +341,7 @@ void ObjectView::AddGrid() {
         box({0.0F, -0.02F, at}, {2.0F * reach, 0.002F, width}, material);
     }
     for (auto& [key, group] : lines) {
-        batches_.emplace_back(*assets_.cube, gsl_lite::not_null{group.first}, group.second);
+        grid_.emplace_back(*assets_.cube, gsl_lite::not_null{group.first}, group.second);
     }
 }
 
@@ -283,7 +355,12 @@ void ObjectView::Submit(RenderQueue& queue, float daylight, const Camera& camera
     lamp.SetTarget(lit ? vec3{bulb_.x, 0.0F, bulb_.z} : lampShown_ ? bulb_ : kHidden);
     lamp.SetColor(lit ? LinearColor(kStreetLampColor) * (1.0F - daylight) : vec3(0.0F));
     LightTrain(1.0F - daylight);
-    for (const MeshBatch& batch : batches_) {
+    Measure(camera);
+    for (const MeshBatch& batch : kind_ == ObjectKind::Viaduct && drawn_ == 1 ? far_ : batches_) {
+        queue.SubmitOpaqueBatch(batch);
+    }
+    // The grid, which the far viaduct keeps too.
+    for (const MeshBatch& batch : grid_) {
         queue.SubmitOpaqueBatch(batch);
     }
     for (const LooseMesh& loose : loose_) {

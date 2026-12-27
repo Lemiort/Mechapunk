@@ -6,6 +6,7 @@
 
 #include <cstdint>
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -13,6 +14,7 @@
 
 #include "GameRenderer.hpp"
 #include "MeshBatch.hpp"
+#include "LevelInfo.hpp"
 #include "MetroDraws.hpp"
 #include "ModelCache.hpp"
 #include "ObjectDraws.hpp"
@@ -34,6 +36,7 @@ struct ObjectState {
     int depotSidings{2};
     RobotState robot;
     bool upsideDown{false};  // A part or garment, to see under it.
+    int level{-1};           // The level of detail held; -1: as in the game.
 };
 
 class ObjectView {
@@ -51,6 +54,8 @@ public:
     [[nodiscard]] RobotEditor& Robot() noexcept { return robot_; }
     // The box round what is shown, in meters.
     [[nodiscard]] DrawBounds Bounds() const noexcept { return bounds_; }
+    // The levels of what is shown, the one drawn last and what to say of it.
+    [[nodiscard]] LevelInfo Levels() const;
     // Whether the last object drew anything.
     [[nodiscard]] bool Drew() const noexcept { return drew_; }
 
@@ -64,7 +69,10 @@ private:
     [[nodiscard]] std::vector<ObjectDraw> DrawsOf(const Object& object, const ObjectState& state);
     [[nodiscard]] std::shared_ptr<const Material> MaterialOf(const ObjectDraw& draw) const;
     void AddGrid();
-    void ShowItem(const Object& object, bool upsideDown);
+    void ShowItem(const Object& object, const ObjectState& state);
+    void AddBatches(const std::vector<ObjectDraw>& draws, glm::vec3 shift, std::vector<MeshBatch>& into);
+    // Which level the camera sees, and how far it is, for the switch.
+    void Measure(const Camera& camera);
     void LightTrain(float night);
 
     RenderAssets& assets_;
@@ -77,8 +85,18 @@ private:
         std::unique_ptr<Mesh> mesh;
         std::shared_ptr<Material> material;
         Transform transform;
+        ModelData levels;  // Its level errors, to say which one is drawn.
     };
     std::vector<LooseMesh> loose_;
+    // A viaduct seen from far away is plain beams.
+    std::vector<MeshBatch> far_;
+    ObjectKind kind_{};
+    int held_{-1};
+    std::vector<std::string> levelNames_;
+    std::optional<int> gameLevel_;
+    int drawn_{};
+    float meters_{};
+    std::string note_;
     bool robotShown_{false};
     std::size_t lamp_;  // The index of its spot light in the scene.
     // A train's lamps: the first of its two beams (spot lights) and of its two
@@ -89,6 +107,7 @@ private:
     bool lampShown_{false};
     glm::vec3 bulb_{0.0F};
     std::vector<MeshBatch> batches_;
+    std::vector<MeshBatch> grid_;
     std::vector<Pane> panes_;
     DrawBounds bounds_;
     bool drew_{false};
