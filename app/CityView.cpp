@@ -32,16 +32,6 @@
 namespace mechapunk {
 namespace {
 
-// The middle of a building's lot on the ground, in world units (task X,
-// decision 4): the centre of the LotRect its frontage stands on, metres
-// times kS.
-vec3 LotCenterOnGround(const sim::City& city, const sim::Building& building) {
-    const sim::LandRect lot = sim::LotRect(city, building.frontage,
-                                           building.lotWidth, building.lotDepth);
-    return vec3{(static_cast<float>(lot.x0 + lot.x1) * 0.5F) * kS, 0.0F,
-                (static_cast<float>(lot.z0 + lot.z1) * 0.5F) * kS};
-}
-
 constexpr float kWalkerPickRadius = 0.7F * kS;
 
 constexpr vec3 kHabitatNeon{0.1F, 0.9F, 1.0F};
@@ -230,7 +220,7 @@ CityView::CityView(const sim::City& city, std::uint64_t seed,
             }
             PrepareKits(next);
         }
-        const vec3 centerOnGround = LotCenterOnGround(city_, building);
+        const vec3 centerOnGround = LotCenterOnGround(city_, building, kS);
         const std::uint8_t facing = sim::FacingOf(city_, building.frontage);
         const float height = static_cast<float>(building.floors) * kFloorHeight;
         BuildingShape& shape = shapes_[building.id.value];
@@ -416,7 +406,7 @@ void CityView::PrepareKits(std::span<const sim::Building* const> buildings) {
     std::vector<KitSite> sites;
     for (const sim::Building* building : buildings) {
         sites.push_back({.building = building,
-                         .placement = {.center = LotCenterOnGround(city_, *building),
+                         .placement = {.center = LotCenterOnGround(city_, *building, kS),
                                        .facing = sim::FacingOf(city_, building->frontage),
                                        .unitsPerMeter = kS}});
     }
@@ -427,7 +417,7 @@ void CityView::AddBuilding(const sim::Building& building, const bool site) {
     // The building stands on its frontage's lot, the middle of its LotRect,
     // facing its street (task X). Every building has a frontage (task X,
     // step X7c3), so no corner rule remains to fall back on.
-    const vec3 centerOnGround = LotCenterOnGround(city_, building);
+    const vec3 centerOnGround = LotCenterOnGround(city_, building, kS);
     const std::uint8_t facing = sim::FacingOf(city_, building.frontage);
     const float height = static_cast<float>(building.floors) * kFloorHeight;
     shapes_[building.id.value] = {.center = centerOnGround,

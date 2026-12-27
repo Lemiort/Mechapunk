@@ -29,6 +29,7 @@
 #include "KitPlans.hpp"
 #include "NeonLights.hpp"
 #include "ParkPlan.hpp"
+#include "LotBox.hpp"
 #include "MeshBatch.hpp"
 #include "Mesh.hpp"
 #include "Props.hpp"
@@ -49,11 +50,6 @@
 #include "mechapunk/sim/Random.hpp"
 
 namespace mechapunk {
-
-struct Ray {
-    glm::vec3 origin{0.0F};
-    glm::vec3 direction{0.0F, 0.0F, -1.0F};  // Normalized.
-};
 
 // Plain geometry the view draws and the code that follows a robot's route
 // (RouteWalks.hpp) picks points from: where a train and its cars are, a
@@ -202,10 +198,6 @@ public:
 private:
     friend struct BuildingTrial;  // REQ-285: tools/building_trial
     using StaticItem = StaticCopy;
-    struct Box {
-        glm::vec3 minimum;
-        glm::vec3 maximum;
-    };
     struct NeonSign {
         glm::vec3 position;
         glm::vec3 color;
@@ -231,7 +223,7 @@ private:
     };
     struct Tile {
         sim::EntityId room;
-        Box box;
+        WorldBox box;
     };
     // A lamp of the open floor that is switched on.
     struct LitLamp {

@@ -176,6 +176,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | selection | 4k | `Selection.hpp`, `GameSelection.cpp`, `SelectionTests.cpp`: what a click or a link selects |
 | street-door | 11k | `StreetDoor.hpp`, `StreetDoor.cpp`, `PlanWays.hpp`, `InteriorCut.hpp`, `BuildingOrnaments.cpp`: the front door drawn where the robots step out |
 | neon-lights | 1k | `NeonLights.hpp`, `NeonLightsTests.cpp`: which light shines for which sign as buildings come and go |
+| lot-box | 2k | `LotBox.hpp`, `CityPicking.cpp`, `LotBoxTests.cpp`: a building's lot in the world and the box a click meets it by |
 | life-rules | 15k | `Staged.hpp`, `World.hpp`, `LifeRulesTests.cpp`: needs, wear in a fight, newcomers, late commuters, walk rounding, owners never fired |
 | city-rules | 11k | `City.hpp`, `Land.hpp`, `CityRulesTests.cpp`: lots and frontages refused, empty units, malls, floors and cores, station track, the redevelopment draws |
 | facade-rules | 5k | `BuildingKit.hpp`, `SignAds.hpp`, `FacadeRulesTests.cpp`: walls, roofs, window rhythm, lit windows, posters |

@@ -378,6 +378,7 @@ MODULES = {
     "selection": ["app/Selection.hpp", "app/GameSelection.cpp", "tests/SelectionTests.cpp"],
     "street-door": ["app/StreetDoor.hpp", "app/StreetDoor.cpp", "app/PlanWays.hpp", "app/InteriorCut.hpp", "app/BuildingOrnaments.cpp"],
     "neon-lights": ["app/NeonLights.hpp", "tests/NeonLightsTests.cpp"],
+    "lot-box": ["app/LotBox.hpp", "app/CityPicking.cpp", "tests/LotBoxTests.cpp"],
     "life-rules": ["tests/Staged.hpp", I + "World.hpp", "tests/LifeRulesTests.cpp"],
     "city-rules": [I + "City.hpp", I + "Land.hpp", "tests/CityRulesTests.cpp"],
     "facade-rules": ["app/BuildingKit.hpp", "app/SignAds.hpp", "tests/FacadeRulesTests.cpp"],

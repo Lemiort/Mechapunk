@@ -33,32 +33,6 @@ std::optional<Pick> CityView::PickAt(const Ray& ray) const {
     float robotMiss = 0.0F;
     Nearest rooms;
     Nearest buildings;
-    // Slab test: distance along the ray to where it enters `box`.
-    const auto hitBox = [&](const Box& box) -> std::optional<float> {
-        float enter = 0.0F;
-        float exit = std::numeric_limits<float>::max();
-        for (int axis = 0; axis < 3; ++axis) {
-            const float origin = ray.origin[axis];
-            const float direction = ray.direction[axis];
-            if (std::abs(direction) < 1e-6F) {
-                if (origin < box.minimum[axis] || origin > box.maximum[axis]) {
-                    return std::nullopt;
-                }
-                continue;
-            }
-            float nearSide = (box.minimum[axis] - origin) / direction;
-            float farSide = (box.maximum[axis] - origin) / direction;
-            if (nearSide > farSide) {
-                std::swap(nearSide, farSide);
-            }
-            enter = std::max(enter, nearSide);
-            exit = std::min(exit, farSide);
-            if (enter > exit) {
-                return std::nullopt;
-            }
-        }
-        return enter;
-    };
 
     for (const Marker& marker : robotMarkers_) {
         const vec3 offset = ray.origin - marker.position;
@@ -77,7 +51,7 @@ std::optional<Pick> CityView::PickAt(const Ray& ray) const {
         }
     }
     for (const Tile& tile : roomTiles_) {
-        if (const auto distance = hitBox(tile.box)) {
+        if (const auto distance = EntryOf(ray, tile.box)) {
             const auto room = rooms_.Find(tile.room);
             rooms.Consider(*distance,
                            {.building = room ? room->building->id : sim::EntityId{},
@@ -87,16 +61,14 @@ std::optional<Pick> CityView::PickAt(const Ray& ray) const {
     for (const auto& [id, shape] : shapes_) {
         // Each building's pick box is its own lot on the ground (S4a).
         // REQ-124
-        const vec3 half{shape.halfWidth, 0.0F, shape.halfDepth};
         // The open building is cut away above the floor being viewed, so its
         // rooms and robots are not hidden behind its full height.
         const float height =
             id == openBuilding_.value
                 ? (static_cast<float>(openFloor_) * kFloorHeight) + (kSlabMeters * kS)
                 : shape.height;
-        const Box box{.minimum = shape.center - half,
-                      .maximum = shape.center + half + vec3{0.0F, height, 0.0F}};
-        if (const auto distance = hitBox(box)) {
+        const WorldBox box = LotBox(shape.center, shape.halfWidth, shape.halfDepth, shape.facing, height);
+        if (const auto distance = EntryOf(ray, box)) {
             buildings.Consider(*distance + (0.01F * kS), {.building = sim::EntityId{id}});
         }
     }

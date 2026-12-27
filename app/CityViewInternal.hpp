@@ -136,10 +136,7 @@ inline float ShapeYawDegrees(const CityView::BuildingShape& shape) {
 // runs along its street, so the two swap when the front faces +x or -x
 // (facing 1 and 3).
 inline vec2 ShapeHalfExtentsXZ(const CityView::BuildingShape& shape) {
-    if (shape.facing == 1 || shape.facing == 3) {
-        return vec2{shape.halfDepth, shape.halfWidth};
-    }
-    return vec2{shape.halfWidth, shape.halfDepth};
+    return HalfExtentsXZ(shape.halfWidth, shape.halfDepth, shape.facing);
 }
 
 // Across a line, toward its left when facing up it: the -1 side is on the
