@@ -27,6 +27,7 @@
 #include "CityViewInternal.hpp"
 #include "SkyLights.hpp"
 #include "StreetLamp.hpp"
+#include "TrainLights.hpp"
 
 namespace mechapunk {
 namespace {
@@ -38,16 +39,10 @@ constexpr float kNeonPower = 0.03F;
 // Faint light from above while a building is open, so dark rooms still read.
 constexpr vec3 kInspectionLight{0.18F, 0.18F, 0.21F};
 
-constexpr float kLampPower = 0.009F;
 
 // Where unused lights wait, far under the city.
 constexpr float kHiddenDepth = -1000.0F;
 
-// A train's head lamps: a cool white beam down onto the rails ahead, narrow,
-// since a spot light reaches on as far as its cone does.
-constexpr vec3 kHeadlampColor{1.1F, 1.05F, 0.95F};
-
-constexpr float kHeadlampCutoff = 14.0F;
 
 // Scene lights kept for the trains nearest the camera's focus: a spot light
 // for each driving end's head lamps and a point light in each car's saloon.
@@ -55,8 +50,6 @@ constexpr std::size_t kTrainBeamPool = 12;
 
 constexpr std::size_t kTrainSaloonPool = 24;
 
-// A car's saloon lamp: the warm light of the lamps in the city's rooms.
-constexpr vec3 kSaloonLampColor{1.0F, 0.8F, 0.55F};
 
 // Lights kept lit nearest the camera's focus; every one costs two passes of
 // the deferred renderer. Glowing signs and lamp bulbs still show far away.

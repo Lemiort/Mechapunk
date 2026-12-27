@@ -12,6 +12,7 @@
 
 #include "GameRenderer.hpp"
 #include "MeshBatch.hpp"
+#include "MetroDraws.hpp"
 #include "ModelCache.hpp"
 #include "ObjectDraws.hpp"
 #include "ObjectList.hpp"
@@ -26,6 +27,9 @@ struct ObjectState {
     int poster{};
     int parkSize{1};
     int parkSeed{1};
+    TrainChoice train;
+    bool depotRoof{false};
+    int depotSidings{2};
 };
 
 class ObjectView {
@@ -55,12 +59,18 @@ private:
     [[nodiscard]] std::vector<ObjectDraw> DrawsOf(const Object& object, const ObjectState& state);
     [[nodiscard]] std::shared_ptr<const Material> MaterialOf(const ObjectDraw& draw) const;
     void AddGrid();
+    void LightTrain(float night);
 
     RenderAssets& assets_;
     Scene& scene_;
     ModelCache& models_;
     float unitsPerMeter_;
     std::size_t lamp_;  // The index of its spot light in the scene.
+    // A train's lamps: the first of its two beams (spot lights) and of its two
+    // saloon lamps (point lights), and where they stand, in meters.
+    std::size_t beams_;
+    std::size_t saloons_;
+    TrainLamps trainLamps_;
     bool lampShown_{false};
     glm::vec3 bulb_{0.0F};
     std::vector<MeshBatch> batches_;

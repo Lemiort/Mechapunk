@@ -77,13 +77,13 @@
 
 ### REQ-261 (W4): the metro
 
-- [ ] T026 [P] [US2] Create `tests/MetroDrawsTests.cpp` with the tests of the REQ-261 entry, for the new functions only
-- [ ] T027 [US2] Create `app/MetroDraws.hpp` and `app/MetroDraws.cpp` with the depot of `app/CityDepots.cpp`, first on a roof from a made-up line, then at the edge; the view calls it; module `metro-draws` (research.md R4)
-- [ ] T028 [US2] If the roof depot cannot be drawn without its line, **STOP** and ask the user; record the answer in the REQ-261 entry of `docs/requirements/building-lab.md`. Otherwise note there that it works
-- [ ] T029 [US2] Move one station platform with its glass roof, benches, stairs and signs out of `app/CityMetro.cpp` and `app/CityStationRoofs.cpp` into `app/MetroDraws.cpp`; the view calls it
-- [ ] T030 [US2] Show platform, depot, viaduct and buffer stop in `app/ObjectView.cpp`, with the depot's states of data-model.md "State" in `app/ObjectPanels.cpp`; switch these objects on in the list
-- [ ] T031 [US2] Show the train in `app/ObjectView.cpp` through `app/TrainLook.hpp`, with its lights, and its states of data-model.md "State" in `app/ObjectPanels.cpp`; switch it on in the list
-- [ ] T032 [US2] Run `--pictures`, compare the game with the pictures of T002 and see that the `--draws` file is the same (SC-008), count the actions of SC-004, and close REQ-261 in `docs/requirements/building-lab.md`
+- [X] T026 [P] [US2] Create `tests/MetroDrawsTests.cpp` with the tests of the REQ-261 entry, for the new functions only
+- [X] T027 [US2] Create `app/MetroDraws.hpp` and `app/MetroDraws.cpp` with the depot of `app/CityDepots.cpp`, first on a roof from a made-up line, then at the edge; the view calls it; module `metro-draws` (research.md R4)
+- [X] T028 [US2] If the roof depot cannot be drawn without its line, **STOP** and ask the user; record the answer in the REQ-261 entry of `docs/requirements/building-lab.md`. Otherwise note there that it works
+- [X] T029 [US2] Move one station platform with its glass roof, benches, stairs and signs out of `app/CityMetro.cpp` and `app/CityStationRoofs.cpp` into `app/MetroDraws.cpp`; the view calls it
+- [X] T030 [US2] Show platform, depot, viaduct and buffer stop in `app/ObjectView.cpp`, with the depot's states of data-model.md "State" in `app/ObjectPanels.cpp`; switch these objects on in the list
+- [X] T031 [US2] Show the train in `app/ObjectView.cpp` through `app/TrainLook.hpp`, with its lights, and its states of data-model.md "State" in `app/ObjectPanels.cpp`; switch it on in the list
+- [X] T032 [US2] Run `--pictures`, compare the game with the pictures of T002 and see that the `--draws` file is the same (SC-008), count the actions of SC-004, and close REQ-261 in `docs/requirements/building-lab.md`
 
 **Checkpoint**: every state of FR-012 and FR-013 is a choice.
 

@@ -301,10 +301,6 @@ CityView::CityView(const sim::City& city, std::uint64_t seed,
     BuildStaticBatches();
 }
 
-vec3 CityView::LinePoint(const LineFrame& frame, float meters, float across) const {
-    return frame.origin + (frame.along * (meters * kS)) + (frame.across * (across * kS));
-}
-
 float CityView::SidingOffset(const sim::MetroLine& line, std::uint32_t train) {
     return (static_cast<float>(train) - (static_cast<float>(line.trains - 1) * 0.5F)) *
            kSidingSpacing;

@@ -2,7 +2,7 @@
 
 The building lab (`mechapunk-buildings.exe`) grown into a viewer of the game's objects: pick a building, a piece of furniture, a robot, a train or a station, put it in any of its states and look at it at any level of detail, without running a city. A robot can be put together part by part, as in a character editor, and each of its parts and clothes is an object of its own too.
 
-REQ coverage: REQ-258..REQ-260 (implemented), REQ-261, REQ-293..REQ-296 (open).
+REQ coverage: REQ-258..REQ-261 (implemented), REQ-293..REQ-296 (open).
 
 What and why: many objects show in the game only under conditions - a building going up needs a project, a depot needs a line, a lying robot needs a bedtime. To look at one you have to run a city and wait. The viewer shows it at once. It shows **objects, not model files**: "bed" is the bed as a room has it, with its padding and lit parts in the game's colours, never `bed_soft.obj`; "train" is two cars with doors, wheels and lamps. It opens no save and runs no simulation. Decided by the user on 2026-12-27; decisions: docs/DECISIONS.md (View & rendering). This replaces the asset viewer planned on 2026-12-12, whose text is in git history. Specification and plan: `specs/006-object-viewer/`.
 
@@ -40,20 +40,11 @@ By the code of 2026-12-27 only three of the 47 kinds of `PropKind` are named by 
 
 - REQ-260 | The viewer shows one object at a time from the list, with a filter and "hide unused", its size in meters and its states: a building finished, open at a floor or going up, furniture in each upholstery, a sign with each poster, a park by size and seed. The camera comes down to 0.5 m, and the time of day sets the game's sun and sky (FR-010). Items without a model are plain boxes marked "no model yet". `--object` opens with an object, `--pictures` pictures each one without a window (135, first picture 1.7 s after the start, a pick at most 0.13 s). Tried by the user on 2026-12-27. | `app/BuildingLab.cpp`, `app/ObjectView.cpp`, `app/ObjectPanels.cpp`, `app/LabBuilding.cpp`, `app/ViewerMain.cpp`, `tests/ObjectViewTests.cpp`
 
+- REQ-261 | The metro's objects: the train of one or two cars with its doors, side, lamps and rolling wheels, lit at night; a station platform with its glass roof and stairs; a stretch of viaduct; a buffer stop; the depot at the city's edge or on a roof, with 1 to 8 tracks. The platform and both depots come from `MetroDraws`, which the city view calls too. A roof depot can be drawn without its line: it takes only a line's frame and the depot's sidings, and the viewer leaves out the line's two ends. The city draws what it drew before: the `--draws` file of a saved city is identical and its pictures differ no more than two runs do. | `app/MetroDraws.hpp`, `app/MetroDraws.cpp`, `app/TrainLights.hpp`, `app/CityDepots.cpp`, `app/CityMetro.cpp`, `tests/MetroDrawsTests.cpp`
+
 Found while marking the unused (2026-12-27): nothing places `spire`: `app/BuildingFeatures.cpp` leaves the skyscraper's own spire out when ornaments are on, "the spire is an ornament", so skyscrapers have none (a gap of the game, not changed here). `brace` props a block without a facade of its own that stands out, or any block with the lab's bevels off; the game never turns them off and no generated building has such a block. Of the 47 prop kinds the game names only the street lamp, the tree and the bench. `grid window` is rare: it needs a building without sash windows or an opening over 2.3 m.
 
 ## Open and paused steps
-
-#### REQ-261 (Open): W4 - The metro's objects
-
-- Status: Open (planned, dispatchable)
-- Module(s): metro-draws (new), object-draws, metro-look, metro-infra, view-metro
-- Save change: no
-- Depends on: W3
-- Do: Train, station platform, viaduct, buffer stop and depot (at the edge and on a roof) with their states, by functions shared with the game. Details: specs/006-object-viewer/plan.md, step W4.
-- Tests: a train of two has twice the bodies of one car, 13.6 m apart; open doors stand further out than closed ones; a platform has two stairs and two signs; a depot has a siding for each train asked for.
-- Check: build, ctest. Pictures of a city's metro, and the `--draws` file, are the same before and after (`mechapunk-building-trial`, hidden window).
-- Open files: `app/TrainLook.hpp`, `app/InfraLook.hpp`, `app/CityMetroInternal.hpp`; `AddStations` in `app/CityMetro.cpp`, `app/CityStationRoofs.cpp`, `AddDepot` in `app/CityDepots.cpp`.
 
 #### REQ-293 (Open): W5 - A robot put together part by part
 

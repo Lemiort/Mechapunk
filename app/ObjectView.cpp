@@ -13,6 +13,7 @@
 #include "Light.hpp"
 #include "PlaceholderItems.hpp"
 #include "StreetLamp.hpp"
+#include "TrainLights.hpp"
 
 namespace mechapunk {
 
@@ -29,10 +30,39 @@ constexpr std::array<std::array<std::int32_t, 2>, 3> kParks{{{24, 14}, {40, 24},
 
 ObjectView::ObjectView(RenderAssets& assets, Scene& scene, ModelCache& models, float unitsPerMeter)
     : assets_(assets), scene_(scene), models_(models), unitsPerMeter_(unitsPerMeter),
-      lamp_(scene.GetSpotLights().size()) {
+      lamp_(scene.GetSpotLights().size()), beams_(lamp_ + 1), saloons_(scene.GetPointLights().size()) {
     // A spot's strength is set by the height it is made at, so it is made at
     // the height the bulb hangs, not where it waits.
     scene_.AddSpotLight(StreetLampSpot(kStreetLampBulbMeters * unitsPerMeter));
+    for (int car = 0; car < 2; ++car) {
+        scene_.AddSpotLight(SpotLight(0.0F, kHidden.y, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, kHidden.y, 0.0F,
+                                      kHeadlampCutoff, WorldIntensity(0.0F)));
+        scene_.AddPointLight(PointLight(0.0F, kHidden.y, 0.0F, 0.0F, 0.0F, 0.0F, WorldIntensity(kLampPower)));
+    }
+    LightTrain(0.0F);
+}
+
+void ObjectView::LightTrain(float night) {
+    for (std::size_t car = 0; car < 2; ++car) {
+        SpotLight& beam = scene_.GetSpotLights()[beams_ + car];
+        if (night > 0.0F && car < trainLamps_.beams.size()) {
+            const vec3 from = trainLamps_.beams[car].headlamp * unitsPerMeter_;
+            const vec3 to = trainLamps_.beams[car].beamTarget * unitsPerMeter_;
+            beam.SetPos(from);
+            beam.SetTarget(to);
+            // As bright half way down the beam as CityLights makes it.
+            beam.SetIntensity(WorldIntensity(glm::dot(to - from, to - from) * 0.25F));
+            beam.SetColor(LinearColor(kHeadlampColor) * night);
+        } else {
+            beam.SetPos(kHidden);
+            beam.SetTarget(kHidden);
+            beam.SetColor(vec3(0.0F));
+        }
+        PointLight& saloon = scene_.GetPointLights()[saloons_ + car];
+        const bool lit = night > 0.0F && car < trainLamps_.saloons.size();
+        saloon.SetPos(lit ? trainLamps_.saloons[car] * unitsPerMeter_ : kHidden);
+        saloon.SetColor(lit ? LinearColor(kSaloonLampColor) * night : vec3(0.0F));
+    }
 }
 
 bool ObjectView::Offers(const Object& object) {
@@ -42,8 +72,13 @@ bool ObjectView::Offers(const Object& object) {
         case ObjectKind::Prop:
         case ObjectKind::Park:
         case ObjectKind::Sign:
-        case ObjectKind::Item: return true;
-        default: return false;  // The metro (W4) and robots (W5, W6) come later.
+        case ObjectKind::Item:
+        case ObjectKind::Train:
+        case ObjectKind::Platform:
+        case ObjectKind::Viaduct:
+        case ObjectKind::BufferStop:
+        case ObjectKind::Depot: return true;
+        default: return false;  // Robots (W5, W6) come later.
     }
 }
 
@@ -60,6 +95,12 @@ std::vector<ObjectDraw> ObjectView::DrawsOf(const Object& object, const ObjectSt
             sim::Pcg32 random = sim::Pcg32::FromSeed(static_cast<std::uint64_t>(state.parkSeed), 1);
             return ParkDraws({.x0 = 0, .z0 = 0, .x1 = width, .z1 = depth}, random);
         }
+        case ObjectKind::Train: return TrainObjectDraws(state.train);
+        case ObjectKind::Platform: return MetroObjectDraws(PlatformSample());
+        case ObjectKind::Viaduct: return MetroObjectDraws(ViaductSample());
+        case ObjectKind::BufferStop: return MetroObjectDraws(BufferStopSample());
+        case ObjectKind::Depot:
+            return MetroObjectDraws(DepotSample(state.depotRoof, static_cast<std::uint32_t>(state.depotSidings)));
         default: return {};
     }
 }
@@ -79,6 +120,8 @@ void ObjectView::Clear() {
     batches_.clear();
     panes_.clear();
     lampShown_ = false;
+    trainLamps_ = {};
+    LightTrain(0.0F);
     SpotLight& lamp = scene_.GetSpotLights()[lamp_];
     lamp.SetPos(kHidden);
     lamp.SetTarget(kHidden);
@@ -123,6 +166,16 @@ void ObjectView::Show(const Object& object, const ObjectState& state) {
         group.second.push_back(placed);
     }
     AddGrid();
+    if (object.kind == ObjectKind::Train) {
+        trainLamps_ = TrainLampsOf(state.train);
+        for (vec3& saloon : trainLamps_.saloons) {
+            saloon += shift;
+        }
+        for (CarLights& beam : trainLamps_.beams) {
+            beam.headlamp += shift;
+            beam.beamTarget += shift;
+        }
+    }
     for (auto& [key, group] : groups) {
         batches_.emplace_back(*key.first, gsl_lite::not_null{group.first}, group.second);
     }
@@ -164,6 +217,7 @@ void ObjectView::Submit(RenderQueue& queue, float daylight) {
     lamp.SetPos(lampShown_ ? bulb_ : kHidden);
     lamp.SetTarget(lit ? vec3{bulb_.x, 0.0F, bulb_.z} : lampShown_ ? bulb_ : kHidden);
     lamp.SetColor(lit ? LinearColor(kStreetLampColor) * (1.0F - daylight) : vec3(0.0F));
+    LightTrain(1.0F - daylight);
     for (const MeshBatch& batch : batches_) {
         queue.SubmitOpaqueBatch(batch);
     }

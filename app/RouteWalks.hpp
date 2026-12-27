@@ -72,20 +72,10 @@ constexpr float kAboardSideMeters = 0.7F;
             .out = RightOf(along) * static_cast<float>(saved.side)};
 }
 
-// The stairs at one end of a platform (`end` is -1 or +1 along it): the top
-// beside the platform's edge, the bottom on the pavement past its end, a step
-// of 1.5 m for each meter they climb, kStairsAcross out from the track.
+// The stairs at one end of a platform (`end` is -1 or +1 along it).
 [[nodiscard]] inline Stairs StairsOf(const sim::City& city, std::uint32_t platform,
                                       float end) {
-    const PlatformFrame frame = PlatformFrameOf(city, platform);
-    const float height = frame.middle.y;
-    const vec3 base = vec3{frame.middle.x, 0.0F, frame.middle.z} +
-                      (frame.out * (kStairsAcross - (kTrackOffset * kS)));
-    const vec3 top = base + (frame.along * (end * kPlatformHalfLength * kS)) +
-                     vec3{0.0F, height, 0.0F};
-    return {.top = top,
-            .bottom = base + (frame.along * (end * ((kPlatformHalfLength * kS) + (1.5F * height)))) +
-                      vec3{0.0F, kStreetHeight, 0.0F}};
+    return StairsBeside(PlatformFrameOf(city, platform), end);
 }
 
 // The end of a platform whose stairs come down nearer a point: a rider going

@@ -138,6 +138,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | metro-models | 5k | `export_forma.py`, `MetroModelTests.cpp` (the car's models in `assets/forma/metro_*.forma`, task T1) |
 | view-navigation | 13k | `CityView.hpp`, `CityViewInternal.hpp`, `CityNavigation.cpp`, `LabVertex.hpp` (the City panel's Navigation box: streets, robots' walks, the open floor's ways and spots, stairs, drawn by `LabLines` in `GamePanels.cpp`) |
 | object-list | 6k | `ObjectList.hpp/.cpp` (every object the viewer shows, its group, name and whether the game uses it), `ObjectListTests.cpp` |
+| metro-draws | 11k | `MetroDraws.hpp/.cpp`, `TrainLights.hpp` (what the depots, stations and station roofs are made of, shared by the city view and the viewer; the viewer's samples of the metro and its train), `MetroDrawsTests.cpp` |
 | object-draws | 6k | `ObjectDraws.hpp/.cpp` (what an object draws, as plain data the city view and the viewer share: furniture, parts, props, signs, building sites, parks), `ObjectDrawsTests.cpp` |
 | lab-building | 4k | `LabBuilding.hpp/.cpp` (the viewer's building drawn as the game draws it, cut open at a floor), `ModelCache.hpp/.cpp` (models loaded when first wanted, missing ones named once) |
 | object-view | 5k | `ObjectView.hpp/.cpp` (one object on the ground with a grid of meters), `PlaceholderItems.hpp/.cpp`, `StreetLamp.hpp`, `ViewerOptions.hpp/.cpp`, `ObjectViewTests.cpp` |
@@ -383,7 +384,7 @@ anonymous namespace. `docs/MODULES.md` says which files to open for a task.
 | A floor's rooms: their units, tiles, spots on the furniture and ways out (tasks S6c, S6f) | floor-rooms | `FloorRooms.cpp` |
 | The plan's stair points and lift doors (task S6d) | plan-ways | `PlanWays.cpp` |
 | A way's detours round a floor's walls (task S6f) | plan-detours | `PlanDetours.cpp` |
-| Metro lines, stations, depots | view-metro | `CityMetro.cpp`, `CityDepots.cpp` |
+| Metro lines, stations, depots | view-metro, metro-draws | `CityMetro.cpp`, `CityDepots.cpp`, `MetroDraws.cpp` |
 | How a train looks and is drawn | metro-look | `TrainLook.cpp`, `CityTrains.cpp` |
 | How the viaduct, piers, platforms' canopies and buffer stops look | metro-infra | `InfraLook.cpp` |
 | The glass roofs over the platforms' canopies (task AF1) | station-roofs | `CityStationRoofs.cpp` |

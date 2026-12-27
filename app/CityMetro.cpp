@@ -33,7 +33,7 @@ namespace mechapunk {
 
 // A straight line's frame from its axis: only the depots use it now (stations,
 // riders and trains go by the guideway), until step N8 lays depot track.
-CityView::LineFrame CityView::FrameOf(std::uint32_t line) const {
+LineFrame CityView::FrameOf(std::uint32_t line) const {
     const sim::MetroLine& metro = metro_.Lines().at(line);
     const sim::CityNode& first = city_.nodes.at(city_.stations.at(metro.stations.front()).node.value);
     return {.origin = NodePosition(first.id) + vec3{0.0F, DeckHeight(metro.axis), 0.0F},
@@ -46,13 +46,13 @@ CityView::LineFrame CityView::FrameOf(std::uint32_t line) const {
                       ((metro.axis == sim::LineAxis::Row ? minimum_.x : minimum_.z) / kS))};
 }
 
-CityView::PlatformFrame CityView::PlatformFrameOf(std::uint32_t platform) const {
+PlatformFrame CityView::PlatformFrameOf(std::uint32_t platform) const {
     // The guideway's own geometry (RouteWalks.hpp): the pose of the platform's
     // segment at its centre.
     return route_detail::PlatformFrameOf(city_, platform);
 }
 
-CityView::Stairs CityView::StairsOf(std::uint32_t platform, float end) const {
+Stairs CityView::StairsOf(std::uint32_t platform, float end) const {
     return route_detail::StairsOf(city_, platform, end);
 }
 
@@ -72,80 +72,8 @@ std::uint32_t CityView::PlatformOf(const sim::Leg& leg, bool boarding) const {
 void CityView::AddStations() {
     // One station per platform of the guideway, beside its track, with stairs
     // at both of its ends and the M sign at the foot of each (task N, N6b).
-    const float deck = kDeckThickness * kS;
-    // Across from the track's middle to the platform's two edges.
-    const float inner = kPlatformInner - kTrackOffset;
-    const float outer = kPlatformOuter - kTrackOffset;
     for (std::uint32_t platform = 0; platform < city_.guideway.platforms.size(); ++platform) {
-        const PlatformFrame frame = PlatformFrameOf(platform);
-        const vec3 ground{frame.middle.x, 0.0F, frame.middle.z};
-        const vec3 along = frame.along;
-        const vec3 across = frame.out;
-        const float top = frame.middle.y;
-        // A box between two points along and two across; platforms stand on
-        // straight track along a street, so the box stays upright to the axes.
-        const auto box = [&](float alongFrom, float alongTo, float acrossFrom, float acrossTo,
-                             float bottom, float height, vec3 color, bool glows = false) {
-            const vec3 a = ground + (along * (alongFrom * kS)) + (across * (acrossFrom * kS));
-            const vec3 b = ground + (along * (alongTo * kS)) + (across * (acrossTo * kS));
-            AddStaticBox(vec3{std::min(a.x, b.x), bottom, std::min(a.z, b.z)},
-                         vec3{std::max(a.x, b.x), height, std::max(a.z, b.z)}, color, glows);
-        };
-        const float middle = (inner + outer) * 0.5F;
-        // The platform, its glowing edge, and a canopy on posts. Its floor is
-        // kPlatformMeters over the track's deck, level with the cars'.
-        box(-kPlatformHalfLength, kPlatformHalfLength, inner, outer, top - (kPlatformMeters * kS) - deck,
-            top, kConcrete);
-        box(-kPlatformHalfLength, kPlatformHalfLength, inner, inner + 0.25F, top, top + (0.03F * kS),
-            kStationSign, true);
-        // The canopy is an open steel frame with a glass panel lying over it
-        // (SubmitStationRoofs, CityStationRoofs.cpp), so the riders waiting
-        // under it still show from above; lamps under it and benches by its
-        // posts.
-        const vec3 edge = vec3{ground.x, top, ground.z} + (across * (inner * kS));
-        for (const InfraItem& item : PlatformFurniture(edge, across, kS)) {
-            AddInfra(item);
-        }
-        for (const float column : {-11.0F, 11.0F}) {
-            const vec3 under = ground + (along * (column * kS)) + (across * (middle * kS));
-            for (const InfraItem& item : PierUnder(vec3{under.x, top - (kPlatformMeters * kS), under.z}, along,
-                                                   kDeckThickness, kS)) {
-                AddInfra(item);
-            }
-        }
-        // Stairs down to the pavement at each end, and the M sign at their foot.
-        for (const float end : {-1.0F, 1.0F}) {
-            const Stairs stairs = StairsOf(platform, end);
-            const vec3 run = vec3{stairs.top.x - stairs.bottom.x, 0.0F, stairs.top.z - stairs.bottom.z};
-            const vec3 width = across * (0.8F * kS);
-            constexpr int kSteps = 16;
-            // A stringer and a handrail on posts at each side.
-            for (const float side : {-0.85F, 0.85F}) {
-                const vec3 aside = across * (side * kS);
-                AddStaticBeam(stairs.bottom + aside - vec3{0.0F, 0.3F * kS, 0.0F}, stairs.top + aside,
-                              0.08F * kS, 0.3F * kS, kTrackSteel);
-                const vec3 rail{0.0F, 0.9F * kS, 0.0F};
-                AddStaticBeam(stairs.bottom + aside + rail, stairs.top + aside + rail, 0.05F * kS, 0.05F * kS,
-                              kRail);
-                for (int post = 0; post <= kSteps; post += 4) {
-                    const vec3 foot = glm::mix(stairs.bottom, stairs.top, static_cast<float>(post) / kSteps) + aside;
-                    AddStaticBox(foot - vec3{0.025F * kS, 0.0F, 0.025F * kS},
-                                 foot + vec3{0.025F * kS, 0.9F * kS, 0.025F * kS}, kRail);
-                }
-            }
-            for (int step = 0; step < kSteps; ++step) {
-                const float t = static_cast<float>(step + 1) / static_cast<float>(kSteps);
-                const vec3 at = glm::mix(stairs.bottom, stairs.top, t);
-                const vec3 a = at - width;
-                const vec3 b = at + (run / static_cast<float>(kSteps)) + width;
-                AddStaticBox(vec3{std::min(a.x, b.x), stairs.bottom.y, std::min(a.z, b.z)},
-                             vec3{std::max(a.x, b.x), at.y, std::max(a.z, b.z)}, kTrackSteel);
-            }
-            const vec3 sign = stairs.bottom + (along * (end * 1.1F * kS));
-            AddInfra(SignPostAt(sign, kS));
-            AddStaticBox(sign + vec3{-0.28F * kS, kSignPostMeters * kS, -0.28F * kS},
-                         sign + vec3{0.28F * kS, (kSignPostMeters + 0.6F) * kS, 0.28F * kS}, kStationSign, true);
-        }
+        AddMetro(StationPieces(PlatformFrameOf(platform)));
     }
 }
 
@@ -168,48 +96,21 @@ void CityView::DrawMetro() {
     tracks_.Batch();
 }
 
-void CityView::AddTrackSlab(const LineFrame& frame, float from, float to, float acrossFrom,
-                            float acrossTo, float bottom, float top, vec3 color, bool glows) {
-    const vec3 a = LinePoint(frame, from, acrossFrom);
-    const vec3 b = LinePoint(frame, to, acrossTo);
-    AddStaticBox(vec3{std::min(a.x, b.x), bottom, std::min(a.z, b.z)},
-                 vec3{std::max(a.x, b.x), top, std::max(a.z, b.z)}, color, glows);
-}
-
-void CityView::AddRails(const LineFrame& frame, float from, float to, float across) {
-    AddRailsBetween(LinePoint(frame, from, across), LinePoint(frame, to, across));
-}
-
 void CityView::AddRailsBetween(vec3 from, vec3 to) {
-    const vec3 aside = glm::normalize(glm::cross(to - from, vec3{0.0F, 1.0F, 0.0F}));
-    for (const float rail : {-kRailGauge, kRailGauge}) {
-        const vec3 offset = aside * (rail * kS);
-        AddInfra(RailBetween(from + offset, to + offset, kS));
+    MetroPieces pieces;
+    LayRails(pieces, from, to);
+    AddMetro(pieces);
+}
+
+// REQ-261
+void CityView::AddMetro(const MetroPieces& pieces) {
+    for (const MetroBox& box : pieces.boxes) {
+        AddStaticBox(box.minimum, box.maximum, box.color, box.glows);
     }
-}
-
-void CityView::AddSwitchRails(const LineFrame& frame, float fromMeters, float fromAcross,
-                              float toMeters, float toAcross) {
-    AddRailsBetween(LinePoint(frame, fromMeters, fromAcross), LinePoint(frame, toMeters, toAcross));
-}
-
-void CityView::AddTrackBetween(vec3 from, vec3 to, bool rails) {
-    // A little longer than the piece, so the pieces of a curve leave no gaps.
-    const vec3 overlap = glm::normalize(to - from) * (0.4F * kS);
-    AddInfra(ViaductBetween(from - overlap, to + overlap, 2.0F * kDeckHalf * 0.9F, kS));
-    if (rails) {
-        AddRailsBetween(from, to);
+    for (const MetroBeam& beam : pieces.beams) {
+        AddStaticBeam(beam.from, beam.to, beam.width, beam.height, beam.color);
     }
-}
-
-void CityView::AddBumper(const LineFrame& frame, float meters, float across, float facing) {
-    // Its plates at `meters`, its frame beyond, `facing` the way out, on a
-    // metre more of deck.
-    const float height = frame.origin.y;
-    AddTrackSlab(frame, meters, meters + facing, across - kTrackOffset, across + kTrackOffset,
-                 height - (kDeckThickness * kS), height, kConcrete);
-    const vec3 at = LinePoint(frame, meters + (facing * 0.55F), across);
-    for (const InfraItem& item : BufferStopAt(at, LinePoint(frame, meters - facing, across) - at, kS)) {
+    for (const InfraItem& item : pieces.infra) {
         AddInfra(item);
     }
 }

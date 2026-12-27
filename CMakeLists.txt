@@ -69,6 +69,7 @@ add_library(mechapunk_layout STATIC
     app/Props.cpp
     app/ObjectList.cpp
     app/ObjectDraws.cpp
+    app/MetroDraws.cpp
     app/PlaceholderItems.cpp
     app/ViewerOptions.cpp
     app/TrainLook.cpp

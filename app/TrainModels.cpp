@@ -18,7 +18,6 @@ namespace {
 
 // How opaque a train's window is: the tinted glass mirrors the city by
 // day, with a hint of the lit saloon showing through at night.
-constexpr float kTrainGlassOpacity = 0.6F;
 
 std::optional<ModelData> ModelOf(const std::string& path, const BootAssets* prepared) {
     // The boot's store first (task AH4), else the synchronous import. A loss

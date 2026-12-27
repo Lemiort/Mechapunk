@@ -16,6 +16,7 @@
 
 #include <glm/ext/vector_float3.hpp>
 
+#include "MetroDraws.hpp"
 #include "Sky.hpp"
 #include "BuildingBatches.hpp"
 #include "GameRenderer.hpp"
@@ -98,21 +99,6 @@ struct TrainPose {
     // (the one behind the train's middle first): on a curve they follow
     // the track rather than the train's middle.
     std::array<CarPose, 2> cars{};
-};
-
-// A platform of the guideway: its middle on its track's top, the way along it,
-// and the way out from the track to it.
-struct PlatformFrame {
-    glm::vec3 middle;
-    glm::vec3 along;
-    glm::vec3 out;
-};
-
-// The stairs at one end of a platform: the top beside its edge and the bottom
-// on the pavement past its end.
-struct Stairs {
-    glm::vec3 top;
-    glm::vec3 bottom;
 };
 
 // A point of a robot's walk. Indoor points belong to a building floor.
@@ -323,17 +309,9 @@ private:
     const std::vector<glm::vec3>& NodesBetween(sim::NodeId from, sim::NodeId to);
     // A line's frame: its first station's deck, the way it runs and the
     // way across it, and how far (meters, negative) back to the city's edge.
-    struct LineFrame {
-        glm::vec3 origin;
-        glm::vec3 along;
-        glm::vec3 across;
-        float edge{};
-    };
+    using LineFrame = mechapunk::LineFrame;
     using Stairs = mechapunk::Stairs;
     [[nodiscard]] LineFrame FrameOf(std::uint32_t line) const;
-    // A point `meters` along a line and `across` meters to its side.
-    [[nodiscard]] glm::vec3 LinePoint(const LineFrame& frame, float meters,
-                                      float across) const;
     // A platform of the guideway: its middle on its track's top, the way
     // along it, and the way out from the track to it.
     using PlatformFrame = mechapunk::PlatformFrame;
@@ -359,39 +337,21 @@ private:
     void AddGuideway();
     // A car's pose `offsetMeters` along a running train's cycle.
     [[nodiscard]] CarPose CarOnCycle(const sim::TrainState& train, float offsetMeters) const;
-    // Track pieces in a line's frame: meters along it, across it to its side.
-    void AddTrackSlab(const LineFrame& frame, float from, float to, float acrossFrom,
-                      float acrossTo, float bottom, float top, glm::vec3 color,
-                      bool glows = false);
-    void AddRails(const LineFrame& frame, float from, float to, float across);
-    void AddSwitchRails(const LineFrame& frame, float fromMeters, float fromAcross,
-                        float toMeters, float toAcross);
-    void AddBumper(const LineFrame& frame, float meters, float across, float facing);
-    // Rails, or a deck with rails, between two points at a deck's height.
+    // The two rails of a track between two points at a deck's height.
     void AddRailsBetween(glm::vec3 from, glm::vec3 to);
-    void AddTrackBetween(glm::vec3 from, glm::vec3 to, bool rails = true);
+    // What the depots and stations are made of (MetroDraws.hpp).
+    void AddMetro(const MetroPieces& pieces);
     // A line's depot in a shed on the roof of its depot building: a building on
     // the line's street whose rooms are all crew rooms (CityDepots.cpp). The
     // sidings run across the line on the building's side of it (acrossSign),
     // and a curve off the up track turns into them past the station or before
     // it (alongSign). Meters along the line from its first station.
-    struct Depot {
-        std::uint64_t building{};
-        float alongSign{1.0F};
-        float acrossSign{1.0F};
-        float lead{};                 // The track from the curve to the throat.
-        std::vector<float> sidings;   // One per train.
-    };
+    using Depot = DepotPlace;
     // The roof depot of a line in its depot building (sim::LineDepots).
     [[nodiscard]] std::optional<Depot> FindDepot(std::uint32_t line, sim::EntityId depot) const;
     // Whether a line has gained, lost or changed its depot building since the
     // metro was drawn.
     [[nodiscard]] bool DepotsMoved() const;
-    // Meters along the line where the curve into a roof depot leaves the up track.
-    [[nodiscard]] static float DepotJunction(const Depot& depot);
-    // A point of the curve into a roof depot, t from 0 (on the up track) to 1.
-    [[nodiscard]] glm::vec3 DepotCurvePoint(const LineFrame& frame, const Depot& depot,
-                                            float t, float outward = 0.0F) const;
     // A train's way from its parked place to the first platform, on the up track.
     [[nodiscard]] std::vector<glm::vec3> DepotWay(std::uint32_t line, std::uint32_t train) const;
     // A line's depot: on its building's roof, or beyond the city's edge.

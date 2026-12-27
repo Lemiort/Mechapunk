@@ -76,11 +76,11 @@ bool BuildingStatePanel(BuildingState& state, int topFloor, int floors, glm::vec
     changed |= ImGui::RadioButton("going up or coming down", &stage, static_cast<int>(BuildingStage::Site));
     state.stage = static_cast<BuildingStage>(stage);
     if (state.stage == BuildingStage::Open) {
-        changed |= ImGui::SliderInt("open floor", &state.openFloor, 0, std::max(0, topFloor - 1));
+        changed |= ImGui::SliderInt("open floor", &state.openFloor, 0, std::max(0, topFloor - 1), "%d", ImGuiSliderFlags_AlwaysClamp);
         ImGui::TextWrapped("Floors above are hidden; the open floor's walls are cut at %.1f m.",
                            static_cast<double>(kCutHeight));
     } else if (state.stage == BuildingStage::Site) {
-        changed |= ImGui::SliderInt("floors standing", &state.siteFloors, 0, floors);
+        changed |= ImGui::SliderInt("floors standing", &state.siteFloors, 0, floors, "%d", ImGuiSliderFlags_AlwaysClamp);
     }
     ImGui::End();
     return changed;
@@ -113,7 +113,25 @@ bool ObjectStatePanel(const Object& object, ObjectState& state, glm::vec3 sizeMe
             ImGui::PopID();
         }
     } else if (object.kind == ObjectKind::Sign) {
-        changed = ImGui::SliderInt("poster", &state.poster, 0, kSignAds - 1, SignAdName(state.poster));
+        changed = ImGui::SliderInt("poster", &state.poster, 0, kSignAds - 1, SignAdName(state.poster),
+                                   ImGuiSliderFlags_AlwaysClamp);
+    } else if (object.kind == ObjectKind::Train) {
+        TrainChoice& train = state.train;
+        changed = ImGui::RadioButton("one car", &train.cars, 1);
+        ImGui::SameLine();
+        changed |= ImGui::RadioButton("train of two", &train.cars, 2);
+        changed |= ImGui::SliderFloat("doors", &train.doors, 0.0F, 1.0F, "%.2f", ImGuiSliderFlags_AlwaysClamp);
+        changed |= ImGui::Combo("side", &train.side, "right\0left\0");
+        int lamps = static_cast<int>(train.lamps);
+        changed |= ImGui::Combo("lamps", &lamps, "none\0head\0tail\0");
+        train.lamps = static_cast<CarLamps>(lamps);
+        changed |= ImGui::Checkbox("rolling", &train.rolling);
+    } else if (object.kind == ObjectKind::Depot) {
+        int roof = state.depotRoof ? 1 : 0;
+        changed = ImGui::RadioButton("at the city's edge", &roof, 0);
+        changed |= ImGui::RadioButton("on a roof", &roof, 1);
+        state.depotRoof = roof == 1;
+        changed |= ImGui::SliderInt("tracks", &state.depotSidings, 1, 8, "%d", ImGuiSliderFlags_AlwaysClamp);
     } else if (object.kind == ObjectKind::Park) {
         changed = ImGui::Combo("size", &state.parkSize, "small\0middle\0big\0");
         if (ImGui::InputInt("seed", &state.parkSeed)) {

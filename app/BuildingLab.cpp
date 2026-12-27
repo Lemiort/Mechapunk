@@ -62,6 +62,7 @@ using glm::vec3;
 constexpr float kS = 0.05F;
 constexpr double kOrbitDegreesPerPixel = 0.25;
 constexpr float kNearest = 0.5F * kS;  // The camera comes this close to its target.
+constexpr float kRollMetersPerSecond = 3.0F;
 
 constexpr std::array kPieceNames{"slab",  "wall",  "glass",   "spandrel", "frame", "fin",   "louvre",
                                  "rail",  "parapet", "roof", "beacon",  "sign",  "neon",  "clutter", "panorama", "partition", "finish", "furniture"};
@@ -543,6 +544,11 @@ private:
     void Render() {
         auto& assets = renderer_.Assets();
         queue_.Clear();
+        // A rolling train turns its wheels.
+        if (object_ != nullptr && object_->kind == ObjectKind::Train && state_.train.rolling) {
+            state_.train.rolled += kRollMetersPerSecond * ImGui::GetIO().DeltaTime;
+            objects_->Show(*object_, state_);
+        }
         if (object_ == nullptr) {
             SubmitLot();
         } else {

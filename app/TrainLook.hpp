@@ -103,6 +103,9 @@ struct CarLights {
 };
 [[nodiscard]] CarLights CarLightsOf(glm::vec3 position, glm::vec3 forward, bool turned, float unit);
 
+// How see-through a car's glass is.
+inline constexpr float kTrainGlassOpacity = 0.6F;
+
 // One mesh to draw, in world units.
 struct TrainDraw {
     TrainPiece piece{TrainPiece::Body};
