@@ -363,6 +363,7 @@ MODULES = {
                        "tools/building_trial/Costs.cpp", "tools/building_trial/Changes.cpp",
                        "tools/building_trial/Draws.cpp"],
     "object-list": ["app/ObjectList.hpp", "app/ObjectList.cpp", "tests/ObjectListTests.cpp"],
+    "object-draws": ["app/ObjectDraws.hpp", "app/ObjectDraws.cpp", "tests/ObjectDrawsTests.cpp"],
     "view-parks": ["app/ParkPlan.hpp", "app/ParkPlan.cpp", "tests/ParkPlanTests.cpp"],
     "kit-plans": ["app/KitPlans.hpp", "app/KitPlans.cpp", "app/SimpleBuilding.hpp", "app/KitLook.hpp"],
     "robot-trial": ["tools/robot_trial/main.cpp", "tools/robot_trial/Figures.hpp",

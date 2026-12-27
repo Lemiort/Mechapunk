@@ -21,11 +21,11 @@
 #include "PlanWays.hpp"
 #include "mechapunk/sim/architect/BuildingPlan.hpp"
 #include "mechapunk/sim/architect/LabPlan.hpp"
+#include "ObjectDraws.hpp"
 
 namespace mechapunk {
 namespace {
 
-constexpr float kGlassOpacity = 0.3F;
 
 constexpr float kHighlightOpacity = 0.3F;
 

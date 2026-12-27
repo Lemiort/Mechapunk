@@ -26,13 +26,12 @@
 #include "mechapunk/sim/Venues.hpp"
 
 #include "CityViewInternal.hpp"
+#include "ObjectDraws.hpp"
 
 namespace mechapunk {
 namespace {
 
-constexpr vec3 kGrass{0.16F, 0.32F, 0.17F};
 
-constexpr vec3 kPavement{0.36F, 0.36F, 0.38F};
 
 // Street lamps: one every 60 m along each street, alternating sides, a
 // 6 m pole and a downward cone.
@@ -112,53 +111,20 @@ void CityView::BatchStaticsFor(std::uint64_t building) {
     statics_.shrink_to_fit();
 }
 
+// REQ-168 REQ-259
 void CityView::AddPark(sim::LandRect lot, sim::Pcg32& random) {
-    // The park fills its lot (task X, step X6b2): grass over the whole rect,
-    // a path along its longer axis - the stretch's direction - trees either
-    // side of the path, and benches along it.
-    // REQ-168
-    const float widthMeters = static_cast<float>(lot.x1 - lot.x0);
-    const float depthMeters = static_cast<float>(lot.z1 - lot.z0);
-    const bool alongX = widthMeters >= depthMeters;
-    const float along = std::max(widthMeters, depthMeters);
-    const float across = std::min(widthMeters, depthMeters);
     const vec3 center{(static_cast<float>(lot.x0 + lot.x1)) * 0.5F * kS, 0.0F,
                       (static_cast<float>(lot.z0 + lot.z1)) * 0.5F * kS};
-    const std::shared_ptr<const Material> grass = assets_.palette->Get(kGrass, Finish::Matte, Pattern::Grass);
-    const std::shared_ptr<const Material> path = assets_.palette->Get(kPavement, Finish::Matte, Pattern::Paving);
-    statics_.push_back({.mesh = assets_.cube.get(),
-                        .transform = {.position = center,
-                                      .rotationDegrees = vec3(0.0F),
-                                      .scale = {widthMeters * kS, 0.15F * kS,
-                                                depthMeters * kS}},
-                        .material = grass});
-    vec3 pathScale{2.0F * kS, 0.17F * kS, along * kS};
-    if (alongX) {
-        pathScale = {along * kS, 0.17F * kS, 2.0F * kS};
+    const ParkShape park = ShapeOfPark(lot, random);
+    for (const ParkSlab& slab : park.slabs) {
+        statics_.push_back({.mesh = assets_.cube.get(),
+                            .transform = {.position = center,
+                                          .rotationDegrees = vec3(0.0F),
+                                          .scale = slab.size * kS},
+                            .material = assets_.palette->Get(slab.color, Finish::Matte, slab.pattern)});
     }
-    statics_.push_back({.mesh = assets_.cube.get(),
-                        .transform = {.position = center,
-                                      .rotationDegrees = vec3(0.0F),
-                                      .scale = pathScale},
-                        .material = path});
-    // A few trees, and benches along the path.
-    const int trees = static_cast<int>(random.UniformInt(4, 7));
-    for (int tree = 0; tree < trees; ++tree) {
-        const float alongT =
-            (static_cast<float>(random.UniformInt(0, 100)) / 100.0F - 0.5F) * (along - 4.0F);
-        const float side = tree % 2 == 0 ? 1.0F : -1.0F;
-        const float acrossT =
-            side * (3.0F + (static_cast<float>(random.UniformInt(0, 100)) /
-                            100.0F * (across * 0.5F - 5.0F)));
-        const vec3 offset =
-            alongX ? vec3(alongT, 0.0F, acrossT) : vec3(acrossT, 0.0F, alongT);
-        AddStaticModel(Prop(PropKind::Tree), center + (offset * kS),
-                       static_cast<float>(random.UniformInt(0, 359)));
-    }
-    for (const float alongB : {-6.0F, 6.0F}) {
-        const vec3 offset =
-            alongX ? vec3(alongB, 0.0F, 1.6F) : vec3(1.6F, 0.0F, alongB);
-        AddStaticModel(Prop(PropKind::Bench), center + (offset * kS), 180.0F);
+    for (const ParkProp& prop : park.props) {
+        AddStaticModel(Prop(prop.kind), center + (prop.offset * kS), prop.yawDegrees);
     }
 }
 
@@ -245,10 +211,9 @@ void CityView::AddInfra(const InfraItem& item) {
 
 std::shared_ptr<const Material> CityView::PartMaterial(const PropPart& part,
                                                        vec3 tint) const {
-    const vec3 color = part.tinted ? tint : part.color;
-    const Finish finish = part.glass ? Finish::Gloss : part.finish;
-    return part.glows ? assets_.palette->GetGlowing(color, color * kGlow, finish)
-                      : assets_.palette->Get(color, finish);
+    const PartLook look = LookOfPart(part, tint);
+    return look.glows ? assets_.palette->GetGlowing(look.color, look.glow, look.finish)
+                      : assets_.palette->Get(look.color, look.finish);
 }
 
 void CityView::AddStaticModel(const PropModel& model, vec3 origin,

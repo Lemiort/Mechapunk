@@ -36,11 +36,11 @@
 
 ### REQ-259 (W2): the draws
 
-- [ ] T008 [P] Create `tests/ObjectDrawsTests.cpp` with the tests of the REQ-259 entry, for the new functions only; a sign draws its poster
-- [ ] T009 Create `app/ObjectDraws.hpp` and `app/ObjectDraws.cpp`: the draw of data-model.md "Draw", the box round draws, and the draws of furniture, building parts, props and a sign with each poster; module `object-draws`
-- [ ] T010 Move `AddScaffold` with its crane out of `app/CityMassing.cpp` into `app/ObjectDraws.cpp`; the view calls it
-- [ ] T011 Move `AddPark` out of `app/CityStatic.cpp` into `app/ObjectDraws.cpp`, keeping the order of its random draws; the view calls it
-- [ ] T012 Compare with the pictures of T002, and see that the `--draws` file is the same as the one of T002; correct any difference (SC-008), and close REQ-259 in `docs/requirements/building-lab.md`
+- [X] T008 [P] Create `tests/ObjectDrawsTests.cpp` with the tests of the REQ-259 entry, for the new functions only; a sign draws its poster
+- [X] T009 Create `app/ObjectDraws.hpp` and `app/ObjectDraws.cpp`: the draw of data-model.md "Draw", the box round draws, and the draws of furniture, building parts, props and a sign with each poster; module `object-draws`
+- [X] T010 Move `AddScaffold` with its crane out of `app/CityMassing.cpp` into `app/ObjectDraws.cpp`; the view calls it
+- [X] T011 Move `AddPark` out of `app/CityStatic.cpp` into `app/ObjectDraws.cpp`, keeping the order of its random draws; the view calls it
+- [X] T012 Compare with the pictures of T002, and see that the `--draws` file is the same as the one of T002; correct any difference (SC-008), and close REQ-259 in `docs/requirements/building-lab.md`
 
 **Checkpoint**: tests know every object and its draws; the game is unchanged.
 

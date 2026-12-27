@@ -2,7 +2,7 @@
 
 The building lab (`mechapunk-buildings.exe`) grown into a viewer of the game's objects: pick a building, a piece of furniture, a robot, a train or a station, put it in any of its states and look at it at any level of detail, without running a city. A robot can be put together part by part, as in a character editor, and each of its parts and clothes is an object of its own too.
 
-REQ coverage: REQ-258 (implemented), REQ-259..REQ-261, REQ-293..REQ-296 (open).
+REQ coverage: REQ-258, REQ-259 (implemented), REQ-260, REQ-261, REQ-293..REQ-296 (open).
 
 What and why: many objects show in the game only under conditions - a building going up needs a project, a depot needs a line, a lying robot needs a bedtime. To look at one you have to run a city and wait. The viewer shows it at once. It shows **objects, not model files**: "bed" is the bed as a room has it, with its padding and lit parts in the game's colours, never `bed_soft.obj`; "train" is two cars with doors, wheels and lamps. It opens no save and runs no simulation. Decided by the user on 2026-12-27; decisions: docs/DECISIONS.md (View & rendering). This replaces the asset viewer planned on 2026-12-12, whose text is in git history. Specification and plan: `specs/006-object-viewer/`.
 
@@ -36,20 +36,11 @@ By the code of 2026-12-27 only three of the 47 kinds of `PropKind` are named by 
 
 - REQ-258 | `Objects()` lists every object the viewer shows with its group, everyday name, whether the game uses it and whether it has a model: the 18 building styles, every ornament, prop kind, design, outfit and item kind without a model, the park, the sign and the objects of the metro. Names are unique within a group, and `FindObjects` takes a name or `group/name`. Tests hold the unused marks against generated buildings, the code of `app/`, and what new robots can get. | `app/ObjectList.hpp`, `app/ObjectList.cpp`, `tests/ObjectListTests.cpp`
 
+- REQ-259 | Furniture, building parts, box props, a sign with each poster, the building site and the park are drawn from plain data in meters that the city view and the viewer share: `OrnamentDraws` goes through the `LookOf` of the kit, `SiteBoxes` and `ShapeOfPark` are what `AddScaffold` and `AddPark` place, and `LookOfPart` colors every box prop. The city view draws what it drew before: on a saved city with parks, sites, platforms and every kind of depot, the file of `--draws` of `mechapunk-building-trial` was identical and its pictures differed no more than two runs do. | `app/ObjectDraws.hpp`, `app/ObjectDraws.cpp`, `tools/building_trial/Draws.cpp`, `tests/ObjectDrawsTests.cpp`
+
 Found while marking the unused (2026-12-27): nothing places `spire`: `app/BuildingFeatures.cpp` leaves the skyscraper's own spire out when ornaments are on, "the spire is an ornament", so skyscrapers have none (a gap of the game, not changed here). `brace` props a block without a facade of its own that stands out, or any block with the lab's bevels off; the game never turns them off and no generated building has such a block. Of the 47 prop kinds the game names only the street lamp, the tree and the bench. `grid window` is rare: it needs a building without sash windows or an opening over 2.3 m.
 
 ## Open and paused steps
-
-#### REQ-259 (Open): W2 - What an object draws, shared with the game
-
-- Status: Open (planned, dispatchable)
-- Module(s): object-draws (new), view-metro and the view's other modules only where code moves out
-- Save change: no
-- Depends on: W1
-- Do: Furniture, building parts, props, a sign with each poster, the building site and the park are drawn by functions the game and the viewer share. Details: specs/006-object-viewer/plan.md, step W2.
-- Tests: new `tests/ObjectDrawsTests.cpp`: every listed furniture, part and prop draws something, stands on the ground or hangs at its `lift`, and is not larger than its kind can be; a bed has its padding in `Pattern::Fabric`; a site has one plate a floor; the same seed gives the same park; a sign draws its poster.
-- Check: build, ctest. Pictures of a city with parks and sites, and the `--draws` file, are the same before and after (`mechapunk-building-trial`, hidden window).
-- Open files: `app/KitLook.hpp`, `app/BuildingKit.hpp`, `app/Props.hpp`, `app/Finish.hpp`; `AddScaffold` in `app/CityMassing.cpp`, `AddPark` and `PartMaterial` in `app/CityStatic.cpp`.
 
 #### REQ-260 (Open): W3 - The viewer: pick an object and look at it
 

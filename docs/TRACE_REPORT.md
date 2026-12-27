@@ -5,9 +5,9 @@ The same tree gives the same report: no timestamps, every list sorted.
 
 ## 1. Project health
 
-- REQs in the registry: 296 (278 implemented rules, 17 open, 1 paused)
-- Code coverage: 262 of 278 implemented rules (94.2%) carry an implementation tag
-- Test coverage: 177 of 278 implemented rules (63.7%) carry a test tag
+- REQs in the registry: 296 (279 implemented rules, 16 open, 1 paused)
+- Code coverage: 263 of 279 implemented rules (94.3%) carry an implementation tag
+- Test coverage: 178 of 279 implemented rules (63.8%) carry a test tag
 
 ### Anomalies
 
@@ -54,7 +54,6 @@ In the order ROADMAP.md recommends ("Recommended next"):
 | REQ-254 | construction.md | Open | V2 - Hall kinds stay in their halls |
 | REQ-256 | construction.md | Open | V4 - Venue sites |
 | REQ-257 | ui-and-chronicle.md | Open | V5 - Venue sites in the view |
-| REQ-259 | building-lab.md | Open | W2 - What an object draws, shared with the game |
 | REQ-260 | building-lab.md | Open | W3 - The viewer: pick an object and look at it |
 | REQ-261 | building-lab.md | Open | W4 - The metro's objects |
 | REQ-293 | building-lab.md | Open | W5 - A robot put together part by part |
@@ -75,7 +74,7 @@ Covered counts a rule with both a code tag and a test tag, plus the test-side ru
 | Feature file | Implemented | Open/Paused | Code tagged | Test tagged | Covered |
 | --- | ---: | ---: | ---: | ---: | --- |
 | animated-robots.md | 8 | 0 | 7 | 7 | 6/8 (75%) |
-| building-lab.md | 1 | 7 | 1 | 1 | 1/1 (100%) |
+| building-lab.md | 2 | 6 | 2 | 2 | 2/2 (100%) |
 | building-levels.md | 7 | 0 | 6 | 6 | 6/7 (86%) |
 | buildings-and-kit.md | 46 | 1 | 41 | 20 | 20/46 (43%) |
 | businesses-and-venues.md | 13 | 4 | 13 | 12 | 12/13 (92%) |
@@ -92,7 +91,7 @@ Covered counts a rule with both a code tag and a test tag, plus the test-side ru
 | testing-and-tooling.md | 10 | 1 | 6 | 6 | 6/10 (60%) |
 | ui-and-chronicle.md | 14 | 1 | 14 | 9 | 9/14 (64%) |
 | walks-and-routes.md | 13 | 0 | 13 | 10 | 10/13 (77%) |
-| **All files** | 278 | 18 | 262 | 171 | 170/278 (61%) |
+| **All files** | 279 | 17 | 263 | 172 | 171/279 (61%) |
 
 ## 4. Traceability matrix
 
@@ -116,7 +115,7 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ | Status | Rule | Code | Tests |
 | --- | --- | --- | --- | --- |
 | REQ-258 | Implemented | `Objects()` lists every object the viewer shows with its group, everyday name, whether the game uses it and whether it has a model: the 18 building st… | `app/ObjectList.cpp:1`, `app/ObjectList.hpp:3`, `app/Props.hpp:107` | `tests/ObjectListTests.cpp:1` |
-| REQ-259 | Open | W2 - What an object draws, shared with the game | — | — |
+| REQ-259 | Implemented | Furniture, building parts, box props, a sign with each poster, the building site and the park are drawn from plain data in meters that the city view a… | `app/CityMassing.cpp:145`, `app/CityStatic.cpp:114`, `app/ObjectDraws.cpp:1`, `app/ObjectDraws.hpp:3`, `app/TrackCells.hpp:37` +1 more | `tests/ObjectDrawsTests.cpp:1` |
 | REQ-260 | Open | W3 - The viewer: pick an object and look at it | — | — |
 | REQ-261 | Open | W4 - The metro's objects | — | — |
 | REQ-293 | Open | W5 - A robot put together part by part | — | — |
@@ -133,7 +132,7 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ-287 | Implemented | Each kind of wall of the 18 styles has a facade tile, a picture of up to 4 by 4 window cells of the real wall: 66 tiles in `assets/textures/facades`,… | `app/FacadeExamples.cpp:1`, `app/FacadeExamples.hpp:3`, `app/FacadeTiles.cpp:1`, `app/FacadeTiles.hpp:3`, `tools/facade_bake/Photograph.cpp:1` +2 more | `tests/FacadeTilesTests.cpp:1` |
 | REQ-288 | Implemented | A building far away is its simple form: walls with tiles, roofs, roof gear, neon, signs and loose panes. `LightWindows` lights the panes `WindowLit` l… | `app/SimpleBuilding.cpp:1`, `app/SimpleBuilding.hpp:3`, `app/WindowMap.cpp:1`, `app/WindowMap.hpp:3` | `tests/SimpleBuildingTests.cpp:1`, `tests/WindowMapTests.cpp:1` |
 | REQ-289 | Implemented | Buildings beyond 440 m are drawn in the game as their simple forms, joined in one mesh a material for each district of 400 m (`DistrictPlan`). A chang… | `app/BootAssets.cpp:170`, `app/BuildingBatches.cpp:89`, `app/BuildingBatches.hpp:69`, `app/BuildingDistricts.cpp:1`, `app/BuildingDistricts.hpp:3` +11 more | `tests/BuildingDistrictsTests.cpp:1`, `tests/ParkPlanTests.cpp:1` |
-| REQ-290 | Implemented | Viaducts and rails are batches by squares of 200 m (`TrackCells`), so that those out of view are skipped; they were one batch each for the whole city,… | `app/CityStatic.cpp:234`, `app/TrackCells.cpp:1`, `app/TrackCells.hpp:3` | `tests/InfraLookTests.cpp:99` |
+| REQ-290 | Implemented | Viaducts and rails are batches by squares of 200 m (`TrackCells`), so that those out of view are skipped; they were one batch each for the whole city,… | `app/CityStatic.cpp:200`, `app/TrackCells.cpp:1`, `app/TrackCells.hpp:3` | `tests/InfraLookTests.cpp:99` |
 | REQ-291 | Implemented | The whole was measured in the reference city against the limits of the specification, the user approved side-by-side pictures of all 18 styles, and a… | — | — |
 
 ### buildings-and-kit.md
@@ -424,7 +423,7 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ-165 | Implemented | Land between streets is a 1 m grid; a building takes a whole-metre lot rectangle fronting a street; land is derived, never saved. | `sim/include/mechapunk/sim/Land.hpp:14` | — |
 | REQ-166 | Implemented | Save format v79: every building has a saved Frontage (edge from/to, side, offset); the entrance is the lot's nearer end node. | `sim/include/mechapunk/sim/City.hpp:220`, `sim/include/mechapunk/sim/Land.hpp:74`, `sim/src/CityBuildings.cpp:177`, `sim/src/Land.cpp:261` | `tests/CityTests.cpp:133` |
 | REQ-167 | Implemented | Construction, redevelopment and depots (generated and later built) stand on free frontage found by FindFrontage on a LandMap. | `sim/include/mechapunk/sim/Land.hpp:149`, `sim/include/mechapunk/sim/TrackLaying.hpp:166`, `sim/src/ConstructionSites.cpp:38`, `sim/src/MetroAuthority.cpp:117` | `tests/MetroAuthorityTests.cpp:131` |
-| REQ-168 | Implemented | The view draws buildings on their frontage lot with four facings; parks on free street-front stretches; depots on their lot. | `app/CityDepots.cpp:81`, `app/CityInteriors.cpp:258`, `app/CityMassing.cpp:100`, `app/CityRobots.cpp:221`, `app/CityStatic.cpp:119` +7 more | — |
+| REQ-168 | Implemented | The view draws buildings on their frontage lot with four facings; parks on free street-front stretches; depots on their lot. | `app/CityDepots.cpp:81`, `app/CityInteriors.cpp:258`, `app/CityMassing.cpp:101`, `app/CityMassing.cpp:145`, `app/CityRobots.cpp:221` +10 more | — |
 | REQ-169 | Implemented | Save format v80 removes CityLot, City::lots and kCornersPerNode; corners are gone, and validation fails a building without a frontage. | `sim/src/Validation.cpp:149` | — |
 | REQ-170 | Implemented | CentralityOf measures centrality in metres over the city's bounding box (one centrality; GridSizeOf is gone). | `sim/include/mechapunk/sim/City.hpp:315`, `sim/src/CityPlacement.cpp:46` | `tests/CityTests.cpp:149` |
 | REQ-171 | Implemented | Density is the built share of street frontage (builtFrontagePercent, default 60); generation starts at 4x4 and grows until buildings fit. | `sim/include/mechapunk/sim/Land.hpp:138`, `sim/include/mechapunk/sim/Settings.hpp:341`, `sim/src/City.cpp:92`, `sim/src/CityBuildings.cpp:167`, `sim/src/CityInternal.hpp:27` +1 more | `tests/CityTests.cpp:166`, `tests/LandTests.cpp:221` |
