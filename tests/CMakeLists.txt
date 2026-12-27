@@ -209,5 +209,10 @@ if(Python3_Interpreter_FOUND)
     # number of rules still without a test (specs/007-test-coverage/plan.md):
     # lower it with every gap closed, never raise it.
     add_test(NAME TraceReport
-             COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/scripts/trace_report.py --check --max-gaps 7)
+             COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/scripts/trace_report.py --check --max-gaps 6)
+    # Publishing, with stand-ins for GitHub and the build; skipped without
+    # Windows PowerShell.
+    add_test(NAME ReleaseScript
+             COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/release_script_test.py)
+    set_tests_properties(ReleaseScript PROPERTIES SKIP_RETURN_CODE 77)
 endif()

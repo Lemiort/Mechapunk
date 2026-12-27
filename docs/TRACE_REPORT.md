@@ -7,7 +7,7 @@ The same tree gives the same report: no timestamps, every list sorted.
 
 - REQs in the registry: 296 (285 implemented rules, 10 open, 1 paused)
 - Code coverage: 263 of 263 rules with code of their own (100.0%) carry an implementation tag
-- Test coverage: 244 of 251 testable rules (97.2%) carry a test tag; 7 are genuine test gaps
+- Test coverage: 245 of 251 testable rules (97.6%) carry a test tag; 6 are genuine test gaps
 - No test expected: 20 visual rules, checked by eye, and 14 retired-save or historical-proof rules
 
 ### Anomalies
@@ -31,8 +31,8 @@ The same tree gives the same report: no timestamps, every list sorted.
   REQ-001, REQ-002, REQ-003, REQ-004, REQ-014, REQ-031, REQ-034, REQ-077, REQ-134, REQ-138, REQ-196
   REQ-199, REQ-202, REQ-203, REQ-204, REQ-205, REQ-206, REQ-214, REQ-217, REQ-225
 - Visual rules that carry a test tag, so the marker is wrong (0): none
-- Testable rules with no test tag, the genuine test gaps (7):
-  REQ-197, REQ-198, REQ-200, REQ-222, REQ-223, REQ-224, REQ-241
+- Testable rules with no test tag, the genuine test gaps (6):
+  REQ-197, REQ-198, REQ-200, REQ-222, REQ-223, REQ-224
 - Code tags for REQs the registry does not know (0): none
 - Open or paused steps missing from the ROADMAP recommended order (0): none
 - Registry entries breaking the one-entry-per-line format (0): none
@@ -74,13 +74,13 @@ Covered counts a rule with both a code tag and a test tag, plus the test-side ru
 | metro.md | 26 | 0 | 24 | 24 | 1 | 24/25 (96%) |
 | rendering-and-weather.md | 21 | 0 | 21 | 11 | 9 | 11/12 (92%) |
 | robots-and-bodies.md | 22 | 2 | 22 | 22 | 0 | 22/22 (100%) |
-| shell-and-updater.md | 23 | 0 | 23 | 13 | 3 | 13/20 (65%) |
+| shell-and-updater.md | 23 | 0 | 23 | 14 | 3 | 14/20 (70%) |
 | simulation-speed.md | 7 | 0 | 7 | 7 | 0 | 7/7 (100%) |
 | streets-and-lots.md | 14 | 0 | 13 | 13 | 0 | 13/14 (93%) |
 | testing-and-tooling.md | 10 | 1 | 6 | 10 | 0 | 10/10 (100%) |
 | ui-and-chronicle.md | 14 | 1 | 14 | 10 | 4 | 10/10 (100%) |
 | walks-and-routes.md | 13 | 0 | 13 | 13 | 0 | 13/13 (100%) |
-| **All files** | 285 | 11 | 268 | 244 | 20 | 243/265 (92%) |
+| **All files** | 285 | 11 | 268 | 245 | 20 | 244/265 (92%) |
 
 ## 4. Traceability matrix
 
@@ -141,7 +141,7 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ-094 | Implemented | The floor shape sets the rooms: a smaller floor holds fewer homes or workspaces; a home class that does not fit falls to the next smaller one. | `sim/src/architect/PlanRooms.cpp:208` | `tests/CityRulesTests.cpp:182` |
 | REQ-095 | Implemented | Generation fills floors by plate: a workplace's height is the lowest whose plates hold its workspaces; the seed town's dormitory always has the dorm s… | `sim/src/CityBuildings.cpp:60` | `tests/CityWorkplacesTests.cpp:215` |
 | REQ-096 | Implemented | The core (West or Middle) is the same on every floor, with the lobby door in its street wall; plant floors hold machines; ground floors are full (stor… | `sim/src/architect/PlanRooms.cpp:42` | `tests/CityRulesTests.cpp:221` |
-| REQ-097 | Implemented | Exteriors come from plates: massing runs, style facades (ribbon, punched, curtain glass, fins, louvres) and roofs (parapets, terraces, planters, machi… | `app/BuildingKitInternal.hpp:204`, `app/BuildingOrnaments.cpp:1` | `tests/FacadeRulesTests.cpp:102`, `tests/FacadeRulesTests.cpp:139` |
+| REQ-097 | Implemented | Exteriors come from plates: massing runs, style facades (ribbon, punched, curtain glass, fins, louvres) and roofs (parapets, terraces, machine rooms,… | `app/BuildingKitInternal.hpp:204`, `app/BuildingOrnaments.cpp:1` | `tests/FacadeRulesTests.cpp:102`, `tests/FacadeRulesTests.cpp:139` |
 | REQ-098 | Implemented | Interiors come from plates: core at its place, corridors, windows per bay aligned to the facade, homes per side, penthouses, galleries, plant floors;… | `app/FloorRooms.hpp:58` | `tests/PlaceRulesTests.cpp:199` |
 | REQ-099 | Implemented | The cutaway: opening a building draws the floors below as shells and the open floor's slab by its plate, nothing above; the city view draws no interio… | `app/CityInteriors.cpp:109`, `app/CityInteriors.cpp:235` | `tests/InteriorCutTests.cpp:45` |
 | REQ-100 | Implemented | [retired-save] Save format v64: plates and styles saved, kOldestSupportedSaveVersion 64, fixture v64-city.json; ApartmentsPerFloor replaced by HomesOn… | `sim/src/architect/PlanRooms.cpp:285` | — |
@@ -385,7 +385,7 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ-238 | Implemented | The updater links statically (decision 19) and replaces itself after the mirror (ReplaceOwnUpdater); any failure renames the old back. | `tools/updater/UpdateApply.hpp:168` | `tests/UpdateApplyTests.cpp:132`, `tests/UpdateApplyTests.cpp:169` |
 | REQ-239 | Implemented | Every install checks and stages by itself (update/<key> from the install path's SHA256); zips, staging and the shared layout's leftovers are cleaned u… | `app/UpdateFiles.hpp:172` | `tests/UpdateFilesTests.cpp:213` |
 | REQ-240 | Implemented | The menu warns before Continue on a save whose version stands outside the window (ReadSaveStanding + sim::ParseSaveVersion): start the new city or sta… | `app/MainMenu.cpp:251` | `tests/MenuTests.cpp:46`, `tests/SaveTests.cpp:234` |
-| REQ-241 | Implemented | The publish ritual: scripts/release.ps1 reconfigures with the version, builds the bundle, hashes the zip and gh release create's the tag (with -Confir… | `scripts/release.ps1:1` | — |
+| REQ-241 | Implemented | The publish ritual: scripts/release.ps1 reconfigures with the version, builds the bundle, hashes the zip and gh release create's the tag (with -Confir… | `scripts/release.ps1:1` | `tests/release_script_test.py:62`, `tests/release_script_test.py:78`, `tests/release_script_test.py:84` |
 
 ### simulation-speed.md
 
@@ -406,7 +406,7 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ-121 | Implemented | A building saves its lot (lotWidth along the street, lotDepth back from it, in metres); validation refuses a lot under its style's least or over its s… | `sim/include/mechapunk/sim/City.hpp:206`, `sim/src/Validation.cpp:96` | `tests/CityRulesTests.cpp:55` |
 | REQ-122 | Implemented | [retired-save] Save format v69: a building's lot is saved; the oldest supported version is 69, no migration; fixture v69-city.json. | — | — |
 | REQ-123 | Implemented | LotFor sizes a lot: the style's least plus a share of the room up to the style's most, which may pass 32 m (REQ-172) (from an id hash and centrality);… | `sim/include/mechapunk/sim/architect/BuildingPlan.hpp:58` | `tests/BuildingPlanTests.cpp:195`, `tests/BuildingPlanTests.cpp:227` |
-| REQ-124 | Implemented | The view stands, picks, signs and scaffolds buildings on their own lot (centre offset by street/2 + 1.6 m pavement + lot/2), not the fixed 26 x 22. | `app/CityPicking.cpp:63`, `app/CityView.cpp:208`, `app/LotBox.hpp:60`, `app/LotBox.hpp:74` | `tests/LotBoxTests.cpp:17` |
+| REQ-124 | Implemented | The view stands, picks, signs and scaffolds buildings on their own lot (its centre stands half the 22 m street, a 1 m margin and half the lot from the… | `app/CityPicking.cpp:63`, `app/CityView.cpp:208`, `app/LotBox.hpp:60`, `app/LotBox.hpp:74` | `tests/LotBoxTests.cpp:17` |
 | REQ-163 | Implemented | Streets are 22 m wide everywhere (16 m carriageway, 3 m pavements); building fronts stand on the street line, 11 m from the centre. | `sim/include/mechapunk/sim/City.hpp:241`, `app/CityViewInternal.hpp:40` | `tests/CityRulesTests.cpp:84` |
 | REQ-164 | Implemented | Blocks differ in size: every column and row gap is drawn independently from [blockMinMeters, blockMaxMeters]. | `sim/include/mechapunk/sim/City.hpp:295`, `sim/src/City.cpp:108`, `sim/src/Streets.cpp:109` | `tests/CityStreetTests.cpp:119` |
 | REQ-165 | Implemented | Land between streets is a 1 m grid; a building takes a whole-metre lot rectangle fronting a street; land is derived, never saved. | `sim/include/mechapunk/sim/Land.hpp:14` | `tests/LandTests.cpp:68`, `tests/LandTests.cpp:122` |
