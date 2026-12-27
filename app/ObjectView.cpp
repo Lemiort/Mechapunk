@@ -30,7 +30,7 @@ constexpr std::array<std::array<std::int32_t, 2>, 3> kParks{{{24, 14}, {40, 24},
 
 ObjectView::ObjectView(RenderAssets& assets, Scene& scene, ModelCache& models, float unitsPerMeter)
     : assets_(assets), scene_(scene), models_(models), unitsPerMeter_(unitsPerMeter),
-      lamp_(scene.GetSpotLights().size()), beams_(lamp_ + 1), saloons_(scene.GetPointLights().size()) {
+      robot_(assets, unitsPerMeter, "robots"), lamp_(scene.GetSpotLights().size()), beams_(lamp_ + 1), saloons_(scene.GetPointLights().size()) {
     // A spot's strength is set by the height it is made at, so it is made at
     // the height the bulb hangs, not where it waits.
     scene_.AddSpotLight(StreetLampSpot(kStreetLampBulbMeters * unitsPerMeter));
@@ -77,8 +77,9 @@ bool ObjectView::Offers(const Object& object) {
         case ObjectKind::Platform:
         case ObjectKind::Viaduct:
         case ObjectKind::BufferStop:
-        case ObjectKind::Depot: return true;
-        default: return false;  // Robots (W5, W6) come later.
+        case ObjectKind::Depot:
+        case ObjectKind::Outfit: return true;
+        default: return false;  // Parts and clothes (W6) come later.
     }
 }
 
@@ -120,6 +121,7 @@ void ObjectView::Clear() {
     batches_.clear();
     panes_.clear();
     lampShown_ = false;
+    robotShown_ = false;
     trainLamps_ = {};
     LightTrain(0.0F);
     SpotLight& lamp = scene_.GetSpotLights()[lamp_];
@@ -132,6 +134,15 @@ void ObjectView::Clear() {
 
 void ObjectView::Show(const Object& object, const ObjectState& state) {
     Clear();
+    if (object.kind == ObjectKind::Outfit) {
+        robot_.Show(state.robot);
+        robotShown_ = true;
+        // A standing robot's room, whatever it does, so the camera stays.
+        bounds_ = {.minimum = {-0.5F, 0.0F, -0.5F}, .maximum = {0.5F, 1.85F, 0.5F}};
+        drew_ = robot_.Ready();
+        AddGrid();
+        return;
+    }
     const std::vector<ObjectDraw> draws = DrawsOf(object, state);
     bounds_ = BoundsOf(draws, [this](const std::string& path) {
         const Mesh* mesh = models_.Get(path);
@@ -211,7 +222,10 @@ void ObjectView::AddGrid() {
     }
 }
 
-void ObjectView::Submit(RenderQueue& queue, float daylight) {
+void ObjectView::Submit(RenderQueue& queue, float daylight, const Camera& camera, float seconds) {
+    if (robotShown_) {
+        robot_.Submit(queue, camera, seconds);
+    }
     SpotLight& lamp = scene_.GetSpotLights()[lamp_];
     const bool lit = lampShown_ && daylight < 1.0F;
     lamp.SetPos(lampShown_ ? bulb_ : kHidden);

@@ -93,7 +93,9 @@ bool ObjectStatePanel(const Object& object, ObjectState& state, glm::vec3 sizeMe
     if (!object.hasModel) {
         ImGui::TextUnformatted("no model yet");
     }
-    SizeText(sizeMeters);
+    if (object.kind != ObjectKind::Outfit) {
+        SizeText(sizeMeters);
+    }
     if (object.kind == ObjectKind::Ornament && static_cast<Ornament>(object.source) >= Ornament::Bed) {
         // The colors the game upholsters and beds with.
         std::set<std::array<float, 3>> seen;

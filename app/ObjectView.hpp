@@ -17,6 +17,7 @@
 #include "ObjectDraws.hpp"
 #include "ObjectList.hpp"
 #include "RenderQueue.hpp"
+#include "RobotEditor.hpp"
 #include "Scene.hpp"
 
 namespace mechapunk {
@@ -30,6 +31,7 @@ struct ObjectState {
     TrainChoice train;
     bool depotRoof{false};
     int depotSidings{2};
+    RobotState robot;
 };
 
 class ObjectView {
@@ -43,7 +45,8 @@ public:
     // Leaves nothing to draw and puts the lamp out.
     void Clear();
     // `daylight` from 0 (night) to 1: lamps come on as it fades.
-    void Submit(RenderQueue& queue, float daylight);
+    void Submit(RenderQueue& queue, float daylight, const Camera& camera, float seconds);
+    [[nodiscard]] RobotEditor& Robot() noexcept { return robot_; }
     // The box round what is shown, in meters.
     [[nodiscard]] DrawBounds Bounds() const noexcept { return bounds_; }
     // Whether the last object drew anything.
@@ -65,6 +68,8 @@ private:
     Scene& scene_;
     ModelCache& models_;
     float unitsPerMeter_;
+    RobotEditor robot_;
+    bool robotShown_{false};
     std::size_t lamp_;  // The index of its spot light in the scene.
     // A train's lamps: the first of its two beams (spot lights) and of its two
     // saloon lamps (point lights), and where they stand, in meters.

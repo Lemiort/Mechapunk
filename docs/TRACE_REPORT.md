@@ -5,9 +5,9 @@ The same tree gives the same report: no timestamps, every list sorted.
 
 ## 1. Project health
 
-- REQs in the registry: 296 (281 implemented rules, 14 open, 1 paused)
-- Code coverage: 265 of 281 implemented rules (94.3%) carry an implementation tag
-- Test coverage: 180 of 281 implemented rules (64.1%) carry a test tag
+- REQs in the registry: 296 (282 implemented rules, 13 open, 1 paused)
+- Code coverage: 266 of 282 implemented rules (94.3%) carry an implementation tag
+- Test coverage: 181 of 282 implemented rules (64.2%) carry a test tag
 
 ### Anomalies
 
@@ -54,7 +54,6 @@ In the order ROADMAP.md recommends ("Recommended next"):
 | REQ-254 | construction.md | Open | V2 - Hall kinds stay in their halls |
 | REQ-256 | construction.md | Open | V4 - Venue sites |
 | REQ-257 | ui-and-chronicle.md | Open | V5 - Venue sites in the view |
-| REQ-293 | building-lab.md | Open | W5 - A robot put together part by part |
 | REQ-295 | building-lab.md | Open | W6 - A robot's parts and clothes as objects of their own |
 | REQ-294 | building-lab.md | Open | W7 - The switch for levels of detail |
 | REQ-296 | building-lab.md | Open | W8 - The viewer in the download |
@@ -72,7 +71,7 @@ Covered counts a rule with both a code tag and a test tag, plus the test-side ru
 | Feature file | Implemented | Open/Paused | Code tagged | Test tagged | Covered |
 | --- | ---: | ---: | ---: | ---: | --- |
 | animated-robots.md | 8 | 0 | 7 | 7 | 6/8 (75%) |
-| building-lab.md | 4 | 4 | 4 | 4 | 4/4 (100%) |
+| building-lab.md | 5 | 3 | 5 | 5 | 5/5 (100%) |
 | building-levels.md | 7 | 0 | 6 | 6 | 6/7 (86%) |
 | buildings-and-kit.md | 46 | 1 | 41 | 20 | 20/46 (43%) |
 | businesses-and-venues.md | 13 | 4 | 13 | 12 | 12/13 (92%) |
@@ -89,7 +88,7 @@ Covered counts a rule with both a code tag and a test tag, plus the test-side ru
 | testing-and-tooling.md | 10 | 1 | 6 | 6 | 6/10 (60%) |
 | ui-and-chronicle.md | 14 | 1 | 14 | 9 | 9/14 (64%) |
 | walks-and-routes.md | 13 | 0 | 13 | 10 | 10/13 (77%) |
-| **All files** | 281 | 15 | 265 | 174 | 173/281 (62%) |
+| **All files** | 282 | 14 | 266 | 175 | 174/282 (62%) |
 
 ## 4. Traceability matrix
 
@@ -116,7 +115,7 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ-259 | Implemented | Furniture, building parts, box props, a sign with each poster, the building site and the park are drawn from plain data in meters that the city view a… | `app/CityMassing.cpp:145`, `app/CityStatic.cpp:115`, `app/ObjectDraws.cpp:1`, `app/ObjectDraws.hpp:3`, `app/TrackCells.hpp:37` +1 more | `tests/ObjectDrawsTests.cpp:1` |
 | REQ-260 | Implemented | The viewer shows one object at a time from the list, with a filter and "hide unused", its size in meters and its states: a building finished, open at… | `app/BuildingLab.cpp:1`, `app/BuildingLab.hpp:3`, `app/LabBuilding.cpp:1`, `app/LabBuilding.hpp:3`, `app/ModelCache.cpp:1` +12 more | `tests/ObjectViewTests.cpp:1` |
 | REQ-261 | Implemented | The metro's objects: the train of one or two cars with its doors, side, lamps and rolling wheels, lit at night; a station platform with its glass roof… | `app/CityMetro.cpp:105`, `app/MetroDraws.cpp:1`, `app/MetroDraws.hpp:3`, `app/TrainLights.hpp:3` | `tests/MetroDrawsTests.cpp:1` |
-| REQ-293 | Open | W5 - A robot put together part by part | — | — |
+| REQ-293 | Implemented | A robot put together part by part: from one of the 64 outfits, a random look or a city's seed and a robot's number; each slot (both arms are one) set… | `app/RobotEditor.cpp:1`, `app/RobotEditor.hpp:3`, `app/RobotLook.hpp:27`, `app/RobotLook.hpp:36`, `app/RobotLook.hpp:73` | `tests/RobotLookTests.cpp:130` |
 | REQ-294 | Open | W7 - The switch for levels of detail | — | — |
 | REQ-295 | Open | W6 - A robot's parts and clothes as objects of their own | — | — |
 | REQ-296 | Open | W8 - The viewer in the download | — | — |

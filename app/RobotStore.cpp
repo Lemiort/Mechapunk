@@ -42,6 +42,39 @@ void EnqueueOptional(AsyncAssetLoader& loader, const std::string& path,
 
 }  // namespace
 
+std::shared_ptr<Material> MakeRobotMaterial(MaterialPalette& palette, const RobotCataloguePart& part,
+                                            const RobotTextures& textures) {
+    auto material = std::make_shared<Material>(*palette.Get(glm::vec3{1.0F}, Finish::Satin));
+    for (std::size_t kind = 0; kind < textures.size(); ++kind) {
+        if (textures[kind]) {
+            SetRobotPicture(*material, kind, textures[kind]);
+        }
+    }
+    if (textures[2]) {
+        material->SetMetallic(1.0F);
+        material->SetRoughness(1.0F);
+    }
+    if (textures[3]) {
+        // The palette's glow of white is the game's strength of a light.
+        const auto white = palette.GetGlowing(glm::vec3{1.0F}, glm::vec3{1.0F}, Finish::Satin);
+        material->SetEmissiveColor(white->GetEmissiveColor() * part.emissiveStrength.value_or(0.0F));
+    }
+    return material;
+}
+
+std::vector<ModelData> MakeRobotFits(const RobotCataloguePart& part, const RobotPartFile& file,
+                                     std::span<const std::string> joints, const Skeleton& skeleton) {
+    auto models = BuildRobotFitModels(file, joints, skeleton);
+    if (!models) {
+        spdlog::warn("Robot part '{}': {}", part.name, models.error());
+    } else if (models->size() != part.fits.size()) {
+        spdlog::warn("Robot part '{}' has another number of fits than the catalogue", part.name);
+    } else {
+        return std::move(*models);
+    }
+    return {};
+}
+
 std::optional<std::size_t> RobotStore::ClipIndex(std::string_view name) const {
     const auto found = std::ranges::find(clipNames_, name);
     if (found == clipNames_.end()) {
@@ -135,24 +168,7 @@ RobotCrowdPart RobotStore::MakePart(MaterialPalette& palette,
         }
     }
 
-    auto material = std::make_shared<Material>(
-        *palette.Get(glm::vec3{1.0F}, Finish::Satin));
-    for (std::size_t kind = 0; kind < textures.size(); ++kind) {
-        if (textures[kind]) {
-            SetRobotPicture(*material, kind, textures[kind]);
-        }
-    }
-    if (textures[2]) {
-        material->SetMetallic(1.0F);
-        material->SetRoughness(1.0F);
-    }
-    if (textures[3]) {
-        // The palette's glow of white is the game's strength of a light.
-        const auto white = palette.GetGlowing(glm::vec3{1.0F},
-                                              glm::vec3{1.0F}, Finish::Satin);
-        material->SetEmissiveColor(white->GetEmissiveColor() *
-                                   entry.emissiveStrength.value_or(0.0F));
-    }
+    std::shared_ptr<Material> material = MakeRobotMaterial(palette, entry, textures);
 
     const auto tier = tiers_.find(entry.name);
     pictureParts_.push_back({.name = entry.name,
@@ -166,18 +182,9 @@ RobotCrowdPart RobotStore::MakePart(MaterialPalette& palette,
                                     : RobotPartTierOf(entry.name),
                         .material = std::move(material)};
     if (loaded.file) {
-        auto models = BuildRobotFitModels(*loaded.file, catalogue_.joints,
-                                          clips_->animations.skeleton);
-        if (!models) {
-            spdlog::warn("Robot part '{}': {}", entry.name, models.error());
-        } else if (models->size() != entry.fits.size()) {
-            spdlog::warn("Robot part '{}' has another number of fits than "
-                         "the catalogue",
-                         entry.name);
-        } else {
-            made.fits = std::move(*models);
-            built_[part] = true;
-        }
+        made.fits = MakeRobotFits(entry, *loaded.file, catalogue_.joints,
+                                  clips_->animations.skeleton);
+        built_[part] = !made.fits.empty();
     }
     loaded = {};
     return made;

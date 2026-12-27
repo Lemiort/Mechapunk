@@ -52,6 +52,9 @@ struct Object {
     bool hasModel{true};  // False: a plain box stands for it.
 };
 
+// A design's everyday name: "Body_LeftHand_Heavy" reads "heavy left hand"; a
+// garment keeps its own.
+[[nodiscard]] std::string DesignName(std::string_view name);
 // All objects, group by group.
 [[nodiscard]] const std::vector<Object>& Objects();
 // Those whose name has `text` in it, whatever the case.

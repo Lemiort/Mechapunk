@@ -2,7 +2,7 @@
 
 The building lab (`mechapunk-buildings.exe`) grown into a viewer of the game's objects: pick a building, a piece of furniture, a robot, a train or a station, put it in any of its states and look at it at any level of detail, without running a city. A robot can be put together part by part, as in a character editor, and each of its parts and clothes is an object of its own too.
 
-REQ coverage: REQ-258..REQ-261 (implemented), REQ-293..REQ-296 (open).
+REQ coverage: REQ-258..REQ-261, REQ-293 (implemented), REQ-294..REQ-296 (open).
 
 What and why: many objects show in the game only under conditions - a building going up needs a project, a depot needs a line, a lying robot needs a bedtime. To look at one you have to run a city and wait. The viewer shows it at once. It shows **objects, not model files**: "bed" is the bed as a room has it, with its padding and lit parts in the game's colours, never `bed_soft.obj`; "train" is two cars with doors, wheels and lamps. It opens no save and runs no simulation. Decided by the user on 2026-12-27; decisions: docs/DECISIONS.md (View & rendering). This replaces the asset viewer planned on 2026-12-12, whose text is in git history. Specification and plan: `specs/006-object-viewer/`.
 
@@ -41,21 +41,11 @@ By the code of 2026-12-27 only three of the 47 kinds of `PropKind` are named by 
 - REQ-260 | The viewer shows one object at a time from the list, with a filter and "hide unused", its size in meters and its states: a building finished, open at a floor or going up, furniture in each upholstery, a sign with each poster, a park by size and seed. The camera comes down to 0.5 m, and the time of day sets the game's sun and sky (FR-010). Items without a model are plain boxes marked "no model yet". `--object` opens with an object, `--pictures` pictures each one without a window (135, first picture 1.7 s after the start, a pick at most 0.13 s). Tried by the user on 2026-12-27. | `app/BuildingLab.cpp`, `app/ObjectView.cpp`, `app/ObjectPanels.cpp`, `app/LabBuilding.cpp`, `app/ViewerMain.cpp`, `tests/ObjectViewTests.cpp`
 
 - REQ-261 | The metro's objects: the train of one or two cars with its doors, side, lamps and rolling wheels, lit at night; a station platform with its glass roof and stairs; a stretch of viaduct; a buffer stop; the depot at the city's edge or on a roof, with 1 to 8 tracks. The platform and both depots come from `MetroDraws`, which the city view calls too. A roof depot can be drawn without its line: it takes only a line's frame and the depot's sidings, and the viewer leaves out the line's two ends. The city draws what it drew before: the `--draws` file of a saved city is identical and its pictures differ no more than two runs do. | `app/MetroDraws.hpp`, `app/MetroDraws.cpp`, `app/TrainLights.hpp`, `app/CityDepots.cpp`, `app/CityMetro.cpp`, `tests/MetroDrawsTests.cpp`
+- REQ-293 | A robot put together part by part: from one of the 64 outfits, a random look or a city's seed and a robot's number; each slot (both arms are one) set to any design or none, and each garment put on or taken off, any mix being drawn; `JudgeRobot` says why the game has no such robot. It stands, walks, sits or lies, playing or held; a change keeps the movement and the camera. Part files and their full-size pictures are read when first shown; materials and meshes are made by the code the city's robots are made by (`MakeRobotMaterial`, `MakeRobotFits`), and the robot trial's pictures are unchanged. Nothing is saved. The first robot is in view about 0.4 s after it is picked; every part of every outfit, loaded together, holds up to 1.4 GiB of textures, one robot a small share of it. | `app/RobotEditor.hpp`, `app/RobotEditor.cpp`, `app/RobotLook.hpp`, `app/RobotLook.cpp`, `app/RobotStore.hpp`, `tests/RobotLookTests.cpp`
 
 Found while marking the unused (2026-12-27): nothing places `spire`: `app/BuildingFeatures.cpp` leaves the skyscraper's own spire out when ornaments are on, "the spire is an ornament", so skyscrapers have none (a gap of the game, not changed here). `brace` props a block without a facade of its own that stands out, or any block with the lab's bevels off; the game never turns them off and no generated building has such a block. Of the 47 prop kinds the game names only the street lamp, the tree and the bench. `grid window` is rare: it needs a building without sash windows or an opening over 2.3 m.
 
 ## Open and paused steps
-
-#### REQ-293 (Open): W5 - A robot put together part by part
-
-- Status: Open (planned, dispatchable)
-- Module(s): robot-editor (new), object-view, robot-look, robot-store, robot-crowds, robot-motion
-- Save change: no
-- Depends on: W3
-- Do: A robot from an outfit, a random look or a city's seed and number; each body part (both arms are one) and each garment changed by itself, or none; every mix drawn, with the reason when the game does not have it; standing, walking, sitting or lying. Nothing is saved. Details: specs/006-object-viewer/plan.md, step W5.
-- Tests: for each of the 64 outfits the new function gives the pieces of `LookOf`; every design worn is drawn in every mix tried (each part of one style with each other style, each garment alone on each style); a slot set to "none" draws nothing of it; the reasons of (5).
-- Check: build, ctest; look at it only if the machine is free.
-- Open files: `app/RobotLook.hpp`, `app/RobotLook.cpp`, `app/RobotStore.hpp`, `app/RobotCrowds.hpp`, `app/RobotMotion.hpp`, `sim/include/mechapunk/sim/Wardrobe.hpp`, `tools/robot_trial/Figures.cpp`.
 
 #### REQ-295 (Open): W6 - A robot's parts and clothes as objects of their own
 

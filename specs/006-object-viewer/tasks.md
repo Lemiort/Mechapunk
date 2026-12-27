@@ -93,12 +93,12 @@
 
 **Independent test**: start from an outfit, change face, one hand and legs, take off a garment, remove the other hand, let it walk.
 
-- [ ] T033 [P] [US3] Extend `tests/RobotLookTests.cpp` with the tests of the REQ-293 entry: the 64 outfits unchanged, every design of a mix drawn, "none", and each reason of data-model.md `Look.verdict`
-- [ ] T034 [US3] Add to `app/RobotLook.hpp` and `app/RobotLook.cpp` the pieces of any set of designs, from data-model.md `Look.slots` and data-model.md `Look.garments`, and data-model.md `Look.verdict`; `LookOf` stays as it is (research.md R7)
-- [ ] T035 [US3] Move the making of a part's mesh and material out of `RobotStore::MakePart` in `app/RobotStore.cpp` into a function declared in `app/RobotStore.hpp`; compare `mechapunk-robot-trial` pictures from before and after (research.md R6)
-- [ ] T036 [US3] Create `app/RobotEditor.hpp` and `app/RobotEditor.cpp`: loads catalogue, clips and only the part files it needs, says so when they are missing, and draws the robot standing, walking, sitting or lying, playing or held; module `robot-editor`
-- [ ] T037 [US3] Add its panel in `app/RobotEditor.cpp`: start from an outfit, a random look, or a city's seed and a robot's number; a choice for each slot and garment; the verdict with its reasons; movement and camera stay when a part changes
-- [ ] T038 [US3] Join it in `app/ObjectView.cpp` and `app/BuildingLab.cpp`, with all 64 outfits switched on in the list and in `--pictures`; look at every picture, compare them with the game's robots (SC-005), measure the first robot (SC-001) and the graphics memory, and close REQ-293 in `docs/requirements/building-lab.md`
+- [X] T033 [P] [US3] Extend `tests/RobotLookTests.cpp` with the tests of the REQ-293 entry: the 64 outfits unchanged, every design of a mix drawn, "none", and each reason of data-model.md `Look.verdict`
+- [X] T034 [US3] Add to `app/RobotLook.hpp` and `app/RobotLook.cpp` the pieces of any set of designs, from data-model.md `Look.slots` and data-model.md `Look.garments`, and data-model.md `Look.verdict`; `LookOf` stays as it is (research.md R7)
+- [X] T035 [US3] Move the making of a part's mesh and material out of `RobotStore::MakePart` in `app/RobotStore.cpp` into a function declared in `app/RobotStore.hpp`; compare `mechapunk-robot-trial` pictures from before and after (research.md R6)
+- [X] T036 [US3] Create `app/RobotEditor.hpp` and `app/RobotEditor.cpp`: loads catalogue, clips and only the part files it needs, says so when they are missing, and draws the robot standing, walking, sitting or lying, playing or held; module `robot-editor`
+- [X] T037 [US3] Add its panel in `app/RobotEditor.cpp`: start from an outfit, a random look, or a city's seed and a robot's number; a choice for each slot and garment; the verdict with its reasons; movement and camera stay when a part changes
+- [X] T038 [US3] Join it in `app/ObjectView.cpp` and `app/BuildingLab.cpp`, with all 64 outfits switched on in the list and in `--pictures`; look at every picture, compare them with the game's robots (SC-005), measure the first robot (SC-001) and the graphics memory, and close REQ-293 in `docs/requirements/building-lab.md`
 
 **Checkpoint**: any robot can be put together; nothing is saved.
 

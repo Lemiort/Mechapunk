@@ -30,6 +30,15 @@ namespace mechapunk {
 
 class MaterialPalette;
 
+// The material a part is drawn with: the palette's, with the part's pictures
+// and glow. The loose parts and the viewer make theirs by it too.
+[[nodiscard]] std::shared_ptr<Material> MakeRobotMaterial(MaterialPalette& palette, const RobotCataloguePart& part,
+                                                          const RobotTextures& textures);
+
+// The models of a part's fits; empty, with a warning, when they cannot be made.
+[[nodiscard]] std::vector<ModelData> MakeRobotFits(const RobotCataloguePart& part, const RobotPartFile& file,
+                                                   std::span<const std::string> joints, const Skeleton& skeleton);
+
 class RobotStore {
 public:
     // Reads the catalogue of `directory` and enqueues the rest; nullptr when

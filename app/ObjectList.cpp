@@ -74,22 +74,6 @@ std::string Words(std::string_view name) {
     return words;
 }
 
-// "Body_LeftHand_Heavy" reads "heavy left hand", "Body_Face2" "face 2"; a
-// garment keeps its name.
-std::string DesignName(std::string_view name) {
-    constexpr std::string_view kBody = "Body_";
-    if (!name.starts_with(kBody)) {
-        return std::string(name);
-    }
-    std::string_view part = name.substr(kBody.size());
-    std::string style;
-    if (const std::size_t split = part.find('_'); split != std::string_view::npos) {
-        style = Lower(part.substr(split + 1)) + " ";
-        part = part.substr(0, split);
-    }
-    return style + Words(part);
-}
-
 std::vector<Object> MakeObjects() {
     std::vector<Object> objects;
     const auto add = [&](ObjectGroup group, std::string name, ObjectKind kind, std::size_t source = 0,
@@ -159,6 +143,22 @@ std::vector<Object> MakeObjects() {
 }
 
 }  // namespace
+
+// "Body_LeftHand_Heavy" reads "heavy left hand", "Body_Face2" "face 2"; a
+// garment keeps its name.
+std::string DesignName(std::string_view name) {
+    constexpr std::string_view kBody = "Body_";
+    if (!name.starts_with(kBody)) {
+        return std::string(name);
+    }
+    std::string_view part = name.substr(kBody.size());
+    std::string style;
+    if (const std::size_t split = part.find('_'); split != std::string_view::npos) {
+        style = Lower(part.substr(split + 1)) + " ";
+        part = part.substr(0, split);
+    }
+    return style + Words(part);
+}
 
 const char* GroupName(ObjectGroup group) { return kGroups.at(static_cast<std::size_t>(group)); }
 

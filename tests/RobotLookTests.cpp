@@ -127,5 +127,142 @@ TEST(RobotLook, AMissingPartGivesAnotherOfItsSortOrNoGarment) {
     EXPECT_TRUE(Book().LookOf({}).empty());
 }
 
+// REQ-293: a robot put together part by part.
+RobotChoice ChoiceFrom(const std::vector<std::string_view>& designs) {
+    RobotChoice choice;
+    for (const std::string_view name : designs) {
+        const auto design = std::ranges::find(sim::Designs(), name, &sim::Design::name);
+        if (design->slot) {
+            choice.slots.at(static_cast<std::size_t>(*design->slot)) = design->name;
+        } else {
+            choice.garments.push_back(design->name);
+        }
+    }
+    return choice;
+}
+
+// Whether any part of the design is among the pieces.
+bool Draws(const Pieces& pieces, std::string_view design) {
+    const auto& parts = Catalogue().designs->at(std::string{design});
+    return std::ranges::any_of(pieces, [&](const auto& piece) { return std::ranges::contains(parts, piece.first); });
+}
+
+RobotChoice Street(sim::WardrobeStyle style) {
+    const auto suit = std::ranges::find(sim::Suits(), "Street", &sim::Suit::name);
+    return ChoiceOf(style, *suit, "Body_Face0", "Body_Jaw0", "Body_Ears0", "Body_Hair1");
+}
+
+constexpr std::array kAllStyles{sim::WardrobeStyle::Standard, sim::WardrobeStyle::Heavy, sim::WardrobeStyle::Light,
+                                sim::WardrobeStyle::Feminine};
+
+TEST(RobotLook, AFreeChoiceThatIsAnOutfitGivesTheOutfitsPieces) {
+    const RobotLookBook book = Book();
+    for (const RobotCatalogueOutfit& outfit : *Catalogue().outfits) {
+        const auto designs = DesignsOf(outfit);
+        EXPECT_EQ(Named(book.PiecesOf(ChoiceFrom(designs))), Named(book.LookOf(designs)))
+            << outfit.style << ' ' << outfit.suit;
+    }
+}
+
+// Free mixes go their own way through the catalogue: a robot that lost a hand
+// keeps every other piece as its outfit has it, in the same fit.
+TEST(RobotLook, AnOutfitWithoutAHandKeepsItsOtherPiecesAndFits) {
+    const RobotLookBook book = Book();
+    for (const RobotCatalogueOutfit& outfit : *Catalogue().outfits) {
+        const auto designs = DesignsOf(outfit);
+        RobotChoice choice = ChoiceFrom(designs);
+        constexpr auto kHand = static_cast<std::size_t>(sim::WardrobeSlot::LeftHand);
+        const auto& hand = Catalogue().designs->at(std::string{choice.slots[kHand]});
+        choice.slots[kHand] = {};
+        Pieces wanted = Named(book.LookOf(designs));
+        std::erase_if(wanted, [&](const auto& piece) { return std::ranges::contains(hand, piece.first); });
+        EXPECT_EQ(Named(book.PiecesOf(choice)), wanted) << outfit.style << ' ' << outfit.suit;
+    }
+}
+
+TEST(RobotLook, EveryBodyPartOfAMixOfStylesIsDrawn) {
+    const RobotLookBook book = Book();
+    for (const sim::WardrobeStyle base : kAllStyles) {
+        for (const sim::WardrobeStyle other : kAllStyles) {
+            for (std::size_t slot = 0; slot < kRobotSlots; ++slot) {
+                RobotChoice choice = Street(base);
+                choice.garments.clear();
+                choice.slots[slot] = Street(other).slots[slot];
+                const Pieces pieces = Named(book.PiecesOf(choice));
+                for (const std::string_view design : choice.slots) {
+                    EXPECT_TRUE(Draws(pieces, design)) << design;
+                }
+            }
+        }
+    }
+}
+
+TEST(RobotLook, EveryGarmentIsDrawnAloneOnEveryStyle) {
+    const RobotLookBook book = Book();
+    for (const sim::Design& design : sim::Designs()) {
+        if (design.kind != sim::ItemKind::Garment) {
+            continue;
+        }
+        for (const sim::WardrobeStyle style : kAllStyles) {
+            RobotChoice choice = Street(style);
+            choice.garments = {design.name};
+            EXPECT_TRUE(Draws(Named(book.PiecesOf(choice)), design.name)) << design.name;
+        }
+    }
+}
+
+TEST(RobotLook, NoneDrawsNothingOfItsSlot) {
+    const RobotLookBook book = Book();
+    RobotChoice choice = Street(sim::WardrobeStyle::Standard);
+    choice.garments.clear();
+    constexpr auto kHand = static_cast<std::size_t>(sim::WardrobeSlot::LeftHand);
+    const std::string_view hand = choice.slots[kHand];
+    ASSERT_TRUE(Draws(Named(book.PiecesOf(choice)), hand));
+    choice.slots[kHand] = {};
+    EXPECT_FALSE(Draws(Named(book.PiecesOf(choice)), hand));
+
+    choice.slots = {};
+    EXPECT_TRUE(book.PiecesOf(choice).empty());
+}
+
+TEST(RobotLook, TheVerdictSaysWhyTheGameHasNoSuchRobot) {
+    // A suit that allows hair.
+    const auto standard = [] {
+        const auto suit = std::ranges::find(sim::Suits(), "HoodieSkirt", &sim::Suit::name);
+        return ChoiceOf(sim::WardrobeStyle::Standard, *suit, "Body_Face0", "Body_Jaw0", "Body_Ears0", "Body_Hair1");
+    };
+    const auto at = [](sim::WardrobeSlot slot) { return static_cast<std::size_t>(slot); };
+    using enum sim::WardrobeSlot;
+
+    RobotChoice whole = standard();
+    EXPECT_TRUE(JudgeRobot(whole).GameHasIt());
+    whole.slots[at(Hair)] = {};
+    EXPECT_TRUE(JudgeRobot(whole).GameHasIt()) << "a robot may have no hair";
+
+    RobotChoice mixed = standard();
+    mixed.slots[at(Legs)] = "Body_Legs_Heavy";
+    EXPECT_TRUE(JudgeRobot(mixed).mixedStyles);
+
+    RobotChoice handless = standard();
+    handless.slots[at(LeftHand)] = {};
+    EXPECT_TRUE(JudgeRobot(handless).partMissing);
+
+    RobotChoice undressed = standard();
+    undressed.garments.pop_back();
+    EXPECT_TRUE(JudgeRobot(undressed).noSuit);
+
+    const auto suit = std::ranges::find(sim::Suits(), false, &sim::Suit::hairAllowed);
+    ASSERT_NE(suit, sim::Suits().end());
+    RobotChoice hooded = standard();
+    hooded.garments = suit->garments;
+    EXPECT_TRUE(JudgeRobot(hooded).hairHidden);
+
+    const auto clear = std::ranges::find(sim::Suits(), false, &sim::Suit::forNewRobots);
+    ASSERT_NE(clear, sim::Suits().end());
+    RobotChoice raincoat = standard();
+    raincoat.garments = clear->garments;
+    EXPECT_TRUE(JudgeRobot(raincoat).notForNewRobots);
+}
+
 }  // namespace
 }  // namespace mechapunk

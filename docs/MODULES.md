@@ -143,6 +143,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | lab-building | 4k | `LabBuilding.hpp/.cpp` (the viewer's building drawn as the game draws it, cut open at a floor), `ModelCache.hpp/.cpp` (models loaded when first wanted, missing ones named once) |
 | object-view | 5k | `ObjectView.hpp/.cpp` (one object on the ground with a grid of meters), `PlaceholderItems.hpp/.cpp`, `StreetLamp.hpp`, `ViewerOptions.hpp/.cpp`, `ObjectViewTests.cpp` |
 | object-panels | 3k | `ObjectPanels.hpp/.cpp` (the list, filter and states), `BuildingLab.hpp`, `ViewerMain.cpp` (arguments, window) |
+| robot-editor | 5k | `RobotEditor.hpp/.cpp` (the viewer's robot: its parts read on demand, drawn alone, and its panel) |
 | view-parks | 2k | `ParkPlan.hpp/.cpp` (where parks stand, by square, made again only beside changed lots), `ParkPlanTests.cpp` |
 | kit-plans | 4k | `KitPlans.hpp/.cpp` (what buildings about to be drawn look like, on all cores), `SimpleBuilding.hpp`, `KitLook.hpp` |
 | building-levels | 5k | `BuildingLevel.hpp/.cpp` (which level at which distance), `BuildingBatches.hpp/.cpp` (a building's batches, with and without trim), `TrackCells.hpp/.cpp` (viaducts and rails by square, beams from afar), `BuildingLevelTests.cpp`, `BuildingBatchesTests.cpp` |

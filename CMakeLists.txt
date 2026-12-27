@@ -190,6 +190,13 @@ add_executable(mechapunk-buildings
     app/LabBuilding.cpp
     app/ObjectView.cpp
     app/ObjectPanels.cpp
+    app/RobotEditor.cpp
+    app/RobotAssets.cpp
+    app/RobotCrowds.cpp
+    app/RobotLook.cpp
+    app/RobotMotion.cpp
+    app/RobotPictures.cpp
+    app/RobotStore.cpp
     app/CitySky.cpp
     app/LabLines.cpp
     app/LabPanels.cpp

@@ -21,6 +21,7 @@
 #include <format>
 #include <memory>
 #include <string>
+#include <thread>
 #include <vector>
 
 #include <glm/ext/matrix_transform.hpp>
@@ -166,7 +167,14 @@ public:
                 continue;
             }
             Pick(object);
-            if (object_ == nullptr ? !built_ : !objects_->Drew()) {
+            bool drew = object_ == nullptr ? built_ : objects_->Drew();
+            if (object.kind == ObjectKind::Outfit) {
+                while (objects_->Robot().Loading()) {
+                    std::this_thread::sleep_for(std::chrono::milliseconds(1));
+                }
+                drew = objects_->Robot().Complete();
+            }
+            if (!drew) {
                 empty.push_back(std::format("{}/{}", GroupName(object.group), object.name));
             }
             for (int frame = 0; frame < 2; ++frame) {
@@ -241,6 +249,12 @@ private:
             Aim(low, high);
         } else {
             object_ = &object;
+            if (object.kind == ObjectKind::Outfit) {
+                // The outfit picked, standing.
+                state_.robot = {.choice = objects_->Robot().OutfitChoice(object.source),
+                                .seed = state_.robot.seed,
+                                .number = state_.robot.number};
+            }
             objects_->Show(object, state_);
             Aim(objects_->Bounds().minimum, objects_->Bounds().maximum);
         }
@@ -375,7 +389,13 @@ private:
             Changed(BuildingStatePanel(building_, topFloor_, static_cast<int>(p_.floors), buildingSize_));
         } else {
             const DrawBounds bounds = objects_->Bounds();
-            if (ObjectStatePanel(*object_, state_, bounds.maximum - bounds.minimum)) {
+            bool changed = ObjectStatePanel(*object_, state_, bounds.maximum - bounds.minimum);
+            if (object_->kind == ObjectKind::Outfit) {
+                ImGui::Begin("Objects");
+                changed |= objects_->Robot().Panel(state_.robot);
+                ImGui::End();
+            }
+            if (changed) {
                 objects_->Show(*object_, state_);  // The camera stays.
             }
             ImGui::SetNextWindowPos(ImVec2{10.0F, 10.0F}, ImGuiCond_FirstUseEver);
@@ -552,7 +572,8 @@ private:
         if (object_ == nullptr) {
             SubmitLot();
         } else {
-            objects_->Submit(queue_, daylight_);
+            const std::chrono::duration<float> running = std::chrono::steady_clock::now() - started_;
+            objects_->Submit(queue_, daylight_, camera_.MakeCamera(width_, height_), running.count());
         }
         SetLights();
         renderer_.Render(scene_, queue_, camera_.MakeCamera(width_, height_));
