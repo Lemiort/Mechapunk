@@ -164,6 +164,11 @@ add_executable(
     ../app/RobotMotion.cpp
     RobotPicturesTests.cpp
     ../app/RobotPictures.cpp
+    # The boot's files are read without a graphics card too.
+    BootAssetsTests.cpp
+    ../app/BootAssets.cpp
+    ../app/RobotStore.cpp
+    ../app/MaterialPalette.cpp
 )
 # miniz: UpdateFiles.hpp extracts with it header-only (task AJ5, decision
 # 14); the mirror tests read UpdateApply.hpp, which is plain std::filesystem.
@@ -174,6 +179,8 @@ target_include_directories(layout_tests PRIVATE ${CMAKE_SOURCE_DIR}/tools/update
 target_compile_definitions(layout_tests PRIVATE
     MECHAPUNK_MODEL_DIR="${CMAKE_SOURCE_DIR}/assets/models"
     MECHAPUNK_ASSET_DIR="${CMAKE_SOURCE_DIR}/assets"
+    # The engine's assets and the game's, put together by the root CMakeLists.
+    MECHAPUNK_RUNTIME_DIR="${CMAKE_BINARY_DIR}"
     MECHAPUNK_ROBOT_DIR="${CMAKE_SOURCE_DIR}/assets/robots"
     MECHAPUNK_APP_DIR="${CMAKE_SOURCE_DIR}/app"
 )
@@ -200,5 +207,5 @@ if(Python3_Interpreter_FOUND)
     # number of rules still without a test (specs/007-test-coverage/plan.md):
     # lower it with every gap closed, never raise it.
     add_test(NAME TraceReport
-             COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/scripts/trace_report.py --check --max-gaps 12)
+             COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/scripts/trace_report.py --check --max-gaps 9)
 endif()

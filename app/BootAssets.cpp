@@ -71,6 +71,12 @@ const BootFailure* BootAssets::FirstRequiredFailure() const {
     return nullptr;
 }
 
+void BootAssets::RequireAll() const {
+    if (const BootFailure* failure = FirstRequiredFailure()) {
+        throw std::runtime_error(failure->path + ": " + failure->reason);
+    }
+}
+
 // REQ-219
 void EnqueueBootAssets(AsyncAssetLoader& loader, BootAssets& assets) {
     // A texture task: decode on a worker, throwing when the file cannot be

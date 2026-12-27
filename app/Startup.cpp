@@ -376,9 +376,7 @@ BootResult LoadWorldOnScreen(GLFWwindow& window, const Options& options) {
     // exits. The optional failures already warned per file when they
     // landed; nothing more to do here.
     // REQ-220
-    if (const BootFailure* failure = assets.FirstRequiredFailure()) {
-        throw std::runtime_error(failure->path + ": " + failure->reason);
-    }
+    assets.RequireAll();
 
     // The city view is made inside the Game, from the finished renderer
     // and the store's models; the window keeps this last frame until the

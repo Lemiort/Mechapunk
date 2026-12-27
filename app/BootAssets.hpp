@@ -144,6 +144,9 @@ struct BootAssets {
     // file loaded: the one failure the boot ends on, rethrown as today's
     // LoadTexture throw does.
     [[nodiscard]] const BootFailure* FirstRequiredFailure() const;
+    // Throws that failure, naming the file, for main to log and exit on.
+    // REQ-220
+    void RequireAll() const;
 };
 
 // One model from what the boot prepared: nullptr when nothing was prepared
