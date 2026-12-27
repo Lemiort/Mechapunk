@@ -404,7 +404,7 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 
 | REQ | Status | Rule | Code | Tests |
 | --- | --- | --- | --- | --- |
-| REQ-121 | Implemented | A building saves its lot (lotWidth along the street, lotDepth back from it, in metres); validation refuses a lot under the style's least or over 32 m. | `sim/include/mechapunk/sim/City.hpp:206`, `sim/src/Validation.cpp:96` | `tests/CityRulesTests.cpp:55` |
+| REQ-121 | Implemented | A building saves its lot (lotWidth along the street, lotDepth back from it, in metres); validation refuses a lot under its style's least or over its s… | `sim/include/mechapunk/sim/City.hpp:206`, `sim/src/Validation.cpp:96` | `tests/CityRulesTests.cpp:55` |
 | REQ-122 | Implemented | [retired-save] Save format v69: a building's lot is saved; the oldest supported version is 69, no migration; fixture v69-city.json. | — | — |
 | REQ-123 | Implemented | LotFor sizes a lot: the style's least plus a share of the room up to the style's most, which may pass 32 m (REQ-172) (from an id hash and centrality);… | `sim/include/mechapunk/sim/architect/BuildingPlan.hpp:58` | `tests/BuildingPlanTests.cpp:195`, `tests/BuildingPlanTests.cpp:227` |
 | REQ-124 | Implemented | The view stands, picks, signs and scaffolds buildings on their own lot (centre offset by street/2 + 1.6 m pavement + lot/2), not the fixed 26 x 22. | `app/CityPicking.cpp:89`, `app/CityView.cpp:218` | — |
