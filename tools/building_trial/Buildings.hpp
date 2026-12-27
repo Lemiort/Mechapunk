@@ -5,6 +5,7 @@
 // cells, and its pieces as the game draws them, chosen by kind.
 
 #include <cstdint>
+#include <filesystem>
 #include <functional>
 #include <map>
 #include <memory>
@@ -51,6 +52,9 @@ struct BuildingTrial {
                                             const std::function<bool(const KitPiece&)>& keep);
     static std::vector<trial::Item> ItemsOf(CityView& view, const trial::TrialBuilding& building, std::span<const KitDraw> draws);
     static const KitMeshes& Meshes(CityView& view);
+    // Writes what the view draws for sites, parks, platforms and depots
+    // (Draws.cpp). The view cannot draw pictures afterwards.
+    static void WriteDraws(CityView& view, const std::filesystem::path& file);
     // Gives the building its simple form, as CityView::AddKit does.
     static void SetSimple(CityView& view, const trial::TrialBuilding& building, BuildingBatches& batches);
     // Whether viaducts far away are drawn as beams.

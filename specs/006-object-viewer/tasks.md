@@ -19,8 +19,8 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Commit `specs/006-object-viewer/`, `CLAUDE.md` and the updated registry files, then run `graphify update .` and check on the fresh `graphify-out/GRAPH_REPORT.md` that no other module depends on the functions the plan moves out of `CityView` (plan.md "Gate 1")
-- [ ] T002 Before any code moves, save the reference pictures of quickstart.md "The game's picture is unchanged" with `tools/building_trial/main.cpp` into a folder outside the repository, and give `tools/building_trial/main.cpp` an option `--draws <file>` that writes the mesh, position and material of everything the city view draws for sites, parks, platforms and depots, sorted; save that file for the reference city with the pictures, and use a second city for any of these objects the first one lacks
+- [X] T001 Commit `specs/006-object-viewer/`, `CLAUDE.md` and the updated registry files, then run `graphify update .` and check on the fresh `graphify-out/GRAPH_REPORT.md` that no other module depends on the functions the plan moves out of `CityView` (plan.md "Gate 1")
+- [X] T002 Before any code moves, save the reference pictures of quickstart.md "The game's picture is unchanged" with `tools/building_trial/main.cpp` into a folder outside the repository, and give `tools/building_trial/main.cpp` an option `--draws <file>` that writes the mesh, position and material of everything the city view draws for sites, parks, platforms and depots, sorted; save that file for the reference city with the pictures, and use a second city for any of these objects the first one lacks
 
 ## Phase 2: Foundational - the list and the draws (blocks every story)
 

@@ -40,6 +40,8 @@ struct Options {
     std::string parts{"tdwsnhfvcb"};
     // Compare styles by buildings made with this seed instead of the city's.
     std::uint64_t samples{0};
+    // Write what the view draws here, and nothing else.
+    fs::path draws;
 };
 
 std::optional<Options> Parse(int argc, char** argv) {
@@ -55,6 +57,8 @@ std::optional<Options> Parse(int argc, char** argv) {
             options.out = value;
         } else if (name == "--parts") {
             options.parts = value;
+        } else if (name == "--draws") {
+            options.draws = value;
         } else if (name == "--samples") {
             options.samples = std::stoull(value);
         } else {
@@ -137,6 +141,10 @@ void Run(const Options& options) {
     Stage stage(options.save, options.settings, options.out, options.samples);
     std::println("{} buildings, {} robots; {}", stage.buildings_.size(), stage.frame_->robots.size(),
                  reinterpret_cast<const char*>(glGetString(GL_RENDERER)));
+    if (!options.draws.empty()) {
+        BuildingTrial::WriteDraws(*stage.city_, options.draws);
+        return;
+    }
     const auto wants = [&](char part) { return options.parts.contains(part); };
     if (wants('t')) {
         MeasureViews(stage, "today", Draw::Today, true);
@@ -183,7 +191,7 @@ int main(int argc, char** argv) {
     try {
         std::optional<Options> options = Parse(argc, argv);
         if (!options) {
-            std::println(stderr, "usage: mechapunk-building-trial --save FILE [--settings FILE] [--out DIR] [--parts tdwsnhfvcb] [--samples SEED]");
+            std::println(stderr, "usage: mechapunk-building-trial --save FILE [--settings FILE] [--out DIR] [--parts tdwsnhfvcb] [--samples SEED] [--draws FILE]");
             return 2;
         }
         // The paths given are the caller's; the game's files sit beside the exe.
@@ -191,6 +199,9 @@ int main(int argc, char** argv) {
         options->out = fs::absolute(options->out);
         if (!options->settings.empty()) {
             options->settings = fs::absolute(options->settings);
+        }
+        if (!options->draws.empty()) {
+            options->draws = fs::absolute(options->draws);
         }
         fs::create_directories(options->out / "flight");
         fs::current_path(mechapunk::ExeFolder());

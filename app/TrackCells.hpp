@@ -19,6 +19,8 @@
 
 namespace mechapunk {
 
+struct BuildingTrial;
+
 class TrackCells {
 public:
     // Forgets everything, for track that is laid anew.
@@ -32,6 +34,7 @@ public:
     bool beams{true};
 
 private:
+    friend struct BuildingTrial;  // REQ-259: tools/building_trial
     struct Cell {
         std::vector<StaticCopy> nearCopies;
         std::vector<StaticCopy> farCopies;
