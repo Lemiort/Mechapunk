@@ -304,22 +304,13 @@ void DrawProperty(const std::vector<sim::DailyStats>& history, const WorldFrame&
     // city the view holds: the style is saved with each building, so there is
     // no counter of its own (task I, step I7).
     theme::Section("Buildings by style (sites going up left out)");
-    constexpr std::size_t kStyles = static_cast<std::size_t>(sim::BuildingStyle::Dorm) + 1;
-    std::array<std::array<std::uint32_t, 2>, kStyles> byStyle{};
-    for (const sim::Building& building : city.City().buildings) {
-        // A site is a scaffold, not yet the style it carries.
-        if (ProjectOn(frame, building.id) != nullptr) {
-            continue;
-        }
-        ++byStyle.at(static_cast<std::size_t>(building.style))
-              .at(building.kind == sim::BuildingKind::Habitat ? 0 : 1);
-    }
+    const auto byStyle = CountStyles(frame, city.City());
     if (ImGui::BeginTable("styles", 3, ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerV)) {
         ImGui::TableSetupColumn("Style");
         ImGui::TableSetupColumn("Habitats");
         ImGui::TableSetupColumn("Workplaces");
         ImGui::TableHeadersRow();
-        for (std::size_t style = 0; style != kStyles; ++style) {
+        for (std::size_t style = 0; style != byStyle.size(); ++style) {
             ImGui::TableNextRow();
             ImGui::TableNextColumn();
             ImGui::TextUnformatted(

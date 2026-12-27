@@ -7,7 +7,7 @@ The same tree gives the same report: no timestamps, every list sorted.
 
 - REQs in the registry: 296 (285 implemented rules, 10 open, 1 paused)
 - Code coverage: 263 of 263 rules with code of their own (100.0%) carry an implementation tag
-- Test coverage: 234 of 251 testable rules (93.2%) carry a test tag; 17 are genuine test gaps
+- Test coverage: 235 of 251 testable rules (93.6%) carry a test tag; 16 are genuine test gaps
 - No test expected: 20 visual rules, checked by eye, and 14 retired-save or historical-proof rules
 
 ### Anomalies
@@ -31,9 +31,9 @@ The same tree gives the same report: no timestamps, every list sorted.
   REQ-001, REQ-002, REQ-003, REQ-004, REQ-014, REQ-031, REQ-034, REQ-077, REQ-134, REQ-138, REQ-196
   REQ-199, REQ-202, REQ-203, REQ-204, REQ-205, REQ-206, REQ-214, REQ-217, REQ-225
 - Visual rules that carry a test tag, so the marker is wrong (0): none
-- Testable rules with no test tag, the genuine test gaps (17):
-  REQ-043, REQ-124, REQ-158, REQ-197, REQ-198, REQ-200, REQ-201, REQ-219, REQ-220, REQ-221, REQ-222
-  REQ-223, REQ-224, REQ-232, REQ-233, REQ-241, REQ-266
+- Testable rules with no test tag, the genuine test gaps (16):
+  REQ-124, REQ-158, REQ-197, REQ-198, REQ-200, REQ-201, REQ-219, REQ-220, REQ-221, REQ-222, REQ-223
+  REQ-224, REQ-232, REQ-233, REQ-241, REQ-266
 - Code tags for REQs the registry does not know (0): none
 - Open or paused steps missing from the ROADMAP recommended order (0): none
 - Registry entries breaking the one-entry-per-line format (0): none
@@ -66,7 +66,7 @@ Covered counts a rule with both a code tag and a test tag, plus the test-side ru
 | animated-robots.md | 8 | 0 | 8 | 8 | 0 | 8/8 (100%) |
 | building-lab.md | 8 | 0 | 7 | 7 | 0 | 7/8 (88%) |
 | building-levels.md | 7 | 0 | 6 | 6 | 0 | 6/7 (86%) |
-| buildings-and-kit.md | 46 | 1 | 41 | 38 | 0 | 38/46 (83%) |
+| buildings-and-kit.md | 46 | 1 | 41 | 39 | 0 | 39/46 (85%) |
 | businesses-and-venues.md | 13 | 4 | 13 | 13 | 0 | 13/13 (100%) |
 | construction.md | 30 | 2 | 27 | 26 | 2 | 25/28 (89%) |
 | economy-and-banks.md | 5 | 0 | 5 | 5 | 0 | 5/5 (100%) |
@@ -81,7 +81,7 @@ Covered counts a rule with both a code tag and a test tag, plus the test-side ru
 | testing-and-tooling.md | 10 | 1 | 6 | 10 | 0 | 10/10 (100%) |
 | ui-and-chronicle.md | 14 | 1 | 14 | 10 | 4 | 10/10 (100%) |
 | walks-and-routes.md | 13 | 0 | 13 | 13 | 0 | 13/13 (100%) |
-| **All files** | 285 | 11 | 268 | 234 | 20 | 233/265 (88%) |
+| **All files** | 285 | 11 | 268 | 235 | 20 | 234/265 (88%) |
 
 ## 4. Traceability matrix
 
@@ -136,7 +136,7 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ-040 | Implemented | Lights follow buildings: neon signs of later-raised buildings get point lights, removed buildings' lights are recycled, roof beacons light. | `app/CityLights.cpp:130`, `app/NeonLights.hpp:30`, `app/NeonLights.hpp:43` | `tests/NeonLightsTests.cpp:18` |
 | REQ-041 | Implemented | Construction sites set the style at startSite from StyleOf at the final height; the finished building keeps it. | `sim/src/ConstructionSites.cpp:95` | `tests/SiteStyleTests.cpp:27` |
 | REQ-042 | Implemented | The inspector names the style on building and site pages ("a stepped block of 9 floors", "it will be a sawtooth yard of 5 floors"). | `app/Inspector.cpp:161` | `tests/CityStyleTests.cpp:87` |
-| REQ-043 | Implemented | The statistics Property tab counts buildings per style, habitats and workplaces apart, from the frame's city; no saved counter. | `app/Statistics.cpp:302` | — |
+| REQ-043 | Implemented | The statistics Property tab counts buildings per style, habitats and workplaces apart, from the frame's city; no saved counter. | `app/ProjectLists.hpp:39`, `app/Statistics.cpp:302` | `tests/ProjectListsTests.cpp:202` |
 | REQ-092 | Implemented | One building description - its floor plates - is read by the simulation, the outside, the interiors and the robots' ways, so inside and outside always… | `sim/src/architect/PlanRooms.cpp:16` | `tests/InteriorCutTests.cpp:108`, `tests/PlanFitsShellTests.cpp:51` |
 | REQ-093 | Implemented | Ten saved styles (Slab, Setback, Terraced, Gallery, Stacked, Staggered, PointTower, Skyscraper, TwinTowers, Shed) picked by hash; old styles gone; wor… | `sim/src/CityStyle.cpp:23` | `tests/CityStyleTests.cpp:43` |
 | REQ-094 | Implemented | The floor shape sets the rooms: a smaller floor holds fewer homes or workspaces; a home class that does not fit falls to the next smaller one. | `sim/src/architect/PlanRooms.cpp:208` | `tests/CityRulesTests.cpp:182` |
@@ -210,7 +210,7 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ-030 | Implemented | Site offices hire builders (crew of six, 07:00-15:00, wage 100); a finished site's office closes into a VacantStore and its builders are laid off. | `sim/src/Construction.cpp:128` | `tests/SiteOfficeTests.cpp:193` |
 | REQ-031 | Implemented | [visual] The view draws buildings under construction as scaffolds that regrow nightly and become finished buildings without a restart (AddBuilding/Rem… | `app/CityView.cpp:323` | visual |
 | REQ-032 | Implemented | Save formats v25-v26: each project saves costSoFar and the reason it started (v25); daily stats count projects started, finished and builders employed… | `sim/include/mechapunk/sim/Construction.hpp:47` | `tests/ConstructionCountersTests.cpp:100`, `tests/ConstructionCountersTests.cpp:140`, `tests/SiteSuppliesTests.cpp:174` |
-| REQ-033 | Implemented | The inspector project page (progress, cost, reason, builders) is linked from its building, owner and builder robot pages; ProjectLists functions are t… | `app/InspectorProject.cpp:1` | `tests/ProjectListsTests.cpp:159`, `tests/ProjectListsTests.cpp:199`, `tests/ProjectListsTests.cpp:228`, `tests/ProjectListsTests.cpp:250`, `tests/ProjectListsTests.cpp:277` |
+| REQ-033 | Implemented | The inspector project page (progress, cost, reason, builders) is linked from its building, owner and builder robot pages; ProjectLists functions are t… | `app/InspectorProject.cpp:1` | `tests/ProjectListsTests.cpp:161`, `tests/ProjectListsTests.cpp:225`, `tests/ProjectListsTests.cpp:254`, `tests/ProjectListsTests.cpp:276`, `tests/ProjectListsTests.cpp:303` |
 | REQ-034 | Implemented | [visual] The Statistics Property tab has a Construction section: a current projects table plus by-day plots of started, finished and builders. | `app/StatisticsConstruction.cpp:1` | visual |
 | REQ-035 | Implemented | Save formats v22-v26 each ship with a migration, fixture and tests. | — | `tests/EconomyTests.cpp:153`, `tests/SaveFixtureTests.cpp:46` |
 | REQ-044 | Implemented | Seed-town mode: city.seedTown/seedGridSize/seedDormFloors/seedWorkspaces lay out one dormitory with charging bay and diner, one workshop and free plot… | `sim/src/City.cpp:95` | `tests/SeedTownTests.cpp:39`, `tests/SeedTownTests.cpp:55`, `tests/SeedTownTests.cpp:111` |
@@ -257,7 +257,7 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ-011 | Implemented | An officer on shift turns a robbery into an arrest; a member who robbed in the last hour is arrested when an officer arrives; the fine goes to City Ha… | `sim/src/Gangs.cpp:296` | `tests/GangOfficerTests.cpp:521`, `tests/StagedCrimeTests.cpp:172` |
 | REQ-012 | Implemented | Officers patrol venues the city was robbed in over the last hour, so arrests follow the crime's geography. | `sim/src/BehaviourPatrols.cpp:49` | `tests/StagedCrimeTests.cpp:252` |
 | REQ-013 | Implemented | Rival gang members in one room lose 30 affinity and fight at 1%; gang outings concentrate near own or rival turf so rivals actually meet. | `sim/src/Gangs.cpp:363` | `tests/GangOfficerTests.cpp:477`, `tests/StagedCrimeTests.cpp:68`, `tests/StagedCrimeTests.cpp:349` |
-| REQ-014 | Implemented | [visual] The Statistics Crime tab plots robberies, robbed credits, arrests, fights and gang members, with a linked gang table. | `app/Statistics.cpp:435` | visual |
+| REQ-014 | Implemented | [visual] The Statistics Crime tab plots robberies, robbed credits, arrests, fights and gang members, with a linked gang table. | `app/Statistics.cpp:426` | visual |
 | REQ-015 | Implemented | The gang inspector page shows colour, turf, relations, members, recent crimes and rivals in turf; a gang link opens the page and moves the camera to i… | `app/InspectorGang.cpp:90` | `tests/GangListsTests.cpp:83`, `tests/GangListsTests.cpp:112`, `tests/GangListsTests.cpp:210` |
 | REQ-016 | Implemented | Each robot's frame carries its gang's colour (`gangColor`, 0 for none) for the city view. Not shown for now: robots drawn from parts (REQ-284) have no… | `app/SimulationHost.cpp:433` | `tests/PlaceRulesTests.cpp:339` |
 | REQ-017 | Implemented | Save format v20: arrests name the arresting officer - the chronicle reads "X arrested Y", the officer remembers "arrested <robber>" and the robber "ar… | `sim/src/Gangs.cpp:297` | `tests/GangOfficerTests.cpp:522`, `tests/SocialTests.cpp:70`, `tests/StagedCrimeTests.cpp:173`, `tests/WorldTests.cpp:376` |

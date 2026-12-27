@@ -64,6 +64,19 @@ const sim::Project* ProjectOn(const WorldFrame& frame, sim::EntityId building) {
     return &*found;
 }
 
+std::array<std::array<std::uint32_t, 2>, kBuildingStyles> CountStyles(const WorldFrame& frame,
+                                                                      const sim::City& city) {
+    std::array<std::array<std::uint32_t, 2>, kBuildingStyles> count{};
+    for (const sim::Building& building : city.buildings) {
+        if (ProjectOn(frame, building.id) != nullptr) {
+            continue;
+        }
+        ++count.at(static_cast<std::size_t>(building.style))
+              .at(building.kind == sim::BuildingKind::Habitat ? 0 : 1);
+    }
+    return count;
+}
+
 ProjectLot LotOf(const WorldFrame& frame, const sim::Project& project) {
     if (frame.city == nullptr) {
         return {};

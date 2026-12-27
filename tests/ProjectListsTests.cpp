@@ -6,6 +6,8 @@
 
 #include <gtest/gtest.h>
 
+#include <algorithm>
+#include <cstddef>
 #include <cstdint>
 #include <functional>
 #include <limits>
@@ -193,6 +195,30 @@ TEST(ProjectLists, BuildersAreListedUnderTheirSite) {
     ASSERT_TRUE(finished.IsValid());
     EXPECT_TRUE(BuildersOf(*frame, rooms, finished).empty());
     EXPECT_TRUE(BuildersOf(*frame, rooms, sim::EntityId{}).empty());
+}
+
+// CountStyles: every finished building once, under its style and side; a site is
+// left out until its project ends.
+// REQ-043
+TEST(ProjectLists, BuildingsAreCountedByStyleOnceFinished) {
+    const sim::World world = sim::World::Generate({.seed = 3, .robots = 300});
+    sim::WorldState state = world.State();
+    const auto [site, trust] = HabitatAndTrust(state);
+    ASSERT_TRUE(site.IsValid());
+    const auto before = mechapunk::CountStyles(*MakeWorldFrame(state, MakeEconomy(state)), state.city);
+    for (std::size_t style = 0; style != before.size(); ++style) {
+        for (const bool habitat : {true, false}) {
+            const auto expected = std::ranges::count_if(state.city.buildings, [&](const sim::Building& building) {
+                return static_cast<std::size_t>(building.style) == style &&
+                       (building.kind == sim::BuildingKind::Habitat) == habitat;
+            });
+            EXPECT_EQ(before.at(style).at(habitat ? 0 : 1), expected) << style;
+        }
+    }
+    Raise(state, site, trust, 20);
+    auto expected = before;
+    --expected.at(static_cast<std::size_t>(state.city.FindBuilding(site)->style)).at(0);
+    EXPECT_EQ(mechapunk::CountStyles(*MakeWorldFrame(state, MakeEconomy(state)), state.city), expected);
 }
 
 // ProjectsOf: only `owner`'s sites, in the saved order (by building id).

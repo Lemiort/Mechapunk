@@ -1,5 +1,8 @@
 #pragma once
 
+#include <array>
+#include <cstddef>
+#include <cstdint>
 #include <vector>
 
 #include "mechapunk/sim/City.hpp"
@@ -30,6 +33,13 @@ std::vector<const sim::Project*> ProjectsOf(const WorldFrame& frame,
 // `IsUnderConstruction` does.
 [[nodiscard]] const sim::Project* ProjectOn(const WorldFrame& frame,
                                             sim::EntityId building);
+
+// The finished buildings of each style, habitats first and workplaces and venues
+// second. A site is a scaffold, not yet the style it carries.
+// REQ-043
+inline constexpr std::size_t kBuildingStyles = static_cast<std::size_t>(sim::BuildingStyle::Dorm) + 1;
+[[nodiscard]] std::array<std::array<std::uint32_t, 2>, kBuildingStyles> CountStyles(const WorldFrame& frame,
+                                                                                    const sim::City& city);
 
 // Where a project stands: the building it raises and its entrance node. The
 // building stands on the lot of its frontage (task X); the corner records
