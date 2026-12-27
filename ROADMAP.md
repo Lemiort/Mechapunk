@@ -4,7 +4,7 @@ Where the game and its engine stand, and what is left, as of 2026-12-22,
 audited against the code. Plans for every remaining task, cut into steps
 that fit a small model, live in the requirements registry - the index
 `docs/REQUIREMENTS.md` and the per-feature files under
-`docs/requirements/` (REQ-242..REQ-295; read one feature file or grep a
+`docs/requirements/` (REQ-242..REQ-296; read one feature file or grep a
 REQ id, never every file), indexed by `docs/IMPLEMENTATION_GUIDE.md`. The
 2026-12-22 audit marked seven of those REQs Implemented (243, 245, 246,
 248, 249, 250, 255), six more landed on 2026-12-23 (264 to 269), seven on
@@ -82,7 +82,7 @@ see the Update button on their menu (task AJ), and updating stays optional.
 | M3 Needs and the economy | Done: charge, condition, social, fun; wages, rent, debt, venues, evenings out, days off |
 | M4 Social life | Done: interests, talks, bonds (friend, close friend, rival), memories. The chronicle is saved and searchable: the Statistics Chronicle tab lists newest first, with group, day-range and name filters (task C, REQ-022) |
 | M5 Atmosphere | Done: day and night, neon signs, street lamps, room lamps, walking animation, emissive surfaces, HDR, tone mapping, bloom, weather and rain |
-| M6 Scale and depth | **Partly done**: simulation on a worker thread, breakdowns and repairs (wear, clinics, black markets, scrapping, newcomers), a closed economy with banks, a central bank, corporations, property, venue staff, daily budgets and a market price for supplies, venues and workspaces opening and closing with demand, City Hall with taxes and support, a central bank rate, daily statistics, police officers who patrol venues, and metro drivers who walk to their trains and drive them. Since then: organization pages and links everywhere (task A), gangs (B), the chronicle (C), construction and a town that grows from one dormitory (D, K), body parts (L), track as Bézier segments with a timetable (N), booked routes with elevators and train places (O), ten building styles from floor plates (R). **Open: the sanitized test build (U1 = REQ-242), the business remainder (REQ-244, 247, 251, 252), venues in construction (REQ-253, 254, 256, 257; V3 landed), the object viewer (REQ-258..261, 293..295), Z7's rest rule (REQ-262); items (P) is paused (REQ-263)** |
+| M6 Scale and depth | **Partly done**: simulation on a worker thread, breakdowns and repairs (wear, clinics, black markets, scrapping, newcomers), a closed economy with banks, a central bank, corporations, property, venue staff, daily budgets and a market price for supplies, venues and workspaces opening and closing with demand, City Hall with taxes and support, a central bank rate, daily statistics, police officers who patrol venues, and metro drivers who walk to their trains and drive them. Since then: organization pages and links everywhere (task A), gangs (B), the chronicle (C), construction and a town that grows from one dormitory (D, K), body parts (L), track as Bézier segments with a timetable (N), booked routes with elevators and train places (O), ten building styles from floor plates (R). **Open: the sanitized test build (U1 = REQ-242), the business remainder (REQ-244, 247, 251, 252), venues in construction (REQ-253, 254, 256, 257; V3 landed), the object viewer (REQ-258..261, 293..296), Z7's rest rule (REQ-262); items (P) is paused (REQ-263)** |
 
 Also done since the plan was written:
 
@@ -244,7 +244,7 @@ The open tasks and their order are in section 8 of
 `docs/IMPLEMENTATION_GUIDE.md`. In short: U1, the one-command sanitized test build
 (REQ-242);
 then V, venues in construction (V1 → V2 → V4 → V5: REQ-253, 254, 256,
-257, V3 landed); then W, the object viewer (W1 → W7: REQ-258..REQ-261, REQ-293, REQ-295, REQ-294);
+257, V3 landed); then W, the object viewer (W1 → W8: REQ-258..REQ-261, REQ-293, REQ-295, REQ-294, REQ-296);
 then the rest of Y (Y2 → Y5 → Y9 → Y10: REQ-244, 247, 251, 252); then
 Z7, the rest rule (REQ-262). P (items) is paused (REQ-263).
 

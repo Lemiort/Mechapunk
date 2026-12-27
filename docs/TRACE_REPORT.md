@@ -5,7 +5,7 @@ The same tree gives the same report: no timestamps, every list sorted.
 
 ## 1. Project health
 
-- REQs in the registry: 295 (277 implemented rules, 17 open, 1 paused)
+- REQs in the registry: 296 (277 implemented rules, 18 open, 1 paused)
 - Code coverage: 261 of 277 implemented rules (94.2%) carry an implementation tag
 - Test coverage: 176 of 277 implemented rules (63.5%) carry a test tag
 
@@ -61,6 +61,7 @@ In the order ROADMAP.md recommends ("Recommended next"):
 | REQ-293 | building-lab.md | Open | W5 - A robot put together part by part |
 | REQ-295 | building-lab.md | Open | W6 - A robot's parts and clothes as objects of their own |
 | REQ-294 | building-lab.md | Open | W7 - The switch for levels of detail |
+| REQ-296 | building-lab.md | Open | W8 - The viewer in the download |
 | REQ-244 | businesses-and-venues.md | Open | Y2 - Business names |
 | REQ-247 | businesses-and-venues.md | Open | Y5 - Who builds a workplace |
 | REQ-251 | businesses-and-venues.md | Open | Y9 - Businesses in the inspector, statistics and chronicle |
@@ -75,7 +76,7 @@ Covered counts a rule with both a code tag and a test tag, plus the test-side ru
 | Feature file | Implemented | Open/Paused | Code tagged | Test tagged | Covered |
 | --- | ---: | ---: | ---: | ---: | --- |
 | animated-robots.md | 8 | 0 | 7 | 7 | 6/8 (75%) |
-| building-lab.md | 0 | 7 | 0 | 0 | 0/0 |
+| building-lab.md | 0 | 8 | 0 | 0 | 0/0 |
 | building-levels.md | 7 | 0 | 6 | 6 | 6/7 (86%) |
 | buildings-and-kit.md | 46 | 1 | 41 | 20 | 20/46 (43%) |
 | businesses-and-venues.md | 13 | 4 | 13 | 12 | 12/13 (92%) |
@@ -92,7 +93,7 @@ Covered counts a rule with both a code tag and a test tag, plus the test-side ru
 | testing-and-tooling.md | 10 | 1 | 6 | 6 | 6/10 (60%) |
 | ui-and-chronicle.md | 14 | 1 | 14 | 9 | 9/14 (64%) |
 | walks-and-routes.md | 13 | 0 | 13 | 10 | 10/13 (77%) |
-| **All files** | 277 | 18 | 261 | 170 | 169/277 (61%) |
+| **All files** | 277 | 19 | 261 | 170 | 169/277 (61%) |
 
 ## 4. Traceability matrix
 
@@ -122,6 +123,7 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ-293 | Open | W5 - A robot put together part by part | — | — |
 | REQ-294 | Open | W7 - The switch for levels of detail | — | — |
 | REQ-295 | Open | W6 - A robot's parts and clothes as objects of their own | — | — |
+| REQ-296 | Open | W8 - The viewer in the download | — | — |
 
 ### building-levels.md
 

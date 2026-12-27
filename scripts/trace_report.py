@@ -70,7 +70,7 @@ RECOMMENDED_ORDER = (
     "REQ-242",
     "REQ-253", "REQ-254", "REQ-256", "REQ-257",
     "REQ-258", "REQ-259", "REQ-260", "REQ-261", "REQ-293", "REQ-295",
-    "REQ-294",
+    "REQ-294", "REQ-296",
     "REQ-244", "REQ-247", "REQ-251", "REQ-252",
     "REQ-262",
     "REQ-263",
