@@ -174,6 +174,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | staged-city | 9k | `Staged.hpp`, `StagedCityTests.cpp`: what construction raises and when, rents, banks, move-out, zoning and growth told, on staged towns |
 | functional | 4k | `Functional.hpp`, `Functional.cpp`, `CityHousingClaims.cpp`, `MetroGrowthClaims.cpp` (tests/functional): claims about whole generated cities, held on a share of seeds 1-20; `ctest -L functional` |
 | selection | 4k | `Selection.hpp`, `GameSelection.cpp`, `SelectionTests.cpp`: what a click or a link selects |
+| street-door | 11k | `StreetDoor.hpp`, `StreetDoor.cpp`, `PlanWays.hpp`, `InteriorCut.hpp`, `BuildingOrnaments.cpp`: the front door drawn where the robots step out |
 | life-rules | 15k | `Staged.hpp`, `World.hpp`, `LifeRulesTests.cpp`: needs, wear in a fight, newcomers, late commuters, walk rounding, owners never fired |
 | city-rules | 11k | `City.hpp`, `Land.hpp`, `CityRulesTests.cpp`: lots and frontages refused, empty units, malls, floors and cores, station track, the redevelopment draws |
 | facade-rules | 5k | `BuildingKit.hpp`, `SignAds.hpp`, `FacadeRulesTests.cpp`: walls, roofs, window rhythm, lit windows, posters |

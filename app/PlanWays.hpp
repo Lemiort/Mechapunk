@@ -57,6 +57,13 @@ namespace mechapunk {
                                            std::uint32_t floor, const LabUnit& unit,
                                            std::optional<glm::vec3> from);
 
+// Where along the street a building's front door stands, in raw lot metres: by
+// the lobby where the ground floor has one, else before the core, in the glass
+// of the nearest bay. Every way that leaves by the core ends here. Nothing
+// where the ground floor has no core.
+// REQ-113
+[[nodiscard]] std::optional<float> StreetDoorOf(const KitParams& params, const LabInterior& interior);
+
 // The way out of a room the plan has no unit for (`RoomUnitsOf` left it
 // none): from the hall of `floor`'s core (`CorePoint`) down the stair and
 // out the way `WayOut` leaves the core, in the same lot-centred metres. A

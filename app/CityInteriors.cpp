@@ -3,6 +3,7 @@
 // tiles and the robots inside.
 
 #include "CityView.hpp"
+#include "StreetDoor.hpp"
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
@@ -137,7 +138,7 @@ void CityView::OpenInteriorOf(const sim::Building& building) {
                              .replan = ReplanInterior(building, projects),
                              .floor = std::numeric_limits<std::uint32_t>::max()};
     // The building's massing from the kit, with interiors off.
-    interior_->massing = GenerateBuilding(PlanParamsOf(building));
+    interior_->massing = GenerateBuilding(DrawnParamsOf(building));
     // The rooms and ways read off the plans before this re-plan - the plans
     // alone, without the furniture the spots stand on - go.
     std::erase_if(floorRooms_, [&](const auto& entry) { return entry.first.first == building.id.value; });

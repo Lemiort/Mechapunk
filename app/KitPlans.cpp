@@ -14,14 +14,14 @@
 #include "BuildingKit.hpp"
 #include "FacadeKinds.hpp"
 #include "InteriorWindows.hpp"
-#include "mechapunk/sim/architect/BuildingPlan.hpp"
+#include "StreetDoor.hpp"
 
 namespace mechapunk {
 namespace {
 
 KitPlan PlanKit(const KitSite& site, const KitMeshes& meshes, const TileCatalogue* tiles) {
     KitPlan plan;
-    const KitParams params = PlanParamsOf(*site.building);
+    const KitParams params = DrawnParamsOf(*site.building);
     // REQ-116
     std::vector<KitPiece> pieces = GenerateBuilding(params);
     // Before the pieces are parted, as the facades name them by place.

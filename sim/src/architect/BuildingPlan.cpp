@@ -103,7 +103,8 @@ KitParams PlanParamsOf(const sim::Building& building) {
     params.seed = building.id.value;
     params.floorHeight = kPlanFloorHeight;
     params.interiors = false;
-    // doorX stays unset: the kit centres the portal on the front block.
+    // doorX stays unset here: the interior is planned from these params, and the
+    // view sets the door by that plan (DrawnParamsOf in app/StreetDoor.hpp).
     // The lab's own params, clamped as the lab clamps them (the podium, the
     // wings): the city draws the building the lab designs, and the plan its
     // rooms are read from (`HabitatPlanParams`) stands in the same massing.

@@ -196,10 +196,15 @@ void Builder::Entrance() {
     if (p_.style == MiniMarket || p_.style == Mall || p_.style == Cinema || p_.style == Theater) {
         return;
     }
+    // The widest block on the street, or the one the door is asked for in.
+    const auto holdsDoor = [this](const Mass& mass) {
+        return p_.doorX && static_cast<float>(mass.x0) < *p_.doorX && *p_.doorX < static_cast<float>(mass.x1);
+    };
     const Mass* front = nullptr;
     for (const Mass& mass : masses_) {
         if (mass.kind == MassKind::Block && mass.firstFloor == 0 && mass.z1 == p_.lotDepth && mass.endFloor >= 2 &&
-            (front == nullptr || mass.x1 - mass.x0 > front->x1 - front->x0)) {
+            (front == nullptr || std::pair{holdsDoor(mass), mass.x1 - mass.x0} >
+                                     std::pair{holdsDoor(*front), front->x1 - front->x0})) {
             front = &mass;
         }
     }

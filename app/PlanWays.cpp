@@ -290,6 +290,12 @@ glm::vec3 ClampInto(const LabRect& rect, glm::vec3 want) {
 }
 
 
+// The ground floor's lobby, or null.
+const LabUnit* LobbyOf(const LabFloorPlan& ground) {
+    const auto found = std::ranges::find(ground.units, LabSpace::Lobby, &LabUnit::kind);
+    return found != ground.units.end() ? &*found : nullptr;
+}
+
 // The rest of a way from the core's hall of `floor`: down the stair to the
 // ground floor, then out - on an open floor past the core's open +z side to
 // the pavement, on a corridor floor through the corridor to the lobby where
@@ -306,9 +312,8 @@ void LeaveCore(std::vector<NavPoint>& stops, const KitParams& params, const LabI
     const auto add = [&](glm::vec3 position, std::uint32_t level, bool outside = false) {
         stops.push_back({.position = position, .floor = level, .outside = outside});
     };
-    const auto pavement = [&](float want, bool snap) {
-        add({snap ? SnapToGlass(plan, params, want) : want, 0.0F, inside.z1 + wall + 0.8F}, 0, true);
-    };
+    const float door = StreetDoorOf(params, interior).value_or(SnapToGlass(plan, params, coreMiddle));
+    const auto pavement = [&] { add({door, 0.0F, inside.z1 + wall + 0.8F}, 0, true); };
     const Stair stair = StairOf(params, interior);
     if (floor > 0 && hasCore && stair.flight > 0) {
         for (const NavPoint& point : StairPoints(stair, floor, 0)) {
@@ -317,7 +322,7 @@ void LeaveCore(std::vector<NavPoint>& stops, const KitParams& params, const LabI
     }
     if (!plan.corridor) {
         add({coreMiddle, 0.0F, core.z1 + 0.8F}, 0);
-        pavement(coreMiddle, true);
+        pavement();
         return;
     }
     const float corrX0 = plan.corridorX1 > plan.corridorX0 ? plan.corridorX0 : inside.x0;
@@ -326,22 +331,15 @@ void LeaveCore(std::vector<NavPoint>& stops, const KitParams& params, const LabI
     const bool coreBehind = std::abs(core.z1 - plan.corridorZ0) < 0.01F;
     const float gapZ = coreBehind ? plan.corridorZ0 : plan.corridorZ1;
     const auto ground = std::ranges::find(interior.floors, 0U, &LabFloorPlan::floor);
-    const LabUnit* lobby = nullptr;
-    if (ground != interior.floors.end()) {
-        const auto found = std::ranges::find_if(ground->units,
-                                                [](const LabUnit& other) { return other.kind == LabSpace::Lobby; });
-        if (found != ground->units.end()) {
-            lobby = &*found;
-        }
-    }
+    const LabUnit* lobby = ground != interior.floors.end() ? LobbyOf(*ground) : nullptr;
     add({coreMiddle, 0.0F, gapZ}, 0);
     if (lobby != nullptr) {
         add({std::clamp(lobby->doorX, corrX0, corrX1), 0.0F, corrZ}, 0);
         add({lobby->doorX, 0.0F, (lobby->rect.z0 + lobby->rect.z1) * 0.5F}, 0);
-        pavement(lobby->doorX, true);
+        pavement();
     } else {
         add({coreMiddle, 0.0F, corrZ}, 0);
-        pavement(coreMiddle, true);
+        pavement();
     }
 }
 
@@ -461,8 +459,7 @@ std::vector<NavPoint> WayOut(const KitParams& params, const LabInterior& interio
                 add({coreMiddle, 0.0F, core.z1 - 0.6F}, floor);
                 descend();
                 add({coreMiddle, 0.0F, inside.z1 + wall}, 0);
-                add({unit.doorX, 0.0F, deckZ}, 0);
-                pavement(unit.doorX, false);
+                pavement(StreetDoorOf(params, interior).value_or(coreMiddle), false);
             }
         } else {
             // An open zone of a workplace: no door, across the open floor to
@@ -603,6 +600,17 @@ std::vector<NavPoint> WayOut(const KitParams& params, const LabInterior& interio
     }
     LeaveCore(stops, params, interior, plan, floor);
     return SubdivideWay(stops, shift);
+}
+
+std::optional<float> StreetDoorOf(const KitParams& params, const LabInterior& interior) {
+    const auto ground = std::ranges::find(interior.floors, 0U, &LabFloorPlan::floor);
+    if (ground == interior.floors.end() || ground->core.Width() < 1.0F) {
+        return std::nullopt;
+    }
+    // An open floor's lobby is a zone with no door of its own.
+    const LabUnit* lobby = ground->corridor ? LobbyOf(*ground) : nullptr;
+    return SnapToGlass(*ground, params,
+                       lobby != nullptr ? lobby->doorX : (ground->core.x0 + ground->core.x1) * 0.5F);
 }
 
 std::vector<NavPoint> WayFromCore(const KitParams& params, const LabInterior& interior,

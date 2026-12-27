@@ -21,6 +21,7 @@
 #include "PlanWays.hpp"
 #include "RobotAssets.hpp"
 #include "SimulationHost.hpp"
+#include "StreetDoor.hpp"
 #include "WaySources.hpp"
 #include "mechapunk/sim/World.hpp"
 #include "mechapunk/sim/architect/BuildingPlan.hpp"
@@ -127,7 +128,7 @@ TEST(PlaceRules, RobotsTakeTheirPlacesAtTheFurniture) {
 }
 
 // The street door stands where the plan asks for it, and in the middle of the
-// front with nothing asked - as in the game today, which asks for nothing.
+// front with nothing asked.
 TEST(PlaceRules, TheStreetDoorStandsWhereThePlanPutsIt) {
     mechapunk::KitParams params = mechapunk::DefaultsOf(LabStyle::Slab);
     params.lotWidth = 40;
@@ -142,6 +143,55 @@ TEST(PlaceRules, TheStreetDoorStandsWhereThePlanPutsIt) {
     EXPECT_NEAR(middleOf(), 0.0F, 0.01F);
     params.doorX = 12.0F;
     EXPECT_NEAR(middleOf(), 12.0F - half, 0.01F);
+}
+
+// Whoever leaves a building by its core steps out at the door drawn on its
+// front, wherever along the front the core stands.
+// REQ-113
+TEST(PlaceRules, RobotsStepOutAtTheDrawnStreetDoor) {
+    std::map<LabStyle, std::size_t> doors;
+    std::size_t offCentre = 0;
+    for (const std::uint64_t seed : {11U, 12U, 13U}) {
+        const sim::World world = sim::World::Generate({.seed = seed, .robots = 800});
+        for (const sim::Building& building : world.State().city.buildings) {
+            const mechapunk::KitParams drawn = mechapunk::DrawnParamsOf(building);
+            const auto pieces = mechapunk::GenerateBuilding(drawn);
+            const KitPiece* portal = PortalOf(pieces);
+            if (portal == nullptr) {
+                continue;  // A glass front all along, or a hall's own entrance.
+            }
+            ++doors[drawn.style];
+            const float door = (portal->minimum.x + portal->maximum.x) * 0.5F;
+            offCentre += std::abs(door) > 0.5F ? 1 : 0;
+            const float half = static_cast<float>(drawn.lotWidth) * 0.5F;
+            const auto masses = mechapunk::MassingOf(drawn);
+            EXPECT_TRUE(std::ranges::any_of(masses, [&](const mechapunk::Mass& mass) {
+                return mass.firstFloor == 0 && mass.z1 == drawn.lotDepth &&
+                       static_cast<float>(mass.x0) - half <= portal->minimum.x + 0.01F &&
+                       static_cast<float>(mass.x1) - half >= portal->maximum.x - 0.01F;
+            })) << building.name << ": the door hangs past its wall";
+            const mechapunk::InteriorReplan replan = mechapunk::ReplanInterior(building, {}, false);
+            for (std::uint32_t floor = 0; floor < building.floors; ++floor) {
+                const mechapunk::InteriorRead& read = replan.reads.at(replan.floorRead.at(floor));
+                const auto fromCore = mechapunk::WayFromCore(read.params, read.interior, floor);
+                if (!fromCore.empty()) {
+                    EXPECT_NEAR(fromCore.back().position.x, door, 0.01F) << building.name << " floor " << floor;
+                }
+                const mechapunk::LabFloorPlan* plan = mechapunk::FloorPlanOf(replan, floor);
+                if (plan == nullptr || floor == 0) {
+                    continue;  // The ground floor's shops and homes have doors of their own.
+                }
+                for (const mechapunk::LabUnit& unit : plan->units) {
+                    const auto way = mechapunk::WayOut(read.params, read.interior, floor, unit, std::nullopt);
+                    ASSERT_FALSE(way.empty());
+                    EXPECT_NEAR(way.back().position.x, door, 0.01F) << building.name << " floor " << floor;
+                }
+            }
+        }
+    }
+    EXPECT_GT(doors.size(), 5U);
+    EXPECT_GT(offCentre, 0U);
+    EXPECT_GT(doors[LabStyle::PoliceStation], 0U);
 }
 
 // Homes meet on the facade's bay lines, on both sides of a corridor or behind
