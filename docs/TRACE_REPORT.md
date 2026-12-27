@@ -7,7 +7,7 @@ The same tree gives the same report: no timestamps, every list sorted.
 
 - REQs in the registry: 296 (285 implemented rules, 10 open, 1 paused)
 - Code coverage: 263 of 263 rules with code of their own (100.0%) carry an implementation tag
-- Test coverage: 237 of 251 testable rules (94.4%) carry a test tag; 14 are genuine test gaps
+- Test coverage: 238 of 251 testable rules (94.8%) carry a test tag; 13 are genuine test gaps
 - No test expected: 20 visual rules, checked by eye, and 14 retired-save or historical-proof rules
 
 ### Anomalies
@@ -31,9 +31,9 @@ The same tree gives the same report: no timestamps, every list sorted.
   REQ-001, REQ-002, REQ-003, REQ-004, REQ-014, REQ-031, REQ-034, REQ-077, REQ-134, REQ-138, REQ-196
   REQ-199, REQ-202, REQ-203, REQ-204, REQ-205, REQ-206, REQ-214, REQ-217, REQ-225
 - Visual rules that carry a test tag, so the marker is wrong (0): none
-- Testable rules with no test tag, the genuine test gaps (14):
-  REQ-197, REQ-198, REQ-200, REQ-201, REQ-219, REQ-220, REQ-221, REQ-222, REQ-223, REQ-224, REQ-232
-  REQ-233, REQ-241, REQ-266
+- Testable rules with no test tag, the genuine test gaps (13):
+  REQ-197, REQ-198, REQ-200, REQ-219, REQ-220, REQ-221, REQ-222, REQ-223, REQ-224, REQ-232, REQ-233
+  REQ-241, REQ-266
 - Code tags for REQs the registry does not know (0): none
 - Open or paused steps missing from the ROADMAP recommended order (0): none
 - Registry entries breaking the one-entry-per-line format (0): none
@@ -75,13 +75,13 @@ Covered counts a rule with both a code tag and a test tag, plus the test-side ru
 | metro.md | 26 | 0 | 24 | 24 | 1 | 24/25 (96%) |
 | rendering-and-weather.md | 21 | 0 | 21 | 11 | 9 | 11/12 (92%) |
 | robots-and-bodies.md | 22 | 2 | 22 | 22 | 0 | 22/22 (100%) |
-| shell-and-updater.md | 23 | 0 | 23 | 7 | 3 | 7/20 (35%) |
+| shell-and-updater.md | 23 | 0 | 23 | 8 | 3 | 8/20 (40%) |
 | simulation-speed.md | 7 | 0 | 7 | 7 | 0 | 7/7 (100%) |
 | streets-and-lots.md | 14 | 0 | 13 | 13 | 0 | 13/14 (93%) |
 | testing-and-tooling.md | 10 | 1 | 6 | 10 | 0 | 10/10 (100%) |
 | ui-and-chronicle.md | 14 | 1 | 14 | 10 | 4 | 10/10 (100%) |
 | walks-and-routes.md | 13 | 0 | 13 | 13 | 0 | 13/13 (100%) |
-| **All files** | 285 | 11 | 268 | 237 | 20 | 236/265 (89%) |
+| **All files** | 285 | 11 | 268 | 238 | 20 | 237/265 (89%) |
 
 ## 4. Traceability matrix
 
@@ -95,7 +95,7 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ-278 | Implemented | Robots can have body parts and clothes as items of the city. `Item` gains the kinds `BodyPart` and `Garment` (neither stacks, each with the one materi… | `sim/include/mechapunk/sim/Items.hpp:52`, `sim/include/mechapunk/sim/Items.hpp:61`, `sim/include/mechapunk/sim/Items.hpp:87`, `sim/include/mechapunk/sim/Items.hpp:110`, `sim/include/mechapunk/sim/Wardrobe.hpp:5` +14 more | `tests/ItemTests.cpp:280`, `tests/WardrobeTests.cpp:1`, `tests/WardrobeTests.cpp:81`, `tests/WardrobeTests.cpp:113`, `tests/WardrobeTests.cpp:139` +6 more |
 | REQ-279 | Implemented | What a robot is made of and wears are its items, save version 84 (game 0.84.0). Every robot wears the parts and garments of the look `ChooseLook` draw… | `sim/include/mechapunk/sim/Save.hpp:28`, `sim/include/mechapunk/sim/Wardrobe.hpp:140`, `sim/include/mechapunk/sim/Wardrobe.hpp:145`, `sim/include/mechapunk/sim/Wardrobe.hpp:149`, `sim/include/mechapunk/sim/Wardrobe.hpp:154` +6 more | `tests/DressingTests.cpp:1`, `tests/ValidationTests.cpp:316` |
 | REQ-280 | Implemented | All parts, clips and pictures are in `assets/robots/` (103 parts, 64 outfits, 197 MB in 790 files, largest 18.7 MB) with `CREDITS.md`, copied beside t… | `scripts/pack_robot_parts.py:1` | `tests/RobotAssetsTests.cpp:233` |
-| REQ-281 | Implemented | The robot parts are loaded at the start and each robot's look comes from its items. `RobotLook` picks parts and fits through the outfit table; a missi… | `app/BootAssets.cpp:202`, `app/RobotLook.cpp:1`, `app/RobotStore.cpp:1`, `app/Startup.cpp:438` | `tests/RobotLookTests.cpp:1` |
+| REQ-281 | Implemented | The robot parts are loaded at the start and each robot's look comes from its items. `RobotLook` picks parts and fits through the outfit table; a missi… | `app/BootAssets.cpp:202`, `app/RobotLook.cpp:1`, `app/RobotStore.cpp:1`, `app/Startup.cpp:407` | `tests/RobotLookTests.cpp:1` |
 | REQ-282 | Implemented | The city draws its robots from their parts: walkers, riders and the robots of the open floor, standing, sitting, lying and walking, with today's place… | `app/CityRobots.cpp:278`, `app/CityRobots.cpp:294`, `app/CityView.cpp:601`, `app/CityView.hpp:90`, `app/Game.hpp:167` +10 more | `tests/RobotCrowdsTests.cpp:93`, `tests/RobotMotionTests.cpp:1`, `tests/ShadowReachTests.cpp:2`, `tests/SimulationHostTests.cpp:324` |
 | REQ-283 | Implemented | Parts of robots seen up close get their full-size pictures. A part wants them once the tallest robot in view that wears it is 300 pixels high, and unt… | `app/RobotCast.cpp:98`, `app/RobotPictures.cpp:1` | `tests/RobotPicturesTests.cpp:1` |
 | REQ-284 | Implemented | Robots are drawn only from their parts. The box figure, its models (`assets/models/robot`, `assets/forma/robot_*.forma`) and its tests are gone, and s… | `app/RobotCast.hpp:37` | `tests/PlaceRulesTests.cpp:367` |
@@ -365,18 +365,18 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ | Status | Rule | Code | Tests |
 | --- | --- | --- | --- | --- |
 | REQ-196 | Implemented | [visual] Launching the game shows a black full-viewport window with a centred status line while the world loads: reading the save, rebuilding the city… | `app/LoadingScreen.cpp:42` | visual |
-| REQ-197 | Implemented | The last frame "Preparing the game ..." stays until the first game frame; the loading overlay is destroyed before the Game's own ImGui overlay (one co… | `app/Startup.cpp:465`, `app/main.cpp:85` | — |
-| REQ-198 | Implemented | RunGame starts the game on the loading screen: LoadWorldOnScreen wraps LoadOrCreateWorld, which reports each slow step through a status sink. | `app/Startup.cpp:327`, `app/Startup.hpp:110` | — |
+| REQ-197 | Implemented | The last frame "Preparing the game ..." stays until the first game frame; the loading overlay is destroyed before the Game's own ImGui overlay (one co… | `app/Startup.cpp:429`, `app/main.cpp:85` | — |
+| REQ-198 | Implemented | RunGame starts the game on the loading screen: LoadWorldOnScreen wraps LoadOrCreateWorld, which reports each slow step through a status sink. | `app/Startup.cpp:326`, `app/Startup.hpp:110` | — |
 | REQ-199 | Implemented | [visual] The loading screen shows a spinner under the status: a faint ring with a bright arc, drawn with the ImGui draw list (no raw GL), turning stea… | `app/LoadingScreen.cpp:23` | visual |
-| REQ-200 | Implemented | The world load (read save, rebuild, generate) runs on a std::jthread while the main thread keeps the screen alive and responsive. | `app/Startup.cpp:358` | — |
-| REQ-201 | Implemented | The worker reports steps through a mutex-guarded slot; the main thread shows the latest status, joins, rethrows failures; the slot is declared before… | `app/Startup.cpp:349` | — |
+| REQ-200 | Implemented | The world load (read save, rebuild, generate) runs on a std::jthread while the main thread keeps the screen alive and responsive. | `app/Startup.cpp:345` | — |
+| REQ-201 | Implemented | The worker reports steps through a mutex-guarded slot; the main thread shows the latest status, joins, rethrows failures; the slot is declared before… | `app/Startup.cpp:346`, `app/WorkerLoad.hpp:18` | `tests/WorkerLoadTests.cpp:29`, `tests/WorkerLoadTests.cpp:50`, `tests/WorkerLoadTests.cpp:64` |
 | REQ-219 | Implemented | Boot assets load through NEE's AsyncAssetLoader: ~49 textures decode and models import on the loader's workers (at most 4) beside the world worker, ov… | `app/BootAssets.cpp:74` | — |
-| REQ-220 | Implemented | Required assets - the 7 surface textures, flat normal and 3 primitive models - end the boot on failure, rethrown so main logs it and exits. | `app/Startup.cpp:457` | — |
+| REQ-220 | Implemented | Required assets - the 7 surface textures, flat normal and 3 primitive models - end the boot on failure, rethrown so main logs it and exits. | `app/Startup.cpp:421` | — |
 | REQ-221 | Implemented | Optional assets (patterns, posters, interiors atlas, kit/part/infra/train meshes) warn per file and degrade; a missing pattern map leaves just that pa… | `app/BootAssets.cpp:45` | — |
 | REQ-222 | Implemented | The renderer consumes prepared data (Texture2D(DecodedImage), Mesh(material, ModelData)); without a prepared pointer every load stays exactly as today… | `app/GameRenderer.cpp:236` | — |
 | REQ-223 | Implemented | The city's meshes - ornaments with accent/soft variants, robot parts, metro infrastructure, train pieces - consume prepared ModelData, falling back to… | `app/ModelSet.hpp:28` | — |
 | REQ-224 | Implemented | The renderer's GL work runs as labelled GlSteps (shaders/pipelines, texture uploads/materials, primitive meshes), one per frame under the loading scre… | `app/GameRenderer.cpp:240` | — |
-| REQ-225 | Implemented | [visual] The loading screen shows the world worker's step, then the loader's done-over-total progress, then each GL step's label, then "Preparing the… | `app/Startup.cpp:399` | visual |
+| REQ-225 | Implemented | [visual] The loading screen shows the world worker's step, then the loader's done-over-total progress, then each GL step's label, then "Preparing the… | `app/Startup.cpp:376` | visual |
 | REQ-232 | Implemented | The save and the UI settings move to %LOCALAPPDATA%\Mechapunk; --save keeps overriding; a one-time pickup moves the working-directory mechapunk-save.j… | `app/UserData.hpp:19` | — |
 | REQ-233 | Implemented | The game knows its release version: MECHAPUNK_VERSION compiled in, shown in the menu corner and the City window. | `app/MainMenu.cpp:166` | — |
 | REQ-234 | Implemented | A main menu comes before any world: splash cropped to fill, Continue, New Game (confirms; overwrites at the next save), Quit; any argument skips it, k… | `app/MainMenu.hpp:100` | `tests/MenuTests.cpp:13`, `tests/MenuTests.cpp:43` |

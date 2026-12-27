@@ -9,13 +9,11 @@
 #include <format>
 #include <fstream>
 #include <limits>
-#include <mutex>
 #include <optional>
 #include <stdexcept>
 #include <string>
 #include <string_view>
 #include <system_error>
-#include <thread>
 #include <utility>
 #include <vector>
 
@@ -30,6 +28,7 @@
 #include "LoadingScreen.hpp"
 #include "Platform.hpp"
 #include "UpdateFiles.hpp"
+#include "WorkerLoad.hpp"
 
 #include "mechapunk/sim/GameTime.hpp"
 #include "mechapunk/sim/Save.hpp"
@@ -341,34 +340,12 @@ BootResult LoadWorldOnScreen(GLFWwindow& window, const Options& options) {
 
     // The world loads on a worker thread while this thread keeps the screen
     // alive: the GL context belongs to this thread, the load does not. The
-    // worker reports each step into `progress` through the status sink; the
-    // loop below shows the latest status and turns the spinner until the
-    // load is done. `progress` is declared before the thread, so the thread
-    // is joined - and its last writes to `progress` finish - before
-    // `progress` is destroyed, even if a Show throws on the way out.
-    // REQ-201
-    struct Progress {
-        std::mutex mutex;
-        std::string status = "Starting ...";
-        std::optional<sim::World> world;
-        std::exception_ptr failure;
-        bool finished = false;
-    };
-    Progress progress;
+    // loop below shows the worker's latest step and turns the spinner until
+    // the load is done; leaving this function early joins the worker.
     // REQ-200
-    std::jthread worker([&progress, &options] {
-        try {
-            progress.world = LoadOrCreateWorld(
-                options, [&](std::string_view step) {
-                    const std::scoped_lock lock(progress.mutex);
-                    progress.status = step;
-                });
-        } catch (...) {
-            progress.failure = std::current_exception();
-        }
-        const std::scoped_lock lock(progress.mutex);
-        progress.finished = true;
-    });
+    // REQ-201
+    WorkerLoad<sim::World> worldLoad(
+        [&options](const StatusSink& status) { return LoadOrCreateWorld(options, status); });
 
     // The renderer is made empty under the boot window's size, with the
     // store's address: the window's GL context exists under it the whole
@@ -403,21 +380,13 @@ BootResult LoadWorldOnScreen(GLFWwindow& window, const Options& options) {
         loader.Poll(32);
         const AsyncAssetLoader::Status assetStatus = loader.GetStatus();
         const bool assetsDone = assetStatus.done == assetStatus.total;
-        std::string status;
-        bool worldFinished;
-        bool worldFailed;
-        {
-            const std::scoped_lock lock(progress.mutex);
-            status = progress.status;
-            worldFinished = progress.finished;
-            worldFailed = progress.failure != nullptr;
-        }
-        if (!worldFinished) {
-            loading.Show(status);
+        const WorkerLoad<sim::World>::Status worldStatus = worldLoad.Now();
+        if (!worldStatus.finished) {
+            loading.Show(worldStatus.step);
         } else if (!assetsDone) {
             loading.Show(std::format("Loading assets ... {}/{}",
                                      assetStatus.done, assetStatus.total));
-        } else if (worldFailed || assets.FirstRequiredFailure() != nullptr) {
+        } else if (worldStatus.failed || assets.FirstRequiredFailure() != nullptr) {
             // A failure landed - the world's or a required file's: once
             // one has, the remaining steps are moot, and some cannot even
             // run without what failed (the demo's bootError_ check says
@@ -443,13 +412,8 @@ BootResult LoadWorldOnScreen(GLFWwindow& window, const Options& options) {
             break;
         }
     }
-    // The join orders the worker's writes to the world and the failure
-    // before the reads below.
-    worker.join();
-
-    if (progress.failure != nullptr) {
-        std::rethrow_exception(progress.failure);
-    }
+    // Throws the world's failure, if it had one.
+    sim::World world = worldLoad.Take();
     // A required file's failure ends the boot as today's LoadTexture throw
     // does: it leaves this function as an exception, and main logs it and
     // exits. The optional failures already warned per file when they
@@ -464,7 +428,7 @@ BootResult LoadWorldOnScreen(GLFWwindow& window, const Options& options) {
     // first game frame.
     // REQ-197
     loading.Show("Preparing the game ...");
-    return BootResult{.world = std::move(*progress.world),
+    return BootResult{.world = std::move(world),
                       .assets = std::move(assets),
                       .renderer = std::move(renderer),
                       .screen = std::move(screen)};
