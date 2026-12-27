@@ -1,6 +1,6 @@
 # Implementation Plan: Full Requirement Test Coverage
 
-**Date**: 2026-12-27 | **Status**: proposed
+**Date**: 2026-12-27 | **Status**: phases 0 and 1 done
 
 ## Goal
 
@@ -18,8 +18,8 @@ No rule is marked `[visual]` just because testing it is work.
 | Phase | What | Rules | Gaps left |
 | --- | --- | ---: | ---: |
 | 0 | Ratchet, and markers for rules with nothing left to test | 9 | 73 |
-| 1 | Tests that seem to exist: read, complete, tag | 27 | 46 |
-| 2 | New tests on code the test programs already reach | 27 | 19 |
+| 1 | Tests that seem to exist: read, complete, tag | 24 | 49 |
+| 2 | New tests on code the test programs already reach | 30 | 19 |
 | 3 | Move logic out of window code, then test it | 12 | 7 |
 | 4 | Hidden-window boot test and a release script test | 7 | 0 |
 
@@ -40,15 +40,16 @@ No rule is marked `[visual]` just because testing it is work.
 
 ### Phase 1: existing tests
 
-Candidates found by test name, and only some of their bodies read. Any that
-turns out not to check its rule moves to phase 2.
+Every candidate was read. REQ-039, 097 and 098 moved to phase 2: their tests
+check only a part of the rule. Eight new tests and a few added assertions
+complete the others.
 
 | Rules | Candidate tests |
 | --- | --- |
-| REQ-039, 097, 114 | `BuildingKitTests`, `MassingTests` |
+| REQ-114 | `MassingTests` |
 | REQ-092 | `PlanFitsShellTests` |
-| REQ-095 | `CityWorkplaces.AWorkplacesHeightIsTheLeastThatCovers`, `City.DormitoriesCarryTheDormStyle` |
-| REQ-098, 137, 173 | `FloorRoomsTests`, `PlanWaysTests`, `LabInteriorTests`, `LabWorkInteriorTests` |
+| REQ-095 | `CityWorkplaces.AWorkplacesHeightIsTheLeastThatCovers` |
+| REQ-137, 173 | `PlanWaysTests`, `LabWorkInteriorTests` |
 | REQ-102, 103 | `ItemTests` |
 | REQ-088, 104, 133, 145, 146, 152, 153 | `SaveTests`, `SaveFixtureTests`, `NavigationTests`, `CityVenueStyleTests`, the redevelopment tests: old formats, but the fields are still saved |
 | REQ-116, 118 | `BuildingBatchesTests`, `BuildingLevelTests`, `WindowMap.TheSameWindowsAreLit` |
@@ -66,7 +67,8 @@ turns out not to check its rule moves to phase 2.
 | Travel | REQ-085 a late commuter leaves earlier, up to its limit; REQ-180 no arrival a minute late from rounding; REQ-074 track is paid per block and an unconnected station waits |
 | Construction | REQ-231 the random stream moves only once jobs are short |
 | Land and saves | REQ-121 a lot outside its limits is refused; REQ-169 a building without a frontage is refused; REQ-163 street widths and fronts |
-| Floor plans | REQ-094, 096, 113, 129, 136, 154, 175, 176 over all styles and several seeds |
+| Facades and roofs | REQ-039, 097: each style's windows, facade and roof pieces |
+| Floor plans | REQ-098 penthouses, galleries and plant floors; REQ-094, 096, 113, 129, 136, 154, 175, 176 over all styles and several seeds |
 | Kit and signs | REQ-213 every sign has a poster; REQ-215 same seed, same poster; REQ-216 the hospital's cross has none; REQ-212 the roof follows its platform |
 | Host and robots | REQ-016 a gang's colour is in the frame; REQ-284 a missing catalogue is reported, not fatal |
 | Structure | REQ-119 a script check that `sim/architect` includes nothing from `app/` or glm |
@@ -108,6 +110,5 @@ its own commit and say so.
 
 ## Risks
 
-- Phase 1 numbers rest on test names; expect a few rules to move to phase 2.
 - Phase 3 touches working code. Phases 0 to 2 are useful without it.
 - New test files must fit the module budget: split by topic.

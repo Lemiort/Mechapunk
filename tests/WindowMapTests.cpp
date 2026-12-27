@@ -47,6 +47,7 @@ Lit MakeLit(LabStyle style, std::uint64_t seed, const Placement& placement) {
 
 }  // namespace
 
+// REQ-118
 TEST(WindowMap, TheSameWindowsAreLit) {
     for (int index = 0; index < kLabStyles; ++index) {
         const auto style = static_cast<LabStyle>(index);
@@ -84,6 +85,25 @@ TEST(WindowMap, TheSameWindowsAreLit) {
             EXPECT_EQ(made.form.loosePanes[loose].glow != glm::vec3{0.0F}, WindowLit(made.params.seed, piece.floor, piece.index));
         }
     }
+}
+
+// The hash itself: another building, floor or window is another draw, and
+// the numbers never change, so a city keeps its lights.
+// REQ-118
+TEST(WindowMap, AWindowsLightIsAHashOfItsPlace) {
+    const auto draw = [](std::uint64_t seed, std::uint32_t floor, std::uint32_t index) {
+        for (int share = 0; share <= 1000; ++share) {
+            if (WindowLit(seed, floor, index, (static_cast<float>(share) + 0.5F) / 1000.0F)) {
+                return share;
+            }
+        }
+        return -1;
+    };
+    EXPECT_EQ(draw(11, 0, 0), 195);
+    EXPECT_EQ(draw(11, 3, 7), 429);
+    EXPECT_EQ(draw(12, 3, 7), 271);
+    EXPECT_EQ(draw(11, 4, 7), 117);
+    EXPECT_EQ(draw(11, 3, 8), 787);
 }
 
 TEST(WindowMap, RoomsGoByThePlaceInTheWorld) {

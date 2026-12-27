@@ -192,6 +192,7 @@ LabStyle RulesStyleOf(sim::BuildingKind kind, sim::BuildingStyle style) {
 // dormitory of each, is stood on a lot within its drawn style's rules and,
 // for a habitat, its interior's (`HabitatInteriorStyle`: the plan must stand
 // inside the shell), and the same building gives the same lot twice (rule 1).
+// REQ-123
 TEST(BuildingPlan, LotFitsTheStylesRules) {
     const auto within = [](const Lot& lot, const StyleRules& rules, const std::string& where) {
         EXPECT_GE(lot.width, static_cast<std::uint32_t>(rules.minWidth)) << where;
@@ -219,6 +220,24 @@ TEST(BuildingPlan, LotFitsTheStylesRules) {
             }
         }
     }
+}
+
+// The lot is drawn from the building's id and place, never its height, so a
+// building that grows keeps it.
+// REQ-123
+TEST(BuildingPlan, ALotDoesNotFollowTheFloors) {
+    std::set<std::uint32_t> widths;
+    for (std::uint64_t id = 1; id <= 200; ++id) {
+        sim::Building building{.id = sim::EntityId{id}, .kind = sim::BuildingKind::Habitat,
+                               .floors = 2, .style = sim::BuildingStyle::Slab};
+        const Lot low = LotFor(building, 0.5);
+        widths.insert(low.width);
+        for (const std::uint32_t floors : {3U, 8U, 20U, 40U}) {
+            building.floors = floors;
+            EXPECT_EQ(LotFor(building, 0.5), low) << "id " << id << " floors " << floors;
+        }
+    }
+    EXPECT_GT(widths.size(), 5U);
 }
 
 // The old test, kept for the workplaces' and plain habitats' drawn style.

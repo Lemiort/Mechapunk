@@ -207,6 +207,28 @@ TEST(LabWorkInterior, TowersOfHomesHaveHomesOffTheirCorridors) {
     }
 }
 
+// On every lot and height its rules allow, a tower of homes has homes above
+// its podium and never an office.
+// REQ-173
+TEST(LabWorkInterior, ATowerOfHomesAlwaysGetsHomes) {
+    for (const LabStyle style : {LabStyle::PointTower, LabStyle::TwinTowers}) {
+        for (const KitParams& p : Variants(style)) {
+            const std::uint32_t podium = mechapunk::MassingOf(p).front().endFloor;
+            int homes = 0;
+            for (const auto& plan : mechapunk::PlanInterior(p).floors) {
+                if (plan.floor < podium) {
+                    continue;  // The podium holds shops and offices.
+                }
+                for (const auto& unit : plan.units) {
+                    homes += mechapunk::IsHome(unit.kind) ? 1 : 0;
+                    EXPECT_NE(unit.kind, LabSpace::Office) << Name(p) << " floor " << plan.floor;
+                }
+            }
+            EXPECT_GT(homes, 0) << Name(p);
+        }
+    }
+}
+
 TEST(LabWorkInterior, ScreensHangOnWalls) {
     for (int s = 0; s < mechapunk::kLabStyles; ++s) {
         const KitParams p = mechapunk::Clamped(mechapunk::DefaultsOf(static_cast<LabStyle>(s)));

@@ -119,6 +119,7 @@ TEST(Elevators, RebuildGivesTheSameNextBooking) {
 // booked at the old height takes riders to the new top floors, and gives
 // every place back.
 // REQ-162
+// REQ-161
 TEST(Elevators, APassBookedBeforeARaiseServesTheNewFloors) {
     sim::ElevatorBookings bookings;
     const auto rules = Rules();

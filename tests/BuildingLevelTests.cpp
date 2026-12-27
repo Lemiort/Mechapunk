@@ -14,6 +14,7 @@ using mechapunk::BuildingLevel;
 using mechapunk::LevelAt;
 using enum mechapunk::BuildingLevel;
 
+// REQ-116
 TEST(BuildingLevel, ChangesAtTheTablesDistances) {
     EXPECT_EQ(LevelAt(109.0F, Full, true), Full);
     EXPECT_EQ(LevelAt(111.0F, Full, true), Medium);

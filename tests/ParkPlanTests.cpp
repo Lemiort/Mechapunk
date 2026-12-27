@@ -38,6 +38,7 @@ std::vector<std::vector<std::int64_t>> All(const ParkPlan& plan) {
 
 }  // namespace
 
+// REQ-168
 TEST(ParkPlan, ParksStandOnFreeLand) {
     const sim::City city = SmallCity();
     ParkPlan plan;

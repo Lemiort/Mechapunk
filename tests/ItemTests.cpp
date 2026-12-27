@@ -2,6 +2,7 @@
 
 #include <cstdint>
 #include <set>
+#include <string_view>
 #include <vector>
 
 #include "mechapunk/sim/City.hpp"
@@ -27,6 +28,7 @@ sim::Item MakeItem(sim::EntityId id, sim::ItemKind kind) {
 
 // Every quality decorates the name its own way, and a plain item wears no
 // marks.
+// REQ-103
 TEST(Items, NamesDecorateByQuality) {
     sim::Item knife = MakeItem(Id(1), sim::ItemKind::Knife);
     knife.material = sim::Material::Steel;
@@ -47,6 +49,7 @@ TEST(Items, NamesDecorateByQuality) {
 
 // A stack's name carries its count and plural name; one of a stack is the
 // plain singular name.
+// REQ-103
 TEST(Items, StackNamesCarryTheCount) {
     sim::Item plates = MakeItem(Id(2), sim::ItemKind::Plate);
     plates.material = sim::Material::Ceramic;
@@ -61,9 +64,30 @@ TEST(Items, StackNamesCarryTheCount) {
     EXPECT_EQ(sim::ItemName(cup), "+3 glass cups+");
 }
 
+// The sixteen things of the city, each with a name of its own, a material and
+// a price; what is eaten, drunk or used up stacks and does not wear.
+// REQ-102
+TEST(Items, SixteenKindsAndConsumablesStack) {
+    constexpr auto kThings = static_cast<int>(sim::ItemKind::Parcel) + 1;
+    EXPECT_EQ(kThings, 16);
+    std::set<std::string_view> names;
+    for (int index = 0; index < kThings; ++index) {
+        const sim::ItemRules& rules = sim::RulesOf(static_cast<sim::ItemKind>(index));
+        EXPECT_TRUE(names.insert(rules.name).second) << rules.name;
+        EXPECT_GT(rules.materialCount, 0) << rules.name;
+        EXPECT_GT(rules.basePrice, 0U) << rules.name;
+    }
+    for (const sim::ItemKind kind : {sim::ItemKind::Bottle, sim::ItemKind::Meal, sim::ItemKind::Snack,
+                                     sim::ItemKind::Coolant}) {
+        EXPECT_TRUE(sim::RulesOf(kind).stacks) << sim::ItemKindName(kind);
+        EXPECT_EQ(sim::RulesOf(kind).wearPerUse, 0) << sim::ItemKindName(kind);
+    }
+}
+
 // The table's wear numbers: a glass cup wears 10 and a steel one 2 at plain
 // quality; a kind that wears never wears less than 1; a kind that is drunk,
 // eaten or used up does not wear.
+// REQ-103
 TEST(Items, WearFollowsMaterialAndQuality) {
     sim::Item cup = MakeItem(Id(4), sim::ItemKind::Cup);
     cup.material = sim::Material::Glass;
@@ -82,6 +106,7 @@ TEST(Items, WearFollowsMaterialAndQuality) {
 }
 
 // The price is the base times the quality's price multiplier.
+// REQ-103
 TEST(Items, PriceFollowsQuality) {
     sim::Item plate = MakeItem(Id(7), sim::ItemKind::Plate);
     plate.material = sim::Material::Ceramic;

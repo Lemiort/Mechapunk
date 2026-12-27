@@ -67,6 +67,7 @@ TEST(BuildingBatches, AFrameAboveTheRoofStays) {
     EXPECT_EQ(detail.size(), 1U);
 }
 
+// REQ-116
 TEST(BuildingBatches, EachLevelDrawsItsParts) {
     EXPECT_EQ(PartsAt(BuildingLevel::Full, false), (PartsDrawn{.always = true, .detail = true}));
     EXPECT_EQ(PartsAt(BuildingLevel::Medium, false), (PartsDrawn{.always = true, .detail = false}));

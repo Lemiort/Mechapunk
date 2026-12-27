@@ -48,6 +48,7 @@ bool InShell(const std::vector<mechapunk::Mass>& masses, std::uint32_t floor, fl
 
 }  // namespace
 
+// REQ-092
 TEST(PlanFitsShell, EveryFloorPlanStandsInsideTheDrawnShell) {
     std::uint32_t checked = 0;
     std::uint32_t outside = 0;

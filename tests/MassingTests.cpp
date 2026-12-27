@@ -44,3 +44,33 @@ TEST(Massing, MassesStayOnTheLotAndHoldAFloor) {
         }
     }
 }
+
+// The home and office styles take the old 26 by 22 lot and the heights the
+// game gives them.
+// REQ-114
+TEST(Massing, HomesAndOfficesTakeTheGamesLotAndFloors) {
+    for (int index = 0; index <= static_cast<int>(LabStyle::Shed); ++index) {
+        const auto& rules = mechapunk::RulesOf(static_cast<LabStyle>(index));
+        EXPECT_LE(rules.minWidth, 26) << rules.name;
+        EXPECT_GE(rules.maxWidth, 26) << rules.name;
+        EXPECT_LE(rules.minDepth, 22) << rules.name;
+        EXPECT_GE(rules.maxDepth, 22) << rules.name;
+    }
+    EXPECT_EQ(mechapunk::RulesOf(LabStyle::Dorm).minFloors, 1U);
+    EXPECT_EQ(mechapunk::RulesOf(LabStyle::Dorm).maxFloors, 40U);
+    EXPECT_EQ(mechapunk::RulesOf(LabStyle::OfficeTower).maxFloors, 40U);
+    EXPECT_EQ(mechapunk::RulesOf(LabStyle::Skyscraper).minFloors, 16U);
+    EXPECT_EQ(mechapunk::RulesOf(LabStyle::TwinTowers).minFloors, 8U);
+    EXPECT_EQ(mechapunk::RulesOf(LabStyle::Gallery).maxFloors, 16U);
+    EXPECT_EQ(mechapunk::RulesOf(LabStyle::Shed).maxFloors, 3U);
+    // However high it steps back, a terraced block stays 12 m deep.
+    const auto& terraced = mechapunk::RulesOf(LabStyle::Terraced);
+    for (int depth = terraced.minDepth; depth <= terraced.maxDepth; ++depth) {
+        KitParams params = mechapunk::DefaultsOf(LabStyle::Terraced);
+        params.lotDepth = depth;
+        params.floors = terraced.maxFloors;
+        for (const auto& mass : mechapunk::MassingOf(mechapunk::Clamped(params))) {
+            EXPECT_GE(mass.z1 - mass.z0, 12) << "lot depth " << depth;
+        }
+    }
+}

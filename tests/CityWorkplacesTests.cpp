@@ -212,6 +212,7 @@ TEST(CityWorkplaces, CapacityFollowsTheZonesArea) {
 // building's corner, and no lower height's plan held them - the style and
 // the lot each height's plan read are the ones `FloorsFor` probes with,
 // restated here.
+// REQ-095
 TEST(CityWorkplaces, AWorkplacesHeightIsTheLeastThatCovers) {
     constexpr std::uint32_t kResidents = 3000;
     const sim::City city = Generate(5, kResidents);

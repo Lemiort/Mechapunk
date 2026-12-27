@@ -82,17 +82,30 @@ TEST(CityVenues, EveryVenueStyleStandsOnTheLabsLot) {
 
 // A world of venues saves and reads back, which runs the validation of the
 // big lots.
+// REQ-152
+// REQ-153
 TEST(CityVenues, ACityWithVenuesRoundTrips) {
     sim::World world = sim::World::Generate({.seed = 7, .robots = 3000});
     const auto json = sim::SerializeWorld(world.State());
     ASSERT_TRUE(json.has_value());
     const auto state = sim::DeserializeWorld(*json);
     ASSERT_TRUE(state.has_value()) << state.error();
+    const std::vector<sim::Building>& made = world.State().city.buildings;
+    ASSERT_EQ(state->city.buildings.size(), made.size());
     std::uint32_t venues = 0;
-    for (const sim::Building& building : state->city.buildings) {
+    std::uint32_t halls = 0;
+    for (std::size_t index = 0; index < made.size(); ++index) {
+        const sim::Building& building = state->city.buildings[index];
+        // The kind, the style and every room's kind read back as they were.
+        EXPECT_EQ(building.kind, made[index].kind) << building.name;
+        EXPECT_EQ(building.style, made[index].style) << building.name;
+        EXPECT_TRUE(std::ranges::equal(building.rooms, made[index].rooms, {}, &sim::Room::kind, &sim::Room::kind))
+            << building.name;
         venues += IsVenueStyle(building.style) ? 1U : 0U;
+        halls += building.kind == sim::BuildingKind::Venue ? 1U : 0U;
     }
     EXPECT_GT(venues, 0U);
+    EXPECT_GT(halls, 0U);
 }
 
 // The cinemas and theaters (task S8c): a venue building of each stands in its

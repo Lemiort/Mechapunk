@@ -180,6 +180,7 @@ TEST(MetroModel, DoorLeavesStandAtTheRidersDoors) {
 
 // Task T, step T4: a rider on a seat faces the aisle, its back to the wall
 // its seat hangs on; a standing place gives no seated facing.
+// REQ-159
 TEST(MetroModel, SeatedRidersFaceTheAisle) {
     const mechapunk::CarPose car{.position = {3.0F, 1.0F, 2.0F},
                                  .forward = glm::normalize(glm::vec3{1.0F, 0.0F, 2.0F})};
@@ -202,6 +203,7 @@ TEST(MetroModel, SeatedRidersFaceTheAisle) {
 // The driver sits in the cab - the last 1.7 m of the car - on the seat the
 // interior model has there, its top at a sitting figure's hip (0.45 m over
 // the car's floor, 1.15 m over the deck).
+// REQ-159
 TEST(MetroModel, TheDriverSitsInTheCab) {
     EXPECT_GT(mechapunk::kCabSeatMeters, 4.8F);
     EXPECT_LT(mechapunk::kCabSeatMeters, mechapunk::kCarEndMeters);

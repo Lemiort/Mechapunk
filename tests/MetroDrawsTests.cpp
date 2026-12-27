@@ -47,6 +47,8 @@ TEST(MetroDraws, APlatformHasTwoStairsAndTwoSigns) {
     EXPECT_GT(StairsBeside(frame, 1.0F).bottom.x, 0.0F);
 }
 
+// REQ-210
+// REQ-211
 TEST(MetroDraws, TheRoofIsOnePaneOfGlassInACurb) {
     const MetroPieces roof = StationRoofPieces(
         {.middle = {0.0F, 9.0F * kUnit, 0.0F}, .along = {1.0F, 0.0F, 0.0F}, .out = {0.0F, 0.0F, 1.0F}});
@@ -55,6 +57,14 @@ TEST(MetroDraws, TheRoofIsOnePaneOfGlassInACurb) {
     EXPECT_EQ(std::ranges::count_if(draws, &ObjectDraw::glass), 1);
     // In meters: the pane is 24.3 m long.
     EXPECT_NEAR(draws.front().transform.scale.x, 24.3F, 1e-3F);
+    // The pane lies 3.55 to 3.6 m over the platform, over its whole width,
+    // and lets the riders under it show.
+    const MetroBox& pane = roof.boxes.front();
+    EXPECT_NEAR(pane.minimum.y, (9.0F + 3.55F) * kUnit, 1e-4F);
+    EXPECT_NEAR(pane.maximum.y, (9.0F + 3.6F) * kUnit, 1e-4F);
+    EXPECT_NEAR(pane.maximum.z - pane.minimum.z, 3.14F * kUnit, 1e-4F);
+    EXPECT_GT(pane.opacity, 0.0F);
+    EXPECT_LT(pane.opacity, 1.0F);
 }
 
 TEST(MetroDraws, ATrainOfTwoIsTwoCars) {

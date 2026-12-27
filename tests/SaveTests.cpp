@@ -114,6 +114,7 @@ TEST(Save, FrontageSurvivesTheRoundTrip) {
     EXPECT_GT(set, 0U) << "no building stood on a street";
 }
 
+// REQ-133
 TEST(Save, RaisedFloorDemandsSurviveTheRoundTrip) {
     // A city that raises a habitat (task S6, step S6a): the site's raised
     // floors record on the building the demands their plans were cut with,
@@ -122,6 +123,10 @@ TEST(Save, RaisedFloorDemandsSurviveTheRoundTrip) {
     // world writes it back the same - the byte-for-byte round trip is what
     // proves the key reads and writes at all.
     sim::World world = sim::World::Generate({.seed = 5, .robots = 1000});
+    // A generated building was cut by no night's market: its list is empty.
+    for (const sim::Building& building : world.State().city.buildings) {
+        EXPECT_TRUE(building.floorDemand.empty()) << building.name;
+    }
     bool siteUp = false;
     for (int day = 0; day != 40 && !siteUp; ++day) {
         world.RunFor(sim::kMinutesPerDay);
@@ -403,6 +408,28 @@ TEST(Save, ProjectCostAndReasonRoundTrips) {
     EXPECT_NE(written.find("\"jobsShort\""), std::string::npos) << written;
 }
 
+// A redevelopment's demolition keeps its kind, its reason and the nights its
+// notice has left, each written by name.
+// REQ-145 REQ-146
+TEST(Save, ADemolitionAndItsNoticeRoundTrip) {
+    sim::WorldState state = sim::World::Generate({.seed = 3, .robots = 10}).State();
+    state.projects.push_back({.building = state.city.buildings.back().id,
+                              .owner = state.economy.organizations.front().id,
+                              .daysLeft = 4,
+                              .reason = sim::ProjectReason::Redevelopment,
+                              .kind = sim::ProjectKind::Demolish,
+                              .noticeLeft = 2});
+    const std::string json = Serialize(state);
+    EXPECT_NE(json.find("\"demolish\""), std::string::npos);
+    EXPECT_NE(json.find("\"redevelopment\""), std::string::npos);
+    const auto loaded = sim::DeserializeWorld(json);
+    ASSERT_TRUE(loaded.has_value()) << loaded.error();
+    ASSERT_EQ(loaded->projects.size(), 1U);
+    EXPECT_EQ(loaded->projects.front().kind, sim::ProjectKind::Demolish);
+    EXPECT_EQ(loaded->projects.front().reason, sim::ProjectReason::Redevelopment);
+    EXPECT_EQ(loaded->projects.front().noticeLeft, 2);
+}
+
 // A project names a building of the city and an organization that pays
 // for it, its floorsDone cannot pass the building's floors, and the list
 // is sorted by building id: a save that breaks one of these is refused
@@ -524,4 +551,61 @@ TEST(Save, CustomSettingsSurviveSaveAndLoad) {
     auto refused = sim::World::FromState(std::move(*broken));
     ASSERT_FALSE(refused);
     EXPECT_NE(refused.error().find("robberyPercent"), std::string::npos) << refused.error();
+}
+
+// The stocking targets, the redevelopment's nights and the metro's and the
+// walks' numbers are saved with the city, each under its own key.
+// REQ-088 REQ-104 REQ-146
+TEST(Save, EveryGroupOfSettingsIsSaved) {
+    sim::WorldState state = sim::World::Generate({.seed = 3, .robots = 20}).State();
+    state.settings.items = {.cupsPerSeat = 11, .bottlesPerSeat = 12, .drinksPerBottle = 13,
+                            .platesPerSeat = 14, .mealsPerSeat = 15, .shopGoods = 16,
+                            .homePlates = 17, .homeCups = 18, .fineEvery = 19};
+    state.settings.construction.noticeNights = 5;
+    state.settings.construction.paybackNights = 77;
+    state.settings.metro.seatsPerCar = 21;
+    state.settings.metro.standingPerCar = 22;
+    state.settings.metro.maxRunsWaited = 9;
+    state.settings.nav.elevatorPlaces = 6;
+    state.settings.nav.indoorSeconds = 33;
+    const auto loaded = sim::DeserializeWorld(Serialize(state));
+    ASSERT_TRUE(loaded.has_value()) << loaded.error();
+    EXPECT_EQ(loaded->settings, state.settings);
+}
+
+// A robot on its way keeps its route, and the city its count of riders left
+// behind and each line's trains.
+// REQ-088
+TEST(Save, RoutesAndTrainsSurviveARoundTrip) {
+    sim::World world = sim::World::Generate({.seed = 3, .robots = 300});
+    world.RunFor(7 * 60);
+    const auto walking = [&world] {
+        return std::ranges::any_of(world.State().robots, [](const sim::Robot& robot) { return !robot.route.empty(); });
+    };
+    for (int minute = 0; minute != 180 && !walking(); ++minute) {
+        world.RunFor(1);
+    }
+    sim::WorldState state = world.State();
+    state.today.leftOnPlatform = 7;
+    ASSERT_FALSE(state.city.lines.empty());
+    state.city.lines.front().trains += 2;
+    const auto loaded = sim::DeserializeWorld(Serialize(state));
+    ASSERT_TRUE(loaded.has_value()) << loaded.error();
+    EXPECT_EQ(loaded->today.leftOnPlatform, 7);
+    EXPECT_EQ(loaded->city.lines.front().trains, state.city.lines.front().trains);
+    ASSERT_EQ(loaded->robots.size(), state.robots.size());
+    std::size_t steps = 0;
+    for (std::size_t robot = 0; robot < state.robots.size(); ++robot) {
+        const auto& made = state.robots[robot].route;
+        const auto& read = loaded->robots[robot].route;
+        ASSERT_EQ(read.size(), made.size()) << state.robots[robot].name;
+        for (std::size_t step = 0; step < made.size(); ++step) {
+            EXPECT_EQ(read[step].kind, made[step].kind);
+            EXPECT_EQ(read[step].ends, made[step].ends);
+            EXPECT_EQ(read[step].building, made[step].building);
+            EXPECT_EQ(read[step].toFloor, made[step].toFloor);
+            ++steps;
+        }
+    }
+    EXPECT_GT(steps, 0U) << "nobody was on the way from 07:00 to 10:00";
 }

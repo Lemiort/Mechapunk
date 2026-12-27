@@ -55,6 +55,7 @@ constexpr std::array kStyles{
 // Every unit's way out of every floor of every building of four seeds'
 // cities ends on the pavement outside the plan at +z on the ground floor,
 // with no step 2 m or longer and none crossing a wall of its floor.
+// REQ-137
 TEST(PlanWays, EveryWayOutReachesThePavement) {
     std::size_t ways = 0;
     std::set<std::string> dumped;
@@ -191,6 +192,7 @@ TEST(PlanWays, EveryWayOutReachesThePavement) {
 // the way the door's own way does, or, for a room no unit is left for, from
 // its floor's core. A generated city's rooms, every spot of every one, the
 // city-generation pattern of FloorRoomsTests.cpp.
+// REQ-137
 TEST(PlanWays, EverySpotWayOutPassesWallsOnlyAtDoors) {
     std::size_t ways = 0;
     for (const sim::Building& building : Generate(11, 250).buildings) {

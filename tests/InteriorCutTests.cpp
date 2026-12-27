@@ -105,6 +105,7 @@ TEST(InteriorCut, TheCutKeepsTheOpenFloorAtOrUnderTheCut) {
 // and the tile the view picks by - the unit's rectangle shifted by the lot's
 // half-extents - is a real rectangle inside the lot.
 // REQ-135
+// REQ-092
 TEST(InteriorCut, RoomsStandInTheirReplannedUnits) {
     const sim::City city = Generate(11, 250);
     std::size_t checked = 0;

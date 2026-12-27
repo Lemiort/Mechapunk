@@ -215,6 +215,7 @@ TEST(StagedCity, ARedevelopmentMovesAHomeOutBeforeItComesDown) {
 // same night and the city stays valid and saves. (The `LostJob` memory the
 // layoff makes names the room and `takeFloors` takes it with the room;
 // `Redevelopment` as the reason would start the new site - AI4's story.)
+// REQ-227
 TEST(StagedCity, ADemolitionClosesAWorkplaceAndLaysItsStaffOff) {
     staged::ForEachSeed(10, [](std::uint64_t seed) {
         const sim::Tick start = sim::kMinutesPerDay - 60;

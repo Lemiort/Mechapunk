@@ -65,6 +65,7 @@ void ExpectRect(const sim::LandRect& got, const sim::LandRect& want) {
 
 }  // namespace
 
+// REQ-165
 TEST(Land, LotRectStandsAMetreInFromItsPlotOnTheRight) {
     const sim::City city = MakeGrid();
 
@@ -92,6 +93,7 @@ TEST(Land, LotRectStandsAMetreInFromItsPlotOnTheRight) {
                sim::LandRect{.x0 = -42, .z0 = 1, .x1 = -12, .z1 = 21});
 }
 
+// REQ-168
 TEST(Land, FacingOfGivesAllFourValuesOnTheFourSidesOfABlock) {
     const sim::City city = MakeGrid();
     // The block bounded by nodes 0, 1, 4 and 3. A building stands outside
@@ -117,6 +119,7 @@ TEST(Land, FacingOfGivesAllFourValuesOnTheFourSidesOfABlock) {
     EXPECT_EQ(allFour.size(), 4U);
 }
 
+// REQ-165
 TEST(Land, LandMapRefusesARectInAStreetAndInAnIntersectionSquare) {
     const sim::City city = MakeGrid();
     const sim::LandMap land(city);
