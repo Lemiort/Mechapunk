@@ -90,11 +90,6 @@ bool IsDemolishing(const std::shared_ptr<const std::vector<sim::Project>>& proje
            found->kind == sim::ProjectKind::Demolish;
 }
 
-float Smoothstep(float edge0, float edge1, float value) {
-    const float t = std::clamp((value - edge0) / (edge1 - edge0), 0.0F, 1.0F);
-    return t * t * (3.0F - (2.0F * t));
-}
-
 }  // namespace
 
 // namespace
@@ -316,10 +311,6 @@ float CityView::SidingOffset(const sim::MetroLine& line, std::uint32_t train) {
 }
 
 // namespace
-
-float CityView::DaylightAt(double minuteOfDay) {
-    return Smoothstep(-0.1F, 0.25F, SunHeight(minuteOfDay));
-}
 
 bool CityView::UnitIsVenue(sim::EntityId room) const {
     const auto found = rooms_.Find(room);

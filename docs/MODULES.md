@@ -76,7 +76,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | speed-report | 1k | `SpeedReport.hpp`, `SpeedReport.cpp`, `SpeedReportTests.cpp` |
 | view-core | 24k | `CityView.hpp`, `CityViewInternal.hpp`, `CityView.cpp`, `CityStatic.cpp` |
 | view-picking | 12k | `CityView.hpp`, `CityViewInternal.hpp`, `CityPicking.cpp`, `PickChoice.hpp`, `PickChoiceTests.cpp` |
-| view-lights | 18k | `CityView.hpp`, `CityViewInternal.hpp`, `CityLights.cpp`, `CitySky.cpp`, `CityInteriorsLights.cpp` |
+| view-lights | 18k | `CityView.hpp`, `CityViewInternal.hpp`, `CityLights.cpp`, `CitySky.cpp`, `CityInteriorsLights.cpp`, `SkyLights.hpp` |
 | view-massing | 16k | `CityView.hpp`, `CityViewInternal.hpp`, `CityMassing.cpp`, `BuildingPlan.hpp`, `KitLook.hpp` |
 | site-style | 13k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `City.hpp`, `SiteStyleTests.cpp` |
 | view-robots | 21k | `CityView.hpp`, `CityViewInternal.hpp`, `CityRobots.cpp`, `Metro.hpp` |
@@ -139,6 +139,9 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | view-navigation | 13k | `CityView.hpp`, `CityViewInternal.hpp`, `CityNavigation.cpp`, `LabVertex.hpp` (the City panel's Navigation box: streets, robots' walks, the open floor's ways and spots, stairs, drawn by `LabLines` in `GamePanels.cpp`) |
 | object-list | 6k | `ObjectList.hpp/.cpp` (every object the viewer shows, its group, name and whether the game uses it), `ObjectListTests.cpp` |
 | object-draws | 6k | `ObjectDraws.hpp/.cpp` (what an object draws, as plain data the city view and the viewer share: furniture, parts, props, signs, building sites, parks), `ObjectDrawsTests.cpp` |
+| lab-building | 4k | `LabBuilding.hpp/.cpp` (the viewer's building drawn as the game draws it, cut open at a floor), `ModelCache.hpp/.cpp` (models loaded when first wanted, missing ones named once) |
+| object-view | 5k | `ObjectView.hpp/.cpp` (one object on the ground with a grid of meters), `PlaceholderItems.hpp/.cpp`, `StreetLamp.hpp`, `ViewerOptions.hpp/.cpp`, `ObjectViewTests.cpp` |
+| object-panels | 3k | `ObjectPanels.hpp/.cpp` (the list, filter and states), `BuildingLab.hpp`, `ViewerMain.cpp` (arguments, window) |
 | view-parks | 2k | `ParkPlan.hpp/.cpp` (where parks stand, by square, made again only beside changed lots), `ParkPlanTests.cpp` |
 | kit-plans | 4k | `KitPlans.hpp/.cpp` (what buildings about to be drawn look like, on all cores), `SimpleBuilding.hpp`, `KitLook.hpp` |
 | building-levels | 5k | `BuildingLevel.hpp/.cpp` (which level at which distance), `BuildingBatches.hpp/.cpp` (a building's batches, with and without trim), `TrackCells.hpp/.cpp` (viaducts and rails by square, beams from afar), `BuildingLevelTests.cpp`, `BuildingBatchesTests.cpp` |

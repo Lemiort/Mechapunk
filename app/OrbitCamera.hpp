@@ -25,8 +25,14 @@ public:
     static constexpr float kMinDistance = 0.2F;
     static constexpr float kMaxDistance = 150.0F;
 
-    OrbitCamera(glm::vec3 target, float distance)
-        : target_(target), distance_(distance) {}
+    // `nearest` is how close it may come to its target.
+    OrbitCamera(glm::vec3 target, float distance, float nearest = kMinDistance)
+        : target_(target), distance_(distance), nearest_(nearest) {}
+
+    // The distance from which a ball of `radius` fills most of the picture.
+    [[nodiscard]] static float DistanceToSee(float radius) {
+        return radius / std::sin(glm::radians(kFieldOfView * 0.5F)) * 1.15F;
+    }
 
     void Orbit(float yawDegrees, float pitchDegrees) {
         yaw_ += yawDegrees;
@@ -35,14 +41,14 @@ public:
 
     // Positive steps zoom in.
     void Zoom(float steps) {
-        distance_ = std::clamp(distance_ * std::pow(0.9F, steps), kMinDistance,
+        distance_ = std::clamp(distance_ * std::pow(0.9F, steps), nearest_,
                                kMaxDistance);
     }
 
     // Looks at `target` from `distance`, keeping the viewing angle.
     void Focus(glm::vec3 target, float distance) {
         target_ = target;
-        distance_ = std::clamp(distance, kMinDistance, kMaxDistance);
+        distance_ = std::clamp(distance, nearest_, kMaxDistance);
     }
     void FocusTarget(glm::vec3 target) { target_ = target; }
     void SetPitch(float degrees) {
@@ -88,6 +94,7 @@ public:
 private:
     glm::vec3 target_;
     float distance_;
+    float nearest_;
     float yaw_{35.0F};
     float pitch_{45.0F};
 };

@@ -25,6 +25,8 @@
 #include "mechapunk/sim/Venues.hpp"
 
 #include "CityViewInternal.hpp"
+#include "SkyLights.hpp"
+#include "StreetLamp.hpp"
 
 namespace mechapunk {
 namespace {
@@ -33,14 +35,6 @@ namespace {
 // pavement.
 constexpr float kNeonPower = 0.03F;
 
-// The sun light at noon is about 1.1 (the sky model's sunlight is 20).
-constexpr float kSunlightScale = 0.058F;
-// The sky model's sky is darker than the light it gives a street walled by
-// buildings that reflect it; brought up to the old fill's brightness.
-constexpr float kSkyLightScale = 1.3F;
-
-constexpr vec3 kNightSky{0.04F, 0.04F, 0.1F};
-
 // Faint light from above while a building is open, so dark rooms still read.
 constexpr vec3 kInspectionLight{0.18F, 0.18F, 0.21F};
 
@@ -48,10 +42,6 @@ constexpr float kLampPower = 0.009F;
 
 // Where unused lights wait, far under the city.
 constexpr float kHiddenDepth = -1000.0F;
-
-constexpr float kStreetLampCutoff = 62.0F;
-
-constexpr vec3 kStreetLampColor{1.2F, 0.94F, 0.6F};
 
 // A train's head lamps: a cool white beam down onto the rails ahead, narrow,
 // since a spot light reaches on as far as its cone does.
@@ -142,12 +132,7 @@ void CityView::SyncLights(Scene& scene) {
     // Street lamps of streets the city grew since the last call (all of them
     // the first time): a spot light each, off by day like the others.
     for (; streetLampsLit_ < streetLamps_.size(); ++streetLampsLit_) {
-        // As bright under the lamp as the lamps were before they fell off
-        // with distance: the pavement is the bulb's height away.
-        const vec3& bulb = streetLamps_[streetLampsLit_];
-        scene.AddSpotLight(SpotLight(bulb.x, 0.0F, bulb.z, 0.0F, 0.0F, 0.0F,
-                                     bulb.x, bulb.y, bulb.z, kStreetLampCutoff,
-                                     WorldIntensity(bulb.y * bulb.y)));
+        scene.AddSpotLight(StreetLampSpot(streetLamps_[streetLampsLit_]));
     }
     // REQ-040
     for (NeonSign& sign : neonSigns_) {
@@ -185,10 +170,7 @@ void CityView::UpdateLights(Scene& scene, double minuteOfDay,
     const auto directional = scene.GetDirectionalLights();
     if (directional.size() >= 3) {
         const SkySettings sky = SkyAt(minuteOfDay, overcast);
-        directional[0].SetDirection(SunWay(minuteOfDay));
-        directional[0].SetColor(LightThroughSky(sky, sky.sun) * kSunlightScale * sun);
-        directional[1].SetColor(glm::max(LinearColor(kNightSky) * (1.0F - (0.35F * overcast)),
-                                         SkyLightOf(sky) * kSkyLightScale));
+        LightBySky(directional[0], directional[1], minuteOfDay, overcast);
         // Brighter at night, when the sky no longer lights the rooms.
         directional[2].SetColor(selection.building.IsValid()
                                     ? LinearColor(kInspectionLight) * (2.0F - daylight)

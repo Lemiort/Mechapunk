@@ -11,6 +11,8 @@
 
 #include "CityView.hpp"
 #include "CityViewInternal.hpp"
+#include "GameRenderer.hpp"
+#include "SkyLights.hpp"
 
 namespace mechapunk {
 namespace {
@@ -34,7 +36,30 @@ constexpr vec3 kCloud{0.32F, 0.34F, 0.38F};
 constexpr vec3 kCloudAtNight{0.05F, 0.025F, 0.06F};
 // The land around the city, as much light as it reflects.
 constexpr vec3 kGround{0.12F, 0.12F, 0.13F};
+// The sun light at noon is about 1.1 (the sky model's sunlight is 20).
+constexpr float kSunlightScale = 0.058F;
+// The sky model's sky is darker than the light it gives a street walled by
+// buildings that reflect it; brought up to the old fill's brightness.
+constexpr float kSkyLightScale = 1.3F;
+constexpr vec3 kNightSky{0.04F, 0.04F, 0.1F};
 }  // namespace
+
+float CityView::DaylightAt(double minuteOfDay) {
+    const float t = std::clamp((SunHeight(minuteOfDay) - (-0.1F)) / (0.25F - (-0.1F)), 0.0F, 1.0F);
+    return t * t * (3.0F - (2.0F * t));
+}
+
+void LightBySky(DirectionalLight& sun, DirectionalLight& skyFill, double minuteOfDay, float overcast) {
+    // The sun's light is what comes through the air (red and dim near the
+    // horizon) less what the clouds hide; the sky light is the drawn sky's
+    // mean color, never darker than the night sky.
+    const float share = 1.0F - (0.75F * overcast);
+    const SkySettings sky = CityView::SkyAt(minuteOfDay, overcast);
+    sun.SetDirection(CityView::SunWay(minuteOfDay));
+    sun.SetColor(LightThroughSky(sky, sky.sun) * kSunlightScale * share);
+    skyFill.SetColor(glm::max(LinearColor(kNightSky) * (1.0F - (0.35F * overcast)),
+                              CityView::SkyLightOf(sky) * kSkyLightScale));
+}
 
 vec3 CityView::TowardSun(double minuteOfDay) {
     // The sun travels from east (+x) to west (-x) across the south.

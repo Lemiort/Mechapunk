@@ -108,6 +108,7 @@ add_executable(
     ParkPlanTests.cpp
     ObjectListTests.cpp
     ObjectDrawsTests.cpp
+    ObjectViewTests.cpp
     PickChoiceTests.cpp
     MassingTests.cpp
     KitCornerTests.cpp

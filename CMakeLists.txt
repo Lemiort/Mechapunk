@@ -69,6 +69,8 @@ add_library(mechapunk_layout STATIC
     app/Props.cpp
     app/ObjectList.cpp
     app/ObjectDraws.cpp
+    app/PlaceholderItems.cpp
+    app/ViewerOptions.cpp
     app/TrainLook.cpp
     app/JoinedCopies.cpp
     app/ShadowReach.cpp
@@ -182,6 +184,12 @@ endif()
 # generation in the UI.
 add_executable(mechapunk-buildings
     app/BuildingLab.cpp
+    app/ViewerMain.cpp
+    app/ModelCache.cpp
+    app/LabBuilding.cpp
+    app/ObjectView.cpp
+    app/ObjectPanels.cpp
+    app/CitySky.cpp
     app/LabLines.cpp
     app/LabPanels.cpp
     app/GameRenderer.cpp

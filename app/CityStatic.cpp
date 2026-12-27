@@ -27,6 +27,7 @@
 
 #include "CityViewInternal.hpp"
 #include "ObjectDraws.hpp"
+#include "StreetLamp.hpp"
 
 namespace mechapunk {
 namespace {
@@ -37,7 +38,7 @@ namespace {
 // 6 m pole and a downward cone.
 constexpr float kStreetLampSpacing = 60.0F * kS;
 
-constexpr vec3 kStreetLampBulb{0.0F, 5.82F * kS, 1.45F * kS};
+constexpr vec3 kStreetLampBulb = kStreetLampBulbMeters * kS;
 
 }  // namespace
 

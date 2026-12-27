@@ -1,0 +1,169 @@
+// REQ-260
+
+#include "ObjectView.hpp"
+
+#include <algorithm>
+#include <array>
+#include <cmath>
+#include <map>
+#include <utility>
+
+#include <glm/common.hpp>
+
+#include "Light.hpp"
+#include "PlaceholderItems.hpp"
+#include "StreetLamp.hpp"
+
+namespace mechapunk {
+
+namespace {
+
+using glm::vec3;
+
+constexpr vec3 kHidden{0.0F, -1000.0F, 0.0F};
+
+// Small, middle and big parks, in meters.
+constexpr std::array<std::array<std::int32_t, 2>, 3> kParks{{{24, 14}, {40, 24}, {80, 32}}};
+
+}  // namespace
+
+ObjectView::ObjectView(RenderAssets& assets, Scene& scene, ModelCache& models, float unitsPerMeter)
+    : assets_(assets), scene_(scene), models_(models), unitsPerMeter_(unitsPerMeter),
+      lamp_(scene.GetSpotLights().size()) {
+    scene_.AddSpotLight(StreetLampSpot(kHidden));
+}
+
+bool ObjectView::Offers(const Object& object) {
+    switch (object.kind) {
+        case ObjectKind::Building:
+        case ObjectKind::Ornament:
+        case ObjectKind::Prop:
+        case ObjectKind::Park:
+        case ObjectKind::Sign:
+        case ObjectKind::Item: return true;
+        default: return false;  // The metro (W4) and robots (W5, W6) come later.
+    }
+}
+
+std::vector<ObjectDraw> ObjectView::DrawsOf(const Object& object, const ObjectState& state) {
+    switch (object.kind) {
+        case ObjectKind::Ornament:
+            return OrnamentDraws(static_cast<Ornament>(object.source), models_.Kit(),
+                                 static_cast<std::uint32_t>(state.upholstery));
+        case ObjectKind::Prop: return PropDraws(static_cast<PropKind>(object.source));
+        case ObjectKind::Sign: return SignDraws(state.poster);
+        case ObjectKind::Item: return PlaceholderDraws(static_cast<sim::ItemKind>(object.source));
+        case ObjectKind::Park: {
+            const auto [width, depth] = kParks.at(static_cast<std::size_t>(state.parkSize));
+            sim::Pcg32 random = sim::Pcg32::FromSeed(static_cast<std::uint64_t>(state.parkSeed), 1);
+            return ParkDraws({.x0 = 0, .z0 = 0, .x1 = width, .z1 = depth}, random);
+        }
+        default: return {};
+    }
+}
+
+std::shared_ptr<const Material> ObjectView::MaterialOf(const ObjectDraw& draw) const {
+    MaterialPalette& palette = *assets_.palette;
+    if (draw.poster >= 0) {
+        if (std::shared_ptr<const Material> poster = palette.GetPoster(draw.poster); poster != nullptr) {
+            return poster;
+        }
+    }
+    return draw.glow == vec3(0.0F) ? palette.Get(draw.color, draw.finish, draw.pattern)
+                                   : palette.GetGlowing(draw.color, draw.glow, draw.finish);
+}
+
+void ObjectView::Clear() {
+    batches_.clear();
+    panes_.clear();
+    lampShown_ = false;
+    drew_ = false;
+    bounds_ = {};
+}
+
+void ObjectView::Show(const Object& object, const ObjectState& state) {
+    Clear();
+    const std::vector<ObjectDraw> draws = DrawsOf(object, state);
+    bounds_ = BoundsOf(draws, [this](const std::string& path) {
+        const Mesh* mesh = models_.Get(path);
+        return mesh == nullptr ? DrawBounds{}
+                               : DrawBounds{.minimum = mesh->GetBounds().min, .maximum = mesh->GetBounds().max};
+    });
+    // Over the middle of the ground; what hangs keeps its height, what reaches
+    // below the ground is lifted onto it.
+    const vec3 shift{-(bounds_.minimum.x + bounds_.maximum.x) * 0.5F, std::max(0.0F, -bounds_.minimum.y),
+                     -(bounds_.minimum.z + bounds_.maximum.z) * 0.5F};
+    bounds_.minimum += shift;
+    bounds_.maximum += shift;
+    std::map<std::pair<const Mesh*, const Material*>,
+             std::pair<std::shared_ptr<const Material>, std::vector<Transform>>>
+        groups;
+    for (const ObjectDraw& draw : draws) {
+        const Mesh* mesh = draw.mesh.empty() ? assets_.cube.get() : models_.Get(draw.mesh);
+        if (mesh == nullptr) {
+            continue;
+        }
+        Transform placed = draw.transform;
+        placed.position = (placed.position + shift) * unitsPerMeter_;
+        placed.scale *= unitsPerMeter_;
+        std::shared_ptr<const Material> material = MaterialOf(draw);
+        drew_ = true;
+        if (draw.glass) {
+            panes_.push_back({.mesh = mesh, .transform = placed, .material = std::move(material), .opacity = draw.opacity});
+            continue;
+        }
+        auto& group = groups[{mesh, material.get()}];
+        group.first = std::move(material);
+        group.second.push_back(placed);
+    }
+    AddGrid();
+    for (auto& [key, group] : groups) {
+        batches_.emplace_back(*key.first, gsl_lite::not_null{group.first}, group.second);
+    }
+    if (object.kind == ObjectKind::Prop && static_cast<PropKind>(object.source) == PropKind::StreetLamp) {
+        lampShown_ = true;
+        bulb_ = (kStreetLampBulbMeters + shift) * unitsPerMeter_;
+    }
+}
+
+// The ground: a dark plate with a line every meter and a stronger one every
+// five.
+void ObjectView::AddGrid() {
+    const float reach = std::ceil(std::max({bounds_.maximum.x, bounds_.maximum.z, 1.0F})) + 4.0F;
+    std::map<const Material*, std::pair<std::shared_ptr<const Material>, std::vector<Transform>>> lines;
+    const auto box = [&](vec3 centre, vec3 size, std::shared_ptr<const Material> material) {
+        auto& group = lines[material.get()];
+        group.first = std::move(material);
+        group.second.push_back({.position = centre * unitsPerMeter_, .rotationDegrees = vec3(0.0F),
+                                .scale = size * unitsPerMeter_});
+    };
+    MaterialPalette& palette = *assets_.palette;
+    box({0.0F, -0.22F, 0.0F}, {2.0F * reach, 0.2F, 2.0F * reach}, palette.Get(vec3{0.09F, 0.09F, 0.1F}));
+    for (float at = -reach; at <= reach; at += 1.0F) {
+        const bool major = static_cast<int>(at) % 5 == 0;
+        const vec3 color = major ? vec3{0.2F, 0.32F, 0.36F} : vec3{0.09F, 0.12F, 0.14F};
+        const auto material = palette.GetGlowing(color, color * 0.6F);
+        const float width = major ? 0.02F : 0.01F;
+        box({at, -0.02F, 0.0F}, {width, 0.002F, 2.0F * reach}, material);
+        box({0.0F, -0.02F, at}, {2.0F * reach, 0.002F, width}, material);
+    }
+    for (auto& [key, group] : lines) {
+        batches_.emplace_back(*assets_.cube, gsl_lite::not_null{group.first}, group.second);
+    }
+}
+
+void ObjectView::Submit(RenderQueue& queue, float daylight) {
+    SpotLight& lamp = scene_.GetSpotLights()[lamp_];
+    const bool lit = lampShown_ && daylight < 1.0F;
+    lamp.SetPos(lampShown_ ? bulb_ : kHidden);
+    lamp.SetTarget(lit ? vec3{bulb_.x, 0.0F, bulb_.z} : lampShown_ ? bulb_ : kHidden);
+    lamp.SetColor(lit ? LinearColor(kStreetLampColor) * (1.0F - daylight) : vec3(0.0F));
+    for (const MeshBatch& batch : batches_) {
+        queue.SubmitOpaqueBatch(batch);
+    }
+    for (const Pane& pane : panes_) {
+        queue.SubmitTransparentMesh(*pane.mesh, pane.transform, pane.material, pane.opacity);
+    }
+}
+
+}  // namespace mechapunk

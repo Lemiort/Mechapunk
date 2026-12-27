@@ -1,7 +1,8 @@
-// The building lab: one building from the building kit (BuildingKit.hpp) on
+// REQ-260
+// The viewer's window. A building from the building kit (BuildingKit.hpp) on
 // its lot of 1 m tiles, with every parameter of its generation in the UI, lit
-// by day or night, and cut open at any floor. The game does not use the kit
-// yet; this is where it is tried out.
+// by day or night and cut open at any floor; and any other object of the list
+// (ObjectList.hpp), alone on the ground.
 
 #include <glad/gl.h>
 // glad goes first
@@ -10,12 +11,14 @@
 
 #include <algorithm>
 #include <array>
+#include <cctype>
+#include <chrono>
+#include <map>
 #include <cmath>
 #include <cstdint>
 #include <cstdlib>
-#include <exception>
 #include <filesystem>
-#include <map>
+#include <format>
 #include <memory>
 #include <string>
 #include <vector>
@@ -27,15 +30,24 @@
 #include <glm/trigonometric.hpp>
 
 #include "BuildingKit.hpp"
+#include "BuildingLab.hpp"
 #include "KitLook.hpp"
 #include "GameRenderer.hpp"
+#include "InteriorWindowLook.hpp"
+#include "LabBuilding.hpp"
 #include "LabLines.hpp"
 #include "LabPanels.hpp"
 #include "ImGuiOverlay.hpp"
 #include "MeshBatch.hpp"
+#include "ModelCache.hpp"
+#include "ObjectPanels.hpp"
+#include "ObjectView.hpp"
 #include "OrbitCamera.hpp"
 #include "RenderQueue.hpp"
 #include "Scene.hpp"
+#include "Screenshot.hpp"
+#include "SkyLights.hpp"
+#include "CityView.hpp"
 #include "UiTheme.hpp"
 #include "UserData.hpp"
 #include "imgui.h"
@@ -45,20 +57,18 @@ namespace {
 using namespace mechapunk;
 using glm::vec3;
 
-constexpr int kWindowWidth = 1600;
-constexpr int kWindowHeight = 900;
 // The game's scale: world units per meter.
 constexpr float kS = 0.05F;
 constexpr double kOrbitDegreesPerPixel = 0.25;
+constexpr float kNearest = 0.5F * kS;  // The camera comes this close to its target.
 
 constexpr std::array kPieceNames{"slab",  "wall",  "glass",   "spandrel", "frame", "fin",   "louvre",
                                  "rail",  "parapet", "roof", "beacon",  "sign",  "neon",  "clutter", "panorama", "partition", "finish", "furniture"};
-constexpr float kCutHeight = 1.3F;  // Walls of the open floor are cut here.
-
 class Lab {
 public:
-    explicit Lab(GLFWwindow& window)
-        : window_(window), renderer_(kWindowWidth, kWindowHeight), camera_(vec3{0.0F, 0.6F, 0.0F}, 5.0F) {
+    Lab(GLFWwindow& window, const ViewerOptions& options, std::chrono::steady_clock::time_point started)
+        : window_(window), started_(started), renderer_(kViewerWidth, kViewerHeight),
+          camera_(vec3{0.0F, 0.6F, 0.0F}, 5.0F, kNearest) {
         // The renderer's GL work as ordered steps (task AH5), run right
         // after construction while the context is current: a step that
         // throws is a required failure and propagates, as the
@@ -101,7 +111,15 @@ public:
         renderer_.Resize(width_, height_);
         overlay_ = std::make_unique<ImGuiOverlay>(window_, ImGuiOverlaySettings{.iniFile = UserDataFile("mechapunk-buildings-ui.ini")});
         theme::Apply();
+        if (renderer_.Assets().windows != nullptr) {
+            renderer_.Assets().windows->SetUnitsPerMeter(kS);
+        }
+        renderer_.Assets().palette->SetUnitsPerMeter(kS);
+        objects_ = std::make_unique<ObjectView>(renderer_.Assets(), scene_, models_, kS);
         Regenerate();
+        if (!options.object.empty()) {
+            Open(options.object);
+        }
     }
     ~Lab() {
         overlay_.reset();
@@ -113,24 +131,116 @@ public:
     Lab& operator=(Lab&&) = delete;
 
     int Run() {
+        bool first = true;
         while (glfwWindowShouldClose(&window_) == 0) {
             HandleMouse();
             if (width_ > 0 && height_ > 0) {
                 overlay_->BeginFrame();
                 DrawUi();
-                if (dirty_) {
+                if (dirty_ && object_ == nullptr) {
                     Regenerate();
                 }
                 Render();
                 overlay_->Render();
                 glfwSwapBuffers(&window_);
+                if (first) {
+                    first = false;
+                    spdlog::info("first picture after {} ms", Milliseconds(started_));
+                }
             }
             glfwPollEvents();
         }
         return EXIT_SUCCESS;
     }
 
+    // One picture of every object offered, without a window; 1 when an object
+    // drew nothing or a file was missing.
+    int Pictures(const std::filesystem::path& folder) {
+        std::filesystem::create_directories(folder);
+        std::vector<std::string> empty;
+        std::size_t taken = 0;
+        for (const Object& object : Objects()) {
+            if (!ObjectView::Offers(object)) {
+                continue;
+            }
+            Pick(object);
+            if (object_ == nullptr ? batches_.empty() : !objects_->Drew()) {
+                empty.push_back(std::format("{}/{}", GroupName(object.group), object.name));
+            }
+            for (int frame = 0; frame < 2; ++frame) {
+                Render();
+            }
+            std::string name = std::format("{} - {}", GroupName(object.group), object.name);
+            std::ranges::replace_if(name, [](char c) { return c == '/' || c == ':' || c == '?'; }, '-');
+            glBindFramebuffer(GL_READ_FRAMEBUFFER, 0);
+            if (const auto saved = SaveScreenshot(folder / (name + ".png"), width_, height_); !saved) {
+                spdlog::error("{}", saved.error());
+                return EXIT_FAILURE;
+            }
+            if (taken++ == 0) {
+                spdlog::info("first picture after {} ms", Milliseconds(started_));
+            }
+            glfwPollEvents();
+        }
+        spdlog::info("{} pictures in {}", taken, folder.string());
+        for (const std::string& name : empty) {
+            spdlog::error("drew nothing: {}", name);
+        }
+        for (const std::string& name : models_.Missing()) {
+            spdlog::error("missing file: {}", name);
+        }
+        return empty.empty() && models_.Missing().empty() ? EXIT_SUCCESS : EXIT_FAILURE;
+    }
+
 private:
+    [[nodiscard]] static long long Milliseconds(std::chrono::steady_clock::time_point since) {
+        return std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - since).count();
+    }
+
+    // Opens with the object named, or says why not.
+    void Open(const std::string& name) {
+        const std::vector<const Object*> found = FindObjects(name);
+        if (found.size() == 1 && ObjectView::Offers(*found.front())) {
+            Pick(*found.front());
+            return;
+        }
+        note_ = found.empty()       ? std::format("There is no object \"{}\".", name)
+                : found.size() == 1 ? std::format("The viewer cannot show \"{}\" yet.", name)
+                                    : std::format("Two groups have \"{}\": say group/name.", name);
+        spdlog::warn("{}", note_);
+    }
+
+    // Shows an object and aims the camera at it; a building style goes to the
+    // building generator.
+    void Pick(const Object& object) {
+        const auto began = std::chrono::steady_clock::now();
+        note_.clear();
+        if (object.kind == ObjectKind::Building) {
+            object_ = nullptr;
+            objects_->Clear();
+            const std::uint64_t seed = p_.seed;
+            p_ = DefaultsOf(static_cast<LabStyle>(object.source));
+            p_.seed = seed;
+            Regenerate();
+            vec3 low(0.0F);
+            vec3 high(0.0F);
+            for (const KitPiece& piece : pieces_) {
+                low = glm::min(low, piece.minimum);
+                high = glm::max(high, piece.maximum);
+            }
+            Aim(low, high);
+        } else {
+            object_ = &object;
+            objects_->Show(object, state_);
+            Aim(objects_->Bounds().minimum, objects_->Bounds().maximum);
+        }
+        spdlog::info("{}/{} shown in {} ms", GroupName(object.group), object.name, Milliseconds(began));
+    }
+
+    void Aim(vec3 low, vec3 high) {
+        camera_.Focus((low + high) * 0.5F * kS, OrbitCamera::DistanceToSee(glm::length(high - low) * 0.5F * kS));
+    }
+
     void HandleMouse() {
         double x = 0.0;
         double y = 0.0;
@@ -178,7 +288,7 @@ private:
     // The block under the mouse: the nearest box the mouse's ray enters.
     void Hover() {
         hovered_ = -1;
-        if (!(wireframe_ || gizmos_) || overlay_->WantsMouse() || shown_.empty()) {
+        if (object_ != nullptr || !(wireframe_ || gizmos_) || overlay_->WantsMouse() || shown_.empty()) {
             return;
         }
         double x = 0.0;
@@ -247,6 +357,21 @@ private:
             ImGui::Text("from %.2f, %.2f, %.2f", static_cast<double>(piece.minimum.x), static_cast<double>(piece.minimum.y),
                         static_cast<double>(piece.minimum.z));
             ImGui::EndTooltip();
+        }
+        if (const Object* clicked = ObjectListPanel(list_, object_, note_); clicked != nullptr) {
+            Pick(*clicked);
+        }
+        if (object_ != nullptr) {
+            const DrawBounds bounds = objects_->Bounds();
+            if (ObjectStatePanel(*object_, state_, bounds.maximum - bounds.minimum)) {
+                objects_->Show(*object_, state_);  // The camera stays.
+            }
+            ImGui::SetNextWindowPos(ImVec2{10.0F, 10.0F}, ImGuiCond_FirstUseEver);
+            ImGui::SetNextWindowSize(ImVec2{390.0F, 70.0F}, ImGuiCond_FirstUseEver);
+            ImGui::Begin("Light");
+            LightControls();
+            ImGui::End();
+            return;
         }
         ImGui::SetNextWindowPos(ImVec2{10.0F, 10.0F}, ImGuiCond_FirstUseEver);
         ImGui::SetNextWindowSize(ImVec2{390.0F, 880.0F}, ImGuiCond_FirstUseEver);
@@ -324,9 +449,7 @@ private:
             }
         }
         if (ImGui::CollapsingHeader("Light")) {
-            ImGui::SliderFloat("daylight", &daylight_, 0.0F, 1.0F);
-            ImGui::SliderFloat("sun height", &sunHeight_, 5.0F, 85.0F, "%.0f deg");
-            ImGui::SliderFloat("sun bearing", &sunBearing_, 0.0F, 360.0F, "%.0f deg");
+            LightControls();
             Changed(ImGui::SliderFloat("lit windows", &litShare_, 0.0F, 1.0F));
         }
         if (ImGui::CollapsingHeader("Colours")) {
@@ -335,6 +458,10 @@ private:
             }
         }
         ImGui::End();
+    }
+
+    void LightControls() {
+        ImGui::SliderFloat("time of day", &hour_, 0.0F, 24.0F, "%.1f h");
     }
 
     void Regenerate() {
@@ -346,192 +473,83 @@ private:
             topFloor_ = std::max(topFloor_, static_cast<int>(piece.floor) + 1);
         }
         openFloor_ = std::clamp(openFloor_, 0, std::max(0, topFloor_ - 1));
-        auto& palette = *renderer_.Assets().palette;
-        if (!ornamentsLoaded_) {
-            LoadOrnaments();
-        }
-        struct Group {
-            const Mesh* mesh{};
-            std::shared_ptr<const Material> material;
-            std::vector<Transform> transforms;
-        };
-        std::map<std::pair<const Mesh*, const Material*>, Group> groups;
-        const auto open = static_cast<std::uint32_t>(openFloor_);
-        const float cut = (static_cast<float>(open) * p_.floorHeight) + p_.slabThickness + kCutHeight;
-        shown_.clear();
-        for (KitPiece piece : pieces_) {
-            const auto ornament = static_cast<std::size_t>(piece.ornament);
-            const Mesh* mesh = ornament != 0 ? ornamentMeshes_.at(ornament).get() : nullptr;
-            // An ornament cannot be cut: it goes with its floor, but the open
-            // floor keeps its furniture.
-            if (cutaway_ && mesh != nullptr && (piece.floor > open || (piece.floor == open && piece.kind != PieceKind::Furniture))) {
-                continue;
-            }
-            const bool openFurniture = piece.floor == open && piece.kind == PieceKind::Furniture;
-            if (cutaway_ && piece.floor >= open && !openFurniture) {
-                // The open floor is cut at sill height; everything above it goes.
-                if (piece.floor > open || piece.minimum.y >= cut) {
-                    continue;
-                }
-                piece.maximum.y = std::min(piece.maximum.y, cut);
-            }
-            shown_.push_back(piece);
-            if (wireframe_) {
-                continue;  // Only the lines are drawn.
-            }
-            vec3 color = colors_.at(static_cast<std::size_t>(piece.kind));
-            if (piece.kind == PieceKind::Furniture) {
-                // Furniture in a few dark finishes, one a piece.
-                constexpr std::array kFinishes{vec3{1.0F}, vec3{1.6F, 0.7F, 0.7F}, vec3{0.6F, 1.1F, 1.2F},
-                                               vec3{1.4F, 1.2F, 0.8F}, vec3{0.75F}};
-                color *= kFinishes.at(piece.index % kFinishes.size());
-            }
-            std::shared_ptr<const Material> material = palette.Get(color, PieceFinish(piece.kind));
-            if (piece.kind == PieceKind::Neon) {
-                const vec3 neon = neonFromSeed_ ? KitNeon(p_.seed) : color;
-                material = palette.GetGlowing(neon, neon * 3.0F);
-            } else if (piece.kind == PieceKind::Beacon || piece.kind == PieceKind::Sign) {
-                material = palette.GetGlowing(color, color * 3.0F);
-                if (piece.kind == PieceKind::Sign) {
-                    // A sign's poster when its texture loaded (task AG).
-                    if (const std::shared_ptr<const Material> poster = palette.GetPoster(piece.ad); poster != nullptr) {
-                        material = poster;
-                    }
-                }
-            } else if (piece.kind == PieceKind::Glass || piece.kind == PieceKind::Panorama) {
-                if (WindowLit(p_.seed, piece.floor, piece.index, litShare_)) {
-                    material = palette.GetGlowing(color, kKitWindowLight);
-                }
-            }
-            const Mesh* drawn = mesh != nullptr ? mesh : renderer_.Assets().cube.get();
-            auto& group = groups[{drawn, material.get()}];
-            group.mesh = drawn;
-            group.material = material;
-            if (const Mesh* accent = accentMeshes_.at(ornament).get(); mesh != nullptr && accent != nullptr) {
-                const vec3 neon = KitNeon(p_.seed);
-                const auto glowing = palette.GetGlowing(neon, neon * 2.0F);
-                auto& lit = groups[{accent, glowing.get()}];
-                lit.mesh = accent;
-                lit.material = glowing;
-                lit.transforms.push_back(FitOrnament(ornament, piece));
-            }
-            if (const Mesh* soft = softMeshes_.at(ornament).get(); mesh != nullptr && soft != nullptr) {
-                const auto fabric = palette.Get(UpholsteryColor(piece.ornament, piece.index), Finish::Matte, Pattern::Fabric);
-                auto& padded = groups[{soft, fabric.get()}];
-                padded.mesh = soft;
-                padded.material = fabric;
-                padded.transforms.push_back(FitOrnament(ornament, piece));
-            }
-            group.transforms.push_back(mesh != nullptr ? FitOrnament(ornament, piece)
-                                                       : Transform{.position = vec3{(piece.minimum.x + piece.maximum.x) * 0.5F,
-                                                                                    piece.minimum.y,
-                                                                                    (piece.minimum.z + piece.maximum.z) * 0.5F} * kS,
-                                                                   .rotationDegrees = vec3(0.0F),
-                                                                   .scale = (piece.maximum - piece.minimum) * kS});
-        }
-        // The tile grid round the lot (a line every meter, a stronger one
-        // every five), and the lot's edge in a bright line.
-        const auto w = static_cast<float>(p_.lotWidth);
-        const auto d = static_cast<float>(p_.lotDepth);
-        const auto line = [&](vec3 centre, vec3 size, vec3 color) {
-            const auto material = palette.GetGlowing(color, color * 0.6F);
-            const Mesh* cube = renderer_.Assets().cube.get();
-            auto& group = groups[{cube, material.get()}];
-            group.mesh = cube;
-            group.material = material;
-            group.transforms.push_back({.position = centre * kS, .rotationDegrees = vec3(0.0F), .scale = size * kS});
-        };
-        if (showGrid_) {
-            constexpr int kMargin = 20;
-            const float x0 = -(w * 0.5F) - kMargin;
-            const float z0 = -(d * 0.5F) - kMargin;
-            const float spanX = w + (2.0F * kMargin);
-            const float spanZ = d + (2.0F * kMargin);
-            for (int index = 0; index <= p_.lotWidth + (2 * kMargin); ++index) {
-                const bool major = (index - kMargin) % 5 == 0;
-                line({x0 + static_cast<float>(index), 0.03F, z0 + (spanZ * 0.5F)},
-                     {major ? 0.35F : 0.15F, 0.03F, spanZ},
-                     major ? vec3{0.2F, 0.32F, 0.36F} : vec3{0.09F, 0.12F, 0.14F});
-            }
-            for (int index = 0; index <= p_.lotDepth + (2 * kMargin); ++index) {
-                const bool major = (index - kMargin) % 5 == 0;
-                line({x0 + (spanX * 0.5F), 0.03F, z0 + static_cast<float>(index)},
-                     {spanX, 0.03F, major ? 0.35F : 0.15F},
-                     major ? vec3{0.2F, 0.32F, 0.36F} : vec3{0.09F, 0.12F, 0.14F});
-            }
-            const vec3 edge{0.1F, 0.9F, 1.0F};
-            line({0.0F, 0.05F, -(d * 0.5F)}, {w + 0.4F, 0.05F, 0.4F}, edge);
-            line({0.0F, 0.05F, d * 0.5F}, {w + 0.4F, 0.05F, 0.4F}, edge);
-            line({-(w * 0.5F), 0.05F, 0.0F}, {0.4F, 0.05F, d + 0.4F}, edge);
-            line({w * 0.5F, 0.05F, 0.0F}, {0.4F, 0.05F, d + 0.4F}, edge);
-        }
+        LabBuild built = BuildLabBuilding(p_, pieces_,
+                                          {.cutaway = cutaway_,
+                                           .openFloor = openFloor_,
+                                           .wireframe = wireframe_,
+                                           .neonFromSeed = neonFromSeed_,
+                                           .litShare = litShare_,
+                                           .colors = colors_},
+                                          models_, renderer_.Assets(), kS);
+        shown_ = std::move(built.shown);
+        batches_ = std::move(built.batches);
+        AddLotGrid();
         boxes_.clear();
         edges_.clear();
         for (const KitPiece& piece : shown_) {
             boxes_.push_back({piece.minimum, piece.maximum});
             AddBoxEdges(boxes_.back(), KindLineColor(piece.kind), edges_);
         }
-        batches_.clear();
+    }
+
+    // The tile grid round the lot (a line every meter, a stronger one every
+    // five), and the lot's edge in a bright line.
+    void AddLotGrid() {
+        if (!showGrid_) {
+            return;
+        }
+        auto& palette = *renderer_.Assets().palette;
+        std::map<const Material*, std::pair<std::shared_ptr<const Material>, std::vector<Transform>>> groups;
+        const auto w = static_cast<float>(p_.lotWidth);
+        const auto d = static_cast<float>(p_.lotDepth);
+        const auto line = [&](vec3 centre, vec3 size, vec3 color) {
+            const auto material = palette.GetGlowing(color, color * 0.6F);
+            auto& group = groups[material.get()];
+            group.first = material;
+            group.second.push_back({.position = centre * kS, .rotationDegrees = vec3(0.0F), .scale = size * kS});
+        };
+        constexpr int kMargin = 20;
+        const float x0 = -(w * 0.5F) - kMargin;
+        const float z0 = -(d * 0.5F) - kMargin;
+        const float spanX = w + (2.0F * kMargin);
+        const float spanZ = d + (2.0F * kMargin);
+        for (int index = 0; index <= p_.lotWidth + (2 * kMargin); ++index) {
+            const bool major = (index - kMargin) % 5 == 0;
+            line({x0 + static_cast<float>(index), 0.03F, z0 + (spanZ * 0.5F)}, {major ? 0.35F : 0.15F, 0.03F, spanZ},
+                 major ? vec3{0.2F, 0.32F, 0.36F} : vec3{0.09F, 0.12F, 0.14F});
+        }
+        for (int index = 0; index <= p_.lotDepth + (2 * kMargin); ++index) {
+            const bool major = (index - kMargin) % 5 == 0;
+            line({x0 + (spanX * 0.5F), 0.03F, z0 + static_cast<float>(index)}, {spanX, 0.03F, major ? 0.35F : 0.15F},
+                 major ? vec3{0.2F, 0.32F, 0.36F} : vec3{0.09F, 0.12F, 0.14F});
+        }
+        const vec3 edge{0.1F, 0.9F, 1.0F};
+        line({0.0F, 0.05F, -(d * 0.5F)}, {w + 0.4F, 0.05F, 0.4F}, edge);
+        line({0.0F, 0.05F, d * 0.5F}, {w + 0.4F, 0.05F, 0.4F}, edge);
+        line({-(w * 0.5F), 0.05F, 0.0F}, {0.4F, 0.05F, d + 0.4F}, edge);
+        line({w * 0.5F, 0.05F, 0.0F}, {0.4F, 0.05F, d + 0.4F}, edge);
         for (auto& [key, group] : groups) {
-            batches_.emplace_back(*group.mesh, gsl_lite::not_null{group.material}, group.transforms);
+            batches_.emplace_back(*renderer_.Assets().cube, gsl_lite::not_null{group.first}, group.second);
         }
-    }
-
-    // The ornaments modelled in Forma; one that will not load is drawn as
-    // its box.
-    void LoadOrnaments() {
-        ornamentsLoaded_ = true;
-        for (int index = 1; index < kOrnaments; ++index) {
-            const std::string path =
-                std::string("models/deco/") + OrnamentName(static_cast<Ornament>(index)) + ".obj";
-            try {
-                ornamentMeshes_.at(static_cast<std::size_t>(index)) =
-                    std::make_unique<Mesh>(gsl_lite::not_null{renderer_.Assets().ground}, path);
-                const Bounds& bounds = ornamentMeshes_.at(static_cast<std::size_t>(index))->GetBounds();
-                fitBounds_.at(static_cast<std::size_t>(index)) = {.minimum = bounds.min, .maximum = bounds.max};
-            } catch (const std::exception& error) {
-                spdlog::warn("ornament {} not loaded: {}", path, error.what());
-            }
-            // Lit parts, drawn glowing in the building's neon colour.
-            const std::string accent =
-                std::string("models/deco/") + OrnamentName(static_cast<Ornament>(index)) + "_accent.obj";
-            if (std::filesystem::exists(accent)) {
-                try {
-                    accentMeshes_.at(static_cast<std::size_t>(index)) =
-                        std::make_unique<Mesh>(gsl_lite::not_null{renderer_.Assets().ground}, accent);
-                } catch (const std::exception& error) {
-                    spdlog::warn("ornament {} not loaded: {}", accent, error.what());
-                }
-            }
-            // Padding, drawn in fabric; the piece is fitted to both meshes.
-            const std::string soft =
-                std::string("models/deco/") + OrnamentName(static_cast<Ornament>(index)) + "_soft.obj";
-            if (ornamentMeshes_.at(static_cast<std::size_t>(index)) != nullptr && std::filesystem::exists(soft)) {
-                try {
-                    auto& mesh = softMeshes_.at(static_cast<std::size_t>(index));
-                    mesh = std::make_unique<Mesh>(gsl_lite::not_null{renderer_.Assets().ground}, soft);
-                    KitMeshBounds& both = fitBounds_.at(static_cast<std::size_t>(index));
-                    both.minimum = glm::min(both.minimum, mesh->GetBounds().min);
-                    both.maximum = glm::max(both.maximum, mesh->GetBounds().max);
-                } catch (const std::exception& error) {
-                    spdlog::warn("ornament {} not loaded: {}", soft, error.what());
-                }
-            }
-        }
-    }
-
-    // The ornament fitted into the piece's box (KitLook.hpp), at the game's
-    // scale: its mesh and soft part together.
-    [[nodiscard]] Transform FitOrnament(std::size_t ornament, const KitPiece& piece) const {
-        Transform fitted = mechapunk::FitOrnament(fitBounds_.at(ornament), piece);
-        fitted.position *= kS;
-        fitted.scale *= kS;
-        return fitted;
     }
 
     void Render() {
         auto& assets = renderer_.Assets();
         queue_.Clear();
+        if (object_ == nullptr) {
+            SubmitLot();
+        } else {
+            objects_->Submit(queue_, daylight_);
+        }
+        SetLights();
+        renderer_.Render(scene_, queue_, camera_.MakeCamera(width_, height_));
+        if (object_ == nullptr) {
+            DrawLines();
+        }
+    }
+
+    void SubmitLot() {
+        auto& assets = renderer_.Assets();
         // The ground, and a street along the front.
         queue_.SubmitOpaqueMesh(*assets.cube,
                                 Transform{.position = {0.0F, -0.02F, 0.0F}, .rotationDegrees = vec3(0.0F),
@@ -550,18 +568,28 @@ private:
         for (const MeshBatch& batch : batches_) {
             queue_.SubmitOpaqueBatch(batch);
         }
-        // Light: the sun from its bearing and height, the sky's fill, and a
-        // light into the cutaway.
-        const float height = glm::radians(sunHeight_);
-        const float bearing = glm::radians(sunBearing_);
-        const vec3 toSun{std::cos(height) * std::sin(bearing), std::sin(height), std::cos(height) * std::cos(bearing)};
+    }
+
+    // The game's sun, sky and sky light at the hour, and a light from the
+    // camera's side into what is open or alone on the ground.
+    void SetLights() {
+        auto& assets = renderer_.Assets();
+        const double minute = static_cast<double>(hour_) * 60.0;
+        daylight_ = CityView::DaylightAt(minute);
+        renderer_.SetSky(CityView::SkyAt(minute, 0.0F));
         auto lights = scene_.GetDirectionalLights();
-        lights[0].SetDirection(-toSun);
-        lights[0].SetColor(LinearColor(vec3{1.0F, 0.95F, 0.85F}) * 2.2F * daylight_);
-        lights[1].SetColor(LinearColor(glm::mix(vec3{0.03F, 0.035F, 0.06F}, vec3{0.35F, 0.4F, 0.5F}, daylight_)));
-        lights[2].SetColor(cutaway_ ? LinearColor(vec3{0.5F, 0.48F, 0.45F}) : vec3(0.0F));
-        assets.palette->SetGlow(1.0F - (0.75F * daylight_));
-        renderer_.Render(scene_, queue_, camera_.MakeCamera(width_, height_));
+        LightBySky(lights[0], lights[1], minute, 0.0F);
+        lights[2].SetDirection(-camera_.Offset());
+        lights[2].SetColor(object_ != nullptr || cutaway_ ? LinearColor(vec3{0.18F, 0.18F, 0.21F}) * (2.0F - daylight_)
+                                                          : vec3(0.0F));
+        const float glow = 1.0F - (0.75F * daylight_);
+        assets.palette->SetGlow(glow);
+        if (assets.windows != nullptr) {
+            assets.windows->SetGlow(glow);
+        }
+    }
+
+    void DrawLines() {
         if ((wireframe_ || gizmos_) && !edges_.empty()) {
             if (!lines_) {
                 lines_ = std::make_unique<LabLines>();
@@ -578,8 +606,9 @@ private:
     }
 
     GLFWwindow& window_;
-    int width_{kWindowWidth};
-    int height_{kWindowHeight};
+    std::chrono::steady_clock::time_point started_;
+    int width_{kViewerWidth};
+    int height_{kViewerHeight};
     GameRenderer renderer_;
     Scene scene_;
     RenderQueue queue_;
@@ -602,15 +631,15 @@ private:
     int openFloor_{0};
     bool showGrid_{true};
     bool neonFromSeed_{true};
-    bool ornamentsLoaded_{false};
-    std::array<std::unique_ptr<Mesh>, kOrnaments> ornamentMeshes_{};
-    std::array<std::unique_ptr<Mesh>, kOrnaments> accentMeshes_{};
-    std::array<std::unique_ptr<Mesh>, kOrnaments> softMeshes_{};
-    std::array<KitMeshBounds, kOrnaments> fitBounds_{};
+    ModelCache models_{renderer_.Assets()};
+    std::unique_ptr<ObjectView> objects_;
+    const Object* object_{nullptr};  // The object shown; null: the building.
+    ObjectState state_;
+    ListState list_;
+    std::string note_;
     int topFloor_{1};
-    float daylight_{1.0F};
-    float sunHeight_{40.0F};
-    float sunBearing_{140.0F};
+    float hour_{13.0F};
+    float daylight_{1.0F};  // From the hour, as the game has it.
     float litShare_{0.4F};
     bool dragging_{false};
     bool pressOnUi_{false};
@@ -620,40 +649,11 @@ private:
 
 }  // namespace
 
-int main() {
-    if (glfwInit() == 0) {
-        return EXIT_FAILURE;
-    }
-    glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 4);
-    glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 6);
-    glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
-    GLFWwindow* window = glfwCreateWindow(kWindowWidth, kWindowHeight, "Mechapunk building lab", nullptr, nullptr);
-    if (window == nullptr) {
-        glfwTerminate();
-        return EXIT_FAILURE;
-    }
-    glfwMakeContextCurrent(window);
-    glfwSwapInterval(1);
-    if (gladLoadGL(static_cast<GLADloadfunc>(glfwGetProcAddress)) == 0 || !GLAD_GL_VERSION_4_6) {
-        spdlog::critical("OpenGL 4.6 core is required");
-        glfwDestroyWindow(window);
-        glfwTerminate();
-        return EXIT_FAILURE;
-    }
-    glEnable(GL_CULL_FACE);
-    glCullFace(GL_BACK);
-    glFrontFace(GL_CCW);
-    glEnable(GL_DEPTH_TEST);
-    glDepthFunc(GL_LESS);
-    glClearColor(0.0F, 0.0F, 0.0F, 1.0F);
-    int result = EXIT_FAILURE;
-    try {
-        Lab lab(*window);
-        result = lab.Run();
-    } catch (const std::exception& error) {
-        spdlog::critical("The building lab failed: {}", error.what());
-    }
-    glfwDestroyWindow(window);
-    glfwTerminate();
-    return result;
+namespace mechapunk {
+
+int RunViewer(GLFWwindow& window, const ViewerOptions& options, std::chrono::steady_clock::time_point started) {
+    Lab lab(window, options, started);
+    return options.pictures.empty() ? lab.Run() : lab.Pictures(options.pictures);
 }
+
+}  // namespace mechapunk

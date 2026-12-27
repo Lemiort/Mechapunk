@@ -50,16 +50,16 @@
 
 **Independent test**: open "hospital bed", "street lamp" and an apartment block and compare each with the game; `--pictures` ends with exit code 0.
 
-- [ ] T013 [P] [US1] Create `tests/ObjectViewTests.cpp`: the command line of contracts/viewer-program.md, the camera distance for an ear and a skyscraper, a size for each kind of data-model.md "Placeholder", and that each box has its bottom on the ground and its middle over its place (SC-006)
-- [ ] T014 [P] [US1] Create `app/PlaceholderItems.hpp` and `app/PlaceholderItems.cpp`: a size for each of the 16 kinds of data-model.md "Placeholder"; nothing of the game includes it (FR-031, research.md R10)
-- [ ] T015 [P] [US1] Create `app/ViewerOptions.hpp` and `app/ViewerOptions.cpp`: the command line of contracts/viewer-program.md
-- [ ] T016 [P] [US1] Let `app/OrbitCamera.hpp` take its nearest distance from its owner: 0.5 m for the viewer, 4 m as today for the game (research.md R12)
-- [ ] T017 [US1] Bring the building in `app/BuildingLab.cpp` up to the game's look: patterns and the rooms behind windows, as `CityView::AddKit` draws them (research.md R2)
-- [ ] T018 [US1] Create `app/ObjectView.hpp` and `app/ObjectView.cpp`: draws one chosen object on the ground with the one-metre grid (FR-006) and with its glow, glass and posters, aims the camera when it is picked, gives its size, and names each missing file once. It says which groups it can draw; the panel and `--pictures` offer only those. The street lamp lights the ground: its light moves out of `app/CityLights.cpp` into a function the game and the viewer both call (FR-010); module `object-view`
-- [ ] T019 [US1] Create `app/ObjectPanels.hpp` and `app/ObjectPanels.cpp`: the list by group with text filter, the marks "unused" and "no model yet", "hide unused" (off at the start), the size, and the states of furniture, park and sign from data-model.md "State"
-- [ ] T020 [US1] Join them in `app/BuildingLab.cpp`: title "Mechapunk objects", Building at the start with all its controls, light for every object, `--object`, and the change to the program's own folder when the assets are not in the current one (research.md R11)
-- [ ] T021 [US1] Add `--pictures` of contracts/viewer-program.md in `app/ObjectView.cpp` and `app/BuildingLab.cpp`; run it, look at every picture and correct empty or wrong ones (SC-002 for the groups drawn so far, research.md R14)
-- [ ] T022 [US1] Log the time to the first picture and of each pick in `app/BuildingLab.cpp`, measure them (SC-001), and write them into the REQ-260 entry of `docs/requirements/building-lab.md`
+- [X] T013 [P] [US1] Create `tests/ObjectViewTests.cpp`: the command line of contracts/viewer-program.md, the camera distance for an ear and a skyscraper, a size for each kind of data-model.md "Placeholder", and that each box has its bottom on the ground and its middle over its place (SC-006)
+- [X] T014 [P] [US1] Create `app/PlaceholderItems.hpp` and `app/PlaceholderItems.cpp`: a size for each of the 16 kinds of data-model.md "Placeholder"; nothing of the game includes it (FR-031, research.md R10)
+- [X] T015 [P] [US1] Create `app/ViewerOptions.hpp` and `app/ViewerOptions.cpp`: the command line of contracts/viewer-program.md
+- [X] T016 [P] [US1] Let `app/OrbitCamera.hpp` take its nearest distance from its owner: 0.5 m for the viewer, 4 m as today for the game (research.md R12)
+- [X] T017 [US1] Bring the building in `app/BuildingLab.cpp` up to the game's look: patterns and the rooms behind windows, as `CityView::AddKit` draws them (research.md R2)
+- [X] T018 [US1] Create `app/ObjectView.hpp` and `app/ObjectView.cpp`: draws one chosen object on the ground with the one-metre grid (FR-006) and with its glow, glass and posters, aims the camera when it is picked, gives its size, and names each missing file once. It says which groups it can draw; the panel and `--pictures` offer only those. The street lamp lights the ground: its light moves out of `app/CityLights.cpp` into a function the game and the viewer both call (FR-010); module `object-view`
+- [X] T019 [US1] Create `app/ObjectPanels.hpp` and `app/ObjectPanels.cpp`: the list by group with text filter, the marks "unused" and "no model yet", "hide unused" (off at the start), the size, and the states of furniture, park and sign from data-model.md "State"
+- [X] T020 [US1] Join them in `app/BuildingLab.cpp`: title "Mechapunk objects", Building at the start with all its controls, light for every object, `--object`, and the change to the program's own folder when the assets are not in the current one (research.md R11)
+- [X] T021 [US1] Add `--pictures` of contracts/viewer-program.md in `app/ObjectView.cpp` and `app/BuildingLab.cpp`; run it, look at every picture and correct empty or wrong ones (SC-002 for the groups drawn so far, research.md R14)
+- [X] T022 [US1] Log the time to the first picture and of each pick in `app/BuildingLab.cpp`, measure them (SC-001), and write them into the REQ-260 entry of `docs/requirements/building-lab.md`
 - [ ] T023 [US1] **STOP**: show the user one picture of each group from `--pictures` and ask them to try the viewer as in quickstart.md "In the viewer", point 1; record what they say in the REQ-260 entry of `docs/requirements/building-lab.md`
 
 **Checkpoint**: the viewer is useful.

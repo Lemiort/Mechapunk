@@ -53,6 +53,7 @@ Found while marking the unused (2026-12-27): nothing places `spire`: `app/Buildi
 - Tests: every item kind without a model has a box that rests on the ground; finding an object by name and the filter; the camera's distance for a small and a large box.
 - Check: build, ctest. Run the viewer only if the user says the machine is free; otherwise say in the Outcome that it was not looked at.
 - Open files: `app/BuildingLab.cpp`, `app/LabPanels.hpp`, `app/OrbitCamera.hpp`, `app/ObjectList.hpp`, `app/ObjectDraws.hpp`.
+- Built (2026-12-27), waiting for the user to try it (T023): the viewer, `--object`, `--pictures` (135 objects, no missing file). Measured in a hidden window: first picture 1.7 s after the start, a pick at most 0.13 s (SC-001). Light is now "time of day" with the game's sun and sky, in place of the lab's daylight and sun direction. Buildings going up or coming down are not in yet. Not tried: the panels by hand, and `--object`.
 
 #### REQ-261 (Open): W4 - The metro's objects
 
