@@ -30,7 +30,9 @@ constexpr std::array<std::array<std::int32_t, 2>, 3> kParks{{{24, 14}, {40, 24},
 ObjectView::ObjectView(RenderAssets& assets, Scene& scene, ModelCache& models, float unitsPerMeter)
     : assets_(assets), scene_(scene), models_(models), unitsPerMeter_(unitsPerMeter),
       lamp_(scene.GetSpotLights().size()) {
-    scene_.AddSpotLight(StreetLampSpot(kHidden));
+    // A spot's strength is set by the height it is made at, so it is made at
+    // the height the bulb hangs, not where it waits.
+    scene_.AddSpotLight(StreetLampSpot(kStreetLampBulbMeters * unitsPerMeter));
 }
 
 bool ObjectView::Offers(const Object& object) {
