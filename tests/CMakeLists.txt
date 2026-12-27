@@ -66,6 +66,8 @@ add_executable(sim_tests
     VenueTests.cpp
     VenueFirmsTests.cpp
     LifeCycleTests.cpp
+    LifeRulesTests.cpp
+    CityRulesTests.cpp
     MetroTests.cpp
     RandomTests.cpp
     SaveTests.cpp
@@ -84,6 +86,7 @@ target_include_directories(sim_tests PRIVATE ${CMAKE_SOURCE_DIR}/tools/sim_runne
     ${CMAKE_SOURCE_DIR}/sim/src)
 target_compile_definitions(sim_tests PRIVATE
     MECHAPUNK_FIXTURE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fixtures"
+    MECHAPUNK_SOURCE_DIR="${CMAKE_SOURCE_DIR}"
 )
 gtest_discover_tests(sim_tests)
 
@@ -112,6 +115,8 @@ add_executable(
     ObjectViewTests.cpp
     PickChoiceTests.cpp
     MassingTests.cpp
+    FacadeRulesTests.cpp
+    PlaceRulesTests.cpp
     KitCornerTests.cpp
     BuildingPlanTests.cpp
     InteriorCutTests.cpp
@@ -190,5 +195,5 @@ if(Python3_Interpreter_FOUND)
     # number of rules still without a test (specs/007-test-coverage/plan.md):
     # lower it with every gap closed, never raise it.
     add_test(NAME TraceReport
-             COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/scripts/trace_report.py --check --max-gaps 49)
+             COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/scripts/trace_report.py --check --max-gaps 20)
 endif()

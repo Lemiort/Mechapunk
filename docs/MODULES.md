@@ -173,6 +173,10 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | staged-life | 5k | `Staged.hpp`, `StagedLifeTests.cpp`: friendships, rivalries, a close friend's pull, a week of clocking in and resting, needs filled at venues |
 | staged-city | 9k | `Staged.hpp`, `StagedCityTests.cpp`: what construction raises and when, rents, banks, move-out, zoning and growth told, on staged towns |
 | functional | 4k | `Functional.hpp`, `Functional.cpp`, `CityHousingClaims.cpp`, `MetroGrowthClaims.cpp` (tests/functional): claims about whole generated cities, held on a share of seeds 1-20; `ctest -L functional` |
+| life-rules | 15k | `Staged.hpp`, `World.hpp`, `LifeRulesTests.cpp`: needs, wear in a fight, newcomers, late commuters, walk rounding, owners never fired |
+| city-rules | 11k | `City.hpp`, `Land.hpp`, `CityRulesTests.cpp`: lots and frontages refused, empty units, malls, floors and cores, station track, the redevelopment draws |
+| facade-rules | 5k | `BuildingKit.hpp`, `SignAds.hpp`, `FacadeRulesTests.cpp`: walls, roofs, window rhythm, lit windows, posters |
+| place-rules | 10k | `InteriorCut.hpp`, `FloorRooms.hpp`, `PlanWays.hpp`, `WaySources.hpp`, `PlaceRulesTests.cpp`: robots at furniture, homes on bays, ways out, the station roof, gang colours |
 | gang-lists | 5k | `GangLists.hpp`, `GangLists.cpp`, `GangListsTests.cpp` |
 | chronicle-lists | 9k | `ChronicleLists.hpp`, `ChronicleLists.cpp`, `ChronicleListsTests.cpp` |
 | chronicle | 20k | `Chronicle.hpp`, `Chronicle.cpp`, `ChronicleTests.cpp`, `StagedCityTests.cpp` (growth told), `World.hpp` |

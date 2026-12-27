@@ -1,0 +1,327 @@
+// Where things stand in the drawn city: robots at their furniture, the street
+// door, homes on their bays, ways out by the core, a hall's way to the street,
+// the station roof on its platform, and a robot's gang colour.
+
+#include <gtest/gtest.h>
+
+#include <algorithm>
+#include <cmath>
+#include <cstddef>
+#include <cstdint>
+#include <filesystem>
+#include <map>
+#include <optional>
+#include <utility>
+#include <vector>
+
+#include "BuildingKit.hpp"
+#include "FloorRooms.hpp"
+#include "InteriorCut.hpp"
+#include "MetroDraws.hpp"
+#include "PlanWays.hpp"
+#include "RobotAssets.hpp"
+#include "SimulationHost.hpp"
+#include "WaySources.hpp"
+#include "mechapunk/sim/World.hpp"
+#include "mechapunk/sim/architect/BuildingPlan.hpp"
+
+namespace sim = mechapunk::sim;
+using mechapunk::KitPiece;
+using mechapunk::LabStyle;
+using mechapunk::Ornament;
+
+namespace {
+
+mechapunk::KitParams SmallestOf(LabStyle style) {
+    const mechapunk::StyleRules& rules = mechapunk::RulesOf(style);
+    mechapunk::KitParams params = mechapunk::DefaultsOf(style);
+    params.lotWidth = rules.minWidth;
+    params.lotDepth = rules.minDepth;
+    return mechapunk::Clamped(params);
+}
+
+const KitPiece* PortalOf(const std::vector<KitPiece>& pieces) {
+    const auto found = std::ranges::find(pieces, Ornament::Portal, &KitPiece::ornament);
+    return found != pieces.end() ? &*found : nullptr;
+}
+
+}  // namespace
+
+// Every spot that is not free floor belongs to a piece of furniture: lying on
+// a bed, sitting on a seat, standing at a desk, bench or machine, and the
+// staff behind a counter, on the side its front does not face.
+// REQ-136
+TEST(PlaceRules, RobotsTakeTheirPlacesAtTheFurniture) {
+    std::map<Ornament, std::size_t> used;
+    std::size_t staff = 0;
+    const sim::World world = sim::World::Generate({.seed = 11, .robots = 500});
+    for (const sim::Building& building : world.State().city.buildings) {
+        const mechapunk::InteriorReplan replan = mechapunk::ReplanInterior(building, {});
+        for (std::uint32_t floor = 0; floor < replan.floorRead.size(); ++floor) {
+            std::vector<const KitPiece*> furniture;
+            for (const KitPiece& piece : replan.reads.at(replan.floorRead.at(floor)).pieces) {
+                if (piece.floor == floor && piece.kind == mechapunk::PieceKind::Furniture) {
+                    furniture.push_back(&piece);
+                }
+            }
+            for (const mechapunk::RoomPlan& room : mechapunk::RoomsOfFloor(building, replan, floor)) {
+                for (std::size_t index = 0; index < room.spots.size(); ++index) {
+                    const mechapunk::Spot& spot = room.spots[index];
+                    const bool behindCounter = index + room.staffSpots >= room.spots.size();
+                    const KitPiece* at = nullptr;
+                    for (const KitPiece* piece : furniture) {
+                        const glm::vec3 middle = (piece->minimum + piece->maximum) * 0.5F;
+                        if (behindCounter) {
+                            const bool counter = piece->ornament == Ornament::ShopCounter ||
+                                                 piece->ornament == Ornament::BarCounter ||
+                                                 piece->ornament == Ornament::FoodCounter;
+                            // Its yaw is the way the counter faces: the counter is before it.
+                            const float yaw = spot.yawDegrees * 3.14159265F / 180.0F;
+                            const glm::vec3 to = middle - spot.position;
+                            const float ahead = (to.x * std::sin(yaw)) + (to.z * std::cos(yaw));
+                            const float aside = (to.x * std::cos(yaw)) - (to.z * std::sin(yaw));
+                            if (counter && ahead > 0.0F && ahead < 2.0F && std::abs(aside) < 0.01F) {
+                                at = piece;
+                            }
+                        } else if (std::abs(middle.x - spot.position.x) < 0.001F &&
+                                   std::abs(middle.z - spot.position.z) < 0.001F) {
+                            at = piece;
+                        }
+                    }
+                    if (behindCounter) {
+                        ASSERT_NE(at, nullptr) << building.name << ": staff at no counter";
+                        ++staff;
+                        continue;
+                    }
+                    if (at == nullptr) {
+                        // Free floor: nobody lies or sits on it.
+                        EXPECT_EQ(spot.pose, mechapunk::Pose::Standing) << building.name;
+                        continue;
+                    }
+                    ++used[at->ornament];
+                    switch (at->ornament) {
+                        case Ornament::Bed:
+                        case Ornament::BedSingle:
+                        case Ornament::HospitalBed:
+                            EXPECT_EQ(spot.pose, mechapunk::Pose::Lying) << building.name;
+                            break;
+                        case Ornament::Sofa:
+                        case Ornament::Chair:
+                        case Ornament::SeatRow:
+                        case Ornament::Bench:
+                        case Ornament::Stool:
+                            EXPECT_EQ(spot.pose, mechapunk::Pose::Sitting) << building.name;
+                            break;
+                        default:
+                            EXPECT_EQ(spot.pose, mechapunk::Pose::Standing) << building.name;
+                    }
+                }
+            }
+        }
+    }
+    EXPECT_GT(staff, 0U);
+    EXPECT_GT(used[Ornament::BedSingle] + used[Ornament::Bed], 0U);
+    EXPECT_GT(used[Ornament::Chair] + used[Ornament::Sofa], 0U);
+    EXPECT_GT(used[Ornament::Desk], 0U);
+    EXPECT_GT(used[Ornament::Workbench] + used[Ornament::Machine], 0U);
+}
+
+// The street door stands where the plan asks for it, and in the middle of the
+// front with nothing asked - as in the game today, which asks for nothing.
+TEST(PlaceRules, TheStreetDoorStandsWhereThePlanPutsIt) {
+    mechapunk::KitParams params = mechapunk::DefaultsOf(LabStyle::Slab);
+    params.lotWidth = 40;
+    params = mechapunk::Clamped(params);
+    const auto middleOf = [&] {
+        const auto pieces = mechapunk::GenerateBuilding(params);
+        const KitPiece* portal = PortalOf(pieces);
+        EXPECT_NE(portal, nullptr);
+        return portal != nullptr ? (portal->minimum.x + portal->maximum.x) * 0.5F : -1000.0F;
+    };
+    const float half = static_cast<float>(params.lotWidth) * 0.5F;
+    EXPECT_NEAR(middleOf(), 0.0F, 0.01F);
+    params.doorX = 12.0F;
+    EXPECT_NEAR(middleOf(), 12.0F - half, 0.01F);
+}
+
+// Homes meet on the facade's bay lines, on both sides of a corridor or behind
+// an open deck, and every way down goes through the core.
+// REQ-098
+TEST(PlaceRules, HomesStandOnTheBaysAndWaysOutTakeTheCore) {
+    for (const LabStyle style : {LabStyle::Slab, LabStyle::Setback, LabStyle::Terraced,
+                                 LabStyle::Gallery}) {
+        mechapunk::KitParams params = SmallestOf(style);
+        params.lotWidth = 40;
+        params.lotDepth = std::max(params.lotDepth, 16);
+        params = mechapunk::Clamped(params);
+        const char* name = mechapunk::RulesOf(style).name;
+        const mechapunk::LabInterior interior = mechapunk::PlanInterior(params);
+        ASSERT_GT(interior.floors.size(), 2U) << name;
+        const mechapunk::LabFloorPlan& plan = interior.floors.at(1);
+        EXPECT_EQ(plan.corridor, style != LabStyle::Gallery) << name;
+        std::size_t front = 0;
+        std::size_t back = 0;
+        for (const mechapunk::LabUnit& unit : plan.units) {
+            if (mechapunk::ClassOf(unit.kind) == sim::ApartmentClass::None) {
+                continue;
+            }
+            (unit.windowsOnPlusZ ? front : back) += 1;
+            for (const float x : {unit.rect.x0, unit.rect.x1}) {
+                const bool onBay = std::ranges::any_of(plan.bayLines, [&](float line) {
+                    return std::abs(line - x) < 0.31F;
+                });
+                EXPECT_TRUE(onBay) << name << ": a party wall at " << x;
+            }
+            const std::vector<mechapunk::NavPoint> way =
+                mechapunk::WayOut(params, interior, 1, unit, std::nullopt);
+            const float halfW = static_cast<float>(params.lotWidth) * 0.5F;
+            const float halfD = static_cast<float>(params.lotDepth) * 0.5F;
+            EXPECT_TRUE(std::ranges::any_of(way, [&](const mechapunk::NavPoint& point) {
+                const float x = point.position.x + halfW;
+                const float z = point.position.z + halfD;
+                return point.floor == 1 && x >= plan.core.x0 && x <= plan.core.x1 &&
+                       z >= plan.core.z0 && z <= plan.core.z1;
+            })) << name << ": a way down that misses the core";
+        }
+        EXPECT_GT(back, 0U) << name;
+        if (style != LabStyle::Gallery) {
+            EXPECT_GT(front, 0U) << name << ": homes on one side only";
+        }
+    }
+    // Offices of forty floors keep some for machines.
+    mechapunk::KitParams tower = mechapunk::DefaultsOf(LabStyle::Skyscraper);
+    tower.floors = 40;
+    const mechapunk::LabInterior offices = mechapunk::PlanInterior(mechapunk::Clamped(tower));
+    EXPECT_TRUE(std::ranges::any_of(offices.floors, [](const mechapunk::LabFloorPlan& plan) {
+        return std::ranges::any_of(plan.units, [](const mechapunk::LabUnit& unit) {
+            return unit.kind == mechapunk::LabSpace::Plant;
+        });
+    })) << "no floor of machines";
+}
+
+// A cinema's and a theater's rooms are bound to their halls, and a hall with
+// no core on the ground floor is left straight to the street, never by stairs.
+// REQ-154
+TEST(PlaceRules, AVenueBuildingsHallsOpenOnTheStreet) {
+    std::size_t halls = 0;
+    for (std::uint64_t seed = 1; seed <= 6; ++seed) {
+        const sim::World world = sim::World::Generate({.seed = seed, .robots = 1000});
+        for (const sim::Building& building : world.State().city.buildings) {
+            if (building.kind != sim::BuildingKind::Venue) {
+                continue;
+            }
+            const mechapunk::InteriorReplan replan = mechapunk::ReplanInterior(building, {});
+            const mechapunk::LabFloorPlan* plan = mechapunk::FloorPlanOf(replan, 0);
+            ASSERT_NE(plan, nullptr) << building.name;
+            const std::vector<mechapunk::RoomPlan> rooms =
+                mechapunk::RoomsOfFloor(building, replan, 0);
+            EXPECT_EQ(rooms.size(), building.rooms.size()) << building.name;
+            for (const mechapunk::RoomPlan& room : rooms) {
+                ASSERT_TRUE(room.unit.has_value()) << building.name;
+                const mechapunk::LabSpace space = plan->units.at(*room.unit).kind;
+                EXPECT_TRUE(space == mechapunk::LabSpace::Cinema ||
+                            space == mechapunk::LabSpace::Auditorium)
+                    << building.name << " " << mechapunk::LabSpaceName(space);
+                const std::vector<mechapunk::NavPoint> way =
+                    mechapunk::WayOutOf(replan, 0, room, 0);
+                ASSERT_FALSE(way.empty()) << building.name;
+                EXPECT_TRUE(way.back().outside);
+                EXPECT_TRUE(std::ranges::all_of(way, [](const mechapunk::NavPoint& point) {
+                    return point.floor == 0;
+                }));
+            }
+            // An open hall with no core is left straight before its own
+            // middle, wherever in it the robot stood.
+            const mechapunk::InteriorRead& read = replan.reads.at(replan.floorRead.at(0));
+            const float halfW = static_cast<float>(read.params.lotWidth) * 0.5F;
+            const float halfD = static_cast<float>(read.params.lotDepth) * 0.5F;
+            for (const mechapunk::LabUnit& unit : plan->units) {
+                if (unit.enclosure != mechapunk::LabEnclosure::Open || plan->core.Width() > 0.0F) {
+                    continue;
+                }
+                const glm::vec3 stood{unit.rect.x0 + 2.0F - halfW, 0.0F,
+                                      ((unit.rect.z0 + unit.rect.z1) * 0.5F) - halfD};
+                const std::vector<mechapunk::NavPoint> way =
+                    mechapunk::WayOut(read.params, read.interior, 0, unit, stood);
+                ASSERT_FALSE(way.empty()) << building.name;
+                EXPECT_TRUE(way.back().outside);
+                EXPECT_NEAR(way.back().position.x,
+                            ((unit.rect.x0 + unit.rect.x1) * 0.5F) - halfW, 0.01F)
+                    << building.name;
+                ++halls;
+            }
+        }
+    }
+    EXPECT_GT(halls, 0U);
+}
+
+// The roof glass lies over its platform whichever way that faces, level and
+// square to the streets, and moves with it.
+// REQ-212
+TEST(PlaceRules, TheStationRoofFollowsItsPlatform) {
+    const auto paneOf = [](glm::vec3 middle, glm::vec3 along, glm::vec3 out) {
+        return mechapunk::StationRoofPieces({.middle = middle, .along = along, .out = out}).boxes.front();
+    };
+    const glm::vec3 x{1.0F, 0.0F, 0.0F};
+    const glm::vec3 z{0.0F, 0.0F, 1.0F};
+    const mechapunk::MetroBox east = paneOf({0.0F, 2.0F, 0.0F}, x, z);
+    EXPECT_LT(east.opacity, 1.0F);
+    const mechapunk::MetroBox moved = paneOf({5.0F, 3.0F, -7.0F}, x, z);
+    for (int axis = 0; axis < 3; ++axis) {
+        const float by = glm::vec3{5.0F, 1.0F, -7.0F}[axis];
+        EXPECT_NEAR(moved.minimum[axis] - east.minimum[axis], by, 1e-4F);
+        EXPECT_NEAR(moved.maximum[axis] - east.maximum[axis], by, 1e-4F);
+    }
+    // Turned a quarter: its length and its width change places.
+    const mechapunk::MetroBox north = paneOf({0.0F, 2.0F, 0.0F}, z, x);
+    const glm::vec3 size = east.maximum - east.minimum;
+    const glm::vec3 turned = north.maximum - north.minimum;
+    EXPECT_GT(size.x, size.z);
+    EXPECT_NEAR(turned.z, size.x, 1e-4F);
+    EXPECT_NEAR(turned.x, size.z, 1e-4F);
+    EXPECT_NEAR(turned.y, size.y, 1e-4F);
+    // The other side of the track.
+    const mechapunk::MetroBox across = paneOf({0.0F, 2.0F, 0.0F}, x, -z);
+    EXPECT_NEAR(across.minimum.z, -east.maximum.z, 1e-4F);
+}
+
+// A robot in a gang is shown with the gang's colour, any other with none.
+// REQ-016
+TEST(PlaceRules, ARobotsFrameCarriesItsGangsColour) {
+    sim::WorldState state = sim::World::Generate({.seed = 5, .robots = 200}).State();
+    ASSERT_FALSE(state.gangs.empty());
+    for (std::size_t index = 0; index < state.gangs.size(); ++index) {
+        state.gangs[index].color = 0x102030U + static_cast<std::uint32_t>(index);
+    }
+    for (std::size_t index = 0; index < state.robots.size(); ++index) {
+        const std::size_t gang = index % (state.gangs.size() + 1);
+        state.robots[index].gang =
+            gang < state.gangs.size() ? state.gangs[gang].id : sim::EntityId{};
+    }
+    const std::vector<sim::Robot> robots = state.robots;
+    const std::vector<sim::Gang> gangs = state.gangs;
+    auto world = sim::World::FromState(std::move(state));
+    ASSERT_TRUE(world.has_value()) << world.error();
+    mechapunk::SimulationHost host(std::move(*world));
+    const auto frame = host.LatestFrame();
+    ASSERT_EQ(frame->robots.size(), robots.size());
+    for (std::size_t index = 0; index < robots.size(); ++index) {
+        const auto gang = std::ranges::find(gangs, robots[index].gang, &sim::Gang::id);
+        EXPECT_EQ(frame->robots[index].gangColor, gang != gangs.end() ? gang->color : 0U)
+            << robots[index].name;
+    }
+}
+
+// Without its catalogue the robots' store is told why, by name, instead of
+// failing; the box figure's models are gone.
+// REQ-284
+TEST(PlaceRules, AMissingRobotCatalogueSaysSo) {
+    const auto missing = mechapunk::ReadRobotCatalogue("no/such/folder/catalogue.json");
+    ASSERT_FALSE(missing.has_value());
+    EXPECT_NE(missing.error().find("catalogue.json"), std::string::npos) << missing.error();
+    EXPECT_FALSE(std::filesystem::exists(std::filesystem::path{MECHAPUNK_MODEL_DIR} / "robot"));
+    for (const auto& file : std::filesystem::directory_iterator(
+             std::filesystem::path{MECHAPUNK_ASSET_DIR} / "forma")) {
+        EXPECT_FALSE(file.path().filename().string().starts_with("robot_")) << file.path();
+    }
+}

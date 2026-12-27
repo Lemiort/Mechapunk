@@ -1,6 +1,6 @@
 # Implementation Plan: Full Requirement Test Coverage
 
-**Date**: 2026-12-27 | **Status**: phases 0 and 1 done
+**Date**: 2026-12-27 | **Status**: phases 0 to 2 done, REQ-113 open
 
 ## Goal
 
@@ -19,9 +19,9 @@ No rule is marked `[visual]` just because testing it is work.
 | --- | --- | ---: | ---: |
 | 0 | Ratchet, and markers for rules with nothing left to test | 9 | 73 |
 | 1 | Tests that seem to exist: read, complete, tag | 24 | 49 |
-| 2 | New tests on code the test programs already reach | 30 | 19 |
-| 3 | Move logic out of window code, then test it | 12 | 7 |
-| 4 | Hidden-window boot test and a release script test | 7 | 0 |
+| 2 | New tests on code the test programs already reach | 29 | 20 |
+| 3 | Move logic out of window code, then test it | 12 | 8 |
+| 4 | Hidden-window boot test and a release script test | 7 | 1 |
 
 ### Phase 0: ratchet and markers
 
@@ -60,6 +60,13 @@ complete the others.
 | REQ-227 | `StagedCityTests`: `ADemolitionClosesAWorkplaceAndLaysItsStaffOff` |
 
 ### Phase 2: new tests, no change to the game
+
+The tests are in `LifeRulesTests`, `CityRulesTests`, `FacadeRulesTests` and
+`PlaceRulesTests`. REQ-113 stays a gap: the game breaks it. It wants the
+street door at the lobby door, but `PlanParamsOf` leaves `doorX` unset, so the
+door is drawn in the middle of the front, about 2 m from the robots' way out on
+most homes with an off-centre core and 7 to 9 m on towers. Either the door
+moves or the rule changes; then it gets its test and the last gap closes.
 
 | Group | Rules and what to assert |
 | --- | --- |

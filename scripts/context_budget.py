@@ -375,6 +375,11 @@ MODULES = {
     "object-panels": ["app/ObjectPanels.hpp", "app/ObjectPanels.cpp", "app/BuildingLab.hpp", "app/ViewerMain.cpp"],
     "view-parks": ["app/ParkPlan.hpp", "app/ParkPlan.cpp", "tests/ParkPlanTests.cpp"],
     "kit-plans": ["app/KitPlans.hpp", "app/KitPlans.cpp", "app/SimpleBuilding.hpp", "app/KitLook.hpp"],
+    "life-rules": ["tests/Staged.hpp", I + "World.hpp", "tests/LifeRulesTests.cpp"],
+    "city-rules": [I + "City.hpp", I + "Land.hpp", "tests/CityRulesTests.cpp"],
+    "facade-rules": ["app/BuildingKit.hpp", "app/SignAds.hpp", "tests/FacadeRulesTests.cpp"],
+    "place-rules": ["app/InteriorCut.hpp", "app/FloorRooms.hpp", "app/PlanWays.hpp",
+                    "tests/WaySources.hpp", "tests/PlaceRulesTests.cpp"],
     "robot-trial": ["tools/robot_trial/main.cpp", "tools/robot_trial/Figures.hpp",
                     "tools/robot_trial/Figures.cpp", "app/RobotCrowds.hpp"],
 }
