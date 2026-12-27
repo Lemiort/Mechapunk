@@ -27,6 +27,7 @@
 #include "Light.hpp"
 #include "Material.hpp"
 #include "KitPlans.hpp"
+#include "NeonLights.hpp"
 #include "ParkPlan.hpp"
 #include "MeshBatch.hpp"
 #include "Mesh.hpp"
@@ -215,16 +216,6 @@ private:
         sim::EntityId unit{};
         // Whether a point light of the scene already stands for it.
         bool lit{false};
-    };
-    struct Neon {
-        std::size_t lightIndex;
-        glm::vec3 color;
-        sim::EntityId building;
-        glm::vec3 position;
-        sim::EntityId unit{};
-        // Its building was removed: the light stays in the scene, dark and
-        // out of sight, until a new sign takes it over.
-        bool retired{false};
     };
     // A ground-floor unit's sign over its door.
     struct UnitSign {
@@ -600,7 +591,7 @@ private:
     mutable std::unordered_map<std::uint64_t, CachedDriverPlan> driverPlans_;
     std::vector<NeonSign> neonSigns_;
     std::vector<UnitSign> unitSigns_;
-    std::vector<Neon> neons_;
+    std::vector<NeonLight> neons_;
     // Bulbs of the street lamps, which shine straight down.
     std::vector<glm::vec3> streetLamps_;
     // Point lights reserved for the lamps of the open floor.

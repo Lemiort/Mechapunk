@@ -7,7 +7,7 @@ The same tree gives the same report: no timestamps, every list sorted.
 
 - REQs in the registry: 296 (285 implemented rules, 10 open, 1 paused)
 - Code coverage: 263 of 263 rules with code of their own (100.0%) carry an implementation tag
-- Test coverage: 233 of 251 testable rules (92.8%) carry a test tag; 18 are genuine test gaps
+- Test coverage: 234 of 251 testable rules (93.2%) carry a test tag; 17 are genuine test gaps
 - No test expected: 20 visual rules, checked by eye, and 14 retired-save or historical-proof rules
 
 ### Anomalies
@@ -31,9 +31,9 @@ The same tree gives the same report: no timestamps, every list sorted.
   REQ-001, REQ-002, REQ-003, REQ-004, REQ-014, REQ-031, REQ-034, REQ-077, REQ-134, REQ-138, REQ-196
   REQ-199, REQ-202, REQ-203, REQ-204, REQ-205, REQ-206, REQ-214, REQ-217, REQ-225
 - Visual rules that carry a test tag, so the marker is wrong (0): none
-- Testable rules with no test tag, the genuine test gaps (18):
-  REQ-040, REQ-043, REQ-124, REQ-158, REQ-197, REQ-198, REQ-200, REQ-201, REQ-219, REQ-220, REQ-221
-  REQ-222, REQ-223, REQ-224, REQ-232, REQ-233, REQ-241, REQ-266
+- Testable rules with no test tag, the genuine test gaps (17):
+  REQ-043, REQ-124, REQ-158, REQ-197, REQ-198, REQ-200, REQ-201, REQ-219, REQ-220, REQ-221, REQ-222
+  REQ-223, REQ-224, REQ-232, REQ-233, REQ-241, REQ-266
 - Code tags for REQs the registry does not know (0): none
 - Open or paused steps missing from the ROADMAP recommended order (0): none
 - Registry entries breaking the one-entry-per-line format (0): none
@@ -66,7 +66,7 @@ Covered counts a rule with both a code tag and a test tag, plus the test-side ru
 | animated-robots.md | 8 | 0 | 8 | 8 | 0 | 8/8 (100%) |
 | building-lab.md | 8 | 0 | 7 | 7 | 0 | 7/8 (88%) |
 | building-levels.md | 7 | 0 | 6 | 6 | 0 | 6/7 (86%) |
-| buildings-and-kit.md | 46 | 1 | 41 | 37 | 0 | 37/46 (80%) |
+| buildings-and-kit.md | 46 | 1 | 41 | 38 | 0 | 38/46 (83%) |
 | businesses-and-venues.md | 13 | 4 | 13 | 13 | 0 | 13/13 (100%) |
 | construction.md | 30 | 2 | 27 | 26 | 2 | 25/28 (89%) |
 | economy-and-banks.md | 5 | 0 | 5 | 5 | 0 | 5/5 (100%) |
@@ -81,7 +81,7 @@ Covered counts a rule with both a code tag and a test tag, plus the test-side ru
 | testing-and-tooling.md | 10 | 1 | 6 | 10 | 0 | 10/10 (100%) |
 | ui-and-chronicle.md | 14 | 1 | 14 | 10 | 4 | 10/10 (100%) |
 | walks-and-routes.md | 13 | 0 | 13 | 13 | 0 | 13/13 (100%) |
-| **All files** | 285 | 11 | 268 | 233 | 20 | 232/265 (88%) |
+| **All files** | 285 | 11 | 268 | 234 | 20 | 233/265 (88%) |
 
 ## 4. Traceability matrix
 
@@ -96,7 +96,7 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ-279 | Implemented | What a robot is made of and wears are its items, save version 84 (game 0.84.0). Every robot wears the parts and garments of the look `ChooseLook` draw… | `sim/include/mechapunk/sim/Save.hpp:28`, `sim/include/mechapunk/sim/Wardrobe.hpp:140`, `sim/include/mechapunk/sim/Wardrobe.hpp:145`, `sim/include/mechapunk/sim/Wardrobe.hpp:149`, `sim/include/mechapunk/sim/Wardrobe.hpp:154` +6 more | `tests/DressingTests.cpp:1`, `tests/ValidationTests.cpp:316` |
 | REQ-280 | Implemented | All parts, clips and pictures are in `assets/robots/` (103 parts, 64 outfits, 197 MB in 790 files, largest 18.7 MB) with `CREDITS.md`, copied beside t… | `scripts/pack_robot_parts.py:1` | `tests/RobotAssetsTests.cpp:233` |
 | REQ-281 | Implemented | The robot parts are loaded at the start and each robot's look comes from its items. `RobotLook` picks parts and fits through the outfit table; a missi… | `app/BootAssets.cpp:202`, `app/RobotLook.cpp:1`, `app/RobotStore.cpp:1`, `app/Startup.cpp:438` | `tests/RobotLookTests.cpp:1` |
-| REQ-282 | Implemented | The city draws its robots from their parts: walkers, riders and the robots of the open floor, standing, sitting, lying and walking, with today's place… | `app/CityRobots.cpp:278`, `app/CityRobots.cpp:294`, `app/CityView.cpp:613`, `app/CityView.hpp:93`, `app/Game.hpp:167` +10 more | `tests/RobotCrowdsTests.cpp:93`, `tests/RobotMotionTests.cpp:1`, `tests/ShadowReachTests.cpp:2`, `tests/SimulationHostTests.cpp:324` |
+| REQ-282 | Implemented | The city draws its robots from their parts: walkers, riders and the robots of the open floor, standing, sitting, lying and walking, with today's place… | `app/CityRobots.cpp:278`, `app/CityRobots.cpp:294`, `app/CityView.cpp:611`, `app/CityView.hpp:94`, `app/Game.hpp:167` +10 more | `tests/RobotCrowdsTests.cpp:93`, `tests/RobotMotionTests.cpp:1`, `tests/ShadowReachTests.cpp:2`, `tests/SimulationHostTests.cpp:324` |
 | REQ-283 | Implemented | Parts of robots seen up close get their full-size pictures. A part wants them once the tallest robot in view that wears it is 300 pixels high, and unt… | `app/RobotCast.cpp:98`, `app/RobotPictures.cpp:1` | `tests/RobotPicturesTests.cpp:1` |
 | REQ-284 | Implemented | Robots are drawn only from their parts. The box figure, its models (`assets/models/robot`, `assets/forma/robot_*.forma`) and its tests are gone, and s… | `app/RobotCast.hpp:37` | `tests/PlaceRulesTests.cpp:367` |
 
@@ -117,7 +117,7 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 
 | REQ | Status | Rule | Code | Tests |
 | --- | --- | --- | --- | --- |
-| REQ-285 | Implemented | The levels of detail of buildings were tried before they were built, in `tools/building_trial`, which draws a saved city in a hidden window: windows,… | `app/BuildingLevel.cpp:1`, `app/BuildingLevel.hpp:3`, `app/CityView.hpp:202`, `app/FacadeKinds.cpp:1`, `app/FacadeKinds.hpp:3` +11 more | `tests/BuildingLevelTests.cpp:1`, `tests/FacadeKindsTests.cpp:1` |
+| REQ-285 | Implemented | The levels of detail of buildings were tried before they were built, in `tools/building_trial`, which draws a saved city in a hidden window: windows,… | `app/BuildingLevel.cpp:1`, `app/BuildingLevel.hpp:3`, `app/CityView.hpp:203`, `app/FacadeKinds.cpp:1`, `app/FacadeKinds.hpp:3` +11 more | `tests/BuildingLevelTests.cpp:1`, `tests/FacadeKindsTests.cpp:1` |
 | REQ-286 | Implemented | Every finished building keeps batches of its own (`BuildingBatches`), split into those always drawn and those of its trim - the frames that do not sta… | `app/BuildingBatches.cpp:1`, `app/BuildingBatches.hpp:3`, `app/KitPlans.cpp:38`, `tools/building_trial/Costs.cpp:1` | `tests/BuildingBatchesTests.cpp:1` |
 | REQ-287 | Implemented | Each kind of wall of the 18 styles has a facade tile, a picture of up to 4 by 4 window cells of the real wall: 66 tiles in `assets/textures/facades`,… | `app/FacadeExamples.cpp:1`, `app/FacadeExamples.hpp:3`, `app/FacadeTiles.cpp:1`, `app/FacadeTiles.hpp:3`, `tools/facade_bake/Photograph.cpp:1` +2 more | `tests/FacadeTilesTests.cpp:1` |
 | REQ-288 | Implemented | A building far away is its simple form: walls with tiles, roofs, roof gear, neon, signs and loose panes. `LightWindows` lights the panes `WindowLit` l… | `app/SimpleBuilding.cpp:1`, `app/SimpleBuilding.hpp:3`, `app/WindowMap.cpp:1`, `app/WindowMap.hpp:3` | `tests/SimpleBuildingTests.cpp:1`, `tests/WindowMapTests.cpp:1` |
@@ -133,7 +133,7 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ-037 | Implemented | Save format v27: migration V26ToV27 writes a "style" key for every building, derivable from the old save's data via StyleOf; an unknown style name fai… | `sim/src/Save.cpp:48` | `tests/SaveFixtureTests.cpp:47` |
 | REQ-038 | Implemented | Each style draws its own massing (setbacks, twin shafts, plinth, pitched or sawtooth roof, crown) within the same footprint; picking, open floors and… | `sim/src/architect/BuildingStyles.cpp:425` | `tests/MassingTests.cpp:18` |
 | REQ-039 | Implemented | Facade rhythm and roof detail per style - window spacing, cornices, parapets, bays, arcade, hash-placed roof clutter; the lit-window rule keeps its ol… | `app/BuildingWindows.cpp:1` | `tests/FacadeRulesTests.cpp:179`, `tests/FacadeRulesTests.cpp:210` |
-| REQ-040 | Implemented | Lights follow buildings: neon signs of later-raised buildings get point lights, removed buildings' lights are recycled, roof beacons light. | `app/CityLights.cpp:130` | — |
+| REQ-040 | Implemented | Lights follow buildings: neon signs of later-raised buildings get point lights, removed buildings' lights are recycled, roof beacons light. | `app/CityLights.cpp:130`, `app/NeonLights.hpp:30`, `app/NeonLights.hpp:43` | `tests/NeonLightsTests.cpp:18` |
 | REQ-041 | Implemented | Construction sites set the style at startSite from StyleOf at the final height; the finished building keeps it. | `sim/src/ConstructionSites.cpp:95` | `tests/SiteStyleTests.cpp:27` |
 | REQ-042 | Implemented | The inspector names the style on building and site pages ("a stepped block of 9 floors", "it will be a sawtooth yard of 5 floors"). | `app/Inspector.cpp:161` | `tests/CityStyleTests.cpp:87` |
 | REQ-043 | Implemented | The statistics Property tab counts buildings per style, habitats and workplaces apart, from the frame's city; no saved counter. | `app/Statistics.cpp:302` | — |

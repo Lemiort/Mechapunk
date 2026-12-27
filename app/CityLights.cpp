@@ -133,22 +133,15 @@ void CityView::SyncLights(Scene& scene) {
             continue;
         }
         sign.lit = true;
-        const Neon fresh{.lightIndex = scene.GetPointLights().size(),
-                         .color = sign.color,
-                         .building = sign.building,
-                         .position = sign.position,
-                         .unit = sign.unit};
-        const auto spare = std::ranges::find_if(neons_, [](const Neon& neon) { return neon.retired; });
-        if (spare != neons_.end()) {
-            const std::size_t light = spare->lightIndex;
-            *spare = fresh;
-            spare->lightIndex = light;
-            continue;
+        if (LightSign(neons_, {.lightIndex = scene.GetPointLights().size(),
+                               .color = sign.color,
+                               .building = sign.building,
+                               .position = sign.position,
+                               .unit = sign.unit})) {
+            scene.AddPointLight(PointLight(sign.position.x, sign.position.y, sign.position.z,
+                                           sign.color.r, sign.color.g, sign.color.b,
+                                           WorldIntensity(kNeonPower)));
         }
-        neons_.push_back(fresh);
-        scene.AddPointLight(PointLight(sign.position.x, sign.position.y, sign.position.z,
-                                       sign.color.r, sign.color.g, sign.color.b,
-                                       WorldIntensity(kNeonPower)));
     }
 }
 
@@ -182,7 +175,7 @@ void CityView::UpdateLights(Scene& scene, double minuteOfDay,
     const auto points = scene.GetPointLights();
     std::vector<vec3> neonPositions;
     neonPositions.reserve(neons_.size());
-    for (const Neon& sign : neons_) {
+    for (const NeonLight& sign : neons_) {
         // Units that are no venue now keep their light far underground.
         const bool dark = sign.retired || (sign.unit.IsValid() && !UnitIsVenue(sign.unit));
         neonPositions.push_back(dark ? vec3{0.0F, kHiddenDepth, 0.0F} : sign.position);
@@ -190,7 +183,7 @@ void CityView::UpdateLights(Scene& scene, double minuteOfDay,
     const std::vector<float> neonWeights =
         NearestWeights(neonPositions, focus, kNeonLightBudget);
     for (std::size_t index = 0; index < neons_.size(); ++index) {
-        const Neon& sign = neons_[index];
+        const NeonLight& sign = neons_[index];
         if (sign.lightIndex < points.size()) {
             const bool inspected = selection.building.IsValid() &&
                                    sign.building == selection.building;
