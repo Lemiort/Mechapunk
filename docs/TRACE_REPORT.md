@@ -7,7 +7,7 @@ The same tree gives the same report: no timestamps, every list sorted.
 
 - REQs in the registry: 296 (285 implemented rules, 10 open, 1 paused)
 - Code coverage: 263 of 263 rules with code of their own (100.0%) carry an implementation tag
-- Test coverage: 236 of 251 testable rules (94.0%) carry a test tag; 15 are genuine test gaps
+- Test coverage: 237 of 251 testable rules (94.4%) carry a test tag; 14 are genuine test gaps
 - No test expected: 20 visual rules, checked by eye, and 14 retired-save or historical-proof rules
 
 ### Anomalies
@@ -31,9 +31,9 @@ The same tree gives the same report: no timestamps, every list sorted.
   REQ-001, REQ-002, REQ-003, REQ-004, REQ-014, REQ-031, REQ-034, REQ-077, REQ-134, REQ-138, REQ-196
   REQ-199, REQ-202, REQ-203, REQ-204, REQ-205, REQ-206, REQ-214, REQ-217, REQ-225
 - Visual rules that carry a test tag, so the marker is wrong (0): none
-- Testable rules with no test tag, the genuine test gaps (15):
-  REQ-158, REQ-197, REQ-198, REQ-200, REQ-201, REQ-219, REQ-220, REQ-221, REQ-222, REQ-223, REQ-224
-  REQ-232, REQ-233, REQ-241, REQ-266
+- Testable rules with no test tag, the genuine test gaps (14):
+  REQ-197, REQ-198, REQ-200, REQ-201, REQ-219, REQ-220, REQ-221, REQ-222, REQ-223, REQ-224, REQ-232
+  REQ-233, REQ-241, REQ-266
 - Code tags for REQs the registry does not know (0): none
 - Open or paused steps missing from the ROADMAP recommended order (0): none
 - Registry entries breaking the one-entry-per-line format (0): none
@@ -72,7 +72,7 @@ Covered counts a rule with both a code tag and a test tag, plus the test-side ru
 | economy-and-banks.md | 5 | 0 | 5 | 5 | 0 | 5/5 (100%) |
 | gangs-and-crime.md | 12 | 0 | 12 | 11 | 1 | 11/11 (100%) |
 | graphics-settings.md | 6 | 0 | 6 | 5 | 0 | 5/6 (83%) |
-| metro.md | 26 | 0 | 24 | 23 | 1 | 23/25 (92%) |
+| metro.md | 26 | 0 | 24 | 24 | 1 | 24/25 (96%) |
 | rendering-and-weather.md | 21 | 0 | 21 | 11 | 9 | 11/12 (92%) |
 | robots-and-bodies.md | 22 | 2 | 22 | 22 | 0 | 22/22 (100%) |
 | shell-and-updater.md | 23 | 0 | 23 | 7 | 3 | 7/20 (35%) |
@@ -81,7 +81,7 @@ Covered counts a rule with both a code tag and a test tag, plus the test-side ru
 | testing-and-tooling.md | 10 | 1 | 6 | 10 | 0 | 10/10 (100%) |
 | ui-and-chronicle.md | 14 | 1 | 14 | 10 | 4 | 10/10 (100%) |
 | walks-and-routes.md | 13 | 0 | 13 | 13 | 0 | 13/13 (100%) |
-| **All files** | 285 | 11 | 268 | 236 | 20 | 235/265 (89%) |
+| **All files** | 285 | 11 | 268 | 237 | 20 | 236/265 (89%) |
 
 ## 4. Traceability matrix
 
@@ -291,10 +291,10 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ-077 | Implemented | [visual] Lines and stations are inspectable: a line page, a station page, and links from the robot page's riding line. | `app/InspectorLine.cpp:1` | visual |
 | REQ-078 | Implemented | Save formats v52-v56: the guideway, lines, per-line depot and validation of the whole graph; validation refuses broken geometry, cycles and depots. | `sim/src/ValidationGuideway.cpp:1` | `tests/MetroAuthorityTests.cpp:188`, `tests/ValidationTests.cpp:182`, `tests/ValidationTests.cpp:218`, `tests/ValidationTests.cpp:238`, `tests/ValidationTests.cpp:309` |
 | REQ-155 | Implemented | Detailed models draw the metro train - yellow body in glossy car paint that shows reflections of the city, black front mask, black doors, glass window… | `app/JoinedCopies.cpp:1`, `app/JoinedCopies.hpp:3`, `app/ShadowReach.hpp:4`, `app/TrainLook.hpp:3`, `app/TrainModels.cpp:1` +2 more | `tests/JoinedCopiesTests.cpp:1`, `tests/ShadowReachTests.cpp:1` |
-| REQ-156 | Implemented | Each car has two doors a side; the door leaves slide apart on the platform side as the doors open, standing round the sim's booked DoorAt points. | `app/CityTrains.cpp:31` | `tests/MetroModelTests.cpp:140` |
+| REQ-156 | Implemented | Each car has two doors a side; the door leaves slide apart on the platform side as the doors open, standing round the sim's booked DoorAt points. | `app/CityTrains.cpp:31` | `tests/MetroModelTests.cpp:178` |
 | REQ-157 | Implemented | Seats and standing places fit the car: a seat sits at least 0.9 m from a door's middle and ends before the cab; 16 seats and 24 standing places fit. | `sim/include/mechapunk/sim/Boarding.hpp:47` | `tests/BoardingTests.cpp:39` |
-| REQ-158 | Implemented | The car behind is the same model turned half round so each end is a cab; head lamps light at the driving end, tail lamps at the other. | `app/CityTrains.cpp:39` | — |
-| REQ-159 | Implemented | A rider on a seated place is drawn sitting facing across the car toward the aisle; the driver sits in the cab's seat facing ahead. | `app/CityDrivers.cpp:36`, `app/RouteWalks.hpp:186` | `tests/MetroModelTests.cpp:183`, `tests/MetroModelTests.cpp:206` |
+| REQ-158 | Implemented | The car behind is the same model turned half round so each end is a cab; head lamps light at the driving end, tail lamps at the other. | `app/CityTrains.cpp:39`, `app/TrainLook.hpp:98` | `tests/MetroModelTests.cpp:110` |
+| REQ-159 | Implemented | A rider on a seated place is drawn sitting facing across the car toward the aisle; the driver sits in the cab's seat facing ahead. | `app/CityDrivers.cpp:36`, `app/RouteWalks.hpp:186` | `tests/MetroModelTests.cpp:221`, `tests/MetroModelTests.cpp:244` |
 | REQ-190 | Implemented | ArrivesFrom reads the arriving segment's span (both endpoints projected on the street axis), not its midpoint: segments spanning several street edges… | `sim/src/TransitGrowth.cpp:168` | `tests/TransitGrowthTests.cpp:91` |
 | REQ-191 | Implemented | The extension walk steps to the nearest node on the axis however far on it stands (street edges run 90-230 m), keeping per-node checks; lines extend o… | `sim/src/NetworkPlan.cpp:177` | `tests/TransitGrowthTests.cpp:133` |
 | REQ-192 | Implemented | New lines leave the lattice: every row and column is an axis; PlaceStops sets a stop at every node stationSpacingMeters or more from the one before. | `sim/src/NetworkPlan.cpp:333`, `sim/src/NetworkPlan.cpp:452` | `tests/TransitGrowthTests.cpp:188` |

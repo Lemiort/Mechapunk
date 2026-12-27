@@ -104,6 +104,44 @@ TEST(MetroModel, ADoorLeafIsSixtyFiveByOneNinetyFive) {
     EXPECT_NEAR(minZ.z + maxZ.z, 0.0F, 0.02F);
 }
 
+// Both ends of a train are cabs: the car behind is the same model turned half
+// round, so the lamps of either end stand past the train and shine outward, the
+// head lamps at the driving end and the tail lamps at the other.
+// REQ-158
+TEST(MetroModel, EachEndOfATrainIsACabWithItsOwnLamps) {
+    using mechapunk::CarLamps;
+    constexpr float kUnit = mechapunk::CityView::kUnitsPerMeter;
+    const glm::vec3 forward{0.0F, 0.0F, 1.0F};
+    for (const CarLamps front : {CarLamps::Head, CarLamps::Tail}) {
+        for (const bool ahead : {true, false}) {
+            const float outward = ahead ? 1.0F : -1.0F;
+            const glm::vec3 middle{0.0F, 0.0F, outward * 6.8F * kUnit};
+            const CarLamps lamps = mechapunk::LampsOfCar(front, ahead);
+            EXPECT_EQ(lamps == CarLamps::Head, (front == CarLamps::Head) == ahead);
+            float body = 1000.0F;
+            float lit = -1000.0F;
+            for (const mechapunk::TrainDraw& draw :
+                 mechapunk::CarDraws(middle, forward, !ahead, 0.0F, 0.0F, lamps, 0, 0, kUnit)) {
+                const float yaw = std::abs(std::remainder(draw.transform.rotationDegrees.y, 360.0F));
+                if (draw.piece == mechapunk::TrainPiece::Body) {
+                    body = yaw;
+                }
+                EXPECT_NE(draw.piece, lamps == CarLamps::Head ? mechapunk::TrainPiece::TailLights
+                                                              : mechapunk::TrainPiece::Headlights);
+                if (draw.piece == mechapunk::TrainPiece::Headlights || draw.piece == mechapunk::TrainPiece::TailLights) {
+                    lit = yaw;
+                }
+            }
+            EXPECT_NEAR(body, ahead ? 0.0F : 180.0F, 0.01F);
+            EXPECT_FLOAT_EQ(lit, body);
+            const mechapunk::CarLights lights = mechapunk::CarLightsOf(middle, forward, !ahead, kUnit);
+            EXPECT_GT((lights.headlamp.z - middle.z) * outward, 6.0F * kUnit);
+            EXPECT_GT((lights.beamTarget.z - lights.headlamp.z) * outward, 5.0F * kUnit);
+        }
+    }
+    EXPECT_EQ(mechapunk::LampsOfCar(CarLamps::None, false), CarLamps::None);
+}
+
 // After task T: the leaves are plug doors. Closed they stand in the body's
 // opening; half open they have pushed out clear of the car's skin (1.443 m
 // at its widest, the mask's band) without sliding yet past kPlugShare; and

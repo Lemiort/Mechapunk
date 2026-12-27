@@ -410,13 +410,6 @@ std::vector<float> CarMiddles(int cars) {
     return {kCarOffsets.begin(), kCarOffsets.end()};
 }
 
-CarLamps LampsOfCar(CarLamps driving, bool ahead) {
-    if (driving == CarLamps::None || ahead) {
-        return driving;
-    }
-    return driving == CarLamps::Head ? CarLamps::Tail : CarLamps::Head;
-}
-
 vec3 CarAt(float middle) {
     return {middle * kS, kCarFloorMeters * kS, 0.0F};
 }

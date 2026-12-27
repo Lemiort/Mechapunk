@@ -93,6 +93,16 @@ inline constexpr float kSaloonLampMeters = 3.2F;
 // the tail lamps at the other, none in the depot.
 enum class CarLamps : std::uint8_t { None, Head, Tail };
 
+// The lamps of a car by those of the train's front cab: the car ahead has that
+// cab, the one behind the other end's.
+// REQ-158
+[[nodiscard]] constexpr CarLamps LampsOfCar(CarLamps front, bool ahead) {
+    if (front == CarLamps::None || ahead) {
+        return front;
+    }
+    return front == CarLamps::Head ? CarLamps::Tail : CarLamps::Head;
+}
+
 // Where a posed car's lights stand, in world units: its cab's head lamp and the
 // point on the rails ahead its beam is aimed at (for the car whose cab is at
 // the driving end), and the lamp in the middle of its saloon.

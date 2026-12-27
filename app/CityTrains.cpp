@@ -37,14 +37,14 @@ void CityView::PlaceTrains(double renderTick) {
         // the depot; a train reversing in a tail track changes them over. The
         // car ahead (`cars` back) has its cab ahead, the other is turned.
         // REQ-158
-        const bool frontDrives = state.cabAhead >= 0.0;
         const bool lit = state.phase != sim::TrainState::Phase::InDepot;
+        const CarLamps front = !lit                    ? CarLamps::None
+                               : state.cabAhead >= 0.0 ? CarLamps::Head
+                                                       : CarLamps::Tail;
         for (std::size_t index = 0; index < train.cars.size(); ++index) {
             const CarPose& car = train.cars.at(index);
             const bool ahead = index + 1 == train.cars.size();
-            const CarLamps lamps = !lit ? CarLamps::None
-                                   : ahead == frontDrives ? CarLamps::Head
-                                                          : CarLamps::Tail;
+            const CarLamps lamps = LampsOfCar(front, ahead);
             if (lit) {
                 const CarLights lights = CarLightsOf(car.position, car.forward, !ahead, kS);
                 trainSaloons_.push_back(lights.saloon);
