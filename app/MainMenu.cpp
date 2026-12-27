@@ -23,6 +23,7 @@
 
 #include "MainMenu.hpp"
 #include "Startup.hpp"
+#include "Version.hpp"
 
 #include "mechapunk/sim/Save.hpp"
 
@@ -164,12 +165,10 @@ void MainMenu::DrawFrame() {
 
     // The version in the corner, as the City window's line reads it.
     // REQ-233
-    const std::string version =
-        std::format("Mechapunk {}", MECHAPUNK_RELEASE_VERSION);
-    const ImVec2 textSize = ImGui::CalcTextSize(version.c_str());
+    const ImVec2 textSize = ImGui::CalcTextSize(kVersionText);
     ImGui::SetCursorPos(ImVec2{io.DisplaySize.x - textSize.x - kMargin,
                                io.DisplaySize.y - textSize.y - kMargin});
-    ImGui::TextDisabled("%s", version.c_str());
+    ImGui::TextDisabled("%s", kVersionText);
 
     ImGui::End();
     ImGui::PopStyleColor();

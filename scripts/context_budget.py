@@ -241,7 +241,7 @@ MODULES = {
     "startup": ["app/Startup.hpp", "app/Startup.cpp", "app/UserData.hpp", "app/Platform.hpp",
                 "tests/UserDataTests.cpp"],
     "loading-screen": ["app/LoadingScreen.hpp", "app/LoadingScreen.cpp"],
-    "menu": ["app/MainMenu.hpp", "app/MainMenu.cpp", "tests/MenuTests.cpp"],
+    "menu": ["app/Version.hpp", "app/MainMenu.hpp", "app/MainMenu.cpp", "tests/MenuTests.cpp"],
     "pause-menu": ["app/PauseMenu.hpp", "app/PauseMenu.cpp", "app/GamePause.cpp",
                    "tests/PauseMenuTests.cpp"],
     "graphics-settings": ["app/GraphicsSettings.hpp", "app/GraphicsSettings.cpp",

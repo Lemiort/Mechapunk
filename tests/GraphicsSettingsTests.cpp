@@ -424,6 +424,29 @@ TEST(GraphicsSettingsDraft, AnEditStaysInTheDraftUntilItIsSaved) {
     ExpectSame(LoadGraphicsSettings(), EditedCollection());
 }
 
+// The menu edits the run's one collection, with no renderer about: a city
+// started next takes what was saved there, a cancelled edit after it changes
+// nothing, and the next run of the game finds it on disk.
+// REQ-266
+TEST(GraphicsSettingsDraft, WhatTheMenuSavesHoldsForTheNextCityAndTheNextRun) {
+    const ScopedUserDataBase redirected{"draft-menu"};
+    {
+        GraphicsSettings run(LoadGraphicsSettings());
+        ExpectSame(run.Committed(), GameDefaultRenderSettings());
+        GraphicsSettings& menu = run;
+        menu.Open();
+        menu.Draft() = EditedCollection();
+        ASSERT_TRUE(menu.Save());
+        menu.Open();
+        menu.Draft().bloom.strength = 0.1F;
+        menu.Cancel();
+        const GraphicsSettings& city = run;
+        ExpectSame(city.Committed(), EditedCollection());
+    }
+    const GraphicsSettings nextRun(LoadGraphicsSettings());
+    ExpectSame(nextRun.Committed(), EditedCollection());
+}
+
 // REQ-267
 TEST(GraphicsSettingsDraft, CancelDropsEveryEditAndStoresNothing) {
     const ScopedUserDataBase redirected{"draft-cancel"};

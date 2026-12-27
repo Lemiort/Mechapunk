@@ -7,7 +7,7 @@ The same tree gives the same report: no timestamps, every list sorted.
 
 - REQs in the registry: 296 (285 implemented rules, 10 open, 1 paused)
 - Code coverage: 263 of 263 rules with code of their own (100.0%) carry an implementation tag
-- Test coverage: 242 of 251 testable rules (96.4%) carry a test tag; 9 are genuine test gaps
+- Test coverage: 244 of 251 testable rules (97.2%) carry a test tag; 7 are genuine test gaps
 - No test expected: 20 visual rules, checked by eye, and 14 retired-save or historical-proof rules
 
 ### Anomalies
@@ -31,8 +31,8 @@ The same tree gives the same report: no timestamps, every list sorted.
   REQ-001, REQ-002, REQ-003, REQ-004, REQ-014, REQ-031, REQ-034, REQ-077, REQ-134, REQ-138, REQ-196
   REQ-199, REQ-202, REQ-203, REQ-204, REQ-205, REQ-206, REQ-214, REQ-217, REQ-225
 - Visual rules that carry a test tag, so the marker is wrong (0): none
-- Testable rules with no test tag, the genuine test gaps (9):
-  REQ-197, REQ-198, REQ-200, REQ-222, REQ-223, REQ-224, REQ-233, REQ-241, REQ-266
+- Testable rules with no test tag, the genuine test gaps (7):
+  REQ-197, REQ-198, REQ-200, REQ-222, REQ-223, REQ-224, REQ-241
 - Code tags for REQs the registry does not know (0): none
 - Open or paused steps missing from the ROADMAP recommended order (0): none
 - Registry entries breaking the one-entry-per-line format (0): none
@@ -70,17 +70,17 @@ Covered counts a rule with both a code tag and a test tag, plus the test-side ru
 | construction.md | 30 | 2 | 27 | 26 | 2 | 25/28 (89%) |
 | economy-and-banks.md | 5 | 0 | 5 | 5 | 0 | 5/5 (100%) |
 | gangs-and-crime.md | 12 | 0 | 12 | 11 | 1 | 11/11 (100%) |
-| graphics-settings.md | 6 | 0 | 6 | 5 | 0 | 5/6 (83%) |
+| graphics-settings.md | 6 | 0 | 6 | 6 | 0 | 6/6 (100%) |
 | metro.md | 26 | 0 | 24 | 24 | 1 | 24/25 (96%) |
 | rendering-and-weather.md | 21 | 0 | 21 | 11 | 9 | 11/12 (92%) |
 | robots-and-bodies.md | 22 | 2 | 22 | 22 | 0 | 22/22 (100%) |
-| shell-and-updater.md | 23 | 0 | 23 | 12 | 3 | 12/20 (60%) |
+| shell-and-updater.md | 23 | 0 | 23 | 13 | 3 | 13/20 (65%) |
 | simulation-speed.md | 7 | 0 | 7 | 7 | 0 | 7/7 (100%) |
 | streets-and-lots.md | 14 | 0 | 13 | 13 | 0 | 13/14 (93%) |
 | testing-and-tooling.md | 10 | 1 | 6 | 10 | 0 | 10/10 (100%) |
 | ui-and-chronicle.md | 14 | 1 | 14 | 10 | 4 | 10/10 (100%) |
 | walks-and-routes.md | 13 | 0 | 13 | 13 | 0 | 13/13 (100%) |
-| **All files** | 285 | 11 | 268 | 242 | 20 | 241/265 (91%) |
+| **All files** | 285 | 11 | 268 | 244 | 20 | 243/265 (92%) |
 
 ## 4. Traceability matrix
 
@@ -267,11 +267,11 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ | Status | Rule | Code | Tests |
 | --- | --- | --- | --- | --- |
 | REQ-264 | Implemented | The graphics settings are stored on Save (REQ-267) in render-settings.json under the user data directory; loading clamps every exposed value into its… | `app/GraphicsSettings.hpp:27`, `app/GraphicsSettings.hpp:46`, `app/GraphicsSettings.hpp:105`, `app/GraphicsSettings.hpp:117`, `app/UserData.hpp:44` +1 more | `tests/GraphicsSettingsTests.cpp:9`, `tests/GraphicsSettingsTests.cpp:23`, `tests/GraphicsSettingsTests.cpp:47`, `tests/GraphicsSettingsTests.cpp:70`, `tests/GraphicsSettingsTests.cpp:98` +7 more |
-| REQ-265 | Implemented | The settings screen exposes SSR on/off, reach, step size and count, shadow resolution (point resolution derived as resolution / 4), bloom and tone map… | `app/GameRenderer.cpp:421`, `app/GameRenderer.hpp:228`, `app/GraphicsSettings.cpp:10`, `app/GraphicsSettings.hpp:142` | `tests/GraphicsSettingsTests.cpp:9`, `tests/GraphicsSettingsTests.cpp:450` |
-| REQ-266 | Implemented | The main menu edits the same settings with no renderer, through its Settings button (REQ-267): what is saved there takes effect from the next game ses… | `app/MainMenu.cpp:183`, `app/MainMenu.hpp:150` | — |
-| REQ-267 | Implemented | The settings screen edits a draft: Save clamps it, puts it in effect and stores it - a failed write is logged and the values hold for the run - Cancel… | `app/GraphicsSettings.cpp:10`, `app/GraphicsSettings.hpp:124`, `app/GraphicsSettings.hpp:130`, `app/GraphicsSettings.hpp:142`, `app/MainMenu.cpp:183` +2 more | `tests/GraphicsSettingsTests.cpp:412`, `tests/GraphicsSettingsTests.cpp:427`, `tests/GraphicsSettingsTests.cpp:440`, `tests/GraphicsSettingsTests.cpp:450`, `tests/GraphicsSettingsTests.cpp:469` +1 more |
+| REQ-265 | Implemented | The settings screen exposes SSR on/off, reach, step size and count, shadow resolution (point resolution derived as resolution / 4), bloom and tone map… | `app/GameRenderer.cpp:421`, `app/GameRenderer.hpp:228`, `app/GraphicsSettings.cpp:10`, `app/GraphicsSettings.hpp:142` | `tests/GraphicsSettingsTests.cpp:9`, `tests/GraphicsSettingsTests.cpp:473` |
+| REQ-266 | Implemented | The main menu edits the same settings with no renderer, through its Settings button (REQ-267): what is saved there takes effect from the next game ses… | `app/MainMenu.cpp:182`, `app/MainMenu.hpp:150` | `tests/GraphicsSettingsTests.cpp:430` |
+| REQ-267 | Implemented | The settings screen edits a draft: Save clamps it, puts it in effect and stores it - a failed write is logged and the values hold for the run - Cancel… | `app/GraphicsSettings.cpp:10`, `app/GraphicsSettings.hpp:124`, `app/GraphicsSettings.hpp:130`, `app/GraphicsSettings.hpp:142`, `app/MainMenu.cpp:182` +2 more | `tests/GraphicsSettingsTests.cpp:412`, `tests/GraphicsSettingsTests.cpp:450`, `tests/GraphicsSettingsTests.cpp:463`, `tests/GraphicsSettingsTests.cpp:473`, `tests/GraphicsSettingsTests.cpp:492` +1 more |
 | REQ-268 | Implemented | In a running city Esc first clears any selection - the room or robot, then the building and every other page - and with nothing selected pauses the ci… | `app/GamePause.cpp:6`, `app/GameWindow.cpp:177`, `app/PauseMenu.cpp:5`, `app/PauseMenu.hpp:19`, `app/PauseMenu.hpp:23` +5 more | `tests/PauseMenuTests.cpp:7`, `tests/PauseMenuTests.cpp:17`, `tests/PauseMenuTests.cpp:25`, `tests/PauseMenuTests.cpp:37`, `tests/PauseMenuTests.cpp:46` +6 more |
-| REQ-269 | Implemented | The pause menu's Exit to main menu saves the city like the exit to the desktop and shows the main menu again, any number of times in one run; the menu… | `app/GameWindow.cpp:94`, `app/MainMenu.cpp:72`, `app/MainMenu.cpp:386`, `app/MainMenu.hpp:100`, `app/PauseMenu.hpp:23` +4 more | `tests/MenuTests.cpp:49`, `tests/MenuTests.cpp:64`, `tests/MenuTests.cpp:77`, `tests/PauseMenuTests.cpp:62` |
+| REQ-269 | Implemented | The pause menu's Exit to main menu saves the city like the exit to the desktop and shows the main menu again, any number of times in one run; the menu… | `app/GameWindow.cpp:94`, `app/MainMenu.cpp:73`, `app/MainMenu.cpp:385`, `app/MainMenu.hpp:100`, `app/PauseMenu.hpp:23` +4 more | `tests/MenuTests.cpp:65`, `tests/MenuTests.cpp:80`, `tests/MenuTests.cpp:93`, `tests/PauseMenuTests.cpp:62` |
 
 ### metro.md
 
@@ -319,7 +319,7 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ-203 | Implemented | [visual] While it rains, streets, walls and grounds mirror the city; wet surfaces reflect more than dry ones. | `assets/shaders/Plain.fsh:57`, `assets/shaders/Textured.fsh:81` | visual |
 | REQ-204 | Implemented | [visual] Glass (Gloss 0.22) and metal (1.0/0.3) reflect always, passing the gate with no material work. | `app/MaterialPalette.cpp:49` | visual |
 | REQ-205 | Implemented | [visual] Rain splits a darkening soak from a water film that drops roughness toward 0.2: drizzle stays matte, a usual rain reflects at half weight, a… | `assets/shaders/Plain.fsh:58`, `assets/shaders/Textured.fsh:82` | visual |
-| REQ-206 | Implemented | [visual] The City panel's "Force rain" aid: a checkbox with slider (10-100, heavy at 80) overriding the weather's rain, to check the wet look without… | `app/Game.hpp:52`, `app/GamePanels.cpp:221` | visual |
+| REQ-206 | Implemented | [visual] The City panel's "Force rain" aid: a checkbox with slider (10-100, heavy at 80) overriding the weather's rain, to check the wet look without… | `app/Game.hpp:52`, `app/GamePanels.cpp:222` | visual |
 | REQ-207 | Implemented | Dry spells last 4-24 hours and rain spells 1-10 hours, so rain falls about a quarter of the time instead of a seventh. | `sim/src/Weather.cpp:13` | `tests/WeatherTests.cpp:24` |
 | REQ-208 | Implemented | kMinRain is 25: every spell brings real rain or heavier; drizzle is only reachable through the City panel's Force-rain aid. | `sim/src/Weather.cpp:18` | `tests/WeatherTests.cpp:25` |
 | REQ-209 | Implemented | The heaviness square stays, so light rain is still more common than heavy (about two thirds to one third). | `sim/src/Weather.cpp:57` | `tests/WeatherTests.cpp:54` |
@@ -377,14 +377,14 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ-224 | Implemented | The renderer's GL work runs as labelled GlSteps (shaders/pipelines, texture uploads/materials, primitive meshes), one per frame under the loading scre… | `app/GameRenderer.cpp:240` | — |
 | REQ-225 | Implemented | [visual] The loading screen shows the world worker's step, then the loader's done-over-total progress, then each GL step's label, then "Preparing the… | `app/Startup.cpp:333` | visual |
 | REQ-232 | Implemented | The save and the UI settings move to %LOCALAPPDATA%\Mechapunk; --save keeps overriding; a one-time pickup moves the working-directory mechapunk-save.j… | `app/SavePickup.hpp:18`, `app/UserData.hpp:19` | `tests/SavePickupTests.cpp:42`, `tests/SavePickupTests.cpp:54` |
-| REQ-233 | Implemented | The game knows its release version: MECHAPUNK_VERSION compiled in, shown in the menu corner and the City window. | `app/MainMenu.cpp:166` | — |
-| REQ-234 | Implemented | A main menu comes before any world: splash cropped to fill, Continue, New Game (confirms; overwrites at the next save), Quit; any argument skips it, k… | `app/MainMenu.hpp:100` | `tests/MenuTests.cpp:13`, `tests/MenuTests.cpp:43` |
+| REQ-233 | Implemented | The game knows its release version: MECHAPUNK_VERSION compiled in, shown in the menu corner and the City window. | `app/MainMenu.cpp:167`, `app/Version.hpp:3` | `tests/MenuTests.cpp:18` |
+| REQ-234 | Implemented | A main menu comes before any world: splash cropped to fill, Continue, New Game (confirms; overwrites at the next save), Quit; any argument skips it, k… | `app/MainMenu.hpp:100` | `tests/MenuTests.cpp:29`, `tests/MenuTests.cpp:59` |
 | REQ-235 | Implemented | An update check runs from the menu on a worker, once per start: releases/latest parsed with glaze (unknown keys allowed), compared component-wise with… | `app/Updater.cpp:116` | `tests/UpdateVersionTests.cpp:14`, `tests/UpdateVersionTests.cpp:64` |
 | REQ-236 | Implemented | The update downloads in-process (libcurl, Schannel on Windows), verifies with the tree's own SHA256 and stages under a per-install update folder (mini… | `app/Updater.cpp:173` | `tests/UpdateFilesTests.cpp:134` |
 | REQ-237 | Implemented | A tiny updater exe mirrors the staging over the install folder at clean exit - it waits for the spawning pid, retries five times, clears the marker; a… | `tools/updater/main.cpp:26` | `tests/UpdateApplyTests.cpp:88`, `tests/UpdateApplyTests.cpp:198` |
 | REQ-238 | Implemented | The updater links statically (decision 19) and replaces itself after the mirror (ReplaceOwnUpdater); any failure renames the old back. | `tools/updater/UpdateApply.hpp:168` | `tests/UpdateApplyTests.cpp:132`, `tests/UpdateApplyTests.cpp:169` |
 | REQ-239 | Implemented | Every install checks and stages by itself (update/<key> from the install path's SHA256); zips, staging and the shared layout's leftovers are cleaned u… | `app/UpdateFiles.hpp:172` | `tests/UpdateFilesTests.cpp:213` |
-| REQ-240 | Implemented | The menu warns before Continue on a save whose version stands outside the window (ReadSaveStanding + sim::ParseSaveVersion): start the new city or sta… | `app/MainMenu.cpp:252` | `tests/MenuTests.cpp:30`, `tests/SaveTests.cpp:234` |
+| REQ-240 | Implemented | The menu warns before Continue on a save whose version stands outside the window (ReadSaveStanding + sim::ParseSaveVersion): start the new city or sta… | `app/MainMenu.cpp:251` | `tests/MenuTests.cpp:46`, `tests/SaveTests.cpp:234` |
 | REQ-241 | Implemented | The publish ritual: scripts/release.ps1 reconfigures with the version, builds the bundle, hashes the zip and gh release create's the tag (with -Confir… | `scripts/release.ps1:1` | — |
 
 ### simulation-speed.md

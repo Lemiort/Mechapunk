@@ -5,10 +5,26 @@
 
 #include <gtest/gtest.h>
 
+#include <algorithm>
+#include <string>
+
 #include "MainMenu.hpp"
 #include "Startup.hpp"
+#include "Version.hpp"
 
 using namespace mechapunk;
+
+// The menu's corner and the City window both show this text.
+// REQ-233
+TEST(Version, TheTextNamesTheGameAndItsRelease) {
+    const std::string text = kVersionText;
+    EXPECT_EQ(text, std::string{"Mechapunk "} + MECHAPUNK_RELEASE_VERSION);
+    // A release is numbers and dots: an unset version would show here.
+    const std::string version = text.substr(std::string{"Mechapunk "}.size());
+    ASSERT_FALSE(version.empty());
+    EXPECT_EQ(version.find_first_not_of("0123456789."), std::string::npos) << version;
+    EXPECT_EQ(std::ranges::count(version, '.'), 2) << version;
+}
 
 // REQ-234
 TEST(MenuLayout, ASaveMakesContinueLiveAndNewGameAsk) {

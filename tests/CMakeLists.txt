@@ -181,6 +181,8 @@ target_compile_definitions(layout_tests PRIVATE
     MECHAPUNK_ASSET_DIR="${CMAKE_SOURCE_DIR}/assets"
     # The engine's assets and the game's, put together by the root CMakeLists.
     MECHAPUNK_RUNTIME_DIR="${CMAKE_BINARY_DIR}"
+    # As the game gets it.
+    MECHAPUNK_RELEASE_VERSION="${MECHAPUNK_VERSION}"
     MECHAPUNK_ROBOT_DIR="${CMAKE_SOURCE_DIR}/assets/robots"
     MECHAPUNK_APP_DIR="${CMAKE_SOURCE_DIR}/app"
 )
@@ -207,5 +209,5 @@ if(Python3_Interpreter_FOUND)
     # number of rules still without a test (specs/007-test-coverage/plan.md):
     # lower it with every gap closed, never raise it.
     add_test(NAME TraceReport
-             COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/scripts/trace_report.py --check --max-gaps 9)
+             COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/scripts/trace_report.py --check --max-gaps 7)
 endif()
