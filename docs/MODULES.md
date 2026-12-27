@@ -180,6 +180,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | worker-load | 1k | `WorkerLoad.hpp`, `WorkerLoadTests.cpp`: a slow load on its own thread, its steps and its failure |
 | save-pickup | 1k | `SavePickup.hpp`, `SavePickupTests.cpp`: the old save's one-time move to the user data directory |
 | boot-tests | 5k | `BootAssets.hpp`, `BootAssetsTests.cpp`: the boot's files loaded, a required and an optional one missing |
+| boot-gl-tests | 7k | `LoadingScreen.hpp`, `Startup.hpp`, `tests/BootTests.cpp` (the start of a game, in a hidden window) |
 | life-rules | 15k | `Staged.hpp`, `World.hpp`, `LifeRulesTests.cpp`: needs, wear in a fight, newcomers, late commuters, walk rounding, owners never fired |
 | city-rules | 11k | `City.hpp`, `Land.hpp`, `CityRulesTests.cpp`: lots and frontages refused, empty units, malls, floors and cores, station track, the redevelopment draws |
 | facade-rules | 5k | `BuildingKit.hpp`, `SignAds.hpp`, `FacadeRulesTests.cpp`: walls, roofs, window rhythm, lit windows, posters |

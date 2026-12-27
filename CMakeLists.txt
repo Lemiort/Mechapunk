@@ -153,6 +153,20 @@ target_link_libraries(mechapunk PRIVATE mechapunk_layout nee::nee mechapunk::sim
 # The version the game shows (task AJ2), read of MECHAPUNK_VERSION above.
 target_compile_definitions(mechapunk PRIVATE MECHAPUNK_RELEASE_VERSION="${MECHAPUNK_VERSION}")
 
+# The game's start in a hidden window (tests/BootTests.cpp): the game's own
+# sources without main. It needs a graphics card, hence the label.
+if(BUILD_TESTING)
+    find_package(GTest REQUIRED)
+    get_target_property(GAME_SOURCES mechapunk SOURCES)
+    list(REMOVE_ITEM GAME_SOURCES app/main.cpp)
+    add_executable(gl_tests tests/BootTests.cpp ${GAME_SOURCES})
+    target_link_libraries(gl_tests PRIVATE mechapunk_layout nee::nee mechapunk::sim miniz::miniz CURL::libcurl
+                          GTest::gtest GTest::gtest_main)
+    target_compile_definitions(gl_tests PRIVATE MECHAPUNK_RELEASE_VERSION="${MECHAPUNK_VERSION}")
+    add_test(NAME GameStart COMMAND gl_tests WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
+    set_tests_properties(GameStart PROPERTIES LABELS gl TIMEOUT 300)
+endif()
+
 # The tiny updater exe (decision 14): the update's last step. The game
 # spawns it detached at clean exit when the marker stands; it waits for the
 # game's process to exit, mirrors the staging payload over its own folder

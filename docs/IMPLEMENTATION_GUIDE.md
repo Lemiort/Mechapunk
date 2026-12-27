@@ -57,7 +57,8 @@ Windows, LLVM-MinGW clang, Conan, CMake. From the repo root:
 conan install . --output-folder=build --build=missing --build=editable -pr:a mingw   # once
 cmake --build build/build/Release                                                    # everything
 cmake --build build/build/Release --target sim_tests mechapunk-sim                   # sim only, faster
-ctest --test-dir build/build/Release -j 8 -LE functional                            # the quick check: unit tests, 8 at a time (about 60 s)
+ctest --test-dir build/build/Release -j 8 -LE "functional|gl"                       # the quick check: unit tests, 8 at a time (about 60 s)
+ctest --test-dir build/build/Release -L gl                                           # the start of a game in a hidden window (about 15 s); needs a graphics card, so not in CI
 ctest --test-dir build/build/Release -L functional                                   # claims about whole cities on seeds 1-20 (about 40 s)
 build/build/Release/tests/sim_tests.exe --gtest_brief=1 --gtest_filter=Economy.*     # some tests
 python scripts/context_budget.py                                                     # module sizes

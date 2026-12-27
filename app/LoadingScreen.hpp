@@ -9,7 +9,9 @@
 // is made; until then the window keeps its last frame.
 
 #include <memory>
+#include <string>
 #include <string_view>
+#include <vector>
 
 #include "ImGuiOverlay.hpp"
 
@@ -29,9 +31,17 @@ public:
     // Between calls the window keeps the last frame.
     void Show(std::string_view status);
 
+    // Every status shown, in order, with the frames it stood for.
+    struct Shown {
+        std::string status;
+        int frames{0};
+    };
+    [[nodiscard]] const std::vector<Shown>& History() const { return history_; }
+
 private:
     GLFWwindow* window_{};
     std::unique_ptr<ImGuiOverlay> overlay_;
+    std::vector<Shown> history_;
 };
 
 }  // namespace mechapunk

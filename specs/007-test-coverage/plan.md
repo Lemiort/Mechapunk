@@ -1,6 +1,6 @@
 # Implementation Plan: Full Requirement Test Coverage
 
-**Date**: 2026-12-27 | **Status**: phases 0 to 3 done, phase 4 not started
+**Date**: 2026-12-27 | **Status**: done, no gaps left
 
 ## Goal
 
@@ -101,15 +101,14 @@ so its behaviour stays the same. One commit per row.
   path in a hidden window, as the trial tools do. It checks the order of the
   steps and that a prepared and an unprepared load give the same meshes. It
   needs a graphics card, so it gets the ctest label `gl` and does not run in CI.
-- REQ-241: run `release.ps1` with a malformed version and expect a refusal.
-  That check comes before any build or GitHub call. Publishing itself is never
-  run by a test.
+- REQ-241: `release.ps1` runs in a temporary folder with stand-ins for GitHub
+  and the build. Publishing itself is never run by a test.
 
 ## Checks
 
 Every commit: build, `ctest --test-dir build/build/Release -j 8 -LE functional`,
-`context_budget.py`, a fresh trace report. After phase 4 is added, the quick
-command and CI also need `-LE "functional|gl"`. Phase 3 changes view code only,
+`context_budget.py`, a fresh trace report. Since phase 4 the quick
+command and CI use `-LE "functional|gl"`, and `-L gl` runs the start of a game. Phase 3 changes view code only,
 so it needs no simulation run. A new test that finds a real bug: fix the bug in
 its own commit and say so.
 

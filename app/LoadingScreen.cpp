@@ -71,6 +71,10 @@ void LoadingScreen::Show(std::string_view status) {
     ImGui::PopStyleColor();
     overlay_->Render();
     glfwSwapBuffers(window_);
+    if (history_.empty() || history_.back().status != status) {
+        history_.push_back({.status = std::string(status)});
+    }
+    ++history_.back().frames;
     glfwPollEvents();
 }
 

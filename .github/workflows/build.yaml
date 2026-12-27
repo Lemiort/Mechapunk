@@ -81,7 +81,7 @@ jobs:
         run: cmake --build --preset conan-release --target sim_tests functional_tests layout_tests
 
       - name: Run the tests
-        run: ctest --test-dir build/build/Release --output-on-failure --no-tests=error -j 8 -LE functional
+        run: ctest --test-dir build/build/Release --output-on-failure --no-tests=error -j 8 -LE "functional|gl"
 
       # The seed-claim suite: for changes to generation or growth, and the
       # guide names known gaps among them - run it, but do not gate the push

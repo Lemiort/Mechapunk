@@ -14,7 +14,8 @@ The code is split into modules that each fit a small model's context: see
 `docs/MODULES.md` for which files to open for a task, and open only those.
 
 Quick reference:
-- Build: `cmake --build build/build/Release`; test: `ctest --test-dir build/build/Release -j 8 -LE functional`.
+- Build: `cmake --build build/build/Release`; test: `ctest --test-dir build/build/Release -j 8 -LE "functional|gl"`.
+  A change to the start of a game adds `-L gl` (a hidden window; needs a graphics card).
   Claims about whole generated cities (seeds 1-20) run with `-L functional`:
   for changes to generation or growth; some fail today as known gaps.
 - Checks fit the change (guide, section 2): view and UI work needs build and
