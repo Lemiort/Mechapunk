@@ -79,6 +79,10 @@ void ObjectView::Clear() {
     batches_.clear();
     panes_.clear();
     lampShown_ = false;
+    SpotLight& lamp = scene_.GetSpotLights()[lamp_];
+    lamp.SetPos(kHidden);
+    lamp.SetTarget(kHidden);
+    lamp.SetColor(vec3(0.0F));
     drew_ = false;
     bounds_ = {};
 }

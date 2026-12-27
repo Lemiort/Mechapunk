@@ -163,7 +163,7 @@ The user sees in the list which objects the game has but never shows.
 
 - **FR-008**: Picking an object MUST bring all of it into view. Changing its state MUST NOT move the camera.
 - **FR-009**: The user MUST be able to turn, zoom and move the camera, and to come as near as half a metre.
-- **FR-010**: Daylight, sun height and sun direction MUST be adjustable for every object. Objects with lights of their own MUST light up in the dark as in the game.
+- **FR-010**: The time of day MUST be adjustable for every object, with the sun and sky of the game at that time. Objects with lights of their own MUST light up in the dark as in the game.
 
 **States**
 

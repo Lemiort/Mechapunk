@@ -30,6 +30,7 @@ struct LabLook {
 struct LabBuild {
     std::vector<MeshBatch> batches;  // Empty as a wireframe.
     std::vector<KitPiece> shown;     // What the cutaway left.
+    glm::vec3 size{0.0F};            // The box round what stands, in meters.
 };
 
 inline constexpr float kCutHeight = 1.3F;  // Walls of the open floor are cut here.
@@ -38,5 +39,9 @@ inline constexpr float kCutHeight = 1.3F;  // Walls of the open floor are cut he
 [[nodiscard]] LabBuild BuildLabBuilding(const KitParams& params, std::span<const KitPiece> pieces,
                                         const LabLook& look, ModelCache& models, RenderAssets& assets,
                                         float unitsPerMeter);
+
+// The same lot as a site with `floors` standing, as the city draws one.
+[[nodiscard]] LabBuild BuildLabSite(std::uint32_t floors, const KitParams& params, RenderAssets& assets,
+                                    float unitsPerMeter);
 
 }  // namespace mechapunk

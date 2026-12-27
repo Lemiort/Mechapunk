@@ -60,7 +60,7 @@
 - [X] T020 [US1] Join them in `app/BuildingLab.cpp`: title "Mechapunk objects", Building at the start with all its controls, light for every object, `--object`, and the change to the program's own folder when the assets are not in the current one (research.md R11)
 - [X] T021 [US1] Add `--pictures` of contracts/viewer-program.md in `app/ObjectView.cpp` and `app/BuildingLab.cpp`; run it, look at every picture and correct empty or wrong ones (SC-002 for the groups drawn so far, research.md R14)
 - [X] T022 [US1] Log the time to the first picture and of each pick in `app/BuildingLab.cpp`, measure them (SC-001), and write them into the REQ-260 entry of `docs/requirements/building-lab.md`
-- [ ] T023 [US1] **STOP**: show the user one picture of each group from `--pictures` and ask them to try the viewer as in quickstart.md "In the viewer", point 1; record what they say in the REQ-260 entry of `docs/requirements/building-lab.md`
+- [X] T023 [US1] **STOP**: show the user one picture of each group from `--pictures` and ask them to try the viewer as in quickstart.md "In the viewer", point 1; record what they say in the REQ-260 entry of `docs/requirements/building-lab.md`
 
 **Checkpoint**: the viewer is useful.
 
@@ -72,8 +72,8 @@
 
 ### REQ-260, second half: buildings
 
-- [ ] T024 [US2] Add the building states of data-model.md "State" to `app/ObjectPanels.cpp` and `app/ObjectView.cpp`: finished, open at a floor, going up or coming down with a number of floors; the camera stays (FR-008, FR-012)
-- [ ] T025 [US2] Close REQ-260 in `docs/requirements/building-lab.md`
+- [X] T024 [US2] Add the building states of data-model.md "State" to `app/ObjectPanels.cpp` and `app/ObjectView.cpp`: finished, open at a floor, going up or coming down with a number of floors; the camera stays (FR-008, FR-012)
+- [X] T025 [US2] Close REQ-260 in `docs/requirements/building-lab.md`
 
 ### REQ-261 (W4): the metro
 

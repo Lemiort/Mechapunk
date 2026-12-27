@@ -13,6 +13,7 @@
 #include "InteriorWindowLook.hpp"
 #include "InteriorWindows.hpp"
 #include "KitLook.hpp"
+#include "ObjectDraws.hpp"
 
 namespace mechapunk {
 
@@ -41,6 +42,28 @@ WindowRoom RoomOf(LabStyle style) {
 }
 
 }  // namespace
+
+LabBuild BuildLabSite(std::uint32_t floors, const KitParams& params, RenderAssets& assets, float unitsPerMeter) {
+    std::map<const Material*, std::pair<std::shared_ptr<const Material>, std::vector<Transform>>> groups;
+    for (const ObjectDraw& draw : SiteDraws(floors, static_cast<std::uint32_t>(params.lotWidth),
+                                            static_cast<std::uint32_t>(params.lotDepth))) {
+        std::shared_ptr<const Material> material = assets.palette->Get(draw.color);
+        Transform placed = draw.transform;
+        placed.position *= unitsPerMeter;
+        placed.scale *= unitsPerMeter;
+        auto& group = groups[material.get()];
+        group.first = std::move(material);
+        group.second.push_back(placed);
+    }
+    LabBuild build;
+    const DrawBounds bounds = BoundsOf(SiteDraws(floors, static_cast<std::uint32_t>(params.lotWidth),
+                                                 static_cast<std::uint32_t>(params.lotDepth)), {});
+    build.size = bounds.maximum - bounds.minimum;
+    for (auto& [key, group] : groups) {
+        build.batches.emplace_back(*assets.cube, gsl_lite::not_null{group.first}, group.second);
+    }
+    return build;
+}
 
 LabBuild BuildLabBuilding(const KitParams& params, std::span<const KitPiece> pieces, const LabLook& look,
                           ModelCache& models, RenderAssets& assets, float unitsPerMeter) {
@@ -111,6 +134,15 @@ LabBuild BuildLabBuilding(const KitParams& params, std::span<const KitPiece> pie
             group.material = material;
             group.transforms.push_back(placed);
         }
+    }
+    if (!build.shown.empty()) {
+        vec3 low = build.shown.front().minimum;
+        vec3 high = build.shown.front().maximum;
+        for (const KitPiece& piece : build.shown) {
+            low = glm::min(low, piece.minimum);
+            high = glm::max(high, piece.maximum);
+        }
+        build.size = high - low;
     }
     for (auto& [key, group] : groups) {
         build.batches.emplace_back(*group.mesh, gsl_lite::not_null{group.material}, group.transforms);

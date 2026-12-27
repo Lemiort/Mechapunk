@@ -7,10 +7,20 @@
 #include <set>
 
 #include "KitLook.hpp"
+#include "LabBuilding.hpp"
 #include "SignAds.hpp"
 #include "imgui.h"
 
 namespace mechapunk {
+
+namespace {
+
+void SizeText(glm::vec3 meters) {
+    ImGui::Text("%.2f x %.2f x %.2f m", static_cast<double>(meters.x), static_cast<double>(meters.y),
+                static_cast<double>(meters.z));
+}
+
+}  // namespace
 
 const Object* ObjectListPanel(ListState& state, const Object* shown, const std::string& note) {
     const ImVec2 screen = ImGui::GetIO().DisplaySize;
@@ -57,6 +67,25 @@ const Object* ObjectListPanel(ListState& state, const Object* shown, const std::
     return clicked;
 }
 
+bool BuildingStatePanel(BuildingState& state, int topFloor, int floors, glm::vec3 sizeMeters) {
+    ImGui::Begin("Objects");
+    SizeText(sizeMeters);
+    int stage = static_cast<int>(state.stage);
+    bool changed = ImGui::RadioButton("finished", &stage, static_cast<int>(BuildingStage::Finished));
+    changed |= ImGui::RadioButton("open at a floor", &stage, static_cast<int>(BuildingStage::Open));
+    changed |= ImGui::RadioButton("going up or coming down", &stage, static_cast<int>(BuildingStage::Site));
+    state.stage = static_cast<BuildingStage>(stage);
+    if (state.stage == BuildingStage::Open) {
+        changed |= ImGui::SliderInt("open floor", &state.openFloor, 0, std::max(0, topFloor - 1));
+        ImGui::TextWrapped("Floors above are hidden; the open floor's walls are cut at %.1f m.",
+                           static_cast<double>(kCutHeight));
+    } else if (state.stage == BuildingStage::Site) {
+        changed |= ImGui::SliderInt("floors standing", &state.siteFloors, 0, floors);
+    }
+    ImGui::End();
+    return changed;
+}
+
 bool ObjectStatePanel(const Object& object, ObjectState& state, glm::vec3 sizeMeters) {
     bool changed = false;
     ImGui::Begin("Objects");
@@ -64,8 +93,7 @@ bool ObjectStatePanel(const Object& object, ObjectState& state, glm::vec3 sizeMe
     if (!object.hasModel) {
         ImGui::TextUnformatted("no model yet");
     }
-    ImGui::Text("%.2f x %.2f x %.2f m", static_cast<double>(sizeMeters.x), static_cast<double>(sizeMeters.y),
-                static_cast<double>(sizeMeters.z));
+    SizeText(sizeMeters);
     if (object.kind == ObjectKind::Ornament && static_cast<Ornament>(object.source) >= Ornament::Bed) {
         // The colors the game upholsters and beds with.
         std::set<std::array<float, 3>> seen;

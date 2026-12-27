@@ -41,6 +41,7 @@
 #include "MeshBatch.hpp"
 #include "ModelCache.hpp"
 #include "ObjectPanels.hpp"
+#include "SignAds.hpp"
 #include "ObjectView.hpp"
 #include "OrbitCamera.hpp"
 #include "RenderQueue.hpp"
@@ -164,7 +165,7 @@ public:
                 continue;
             }
             Pick(object);
-            if (object_ == nullptr ? batches_.empty() : !objects_->Drew()) {
+            if (object_ == nullptr ? !built_ : !objects_->Drew()) {
                 empty.push_back(std::format("{}/{}", GroupName(object.group), object.name));
             }
             for (int frame = 0; frame < 2; ++frame) {
@@ -189,7 +190,15 @@ public:
         for (const std::string& name : models_.Missing()) {
             spdlog::error("missing file: {}", name);
         }
-        return empty.empty() && models_.Missing().empty() ? EXIT_SUCCESS : EXIT_FAILURE;
+        // A poster that did not load leaves its signs plain.
+        bool posters = true;
+        for (int poster = 0; poster < kSignAds; ++poster) {
+            if (renderer_.Assets().palette->GetPoster(poster) == nullptr) {
+                spdlog::error("missing file: the poster \"{}\"", SignAdName(poster));
+                posters = false;
+            }
+        }
+        return empty.empty() && models_.Missing().empty() && posters ? EXIT_SUCCESS : EXIT_FAILURE;
     }
 
 private:
@@ -361,7 +370,9 @@ private:
         if (const Object* clicked = ObjectListPanel(list_, object_, note_); clicked != nullptr) {
             Pick(*clicked);
         }
-        if (object_ != nullptr) {
+        if (object_ == nullptr) {
+            Changed(BuildingStatePanel(building_, topFloor_, static_cast<int>(p_.floors), buildingSize_));
+        } else {
             const DrawBounds bounds = objects_->Bounds();
             if (ObjectStatePanel(*object_, state_, bounds.maximum - bounds.minimum)) {
                 objects_->Show(*object_, state_);  // The camera stays.
@@ -439,15 +450,6 @@ private:
             Changed(ImGui::Checkbox("bevelled towers (Forma)", &p_.bevels));
         }
         Changed(DetailPanels(p_));
-        // REQ-099
-        if (ImGui::CollapsingHeader("Cutaway", ImGuiTreeNodeFlags_DefaultOpen)) {
-            Changed(ImGui::Checkbox("open a floor", &cutaway_));
-            if (cutaway_) {
-                Changed(ImGui::SliderInt("open floor", &openFloor_, 0, std::max(0, topFloor_ - 1)));
-                ImGui::TextWrapped("Floors above are hidden; the open floor's walls are cut at %.1f m.",
-                                   static_cast<double>(kCutHeight));
-            }
-        }
         if (ImGui::CollapsingHeader("Light")) {
             LightControls();
             Changed(ImGui::SliderFloat("lit windows", &litShare_, 0.0F, 1.0F));
@@ -472,17 +474,22 @@ private:
         for (const KitPiece& piece : pieces_) {
             topFloor_ = std::max(topFloor_, static_cast<int>(piece.floor) + 1);
         }
-        openFloor_ = std::clamp(openFloor_, 0, std::max(0, topFloor_ - 1));
-        LabBuild built = BuildLabBuilding(p_, pieces_,
-                                          {.cutaway = cutaway_,
-                                           .openFloor = openFloor_,
-                                           .wireframe = wireframe_,
-                                           .neonFromSeed = neonFromSeed_,
-                                           .litShare = litShare_,
-                                           .colors = colors_},
-                                          models_, renderer_.Assets(), kS);
+        building_.openFloor = std::clamp(building_.openFloor, 0, std::max(0, topFloor_ - 1));
+        building_.siteFloors = std::clamp(building_.siteFloors, 0, static_cast<int>(p_.floors));
+        LabBuild built = building_.stage == BuildingStage::Site
+                             ? BuildLabSite(static_cast<std::uint32_t>(building_.siteFloors), p_, renderer_.Assets(), kS)
+                             : BuildLabBuilding(p_, pieces_,
+                                                {.cutaway = building_.stage == BuildingStage::Open,
+                                                 .openFloor = building_.openFloor,
+                                                 .wireframe = wireframe_,
+                                                 .neonFromSeed = neonFromSeed_,
+                                                 .litShare = litShare_,
+                                                 .colors = colors_},
+                                                models_, renderer_.Assets(), kS);
         shown_ = std::move(built.shown);
         batches_ = std::move(built.batches);
+        buildingSize_ = built.size;
+        built_ = !batches_.empty() || wireframe_;  // Before the lot's grid joins them.
         AddLotGrid();
         boxes_.clear();
         edges_.clear();
@@ -580,7 +587,7 @@ private:
         auto lights = scene_.GetDirectionalLights();
         LightBySky(lights[0], lights[1], minute, 0.0F);
         lights[2].SetDirection(-camera_.Offset());
-        lights[2].SetColor(object_ != nullptr || cutaway_ ? LinearColor(vec3{0.18F, 0.18F, 0.21F}) * (2.0F - daylight_)
+        lights[2].SetColor(object_ != nullptr || building_.stage == BuildingStage::Open ? LinearColor(vec3{0.18F, 0.18F, 0.21F}) * (2.0F - daylight_)
                                                           : vec3(0.0F));
         const float glow = 1.0F - (0.75F * daylight_);
         assets.palette->SetGlow(glow);
@@ -627,8 +634,9 @@ private:
     int hovered_{-1};
     std::array<vec3, kPieceKinds> colors_{};
     bool dirty_{true};
-    bool cutaway_{false};
-    int openFloor_{0};
+    BuildingState building_;
+    glm::vec3 buildingSize_{0.0F};  // Of what stands, in meters.
+    bool built_{false};             // Whether the building drew anything.
     bool showGrid_{true};
     bool neonFromSeed_{true};
     ModelCache models_{renderer_.Assets()};

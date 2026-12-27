@@ -5,9 +5,9 @@ The same tree gives the same report: no timestamps, every list sorted.
 
 ## 1. Project health
 
-- REQs in the registry: 296 (279 implemented rules, 16 open, 1 paused)
-- Code coverage: 263 of 279 implemented rules (94.3%) carry an implementation tag
-- Test coverage: 178 of 279 implemented rules (63.8%) carry a test tag
+- REQs in the registry: 296 (280 implemented rules, 15 open, 1 paused)
+- Code coverage: 264 of 280 implemented rules (94.3%) carry an implementation tag
+- Test coverage: 179 of 280 implemented rules (63.9%) carry a test tag
 
 ### Anomalies
 
@@ -54,7 +54,6 @@ In the order ROADMAP.md recommends ("Recommended next"):
 | REQ-254 | construction.md | Open | V2 - Hall kinds stay in their halls |
 | REQ-256 | construction.md | Open | V4 - Venue sites |
 | REQ-257 | ui-and-chronicle.md | Open | V5 - Venue sites in the view |
-| REQ-260 | building-lab.md | Open | W3 - The viewer: pick an object and look at it |
 | REQ-261 | building-lab.md | Open | W4 - The metro's objects |
 | REQ-293 | building-lab.md | Open | W5 - A robot put together part by part |
 | REQ-295 | building-lab.md | Open | W6 - A robot's parts and clothes as objects of their own |
@@ -74,7 +73,7 @@ Covered counts a rule with both a code tag and a test tag, plus the test-side ru
 | Feature file | Implemented | Open/Paused | Code tagged | Test tagged | Covered |
 | --- | ---: | ---: | ---: | ---: | --- |
 | animated-robots.md | 8 | 0 | 7 | 7 | 6/8 (75%) |
-| building-lab.md | 2 | 6 | 2 | 2 | 2/2 (100%) |
+| building-lab.md | 3 | 5 | 3 | 3 | 3/3 (100%) |
 | building-levels.md | 7 | 0 | 6 | 6 | 6/7 (86%) |
 | buildings-and-kit.md | 46 | 1 | 41 | 20 | 20/46 (43%) |
 | businesses-and-venues.md | 13 | 4 | 13 | 12 | 12/13 (92%) |
@@ -91,7 +90,7 @@ Covered counts a rule with both a code tag and a test tag, plus the test-side ru
 | testing-and-tooling.md | 10 | 1 | 6 | 6 | 6/10 (60%) |
 | ui-and-chronicle.md | 14 | 1 | 14 | 9 | 9/14 (64%) |
 | walks-and-routes.md | 13 | 0 | 13 | 10 | 10/13 (77%) |
-| **All files** | 279 | 17 | 263 | 172 | 171/279 (61%) |
+| **All files** | 280 | 16 | 264 | 173 | 172/280 (61%) |
 
 ## 4. Traceability matrix
 
@@ -116,7 +115,7 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | --- | --- | --- | --- | --- |
 | REQ-258 | Implemented | `Objects()` lists every object the viewer shows with its group, everyday name, whether the game uses it and whether it has a model: the 18 building st… | `app/ObjectList.cpp:1`, `app/ObjectList.hpp:3`, `app/Props.hpp:107` | `tests/ObjectListTests.cpp:1` |
 | REQ-259 | Implemented | Furniture, building parts, box props, a sign with each poster, the building site and the park are drawn from plain data in meters that the city view a… | `app/CityMassing.cpp:145`, `app/CityStatic.cpp:115`, `app/ObjectDraws.cpp:1`, `app/ObjectDraws.hpp:3`, `app/TrackCells.hpp:37` +1 more | `tests/ObjectDrawsTests.cpp:1` |
-| REQ-260 | Open | W3 - The viewer: pick an object and look at it | — | — |
+| REQ-260 | Implemented | The viewer shows one object at a time from the list, with a filter and "hide unused", its size in meters and its states: a building finished, open at… | `app/BuildingLab.cpp:1`, `app/BuildingLab.hpp:3`, `app/LabBuilding.cpp:1`, `app/LabBuilding.hpp:3`, `app/ModelCache.cpp:1` +12 more | `tests/ObjectViewTests.cpp:1` |
 | REQ-261 | Open | W4 - The metro's objects | — | — |
 | REQ-293 | Open | W5 - A robot put together part by part | — | — |
 | REQ-294 | Open | W7 - The switch for levels of detail | — | — |
@@ -154,7 +153,7 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ-096 | Implemented | The core (West or Middle) is the same on every floor, with the lobby door in its street wall; plant floors hold machines; ground floors are full (stor… | `sim/src/architect/PlanRooms.cpp:42` | — |
 | REQ-097 | Implemented | Exteriors come from plates: massing runs, style facades (ribbon, punched, curtain glass, fins, louvres) and roofs (parapets, terraces, planters, machi… | `app/BuildingKitInternal.hpp:204`, `app/BuildingOrnaments.cpp:1` | — |
 | REQ-098 | Implemented | Interiors come from plates: core at its place, corridors, windows per bay aligned to the facade, homes per side, penthouses, galleries, plant floors;… | `app/FloorRooms.hpp:58` | — |
-| REQ-099 | Implemented | The cutaway: opening a building draws the floors below as shells and the open floor's slab by its plate, nothing above; the city view draws no interio… | `app/BuildingLab.cpp:442`, `app/CityInteriors.cpp:108`, `app/CityInteriors.cpp:234` | `tests/InteriorCutTests.cpp:45` |
+| REQ-099 | Implemented | The cutaway: opening a building draws the floors below as shells and the open floor's slab by its plate, nothing above; the city view draws no interio… | `app/CityInteriors.cpp:108`, `app/CityInteriors.cpp:234` | `tests/InteriorCutTests.cpp:45` |
 | REQ-100 | Implemented | Save format v64: plates and styles saved, kOldestSupportedSaveVersion 64, fixture v64-city.json; ApartmentsPerFloor replaced by HomesOn(PlateOf(...)). | `sim/src/architect/PlanRooms.cpp:285` | — |
 | REQ-101 | Implemented | A newcomer with population.newcomerInterests above the number of interests no longer loops forever. | `sim/src/LifeCycle.cpp:253` | — |
 | REQ-109 | Implemented | The Stacked and Staggered building styles are removed; old saves stop loading (no migration, rule 3). | `sim/include/mechapunk/sim/Save.hpp:26` | — |

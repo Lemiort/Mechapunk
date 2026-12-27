@@ -50,7 +50,7 @@ Code and tests carry bare tags (`// REQ-XXX` in C++, `# REQ-XXX` in scripts); `r
 | REQ-257 | V5 - Venue sites in the view | Open | ui-and-chronicle.md |
 | REQ-258 | W1 - The list of objects, and which are unused | Implemented | building-lab.md |
 | REQ-259 | W2 - What an object draws, shared with the game | Implemented | building-lab.md |
-| REQ-260 | W3 - The viewer: pick an object and look at it | Open | building-lab.md |
+| REQ-260 | W3 - The viewer: pick an object and look at it | Implemented | building-lab.md |
 | REQ-261 | W4 - The metro's objects | Open | building-lab.md |
 | REQ-293 | W5 - A robot put together part by part | Open | building-lab.md |
 | REQ-295 | W6 - A robot's parts and clothes as objects of their own | Open | building-lab.md |

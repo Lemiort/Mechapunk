@@ -2,7 +2,7 @@
 
 The building lab (`mechapunk-buildings.exe`) grown into a viewer of the game's objects: pick a building, a piece of furniture, a robot, a train or a station, put it in any of its states and look at it at any level of detail, without running a city. A robot can be put together part by part, as in a character editor, and each of its parts and clothes is an object of its own too.
 
-REQ coverage: REQ-258, REQ-259 (implemented), REQ-260, REQ-261, REQ-293..REQ-296 (open).
+REQ coverage: REQ-258..REQ-260 (implemented), REQ-261, REQ-293..REQ-296 (open).
 
 What and why: many objects show in the game only under conditions - a building going up needs a project, a depot needs a line, a lying robot needs a bedtime. To look at one you have to run a city and wait. The viewer shows it at once. It shows **objects, not model files**: "bed" is the bed as a room has it, with its padding and lit parts in the game's colours, never `bed_soft.obj`; "train" is two cars with doors, wheels and lamps. It opens no save and runs no simulation. Decided by the user on 2026-12-27; decisions: docs/DECISIONS.md (View & rendering). This replaces the asset viewer planned on 2026-12-12, whose text is in git history. Specification and plan: `specs/006-object-viewer/`.
 
@@ -38,22 +38,11 @@ By the code of 2026-12-27 only three of the 47 kinds of `PropKind` are named by 
 
 - REQ-259 | Furniture, building parts, box props, a sign with each poster, the building site and the park are drawn from plain data in meters that the city view and the viewer share: `OrnamentDraws` goes through the `LookOf` of the kit, `SiteBoxes` and `ShapeOfPark` are what `AddScaffold` and `AddPark` place, and `LookOfPart` colors every box prop. The city view draws what it drew before: on a saved city with parks, sites, platforms and every kind of depot, the file of `--draws` of `mechapunk-building-trial` was identical and its pictures differed no more than two runs do. | `app/ObjectDraws.hpp`, `app/ObjectDraws.cpp`, `tools/building_trial/Draws.cpp`, `tests/ObjectDrawsTests.cpp`
 
+- REQ-260 | The viewer shows one object at a time from the list, with a filter and "hide unused", its size in meters and its states: a building finished, open at a floor or going up, furniture in each upholstery, a sign with each poster, a park by size and seed. The camera comes down to 0.5 m, and the time of day sets the game's sun and sky (FR-010). Items without a model are plain boxes marked "no model yet". `--object` opens with an object, `--pictures` pictures each one without a window (135, first picture 1.7 s after the start, a pick at most 0.13 s). Tried by the user on 2026-12-27. | `app/BuildingLab.cpp`, `app/ObjectView.cpp`, `app/ObjectPanels.cpp`, `app/LabBuilding.cpp`, `app/ViewerMain.cpp`, `tests/ObjectViewTests.cpp`
+
 Found while marking the unused (2026-12-27): nothing places `spire`: `app/BuildingFeatures.cpp` leaves the skyscraper's own spire out when ornaments are on, "the spire is an ornament", so skyscrapers have none (a gap of the game, not changed here). `brace` props a block without a facade of its own that stands out, or any block with the lab's bevels off; the game never turns them off and no generated building has such a block. Of the 47 prop kinds the game names only the street lamp, the tree and the bench. `grid window` is rare: it needs a building without sash windows or an opening over 2.3 m.
 
 ## Open and paused steps
-
-#### REQ-260 (Open): W3 - The viewer: pick an object and look at it
-
-- Status: Open (planned, dispatchable)
-- Module(s): building-lab, object-view (new)
-- Save change: no
-- Depends on: W2
-- Do: The program shows one chosen object at a time: list, filter, "hide unused", camera down to 0.5 m, size and light; buildings as the game draws them, also going up or coming down; plain boxes marked "no model yet" for the 16 items without a model, in the viewer only; `--object` and `--pictures`; it runs from its own folder. Details: specs/006-object-viewer/plan.md, step W3.
-- After this step Buildings, Furniture, Building parts, Street, Other items and Old box props can be shown; the list offers only what can be drawn, and later steps switch on their groups. The street lamp lights the ground as in the game.
-- Tests: every item kind without a model has a box that rests on the ground; finding an object by name and the filter; the camera's distance for a small and a large box.
-- Check: build, ctest. Run the viewer only if the user says the machine is free; otherwise say in the Outcome that it was not looked at.
-- Open files: `app/BuildingLab.cpp`, `app/LabPanels.hpp`, `app/OrbitCamera.hpp`, `app/ObjectList.hpp`, `app/ObjectDraws.hpp`.
-- Built (2026-12-27), waiting for the user to try it (T023): the viewer, `--object`, `--pictures` (135 objects, no missing file). Measured in a hidden window: first picture 1.7 s after the start, a pick at most 0.13 s (SC-001). Light is now "time of day" with the game's sun and sky, in place of the lab's daylight and sun direction. Buildings going up or coming down are not in yet. Not tried: the panels by hand, and `--object`. T023, first try: the street lamp at night whited out the camera; the viewer had set its strength from where the lamp waits out of sight, now from where the bulb hangs.
 
 #### REQ-261 (Open): W4 - The metro's objects
 
