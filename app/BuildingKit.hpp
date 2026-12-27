@@ -24,12 +24,12 @@ enum class PieceKind : std::uint8_t {
     Glass,     // a window pane, opaque from outside
     Spandrel,  // dark glass over a slab edge on curtain walls
     Frame,     // mullions, window frames, copings, posts
-    Fin,       // vertical fins, crown blades, spires
+    Fin,       // vertical fins, crown blades
     Louvre,    // slats
     Rail,      // walkway and parking rails
     Parapet,
     Roof,      // roof slabs, canopies and roof gear
-    Beacon,    // a red light on a mast or a spire
+    Beacon,    // a red light on a mast
     Sign,      // a lit sign
     Neon,      // neon tubes: the building's own colour
     Clutter,   // AC units, pipes, dishes bolted on over the years

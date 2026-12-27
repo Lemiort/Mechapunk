@@ -1,5 +1,5 @@
 // The building lab's features beyond the storeys: roof gear, crowns,
-// spires, signs, canopies, porticos, helipads, and the docks, chimneys,
+// signs, canopies, porticos, helipads, and the docks, chimneys,
 // tanks and pipe racks of the industrial styles. See BuildingKit.hpp.
 
 #include <algorithm>
@@ -265,21 +265,6 @@ void Builder::Features() {
         }
     }
     switch (p_.style) {
-        case Skyscraper: {
-            if (p_.ornaments) {
-                break;  // The spire is an ornament (Spire).
-            }
-            const float top = RoofOf(*highest) + 3.2F;
-            const float cx = (static_cast<float>(highest->x0 + highest->x1)) * 0.5F;
-            const float cz = (static_cast<float>(highest->z0 + highest->z1)) * 0.5F;
-            for (float level = 0.0F; level < p_.spireHeight; level += 4.0F) {
-                const float half = 0.6F * (1.0F - (level / (p_.spireHeight * 1.2F)));
-                Add({cx - half, top + level, cz - half}, {cx + half, top + level + 4.0F, cz + half}, PieceKind::Fin);
-            }
-            Add({cx - 0.3F, top + p_.spireHeight, cz - 0.3F}, {cx + 0.3F, top + p_.spireHeight + 0.6F, cz + 0.3F},
-                PieceKind::Beacon);
-            break;
-        }
         case Hospital: {
             // A helipad on the central bar, and a lit cross on the street wing.
             const Mass& bar = masses_.at(3);

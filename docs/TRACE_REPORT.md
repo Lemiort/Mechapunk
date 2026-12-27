@@ -331,7 +331,7 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ-213 | Implemented | Every PieceKind::Sign piece - rooftop billboards, beacon-beam panels, blade signs, storefront and factory bands - wears a poster of the Ozon671 univer… | `app/BuildingKitInternal.hpp:131` | — |
 | REQ-214 | Implemented | Sixteen posters: four Ozon671 artworks (Brepsi standard and merch, Колхоз vodka, Тихий Дэн audiobook) in four shapes - blade 512x1024, panel 640x800,… | `app/SignAds.cpp:15` | — |
 | REQ-215 | Implemented | The poster pick is deterministic from the piece's face and the Hash of the building's seed and the sign's number: the same building wears the same ads… | `app/SignAds.cpp:25` | — |
-| REQ-216 | Implemented | The hospital's lit cross stays neon (its ad is cleared - the cross is the hospital's own sign). | `app/BuildingFeatures.cpp:307` | — |
+| REQ-216 | Implemented | The hospital's lit cross stays neon (its ad is cleared - the cross is the hospital's own sign). | `app/BuildingFeatures.cpp:292` | — |
 | REQ-217 | Implemented | Posters are lit materials: emissive glows at night (SetGlow scales it), metallic 0, roughness 0.4, outdoors so rain wets them; a file that did not loa… | `app/MaterialPalette.cpp:192` | — |
 | REQ-218 | Implemented | Billboards stand on some roofs only: KitParams::billboardChance (default 0.1) rolls the building's seed, and ~10% of roofs carry one; dishes and anten… | `app/BuildingFeatures.cpp:160` | `tests/BuildingKitTests.cpp:312` |
 

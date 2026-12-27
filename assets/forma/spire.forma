@@ -1,4 +1,4 @@
-# Spire: a stepped needle with fins for the top of a skyscraper.
+# Spire: a stepped needle with fins.
 # Y-up as the game wants it: x along the wall, y up, z out of the wall
 # (its back on z = 0). The lab fits the mesh into the box the building
 # kit gives it, so only the proportions matter.

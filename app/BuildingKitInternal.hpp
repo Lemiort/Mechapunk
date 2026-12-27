@@ -2,7 +2,7 @@
 
 // The building lab's builder, shared by BuildingKit.cpp (the storeys: slabs,
 // walls, windows, roofs and parapets on the lot's tiles) and
-// BuildingFeatures.cpp (roof gear, crowns, spires, signs, canopies,
+// BuildingFeatures.cpp (roof gear, crowns, signs, canopies,
 // porticos, helipads, docks, chimneys and tanks).
 
 #include <algorithm>
@@ -510,7 +510,7 @@ private:
         AddAlong(edge, s0, s1, y0, y0 + p_.frameWidth, -recess - 0.05F, -recess + 0.05F, PieceKind::Frame);
     }
 
-    // Everything that is not a storey: roof gear, crowns, spires, signs,
+    // Everything that is not a storey: roof gear, crowns, signs,
     // canopies, porticos, helipads.
     void Features();
     void RoofGear(const Mass& mass, std::uint32_t salt);

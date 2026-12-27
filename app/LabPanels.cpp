@@ -108,7 +108,6 @@ public:
     if (ImGui::CollapsingHeader("Roof")) {
         Note(ImGui::SliderFloat("parapet height", &p.parapetHeight, 0.0F, 2.5F, "%.2f m"));
         Note(ImGui::Checkbox("roof gear", &p.roofGear));
-        Note(ImGui::SliderFloat("spire height", &p.spireHeight, 0.0F, 80.0F, "%.0f m"));
     }
     }
 

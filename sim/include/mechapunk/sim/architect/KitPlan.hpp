@@ -29,7 +29,7 @@ enum class LabStyle : std::uint8_t {
     Terraced,       // a terrace a floor on the street side
     Gallery,        // deck access: open walkways along the street side
     PointTower,     // a square tower on a low base
-    Skyscraper,     // a luxury tower on a podium, with setbacks, crown and spire
+    Skyscraper,     // a luxury tower on a podium, with setbacks and a crown
     TwinTowers,     // two towers on one podium, joined by a skybridge
     OfficeTower,    // a curtain-walled office block with a recessed top
     Shed,           // a workshop: one tall hall with roof lights
@@ -182,7 +182,6 @@ struct KitParams {
     // The roof.
     float parapetHeight{1.0F};
     bool roofGear{true};
-    float spireHeight{24.0F};
 };
 
 // A style's own lot, floors, storey and facade, to start from.

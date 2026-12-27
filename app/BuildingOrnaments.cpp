@@ -2,7 +2,7 @@
 // Where the building kit puts the ornaments modelled in Forma
 // (assets/forma/*.forma, exported to assets/models/deco): a portal, a
 // sunburst and robot masks at the front door, chevron friezes on the
-// parapets and over the ground floor, a spire on a skyscraper, vents on
+// parapets and over the ground floor, vents on
 // roofs; homes' windows framed with sills and hoods, and air conditioners
 // hung all over their walls; offices' clear panoramic glass. Each is a box
 // the lab fits the mesh into, turned to face out of its wall. Relief panels
