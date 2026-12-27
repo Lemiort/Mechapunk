@@ -129,10 +129,16 @@ python scripts/trace_report.py --check                                          
   way, with `-WorkingDirectory build/build/Release`. The headless runner needs
   no assets, so the `mechapunk-sim.exe` commands above do run from the repo
   root.
-- The building lab, `mechapunk-buildings.exe` (same working directory as
-  the game), shows one building of the building kit (`app/BuildingKit.*`)
-  with every parameter of its generation in its window. It is where
-  building shapes are tried before the game uses them.
+- The object viewer, `mechapunk-buildings.exe`, shows one object of the game
+  at a time, without a city: buildings (with every parameter of their
+  generation, where building shapes are tried before the game uses them),
+  furniture, building parts, street and metro things, robots put together part
+  by part, their parts and clothes, in their states and levels of detail.
+  It draws them with the game's own code (`ObjectDraws`, `MetroDraws`,
+  `RobotLook`), so what changes in how the game draws a thing belongs there.
+  `--object <name>` opens one; `--pictures <folder>` saves every object and
+  level in a hidden window and fails when one draws nothing. It is in the
+  download, without a menu entry (`specs/006-object-viewer/`).
 - **Model files are made with sculta** (`D:\Projects\sculta`, a headless
   modeling engine; `sculta.exe` and `sculta-mcp.exe` in its
   `target/release`, the MCP server `sculta` in Claude Code). It is for props

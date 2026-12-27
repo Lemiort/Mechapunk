@@ -96,7 +96,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | building-features | 18k | `BuildingKit.hpp`, `KitPlan.hpp`, `KitFloorplate.hpp`, `BuildingKitInternal.hpp`, `BuildingFeatures.cpp`, `MassingTests.cpp` |
 | building-ornaments | 21k | `BuildingKit.hpp`, `KitPlan.hpp`, `KitFloorplate.hpp`, `BuildingKitInternal.hpp`, `BuildingOrnaments.cpp` |
 | building-windows | 15k | `BuildingKit.hpp`, `KitPlan.hpp`, `KitFloorplate.hpp`, `BuildingKitInternal.hpp`, `BuildingWindows.cpp` |
-| building-lab | 19k | `BuildingKit.hpp`, `KitPlan.hpp`, `KitLook.hpp`, `BuildingLab.cpp`, `GameRenderer.hpp`, `OrbitCamera.hpp`, `LabLines.hpp`, `LabPanels.hpp`, `UserData.hpp` |
+| building-lab | 19k | `BuildingKit.hpp`, `KitPlan.hpp`, `KitLook.hpp`, `BuildingLab.cpp` (the viewer: its window, camera and the building generator), `GameRenderer.hpp`, `OrbitCamera.hpp`, `LabLines.hpp`, `LabPanels.hpp`, `UserData.hpp` |
 | lab-lines | 2k | `LabLines.hpp`, `LabLines.cpp`, `LabVertex.hpp` |
 | game-kit | 23k | `BuildingKit.hpp`, `KitPlan.hpp`, `BuildingPlan.hpp`, `PlanRooms.hpp`, `KitLook.hpp`, `KitLook.cpp`, `BuildingPlan.cpp`, `PlanRooms.cpp`, `BuildingPlanTests.cpp`, `PlanFitsShellTests.cpp` |
 | lab-panels | 6k | `BuildingKit.hpp`, `KitPlan.hpp`, `LabPanels.hpp`, `LabPanels.cpp` |

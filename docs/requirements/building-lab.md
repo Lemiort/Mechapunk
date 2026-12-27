@@ -49,6 +49,8 @@ What shows without a body (FR-023, from the front, back and below pictures, 2026
 
 Found while marking the unused (2026-12-27): nothing places `spire`: `app/BuildingFeatures.cpp` leaves the skyscraper's own spire out when ornaments are on, "the spire is an ornament", so skyscrapers have none (a gap of the game, not changed here). `brace` props a block without a facade of its own that stands out, or any block with the lab's bevels off; the game never turns them off and no generated building has such a block. Of the 47 prop kinds the game names only the street lamp, the tree and the bench. `grid window` is rare: it needs a building without sash windows or an opening over 2.3 m.
 
+Unused by the list of 2026-12-27, for a later decision on what to tidy up: the ornaments `spire` and `overhang brace`; the four `rain runner` outfits; the garments `Clear raincoat`, `Evening gown`, `Fishnet stockings`, `Monk cowl`, `Monk rope belt`, `Monk skirt`, `Monk wrap` and `Neon kasa hat`; and the box props of every kind but the street lamp, the tree and the bench (44 kinds, the group "old box props"). No body part is unused.
+
 ## Open and paused steps
 
 #### REQ-296 (Open): W8 - The viewer in the download
@@ -57,6 +59,7 @@ Found while marking the unused (2026-12-27): nothing places `spire`: `app/Buildi
 - Module(s): building-lab; `CMakeLists.txt`
 - Save change: no
 - Depends on: W7
+- Done so far (2026-12-27): in the bundle with the game's icon, and named in the player readme. From a copy of the bundle outside the repository, with only Windows on the PATH and another current folder, `--pictures` saved 1336 pictures and ended with exit code 0 (first picture after 6.2 s on that first start). The compressed download went from 202,402,027 to 207,574,436 bytes, 5.2 MB more. Left: the user goes through quickstart.md "In the viewer" (SC-003, SC-009) and starts the download on a PC without the development tools.
 - Do: The viewer is part of the game's download and updates, beside the game and without a menu entry, and runs there without the development tools. Details: specs/006-object-viewer/plan.md, step W8.
 - Tests: none in ctest; `--pictures` from a copy of the bundle outside the repository ends with exit code 0.
 - Check: build, ctest, the bundle; the compressed download grows by at most 10 MB. The user starts it once on a PC without the development tools.

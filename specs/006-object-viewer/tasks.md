@@ -136,15 +136,15 @@
 
 **Independent test**: a wrong mark makes a test fail.
 
-- [ ] T049 [US6] In `app/ObjectList.cpp` flip the mark of one ornament, one prop and one outfit in turn, see `tests/ObjectListTests.cpp` fail with its name, and undo it (FR-028)
-- [ ] T050 [US6] Write the final list of unused objects into the REQ-258 entry of `docs/requirements/building-lab.md`, so that the user can decide what to tidy up
+- [X] T049 [US6] In `app/ObjectList.cpp` flip the mark of one ornament, one prop and one outfit in turn, see `tests/ObjectListTests.cpp` fail with its name, and undo it (FR-028)
+- [X] T050 [US6] Write the final list of unused objects into the REQ-258 entry of `docs/requirements/building-lab.md`, so that the user can decide what to tidy up
 
 ## Phase 9: Delivery and closing (REQ-296, W8)
 
-- [ ] T051 Add `mechapunk-buildings` to the `install` and `bundle` targets in `CMakeLists.txt`, with the game's icon from `resources/`
-- [ ] T052 [P] Name the viewer in one sentence in `docs/PLAYER_README.md`
-- [ ] T053 Check the bundle as in quickstart.md "The download", points 1 and 2, and write exit code and sizes into the REQ-296 entry of `docs/requirements/building-lab.md` (SC-010)
-- [ ] T054 Describe the finished viewer in `docs/MODULES.md` and `docs/IMPLEMENTATION_GUIDE.md`, and let `graphify-out/` follow
+- [X] T051 Add `mechapunk-buildings` to the `install` and `bundle` targets in `CMakeLists.txt`, with the game's icon from `resources/`
+- [X] T052 [P] Name the viewer in one sentence in `docs/PLAYER_README.md`
+- [X] T053 Check the bundle as in quickstart.md "The download", points 1 and 2, and write exit code and sizes into the REQ-296 entry of `docs/requirements/building-lab.md` (SC-010)
+- [X] T054 Describe the finished viewer in `docs/MODULES.md` and `docs/IMPLEMENTATION_GUIDE.md`, and let `graphify-out/` follow
 - [ ] T055 **STOP**: the user goes through quickstart.md "In the viewer" (SC-003, SC-009) and starts the download on a PC without the development tools; correct what they find, then close REQ-296 in `docs/requirements/building-lab.md`
 
 ## Dependencies

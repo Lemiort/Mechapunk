@@ -210,6 +210,9 @@ add_executable(mechapunk-buildings
     app/Rain.cpp
     app/UiTheme.cpp)
 target_link_libraries(mechapunk-buildings PRIVATE mechapunk_layout nee::nee mechapunk::sim)
+if(WIN32)
+    target_sources(mechapunk-buildings PRIVATE resources/game_icon.rc)
+endif()
 
 # The robot trial: times a city of robots in a hidden window.
 add_executable(mechapunk-robot-trial
@@ -392,7 +395,8 @@ file(COPY "${MECHAPUNK_UI_FONT}" DESTINATION ${CMAKE_CURRENT_BINARY_DIR}/fonts)
 set(MECHAPUNK_BUNDLE_NAME "Mechapunk-${MECHAPUNK_VERSION}")
 set(MECHAPUNK_BUNDLE_DIR "${CMAKE_BINARY_DIR}/dist/${MECHAPUNK_BUNDLE_NAME}")
 
-install(TARGETS mechapunk mechapunk-update mechapunk-sim RUNTIME DESTINATION .)
+# REQ-296: the object viewer ships beside the game, without a menu entry.
+install(TARGETS mechapunk mechapunk-update mechapunk-sim mechapunk-buildings RUNTIME DESTINATION .)
 foreach(dir shaders fonts models textures robots)
     install(DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/${dir}" DESTINATION .)
 endforeach()
@@ -431,6 +435,6 @@ add_custom_target(bundle
             "${CMAKE_BINARY_DIR}/dist/${MECHAPUNK_BUNDLE_NAME}.zip"
             --format=zip "${MECHAPUNK_BUNDLE_NAME}"
     WORKING_DIRECTORY "${CMAKE_BINARY_DIR}/dist"
-    DEPENDS mechapunk mechapunk-update mechapunk-sim
+    DEPENDS mechapunk mechapunk-update mechapunk-sim mechapunk-buildings
     COMMENT "Packing ${MECHAPUNK_BUNDLE_NAME}"
     VERBATIM)

@@ -15,6 +15,10 @@ reads its shaders, models and textures from it.
   saves when you quit, and F5 saves at any time.
 - Delete that save file to start over, or see the options below.
 
+To look at the game's buildings, furniture, street and metro things and robots
+one at a time, without a city, double-click **mechapunk-buildings.exe** in the
+same folder.
+
 ## The menu
 
 Starting the game without options shows the menu:
