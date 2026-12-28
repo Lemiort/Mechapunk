@@ -56,11 +56,12 @@ std::string ErrorOf(const sim::WorldState& state) {
 TEST(CityRules, ALotOutsideItsStylesRangeIsRefused) {
     const sim::WorldState good = sim::World::Generate({.seed = 3, .robots = 100}).State();
     ASSERT_EQ(ErrorOf(good), "");
-    const mechapunk::LotRange range = mechapunk::LotRangeOf(good.city.buildings.front());
+    // The building after City Hall, whose lot the centre fixes.
+    const mechapunk::LotRange range = mechapunk::LotRangeOf(good.city.buildings.at(1));
     const auto errorWith = [&](int width, int depth) {
         sim::WorldState state = good;
-        state.city.buildings.front().lotWidth = static_cast<std::uint32_t>(width);
-        state.city.buildings.front().lotDepth = static_cast<std::uint32_t>(depth);
+        state.city.buildings.at(1).lotWidth = static_cast<std::uint32_t>(width);
+        state.city.buildings.at(1).lotDepth = static_cast<std::uint32_t>(depth);
         return ErrorOf(state);
     };
     for (const auto& [width, depth] :
@@ -74,7 +75,7 @@ TEST(CityRules, ALotOutsideItsStylesRangeIsRefused) {
 // REQ-169
 TEST(CityRules, ABuildingWithoutAFrontageIsRefused) {
     sim::WorldState state = sim::World::Generate({.seed = 3, .robots = 100}).State();
-    state.city.buildings.front().frontage = {};
+    state.city.buildings.at(1).frontage = {};
     EXPECT_NE(ErrorOf(state).find("has no frontage"), std::string::npos) << ErrorOf(state);
 }
 

@@ -166,7 +166,8 @@ void Builder::Ornaments(const Mass* highest) {
             Braces(mass);
         }
     }
-    if (highest != nullptr && highest->endFloor >= 20) {
+    // City Hall wears a clock up there, and nothing beside it (REQ-304).
+    if (highest != nullptr && highest->endFloor >= 20 && p_.style != CityHall) {
         Beams(*highest);
     }
     for (const Mass* mass : TopsOf()) {

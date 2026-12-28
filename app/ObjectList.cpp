@@ -25,7 +25,8 @@ constexpr std::array<const char*, kObjectGroups> kGroups{
 constexpr std::array<const char*, kLabStyles> kStyles{
     "dorm",       "slab",       "setback",     "terraced",     "gallery",       "point tower",
     "skyscraper", "twin towers", "office tower", "shed",        "mall",          "mini market",
-    "cinema",     "theater",    "police station", "hospital",   "warehouse",     "factory"};
+    "cinema",     "theater",    "police station", "hospital",   "warehouse",     "factory",
+    "city hall"};
 
 // In the order of Ornament, without None.
 constexpr std::array<const char*, kOrnaments - 1> kOrnamentNames{

@@ -8,6 +8,8 @@
 #include <vector>
 
 #include "BuildingBatches.hpp"
+#include "InteriorCut.hpp"
+#include "KitPlans.hpp"
 
 namespace {
 
@@ -51,6 +53,27 @@ TEST(BuildingBatches, WindowsWallsAndSignsAreAlwaysDrawn) {
             const auto of = [kind](const KitPiece& piece) { return piece.kind == kind; };
             EXPECT_EQ(std::ranges::count_if(split.always, of), std::ranges::count_if(split.all, of));
         }
+    }
+}
+
+// REQ-304: the central station and the square have no style in the kit, so the
+// city plans no pieces, no simple form and no inside for them.
+TEST(BuildingBatches, BuildingsWithoutAKitArePassedBy) {
+    for (const sim::BuildingStyle style : {sim::BuildingStyle::CentralStation, sim::BuildingStyle::Square}) {
+        sim::Building building{.id = sim::EntityId{7}, .kind = sim::BuildingKind::Civic, .style = style};
+        building.lotWidth = 60;
+        building.lotDepth = 110;
+        const std::vector<KitSite> sites{{.building = &building, .placement = {}}};
+        KitPlans plans;
+        plans.Prepare(sites, KitMeshes{}, nullptr);
+        const KitPlan plan = plans.Take(building.id);
+        EXPECT_TRUE(plan.pieces.empty());
+        EXPECT_TRUE(plan.detail.empty());
+        EXPECT_TRUE(plan.signs.empty());
+        EXPECT_FALSE(plan.simple.has_value());
+        const InteriorReplan replan = ReplanInterior(building, {});
+        EXPECT_TRUE(replan.reads.empty());
+        EXPECT_EQ(FloorPlanOf(replan, 0), nullptr);
     }
 }
 

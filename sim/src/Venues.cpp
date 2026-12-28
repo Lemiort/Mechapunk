@@ -239,6 +239,9 @@ const VenueRules* FindVenueRules(RoomKind kind) noexcept {
         case RoomKind::Apartment:
         case RoomKind::Workspace:
         case RoomKind::VacantStore:
+        case RoomKind::CivicOffice:
+        case RoomKind::StationHall:
+        case RoomKind::Square:
             return nullptr;
     }
     return nullptr;
@@ -309,6 +312,9 @@ std::span<const std::string_view> VenueNames(RoomKind kind) noexcept {
         case RoomKind::Apartment:
         case RoomKind::Workspace:
         case RoomKind::VacantStore:
+        case RoomKind::CivicOffice:
+        case RoomKind::StationHall:
+        case RoomKind::Square:
             return {};
     }
     return {};

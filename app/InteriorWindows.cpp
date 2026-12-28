@@ -15,6 +15,7 @@ WindowRoom WindowRoomOfKind(sim::RoomKind kind, sim::ApartmentClass apartment) {
         case RoomKind::PoliceStation:
         case RoomKind::CrewRoom:
         case RoomKind::SiteOffice:
+        case RoomKind::CivicOffice:
             return WindowRoom::Office;
         case RoomKind::Shop:
         case RoomKind::RepairShop:
@@ -29,6 +30,8 @@ WindowRoom WindowRoomOfKind(sim::RoomKind kind, sim::ApartmentClass apartment) {
         case RoomKind::Theater:
             return WindowRoom::Leisure;
         case RoomKind::VacantStore:
+        case RoomKind::StationHall:
+        case RoomKind::Square:
             return WindowRoom::Empty;
     }
     return WindowRoom::Empty;

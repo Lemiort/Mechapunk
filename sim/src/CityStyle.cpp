@@ -83,6 +83,9 @@ std::string_view StyleName(BuildingStyle style) noexcept {
         case BuildingStyle::Factory: return "factory";
         case BuildingStyle::Cinema: return "cinema";
         case BuildingStyle::Theater: return "theater";
+        case BuildingStyle::CityHall: return "city hall";
+        case BuildingStyle::CentralStation: return "central station";
+        case BuildingStyle::Square: return "square";
         case BuildingStyle::Dorm: return "dormitory";
     }
     return "block";

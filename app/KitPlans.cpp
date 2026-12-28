@@ -15,12 +15,16 @@
 #include "FacadeKinds.hpp"
 #include "InteriorWindows.hpp"
 #include "StreetDoor.hpp"
+#include "mechapunk/sim/architect/BuildingPlan.hpp"
 
 namespace mechapunk {
 namespace {
 
 KitPlan PlanKit(const KitSite& site, const KitMeshes& meshes, const TileCatalogue* tiles) {
     KitPlan plan;
+    if (!HasKit(site.building->style)) {
+        return plan;  // Drawn by a file of its own (REQ-304).
+    }
     const KitParams params = DrawnParamsOf(*site.building);
     // REQ-116
     std::vector<KitPiece> pieces = GenerateBuilding(params);

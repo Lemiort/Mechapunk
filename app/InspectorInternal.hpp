@@ -36,6 +36,9 @@ inline std::string KindLabel(sim::RoomKind kind) {
         case sim::RoomKind::VacantStore:   return "empty unit, to let";
         case sim::RoomKind::PoliceStation: return "police station";
         case sim::RoomKind::CrewRoom:      return "metro crew room";
+        case sim::RoomKind::CivicOffice:   return "city office";
+        case sim::RoomKind::StationHall:   return "station hall";
+        case sim::RoomKind::Square:        return "square";
         default:                           return "workspace";
     }
 }

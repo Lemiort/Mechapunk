@@ -379,10 +379,6 @@ void World::ConsiderCrime(Robot& first, Robot& second,
                 const auto fightWear = static_cast<std::int32_t>(state_.settings.crime.fightWear);
                 first.wear = std::min(first.wear + fightWear, kMaxWear);
                 second.wear = std::min(second.wear + fightWear, kMaxWear);
-                // The wear a fight adds caps the head and the torso of both
-                // fighters (task L, step L3).
-                CapBody(first);
-                CapBody(second);
                 // B4 said a fight also costs condition. B7 thought Robot has
                 // no condition field: it lives in Robot.needs.condition, on
                 // the 0..1000 needs scale, so a fight cuts it by 100.
@@ -390,6 +386,10 @@ void World::ConsiderCrime(Robot& first, Robot& second,
                     static_cast<std::int32_t>(state_.settings.crime.fightConditionLoss);
                 first.needs.condition = std::max(0, first.needs.condition - conditionLoss);
                 second.needs.condition = std::max(0, second.needs.condition - conditionLoss);
+                // The wear a fight adds caps the head, the torso and what is
+                // left of the condition of both fighters (task L, step L3).
+                CapBody(first);
+                CapBody(second);
                 // And one part of each body takes a blow (task L, step L6).
                 const auto blow = static_cast<std::int32_t>(state_.settings.crime.fightPartDamage);
                 state_.today.injuries += 2;

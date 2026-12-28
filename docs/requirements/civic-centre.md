@@ -10,20 +10,9 @@ What and why: the city had no middle, City Hall had no building, and newcomers a
 
 - REQ-302 | Every town and city of at least 4 x 4 crossings has a centre: a square block in the middle of the grid with a street on each side and fixed block lengths round it. The square, the City Hall and station lots and a 16 m strip behind the station stay free of other buildings, a seed town's dormitory and workshop face the square from the west and east, a town's first ring is 230 m, and the metro has a station at the square's south-west corner and lays no track, tails included, on the streets kept for its ramps. | sim/include/mechapunk/sim/Centre.hpp, sim/src/CityCentre.cpp, sim/src/CityGrid.cpp, sim/src/ValidationCentre.cpp, tests/CentreTests.cpp, tests/functional/CentreClaims.cpp
 - REQ-303 | The square is paved up to the pavements round it, with two crossing avenues, six planted beds of 24 trees, 20 benches whose 40 places are listed, 10 lamps and a monument in the middle; a round for a performer and the corner for the way up from the metro stay clear. The viewer shows the square and the monument. | app/CentreLook.hpp, app/CentreLook.cpp, app/CityStatic.cpp, app/ObjectList.cpp; tests/CentreLookTests.cpp
+- REQ-304 | City Hall stands north of the square from the first day of every town and city that has a centre: `BuildingKind::Civic`, style `CityHall`, 90 x 60 m, a broad stepped block of 8 floors with a public hall, offices and a council chamber under a windowless tower that ends above the highest home the default settings allow, trimmed in pale stone, with facade tiles and all three levels of detail. City Hall owns every room of it for good, checked on load; nothing sells, closes, robs, redevelops or takes it down, and it does not count for `metro.minBuildings`. The styles `CentralStation` and `Square` have no kit: plans, batches, simple forms and the inside view pass them by. A robot's condition is now capped by its wear the moment a fight or a bad part adds wear, not up to half an hour later. | app/KitCivic.cpp, sim/src/architect/BuildingStyles.cpp, sim/src/architect/LabInteriorCivic.cpp, sim/src/architect/LabInteriorWork.cpp, sim/src/CityCentre.cpp, sim/src/ValidationCentre.cpp, sim/src/TransitGrowth.cpp, sim/include/mechapunk/sim/architect/BuildingPlan.hpp; tests/CentreTests.cpp, tests/BuildingKitTests.cpp, tests/LabWorkInteriorTests.cpp, tests/BuildingBatchesTests.cpp, tests/TransitGrowthTests.cpp
 
 ## Open and paused steps
-
-#### REQ-304 (Open): CC3 - City Hall's building
-
-- Status: Open (planned 2026-12-28, dispatchable)
-- Module(s): centre, building styles, building-kit, object-list, transit-growth
-- Save change: yes - the next free version (84 when planned); never at once with another save change
-- Depends on: REQ-302
-- Meets: FR-007, FR-009, FR-011, FR-033 of `specs/008-civic-centre/spec.md`
-- Do: (1) `BuildingKind::Civic` and the style. The station and the square have no style of the kit: batches, facade tiles, simple forms, plans and the inside view pass them by, and their own files draw them. Go through the places of R3 that take "not a habitat" for a workplace. (2) A nineteenth style in the kit: rules, masses, a plan with a public hall, offices and a council chamber. `building-kit` is full: new masses go into a file of their own. (3) The facade tiles and the simple form for the levels of detail. (4) The building stands from the first day and belongs to City Hall. Founding, prices, upkeep and sales leave civic rooms alone, and `metro.minBuildings` does not count civic buildings (FR-033).
-- Tests: Extend `tests/CentreTests.cpp` and `tests/BuildingKitTests.cpp`: City Hall stands north of the square from day one, belongs to City Hall, has its rooms, and is never sold, closed, founded in or taken down; its tower is higher than the highest home the default settings allow; it does not count for `metro.minBuildings` (FR-033)
-- Check: build, ctest with `-L gl` and `-L functional`, budget, quick run.
-- Open files: those the tasks of this step name in `specs/008-civic-centre/tasks.md`.
 
 #### REQ-305 (Open): CC4 - Clerks
 

@@ -32,7 +32,7 @@ void WalksForAWhile(sim::Robot& robot, const sim::City& city) {
 }
 
 // REQ-057
-TEST(Body, CapBodyCapsHeadAndTorsoOnly) {
+TEST(Body, CapBodyCapsHeadTorsoAndTheRobotsCondition) {
     sim::Robot robot;
     robot.wear = 400;
     for (sim::PartState& part : robot.body.parts) {
@@ -44,8 +44,14 @@ TEST(Body, CapBodyCapsHeadAndTorsoOnly) {
     sim::Part(robot.body, sim::BodyPart::Torso).condition = 500;
     sim::Part(robot.body, sim::BodyPart::Legs).lost = true;
     robot.body.dominantHand = sim::BodyPart::LeftHand;
+    robot.needs.condition = 900;
 
     sim::CapBody(robot);
+
+    EXPECT_EQ(robot.needs.condition, 600);
+    robot.needs.condition = 100;  // Worse than the cap: it stays.
+    sim::CapBody(robot);
+    EXPECT_EQ(robot.needs.condition, 100);
 
     EXPECT_EQ(Condition(robot, sim::BodyPart::Head), 600);
     EXPECT_EQ(Condition(robot, sim::BodyPart::Torso), 500);

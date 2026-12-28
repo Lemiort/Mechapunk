@@ -156,6 +156,7 @@ std::optional<InspectorRequest> DrawBuilding(const Selection& selection,
     Title(building->name);
     const char* const kindName = building->kind == sim::BuildingKind::Habitat ? "Habitat"
                                  : building->kind == sim::BuildingKind::Venue ? "Venue"
+                                 : building->kind == sim::BuildingKind::Civic ? "Civic building"
                                                                               : "Workplace";
     ImGui::Text("%s, %u floors", kindName, building->floors);
     // REQ-042
@@ -169,7 +170,7 @@ std::optional<InspectorRequest> DrawBuilding(const Selection& selection,
                             std::string{sim::StyleName(building->style)}.c_str(), building->floors,
                             building->floors == 1 ? "" : "s");
     }
-    if (building->kind != sim::BuildingKind::Habitat) {
+    if (building->kind != sim::BuildingKind::Habitat && building->kind != sim::BuildingKind::Civic) {
         ImGui::TextDisabled(
             "Shift %s-%s, %u cr",
             sim::FormatClock(building->shift.startMinute).c_str(),

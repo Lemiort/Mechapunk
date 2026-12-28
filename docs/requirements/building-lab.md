@@ -20,7 +20,7 @@ What and why: many objects show in the game only under conditions - a building g
 
 | Group | Objects | States to choose |
 | --- | --- | --- |
-| Buildings | the 18 styles, with the lab's generator controls | finished, open at a floor, going up or coming down with N floors standing; lit windows; level |
+| Buildings | the 19 styles, with the lab's generator controls | finished, open at a floor, going up or coming down with N floors standing; lit windows; level |
 | Furniture | each `Ornament` from `Bed` on, by its everyday name | upholstery colour, from those the game uses |
 | Building parts | each `Ornament` before `Bed`: windows, air conditioners, portals, vents | none |
 | Street | street lamp, tree, park bench, a whole park, a sign with each of its posters | the park's size and seed |

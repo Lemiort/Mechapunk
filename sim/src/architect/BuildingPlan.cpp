@@ -6,6 +6,7 @@
 #include <cstdint>
 #include <limits>
 
+#include "mechapunk/sim/Centre.hpp"
 #include "mechapunk/sim/architect/BuildingPlan.hpp"
 #include "mechapunk/sim/architect/PlanRooms.hpp"
 
@@ -27,6 +28,9 @@ LabStyle RulesStyleOf(sim::BuildingKind kind, sim::BuildingStyle style) noexcept
     }
     if (style == Theater) {
         return LabStyle::Theater;
+    }
+    if (style == CityHall) {
+        return LabStyle::CityHall;
     }
     if (kind == sim::BuildingKind::Workplace) {
         switch (style) {
@@ -59,6 +63,9 @@ LabStyle RulesStyleOf(sim::BuildingKind kind, sim::BuildingStyle style) noexcept
         case Warehouse:
         case Cinema:
         case Theater:
+        case CityHall:
+        case CentralStation:
+        case Square:
         case Factory: return LabStyle::Slab;
     }
     return LabStyle::Slab;
@@ -112,6 +119,13 @@ KitParams PlanParamsOf(const sim::Building& building) {
 }
 
 LotRange LotRangeOf(const sim::Building& building) {
+    // Without a kit there are no rules to read: one size each (Centre.hpp).
+    if (!HasKit(building.style)) {
+        const bool square = building.style == sim::BuildingStyle::Square;
+        const std::uint32_t width = square ? sim::kSquareLotMeters : sim::kStationWidthMeters;
+        const std::uint32_t depth = square ? sim::kSquareLotMeters : sim::kStationDepthMeters;
+        return {.minWidth = width, .maxWidth = width, .minDepth = depth, .maxDepth = depth};
+    }
     const StyleRules& drawn = RulesOf(PlanStyleOf(building));
     int minWidth = drawn.minWidth;
     int maxWidth = drawn.maxWidth;

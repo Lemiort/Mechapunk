@@ -194,7 +194,7 @@ void StockCity(WorldState& state, std::uint64_t seed) {
                     }
                     break;
                 // Charging bays, repair shops, arcades, cinemas, theaters, crew
-                // rooms and vacant stores keep no stock.
+                // rooms, vacant stores and civic rooms keep no stock.
                 case RoomKind::Cinema:
                 case RoomKind::Theater:
                 case RoomKind::ChargingBay:
@@ -202,6 +202,9 @@ void StockCity(WorldState& state, std::uint64_t seed) {
                 case RoomKind::Arcade:
                 case RoomKind::CrewRoom:
                 case RoomKind::VacantStore:
+                case RoomKind::CivicOffice:
+                case RoomKind::StationHall:
+                case RoomKind::Square:
                     break;
             }
         }

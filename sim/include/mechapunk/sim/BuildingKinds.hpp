@@ -10,7 +10,10 @@ namespace mechapunk::sim {
 // A venue building (task S8c) is neither: a cinema or a theater standing on
 // its own lot, whose rooms are venues robots visit and work in.
 // REQ-150
-enum class BuildingKind : std::uint8_t { Habitat, Workplace, Venue };
+// REQ-304
+// City Hall, the central station and the square are civic: they belong to City
+// Hall and are never sold, let, closed or taken down (Centre.hpp).
+enum class BuildingKind : std::uint8_t { Habitat, Workplace, Venue, Civic };
 
 // How a building is built: the shape of each of its floors and its roof. The
 // view draws the walls, the interiors and the robots' ways from the plates of
@@ -36,6 +39,11 @@ enum class BuildingStyle : std::uint8_t {
     Factory,        // Production lines under a ribbon of windows.
     Cinema,         // Screens under a foyer (task S8c; a venue building's).
     Theater,        // A stage and an auditorium (task S8c; a venue building's).
+    // The civic centre's (REQ-304). The station and the square are drawn by
+    // their own files: the building kit has no style for them (`HasKit`).
+    CityHall,        // A broad block and a clock tower.
+    CentralStation,  // An arched hall over the intercity platforms.
+    Square,          // Paving, trees and benches; no building at all.
     // A dormitory: dorm rooms on every floor. Last on purpose - the view and
     // the statistics count the styles below by `static_cast` (task S5a);
     // `StyleOf` never picks it, dormitories set it where they are made.
@@ -66,6 +74,11 @@ enum class RoomKind : std::uint8_t {
     // The office of a building going up: the builders' job while the
     // project is up, a vacant unit once it is done (task D, step D3).
     SiteOffice,
+    // Rooms of the civic centre (REQ-304): City Hall's desks, the hall
+    // newcomers arrive in and the square itself.
+    CivicOffice,
+    StationHall,
+    Square,
 };
 
 // Classes of apartment, from a government dorm room to a whole floor. Each

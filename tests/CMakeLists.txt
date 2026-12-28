@@ -170,6 +170,7 @@ add_executable(
     # The boot's files are read without a graphics card too.
     BootAssetsTests.cpp
     ../app/BootAssets.cpp
+    ../app/KitPlans.cpp
     ../app/RobotStore.cpp
     ../app/MaterialPalette.cpp
 )

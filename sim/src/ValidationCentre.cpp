@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <expected>
+#include <format>
 #include <string>
 #include <utility>
 
@@ -13,10 +14,28 @@
 namespace mechapunk::sim {
 
 std::expected<void, std::string> ValidateCentre(const City& city) {
+    const auto fail = [](std::string message) { return std::unexpected(std::move(message)); };
+    // Civic rooms and civic buildings go together, and the centre names each.
+    // REQ-304
+    for (const Building& building : city.buildings) {
+        const bool civic = building.kind == BuildingKind::Civic;
+        const bool named = city.centre && (building.id == city.centre->cityHall ||
+                                           building.id == city.centre->station ||
+                                           building.id == city.centre->square);
+        const bool rooms = std::ranges::all_of(building.rooms, [&](const Room& room) {
+            return (room.kind == RoomKind::CivicOffice || room.kind == RoomKind::StationHall ||
+                    room.kind == RoomKind::Square) == civic;
+        });
+        const bool dressed = building.style == BuildingStyle::CityHall ||
+                             building.style == BuildingStyle::CentralStation ||
+                             building.style == BuildingStyle::Square;
+        if (civic != named || civic != dressed || !rooms) {
+            return fail(std::format("Building '{}' is not a civic building of the centre", building.name));
+        }
+    }
     if (!city.centre) {
         return {};
     }
-    const auto fail = [](std::string message) { return std::unexpected(std::move(message)); };
     const CityCentre& centre = *city.centre;
     if (std::ranges::any_of(centre.corners,
                             [&](NodeId corner) { return corner.value >= city.nodes.size(); })) {
@@ -42,9 +61,17 @@ std::expected<void, std::string> ValidateCentre(const City& city) {
         return fail("The metro's stop at the square is not at its south-west corner");
     }
     // The lot of a building that stands is no longer kept free, so an id that
-    // names nothing would give its land away. None of the three is built yet.
-    if (centre.square.IsValid() || centre.cityHall.IsValid() || centre.station.IsValid()) {
+    // names nothing would give its land away. The square and the station are
+    // not built yet.
+    if (centre.square.IsValid() || centre.station.IsValid()) {
         return fail("The centre names a building the city does not have");
+    }
+    // REQ-304
+    const auto hall = std::ranges::find(city.buildings, centre.cityHall, &Building::id);
+    if (hall == city.buildings.end() || hall->style != BuildingStyle::CityHall ||
+        hall->lotWidth != kCityHallWidthMeters ||
+        hall->frontage != FrontageAtSquare(city, SquareSide::North, kCityHallWidthMeters)) {
+        return fail("City Hall does not stand north of the square");
     }
     const std::int32_t middle = at(2).x + (kSquareBlockMeters / 2);
     const LandRect& strip = centre.strip;

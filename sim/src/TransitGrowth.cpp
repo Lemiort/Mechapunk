@@ -19,6 +19,7 @@
 #include <vector>
 
 #include "CityInternal.hpp"
+#include "mechapunk/sim/Centre.hpp"
 #include "mechapunk/sim/Construction.hpp"
 #include "mechapunk/sim/NetworkPlan.hpp"
 #include "mechapunk/sim/TrackLaying.hpp"
@@ -38,7 +39,7 @@ void World::ReviewTransit() {
         laid = ConnectStation(station) || laid;
     }
     // Nothing before the town has the buildings for it.
-    if (city.buildings.size() < static_cast<std::size_t>(settings.minBuildings)) {
+    if (BuildingsButCivic(city) < static_cast<std::size_t>(settings.minBuildings)) {
         if (laid) {
             RefreshTransit();
         }

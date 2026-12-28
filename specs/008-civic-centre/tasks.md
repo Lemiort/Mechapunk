@@ -68,12 +68,12 @@
 
 ### REQ-304 (CC3): the building
 
-- [ ] T020 [P] [US2] Extend `tests/CentreTests.cpp` and `tests/BuildingKitTests.cpp`: City Hall stands north of the square from day one, belongs to City Hall, has its rooms, and is never sold, closed, founded in or taken down; its tower is higher than the highest home the default settings allow; it does not count for `metro.minBuildings` (FR-033)
-- [ ] T021 [US2] Add `BuildingKind::Civic` and the styles and rooms of data-model.md "Building, Room" (`Building.kind`, `Building.style`, `Room.kind`) to `sim/include/mechapunk/sim/City.hpp`, and go through every place of research.md R3 that takes "not a habitat" for a workplace; let batches, facade tiles, simple forms, plans and the inside view pass by the styles `CentralStation` and `Square`, which have no kit, with a test in `tests/BuildingBatchesTests.cpp`
-- [ ] T022 [US2] Add City Hall's rules in `sim/src/architect/BuildingStyles.cpp` and its plan with public hall, offices and council chamber in the new `sim/src/architect/LabInteriorCivic.cpp`
-- [ ] T023 [US2] Add its masses and tower in the new `app/KitCivic.cpp`, its simple form in `app/SimpleBuilding.cpp` and its entry in `app/ObjectList.cpp`; bake the facade tiles in `assets/textures/facades`
-- [ ] T024 [US2] Raise it in `sim/src/CityCentre.cpp`, owned by City Hall; leave civic rooms out of founding, prices, upkeep and sales, and civic buildings out of the count in `sim/src/TransitGrowth.cpp`
-- [ ] T025 [US2] Extend `sim/src/ValidationCentre.cpp`, bump the save, and close REQ-304 in `docs/requirements/civic-centre.md`
+- [X] T020 [P] [US2] Extend `tests/CentreTests.cpp` and `tests/BuildingKitTests.cpp`: City Hall stands north of the square from day one, belongs to City Hall, has its rooms, and is never sold, closed, founded in or taken down; its tower is higher than the highest home the default settings allow; it does not count for `metro.minBuildings` (FR-033)
+- [X] T021 [US2] Add `BuildingKind::Civic` and the styles and rooms of data-model.md "Building, Room" (`Building.kind`, `Building.style`, `Room.kind`) to `sim/include/mechapunk/sim/City.hpp`, and go through every place of research.md R3 that takes "not a habitat" for a workplace; let batches, facade tiles, simple forms, plans and the inside view pass by the styles `CentralStation` and `Square`, which have no kit, with a test in `tests/BuildingBatchesTests.cpp`
+- [X] T022 [US2] Add City Hall's rules in `sim/src/architect/BuildingStyles.cpp` and its plan with public hall, offices and council chamber in the new `sim/src/architect/LabInteriorCivic.cpp`
+- [X] T023 [US2] Add its masses and tower in the new `app/KitCivic.cpp`, its simple form in `app/SimpleBuilding.cpp` and its entry in `app/ObjectList.cpp`; bake the facade tiles in `assets/textures/facades`
+- [X] T024 [US2] Raise it in `sim/src/CityCentre.cpp`, owned by City Hall; leave civic rooms out of founding, prices, upkeep and sales, and civic buildings out of the count in `sim/src/TransitGrowth.cpp`
+- [X] T025 [US2] Extend `sim/src/ValidationCentre.cpp`, bump the save, and close REQ-304 in `docs/requirements/civic-centre.md`
 
 ### REQ-305 (CC4): clerks
 

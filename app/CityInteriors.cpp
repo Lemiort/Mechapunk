@@ -141,7 +141,9 @@ void CityView::OpenInteriorOf(const sim::Building& building) {
                              .replan = ReplanInterior(building, projects),
                              .floor = std::numeric_limits<std::uint32_t>::max()};
     // The building's massing from the kit, with interiors off.
-    interior_->massing = GenerateBuilding(DrawnParamsOf(building));
+    if (HasKit(building.style)) {
+        interior_->massing = GenerateBuilding(DrawnParamsOf(building));
+    }
     // The rooms and ways read off the plans before this re-plan - the plans
     // alone, without the furniture the spots stand on - go.
     std::erase_if(floorRooms_, [&](const auto& entry) { return entry.first.first == building.id.value; });
@@ -301,7 +303,8 @@ void CityView::SubmitInterior(RenderQueue& queue, const WorldFrame& frame,
             LoadKitMeshes();
         }
         OpenInteriorOf(*building);
-        if (interior_->floor != current) {
+        // A building without a kit has no plan to open (REQ-304).
+        if (interior_->floor != current && current < interior_->replan.floorRead.size()) {
             interior_->floor = current;
             interior_->batches.clear();
             // The pieces of every standing floor, each from the read its plan

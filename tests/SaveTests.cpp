@@ -238,7 +238,7 @@ TEST(Save, ParseSaveVersionReadsTheHeadsVersion) {
     // the city.
     EXPECT_EQ(sim::ParseSaveVersion(
                   "{\n   \"format\": \"mechapunk-save\",\n   \"version\": 83,\n"
-                  "   \"gameVersion\": \"0.85.0\","),
+                  "   \"gameVersion\": \"0.86.0\","),
               83u);
     // A compact head reads the same.
     EXPECT_EQ(
@@ -363,9 +363,10 @@ TEST(Save, SiteOfficeRoomKindRoundTrips) {
             for (sim::SaveDocument& room : building["rooms"].get_array()) {
                 const std::uint64_t id = room["id"].as<std::uint64_t>();
                 // A depot's crew rooms keep it a depot: a depot with another
-                // room would need a building shift.
+                // room would need a building shift. City Hall has its own.
                 if (std::binary_search(used.begin(), used.end(), id) ||
-                    room["kind"].as<std::string>() == "crewRoom") {
+                    room["kind"].as<std::string>() == "crewRoom" ||
+                    room["kind"].as<std::string>() == "civicOffice") {
                     continue;
                 }
                 room["kind"] = "siteOffice";

@@ -206,6 +206,25 @@ void Cinema(Unit& unit) {
     Seats(unit, std::max(5.0F, r.Width() * 0.35F), 0.2F);
 }
 
+// City Hall's: counters along the wall across from the street, benches before
+// them for those who wait.
+void PublicHall(Unit& unit) {
+    const LabRect& r = unit.Room();
+    for (float u = r.x0 + 4.0F; u + 2.0F < r.x1; u += 6.0F) {
+        unit.Place(Ornament::ShopCounter, u, r.z0 + 1.8F, Face::Window);
+        for (float v = r.z0 + 7.0F; v + 3.0F < r.z1; v += 4.0F) {
+            unit.Place(Ornament::Bench, u, v, Face::Door);
+        }
+    }
+}
+
+// The council sits on a dais at one end, the public in rows before it.
+void Council(Unit& unit) {
+    const LabRect& r = unit.Room();
+    unit.Block(r.x0 + 1.5F, r.x1 - 1.5F, r.z0 + 0.5F, r.z0 + 3.5F, 0.0F, 0.35F, PieceKind::Slab);
+    Seats(unit, 6.0F, 0.0F);
+}
+
 void Foyer(Unit& unit) {
     const LabRect& r = unit.Room();
     if (unit.Lab().main) {
@@ -244,6 +263,8 @@ void FurnishWork(Unit& unit, const LabUnit& lab) {
         }
         case LabSpace::Lobby:
         case LabSpace::Foyer: Foyer(unit); break;
+        case LabSpace::PublicHall: PublicHall(unit); break;
+        case LabSpace::CouncilChamber: Council(unit); break;
         default: (void)FurnishTrade(unit, lab); break;
     }
 }

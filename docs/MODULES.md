@@ -23,9 +23,9 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | routes | 5k | `Ids.hpp`, `Route.hpp`, `Route.cpp`, `RouteTests.cpp` |
 | elevators | 15k | `City.hpp`, `Route.hpp`, `Elevators.hpp`, `Elevators.cpp`, `ElevatorTests.cpp`, `NavigationTests.cpp` |
 | boarding | 11k | `Timetable.hpp`, `Route.hpp`, `Boarding.hpp`, `Boarding.cpp`, `BoardingTests.cpp` |
-| building-kinds | 2k | `BuildingKinds.hpp`, `CityStyle.cpp` |
+| building-kinds | 3k | `BuildingKinds.hpp`, `CityStyle.cpp` |
 | generation | 22k | `World.hpp`, `WorldInternal.hpp`, `Generation.cpp`, `City.hpp`, `City.cpp`, `Names.hpp`, `CityTests.cpp` |
-| centre | 11k | `City.hpp`, `Centre.hpp`, `CityCentre.cpp`, `ValidationCentre.cpp`, `CentreTests.cpp`, `CentreClaims.cpp` |
+| centre | 13k | `City.hpp`, `Centre.hpp`, `CityCentre.cpp`, `ValidationCentre.cpp`, `CentreTests.cpp`, `CentreClaims.cpp` |
 | city-grid | 6k | `City.hpp`, `CityInternal.hpp`, `CityGrid.cpp` |
 | city-buildings | 23k | `City.hpp`, `CityInternal.hpp`, `CityApartments.cpp`, `CityBuildings.cpp`, `CityLookups.cpp`, `CityPlacement.cpp`, `HousingDemand.cpp`, `CityTests.cpp`, `CityHomesTests.cpp`, `CityWorkplacesTests.cpp`, `CityWorkplaceTypes.hpp` |
 | city-rooms | 5k | `City.hpp`, `Random.hpp`, `Venues.hpp`, `CityRoomsTests.cpp` |
@@ -36,7 +36,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | city-streets | 16k | `World.hpp`, `City.hpp`, `CityRouting.cpp`, `CityStreetTests.cpp` |
 | city-styles | 10k | `City.hpp`, `City.cpp`, `CityStyle.cpp`, `CityStyleTests.cpp` |
 | city-venues | 16k | `City.hpp`, `Random.hpp`, `Venues.hpp`, `World.hpp`, `CityVenueStyleTests.cpp` |
-| validation | 22k | `World.hpp`, `Validation.cpp`, `Describe.cpp`, `ValidationTests.cpp` |
+| validation | 23k | `World.hpp`, `Validation.cpp`, `Describe.cpp`, `ValidationTests.cpp` |
 | record-validation | 12k | `World.hpp`, `WorldInternal.hpp`, `ValidationRecords.cpp` |
 | guideway-validation | 12k | `Guideway.hpp`, `TrackLaying.hpp`, `City.hpp`, `ValidationGuideway.cpp` |
 | route-validation | 19k | `World.hpp`, `Route.hpp`, `ValidationRoutes.cpp`, `ValidationRouteTests.cpp` |
@@ -60,7 +60,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | body-repairs | 12k | `Body.hpp`, `World.hpp`, `BodyRepairs.cpp` |
 | metro | 21k | `Metro.hpp`, `Metro.cpp`, `Transit.cpp`, `MetroTests.cpp`, `TransitTests.cpp` |
 | ride-memory | 6k | `RideMemory.hpp`, `Metro.hpp`, `RideMemory.cpp`, `RideMemoryTests.cpp` |
-| transit-growth | 11k | `Metro.hpp`, `TransitGrowth.cpp`, `TransitGrowthTests.cpp` |
+| transit-growth | 12k | `Metro.hpp`, `TransitGrowth.cpp`, `TransitGrowthTests.cpp` |
 | guideway | 8k | `Guideway.hpp`, `Guideway.cpp`, `GuidewayTests.cpp` |
 | track-laying | 16k | `Guideway.hpp`, `City.hpp`, `TrackLaying.hpp`, `TrackLaying.cpp`, `TrackLayingTests.cpp` |
 | track-extension | 20k | `Guideway.hpp`, `City.hpp`, `TrackLaying.hpp`, `TrackExtension.cpp`, `TrackExtensionTests.cpp` |
@@ -87,7 +87,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | view-robots | 20k | `CityView.hpp`, `CityViewInternal.hpp`, `CityRobots.cpp`, `Metro.hpp` |
 | view-drivers | 19k | `CityView.hpp`, `CityViewInternal.hpp`, `CityDrivers.cpp`, `Metro.hpp` |
 | floor-rooms | 22k | `FloorRooms.hpp`, `FloorRooms.cpp`, `FloorRoomsTests.cpp`, `Interior.hpp`, `InteriorCut.hpp`, `BuildingKit.hpp`, `LabPlan.hpp`, `Props.hpp`, `City.hpp` |
-| plan-ways | 21k | `PlanWays.hpp`, `PlanWays.cpp`, `PlanWaysTests.cpp`, `PlanDetours.hpp`, `Interior.hpp`, `LabPlan.hpp`, `KitPlan.hpp` |
+| plan-ways | 22k | `PlanWays.hpp`, `PlanWays.cpp`, `PlanWaysTests.cpp`, `PlanDetours.hpp`, `Interior.hpp`, `LabPlan.hpp`, `KitPlan.hpp` |
 | plan-detours | 7k | `PlanDetours.hpp`, `PlanDetours.cpp`, `PlanWays.hpp`, `LabPlan.hpp` |
 | view-metro | 19k | `CityView.hpp`, `CityViewInternal.hpp`, `CityMetroInternal.hpp`, `CityMetro.cpp`, `CityDepots.cpp`, `Metro.hpp` |
 | station-roofs | 11k | `CityStationRoofs.cpp`, `CityView.hpp`, `CityViewInternal.hpp`, `CityMetroInternal.hpp` |
@@ -97,24 +97,24 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | view-tracks | 17k | `CityView.hpp`, `CityViewInternal.hpp`, `CityMetroInternal.hpp`, `CityTracks.cpp`, `Guideway.hpp` |
 | view-interiors | 21k | `CityView.hpp`, `CityViewInternal.hpp`, `CityInteriors.cpp`, `Interior.hpp`, `InteriorCut.hpp`, `InteriorCut.cpp` |
 | floor-ways | 14k | `Interior.hpp`, `InteriorCut.hpp`, `FloorRooms.hpp`, `PlanWays.hpp`, `LayoutTests.cpp`, `WaySources.hpp`, `InteriorCutTests.cpp` |
-| building-kit | 22k | `BuildingKit.hpp`, `KitPlan.hpp`, `KitFloorplate.hpp`, `BuildingKitInternal.hpp`, `BuildingKit.cpp`, `Massing.hpp`, `BuildingStyles.cpp`, `BuildingKitTests.cpp` |
+| building-kit | 23k | `BuildingKit.hpp`, `KitPlan.hpp`, `KitFloorplate.hpp`, `BuildingKitInternal.hpp`, `BuildingKit.cpp`, `Massing.hpp`, `BuildingStyles.cpp`, `BuildingKitTests.cpp` |
 | megatower | 5k | `KitPlan.hpp`, `Massing.hpp`, `MegaTower.cpp` |
 | kit-corners | 10k | `BuildingKit.hpp`, `KitCorners.cpp`, `KitCornerTests.cpp`, `InteriorWindows.hpp`, `InteriorWindowLook.hpp`, `InteriorWindowLook.cpp`, `InteriorWindow.fsh` |
-| building-features | 19k | `BuildingKit.hpp`, `KitPlan.hpp`, `KitFloorplate.hpp`, `BuildingKitInternal.hpp`, `BuildingFeatures.cpp`, `MassingTests.cpp` |
+| building-features | 20k | `BuildingKit.hpp`, `KitPlan.hpp`, `KitFloorplate.hpp`, `BuildingKitInternal.hpp`, `BuildingFeatures.cpp`, `KitCivic.cpp`, `MassingTests.cpp` |
 | building-ornaments | 21k | `BuildingKit.hpp`, `KitPlan.hpp`, `KitFloorplate.hpp`, `BuildingKitInternal.hpp`, `BuildingOrnaments.cpp` |
 | building-windows | 15k | `BuildingKit.hpp`, `KitPlan.hpp`, `KitFloorplate.hpp`, `BuildingKitInternal.hpp`, `BuildingWindows.cpp` |
 | building-lab | 21k | `BuildingKit.hpp`, `KitPlan.hpp`, `KitLook.hpp`, `BuildingLab.cpp`, `GameRenderer.hpp`, `OrbitCamera.hpp`, `LabLines.hpp`, `LabPanels.hpp`, `UserData.hpp` |
 | lab-lines | 2k | `LabLines.hpp`, `LabLines.cpp`, `LabVertex.hpp` |
-| game-kit | 23k | `BuildingKit.hpp`, `KitPlan.hpp`, `BuildingPlan.hpp`, `PlanRooms.hpp`, `KitLook.hpp`, `KitLook.cpp`, `BuildingPlan.cpp`, `PlanRooms.cpp`, `BuildingPlanTests.cpp`, `PlanFitsShellTests.cpp` |
+| game-kit | 24k | `BuildingKit.hpp`, `KitPlan.hpp`, `BuildingPlan.hpp`, `PlanRooms.hpp`, `KitLook.hpp`, `KitLook.cpp`, `BuildingPlan.cpp`, `PlanRooms.cpp`, `BuildingPlanTests.cpp`, `PlanFitsShellTests.cpp` |
 | lab-panels | 6k | `BuildingKit.hpp`, `KitPlan.hpp`, `LabPanels.hpp`, `LabPanels.cpp` |
-| lab-plan | 13k | `KitPlan.hpp`, `KitFloorplate.hpp`, `LabPlan.hpp`, `LabInteriorPlan.cpp` |
+| lab-plan | 14k | `KitPlan.hpp`, `KitFloorplate.hpp`, `LabPlan.hpp`, `LabInteriorPlan.cpp` |
 | lab-interior | 18k | `BuildingKit.hpp`, `KitPlan.hpp`, `LabInterior.hpp`, `LabPlan.hpp`, `LabInteriorWalls.cpp`, `LabInteriorTests.cpp` |
 | lab-rooms | 12k | `BuildingKit.hpp`, `KitPlan.hpp`, `LabPlan.hpp`, `LabFurnish.hpp`, `LabInteriorRooms.cpp` |
-| lab-work | 22k | `BuildingKit.hpp`, `KitPlan.hpp`, `KitFloorplate.hpp`, `LabInterior.hpp`, `LabPlan.hpp`, `LabWorkGrid.hpp`, `LabTowerHomes.hpp`, `LabMall.hpp`, `LabInteriorWork.cpp`, `LabWorkInteriorTests.cpp` |
+| lab-work | 23k | `BuildingKit.hpp`, `KitPlan.hpp`, `KitFloorplate.hpp`, `LabInterior.hpp`, `LabPlan.hpp`, `LabWorkGrid.hpp`, `LabTowerHomes.hpp`, `LabMall.hpp`, `LabInteriorWork.cpp`, `LabInteriorCivic.hpp`, `LabInteriorCivic.cpp`, `LabWorkInteriorTests.cpp` |
 | lab-mall | 12k | `BuildingKit.hpp`, `KitPlan.hpp`, `KitFloorplate.hpp`, `LabPlan.hpp`, `LabWorkGrid.hpp`, `LabMall.hpp`, `LabInteriorMall.cpp` |
 | lab-shops | 11k | `BuildingKit.hpp`, `KitPlan.hpp`, `LabPlan.hpp`, `LabFurnish.hpp`, `LabInteriorShops.cpp` |
 | lab-tower | 14k | `BuildingKit.hpp`, `KitPlan.hpp`, `KitFloorplate.hpp`, `LabPlan.hpp`, `LabWorkGrid.hpp`, `LabTowerHomes.hpp`, `LabInteriorTower.cpp` |
-| lab-work-rooms | 12k | `BuildingKit.hpp`, `KitPlan.hpp`, `LabPlan.hpp`, `LabFurnish.hpp`, `LabInteriorWorkRooms.cpp` |
+| lab-work-rooms | 13k | `BuildingKit.hpp`, `KitPlan.hpp`, `LabPlan.hpp`, `LabFurnish.hpp`, `LabInteriorWorkRooms.cpp` |
 | lab-homes | 7k | `LabPlan.hpp`, `LabInteriorHomes.cpp` |
 | boot-assets | 5k | `BootAssets.hpp`, `BootAssets.cpp`, `ModelStoreTests.cpp` |
 | rendering | 22k | `GameRenderer.hpp`, `GameRenderer.cpp`, `SelectionOutline.hpp`, `SelectionOutline.cpp`, `Finish.hpp`, `Props.hpp`, `Props.cpp`, `ModelSet.hpp`, `Rain.hpp`, `Rain.cpp`, `OrbitCamera.hpp` |
@@ -143,7 +143,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | project-lists | 5k | `ProjectLists.hpp`, `ProjectLists.cpp`, `ProjectListsTests.cpp` |
 | inspector | 19k | `Inspector.hpp`, `Inspector.cpp`, `Links.hpp`, `Links.cpp`, `InspectorInternal.hpp`, `InspectorOrganization.cpp`, `InspectorGang.cpp` |
 | line-pages | 5k | `InspectorLine.cpp`, `InspectorInternal.hpp`, `Links.hpp`, `LineLists.hpp`, `Inspector.hpp` |
-| robot-pages | 11k | `InspectorRobot.cpp`, `InspectorInternal.hpp`, `Links.hpp`, `Inspector.hpp` |
+| robot-pages | 12k | `InspectorRobot.cpp`, `InspectorInternal.hpp`, `Links.hpp`, `Inspector.hpp` |
 | project-pages | 6k | `InspectorProject.cpp`, `InspectorInternal.hpp`, `Links.hpp`, `ProjectLists.hpp`, `Inspector.hpp` |
 | chronicle-pages | 9k | `InspectorHistory.cpp`, `InspectorChronicle.cpp`, `ChroniclePagesInternal.hpp`, `InspectorInternal.hpp`, `Links.hpp`, `ChronicleLists.hpp`, `Inspector.hpp` |
 | gangs | 19k | `Gangs.hpp`, `Gangs.cpp`, `GangFounding.cpp`, `GangRosterTests.cpp`, `GangCrimeTests.cpp`, `GangGrowthTests.cpp` |
@@ -241,7 +241,7 @@ anonymous namespace. `docs/MODULES.md` says which files to open for a task.
 | `BuildingKinds.hpp` | `BuildingKind`, `BuildingStyle`, `RoomKind`, `ApartmentClass`: moved out of `City.hpp` unchanged to keep the modules that read it small |
 | `City.hpp/.cpp` | Streets, stations, buildings, rooms, free plots (`CityLot`, `City::lots`), `GenerateCity` |
 | `CentreLook.hpp`, `CentreLook.cpp` | `ShapeOfSquare`, `SquareSeats`, `MonumentDraws`: how the central square looks, in meters about its middle; the city and the viewer draw the same (REQ-303) |
-| `Centre.hpp`, `CityCentre.cpp` | `CityCentre`, `LayCentre`, `CentreLand`, `FrontageAtSquare`, `ClosedToMetro`: the square in the middle of the city, the lots and the strip kept free for it, and its geometry (REQ-302) |
+| `Centre.hpp`, `CityCentre.cpp` | `CityCentre`, `LayCentre`, `CentreLand`, `FrontageAtSquare`, `ClosedToMetro`: the square in the middle of the city, the lots and the strip kept free for it, and its geometry (REQ-302); `RaiseCityHall`, `BuildingsButCivic` (REQ-304) |
 | `ValidationCentre.cpp` | `ValidateCentre`: the centre, checked on load before the land is read |
 | `CityGrid.cpp` | `LayGrid`, `StationName`: the streets, the crossings and the first stations of a new city's grid; moved out of `City.cpp` unchanged to keep the generation module small |
 | `CityApartments.cpp` | `ApartmentClassName`, `Sleeps`, `AreaOf`: what each apartment class gives, its name, how many robots it sleeps and how large it is; moved out of `City.cpp` unchanged to keep the generation module small |
@@ -315,7 +315,8 @@ anonymous namespace. `docs/MODULES.md` says which files to open for a task.
 | `BuildingOrnaments.cpp` | Where the ornaments go (portal, sunburst, robot masks, chevron friezes, vents), homes' framed windows (sash windows under stone lintels with bars low down; casements, steel panes, French doors, shutters) and air conditioners in windows and on walls at random, box fans, offices' panoramic glass; the meshes are modelled in sculta, `assets/forma/<name>.forma` exported to `assets/models/deco/<name>.obj`, and the lab fits each into its piece's box |
 | `BuildingWindows.cpp` | The cyberpunk homes' windows (apartment slab, setback block, terraced; `HomeWindow`): glass pods, bands of glass with a sunshade and a lit line, slits deep in the concrete, square windows in deep concrete frames with shutters; two a building, by face or by tier |
 | `BuildingFeatures.cpp` | Roof gear, signs, canopies, porticos, helipads; neon roof lines, blade signs, billboards, dishes and antennas (`CityMarks`); the docks, sawtooth roofs and chimneys of the industrial styles |
-| `sim/src/architect/BuildingStyles.cpp` | The lab's 18 styles (`RulesOf`: lot sizes, floors, facade), their defaults, and `MassingOf`: what each architect puts on the lot (block, tower on a podium, wings, lobby, hall), and the art deco ziggurat steps at the top of each block; megatowers (`MegaTower`): one mass of bodies welded round a machine core, sharing one rhythm of tiers and louvred waists, each body's height set by where it stands and the tower's shape (`Ranks`: level, pyramid, ramp, spiral) |
+| `KitCivic.cpp` | City Hall's pale stonework: pilasters, cornices, the ribs and the cap of its tower (`CivicMarks`) |
+| `sim/src/architect/BuildingStyles.cpp` | The lab's 19 styles (`RulesOf`: lot sizes, floors, facade), their defaults, and `MassingOf`: what each architect puts on the lot (block, tower on a podium, wings, lobby, hall), and the art deco ziggurat steps at the top of each block; megatowers (`MegaTower`): one mass of bodies welded round a machine core, sharing one rhythm of tiers and louvred waists, each body's height set by where it stands and the tower's shape (`Ranks`: level, pyramid, ramp, spiral) |
 | `sim/src/architect/Massing.hpp`, `MegaTower.cpp` | `Massing` puts masses on a lot; `MegaTower`, the cluster of bodies the towers and offices are made of (moved out of `BuildingStyles.cpp` unchanged) |
 | `BuildingLab.cpp` | `mechapunk-buildings`: one building of the kit on its lot, the tile grid and the street, every parameter in the UI, day/night, cutaway at any floor, a wireframe and block gizmos (hover a block to name it) |
 | `LabInterior.hpp` | Interiors of the lab's buildings: `PlanInterior` (homes: the core through every floor, the corridor, a dorm's shared kitchens and shower rooms, shops and lobby, then homes cut on the facade's bays against the demand for each type; workplaces and venues: `PlanWorkInterior`) and `BuildInterior` (their pieces) |
@@ -324,6 +325,7 @@ anonymous namespace. `docs/MODULES.md` says which files to open for a task.
 | `LabInteriorRooms.cpp` | The furniture, room by room in each unit's frame (bathroom, kitchen, living room, bedroom, dorm room, shared kitchen, shower room, shop, lobby), placed only where it fits; the furniture is sculta meshes with lit `_accent` parts |
 | `LabFurnish.hpp` | The furniture placer shared by homes and workplaces: a unit's frame, pieces only where they fit, ways along open zones' inner sides, nothing tall against a window |
 | `sim/src/architect/LabInteriorWork.cpp` | The architect of workplaces and venues (offices, mall, mini-market, police station, hospital, shed, factory, warehouse, cinema, theater): the core where all floors overlap, a bar of closed rooms beside it (restrooms, meeting rooms, cells, treatment rooms, stock rooms), the rest open zones by what the building does; halls as one room (a multiplex cut into screens, a theater's stage and auditorium), machine floors as plant; a tower of homes' podium, its floors of homes through `TowerHomes` |
+| `sim/src/architect/LabInteriorCivic.hpp`, `sim/src/architect/LabInteriorCivic.cpp` | City Hall's council chamber: the largest office of its top floor of rooms |
 | `sim/include/mechapunk/sim/architect/LabMall.hpp`, `sim/src/architect/LabInteriorMall.cpp` | A shopping centre's floors: a street behind the shops on the front, the atrium joining it to the doors, the core and restrooms on it, the anchors (supermarket, department store, cinema with foyer and screens), the food court with its kiosks, shops of a trade with stock rooms and back of house behind |
 | `LabInteriorShops.cpp` | The furniture of shops of a trade (boutique rails, a cafe's or bar's counter, back bar, stools and tables, a kiosk's counter and kitchen) and of a mall's food court and street |
 | `sim/include/mechapunk/sim/architect/LabWorkGrid.hpp` | A lab floor's tiles: which sides of a rectangle stand on an outside wall, the rectangle inside those walls |

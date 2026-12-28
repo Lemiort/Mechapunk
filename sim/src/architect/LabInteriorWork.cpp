@@ -17,6 +17,7 @@
 #include <optional>
 #include <vector>
 
+#include "LabInteriorCivic.hpp"
 #include "mechapunk/sim/architect/KitFloorplate.hpp"
 #include "mechapunk/sim/architect/LabMall.hpp"
 #include "mechapunk/sim/architect/LabPlan.hpp"
@@ -58,6 +59,8 @@ Program ProgramOf(LabStyle style) {
         case LabStyle::Hospital:
             return {S::Lobby, S::Ward, S::Ward, {S::Restroom, S::Treatment, S::Treatment, S::Treatment, S::Treatment},
                     {S::Restroom, S::Treatment, S::Treatment}};
+        case LabStyle::CityHall:
+            return {S::PublicHall, S::PublicHall, S::Office, {S::Restroom, S::Restroom}, {S::Restroom, S::Meeting, S::Meeting, S::Meeting}};
         case LabStyle::Cinema:
         case LabStyle::Theater: return {S::Foyer, S::Foyer, S::Foyer, {S::Restroom}, {S::Restroom}};
         case LabStyle::PointTower:
@@ -76,6 +79,7 @@ LabSpace HallOf(LabStyle style, bool first) {
         case LabStyle::Warehouse: return LabSpace::Racks;
         case LabStyle::Theater: return first ? LabSpace::Stage : LabSpace::Auditorium;
         case LabStyle::Cinema: return LabSpace::Cinema;
+        case LabStyle::CityHall: return LabSpace::Plant;  // The clock's works.
         default: return LabSpace::Stock;
     }
 }
@@ -502,6 +506,9 @@ private:
 LabInterior PlanWorkInterior(const KitParams& params) {
     LabInterior interior;
     WorkArchitect(params, interior).Plan();
+    if (params.style == LabStyle::CityHall) {
+        SeatTheCouncil(interior);
+    }
     return interior;
 }
 

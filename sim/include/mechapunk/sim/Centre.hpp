@@ -20,6 +20,7 @@
 namespace mechapunk::sim {
 
 struct City;
+struct EntityIdAllocator;
 struct CityEdge;
 struct Frontage;
 
@@ -84,6 +85,15 @@ void FixCentreGaps(std::uint32_t block, std::vector<std::int32_t>& columnGaps,
 // The centre of a city whose streets are laid on a grid of `gridSize`.
 [[nodiscard]] CityCentre LayCentre(const City& city, std::uint32_t gridSize,
                                    std::uint32_t block);
+
+// Raises City Hall north of the square, with a desk for every `deskArea` square
+// metres of its offices. The city must have a centre and no City Hall yet.
+// REQ-304
+void RaiseCityHall(City& city, EntityIdAllocator& ids, std::uint32_t deskArea);
+
+// The buildings that are not civic: what a town has built for itself, by which
+// it earns its metro (`metro.minBuildings`).
+[[nodiscard]] std::size_t BuildingsButCivic(const City& city);
 
 // The frontage of a lot of `width` metres in the middle of one side of the
 // square, across the street from it. The city must have a centre.

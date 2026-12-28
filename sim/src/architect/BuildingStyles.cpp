@@ -55,6 +55,8 @@ constexpr std::array<StyleRules, kLabStyles> kRules{{
      .minFloors = 2, .maxFloors = 3, .kit = FacadeKit::Ribbon},
     {.name = "factory", .minWidth = 40, .maxWidth = 100, .minDepth = 40, .maxDepth = 80,
      .minFloors = 2, .maxFloors = 4, .kit = FacadeKit::Ribbon},
+    {.name = "city hall", .minWidth = 90, .maxWidth = 90, .minDepth = 60, .maxDepth = 60,
+     .minFloors = 38, .maxFloors = 38, .kit = FacadeKit::Deco},
 }};
 
 // The truck yard in front of a warehouse, in meters.
@@ -176,6 +178,14 @@ KitParams DefaultsOf(LabStyle style) {
         case Warehouse:
         case Factory: params.floorHeight = 4.5F; params.windowWidth = 2.4F; params.crownSteps = 0; break;
         case Gallery: params.windowWidth = 1.2F; params.crownSteps = 0; break;
+        case CityHall:
+            // Plain stone: no neon, no signs, no pipes.
+            params.crownSteps = 0;
+            params.neon = false;
+            params.clutter = 0.0F;
+            params.bladeSigns = false;
+            params.billboards = false;
+            break;
         default: break;
     }
     return params;
@@ -301,6 +311,15 @@ std::vector<Mass> MassingOf(const KitParams& raw) {
         case Factory:
             m.Add(0, std::max(16, (w * 2) / 5), d - 10, d, 0, std::min(f + 1, 4U));
             m.Add(0, w, 0, d - 10, 0, f, MassKind::Hall);
+            break;
+        // REQ-304
+        case CityHall:
+            // A broad base, a second block set back on it, and in the middle a
+            // tower without floors or windows that narrows under its top.
+            m.Add(0, w, 0, d, 0, 5);
+            m.Add(10, w - 10, 6, d - 6, 5, kCityHallBlockFloors);
+            m.Centred(w / 2, d / 2, 24, 24, kCityHallBlockFloors, kCityHallShaftFloors, MassKind::Hall);
+            m.Centred(w / 2, d / 2, 18, 18, kCityHallShaftFloors, f, MassKind::Hall);
             break;
     }
     Ziggurat(p, masses);

@@ -46,6 +46,9 @@ TEST(City, StyleIsSettledAndSpreads) {
         const sim::City city = Generate(seed, 1000);
         std::map<sim::BuildingKind, StyleCounts> counts;
         for (const sim::Building& building : city.buildings) {
+            if (building.kind == sim::BuildingKind::Civic) {
+                continue;  // One of its kind, in a style of its own (REQ-304).
+            }
             // The seed dormitory carries `BuildingStyle::Dorm`, which
             // `StyleOf` never gives (task S5a); S6's rooms make the switch
             // complete, so every other building still equals `StyleOf`.

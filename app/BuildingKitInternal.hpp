@@ -504,6 +504,7 @@ private:
     void BuildFactory();
     void Chimney(float x, float z, float half, float height);
     void CityMarks(const Mass* highest);
+    void CivicMarks();
     void Ornaments(const Mass* highest);
     void Entrance();
     void CutStreetDoors(const Edge& edge, std::vector<Opening>& openings) const;

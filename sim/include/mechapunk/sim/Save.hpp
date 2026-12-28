@@ -26,15 +26,15 @@ inline constexpr std::string_view kSaveFormatName = "mechapunk-save";
 // REQ-109 REQ-110
 // REQ-183
 // REQ-279
-inline constexpr std::uint32_t kCurrentSaveVersion = 85;
+inline constexpr std::uint32_t kCurrentSaveVersion = 86;
 // The oldest version this game still reads. Saves older than this are
 // refused: the migrations that upgraded them were removed, because nobody
 // keeps such saves. A format change raises this number together with
 // kCurrentSaveVersion and writes no migration, so a save reads only in the
 // game that wrote it; kMigrations in Save.cpp stays empty and versions between
 // the two numbers are never read.
-inline constexpr std::uint32_t kOldestSupportedSaveVersion = 85;
-inline constexpr std::string_view kGameVersion = "0.85.0";
+inline constexpr std::uint32_t kOldestSupportedSaveVersion = 86;
+inline constexpr std::string_view kGameVersion = "0.86.0";
 
 // Untyped JSON tree of the "world" object, which migrations edit. Keys are
 // sorted and 64-bit integers are kept exactly.

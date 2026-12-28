@@ -11,6 +11,7 @@
 #include <vector>
 
 #include "BuildingKit.hpp"
+#include "mechapunk/sim/Settings.hpp"
 
 using mechapunk::KitParams;
 using mechapunk::LabStyle;
@@ -84,6 +85,28 @@ TEST(BuildingKit, ASkyscraperIsATowerOnAPodium) {
     const auto& tower = masses.at(1);
     EXPECT_LT(tower.x1 - tower.x0, params.lotWidth);
     EXPECT_EQ(tower.firstFloor, podium.endFloor);
+}
+
+// REQ-304: City Hall is a broad block under a tower without windows that stands
+// higher than any home the default settings allow.
+TEST(BuildingKit, CityHallIsABroadBlockUnderATallTower) {
+    const KitParams params = mechapunk::DefaultsOf(LabStyle::CityHall);
+    const auto masses = mechapunk::MassingOf(params);
+    ASSERT_EQ(masses.size(), 4U);
+    EXPECT_EQ(masses[0].x1 - masses[0].x0, params.lotWidth);
+    EXPECT_EQ(masses[1].endFloor, mechapunk::kCityHallBlockFloors);
+    EXPECT_EQ(masses[2].kind, mechapunk::MassKind::Hall);
+    EXPECT_EQ(masses[2].firstFloor, masses[1].endFloor);
+    EXPECT_EQ(masses[3].endFloor, params.floors);
+    const mechapunk::sim::CitySettings city;
+    // A habitat's rooms start on its first floor: one more than the setting.
+    const auto highestHome = static_cast<std::uint32_t>(std::max(city.maxFloors, city.maxCentralFloors)) + 1U;
+    EXPECT_GE(masses[2].endFloor, highestHome + 3U);
+    for (const auto& piece : mechapunk::GenerateBuilding(params)) {
+        if (piece.kind == PieceKind::Glass || piece.kind == PieceKind::Panorama) {
+            EXPECT_LT(piece.maximum.y, static_cast<float>(mechapunk::kCityHallBlockFloors) * params.floorHeight);
+        }
+    }
 }
 
 TEST(BuildingKit, WindowsFollowTheFacade) {

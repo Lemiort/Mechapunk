@@ -74,7 +74,8 @@ TEST(Economy, EverythingHasAnOwnerFromTheStart) {
             ASSERT_NE(owner, nullptr) << room.name;
             const sim::Sector expected = room.kind == sim::RoomKind::Workspace ? sim::Sector::Industry
                 : room.kind == sim::RoomKind::CrewRoom ? sim::Sector::Transit
-                    : room.kind == sim::RoomKind::PoliceStation ? sim::Sector::Government
+                    : room.kind == sim::RoomKind::PoliceStation || room.kind == sim::RoomKind::CivicOffice
+                        ? sim::Sector::Government
                         : sim::Sector::Venues;
             EXPECT_EQ(owner->sector, expected);
         }

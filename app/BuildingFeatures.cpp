@@ -303,6 +303,7 @@ void Builder::Features() {
                 {static_cast<float>(atrium.x1) - 1.0F, y + 1.8F, d + 0.35F}, PieceKind::Sign);
             break;
         }
+        case CityHall: CivicMarks(); break;
         case Cinema: {
             // A marquee over the lobby doors and a tall sign on the hall's front.
             Add({w * 0.2F, fh, d}, {w * 0.8F, fh + 0.5F, d + 4.0F}, PieceKind::Roof);

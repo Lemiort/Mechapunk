@@ -49,7 +49,8 @@ struct Body {
 [[nodiscard]] PartState& Part(Body& body, BodyPart part) noexcept;
 [[nodiscard]] const PartState& Part(const Body& body, BodyPart part) noexcept;
 
-// The head and the torso of a robot can never be in better condition than
+// The head and the torso of a robot, and its own condition (`Needs`), can
+// never be in better condition than
 // its lasting damage allows: `kMaxWear` minus its `wear` (World.hpp). Hands
 // and legs are not capped, because they can be lost and replaced. Call this
 // wherever a robot's wear grows; it only ever lowers a condition, so a part

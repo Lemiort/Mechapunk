@@ -20,6 +20,14 @@ namespace mechapunk {
 // and skyscrapers.
 [[nodiscard]] LabStyle PlanStyleOf(const sim::Building& building);
 
+// Whether the building kit draws and plans this style. The central station and
+// the square are drawn by files of their own, and everything that reads a kit
+// or a plan passes them by.
+// REQ-304
+[[nodiscard]] constexpr bool HasKit(sim::BuildingStyle style) noexcept {
+    return style != sim::BuildingStyle::CentralStation && style != sim::BuildingStyle::Square;
+}
+
 // The kit's params for a building: the building's own lot, its floors at
 // the game's storey height, the kit's own defaults for the rest; the same
 // building gives the same params.

@@ -155,7 +155,9 @@ TEST(PlaceRules, TheStreetDoorStandsWhereThePlanPutsIt) {
 TEST(PlaceRules, RobotsStepOutAtTheDrawnStreetDoor) {
     std::map<LabStyle, std::size_t> doors;
     std::size_t offCentre = 0;
-    for (const std::uint64_t seed : {11U, 12U, 13U}) {
+    // Ten cities: a city of this size draws its workplaces from many types, and
+    // half of them have no precinct.
+    for (std::uint64_t seed = 11; seed <= 20; ++seed) {
         const sim::World world = sim::World::Generate({.seed = seed, .robots = 800});
         for (const sim::Building& building : world.State().city.buildings) {
             const mechapunk::KitParams drawn = mechapunk::DrawnParamsOf(building);
@@ -175,7 +177,10 @@ TEST(PlaceRules, RobotsStepOutAtTheDrawnStreetDoor) {
                        static_cast<float>(mass.x1) - half >= portal->maximum.x - 0.01F;
             })) << building.name << ": the door hangs past its wall";
             const mechapunk::InteriorReplan replan = mechapunk::ReplanInterior(building, {}, false);
-            for (std::uint32_t floor = 0; floor < building.floors; ++floor) {
+            // Nobody goes up City Hall's tower: it holds the clock's works, no core.
+            const std::uint32_t walked =
+                drawn.style == LabStyle::CityHall ? mechapunk::kCityHallBlockFloors : building.floors;
+            for (std::uint32_t floor = 0; floor < walked; ++floor) {
                 const mechapunk::InteriorRead& read = replan.reads.at(replan.floorRead.at(floor));
                 const auto fromCore = mechapunk::WayFromCore(read.params, read.interior, floor);
                 if (!fromCore.empty()) {

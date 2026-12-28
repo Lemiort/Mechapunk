@@ -24,6 +24,7 @@
 #include "mechapunk/sim/Land.hpp"
 #include "mechapunk/sim/Random.hpp"
 #include "mechapunk/sim/Venues.hpp"
+#include "mechapunk/sim/architect/BuildingPlan.hpp"
 
 #include "CityViewInternal.hpp"
 #include "FacadeLook.hpp"
@@ -41,11 +42,13 @@ constexpr vec3 kWorkplaceNeon{1.0F, 0.2F, 0.8F};
 // A venue building (a cinema, a theater; task S8d) glows amber.
 // REQ-154
 constexpr vec3 kVenueNeon{1.0F, 0.75F, 0.15F};
+constexpr vec3 kCivicNeon{1.0F, 0.86F, 0.62F};
 
 vec3 NeonOf(const sim::Building& building) {
     switch (building.kind) {
         case sim::BuildingKind::Habitat: return kHabitatNeon;
         case sim::BuildingKind::Venue: return kVenueNeon;
+        case sim::BuildingKind::Civic: return kCivicNeon;
         case sim::BuildingKind::Workplace: break;
     }
     return kWorkplaceNeon;
@@ -244,6 +247,9 @@ CityView::CityView(const sim::City& city, std::uint64_t seed,
         if (progress) {
             progress(shapes_.size());
         }
+        if (!HasKit(building.style)) {
+            continue;
+        }
         // The building's neon lights the street from high on its front (the
         // kit draws its signs); a sign per store at street level above its
         // door. The sign hangs on the wall that reaches the street, not in
@@ -411,6 +417,9 @@ void CityView::AddBuilding(const sim::Building& building, const bool site) {
     }
     const BuildingShape& shape = shapes_.at(building.id.value);
     AddKit(building, shape);
+    if (!HasKit(building.style)) {
+        return;
+    }
     // The building's neon lights the street from high on its front (the
     // kit draws its signs): the spot is the plan's front edge, 2.5 m out
     // from the lot, turned by the facing.

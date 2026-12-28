@@ -9,6 +9,7 @@
 
 #include "LabInterior.hpp"
 #include "StreetFront.hpp"
+#include "mechapunk/sim/architect/BuildingPlan.hpp"
 
 namespace mechapunk {
 namespace {
@@ -36,6 +37,9 @@ InteriorReplan ReplanInterior(const sim::Building& building,
         projects, building.id, std::less{}, &sim::Project::building);
     const bool rising = project != projects.end() && project->building == building.id;
     replan.target = rising ? building.floors + project->daysLeft : building.floors;
+    if (!HasKit(building.style)) {
+        return replan;  // No plan to read, so no floor of it (REQ-304).
+    }
     // The plan is read of the building as it will stand, a copy at the target
     // height, since the params read the floors (`raiseFloor`).
     sim::Building target = building;

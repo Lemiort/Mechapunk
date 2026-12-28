@@ -69,6 +69,32 @@ TEST(TransitGrowth, NothingIsBuiltThatSavesTooLittle) {
     EXPECT_TRUE(world.State().city.stations.empty());
 }
 
+// REQ-304: `metro.minBuildings` speaks of what the town built itself: City Hall,
+// there from the first day, does not bring the metro nearer.
+TEST(TransitGrowth, CityHallDoesNotCountForTheFirstLine) {
+    sim::World world = sim::World::Generate({.seed = 1, .robots = 30, .settings = Town(1)});
+    // To just before midnight, when the metro is reviewed.
+    world.RunFor(sim::kMinutesPerDay - sim::MinuteOfDay(world.State().tick) - 5);
+    sim::WorldState eve = world.State();
+    for (int day = 0; day < 200 && world.State().city.stations.empty(); ++day) {
+        eve = world.State();
+        world.RunFor(sim::kMinutesPerDay);
+    }
+    ASSERT_FALSE(world.State().city.stations.empty()) << "the town never opened a line";
+    ASSERT_TRUE(eve.city.centre && eve.city.FindBuilding(eve.city.centre->cityHall) != nullptr);
+    const auto opens = [&](std::size_t minBuildings) {
+        sim::WorldState state = eve;
+        state.settings.metro.minBuildings = static_cast<std::int64_t>(minBuildings);
+        auto night = sim::World::FromState(std::move(state));
+        EXPECT_TRUE(night.has_value());
+        night->RunFor(10);
+        return !night->State().city.stations.empty();
+    };
+    const std::size_t built = sim::BuildingsButCivic(eve.city);
+    EXPECT_TRUE(opens(built));
+    EXPECT_FALSE(opens(built + 1));
+}
+
 // Every midnight extension lengthens a line's cycle, so the timetable rebuilt
 // then runs fewer trips a day: a ride booked under the old one can name a run
 // the new one does not. This town orphans one on day 186; RefreshTransit repairs it.

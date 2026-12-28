@@ -32,7 +32,8 @@ WindowRoom LabRoomOf(LabStyle style) {
         case LabStyle::OfficeTower:
         case LabStyle::Skyscraper:
         case LabStyle::PoliceStation:
-        case LabStyle::Hospital: return WindowRoom::Office;
+        case LabStyle::Hospital:
+        case LabStyle::CityHall: return WindowRoom::Office;
         case LabStyle::Mall:
         case LabStyle::MiniMarket: return WindowRoom::Shop;
         case LabStyle::Cinema:

@@ -99,8 +99,9 @@ TEST(Centre, TheBlocksRoundTheSquareHaveTheirLengthsAndStreets) {
 TEST(Centre, TheDormitoryAndTheWorkshopFaceTheSquare) {
     for (std::uint64_t seed = 1; seed <= 10; ++seed) {
         const sim::City city = Generate(seed, true, 30);
-        const sim::Building& dormitory = city.buildings.at(0);
-        const sim::Building& workshop = city.buildings.at(1);
+        // City Hall is the first building of all.
+        const sim::Building& dormitory = city.buildings.at(1);
+        const sim::Building& workshop = city.buildings.at(2);
         EXPECT_EQ(dormitory.frontage,
                   sim::FrontageAtSquare(city, sim::SquareSide::West, dormitory.lotWidth));
         EXPECT_EQ(workshop.frontage,
@@ -130,11 +131,16 @@ TEST(Centre, TheSameSeedGivesTheSameCentre) {
 
 TEST(Centre, NothingFitsOnTheLandOfTheCentre) {
     const sim::City city = Generate(1, true, 30);
-    const std::vector<sim::LandRect> kept = sim::CentreLand(city);
-    ASSERT_EQ(kept.size(), 4U);
+    std::vector<sim::LandRect> kept = sim::CentreLand(city);
+    // City Hall stands, so its lot is taken as any building's is.
+    ASSERT_EQ(kept.size(), 3U);
+    const sim::Building& hall = city.buildings.at(0);
+    ASSERT_EQ(hall.id, city.centre->cityHall);
+    kept.push_back(sim::LotRect(city, hall.frontage, hall.lotWidth, hall.lotDepth));
     // Every map of the land keeps it, also one made without `LandOf`.
     const sim::LandMap land(city);
-    for (const sim::LandRect& rect : kept) {
+    EXPECT_TRUE(land.Fits(kept.back()));
+    for (const sim::LandRect& rect : sim::CentreLand(city)) {
         EXPECT_FALSE(land.Fits({rect.x0 + 4, rect.z0 + 30, rect.x0 + 12, rect.z0 + 40}));
         EXPECT_FALSE(land.Fits({rect.x0 + 4, rect.z1 - 20, rect.x0 + 12, rect.z1 - 10}));
     }
@@ -259,6 +265,53 @@ TEST(Centre, ThePlannerKeepsOffTheClosedStreets) {
     EXPECT_NE(round[1], sim::NodeId{nw});
 }
 
+// REQ-304: City Hall stands north of the square from the first day, in towns and
+// in cities, with offices on its floors.
+TEST(Centre, CityHallStandsNorthOfTheSquareFromDayOne) {
+    for (const bool town : {true, false}) {
+        const sim::City city = Generate(5, town, town ? 30 : 1500);
+        ASSERT_TRUE(city.centre.has_value());
+        const sim::Building* hall = city.FindBuilding(city.centre->cityHall);
+        ASSERT_NE(hall, nullptr);
+        EXPECT_EQ(hall->kind, sim::BuildingKind::Civic);
+        EXPECT_EQ(hall->style, sim::BuildingStyle::CityHall);
+        EXPECT_EQ(hall->frontage, sim::FrontageAtSquare(city, sim::SquareSide::North, hall->lotWidth));
+        EXPECT_EQ(sim::FacingOf(city, hall->frontage), 0);
+        EXPECT_TRUE(hall->entrance == city.centre->corners[0] || hall->entrance == city.centre->corners[1]);
+        EXPECT_GE(hall->rooms.size(), 7U);
+        for (const sim::Room& room : hall->rooms) {
+            EXPECT_EQ(room.kind, sim::RoomKind::CivicOffice) << room.name;
+            EXPECT_GE(room.capacity, 2U) << room.name;
+        }
+        EXPECT_EQ(sim::BuildingsButCivic(city) + 1, city.buildings.size());
+    }
+}
+
+// FR-033: years pass, and City Hall and its rooms are still its own.
+TEST(Centre, CityHallIsNeverSoldClosedOrTakenDown) {
+    sim::World world = sim::World::Generate({.seed = 2, .robots = 30, .settings = sim::TownSettings()});
+    const sim::Building before = *world.State().city.FindBuilding(world.State().city.centre->cityHall);
+    world.RunFor(90 * sim::kMinutesPerDay);
+    const sim::WorldState& state = world.State();
+    const auto office = std::ranges::find(state.economy.organizations, sim::OrganizationKind::Government,
+                                          &sim::Organization::kind);
+    ASSERT_NE(office, state.economy.organizations.end());
+    const sim::Building* after = state.city.FindBuilding(before.id);
+    ASSERT_NE(after, nullptr);
+    EXPECT_EQ(after->floors, before.floors);
+    ASSERT_EQ(after->rooms.size(), before.rooms.size());
+    for (std::size_t room = 0; room < before.rooms.size(); ++room) {
+        EXPECT_EQ(after->rooms[room].id, before.rooms[room].id);
+        EXPECT_EQ(after->rooms[room].kind, before.rooms[room].kind);
+        EXPECT_EQ(before.rooms[room].owner, office->id);
+        EXPECT_EQ(after->rooms[room].owner, office->id);
+    }
+    sim::WorldState sold = state;
+    const auto hall = std::ranges::find(sold.city.buildings, before.id, &sim::Building::id);
+    hall->rooms.front().owner = sold.robots.front().id;
+    EXPECT_FALSE(sim::ValidateWorldState(sold));
+}
+
 TEST(Centre, ASmallGridHasNoneAndIsValid) {
     const sim::City city = Generate(1, false, 20, 3);
     EXPECT_FALSE(city.centre.has_value());
@@ -279,6 +332,22 @@ TEST(Centre, ABrokenCentreIsRefused) {
     EXPECT_FALSE(sim::ValidateCentre(city));
     city = good;
     city.centre->strip.x0 -= 5;
+    EXPECT_FALSE(sim::ValidateCentre(city));
+    // City Hall in another style, turned from the square, or not named.
+    city = good;
+    city.buildings.front().style = sim::BuildingStyle::Slab;
+    EXPECT_FALSE(sim::ValidateCentre(city));
+    city = good;
+    city.buildings.front().frontage.offset += 1;
+    EXPECT_FALSE(sim::ValidateCentre(city));
+    city = good;
+    city.buildings.front().rooms.front().kind = sim::RoomKind::Workspace;
+    EXPECT_FALSE(sim::ValidateCentre(city));
+    city = good;
+    city.buildings.at(1).kind = sim::BuildingKind::Civic;
+    EXPECT_FALSE(sim::ValidateCentre(city));
+    city = good;
+    city.buildings.at(1).style = sim::BuildingStyle::CentralStation;
     EXPECT_FALSE(sim::ValidateCentre(city));
     // A building the city does not have would give the lot's land away.
     for (sim::EntityId sim::CityCentre::*building :

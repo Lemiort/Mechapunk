@@ -177,7 +177,7 @@ void World::FoundEconomy(std::uint64_t seed, bool founders) {
         }
     }
 
-    // City Hall owns every police station; the Metro Authority owns every
+    // City Hall owns every police station and civic building; the Metro Authority owns every
     // crew room.
     const auto transitIt = std::ranges::find_if(
         economy.organizations, [](const Organization& organization) {
@@ -186,7 +186,7 @@ void World::FoundEconomy(std::uint64_t seed, bool founders) {
     const EntityId transit = transitIt->id;
     for (Building& building : state_.city.buildings) {
         for (Room& room : building.rooms) {
-            if (room.kind == RoomKind::PoliceStation) {
+            if (room.kind == RoomKind::PoliceStation || building.kind == BuildingKind::Civic) {
                 room.owner = office;
             } else if (room.kind == RoomKind::CrewRoom) {
                 room.owner = transit;

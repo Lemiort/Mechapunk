@@ -59,8 +59,10 @@ struct Replaced {
     std::uint64_t firstNewItem{};
 };
 Replaced ReplaceOne(const sim::SimSettings& settings) {
-    sim::WorldState state =
-        sim::World::Generate({.seed = 4, .robots = 200, .settings = settings}).State();
+    // Worn out only minutes before midnight: a clinic would mend it by day.
+    sim::World before = sim::World::Generate({.seed = 4, .robots = 200, .settings = settings});
+    before.RunFor(sim::kMinutesPerDay - sim::MinuteOfDay(before.State().tick) - 5);
+    sim::WorldState state = before.State();
     sim::Robot& worn = state.robots.front();
     worn.wear = sim::kMaxWear - 1;
     worn.needs.condition = 1;
@@ -142,6 +144,42 @@ TEST(LifeRules, AFightCannotWearARobotPastTheMost) {
         EXPECT_GE(log.Count(sim::EventKind::Fought), 1U);
         for (const sim::EntityId fighter : fighters) {
             EXPECT_EQ(RobotIn(world, fighter).wear, sim::kMaxWear);
+        }
+    });
+}
+
+// The wear of a fight caps the condition at once, not at the next half hour.
+// REQ-091
+TEST(LifeRules, AFightCapsTheConditionAtOnce) {
+    staged::ForEachSeed(5, [](std::uint64_t seed) {
+        sim::SimSettings settings;
+        settings.social.venueTalkPercent = 100;
+        settings.crime.fightPercent = 100;
+        settings.crime.fightWear = 500;
+        settings.crime.fightConditionLoss = 0;
+        staged::Stage stage(seed, kAfternoon, settings);
+        const sim::EntityId home = stage.Home(2);
+        const sim::EntityId bar = stage.Venue(sim::RoomKind::Bar);
+        const sim::EntityId jackals = stage.Gang("Jackals");
+        const sim::EntityId saints = stage.Gang("Saints");
+        stage.Relate(jackals, saints, sim::Stance::Rival);
+        std::vector<sim::EntityId> fighters;
+        for (const sim::EntityId gang : {jackals, saints}) {
+            fighters.push_back(stage.Robot({.home = home, .at = bar,
+                                            .activity = sim::RobotActivity::Visiting, .gang = gang,
+                                            .holdUntil = kAfternoon + sim::kMinutesPerHour}));
+            stage.RobotOf(fighters.back()).needs.condition = 900;
+        }
+        sim::World world = stage.Build();
+        const staged::Recorder log(world);
+        for (int minute = 0; minute < 20 && log.Count(sim::EventKind::Fought) == 0; ++minute) {
+            world.RunFor(1);
+        }
+        ASSERT_GE(log.Count(sim::EventKind::Fought), 1U);
+        for (const sim::EntityId fighter : fighters) {
+            const sim::Robot& robot = RobotIn(world, fighter);
+            EXPECT_GE(robot.wear, 500);
+            EXPECT_LE(robot.needs.condition, sim::kMaxWear - robot.wear);
         }
     });
 }

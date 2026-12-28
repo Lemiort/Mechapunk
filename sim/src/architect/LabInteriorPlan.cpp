@@ -345,6 +345,8 @@ const char* LabSpaceName(LabSpace space) {
         case LabSpace::Kiosk: return "food kiosk";
         case LabSpace::FoodCourt: return "food court";
         case LabSpace::Concourse: return "concourse";
+        case LabSpace::PublicHall: return "public hall";
+        case LabSpace::CouncilChamber: return "council chamber";
     }
     return "?";
 }

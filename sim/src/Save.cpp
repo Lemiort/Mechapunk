@@ -43,7 +43,7 @@ template <>
 struct glz::meta<mechapunk::sim::BuildingKind> {
     using enum mechapunk::sim::BuildingKind;
     static constexpr auto value =
-        enumerate("habitat", Habitat, "workplace", Workplace, "venue", Venue);
+        enumerate("habitat", Habitat, "workplace", Workplace, "venue", Venue, "civic", Civic);
 };
 // REQ-037
 template <>
@@ -56,7 +56,8 @@ struct glz::meta<mechapunk::sim::BuildingStyle> {
                   "twinTowers", TwinTowers, "shed", Shed, "mall", Mall,
                   "miniMarket", MiniMarket, "policeStation", PoliceStation,
                   "hospital", Hospital, "warehouse", Warehouse, "factory", Factory,
-                  "cinema", Cinema, "theater", Theater, "dorm", Dorm);
+                  "cinema", Cinema, "theater", Theater, "cityHall", CityHall,
+                  "centralStation", CentralStation, "square", Square, "dorm", Dorm);
 };
 // REQ-153
 template <>
@@ -67,7 +68,8 @@ struct glz::meta<mechapunk::sim::RoomKind> {
         Diner, "chargingBay", ChargingBay, "repairShop", RepairShop, "arcade",
         Arcade, "shop", Shop, "clinic", Clinic, "blackMarket", BlackMarket, "cinema", Cinema, "theater", Theater, "vacantStore",
         VacantStore, "policeStation", PoliceStation, "crewRoom", CrewRoom,
-        "siteOffice", SiteOffice);
+        "siteOffice", SiteOffice, "civicOffice", CivicOffice, "stationHall",
+        StationHall, "square", Square);
 };
 template <>
 struct glz::meta<mechapunk::sim::ApartmentClass> {

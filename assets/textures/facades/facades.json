@@ -924,6 +924,34 @@
          "cellsAcross": 4,
          "cellsUp": 3,
          "fingerprint": "1d99be9202d762f5"
+      },
+      {
+         "name": "city hall: blank, hall, no windows",
+         "style": 18,
+         "kit": 5,
+         "window": 0,
+         "block": 2,
+         "shopfront": false,
+         "glazed": false,
+         "x": 512,
+         "y": 2048,
+         "cellsAcross": 4,
+         "cellsUp": 4,
+         "fingerprint": "abd50bcf4f26d0b5"
+      },
+      {
+         "name": "city hall: deco",
+         "style": 18,
+         "kit": 6,
+         "window": 0,
+         "block": 0,
+         "shopfront": false,
+         "glazed": true,
+         "x": 768,
+         "y": 2048,
+         "cellsAcross": 4,
+         "cellsUp": 4,
+         "fingerprint": "e2c3e781dc3d7c58"
       }
    ]
 }

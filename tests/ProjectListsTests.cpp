@@ -210,6 +210,7 @@ TEST(ProjectLists, BuildingsAreCountedByStyleOnceFinished) {
         for (const bool habitat : {true, false}) {
             const auto expected = std::ranges::count_if(state.city.buildings, [&](const sim::Building& building) {
                 return static_cast<std::size_t>(building.style) == style &&
+                       building.kind != sim::BuildingKind::Civic &&  // Not the market's (REQ-304).
                        (building.kind == sim::BuildingKind::Habitat) == habitat;
             });
             EXPECT_EQ(before.at(style).at(habitat ? 0 : 1), expected) << style;

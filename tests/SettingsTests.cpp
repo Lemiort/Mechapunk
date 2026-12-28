@@ -150,7 +150,10 @@ TEST(Settings, OneKnobOfEveryGroupChangesTheCityOrItsDays) {
     ASSERT_TRUE(sim::ApplySetting(low, "city.maxCentralFloors", 6));
     const sim::World flat = sim::World::Generate({.seed = 5, .robots = 300, .settings = low});
     for (const sim::Building& building : flat.State().city.buildings) {
-        EXPECT_LE(building.floors, 7U) << building.name;
+        // City Hall is as high in every city (REQ-304).
+        if (building.kind != sim::BuildingKind::Civic) {
+            EXPECT_LE(building.floors, 7U) << building.name;
+        }
     }
     // No tax: City Hall collects none in a day of wages.
     sim::SimSettings untaxed;
@@ -182,7 +185,7 @@ TEST(Settings, TheTownSettingsAreValidAndRunATown) {
     EXPECT_NE(town, sim::SimSettings{});
     sim::World world = sim::World::Generate(
         {.seed = 3, .robots = sim::kTownRobots, .settings = town});
-    EXPECT_EQ(world.State().city.buildings.size(), 2U);
+    EXPECT_EQ(sim::BuildingsButCivic(world.State().city), 2U);
     world.RunFor(60 * sim::kMinutesPerDay);
     EXPECT_GT(world.State().robots.size(), sim::kTownRobots);
     EXPECT_TRUE(sim::ValidateWorldState(world.State()));

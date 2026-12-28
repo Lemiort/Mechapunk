@@ -3,12 +3,19 @@
 
 #include "mechapunk/sim/Centre.hpp"
 
+#include <algorithm>
+#include <cstddef>
 #include <cstdint>
+#include <format>
 #include <optional>
+#include <utility>
 #include <vector>
 
 #include "mechapunk/sim/City.hpp"
 #include "mechapunk/sim/Land.hpp"
+#include "mechapunk/sim/architect/BuildingPlan.hpp"
+#include "mechapunk/sim/architect/LabPlan.hpp"
+#include "mechapunk/sim/architect/PlanRooms.hpp"
 
 namespace mechapunk::sim {
 
@@ -92,6 +99,41 @@ Frontage FrontageAtSquare(const City& city, SquareSide side, std::uint32_t width
 Frontage SquareFrontage(const City& city) {
     const auto& corners = city.centre.value().corners;
     return InTheMiddle(corners[2], corners[3], -1, kSquareLotMeters);
+}
+
+// REQ-304
+void RaiseCityHall(City& city, EntityIdAllocator& ids, std::uint32_t deskArea) {
+    Building hall{.id = ids.Allocate(),
+                  .name = "City Hall",
+                  .kind = BuildingKind::Civic,
+                  .style = BuildingStyle::CityHall,
+                  .shift = {},
+                  .rooms = {}};
+    hall.floors = RulesOf(PlanStyleOf(hall)).minFloors;
+    hall.lotWidth = kCityHallWidthMeters;
+    hall.lotDepth = kCityHallDepthMeters;
+    hall.frontage = FrontageAtSquare(city, SquareSide::North, hall.lotWidth);
+    hall.entrance = EntranceOf(city, hall.frontage, hall.lotWidth);
+    // A room for every open office; the public hall, the council chamber and
+    // the works of the clock are nobody's place of work.
+    for (const LabFloorPlan& plan : PlanInterior(WorkplacePlanParams(hall)).floors) {
+        std::uint32_t named = 0;
+        for (const std::size_t zone : WorkspaceZonesOfFloor(plan)) {
+            hall.rooms.push_back({.id = ids.Allocate(),
+                                  .name = std::format("City Office {}-{:02}", plan.floor, ++named),
+                                  .kind = RoomKind::CivicOffice,
+                                  .floor = plan.floor,
+                                  .capacity = WorkspaceCapacity(plan.units[zone], deskArea),
+                                  .unit = static_cast<std::uint32_t>(zone)});
+        }
+    }
+    city.centre.value().cityHall = hall.id;
+    city.buildings.push_back(std::move(hall));
+}
+
+std::size_t BuildingsButCivic(const City& city) {
+    return static_cast<std::size_t>(std::ranges::count_if(
+        city.buildings, [](const Building& building) { return building.kind != BuildingKind::Civic; }));
 }
 
 std::vector<LandRect> CentreLand(const City& city) {

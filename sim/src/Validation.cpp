@@ -76,6 +76,20 @@ std::expected<void, std::string> ValidateWorldState(const WorldState& state) {
     if (auto centre = ValidateCentre(city); !centre) {
         return centre;
     }
+    // City Hall owns the civic buildings, room by room, for good.
+    // REQ-304
+    for (const Building& building : city.buildings) {
+        const bool owned = building.kind != BuildingKind::Civic ||
+                           std::ranges::all_of(building.rooms, [&](const Room& room) {
+                               const auto owner = std::ranges::find(state.economy.organizations, room.owner,
+                                                                    &Organization::id);
+                               return owner != state.economy.organizations.end() &&
+                                      owner->kind == OrganizationKind::Government;
+                           });
+        if (!owned) {
+            return fail(std::format("'{}' has a room City Hall does not own", building.name));
+        }
+    }
 
     // Every id is unique across buildings, rooms and robots.
     std::unordered_set<std::uint64_t> ids;
@@ -304,11 +318,7 @@ std::expected<void, std::string> ValidateWorldState(const WorldState& state) {
         // allows, `kMaxWear - wear` (the `CapBody` of Body.hpp, which step L3a
         // calls wherever wear grows). Hands and legs are not capped, because
         // step L12 replaces them outright.
-        // The wear range is checked above, yet `max(0, ...)` stays: the fight in
-        // Gangs.cpp adds 20 to a fighter's wear without clamping it to
-        // `kMaxWear`, so a state can carry a worse wear than this file assumes
-        // (task L6 makes that fight a setting), and the cap of such a robot is
-        // simply 0 rather than a negative number the parts could never reach.
+        // The wear range is checked above, so the cap is never negative.
         const auto partCap = std::max(0, kMaxWear - robot.wear);
         for (std::size_t index = 0; index < robot.body.parts.size(); ++index) {
             const PartState& part = robot.body.parts[index];

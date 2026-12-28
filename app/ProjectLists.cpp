@@ -68,7 +68,7 @@ std::array<std::array<std::uint32_t, 2>, kBuildingStyles> CountStyles(const Worl
                                                                       const sim::City& city) {
     std::array<std::array<std::uint32_t, 2>, kBuildingStyles> count{};
     for (const sim::Building& building : city.buildings) {
-        if (ProjectOn(frame, building.id) != nullptr) {
+        if (ProjectOn(frame, building.id) != nullptr || building.kind == sim::BuildingKind::Civic) {
             continue;
         }
         ++count.at(static_cast<std::size_t>(building.style))

@@ -50,6 +50,12 @@ City GenerateAt(const CityParams& params, Pcg32& random, EntityIdAllocator& ids,
     // grid's edges are all axis-aligned by construction, which `LandMap`
     // requires.
     LandMap land(city);
+    // City Hall stands from the first day, before anything else is built; the
+    // land it stands on was kept for it.
+    // REQ-304
+    if (city.centre) {
+        RaiseCityHall(city, ids, static_cast<std::uint32_t>(params.city.deskAreaSquareMeters));
+    }
     // The density (task X, decision D2 of X8): the buildings' lots, each
     // with its margins, take at most this share of the street frontage.
     const std::uint64_t frontage = FrontageMeters(city);

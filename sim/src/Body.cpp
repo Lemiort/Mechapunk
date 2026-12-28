@@ -42,6 +42,7 @@ void CapBody(Robot& robot) noexcept {
         // cap is held down, and a part already worse than it stays worse.
         state.condition = std::min(state.condition, cap);
     }
+    robot.needs.condition = std::min(robot.needs.condition, cap);
 }
 
 void MendBody(Robot& robot, std::int32_t wearTaken) noexcept {
