@@ -73,6 +73,17 @@ inline constexpr std::array<LabView, 11> kCivicViews{{{"front", {0.0F, 0.0F, -1.
                                                      {"inside mayor", {0.25F, -0.9F, 1.0F}, 13.0F, 0.42F, 8},
                                                      {"inside offices", {0.25F, -0.9F, -1.0F}, 13.0F, 0.5F, 15},
                                                      {"inside halls", {0.25F, -0.9F, -1.0F}, 13.0F, 0.5F, 29}}};
+// An office building's: one of its floors opened. REQ-317
+inline constexpr std::array<LabView, 1> kOfficeViews{{{"inside", {0.25F, -0.9F, -1.0F}, 13.0F, 0.24F, 3}}};
+[[nodiscard]] constexpr std::span<const LabView> ViewsOf(LabStyle style) {
+    switch (style) {
+        case LabStyle::CityHall: return kCivicViews;
+        case LabStyle::OfficeTower:
+        case LabStyle::Skyscraper:
+        case LabStyle::PoliceStation: return kOfficeViews;
+        default: return {};
+    }
+}
 // What the city hangs on a building besides its pieces: City Hall's clock, at ten
 // past ten, and emblem. Empty for any other style. REQ-306
 [[nodiscard]] std::vector<MeshBatch> CivicSignBatches(const KitParams& params, ModelCache& models, RenderAssets& assets,

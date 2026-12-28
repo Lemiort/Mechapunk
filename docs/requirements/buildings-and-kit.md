@@ -2,7 +2,7 @@
 
 What the generator lays out for buildings: architectural styles, massing and floor plates, the building kit in game, the architect in the sim, rooms from plans, and venue styles.
 
-REQ coverage: REQ-036..REQ-043, REQ-092..REQ-101, REQ-109..REQ-120, REQ-125..REQ-132, REQ-147..REQ-154, REQ-253 (open), REQ-297.
+REQ coverage: REQ-036..REQ-043, REQ-092..REQ-101, REQ-109..REQ-120, REQ-125..REQ-132, REQ-147..REQ-154, REQ-253 (open), REQ-297, REQ-317.
 
 ## Implemented rules
 
@@ -53,6 +53,7 @@ REQ coverage: REQ-036..REQ-043, REQ-092..REQ-101, REQ-109..REQ-120, REQ-125..REQ
 - REQ-153 | Save format v78: BuildingKind::Venue, the cinema/theater styles and room kinds added; the v78 fixture loads and round-trips. | sim/src/Save.cpp
 - REQ-154 | The view draws venue buildings: the cutaway binds rooms to halls, a coreless ground-floor hall walks straight to the street, venue buildings glow amber and the inspector says "Venue". | app/CityView.cpp, app/PlanWays.cpp
 - REQ-297 | A ground-floor shop's neon sign (or its "to let" board) hangs centred over the shop's own door, above the glass and before any canopy there, turned with the building; shops that share an entrance have theirs in a row along the front. | app/ShopSigns.cpp, app/CityMassing.cpp
+- REQ-317 | An office floor is rooms, not one open hall: every open Office zone above a ground floor's street side keeps a way along its inner sides and is cut into rows of rooms along inner corridors - private offices, team bays, meeting rooms, a kitchen, toilets - in every building with office floors, City Hall among them. The zone itself, its jobs and the saves stay as they were. A seat stands for every job at the default desk area, but in corners of under four jobs or 2.6 m; a robot's way runs through its room's door and the corridors, never through a wall. A zone under two rooms' size, or whose rooms no way would reach, stays open; a strip too narrow for pods has a line of desks. The rooms are not places of their own: which robot sits where is as before. | sim/src/architect/LabInteriorOffices.cpp, app/LabInteriorOfficeRooms.cpp, app/PlanDetours.cpp, tests/OfficeFloorsTests.cpp
 
 ## Open and paused steps
 

@@ -116,6 +116,12 @@ enum class LabRoomKind : std::uint8_t {
     Washroom,
     ToiletCubicle,
     ShowerCubicle,
+    // An office floor's rooms (LabInteriorOffices.cpp).
+    TeamBay,
+    Cabinet,
+    MeetingRoom,
+    Pantry,
+    Toilets,
 };
 [[nodiscard]] const char* LabRoomName(LabRoomKind kind);
 
@@ -139,6 +145,17 @@ struct LabWall {
     LabRect local;
     bool lintel{false};  // Only over a door: from the door's head up.
     float height{};      // A cubicle's low partition this tall; 0: up to the ceiling.
+};
+
+// A way out of a room of an office zone, local: its middle, the way it leads
+// and the room it opens on (-1: the open floor).
+struct LabDoor {
+    float u{};
+    float v{};
+    float du{};
+    float dv{};
+    int from{};
+    int to{-1};
 };
 
 // How a unit is walled: a home between party walls on the bay lines; an
@@ -168,6 +185,10 @@ struct LabUnit {
     bool turned{false};
     std::vector<LabRoom> rooms;
     std::vector<LabWall> walls;
+    // An office zone cut into rooms: the block they fill, in the lot; ways
+    // across the floor go round it.
+    LabRect block{};
+    std::vector<LabDoor> doors;
 };
 
 // A unit's frame: from its local u, v to lot x, z (a turned unit's u runs

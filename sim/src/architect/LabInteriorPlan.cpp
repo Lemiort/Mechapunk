@@ -369,6 +369,11 @@ const char* LabRoomName(LabRoomKind kind) {
         case LabRoomKind::Washroom: return "washroom";
         case LabRoomKind::ToiletCubicle: return "toilet";
         case LabRoomKind::ShowerCubicle: return "shower";
+        case LabRoomKind::TeamBay: return "team bay";
+        case LabRoomKind::Cabinet: return "private office";
+        case LabRoomKind::MeetingRoom: return "meeting room";
+        case LabRoomKind::Pantry: return "office kitchen";
+        case LabRoomKind::Toilets: return "toilets";
     }
     return "?";
 }

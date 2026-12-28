@@ -18,6 +18,7 @@
 #include <vector>
 
 #include "LabInteriorCivic.hpp"
+#include "LabInteriorOffices.hpp"
 #include "mechapunk/sim/architect/KitFloorplate.hpp"
 #include "mechapunk/sim/architect/LabMall.hpp"
 #include "mechapunk/sim/architect/LabPlan.hpp"
@@ -521,6 +522,7 @@ LabInterior PlanWorkInterior(const KitParams& params) {
     if (params.style == LabStyle::CityHall) {
         civic::WallRooms(params, interior);
     }
+    offices::CutOffices(interior);
     return interior;
 }
 

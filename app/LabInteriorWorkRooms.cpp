@@ -70,8 +70,37 @@ void Grid(const LabRect& r, float spanU, float spanV, float pitchU, float pitchV
     }
 }
 
+// A strip too narrow for pods: desks in a line along its windows. REQ-317
+void DeskLine(Unit& unit) {
+    const LabRect& r = unit.Room();
+    const std::uint8_t facade = unit.Lab().facade;
+    constexpr float kPitch = 1.5F;
+    const bool alongV = r.Depth() > r.Width();
+    const float length = (alongV ? r.Depth() : r.Width()) - 1.0F;
+    const int count = static_cast<int>(length / kPitch);
+    const bool low = (facade & (alongV ? 1U : 4U)) != 0;
+    // Off the way kept along a side without windows.
+    const float off = (facade & (alongV ? 3U : 12U)) != 0 ? 0.0F : 0.8F;
+    const Face desk = alongV ? (low ? Face::East : Face::West) : (low ? Face::Window : Face::Door);
+    const Face chair = alongV ? (low ? Face::West : Face::East) : (low ? Face::Door : Face::Window);
+    for (int index = 0; index < count; ++index) {
+        const float along = 0.5F + (length * (static_cast<float>(index) + 0.5F) / static_cast<float>(count));
+        const auto put = [&](Ornament piece, float in, Face face) {
+            const float across = low ? in : (alongV ? r.Width() : r.Depth()) - in;
+            return unit.Place(piece, r.x0 + (alongV ? across : along), r.z0 + (alongV ? along : across), face);
+        };
+        if (put(Ornament::Desk, off + 0.5F, desk)) {
+            put(Ornament::Chair, off + 1.13F, chair);
+        }
+    }
+}
+
 // Pods of four desks, two facing two, a chair at each.
 void Office(Unit& unit) {
+    if (std::min(unit.Room().Width(), unit.Room().Depth()) < 4.5F) {
+        DeskLine(unit);
+        return;
+    }
     Grid(unit.Room(), 2.9F, 2.6F, 4.3F, 4.1F, [&](float u, float v, int, int) {
         for (const float du : {-0.72F, 0.72F}) {
             if (unit.Place(Ornament::Desk, u + du, v - 0.33F, Face::Door)) {
@@ -82,6 +111,9 @@ void Office(Unit& unit) {
             }
         }
     });
+    if (std::min(unit.Room().Width(), unit.Room().Depth()) < 8.5F) {
+        DeskLine(unit);  // A small zone's few pods and what fits by its windows.
+    }
     const LabRect& r = unit.Room();
     unit.Place(Ornament::Plant, r.x0 + 1.2F, r.z0 + 1.2F, Face::Window);
     unit.Place(Ornament::Plant, r.x1 - 1.2F, r.z1 - 1.2F, Face::Door);

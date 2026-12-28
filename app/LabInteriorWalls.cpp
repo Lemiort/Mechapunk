@@ -46,6 +46,11 @@ public:
                 for (const LabWall& wall : unit.walls) {
                     const LabRect box = frame.World(wall.local);
                     Add({box.x0, wall.lintel ? y0_ + kDoorTop : y0_, box.z0}, {box.x1, wall.height > 0.0F ? y0_ + wall.height : y1_, box.z1}, PieceKind::Partition);
+                    if (wall.lintel && unit.block.Width() > 0.0F) {  // An office's door.
+                        const bool alongX = box.Width() > box.Depth();
+                        Doorway(alongX ? box.x0 : box.z0, alongX ? box.x1 : box.z1, alongX ? (box.z0 + box.z1) * 0.5F : (box.x0 + box.x1) * 0.5F,
+                                alongX, alongX ? box.Depth() : box.Width());
+                    }
                 }
                 continue;
             }

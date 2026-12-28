@@ -5,9 +5,9 @@ The same tree gives the same report: no timestamps, every list sorted.
 
 ## 1. Project health
 
-- REQs in the registry: 316 (295 implemented rules, 20 open, 1 paused)
-- Code coverage: 273 of 273 rules with code of their own (100.0%) carry an implementation tag
-- Test coverage: 258 of 258 testable rules (100.0%) carry a test tag; 0 are genuine test gaps
+- REQs in the registry: 317 (296 implemented rules, 20 open, 1 paused)
+- Code coverage: 274 of 274 rules with code of their own (100.0%) carry an implementation tag
+- Test coverage: 259 of 259 testable rules (100.0%) carry a test tag; 0 are genuine test gaps
 - No test expected: 20 visual rules, checked by eye, 3 measured rules, checked by a script, and 14 retired-save or historical-proof rules
 
 ### Anomalies
@@ -77,7 +77,7 @@ Covered counts a rule with both a code tag and a test tag, plus the test-side ru
 | animated-robots.md | 8 | 0 | 8 | 8 | 0 | 8/8 (100%) |
 | building-lab.md | 8 | 0 | 7 | 7 | 0 | 7/8 (88%) |
 | building-levels.md | 7 | 0 | 6 | 6 | 0 | 6/7 (86%) |
-| buildings-and-kit.md | 47 | 1 | 42 | 40 | 0 | 40/47 (85%) |
+| buildings-and-kit.md | 48 | 1 | 43 | 41 | 0 | 41/48 (85%) |
 | businesses-and-venues.md | 13 | 4 | 13 | 13 | 0 | 13/13 (100%) |
 | civic-centre.md | 5 | 10 | 5 | 5 | 0 | 5/5 (100%) |
 | construction.md | 30 | 2 | 27 | 26 | 2 | 25/28 (89%) |
@@ -94,7 +94,7 @@ Covered counts a rule with both a code tag and a test tag, plus the test-side ru
 | testing-and-tooling.md | 10 | 1 | 6 | 10 | 0 | 10/10 (100%) |
 | ui-and-chronicle.md | 14 | 1 | 14 | 10 | 4 | 10/10 (100%) |
 | walks-and-routes.md | 13 | 0 | 13 | 13 | 0 | 13/13 (100%) |
-| **All files** | 295 | 21 | 278 | 258 | 23 | 257/272 (94%) |
+| **All files** | 296 | 21 | 279 | 259 | 23 | 258/273 (95%) |
 
 ## 4. Traceability matrix
 
@@ -187,8 +187,9 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ-151 | Implemented | A city raises a pair of cinema/theater buildings per 2500 residents (at least one each; none in a seed town). | `sim/src/City.cpp:216` | `tests/CityVenueStyleTests.cpp:114` |
 | REQ-152 | Implemented | Save format v77: six venue building styles added before "dorm"; the v77 fixture loads and round-trips. | `sim/include/mechapunk/sim/BuildingKinds.hpp:33` | `tests/CityVenueStyleTests.cpp:85` |
 | REQ-153 | Implemented | Save format v78: BuildingKind::Venue, the cinema/theater styles and room kinds added; the v78 fixture loads and round-trips. | `sim/src/Save.cpp:41`, `sim/src/Save.cpp:62` | `tests/CityVenueStyleTests.cpp:86` |
-| REQ-154 | Implemented | The view draws venue buildings: the cutaway binds rooms to halls, a coreless ground-floor hall walks straight to the street, venue buildings glow ambe… | `app/CityView.cpp:43`, `app/PlanWays.cpp:485` | `tests/PlaceRulesTests.cpp:404` |
+| REQ-154 | Implemented | The view draws venue buildings: the cutaway binds rooms to halls, a coreless ground-floor hall walks straight to the street, venue buildings glow ambe… | `app/CityView.cpp:43`, `app/PlanWays.cpp:491` | `tests/PlaceRulesTests.cpp:404` |
 | REQ-297 | Implemented | A ground-floor shop's neon sign (or its "to let" board) hangs centred over the shop's own door, above the glass and before any canopy there, turned wi… | `app/CityMassing.cpp:97`, `app/ShopSigns.cpp:1`, `app/ShopSigns.hpp:3` | `tests/ShopSignsTests.cpp:25` |
+| REQ-317 | Implemented | An office floor is rooms, not one open hall: every open Office zone above a ground floor's street side keeps a way along its inner sides and is cut in… | `sim/src/architect/LabInteriorOffices.cpp:8`, `sim/src/architect/LabInteriorOffices.hpp:9`, `app/LabInteriorOfficeRooms.cpp:5`, `app/PlanDetours.cpp:67`, `app/PlanDetours.cpp:248` +1 more | `tests/OfficeFloorsTests.cpp:4` |
 | REQ-253 | Open | V1 - Halls of a venue building in one function | — | — |
 
 ### businesses-and-venues.md
@@ -466,9 +467,9 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 
 | REQ | Status | Rule | Code | Tests |
 | --- | --- | --- | --- | --- |
-| REQ-173 | Implemented | A tower of homes always gets homes: if the core fits nowhere in shared tiles it is placed above the podium; it never falls back to offices. | `sim/src/architect/LabInteriorWork.cpp:316` | `tests/LabWorkInteriorTests.cpp:212` |
+| REQ-173 | Implemented | A tower of homes always gets homes: if the core fits nowhere in shared tiles it is placed above the podium; it never falls back to offices. | `sim/src/architect/LabInteriorWork.cpp:317` | `tests/LabWorkInteriorTests.cpp:212` |
 | REQ-174 | Implemented | HomesOfFloor's frame cap is gone (rooms draw in their own plan unit, FloorRooms UnitRectOf). | `sim/src/architect/PlanRooms.cpp:289` | `tests/HousingTests.cpp:263` |
-| REQ-175 | Implemented | A tower whose two-lift core fits nowhere takes a one-lift core. | `sim/src/architect/LabInteriorWork.cpp:187` | `tests/CityRulesTests.cpp:279` |
+| REQ-175 | Implemented | A tower whose two-lift core fits nowhere takes a one-lift core. | `sim/src/architect/LabInteriorWork.cpp:188` | `tests/CityRulesTests.cpp:279` |
 | REQ-176 | Implemented | Malls open every shop and kiosk unit as a store (PlaceMallStores); a mall's jobs are its venues' staff, not guest capacity. | `sim/src/CityBuildings.cpp:142` | `tests/CityRulesTests.cpp:146` |
 | REQ-177 | Implemented | Staged tests build a tiny 3x3 world by hand (tests/Staged.hpp) and run rules at 100% settings on seeds 1-10, seed-independent. | — | `tests/Staged.hpp:3` |
 | REQ-178 | Implemented | Staged crime scenes: rival members in one room fight, friendly ones do not, and an officer on patrol arrests a robber. | — | `tests/StagedCrimeTests.cpp:1` |

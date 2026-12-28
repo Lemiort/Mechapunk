@@ -198,7 +198,7 @@ public:
             std::string name = std::format("{} - {}", GroupName(object.group), object.name);
             std::ranges::replace_if(name, [](char c) { return c == '/' || c == ':' || c == '?'; }, '-');
             if (!Save(folder, name) || !LevelPictures(folder, name) ||
-                (object_ == nullptr && p_.style == LabStyle::CityHall && !CivicPictures(folder, name))) {
+                (object_ == nullptr && !ViewsOf(p_.style).empty() && !ViewPictures(folder, name))) {
                 return EXIT_FAILURE;
             }
             if (taken++ == 0) {
@@ -238,11 +238,11 @@ private:
         return saved.has_value();
     }
 
-    // City Hall as the square sees it, by day and at night, and its side. REQ-304
-    bool CivicPictures(const std::filesystem::path& folder, const std::string& name) {
+    // A style's further views. REQ-304, REQ-317
+    bool ViewPictures(const std::filesystem::path& folder, const std::string& name) {
         const OrbitCamera before = camera_;
         const float hour = hour_;
-        for (const LabView& view : kCivicViews) {
+        for (const LabView& view : ViewsOf(p_.style)) {
             camera_.LookAlong(view.along);
             const bool inside = view.open >= 0;
             camera_.SetPitch(inside ? kInsidePitch : OrbitCamera::kMinPitch);

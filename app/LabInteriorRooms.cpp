@@ -223,7 +223,7 @@ void Furnish(const KitParams& p, const LabFloorPlan& plan, const LabUnit& lab, s
             case LabRoomKind::Washroom: Washroom(unit); break;
             case LabRoomKind::ToiletCubicle: unit.Place(Ornament::Toilet, unit.Room().x0 + 0.42F, (unit.Room().z0 + unit.Room().z1) * 0.5F, Face::East); break;
             case LabRoomKind::ShowerCubicle: unit.Place(Ornament::Shower, (unit.Room().x0 + unit.Room().x1) * 0.5F, (unit.Room().z0 + unit.Room().z1) * 0.5F, Face::Door); break;
-            default: break;
+            default: furnish::FurnishOfficeRoom(unit, lab, room); break;
         }
     }
     for (const LabRoom& room : lab.rooms) {

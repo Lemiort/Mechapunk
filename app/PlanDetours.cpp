@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
+#include <optional>
 #include <span>
 #include <vector>
 
@@ -61,6 +62,13 @@ std::vector<LabRect> WallsIn(const LabFloorPlan& plan, const LabRect& r, const L
         }
     };
     for (const LabUnit& other : plan.units) {
+        if (other.block.Width() > 0.0F) {
+            // An office zone's rooms: round all of them, its own too.
+            // REQ-317
+            constexpr float kHalf = 0.05F;
+            keep({other.block.x0 - kHalf, other.block.x1 + kHalf, other.block.z0 - kHalf, other.block.z1 + kHalf});
+            continue;
+        }
         if (&other == except) {
             continue;
         }
@@ -235,6 +243,132 @@ std::vector<glm::vec3> StopsInsideUnit(glm::vec3 spot, glm::vec3 door, const Lab
     }
     walls.insert(walls.end(), others.begin(), others.end());
     return StopsRound(spot, door, unit.rect, walls, lintels);
+}
+
+// REQ-317
+std::vector<LabRect> VoidsIn(const LabFloorPlan& plan) {
+    constexpr float kGap = 0.65F;  // Two outside walls' insets: no void.
+    std::vector<LabRect> floor{plan.core};
+    floor.insert(floor.end(), plan.halls.begin(), plan.halls.end());
+    for (const LabUnit& unit : plan.units) {
+        floor.push_back(unit.rect);
+    }
+    std::vector<float> xs{plan.inside.x0, plan.inside.x1};
+    std::vector<float> zs{plan.inside.z0, plan.inside.z1};
+    for (const LabRect& rect : floor) {
+        xs.insert(xs.end(), {rect.x0, rect.x1});
+        zs.insert(zs.end(), {rect.z0, rect.z1});
+    }
+    for (std::vector<float>* lines : {&xs, &zs}) {
+        std::ranges::sort(*lines);
+        lines->erase(std::unique(lines->begin(), lines->end(), [](float a, float b) { return b - a < 0.01F; }), lines->end());
+    }
+    const std::size_t columns = xs.size() - 1;
+    const std::size_t rows = zs.size() - 1;
+    std::vector<char> open(columns * rows, 0);
+    for (std::size_t row = 0; row < rows; ++row) {
+        for (std::size_t column = 0; column < columns; ++column) {
+            const float x = (xs[column] + xs[column + 1]) * 0.5F;
+            const float z = (zs[row] + zs[row + 1]) * 0.5F;
+            open[(row * columns) + column] = static_cast<char>(
+                std::ranges::any_of(floor, [&](const LabRect& rect) { return x > rect.x0 && x < rect.x1 && z > rect.z0 && z < rect.z1; }));
+        }
+    }
+    // Slits between two pieces of floor are walls' insets, not voids.
+    const std::vector<char> floors = open;
+    const auto close = [&](std::size_t lines, std::size_t count, const std::vector<float>& at, auto cell) {
+        for (std::size_t line = 0; line < lines; ++line) {
+            for (std::size_t from = 1; from < count; ++from) {
+                std::size_t to = from;
+                while (to < count && floors[cell(line, to)] == 0) {
+                    ++to;
+                }
+                if (to > from && to < count && floors[cell(line, from - 1)] != 0 && at[to] - at[from] < kGap) {
+                    for (std::size_t index = from; index < to; ++index) {
+                        open[cell(line, index)] = 1;
+                    }
+                }
+                from = std::max(from, to);
+            }
+        }
+    };
+    close(rows, columns, xs, [&](std::size_t row, std::size_t column) { return (row * columns) + column; });
+    close(columns, rows, zs, [&](std::size_t column, std::size_t row) { return (row * columns) + column; });
+    std::vector<LabRect> voids;
+    for (std::size_t row = 0; row < rows; ++row) {
+        for (std::size_t column = 0; column < columns; ++column) {
+            const std::size_t from = column;
+            while (column < columns && open[(row * columns) + column] == 0) {
+                ++column;
+            }
+            if (column == from) {
+                continue;
+            }
+            const LabRect strip{xs[from], xs[column], zs[row], zs[row + 1]};
+            const auto above = std::ranges::find_if(voids, [&](const LabRect& rect) { return rect.x0 == strip.x0 && rect.x1 == strip.x1 && rect.z1 == strip.z0; });
+            if (above != voids.end()) {
+                above->z1 = strip.z1;
+            } else {
+                voids.push_back(strip);
+            }
+        }
+    }
+    return voids;
+}
+
+// REQ-317
+std::vector<glm::vec3> StopsThroughOffices(const std::optional<glm::vec3>& spot, const LabUnit& unit, glm::vec3 toward) {
+    constexpr float kStep = 0.45F;  // Before and past a door.
+    const float u0 = unit.rect.x0;
+    const float v0 = unit.rect.z0;
+    const auto at = [&](float u, float v) { return glm::vec3{u0 + u, 0.0F, v0 + v}; };
+    const auto far = [](glm::vec3 a, glm::vec3 b) { return ((a.x - b.x) * (a.x - b.x)) + ((a.z - b.z) * (a.z - b.z)); };
+    std::vector<glm::vec3> stops;
+    if (!spot.has_value()) {
+        // The way out of the rooms nearest the core.
+        const LabDoor* best = nullptr;
+        for (const LabDoor& door : unit.doors) {
+            if (door.to < 0 && (best == nullptr || far(at(door.u, door.v), toward) < far(at(best->u, best->v), toward))) {
+                best = &door;
+            }
+        }
+        if (best != nullptr) {
+            stops.push_back(at(best->u + (best->du * kStep), best->v + (best->dv * kStep)));
+        }
+        return stops;
+    }
+    glm::vec3 now = spot.value();
+    const auto holds = [&](const LabRoom& room) {
+        const LabRect& r = room.local;
+        return now.x >= u0 + r.x0 && now.x <= u0 + r.x1 && now.z >= v0 + r.z0 && now.z <= v0 + r.z1;
+    };
+    const auto found = std::ranges::find_if(unit.rooms, holds);
+    int room = found == unit.rooms.end() ? -1 : static_cast<int>(found - unit.rooms.begin());
+    // From room to corridor to link to the open floor: three doors at most.
+    for (int doors = 0; doors < 4 && room >= 0; ++doors) {
+        const LabDoor* best = nullptr;
+        for (const LabDoor& door : unit.doors) {
+            if (door.from == room && (best == nullptr || far(at(door.u, door.v), now) < far(at(best->u, best->v), now))) {
+                best = &door;
+            }
+        }
+        if (best == nullptr) {
+            break;
+        }
+        const LabRoom& from = unit.rooms[static_cast<std::size_t>(room)];
+        if (from.kind == LabRoomKind::Hall) {
+            // Along the corridor's middle.
+            const LabRect& r = from.local;
+            now = r.Width() > r.Depth() ? at(now.x - u0, (r.z0 + r.z1) * 0.5F) : at((r.x0 + r.x1) * 0.5F, now.z - v0);
+            stops.push_back(now);
+        } else {
+            stops.push_back(at(best->u - (best->du * kStep), best->v - (best->dv * kStep)));
+        }
+        now = at(best->u + (best->du * kStep), best->v + (best->dv * kStep));
+        stops.push_back(now);
+        room = best->to;
+    }
+    return stops;
 }
 
 }  // namespace mechapunk

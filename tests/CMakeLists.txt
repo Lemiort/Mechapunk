@@ -113,6 +113,7 @@ add_executable(
     ParkPlanTests.cpp
     CentreLookTests.cpp
     CityHallInteriorTests.cpp
+    OfficeFloorsTests.cpp
     CityHallKitTests.cpp
     ObjectListTests.cpp
     ObjectDrawsTests.cpp

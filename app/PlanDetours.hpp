@@ -3,6 +3,7 @@
 // The detours a way takes round the walls of a floor (task S6, steps S6d and
 // S6f), for PlanWays.cpp's ways out: in the plan's raw metres, on one floor.
 
+#include <optional>
 #include <span>
 #include <vector>
 
@@ -23,6 +24,10 @@ namespace mechapunk {
 [[nodiscard]] std::vector<LabRect> WallsIn(const LabFloorPlan& plan, const LabRect& r,
                                            const LabUnit* except);
 
+// What lies within the floor's bounds but is no floor of it (the steps of a
+// stepped tower): a way across the floor goes round these too. REQ-317
+[[nodiscard]] std::vector<LabRect> VoidsIn(const LabFloorPlan& plan);
+
 // The stops a way from `spot` to `door` takes round `walls` inside `r`,
 // `passes` extra nodes it may step through; nothing where the direct line is
 // clear or no chain of legs clears the walls.
@@ -35,5 +40,11 @@ namespace mechapunk {
 [[nodiscard]] std::vector<glm::vec3> StopsInsideUnit(glm::vec3 spot, glm::vec3 door,
                                                      const LabUnit& unit,
                                                      std::span<const LabRect> others = {});
+
+// The stops out of an office zone cut into rooms, from `spot` through its
+// room's door and the corridors to the open floor; without a spot, the one
+// stop outside the rooms' way out nearest `toward`.
+[[nodiscard]] std::vector<glm::vec3> StopsThroughOffices(const std::optional<glm::vec3>& spot, const LabUnit& unit,
+                                                         glm::vec3 toward);
 
 }  // namespace mechapunk

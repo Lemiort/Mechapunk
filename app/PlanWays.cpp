@@ -417,6 +417,12 @@ std::vector<NavPoint> WayOut(const KitParams& params, const LabInterior& interio
             }
         }
         add(door, floor);
+    } else if (unit.block.Width() > 0.0F) {
+        // An office zone cut into rooms. REQ-317
+        const std::optional<glm::vec3> spot = from.has_value() ? std::optional(from.value() + shift) : std::nullopt;
+        for (const glm::vec3& point : StopsThroughOffices(spot, unit, {coreMiddle, 0.0F, core.z1})) {
+            add(point, floor);
+        }
     } else {
         // An open zone: from the spot round the rooms cut out of the zone to
         // its middle, where the zone's own way starts.
@@ -506,6 +512,8 @@ std::vector<NavPoint> WayOut(const KitParams& params, const LabInterior& interio
                 walls.push_back({core.x0 - kPartition, core.x1 + kPartition, core.z0 - kPartition,
                                  core.z1 + kPartition});
             }
+            const std::vector<LabRect> voids = VoidsIn(plan);
+            walls.insert(walls.end(), voids.begin(), voids.end());
             const auto blocked = [&](glm::vec3 a, glm::vec3 b) {
                 return std::ranges::any_of(walls, [&](const LabRect& box) {
                     return CrossesBox(a, b, box.x0, box.x1, box.z0, box.z1);

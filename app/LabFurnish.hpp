@@ -169,6 +169,8 @@ void Seats(Unit& unit, float first, float rake);
 // The furniture of City Hall's own rooms (LabInteriorCivicRooms.cpp); false for
 // any other unit.
 bool FurnishCivic(Unit& unit, const LabUnit& lab);
+// The furniture of a room of an office zone (LabInteriorOfficeRooms.cpp).
+void FurnishOfficeRoom(Unit& unit, const LabUnit& lab, const LabRoom& room);
 // The furniture of a shop of a trade (a boutique, a cafe, a bar, a food
 // kiosk) or a mall's food court or street (LabInteriorShops.cpp); false for
 // any other unit.
