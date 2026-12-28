@@ -136,6 +136,9 @@ struct KitPiece {
     std::int8_t outward{};
     // Part of a door on the street: the cutaway shows it whole.
     bool door{false};
+    // Where a street door stands in this pane, from its low end; none at 0, 0.
+    float doorFrom{};
+    float doorTo{};
     // A Sign's poster (SignAds.hpp); -1 for none.
     int ad{-1};
 };

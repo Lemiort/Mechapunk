@@ -1,8 +1,8 @@
 // REQ-113
 // The doors of the ground floor on the street, built into its wall: each cuts
 // an opening of its own and stands in it, one leaf deep, in a frame through
-// the wall. In a glass front the frame holds glass leaves under a transom,
-// with the front's panes going on at both sides.
+// the wall. In a glass front the frame and the leaves' steel stand through one
+// pane, which goes on beside the door and over it, so one room shows behind it.
 
 #include <algorithm>
 #include <cmath>
@@ -21,6 +21,9 @@ constexpr float kLeafThick = 0.12F;  // With the handles.
 constexpr float kStile = 0.07F;      // The steel round a glass leaf's pane.
 constexpr float kNarrowest = 0.6F;   // A window left beside a door is no narrower.
 constexpr float kSameDoor = 0.02F;
+// A front's mullions stand at least this far from a door: its pane goes on
+// that far beside it.
+constexpr float kClearGlass = 1.2F;
 }  // namespace
 
 // On deck access, each home's door and the core's hall open onto the
@@ -81,24 +84,25 @@ void Builder::CutStreetDoors(const Edge& edge, std::vector<Opening>& openings) c
     for (Opening& door : apart) {
         door.leaves = std::max(1, static_cast<int>(std::lround(door.s1 - door.s0 - (2.0F * kJamb))));
         std::vector<Opening> kept;
-        for (const Opening& window : openings) {
-            if (window.s1 <= door.s0 || window.s0 >= door.s1) {
+        for (Opening& window : openings) {
+            if (window.leaves > 0 || window.s1 <= door.s0 || window.s0 >= door.s1) {
                 kept.push_back(window);
                 continue;
             }
-            const bool glassFront = window.leaves == 0 && window.y0 < 0.05F;
-            if (glassFront) {
+            if (window.y0 < 0.05F && window.s0 < door.s0 + 1e-3F && window.s1 > door.s1 - 1e-3F) {
                 door.glassDoor = true;
                 door.y1 = std::max(door.y1, window.y1);
+                window.doorways.emplace_back(door.s0, door.s1);
+                kept.push_back(window);
+                continue;
             }
-            // What is left of the glass at each side of the door.
-            const float least = glassFront ? 0.0F : kNarrowest;
+            // What is left of a wide window at each side of the door.
             Opening before = window;
             before.s1 = door.s0;
             Opening after = window;
             after.s0 = door.s1;
             for (const Opening& side : {before, after}) {
-                if (side.s1 - side.s0 > least + 1e-3F && (glassFront || window.mullions)) {
+                if (side.s1 - side.s0 > kNarrowest && window.mullions) {
                     kept.push_back(side);
                 }
             }
@@ -108,9 +112,42 @@ void Builder::CutStreetDoors(const Edge& edge, std::vector<Opening>& openings) c
     openings.insert(openings.end(), apart.begin(), apart.end());
 }
 
+// Where the panes of a front meet: `panes` even ones, but for one whole pane
+// round each door, and a mullion between doors that stand close.
+std::vector<float> Builder::PaneCuts(const Opening& opening, float s0, float s1, int panes) {
+    std::vector<float> cuts{s0};
+    for (int pane = 1; pane < panes; ++pane) {
+        const float at = s0 + ((s1 - s0) * static_cast<float>(pane) / static_cast<float>(panes));
+        if (std::ranges::none_of(opening.doorways, [at](const auto& door) {
+                return door.first - kClearGlass < at && at < door.second + kClearGlass;
+            })) {
+            cuts.push_back(at);
+        }
+    }
+    cuts.push_back(s1);
+    for (std::size_t index = 1; index < opening.doorways.size(); ++index) {
+        const float from = opening.doorways[index - 1].second;
+        const float to = opening.doorways[index].first;
+        if (std::ranges::none_of(cuts, [from, to](float at) { return from <= at && at <= to; })) {
+            cuts.push_back((from + to) * 0.5F);
+        }
+    }
+    std::ranges::sort(cuts);
+    return cuts;
+}
+
+// Notes the door that stands in the pane just laid from `a` to `b`.
+void Builder::MarkDoorway(const Opening& opening, float a, float b) {
+    for (const auto& [from, to] : opening.doorways) {
+        if (a < to && from < b) {
+            pieces_.back().doorFrom = from - a;
+            pieces_.back().doorTo = to - a;
+        }
+    }
+}
+
 void Builder::StreetDoor(const Edge& edge, const Opening& opening, FacadeKit kit) {
     const std::size_t first = pieces_.size();
-    const PieceKind glass = kit == FacadeKit::Panoramic ? PieceKind::Panorama : PieceKind::Glass;
     const float s0 = opening.s0 + kJamb;
     const float s1 = opening.s1 - kJamb;
     const float y0 = slabTop_;
@@ -121,13 +158,10 @@ void Builder::StreetDoor(const Edge& edge, const Opening& opening, FacadeKit kit
     AddAlong(edge, opening.s0, s0, y0, top, back, kFront, PieceKind::Frame);
     AddAlong(edge, s1, opening.s1, y0, top, back, kFront, PieceKind::Frame);
     AddAlong(edge, s0, s1, head, std::min(head + kJamb, top), back, kFront, PieceKind::Frame);
-    // The leaves hang in the plane of the glass beside them, or mid-wall.
+    // Glass leaves are steel round the front's own pane; others hang mid-wall.
     const float pane = kit == FacadeKit::Panoramic ? -0.045F
                                                    : -std::min(p_.glassRecess, p_.wallThickness - 0.03F) - 0.015F;
     const float middle = opening.glassDoor ? pane : -p_.wallThickness * 0.5F;
-    if (top - head - kJamb > 0.1F) {
-        AddAlong(edge, s0, s1, head + kJamb, top, pane - 0.015F, pane + 0.015F, glass);
-    }
     const float width = (s1 - s0) / static_cast<float>(opening.leaves);
     for (int leaf = 0; leaf < opening.leaves; ++leaf) {
         const float a = s0 + (width * static_cast<float>(leaf));
@@ -149,14 +183,9 @@ void Builder::StreetDoor(const Edge& edge, const Opening& opening, FacadeKit kit
         const bool right = leaf % 2 == 0;
         const float bar = right ? b - kStile - 0.06F : a + kStile + 0.03F;
         steel(bar, bar + 0.03F, y0 + 0.75F, y0 + 1.45F, 0.06F);
-        AddAlong(edge, a + kStile, b - kStile, y0 + (2.0F * kStile), head - kStile, middle - 0.01F, middle + 0.01F,
-                 glass);
     }
     for (std::size_t index = first; index < pieces_.size(); ++index) {
         pieces_[index].door = true;
-        if (pieces_[index].kind == PieceKind::Panorama) {
-            pieces_[index].outward = 1;
-        }
     }
 }
 

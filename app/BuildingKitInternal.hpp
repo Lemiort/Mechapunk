@@ -40,7 +40,8 @@ struct Opening {
     float y1{};
     bool mullions{false};
     int leaves{};         // Of a door on the street (BuildingDoors.cpp); 0 for a window.
-    bool glassDoor{};     // Its leaves are glass, in a glass front.
+    bool glassDoor{};     // It stands in a glass front, whose panes go on through it.
+    std::vector<std::pair<float, float>> doorways{};  // Of the glass doors in this front.
 };
 
 // The edges of the tiles where `inside` holds that face a tile where
@@ -364,6 +365,10 @@ private:
         }
         float cursor = 0.0F;
         for (const Opening& opening : openings) {
+            if (opening.glassDoor) {
+                StreetDoor(edge, opening, kit);
+                continue;
+            }
             const float s0 = std::clamp(opening.s0, 0.0F, length);
             const float s1 = std::clamp(opening.s1, 0.0F, length);
             solid(cursor, s0, bottom, top);
@@ -471,17 +476,13 @@ private:
         const float recess = std::min(p_.glassRecess, p_.wallThickness - 0.03F);
         const float y0 = slabTop_ + opening.y0;
         const float y1 = slabTop_ + opening.y1;
-        std::vector<float> cuts{s0};
-        if (opening.mullions && p_.mullionSpacing > 0.3F) {
-            const int panes = std::max(1, static_cast<int>(std::lround((s1 - s0) / p_.mullionSpacing)));
-            for (int pane = 1; pane < panes; ++pane) {
-                cuts.push_back(s0 + ((s1 - s0) * static_cast<float>(pane) / static_cast<float>(panes)));
-            }
-        }
-        cuts.push_back(s1);
+        const bool many = opening.mullions && p_.mullionSpacing > 0.3F;
+        const std::vector<float> cuts =
+            PaneCuts(opening, s0, s1, many ? static_cast<int>(std::lround((s1 - s0) / p_.mullionSpacing)) : 1);
         const float frame = p_.frameWidth * 0.5F;
         for (std::size_t index = 1; index < cuts.size(); ++index) {
             AddAlong(edge, cuts[index - 1], cuts[index], y0, y1, -recess - 0.03F, -recess, PieceKind::Glass);
+            MarkDoorway(opening, cuts[index - 1], cuts[index]);
         }
         if (Framed(kit, opening)) {
             WindowFrame(edge, opening, s0, s1);
@@ -507,6 +508,8 @@ private:
     void Entrance();
     void CutStreetDoors(const Edge& edge, std::vector<Opening>& openings) const;
     void StreetDoor(const Edge& edge, const Opening& opening, FacadeKit kit);
+    [[nodiscard]] static std::vector<float> PaneCuts(const Opening& opening, float s0, float s1, int panes);
+    void MarkDoorway(const Opening& opening, float a, float b);
     void Parapets(const Mass& mass);
     void Braces(const Mass& mass);
     void Bevels(const Mass& mass);

@@ -1,6 +1,7 @@
 // REQ-260
 
 #include "LabBuilding.hpp"
+#include "StreetFront.hpp"
 
 #include <algorithm>
 #include <cstdint>
@@ -78,6 +79,11 @@ LabBuild BuildLabBuilding(const KitParams& params, std::span<const KitPiece> pie
     const auto open = static_cast<std::uint32_t>(look.openFloor);
     const float cut = (static_cast<float>(open) * params.floorHeight) + params.slabThickness + kCutHeight;
     LabBuild build;
+    std::vector<KitPiece> parted;
+    if (look.cutaway) {
+        parted = PartedAtDoors(pieces, open);
+        pieces = parted;
+    }
     for (KitPiece piece : pieces) {
         const bool modelled = piece.ornament != Ornament::None &&
                               kit.bounds.at(static_cast<std::size_t>(piece.ornament)).has_value();

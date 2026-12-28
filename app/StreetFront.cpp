@@ -71,4 +71,29 @@ StreetSpot StreetSpotFor(const KitParams& params, float want, float half) {
     return {.x = best, .line = at};
 }
 
+std::vector<KitPiece> PartedAtDoors(std::span<const KitPiece> pieces, std::uint32_t open) {
+    std::vector<KitPiece> parted;
+    parted.reserve(pieces.size());
+    for (const KitPiece& piece : pieces) {
+        if (piece.floor != open || piece.doorTo <= piece.doorFrom) {
+            parted.push_back(piece);
+            continue;
+        }
+        const float from = piece.minimum.x + piece.doorFrom;
+        const float to = piece.minimum.x + piece.doorTo;
+        const auto part = [&](float low, float high, bool door) {
+            if (high - low > 1e-3F) {
+                parted.push_back(piece);
+                parted.back().minimum.x = low;
+                parted.back().maximum.x = high;
+                parted.back().door = door;
+            }
+        };
+        part(piece.minimum.x, from, false);
+        part(std::max(from, piece.minimum.x), std::min(to, piece.maximum.x), true);
+        part(to, piece.maximum.x, false);
+    }
+    return parted;
+}
+
 }  // namespace mechapunk

@@ -9,6 +9,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <filesystem>
+#include <iterator>
 #include <map>
 #include <set>
 #include <optional>
@@ -244,8 +245,13 @@ TEST(PlaceRules, EveryWayOutOfTheGroundFloorHasADoorBuiltIntoItsWall) {
                     float left = -1000.0F;
                     float right = 1000.0F;
                     bool head = false;
+                    // A glass front's own pane is the glass of the doors in it.
+                    const auto glassOfDoor = [&](const KitPiece& piece) {
+                        return (piece.kind == PieceKind::Glass || piece.kind == PieceKind::Panorama) &&
+                               piece.doorTo > piece.doorFrom && piece.maximum.x - piece.minimum.x >= 0.85F;
+                    };
                     for (const KitPiece& piece : *shown) {
-                        if (!piece.door) {
+                        if (!piece.door && !glassOfDoor(piece)) {
                             continue;
                         }
                         const bool deep = piece.maximum.z - piece.minimum.z > drawn.wallThickness;
@@ -275,7 +281,7 @@ TEST(PlaceRules, EveryWayOutOfTheGroundFloorHasADoorBuiltIntoItsWall) {
                         ++(leaf.front()->ornament == Ornament::Door ? panelled : glazed);
                     }
                     for (const KitPiece& piece : *shown) {
-                        if (!piece.door && piece.floor == 0 && piece.ornament == Ornament::None &&
+                        if (!piece.door && !glassOfDoor(piece) && piece.floor == 0 && piece.ornament == Ornament::None &&
                             piece.kind != PieceKind::Neon && piece.kind != PieceKind::Sign &&
                             piece.minimum.x < right - 0.01F && piece.maximum.x > left + 0.01F &&
                             piece.minimum.z < z1 + 0.5F && piece.maximum.z > z0 - 0.9F &&
@@ -297,30 +303,39 @@ TEST(PlaceRules, EveryWayOutOfTheGroundFloorHasADoorBuiltIntoItsWall) {
     EXPECT_GT(panelled, 10U);
 }
 
-// A shop window with a door in it is one wide window: panes on from the frame
-// to the pillars at both sides, and a pane over the door up to their height.
+// A shop window with a door in it is one pane from pillar to pillar and up to
+// its head, the door's steel standing through it, so one room shows behind the
+// door and beside it. Opened, the door's part of the pane stands whole.
 // REQ-113
-TEST(PlaceRules, AShopWindowGoesOnRoundItsDoor) {
+TEST(PlaceRules, AShopWindowAndItsDoorAreOnePane) {
     using mechapunk::PieceKind;
     mechapunk::KitParams params = mechapunk::DefaultsOf(LabStyle::Dorm);
     params.lotWidth = 28;
     params = mechapunk::Clamped(params);
     ASSERT_TRUE(mechapunk::RulesOf(params.style).shopfront);
     const float half = static_cast<float>(params.lotWidth) * 0.5F;
-    const float x = mechapunk::StreetSpotFor(params, half + 1.9F, mechapunk::kDoorHalf).x;
-    params.streetDoors = {x};
+    const float spot = mechapunk::StreetSpotFor(params, half + 1.9F, mechapunk::kDoorHalf).x;
+    params.streetDoors = {spot};
+    const float x = spot - half;
     const auto pieces = mechapunk::GenerateBuilding(params);
-    const auto paneAt = [&](float at, float height) {
-        return std::ranges::any_of(pieces, [&](const KitPiece& piece) {
-            return piece.kind == PieceKind::Glass && piece.minimum.x < at - half && at - half < piece.maximum.x &&
-                   piece.minimum.y < height && height < piece.maximum.y && piece.minimum.z > half * 0.1F;
+    const auto panesAt = [x](const std::vector<KitPiece>& shown) {
+        std::vector<KitPiece> panes;
+        std::ranges::copy_if(shown, std::back_inserter(panes), [x](const KitPiece& piece) {
+            return piece.kind == PieceKind::Glass && piece.floor == 0 && piece.minimum.x < x && x < piece.maximum.x &&
+                   piece.minimum.z > 0.0F;
         });
+        return panes;
     };
-    const float top = params.slabThickness + std::min(params.shopfrontHead, params.floorHeight - params.slabThickness - 0.1F);
-    EXPECT_TRUE(paneAt(x, 1.2F)) << "the leaf";
-    EXPECT_TRUE(paneAt(x, top - 0.1F)) << "over the door";
-    EXPECT_TRUE(paneAt(x - mechapunk::kDoorHalf - 0.1F, 1.2F) || paneAt(x + mechapunk::kDoorHalf + 0.1F, 1.2F))
-        << "beside the door";
+    const auto whole = panesAt(pieces);
+    ASSERT_EQ(whole.size(), 1U);
+    const float bay = static_cast<float>(params.lotWidth) /
+                      std::round(static_cast<float>(params.lotWidth) / params.bayWidth);
+    EXPECT_NEAR(whole[0].maximum.x - whole[0].minimum.x, bay - params.pierWidth, 0.01F);
+    EXPECT_GT(whole[0].maximum.y, params.slabThickness + 2.3F) << "over the door";
+    const auto open = panesAt(mechapunk::CutPieces(pieces, 0, params, mechapunk::KitMeshes{}));
+    ASSERT_EQ(open.size(), 1U);
+    EXPECT_NEAR(open[0].maximum.x - open[0].minimum.x, 2.0F * mechapunk::kDoorHalf, 0.01F);
+    EXPECT_FLOAT_EQ(open[0].maximum.y, whole[0].maximum.y);
 }
 
 // Homes meet on the facade's bay lines, on both sides of a corridor or behind

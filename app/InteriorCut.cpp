@@ -8,6 +8,7 @@
 #include <ranges>
 
 #include "LabInterior.hpp"
+#include "StreetFront.hpp"
 
 namespace mechapunk {
 namespace {
@@ -124,7 +125,7 @@ std::vector<KitPiece> CutPieces(std::span<const KitPiece> pieces, std::uint32_t 
     // The lab's cut (`Regenerate`, BuildingLab.cpp:341-359), rule for rule.
     const float cut = (static_cast<float>(open) * params.floorHeight) +
                       params.slabThickness + kLabCutHeight;
-    for (const KitPiece& piece : pieces) {
+    for (const KitPiece& piece : PartedAtDoors(pieces, open)) {
         const auto ornament = static_cast<std::size_t>(piece.ornament);
         const bool loaded = meshes.bounds.at(ornament).has_value();
         // An ornament cannot be cut: it goes with its floor, but the open
