@@ -72,7 +72,8 @@ struct VenueRules {
 [[nodiscard]] const StaffRules* FindStaffRules(RoomKind kind) noexcept;
 // Workers a venue needs on each of its shifts.
 [[nodiscard]] std::uint32_t StaffPerShift(const Room& venue) noexcept;
-// Jobs in a room: a workspace's capacity, a venue's staff on all shifts.
+// Jobs in a room: a workspace's capacity, a venue's staff on all shifts, the
+// desks of a city office (how many are open: ClerkOffices).
 [[nodiscard]] std::uint32_t JobsAt(const Room& room) noexcept;
 // Which of its venue's shifts a robot works: fixed by the robot, so a
 // venue hires for the shift a newcomer can take.

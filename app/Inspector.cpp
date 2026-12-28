@@ -170,7 +170,8 @@ std::optional<InspectorRequest> DrawBuilding(const Selection& selection,
                             std::string{sim::StyleName(building->style)}.c_str(), building->floors,
                             building->floors == 1 ? "" : "s");
     }
-    if (building->kind != sim::BuildingKind::Habitat && building->kind != sim::BuildingKind::Civic) {
+    // The station and the square have no shift of their own.
+    if (building->kind != sim::BuildingKind::Habitat && building->shift.lengthMinutes > 0) {
         ImGui::TextDisabled(
             "Shift %s-%s, %u cr",
             sim::FormatClock(building->shift.startMinute).c_str(),

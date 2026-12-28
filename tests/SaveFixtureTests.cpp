@@ -48,7 +48,7 @@ const std::filesystem::path kFixtureDirectory{MECHAPUNK_FIXTURE_DIR};
 // REQ-183
 TEST(Save, CurrentVersionFixtureLoadsAndRoundTrips) {
     const std::filesystem::path path =
-        kFixtureDirectory / "saves" / "v86-city.json";
+        kFixtureDirectory / "saves" / "v87-city.json";
     const std::string fixture = ReadText(path);
     ASSERT_FALSE(fixture.empty()) << "missing " << path.string();
 
@@ -153,23 +153,19 @@ TEST(Save, CurrentVersionFixtureLoadsAndRoundTrips) {
     // write.
     // And from version 26 the daily statistics count construction (step D5e2):
     // the sites the review started and ended in a day, and the robots whose
-    // job is a site office. This fixture's sites were counted as they
-    // started, and its builders on the days they worked: every site that
-    // still stands was started on a counted day.
+    // job is a site office. Every site that still stands was started on a
+    // counted day; the builders are in `ATownThatBuildsRoundTrips`.
     std::int64_t started = state->today.projectsStarted;
     std::int64_t finished = state->today.projectsFinished;
-    bool builders = false;
     for (const sim::DailyStats& day : state->history) {
         started += day.counted.projectsStarted;
         finished += day.counted.projectsFinished;
-        builders = builders || day.buildersEmployed > 0;
     }
     // A redevelopment's demolition is not counted as a site started.
     EXPECT_GE(started - finished,
               std::ranges::count_if(state->projects, [](const sim::Project& p) {
                   return p.reason != sim::ProjectReason::Redevelopment;
               }));
-    EXPECT_TRUE(builders);
     // And from version 27 every building names the style it is dressed in
     // (task I, step I1b): its massing and its roof, which change nothing a
     // robot does. The round trip above is what proves the key is written and
@@ -425,6 +421,8 @@ TEST(Save, ATownThatBuildsRoundTrips) {
     }
     EXPECT_TRUE(office);
     EXPECT_TRUE(demand);
+    EXPECT_TRUE(std::ranges::any_of(state->history,
+                                    [](const sim::DailyStats& day) { return day.buildersEmployed > 0; }));
     const sim::RoomIndex rooms(state->city);
     EXPECT_TRUE(std::ranges::any_of(state->items, [&](const sim::Item& item) {
         const auto where = rooms.Find(item.where);

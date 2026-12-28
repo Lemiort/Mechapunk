@@ -35,7 +35,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | seed-town | 9k | `City.hpp`, `SeedTownTests.cpp` |
 | city-streets | 16k | `World.hpp`, `City.hpp`, `CityRouting.cpp`, `CityStreetTests.cpp` |
 | city-styles | 10k | `City.hpp`, `City.cpp`, `CityStyle.cpp`, `CityStyleTests.cpp` |
-| city-venues | 16k | `City.hpp`, `Random.hpp`, `Venues.hpp`, `World.hpp`, `CityVenueStyleTests.cpp` |
+| city-venues | 17k | `City.hpp`, `Random.hpp`, `Venues.hpp`, `World.hpp`, `CityVenueStyleTests.cpp` |
 | validation | 23k | `World.hpp`, `Validation.cpp`, `Describe.cpp`, `ValidationTests.cpp` |
 | record-validation | 12k | `World.hpp`, `WorldInternal.hpp`, `ValidationRecords.cpp` |
 | guideway-validation | 12k | `Guideway.hpp`, `TrackLaying.hpp`, `City.hpp`, `ValidationGuideway.cpp` |
@@ -53,6 +53,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | careers-homes | 14k | `World.hpp`, `Careers.hpp`, `FreeHomes.hpp`, `CareersHomes.cpp`, `CareersHomesTests.cpp` |
 | free-homes | 3k | `FreeHomes.hpp`, `FreeHomes.cpp`, `FreeHomesTests.cpp` |
 | openings | 12k | `World.hpp`, `Openings.hpp`, `Openings.cpp`, `OpeningsTests.cpp` |
+| civic-offices | 6k | `City.hpp`, `CentreSettings.hpp`, `CivicOffices.hpp`, `CivicOffices.cpp`, `CivicOfficesTests.cpp` |
 | careers-sites | 15k | `World.hpp`, `Careers.hpp`, `Construction.hpp`, `CareersSitesTests.cpp` |
 | social | 20k | `World.hpp`, `Social.hpp`, `Social.cpp`, `SocialTests.cpp` |
 | life-cycle | 21k | `World.hpp`, `Construction.hpp`, `LifeCycle.cpp`, `LifeCycleTests.cpp` |
@@ -75,7 +76,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | wardrobe | 10k | `Wardrobe.hpp`, `Wardrobe.cpp`, `WardrobeTests.cpp` |
 | stocking | 23k | `CityStocking.cpp`, `ItemTests.cpp`, `Items.hpp`, `Ids.hpp`, `Random.hpp`, `City.hpp`, `World.hpp`, `Save.hpp`, `CityWorkplaceTypes.hpp` |
 | saves | 20k | `Save.hpp`, `Save.cpp`, `Migrations.hpp`, `Migrations.cpp`, `SaveTests.cpp`, `SaveFixtureTests.cpp` |
-| settings | 18k | `Settings.hpp`, `Settings.cpp`, `SettingsTests.cpp` |
+| settings | 18k | `Settings.hpp`, `CentreSettings.hpp`, `Settings.cpp`, `SettingsTests.cpp` |
 | basics | 4k | `GameTime.hpp`, `Ids.hpp`, `Random.hpp`, `Weather.hpp`, `GameTime.cpp`, `Random.cpp`, `Weather.cpp`, `RandomTests.cpp`, `WeatherTests.cpp` |
 | runner | 16k | `World.hpp`, `main.cpp`, `SpeedReport.hpp` |
 | speed-report | 1k | `SpeedReport.hpp`, `SpeedReport.cpp`, `SpeedReportTests.cpp` |
@@ -252,6 +253,7 @@ anonymous namespace. `docs/MODULES.md` says which files to open for a task.
 | `architect/` (`sim/include/mechapunk/sim/architect/`, `sim/src/architect/`) | The architect group (task S3, moved from `app/` in S3b, namespace `mechapunk`, no glm): the styles' tables (`BuildingStyles.cpp`) and the floor plans (`KitPlan.hpp`, `KitFloorplate.hpp`, `LabPlan.hpp`, `LabTowerHomes.hpp`, `LabMall.hpp`, `LabWorkGrid.hpp`; `LabInteriorPlan.cpp`, `LabInteriorWork.cpp`, `LabInteriorTower.cpp`, `LabInteriorMall.cpp`, `LabInteriorHomes.cpp`), so the sim can take its rooms from them; and `PlanRooms.hpp`/`PlanRooms.cpp` (`HomesOfFloor`, `RoomsOfPlan`: which of a floor's units are the homes and stores it holds, cut to the frames the view draws, task S5b; the workplaces' plan reads `WorkplacePlanParams`, `WorkspaceZonesOfFloor`, `WorkspaceCapacity` and `WorkplaceJobsEstimate` of task S5c, with a file-local copy of the plate helpers the view-frame cap reads until S6c); the pieces, walls and furniture stay in the game |
 | `Venues.hpp/.cpp` | `VenueRules` per venue kind (hours, price, effects, capacity), `StaffRules` (also police and crew rooms, and a site's office), `FindStaffRules`, `StaffPerShift`, `JobsAt`, `ShiftSlot` |
 | `Careers.hpp/.cpp` | Wages, promotions, firing, `ReviewJobs`, `JobShift`, `JobKey` |
+| `CivicOffices.hpp/.cpp` (private) | `ClerkOffices`: how many clerks each office of City Hall has a place for, by the population; `SetClerkShift`; `World::ReviewClerks`, which lets go of those above the places at night (REQ-305) |
 | `Openings.hpp/.cpp` (private) | `FindOpenJobs` (a site's office is an opening, its other rooms are not) and `Openings`, the lists a night's review of jobs shares |
 | `CareersHomes.cpp` | `ReviewHomes`: eviction, moving up, friends moving in together |
 | `Gangs.hpp` | Gangs (`Stance`, `GangRelation`, `Gang`) |
@@ -403,6 +405,7 @@ anonymous namespace. `docs/MODULES.md` says which files to open for a task.
 | When every train runs, the guideway's blocks and where trains hold | timetable | `Timetable.hpp`, `Timetable.cpp` |
 | The next ride, where a train is, a driver's run | timetable-queries | `TimetableQueries.cpp` |
 | What the metro answered, remembered for trip planning | ride-memory | `RideMemory.hpp`, `RideMemory.cpp` |
+| City Hall's clerks: how many, their hours and pay | civic-offices | `CivicOffices.hpp`, `CivicOffices.cpp` (private) |
 | Which jobs are open to a robot; who hears of them at night | openings | `Openings.hpp`, `Openings.cpp` (private) |
 | Which homes stand free at night, by rent | free-homes | `FreeHomes.hpp`, `FreeHomes.cpp` (private) |
 | A robot's trip as steps: its car, place, doors and platform end | routes | `Route.hpp`, `Route.cpp` |

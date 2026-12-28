@@ -16,6 +16,7 @@ add_executable(sim_tests
     RideMemoryTests.cpp
     TrackMarksTests.cpp
     OpeningsTests.cpp
+    CivicOfficesTests.cpp
     FreeHomesTests.cpp
     CareersHomesTests.cpp
     RouteTests.cpp

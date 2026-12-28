@@ -51,6 +51,7 @@ add_library(mechapunk_sim STATIC
     src/TimetableQueries.cpp
     src/RideMemory.cpp
     src/Openings.cpp
+    src/CivicOffices.cpp
     src/FreeHomes.cpp
     src/Route.cpp
     src/Elevators.cpp

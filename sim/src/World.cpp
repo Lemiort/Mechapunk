@@ -125,6 +125,7 @@ void World::Step() {
         CollectRent();
         AgeRobots();
         ReviewHomes();
+        ReviewClerks();
         ReviewJobs();
         ReviewGangs();
         FadeBonds();

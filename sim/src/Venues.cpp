@@ -330,7 +330,7 @@ std::uint32_t StaffPerShift(const Room& venue) noexcept {
 }
 
 std::uint32_t JobsAt(const Room& room) noexcept {
-    if (room.kind == RoomKind::Workspace) {
+    if (room.kind == RoomKind::Workspace || room.kind == RoomKind::CivicOffice) {
         return room.capacity;
     }
     if (const StaffRules* staff = FindStaffRules(room.kind)) {

@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <vector>
 
+#include "CivicOffices.hpp"
 #include "mechapunk/sim/Construction.hpp"
 #include "mechapunk/sim/Venues.hpp"
 
@@ -47,6 +48,12 @@ OpenJobs FindOpenJobs(const WorldState& state, const RoomIndex& rooms, EntityId 
             }
         }
     }
+    // REQ-305
+    for (const ClerkOffice& office : ClerkOffices(state.city, state.settings.civic, state.robots.size())) {
+        if (taken(*office.room) < office.places) {
+            open.jobs.push_back(office.room->id);
+        }
+    }
     // Site offices: the builders' jobs, asked for the same way but without the
     // skip above, since the office is the site's own room and stands only while
     // the project is up.
@@ -71,8 +78,12 @@ const OpenJobs& Openings::For(EntityId robot) {
 void Openings::Hire(EntityId robot, EntityId job) {
     const Room& room = *rooms_->Find(job)->room;
     const std::uint32_t holders = ++staff_[JobKey(room, robot)];
-    const std::uint32_t places =
-        room.kind == RoomKind::Workspace ? room.capacity : StaffPerShift(room);
+    std::uint32_t places = room.kind == RoomKind::Workspace ? room.capacity : StaffPerShift(room);
+    if (room.kind == RoomKind::CivicOffice) {
+        for (const ClerkOffice& office : ClerkOffices(state_->city, state_->settings.civic, state_->robots.size())) {
+            places = office.room->id == job ? office.places : places;
+        }
+    }
     if (holders >= places) {
         for (List& list : lists_) {
             list.known = false;

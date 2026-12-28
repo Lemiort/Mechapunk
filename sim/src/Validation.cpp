@@ -127,7 +127,7 @@ std::expected<void, std::string> ValidateWorldState(const WorldState& state) {
         // Metro depots (workplaces whose rooms are all crew rooms) carry no
         // building-level shift by design; their staff follow room-kind rules,
         // so the workplace shift checks don't apply to them.
-        if (building.kind == BuildingKind::Workplace &&
+        if ((building.kind == BuildingKind::Workplace || building.style == BuildingStyle::CityHall) &&
             std::any_of(building.rooms.begin(), building.rooms.end(),
                         [](const Room& room) {
                             return room.kind != RoomKind::CrewRoom;
@@ -136,7 +136,7 @@ std::expected<void, std::string> ValidateWorldState(const WorldState& state) {
              building.shift.lengthMinutes == 0 ||
              building.shift.lengthMinutes >= kMinutesPerDay ||
              building.shift.handsNeeded > 2)) {
-            return fail(std::format("Workplace '{}' has an invalid shift",
+            return fail(std::format("Building '{}' has an invalid shift",
                                     building.name));
         }
         EntityId previousRoom;

@@ -202,14 +202,9 @@ TEST(Economy, WagesAndSalesMoveBetweenAccounts) {
             venueWages += organization.yesterday.wages;
         }
     }
-    // Employers paid every wage; City Hall paid support to robots out of work.
-    std::int64_t support = 0;
-    for (const sim::Organization& organization : world.State().economy.organizations) {
-        if (organization.kind == sim::OrganizationKind::Government) {
-            support = organization.yesterday.wages;
-        }
-    }
-    EXPECT_EQ(employersWages - support, day.counted.wages);
+    // Employers paid every wage, City Hall those of its clerks; it books the
+    // support of robots out of work with them.
+    EXPECT_EQ(employersWages - day.counted.benefits, day.counted.wages);
     EXPECT_GT(venueWages, 0);
     EXPECT_GT(industryRevenue, 0);
 }

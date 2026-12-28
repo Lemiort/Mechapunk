@@ -260,7 +260,8 @@ void World::SettleEconomy() {
         const Books& books = organization.today;
         const std::int64_t profit =
             books.revenue - (books.wages + books.supplies + books.upkeep + books.rent);
-        std::int64_t payout = std::min(spare, profit) * static_cast<std::int64_t>(state_.settings.economy.dividendPercent) / 100;
+        // Never more than it can spare, also where the setting asks for more than the profit.
+        std::int64_t payout = std::min(spare, std::min(spare, profit) * static_cast<std::int64_t>(state_.settings.economy.dividendPercent) / 100);
         if (payout <= 0) {
             continue;
         }

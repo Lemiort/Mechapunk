@@ -20,6 +20,8 @@
 #include <string>
 #include <string_view>
 
+#include "mechapunk/sim/CentreSettings.hpp"
+
 namespace mechapunk::sim {
 
 // How crime and its policing run: the knobs a test turns to reach a corner
@@ -870,6 +872,7 @@ struct SimSettings {
     PopulationSettings population;
     SocialSettings social;
     VenuesSettings venues;
+    CivicSettings civic;
     MetroSettings metro;
     NavSettings nav;
     BodySettings body;

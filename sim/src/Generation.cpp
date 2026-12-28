@@ -16,6 +16,7 @@
 #include <unordered_set>
 #include <utility>
 #include <vector>
+#include "CivicOffices.hpp"
 #include "Names.hpp"
 #include "mechapunk/sim/Body.hpp"
 #include "mechapunk/sim/Venues.hpp"
@@ -89,7 +90,7 @@ EntityId AssignDorm(const RoomIndex& rooms, std::unordered_map<std::uint64_t, st
 // ever; a full city is generated with a job for everyone, so it is a bug.
 EntityId AssignJob(const RoomIndex& rooms, EntityId robot,
                    std::unordered_map<std::uint64_t, std::uint32_t>& staff, Pcg32& random,
-                   bool mayBeJobless) {
+                   bool mayBeJobless, const std::vector<ClerkOffice>& offices) {
     std::vector<const Room*> venues;
     for (const RoomKind kind : VenueKinds()) {
         for (const RoomRef& venue : rooms.RoomsOfKind(kind)) {
@@ -104,6 +105,12 @@ EntityId AssignJob(const RoomIndex& rooms, EntityId robot,
             if (staff[JobKey(*room.room, robot)] < StaffPerShift(*room.room)) {
                 venues.push_back(room.room);
             }
+        }
+    }
+    // City Hall's clerks, there from the first day (REQ-305).
+    for (const ClerkOffice& office : offices) {
+        if (staff[JobKey(*office.room, robot)] < office.places) {
+            venues.push_back(office.room);
         }
     }
     if (!venues.empty()) {
@@ -172,6 +179,8 @@ World World::Generate(const WorldParams& params) {
     state.city = GenerateCity(CityParams{.residents = params.robots, .city = params.settings.city},
                               cityRandom, state.ids);
 
+    SetClerkShift(state.city, params.settings.civic);
+    const std::vector<ClerkOffice> offices = ClerkOffices(state.city, params.settings.civic, params.robots);
     const RoomIndex rooms(state.city);
     Pcg32 population = Pcg32::FromSeed(params.seed, kPopulationStream);
     std::unordered_map<std::uint64_t, std::uint32_t> used;
@@ -187,7 +196,7 @@ World World::Generate(const WorldParams& params) {
         robot.id = state.ids.Allocate();
         robot.apartment = AssignDorm(rooms, used, population);
         robot.workspace = AssignJob(rooms, robot.id, staff, population,
-                                    params.settings.city.seedTown != 0);
+                                    params.settings.city.seedTown != 0, offices);
         robot.location = robot.apartment;
         robot.punctualityMinutes = population.UniformInt(
             static_cast<std::uint32_t>(params.settings.population.minPunctualityMinutes), static_cast<std::uint32_t>(params.settings.population.maxPunctualityMinutes));

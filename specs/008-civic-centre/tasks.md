@@ -77,9 +77,9 @@
 
 ### REQ-305 (CC4): clerks
 
-- [ ] T026 [P] [US2] Create `tests/CivicOfficesTests.cpp`: places follow the population between the least number and the desks; clerks are hired, walk to work and are paid by City Hall; places above the need close without a robot at work in them
-- [ ] T027 [US2] Create `sim/src/CivicOffices.cpp` with the nightly review, the staff rules of `CivicOffice` in `sim/src/Venues.cpp`, and data-model.md `Settings.civic.robotsPerClerk`, `Settings.civic.minClerks` and `Settings.civic.clerkWage` in `sim/src/Settings.cpp`
-- [ ] T028 [US2] Bump the save; run quickstart.md "Balance" for the city and the first 20 days of towns on seeds 1 to 4, write the figures beside those of T003 (SC-005), and close REQ-305 in `docs/requirements/civic-centre.md`
+- [X] T026 [P] [US2] Create `tests/CivicOfficesTests.cpp`: places follow the population between the least number and the desks; clerks are hired, walk to work and are paid by City Hall; places above the need close without a robot at work in them
+- [X] T027 [US2] Create `sim/src/CivicOffices.cpp` with the nightly review, the staff rules of `CivicOffice` in `sim/src/Venues.cpp`, and data-model.md `Settings.civic.robotsPerClerk`, `Settings.civic.minClerks` and `Settings.civic.clerkWage` in `sim/src/Settings.cpp`
+- [X] T028 [US2] Bump the save; run quickstart.md "Balance" for the city and the first 20 days of towns on seeds 1 to 4, write the figures beside those of T003 (SC-005), and close REQ-305 in `docs/requirements/civic-centre.md`
 
 ### REQ-306 (CC5): the clock and the pages
 
