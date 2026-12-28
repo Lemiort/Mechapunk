@@ -91,6 +91,7 @@ add_library(mechapunk_sim STATIC
     src/architect/BuildingPlan.cpp
     src/architect/LabInteriorPlan.cpp
     src/architect/LabInteriorWork.cpp
+    src/architect/MegaTower.cpp
     src/architect/LabInteriorTower.cpp
     src/architect/LabInteriorMall.cpp
     src/architect/LabInteriorHomes.cpp
