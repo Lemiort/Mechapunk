@@ -83,11 +83,13 @@ std::expected<void, std::string> ValidateCentre(const City& city) {
     if (centre.interchange != centre.corners[2]) {
         return fail("The metro's stop at the square is not at its south-west corner");
     }
-    // The lot of a building that stands is no longer kept free, so an id that
-    // names nothing would give its land away. The square is not
-    // built yet.
-    if (centre.square.IsValid()) {
-        return fail("The centre names a building the city does not have");
+    // REQ-311
+    const auto place = std::ranges::find(city.buildings, centre.square, &Building::id);
+    if (place == city.buildings.end() || place->style != BuildingStyle::Square ||
+        place->lotWidth != kSquareLotMeters || place->lotDepth != kSquareLotMeters ||
+        place->frontage != SquareFrontage(city) || place->rooms.size() != 1 ||
+        place->rooms.front().kind != RoomKind::Square || place->rooms.front().capacity != kSquarePlaces) {
+        return fail("The square is not the open lot in the middle");
     }
     // REQ-304
     const auto hall = std::ranges::find(city.buildings, centre.cityHall, &Building::id);

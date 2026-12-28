@@ -239,7 +239,7 @@ struct ElevatorWalk {
     WalkPoint insideTo{};
     WalkPoint doorTo{};
     // On the ground floor, the way round what stands between the doors and the
-    // street, from the doors out (`PastTheStair`).
+    // street, from the doors out (`LiftWayOut`).
     std::vector<WalkPoint> past;
 };
 

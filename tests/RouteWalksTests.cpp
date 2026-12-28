@@ -23,6 +23,7 @@
 #include "FloorRooms.hpp"
 #include "InteriorCut.hpp"
 #include "RouteWalks.hpp"
+#include "SquareSpots.hpp"
 #include "WaySources.hpp"
 #include "mechapunk/sim/World.hpp"
 
@@ -202,7 +203,11 @@ TEST(RouteWalks, EveryStepOfASavedRouteBeginsWhereTheStepBeforeEnds) {
             return cached->second;
         }
         std::vector<WalkPoint> way;
-        if (const auto ref = world.Rooms().Find(room); ref) {
+        if (const auto ref = world.Rooms().Find(room); ref && ref->room->kind == sim::RoomKind::Square) {
+            for (const glm::vec3& point : mechapunk::SquareWay(0, {})) {  // REQ-311
+                way.push_back({.position = point * kMeters});
+            }
+        } else if (ref) {
             const sim::Building* building = world.State().city.FindBuilding(ref->building->id);
             if (building != nullptr) {
                 const auto replan = replans
@@ -236,14 +241,12 @@ TEST(RouteWalks, EveryStepOfASavedRouteBeginsWhereTheStepBeforeEnds) {
         ways[room.value] = way;
         return way;
     };
-    // A street intersection, where the view places it: the saved city's
-    // millimetres of x and z at world scale, on the ground.
+    // A street intersection, where the view places it, on the ground.
     const auto nodePosition = [&](sim::NodeId node) {
         const sim::CityNode& saved = world.State().city.nodes.at(node.value);
         return glm::vec3{static_cast<float>(saved.x) * kMeters, 0.0F,
                          static_cast<float>(saved.z) * kMeters};
     };
-    // Whether a walk is stood at a point, exactly as the route put it there.
     const auto stands = [](const std::vector<WalkPoint>& walk, glm::vec3 position) {
         return std::ranges::any_of(walk, [&](const WalkPoint& point) {
             return glm::distance(point.position, position) < 1e-3F;
@@ -259,7 +262,9 @@ TEST(RouteWalks, EveryStepOfASavedRouteBeginsWhereTheStepBeforeEnds) {
     // One robot's whole route, step by step.
     const auto follow = [&](const sim::Robot& robot, const sim::City& city,
                             sim::RoutePlanner& routes) {
-        if (robot.activity != sim::RobotActivity::Walking || robot.route.empty()) {
+        // Off a train has its own test below.
+        if (robot.activity != sim::RobotActivity::Walking || robot.route.empty() ||
+            robot.route.front().kind == sim::StepKind::Alight) {
             return;
         }
         const std::vector<sim::RouteStep>& steps = robot.route;
@@ -273,9 +278,7 @@ TEST(RouteWalks, EveryStepOfASavedRouteBeginsWhereTheStepBeforeEnds) {
         const std::vector<WalkPoint> outWay = wayOf(robot.location);
         const std::vector<WalkPoint> inWay = wayOf(robot.destination);
         // One street way per Street step, in the route's order: the intersections
-        // the city's street planner walks between the step's two nodes, handed
-        // to the route code as spans over their own storage, as the view hands
-        // it its cache.
+        // the street planner walks between the step's two nodes.
         std::vector<std::vector<glm::vec3>> paths;
         std::vector<std::span<const glm::vec3>> streets;
         // A city that grew or had its grid rebuilt under a walk leaves the walk's
@@ -298,8 +301,7 @@ TEST(RouteWalks, EveryStepOfASavedRouteBeginsWhereTheStepBeforeEnds) {
             streets.push_back(paths.back());
         }
         // The car of the ride's train, posed on the platform its first ride
-        // boards at: the view poses it as it draws its train, and a step's
-        // doors are read against the car the step names.
+        // boards at, as the view poses it.
         std::optional<CarPose> car;
         for (const sim::RouteStep& step : steps) {
             if (step.kind != sim::StepKind::Ride || step.line >= city.lines.size()) {

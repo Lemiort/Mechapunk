@@ -36,6 +36,7 @@
 #include "Mesh.hpp"
 #include "Props.hpp"
 #include "RenderQueue.hpp"
+#include "RoomSpots.hpp"
 #include "Scene.hpp"
 #include "Selection.hpp"
 #include "SimulationHost.hpp"
@@ -404,15 +405,6 @@ private:
     [[nodiscard]] std::size_t SpotFor(sim::EntityId robot, sim::EntityId room,
                                       bool home, std::size_t count, double tick,
                                       std::size_t staffSpots, bool staff) const;
-    // The spots, first to last (exclusive), for staff or for guests.
-    [[nodiscard]] static std::pair<std::size_t, std::size_t> SpotRange(std::size_t count,
-                                                                       std::size_t staffSpots,
-                                                                       bool staff);
-    // Gives the robots in or walking to `rooms` a spot each, in order of
-    // arrival, so nobody shares one while another is free. A robot keeps its
-    // spot from frame to frame, and a robot walking out keeps the one it left
-    // from.
-    void AssignSpots(const WorldFrame& frame, const std::vector<RoomPlan>& rooms);
     // The rooms of a floor of a building, read off its re-plan (`ReplanOf`)
     // and cached; nothing for a building gone from the city.
     const std::vector<RoomPlan>& RoomsOn(sim::EntityId building, std::uint32_t floor);
@@ -454,6 +446,14 @@ private:
     ParkPlan parks_;
     // The central square on its block, once: it never changes. REQ-303
     void AddSquare();
+    // The central square's visitors (CitySquare.cpp, REQ-311): the middle of the
+    // square, its room with its spots (null without a square), the ways from
+    // them, and the figures.
+    [[nodiscard]] glm::vec3 SquareMiddle() const;
+    const RoomPlan* SquarePlan();
+    [[nodiscard]] RoomWays SquareWays(const sim::Building& square) const;
+    void SubmitSquareRobots(const WorldFrame& frame, const Selection& selection);
+    RoomPlan squarePlan_;
     // The clock on City Hall's tower: its faces once, its hands every frame, at
     // every level of detail and not while the building is open. REQ-306
     void AddClock();
@@ -598,14 +598,12 @@ private:
     std::map<std::pair<std::uint64_t, std::uint32_t>, std::vector<glm::vec3>>
         stationRoutes_;
     std::map<std::uint64_t, RoomWays> roomWays_;
+    // By building and upper floor: the ground floor's way from the lifts.
+    std::map<std::pair<std::uint64_t, std::uint32_t>, Walk> liftWays_;
     // Spots of robots in, heading to or just leaving the rooms of the open
     // floor, by robot. A robot keeps its spot while it stays, and starts
     // its walk out from it.
-    struct AssignedSpot {
-        sim::EntityId room;
-        std::size_t spot{};
-    };
-    std::unordered_map<std::uint64_t, AssignedSpot> assignedSpots_;
+    RoomSpots spots_;
     Walk walk_;  // Scratch for RobotPosition.
     // Metro drivers on shift, by id: the rank of their train in its line,
     // rebuilt each frame before robots are drawn.

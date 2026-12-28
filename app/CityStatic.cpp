@@ -134,7 +134,7 @@ void CityView::AddSquare() {
     if (!city_.centre) {
         return;
     }
-    const vec3 middle = (NodePosition(city_.centre->corners[0]) + NodePosition(city_.centre->corners[3])) * 0.5F;
+    const vec3 middle = SquareMiddle();
     const SquareShape& square = ShapeOfSquare();
     for (const SquareSlab& slab : square.slabs) {
         statics_.push_back({.mesh = assets_.cube.get(),

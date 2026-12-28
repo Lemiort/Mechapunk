@@ -99,9 +99,9 @@ TEST(Centre, TheBlocksRoundTheSquareHaveTheirLengthsAndStreets) {
 TEST(Centre, TheDormitoryAndTheWorkshopFaceTheSquare) {
     for (std::uint64_t seed = 1; seed <= 10; ++seed) {
         const sim::City city = Generate(seed, true, 30);
-        // City Hall and the station are the first buildings of all.
-        const sim::Building& dormitory = city.buildings.at(2);
-        const sim::Building& workshop = city.buildings.at(3);
+        // City Hall, the station and the square are the first buildings of all.
+        const sim::Building& dormitory = city.buildings.at(3);
+        const sim::Building& workshop = city.buildings.at(4);
         EXPECT_EQ(dormitory.frontage,
                   sim::FrontageAtSquare(city, sim::SquareSide::West, dormitory.lotWidth));
         EXPECT_EQ(workshop.frontage,
@@ -132,14 +132,18 @@ TEST(Centre, TheSameSeedGivesTheSameCentre) {
 TEST(Centre, NothingFitsOnTheLandOfTheCentre) {
     const sim::City city = Generate(1, true, 30);
     std::vector<sim::LandRect> kept = sim::CentreLand(city);
-    // City Hall and the station stand, so their lots are taken as any building's is.
-    ASSERT_EQ(kept.size(), 2U);
+    // City Hall, the station and the square stand, so their lots are taken as
+    // any building's is; the strip of the tracks is left.
+    ASSERT_EQ(kept.size(), 1U);
     const sim::Building& hall = city.buildings.at(0);
     ASSERT_EQ(hall.id, city.centre->cityHall);
     kept.push_back(sim::LotRect(city, hall.frontage, hall.lotWidth, hall.lotDepth));
     const sim::Building& station = city.buildings.at(1);
     ASSERT_EQ(station.id, city.centre->station);
     kept.push_back(sim::LotRect(city, station.frontage, station.lotWidth, station.lotDepth));
+    const sim::Building& square = city.buildings.at(2);
+    ASSERT_EQ(square.id, city.centre->square);
+    kept.push_back(sim::LotRect(city, square.frontage, square.lotWidth, square.lotDepth));
     // Every map of the land keeps it, also one made without `LandOf`.
     const sim::LandMap land(city);
     EXPECT_TRUE(land.Fits(kept.back()));
@@ -293,7 +297,14 @@ TEST(Centre, CityHallStandsNorthOfTheSquareFromDayOne) {
         EXPECT_TRUE(station->entrance == city.centre->corners[2] || station->entrance == city.centre->corners[3]);
         ASSERT_EQ(station->rooms.size(), 1U);
         EXPECT_EQ(station->rooms.front().kind, sim::RoomKind::StationHall);
-        EXPECT_EQ(sim::BuildingsButCivic(city) + 2, city.buildings.size());
+        // REQ-311
+        const sim::Building* square = city.FindBuilding(city.centre->square);
+        ASSERT_NE(square, nullptr);
+        EXPECT_EQ(square->style, sim::BuildingStyle::Square);
+        EXPECT_EQ(square->frontage, sim::SquareFrontage(city));
+        ASSERT_EQ(square->rooms.size(), 1U);
+        EXPECT_EQ(square->rooms.front().kind, sim::RoomKind::Square);
+        EXPECT_EQ(sim::BuildingsButCivic(city) + 3, city.buildings.size());
     }
 }
 
@@ -354,10 +365,21 @@ TEST(Centre, ABrokenCentreIsRefused) {
     city.buildings.front().rooms.front().kind = sim::RoomKind::Workspace;
     EXPECT_FALSE(sim::ValidateCentre(city));
     city = good;
-    city.buildings.at(2).kind = sim::BuildingKind::Civic;
+    city.buildings.at(3).kind = sim::BuildingKind::Civic;
     EXPECT_FALSE(sim::ValidateCentre(city));
     city = good;
-    city.buildings.at(2).style = sim::BuildingStyle::CentralStation;
+    city.buildings.at(3).style = sim::BuildingStyle::CentralStation;
+    EXPECT_FALSE(sim::ValidateCentre(city));
+    // The square with another room, another capacity or another lot.
+    // REQ-311
+    city = good;
+    city.buildings.at(2).rooms.front().kind = sim::RoomKind::Bar;
+    EXPECT_FALSE(sim::ValidateCentre(city));
+    city = good;
+    city.buildings.at(2).rooms.front().capacity += 1;
+    EXPECT_FALSE(sim::ValidateCentre(city));
+    city = good;
+    city.buildings.at(2).lotWidth -= 1;
     EXPECT_FALSE(sim::ValidateCentre(city));
     // A building the city does not have would give the lot's land away.
     for (sim::EntityId sim::CityCentre::*building :

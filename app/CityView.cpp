@@ -73,9 +73,11 @@ bool IsSite(const sim::Building& building) {
 // it as the scaffold a site is, though a building coming down holds no site
 // office room to say so. Projects are sorted by building id, so the lookup is
 // a binary search, the way `IsUnderConstruction` (Construction.hpp) does it.
-// How high it is drawn: the station's hall is one floor under a high vault.
+// How high it is drawn: the station's hall is one floor under a high vault, and
+// the square is open ground, so its box hides nobody from the mouse.
 float HeightOf(const sim::Building& building) {
     return building.style == sim::BuildingStyle::CentralStation ? kStationHeightMeters * kS
+           : building.style == sim::BuildingStyle::Square       ? 0.2F * kS  // Its paving.
                                                                 : static_cast<float>(building.floors) * CityView::kFloorHeight;
 }
 
@@ -348,7 +350,11 @@ void CityView::UpdateCity(const sim::City& city,
     rooms_ = sim::RoomIndex(city_);
     floorRooms_.clear();
     roomWays_.clear();
-    assignedSpots_.clear();
+    liftWays_.clear();
+    // The square's visitors stay where they are (REQ-311).
+    const auto elsewhere = [this](const auto& entry) { return entry.second.room != squarePlan_.room; };
+    std::erase_if(spots_.taken, elsewhere);
+    std::erase_if(spots_.leaving, elsewhere);
     crewLines_.clear();
     driverPlans_.clear();
     std::vector<std::pair<const sim::Building*, bool>> changed;
@@ -491,12 +497,21 @@ void CityView::Submit(RenderQueue& queue, const WorldFrame& frame,
         if (const sim::Building* building = city_.FindBuilding(selection.building)) {
             OpenInteriorOf(*building);
         }
-        AssignSpots(frame, RoomsOn(selection.building, openFloor));
     } else {
-        assignedSpots_.clear();
         // No building open: the cutaway's re-plan and its batches go with it.
         interior_.reset();
     }
+    // The rooms whose robots are to be seen: the open floor's and the square.
+    std::vector<const RoomPlan*> seen;
+    if (open != shapes_.end()) {
+        for (const RoomPlan& room : RoomsOn(selection.building, openFloor)) {
+            seen.push_back(&room);
+        }
+    }
+    if (const RoomPlan* square = SquarePlan()) {
+        seen.push_back(square);
+    }
+    spots_ = AssignRoomSpots(frame.robots, seen, squarePlan_.room, spots_);
     navLines_.clear();
     if (showNavigation) {
         AddNavigation(selection.building, openFloor);
@@ -576,6 +591,7 @@ void CityView::Submit(RenderQueue& queue, const WorldFrame& frame,
              .position = position + vec3{0.0F, 1.0F * scale, 0.0F},
              .radius = kWalkerPickRadius * (scale / kS)});
     }
+    SubmitSquareRobots(frame, selection);
     PlaceTrains(renderTick);
     SubmitIntercity(queue, frame, cast, renderTick);
     if (open != shapes_.end()) {

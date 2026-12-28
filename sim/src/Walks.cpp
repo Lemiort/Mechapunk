@@ -104,7 +104,12 @@ std::vector<RouteStep> World::PlanRoute(const Robot& robot, EntityId fromRoomId,
         RouteStep step;
         step.kind = StepKind::Indoors;
         step.starts = t;
-        step.ends = t + (streetDoor ? 0.0 : static_cast<double>(nav.indoorSeconds) / 60.0);
+        // Across the paving to a bench or a group, or back to the corner.
+        // REQ-311
+        const bool square = ref.room->kind == RoomKind::Square;
+        step.ends = t + (square       ? static_cast<double>(kSquareWalkMeters) / kWalkingMetersPerMinute * factor
+                         : streetDoor ? 0.0
+                                      : static_cast<double>(nav.indoorSeconds) / 60.0);
         step.building = building.id;
         step.room = ref.room->id;
         route.push_back(step);

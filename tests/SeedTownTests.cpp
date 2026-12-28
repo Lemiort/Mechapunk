@@ -66,7 +66,7 @@ TEST(SeedTown, HasTheRoomsAskedFor) {
     // plate, and the ground floor's beds are rooms too.
     const mechapunk::LabInterior interior = mechapunk::PlanInterior(
         mechapunk::HabitatPlanParams(
-            city.buildings.at(2), std::array<std::uint16_t, 4>{40, 30, 20, 10}));
+            city.buildings.at(3), std::array<std::uint16_t, 4>{40, 30, 20, 10}));
     std::uint32_t beds = 0;
     for (const mechapunk::LabFloorPlan& floorPlan : interior.floors) {
         for (const mechapunk::LabUnit& unit : floorPlan.units) {
@@ -98,7 +98,7 @@ TEST(SeedTown, HasTheRoomsAskedFor) {
     }
     EXPECT_GE(places, 3U * static_cast<std::uint32_t>(settings.minWorkspaceSize));
     // Floors of homes plus the ground floor.
-    EXPECT_EQ(city.buildings.at(2).floors, 7U);
+    EXPECT_EQ(city.buildings.at(3).floors, 7U);
     for (const sim::Building& building : city.buildings) {
         for (const sim::Room& room : building.rooms) {
             if (room.kind == sim::RoomKind::Apartment) {
@@ -112,15 +112,15 @@ TEST(SeedTown, HasTheRoomsAskedFor) {
 TEST(SeedTown, ItsBuildingsStandOnTheLandAndTheRestStaysFree) {
     const sim::City city = SeedTown(3);
     // Generation writes no plots (task X, step X7c2): the land decides what
-    // is free. City Hall and the station come first; the town's two buildings stand on the street - each on a
+    // is free. City Hall, the station and the square come first; the town's two buildings stand on the street - each on a
     // frontage, at a different node, the dormitory in the middle and the
     // workshop next to it - and the land near a node no building stands on
     // stays free for the town's growth.
-    ASSERT_EQ(city.buildings.size(), 4U);
+    ASSERT_EQ(city.buildings.size(), 5U);
     for (const sim::Building& building : city.buildings) {
         EXPECT_TRUE(building.frontage.IsSet()) << building.name;
     }
-    EXPECT_NE(city.buildings[2].entrance.value, city.buildings[3].entrance.value);
+    EXPECT_NE(city.buildings[3].entrance.value, city.buildings[4].entrance.value);
     const sim::LandMap land = sim::LandOf(city);
     EXPECT_TRUE(sim::FindFrontage(city, land, sim::NodeId{0}, 26, 22, 2).has_value())
         << "the land near the first node stays free";

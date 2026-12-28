@@ -300,7 +300,12 @@ TEST(Newcomers, AJobInAUnitThatClosesIsDropped) {
     sim::EntityId unit;
     for (const sim::Building& building : state.city.buildings) {
         for (const sim::Room& room : building.rooms) {
-            if (building.kind == sim::BuildingKind::Habitat && sim::IsVenue(room.kind) && sim::JobsAt(room) > 0) {
+            // One that is shut at midnight, when a unit closes: a bar has guests then.
+            if (building.kind == sim::BuildingKind::Habitat && sim::IsVenue(room.kind) && sim::JobsAt(room) > 0 &&
+                !sim::IsOpen(*sim::FindVenueRules(room.kind), 0) &&
+                std::ranges::any_of(state.robots, [&](const sim::Robot& robot) {
+                    return robot.workspace == room.id && robot.activity == sim::RobotActivity::Resting;
+                })) {
                 going = &building;
                 unit = room.id;
             }

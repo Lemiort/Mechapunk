@@ -75,7 +75,7 @@ TEST(Economy, EverythingHasAnOwnerFromTheStart) {
             const sim::Sector expected = room.kind == sim::RoomKind::Workspace ? sim::Sector::Industry
                 : room.kind == sim::RoomKind::CrewRoom ? sim::Sector::Transit
                     : room.kind == sim::RoomKind::PoliceStation || room.kind == sim::RoomKind::CivicOffice ||
-                            room.kind == sim::RoomKind::StationHall
+                            room.kind == sim::RoomKind::StationHall || room.kind == sim::RoomKind::Square
                         ? sim::Sector::Government
                         : sim::Sector::Venues;
             EXPECT_EQ(owner->sector, expected);
@@ -245,7 +245,9 @@ TEST(Economy, WorkersBorrowToPayTheirBills) {
     sim::WorldState state = start.State();
     sim::Robot* borrower = nullptr;
     for (sim::Robot& robot : state.robots) {
-        if (robot.workspace.IsValid() && robot.activity == sim::RobotActivity::Resting) {
+        // One that never had a loan: only the first is remembered.
+        if (robot.workspace.IsValid() && robot.activity == sim::RobotActivity::Resting &&
+            start.LoanOf(robot.id) == nullptr) {
             borrower = &robot;
             break;
         }

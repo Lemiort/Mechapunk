@@ -52,6 +52,9 @@ const CityView::RoomWays* CityView::WaysOf(sim::EntityId room) {
     if (!ref) {
         return nullptr;
     }
+    if (ref->room->kind == sim::RoomKind::Square) {
+        return &roomWays_.emplace(room.value, SquareWays(*ref->building)).first->second;
+    }
     const auto shape = shapes_.find(ref->building->id.value);
     if (shape == shapes_.end()) {
         return nullptr;
@@ -107,100 +110,10 @@ std::size_t CityView::SpotFor(sim::EntityId robot, sim::EntityId room, bool home
         const std::size_t resident = found != residentIndex_.end() ? found->second : 0;
         return std::min<std::size_t>((2 * resident) + (night ? 0 : 1), count - 1);
     }
-    if (const auto found = assignedSpots_.find(robot.value);
-        found != assignedSpots_.end() && found->second.room == room &&
-        found->second.spot >= first && found->second.spot < last) {
-        return found->second.spot;
+    if (const auto found = spots_.Find(robot.value, room); found && *found >= first && *found < last) {
+        return *found;
     }
     return first + (static_cast<std::size_t>((robot.value * 2654435761ULL) >> 11U) % (last - first));
-}
-
-std::pair<std::size_t, std::size_t> CityView::SpotRange(std::size_t count,
-                                                        std::size_t staffSpots, bool staff) {
-    if (staffSpots == 0 || staffSpots >= count) {
-        return {0, count};
-    }
-    return staff ? std::pair{count - staffSpots, count}
-                 : std::pair{std::size_t{0}, count - staffSpots};
-}
-
-void CityView::AssignSpots(const WorldFrame& frame, const std::vector<RoomPlan>& rooms) {
-    // Robots in a room or heading to it, earliest arrival first.
-    std::unordered_map<std::uint64_t, std::vector<std::pair<sim::Tick, std::uint64_t>>>
-        visitors;
-    std::unordered_map<std::uint64_t, std::size_t> spotCounts;
-    std::unordered_map<std::uint64_t, std::size_t> staffCounts;
-    for (const RoomPlan& room : rooms) {
-        if (!room.home && !room.spots.empty()) {
-            visitors[room.room.value];
-            spotCounts[room.room.value] = room.spots.size();
-            staffCounts[room.room.value] = room.staffSpots;
-        }
-    }
-    // Robots at, or on their way to, the venue they work at.
-    std::unordered_set<std::uint64_t> staff;
-    for (const RobotFrame& robot : frame.robots) {
-        if (robot.workspace.IsValid() &&
-            (robot.workspace == robot.location || robot.workspace == robot.destination)) {
-            staff.insert(robot.id.value);
-        }
-    }
-    std::unordered_map<std::uint64_t, AssignedSpot> next;
-    for (const RobotFrame& robot : frame.robots) {
-        const bool walking = robot.activity == sim::RobotActivity::Walking;
-        const sim::EntityId room = walking ? robot.destination : robot.location;
-        if (const auto found = visitors.find(room.value); found != visitors.end()) {
-            found->second.emplace_back(robot.arrivesAt, robot.id.value);
-        }
-        // A robot on its way out keeps the spot it left from.
-        if (walking) {
-            if (const auto kept = assignedSpots_.find(robot.id.value);
-                kept != assignedSpots_.end() && kept->second.room == robot.location) {
-                next[robot.id.value] = kept->second;
-            }
-        }
-    }
-    for (auto& [roomValue, robots] : visitors) {
-        std::ranges::sort(robots);
-        const std::size_t count = spotCounts.at(roomValue);
-        const sim::EntityId room{roomValue};
-        std::vector<bool> taken(count, false);
-        std::vector<std::uint64_t> newcomers;
-        const std::size_t staffSpots = staffCounts.at(roomValue);
-        // Robots keep the spots they already had.
-        for (const auto& [arrives, id] : robots) {
-            const auto had = assignedSpots_.find(id);
-            const auto [first, last] = SpotRange(count, staffSpots, staff.contains(id));
-            if (had != assignedSpots_.end() && had->second.room == room &&
-                had->second.spot >= first && had->second.spot < last &&
-                !taken[had->second.spot]) {
-                taken[had->second.spot] = true;
-                next[id] = had->second;
-            } else {
-                newcomers.push_back(id);
-            }
-        }
-        // Newcomers take their favourite free spot, or the next free one.
-        for (const std::uint64_t id : newcomers) {
-            const auto [first, last] = SpotRange(count, staffSpots, staff.contains(id));
-            const std::size_t range = last - first;
-            const std::size_t favourite =
-                static_cast<std::size_t>((id * 2654435761ULL) >> 11U) % range;
-            std::size_t spot = first + favourite;
-            for (std::size_t step = 0; step < range; ++step) {
-                const std::size_t candidate = first + ((favourite + step) % range);
-                if (!taken[candidate]) {
-                    spot = candidate;
-                    break;
-                }
-            }
-            if (spot < count) {
-                taken[spot] = true;
-            }
-            next[id] = {.room = room, .spot = spot};
-        }
-    }
-    assignedSpots_ = std::move(next);
 }
 
 void CityView::SubmitFloorRobots(RenderQueue& queue, const WorldFrame& frame,

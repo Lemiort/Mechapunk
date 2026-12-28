@@ -202,6 +202,7 @@ const std::array kEntries{
     MECHAPUNK_SETTING(intercity, firstArrivalMinute, 240, 1200),
     MECHAPUNK_SETTING(intercity, minutesBetween, 60, 720),
     MECHAPUNK_SETTING(intercity, standMinutes, 5, 45),
+    MECHAPUNK_SETTING(square, rainPercent, 0, 100),
     MECHAPUNK_SETTING(metro, minBuildings, 0, 1000),
     MECHAPUNK_SETTING(metro, stationSpacingMeters, 1, 100000),
     MECHAPUNK_SETTING(metro, lineSpacingMeters, 1, 100000),

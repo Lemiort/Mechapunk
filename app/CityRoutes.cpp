@@ -113,14 +113,19 @@ std::optional<CityView::Placement> CityView::FollowRoute(const RobotFrame& robot
                     .insideTo = point(step.toFloor, true),
                     .doorTo = point(step.toFloor, false)};
             const InteriorRead& ground = replan.reads.at(replan.floorRead.at(0));
-            for (NavPoint at : PastTheStair(ground.params)) {
-                at.position -= glm::vec3{static_cast<float>(ground.params.lotWidth) * 0.5F, 0.0F,
-                                         static_cast<float>(ground.params.lotDepth) * 0.5F};
-                walk.past.push_back({.position = ToWorld(shape->second, 0, at.position),
-                                     .spread = 0.0F,
-                                     .building = building->id,
-                                     .floor = 0});
+            const std::uint32_t upper = std::max(step.fromFloor, step.toFloor);
+            const auto [past, added] = liftWays_.try_emplace({building->id.value, upper});
+            if (added) {
+                for (NavPoint at : LiftWayOut(ground.params, ground.interior, upper)) {
+                    at.position -= glm::vec3{static_cast<float>(ground.params.lotWidth) * 0.5F, 0.0F,
+                                             static_cast<float>(ground.params.lotDepth) * 0.5F};
+                    past->second.push_back({.position = ToWorld(shape->second, 0, at.position),
+                                            .spread = 0.0F,
+                                            .building = building->id,
+                                            .floor = 0});
+                }
             }
+            walk.past = past->second;
         }
         elevators.push_back(walk);
     }
@@ -154,6 +159,10 @@ std::optional<CityView::Placement> CityView::FollowRoute(const RobotFrame& robot
         toWorld(HallWay(first.platform, first.place), hall);
     }
     const bool inHall = alights && current - steps.data() < 2;
+    // Across the square, life size like those who sit there.
+    // REQ-311
+    const auto crossed = rooms_.Find(current->room);
+    const bool onSquare = current->kind == sim::StepKind::Indoors && crossed && crossed->room->kind == sim::RoomKind::Square;
     walk_ = route_detail::StepPoints(city_, steps, robot,
                                      route_detail::RouteWalks{.outWay = outWay,
                                                              .inWay = inWay,
@@ -215,7 +224,7 @@ std::optional<CityView::Placement> CityView::FollowRoute(const RobotFrame& robot
             return waiting;
         }
     }
-    auto placed = FollowWalk(robot, start, end, renderTick, inHall || current->kind == sim::StepKind::Ride);
+    auto placed = FollowWalk(robot, start, end, renderTick, inHall || onSquare || current->kind == sim::StepKind::Ride);
     if (placed && current->kind == sim::StepKind::Ride &&
         renderTick - current->starts > sim::kDwellMinutes &&
         current->ends - renderTick > sim::kDwellMinutes) {

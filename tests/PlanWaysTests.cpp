@@ -262,6 +262,42 @@ TEST(PlanWays, EverySpotWayOutPassesWallsOnlyAtDoors) {
     EXPECT_GT(ways, 100U);
 }
 
+// Lift riders walk from the lift's door to the street without crossing a wall.
+// REQ-113
+TEST(PlanWays, LiftRidersGoRoundTheCore) {
+    std::size_t lifts = 0;
+    for (const std::uint64_t seed : {3ULL, 11ULL, 12ULL}) {
+        const sim::City city = Generate(seed, 1000);
+        for (const sim::Building& building : city.buildings) {
+            if (!mechapunk::HasKit(building.style) || building.floors < 2) {
+                continue;
+            }
+            const mechapunk::InteriorReplan replan = mechapunk::ReplanInterior(building, {});
+            const mechapunk::InteriorRead& ground = replan.reads.at(replan.floorRead.at(0));
+            const auto walls = ChestWallsOf(ground, 0);
+            const glm::vec3 shift{static_cast<float>(ground.params.lotWidth) * 0.5F, 0.0F,
+                                  static_cast<float>(ground.params.lotDepth) * 0.5F};
+            for (const mechapunk::NavPoint& door : mechapunk::LiftDoors(ground.params, ground.interior, 0)) {
+                ++lifts;
+                for (std::uint32_t floor = 1; floor < building.floors; ++floor) {
+                    glm::vec3 at = door.position;
+                    const auto way = mechapunk::LiftWayOut(ground.params, ground.interior, floor);
+                    EXPECT_FALSE(way.empty()) << building.name;
+                    for (const mechapunk::NavPoint& point : way) {
+                        for (const mechapunk::KitPiece* wall : walls) {
+                            EXPECT_FALSE(Crosses(at - shift, point.position - shift, wall->minimum, wall->maximum))
+                                << seed << " " << building.name << " floor " << floor << " from " << at.x << ", " << at.z
+                                << " to " << point.position.x << ", " << point.position.z;
+                        }
+                        at = point.position;
+                    }
+                }
+            }
+        }
+    }
+    EXPECT_GT(lifts, 20U);
+}
+
 // The way out from every unit's door of every upper floor of every style's
 // building - the rooms' doors, `Filled`'s homes and workplaces alike: a
 // corridor floor where a link stands between the core and the corridor

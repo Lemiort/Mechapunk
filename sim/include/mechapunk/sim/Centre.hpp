@@ -44,6 +44,10 @@ inline constexpr std::uint32_t kStationWidthMeters = 60;
 inline constexpr std::uint32_t kStationDepthMeters = 110;
 // More than two full trains of newcomers.
 inline constexpr std::uint32_t kStationHallPlaces = 1000;
+// How many the square has a seat or a place to stand for, and how far it is
+// from its corner to such a place, about.
+inline constexpr std::uint32_t kSquarePlaces = 120;
+inline constexpr std::uint32_t kSquareWalkMeters = 70;
 inline constexpr std::int32_t kStripWidthMeters = 16;
 inline constexpr std::int32_t kStripLengthMeters = 4000;
 
@@ -98,6 +102,12 @@ void RaiseCityHall(City& city, EntityIdAllocator& ids, std::uint32_t deskArea);
 // centre and no station yet.
 // REQ-308
 void RaiseStation(City& city, EntityIdAllocator& ids);
+
+// Raises the square itself: a lot without a building on it, with one room under
+// the open sky that anybody may visit. The city must have a centre and no
+// square yet.
+// REQ-311
+void RaiseSquare(City& city, EntityIdAllocator& ids);
 
 // The buildings that are not civic: what a town has built for itself, by which
 // it earns its metro (`metro.minBuildings`).

@@ -7,6 +7,7 @@
 #include <span>
 #include <string_view>
 
+#include "mechapunk/sim/Centre.hpp"
 #include "mechapunk/sim/City.hpp"
 #include "mechapunk/sim/GameTime.hpp"
 
@@ -153,11 +154,34 @@ constexpr VenueRules kTheater{.label = "theater",
                               .maxCapacity = 80,
     .staff = {.shiftStarts = {Hour(17)}, .shifts = 1, .lengthMinutes = 480, .wage = 105, .guestsPerWorker = 20}};
 
+// The central square: free, always open, better the more robots are there. A
+// visit spans at least one change of needs, which come every half an hour.
+// REQ-311
+constexpr VenueRules kSquare{.label = "square",
+                             .opensAt = 0,
+                             .closesAt = 0,
+                             .price = 0,
+                             .effects = {.charge = 0, .condition = 0,
+                                         .social = 18, .fun = 3},
+                             .socialPerGuest = 1,
+                             .socialGuestCap = 10,
+                             .minVisitMinutes = 30,
+                             .maxVisitMinutes = 90,
+                             .minCapacity = kSquarePlaces,
+                             .maxCapacity = kSquarePlaces,
+                             .staff = {}};
+
 constexpr std::array kVenueKinds{RoomKind::Bar,         RoomKind::Diner,
                                  RoomKind::ChargingBay, RoomKind::RepairShop,
                                  RoomKind::Arcade,      RoomKind::Shop,
                                  RoomKind::Clinic,      RoomKind::BlackMarket,
                                  RoomKind::Cinema,      RoomKind::Theater};
+constexpr std::array kPlacesToVisit = [] {
+    std::array<RoomKind, kVenueKinds.size() + 1> places{};
+    std::ranges::copy(kVenueKinds, places.begin());
+    places.back() = RoomKind::Square;
+    return places;
+}();
 
 constexpr std::array<std::string_view, 8> kBarNames{
     "The Rusty Diode", "Chrome Lounge",  "Byte & Brew",   "The Overclock",
@@ -236,12 +260,13 @@ const VenueRules* FindVenueRules(RoomKind kind) noexcept {
             return &kCinema;
         case RoomKind::Theater:
             return &kTheater;
+        case RoomKind::Square:
+            return &kSquare;
         case RoomKind::Apartment:
         case RoomKind::Workspace:
         case RoomKind::VacantStore:
         case RoomKind::CivicOffice:
         case RoomKind::StationHall:
-        case RoomKind::Square:
             return nullptr;
     }
     return nullptr;
@@ -249,7 +274,7 @@ const VenueRules* FindVenueRules(RoomKind kind) noexcept {
 
 const StaffRules* FindStaffRules(RoomKind kind) noexcept {
     const VenueRules* venue = FindVenueRules(kind);
-    if (venue != nullptr) {
+    if (venue != nullptr && kind != RoomKind::Square) {
         return &venue->staff;
     }
     switch (kind) {
@@ -264,7 +289,15 @@ const StaffRules* FindStaffRules(RoomKind kind) noexcept {
     }
 }
 
-bool IsVenue(RoomKind kind) noexcept { return FindVenueRules(kind) != nullptr; }
+bool CanVisit(RoomKind kind) noexcept { return FindVenueRules(kind) != nullptr; }
+
+bool IsVenue(RoomKind kind) noexcept { return CanVisit(kind) && kind != RoomKind::Square; }
+
+std::int64_t PriceOfVisit(const VenueRules& rules, std::uint32_t pricePercent) noexcept {
+    return rules.price == 0
+               ? 0
+               : std::max<std::int64_t>(1, static_cast<std::int64_t>(rules.price) * pricePercent / 100);
+}
 
 bool IsOpen(const VenueRules& rules, std::uint32_t minuteOfDay) noexcept {
     if (rules.opensAt == rules.closesAt) {
@@ -286,6 +319,7 @@ std::uint32_t MinutesUntilClose(const VenueRules& rules,
 }
 
 std::span<const RoomKind> VenueKinds() noexcept { return kVenueKinds; }
+std::span<const RoomKind> PlacesToVisit() noexcept { return kPlacesToVisit; }
 
 std::span<const std::string_view> VenueNames(RoomKind kind) noexcept {
     switch (kind) {

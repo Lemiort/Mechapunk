@@ -84,7 +84,7 @@ std::expected<World, std::string> World::FromState(WorldState state) {
 
 bool World::IsGuestTrip(const Robot& robot, EntityId destination) const {
     const auto room = rooms_.Find(destination);
-    return room && IsVenue(room->room->kind) && destination != robot.workspace &&
+    return room && CanVisit(room->room->kind) && destination != robot.workspace &&
            destination != robot.patrol;
 }
 
@@ -119,6 +119,7 @@ void World::Step() {
               .minutes = static_cast<std::uint32_t>(state_.weather.changesAt -
                                                     state_.tick),
               .change = static_cast<std::int32_t>(state_.weather.rain)});
+        LeaveSquareForRain();
     }
     if (MinuteOfDay(state_.tick) == 0) {
         CollectRent();
@@ -200,16 +201,11 @@ void World::UpdateNeeds() {
                 const auto venue = rooms_.Find(robot.location);
                 if (const VenueRules* rules =
                         venue ? FindVenueRules(venue->room->kind) : nullptr) {
-                    NeedEffects effects = rules->effects;
                     const std::uint32_t others =
                         GuestsIn(robot.location) > 0
                             ? GuestsIn(robot.location) - 1
                             : 0;
-                    effects.social += std::min(
-                        static_cast<std::int32_t>(others) *
-                            rules->socialPerGuest,
-                        rules->socialGuestCap);
-                    Apply(robot.needs, effects);
+                    Apply(robot.needs, VisitEffects(venue->room->kind, *rules, others));
                     // REQ-089
                     if (venue->room->kind == RoomKind::Clinic) {
                         const std::int32_t wearBefore = robot.wear;

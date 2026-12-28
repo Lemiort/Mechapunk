@@ -330,7 +330,23 @@ private:
             }
             ++shapes[mask];
         }
-        return tower_->Core(shared, shapes, core);
+        // Off the street wall, so there is a way from the stairs to the front
+        // door; at it only where the core fits nowhere else.
+        // REQ-113
+        constexpr int kBeforeTheDoor = 2;
+        std::vector<char> back = shared;
+        const Floorplate ground(masses_, p_.lotWidth, p_.lotDepth, 0);
+        for (int x = 0; x < p_.lotWidth; ++x) {
+            int line = p_.lotDepth;
+            while (line > 0 && !RoomTile(ground, 0, x, line - 1)) {
+                --line;
+            }
+            for (int z = std::max(0, line - kBeforeTheDoor); z < p_.lotDepth; ++z) {
+                back[Cell(x, z)] = 0;
+            }
+        }
+        const Rect behind = PlaceCore(back);
+        return behind.x1 > behind.x0 ? tower_->Core(back, shapes, behind) : tower_->Core(shared, shapes, core);
     }
 
     // A machine floor: it holds the plant and no rooms.

@@ -41,9 +41,7 @@ std::int64_t World::RentFor(const Room& apartment) const {
 
 std::int64_t World::PriceAt(const Room& venue) const {
     const VenueRules* rules = FindVenueRules(venue.kind);
-    return rules != nullptr
-               ? std::max<std::int64_t>(1, static_cast<std::int64_t>(rules->price) * venue.pricePercent / 100)
-               : 0;
+    return rules != nullptr ? PriceOfVisit(*rules, venue.pricePercent) : 0;
 }
 
 void World::CloseUnit(Room& room) {
@@ -234,6 +232,9 @@ void World::SetPrices() {
     for (Building& building : state_.city.buildings) {
         for (Room& room : building.rooms) {
             if (!IsVenue(room.kind)) {
+                if (room.kind == RoomKind::Square) {
+                    room.visits = 0;  // Counted by the day, and nothing follows from it.
+                }
                 continue;
             }
             if (room.visits >= static_cast<std::uint32_t>(state_.settings.venues.busyTurns) * room.capacity) {

@@ -873,6 +873,7 @@ struct SimSettings {
     VenuesSettings venues;
     CivicSettings civic;
     IntercitySettings intercity;
+    SquareSettings square;
     MetroSettings metro;
     NavSettings nav;
     BodySettings body;

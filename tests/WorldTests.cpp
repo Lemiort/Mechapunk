@@ -87,13 +87,15 @@ TEST(World, EveningsAreSpentInOpenVenuesWithinCapacity) {
             << world.Describe(event);
         // The price the venue asks today, around the kind's base price.
         EXPECT_EQ(event.credits,
-                  std::max<std::int64_t>(1, std::int64_t{rules->price} *
-                                                venue->room->pricePercent / 100));
+                  venue->room->kind == sim::RoomKind::Square
+                      ? 0
+                      : std::max<std::int64_t>(1, std::int64_t{rules->price} *
+                                                      venue->room->pricePercent / 100));
         ++visits[venue->room->kind];
     });
     for (sim::Tick minute = 0; minute < 3 * sim::kMinutesPerDay; ++minute) {
         world.Step();
-        for (const sim::RoomKind kind : sim::VenueKinds()) {
+        for (const sim::RoomKind kind : sim::PlacesToVisit()) {
             for (const sim::RoomRef& venue : world.Rooms().RoomsOfKind(kind)) {
                 ASSERT_LE(world.GuestsIn(venue.room->id), venue.room->capacity)
                     << venue.room->name;
@@ -152,6 +154,10 @@ TEST(World, RobotsKeepABudgetForRent) {
     sim::World world = sim::World::Generate({.seed = 14, .robots = 150});
     world.SetEventSink([&](const sim::SimEvent& event) {
         if (event.kind != sim::EventKind::ArrivedAtVenue) {
+            return;
+        }
+        // The square is free, and open to those who have nothing.
+        if (world.Rooms().Find(event.room)->room->kind == sim::RoomKind::Square) {
             return;
         }
         // The price is already paid on arrival; what is left must cover

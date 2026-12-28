@@ -121,6 +121,7 @@ const InteriorReplan& CityView::ReplanOf(const sim::Building& building) {
         for (const sim::Room& room : building.rooms) {
             roomWays_.erase(room.id.value);
         }
+        std::erase_if(liftWays_, [&](const auto& entry) { return entry.first.first == building.id.value; });
     }
     return found->second.replan;
 }

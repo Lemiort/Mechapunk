@@ -63,6 +63,7 @@ add_library(mechapunk_sim STATIC
     src/Save.cpp
     src/Settings.cpp
     src/Social.cpp
+    src/SquareLife.cpp
     src/Streets.cpp
     src/Zoning.cpp
     src/MetroAuthority.cpp

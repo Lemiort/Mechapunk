@@ -48,7 +48,7 @@ const std::filesystem::path kFixtureDirectory{MECHAPUNK_FIXTURE_DIR};
 // REQ-183
 TEST(Save, CurrentVersionFixtureLoadsAndRoundTrips) {
     const std::filesystem::path path =
-        kFixtureDirectory / "saves" / "v91-city.json";
+        kFixtureDirectory / "saves" / "v92-city.json";
     const std::string fixture = ReadText(path);
     ASSERT_FALSE(fixture.empty()) << "missing " << path.string();
 
@@ -377,20 +377,17 @@ TEST(Save, CurrentVersionFixtureLoadsAndRoundTrips) {
     }
     // And from version 73 a habitat's construction-raised floors carry the
     // demand their plans were cut with (task S6, step S6a): floor to demand
-    // per raised floor, empty for a generated building. From version 82 this
-    // fixture raised a site, so its raised floors carry the list - only a
-    // habitat's, and only floors it has - and the round trip above reads them
-    // back; `RaisedFloorsRecordTheDemandTheirPlanRead` in
+    // per raised floor, empty for a generated building. Whether this small
+    // town raised one changes from version to version, so what is checked here
+    // is that only a habitat has them, and only floors it has;
+    // `ATownThatBuildsRoundTrips` below has some for certain, and `RaisedFloorsRecordTheDemandTheirPlanRead` in
     // tests/ConstructionDemandTests.cpp recounts a raise's demands.
-    bool demand = false;
     for (const sim::Building& building : state->city.buildings) {
         for (const auto& raised : building.floorDemand) {
-            demand = true;
             EXPECT_EQ(building.kind, sim::BuildingKind::Habitat) << building.name;
             EXPECT_LT(raised.floor, building.floors) << building.name;
         }
     }
-    EXPECT_TRUE(demand);
 
     auto world = sim::World::FromState(std::move(*state));
     ASSERT_TRUE(world.has_value()) << world.error();

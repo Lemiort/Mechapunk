@@ -84,6 +84,8 @@ add_library(mechapunk_layout STATIC
     app/ShadowReach.cpp
     app/InfraLook.cpp
     app/CentreLook.cpp
+    app/SquareSpots.cpp
+    app/RoomSpots.cpp
     app/IntercityTrain.cpp
     app/IntercityWay.cpp
     app/StationHall.cpp)
@@ -113,6 +115,7 @@ add_executable(mechapunk
     app/CityStatic.cpp
     app/CityStationRoofs.cpp
     app/CityIntercity.cpp
+    app/CitySquare.cpp
     app/CityNavigation.cpp
     app/CityPicking.cpp
     app/LabLines.cpp
@@ -286,6 +289,7 @@ add_executable(mechapunk-building-trial
     app/CityStatic.cpp
     app/CityStationRoofs.cpp
     app/CityIntercity.cpp
+    app/CitySquare.cpp
     app/CityNavigation.cpp
     app/CityPicking.cpp
     app/LabLines.cpp
@@ -329,6 +333,7 @@ add_executable(mechapunk-facade-bake
     app/CityStatic.cpp
     app/CityStationRoofs.cpp
     app/CityIntercity.cpp
+    app/CitySquare.cpp
     app/CityNavigation.cpp
     app/CityPicking.cpp
     app/LabLines.cpp

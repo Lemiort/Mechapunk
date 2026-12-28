@@ -250,7 +250,7 @@ std::expected<void, std::string> ValidateWorldState(const WorldState& state) {
                             (robot.patrol.IsValid() && robot.location == robot.patrol &&
                              IsVenue(location->room->kind)));
                 case RobotActivity::Visiting:
-                    return IsVenue(location->room->kind);
+                    return CanVisit(location->room->kind);
                 case RobotActivity::Walking:
                     // The metro part of the walk lives in the steps `ValidateRoutes`
                     // checks below - it refuses a walking robot that has none, and

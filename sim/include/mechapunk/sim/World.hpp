@@ -303,6 +303,11 @@ private:
     explicit World(WorldState state);
 
     void UpdateNeeds();
+    // What ten minutes in a place do for a visitor among `others`; on the
+    // square less the harder it rains (SquareLife.cpp).
+    [[nodiscard]] NeedEffects VisitEffects(RoomKind kind, const VenueRules& rules, std::uint32_t others) const;
+    // Rain empties the square: its visitors go elsewhere within minutes.
+    void LeaveSquareForRain();
     void Act(Robot& robot);
     void Arrive(Robot& robot);
     // An officer at the station: out to a venue on the hour, or wait.

@@ -126,7 +126,7 @@
 - [X] T052 [US3] Validate `expected` in `sim/src/ValidationCentre.cpp` by the rules under data-model.md "Newcomer", and bump the save
 - [X] T053 [US3] Follow `Alight` in `app/RouteWalks.hpp` with the points of `app/StationHall.cpp`, and draw newcomers in their seats in `app/CityIntercity.cpp`, from `expected`, which `app/SimulationHost.cpp` puts into the frame
 - [X] T054 [US3] Add the claim that every robot that joined came off a train (SC-003) to `tests/functional/CentreClaims.cpp`; run quickstart.md "Towns before and after" and compare with T003 (SC-004)
-- [ ] T055 [US3] Close REQ-309 and REQ-310 in `docs/requirements/civic-centre.md`, then **STOP**: ask the user to follow a newcomer as in quickstart.md "In the game", point 3, and record what they say there
+- [X] T055 [US3] Close REQ-309 and REQ-310 in `docs/requirements/civic-centre.md`, then **STOP**: ask the user to follow a newcomer as in quickstart.md "In the game", point 3, and record what they say there
 
 **Checkpoint**: nobody appears from nowhere any more.
 
@@ -138,14 +138,14 @@
 
 ### REQ-311 (CC10): a place to go
 
-- [ ] T056 [P] [US4] Create `tests/SquareLifeTests.cpp`: a lonely robot without credits goes to the square, pays nothing and is less lonely after; in the heaviest rain at most half as many go as on the same dry day (SC-007); when rain starts, visitors leave on foot; a full square is passed over; no price, firm, closing or founding ever touches it
-- [ ] T057 [US4] Raise the square as a building with one `Square` room in `sim/src/CityCentre.cpp`, and give the room its rules in `sim/src/Venues.cpp`, outside `VenueKinds()` (research.md R11)
-- [ ] T058 [US4] Let `Decide` in `sim/src/Outings.cpp` go over the venues and the square, and go through the other uses of `IsVenue` that research.md R11 speaks of
-- [ ] T059 [US4] Create `sim/src/SquareLife.cpp` with the effect of rain, on the choice and on the visit, and visitors who leave when it starts, and data-model.md `Settings.square.rainPercent` in `sim/src/Settings.cpp`
-- [ ] T060 [P] [US4] Create `tests/SquareSpotsTests.cpp`: every visitor up to the capacity has a spot of its own, off the benches' backs, trees and monument; the way from the street to each spot is free
-- [ ] T061 [US4] Create `app/SquareSpots.hpp` and `app/SquareSpots.cpp`: benches and groups, with the ways to them
-- [ ] T062 [US4] Place robots by them in `app/CityRobots.cpp` and `app/CityRoutes.cpp`, walking when a spot changes, never jumping
-- [ ] T063 [US4] Bump the save, and close REQ-311 in `docs/requirements/civic-centre.md`
+- [X] T056 [P] [US4] Create `tests/SquareLifeTests.cpp`: a lonely robot without credits goes to the square, pays nothing and is less lonely after; in the heaviest rain at most half as many go as on the same dry day (SC-007); when rain starts, visitors leave on foot; a full square is passed over; no price, firm, closing or founding ever touches it
+- [X] T057 [US4] Raise the square as a building with one `Square` room in `sim/src/CityCentre.cpp`, and give the room its rules in `sim/src/Venues.cpp`, outside `VenueKinds()` (research.md R11)
+- [X] T058 [US4] Let `Decide` in `sim/src/Outings.cpp` go over the venues and the square, and go through the other uses of `IsVenue` that research.md R11 speaks of
+- [X] T059 [US4] Create `sim/src/SquareLife.cpp` with the effect of rain, on the choice and on the visit, and visitors who leave when it starts, and data-model.md `Settings.square.rainPercent` in `sim/src/Settings.cpp`
+- [X] T060 [P] [US4] Create `tests/SquareSpotsTests.cpp`: every visitor up to the capacity has a spot of its own, off the benches' backs, trees and monument; the way from the street to each spot is free
+- [X] T061 [US4] Create `app/SquareSpots.hpp` and `app/SquareSpots.cpp`: benches and groups, with the ways to them
+- [X] T062 [US4] Place robots by them in `app/CityRobots.cpp` and `app/CityRoutes.cpp`, walking when a spot changes, never jumping
+- [X] T063 [US4] Bump the save, and close REQ-311 in `docs/requirements/civic-centre.md`
 
 ### REQ-312 (CC11): performers and tips
 

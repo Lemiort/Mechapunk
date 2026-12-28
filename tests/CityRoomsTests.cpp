@@ -73,6 +73,7 @@ TEST(City, BuildingsHaveFloorsAndRooms) {
                 EXPECT_EQ(room.kind, sim::RoomKind::CrewRoom);
             } else if (building.kind == sim::BuildingKind::Civic) {
                 EXPECT_EQ(room.kind, building.style == sim::BuildingStyle::CentralStation ? sim::RoomKind::StationHall
+                                     : building.style == sim::BuildingStyle::Square       ? sim::RoomKind::Square
                                                                                           : sim::RoomKind::CivicOffice)
                     << room.name;
             } else if (building.kind == sim::BuildingKind::Venue) {

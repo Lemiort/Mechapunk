@@ -325,6 +325,29 @@ void LeaveCore(std::vector<NavPoint>& stops, const KitParams& params, const LabI
             stops.push_back(point);
         }
     }
+    const auto ground = std::ranges::find(interior.floors, 0U, &LabFloorPlan::floor);
+    // Through an open ground floor: round the core, whose stairs and lifts may
+    // stand between the way and the street.
+    // REQ-113
+    const auto roundCore = [&] {
+        const LabRect& stairs = ground->core;
+        const StreetSpot spot = StreetSpotFor(params, door, kFrontDoorHalf);
+        const glm::vec3 from = stops.back().position;
+        const glm::vec3 front{spot.x, 0.0F, spot.line - wall - kDoorInside};
+        constexpr float kPartition = 0.1F;
+        std::vector<LabRect> walls = WallsIn(*ground, ground->inside, nullptr);
+        walls.push_back({stairs.x0 - kPartition, stairs.x1 + kPartition, stairs.z0 - kPartition, stairs.z1 + kPartition});
+        for (const glm::vec3& point : StopsRound(from, front, ground->inside, walls, {})) {
+            add(point, 0);
+        }
+    };
+    if (!plan.corridor && stair.flipped && ground != interior.floors.end()) {
+        // The stairs and lifts are turned round: the core opens at the back.
+        add({coreMiddle, 0.0F, core.z0 - 0.8F}, 0);
+        roundCore();
+        pavement();
+        return;
+    }
     if (!plan.corridor) {
         add({coreMiddle, 0.0F, core.z1 + 0.8F}, grand ? 1 : 0);
         if (grand) {
@@ -341,7 +364,6 @@ void LeaveCore(std::vector<NavPoint>& stops, const KitParams& params, const LabI
     const float corrZ = (plan.corridorZ0 + plan.corridorZ1) * 0.5F;
     const bool coreBehind = std::abs(core.z1 - plan.corridorZ0) < 0.01F;
     const float gapZ = coreBehind ? plan.corridorZ0 : plan.corridorZ1;
-    const auto ground = std::ranges::find(interior.floors, 0U, &LabFloorPlan::floor);
     const LabUnit* lobby = ground != interior.floors.end() ? LobbyOf(*ground) : nullptr;
     add({coreMiddle, 0.0F, gapZ}, 0);
     if (lobby != nullptr) {
@@ -350,6 +372,9 @@ void LeaveCore(std::vector<NavPoint>& stops, const KitParams& params, const LabI
         pavement();
     } else {
         add({coreMiddle, 0.0F, corrZ}, 0);
+        if (ground != interior.floors.end() && !ground->corridor && ground->core.Width() >= 1.0F) {
+            roundCore();
+        }
         pavement();
     }
 }
@@ -655,6 +680,24 @@ std::optional<float> StreetDoorOf(const KitParams& params, const LabInterior& in
     const LabUnit* lobby = ground->corridor ? LobbyOf(*ground) : nullptr;
     return StreetSpotFor(params, lobby != nullptr ? lobby->doorX : (ground->core.x0 + ground->core.x1) * 0.5F,
                          kFrontDoorHalf).x;
+}
+
+std::vector<NavPoint> LiftWayOut(const KitParams& params, const LabInterior& interior, std::uint32_t floor) {
+    auto found = std::ranges::find(interior.floors, floor, &LabFloorPlan::floor);
+    if (found == interior.floors.end() || found->core.Width() < 1.0F) {
+        // A tower's floor with a plan of its own, or City Hall's galleries.
+        found = std::ranges::find(interior.floors, 0U, &LabFloorPlan::floor);
+    }
+    std::vector<NavPoint> stops;
+    if (found != interior.floors.end() && found->core.Width() >= 1.0F) {
+        // Through the hall: the core's opening is at its middle.
+        if (found->corridor) {
+            stops.push_back({.position = CoreHallOf(*found), .floor = 0});
+        }
+        LeaveCore(stops, params, interior, *found, 0);
+        std::erase_if(stops, [](const NavPoint& point) { return point.outside; });
+    }
+    return stops;
 }
 
 std::vector<NavPoint> WayFromCore(const KitParams& params, const LabInterior& interior,

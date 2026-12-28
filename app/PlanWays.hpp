@@ -42,6 +42,13 @@ namespace mechapunk {
 // REQ-304
 [[nodiscard]] std::vector<NavPoint> PastTheStair(const KitParams& params);
 
+// The ground floor's way from a lift to just inside the street door, for a
+// robot whose room is on `floor`, in the same raw metres: out of the core on
+// its open side and round it, as those on the stairs walk.
+// REQ-113
+[[nodiscard]] std::vector<NavPoint> LiftWayOut(const KitParams& params, const LabInterior& interior,
+                                               std::uint32_t floor);
+
 // The hall of a floor's core, in the plan's raw lot metres (as `LiftDoors`):
 // just inside the core on its corridor's side, or by an open floor's core's
 // open +z side. Nothing where the floor has no plan or no core. A lift door

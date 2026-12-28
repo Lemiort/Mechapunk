@@ -173,7 +173,7 @@ void World::Arrive(Robot& robot) {
     ++guests_[robot.location.value];
     const std::int64_t price = PriceAt(*venue->room);
     ++MutableRoom(venue->room->id).visits;
-    const std::int64_t luxury = LuxuryOf(robot, price);
+    const std::int64_t luxury = price > 0 ? LuxuryOf(robot, price) : 0;
     if (robot.credits < price) {
         Withdraw(robot, price - robot.credits);  // Repairs from savings.
     }

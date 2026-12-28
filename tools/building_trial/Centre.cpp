@@ -63,6 +63,21 @@ void ShowCentre(Stage& stage) {
         stage.tick_.reset();
         return;
     }
+    // REQ-311: the square's visitors, as the save left them.
+    const Look visitors[]{
+        {"visitors", {x + 34.0F, 24.0F, square + 46.0F}, {x, 0.0F, square}, now},
+        {"talking", {x + 14.0F, 5.0F, square + 24.0F}, {x - 4.0F, 0.5F, square + 8.0F}, now},
+        {"benches", {x - 24.0F, 4.0F, square - 8.0F}, {x - 38.0F, 0.5F, square - 22.0F}, now},
+        {"above", {x + 1.0F, 125.0F, square + 1.0F}, {x, 0.0F, square}, now},
+    };
+    for (const Look& look : visitors) {
+        const vec3 way = glm::normalize(look.at - look.from);
+        const Camera camera(kWidth, kHeight, 50.0F, 0.02F, 500.0F, look.from * kScale, way, {0.0F, 1.0F, 0.0F});
+        for (int frame = 0; frame < 8; ++frame) {
+            stage.Frame(Draw::Levels, camera, kNoon, look.at * kScale);
+        }
+        stage.Shot(std::format("centre-{}-noon", look.name));
+    }
     stage.leave_ = {.robots = true};
     for (const Look& look : looks) {
         const vec3 way = glm::normalize(look.at - look.from);

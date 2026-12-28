@@ -414,7 +414,8 @@ std::vector<RoomPlan> RoomsOfFloor(const sim::Building& building, const Interior
         }
         plan.minimum = {rect.x0, 0.0F, rect.z0};
         plan.maximum = {rect.x1, kWallHeightMeters, rect.z1};
-        if (spotted && rect.x0 < rect.x1 && rect.z0 < rect.z1) {
+        // The square has its own (SquareSpots.hpp).
+        if (spotted && room.kind != sim::RoomKind::Square && rect.x0 < rect.x1 && rect.z0 < rect.z1) {
             if (plan.unit.has_value()) {
                 PatchRoom(plan, room, floorPlan->units.at(*plan.unit), walls, furniture, drawn, rect);
             } else {

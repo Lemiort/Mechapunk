@@ -137,10 +137,12 @@ TripEnd World::EndOf(const RoomRef& place) {
     TripEnd end{.building = place.building,
                 .corner = place.building->entrance.value,
                 .floor = room.floor,
-                .floorMinutes = times.Minutes(place.building->floors, room.floor),
+                .floorMinutes = room.kind == RoomKind::Square
+                                    ? 1U  // Across the paving.
+                                    : times.Minutes(place.building->floors, room.floor),
                 // The way from a room to its floor's core, as `PlanRoute` walks
                 // it; a ground-floor venue opens on the street.
-                .indoors = room.floor != 0 || !IsVenue(room.kind)};
+                .indoors = room.floor != 0 || !CanVisit(room.kind)};
     if (!nearestStation_.empty()) {
         const std::uint32_t meters = metersToStation_.at(end.corner);
         end.station = nearestStation_.at(end.corner);

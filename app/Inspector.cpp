@@ -66,17 +66,21 @@ std::optional<InspectorRequest> DrawRoom(const Selection& selection,
         result = *link;
     }
     if (const sim::VenueRules* rules = sim::FindVenueRules(room.kind)) {
-        const auto price = static_cast<unsigned>(
-            std::max<std::uint64_t>(1, std::uint64_t{rules->price} * room.pricePercent / 100));
-        if (rules->opensAt == rules->closesAt) {
+        const auto price = static_cast<unsigned>(sim::PriceOfVisit(*rules, room.pricePercent));
+        if (price == 0) {
+            // The central square (REQ-311).
+            ImGui::TextDisabled("Open around the clock, free, %u guests today", room.visits);
+        } else if (rules->opensAt == rules->closesAt) {
             ImGui::TextDisabled("Open around the clock, %u cr a visit", price);
         } else {
             ImGui::TextDisabled("Open %s-%s, %u cr a visit",
                                 sim::FormatClock(rules->opensAt).c_str(),
                                 sim::FormatClock(rules->closesAt).c_str(), price);
         }
-        ImGui::TextDisabled("Prices at %u%% of usual, %u guests today", room.pricePercent,
-                            room.visits);
+        if (price > 0) {
+            ImGui::TextDisabled("Prices at %u%% of usual, %u guests today", room.pricePercent,
+                                room.visits);
+        }
     } else if (room.kind == sim::RoomKind::Apartment) {
         const std::string kind{sim::ApartmentClassName(room.apartmentClass)};
         ImGui::TextDisabled("A %s of %u m2, sleeps %u; %u cr a night, worth %lld cr",

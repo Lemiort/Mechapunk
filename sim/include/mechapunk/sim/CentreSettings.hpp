@@ -29,4 +29,13 @@ struct IntercitySettings {
     bool operator==(const IntercitySettings&) const = default;
 };
 
+// Life on the central square (REQ-311).
+struct SquareSettings {
+    // What the heaviest rain leaves of what a visit does for a robot; lighter
+    // rain leaves more.
+    std::int64_t rainPercent{25};
+
+    bool operator==(const SquareSettings&) const = default;
+};
+
 }  // namespace mechapunk::sim

@@ -157,6 +157,27 @@ void RaiseStation(City& city, EntityIdAllocator& ids) {
     city.intercity = LayIntercity(city);
 }
 
+// REQ-311
+void RaiseSquare(City& city, EntityIdAllocator& ids) {
+    Building square{.id = ids.Allocate(),
+                    .name = "Central Square",
+                    .kind = BuildingKind::Civic,
+                    .style = BuildingStyle::Square,
+                    .shift = {},
+                    .rooms = {}};
+    square.floors = 1;
+    square.lotWidth = kSquareLotMeters;
+    square.lotDepth = kSquareLotMeters;
+    square.frontage = SquareFrontage(city);
+    square.entrance = EntranceOf(city, square.frontage, square.lotWidth);
+    square.rooms.push_back({.id = ids.Allocate(),
+                            .name = "Central Square",
+                            .kind = RoomKind::Square,
+                            .capacity = kSquarePlaces});
+    city.centre.value().square = square.id;
+    city.buildings.push_back(std::move(square));
+}
+
 std::size_t BuildingsButCivic(const City& city) {
     return static_cast<std::size_t>(std::ranges::count_if(
         city.buildings, [](const Building& building) { return building.kind != BuildingKind::Civic; }));

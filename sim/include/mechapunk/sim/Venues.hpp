@@ -59,9 +59,17 @@ struct VenueRules {
     StaffRules staff;
 };
 
-// Rules for a venue room; nothing for apartments and workspaces.
+// Rules for a room robots visit: a venue, or the central square, which is free,
+// has no staff and is no business. Nothing for apartments and workspaces.
 [[nodiscard]] const VenueRules* FindVenueRules(RoomKind kind) noexcept;
+// Whether it is a business: prices, firms, closing and founding ask this.
 [[nodiscard]] bool IsVenue(RoomKind kind) noexcept;
+// Whether robots go there in their time off: the venues and the square.
+// REQ-311
+[[nodiscard]] bool CanVisit(RoomKind kind) noexcept;
+// Credits a visit costs at `pricePercent` of the usual price: never less than
+// one, but nothing where a visit is free.
+[[nodiscard]] std::int64_t PriceOfVisit(const VenueRules& rules, std::uint32_t pricePercent) noexcept;
 [[nodiscard]] bool IsOpen(const VenueRules& rules,
                           std::uint32_t minuteOfDay) noexcept;
 // Minutes from `minuteOfDay` until closing; a large number when always open.
@@ -79,6 +87,9 @@ struct VenueRules {
 // venue hires for the shift a newcomer can take.
 [[nodiscard]] std::uint32_t ShiftSlot(EntityId robot, const StaffRules& rules) noexcept;
 
+// The venue kinds and the square, for a robot that looks for somewhere to go.
+// REQ-311
+[[nodiscard]] std::span<const RoomKind> PlacesToVisit() noexcept;
 // Every venue kind, for generation.
 [[nodiscard]] std::span<const RoomKind> VenueKinds() noexcept;
 // Name ideas for venues of a kind, for generation.

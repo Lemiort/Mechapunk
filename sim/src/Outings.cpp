@@ -101,7 +101,7 @@ void World::Decide(Robot& robot) {
     // gang's turf (`GangOuting`, in Gangs.cpp); empty means the whole city,
     // as it always was.
     const std::vector<EntityId> gangOuting = GangOuting(robot);
-    for (const RoomKind kind : VenueKinds()) {
+    for (const RoomKind kind : PlacesToVisit()) {
         if (crawling && kind != RoomKind::Clinic) {
             continue;
         }
@@ -126,9 +126,12 @@ void World::Decide(Robot& robot) {
                 continue;
             }
             const std::int64_t price = PriceAt(room);
-            if (needsRepair ? robot.credits + robot.savings - price < reserve
-                            : (robot.credits - price < reserve ||
-                               robot.spentToday + price > budget)) {
+            // What costs nothing is open to those who have nothing.
+            // REQ-311
+            if (price > 0 &&
+                (needsRepair ? robot.credits + robot.savings - price < reserve
+                             : (robot.credits - price < reserve ||
+                                robot.spentToday + price > budget))) {
                 continue;
             }
             // Leaving a venue means going somewhere else, and nobody goes
@@ -158,11 +161,7 @@ void World::Decide(Robot& robot) {
             if (reserved_[room.id.value] >= room.capacity) {
                 continue;
             }
-            NeedEffects effects = rules.effects;
-            effects.social += std::min(
-                static_cast<std::int32_t>(GuestsIn(room.id)) *
-                    rules.socialPerGuest,
-                rules.socialGuestCap);
+            const NeedEffects effects = VisitEffects(kind, rules, GuestsIn(room.id));
             // REQ-090
             const auto periods = static_cast<std::int32_t>(
                 (rules.minVisitMinutes + rules.maxVisitMinutes) / 2 /
