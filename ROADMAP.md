@@ -4,7 +4,7 @@ Where the game and its engine stand, and what is left, as of 2026-12-22,
 audited against the code. Plans for every remaining task, cut into steps
 that fit a small model, live in the requirements registry - the index
 `docs/REQUIREMENTS.md` and the per-feature files under
-`docs/requirements/` (REQ-242..REQ-296; read one feature file or grep a
+`docs/requirements/` (REQ-242..REQ-316; read one feature file or grep a
 REQ id, never every file), indexed by `docs/IMPLEMENTATION_GUIDE.md`. The
 2026-12-22 audit marked seven of those REQs Implemented (243, 245, 246,
 248, 249, 250, 255), six more landed on 2026-12-23 (264 to 269), seven on
@@ -245,6 +245,7 @@ The open tasks and their order are in section 8 of
 (REQ-242);
 then V, venues in construction (V1 → V2 → V4 → V5: REQ-253, 254, 256,
 257, V3 landed); (W, the object viewer, REQ-258..REQ-261 and REQ-293..REQ-296, is done);
+then CC, the civic centre (REQ-302..REQ-316 in order, `specs/008-civic-centre/`);
 then the rest of Y (Y2 → Y5 → Y9 → Y10: REQ-244, 247, 251, 252); then
 Z7, the rest rule (REQ-262). P (items) is paused (REQ-263).
 

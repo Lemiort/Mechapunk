@@ -5,7 +5,7 @@ The same tree gives the same report: no timestamps, every list sorted.
 
 ## 1. Project health
 
-- REQs in the registry: 301 (290 implemented rules, 10 open, 1 paused)
+- REQs in the registry: 316 (290 implemented rules, 25 open, 1 paused)
 - Code coverage: 268 of 268 rules with code of their own (100.0%) carry an implementation tag
 - Test coverage: 253 of 253 testable rules (100.0%) carry a test tag; 0 are genuine test gaps
 - No test expected: 20 visual rules, checked by eye, 3 measured rules, checked by a script, and 14 retired-save or historical-proof rules
@@ -51,6 +51,21 @@ In the order ROADMAP.md recommends ("Recommended next"):
 | REQ-254 | construction.md | Open | V2 - Hall kinds stay in their halls |
 | REQ-256 | construction.md | Open | V4 - Venue sites |
 | REQ-257 | ui-and-chronicle.md | Open | V5 - Venue sites in the view |
+| REQ-302 | civic-centre.md | Open | CC1 - The centre on the land |
+| REQ-303 | civic-centre.md | Open | CC2 - The square drawn |
+| REQ-304 | civic-centre.md | Open | CC3 - City Hall's building |
+| REQ-305 | civic-centre.md | Open | CC4 - Clerks |
+| REQ-306 | civic-centre.md | Open | CC5 - The clock, and City Hall's pages |
+| REQ-307 | civic-centre.md | Open | CC6 - Models of the station and the train |
+| REQ-308 | civic-centre.md | Open | CC7 - The station, its track and its trains |
+| REQ-309 | civic-centre.md | Open | CC8 - Newcomers come by train |
+| REQ-310 | civic-centre.md | Open | CC9 - The way from the train to the street |
+| REQ-311 | civic-centre.md | Open | CC10 - The square as a place to go |
+| REQ-312 | civic-centre.md | Open | CC11 - Performers and tips |
+| REQ-313 | civic-centre.md | Open | CC12 - Life on the square drawn, and its page |
+| REQ-314 | civic-centre.md | Open | CC13 - Metro track below ground |
+| REQ-315 | civic-centre.md | Open | CC14 - Ramps and the underground station drawn |
+| REQ-316 | civic-centre.md | Open | CC15 - Claims, limits, documents |
 | REQ-244 | businesses-and-venues.md | Open | Y2 - Business names |
 | REQ-247 | businesses-and-venues.md | Open | Y5 - Who builds a workplace |
 | REQ-251 | businesses-and-venues.md | Open | Y9 - Businesses in the inspector, statistics and chronicle |
@@ -69,6 +84,7 @@ Covered counts a rule with both a code tag and a test tag, plus the test-side ru
 | building-levels.md | 7 | 0 | 6 | 6 | 0 | 6/7 (86%) |
 | buildings-and-kit.md | 47 | 1 | 42 | 40 | 0 | 40/47 (85%) |
 | businesses-and-venues.md | 13 | 4 | 13 | 13 | 0 | 13/13 (100%) |
+| civic-centre.md | 0 | 15 | 0 | 0 | 0 | 0/0 |
 | construction.md | 30 | 2 | 27 | 26 | 2 | 25/28 (89%) |
 | economy-and-banks.md | 5 | 0 | 5 | 5 | 0 | 5/5 (100%) |
 | gangs-and-crime.md | 12 | 0 | 12 | 11 | 1 | 11/11 (100%) |
@@ -83,7 +99,7 @@ Covered counts a rule with both a code tag and a test tag, plus the test-side ru
 | testing-and-tooling.md | 10 | 1 | 6 | 10 | 0 | 10/10 (100%) |
 | ui-and-chronicle.md | 14 | 1 | 14 | 10 | 4 | 10/10 (100%) |
 | walks-and-routes.md | 13 | 0 | 13 | 13 | 0 | 13/13 (100%) |
-| **All files** | 290 | 11 | 273 | 253 | 23 | 252/267 (94%) |
+| **All files** | 290 | 26 | 273 | 253 | 23 | 252/267 (94%) |
 
 ## 4. Traceability matrix
 
@@ -201,6 +217,26 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ-247 | Open | Y5 - Who builds a workplace | — | — |
 | REQ-251 | Open | Y9 - Businesses in the inspector, statistics and chronicle | — | — |
 | REQ-252 | Open | Y10 - Balance | — | — |
+
+### civic-centre.md
+
+| REQ | Status | Rule | Code | Tests |
+| --- | --- | --- | --- | --- |
+| REQ-302 | Open | CC1 - The centre on the land | — | — |
+| REQ-303 | Open | CC2 - The square drawn | — | — |
+| REQ-304 | Open | CC3 - City Hall's building | — | — |
+| REQ-305 | Open | CC4 - Clerks | — | — |
+| REQ-306 | Open | CC5 - The clock, and City Hall's pages | — | — |
+| REQ-307 | Open | CC6 - Models of the station and the train | — | — |
+| REQ-308 | Open | CC7 - The station, its track and its trains | — | — |
+| REQ-309 | Open | CC8 - Newcomers come by train | — | — |
+| REQ-310 | Open | CC9 - The way from the train to the street | — | — |
+| REQ-311 | Open | CC10 - The square as a place to go | — | — |
+| REQ-312 | Open | CC11 - Performers and tips | — | — |
+| REQ-313 | Open | CC12 - Life on the square drawn, and its page | — | — |
+| REQ-314 | Open | CC13 - Metro track below ground | — | — |
+| REQ-315 | Open | CC14 - Ramps and the underground station drawn | — | — |
+| REQ-316 | Open | CC15 - Claims, limits, documents | — | — |
 
 ### construction.md
 
