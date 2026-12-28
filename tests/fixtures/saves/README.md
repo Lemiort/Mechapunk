@@ -7,9 +7,9 @@ current version is kept.
 
 | File            | Version | How it was made                                                           |
 | --------------- | ------- | ------------------------------------------------------------------------- |
-| `v87-city.json` | 87      | `mechapunk-sim --seed 11 --robots 100 --minutes 28440 --save v87-city.json` (game 0.87.0) |
+| `v88-city.json` | 88      | `mechapunk-sim --seed 11 --robots 100 --minutes 28440 --save v88-city.json` (game 0.88.0) |
 
-`v87-city.json` stops on the third Saturday (Day 20, 18:00) in a town of 100
+`v88-city.json` stops on the third Saturday (Day 20, 18:00) in a town of 100
 robots, with every system of the game running: City Hall collecting taxes,
 venues with prices and rents moved, apartment classes, police and metro
 staff, gangs, a chronicle that names accounts, every building's architectural style and the lot it stands on (task S, step
@@ -213,3 +213,5 @@ styles `centralStation` and `square` are kept for the steps that follow.
 From version 87 City Hall has clerks (REQ-305): its `shift` is
 set, robots work in its `civicOffice` rooms, and the settings have a group
 `civic` (`robotsPerClerk`, `minClerks`, `clerkWage`).
+
+From version 88 City Hall has the rooms of its new shape: eight whole floors under two towers (REQ-304).

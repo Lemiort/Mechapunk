@@ -41,14 +41,17 @@ enum class LabStyle : std::uint8_t {
     Hospital,       // wings round a central bar, a helipad on top
     Warehouse,      // a tall shed behind a yard, loading docks, a small office
     Factory,        // a production hall with a sawtooth roof, offices, a chimney
-    CityHall,       // one fixed size: a broad block under a windowless clock tower
+    CityHall,       // one fixed size: two towers with a clock between them
 };
 inline constexpr int kLabStyles = 19;
-// City Hall's floors with rooms, and where the top of its tower narrows.
+// City Hall's floors with rooms, and the shape of what stands on them.
 inline constexpr std::uint32_t kCityHallBlockFloors = 8;
-inline constexpr std::uint32_t kCityHallShaftFloors = 35;
-// The clock on the shaft: the height of its middle and the reach of its rim, in
-// meters, between the ribs and under the cornice.
+inline constexpr std::uint32_t kCityHallShaftFloors = 35;  // The top between the towers.
+inline constexpr int kCityHallRecessMeters = 8;            // How far the middle stands back.
+// The clock on the heads between the towers and on their outer sides: the
+// height of its middle and the reach of its rim, in meters.
+inline constexpr float kCityHallHeadMeters = 1.0F;  // The heads stand this far back from the lot's ends.
+inline constexpr float kCityHallPanelMeters = 0.75F;  // How far the panels stand out of the walls.
 inline constexpr float kClockHeightMeters = 103.5F;
 inline constexpr float kClockRadiusMeters = 7.4F;
 

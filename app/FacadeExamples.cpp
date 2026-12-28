@@ -189,7 +189,8 @@ std::expected<std::string, std::string> FingerprintOf(const TileExample& example
     for (const KitPiece& piece : example.pieces) {
         hasher.Add(piece.minimum);
         hasher.Add(piece.maximum);
-        hasher.Add(PieceColor(piece.kind));
+        const std::optional<PaintLook> paint = LookOfPaint(piece.paint);
+        hasher.Add(paint ? paint->color : PieceColor(piece.kind));
         for (const int number : {static_cast<int>(piece.kind), static_cast<int>(PieceFinish(piece.kind)),
                                  static_cast<int>(PiecePattern(piece.kind)), static_cast<int>(piece.facing)}) {
             hasher.Add(number);

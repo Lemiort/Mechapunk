@@ -461,6 +461,8 @@ private:
     void AddPark(sim::LandRect lot, sim::Pcg32& random);
     void SubmitBox(RenderQueue& queue, glm::vec3 minimum, glm::vec3 maximum,
                    glm::vec3 color, bool glass);
+    [[nodiscard]] std::vector<MeshBatch> InteriorBatches(std::span<const KitDraw> draws, const BuildingShape& shape,
+                                                         const sim::Building* rooms = nullptr) const;
     void SubmitInterior(RenderQueue& queue, const WorldFrame& frame,
                         double renderTick, const Selection& selection);
     // Robots on the open floor, in id order per room: their spots and their
@@ -537,6 +539,8 @@ private:
         std::uint32_t floor{};
         std::vector<MeshBatch> batches;
         std::vector<KitPiece> massing;
+        std::vector<MeshBatch> walls;  // The massing, cut at the floor.
+        std::vector<KitDraw> panes;    // The open floor's glass.
     };
     std::optional<OpenInterior> interior_;
     BuildingBatches buildings_;  // The finished buildings (REQ-286).

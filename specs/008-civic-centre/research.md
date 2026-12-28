@@ -85,8 +85,8 @@ Date: 2026-12-28. "Run" means a program was run, "read" means it follows from th
 
 ## R13. City Hall's shape (read)
 
-- **Decision**: a nineteenth style of the building kit, in the deco facade: a broad block of 8 floors and a tower without windows up to 38 floors, 122 m. Floors are 3.2 m; the tallest homes have 31, 99 m. The clock faces and hands are pieces the view draws from the game's time.
-- **Rationale**: the kit gives rooms, stairs, doors, levels of detail and the open floors for nothing. The tower is a `Hall` mass, one tall room without floors.
+- **Decision**: a nineteenth style of the building kit, in the deco facade under panels of its own: 8 floors with rooms and two towers up to 38 floors, 122 m, with a lower one set back between them (changed 2026-12-28 after a picture the user gave; first a block under one windowless tower). Floors are 3.2 m; the tallest homes have 31, 99 m. The clock faces and hands are pieces the view draws from the game's time.
+- **Rationale**: the kit gives rooms, stairs, doors, levels of detail and the open floors for nothing. The towers are `Hall` masses, tall rooms without floors; the offices in their windows are painted.
 - **Settings**: the height is fixed and meant for the default settings; `city.maxFloors` can be raised until homes pass it (spec FR-007).
 - **Limit**: the skyscraper style of workplaces allows up to 90 floors. SC-006 speaks of homes only; its claim reports a workplace that hides the tower without failing.
 

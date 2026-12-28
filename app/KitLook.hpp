@@ -36,6 +36,14 @@ inline constexpr float kKitLitShare = 0.4F;
 // gravel roofs and laminate floors inside. Painted steel (frames, fins,
 // louvres, rails, clutter) and inside walls are plain paint.
 [[nodiscard]] Pattern PiecePattern(PieceKind kind);
+// How a paint looks, whatever it is on; nothing for Paint::OfKind.
+struct PaintLook {
+    glm::vec3 color{1.0F};
+    glm::vec3 glow{0.0F};
+    Finish finish{Finish::Satin};
+    Pattern pattern{Pattern::None};
+};
+[[nodiscard]] std::optional<PaintLook> LookOfPaint(Paint paint);
 // A bright colour for each kind's lines in the lab, round the colour wheel.
 [[nodiscard]] glm::vec3 KindLineColor(PieceKind kind);
 // The neon a building takes, picked by its seed.

@@ -53,6 +53,24 @@ void SubmitLotGround(RenderQueue& queue, const KitParams& params, RenderAssets& 
                                         const LabLook& look, ModelCache& models, RenderAssets& assets,
                                         float unitsPerMeter);
 
+// The pictures the viewer takes of City Hall: as the square sees it, by day and
+// at night, its side, and its windows from near. REQ-304
+struct LabView {
+    const char* name;
+    glm::vec3 along;
+    float hour;
+    float distance;  // Of the whole view's.
+};
+inline constexpr std::array<LabView, 5> kCivicViews{{{"front", {0.0F, 0.0F, -1.0F}, 15.0F, 1.0F},
+                                                     {"night", {0.35F, 0.0F, -1.0F}, 22.5F, 1.0F},
+                                                     {"side", {-1.0F, 0.0F, -0.45F}, 15.0F, 1.0F},
+                                                     {"windows", {0.3F, 0.0F, -1.0F}, 15.0F, 0.32F},
+                                                     {"windows at night", {0.3F, 0.0F, -1.0F}, 22.5F, 0.32F}}};
+// What the city hangs on a building besides its pieces: City Hall's clock, at ten
+// past ten, and emblem. Empty for any other style. REQ-306
+[[nodiscard]] std::vector<MeshBatch> CivicSignBatches(const KitParams& params, ModelCache& models, RenderAssets& assets,
+                                                      float unitsPerMeter);
+
 // The same lot as a site with `floors` standing, as the city draws one.
 [[nodiscard]] LabBuild BuildLabSite(std::uint32_t floors, const KitParams& params, RenderAssets& assets,
                                     float unitsPerMeter);

@@ -95,7 +95,23 @@ TEST(CentreClaims, NoHomeHidesTheClock) {
         const double floorHeight = static_cast<double>(mechapunk::KitParams{}.floorHeight);
         const sim::Building& hall = *city.FindBuilding(city.centre->cityHall);
         const sim::LandRect lot = sim::LotRect(city, hall.frontage, hall.lotWidth, hall.lotDepth);
-        const std::array<double, 2> tower{(lot.x0 + lot.x1) * 0.5, (lot.z0 + lot.z1) * 0.5};
+        // Both ends of every face, and the way it looks: before and behind on the
+        // heads between the towers, and on their outer sides.
+        struct FaceEnd {
+            std::array<double, 2> at;
+            std::array<double, 2> out;
+        };
+        std::vector<FaceEnd> ends;
+        const std::array<double, 2> middle{(lot.x0 + lot.x1) * 0.5, (lot.z0 + lot.z1) * 0.5};
+        for (const double sign : {-1.0, 1.0}) {
+            const double front = ((lot.z1 - lot.z0) * 0.5) - mechapunk::kCityHallHeadMeters;
+            const double flank = ((lot.x1 - lot.x0) * 0.5) + mechapunk::kCityHallPanelMeters;
+            for (const double end : {-1.0, 1.0}) {
+                const double reach = end * mechapunk::kClockRadiusMeters;
+                ends.push_back({{middle[0] + reach, middle[1] + (sign * front)}, {0.0, sign}});
+                ends.push_back({{middle[0] + (sign * flank), middle[1] + reach}, {sign, 0.0}});
+            }
+        }
         constexpr double kEye = 100.0;
         constexpr double kClockFoot = mechapunk::kClockHeightMeters - mechapunk::kClockRadiusMeters;
         for (const sim::Building& building : city.buildings) {
@@ -118,12 +134,18 @@ TEST(CentreClaims, NoHomeHidesTheClock) {
                 if (building.id == hall.id) {
                     continue;
                 }
-                const auto crossing = Crossing(
-                    sim::LotRect(city, building.frontage, building.lotWidth, building.lotDepth), eye, tower);
+                const sim::LandRect other = sim::LotRect(city, building.frontage, building.lotWidth, building.lotDepth);
                 // The line of sight is lowest at one end of the lot or the other.
                 const auto height = [&](double way) { return kEye + ((kClockFoot - kEye) * way); };
-                if (!crossing || building.floors * floorHeight <=
-                                     std::min(height(crossing->first), height(crossing->second))) {
+                const bool hides = std::ranges::any_of(ends, [&](const FaceEnd& end) {
+                    if (((eye[0] - end.at[0]) * end.out[0]) + ((eye[1] - end.at[1]) * end.out[1]) <= 0.0) {
+                        return false;  // The face looks the other way.
+                    }
+                    const auto crossing = Crossing(other, eye, end.at);
+                    return crossing && building.floors * floorHeight >
+                                           std::min(height(crossing->first), height(crossing->second));
+                });
+                if (!hides) {
                     continue;
                 }
                 if (building.kind == sim::BuildingKind::Habitat) {

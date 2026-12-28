@@ -11,6 +11,7 @@
 #include <iterator>
 #include <sstream>
 #include <string>
+#include <set>
 #include <vector>
 
 #include <glm/geometric.hpp>
@@ -230,7 +231,8 @@ TEST(CentreLook, EveryFaceIsReadFromOutside) {
         const glm::vec3 out = glm::vec3(face.RotationMatrix() * glm::vec4(0.0F, 0.0F, 1.0F, 0.0F));
         sum += out;
         // It hangs on the wall it looks away from.
-        EXPECT_NEAR(glm::dot(face.position, out), kClockWallMeters, 1e-3F);
+        const float wall = ClockWallMeters(glm::round(out));
+        EXPECT_NEAR(glm::dot(face.position, out), wall, 1e-3F);
         EXPECT_EQ(face.position.y, kClockHeightMeters);
         const glm::vec3 right = glm::cross(glm::vec3(0.0F, 1.0F, 0.0F), out);
         const auto points = [](const ObjectDraw& hand) {
@@ -242,9 +244,9 @@ TEST(CentreLook, EveryFaceIsReadFromOutside) {
         EXPECT_NEAR(points(minute).y, 1.0F, 1e-3F) << side;
         EXPECT_LT(hour.transform.scale.y, minute.transform.scale.y);
         // Before the face, the minute hand before the hour hand.
-        EXPECT_GT(glm::dot(hour.transform.position, out), kClockWallMeters + 0.46F);
+        EXPECT_GT(glm::dot(hour.transform.position, out), wall + 0.46F);
         EXPECT_GT(glm::dot(minute.transform.position, out), glm::dot(hour.transform.position, out) + 0.12F);
-        EXPECT_LT(glm::dot(minute.transform.position, out), kClockWallMeters + kClockDepthMeters);
+        EXPECT_LT(glm::dot(minute.transform.position, out), wall + kClockDepthMeters);
         // Lit in the dark, with dark hands on it.
         EXPECT_GT(faces[side * 2].glow.g, 0.5F);
         EXPECT_EQ(hour.glow, glm::vec3(0.0F));
@@ -253,27 +255,47 @@ TEST(CentreLook, EveryFaceIsReadFromOutside) {
     EXPECT_NEAR(glm::length(sum), 0.0F, 1e-3F) << "two faces on one side";
 }
 
-// The faces hang on the shaft, and nothing of the tower stands before them.
+// Each face, and the emblem, hangs on a wall as wide as itself, and nothing of the
+// building stands before it.
 // REQ-306
-TEST(CentreLook, NothingHidesTheClock) {
+TEST(CentreLook, NothingHidesTheClockOrTheEmblem) {
     const KitParams params = DefaultsOf(LabStyle::CityHall);
-    const std::vector<Mass> masses = MassingOf(params);
-    const Mass& shaft = masses.at(2);
-    EXPECT_EQ(static_cast<float>(shaft.x1 - shaft.x0) * 0.5F, kClockWallMeters);
-    EXPECT_EQ(static_cast<float>(shaft.z1 - shaft.z0) * 0.5F, kClockWallMeters);
-    EXPECT_GT(kClockHeightMeters - kClockRadiusMeters, static_cast<float>(shaft.firstFloor) * params.floorHeight);
-    const glm::vec3 middle{static_cast<float>(params.lotWidth) * 0.5F, kClockHeightMeters,
-                           static_cast<float>(params.lotDepth) * 0.5F};
-    for (const KitPiece& piece : GenerateBuilding(params)) {
-        const glm::vec3 low = piece.minimum - middle;
-        const glm::vec3 high = piece.maximum - middle;
-        const auto across = [](float from, float to) { return from < kClockRadiusMeters && to > -kClockRadiusMeters; };
-        // Beyond the wall on one side, and over the face there.
-        const auto before = [](float from, float to) {
-            return std::max(to, -from) > kClockWallMeters + 0.05F;
-        };
-        const bool over = across(low.y, high.y) && ((across(low.x, high.x) && before(low.z, high.z)) ||
-                                                    (across(low.z, high.z) && before(low.x, high.x)));
-        EXPECT_FALSE(over) << "a piece of kind " << static_cast<int>(piece.kind) << " on floor " << piece.floor;
+    const std::vector<KitPiece> pieces = GenerateBuilding(params);
+    struct Sign {
+        glm::vec3 at;
+        glm::vec3 out;
+        float reach;
+    };
+    std::vector<Sign> signs{{EmblemDraw().transform.position, {0.0F, 0.0F, 1.0F}, 5.8F}};
+    const std::vector<ObjectDraw> faces = ClockFaceDraws();
+    for (std::size_t face = 0; face < faces.size(); face += 2) {
+        const glm::vec3 at = faces[face].transform.position;
+        const glm::vec3 out = std::abs(at.x) > 1.0F ? glm::vec3{std::copysign(1.0F, at.x), 0.0F, 0.0F}
+                                                    : glm::vec3{0.0F, 0.0F, std::copysign(1.0F, at.z)};
+        signs.push_back({at, out, kClockRadiusMeters});
+    }
+    ASSERT_EQ(signs.size(), 5U);
+    for (const Sign& sign : signs) {
+        const bool alongX = sign.out.x == 0.0F;  // The wall runs along x.
+        const float wall = glm::dot(sign.at, sign.out);
+        bool hangs = false;
+        std::set<mechapunk::Paint> behind;  // Two in one plane would flicker.
+        for (const KitPiece& piece : pieces) {
+            const float reach = std::max(glm::dot(piece.minimum, sign.out), glm::dot(piece.maximum, sign.out));
+            const float from = (alongX ? piece.minimum.x : piece.minimum.z) - (alongX ? sign.at.x : sign.at.z);
+            const float to = (alongX ? piece.maximum.x : piece.maximum.z) - (alongX ? sign.at.x : sign.at.z);
+            const float low = piece.minimum.y - sign.at.y;
+            const float high = piece.maximum.y - sign.at.y;
+            hangs = hangs || (std::abs(reach - wall) < 0.01F && low < 0.0F && high > 0.0F && from <= -sign.reach &&
+                              to >= sign.reach);
+            const bool over = from < sign.reach && to > -sign.reach && low < sign.reach && high > -sign.reach;
+            if (over && std::abs(reach - wall) < 0.01F) {
+                behind.insert(piece.paint);
+            }
+            EXPECT_FALSE(over && reach > wall + 0.05F)
+                << "a piece on floor " << piece.floor << " before the sign at " << sign.at.x << ", " << sign.at.z;
+        }
+        EXPECT_EQ(behind.size(), 1U) << "the wall behind the sign at " << sign.at.x << ", " << sign.at.z;
+        EXPECT_TRUE(hangs) << "no wall behind the sign at " << sign.at.x << ", " << sign.at.z;
     }
 }

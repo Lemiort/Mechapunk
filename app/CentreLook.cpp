@@ -125,6 +125,7 @@ const char* CentrePieceName(CentrePiece piece) {
         case CentrePiece::MonumentFigure: return "centre_monument_figure";
         case CentrePiece::ClockFace: return "centre_clock_face";
         case CentrePiece::ClockRim: return "centre_clock_rim";
+        case CentrePiece::Emblem: return "centre_emblem";
         case CentrePiece::Count: break;
     }
     return "";
@@ -171,10 +172,26 @@ ClockHands HandsAt(double minuteOfDay) {
             .minuteDegrees = static_cast<float>(std::fmod(minuteOfDay, 60.0) * 6.0)};
 }
 
+float ClockWallMeters(vec3 out) {
+    // The heads stand back from the lot's front and rear; the panels on the
+    // sides stand out of it.
+    return out.x != 0.0F ? (static_cast<float>(sim::kCityHallWidthMeters) * 0.5F) + kCityHallPanelMeters
+                         : (static_cast<float>(sim::kCityHallDepthMeters) * 0.5F) - kCityHallHeadMeters;
+}
+
+ObjectDraw EmblemDraw() {
+    constexpr float kWall = (static_cast<float>(sim::kCityHallDepthMeters) * 0.5F) + 0.6F;
+    return {.mesh = std::string{"models/centre/"} + CentrePieceName(CentrePiece::Emblem),
+            .transform = {.position = {0.0F, 17.6F, kWall}, .rotationDegrees = vec3(0.0F), .scale = vec3(1.0F)},
+            .color = {0.62F, 0.42F, 0.12F},
+            .glow = {0.5F, 0.32F, 0.08F},
+            .finish = Finish::Metal};
+}
+
 std::vector<ObjectDraw> ClockFaceDraws() {
     std::vector<ObjectDraw> draws;
     for (const vec3 out : kClockSides) {
-        const Transform at{.position = (out * kClockWallMeters) + vec3{0.0F, kClockHeightMeters, 0.0F},
+        const Transform at{.position = (out * ClockWallMeters(out)) + vec3{0.0F, kClockHeightMeters, 0.0F},
                            .rotationDegrees = {0.0F, glm::degrees(std::atan2(out.x, out.z)), 0.0F},
                            .scale = vec3(1.0F)};
         // The face glows at any hour; by day the sun outshines it.
@@ -200,7 +217,7 @@ std::vector<ObjectDraw> ClockHandDraws(double minuteOfDay) {
         const auto hand = [&](float degrees, float length, float width, float away) {
             const bool alongX = out.x != 0.0F;
             draws.push_back({.mesh = {},
-                             .transform = {.position = (out * (kClockWallMeters + away)) +
+                             .transform = {.position = (out * (ClockWallMeters(out) + away)) +
                                                        vec3{0.0F, kClockHeightMeters, 0.0F},
                                            .rotationDegrees = {-degrees * out.x, 0.0F, -degrees * out.z},
                                            .scale = {alongX ? 0.12F : width, length, alongX ? width : 0.12F}},

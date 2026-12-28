@@ -18,7 +18,7 @@
 namespace mechapunk {
 
 // The centre's models, in models/centre/.
-enum class CentrePiece : std::uint8_t { MonumentPlinth, MonumentFigure, ClockFace, ClockRim, Count };
+enum class CentrePiece : std::uint8_t { MonumentPlinth, MonumentFigure, ClockFace, ClockRim, Emblem, Count };
 inline constexpr std::size_t kCentrePieces = static_cast<std::size_t>(CentrePiece::Count);
 [[nodiscard]] const char* CentrePieceName(CentrePiece piece);
 
@@ -58,9 +58,11 @@ struct SquareSeat {
 [[nodiscard]] std::vector<ObjectDraw> SquareDraws();
 
 // REQ-306
-// The clock: a face on each side of the tower's shaft, in meters about the
-// middle of City Hall's lot. Its height and reach stand in KitPlan.hpp.
-inline constexpr float kClockWallMeters = 12.0F;  // The shaft's wall.
+// The clock: a face on the head between the towers, before and behind, and on
+// the outer side of each tower, in meters about the middle of City Hall's lot. Its
+// height and reach stand in KitPlan.hpp.
+// How far from the middle of the lot the wall is that looks along `out`.
+[[nodiscard]] float ClockWallMeters(glm::vec3 out);
 // How far a face with its hands stands out from the wall.
 inline constexpr float kClockDepthMeters = 0.9F;
 
@@ -72,6 +74,8 @@ struct ClockHands {
 [[nodiscard]] ClockHands HandsAt(double minuteOfDay);
 // The four faces with their rims, which never move.
 [[nodiscard]] std::vector<ObjectDraw> ClockFaceDraws();
+// The city's emblem, on the blank wall over City Hall's doors.
+[[nodiscard]] ObjectDraw EmblemDraw();
 // The hour and the minute hand of each face, in the faces' order.
 [[nodiscard]] std::vector<ObjectDraw> ClockHandDraws(double minuteOfDay);
 

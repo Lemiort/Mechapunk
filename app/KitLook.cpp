@@ -75,6 +75,24 @@ Pattern PiecePattern(PieceKind kind) {
     }
 }
 
+// REQ-304
+std::optional<PaintLook> LookOfPaint(Paint paint) {
+    switch (paint) {
+        case Paint::Panel: return PaintLook{.color = {0.125F, 0.165F, 0.215F}};
+        case Paint::PanelLight: return PaintLook{.color = {0.19F, 0.24F, 0.295F}};
+        case Paint::Dark: return PaintLook{.color = {0.025F, 0.028F, 0.032F}};
+        case Paint::Red: return PaintLook{.color = {0.5F, 0.085F, 0.065F}};
+        case Paint::Gold: return PaintLook{.color = {0.6F, 0.4F, 0.11F}, .finish = Finish::Metal};
+        case Paint::WarmLight:
+            return PaintLook{.color = {0.95F, 0.78F, 0.48F}, .glow = {1.5F, 1.15F, 0.62F}, .finish = Finish::Gloss};
+        case Paint::RedLight:
+            return PaintLook{.color = {1.0F, 0.14F, 0.09F}, .glow = {1.7F, 0.18F, 0.1F}, .finish = Finish::Gloss};
+        case Paint::OfKind:
+        case Paint::Count: break;
+    }
+    return std::nullopt;
+}
+
 vec3 UpholsteryColor(Ornament ornament, std::uint32_t index) {
     switch (ornament) {
         case Ornament::Bed:
@@ -144,9 +162,11 @@ std::vector<KitDraw> LookOf(std::span<const KitPiece> pieces, std::uint64_t seed
                    WindowLit(seed, piece.floor, piece.index, litShare)) {
             glow = kKitWindowLight;
         }
+        const PaintLook look = LookOfPaint(piece.paint).value_or(
+            PaintLook{.color = color, .glow = glow, .finish = PieceFinish(piece.kind), .pattern = PiecePattern(piece.kind)});
         if (!mesh.has_value()) {
-            draws.push_back({.color = color,
-                             .glow = glow,
+            draws.push_back({.color = look.color,
+                             .glow = look.glow,
                              .ad = piece.ad,
                              .transform = {.position = vec3{(piece.minimum.x + piece.maximum.x) * 0.5F, piece.minimum.y,
                                                             (piece.minimum.z + piece.maximum.z) * 0.5F},
@@ -158,18 +178,18 @@ std::vector<KitDraw> LookOf(std::span<const KitPiece> pieces, std::uint64_t seed
                              .cornerHigh = piece.cornerHigh,
                              .outward = piece.outward,
                              .floor = piece.floor,
-                             .finish = PieceFinish(piece.kind),
-                             .pattern = PiecePattern(piece.kind)});
+                             .finish = look.finish,
+                             .pattern = look.pattern});
             continue;
         }
         const Transform fitted = FitOrnament(*mesh, piece);
         draws.push_back({.ornament = piece.ornament,
-                         .color = color,
-                         .glow = glow,
+                         .color = look.color,
+                         .glow = look.glow,
                          .ad = piece.ad,
                          .transform = fitted,
-                         .finish = PieceFinish(piece.kind),
-                         .pattern = PiecePattern(piece.kind)});
+                         .finish = look.finish,
+                         .pattern = look.pattern});
         if (meshes.accent.at(ornament)) {
             draws.push_back({.ornament = piece.ornament, .accent = true, .color = neon, .glow = neon * 2.0F,
                              .transform = fitted, .finish = Finish::Gloss});

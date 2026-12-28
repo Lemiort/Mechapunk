@@ -198,7 +198,8 @@ public:
             }
             std::string name = std::format("{} - {}", GroupName(object.group), object.name);
             std::ranges::replace_if(name, [](char c) { return c == '/' || c == ':' || c == '?'; }, '-');
-            if (!Save(folder, name) || !LevelPictures(folder, name)) {
+            if (!Save(folder, name) || !LevelPictures(folder, name) ||
+                (object_ == nullptr && p_.style == LabStyle::CityHall && !CivicPictures(folder, name))) {
                 return EXIT_FAILURE;
             }
             if (taken++ == 0) {
@@ -236,6 +237,26 @@ private:
             spdlog::error("{}", saved.error());
         }
         return saved.has_value();
+    }
+
+    // City Hall as the square sees it, by day and at night, and its side. REQ-304
+    bool CivicPictures(const std::filesystem::path& folder, const std::string& name) {
+        const OrbitCamera before = camera_;
+        const float hour = hour_;
+        for (const LabView& view : kCivicViews) {
+            camera_.LookAlong(view.along);
+            camera_.SetPitch(OrbitCamera::kMinPitch);
+            hour_ = view.hour;
+            camera_.Focus(before.Target(), before.Distance() * view.distance);
+            Render();
+            Render();
+            if (!Save(folder, std::format("{} - {}", name, view.name))) {
+                return false;
+            }
+        }
+        hour_ = hour;
+        camera_ = before;
+        return true;
     }
 
     // The same view at each level the object has (REQ-294).
@@ -645,6 +666,9 @@ private:
         } else {
             levels_.Clear();
         }
+        signs_ = building_.stage == BuildingStage::Finished && !wireframe_
+                     ? CivicSignBatches(p_, models_, renderer_.Assets(), kS)
+                     : std::vector<MeshBatch>{};
         buildingSize_ = built.size;
         built_ = !batches_.empty() || wireframe_;  // Before the lot's grid joins them.
         gridBatches_ = showGrid_ ? LotGrid(p_, renderer_.Assets(), kS) : std::vector<MeshBatch>{};
@@ -686,6 +710,9 @@ private:
             }
         } else {
             levels_.Submit(queue_, drawnLevel_);
+        }
+        for (const MeshBatch& batch : signs_) {
+            queue_.SubmitOpaqueBatch(batch);
         }
         for (const MeshBatch& batch : gridBatches_) {
             queue_.SubmitOpaqueBatch(batch);
@@ -743,6 +770,7 @@ private:
     std::vector<KitPiece> pieces_;
     std::vector<MeshBatch> batches_;
     std::vector<MeshBatch> gridBatches_;
+    std::vector<MeshBatch> signs_;
     LabLevels levels_;
     std::optional<int> gameLevel_;  // Of the building, as the game keeps it.
     int drawnLevel_{};

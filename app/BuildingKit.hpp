@@ -116,6 +116,19 @@ struct ModelSize {
 };
 [[nodiscard]] ModelSize ModelSizeOf(Ornament ornament);
 
+// A paint of its own, over the look of the piece's kind.
+enum class Paint : std::uint8_t {
+    OfKind,
+    Panel,       // dark blue steel panels
+    PanelLight,  // the same, a shade lighter
+    Dark,        // near black: grilles, the ground behind lights
+    Red,
+    Gold,
+    WarmLight,   // lit from behind
+    RedLight,
+    Count,
+};
+
 struct KitPiece {
     glm::vec3 minimum{0.0F};
     glm::vec3 maximum{0.0F};
@@ -141,7 +154,14 @@ struct KitPiece {
     float doorTo{};
     // A Sign's poster (SignAds.hpp); -1 for none.
     int ad{-1};
+    Paint paint{Paint::OfKind};
 };
+
+// Whether a piece goes when the floor `open` is cut at the height `cut`. A painted
+// panel runs over several floors and names the last: it stays up to the cut.
+[[nodiscard]] inline bool GoneAbove(const KitPiece& piece, std::uint32_t open, float cut) {
+    return piece.minimum.y >= cut || (piece.floor > open && piece.paint == Paint::OfKind);
+}
 
 [[nodiscard]] std::vector<KitPiece> GenerateBuilding(const KitParams& params);
 

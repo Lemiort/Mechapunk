@@ -172,22 +172,26 @@ void CityView::AddClock() {
     if (hall == shapes_.end()) {
         return;
     }
-    const std::vector<ObjectDraw> faces = ClockFaceDraws();
-    for (std::size_t index = 0; index < faces.size(); ++index) {
-        // Every face is followed by its rim.
-        const Mesh* mesh = centreMeshes_.Of(index % 2 == 0 ? CentrePiece::ClockFace : CentrePiece::ClockRim);
+    const float yaw = ShapeYawDegrees(hall->second);
+    const auto add = [&](CentrePiece piece, const ObjectDraw& draw) {
+        const Mesh* mesh = centreMeshes_.Of(piece);
         if (mesh == nullptr) {
-            continue;
+            return;
         }
-        const ObjectDraw& draw = faces[index];
         statics_.push_back({.mesh = mesh,
-                            .transform = {.position = hall->second.center + (draw.transform.position * kS),
-                                          .rotationDegrees = draw.transform.rotationDegrees,
+                            .transform = {.position = ShapeToWorld(hall->second, draw.transform.position),
+                                          .rotationDegrees = draw.transform.rotationDegrees + vec3{0.0F, yaw, 0.0F},
                                           .scale = vec3(kS)},
                             .material = draw.glow == vec3(0.0F)
                                             ? assets_.palette->Get(draw.color, draw.finish)
                                             : assets_.palette->GetGlowing(draw.color, draw.glow, draw.finish)});
+    };
+    const std::vector<ObjectDraw> faces = ClockFaceDraws();
+    for (std::size_t index = 0; index < faces.size(); ++index) {
+        // Every face is followed by its rim.
+        add(index % 2 == 0 ? CentrePiece::ClockFace : CentrePiece::ClockRim, faces[index]);
     }
+    add(CentrePiece::Emblem, EmblemDraw());
     BatchStaticsFor(hall->first);
 }
 

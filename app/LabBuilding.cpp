@@ -1,10 +1,13 @@
 // REQ-260
 
 #include "LabBuilding.hpp"
+
+#include "CentreLook.hpp"
 #include "StreetFront.hpp"
 
 #include <algorithm>
 #include <cstdint>
+#include <iterator>
 #include <map>
 #include <memory>
 #include <utility>
@@ -96,7 +99,7 @@ LabBuild BuildLabBuilding(const KitParams& params, std::span<const KitPiece> pie
         }
         if (look.cutaway && piece.floor >= open && !openFurniture) {
             // The open floor is cut at sill height; everything above it goes.
-            if (piece.floor > open || piece.minimum.y >= cut) {
+            if (GoneAbove(piece, open, cut)) {
                 continue;
             }
             piece.maximum.y = std::min(piece.maximum.y, cut);
@@ -155,6 +158,32 @@ LabBuild BuildLabBuilding(const KitParams& params, std::span<const KitPiece> pie
         build.batches.emplace_back(*group.mesh, gsl_lite::not_null{group.material}, group.transforms);
     }
     return build;
+}
+
+std::vector<MeshBatch> CivicSignBatches(const KitParams& params, ModelCache& models, RenderAssets& assets,
+                                        float unitsPerMeter) {
+    std::vector<MeshBatch> batches;
+    if (params.style != LabStyle::CityHall) {
+        return batches;
+    }
+    std::vector<ObjectDraw> draws = ClockFaceDraws();
+    draws.push_back(EmblemDraw());
+    std::ranges::move(ClockHandDraws((10.0 * 60.0) + 10.0), std::back_inserter(draws));
+    for (const ObjectDraw& draw : draws) {
+        const Mesh* mesh = draw.mesh.empty() ? assets.cube.get() : models.Get(draw.mesh);
+        if (mesh == nullptr) {
+            continue;
+        }
+        Transform placed = draw.transform;
+        placed.position *= unitsPerMeter;
+        placed.scale *= unitsPerMeter;
+        batches.emplace_back(*mesh,
+                             gsl_lite::not_null{draw.glow == vec3(0.0F)
+                                                    ? assets.palette->Get(draw.color, draw.finish, draw.pattern)
+                                                    : assets.palette->GetGlowing(draw.color, draw.glow, draw.finish)},
+                             std::vector<Transform>{placed});
+    }
+    return batches;
 }
 
 std::vector<MeshBatch> LotGrid(const KitParams& params, RenderAssets& assets, float unitsPerMeter) {

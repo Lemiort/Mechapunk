@@ -310,7 +310,7 @@ TEST(LabWorkInterior, CityHallHasAPublicHallOfficesAndACouncilChamber) {
     EXPECT_GT(of(LabSpace::PublicHall), 0);
     EXPECT_EQ(of(LabSpace::CouncilChamber), 1);
     EXPECT_GE(of(LabSpace::Office), 7);
-    EXPECT_EQ(of(LabSpace::Plant), 2);  // The works of the clock, in the shaft and under the cap.
+    EXPECT_EQ(of(LabSpace::Plant), 3);  // In both towers and between them, with the works of the clock.
 }
 
 TEST(LabWorkInterior, AMallIsAShoppingCentre) {

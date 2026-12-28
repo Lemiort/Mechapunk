@@ -41,7 +41,7 @@ enum class BuildingStyle : std::uint8_t {
     Theater,        // A stage and an auditorium (task S8c; a venue building's).
     // The civic centre's (REQ-304). The station and the square are drawn by
     // their own files: the building kit has no style for them (`HasKit`).
-    CityHall,        // A broad block and a clock tower.
+    CityHall,        // Two towers with a clock between them.
     CentralStation,  // An arched hall over the intercity platforms.
     Square,          // Paving, trees and benches; no building at all.
     // A dormitory: dorm rooms on every floor. Last on purpose - the view and

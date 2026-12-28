@@ -227,6 +227,53 @@ void CityView::SubmitUnitSigns(RenderQueue& queue, sim::EntityId open) const {
     }
 }
 
+// Batches grouped by mesh and material, as BatchStaticsFor groups the statics. A
+// piece's y is absolute - its floor is baked in - so a piece stands at its own
+// height, not raised by the floor the way ToWorld raises plan meters; the facing's
+// quarter turn about +y turns the pieces with the building, and each piece's own
+// turn goes with it (ShapeYawDegrees, task X decision 6). With `rooms` a window
+// shows the room its floor of that building has.
+// REQ-168
+std::vector<MeshBatch> CityView::InteriorBatches(std::span<const KitDraw> draws, const BuildingShape& shape,
+                                                 const sim::Building* rooms) const {
+    struct Group {
+        const Mesh* mesh{};
+        std::shared_ptr<const Material> material;
+        std::vector<Transform> transforms;
+    };
+    std::map<std::pair<const Mesh*, const Material*>, Group> groups;
+    const float turn = ShapeYawDegrees(shape);
+    for (const KitDraw& draw : draws) {
+        const auto ornament = static_cast<std::size_t>(draw.ornament);
+        const Mesh* mesh = draw.ornament == Ornament::None ? assets_.cube.get()
+                           : draw.accent                   ? kitAccents_.at(ornament).get()
+                           : draw.soft                     ? kitSofts_.at(ornament).get()
+                                                           : kitMeshes_.at(ornament).get();
+        // A sign's poster when its texture loaded (task AG).
+        std::shared_ptr<const Material> material = draw.ad >= 0 ? assets_.palette->GetPoster(draw.ad) : nullptr;
+        if (material == nullptr) {
+            material = rooms != nullptr && draw.pane && assets_.windows != nullptr
+                           ? assets_.windows->Get(WindowRoomOf(*rooms, draw.floor), draw.glow != vec3(0.0F), draw.panorama,
+                                                  draw.cornerLow, draw.cornerHigh, draw.outward < 0)
+                       : draw.glow == vec3(0.0F)
+                           ? assets_.palette->Get(draw.color, draw.finish, draw.pattern, Shelter::Indoors)
+                           : assets_.palette->GetGlowing(draw.color, draw.glow, draw.finish, Shelter::Indoors);
+        }
+        Group& group = groups[{mesh, material.get()}];
+        group.mesh = mesh;
+        group.material = material;
+        group.transforms.push_back({.position = ShapeToWorld(shape, draw.transform.position),
+                                    .rotationDegrees = draw.transform.rotationDegrees + vec3{0.0F, turn, 0.0F},
+                                    .scale = draw.transform.scale * kS});
+    }
+    std::vector<MeshBatch> batches;
+    batches.reserve(groups.size());
+    for (auto& [key, group] : groups) {
+        batches.emplace_back(*group.mesh, gsl_lite::not_null{group.material}, std::move(group.transforms));
+    }
+    return batches;
+}
+
 void CityView::SubmitInterior(RenderQueue& queue, const WorldFrame& frame,
                               double renderTick, const Selection& selection) {
     const BuildingShape& shape = shapes_.at(selection.building.value);
@@ -244,48 +291,7 @@ void CityView::SubmitInterior(RenderQueue& queue, const WorldFrame& frame,
         const vec3 b = ToWorld(shape, current, maximum);
         return std::make_pair(glm::min(a, b), glm::max(a, b));
     };
-    if (building != nullptr) {
-        // Kit massing: below the open floor whole, the open floor cut, nothing above.
-        // REQ-138
-        const std::span<const KitPiece> massing = interior_ && interior_->building == building->id.value
-                                                      ? std::span<const KitPiece>{interior_->massing}
-                                                      : std::span<const KitPiece>{};
-        if (!massing.empty()) {
-            const KitParams& params = interior_->replan.reads.at(interior_->replan.floorRead.at(current)).params;
-            std::vector<KitPiece> shown;
-            for (const KitPiece& piece : massing) {
-                if (piece.floor <= current) shown.push_back(piece);
-            }
-            const std::vector<KitDraw> draws = LookOf(CutPieces(shown, current, params, kitMeshBounds_),
-                                                      building->id.value, kitMeshBounds_);
-            // The facing's quarter turn about +y turns the whole building;
-            // each piece's own turn goes with it (ShapeYawDegrees, task X
-            // decision 6).
-            // REQ-168
-            const float turn = ShapeYawDegrees(shape);
-            for (const KitDraw& draw : draws) {
-                const auto ornament = static_cast<std::size_t>(draw.ornament);
-                const Mesh* mesh = draw.ornament == Ornament::None ? assets_.cube.get()
-                                                                    : draw.accent ? kitAccents_.at(ornament).get()
-                                                                    : draw.soft   ? kitSofts_.at(ornament).get()
-                                                                                  : kitMeshes_.at(ornament).get();
-                const Transform placed{.position = ShapeToWorld(shape, draw.transform.position),
-                                       .rotationDegrees = draw.transform.rotationDegrees + vec3{0.0F, turn, 0.0F},
-                                       .scale = draw.transform.scale * kS};
-                // The open floor's glass is glass: its rooms show through.
-                if (draw.pane && draw.floor == current) {
-                    queue.SubmitTransparentMesh(
-                        *mesh, placed, assets_.palette->Get(kClearPane, draw.finish, Pattern::None, Shelter::Indoors),
-                        kGlassOpacity);
-                    continue;
-                }
-                const std::shared_ptr<const Material> material = draw.glow == vec3(0.0F)
-                                                                      ? assets_.palette->Get(draw.color, draw.finish, draw.pattern, Shelter::Indoors)
-                                                                      : assets_.palette->GetGlowing(draw.color, draw.glow, draw.finish, Shelter::Indoors);
-                queue.SubmitOpaqueMesh(*mesh, placed, material);
-            }
-        }
-    } else {
+    if (building == nullptr) {
         const auto [minimum, maximum] = worldBox({-halfWidth, -kSlabMeters, -halfDepth}, {halfWidth, 0.0F, halfDepth});
         SubmitBox(queue, minimum, maximum, kConcrete, false);
     }
@@ -306,7 +312,6 @@ void CityView::SubmitInterior(RenderQueue& queue, const WorldFrame& frame,
         // A building without a kit has no plan to open (REQ-304).
         if (interior_->floor != current && current < interior_->replan.floorRead.size()) {
             interior_->floor = current;
-            interior_->batches.clear();
             // The pieces of every standing floor, each from the read its plan
             // was cut with, then the lab's cut of the open floor.
             std::vector<KitPiece> shown;
@@ -323,52 +328,30 @@ void CityView::SubmitInterior(RenderQueue& queue, const WorldFrame& frame,
             const KitParams& params = interior_->replan.reads
                                           .at(interior_->replan.floorRead.at(current))
                                           .params;
-            const std::vector<KitDraw> draws =
-                LookOf(CutPieces(shown, current, params, kitMeshBounds_),
-                       building->id.value, kitMeshBounds_);
-            // Batches grouped by mesh and material, as BatchStaticsFor groups
-            // the statics. A piece's y is absolute - its floor is baked in -
-            // so a piece stands at its own height, not raised by the floor
-            // the way ToWorld raises plan meters; the facing's quarter turn
-            // about +y turns the pieces with the building, and each piece's
-            // own turn goes with it (ShapeYawDegrees, task X decision 6).
-            struct Group {
-                const Mesh* mesh;
-                std::shared_ptr<const Material> material;
-                std::vector<Transform> transforms;
-            };
-            std::map<std::pair<const Mesh*, const Material*>, Group> groups;
-            const float turn = ShapeYawDegrees(shape);
-            for (const KitDraw& draw : draws) {
-                const auto ornament = static_cast<std::size_t>(draw.ornament);
-                const Mesh* mesh = draw.ornament == Ornament::None
-                                       ? assets_.cube.get()
-                                       : draw.accent ? kitAccents_.at(ornament).get()
-                                       : draw.soft   ? kitSofts_.at(ornament).get()
-                                                     : kitMeshes_.at(ornament).get();
-                // A sign's poster when its texture loaded (task AG).
-                std::shared_ptr<const Material> material =
-                    draw.ad >= 0 ? assets_.palette->GetPoster(draw.ad) : nullptr;
-                if (material == nullptr) {
-                    material = draw.glow == vec3(0.0F)
-                                   ? assets_.palette->Get(draw.color, draw.finish, draw.pattern, Shelter::Indoors)
-                                   : assets_.palette->GetGlowing(draw.color, draw.glow, draw.finish, Shelter::Indoors);
-                }
-                Group& group = groups[{mesh, material.get()}];
-                group.mesh = mesh;
-                group.material = material;
-                group.transforms.push_back(
-                    {.position = ShapeToWorld(shape, draw.transform.position),
-                     .rotationDegrees =
-                         draw.transform.rotationDegrees + vec3{0.0F, turn, 0.0F},
-                     .scale = draw.transform.scale * kS});
-            }
-            interior_->batches.reserve(groups.size());
-            for (auto& [key, group] : groups) {
-                interior_->batches.push_back(
-                    MeshBatch(*group.mesh, gsl_lite::not_null{group.material},
-                              std::move(group.transforms)));
-            }
+            interior_->batches = InteriorBatches(
+                LookOf(CutPieces(shown, current, params, kitMeshBounds_), building->id.value, kitMeshBounds_), shape);
+            // Kit massing: below the open floor whole, with rooms painted behind
+            // its windows; the open floor cut; nothing above.
+            // REQ-138 REQ-304
+            std::vector<KitDraw> walls = LookOf(CutPieces(interior_->massing, current, params, kitMeshBounds_),
+                                                building->id.value, kitMeshBounds_);
+            const auto open = std::ranges::stable_partition(
+                walls, [&](const KitDraw& draw) { return !draw.pane || draw.floor != current; });
+            interior_->panes.assign(open.begin(), open.end());
+            walls.erase(open.begin(), open.end());
+            interior_->walls = InteriorBatches(walls, shape, building);
+        }
+        for (const MeshBatch& batch : interior_->walls) {
+            queue.SubmitOpaqueBatch(batch);
+        }
+        // The open floor's glass is glass: its rooms show through.
+        for (const KitDraw& pane : interior_->panes) {
+            queue.SubmitTransparentMesh(
+                *assets_.cube,
+                {.position = ShapeToWorld(shape, pane.transform.position),
+                 .rotationDegrees = pane.transform.rotationDegrees + vec3{0.0F, ShapeYawDegrees(shape), 0.0F},
+                 .scale = pane.transform.scale * kS},
+                assets_.palette->Get(kClearPane, pane.finish, Pattern::None, Shelter::Indoors), kGlassOpacity);
         }
         for (const MeshBatch& batch : interior_->batches) {
             queue.SubmitOpaqueBatch(batch);

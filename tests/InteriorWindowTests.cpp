@@ -33,6 +33,9 @@ TEST(InteriorWindows, AFloorShowsWhatMostOfItsRoomsAre) {
     EXPECT_EQ(WindowRoomOf(building, 2), WindowRoom::Leisure);
     // No room on the floor: an empty one.
     EXPECT_EQ(WindowRoomOf(building, 7), WindowRoom::Empty);
+    // But offices in City Hall's towers, which have windows and no rooms. REQ-304
+    building.style = sim::BuildingStyle::CityHall;
+    EXPECT_EQ(WindowRoomOf(building, 7), WindowRoom::Office);
 }
 
 }  // namespace

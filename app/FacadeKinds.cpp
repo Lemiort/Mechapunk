@@ -236,6 +236,8 @@ Facades FacadesOf(const KitParams& given, std::span<const KitPiece> pieces,
         }
         growing = std::move(next);
     }
+    // In the order of the pieces, as the simple form draws them.
+    std::ranges::sort(facades.loosePanes);
     return facades;
 }
 

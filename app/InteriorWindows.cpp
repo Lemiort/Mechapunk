@@ -50,6 +50,10 @@ WindowRoom WindowRoomOf(const sim::Building& building, std::uint32_t floor) {
             best = index;
         }
     }
+    // City Hall's towers have windows but no floors of the city in them. REQ-304
+    if (best == static_cast<std::size_t>(WindowRoom::Empty) && building.style == sim::BuildingStyle::CityHall) {
+        return WindowRoom::Office;
+    }
     return static_cast<WindowRoom>(best);
 }
 

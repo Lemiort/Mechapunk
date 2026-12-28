@@ -179,8 +179,10 @@ KitParams DefaultsOf(LabStyle style) {
         case Factory: params.floorHeight = 4.5F; params.windowWidth = 2.4F; params.crownSteps = 0; break;
         case Gallery: params.windowWidth = 1.2F; params.crownSteps = 0; break;
         case CityHall:
-            // Plain stone: no neon, no signs, no pipes.
+            // No neon, signs or pipes, and piers flat enough to stay behind
+            // the panels before them (KitCivic.cpp).
             params.crownSteps = 0;
+            params.pierDepth = 0.2F;
             params.neon = false;
             params.clutter = 0.0F;
             params.bladeSigns = false;
@@ -314,12 +316,14 @@ std::vector<Mass> MassingOf(const KitParams& raw) {
             break;
         // REQ-304
         case CityHall:
-            // A broad base, a second block set back on it, and in the middle a
-            // tower without floors or windows that narrows under its top.
-            m.Add(0, w, 0, d, 0, 5);
-            m.Add(10, w - 10, 6, d - 6, 5, kCityHallBlockFloors);
-            m.Centred(w / 2, d / 2, 24, 24, kCityHallBlockFloors, kCityHallShaftFloors, MassKind::Hall);
-            m.Centred(w / 2, d / 2, 18, 18, kCityHallShaftFloors, f, MassKind::Hall);
+            // The floors with rooms fill the lot; over them two towers without
+            // floors or windows, and between them a lower one set back on
+            // the street and behind.
+            m.Add(0, w, 0, d, 0, kCityHallBlockFloors);
+            m.Add(0, w / 3, 0, d, kCityHallBlockFloors, f, MassKind::Hall);
+            m.Add(w - (w / 3), w, 0, d, kCityHallBlockFloors, f, MassKind::Hall);
+            m.Add(w / 3, w - (w / 3), kCityHallRecessMeters, d - kCityHallRecessMeters, kCityHallBlockFloors,
+                  kCityHallShaftFloors, MassKind::Hall);
             break;
     }
     Ziggurat(p, masses);

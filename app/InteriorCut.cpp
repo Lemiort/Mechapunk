@@ -144,7 +144,7 @@ std::vector<KitPiece> CutPieces(std::span<const KitPiece> pieces, std::uint32_t 
         if (piece.floor >= open && !openFurniture) {
             // The open floor is cut at the lab's height; everything above it
             // goes.
-            if (piece.floor > open || piece.minimum.y >= cut) {
+            if (GoneAbove(piece, open, cut)) {
                 continue;
             }
             cutPiece.maximum.y = std::min(cutPiece.maximum.y, cut);

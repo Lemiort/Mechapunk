@@ -93,6 +93,9 @@ public:
             Floor(floor);
         }
         Features();
+        if (p_.style == LabStyle::CityHall) {
+            PaintCivic();
+        }
         // Centre the lot on the origin.
         const vec3 shift{static_cast<float>(p_.lotWidth) * 0.5F, 0.0F, static_cast<float>(p_.lotDepth) * 0.5F};
         for (KitPiece& piece : pieces_) {
@@ -505,6 +508,7 @@ private:
     void Chimney(float x, float z, float half, float height);
     void CityMarks(const Mass* highest);
     void CivicMarks();
+    void PaintCivic();
     void Ornaments(const Mass* highest);
     void Entrance();
     void CutStreetDoors(const Edge& edge, std::vector<Opening>& openings) const;
