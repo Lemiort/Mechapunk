@@ -2,6 +2,7 @@
 // See PlanWays.hpp.
 
 #include "PlanWays.hpp"
+#include "StreetFront.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -47,28 +48,11 @@ glm::vec3 DoorPointOf(const LabUnit& unit) {
     return {unit.doorX, 0.0F, doorZ + (sv * kDoorInside)};
 }
 
-// The x of the glass bay nearest `want` along the floor's bays: a ground
-// shop's door at a bay's middle stands on the facade's pier (Openings cuts
-// the glass from a bay's edge in by half a pier), so the way out steps into
-// the glass beside it. `want` unchanged where there are no bays.
-float SnapToGlass(const LabFloorPlan& plan, const KitParams& params, float want) {
-    const float pier = params.pierWidth * 0.5F;
-    float best = want;
-    float bestDistance = -1.0F;
-    for (std::size_t bay = 1; bay < plan.bayLines.size(); ++bay) {
-        const float a = plan.bayLines[bay - 1];
-        const float b = plan.bayLines[bay];
-        if (b - a <= 2.0F * pier) {
-            continue;
-        }
-        const float middle = (a + b) * 0.5F;
-        const float distance = std::abs(want - middle);
-        if (bestDistance < 0.0F || distance < bestDistance) {
-            bestDistance = distance;
-            best = std::clamp(want, a + pier, b - pier);
-        }
-    }
-    return best;
+// Straight out through the door at `spot`: from just inside its wall to the
+// pavement before the plan's street face.
+void StepOut(std::vector<NavPoint>& stops, const KitParams& params, const LabFloorPlan& plan, const StreetSpot& spot) {
+    stops.push_back({.position = {spot.x, 0.0F, spot.line - params.wallThickness - kDoorInside}, .floor = 0});
+    stops.push_back({.position = {spot.x, 0.0F, plan.inside.z1 + params.wallThickness + 0.8F}, .floor = 0, .outside = true});
 }
 
 // The hall point of a floor's core, in the plan's raw metres: just inside
@@ -312,8 +296,8 @@ void LeaveCore(std::vector<NavPoint>& stops, const KitParams& params, const LabI
     const auto add = [&](glm::vec3 position, std::uint32_t level, bool outside = false) {
         stops.push_back({.position = position, .floor = level, .outside = outside});
     };
-    const float door = StreetDoorOf(params, interior).value_or(SnapToGlass(plan, params, coreMiddle));
-    const auto pavement = [&] { add({door, 0.0F, inside.z1 + wall + 0.8F}, 0, true); };
+    const float door = StreetDoorOf(params, interior).value_or(coreMiddle);
+    const auto pavement = [&] { StepOut(stops, params, plan, StreetSpotFor(params, door, kFrontDoorHalf)); };
     const Stair stair = StairOf(params, interior);
     if (floor > 0 && hasCore && stair.flight > 0) {
         for (const NavPoint& point : StairPoints(stair, floor, 0)) {
@@ -424,17 +408,12 @@ std::vector<NavPoint> WayOut(const KitParams& params, const LabInterior& interio
     // no corridor, no core, straight to the pavement at its door.
     const bool streetShop = IsShop(unit.kind) && floor == 0 && plan.corridor;
     if (streetShop) {
-        const float x = SnapToGlass(plan, params, unit.doorX);
-        add({x, 0.0F, inside.z1 + wall + 0.8F}, 0, true);
+        StepOut(stops, params, plan, StreetSpotFor(params, unit.doorX, kDoorHalf));
         return SubdivideWay(stops, shift);
     }
 
-    // The pavement: just outside the plan's `inside` at +z, the street face. A
-    // ground shop's or a home's door snaps to the nearest glass bay; a gallery's
-    // deck door and an open floor's core stand where the plan put them.
-    const auto pavement = [&](float want, bool snap) {
-        add({snap ? SnapToGlass(plan, params, want) : want, 0.0F, inside.z1 + wall + 0.8F}, 0, true);
-    };
+    // The pavement, out of a door of the unit's own.
+    const auto pavement = [&](float want) { StepOut(stops, params, plan, StreetSpotFor(params, want, kDoorHalf)); };
     // Down the stair to the ground floor, where there is one to take.
     const Stair stair = StairOf(params, interior);
     const auto descend = [&]() {
@@ -451,15 +430,15 @@ std::vector<NavPoint> WayOut(const KitParams& params, const LabInterior& interio
             // face, and the deck is the way to the core's door.
             const float deckZ = inside.z1 + wall + 0.8F;
             if (floor == 0) {
-                pavement(unit.doorX, false);
+                pavement(unit.doorX);
             } else {
                 add({unit.doorX, 0.0F, deckZ}, floor);
                 add({coreMiddle, 0.0F, deckZ}, floor);
                 add({coreMiddle, 0.0F, inside.z1 + wall}, floor);
                 add({coreMiddle, 0.0F, core.z1 - 0.6F}, floor);
                 descend();
-                add({coreMiddle, 0.0F, inside.z1 + wall}, 0);
-                pavement(StreetDoorOf(params, interior).value_or(coreMiddle), false);
+                StepOut(stops, params, plan,
+                        StreetSpotFor(params, StreetDoorOf(params, interior).value_or(coreMiddle), kFrontDoorHalf));
             }
         } else {
             // An open zone of a workplace: no door, across the open floor to
@@ -477,7 +456,8 @@ std::vector<NavPoint> WayOut(const KitParams& params, const LabInterior& interio
                 // its door. A coreless floor above the ground has no way down
                 // at all; venue rooms stand only on the ground floor.
                 // REQ-154
-                const glm::vec3 front{start.x, 0.0F, inside.z1 + wall + 0.8F};
+                const StreetSpot spot = StreetSpotFor(params, start.x, kDoorHalf);
+                const glm::vec3 front{spot.x, 0.0F, spot.line - wall - kDoorInside};
                 const std::vector<LabRect> halls = WallsIn(plan, inside, &unit);
                 const bool crossed = std::ranges::any_of(halls, [&](const LabRect& box) {
                     return CrossesBox(start, front, box.x0, box.x1, box.z0, box.z1);
@@ -487,7 +467,7 @@ std::vector<NavPoint> WayOut(const KitParams& params, const LabInterior& interio
                         add(point, floor);
                     }
                 }
-                pavement(start.x, false);
+                pavement(start.x);
                 return SubdivideWay(stops, shift);
             }
             const glm::vec3 before{coreMiddle, 0.0F, core.z1 + 0.8F};
@@ -609,8 +589,8 @@ std::optional<float> StreetDoorOf(const KitParams& params, const LabInterior& in
     }
     // An open floor's lobby is a zone with no door of its own.
     const LabUnit* lobby = ground->corridor ? LobbyOf(*ground) : nullptr;
-    return SnapToGlass(*ground, params,
-                       lobby != nullptr ? lobby->doorX : (ground->core.x0 + ground->core.x1) * 0.5F);
+    return StreetSpotFor(params, lobby != nullptr ? lobby->doorX : (ground->core.x0 + ground->core.x1) * 0.5F,
+                         kFrontDoorHalf).x;
 }
 
 std::vector<NavPoint> WayFromCore(const KitParams& params, const LabInterior& interior,
@@ -626,10 +606,7 @@ std::vector<NavPoint> WayFromCore(const KitParams& params, const LabInterior& in
         const LabRect& inside = plan.inside;
         const float middle = (inside.x0 + inside.x1) * 0.5F;
         stops.push_back({.position = {middle, 0.0F, (inside.z0 + inside.z1) * 0.5F}, .floor = floor});
-        stops.push_back({.position = {SnapToGlass(plan, params, middle), 0.0F,
-                                      inside.z1 + params.wallThickness + 0.8F},
-                         .floor = 0,
-                         .outside = true});
+        StepOut(stops, params, plan, StreetSpotFor(params, middle, kDoorHalf));
         return SubdivideWay(stops, LotShift(params));
     }
     stops.push_back({.position = CoreHallOf(plan), .floor = floor});

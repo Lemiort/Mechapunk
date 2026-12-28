@@ -145,7 +145,8 @@ Facades FacadesOf(const KitParams& given, std::span<const KitPiece> pieces,
             continue;
         }
         const auto floor = static_cast<std::uint32_t>(std::max(piece.minimum.y, 0.0F) / params.floorHeight + 1e-3F);
-        if (floor < floors) {
+        // A street door's glass stands where the door does, not in a bay's cell.
+        if (floor < floors && !piece.door) {
             glass[floor].push_back(index);
         } else {
             facades.loosePanes.push_back(index);

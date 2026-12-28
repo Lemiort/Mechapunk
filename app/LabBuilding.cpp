@@ -81,7 +81,7 @@ LabBuild BuildLabBuilding(const KitParams& params, std::span<const KitPiece> pie
     for (KitPiece piece : pieces) {
         const bool modelled = piece.ornament != Ornament::None &&
                               kit.bounds.at(static_cast<std::size_t>(piece.ornament)).has_value();
-        const bool openFurniture = piece.floor == open && piece.kind == PieceKind::Furniture;
+        const bool openFurniture = piece.floor == open && (piece.kind == PieceKind::Furniture || piece.door);
         // An ornament cannot be cut: it goes with its floor, but the open
         // floor keeps its furniture.
         if (look.cutaway && modelled && (piece.floor > open || (piece.floor == open && !openFurniture))) {

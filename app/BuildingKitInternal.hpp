@@ -39,6 +39,8 @@ struct Opening {
     float y0{};
     float y1{};
     bool mullions{false};
+    int leaves{};         // Of a door on the street (BuildingDoors.cpp); 0 for a window.
+    bool glassDoor{};     // Its leaves are glass, in a glass front.
 };
 
 // The edges of the tiles where `inside` holds that face a tile where
@@ -288,31 +290,7 @@ private:
         return openings;
     }
 
-    // On deck access, each home's door and the core's hall open onto the
-    // walkway: glass doors, the windows beside them moved out of the way.
-    void DeckDoors(const Edge& edge, std::vector<Opening>& openings) const {
-        if (p_.style != LabStyle::Gallery || !edge.alongX || edge.out < 0.0F || floor_ >= interior_.floors.size()) {
-            return;
-        }
-        const LabFloorPlan& plan = interior_.floors[floor_];
-        if (std::abs(static_cast<float>(edge.line) - (plan.inside.z1 + p_.wallThickness)) > 0.01F) {
-            return;
-        }
-        const float clear = p_.floorHeight - p_.slabThickness;
-        std::vector<Opening> doors;
-        const auto door = [&](float x, float width) {
-            const float s = x - static_cast<float>(edge.a0);
-            doors.push_back({s - (width * 0.5F), s + (width * 0.5F), 0.0F, std::min(2.2F, clear - 0.1F), true});
-        };
-        for (const LabUnit& unit : plan.units) {
-            door(unit.doorX, 1.0F);
-        }
-        door((plan.core.x0 + plan.core.x1) * 0.5F, 2.4F);
-        std::erase_if(openings, [&](const Opening& window) {
-            return std::ranges::any_of(doors, [&](const Opening& d) { return window.s0 < d.s1 + 0.15F && window.s1 > d.s0 - 0.15F; });
-        });
-        openings.insert(openings.end(), doors.begin(), doors.end());
-    }
+    void DeckDoors(const Edge& edge, std::vector<Opening>& openings) const;
 
     void Wall(const Edge& edge) {
         const Mass& mass = MassOf(edge.mass);
@@ -337,6 +315,7 @@ private:
             AddAlong(edge, 0.0F, length, base_, slabTop_, 0.0F, p_.slabProjection, PieceKind::Slab);
         }
         std::vector<Opening> openings = Openings(edge, mass, length);
+        CutStreetDoors(edge, openings);
         std::ranges::sort(openings, {}, &Opening::s0);
         const float top = ceiling_;
         // Art deco: dark panels between the piers, running over the slab edge,
@@ -400,6 +379,9 @@ private:
         if (kit == FacadeKit::Fins) {
             for (float s = 0.0F; s <= length + 0.01F; s += p_.finSpacing) {
                 const float at = std::clamp(s, p_.finWidth * 0.5F, length - (p_.finWidth * 0.5F));
+                if (std::ranges::any_of(openings, [at](const Opening& o) { return o.leaves > 0 && o.s0 < at && at < o.s1; })) {
+                    continue;
+                }
                 AddAlong(edge, at - (p_.finWidth * 0.5F), at + (p_.finWidth * 0.5F), base_, ceiling_, 0.0F,
                          p_.finDepth, PieceKind::Fin);
             }
@@ -474,6 +456,10 @@ private:
     }
 
     void Fill(const Edge& edge, const Opening& opening, float s0, float s1, FacadeKit kit) {
+        if (opening.leaves > 0) {
+            StreetDoor(edge, opening, kit);
+            return;
+        }
         if (kit == FacadeKit::Panoramic) {
             Panorama(edge, opening, s0, s1);
             return;
@@ -519,7 +505,8 @@ private:
     void CityMarks(const Mass* highest);
     void Ornaments(const Mass* highest);
     void Entrance();
-    void StreetDoors();
+    void CutStreetDoors(const Edge& edge, std::vector<Opening>& openings) const;
+    void StreetDoor(const Edge& edge, const Opening& opening, FacadeKit kit);
     void Parapets(const Mass& mass);
     void Braces(const Mass& mass);
     void Bevels(const Mass& mass);

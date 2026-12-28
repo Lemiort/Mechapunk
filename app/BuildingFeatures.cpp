@@ -225,7 +225,6 @@ void Builder::Features() {
         }
     }
     CityMarks(highest);
-    StreetDoors();
     Ornaments(highest);
     using enum LabStyle;
     switch (p_.style) {

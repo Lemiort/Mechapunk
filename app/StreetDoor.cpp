@@ -34,7 +34,7 @@ KitParams DrawnParamsOf(const sim::Building& building) {
             return;
         }
         const float x = way.back().position.x + half;
-        if (std::ranges::none_of(params.streetDoors, [x](float other) { return std::abs(other - x) < 0.5F; })) {
+        if (std::ranges::none_of(params.streetDoors, [x](float other) { return std::abs(other - x) < 0.02F; })) {
             params.streetDoors.push_back(x);
         }
     };

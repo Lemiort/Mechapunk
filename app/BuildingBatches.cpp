@@ -60,7 +60,7 @@ std::vector<MeshBatch> BatchCopies(std::span<const StaticCopy> copies) {
 std::vector<KitPiece> TakeDetail(const KitParams& params, std::vector<KitPiece>& pieces) {
     const std::vector<Mass> masses = MassingOf(params);
     const auto detail = std::ranges::stable_partition(pieces, [&](const KitPiece& piece) {
-        return piece.kind != PieceKind::Frame || StandsOnRoof(params, masses, piece);
+        return piece.kind != PieceKind::Frame || piece.door || StandsOnRoof(params, masses, piece);
     });
     std::vector<KitPiece> taken(detail.begin(), detail.end());
     pieces.erase(detail.begin(), detail.end());
