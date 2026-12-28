@@ -5,10 +5,10 @@ The same tree gives the same report: no timestamps, every list sorted.
 
 ## 1. Project health
 
-- REQs in the registry: 297 (286 implemented rules, 10 open, 1 paused)
-- Code coverage: 264 of 264 rules with code of their own (100.0%) carry an implementation tag
-- Test coverage: 252 of 252 testable rules (100.0%) carry a test tag; 0 are genuine test gaps
-- No test expected: 20 visual rules, checked by eye, and 14 retired-save or historical-proof rules
+- REQs in the registry: 301 (290 implemented rules, 10 open, 1 paused)
+- Code coverage: 268 of 268 rules with code of their own (100.0%) carry an implementation tag
+- Test coverage: 253 of 253 testable rules (100.0%) carry a test tag; 0 are genuine test gaps
+- No test expected: 20 visual rules, checked by eye, 3 measured rules, checked by a script, and 14 retired-save or historical-proof rules
 
 ### Anomalies
 
@@ -31,6 +31,9 @@ The same tree gives the same report: no timestamps, every list sorted.
   REQ-001, REQ-002, REQ-003, REQ-004, REQ-014, REQ-031, REQ-034, REQ-077, REQ-134, REQ-138, REQ-196
   REQ-199, REQ-202, REQ-203, REQ-204, REQ-205, REQ-206, REQ-214, REQ-217, REQ-225
 - Visual rules that carry a test tag, so the marker is wrong (0): none
+- Measured rules, checked by a script on the development PC, no test tag expected (3):
+  REQ-298, REQ-299, REQ-300
+- Measured rules that carry a test tag, so the marker is wrong (0): none
 - Testable rules with no test tag, the genuine test gaps (0): none
 - Code tags for REQs the registry does not know (0): none
 - Open or paused steps missing from the ROADMAP recommended order (0): none
@@ -57,9 +60,9 @@ In the order ROADMAP.md recommends ("Recommended next"):
 
 ## 3. Coverage by feature
 
-Covered counts a rule with both a code tag and a test tag, plus the test-side rules, which carry no code tag by design. The retired-save and historical-proof rules of section 1 carry no tags by design either, so they count as uncovered here. Visual rules expect no test, so they have their own column and are left out of Covered.
+Covered counts a rule with both a code tag and a test tag, plus the test-side rules, which carry no code tag by design. The retired-save and historical-proof rules of section 1 carry no tags by design either, so they count as uncovered here. Visual and measured rules expect no test, so they have a column together and are left out of Covered.
 
-| Feature file | Implemented | Open/Paused | Code tagged | Test tagged | Visual | Covered |
+| Feature file | Implemented | Open/Paused | Code tagged | Test tagged | Visual or measured | Covered |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
 | animated-robots.md | 8 | 0 | 8 | 8 | 0 | 8/8 (100%) |
 | building-lab.md | 8 | 0 | 7 | 7 | 0 | 7/8 (88%) |
@@ -71,6 +74,7 @@ Covered counts a rule with both a code tag and a test tag, plus the test-side ru
 | gangs-and-crime.md | 12 | 0 | 12 | 11 | 1 | 11/11 (100%) |
 | graphics-settings.md | 6 | 0 | 6 | 6 | 0 | 6/6 (100%) |
 | metro.md | 26 | 0 | 24 | 24 | 1 | 24/25 (96%) |
+| quality.md | 4 | 0 | 4 | 1 | 3 | 1/1 (100%) |
 | rendering-and-weather.md | 21 | 0 | 21 | 11 | 9 | 11/12 (92%) |
 | robots-and-bodies.md | 22 | 2 | 22 | 22 | 0 | 22/22 (100%) |
 | shell-and-updater.md | 23 | 0 | 23 | 20 | 3 | 20/20 (100%) |
@@ -79,11 +83,11 @@ Covered counts a rule with both a code tag and a test tag, plus the test-side ru
 | testing-and-tooling.md | 10 | 1 | 6 | 10 | 0 | 10/10 (100%) |
 | ui-and-chronicle.md | 14 | 1 | 14 | 10 | 4 | 10/10 (100%) |
 | walks-and-routes.md | 13 | 0 | 13 | 13 | 0 | 13/13 (100%) |
-| **All files** | 286 | 11 | 269 | 252 | 20 | 251/266 (94%) |
+| **All files** | 290 | 11 | 273 | 253 | 23 | 252/267 (94%) |
 
 ## 4. Traceability matrix
 
-Every REQ of the registry, grouped by feature file. Code and Tests list the `file:line` sites of the bare REQ tags (at most 5 each, the rest hidden); an alias rule (section 1) lists the sites of the rules it inherits from; `visual` under Tests marks a rule checked by eye; a rule with no site is a gap listed in section 1. Open and paused steps carry no code by definition.
+Every REQ of the registry, grouped by feature file. Code and Tests list the `file:line` sites of the bare REQ tags (at most 5 each, the rest hidden); an alias rule (section 1) lists the sites of the rules it inherits from; `visual` under Tests marks a rule checked by eye and `measured` one checked by a script; a rule with no site is a gap listed in section 1. Open and paused steps carry no code by definition.
 
 ### animated-robots.md
 
@@ -303,6 +307,15 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ-210 | Implemented | Each metro stop's canopy carries a semi-transparent glass panel over its whole width and length (box y 3.55-3.60, a pale blue-grey glass, brighter and… | `app/MetroDraws.cpp:39` | `tests/MetroDrawsTests.cpp:50` |
 | REQ-211 | Implemented | The panel is see-through from above: riders under the roof still show. | `app/MetroDraws.cpp:48` | `tests/MetroDrawsTests.cpp:51` |
 | REQ-212 | Implemented | The panel is drawn every frame from PlatformFrameOf as a transparent mesh (no static transparent batch), stays upright to the axes, and follows the pl… | `app/CityStationRoofs.cpp:15`, `app/MetroDraws.cpp:368` | `tests/PlaceRulesTests.cpp:456` |
+
+### quality.md
+
+| REQ | Status | Rule | Code | Tests |
+| --- | --- | --- | --- | --- |
+| REQ-298 | Implemented | [measured] The tests run at least 94% of the lines of `sim/` and at least 57% of the lines of `app/`: the unit tests and the start of a game in a hidd… | `scripts/coverage.py:2` | measured |
+| REQ-299 | Implemented | [measured] The picture is smooth at 1600x900, at noon and at night, seen whole, from a district, low and from the street: at most 16.7 ms a picture (6… | `scripts/speed_check.py:2` | measured |
+| REQ-300 | Implemented | [measured] A new city of seed 1 lives fast enough without its window: 10000 robots for 3 days at 1000 game minutes a second or more, no minute over 10… | `scripts/speed_check.py:2` | measured |
+| REQ-301 | Implemented | The scripts that check quality find every broken limit and none that holds, take the best of three runs, refuse a report with figures missing, and the… | `scripts/coverage.py:2`, `scripts/speed_check.py:2` | `tests/quality_scripts_test.py:1` |
 
 ### rendering-and-weather.md
 

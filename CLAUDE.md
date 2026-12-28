@@ -22,6 +22,9 @@ Quick reference:
   ctest only; a simulation rule adds the quick run
   `build/build/Release/mechapunk-sim.exe --seed 1 --robots 2000 --days 6 --quiet`;
   the 40 day run at 10000 robots only when a step asks about long-run balance.
+- Quality limits (test coverage, fps, simulation speed, memory;
+  `docs/requirements/quality.md`): `python scripts/coverage.py` and
+  `python scripts/speed_check.py`, by hand on the development PC.
 - Any change to saved state: bump the save version and replace the fixture
   and tests; saves older than `kOldestSupportedSaveVersion` are not
   supported, so no migration is needed (guide, rule 3).

@@ -1,0 +1,8 @@
+{
+  "coveragePercent": {"sim": 94, "app": 57},
+  "pictureMs": {"new city": 16.7, "grown city": 33.3},
+  "simulation": [
+    {"robots": 10000, "days": 3, "minutesPerSecond": 1000, "worstMinuteMs": 100, "madeSeconds": 3, "peakMemoryMb": 64},
+    {"robots": 30000, "days": 1, "minutesPerSecond": 140, "worstMinuteMs": 800, "madeSeconds": 30, "peakMemoryMb": 160}
+  ]
+}

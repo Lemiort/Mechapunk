@@ -211,6 +211,10 @@ if(Python3_Interpreter_FOUND)
     # lower it with every gap closed, never raise it.
     add_test(NAME TraceReport
              COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/scripts/trace_report.py --check --max-gaps 0)
+    # What the quality checks make of a report; the checks themselves measure
+    # and are run by hand (docs/requirements/quality.md).
+    add_test(NAME QualityScripts
+             COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/quality_scripts_test.py)
     # Publishing, with stand-ins for GitHub and the build; skipped without
     # Windows PowerShell.
     add_test(NAME ReleaseScript

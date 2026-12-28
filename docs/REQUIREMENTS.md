@@ -10,7 +10,7 @@ For a small context: never dump every file. Read ONE feature file, or grep a sin
 rg -n "REQ-253" docs/requirements
 ```
 
-Code and tests carry bare tags (`// REQ-XXX` in C++, `# REQ-XXX` in scripts); `rg "REQ-237" sim app tests` finds a rule's sites, and its feature file gives the text and anchors. A rule text starting with `[visual]` is purely visual, UI or rendering: it is checked by eye, so the trace report expects its code tag but no test tag; a rule with logic a test could check (a pick, a count, a hash, geometry) does not get the marker. A step is ticked by marking its entry done, in the commit that finishes the step.
+Code and tests carry bare tags (`// REQ-XXX` in C++, `# REQ-XXX` in scripts); `rg "REQ-237" sim app tests` finds a rule's sites, and its feature file gives the text and anchors. A rule text starting with `[visual]` is purely visual, UI or rendering: it is checked by eye, so the trace report expects its code tag but no test tag; a rule with logic a test could check (a pick, a count, a hash, geometry) does not get the marker. `[measured]` marks a limit on speed or coverage that a script measures on the development PC instead of ctest (`requirements/quality.md`); it needs its code tag too. A step is ticked by marking its entry done, in the commit that finishes the step.
 
 ## Features
 
@@ -34,6 +34,7 @@ Code and tests carry bare tags (`// REQ-XXX` in C++, `# REQ-XXX` in scripts); `r
 | `requirements/animated-robots.md` | Robots drawn from body parts and clothes that are items of the city, with animation and levels of detail. | REQ-277..284 |
 | `requirements/building-levels.md` | Buildings drawn at three levels of detail by their distance, with shared facade tiles. | REQ-285..291 |
 | `requirements/testing-and-tooling.md` | Staged test worlds, population and functional methodology, the sanitized build. | REQ-173..182, 242 |
+| `requirements/quality.md` | How good the game must be: lines the tests run, pictures a second, speed and memory of the simulation, and the scripts that check it. | REQ-298..301 |
 
 ## Open and paused
 

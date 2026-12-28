@@ -124,6 +124,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | robot-assets | 8k | `RobotAssets.hpp`, `RobotAssets.cpp`, `RobotAssetsTests.cpp` |
 | robot-crowds | 4k | `RobotCrowds.hpp`, `RobotCrowds.cpp`, `RobotCrowdsTests.cpp` |
 | robot-pack | 9k | `scripts/pack_robot_parts.py`, `make_robot_clips.py` |
+| quality | 5k | `scripts/quality_limits.json`, `coverage.py`, `speed_check.py`, `tests/quality_scripts_test.py`: the limits on coverage, fps, simulation speed and memory, and their checks |
 | robot-trial | 6k | `tools/robot_trial/main.cpp`, `Figures.hpp`, `Figures.cpp`, `RobotCrowds.hpp` |
 | startup | 9k | `Startup.hpp`, `Startup.cpp`, `UserData.hpp`, `Platform.hpp`, `UserDataTests.cpp` |
 | loading-screen | 1k | `LoadingScreen.hpp`, `LoadingScreen.cpp` |
@@ -393,6 +394,7 @@ anonymous namespace. `docs/MODULES.md` says which files to open for a task.
 | Any change to saved state (new version, migration, fixture) | saves | `Save.cpp` (`kMigrations`, enum names) |
 | The headless runner's report | runner | `tools/sim_runner/main.cpp` |
 | How long each kind of minute takes (`--speed`) | speed-report | `tools/sim_runner/SpeedReport.cpp` |
+| Limits on coverage, fps, simulation speed and memory | quality | `quality_limits.json`, `coverage.py`, `speed_check.py` |
 | What the city looks like from outside; lights | view-core | `CityStatic.cpp`, `CityLights.cpp` |
 | What the mouse picks in the city: a robot, a room, a building's lot | view-picking | `CityPicking.cpp` |
 | Where a robot is drawn | view-robots | `CityRobots.cpp` |

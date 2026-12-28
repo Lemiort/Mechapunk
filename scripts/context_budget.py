@@ -342,6 +342,8 @@ MODULES = {
                      "tests/RobotCrowdsTests.cpp"],
     "robot-pack": ["scripts/pack_robot_parts.py",
                    "scripts/make_robot_clips.py"],
+    "quality": ["scripts/quality_limits.json", "scripts/coverage.py", "scripts/speed_check.py",
+                "tests/quality_scripts_test.py"],
     "building-levels": ["app/BuildingLevel.hpp", "app/BuildingLevel.cpp",
                         "app/BuildingBatches.hpp", "app/BuildingBatches.cpp",
                         "app/TrackCells.hpp", "app/TrackCells.cpp",

@@ -37,6 +37,7 @@ struct Options {
     fs::path out{"building-trial"};
     // Which parts to run, by their first letters: times, districts,
     // windows, styles, night, shadows, flight, viaduct, costs, building changes.
+    // l alone times the views as the game draws them, for scripts/speed_check.py.
     std::string parts{"tdwsnhfvcb"};
     // Compare styles by buildings made with this seed instead of the city's.
     std::uint64_t samples{0};
@@ -161,6 +162,12 @@ void Run(const Options& options) {
     }
     if (wants('t')) {
         MeasureViews(stage, "levels", Draw::Levels, true);
+    }
+    if (wants('l')) {
+        // The first views timed take up to twice as long, probably while the
+        // graphics card wakes from its rest, so a round goes before.
+        MeasureViews(stage, "waking", Draw::Levels, false);
+        MeasureViews(stage, "levels", Draw::Levels, false);
     }
     if (wants('n')) {
         CompareNights(stage);

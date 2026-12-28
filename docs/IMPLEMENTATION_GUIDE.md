@@ -63,6 +63,8 @@ ctest --test-dir build/build/Release -L functional                              
 build/build/Release/tests/sim_tests.exe --gtest_brief=1 --gtest_filter=Economy.*     # some tests
 python scripts/context_budget.py                                                     # module sizes
 python scripts/trace_report.py --check                                               # the trace report is current
+python scripts/coverage.py                                                           # which lines the tests run, against the floors (about 3 min)
+python scripts/speed_check.py                                                        # fps, simulation speed and memory against the limits (about 2 min)
 ```
 
 - **Two kinds of test.** Unit tests (`sim_tests`, `layout_tests`) check a
@@ -93,6 +95,13 @@ python scripts/trace_report.py --check                                          
   step that needs it says so in its **Check** line, with the numbers to
   write down; do not add it to other steps. Run it in the background and
   read its output file.
+- **Quality limits.** `docs/requirements/quality.md` (REQ-298 to REQ-301) says
+  how many lines the tests must run, how long a picture and a game minute may
+  take and how much memory a city may use; the numbers stand in
+  `scripts/quality_limits.json`. Run `scripts/coverage.py` after adding code
+  or removing tests, and `scripts/speed_check.py` after changing what is drawn
+  each picture or simulated each minute, with nothing else running. Both end
+  with 1 when a limit is broken. Making a limit looser is the user's decision.
 - **Measuring speed.** `mechapunk-sim ... --quiet --speed` reports on standard
   error how long ordinary minutes, talks (every ten minutes), half hours (when
   shifts end) and midnights took, and the peak memory
@@ -523,5 +532,7 @@ that changes a requirement status or a REQ tag; never edit it by hand.
 Mark a rule that only a look at the screen can check with `[visual]` at the
 start of its text: the report then expects no test for it. A rule with logic
 a test could check stays unmarked, and shows as a test gap until it has one.
+`[measured]` marks a limit a script measures instead of ctest
+(`docs/requirements/quality.md`).
 The `TraceReport` ctest fails when there are more gaps than `--max-gaps` in
 `tests/CMakeLists.txt` allows: lower the number with every gap closed.
