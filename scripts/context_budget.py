@@ -377,6 +377,7 @@ MODULES = {
     "kit-plans": ["app/KitPlans.hpp", "app/KitPlans.cpp", "app/SimpleBuilding.hpp", "app/KitLook.hpp"],
     "selection": ["app/Selection.hpp", "app/GameSelection.cpp", "tests/SelectionTests.cpp"],
     "street-door": ["app/StreetDoor.hpp", "app/StreetDoor.cpp", "app/PlanWays.hpp", "app/InteriorCut.hpp", "app/BuildingOrnaments.cpp"],
+    "shop-signs": ["app/ShopSigns.hpp", "app/ShopSigns.cpp", "tests/ShopSignsTests.cpp"],
     "neon-lights": ["app/NeonLights.hpp", "tests/NeonLightsTests.cpp"],
     "lot-box": ["app/LotBox.hpp", "app/CityPicking.cpp", "tests/LotBoxTests.cpp"],
     "worker-load": ["app/WorkerLoad.hpp", "tests/WorkerLoadTests.cpp"],

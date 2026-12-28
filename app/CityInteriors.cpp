@@ -32,6 +32,9 @@ constexpr float kHighlightOpacity = 0.3F;
 
 constexpr vec3 kToLetBoard{0.55F, 0.55F, 0.5F};
 
+// The open floor's windows, seen through.
+constexpr vec3 kClearPane{0.6F, 0.8F, 0.92F};
+
 // The lot's half-extents the plan's raw metres are shifted by, the way
 // `GenerateBuilding` centres its interior (InteriorCut.cpp's LotShift,
 // re-implemented here so the module stays self-contained).
@@ -200,10 +203,10 @@ void CityView::SubmitBox(RenderQueue& queue, vec3 minimum, vec3 maximum,
     }
 }
 
-void CityView::SubmitUnitSigns(RenderQueue& queue) const {
+void CityView::SubmitUnitSigns(RenderQueue& queue, sim::EntityId open) const {
     for (const UnitSign& sign : unitSigns_) {
         const auto room = rooms_.Find(sign.room);
-        if (!room) {
+        if (!room || (sign.onCanopy && room->building->id == open)) {
             continue;
         }
         const bool venue = KindHasNeonSign(room->room->kind);
@@ -214,8 +217,8 @@ void CityView::SubmitUnitSigns(RenderQueue& queue) const {
         // board.
         const vec3 color = venue ? StoreNeon(room->room->kind) : kToLetBoard;
         const Transform transform{.position = sign.panel,
-                                  .rotationDegrees = vec3(0.0F),
-                                  .scale = {sign.width, 0.45F * kS, 0.15F * kS}};
+                                  .rotationDegrees = {0.0F, sign.yawDegrees, 0.0F},
+                                  .scale = {sign.width, kShopSignHeight * kS, kShopSignDepth * kS}};
         queue.SubmitOpaqueMesh(*assets_.cube, transform,
                                venue ? assets_.palette->GetGlowing(color, color * kGlow)
                                      : assets_.palette->Get(color));
@@ -264,12 +267,20 @@ void CityView::SubmitInterior(RenderQueue& queue, const WorldFrame& frame,
                                                                     : draw.accent ? kitAccents_.at(ornament).get()
                                                                     : draw.soft   ? kitSofts_.at(ornament).get()
                                                                                   : kitMeshes_.at(ornament).get();
+                const Transform placed{.position = ShapeToWorld(shape, draw.transform.position),
+                                       .rotationDegrees = draw.transform.rotationDegrees + vec3{0.0F, turn, 0.0F},
+                                       .scale = draw.transform.scale * kS};
+                // The open floor's glass is glass: its rooms show through.
+                if (draw.pane && draw.floor == current) {
+                    queue.SubmitTransparentMesh(
+                        *mesh, placed, assets_.palette->Get(kClearPane, draw.finish, Pattern::None, Shelter::Indoors),
+                        kGlassOpacity);
+                    continue;
+                }
                 const std::shared_ptr<const Material> material = draw.glow == vec3(0.0F)
                                                                       ? assets_.palette->Get(draw.color, draw.finish, draw.pattern, Shelter::Indoors)
                                                                       : assets_.palette->GetGlowing(draw.color, draw.glow, draw.finish, Shelter::Indoors);
-                queue.SubmitOpaqueMesh(*mesh, Transform{.position = ShapeToWorld(shape, draw.transform.position),
-                                                        .rotationDegrees = draw.transform.rotationDegrees + vec3{0.0F, turn, 0.0F},
-                                                        .scale = draw.transform.scale * kS}, material);
+                queue.SubmitOpaqueMesh(*mesh, placed, material);
             }
         }
     } else {

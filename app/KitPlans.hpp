@@ -12,6 +12,7 @@
 #include <vector>
 
 #include "KitLook.hpp"
+#include "ShopSigns.hpp"
 #include "SimpleBuilding.hpp"
 #include "mechapunk/sim/City.hpp"
 
@@ -21,6 +22,7 @@ struct KitPlan {
     std::vector<KitDraw> pieces;
     std::vector<KitDraw> detail;  // The trim, which the medium level leaves out.
     std::optional<SimpleForm> simple;
+    std::vector<ShopSign> signs;
     Facades facades;  // Only when a tile is missing, to name it.
 };
 

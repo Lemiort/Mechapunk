@@ -92,6 +92,21 @@ void CityView::LoadKitMeshes() {
 
 void CityView::AddKit(const sim::Building& building, const BuildingShape& shape) {
     KitPlan plan = kitPlans_.Take(building.id);
+    // A sign over the door of each ground-floor unit, lit while it is a venue;
+    // units open and close, so these are drawn every frame.
+    // REQ-297
+    for (const ShopSign& sign : plan.signs) {
+        unitSigns_.push_back({.room = sign.room,
+                              .panel = ShapeToWorld(shape, sign.base),
+                              .width = sign.width * kS,
+                              .light = ShapeToWorld(shape, sign.base + vec3{0.0F, 0.1F, 1.9F}),
+                              .yawDegrees = ShapeYawDegrees(shape),
+                              .onCanopy = sign.onCanopy});
+        neonSigns_.push_back({.position = unitSigns_.back().light,
+                              .color = vec3(0.0F),
+                              .building = building.id,
+                              .unit = sign.room});
+    }
     std::optional<SimpleForm>& simple = plan.simple;
     if (assets_.facades != nullptr && !simple) {
         assets_.facades->Missing(plan.facades);

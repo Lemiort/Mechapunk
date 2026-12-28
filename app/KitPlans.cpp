@@ -24,6 +24,7 @@ KitPlan PlanKit(const KitSite& site, const KitMeshes& meshes, const TileCatalogu
     const KitParams params = DrawnParamsOf(*site.building);
     // REQ-116
     std::vector<KitPiece> pieces = GenerateBuilding(params);
+    plan.signs = ShopSignsOf(*site.building, params, pieces);
     // Before the pieces are parted, as the facades name them by place.
     if (tiles != nullptr) {
         const auto room = [&site](std::uint32_t floor) { return WindowRoomOf(*site.building, floor); };

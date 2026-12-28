@@ -255,33 +255,6 @@ CityView::CityView(const sim::City& city, std::uint64_t seed,
             {.position = ShapeToWorld(shape, signSpot),
              .color = NeonOf(building),
              .building = building.id});
-        // A sign over the door of each ground-floor unit, lit while it is a
-        // venue; units open and close, so these are drawn every frame.
-        std::vector<const sim::Room*> units;
-        for (const sim::Room& room : building.rooms) {
-            if (room.floor == 0) {
-                units.push_back(&room);
-            }
-        }
-        // The row of signs spans the lot's front, five meters in from its
-        // west end, as the old fixed 21 m span did on the old 26 m lot.
-        const float span = static_cast<float>(building.lotWidth) - 5.0F;
-        const float unitWidth =
-            span / static_cast<float>(std::max<std::size_t>(units.size(), 1));
-        const float rowStart = -shape.halfWidth / kS + 5.0F;
-        const float frontMeters = shape.halfDepth / kS;
-        for (std::size_t index = 0; index < units.size(); ++index) {
-            const float x = rowStart + (unitWidth * (static_cast<float>(index) + 0.5F));
-            unitSigns_.push_back(
-                {.room = units[index]->id,
-                 .panel = ToWorld(shape, 0, {x, 2.6F, frontMeters + 0.075F}),
-                 .width = std::min(unitWidth - 1.0F, 3.0F) * kS,
-                 .light = ToWorld(shape, 0, {x, 2.9F, frontMeters + 2.0F})});
-            neonSigns_.push_back({.position = unitSigns_.back().light,
-                                  .color = vec3(0.0F),
-                                  .building = building.id,
-                                  .unit = units[index]->id});
-        }
     }
     // The metro after the buildings: a depot stands on its building's lot,
     // drawn from the shape the loop above made (task X, step X6b3).
@@ -446,33 +419,6 @@ void CityView::AddBuilding(const sim::Building& building, const bool site) {
         {.position = ShapeToWorld(shape, signSpot),
          .color = NeonOf(building),
          .building = building.id});
-    // A sign over the door of each ground-floor unit, lit while it is a
-    // venue; units open and close, so these are drawn every frame.
-    std::vector<const sim::Room*> units;
-    for (const sim::Room& room : building.rooms) {
-        if (room.floor == 0) {
-            units.push_back(&room);
-        }
-    }
-    // The row of signs spans the lot's front, five meters in from its
-    // west end, as the old fixed 21 m span did on the old 26 m lot.
-    const float span = static_cast<float>(building.lotWidth) - 5.0F;
-    const float unitWidth =
-        span / static_cast<float>(std::max<std::size_t>(units.size(), 1));
-    const float rowStart = -shape.halfWidth / kS + 5.0F;
-    const float frontMeters = shape.halfDepth / kS;
-    for (std::size_t index = 0; index < units.size(); ++index) {
-        const float x = rowStart + (unitWidth * (static_cast<float>(index) + 0.5F));
-        unitSigns_.push_back(
-            {.room = units[index]->id,
-             .panel = ToWorld(shape, 0, {x, 2.6F, frontMeters + 0.075F}),
-             .width = std::min(unitWidth - 1.0F, 3.0F) * kS,
-             .light = ToWorld(shape, 0, {x, 2.9F, frontMeters + 2.0F})});
-        neonSigns_.push_back({.position = unitSigns_.back().light,
-                              .color = vec3(0.0F),
-                              .building = building.id,
-                              .unit = units[index]->id});
-    }
 }
 
 void CityView::RemoveBuilding(sim::EntityId building) {
@@ -511,7 +457,7 @@ void CityView::Submit(RenderQueue& queue, const WorldFrame& frame,
                       float streetFigureScale, vec3 eye) {
     IndexResidents(frame);
     projects_ = frame.projects;
-    SubmitUnitSigns(queue);
+    SubmitUnitSigns(queue, selection.building);
     robotMarkers_.clear();
     roomTiles_.clear();
     litLamps_.clear();

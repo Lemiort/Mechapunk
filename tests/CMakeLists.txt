@@ -121,6 +121,7 @@ add_executable(
     MassingTests.cpp
     FacadeRulesTests.cpp
     PlaceRulesTests.cpp
+    ShopSignsTests.cpp
     KitCornerTests.cpp
     BuildingPlanTests.cpp
     InteriorCutTests.cpp

@@ -17,7 +17,7 @@ Code and tests carry bare tags (`// REQ-XXX` in C++, `# REQ-XXX` in scripts); `r
 | File | Scope | REQ coverage |
 | --- | --- | --- |
 | `requirements/streets-and-lots.md` | Streets, land and lots: widths, blocks, frontages, lot sizing and placement. | REQ-121..124, 163..172 |
-| `requirements/buildings-and-kit.md` | Building styles, massing, floor plates, the kit, the architect in the sim, rooms from plans, venue styles. | REQ-036..043, 092..101, 109..120, 125..132, 147..154, 253 |
+| `requirements/buildings-and-kit.md` | Building styles, massing, floor plates, the kit, the architect in the sim, rooms from plans, venue styles. | REQ-036..043, 092..101, 109..120, 125..132, 147..154, 253, 297 |
 | `requirements/construction.md` | Construction projects and sites, supplies, demolition and redevelopment, a city that grows. | REQ-026..035, 044, 045, 048..050, 055, 140..146, 226..231, 254..256 |
 | `requirements/metro.md` | Guideway and track, timetables, trains, the metro authority and planner, stations, platform roofs. | REQ-051, 068..078, 155..159, 190..195, 210..212 |
 | `requirements/walks-and-routes.md` | Booked routes, walks, boarding, elevators and the route view. | REQ-079..088, 160..162 |

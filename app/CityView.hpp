@@ -215,6 +215,8 @@ private:
         glm::vec3 panel;
         float width{};
         glm::vec3 light;
+        float yawDegrees{};
+        bool onCanopy{false};
     };
     struct Marker {
         sim::EntityId id;
@@ -391,7 +393,7 @@ private:
     // one it was given in that room on the open floor, else its favourite.
     [[nodiscard]] bool UnitIsVenue(sim::EntityId room) const;
     [[nodiscard]] glm::vec3 UnitColor(sim::EntityId room) const;
-    void SubmitUnitSigns(RenderQueue& queue) const;
+    void SubmitUnitSigns(RenderQueue& queue, sim::EntityId open) const;
     // Numbers flatmates 0, 1, 2 by id for the frame, for their beds and seats.
     void IndexResidents(const WorldFrame& frame);
     // Staff working in the room take its last staffSpots spots; guests the

@@ -2,7 +2,7 @@
 
 What the generator lays out for buildings: architectural styles, massing and floor plates, the building kit in game, the architect in the sim, rooms from plans, and venue styles.
 
-REQ coverage: REQ-036..REQ-043, REQ-092..REQ-101, REQ-109..REQ-120, REQ-125..REQ-132, REQ-147..REQ-154, REQ-253 (open).
+REQ coverage: REQ-036..REQ-043, REQ-092..REQ-101, REQ-109..REQ-120, REQ-125..REQ-132, REQ-147..REQ-154, REQ-253 (open), REQ-297.
 
 ## Implemented rules
 
@@ -52,6 +52,7 @@ REQ coverage: REQ-036..REQ-043, REQ-092..REQ-101, REQ-109..REQ-120, REQ-125..REQ
 - REQ-152 | Save format v77: six venue building styles added before "dorm"; the v77 fixture loads and round-trips. | sim/include/mechapunk/sim/City.hpp
 - REQ-153 | Save format v78: BuildingKind::Venue, the cinema/theater styles and room kinds added; the v78 fixture loads and round-trips. | sim/src/Save.cpp
 - REQ-154 | The view draws venue buildings: the cutaway binds rooms to halls, a coreless ground-floor hall walks straight to the street, venue buildings glow amber and the inspector says "Venue". | app/CityView.cpp, app/PlanWays.cpp
+- REQ-297 | A ground-floor shop's neon sign (or its "to let" board) hangs centred over the shop's own door, above the glass and before any canopy there, turned with the building; shops that share an entrance have theirs in a row along the front. | app/ShopSigns.cpp, app/CityMassing.cpp
 
 ## Open and paused steps
 
