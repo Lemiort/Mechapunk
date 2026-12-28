@@ -49,4 +49,8 @@ constexpr NeedEffects kResting{.charge = 25, .condition = 0, .social = -3,
 
 }  // namespace world_detail
 using namespace world_detail;
+
+// The lists of the gangs, the chronicle and the projects, checked on load
+// (ValidationRecords.cpp).
+[[nodiscard]] std::expected<void, std::string> ValidateRecords(const WorldState& state);
 }  // namespace mechapunk::sim

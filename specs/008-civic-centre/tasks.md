@@ -20,15 +20,15 @@
 ## Phase 1: Setup
 
 - [X] T001 Write the entries REQ-302 to REQ-316 as open steps in `docs/requirements/civic-centre.md` (status, modules, save change, dependencies, what to do, tests, check, files to open, as in `docs/requirements/construction.md`), from plan.md "The steps"; add the file and the numbers to `docs/REQUIREMENTS.md`, `docs/IMPLEMENTATION_GUIDE.md` and `ROADMAP.md`, and answer the open question on civic halls in `docs/DECISIONS.md`
-- [ ] T002 Commit `specs/008-civic-centre/`, `CLAUDE.md` and the registry files, then refresh `graphify-out/GRAPH_REPORT.md` (plan.md, Gate 1)
-- [ ] T003 With a fresh build and before any code changes, run quickstart.md "Towns before and after" and "Balance"; write population, `out of work` and treasury of all 20 towns and the 40 day figures into the REQ-309 and REQ-305 entries of `docs/requirements/civic-centre.md`; keep a seed 7 save outside the repository for the replays
+- [X] T002 Commit `specs/008-civic-centre/`, `CLAUDE.md` and the registry files, then refresh `graphify-out/GRAPH_REPORT.md` (plan.md, Gate 1)
+- [X] T003 With a fresh build and before any code changes, run quickstart.md "Towns before and after" and "Balance"; write population, `out of work` and treasury of all 20 towns and the 40 day figures into the REQ-309 and REQ-305 entries of `docs/requirements/civic-centre.md`; keep a seed 7 save outside the repository for the replays
 
 ## Phase 2: Foundational - room for the code (blocks every story)
 
 **Purpose**: pure moves; the seed 7 replay is byte for byte the same.
 
-- [ ] T004 Move streets and stations out of `sim/src/City.cpp` into the new `sim/src/CityGrid.cpp`; prove it with the seed 7 replay
-- [ ] T005 Make room in the module `validation`: move a topic out of `sim/src/Validation.cpp` into a file and module of its own; prove it with the seed 7 replay
+- [X] T004 Move streets and stations out of `sim/src/City.cpp` into the new `sim/src/CityGrid.cpp`; prove it with the seed 7 replay
+- [X] T005 Make room in the module `validation`: move a topic out of `sim/src/Validation.cpp` into a file and module of its own; prove it with the seed 7 replay
 
 **Checkpoint**: the same city as before, with room in both modules.
 

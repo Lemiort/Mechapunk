@@ -21,6 +21,11 @@ namespace mechapunk::sim::city_build {
 NodeId RandomNodeInColumns(const CityParams& params, Pcg32& random,
                            std::uint32_t firstColumn, std::uint32_t lastColumn);
 
+// Gives an empty `city` its nodes, its stations and its streets on a grid of
+// `params.gridSize`: the gaps between the streets are the first draws of a city,
+// the streets left out the next.
+void LayGrid(City& city, const CityParams& params, Pcg32& random);
+
 // Thrown by a `Make*` whose building finds no land: `kPicksPerBuilding`
 // corners were picked and no frontage near any of them fits its lot.
 // `GenerateCity` catches it and grows the city (task X, step X8c3).

@@ -16,30 +16,32 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | Module | Tokens | Files |
 |---|---:|---|
 | world | 21k | `World.hpp`, `WorldInternal.hpp`, `World.cpp`, `Behaviour.cpp`, `Residents.cpp`, `WorldTests.cpp` |
-| arrivals | 18k | `World.hpp`, `WorldInternal.hpp`, `Arrivals.cpp`, `WorldTests.cpp` |
+| arrivals | 19k | `World.hpp`, `WorldInternal.hpp`, `Arrivals.cpp`, `WorldTests.cpp` |
 | outings | 19k | `World.hpp`, `WorldInternal.hpp`, `Outings.cpp`, `WorldTests.cpp` |
 | officer-patrols | 17k | `World.hpp`, `WorldInternal.hpp`, `BehaviourPatrols.cpp`, `WorldTests.cpp` |
 | walks | 22k | `World.hpp`, `Trip.hpp`, `WorldInternal.hpp`, `Walks.cpp`, `Transit.cpp`, `TransitTests.cpp` |
 | routes | 5k | `Ids.hpp`, `Route.hpp`, `Route.cpp`, `RouteTests.cpp` |
 | elevators | 16k | `City.hpp`, `Route.hpp`, `Elevators.hpp`, `Elevators.cpp`, `ElevatorTests.cpp`, `NavigationTests.cpp` |
 | boarding | 11k | `Timetable.hpp`, `Route.hpp`, `Boarding.hpp`, `Boarding.cpp`, `BoardingTests.cpp` |
-| generation | 24k | `World.hpp`, `WorldInternal.hpp`, `Generation.cpp`, `City.hpp`, `City.cpp`, `Names.hpp`, `CityTests.cpp` |
+| generation | 23k | `World.hpp`, `WorldInternal.hpp`, `Generation.cpp`, `City.hpp`, `City.cpp`, `Names.hpp`, `CityTests.cpp` |
+| city-grid | 6k | `City.hpp`, `CityInternal.hpp`, `CityGrid.cpp` |
 | city-buildings | 24k | `City.hpp`, `CityInternal.hpp`, `CityApartments.cpp`, `CityBuildings.cpp`, `CityLookups.cpp`, `CityPlacement.cpp`, `HousingDemand.cpp`, `CityTests.cpp`, `CityHomesTests.cpp`, `CityWorkplacesTests.cpp`, `CityWorkplaceTypes.hpp` |
 | city-rooms | 6k | `City.hpp`, `Random.hpp`, `Venues.hpp`, `CityRoomsTests.cpp` |
 | metro-authority | 16k | `World.hpp`, `MetroAuthority.cpp`, `MetroAuthorityTests.cpp` |
 | streets | 7k | `City.hpp`, `Streets.cpp`, `StreetsTests.cpp` |
-| land | 13k | `City.hpp`, `Ids.hpp`, `Land.hpp`, `Land.cpp`, `LandTests.cpp` |
+| land | 14k | `City.hpp`, `Ids.hpp`, `Land.hpp`, `Land.cpp`, `LandTests.cpp` |
 | seed-town | 9k | `City.hpp`, `SeedTownTests.cpp` |
 | city-streets | 17k | `World.hpp`, `City.hpp`, `CityRouting.cpp`, `CityStreetTests.cpp` |
-| city-styles | 12k | `City.hpp`, `City.cpp`, `CityStyle.cpp`, `CityStyleTests.cpp` |
+| city-styles | 10k | `City.hpp`, `City.cpp`, `CityStyle.cpp`, `CityStyleTests.cpp` |
 | city-venues | 17k | `City.hpp`, `Random.hpp`, `Venues.hpp`, `World.hpp`, `CityVenueStyleTests.cpp` |
-| validation | 23k | `World.hpp`, `Validation.cpp`, `Describe.cpp`, `ValidationTests.cpp` |
+| validation | 22k | `World.hpp`, `Validation.cpp`, `Describe.cpp`, `ValidationTests.cpp` |
+| record-validation | 12k | `World.hpp`, `WorldInternal.hpp`, `ValidationRecords.cpp` |
 | guideway-validation | 13k | `Guideway.hpp`, `TrackLaying.hpp`, `City.hpp`, `ValidationGuideway.cpp` |
 | route-validation | 19k | `World.hpp`, `Route.hpp`, `ValidationRoutes.cpp`, `ValidationRouteTests.cpp` |
 | money | 24k | `World.hpp`, `Economy.hpp`, `EconomyInternal.hpp`, `Economy.cpp`, `Money.cpp`, `EconomyTests.cpp` |
 | settlement | 17k | `World.hpp`, `Economy.hpp`, `EconomyInternal.hpp`, `Settlement.cpp` |
 | property | 20k | `World.hpp`, `Economy.hpp`, `EconomyInternal.hpp`, `Property.cpp`, `HousingTests.cpp` |
-| founding | 22k | `World.hpp`, `Economy.hpp`, `EconomyInternal.hpp`, `Founding.cpp`, `Banks.cpp`, `Corporations.cpp`, `BanksTests.cpp` |
+| founding | 23k | `World.hpp`, `Economy.hpp`, `EconomyInternal.hpp`, `Founding.cpp`, `Banks.cpp`, `Corporations.cpp`, `BanksTests.cpp` |
 | units | 20k | `World.hpp`, `Economy.hpp`, `EconomyInternal.hpp`, `Units.cpp`, `VenueTests.cpp` |
 | venue-firms | 21k | `World.hpp`, `Economy.hpp`, `EconomyInternal.hpp`, `VenueFirms.cpp`, `VenueFirmsTests.cpp` |
 | statistics | 23k | `Economy.hpp`, `EconomyInternal.hpp`, `EconomyStatistics.cpp`, `Statistics.hpp`, `StatisticsInternal.hpp`, `Statistics.cpp`, `StatisticsChronicle.cpp`, `StatisticsConstruction.cpp` |
@@ -53,50 +55,52 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | social | 20k | `World.hpp`, `Social.hpp`, `Social.cpp`, `SocialTests.cpp` |
 | life-cycle | 21k | `World.hpp`, `Construction.hpp`, `LifeCycle.cpp`, `LifeCycleTests.cpp` |
 | bodies | 21k | `Body.hpp`, `World.hpp`, `Body.cpp`, `BodyTests.cpp` |
-| body-repairs | 11k | `Body.hpp`, `World.hpp`, `BodyRepairs.cpp` |
+| body-repairs | 12k | `Body.hpp`, `World.hpp`, `BodyRepairs.cpp` |
 | metro | 21k | `Metro.hpp`, `Metro.cpp`, `Transit.cpp`, `MetroTests.cpp`, `TransitTests.cpp` |
 | ride-memory | 6k | `RideMemory.hpp`, `Metro.hpp`, `RideMemory.cpp`, `RideMemoryTests.cpp` |
-| transit-growth | 11k | `Metro.hpp`, `TransitGrowth.cpp`, `TransitGrowthTests.cpp`: when the metro opens and grows lines |
+| transit-growth | 11k | `Metro.hpp`, `TransitGrowth.cpp`, `TransitGrowthTests.cpp` |
 | guideway | 8k | `Guideway.hpp`, `Guideway.cpp`, `GuidewayTests.cpp` |
 | track-laying | 17k | `Guideway.hpp`, `City.hpp`, `TrackLaying.hpp`, `TrackLaying.cpp`, `TrackLayingTests.cpp` |
 | track-extension | 21k | `Guideway.hpp`, `City.hpp`, `TrackLaying.hpp`, `TrackExtension.cpp`, `TrackExtensionTests.cpp` |
 | track-edits | 11k | `Guideway.hpp`, `TrackLaying.hpp`, `TrackEdits.cpp`, `TrackExtensionTests.cpp` |
-| network-plan | 19k | `NetworkPlan.hpp`, `City.hpp`, `TrackLaying.hpp`, `NetworkPlan.cpp`, `TransitGrowthTests.cpp` |
+| network-plan | 20k | `NetworkPlan.hpp`, `City.hpp`, `TrackLaying.hpp`, `NetworkPlan.cpp`, `TransitGrowthTests.cpp` |
 | depot-track | 19k | `Guideway.hpp`, `City.hpp`, `TrackLaying.hpp`, `DepotTrack.cpp`, `DepotTrackTests.cpp` |
 | track-paths | 16k | `Guideway.hpp`, `City.hpp`, `TrackLaying.hpp`, `TrackPaths.cpp`, `TrackPathsTests.cpp`, `TrackMarksTests.cpp` |
 | timetable | 22k | `Guideway.hpp`, `Metro.hpp`, `Timetable.hpp`, `Timetable.cpp`, `TimetableTests.cpp` |
 | timetable-queries | 14k | `Metro.hpp`, `Timetable.hpp`, `TimetableQueries.cpp`, `TimetableRideTests.cpp` |
 | items | 24k | `Items.hpp`, `Items.cpp`, `ItemTests.cpp`, `Ids.hpp`, `Random.hpp`, `City.hpp`, `World.hpp`, `Save.hpp`, `CityWorkplaceTypes.hpp` |
+| dressing | 5k | `Wardrobe.hpp`, `Dressing.cpp`, `ValidationItems.cpp`, `WorldInternal.hpp`, `DressingTests.cpp` |
 | wardrobe | 10k | `Wardrobe.hpp`, `Wardrobe.cpp`, `WardrobeTests.cpp` |
 | stocking | 24k | `CityStocking.cpp`, `ItemTests.cpp`, `Items.hpp`, `Ids.hpp`, `Random.hpp`, `City.hpp`, `World.hpp`, `Save.hpp`, `CityWorkplaceTypes.hpp` |
-| saves | 17k | `Save.hpp`, `Save.cpp`, `Migrations.hpp`, `Migrations.cpp`, `SaveTests.cpp`, `SaveFixtureTests.cpp` |
+| saves | 20k | `Save.hpp`, `Save.cpp`, `Migrations.hpp`, `Migrations.cpp`, `SaveTests.cpp`, `SaveFixtureTests.cpp` |
 | settings | 18k | `Settings.hpp`, `Settings.cpp`, `SettingsTests.cpp` |
 | basics | 4k | `GameTime.hpp`, `Ids.hpp`, `Random.hpp`, `Weather.hpp`, `GameTime.cpp`, `Random.cpp`, `Weather.cpp`, `RandomTests.cpp`, `WeatherTests.cpp` |
 | runner | 16k | `World.hpp`, `main.cpp`, `SpeedReport.hpp` |
 | speed-report | 1k | `SpeedReport.hpp`, `SpeedReport.cpp`, `SpeedReportTests.cpp` |
-| view-core | 24k | `CityView.hpp`, `CityViewInternal.hpp`, `CityView.cpp`, `CityStatic.cpp` |
+| view-core | 20k | `CityView.hpp`, `CityViewInternal.hpp`, `CityView.cpp`, `CityStatic.cpp` |
 | view-picking | 12k | `CityView.hpp`, `CityViewInternal.hpp`, `CityPicking.cpp`, `PickChoice.hpp`, `PickChoiceTests.cpp` |
-| view-lights | 18k | `CityView.hpp`, `CityViewInternal.hpp`, `CityLights.cpp`, `CitySky.cpp`, `CityInteriorsLights.cpp`, `SkyLights.hpp` |
-| view-massing | 16k | `CityView.hpp`, `CityViewInternal.hpp`, `CityMassing.cpp`, `BuildingPlan.hpp`, `KitLook.hpp` |
-| site-style | 13k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `City.hpp`, `SiteStyleTests.cpp` |
-| view-robots | 21k | `CityView.hpp`, `CityViewInternal.hpp`, `CityRobots.cpp`, `Metro.hpp` |
-| view-drivers | 20k | `CityView.hpp`, `CityViewInternal.hpp`, `CityDrivers.cpp`, `Metro.hpp` |
-| floor-rooms | 24k | `FloorRooms.hpp`, `FloorRooms.cpp`, `FloorRoomsTests.cpp`, `Interior.hpp`, `InteriorCut.hpp`, `BuildingKit.hpp`, `LabPlan.hpp`, `Props.hpp`, `City.hpp` |
+| view-lights | 17k | `CityView.hpp`, `CityViewInternal.hpp`, `CityLights.cpp`, `CitySky.cpp`, `CityInteriorsLights.cpp`, `SkyLights.hpp` |
+| view-massing | 15k | `CityView.hpp`, `CityViewInternal.hpp`, `CityMassing.cpp`, `BuildingPlan.hpp`, `KitLook.hpp` |
+| site-style | 11k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `City.hpp`, `SiteStyleTests.cpp` |
+| view-robots | 20k | `CityView.hpp`, `CityViewInternal.hpp`, `CityRobots.cpp`, `Metro.hpp` |
+| view-drivers | 18k | `CityView.hpp`, `CityViewInternal.hpp`, `CityDrivers.cpp`, `Metro.hpp` |
+| floor-rooms | 23k | `FloorRooms.hpp`, `FloorRooms.cpp`, `FloorRoomsTests.cpp`, `Interior.hpp`, `InteriorCut.hpp`, `BuildingKit.hpp`, `LabPlan.hpp`, `Props.hpp`, `City.hpp` |
 | plan-ways | 21k | `PlanWays.hpp`, `PlanWays.cpp`, `PlanWaysTests.cpp`, `PlanDetours.hpp`, `Interior.hpp`, `LabPlan.hpp`, `KitPlan.hpp` |
 | plan-detours | 7k | `PlanDetours.hpp`, `PlanDetours.cpp`, `PlanWays.hpp`, `LabPlan.hpp` |
-| view-metro | 24k | `CityView.hpp`, `CityViewInternal.hpp`, `CityMetroInternal.hpp`, `CityMetro.cpp`, `CityDepots.cpp`, `Metro.hpp` |
-| station-roofs | 13k | `CityStationRoofs.cpp`, `CityView.hpp`, `CityViewInternal.hpp`, `CityMetroInternal.hpp`: the glass panel over each platform's canopy, drawn every frame from its platform frame |
-| view-routes | 17k | `CityView.hpp`, `CityViewInternal.hpp`, `CityMetroInternal.hpp`, `CityRoutes.cpp`, `Route.hpp`, `Interior.hpp` |
+| view-metro | 19k | `CityView.hpp`, `CityViewInternal.hpp`, `CityMetroInternal.hpp`, `CityMetro.cpp`, `CityDepots.cpp`, `Metro.hpp` |
+| station-roofs | 11k | `CityStationRoofs.cpp`, `CityView.hpp`, `CityViewInternal.hpp`, `CityMetroInternal.hpp` |
+| sign-ads | 4k | `SignAds.hpp`, `SignAds.cpp`, `make_ad_textures.py` |
+| view-routes | 16k | `CityView.hpp`, `CityViewInternal.hpp`, `CityMetroInternal.hpp`, `CityRoutes.cpp`, `Route.hpp`, `Interior.hpp` |
 | route-walks | 24k | `RouteWalks.hpp`, `CityViewInternal.hpp`, `CityMetroInternal.hpp`, `Interior.hpp`, `Route.hpp`, `RouteWalksTests.cpp`, `WaySources.hpp` |
-| view-tracks | 19k | `CityView.hpp`, `CityViewInternal.hpp`, `CityMetroInternal.hpp`, `CityTracks.cpp`, `Guideway.hpp` |
-| view-interiors | 22k | `CityView.hpp`, `CityViewInternal.hpp`, `CityInteriors.cpp`, `Interior.hpp`, `InteriorCut.hpp`, `InteriorCut.cpp` |
+| view-tracks | 17k | `CityView.hpp`, `CityViewInternal.hpp`, `CityMetroInternal.hpp`, `CityTracks.cpp`, `Guideway.hpp` |
+| view-interiors | 21k | `CityView.hpp`, `CityViewInternal.hpp`, `CityInteriors.cpp`, `Interior.hpp`, `InteriorCut.hpp`, `InteriorCut.cpp` |
 | floor-ways | 14k | `Interior.hpp`, `InteriorCut.hpp`, `FloorRooms.hpp`, `PlanWays.hpp`, `LayoutTests.cpp`, `WaySources.hpp`, `InteriorCutTests.cpp` |
 | building-kit | 24k | `BuildingKit.hpp`, `KitPlan.hpp`, `KitFloorplate.hpp`, `BuildingKitInternal.hpp`, `BuildingKit.cpp`, `BuildingStyles.cpp`, `BuildingKitTests.cpp` |
-| kit-corners | 10k | `BuildingKit.hpp`, `KitCorners.cpp`, `KitCornerTests.cpp`, `InteriorWindows.hpp`, `InteriorWindowLook.hpp`, `InteriorWindowLook.cpp`, `InteriorWindow.fsh`: panorama panes that turn an outside corner, and the glazing their hall ends in |
-| building-features | 18k | `BuildingKit.hpp`, `KitPlan.hpp`, `KitFloorplate.hpp`, `BuildingKitInternal.hpp`, `BuildingFeatures.cpp`, `MassingTests.cpp` |
+| kit-corners | 10k | `BuildingKit.hpp`, `KitCorners.cpp`, `KitCornerTests.cpp`, `InteriorWindows.hpp`, `InteriorWindowLook.hpp`, `InteriorWindowLook.cpp`, `InteriorWindow.fsh` |
+| building-features | 19k | `BuildingKit.hpp`, `KitPlan.hpp`, `KitFloorplate.hpp`, `BuildingKitInternal.hpp`, `BuildingFeatures.cpp`, `MassingTests.cpp` |
 | building-ornaments | 21k | `BuildingKit.hpp`, `KitPlan.hpp`, `KitFloorplate.hpp`, `BuildingKitInternal.hpp`, `BuildingOrnaments.cpp` |
 | building-windows | 15k | `BuildingKit.hpp`, `KitPlan.hpp`, `KitFloorplate.hpp`, `BuildingKitInternal.hpp`, `BuildingWindows.cpp` |
-| building-lab | 19k | `BuildingKit.hpp`, `KitPlan.hpp`, `KitLook.hpp`, `BuildingLab.cpp` (the viewer: its window, camera and the building generator), `GameRenderer.hpp`, `OrbitCamera.hpp`, `LabLines.hpp`, `LabPanels.hpp`, `UserData.hpp` |
+| building-lab | 21k | `BuildingKit.hpp`, `KitPlan.hpp`, `KitLook.hpp`, `BuildingLab.cpp`, `GameRenderer.hpp`, `OrbitCamera.hpp`, `LabLines.hpp`, `LabPanels.hpp`, `UserData.hpp` |
 | lab-lines | 2k | `LabLines.hpp`, `LabLines.cpp`, `LabVertex.hpp` |
 | game-kit | 23k | `BuildingKit.hpp`, `KitPlan.hpp`, `BuildingPlan.hpp`, `PlanRooms.hpp`, `KitLook.hpp`, `KitLook.cpp`, `BuildingPlan.cpp`, `PlanRooms.cpp`, `BuildingPlanTests.cpp`, `PlanFitsShellTests.cpp` |
 | lab-panels | 6k | `BuildingKit.hpp`, `KitPlan.hpp`, `LabPanels.hpp`, `LabPanels.cpp` |
@@ -109,103 +113,103 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | lab-tower | 14k | `BuildingKit.hpp`, `KitPlan.hpp`, `KitFloorplate.hpp`, `LabPlan.hpp`, `LabWorkGrid.hpp`, `LabTowerHomes.hpp`, `LabInteriorTower.cpp` |
 | lab-work-rooms | 12k | `BuildingKit.hpp`, `KitPlan.hpp`, `LabPlan.hpp`, `LabFurnish.hpp`, `LabInteriorWorkRooms.cpp` |
 | lab-homes | 7k | `LabPlan.hpp`, `LabInteriorHomes.cpp` |
-| boot-assets | 5k | `BootAssets.hpp`, `BootAssets.cpp`, `ModelStoreTests.cpp`: the boot's CPU half - the texture decodes and model imports enqueued on NEE's loader, held by role until the main thread consumes them |
-| rendering | 22k | `GameRenderer.hpp`, `GameRenderer.cpp`, `SelectionOutline.hpp/.cpp`, `Finish.hpp`, `Props.hpp`, `Props.cpp`, `ModelSet.hpp`, `Rain.hpp`, `Rain.cpp`, `OrbitCamera.hpp` |
+| boot-assets | 5k | `BootAssets.hpp`, `BootAssets.cpp`, `ModelStoreTests.cpp` |
+| rendering | 22k | `GameRenderer.hpp`, `GameRenderer.cpp`, `SelectionOutline.hpp`, `SelectionOutline.cpp`, `Finish.hpp`, `Props.hpp`, `Props.cpp`, `ModelSet.hpp`, `Rain.hpp`, `Rain.cpp`, `OrbitCamera.hpp` |
 | palette | 2k | `MaterialPalette.cpp` |
 | interior-windows | 14k | `InteriorWindows.hpp`, `InteriorWindows.cpp`, `InteriorWindowLook.hpp`, `InteriorWindowLook.cpp`, `InteriorWindowTests.cpp`, `InteriorWindow.vsh`, `InteriorWindow.fsh`, `make_interior_atlas.py` |
 | ui | 18k | `main.cpp`, `Game.hpp`, `GameWindow.cpp`, `GameSelection.cpp`, `GamePanels.cpp`, `GameLookAt.cpp`, `SimulationHost.hpp`, `Platform.hpp` |
 | simulation-host | 14k | `PublishPolicy.hpp`, `SimulationHost.hpp`, `SimulationHost.cpp`, `PublishPolicyTests.cpp`, `SimulationHostTests.cpp` |
-| dressing | 6k | `Dressing.cpp`, `ValidationItems.cpp`, `Wardrobe.hpp`, `DressingTests.cpp` |
-| robot-motion | 2k | `RobotMotion.hpp/.cpp`, `RobotMotionTests.cpp` |
-| robot-cast | 2k | `RobotCast.hpp/.cpp` |
-| robot-look | 3k | `RobotLook.hpp/.cpp`, `RobotLookTests.cpp` |
-| robot-store | 3k | `RobotStore.hpp/.cpp` |
-| robot-pictures | 4k | `RobotPictures.hpp/.cpp`, `RobotPicturesTests.cpp` |
-| robot-assets | 8k | `RobotAssets.hpp`, `RobotAssets.cpp`, `RobotAssetsTests.cpp` |
-| robot-crowds | 4k | `RobotCrowds.hpp`, `RobotCrowds.cpp`, `RobotCrowdsTests.cpp` |
-| robot-pack | 9k | `scripts/pack_robot_parts.py`, `make_robot_clips.py` |
-| quality | 5k | `scripts/quality_limits.json`, `coverage.py`, `speed_check.py`, `tests/quality_scripts_test.py`: the limits on coverage, fps, simulation speed and memory, and their checks |
-| robot-trial | 6k | `tools/robot_trial/main.cpp`, `Figures.hpp`, `Figures.cpp`, `RobotCrowds.hpp` |
 | startup | 9k | `Startup.hpp`, `Startup.cpp`, `UserData.hpp`, `Platform.hpp`, `UserDataTests.cpp` |
 | loading-screen | 1k | `LoadingScreen.hpp`, `LoadingScreen.cpp` |
-| menu | 7k | `MainMenu.hpp`, `MainMenu.cpp`, `MenuTests.cpp` |
+| menu | 7k | `Version.hpp`, `MainMenu.hpp`, `MainMenu.cpp`, `MenuTests.cpp` |
 | pause-menu | 3k | `PauseMenu.hpp`, `PauseMenu.cpp`, `GamePause.cpp`, `PauseMenuTests.cpp` |
 | graphics-settings | 9k | `GraphicsSettings.hpp`, `GraphicsSettings.cpp`, `GraphicsSettingsTests.cpp` |
-| updater | 21k | `Updater.hpp`, `Updater.cpp`, `UpdateFiles.hpp`, `UpdateApply.hpp` (the kit's, `tools/updater/`), `Process.hpp` (the kit's, `tools/updater/`), `main.cpp` (the updater exe's, `tools/updater/`), `UpdateVersionTests.cpp`, `UpdateFilesTests.cpp`, `UpdateApplyTests.cpp` |
+| updater | 22k | `Updater.hpp`, `Updater.cpp`, `UpdateFiles.hpp`, `UpdateApply.hpp`, `Process.hpp`, `main.cpp`, `UpdateVersionTests.cpp`, `UpdateFilesTests.cpp`, `UpdateApplyTests.cpp` |
 | ui-theme | 5k | `UiTheme.hpp`, `UiTheme.cpp`, `UiPanels.cpp` |
 | body-lists | 2k | `BodyLists.hpp`, `BodyLists.cpp`, `BodyListsTests.cpp` |
 | route-lists | 2k | `RouteLists.hpp`, `RouteLists.cpp`, `RouteListsTests.cpp` |
 | sockets | 1k | `Sockets.hpp`, `SocketsTests.cpp` |
-| metro-models | 5k | `export_forma.py`, `MetroModelTests.cpp` (the car's models in `assets/forma/metro_*.forma`, task T1) |
-| view-navigation | 13k | `CityView.hpp`, `CityViewInternal.hpp`, `CityNavigation.cpp`, `LabVertex.hpp` (the City panel's Navigation box: streets, robots' walks, the open floor's ways and spots, stairs, drawn by `LabLines` in `GamePanels.cpp`) |
-| object-list | 6k | `ObjectList.hpp/.cpp` (every object the viewer shows, its group, name and whether the game uses it), `ObjectListTests.cpp` |
-| metro-draws | 11k | `MetroDraws.hpp/.cpp`, `TrainLights.hpp` (what the depots, stations and station roofs are made of, shared by the city view and the viewer; the viewer's samples of the metro and its train), `MetroDrawsTests.cpp` |
-| object-draws | 6k | `ObjectDraws.hpp/.cpp` (what an object draws, as plain data the city view and the viewer share: furniture, parts, props, signs, building sites, parks), `ObjectDrawsTests.cpp` |
-| lab-building | 4k | `LabBuilding.hpp/.cpp` (the viewer's building drawn as the game draws it, cut open at a floor), `ModelCache.hpp/.cpp` (models loaded when first wanted, missing ones named once) |
-| object-view | 5k | `ObjectView.hpp/.cpp` (one object on the ground with a grid of meters), `PlaceholderItems.hpp/.cpp`, `StreetLamp.hpp`, `ViewerOptions.hpp/.cpp`, `ObjectViewTests.cpp` |
-| object-panels | 3k | `ObjectPanels.hpp/.cpp` (the list, filter and states), `BuildingLab.hpp`, `ViewerMain.cpp` (arguments, window) |
-| robot-editor | 5k | `RobotEditor.hpp/.cpp` (the viewer's robot: its parts read on demand, drawn alone, and its panel) |
-| lab-levels | 3k | `LabLevels.hpp/.cpp` (the medium and simple building in the viewer), `ObjectLevels.hpp/.cpp` (the level switch), `LevelInfo.hpp`, `ObjectLevelsTests.cpp` |
-| loose-parts | 3k | `LooseParts.hpp/.cpp` (a body part or garment as a thing of its own on the ground), `LoosePartsTests.cpp` |
-| view-parks | 2k | `ParkPlan.hpp/.cpp` (where parks stand, by square, made again only beside changed lots), `ParkPlanTests.cpp` |
-| kit-plans | 4k | `KitPlans.hpp/.cpp` (what buildings about to be drawn look like, on all cores), `SimpleBuilding.hpp`, `KitLook.hpp` |
-| shop-signs | 3k | `ShopSigns.hpp/.cpp`: where the neon signs of the ground floor's shops hang, over their doors |
-| building-levels | 5k | `BuildingLevel.hpp/.cpp` (which level at which distance), `BuildingBatches.hpp/.cpp` (a building's batches, with and without trim), `TrackCells.hpp/.cpp` (viaducts and rails by square, beams from afar), `BuildingLevelTests.cpp`, `BuildingBatchesTests.cpp` |
-| facade-kinds | 5k | `FacadeKinds.hpp/.cpp` (the kinds of wall of a building, its walls and panes), `FacadeKindsTests.cpp` |
-| facade-tiles | 6k | `FacadeTiles.hpp/.cpp` (the catalogue of `assets/textures/facades`), `FacadeExamples.hpp/.cpp` (the example wall and fingerprint of each tile), `FacadeTilesTests.cpp` |
-| simple-buildings | 9k | `SimpleBuilding.hpp/.cpp` (a building as tiled walls and a few boxes for far views, with its lit windows), `WindowMap.hpp/.cpp` (the panes of all simple buildings as textures), `SimpleBuildingTests.cpp`, `WindowMapTests.cpp` |
-| building-districts | 8k | `BuildingDistricts.hpp/.cpp` (simple buildings joined by squares of 400 m, and when a square is made again), `FacadeLook.hpp/.cpp` (the walls' material: tiles, rooms, window map; `SimpleFacade.vsh/.fsh`), `BuildingDistrictsTests.cpp` |
-| facade-bake | 6k | `tools/facade_bake/` (makes the tiles: `mechapunk-facade-bake --out`, `--check`) |
-| metro-infra | 6k | `InfraLook.hpp`, `InfraLook.cpp`, `CityMetroInternal.hpp`, `ModelSet.hpp`, `InfraLookTests.cpp` (the viaduct, rails, piers, canopies, benches, sign posts and buffer stops as sculta models, `assets/forma/metro_*.forma`; placed from `CityMetro.cpp`, `CityTracks.cpp`, `CityDepots.cpp` through `CityView::AddInfra`) |
-| metro-look | 9k | `TrainLook.hpp`, `TrainLook.cpp`, `CityTrains.cpp`, `Sockets.hpp`, `MetroModelTests.cpp` (the car as drawn, task T3; turning wheelsets and where the lamps stand; the lamps are lit in `CityLights.cpp`) |
-| train-models | 6k | `TrainModels.hpp/.cpp` (the cars of a picture queued, seats and closed doors joined, unseen cars left out), `JoinedCopies.hpp/.cpp`, `TrainLook.hpp`, `JoinedCopiesTests.cpp` |
-| shadow-reach | 1k | `ShadowReach.hpp/.cpp` (whether a picture shows a moving thing or its shadow), `ShadowReachTests.cpp` |
+| metro-models | 6k | `export_forma.py`, `MetroModelTests.cpp` |
+| view-navigation | 12k | `CityView.hpp`, `CityViewInternal.hpp`, `CityNavigation.cpp`, `LabVertex.hpp` |
+| metro-infra | 6k | `InfraLook.hpp`, `InfraLook.cpp`, `CityMetroInternal.hpp`, `ModelSet.hpp`, `InfraLookTests.cpp` |
+| metro-look | 10k | `TrainLook.hpp`, `TrainLook.cpp`, `CityTrains.cpp`, `Sockets.hpp`, `MetroModelTests.cpp` |
+| train-models | 5k | `TrainModels.hpp`, `TrainModels.cpp`, `JoinedCopies.hpp`, `JoinedCopies.cpp`, `TrainLook.hpp`, `JoinedCopiesTests.cpp` |
+| shadow-reach | 1k | `ShadowReach.hpp`, `ShadowReach.cpp`, `ShadowReachTests.cpp` |
 | line-lists | 2k | `LineLists.hpp`, `LineLists.cpp`, `LineListsTests.cpp` |
 | organization-lists | 3k | `OrganizationLists.hpp`, `OrganizationLists.cpp`, `OrganizationListsTests.cpp` |
-| project-lists | 4k | `ProjectLists.hpp`, `ProjectLists.cpp`, `ProjectListsTests.cpp` |
+| project-lists | 5k | `ProjectLists.hpp`, `ProjectLists.cpp`, `ProjectListsTests.cpp` |
 | inspector | 19k | `Inspector.hpp`, `Inspector.cpp`, `Links.hpp`, `Links.cpp`, `InspectorInternal.hpp`, `InspectorOrganization.cpp`, `InspectorGang.cpp` |
 | line-pages | 5k | `InspectorLine.cpp`, `InspectorInternal.hpp`, `Links.hpp`, `LineLists.hpp`, `Inspector.hpp` |
 | robot-pages | 11k | `InspectorRobot.cpp`, `InspectorInternal.hpp`, `Links.hpp`, `Inspector.hpp` |
 | project-pages | 6k | `InspectorProject.cpp`, `InspectorInternal.hpp`, `Links.hpp`, `ProjectLists.hpp`, `Inspector.hpp` |
 | chronicle-pages | 9k | `InspectorHistory.cpp`, `InspectorChronicle.cpp`, `ChroniclePagesInternal.hpp`, `InspectorInternal.hpp`, `Links.hpp`, `ChronicleLists.hpp`, `Inspector.hpp` |
-| gangs | 18k | `Gangs.hpp`, `Gangs.cpp`, `GangFounding.cpp`, `GangRosterTests.cpp`, `GangCrimeTests.cpp`, `GangGrowthTests.cpp` |
+| gangs | 19k | `Gangs.hpp`, `Gangs.cpp`, `GangFounding.cpp`, `GangRosterTests.cpp`, `GangCrimeTests.cpp`, `GangGrowthTests.cpp` |
 | gang-officer | 7k | `Gangs.hpp`, `GangOfficerTests.cpp` |
-| staged | 4k | `Staged.hpp`, `Staged.cpp`, `StagedTests.cpp`: hand-built minimal scenes for seed-independent tests (`World::Staged`) |
-| staged-crime | 6k | `Staged.hpp`, `StagedCrimeTests.cpp`: fights, robberies, arrests, patrols, gangs joined and left, rap sheets, gang outings on staged scenes |
-| staged-life | 5k | `Staged.hpp`, `StagedLifeTests.cpp`: friendships, rivalries, a close friend's pull, a week of clocking in and resting, needs filled at venues |
-| staged-city | 9k | `Staged.hpp`, `StagedCityTests.cpp`: what construction raises and when, rents, banks, move-out, zoning and growth told, on staged towns |
-| functional | 4k | `Functional.hpp`, `Functional.cpp`, `CityHousingClaims.cpp`, `MetroGrowthClaims.cpp` (tests/functional): claims about whole generated cities, held on a share of seeds 1-20; `ctest -L functional` |
-| selection | 4k | `Selection.hpp`, `GameSelection.cpp`, `SelectionTests.cpp`: what a click or a link selects |
-| street-door | 11k | `StreetDoor.hpp`, `StreetDoor.cpp`, `PlanWays.hpp`, `InteriorCut.hpp`, `BuildingOrnaments.cpp`: the front door drawn where the robots step out |
-| neon-lights | 1k | `NeonLights.hpp`, `NeonLightsTests.cpp`: which light shines for which sign as buildings come and go |
-| lot-box | 2k | `LotBox.hpp`, `CityPicking.cpp`, `LotBoxTests.cpp`: a building's lot in the world and the box a click meets it by |
-| worker-load | 1k | `WorkerLoad.hpp`, `WorkerLoadTests.cpp`: a slow load on its own thread, its steps and its failure |
-| save-pickup | 1k | `SavePickup.hpp`, `SavePickupTests.cpp`: the old save's one-time move to the user data directory |
-| boot-tests | 5k | `BootAssets.hpp`, `BootAssetsTests.cpp`: the boot's files loaded, a required and an optional one missing |
-| boot-gl-tests | 7k | `LoadingScreen.hpp`, `Startup.hpp`, `tests/BootTests.cpp` (the start of a game, in a hidden window) |
-| building-doors | 11k | `BuildingKitInternal.hpp`, `BuildingDoors.cpp`, `StreetDoor.cpp`, `StreetFront.hpp/.cpp`: the doors of the ground floor on the street, built into its wall; where one can stand between the pillars |
-| life-rules | 15k | `Staged.hpp`, `World.hpp`, `LifeRulesTests.cpp`: needs, wear in a fight, newcomers, late commuters, walk rounding, owners never fired |
-| city-rules | 11k | `City.hpp`, `Land.hpp`, `CityRulesTests.cpp`: lots and frontages refused, empty units, malls, floors and cores, station track, the redevelopment draws |
-| facade-rules | 5k | `BuildingKit.hpp`, `SignAds.hpp`, `FacadeRulesTests.cpp`: walls, roofs, window rhythm, lit windows, posters |
-| place-rules | 10k | `InteriorCut.hpp`, `FloorRooms.hpp`, `PlanWays.hpp`, `WaySources.hpp`, `PlaceRulesTests.cpp`: robots at furniture, homes on bays, ways out, the station roof, gang colours |
+| staged | 4k | `Staged.hpp`, `Staged.cpp`, `StagedTests.cpp` |
+| staged-crime | 6k | `Staged.hpp`, `StagedCrimeTests.cpp` |
+| staged-life | 5k | `Staged.hpp`, `StagedLifeTests.cpp` |
+| staged-city | 10k | `Staged.hpp`, `StagedCityTests.cpp` |
+| functional | 4k | `Functional.hpp`, `Functional.cpp`, `CityHousingClaims.cpp`, `MetroGrowthClaims.cpp` |
 | gang-lists | 5k | `GangLists.hpp`, `GangLists.cpp`, `GangListsTests.cpp` |
 | chronicle-lists | 9k | `ChronicleLists.hpp`, `ChronicleLists.cpp`, `ChronicleListsTests.cpp` |
-| chronicle | 20k | `Chronicle.hpp`, `Chronicle.cpp`, `ChronicleTests.cpp`, `StagedCityTests.cpp` (growth told), `World.hpp` |
+| chronicle | 21k | `Chronicle.hpp`, `Chronicle.cpp`, `ChronicleTests.cpp`, `StagedCityTests.cpp`, `World.hpp` |
 | construction-rules | 2k | `ConstructionRules.hpp`, `ConstructionRules.cpp` |
-| zoning | 9k | `Construction.hpp`, `Zoning.cpp`, `StagedCityTests.cpp` (zoning scene) |
-| construction | 24k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `World.hpp`, `ConstructionTests.cpp` |
-| construction-plots | 21k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `World.hpp`, `ConstructionPlotsTests.cpp` |
-| construction-demand | 20k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `World.hpp`, `ConstructionDemandTests.cpp` |
-| site-office | 21k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `World.hpp`, `SiteOfficeTests.cpp` |
-| site-supplies | 20k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `World.hpp`, `SiteSuppliesTests.cpp` |
-| construction-counters | 20k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `World.hpp`, `ConstructionCountersTests.cpp` |
-| construction-workplaces | 21k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `World.hpp`, `ConstructionWorkplacesTests.cpp` |
-| construction-homes | 21k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `World.hpp`, `ConstructionHomesTests.cpp` |
+| zoning | 10k | `Construction.hpp`, `Zoning.cpp`, `StagedCityTests.cpp` |
+| construction | 22k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `World.hpp`, `ConstructionTests.cpp` |
+| construction-plots | 19k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `World.hpp`, `ConstructionPlotsTests.cpp` |
+| construction-demand | 18k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `World.hpp`, `ConstructionDemandTests.cpp` |
+| site-office | 19k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `World.hpp`, `SiteOfficeTests.cpp` |
+| site-supplies | 18k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `World.hpp`, `SiteSuppliesTests.cpp` |
+| construction-counters | 18k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `World.hpp`, `ConstructionCountersTests.cpp` |
+| construction-workplaces | 19k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `World.hpp`, `ConstructionWorkplacesTests.cpp` |
+| construction-homes | 19k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `World.hpp`, `ConstructionHomesTests.cpp` |
 | construction-floors | 20k | `Construction.hpp`, `ConstructionFloors.cpp`, `ConstructionRules.hpp`, `World.hpp`, `ConstructionTests.cpp` |
-| construction-demolition | 23k | `Construction.hpp`, `ConstructionDemolition.cpp`, `ConstructionRules.hpp`, `World.hpp`, `StagedCityTests.cpp` (the move-out scene) |
-| construction-redevelopment | 24k | `Construction.hpp`, `ConstructionRedevelopment.cpp`, `ConstructionRules.hpp`, `World.hpp`, `ConstructionRedevelopmentTests.cpp` |
-| construction-sites | 16k | `Construction.hpp`, `ConstructionSites.cpp`, `ConstructionRules.hpp`, `World.hpp` |
+| construction-demolition | 24k | `Construction.hpp`, `ConstructionDemolition.cpp`, `ConstructionRules.hpp`, `World.hpp`, `StagedCityTests.cpp` |
+| construction-redevelopment | 23k | `Construction.hpp`, `ConstructionRedevelopment.cpp`, `ConstructionRules.hpp`, `World.hpp`, `ConstructionRedevelopmentTests.cpp` |
+| construction-sites | 17k | `Construction.hpp`, `ConstructionSites.cpp`, `ConstructionRules.hpp`, `World.hpp` |
 | construction-workplace-redevelopment | 24k | `Construction.hpp`, `ConstructionWorkplaceRedevelopment.cpp`, `ConstructionRules.hpp`, `World.hpp`, `ConstructionWorkplaceRedevelopmentTests.cpp` |
+| robot-assets | 9k | `RobotAssets.hpp`, `RobotAssets.cpp`, `RobotAssetsTests.cpp` |
+| robot-motion | 1k | `RobotMotion.hpp`, `RobotMotion.cpp`, `RobotMotionTests.cpp` |
+| robot-cast | 1k | `RobotCast.hpp`, `RobotCast.cpp` |
+| robot-look | 7k | `RobotLook.hpp`, `RobotLook.cpp`, `RobotLookTests.cpp` |
+| robot-store | 3k | `RobotStore.hpp`, `RobotStore.cpp` |
+| robot-pictures | 4k | `RobotPictures.hpp`, `RobotPictures.cpp`, `RobotPicturesTests.cpp` |
+| robot-crowds | 5k | `RobotCrowds.hpp`, `RobotCrowds.cpp`, `RobotCrowdsTests.cpp` |
+| robot-pack | 8k | `pack_robot_parts.py`, `make_robot_clips.py` |
+| quality | 5k | `quality_limits.json`, `coverage.py`, `speed_check.py`, `quality_scripts_test.py` |
+| building-levels | 6k | `BuildingLevel.hpp`, `BuildingLevel.cpp`, `BuildingBatches.hpp`, `BuildingBatches.cpp`, `TrackCells.hpp`, `TrackCells.cpp`, `BuildingLevelTests.cpp`, `BuildingBatchesTests.cpp` |
+| facade-kinds | 5k | `FacadeKinds.hpp`, `FacadeKinds.cpp`, `FacadeKindsTests.cpp` |
+| facade-tiles | 6k | `FacadeTiles.hpp`, `FacadeTiles.cpp`, `FacadeExamples.hpp`, `FacadeExamples.cpp`, `FacadeTilesTests.cpp` |
+| simple-buildings | 8k | `SimpleBuilding.hpp`, `SimpleBuilding.cpp`, `SimpleBuildingTests.cpp`, `WindowMap.hpp`, `WindowMap.cpp`, `WindowMapTests.cpp` |
+| building-districts | 7k | `BuildingDistricts.hpp`, `BuildingDistricts.cpp`, `FacadeLook.hpp`, `FacadeLook.cpp`, `BuildingDistrictsTests.cpp` |
+| facade-bake | 6k | `main.cpp`, `Photograph.hpp`, `Photograph.cpp` |
+| building-trial | 20k | `main.cpp`, `Stage.hpp`, `Stage.cpp`, `Buildings.hpp`, `Buildings.cpp`, `Tiles.hpp`, `Tiles.cpp`, `Pictures.cpp`, `Costs.cpp`, `Changes.cpp`, `Draws.cpp` |
+| object-list | 5k | `ObjectList.hpp`, `ObjectList.cpp`, `ObjectListTests.cpp` |
+| metro-draws | 10k | `MetroDraws.hpp`, `MetroDraws.cpp`, `MetroDrawsTests.cpp` |
+| object-draws | 7k | `ObjectDraws.hpp`, `ObjectDraws.cpp`, `ObjectDrawsTests.cpp` |
+| lab-building | 4k | `LabBuilding.hpp`, `LabBuilding.cpp`, `ModelCache.hpp`, `ModelCache.cpp` |
+| lab-levels | 3k | `LabLevels.hpp`, `LabLevels.cpp`, `ObjectLevels.hpp`, `ObjectLevels.cpp`, `LevelInfo.hpp`, `ObjectLevelsTests.cpp` |
+| object-view | 7k | `ObjectView.hpp`, `ObjectView.cpp`, `PlaceholderItems.hpp`, `PlaceholderItems.cpp`, `StreetLamp.hpp`, `TrainLights.hpp`, `ViewerOptions.hpp`, `ViewerOptions.cpp`, `ObjectViewTests.cpp` |
+| robot-editor | 6k | `RobotEditor.hpp`, `RobotEditor.cpp` |
+| loose-parts | 3k | `LooseParts.hpp`, `LooseParts.cpp`, `LoosePartsTests.cpp` |
+| object-panels | 3k | `ObjectPanels.hpp`, `ObjectPanels.cpp`, `BuildingLab.hpp`, `ViewerMain.cpp` |
+| view-parks | 2k | `ParkPlan.hpp`, `ParkPlan.cpp`, `ParkPlanTests.cpp` |
+| kit-plans | 3k | `KitPlans.hpp`, `KitPlans.cpp`, `SimpleBuilding.hpp`, `KitLook.hpp` |
+| selection | 2k | `Selection.hpp`, `GameSelection.cpp`, `SelectionTests.cpp` |
+| street-door | 11k | `StreetDoor.hpp`, `StreetDoor.cpp`, `PlanWays.hpp`, `InteriorCut.hpp`, `BuildingOrnaments.cpp` |
+| shop-signs | 2k | `ShopSigns.hpp`, `ShopSigns.cpp`, `ShopSignsTests.cpp` |
+| neon-lights | 0k | `NeonLights.hpp`, `NeonLightsTests.cpp` |
+| lot-box | 2k | `LotBox.hpp`, `CityPicking.cpp`, `LotBoxTests.cpp` |
+| worker-load | 1k | `WorkerLoad.hpp`, `WorkerLoadTests.cpp` |
+| save-pickup | 1k | `SavePickup.hpp`, `SavePickupTests.cpp` |
+| boot-tests | 4k | `BootAssets.hpp`, `BootAssetsTests.cpp` |
+| boot-gl-tests | 5k | `LoadingScreen.hpp`, `Startup.hpp`, `BootTests.cpp` |
+| building-doors | 11k | `BuildingKitInternal.hpp`, `BuildingDoors.cpp`, `StreetDoor.cpp`, `StreetFront.hpp`, `StreetFront.cpp` |
+| life-rules | 15k | `Staged.hpp`, `World.hpp`, `LifeRulesTests.cpp` |
+| city-rules | 11k | `City.hpp`, `Land.hpp`, `CityRulesTests.cpp` |
+| facade-rules | 5k | `BuildingKit.hpp`, `SignAds.hpp`, `FacadeRulesTests.cpp` |
+| place-rules | 13k | `InteriorCut.hpp`, `FloorRooms.hpp`, `PlanWays.hpp`, `WaySources.hpp`, `PlaceRulesTests.cpp` |
+| robot-trial | 6k | `main.cpp`, `Figures.hpp`, `Figures.cpp`, `RobotCrowds.hpp` |
 
 ### Simulation library (`sim/`, namespace `mechapunk::sim`)
 
@@ -227,9 +231,11 @@ anonymous namespace. `docs/MODULES.md` says which files to open for a task.
 | `Residents.cpp` | `RentOf`, `ResidentsOf`, `CountResidents`, `CollectRent` |
 | `Describe.cpp` | `Describe`, `DescribeRoom`: event and room text |
 | `Validation.cpp` | `ValidateWorldState` |
+| `ValidationRecords.cpp` | `ValidateRecords`: the gangs, the chronicle and the building projects, checked on load; moved out of `Validation.cpp` unchanged to keep the validation module small |
 | `ValidationGuideway.cpp` | `ValidateGuideway`: the track's segments, crossings and platforms and the metro lines' cycles and depots, checked on load |
 | `ValidationRoutes.cpp` | `ValidateRoutes`: the steps of a robot's saved trip, that they join up to the walk it is in and name only what the city has |
 | `City.hpp/.cpp` | Streets, stations, buildings, rooms, `RoomKind`, `ApartmentClass`, `BuildingStyle`, free plots (`CityLot`, `City::lots`), `GenerateCity` |
+| `CityGrid.cpp` | `LayGrid`, `StationName`: the streets, the crossings and the first stations of a new city's grid; moved out of `City.cpp` unchanged to keep the generation module small |
 | `CityApartments.cpp` | `ApartmentClassName`, `Sleeps`, `AreaOf`: what each apartment class gives, its name, how many robots it sleeps and how large it is; moved out of `City.cpp` unchanged to keep the generation module small |
 | `CityLookups.cpp` | `City::FindBuilding` and the `RoomIndex` declared in `City.hpp` (`Find`, `RoomsOfKind`): finding a building and rooms in the city; moved out of `City.cpp` unchanged to keep the generation module small |
 | `CityPlacement.cpp` | `RandomNodeInColumns`, `Centrality`, `Urbanity`, `Lerp`: where the buildings stand and how tall they rise - picking an intersection with a free corner, measuring how central a node and how urban a city is, and drawing floors and jobs between them; moved out of `City.cpp` unchanged to keep the generation module small (task X, step X4) |

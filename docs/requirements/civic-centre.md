@@ -55,6 +55,7 @@ None yet.
 - Save change: yes - the next free version (84 when planned); never at once with another save change
 - Depends on: REQ-304
 - Meets: FR-010; SC-005 of `specs/008-civic-centre/spec.md`
+- Before (2026-12-28, save version 84): seed 1 with 10000 robots for 40 days owed nothing on any day, its treasury rose to 380953 by day 6 and stood at 292053 on day 40; towns of seeds 1 to 4 owed nothing in their first 20 days and held 1373 to 1421 after the first and 2809 to 3113 after the twentieth.
 - Do: `CivicOffice` with its staff rules, places by population each night, hired through `Openings` as any job. Run the balance of the quickstart and write the numbers into the entry. If a new town falls into debt, lower `civic.minClerks` to 1 before touching wages.
 - Tests: Create `tests/CivicOfficesTests.cpp`: places follow the population between the least number and the desks; clerks are hired, walk to work and are paid by City Hall; places above the need close without a robot at work in them
 - Check: build, ctest, budget, and the 40 day run of quickstart.md "Balance".
@@ -103,6 +104,7 @@ None yet.
 - Save change: yes - the next free version (84 when planned); never at once with another save change
 - Depends on: REQ-308
 - Meets: FR-018, FR-020..022; SC-003, SC-004 of `specs/008-civic-centre/spec.md`
+- Before (2026-12-28, save version 84, `--town --days 120`, seeds 1 to 20): 361 robots in every town; out of work 8, 2, 7, 5, 5, 3, 8, 5, 8, 9, 17, 5, 12, 11, 2, 0, 3, 4, 3, 0 (5.8 on average); treasury 7156, 4775, 6416, 5210, 5293, 4799, 7464, 4714, 6004, 6678, 9278, 5185, 5900, 7138, 4586, 4749, 5777, 4980, 4647, 4790 (5777 on average), nothing owed.
 - Do: [newcomers](../../specs/008-civic-centre/contracts/newcomers.md) - `expected`, the two halves, every place that must count held homes, the `Alight` step, validation, the towns of the quickstart.
 - Tests: Create `tests/NewcomersTests.cpp`: one test for each place in contracts/newcomers.md "Who must count the held homes and jobs"; nobody joins but from a train; savings are created on arrival only; a held job in a unit that closes the same midnight is dropped; more newcomers than places wait for the next day; a save with newcomers aboard goes on (FR-034); a full city still has its trains
 - Check: build, ctest with `-L gl` and `-L functional`, budget, quick run.
