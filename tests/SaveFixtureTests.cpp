@@ -48,7 +48,7 @@ const std::filesystem::path kFixtureDirectory{MECHAPUNK_FIXTURE_DIR};
 // REQ-183
 TEST(Save, CurrentVersionFixtureLoadsAndRoundTrips) {
     const std::filesystem::path path =
-        kFixtureDirectory / "saves" / "v88-city.json";
+        kFixtureDirectory / "saves" / "v89-city.json";
     const std::string fixture = ReadText(path);
     ASSERT_FALSE(fixture.empty()) << "missing " << path.string();
 
@@ -424,9 +424,9 @@ TEST(Save, ATownThatBuildsRoundTrips) {
     EXPECT_TRUE(std::ranges::any_of(state->history,
                                     [](const sim::DailyStats& day) { return day.buildersEmployed > 0; }));
     const sim::RoomIndex rooms(state->city);
+    // The room may have changed its trade since; the tools stay in it.
     EXPECT_TRUE(std::ranges::any_of(state->items, [&](const sim::Item& item) {
-        const auto where = rooms.Find(item.where);
-        return item.place == sim::ItemPlace::Room && where.has_value() &&
-               where->room->kind == sim::RoomKind::Workspace;
+        return item.kind == sim::ItemKind::Wrench && item.place == sim::ItemPlace::Room &&
+               rooms.Find(item.where).has_value();
     }));
 }

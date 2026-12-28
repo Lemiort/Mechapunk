@@ -36,6 +36,12 @@ namespace mechapunk {
 [[nodiscard]] std::vector<NavPoint> LiftCars(const KitParams& params, const LabInterior& interior,
                                              std::uint32_t floor);
 
+// Where the ground floor's way from the core to the street door goes round what
+// stands between them, in the same raw metres, from the core out: past City
+// Hall's grand stair. Nothing in any other building.
+// REQ-304
+[[nodiscard]] std::vector<NavPoint> PastTheStair(const KitParams& params);
+
 // The hall of a floor's core, in the plan's raw lot metres (as `LiftDoors`):
 // just inside the core on its corridor's side, or by an open floor's core's
 // open +z side. Nothing where the floor has no plan or no core. A lift door

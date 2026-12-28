@@ -109,6 +109,13 @@ public:
         const LabRect world = frame_.World({u0, u1, v0, v1});
         pieces_.push_back({.minimum = {world.x0, y0_ + y0, world.z0}, .maximum = {world.x1, y0_ + y1, world.z1}, .kind = kind, .floor = floor_});
     }
+    // A box in a paint of its own, whole when its floor is opened.
+    void Painted(float u0, float u1, float v0, float v1, float y0, float y1, Paint paint) {
+        Block(u0, u1, v0, v1, y0, y1, PieceKind::Furniture);
+        pieces_.back().paint = paint;
+    }
+    // The piece just laid.
+    [[nodiscard]] KitPiece& Last() { return pieces_.back(); }
     // Keeps (u0..u1, v0..v1) clear of furniture.
     void Keep(float u0, float u1, float v0, float v1) { taken_.push_back({u0, u1, v0, v1}); }
     [[nodiscard]] const LabUnit& Lab() const { return unit_; }
@@ -157,6 +164,11 @@ private:
 
 // The furniture of a workplace's or a venue's unit (LabInteriorWorkRooms.cpp).
 void FurnishWork(Unit& unit, const LabUnit& lab);
+// Rows of seats facing -v from `first` back, each `rake` higher than the one before.
+void Seats(Unit& unit, float first, float rake);
+// The furniture of City Hall's own rooms (LabInteriorCivicRooms.cpp); false for
+// any other unit.
+bool FurnishCivic(Unit& unit, const LabUnit& lab);
 // The furniture of a shop of a trade (a boutique, a cafe, a bar, a food
 // kiosk) or a mall's food court or street (LabInteriorShops.cpp); false for
 // any other unit.

@@ -288,31 +288,6 @@ TEST(LabWorkInterior, EveryHomeHasAFrontDoor) {
     }
 }
 
-// REQ-304
-TEST(LabWorkInterior, CityHallHasAPublicHallOfficesAndACouncilChamber) {
-    const auto interior = mechapunk::PlanInterior(mechapunk::Clamped(mechapunk::DefaultsOf(LabStyle::CityHall)));
-    std::array<int, mechapunk::kLabSpaces> kinds{};
-    for (const auto& plan : interior.floors) {
-        EXPECT_TRUE(plan.floor <= mechapunk::kCityHallBlockFloors || plan.floor == mechapunk::kCityHallShaftFloors) << plan.floor;
-        for (const auto& unit : plan.units) {
-            ++kinds.at(static_cast<std::size_t>(unit.kind));
-            EXPECT_EQ(unit.kind == LabSpace::PublicHall, plan.floor == 0 && unit.enclosure == mechapunk::LabEnclosure::Open);
-            if (unit.kind == LabSpace::CouncilChamber) {
-                EXPECT_EQ(plan.floor + 1, mechapunk::kCityHallBlockFloors);
-                EXPECT_GT(unit.rect.Width() * unit.rect.Depth(), 300.0F);
-            }
-        }
-        if (plan.floor < mechapunk::kCityHallBlockFloors) {
-            EXPECT_GT(plan.core.Width(), 1.0F) << plan.floor;
-        }
-    }
-    const auto of = [&](LabSpace kind) { return kinds.at(static_cast<std::size_t>(kind)); };
-    EXPECT_GT(of(LabSpace::PublicHall), 0);
-    EXPECT_EQ(of(LabSpace::CouncilChamber), 1);
-    EXPECT_GE(of(LabSpace::Office), 7);
-    EXPECT_EQ(of(LabSpace::Plant), 3);  // In both towers and between them, with the works of the clock.
-}
-
 TEST(LabWorkInterior, AMallIsAShoppingCentre) {
     const KitParams p = mechapunk::Clamped(mechapunk::DefaultsOf(LabStyle::Mall));
     const auto interior = mechapunk::PlanInterior(p);

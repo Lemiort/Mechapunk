@@ -37,9 +37,13 @@ void Builder::PaintCivic() {
 void Builder::CivicMarks() {
     const auto w = static_cast<float>(p_.lotWidth);
     const auto d = static_cast<float>(p_.lotDepth);
-    const Mass& west = masses_.at(1);
-    const Mass& east = masses_.at(2);
-    const Mass& middle = masses_.at(3);
+    // The two towers to their roofs, and what stands between them.
+    const int third = p_.lotWidth / 3;
+    const Mass west{.x0 = 0, .x1 = third, .z0 = 0, .z1 = p_.lotDepth, .firstFloor = 0, .endFloor = p_.floors};
+    const Mass east{.x0 = p_.lotWidth - third, .x1 = p_.lotWidth, .z0 = 0, .z1 = p_.lotDepth, .firstFloor = 0, .endFloor = p_.floors};
+    const Mass middle{.x0 = third, .x1 = p_.lotWidth - third, .z0 = kCityHallRecessMeters,
+                      .z1 = p_.lotDepth - kCityHallRecessMeters, .firstFloor = kCityHallBlockFloors,
+                      .endFloor = kCityHallShaftFloors};
     const auto x0 = static_cast<float>(middle.x0);
     const auto x1 = static_cast<float>(middle.x1);
     const auto recess = static_cast<float>(middle.z0);

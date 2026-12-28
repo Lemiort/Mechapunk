@@ -88,12 +88,12 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | view-robots | 20k | `CityView.hpp`, `CityViewInternal.hpp`, `CityRobots.cpp`, `Metro.hpp` |
 | view-drivers | 19k | `CityView.hpp`, `CityViewInternal.hpp`, `CityDrivers.cpp`, `Metro.hpp` |
 | floor-rooms | 23k | `FloorRooms.hpp`, `FloorRooms.cpp`, `FloorRoomsTests.cpp`, `Interior.hpp`, `InteriorCut.hpp`, `BuildingKit.hpp`, `LabPlan.hpp`, `Props.hpp`, `City.hpp` |
-| plan-ways | 22k | `PlanWays.hpp`, `PlanWays.cpp`, `PlanWaysTests.cpp`, `PlanDetours.hpp`, `Interior.hpp`, `LabPlan.hpp`, `KitPlan.hpp` |
+| plan-ways | 23k | `PlanWays.hpp`, `PlanWays.cpp`, `PlanWaysTests.cpp`, `PlanDetours.hpp`, `Interior.hpp`, `LabPlan.hpp`, `KitPlan.hpp` |
 | plan-detours | 7k | `PlanDetours.hpp`, `PlanDetours.cpp`, `PlanWays.hpp`, `LabPlan.hpp` |
 | view-metro | 19k | `CityView.hpp`, `CityViewInternal.hpp`, `CityMetroInternal.hpp`, `CityMetro.cpp`, `CityDepots.cpp`, `Metro.hpp` |
 | station-roofs | 11k | `CityStationRoofs.cpp`, `CityView.hpp`, `CityViewInternal.hpp`, `CityMetroInternal.hpp` |
 | sign-ads | 4k | `SignAds.hpp`, `SignAds.cpp`, `make_ad_textures.py` |
-| view-routes | 16k | `CityView.hpp`, `CityViewInternal.hpp`, `CityMetroInternal.hpp`, `CityRoutes.cpp`, `Route.hpp`, `Interior.hpp` |
+| view-routes | 17k | `CityView.hpp`, `CityViewInternal.hpp`, `CityMetroInternal.hpp`, `CityRoutes.cpp`, `Route.hpp`, `Interior.hpp` |
 | route-walks | 24k | `RouteWalks.hpp`, `CityViewInternal.hpp`, `CityMetroInternal.hpp`, `Interior.hpp`, `Route.hpp`, `RouteWalksTests.cpp`, `WaySources.hpp` |
 | view-tracks | 18k | `CityView.hpp`, `CityViewInternal.hpp`, `CityMetroInternal.hpp`, `CityTracks.cpp`, `Guideway.hpp` |
 | view-interiors | 21k | `CityView.hpp`, `CityViewInternal.hpp`, `CityInteriors.cpp`, `Interior.hpp`, `InteriorCut.hpp`, `InteriorCut.cpp` |
@@ -111,7 +111,8 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | lab-plan | 14k | `KitPlan.hpp`, `KitFloorplate.hpp`, `LabPlan.hpp`, `LabInteriorPlan.cpp` |
 | lab-interior | 18k | `BuildingKit.hpp`, `KitPlan.hpp`, `LabInterior.hpp`, `LabPlan.hpp`, `LabInteriorWalls.cpp`, `LabInteriorTests.cpp` |
 | lab-rooms | 13k | `BuildingKit.hpp`, `KitPlan.hpp`, `LabPlan.hpp`, `LabFurnish.hpp`, `LabInteriorRooms.cpp` |
-| lab-work | 24k | `BuildingKit.hpp`, `KitPlan.hpp`, `KitFloorplate.hpp`, `LabInterior.hpp`, `LabPlan.hpp`, `LabWorkGrid.hpp`, `LabTowerHomes.hpp`, `LabMall.hpp`, `LabInteriorWork.cpp`, `LabInteriorCivic.hpp`, `LabInteriorCivic.cpp`, `LabWorkInteriorTests.cpp` |
+| lab-work | 23k | `BuildingKit.hpp`, `KitPlan.hpp`, `KitFloorplate.hpp`, `LabInterior.hpp`, `LabPlan.hpp`, `LabWorkGrid.hpp`, `LabTowerHomes.hpp`, `LabMall.hpp`, `LabInteriorWork.cpp`, `LabInteriorCivic.hpp`, `LabWorkInteriorTests.cpp` |
+| city-hall-inside | 20k | `BuildingKit.hpp`, `KitPlan.hpp`, `LabPlan.hpp`, `CityHallPlan.hpp`, `LabInteriorCivic.hpp`, `LabInteriorCivic.cpp`, `LabFurnish.hpp`, `LabInteriorCivicRooms.cpp`, `CityHallInteriorTests.cpp` |
 | lab-mall | 13k | `BuildingKit.hpp`, `KitPlan.hpp`, `KitFloorplate.hpp`, `LabPlan.hpp`, `LabWorkGrid.hpp`, `LabMall.hpp`, `LabInteriorMall.cpp` |
 | lab-shops | 12k | `BuildingKit.hpp`, `KitPlan.hpp`, `LabPlan.hpp`, `LabFurnish.hpp`, `LabInteriorShops.cpp` |
 | lab-tower | 15k | `BuildingKit.hpp`, `KitPlan.hpp`, `KitFloorplate.hpp`, `LabPlan.hpp`, `LabWorkGrid.hpp`, `LabTowerHomes.hpp`, `LabInteriorTower.cpp` |
@@ -191,7 +192,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | object-list | 6k | `ObjectList.hpp`, `ObjectList.cpp`, `ObjectListTests.cpp` |
 | metro-draws | 10k | `MetroDraws.hpp`, `MetroDraws.cpp`, `MetroDrawsTests.cpp` |
 | object-draws | 7k | `ObjectDraws.hpp`, `ObjectDraws.cpp`, `ObjectDrawsTests.cpp` |
-| lab-building | 4k | `LabBuilding.hpp`, `LabBuilding.cpp`, `ModelCache.hpp`, `ModelCache.cpp` |
+| lab-building | 5k | `LabBuilding.hpp`, `LabBuilding.cpp`, `ModelCache.hpp`, `ModelCache.cpp` |
 | lab-levels | 3k | `LabLevels.hpp`, `LabLevels.cpp`, `ObjectLevels.hpp`, `ObjectLevels.cpp`, `LevelInfo.hpp`, `ObjectLevelsTests.cpp` |
 | object-view | 7k | `ObjectView.hpp`, `ObjectView.cpp`, `PlaceholderItems.hpp`, `PlaceholderItems.cpp`, `StreetLamp.hpp`, `TrainLights.hpp`, `ViewerOptions.hpp`, `ViewerOptions.cpp`, `ObjectViewTests.cpp` |
 | robot-editor | 6k | `RobotEditor.hpp`, `RobotEditor.cpp` |
@@ -327,7 +328,9 @@ anonymous namespace. `docs/MODULES.md` says which files to open for a task.
 | `LabInteriorRooms.cpp` | The furniture, room by room in each unit's frame (bathroom, kitchen, living room, bedroom, dorm room, shared kitchen, shower room, shop, lobby), placed only where it fits; the furniture is sculta meshes with lit `_accent` parts |
 | `LabFurnish.hpp` | The furniture placer shared by homes and workplaces: a unit's frame, pieces only where they fit, ways along open zones' inner sides, nothing tall against a window |
 | `sim/src/architect/LabInteriorWork.cpp` | The architect of workplaces and venues (offices, mall, mini-market, police station, hospital, shed, factory, warehouse, cinema, theater): the core where all floors overlap, a bar of closed rooms beside it (restrooms, meeting rooms, cells, treatment rooms, stock rooms), the rest open zones by what the building does; halls as one room (a multiplex cut into screens, a theater's stage and auditorium), machine floors as plant; a tower of homes' podium, its floors of homes through `TowerHomes` |
-| `sim/src/architect/LabInteriorCivic.hpp`, `sim/src/architect/LabInteriorCivic.cpp` | City Hall's council chamber: the largest office of its top floor of rooms |
+| `sim/src/architect/LabInteriorCivic.hpp`, `sim/src/architect/LabInteriorCivic.cpp` | What each part of City Hall's floors is: the entrance hall and its counters, the papers behind them, offices, the mayor's office, the two halls on top and their walls |
+| `sim/include/mechapunk/sim/architect/CityHallPlan.hpp` | City Hall's inside in numbers: the entrance hall, the grand stair, the floors of the mayor and of the halls |
+| `LabInteriorCivicRooms.cpp` | City Hall's furniture: counters, the council chamber, the ceremony hall, the mayor's office, the grand stair with its emblem and the rails of the galleries |
 | `sim/include/mechapunk/sim/architect/LabMall.hpp`, `sim/src/architect/LabInteriorMall.cpp` | A shopping centre's floors: a street behind the shops on the front, the atrium joining it to the doors, the core and restrooms on it, the anchors (supermarket, department store, cinema with foyer and screens), the food court with its kiosks, shops of a trade with stock rooms and back of house behind |
 | `LabInteriorShops.cpp` | The furniture of shops of a trade (boutique rails, a cafe's or bar's counter, back bar, stools and tables, a kiosk's counter and kitchen) and of a mall's food court and street |
 | `sim/include/mechapunk/sim/architect/LabWorkGrid.hpp` | A lab floor's tiles: which sides of a rectangle stand on an outside wall, the rectangle inside those walls |

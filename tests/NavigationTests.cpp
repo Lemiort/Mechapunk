@@ -39,37 +39,36 @@ std::vector<sim::RoomRef> AllRooms(const sim::World& world) {
 // ones on foot.
 // REQ-081
 TEST(Navigation, TallFloorsTakeTheElevator) {
-    sim::World world = sim::World::Generate({.seed = 3, .robots = 1000});
-    const sim::Robot& robot = world.State().robots.front();
-    const std::vector<sim::RoomRef> rooms = AllRooms(world);
-    const sim::EntityId elsewhere = rooms.front().room->id;
     std::uint32_t high = 0;
     std::uint32_t highByElevator = 0;
     std::uint32_t low = 0;
     std::uint32_t lowByElevator = 0;
-    // A car's place depends on the minute, so look at the same rooms at
-    // several minutes of the cycle.
-    for (int round = 0; round < 12; ++round) {
-        world.RunFor(7);
-        for (const sim::RoomRef& room : rooms) {
-            if (room.building == rooms.front().building) {
-                continue;
-            }
-            const bool tall = room.building->floors >= 10;
-            if (tall && room.room->floor >= 8) {
-                ++high;
+    // Where a car stands depends on its building and on the minute, so look at
+    // several cities, each at several minutes of the cycle.
+    for (std::uint32_t seed = 1; seed <= 5; ++seed) {
+        sim::World world = sim::World::Generate({.seed = seed, .robots = 1000});
+        const sim::Robot& robot = world.State().robots.front();
+        const std::vector<sim::RoomRef> rooms = AllRooms(world);
+        const sim::EntityId elsewhere = rooms.front().room->id;
+        for (int round = 0; round < 12; ++round) {
+            world.RunFor(7);
+            for (const sim::RoomRef& room : rooms) {
+                if (room.building == rooms.front().building) {
+                    continue;
+                }
+                const bool tall = room.building->floors >= 10 && room.room->floor >= 8;
+                if (!tall && room.room->floor > 1) {
+                    continue;
+                }
                 const auto route = world.PlanRoute(robot, room.room->id, elsewhere, false);
-                highByElevator += HasStep(route, sim::StepKind::Elevator) ? 1U : 0U;
+                const std::uint32_t lift = HasStep(route, sim::StepKind::Elevator) ? 1U : 0U;
                 world.ReleaseRoute(route);
-            } else if (room.room->floor <= 1) {
-                ++low;
-                const auto route = world.PlanRoute(robot, room.room->id, elsewhere, false);
-                lowByElevator += HasStep(route, sim::StepKind::Elevator) ? 1U : 0U;
-                world.ReleaseRoute(route);
+                (tall ? high : low) += 1;
+                (tall ? highByElevator : lowByElevator) += lift;
             }
         }
     }
-    ASSERT_GT(high, 0U) << "no room above floor 7 of a tall building in the test city";
+    ASSERT_GT(high, 0U) << "no room above floor 7 of a tall building in the test cities";
     EXPECT_GT(highByElevator * 4, high);
     EXPECT_LT(lowByElevator * 4, low + 1);
 }
@@ -199,7 +198,14 @@ TEST(Navigation, AFullTrainLeavesTheRestForTheNextRun) {
     sim::SimSettings settings;
     settings.metro.seatsPerCar = 2;
     settings.metro.standingPerCar = 0;
-    sim::World world = sim::World::Generate({.seed = 3, .robots = 1500, .settings = settings});
+    sim::WorldState state = sim::World::Generate({.seed = 3, .robots = 1500, .settings = settings}).State();
+    // Nobody else sets out, so every place of the train is these riders'.
+    for (sim::Robot& robot : state.robots) {
+        robot.nextActionAt = state.tick + sim::kMinutesPerDay;
+    }
+    auto loaded = sim::World::FromState(std::move(state));
+    ASSERT_TRUE(loaded.has_value()) << loaded.error();
+    sim::World& world = *loaded;
     world.RunFor(7 * 60);
     const sim::Robot& robot = world.State().robots.front();
     const std::vector<MetroTrip> trips = MetroTrips(world, 1);

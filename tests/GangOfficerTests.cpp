@@ -107,6 +107,7 @@ Stage MakeStage(std::uint32_t seed, std::uint32_t robots, std::size_t crowdSize,
         for (sim::Building& building : state.city.buildings) {
             for (sim::Room& candidate : building.rooms) {
                 if (candidate.floor != 0 || candidate.kind == sim::RoomKind::Apartment ||
+                    candidate.kind == sim::RoomKind::CivicOffice || !candidate.owner.IsValid() ||
                     candidate.id == room || occupied(candidate.id.value)) {
                     continue;
                 }

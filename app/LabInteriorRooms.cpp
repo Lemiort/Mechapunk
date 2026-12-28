@@ -8,6 +8,7 @@
 #include <vector>
 
 #include "LabFurnish.hpp"
+#include "mechapunk/sim/architect/CityHallPlan.hpp"
 
 namespace mechapunk {
 namespace {
@@ -181,6 +182,10 @@ void Lobby(Unit& unit) {
 
 void Furnish(const KitParams& p, const LabFloorPlan& plan, const LabUnit& lab, std::vector<KitPiece>& pieces) {
     Unit unit(p, lab, plan.floor, pieces);
+    if (p.style == LabStyle::CityHall && lab.kind == LabSpace::Foyer && std::abs(lab.rect.z1 - kCityHallEntrance.z0) < 1.0F) {
+        // The ways from the core to the grand stair and round it. REQ-304
+        unit.Keep(kGrandStair.flight.x0 + 3.0F - lab.rect.x0, kGrandStair.pastX + 1.0F - lab.rect.x0, 0.0F, lab.rect.Depth());
+    }
     // Rooms that seat people last, so beds and kitchens come first.
     for (const LabRoom& room : lab.rooms) {
         if (room.kind == LabRoomKind::Living) {

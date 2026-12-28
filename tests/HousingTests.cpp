@@ -22,6 +22,13 @@ TEST(Housing, FriendsShareFlats) {
     std::map<std::uint64_t, std::int64_t> rentPaid;
     std::map<std::uint64_t, sim::EntityId> paidFor;
     world.RunFor(20 * sim::kMinutesPerDay);
+    // Those behind with the rent pay what they owe on top of tonight's.
+    std::set<std::uint64_t> behind;
+    for (const sim::Robot& robot : world.State().robots) {
+        if (robot.rentOwed > 0) {
+            behind.insert(robot.id.value);
+        }
+    }
     world.SetEventSink([&](const sim::SimEvent& event) {
         if (event.kind == sim::EventKind::RentPaid) {
             rentPaid[event.robot.value] = event.credits;
@@ -47,7 +54,7 @@ TEST(Housing, FriendsShareFlats) {
         const sim::Room& flat = *world.Rooms().Find(sim::EntityId{apartment})->room;
         EXPECT_GE(sim::Sleeps(flat.apartmentClass), residents.size()) << flat.name;
         for (const sim::Robot* robot : residents) {
-            if (flat.owner == robot->id || rentPaid[robot->id.value] == 0 || robot->rentOwed > 0 ||
+            if (behind.contains(robot->id.value) || flat.owner == robot->id || rentPaid[robot->id.value] == 0 || robot->rentOwed > 0 ||
                 paidFor[robot->id.value] != robot->apartment) {
                 // Owners pay upkeep; those short tonight paid less; and one
                 // who moved in after the rent paid it for its old home.

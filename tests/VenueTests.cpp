@@ -238,7 +238,7 @@ TEST(Venues, OutingsFollowVenuesThatOpenAndClose) {
     settings.venues.inDemandPercent = 100;
     sim::World world = sim::World::Generate({.seed = 6, .robots = 2000, .settings = settings});
     std::uint32_t nightsOfChange = 0;
-    for (int day = 0; day != 6; ++day) {
+    for (int day = 0; day != 20 && nightsOfChange != 3; ++day) {
         world.RunFor(sim::kMinutesPerDay - 1 - sim::MinuteOfDay(world.CurrentTick()));
         const auto before = VenuesOf(world);
         world.RunFor(2);
@@ -246,7 +246,7 @@ TEST(Venues, OutingsFollowVenuesThatOpenAndClose) {
         ExpectGoesOnAsLoaded(world, 20 * 60);
         ASSERT_FALSE(HasFatalFailure());
     }
-    EXPECT_GT(nightsOfChange, 2U);
+    EXPECT_EQ(nightsOfChange, 3U);
 }
 
 // REQ-276

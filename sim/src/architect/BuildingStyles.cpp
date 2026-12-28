@@ -5,9 +5,11 @@
 #include <array>
 #include <cmath>
 #include <cstdint>
+#include <tuple>
 #include <vector>
 
 #include "Massing.hpp"
+#include "mechapunk/sim/architect/CityHallPlan.hpp"
 #include "mechapunk/sim/architect/KitPlan.hpp"
 
 namespace mechapunk {
@@ -316,13 +318,20 @@ std::vector<Mass> MassingOf(const KitParams& raw) {
             break;
         // REQ-304
         case CityHall:
-            // The floors with rooms fill the lot; over them two towers without
-            // floors or windows, and between them a lower one set back on
-            // the street and behind.
+            // The entrance hall in a block that fills the lot; over it two
+            // towers of offices and between them more, set back on the street
+            // and behind; at the top a hall in each tower and the clock's works.
+            m.Add(static_cast<int>(kCityHallEntrance.x0), static_cast<int>(kCityHallEntrance.x1),
+                  static_cast<int>(kCityHallEntrance.z0), d, 0, kCityHallEntranceFloors, MassKind::Hall);
             m.Add(0, w, 0, d, 0, kCityHallBlockFloors);
-            m.Add(0, w / 3, 0, d, kCityHallBlockFloors, f, MassKind::Hall);
-            m.Add(w - (w / 3), w, 0, d, kCityHallBlockFloors, f, MassKind::Hall);
+            for (const auto& [first, end, kind] : {std::tuple{kCityHallBlockFloors, kCityHallHallFloor, MassKind::Block},
+                                                   std::tuple{kCityHallHallFloor, f, MassKind::Hall}}) {
+                m.Add(0, w / 3, 0, d, first, end, kind);
+                m.Add(w - (w / 3), w, 0, d, first, end, kind);
+            }
             m.Add(w / 3, w - (w / 3), kCityHallRecessMeters, d - kCityHallRecessMeters, kCityHallBlockFloors,
+                  kCityHallHallFloor + 1, MassKind::Block);
+            m.Add(w / 3, w - (w / 3), kCityHallRecessMeters, d - kCityHallRecessMeters, kCityHallHallFloor + 1,
                   kCityHallShaftFloors, MassKind::Hall);
             break;
     }

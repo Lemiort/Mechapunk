@@ -14,6 +14,7 @@
 #include "mechapunk/sim/City.hpp"
 #include "mechapunk/sim/Land.hpp"
 #include "mechapunk/sim/architect/BuildingPlan.hpp"
+#include "mechapunk/sim/architect/CityHallPlan.hpp"
 #include "mechapunk/sim/architect/LabPlan.hpp"
 #include "mechapunk/sim/architect/PlanRooms.hpp"
 
@@ -114,16 +115,18 @@ void RaiseCityHall(City& city, EntityIdAllocator& ids, std::uint32_t deskArea) {
     hall.lotDepth = kCityHallDepthMeters;
     hall.frontage = FrontageAtSquare(city, SquareSide::North, hall.lotWidth);
     hall.entrance = EntranceOf(city, hall.frontage, hall.lotWidth);
-    // A room for every open office; the public hall, the council chamber and
-    // the works of the clock are nobody's place of work.
+    // A room for every open office; and for the counters by the entrance;
+    // the halls, the mayor's office and the works of the clock are nobody's place of work.
     for (const LabFloorPlan& plan : PlanInterior(WorkplacePlanParams(hall)).floors) {
         std::uint32_t named = 0;
         for (const std::size_t zone : WorkspaceZonesOfFloor(plan)) {
+            const bool counters = plan.units[zone].kind == LabSpace::Counters;
+            const std::uint32_t places = WorkspaceCapacity(plan.units[zone], deskArea);
             hall.rooms.push_back({.id = ids.Allocate(),
-                                  .name = std::format("City Office {}-{:02}", plan.floor, ++named),
+                                  .name = std::format("City {} {}-{:02}", counters ? "Counters" : "Office", plan.floor, ++named),
                                   .kind = RoomKind::CivicOffice,
                                   .floor = plan.floor,
-                                  .capacity = WorkspaceCapacity(plan.units[zone], deskArea),
+                                  .capacity = counters ? std::min(places, kCityHallCounters) : places,
                                   .unit = static_cast<std::uint32_t>(zone)});
         }
     }

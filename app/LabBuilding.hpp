@@ -60,12 +60,19 @@ struct LabView {
     glm::vec3 along;
     float hour;
     float distance;  // Of the whole view's.
+    int open{-1};    // The floor it is opened at; whole when negative.
 };
-inline constexpr std::array<LabView, 5> kCivicViews{{{"front", {0.0F, 0.0F, -1.0F}, 15.0F, 1.0F},
+inline constexpr std::array<LabView, 11> kCivicViews{{{"front", {0.0F, 0.0F, -1.0F}, 15.0F, 1.0F},
                                                      {"night", {0.35F, 0.0F, -1.0F}, 22.5F, 1.0F},
                                                      {"side", {-1.0F, 0.0F, -0.45F}, 15.0F, 1.0F},
                                                      {"windows", {0.3F, 0.0F, -1.0F}, 15.0F, 0.32F},
-                                                     {"windows at night", {0.3F, 0.0F, -1.0F}, 22.5F, 0.32F}}};
+                                                     {"windows at night", {0.3F, 0.0F, -1.0F}, 22.5F, 0.32F},
+                                                     {"inside entrance", {0.25F, -0.7F, -1.0F}, 13.0F, 0.42F, 0},
+                                                     {"inside grand stair", {0.25F, -0.6F, -1.0F}, 13.0F, 0.42F, 1},
+                                                     {"inside galleries", {0.25F, -0.7F, -1.0F}, 13.0F, 0.42F, 3},
+                                                     {"inside mayor", {0.25F, -0.9F, 1.0F}, 13.0F, 0.42F, 8},
+                                                     {"inside offices", {0.25F, -0.9F, -1.0F}, 13.0F, 0.5F, 15},
+                                                     {"inside halls", {0.25F, -0.9F, -1.0F}, 13.0F, 0.5F, 29}}};
 // What the city hangs on a building besides its pieces: City Hall's clock, at ten
 // past ten, and emblem. Empty for any other style. REQ-306
 [[nodiscard]] std::vector<MeshBatch> CivicSignBatches(const KitParams& params, ModelCache& models, RenderAssets& assets,

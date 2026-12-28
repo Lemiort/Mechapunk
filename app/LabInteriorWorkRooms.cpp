@@ -12,6 +12,44 @@
 #include "LabFurnish.hpp"
 
 namespace mechapunk::furnish {
+
+// Rows of seats facing -v, each a step higher than the one before, from
+// `first` back to the room's end; blocks of at most three rows of six
+// seats, an aisle between them and down each side.
+void Seats(Unit& unit, float first, float rake) {
+    const LabRect& r = unit.Room();
+    constexpr float kRow = 1.05F;
+    constexpr float kSeats = 3.35F;
+    constexpr float kAisle = 1.2F;
+    // Seats a row holds, from the left: a block of up to three, then an aisle.
+    std::vector<float> places;
+    float width = 0.0F;
+    while (width + kSeats <= r.Width() - (2.0F * 1.3F)) {
+        if (!places.empty() && places.size() % 3 == 0) {
+            if (width + kAisle + kSeats > r.Width() - (2.0F * 1.3F)) {
+                break;
+            }
+            width += kAisle;
+        }
+        places.push_back(width + (kSeats * 0.5F));
+        width += kSeats;
+    }
+    if (places.empty()) {
+        return;
+    }
+    const float u0 = ((r.x0 + r.x1) * 0.5F) - (width * 0.5F);
+    int row = 0;
+    for (float v = r.z0 + first; v + kRow < r.z1 - 1.2F; v += kRow, ++row) {
+        const float lift = rake * static_cast<float>(row);
+        if (lift > 0.0F) {
+            unit.Block(u0, u0 + width, v - 0.35F, v + 0.7F, 0.0F, lift, PieceKind::Slab);
+        }
+        for (const float place : places) {
+            unit.Place(Ornament::SeatRow, u0 + place, v + 0.1F, Face::Door, 0.0F, lift);
+        }
+    }
+}
+
 namespace {
 
 // Calls `put(u, v)` at the middles of a grid of cells `spanU` by `spanV`,
@@ -159,43 +197,6 @@ void Racks(Unit& unit) {
     });
 }
 
-// Rows of seats facing -v, each a step higher than the one before, from
-// `first` back to the room's end; blocks of at most three rows of six
-// seats, an aisle between them and down each side.
-void Seats(Unit& unit, float first, float rake) {
-    const LabRect& r = unit.Room();
-    constexpr float kRow = 1.05F;
-    constexpr float kSeats = 3.35F;
-    constexpr float kAisle = 1.2F;
-    // Seats a row holds, from the left: a block of up to three, then an aisle.
-    std::vector<float> places;
-    float width = 0.0F;
-    while (width + kSeats <= r.Width() - (2.0F * 1.3F)) {
-        if (!places.empty() && places.size() % 3 == 0) {
-            if (width + kAisle + kSeats > r.Width() - (2.0F * 1.3F)) {
-                break;
-            }
-            width += kAisle;
-        }
-        places.push_back(width + (kSeats * 0.5F));
-        width += kSeats;
-    }
-    if (places.empty()) {
-        return;
-    }
-    const float u0 = ((r.x0 + r.x1) * 0.5F) - (width * 0.5F);
-    int row = 0;
-    for (float v = r.z0 + first; v + kRow < r.z1 - 1.2F; v += kRow, ++row) {
-        const float lift = rake * static_cast<float>(row);
-        if (lift > 0.0F) {
-            unit.Block(u0, u0 + width, v - 0.35F, v + 0.7F, 0.0F, lift, PieceKind::Slab);
-        }
-        for (const float place : places) {
-            unit.Place(Ornament::SeatRow, u0 + place, v + 0.1F, Face::Door, 0.0F, lift);
-        }
-    }
-}
-
 // A lit screen on the -v wall and rows of seats rising from it.
 void Cinema(Unit& unit) {
     const LabRect& r = unit.Room();
@@ -204,25 +205,6 @@ void Cinema(Unit& unit) {
     const float top = std::min(height - 0.8F, 1.6F + ((r.Width() - (2.0F * inset)) * 0.42F));
     unit.Block(r.x0 + inset, r.x1 - inset, r.z0 + 0.05F, r.z0 + 0.15F, 1.6F, top, PieceKind::Sign);
     Seats(unit, std::max(5.0F, r.Width() * 0.35F), 0.2F);
-}
-
-// City Hall's: counters along the wall across from the street, benches before
-// them for those who wait.
-void PublicHall(Unit& unit) {
-    const LabRect& r = unit.Room();
-    for (float u = r.x0 + 4.0F; u + 2.0F < r.x1; u += 6.0F) {
-        unit.Place(Ornament::ShopCounter, u, r.z0 + 1.8F, Face::Window);
-        for (float v = r.z0 + 7.0F; v + 3.0F < r.z1; v += 4.0F) {
-            unit.Place(Ornament::Bench, u, v, Face::Door);
-        }
-    }
-}
-
-// The council sits on a dais at one end, the public in rows before it.
-void Council(Unit& unit) {
-    const LabRect& r = unit.Room();
-    unit.Block(r.x0 + 1.5F, r.x1 - 1.5F, r.z0 + 0.5F, r.z0 + 3.5F, 0.0F, 0.35F, PieceKind::Slab);
-    Seats(unit, 6.0F, 0.0F);
 }
 
 void Foyer(Unit& unit) {
@@ -263,9 +245,7 @@ void FurnishWork(Unit& unit, const LabUnit& lab) {
         }
         case LabSpace::Lobby:
         case LabSpace::Foyer: Foyer(unit); break;
-        case LabSpace::PublicHall: PublicHall(unit); break;
-        case LabSpace::CouncilChamber: Council(unit); break;
-        default: (void)FurnishTrade(unit, lab); break;
+        default: (void)(FurnishTrade(unit, lab) || FurnishCivic(unit, lab)); break;
     }
 }
 

@@ -45,7 +45,7 @@ public:
                 const LabFrame frame = FrameOf(unit);
                 for (const LabWall& wall : unit.walls) {
                     const LabRect box = frame.World(wall.local);
-                    Add({box.x0, y0_, box.z0}, {box.x1, wall.height > 0.0F ? y0_ + wall.height : y1_, box.z1}, PieceKind::Partition);
+                    Add({box.x0, wall.lintel ? y0_ + kDoorTop : y0_, box.z0}, {box.x1, wall.height > 0.0F ? y0_ + wall.height : y1_, box.z1}, PieceKind::Partition);
                 }
                 continue;
             }
@@ -396,6 +396,9 @@ void BuildInterior(const KitParams& params, const LabInterior& interior, std::ve
     Walls walls(params, pieces);
     for (const LabFloorPlan& plan : interior.floors) {
         walls.Floor(interior, plan);
+    }
+    if (params.style == LabStyle::CityHall) {
+        BuildGrandStair(params, pieces);
     }
     if (params.ornaments) {
         FurnishInterior(params, interior, pieces);

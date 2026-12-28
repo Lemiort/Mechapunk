@@ -67,10 +67,9 @@ using glm::vec3;
 constexpr float kS = 0.05F;
 constexpr double kOrbitDegreesPerPixel = 0.25;
 constexpr float kNearest = 0.5F * kS;  // The camera comes this close to its target.
+constexpr float kInsidePitch = 42.0F;  // Down into an opened floor.
 constexpr float kRollMetersPerSecond = 3.0F;
 
-constexpr std::array kPieceNames{"slab",  "wall",  "glass",   "spandrel", "frame", "fin",   "louvre",
-                                 "rail",  "parapet", "roof", "beacon",  "sign",  "neon",  "clutter", "panorama", "partition", "finish", "furniture"};
 class Lab {
 public:
     Lab(GLFWwindow& window, const ViewerOptions& options, std::chrono::steady_clock::time_point started)
@@ -245,15 +244,25 @@ private:
         const float hour = hour_;
         for (const LabView& view : kCivicViews) {
             camera_.LookAlong(view.along);
-            camera_.SetPitch(OrbitCamera::kMinPitch);
+            const bool inside = view.open >= 0;
+            camera_.SetPitch(inside ? kInsidePitch : OrbitCamera::kMinPitch);
             hour_ = view.hour;
-            camera_.Focus(before.Target(), before.Distance() * view.distance);
+            glm::vec3 target = before.Target();
+            if (inside) {
+                target.y = static_cast<float>(view.open) * p_.floorHeight * kS;
+            }
+            building_.stage = inside ? BuildingStage::Open : BuildingStage::Finished;
+            building_.openFloor = std::max(view.open, 0);
+            Regenerate();
+            camera_.Focus(target, before.Distance() * view.distance);
             Render();
             Render();
             if (!Save(folder, std::format("{} - {}", name, view.name))) {
                 return false;
             }
         }
+        building_ = {};
+        Regenerate();
         hour_ = hour;
         camera_ = before;
         return true;

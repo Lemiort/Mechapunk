@@ -17,6 +17,7 @@
 #include "WaySources.hpp"
 #include "mechapunk/sim/Elevators.hpp"
 #include "mechapunk/sim/World.hpp"
+#include "mechapunk/sim/architect/CityHallPlan.hpp"
 
 namespace sim = mechapunk::sim;
 using mechapunk::kChest;
@@ -294,10 +295,10 @@ TEST(Layout, ShaftsFollowTheCarsOfTheBuilding) {
             shafts += doors.size();
             // A cinema's ground floor is halls and a foyer with no core (task
             // S8d): its screens hold the only rooms, and nobody rides up.
-            // So are the floors of City Hall's tower: only the clock's works.
+            // So are the floors over City Hall's top halls: only their air and the clock's works.
             const bool coreless = (building.style == sim::BuildingStyle::Cinema && floor == 0) ||
                                   (building.style == sim::BuildingStyle::CityHall &&
-                                   floor >= mechapunk::kCityHallBlockFloors);
+                                   floor > mechapunk::kCityHallHallFloor);
             if (cars > 0 && doors.empty() && !coreless) {
                 EXPECT_TRUE(mechapunk::CorePoint(read.params, read.interior, floor).has_value())
                     << building.name << " floor " << floor;
@@ -358,7 +359,9 @@ TEST(Layout, WaysFromTheCoreShareTheStairsOfAWayOut) {
                        glm::length(other.position - (point.position - LotShiftOf(read))) < 0.01F;
             });
         };
-        for (const NavPoint& point : mechapunk::StairPoints(stair, 3, 0)) {
+        // City Hall's lead to its grand stair, which has a test of its own.
+        const std::uint32_t last = building.kind == sim::BuildingKind::Civic ? 1U : 0U;
+        for (const NavPoint& point : mechapunk::StairPoints(stair, 3, last)) {
             EXPECT_TRUE(holds(out, point)) << building.name;
             EXPECT_TRUE(holds(fromCore, point)) << building.name;
         }

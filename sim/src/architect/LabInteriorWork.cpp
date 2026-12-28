@@ -60,7 +60,7 @@ Program ProgramOf(LabStyle style) {
             return {S::Lobby, S::Ward, S::Ward, {S::Restroom, S::Treatment, S::Treatment, S::Treatment, S::Treatment},
                     {S::Restroom, S::Treatment, S::Treatment}};
         case LabStyle::CityHall:
-            return {S::PublicHall, S::PublicHall, S::Office, {S::Restroom, S::Restroom}, {S::Restroom, S::Meeting, S::Meeting, S::Meeting}};
+            return {S::PublicHall, S::PublicHall, S::Office, {S::Restroom, S::Restroom}, {S::Restroom, S::Meeting, S::Meeting}};
         case LabStyle::Cinema:
         case LabStyle::Theater: return {S::Foyer, S::Foyer, S::Foyer, {S::Restroom}, {S::Restroom}};
         case LabStyle::PointTower:
@@ -79,7 +79,6 @@ LabSpace HallOf(LabStyle style, bool first) {
         case LabStyle::Warehouse: return LabSpace::Racks;
         case LabStyle::Theater: return first ? LabSpace::Stage : LabSpace::Auditorium;
         case LabStyle::Cinema: return LabSpace::Cinema;
-        case LabStyle::CityHall: return LabSpace::Plant;  // The clock's works.
         default: return LabSpace::Stock;
     }
 }
@@ -170,6 +169,9 @@ public:
                     shared[cell] = static_cast<char>(shared[cell] != 0 && rooms[cell] != 0);
                 }
             }
+        }
+        if (p_.style == LabStyle::CityHall) {
+            civic::KeepCoreBehindTheStair(p_, shared);
         }
         interior_.lifts = floors.size() > 8 ? 2U : 1U;
         Rect core{0, 0, 0, 0};
@@ -287,14 +289,23 @@ private:
             return std::ranges::any_of(bar, [&](const Rect& r) { return x >= r.x0 && x < r.x1 && z >= r.z0 && z < r.z1; });
         };
         const float front = plan.inside.z1;
-        for (const Rect& zone : RectsWhere(p_.lotWidth, p_.lotDepth, [&](int x, int z) { return room(x, z) && !inBar(x, z); })) {
+        const bool civic = p_.style == LabStyle::CityHall;
+        std::vector<Rect> zones;
+        for (const Rect& part : civic ? civic::Regions(p_, core) : std::vector<Rect>{{0, p_.lotWidth, 0, p_.lotDepth}}) {
+            const auto cut = RectsWhere(p_.lotWidth, p_.lotDepth, [&](int x, int z) {
+                return x >= part.x0 && x < part.x1 && z >= part.z0 && z < part.z1 && room(x, z) && !inBar(x, z);
+            });
+            zones.insert(zones.end(), cut.begin(), cut.end());
+        }
+        for (const Rect& zone : zones) {
             LabUnit unit;
             unit.enclosure = LabEnclosure::Open;
             unit.facade = FacadeOf(zone, [&](int x, int z) { return room(x, z) || inBar(x, z); });
             unit.rect = Inset(zone, unit.facade);
             const bool street = (unit.facade & 8U) != 0 && unit.rect.z1 >= front - 0.01F;
             unit.kind = plant ? LabSpace::Plant : floor > 0 ? program_.upper : street ? program_.street : program_.ground;
-            unit.main = street && floor == 0 && (plan.core.Width() <= 0.0F || (unit.rect.x0 < plan.core.x1 && unit.rect.x1 > plan.core.x0));
+            unit.kind = civic && !plant ? civic::SpaceOf(p_, floor, zone) : unit.kind;
+            unit.main = !civic && street && floor == 0 && (plan.core.Width() <= 0.0F || (unit.rect.x0 < plan.core.x1 && unit.rect.x1 > plan.core.x0));
             Open(unit);
             plan.units.push_back(unit);
         }
@@ -401,13 +412,14 @@ private:
                 unit.kind = kind;
                 unit.enclosure = LabEnclosure::Open;
                 unit.height = height;
-                unit.rect = Inset(rect, 15U);
+                unit.facade = p_.style == LabStyle::CityHall ? FacadeOf(rect, [&](int x, int z) { return plate.At(x, z) >= 0; }) : std::uint8_t{};
+                unit.rect = Inset(rect, p_.style == LabStyle::CityHall ? unit.facade : std::uint8_t{15U});
                 Open(unit);
                 if (unit.rect.Width() > 1.0F && unit.rect.Depth() > 1.0F) {
                     plan->units.push_back(unit);
                 }
             };
-            const LabSpace kind = HallOf(p_.style, first);
+            const LabSpace kind = p_.style == LabStyle::CityHall ? civic::HallOf(p_, mass) : HallOf(p_.style, first);
             if (kind == LabSpace::Cinema) {
                 Screens(main, height, *plan);
             } else {
@@ -507,7 +519,7 @@ LabInterior PlanWorkInterior(const KitParams& params) {
     LabInterior interior;
     WorkArchitect(params, interior).Plan();
     if (params.style == LabStyle::CityHall) {
-        SeatTheCouncil(interior);
+        civic::WallRooms(params, interior);
     }
     return interior;
 }

@@ -77,10 +77,13 @@ enum class LabSpace : std::uint8_t {
     FoodCourt,      // tables and chairs before the kiosks
     Concourse,      // a mall's street and atrium: benches, plants
     // City Hall.
-    PublicHall,      // counters, benches, plants
-    CouncilChamber,  // a dais and rows of seats before it
+    PublicHall,      // the entrance hall with the grand stair
+    CouncilChamber,  // the council's dais and rows of seats rising from it
+    CeremonyHall,    // a stage, seats either side of a wide aisle, banners
+    MayorOffice,
+    Counters,        // clerks behind counters, benches for those who wait
 };
-inline constexpr int kLabSpaces = 33;
+inline constexpr int kLabSpaces = 36;
 [[nodiscard]] const char* LabSpaceName(LabSpace space);
 // The types of home a demand is given for, Studio to ThreeBed.
 [[nodiscard]] constexpr LabSpace HomeType(int index) {

@@ -13,6 +13,7 @@
 #include <vector>
 
 #include "PlanDetours.hpp"
+#include "mechapunk/sim/architect/CityHallPlan.hpp"
 
 namespace mechapunk {
 namespace {
@@ -170,6 +171,14 @@ std::vector<NavPoint> LiftCars(const KitParams& params, const LabInterior& inter
     return cars;
 }
 
+std::vector<NavPoint> PastTheStair(const KitParams& params) {
+    if (params.style != LabStyle::CityHall) {
+        return {};
+    }
+    return {{.position = {kGrandStair.pastX, 0.0F, kGrandStair.landing.z0 - 0.5F}, .floor = 0},
+            {.position = {kGrandStair.pastX, 0.0F, kGrandStair.flight.z1 + 1.5F}, .floor = 0}};
+}
+
 std::optional<NavPoint> CorePoint(const KitParams& /*params*/, const LabInterior& interior,
                                   std::uint32_t floor) {
     const auto found = std::ranges::find(interior.floors, floor, &LabFloorPlan::floor);
@@ -280,6 +289,17 @@ const LabUnit* LobbyOf(const LabFloorPlan& ground) {
     return found != ground.units.end() ? &*found : nullptr;
 }
 
+// Down City Hall's grand stair from the first floor's gallery to the entrance hall:
+// the points of the flight belong to the ground floor and stand as high over it.
+void GrandStairDown(std::vector<NavPoint>& stops, const KitParams& params) {
+    const LabRect& flight = kGrandStair.flight;
+    const float x = (flight.x0 + flight.x1) * 0.5F;
+    stops.push_back({.position = {x, 0.0F, kGrandStair.landing.z0}, .floor = 1});
+    stops.push_back({.position = {x, 0.0F, flight.z0}, .floor = 1});
+    stops.push_back({.position = {x, params.floorHeight, flight.z0}, .floor = 0});
+    stops.push_back({.position = {x, 0.0F, flight.z1}, .floor = 0});
+}
+
 // The rest of a way from the core's hall of `floor`: down the stair to the
 // ground floor, then out - on an open floor past the core's open +z side to
 // the pavement, on a corridor floor through the corridor to the lobby where
@@ -299,13 +319,20 @@ void LeaveCore(std::vector<NavPoint>& stops, const KitParams& params, const LabI
     const float door = StreetDoorOf(params, interior).value_or(coreMiddle);
     const auto pavement = [&] { StepOut(stops, params, plan, StreetSpotFor(params, door, kFrontDoorHalf)); };
     const Stair stair = StairOf(params, interior);
+    const bool grand = params.style == LabStyle::CityHall && floor > 0;
     if (floor > 0 && hasCore && stair.flight > 0) {
-        for (const NavPoint& point : StairPoints(stair, floor, 0)) {
+        for (const NavPoint& point : StairPoints(stair, floor, grand ? 1 : 0)) {
             stops.push_back(point);
         }
     }
     if (!plan.corridor) {
-        add({coreMiddle, 0.0F, core.z1 + 0.8F}, 0);
+        add({coreMiddle, 0.0F, core.z1 + 0.8F}, grand ? 1 : 0);
+        if (grand) {
+            GrandStairDown(stops, params);
+        } else {
+            const std::vector<NavPoint> past = PastTheStair(params);
+            stops.insert(stops.end(), past.begin(), past.end());
+        }
         pavement();
         return;
     }
@@ -550,6 +577,35 @@ std::vector<NavPoint> WayOut(const KitParams& params, const LabInterior& interio
         const float linkMiddle = (link->x0 + link->x1) * 0.5F;
         add({linkMiddle, 0.0F, linkBelow ? plan.corridorZ0 : plan.corridorZ1}, floor);
         add({linkMiddle, 0.0F, linkBelow ? core.z1 - 0.6F : core.z0 + 0.6F}, floor);
+    } else if (link != nullptr && (coreBehind || coreFront)) {
+        // The core stands at the corridor and a link runs past its end: the core
+        // opens to the corridor alone, so a home on the hall behind it goes by
+        // the link to the corridor first.
+        const float corrZ = (plan.corridorZ0 + plan.corridorZ1) * 0.5F;
+        const auto same = [&](const LabRect& space) { return space.x0 == corridor.x0 && space.z0 == corridor.z0; };
+        std::vector<LabRect> toCorridor = PathBetween(spaces, door, corridor);
+        if (toCorridor.empty() || same(toCorridor.front())) {
+            toCorridor = {corridor};
+        } else if (!same(toCorridor.back())) {
+            toCorridor.push_back(corridor);
+        }
+        add(StepInto(toCorridor.front(), door, unit), floor);
+        for (std::size_t index = 0; index + 1 < toCorridor.size(); ++index) {
+            const auto meet = MeetPoint(toCorridor[index], toCorridor[index + 1]);
+            if (meet.has_value()) {
+                // Along a hall's middle, not aslant into the wall by its gap.
+                if (toCorridor[index].Width() > toCorridor[index].Depth()) {
+                    add({meet->x, 0.0F, stops.back().position.z}, floor);
+                }
+                add(meet.value(), floor);
+            }
+        }
+        if (toCorridor.size() > 1) {
+            add({stops.back().position.x, 0.0F, corrZ}, floor);
+        }
+        add({coreMiddle, 0.0F, corrZ}, floor);
+        add({coreMiddle, 0.0F, gapZ}, floor);
+        add({coreMiddle, 0.0F, hallZ}, floor);
     } else {
         if (chain.size() <= 1) {
             // No chain of spaces to follow, or the door opens straight onto the

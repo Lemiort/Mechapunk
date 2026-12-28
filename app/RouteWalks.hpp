@@ -238,6 +238,9 @@ struct ElevatorWalk {
     WalkPoint insideFrom{};
     WalkPoint insideTo{};
     WalkPoint doorTo{};
+    // On the ground floor, the way round what stands between the doors and the
+    // street, from the doors out (`PastTheStair`).
+    std::vector<WalkPoint> past;
 };
 
 // What one robot's trip needs, as plain data.
@@ -572,10 +575,16 @@ void OwnPoints(std::vector<WalkPoint>& walk, const sim::City& city,
                 PushWay(walk, walks.inWay, walks.inWay.size() - 2U,
                         walks.inWay.size() - 1U, true);
             }
+            if (step.fromFloor == 0U) {
+                PushWay(walk, car.past, 0U, car.past.size(), true);
+            }
             PushPoint(walk, car.doorFrom);
             PushPoint(walk, car.insideFrom);
             PushPoint(walk, car.insideTo);
             PushPoint(walk, car.doorTo);
+            if (step.toFloor == 0U) {
+                PushWay(walk, car.past, 0U, car.past.size(), false);
+            }
             if (step.fromFloor > step.toFloor && step.toFloor == 0U &&
                 walks.outWay.size() >= 2U) {
                 PushWay(walk, walks.outWay, walks.outWay.size() - 2U,

@@ -29,6 +29,7 @@
 #include "WaySources.hpp"
 #include "mechapunk/sim/World.hpp"
 #include "mechapunk/sim/architect/BuildingPlan.hpp"
+#include "mechapunk/sim/architect/CityHallPlan.hpp"
 
 namespace sim = mechapunk::sim;
 using mechapunk::KitPiece;
@@ -177,9 +178,9 @@ TEST(PlaceRules, RobotsStepOutAtTheDrawnStreetDoor) {
                        static_cast<float>(mass.x1) - half >= portal->maximum.x - 0.01F;
             })) << building.name << ": the door hangs past its wall";
             const mechapunk::InteriorReplan replan = mechapunk::ReplanInterior(building, {}, false);
-            // Nobody goes up City Hall's tower: it holds the clock's works, no core.
+            // Over City Hall's top halls are only their air and the clock's works.
             const std::uint32_t walked =
-                drawn.style == LabStyle::CityHall ? mechapunk::kCityHallBlockFloors : building.floors;
+                drawn.style == LabStyle::CityHall ? mechapunk::kCityHallHallFloor + 1 : building.floors;
             for (std::uint32_t floor = 0; floor < walked; ++floor) {
                 const mechapunk::InteriorRead& read = replan.reads.at(replan.floorRead.at(floor));
                 const auto fromCore = mechapunk::WayFromCore(read.params, read.interior, floor);

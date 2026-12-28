@@ -158,7 +158,7 @@ A metro line goes down a ramp before the centre, stops underground between the s
 
 - **FR-007**: City Hall MUST be a heavy, monumental building with a clock tower taller than any home the city can build with the default settings.
 - **FR-008**: The tower MUST have a clock face on each of its four sides that shows the time of the game and is lit in the dark.
-- **FR-009**: City Hall MUST have an inside with a public hall and offices that can be opened and looked at like other buildings.
+- **FR-009**: City Hall MUST have an inside with a tall entrance hall and a grand stair, offices up both towers, a council chamber and a ceremony hall, that can be opened and looked at like other buildings.
 - **FR-010**: City Hall MUST employ clerks, whose number follows the population, and pay them from its own money.
 - **FR-011**: The building MUST belong to the City Hall organization, and each MUST be reachable from the other's page.
 

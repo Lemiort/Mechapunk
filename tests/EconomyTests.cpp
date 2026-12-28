@@ -369,6 +369,7 @@ TEST(Economy, SaversEarnInterest) {
     start.RunFor(sim::kMinutesPerDay - 1);
     sim::WorldState state = start.State();
     state.robots.front().savings = 20000;
+    state.settings.economy.buyPercent = 0;  // Or it may buy a home with them.
     const sim::EntityId saver = state.robots.front().id;
     const std::int64_t rate = state.economy.policyRate;
     auto world = sim::World::FromState(std::move(state));

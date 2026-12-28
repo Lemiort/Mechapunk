@@ -211,11 +211,18 @@ private:
         switch (mass.kind) {
             case MassKind::Glass: return FacadeKit::Curtain;
             case MassKind::Hall:
+                // City Hall's entrance hall has a glass front up to its canopy.
+                if (p_.style == LabStyle::CityHall && mass.firstFloor == 0 && floor_ < 2) {
+                    return FacadeKit::Curtain;
+                }
                 // Workshops and factories light their halls from high bands of
                 // glass; cinemas, theaters, warehouses and turbine halls are blind.
                 return p_.style == LabStyle::Shed || p_.style == LabStyle::Factory ? FacadeKit::Ribbon
                                                                                      : FacadeKit::Blank;
             default:
+                if (p_.style == LabStyle::CityHall && mass.firstFloor > 0) {
+                    return FacadeKit::Blank;  // The panels before it hold its windows (KitCivic.cpp).
+                }
                 if (mass.ownFacade && p_.kitFromStyle) {
                     return mass.facade;
                 }
@@ -315,7 +322,7 @@ private:
             return;
         }
         const bool deco = kit == FacadeKit::Deco && !inside;
-        if (!inside && !curtain && !deco) {
+        if (!inside && !curtain && !deco && p_.style != LabStyle::CityHall) {
             AddAlong(edge, 0.0F, length, base_, slabTop_, 0.0F, p_.slabProjection, PieceKind::Slab);
         }
         std::vector<Opening> openings = Openings(edge, mass, length);

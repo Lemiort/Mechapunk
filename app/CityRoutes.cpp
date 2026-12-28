@@ -111,6 +111,15 @@ std::optional<CityView::Placement> CityView::FollowRoute(const RobotFrame& robot
                     .insideFrom = point(step.fromFloor, true),
                     .insideTo = point(step.toFloor, true),
                     .doorTo = point(step.toFloor, false)};
+            const InteriorRead& ground = replan.reads.at(replan.floorRead.at(0));
+            for (NavPoint at : PastTheStair(ground.params)) {
+                at.position -= glm::vec3{static_cast<float>(ground.params.lotWidth) * 0.5F, 0.0F,
+                                         static_cast<float>(ground.params.lotDepth) * 0.5F};
+                walk.past.push_back({.position = ToWorld(shape->second, 0, at.position),
+                                     .spread = 0.0F,
+                                     .building = building->id,
+                                     .floor = 0});
+            }
         }
         elevators.push_back(walk);
     }

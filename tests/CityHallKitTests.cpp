@@ -9,6 +9,8 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <iterator>
+#include <vector>
 
 #include <glm/ext/vector_float3.hpp>
 
@@ -24,18 +26,37 @@ using mechapunk::PieceKind;
 TEST(CityHallKit, CityHallIsTwoTowersWithARecessBetween) {
     const KitParams params = mechapunk::DefaultsOf(LabStyle::CityHall);
     const auto masses = mechapunk::MassingOf(params);
-    ASSERT_EQ(masses.size(), 4U);
-    EXPECT_EQ(masses[0].x1 - masses[0].x0, params.lotWidth);
-    EXPECT_EQ(masses[0].endFloor, mechapunk::kCityHallBlockFloors);
-    for (const std::size_t tower : {1U, 2U}) {
-        EXPECT_EQ(masses[tower].endFloor, params.floors);
-        EXPECT_EQ(masses[tower].z1 - masses[tower].z0, params.lotDepth);
+    // The masses over the block: the towers to the roof, the recess lower.
+    const auto above = [&](std::uint32_t floor) {
+        std::vector<mechapunk::Mass> found;
+        std::ranges::copy_if(masses, std::back_inserter(found), [&](const mechapunk::Mass& mass) {
+            return mass.firstFloor <= floor && floor < mass.endFloor;
+        });
+        std::ranges::sort(found, {}, &mechapunk::Mass::x0);
+        return found;
+    };
+    const auto offices = above(mechapunk::kCityHallBlockFloors);
+    ASSERT_EQ(offices.size(), 3U);
+    const auto top = above(params.floors - 1);
+    ASSERT_EQ(top.size(), 2U);
+    EXPECT_EQ(offices[0].x0, 0);
+    EXPECT_EQ(offices[2].x1, static_cast<int>(params.lotWidth));
+    for (const std::size_t tower : {0U, 1U}) {
+        EXPECT_EQ(top[tower].z1 - top[tower].z0, static_cast<int>(params.lotDepth));
+        EXPECT_EQ(top[tower].x0, offices[tower * 2].x0);
+        EXPECT_EQ(top[tower].x1, offices[tower * 2].x1);
     }
-    const auto& middle = masses[3];
-    EXPECT_EQ(middle.x0, masses[1].x1);
-    EXPECT_EQ(middle.x1, masses[2].x0);
-    EXPECT_GT(middle.z0, masses[1].z0);
-    EXPECT_LT(middle.z1, masses[1].z1);
+    auto middle = offices[1];
+    EXPECT_EQ(middle.x0, offices[0].x1);
+    EXPECT_EQ(middle.x1, offices[2].x0);
+    EXPECT_GT(middle.z0, offices[0].z0);
+    EXPECT_LT(middle.z1, offices[0].z1);
+    // The works of the clock stand on it.
+    for (const auto& mass : masses) {
+        if (mass.x0 == middle.x0 && mass.x1 == middle.x1 && mass.firstFloor > middle.firstFloor) {
+            middle.endFloor = std::max(middle.endFloor, mass.endFloor);
+        }
+    }
     EXPECT_LT(middle.endFloor, params.floors);
     const mechapunk::sim::CitySettings city;
     // A habitat's rooms start on its first floor: one more than the setting.
@@ -52,7 +73,8 @@ TEST(CityHallKit, CityHallsTowersHaveWindowsOnEverySide) {
     std::array<int, 4> sides{};
     for (const auto& piece : pieces) {
         if (piece.kind != PieceKind::Glass || piece.minimum.y < above) {
-            EXPECT_FALSE(piece.paint == mechapunk::Paint::WarmLight && piece.minimum.y >= above);
+            EXPECT_FALSE(piece.paint == mechapunk::Paint::WarmLight && piece.kind != PieceKind::Furniture &&
+                         piece.minimum.y >= above);
             continue;
         }
         EXPECT_EQ(piece.paint, mechapunk::Paint::OfKind);

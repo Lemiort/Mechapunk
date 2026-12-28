@@ -100,7 +100,8 @@ void RoomsOfPlan(const sim::Building& building, const LabInterior& interior,
 [[nodiscard]] constexpr bool IsWorkspaceZone(LabSpace space) {
     return space == LabSpace::Office || space == LabSpace::Workshop ||
            space == LabSpace::Production || space == LabSpace::Market ||
-           space == LabSpace::Racks || space == LabSpace::Ward;
+           space == LabSpace::Racks || space == LabSpace::Ward ||
+           space == LabSpace::Counters;
 }
 
 // The indices of one floor's plan units that are a workplace's open zones

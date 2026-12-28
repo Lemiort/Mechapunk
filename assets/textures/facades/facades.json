@@ -926,9 +926,9 @@
          "fingerprint": "1d99be9202d762f5"
       },
       {
-         "name": "city hall: blank, hall, no windows",
+         "name": "city hall: curtain, hall, no windows",
          "style": 18,
-         "kit": 5,
+         "kit": 2,
          "window": 0,
          "block": 2,
          "shopfront": false,
@@ -936,8 +936,50 @@
          "x": 512,
          "y": 2048,
          "cellsAcross": 4,
+         "cellsUp": 2,
+         "fingerprint": "7926fba60057829a"
+      },
+      {
+         "name": "city hall: curtain, hall",
+         "style": 18,
+         "kit": 2,
+         "window": 0,
+         "block": 2,
+         "shopfront": false,
+         "glazed": true,
+         "x": 768,
+         "y": 2048,
+         "cellsAcross": 4,
+         "cellsUp": 1,
+         "fingerprint": "a0ace0b58cc0988a"
+      },
+      {
+         "name": "city hall: blank, no windows",
+         "style": 18,
+         "kit": 5,
+         "window": 0,
+         "block": 0,
+         "shopfront": false,
+         "glazed": false,
+         "x": 1024,
+         "y": 2048,
+         "cellsAcross": 4,
          "cellsUp": 4,
-         "fingerprint": "eb313ff3661481bf"
+         "fingerprint": "f8c15d9d5ff9a66b"
+      },
+      {
+         "name": "city hall: blank, hall, no windows",
+         "style": 18,
+         "kit": 5,
+         "window": 0,
+         "block": 2,
+         "shopfront": false,
+         "glazed": false,
+         "x": 1280,
+         "y": 2048,
+         "cellsAcross": 4,
+         "cellsUp": 4,
+         "fingerprint": "bfe23eadfbd19993"
       },
       {
          "name": "city hall: deco",
@@ -947,11 +989,11 @@
          "block": 0,
          "shopfront": false,
          "glazed": true,
-         "x": 768,
+         "x": 1536,
          "y": 2048,
          "cellsAcross": 4,
          "cellsUp": 4,
-         "fingerprint": "825dcea34310fa2b"
+         "fingerprint": "692ea7c6b8de06d7"
       }
    ]
 }
