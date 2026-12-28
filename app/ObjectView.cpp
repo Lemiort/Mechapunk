@@ -2,6 +2,8 @@
 
 #include "ObjectView.hpp"
 
+#include "CentreLook.hpp"
+
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -78,6 +80,8 @@ bool ObjectView::Offers(const Object& object) {
         case ObjectKind::Ornament:
         case ObjectKind::Prop:
         case ObjectKind::Park:
+        case ObjectKind::Square:
+        case ObjectKind::Monument:
         case ObjectKind::Sign:
         case ObjectKind::Item:
         case ObjectKind::Train:
@@ -104,6 +108,8 @@ std::vector<ObjectDraw> ObjectView::DrawsOf(const Object& object, const ObjectSt
             sim::Pcg32 random = sim::Pcg32::FromSeed(static_cast<std::uint64_t>(state.parkSeed), 1);
             return ParkDraws({.x0 = 0, .z0 = 0, .x1 = width, .z1 = depth}, random);
         }
+        case ObjectKind::Square: return SquareDraws();
+        case ObjectKind::Monument: return MonumentDraws();
         case ObjectKind::Train: return TrainObjectDraws(state.train);
         case ObjectKind::Platform: return MetroObjectDraws(PlatformSample());
         case ObjectKind::Viaduct: return MetroObjectDraws(ViaductSample());

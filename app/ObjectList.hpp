@@ -35,6 +35,8 @@ enum class ObjectKind : std::uint8_t {
     Outfit,      // an index in sim::Outfits()
     Item,        // an ItemKind without a model
     Park,
+    Square,
+    Monument,
     Sign,
     Train,
     Platform,

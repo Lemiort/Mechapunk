@@ -28,6 +28,7 @@
 #include "Material.hpp"
 #include "KitPlans.hpp"
 #include "NeonLights.hpp"
+#include "CentreLook.hpp"
 #include "ParkPlan.hpp"
 #include "LotBox.hpp"
 #include "MeshBatch.hpp"
@@ -448,6 +449,9 @@ private:
     void DrawGround();
     void DrawParks();
     ParkPlan parks_;
+    // The central square on its block, once: it never changes. REQ-303
+    void AddSquare();
+    ModelSet<CentrePiece, kCentrePieces> centreMeshes_;
     // Grass, trees and benches on a park's lot (task X, step X6b2).
     // REQ-168
     void AddPark(sim::LandRect lot, sim::Pcg32& random);

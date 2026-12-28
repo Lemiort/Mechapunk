@@ -129,6 +129,43 @@ void CityView::AddPark(sim::LandRect lot, sim::Pcg32& random) {
     }
 }
 
+// REQ-303
+void CityView::AddSquare() {
+    if (!city_.centre) {
+        return;
+    }
+    const vec3 middle = (NodePosition(city_.centre->corners[0]) + NodePosition(city_.centre->corners[3])) * 0.5F;
+    const SquareShape& square = ShapeOfSquare();
+    for (const SquareSlab& slab : square.slabs) {
+        statics_.push_back({.mesh = assets_.cube.get(),
+                            .transform = {.position = middle + (slab.middle * kS),
+                                          .rotationDegrees = vec3(0.0F),
+                                          .scale = slab.size * kS},
+                            .material = assets_.palette->Get(slab.color, Finish::Matte, slab.pattern)});
+    }
+    for (const ParkProp& prop : square.props) {
+        const vec3 at = middle + (prop.offset * kS);
+        AddStaticModel(Prop(prop.kind), at, prop.yawDegrees);
+        if (prop.kind == PropKind::StreetLamp) {
+            const float yaw = glm::radians(prop.yawDegrees);
+            streetLamps_.push_back(at + (vec3{std::sin(yaw), 0.0F, std::cos(yaw)} * kStreetLampBulb.z) +
+                                   vec3{0.0F, kStreetLampBulb.y, 0.0F});
+        }
+    }
+    centreMeshes_.Load(assets_.ground, "centre", CentrePieceName, prepared_);
+    const std::vector<ObjectDraw> monument = MonumentDraws();
+    for (std::size_t piece = 0; piece < monument.size(); ++piece) {
+        const Mesh* mesh = centreMeshes_.Of(static_cast<CentrePiece>(piece));
+        if (mesh == nullptr) {
+            continue;
+        }
+        const ObjectDraw& draw = monument[piece];
+        statics_.push_back({.mesh = mesh,
+                            .transform = {.position = middle, .rotationDegrees = vec3(0.0F), .scale = vec3(kS)},
+                            .material = assets_.palette->Get(draw.color, draw.finish, draw.pattern)});
+    }
+}
+
 void CityView::AddStreetLamps(std::size_t firstEdge) {
     const PropModel& lamp = Prop(PropKind::StreetLamp);
     for (const sim::CityEdge& edge : std::span{city_.edges}.subspan(firstEdge)) {

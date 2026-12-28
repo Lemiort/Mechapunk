@@ -53,10 +53,10 @@
 
 ### REQ-303 (CC2): the square drawn
 
-- [ ] T016 [P] [US1] Create `tests/CentreLookTests.cpp`: paving, trees, benches, lamps and the monument lie inside the lot, none on another, and the benches' places are listed
-- [ ] T017 [P] [US1] Model the monument in `assets/forma/monument.forma` and export it with `scripts/export_forma.py` (research.md R14)
-- [ ] T018 [US1] Create `app/CentreLook.hpp` and `app/CentreLook.cpp` with the draws of the square, and draw them from `app/CityStatic.cpp`; `app/ParkPlan.cpp` keeps off the square
-- [ ] T019 [US1] Add the monument and the square to `app/ObjectList.cpp` and `app/ObjectView.cpp` (FR-035), look at their pictures from `--pictures`, and close REQ-303 in `docs/requirements/civic-centre.md`
+- [X] T016 [P] [US1] Create `tests/CentreLookTests.cpp`: paving, trees, benches, lamps and the monument lie inside the lot, none on another, and the benches' places are listed
+- [X] T017 [P] [US1] Model the monument in `assets/forma/centre_monument_plinth.forma` and `assets/forma/centre_monument_figure.forma` and export it with `scripts/export_forma.py` (research.md R14)
+- [X] T018 [US1] Create `app/CentreLook.hpp` and `app/CentreLook.cpp` with the draws of the square, and draw them from `app/CityStatic.cpp`; `app/ParkPlan.cpp` keeps off the square
+- [X] T019 [US1] Add the monument and the square to `app/ObjectList.cpp` and `app/ObjectView.cpp` (FR-035), look at their pictures from `--pictures`, and close REQ-303 in `docs/requirements/civic-centre.md`
 
 **Checkpoint**: a town starts round a square that stays.
 

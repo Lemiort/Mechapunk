@@ -125,6 +125,12 @@ std::vector<ObjectDraw> PropDraws(PropKind kind) {
     return draws;
 }
 
+std::vector<ObjectDraw> PropDrawsAt(PropKind kind, vec3 origin, float yawDegrees) {
+    std::vector<ObjectDraw> draws;
+    AddProp(draws, kind, origin, yawDegrees);
+    return draws;
+}
+
 std::vector<ObjectDraw> SignDraws(int poster) {
     // The four shapes SignAd tells apart: blade, panel, billboard and band.
     constexpr std::array<std::array<float, 2>, 4> kShapes{{{1.5F, 3.0F}, {1.6F, 2.0F}, {6.0F, 2.4F}, {8.0F, 1.0F}}};

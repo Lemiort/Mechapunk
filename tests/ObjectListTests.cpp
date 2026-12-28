@@ -56,7 +56,7 @@ TEST(ObjectList, EveryThingIsListedOnce) {
     ExpectSources(ObjectKind::Design, 0, sim::Designs().size());
     ExpectSources(ObjectKind::Outfit, 0, sim::Outfits().size());
     ExpectSources(ObjectKind::Item, 0, static_cast<std::size_t>(sim::ItemKind::BodyPart));
-    for (const ObjectKind composed : {ObjectKind::Park, ObjectKind::Sign, ObjectKind::Train, ObjectKind::Platform,
+    for (const ObjectKind composed : {ObjectKind::Park, ObjectKind::Square, ObjectKind::Monument, ObjectKind::Sign, ObjectKind::Train, ObjectKind::Platform,
                                       ObjectKind::Viaduct, ObjectKind::BufferStop, ObjectKind::Depot}) {
         EXPECT_EQ(OfKind(composed).size(), 1U);
     }
@@ -86,6 +86,8 @@ TEST(ObjectList, GroupsFollowTheKind) {
                 break;
             }
             case ObjectKind::Park:
+            case ObjectKind::Square:
+            case ObjectKind::Monument:
             case ObjectKind::Sign: EXPECT_EQ(object.group, ObjectGroup::Street); break;
             case ObjectKind::Design: EXPECT_EQ(object.group, ObjectGroup::Parts); break;
             case ObjectKind::Outfit: EXPECT_EQ(object.group, ObjectGroup::Robots); break;
@@ -187,7 +189,8 @@ TEST(ObjectList, RobotThingsAreUsedWhenNewRobotsCanGetThem) {
     }
     for (const Object& object : Objects()) {
         if (object.group == ObjectGroup::Buildings || object.group == ObjectGroup::Metro ||
-            object.kind == ObjectKind::Park || object.kind == ObjectKind::Sign) {
+            object.kind == ObjectKind::Park || object.kind == ObjectKind::Square ||
+            object.kind == ObjectKind::Monument || object.kind == ObjectKind::Sign) {
             EXPECT_TRUE(object.used) << object.name;
         }
     }

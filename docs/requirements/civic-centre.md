@@ -9,20 +9,9 @@ What and why: the city had no middle, City Hall had no building, and newcomers a
 ## Implemented rules
 
 - REQ-302 | Every town and city of at least 4 x 4 crossings has a centre: a square block in the middle of the grid with a street on each side and fixed block lengths round it. The square, the City Hall and station lots and a 16 m strip behind the station stay free of other buildings, a seed town's dormitory and workshop face the square from the west and east, a town's first ring is 230 m, and the metro has a station at the square's south-west corner and lays no track, tails included, on the streets kept for its ramps. | sim/include/mechapunk/sim/Centre.hpp, sim/src/CityCentre.cpp, sim/src/CityGrid.cpp, sim/src/ValidationCentre.cpp, tests/CentreTests.cpp, tests/functional/CentreClaims.cpp
+- REQ-303 | The square is paved up to the pavements round it, with two crossing avenues, six planted beds of 24 trees, 20 benches whose 40 places are listed, 10 lamps and a monument in the middle; a round for a performer and the corner for the way up from the metro stay clear. The viewer shows the square and the monument. | app/CentreLook.hpp, app/CentreLook.cpp, app/CityStatic.cpp, app/ObjectList.cpp; tests/CentreLookTests.cpp
 
 ## Open and paused steps
-
-#### REQ-303 (Open): CC2 - The square drawn
-
-- Status: Open (planned 2026-12-28, dispatchable)
-- Module(s): centre-look (new), park-plan, object-list, object-view
-- Save change: no
-- Depends on: REQ-302
-- Meets: FR-005, FR-035 of `specs/008-civic-centre/spec.md`
-- Do: Paving, trees, benches, lamps and the monument on the square, as plain draws the viewer uses too. The benches' places are kept for CC12.
-- Tests: Create `tests/CentreLookTests.cpp`: paving, trees, benches, lamps and the monument lie inside the lot, none on another, and the benches' places are listed
-- Check: build, ctest, budget.
-- Open files: those the tasks of this step name in `specs/008-civic-centre/tasks.md`.
 
 #### REQ-304 (Open): CC3 - City Hall's building
 

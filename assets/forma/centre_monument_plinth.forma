@@ -1,0 +1,13 @@
+# The plinth of the monument on the central square: three steps, a tapered block
+# with a cornice. Y up, meters, its middle over the origin.
+centre_monument_plinth = box(9.0, 0.4, 9.0, at=(0, 0.2, 0)) | bevel(sharp, 0.04)
+  | add(box(7.6, 0.4, 7.6, at=(0, 0.6, 0)) | bevel(sharp, 0.04))
+  | add(box(6.2, 0.4, 6.2, at=(0, 1.0, 0)) | bevel(sharp, 0.04))
+  | add(box(4.4, 0.5, 4.4, at=(0, 1.45, 0)) | bevel(sharp, 0.08))
+  | add(box(3.8, 2.6, 3.8, at=(0, 3.0, 0)) | bevel(sharp, 0.05))
+  | add(box(0.5, 2.2, 4.1, at=(-1.3, 3.0, 0)))
+  | add(box(0.5, 2.2, 4.1, at=(1.3, 3.0, 0)))
+  | add(box(4.1, 2.2, 0.5, at=(0, 3.0, -1.3)))
+  | add(box(4.1, 2.2, 0.5, at=(0, 3.0, 1.3)))
+  | add(box(4.6, 0.4, 4.6, at=(0, 4.5, 0)) | bevel(sharp, 0.1))
+  | add(box(3.4, 0.3, 3.4, at=(0, 4.85, 0)) | bevel(sharp, 0.05))

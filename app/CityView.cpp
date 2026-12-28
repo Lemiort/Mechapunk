@@ -261,6 +261,7 @@ CityView::CityView(const sim::City& city, std::uint64_t seed,
     DrawMetro();
     // Free street front gets parks (task X, step X6b2).
     DrawParks();
+    AddSquare();
     BuildStaticBatches();
 }
 

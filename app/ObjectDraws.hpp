@@ -62,6 +62,7 @@ struct PartLook {
                                                     std::uint32_t upholstery = 0);
 // A box prop at the origin, each part in its own color.
 [[nodiscard]] std::vector<ObjectDraw> PropDraws(PropKind kind);
+[[nodiscard]] std::vector<ObjectDraw> PropDrawsAt(PropKind kind, glm::vec3 origin, float yawDegrees);
 // A sign of the poster's shape, wearing it.
 [[nodiscard]] std::vector<ObjectDraw> SignDraws(int poster);
 

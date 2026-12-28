@@ -13,6 +13,7 @@
 
 #include "BuildingKit.hpp"
 #include "ColorSpace.hpp"
+#include "CentreLook.hpp"
 #include "InfraLook.hpp"
 #include "Mesh.hpp"
 #include "RobotStore.hpp"
@@ -237,6 +238,10 @@ void EnqueueBootAssets(AsyncAssetLoader& loader, BootAssets& assets) {
         if (file[0] != '\0') {
             enqueueModel(ModelPath("metro", file), false);
         }
+    }
+    // REQ-303
+    for (std::size_t index = 0; index < kCentrePieces; ++index) {
+        enqueueModel(ModelPath("centre", CentrePieceName(static_cast<CentrePiece>(index))), false);
     }
 }
 
