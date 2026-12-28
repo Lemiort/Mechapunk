@@ -3,6 +3,7 @@
 #include "ObjectView.hpp"
 
 #include "CentreLook.hpp"
+#include "IntercityTrain.hpp"
 
 #include <algorithm>
 #include <array>
@@ -23,6 +24,7 @@
 #include "LooseParts.hpp"
 #include "PlaceholderItems.hpp"
 #include "StreetLamp.hpp"
+#include "StationHall.hpp"
 #include "TrainLights.hpp"
 
 namespace mechapunk {
@@ -84,6 +86,8 @@ bool ObjectView::Offers(const Object& object) {
         case ObjectKind::Square:
         case ObjectKind::Monument:
         case ObjectKind::Clock:
+        case ObjectKind::StationHall:
+        case ObjectKind::IntercityTrain:
         case ObjectKind::Sign:
         case ObjectKind::Item:
         case ObjectKind::Train:
@@ -121,6 +125,16 @@ std::vector<ObjectDraw> ObjectView::DrawsOf(const Object& object, const ObjectSt
             }
             return clock;
         }
+        // REQ-307
+        case ObjectKind::StationHall: {
+            // With a train at the western platform, its doors toward the one in the middle.
+            std::vector<ObjectDraw> hall = StationHallDraws(state.hallOpen);
+            std::ranges::move(IntercityDraws({kStationTracks.front(), kStationTrackMeters, kStationTrainZ},
+                                             {0.0F, 0.0F, 1.0F}, {.doors = 1.0F, .side = 1, .lamps = CarLamps::Head}),
+                              std::back_inserter(hall));
+            return hall;
+        }
+        case ObjectKind::IntercityTrain: return IntercityDraws(vec3(0.0F), {0.0F, 0.0F, 1.0F}, state.train);
         case ObjectKind::Train: return TrainObjectDraws(state.train);
         case ObjectKind::Platform: return MetroObjectDraws(PlatformSample());
         case ObjectKind::Viaduct: return MetroObjectDraws(ViaductSample());
@@ -211,8 +225,10 @@ void ObjectView::Show(const Object& object, const ObjectState& state) {
         AddBatches(distant, shift, far_);
     }
     AddGrid();
-    if (object.kind == ObjectKind::Train) {
-        trainLamps_ = TrainLampsOf(state.train);
+    if (object.kind == ObjectKind::Train || object.kind == ObjectKind::IntercityTrain) {
+        trainLamps_ = object.kind == ObjectKind::Train
+                          ? TrainLampsOf(state.train)
+                          : IntercityLampsOf(vec3(0.0F), {0.0F, 0.0F, 1.0F}, state.train);
         for (vec3& saloon : trainLamps_.saloons) {
             saloon += shift;
         }

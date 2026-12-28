@@ -87,7 +87,7 @@
 - [X] T030 [US2] Add faces and hands to `app/CentreLook.cpp` and draw them at every level of detail from `app/CityStatic.cpp`
 - [X] T031 [US2] Link the organization's page in `app/InspectorOrganization.cpp` and the building's page in `app/Inspector.cpp` to each other (FR-011)
 - [X] T032 [US2] Add the claim that the tower is seen above the homes from every edge (SC-006) to `tests/functional/CentreClaims.cpp`; workplaces that hide it are printed, not failed, and close REQ-306 in `docs/requirements/civic-centre.md`
-- [ ] T033 [US2] **STOP**: ask the user to look at the town as in quickstart.md "In the game", points 1 and 2; record what they say in the REQ-306 entry of `docs/requirements/civic-centre.md`
+- [X] T033 [US2] **STOP**: ask the user to look at the town as in quickstart.md "In the game", points 1 and 2; record what they say in the REQ-306 entry of `docs/requirements/civic-centre.md`
 
 **Checkpoint**: the city has a landmark that works.
 
@@ -99,11 +99,11 @@
 
 ### REQ-307 (CC6): the models
 
-- [ ] T034 [P] [US3] Model the hall's arches, glass, platforms and stairs as `assets/forma/station_*.forma` to the sizes of contracts/centre-geometry.md, and export them with `scripts/export_forma.py`
-- [ ] T035 [P] [US3] Model the train as `assets/forma/intercity_*.forma`: nose with cab, middle car, doors, wheels, white and dark blue; export it with `scripts/export_forma.py`
-- [ ] T036 [US3] Create `app/IntercityTrain.hpp` and `app/IntercityTrain.cpp` with the train's pieces, doors and lights, and `tests/IntercityTrainTests.cpp` for its length, cabs and doors
-- [ ] T037 [US3] Add the train and the hall to `app/ObjectList.cpp` and `app/ObjectView.cpp` with the states of the metro train (FR-035)
-- [ ] T038 [US3] **STOP**: show the user the pictures of both from `--pictures`; correct them until the user agrees; close REQ-307 in `docs/requirements/civic-centre.md`
+- [X] T034 [P] [US3] Model the hall's arches, glass, platforms and stairs as `assets/forma/station_*.forma` to the sizes of contracts/centre-geometry.md, and export them with `scripts/export_forma.py`
+- [X] T035 [P] [US3] Model the train as `assets/forma/intercity_*.forma`: nose with cab, middle car, doors, wheels, white and dark blue; export it with `scripts/export_forma.py`
+- [X] T036 [US3] Create `app/IntercityTrain.hpp` and `app/IntercityTrain.cpp` with the train's pieces, doors and lights, and `tests/IntercityTrainTests.cpp` for its length, cabs and doors
+- [X] T037 [US3] Add the train and the hall to `app/ObjectList.cpp` and `app/ObjectView.cpp` with the states of the metro train (FR-035)
+- [X] T038 [US3] **STOP**: show the user the pictures of both from `--pictures`; correct them until the user agrees; close REQ-307 in `docs/requirements/civic-centre.md`
 
 ### REQ-308 (CC7): the station, its track and its trains
 

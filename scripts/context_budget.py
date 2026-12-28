@@ -395,6 +395,8 @@ MODULES = {
     "loose-parts": ["app/LooseParts.hpp", "app/LooseParts.cpp", "tests/LoosePartsTests.cpp"],
     "object-panels": ["app/ObjectPanels.hpp", "app/ObjectPanels.cpp", "app/BuildingLab.hpp", "app/ViewerMain.cpp"],
     "centre-look": ["app/CentreLook.hpp", "app/CentreLook.cpp", "tests/CentreLookTests.cpp", "tests/CityHallKitTests.cpp"],
+    "intercity-train": ["app/IntercityTrain.hpp", "app/IntercityTrain.cpp", "tests/IntercityTrainTests.cpp", "tests/ModelBounds.hpp"],
+    "station-hall": ["app/StationHall.hpp", "app/StationHall.cpp", "tests/StationHallTests.cpp"],
     "view-parks": ["app/ParkPlan.hpp", "app/ParkPlan.cpp", "tests/ParkPlanTests.cpp"],
     "kit-plans": ["app/KitPlans.hpp", "app/KitPlans.cpp", "app/SimpleBuilding.hpp", "app/KitLook.hpp"],
     "selection": ["app/Selection.hpp", "app/GameSelection.cpp", "tests/SelectionTests.cpp"],

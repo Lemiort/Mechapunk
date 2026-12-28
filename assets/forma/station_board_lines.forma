@@ -1,0 +1,5 @@
+# The central station (REQ-307): the lines on the board of trains, which glow.
+# y up, meters, about the middle of the lot: x to the east, z to the south; the
+# front looks at the square toward -z, the trains come in from +z 14 m up.
+def line(y, a, b, c) = box(a, 0.34, 0.1, at=(7.9 - a / 2, y, -25.3)) | add(box(b, 0.34, 0.1, at=(1.8 - b / 2, y, -25.3))) | add(box(c, 0.34, 0.1, at=(-5.6 - c / 2, y, -25.3)))
+station_board_lines = line(11.2, 2.0, 5.2, 1.6) | add(line(10.4, 2.0, 3.8, 1.6)) | add(line(9.6, 2.0, 6.0, 2.4)) | add(line(8.8, 2.0, 4.6, 1.6)) | add(line(8.0, 2.0, 5.4, 1.6))

@@ -1,0 +1,12 @@
+# The central station (REQ-307): the rear: bars over the way in of the trains, and the beam under them.
+# y up, meters, about the middle of the lot: x to the east, z to the south; the
+# front looks at the square toward -z, the trains come in from +z 14 m up.
+# Half an ellipse over the hall, its feet 10 m up; and the band between two.
+def oval(a, b) = [(a * cos(pi * i / 40), 10 + b * sin(pi * i / 40)) for i in range(41)]
+def band(a, b, t, z0, z1) = extrude2d(oval(a, b), z0, z1) | cut(extrude2d([(a - t, 9.9)] + oval(a - t, b - t) + [(t - a, 9.9)], z0 - 1, z1 + 1))
+def post(x) = box(0.34, 40, 0.5, at=(x, 28, 51.4))
+station_rear = band(29.3, 29.0, 1.8, 50.4, 52.4)
+  | add(union([post(4.6 * i) for i in range(-6, 7)]) | intersect(extrude2d(oval(28.4, 28.1), 50, 53)) | intersect(box(70, 40, 9, at=(0, 42, 51))))
+  | add(box(56, 1.2, 1.8, at=(0, 22.4, 51.4)) | intersect(extrude2d(oval(28.4, 28.1), 50, 53)))
+  | add(box(56, 0.4, 0.5, at=(0, 29, 51.4)) | intersect(extrude2d(oval(28.4, 28.1), 50, 53)))
+  | add(box(1.2, 12.4, 1.8, at=[(-15, 16.2, 51.4), (15, 16.2, 51.4)]))

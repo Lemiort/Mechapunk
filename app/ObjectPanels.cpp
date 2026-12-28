@@ -183,11 +183,15 @@ bool ObjectStatePanel(const Object& object, ObjectState& state, glm::vec3 sizeMe
     } else if (object.kind == ObjectKind::Sign) {
         changed = ImGui::SliderInt("poster", &state.poster, 0, kSignAds - 1, SignAdName(state.poster),
                                    ImGuiSliderFlags_AlwaysClamp);
-    } else if (object.kind == ObjectKind::Train) {
+    } else if (object.kind == ObjectKind::StationHall) {
+        changed = ImGui::Checkbox("without its vault", &state.hallOpen);
+    } else if (object.kind == ObjectKind::Train || object.kind == ObjectKind::IntercityTrain) {
         TrainChoice& train = state.train;
-        changed = ImGui::RadioButton("one car", &train.cars, 1);
-        ImGui::SameLine();
-        changed |= ImGui::RadioButton("train of two", &train.cars, 2);
+        if (object.kind == ObjectKind::Train) {
+            changed = ImGui::RadioButton("one car", &train.cars, 1);
+            ImGui::SameLine();
+            changed |= ImGui::RadioButton("train of two", &train.cars, 2);
+        }
         changed |= ImGui::SliderFloat("doors", &train.doors, 0.0F, 1.0F, "%.2f", ImGuiSliderFlags_AlwaysClamp);
         changed |= ImGui::Combo("side", &train.side, "right\0left\0");
         int lamps = static_cast<int>(train.lamps);

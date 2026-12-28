@@ -17,6 +17,7 @@
 #include "MeshBatch.hpp"
 #include "RenderQueue.hpp"
 #include "ModelCache.hpp"
+#include "ObjectList.hpp"
 
 namespace mechapunk {
 
@@ -61,6 +62,7 @@ struct LabView {
     float hour;
     float distance;  // Of the whole view's.
     int open{-1};    // The floor it is opened at; whole when negative.
+    glm::vec3 aim{0.0F};  // From the middle of the object, in meters.
 };
 inline constexpr std::array<LabView, 11> kCivicViews{{{"front", {0.0F, 0.0F, -1.0F}, 15.0F, 1.0F},
                                                      {"night", {0.35F, 0.0F, -1.0F}, 22.5F, 1.0F},
@@ -81,6 +83,27 @@ inline constexpr std::array<LabView, 1> kOfficeViews{{{"inside", {0.25F, -0.9F, 
         case LabStyle::OfficeTower:
         case LabStyle::Skyscraper:
         case LabStyle::PoliceStation: return kOfficeViews;
+        default: return {};
+    }
+}
+// REQ-307
+inline constexpr std::array<LabView, 7> kStationViews{
+    {{"front", {0.35F, 0.0F, 1.0F}, 15.0F, 0.75F},
+     {"night", {0.35F, 0.0F, 1.0F}, 22.5F, 0.75F},
+     {"side", {1.0F, 0.0F, 0.25F}, 15.0F, 0.9F},
+     {"rear", {-0.45F, 0.0F, -1.0F}, 13.0F, 0.8F},
+     {"inside", {0.1F, 0.0F, 1.0F}, 13.0F, 0.085F, -1, {0.0F, -10.5F, -31.0F}},
+     {"platforms", {0.12F, 0.0F, -1.0F}, 13.0F, 0.14F, -1, {0.0F, -2.0F, 5.0F}},
+     {"without its vault", {0.45F, 0.0F, 1.0F}, 13.0F, 0.75F, 0}}};
+inline constexpr std::array<LabView, 4> kIntercityViews{
+    {{"nose", {-0.6F, 0.0F, -1.0F}, 13.0F, 0.17F, -1, {0.0F, 0.0F, 33.0F}},
+     {"nose at night", {-0.6F, 0.0F, -1.0F}, 22.5F, 0.17F, -1, {0.0F, 0.0F, 33.0F}},
+     {"side", {-1.0F, 0.0F, -0.1F}, 13.0F, 0.13F, -1, {0.0F, 0.0F, 18.0F}},
+     {"middle cars", {-1.0F, 0.0F, -0.6F}, 13.0F, 0.2F}}};
+[[nodiscard]] constexpr std::span<const LabView> ViewsOf(ObjectKind kind) {
+    switch (kind) {
+        case ObjectKind::StationHall: return kStationViews;
+        case ObjectKind::IntercityTrain: return kIntercityViews;
         default: return {};
     }
 }

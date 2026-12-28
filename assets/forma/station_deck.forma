@@ -1,0 +1,6 @@
+# The central station (REQ-307): the deck at the platforms' heads, and its wings the stairs come up to.
+# y up, meters, about the middle of the lot: x to the east, z to the south; the
+# front looks at the square toward -z, the trains come in from +z 14 m up.
+station_deck = box(53, 0.7, 8.4, at=(0, 14.75, -28.8))
+  | add(box(7.0, 0.7, 4.4, at=[(-23, 14.75, -35.0), (23, 14.75, -35.0)]))
+  | add(box(1.2, 14.4, 1.2, at=[(-24, 7.2, -31), (-8, 7.2, -31), (8, 7.2, -31), (24, 7.2, -31)]))

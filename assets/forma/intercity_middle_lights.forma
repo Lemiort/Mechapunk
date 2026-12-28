@@ -1,0 +1,3 @@
+# The intercity train (REQ-307): the lamps under the ceiling of a middle car.
+# y up, x across, z along the car, the cab toward +z, the rail's foot at y 0.
+intercity_middle_lights = box(0.16, 0.04, 17.0, at=[(-0.5, 3.83, 0), (0.5, 3.83, 0)])

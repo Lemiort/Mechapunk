@@ -1,0 +1,13 @@
+# The intercity train (REQ-307): the thin red line along a middle car.
+# y up, x across, z along the car, the cab toward +z, the rail's foot at y 0.
+# Half the cross-section from the skirt to the roof; `o` pushes it out for the painted bands.
+def right(o) = [(1.22 + o, 0.55), (1.45 + o, 1.0), (1.45 + o, 3.05), (1.37 + o, 3.42), (1.13 + o, 3.74), (0.7 + o, 3.94 + o)]
+def left(o) = [(-0.7 - o, 3.94 + o), (-1.13 - o, 3.74), (-1.37 - o, 3.42), (-1.45 - o, 3.05), (-1.45 - o, 1.0), (-1.22 - o, 0.55)]
+def ring(o) = right(o) + left(o)
+# Doors and windows, both sides: a door at either end.
+_doors = box(4, 2.0, 1.1, at=[(0, 2.15, 7.0), (0, 2.15, -7.0)])
+_windows = box(4, 0.9, 1.7, at=[(0, 2.4, 2.2 * i) for i in [-2, -1, 0, 1, 2]])
+intercity_middle_line = extrude2d(ring(0.018), -9, 9)
+  | cut(extrude2d(ring(-0.02), -9.1, 9.1))
+  | intersect(box(4, 0.09, 19, at=(0, 1.42, 0)))
+  | cut(_doors)

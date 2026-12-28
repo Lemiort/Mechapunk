@@ -1,0 +1,6 @@
+# The central station (REQ-307): the red runner up the wide flight.
+# y up, meters, about the middle of the lot: x to the east, z to the south; the
+# front looks at the square toward -z, the trains come in from +z 14 m up.
+def runner(n, t, r, w) = extrude2d([(t * (k // 2) - 0.03, r * ((k + 1) // 2) + 0.03) for k in range(2 * n + 1)] + [(t * n, r * n - 0.2), (0.4, 0)], -w / 2, w / 2)
+station_carpet = runner(33, 0.2727, 0.16818, 3.6) | rot(0, -90, 0) | move(0, 0, -46)
+  | add(box(3.6, 0.03, 4.0, at=(0, 5.565, -35)))

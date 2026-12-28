@@ -1,0 +1,7 @@
+# The intercity train (REQ-307): what a car stands on - its floor, the boxes under it and the bogies' frames.
+# y up, x across, z along the car, the cab toward +z, the rail's foot at y 0.
+def bogie(z) = box(2.1, 0.3, 3.2, at=(0, 0.72, z)) | add(box(0.16, 0.34, 3.3, at=[(-0.95, 0.62, z), (0.95, 0.62, z)]))
+intercity_middle_under = box(2.76, 0.16, 17.8, at=(0, 1.07, 0.00))
+  | add(box(2.2, 0.5, 7, at=(0, 0.78, 0)))
+  | add(bogie(-6))
+  | add(bogie(6))

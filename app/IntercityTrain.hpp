@@ -1,0 +1,74 @@
+#pragma once
+
+// REQ-307
+// The intercity train as drawn: two cars with a cab and a long nose, one at
+// either end, and two middle cars between them, in white and dark blue with a
+// thin red line. Pure: plain data in meters, so that the city and the viewer
+// draw the same train and tests read it without a graphics card.
+
+#include <array>
+#include <cstddef>
+#include <cstdint>
+#include <vector>
+
+#include <glm/ext/vector_float3.hpp>
+
+#include "MetroDraws.hpp"
+#include "ObjectDraws.hpp"
+
+namespace mechapunk {
+
+// The models, in models/intercity/; the wheels are the metro's.
+enum class IntercityPiece : std::uint8_t {
+    Nose,
+    NoseBand,
+    NoseLine,
+    NoseGlass,
+    NoseSeats,
+    NoseUnder,
+    NoseLights,
+    Middle,
+    MiddleBand,
+    MiddleLine,
+    MiddleGlass,
+    MiddleSeats,
+    MiddleUnder,
+    MiddleLights,
+    Door,
+    DoorBand,
+    DoorGlass,
+    Lamps,
+    Gangway,
+    Count
+};
+inline constexpr std::size_t kIntercityPieces = static_cast<std::size_t>(IntercityPiece::Count);
+[[nodiscard]] const char* IntercityPieceName(IntercityPiece piece);
+
+inline constexpr float kIntercityNoseMeters = 21.0F;
+inline constexpr float kIntercityMiddleMeters = 18.0F;
+inline constexpr float kIntercityTrainMeters = 2.0F * (kIntercityNoseMeters + kIntercityMiddleMeters);
+// Its floor over the track, and how far out its walls reach.
+inline constexpr float kIntercityFloorMeters = 1.15F;
+inline constexpr float kIntercityHalfWidthMeters = 1.47F;
+// A door is one leaf, which pushes out of the wall and slides along it.
+inline constexpr float kIntercityDoorMeters = 1.1F;
+
+// A car: its middle, from the train's, along the way it faces.
+struct IntercityCar {
+    float along{};
+    bool cab{};     // Whether it has one, with the nose.
+    bool turned{};  // Its cab looks back.
+};
+// Front to back.
+inline constexpr std::array<IntercityCar, 4> kIntercityCars{
+    {{28.5F, true, false}, {9.0F, false, false}, {-9.0F, false, false}, {-28.5F, true, true}}};
+// Where the middles of the doors are along the train, the same on both sides.
+[[nodiscard]] const std::vector<float>& IntercityDoors();
+
+// The train with its middle over `origin`, the track's height, facing along
+// `forward` (level). Of `choice` it takes all but the number of cars.
+[[nodiscard]] std::vector<ObjectDraw> IntercityDraws(glm::vec3 origin, glm::vec3 forward, const TrainChoice& choice);
+// Where its lamps light from: the head lamps, and the middle cars' ceilings.
+[[nodiscard]] TrainLamps IntercityLampsOf(glm::vec3 origin, glm::vec3 forward, const TrainChoice& choice);
+
+}  // namespace mechapunk

@@ -1,0 +1,12 @@
+# The central station (REQ-307): the platforms - one between the two tracks, one on the outside of each -
+# 80 m long, and the piers they stand on.
+# y up, meters, about the middle of the lot: x to the east, z to the south; the
+# front looks at the square toward -z, the trains come in from +z 14 m up.
+_piers = [(-11, 6.3, 10 * i) for i in range(-2, 6)] + [(0, 6.3, 10 * i) for i in range(-2, 6)] + [(11, 6.3, 10 * i) for i in range(-2, 6)]
+station_platforms = box(28, 0.6, 80, at=(0, 12.9, 15))
+  | add(box(1.4, 12.6, 1.4, at=_piers))
+  | add(box(6.9, 0.35, 80, at=(0, 14.92, 15)))
+  | add(box(6.0, 1.7, 80, at=(0, 14.0, 15)))
+  | add(box(7.2, 0.35, 80, at=[(-10.15, 14.92, 15), (10.15, 14.92, 15)]))
+  | add(box(6.4, 1.7, 80, at=[(-10.3, 14.0, 15), (10.3, 14.0, 15)]))
+  | add(box(28, 14.7, 0.8, at=(0, 7.35, -24.6)) | cut(box(5.0, 5.4, 3, at=[(-9, 2.7, -24.6), (0, 2.7, -24.6), (9, 2.7, -24.6)])))

@@ -1,0 +1,6 @@
+# The intercity train (REQ-307): the seats of a car with a cab, two and one across.
+# y up, x across, z along the car, the cab toward +z, the rail's foot at y 0.
+def row(z) = box(0.46, 0.12, 0.46, at=[(-1.08, 1.6, z), (-0.58, 1.6, z), (1.08, 1.6, z)])
+  | add(box(0.46, 0.75, 0.1, at=[(-1.08, 1.98, z - 0.24), (-0.58, 1.98, z - 0.24), (1.08, 1.98, z - 0.24)]))
+  | add(box(0.12, 0.42, 0.3, at=[(-1.08, 1.35, z), (-0.58, 1.35, z), (1.08, 1.35, z)]))
+intercity_nose_seats = union([row(-7.0 + 1.1 * i) for i in range(9)])

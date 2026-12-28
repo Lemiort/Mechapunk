@@ -195,11 +195,13 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | object-draws | 7k | `ObjectDraws.hpp`, `ObjectDraws.cpp`, `ObjectDrawsTests.cpp` |
 | lab-building | 5k | `LabBuilding.hpp`, `LabBuilding.cpp`, `ModelCache.hpp`, `ModelCache.cpp` |
 | lab-levels | 3k | `LabLevels.hpp`, `LabLevels.cpp`, `ObjectLevels.hpp`, `ObjectLevels.cpp`, `LevelInfo.hpp`, `ObjectLevelsTests.cpp` |
-| object-view | 7k | `ObjectView.hpp`, `ObjectView.cpp`, `PlaceholderItems.hpp`, `PlaceholderItems.cpp`, `StreetLamp.hpp`, `TrainLights.hpp`, `ViewerOptions.hpp`, `ViewerOptions.cpp`, `ObjectViewTests.cpp` |
+| object-view | 8k | `ObjectView.hpp`, `ObjectView.cpp`, `PlaceholderItems.hpp`, `PlaceholderItems.cpp`, `StreetLamp.hpp`, `TrainLights.hpp`, `ViewerOptions.hpp`, `ViewerOptions.cpp`, `ObjectViewTests.cpp` |
 | robot-editor | 6k | `RobotEditor.hpp`, `RobotEditor.cpp` |
 | loose-parts | 3k | `LooseParts.hpp`, `LooseParts.cpp`, `LoosePartsTests.cpp` |
 | object-panels | 3k | `ObjectPanels.hpp`, `ObjectPanels.cpp`, `BuildingLab.hpp`, `ViewerMain.cpp` |
 | centre-look | 9k | `CentreLook.hpp`, `CentreLook.cpp`, `CentreLookTests.cpp`, `CityHallKitTests.cpp` |
+| intercity-train | 5k | `IntercityTrain.hpp`, `IntercityTrain.cpp`, `IntercityTrainTests.cpp`, `ModelBounds.hpp` |
+| station-hall | 3k | `StationHall.hpp`, `StationHall.cpp`, `StationHallTests.cpp` |
 | view-parks | 2k | `ParkPlan.hpp`, `ParkPlan.cpp`, `ParkPlanTests.cpp` |
 | kit-plans | 3k | `KitPlans.hpp`, `KitPlans.cpp`, `SimpleBuilding.hpp`, `KitLook.hpp` |
 | selection | 2k | `Selection.hpp`, `GameSelection.cpp`, `SelectionTests.cpp` |
@@ -244,6 +246,8 @@ anonymous namespace. `docs/MODULES.md` says which files to open for a task.
 | `BuildingKinds.hpp` | `BuildingKind`, `BuildingStyle`, `RoomKind`, `ApartmentClass`: moved out of `City.hpp` unchanged to keep the modules that read it small |
 | `City.hpp/.cpp` | Streets, stations, buildings, rooms, free plots (`CityLot`, `City::lots`), `GenerateCity` |
 | `CentreLook.hpp`, `CentreLook.cpp` | `ShapeOfSquare`, `SquareSeats`, `MonumentDraws`: how the central square looks, in meters about its middle; the city and the viewer draw the same (REQ-303). `HandsAt`, `ClockWallMeters`, `ClockFaceDraws`, `ClockHandDraws`, `EmblemDraw`: the clocks and the emblem on City Hall (REQ-306) |
+| `IntercityTrain.hpp`, `IntercityTrain.cpp` | `IntercityDraws`, `IntercityLampsOf`, `IntercityDoors`: the intercity train of four cars, its doors and lamps, in meters (REQ-307) |
+| `StationHall.hpp`, `StationHall.cpp` | `StationHallDraws`: the central station's hall, its platforms, stairs and tracks, about the middle of its lot (REQ-307) |
 | `Centre.hpp`, `CityCentre.cpp` | `CityCentre`, `LayCentre`, `CentreLand`, `FrontageAtSquare`, `ClosedToMetro`: the square in the middle of the city, the lots and the strip kept free for it, and its geometry (REQ-302); `RaiseCityHall`, `BuildingsButCivic` (REQ-304) |
 | `ValidationCentre.cpp` | `ValidateCentre`: the centre, checked on load before the land is read |
 | `CityGrid.cpp` | `LayGrid`, `StationName`: the streets, the crossings and the first stations of a new city's grid; moved out of `City.cpp` unchanged to keep the generation module small |

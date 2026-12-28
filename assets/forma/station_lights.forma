@@ -1,0 +1,8 @@
+# The central station (REQ-307): the lamps: a thin arch of light on every rib, and rows under the platforms.
+# y up, meters, about the middle of the lot: x to the east, z to the south; the
+# front looks at the square toward -z, the trains come in from +z 14 m up.
+# Half an ellipse over the hall, its feet 10 m up; and the band between two.
+def oval(a, b) = [(a * cos(pi * i / 40), 10 + b * sin(pi * i / 40)) for i in range(41)]
+def band(a, b, t, z0, z1) = extrude2d(oval(a, b), z0, z1) | cut(extrude2d([(a - t, 9.9)] + oval(a - t, b - t) + [(t - a, 9.9)], z0 - 1, z1 + 1))
+station_lights = union([band(27.52, 27.22, 0.08, 10 * i - 0.25, 10 * i + 0.25) for i in range(-4, 5)])
+  | add(box(0.5, 0.06, 74, at=[(-10, 12.3, 14), (0, 12.3, 14), (10, 12.3, 14)]))

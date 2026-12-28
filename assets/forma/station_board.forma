@@ -1,0 +1,4 @@
+# The central station (REQ-307): the frame of the board of trains, on the wall under the platforms' heads.
+# y up, meters, about the middle of the lot: x to the east, z to the south; the
+# front looks at the square toward -z, the trains come in from +z 14 m up.
+station_board = box(18, 5.0, 0.4, at=(0, 9.6, -25.2)) | cut(box(17.2, 4.2, 0.3, at=(0, 9.6, -25.45)))

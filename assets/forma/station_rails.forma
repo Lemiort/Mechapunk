@@ -1,0 +1,15 @@
+# The central station (REQ-307): the railings of the deck and the stairs.
+# y up, meters, about the middle of the lot: x to the east, z to the south; the
+# front looks at the square toward -z, the trains come in from +z 14 m up.
+def rail(x0, y0, x1, y1, z) = extrude2d([(x0, y0 + 0.95), (x1, y1 + 0.95), (x1, y1 + 1.05), (x0, y0 + 1.05)], z - 0.05, z + 0.05)
+def bars(x0, y0, x1, y1, z, n) = union([box(0.06, 1.0, 0.06, at=(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n + 0.5, z)) for i in range(n + 1)])
+def fence(x0, y0, x1, y1, z, n) = rail(x0, y0, x1, y1, z) | add(bars(x0, y0, x1, y1, z, n))
+_front = fence(0, 0, 9, 5.55, 0, 6) | rot(0, -90, 0)
+_level = fence(-19.5, 15.1, 19.5, 15.1, -32.9, 26)
+_side = fence(5, 5.55, 19.5, 15.1, -36.8, 10)
+station_rails = _level
+  | add(_front | move(-4.9, 0, -46)) | add(_front | move(4.9, 0, -46))
+  | add(_side) | add(_side | mirror(x))
+  | add(fence(-4.9, 5.55, 4.9, 5.55, -33.1, 7))
+  | add(fence(19.5, 15.1, 26.4, 15.1, -37.0, 5)) | add(fence(-26.4, 15.1, -19.5, 15.1, -37.0, 5))
+  | add(fence(-26.4, 15.1, -13.8, 15.1, -24.8, 9)) | add(fence(13.8, 15.1, 26.4, 15.1, -24.8, 9))

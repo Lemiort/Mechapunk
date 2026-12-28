@@ -112,6 +112,8 @@ add_executable(
     BuildingDistrictsTests.cpp
     ParkPlanTests.cpp
     CentreLookTests.cpp
+    IntercityTrainTests.cpp
+    StationHallTests.cpp
     CityHallInteriorTests.cpp
     OfficeFloorsTests.cpp
     CityHallKitTests.cpp

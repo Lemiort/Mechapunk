@@ -1,0 +1,9 @@
+# The central station (REQ-307): the stairs: one wide flight up from the doors, then one to either hand.
+# y up, meters, about the middle of the lot: x to the east, z to the south; the
+# front looks at the square toward -z, the trains come in from +z 14 m up.
+# A flight from (0, 0): n steps of t along and r up, 0.7 m deep under them.
+def flight(n, t, r, w) = extrude2d([(t * (k // 2), r * ((k + 1) // 2)) for k in range(2 * n + 1)] + [(t * n, r * n - 0.9), (0.9 * t / r, 0)], -w / 2, w / 2)
+station_stairs = flight(33, 0.2727, 0.16818, 10) | rot(0, -90, 0) | move(0, 0, -46)
+  | add(box(10, 5.55, 4.0, at=(0, 2.775, -35)))
+  | add(flight(56, 0.2589, 0.17054, 3.8) | move(5, 5.55, -35))
+  | add(flight(56, 0.2589, 0.17054, 3.8) | rot(0, 180, 0) | move(-5, 5.55, -35))

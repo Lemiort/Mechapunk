@@ -83,7 +83,9 @@ add_library(mechapunk_layout STATIC
     app/JoinedCopies.cpp
     app/ShadowReach.cpp
     app/InfraLook.cpp
-    app/CentreLook.cpp)
+    app/CentreLook.cpp
+    app/IntercityTrain.cpp
+    app/StationHall.cpp)
 target_include_directories(mechapunk_layout PUBLIC app)
 target_link_libraries(mechapunk_layout PUBLIC nee::nee mechapunk::sim)
 

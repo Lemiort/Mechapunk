@@ -1,0 +1,13 @@
+# The central station (REQ-307): the walls under the vault: heavy piers with tall windows between them,
+# the front with its five doorways.
+# y up, meters, about the middle of the lot: x to the east, z to the south; the
+# front looks at the square toward -z, the trains come in from +z 14 m up.
+_long = box(1.6, 10, 104, at=[(-28.4, 5, 0), (28.4, 5, 0)])
+_piers = [(-28.8, 5.4, 10 * i) for i in range(-5, 6)] + [(28.8, 5.4, 10 * i) for i in range(-5, 6)]
+station_walls = _long
+  | cut(box(70, 6.0, 5.4, at=[(0, 5.2, 10 * i - 5) for i in range(-4, 6)]))
+  | add(box(1.8, 10.8, 2.0, at=_piers))
+  | add(box(2.4, 0.8, 104, at=[(-28.4, 9.9, 0), (28.4, 9.9, 0)]))
+  | add(box(56.4, 9.9, 1.8, at=(0, 4.95, -51.8)) | cut(box(5.2, 6.2, 4, at=[(-16, 3.1, -51.8), (-8, 3.1, -51.8), (0, 3.1, -51.8), (8, 3.1, -51.8), (16, 3.1, -51.8)])))
+  | add(box(4.6, 13.0, 4.4, at=[(-27.4, 6.5, -52.4), (27.4, 6.5, -52.4)]) | bevel(sharp, 0.35))
+  | add(box(13.2, 9.9, 1.6, at=[(-21.8, 4.95, 51.4), (21.8, 4.95, 51.4)]))

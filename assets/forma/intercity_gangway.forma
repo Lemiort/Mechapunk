@@ -1,0 +1,4 @@
+# The intercity train (REQ-307): the bellows between two cars, half a meter along about the joint.
+# y up, x across, z along the car, the cab toward +z, the rail's foot at y 0.
+intercity_gangway = extrude2d([(1.2, 0.95), (1.2, 3.5), (-1.2, 3.5), (-1.2, 0.95)], -0.3, 0.3, holes=[[(0.6, 1.15), (0.6, 3.15), (-0.6, 3.15), (-0.6, 1.15)]])
+  | add([extrude2d([(1.26, 0.9), (1.26, 3.56), (-1.26, 3.56), (-1.26, 0.9)], z - 0.04, z + 0.04, holes=[[(0.6, 1.15), (0.6, 3.15), (-0.6, 3.15), (-0.6, 1.15)]]) for z in [-0.2, 0, 0.2]])

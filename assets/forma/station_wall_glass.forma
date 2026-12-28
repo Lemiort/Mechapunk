@@ -1,0 +1,4 @@
+# The central station (REQ-307): the panes of the walls' windows.
+# y up, meters, about the middle of the lot: x to the east, z to the south; the
+# front looks at the square toward -z, the trains come in from +z 14 m up.
+station_wall_glass = box(0.06, 6.0, 5.4, at=[(-28.4, 5.2, 10 * i - 5) for i in range(-4, 6)] + [(28.4, 5.2, 10 * i - 5) for i in range(-4, 6)])

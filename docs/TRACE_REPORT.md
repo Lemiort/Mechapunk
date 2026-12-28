@@ -5,9 +5,9 @@ The same tree gives the same report: no timestamps, every list sorted.
 
 ## 1. Project health
 
-- REQs in the registry: 317 (296 implemented rules, 20 open, 1 paused)
-- Code coverage: 274 of 274 rules with code of their own (100.0%) carry an implementation tag
-- Test coverage: 259 of 259 testable rules (100.0%) carry a test tag; 0 are genuine test gaps
+- REQs in the registry: 317 (297 implemented rules, 19 open, 1 paused)
+- Code coverage: 275 of 275 rules with code of their own (100.0%) carry an implementation tag
+- Test coverage: 260 of 260 testable rules (100.0%) carry a test tag; 0 are genuine test gaps
 - No test expected: 20 visual rules, checked by eye, 3 measured rules, checked by a script, and 14 retired-save or historical-proof rules
 
 ### Anomalies
@@ -51,7 +51,6 @@ In the order ROADMAP.md recommends ("Recommended next"):
 | REQ-254 | construction.md | Open | V2 - Hall kinds stay in their halls |
 | REQ-256 | construction.md | Open | V4 - Venue sites |
 | REQ-257 | ui-and-chronicle.md | Open | V5 - Venue sites in the view |
-| REQ-307 | civic-centre.md | Open | CC6 - Models of the station and the train |
 | REQ-308 | civic-centre.md | Open | CC7 - The station, its track and its trains |
 | REQ-309 | civic-centre.md | Open | CC8 - Newcomers come by train |
 | REQ-310 | civic-centre.md | Open | CC9 - The way from the train to the street |
@@ -79,7 +78,7 @@ Covered counts a rule with both a code tag and a test tag, plus the test-side ru
 | building-levels.md | 7 | 0 | 6 | 6 | 0 | 6/7 (86%) |
 | buildings-and-kit.md | 48 | 1 | 43 | 41 | 0 | 41/48 (85%) |
 | businesses-and-venues.md | 13 | 4 | 13 | 13 | 0 | 13/13 (100%) |
-| civic-centre.md | 5 | 10 | 5 | 5 | 0 | 5/5 (100%) |
+| civic-centre.md | 6 | 9 | 6 | 6 | 0 | 6/6 (100%) |
 | construction.md | 30 | 2 | 27 | 26 | 2 | 25/28 (89%) |
 | economy-and-banks.md | 5 | 0 | 5 | 5 | 0 | 5/5 (100%) |
 | gangs-and-crime.md | 12 | 0 | 12 | 11 | 1 | 11/11 (100%) |
@@ -94,7 +93,7 @@ Covered counts a rule with both a code tag and a test tag, plus the test-side ru
 | testing-and-tooling.md | 10 | 1 | 6 | 10 | 0 | 10/10 (100%) |
 | ui-and-chronicle.md | 14 | 1 | 14 | 10 | 4 | 10/10 (100%) |
 | walks-and-routes.md | 13 | 0 | 13 | 13 | 0 | 13/13 (100%) |
-| **All files** | 296 | 21 | 279 | 259 | 23 | 258/273 (95%) |
+| **All files** | 297 | 20 | 280 | 260 | 23 | 259/274 (95%) |
 
 ## 4. Traceability matrix
 
@@ -123,7 +122,7 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ-261 | Implemented | The metro's objects: the train of one or two cars with its doors, side, lamps and rolling wheels, lit at night; a station platform with its glass roof… | `app/CityMetro.cpp:105`, `app/MetroDraws.cpp:1`, `app/MetroDraws.hpp:3`, `app/TrainLights.hpp:3` | `tests/MetroDrawsTests.cpp:1` |
 | REQ-293 | Implemented | A robot put together part by part: from one of the 64 outfits, a random look or a city's seed and a robot's number; each slot (both arms are one) set… | `app/RobotEditor.cpp:1`, `app/RobotEditor.hpp:3`, `app/RobotLook.hpp:27`, `app/RobotLook.hpp:36`, `app/RobotLook.hpp:73` | `tests/RobotLookTests.cpp:130` |
 | REQ-294 | Implemented | The switch for levels of detail: "as in the game", which follows the game's rule at the camera's distance, or one level held at every distance; the ke… | `app/GameRenderer.cpp:432`, `app/GameRenderer.hpp:207`, `app/LabLevels.cpp:1`, `app/LabLevels.hpp:3`, `app/LevelInfo.hpp:3` +4 more | `tests/ObjectLevelsTests.cpp:1` |
-| REQ-295 | Implemented | Each of the 77 body parts and garments as a thing of its own: the file's vertices in the rest pose as a plain mesh, neither turned nor folded, the bot… | `app/LooseParts.cpp:1`, `app/LooseParts.hpp:3`, `app/ObjectView.cpp:230` | `tests/LoosePartsTests.cpp:1` |
+| REQ-295 | Implemented | Each of the 77 body parts and garments as a thing of its own: the file's vertices in the rest pose as a plain mesh, neither turned nor folded, the bot… | `app/LooseParts.cpp:1`, `app/LooseParts.hpp:3`, `app/ObjectView.cpp:246` | `tests/LoosePartsTests.cpp:1` |
 | REQ-296 | Implemented | [historical-proof] The viewer is part of the download and its updates, beside the game with its icon and without a menu entry, and runs without the de… | — | — |
 
 ### building-levels.md
@@ -219,11 +218,11 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ | Status | Rule | Code | Tests |
 | --- | --- | --- | --- | --- |
 | REQ-302 | Implemented | Every town and city of at least 4 x 4 crossings has a centre: a square block in the middle of the grid with a street on each side and fixed block leng… | `sim/include/mechapunk/sim/Centre.hpp:3`, `sim/include/mechapunk/sim/City.hpp:183`, `sim/src/CityCentre.cpp:1`, `sim/src/CityInternal.hpp:31`, `sim/src/TrackPaths.cpp:182` +2 more | `tests/CentreTests.cpp:3`, `tests/CentreTests.cpp:162`, `tests/functional/CentreClaims.cpp:2` |
-| REQ-303 | Implemented | The square is paved up to the pavements round it, with two crossing avenues, six planted beds of 24 trees, 20 benches whose 40 places are listed, 10 l… | `app/BootAssets.cpp:242`, `app/CentreLook.cpp:1`, `app/CentreLook.hpp:3`, `app/CityStatic.cpp:132`, `scripts/export_forma.py:38` | `tests/CentreLookTests.cpp:1` |
+| REQ-303 | Implemented | The square is paved up to the pavements round it, with two crossing avenues, six planted beds of 24 trees, 20 benches whose 40 places are listed, 10 l… | `app/BootAssets.cpp:242`, `app/CentreLook.cpp:1`, `app/CentreLook.hpp:3`, `app/CityStatic.cpp:132`, `scripts/export_forma.py:44` | `tests/CentreLookTests.cpp:1` |
 | REQ-304 | Implemented | City Hall stands north of the square from the first day of every town and city that has a centre: `BuildingKind::Civic`, style `CityHall`, 90 x 60 m,… | `sim/include/mechapunk/sim/BuildingKinds.hpp:13`, `sim/include/mechapunk/sim/Centre.hpp:91`, `sim/include/mechapunk/sim/architect/BuildingPlan.hpp:26`, `sim/include/mechapunk/sim/architect/CityHallPlan.hpp:3`, `sim/src/City.cpp:55` +11 more | `tests/BuildingBatchesTests.cpp:59`, `tests/CentreTests.cpp:268`, `tests/CityHallInteriorTests.cpp:1`, `tests/CityHallKitTests.cpp:1`, `tests/CityHallKitTests.cpp:24` +3 more |
 | REQ-305 | Implemented | City Hall employs clerks in its offices, from the first day on: one for every `civic.robotsPerClerk` (100) robots, never fewer than `civic.minClerks`… | `sim/src/CivicOffices.cpp:1`, `sim/src/CivicOffices.hpp:2`, `sim/src/Openings.cpp:51` | `tests/CivicOfficesTests.cpp:2`, `tests/CivicOfficesTests.cpp:135` |
 | REQ-306 | Implemented | City Hall has four clocks, before and behind on the head between its towers and one on the outer side of each tower, 14.8 m across with its middle 103… | `app/CentreLook.cpp:169`, `app/CentreLook.hpp:60`, `app/CityStatic.cpp:169`, `app/InspectorOrganization.cpp:112` | `tests/CentreLookTests.cpp:182`, `tests/CentreLookTests.cpp:196`, `tests/CentreLookTests.cpp:222`, `tests/CentreLookTests.cpp:260` |
-| REQ-307 | Open | CC6 - Models of the station and the train | — | — |
+| REQ-307 | Implemented | The intercity train is four cars, 78 m, white with a dark blue band and a thin red line: a cab with a drawn-out nose at either end, two middle cars, 1… | `app/IntercityTrain.cpp:1`, `app/IntercityTrain.hpp:3`, `app/LabBuilding.hpp:89`, `app/ObjectView.cpp:128`, `app/StationHall.cpp:1` +2 more | `tests/IntercityTrainTests.cpp:1`, `tests/StationHallTests.cpp:1` |
 | REQ-308 | Open | CC7 - The station, its track and its trains | — | — |
 | REQ-309 | Open | CC8 - Newcomers come by train | — | — |
 | REQ-310 | Open | CC9 - The way from the train to the street | — | — |

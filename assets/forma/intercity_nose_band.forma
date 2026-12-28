@@ -1,0 +1,21 @@
+# The intercity train (REQ-307): the dark blue of a car with a cab - the band of its windows, which
+# runs into the windscreen, and the skirt.
+# y up, x across, z along the car, the cab toward +z, the rail's foot at y 0.
+# Half the cross-section from the skirt to the roof; `o` pushes it out for the painted bands.
+def right(o) = [(1.22 + o, 0.55), (1.45 + o, 1.0), (1.45 + o, 3.05), (1.37 + o, 3.42), (1.13 + o, 3.74), (0.7 + o, 3.94 + o)]
+def left(o) = [(-0.7 - o, 3.94 + o), (-1.13 - o, 3.74), (-1.37 - o, 3.42), (-1.45 - o, 3.05), (-1.45 - o, 1.0), (-1.22 - o, 0.55)]
+def ring(o) = right(o) + left(o)
+# The nose, one body with the car: the same section squeezed to half width w between the heights b and t.
+def slim(w, b, t, o) = [(w * x / 1.45, b + (y - 0.55) * (t - b) / 3.39) for (x, y) in ring(o)]
+def nose(o) = loft([(-10.5, ring(o)), (4.0, ring(o)), (5.2, slim(1.445, 0.55, 3.9, o)), (6.3, slim(1.41, 0.54, 3.68, o)), (7.4, slim(1.32, 0.52, 3.24, o)), (8.4, slim(1.19, 0.5, 2.68, o)), (9.3, slim(1.0, 0.5, 2.12, o)), (9.95, slim(0.77, 0.52, 1.7, o)), (10.35, slim(0.5, 0.6, 1.36, o)), (10.5, slim(0.28, 0.74, 1.12, o))])
+# Doors and windows, both sides: a door by the cab, one at the inner end.
+_doors = box(4, 2.0, 1.1, at=[(0, 2.15, 3.3), (0, 2.15, -8.5)])
+_windows = box(4, 0.9, 1.7, at=[(0, 2.4, -2.55 + 2.2 * i) for i in [-2, -1, 0, 1, 2]])
+_hull = nose(0.014)
+_core = nose(-0.02) | add(extrude2d(ring(-0.02), -10.7, -10.4))
+_skin = _hull | cut(_core)
+_band = box(4, 1.1, 16.9, at=(0, 2.4, -2.15)) | add(box(4, 3.0, 2.4, at=(0, 3.35, 7.2)) | cut(box(5, 4, 2, rot=(24, 0, 0), at=(0, 4.0, 5.55))))
+intercity_nose_band = _skin
+  | intersect(_band | add(box(4, 0.6, 22, at=(0, 0.75, 0))))
+  | cut(_doors)
+  | cut(_windows)

@@ -1,0 +1,9 @@
+# The central station (REQ-307): the red lines of light: round the great arch, along the canopy and the walls.
+# y up, meters, about the middle of the lot: x to the east, z to the south; the
+# front looks at the square toward -z, the trains come in from +z 14 m up.
+# Half an ellipse over the hall, its feet 10 m up; and the band between two.
+def oval(a, b) = [(a * cos(pi * i / 40), 10 + b * sin(pi * i / 40)) for i in range(41)]
+def band(a, b, t, z0, z1) = extrude2d(oval(a, b), z0, z1) | cut(extrude2d([(a - t, 9.9)] + oval(a - t, b - t) + [(t - a, 9.9)], z0 - 1, z1 + 1))
+station_line = band(30.05, 29.75, 0.3, -54.4, -54.0)
+  | add(box(46.2, 0.14, 0.14, at=(0, 7.0, -55.7)))
+  | add(box(0.14, 0.2, 100, at=[(-29.75, 10.0, 0), (29.75, 10.0, 0)]))

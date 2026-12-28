@@ -31,7 +31,8 @@ struct ObjectState {
     int poster{};
     int parkSize{1};
     int parkSeed{1};
-    TrainChoice train;
+    TrainChoice train;  // The metro's and the intercity train's.
+    bool hallOpen{false};  // The station's hall without its vault.
     bool depotRoof{false};
     int depotSidings{2};
     RobotState robot;

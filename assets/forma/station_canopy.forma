@@ -1,0 +1,5 @@
+# The central station (REQ-307): the canopy over the doors.
+# y up, meters, about the middle of the lot: x to the east, z to the south; the
+# front looks at the square toward -z, the trains come in from +z 14 m up.
+station_canopy = box(46, 0.7, 4.6, at=(0, 7.2, -53.4)) | bevel(sharp, 0.2)
+  | add(box(0.5, 7.0, 0.5, at=[(-20, 3.5, -54.6), (-12, 3.5, -54.6), (-4, 3.5, -54.6), (4, 3.5, -54.6), (12, 3.5, -54.6), (20, 3.5, -54.6)]))

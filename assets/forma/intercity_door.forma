@@ -1,0 +1,4 @@
+# The intercity train (REQ-307): one door leaf, 1.1 m along the car and 2 m high; its foot in the
+# middle at the origin, its faces toward +-x.
+# y up, x across, z along the car, the cab toward +z, the rail's foot at y 0.
+intercity_door = box(0.05, 2.0, 1.1, at=(0, 1.0, 0)) | cut(box(0.2, 0.95, 0.6, at=(0, 1.28, 0)))

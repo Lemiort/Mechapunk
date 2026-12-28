@@ -1,0 +1,6 @@
+# The central station (REQ-307): the name over the canopy, letters that glow.
+# y up, meters, about the middle of the lot: x to the east, z to the south; the
+# front looks at the square toward -z, the trains come in from +z 14 m up.
+station_sign = text3d("CENTRAL STATION", height=2.1, depth=0.3) | align(x, center, 0) | align(y, min, 0) | align(z, center, 0)
+  | rot(0, 180, 0)
+  | move(0, 7.75, -55.0)

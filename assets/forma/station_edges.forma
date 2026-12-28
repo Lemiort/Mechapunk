@@ -1,0 +1,4 @@
+# The central station (REQ-307): the white lines along the platforms' edges.
+# y up, meters, about the middle of the lot: x to the east, z to the south; the
+# front looks at the square toward -z, the trains come in from +z 14 m up.
+station_edges = box(0.25, 0.03, 80, at=[(-3.1, 15.105, 15), (3.1, 15.105, 15), (-6.9, 15.105, 15), (6.9, 15.105, 15)])

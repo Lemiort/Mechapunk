@@ -1,8 +1,7 @@
 // REQ-260
-// The viewer's window. A building from the building kit (BuildingKit.hpp) on
-// its lot of 1 m tiles, with every parameter of its generation in the UI, lit
-// by day or night and cut open at any floor; and any other object of the list
-// (ObjectList.hpp), alone on the ground.
+// The viewer's window: a building of the kit on its lot, with every parameter
+// of its generation in the UI, lit by day or night and cut open at any floor;
+// or any other object of the list (ObjectList.hpp), alone on the ground.
 
 #include <glad/gl.h>
 // glad goes first
@@ -75,18 +74,13 @@ public:
     Lab(GLFWwindow& window, const ViewerOptions& options, std::chrono::steady_clock::time_point started)
         : window_(window), started_(started), renderer_(kViewerWidth, kViewerHeight),
           camera_(vec3{0.0F, 0.6F, 0.0F}, 5.0F, kNearest) {
-        // The renderer's GL work as ordered steps (task AH5), run right
-        // after construction while the context is current: a step that
-        // throws is a required failure and propagates, as the
-        // constructor's work did.
+        // Run while the context is current; a step that throws ends the start.
         for (const auto& step : renderer_.GlSteps()) {
             step.run();
         }
         renderer_.LoadFacades();
         // Sun, sky fill, and a light from the camera's side for the cutaway.
-        // NEE enables shadows on every directional light it builds; only the
-        // sun should cast one, or the two fills would drop a second shadow
-        // beside the sun's, pointing a different way.
+        // Only the sun casts a shadow; NEE turns them on for every light.
         scene_.AddDirectionalLight(DirectionalLight(0.0F, -1.0F, 0.0F, 0.0F, 0.0F, 0.0F, LightOn(1.0F)));
         DirectionalLight& skyFill =
             scene_.AddDirectionalLight(DirectionalLight(0.3F, -1.0F, 0.5F, 0.0F, 0.0F, 0.0F, LightOn(1.0F)));
@@ -198,7 +192,7 @@ public:
             std::string name = std::format("{} - {}", GroupName(object.group), object.name);
             std::ranges::replace_if(name, [](char c) { return c == '/' || c == ':' || c == '?'; }, '-');
             if (!Save(folder, name) || !LevelPictures(folder, name) ||
-                (object_ == nullptr && !ViewsOf(p_.style).empty() && !ViewPictures(folder, name))) {
+                !ViewPictures(folder, name)) {
                 return EXIT_FAILURE;
             }
             if (taken++ == 0) {
@@ -213,7 +207,6 @@ public:
         for (const std::string& name : models_.Missing()) {
             spdlog::error("missing file: {}", name);
         }
-        // A poster that did not load leaves its signs plain.
         bool posters = true;
         for (int poster = 0; poster < kSignAds; ++poster) {
             if (renderer_.Assets().palette->GetPoster(poster) == nullptr) {
@@ -238,22 +231,32 @@ private:
         return saved.has_value();
     }
 
-    // A style's further views. REQ-304, REQ-317
+    // Further views of a style or an object. REQ-304, REQ-307, REQ-317
     bool ViewPictures(const std::filesystem::path& folder, const std::string& name) {
         const OrbitCamera before = camera_;
         const float hour = hour_;
-        for (const LabView& view : ViewsOf(p_.style)) {
+        const auto views = object_ == nullptr ? ViewsOf(p_.style) : ViewsOf(object_->kind);
+        if (views.empty()) {
+            return true;
+        }
+        for (const LabView& view : views) {
             camera_.LookAlong(view.along);
             const bool inside = view.open >= 0;
             camera_.SetPitch(inside ? kInsidePitch : OrbitCamera::kMinPitch);
             hour_ = view.hour;
-            glm::vec3 target = before.Target();
-            if (inside) {
+            glm::vec3 target = before.Target() + (view.aim * kS);
+            if (object_ != nullptr) {
+                state_.hallOpen = inside;
+                state_.train.lamps = CarLamps::Head;
+                objects_->Show(*object_, state_);
+            } else if (inside) {
                 target.y = static_cast<float>(view.open) * p_.floorHeight * kS;
             }
             building_.stage = inside ? BuildingStage::Open : BuildingStage::Finished;
             building_.openFloor = std::max(view.open, 0);
-            Regenerate();
+            if (object_ == nullptr) {
+                Regenerate();
+            }
             camera_.Focus(target, before.Distance() * view.distance);
             Render();
             Render();
@@ -262,7 +265,11 @@ private:
             }
         }
         building_ = {};
-        Regenerate();
+        state_.hallOpen = false;
+        state_.train.lamps = CarLamps::None;
+        if (object_ == nullptr) {
+            Regenerate();
+        }
         hour_ = hour;
         camera_ = before;
         return true;
@@ -393,7 +400,6 @@ private:
         } else {
             object_ = &object;
             if (object.kind == ObjectKind::Outfit) {
-                // The outfit picked, standing.
                 state_.robot = {.choice = objects_->Robot().OutfitChoice(object.source),
                                 .seed = state_.robot.seed,
                                 .number = state_.robot.number};
@@ -411,8 +417,7 @@ private:
         camera_.Focus((low + high) * 0.5F * kS, OrbitCamera::DistanceToSee(glm::length(high - low) * 0.5F * kS));
     }
 
-    // From a part of the robot to the part as an item, and back to the robot
-    // as it was left (FR-022).
+    // From a part of the robot to the part as an item, and back (FR-022).
     void MoveBetweenRobotAndItem(bool back) {
         if (back) {
             object_ = from_;
@@ -510,7 +515,6 @@ private:
         hovered_ = NearestBox(boxes_, from, unproject(1.0F) - from);
     }
 
-    // The camera's view and projection over the lot's meters.
     [[nodiscard]] glm::mat4 LotViewProjection() const {
         return camera_.MakeCamera(width_, height_).GetViewProjectionMatrix() * glm::scale(glm::mat4(1.0F), vec3(kS));
     }
@@ -693,7 +697,7 @@ private:
         auto& assets = renderer_.Assets();
         queue_.Clear();
         // A rolling train turns its wheels.
-        if (object_ != nullptr && object_->kind == ObjectKind::Train && state_.train.rolling) {
+        if (object_ != nullptr && (object_->kind == ObjectKind::Train || object_->kind == ObjectKind::IntercityTrain) && state_.train.rolling) {
             state_.train.rolled += kRollMetersPerSecond * ImGui::GetIO().DeltaTime;
             objects_->Show(*object_, state_);
         }
