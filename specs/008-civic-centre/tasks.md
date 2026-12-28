@@ -83,10 +83,10 @@
 
 ### REQ-306 (CC5): the clock and the pages
 
-- [ ] T029 [P] [US2] Extend `tests/CentreLookTests.cpp`: the angles of the hands at 0:00, 3:00, 9:45 and 23:59, four faces turned outward, lit in the dark
-- [ ] T030 [US2] Add faces and hands to `app/CentreLook.cpp` and draw them at every level of detail from `app/CityStatic.cpp`
-- [ ] T031 [US2] Link the organization's page in `app/InspectorOrganization.cpp` and the building's page in `app/Inspector.cpp` to each other (FR-011)
-- [ ] T032 [US2] Add the claim that the tower is seen above the homes from every edge (SC-006) to `tests/functional/CentreClaims.cpp`; workplaces that hide it are printed, not failed, and close REQ-306 in `docs/requirements/civic-centre.md`
+- [X] T029 [P] [US2] Extend `tests/CentreLookTests.cpp`: the angles of the hands at 0:00, 3:00, 9:45 and 23:59, four faces turned outward, lit in the dark
+- [X] T030 [US2] Add faces and hands to `app/CentreLook.cpp` and draw them at every level of detail from `app/CityStatic.cpp`
+- [X] T031 [US2] Link the organization's page in `app/InspectorOrganization.cpp` and the building's page in `app/Inspector.cpp` to each other (FR-011)
+- [X] T032 [US2] Add the claim that the tower is seen above the homes from every edge (SC-006) to `tests/functional/CentreClaims.cpp`; workplaces that hide it are printed, not failed, and close REQ-306 in `docs/requirements/civic-centre.md`
 - [ ] T033 [US2] **STOP**: ask the user to look at the town as in quickstart.md "In the game", points 1 and 2; record what they say in the REQ-306 entry of `docs/requirements/civic-centre.md`
 
 **Checkpoint**: the city has a landmark that works.

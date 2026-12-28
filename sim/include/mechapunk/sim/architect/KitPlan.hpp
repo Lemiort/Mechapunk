@@ -47,6 +47,10 @@ inline constexpr int kLabStyles = 19;
 // City Hall's floors with rooms, and where the top of its tower narrows.
 inline constexpr std::uint32_t kCityHallBlockFloors = 8;
 inline constexpr std::uint32_t kCityHallShaftFloors = 35;
+// The clock on the shaft: the height of its middle and the reach of its rim, in
+// meters, between the ribs and under the cornice.
+inline constexpr float kClockHeightMeters = 103.5F;
+inline constexpr float kClockRadiusMeters = 7.4F;
 
 // How the walls of a block are opened.
 enum class FacadeKit : std::uint8_t {

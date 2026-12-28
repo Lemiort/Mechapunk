@@ -1,0 +1,8 @@
+# The rim of City Hall's clock, a bar for every hour, those of 12, 3, 6 and 9
+# broader, and the boss the hands turn on. It lies on centre_clock_face.
+def bar(i, w, l) = box(w, l, 0.2, at=((6.4 - l / 2) * sin(i * pi / 6), (6.4 - l / 2) * cos(i * pi / 6), 0.36), rot=(0, 0, -30 * i))
+centre_clock_rim = cyl(7.4, 0.6, segs=64, axis=z, at=(0, 0, 0.2))
+  | cut(cyl(6.8, 1.0, segs=64, axis=z, at=(0, 0, 0.2)))
+  | add([bar(i, 0.4, 1.1) for i in range(12)])
+  | add([bar(3 * i, 0.8, 1.7) for i in range(4)])
+  | add(cyl(0.6, 0.7, segs=24, axis=z, at=(0, 0, 0.55)))

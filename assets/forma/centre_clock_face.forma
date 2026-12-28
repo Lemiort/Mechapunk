@@ -1,0 +1,3 @@
+# The pale face of City Hall's clock, seven meters from its middle to its edge. It
+# hangs on the wall behind it at z 0 and looks along +z.
+centre_clock_face = cyl(7.0, 0.4, segs=64, axis=z, at=(0, 0, 0.1))

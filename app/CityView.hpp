@@ -451,6 +451,10 @@ private:
     ParkPlan parks_;
     // The central square on its block, once: it never changes. REQ-303
     void AddSquare();
+    // The clock on City Hall's tower: its faces once, its hands every frame, at
+    // every level of detail and not while the building is open. REQ-306
+    void AddClock();
+    void SubmitClock(RenderQueue& queue, double renderTick, sim::EntityId open) const;
     ModelSet<CentrePiece, kCentrePieces> centreMeshes_;
     // Grass, trees and benches on a park's lot (task X, step X6b2).
     // REQ-168

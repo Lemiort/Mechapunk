@@ -2,7 +2,7 @@
 
 // REQ-303
 // How the central square looks: paving, planted beds, trees, benches, lamps
-// and the monument. Pure: everything is in meters about the middle of the
+// and the monument; and the clock on City Hall's tower. Pure: everything is in meters about the middle of the
 // square, x to the east and z to the south, so that the city and the viewer
 // draw the same square and tests read it without a graphics card.
 
@@ -18,7 +18,7 @@
 namespace mechapunk {
 
 // The centre's models, in models/centre/.
-enum class CentrePiece : std::uint8_t { MonumentPlinth, MonumentFigure, Count };
+enum class CentrePiece : std::uint8_t { MonumentPlinth, MonumentFigure, ClockFace, ClockRim, Count };
 inline constexpr std::size_t kCentrePieces = static_cast<std::size_t>(CentrePiece::Count);
 [[nodiscard]] const char* CentrePieceName(CentrePiece piece);
 
@@ -56,5 +56,23 @@ struct SquareSeat {
 [[nodiscard]] std::vector<ObjectDraw> MonumentDraws();
 // The whole square.
 [[nodiscard]] std::vector<ObjectDraw> SquareDraws();
+
+// REQ-306
+// The clock: a face on each side of the tower's shaft, in meters about the
+// middle of City Hall's lot. Its height and reach stand in KitPlan.hpp.
+inline constexpr float kClockWallMeters = 12.0F;  // The shaft's wall.
+// How far a face with its hands stands out from the wall.
+inline constexpr float kClockDepthMeters = 0.9F;
+
+// How far the hands have turned from 12, clockwise as one reads them.
+struct ClockHands {
+    float hourDegrees{};
+    float minuteDegrees{};
+};
+[[nodiscard]] ClockHands HandsAt(double minuteOfDay);
+// The four faces with their rims, which never move.
+[[nodiscard]] std::vector<ObjectDraw> ClockFaceDraws();
+// The hour and the minute hand of each face, in the faces' order.
+[[nodiscard]] std::vector<ObjectDraw> ClockHandDraws(double minuteOfDay);
 
 }  // namespace mechapunk

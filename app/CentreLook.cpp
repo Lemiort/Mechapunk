@@ -25,6 +25,12 @@ constexpr vec3 kStone{0.27F, 0.26F, 0.25F};
 constexpr vec3 kDarkStone{0.16F, 0.16F, 0.18F};
 constexpr vec3 kLawn{0.16F, 0.32F, 0.17F};
 constexpr vec3 kBronze{0.42F, 0.27F, 0.13F};
+constexpr vec3 kClockFace{0.92F, 0.84F, 0.62F};
+constexpr vec3 kClockHand{0.03F, 0.03F, 0.035F};
+
+// The sides of the tower as the clock's faces look: south, east, north, west.
+constexpr std::array<vec3, 4> kClockSides{
+    {{0.0F, 0.0F, 1.0F}, {1.0F, 0.0F, 0.0F}, {0.0F, 0.0F, -1.0F}, {-1.0F, 0.0F, 0.0F}}};
 
 constexpr float kLot = static_cast<float>(sim::kSquareLotMeters);
 // The base paves the margin round the lot too, up to the pavements.
@@ -117,6 +123,8 @@ const char* CentrePieceName(CentrePiece piece) {
     switch (piece) {
         case CentrePiece::MonumentPlinth: return "centre_monument_plinth";
         case CentrePiece::MonumentFigure: return "centre_monument_figure";
+        case CentrePiece::ClockFace: return "centre_clock_face";
+        case CentrePiece::ClockRim: return "centre_clock_rim";
         case CentrePiece::Count: break;
     }
     return "";
@@ -155,6 +163,53 @@ std::vector<ObjectDraw> MonumentDraws() {
     };
     return {piece(CentrePiece::MonumentPlinth, kDarkStone, Finish::Matte, Pattern::Concrete),
             piece(CentrePiece::MonumentFigure, kBronze, Finish::Metal, Pattern::None)};
+}
+
+// REQ-306
+ClockHands HandsAt(double minuteOfDay) {
+    return {.hourDegrees = static_cast<float>(std::fmod(minuteOfDay, 720.0) * 0.5),
+            .minuteDegrees = static_cast<float>(std::fmod(minuteOfDay, 60.0) * 6.0)};
+}
+
+std::vector<ObjectDraw> ClockFaceDraws() {
+    std::vector<ObjectDraw> draws;
+    for (const vec3 out : kClockSides) {
+        const Transform at{.position = (out * kClockWallMeters) + vec3{0.0F, kClockHeightMeters, 0.0F},
+                           .rotationDegrees = {0.0F, glm::degrees(std::atan2(out.x, out.z)), 0.0F},
+                           .scale = vec3(1.0F)};
+        // The face glows at any hour; by day the sun outshines it.
+        draws.push_back({.mesh = std::string{"models/centre/"} + CentrePieceName(CentrePiece::ClockFace),
+                         .transform = at,
+                         .color = kClockFace,
+                         .glow = kClockFace * 1.2F});
+        draws.push_back({.mesh = std::string{"models/centre/"} + CentrePieceName(CentrePiece::ClockRim),
+                         .transform = at,
+                         .color = kClockHand,
+                         .finish = Finish::Metal});
+    }
+    return draws;
+}
+
+std::vector<ObjectDraw> ClockHandDraws(double minuteOfDay) {
+    const ClockHands hands = HandsAt(minuteOfDay);
+    std::vector<ObjectDraw> draws;
+    for (const vec3 out : kClockSides) {
+        // A box that stands on the middle of the face and leans clockwise as
+        // one sees it from outside: about z on the south and north faces,
+        // about x on the other two.
+        const auto hand = [&](float degrees, float length, float width, float away) {
+            const bool alongX = out.x != 0.0F;
+            draws.push_back({.mesh = {},
+                             .transform = {.position = (out * (kClockWallMeters + away)) +
+                                                       vec3{0.0F, kClockHeightMeters, 0.0F},
+                                           .rotationDegrees = {-degrees * out.x, 0.0F, -degrees * out.z},
+                                           .scale = {alongX ? 0.12F : width, length, alongX ? width : 0.12F}},
+                             .color = kClockHand});
+        };
+        hand(hands.hourDegrees, 3.8F, 0.8F, 0.58F);
+        hand(hands.minuteDegrees, 5.9F, 0.5F, 0.76F);
+    }
+    return draws;
 }
 
 std::vector<ObjectDraw> SquareDraws() {

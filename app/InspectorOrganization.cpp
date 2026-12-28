@@ -109,6 +109,13 @@ std::optional<InspectorRequest> DrawOrganization(const Selection& selection,
     const sim::Organization& organization = *found;
     const EconomyFrame& economy = *frame.economy;
     ImGui::TextDisabled("%s", KindOf(organization).c_str());
+    // REQ-306
+    if (const auto& centre = city.City().centre;
+        organization.kind == sim::OrganizationKind::Government && centre.has_value()) {
+        ImGui::TextUnformatted("Sits in:");
+        ImGui::SameLine();
+        follow(BuildingLink(city, centre->cityHall, ""));
+    }
 
     // Facts and yesterday's books.
     if (ImGui::BeginTable("facts", 2, ImGuiTableFlags_SizingStretchProp)) {

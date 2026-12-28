@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <iterator>
 #include <map>
 #include <utility>
 
@@ -82,6 +83,7 @@ bool ObjectView::Offers(const Object& object) {
         case ObjectKind::Park:
         case ObjectKind::Square:
         case ObjectKind::Monument:
+        case ObjectKind::Clock:
         case ObjectKind::Sign:
         case ObjectKind::Item:
         case ObjectKind::Train:
@@ -110,6 +112,15 @@ std::vector<ObjectDraw> ObjectView::DrawsOf(const Object& object, const ObjectSt
         }
         case ObjectKind::Square: return SquareDraws();
         case ObjectKind::Monument: return MonumentDraws();
+        case ObjectKind::Clock: {
+            // At ten past ten, as on a watch in a shop window.
+            std::vector<ObjectDraw> clock = ClockFaceDraws();
+            std::ranges::move(ClockHandDraws((10.0 * 60.0) + 10.0), std::back_inserter(clock));
+            for (ObjectDraw& draw : clock) {
+                draw.transform.position.y -= kClockHeightMeters - kClockRadiusMeters;
+            }
+            return clock;
+        }
         case ObjectKind::Train: return TrainObjectDraws(state.train);
         case ObjectKind::Platform: return MetroObjectDraws(PlatformSample());
         case ObjectKind::Viaduct: return MetroObjectDraws(ViaductSample());

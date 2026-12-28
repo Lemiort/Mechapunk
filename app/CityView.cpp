@@ -269,6 +269,7 @@ CityView::CityView(const sim::City& city, std::uint64_t seed,
     DrawParks();
     AddSquare();
     BuildStaticBatches();
+    AddClock();
 }
 
 float CityView::SidingOffset(const sim::MetroLine& line, std::uint32_t train) {
@@ -500,6 +501,7 @@ void CityView::Submit(RenderQueue& queue, const WorldFrame& frame,
     buildings_.Submit(queue, eye, kS, selection.building.value);
     tracks_.Submit(queue, eye, kS);
     SubmitStationRoofs(queue);
+    SubmitClock(queue, renderTick, selection.building);
 
     const float figureScale = kS * streetFigureScale;
     // Drivers on shift. Within a crew room (one per line) the drivers of a

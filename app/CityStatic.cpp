@@ -166,6 +166,45 @@ void CityView::AddSquare() {
     }
 }
 
+// REQ-306
+void CityView::AddClock() {
+    const auto hall = city_.centre ? shapes_.find(city_.centre->cityHall.value) : shapes_.end();
+    if (hall == shapes_.end()) {
+        return;
+    }
+    const std::vector<ObjectDraw> faces = ClockFaceDraws();
+    for (std::size_t index = 0; index < faces.size(); ++index) {
+        // Every face is followed by its rim.
+        const Mesh* mesh = centreMeshes_.Of(index % 2 == 0 ? CentrePiece::ClockFace : CentrePiece::ClockRim);
+        if (mesh == nullptr) {
+            continue;
+        }
+        const ObjectDraw& draw = faces[index];
+        statics_.push_back({.mesh = mesh,
+                            .transform = {.position = hall->second.center + (draw.transform.position * kS),
+                                          .rotationDegrees = draw.transform.rotationDegrees,
+                                          .scale = vec3(kS)},
+                            .material = draw.glow == vec3(0.0F)
+                                            ? assets_.palette->Get(draw.color, draw.finish)
+                                            : assets_.palette->GetGlowing(draw.color, draw.glow, draw.finish)});
+    }
+    BatchStaticsFor(hall->first);
+}
+
+void CityView::SubmitClock(RenderQueue& queue, double renderTick, sim::EntityId open) const {
+    const auto hall = city_.centre ? shapes_.find(city_.centre->cityHall.value) : shapes_.end();
+    if (hall == shapes_.end() || open.value == hall->first) {
+        return;
+    }
+    for (const ObjectDraw& draw : ClockHandDraws(std::fmod(renderTick, static_cast<double>(sim::kMinutesPerDay)))) {
+        queue.SubmitOpaqueMesh(*assets_.cube,
+                               {.position = hall->second.center + (draw.transform.position * kS),
+                                .rotationDegrees = draw.transform.rotationDegrees,
+                                .scale = draw.transform.scale * kS},
+                               assets_.palette->Get(draw.color, draw.finish));
+    }
+}
+
 void CityView::AddStreetLamps(std::size_t firstEdge) {
     const PropModel& lamp = Prop(PropKind::StreetLamp);
     for (const sim::CityEdge& edge : std::span{city_.edges}.subspan(firstEdge)) {

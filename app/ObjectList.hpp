@@ -37,6 +37,7 @@ enum class ObjectKind : std::uint8_t {
     Park,
     Square,
     Monument,
+    Clock,
     Sign,
     Train,
     Platform,

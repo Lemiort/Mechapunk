@@ -103,6 +103,7 @@ std::vector<Object> MakeObjects() {
     add(ObjectGroup::Street, "park", ObjectKind::Park);
     add(ObjectGroup::Street, "central square", ObjectKind::Square);
     add(ObjectGroup::Street, "monument", ObjectKind::Monument);
+    add(ObjectGroup::Street, "city hall clock", ObjectKind::Clock);
     add(ObjectGroup::Street, "sign", ObjectKind::Sign);
     add(ObjectGroup::Metro, "train", ObjectKind::Train);
     add(ObjectGroup::Metro, "station platform", ObjectKind::Platform);
