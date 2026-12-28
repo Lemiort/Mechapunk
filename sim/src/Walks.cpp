@@ -147,6 +147,9 @@ std::vector<RouteStep> World::PlanRoute(const Robot& robot, EntityId fromRoomId,
             step.building = building.id;
             step.car = ride->car;
             step.place = ride->place;
+            // Release finds the place by its floors.
+            step.fromFloor = fromFloor;
+            step.toFloor = toFloor;
             if (!elevator) {
                 elevators_.Release(step, building.floors, rules);
             }

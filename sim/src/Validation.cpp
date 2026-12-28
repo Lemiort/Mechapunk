@@ -305,6 +305,9 @@ std::expected<void, std::string> ValidateWorldState(const WorldState& state) {
     if (auto newcomers = ValidateNewcomers(state); !newcomers) {
         return newcomers;
     }
+    if (auto music = ValidatePerformance(state); !music) {
+        return music;
+    }
     if (auto items = ValidateItems(state); !items) {
         return items;
     }

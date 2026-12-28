@@ -18,8 +18,8 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | world | 22k | `World.hpp`, `Robot.hpp`, `WorldInternal.hpp`, `World.cpp`, `Behaviour.cpp`, `Residents.cpp`, `WorldTests.cpp` |
 | arrivals | 18k | `World.hpp`, `WorldInternal.hpp`, `Arrivals.cpp`, `WorldTests.cpp` |
 | outings | 18k | `World.hpp`, `WorldInternal.hpp`, `Outings.cpp`, `WorldTests.cpp` |
-| officer-patrols | 16k | `World.hpp`, `WorldInternal.hpp`, `BehaviourPatrols.cpp`, `WorldTests.cpp` |
-| walks | 21k | `World.hpp`, `Trip.hpp`, `WorldInternal.hpp`, `Walks.cpp`, `Transit.cpp`, `TransitTests.cpp` |
+| officer-patrols | 17k | `World.hpp`, `WorldInternal.hpp`, `BehaviourPatrols.cpp`, `WorldTests.cpp` |
+| walks | 22k | `World.hpp`, `Trip.hpp`, `WorldInternal.hpp`, `Walks.cpp`, `Transit.cpp`, `TransitTests.cpp` |
 | routes | 5k | `Ids.hpp`, `Route.hpp`, `Route.cpp`, `RouteTests.cpp` |
 | elevators | 16k | `City.hpp`, `Route.hpp`, `Elevators.hpp`, `Elevators.cpp`, `ElevatorTests.cpp`, `NavigationTests.cpp` |
 | boarding | 11k | `Timetable.hpp`, `Route.hpp`, `Boarding.hpp`, `Boarding.cpp`, `BoardingTests.cpp` |
@@ -36,7 +36,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | city-streets | 16k | `World.hpp`, `City.hpp`, `CityRouting.cpp`, `CityStreetTests.cpp` |
 | city-styles | 10k | `City.hpp`, `City.cpp`, `CityStyle.cpp`, `CityStyleTests.cpp` |
 | city-venues | 16k | `City.hpp`, `Random.hpp`, `Venues.hpp`, `World.hpp`, `CityVenueStyleTests.cpp` |
-| validation | 20k | `World.hpp`, `Validation.cpp`, `Describe.cpp`, `ValidationTests.cpp` |
+| validation | 21k | `World.hpp`, `Validation.cpp`, `Describe.cpp`, `ValidationTests.cpp` |
 | record-validation | 11k | `World.hpp`, `WorldInternal.hpp`, `ValidationRecords.cpp` |
 | robot-validation | 4k | `Robot.hpp`, `Body.hpp`, `WorldInternal.hpp`, `ValidationRobot.cpp` |
 | guideway-validation | 12k | `Guideway.hpp`, `TrackLaying.hpp`, `City.hpp`, `ValidationGuideway.cpp` |
@@ -45,7 +45,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | settlement | 17k | `World.hpp`, `Economy.hpp`, `EconomyInternal.hpp`, `Settlement.cpp` |
 | property | 20k | `World.hpp`, `Economy.hpp`, `EconomyInternal.hpp`, `Property.cpp`, `HousingTests.cpp` |
 | founding | 22k | `World.hpp`, `Economy.hpp`, `EconomyInternal.hpp`, `Founding.cpp`, `Banks.cpp`, `Corporations.cpp`, `BanksTests.cpp` |
-| units | 19k | `World.hpp`, `Economy.hpp`, `EconomyInternal.hpp`, `Units.cpp`, `VenueTests.cpp` |
+| units | 20k | `World.hpp`, `Economy.hpp`, `EconomyInternal.hpp`, `Units.cpp`, `VenueTests.cpp` |
 | venue-firms | 20k | `World.hpp`, `Economy.hpp`, `EconomyInternal.hpp`, `VenueFirms.cpp`, `VenueFirmsTests.cpp` |
 | statistics | 23k | `Economy.hpp`, `EconomyInternal.hpp`, `EconomyStatistics.cpp`, `Statistics.hpp`, `StatisticsInternal.hpp`, `Statistics.cpp`, `StatisticsChronicle.cpp`, `StatisticsConstruction.cpp` |
 | statistics-transport | 3k | `StatisticsInternal.hpp`, `StatisticsTransport.cpp`, `LineLists.hpp` |
@@ -168,10 +168,10 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | construction-demand | 17k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `World.hpp`, `ConstructionDemandTests.cpp` |
 | site-office | 19k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `World.hpp`, `SiteOfficeTests.cpp` |
 | site-supplies | 18k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `World.hpp`, `SiteSuppliesTests.cpp` |
-| construction-counters | 17k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `World.hpp`, `ConstructionCountersTests.cpp` |
+| construction-counters | 18k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `World.hpp`, `ConstructionCountersTests.cpp` |
 | construction-workplaces | 18k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `World.hpp`, `ConstructionWorkplacesTests.cpp` |
 | construction-homes | 18k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `World.hpp`, `ConstructionHomesTests.cpp` |
-| construction-floors | 19k | `Construction.hpp`, `ConstructionFloors.cpp`, `ConstructionRules.hpp`, `World.hpp`, `ConstructionTests.cpp` |
+| construction-floors | 20k | `Construction.hpp`, `ConstructionFloors.cpp`, `ConstructionRules.hpp`, `World.hpp`, `ConstructionTests.cpp` |
 | construction-demolition | 24k | `Construction.hpp`, `ConstructionDemolition.cpp`, `ConstructionRules.hpp`, `World.hpp`, `StagedCityTests.cpp` |
 | construction-redevelopment | 22k | `Construction.hpp`, `ConstructionRedevelopment.cpp`, `ConstructionRules.hpp`, `World.hpp`, `ConstructionRedevelopmentTests.cpp` |
 | construction-sites | 16k | `Construction.hpp`, `ConstructionSites.cpp`, `ConstructionRules.hpp`, `World.hpp` |
@@ -204,7 +204,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | centre-look | 9k | `CentreLook.hpp`, `CentreLook.cpp`, `CentreLookTests.cpp`, `CityHallKitTests.cpp` |
 | square-spots | 6k | `SquareSpots.hpp`, `SquareSpots.cpp`, `CitySquare.cpp`, `SquareSpotsTests.cpp` |
 | room-spots | 6k | `RoomSpots.hpp`, `RoomSpots.cpp`, `Interior.hpp`, `SimulationHost.hpp`, `RoomSpotsTests.cpp` |
-| square-life | 5k | `CentreSettings.hpp`, `Venues.hpp`, `Weather.hpp`, `SquareLife.cpp`, `SquareLifeTests.cpp` |
+| square-life | 9k | `CentreSettings.hpp`, `Venues.hpp`, `Weather.hpp`, `Performance.hpp`, `SquareLife.cpp`, `SquareLifeTests.cpp`, `SquareMusicTests.cpp` |
 | intercity-train | 6k | `IntercityTrain.hpp`, `IntercityTrain.cpp`, `IntercityTrainTests.cpp`, `ModelBounds.hpp` |
 | intercity | 9k | `Intercity.hpp`, `CentreSettings.hpp`, `Guideway.hpp`, `Intercity.cpp`, `IntercityTests.cpp` |
 | intercity-view | 11k | `IntercityWay.hpp`, `IntercityWay.cpp`, `IntercityTrain.hpp`, `StationHall.hpp`, `CityIntercity.cpp`, `CityMetroInternal.hpp`, `Intercity.hpp`, `IntercityWayTests.cpp` |
@@ -242,7 +242,7 @@ anonymous namespace. `docs/MODULES.md` says which files to open for a task.
 | `World.cpp` | Construction, `FromState`, `Step` (the midnight order), `RunFor`, `UpdateNeeds`, `IsGuestTrip`, `WalkOf` |
 | `Behaviour.cpp` | A robot's day: commutes (`ScheduleNextCommute`, `NextShiftStart`, `MaxCommuteLead`), `PlanAtHome`, `IsDayOff`, `LatestHomeTick` |
 | `Arrivals.cpp` | A robot's arrival: `Act` (acting when its time comes) and `Arrive` (what a walk's end does) |
-| `SquareLife.cpp` | The central square: what a visit gives in dry weather and in rain, and leaving when rain begins (REQ-311) |
+| `SquareLife.cpp` | The central square: what a visit gives in dry weather and in rain, and leaving when rain begins (REQ-311); the evening's music and its tips (REQ-312) |
 | `Outings.cpp` | `Decide`: where a robot goes in its time off (the venues scored by relief, walk, price and company) |
 | `BehaviourPatrols.cpp` | An officer on shift: `NextPatrolAt`, `Patrol` (which venue an officer walks out to, and back) |
 | `Walks.cpp` | `StartWalk`: the trip a robot sets off on (walk or metro, the fare, the ride's fields, the route's steps, the `Departed` event) |

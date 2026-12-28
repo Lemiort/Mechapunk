@@ -166,6 +166,7 @@ void World::Step() {
             Act(robot);
         }
     }
+    PlayMusic();
 }
 
 void World::RunFor(Tick minutes) {

@@ -57,6 +57,7 @@ add_executable(sim_tests
     CityVenueStyleTests.cpp    CityWorkplacesTests.cpp
     CentreTests.cpp
     SquareLifeTests.cpp
+    SquareMusicTests.cpp
     IntercityTests.cpp
     LandTests.cpp
     SeedTownTests.cpp

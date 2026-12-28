@@ -149,10 +149,10 @@
 
 ### REQ-312 (CC11): performers and tips
 
-- [ ] T064 [P] [US4] Extend `tests/SquareLifeTests.cpp`: at most one performs, only on dry evenings; watchers have more fun than visitors without music; tips leave the watcher and reach the performer, and money adds up; rain, the time and the performer's own plans end it; a save during a performance goes on
-- [ ] T065 [US4] Create `sim/include/mechapunk/sim/Performance.hpp` with data-model.md `Performance.performer`, `Performance.startedAt`, `Performance.endsAt` and `Performance.tips`, and validate it in `sim/src/ValidationCentre.cpp`
-- [ ] T066 [US4] Add the performance to `sim/src/SquareLife.cpp`, with data-model.md `Settings.square.performFromMinute`, `Settings.square.performToMinute`, `Settings.square.performMinutes`, `Settings.square.performStartPercent`, `Settings.square.musicFunPercent`, `Settings.square.tipPercent` and `Settings.square.maxTip` in `sim/src/Settings.cpp`
-- [ ] T067 [US4] Bump the save, run quickstart.md "Balance", and close REQ-312 in `docs/requirements/civic-centre.md`
+- [X] T064 [P] [US4] Extend `tests/SquareLifeTests.cpp`: at most one performs, only on dry evenings; watchers have more fun than visitors without music; tips leave the watcher and reach the performer, and money adds up; rain, the time and the performer's own plans end it; a save during a performance goes on
+- [X] T065 [US4] Create `sim/include/mechapunk/sim/Performance.hpp` with data-model.md `Performance.performer`, `Performance.startedAt`, `Performance.endsAt` and `Performance.tips`, and validate it in `sim/src/ValidationCentre.cpp`
+- [X] T066 [US4] Add the performance to `sim/src/SquareLife.cpp`, with data-model.md `Settings.square.performFromMinute`, `Settings.square.performToMinute`, `Settings.square.performMinutes`, `Settings.square.performStartPercent`, `Settings.square.musicFunPercent`, `Settings.square.tipPercent` and `Settings.square.maxTip` in `sim/src/Settings.cpp`
+- [X] T067 [US4] Bump the save, run quickstart.md "Balance", and close REQ-312 in `docs/requirements/civic-centre.md`
 
 ### REQ-313 (CC12): seen on the square
 

@@ -5,6 +5,7 @@
 #include <vector>
 
 #include "mechapunk/sim/Elevators.hpp"
+#include "mechapunk/sim/Save.hpp"
 #include "mechapunk/sim/World.hpp"
 
 namespace sim = mechapunk::sim;
@@ -215,3 +216,23 @@ TEST(Elevators, ForgettingThePastChangesNoBooking) {
     }
 }
 }  // namespace
+
+// A robot whom the stairs bring there sooner gives its place in the lift back:
+// at any hour the city goes on as the one just loaded from its save does, which
+// knows only the rides that robots are on.
+// REQ-081
+TEST(Elevators, NoPlaceStaysTakenByOneWhoTookTheStairs) {
+    // Lifts for one, so that every place counts.
+    sim::SimSettings settings;
+    settings.nav.elevatorPlaces = 1;
+    sim::World world = sim::World::Generate({.seed = 6, .robots = 2000, .settings = settings});
+    world.RunFor(sim::kMinutesPerDay);
+    for (int hour = 0; hour < 24; hour += 3) {
+        world.RunFor(3 * sim::kMinutesPerHour);
+        auto loaded = sim::World::FromState(world.State());
+        ASSERT_TRUE(loaded) << loaded.error();
+        world.RunFor(60);
+        loaded->RunFor(60);
+        EXPECT_TRUE(sim::SerializeWorld(world.State()) == sim::SerializeWorld(loaded->State())) << "after hour " << hour;
+    }
+}

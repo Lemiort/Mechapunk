@@ -60,6 +60,7 @@ void World::Act(Robot& robot) {
         case RobotActivity::Visiting:
             --reserved_[robot.location.value];
             --guests_[robot.location.value];
+            TipPerformer(robot);
             // What it bought is in its hands as it leaves (task L, step L10).
             if (const auto shop = rooms_.Find(robot.location)) {
                 if (shop->room->kind == RoomKind::Shop) {

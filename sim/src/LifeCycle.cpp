@@ -135,6 +135,10 @@ void World::Scrap(EntityId id) {
         }
         ReleaseRoute(robot.route);
     }
+    // REQ-312
+    if (state_.performance && state_.performance->performer == id) {
+        state_.performance.reset();
+    }
     Emit({.tick = state_.tick,
           .kind = EventKind::Scrapped,
           .robot = robot.id,

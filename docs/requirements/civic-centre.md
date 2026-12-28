@@ -18,20 +18,9 @@ What and why: the city had no middle, City Hall had no building, and newcomers a
 - REQ-309 | Whoever joins a city comes by an intercity train. At midnight newcomers are chosen, each with a free home and perhaps a job kept for them (`expected`), and seated on the day's trains; a full train leaves the rest for the next day. When the train stops they join the robots, their savings are created and they walk home. Kept homes and jobs count as taken wherever homes and jobs are given, let, priced or taken down. Towns of 120 days, seeds 1 to 20: 361 robots before, 356.6 on average after (331 to 358); out of work 5.8 before, 6.8 after; treasury 5777 before, 7236 after, nothing owed (SC-004) | `World::ExpectNewcomer`, `World::AdmitNewcomers`, `HomesTaken` (`sim/src/Newcomers.cpp`), `World::CountMarketHomes`; `tests/NewcomersTests.cpp`, `CentreClaims.EverybodyWhoJoinsComesByTrain`
 - REQ-310 | A newcomer sits in its seat as the train comes in, waits there until the doors are open, and walks through its door, along the platform, over the deck, down the stairs and out of the hall to the street, with no gap between the parts and at a walking pace | `StepKind::Alight`, `AlightWay`, `HallWay`, `SeatAtPlatform` (`app/StationHall.cpp`), `WayOffTrain` (`app/IntercityTrain.cpp`); `StationHall.NewcomersWalkFromTheirSeatsToTheStreet`, `RouteWalks.ANewcomersWayBeginsInItsSeatAndHasNoGap`
 - REQ-311 | The central square is a place to go: 120 may be there at once, day and night, for nothing; company makes a visitor less lonely, and robots without a credit go too. It is no business: no price, firm, staff, closing or founding. In rain a visit is worth `square.rainPercent` of a dry one, and when rain begins the visitors walk away within five minutes. Everybody has a place of its own, on a bench or in a group that stands and talks, and walks there and back round whatever stands on the square | `CanVisit`, `PriceOfVisit` (`Venues.hpp`), `VisitEffects`, `LeaveSquareForRain` (`sim/src/SquareLife.cpp`), `SquareSpots`, `SquareWay` (`app/SquareSpots.cpp`), `AssignRoomSpots` (`app/RoomSpots.cpp`), `app/CitySquare.cpp`; `SquareLife.*`, `SquareSpots.*`, `RoomSpots.*`
+- REQ-312 | On a dry evening (`square.performFromMinute` to `performToMinute`) one visitor of the square may begin to play, one at most at a time, rather one that likes synth music. While it plays a visit is more fun (`square.musicFunPercent` of a cinema's), and those who leave may tip it from their budget of the day (`tipPercent`, `maxTip`). The time, rain, or the performer leaving or being scrapped ends it; a saved game goes on playing | `Performance` (`Performance.hpp`), `World::PlayMusic`, `World::TipPerformer`, `VisitEffects` (`sim/src/SquareLife.cpp`), `ValidatePerformance` (`sim/src/ValidationCentre.cpp`); `SquareMusic.*`
 
 ## Open and paused steps
-
-#### REQ-312 (Open): CC11 - Performers and tips
-
-- Status: Open (planned 2026-12-28, dispatchable)
-- Module(s): square-life, settings
-- Save change: yes - the next free version (84 when planned); never at once with another save change
-- Depends on: REQ-311
-- Meets: FR-024, FR-026..028 of `specs/008-civic-centre/spec.md`
-- Do: Once every ten minutes on a dry evening, with nobody playing, one visitor may begin (`square.performStartPercent`); robots that like synth music are preferred. Watchers gain fun and may tip as they leave, from their budget for the day. Rain, the time or the performer's own plans end it.
-- Tests: Extend `tests/SquareLifeTests.cpp`: at most one performs, only on dry evenings; watchers have more fun than visitors without music; tips leave the watcher and reach the performer, and money adds up; rain, the time and the performer's own plans end it; a save during a performance goes on
-- Check: build, ctest, budget, and the 40 day run of quickstart.md "Balance".
-- Open files: those the tasks of this step name in `specs/008-civic-centre/tasks.md`.
 
 #### REQ-313 (Open): CC12 - Life on the square drawn, and its page
 

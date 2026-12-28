@@ -34,6 +34,18 @@ struct SquareSettings {
     // What the heaviest rain leaves of what a visit does for a robot; lighter
     // rain leaves more.
     std::int64_t rainPercent{25};
+    // On a dry evening between these minutes of the day a visitor may begin to
+    // play: the chance every ten minutes, and how long it plays at most.
+    // REQ-312
+    std::int64_t performFromMinute{1080};
+    std::int64_t performToMinute{1320};
+    std::int64_t performStartPercent{25};
+    std::int64_t performMinutes{60};
+    // The fun of listening, of that of a cinema.
+    std::int64_t musicFunPercent{50};
+    // How many listeners tip as they leave, and the most they give.
+    std::int64_t tipPercent{30};
+    std::int64_t maxTip{3};
 
     bool operator==(const SquareSettings&) const = default;
 };

@@ -12,6 +12,8 @@
 #include "mechapunk/sim/Centre.hpp"
 #include "mechapunk/sim/City.hpp"
 #include "mechapunk/sim/Intercity.hpp"
+#include "mechapunk/sim/Performance.hpp"
+#include "mechapunk/sim/World.hpp"
 
 namespace mechapunk::sim {
 
@@ -114,6 +116,24 @@ std::expected<void, std::string> ValidateCentre(const City& city) {
     }
     if (!city.intercity || !IsTheLineLaid(*city.intercity, LayIntercity(city))) {
         return fail("The intercity line does not run from the station along its strip");
+    }
+    return {};
+}
+
+// REQ-312
+std::expected<void, std::string> ValidatePerformance(const WorldState& state) {
+    if (!state.performance) {
+        return {};
+    }
+    const Performance& music = *state.performance;
+    const auto performer = std::ranges::find(state.robots, music.performer, &Robot::id);
+    const Building* square = state.city.centre ? state.city.FindBuilding(state.city.centre->square) : nullptr;
+    if (square == nullptr || performer == state.robots.end() || performer->activity != RobotActivity::Visiting ||
+        performer->location != square->rooms.front().id) {
+        return std::unexpected("Music on the square by nobody who is there");
+    }
+    if (music.startedAt > state.tick || music.endsAt <= state.tick || music.tips < 0 || state.weather.rain > 0) {
+        return std::unexpected("Music on the square at the wrong time");
     }
     return {};
 }

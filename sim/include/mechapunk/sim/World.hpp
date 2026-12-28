@@ -29,6 +29,7 @@
 #include "mechapunk/sim/Items.hpp"
 #include "mechapunk/sim/Metro.hpp"
 #include "mechapunk/sim/Newcomers.hpp"
+#include "mechapunk/sim/Performance.hpp"
 #include "mechapunk/sim/Random.hpp"
 #include "mechapunk/sim/RideMemory.hpp"
 #include "mechapunk/sim/Robot.hpp"
@@ -73,6 +74,9 @@ struct WorldState {
     // REQ-309
     // On their way to the city, sorted by id.
     std::vector<Newcomer> expected;
+    // REQ-312
+    // The music on the square, while somebody plays.
+    std::optional<Performance> performance;
     // Scrapped robots someone remembers, sorted by id.
     std::vector<DepartedRobot> departed;
     // REQ-007
@@ -308,6 +312,12 @@ private:
     [[nodiscard]] NeedEffects VisitEffects(RoomKind kind, const VenueRules& rules, std::uint32_t others) const;
     // Rain empties the square: its visitors go elsewhere within minutes.
     void LeaveSquareForRain();
+    // Ends the music on the square when its time is up or the performer has
+    // gone, and on a dry evening lets a visitor begin.
+    // REQ-312
+    void PlayMusic();
+    // A listener leaving while the music plays may tip the performer.
+    void TipPerformer(Robot& listener);
     void Act(Robot& robot);
     void Arrive(Robot& robot);
     // An officer at the station: out to a venue on the hour, or wait.
