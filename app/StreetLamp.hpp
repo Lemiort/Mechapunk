@@ -16,12 +16,18 @@ inline constexpr glm::vec3 kStreetLampBulbMeters{0.0F, 5.82F, 1.45F};
 inline constexpr float kStreetLampCutoff = 62.0F;
 inline constexpr glm::vec3 kStreetLampColor{1.2F, 0.94F, 0.6F};
 
-// The spot under a bulb at `bulb` (world units), dark until it is given a
-// color. As bright under the lamp as the lamps were before they fell off with
-// distance: the pavement is the bulb's height away.
-[[nodiscard]] inline SpotLight StreetLampSpot(const glm::vec3& bulb) {
+// A bulb that shines straight down on the floor `above` below it (world units).
+struct HungLamp {
+    glm::vec3 bulb{0.0F};
+    float above{};
+};
+
+// The spot under a lamp, dark until it is given a color. As bright under the
+// lamp as the lamps were before they fell off with distance.
+[[nodiscard]] inline SpotLight StreetLampSpot(const HungLamp& lamp) {
+    const glm::vec3& bulb = lamp.bulb;
     return SpotLight(bulb.x, 0.0F, bulb.z, 0.0F, 0.0F, 0.0F, bulb.x, bulb.y, bulb.z, kStreetLampCutoff,
-                     WorldIntensity(bulb.y * bulb.y));
+                     WorldIntensity(lamp.above * lamp.above));
 }
 
 }  // namespace mechapunk

@@ -29,6 +29,9 @@ TEST(ShopSigns, AShopsSignHangsOverItsDoorClearOfTheGlass) {
     for (const std::uint64_t seed : {11U, 12U, 13U}) {
         const sim::World world = sim::World::Generate({.seed = seed, .robots = 800});
         for (const sim::Building& building : world.State().city.buildings) {
+            if (!mechapunk::HasKit(building.style)) {
+                continue;  // The station has no plan of rooms.
+            }
             const mechapunk::KitParams params = mechapunk::DrawnParamsOf(building);
             const auto pieces = mechapunk::GenerateBuilding(params);
             const auto signs = mechapunk::ShopSignsOf(building, params, pieces);

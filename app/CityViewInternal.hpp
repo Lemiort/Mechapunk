@@ -94,6 +94,9 @@ inline bool KindHasNeonSign(sim::RoomKind kind) {
 // pool stay dark.
 constexpr std::size_t kLampPool = 32;
 
+// How far the ground goes on past the outermost streets, in meters.
+inline constexpr float kGroundBeyondMeters = 120.0F;
+
 // Sun height in [-1, 1]: rises at 06:00, highest at 13:00, sets at 20:00.
 inline float SunHeight(double minuteOfDay) {
     constexpr double kSunrise = 6.0 * 60.0;

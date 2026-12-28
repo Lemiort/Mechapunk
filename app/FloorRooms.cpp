@@ -406,6 +406,11 @@ std::vector<RoomPlan> RoomsOfFloor(const sim::Building& building, const Interior
             rect = UnitRectOf(replan, floor, *plan.unit);
         } else if (floorPlan != nullptr) {
             rect = UnitlessRectOf(*read, *floorPlan);
+        } else if (!HasKit(building.style)) {
+            // The station's hall is all of its lot (REQ-308).
+            const float half = static_cast<float>(building.lotWidth) * 0.5F;
+            const float deep = static_cast<float>(building.lotDepth) * 0.5F;
+            rect = {.x0 = -half, .x1 = half, .z0 = -deep, .z1 = deep};
         }
         plan.minimum = {rect.x0, 0.0F, rect.z0};
         plan.maximum = {rect.x1, kWallHeightMeters, rect.z1};

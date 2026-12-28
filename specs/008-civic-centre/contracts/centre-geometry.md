@@ -47,4 +47,4 @@ In a town the dormitory stands on the west side and the workshop on the east, ea
 
 - Track at 14 m. Platforms of 80 m inside the hall. The train is 78 m long and has a cab at both ends.
 - Time from the tunnel mouth to the platform follows from the distance to the station; the simulation starts a train 4 km out, where the strip ends.
-- The tunnel mouth stands at the edge of the ground, but never more than 4 km out, however large the city grows. The view hides every car beyond it.
+- The tunnel mouth stands at the edge of the ground, but never beyond the end of the 4 km track less the length of a train, however large the city grows. The view hides every car beyond it.

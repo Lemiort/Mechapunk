@@ -45,7 +45,7 @@ ObjectView::ObjectView(RenderAssets& assets, Scene& scene, ModelCache& models, f
       robot_(assets, unitsPerMeter, "robots"), lamp_(scene.GetSpotLights().size()), beams_(lamp_ + 1), saloons_(scene.GetPointLights().size()) {
     // A spot's strength is set by the height it is made at, so it is made at
     // the height the bulb hangs, not where it waits.
-    scene_.AddSpotLight(StreetLampSpot(kStreetLampBulbMeters * unitsPerMeter));
+    scene_.AddSpotLight(StreetLampSpot({.bulb = kStreetLampBulbMeters * unitsPerMeter, .above = kStreetLampBulbMeters.y * unitsPerMeter}));
     for (int car = 0; car < 2; ++car) {
         scene_.AddSpotLight(SpotLight(0.0F, kHidden.y, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, kHidden.y, 0.0F,
                                       kHeadlampCutoff, WorldIntensity(0.0F)));

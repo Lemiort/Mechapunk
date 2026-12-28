@@ -3,7 +3,9 @@
 
 #include "StationHall.hpp"
 
+#include <algorithm>
 #include <string>
+#include <utility>
 
 #include <glm/ext/vector_float3.hpp>
 
@@ -82,11 +84,6 @@ ObjectDraw LookOf(StationPiece piece) {
     return draw;
 }
 
-// What closes the hall from above.
-bool OfTheVault(StationPiece piece) {
-    return piece == StationPiece::Glass || piece == StationPiece::Bars || piece == StationPiece::Roof;
-}
-
 void AddTrack(float x, std::vector<ObjectDraw>& draws) {
     const auto add = [&](const char* mesh, vec3 at, vec3 color, Finish finish) {
         draws.push_back({.mesh = mesh,
@@ -148,12 +145,18 @@ const char* StationPieceName(StationPiece piece) {
     return "";
 }
 
+bool OfTheVault(const ObjectDraw& draw) {
+    return std::ranges::any_of(std::array{StationPiece::Glass, StationPiece::Bars, StationPiece::Roof}, [&](StationPiece piece) {
+        return draw.mesh == std::string{"models/centre/"} + StationPieceName(piece);
+    });
+}
+
 std::vector<ObjectDraw> StationHallDraws(bool open) {
     std::vector<ObjectDraw> draws;
     for (std::size_t index = 0; index < kStationPieces; ++index) {
-        const auto piece = static_cast<StationPiece>(index);
-        if (!open || !OfTheVault(piece)) {
-            draws.push_back(LookOf(piece));
+        ObjectDraw draw = LookOf(static_cast<StationPiece>(index));
+        if (!open || !OfTheVault(draw)) {
+            draws.push_back(std::move(draw));
         }
     }
     for (const float x : kStationTracks) {

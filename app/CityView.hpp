@@ -9,6 +9,7 @@
 #include <memory>
 #include <optional>
 #include <span>
+#include <string>
 #include <tuple>
 #include <unordered_map>
 #include <utility>
@@ -39,6 +40,7 @@
 #include "Selection.hpp"
 #include "SimulationHost.hpp"
 #include "InfraLook.hpp"
+#include "StreetLamp.hpp"
 #include "LabVertex.hpp"
 #include "ModelSet.hpp"
 #include "TrackCells.hpp"
@@ -442,9 +444,10 @@ private:
     // the city now is; the parks and the metro are redrawn whole by UpdateCity.
     void AddGrownStreets(std::size_t firstEdge);
     // Batches drawn apart from the others, so each can be replaced whole: the
-    // ground, each square of parks and the metro. Keys no entity id reaches.
+    // ground, each square of parks, the metro and the station. Keys no entity id reaches.
     static constexpr std::uint64_t kGroundBatch = ~std::uint64_t{0};
     static constexpr std::uint64_t kMetroBatch = ~std::uint64_t{0} - 2;
+    static constexpr std::uint64_t kStationBatch = ~std::uint64_t{0} - 3;
     void BatchApart(std::uint64_t key, const std::function<void()>& draw);
     void DrawGround();
     void DrawParks();
@@ -456,6 +459,21 @@ private:
     void AddClock();
     void SubmitClock(RenderQueue& queue, double renderTick, sim::EntityId open) const;
     ModelSet<CentrePiece, kCentrePieces> centreMeshes_;
+    // The central station, the intercity track with its tunnel mouth, and the
+    // train on it (CityIntercity.cpp). REQ-308
+    struct PlacedDraw {
+        StaticItem item;
+        float opacity{1.0F};
+        bool vault{false};  // Left out while the station is open.
+    };
+    [[nodiscard]] const Mesh* NamedMesh(const std::string& name);
+    [[nodiscard]] std::optional<PlacedDraw> PlacedOf(const ObjectDraw& draw, glm::vec3 origin);
+    void AddStation();
+    void AddIntercityTrack();
+    void SubmitIntercity(RenderQueue& queue, const sim::IntercitySettings& timetable, double renderTick);
+    std::map<std::string, std::unique_ptr<Mesh>> namedMeshes_;
+    std::vector<PlacedDraw> stationPanes_;
+    float tunnelMouth_{};  // On z, in meters.
     // Grass, trees and benches on a park's lot (task X, step X6b2).
     // REQ-168
     void AddPark(sim::LandRect lot, sim::Pcg32& random);
@@ -599,7 +617,7 @@ private:
     std::vector<UnitSign> unitSigns_;
     std::vector<NeonLight> neons_;
     // Bulbs of the street lamps, which shine straight down.
-    std::vector<glm::vec3> streetLamps_;
+    std::vector<HungLamp> streetLamps_;
     // Point lights reserved for the lamps of the open floor.
     std::size_t lampPoolStart_{};
     // How many of `streetLamps_` already have a spot light in the scene.

@@ -85,6 +85,7 @@ add_library(mechapunk_layout STATIC
     app/InfraLook.cpp
     app/CentreLook.cpp
     app/IntercityTrain.cpp
+    app/IntercityWay.cpp
     app/StationHall.cpp)
 target_include_directories(mechapunk_layout PUBLIC app)
 target_link_libraries(mechapunk_layout PUBLIC nee::nee mechapunk::sim)
@@ -111,6 +112,7 @@ add_executable(mechapunk
     app/CityRobots.cpp
     app/CityStatic.cpp
     app/CityStationRoofs.cpp
+    app/CityIntercity.cpp
     app/CityNavigation.cpp
     app/CityPicking.cpp
     app/LabLines.cpp
@@ -261,6 +263,7 @@ add_executable(mechapunk-building-trial
     tools/building_trial/Buildings.cpp
     tools/building_trial/Changes.cpp
     tools/building_trial/Costs.cpp
+    tools/building_trial/Centre.cpp
     tools/building_trial/Draws.cpp
     tools/building_trial/Pictures.cpp
     tools/building_trial/Stage.cpp
@@ -282,6 +285,7 @@ add_executable(mechapunk-building-trial
     app/CityRobots.cpp
     app/CityStatic.cpp
     app/CityStationRoofs.cpp
+    app/CityIntercity.cpp
     app/CityNavigation.cpp
     app/CityPicking.cpp
     app/LabLines.cpp
@@ -324,6 +328,7 @@ add_executable(mechapunk-facade-bake
     app/CityRobots.cpp
     app/CityStatic.cpp
     app/CityStationRoofs.cpp
+    app/CityIntercity.cpp
     app/CityNavigation.cpp
     app/CityPicking.cpp
     app/LabLines.cpp

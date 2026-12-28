@@ -110,6 +110,9 @@ TEST(InteriorCut, RoomsStandInTheirReplannedUnits) {
     const sim::City city = Generate(11, 250);
     std::size_t checked = 0;
     for (const sim::Building& building : city.buildings) {
+        if (!mechapunk::HasKit(building.style)) {
+            continue;  // The station has no plan of rooms.
+        }
         // A generated city holds no site: no project stands, so the re-plan
         // reads at the building's own height.
         const mechapunk::InteriorReplan replan = mechapunk::ReplanInterior(building, {});

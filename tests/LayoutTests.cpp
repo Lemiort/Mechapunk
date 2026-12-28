@@ -153,6 +153,9 @@ TEST(Layout, WaysOutPassThroughDoors) {
     const sim::World world = sim::World::Generate({.seed = 5, .robots = 300});
     std::size_t ways = 0;
     for (const sim::Building& building : world.State().city.buildings) {
+        if (!mechapunk::HasKit(building.style)) {
+            continue;  // The station has no plan of rooms.
+        }
         const mechapunk::InteriorReplan replan = mechapunk::ReplanInterior(building, {});
         for (std::uint32_t floor = 0; floor < building.floors; ++floor) {
             // The walls of every floor a way from this floor can walk on: a

@@ -148,8 +148,9 @@ void CityView::AddSquare() {
         AddStaticModel(Prop(prop.kind), at, prop.yawDegrees);
         if (prop.kind == PropKind::StreetLamp) {
             const float yaw = glm::radians(prop.yawDegrees);
-            streetLamps_.push_back(at + (vec3{std::sin(yaw), 0.0F, std::cos(yaw)} * kStreetLampBulb.z) +
-                                   vec3{0.0F, kStreetLampBulb.y, 0.0F});
+            streetLamps_.push_back({.bulb = at + (vec3{std::sin(yaw), 0.0F, std::cos(yaw)} * kStreetLampBulb.z) +
+                                            vec3{0.0F, kStreetLampBulb.y, 0.0F},
+                                    .above = kStreetLampBulb.y});
         }
     }
     centreMeshes_.Load(assets_.ground, "centre", CentrePieceName, prepared_);
@@ -237,8 +238,8 @@ void CityView::AddStreetLamps(std::size_t firstEdge) {
                 vec3{0.0F, kStreetHeight, 0.0F};
             const float yaw = glm::degrees(std::atan2(facing.x, facing.z));
             AddStaticModel(lamp, base, yaw);
-            streetLamps_.push_back(base + (facing * kStreetLampBulb.z) +
-                                   vec3{0.0F, kStreetLampBulb.y, 0.0F});
+            streetLamps_.push_back({.bulb = base + (facing * kStreetLampBulb.z) + vec3{0.0F, kStreetLampBulb.y, 0.0F},
+                                    .above = kStreetLampBulb.y});
         }
     }
 }

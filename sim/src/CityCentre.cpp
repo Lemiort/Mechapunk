@@ -12,6 +12,7 @@
 #include <vector>
 
 #include "mechapunk/sim/City.hpp"
+#include "mechapunk/sim/Intercity.hpp"
 #include "mechapunk/sim/Land.hpp"
 #include "mechapunk/sim/architect/BuildingPlan.hpp"
 #include "mechapunk/sim/architect/CityHallPlan.hpp"
@@ -132,6 +133,28 @@ void RaiseCityHall(City& city, EntityIdAllocator& ids, std::uint32_t deskArea) {
     }
     city.centre.value().cityHall = hall.id;
     city.buildings.push_back(std::move(hall));
+}
+
+// REQ-308
+void RaiseStation(City& city, EntityIdAllocator& ids) {
+    Building station{.id = ids.Allocate(),
+                     .name = "Central Station",
+                     .kind = BuildingKind::Civic,
+                     .style = BuildingStyle::CentralStation,
+                     .shift = {},
+                     .rooms = {}};
+    station.floors = 1;
+    station.lotWidth = kStationWidthMeters;
+    station.lotDepth = kStationDepthMeters;
+    station.frontage = FrontageAtSquare(city, SquareSide::South, station.lotWidth);
+    station.entrance = EntranceOf(city, station.frontage, station.lotWidth);
+    station.rooms.push_back({.id = ids.Allocate(),
+                             .name = "Station Hall",
+                             .kind = RoomKind::StationHall,
+                             .capacity = kStationHallPlaces});
+    city.centre.value().station = station.id;
+    city.buildings.push_back(std::move(station));
+    city.intercity = LayIntercity(city);
 }
 
 std::size_t BuildingsButCivic(const City& city) {

@@ -56,6 +56,7 @@ add_executable(sim_tests
     CityStyleTests.cpp
     CityVenueStyleTests.cpp    CityWorkplacesTests.cpp
     CentreTests.cpp
+    IntercityTests.cpp
     LandTests.cpp
     SeedTownTests.cpp
     StreetsTests.cpp
@@ -113,6 +114,7 @@ add_executable(
     ParkPlanTests.cpp
     CentreLookTests.cpp
     IntercityTrainTests.cpp
+    IntercityWayTests.cpp
     StationHallTests.cpp
     CityHallInteriorTests.cpp
     OfficeFloorsTests.cpp

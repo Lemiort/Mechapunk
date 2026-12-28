@@ -53,7 +53,7 @@ BuildingBatches BuildingTrial::TakeBuildings(CityView& view, const sim::City& ci
                                              std::vector<trial::TrialBuilding>& buildings) {
     for (const sim::Building& building : city.buildings) {
         const auto shape = view.shapes_.find(building.id.value);
-        if (shape == view.shapes_.end() || shape->second.scaffold) {
+        if (shape == view.shapes_.end() || shape->second.scaffold || !HasKit(building.style)) {
             continue;
         }
         buildings.push_back(trial::MakeBuilding(

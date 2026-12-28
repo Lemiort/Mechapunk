@@ -12,6 +12,7 @@
 #include "mechapunk/sim/BuildingKinds.hpp"
 #include "mechapunk/sim/Centre.hpp"
 #include "mechapunk/sim/Guideway.hpp"
+#include "mechapunk/sim/Intercity.hpp"
 #include "mechapunk/sim/Ids.hpp"
 #include "mechapunk/sim/Settings.hpp"
 #include "mechapunk/sim/Random.hpp"
@@ -181,6 +182,7 @@ struct City {
     Guideway guideway;
     std::vector<TransitLine> lines;
     std::optional<CityCentre> centre;  // REQ-302
+    std::optional<IntercityLine> intercity;  // REQ-308: with the station.
 
     [[nodiscard]] const Building* FindBuilding(EntityId id) const noexcept;
 };

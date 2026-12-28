@@ -62,6 +62,9 @@ TEST(PlanWays, EveryWayOutReachesThePavement) {
     for (const std::uint64_t seed : {11ULL, 12ULL, 13ULL, 14ULL}) {
         const sim::City city = Generate(seed, 300);
         for (const sim::Building& building : city.buildings) {
+            if (!mechapunk::HasKit(building.style)) {
+                continue;  // The station has no plan of rooms.
+            }
             const mechapunk::InteriorReplan replan = mechapunk::ReplanInterior(building, {});
             for (std::uint32_t floor = 0; floor < building.floors; ++floor) {
                 const mechapunk::InteriorRead& read =

@@ -58,6 +58,8 @@ constexpr double kMessageSeconds = 3.0;
 constexpr double kClickTolerance = 6.0;
 // Looking into a building: close and steep, so walls hide little.
 constexpr float kInteriorDistance = 2.2F;
+// The station's hall is seen whole.
+constexpr float kHallDistance = 7.0F;
 constexpr float kInteriorPitch = 58.0F;
 // Looking at one robot.
 constexpr float kRobotViewDistance = 0.8F;

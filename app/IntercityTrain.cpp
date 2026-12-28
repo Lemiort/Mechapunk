@@ -9,6 +9,7 @@
 #include <numbers>
 #include <string>
 
+#include <glm/geometric.hpp>
 #include <glm/trigonometric.hpp>
 
 #include "Sockets.hpp"
@@ -20,7 +21,7 @@ namespace {
 
 using glm::vec3;
 
-constexpr vec3 kWhite{0.8F, 0.82F, 0.84F};
+constexpr vec3 kWhite{0.52F, 0.54F, 0.56F};
 constexpr vec3 kBlue{0.025F, 0.07F, 0.26F};
 constexpr vec3 kRed{0.7F, 0.05F, 0.04F};
 constexpr vec3 kSeat{0.1F, 0.14F, 0.32F};
@@ -124,79 +125,106 @@ const std::vector<float>& IntercityDoors() {
     return doors;
 }
 
-std::vector<ObjectDraw> IntercityDraws(vec3 origin, vec3 forward, const TrainChoice& choice) {
+IntercityPoses PosesOnStraight(vec3 origin, vec3 forward) {
+    IntercityPoses cars;
+    for (std::size_t index = 0; index < cars.size(); ++index) {
+        cars.at(index) = {.position = origin + (forward * kIntercityCars.at(index).along), .forward = forward};
+    }
+    return cars;
+}
+
+std::vector<ObjectDraw> IntercityDraws(const IntercityPoses& cars, const TrainChoice& choice) {
     std::vector<ObjectDraw> draws;
-    const PropFrame train{.origin = origin, .forward = forward};
-    const auto add = [&](IntercityPiece piece, vec3 offset, bool facesBack) -> ObjectDraw& {
-        ObjectDraw& draw = draws.emplace_back(LookOf(piece));
-        draw.transform = At(train.Attach({.offset = offset, .facesBack = facesBack}, 1.0F));
-        return draw;
-    };
     const float spin = std::fmod(choice.rolled / kWheelRadiusMeters, 2.0F * std::numbers::pi_v<float>);
-    for (const IntercityCar& car : kIntercityCars) {
+    for (std::size_t index = 0; index < cars.size(); ++index) {
         using enum IntercityPiece;
-        const vec3 middle{0.0F, 0.0F, car.along};
+        if (cars.at(index).hidden) {
+            continue;
+        }
+        const IntercityCar& car = kIntercityCars.at(index);
+        const PropFrame frame{.origin = cars.at(index).position, .forward = cars.at(index).forward};
+        const auto add = [&](IntercityPiece piece, vec3 offset, bool facesBack) -> ObjectDraw& {
+            ObjectDraw& draw = draws.emplace_back(LookOf(piece));
+            draw.transform = At(frame.Attach({.offset = offset, .facesBack = facesBack}, 1.0F));
+            return draw;
+        };
         for (const IntercityPiece piece :
              car.cab ? std::initializer_list<IntercityPiece>{Nose, NoseBand, NoseLine, NoseGlass, NoseSeats, NoseUnder, NoseLights}
                      : std::initializer_list<IntercityPiece>{Middle, MiddleBand, MiddleLine, MiddleGlass, MiddleSeats,
                                                              MiddleUnder, MiddleLights}) {
-            add(piece, middle, car.turned);
+            add(piece, vec3(0.0F), car.turned);
         }
         // White at the end that leads, red at the other.
         if (const CarLamps lamps = LampsOfCar(choice.lamps, !car.turned); car.cab && lamps != CarLamps::None) {
-            ObjectDraw& draw = add(Lamps, middle, car.turned);
+            ObjectDraw& draw = add(Lamps, vec3(0.0F), car.turned);
             draw.color = lamps == CarLamps::Head ? vec3{1.0F, 1.0F, 1.0F} : vec3{1.0F, 0.05F, 0.05F};
             draw.glow = draw.color * kGlow;
             draw.finish = Finish::Gloss;
         }
         for (const float bogie : car.cab ? kCabBogies : kMiddleBogies) {
             for (const float axle : {-kAxle, kAxle}) {
-                const float along = car.along + (car.turned ? -bogie : bogie) + axle;
-                Transform at = At(train.Attach({.offset = {0.0F, kAxleMeters, along}}, 1.0F));
+                Transform at = At(frame.Attach({.offset = {0.0F, kAxleMeters, (car.turned ? -bogie : bogie) + axle}}, 1.0F));
                 at.rotationDegrees.x = glm::degrees(spin);
                 draws.push_back({.mesh = "models/metro/metro_wheelset", .transform = at, .color = kSteel, .finish = Finish::Metal});
             }
         }
-    }
-    for (std::size_t next = 1; next < kIntercityCars.size(); ++next) {
-        const IntercityCar& ahead = kIntercityCars.at(next - 1);
-        add(IntercityPiece::Gangway,
-            {0.0F, 0.0F, ahead.along - ((ahead.cab ? kIntercityNoseMeters : kIntercityMiddleMeters) * 0.5F)}, false);
-    }
-    for (const float side : {-1.0F, 1.0F}) {  // -1 the right of the way it faces, +1 the left.
-        const bool opens = side < 0.0F ? choice.side == 0 : choice.side == 1;
-        const float open = opens ? std::clamp(choice.doors, 0.0F, 1.0F) : 0.0F;
-        const float out = kDoorPlane + (kDoorOut * std::min(open / kPlugShare, 1.0F));
-        const float slide = kIntercityDoorMeters * std::max(0.0F, (open - kPlugShare) / (1.0F - kPlugShare));
-        for (const float door : IntercityDoors()) {
-            // Toward the middle of the train, where every car has wall enough.
-            const vec3 at{side * out, kIntercityFloorMeters, door + (door > 0.0F ? -slide : slide)};
-            add(IntercityPiece::Door, at, false);
-            add(IntercityPiece::DoorBand, at, false);
-            add(IntercityPiece::DoorGlass, at, false);
+        // The bellows to the car behind.
+        if (index + 1 < cars.size() && !cars.at(index + 1).hidden) {
+            const IntercityPose& behind = cars.at(index + 1);
+            const auto half = [](const IntercityCar& of) { return (of.cab ? kIntercityNoseMeters : kIntercityMiddleMeters) * 0.5F; };
+            const vec3 back = frame.origin - (frame.forward * half(car));
+            const vec3 front = behind.position + (behind.forward * half(kIntercityCars.at(index + 1)));
+            draws.emplace_back(LookOf(Gangway)).transform =
+                At({.origin = (back + front) * 0.5F, .forward = glm::normalize(frame.forward + behind.forward)});
+        }
+        for (const float side : {-1.0F, 1.0F}) {  // -1 the right of the way it faces, +1 the left.
+            const bool opens = side < 0.0F ? choice.side == 0 : choice.side == 1;
+            const float open = opens ? std::clamp(choice.doors, 0.0F, 1.0F) : 0.0F;
+            const float out = kDoorPlane + (kDoorOut * std::min(open / kPlugShare, 1.0F));
+            const float slide = kIntercityDoorMeters * std::max(0.0F, (open - kPlugShare) / (1.0F - kPlugShare));
+            for (const float door : car.cab ? kCabDoors : kMiddleDoors) {
+                const float along = car.turned ? -door : door;
+                // Toward the middle of the train, where every car has wall enough.
+                const vec3 at{side * out, kIntercityFloorMeters, along + (car.along + along > 0.0F ? -slide : slide)};
+                add(Door, at, false);
+                add(DoorBand, at, false);
+                add(DoorGlass, at, false);
+            }
         }
     }
     return draws;
 }
 
-TrainLamps IntercityLampsOf(vec3 origin, vec3 forward, const TrainChoice& choice) {
+TrainLamps IntercityLampsOf(const IntercityPoses& cars, const TrainChoice& choice) {
     TrainLamps lamps;
     if (choice.lamps == CarLamps::None) {
         return lamps;
     }
-    const PropFrame train{.origin = origin, .forward = forward};
-    for (const IntercityCar& car : kIntercityCars) {
+    for (std::size_t index = 0; index < cars.size(); ++index) {
+        const IntercityCar& car = kIntercityCars.at(index);
+        if (cars.at(index).hidden) {
+            continue;
+        }
+        const PropFrame frame{.origin = cars.at(index).position, .forward = cars.at(index).forward};
         if (!car.cab) {
-            lamps.saloons.push_back(train.At({0.0F, 3.4F, car.along}, 1.0F));
+            lamps.saloons.push_back(frame.At({0.0F, 3.4F, 0.0F}, 1.0F));
         } else if (LampsOfCar(choice.lamps, !car.turned) == CarLamps::Head) {
             const float way = car.turned ? -1.0F : 1.0F;
-            const float end = kIntercityTrainMeters * 0.5F;
-            lamps.beams.push_back({.headlamp = train.At({0.0F, 1.5F, way * (end + 0.1F)}, 1.0F),
-                                   .beamTarget = train.At({0.0F, kRailTopMeters, way * (end + kBeamMeters)}, 1.0F),
-                                   .saloon = train.At({0.0F, 3.4F, car.along}, 1.0F)});
+            const float end = kIntercityNoseMeters * 0.5F;
+            lamps.beams.push_back({.headlamp = frame.At({0.0F, 1.5F, way * (end + 0.1F)}, 1.0F),
+                                   .beamTarget = frame.At({0.0F, kRailTopMeters, way * (end + kBeamMeters)}, 1.0F),
+                                   .saloon = frame.At({0.0F, 3.4F, 0.0F}, 1.0F)});
         }
     }
     return lamps;
+}
+
+std::vector<ObjectDraw> IntercityDraws(vec3 origin, vec3 forward, const TrainChoice& choice) {
+    return IntercityDraws(PosesOnStraight(origin, forward), choice);
+}
+
+TrainLamps IntercityLampsOf(vec3 origin, vec3 forward, const TrainChoice& choice) {
+    return IntercityLampsOf(PosesOnStraight(origin, forward), choice);
 }
 
 }  // namespace mechapunk

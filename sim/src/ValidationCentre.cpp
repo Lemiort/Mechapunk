@@ -3,6 +3,7 @@
 // "CityCentre" in specs/008-civic-centre/data-model.md.
 
 #include <algorithm>
+#include <cstdint>
 #include <expected>
 #include <format>
 #include <string>
@@ -10,8 +11,27 @@
 
 #include "mechapunk/sim/Centre.hpp"
 #include "mechapunk/sim/City.hpp"
+#include "mechapunk/sim/Intercity.hpp"
 
 namespace mechapunk::sim {
+
+namespace {
+
+// The line as it was laid. Lengths may differ by a hair between machines: they
+// are summed once, in floating point, when the track is laid.
+// REQ-308
+bool IsTheLineLaid(const IntercityLine& line, const IntercityLine& laid) {
+    const auto same = [](const TrackSegment& a, const TrackSegment& b) {
+        const std::uint32_t apart = a.lengthMm > b.lengthMm ? a.lengthMm - b.lengthMm : b.lengthMm - a.lengthMm;
+        return a.from == b.from && a.to == b.to && a.control1 == b.control1 && a.control2 == b.control2 &&
+               a.metersPerMinute == b.metersPerMinute && apart <= 2;
+    };
+    return line.platformMeters == laid.platformMeters && line.track.nodes == laid.track.nodes &&
+           std::ranges::equal(line.track.segments, laid.track.segments, same) &&
+           line.track.crossings == laid.track.crossings && line.track.platforms == laid.track.platforms;
+}
+
+}  // namespace
 
 std::expected<void, std::string> ValidateCentre(const City& city) {
     const auto fail = [](std::string message) { return std::unexpected(std::move(message)); };
@@ -34,6 +54,9 @@ std::expected<void, std::string> ValidateCentre(const City& city) {
         }
     }
     if (!city.centre) {
+        if (city.intercity) {
+            return fail("An intercity line without a station");
+        }
         return {};
     }
     const CityCentre& centre = *city.centre;
@@ -61,9 +84,9 @@ std::expected<void, std::string> ValidateCentre(const City& city) {
         return fail("The metro's stop at the square is not at its south-west corner");
     }
     // The lot of a building that stands is no longer kept free, so an id that
-    // names nothing would give its land away. The square and the station are
-    // not built yet.
-    if (centre.square.IsValid() || centre.station.IsValid()) {
+    // names nothing would give its land away. The square is not
+    // built yet.
+    if (centre.square.IsValid()) {
         return fail("The centre names a building the city does not have");
     }
     // REQ-304
@@ -78,6 +101,17 @@ std::expected<void, std::string> ValidateCentre(const City& city) {
     if (strip.x0 != middle - (kStripWidthMeters / 2) || strip.x1 != middle + (kStripWidthMeters / 2) ||
         strip.z0 != at(2).z + kSquareBlockMeters || strip.z1 != strip.z0 + kStripLengthMeters) {
         return fail("The strip of the intercity track does not lie behind the station");
+    }
+    // REQ-308
+    const auto station = std::ranges::find(city.buildings, centre.station, &Building::id);
+    if (station == city.buildings.end() || station->style != BuildingStyle::CentralStation ||
+        station->lotWidth != kStationWidthMeters || station->lotDepth != kStationDepthMeters ||
+        station->frontage != FrontageAtSquare(city, SquareSide::South, kStationWidthMeters) ||
+        station->rooms.size() != 1 || station->rooms.front().kind != RoomKind::StationHall) {
+        return fail("The central station does not stand south of the square");
+    }
+    if (!city.intercity || !IsTheLineLaid(*city.intercity, LayIntercity(city))) {
+        return fail("The intercity line does not run from the station along its strip");
     }
     return {};
 }

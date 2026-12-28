@@ -42,6 +42,8 @@ inline constexpr std::uint32_t kCityHallWidthMeters = 90;
 inline constexpr std::uint32_t kCityHallDepthMeters = 60;
 inline constexpr std::uint32_t kStationWidthMeters = 60;
 inline constexpr std::uint32_t kStationDepthMeters = 110;
+// More than two full trains of newcomers.
+inline constexpr std::uint32_t kStationHallPlaces = 1000;
 inline constexpr std::int32_t kStripWidthMeters = 16;
 inline constexpr std::int32_t kStripLengthMeters = 4000;
 
@@ -90,6 +92,12 @@ void FixCentreGaps(std::uint32_t block, std::vector<std::int32_t>& columnGaps,
 // metres of its offices. The city must have a centre and no City Hall yet.
 // REQ-304
 void RaiseCityHall(City& city, EntityIdAllocator& ids, std::uint32_t deskArea);
+
+// Raises the central station south of the square, one hall for whoever comes by
+// train, and lays the intercity line that ends in it. The city must have a
+// centre and no station yet.
+// REQ-308
+void RaiseStation(City& city, EntityIdAllocator& ids);
 
 // The buildings that are not civic: what a town has built for itself, by which
 // it earns its metro (`metro.minBuildings`).

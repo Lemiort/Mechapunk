@@ -66,7 +66,7 @@ void Game::OpenBuilding(sim::EntityId building) {
     selection_ = {.building = building,
                   .floor = habitat && found->floors > 1 ? 1U : 0U};
     camera_.Focus(city_.FloorCenter(building, selection_.floor),
-                  kInteriorDistance);
+                  found != nullptr && !HasKit(found->style) ? kHallDistance : kInteriorDistance);
     camera_.SetPitch(kInteriorPitch);
 }
 

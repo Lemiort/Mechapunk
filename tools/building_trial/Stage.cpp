@@ -154,7 +154,7 @@ void Stage::Frame(Draw draw, const Camera& camera, double minute, glm::vec3 focu
     queue_.Clear();
     cast_->Begin(1.0F / 60.0F, true, frame_->directory);
     if (!leave_.rest) {
-        city_->Submit(queue_, *frame_, host_->RenderTick(), {.building = open_}, 1.0F, camera.GetPos());
+        city_->Submit(queue_, *frame_, tick_.value_or(host_->RenderTick()), {.building = open_}, 1.0F, camera.GetPos());
         const ShadowReach reach(camera.GetViewProjectionMatrix(), CityView::SunWay(minute));
         city_->SubmitTrains(queue_, reach);
         if (leave_.city) {

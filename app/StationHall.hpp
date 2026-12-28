@@ -56,6 +56,11 @@ inline constexpr float kStationPlatformTo = 55.0F;
 // Where the middle of a train at its platform is.
 inline constexpr float kStationTrainZ = 16.0F;
 
+// The top of the vault.
+inline constexpr float kStationHeightMeters = 40.0F;
+
+// What closes the hall from above, and is left out to look inside.
+[[nodiscard]] bool OfTheVault(const ObjectDraw& draw);
 // The hall with its tracks; `open` without the vault, to look inside.
 [[nodiscard]] std::vector<ObjectDraw> StationHallDraws(bool open);
 

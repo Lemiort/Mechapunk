@@ -91,6 +91,7 @@ public:
     RenderQueue queue_;
     Leave leave_;
     sim::EntityId open_;  // The building that is open.
+    std::optional<double> tick_;  // The minute the trains are drawn at, instead of the city's.
     std::function<void(Scene&)> tweak_;  // Runs before each picture is drawn.
 };
 
@@ -102,6 +103,8 @@ void CompareShadows(Stage& stage);
 void CompareHours(Stage& stage);
 void CompareOpened(Stage& stage);
 void Fly(Stage& stage);
+// The civic centre with its station and train (Centre.cpp).
+void ShowCentre(Stage& stage);
 // What changes, flights and the opening of a city cost (Changes.cpp).
 void MeasureChanges(Stage& stage);
 // What a picture's time is spent on (Costs.cpp).

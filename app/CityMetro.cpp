@@ -92,6 +92,7 @@ void CityView::DrawMetro() {
     BatchApart(kMetroBatch, [this] {
         AddGuideway();
         AddStations();
+        AddIntercityTrack();
     });
     tracks_.Batch();
 }

@@ -17,4 +17,16 @@ struct CivicSettings {
     bool operator==(const CivicSettings&) const = default;
 };
 
+// The timetable of the intercity trains (REQ-308).
+struct IntercitySettings {
+    std::int64_t trainsPerDay{6};
+    // When the first comes to a stand, the minutes from one to the next, and
+    // how long each stands.
+    std::int64_t firstArrivalMinute{420};
+    std::int64_t minutesBetween{180};
+    std::int64_t standMinutes{20};
+
+    bool operator==(const IntercitySettings&) const = default;
+};
+
 }  // namespace mechapunk::sim

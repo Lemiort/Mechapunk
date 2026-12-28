@@ -25,8 +25,7 @@
 namespace mechapunk::sim {
 
 // How crime and its policing run: the knobs a test turns to reach a corner
-// case fast (every pair robs, no gang hangs out at venues, officers never
-// patrol).
+// case fast.
 struct CrimeSettings {
     // B4: percent of the eligible pairs that try a robbery at all. An officer on
     // shift in the room turns such an attempt into an arrest (B5).
@@ -873,6 +872,7 @@ struct SimSettings {
     SocialSettings social;
     VenuesSettings venues;
     CivicSettings civic;
+    IntercitySettings intercity;
     MetroSettings metro;
     NavSettings nav;
     BodySettings body;

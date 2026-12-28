@@ -28,6 +28,7 @@ add_library(mechapunk_sim STATIC
     src/VenueFirms.cpp
     src/City.cpp
     src/CityCentre.cpp
+    src/Intercity.cpp
     src/CityGrid.cpp
     src/CityApartments.cpp
     src/CityBuildings.cpp

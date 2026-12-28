@@ -76,7 +76,7 @@ Valid when it is straight, level at 14 m, ends in the station and lies in the st
 | `city.seedGridSize` (was 3, from 3) | 4 | 4 | 9 |
 
 - `performFromMinute` is not after `performToMinute` (a line in `kPairs`).
-- A train that could not leave before midnight does not run that day; by the ranges the first one always runs.
+- A train that could not be gone from the city before midnight does not run that day; by the ranges the first one always runs.
 
 ## Not saved
 

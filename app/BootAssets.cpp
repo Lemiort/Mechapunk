@@ -14,6 +14,8 @@
 #include "BuildingKit.hpp"
 #include "ColorSpace.hpp"
 #include "CentreLook.hpp"
+#include "IntercityTrain.hpp"
+#include "StationHall.hpp"
 #include "InfraLook.hpp"
 #include "Mesh.hpp"
 #include "RobotStore.hpp"
@@ -242,6 +244,13 @@ void EnqueueBootAssets(AsyncAssetLoader& loader, BootAssets& assets) {
     // REQ-303
     for (std::size_t index = 0; index < kCentrePieces; ++index) {
         enqueueModel(ModelPath("centre", CentrePieceName(static_cast<CentrePiece>(index))), false);
+    }
+    // REQ-308
+    for (std::size_t index = 0; index < kStationPieces; ++index) {
+        enqueueModel(ModelPath("centre", StationPieceName(static_cast<StationPiece>(index))), false);
+    }
+    for (std::size_t index = 0; index < kIntercityPieces; ++index) {
+        enqueueModel(ModelPath("intercity", IntercityPieceName(static_cast<IntercityPiece>(index))), false);
     }
 }
 

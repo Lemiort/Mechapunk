@@ -29,6 +29,7 @@
 #include "CityViewInternal.hpp"
 #include "FacadeLook.hpp"
 #include "RobotCast.hpp"
+#include "StationHall.hpp"
 
 namespace mechapunk {
 namespace {
@@ -72,6 +73,12 @@ bool IsSite(const sim::Building& building) {
 // it as the scaffold a site is, though a building coming down holds no site
 // office room to say so. Projects are sorted by building id, so the lookup is
 // a binary search, the way `IsUnderConstruction` (Construction.hpp) does it.
+// How high it is drawn: the station's hall is one floor under a high vault.
+float HeightOf(const sim::Building& building) {
+    return building.style == sim::BuildingStyle::CentralStation ? kStationHeightMeters * kS
+                                                                : static_cast<float>(building.floors) * CityView::kFloorHeight;
+}
+
 bool IsDemolishing(const std::shared_ptr<const std::vector<sim::Project>>& projects,
                    const sim::Building& building) {
     if (projects == nullptr) {
@@ -137,7 +144,7 @@ void CityView::DrawGround() {
         // 120 m past the outermost streets, under the metro depots too: one
         // beyond the city's edge stands up to 102 m past a line's first station
         // (CityDepots.cpp).
-        const float groundSize = extent_ + (240.0F * kS);
+        const float groundSize = extent_ + (2.0F * kGroundBeyondMeters * kS);
         statics_.push_back({.mesh = assets_.plane.get(),
                             .transform = {.position = center_,
                                           .rotationDegrees = vec3(0.0F),
@@ -225,7 +232,7 @@ CityView::CityView(const sim::City& city, std::uint64_t seed,
         }
         const vec3 centerOnGround = LotCenterOnGround(city_, building, kS);
         const std::uint8_t facing = sim::FacingOf(city_, building.frontage);
-        const float height = static_cast<float>(building.floors) * kFloorHeight;
+        const float height = HeightOf(building);
         BuildingShape& shape = shapes_[building.id.value];
         shape = {.center = centerOnGround,
                  .height = height,
@@ -268,6 +275,7 @@ CityView::CityView(const sim::City& city, std::uint64_t seed,
     // Free street front gets parks (task X, step X6b2).
     DrawParks();
     AddSquare();
+    AddStation();
     BuildStaticBatches();
     AddClock();
 }
@@ -400,7 +408,7 @@ void CityView::AddBuilding(const sim::Building& building, const bool site) {
     // step X7c3), so no corner rule remains to fall back on.
     const vec3 centerOnGround = LotCenterOnGround(city_, building, kS);
     const std::uint8_t facing = sim::FacingOf(city_, building.frontage);
-    const float height = static_cast<float>(building.floors) * kFloorHeight;
+    const float height = HeightOf(building);
     shapes_[building.id.value] = {.center = centerOnGround,
                                   .height = height,
                                   .floors = building.floors,
@@ -569,6 +577,7 @@ void CityView::Submit(RenderQueue& queue, const WorldFrame& frame,
              .radius = kWalkerPickRadius * (scale / kS)});
     }
     PlaceTrains(renderTick);
+    SubmitIntercity(queue, frame.settings.intercity, renderTick);
     if (open != shapes_.end()) {
         SubmitInterior(queue, frame, renderTick, selection);
     }

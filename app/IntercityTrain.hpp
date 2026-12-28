@@ -62,13 +62,25 @@ struct IntercityCar {
 // Front to back.
 inline constexpr std::array<IntercityCar, 4> kIntercityCars{
     {{28.5F, true, false}, {9.0F, false, false}, {-9.0F, false, false}, {-28.5F, true, true}}};
+// Where a car stands: its middle over the track, and the way the train faces
+// there; not drawn while `hidden`.
+struct IntercityPose {
+    glm::vec3 position{0.0F};
+    glm::vec3 forward{0.0F, 0.0F, 1.0F};
+    bool hidden{false};
+};
+using IntercityPoses = std::array<IntercityPose, kIntercityCars.size()>;
+// The cars of a train on straight track with its middle at `origin`.
+[[nodiscard]] IntercityPoses PosesOnStraight(glm::vec3 origin, glm::vec3 forward);
 // Where the middles of the doors are along the train, the same on both sides.
 [[nodiscard]] const std::vector<float>& IntercityDoors();
 
-// The train with its middle over `origin`, the track's height, facing along
-// `forward` (level). Of `choice` it takes all but the number of cars.
-[[nodiscard]] std::vector<ObjectDraw> IntercityDraws(glm::vec3 origin, glm::vec3 forward, const TrainChoice& choice);
+// The train on level track. Of `choice` it takes all but the number of cars.
+[[nodiscard]] std::vector<ObjectDraw> IntercityDraws(const IntercityPoses& cars, const TrainChoice& choice);
 // Where its lamps light from: the head lamps, and the middle cars' ceilings.
+[[nodiscard]] TrainLamps IntercityLampsOf(const IntercityPoses& cars, const TrainChoice& choice);
+// The same with the train's middle at `origin`, on straight track.
+[[nodiscard]] std::vector<ObjectDraw> IntercityDraws(glm::vec3 origin, glm::vec3 forward, const TrainChoice& choice);
 [[nodiscard]] TrainLamps IntercityLampsOf(glm::vec3 origin, glm::vec3 forward, const TrainChoice& choice);
 
 }  // namespace mechapunk

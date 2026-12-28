@@ -107,13 +107,13 @@
 
 ### REQ-308 (CC7): the station, its track and its trains
 
-- [ ] T039 [P] [US3] Create `tests/IntercityTests.cpp`: the track is straight, level, inside the strip and only south of the square; trains keep the timetable, stop, leave from the other end and never share a track; east-west metro lines and streets pass below
-- [ ] T040 [P] [US3] Create `tests/StationHallTests.cpp`: the hall fits its lot and the whole train its platform; every car beyond the tunnel mouth is hidden, and the mouth stands where contracts/centre-geometry.md puts it, for a small city and for one past 4 km
-- [ ] T041 [US3] Create `sim/include/mechapunk/sim/Intercity.hpp` and `sim/src/Intercity.cpp`: data-model.md `IntercityLine.track` and `IntercityLine.platformMeters`, and the timetable from data-model.md `Settings.intercity.trainsPerDay`, `Settings.intercity.firstArrivalMinute`, `Settings.intercity.minutesBetween` and `Settings.intercity.standMinutes`; the ranges go into `sim/src/Settings.cpp`, and a test runs the timetable at both ends of each
-- [ ] T042 [US3] Raise the station with its `StationHall` in `sim/src/CityCentre.cpp`, owned by City Hall, and validate line and station in `sim/src/ValidationCentre.cpp`
-- [ ] T043 [US3] Create `app/StationHall.hpp` and `app/StationHall.cpp`: the hall's draws and where platforms, stairs and doors are
-- [ ] T044 [US3] Create `app/CityIntercity.cpp`: viaduct, trains, hall and tunnel mouth (research.md R6), called from `app/CityView.cpp`
-- [ ] T045 [US3] Bump the save, and close REQ-308 in `docs/requirements/civic-centre.md`
+- [X] T039 [P] [US3] Create `tests/IntercityTests.cpp`: the track is straight, level, inside the strip and only south of the square; trains keep the timetable, stop, leave from the other end and never share a track; east-west metro lines and streets pass below
+- [X] T040 [P] [US3] Create `tests/StationHallTests.cpp`: the hall fits its lot and the whole train its platform; every car beyond the tunnel mouth is hidden, and the mouth stands where contracts/centre-geometry.md puts it, for a small city and for one past 4 km
+- [X] T041 [US3] Create `sim/include/mechapunk/sim/Intercity.hpp` and `sim/src/Intercity.cpp`: data-model.md `IntercityLine.track` and `IntercityLine.platformMeters`, and the timetable from data-model.md `Settings.intercity.trainsPerDay`, `Settings.intercity.firstArrivalMinute`, `Settings.intercity.minutesBetween` and `Settings.intercity.standMinutes`; the ranges go into `sim/src/Settings.cpp`, and a test runs the timetable at both ends of each
+- [X] T042 [US3] Raise the station with its `StationHall` in `sim/src/CityCentre.cpp`, owned by City Hall, and validate line and station in `sim/src/ValidationCentre.cpp`
+- [X] T043 [US3] Create `app/StationHall.hpp` and `app/StationHall.cpp`: the hall's draws and where platforms, stairs and doors are
+- [X] T044 [US3] Create `app/CityIntercity.cpp`: viaduct, trains, hall and tunnel mouth (research.md R6), called from `app/CityView.cpp`
+- [X] T045 [US3] Bump the save, and close REQ-308 in `docs/requirements/civic-centre.md`
 
 ### REQ-309 (CC8) and REQ-310 (CC9): newcomers, pushed together
 
