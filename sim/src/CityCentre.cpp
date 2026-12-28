@@ -1,0 +1,137 @@
+// REQ-302
+// The civic centre on the land: see Centre.hpp.
+
+#include "mechapunk/sim/Centre.hpp"
+
+#include <cstdint>
+#include <optional>
+#include <vector>
+
+#include "mechapunk/sim/City.hpp"
+#include "mechapunk/sim/Land.hpp"
+
+namespace mechapunk::sim {
+
+std::optional<std::uint32_t> CentreBlock(std::uint32_t gridSize) noexcept {
+    if (gridSize < kLeastCentreGrid) {
+        return std::nullopt;
+    }
+    // The middle of the blocks, the lower one of an even number of them.
+    return (gridSize - 2) / 2;
+}
+
+void FixCentreGaps(std::uint32_t block, std::vector<std::int32_t>& columnGaps,
+                   std::vector<std::int32_t>& rowGaps) {
+    const auto fix = [](std::vector<std::int32_t>& gaps, std::size_t index, std::int32_t meters) {
+        if (index < gaps.size()) {
+            gaps[index] = meters;
+        }
+    };
+    fix(columnGaps, block - 1, kSquareFlankMeters);
+    fix(columnGaps, block, kSquareBlockMeters);
+    fix(columnGaps, block + 1, kSquareFlankMeters);
+    fix(rowGaps, block - 1, kSquareRampMeters);
+    fix(rowGaps, block, kSquareBlockMeters);
+    fix(rowGaps, block + 1, kSquareBlockMeters);
+    fix(rowGaps, block + 2, kSquareRampMeters);
+}
+
+bool CentreKeepsStreet(std::uint32_t block, std::uint32_t row, std::uint32_t column,
+                       bool alongX) noexcept {
+    if (alongX) {
+        const bool cityHalls = row == block && column == block;
+        const bool stations = row == block + 1 && column + 1 >= block && column <= block + 1;
+        return cityHalls || stations;
+    }
+    const bool east = column == block + 1 && row == block;
+    const bool west = column == block && row + 1 >= block && row <= block + 2;
+    return east || west;
+}
+
+CityCentre LayCentre(const City& city, std::uint32_t gridSize, std::uint32_t block) {
+    const std::uint32_t northWest = (block * gridSize) + block;
+    CityCentre centre;
+    centre.corners = {NodeId{northWest}, NodeId{northWest + 1}, NodeId{northWest + gridSize},
+                      NodeId{northWest + gridSize + 1}};
+    centre.interchange = centre.corners[2];
+    // The strip starts in the street behind the station, which no lot takes.
+    const CityNode& corner = city.nodes[centre.interchange.value];
+    const std::int32_t middle = corner.x + (kSquareBlockMeters / 2);
+    const std::int32_t start = corner.z + kSquareBlockMeters;
+    centre.strip = {.x0 = middle - (kStripWidthMeters / 2),
+                    .z0 = start,
+                    .x1 = middle + (kStripWidthMeters / 2),
+                    .z1 = start + kStripLengthMeters};
+    return centre;
+}
+
+namespace {
+
+// A frontage in the middle of a street between two corners of the square.
+Frontage InTheMiddle(NodeId from, NodeId to, std::int32_t side, std::uint32_t width) {
+    const std::uint32_t plot = width + (2 * static_cast<std::uint32_t>(kLotMarginMeters));
+    const auto street = static_cast<std::uint32_t>(kSquareBlockMeters);
+    return {.from = from, .to = to, .side = side, .offset = plot < street ? (street - plot) / 2 : 0};
+}
+
+}  // namespace
+
+Frontage FrontageAtSquare(const City& city, SquareSide side, std::uint32_t width) {
+    // Streets are stored from west to east and from north to south; the right
+    // of the first is south, of the second west (Land.hpp, decision 4).
+    const auto& corners = city.centre.value().corners;
+    switch (side) {
+        case SquareSide::North: return InTheMiddle(corners[0], corners[1], -1, width);
+        case SquareSide::South: return InTheMiddle(corners[2], corners[3], 1, width);
+        case SquareSide::West: return InTheMiddle(corners[0], corners[2], 1, width);
+        case SquareSide::East: break;
+    }
+    return InTheMiddle(corners[1], corners[3], -1, width);
+}
+
+Frontage SquareFrontage(const City& city) {
+    const auto& corners = city.centre.value().corners;
+    return InTheMiddle(corners[2], corners[3], -1, kSquareLotMeters);
+}
+
+std::vector<LandRect> CentreLand(const City& city) {
+    std::vector<LandRect> land;
+    if (!city.centre) {
+        return land;
+    }
+    const CityCentre& centre = *city.centre;
+    land.push_back(centre.strip);
+    if (!centre.square.IsValid()) {
+        land.push_back(LotRect(city, SquareFrontage(city), kSquareLotMeters, kSquareLotMeters));
+    }
+    if (!centre.cityHall.IsValid()) {
+        land.push_back(LotRect(city, FrontageAtSquare(city, SquareSide::North, kCityHallWidthMeters),
+                               kCityHallWidthMeters, kCityHallDepthMeters));
+    }
+    if (!centre.station.IsValid()) {
+        land.push_back(LotRect(city, FrontageAtSquare(city, SquareSide::South, kStationWidthMeters),
+                               kStationWidthMeters, kStationDepthMeters));
+    }
+    return land;
+}
+
+bool ClosedToMetro(const City& city, const CityEdge& edge) {
+    if (!city.centre) {
+        return false;
+    }
+    const auto& corners = city.centre->corners;
+    const auto touches = [&](NodeId corner) { return edge.from == corner || edge.to == corner; };
+    const bool alongX = city.nodes[edge.from.value].z == city.nodes[edge.to.value].z;
+    return alongX ? touches(corners[0]) : touches(corners[3]);
+}
+
+std::optional<std::int32_t> RingGapForCentre(const City& city, std::int32_t lastRowZ) {
+    if (!city.centre) {
+        return std::nullopt;
+    }
+    const std::int32_t behindStation =
+        city.nodes[city.centre->interchange.value].z + kSquareBlockMeters;
+    return lastRowZ == behindStation ? std::optional{kSquareRampMeters} : std::nullopt;
+}
+
+}  // namespace mechapunk::sim

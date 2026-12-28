@@ -119,7 +119,7 @@ const std::array kEntries{
     MECHAPUNK_SETTING(city, stationOffset, 0, 1000),
     MECHAPUNK_SETTING(city, plannedMetro, 0, 1),
     MECHAPUNK_SETTING(city, seedTown, 0, 1),
-    MECHAPUNK_SETTING(city, seedGridSize, 3, 9),
+    MECHAPUNK_SETTING(city, seedGridSize, 4, 9),
     MECHAPUNK_SETTING(city, seedDormFloors, 2, 12),
     MECHAPUNK_SETTING(city, seedWorkspaces, 1, 8),
     MECHAPUNK_SETTING(city, freePlotsMin, 0, 1000),

@@ -150,7 +150,8 @@ bool TailFits(const City& city, NodeId station, NodeId from, const std::vector<b
             }
             const CityNode& there = city.nodes.at(other.value);
             if (((there.x > here.x) - (there.x < here.x)) == dx && ((there.z > here.z) - (there.z < here.z)) == dz) {
-                if (carries[edge]) {
+                // Nor may it reach into a street kept free for the ramps. REQ-302
+                if (carries[edge] || ClosedToMetro(city, street)) {
                     return false;
                 }
                 at = other;
@@ -177,6 +178,9 @@ std::vector<NodeId> PlanTrackPath(const City& city, NodeId from, NodeId before, 
     // Neighbours by node, with the block between them.
     std::vector<std::vector<std::pair<std::uint32_t, std::uint32_t>>> next(count);
     for (std::uint32_t edge = 0; edge != city.edges.size(); ++edge) {
+        if (ClosedToMetro(city, city.edges[edge])) {
+            continue;  // REQ-302
+        }
         next.at(city.edges[edge].from.value).push_back({city.edges[edge].to.value, edge});
         next.at(city.edges[edge].to.value).push_back({city.edges[edge].from.value, edge});
     }

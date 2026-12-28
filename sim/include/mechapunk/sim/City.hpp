@@ -9,6 +9,7 @@
 #include <unordered_map>
 #include <vector>
 
+#include "mechapunk/sim/Centre.hpp"
 #include "mechapunk/sim/Guideway.hpp"
 #include "mechapunk/sim/Ids.hpp"
 #include "mechapunk/sim/Settings.hpp"
@@ -258,6 +259,7 @@ struct City {
     // instead of being re-derived from the stations (task N, step N2b).
     Guideway guideway;
     std::vector<TransitLine> lines;
+    std::optional<CityCentre> centre;  // REQ-302
 
     [[nodiscard]] const Building* FindBuilding(EntityId id) const noexcept;
 };

@@ -41,11 +41,7 @@ namespace mechapunk::sim {
 // new lot, so neighbours stand 2 m apart and 1 m back from the street.
 inline constexpr std::int32_t kLotMarginMeters = 1;
 
-// A rectangle of the land grid, whole metres, half-open: it covers the cells
-// x0 <= x < x1 and z0 <= z < z1.
-struct LandRect {
-    std::int32_t x0{}, z0{}, x1{}, z1{};
-};
+// A rectangle of the land is a `LandRect` (Centre.hpp).
 
 // True when the two rectangles share at least one cell.
 [[nodiscard]] bool Overlaps(const LandRect& a, const LandRect& b) noexcept;
@@ -99,6 +95,7 @@ public:
     // Covers the streets of `city`: every edge as a rectangle 11 m either
     // side of its centre line, running 11 m past both its nodes, so the
     // intersection squares are covered too. Every edge must be axis-aligned.
+    // The land kept for the civic centre (`CentreLand`) is taken from the start.
     explicit LandMap(const City& city);
 
     // Takes a rectangle - a building's lot stands on it, it no longer fits -

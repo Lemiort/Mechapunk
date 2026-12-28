@@ -26,13 +26,13 @@ sim::WorldState FullSeedTown(std::int64_t freePlotsMin) {
 
 // REQ-050
 TEST(Streets, ARingGrowsWhenPlotsRunOut) {
-    auto made = sim::World::FromState(FullSeedTown(4));
+    auto made = sim::World::FromState(FullSeedTown(10));
     ASSERT_TRUE(made.has_value()) << made.error();
-    ASSERT_EQ(made->State().city.nodes.size(), 9U);
+    ASSERT_EQ(made->State().city.nodes.size(), 16U);
     made->RunFor(sim::kMinutesPerDay);
     const sim::City& city = made->State().city;
-    // 3 by 3 becomes 5 by 5.
-    EXPECT_EQ(city.nodes.size(), 25U);
+    // 4 by 4 becomes 6 by 6.
+    EXPECT_EQ(city.nodes.size(), 36U);
     EXPECT_TRUE(sim::ValidateWorldState(made->State()));
     // Every node can be reached from every other.
     sim::RoutePlanner routes(city);
@@ -42,7 +42,7 @@ TEST(Streets, ARingGrowsWhenPlotsRunOut) {
     }
     // Nothing more is added while plots remain.
     made->RunFor(3 * sim::kMinutesPerDay);
-    EXPECT_EQ(made->State().city.nodes.size(), 25U);
+    EXPECT_EQ(made->State().city.nodes.size(), 36U);
 }
 
 // The free-plot count probes with a small lot; a workplace's or a habitat's
@@ -61,8 +61,8 @@ TEST(Streets, ASiteWithNoLandLaysARing) {
     for (int day = 0; day < 60; ++day) {
         world.RunFor(sim::kMinutesPerDay);
     }
-    // 3 by 3 grows to 5 by 5 although the probe still finds a gap.
-    EXPECT_GT(world.State().city.nodes.size(), 9U) << "the town stopped at its grid";
+    // 4 by 4 grows to 6 by 6 although the probe still finds a gap.
+    EXPECT_GT(world.State().city.nodes.size(), 16U) << "the town stopped at its grid";
     EXPECT_FALSE(world.State().projects.empty()) << "no site found land";
     // The world is checked with a legal setting in place of the test's -1.
     sim::WorldState checked = world.State();
@@ -76,27 +76,27 @@ TEST(Streets, ADefaultCityNeverGrowsStreets) {
     auto made = sim::World::FromState(FullSeedTown(0));
     ASSERT_TRUE(made.has_value()) << made.error();
     made->RunFor(2 * sim::kMinutesPerDay);
-    EXPECT_EQ(made->State().city.nodes.size(), 9U);
+    EXPECT_EQ(made->State().city.nodes.size(), 16U);
 }
 
 // REQ-050
 TEST(Streets, StopsAtTheLargestGrid) {
-    sim::WorldState state = FullSeedTown(4);
-    state.settings.city.maxGridSize = 5;
+    sim::WorldState state = FullSeedTown(10);
+    state.settings.city.maxGridSize = 6;
     auto made = sim::World::FromState(std::move(state));
     ASSERT_TRUE(made.has_value()) << made.error();
     made->RunFor(sim::kMinutesPerDay);
-    EXPECT_EQ(made->State().city.nodes.size(), 25U);
+    EXPECT_EQ(made->State().city.nodes.size(), 36U);
     // Those plots are used up again; the grid is at its limit.
     sim::WorldState again = made->State();
     auto next = sim::World::FromState(std::move(again));
     ASSERT_TRUE(next.has_value()) << next.error();
     next->RunFor(sim::kMinutesPerDay);
-    EXPECT_EQ(next->State().city.nodes.size(), 25U);
+    EXPECT_EQ(next->State().city.nodes.size(), 36U);
 }
 
 TEST(Streets, GrownStreetsSurviveASave) {
-    auto made = sim::World::FromState(FullSeedTown(4));
+    auto made = sim::World::FromState(FullSeedTown(10));
     ASSERT_TRUE(made.has_value()) << made.error();
     made->RunFor(sim::kMinutesPerDay);
     auto json = sim::SerializeWorld(made->State());

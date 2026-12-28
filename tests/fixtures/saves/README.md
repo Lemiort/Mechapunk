@@ -7,9 +7,9 @@ current version is kept.
 
 | File            | Version | How it was made                                                           |
 | --------------- | ------- | ------------------------------------------------------------------------- |
-| `v84-city.json` | 84      | `mechapunk-sim --seed 11 --robots 100 --minutes 28440 --save v84-city.json` (game 0.84.0) |
+| `v85-city.json` | 85      | `mechapunk-sim --seed 11 --robots 100 --minutes 28440 --save v85-city.json` (game 0.85.0) |
 
-`v84-city.json` stops on the third Saturday (Day 20, 18:00) in a town of 100
+`v85-city.json` stops on the third Saturday (Day 20, 18:00) in a town of 100
 robots, with every system of the game running: City Hall collecting taxes,
 venues with prices and rents moved, apartment classes, police and metro
 staff, gangs, a chronicle that names accounts, every building's architectural style and the lot it stands on (task S, step
@@ -114,6 +114,14 @@ guideway those steps would name a ride at is the saved one above.
 `CurrentVersionFixtureLoadsAndRoundTrips`
 loads it, checks that saving it again reproduces it byte for byte, and
 runs a day.
+
+From version 85 the city saves its civic centre (REQ-302): `centre` names the
+nodes at the corners of the square, the crossing where the metro lines meet
+and the strip kept free for the intercity track; `square`, `cityHall` and
+`station` are not set until those stand. The grid starts at 5 x 5, so every
+town changed: this one raises no site in its twenty days and holds no tools at
+its workplaces, so `Save.ATownThatBuildsRoundTrips` saves and reads back a town
+of 300 robots that has both.
 
 ## Changing the save format
 

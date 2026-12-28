@@ -26,6 +26,12 @@ NodeId RandomNodeInColumns(const CityParams& params, Pcg32& random,
 // the streets left out the next.
 void LayGrid(City& city, const CityParams& params, Pcg32& random);
 
+// Where a building of the seed town stands: in the middle of its side of the
+// square, or near `node` with its entrance there when the lot does not fit.
+// REQ-302
+std::optional<Frontage> SeedFrontage(const City& city, const LandMap& land, SquareSide side,
+                                     NodeId node, std::uint32_t width, std::uint32_t depth);
+
 // Thrown by a `Make*` whose building finds no land: `kPicksPerBuilding`
 // corners were picked and no frontage near any of them fits its lot.
 // `GenerateCity` catches it and grows the city (task X, step X8c3).

@@ -54,6 +54,7 @@ add_executable(sim_tests
     CityStreetTests.cpp
     CityStyleTests.cpp
     CityVenueStyleTests.cpp    CityWorkplacesTests.cpp
+    CentreTests.cpp
     LandTests.cpp
     SeedTownTests.cpp
     StreetsTests.cpp
@@ -194,6 +195,7 @@ gtest_discover_tests(layout_tests)
 # skips them: ctest -LE functional; run them with ctest -L functional.
 add_executable(functional_tests
     functional/Functional.cpp
+    functional/CentreClaims.cpp
     functional/CityHousingClaims.cpp
     functional/MetroGrowthClaims.cpp
 )

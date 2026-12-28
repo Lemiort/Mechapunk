@@ -1,17 +1,20 @@
 // The streets and the stations of a new city's grid: where the rows and the
 // columns stand, which streets are left out, and which crossings get a station.
-// Moved out of City.cpp unchanged to keep the generation module small.
+// Its middle is the civic centre (Centre.hpp).
 #include <array>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <format>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
 
 #include "CityInternal.hpp"
+#include "mechapunk/sim/Centre.hpp"
 #include "mechapunk/sim/City.hpp"
+#include "mechapunk/sim/Land.hpp"
 
 namespace mechapunk::sim::city_build {
 
@@ -71,17 +74,24 @@ void LayGrid(City& city, const CityParams& params, Pcg32& random) {
     // every row gap is drawn from the range before any other draw, and a
     // node stands at the sum of the gaps before it.
     // REQ-164
+    std::vector<std::int32_t> columnGaps;
+    std::vector<std::int32_t> rowGaps;
+    for (std::vector<std::int32_t>* gaps : {&columnGaps, &rowGaps}) {
+        for (std::uint32_t gap = 1; gap < size; ++gap) {
+            gaps->push_back(static_cast<std::int32_t>(
+                random.UniformInt(params.blockMinMeters, params.blockMaxMeters)));
+        }
+    }
+    // The blocks round the square have lengths of their own. REQ-302
+    const std::optional<std::uint32_t> centre = CentreBlock(size);
+    if (centre) {
+        FixCentreGaps(*centre, columnGaps, rowGaps);
+    }
     std::vector<std::int32_t> columnX{0};
     std::vector<std::int32_t> rowZ{0};
-    columnX.reserve(size);
-    rowZ.reserve(size);
-    for (std::uint32_t gap = 1; gap < size; ++gap) {
-        columnX.push_back(columnX.back() + static_cast<std::int32_t>(
-            random.UniformInt(params.blockMinMeters, params.blockMaxMeters)));
-    }
-    for (std::uint32_t gap = 1; gap < size; ++gap) {
-        rowZ.push_back(rowZ.back() + static_cast<std::int32_t>(
-            random.UniformInt(params.blockMinMeters, params.blockMaxMeters)));
+    for (std::uint32_t gap = 0; gap + 1 < size; ++gap) {
+        columnX.push_back(columnX.back() + columnGaps[gap]);
+        rowZ.push_back(rowZ.back() + rowGaps[gap]);
     }
 
     for (std::uint32_t row = 0; row < size; ++row) {
@@ -97,9 +107,24 @@ void LayGrid(City& city, const CityParams& params, Pcg32& random) {
     // corner of the city is far from one. A seed town has none: its metro
     // opens when the town has spread (task K).
     const bool planned = seedTown || params.city.plannedMetro != 0;
-    for (std::uint32_t row = static_cast<std::uint32_t>(params.city.stationOffset); !planned && row < size; row += static_cast<std::uint32_t>(params.city.stationSpacing)) {
-        for (std::uint32_t column = static_cast<std::uint32_t>(params.city.stationOffset); column < size;
-             column += static_cast<std::uint32_t>(params.city.stationSpacing)) {
+    // With a centre the pattern is moved so that the crossing at the square's
+    // south-west corner is one of its stations, and the streets the ramps
+    // there leave no room on get none. REQ-302
+    const auto spacing = static_cast<std::uint32_t>(params.city.stationSpacing);
+    const auto offset = static_cast<std::uint32_t>(params.city.stationOffset);
+    // No line starts at the city's edge: its depot stands beyond its first
+    // station.
+    const auto first = [&](std::uint32_t through) {
+        const std::uint32_t phase = through % spacing;
+        return phase == 0 ? spacing : phase;
+    };
+    const std::uint32_t firstRow = centre ? first(*centre + 1) : offset;
+    const std::uint32_t firstColumn = centre ? first(*centre) : offset;
+    for (std::uint32_t row = firstRow; !planned && row < size; row += spacing) {
+        for (std::uint32_t column = firstColumn; column < size; column += spacing) {
+            if (centre && (row == *centre || column == *centre + 1)) {
+                continue;
+            }
             const auto number = static_cast<std::uint32_t>(city.stations.size());
             city.stations.push_back(
                 {.node = NodeId{(row * size) + column}, .name = StationName(number)});
@@ -128,6 +153,12 @@ void LayGrid(City& city, const CityParams& params, Pcg32& random) {
     std::vector<bool> removed(candidates.size(), false);
     for (std::size_t index = 0; index < candidates.size(); ++index) {
         if (random.UniformInt(1, static_cast<std::uint32_t>(params.city.streetRemovalOdds)) == 1) {
+            const CityEdge& street = candidates[index];
+            if (centre && CentreKeepsStreet(*centre, street.from.value / size,
+                                            street.from.value % size,
+                                            street.to.value == street.from.value + 1)) {
+                continue;
+            }
             removed[index] = true;
             if (!IsConnected(size * size, candidates, removed)) {
                 removed[index] = false;
@@ -139,6 +170,22 @@ void LayGrid(City& city, const CityParams& params, Pcg32& random) {
             city.edges.push_back(candidates[index]);
         }
     }
+    if (centre) {
+        city.centre = LayCentre(city, size, *centre);
+    }
+}
+
+std::optional<Frontage> SeedFrontage(const City& city, const LandMap& land, SquareSide side,
+                                     NodeId node, std::uint32_t width, std::uint32_t depth) {
+    if (city.centre) {
+        const Frontage frontage = FrontageAtSquare(city, side, width);
+        if (FrontageKeepsSpokeClear(city, frontage, width) &&
+            land.Fits(LotRect(city, frontage, width, depth))) {
+            return frontage;
+        }
+    }
+    const std::optional<Frontage> frontage = FindFrontage(city, land, node, width, depth, 2);
+    return frontage && EntranceOf(city, *frontage, width) == node ? frontage : std::nullopt;
 }
 
 }  // namespace mechapunk::sim::city_build

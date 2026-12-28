@@ -100,7 +100,7 @@ namespace {
             trust = &organization;
         }
     }
-    constexpr std::int64_t kFunds = 2000;
+    constexpr std::int64_t kFunds = 6000;
     EXPECT_GE(hall->credits, kFunds);
     hall->credits -= kFunds;
     trust->credits += kFunds;

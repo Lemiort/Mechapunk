@@ -485,18 +485,10 @@ Building MakeSeedDormitory(const CityParams& params, Pcg32& random,
     RoomsOfPlan(building, interior, 0,
                 static_cast<std::uint32_t>(params.city.dormRent), ids,
                 building.rooms, shopUnits);
-    // The seed town stands on the street `FindFrontage` finds near its
-    // corner (task X, step X4), on the lot's default 26 by 22 metres. The
-    // dormitory keeps the corner task S5a gives it - the seed town's two
-    // buildings stand where they are placed - so only a frontage whose
-    // nearer end is that corner stands; when no frontage fits, the
-    // dormitory keeps its corner and stands with no frontage set: the seed
-    // town is one block, and never lacks land.
-    if (const std::optional<Frontage> frontage =
-            FindFrontage(city, land, node, building.lotWidth,
-                         building.lotDepth, 2);
-        frontage.has_value() &&
-        EntranceOf(city, *frontage, building.lotWidth) == node) {
+    // It stands in the middle of the square's west side (REQ-302), or on
+    // the frontage near its corner that has its entrance there.
+    if (const std::optional<Frontage> frontage = SeedFrontage(
+            city, land, SquareSide::West, node, building.lotWidth, building.lotDepth)) {
         building.frontage = *frontage;
         land.Take(LotRect(city, building.frontage, building.lotWidth,
                           building.lotDepth));
@@ -540,16 +532,10 @@ Building MakeSeedWorkshop(const CityParams& params, Pcg32& random,
     building.lotDepth = lot.depth;
     PlaceWorkspaces(building, type.workspace, ids,
                     static_cast<std::uint32_t>(params.city.deskAreaSquareMeters));
-    // The seed town stands on the street `FindFrontage` finds near its
-    // corner (task X, step X4). The workshop keeps the corner task S5a
-    // gives it, so only a frontage whose nearer end is that corner stands;
-    // when no frontage fits, the workshop keeps its corner and stands with
-    // no frontage set - the seed town is one block, and never lacks land.
-    if (const std::optional<Frontage> frontage =
-            FindFrontage(city, land, node, building.lotWidth,
-                         building.lotDepth, 2);
-        frontage.has_value() &&
-        EntranceOf(city, *frontage, building.lotWidth) == node) {
+    // It stands in the middle of the square's east side (REQ-302), or on
+    // the frontage near its corner that has its entrance there.
+    if (const std::optional<Frontage> frontage = SeedFrontage(
+            city, land, SquareSide::East, node, building.lotWidth, building.lotDepth)) {
         building.frontage = *frontage;
         land.Take(LotRect(city, building.frontage, building.lotWidth,
                           building.lotDepth));

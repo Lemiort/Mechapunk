@@ -230,6 +230,22 @@ TEST(CityRules, TheCoreStandsAtOnePlaceOnEveryFloor) {
             mechapunk::PlanInterior(mechapunk::HabitatPlanParams(building, {30, 30, 12, 4}));
         ASSERT_FALSE(interior.floors.empty()) << building.name;
         const mechapunk::LabRect& core = interior.floors.front().core;
+        // A tower's core stands in the middle of its floors with homes all
+        // round it, so it has no lobby on the street wall, and its walls may
+        // cut into the core where the top steps back: the shafts still go on
+        // through the same place.
+        if (building.style == sim::BuildingStyle::PointTower ||
+            building.style == sim::BuildingStyle::TwinTowers) {
+            for (const mechapunk::LabFloorPlan& plan : interior.floors) {
+                constexpr float kWall = 0.31F;  // LabParams::wallThickness, 0.3 m.
+                EXPECT_NEAR(plan.core.x0, core.x0, kWall) << building.name << " floor " << plan.floor;
+                EXPECT_NEAR(plan.core.x1, core.x1, kWall) << building.name << " floor " << plan.floor;
+                EXPECT_NEAR(plan.core.z0, core.z0, kWall) << building.name << " floor " << plan.floor;
+                EXPECT_NEAR(plan.core.z1, core.z1, kWall) << building.name << " floor " << plan.floor;
+            }
+            ++checked;
+            continue;
+        }
         for (const mechapunk::LabFloorPlan& plan : interior.floors) {
             EXPECT_EQ(plan.core.x0, core.x0) << building.name << " floor " << plan.floor;
             EXPECT_EQ(plan.core.x1, core.x1) << building.name << " floor " << plan.floor;

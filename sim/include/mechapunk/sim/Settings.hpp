@@ -364,6 +364,8 @@ struct CitySettings {
 
     std::int64_t stationSpacing{2};
 
+    // Only for a grid too small for a centre: with one, the pattern of
+    // stations passes the crossing at the square (REQ-302).
     std::int64_t stationOffset{1};
 
     // 1: a generated city is laid without a metro, and its City Hall plans one
@@ -375,8 +377,9 @@ struct CitySettings {
     // workshop on a small grid, with no metro. It grows on its own (task K).
     std::int64_t seedTown{0};
 
-    // Intersections per side of a seed town's grid.
-    std::int64_t seedGridSize{3};
+    // Intersections per side of a seed town's grid: the square is its middle
+    // block, so there are at least four. REQ-302
+    std::int64_t seedGridSize{4};
 
     // Floors of homes in the seed town's dormitory (twelve beds a floor).
     std::int64_t seedDormFloors{4};

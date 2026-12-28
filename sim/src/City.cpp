@@ -127,8 +127,10 @@ City GenerateAt(const CityParams& params, Pcg32& random, EntityIdAllocator& ids,
     // whichever is shorter of its goal first.
     std::uint32_t habitats = 0;
     if (seedTown) {
-        // The dormitory in the middle of the grid, the workshop next to it.
-        const NodeId middle{(size / 2 * size) + (size / 2)};
+        // The dormitory west of the square, the workshop east of it (REQ-302);
+        // the settings allow no town too small for a square.
+        const NodeId middle = city.centre ? city.centre->corners[0]
+                                          : NodeId{(size / 2 * size) + (size / 2)};
         city.buildings.push_back(
             MakeSeedDormitory(params, random, city, land, ids, middle));
         city.buildings.push_back(MakeSeedWorkshop(params, random, city, land,
@@ -243,11 +245,12 @@ City GenerateCity(const CityParams& requested, Pcg32& random, EntityIdAllocator&
         }
     }
     // Otherwise the city grows until its buildings fit (task X, decision D3
-    // of X8): from a 4 x 4 grid, again from the same seed on a bigger grid
+    // of X8): from a 5 x 5 grid, the least with a
+    // street all round the square's neighbours (REQ-302), again from the same seed on a bigger grid
     // whenever the land runs out. Frontage grows with the square of the size,
     // so the next size is the size times sqrt(1 / progress), at least one more
     // and at most double.
-    constexpr std::uint32_t kFirstGridSize = 4;
+    constexpr std::uint32_t kFirstGridSize = 5;
     constexpr std::uint32_t kLargestGridSize = 256;
     for (std::uint32_t size = kFirstGridSize; size <= kLargestGridSize;) {
         Pcg32 tryRandom = random;

@@ -162,6 +162,9 @@ struct Grid {
         }
         for (std::size_t index = 0; index != city.edges.size(); ++index) {
             const CityEdge& edge = city.edges[index];
+            if (ClosedToMetro(city, edge)) {
+                continue;  // No line runs into the ramps of the centre. REQ-302
+            }
             edges[{std::min(edge.from.value, edge.to.value), std::max(edge.from.value, edge.to.value)}] = index;
         }
     }

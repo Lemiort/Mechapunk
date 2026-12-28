@@ -49,7 +49,7 @@ TEST(SeedTown, IsOneDormitoryAndOneWorkshop) {
               }),
               1);
     EXPECT_TRUE(city.stations.empty());
-    EXPECT_EQ(city.nodes.size(), 9U);
+    EXPECT_EQ(city.nodes.size(), 16U);
 }
 
 // REQ-044

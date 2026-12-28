@@ -109,6 +109,9 @@ bool World::LayStreetRing() {
     // REQ-164
     std::int32_t gap = static_cast<std::int32_t>(state_.random.UniformInt(
         CityParams{}.blockMinMeters, CityParams{}.blockMaxMeters));
+    // The first ring of a town leaves the metro room to climb south of the
+    // station (Centre.hpp). REQ-302
+    gap = RingGapForCentre(city, rows.back()).value_or(gap);
     // A lot on an edge street of the grid stands 11 m from its centre
     // line and runs its depth further back, so it can reach past the
     // grid's bounding box; the ring must stand clear of all of them (task

@@ -27,6 +27,7 @@ add_library(mechapunk_sim STATIC
     src/Units.cpp
     src/VenueFirms.cpp
     src/City.cpp
+    src/CityCentre.cpp
     src/CityGrid.cpp
     src/CityApartments.cpp
     src/CityBuildings.cpp
@@ -79,6 +80,7 @@ add_library(mechapunk_sim STATIC
     src/Generation.cpp
     src/Residents.cpp
     src/Validation.cpp
+    src/ValidationCentre.cpp
     src/ValidationGuideway.cpp
     src/ValidationItems.cpp
     src/ValidationRecords.cpp

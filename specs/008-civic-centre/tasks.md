@@ -40,16 +40,16 @@
 
 ### REQ-302 (CC1): the land
 
-- [ ] T006 [P] [US1] Create `tests/CentreTests.cpp`: the blocks, lots and streets of contracts/centre-geometry.md in a town and in a city; the same seed gives the same centre (FR-006); a hand-built city without a centre is valid; the first ring keeps the square in the middle; nothing fits on the strip, the square or the civic lots
-- [ ] T007 [P] [US1] Create `tests/functional/CentreClaims.cpp` with the claim on the square's place (SC-001) and the 1000 day claim (SC-002) of quickstart.md, for the land only
-- [ ] T008 [US1] Create `sim/include/mechapunk/sim/Centre.hpp` with the numbers of contracts/centre-geometry.md and data-model.md `CityCentre.square`, `CityCentre.cityHall`, `CityCentre.station`, `CityCentre.corners`, `CityCentre.interchange` and `CityCentre.strip`; add it to `City` in `sim/include/mechapunk/sim/City.hpp`
-- [ ] T009 [US1] Create `sim/src/CityCentre.cpp` and use it in `sim/src/City.cpp` and `sim/src/CityGrid.cpp`: the fixed gaps, 5 x 5 as the first try of a city, the streets that are never left out; in `sim/src/Settings.cpp` and `sim/include/mechapunk/sim/Settings.hpp` the default and least value of data-model.md `Settings.city.seedGridSize`
-- [ ] T010 [US1] Let the constructor of `LandMap` in `sim/src/Land.cpp` take the strip, the square's block and the two civic lots (research.md R4)
-- [ ] T011 [US1] Place the dormitory and the workshop in `sim/src/CityBuildings.cpp` on the west and east side, facing the square
-- [ ] T012 [US1] Make the first ring 230 m in `sim/src/Streets.cpp`
-- [ ] T013 [US1] Move the pattern of stations in `sim/src/CityGrid.cpp` so that it passes the interchange, and keep lines off the closed streets there and in `sim/src/NetworkPlan.cpp` (research.md R8); run the claim `APlannedCityGrowsAGridOfLines` on 20 seeds
-- [ ] T014 [US1] Create `sim/src/ValidationCentre.cpp` with the rules under data-model.md "CityCentre"
-- [ ] T015 [US1] Bump the save; correct the tests that depended on yesterday's cities by their scene, not by another seed; close REQ-302 in `docs/requirements/civic-centre.md`
+- [X] T006 [P] [US1] Create `tests/CentreTests.cpp`: the blocks, lots and streets of contracts/centre-geometry.md in a town and in a city; the same seed gives the same centre (FR-006); a hand-built city without a centre is valid; the first ring keeps the square in the middle; nothing fits on the strip, the square or the civic lots
+- [X] T007 [P] [US1] Create `tests/functional/CentreClaims.cpp` with the claim on the square's place (SC-001) and the 1000 day claim (SC-002) of quickstart.md, for the land only
+- [X] T008 [US1] Create `sim/include/mechapunk/sim/Centre.hpp` with the numbers of contracts/centre-geometry.md and data-model.md `CityCentre.square`, `CityCentre.cityHall`, `CityCentre.station`, `CityCentre.corners`, `CityCentre.interchange` and `CityCentre.strip`; add it to `City` in `sim/include/mechapunk/sim/City.hpp`
+- [X] T009 [US1] Create `sim/src/CityCentre.cpp` and use it in `sim/src/City.cpp` and `sim/src/CityGrid.cpp`: the fixed gaps, 5 x 5 as the first try of a city, the streets that are never left out; in `sim/src/Settings.cpp` and `sim/include/mechapunk/sim/Settings.hpp` the default and least value of data-model.md `Settings.city.seedGridSize`
+- [X] T010 [US1] Let the constructor of `LandMap` in `sim/src/Land.cpp` take the strip, the square's block and the two civic lots (research.md R4)
+- [X] T011 [US1] Place the dormitory and the workshop in `sim/src/CityBuildings.cpp` on the west and east side, facing the square
+- [X] T012 [US1] Make the first ring 230 m in `sim/src/Streets.cpp`
+- [X] T013 [US1] Move the pattern of stations in `sim/src/CityGrid.cpp` so that it passes the interchange, and keep lines off the closed streets there and in `sim/src/NetworkPlan.cpp` (research.md R8); run the claim `APlannedCityGrowsAGridOfLines` on 20 seeds
+- [X] T014 [US1] Create `sim/src/ValidationCentre.cpp` with the rules under data-model.md "CityCentre"
+- [X] T015 [US1] Bump the save; correct the tests that depended on yesterday's cities by their scene, not by another seed; close REQ-302 in `docs/requirements/civic-centre.md`
 
 ### REQ-303 (CC2): the square drawn
 

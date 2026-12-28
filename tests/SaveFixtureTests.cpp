@@ -48,7 +48,7 @@ const std::filesystem::path kFixtureDirectory{MECHAPUNK_FIXTURE_DIR};
 // REQ-183
 TEST(Save, CurrentVersionFixtureLoadsAndRoundTrips) {
     const std::filesystem::path path =
-        kFixtureDirectory / "saves" / "v84-city.json";
+        kFixtureDirectory / "saves" / "v85-city.json";
     const std::string fixture = ReadText(path);
     ASSERT_FALSE(fixture.empty()) << "missing " << path.string();
 
@@ -143,16 +143,9 @@ TEST(Save, CurrentVersionFixtureLoadsAndRoundTrips) {
     // Versions 22 to 79 saved free corner plots; from version 80 (task X,
     // step X7c3) the free land is the land itself, so there are none.
     // And from version 23 the world saves its projects: buildings under
-    // construction. From version 82 (task X, X8: a compact town) the nightly
-    // review raised sites in this fixture's twenty days, so it saves them,
-    // with their site offices (version 24), and the round trip above proves
-    // both read and write with data in them.
-    EXPECT_FALSE(state->projects.empty());
-    EXPECT_TRUE(std::ranges::any_of(state->city.buildings, [](const sim::Building& building) {
-        return std::ranges::any_of(building.rooms, [](const sim::Room& room) {
-            return room.kind == sim::RoomKind::SiteOffice;
-        });
-    }));
+    // construction, with their site offices (version 24). The town of version
+    // 85 raised no site in its twenty days; `ATownThatBuildsRoundTrips` below
+    // proves both read and write with data in them.
     // And from version 25 a project carries the credits its site has paid
     // for its supplies and the shortage that started it (step D5b2). This
     // fixture raised no site, so its list is empty and the hand-written save
@@ -384,7 +377,7 @@ TEST(Save, CurrentVersionFixtureLoadsAndRoundTrips) {
         EXPECT_TRUE(std::ranges::any_of(stocked, [](sim::RoomKind kind) {
             return sim::IsVenue(kind);
         }));
-        EXPECT_TRUE(stocked.contains(sim::RoomKind::Workspace));
+        // Its workplaces hold no tools: `ATownThatBuildsRoundTrips` has some.
     }
     // And from version 73 a habitat's construction-raised floors carry the
     // demand their plans were cut with (task S6, step S6a): floor to demand
@@ -409,3 +402,33 @@ TEST(Save, CurrentVersionFixtureLoadsAndRoundTrips) {
     EXPECT_TRUE(sim::ValidateWorldState(world->State()));
 }
 
+// What the fixture's town of a hundred robots has no example of, in a town
+// three times its size: a building site with its office, floors raised with the
+// demand they were cut with, and tools at the workplaces.
+// REQ-035 REQ-105
+TEST(Save, ATownThatBuildsRoundTrips) {
+    sim::World world = sim::World::Generate({.seed = 11, .robots = 300});
+    world.RunFor(28440);
+    const std::string saved = Serialize(world.State());
+    auto state = sim::DeserializeWorld(saved);
+    ASSERT_TRUE(state.has_value()) << state.error();
+    EXPECT_EQ(Serialize(*state), saved);
+
+    EXPECT_FALSE(state->projects.empty());
+    bool office = false;
+    bool demand = false;
+    for (const sim::Building& building : state->city.buildings) {
+        demand = demand || !building.floorDemand.empty();
+        for (const sim::Room& room : building.rooms) {
+            office = office || room.kind == sim::RoomKind::SiteOffice;
+        }
+    }
+    EXPECT_TRUE(office);
+    EXPECT_TRUE(demand);
+    const sim::RoomIndex rooms(state->city);
+    EXPECT_TRUE(std::ranges::any_of(state->items, [&](const sim::Item& item) {
+        const auto where = rooms.Find(item.where);
+        return item.place == sim::ItemPlace::Room && where.has_value() &&
+               where->room->kind == sim::RoomKind::Workspace;
+    }));
+}

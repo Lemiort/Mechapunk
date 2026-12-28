@@ -71,6 +71,12 @@ std::expected<void, std::string> ValidateWorldState(const WorldState& state) {
         }
     }
 
+    // The centre first: the city's land below is read off its corners.
+    // REQ-302
+    if (auto centre = ValidateCentre(city); !centre) {
+        return centre;
+    }
+
     // Every id is unique across buildings, rooms and robots.
     std::unordered_set<std::uint64_t> ids;
     const auto claim = [&](EntityId id) {

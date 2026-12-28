@@ -8,21 +8,9 @@ What and why: the city had no middle, City Hall had no building, and newcomers a
 
 ## Implemented rules
 
-None yet.
+- REQ-302 | Every town and city of at least 4 x 4 crossings has a centre: a square block in the middle of the grid with a street on each side and fixed block lengths round it. The square, the City Hall and station lots and a 16 m strip behind the station stay free of other buildings, a seed town's dormitory and workshop face the square from the west and east, a town's first ring is 230 m, and the metro has a station at the square's south-west corner and lays no track, tails included, on the streets kept for its ramps. | sim/include/mechapunk/sim/Centre.hpp, sim/src/CityCentre.cpp, sim/src/CityGrid.cpp, sim/src/ValidationCentre.cpp, tests/CentreTests.cpp, tests/functional/CentreClaims.cpp
 
 ## Open and paused steps
-
-#### REQ-302 (Open): CC1 - The centre on the land
-
-- Status: Open (planned 2026-12-28, dispatchable)
-- Module(s): centre (new), city-grid (new), generation, streets, network-plan, validation-centre (new)
-- Save change: yes - the next free version (84 when planned); never at once with another save change
-- Depends on: nothing
-- Meets: FR-001..004, FR-006, FR-014 of `specs/008-civic-centre/spec.md`
-- Do: (1) Pure moves first, each its own commit with the seed 7 replay: streets and stations out of `City.cpp`; room in `validation`. (2) `Centre.hpp` with the numbers of [centre-geometry](../../specs/008-civic-centre/contracts/centre-geometry.md). (3) Fixed gaps, 4 x 4 for towns, 5 x 5 as the first try of a city, streets that are never left out. (4) `City::centre` with the corners, the interchange and the strip; `LandMap` takes the strip, the square's block and the two civic lots, so nothing is built there until their steps. (5) The dormitory and workshop face the square. (6) The first ring is 230 m. (7) The pattern of stations goes through the interchange, and no line runs on the closed streets (R8); track stays above ground until CC13.
-- Tests: Create `tests/CentreTests.cpp`: the blocks, lots and streets of contracts/centre-geometry.md in a town and in a city; the same seed gives the same centre (FR-006); a hand-built city without a centre is valid; the first ring keeps the square in the middle; nothing fits on the strip, the square or the civic lots. Create `tests/functional/CentreClaims.cpp` with the claim on the square's place (SC-001) and the 1000 day claim (SC-002) of quickstart.md, for the land only
-- Check: build, ctest with `-L gl` and `-L functional`, budget, quick run.
-- Open files: those the tasks of this step name in `specs/008-civic-centre/tasks.md`.
 
 #### REQ-303 (Open): CC2 - The square drawn
 

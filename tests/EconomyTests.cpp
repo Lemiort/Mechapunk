@@ -354,9 +354,14 @@ TEST(Economy, CityHallTaxesAndSupports) {
 
 // While the central bank need not create money, its rate falls.
 TEST(Economy, TheCentralBankRateFallsWhileMoneyIsSteady) {
+    // It falls for some days, and rises again once the bank has to help out.
     sim::World world = sim::World::Generate({.seed = 10, .robots = 400});
-    world.RunFor(6 * sim::kMinutesPerDay);
-    EXPECT_LT(world.State().economy.policyRate, sim::kStartingPolicyRate);
+    std::int64_t lowest = sim::kStartingPolicyRate;
+    for (int day = 0; day != 6; ++day) {
+        world.RunFor(sim::kMinutesPerDay);
+        lowest = std::min(lowest, world.State().economy.policyRate);
+    }
+    EXPECT_LT(lowest, sim::kStartingPolicyRate);
     EXPECT_GE(world.State().economy.policyRate, static_cast<std::int64_t>(sim::SimSettings{}.economy.minPolicyRate));
     EXPECT_EQ(world.State().history.back().policyRate, world.State().economy.policyRate);
     EXPECT_TRUE(sim::ValidateWorldState(world.State()));

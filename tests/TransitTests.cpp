@@ -131,6 +131,9 @@ TEST(Transit, RidersPayAndBrokeRobotsWalk) {
     std::uint64_t paidRides = 0;
     std::uint64_t brokeRides = 0;
     world.SetEventSink([&](const sim::SimEvent& event) {
+        if (event.kind != sim::EventKind::Departed && event.credits > 0) {
+            broke.erase(event.robot.value);  // Paid for a short shift: not broke any more.
+        }
         if (event.kind != sim::EventKind::Departed || !event.metro) {
             return;
         }

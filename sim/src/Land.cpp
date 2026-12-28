@@ -323,6 +323,11 @@ LandMap::LandMap(const City& city) {
     for (const CityEdge& edge : city.edges) {
         Index(streets_, StreetRect(city, edge));
     }
+    // Here rather than in `LandOf`, so that nobody who makes a map of its own
+    // forgets it. REQ-302
+    for (const LandRect& kept : CentreLand(city)) {
+        Take(kept);
+    }
 }
 
 void LandMap::Take(const LandRect& rect) { Index(taken_, Grown(rect)); }
