@@ -134,6 +134,13 @@ struct Look {
 // REQ-278
 [[nodiscard]] Look ChooseLook(std::uint64_t seed, std::uint64_t robotId);
 
+// What a robot of a city with `seed` wears when it is new, by `ChooseLook`.
+struct WornDesign {
+    ItemKind kind{};
+    std::string_view design;
+};
+[[nodiscard]] std::vector<WornDesign> LookItems(std::uint64_t seed, EntityId robot);
+
 // Gives robot `robot` its items: the body parts and garments of the look
 // `ChooseLook` draws for it, worn, plain, whole and its own (data-model.md
 // "Life of an item on a robot"). The robot must not be dressed already.

@@ -12,6 +12,7 @@
 #include <cstdint>
 #include <vector>
 
+#include "IntercityTrain.hpp"
 #include "ObjectDraws.hpp"
 
 namespace mechapunk {
@@ -58,6 +59,15 @@ inline constexpr float kStationTrainZ = 16.0F;
 
 // The top of the vault.
 inline constexpr float kStationHeightMeters = 40.0F;
+
+// REQ-310
+// A seat of the train that stands at `platform` (0 east, 1 west).
+[[nodiscard]] IntercitySeat SeatAtPlatform(std::uint32_t platform, std::uint32_t car, std::uint32_t place);
+// The way of a newcomer from its seat in a train at `platform` (0 east, 1 west)
+// to the hall's floor, and on from there through the doors to the pavement.
+[[nodiscard]] std::vector<glm::vec3> AlightWay(std::uint32_t platform, std::uint32_t car, std::uint32_t place,
+                                               std::uint32_t door);
+[[nodiscard]] std::vector<glm::vec3> HallWay(std::uint32_t platform, std::uint32_t place);
 
 // What closes the hall from above, and is left out to look inside.
 [[nodiscard]] bool OfTheVault(const ObjectDraw& draw);

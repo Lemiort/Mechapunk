@@ -396,7 +396,8 @@ TEST(SeedTown, ImmigrantsArriveWhileThereIsRoom) {
         std::size_t largest = 0;
         for (int night = 0; night < 15; ++night) {
             world.RunFor(sim::kMinutesPerDay);
-            const std::size_t now = world.State().robots.size();
+            // With those chosen this midnight, who come by the day's trains.
+            const std::size_t now = world.State().robots.size() + world.State().expected.size();
             if (immigration && night == 0) {
                 EXPECT_GT(now, before) << "nobody arrived the first night";
                 EXPECT_LE(now - before, 3U + 1U);  // Three, and a replacement.

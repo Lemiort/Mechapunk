@@ -62,6 +62,7 @@ void World::CloseUnit(Room& room) {
             PlanAtHome(robot);
         }
     }
+    DropKeptJobs(room.id);
     room.kind = RoomKind::VacantStore;
     room.name = "Empty Unit";
     room.pricePercent = 100;
@@ -149,6 +150,9 @@ void World::ReviewUnits() {
         } else {
             ++unemployed;
         }
+    }
+    for (const Newcomer& newcomer : state_.expected) {
+        ++staff[newcomer.robot.workspace.value];
     }
     const std::int64_t population = std::max<std::int64_t>(1, static_cast<std::int64_t>(state_.robots.size()));
     // City Hall keeps one police station per 2000 residents, opening more in
@@ -241,16 +245,7 @@ void World::SetPrices() {
         }
     }
     // Market rents follow how many homes of each class stand empty.
-    std::array<std::int64_t, 4> homes{};
-    std::array<std::int64_t, 4> empty{};
-    for (const RoomRef& apartment : rooms_.RoomsOfKind(RoomKind::Apartment)) {
-        const auto kind = static_cast<std::size_t>(apartment.room->apartmentClass);
-        if (kind < 2) {
-            continue;
-        }
-        ++homes.at(kind - 2);
-        empty.at(kind - 2) += ResidentsOf(apartment.room->id) == 0 ? 1 : 0;
-    }
+    const auto [homes, empty] = CountMarketHomes();
     for (std::size_t kind = 0; kind < homes.size(); ++kind) {
         if (homes[kind] == 0) {
             continue;

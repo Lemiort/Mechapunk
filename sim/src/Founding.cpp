@@ -406,6 +406,7 @@ void World::FoundEconomy(std::uint64_t seed, bool founders) {
                     robot.performance = 0;
                     robot.commuteAt = kNoCommute;
                 }
+                DropKeptJobs(room.id);
                 room.kind = RoomKind::VacantStore;
                 room.name = "Empty Unit";
                 room.pricePercent = 100;

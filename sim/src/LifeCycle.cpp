@@ -1,7 +1,7 @@
 // Robots age and wear out. Clinics undo some of the wear, and the head and
 // the torso follow it both ways (task L, step L3a); a robot whose head or
 // torso is destroyed is scrapped, its friends remember losing it, and a
-// newcomer moves into the city to take its place.
+// newcomer is chosen to take its place (Newcomers.cpp).
 #include <algorithm>
 #include <limits>
 #include <bit>
@@ -12,7 +12,6 @@
 #include <unordered_set>
 #include <vector>
 
-#include "Names.hpp"
 #include "Openings.hpp"
 #include "mechapunk/sim/Body.hpp"
 #include "mechapunk/sim/Construction.hpp"
@@ -88,7 +87,7 @@ void World::AgeRobots() {
         Scrap(id);
     }
     for (std::size_t newcomer = 0; newcomer < wornOut.size(); ++newcomer) {
-        AddNewcomer();
+        ExpectNewcomer();
     }
     // REQ-049
     // Immigrants come on top of the replacements, while there is room.
@@ -96,16 +95,16 @@ void World::AgeRobots() {
         for (std::int64_t arrived = 0;
              arrived < state_.settings.population.immigrantsPerNight && RoomForNewcomer();
              ++arrived) {
-            AddNewcomer();
+            ExpectNewcomer();
         }
     }
+    // REQ-309
+    SeatNewcomers(state_, DayNumber(state_.tick));
+    ++populationVersion_;
 }
 
 bool World::FreeDormBed() const {
-    std::unordered_set<std::uint64_t> homes;
-    for (const Robot& robot : state_.robots) {
-        homes.insert(robot.apartment.value);
-    }
+    const std::unordered_set<std::uint64_t> homes = HomesTaken(state_);
     return std::ranges::any_of(
         rooms_.RoomsOfKind(RoomKind::Apartment), [&](const RoomRef& apartment) {
             return apartment.room->apartmentClass == ApartmentClass::Dorm &&
@@ -165,148 +164,6 @@ void World::Scrap(EntityId id) {
             Remember(other, MemoryKind::LostFriend, id, {});
         }
     }
-}
-
-void World::AddNewcomer() {
-    std::unordered_set<std::uint64_t> homes;
-    for (const Robot& robot : state_.robots) {
-        homes.insert(robot.apartment.value);
-    }
-    // Newcomers start in a free dorm room if there is one. A home in a
-    // building a project is still raising is not free: its floors are going
-    // up, so nobody moves in until the project is done (task D, step D2c2).
-    std::vector<EntityId> freeHomes;
-    std::vector<EntityId> freeDorms;
-    for (const RoomRef& apartment : rooms_.RoomsOfKind(RoomKind::Apartment)) {
-        if (!homes.contains(apartment.room->id.value) &&
-            !IsUnderConstruction(state_.projects, apartment.building->id)) {
-            freeHomes.push_back(apartment.room->id);
-            if (apartment.room->apartmentClass == ApartmentClass::Dorm) {
-                freeDorms.push_back(apartment.room->id);
-            }
-        }
-    }
-    if (!freeDorms.empty()) {
-        freeHomes = std::move(freeDorms);
-    }
-    if (freeHomes.empty()) {
-        return;  // Nowhere to live: nobody moves in.
-    }
-
-    Pcg32& random = state_.random;
-    const auto pick = [&](const std::vector<EntityId>& from) {
-        return from.at(random.UniformInt(0, static_cast<std::uint32_t>(from.size() - 1)));
-    };
-    const auto need = [&] {
-        return static_cast<std::int32_t>(
-            random.UniformInt(static_cast<std::int32_t>(state_.settings.population.minNewcomerNeed), static_cast<std::int32_t>(state_.settings.population.maxNewcomerNeed)));
-    };
-    Robot robot;
-    robot.id = state_.ids.Allocate();
-    robot.name = RandomRobotName(random);
-    robot.apartment = pick(freeHomes);
-    // REQ-274
-    const OpenJobs open = FindOpenJobs(state_, rooms_, robot.id, StaffCounts());
-    robot.workspace = open.jobs.empty() ? EntityId{} : pick(open.jobs);
-    // The draw above is made even when a crew room comes first, so the random
-    // stream does not move.
-    if (open.crewRoom.IsValid()) {
-        robot.workspace = open.crewRoom;
-    }
-    robot.location = robot.apartment;
-    robot.punctualityMinutes = random.UniformInt(static_cast<std::uint32_t>(state_.settings.population.minPunctuality), static_cast<std::uint32_t>(state_.settings.population.maxPunctuality));
-    robot.needs = {.charge = need(), .condition = need(), .social = need(), .fun = need()};
-    std::int64_t savings = random.UniformInt(static_cast<std::uint32_t>(state_.settings.population.minNewcomerCredits), static_cast<std::uint32_t>(state_.settings.population.maxNewcomerCredits));
-    // With the wealth spread on, some arrive rich: one more draw, made only then
-    // so a city without it keeps its random stream.
-    if (state_.settings.population.wealthSpread != 0 &&
-        random.UniformInt(1, 100) <=
-            static_cast<std::uint32_t>(state_.settings.population.richPercent)) {
-        savings *= state_.settings.population.richMultiplier;
-    }
-    // A bank of its own, the way the first robots were given theirs.
-    std::vector<EntityId> banks;
-    for (const Organization& organization : state_.economy.organizations) {
-        if (organization.kind == OrganizationKind::Bank) {
-            banks.push_back(organization.id);
-        }
-    }
-    if (!banks.empty() && state_.settings.economy.robotsPerBank != 0) {
-        // The bank with fewest accounts, the lowest id among equals: no draw.
-        std::size_t fewest = std::numeric_limits<std::size_t>::max();
-        for (const EntityId bank : banks) {
-            const auto accounts = static_cast<std::size_t>(std::ranges::count(
-                state_.robots, bank, &Robot::bank));
-            if (accounts < fewest) {
-                fewest = accounts;
-                robot.bank = bank;
-            }
-        }
-    } else if (!banks.empty()) {
-        robot.bank = pick(banks);
-    }
-    const std::uint32_t firstDayOff = random.UniformInt(0, kDaysPerWeek - 1);
-    robot.daysOff = static_cast<std::uint8_t>((1U << firstDayOff) |
-                                              (1U << ((firstDayOff + 1) % kDaysPerWeek)));
-    // No more interests than there are: a setting above that would never be
-    // reached and the loop would never end.
-    // REQ-101
-    const int interests = static_cast<int>(std::min<std::int64_t>(
-        state_.settings.population.newcomerInterests, kInterestCount));
-    while (std::popcount(robot.interests) < interests) {
-        robot.interests = static_cast<std::uint8_t>(
-            robot.interests | (1U << random.UniformInt(0, kInterestCount - 1)));
-    }
-    robot.age = random.UniformInt(static_cast<std::uint32_t>(state_.settings.population.minNewcomerAge), static_cast<std::uint32_t>(state_.settings.population.maxNewcomerAge));
-    robot.wear = WearAtAge(robot.age);
-    // Its body parts are new; the hand it works with follows its id, like a
-    // built robot's, so no random draw moves, and its age caps the head and
-    // the torso (task L, step L1).
-    robot.body.dominantHand =
-        robot.id.value % 10 == 0 ? BodyPart::LeftHand : BodyPart::RightHand;
-    CapBody(robot);
-    // Ids only grow, so the newcomer goes last and robots stay sorted.
-    state_.robots.push_back(std::move(robot));
-    ++populationVersion_;
-    CountResidents();
-    Robot& arrived = state_.robots.back();
-    // The kit of its new home: plates and cups by the `items` settings, as
-    // `StockCity` stocks an apartment's, plain and without a draw, owned by
-    // the room's owner (task P, step P2c). The item ids come after every
-    // item's already in the city, so `items` stays sorted.
-    // REQ-107
-    if (const auto apartment = rooms_.Find(arrived.apartment)) {
-        const ItemSettings& cfg = state_.settings.items;
-        const std::uint64_t sleepers = Sleeps(apartment->room->apartmentClass);
-        const auto addKit = [&](ItemKind kind, std::uint64_t count) {
-            if (count == 0) {
-                return;
-            }
-            Item item;
-            item.id = state_.itemIds.Allocate();
-            item.kind = kind;
-            item.material = RulesOf(kind).materials[0];
-            item.quality = Quality::Plain;
-            item.count = static_cast<std::uint32_t>(count);
-            item.condition = 1000;
-            item.owner = apartment->room->owner;
-            item.place = ItemPlace::Room;
-            item.where = arrived.apartment;
-            state_.items.push_back(std::move(item));
-        };
-        addKit(ItemKind::Plate, static_cast<std::uint64_t>(cfg.homePlates) * sleepers);
-        addKit(ItemKind::Cup, static_cast<std::uint64_t>(cfg.homeCups) * sleepers);
-    }
-    DressRobot(state_, arrived.id);  // REQ-279
-    ++state_.today.arrivals;
-    // It brings its savings from outside: new money in the city.
-    ChangeMoney(arrived.id, savings, EmissionReason::NewcomerSavings);
-    Emit({.tick = state_.tick,
-          .kind = EventKind::Arrived,
-          .robot = arrived.id,
-          .room = arrived.apartment});
-    Remember(arrived, MemoryKind::ArrivedInCity, {}, arrived.apartment);
-    ScheduleNextCommute(arrived);
 }
 
 void World::ForgetDeparted() {

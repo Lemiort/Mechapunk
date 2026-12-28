@@ -79,6 +79,15 @@ struct RobotInfo {
     // the names are the wardrobe's own.
     std::vector<std::string_view> worn;
 };
+// REQ-310
+// A robot on its way to the city, for the train it sits in.
+struct NewcomerFrame {
+    sim::EntityId id;
+    sim::Tick day{};
+    std::uint32_t train{};
+    std::uint32_t car{};
+    std::uint32_t place{};
+};
 using RobotDirectory = std::unordered_map<std::uint64_t, RobotInfo>;
 
 // Who a robot knows and what it remembers.
@@ -124,7 +133,9 @@ struct WorldFrame {
     // In the order of `robots`. Frames of the same ten minutes share one copy,
     // as they do of the economy and the gangs.
     std::shared_ptr<const std::vector<RobotSocial>> social;
-    // Every living robot and every remembered scrapped one; shared by frames
+    // Those on their way, shared like the directory.
+    std::shared_ptr<const std::vector<NewcomerFrame>> expected;
+    // Every living robot, every remembered scrapped one and those on their way; shared by frames
     // until the population changes.
     std::shared_ptr<const RobotDirectory> directory;
     std::shared_ptr<const EconomyFrame> economy;
@@ -239,6 +250,7 @@ private:
     sim::Tick sharedPeriod_{};
     std::shared_ptr<const std::vector<RobotSocial>> social_;
     std::shared_ptr<const RobotDirectory> directory_;
+    std::shared_ptr<const std::vector<NewcomerFrame>> expected_;
     std::uint64_t directoryVersion_{};
     std::shared_ptr<const EconomyFrame> economy_;
     std::shared_ptr<const std::vector<sim::DailyStats>> history_;

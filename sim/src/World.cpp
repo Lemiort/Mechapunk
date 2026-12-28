@@ -26,7 +26,6 @@ namespace mechapunk::sim {
 namespace {
 
 // Walking pace of 1.25 m/s.
-constexpr std::uint32_t kWalkingMetersPerMinute = 75;
 
 // Floors climbed per minute of stairs or elevator.
 constexpr std::uint32_t kFloorsPerMinute = 3;
@@ -158,6 +157,8 @@ void World::Step() {
     if (MinuteOfDay(state_.tick) == kTrainReviewMinute) {
         ReviewTrains();
     }
+    // REQ-309
+    AdmitNewcomers();
     // Robots act in id order, so random draws happen in a fixed order.
     for (Robot& robot : state_.robots) {
         if (robot.nextActionAt <= state_.tick) {

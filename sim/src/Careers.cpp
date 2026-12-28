@@ -77,6 +77,12 @@ std::unordered_map<std::uint64_t, std::uint32_t> World::StaffCounts() const {
             ++staff[JobKey(*job->room, robot.id)];
         }
     }
+    // REQ-309
+    for (const Newcomer& newcomer : state_.expected) {
+        if (const auto job = rooms_.Find(newcomer.robot.workspace)) {
+            ++staff[JobKey(*job->room, newcomer.robot.id)];
+        }
+    }
     return staff;
 }
 

@@ -117,7 +117,7 @@ struct glz::meta<mechapunk::sim::StepKind> {
     static constexpr auto value =
         enumerate("indoors", Indoors, "stairs", Stairs, "elevator", Elevator,
                   "street", Street, "stationStairs", StationStairs, "wait", Wait,
-                  "ride", Ride, "transfer", Transfer);
+                  "ride", Ride, "transfer", Transfer, "alight", Alight);
 };
 
 template <>

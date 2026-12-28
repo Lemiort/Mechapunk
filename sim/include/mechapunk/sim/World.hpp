@@ -28,8 +28,10 @@
 #include "mechapunk/sim/Ids.hpp"
 #include "mechapunk/sim/Items.hpp"
 #include "mechapunk/sim/Metro.hpp"
+#include "mechapunk/sim/Newcomers.hpp"
 #include "mechapunk/sim/Random.hpp"
 #include "mechapunk/sim/RideMemory.hpp"
+#include "mechapunk/sim/Robot.hpp"
 #include "mechapunk/sim/Route.hpp"
 #include "mechapunk/sim/Social.hpp"
 #include "mechapunk/sim/Trip.hpp"
@@ -37,91 +39,6 @@
 #include "mechapunk/sim/Weather.hpp"
 
 namespace mechapunk::sim {
-
-enum class RobotActivity : std::uint8_t {
-    Resting,   // In its apartment.
-    Walking,   // On the way from `location` to `destination`.
-    Working,   // In its workspace.
-    Visiting,  // In a venue.
-};
-
-// Lasting damage at which a robot is scrapped. A robot's condition can
-// never be better than kMaxWear minus its wear.
-// REQ-091
-inline constexpr std::int32_t kMaxWear = 1000;
-
-// The wear a robot has gathered by `days` old, never fixed.
-[[nodiscard]] std::int32_t WearAtAge(std::uint32_t days) noexcept;
-
-struct Robot {
-    EntityId id;
-    std::string name;
-    EntityId apartment;  // Room the robot lives in.
-    EntityId workspace;  // Room the robot works in; none while out of work.
-    RobotActivity activity{RobotActivity::Resting};
-    // Room the robot is in, or has just left while walking.
-    EntityId location;
-    // Room the robot is walking to; none unless walking.
-    EntityId destination;
-    EntityId patrol;  // Venue an officer is patrolling, none at the station.
-    Tick departedAt{};
-    // Tick of the next scheduled change: leaving, arriving, ending a shift
-    // or ending a visit.
-    Tick nextActionAt{};
-    // Start of the shift the robot is heading to, working, or last worked.
-    Tick shiftStartsAt{};
-    // Personal habit: minutes the robot aims to arrive before its shift.
-    std::uint32_t punctualityMinutes{};
-    // Bit d set: no shift starts on day of the week d (0 = Monday).
-    std::uint8_t daysOff{};
-    // When the robot leaves home for its next shift; planned on getting home.
-    Tick commuteAt{};
-    Needs needs;
-    std::int64_t credits{};
-    // Rent, or for an apartment it owns the upkeep, not yet paid; collected
-    // from later credits first.
-    std::int64_t rentOwed{};
-    // The bank it saves at and borrows from, and what it has saved there:
-    // credits the bank holds and owes it.
-    EntityId bank;
-    std::int64_t savings{};
-    // Spent on outings since midnight, against its daily budget.
-    std::int64_t spentToday{};
-    // Bit n set: likes Interest n.
-    std::uint8_t interests{};
-    // Robots it has talked to, sorted by their id.
-    std::vector<Bond> bonds;
-    // Moments it remembers, oldest first.
-    std::vector<Memory> memories;
-    // 0 (junior) to kMaxJobLevel (lead); higher levels earn more.
-    std::uint8_t jobLevel{};
-    // How the robot has done at work since it was hired or last promoted.
-    std::int32_t performance{};
-    // Days since the robot was built.
-    std::uint32_t age{};
-    // Lasting damage from 0 to kMaxWear; clinics take some of it away.
-    std::int32_t wear{};
-    // Its five body parts (Body.hpp): head, torso, hands and legs, new when
-    // the robot is built, and capped by its wear there (step L3 caps it again
-    // wherever wear grows).
-    Body body;
-    // What the robot holds, at most one item per hand (task L, step L9).
-    std::vector<HeldItem> held;
-    // Which gang the robot belongs to, none if zero; arrests for robbing.
-    EntityId gang;
-    std::uint32_t arrests{};
-    // The trip under way, as the steps the simulation planned for it (task O,
-    // step O3a): out of its room and down its building's stairs, along the
-    // streets, up the station's stairs, a wait on the platform, one step per
-    // ride and per change of line, then on into the room it is going to. Planned
-    // by `PlanRoute` when the robot sets off, and empty whenever the robot is
-    // not walking; the last step ends at the minute `nextActionAt` names. The
-    // metro part of a walk is read back from these steps with `RideOf`
-    // (Route.hpp) - step O3d retired the separate copy of the ride the
-    // view, the statistics and the inspector used to keep, so the steps are
-    // the one thing that says where a robot is on its way.
-    std::vector<RouteStep> route;
-};
 
 // A robot that was scrapped, kept while others still remember it.
 struct DepartedRobot {
@@ -153,6 +70,9 @@ struct WorldState {
     Pcg32 random;
     City city;
     std::vector<Robot> robots;
+    // REQ-309
+    // On their way to the city, sorted by id.
+    std::vector<Newcomer> expected;
     // Scrapped robots someone remembers, sorted by id.
     std::vector<DepartedRobot> departed;
     // REQ-007
@@ -360,7 +280,8 @@ public:
     // later than the estimate. The elevator places stay booked until
     // `ReleaseRoute` gives them back (task O, step O5).
     [[nodiscard]] std::vector<RouteStep> PlanRoute(const Robot& robot, EntityId fromRoom,
-                                                   EntityId toRoom, bool metroAllowed = true);
+                                                   EntityId toRoom, bool metroAllowed = true,
+                                                   const std::optional<RouteStep>& alight = {});
 
     // Gives back the elevator and train places a route holds.
     void ReleaseRoute(const std::vector<RouteStep>& route);
@@ -388,7 +309,8 @@ private:
     void Patrol(Robot& robot, Tick shiftEnd);
     [[nodiscard]] Tick NextPatrolAt(const Robot& robot) const;
     void Decide(Robot& robot);
-    void StartWalk(Robot& robot, EntityId destination);
+    // `alight`, if any, comes first: the way off an intercity train.
+    void StartWalk(Robot& robot, EntityId destination, const std::optional<RouteStep>& alight = {});
     void ScheduleNextCommute(Robot& robot);
     [[nodiscard]] Tick LatestHomeTick(const Robot& robot);
     // Robots living in an apartment.
@@ -423,7 +345,13 @@ private:
     // Robots aging and wearing out, in LifeCycle.cpp.
     void AgeRobots();
     void Scrap(EntityId id);
-    void AddNewcomer();
+    // Newcomers, in Newcomers.cpp: one is chosen, and those whose train opens
+    // its doors this minute come into the city.
+    void ExpectNewcomer();
+    void AdmitNewcomers();
+    void Admit(Newcomer newcomer);
+    // Those with a job kept in the room come without one.
+    void DropKeptJobs(EntityId room);
     // Whether a newcomer would find a free dorm bed and a job with a free place.
     [[nodiscard]] bool RoomForNewcomer() const;
     // Whether a dorm room stands free for a newcomer.
@@ -618,6 +546,13 @@ private:
     void ReviewRedevelopment(bool homesShortNow);
     // The workplace rule (task AI), the habitat rule's sibling on the wage bill.
     void ReviewWorkplaceRedevelopment(bool jobsShortNow);
+    // Per market class (Studio up): its homes, and those nobody lives in or is
+    // on the way to.
+    struct MarketHomes {
+        std::array<std::int64_t, 4> homes{};
+        std::array<std::int64_t, 4> empty{};
+    };
+    [[nodiscard]] MarketHomes CountMarketHomes() const;
     // What a new habitat is asked to build, per market class (Studio up):
     // 10 + 90 x the share of that class's homes that are let, a class with no
     // homes asking 10 (HousingDemand.cpp).

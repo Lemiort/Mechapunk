@@ -153,10 +153,7 @@ void World::ReviewDemolition(Building& building, Project& project, bool& cityCha
     // The debt is not written off here: the debt eviction writes
     // it off when it fires, the redevelopment move leaves
     // `rentOwed` as it was.
-    std::unordered_set<std::uint64_t> taken;
-    for (const Robot& robot : state_.robots) {
-        taken.insert(robot.apartment.value);
-    }
+    std::unordered_set<std::uint64_t> taken = HomesTaken(state_);
     // The scan reads the city's buildings directly: the room index
     // is rebuilt only at the end of this review, and an earlier
     // project's floors going up or down may have moved the rooms
@@ -205,6 +202,14 @@ void World::ReviewDemolition(Building& building, Project& project, bool& cityCha
     if (movedAny) {
         CountResidents();
     }
+    // A home kept for a newcomer moves like a tenant's.
+    // REQ-309
+    for (Newcomer& newcomer : state_.expected) {
+        if (const auto place = roomsOfBuilding.contains(newcomer.robot.apartment.value) ? cheapestFree() : std::nullopt) {
+            taken.insert(place->value);
+            newcomer.robot.apartment = *place;
+        }
+    }
 
     // A gang's turf on the building is cleared: Validation refuses
     // a turf that is not a standing habitat (Validation.cpp), so
@@ -242,7 +247,10 @@ void World::ReviewDemolition(Building& building, Project& project, bool& cityCha
                 return false;
             }
         }
-        return true;
+        return std::ranges::none_of(state_.expected, [&](const Newcomer& each) {
+            return roomsOfBuilding.contains(each.robot.apartment.value) ||
+                   roomsOfBuilding.contains(each.robot.workspace.value);
+        });
     };
     if (project.noticeLeft == 0 && holdsNobody()) {
         const bool gone = takeFloors(building);

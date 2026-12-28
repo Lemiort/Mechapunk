@@ -12,12 +12,14 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <unordered_set>
 #include <vector>
 
 #include "CityInternal.hpp"
 #include "ConstructionRules.hpp"
 #include "mechapunk/sim/Construction.hpp"
 #include "mechapunk/sim/Economy.hpp"
+#include "mechapunk/sim/Newcomers.hpp"
 #include "mechapunk/sim/World.hpp"
 #include "mechapunk/sim/architect/BuildingPlan.hpp"
 #include "mechapunk/sim/architect/PlanRooms.hpp"
@@ -32,25 +34,9 @@ void World::ReviewRedevelopment(bool homesShortNow) {
         return;
     }
     const std::uint32_t residents = static_cast<std::uint32_t>(state_.robots.size());
-    // The share of each market class that is let, counted as `HomeDemand`
-    // counts it (HousingDemand.cpp): the homes of the class and the empty
-    // ones, over every apartment of the city.
-    std::array<std::int64_t, 4> homes{};
-    std::array<std::int64_t, 4> empty{};
-    for (const Building& building : state_.city.buildings) {
-        for (const Room& apartment : building.rooms) {
-            if (apartment.kind != RoomKind::Apartment) {
-                continue;
-            }
-            const std::size_t kind = static_cast<std::size_t>(apartment.apartmentClass);
-            if (kind < 2) {
-                // `None` and `Dorm`: not homes the market sells.
-                continue;
-            }
-            ++homes.at(kind - 2);
-            empty.at(kind - 2) += ResidentsOf(apartment.id) == 0 ? 1 : 0;
-        }
-    }
+    // The share of each market class that is let.
+    const auto [homes, empty] = CountMarketHomes();
+    const std::unordered_set<std::uint64_t> taken = HomesTaken(state_);
     std::array<double, 4> share{};
     for (std::size_t kind = 0; kind < share.size(); ++kind) {
         share[kind] = homes[kind] > 0
@@ -86,7 +72,7 @@ void World::ReviewRedevelopment(bool homesShortNow) {
                 break;
             }
             // Now: the occupied homes' rents, `RentFor`'s (Units.cpp).
-            if (ResidentsOf(room.id) > 0) {
+            if (taken.contains(room.id.value)) {
                 now += RentFor(room);
             }
         }

@@ -13,11 +13,7 @@
 
 namespace mechapunk::sim {
 
-namespace {
-constexpr double kWalkingMetersPerMinute = 75.0;
-}  // namespace
-
-void World::StartWalk(Robot& robot, EntityId destination) {
+void World::StartWalk(Robot& robot, EntityId destination, const std::optional<RouteStep>& alight) {
     Trip trip = PlanTrip(robot.location, destination);
     // A robot walks rather than miss tonight's rent for a fare.
     bool metroAllowed = true;
@@ -31,7 +27,7 @@ void World::StartWalk(Robot& robot, EntityId destination) {
     robot.departedAt = state_.tick;
     // The route is the trip: its arrival is its own, which a full elevator
     // or a missed train may put later than the estimate that chose it.
-    robot.route = PlanRoute(robot, robot.location, destination, metroAllowed);
+    robot.route = PlanRoute(robot, robot.location, destination, metroAllowed, alight);
     robot.nextActionAt = ArrivalTick(robot.route);
     const bool byMetro = RideOf(robot.route).has_value();
     std::int64_t fare = 0;
@@ -84,7 +80,8 @@ void World::ReleaseRoute(const std::vector<RouteStep>& route) {
 // one); streets are walked at 75 metres a minute scaled by the legs; the metro
 // is asked for its legs at the minute the robot reaches the platform.
 std::vector<RouteStep> World::PlanRoute(const Robot& robot, EntityId fromRoomId,
-                                        EntityId toRoomId, bool metroAllowed) {
+                                        EntityId toRoomId, bool metroAllowed,
+                                        const std::optional<RouteStep>& alight) {
     const Trip estimate = PlanTrip(fromRoomId, toRoomId, metroAllowed);
     const auto from = rooms_.Find(fromRoomId);
     const auto to = rooms_.Find(toRoomId);
@@ -98,6 +95,10 @@ std::vector<RouteStep> World::PlanRoute(const Robot& robot, EntityId fromRoomId,
 
     std::vector<RouteStep> route;
     double t = static_cast<double>(state_.tick);
+    if (alight) {
+        route.push_back(*alight);
+        t = alight->ends;
+    }
     const auto indoor = [&](const Building& building, const RoomRef& ref) {
         const bool streetDoor = ref.room->floor == 0 && IsVenue(ref.room->kind);
         RouteStep step;
@@ -161,7 +162,7 @@ std::vector<RouteStep> World::PlanRoute(const Robot& robot, EntityId fromRoomId,
     // ends before it: a route that is quicker than the estimate lingers in its
     // last room. Even next door takes a minute.
     const Tick earliest =
-        state_.tick +
+        static_cast<Tick>(std::ceil(t)) +
         ScaledForLegs(estimate, WalkFactorPercent(robot.body, state_.settings.body)).minutes;
     const auto finish = [&]() {
         if (ArrivalTick(route) < earliest) {
@@ -283,7 +284,7 @@ std::vector<RouteStep> World::PlanRoute(const Robot& robot, EntityId fromRoomId,
         // give back everything booked for the way by metro.
         ReleaseRoute(rides);
         ReleaseRoute(route);
-        return PlanRoute(robot, fromRoomId, toRoomId, false);
+        return PlanRoute(robot, fromRoomId, toRoomId, false, alight);
     }
     const std::uint32_t boardPlatform = platformOfStop(legs.front().line, legs.front().fromStop);
     const std::uint8_t enterEnd =

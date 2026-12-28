@@ -316,10 +316,22 @@ void SimulationHost::Publish(bool fresh) {
                 (*directory)[item.where.value].worn.push_back(design->name);
             }
         }
+        // REQ-310
+        auto expected = std::make_shared<std::vector<NewcomerFrame>>();
+        for (const sim::Newcomer& each : world_.State().expected) {
+            expected->push_back({.id = each.robot.id, .day = each.day, .train = each.train, .car = each.car, .place = each.place});
+            RobotInfo info{.name = each.robot.name, .daysOff = each.robot.daysOff, .interests = each.robot.interests};
+            for (const sim::WornDesign& worn : sim::LookItems(world_.State().seed, each.robot.id)) {
+                info.worn.push_back(worn.design);
+            }
+            directory->insert_or_assign(each.robot.id.value, std::move(info));
+        }
+        expected_ = std::move(expected);
         directory_ = std::move(directory);
         directoryVersion_ = world_.PopulationVersion();
     }
     frame.directory = directory_;
+    frame.expected = expected_;
     if (copyShared) {
         const sim::WorldState& state = world_.State();
         const sim::Tick day = sim::StartOfDay(frame.tick);

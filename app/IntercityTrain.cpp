@@ -41,6 +41,34 @@ constexpr std::array<float, 2> kCabBogies{-7.0F, 4.6F};
 constexpr std::array<float, 2> kMiddleBogies{-6.0F, 6.0F};
 constexpr float kAxle = 1.1F;
 
+// The seats as intercity_nose_seats.forma and intercity_middle_seats.forma set
+// them: columns across, the first row, and from row to row; and the aisle.
+constexpr std::array<float, 3> kSeatColumns{-1.08F, -0.58F, 1.08F};
+constexpr float kCabFirstRow = -7.0F;
+constexpr float kMiddleFirstRow = -4.95F;
+constexpr float kSeatRow = 1.1F;
+constexpr float kAisle = 0.25F;
+
+float RowOf(std::size_t car, std::uint32_t place) {
+    return (kIntercityCars.at(car).cab ? kCabFirstRow : kMiddleFirstRow) +
+           (kSeatRow * static_cast<float>(place / kSeatColumns.size()));
+}
+
+// A car's floor, on the axes its models have: forward is toward its cab.
+struct CarFrame {
+    vec3 floor;
+    vec3 forward;
+    vec3 across;
+    [[nodiscard]] vec3 At(float x, float z) const { return floor + (across * x) + (forward * z); }
+};
+
+CarFrame FrameOf(const IntercityPose& pose, std::size_t car) {
+    const vec3 forward = kIntercityCars.at(car).turned ? -pose.forward : pose.forward;
+    return {.floor = pose.position + vec3{0.0F, kIntercityFloorMeters, 0.0F},
+            .forward = forward,
+            .across = {forward.z, 0.0F, -forward.x}};
+}
+
 ObjectDraw LookOf(IntercityPiece piece) {
     ObjectDraw draw{.mesh = std::string{"models/intercity/"} + IntercityPieceName(piece)};
     const auto paint = [&](vec3 color, Finish finish) {
@@ -131,6 +159,20 @@ IntercityPoses PosesOnStraight(vec3 origin, vec3 forward) {
         cars.at(index) = {.position = origin + (forward * kIntercityCars.at(index).along), .forward = forward};
     }
     return cars;
+}
+
+IntercitySeat SeatOf(const IntercityPose& pose, std::size_t car, std::uint32_t place) {
+    const CarFrame frame = FrameOf(pose, car);
+    return {.position = frame.At(kSeatColumns.at(place % kSeatColumns.size()), RowOf(car, place)), .facing = frame.forward};
+}
+
+std::vector<vec3> WayOffTrain(const IntercityPose& pose, std::size_t car, std::uint32_t place, std::uint32_t door, vec3 out) {
+    const CarFrame frame = FrameOf(pose, car);
+    const float along = (kIntercityCars.at(car).cab ? kCabDoors : kMiddleDoors).at(door);
+    const float side = glm::dot(out, frame.across) > 0.0F ? 1.0F : -1.0F;
+    return {SeatOf(pose, car, place).position, frame.At(kAisle, RowOf(car, place)), frame.At(kAisle, along),
+            frame.At(side * (kIntercityHalfWidthMeters - 0.4F), along),
+            frame.At(side * (kIntercityHalfWidthMeters + 0.6F), along)};
 }
 
 std::vector<ObjectDraw> IntercityDraws(const IntercityPoses& cars, const TrainChoice& choice) {

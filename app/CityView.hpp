@@ -470,7 +470,8 @@ private:
     [[nodiscard]] std::optional<PlacedDraw> PlacedOf(const ObjectDraw& draw, glm::vec3 origin);
     void AddStation();
     void AddIntercityTrack();
-    void SubmitIntercity(RenderQueue& queue, const sim::IntercitySettings& timetable, double renderTick);
+    // With the newcomers in their seats, if there is a cast.
+    void SubmitIntercity(RenderQueue& queue, const WorldFrame& frame, RobotCast* cast, double renderTick);
     std::map<std::string, std::unique_ptr<Mesh>> namedMeshes_;
     std::vector<PlacedDraw> stationPanes_;
     float tunnelMouth_{};  // On z, in meters.

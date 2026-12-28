@@ -79,6 +79,10 @@ std::vector<RouteRow> RouteRows(const RobotFrame& robot, const sim::City& city, 
                                        step.car + 1, step.place + 1, step.door + 1,
                                        step.alightDoor + 1, span);
                 break;
+            case sim::StepKind::Alight:
+                row.building = step.building;
+                row.text = std::format("Off the train, car {}, seat {}, {}", step.car + 1, step.place + 1, span);
+                break;
             case sim::StepKind::Transfer:
                 row.line = step.line;
                 row.text = std::format("Changes line, {}", span);

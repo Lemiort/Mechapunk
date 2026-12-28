@@ -117,15 +117,15 @@
 
 ### REQ-309 (CC8) and REQ-310 (CC9): newcomers, pushed together
 
-- [ ] T046 [P] [US3] Create `tests/NewcomersTests.cpp`: one test for each place in contracts/newcomers.md "Who must count the held homes and jobs"; nobody joins but from a train; savings are created on arrival only; a held job in a unit that closes the same midnight is dropped; more newcomers than places wait for the next day; a save with newcomers aboard goes on (FR-034); a full city still has its trains
-- [ ] T047 [P] [US3] Extend `tests/RouteWalksTests.cpp` and `tests/StationHallTests.cpp`: every part of `Alight` begins where the one before ended, from the place in the car to the door on the street
-- [ ] T048 [US3] Add data-model.md `Newcomer.robot`, `Newcomer.credits`, `Newcomer.day`, `Newcomer.train`, `Newcomer.car` and `Newcomer.place` to `sim/include/mechapunk/sim/Intercity.hpp`, and `expected` to `sim/include/mechapunk/sim/World.hpp`
-- [ ] T049 [US3] Move `AddNewcomer` from `sim/src/LifeCycle.cpp` into the new `sim/src/Newcomers.cpp` as the two halves of contracts/newcomers.md "The night", keeping the order of the draws, with the one function that gives the held homes and jobs
-- [ ] T050 [US3] Use that function in every place contracts/newcomers.md lists: `sim/src/LifeCycle.cpp`, `sim/src/Careers.cpp`, `sim/src/CareersHomes.cpp`, `sim/src/Property.cpp`, `sim/src/ConstructionDemolition.cpp`, `sim/src/EconomyStatistics.cpp`, `sim/src/Units.cpp`
-- [ ] T051 [US3] Add `Alight` to `sim/include/mechapunk/sim/Route.hpp` and `sim/src/Route.cpp`, begin the newcomer's route with it in `sim/src/Walks.cpp`, and check it in `sim/src/ValidationRoutes.cpp`
-- [ ] T052 [US3] Validate `expected` in `sim/src/ValidationCentre.cpp` by the rules under data-model.md "Newcomer", and bump the save
-- [ ] T053 [US3] Follow `Alight` in `app/RouteWalks.hpp` with the points of `app/StationHall.cpp`, and draw newcomers in their seats in `app/CityIntercity.cpp`, from `expected`, which `app/SimulationHost.cpp` puts into the frame
-- [ ] T054 [US3] Add the claim that every robot that joined came off a train (SC-003) to `tests/functional/CentreClaims.cpp`; run quickstart.md "Towns before and after" and compare with T003 (SC-004)
+- [X] T046 [P] [US3] Create `tests/NewcomersTests.cpp`: one test for each place in contracts/newcomers.md "Who must count the held homes and jobs"; nobody joins but from a train; savings are created on arrival only; a held job in a unit that closes the same midnight is dropped; more newcomers than places wait for the next day; a save with newcomers aboard goes on (FR-034); a full city still has its trains
+- [X] T047 [P] [US3] Extend `tests/RouteWalksTests.cpp` and `tests/StationHallTests.cpp`: every part of `Alight` begins where the one before ended, from the place in the car to the door on the street
+- [X] T048 [US3] Add data-model.md `Newcomer.robot`, `Newcomer.credits`, `Newcomer.day`, `Newcomer.train`, `Newcomer.car` and `Newcomer.place` to `sim/include/mechapunk/sim/Intercity.hpp`, and `expected` to `sim/include/mechapunk/sim/World.hpp`
+- [X] T049 [US3] Move `AddNewcomer` from `sim/src/LifeCycle.cpp` into the new `sim/src/Newcomers.cpp` as the two halves of contracts/newcomers.md "The night", keeping the order of the draws, with the one function that gives the held homes and jobs
+- [X] T050 [US3] Use that function in every place contracts/newcomers.md lists: `sim/src/LifeCycle.cpp`, `sim/src/Careers.cpp`, `sim/src/CareersHomes.cpp`, `sim/src/Property.cpp`, `sim/src/ConstructionDemolition.cpp`, `sim/src/EconomyStatistics.cpp`, `sim/src/Units.cpp`
+- [X] T051 [US3] Add `Alight` to `sim/include/mechapunk/sim/Route.hpp` and `sim/src/Route.cpp`, begin the newcomer's route with it in `sim/src/Walks.cpp`, and check it in `sim/src/ValidationRoutes.cpp`
+- [X] T052 [US3] Validate `expected` in `sim/src/ValidationCentre.cpp` by the rules under data-model.md "Newcomer", and bump the save
+- [X] T053 [US3] Follow `Alight` in `app/RouteWalks.hpp` with the points of `app/StationHall.cpp`, and draw newcomers in their seats in `app/CityIntercity.cpp`, from `expected`, which `app/SimulationHost.cpp` puts into the frame
+- [X] T054 [US3] Add the claim that every robot that joined came off a train (SC-003) to `tests/functional/CentreClaims.cpp`; run quickstart.md "Towns before and after" and compare with T003 (SC-004)
 - [ ] T055 [US3] Close REQ-309 and REQ-310 in `docs/requirements/civic-centre.md`, then **STOP**: ask the user to follow a newcomer as in quickstart.md "In the game", point 3, and record what they say there
 
 **Checkpoint**: nobody appears from nowhere any more.

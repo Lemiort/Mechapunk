@@ -24,9 +24,6 @@ constexpr std::int32_t kOutTo = 100;
 constexpr std::int32_t kInFrom = 110;
 constexpr std::int32_t kInTo = 200;
 
-// The doors open and close in this many minutes.
-constexpr double kDoorMinutes = 0.4;
-
 // Nodes and segments, each track's from the buffers outward. Every segment
 // runs from its northern to its southern end.
 enum Node : std::uint32_t { EastEnd, EastOut, EastIn, EastFar, WestEnd, WestOut, WestIn, WestFar };
@@ -39,6 +36,10 @@ std::uint64_t WayLength(const Guideway& track, const std::vector<TrackMove>& way
     }
     return length;
 }
+
+// Along the platform, across the deck and down the stairs.
+constexpr std::uint32_t kAlightFromFirstCar = 83;
+constexpr std::uint32_t kAlightPerCar = 17;
 
 // How far from its stop a train is, in meters, so many minutes before it
 // stands or after it left.
@@ -110,6 +111,19 @@ std::vector<std::uint32_t> IntercityArrivals(const IntercitySettings& settings) 
     return arrivals;
 }
 
+std::uint32_t IntercityDoorOf(std::uint32_t car, std::uint32_t place) {
+    const std::uint32_t rows = kIntercitySeats.at(car) / kIntercityRowSeats;
+    return ((place / kIntercityRowSeats) * 2) + 1 < rows ? 1U : 0U;
+}
+
+std::uint32_t AlightMeters(std::uint32_t car, std::uint32_t place) {
+    const std::uint32_t rows = kIntercitySeats.at(car) / kIntercityRowSeats;
+    const std::uint32_t row = place / kIntercityRowSeats;
+    const std::uint32_t door = IntercityDoorOf(car, place);
+    const std::uint32_t ahead = door == 1 ? row : rows - 1 - row;
+    return kAlightFromFirstCar + (kAlightPerCar * car) + (2 * ahead) + door;
+}
+
 std::vector<TrackMove> IntercityWay(std::uint32_t platform, bool leaving) {
     const bool east = platform == 0;
     // In on the eastern track and out on the western, whichever the platform.
@@ -148,7 +162,7 @@ std::optional<IntercityTrain> IntercityTrainAt(const IntercityLine& line, const 
         } else {
             train.phase = since < 0.0 ? IntercityTrain::Phase::Arriving : IntercityTrain::Phase::Standing;
             train.alongMm = reach - away;
-            train.doors = std::clamp(std::min(since, stand - since) / kDoorMinutes, 0.0, 1.0);
+            train.doors = std::clamp(std::min(since, stand - since) / kIntercityDoorMinutes, 0.0, 1.0);
         }
         return train;
     }

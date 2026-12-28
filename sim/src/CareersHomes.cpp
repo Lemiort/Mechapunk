@@ -17,10 +17,7 @@
 namespace mechapunk::sim {
 
 void World::ReviewHomes() {
-    std::unordered_set<std::uint64_t> taken;
-    for (const Robot& robot : state_.robots) {
-        taken.insert(robot.apartment.value);
-    }
+    const std::unordered_set<std::uint64_t> taken = HomesTaken(state_);
     // A home in a building a project is still raising is not free: its floors
     // are going up, so no robot moves into it until the project is done (task D,
     // step D2c).

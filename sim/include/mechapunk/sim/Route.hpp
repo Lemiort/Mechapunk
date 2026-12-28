@@ -32,6 +32,9 @@
 
 namespace mechapunk::sim {
 
+// How fast a robot with whole legs walks.
+inline constexpr std::uint32_t kWalkingMetersPerMinute = 75;
+
 // What a step does. A route is made of these in the order the trip needs
 // them: inside the building the robot leaves (`Indoors`, then `Stairs` or
 // `Elevator`), outside on the streets (`Street`), at the station and on the
@@ -47,6 +50,7 @@ enum class StepKind : std::uint8_t {
     Wait,
     Ride,
     Transfer,
+    Alight,  // Off an intercity train; only ever the first step.
 };
 
 // One step of a route. The fields belong to the kinds named after them; a
@@ -94,6 +98,8 @@ struct RouteStep {
     // car it gets in by on the boarding platform's side, and which door it
     // leaves by on the alighting platform's side. Elevator uses the same
     // two: which of the building's one or two cars and which place in it.
+    // Alight: the car, the seat and the door of the intercity train it came
+    // on, `platform` its track's (0 east, 1 west) and `room` the station's hall.
     std::uint32_t car{};
     std::uint32_t place{};
     std::uint32_t door{};

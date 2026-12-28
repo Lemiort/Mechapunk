@@ -19,6 +19,7 @@
 
 #include "CityView.hpp"
 #include "RouteWalks.hpp"
+#include "StationHall.hpp"
 #include "Interior.hpp"
 #include "PlanWays.hpp"
 #include "mechapunk/sim/Elevators.hpp"
@@ -136,12 +137,31 @@ std::optional<CityView::Placement> CityView::FollowRoute(const RobotFrame& robot
             car = route_detail::BookedCar(step.car, pose);
         }
     }
+    // Off an intercity train and through the station's hall.
+    // REQ-310
+    Walk alight;
+    Walk hall;
+    const sim::RouteStep& first = steps.front();
+    const auto station = shapes_.find(first.building.value);
+    const bool alights = first.kind == sim::StepKind::Alight && station != shapes_.end();
+    if (alights) {
+        const auto toWorld = [&](const std::vector<glm::vec3>& points, Walk& way) {
+            for (const glm::vec3& point : points) {
+                way.push_back({.position = station->second.center + (point * kS), .spread = 0.0F, .building = {}, .floor = 0});
+            }
+        };
+        toWorld(AlightWay(first.platform, first.car, first.place, first.alightDoor), alight);
+        toWorld(HallWay(first.platform, first.place), hall);
+    }
+    const bool inHall = alights && current - steps.data() < 2;
     walk_ = route_detail::StepPoints(city_, steps, robot,
                                      route_detail::RouteWalks{.outWay = outWay,
                                                              .inWay = inWay,
                                                              .streets = streets,
                                                              .car = car,
-                                                             .elevators = elevators},
+                                                             .elevators = elevators,
+                                                             .alight = alight,
+                                                             .hall = hall},
                                      static_cast<std::size_t>(current - steps.data()));
     if (walk_.empty()) {
         return std::nullopt;
@@ -182,7 +202,20 @@ std::optional<CityView::Placement> CityView::FollowRoute(const RobotFrame& robot
         start = leg.start;
         end = leg.end;
     }
-    auto placed = FollowWalk(robot, start, end, renderTick, current->kind == sim::StepKind::Ride);
+    if (current->kind == sim::StepKind::Alight) {
+        // In its seat until the doors are open.
+        start = std::min(start + sim::kIntercityDoorMinutes, end);
+        if (renderTick < start) {
+            auto waiting = FollowWalk(robot, start, end, start, true);
+            if (waiting) {
+                waiting->riding = true;
+                waiting->seated = true;
+                waiting->direction = SeatAtPlatform(current->platform, current->car, current->place).facing;
+            }
+            return waiting;
+        }
+    }
+    auto placed = FollowWalk(robot, start, end, renderTick, inHall || current->kind == sim::StepKind::Ride);
     if (placed && current->kind == sim::StepKind::Ride &&
         renderTick - current->starts > sim::kDwellMinutes &&
         current->ends - renderTick > sim::kDwellMinutes) {

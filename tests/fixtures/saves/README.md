@@ -7,9 +7,9 @@ current version is kept.
 
 | File            | Version | How it was made                                                           |
 | --------------- | ------- | ------------------------------------------------------------------------- |
-| `v90-city.json` | 90      | `mechapunk-sim --seed 11 --robots 100 --minutes 28440 --save v90-city.json` (game 0.90.0) |
+| `v91-city.json` | 91      | `mechapunk-sim --seed 11 --robots 100 --minutes 28440 --save v91-city.json` (game 0.91.0) |
 
-`v90-city.json` stops on the third Saturday (Day 20, 18:00) in a town of 100
+`v91-city.json` stops on the third Saturday (Day 20, 18:00) in a town of 100
 robots, with every system of the game running: City Hall collecting taxes,
 venues with prices and rents moved, apartment classes, police and metro
 staff, gangs, a chronicle that names accounts, every building's architectural style and the lot it stands on (task S, step
@@ -219,3 +219,5 @@ From version 88 City Hall has the rooms of its new shape: eight whole floors und
 From version 89 City Hall has offices up both towers, counters by its entrance and its halls on top, so its rooms are others.
 
 From version 90 the central station stands south of the square (REQ-308): the second building, kind `civic` and style `centralStation`, named by the centre's `station`, with one room of kind `stationHall`. The city holds `intercity`, the line's `track` (a guideway of its own) and `platformMeters`, and the settings a group `intercity` (`trainsPerDay`, `firstArrivalMinute`, `minutesBetween`, `standMinutes`).
+
+From version 91 the newcomers on their way are saved, and a robot that comes off an intercity train walks an `alight` step first (REQ-309).

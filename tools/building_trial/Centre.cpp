@@ -41,6 +41,28 @@ void ShowCentre(Stage& stage) {
         {"far", {x + 420.0F, 330.0F, station + 160.0F}, {x, 10.0F, station + 330.0F}, 419.0},
         {"mouth", {x - 70.0F, 40.0F, station + 330.0F}, {x, 14.0F, station + 480.0F}, 418.15},
     };
+    // REQ-310: a city saved as a train comes in shows its newcomers only.
+    const double now = stage.host_->RenderTick();
+    const double minute = std::fmod(now, static_cast<double>(sim::kMinutesPerDay));
+    if (minute > 417.0 && minute < 426.0) {
+        const Look arrivals[]{
+            {"seats", {x + 2.4F, 16.2F, station + 4.0F}, {x + 5.0F, 15.6F, station - 4.0F}, now},
+            {"doors", {x + 1.0F, 16.6F, station - 14.0F}, {x + 4.0F, 15.6F, station + 2.0F}, now + 0.5},
+            {"platform", {x, 18.0F, station - 27.0F}, {x + 2.0F, 15.0F, station - 5.0F}, now + 0.7},
+            {"stairs", {x - 9.0F, 7.0F, station - 50.0F}, {x + 9.0F, 8.0F, station - 34.0F}, now + 0.4},
+        };
+        for (const Look& look : arrivals) {
+            const vec3 way = glm::normalize(look.at - look.from);
+            const Camera camera(kWidth, kHeight, 50.0F, 0.02F, 500.0F, look.from * kScale, way, {0.0F, 1.0F, 0.0F});
+            stage.tick_ = look.tick;
+            for (int frame = 0; frame < 8; ++frame) {
+                stage.Frame(Draw::Levels, camera, kNoon, look.at * kScale);
+            }
+            stage.Shot(std::format("centre-{}-{}", look.name, static_cast<int>(minute)));
+        }
+        stage.tick_.reset();
+        return;
+    }
     stage.leave_ = {.robots = true};
     for (const Look& look : looks) {
         const vec3 way = glm::normalize(look.at - look.from);

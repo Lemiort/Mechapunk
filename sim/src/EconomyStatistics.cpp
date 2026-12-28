@@ -78,10 +78,7 @@ void World::RecordStatistics() {
     const auto count = static_cast<std::int64_t>(state.robots.size());
     stats.population = count;
     std::unordered_map<std::uint64_t, std::int64_t> property;
-    std::unordered_set<std::uint64_t> lived;
-    for (const Robot& robot : state.robots) {
-        lived.insert(robot.apartment.value);
-    }
+    const std::unordered_set<std::uint64_t> lived = HomesTaken(state);
     for (const RoomRef& apartment : rooms_.RoomsOfKind(RoomKind::Apartment)) {
         const Room& room = *apartment.room;
         property[room.owner.value] += PriceOf(room);

@@ -5,7 +5,7 @@ with a small context (about 57k tokens): everything is split so one step of
 one task needs only this guide, one feature file of `docs/requirements/`
 and one module.
 
-State as of 2026-12-21: save version 90, game version 0.90.0, 540 tests
+State as of 2026-12-21: save version 91, game version 0.91.0, 540 tests
 passing (`sim_tests`, `layout_tests` and `ContextBudget`; ctest counts them
 individually, the slowest is a settings sweep of about a minute).
 

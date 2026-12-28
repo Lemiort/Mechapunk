@@ -15,6 +15,7 @@
 #include "CityMetroInternal.hpp"
 #include "IntercityTrain.hpp"
 #include "IntercityWay.hpp"
+#include "RobotCast.hpp"
 #include "StationHall.hpp"
 
 namespace mechapunk {
@@ -159,7 +160,7 @@ void CityView::AddIntercityTrack() {
     }
 }
 
-void CityView::SubmitIntercity(RenderQueue& queue, const sim::IntercitySettings& timetable, double renderTick) {
+void CityView::SubmitIntercity(RenderQueue& queue, const WorldFrame& frame, RobotCast* cast, double renderTick) {
     const auto submit = [&](const PlacedDraw& draw) {
         if (draw.opacity < 1.0F) {
             queue.SubmitTransparentMesh(*draw.item.mesh, draw.item.transform, draw.item.material, draw.opacity);
@@ -176,7 +177,7 @@ void CityView::SubmitIntercity(RenderQueue& queue, const sim::IntercitySettings&
     if (!city_.intercity) {
         return;
     }
-    const auto train = sim::IntercityTrainAt(*city_.intercity, timetable,
+    const auto train = sim::IntercityTrainAt(*city_.intercity, frame.settings.intercity,
                                              std::fmod(renderTick, static_cast<double>(sim::kMinutesPerDay)));
     if (!train) {
         return;
@@ -186,6 +187,20 @@ void CityView::SubmitIntercity(RenderQueue& queue, const sim::IntercitySettings&
     for (const ObjectDraw& draw : IntercityDraws(cars, choice)) {
         if (const std::optional<PlacedDraw> placed = PlacedOf(draw, vec3(0.0F))) {
             submit(*placed);
+        }
+    }
+    // Those still aboard: a frame of the minute before may be shown with the
+    // train at its stand already.
+    // REQ-310
+    if (cast != nullptr && frame.expected != nullptr && train->phase != sim::IntercityTrain::Phase::Leaving) {
+        const sim::Tick day = sim::DayNumber(static_cast<sim::Tick>(renderTick));
+        for (const NewcomerFrame& newcomer : *frame.expected) {
+            if (newcomer.day != day || newcomer.train != train->train || cars.at(newcomer.car).hidden) {
+                continue;
+            }
+            const IntercitySeat seat = SeatOf(cars.at(newcomer.car), newcomer.car, newcomer.place);
+            cast->Add(newcomer.id.value, RobotAct::Sitting, seat.position * kS,
+                      glm::degrees(std::atan2(seat.facing.x, seat.facing.z)), kS, false);
         }
     }
     // Lit with the metro's trains (CityLights.cpp).

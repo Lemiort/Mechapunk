@@ -84,6 +84,18 @@ void World::ReviewClerks() {
             PlanAtHome(robot);
         }
     }
+    // REQ-309
+    for (Newcomer& newcomer : state_.expected) {
+        const auto office = left.find(newcomer.robot.workspace.value);
+        if (office == left.end()) {
+            continue;
+        }
+        if (office->second > 0) {
+            --office->second;
+        } else {
+            newcomer.robot.workspace = {};
+        }
+    }
 }
 
 }  // namespace mechapunk::sim

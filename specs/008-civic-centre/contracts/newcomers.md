@@ -17,12 +17,15 @@
 | `Property.cpp` | homes to buy or let |
 | `ConstructionDemolition.cpp` | tenants to move out: a held home is moved like a tenant |
 | `EconomyStatistics.cpp` | vacant homes |
+| `CountMarketHomes` (`HousingDemand.cpp`): rents, what new habitats are asked to build, redevelopments | market homes that stand empty |
 | `Units.cpp`, and every other place that lays staff off | a held job in a room that closes is dropped: the newcomer comes without one and looks for work like any robot. Units close later in the very midnight that chooses newcomers |
 | `CountResidents` | no: they do not live there yet |
 
 One function gives the held homes; a test fails for each place that ignores it.
 
 ## The route
+
+`Alight` begins with the minute the train stops; its first `kIntercityDoorMinutes` the newcomer stays seated, until the doors are open.
 
 ```
 Alight (place in the car -> door -> platform -> stairs -> hall)

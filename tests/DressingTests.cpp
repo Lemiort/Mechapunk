@@ -87,7 +87,7 @@ TEST(Dressing, AScrappedRobotLeavesNothingAndANewcomerIsDressed) {
 
     auto world = sim::World::FromState(std::move(state));
     ASSERT_TRUE(world.has_value()) << world.error();
-    world->RunFor(90);  // Past midnight.
+    world->RunFor(10 * 60);  // Past midnight and the first train.
 
     ASSERT_EQ(world->FindRobot(doomedId), nullptr);
     EXPECT_FALSE(Worn(world->State()).contains(doomedId.value));

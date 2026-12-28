@@ -53,4 +53,7 @@ using namespace world_detail;
 // The lists of the gangs, the chronicle and the projects, checked on load
 // (ValidationRecords.cpp).
 [[nodiscard]] std::expected<void, std::string> ValidateRecords(const WorldState& state);
+// What of a robot can be checked without the city: its days off, needs, body
+// and hands (ValidationRobot.cpp).
+[[nodiscard]] std::expected<void, std::string> ValidateRobotItself(const Robot& robot);
 }  // namespace mechapunk::sim

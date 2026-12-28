@@ -13,6 +13,7 @@
 #include <utility>
 
 #include "mechapunk/sim/Guideway.hpp"
+#include "mechapunk/sim/Intercity.hpp"
 #include "mechapunk/sim/Route.hpp"
 #include "mechapunk/sim/Timetable.hpp"
 #include "mechapunk/sim/World.hpp"
@@ -216,6 +217,18 @@ std::expected<void, std::string> ValidateRoutes(const WorldState& state) {
                             robot.name, step, part.run, part.line,
                             timetable->RunsOf(part.line).size()));
                     }
+                    break;
+                }
+                // REQ-309
+                case StepKind::Alight: {
+                    const auto found = rooms.Find(part.room);
+                    if (step != 0 || !city.centre || !found || found->building->id != city.centre->station ||
+                        part.building != city.centre->station || robot.location != part.room ||
+                        part.platform > 1 || part.car >= kIntercitySeats.size() ||
+                        part.place >= kIntercitySeats.at(part.car) || part.alightDoor > 1) {
+                        return fail(std::format("Robot '{}'s step {} leaves no intercity train", robot.name, step));
+                    }
+                    building = found->building;
                     break;
                 }
                 case StepKind::Transfer: {

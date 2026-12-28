@@ -23,7 +23,7 @@ MODULE_BUDGET = 25_000
 
 I = "sim/include/mechapunk/sim/"
 MODULES = {
-    "world": [I + "World.hpp", "sim/src/WorldInternal.hpp", "sim/src/World.cpp",
+    "world": [I + "World.hpp", I + "Robot.hpp", "sim/src/WorldInternal.hpp", "sim/src/World.cpp",
               "sim/src/Behaviour.cpp", "sim/src/Residents.cpp", "tests/WorldTests.cpp"],
     "arrivals": [I + "World.hpp", "sim/src/WorldInternal.hpp",
                  "sim/src/Arrivals.cpp", "tests/WorldTests.cpp"],
@@ -71,6 +71,7 @@ MODULES = {
                    "tests/ValidationTests.cpp"],
     "record-validation": [I + "World.hpp", "sim/src/WorldInternal.hpp",
                           "sim/src/ValidationRecords.cpp"],
+    "robot-validation": [I + "Robot.hpp", I + "Body.hpp", "sim/src/WorldInternal.hpp", "sim/src/ValidationRobot.cpp"],
     "guideway-validation": [I + "Guideway.hpp", I + "TrackLaying.hpp",
                             I + "City.hpp", "sim/src/ValidationGuideway.cpp"],
     "route-validation": [I + "World.hpp", I + "Route.hpp",
@@ -108,8 +109,10 @@ MODULES = {
                       "tests/CareersSitesTests.cpp"],
     "social": [I + "World.hpp", I + "Social.hpp", "sim/src/Social.cpp",
                "tests/SocialTests.cpp"],
-    "life-cycle": [I + "World.hpp", I + "Construction.hpp", "sim/src/LifeCycle.cpp",
+    "life-cycle": [I + "World.hpp", I + "Robot.hpp", I + "Construction.hpp", "sim/src/LifeCycle.cpp",
                    "tests/LifeCycleTests.cpp"],
+    "newcomers": [I + "Robot.hpp", I + "Newcomers.hpp", I + "Intercity.hpp", "sim/src/Newcomers.cpp", "sim/src/Openings.hpp",
+                  "tests/NewcomersTests.cpp"],
     "bodies": [I + "Body.hpp", I + "World.hpp", "sim/src/Body.cpp", "tests/BodyTests.cpp"],
     "body-repairs": [I + "Body.hpp", I + "World.hpp", "sim/src/BodyRepairs.cpp"],
     "metro": [I + "Metro.hpp", "sim/src/Metro.cpp", "sim/src/Transit.cpp",

@@ -3,6 +3,8 @@
 
 #include "StationHall.hpp"
 
+#include "IntercityTrain.hpp"
+
 #include <algorithm>
 #include <string>
 #include <utility>
@@ -113,6 +115,15 @@ void AddTrack(float x, std::vector<ObjectDraw>& draws) {
     }
 }
 
+// The landing of the stairs, and where they reach the hall's floor.
+constexpr float kLanding = 5.55F;
+constexpr float kStairsFoot = -46.0F;
+
+// Those who come off together keep beside each other: -1, 0 or 1.
+float LaneOf(std::uint32_t place) { return static_cast<float>(place % 3U) - 1.0F; }
+
+float StairsX(float side, float lane) { return side * (3.0F + (0.9F * lane)); }
+
 }  // namespace
 
 const char* StationPieceName(StationPiece piece) {
@@ -143,6 +154,50 @@ const char* StationPieceName(StationPiece piece) {
         case StationPiece::Count: break;
     }
     return "";
+}
+
+namespace {
+
+IntercityPoses TrainAtPlatform(std::uint32_t platform) {
+    const float side = platform == 0 ? 1.0F : -1.0F;
+    return PosesOnStraight({side * std::abs(kStationTracks[0]), kStationTrackMeters, kStationTrainZ}, {0.0F, 0.0F, -1.0F});
+}
+
+}  // namespace
+
+IntercitySeat SeatAtPlatform(std::uint32_t platform, std::uint32_t car, std::uint32_t place) {
+    return SeatOf(TrainAtPlatform(platform).at(car), car, place);
+}
+
+std::vector<vec3> AlightWay(std::uint32_t platform, std::uint32_t car, std::uint32_t place, std::uint32_t door) {
+    const float side = platform == 0 ? 1.0F : -1.0F;
+    const float lane = LaneOf(place);
+    const IntercityPoses cars = TrainAtPlatform(platform);
+    std::vector<vec3> way = WayOffTrain(cars.at(car), car, place, door, {-side, 0.0F, 0.0F});
+    // Along the platform between the tracks, over the deck at its head, and
+    // down: the flight on this side, the landing, and the wide flight.
+    const float platformX = side * (2.3F + (0.45F * lane));
+    const float deckZ = -28.6F + (0.8F * lane);
+    const float wingX = side * (22.0F + lane);
+    const float flightZ = -35.0F + (0.9F * lane);
+    way.emplace_back(platformX, kStationPlatformMeters, way.back().z);
+    way.emplace_back(platformX, kStationPlatformMeters, deckZ);
+    way.emplace_back(wingX, kStationPlatformMeters, deckZ);
+    way.emplace_back(wingX, kStationPlatformMeters, flightZ);
+    way.emplace_back(side * 19.5F, kStationPlatformMeters, flightZ);
+    way.emplace_back(side * 5.0F, kLanding, flightZ);
+    const float stairsX = StairsX(side, lane);
+    way.emplace_back(stairsX, kLanding, flightZ);
+    way.emplace_back(stairsX, kLanding, -37.0F);
+    way.emplace_back(stairsX, 0.0F, kStairsFoot);
+    return way;
+}
+
+std::vector<vec3> HallWay(std::uint32_t platform, std::uint32_t place) {
+    const float side = platform == 0 ? 1.0F : -1.0F;
+    const float lane = LaneOf(place);
+    const float doorX = side * (8.0F + lane);
+    return {{StairsX(side, lane), 0.0F, kStairsFoot}, {doorX, 0.0F, -50.0F}, {doorX, 0.0F, -56.0F}};
 }
 
 bool OfTheVault(const ObjectDraw& draw) {

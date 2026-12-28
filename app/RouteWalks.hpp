@@ -268,6 +268,11 @@ struct RouteWalks {
     // For every Elevator step of the route, in the route's order of them: the
     // points of its car's doors and of its place in the shaft, at both floors.
     std::span<const ElevatorWalk> elevators;
+    // For a route that begins with Alight: from the seat in the train to the
+    // hall's floor, and from there to the street (StationHall.hpp).
+    // REQ-310
+    std::span<const WalkPoint> alight{};
+    std::span<const WalkPoint> hall{};
 };
 
 // The points of the step at `index` of `route`: the step's own points, begun
@@ -422,6 +427,10 @@ void OwnPoints(std::vector<WalkPoint>& walk, const sim::City& city,
     const sim::RouteStep& step = route.at(index);
     switch (step.kind) {
         case sim::StepKind::Indoors: {
+            if (index == 1U && route.front().kind == sim::StepKind::Alight) {
+                PushWay(walk, walks.hall, 0U, walks.hall.size(), false);
+                break;
+            }
             // Across one floor of a building between a room and its core:
             // out of the room the robot is in, or into the one it is going to.
             if (step.room == robot.destination) {
@@ -441,6 +450,10 @@ void OwnPoints(std::vector<WalkPoint>& walk, const sim::City& city,
                         : 0U;
                 PushWay(walk, walks.outWay, 0U, LandingOf(walks.outWay, floor), false);
             }
+            break;
+        }
+        case sim::StepKind::Alight: {
+            PushWay(walk, walks.alight, 0U, walks.alight.size(), false);
             break;
         }
         case sim::StepKind::Stairs: {

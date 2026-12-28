@@ -119,10 +119,7 @@ std::int64_t World::ReserveOf(const Organization& organization) const {
 }
 
 void World::TradeProperty() {
-    std::unordered_set<std::uint64_t> lived;
-    for (const Robot& robot : state_.robots) {
-        lived.insert(robot.apartment.value);
-    }
+    const std::unordered_set<std::uint64_t> lived = HomesTaken(state_);
     Organization* trust = MutableOrganization(housing_);
     // A robot owns no dorm: one it inherited, or held from before the rule,
     // goes to the trust tonight at the price a vacant home fetches.

@@ -7,6 +7,7 @@
 // both platforms in turn. The simulation reads whole minutes only; where a
 // train is between them is for the view.
 
+#include <array>
 #include <cstdint>
 #include <optional>
 #include <vector>
@@ -47,6 +48,20 @@ inline constexpr std::uint32_t kIntercityRunMinutes = 6;
 // The minutes of the day trains come to a stand, in order. A train that could
 // not be gone again by midnight does not run.
 [[nodiscard]] std::vector<std::uint32_t> IntercityArrivals(const IntercitySettings& settings);
+
+// REQ-309
+// The seats of each car, from the one nearest the buffers: rows of three.
+inline constexpr std::array<std::uint32_t, 4> kIntercitySeats{27, 30, 30, 27};
+inline constexpr std::uint32_t kIntercityRowSeats = 3;
+// Which of a car's two doors one leaves by: 0 the one toward its cab.
+[[nodiscard]] std::uint32_t IntercityDoorOf(std::uint32_t car, std::uint32_t place);
+// The way from a seat to the floor of the station's hall, in meters: longer for
+// those who let the rows nearer the door go first.
+[[nodiscard]] std::uint32_t AlightMeters(std::uint32_t car, std::uint32_t place);
+
+// The doors open and close in this many minutes; nobody sets off through them
+// before they are open.
+inline constexpr double kIntercityDoorMinutes = 0.4;
 
 struct IntercityTrain {
     enum class Phase : std::uint8_t { Arriving, Standing, Leaving };

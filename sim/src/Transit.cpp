@@ -14,7 +14,6 @@
 namespace mechapunk::sim {
 
 namespace {
-constexpr std::uint32_t kWalkingMetersPerMinute = 75;
 // Trains run at 30 km/h along the elevated lines.
 constexpr double kRideMetersPerMinute = 500.0;
 

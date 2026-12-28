@@ -75,6 +75,19 @@ using IntercityPoses = std::array<IntercityPose, kIntercityCars.size()>;
 // Where the middles of the doors are along the train, the same on both sides.
 [[nodiscard]] const std::vector<float>& IntercityDoors();
 
+// REQ-310
+// A seat of a car, counted as the simulation does (kIntercitySeats): the floor
+// before it, and the way one looks from it.
+struct IntercitySeat {
+    glm::vec3 position{0.0F};
+    glm::vec3 facing{0.0F, 0.0F, 1.0F};
+};
+[[nodiscard]] IntercitySeat SeatOf(const IntercityPose& pose, std::size_t car, std::uint32_t place);
+// From that seat out by one of the car's two doors to the side `out` points to:
+// the seat, the aisle beside it, the aisle at the door, inside it and outside.
+[[nodiscard]] std::vector<glm::vec3> WayOffTrain(const IntercityPose& pose, std::size_t car, std::uint32_t place,
+                                                 std::uint32_t door, glm::vec3 out);
+
 // The train on level track. Of `choice` it takes all but the number of cars.
 [[nodiscard]] std::vector<ObjectDraw> IntercityDraws(const IntercityPoses& cars, const TrainChoice& choice);
 // Where its lamps light from: the head lamps, and the middle cars' ceilings.

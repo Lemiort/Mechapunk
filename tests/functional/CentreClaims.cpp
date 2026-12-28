@@ -196,3 +196,43 @@ TEST(CentreClaims, ATownOfAThousandDaysKeepsItsCentre) {
         return problems;
     });
 }
+
+// Whoever joins a city, a town that grows or one where robots only replace those
+// that wore out, comes off a train.
+// SC-003 REQ-309
+TEST(CentreClaims, EverybodyWhoJoinsComesByTrain) {
+    functional::ExpectHoldsOn("newcomers off the trains", kSeeds, kSeeds, [](std::uint64_t seed) {
+        functional::Problems problems;
+        for (const bool town : {true, false}) {
+            sim::World world = town ? sim::World::Generate({.seed = seed, .robots = 30, .settings = sim::TownSettings()})
+                                    : sim::World::Generate({.seed = seed, .robots = 3000});
+            const auto arrivals = sim::IntercityArrivals(world.State().settings.intercity);
+            std::size_t came = 0;
+            world.SetEventSink([&](const sim::SimEvent& event) {
+                if (event.kind != sim::EventKind::Arrived) {
+                    return;
+                }
+                ++came;
+                problems.Check(std::ranges::contains(arrivals, sim::MinuteOfDay(event.tick)), "somebody came between two trains");
+            });
+            std::uint64_t last = world.State().robots.back().id.value;
+            std::size_t joined = 0;
+            for (sim::Tick minute = 0; minute < 60 * sim::kMinutesPerDay; ++minute) {
+                world.RunFor(1);
+                if (world.State().robots.back().id.value == last) {
+                    continue;
+                }
+                for (auto robot = world.State().robots.rbegin(); robot != world.State().robots.rend() && robot->id.value > last; ++robot) {
+                    ++joined;
+                    problems.Check(!robot->route.empty() && robot->route.front().kind == sim::StepKind::Alight,
+                                   robot->name + " did not come off a train");
+                }
+                last = world.State().robots.back().id.value;
+            }
+            problems.Check(joined == came && joined > 0, std::to_string(joined) + " joined and " + std::to_string(came) + " arrived");
+            const auto valid = sim::ValidateWorldState(world.State());
+            problems.Check(valid.has_value(), valid ? "" : valid.error());
+        }
+        return problems;
+    });
+}

@@ -15,33 +15,10 @@ What and why: the city had no middle, City Hall had no building, and newcomers a
 - REQ-306 | City Hall has four clocks, before and behind on the head between its towers and one on the outer side of each tower, 14.8 m across with its middle 103.5 m up: a pale face that glows, brightest in the dark, a rim with a bar for every hour, and two dark hands that show the time of the game. It is drawn at every level of detail and goes, with the emblem, while the building is open. From 100 m over any crossing on the edge of a full-size city no home hides any of it (20 of 20 seeds, 2026-12-28; no workplace did either). The page of City Hall names the building it sits in, and the building's page its owner. The viewer shows the clock by itself and, with the emblem, on City Hall. The user on the new City Hall's pictures (2026-12-28): "quite cool, but windows are flat, need painted interiors"; the windows have rooms since: "that's fine", but the plan of the inside was to be redone (REQ-304); on that and the office rooms (REQ-317): "good, go on" | app/CentreLook.hpp, app/CentreLook.cpp, app/CityStatic.cpp, app/InspectorOrganization.cpp, sim/include/mechapunk/sim/architect/KitPlan.hpp; tests/CentreLookTests.cpp, tests/functional/CentreClaims.cpp
 - REQ-307 | The intercity train is four cars, 78 m, white with a dark blue band and a thin red line: a cab with a drawn-out nose at either end, two middle cars, 16 doors of one leaf that push out and slide on the side asked for, seats, lit windows, white lamps ahead and red ones behind. The central station is a hall of glass on steel arches over two tracks that end in it 14 m up, between three platforms of 80 m; a stair with two arms leads up from the doors, and a board of trains hangs behind it. Both are in the viewer: the train with the doors, side, lamps and rolling of the metro's, the hall with and without its vault. The user on the pictures (2026-12-28): "they are ok" | app/IntercityTrain.hpp, app/IntercityTrain.cpp, app/StationHall.hpp, app/StationHall.cpp, app/ObjectView.cpp, scripts/export_forma.py, assets/forma/intercity_*.forma, assets/forma/station_*.forma; tests/IntercityTrainTests.cpp, tests/StationHallTests.cpp
 - REQ-308 | Every city starts with its Central Station south of the square, a civic building of one hall owned by City Hall. Two tracks leave it to the south alone, 14 m up in the strip kept free, and end 4 km out; trains come in on the eastern track and leave on the western by a crossover. `IntercityTrainAt` tells from the minute of the day where the train is: 6 a day from 7:00, one every 3 hours, 20 minutes at the platform (`intercity.*`); one that could not be gone by midnight does not run. The city draws the hall with its lamps, the viaduct, the train and a tunnel mouth at the edge of the ground, never in a street; cars are hidden only inside it. The hall opens without its vault when it is chosen. Save version 90 | sim/include/mechapunk/sim/Intercity.hpp, sim/src/Intercity.cpp, sim/src/CityCentre.cpp, sim/src/ValidationCentre.cpp, app/IntercityWay.hpp, app/IntercityWay.cpp, app/CityIntercity.cpp, app/StreetLamp.hpp, tools/building_trial/Centre.cpp; tests/IntercityTests.cpp, tests/IntercityWayTests.cpp
+- REQ-309 | Whoever joins a city comes by an intercity train. At midnight newcomers are chosen, each with a free home and perhaps a job kept for them (`expected`), and seated on the day's trains; a full train leaves the rest for the next day. When the train stops they join the robots, their savings are created and they walk home. Kept homes and jobs count as taken wherever homes and jobs are given, let, priced or taken down. Towns of 120 days, seeds 1 to 20: 361 robots before, 356.6 on average after (331 to 358); out of work 5.8 before, 6.8 after; treasury 5777 before, 7236 after, nothing owed (SC-004) | `World::ExpectNewcomer`, `World::AdmitNewcomers`, `HomesTaken` (`sim/src/Newcomers.cpp`), `World::CountMarketHomes`; `tests/NewcomersTests.cpp`, `CentreClaims.EverybodyWhoJoinsComesByTrain`
+- REQ-310 | A newcomer sits in its seat as the train comes in, waits there until the doors are open, and walks through its door, along the platform, over the deck, down the stairs and out of the hall to the street, with no gap between the parts and at a walking pace | `StepKind::Alight`, `AlightWay`, `HallWay`, `SeatAtPlatform` (`app/StationHall.cpp`), `WayOffTrain` (`app/IntercityTrain.cpp`); `StationHall.NewcomersWalkFromTheirSeatsToTheStreet`, `RouteWalks.ANewcomersWayBeginsInItsSeatAndHasNoGap`
 
 ## Open and paused steps
-
-#### REQ-309 (Open): CC8 - Newcomers come by train
-
-- Status: Open (planned 2026-12-28, dispatchable)
-- Module(s): newcomers (new), life-cycle, careers, property, units, construction-demolition
-- Save change: yes - the next free version (84 when planned); never at once with another save change
-- Depends on: REQ-308
-- Meets: FR-018, FR-020..022; SC-003, SC-004 of `specs/008-civic-centre/spec.md`
-- Before (2026-12-28, save version 84, `--town --days 120`, seeds 1 to 20): 361 robots in every town; out of work 8, 2, 7, 5, 5, 3, 8, 5, 8, 9, 17, 5, 12, 11, 2, 0, 3, 4, 3, 0 (5.8 on average); treasury 7156, 4775, 6416, 5210, 5293, 4799, 7464, 4714, 6004, 6678, 9278, 5185, 5900, 7138, 4586, 4749, 5777, 4980, 4647, 4790 (5777 on average), nothing owed.
-- Do: [newcomers](../../specs/008-civic-centre/contracts/newcomers.md) - `expected`, the two halves, every place that must count held homes, the `Alight` step, validation, the towns of the quickstart.
-- Tests: Create `tests/NewcomersTests.cpp`: one test for each place in contracts/newcomers.md "Who must count the held homes and jobs"; nobody joins but from a train; savings are created on arrival only; a held job in a unit that closes the same midnight is dropped; more newcomers than places wait for the next day; a save with newcomers aboard goes on (FR-034); a full city still has its trains
-- Check: build, ctest with `-L gl` and `-L functional`, budget, quick run.
-- Open files: those the tasks of this step name in `specs/008-civic-centre/tasks.md`.
-
-#### REQ-310 (Open): CC9 - The way from the train to the street
-
-- Status: Open (planned 2026-12-28, dispatchable)
-- Module(s): route-walks, station-hall
-- Save change: no
-- Depends on: REQ-309, pushed together with it
-- Meets: FR-019 of `specs/008-civic-centre/spec.md`
-- Do: The points of `Alight` in the hall, from the seat in the car to the door on the street, followed by `app/RouteWalks.hpp`; no step begins where the one before did not end. Pushed together with REQ-309: without this step a newcomer would jump.
-- Tests: Extend `tests/RouteWalksTests.cpp` and `tests/StationHallTests.cpp`: every part of `Alight` begins where the one before ended.
-- Check: build, ctest, budget.
-- Open files: those the tasks of this step name in `specs/008-civic-centre/tasks.md`.
 
 #### REQ-311 (Open): CC10 - The square as a place to go
 

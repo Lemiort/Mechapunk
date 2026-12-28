@@ -205,7 +205,10 @@ TEST(LifeCycle, WornOutRobotsAreScrappedAndReplaced) {
     }));
     EXPECT_NE(farewell.find(doomedName), std::string::npos) << farewell;
 
-    // Same population, with a newcomer at the end.
+    // Same population once the first train is in, with a newcomer at the end.
+    // REQ-309
+    EXPECT_EQ(world.State().robots.size() + world.State().expected.size(), population);
+    world.RunFor(8 * 60);
     ASSERT_EQ(world.State().robots.size(), population);
     const sim::Robot& newcomer = world.State().robots.back();
     EXPECT_GT(newcomer.id.value, lastId);
@@ -359,12 +362,12 @@ TEST(LifeCycle, TheCityRenewsItself) {
     });
     for (int month = 0; month < 3; ++month) {
         world.RunFor(30 * sim::kMinutesPerDay);
-        EXPECT_EQ(world.State().robots.size(), 300U);
+        EXPECT_EQ(world.State().robots.size() + world.State().expected.size(), 300U);
         EXPECT_TRUE(sim::ValidateWorldState(world.State()));
     }
     // About 20 in this city; the exact count moves with the random stream.
     EXPECT_GT(scrapped, 12U);
-    EXPECT_EQ(arrived, scrapped);
+    EXPECT_EQ(arrived + world.State().expected.size(), scrapped);
     EXPECT_GT(badParts, 0U);
 
     std::set<std::uint64_t> remembered;
@@ -440,7 +443,7 @@ TEST(LifeCycle, NewcomersSkipSiteHomes) {
     const std::uint64_t lastId = state.robots.back().id.value;
 
     sim::World world = Load(std::move(state));
-    world.RunFor(90);  // Past midnight and the walk to the new home.
+    world.RunFor(10 * 60);  // Past midnight, the first train and the way home.
     const sim::WorldState& after = world.State();
     std::uint32_t arrivals = 0;
     for (const sim::Robot& robot : after.robots) {

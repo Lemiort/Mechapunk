@@ -6,41 +6,45 @@
 #include <cstdint>
 #include <string_view>
 #include <unordered_set>
+#include <utility>
+#include <vector>
 
 #include "mechapunk/sim/Wardrobe.hpp"
 #include "mechapunk/sim/World.hpp"
 
 namespace mechapunk::sim {
 
-void DressRobot(WorldState& state, EntityId robot) {
-    const Look look = ChooseLook(state.seed, robot.value);
-    // Item ids only grow, so the items stay sorted.
-    const auto wear = [&](ItemKind kind, std::string_view design) {
-        Item item;
-        item.id = state.itemIds.Allocate();
-        item.kind = kind;
-        item.material = RulesOf(kind).materials[0];
-        item.condition = 1000;
-        item.owner = robot;
-        item.place = ItemPlace::Worn;
-        item.where = robot;
-        item.design = design;
-        state.items.push_back(std::move(item));
-    };
-    wear(ItemKind::BodyPart, look.face);
-    wear(ItemKind::BodyPart, look.jaw);
-    wear(ItemKind::BodyPart, look.ears);
+std::vector<WornDesign> LookItems(std::uint64_t seed, EntityId robot) {
+    const Look look = ChooseLook(seed, robot.value);
+    std::vector<WornDesign> worn{{ItemKind::BodyPart, look.face}, {ItemKind::BodyPart, look.jaw}, {ItemKind::BodyPart, look.ears}};
     if (look.hasHair) {
-        wear(ItemKind::BodyPart, look.hair);
+        worn.push_back({ItemKind::BodyPart, look.hair});
     }
     // The body slots have one design per style; the head slots have none.
     for (const Design& design : Designs()) {
         if (design.style == look.outfit->style) {
-            wear(design.kind, design.name);
+            worn.push_back({design.kind, design.name});
         }
     }
     for (const std::string_view garment : look.outfit->suit->garments) {
-        wear(ItemKind::Garment, garment);
+        worn.push_back({ItemKind::Garment, garment});
+    }
+    return worn;
+}
+
+void DressRobot(WorldState& state, EntityId robot) {
+    for (const WornDesign& worn : LookItems(state.seed, robot)) {
+        // Item ids only grow, so the items stay sorted.
+        Item item;
+        item.id = state.itemIds.Allocate();
+        item.kind = worn.kind;
+        item.material = RulesOf(worn.kind).materials[0];
+        item.condition = 1000;
+        item.owner = robot;
+        item.place = ItemPlace::Worn;
+        item.where = robot;
+        item.design = worn.design;
+        state.items.push_back(std::move(item));
     }
 }
 

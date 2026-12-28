@@ -577,7 +577,7 @@ void CityView::Submit(RenderQueue& queue, const WorldFrame& frame,
              .radius = kWalkerPickRadius * (scale / kS)});
     }
     PlaceTrains(renderTick);
-    SubmitIntercity(queue, frame.settings.intercity, renderTick);
+    SubmitIntercity(queue, frame, cast, renderTick);
     if (open != shapes_.end()) {
         SubmitInterior(queue, frame, renderTick, selection);
     }

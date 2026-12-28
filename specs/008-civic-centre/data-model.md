@@ -41,7 +41,7 @@ Valid when it is straight, level at 14 m, ends in the station and lies in the st
 | day, train | the train it comes on |
 | car, place | its place in it |
 
-- Its home is a free apartment, its job, if it has one, is a free place in a room that is still a workplace, its id is in use nowhere else, and its train has not come yet.
+- Its home is a free apartment, its job, if it has one, is a free place in a room that is still a workplace, its id is in use nowhere else, and its day is today or later (one who missed its train because the timetable changed is seated again at midnight).
 - **States**: chosen (midnight) -> aboard (its train runs) -> arrived (doors open: moves to `robots`, its credits created, on the way home).
 
 ### Performance (`WorldState::performance`, optional)

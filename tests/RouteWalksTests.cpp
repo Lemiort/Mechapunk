@@ -551,3 +551,27 @@ TEST(RouteWalks, ARiderIsNeverOutsideAMovingCar) {
     EXPECT_EQ(route::RideLegAt(hop, walk, place, 10.2).last, 3U);
     EXPECT_EQ(route::RideLegAt(hop, walk, place, 10.3).first, 3U);
 }
+
+// REQ-310
+TEST(RouteWalks, ANewcomersWayBeginsInItsSeatAndHasNoGap) {
+    using mechapunk::WalkPoint;
+    const sim::World world = sim::World::Generate({.seed = 3, .robots = 100});
+    const std::vector<WalkPoint> alight{{.position = {5.0F, 1.0F, 0.0F}, .spread = 0.0F, .building = {}, .floor = 0},
+                                        {.position = {2.0F, 0.0F, 0.0F}, .spread = 0.0F, .building = {}, .floor = 0}};
+    const std::vector<WalkPoint> hall{alight.back(), {.position = {2.0F, 0.0F, -3.0F}, .spread = 0.0F, .building = {}, .floor = 0}};
+    const std::vector<glm::vec3> path{{0.0F, 0.0F, -4.0F}, {9.0F, 0.0F, -4.0F}};
+    const std::vector<std::span<const glm::vec3>> streets{path};
+    std::vector<sim::RouteStep> steps(3);
+    steps[0].kind = sim::StepKind::Alight;
+    steps[1].kind = sim::StepKind::Indoors;
+    steps[2].kind = sim::StepKind::Street;
+    const route::RouteWalks walks{.outWay = {}, .inWay = {}, .streets = streets, .elevators = {}, .alight = alight, .hall = hall};
+    glm::vec3 at = alight.front().position;
+    for (std::size_t index = 0; index < steps.size(); ++index) {
+        const std::vector<WalkPoint> walk = route::StepPoints(world.State().city, steps, {}, walks, index);
+        ASSERT_GE(walk.size(), 2U);
+        EXPECT_LT(glm::distance(walk.front().position, at), 1e-4F) << "step " << index;
+        at = walk.back().position;
+    }
+    EXPECT_LT(glm::distance(at, path.back() + glm::vec3{0.0F, mechapunk::kStreetHeight, 0.0F}), 1e-4F);
+}
