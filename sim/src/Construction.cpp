@@ -14,6 +14,7 @@
 #include <vector>
 
 #include "ConstructionRules.hpp"
+#include "ConstructionVenues.hpp"
 #include "mechapunk/sim/City.hpp"
 #include "mechapunk/sim/Construction.hpp"
 #include "mechapunk/sim/Economy.hpp"
@@ -154,6 +155,10 @@ void World::ReviewConstruction() {
                 continue;
             }
             CloseUnit(room);
+            if (IsSpecial(building->style)) {
+                FinishSpecialSite(*building);
+            }
+            indexStale = true;
             cityChanged = true;
             break;
         }
@@ -200,16 +205,18 @@ void World::ReviewConstruction() {
     // the next is started.
     // A site that finds no land lays a street ring and tries again on it.
     const auto startOnLand = [&](BuildingKind kind, EntityId owner, std::uint32_t floors,
-                                 std::string_view prefix, ProjectReason reason) {
-        bool started = StartSite(kind, owner, floors, prefix, reason);
+                                 std::string_view prefix, ProjectReason reason,
+                                 std::optional<BuildingStyle> style = std::nullopt) {
+        bool started = StartSite(kind, owner, floors, prefix, reason, style);
         if (!started && state_.settings.city.freePlotsMin != 0 && LayStreetRing()) {
-            started = StartSite(kind, owner, floors, prefix, reason);
+            started = StartSite(kind, owner, floors, prefix, reason, style);
         }
         if (started) {
             // The site's building shifted the list the room index points
             // into, and the rules below read that index.
             indexStale = true;
         }
+        return started;
     };
     const bool habitatGoingUp = std::ranges::any_of(state_.projects, [&](const Project& project) {
         const Building* site = buildingFor(project.building);
@@ -229,14 +236,36 @@ void World::ReviewConstruction() {
                     ProjectReason::HomesShort);
         cityChanged = true;
     }
-    if (jobsShortNow) {
+    // A town that stopped growing for want of work gets one at a time. The
+    // homes started above shifted the buildings the room index points into.
+    // REQ-321
+    freshIndex();
+    const auto raisesJobs = [](const Project& project) { return project.reason == ProjectReason::JobsShort; };
+    if (jobsShortNow || (std::ranges::none_of(state_.projects, raisesJobs) && GrowthStalled(state_, rooms_))) {
         // The corporation that owns a new workplace (Corporations.cpp).
         const EntityId employer = EmployerForNewWorkplace();
         if (employer.IsValid()) {
-            startOnLand(BuildingKind::Workplace, employer, static_cast<std::uint32_t>(state_.settings.construction.workplaceFloors), "Work Yard",
-                        ProjectReason::JobsShort);
+            // One of the special kinds when it is due and fits the land.
+            // REQ-320
+            const auto special = SpecialWorkplaceWanted(state_, state_.random);
+            if (!special || !startOnLand(special->kind, employer, special->floors - 1, special->prefix,
+                                         ProjectReason::JobsShort, special->style)) {
+                startOnLand(BuildingKind::Workplace, employer, static_cast<std::uint32_t>(state_.settings.construction.workplaceFloors), "Work Yard",
+                            ProjectReason::JobsShort);
+            }
             cityChanged = true;
         }
+    }
+    // Then a mall, a cinema or a theater, when the city is short of one.
+    // REQ-256
+    freshIndex();
+    if (const auto wanted = VenueSitesWanted(state_, rooms_); !wanted.empty()) {
+        const EntityId builder = EmployerForNewWorkplace();
+        // The first that fits: a mall without land does not keep a cinema waiting.
+        const bool started = builder.IsValid() && std::ranges::any_of(wanted, [&](const SpecialSite& site) {
+            return startOnLand(site.kind, builder, site.floors - 1, site.prefix, ProjectReason::VenuesShort, site.style);
+        });
+        cityChanged = cityChanged || started;
     }
 
     // The rules below read the room index, and the sites started above

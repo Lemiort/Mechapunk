@@ -32,7 +32,11 @@ namespace {
 // homes, a workplace for jobs (Construction.cpp's `startSite`), as the project's
 // own page reads it (InspectorProject.cpp).
 const char* KindOf(const sim::Building& building) {
-    return building.kind == sim::BuildingKind::Habitat ? "habitat" : "workplace";
+    switch (building.kind) {
+        case sim::BuildingKind::Habitat: return "habitat";
+        case sim::BuildingKind::Venue: return "venue";
+        default: return "workplace";
+    }
 }
 
 }  // namespace

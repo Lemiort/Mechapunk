@@ -186,8 +186,9 @@ TEST(CentreClaims, EveryCityHasItsSquareInTheMiddle) {
 }
 
 // A town has some 4000 robots by then (REQ-318), more than it once had after
-// 1000 days.
-// SC-002
+// 1000 days. It has its share of malls, cinemas and theaters by then, and
+// workplaces of every special kind (specs/011-grown-specials, SC-001).
+// SC-002 REQ-320
 TEST(CentreClaims, ATownOfThousandsKeepsItsCentre) {
     functional::ExpectHoldsOn("the centre after 300 days", kSeeds, kSeeds, [](std::uint64_t seed) {
         functional::Problems problems;
@@ -197,6 +198,23 @@ TEST(CentreClaims, ATownOfThousandsKeepsItsCentre) {
         CheckCentre(world.State().city, problems);
         const auto valid = sim::ValidateWorldState(world.State());
         problems.Check(valid.has_value(), valid ? "" : valid.error());
+        const auto has = [&](sim::BuildingStyle style, std::size_t wanted) {
+            const auto count = static_cast<std::size_t>(
+                std::ranges::count(world.State().city.buildings, style, &sim::Building::style));
+            problems.Check(count >= wanted, std::to_string(count) + " x " + std::string(sim::StyleName(style)) + " of " +
+                                                std::to_string(wanted) + " for " +
+                                                std::to_string(world.State().robots.size()) + " robots");
+        };
+        // The size it had ten days ago, for a site takes its nights.
+        const auto robots = static_cast<std::size_t>(world.State().history.at(world.State().history.size() - 10).population);
+        problems.Check(robots >= 3000, "stopped growing at " + std::to_string(robots) + " robots");
+        has(sim::BuildingStyle::Mall, robots / 1500);
+        has(sim::BuildingStyle::Cinema, robots / 2500);
+        has(sim::BuildingStyle::Theater, robots / 2500);
+        for (const auto style : {sim::BuildingStyle::MiniMarket, sim::BuildingStyle::PoliceStation, sim::BuildingStyle::Hospital,
+                                 sim::BuildingStyle::Warehouse, sim::BuildingStyle::Factory}) {
+            has(style, 1);
+        }
         return problems;
     });
 }

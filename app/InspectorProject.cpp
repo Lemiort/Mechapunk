@@ -60,8 +60,11 @@ const char* Doing(const RobotFrame& robot) {
 // What the site is raising, from the building's own kind: a habitat stands
 // for homes, a workplace for jobs (Construction.cpp's `startSite`).
 const char* KindOf(const sim::Building& building) {
-    return building.kind == sim::BuildingKind::Habitat ? "a habitat"
-                                                       : "a workplace";
+    switch (building.kind) {
+        case sim::BuildingKind::Habitat: return "a habitat";
+        case sim::BuildingKind::Venue: return "a venue";
+        default: return "a workplace";
+    }
 }
 
 // The shortage that started the site, as `ProjectReason` (Construction.hpp).
@@ -70,7 +73,8 @@ const char* KindOf(const sim::Building& building) {
 // The shares and the streak it names are the world's own settings
 // (`construction.*`): the number of the night that fired is not saved, so the
 // page names the rule with its share.
-std::string ReasonOf(const sim::Project& project, const sim::ConstructionSettings& rules) {
+std::string ReasonOf(const sim::Project& project, const sim::SimSettings& settings) {
+    const sim::ConstructionSettings& rules = settings.construction;
     switch (project.reason) {
         case sim::ProjectReason::HomesShort:
             return std::format(
@@ -80,8 +84,16 @@ std::string ReasonOf(const sim::Project& project, const sim::ConstructionSetting
         case sim::ProjectReason::JobsShort:
             return std::format(
                 "jobs short: over {}% of the robots out of work for {} nights "
-                "running",
+                "running, or a town that stopped growing for want of work",
                 rules.unemploymentPercent, rules.streakNights);
+        case sim::ProjectReason::Redevelopment:
+            return "a taller building in place of a low one";
+        // REQ-257
+        case sim::ProjectReason::VenuesShort:
+            return std::format(
+                "venues short: the city wants a mall for every {} robots and a "
+                "cinema and a theater for every {}, one more when they are packed",
+                settings.city.residentsPerMall, settings.city.residentsPerVenue);
         default:
             return "not recorded: an older game started this site";
     }
@@ -155,7 +167,7 @@ std::optional<InspectorRequest> DrawProject(
 
     // The shortage that started it, with the share the review reads.
     theme::Section("Why it started");
-    ImGui::TextUnformatted(ReasonOf(*project, frame.settings.construction).c_str());
+    ImGui::TextUnformatted(ReasonOf(*project, frame.settings).c_str());
 
     // The crew: every robot whose job is this site's office (ProjectLists'
     // `BuildersOf`), by id. A site office holds six builders (Construction.cpp

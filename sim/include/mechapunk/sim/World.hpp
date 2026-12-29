@@ -524,6 +524,9 @@ private:
         EntityId founder, firm;
         std::int64_t capital{};
     };
+    // The capital of the units a firm opened tonight, its founder's included;
+    // emptied every midnight, so it is no saved state.
+    std::map<std::uint64_t, std::int64_t> promised_;
     [[nodiscard]] VenueOwner ChooseVenueOwner(const Room& room, RoomKind kind);
     EntityId FoundVenueFirm(EntityId founder, Room& room, std::int64_t capital);
     void WindUpVenueFirms();
@@ -536,7 +539,10 @@ private:
     // Starts a habitat or workplace site on the node the search finds
     // (ConstructionSites.cpp).
     bool StartSite(BuildingKind kind, EntityId owner, std::uint32_t floors,
-                   std::string_view prefix, ProjectReason reason);
+                   std::string_view prefix, ProjectReason reason,
+                   std::optional<BuildingStyle> style = std::nullopt);
+    // The last night of a special building's site: its rooms (ConstructionVenues.cpp).
+    void FinishSpecialSite(Building& building);
     // The Build sites of redevelopments whose demolition ended its nights: each
     // stands on the erased building's entrance node, not on a plot (task X,
     // step X7c1), on free land like any new site, keeping the erased

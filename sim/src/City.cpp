@@ -215,7 +215,7 @@ City GenerateAt(const CityParams& params, Pcg32& random, EntityIdAllocator& ids,
     // after the workplaces, so no earlier draw moves.
     // REQ-151
     if (!seedTown) {
-        const std::uint32_t pairs = std::max<std::uint32_t>(1, params.residents / 2500);
+        const std::uint32_t pairs = std::max<std::uint32_t>(1, params.residents / static_cast<std::uint32_t>(params.city.residentsPerVenue));
         for (const RoomKind kind : {RoomKind::Cinema, RoomKind::Theater}) {
             for (std::uint32_t number = 1; number <= pairs; ++number) {
                 stand(MakeVenueBuilding(params, random, city, land, ids, kind, number));

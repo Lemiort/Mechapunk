@@ -65,7 +65,9 @@ World::VenueOwner World::ChooseVenueOwner(const Room& room, RoomKind kind) {
             organization.sector != Sector::Venues || LoanOf(organization.id) != nullptr) {
             continue;
         }
-        const std::int64_t spare = organization.credits - (2 * ReserveOf(organization));
+        const auto promised = promised_.find(organization.id.value);
+        const std::int64_t spare = organization.credits - (2 * ReserveOf(organization)) -
+                                   (promised == promised_.end() ? 0 : promised->second);
         if (spare > most) {
             firm = organization.id;
             most = spare;

@@ -115,6 +115,8 @@ const std::array kEntries{
     MECHAPUNK_SETTING(city, minWorkspaceSize, 1, 1000),
     MECHAPUNK_SETTING(city, maxWorkspaceSize, 0, 1000),
     MECHAPUNK_SETTING(city, deskAreaSquareMeters, 4, 20),
+    MECHAPUNK_SETTING(city, residentsPerVenue, 10, 1000000),
+    MECHAPUNK_SETTING(city, residentsPerMall, 10, 1000000),
     MECHAPUNK_SETTING(city, stationSpacing, 1, 1000),
     MECHAPUNK_SETTING(city, stationOffset, 0, 1000),
     MECHAPUNK_SETTING(city, plannedMetro, 0, 1),

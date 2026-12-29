@@ -145,8 +145,9 @@ TEST(Construction, JobsShortRaisesAWorkplace) {
     // A city whose workspaces are gone: 76 per cent of its robots are out of
     // work, far over the 5 per cent the rule asks for, so it raises a workplace
     // owned by an industry corporation - and no habitat: the scene asks no
-    // homes to stand empty, so its dorm lodgers make homes short never.
-    sim::WorldState jobsTaken = JobsTakenState(5, 1000);
+    // homes to stand empty, so its dorm lodgers make homes short never. Half of
+    // this city's workplaces are special ones, so a plain one is due (REQ-320).
+    sim::WorldState jobsTaken = JobsTakenState(6, 1000);
     jobsTaken.settings.construction.marketVacancyPercent = 0;
     auto made = sim::World::FromState(std::move(jobsTaken));
     ASSERT_TRUE(made.has_value()) << made.error();
@@ -224,6 +225,48 @@ TEST(Construction, JobsShortRaisesAWorkplace) {
         ++workspaces;
     }
     EXPECT_EQ(workspaces, planned) << "the floor above holds its plan's zones";
+}
+
+// A town with free beds that has stopped growing raises a workplace, though too
+// few are out of work for jobs to read as short; one that grows does not, nor
+// one whose beds are all taken.
+// REQ-321
+TEST(Construction, AStalledTownRaisesAWorkplace) {
+    const auto workplaceSites = [](std::int64_t weekAgo, bool bedsFree) {
+        sim::WorldState state =
+            sim::World::Generate({.seed = 1, .robots = 30, .settings = sim::TownSettings()}).State();
+        for (std::uint64_t day = 1; day <= 8; ++day) {
+            sim::DailyStats stats;
+            stats.day = day;
+            stats.counted = sim::DayCounters{};
+            stats.population = weekAgo;
+            stats.residentsByClass.at(0) = 30;
+            state.history.push_back(stats);
+        }
+        if (!bedsFree) {
+            // Room for the robots there are and no more.
+            for (sim::Building& building : state.city.buildings) {
+                const auto lodgers = [&state](const sim::Room& room) {
+                    return static_cast<std::uint32_t>(std::ranges::count(state.robots, room.id, &sim::Robot::apartment));
+                };
+                std::erase_if(building.rooms, [&](const sim::Room& room) {
+                    return room.apartmentClass == sim::ApartmentClass::Dorm && lodgers(room) == 0;
+                });
+                for (sim::Room& room : building.rooms) {
+                    if (room.apartmentClass == sim::ApartmentClass::Dorm) {
+                        room.capacity = lodgers(room);
+                    }
+                }
+            }
+        }
+        auto world = sim::World::FromState(std::move(state));
+        EXPECT_TRUE(world.has_value()) << world.error();
+        world->RunFor(sim::kMinutesPerDay);
+        return std::ranges::count(world->State().projects, sim::ProjectReason::JobsShort, &sim::Project::reason);
+    };
+    EXPECT_EQ(workplaceSites(30, true), 1) << "stalled with free beds";
+    EXPECT_EQ(workplaceSites(25, true), 0) << "still growing";
+    EXPECT_EQ(workplaceSites(30, false), 0) << "no bed free";
 }
 
 // REQ-027

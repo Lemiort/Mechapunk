@@ -2,7 +2,7 @@
 
 What the generator lays out for buildings: architectural styles, massing and floor plates, the building kit in game, the architect in the sim, rooms from plans, and venue styles.
 
-REQ coverage: REQ-036..REQ-043, REQ-092..REQ-101, REQ-109..REQ-120, REQ-125..REQ-132, REQ-147..REQ-154, REQ-253 (open), REQ-297, REQ-317, REQ-319.
+REQ coverage: REQ-036..REQ-043, REQ-092..REQ-101, REQ-109..REQ-120, REQ-125..REQ-132, REQ-147..REQ-154, REQ-253, REQ-297, REQ-317, REQ-319.
 
 ## Implemented rules
 
@@ -55,20 +55,9 @@ REQ coverage: REQ-036..REQ-043, REQ-092..REQ-101, REQ-109..REQ-120, REQ-125..REQ
 - REQ-297 | A ground-floor shop's neon sign (or its "to let" board) hangs centred over the shop's own door, above the glass and before any canopy there, turned with the building; shops that share an entrance have theirs in a row along the front. | app/ShopSigns.cpp, app/CityMassing.cpp
 - REQ-317 | An office floor is rooms, not one open hall: every open Office zone above a ground floor's street side keeps a way along its inner sides and is cut into rows of rooms along inner corridors - private offices, team bays, meeting rooms, a kitchen, toilets - in every building with office floors, City Hall among them. The zone itself, its jobs and the saves stay as they were. A seat stands for every job at the default desk area, but in corners of under four jobs or 2.6 m; a robot's way runs through its room's door and the corridors, never through a wall. A zone under two rooms' size, or whose rooms no way would reach, stays open; a strip too narrow for pods has a line of desks. The rooms are not places of their own: which robot sits where is as before. | sim/src/architect/LabInteriorOffices.cpp, app/LabInteriorOfficeRooms.cpp, app/PlanDetours.cpp, tests/OfficeFloorsTests.cpp
 - REQ-319 | The glass before a space of several storeys looks into one painted hall, not a room a storey: City Hall's entrance (grand stair, emblem, galleries), the mall's atrium (balconies, shops, escalators), the cinema's foyer (counter, posters, neon) and the theater's lobby (double stair, curtains, chandeliers), which has glass from floor to ceiling between its columns. All panes of a front share one floor and ceiling, also beside doors and an open floor; the halls are always lit and show at every distance. Seen only: the simulation and saves are as before. | app/HallGlass.hpp, app/KitHalls.cpp, assets/shaders/InteriorWindow.fsh, tests/HallGlassTests.cpp
+- REQ-253 | The halls of a cinema or a theater come from one function read by generation and by a finished site: the plan's screens or auditorium, a seat for every ten square meters within the kind's capacities. | `VenueHallsOf` (`sim/src/CityFitOut.cpp`); `tests/CityVenueStyleTests.cpp`, `tests/ConstructionVenuesTests.cpp`
 
 ## Open and paused steps
-
-#### REQ-253 (Open): V1 - Halls of a venue building in one function
-
-- Status: Open (planned, dispatchable)
-- Module(s): game-kit (the code lands in `sim/include/mechapunk/sim/architect/PlanRooms.hpp`, `sim/src/architect/PlanRooms.cpp` and `sim/src/CityBuildings.cpp`)
-- Save change: no
-- Depends on: nothing
-- Do: (1) In `PlanRooms.hpp`, namespace `sim::construction`, declare `[[nodiscard]] std::vector<sim::Room> VenueHallsOf(const sim::Building& building, sim::RoomKind kind, sim::EntityIdAllocator& ids);` with a comment: the rooms of a cinema's screens or a theater's auditorium, read off the building's plan (`PlanInterior(WorkplacePlanParams(building))`). (2) Define it in `PlanRooms.cpp` by moving the loop out of `MakeVenueBuilding` unchanged: for each plan floor below `building.floors`, each Open unit of the hall space (`LabSpace::Cinema` for a cinema, `LabSpace::Auditorium` otherwise), a room named "<building.name> Hall <n>", kind `kind`, that floor, capacity area/10 rounded and clamped to the kind's `FindVenueRules(kind)` min and max, `unit` set; ids are allocated in the same order as before. (3) `MakeVenueBuilding` sets `building.rooms = construction::VenueHallsOf(building, kind, ids);` after the lot is set.
-- Tests: none new; `CityVenues.ACinemaAndATheaterStandAsVenueBuildings` (tests/CityVenueStyleTests.cpp) covers it.
-- Check: build, ctest; the quick run is byte-identical to the one before the step (`--seed 1 --robots 2000 --days 6 --quiet`, compare the whole output).
-- Open files: `sim/include/mechapunk/sim/architect/PlanRooms.hpp`, `sim/src/architect/PlanRooms.cpp`, and in `sim/src/CityBuildings.cpp` only `MakeVenueBuilding` (`rg -n "MakeVenueBuilding" -A 50 sim/src/CityBuildings.cpp`).
-- Audit note (2026-12-22): scope unchanged, re-read against save v83 - the hall loop is still inline in `MakeVenueBuilding` (sim/src/CityBuildings.cpp) and `VenueHallsOf` does not exist; V's decisions 1-7 live in docs/DECISIONS.md. The covering test's suite is `CityVenues` (tests/CityVenueStyleTests.cpp), not `CityVenueStyle`.
 
 ## Balance observations
 

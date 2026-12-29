@@ -46,10 +46,6 @@ Code and tests carry bare tags (`// REQ-XXX` in C++, `# REQ-XXX` in scripts); `r
 | REQ-247 | Y5 - Who builds a workplace | Open | businesses-and-venues.md |
 | REQ-251 | Y9 - Businesses in the inspector, statistics and chronicle | Open | businesses-and-venues.md |
 | REQ-252 | Y10 - Balance | Open | businesses-and-venues.md |
-| REQ-253 | V1 - Halls of a venue building in one function | Open | buildings-and-kit.md |
-| REQ-254 | V2 - Hall kinds stay in their halls | Open | construction.md |
-| REQ-256 | V4 - Venue sites | Open | construction.md |
-| REQ-257 | V5 - Venue sites in the view | Open | ui-and-chronicle.md |
 | REQ-258 | W1 - The list of objects, and which are unused | Implemented | building-lab.md |
 | REQ-259 | W2 - What an object draws, shared with the game | Implemented | building-lab.md |
 | REQ-260 | W3 - The viewer: pick an object and look at it | Implemented | building-lab.md |

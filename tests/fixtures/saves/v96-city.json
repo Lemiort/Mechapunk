@@ -1,7 +1,7 @@
 {
    "format": "mechapunk-save",
-   "version": 95,
-   "gameVersion": "0.95.0",
+   "version": 96,
+   "gameVersion": "0.96.0",
    "world": {
       "tick": 28440,
       "seed": 11,
@@ -28285,6 +28285,8 @@
             "minWorkspaceSize": 5,
             "maxWorkspaceSize": 10,
             "deskAreaSquareMeters": 8,
+            "residentsPerVenue": 2500,
+            "residentsPerMall": 1500,
             "stationSpacing": 2,
             "stationOffset": 1,
             "plannedMetro": 0,

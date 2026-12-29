@@ -47,12 +47,10 @@ bool IsDorm(const RoomRef& apartment) noexcept {
            IsDormitorySite(*apartment.building);
 }
 
-// REQ-048
-bool DormBedsShort(const WorldState& state, const RoomIndex& rooms) {
-    const auto streak = static_cast<std::size_t>(state.settings.construction.streakNights);
-    if (state.history.size() < streak) {
-        return false;
-    }
+namespace {
+
+// The dorm beds of the finished buildings.
+std::int64_t DormBeds(const WorldState& state, const RoomIndex& rooms) {
     std::int64_t beds = 0;
     for (const RoomRef& apartment : rooms.RoomsOfKind(RoomKind::Apartment)) {
         if (apartment.room->apartmentClass == ApartmentClass::Dorm &&
@@ -60,6 +58,18 @@ bool DormBedsShort(const WorldState& state, const RoomIndex& rooms) {
             beds += apartment.room->capacity;
         }
     }
+    return beds;
+}
+
+}  // namespace
+
+// REQ-048
+bool DormBedsShort(const WorldState& state, const RoomIndex& rooms) {
+    const auto streak = static_cast<std::size_t>(state.settings.construction.streakNights);
+    if (state.history.size() < streak) {
+        return false;
+    }
+    const std::int64_t beds = DormBeds(state, rooms);
     if (beds == 0) {
         return false;
     }
@@ -110,6 +120,22 @@ bool JobsShort(const WorldState& state) {
         }
     }
     return true;
+}
+
+// REQ-321
+bool GrowthStalled(const WorldState& state, const RoomIndex& rooms) {
+    const auto streak = static_cast<std::size_t>(state.settings.construction.streakNights);
+    if (state.settings.population.immigration == 0 || state.history.size() <= streak) {
+        return false;
+    }
+    const DailyStats& last = state.history.back();
+    const std::int64_t before = state.history[state.history.size() - 1 - streak].population;
+    if ((last.population - before) * 100 >= before) {
+        return false;
+    }
+    const std::int64_t beds = DormBeds(state, rooms);
+    const std::int64_t free = beds - last.residentsByClass.at(0);
+    return free > 0 && free * 100 >= state.settings.construction.freeBedsPercent * beds;
 }
 
 std::uint32_t LeastHabitatFloors(const WorldState& state, NodeId node) {

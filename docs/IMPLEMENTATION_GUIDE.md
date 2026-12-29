@@ -17,7 +17,7 @@ individually, the slowest is a settings sweep of about a minute).
    requirements; constitution Gate 3). NEVER dump every feature file into
    your context: the index `docs/REQUIREMENTS.md` maps each feature to its
    file; read that one feature file, or grep the single entry with
-   `rg -n "REQ-253" docs/requirements`. Each open requirement names the
+   `rg -n "REQ-242" docs/requirements`. Each open requirement names the
    module to open and ends in one commit.
 3. Open only the files of that step's module, as listed in
    `docs/MODULES.md`. Do not read other big files whole: find a function
@@ -416,10 +416,9 @@ U (the sanitized test build, U1 = REQ-242;
 U2 is done), the rest of Y (the
 venue businesses are built, save 83; audited 2026-12-22 - REQ-243, 245, 246,
 248, 249 and 250 landed in adjusted form, what remains is REQ-244, 247, 251
-and 252), V (venues in construction, REQ-253..REQ-257; V3 has landed, the
-rest re-read against save v83), Z's
+and 252), Z's
 last step (Z7 = REQ-262). P (items) is paused (REQ-263). **Done since
-2026-12-07:** CC (the civic centre, REQ-302..REQ-316), S (the kit in the game, S0
+2026-12-07:** V (venues in construction, REQ-253..REQ-257, with GS), CC (the civic centre, REQ-302..REQ-316), S (the kit in the game, S0
 to S8), T, X, AA, AB, AC, AK and AL (simulation speed). E, F, G, H, J, M and Q were dropped as outdated
 (2026-12-07). Read a task's registry entry first: some were planned before
 later tasks changed the code they name, and say so.
@@ -452,7 +451,7 @@ later tasks changed the code they name, and say so.
 | S8. The venue styles in the game: bigger blocks (140 m), the six workplace venue styles, cinema and theater as standalone venue buildings (done 2026-12-12, saves 77 and 78; user to look in the game) | git history: `docs/tasks/S8-venue-styles.md` | city-buildings, city-styles, generation, saves, validation, outings, units, careers, view-massing, view-core | yes (v77, v78) |
 | T. Detailed metro trains from sculta, inside and out; two doors a side (done 2026-12-12; user to look in the game) | git history: `docs/tasks/T-metro-trains.md` | assets, boarding, view-metro, metro-look (new), view-robots | no |
 | U. A sanitized test build (libc++ hardening + UBSan; ASan has no runtime in this toolchain) and lift places after a raise (U2 done 2026-12-12; U1 open; the bad_alloc fix dce0773 done) | git history: `docs/tasks/U-sanitizer-and-lifts.md`; open step U1: REQ-242 | build, tests, elevators | maybe (U2) |
-| V. Venues in construction: a town raises cinemas and theaters as it grows or as their halls fill; hall kinds stay in their halls (planned 2026-12-12; audited 2026-12-22 - V3 landed, the rest re-read against save v83) | git history: `docs/tasks/V-venue-construction.md`; open steps V1, V2, V4, V5: REQ-253, 254, 256, 257 (V3 done: REQ-255) | game-kit, units, construction, construction-sites (new), construction-venues (new), inspector, statistics | yes |
+| V. Venues in construction: a town raises cinemas and theaters as it grows or as their halls fill; hall kinds stay in their halls (planned 2026-12-12, done 2026-12-30 with GS) | git history: `docs/tasks/V-venue-construction.md`; REQ-253..REQ-257 | game-kit, units, construction, construction-sites (new), construction-venues (new), inspector, statistics | yes |
 | W. The object viewer: any object of the game in any of its states and levels of detail, without running a city; robots put together part by part, and their parts as objects (done 2026-12-27; the user confirmed it works) | `specs/006-object-viewer/`, `docs/requirements/building-lab.md`; steps W1-W8: REQ-258..REQ-261, REQ-293..REQ-296 | object-list, object-draws, metro-draws, object-view, robot-editor, loose-parts (all new), robot-look, building-lab, metro-look, view-metro, robot-crowds | no |
 | X. Streets with buildings along them: 22 m streets, blocks of different sizes, the land a 1 m grid, every building on a frontage of its street, corners gone (done 2026-12-13; user to look in the game) | git history: `docs/tasks/X-streets-and-land.md` | depot-track, view-core, view-metro, generation, streets, land (new), saves, city-buildings, validation, construction, construction-redevelopment, metro-authority, view-massing, view-interiors, view-robots, construction-plots, project-lists | yes (v79 to v82) |
 | Y. Businesses that are born, grow and die: the venue part is built (robots found venue businesses that grow and close, save 83, 2026-12-15); audited 2026-12-22 - REQ-243, 245, 246, 248, 249 and 250 landed in adjusted form; the rest is planned | git history: `docs/tasks/Y-businesses-adjusted.md` (the venue part), `docs/tasks/Y-businesses.md` (the rest); open steps Y2, Y5, Y9, Y10: REQ-244, 247, 251, 252 | saves, settlement, business-names (new), businesses (new), units, corporations, careers, founding, inspector, statistics, chronicle | yes (v83) |
@@ -474,6 +473,7 @@ later tasks changed the code they name, and say so.
 | CC. The civic centre: a central square with City Hall and an intercity station, newcomers by train, life on the square, the metro below it (done 2026-12-29, saves 85 to 94; the user was shown each part and said to go on) | `specs/008-civic-centre/`; `docs/requirements/civic-centre.md`, REQ-302..REQ-316 | centre (new), city-grid (new), intercity (new), newcomers (new), square-life (new), generation, network-plan, view | yes |
 | OA. Open arrivals: a growing town takes as many newcomers as it has beds, jobs and train seats for (done 2026-12-29, save 95) | `specs/009-open-arrivals/`; REQ-318 | newcomers, life-cycle | yes |
 | HG. Hall glass: one painted hall behind the glass of City Hall, malls, cinemas and theaters (done 2026-12-29; the user was shown the pictures) | `specs/010-hall-glass/`; REQ-319 | hall-glass (new) | no |
+| GS. Special buildings in growing towns: malls, cinemas and theaters by population, workplaces of every kind (done 2026-12-30, save 96) | `specs/011-grown-specials/`; REQ-253, REQ-254, REQ-256, REQ-257, REQ-320, REQ-321 | construction-venues (new), city-fit-out (new), construction, units | yes |
 | P. Items (paused): P0-P2c done (items saved and stocked, nothing uses them); to be planned again later as items' production and distribution | git history: `docs/tasks/P-items.md`; paused: REQ-263 | items | - |
 
 ## 9. Detail pages (the pattern from task A)

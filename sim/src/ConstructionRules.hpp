@@ -69,4 +69,11 @@ inline constexpr std::string_view kDormitoryPrefix = "Dormitory";
 // workplace (`DailyStats::unemployed`, as `ReviewUnits` counts them).
 [[nodiscard]] bool JobsShort(const WorldState& state);
 
+// Whether a town that takes newcomers has stopped growing for want of work: over
+// the last `construction.streakNights` nights it grew by less than a hundredth
+// though dorm beds stood free. Its jobless may be too few for `JobsShort` and
+// still enough to take every place a newcomer would come for.
+// REQ-321
+[[nodiscard]] bool GrowthStalled(const WorldState& state, const RoomIndex& rooms);
+
 }  // namespace mechapunk::sim::construction

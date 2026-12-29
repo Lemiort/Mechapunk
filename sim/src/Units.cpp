@@ -102,7 +102,17 @@ void World::OpenUnit(Room& room, RoomKind kind) {
         }
     }
     const std::uint32_t was = room.capacity;
-    if (kind == RoomKind::PoliceStation) {
+    if (IsHallKind(kind)) {
+        // A hall keeps its seats and is called by its building.
+        // REQ-254
+        const Building& building = *rooms_.Find(room.id)->building;
+        const auto number = std::ranges::find(building.rooms, room.id, &Room::id) - building.rooms.begin() + 1;
+        venueOwner = ChooseVenueOwner(room, kind);
+        if (!venueOwner.founder.IsValid() && !venueOwner.firm.IsValid()) {
+            return;
+        }
+        room.name = std::format("{} Hall {}", building.name, number);
+    } else if (kind == RoomKind::PoliceStation) {
         room.name = "Police Station";
         room.capacity = 2;
     } else if (const VenueRules* rules = FindVenueRules(kind)) {
@@ -125,8 +135,10 @@ void World::OpenUnit(Room& room, RoomKind kind) {
     room.quietNights = 0;
     if (venueOwner.founder.IsValid()) {
         room.owner = FoundVenueFirm(venueOwner.founder, room, venueOwner.capital);
+        promised_[room.owner.value] += venueOwner.capital;
     } else if (venueOwner.firm.IsValid()) {
         room.owner = venueOwner.firm;
+        promised_[room.owner.value] += venueOwner.capital;
     }
     ++cityVersion_;
     ++state_.today.venuesOpened;
@@ -135,6 +147,7 @@ void World::OpenUnit(Room& room, RoomKind kind) {
 }
 
 void World::ReviewUnits() {
+    promised_.clear();
     const std::uint64_t version = cityVersion_;
     // Rooms someone is in or on the way to stay as they are tonight.
     std::unordered_set<std::uint64_t> busy;
@@ -167,12 +180,19 @@ void World::ReviewUnits() {
             ++demand[kind].second;
         }
     }
+    // A kind the city lacks altogether is wanted most.
+    const auto scoreOf = [&demand](RoomKind kind) -> std::int64_t {
+        const auto [prices, count] = demand.at(kind);
+        return count == 0 ? 1000 : prices / count;
+    };
     const auto mostWanted = [&]() -> std::optional<RoomKind> {
         std::optional<RoomKind> best;
         std::int64_t bestScore = 0;
         for (const auto& [kind, sum] : demand) {
-            // A kind the city lacks altogether is wanted most.
-            const std::int64_t score = sum.second == 0 ? 1000 : sum.first / sum.second;
+            if (IsHallKind(kind)) {
+                continue;  // Only in a building of its own.
+            }
+            const std::int64_t score = scoreOf(kind);
             if (score >= static_cast<std::int64_t>(state_.settings.venues.inDemandPercent) && score > bestScore) {
                 best = kind;
                 bestScore = score;
@@ -181,8 +201,13 @@ void World::ReviewUnits() {
         return best;
     };
     for (Building& building : state_.city.buildings) {
+        // The empty units of a mall, a cinema or a theater open again on any
+        // floor, as what the building is for.
+        // REQ-254
+        const std::optional<RoomKind> hall = HallKindOf(building.style);
+        const bool forVisitors = hall || building.style == BuildingStyle::Mall;
         for (Room& room : building.rooms) {
-            if (room.floor != 0) {
+            if (room.floor != 0 && !(forVisitors && room.kind == RoomKind::VacantStore)) {
                 continue;
             }
             if (IsVenue(room.kind)) {
@@ -202,18 +227,22 @@ void World::ReviewUnits() {
                 if (state_.random.UniformInt(1, 100) > static_cast<std::uint32_t>(state_.settings.venues.openUnitPercent) || busy.contains(room.id.value)) {
                     continue;
                 }
-                if (building.kind == BuildingKind::Workplace &&
+                // A hall waits for its kind to be worth its usual price again.
+                const std::optional<RoomKind> wanted = !hall                   ? mostWanted()
+                                                       : scoreOf(*hall) >= 100 ? hall
+                                                                               : std::nullopt;
+                if (!forVisitors && building.kind == BuildingKind::Workplace &&
                     unemployment >= static_cast<std::int64_t>(state_.settings.venues.highUnemploymentPercent)) {
                     OpenUnit(room, RoomKind::Workspace);
-                } else if (stations * 2000 < population) {
+                } else if (!forVisitors && stations * 2000 < population) {
                     // City Hall takes the unit before any venue opens.
                     OpenUnit(room, RoomKind::PoliceStation);
                     ++stations;
-                } else if (const auto kind = mostWanted()) {
-                    OpenUnit(room, *kind);
-                    if (room.kind == *kind) {
-                        demand[*kind].first += 100;
-                        ++demand[*kind].second;
+                } else if (wanted) {
+                    OpenUnit(room, *wanted);
+                    if (room.kind == *wanted) {
+                        demand[*wanted].first += 100;
+                        ++demand[*wanted].second;
                     }
                 }
             }

@@ -302,15 +302,14 @@ Sites ShortOfHomesAndJobs(std::uint64_t seed, std::int64_t zoning) {
                      .credits = 5000});
     }
     sim::World world = stage.Build();
+    const std::size_t stood = world.State().city.buildings.size();
     const auto streak = static_cast<sim::Tick>(settings.construction.streakNights);
     world.RunFor(((streak + 1) * sim::kMinutesPerDay) + 60);
     Sites sites{.city = world.State().city};
-    for (const sim::Project& project : world.State().projects) {
-        const auto building = std::ranges::find(sites.city.buildings, project.building, &sim::Building::id);
-        if (building == sites.city.buildings.end()) {
-            continue;
-        }
-        (building->kind == sim::BuildingKind::Habitat ? sites.habitat : sites.workplace) = &*building;
+    // A low workplace may be done already, so the buildings tell, not the projects.
+    for (std::size_t index = stood; index < sites.city.buildings.size(); ++index) {
+        const sim::Building& building = sites.city.buildings[index];
+        (building.kind == sim::BuildingKind::Habitat ? sites.habitat : sites.workplace) = &building;
     }
     return sites;
 }

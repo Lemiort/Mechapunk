@@ -338,7 +338,7 @@ TEST(CityRules, AStationWaitsUntilCityHallCanPayForItsTrack) {
 }
 
 // Once jobs have been short for the streak, the night draws a height for every
-// workplace of one owner, whether or not it is rebuilt; a night before that it
+// plain workplace of one owner, whether or not it is rebuilt; a night before that it
 // draws nothing.
 // REQ-231
 TEST(CityRules, TheRedevelopmentDrawsBeginWhenJobsHaveBeenShortForTheStreak) {
@@ -380,7 +380,12 @@ TEST(CityRules, TheRedevelopmentDrawsBeginWhenJobsHaveBeenShortForTheStreak) {
     };
     std::size_t workplaces = 0;
     for (const sim::Building& building : base.city.buildings) {
-        workplaces += building.kind == sim::BuildingKind::Workplace &&
+        const bool special = building.style == sim::BuildingStyle::MiniMarket ||
+                             building.style == sim::BuildingStyle::PoliceStation ||
+                             building.style == sim::BuildingStyle::Hospital ||
+                             building.style == sim::BuildingStyle::Warehouse ||
+                             building.style == sim::BuildingStyle::Factory;
+        workplaces += building.kind == sim::BuildingKind::Workplace && !special &&
                               std::ranges::any_of(building.rooms, [](const sim::Room& room) {
                                   return room.kind == sim::RoomKind::Workspace;
                               })

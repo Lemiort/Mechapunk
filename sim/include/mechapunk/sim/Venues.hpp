@@ -2,6 +2,7 @@
 
 #include <array>
 #include <cstdint>
+#include <optional>
 #include <span>
 #include <string_view>
 
@@ -64,6 +65,11 @@ struct VenueRules {
 [[nodiscard]] const VenueRules* FindVenueRules(RoomKind kind) noexcept;
 // Whether it is a business: prices, firms, closing and founding ask this.
 [[nodiscard]] bool IsVenue(RoomKind kind) noexcept;
+// Whether it is a hall of a venue building, a cinema's or a theater's, which
+// stands nowhere else; and the hall kind of a building's style, if it has one.
+// REQ-254
+[[nodiscard]] bool IsHallKind(RoomKind kind) noexcept;
+[[nodiscard]] std::optional<RoomKind> HallKindOf(BuildingStyle style) noexcept;
 // Whether robots go there in their time off: the venues and the square.
 // REQ-311
 [[nodiscard]] bool CanVisit(RoomKind kind) noexcept;

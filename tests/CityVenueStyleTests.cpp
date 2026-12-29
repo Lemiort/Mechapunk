@@ -7,10 +7,13 @@
 
 #include <algorithm>
 #include <cstdint>
+#include <cstddef>
 #include <map>
 #include <string>
 
+#include "mechapunk/sim/Careers.hpp"
 #include "mechapunk/sim/City.hpp"
+#include "mechapunk/sim/Economy.hpp"
 #include "mechapunk/sim/Random.hpp"
 #include "mechapunk/sim/Save.hpp"
 #include "mechapunk/sim/Venues.hpp"
@@ -111,7 +114,7 @@ TEST(CityVenues, ACityWithVenuesRoundTrips) {
 // The cinemas and theaters (task S8c): a venue building of each stands in its
 // own style on the lab's lot, with rooms of its kind on floors it has, seated
 // within the kind's capacities, and the city has at least one of each.
-// REQ-150 REQ-151
+// REQ-150 REQ-151 REQ-253
 TEST(CityVenues, ACinemaAndATheaterStandAsVenueBuildings) {
     std::map<sim::RoomKind, std::uint32_t> buildings;
     for (const std::uint64_t seed : {1ULL, 7ULL, 33ULL}) {
@@ -180,4 +183,66 @@ TEST(CityVenues, RobotsVisitAndStaffTheVenueBuildings) {
         EXPECT_GT(visits[kind], 0U) << sim::FindVenueRules(kind)->label << " nobody visited";
         EXPECT_GT(clockIns[kind], 0U) << sim::FindVenueRules(kind)->label << " nobody worked";
     }
+}
+
+// Halls stand only in cinemas and theaters: with every one of them empty, no
+// shop unit opens as one, and a hall that opens again is what it was, with the
+// seats it had. A mall's empty units open as venues, on any floor.
+// REQ-254
+TEST(CityVenues, HallsAndMallUnitsReopenAsWhatTheyWere) {
+    sim::WorldState state = sim::World::Generate({.seed = 1, .robots = 2000}).State();
+    std::map<std::uint64_t, std::uint32_t> seats;
+    std::map<std::uint64_t, std::uint32_t> units;
+    for (sim::Robot& robot : state.robots) {
+        for (const sim::Building& building : state.city.buildings) {
+            const bool emptied = building.kind == sim::BuildingKind::Venue || building.style == sim::BuildingStyle::Mall;
+            if (emptied && std::ranges::contains(building.rooms, robot.workspace, &sim::Room::id)) {
+                robot.workspace = {};
+                robot.commuteAt = sim::kNoCommute;
+            }
+        }
+    }
+    for (sim::Building& building : state.city.buildings) {
+        const bool hall = building.kind == sim::BuildingKind::Venue;
+        if (!hall && building.style != sim::BuildingStyle::Mall) {
+            continue;
+        }
+        for (sim::Room& room : building.rooms) {
+            room.kind = sim::RoomKind::VacantStore;
+            (hall ? seats : units)[room.id.value] = room.capacity;
+        }
+    }
+    ASSERT_FALSE(seats.empty());
+    ASSERT_FALSE(units.empty());
+    // A few robots with the capital for a hall, out of the richest purse.
+    sim::Organization& rich = *std::ranges::max_element(state.economy.organizations, {}, &sim::Organization::credits);
+    ASSERT_GT(rich.credits, 50000);
+    for (std::size_t robot = 0; robot < 10; ++robot) {
+        state.robots.at(robot).credits += 5000;
+        rich.credits -= 5000;
+    }
+    auto world = sim::World::FromState(std::move(state));
+    ASSERT_TRUE(world.has_value()) << world.error();
+    world->RunFor(30 * sim::kMinutesPerDay);
+    std::uint32_t halls = 0;
+    std::uint32_t shopsUpstairs = 0;
+    for (const sim::Building& building : world->State().city.buildings) {
+        const auto kind = sim::HallKindOf(building.style);
+        for (const sim::Room& room : building.rooms) {
+            if (sim::IsHallKind(room.kind)) {
+                EXPECT_TRUE(kind == room.kind) << room.name << " in " << building.name;
+            }
+            if (seats.contains(room.id.value) && room.kind != sim::RoomKind::VacantStore) {
+                ++halls;
+                EXPECT_TRUE(kind == room.kind) << room.name;
+                EXPECT_EQ(room.capacity, seats[room.id.value]) << room.name;
+            }
+            if (units.contains(room.id.value) && room.kind != sim::RoomKind::VacantStore) {
+                shopsUpstairs += room.floor > 0 ? 1U : 0U;
+                EXPECT_TRUE(sim::IsVenue(room.kind)) << room.name;
+            }
+        }
+    }
+    EXPECT_GT(halls, 0U);
+    EXPECT_GT(shopsUpstairs, 0U);
 }

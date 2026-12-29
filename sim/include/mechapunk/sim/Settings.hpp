@@ -116,9 +116,7 @@ struct ConstructionSettings {
     std::int64_t zoning{1};
 
     // Builders a site's office holds: the crew that raises its floors while the
-    // project is up, the jobs step D3c gives out. Until that step lands nobody
-    // works there, and the capacity only has to be the non-zero number
-    // `ValidateWorldState` asks of every room.
+    // project is up.
     std::int64_t siteBuilders{6};
 
     // Credits a night the site asks for. `PaySupplies` (Money.cpp) moves the
@@ -362,6 +360,12 @@ struct CitySettings {
     // The floor area a workspace's desk takes, in square metres: a plan
     // zone's area over this gives its places (task S5c).
     std::int64_t deskAreaSquareMeters{8};
+
+    // Robots to a cinema and to a theater, and to a mall: a city with fewer
+    // raises one (REQ-256, REQ-320).
+    std::int64_t residentsPerVenue{2500};
+
+    std::int64_t residentsPerMall{1500};
 
     std::int64_t stationSpacing{2};
 

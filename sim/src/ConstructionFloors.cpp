@@ -12,6 +12,7 @@
 #include <vector>
 
 #include "ConstructionRules.hpp"
+#include "ConstructionVenues.hpp"
 #include "mechapunk/sim/City.hpp"
 #include "mechapunk/sim/Construction.hpp"
 #include "mechapunk/sim/World.hpp"
@@ -28,6 +29,9 @@ void World::RaiseFloor(Building& building, Project& project) {
     const std::uint32_t floors = building.floors + project.daysLeft;
     building.floors += 1;
     ++project.floorsDone;
+    if (IsSpecial(building.style)) {
+        return;  // Its rooms come on the last night, all at once.
+    }
     if (building.kind == BuildingKind::Habitat) {
         // The homes of the floor read off the architect's plan at the
         // height the site will reach, the way generation reads them

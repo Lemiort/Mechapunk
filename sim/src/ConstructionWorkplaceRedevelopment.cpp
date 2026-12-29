@@ -17,6 +17,7 @@
 
 #include "CityInternal.hpp"
 #include "ConstructionRules.hpp"
+#include "ConstructionVenues.hpp"
 #include "mechapunk/sim/Construction.hpp"
 #include "mechapunk/sim/Economy.hpp"
 #include "mechapunk/sim/World.hpp"
@@ -51,7 +52,8 @@ void World::ReviewWorkplaceRedevelopment(bool jobsShortNow) {
     }
     // The oldest first: `City::buildings` is sorted by id, generation order.
     for (const Building& candidate : state_.city.buildings) {
-        if (candidate.kind != BuildingKind::Workplace) {
+        if (candidate.kind != BuildingKind::Workplace || IsSpecial(candidate.style)) {
+            // A special building is worth more to the city than its jobs.
             continue;
         }
         if (IsUnderConstruction(state_.projects, candidate.id)) {

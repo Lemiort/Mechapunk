@@ -293,6 +293,16 @@ bool CanVisit(RoomKind kind) noexcept { return FindVenueRules(kind) != nullptr; 
 
 bool IsVenue(RoomKind kind) noexcept { return CanVisit(kind) && kind != RoomKind::Square; }
 
+bool IsHallKind(RoomKind kind) noexcept { return kind == RoomKind::Cinema || kind == RoomKind::Theater; }
+
+std::optional<RoomKind> HallKindOf(BuildingStyle style) noexcept {
+    switch (style) {
+        case BuildingStyle::Cinema: return RoomKind::Cinema;
+        case BuildingStyle::Theater: return RoomKind::Theater;
+        default: return std::nullopt;
+    }
+}
+
 std::int64_t PriceOfVisit(const VenueRules& rules, std::uint32_t pricePercent) noexcept {
     return rules.price == 0
                ? 0

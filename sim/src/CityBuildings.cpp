@@ -10,6 +10,7 @@
 #include <string_view>
 #include <vector>
 
+#include "CityFitOut.hpp"
 #include "CityInternal.hpp"
 #include "mechapunk/sim/Venues.hpp"
 #include "mechapunk/sim/architect/BuildingPlan.hpp"
@@ -31,13 +32,6 @@ template <typename T>
 const T& Pick(std::span<const T> items, Pcg32& random) {
     return items[random.UniformInt(0, static_cast<std::uint32_t>(items.size() - 1))];
 }
-
-// Store kinds in the order habitats get them, the ones robots cannot do
-// without first, so even a small city can repair and charge its robots.
-constexpr std::array kStoreOrder{
-    RoomKind::RepairShop, RoomKind::ChargingBay, RoomKind::Diner,
-    RoomKind::Clinic,     RoomKind::Bar,         RoomKind::Arcade,
-    RoomKind::Shop,       RoomKind::BlackMarket};
 
 // The least height of a workplace of `kind` and `id` whose plan holds `jobs`
 // places (task S5c): from one floor up, the style that height gets, the lot
@@ -110,56 +104,6 @@ std::uint32_t FloorsFor(BuildingKind kind, EntityId id, std::uint32_t jobs,
     style = fullestStyle;
     lot = fullestLot;
     return fullest;
-}
-
-// Puts the workspaces on the plan's open zones (task S5c): one room per
-// zone, in plan order, of the zone's capacity - and only as many zones per
-// floor as the view draws frames for (`WorkspaceRoomsOfFloor`). The search
-// that set the height summed the same read to at least the jobs, so the
-// rooms together cover what generation asked.
-void PlaceWorkspaces(Building& building, std::string_view workspace,
-                     EntityIdAllocator& ids, std::uint32_t deskArea) {
-    std::uint32_t named = 0;
-    const LabInterior interior = PlanInterior(WorkplacePlanParams(building));
-    // The plan holds the floors with rooms only (a machine floor's are not
-    // there), so each plan carries the floor it stands on.
-    for (const LabFloorPlan& plan : interior.floors) {
-        for (const std::size_t zone : WorkspaceRoomsOfFloor(building, plan)) {
-            building.rooms.push_back({.id = ids.Allocate(),
-                                      .name = std::format("{} {}", workspace, ++named),
-                                      .kind = RoomKind::Workspace,
-                                      .floor = plan.floor,
-                                      .capacity = WorkspaceCapacity(plan.units[zone], deskArea)});
-        }
-    }
-}
-
-// A mall's venues (task Z, step Z3): every shop unit of its plan, and every
-// kiosk of its food court, opens as a store, the kinds taken in
-// `kStoreOrder` from a place the building's id picks, so the malls of a city
-// differ; the capacity is drawn within the kind's rules, as a habitat's
-// shopfront stores are.
-// REQ-176
-void PlaceMallStores(Building& building, Pcg32& random, EntityIdAllocator& ids) {
-    const LabInterior interior = PlanInterior(WorkplacePlanParams(building));
-    std::size_t rotation = static_cast<std::size_t>(building.id.value % kStoreOrder.size());
-    for (const LabFloorPlan& plan : interior.floors) {
-        for (std::size_t unit = 0; unit < plan.units.size(); ++unit) {
-            const LabSpace space = plan.units[unit].kind;
-            if (!IsShop(space) && space != LabSpace::Kiosk) {
-                continue;
-            }
-            const RoomKind kind = kStoreOrder.at(rotation++ % kStoreOrder.size());
-            const VenueRules& rules = *FindVenueRules(kind);
-            building.rooms.push_back(
-                {.id = ids.Allocate(),
-                 .name = std::string{Pick(VenueNames(kind), random)},
-                 .kind = kind,
-                 .floor = plan.floor,
-                 .capacity = random.UniformInt(rules.minCapacity, rules.maxCapacity),
-                 .unit = static_cast<std::uint32_t>(unit)});
-        }
-    }
 }
 
 // The corners a building is tried at before generation calls the land
@@ -397,7 +341,6 @@ Building MakeVenueBuilding(const CityParams& params, Pcg32& random,
                            EntityIdAllocator& ids, RoomKind kind,
                            std::uint32_t number) {
     const bool cinema = kind == RoomKind::Cinema;
-    const VenueRules& rules = *FindVenueRules(kind);
     Building building{.id = ids.Allocate(),
                       .name = std::format("{} {}", Pick(VenueNames(kind), random), number),
                       .kind = BuildingKind::Venue,
@@ -425,30 +368,7 @@ Building MakeVenueBuilding(const CityParams& params, Pcg32& random,
             break;
         }
     }
-    const LabSpace hall = cinema ? LabSpace::Cinema : LabSpace::Auditorium;
-    std::uint32_t named = 0;
-    const LabInterior interior = PlanInterior(WorkplacePlanParams(building));
-    for (const LabFloorPlan& plan : interior.floors) {
-        if (plan.floor >= building.floors) {
-            continue;  // A hall under the roof, past the building's floors.
-        }
-        for (std::size_t unit = 0; unit < plan.units.size(); ++unit) {
-            const LabUnit& space = plan.units[unit];
-            if (space.kind != hall || space.enclosure != LabEnclosure::Open) {
-                continue;
-            }
-            const double seats = static_cast<double>(space.rect.Width()) *
-                                 static_cast<double>(space.rect.Depth()) / 10.0;
-            building.rooms.push_back(
-                {.id = ids.Allocate(),
-                 .name = std::format("{} Hall {}", building.name, ++named),
-                 .kind = kind,
-                 .floor = plan.floor,
-                 .capacity = std::clamp(static_cast<std::uint32_t>(std::lround(seats)),
-                                        rules.minCapacity, rules.maxCapacity),
-                 .unit = static_cast<std::uint32_t>(unit)});
-        }
-    }
+    building.rooms = VenueHallsOf(building, kind, ids);
     return building;
 }
 
