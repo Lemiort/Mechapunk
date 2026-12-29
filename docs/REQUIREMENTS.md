@@ -58,7 +58,6 @@ Code and tests carry bare tags (`// REQ-XXX` in C++, `# REQ-XXX` in scripts); `r
 | REQ-295 | W6 - A robot's parts and clothes as objects of their own | Implemented | building-lab.md |
 | REQ-294 | W7 - The switch for levels of detail | Implemented | building-lab.md |
 | REQ-296 | W8 - The viewer in the download | Implemented | building-lab.md |
-| REQ-313 | CC12 - Life on the square drawn, and its page | Open | civic-centre.md |
 | REQ-314 | CC13 - Metro track below ground | Open | civic-centre.md |
 | REQ-315 | CC14 - Ramps and the underground station drawn | Open | civic-centre.md |
 | REQ-316 | CC15 - Claims, limits, documents | Open | civic-centre.md |

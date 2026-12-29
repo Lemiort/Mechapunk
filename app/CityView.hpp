@@ -38,6 +38,7 @@
 #include "RenderQueue.hpp"
 #include "RoomSpots.hpp"
 #include "Scene.hpp"
+#include "SquareCrowd.hpp"
 #include "Selection.hpp"
 #include "SimulationHost.hpp"
 #include "InfraLook.hpp"
@@ -452,7 +453,11 @@ private:
     [[nodiscard]] glm::vec3 SquareMiddle() const;
     const RoomPlan* SquarePlan();
     [[nodiscard]] RoomWays SquareWays(const sim::Building& square) const;
-    void SubmitSquareRobots(const WorldFrame& frame, const Selection& selection);
+    void SubmitSquareRobots(const WorldFrame& frame, double renderTick, const Selection& selection);
+    // The crowd round the performer, once a picture after `spots_`. REQ-313
+    void GatherCrowd(const WorldFrame& frame, double renderTick);
+    [[nodiscard]] SquareCorner CornerOf(const sim::Building& square) const;
+    SquareCrowd crowd_;
     RoomPlan squarePlan_;
     // The clock on City Hall's tower: its faces once, its hands every frame, at
     // every level of detail and not while the building is open. REQ-306

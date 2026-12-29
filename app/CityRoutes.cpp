@@ -50,6 +50,16 @@ std::optional<CityView::Placement> CityView::FollowRoute(const RobotFrame& robot
         outWay = ways->fromSpot.empty() ? std::span<const WalkPoint>{ways->fromDoor}
                                         : std::span<const WalkPoint>{ways->fromSpot[spot]};
     }
+    // One who leaves the square from among the crowd starts there.
+    // REQ-313
+    Walk fromCrowd;
+    if (const auto* way = robot.location == squarePlan_.room ? crowd_.OutWay(robot.id.value) : nullptr) {
+        const glm::vec3 middle = SquareMiddle();
+        for (const glm::vec3& point : *way) {
+            fromCrowd.push_back({.position = middle + (point * kS), .spread = 0.0F, .building = {}, .floor = 0});
+        }
+        outWay = fromCrowd;
+    }
     std::span<const WalkPoint> inWay;
     if (const RoomWays* ways = WaysOf(robot.destination)) {
         const std::size_t spot =

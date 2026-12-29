@@ -156,9 +156,9 @@
 
 ### REQ-313 (CC12): seen on the square
 
-- [ ] T068 [P] [US4] Extend `tests/SquareSpotsTests.cpp`: the crowd stands in a ring, faces the performer, and nobody jumps when the music starts or ends
-- [ ] T069 [US4] Add the ring round the performer to `app/SquareSpots.cpp` and the playing robot to `app/CityRobots.cpp`, with clips the robots have
-- [ ] T070 [US4] Create `app/InspectorSquare.cpp` with visitors and performance, from data that `app/SimulationHost.cpp` puts into the frame
+- [X] T068 [P] [US4] Extend `tests/SquareSpotsTests.cpp`: the crowd stands in a ring, faces the performer, and nobody jumps when the music starts or ends
+- [X] T069 [US4] Add the ring round the performer to `app/SquareSpots.cpp` and the playing robot to `app/CityRobots.cpp`, with clips the robots have
+- [X] T070 [US4] Create `app/InspectorSquare.cpp` with visitors and performance, from data that `app/SimulationHost.cpp` puts into the frame
 - [ ] T071 [US4] Close REQ-313 in `docs/requirements/civic-centre.md`, then **STOP**: ask the user to look as in quickstart.md "In the game", point 4, and record what they say there
 
 **Checkpoint**: the square is alive.

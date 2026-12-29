@@ -4,7 +4,7 @@
 // are always to be seen, as the square is under the open sky.
 
 #include <cstddef>
-#include <unordered_map>
+#include <optional>
 #include <utility>
 #include <vector>
 
@@ -13,6 +13,7 @@
 #include "CityView.hpp"
 #include "CityViewInternal.hpp"
 #include "RobotCast.hpp"
+#include "SquareCrowd.hpp"
 #include "SquareSpots.hpp"
 
 namespace mechapunk {
@@ -39,9 +40,37 @@ const RoomPlan* CityView::SquarePlan() {
     return &squarePlan_;
 }
 
+SquareCorner CityView::CornerOf(const sim::Building& square) const {
+    return square.entrance == city_.centre->corners[2] ? SquareCorner::SouthWest : SquareCorner::SouthEast;
+}
+
+void CityView::GatherCrowd(const WorldFrame& frame, double renderTick) {
+    const RoomPlan* square = SquarePlan();
+    if (square == nullptr) {
+        return;
+    }
+    std::vector<SquareGuest> guests;
+    std::vector<SquareLeaver> leavers;
+    for (const RobotFrame& robot : frame.robots) {
+        if (robot.location != square->room) {
+            continue;
+        }
+        if (robot.activity == sim::RobotActivity::Walking) {
+            leavers.push_back({.id = robot.id.value, .leftAt = static_cast<double>(robot.departedAt)});
+        } else if (const auto spot = spots_.Find(robot.id.value, square->room)) {
+            guests.push_back({.id = robot.id.value, .spot = *spot, .leavesAt = static_cast<double>(robot.nextActionAt)});
+        }
+    }
+    std::optional<SquareMusic> music;
+    if (frame.performance) {
+        music = {.performer = frame.performance->performer.value,
+                 .startedAt = static_cast<double>(frame.performance->startedAt)};
+    }
+    crowd_.Update(guests, leavers, music, CornerOf(*city_.FindBuilding(city_.centre->square)), renderTick);
+}
+
 CityView::RoomWays CityView::SquareWays(const sim::Building& square) const {
-    const SquareCorner corner =
-        square.entrance == city_.centre->corners[2] ? SquareCorner::SouthWest : SquareCorner::SouthEast;
+    const SquareCorner corner = CornerOf(square);
     const glm::vec3 middle = SquareMiddle();
     RoomWays ways;
     for (std::size_t spot = 0; spot < SquareSpots().size(); ++spot) {
@@ -54,7 +83,7 @@ CityView::RoomWays CityView::SquareWays(const sim::Building& square) const {
     return ways;
 }
 
-void CityView::SubmitSquareRobots(const WorldFrame& frame, const Selection& selection) {
+void CityView::SubmitSquareRobots(const WorldFrame& frame, double renderTick, const Selection& selection) {
     const RoomPlan* square = SquarePlan();
     if (square == nullptr) {
         return;
@@ -64,15 +93,16 @@ void CityView::SubmitSquareRobots(const WorldFrame& frame, const Selection& sele
         if (robot.location != square->room || robot.activity == sim::RobotActivity::Walking) {
             continue;
         }
-        const auto taken = spots_.Find(robot.id.value, square->room);
-        if (!taken) {
+        const std::optional<SquareFigure> figure = crowd_.Where(robot.id.value, renderTick);
+        if (!figure) {
             continue;
         }
-        const Spot& spot = square->spots.at(*taken);
-        const glm::vec3 origin = middle + (spot.position * kS);
+        const glm::vec3 origin = middle + (figure->position * kS);
         if (cast != nullptr) {
-            cast->Add(robot.id.value, spot.pose == Pose::Sitting ? RobotAct::Sitting : RobotAct::Standing, origin,
-                      spot.yawDegrees, kS, robot.id == selection.robot);
+            const RobotAct act = figure->walking ? RobotAct::Walking
+                                 : figure->seated ? RobotAct::Sitting
+                                                  : RobotAct::Standing;
+            cast->Add(robot.id.value, act, origin, figure->yawDegrees, kS, robot.id == selection.robot);
         }
         robotMarkers_.push_back(
             {.id = robot.id, .position = origin + glm::vec3{0.0F, 0.9F * kS, 0.0F}, .radius = 0.6F * kS});

@@ -19,20 +19,9 @@ What and why: the city had no middle, City Hall had no building, and newcomers a
 - REQ-310 | A newcomer sits in its seat as the train comes in, waits there until the doors are open, and walks through its door, along the platform, over the deck, down the stairs and out of the hall to the street, with no gap between the parts and at a walking pace | `StepKind::Alight`, `AlightWay`, `HallWay`, `SeatAtPlatform` (`app/StationHall.cpp`), `WayOffTrain` (`app/IntercityTrain.cpp`); `StationHall.NewcomersWalkFromTheirSeatsToTheStreet`, `RouteWalks.ANewcomersWayBeginsInItsSeatAndHasNoGap`
 - REQ-311 | The central square is a place to go: 120 may be there at once, day and night, for nothing; company makes a visitor less lonely, and robots without a credit go too. It is no business: no price, firm, staff, closing or founding. In rain a visit is worth `square.rainPercent` of a dry one, and when rain begins the visitors walk away within five minutes. Everybody has a place of its own, on a bench or in a group that stands and talks, and walks there and back round whatever stands on the square | `CanVisit`, `PriceOfVisit` (`Venues.hpp`), `VisitEffects`, `LeaveSquareForRain` (`sim/src/SquareLife.cpp`), `SquareSpots`, `SquareWay` (`app/SquareSpots.cpp`), `AssignRoomSpots` (`app/RoomSpots.cpp`), `app/CitySquare.cpp`; `SquareLife.*`, `SquareSpots.*`, `RoomSpots.*`
 - REQ-312 | On a dry evening (`square.performFromMinute` to `performToMinute`) one visitor of the square may begin to play, one at most at a time, rather one that likes synth music. While it plays a visit is more fun (`square.musicFunPercent` of a cinema's), and those who leave may tip it from their budget of the day (`tipPercent`, `maxTip`). The time, rain, or the performer leaving or being scrapped ends it; a saved game goes on playing | `Performance` (`Performance.hpp`), `World::PlayMusic`, `World::TipPerformer`, `VisitEffects` (`sim/src/SquareLife.cpp`), `ValidatePerformance` (`sim/src/ValidationCentre.cpp`); `SquareMusic.*`
+- REQ-313 | While somebody plays on the square, most visitors come from their benches and groups to stand round the performer in rows with aisles between them, and go back when the music ends; one in four stays where it is. All of it on foot, past the beds, the benches, the lamps and the other listeners, also when a robot leaves the square from the crowd; nobody jumps when the music starts or ends or the game is paused. Two lamps light the place. The pages of the square and its room tell how many are there, who plays, until when and for what tips. The performer has no instrument yet | `SquareCrowd` (`app/SquareCrowd.cpp`), `CrowdSpots`, `WayToCrowd`, `SquareWayFrom` (`app/SquareSpots.cpp`), `CityView::GatherCrowd` (`app/CitySquare.cpp`), `DrawSquareLife` (`app/InspectorSquare.cpp`); `SquareCrowd.*`, `SquareSpots.*`
 
 ## Open and paused steps
-
-#### REQ-313 (Open): CC12 - Life on the square drawn, and its page
-
-- Status: Open (planned 2026-12-28, dispatchable)
-- Module(s): square-spots, inspector, simulation-host
-- Save change: no
-- Depends on: REQ-312
-- Meets: FR-025, FR-029 of `specs/008-civic-centre/spec.md`
-- Do: A ring of watchers round the performer, reached on foot from the places of CC10. The page with visitors and the performance. The performer uses clips the robots have; an instrument is not part of this version.
-- Tests: Extend `tests/SquareSpotsTests.cpp`: the crowd stands in a ring, faces the performer, and nobody jumps when the music starts or ends
-- Check: build, ctest, budget.
-- Open files: those the tasks of this step name in `specs/008-civic-centre/tasks.md`.
 
 #### REQ-314 (Open): CC13 - Metro track below ground
 

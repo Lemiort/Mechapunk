@@ -134,3 +134,78 @@ TEST(SquareSpots, VisitorsLookForCompanyAndNobodySharesAPlace) {
     }
     EXPECT_FALSE(std::ranges::contains(taken, false));
 }
+
+// REQ-313
+TEST(SquareSpots, TheCrowdStandsInARingAndLooksAtThePerformer) {
+    const std::vector<SquareSpot>& crowd = CrowdSpots();
+    ASSERT_GT(crowd.size(), 40U);
+    EXPECT_LT(Apart(crowd.front().position, kPerformerSpot), 1e-3F);
+    for (std::size_t one = 1; one < crowd.size(); ++one) {
+        const glm::vec3 to = kPerformerSpot - crowd[one].position;
+        const float yaw = glm::radians(crowd[one].yawDegrees);
+        const float metres = Apart(crowd[one].position, kPerformerSpot);
+        EXPECT_GT(metres, 3.0F);
+        EXPECT_LT(metres, kPerformerRoomMeters);
+        EXPECT_GT(((std::sin(yaw) * to.x) + (std::cos(yaw) * to.z)) / metres, 0.99F) << one;
+        EXPECT_FALSE(Inside(crowd[one].position, 0.3F)) << one;
+        for (std::size_t other = one + 1; other < crowd.size(); ++other) {
+            EXPECT_GT(Apart(crowd[one].position, crowd[other].position), 0.69F) << one << " and " << other;
+        }
+    }
+}
+
+TEST(SquareSpots, TheWaysToTheCrowdGoRoundIt) {
+    for (std::size_t spot = 0; spot < SquareSpots().size(); ++spot) {
+        for (std::size_t place = spot % 5; place < CrowdSpots().size(); place += 5) {
+            const std::vector<glm::vec3> way = WayToCrowd(spot, place);
+            EXPECT_EQ(way.front(), SquareSpots()[spot].position);
+            EXPECT_EQ(way.back(), CrowdSpots()[place].position);
+            for (std::size_t leg = SquareSpots()[spot].seated ? 2 : 1; leg < way.size(); ++leg) {
+                for (float at = 0.0F; at <= 1.0F; at += 0.02F) {
+                    const glm::vec3 point = glm::mix(way[leg - 1], way[leg], at);
+                    ASSERT_FALSE(Inside(point, 0.2F)) << spot << " at " << point.x << ", " << point.z;
+                    for (std::size_t other = 0; other < CrowdSpots().size(); ++other) {
+                        if (other != place) {
+                            ASSERT_GT(Apart(point, CrowdSpots()[other].position), 0.55F) << spot << " to " << place << " past " << other;
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+TEST(SquareSpots, WhoLeavesTheCrowdWalksThroughNobody) {
+    const auto check = [](glm::vec3 from, std::size_t spot, std::size_t place, std::size_t skip) {
+        for (const SquareCorner corner : {SquareCorner::SouthWest, SquareCorner::SouthEast}) {
+            const std::vector<glm::vec3> way = SquareWayFrom(from, spot, corner);
+            EXPECT_EQ(way.front(), from);
+            EXPECT_LT(Apart(way.back(), CornerPoint(corner)), 1e-3F);
+            for (std::size_t leg = 1 + skip; leg < way.size(); ++leg) {
+                for (float at = 0.0F; at <= 1.0F; at += 0.02F) {
+                    const glm::vec3 point = glm::mix(way[leg - 1], way[leg], at);
+                    ASSERT_FALSE(Inside(point, 0.2F)) << place << " at " << point.x << ", " << point.z;
+                    for (std::size_t other = 0; other < CrowdSpots().size(); ++other) {
+                        if (other != place) {
+                            ASSERT_GT(Apart(point, CrowdSpots()[other].position), 0.55F) << place << " past " << other;
+                        }
+                    }
+                }
+            }
+        }
+    };
+    const std::size_t standing = SquareSeatCount();
+    for (std::size_t place = 0; place < CrowdSpots().size(); ++place) {
+        check(CrowdSpots()[place].position, standing, place, 0);
+        // And one that turns back on the way.
+        const std::vector<glm::vec3> way = WayToCrowd(standing + place, place);
+        for (std::size_t leg = 1; leg < way.size(); ++leg) {
+            check(glm::mix(way[leg - 1], way[leg], 0.4F), standing + place, place, 0);
+        }
+    }
+    // Half out of a bench: the step out of it first.
+    for (std::size_t seat = 0; seat < standing; ++seat) {
+        const std::vector<glm::vec3> way = WayToCrowd(seat, 1);
+        check(glm::mix(way[0], way[1], 0.5F), seat, 1, 1);
+    }
+}

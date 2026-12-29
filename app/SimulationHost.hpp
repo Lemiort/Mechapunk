@@ -8,6 +8,7 @@
 #include <expected>
 #include <filesystem>
 #include <memory>
+#include <optional>
 #include <mutex>
 #include <string>
 #include <string_view>
@@ -22,6 +23,7 @@
 #include "mechapunk/sim/Construction.hpp"
 #include "mechapunk/sim/Gangs.hpp"
 #include "mechapunk/sim/Route.hpp"
+#include "mechapunk/sim/Performance.hpp"
 #include "mechapunk/sim/World.hpp"
 
 namespace mechapunk {
@@ -122,6 +124,8 @@ struct WorldFrame {
     sim::Tick tick{};
     // The weather's rain, 0 (dry) to sim::kMaxRain.
     std::uint32_t rain{};
+    // The music on the central square, while somebody plays. REQ-313
+    std::optional<sim::Performance> performance;
     // The simulation's settings (task: settings), for numbers the interface
     // shows, such as the tax rate and the point where a robot is fired.
     sim::SimSettings settings;

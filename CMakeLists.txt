@@ -85,6 +85,7 @@ add_library(mechapunk_layout STATIC
     app/InfraLook.cpp
     app/CentreLook.cpp
     app/SquareSpots.cpp
+    app/SquareCrowd.cpp
     app/RoomSpots.cpp
     app/IntercityTrain.cpp
     app/IntercityWay.cpp
@@ -135,6 +136,7 @@ add_executable(mechapunk
     app/Inspector.cpp
     app/InspectorGang.cpp
     app/InspectorLine.cpp
+    app/InspectorSquare.cpp
     app/InspectorHistory.cpp
     app/InspectorChronicle.cpp
     app/InspectorOrganization.cpp

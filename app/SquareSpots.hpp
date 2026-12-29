@@ -32,6 +32,19 @@ enum class SquareCorner : std::uint8_t { SouthWest, SouthEast };
 // monument; both ends are in it.
 [[nodiscard]] std::vector<glm::vec3> SquareWay(std::size_t spot, SquareCorner corner);
 
+// The same for a robot of that spot that is at `at` on its way to or from the
+// crowd, or in it.
+[[nodiscard]] std::vector<glm::vec3> SquareWayFrom(glm::vec3 at, std::size_t spot, SquareCorner corner);
+
+// Where the music is: the performer's place first, then those of the crowd
+// round it, the front row first, with aisles between them. They look at each
+// other.
+// REQ-313
+[[nodiscard]] const std::vector<SquareSpot>& CrowdSpots();
+// From a spot to one of these places, round whatever stands there and round the
+// crowd to its own place in it; both ends are in it.
+[[nodiscard]] std::vector<glm::vec3> WayToCrowd(std::size_t spot, std::size_t place);
+
 // The spot a robot takes of those not taken: a seat, or a place in a group that
 // has somebody to talk to, or a new group. Always the same for the same
 // robot and the same taken spots.

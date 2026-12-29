@@ -69,14 +69,20 @@ void ShowCentre(Stage& stage) {
         {"talking", {x + 14.0F, 5.0F, square + 24.0F}, {x - 4.0F, 0.5F, square + 8.0F}, now},
         {"benches", {x - 24.0F, 4.0F, square - 8.0F}, {x - 38.0F, 0.5F, square - 22.0F}, now},
         {"above", {x + 1.0F, 125.0F, square + 1.0F}, {x, 0.0F, square}, now},
+        // REQ-313: the crowd, when the save has music.
+        {"music", {x + 11.0F, 6.0F, square + 48.0F}, {x, 0.5F, square + 30.0F}, now},
+        {"performer", {x + 4.0F, 2.6F, square + 33.5F}, {x, 1.0F, square + 30.0F}, now},
+        {"crowd", {x + 1.0F, 32.0F, square + 47.0F}, {x, 0.0F, square + 30.0F}, now},
     };
     for (const Look& look : visitors) {
         const vec3 way = glm::normalize(look.at - look.from);
         const Camera camera(kWidth, kHeight, 50.0F, 0.02F, 500.0F, look.from * kScale, way, {0.0F, 1.0F, 0.0F});
-        for (int frame = 0; frame < 8; ++frame) {
-            stage.Frame(Draw::Levels, camera, kNoon, look.at * kScale);
+        for (const bool night : {false, true}) {
+            for (int frame = 0; frame < 8; ++frame) {
+                stage.Frame(Draw::Levels, camera, night ? kNight : kNoon, look.at * kScale);
+            }
+            stage.Shot(std::format("centre-{}-{}", look.name, night ? "night" : "noon"));
         }
-        stage.Shot(std::format("centre-{}-noon", look.name));
     }
     stage.leave_ = {.robots = true};
     for (const Look& look : looks) {

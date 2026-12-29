@@ -282,6 +282,7 @@ void SimulationHost::Publish(bool fresh) {
     const bool copyShared = fresh || sharedPeriod_ != frame.tick / kSharedPeriod;
     sharedPeriod_ = frame.tick / kSharedPeriod;
     frame.rain = world_.State().weather.rain;
+    frame.performance = world_.State().performance;
     frame.settings = world_.State().settings;
     if (copyShared) {
         auto social = std::make_shared<std::vector<RobotSocial>>();

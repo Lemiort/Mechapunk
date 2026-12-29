@@ -97,6 +97,12 @@ std::optional<InspectorRequest> DrawRoom(const Selection& selection,
         }
     }
 
+    if (room.kind == sim::RoomKind::Square) {
+        if (auto link = DrawSquareLife(frame, city)) {
+            result = link;
+        }
+    }
+
     const auto occupants = Occupants(frame);
     const auto inside = occupants.find(room.id.value);
     const std::size_t count =
@@ -245,6 +251,12 @@ std::optional<InspectorRequest> DrawBuilding(const Selection& selection,
         ImGui::SameLine();
         if (auto link = GangLink(frame, *turfGang, "")) {
             result = *link;
+        }
+    }
+
+    if (building->rooms.size() == 1 && building->rooms.front().kind == sim::RoomKind::Square) {
+        if (auto link = DrawSquareLife(frame, city)) {
+            result = link;
         }
     }
 

@@ -117,6 +117,7 @@ add_executable(
     ParkPlanTests.cpp
     CentreLookTests.cpp
     SquareSpotsTests.cpp
+    SquareCrowdTests.cpp
     RoomSpotsTests.cpp
     IntercityTrainTests.cpp
     IntercityWayTests.cpp

@@ -91,6 +91,10 @@ inline std::string SectorLabel(sim::Sector sector) {
 [[nodiscard]] std::optional<InspectorRequest> DrawOrganization(
     const Selection& selection, const WorldFrame& frame, const CityView& city);
 
+// What goes on at the central square, for its pages, in InspectorSquare.cpp.
+// REQ-313
+[[nodiscard]] std::optional<InspectorRequest> DrawSquareLife(const WorldFrame& frame, const CityView& city);
+
 // The gang's page in the inspector, in InspectorGang.cpp.
 [[nodiscard]] std::optional<InspectorRequest> DrawGangPage(
     const Selection& selection, const WorldFrame& frame, const CityView& city);

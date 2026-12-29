@@ -114,6 +114,10 @@ SquareShape MakeSquare() {
                           vec3{48.0F, 0.0F, -6.0F}}) {
         prop(PropKind::StreetLamp, at, glm::degrees(std::atan2(-at.x, -at.z)));
     }
+    // Two over the music, which plays in the evening. REQ-313
+    for (const float side : {-1.0F, 1.0F}) {
+        prop(PropKind::StreetLamp, kPerformerSpot + vec3{side * 8.0F, 0.0F, -2.4F}, -90.0F * side);
+    }
     return square;
 }
 

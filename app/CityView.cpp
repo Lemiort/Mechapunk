@@ -512,6 +512,7 @@ void CityView::Submit(RenderQueue& queue, const WorldFrame& frame,
         seen.push_back(square);
     }
     spots_ = AssignRoomSpots(frame.robots, seen, squarePlan_.room, spots_);
+    GatherCrowd(frame, renderTick);
     navLines_.clear();
     if (showNavigation) {
         AddNavigation(selection.building, openFloor);
@@ -591,7 +592,7 @@ void CityView::Submit(RenderQueue& queue, const WorldFrame& frame,
              .position = position + vec3{0.0F, 1.0F * scale, 0.0F},
              .radius = kWalkerPickRadius * (scale / kS)});
     }
-    SubmitSquareRobots(frame, selection);
+    SubmitSquareRobots(frame, renderTick, selection);
     PlaceTrains(renderTick);
     SubmitIntercity(queue, frame, cast, renderTick);
     if (open != shapes_.end()) {
