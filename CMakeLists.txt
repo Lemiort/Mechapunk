@@ -77,6 +77,7 @@ add_library(mechapunk_layout STATIC
     app/ObjectList.cpp
     app/ObjectDraws.cpp
     app/MetroDraws.cpp
+    app/Underground.cpp
     app/PlaceholderItems.cpp
     app/ViewerOptions.cpp
     app/TrainLook.cpp
@@ -111,6 +112,7 @@ add_executable(mechapunk
     app/TrainModels.cpp
     app/CityRoutes.cpp
     app/CityTracks.cpp
+    app/CityUnderground.cpp
     app/CityDepots.cpp
     app/CityRobots.cpp
     app/CityStatic.cpp
@@ -286,6 +288,7 @@ add_executable(mechapunk-building-trial
     app/TrainModels.cpp
     app/CityRoutes.cpp
     app/CityTracks.cpp
+    app/CityUnderground.cpp
     app/CityDepots.cpp
     app/CityRobots.cpp
     app/CityStatic.cpp
@@ -330,6 +333,7 @@ add_executable(mechapunk-facade-bake
     app/TrainModels.cpp
     app/CityRoutes.cpp
     app/CityTracks.cpp
+    app/CityUnderground.cpp
     app/CityDepots.cpp
     app/CityRobots.cpp
     app/CityStatic.cpp

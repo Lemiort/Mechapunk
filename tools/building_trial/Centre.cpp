@@ -63,6 +63,40 @@ void ShowCentre(Stage& stage) {
         stage.tick_.reset();
         return;
     }
+    // REQ-315: the metro below the centre. The interchange is the square's
+    // south-west corner; the ramp east-west comes up in the block west of it.
+    const float cornerX = static_cast<float>(city.nodes[city.centre->interchange.value].x);
+    const float cornerZ = static_cast<float>(city.nodes[city.centre->interchange.value].z);
+    const Look below[]{
+        {"ramp", {cornerX - 40.0F, 22.0F, cornerZ + 32.0F}, {cornerX - 88.0F, 0.0F, cornerZ}, now},
+        {"ramp-along", {cornerX - 150.0F, 13.0F, cornerZ + 9.0F}, {cornerX - 70.0F, -3.0F, cornerZ}, now},
+        {"ramp-far", {cornerX - 10.0F, 75.0F, cornerZ + 110.0F}, {cornerX - 85.0F, 0.0F, cornerZ}, now},
+        {"ways", {cornerX + 38.0F, 9.0F, cornerZ - 8.0F}, {cornerX + 14.0F, 0.0F, cornerZ + 1.0F}, now},
+        {"both", {cornerX + 7.0F, 46.0F, cornerZ + 10.0F}, {cornerX, -9.0F, cornerZ}, now, true},
+        {"lower", {cornerX + 5.4F, -10.6F, cornerZ + 12.5F}, {cornerX - 1.0F, -13.0F, cornerZ - 6.0F}, now, true},
+        {"shut", {cornerX + 34.0F, 38.0F, cornerZ + 34.0F}, {cornerX, 0.0F, cornerZ}, now},
+        {"below", {cornerX + 9.0F, 26.0F, cornerZ + 9.0F}, {cornerX, -6.0F, cornerZ}, now, true},
+        {"below-top", {cornerX + 1.0F, 42.0F, cornerZ + 6.0F}, {cornerX, -8.0F, cornerZ}, now, true},
+        {"platform", {cornerX + 11.0F, -4.6F, cornerZ + 5.2F}, {cornerX - 8.0F, -6.6F, cornerZ - 1.0F}, now, true},
+    };
+    for (const Look& look : below) {
+        const vec3 way = glm::normalize(look.at - look.from);
+        const Camera camera(kWidth, kHeight, 50.0F, 0.02F, 500.0F, look.from * kScale, way, {0.0F, 1.0F, 0.0F});
+        stage.station_ = UINT32_MAX;
+        for (std::uint32_t index = 0; look.open && index < city.stations.size(); ++index) {
+            if (city.stations[index].node == city.centre->interchange) {
+                stage.station_ = index;
+            }
+        }
+        for (const bool night : {false, true}) {
+            for (int frame = 0; frame < 8; ++frame) {
+                stage.Frame(Draw::Levels, camera, night ? kNight : kNoon, look.at * kScale);
+            }
+            stage.Shot(std::format("centre-{}-{}", look.name, night ? "night" : "noon"));
+        }
+    }
+    stage.station_ = UINT32_MAX;
+    stage.leave_ = {};
     // REQ-311: the square's visitors, as the save left them.
     const Look visitors[]{
         {"visitors", {x + 34.0F, 24.0F, square + 46.0F}, {x, 0.0F, square}, now},

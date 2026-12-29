@@ -46,9 +46,11 @@
 #include "LabVertex.hpp"
 #include "ModelSet.hpp"
 #include "TrackCells.hpp"
+#include "Underground.hpp"
 #include "TrainLook.hpp"
 #include "TrainModels.hpp"
 #include "Transform.hpp"
+#include "WalkPoint.hpp"
 #include "mechapunk/sim/City.hpp"
 #include "mechapunk/sim/Land.hpp"
 #include "mechapunk/sim/Metro.hpp"
@@ -73,17 +75,6 @@ struct TrainPose {
     // (the one behind the train's middle first): on a curve they follow
     // the track rather than the train's middle.
     std::array<CarPose, 2> cars{};
-};
-
-// A point of a robot's walk. Indoor points belong to a building floor.
-// Namespace type, so the route-following code (RouteWalks.hpp) and the
-// layout tests can build walks without a CityView; `CityView` keeps a
-// `WalkPoint` alias over it.
-struct WalkPoint {
-    glm::vec3 position;
-    float spread;  // How far robots fan out across the street, 0 to 1.
-    sim::EntityId building;  // None outdoors.
-    std::uint32_t floor;
 };
 
 // Turns the simulated city into render commands at real-world scale: streets,
@@ -142,6 +133,9 @@ public:
     // times life size so they stay visible from far away.
     // Navigation debug lines (CityNavigation.cpp), made while shown.
     bool showNavigation{false};
+    // The train the camera follows, line and train: the station below the
+    // centre opens for it. REQ-315
+    std::optional<std::array<std::uint32_t, 2>> followedTrain;
     [[nodiscard]] const std::vector<LabVertex>& NavigationLines() const { return navLines_; }
     // `eye` is the camera, for how simply far things are drawn.
     void Submit(RenderQueue& queue, const WorldFrame& frame, double renderTick,
@@ -382,7 +376,7 @@ private:
     // Along walk_ from start to end, at renderTick.
     [[nodiscard]] std::optional<Placement> FollowWalk(const RobotFrame& robot, double start,
                                                       double end, double renderTick,
-                                                      bool boarding) const;
+                                                      bool boarding);
     // Where a walking robot is, following the steps it saved when it set off
     // (task O, step O3c2c): the step under way at `renderTick`, its points,
     // and the robot's place along them. Nothing while its route is empty.
@@ -443,6 +437,13 @@ private:
     static constexpr std::uint64_t kStationBatch = ~std::uint64_t{0} - 3;
     void BatchApart(std::uint64_t key, const std::function<void()>& draw);
     void DrawGround();
+    // The metro below the centre (CityUnderground.cpp). REQ-315
+    void LookBelow(const Selection& selection, double renderTick);
+    void SubmitGroundGlass(RenderQueue& queue) const;
+    void LightPlatformsBelow();
+    Underground underground_;
+    bool belowOpen_{false};
+    bool followedBelow_{false};  // The chosen robot was drawn below ground.
     void DrawParks();
     ParkPlan parks_;
     // The central square on its block, once: it never changes. REQ-303

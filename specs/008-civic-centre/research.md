@@ -101,6 +101,8 @@ Date: 2026-12-28. "Run" means a program was run, "read" means it follows from th
 - **Rationale**: the ground is one plane of its own batch, so it can be exchanged alone. Hiding robots nobody can see is allowed (guide, rule 4).
 - **Found**: robots spread over the whole width of a street, so in a block with a ramp they would walk through its opening. There they must keep to the pavements.
 
+- **Built (2026-12-29)**: the ground and the centre's streets are cut round any number of openings (`Without`), not four planes round one: ramps and stairs are always open, the station only while it is chosen or the followed robot or train is below. Glass covers that opening. Cars are drawn up to 20 m into a tunnel, so that none vanishes at its mouth.
+
 ## R16. Room in the modules (run)
 
 `context_budget.py`: `generation` 24981 of 25000, `money` 24897, `stocking` 24825, `building-kit` 24946, `validation` 24355. New code goes into files of its own, and generation and validation are split before they get more (pure moves, proven by the seed 7 replay).

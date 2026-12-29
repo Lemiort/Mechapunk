@@ -150,6 +150,7 @@ add_executable(
     ProjectListsTests.cpp
     RouteWalksTests.cpp
     RouteRidesTests.cpp
+    UndergroundTests.cpp
     SocketsTests.cpp
     MetroModelTests.cpp
     JoinedCopiesTests.cpp

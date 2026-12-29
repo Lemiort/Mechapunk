@@ -80,6 +80,9 @@ void CityView::AddGuideway() {
         }
         for (double mm = kColumnEveryMm * 0.5; mm < length; mm += kColumnEveryMm) {
             const sim::TrackPose pose = sim::PoseAt(guideway, move, mm);
+            if (pose.y < static_cast<double>(kClearDeckMeters)) {
+                continue;  // A ramp's foot or a tunnel: no pier. REQ-315
+            }
             column(ToView(pose), ForwardOf(pose));
         }
     }

@@ -63,6 +63,7 @@ void Game::RenderFrame() {
         // REQ-282
         cast_.Begin(frameSeconds, host_.IsPaused(),
                     frame->directory);
+        city_.followedTrain = trainFollowed_;
         city_.Submit(queue_, *frame, renderTick, selection_, figureScale,
                      camera_.MakeCamera(width_, height_).GetPos());
     }

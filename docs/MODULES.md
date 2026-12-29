@@ -98,6 +98,8 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | sign-ads | 4k | `SignAds.hpp`, `SignAds.cpp`, `make_ad_textures.py` |
 | view-routes | 18k | `CityView.hpp`, `CityViewInternal.hpp`, `CityMetroInternal.hpp`, `CityRoutes.cpp`, `Route.hpp`, `Interior.hpp` |
 | route-walks | 23k | `RouteWalks.hpp`, `CityViewInternal.hpp`, `CityMetroInternal.hpp`, `Interior.hpp`, `Route.hpp`, `RouteWalksTests.cpp`, `WaySources.hpp` |
+| underground | 15k | `Underground.hpp`, `Underground.cpp`, `MetroDraws.hpp`, `WalkPoint.hpp`, `CityMetroInternal.hpp`, `UndergroundTests.cpp` |
+| view-ground | 13k | `CityUnderground.cpp`, `Underground.hpp`, `CityView.hpp`, `CityViewInternal.hpp` |
 | route-rides | 15k | `RouteWalks.hpp`, `Route.hpp`, `RouteRidesTests.cpp`, `WaySources.hpp` |
 | view-tracks | 18k | `CityView.hpp`, `CityViewInternal.hpp`, `CityMetroInternal.hpp`, `CityTracks.cpp`, `Guideway.hpp` |
 | view-interiors | 21k | `CityView.hpp`, `CityViewInternal.hpp`, `CityInteriors.cpp`, `Interior.hpp`, `InteriorCut.hpp`, `InteriorCut.cpp` |
@@ -325,6 +327,9 @@ anonymous namespace. `docs/MODULES.md` says which files to open for a task.
 | `CityTrains.cpp` | `PlaceTrains`: every train of the timetable posed for `TrainModels` (task T3), doors sliding open at a stop, lamps at the cabs |
 | `TrainLook.hpp`/`.cpp` | The car as drawn: its meshes, their colours, `CarDraws` (the shell, turned for the car behind, the door leaves, a seat at each seated place, the lamps) |
 | `CityTracks.cpp` | The guideway drawn from the saved track (decks, rails, columns, bumpers), `TrainPoseOf`, `CarOnCycle` (each car posed on the cycle) |
+| `Underground.hpp`/`.cpp` | The metro below the centre over plain data: where the ground is open, the walls of ramps, tunnels and the station's box, platforms below the street, who is seen down there, and the pavements robots keep to past a ramp |
+| `CityUnderground.cpp` | The ground and the centre's streets drawn round their openings, the station opened under glass when it is chosen, the lamps over its platforms |
+| `WalkPoint.hpp` | A point of a robot's walk |
 | `RouteWalks.hpp` | The points of a robot's route from the guideway and a train's cars, over plain data: `PlatformFrameOf`, `StairsOf`, `NearerEnd`, `PlatformSpot`, `RiderCar`, `PlaceAboard`, `DoorFor` |
 | `LineLists.hpp/.cpp` | Rows of the line and station pages: `FactsOf`, `PlatformsAt`, `LinesAt`, `LineName` |
 | `InspectorLine.cpp` | The metro line page and the station page |
@@ -458,6 +463,7 @@ anonymous namespace. `docs/MODULES.md` says which files to open for a task.
 | How a train looks and is drawn | metro-look | `TrainLook.cpp`, `CityTrains.cpp` |
 | How the viaduct, piers, platforms' canopies and buffer stops look | metro-infra | `InfraLook.cpp` |
 | The glass roofs over the platforms' canopies (task AF1) | station-roofs | `CityStationRoofs.cpp` |
+| The metro below the centre: openings, tunnels, the station there | underground, view-ground | `Underground.cpp`, `CityUnderground.cpp` |
 | How the track and the trains on it are drawn | view-tracks | `CityTracks.cpp` |
 | The points of a robot's route: platforms, stairs, a car's places and doors | route-walks | `RouteWalks.hpp` |
 | Drawing the open floor of a building | view-interiors | `CityInteriors.cpp`, `InteriorCut.hpp`, `InteriorCut.cpp` |

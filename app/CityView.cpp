@@ -30,6 +30,7 @@
 #include "FacadeLook.hpp"
 #include "RobotCast.hpp"
 #include "StationHall.hpp"
+#include "Underground.hpp"
 
 namespace mechapunk {
 namespace {
@@ -113,6 +114,9 @@ void CityView::AddGrownStreets(std::size_t firstEdge) {
     extent_ = std::max(maximum.x - minimum.x, maximum.z - minimum.z);
     DrawGround();
     for (const sim::CityEdge& edge : std::span{city_.edges}.subspan(firstEdge)) {
+        if (MayBeDug(city_, edge)) {
+            continue;  // Drawn with the ground (CityUnderground.cpp).
+        }
         const vec3 from = NodePosition(edge.from);
         const vec3 to = NodePosition(edge.to);
         const vec3 span = glm::abs(to - from);
@@ -137,22 +141,6 @@ void CityView::BatchApart(std::uint64_t key, const std::function<void()>& draw) 
     draw();
     BatchStaticsFor(key);
     statics_ = std::move(kept);
-}
-
-// One ground plane, under the whole city as it is now. A second plane under a
-// grown city would lie in the same plane as the first and fight it for depth.
-void CityView::DrawGround() {
-    BatchApart(kGroundBatch, [this] {
-        // 120 m past the outermost streets, under the metro depots too: one
-        // beyond the city's edge stands up to 102 m past a line's first station
-        // (CityDepots.cpp).
-        const float groundSize = extent_ + (2.0F * kGroundBeyondMeters * kS);
-        statics_.push_back({.mesh = assets_.plane.get(),
-                            .transform = {.position = center_,
-                                          .rotationDegrees = vec3(0.0F),
-                                          .scale = {groundSize, 1.0F, groundSize}},
-                            .material = assets_.land});
-    });
 }
 
 // Parks on the free street front (task X, step X6b2), those of each square
@@ -198,6 +186,9 @@ CityView::CityView(const sim::City& city, std::uint64_t seed,
     DrawGround();
 
     for (const sim::CityEdge& edge : city_.edges) {
+        if (MayBeDug(city_, edge)) {
+            continue;
+        }
         const vec3 from = NodePosition(edge.from);
         const vec3 to = NodePosition(edge.to);
         const vec3 span = glm::abs(to - from);
@@ -517,6 +508,7 @@ void CityView::Submit(RenderQueue& queue, const WorldFrame& frame,
     if (showNavigation) {
         AddNavigation(selection.building, openFloor);
     }
+    LookBelow(selection, renderTick);
     for (const StaticBatch& part : staticBatches_) {
         if (part.building == 0 || part.building != selection.building.value) {
             queue.SubmitOpaqueBatch(part.batch);
@@ -525,6 +517,7 @@ void CityView::Submit(RenderQueue& queue, const WorldFrame& frame,
     buildings_.Submit(queue, eye, kS, selection.building.value);
     tracks_.Submit(queue, eye, kS);
     SubmitStationRoofs(queue);
+    SubmitGroundGlass(queue);
     SubmitClock(queue, renderTick, selection.building);
 
     const float figureScale = kS * streetFigureScale;
@@ -575,9 +568,16 @@ void CityView::Submit(RenderQueue& queue, const WorldFrame& frame,
         }
         const vec3 position = placed->position;
         const vec3 direction = placed->direction;
-        // Indoors and on trains at life size; in the street larger, so
+        // REQ-315
+        if (robot.id == selection.robot) {
+            followedBelow_ = position.y < -1.0F * kS;
+        } else if (!SeenBelow(underground_, position, belowOpen_)) {
+            continue;
+        }
+        // Indoors and on trains at life size; in the street larger, so that
         // robots stay visible from afar.
-        const float scale = indoors || placed->aboard ? kS : figureScale;
+        // So they do below ground, where a larger one would stand out of the street.
+        const float scale = indoors || placed->aboard || position.y < -0.05F * kS ? kS : figureScale;
         const bool selected = robot.id == selection.robot;
         const float yaw = glm::degrees(std::atan2(direction.x, direction.z));
         // REQ-282

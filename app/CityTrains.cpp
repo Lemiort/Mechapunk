@@ -7,6 +7,12 @@
 #include "TrainLook.hpp"
 
 namespace mechapunk {
+namespace {
+
+// How far into a tunnel a car's middle is still drawn: longer than a car.
+constexpr float kCarSeenMeters = 20.0F;
+
+}  // namespace
 
 void CityView::SubmitTrains(RenderQueue& queue, const ShadowReach& reach) {
     trains_.Submit(queue, reach, assets_, prepared_, kS);
@@ -43,6 +49,11 @@ void CityView::PlaceTrains(double renderTick) {
                                                        : CarLamps::Tail;
         for (std::size_t index = 0; index < train.cars.size(); ++index) {
             const CarPose& car = train.cars.at(index);
+            // Under the closed street, away from the mouths of the tunnels.
+            // REQ-315
+            if (!SeenBelow(underground_, car.position, belowOpen_, kCarSeenMeters)) {
+                continue;
+            }
             const bool ahead = index + 1 == train.cars.size();
             const CarLamps lamps = LampsOfCar(front, ahead);
             if (lit) {

@@ -91,6 +91,7 @@ public:
     RenderQueue queue_;
     Leave leave_;
     sim::EntityId open_;  // The building that is open.
+    std::uint32_t station_{UINT32_MAX};  // The metro station that is chosen.
     std::optional<double> tick_;  // The minute the trains are drawn at, instead of the city's.
     std::function<void(Scene&)> tweak_;  // Runs before each picture is drawn.
 };

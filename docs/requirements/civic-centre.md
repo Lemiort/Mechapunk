@@ -21,20 +21,9 @@ What and why: the city had no middle, City Hall had no building, and newcomers a
 - REQ-312 | On a dry evening (`square.performFromMinute` to `performToMinute`) one visitor of the square may begin to play, one at most at a time, rather one that likes synth music. While it plays a visit is more fun (`square.musicFunPercent` of a cinema's), and those who leave may tip it from their budget of the day (`tipPercent`, `maxTip`). The time, rain, or the performer leaving or being scrapped ends it; a saved game goes on playing | `Performance` (`Performance.hpp`), `World::PlayMusic`, `World::TipPerformer`, `VisitEffects` (`sim/src/SquareLife.cpp`), `ValidatePerformance` (`sim/src/ValidationCentre.cpp`); `SquareMusic.*`
 - REQ-313 | While somebody plays on the square, most visitors come from their benches and groups to stand round the performer in rows with aisles between them, and go back when the music ends; one in four stays where it is. All of it on foot, past the beds, the benches, the lamps and the other listeners, also when a robot leaves the square from the crowd; nobody jumps when the music starts or ends or the game is paused. Two lamps light the place, and at night floodlights the monument: warm in front, cold from behind. The pages of the square and its room tell how many are there, who plays, until when and for what tips. The performer has no instrument yet | `SquareCrowd` (`app/SquareCrowd.cpp`), `CrowdSpots`, `WayToCrowd`, `SquareWayFrom` (`app/SquareSpots.cpp`), `CityView::GatherCrowd` (`app/CitySquare.cpp`), `DrawSquareLife` (`app/InspectorSquare.cpp`); `SquareCrowd.*`, `SquareSpots.*`
 - REQ-314 | The metro dives below the centre: 8 m below the street east-west and 14 m north-south at the interchange, up again by ramps of three pieces no steeper than 12%, level for 15 m either side of every crossing. Lines stop there and never end there; no station and no depot stands beside a ramp, so a line whose streets are all ramps waits for its depot until the city grows; the street behind the station carries no track. Riders' stairs lead to the square or into the station's hall, whichever lies towards their goal. A load refuses steeper track, track that meets a crossing and stairs to any other building | sim/src/TrackRamps.cpp, sim/src/CityCentre.cpp, sim/src/NetworkPlan.cpp; tests/DeckHeightTests.cpp, tests/TransitGrowthTests.cpp, tests/functional/CentreClaims.cpp
+- REQ-315 | The metro below the centre is drawn: ramps with walls and a tunnel mouth, no pier under a low ramp, the station with platforms, lamps and stairs up to the street on the side of the square and of the station. The ground is open only over ramps and stairs; over the station it opens, under glass, while the station is chosen or the robot or train that is followed is below ground. Shut, robots below are drawn only in an opening, and cars only within 20 m of one. Below ground robots are drawn at life size. Past ramps and stairs robots keep to the pavements, those from fronts that stand back too | `app/Underground.cpp`, `app/CityUnderground.cpp`, `app/CityTrains.cpp`; tests `tests/UndergroundTests.cpp`
 
 ## Open and paused steps
-
-#### REQ-315 (Open): CC14 - Ramps and the underground station drawn
-
-- Status: Open (planned 2026-12-28, dispatchable)
-- Module(s): underground (new), metro-infra, view-core, route-walks
-- Save change: no
-- Depends on: REQ-314
-- Meets: FR-032 of `specs/008-civic-centre/spec.md`
-- Do: (1) Ramps with their walls and openings, tunnels, the station box with ways up to the square and the station. (2) Trains and riders below ground are drawn only when the station is open. (3) The opening in the ground (R15). (4) Robots keep to the pavements in blocks with a ramp.
-- Tests: Create `tests/UndergroundTests.cpp`: walls and openings follow the track; the four planes and the opening cover the ground once; trains and riders are hidden exactly while below ground and the station is not open; walks in a block with a ramp keep to the pavements
-- Check: build, ctest, budget.
-- Open files: those the tasks of this step name in `specs/008-civic-centre/tasks.md`.
 
 #### REQ-316 (Open): CC15 - Claims, limits, documents
 

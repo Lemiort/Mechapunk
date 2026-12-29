@@ -5,9 +5,9 @@ The same tree gives the same report: no timestamps, every list sorted.
 
 ## 1. Project health
 
-- REQs in the registry: 317 (304 implemented rules, 12 open, 1 paused)
-- Code coverage: 282 of 282 rules with code of their own (100.0%) carry an implementation tag
-- Test coverage: 267 of 267 testable rules (100.0%) carry a test tag; 0 are genuine test gaps
+- REQs in the registry: 317 (305 implemented rules, 11 open, 1 paused)
+- Code coverage: 283 of 283 rules with code of their own (100.0%) carry an implementation tag
+- Test coverage: 268 of 268 testable rules (100.0%) carry a test tag; 0 are genuine test gaps
 - No test expected: 20 visual rules, checked by eye, 3 measured rules, checked by a script, and 14 retired-save or historical-proof rules
 
 ### Anomalies
@@ -51,7 +51,6 @@ In the order ROADMAP.md recommends ("Recommended next"):
 | REQ-254 | construction.md | Open | V2 - Hall kinds stay in their halls |
 | REQ-256 | construction.md | Open | V4 - Venue sites |
 | REQ-257 | ui-and-chronicle.md | Open | V5 - Venue sites in the view |
-| REQ-315 | civic-centre.md | Open | CC14 - Ramps and the underground station drawn |
 | REQ-316 | civic-centre.md | Open | CC15 - Claims, limits, documents |
 | REQ-244 | businesses-and-venues.md | Open | Y2 - Business names |
 | REQ-247 | businesses-and-venues.md | Open | Y5 - Who builds a workplace |
@@ -71,7 +70,7 @@ Covered counts a rule with both a code tag and a test tag, plus the test-side ru
 | building-levels.md | 7 | 0 | 6 | 6 | 0 | 6/7 (86%) |
 | buildings-and-kit.md | 48 | 1 | 43 | 41 | 0 | 41/48 (85%) |
 | businesses-and-venues.md | 13 | 4 | 13 | 13 | 0 | 13/13 (100%) |
-| civic-centre.md | 13 | 2 | 13 | 13 | 0 | 13/13 (100%) |
+| civic-centre.md | 14 | 1 | 14 | 14 | 0 | 14/14 (100%) |
 | construction.md | 30 | 2 | 27 | 26 | 2 | 25/28 (89%) |
 | economy-and-banks.md | 5 | 0 | 5 | 5 | 0 | 5/5 (100%) |
 | gangs-and-crime.md | 12 | 0 | 12 | 11 | 1 | 11/11 (100%) |
@@ -86,7 +85,7 @@ Covered counts a rule with both a code tag and a test tag, plus the test-side ru
 | testing-and-tooling.md | 10 | 1 | 6 | 10 | 0 | 10/10 (100%) |
 | ui-and-chronicle.md | 14 | 1 | 14 | 10 | 4 | 10/10 (100%) |
 | walks-and-routes.md | 13 | 0 | 13 | 13 | 0 | 13/13 (100%) |
-| **All files** | 304 | 13 | 287 | 267 | 23 | 266/281 (95%) |
+| **All files** | 305 | 12 | 288 | 268 | 23 | 267/282 (95%) |
 
 ## 4. Traceability matrix
 
@@ -101,7 +100,7 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ-279 | Implemented | What a robot is made of and wears are its items, save version 84 (game 0.84.0). Every robot wears the parts and garments of the look `ChooseLook` draw… | `sim/include/mechapunk/sim/Save.hpp:28`, `sim/include/mechapunk/sim/Wardrobe.hpp:147`, `sim/include/mechapunk/sim/Wardrobe.hpp:152`, `sim/include/mechapunk/sim/Wardrobe.hpp:156`, `sim/include/mechapunk/sim/Wardrobe.hpp:161` +6 more | `tests/DressingTests.cpp:1`, `tests/ValidationTests.cpp:316` |
 | REQ-280 | Implemented | All parts, clips and pictures are in `assets/robots/` (103 parts, 64 outfits, 197 MB in 790 files, largest 18.7 MB) with `CREDITS.md`, copied beside t… | `scripts/pack_robot_parts.py:1` | `tests/RobotAssetsTests.cpp:233` |
 | REQ-281 | Implemented | The robot parts are loaded at the start and each robot's look comes from its items. `RobotLook` picks parts and fits through the outfit table; a missi… | `app/BootAssets.cpp:211`, `app/RobotLook.cpp:1`, `app/RobotStore.cpp:1`, `app/Startup.cpp:364` | `tests/RobotLookTests.cpp:1` |
-| REQ-282 | Implemented | The city draws its robots from their parts: walkers, riders and the robots of the open floor, standing, sitting, lying and walking, with today's place… | `app/CityRobots.cpp:191`, `app/CityRobots.cpp:207`, `app/CityView.cpp:583`, `app/CityView.hpp:95`, `app/Game.hpp:169` +10 more | `tests/RobotCrowdsTests.cpp:93`, `tests/RobotMotionTests.cpp:1`, `tests/ShadowReachTests.cpp:2`, `tests/SimulationHostTests.cpp:324` |
+| REQ-282 | Implemented | The city draws its robots from their parts: walkers, riders and the robots of the open floor, standing, sitting, lying and walking, with today's place… | `app/CityRobots.cpp:191`, `app/CityRobots.cpp:207`, `app/CityView.cpp:583`, `app/CityView.hpp:86`, `app/Game.hpp:169` +10 more | `tests/RobotCrowdsTests.cpp:93`, `tests/RobotMotionTests.cpp:1`, `tests/ShadowReachTests.cpp:2`, `tests/SimulationHostTests.cpp:324` |
 | REQ-283 | Implemented | Parts of robots seen up close get their full-size pictures. A part wants them once the tallest robot in view that wears it is 300 pixels high, and unt… | `app/RobotCast.cpp:98`, `app/RobotPictures.cpp:1` | `tests/RobotPicturesTests.cpp:1` |
 | REQ-284 | Implemented | Robots are drawn only from their parts. The box figure, its models (`assets/models/robot`, `assets/forma/robot_*.forma`) and its tests are gone, and s… | `app/RobotCast.hpp:37` | `tests/PlaceRulesTests.cpp:519` |
 
@@ -112,7 +111,7 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ-258 | Implemented | `Objects()` lists every object the viewer shows with its group, everyday name, whether the game uses it and whether it has a model: the 18 building st… | `app/ObjectList.cpp:1`, `app/ObjectList.hpp:3`, `app/Props.hpp:107` | `tests/ObjectListTests.cpp:1` |
 | REQ-259 | Implemented | Furniture, building parts, box props, a sign with each poster, the building site and the park are drawn from plain data in meters that the city view a… | `app/CityMassing.cpp:160`, `app/CityStatic.cpp:115`, `app/ObjectDraws.cpp:1`, `app/ObjectDraws.hpp:3`, `app/TrackCells.hpp:37` +1 more | `tests/ObjectDrawsTests.cpp:1` |
 | REQ-260 | Implemented | The viewer shows one object at a time from the list, with a filter and "hide unused", its size in meters and its states: a building finished, open at… | `app/BuildingLab.cpp:1`, `app/BuildingLab.hpp:3`, `app/LabBuilding.cpp:1`, `app/LabBuilding.hpp:3`, `app/ModelCache.cpp:1` +12 more | `tests/ObjectViewTests.cpp:1` |
-| REQ-261 | Implemented | The metro's objects: the train of one or two cars with its doors, side, lamps and rolling wheels, lit at night; a station platform with its glass roof… | `app/CityMetro.cpp:106`, `app/MetroDraws.cpp:1`, `app/MetroDraws.hpp:3`, `app/TrainLights.hpp:3` | `tests/MetroDrawsTests.cpp:1` |
+| REQ-261 | Implemented | The metro's objects: the train of one or two cars with its doors, side, lamps and rolling wheels, lit at night; a station platform with its glass roof… | `app/CityMetro.cpp:111`, `app/MetroDraws.cpp:1`, `app/MetroDraws.hpp:3`, `app/TrainLights.hpp:3` | `tests/MetroDrawsTests.cpp:1` |
 | REQ-293 | Implemented | A robot put together part by part: from one of the 64 outfits, a random look or a city's seed and a robot's number; each slot (both arms are one) set… | `app/RobotEditor.cpp:1`, `app/RobotEditor.hpp:3`, `app/RobotLook.hpp:27`, `app/RobotLook.hpp:36`, `app/RobotLook.hpp:73` | `tests/RobotLookTests.cpp:130` |
 | REQ-294 | Implemented | The switch for levels of detail: "as in the game", which follows the game's rule at the camera's distance, or one level held at every distance; the ke… | `app/GameRenderer.cpp:432`, `app/GameRenderer.hpp:207`, `app/LabLevels.cpp:1`, `app/LabLevels.hpp:3`, `app/LevelInfo.hpp:3` +4 more | `tests/ObjectLevelsTests.cpp:1` |
 | REQ-295 | Implemented | Each of the 77 body parts and garments as a thing of its own: the file's vertices in the rest pose as a plain mesh, neither turned nor folded, the bot… | `app/LooseParts.cpp:1`, `app/LooseParts.hpp:3`, `app/ObjectView.cpp:246` | `tests/LoosePartsTests.cpp:1` |
@@ -122,7 +121,7 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 
 | REQ | Status | Rule | Code | Tests |
 | --- | --- | --- | --- | --- |
-| REQ-285 | Implemented | The levels of detail of buildings were tried before they were built, in `tools/building_trial`, which draws a saved city in a hidden window: windows,… | `app/BuildingLevel.cpp:1`, `app/BuildingLevel.hpp:3`, `app/CityView.hpp:204`, `app/FacadeKinds.cpp:1`, `app/FacadeKinds.hpp:3` +11 more | `tests/BuildingLevelTests.cpp:1`, `tests/FacadeKindsTests.cpp:1` |
+| REQ-285 | Implemented | The levels of detail of buildings were tried before they were built, in `tools/building_trial`, which draws a saved city in a hidden window: windows,… | `app/BuildingLevel.cpp:1`, `app/BuildingLevel.hpp:3`, `app/CityView.hpp:198`, `app/FacadeKinds.cpp:1`, `app/FacadeKinds.hpp:3` +11 more | `tests/BuildingLevelTests.cpp:1`, `tests/FacadeKindsTests.cpp:1` |
 | REQ-286 | Implemented | Every finished building keeps batches of its own (`BuildingBatches`), split into those always drawn and those of its trim - the frames that do not sta… | `app/BuildingBatches.cpp:1`, `app/BuildingBatches.hpp:3`, `app/KitPlans.cpp:43`, `tools/building_trial/Costs.cpp:1` | `tests/BuildingBatchesTests.cpp:1` |
 | REQ-287 | Implemented | Each kind of wall of the 18 styles has a facade tile, a picture of up to 4 by 4 window cells of the real wall: 66 tiles in `assets/textures/facades`,… | `app/FacadeExamples.cpp:1`, `app/FacadeExamples.hpp:3`, `app/FacadeTiles.cpp:1`, `app/FacadeTiles.hpp:3`, `tools/facade_bake/Photograph.cpp:1` +2 more | `tests/FacadeTilesTests.cpp:1` |
 | REQ-288 | Implemented | A building far away is its simple form: walls with tiles, roofs, roof gear, neon, signs and loose panes. `LightWindows` lights the panes `WindowLit` l… | `app/SimpleBuilding.cpp:1`, `app/SimpleBuilding.hpp:3`, `app/WindowMap.cpp:1`, `app/WindowMap.hpp:3` | `tests/SimpleBuildingTests.cpp:1`, `tests/WindowMapTests.cpp:1` |
@@ -179,7 +178,7 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ-151 | Implemented | A city raises a pair of cinema/theater buildings per 2500 residents (at least one each; none in a seed town). | `sim/src/City.cpp:216` | `tests/CityVenueStyleTests.cpp:114` |
 | REQ-152 | Implemented | Save format v77: six venue building styles added before "dorm"; the v77 fixture loads and round-trips. | `sim/include/mechapunk/sim/BuildingKinds.hpp:33` | `tests/CityVenueStyleTests.cpp:85` |
 | REQ-153 | Implemented | Save format v78: BuildingKind::Venue, the cinema/theater styles and room kinds added; the v78 fixture loads and round-trips. | `sim/src/Save.cpp:41`, `sim/src/Save.cpp:62` | `tests/CityVenueStyleTests.cpp:86` |
-| REQ-154 | Implemented | The view draws venue buildings: the cutaway binds rooms to halls, a coreless ground-floor hall walks straight to the street, venue buildings glow ambe… | `app/CityView.cpp:44`, `app/PlanWays.cpp:516` | `tests/PlaceRulesTests.cpp:404` |
+| REQ-154 | Implemented | The view draws venue buildings: the cutaway binds rooms to halls, a coreless ground-floor hall walks straight to the street, venue buildings glow ambe… | `app/CityView.cpp:45`, `app/PlanWays.cpp:516` | `tests/PlaceRulesTests.cpp:404` |
 | REQ-297 | Implemented | A ground-floor shop's neon sign (or its "to let" board) hangs centred over the shop's own door, above the glass and before any canopy there, turned wi… | `app/CityMassing.cpp:97`, `app/ShopSigns.cpp:1`, `app/ShopSigns.hpp:3` | `tests/ShopSignsTests.cpp:25` |
 | REQ-317 | Implemented | An office floor is rooms, not one open hall: every open Office zone above a ground floor's street side keeps a way along its inner sides and is cut in… | `sim/src/architect/LabInteriorOffices.cpp:8`, `sim/src/architect/LabInteriorOffices.hpp:9`, `app/LabInteriorOfficeRooms.cpp:5`, `app/PlanDetours.cpp:67`, `app/PlanDetours.cpp:248` +1 more | `tests/OfficeFloorsTests.cpp:4` |
 | REQ-253 | Open | V1 - Halls of a venue building in one function | — | — |
@@ -223,7 +222,7 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ-312 | Implemented | On a dry evening (`square.performFromMinute` to `performToMinute`) one visitor of the square may begin to play, one at most at a time, rather one that… | `sim/include/mechapunk/sim/CentreSettings.hpp:38`, `sim/include/mechapunk/sim/Performance.hpp:5`, `sim/include/mechapunk/sim/World.hpp:77`, `sim/include/mechapunk/sim/World.hpp:317`, `sim/src/LifeCycle.cpp:138` +1 more | `tests/SquareMusicTests.cpp:1` |
 | REQ-313 | Implemented | While somebody plays on the square, most visitors come from their benches and groups to stand round the performer in rows with aisles between them, an… | `app/CentreLook.cpp:173`, `app/CentreLook.hpp:58`, `app/CityRoutes.cpp:54`, `app/CityStatic.cpp:169`, `app/InspectorInternal.hpp:95` +6 more | `tests/SquareCrowdTests.cpp:1`, `tests/SquareSpotsTests.cpp:143` |
 | REQ-314 | Implemented | The metro dives below the centre: 8 m below the street east-west and 14 m north-south at the interchange, up again by ramps of three pieces no steeper… | `sim/include/mechapunk/sim/Centre.hpp:139`, `sim/include/mechapunk/sim/Centre.hpp:144`, `sim/include/mechapunk/sim/Centre.hpp:149`, `sim/include/mechapunk/sim/Centre.hpp:155`, `sim/include/mechapunk/sim/TrackLaying.hpp:67` +5 more | `tests/DeckHeightTests.cpp:3`, `tests/TransitGrowthTests.cpp:391`, `tests/TransitGrowthTests.cpp:415`, `tests/TransitGrowthTests.cpp:450`, `tests/TransitGrowthTests.cpp:485` |
-| REQ-315 | Open | CC14 - Ramps and the underground station drawn | — | — |
+| REQ-315 | Implemented | The metro below the centre is drawn: ramps with walls and a tunnel mouth, no pier under a low ramp, the station with platforms, lamps and stairs up to… | `app/CityRobots.cpp:302`, `app/CityTrains.cpp:53`, `app/CityUnderground.cpp:1`, `app/CityView.cpp:571`, `app/Underground.cpp:1` +2 more | `tests/UndergroundTests.cpp:3` |
 | REQ-316 | Open | CC15 - Claims, limits, documents | — | — |
 
 ### construction.md
@@ -235,7 +234,7 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ-028 | Implemented | A site consumes its lot, raises one floor a night, pays 200 cr supplies a night through the owner's sector share, and ends when its nights are up. | `sim/src/Construction.cpp:70` | `tests/ConstructionTests.cpp:211`, `tests/SiteSuppliesTests.cpp:114` |
 | REQ-029 | Implemented | A site's rooms cannot be rented, staffed, moved into or bought until done; the ground floor holds a SiteOffice room. | `sim/include/mechapunk/sim/Construction.hpp:85` | `tests/SiteOfficeTests.cpp:151` |
 | REQ-030 | Implemented | Site offices hire builders (crew of six, 07:00-15:00, wage 100); a finished site's office closes into a VacantStore and its builders are laid off. | `sim/src/Construction.cpp:128` | `tests/SiteOfficeTests.cpp:193` |
-| REQ-031 | Implemented | [visual] The view draws buildings under construction as scaffolds that regrow nightly and become finished buildings without a restart (AddBuilding/Rem… | `app/CityView.cpp:304` | visual |
+| REQ-031 | Implemented | [visual] The view draws buildings under construction as scaffolds that regrow nightly and become finished buildings without a restart (AddBuilding/Rem… | `app/CityView.cpp:295` | visual |
 | REQ-032 | Implemented | Save formats v25-v26: each project saves costSoFar and the reason it started (v25); daily stats count projects started, finished and builders employed… | `sim/include/mechapunk/sim/Construction.hpp:47` | `tests/ConstructionCountersTests.cpp:100`, `tests/ConstructionCountersTests.cpp:140`, `tests/SiteSuppliesTests.cpp:174` |
 | REQ-033 | Implemented | The inspector project page (progress, cost, reason, builders) is linked from its building, owner and builder robot pages; ProjectLists functions are t… | `app/InspectorProject.cpp:1` | `tests/ProjectListsTests.cpp:161`, `tests/ProjectListsTests.cpp:226`, `tests/ProjectListsTests.cpp:255`, `tests/ProjectListsTests.cpp:277`, `tests/ProjectListsTests.cpp:304` |
 | REQ-034 | Implemented | [visual] The Statistics Property tab has a Construction section: a current projects table plus by-day plots of started, finished and builders. | `app/StatisticsConstruction.cpp:1` | visual |
@@ -318,9 +317,9 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ-077 | Implemented | [visual] Lines and stations are inspectable: a line page, a station page, and links from the robot page's riding line. | `app/InspectorLine.cpp:1` | visual |
 | REQ-078 | Implemented | Save formats v52-v56: the guideway, lines, per-line depot and validation of the whole graph; validation refuses broken geometry, cycles and depots. | `sim/src/ValidationGuideway.cpp:1` | `tests/MetroAuthorityTests.cpp:190`, `tests/ValidationTests.cpp:182`, `tests/ValidationTests.cpp:218`, `tests/ValidationTests.cpp:238`, `tests/ValidationTests.cpp:309` |
 | REQ-155 | Implemented | Detailed models draw the metro train - yellow body in glossy car paint that shows reflections of the city, black front mask, black doors, glass window… | `app/JoinedCopies.cpp:1`, `app/JoinedCopies.hpp:3`, `app/ShadowReach.hpp:4`, `app/TrainLook.hpp:3`, `app/TrainModels.cpp:1` +2 more | `tests/JoinedCopiesTests.cpp:1`, `tests/ShadowReachTests.cpp:1` |
-| REQ-156 | Implemented | Each car has two doors a side; the door leaves slide apart on the platform side as the doors open, standing round the sim's booked DoorAt points. | `app/CityTrains.cpp:31` | `tests/MetroModelTests.cpp:178` |
+| REQ-156 | Implemented | Each car has two doors a side; the door leaves slide apart on the platform side as the doors open, standing round the sim's booked DoorAt points. | `app/CityTrains.cpp:37` | `tests/MetroModelTests.cpp:178` |
 | REQ-157 | Implemented | Seats and standing places fit the car: a seat sits at least 0.9 m from a door's middle and ends before the cab; 16 seats and 24 standing places fit. | `sim/include/mechapunk/sim/Boarding.hpp:47` | `tests/BoardingTests.cpp:39` |
-| REQ-158 | Implemented | The car behind is the same model turned half round so each end is a cab; head lamps light at the driving end, tail lamps at the other. | `app/CityTrains.cpp:39`, `app/TrainLook.hpp:98` | `tests/MetroModelTests.cpp:110` |
+| REQ-158 | Implemented | The car behind is the same model turned half round so each end is a cab; head lamps light at the driving end, tail lamps at the other. | `app/CityTrains.cpp:45`, `app/TrainLook.hpp:98` | `tests/MetroModelTests.cpp:110` |
 | REQ-159 | Implemented | A rider on a seated place is drawn sitting facing across the car toward the aisle; the driver sits in the cab's seat facing ahead. | `app/CityDrivers.cpp:36`, `app/RouteWalks.hpp:186` | `tests/MetroModelTests.cpp:221`, `tests/MetroModelTests.cpp:244` |
 | REQ-190 | Implemented | ArrivesFrom reads the arriving segment's span (both endpoints projected on the street axis), not its midpoint: segments spanning several street edges… | `sim/src/TransitGrowth.cpp:169` | `tests/TransitGrowthTests.cpp:162` |
 | REQ-191 | Implemented | The extension walk steps to the nearest node on the axis however far on it stands (street edges run 90-230 m), keeping per-node checks; lines extend o… | `sim/src/NetworkPlan.cpp:181` | `tests/TransitGrowthTests.cpp:204` |
@@ -356,7 +355,7 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ-203 | Implemented | [visual] While it rains, streets, walls and grounds mirror the city; wet surfaces reflect more than dry ones. | `assets/shaders/Plain.fsh:57`, `assets/shaders/Textured.fsh:81` | visual |
 | REQ-204 | Implemented | [visual] Glass (Gloss 0.22) and metal (1.0/0.3) reflect always, passing the gate with no material work. | `app/MaterialPalette.cpp:49` | visual |
 | REQ-205 | Implemented | [visual] Rain splits a darkening soak from a water film that drops roughness toward 0.2: drizzle stays matte, a usual rain reflects at half weight, a… | `assets/shaders/Plain.fsh:58`, `assets/shaders/Textured.fsh:82` | visual |
-| REQ-206 | Implemented | [visual] The City panel's "Force rain" aid: a checkbox with slider (10-100, heavy at 80) overriding the weather's rain, to check the wet look without… | `app/Game.hpp:52`, `app/GamePanels.cpp:222` | visual |
+| REQ-206 | Implemented | [visual] The City panel's "Force rain" aid: a checkbox with slider (10-100, heavy at 80) overriding the weather's rain, to check the wet look without… | `app/Game.hpp:52`, `app/GamePanels.cpp:223` | visual |
 | REQ-207 | Implemented | Dry spells last 4-24 hours and rain spells 1-10 hours, so rain falls about a quarter of the time instead of a seventh. | `sim/src/Weather.cpp:13` | `tests/WeatherTests.cpp:24` |
 | REQ-208 | Implemented | kMinRain is 25: every spell brings real rain or heavier; drizzle is only reachable through the City panel's Force-rain aid. | `sim/src/Weather.cpp:18` | `tests/WeatherTests.cpp:25` |
 | REQ-209 | Implemented | The heaviness square stays, so light rain is still more common than heavy (about two thirds to one third). | `sim/src/Weather.cpp:57` | `tests/WeatherTests.cpp:54` |
@@ -443,7 +442,7 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ-121 | Implemented | A building saves its lot (lotWidth along the street, lotDepth back from it, in metres); validation refuses a lot under its style's least or over its s… | `sim/include/mechapunk/sim/City.hpp:129`, `sim/src/Validation.cpp:105` | `tests/CityRulesTests.cpp:55` |
 | REQ-122 | Implemented | [retired-save] Save format v69: a building's lot is saved; the oldest supported version is 69, no migration; fixture v69-city.json. | — | — |
 | REQ-123 | Implemented | LotFor sizes a lot: the style's least plus a share of the room up to the style's most, which may pass 32 m (REQ-172) (from an id hash and centrality);… | `sim/include/mechapunk/sim/architect/BuildingPlan.hpp:66` | `tests/BuildingPlanTests.cpp:195`, `tests/BuildingPlanTests.cpp:227` |
-| REQ-124 | Implemented | The view stands, picks, signs and scaffolds buildings on their own lot (its centre stands half the 22 m street, a 1 m margin and half the lot from the… | `app/CityPicking.cpp:63`, `app/CityView.cpp:220`, `app/LotBox.hpp:60`, `app/LotBox.hpp:74` | `tests/LotBoxTests.cpp:17` |
+| REQ-124 | Implemented | The view stands, picks, signs and scaffolds buildings on their own lot (its centre stands half the 22 m street, a 1 m margin and half the lot from the… | `app/CityPicking.cpp:63`, `app/CityView.cpp:211`, `app/LotBox.hpp:60`, `app/LotBox.hpp:74` | `tests/LotBoxTests.cpp:17` |
 | REQ-163 | Implemented | Streets are 22 m wide everywhere (16 m carriageway, 3 m pavements); building fronts stand on the street line, 11 m from the centre. | `sim/include/mechapunk/sim/City.hpp:164`, `app/CityViewInternal.hpp:40` | `tests/CityRulesTests.cpp:85` |
 | REQ-164 | Implemented | Blocks differ in size: every column and row gap is drawn independently from [blockMinMeters, blockMaxMeters]. | `sim/include/mechapunk/sim/City.hpp:220`, `sim/src/CityGrid.cpp:77`, `sim/src/Streets.cpp:109` | `tests/CityStreetTests.cpp:119` |
 | REQ-165 | Implemented | Land between streets is a 1 m grid; a building takes a whole-metre lot rectangle fronting a street; land is derived, never saved. | `sim/include/mechapunk/sim/Land.hpp:14` | `tests/LandTests.cpp:68`, `tests/LandTests.cpp:122` |

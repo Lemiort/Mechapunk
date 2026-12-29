@@ -279,12 +279,12 @@ MetroPieces RoofDepotPieces(const LineFrame& frame, const DepotPlace& depot, flo
 Stairs StairsBeside(const PlatformFrame& frame, float end) {
     // The top beside the platform's edge, the bottom on the pavement past its
     // end, a step of 1.5 m for each meter they climb, kStairsAcross out from
-    // the track.
+    // the track. From a platform below ground they lead up (REQ-315).
     const float height = frame.middle.y;
     const vec3 base = vec3{frame.middle.x, 0.0F, frame.middle.z} + (frame.out * (kStairsAcross - (kTrackOffset * kS)));
     const vec3 top = base + (frame.along * (end * kPlatformHalfLength * kS)) + vec3{0.0F, height, 0.0F};
     return {.top = top,
-            .bottom = base + (frame.along * (end * ((kPlatformHalfLength * kS) + (1.5F * height)))) +
+            .bottom = base + (frame.along * (end * ((kPlatformHalfLength * kS) + (1.5F * std::abs(height))))) +
                       vec3{0.0F, kStreetHeight, 0.0F}};
 }
 

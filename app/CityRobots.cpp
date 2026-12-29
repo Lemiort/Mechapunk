@@ -294,10 +294,13 @@ std::optional<CityView::Placement> CityView::RobotPosition(const RobotFrame& rob
 
 std::optional<CityView::Placement> CityView::FollowWalk(const RobotFrame& robot, double start,
                                                         double end, double renderTick,
-                                                        bool boarding) const {
+                                                        bool boarding) {
     if (walk_.empty()) {
         return std::nullopt;
     }
+    // Past a ramp or the stairs of the metro below ground on the pavement.
+    // REQ-315
+    KeepToPavements(underground_, walk_);
 
     // Spread robots sharing a street so they do not overlap exactly.
     const std::uint64_t hash = robot.id.value * 2654435761ULL;

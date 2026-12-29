@@ -73,7 +73,8 @@ void CityView::AddStations() {
     // One station per platform of the guideway, beside its track, with stairs
     // at both of its ends and the M sign at the foot of each (task N, N6b).
     for (std::uint32_t platform = 0; platform < city_.guideway.platforms.size(); ++platform) {
-        AddMetro(StationPieces(PlatformFrameOf(platform)));
+        const PlatformFrame frame = PlatformFrameOf(platform);
+        AddMetro(frame.middle.y < 0.0F ? BelowPlatformPieces(frame) : StationPieces(frame));
     }
 }
 
@@ -89,8 +90,12 @@ void CityView::DrawMetro() {
         depots_.push_back(FindDepot(line, depots[line]));
     }
     tracks_.Clear();
+    underground_ = UndergroundOf(city_);
+    DrawGround();
+    LightPlatformsBelow();
     BatchApart(kMetroBatch, [this] {
         AddGuideway();
+        AddMetro(UndergroundPieces(city_));
         AddStations();
         AddIntercityTrack();
     });

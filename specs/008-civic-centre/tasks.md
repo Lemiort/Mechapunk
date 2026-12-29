@@ -181,10 +181,10 @@
 
 ### REQ-315 (CC14): ramps and the station drawn
 
-- [ ] T079 [P] [US5] Create `tests/UndergroundTests.cpp`: walls and openings follow the track; the four planes and the opening cover the ground once; trains and riders are hidden exactly while below ground and the station is not open; walks in a block with a ramp keep to the pavements
-- [ ] T080 [US5] Create `app/Underground.hpp` and `app/Underground.cpp`: ramps, tunnel, the station box and its ways up
-- [ ] T081 [US5] Draw them in `app/CityTracks.cpp` and `app/CityMetro.cpp`, without piers under a ramp, and open the ground in `app/CityView.cpp` when the interchange is selected (research.md R15)
-- [ ] T082 [US5] Lead riders through the station box in `app/RouteWalks.hpp`, and keep robots in blocks with a ramp on the pavements in `app/CityRoutes.cpp`
+- [X] T079 [P] [US5] Create `tests/UndergroundTests.cpp`: walls and openings follow the track; the ground and its openings cover it once; riders and trains below ground are hidden while the station is not open, but for those at an opening; walks in a block with a ramp keep to the pavements
+- [X] T080 [US5] Create `app/Underground.hpp` and `app/Underground.cpp`: ramps, tunnel, the station box and its ways up
+- [X] T081 [US5] Draw them in `app/CityTracks.cpp` and `app/CityMetro.cpp`, without piers under a ramp, and open the ground in `app/CityView.cpp` when the interchange is selected (research.md R15)
+- [X] T082 [US5] Lead riders through the station box in `app/RouteWalks.hpp`, and keep robots in blocks with a ramp on the pavements in `app/CityRoutes.cpp`
 - [ ] T083 [US5] Close REQ-315 in `docs/requirements/civic-centre.md`, then **STOP**: ask the user to look as in quickstart.md "In the game", point 5, at the steepness of the ramps too, and record what they say there
 
 **Checkpoint**: the centre is whole.
