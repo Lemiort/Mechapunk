@@ -28,7 +28,6 @@ sim::SimSettings Town(std::int64_t minBuildings) {
     settings.city.freePlotsMin = 4;
     settings.population.wealthSpread = 1;
     settings.population.immigration = 1;
-    settings.population.immigrantsPerNight = 5;
     settings.construction.streakNights = 2;
     settings.construction.freeBedsPercent = 10;
     settings.metro.minBuildings = minBuildings;

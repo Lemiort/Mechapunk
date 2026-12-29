@@ -298,7 +298,6 @@ TEST(Venues, OutingsFollowChangedSettings) {
 // REQ-276
 TEST(Venues, OutingsFollowATownThatGrows) {
     sim::SimSettings settings = sim::TownSettings();
-    settings.population.immigrantsPerNight = 100;
     settings.city.freePlotsMin = 12;  // Streets soon, not only when land is scarce.
     sim::World world = sim::World::Generate({.seed = 2, .robots = 30, .settings = settings});
     const std::size_t venues = VenuesOf(world).size();

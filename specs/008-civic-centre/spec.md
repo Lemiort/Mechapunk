@@ -215,7 +215,7 @@ A metro line goes down a ramp before the centre, stops underground between the s
 ### Measurable Outcomes
 
 - **SC-001**: On all of seeds 1 to 20, for a town and for a full-size city, the square is a whole block in the middle with City Hall and the station on opposite sides.
-- **SC-002**: A town that has grown for 1000 days still has an empty square, both civic buildings and a free strip for the track.
+- **SC-002**: A town that has grown to thousands of robots (300 days since REQ-318, 1000 before) still has an empty square, both civic buildings and a free strip for the track.
 - **SC-003**: Every robot that joined a city in a run of 40 days came off an intercity train; none appeared elsewhere.
 - **SC-004**: A town's population after 120 days is within 10% of what the same town reached before this feature, on average over seeds 1 to 20.
 - **SC-005**: City Hall pays its clerks through a 40 day run at 10000 robots without falling into lasting debt, and money adds up every day.

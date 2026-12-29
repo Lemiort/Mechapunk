@@ -37,7 +37,7 @@ Expected: `0 owed` on most `city hall:` lines and at the end, for this city and 
 On seeds 1 to 20, for towns and full-size cities:
 
 - the square is the middle block, with City Hall north and the station south (SC-001);
-- after 1000 days it is empty, both buildings stand, and the strip is free (SC-002);
+- after 300 days it is empty, both buildings stand, and the strip is free (SC-002);
 - every robot that joined came off a train (SC-003);
 - the tower is higher than every home (SC-006);
 - lines pass the square below ground and no ramp is at a crossing (SC-008).

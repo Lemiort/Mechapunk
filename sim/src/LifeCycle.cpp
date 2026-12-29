@@ -12,7 +12,6 @@
 #include <unordered_set>
 #include <vector>
 
-#include "Openings.hpp"
 #include "mechapunk/sim/Body.hpp"
 #include "mechapunk/sim/Construction.hpp"
 #include "mechapunk/sim/Wardrobe.hpp"
@@ -86,36 +85,8 @@ void World::AgeRobots() {
     for (const EntityId id : wornOut) {
         Scrap(id);
     }
-    for (std::size_t newcomer = 0; newcomer < wornOut.size(); ++newcomer) {
-        ExpectNewcomer();
-    }
-    // REQ-049
-    // Immigrants come on top of the replacements, while there is room.
-    if (state_.settings.population.immigration != 0) {
-        for (std::int64_t arrived = 0;
-             arrived < state_.settings.population.immigrantsPerNight && RoomForNewcomer();
-             ++arrived) {
-            ExpectNewcomer();
-        }
-    }
-    // REQ-309
-    SeatNewcomers(state_, DayNumber(state_.tick));
+    ExpectNewcomers(wornOut.size());
     ++populationVersion_;
-}
-
-bool World::FreeDormBed() const {
-    const std::unordered_set<std::uint64_t> homes = HomesTaken(state_);
-    return std::ranges::any_of(
-        rooms_.RoomsOfKind(RoomKind::Apartment), [&](const RoomRef& apartment) {
-            return apartment.room->apartmentClass == ApartmentClass::Dorm &&
-                   !homes.contains(apartment.room->id.value) &&
-                   !IsUnderConstruction(state_.projects, apartment.building->id);
-        });
-}
-
-bool World::RoomForNewcomer() const {
-    // A job as the next robot would be offered it: ids only grow.
-    return FreeDormBed() && !FindOpenJobs(state_, rooms_, EntityId{state_.ids.next}, StaffCounts()).jobs.empty();
 }
 
 void World::Scrap(EntityId id) {

@@ -16,6 +16,7 @@
 namespace mechapunk::sim {
 
 struct WorldState;
+class RoomIndex;
 
 struct Newcomer {
     Robot robot;  // As it will be.
@@ -34,6 +35,22 @@ struct Newcomer {
 // Gives all who are expected a seat, from the first train of `day` on, in the
 // order of their ids and spread over each day's trains.
 void SeatNewcomers(WorldState& state, Tick day);
+
+// How many more a town could take tonight. REQ-318
+struct NewcomerRoom {
+    // Dorm rooms nobody lives in or is expected in, those being built left out.
+    std::int64_t beds{};
+    // Open places on all shifts, the builders' of a site included, less those
+    // in the city or on their way to it who have no job. Below 0 when more
+    // look for work than there is.
+    std::int64_t jobs{};
+    // Seats nobody has yet on the trains of a day.
+    std::int64_t seats{};
+
+    // The least of the three, never below 0.
+    [[nodiscard]] std::int64_t Least() const noexcept;
+};
+[[nodiscard]] NewcomerRoom RoomForNewcomers(const WorldState& state, const RoomIndex& rooms);
 
 // Every one of them has a free home, a job in a room that has it to give, an
 // id of its own and a seat of its own on a train to come.

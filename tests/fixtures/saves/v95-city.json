@@ -1,7 +1,7 @@
 {
    "format": "mechapunk-save",
-   "version": 94,
-   "gameVersion": "0.94.0",
+   "version": 95,
+   "gameVersion": "0.95.0",
    "world": {
       "tick": 28440,
       "seed": 11,
@@ -28359,8 +28359,7 @@
             "wealthSpread": 0,
             "richPercent": 10,
             "richMultiplier": 20,
-            "immigration": 0,
-            "immigrantsPerNight": 3
+            "immigration": 0
          },
          "social": {
             "venueTalkPercent": 40,

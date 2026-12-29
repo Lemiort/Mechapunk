@@ -360,17 +360,19 @@ private:
     // Robots aging and wearing out, in LifeCycle.cpp.
     void AgeRobots();
     void Scrap(EntityId id);
-    // Newcomers, in Newcomers.cpp: one is chosen, and those whose train opens
-    // its doors this minute come into the city.
-    void ExpectNewcomer();
+    // Newcomers, in Newcomers.cpp: at midnight those who replace scrapped robots
+    // are chosen, and all whom a growing town has room for; those whose train
+    // opens its doors this minute come into the city. What a city has to offer
+    // is looked up once a night.
+    struct Offers;
+    [[nodiscard]] Offers OffersTonight() const;
+    void ExpectNewcomers(std::size_t replacements);
+    void ExpectNewcomer(Offers& offers);
+    void ExpectImmigrants(Offers& offers);
     void AdmitNewcomers();
     void Admit(Newcomer newcomer);
     // Those with a job kept in the room come without one.
     void DropKeptJobs(EntityId room);
-    // Whether a newcomer would find a free dorm bed and a job with a free place.
-    [[nodiscard]] bool RoomForNewcomer() const;
-    // Whether a dorm room stands free for a newcomer.
-    [[nodiscard]] bool FreeDormBed() const;
     void ForgetDeparted();
     // Relationships, in Social.cpp.
     void Socialize();

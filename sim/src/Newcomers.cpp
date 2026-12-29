@@ -9,7 +9,7 @@
 #include <cstdint>
 #include <format>
 #include <functional>
-#include <limits>
+#include <numeric>
 #include <optional>
 #include <string>
 #include <tuple>
@@ -19,12 +19,14 @@
 #include <utility>
 #include <vector>
 
+#include "CivicOffices.hpp"
 #include "Names.hpp"
 #include "Openings.hpp"
 #include "WorldInternal.hpp"
 #include "mechapunk/sim/Body.hpp"
 #include "mechapunk/sim/Construction.hpp"
 #include "mechapunk/sim/Intercity.hpp"
+#include "mechapunk/sim/Venues.hpp"
 #include "mechapunk/sim/Wardrobe.hpp"
 #include "mechapunk/sim/World.hpp"
 
@@ -71,25 +73,45 @@ void SeatNewcomers(WorldState& state, Tick day) {
     }
 }
 
-void World::ExpectNewcomer() {
+// The jobs, the homes and the banks of the city, kept in step as newcomers are
+// given theirs.
+struct World::Offers {
+    Openings openings;
+    std::vector<EntityId> dorms;
+    std::vector<EntityId> homes;  // All others.
+    std::vector<std::pair<EntityId, std::size_t>> banks;  // With their accounts.
+};
+
+World::Offers World::OffersTonight() const {
+    Offers offers{.openings = Openings(state_, rooms_, StaffCounts())};
     const std::unordered_set<std::uint64_t> homes = HomesTaken(state_);
-    // Newcomers start in a free dorm room if there is one. A home in a
-    // building a project is still raising is not free: its floors are going
-    // up, so nobody moves in until the project is done (task D, step D2c2).
-    std::vector<EntityId> freeHomes;
-    std::vector<EntityId> freeDorms;
+    // A home in a building a project is still raising is not free: its floors
+    // are going up, so nobody moves in until the project is done (task D, step
+    // D2c2).
     for (const RoomRef& apartment : rooms_.RoomsOfKind(RoomKind::Apartment)) {
         if (!homes.contains(apartment.room->id.value) &&
             !IsUnderConstruction(state_.projects, apartment.building->id)) {
-            freeHomes.push_back(apartment.room->id);
-            if (apartment.room->apartmentClass == ApartmentClass::Dorm) {
-                freeDorms.push_back(apartment.room->id);
-            }
+            (apartment.room->apartmentClass == ApartmentClass::Dorm ? offers.dorms : offers.homes).push_back(apartment.room->id);
         }
     }
-    if (!freeDorms.empty()) {
-        freeHomes = std::move(freeDorms);
+    std::unordered_map<std::uint64_t, std::size_t> accounts;
+    for (const Robot& robot : state_.robots) {
+        ++accounts[robot.bank.value];
     }
+    for (const Newcomer& newcomer : state_.expected) {
+        ++accounts[newcomer.robot.bank.value];
+    }
+    for (const Organization& organization : state_.economy.organizations) {
+        if (organization.kind == OrganizationKind::Bank) {
+            offers.banks.emplace_back(organization.id, accounts[organization.id.value]);
+        }
+    }
+    return offers;
+}
+
+void World::ExpectNewcomer(Offers& offers) {
+    // Newcomers start in a free dorm room if there is one.
+    std::vector<EntityId>& freeHomes = offers.dorms.empty() ? offers.homes : offers.dorms;
     if (freeHomes.empty()) {
         return;  // Nowhere to live: nobody moves in.
     }
@@ -106,13 +128,17 @@ void World::ExpectNewcomer() {
     robot.id = state_.ids.Allocate();
     robot.name = RandomRobotName(random);
     robot.apartment = pick(freeHomes);
+    freeHomes.erase(std::ranges::find(freeHomes, robot.apartment));
     // REQ-274
-    const OpenJobs open = FindOpenJobs(state_, rooms_, robot.id, StaffCounts());
+    const OpenJobs& open = offers.openings.For(robot.id);
     robot.workspace = open.jobs.empty() ? EntityId{} : pick(open.jobs);
     // The draw above is made even when a crew room comes first, so the random
     // stream does not move.
     if (open.crewRoom.IsValid()) {
         robot.workspace = open.crewRoom;
+    }
+    if (robot.workspace.IsValid()) {
+        offers.openings.Hire(robot.id, robot.workspace);
     }
     robot.commuteAt = kNoCommute;  // Planned once it is home.
     robot.punctualityMinutes = random.UniformInt(static_cast<std::uint32_t>(state_.settings.population.minPunctuality), static_cast<std::uint32_t>(state_.settings.population.maxPunctuality));
@@ -126,26 +152,14 @@ void World::ExpectNewcomer() {
         savings *= state_.settings.population.richMultiplier;
     }
     // A bank of its own, the way the first robots were given theirs.
-    std::vector<EntityId> banks;
-    for (const Organization& organization : state_.economy.organizations) {
-        if (organization.kind == OrganizationKind::Bank) {
-            banks.push_back(organization.id);
-        }
-    }
-    if (!banks.empty() && state_.settings.economy.robotsPerBank != 0) {
+    if (!offers.banks.empty()) {
         // The bank with fewest accounts, the lowest id among equals: no draw.
-        std::size_t fewest = std::numeric_limits<std::size_t>::max();
-        for (const EntityId bank : banks) {
-            const auto accounts = static_cast<std::size_t>(
-                std::ranges::count(state_.robots, bank, &Robot::bank) +
-                std::ranges::count(state_.expected, bank, [](const Newcomer& each) { return each.robot.bank; }));
-            if (accounts < fewest) {
-                fewest = accounts;
-                robot.bank = bank;
-            }
+        auto bank = std::ranges::min_element(offers.banks, {}, &std::pair<EntityId, std::size_t>::second);
+        if (state_.settings.economy.robotsPerBank == 0) {
+            bank = offers.banks.begin() + random.UniformInt(0, static_cast<std::uint32_t>(offers.banks.size() - 1));
         }
-    } else if (!banks.empty()) {
-        robot.bank = pick(banks);
+        robot.bank = bank->first;
+        ++bank->second;
     }
     const std::uint32_t firstDayOff = random.UniformInt(0, kDaysPerWeek - 1);
     robot.daysOff = static_cast<std::uint8_t>((1U << firstDayOff) |
@@ -169,6 +183,88 @@ void World::ExpectNewcomer() {
     CapBody(robot);
     state_.expected.push_back({.robot = std::move(robot), .credits = savings});
     ++populationVersion_;
+}
+
+// REQ-318
+std::int64_t NewcomerRoom::Least() const noexcept {
+    return std::max<std::int64_t>(0, std::min({beds, jobs, seats}));
+}
+
+NewcomerRoom RoomForNewcomers(const WorldState& state, const RoomIndex& rooms) {
+    NewcomerRoom room;
+    const std::unordered_set<std::uint64_t> homes = HomesTaken(state);
+    for (const RoomRef& home : rooms.RoomsOfKind(RoomKind::Apartment)) {
+        if (home.room->apartmentClass == ApartmentClass::Dorm && !homes.contains(home.room->id.value) &&
+            !IsUnderConstruction(state.projects, home.building->id)) {
+            ++room.beds;
+        }
+    }
+
+    std::unordered_map<std::uint64_t, std::int64_t> staff;
+    const auto count = [&](const Robot& robot) {
+        if (robot.workspace.IsValid()) {
+            ++staff[robot.workspace.value];
+        } else {
+            --room.jobs;
+        }
+    };
+    std::ranges::for_each(state.robots, count);
+    std::ranges::for_each(state.expected, count, &Newcomer::robot);
+    const auto open = [&](const Room& place, std::uint32_t places) {
+        room.jobs += std::max<std::int64_t>(0, static_cast<std::int64_t>(places) - staff[place.id.value]);
+    };
+    for (const Building& building : state.city.buildings) {
+        const bool site = IsUnderConstruction(state.projects, building.id);
+        for (const Room& place : building.rooms) {
+            // City Hall has fewer clerks than desks: they are counted below. A
+            // site has no work but its builders'.
+            if (place.kind != RoomKind::CivicOffice && (!site || place.kind == RoomKind::SiteOffice)) {
+                open(place, JobsAt(place));
+            }
+        }
+    }
+    for (const ClerkOffice& office : ClerkOffices(state.city, state.settings.civic, state.robots.size())) {
+        open(*office.room, office.places);
+    }
+
+    const std::int64_t trains = std::ssize(IntercityArrivals(state.settings.intercity));
+    room.seats = (trains * std::accumulate(kIntercitySeats.begin(), kIntercitySeats.end(), std::int64_t{0})) -
+                 std::ssize(state.expected);
+    return room;
+}
+
+void World::ExpectNewcomers(std::size_t replacements) {
+    // REQ-274
+    Offers offers = OffersTonight();
+    for (std::size_t newcomer = 0; newcomer < replacements; ++newcomer) {
+        ExpectNewcomer(offers);
+    }
+    // REQ-049
+    // Immigrants come on top of the replacements, while there is room.
+    if (state_.settings.population.immigration != 0) {
+        ExpectImmigrants(offers);
+    }
+    // REQ-309
+    SeatNewcomers(state_, DayNumber(state_.tick));
+}
+
+void World::ExpectImmigrants(Offers& offers) {
+    for (std::int64_t left = RoomForNewcomers(state_, rooms_).Least(); left > 0; --left) {
+        // A robot's shift follows from its id, so a full shift is passed over
+        // with its id. A few times as many ids as shifts try them all.
+        constexpr std::uint64_t kIdsToTry = 4ULL * Openings::kSlots;
+        std::uint64_t passed = 0;
+        while (passed < kIdsToTry && offers.openings.For(EntityId{state_.ids.next + passed}).jobs.empty()) {
+            ++passed;
+        }
+        if (passed == kIdsToTry) {
+            return;
+        }
+        for (; passed > 0; --passed) {
+            static_cast<void>(state_.ids.Allocate());
+        }
+        ExpectNewcomer(offers);
+    }
 }
 
 void World::DropKeptJobs(EntityId room) {

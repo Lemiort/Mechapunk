@@ -112,7 +112,7 @@ MODULES = {
     "life-cycle": [I + "World.hpp", I + "Robot.hpp", I + "Construction.hpp", "sim/src/LifeCycle.cpp",
                    "tests/LifeCycleTests.cpp"],
     "newcomers": [I + "Robot.hpp", I + "Newcomers.hpp", I + "Intercity.hpp", "sim/src/Newcomers.cpp", "sim/src/Openings.hpp",
-                  "tests/NewcomersTests.cpp"],
+                  "tests/NewcomersTests.cpp", "tests/ArrivalLimitsTests.cpp"],
     "bodies": [I + "Body.hpp", I + "World.hpp", "sim/src/Body.cpp", "tests/BodyTests.cpp"],
     "body-repairs": [I + "Body.hpp", I + "World.hpp", "sim/src/BodyRepairs.cpp"],
     "metro": [I + "Metro.hpp", "sim/src/Metro.cpp", "sim/src/Transit.cpp",

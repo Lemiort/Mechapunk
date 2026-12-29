@@ -18,7 +18,6 @@ sim::SimSettings Town() {
     settings.city.freePlotsMin = 4;
     settings.population.wealthSpread = 1;
     settings.population.immigration = 1;
-    settings.population.immigrantsPerNight = 5;
     settings.construction.streakNights = 2;
     settings.construction.freeBedsPercent = 10;
     settings.crime.minGangs = 0;

@@ -185,13 +185,15 @@ TEST(CentreClaims, EveryCityHasItsSquareInTheMiddle) {
     });
 }
 
+// A town has some 4000 robots by then (REQ-318), more than it once had after
+// 1000 days.
 // SC-002
-TEST(CentreClaims, ATownOfAThousandDaysKeepsItsCentre) {
-    functional::ExpectHoldsOn("the centre after 1000 days", kSeeds, kSeeds, [](std::uint64_t seed) {
+TEST(CentreClaims, ATownOfThousandsKeepsItsCentre) {
+    functional::ExpectHoldsOn("the centre after 300 days", kSeeds, kSeeds, [](std::uint64_t seed) {
         functional::Problems problems;
         sim::World world =
             sim::World::Generate({.seed = seed, .robots = 30, .settings = sim::TownSettings()});
-        world.RunFor(1000 * sim::kMinutesPerDay);
+        world.RunFor(300 * sim::kMinutesPerDay);
         CheckCentre(world.State().city, problems);
         const auto valid = sim::ValidateWorldState(world.State());
         problems.Check(valid.has_value(), valid ? "" : valid.error());

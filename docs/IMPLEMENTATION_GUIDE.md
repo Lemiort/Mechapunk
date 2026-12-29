@@ -5,7 +5,7 @@ with a small context (about 57k tokens): everything is split so one step of
 one task needs only this guide, one feature file of `docs/requirements/`
 and one module.
 
-State as of 2026-12-21: save version 94, game version 0.94.0, 540 tests
+State as of 2026-12-29: save version 95, game version 0.95.0, 967 tests
 passing (`sim_tests`, `layout_tests` and `ContextBudget`; ctest counts them
 individually, the slowest is a settings sweep of about a minute).
 
@@ -472,6 +472,7 @@ later tasks changed the code they name, and say so.
 | AM. Animated robots: robots drawn from body parts and clothes that are items of the city, with animation and levels of detail; the box figures are gone (done 2026-12-25; the steps are named AR1-AR8 in the plan) | `specs/004-animated-robots/`; done | wardrobe, dressing (new), robot-assets (new), robot-crowds (new), robot-look (new), robot-motion (new), robot-trial (new), robot-pictures (new), items, generation, life-cycle, saves, validation, boot-assets, simulation-host, view-robots, rendering | yes (v84) |
 | AN. Building levels of detail: full, medium and simple buildings by distance, shared facade tiles, a simpler viaduct from afar (done 2026-12-26; the steps are named BL1-BL7 in the plan) | `specs/005-building-lod/`; REQ-285..REQ-291 | building-levels (new), facade-tiles (new), simple-buildings (new), building-districts (new), building-trial (new), facade-bake (new), view-core, view-metro, boot-assets, rendering | no |
 | CC. The civic centre: a central square with City Hall and an intercity station, newcomers by train, life on the square, the metro below it (done 2026-12-29, saves 85 to 94; the user was shown each part and said to go on) | `specs/008-civic-centre/`; `docs/requirements/civic-centre.md`, REQ-302..REQ-316 | centre (new), city-grid (new), intercity (new), newcomers (new), square-life (new), generation, network-plan, view | yes |
+| OA. Open arrivals: a growing town takes as many newcomers as it has beds, jobs and train seats for (done 2026-12-29, save 95) | `specs/009-open-arrivals/`; REQ-318 | newcomers, life-cycle | yes |
 | P. Items (paused): P0-P2c done (items saved and stocked, nothing uses them); to be planned again later as items' production and distribution | git history: `docs/tasks/P-items.md`; paused: REQ-263 | items | - |
 
 ## 9. Detail pages (the pattern from task A)

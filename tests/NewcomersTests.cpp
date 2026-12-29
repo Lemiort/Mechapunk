@@ -360,8 +360,6 @@ TEST(Newcomers, AClerksPlaceThatIsGoneIsDropped) {
 
 TEST(Newcomers, ImmigrantsStopWhenTheBedsAreKept) {
     sim::SimSettings settings;
-    settings.population.immigration = 1;
-    settings.population.immigrantsPerNight = 0;
     sim::WorldState state = WithNewcomers(5, settings);
     // Beds for all but a few are gone, and there is work for everybody.
     std::size_t beds = 0;
@@ -381,17 +379,15 @@ TEST(Newcomers, ImmigrantsStopWhenTheBedsAreKept) {
             robot.commuteAt = sim::kNoCommute;
         }
     }
-    state.settings.population.immigrantsPerNight = 20;
+    state.settings.population.immigration = 1;
     state.settings.careers.hirePercent = 1;
-    const std::size_t before = state.expected.size();
     sim::World world = Load(std::move(state));
-    world.SetSettings(NoTrains(world.State().settings));
-    world.RunFor(sim::kMinutesPerDay);
+    world.RunFor(sim::kMinutesPerDay - sim::MinuteOfDay(world.State().tick));
     std::size_t studios = 0;
     for (const sim::Newcomer& newcomer : world.State().expected) {
         studios += world.Rooms().Find(newcomer.robot.apartment)->room->apartmentClass != sim::ApartmentClass::Dorm ? 1 : 0;
     }
-    EXPECT_GT(world.State().expected.size(), before);
+    EXPECT_FALSE(world.State().expected.empty());
     EXPECT_EQ(studios, 0U);
 }
 

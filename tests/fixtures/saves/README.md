@@ -7,9 +7,9 @@ current version is kept.
 
 | File            | Version | How it was made                                                           |
 | --------------- | ------- | ------------------------------------------------------------------------- |
-| `v94-city.json` | 94      | `mechapunk-sim --seed 11 --robots 100 --minutes 28440 --save v94-city.json` (game 0.94.0) |
+| `v95-city.json` | 95      | `mechapunk-sim --seed 11 --robots 100 --minutes 28440 --save v95-city.json` (game 0.95.0) |
 
-`v94-city.json` stops on the third Saturday (Day 20, 18:00) in a town of 100
+`v95-city.json` stops on the third Saturday (Day 20, 18:00) in a town of 100
 robots, with every system of the game running: City Hall collecting taxes,
 venues with prices and rents moved, apartment classes, police and metro
 staff, gangs, a chronicle that names accounts, every building's architectural style and the lot it stands on (task S, step
@@ -228,3 +228,5 @@ room of its own that robots visit, and `settings.square` has its rules.
 From version 93 (REQ-312) the world saves the music on the central square while somebody plays (`performance`: who, from when to when, and the tips so far), and the settings of it.
 
 From version 94 the metro runs below ground at the centre: track nodes there lie below the street, and a rider's station stairs name the square or the station they lead to (REQ-314).
+
+From version 95 the settings of a world have no number of newcomers a night: a growing town takes as many as it has room for (REQ-318).

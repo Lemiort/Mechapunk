@@ -13,6 +13,7 @@ A durable record of the architectural and gameplay design decisions behind Mecha
 
 ## Construction & growth
 
+- **No nightly number of newcomers (user 2026-12-29).** Beds, jobs and train seats are the only limits of a growing town, so crowds come when a dormitory opens. A job counts as free only when no resident out of work needs it: without that, two towns of 20 drove City Hall 7,000 to 8,000 credits into debt (REQ-318, `specs/009-open-arrivals/research.md`).
 - **Growing-city start (K, user 2026-11-27).** A seed town starts as one dormitory of 4 floors, one workshop of 2 workspaces, a charging bay and a diner on the dorm's ground floor, and 30 robots; streets grow with the town - a 3x3 block of intersections at first (4x4 from REQ-302 on, for the square), a ring added at the edge when plots run short (REQ-044, REQ-050).
 - **Redevelopment pay-back rule (user 2026-12-07).** An owner redevelops a one-organization habitat when homes are short, the owner holds at least half the cost and the extra rent's payback beats it (REQ-143).
 - **Redevelopment is transient (AI, 2026-12-19).** The new site carries the erased building's kind and no saved state moves (REQ-226..REQ-231).

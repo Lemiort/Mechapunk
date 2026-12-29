@@ -2,7 +2,7 @@
 
 Construction projects and sites, site supplies, demolition and redevelopment, and a city that grows (newcomers, demand-driven building, streets at the edge).
 
-REQ coverage: REQ-026..REQ-035, REQ-044, REQ-045, REQ-048..REQ-050, REQ-055, REQ-140..REQ-146, REQ-226..REQ-231, REQ-254..REQ-256 (REQ-254, REQ-256 open).
+REQ coverage: REQ-026..REQ-035, REQ-044, REQ-045, REQ-048..REQ-050, REQ-055, REQ-140..REQ-146, REQ-226..REQ-231, REQ-254..REQ-256, REQ-318 (REQ-254, REQ-256 open).
 
 ## Implemented rules
 
@@ -19,7 +19,7 @@ REQ coverage: REQ-026..REQ-035, REQ-044, REQ-045, REQ-048..REQ-050, REQ-055, REQ
 - REQ-044 | Seed-town mode: city.seedTown/seedGridSize/seedDormFloors/seedWorkspaces lay out one dormitory with charging bay and diner, one workshop and free plots; the --town CLI turns it on with all town settings. | sim/src/City.cpp, tests/SeedTownTests.cpp
 - REQ-045 | Seed towns run valid: FoundGangs, IndexStations, metro drivers and officers, and FoundEconomy are fixed so towns without stations, police, crew room or one corporation pass validation. | sim/src/Founding.cpp, tests/SeedTownTests.cpp
 - REQ-048 | Beds rule: free dorm beds under construction.freeBedsPercent for streakNights nights raise a dormitory owned by the housing trust. | sim/src/ConstructionRules.cpp, tests/SeedTownTests.cpp
-- REQ-049 | Immigration: population.immigration/immigrantsPerNight brings newcomers each night while a free dorm bed and job exist. | sim/src/LifeCycle.cpp, tests/SeedTownTests.cpp
+- REQ-049 | Immigration: with `population.immigration` on, newcomers come each night while a free dorm bed and job exist; how many, REQ-318 says. | sim/src/Newcomers.cpp, tests/SeedTownTests.cpp
 - REQ-050 | Streets grow at the edge: ReviewStreets adds a ring of nodes, edges and lots when plots fall under city.freePlotsMin, up to city.maxGridSize; the view draws streets, lamps and parks. | sim/src/Streets.cpp, tests/StreetsTests.cpp
 - REQ-055 | Save formats v30-v41: settings keys, DailyStats.priceIndex and the new EventKind names are saved state; defaults leave full cities and old tests unchanged. | sim/src/Settings.cpp, tests/SeedTownTests.cpp, tests/SettingsTests.cpp
 - REQ-140 | Demolition is a project: nightly it pays a demolition cost and removes up to demolishFloorsPerNight floors; the last floor gone erases the building, returning its plot to free land. | sim/src/ConstructionDemolition.cpp, tests/ConstructionTests.cpp
@@ -36,6 +36,7 @@ REQ coverage: REQ-026..REQ-035, REQ-044, REQ-045, REQ-048..REQ-050, REQ-055, REQ
 - REQ-230 | Candidates: one-organization workplaces with workspace rooms (malls fall out; cinemas and theaters are Venues; hospitals, warehouses, factories, precincts qualify); the dense gate and centrality floor draw mirror the habitat rule, same stream everywhere. | sim/src/ConstructionWorkplaceRedevelopment.cpp, tests/ConstructionWorkplaceRedevelopmentTests.cpp
 - REQ-231 | The rule's draws move the midnight random stream once jobs are short for streakNights (7). | sim/src/Construction.cpp
 - REQ-255 | [historical-proof] V3's split landed: sites start in their own file (REQ-229 - `ConstructionSites.cpp` holds `NodesInOrder`, `StartSite` and `StartRedevelopmentSites`; the module `construction-sites` is in docs/MODULES.md and scripts/context_budget.py), and the `nearestLot` question is resolved by the node/frontage search. The only residue - a `StartSite` style-override parameter for V4's Cinema/Theater styles - folds into REQ-256. | sim/src/ConstructionSites.cpp, docs/MODULES.md
+- REQ-318 | A growing town has no fixed number of newcomers a night. Beyond the replacements for scrapped robots it takes as many as the least of its free dorm beds, its open places on all shifts (a site's builders included) less those in the city or expected who have no job, and the seats nobody has on the day's trains; each has a bed and a job kept for it, and an id whose shift has no opening is passed over. What the city offers is looked up once a night: 684 newcomers cost under 10 ms. Towns of 120 days, seeds 1 to 20: 1037.7 robots on average (535 to 1513; 357.8 with 3 a night), 4% out of work, City Hall never in debt. Two towns of 600 days had some 10,500 robots and 11% out of work. Save version 95, without `population.immigrantsPerNight` | `RoomForNewcomers`, `World::ExpectNewcomers`, `World::ExpectImmigrants` (`sim/src/Newcomers.cpp`); `tests/ArrivalLimitsTests.cpp`; specs/009-open-arrivals
 
 ## Open and paused steps
 

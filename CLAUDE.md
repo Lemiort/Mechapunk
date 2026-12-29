@@ -43,5 +43,5 @@ Quick reference:
 <!-- SPECKIT START -->
 For additional context about technologies to be used, project structure,
 shell commands, and other important information, read the current plan
-at specs/008-civic-centre/plan.md
+at specs/009-open-arrivals/plan.md
 <!-- SPECKIT END -->

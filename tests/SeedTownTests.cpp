@@ -367,8 +367,8 @@ TEST(SeedTown, FullDormsRaiseADormitory) {
     EXPECT_TRUE(sim::ValidateWorldState(world.State()));
 }
 
-// Immigration (task K, step K7): each night up to immigrantsPerNight robots
-// arrive while a dorm bed and a job are free, and never more robots than beds.
+// Immigration (task K, step K7): robots arrive while a dorm bed and a job are
+// free, and never more robots than beds.
 // REQ-049
 TEST(SeedTown, ImmigrantsArriveWhileThereIsRoom) {
     for (const bool immigration : {false, true}) {
@@ -376,7 +376,6 @@ TEST(SeedTown, ImmigrantsArriveWhileThereIsRoom) {
         settings.city.seedTown = 1;
         settings.city.seedWorkspaces = 4;
         settings.population.immigration = immigration ? 1 : 0;
-        settings.population.immigrantsPerNight = 3;
         sim::World world =
             sim::World::Generate({.seed = 1, .robots = 10, .settings = settings});
         // The beds the town has tonight: its lodgers make homes short, so it
@@ -400,7 +399,6 @@ TEST(SeedTown, ImmigrantsArriveWhileThereIsRoom) {
             const std::size_t now = world.State().robots.size() + world.State().expected.size();
             if (immigration && night == 0) {
                 EXPECT_GT(now, before) << "nobody arrived the first night";
-                EXPECT_LE(now - before, 3U + 1U);  // Three, and a replacement.
             }
             EXPECT_LE(now, bedsNow()) << "more robots than beds";
             largest = std::max(largest, now);
@@ -421,7 +419,6 @@ sim::SimSettings GrowingTown() {
     settings.city.seedTown = 1;
     settings.population.wealthSpread = 1;
     settings.population.immigration = 1;
-    settings.population.immigrantsPerNight = 5;
     settings.construction.streakNights = 2;
     settings.construction.freeBedsPercent = 10;
     return settings;
