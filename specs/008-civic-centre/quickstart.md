@@ -59,5 +59,7 @@ python scripts/coverage.py
    added); the square stayed full in light rain (fixed: any rain counts in full). The game has no sound, so
    the music is not heard; the way they gather could be more natural.
 5. Select the metro station at the square: the ground opens. Follow a train through a ramp (story 5).
+   Shown to the user on 2026-12-29 with the questions about steepness, jumps and seeing inside; they said to go on
+   and asked for no change.
 
 In the object viewer: City Hall, the station, the intercity train, the monument.

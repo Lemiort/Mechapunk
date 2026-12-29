@@ -63,6 +63,14 @@ RobotPartTier RobotPartTierOf(std::string_view design) {
     return RobotPartTier::Body;
 }
 
+std::size_t SharedFitOf(std::string_view part, std::span<const std::string> fits) {
+    const std::string_view wanted = part == "NetrunnerBodysuit"  ? "Standard_underStreetSneakers_underTechwearTrousers"
+                                    : part == "TechwearTrousers" ? "Standard"
+                                                                 : "";
+    const auto found = std::ranges::find(fits, wanted);
+    return found == fits.end() ? 0 : static_cast<std::size_t>(found - fits.begin());
+}
+
 bool RobotPartDrawn(RobotPartTier tier, float heightPixels) {
     switch (tier) {
         case RobotPartTier::Chest:
@@ -124,8 +132,11 @@ void RobotCrowdLists::Fill(std::span<const RobotToDraw> robots,
         const float height = RobotHeightPixels(sized, robot.place);
         const GroupInstance instance = Instance(robot, sized.scale);
         for (const RobotPiece& piece : robot.look) {
-            const std::size_t crowd = CrowdOf(piece);
             const RobotPartTier tier = parts_[piece.part].tier;
+            // Chests stay: a dot is chosen by its number in the chests' crowd.
+            const bool shares = height < kRobotOwnFitPixels && tier != RobotPartTier::Chest;
+            const std::size_t own = CrowdOf(piece);
+            const std::size_t crowd = shares ? firstCrowd_[piece.part] + parts_[piece.part].sharedFit : own;
             if ((robot.needed || tier == RobotPartTier::Chest) && RobotPartDrawn(tier, height)) {
                 lists_[crowd].push_back(instance);
                 needed_[crowd] = needed_[crowd] || robot.needed;
@@ -149,7 +160,7 @@ RobotCrowds::RobotCrowds(std::shared_ptr<Material> material, ModelData standIn,
 }
 
 void RobotCrowds::Add(RobotCrowdPart part) {
-    shapes_.push_back({part.tier, part.fits.size()});
+    shapes_.push_back({part.tier, part.fits.size(), part.sharedFit});
     for (ModelData& fit : part.fits) {
         meshes_.push_back(std::make_unique<Mesh>(
             gsl_lite::not_null<std::shared_ptr<Material>>(part.material),

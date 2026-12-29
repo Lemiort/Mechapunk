@@ -180,7 +180,8 @@ RobotCrowdPart RobotStore::MakePart(MaterialPalette& palette,
                         .tier = tier != tiers_.end()
                                     ? tier->second
                                     : RobotPartTierOf(entry.name),
-                        .material = std::move(material)};
+                        .material = std::move(material),
+                        .sharedFit = SharedFitOf(entry.name, entry.fits)};
     if (loaded.file) {
         made.fits = MakeRobotFits(entry, *loaded.file, catalogue_.joints,
                                   clips_->animations.skeleton);

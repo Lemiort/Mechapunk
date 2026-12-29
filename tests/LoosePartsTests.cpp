@@ -7,6 +7,7 @@
 #include <string>
 
 #include "LooseParts.hpp"
+#include "RobotCrowds.hpp"
 #include "mechapunk/sim/Wardrobe.hpp"
 
 namespace mechapunk {
@@ -17,6 +18,24 @@ const std::filesystem::path kRobots{MECHAPUNK_ROBOT_DIR};
 const RobotCatalogue& Catalogue() {
     static const RobotCatalogue catalogue = *ReadRobotCatalogue(kRobots / "catalogue.json");
     return catalogue;
+}
+
+// REQ-316: clothes worn one inside the other share fits cut to go together.
+TEST(RobotCrowds, TheSharedFitsAreInTheCatalogue) {
+    std::size_t chosen = 0;
+    for (const RobotCataloguePart& part : Catalogue().parts) {
+        const std::size_t shared = SharedFitOf(part.name, part.fits);
+        ASSERT_LT(shared, part.fits.size()) << part.name;
+        if (part.name == "NetrunnerBodysuit" || part.name == "TechwearTrousers") {
+            ++chosen;
+            EXPECT_EQ(part.fits[shared], part.name == "TechwearTrousers"
+                                             ? "Standard"
+                                             : "Standard_underStreetSneakers_underTechwearTrousers");
+        } else {
+            EXPECT_EQ(shared, 0U) << part.name;
+        }
+    }
+    EXPECT_EQ(chosen, 2U);
 }
 
 struct Box {

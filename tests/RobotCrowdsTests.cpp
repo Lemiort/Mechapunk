@@ -110,5 +110,34 @@ TEST(RobotCrowds, LeavesOutWhoIsNotNeededButKeepsTheOrderOfTheDots) {
     EXPECT_FLOAT_EQ(lists.List(2)[0].position.x, 20.0F);
 }
 
+// REQ-316
+TEST(RobotCrowds, SmallRobotsShareAFitOfAllButTheirChests) {
+    const std::array<RobotPartShape, 3> parts{
+        {{RobotPartTier::Chest, 2}, {RobotPartTier::Body, 3}, {RobotPartTier::Extremity, 3, 1}}};
+    RobotCrowdLists lists(parts);
+    const std::array<RobotPiece, 3> look{{{0, 1}, {1, 2}, {2, 2}}};
+    // 24 pixels high and 26.
+    const std::vector<RobotToDraw> robots{{.id = 1, .look = look, .place = {1000.0F / 24.0F, 0.0F, 0.0F}},
+                                          {.id = 2, .look = look, .place = {1000.0F / 26.0F, 0.0F, 0.0F}}};
+    lists.Fill(robots, kView);
+    EXPECT_TRUE(lists.List(0).empty());
+    EXPECT_EQ(lists.List(1).size(), 2U);
+    ASSERT_EQ(lists.List(2).size(), 1U);
+    EXPECT_FLOAT_EQ(lists.List(2)[0].position.x, 1000.0F / 24.0F);
+    EXPECT_TRUE(lists.List(3).empty());
+    ASSERT_EQ(lists.List(4).size(), 1U);
+    EXPECT_FLOAT_EQ(lists.List(4)[0].position.x, 1000.0F / 26.0F);
+
+    // The part with a shared fit of its own.
+    EXPECT_TRUE(lists.List(5).empty());
+    EXPECT_EQ(lists.List(6).size(), 1U);
+    EXPECT_EQ(lists.List(7).size(), 1U);
+
+    // A fit there is none of is refused at every size.
+    const std::array<RobotPiece, 1> noSuchFit{{{1, 3}}};
+    EXPECT_THROW(lists.Fill(std::vector<RobotToDraw>{{.look = noSuchFit, .place = {900.0F, 0.0F, 0.0F}}}, kView),
+                 std::out_of_range);
+}
+
 }  // namespace
 }  // namespace mechapunk

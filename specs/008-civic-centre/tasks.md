@@ -185,7 +185,7 @@
 - [X] T080 [US5] Create `app/Underground.hpp` and `app/Underground.cpp`: ramps, tunnel, the station box and its ways up
 - [X] T081 [US5] Draw them in `app/CityTracks.cpp` and `app/CityMetro.cpp`, without piers under a ramp, and open the ground in `app/CityView.cpp` when the interchange is selected (research.md R15)
 - [X] T082 [US5] Lead riders through the station box in `app/RouteWalks.hpp`, and keep robots in blocks with a ramp on the pavements in `app/CityRoutes.cpp`
-- [ ] T083 [US5] Close REQ-315 in `docs/requirements/civic-centre.md`, then **STOP**: ask the user to look as in quickstart.md "In the game", point 5, at the steepness of the ramps too, and record what they say there
+- [X] T083 [US5] Close REQ-315 in `docs/requirements/civic-centre.md`, then **STOP**: ask the user to look as in quickstart.md "In the game", point 5, at the steepness of the ramps too, and record what they say there
 
 **Checkpoint**: the centre is whole.
 

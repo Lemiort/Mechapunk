@@ -186,7 +186,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | robot-look | 7k | `RobotLook.hpp`, `RobotLook.cpp`, `RobotLookTests.cpp` |
 | robot-store | 3k | `RobotStore.hpp`, `RobotStore.cpp` |
 | robot-pictures | 4k | `RobotPictures.hpp`, `RobotPictures.cpp`, `RobotPicturesTests.cpp` |
-| robot-crowds | 5k | `RobotCrowds.hpp`, `RobotCrowds.cpp`, `RobotCrowdsTests.cpp` |
+| robot-crowds | 6k | `RobotCrowds.hpp`, `RobotCrowds.cpp`, `RobotCrowdsTests.cpp` |
 | robot-pack | 8k | `pack_robot_parts.py`, `make_robot_clips.py` |
 | quality | 5k | `quality_limits.json`, `coverage.py`, `speed_check.py`, `quality_scripts_test.py` |
 | building-levels | 6k | `BuildingLevel.hpp`, `BuildingLevel.cpp`, `BuildingBatches.hpp`, `BuildingBatches.cpp`, `TrackCells.hpp`, `TrackCells.cpp`, `BuildingLevelTests.cpp`, `BuildingBatchesTests.cpp` |

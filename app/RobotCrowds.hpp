@@ -13,6 +13,7 @@
 #include <map>
 #include <memory>
 #include <span>
+#include <string>
 #include <string_view>
 #include <vector>
 
@@ -41,6 +42,13 @@ enum class RobotPartTier : std::uint8_t {
 inline constexpr float kRobotBodyPixels = 5.0F;
 inline constexpr float kRobotExtremityPixels = 20.0F;
 inline constexpr float kRobotSmallPixels = 40.0F;
+// Below this height a robot wears the shared fit of every piece but its chest
+// instead of its own. Fits mostly differ by less than 10 cm and at most by 17,
+// one or two pixels here, and every crowd
+// is drawn again for each layer of the sun's shadows, so a hundred robots on
+// the square would cost three times the crowds.
+// REQ-316
+inline constexpr float kRobotOwnFitPixels = 25.0F;
 
 // The tier of a design of the simulation's wardrobe (sim/src/Wardrobe.cpp).
 // A name that is not listed is Body, the last to go before the chest.
@@ -90,7 +98,15 @@ struct RobotToDraw {
 struct RobotPartShape {
     RobotPartTier tier{RobotPartTier::Body};
     std::size_t fitCount{};
+    // The fit all small robots wear it in.
+    std::size_t sharedFit{};
 };
+
+// The fit of `part` that small robots share, by its place in `fits`. The first,
+// but for pieces worn one inside the other whose first fits were not cut to go
+// together: there the trousers would vanish in the bodysuit.
+// REQ-316
+[[nodiscard]] std::size_t SharedFitOf(std::string_view part, std::span<const std::string> fits);
 
 // The instances of every crowd for one frame: one list for each part and
 // fit, in part order then fit order.
@@ -101,7 +117,8 @@ public:
     // Replaces the lists, robots in the order of their ids so an instance
     // keeps its index, and with it its dot, from frame to frame. Pieces too
     // small to draw are left out, and so are robots not needed - but for their
-    // chests, which become the dots, as long as anyone in the crowd is. Throws std::out_of_range for a part or fit
+    // chests, which become the dots, as long as anyone in the crowd is. Small
+    // robots wear the shared fit of every part but the chest. Throws std::out_of_range for a part or fit
     // there is none of.
     void Fill(std::span<const RobotToDraw> robots, const RobotView& view);
 
@@ -128,6 +145,7 @@ struct RobotCrowdPart {
     std::vector<ModelData> fits;
     RobotPartTier tier{RobotPartTier::Body};
     std::shared_ptr<Material> material;
+    std::size_t sharedFit{};
 };
 
 // The crowds on the GPU. Create, update and destroy while the OpenGL context
