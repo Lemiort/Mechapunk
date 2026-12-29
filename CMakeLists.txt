@@ -60,6 +60,7 @@ add_library(mechapunk_layout STATIC
     app/InteriorWindows.cpp
     app/BuildingFeatures.cpp
     app/KitCivic.cpp
+    app/KitHalls.cpp
     app/BuildingOrnaments.cpp
     app/BuildingDoors.cpp
     app/StreetFront.cpp

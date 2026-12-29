@@ -82,7 +82,9 @@ TEST(WindowMap, TheSameWindowsAreLit) {
         ASSERT_EQ(made.form.loosePanes.size(), made.facades.loosePanes.size());
         for (std::size_t loose = 0; loose < made.form.loosePanes.size(); ++loose) {
             const KitPiece& piece = made.pieces[made.facades.loosePanes[loose]];
-            EXPECT_EQ(made.form.loosePanes[loose].glow != glm::vec3{0.0F}, WindowLit(made.params.seed, piece.floor, piece.index));
+            // Tall halls are always lit. REQ-319
+            EXPECT_EQ(made.form.loosePanes[loose].glow != glm::vec3{0.0F},
+                      piece.hall.picture != HallPicture::None || WindowLit(made.params.seed, piece.floor, piece.index));
         }
     }
 }

@@ -104,15 +104,18 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | view-tracks | 18k | `CityView.hpp`, `CityViewInternal.hpp`, `CityMetroInternal.hpp`, `CityTracks.cpp`, `Guideway.hpp` |
 | view-interiors | 21k | `CityView.hpp`, `CityViewInternal.hpp`, `CityInteriors.cpp`, `Interior.hpp`, `InteriorCut.hpp`, `InteriorCut.cpp` |
 | floor-ways | 14k | `Interior.hpp`, `InteriorCut.hpp`, `FloorRooms.hpp`, `PlanWays.hpp`, `LayoutTests.cpp`, `WaySources.hpp`, `InteriorCutTests.cpp` |
-| building-kit | 23k | `BuildingKit.hpp`, `KitPlan.hpp`, `KitFloorplate.hpp`, `BuildingKitInternal.hpp`, `BuildingKit.cpp`, `Massing.hpp`, `BuildingStyles.cpp`, `BuildingKitTests.cpp` |
+| building-kit | 24k | `BuildingKit.hpp`, `KitPlan.hpp`, `KitFloorplate.hpp`, `BuildingKitInternal.hpp`, `BuildingKit.cpp`, `Massing.hpp`, `BuildingStyles.cpp`, `BuildingKitTests.cpp` |
 | megatower | 6k | `KitPlan.hpp`, `Massing.hpp`, `MegaTower.cpp` |
-| kit-corners | 10k | `BuildingKit.hpp`, `KitCorners.cpp`, `KitCornerTests.cpp`, `InteriorWindows.hpp`, `InteriorWindowLook.hpp`, `InteriorWindowLook.cpp`, `InteriorWindow.fsh` |
-| building-features | 23k | `BuildingKit.hpp`, `KitPlan.hpp`, `KitFloorplate.hpp`, `BuildingKitInternal.hpp`, `BuildingFeatures.cpp`, `KitCivic.cpp`, `MassingTests.cpp` |
+| kit-corners | 12k | `BuildingKit.hpp`, `KitCorners.cpp`, `KitCornerTests.cpp`, `InteriorWindows.hpp`, `InteriorWindowLook.hpp`, `InteriorWindowLook.cpp`, `InteriorWindow.fsh` |
+| building-features | 24k | `BuildingKit.hpp`, `KitPlan.hpp`, `KitFloorplate.hpp`, `BuildingKitInternal.hpp`, `BuildingFeatures.cpp`, `KitCivic.cpp`, `MassingTests.cpp` |
 | building-ornaments | 22k | `BuildingKit.hpp`, `KitPlan.hpp`, `KitFloorplate.hpp`, `BuildingKitInternal.hpp`, `BuildingOrnaments.cpp` |
-| building-windows | 15k | `BuildingKit.hpp`, `KitPlan.hpp`, `KitFloorplate.hpp`, `BuildingKitInternal.hpp`, `BuildingWindows.cpp` |
+| building-windows | 16k | `BuildingKit.hpp`, `KitPlan.hpp`, `KitFloorplate.hpp`, `BuildingKitInternal.hpp`, `BuildingWindows.cpp` |
 | building-lab | 22k | `BuildingKit.hpp`, `KitPlan.hpp`, `KitLook.hpp`, `BuildingLab.cpp`, `GameRenderer.hpp`, `OrbitCamera.hpp`, `LabLines.hpp`, `LabPanels.hpp`, `UserData.hpp` |
 | lab-lines | 2k | `LabLines.hpp`, `LabLines.cpp`, `LabVertex.hpp` |
-| game-kit | 24k | `BuildingKit.hpp`, `KitPlan.hpp`, `BuildingPlan.hpp`, `PlanRooms.hpp`, `KitLook.hpp`, `KitLook.cpp`, `BuildingPlan.cpp`, `PlanRooms.cpp`, `BuildingPlanTests.cpp`, `PlanFitsShellTests.cpp` |
+| game-kit | 24k | `BuildingKit.hpp`, `KitPlan.hpp`, `BuildingPlan.hpp`, `PlanRooms.hpp`, `KitLook.hpp`, `KitLook.cpp`, `BuildingPlan.cpp`, `PlanRooms.cpp`, `BuildingPlanTests.cpp` |
+| plan-fits | 1k | `PlanFitsShellTests.cpp` |
+| hall-glass | 19k | `HallGlass.hpp`, `BuildingKit.hpp`, `BuildingKitInternal.hpp`, `KitHalls.cpp`, `InteriorWindow.fsh`, `HallGlassTests.cpp` |
+| hall-pictures | 6k | `HallGlass.hpp`, `make_hall_atlas.py` |
 | lab-panels | 6k | `BuildingKit.hpp`, `KitPlan.hpp`, `LabPanels.hpp`, `LabPanels.cpp` |
 | lab-plan | 14k | `KitPlan.hpp`, `KitFloorplate.hpp`, `LabPlan.hpp`, `LabInteriorPlan.cpp` |
 | lab-interior | 19k | `BuildingKit.hpp`, `KitPlan.hpp`, `LabInterior.hpp`, `LabPlan.hpp`, `LabInteriorWalls.cpp`, `LabInteriorTests.cpp` |
@@ -128,7 +131,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | boot-assets | 5k | `BootAssets.hpp`, `BootAssets.cpp`, `ModelStoreTests.cpp` |
 | rendering | 22k | `GameRenderer.hpp`, `GameRenderer.cpp`, `SelectionOutline.hpp`, `SelectionOutline.cpp`, `Finish.hpp`, `Props.hpp`, `Props.cpp`, `ModelSet.hpp`, `Rain.hpp`, `Rain.cpp`, `OrbitCamera.hpp` |
 | palette | 2k | `MaterialPalette.cpp` |
-| interior-windows | 14k | `InteriorWindows.hpp`, `InteriorWindows.cpp`, `InteriorWindowLook.hpp`, `InteriorWindowLook.cpp`, `InteriorWindowTests.cpp`, `InteriorWindow.vsh`, `InteriorWindow.fsh`, `make_interior_atlas.py` |
+| interior-windows | 16k | `InteriorWindows.hpp`, `InteriorWindows.cpp`, `InteriorWindowLook.hpp`, `InteriorWindowLook.cpp`, `InteriorWindowTests.cpp`, `InteriorWindow.vsh`, `InteriorWindow.fsh`, `make_interior_atlas.py` |
 | ui | 18k | `main.cpp`, `Game.hpp`, `GameWindow.cpp`, `GameSelection.cpp`, `GamePanels.cpp`, `GameLookAt.cpp`, `SimulationHost.hpp`, `Platform.hpp` |
 | simulation-host | 15k | `PublishPolicy.hpp`, `SimulationHost.hpp`, `SimulationHost.cpp`, `PublishPolicyTests.cpp`, `SimulationHostTests.cpp` |
 | startup | 9k | `Startup.hpp`, `Startup.cpp`, `UserData.hpp`, `Platform.hpp`, `UserDataTests.cpp` |
@@ -192,7 +195,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | building-levels | 6k | `BuildingLevel.hpp`, `BuildingLevel.cpp`, `BuildingBatches.hpp`, `BuildingBatches.cpp`, `TrackCells.hpp`, `TrackCells.cpp`, `BuildingLevelTests.cpp`, `BuildingBatchesTests.cpp` |
 | facade-kinds | 5k | `FacadeKinds.hpp`, `FacadeKinds.cpp`, `FacadeKindsTests.cpp` |
 | facade-tiles | 6k | `FacadeTiles.hpp`, `FacadeTiles.cpp`, `FacadeExamples.hpp`, `FacadeExamples.cpp`, `FacadeTilesTests.cpp` |
-| simple-buildings | 8k | `SimpleBuilding.hpp`, `SimpleBuilding.cpp`, `SimpleBuildingTests.cpp`, `WindowMap.hpp`, `WindowMap.cpp`, `WindowMapTests.cpp` |
+| simple-buildings | 9k | `SimpleBuilding.hpp`, `SimpleBuilding.cpp`, `SimpleBuildingTests.cpp`, `WindowMap.hpp`, `WindowMap.cpp`, `WindowMapTests.cpp` |
 | building-districts | 7k | `BuildingDistricts.hpp`, `BuildingDistricts.cpp`, `FacadeLook.hpp`, `FacadeLook.cpp`, `BuildingDistrictsTests.cpp` |
 | facade-bake | 6k | `main.cpp`, `Photograph.hpp`, `Photograph.cpp` |
 | building-trial | 22k | `main.cpp`, `Stage.hpp`, `Stage.cpp`, `Buildings.hpp`, `Buildings.cpp`, `Tiles.hpp`, `Tiles.cpp`, `Pictures.cpp`, `Costs.cpp`, `Changes.cpp`, `Centre.cpp`, `Draws.cpp` |
@@ -224,7 +227,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | save-pickup | 1k | `SavePickup.hpp`, `SavePickupTests.cpp` |
 | boot-tests | 4k | `BootAssets.hpp`, `BootAssetsTests.cpp` |
 | boot-gl-tests | 5k | `LoadingScreen.hpp`, `Startup.hpp`, `BootTests.cpp` |
-| building-doors | 11k | `BuildingKitInternal.hpp`, `BuildingDoors.cpp`, `StreetDoor.cpp`, `StreetFront.hpp`, `StreetFront.cpp` |
+| building-doors | 12k | `BuildingKitInternal.hpp`, `BuildingDoors.cpp`, `StreetDoor.cpp`, `StreetFront.hpp`, `StreetFront.cpp` |
 | life-rules | 15k | `Staged.hpp`, `World.hpp`, `LifeRulesTests.cpp` |
 | city-rules | 11k | `City.hpp`, `Land.hpp`, `CityRulesTests.cpp` |
 | facade-rules | 5k | `BuildingKit.hpp`, `SignAds.hpp`, `FacadeRulesTests.cpp` |

@@ -46,6 +46,7 @@ enum class LabStyle : std::uint8_t {
 inline constexpr int kLabStyles = 19;
 // City Hall's floors with rooms, and the shape of what stands on them.
 inline constexpr std::uint32_t kCityHallBlockFloors = 8;
+inline constexpr std::uint32_t kCityHallGlassFloors = 3;   // The glass before the entrance hall, up to the canopy.
 inline constexpr std::uint32_t kCityHallShaftFloors = 35;  // The top between the towers.
 inline constexpr int kCityHallRecessMeters = 8;            // How far the middle stands back.
 // The clock on the heads between the towers and on their outer sides: the

@@ -175,6 +175,9 @@ void EnqueueBootAssets(AsyncAssetLoader& loader, BootAssets& assets) {
                    [&assets](DecodedImage image) {
                        assets.interiors = std::move(image);
                    });
+    // REQ-319
+    enqueueTexture(kHallsAtlas, ColorSpace::Linear, false,
+                   [&assets](DecodedImage image) { assets.halls = std::move(image); });
 
     // REQ-289
     const std::string facades{kFacadeDirectory};

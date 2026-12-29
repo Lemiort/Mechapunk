@@ -99,6 +99,8 @@ public:
         // Centre the lot on the origin.
         const vec3 shift{static_cast<float>(p_.lotWidth) * 0.5F, 0.0F, static_cast<float>(p_.lotDepth) * 0.5F};
         for (KitPiece& piece : pieces_) {
+            const vec3 size = piece.maximum - piece.minimum;
+            piece.hall.middle -= size.z < size.x ? shift.x : shift.z;
             piece.minimum -= shift;
             piece.maximum -= shift;
         }
@@ -212,7 +214,7 @@ private:
             case MassKind::Glass: return FacadeKit::Curtain;
             case MassKind::Hall:
                 // City Hall's entrance hall has a glass front up to its canopy.
-                if (p_.style == LabStyle::CityHall && mass.firstFloor == 0 && floor_ < 2) {
+                if (p_.style == LabStyle::CityHall && mass.firstFloor == 0 && floor_ < kCityHallGlassFloors) {
                     return FacadeKit::Curtain;
                 }
                 // Workshops and factories light their halls from high bands of
@@ -220,6 +222,9 @@ private:
                 return p_.style == LabStyle::Shed || p_.style == LabStyle::Factory ? FacadeKit::Ribbon
                                                                                      : FacadeKit::Blank;
             default:
+                if (HallOf(mass) != HallPicture::None) {
+                    return FacadeKit::Curtain;
+                }
                 if (p_.style == LabStyle::CityHall && mass.firstFloor > 0) {
                     return FacadeKit::Blank;  // The panels before it hold its windows (KitCivic.cpp).
                 }
@@ -416,7 +421,7 @@ private:
     // pipe running up some walls (the same place on every floor).
     void Clutter(const Edge& edge, const Mass& mass, float length, const std::vector<Opening>& openings) {
         // The dorm keeps its walls clean: no AC units, no pipes.
-        if (p_.clutter <= 0.0F || mass.kind == MassKind::Glass || floor_ == 0 || p_.style == LabStyle::Dorm) {
+        if (p_.clutter <= 0.0F || HallOf(mass) != HallPicture::None || floor_ == 0 || p_.style == LabStyle::Dorm) {
             return;
         }
         const auto key = static_cast<std::uint32_t>((edge.line * 131) + (edge.a0 * 7) + (edge.alongX ? 3 : 5) +
@@ -490,7 +495,14 @@ private:
         const std::vector<float> cuts =
             PaneCuts(opening, s0, s1, many ? static_cast<int>(std::lround((s1 - s0) / p_.mullionSpacing)) : 1);
         const float frame = p_.frameWidth * 0.5F;
-        for (std::size_t index = 1; index < cuts.size(); ++index) {
+        const bool hall = HallOf(MassOf(edge.mass)) != HallPicture::None;
+        if (hall) {
+            // The windows after these keep their numbers, and so their lights.
+            const auto first = glassIndex_;
+            HallPanes(edge, opening, s0, s1, y0, y1, recess);
+            glassIndex_ = first + static_cast<decltype(glassIndex_)>(cuts.size() - 1);
+        }
+        for (std::size_t index = 1; index < cuts.size() && !hall; ++index) {
             AddAlong(edge, cuts[index - 1], cuts[index], y0, y1, -recess - 0.03F, -recess, PieceKind::Glass);
             MarkDoorway(opening, cuts[index - 1], cuts[index]);
         }
@@ -522,6 +534,9 @@ private:
     void StreetDoor(const Edge& edge, const Opening& opening, FacadeKit kit);
     [[nodiscard]] static std::vector<float> PaneCuts(const Opening& opening, float s0, float s1, int panes);
     void MarkDoorway(const Opening& opening, float a, float b);
+    // The tall hall behind a mass's walls, and the panes before it. REQ-319
+    [[nodiscard]] HallPicture HallOf(const Mass& mass) const;
+    void HallPanes(const Edge& edge, const Opening& opening, float s0, float s1, float y0, float y1, float recess);
     void Parapets(const Mass& mass);
     void Braces(const Mass& mass);
     void Bevels(const Mass& mass);

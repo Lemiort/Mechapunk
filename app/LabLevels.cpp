@@ -71,8 +71,7 @@ void LabLevels::Make(const KitParams& params, std::span<const KitPiece> pieces, 
             std::shared_ptr<const Material> material = draw.ad >= 0 ? assets.palette->GetPoster(draw.ad) : nullptr;
             if (material == nullptr) {
                 material = draw.pane && assets.windows != nullptr
-                               ? assets.windows->Get(LabRoomOf(params.style), draw.glow != glm::vec3(0.0F),
-                                                     draw.panorama, draw.cornerLow, draw.cornerHigh, draw.outward < 0)
+                               ? assets.windows->Of(draw, LabRoomOf(params.style))
                            : draw.glow == glm::vec3(0.0F)
                                ? assets.palette->Get(draw.color, draw.finish, draw.pattern)
                                : assets.palette->GetGlowing(draw.color, draw.glow, draw.finish);

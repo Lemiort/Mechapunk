@@ -11,6 +11,10 @@ A durable record of the architectural and gameplay design decisions behind Mecha
 - **Civic centre (user 2026-12-28).** Every city has a square in its middle from the first day, City Hall and a dead-end intercity station on opposite sides, and in a town the dormitory and the workshop on the other two. City Hall is two heavy towers with a clock between them, after a picture of Night City's City Hall the user gave; newcomers come by train; the square is free, for meeting and for street performers; the metro passes below it (REQ-302..REQ-316, reasons in `specs/008-civic-centre/research.md`).
 - **Open question.** Other functional building kinds a robot can walk into (market hall, temple) are undecided.
 
+## The glass of tall halls
+
+- **Painted halls, not clear glass (user 2026-12-29).** The glass before a space of several storeys (City Hall, mall, cinema, theater) shows one painted hall. Clear glass onto the real hall and dark mirror glass were proposed and left for later. A hall stays rough to the screen-space reflections: columns before smooth glass broke up in them (REQ-319, `specs/010-hall-glass/`).
+
 ## Construction & growth
 
 - **No nightly number of newcomers (user 2026-12-29).** Beds, jobs and train seats are the only limits of a growing town, so crowds come when a dormitory opens. A job counts as free only when no resident out of work needs it: without that, two towns of 20 drove City Hall 7,000 to 8,000 credits into debt (REQ-318, `specs/009-open-arrivals/research.md`).

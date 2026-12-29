@@ -379,6 +379,17 @@ std::vector<GameRenderer::GlStep> GameRenderer::GlSteps() {
                  // loss drew its warning when the failure landed.
                  if (prepared_ == nullptr || prepared_->interiors) {
                      try {
+                         // REQ-319: without its picture a hall is drawn as rooms.
+                         std::shared_ptr<Texture2D> halls;
+                         if (prepared_ == nullptr) {
+                             try {
+                                 halls = LoadTexture(kHallsAtlas, ColorSpace::Linear);
+                             } catch (const std::exception& error) {
+                                 spdlog::warn("painted halls off: {}", error.what());
+                             }
+                         } else if (prepared_->halls) {
+                             halls = PreparedTexture(prepared_->halls, kHallsAtlas);
+                         }
                          assets_.windows = std::make_unique<InteriorWindowLook>(
                              meshShader_,
                              LoadShader({{"shaders/InteriorWindow.vsh", ShaderType::Vertex},
@@ -386,7 +397,7 @@ std::vector<GameRenderer::GlStep> GameRenderer::GlSteps() {
                              prepared_ == nullptr
                                  ? LoadTexture(kInteriorsAtlas, ColorSpace::Linear)
                                  : PreparedTexture(prepared_->interiors, kInteriorsAtlas),
-                             flatNormal);
+                             flatNormal, std::move(halls));
                      } catch (const std::exception& error) {
                          spdlog::warn("interior windows off: {}", error.what());
                      }

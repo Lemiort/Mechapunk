@@ -14,6 +14,7 @@
 
 #include <glm/ext/vector_float3.hpp>
 
+#include "HallGlass.hpp"
 #include "mechapunk/sim/architect/KitPlan.hpp"
 
 namespace mechapunk {
@@ -156,6 +157,7 @@ struct KitPiece {
     // A Sign's poster (SignAds.hpp); -1 for none.
     int ad{-1};
     Paint paint{Paint::OfKind};
+    HallBox hall{};  // The tall hall behind a pane.
 };
 
 // Whether a piece goes when the floor `open` is cut at the height `cut`. A painted

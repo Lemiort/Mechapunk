@@ -94,7 +94,10 @@ struct KitDraw {
     std::uint32_t floor{};
     Finish finish{Finish::Matte};
     Pattern pattern{Pattern::None};
+    HallView hall{};  // The tall hall behind the pane.
 };
+// How a pane sees the hall behind it. REQ-319
+[[nodiscard]] HallView ViewOf(const KitPiece& pane);
 
 // The mesh fitted into the piece's box, its front turned out of the wall.
 [[nodiscard]] Transform FitOrnament(const KitMeshBounds& mesh, const KitPiece& piece);

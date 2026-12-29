@@ -63,6 +63,8 @@ inline constexpr const char* kPosterDirectory = "textures/ads/";
 // The interiors atlas the window panes read their rooms from. Optional: a
 // missing atlas leaves the panes plain glass, as today's catch does.
 inline constexpr const char* kInteriorsAtlas = "textures/interiors.png";
+// The tall halls behind some glass (HallGlass.hpp). Optional too.
+inline constexpr const char* kHallsAtlas = "textures/halls.png";
 
 // The facade tiles of simple buildings (FacadeTiles.hpp). Optional: with any
 // of the files missing, buildings keep their pieces at any distance.
@@ -123,6 +125,7 @@ struct BootAssets {
     std::map<int, DecodedImage> posters;
     // The interiors atlas (kInteriorsAtlas): optional.
     std::optional<DecodedImage> interiors;
+    std::optional<DecodedImage> halls;  // kHallsAtlas: optional.
     // The facade tiles (kFacadeDirectory): optional.
     FacadeFiles facades;
     // The models by path, relative to the working directory: the three

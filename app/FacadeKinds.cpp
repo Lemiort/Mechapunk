@@ -144,6 +144,10 @@ Facades FacadesOf(const KitParams& given, std::span<const KitPiece> pieces,
         if (piece.kind != PieceKind::Glass && piece.kind != PieceKind::Panorama) {
             continue;
         }
+        if (piece.hall.picture != HallPicture::None) {
+            facades.loosePanes.push_back(index);
+            continue;
+        }
         const auto floor = static_cast<std::uint32_t>(std::max(piece.minimum.y, 0.0F) / params.floorHeight + 1e-3F);
         if (floor < floors) {
             glass[floor].push_back(index);

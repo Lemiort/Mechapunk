@@ -161,7 +161,7 @@ void Builder::CivicMarks() {
         on(side, kCityHallShaftFloors - 1, x0, x1, Base(kCityHallShaftFloors) - 0.4F, Base(kCityHallShaftFloors) + 1.2F,
            back, 0.4F - kCityHallHeadMeters, Paint::Red);
         // The blank wall below them, over the doors on the street.
-        panel(side, side == Side::South ? 3U : 0U, kCityHallBlockFloors, x0, x1, 0.0F, 0.6F, Paint::PanelLight);
+        panel(side, side == Side::South ? kCityHallGlassFloors : 0U, kCityHallBlockFloors, x0, x1, 0.0F, 0.6F, Paint::PanelLight);
         on(side, kCityHallBlockFloors - 1, x0, x1, Base(kCityHallBlockFloors), Base(kCityHallBlockFloors) + 1.3F, -0.6F,
            1.0F, Paint::Red);
     }
@@ -224,16 +224,13 @@ void Builder::CivicMarks() {
                 Paint::Panel);
         }
     }
-    // Over the doors a row of lit windows, and over them a red canopy the width
-    // of the front and beyond, with lines of light under it.
-    on(Side::South, 2, x0, x1, Base(2), Base(3), 0.0F, 0.3F, Paint::Dark);
-    for (int column = 0; column < 16; ++column) {
-        const float at = x0 + 0.95F + (static_cast<float>(column) * (x1 - x0 - 1.9F) / 15.0F);
-        pane(Side::South, 2, at - 0.75F, at + 0.75F, Base(2) + 0.2F, Base(3) - 0.6F, 0.32F);
-    }
-    on(Side::South, 2, x0 - 6.0F, x1 + 6.0F, Base(3) - 0.4F, Base(3) + 1.0F, 0.0F, 2.8F, Paint::Red);
+    // Over the glass before the entrance hall a red canopy the width of the front
+    // and beyond, with lines of light under it.
+    constexpr std::uint32_t kOver = kCityHallGlassFloors;
+    on(Side::South, kOver - 1, x0 - 6.0F, x1 + 6.0F, Base(kOver) - 0.4F, Base(kOver) + 1.0F, 0.0F, 2.8F, Paint::Red);
     for (const float out : {1.3F, 2.4F}) {
-        on(Side::South, 2, x0 - 5.0F, x1 + 5.0F, Base(3) - 0.5F, Base(3) - 0.4F, out, out + 0.25F, Paint::WarmLight);
+        on(Side::South, kOver - 1, x0 - 5.0F, x1 + 5.0F, Base(kOver) - 0.5F, Base(kOver) - 0.4F, out, out + 0.25F,
+           Paint::WarmLight);
     }
     // Two banners beside the emblem: red, with a stripe of gold.
     for (const float sign : {-1.0F, 1.0F}) {

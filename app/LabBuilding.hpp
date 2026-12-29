@@ -64,7 +64,8 @@ struct LabView {
     int open{-1};    // The floor it is opened at; whole when negative.
     glm::vec3 aim{0.0F};  // From the middle of the object, in meters.
 };
-inline constexpr std::array<LabView, 11> kCivicViews{{{"front", {0.0F, 0.0F, -1.0F}, 15.0F, 1.0F},
+inline constexpr std::array<LabView, 12> kCivicViews{{{"hall", {0.12F, 0.0F, -1.0F}, 22.5F, 0.2F, -1, {0.0F, -65.0F, 0.0F}},
+                                                     {"front", {0.0F, 0.0F, -1.0F}, 15.0F, 1.0F},
                                                      {"night", {0.35F, 0.0F, -1.0F}, 22.5F, 1.0F},
                                                      {"side", {-1.0F, 0.0F, -0.45F}, 15.0F, 1.0F},
                                                      {"windows", {0.3F, 0.0F, -1.0F}, 15.0F, 0.32F},
@@ -77,8 +78,16 @@ inline constexpr std::array<LabView, 11> kCivicViews{{{"front", {0.0F, 0.0F, -1.
                                                      {"inside halls", {0.25F, -0.9F, -1.0F}, 13.0F, 0.5F, 29}}};
 // An office building's: one of its floors opened. REQ-317
 inline constexpr std::array<LabView, 1> kOfficeViews{{{"inside", {0.25F, -0.9F, -1.0F}, 13.0F, 0.24F, 3}}};
+// From the street, at the glass before a tall hall. REQ-319
+inline constexpr std::array<LabView, 3> kHallViews{
+    {{"front", {0.3F, 0.0F, -1.0F}, 15.0F, 0.6F, -1, {0.0F, -3.0F, 0.0F}},
+     {"night", {0.3F, 0.0F, -1.0F}, 22.5F, 0.6F, -1, {0.0F, -3.0F, 0.0F}},
+     {"hall", {0.12F, 0.0F, -1.0F}, 22.5F, 0.35F, -1, {0.0F, -8.5F, 0.0F}}}};
 [[nodiscard]] constexpr std::span<const LabView> ViewsOf(LabStyle style) {
     switch (style) {
+        case LabStyle::Mall:
+        case LabStyle::Cinema:
+        case LabStyle::Theater: return kHallViews;
         case LabStyle::CityHall: return kCivicViews;
         case LabStyle::OfficeTower:
         case LabStyle::Skyscraper:

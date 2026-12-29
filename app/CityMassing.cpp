@@ -130,9 +130,7 @@ void CityView::AddKit(const sim::Building& building, const BuildingShape& shape)
             auto material = draw.ad >= 0 ? assets_.palette->GetPoster(draw.ad) : nullptr;
             if (material == nullptr) {
                 material = draw.pane && assets_.windows != nullptr
-                               ? assets_.windows->Get(WindowRoomOf(building, draw.floor),
-                                                      draw.glow != vec3(0.0F), draw.panorama,
-                                                      draw.cornerLow, draw.cornerHigh, draw.outward < 0)
+                               ? assets_.windows->Of(draw, WindowRoomOf(building, draw.floor))
                                : draw.glow == vec3(0.0F)
                                      ? assets_.palette->Get(draw.color, draw.finish, draw.pattern)
                                      : assets_.palette->GetGlowing(draw.color, draw.glow, draw.finish);

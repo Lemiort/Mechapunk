@@ -46,6 +46,10 @@ uniform vec4 atlas;
 uniform vec4 pane;
 // x: which way a panorama pane faces out along its thin axis (+1 or -1).
 uniform vec4 outward;
+// Before a tall hall (HallGlass.hpp), all in world units: how far the pane's
+// middle stands from the hall's, its foot over the hall's floor, and the
+// hall's width and height; width 0 before a room. room.z is then a bay's width.
+uniform vec4 hall;
 
 layout(location = 0) out vec4 fColor0;  // world position
 layout(location = 1) out vec4 fColor1;  // linear base color, occlusion in .a
@@ -178,6 +182,63 @@ void Write(vec3 diffuse, vec3 emissive, float roughness) {
     fColor4 = vec4(LightToLinear(emissive) * exposureScale, 1.0);
 }
 
+// Too rough for the screen-space reflections, in which columns before big
+// glass break up.
+const float kHallRoughness = 0.7;
+const float kHallLight = 2.1;
+// What light each hall has: City Hall, mall, cinema, theater.
+const vec3 kHallLights[4] = vec3[](vec3(0.54, 0.48, 0.38), vec3(0.48, 0.47, 0.44), vec3(0.54, 0.46, 0.54),
+                                   vec3(0.56, 0.47, 0.34));
+
+// Where in the hall's picture a point 'x' from its middle is, as seen from
+// outside: across its bay, and the bay's column - the middle one, or one
+// beside it, mirrored right of the middle. 'right' is 1 where x grows to the
+// viewer's right, else -1.
+vec2 HallAt(float x, float right) {
+    float bays = hall.z / room.z;
+    float s = clamp((x / hall.z + 0.5) * bays, 0.0, bays - 1e-3);
+    s = right > 0.0 ? s : bays - 1e-3 - s;
+    float middle = floor(bays * 0.5 + 0.01);
+    float bay = floor(s);
+    return vec2(bay > middle ? 1.0 - fract(s) : fract(s), bay == middle ? 0.0 : 1.0);
+}
+
+// REQ-319
+// A tall hall: one box behind all of its panes, with a layer standing near the
+// glass (the spare face) and one half way in (the furniture's).
+void TallHall(vec3 d, float dAcross, float across, float toward, float right) {
+    float depth = room.y;
+    float x = across + hall.x;
+    float y = localPos.y + hall.y;
+    float toBack = depth / toward;
+    float toSide = dAcross == 0.0 ? 1e9 : max((sign(dAcross) * hall.z * 0.5 - x) / dAcross, 0.0);
+    float toFlat = d.y > 0.0 ? (hall.w - y) / d.y : d.y < 0.0 ? -y / d.y : 1e9;
+    float hit = max(min(toBack, min(toSide, toFlat)), 0.0);
+    float lod = log2(max(length(dFdx(localPos)), length(dFdy(localPos))) * atlas.z / min(room.z, hall.w) + 1e-6);
+    vec2 at = HallAt(x + dAcross * hit, right);
+    float inward = hit * toward / depth;
+    float v = (y + d.y * hit) / hall.w;
+    vec4 color = hit == toBack ? Face(0, vec2(at.x, v), int(at.y), lod)
+               : hit == toSide ? Face(dAcross * right < 0.0 ? 1 : 2, vec2(inward, v), 0, lod)
+                               : Face(d.y < 0.0 ? 3 : 4, vec2(at.x, inward), int(at.y), lod);
+    for (int layer = 0; layer < 2; ++layer) {
+        float to = (layer == 0 ? 0.18 : atlas.w) * depth / toward;
+        float up = (y + d.y * to) / hall.w;
+        if (to < hit && up > 0.0 && up < 1.0) {
+            vec2 here = HallAt(x + dAcross * to, right);
+            vec4 stands = Face(layer == 0 ? kGlazing : 5, vec2(here.x, up), int(here.y), lod);
+            if (stands.a > 0.5) {
+                color = stands;
+                break;
+            }
+        }
+    }
+    float strength = dot(emissiveColor, vec3(0.3, 0.5, 0.2)) / kLightLuminance;
+    float fresnel = 0.04 + 0.96 * pow(1.0 - toward, 5.0);
+    vec3 emissive = color.rgb * kHallLights[int(room.x + 0.5)] * strength * kHallLight;
+    Write(mix(color.rgb * kDaylight, kGlass * 0.25, fresnel), emissive * (1.0 - fresnel), kHallRoughness);
+}
+
 void main() {
     // The pane's thin axis is whichever of x and z it is thinner along.
     bool thinX = paneSize.x < paneSize.z;
@@ -186,11 +247,12 @@ void main() {
         Write(kFrame, vec3(0.0), 0.5);
         return;
     }
-    bool hall = pane.x > 0.5;
+    bool tall = hall.z > 0.0;
+    bool strip = pane.x > 0.5;
     float meter = max(pane.y, 1e-6);
     // Panorama glass seen from inside the building is clear: it is what a
     // ray through a corner's glazing meets on the other wall.
-    if (hall && (thinX ? localEye.x : localEye.z) * outward.x < 0.0) {
+    if ((strip || tall) && (thinX ? localEye.x : localEye.z) * outward.x < 0.0) {
         discard;
     }
     int type = int(room.x + 0.5);
@@ -201,6 +263,10 @@ void main() {
     float paneWidth = thinX ? paneSize.z : paneSize.x;
     float side = dThin >= 0.0 ? 1.0 : -1.0;
     float toward = max(abs(dThin), 1e-4);
+    if (tall) {
+        TallHall(d, dAcross, across, toward, thinX ? side : -side);
+        return;
+    }
     // Along the facade in the world, the same axis and origin for every pane
     // of a wall, and which wall and storey it is.
     vec3 alongAxis = thinX ? axisZ : axisX;
@@ -212,17 +278,17 @@ void main() {
     // The room: as deep as room.y (a hall deeper), at least room.z wide, its
     // floor a sill below the pane (or at its foot for tall glass) and its
     // ceiling a storey over the floor.
-    float depth = hall ? room.y * 1.6 : room.y;
-    float width = hall ? 1e9 : max(paneWidth, room.z);
+    float depth = strip ? room.y * 1.6 : room.y;
+    float width = strip ? 1e9 : max(paneWidth, room.z);
     float height = paneSize.y;
     float floorY = height > room.w * 2.4 ? -0.05 * room.w : -room.w;
     float ceilingY = floorY + max(room.w * 3.4, height - floorY + room.w * 0.4);
 
     float toBack = depth / toward;
     // A hall has no side walls but the glazing where it meets a corner.
-    bool cornerLow = hall && pane.z > 0.5;
-    bool cornerHigh = hall && pane.w > 0.5;
-    float toSide = hall ? (cornerHigh && dAcross > 0.0 ? (paneWidth * 0.5 - across) / dAcross
+    bool cornerLow = strip && pane.z > 0.5;
+    bool cornerHigh = strip && pane.w > 0.5;
+    float toSide = strip ? (cornerHigh && dAcross > 0.0 ? (paneWidth * 0.5 - across) / dAcross
                            : cornerLow && dAcross < 0.0 ? (-paneWidth * 0.5 - across) / dAcross : 1e9)
                  : dAcross > 0.0 ? (width * 0.5 - across) / dAcross
                  : dAcross < 0.0 ? (-width * 0.5 - across) / dAcross : 1e9;
@@ -232,7 +298,7 @@ void main() {
 
     // The window's own dice: its room's variant, mirroring, brightness, light
     // and what hangs at its glass. A hall's bays roll their own variants.
-    uint h = hall ? Hash(uvec3(uint(int(floor(along / meter * 2.0 + kDiceNudge)) + 100000), storey, wall))
+    uint h = strip ? Hash(uvec3(uint(int(floor(along / meter * 2.0 + kDiceNudge)) + 100000), storey, wall))
                   : Hash(uvec3(ivec3(floor(paneCenter * 3.0 / meter + kDiceNudge)) + 100000));
     float lod = log2(max(length(dFdx(localPos)), length(dFdy(localPos))) * atlas.z / room.z + 1e-6);
 
@@ -246,7 +312,7 @@ void main() {
     float inward = hit * toward / depth;
     float v = (hereY - floorY) / (ceilingY - floorY);
     float u;
-    if (hall) {
+    if (strip) {
         // Facing the camera, increasing to its right: the pane's across
         // coordinate runs along alongAxis, seen from the outside when side < 0.
         float x = (along + hereAcross) / room.z;
@@ -263,7 +329,7 @@ void main() {
     bool clear = false;
     if (hit == toBack) {
         color = Face(0, vec2(u, v), variant, lod);
-    } else if (hit == toSide && hall) {
+    } else if (hit == toSide && strip) {
         // The corner's glazing: clear glass shows the city behind it.
         color = Face(kGlazing, vec2(inward, v), variant, lod);
         clear = color.a < 0.5;
@@ -282,7 +348,7 @@ void main() {
         float fY = localPos.y + d.y * toFurniture;
         float fu;
         int fVariant = variant;
-        if (hall) {
+        if (strip) {
             float x = (along + fAcross) / room.z;
             fVariant = int(Hash(uvec3(uint(int(floor(x)) + 100000), storey, wall)) % uint(atlas.x));
             fu = side > 0.0 ? fract(x) : 1.0 - fract(x);
@@ -300,7 +366,7 @@ void main() {
     }
     // Rooms differ a little in how bright they are, lights in colour.
     // A hall has one light all along a storey of the wall.
-    uint lamp = hall ? Hash(uvec3(storey, wall, 3u)) : h;
+    uint lamp = strip ? Hash(uvec3(storey, wall, 3u)) : h;
     float strength = dot(emissiveColor, vec3(0.3, 0.5, 0.2)) / kLightLuminance;
     vec3 light = LightColor(lamp, type) * strength;
     vec3 roomColor = color.rgb * (0.8 + 0.4 * Roll(lamp, 12u));

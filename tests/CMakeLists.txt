@@ -158,6 +158,7 @@ add_executable(
     ShadowReachTests.cpp
     InfraLookTests.cpp
     InteriorWindowTests.cpp
+    HallGlassTests.cpp
     MenuTests.cpp
     PauseMenuTests.cpp
     GraphicsSettingsTests.cpp

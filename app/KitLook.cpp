@@ -140,6 +140,16 @@ Transform FitOrnament(const KitMeshBounds& mesh, const KitPiece& piece) {
     return {.position = bottom - moved, .rotationDegrees = vec3{0.0F, angle, 0.0F}, .scale = scale};
 }
 
+HallView ViewOf(const KitPiece& pane) {
+    const vec3 size = pane.maximum - pane.minimum;
+    const float at = size.z < size.x ? pane.minimum.x + pane.maximum.x : pane.minimum.z + pane.maximum.z;
+    return {.picture = pane.hall.picture,
+            .across = (at * 0.5F) - pane.hall.middle,
+            .up = pane.minimum.y - pane.hall.foot,
+            .width = pane.hall.width,
+            .height = pane.hall.height};
+}
+
 std::vector<KitDraw> LookOf(std::span<const KitPiece> pieces, std::uint64_t seed, const KitMeshes& meshes,
                             float litShare) {
     std::vector<KitDraw> draws;
@@ -159,7 +169,8 @@ std::vector<KitDraw> LookOf(std::span<const KitPiece> pieces, std::uint64_t seed
         } else if (piece.kind == PieceKind::Beacon || piece.kind == PieceKind::Sign) {
             glow = color * kShine;
         } else if ((piece.kind == PieceKind::Glass || piece.kind == PieceKind::Panorama) &&
-                   WindowLit(seed, piece.floor, piece.index, litShare)) {
+                   (piece.hall.picture != HallPicture::None ? litShare > 0.0F
+                                                            : WindowLit(seed, piece.floor, piece.index, litShare))) {
             glow = kKitWindowLight;
         }
         const PaintLook look = LookOfPaint(piece.paint).value_or(
@@ -179,7 +190,8 @@ std::vector<KitDraw> LookOf(std::span<const KitPiece> pieces, std::uint64_t seed
                              .outward = piece.outward,
                              .floor = piece.floor,
                              .finish = look.finish,
-                             .pattern = look.pattern});
+                             .pattern = look.pattern,
+                             .hall = piece.hall.picture != HallPicture::None ? ViewOf(piece) : HallView{}});
             continue;
         }
         const Transform fitted = FitOrnament(*mesh, piece);

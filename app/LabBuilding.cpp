@@ -131,8 +131,7 @@ LabBuild BuildLabBuilding(const KitParams& params, std::span<const KitPiece> pie
             std::shared_ptr<const Material> material = draw.ad >= 0 ? palette.GetPoster(draw.ad) : nullptr;
             if (material == nullptr) {
                 material = draw.pane && assets.windows != nullptr
-                               ? assets.windows->Get(LabRoomOf(params.style), draw.glow != vec3(0.0F), draw.panorama,
-                                                     draw.cornerLow, draw.cornerHigh, draw.outward < 0)
+                               ? assets.windows->Of(draw, LabRoomOf(params.style))
                                : glow == vec3(0.0F) ? palette.Get(color, draw.finish, draw.pattern)
                                                     : palette.GetGlowing(color, glow, draw.finish);
             }

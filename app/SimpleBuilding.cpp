@@ -132,6 +132,14 @@ std::optional<SimpleForm> MakeSimpleForm(const KitParams& params, std::span<cons
     for (std::size_t index = 0; index < pieces.size(); ++index) {
         if (loose[index] || HasOwnBox(params, masses, pieces[index])) {
             own.push_back(pieces[index]);
+            if (KitPiece& pane = own.back(); pane.hall.picture != HallPicture::None) {
+                // Before the wall's picture, which has no glass here. REQ-319
+                const bool alongX = pane.maximum.z - pane.minimum.z < pane.maximum.x - pane.minimum.x;
+                const float out = static_cast<float>(pane.outward) * (params.wallThickness + 0.1F);
+                const vec3 move{alongX ? 0.0F : out, 0.0F, alongX ? out : 0.0F};
+                pane.minimum += move;
+                pane.maximum += move;
+            }
             const Ornament shape = own.back().ornament;
             // Their meshes have thousands of triangles.
             if (shape == Ornament::AirCon || shape == Ornament::WindowUnit || shape == Ornament::BoxFan) {
