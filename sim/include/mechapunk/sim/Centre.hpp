@@ -20,7 +20,9 @@
 namespace mechapunk::sim {
 
 struct City;
+struct CityNode;
 struct EntityIdAllocator;
+struct Building;
 struct CityEdge;
 struct Frontage;
 
@@ -126,8 +128,32 @@ void RaiseSquare(City& city, EntityIdAllocator& ids);
 [[nodiscard]] std::vector<LandRect> CentreLand(const City& city);
 
 // Whether no metro line may run along this street: the ends of City Hall's
-// street and of the square's eastern one, where a line would meet the ramps.
+// street, of the square's eastern one and of the one behind the station, where
+// a line would meet the ramps.
 [[nodiscard]] bool ClosedToMetro(const City& city, const CityEdge& edge);
+
+// The metro dives under the centre: how high its track lies at a crossing, in
+// millimetres above the street, for a line that runs east-west (`alongX`) or
+// north-south there. Without a centre, and away from it, the two decks of
+// `kLevelDeckMm`.
+// REQ-314
+[[nodiscard]] std::int32_t DeckAt(const City& city, const CityNode& node, bool alongX);
+
+// Whether the metro passes this crossing without a station: it lies between
+// two ramps, or too near the interchange.
+// REQ-314
+[[nodiscard]] bool NoStationAt(const City& city, NodeId node);
+
+// Whether a line may stop at this crossing but never end there: the
+// interchange, whose tail would lie on a ramp.
+// REQ-314
+[[nodiscard]] bool ServedOnlyInPassing(const City& city, NodeId node);
+
+// The building a rider at the interchange leaves the metro by on the way to
+// `goal` (or came in by from it): the station's hall for what lies south of its
+// street, the square for the rest. Invalid at any other station.
+// REQ-314
+[[nodiscard]] EntityId CentreWayOut(const City& city, NodeId station, const Building& goal);
 
 // How far beyond the grid the next ring of streets must stand for the metro to
 // climb out south of the station, or nothing when any distance will do.

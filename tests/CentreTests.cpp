@@ -203,7 +203,8 @@ TEST(Centre, TheMetroPassesTheSquareSouthAndWest) {
         EXPECT_NE(city.nodes[station.node.value].x, Corner(city, 3).x);
     }
     // The two streets along City Hall's row that meet the north-west corner,
-    // and the two along the eastern column that meet the south-east one.
+    // the two along the eastern column that meet the south-east one, and those
+    // behind the station.
     std::set<std::pair<std::uint32_t, std::uint32_t>> closed;
     for (const sim::CityEdge& edge : city.edges) {
         if (sim::ClosedToMetro(city, edge)) {
@@ -217,7 +218,8 @@ TEST(Centre, TheMetroPassesTheSquareSouthAndWest) {
         ++size;
     }
     const std::set<std::pair<std::uint32_t, std::uint32_t>> expected{
-        {nw - 1, nw}, {nw, nw + 1}, {se - size, se}, {se, se + size}};
+        {nw - 1, nw}, {nw, nw + 1}, {se - size, se}, {se, se + size},
+        {nw + (2 * size) - 1, nw + (2 * size)}, {nw + (2 * size), nw + (2 * size) + 1}};
     for (const auto& street : closed) {
         EXPECT_TRUE(expected.contains(street)) << street.first << " to " << street.second;
     }

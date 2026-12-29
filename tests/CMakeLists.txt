@@ -56,6 +56,7 @@ add_executable(sim_tests
     CityStyleTests.cpp
     CityVenueStyleTests.cpp    CityWorkplacesTests.cpp
     CentreTests.cpp
+    DeckHeightTests.cpp
     SquareLifeTests.cpp
     SquareMusicTests.cpp
     IntercityTests.cpp
@@ -148,6 +149,7 @@ add_executable(
     OrganizationListsTests.cpp
     ProjectListsTests.cpp
     RouteWalksTests.cpp
+    RouteRidesTests.cpp
     SocketsTests.cpp
     MetroModelTests.cpp
     JoinedCopiesTests.cpp

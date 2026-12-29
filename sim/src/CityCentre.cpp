@@ -204,6 +204,16 @@ std::vector<LandRect> CentreLand(const City& city) {
     return land;
 }
 
+namespace {
+
+// The crossing behind the station, one block south of the interchange.
+bool BehindStation(const City& city, const CityNode& node) {
+    const CityNode& interchange = city.nodes[city.centre->interchange.value];
+    return node.x == interchange.x && node.z == interchange.z + kSquareBlockMeters;
+}
+
+}  // namespace
+
 bool ClosedToMetro(const City& city, const CityEdge& edge) {
     if (!city.centre) {
         return false;
@@ -211,7 +221,55 @@ bool ClosedToMetro(const City& city, const CityEdge& edge) {
     const auto& corners = city.centre->corners;
     const auto touches = [&](NodeId corner) { return edge.from == corner || edge.to == corner; };
     const bool alongX = city.nodes[edge.from.value].z == city.nodes[edge.to.value].z;
+    if (alongX && (BehindStation(city, city.nodes[edge.from.value]) ||
+                   BehindStation(city, city.nodes[edge.to.value]))) {
+        return true;
+    }
     return alongX ? touches(corners[0]) : touches(corners[3]);
+}
+
+// REQ-314
+bool ServedOnlyInPassing(const City& city, NodeId node) {
+    return city.centre && node == city.centre->interchange;
+}
+
+// REQ-314
+EntityId CentreWayOut(const City& city, NodeId station, const Building& goal) {
+    if (!city.centre || station != city.centre->interchange) {
+        return {};
+    }
+    const CityCentre& centre = *city.centre;
+    if (goal.id == centre.station || goal.id == centre.square) {
+        return goal.id;
+    }
+    const bool south = city.nodes[goal.entrance.value].z > city.nodes[station.value].z;
+    return south ? centre.station : centre.square;
+}
+
+// REQ-314
+std::int32_t DeckAt(const City& city, const CityNode& node, bool alongX) {
+    constexpr std::int32_t kInterchangeRowMm = -8000;
+    constexpr std::int32_t kInterchangeColumnMm = -14000;
+    constexpr std::int32_t kBetweenRampsMm = -6000;
+    if (city.centre) {
+        const auto& corners = city.centre->corners;
+        if (node.id == city.centre->interchange) {
+            return alongX ? kInterchangeRowMm : kInterchangeColumnMm;
+        }
+        if (alongX && node.id == corners[3]) {
+            return kInterchangeRowMm;
+        }
+        if (!alongX && (node.id == corners[0] || BehindStation(city, node))) {
+            return kBetweenRampsMm;
+        }
+    }
+    return kLevelDeckMm[alongX ? 0 : 1];
+}
+
+// REQ-314
+bool NoStationAt(const City& city, NodeId node) {
+    return city.centre && (node == city.centre->corners[0] || node == city.centre->corners[3] ||
+                           BehindStation(city, city.nodes[node.value]));
 }
 
 std::optional<std::int32_t> RingGapForCentre(const City& city, std::int32_t lastRowZ) {

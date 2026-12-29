@@ -25,8 +25,8 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | boarding | 11k | `Timetable.hpp`, `Route.hpp`, `Boarding.hpp`, `Boarding.cpp`, `BoardingTests.cpp` |
 | building-kinds | 3k | `BuildingKinds.hpp`, `CityStyle.cpp` |
 | generation | 22k | `World.hpp`, `WorldInternal.hpp`, `Generation.cpp`, `City.hpp`, `City.cpp`, `Names.hpp`, `CityTests.cpp` |
-| centre | 18k | `City.hpp`, `Centre.hpp`, `CityCentre.cpp`, `ValidationCentre.cpp`, `CentreTests.cpp`, `CentreClaims.cpp` |
-| city-grid | 6k | `City.hpp`, `CityInternal.hpp`, `CityGrid.cpp` |
+| centre | 20k | `City.hpp`, `Centre.hpp`, `CityCentre.cpp`, `ValidationCentre.cpp`, `CentreTests.cpp`, `CentreClaims.cpp` |
+| city-grid | 7k | `City.hpp`, `CityInternal.hpp`, `CityGrid.cpp` |
 | city-buildings | 23k | `City.hpp`, `CityInternal.hpp`, `CityApartments.cpp`, `CityBuildings.cpp`, `CityLookups.cpp`, `CityPlacement.cpp`, `HousingDemand.cpp`, `CityTests.cpp`, `CityHomesTests.cpp`, `CityWorkplacesTests.cpp`, `CityWorkplaceTypes.hpp` |
 | city-rooms | 6k | `City.hpp`, `Random.hpp`, `Venues.hpp`, `CityRoomsTests.cpp` |
 | metro-authority | 15k | `World.hpp`, `MetroAuthority.cpp`, `MetroAuthorityTests.cpp` |
@@ -39,7 +39,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | validation | 21k | `World.hpp`, `Validation.cpp`, `Describe.cpp`, `ValidationTests.cpp` |
 | record-validation | 11k | `World.hpp`, `WorldInternal.hpp`, `ValidationRecords.cpp` |
 | robot-validation | 4k | `Robot.hpp`, `Body.hpp`, `WorldInternal.hpp`, `ValidationRobot.cpp` |
-| guideway-validation | 12k | `Guideway.hpp`, `TrackLaying.hpp`, `City.hpp`, `ValidationGuideway.cpp` |
+| guideway-validation | 13k | `Guideway.hpp`, `TrackLaying.hpp`, `City.hpp`, `ValidationGuideway.cpp` |
 | route-validation | 19k | `World.hpp`, `Route.hpp`, `ValidationRoutes.cpp`, `ValidationRouteTests.cpp` |
 | money | 24k | `World.hpp`, `Economy.hpp`, `EconomyInternal.hpp`, `Economy.cpp`, `Money.cpp`, `EconomyTests.cpp` |
 | settlement | 17k | `World.hpp`, `Economy.hpp`, `EconomyInternal.hpp`, `Settlement.cpp` |
@@ -61,16 +61,17 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | newcomers | 14k | `Robot.hpp`, `Newcomers.hpp`, `Intercity.hpp`, `Newcomers.cpp`, `Openings.hpp`, `NewcomersTests.cpp` |
 | bodies | 21k | `Body.hpp`, `World.hpp`, `Body.cpp`, `BodyTests.cpp` |
 | body-repairs | 11k | `Body.hpp`, `World.hpp`, `BodyRepairs.cpp` |
-| metro | 21k | `Metro.hpp`, `Metro.cpp`, `Transit.cpp`, `MetroTests.cpp`, `TransitTests.cpp` |
+| metro | 22k | `Metro.hpp`, `Metro.cpp`, `Transit.cpp`, `MetroTests.cpp`, `TransitTests.cpp` |
 | ride-memory | 6k | `RideMemory.hpp`, `Metro.hpp`, `RideMemory.cpp`, `RideMemoryTests.cpp` |
-| transit-growth | 12k | `Metro.hpp`, `TransitGrowth.cpp`, `TransitGrowthTests.cpp` |
+| transit-growth | 14k | `Metro.hpp`, `TransitGrowth.cpp`, `TransitGrowthTests.cpp` |
 | guideway | 8k | `Guideway.hpp`, `Guideway.cpp`, `GuidewayTests.cpp` |
-| track-laying | 16k | `Guideway.hpp`, `City.hpp`, `TrackLaying.hpp`, `TrackLaying.cpp`, `TrackLayingTests.cpp` |
-| track-extension | 20k | `Guideway.hpp`, `City.hpp`, `TrackLaying.hpp`, `TrackExtension.cpp`, `TrackExtensionTests.cpp` |
+| track-laying | 17k | `Guideway.hpp`, `City.hpp`, `TrackLaying.hpp`, `TrackLaying.cpp`, `TrackLayingTests.cpp` |
+| track-ramps | 14k | `Guideway.hpp`, `Centre.hpp`, `TrackLaying.hpp`, `TrackRamps.cpp`, `DeckHeightTests.cpp` |
+| track-extension | 21k | `Guideway.hpp`, `City.hpp`, `TrackLaying.hpp`, `TrackExtension.cpp`, `TrackExtensionTests.cpp` |
 | track-edits | 11k | `Guideway.hpp`, `TrackLaying.hpp`, `TrackEdits.cpp`, `TrackExtensionTests.cpp` |
-| network-plan | 19k | `NetworkPlan.hpp`, `City.hpp`, `TrackLaying.hpp`, `NetworkPlan.cpp`, `TransitGrowthTests.cpp` |
-| depot-track | 18k | `Guideway.hpp`, `City.hpp`, `TrackLaying.hpp`, `DepotTrack.cpp`, `DepotTrackTests.cpp` |
-| track-paths | 15k | `Guideway.hpp`, `City.hpp`, `TrackLaying.hpp`, `TrackPaths.cpp`, `TrackPathsTests.cpp`, `TrackMarksTests.cpp` |
+| network-plan | 23k | `NetworkPlan.hpp`, `City.hpp`, `TrackLaying.hpp`, `NetworkPlan.cpp`, `TransitGrowthTests.cpp` |
+| depot-track | 19k | `Guideway.hpp`, `City.hpp`, `TrackLaying.hpp`, `DepotTrack.cpp`, `DepotTrackTests.cpp` |
+| track-paths | 16k | `Guideway.hpp`, `City.hpp`, `TrackLaying.hpp`, `TrackPaths.cpp`, `TrackPathsTests.cpp`, `TrackMarksTests.cpp` |
 | timetable | 22k | `Guideway.hpp`, `Metro.hpp`, `Timetable.hpp`, `Timetable.cpp`, `TimetableTests.cpp` |
 | timetable-queries | 14k | `Metro.hpp`, `Timetable.hpp`, `TimetableQueries.cpp`, `TimetableRideTests.cpp` |
 | items | 22k | `Items.hpp`, `Items.cpp`, `ItemTests.cpp`, `Ids.hpp`, `Random.hpp`, `City.hpp`, `World.hpp`, `Save.hpp`, `CityWorkplaceTypes.hpp` |
@@ -96,7 +97,8 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | station-roofs | 12k | `CityStationRoofs.cpp`, `CityView.hpp`, `CityViewInternal.hpp`, `CityMetroInternal.hpp` |
 | sign-ads | 4k | `SignAds.hpp`, `SignAds.cpp`, `make_ad_textures.py` |
 | view-routes | 18k | `CityView.hpp`, `CityViewInternal.hpp`, `CityMetroInternal.hpp`, `CityRoutes.cpp`, `Route.hpp`, `Interior.hpp` |
-| route-walks | 24k | `RouteWalks.hpp`, `CityViewInternal.hpp`, `CityMetroInternal.hpp`, `Interior.hpp`, `Route.hpp`, `RouteWalksTests.cpp`, `WaySources.hpp` |
+| route-walks | 23k | `RouteWalks.hpp`, `CityViewInternal.hpp`, `CityMetroInternal.hpp`, `Interior.hpp`, `Route.hpp`, `RouteWalksTests.cpp`, `WaySources.hpp` |
+| route-rides | 15k | `RouteWalks.hpp`, `Route.hpp`, `RouteRidesTests.cpp`, `WaySources.hpp` |
 | view-tracks | 18k | `CityView.hpp`, `CityViewInternal.hpp`, `CityMetroInternal.hpp`, `CityTracks.cpp`, `Guideway.hpp` |
 | view-interiors | 21k | `CityView.hpp`, `CityViewInternal.hpp`, `CityInteriors.cpp`, `Interior.hpp`, `InteriorCut.hpp`, `InteriorCut.cpp` |
 | floor-ways | 14k | `Interior.hpp`, `InteriorCut.hpp`, `FloorRooms.hpp`, `PlanWays.hpp`, `LayoutTests.cpp`, `WaySources.hpp`, `InteriorCutTests.cpp` |

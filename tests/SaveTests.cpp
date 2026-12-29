@@ -238,7 +238,7 @@ TEST(Save, ParseSaveVersionReadsTheHeadsVersion) {
     // the city.
     EXPECT_EQ(sim::ParseSaveVersion(
                   "{\n   \"format\": \"mechapunk-save\",\n   \"version\": 83,\n"
-                  "   \"gameVersion\": \"0.93.0\","),
+                  "   \"gameVersion\": \"0.94.0\","),
               83u);
     // A compact head reads the same.
     EXPECT_EQ(

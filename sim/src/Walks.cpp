@@ -9,6 +9,7 @@
 #include <stdexcept>
 
 #include "mechapunk/sim/Body.hpp"
+#include "mechapunk/sim/Centre.hpp"
 #include "mechapunk/sim/World.hpp"
 
 namespace mechapunk::sim {
@@ -305,6 +306,8 @@ std::vector<RouteStep> World::PlanRoute(const Robot& robot, EntityId fromRoomId,
         step.platform = boardPlatform;
         step.up = true;
         step.end = enterEnd;
+        // Below the centre: in by the square or by the station's hall. REQ-314
+        step.building = CentreWayOut(state_.city, boardNode, fromBuilding);
         route.push_back(step);
         RouteStep wait;
         wait.kind = StepKind::Wait;
@@ -336,6 +339,7 @@ std::vector<RouteStep> World::PlanRoute(const Robot& robot, EntityId fromRoomId,
         step.platform = alightPlatform;
         step.up = false;
         step.end = NearerPlatformEnd(state_.city, alightPlatform, endNode.x, endNode.z);
+        step.building = CentreWayOut(state_.city, alightNode, toBuilding);
         route.push_back(step);
     }
     street(alightNode, end, metersToStation_.at(end.value));

@@ -18,6 +18,7 @@
 #include <utility>
 #include <vector>
 
+#include "mechapunk/sim/Centre.hpp"
 #include "mechapunk/sim/City.hpp"
 #include "mechapunk/sim/Guideway.hpp"
 #include "mechapunk/sim/TrackLaying.hpp"
@@ -32,12 +33,6 @@ using Step = std::array<std::int32_t, 2>;
 Step RightOf(Step d) { return {-d[1], d[0]}; }
 
 Step Opposite(Step d) { return {-d[0], -d[1]}; }
-
-// A section's deck follows its direction: east-west track on level 0 (8 m),
-// north-south track on level 1 (14 m), as generation lays rows and columns. So
-// two tracks that cross at right angles always pass one over the other, and a
-// line that turns climbs or drops between the two on the curve.
-std::int32_t DeckOf(Step along) { return kLevelDeckMm[along[0] != 0 ? 0 : 1]; }
 
 Step StepOf(const City& city, NodeId from, NodeId to) {
     const CityNode& a = city.nodes.at(from.value);
@@ -70,7 +65,10 @@ std::vector<bool> SharedTrack(const City& city, std::optional<std::uint32_t> sel
     return shared;
 }
 
-// Laying into one city's guideway at one level.
+// Laying into one city's guideway. The deck at a crossing follows the track's
+// direction (`DeckAt`): east-west 8 m, north-south 14 m, both below ground at
+// the centre. So two tracks that cross at right angles always pass one over the
+// other, and a line that turns climbs or drops between the two on the curve.
 struct Layer {
     City& city;
     std::optional<std::uint32_t> self{};  // The line being laid, which shares nothing of its own.
@@ -82,7 +80,7 @@ struct Layer {
         const CityNode& at = city.nodes.at(node.value);
         const Step right = RightOf(along);
         return {.x = (at.x * 1000) + (along[0] * alongMm) + (right[0] * acrossMm),
-                .y = DeckOf(along),
+                .y = DeckAt(city, at, along[0] != 0),
                 .z = (at.z * 1000) + (along[1] * alongMm) + (right[1] * acrossMm)};
     }
     std::uint32_t Node(TrackPoint point) {
@@ -182,7 +180,9 @@ struct Layer {
                 const auto chain = SharedMoves(at, node, along);
                 moves.insert(moves.end(), chain.begin(), chain.end());
             } else {
-                moves.push_back({.segment = AddStraight(at, node), .forward = true});
+                for (const std::uint32_t segment : LayRun(city, guideway(), at, node)) {
+                    moves.push_back({.segment = segment, .forward = true});
+                }
             }
         };
         for (std::size_t index = 1; index + 1 < path.size(); ++index) {
@@ -261,15 +261,15 @@ void AddCrossings(Guideway& guideway, std::uint32_t firstNew) {
         const auto ours = samples(mine);
         for (std::uint32_t other = 0; other != total; ++other) {
             if (other == mine || (other >= firstNew && other < mine) ||
-                meets(guideway.segments[mine], guideway.segments[other]) ||
-                std::abs(guideway.nodes[guideway.segments[mine].from.node].y -
-                         guideway.nodes[guideway.segments[other].from.node].y) > 3000) {
+                meets(guideway.segments[mine], guideway.segments[other])) {
                 continue;
             }
             bool crosses = false;
             for (const TrackPose& point : samples(other)) {
                 for (const TrackPose& ourPoint : ours) {
-                    if (std::hypot(point.x - ourPoint.x, point.z - ourPoint.z) * 1000.0 < kCrossingMm) {
+                    // One over the other is no crossing, wherever a ramp has got to. REQ-314
+                    if (std::abs(point.y - ourPoint.y) < 3.0 &&
+                        std::hypot(point.x - ourPoint.x, point.z - ourPoint.z) * 1000.0 < kCrossingMm) {
                         crosses = true;
                     }
                 }

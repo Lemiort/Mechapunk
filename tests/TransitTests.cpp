@@ -45,7 +45,9 @@ TEST(Transit, StationsCoverTheCity) {
     while ((size + 1) * (size + 1) <= city.nodes.size()) {
         ++size;
     }
-    ASSERT_EQ(city.stations.size(), (size / 2) * (size / 2));
+    // One at every second crossing, and one more where the line below the centre
+    // would have none beyond the interchange to the west. REQ-314
+    ASSERT_EQ(city.stations.size(), ((size / 2) * (size / 2)) + 1);
     std::set<std::uint32_t> nodes;
     std::set<std::string> names;
     for (const sim::Station& station : city.stations) {

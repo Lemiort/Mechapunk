@@ -45,9 +45,9 @@ Date: 2026-12-28. "Run" means a program was run, "read" means it follows from th
 
   | Ramp | Climb | Length | Steepest |
   | --- | --- | --- | --- |
-  | east-west, 8 to -8 m | 16 m | 165 m | 11.0% |
-  | north-south, 14 to -6 m | 20 m | 208 m | 10.6% |
-  | north-south, -6 to -14 m | 8 m | 109 m | 9.0% |
+  | east-west, 8 to -8 m | 16 m | 160 m | 11.4% |
+  | north-south, 14 to -6 m | 20 m | 200 m | 11.1% |
+  | north-south, -6 to -14 m | 8 m | 104 m | 9.5% |
 
   The limit is set at 12%. That is steep, but real rubber-tyred metros climb as much.
 - **Consequences**: no station where the track slopes (the crossings at -6 m); no line may end at the interchange, since its tail would lie on a ramp; no metro on the other two streets round the square.

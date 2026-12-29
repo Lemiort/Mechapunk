@@ -15,6 +15,7 @@
 #include <utility>
 #include <vector>
 
+#include "mechapunk/sim/Centre.hpp"
 #include "mechapunk/sim/Guideway.hpp"
 #include "mechapunk/sim/Metro.hpp"
 #include "mechapunk/sim/TrackLaying.hpp"
@@ -333,28 +334,66 @@ struct Placed {
 // last stop at either end unless that end is half a spacing on from it, when
 // the end is a stop too. `first` false: the first node is a line's end
 // station, kept and not a new stop.
+// Past the interchange below the centre the spacing is counted outward from it,
+// both ways: it always has a stop, the crossings between the ramps have none, and
+// a line that starts there has one beyond it on either side. REQ-314
 // REQ-192
 Placed PlaceStops(const City& city, std::vector<NodeId> path, std::int64_t spacing, bool first) {
     const auto stationAt = [&](NodeId node) {
         return std::ranges::any_of(city.stations, [&](const Station& station) { return station.node == node; });
     };
     std::vector<std::size_t> at;
-    for (std::size_t index = first ? 0 : 1; index < path.size(); ++index) {
+    const auto middle = static_cast<std::size_t>(
+        std::ranges::find_if(path, [&](NodeId node) { return ServedOnlyInPassing(city, node); }) - path.begin());
+    const std::size_t from = first ? 0 : 1;
+    if (middle < path.size() && middle >= from) {
+        // Back from the interchange to the path's start.
+        std::size_t last = middle;
+        for (std::size_t index = middle; index-- > from;) {
+            const bool nearStart = !first && Manhattan(city, path.front(), path[index]) < spacing;
+            if (!NoStationAt(city, path[index]) &&
+                (stationAt(path[index]) ||
+                 (!nearStart && Manhattan(city, path[last], path[index]) >= spacing))) {
+                at.insert(at.begin(), index);
+                last = index;
+            }
+        }
+        // None a spacing away: the path's start, as an end half a spacing on is a
+        // stop too, or the crossing nearest the interchange.
+        if (first && at.empty() && middle > 0 && !NoStationAt(city, path.front()) &&
+            Manhattan(city, path[middle], path.front()) * 2 >= spacing) {
+            at.push_back(0);
+        }
+        if (first && at.empty()) {
+            for (std::size_t index = middle; index-- > 0;) {
+                if (!NoStationAt(city, path[index])) {
+                    at.push_back(index);
+                    break;
+                }
+            }
+        }
+        at.push_back(middle);
+    }
+    const std::size_t onward = at.empty() ? from : middle + 1;
+    for (std::size_t index = onward; index < path.size(); ++index) {
+        if (NoStationAt(city, path[index])) {
+            continue;
+        }
         if (stationAt(path[index]) ||
             (at.empty() || Manhattan(city, path[at.back()], path[index]) >= spacing)) {
             at.push_back(index);
         }
     }
     // The ends.
-    if (first && (at.empty() || at.front() != 0) &&
+    if (first && !NoStationAt(city, path.front()) && (at.empty() || at.front() != 0) &&
         (at.empty() || Manhattan(city, path.front(), path[at.front()]) * 2 >= spacing)) {
         at.insert(at.begin(), 0);
     }
-    if (!at.empty() && at.back() + 1 != path.size() &&
+    if (!at.empty() && at.back() + 1 != path.size() && !NoStationAt(city, path.back()) &&
         Manhattan(city, path[at.back()], path.back()) * 2 >= spacing) {
         at.push_back(path.size() - 1);
     }
-    if (at.empty() && !first && path.size() >= 2 && Manhattan(city, path.front(), path.back()) * 2 >= spacing) {
+    if (at.empty() && !first && path.size() >= 2 && !NoStationAt(city, path.back()) && Manhattan(city, path.front(), path.back()) * 2 >= spacing) {
         at.push_back(path.size() - 1);
     }
     Placed placed;
@@ -477,12 +516,15 @@ std::optional<NetworkStep> PlanNetwork(const City& city, const std::vector<Commu
                 }
                 Placed placed = PlaceStops(city, piece, spacing, true);
                 piece.clear();
-                while (placed.stops.size() >= 2 && !TailFits(city, placed.path.front(), placed.path[1], carries)) {
+                const auto endsAt = [&](NodeId end, NodeId before) {
+                    return !ServedOnlyInPassing(city, end) && TailFits(city, end, before, carries);
+                };
+                while (placed.stops.size() >= 2 && !endsAt(placed.path.front(), placed.path[1])) {
                     placed.stops.erase(placed.stops.begin());
                     placed.path.erase(placed.path.begin(), std::ranges::find(placed.path, placed.stops.front()));
                 }
                 while (placed.stops.size() >= 2 &&
-                       !TailFits(city, placed.path.back(), placed.path[placed.path.size() - 2], carries)) {
+                       !endsAt(placed.path.back(), placed.path[placed.path.size() - 2])) {
                     placed.stops.pop_back();
                     placed.path.erase(std::ranges::find(placed.path, placed.stops.back()) + 1, placed.path.end());
                 }
@@ -598,7 +640,8 @@ std::optional<NetworkStep> PlanNetwork(const City& city, const std::vector<Commu
                 }
                 const auto upTo = std::ranges::find(path, last);
                 const std::vector<NodeId> stretch(path.begin(), upTo + 1);
-                if (!TailFits(city, last, stretch[stretch.size() - 2], taken)) {
+                if (ServedOnlyInPassing(city, last) ||
+                    !TailFits(city, last, stretch[stretch.size() - 2], taken)) {
                     continue;
                 }
                 NetworkStep step{.extend = true, .line = line, .atEnd = atEnd, .path = stretch};

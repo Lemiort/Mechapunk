@@ -139,17 +139,22 @@ TEST(DepotTrack, APlannedCitysDepotTrackEndsInItsOwnDepot) {
     sim::World world = sim::World::Generate({.seed = 1, .robots = 3000, .settings = settings});
     const auto done = [&] {
         const sim::City& city = world.State().city;
-        return city.lines.size() >= 2 && std::ranges::all_of(city.lines, [](const sim::TransitLine& line) {
+        // Not all: a line below the centre whose streets are ramps from end to
+        // end has no room for one until the city grows. REQ-314
+        return std::ranges::count_if(city.lines, [](const sim::TransitLine& line) {
                    return line.depot.IsValid();
-               });
+               }) >= 2;
     };
     for (int day = 1; day <= 40 && !done(); ++day) {
         world.RunFor(sim::kMinutesPerDay);
     }
-    ASSERT_TRUE(done()) << "the city raised no depot for its second line";
+    ASSERT_TRUE(done()) << "the city raised no two depots";
     const sim::City& city = world.State().city;
     for (std::uint32_t line = 0; line < city.lines.size(); ++line) {
         const sim::TransitLine& saved = city.lines[line];
+        if (!saved.depot.IsValid()) {
+            continue;
+        }
         ASSERT_FALSE(saved.fromDepot.empty()) << "line " << line << " has a depot but no track to it";
         for (const auto& way : saved.fromDepot) {
             // The siding, its switch link, the lead: all on the roof.

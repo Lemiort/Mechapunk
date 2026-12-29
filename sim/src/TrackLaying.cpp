@@ -28,6 +28,7 @@
 #include <utility>
 #include <vector>
 
+#include "mechapunk/sim/Centre.hpp"
 #include "mechapunk/sim/City.hpp"
 #include "mechapunk/sim/Guideway.hpp"
 #include <map>
@@ -48,7 +49,6 @@ void LayLine(LaidNetwork& laid, const City& city, const GridLine& metroLine) {
   line.stations = metroLine.stations;
   line.level = metroLine.level;
   const auto along = kAlongOf[line.level];
-  const auto level = static_cast<std::int32_t>(line.level);
   const auto& firstNode =
       city.nodes.at(city.stations.at(line.stations.front()).node.value);
   const std::array<std::int32_t, 2> origin{firstNode.x * 1000,
@@ -69,36 +69,48 @@ void LayLine(LaidNetwork& laid, const City& city, const GridLine& metroLine) {
   const std::int32_t stubMm =
       tailMm + static_cast<std::int32_t>(std::lround(kStubMeters * 1000.0));
 
-  const auto addNode = [&](std::int32_t metersMm, std::int32_t acrossMm) {
+  // The deck at a station of the line; its tails lie at the end stations'.
+  const auto deckAt = [&](std::size_t station) {
+    return DeckAt(city, city.nodes.at(city.stations.at(line.stations.at(station)).node.value),
+                  along[0] != 0);
+  };
+  const std::int32_t nearDeck = deckAt(0);
+  const std::int32_t farDeck = deckAt(line.stations.size() - 1u);
+  const auto addNode = [&](std::int32_t metersMm, std::int32_t acrossMm, std::int32_t deck) {
     const std::array<std::int32_t, 2> right{-along[1], along[0]};
     laid.guideway.nodes.push_back(
         {.x = origin[0] + along[0] * metersMm + right[0] * acrossMm,
-         .y = kLevelDeckMm[level],
+         .y = deck,
          .z = origin[1] + along[1] * metersMm + right[1] * acrossMm});
     return static_cast<std::uint32_t>(laid.guideway.nodes.size() - 1u);
   };
   std::vector<std::uint32_t> upNode, downNode;
   for (std::size_t s = 0; s != line.stations.size(); ++s) {
-    upNode.push_back(addNode(placeMm[s], offsetMm));
+    upNode.push_back(addNode(placeMm[s], offsetMm, deckAt(s)));
   }
   for (std::size_t s = 0; s != line.stations.size(); ++s) {
-    downNode.push_back(addNode(placeMm[s], -offsetMm));
+    downNode.push_back(addNode(placeMm[s], -offsetMm, deckAt(s)));
   }
-  const auto farCrossover = addNode(placeMm.back() + tailMm, offsetMm);
-  const auto farDown = addNode(placeMm.back() + backMm, -offsetMm);
-  const auto nearCrossover = addNode(-tailMm, -offsetMm);
-  const auto nearBack = addNode(-backMm, offsetMm);
+  const auto farCrossover = addNode(placeMm.back() + tailMm, offsetMm, farDeck);
+  const auto farDown = addNode(placeMm.back() + backMm, -offsetMm, farDeck);
+  const auto nearCrossover = addNode(-tailMm, -offsetMm, nearDeck);
+  const auto nearBack = addNode(-backMm, offsetMm, nearDeck);
   // The tails do not stop at the crossovers: each track runs on a whole
   // train and a little (kStubMeters) and ends there, so a train fits in a
   // tail clear of the switch.
-  const auto farUpStub = addNode(placeMm.back() + stubMm, offsetMm);
-  const auto farDownStub = addNode(placeMm.back() + stubMm, -offsetMm);
-  const auto nearDownStub = addNode(-stubMm, -offsetMm);
-  const auto nearUpStub = addNode(-stubMm, offsetMm);
+  const auto farUpStub = addNode(placeMm.back() + stubMm, offsetMm, farDeck);
+  const auto farDownStub = addNode(placeMm.back() + stubMm, -offsetMm, farDeck);
+  const auto nearDownStub = addNode(-stubMm, -offsetMm, nearDeck);
+  const auto nearUpStub = addNode(-stubMm, offsetMm, nearDeck);
 
   // The cycle, walked in order: every move arrives at side A and leaves
   // through side B, so the walk closes at its start.
   const auto addSegment = [&](std::uint32_t from, std::uint32_t to) {
+    for (const std::uint32_t segment : LayRun(city, laid.guideway, from, to)) {
+      line.cycle.push_back(TrackMove{.segment = segment, .forward = true});
+    }
+  };
+  const auto addAslant = [&](std::uint32_t from, std::uint32_t to) {
     laid.guideway.segments.push_back(
         Straight(laid.guideway, {.node = from, .side = NodeSide::A},
                  {.node = to, .side = NodeSide::B}));
@@ -141,7 +153,8 @@ void LayLine(LaidNetwork& laid, const City& city, const GridLine& metroLine) {
   }
   addSegment(upNode.back(), farCrossover);
   reverseAtEnd();
-  addSegment(farCrossover, farDown);
+  // The crossovers run aslant from one track to the other, always level.
+  addAslant(farCrossover, farDown);
   for (std::size_t s = line.stations.size(); s-- > 0;) {
     const auto from = s + 1u == line.stations.size() ? farDown
                                                      : downNode[s + 1u];
@@ -150,7 +163,7 @@ void LayLine(LaidNetwork& laid, const City& city, const GridLine& metroLine) {
   }
   addSegment(downNode.front(), nearCrossover);
   reverseAtEnd();
-  addSegment(nearCrossover, nearBack);
+  addAslant(nearCrossover, nearBack);
   addSegment(nearBack, upNode.front());
 
   // The stubs beyond the crossovers, no move of the cycle: they are laid
@@ -219,6 +232,19 @@ std::vector<GridLine> DeriveGridLines(const City& city) {
       return level == 0 ? node.x : node.z;
     };
     std::ranges::sort(stations, {}, along);
+    // No line ends below the centre: its tail would lie on a ramp. REQ-314
+    const auto ends = [&](std::uint32_t station) {
+      return city.centre && city.stations[station].node == city.centre->interchange;
+    };
+    if (ends(stations.front())) {
+      stations.erase(stations.begin());
+    }
+    if (!stations.empty() && ends(stations.back())) {
+      stations.pop_back();
+    }
+    if (stations.size() < 2) {
+      return;
+    }
     GridLine line{.level = level, .stations = std::move(stations)};
     const std::int32_t origin = along(line.stations.front());
     for (const std::uint32_t station : line.stations) {

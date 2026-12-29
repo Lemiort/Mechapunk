@@ -15,6 +15,7 @@
 #include <optional>
 #include <vector>
 
+#include "mechapunk/sim/Centre.hpp"
 #include "mechapunk/sim/City.hpp"
 #include "mechapunk/sim/Guideway.hpp"
 #include "mechapunk/sim/Land.hpp"
@@ -65,6 +66,14 @@ std::optional<Frontage> DepotFrontageAt(const City& city, const LandMap& land,
     // equal x).
     const std::function<bool(const CityEdge&)> alongLine =
         [&axis, &city](const CityEdge& edge) {
+            // Not where the line dives below the centre: no track branches off
+            // a ramp or a tunnel. REQ-314
+            const bool alongX = axis == LineAxis::Row;
+            const std::int32_t deck = kLevelDeckMm[alongX ? 0 : 1];
+            if (DeckAt(city, city.nodes[edge.from.value], alongX) != deck ||
+                DeckAt(city, city.nodes[edge.to.value], alongX) != deck) {
+                return false;
+            }
             return axis == LineAxis::Row
                        ? city.nodes[edge.from.value].z ==
                              city.nodes[edge.to.value].z
@@ -77,6 +86,26 @@ std::optional<Frontage> DepotFrontageAt(const City& city, const LandMap& land,
     const Building depot{};
     return FindFrontage(city, land, node, depot.lotWidth, depot.lotDepth, 0,
                         alongLine);
+}
+
+std::optional<DepotPlace> FindDepotPlace(const City& city, const LandMap& land, std::uint32_t line) {
+    const CityNode& first =
+        city.nodes[city.stations[city.lines.at(line).stations.front()].node.value];
+    std::optional<DepotPlace> best;
+    std::int64_t nearest = 0;
+    for (const CityNode& at : city.nodes) {
+        const std::int64_t distance = std::abs(static_cast<std::int64_t>(at.x) - first.x) +
+                                      std::abs(static_cast<std::int64_t>(at.z) - first.z);
+        if (!OnLineStreet(city, line, at.id) || (best && distance >= nearest)) {
+            continue;
+        }
+        const std::optional<Frontage> found = DepotFrontageAt(city, land, line, at.id);
+        if (found && DepotTrackFits(city, line, at.id, *found)) {
+            best = DepotPlace{.node = at.id, .frontage = *found};
+            nearest = distance;
+        }
+    }
+    return best;
 }
 
 void TakeUpDepotTrack(City& city, std::uint32_t line) {
@@ -234,15 +263,21 @@ void Lay(const City& city, Guideway& guideway, std::vector<TransitLine>& lines, 
     // The up track's pieces of this line beside the first station's street:
     // its cycle's straight moves and the stubs off them, on the right of along.
     std::vector<std::uint32_t> upTrack;
+    // The same with the ramps and the tunnel of the centre, which the way to the
+    // first platform may lead through. REQ-314
+    std::vector<std::uint32_t> upWay;
     const auto beside = [&](const TrackPoint& p) {
         const double across = ((p.x - ox) * left[0]) + ((p.z - oz) * left[1]);
-        return std::abs(across + kTrackOffsetMm) <= 50.0 && p.y == deck;
+        return std::abs(across + kTrackOffsetMm) <= 50.0;
     };
     for (std::uint32_t segment = 0; segment != guideway.segments.size(); ++segment) {
         const TrackSegment& piece = guideway.segments[segment];
         if (piece.metersPerMinute != kCurveMetersPerMinute && beside(guideway.nodes[piece.from.node]) &&
             beside(guideway.nodes[piece.to.node])) {
-            upTrack.push_back(segment);
+            upWay.push_back(segment);
+            if (guideway.nodes[piece.from.node].y == deck && guideway.nodes[piece.to.node].y == deck) {
+                upTrack.push_back(segment);
+            }
         }
     }
     // The junction's node: an end of a piece, a node splitting the piece it
@@ -261,6 +296,7 @@ void Lay(const City& city, Guideway& guideway, std::vector<TransitLine>& lines, 
             if (onSegment(segment, joint)) {
                 jointNode = SplitSegment(guideway, lines, segment, joint);
                 upTrack.push_back(static_cast<std::uint32_t>(guideway.segments.size() - 1));  // Its second part.
+                upWay.push_back(upTrack.back());
                 break;
             }
         }
@@ -269,6 +305,21 @@ void Lay(const City& city, Guideway& guideway, std::vector<TransitLine>& lines, 
         return;
     }
     if (!jointNode) {
+        // Beside the line but on none of its level pieces: over a ramp, where no
+        // track can branch off. REQ-314
+        bool before = false;
+        bool after = false;
+        for (const TrackMove& move : saved.cycle) {
+            const TrackPoint& p = guideway.nodes[guideway.segments[move.segment].from.node];
+            if (std::abs(((p.x - ox) * left[0]) + ((p.z - oz) * left[1]) + kTrackOffsetMm) <= 50.0) {
+                const double m = ((p.x - ox) * along[0]) + ((p.z - oz) * along[1]);
+                before = before || m < junction;
+                after = after || m > junction;
+            }
+        }
+        if (before && after) {
+            return;
+        }
         // Past the end of the up track: on from its last node toward the joint.
         std::optional<std::uint32_t> endNode;
         double best = 0.0;
@@ -292,6 +343,7 @@ void Lay(const City& city, Guideway& guideway, std::vector<TransitLine>& lines, 
                                              {.node = *endNode, .side = NodeSide::B}));
         extension.push_back(static_cast<std::uint32_t>(guideway.segments.size() - 1));
         upTrack.push_back(extension.back());
+        upWay.push_back(extension.back());
     }
     // From the joint back along the outbound moves of the cycle that reach it,
     // to the first platform; or, past the end of the up track, each step the
@@ -319,7 +371,7 @@ void Lay(const City& city, Guideway& guideway, std::vector<TransitLine>& lines, 
         const double m = ((here.x - ox) * along[0]) + ((here.z - oz) * along[1]);
         std::optional<TrackMove> step;
         std::uint32_t reached = current;
-        for (const std::uint32_t segment : upTrack) {
+        for (const std::uint32_t segment : upWay) {
             const TrackSegment& piece = guideway.segments[segment];
             const bool forward = piece.from.node == current;
             if (!forward && piece.to.node != current) {

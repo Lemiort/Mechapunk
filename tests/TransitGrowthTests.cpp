@@ -11,8 +11,10 @@
 #include <utility>
 #include <vector>
 
+#include "mechapunk/sim/Centre.hpp"
 #include "mechapunk/sim/Guideway.hpp"
 #include "mechapunk/sim/NetworkPlan.hpp"
+#include "mechapunk/sim/Random.hpp"
 #include "mechapunk/sim/Save.hpp"
 #include "mechapunk/sim/TrackLaying.hpp"
 #include "mechapunk/sim/World.hpp"
@@ -33,6 +35,49 @@ sim::SimSettings Town(std::int64_t minBuildings) {
     // Any line that saves a minute: a test town is too small to pay for one.
     settings.metro.minutesPerThousandCredits = 0;
     return settings;
+}
+// The streets of a city of 12 by 12 crossings with a building at some of those
+// on the interchange's row or column and nothing else.
+constexpr std::uint32_t kAxis = 12;
+struct CentreAxis {
+    sim::City city;
+    std::vector<sim::NodeId> nodes;  // In order along it.
+    std::size_t middle{};            // Where the interchange is.
+};
+CentreAxis AxisOfCentre(bool alongX) {
+    sim::CityParams params{.gridSize = kAxis, .residents = 300};
+    params.city.plannedMetro = 1;
+    sim::Pcg32 random = sim::Pcg32::FromSeed(1);
+    sim::EntityIdAllocator ids;
+    CentreAxis axis{.city = sim::GenerateCity(params, random, ids)};
+    const sim::NodeId interchange = axis.city.centre->interchange;
+    const std::uint32_t step = alongX ? 1 : kAxis;
+    const std::uint32_t first = alongX ? interchange.value / kAxis * kAxis : interchange.value % kAxis;
+    for (std::uint32_t index = 0; index != kAxis; ++index) {
+        axis.nodes.push_back(sim::NodeId{first + (index * step)});
+    }
+    axis.middle = alongX ? interchange.value % kAxis : interchange.value / kAxis;
+    axis.city.buildings.clear();
+    // No street of the axis may be missing: this is about the stops.
+    for (std::uint32_t index = 0; index + 1 != kAxis; ++index) {
+        const sim::CityNode& a = axis.city.nodes[axis.nodes[index].value];
+        const sim::CityNode& b = axis.city.nodes[axis.nodes[index + 1].value];
+        if (std::ranges::none_of(axis.city.edges, [&](const sim::CityEdge& edge) {
+                return edge.from == a.id && edge.to == b.id;
+            })) {
+            axis.city.edges.push_back({a.id, b.id, static_cast<std::uint32_t>((b.x - a.x) + (b.z - a.z))});
+        }
+    }
+    return axis;
+}
+void Build(CentreAxis& axis, std::size_t from, std::size_t to) {
+    axis.city.buildings.clear();
+    for (std::size_t index = from; index <= to; ++index) {
+        sim::Building building;
+        building.id = sim::EntityId{static_cast<std::uint32_t>(90000 + index)};
+        building.entrance = axis.nodes[index];
+        axis.city.buildings.push_back(std::move(building));
+    }
 }
 sim::SimSettings Planned() {
     sim::SimSettings settings;
@@ -338,4 +383,152 @@ TEST(TransitGrowth, ANewLineCrossesAtAStationAndStopsThere) {
     EXPECT_EQ(step->stops[0].value, d.value);
     EXPECT_EQ(step->stops[1].value, b.value);
     EXPECT_EQ(step->stops[2].value, e.value);
+}
+
+// A line past the interchange below the centre stops there and ends beyond it
+// on both sides, never at a crossing between the ramps; the spacing is counted
+// outward from it.
+// REQ-314
+TEST(TransitGrowth, ALineUnderTheCentreStopsAtTheInterchange) {
+    for (const bool alongX : {true, false}) {
+        CentreAxis axis = AxisOfCentre(alongX);
+        Build(axis, 0, kAxis - 1);
+        const std::vector<sim::Commute> commutes{{.home = axis.nodes[0], .work = axis.nodes[kAxis - 1], .robots = 1000}};
+        const auto step = sim::PlanNetwork(axis.city, commutes, sim::MetroSettings{});
+        ASSERT_TRUE(step.has_value());
+        const sim::NodeId interchange = axis.city.centre->interchange;
+        ASSERT_TRUE(std::ranges::contains(step->stops, interchange));
+        EXPECT_NE(step->stops.front(), interchange);
+        EXPECT_NE(step->stops.back(), interchange);
+        for (const sim::NodeId stop : step->stops) {
+            EXPECT_FALSE(sim::NoStationAt(axis.city, stop));
+        }
+        if (alongX) {
+            EXPECT_FALSE(std::ranges::contains(step->stops, axis.nodes[axis.middle - 1])) << "190 m is too near";
+        }
+    }
+}
+
+// The column 190 m west of the square has a station only when the line would
+// have none on that side; and a line that cannot run on past the interchange
+// is not built to it.
+// REQ-314
+TEST(TransitGrowth, TheNearColumnWestIsTheLastResort) {
+    CentreAxis axis = AxisOfCentre(true);
+    const std::size_t west = axis.middle - 1;
+    Build(axis, west, kAxis - 1);
+    const std::vector<sim::Commute> commutes{{.home = axis.nodes[west], .work = axis.nodes[kAxis - 1], .robots = 1000}};
+    const auto step = sim::PlanNetwork(axis.city, commutes, sim::MetroSettings{});
+    ASSERT_TRUE(step.has_value());
+    EXPECT_EQ(step->stops.front(), axis.nodes[west]);
+    EXPECT_EQ(step->stops[1], axis.city.centre->interchange);
+
+    Build(axis, 0, axis.middle + 1);
+    const std::vector<sim::Commute> westOnly{{.home = axis.nodes[0], .work = axis.nodes[axis.middle], .robots = 1000}};
+    const auto stub = sim::PlanNetwork(axis.city, westOnly, sim::MetroSettings{});
+    ASSERT_TRUE(stub.has_value());
+    EXPECT_FALSE(std::ranges::contains(stub->stops, axis.city.centre->interchange));
+    EXPECT_FALSE(std::ranges::contains(stub->stops, axis.nodes[axis.middle + 1]));
+
+    // With a spacing no crossing west reaches, the farther end is taken first.
+    const std::size_t two = axis.middle - 2;
+    Build(axis, two, kAxis - 1);
+    std::erase_if(axis.city.edges, [&](const sim::CityEdge& edge) {
+        return edge.from == axis.nodes[two - 1] || edge.to == axis.nodes[two - 1];  // The streets end there.
+    });
+    sim::MetroSettings wide;
+    wide.stationSpacingMeters = 480;
+    wide.lineSpacingMeters = 480;
+    const std::vector<sim::Commute> far{{.home = axis.nodes[two], .work = axis.nodes[kAxis - 1], .robots = 1000}};
+    const auto spread = sim::PlanNetwork(axis.city, far, wide);
+    ASSERT_TRUE(spread.has_value());
+    EXPECT_EQ(spread->stops.front(), axis.nodes[two]);
+    EXPECT_EQ(spread->stops[1], axis.city.centre->interchange);
+}
+
+// An extension runs through below the centre in one go.
+// REQ-314
+TEST(TransitGrowth, AnExtensionDoesNotEndAtTheInterchange) {
+    for (const bool alongX : {true, false}) {
+        CentreAxis axis = AxisOfCentre(alongX);
+        const std::size_t back = axis.middle - (alongX ? 1 : 2);
+        for (const std::size_t place : {std::size_t{0}, back}) {
+            axis.city.stations.push_back({.node = axis.nodes[place], .name = "S"});
+        }
+        sim::OpenLine(axis.city, {axis.nodes.begin(), axis.nodes.begin() + static_cast<std::ptrdiff_t>(back) + 1}, 0, 1);
+        Build(axis, 0, kAxis - 1);
+        const std::vector<sim::Commute> commutes{
+            {.home = axis.nodes[0], .work = axis.nodes[axis.middle], .robots = 1000}};
+        const auto step = sim::PlanNetwork(axis.city, commutes, sim::MetroSettings{});
+        ASSERT_TRUE(step.has_value()) << alongX;
+        ASSERT_TRUE(step->extend);
+        EXPECT_EQ(step->stops.front(), axis.city.centre->interchange);
+        ASSERT_GE(step->stops.size(), 2U);
+        // Laid stop by stop, as a town does, it is track a save loads.
+        sim::NodeId from = step->path.front();
+        for (const sim::NodeId stop : step->stops) {
+            axis.city.stations.push_back({.node = stop, .name = "S"});
+            const auto a = std::ranges::find(step->path, from);
+            const auto b = std::ranges::find(step->path, stop);
+            sim::ExtendLine(axis.city, 0, true, {a, b + 1}, static_cast<std::uint32_t>(axis.city.stations.size() - 1));
+            const auto valid = sim::ValidateGuideway(axis.city);
+            EXPECT_TRUE(valid.has_value()) << valid.error();
+            from = stop;
+        }
+        EXPECT_TRUE(std::ranges::any_of(axis.city.guideway.nodes, [](const sim::TrackPoint& p) { return p.y < 0; }));
+        EXPECT_TRUE(axis.city.guideway.crossings.empty());
+    }
+}
+
+// A line east of the centre with its depot past its last station, extended the
+// other way through below the centre: its trains still get out of the depot.
+// REQ-314
+TEST(TransitGrowth, ADepotBeyondTheTunnelKeepsItsTrack) {
+    CentreAxis axis = AxisOfCentre(true);
+    sim::City& city = axis.city;
+    const std::size_t east = axis.middle + 2;
+    for (const std::size_t place : {east, east + 2}) {
+        city.stations.push_back({.node = axis.nodes[place], .name = "S"});
+    }
+    sim::OpenLine(city, {axis.nodes[east], axis.nodes[east + 1], axis.nodes[east + 2]}, 0, 1);
+    // On the street after next beyond its last station, well past the tail.
+    const sim::CityNode& from = city.nodes[axis.nodes[east + 3].value];
+    sim::Building depot;
+    depot.id = sim::EntityId{99999};
+    depot.name = "Metro Depot 1";
+    depot.kind = sim::BuildingKind::Workplace;
+    depot.floors = 1;
+    depot.entrance = from.id;
+    depot.frontage = {.from = from.id, .to = axis.nodes[east + 4], .side = 1, .offset = 20};
+    depot.rooms.push_back({.id = sim::EntityId{100000}, .name = "Crew", .kind = sim::RoomKind::CrewRoom, .capacity = 2});
+    city.buildings.push_back(depot);
+    city.lines[0].depot = depot.id;
+    sim::LayDepotTrack(city, 0);
+    ASSERT_FALSE(city.lines[0].fromDepot.empty());
+
+    sim::TakeUpDepotTrack(city, 0);
+    const std::size_t west = axis.middle - 1;
+    for (const std::size_t place : {axis.middle, west}) {
+        city.stations.push_back({.node = axis.nodes[place], .name = "S"});
+    }
+    sim::ExtendLine(city, 0, false, {axis.nodes[east], axis.nodes[east - 1], axis.nodes[axis.middle]}, 2);
+    sim::ExtendLine(city, 0, false, {axis.nodes[axis.middle], axis.nodes[west]}, 3);
+    sim::LayDepotTrack(city, 0);
+    const sim::TransitLine& line = city.lines[0];
+    ASSERT_FALSE(line.fromDepot.empty());
+    const auto valid = sim::ValidateGuideway(city);
+    EXPECT_TRUE(valid.has_value()) << valid.error();
+    for (const auto& way : line.fromDepot) {
+        bool below = false;
+        for (std::size_t move = 0; move != way.size(); ++move) {
+            const sim::TrackSegment& segment = city.guideway.segments[way[move].segment];
+            below = below || city.guideway.nodes[segment.from.node].y < 0;
+            if (move + 1 != way.size()) {
+                const sim::TrackSegment& next = city.guideway.segments[way[move + 1].segment];
+                EXPECT_EQ(way[move].forward ? segment.to.node : segment.from.node,
+                          way[move + 1].forward ? next.from.node : next.to.node);
+            }
+        }
+        EXPECT_TRUE(below) << "out through the tunnel";
+    }
 }

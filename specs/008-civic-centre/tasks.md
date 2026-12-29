@@ -171,13 +171,13 @@
 
 ### REQ-314 (CC13): track below ground
 
-- [ ] T072 [P] [US5] Create `tests/DeckHeightTests.cpp`: the heights and grades of contracts/centre-geometry.md at every crossing and along every ramp; without a centre the heights are today's
-- [ ] T073 [US5] Put `DeckAt` into `sim/src/CityCentre.cpp` and `sim/include/mechapunk/sim/Centre.hpp`, and lay one ramp with it in a test in `tests/TrackExtensionTests.cpp`; if it cannot be laid within the grade, **STOP** and ask the user
-- [ ] T074 [US5] Use `DeckAt` instead of `DeckOf` in `sim/src/TrackExtension.cpp` and `sim/src/TrackLaying.cpp`, with ramps of three pieces, and let `AddCrossings` compare heights where tracks meet
-- [ ] T075 [US5] Give `sim/src/NetworkPlan.cpp` and the lines of `sim/src/CityGrid.cpp` the rules for stations and ends of lines in contracts/centre-geometry.md; extend `tests/TransitGrowthTests.cpp` with the stop at the interchange and the 190 m column west of it
-- [ ] T076 [US5] Give riders at the interchange a way out to the square or into the station's hall, whichever is nearer their goal (FR-031), in `sim/src/Walks.cpp`, with a test in `tests/RouteTests.cpp`
-- [ ] T077 [US5] Check grades and heights at crossings in `sim/src/ValidationGuideway.cpp`
-- [ ] T078 [US5] Add the claim on lines below the square (SC-008) to `tests/functional/CentreClaims.cpp`, run it and `APlannedCityGrowsAGridOfLines` on 20 seeds, bump the save, and close REQ-314 in `docs/requirements/civic-centre.md`
+- [X] T072 [P] [US5] Create `tests/DeckHeightTests.cpp`: the heights and grades of contracts/centre-geometry.md at every crossing and along every ramp; without a centre the heights are today's
+- [X] T073 [US5] Put `DeckAt` into `sim/src/CityCentre.cpp` and `sim/include/mechapunk/sim/Centre.hpp`, and lay one ramp with it in a test in `tests/TrackExtensionTests.cpp`; if it cannot be laid within the grade, **STOP** and ask the user
+- [X] T074 [US5] Use `DeckAt` instead of `DeckOf` in `sim/src/TrackExtension.cpp` and `sim/src/TrackLaying.cpp`, with ramps of three pieces, and let `AddCrossings` compare heights where tracks meet
+- [X] T075 [US5] Give `sim/src/NetworkPlan.cpp` and the lines of `sim/src/CityGrid.cpp` the rules for stations and ends of lines in contracts/centre-geometry.md; extend `tests/TransitGrowthTests.cpp` with the stop at the interchange and the 190 m column west of it
+- [X] T076 [US5] Give riders at the interchange a way out to the square or into the station's hall, whichever is nearer their goal (FR-031), in `sim/src/Walks.cpp`, with a test in `tests/DeckHeightTests.cpp`
+- [X] T077 [US5] Check grades and heights at crossings in `sim/src/ValidationGuideway.cpp`
+- [X] T078 [US5] Add the claim on lines below the square (SC-008) to `tests/functional/CentreClaims.cpp`, run it and `APlannedCityGrowsAGridOfLines` on 20 seeds, bump the save, and close REQ-314 in `docs/requirements/civic-centre.md`
 
 ### REQ-315 (CC14): ramps and the station drawn
 

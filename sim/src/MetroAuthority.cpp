@@ -120,40 +120,9 @@ void World::ReviewMetroAuthority() {
         if (depots[line].IsValid()) {
             continue;
         }
-        const CityNode& first =
-            state_.city.nodes[state_.city.stations[lines[line].stations.front()].node.value];
-        // The candidate nodes (task X, step X7c1): every node on the line's
-        // street where the depot's track fits and a frontage is found on free
-        // land, no plot counted - the depot stands on the land, not on a
-        // corner, and is chosen from the nodes, never from the plots. The
-        // nodes are walked in id order and the one nearest the first station
-        // wins, ties to the first (rule 1).
-        std::optional<NodeId> chosen;
-        std::optional<Frontage> frontage;
-        std::int64_t nearest = 0;
-        for (const CityNode& at : state_.city.nodes) {
-            const NodeId node = at.id;
-            if (!OnLineStreet(state_.city, static_cast<std::uint32_t>(line), node)) {
-                continue;
-            }
-            // A candidate stands on free land along the line's street (task X,
-            // step X5b2): the depot is raised on the frontage's lot, which
-            // must fit the land no building has taken.
-            const std::optional<Frontage> found =
-                DepotFrontageAt(state_.city, land, static_cast<std::uint32_t>(line), node);
-            if (!found || !DepotTrackFits(state_.city, static_cast<std::uint32_t>(line), node,
-                                          *found)) {
-                continue;
-            }
-            const std::int64_t distance = std::abs(static_cast<std::int64_t>(at.x) - first.x) +
-                                          std::abs(static_cast<std::int64_t>(at.z) - first.z);
-            if (!chosen.has_value() || distance < nearest) {
-                chosen = node;
-                frontage = found;
-                nearest = distance;
-            }
-        }
-        if (!chosen.has_value()) {
+        const std::optional<DepotPlace> place =
+            FindDepotPlace(state_.city, land, static_cast<std::uint32_t>(line));
+        if (!place) {
             continue;  // No node on the line's street fits tonight.
         }
         const EntityId id = state_.ids.Allocate();
@@ -164,13 +133,13 @@ void World::ReviewMetroAuthority() {
         Building depot{.id = id,
                        .name = std::format("Metro Depot {}", ++built),
                        .kind = BuildingKind::Workplace,
-                       .entrance = EntranceOf(state_.city, *frontage,
+                       .entrance = EntranceOf(state_.city, place->frontage,
                                               defaults.lotWidth),
                        .floors = 1,
                        .style = StyleOf(BuildingKind::Workplace, id, 1),
                        .shift = {},
                        .rooms = {},
-                       .frontage = *frontage};
+                       .frontage = place->frontage};
         Room crew{.id = state_.ids.Allocate(),
                   .name = std::format("Crew Room {}", built),
                   .kind = RoomKind::CrewRoom,
@@ -187,7 +156,7 @@ void World::ReviewMetroAuthority() {
         // rectangle is taken, so a depot raised later finds the land free
         // around this one. A depot is raised with a building's default lot,
         // as DepotFrontageAt sized the frontage.
-        land.Take(LotRect(state_.city, *frontage, defaults.lotWidth, defaults.lotDepth));
+        land.Take(LotRect(state_.city, place->frontage, defaults.lotWidth, defaults.lotDepth));
         state_.city.lines.at(line).depot = id;
         LayDepotTrack(state_.city, static_cast<std::uint32_t>(line));
         changed = true;

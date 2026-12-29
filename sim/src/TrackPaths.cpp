@@ -178,8 +178,9 @@ std::vector<NodeId> PlanTrackPath(const City& city, NodeId from, NodeId before, 
     // Neighbours by node, with the block between them.
     std::vector<std::vector<std::pair<std::uint32_t, std::uint32_t>>> next(count);
     for (std::uint32_t edge = 0; edge != city.edges.size(); ++edge) {
-        if (ClosedToMetro(city, city.edges[edge])) {
-            continue;  // REQ-302
+        if (ClosedToMetro(city, city.edges[edge]) || ServedOnlyInPassing(city, city.edges[edge].from) ||
+            ServedOnlyInPassing(city, city.edges[edge].to)) {
+            continue;  // Only the network's planner takes a line below the centre. REQ-302 REQ-314
         }
         next.at(city.edges[edge].from.value).push_back({city.edges[edge].to.value, edge});
         next.at(city.edges[edge].to.value).push_back({city.edges[edge].from.value, edge});

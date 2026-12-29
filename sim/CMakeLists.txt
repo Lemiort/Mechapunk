@@ -43,6 +43,7 @@ add_library(mechapunk_sim STATIC
     src/Land.cpp
     src/TrackLaying.cpp
     src/TrackPaths.cpp
+    src/TrackRamps.cpp
     src/TrackExtension.cpp
     src/TrackEdits.cpp
     src/DepotTrack.cpp

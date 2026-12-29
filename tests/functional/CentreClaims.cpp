@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <cstdint>
 #include <cstdio>
 #include <iterator>
@@ -16,6 +17,7 @@
 #include "Functional.hpp"
 #include "mechapunk/sim/Centre.hpp"
 #include "mechapunk/sim/City.hpp"
+#include "mechapunk/sim/Guideway.hpp"
 #include "mechapunk/sim/Land.hpp"
 #include "mechapunk/sim/World.hpp"
 #include "mechapunk/sim/architect/KitPlan.hpp"
@@ -232,6 +234,56 @@ TEST(CentreClaims, EverybodyWhoJoinsComesByTrain) {
             problems.Check(joined == came && joined > 0, std::to_string(joined) + " joined and " + std::to_string(came) + " arrived");
             const auto valid = sim::ValidateWorldState(world.State());
             problems.Check(valid.has_value(), valid ? "" : valid.error());
+        }
+        return problems;
+    });
+}
+
+// Where a line serves the centre it passes the square below ground and runs on
+// both ways, and no ramp cuts a crossing, in towns of a year and full cities.
+// SC-008 REQ-314
+TEST(CentreClaims, TheMetroPassesTheSquareUnderground) {
+    functional::ExpectHoldsOn("the metro under the square", kSeeds, kSeeds, [](std::uint64_t seed) {
+        functional::Problems problems;
+        for (const bool town : {true, false}) {
+            sim::World world = town ? sim::World::Generate({.seed = seed, .robots = 30, .settings = sim::TownSettings()})
+                                    : sim::World::Generate({.seed = seed, .robots = 10000});
+            world.RunFor((town ? 365 : 1) * sim::kMinutesPerDay);
+            const sim::City& city = world.State().city;
+            const auto valid = sim::ValidateWorldState(world.State());
+            problems.Check(valid.has_value(), valid ? "" : valid.error());
+            const sim::NodeId interchange = city.centre->interchange;
+            std::set<bool> served;
+            for (const sim::TransitLine& line : city.lines) {
+                const auto node = [&](std::uint32_t station) { return city.stations[station].node; };
+                const bool serves = std::ranges::contains(line.stations, interchange, node);
+                if (serves) {
+                    served.insert(line.level == 0);
+                    problems.Check(node(line.stations.front()) != interchange && node(line.stations.back()) != interchange,
+                                   "a line ends below the square");
+                }
+                bool below = false;
+                for (const sim::TrackMove& move : line.cycle) {
+                    const sim::TrackSegment& segment = city.guideway.segments[move.segment];
+                    const sim::TrackPoint& a = city.guideway.nodes[segment.from.node];
+                    const sim::TrackPoint& b = city.guideway.nodes[segment.to.node];
+                    below = below || a.y < 0;
+                    if (a.y == b.y || segment.metersPerMinute == sim::kCurveMetersPerMinute) {
+                        continue;
+                    }
+                    for (const sim::CityNode& at : city.nodes) {
+                        // Eleven meters is past the crossing street's pavement.
+                        const double x = std::clamp(at.x * 1000.0, std::min(a.x, b.x) * 1.0, std::max(a.x, b.x) * 1.0);
+                        const double z = std::clamp(at.z * 1000.0, std::min(a.z, b.z) * 1.0, std::max(a.z, b.z) * 1.0);
+                        problems.Check(std::hypot(x - (at.x * 1000.0), z - (at.z * 1000.0)) > 11000.0,
+                                       "a ramp at crossing " + std::to_string(at.id.value));
+                    }
+                }
+                problems.Check(below == serves, "a line is below ground elsewhere, or not at the centre");
+            }
+            problems.Check(town || served.size() == 2, "a full city has two lines there");
+            std::printf("  seed %llu %s: %zu lines, %zu ways under the square\n",
+                        static_cast<unsigned long long>(seed), town ? "town" : "city", city.lines.size(), served.size());
         }
         return problems;
     });

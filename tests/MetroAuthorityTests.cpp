@@ -105,10 +105,12 @@ TEST(MetroAuthority, RaisesADepotOnTheLinesStreet) {
     }
     ASSERT_NE(depot(), world.State().city.buildings.end()) << "no depot in 300 days";
     const sim::City& city = world.State().city;
-    const sim::MetroLine& line = world.GetMetro().Lines().front();
-    const sim::CityNode& first = city.nodes.at(city.stations.at(line.stations.front()).node.value);
-    const sim::CityNode& at = city.nodes.at(depot()->entrance.value);
-    EXPECT_TRUE(line.axis == sim::LineAxis::Row ? at.z == first.z : at.x == first.x);
+    // The first line runs below the centre, between streets that are all ramps
+    // in a new town: another line may get its depot before it. REQ-314
+    const auto owner = std::ranges::find(city.lines, depot()->id, &sim::TransitLine::depot);
+    ASSERT_NE(owner, city.lines.end());
+    EXPECT_TRUE(sim::OnLineStreet(city, static_cast<std::uint32_t>(owner - city.lines.begin()),
+                                  depot()->entrance));
     EXPECT_EQ(depot()->kind, sim::BuildingKind::Workplace);
     ASSERT_EQ(depot()->rooms.size(), 1U);
     EXPECT_EQ(depot()->rooms.front().kind, sim::RoomKind::CrewRoom);
@@ -182,7 +184,7 @@ TEST(MetroAuthority, TheMetroGrowsAndEachLineGetsADepot) {
 }
 
 // Each line keeps its own depot, saved with it (task N, step N8a): a generated
-// city gives every line the depot at its first station, no two the same, and a
+// city gives every line a depot on its street, no two the same, and a
 // save that names a building that is no depot is refused.
 // REQ-075
 // REQ-078
@@ -198,7 +200,7 @@ TEST(MetroAuthority, EachLineSavesItsOwnDepot) {
         EXPECT_TRUE(seen.insert(city.lines[line].depot.value).second);
         const sim::Building* depot = city.FindBuilding(city.lines[line].depot);
         ASSERT_NE(depot, nullptr);
-        EXPECT_EQ(depot->entrance, city.stations[city.lines[line].stations.front()].node);
+        EXPECT_TRUE(sim::OnLineStreet(city, static_cast<std::uint32_t>(line), depot->entrance));
     }
     sim::WorldState broken = world.State();
     broken.city.lines.front().depot = broken.city.buildings.front().id;  // A habitat, say.

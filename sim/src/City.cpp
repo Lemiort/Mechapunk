@@ -94,23 +94,20 @@ City GenerateAt(const CityParams& params, Pcg32& random, EntityIdAllocator& ids,
     const Metro metro(city);
     for (std::uint32_t index = 0; index < metro.Lines().size(); ++index) {
         const MetroLine& line = metro.Lines()[index];
-        const NodeId depotNode{city.stations.at(line.stations.front()).node};
-        // The depot stands on the street along its line (task X, step X4):
-        // the frontage `DepotFrontageAt` finds near the first station's
-        // node, and it stands where `EntranceOf` puts it - the edge end
-        // nearer the lot (task X, step X7c2), the way every other building
-        // does. When no frontage fits, the line gets no depot now: the
-        // metro authority raises one later, on a node where the land fits
-        // (a building without a frontage is invalid, task X, step X7c3).
-        const std::optional<Frontage> frontage =
-            DepotFrontageAt(city, land, index, depotNode);
-        if (!frontage) {
+        // The depot stands on the street along its line (task X, step X4), as
+        // near its first station as the land and its track fit, and where
+        // `EntranceOf` puts it - the edge end nearer the lot (task X, step
+        // X7c2), the way every other building does. When nothing fits, the
+        // line gets no depot now: the metro authority raises one later (a
+        // building without a frontage is invalid, task X, step X7c3).
+        const std::optional<DepotPlace> place = FindDepotPlace(city, land, index);
+        if (!place) {
             continue;
         }
         Building depot{.id = ids.Allocate(),
                        .name = std::format("Metro Depot {}", ++depots),
                        .kind = BuildingKind::Workplace,
-                       .entrance = depotNode,
+                       .entrance = place->node,
                        .floors = 1,
                        .shift = {},
                        .rooms = {}};
@@ -123,7 +120,7 @@ City GenerateAt(const CityParams& params, Pcg32& random, EntityIdAllocator& ids,
         // A depot is one floor high, so it is dressed as a plain box or as
         // a single-storey workshop with roof lights.
         depot.style = StyleOf(depot.kind, depot.id, depot.floors);
-        depot.frontage = *frontage;
+        depot.frontage = place->frontage;
         depot.entrance = EntranceOf(city, depot.frontage, depot.lotWidth);
         land.Take(LotRect(city, depot.frontage, depot.lotWidth,
                           depot.lotDepth));

@@ -111,6 +111,40 @@ std::expected<void, std::string> ValidateGuideway(const City& city) {
             }
         }
     }
+    // Track passes a crossing over the street or below it, never through it, and
+    // no straight piece is steeper than the ramps of the centre are laid. REQ-314
+    for (std::uint32_t index = 0; index != segmentCount; ++index) {
+        const TrackSegment& segment = guideway.segments[index];
+        const TrackPoint& a = guideway.nodes[segment.from.node];
+        const TrackPoint& b = guideway.nodes[segment.to.node];
+        if (segment.metersPerMinute == kCurveMetersPerMinute) {
+            continue;
+        }
+        constexpr int kSteps = 16;
+        for (int step = 0; a.y != b.y && step <= kSteps; ++step) {
+            const TrackPose pose = PoseAt(guideway, {.segment = index, .forward = true},
+                                          static_cast<double>(segment.lengthMm) * step / kSteps);
+            if (std::abs(pose.dy) * 1000.0 > (kSteepestPerMille + 1) * std::hypot(pose.dx, pose.dz)) {
+                return fail(std::format("Track segment {} is steeper than {} in a thousand", index,
+                                        kSteepestPerMille));
+            }
+        }
+        constexpr std::int32_t kOverStreetMm = 5000;
+        constexpr std::int32_t kUnderStreetMm = -6000;
+        const auto clear = [&](std::int32_t y) { return y >= kOverStreetMm || y <= kUnderStreetMm; };
+        const bool alongX = std::abs(b.x - a.x) > std::abs(b.z - a.z);
+        for (const CityNode& node : city.nodes) {
+            const std::int32_t across = alongX ? (node.z * 1000) - a.z : (node.x * 1000) - a.x;
+            const std::int32_t along = alongX ? node.x * 1000 : node.z * 1000;
+            const auto [low, high] = alongX ? std::minmax(a.x, b.x) : std::minmax(a.z, b.z);
+            if (std::abs(across) > kTrackOffsetMm || along < low || along > high) {
+                continue;
+            }
+            if (a.y != b.y || !clear(a.y)) {
+                return fail(std::format("Track segment {} meets the street at crossing {}", index, node.id.value));
+            }
+        }
+    }
     // No line turns at a station: a curve never rounds a station's corner.
     for (const TrackSegment& segment : guideway.segments) {
         if (segment.metersPerMinute != kCurveMetersPerMinute || segment.from.node >= guideway.nodes.size() ||

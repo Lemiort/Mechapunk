@@ -6,6 +6,7 @@
 
 #include "InspectorInternal.hpp"
 
+#include <cmath>
 #include <array>
 #include <cstdint>
 #include <format>
@@ -110,7 +111,8 @@ std::optional<InspectorRequest> DrawStation(const Selection& selection, const Ci
     }
     theme::Section("Platforms");
     for (const PlatformRow& row : PlatformsAt(map, selection.station)) {
-        ImGui::Text("Platform %u, %.0f m up,", row.platform, row.deckMeters);
+        ImGui::Text("Platform %u, %.0f m %s,", row.platform, std::abs(row.deckMeters),
+                    row.deckMeters < 0.0 ? "underground" : "up");
         ImGui::SameLine();
         if (row.line == kNoLine) {
             ImGui::TextDisabled("no line");

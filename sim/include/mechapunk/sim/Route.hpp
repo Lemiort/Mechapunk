@@ -63,6 +63,7 @@ struct RouteStep {
     double ends{};
 
     // Indoors: across one floor of a building, between a room and its core.
+    // StationStairs: the square or station it leads to (`CentreWayOut`).
     EntityId building{};  // the building that floor is in
     EntityId room{};      // the room left or entered; none for the core
 

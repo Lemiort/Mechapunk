@@ -51,6 +51,23 @@ struct LaidNetwork {
     std::vector<TransitLine> lines;
 };
 
+// Track is level this far either side of every crossing: past the crossing
+// street, along half a platform, and to where a curve begins.
+inline constexpr std::int32_t kLevelAtCrossingMm = 15000;
+// A ramp rises out of the level and falls back into it over this length.
+inline constexpr std::int32_t kRampEaseMm = 20000;
+// The steepest track laid, in thousandths.
+inline constexpr std::int32_t kSteepestPerMille = 120;
+
+// Lays straight track along a street from one guideway node to another, both
+// on the same track, and returns its segments in order, each forward. Where
+// the crossings between lie at different heights (`DeckAt`) it slopes between
+// their level stretches: a ramp of three pieces, eased at both ends. One
+// segment when all is level.
+// REQ-314
+std::vector<std::uint32_t> LayRun(const City& city, Guideway& guideway, std::uint32_t from,
+                                  std::uint32_t to);
+
 // The street nodes a new stretch of track runs over, from `from` (a line's
 // end station, or a new line's first) to `to`: leaving `from` away from
 // `before` (the station before it on the line; an invalid id for a new line),
@@ -168,6 +185,18 @@ struct TrackConnection {
                                                       const LandMap& land,
                                                       std::uint32_t line,
                                                       NodeId node);
+
+// Where a line's depot would stand: of every node on the line's street where
+// the depot's track fits and a frontage is found on free land, the one nearest
+// its first station, ties to the lowest id. No plot counts: the depot stands on
+// the land, not on a corner. Nothing when no node fits.
+// REQ-167
+struct DepotPlace {
+    NodeId node;
+    Frontage frontage;
+};
+[[nodiscard]] std::optional<DepotPlace> FindDepotPlace(const City& city, const LandMap& land,
+                                                       std::uint32_t line);
 
 // Where a building stands: the middle of its lot, in millimetres on the
 // city's axes: the middle of its `LotRect` (task X, step X5b1). Every

@@ -10,6 +10,7 @@
 #include <tuple>
 #include <vector>
 
+#include "mechapunk/sim/Centre.hpp"
 #include "mechapunk/sim/City.hpp"
 #include "mechapunk/sim/Metro.hpp"
 #include "mechapunk/sim/TrackLaying.hpp"
@@ -138,7 +139,7 @@ void ExpectLaidLine(const sim::City& city, const sim::LaidNetwork& laid,
         EXPECT_NEAR(std::abs(acrossMm), static_cast<double>(sim::kTrackOffsetMm),
                     1.0) << label;
         EXPECT_NEAR(pose.y * 1000.0,
-                    static_cast<double>(sim::kLevelDeckMm[line.level]), 1.0)
+                    static_cast<double>(sim::DeckAt(city, node, along[0] != 0)), 1.0)
             << label;
         // Its side points away from the street: the right of the train's
         // direction of travel here is cross(tangent, up).

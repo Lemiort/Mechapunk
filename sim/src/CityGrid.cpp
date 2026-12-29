@@ -4,6 +4,7 @@
 #include <array>
 #include <cmath>
 #include <cstddef>
+#include <algorithm>
 #include <cstdint>
 #include <format>
 #include <optional>
@@ -122,13 +123,46 @@ void LayGrid(City& city, const CityParams& params, Pcg32& random) {
     const std::uint32_t firstColumn = centre ? first(*centre) : offset;
     for (std::uint32_t row = firstRow; !planned && row < size; row += spacing) {
         for (std::uint32_t column = firstColumn; column < size; column += spacing) {
-            if (centre && (row == *centre || column == *centre + 1)) {
+            if (centre && (row == *centre || row == *centre + 2 || column == *centre + 1)) {
                 continue;
             }
             const auto number = static_cast<std::uint32_t>(city.stations.size());
             city.stations.push_back(
                 {.node = NodeId{(row * size) + column}, .name = StationName(number)});
         }
+    }
+
+    // A line through the interchange runs on past it both ways: where the
+    // pattern has no station beyond it, the next crossing at street decks gets
+    // one. In a city so small that this is the northern edge the column has no
+    // level street for a depot, and no line. REQ-314
+    if (centre && !planned) {
+        const std::uint32_t row = *centre + 1;
+        const std::uint32_t column = *centre;
+        const auto beyond = [&](bool alongX, bool onward, std::uint32_t skip) {
+            const std::uint32_t from = alongX ? column : row;
+            const auto nodeAt = [&](std::uint32_t place) {
+                return NodeId{alongX ? (row * size) + place : (place * size) + column};
+            };
+            const auto served = [&](const Station& station) {
+                const CityNode& at = city.nodes[station.node.value];
+                const std::int32_t off = alongX ? at.x - columnX[column] : at.z - rowZ[row];
+                return (alongX ? at.z == rowZ[row] : at.x == columnX[column]) && (onward ? off > 0 : off < 0);
+            };
+            const std::uint32_t steps = skip + 1;
+            if (std::ranges::any_of(city.stations, served) || (onward ? from + steps >= size : from < steps)) {
+                return;
+            }
+            const auto number = static_cast<std::uint32_t>(city.stations.size());
+            city.stations.push_back({.node = nodeAt(onward ? from + steps : from - steps),
+                                     .name = StationName(number)});
+        };
+        beyond(true, false, 0);
+        beyond(true, true, 1);
+        if (row > 2) {
+            beyond(false, false, 1);
+        }
+        beyond(false, true, 1);
     }
 
     std::vector<CityEdge> candidates;

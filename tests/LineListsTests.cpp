@@ -5,6 +5,7 @@
 #include <algorithm>
 
 #include "LineLists.hpp"
+#include "mechapunk/sim/Centre.hpp"
 #include "mechapunk/sim/World.hpp"
 
 namespace sim = mechapunk::sim;
@@ -27,8 +28,10 @@ TEST(LineLists, ALineHasItsStationsLengthAndTrains) {
     EXPECT_TRUE(facts.sharesWith.empty());
     EXPECT_EQ(facts.trains, metro.Lines()[0].trains);
     EXPECT_GT(facts.roundTripMinutes, 0.0);
-    // Its length is the meters between its end stations.
-    EXPECT_NEAR(facts.lengthKm * 1000.0, metro.Lines()[0].meters.back(), 1.0);
+    // Its length is the meters between its end stations, a little more where it
+    // dives below the centre.
+    EXPECT_GE(facts.lengthKm * 1000.0, metro.Lines()[0].meters.back() - 1.0);
+    EXPECT_LE(facts.lengthKm * 1000.0, metro.Lines()[0].meters.back() * 1.01);
 }
 
 TEST(LineLists, AStationListsItsPlatformsAndLines) {
@@ -44,7 +47,9 @@ TEST(LineLists, AStationListsItsPlatformsAndLines) {
         ASSERT_EQ(rows.size(), 4U) << "two platforms for each line";
         for (const auto& row : rows) {
             EXPECT_NE(row.line, kNoLine);
-            EXPECT_TRUE(row.deckMeters == 8.0 || row.deckMeters == 14.0) << row.deckMeters;
+            const sim::CityNode& node = city.nodes[city.stations[station].node.value];
+            const bool alongX = city.lines[row.line].level == 0;
+            EXPECT_EQ(row.deckMeters * 1000.0, sim::DeckAt(city, node, alongX));
         }
         EXPECT_NE(rows.front().deckMeters, rows.back().deckMeters) << "the two lines at two heights";
         return;

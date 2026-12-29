@@ -183,6 +183,19 @@ std::expected<void, std::string> ValidateRoutes(const WorldState& state) {
                     }
                     // A platform has stairs at both of its ends and no more
                     // (task N, step N6b), so a route cannot name a third.
+                    // Only stairs below the centre name a building, the one
+                    // they lead to. REQ-314
+                    const std::uint32_t station = city.guideway.platforms[part.platform].station;
+                    const bool below = city.centre && station < city.stations.size() &&
+                                       city.stations[station].node == city.centre->interchange;
+                    const bool leads = part.kind == StepKind::StationStairs && below
+                                           ? part.building == city.centre->square ||
+                                                 part.building == city.centre->station
+                                           : !part.building.IsValid();
+                    if (!leads) {
+                        return fail(std::format("Robot '{}'s step {} is on stairs to building {}",
+                                                robot.name, step, part.building.value));
+                    }
                     if (part.end > 1) {
                         return fail(std::format(
                             "Robot '{}'s step {} is at end {} of platform {}, "

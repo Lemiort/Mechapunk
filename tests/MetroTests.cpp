@@ -17,13 +17,23 @@ sim::World City() { return sim::World::Generate({.seed = 3, .robots = 2000}); }
 constexpr double kNoon = 12.0 * 60.0;
 }  // namespace
 
+// Every station is on the line of its row and of its column, but for those
+// whose row or column has no other station a line could run on to: the one west
+// of the centre, and the column below it in a city this small. REQ-314
 TEST(Metro, EveryStationIsOnItsRowAndColumnLine) {
     const sim::World world = City();
     const sim::Metro metro(world.State().city);
     ASSERT_FALSE(metro.Lines().empty());
-    for (std::uint32_t station = 0; station < world.State().city.stations.size(); ++station) {
+    const sim::City& city = world.State().city;
+    const auto at = [&](std::uint32_t station) { return city.nodes[city.stations[station].node.value]; };
+    for (std::uint32_t station = 0; station < city.stations.size(); ++station) {
         for (const auto axis : {sim::LineAxis::Row, sim::LineAxis::Column}) {
             const auto line = metro.LineOf(station, axis);
+            if (axis == sim::LineAxis::Column && at(station).x <= city.nodes[city.centre->interchange.value].x) {
+                EXPECT_FALSE(line.has_value()) << "station " << station;
+                EXPECT_TRUE(metro.LineOf(station, sim::LineAxis::Row).has_value()) << "station " << station;
+                continue;
+            }
             ASSERT_TRUE(line.has_value()) << "station " << station;
             EXPECT_EQ(metro.Lines()[*line].axis, axis);
             EXPECT_TRUE(metro.IndexOn(*line, station).has_value());

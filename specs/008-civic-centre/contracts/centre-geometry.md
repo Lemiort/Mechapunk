@@ -37,8 +37,9 @@ In a town the dormitory stands on the west side and the workshop on the east, ea
 | the crossing south of the interchange | no line | -6, no station |
 | everywhere else | 8 | 14 |
 
-- Track is level for 11 m either side of a crossing it passes and 14 m either side of a station's middle. Between two of these stretches of different height it slopes, eased over 20 m at both ends, never steeper than 12%.
+- Track is level for 15 m either side of every crossing: past the crossing street, along half a platform, and to where a curve begins. Between two of these stretches of different height it slopes, eased over 20 m at both ends, never steeper than 12%.
 - Track at a crossing is above 5 m or below -6 m, or at -6 m.
+- A depot stands only on a street whose both ends are at 8 or 14 m: no track branches off a ramp. A line whose streets are all ramps, in a new town or a very small city, waits for the next ring of streets.
 - "No line": the planner and the generated pattern keep off that street there.
 - A line may pass the interchange but not end at it, and always stops there. The distance between stations (`metro.stationSpacingMeters`, 240) is counted outward from the interchange. The column west of the square is only 190 m wide: its far crossing gets a station only when the line would have none on that side otherwise.
 - Two tracks count as crossing only when they are less than 3 m apart in height where they meet.
