@@ -69,6 +69,8 @@ void ShowCentre(Stage& stage) {
         {"talking", {x + 14.0F, 5.0F, square + 24.0F}, {x - 4.0F, 0.5F, square + 8.0F}, now},
         {"benches", {x - 24.0F, 4.0F, square - 8.0F}, {x - 38.0F, 0.5F, square - 22.0F}, now},
         {"above", {x + 1.0F, 125.0F, square + 1.0F}, {x, 0.0F, square}, now},
+        {"monument", {x + 13.0F, 2.5F, square + 24.0F}, {x, 9.0F, square}, now},
+        {"monument-back", {x - 15.0F, 3.0F, square - 22.0F}, {x, 9.0F, square}, now},
         // REQ-313: the crowd, when the save has music.
         {"music", {x + 11.0F, 6.0F, square + 48.0F}, {x, 0.5F, square + 30.0F}, now},
         {"performer", {x + 4.0F, 2.6F, square + 33.5F}, {x, 1.0F, square + 30.0F}, now},

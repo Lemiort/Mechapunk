@@ -29,6 +29,11 @@ bool Inside(glm::vec3 at, float room) {
     if (std::max(std::abs(at.x), std::abs(at.z)) < 4.5F + room) {
         return true;
     }
+    for (const FloodLamp& flood : kMonumentFloods) {
+        if (Apart(at, flood.lens) < 0.3F + room) {
+            return true;
+        }
+    }
     for (const SquareSlab& slab : ShapeOfSquare().slabs) {
         if (slab.size.y > 0.3F && std::abs(at.x - slab.middle.x) < (slab.size.x * 0.5F) + room &&
             std::abs(at.z - slab.middle.z) < (slab.size.z * 0.5F) + room) {

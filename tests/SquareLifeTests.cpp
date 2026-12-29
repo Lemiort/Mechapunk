@@ -176,14 +176,17 @@ TEST(SquareLife, AFullSquareIsPassedOver) {
 }
 
 // SC-007
-TEST(SquareLife, TheHeaviestRainKeepsAtLeastHalfAway) {
+TEST(SquareLife, RainKeepsAtLeastHalfAway) {
     std::uint32_t dry = 0;
     std::uint32_t wet = 0;
+    std::uint32_t drizzle = 0;
     for (std::uint64_t seed = 1; seed <= 4; ++seed) {
         dry += VisitsInADay(seed, 0);
         wet += VisitsInADay(seed, static_cast<std::uint32_t>(sim::kMaxRain));
+        drizzle += VisitsInADay(seed, 25);  // As light as rain gets.
     }
     EXPECT_GT(dry, 100U);
+    EXPECT_LE(drizzle * 2, dry);
     EXPECT_LE(wet * 2, dry);
 }
 

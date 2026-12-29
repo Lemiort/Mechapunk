@@ -65,7 +65,7 @@ Valid when it is straight, level at 14 m, ends in the station and lies in the st
 | `intercity.firstArrivalMinute` | 420 (7:00) | 240 | 1200 |
 | `intercity.minutesBetween` | 180 | 60 | 720 |
 | `intercity.standMinutes` | 20 | 5 | 45 |
-| `square.rainPercent` (what is left of the square's effects in the heaviest rain) | 25 | 0 | 100 |
+| `square.rainPercent` (what is left of the square's effects in rain) | 25 | 0 | 100 |
 | `square.performFromMinute` | 1080 (18:00) | 0 | 1439 |
 | `square.performToMinute` | 1320 (22:00) | 1 | 1440 |
 | `square.performStartPercent` (chance every ten minutes that a visitor begins) | 25 | 0 | 100 |

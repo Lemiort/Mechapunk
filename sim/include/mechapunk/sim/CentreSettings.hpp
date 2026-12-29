@@ -31,8 +31,7 @@ struct IntercitySettings {
 
 // Life on the central square (REQ-311).
 struct SquareSettings {
-    // What the heaviest rain leaves of what a visit does for a robot; lighter
-    // rain leaves more.
+    // What rain leaves of what a visit does for a robot.
     std::int64_t rainPercent{25};
     // On a dry evening between these minutes of the day a visitor may begin to
     // play: the chance every ten minutes, and how long it plays at most.

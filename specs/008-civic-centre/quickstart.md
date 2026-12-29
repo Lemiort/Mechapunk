@@ -55,6 +55,9 @@ python scripts/coverage.py
 2. Zoom out to the edge: find the tower, read the time by day and by night (story 2).
 3. Follow a newcomer from the train home. Watch the train leave the way it came (story 3).
 4. The square on a dry evening and in rain (story 4).
+   Seen by the user on 2026-12-29: robots gather on foot, no jumps. Asked for: light on the statue (floodlights
+   added); the square stayed full in light rain (fixed: any rain counts in full). The game has no sound, so
+   the music is not heard; the way they gather could be more natural.
 5. Select the metro station at the square: the ground opens. Follow a train through a ramp (story 5).
 
 In the object viewer: City Hall, the station, the intercity train, the monument.

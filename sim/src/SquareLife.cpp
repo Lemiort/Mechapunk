@@ -30,8 +30,8 @@ NeedEffects World::VisitEffects(RoomKind kind, const VenueRules& rules, std::uin
         effects.fun += static_cast<std::int32_t>(FindVenueRules(RoomKind::Cinema)->effects.fun * state_.settings.square.musicFunPercent / 100);
     }
     if (kind == RoomKind::Square && state_.weather.rain > 0) {
-        const auto rain = static_cast<std::int64_t>(state_.weather.rain);
-        const std::int64_t percent = 100 - ((100 - state_.settings.square.rainPercent) * rain / static_cast<std::int64_t>(kMaxRain));
+        // Light rain is as wet as heavy: a crowded city would fill the square in it.
+        const std::int64_t percent = state_.settings.square.rainPercent;
         effects.social = static_cast<std::int32_t>(effects.social * percent / 100);
         effects.fun = static_cast<std::int32_t>(effects.fun * percent / 100);
     }

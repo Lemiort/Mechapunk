@@ -71,6 +71,9 @@ struct Block {
 const std::vector<Block>& Blocks() {
     static const std::vector<Block> blocks = [] {
         std::vector<Block> made{{.middle = vec3(0.0F), .halfX = kMonument, .halfZ = kMonument}};
+        for (const FloodLamp& flood : kMonumentFloods) {
+            made.push_back({.middle = {flood.lens.x, 0.0F, flood.lens.z}, .halfX = 0.4F, .halfZ = 0.4F});
+        }
         const SquareShape& square = ShapeOfSquare();
         for (const SquareSlab& slab : square.slabs) {
             // The beds; the trees stand in them.

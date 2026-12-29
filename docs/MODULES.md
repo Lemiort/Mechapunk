@@ -82,7 +82,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | basics | 4k | `GameTime.hpp`, `Ids.hpp`, `Random.hpp`, `Weather.hpp`, `GameTime.cpp`, `Random.cpp`, `Weather.cpp`, `RandomTests.cpp`, `WeatherTests.cpp` |
 | runner | 16k | `World.hpp`, `main.cpp`, `SpeedReport.hpp` |
 | speed-report | 1k | `SpeedReport.hpp`, `SpeedReport.cpp`, `SpeedReportTests.cpp` |
-| view-core | 22k | `CityView.hpp`, `CityViewInternal.hpp`, `CityView.cpp`, `CityStatic.cpp` |
+| view-core | 23k | `CityView.hpp`, `CityViewInternal.hpp`, `CityView.cpp`, `CityStatic.cpp` |
 | view-picking | 12k | `CityView.hpp`, `CityViewInternal.hpp`, `CityPicking.cpp`, `PickChoice.hpp`, `PickChoiceTests.cpp` |
 | view-lights | 18k | `CityView.hpp`, `CityViewInternal.hpp`, `CityLights.cpp`, `CitySky.cpp`, `CityInteriorsLights.cpp`, `SkyLights.hpp` |
 | view-massing | 16k | `CityView.hpp`, `CityViewInternal.hpp`, `CityMassing.cpp`, `BuildingPlan.hpp`, `KitLook.hpp` |
@@ -201,8 +201,8 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | robot-editor | 6k | `RobotEditor.hpp`, `RobotEditor.cpp` |
 | loose-parts | 3k | `LooseParts.hpp`, `LooseParts.cpp`, `LoosePartsTests.cpp` |
 | object-panels | 3k | `ObjectPanels.hpp`, `ObjectPanels.cpp`, `BuildingLab.hpp`, `ViewerMain.cpp` |
-| centre-look | 9k | `CentreLook.hpp`, `CentreLook.cpp`, `CentreLookTests.cpp`, `CityHallKitTests.cpp` |
-| square-spots | 13k | `SquareSpots.hpp`, `SquareSpots.cpp`, `SquareCrowd.hpp`, `SquareCrowd.cpp`, `CitySquare.cpp`, `SquareSpotsTests.cpp`, `SquareCrowdTests.cpp` |
+| centre-look | 10k | `CentreLook.hpp`, `CentreLook.cpp`, `CentreLookTests.cpp`, `CityHallKitTests.cpp` |
+| square-spots | 14k | `SquareSpots.hpp`, `SquareSpots.cpp`, `SquareCrowd.hpp`, `SquareCrowd.cpp`, `CitySquare.cpp`, `SquareSpotsTests.cpp`, `SquareCrowdTests.cpp` |
 | room-spots | 7k | `RoomSpots.hpp`, `RoomSpots.cpp`, `Interior.hpp`, `SimulationHost.hpp`, `RoomSpotsTests.cpp` |
 | square-life | 9k | `CentreSettings.hpp`, `Venues.hpp`, `Weather.hpp`, `Performance.hpp`, `SquareLife.cpp`, `SquareLifeTests.cpp`, `SquareMusicTests.cpp` |
 | intercity-train | 6k | `IntercityTrain.hpp`, `IntercityTrain.cpp`, `IntercityTrainTests.cpp`, `ModelBounds.hpp` |

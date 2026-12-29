@@ -165,6 +165,24 @@ void CityView::AddSquare() {
                             .transform = {.position = middle, .rotationDegrees = vec3(0.0F), .scale = vec3(kS)},
                             .material = assets_.palette->Get(draw.color, draw.finish, draw.pattern)});
     }
+    // Floodlights on the monument.
+    // REQ-313
+    for (const ObjectDraw& draw : FloodDraws()) {
+        statics_.push_back({.mesh = assets_.cube.get(),
+                            .transform = {.position = middle + (draw.transform.position * kS),
+                                          .rotationDegrees = draw.transform.rotationDegrees,
+                                          .scale = draw.transform.scale * kS},
+                            .material = draw.glow == vec3(0.0F)
+                                            ? assets_.palette->Get(draw.color, draw.finish)
+                                            : assets_.palette->GetGlowing(draw.color, draw.glow, draw.finish)});
+    }
+    for (const FloodLamp& flood : kMonumentFloods) {
+        streetLamps_.push_back({.bulb = middle + (flood.lens * kS),
+                                .above = glm::distance(flood.lens, kMonumentAim) * kS,
+                                .aim = middle + (kMonumentAim * kS),
+                                .color = flood.color,
+                                .cutoff = kFloodCutoff});
+    }
 }
 
 // REQ-306

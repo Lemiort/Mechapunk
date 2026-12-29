@@ -4,6 +4,8 @@
 // The light a street lamp throws on the ground, as the city and the viewer
 // both light it.
 
+#include <optional>
+
 #include <glm/ext/vector_float3.hpp>
 
 #include "GameRenderer.hpp"
@@ -20,13 +22,18 @@ inline constexpr glm::vec3 kStreetLampColor{1.2F, 0.94F, 0.6F};
 struct HungLamp {
     glm::vec3 bulb{0.0F};
     float above{};
+    // A floodlight shines on a point `above` away instead.
+    std::optional<glm::vec3> aim;
+    glm::vec3 color{kStreetLampColor};
+    float cutoff{kStreetLampCutoff};
 };
 
 // The spot under a lamp, dark until it is given a color. As bright under the
 // lamp as the lamps were before they fell off with distance.
 [[nodiscard]] inline SpotLight StreetLampSpot(const HungLamp& lamp) {
     const glm::vec3& bulb = lamp.bulb;
-    return SpotLight(bulb.x, 0.0F, bulb.z, 0.0F, 0.0F, 0.0F, bulb.x, bulb.y, bulb.z, kStreetLampCutoff,
+    const glm::vec3 at = lamp.aim.value_or(glm::vec3{bulb.x, 0.0F, bulb.z});
+    return SpotLight(at.x, at.y, at.z, 0.0F, 0.0F, 0.0F, bulb.x, bulb.y, bulb.z, lamp.cutoff,
                      WorldIntensity(lamp.above * lamp.above));
 }
 

@@ -8,6 +8,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <array>
 #include <vector>
 
 #include <glm/ext/vector_float3.hpp>
@@ -51,6 +52,23 @@ struct SquareSeat {
 };
 // Two on every bench, in the benches' order.
 [[nodiscard]] const std::vector<SquareSeat>& SquareSeats();
+
+// The floodlights on the paving round the monument, at night: warm on its face and
+// cold from behind, so its outline stands out.
+// REQ-313
+struct FloodLamp {
+    glm::vec3 lens{0.0F};
+    glm::vec3 color{1.0F};
+};
+inline constexpr std::array<FloodLamp, 4> kMonumentFloods{{{{-6.5F, 0.5F, 6.5F}, {1.5F, 1.0F, 0.5F}},
+                                                           {{6.5F, 0.5F, 6.5F}, {1.5F, 1.0F, 0.5F}},
+                                                           {{-6.5F, 0.5F, -6.5F}, {0.2F, 1.2F, 1.6F}},
+                                                           {{6.5F, 0.5F, -6.5F}, {0.2F, 1.2F, 1.6F}}}};
+// What they shine on, and half the angle of their light.
+inline constexpr glm::vec3 kMonumentAim{0.0F, 12.0F, 0.0F};
+inline constexpr float kFloodCutoff = 25.0F;
+// Their boxes, each with a glowing lens on top.
+[[nodiscard]] std::vector<ObjectDraw> FloodDraws();
 
 // The monument in the middle of the square.
 [[nodiscard]] std::vector<ObjectDraw> MonumentDraws();

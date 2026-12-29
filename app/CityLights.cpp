@@ -259,7 +259,6 @@ void CityView::UpdateLights(Scene& scene, double minuteOfDay,
     }
     // Street lamps come on at dusk. By day they point nowhere, which the
     // renderer skips.
-    const vec3 street = LinearColor(kStreetLampColor) * (1.0F - daylight);
     const bool lit = daylight < 1.0F;
     std::vector<vec3> bulbs;
     bulbs.reserve(spots.size());
@@ -275,8 +274,9 @@ void CityView::UpdateLights(Scene& scene, double minuteOfDay,
         }
         SpotLight& lamp = spots[index];
         const vec3 bulb = bulbs[index];
-        lamp.SetColor(street * lampWeights[index]);
-        lamp.SetTarget(lit ? vec3{bulb.x, 0.0F, bulb.z} : bulb);
+        const HungLamp& hung = streetLamps_.at(index < trainBeamStart_ ? index : index - kTrainBeamPool);
+        lamp.SetColor(LinearColor(hung.color) * ((1.0F - daylight) * lampWeights[index]));
+        lamp.SetTarget(lit ? hung.aim.value_or(vec3{bulb.x, 0.0F, bulb.z}) : bulb);
     }
 }
 

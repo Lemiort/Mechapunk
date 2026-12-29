@@ -167,7 +167,23 @@ std::vector<ObjectDraw> MonumentDraws() {
                           .pattern = pattern};
     };
     return {piece(CentrePiece::MonumentPlinth, kDarkStone, Finish::Matte, Pattern::Concrete),
-            piece(CentrePiece::MonumentFigure, kBronze, Finish::Metal, Pattern::None)};
+            piece(CentrePiece::MonumentFigure, kBronze, Finish::Satin, Pattern::None)};
+}
+
+// REQ-313
+std::vector<ObjectDraw> FloodDraws() {
+    std::vector<ObjectDraw> draws;
+    for (const FloodLamp& flood : kMonumentFloods) {
+        draws.push_back({.mesh = {},
+                         .transform = {.position = flood.lens - vec3{0.0F, 0.19F, 0.0F}, .rotationDegrees = {0.0F, 45.0F, 0.0F}, .scale = {0.6F, 0.32F, 0.4F}},
+                         .color = {0.08F, 0.08F, 0.1F},
+                         .finish = Finish::Metal});
+        draws.push_back({.mesh = {},
+                         .transform = {.position = flood.lens, .rotationDegrees = {0.0F, 45.0F, 0.0F}, .scale = {0.5F, 0.06F, 0.3F}},
+                         .color = glm::min(flood.color, vec3(1.0F)),
+                         .glow = flood.color});
+    }
+    return draws;
 }
 
 // REQ-306
@@ -248,6 +264,9 @@ std::vector<ObjectDraw> SquareDraws() {
         }
     }
     for (ObjectDraw& draw : MonumentDraws()) {
+        draws.push_back(std::move(draw));
+    }
+    for (ObjectDraw& draw : FloodDraws()) {
         draws.push_back(std::move(draw));
     }
     return draws;
