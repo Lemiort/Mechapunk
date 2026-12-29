@@ -25,7 +25,32 @@ std::pair<std::size_t, std::size_t> SpotRange(std::size_t count,
                  : std::pair{std::size_t{0}, count - staffSpots};
 }
 
-RoomSpots AssignRoomSpots(std::span<const RobotFrame> robots, const std::vector<const RoomPlan*>& rooms,
+std::vector<const RobotFrame*> RobotsNear(std::span<const RobotFrame> robots,
+                                          const std::vector<const RoomPlan*>& rooms, const RoomSpots& before) {
+    std::vector<sim::EntityId> shown;
+    for (const RoomPlan* room : rooms) {
+        shown.push_back(room->room);
+    }
+    // Also rooms that are no longer shown: who walks out of one keeps its spot.
+    for (const auto* spots : {&before.leaving, &before.taken}) {
+        for (const auto& [robot, spot] : *spots) {
+            if (std::ranges::find(shown, spot.room) == shown.end()) {
+                shown.push_back(spot.room);
+            }
+        }
+    }
+    std::vector<const RobotFrame*> near;
+    for (const RobotFrame& robot : robots) {
+        if (std::ranges::any_of(shown, [&](sim::EntityId room) {
+                return room == robot.location || room == robot.destination;
+            })) {
+            near.push_back(&robot);
+        }
+    }
+    return near;
+}
+
+RoomSpots AssignRoomSpots(std::span<const RobotFrame* const> robots, const std::vector<const RoomPlan*>& rooms,
                           sim::EntityId square, const RoomSpots& before) {
     // Robots in a room or heading to it, earliest arrival first.
     std::unordered_map<std::uint64_t, std::vector<std::pair<sim::Tick, std::uint64_t>>>
@@ -41,14 +66,16 @@ RoomSpots AssignRoomSpots(std::span<const RobotFrame> robots, const std::vector<
     }
     // Robots at, or on their way to, the venue they work at.
     std::unordered_set<std::uint64_t> staff;
-    for (const RobotFrame& robot : robots) {
+    for (const RobotFrame* at : robots) {
+        const RobotFrame& robot = *at;
         if (robot.workspace.IsValid() && visitors.contains(robot.workspace.value) &&
             (robot.workspace == robot.location || robot.workspace == robot.destination)) {
             staff.insert(robot.id.value);
         }
     }
     RoomSpots next;
-    for (const RobotFrame& robot : robots) {
+    for (const RobotFrame* at : robots) {
+        const RobotFrame& robot = *at;
         const bool walking = robot.activity == sim::RobotActivity::Walking;
         const sim::EntityId room = walking ? robot.destination : robot.location;
         if (const auto found = visitors.find(room.value); found != visitors.end()) {

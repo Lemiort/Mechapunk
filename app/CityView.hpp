@@ -454,9 +454,9 @@ private:
     [[nodiscard]] glm::vec3 SquareMiddle() const;
     const RoomPlan* SquarePlan();
     [[nodiscard]] RoomWays SquareWays(const sim::Building& square) const;
-    void SubmitSquareRobots(const WorldFrame& frame, double renderTick, const Selection& selection);
+    void SubmitSquareRobots(std::span<const RobotFrame* const> near, double renderTick, const Selection& selection);
     // The crowd round the performer, once a picture after `spots_`. REQ-313
-    void GatherCrowd(const WorldFrame& frame, double renderTick);
+    void GatherCrowd(const WorldFrame& frame, std::span<const RobotFrame* const> near, double renderTick);
     [[nodiscard]] SquareCorner CornerOf(const sim::Building& square) const;
     SquareCrowd crowd_;
     RoomPlan squarePlan_;

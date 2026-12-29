@@ -191,10 +191,10 @@
 
 ## Phase 8: Polish and closing (REQ-316, CC15)
 
-- [ ] T084 Run every claim of quickstart.md "Claims about whole cities" on seeds 1 to 20 with `tests/functional/CentreClaims.cpp`, now with buildings, track and metro, and correct what fails
-- [ ] T085 Run `scripts/speed_check.py` and `scripts/coverage.py` with nothing else running (SC-009); write the figures into `docs/requirements/quality.md`; a broken limit is mended, not loosened
-- [ ] T086 Go through FR-001 to FR-035 and SC-001 to SC-009 of `specs/008-civic-centre/spec.md` and name for each the test, the figure or the user's word that shows it, in the REQ-316 entry of `docs/requirements/civic-centre.md`
-- [ ] T087 Close REQ-316 in `docs/requirements/civic-centre.md`, and mark the feature done in `ROADMAP.md` and `docs/IMPLEMENTATION_GUIDE.md`
+- [X] T084 Run every claim of quickstart.md "Claims about whole cities" on seeds 1 to 20 with `tests/functional/CentreClaims.cpp`, now with buildings, track and metro, and correct what fails
+- [X] T085 Run `scripts/speed_check.py` and `scripts/coverage.py` with nothing else running (SC-009); write the figures into `docs/requirements/quality.md`; a broken limit is mended, not loosened
+- [X] T086 Go through FR-001 to FR-035 and SC-001 to SC-009 of `specs/008-civic-centre/spec.md` and name for each the test, the figure or the user's word that shows it, in the REQ-316 entry of `docs/requirements/civic-centre.md`
+- [X] T087 Close REQ-316 in `docs/requirements/civic-centre.md`, and mark the feature done in `ROADMAP.md` and `docs/IMPLEMENTATION_GUIDE.md`
 
 ## Dependencies
 

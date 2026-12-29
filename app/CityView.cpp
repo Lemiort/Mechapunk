@@ -502,8 +502,9 @@ void CityView::Submit(RenderQueue& queue, const WorldFrame& frame,
     if (const RoomPlan* square = SquarePlan()) {
         seen.push_back(square);
     }
-    spots_ = AssignRoomSpots(frame.robots, seen, squarePlan_.room, spots_);
-    GatherCrowd(frame, renderTick);
+    const std::vector<const RobotFrame*> near = RobotsNear(frame.robots, seen, spots_);
+    spots_ = AssignRoomSpots(near, seen, squarePlan_.room, spots_);
+    GatherCrowd(frame, near, renderTick);
     navLines_.clear();
     if (showNavigation) {
         AddNavigation(selection.building, openFloor);
@@ -592,7 +593,7 @@ void CityView::Submit(RenderQueue& queue, const WorldFrame& frame,
              .position = position + vec3{0.0F, 1.0F * scale, 0.0F},
              .radius = kWalkerPickRadius * (scale / kS)});
     }
-    SubmitSquareRobots(frame, renderTick, selection);
+    SubmitSquareRobots(near, renderTick, selection);
     PlaceTrains(renderTick);
     SubmitIntercity(queue, frame, cast, renderTick);
     if (open != shapes_.end()) {

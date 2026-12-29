@@ -38,6 +38,12 @@ RobotFrame Walking(std::uint64_t id, sim::EntityId from, sim::EntityId to) {
     return robot;
 }
 
+// As the view does it for every picture.
+RoomSpots Assign(const std::vector<RobotFrame>& robots, const std::vector<const RoomPlan*>& rooms,
+                 sim::EntityId square, const RoomSpots& before) {
+    return AssignRoomSpots(RobotsNear(robots, rooms, before), rooms, square, before);
+}
+
 }  // namespace
 
 // A robot on its way between two shown rooms sets off from the spot it had and
@@ -54,22 +60,22 @@ TEST(RoomSpots, ARobotKeepsBothEndsOfItsWalk) {
                 robots.push_back(Inside(other, from));
             }
             robots.push_back(Inside(id, from));
-            RoomSpots spots = AssignRoomSpots(robots, rooms, kSquareRoom, {});
+            RoomSpots spots = Assign(robots, rooms, kSquareRoom, {});
             const auto had = spots.Find(id, from);
             ASSERT_TRUE(had);
             robots.back() = Walking(id, from, to);
-            spots = AssignRoomSpots(robots, rooms, kSquareRoom, spots);
+            spots = Assign(robots, rooms, kSquareRoom, spots);
             const auto goes = spots.Find(id, to);
             ASSERT_TRUE(goes);
             // Frame after frame, though its old spot is taken again.
             robots.push_back(Inside(500, from));
             for (int frame = 0; frame < 3; ++frame) {
-                spots = AssignRoomSpots(robots, rooms, kSquareRoom, spots);
+                spots = Assign(robots, rooms, kSquareRoom, spots);
                 EXPECT_EQ(spots.Find(id, from), had) << id;
                 EXPECT_EQ(spots.Find(id, to), goes) << id;
             }
             robots[4] = Inside(id, to);
-            spots = AssignRoomSpots(robots, rooms, kSquareRoom, spots);
+            spots = Assign(robots, rooms, kSquareRoom, spots);
             EXPECT_EQ(spots.Find(id, to), goes) << id;
             EXPECT_FALSE(spots.Find(id, from)) << id;
         }
@@ -82,10 +88,32 @@ TEST(RoomSpots, NobodySharesASpotWhileOneIsFree) {
     for (std::uint64_t id = 1; id <= 120; ++id) {
         robots.push_back(Inside(id * 7, kSquareRoom));
     }
-    const RoomSpots spots = AssignRoomSpots(robots, {&square}, kSquareRoom, {});
+    const RoomSpots spots = Assign(robots, {&square}, kSquareRoom, {});
     std::set<std::size_t> taken;
     for (const RobotFrame& robot : robots) {
         taken.insert(spots.Find(robot.id.value, kSquareRoom).value());
     }
     EXPECT_EQ(taken.size(), 120U);
+}
+
+// REQ-316
+TEST(RoomSpots, OnlyThoseWhoComeStayOrLeaveAreLookedAt) {
+    const RoomPlan square = Room(kSquareRoom, 120);
+    constexpr sim::EntityId kHome{3};
+    const std::vector<RobotFrame> robots{Inside(1, kHome), Inside(2, kSquareRoom), Walking(3, kHome, kSquareRoom),
+                                         Walking(4, kSquareRoom, kHome), Walking(5, kHome, kBar),
+                                         Walking(6, kBar, kHome)};
+    const auto ids = [&](const RoomSpots& before) {
+        std::vector<std::uint64_t> found;
+        for (const RobotFrame* robot : RobotsNear(robots, {&square}, before)) {
+            found.push_back(robot->id.value);
+        }
+        return found;
+    };
+    EXPECT_EQ(ids({}), (std::vector<std::uint64_t>{2, 3, 4}));
+    // The bar was shown a moment ago: who walks out of it keeps its spot there.
+    RoomSpots before;
+    before.taken[6] = {.room = kBar, .spot = 4};
+    EXPECT_EQ(ids(before), (std::vector<std::uint64_t>{2, 3, 4, 5, 6}));
+    EXPECT_EQ(Assign(robots, {&square}, kSquareRoom, before).Find(6, kBar), 4U);
 }

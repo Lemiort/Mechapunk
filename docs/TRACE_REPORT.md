@@ -5,9 +5,9 @@ The same tree gives the same report: no timestamps, every list sorted.
 
 ## 1. Project health
 
-- REQs in the registry: 317 (305 implemented rules, 11 open, 1 paused)
-- Code coverage: 283 of 283 rules with code of their own (100.0%) carry an implementation tag
-- Test coverage: 268 of 268 testable rules (100.0%) carry a test tag; 0 are genuine test gaps
+- REQs in the registry: 317 (306 implemented rules, 10 open, 1 paused)
+- Code coverage: 284 of 284 rules with code of their own (100.0%) carry an implementation tag
+- Test coverage: 269 of 269 testable rules (100.0%) carry a test tag; 0 are genuine test gaps
 - No test expected: 20 visual rules, checked by eye, 3 measured rules, checked by a script, and 14 retired-save or historical-proof rules
 
 ### Anomalies
@@ -51,7 +51,6 @@ In the order ROADMAP.md recommends ("Recommended next"):
 | REQ-254 | construction.md | Open | V2 - Hall kinds stay in their halls |
 | REQ-256 | construction.md | Open | V4 - Venue sites |
 | REQ-257 | ui-and-chronicle.md | Open | V5 - Venue sites in the view |
-| REQ-316 | civic-centre.md | Open | CC15 - Claims, limits, documents |
 | REQ-244 | businesses-and-venues.md | Open | Y2 - Business names |
 | REQ-247 | businesses-and-venues.md | Open | Y5 - Who builds a workplace |
 | REQ-251 | businesses-and-venues.md | Open | Y9 - Businesses in the inspector, statistics and chronicle |
@@ -70,7 +69,7 @@ Covered counts a rule with both a code tag and a test tag, plus the test-side ru
 | building-levels.md | 7 | 0 | 6 | 6 | 0 | 6/7 (86%) |
 | buildings-and-kit.md | 48 | 1 | 43 | 41 | 0 | 41/48 (85%) |
 | businesses-and-venues.md | 13 | 4 | 13 | 13 | 0 | 13/13 (100%) |
-| civic-centre.md | 14 | 1 | 14 | 14 | 0 | 14/14 (100%) |
+| civic-centre.md | 15 | 0 | 15 | 15 | 0 | 15/15 (100%) |
 | construction.md | 30 | 2 | 27 | 26 | 2 | 25/28 (89%) |
 | economy-and-banks.md | 5 | 0 | 5 | 5 | 0 | 5/5 (100%) |
 | gangs-and-crime.md | 12 | 0 | 12 | 11 | 1 | 11/11 (100%) |
@@ -85,7 +84,7 @@ Covered counts a rule with both a code tag and a test tag, plus the test-side ru
 | testing-and-tooling.md | 10 | 1 | 6 | 10 | 0 | 10/10 (100%) |
 | ui-and-chronicle.md | 14 | 1 | 14 | 10 | 4 | 10/10 (100%) |
 | walks-and-routes.md | 13 | 0 | 13 | 13 | 0 | 13/13 (100%) |
-| **All files** | 305 | 12 | 288 | 268 | 23 | 267/282 (95%) |
+| **All files** | 306 | 11 | 289 | 269 | 23 | 268/283 (95%) |
 
 ## 4. Traceability matrix
 
@@ -100,7 +99,7 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ-279 | Implemented | What a robot is made of and wears are its items, save version 84 (game 0.84.0). Every robot wears the parts and garments of the look `ChooseLook` draw… | `sim/include/mechapunk/sim/Save.hpp:28`, `sim/include/mechapunk/sim/Wardrobe.hpp:147`, `sim/include/mechapunk/sim/Wardrobe.hpp:152`, `sim/include/mechapunk/sim/Wardrobe.hpp:156`, `sim/include/mechapunk/sim/Wardrobe.hpp:161` +6 more | `tests/DressingTests.cpp:1`, `tests/ValidationTests.cpp:316` |
 | REQ-280 | Implemented | All parts, clips and pictures are in `assets/robots/` (103 parts, 64 outfits, 197 MB in 790 files, largest 18.7 MB) with `CREDITS.md`, copied beside t… | `scripts/pack_robot_parts.py:1` | `tests/RobotAssetsTests.cpp:233` |
 | REQ-281 | Implemented | The robot parts are loaded at the start and each robot's look comes from its items. `RobotLook` picks parts and fits through the outfit table; a missi… | `app/BootAssets.cpp:211`, `app/RobotLook.cpp:1`, `app/RobotStore.cpp:1`, `app/Startup.cpp:364` | `tests/RobotLookTests.cpp:1` |
-| REQ-282 | Implemented | The city draws its robots from their parts: walkers, riders and the robots of the open floor, standing, sitting, lying and walking, with today's place… | `app/CityRobots.cpp:191`, `app/CityRobots.cpp:207`, `app/CityView.cpp:583`, `app/CityView.hpp:86`, `app/Game.hpp:169` +10 more | `tests/RobotCrowdsTests.cpp:93`, `tests/RobotMotionTests.cpp:1`, `tests/ShadowReachTests.cpp:2`, `tests/SimulationHostTests.cpp:324` |
+| REQ-282 | Implemented | The city draws its robots from their parts: walkers, riders and the robots of the open floor, standing, sitting, lying and walking, with today's place… | `app/CityRobots.cpp:191`, `app/CityRobots.cpp:207`, `app/CityView.cpp:584`, `app/CityView.hpp:86`, `app/Game.hpp:169` +10 more | `tests/RobotCrowdsTests.cpp:93`, `tests/RobotMotionTests.cpp:1`, `tests/ShadowReachTests.cpp:2`, `tests/SimulationHostTests.cpp:324` |
 | REQ-283 | Implemented | Parts of robots seen up close get their full-size pictures. A part wants them once the tallest robot in view that wears it is 300 pixels high, and unt… | `app/RobotCast.cpp:98`, `app/RobotPictures.cpp:1` | `tests/RobotPicturesTests.cpp:1` |
 | REQ-284 | Implemented | Robots are drawn only from their parts. The box figure, its models (`assets/models/robot`, `assets/forma/robot_*.forma`) and its tests are gone, and s… | `app/RobotCast.hpp:37` | `tests/PlaceRulesTests.cpp:519` |
 
@@ -222,8 +221,8 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ-312 | Implemented | On a dry evening (`square.performFromMinute` to `performToMinute`) one visitor of the square may begin to play, one at most at a time, rather one that… | `sim/include/mechapunk/sim/CentreSettings.hpp:38`, `sim/include/mechapunk/sim/Performance.hpp:5`, `sim/include/mechapunk/sim/World.hpp:77`, `sim/include/mechapunk/sim/World.hpp:317`, `sim/src/LifeCycle.cpp:138` +1 more | `tests/SquareMusicTests.cpp:1` |
 | REQ-313 | Implemented | While somebody plays on the square, most visitors come from their benches and groups to stand round the performer in rows with aisles between them, an… | `app/CentreLook.cpp:173`, `app/CentreLook.hpp:58`, `app/CityRoutes.cpp:54`, `app/CityStatic.cpp:169`, `app/InspectorInternal.hpp:95` +6 more | `tests/SquareCrowdTests.cpp:1`, `tests/SquareSpotsTests.cpp:143` |
 | REQ-314 | Implemented | The metro dives below the centre: 8 m below the street east-west and 14 m north-south at the interchange, up again by ramps of three pieces no steeper… | `sim/include/mechapunk/sim/Centre.hpp:139`, `sim/include/mechapunk/sim/Centre.hpp:144`, `sim/include/mechapunk/sim/Centre.hpp:149`, `sim/include/mechapunk/sim/Centre.hpp:155`, `sim/include/mechapunk/sim/TrackLaying.hpp:67` +5 more | `tests/DeckHeightTests.cpp:3`, `tests/TransitGrowthTests.cpp:391`, `tests/TransitGrowthTests.cpp:415`, `tests/TransitGrowthTests.cpp:450`, `tests/TransitGrowthTests.cpp:485` |
-| REQ-315 | Implemented | The metro below the centre is drawn: ramps with walls and a tunnel mouth, no pier under a low ramp, the station with platforms, lamps and stairs up to… | `app/CityRobots.cpp:302`, `app/CityTrains.cpp:53`, `app/CityUnderground.cpp:1`, `app/CityView.cpp:571`, `app/Underground.cpp:1` +2 more | `tests/UndergroundTests.cpp:3` |
-| REQ-316 | Open | CC15 - Claims, limits, documents | — | — |
+| REQ-315 | Implemented | The metro below the centre is drawn: ramps with walls and a tunnel mouth, no pier under a low ramp, the station with platforms, lamps and stairs up to… | `app/CityRobots.cpp:302`, `app/CityTrains.cpp:53`, `app/CityUnderground.cpp:1`, `app/CityView.cpp:572`, `app/Underground.cpp:1` +2 more | `tests/UndergroundTests.cpp:3` |
+| REQ-316 | Implemented | City-wide proof of the centre (2026-12-29, save version 94), and the speed it costs. Below 25 pixels robots wear one shared fit of each piece but the… | `app/RobotCrowds.hpp:50`, `app/RobotCrowds.hpp:108`, `app/RoomSpots.hpp:41` | `tests/LoosePartsTests.cpp:23`, `tests/RobotCrowdsTests.cpp:113`, `tests/RoomSpotsTests.cpp:99` |
 
 ### construction.md
 

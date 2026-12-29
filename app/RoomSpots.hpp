@@ -35,12 +35,20 @@ struct RoomSpots {
 [[nodiscard]] std::pair<std::size_t, std::size_t> SpotRange(std::size_t count, std::size_t staffSpots,
                                                             bool staff);
 
+// The robots `AssignRoomSpots` has to look at, in the order of `robots`: those in
+// a room of `rooms`, on their way there, or leaving one they had a spot in. Few
+// of a city's, so it is one quick pass over them all for every picture.
+// REQ-316
+[[nodiscard]] std::vector<const RobotFrame*> RobotsNear(std::span<const RobotFrame> robots,
+                                                        const std::vector<const RoomPlan*>& rooms,
+                                                        const RoomSpots& before);
+
 // Gives the robots in or walking to `rooms` a spot each, in order of arrival,
 // so nobody shares one while another is free. A robot keeps the spot it had in
 // `before` while it stays, and while it walks away from it. On the `square`
 // newcomers look for company.
 // REQ-311
-[[nodiscard]] RoomSpots AssignRoomSpots(std::span<const RobotFrame> robots,
+[[nodiscard]] RoomSpots AssignRoomSpots(std::span<const RobotFrame* const> robots,
                                         const std::vector<const RoomPlan*>& rooms, sim::EntityId square,
                                         const RoomSpots& before);
 

@@ -245,8 +245,7 @@ The open tasks and their order are in section 8 of
 (REQ-242);
 then V, venues in construction (V1 → V2 → V4 → V5: REQ-253, 254, 256,
 257, V3 landed); (W, the object viewer, REQ-258..REQ-261 and REQ-293..REQ-296, is done);
-then CC, the civic centre (REQ-302..REQ-316 in order, `specs/008-civic-centre/`);
-then the rest of Y (Y2 → Y5 → Y9 → Y10: REQ-244, 247, 251, 252); then
+(CC, the civic centre, REQ-302..REQ-316, is done, 2026-12-29); then the rest of Y (Y2 → Y5 → Y9 → Y10: REQ-244, 247, 251, 252); then
 Z7, the rest rule (REQ-262). P (items) is paused (REQ-263).
 
 ## Known gaps and rough edges

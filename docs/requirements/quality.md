@@ -15,21 +15,23 @@ What and why: a figure measured once and written down does not stop the next cha
 
 ## Measured
 
-On the development PC on 2026-12-28, the best of three runs where time is measured.
+On the development PC on 2026-12-29, with the civic centre (REQ-302 to REQ-317), the best of three runs where time is measured.
 
-- Lines run: `sim/` 94.2% (15946 of 16929), `app/` 57.5% (11515 of 20036). What misses in `app/` is mostly what only draws or shows text: the statistics and inspector pages, robots and interiors drawn, the menus.
+- Lines run: `sim/` 94.9% (17856 of 18825), `app/` 62.5% (14763 of 23608). What misses in `app/` is mostly what only draws or shows text: the statistics and inspector pages, robots and interiors drawn, the menus.
 
-| View | New city: noon | New city: night | Grown city: noon | Grown city: night |
+| View | New city: noon | New city: night | Big city: noon | Big city: night |
 | --- | ---: | ---: | ---: | ---: |
-| Whole city | 9.1 ms | 8.3 ms | 18.0 ms | 12.9 ms |
-| District | 13.0 ms | 9.0 ms | 21.3 ms | 10.8 ms |
-| Low | 12.2 ms | 8.7 ms | 18.8 ms | 9.7 ms |
-| Street | 10.8 ms | 6.8 ms | 17.8 ms | 9.1 ms |
+| Whole city | 10.0 ms | 8.7 ms | 30.1 ms | 24.6 ms |
+| District | 14.7 ms | 9.5 ms | 30.7 ms | 20.8 ms |
+| Low | 14.0 ms | 9.2 ms | 28.1 ms | 18.9 ms |
+| Street | 13.3 ms | 8.2 ms | 30.9 ms | 20.0 ms |
 
 | New city | Minutes a second | Worst minute | Made in | Peak memory |
 | --- | ---: | ---: | ---: | ---: |
-| 10000 robots, 3 days | 1713 | 53 ms | 1.6 s | 51 MB |
-| 30000 robots, 1 day | 245 | 413 ms | 14.4 s | 123 MB |
+| 10000 robots, 3 days | 1912 | 43 ms | 1.4 s | 49 MB |
+| 30000 robots, 1 day | 242 | 410 ms | 14.3 s | 120 MB |
 
+- The big city stands in for the grown city measured on 2026-12-28 (18.0, 21.3, 18.8 and 17.8 ms at noon), whose save no longer loads: `mechapunk-sim --seed 1 --robots 50000 --minutes 1920 --save FILE`, 1014 buildings. It is heavier than a grown one; before the centre the same command gave 28 to 32 ms at noon. A town of 1000 days (seed 1, 263 buildings, 2982 robots) takes 8.9 to 21.4 ms.
+- Another program that holds the graphics card, even an idle one with 11 GB of its memory, makes the pictures 10 to 20% slower: close it before measuring.
 - The first views timed after a start take up to twice as long (20 ms instead of 9), so the check draws a round of all views before it times.
 - Peak memory was 40 MB and 86 MB when REQ-276 was measured (`simulation-speed.md`); what took the rest since has not been looked into.

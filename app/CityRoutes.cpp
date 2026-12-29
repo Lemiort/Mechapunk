@@ -157,8 +157,8 @@ std::optional<CityView::Placement> CityView::FollowRoute(const RobotFrame& robot
     Walk alight;
     Walk hall;
     const sim::RouteStep& first = steps.front();
-    const auto station = shapes_.find(first.building.value);
-    const bool alights = first.kind == sim::StepKind::Alight && station != shapes_.end();
+    const auto station = first.kind == sim::StepKind::Alight ? shapes_.find(first.building.value) : shapes_.end();
+    const bool alights = station != shapes_.end();
     if (alights) {
         const auto toWorld = [&](const std::vector<glm::vec3>& points, Walk& way) {
             for (const glm::vec3& point : points) {
@@ -171,8 +171,7 @@ std::optional<CityView::Placement> CityView::FollowRoute(const RobotFrame& robot
     const bool inHall = alights && current - steps.data() < 2;
     // Across the square, life size like those who sit there.
     // REQ-311
-    const auto crossed = rooms_.Find(current->room);
-    const bool onSquare = current->kind == sim::StepKind::Indoors && crossed && crossed->room->kind == sim::RoomKind::Square;
+    const bool onSquare = current->kind == sim::StepKind::Indoors && squarePlan_.room.IsValid() && current->room == squarePlan_.room;
     walk_ = route_detail::StepPoints(city_, steps, robot,
                                      route_detail::RouteWalks{.outWay = outWay,
                                                              .inWay = inWay,

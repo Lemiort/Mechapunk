@@ -5,6 +5,7 @@
 
 #include <cstddef>
 #include <optional>
+#include <span>
 #include <utility>
 #include <vector>
 
@@ -44,14 +45,15 @@ SquareCorner CityView::CornerOf(const sim::Building& square) const {
     return square.entrance == city_.centre->corners[2] ? SquareCorner::SouthWest : SquareCorner::SouthEast;
 }
 
-void CityView::GatherCrowd(const WorldFrame& frame, double renderTick) {
+void CityView::GatherCrowd(const WorldFrame& frame, std::span<const RobotFrame* const> near, double renderTick) {
     const RoomPlan* square = SquarePlan();
     if (square == nullptr) {
         return;
     }
     std::vector<SquareGuest> guests;
     std::vector<SquareLeaver> leavers;
-    for (const RobotFrame& robot : frame.robots) {
+    for (const RobotFrame* at : near) {
+        const RobotFrame& robot = *at;
         if (robot.location != square->room) {
             continue;
         }
@@ -83,13 +85,14 @@ CityView::RoomWays CityView::SquareWays(const sim::Building& square) const {
     return ways;
 }
 
-void CityView::SubmitSquareRobots(const WorldFrame& frame, double renderTick, const Selection& selection) {
+void CityView::SubmitSquareRobots(std::span<const RobotFrame* const> near, double renderTick, const Selection& selection) {
     const RoomPlan* square = SquarePlan();
     if (square == nullptr) {
         return;
     }
     const glm::vec3 middle = SquareMiddle();
-    for (const RobotFrame& robot : frame.robots) {
+    for (const RobotFrame* at : near) {
+        const RobotFrame& robot = *at;
         if (robot.location != square->room || robot.activity == sim::RobotActivity::Walking) {
             continue;
         }
