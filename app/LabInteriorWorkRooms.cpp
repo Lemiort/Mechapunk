@@ -224,8 +224,11 @@ void Racks(Unit& unit) {
         if (iu % 10 == 9) {
             return;  // A cross aisle.
         }
-        unit.Place(Ornament::Rack, u, v - 0.55F, Face::Door);
-        unit.Place(Ornament::Rack, u, v + 0.55F, Face::Window);
+        for (const bool door : {true, false}) {
+            if (unit.Place(Ornament::Rack, u, door ? v - 0.55F : v + 0.55F, door ? Face::Door : Face::Window)) {
+                unit.Last().paint = Paint::PanelLight;  // Steel, so that the cartons stand out.
+            }
+        }
     });
 }
 

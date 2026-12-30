@@ -8,6 +8,7 @@
 #include <expected>
 #include <filesystem>
 #include <memory>
+#include <map>
 #include <optional>
 #include <mutex>
 #include <string>
@@ -180,6 +181,10 @@ struct WorldFrame {
     // REQ-325
     std::vector<sim::Delivery> deliveries;
     std::int64_t courierFee{};
+    // What each warehouse has on its racks, all its rooms together, by building
+    // id; counted every ten minutes and shared by the frames between.
+    // REQ-329
+    std::shared_ptr<const std::map<std::uint64_t, sim::StockCounts>> warehouses;
 };
 
 // Runs a World on a SimulationThread. The world belongs to the worker while
@@ -285,6 +290,7 @@ private:
     std::shared_ptr<const EconomyFrame> economy_;
     std::shared_ptr<const std::vector<sim::DailyStats>> history_;
     std::shared_ptr<const std::vector<sim::Gang>> gangs_;
+    std::shared_ptr<const std::map<std::uint64_t, sim::StockCounts>> warehouses_;
     std::shared_ptr<const std::vector<sim::ChronicleEntry>> chronicle_;
     // Size and newest tick of the chronicle chronicle_ was copied from: an
     // entry is appended only by a notable event, and the oldest leaves only

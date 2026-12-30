@@ -103,6 +103,8 @@ void CompareNights(Stage& stage);
 void CompareShadows(Stage& stage);
 void CompareHours(Stage& stage);
 void CompareOpened(Stage& stage);
+// The warehouse with the most on its racks, open (REQ-329).
+void ShowWarehouse(Stage& stage);
 void Fly(Stage& stage);
 // The civic centre with its station and train (Centre.cpp).
 void ShowCentre(Stage& stage);

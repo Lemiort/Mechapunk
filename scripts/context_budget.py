@@ -303,6 +303,8 @@ MODULES = {
     "ui-theme": ["app/UiTheme.hpp", "app/UiTheme.cpp", "app/UiPanels.cpp"],
     "goods-pages": ["app/GoodsLists.hpp", "app/GoodsLists.cpp", "app/InspectorGoods.cpp",
                     "app/InspectorInternal.hpp", "tests/GoodsListsTests.cpp"],
+    "carton-shelves": ["app/CartonShelves.hpp", "app/CartonShelves.cpp", "tests/CartonShelvesTests.cpp",
+                       "app/KitLook.hpp", "app/BuildingKit.hpp"],
     "body-lists": ["app/BodyLists.hpp", "app/BodyLists.cpp", "tests/BodyListsTests.cpp"],
     "route-lists": ["app/RouteLists.hpp", "app/RouteLists.cpp", "tests/RouteListsTests.cpp"],
     "sockets": ["app/Sockets.hpp", "tests/SocketsTests.cpp"],

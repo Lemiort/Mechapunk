@@ -158,6 +158,7 @@ add_executable(
     PlanWaysTests.cpp
     LabInteriorTests.cpp
     LabWorkInteriorTests.cpp
+    CartonShelvesTests.cpp
     OrganizationListsTests.cpp
     ProjectListsTests.cpp
     RouteWalksTests.cpp

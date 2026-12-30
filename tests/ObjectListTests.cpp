@@ -102,7 +102,8 @@ TEST(ObjectList, GroupsFollowTheKind) {
 }
 
 TEST(ObjectList, UnusedOrnamentsAreThoseNoBuildingHas) {
-    std::set<Ornament> placed;
+    // Cartons are drawn from the stock, not planned with the building (REQ-329).
+    std::set<Ornament> placed{Ornament::Carton};
     const float floorHeight = PlanParamsOf(sim::Building{}).floorHeight;
     const auto missing = [&] {
         return std::ranges::any_of(OfKind(ObjectKind::Ornament), [&](const Object* object) {

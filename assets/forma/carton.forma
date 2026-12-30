@@ -1,0 +1,6 @@
+# The standard carton, 0.52 x 0.40 x 0.45 m: a cardboard box shut by two flaps
+# with a seam between them. Its label is carton_soft.forma.
+# Y-up in the game's axes, front toward +z, base on y = 0, centred on x and z.
+carton = box(0.52, 0.38, 0.45, at=(0, 0.19, 0))
+  | add(box(0.52, 0.03, 0.218, at=(0, 0.385, 0.116)))
+  | add(box(0.52, 0.03, 0.218, at=(0, 0.385, -0.116)))

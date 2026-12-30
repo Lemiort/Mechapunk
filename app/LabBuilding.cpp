@@ -2,10 +2,12 @@
 
 #include "LabBuilding.hpp"
 
+#include "CartonShelves.hpp"
 #include "CentreLook.hpp"
 #include "StreetFront.hpp"
 
 #include <algorithm>
+#include <cstddef>
 #include <cstdint>
 #include <iterator>
 #include <map>
@@ -24,6 +26,20 @@ namespace mechapunk {
 namespace {
 
 using glm::vec3;
+
+// A stock to show on the racks of an open warehouse, which here belongs to no city.
+sim::StockCounts ExampleStock() {
+    sim::StockCounts stock{};
+    stock.at(static_cast<std::size_t>(sim::ItemKind::Plate)) = 60;
+    stock.at(static_cast<std::size_t>(sim::ItemKind::Bottle)) = 160;
+    stock.at(static_cast<std::size_t>(sim::ItemKind::Meal)) = 420;
+    stock.at(static_cast<std::size_t>(sim::ItemKind::Snack)) = 640;
+    stock.at(static_cast<std::size_t>(sim::ItemKind::Coolant)) = 900;
+    stock.at(static_cast<std::size_t>(sim::ItemKind::Wrench)) = 12;
+    stock.at(static_cast<std::size_t>(sim::ItemKind::BodyPart)) = 24;
+    stock.at(static_cast<std::size_t>(sim::ItemKind::Garment)) = 16;
+    return stock;
+}
 
 }  // namespace
 
@@ -142,6 +158,22 @@ LabBuild BuildLabBuilding(const KitParams& params, std::span<const KitPiece> pie
             group.mesh = mesh;
             group.material = material;
             group.transforms.push_back(placed);
+        }
+    }
+    if (look.cutaway && !look.wireframe) {
+        // REQ-329
+        for (const KitDraw& draw : CartonDraws(CartonsOn(build.shown, ExampleStock()))) {
+            const Mesh* mesh = models.Of(draw);
+            if (mesh == nullptr) {
+                continue;
+            }
+            std::shared_ptr<const Material> material = palette.Get(draw.color, draw.finish, draw.pattern);
+            Group& group = groups[{mesh, material.get()}];
+            group.mesh = mesh;
+            group.material = material;
+            group.transforms.push_back({.position = draw.transform.position * unitsPerMeter,
+                                        .rotationDegrees = draw.transform.rotationDegrees,
+                                        .scale = draw.transform.scale * unitsPerMeter});
         }
     }
     if (!build.shown.empty()) {

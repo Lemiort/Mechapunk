@@ -490,6 +490,8 @@ private:
                                                          const sim::Building* rooms = nullptr) const;
     void SubmitInterior(RenderQueue& queue, const WorldFrame& frame,
                         double renderTick, const Selection& selection);
+    // The cartons on the racks of an open warehouse, by its stock.
+    void SubmitCartons(RenderQueue& queue, const WorldFrame& frame, const BuildingShape& shape, std::uint32_t floor);
     // Robots on the open floor, in id order per room: their spots and their
     // walk between sofa and bed at bedtime (CityRobots.cpp).
     void SubmitFloorRobots(RenderQueue& queue, const WorldFrame& frame,
@@ -566,6 +568,11 @@ private:
         std::vector<KitPiece> massing;
         std::vector<MeshBatch> walls;  // The massing, cut at the floor.
         std::vector<KitDraw> panes;    // The open floor's glass.
+        // The cartons on the racks up to the open floor, and the stock and
+        // the floor they were laid for. REQ-329
+        std::vector<MeshBatch> cartons;
+        sim::StockCounts stock{};
+        std::optional<std::uint32_t> cartonsFloor;
     };
     std::optional<OpenInterior> interior_;
     BuildingBatches buildings_;  // The finished buildings (REQ-286).

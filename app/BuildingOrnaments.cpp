@@ -24,7 +24,7 @@ const char* OrnamentName(Ornament ornament) {
         "sash_one", "sash_two", "sash_six", "surround", "grille", "window_unit", "box_fan", "brace", "bevel_down", "bevel_up",
         "bed", "bed_single", "sofa", "desk", "chair", "wardrobe", "kitchen", "fridge", "table", "toilet", "shower", "washbasin", "wall_screen", "shop_shelf", "shop_counter", "bench", "plant",
         "workbench", "machine", "rack", "seat_row", "hospital_bed", "door_frame", "door", "clothes_rack", "cafe_table", "stool", "bar_counter", "bar_shelf",
-        "food_counter", "emblem"};
+        "food_counter", "emblem", "carton"};
     return kNames.at(static_cast<std::size_t>(ornament));
 }
 
@@ -92,7 +92,8 @@ constexpr std::array<Modelled, kOrnaments> kModelled{{{.width = 1.0F, .height = 
                                                       {.width = 3.060F, .height = 1.070F, .depth = 0.720F},
                                                       {.width = 3.000F, .height = 2.200F, .depth = 0.450F},
                                                       {.width = 3.060F, .height = 2.600F, .depth = 0.900F},
-                                                      {.width = 11.500F, .height = 11.500F, .depth = 0.605F}}};
+                                                      {.width = 11.500F, .height = 11.500F, .depth = 0.605F},
+                                                      {.width = 0.520F, .height = 0.408F, .depth = 0.458F}}};
 
 // Sash windows, their grilles and surrounds were modelled round an opening
 // 1.0 x 1.7 m.

@@ -8,6 +8,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <filesystem>
+#include <map>
 #include <memory>
 #include <set>
 #include <string>
@@ -368,6 +369,32 @@ TEST(SimulationHost, CouriersAreInUniformOnTheirShift) {
     EXPECT_GT(atDepot, 0U);
     EXPECT_GT(out, 0U);
     EXPECT_GT(offShift, 0U);
+}
+
+// REQ-329: what stands on the racks of every warehouse.
+TEST(SimulationHost, AFrameHasTheStockOfEveryWarehouse) {
+    sim::World city = sim::World::Generate({.seed = 5, .robots = 2000});
+    std::map<std::uint64_t, sim::StockCounts> expected;
+    for (const sim::Building& building : city.State().city.buildings) {
+        for (const sim::Room& room : building.rooms) {
+            if (sim::IsWarehouse(room)) {
+                sim::StockCounts& stock = expected[building.id.value];
+                for (const sim::Item& item : city.State().items) {
+                    if (item.place == sim::ItemPlace::Room && item.where == room.id) {
+                        stock.at(static_cast<std::size_t>(item.kind)) += item.count;
+                    }
+                }
+            }
+        }
+    }
+    ASSERT_FALSE(expected.empty());
+    SimulationHost host(std::move(city));
+    const auto frame = host.LatestFrame();
+    ASSERT_NE(frame->warehouses, nullptr);
+    if (frame->tick < 10) {
+        EXPECT_EQ(*frame->warehouses, expected);
+    }
+    EXPECT_EQ(frame->warehouses->size(), expected.size());
 }
 
 // REQ-322: the goods of the place the player looks at, in a paused city too.

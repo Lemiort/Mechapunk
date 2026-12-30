@@ -397,7 +397,22 @@ void SimulationHost::Publish(bool fresh) {
     }
     if (copyShared) {
         gangs_ = std::make_shared<const std::vector<sim::Gang>>(world_.State().gangs);
+        // REQ-329
+        auto warehouses = std::make_shared<std::map<std::uint64_t, sim::StockCounts>>();
+        for (const sim::Building& building : world_.State().city.buildings) {
+            for (const sim::Room& room : building.rooms) {
+                if (!sim::IsWarehouse(room)) {
+                    continue;
+                }
+                sim::StockCounts& stock = (*warehouses)[building.id.value];
+                for (const sim::Item& item : world_.ItemsAt(room.id)) {
+                    stock.at(static_cast<std::size_t>(item.kind)) += item.count;
+                }
+            }
+        }
+        warehouses_ = std::move(warehouses);
     }
+    frame.warehouses = warehouses_;
     frame.gangs = gangs_;
     // The chronicle grows by one entry per notable event and drops the oldest
     // past kChronicleCap, so its size or newest tick changes exactly when an

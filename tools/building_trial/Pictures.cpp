@@ -3,7 +3,9 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdint>
 #include <format>
+#include <numeric>
 #include <print>
 #include <set>
 #include <vector>
@@ -243,6 +245,39 @@ void CompareOpened(Stage& stage) {
         stage.Frame(draw, camera, kNoon, target);
         stage.Shot(std::format("opened-after-{}", what));
     }
+}
+
+void ShowWarehouse(Stage& stage) {
+    const auto& stocks = *stage.frame_->warehouses;
+    const auto units = [](const auto& entry) { return std::accumulate(entry.second.begin(), entry.second.end(), std::int64_t{0}); };
+    const auto most = std::ranges::max_element(stocks, {}, units);
+    if (most == stocks.end()) {
+        std::println("no warehouse");
+        return;
+    }
+    const auto building = std::ranges::find(stage.buildings_, most->first, &TrialBuilding::id);
+    const vec3 middle{(building->low.x + building->high.x) * 0.5F, building->low.y, (building->low.z + building->high.z) * 0.5F};
+    std::println("warehouse {}: {} units", most->first, units(*most));
+    stage.open_ = sim::EntityId{building->id};
+    // The first racks stand behind the loading side, at the street.
+    const float facing = 90.0F * static_cast<float>(building->shape.facing);
+    const vec3 racks = middle + (Direction(facing, 0.0F) * (building->shape.halfDepth - (20.0F * kScale)));
+    struct Look {
+        const char* name;
+        float yaw;
+        float pitch;
+        float distance;
+    };
+    for (const Look& look : {Look{"above", 30.0F, 50.0F, 75.0F}, Look{"aisles", facing + 40.0F, 30.0F, 22.0F}, Look{"near", facing + 25.0F, 25.0F, 7.0F}}) {
+        const vec3 from = Direction(look.yaw, look.pitch);
+        const vec3 target = look.distance > 50.0F ? middle : racks;
+        const Camera camera(kWidth, kHeight, kFieldOfView, 0.02F, kFar, target + (from * look.distance * kScale), -from, {0.0F, 1.0F, 0.0F});
+        for (int frame = 0; frame < 8; ++frame) {
+            stage.Frame(Draw::Levels, camera, kNoon, middle);
+        }
+        stage.Shot(std::format("warehouse-{}", look.name));
+    }
+    stage.open_ = {};
 }
 
 void Fly(Stage& stage) {
