@@ -58,7 +58,7 @@ Box Drawn(const LooseItem& item) {
 }
 
 TEST(LooseParts, EveryDesignLiesOnTheGroundOverItsPlace) {
-    ASSERT_EQ(sim::Designs().size(), 77U);
+    ASSERT_EQ(sim::Designs().size(), 79U);
     for (const sim::Design& design : sim::Designs()) {
         const auto item = MakeLooseItem(Catalogue(), kRobots, design.name);
         ASSERT_TRUE(item.has_value()) << design.name << ": " << item.error();

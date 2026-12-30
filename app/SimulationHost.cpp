@@ -34,6 +34,16 @@ constexpr std::size_t kEventsPerRobot = 40;
 constexpr sim::Tick kSharedPeriod = 10;
 // Real seconds a minute lasts at least for a frame that is behind to be seen.
 constexpr double kLongMinuteSeconds = 0.1;
+
+// A leg of a delivery is walked on the clock, also after the shift's end.
+// REQ-328
+bool OnCourierShift(const sim::World& world, const sim::Robot& robot) {
+    if (robot.activity != sim::RobotActivity::Working && !robot.patrol.IsValid()) {
+        return false;
+    }
+    const auto job = world.Rooms().Find(robot.workspace);
+    return job && job->room->kind == sim::RoomKind::CourierDepot;
+}
 }  // namespace
 
 SimulationHost::SimulationHost(sim::World world)
@@ -444,7 +454,8 @@ void SimulationHost::Publish(bool fresh) {
                               .gang = robot.gang,
                               .arrests = robot.arrests,
                               .body = robot.body,
-                              .held = robot.held};
+                              .held = robot.held,
+                              .uniform = OnCourierShift(world_, robot)};
         switch (robot.activity) {
             case sim::RobotActivity::Resting:
                 ++frame.resting;

@@ -222,17 +222,23 @@ std::vector<RobotPiece> RobotLookBook::PiecesOf(const RobotChoice& choice) const
         const auto parts = partsOf(name);
         worn.insert(worn.end(), parts.begin(), parts.end());
     }
+    // The courier jacket has the hoodie's cut, and so what is under it fits as
+    // under the hoodie; no fit is named after the jacket. REQ-328
+    std::vector<std::string> cutAs = worn;
+    if (std::ranges::contains(worn, "CourierJacket")) {
+        cutAs.emplace_back("StreetHoodie");
+    }
     for (const std::string_view name : choice.slots) {
         const std::string_view own = StyleOf(name);
         for (const std::string& part : partsOf(name)) {
             if (own.empty() || !HiddenBy(part, own, choice.garments)) {
                 // Legs under a narrow skirt have a slimmer fit.
-                Wear(part, FitFor(part, style, worn), look);
+                Wear(part, FitFor(part, style, cutAs), look);
             }
         }
     }
     for (const std::string& part : worn) {
-        Wear(part, FitFor(part, style, worn), look);
+        Wear(part, FitFor(part, style, cutAs), look);
     }
     return look;
 }

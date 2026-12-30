@@ -586,7 +586,7 @@ void CityView::Submit(RenderQueue& queue, const WorldFrame& frame,
                              : placed->seated ? RobotAct::Sitting
                                               : RobotAct::Standing;
         if (cast != nullptr) {
-            cast->Add(robot.id.value, act, position, yaw, scale, selected);
+            cast->Add(robot.id.value, act, position, yaw, scale, selected, robot.uniform);
         }
         robotMarkers_.push_back(
             {.id = robot.id,

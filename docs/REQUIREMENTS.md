@@ -35,7 +35,7 @@ Code and tests carry bare tags (`// REQ-XXX` in C++, `# REQ-XXX` in scripts); `r
 | `requirements/building-levels.md` | Buildings drawn at three levels of detail by their distance, with shared facade tiles. | REQ-285..291 |
 | `requirements/testing-and-tooling.md` | Staged test worlds, population and functional methodology, the sanitized build. | REQ-173..182, 242 |
 | `requirements/quality.md` | How good the game must be: lines the tests run, pictures a second, speed and memory of the simulation, and the scripts that check it. | REQ-298..301 |
-| `requirements/goods-and-trade.md` | Goods made, imported, carried, sold, used up and broken: shops, venues' stock, body parts, customs, couriers. | REQ-322..327 |
+| `requirements/goods-and-trade.md` | Goods made, imported, carried, sold, used up and broken: shops, venues' stock, body parts, customs, couriers. | REQ-322..328 |
 | `requirements/civic-centre.md` | The central square, City Hall, the intercity station and its newcomers, life on the square, the metro below it. | REQ-302..316 |
 
 ## Open and paused
@@ -62,6 +62,7 @@ Code and tests carry bare tags (`// REQ-XXX` in C++, `# REQ-XXX` in scripts); `r
 | REQ-325 | Couriers and warehouses | Done | goods-and-trade.md |
 | REQ-326 | Exports | Done | goods-and-trade.md |
 | REQ-327 | The trade in figures | Done | goods-and-trade.md |
+| REQ-328 | The courier uniform | Done | goods-and-trade.md |
 | REQ-280 | AR4 - All parts packed and in the repository, with credits | Implemented | animated-robots.md |
 | REQ-281 | AR5 - Loading the parts, and the crowds that draw them | Implemented | animated-robots.md |
 | REQ-282 | AR6 - The city shows them: streets, trains, floors, movement, selection | Implemented | animated-robots.md |

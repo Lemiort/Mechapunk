@@ -257,11 +257,15 @@ TEST(RobotLook, TheVerdictSaysWhyTheGameHasNoSuchRobot) {
     hooded.garments = suit->garments;
     EXPECT_TRUE(JudgeRobot(hooded).hairHidden);
 
-    const auto clear = std::ranges::find(sim::Suits(), false, &sim::Suit::forNewRobots);
+    const auto clear = std::ranges::find(sim::Suits(), "RainRunner", &sim::Suit::name);
     ASSERT_NE(clear, sim::Suits().end());
     RobotChoice raincoat = standard();
     raincoat.garments = clear->garments;
     EXPECT_TRUE(JudgeRobot(raincoat).notForNewRobots);
+    RobotChoice courier = standard();  // REQ-328
+    courier.garments = sim::CourierUniform().garments;
+    EXPECT_TRUE(JudgeRobot(courier).notForNewRobots);
+    EXPECT_FALSE(JudgeRobot(courier).noSuit);
 }
 
 }  // namespace

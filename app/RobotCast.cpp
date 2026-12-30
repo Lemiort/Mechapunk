@@ -10,6 +10,7 @@
 #include "MeshInstanceRenderer.hpp"
 #include "RobotPictures.hpp"
 #include "RobotStore.hpp"
+#include "mechapunk/sim/Wardrobe.hpp"
 
 namespace mechapunk {
 void RobotCast::Begin(float frameSeconds, bool paused,
@@ -23,6 +24,7 @@ void RobotCast::Begin(float frameSeconds, bool paused,
     ++picture_;
     if (directory != directory_) {
         looks_.clear();
+        uniforms_.clear();
         directory_ = std::move(directory);
     }
     drawn_.clear();
@@ -30,20 +32,22 @@ void RobotCast::Begin(float frameSeconds, bool paused,
 }
 
 void RobotCast::Add(std::uint64_t id, RobotAct act, glm::vec3 position,
-                    float yawDegrees, float scale, bool selected) {
+                    float yawDegrees, float scale, bool selected, bool uniform) {
     if (store_ == nullptr || store_->Crowds() == nullptr ||
         directory_ == nullptr) {
         return;
     }
-    auto found = looks_.find(id);
-    if (found == looks_.end()) {
+    auto& looks = uniform ? uniforms_ : looks_;
+    auto found = looks.find(id);
+    if (found == looks.end()) {
         const auto info = directory_->find(id);
         if (info == directory_->end()) {
             return;
         }
-        found =
-            looks_.emplace(id, store_->Looks()->LookOf(info->second.worn))
-                .first;
+        const auto& worn = info->second.worn;
+        found = looks.emplace(id, uniform ? store_->Looks()->LookOf(sim::InCourierUniform(worn))
+                                          : store_->Looks()->LookOf(worn))
+                    .first;
     }
     const auto clip = store_->ClipIndex(RobotClipName(act));
     if (found->second.empty() || !clip) {

@@ -9,6 +9,7 @@
 #include <cstdint>
 #include <filesystem>
 #include <memory>
+#include <set>
 #include <string>
 #include <thread>
 #include <unordered_map>
@@ -332,6 +333,41 @@ TEST(SimulationHost, AFrameSaysWhatEveryRobotWears) {
         // Head, body and at least three garments.
         EXPECT_GE(info->worn.size(), 11U) << info->name;
     }
+}
+
+// REQ-328: a robot is in the courier uniform exactly while it is a courier at
+// work, at the depot or out with a delivery.
+TEST(SimulationHost, CouriersAreInUniformOnTheirShift) {
+    sim::World city = SmallCity();
+    const auto depots = city.Rooms().RoomsOfKind(sim::RoomKind::CourierDepot);
+    ASSERT_GE(depots.size(), 1U);
+    std::set<std::uint64_t> depotIds;
+    for (const auto& depot : depots) {
+        depotIds.insert(depot.room->id.value);
+    }
+    std::size_t atDepot = 0;
+    std::size_t out = 0;
+    std::size_t offShift = 0;
+    for (int part = 0; part < 48; ++part) {
+        city.RunFor(sim::kMinutesPerHour / 2);
+        auto copy = sim::World::FromState(city.State());
+        ASSERT_TRUE(copy.has_value()) << copy.error();
+        SimulationHost host(std::move(*copy));
+        const auto frame = host.LatestFrame();
+        ASSERT_EQ(frame->tick, city.CurrentTick());
+        for (const sim::Robot& robot : city.State().robots) {
+            const bool courier = depotIds.contains(robot.workspace.value);
+            const bool working = robot.activity == sim::RobotActivity::Working;
+            const bool delivering = robot.patrol.IsValid();
+            EXPECT_EQ(SimulationHost::FindRobot(*frame, robot.id)->uniform, courier && (working || delivering));
+            atDepot += courier && working && !delivering ? 1U : 0U;
+            out += courier && delivering ? 1U : 0U;
+            offShift += courier && !working && !delivering ? 1U : 0U;
+        }
+    }
+    EXPECT_GT(atDepot, 0U);
+    EXPECT_GT(out, 0U);
+    EXPECT_GT(offShift, 0U);
 }
 
 // REQ-322: the goods of the place the player looks at, in a paused city too.

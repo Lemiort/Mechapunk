@@ -117,4 +117,14 @@ TEST(GoodsLists, DeliveriesOnTheirWayComeFirst) {
     EXPECT_FALSE(rows[2].courier.IsValid());
 }
 
+// REQ-328
+TEST(GoodsLists, ABackpackSaysHowFullItIs) {
+    std::vector<sim::Item> goods{{.kind = sim::ItemKind::Garment, .place = sim::ItemPlace::Worn}};
+    EXPECT_EQ(mechapunk::BackpackText(goods, 40), "The backpack is empty.");
+    goods.push_back({.kind = sim::ItemKind::Meal, .count = 12, .place = sim::ItemPlace::Held});
+    EXPECT_EQ(mechapunk::BackpackText(goods, 40), "The backpack is 30% full.");
+    goods.back().count = 90;  // One large delivery may be more than a load.
+    EXPECT_EQ(mechapunk::BackpackText(goods, 40), "The backpack is 100% full.");
+}
+
 }  // namespace

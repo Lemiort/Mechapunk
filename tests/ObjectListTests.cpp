@@ -174,6 +174,7 @@ TEST(ObjectList, UsedPropsAreThoseTheGameNames) {
     }
 }
 
+// Or when couriers are seen in them. REQ-328
 TEST(ObjectList, RobotThingsAreUsedWhenNewRobotsCanGetThem) {
     std::set<std::string_view> worn;
     std::set<sim::WardrobeStyle> styles;
@@ -181,6 +182,8 @@ TEST(ObjectList, RobotThingsAreUsedWhenNewRobotsCanGetThem) {
         worn.insert(outfit.suit->garments.begin(), outfit.suit->garments.end());
         styles.insert(outfit.style);
     }
+    const sim::Suit& uniform = sim::CourierUniform();
+    worn.insert(uniform.garments.begin(), uniform.garments.end());
     for (const Object* object : OfKind(ObjectKind::Design)) {
         const sim::Design& design = sim::Designs().at(object->source);
         const bool can = design.kind == sim::ItemKind::Garment ? worn.contains(design.name)
@@ -188,7 +191,8 @@ TEST(ObjectList, RobotThingsAreUsedWhenNewRobotsCanGetThem) {
         EXPECT_EQ(object->used, can) << object->name;
     }
     for (const Object* object : OfKind(ObjectKind::Outfit)) {
-        EXPECT_EQ(object->used, sim::Outfits().at(object->source).suit->forNewRobots) << object->name;
+        const sim::Suit* suit = sim::Outfits().at(object->source).suit;
+        EXPECT_EQ(object->used, suit->forNewRobots || suit == &uniform) << object->name;
     }
     for (const Object& object : Objects()) {
         if (object.group == ObjectGroup::Buildings || object.group == ObjectGroup::Metro ||

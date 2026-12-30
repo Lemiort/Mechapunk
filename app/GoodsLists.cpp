@@ -106,6 +106,17 @@ std::vector<DeliveryRow> DeliveryRows(std::span<const sim::Delivery> deliveries)
     return rows;
 }
 
+std::string BackpackText(std::span<const sim::Item> goods, std::int64_t loadUnits) {
+    std::int64_t used = 0;
+    for (const sim::Item& item : goods) {
+        used += item.place == sim::ItemPlace::Held ? sim::SpaceOf(item.kind) * item.count : 0;
+    }
+    if (used == 0) {
+        return "The backpack is empty.";
+    }
+    return std::format("The backpack is {}% full.", std::clamp<std::int64_t>(100 * used / std::max<std::int64_t>(1, loadUnits), 1, 100));
+}
+
 // REQ-323
 std::vector<CustomsRow> CustomsRows(const sim::StockCounts& shelf, const sim::SimSettings& settings) {
     std::vector<CustomsRow> rows;

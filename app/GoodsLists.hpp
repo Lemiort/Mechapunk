@@ -75,4 +75,8 @@ struct DeliveryRow {
 // The ones on their way first, then those that wait, the oldest first.
 [[nodiscard]] std::vector<DeliveryRow> DeliveryRows(std::span<const sim::Delivery> deliveries);
 
+// How full a courier's backpack is, from the things on the robot.
+// REQ-328
+[[nodiscard]] std::string BackpackText(std::span<const sim::Item> goods, std::int64_t loadUnits);
+
 }  // namespace mechapunk

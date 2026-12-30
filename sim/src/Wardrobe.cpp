@@ -1,7 +1,7 @@
 // REQ-278: the wardrobe's tables and the look a robot is drawn with.
 //
 // The tables are hardcoded here because the headless runner has no assets
-// (research.md R11): the export's 43 garment labels, the 19 suits and their
+// (research.md R11): the export's 45 garment labels, the 20 suits and their
 // garments, and the body part designs are the game's shape, read from the
 // export once and fixed here. A look is drawn from a generator of its own per
 // robot (research.md R12), so no existing draw moves and a robot's look does
@@ -9,7 +9,9 @@
 
 #include "mechapunk/sim/Wardrobe.hpp"
 
+#include <algorithm>
 #include <optional>
+#include <span>
 #include <set>
 #include <string_view>
 #include <vector>
@@ -26,6 +28,9 @@ constexpr std::uint64_t kOutfitStream = 12;
 // What one body part or garment is worth at plain quality (data-model.md).
 constexpr std::uint32_t kBodyPartPrice = 40;
 constexpr std::uint32_t kGarmentPrice = 15;
+
+// The "Courier" suit is an everyday one of the export's.
+constexpr std::string_view kCourierUniform = "CourierUniform";
 
 // The design whose name is `name`, or nullptr when no design carries it.
 const Design* FindDesign(std::string_view name) {
@@ -68,7 +73,7 @@ const HeadDesigns& HeadDesignNames() {
     return head;
 }
 
-// The styles a suit is made for. Fifteen suits are made for all four; four are
+// The styles a suit is made for. Sixteen suits are made for all four; four are
 // made for one (data-model.md). Style-minor order is the enum's.
 std::vector<WardrobeStyle> StylesOf(std::string_view name) {
     if (name == "Detective") {
@@ -89,7 +94,7 @@ std::vector<WardrobeStyle> StylesOf(std::string_view name) {
 
 }  // namespace
 
-// The 77 designs: 34 body parts and the export's 43 garments. Body parts fill
+// The 79 designs: 34 body parts and the export's 45 garments. Body parts fill
 // a body slot; the head slots carry no style and the body slots one design per
 // style. Garments fill no body slot (the export's fit slots - head, outer,
 // waist - are what the view attaches by, research.md R13), so their slot is
@@ -166,7 +171,7 @@ const std::vector<Design>& Designs() noexcept {
          WardrobeStyle::Light, kBodyPartPrice},
         {"Body_Legs_Feminine", ItemKind::BodyPart, WardrobeSlot::Legs,
          WardrobeStyle::Feminine, kBodyPartPrice},
-        // The export's 43 garments, in its alphabetical order. Evening gown and
+        // The export's 45 garments, in its alphabetical order. Evening gown and
         // the Monk's are here though no suit wears them; the fishnets too.
         {"Cat-ear headset", ItemKind::Garment, std::nullopt, std::nullopt,
          kGarmentPrice},
@@ -175,6 +180,10 @@ const std::vector<Design>& Designs() noexcept {
         {"Clear raincoat", ItemKind::Garment, std::nullopt, std::nullopt,
          kGarmentPrice},
         {"Corset", ItemKind::Garment, std::nullopt, std::nullopt,
+         kGarmentPrice},
+        {"Courier backpack", ItemKind::Garment, std::nullopt, std::nullopt,
+         kGarmentPrice},
+        {"Courier jacket", ItemKind::Garment, std::nullopt, std::nullopt,
          kGarmentPrice},
         {"Detective belt", ItemKind::Garment, std::nullopt, std::nullopt,
          kGarmentPrice},
@@ -258,12 +267,12 @@ const std::vector<Design>& Designs() noexcept {
     return designs;
 }
 
-// The 19 suits, in the export's alphabetical order. A suit that hides the hair
+// The 20 suits, in the export's alphabetical order. A suit that hides the hair
 // under a hat or hood (Street and ShirtJoggers' beanie, RainRunner's kasa hat,
 // Detective's fedora) comes without hair; the cat-ear headset and the Diva's
 // feather pin sit on the head but do not hide it, so those suits keep their
 // hair (research.md R13). The clear raincoat's suit is not given to new
-// robots (research.md R10). One table, so an outfit's `suit` pointer is the
+// robots (research.md R10), nor is the courier uniform (REQ-328). One table, so an outfit's `suit` pointer is the
 // same in every table that names it.
 const std::vector<Suit>& Suits() noexcept {
     static const std::vector<Suit> suits = {
@@ -295,6 +304,11 @@ const std::vector<Suit>& Suits() noexcept {
          {"Netrunner bodysuit", "Techwear trousers", "Utility belt",
           "Chest harness", "Street sneakers"},
          true, true},
+        // Worn on shift, not owned. REQ-328
+        {kCourierUniform,
+         {"Courier jacket", "Courier backpack", "Street joggers",
+          "Street sneakers"},
+         true, false},
         {"Detective",
          {"Detective shirt", "Detective tie", "Detective waistcoat",
           "Detective trousers", "Detective belt", "Detective shoes",
@@ -345,7 +359,7 @@ const std::vector<Suit>& Suits() noexcept {
     return suits;
 }
 
-// The 64 outfits a style and a suit make: suit-major over the 19 suits in
+// The 68 outfits a style and a suit make: suit-major over the 20 suits in
 // alphabetical order, style-minor in the enum's order.
 const std::vector<Outfit>& Outfits() noexcept {
     static const std::vector<Outfit> outfits = [] {
@@ -362,7 +376,7 @@ const std::vector<Outfit>& Outfits() noexcept {
 }
 
 // The 60 outfits new robots get: every outfit but the clear raincoat's four
-// (research.md R10). The suit pointers are the `Suits()` table's, so an outfit
+// (research.md R10) and the courier uniform's four. The suit pointers are the `Suits()` table's, so an outfit
 // here and the same outfit in `Outfits()` share a suit pointer.
 const std::vector<Outfit>& OutfitsForNewRobots() noexcept {
     static const std::vector<Outfit> outfits = [] {
@@ -375,6 +389,23 @@ const std::vector<Outfit>& OutfitsForNewRobots() noexcept {
         return result;
     }();
     return outfits;
+}
+
+const Suit& CourierUniform() noexcept {
+    static const Suit& uniform = *std::ranges::find(Suits(), kCourierUniform, &Suit::name);
+    return uniform;
+}
+
+std::vector<std::string_view> InCourierUniform(std::span<const std::string_view> designs) {
+    std::vector<std::string_view> worn;
+    for (const std::string_view name : designs) {
+        const Design* design = FindDesign(name);
+        if (design != nullptr && design->kind == ItemKind::BodyPart) {
+            worn.push_back(name);
+        }
+    }
+    worn.insert(worn.end(), CourierUniform().garments.begin(), CourierUniform().garments.end());
+    return worn;
 }
 
 // The outfit a set of designs names. The styles of its body parts must agree;

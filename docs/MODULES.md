@@ -78,7 +78,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | timetable-queries | 14k | `Metro.hpp`, `Timetable.hpp`, `TimetableQueries.cpp`, `TimetableRideTests.cpp` |
 | items | 23k | `Items.hpp`, `Items.cpp`, `ItemTests.cpp`, `Ids.hpp`, `Random.hpp`, `City.hpp`, `World.hpp`, `Save.hpp`, `CityWorkplaceTypes.hpp` |
 | dressing | 5k | `Wardrobe.hpp`, `Dressing.cpp`, `ValidationItems.cpp`, `WorldInternal.hpp`, `DressingTests.cpp` |
-| wardrobe | 10k | `Wardrobe.hpp`, `Wardrobe.cpp`, `WardrobeTests.cpp` |
+| wardrobe | 11k | `Wardrobe.hpp`, `Wardrobe.cpp`, `WardrobeTests.cpp` |
 | stocking | 22k | `CityStocking.cpp`, `ItemTests.cpp`, `Items.hpp`, `Ids.hpp`, `Random.hpp`, `City.hpp`, `World.hpp`, `Save.hpp`, `CityWorkplaceTypes.hpp` |
 | trade-stock | 23k | `Trade.hpp`, `TradeRules.hpp`, `World.hpp`, `Items.hpp`, `TradeStock.cpp`, `TradeStockTests.cpp`, `LostGoods.hpp` |
 | trade-validation | 4k | `Trade.hpp`, `ValidationTrade.cpp` |
@@ -151,7 +151,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | graphics-settings | 9k | `GraphicsSettings.hpp`, `GraphicsSettings.cpp`, `GraphicsSettingsTests.cpp` |
 | updater | 22k | `Updater.hpp`, `Updater.cpp`, `UpdateFiles.hpp`, `UpdateApply.hpp`, `Process.hpp`, `main.cpp`, `UpdateVersionTests.cpp`, `UpdateFilesTests.cpp`, `UpdateApplyTests.cpp` |
 | ui-theme | 5k | `UiTheme.hpp`, `UiTheme.cpp`, `UiPanels.cpp` |
-| goods-pages | 7k | `GoodsLists.hpp`, `GoodsLists.cpp`, `InspectorGoods.cpp`, `InspectorInternal.hpp`, `GoodsListsTests.cpp` |
+| goods-pages | 8k | `GoodsLists.hpp`, `GoodsLists.cpp`, `InspectorGoods.cpp`, `InspectorInternal.hpp`, `GoodsListsTests.cpp` |
 | body-lists | 2k | `BodyLists.hpp`, `BodyLists.cpp`, `BodyListsTests.cpp` |
 | route-lists | 2k | `RouteLists.hpp`, `RouteLists.cpp`, `RouteListsTests.cpp` |
 | sockets | 1k | `Sockets.hpp`, `SocketsTests.cpp` |
@@ -325,7 +325,7 @@ anonymous namespace. `docs/MODULES.md` says which files to open for a task.
 | `Transit.cpp`, `Metro.hpp/.cpp` | Trip planning, the metro network, timetable, trains, `PlanDriverRun` |
 | `Guideway.hpp/.cpp` | The guideway graph (`TrackPoint`, `NodeSide`, `TrackEnd`, `TrackSegment`, `TrackCrossing`, `Platform`, `TrackMove`, `Guideway`) and what the graph answers: `LayLength`, `Straight`, `QuarterArc`, `PoseAt`, `NextMoves`, `Reversed`, `FindPath` (task N, step N1) |
 | `Items.hpp/.cpp` | Items as saved objects (`Item`, with the `design` a body part or a garment names, `ItemKind`, `Material`, `Quality`, `ItemPlace`), a kind's rules (`RulesOf`), wear, price and the name the game shows (`WearOf`, `PriceOf`, `ItemName`), and the `ItemIndex` cache of where the city's items are (task P, step P1; the designs and the worn place, REQ-278) |
-| `Wardrobe.hpp/.cpp` | The wardrobe's tables - the 77 designs (`Design`), the 19 suits (`Suit`) and the 64 outfits (`Outfit`), of which 60 are for new robots - and the look a robot is drawn with: `FindOutfit` matches a set of designs, `ChooseLook` draws each robot's look from a generator of its own (animated robots, REQ-278) |
+| `Wardrobe.hpp/.cpp` | The wardrobe's tables - the 79 designs (`Design`), the 20 suits (`Suit`) and the 68 outfits (`Outfit`), of which 60 are for new robots - and the look a robot is drawn with: `FindOutfit` matches a set of designs, `ChooseLook` draws each robot's look from a generator of its own (animated robots, REQ-278) |
 | `CityStocking.cpp` | `StockCity`: the stream a city's stock is drawn from and the first stocking of a city, by the targets of `TradeStock.cpp` |
 | `Trade.hpp`, `TradeSettings.hpp` | The books of goods (`GoodsBooks`, `Trade`), the index of what lies where (`StockIndex`) and the settings of goods (REQ-322) |
 | `TradeCustoms.cpp` | `TradeRules` at customs: its trains and shelf, what robots buy there, what a train takes abroad (`Export`), the fee and the money set aside for goods |
@@ -359,7 +359,7 @@ anonymous namespace. `docs/MODULES.md` says which files to open for a task.
 | `LineLists.hpp/.cpp` | Rows of the line and station pages: `FactsOf`, `PlatformsAt`, `LinesAt`, `LineName` |
 | `InspectorLine.cpp` | The metro line page and the station page |
 | `InspectorSquare.cpp` | The square's visitors and music, on its pages (REQ-313) |
-| `InspectorGoods.cpp`, `GoodsLists.hpp/.cpp` | The goods in a room or a robot's hands and its deliveries, on its page (REQ-322, REQ-325) |
+| `InspectorGoods.cpp`, `GoodsLists.hpp/.cpp` | The goods in a room or a robot's hands and its deliveries, and a courier's backpack, on its page (REQ-322, REQ-325, REQ-328) |
 | `StatisticsGoods.cpp` | The Goods tab of the statistics: a day's stock and trade, the kinds the city is short of, by-day plots (REQ-327) |
 | `CityDepots.cpp` | Metro depots: the shed on a depot building's roof and the curve into it (`FindDepot`, `AddDepot`), the old shed beyond the edge, `DepotWay` |
 | `CityMetroInternal.hpp` | Sizes and colors the metro's drawing shares |

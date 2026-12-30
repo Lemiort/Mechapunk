@@ -103,9 +103,9 @@ TEST(Wardrobe, EveryDesignHasItsOwnName) {
     // Torso, Arms, LeftHand, RightHand and Legs carry four each (one per
     // style) and the four head slots carry fourteen: 34 body parts.
     EXPECT_EQ(bodyParts, 34U);
-    // The export's 43 garment labels, Evening gown and the Monk's included.
-    EXPECT_EQ(garments, 43U);
-    EXPECT_EQ(sim::Designs().size(), 77U);
+    // The export's 45 garment labels, Evening gown and the Monk's included.
+    EXPECT_EQ(garments, 45U);
+    EXPECT_EQ(sim::Designs().size(), 79U);
 }
 
 // Every suit and outfit names existing designs: a suit's garments are
@@ -134,35 +134,36 @@ TEST(Wardrobe, SuitsAndOutfitsNameExistingDesigns) {
     }
 }
 
-// There are 64 outfits and 60 for new robots: 15 suits on all four styles
-// and four single styles, less the clear raincoat's four.
+// There are 68 outfits and 60 for new robots: 16 suits on all four styles
+// and four single styles, less the clear raincoat's and the courier uniform's.
 // REQ-278
-TEST(Wardrobe, ThereAre64OutfitsAnd60ForNewRobots) {
-    EXPECT_EQ(sim::Outfits().size(), 64U);
+TEST(Wardrobe, ThereAre68OutfitsAnd60ForNewRobots) {
+    EXPECT_EQ(sim::Outfits().size(), 68U);
     EXPECT_EQ(sim::OutfitsForNewRobots().size(), 60U);
-    EXPECT_EQ(sim::Suits().size(), 19U);
+    EXPECT_EQ(sim::Suits().size(), 20U);
 }
 
-// The clear raincoat's 4 are the ones left out: new robots get every outfit
-// but the raincoat suit's (research.md R10).
+// The clear raincoat's 4 and the courier uniform's 4 are the ones left out:
+// new robots get every other outfit (research.md R10, REQ-328).
 // REQ-278
-TEST(Wardrobe, TheClearRaincoatsFourAreTheOnesLeftOut) {
+TEST(Wardrobe, TheClearRaincoatAndTheCourierUniformAreLeftOut) {
     std::set<std::pair<sim::WardrobeStyle, std::string_view>> given;
     for (const sim::Outfit& outfit : sim::OutfitsForNewRobots()) {
         given.insert({outfit.style, outfit.suit->name});
     }
     std::size_t leftOut = 0;
     for (const sim::Outfit& outfit : sim::Outfits()) {
-        const bool wearsRaincoat = SuitWears(*outfit.suit, "Clear raincoat");
+        const bool special = SuitWears(*outfit.suit, "Clear raincoat") ||
+                             outfit.suit == &sim::CourierUniform();
         const bool isGiven =
             given.count({outfit.style, outfit.suit->name}) > 0;
-        EXPECT_EQ(isGiven, !wearsRaincoat)
+        EXPECT_EQ(isGiven, !special)
             << outfit.suit->name << " is given to new robots wrongly";
         if (!isGiven) {
             ++leftOut;
         }
     }
-    EXPECT_EQ(leftOut, 4U);
+    EXPECT_EQ(leftOut, 8U);
 }
 
 // A look chosen for a robot is always a valid outfit of one style: the
@@ -291,4 +292,29 @@ TEST(Wardrobe, TheOutfitIsFoundForASetOfDesigns) {
         detective.push_back(garment);
     }
     EXPECT_FALSE(sim::FindOutfit(detective).has_value());
+}
+
+// In the uniform a robot keeps its own head and body and wears the uniform's
+// outfit of its own style, whatever clothes it owns.
+// REQ-328
+TEST(Wardrobe, EveryRobotFitsTheCourierUniform) {
+    for (std::uint64_t robotId = 1; robotId <= 200; ++robotId) {
+        std::vector<std::string_view> own;
+        std::set<std::string_view> body;
+        for (const sim::WornDesign& worn : sim::LookItems(7, sim::EntityId{robotId})) {
+            own.push_back(worn.design);
+            if (worn.kind == sim::ItemKind::BodyPart) {
+                body.insert(worn.design);
+            }
+        }
+        const std::vector<std::string_view> dressed = sim::InCourierUniform(own);
+        const auto outfit = sim::FindOutfit(dressed);
+        ASSERT_TRUE(outfit.has_value()) << "robot " << robotId;
+        EXPECT_EQ(outfit->suit, &sim::CourierUniform());
+        EXPECT_EQ(outfit->style, sim::ChooseLook(7, robotId).outfit->style);
+        EXPECT_EQ(dressed.size(), body.size() + sim::CourierUniform().garments.size());
+        for (const std::string_view part : body) {
+            EXPECT_TRUE(std::set<std::string_view>(dressed.begin(), dressed.end()).contains(part)) << part;
+        }
+    }
 }

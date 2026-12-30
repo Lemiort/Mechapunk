@@ -504,7 +504,7 @@ std::optional<InspectorRequest> DrawRobot(const RobotFrame& robot,
     NeedBar("Fun", robot.needs.fun);
     DrawWear(robot);
     DrawBody(robot, frame.settings.body);
-    follow(DrawGoods(frame, city, robot.id, "Carries"));
+    follow(robot.uniform ? DrawBackpack(frame, city, robot.id) : DrawGoods(frame, city, robot.id, "Carries"));
     follow(DrawDeliveries(frame, city, robot.id));
     ImGui::Text("Credits: %lld", static_cast<long long>(robot.credits));
     if (robot.rentOwed > 0) {

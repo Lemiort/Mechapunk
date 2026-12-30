@@ -71,6 +71,10 @@ struct RobotFrame {
     // the robot holds.
     sim::Body body;
     std::vector<sim::HeldItem> held;
+    // A courier on its shift, at the depot or on its way: seen in the uniform,
+    // with the backpack.
+    // REQ-328
+    bool uniform{};
 };
 struct RobotInfo {
     std::string name;

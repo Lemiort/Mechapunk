@@ -994,6 +994,40 @@
    ]
   },
   {
+   "name": "CourierBackpack",
+   "file": "CourierBackpack.mpart",
+   "fits": [
+    "Standard",
+    "Heavy",
+    "Light",
+    "Feminine"
+   ],
+   "pictures": [
+    "CourierBackpack_BaseColor.jpg",
+    "CourierBackpack_Normal.jpg",
+    "CourierBackpack_ORM.jpg",
+    "CourierBackpack_Emissive.jpg"
+   ],
+   "emissiveStrength": 7
+  },
+  {
+   "name": "CourierJacket",
+   "file": "CourierJacket.mpart",
+   "fits": [
+    "Standard",
+    "Heavy",
+    "Light",
+    "Feminine"
+   ],
+   "pictures": [
+    "CourierJacket_BaseColor.jpg",
+    "CourierJacket_Normal.jpg",
+    "CourierJacket_ORM.jpg",
+    "CourierJacket_Emissive.jpg"
+   ],
+   "emissiveStrength": 7
+  },
+  {
    "name": "DetectiveBelt",
    "file": "DetectiveBelt.mpart",
    "fits": [
@@ -6591,6 +6625,246 @@
      "fit": "Light_underNeonQipao_underPlatformBoots_slimNeonQipao"
     }
    ]
+  },
+  {
+   "style": "Standard",
+   "suit": "CourierUniform",
+   "parts": [
+    {
+     "part": "Body_Arms",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Ears0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Ears1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Face0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandL",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandR",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Head",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Jaw0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Legs_1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Torso_1",
+     "fit": "Any"
+    },
+    {
+     "part": "CourierBackpack",
+     "fit": "Standard"
+    },
+    {
+     "part": "CourierJacket",
+     "fit": "Standard"
+    },
+    {
+     "part": "StreetJoggers",
+     "fit": "Standard_underStreetHoodie"
+    },
+    {
+     "part": "StreetSneakers",
+     "fit": "Standard_underStreetJoggers"
+    }
+   ]
+  },
+  {
+   "style": "Heavy",
+   "suit": "CourierUniform",
+   "parts": [
+    {
+     "part": "Body_Arms",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Ears0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Face1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandL",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandR",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Head",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Jaw1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Legs_1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Torso_1",
+     "fit": "Any"
+    },
+    {
+     "part": "CourierBackpack",
+     "fit": "Heavy"
+    },
+    {
+     "part": "CourierJacket",
+     "fit": "Heavy"
+    },
+    {
+     "part": "StreetJoggers",
+     "fit": "Heavy_underStreetHoodie"
+    },
+    {
+     "part": "StreetSneakers",
+     "fit": "Standard_underStreetJoggers"
+    }
+   ]
+  },
+  {
+   "style": "Light",
+   "suit": "CourierUniform",
+   "parts": [
+    {
+     "part": "Body_Arms",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Ears0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Face2",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandL",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandR",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Head",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Jaw1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Legs_1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Torso_1",
+     "fit": "Any"
+    },
+    {
+     "part": "CourierBackpack",
+     "fit": "Light"
+    },
+    {
+     "part": "CourierJacket",
+     "fit": "Light"
+    },
+    {
+     "part": "StreetJoggers",
+     "fit": "Light_underStreetHoodie"
+    },
+    {
+     "part": "StreetSneakers",
+     "fit": "Standard_underStreetJoggers"
+    }
+   ]
+  },
+  {
+   "style": "Feminine",
+   "suit": "CourierUniform",
+   "parts": [
+    {
+     "part": "Body_Arms",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Ears0",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Ears1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Face3",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandL",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_HandR",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Head",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Jaw3",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Legs_1",
+     "fit": "Any"
+    },
+    {
+     "part": "Body_Torso_1",
+     "fit": "Any"
+    },
+    {
+     "part": "CourierBackpack",
+     "fit": "Feminine"
+    },
+    {
+     "part": "CourierJacket",
+     "fit": "Feminine"
+    },
+    {
+     "part": "StreetJoggers",
+     "fit": "Feminine_underStreetHoodie"
+    },
+    {
+     "part": "StreetSneakers",
+     "fit": "Standard_underStreetJoggers"
+    }
+   ]
   }
  ],
  "designs": {
@@ -6881,6 +7155,12 @@
   ],
   "Monk wrap": [
    "MonkWrap"
+  ],
+  "Courier jacket": [
+   "CourierJacket"
+  ],
+  "Courier backpack": [
+   "CourierBackpack"
   ]
  },
  "walkStride": 1.286

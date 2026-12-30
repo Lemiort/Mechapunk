@@ -23,7 +23,9 @@ std::optional<InspectorRequest> DrawGoods(const WorldFrame& frame, const CityVie
     if (rows.empty()) {
         return result;
     }
-    theme::Section(title);
+    if (title != nullptr) {
+        theme::Section(title);
+    }
     if (!ImGui::BeginTable("goods", 4, ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerV)) {
         return result;
     }
@@ -60,6 +62,15 @@ std::optional<InspectorRequest> DrawGoods(const WorldFrame& frame, const CityVie
     }
     ImGui::EndTable();
     return result;
+}
+
+std::optional<InspectorRequest> DrawBackpack(const WorldFrame& frame, const CityView& city, sim::EntityId courier) {
+    if (frame.goodsAt != courier) {
+        return std::nullopt;  // The next frame has them.
+    }
+    theme::Section("Backpack");
+    ImGui::TextUnformatted(BackpackText(frame.goods, frame.settings.delivery.loadUnits).c_str());
+    return DrawGoods(frame, city, courier, nullptr);
 }
 
 // REQ-324

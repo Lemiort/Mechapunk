@@ -105,7 +105,7 @@ void CityView::SubmitSquareRobots(std::span<const RobotFrame* const> near, doubl
             const RobotAct act = figure->walking ? RobotAct::Walking
                                  : figure->seated ? RobotAct::Sitting
                                                   : RobotAct::Standing;
-            cast->Add(robot.id.value, act, origin, figure->yawDegrees, kS, robot.id == selection.robot);
+            cast->Add(robot.id.value, act, origin, figure->yawDegrees, kS, robot.id == selection.robot, robot.uniform);
         }
         robotMarkers_.push_back(
             {.id = robot.id, .position = origin + glm::vec3{0.0F, 0.9F * kS, 0.0F}, .radius = 0.6F * kS});

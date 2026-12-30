@@ -66,7 +66,7 @@ struct Design {
 
 // A suit: a name, the garments it wears, whether it allows hair (a hat or hood
 // that hides the hair comes without hair, R13), and whether new robots get it
-// (the clear raincoat's suit is not given to them, R10).
+// (the clear raincoat's and the courier uniform are not given to them, R10).
 // REQ-278
 struct Suit {
     std::string_view name;
@@ -98,24 +98,34 @@ struct Look {
     bool hasHair;
 };
 
-// The 77 designs: 34 body parts and the export's 43 garments. Filled from the
+// The 79 designs: 34 body parts and the export's 45 garments. Filled from the
 // export's parts.json (task T019); the table is the source of truth, so a
 // design's name, slot and style are read from here and nowhere else.
 // REQ-278
 [[nodiscard]] const std::vector<Design>& Designs() noexcept;
 
-// The 19 suits, in the export's alphabetical order.
+// The 20 suits, in the export's alphabetical order.
 // REQ-278
 [[nodiscard]] const std::vector<Suit>& Suits() noexcept;
 
-// The 64 outfits a style and a suit make: suit-major, style-minor.
+// The 68 outfits a style and a suit make: suit-major, style-minor.
 // REQ-278
 [[nodiscard]] const std::vector<Outfit>& Outfits() noexcept;
 
 // The 60 outfits new robots get: every outfit but the clear raincoat's four
-// (research.md R10).
+// (research.md R10) and the courier uniform's four.
 // REQ-278
 [[nodiscard]] const std::vector<Outfit>& OutfitsForNewRobots() noexcept;
+
+// What a courier is seen in on its shift, whatever clothes it owns. No robot
+// has it as an item.
+// REQ-328
+[[nodiscard]] const Suit& CourierUniform() noexcept;
+
+// The body parts among `designs`, in the courier uniform. The names of the
+// uniform's garments outlive the call; the others are the caller's.
+// REQ-328
+[[nodiscard]] std::vector<std::string_view> InCourierUniform(std::span<const std::string_view> designs);
 
 // The outfit a set of designs names: a robot's body parts and garments
 // together. The styles of its body parts must agree, some suit must wear every

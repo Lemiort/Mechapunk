@@ -120,13 +120,16 @@ std::vector<Object> MakeObjects() {
         worn.insert(outfit.suit->garments.begin(), outfit.suit->garments.end());
         styles.insert(outfit.style);
     }
+    // REQ-328
+    const sim::Suit& uniform = sim::CourierUniform();
+    worn.insert(uniform.garments.begin(), uniform.garments.end());
     const std::vector<sim::Outfit>& outfits = sim::Outfits();
     constexpr std::array<const char*, 4> kBodyStyles{"standard", "heavy", "light", "feminine"};
     for (std::size_t index = 0; index < outfits.size(); ++index) {
         const sim::Outfit& outfit = outfits.at(index);
         add(ObjectGroup::Robots,
             std::format("{}, {}", Words(outfit.suit->name), kBodyStyles.at(static_cast<std::size_t>(outfit.style))),
-            ObjectKind::Outfit, index, outfit.suit->forNewRobots);
+            ObjectKind::Outfit, index, outfit.suit->forNewRobots || outfit.suit == &uniform);
     }
     const std::vector<sim::Design>& designs = sim::Designs();
     for (std::size_t index = 0; index < designs.size(); ++index) {

@@ -209,7 +209,8 @@ void CityView::SubmitFloorRobots(RenderQueue& queue, const WorldFrame& frame,
                                  : spot.pose == Pose::Sitting ? RobotAct::Sitting
                                                               : RobotAct::Standing;
             if (cast != nullptr) {
-                cast->Add(robot.value, act, origin, spot.yawDegrees + yawOffset, kS, selected);
+                cast->Add(robot.value, act, origin, spot.yawDegrees + yawOffset, kS, selected,
+                          robotFrame != nullptr && robotFrame->uniform);
             }
             if (spot.item) {
                 SubmitModel(queue, Prop(spot.item->kind),
