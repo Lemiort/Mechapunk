@@ -381,6 +381,7 @@ void SimulationHost::Publish(bool fresh) {
         economy->supplyMarket = state.economy.supplyMarket;
         economy->today = state.today;
         economy->history = history_;
+        economy->kinds = KindRows(state.trade);
         economy->owners = owners_;
         economy_ = std::move(economy);
     }

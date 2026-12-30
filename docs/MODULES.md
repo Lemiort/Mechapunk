@@ -47,9 +47,10 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | founding | 23k | `World.hpp`, `Economy.hpp`, `EconomyInternal.hpp`, `Founding.cpp`, `Banks.cpp`, `Corporations.cpp`, `BanksTests.cpp` |
 | units | 20k | `World.hpp`, `Economy.hpp`, `EconomyInternal.hpp`, `Units.cpp`, `VenueTests.cpp` |
 | venue-firms | 21k | `World.hpp`, `Economy.hpp`, `EconomyInternal.hpp`, `VenueFirms.cpp`, `VenueFirmsTests.cpp` |
-| courier-firms | 17k | `World.hpp`, `Trade.hpp`, `Economy.hpp`, `CourierFirms.cpp`, `CourierFirmsTests.cpp` |
+| courier-firms | 18k | `World.hpp`, `Trade.hpp`, `Economy.hpp`, `CourierFirms.cpp`, `CourierFirmsTests.cpp` |
 | statistics | 23k | `Economy.hpp`, `EconomyInternal.hpp`, `EconomyStatistics.cpp`, `Statistics.hpp`, `StatisticsInternal.hpp`, `Statistics.cpp`, `StatisticsChronicle.cpp`, `StatisticsConstruction.cpp` |
 | statistics-transport | 3k | `StatisticsInternal.hpp`, `StatisticsTransport.cpp`, `LineLists.hpp` |
+| statistics-goods | 7k | `StatisticsInternal.hpp`, `StatisticsGoods.cpp`, `GoodsLists.hpp`, `Trade.hpp`, `StatisticsGoodsTests.cpp` |
 | careers | 23k | `World.hpp`, `Careers.hpp`, `Construction.hpp`, `Careers.cpp`, `Venues.hpp`, `Venues.cpp`, `CareersTests.cpp` |
 | careers-wages | 10k | `World.hpp`, `Careers.hpp`, `CareersWagesTests.cpp` |
 | careers-homes | 14k | `World.hpp`, `Careers.hpp`, `FreeHomes.hpp`, `CareersHomes.cpp`, `CareersHomesTests.cpp` |
@@ -79,12 +80,13 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | dressing | 5k | `Wardrobe.hpp`, `Dressing.cpp`, `ValidationItems.cpp`, `WorldInternal.hpp`, `DressingTests.cpp` |
 | wardrobe | 10k | `Wardrobe.hpp`, `Wardrobe.cpp`, `WardrobeTests.cpp` |
 | stocking | 22k | `CityStocking.cpp`, `ItemTests.cpp`, `Items.hpp`, `Ids.hpp`, `Random.hpp`, `City.hpp`, `World.hpp`, `Save.hpp`, `CityWorkplaceTypes.hpp` |
-| trade-stock | 24k | `Trade.hpp`, `TradeRules.hpp`, `World.hpp`, `Items.hpp`, `TradeStock.cpp`, `ValidationTrade.cpp`, `TradeStockTests.cpp`, `LostGoods.hpp` |
+| trade-stock | 23k | `Trade.hpp`, `TradeRules.hpp`, `World.hpp`, `Items.hpp`, `TradeStock.cpp`, `TradeStockTests.cpp`, `LostGoods.hpp` |
+| trade-validation | 4k | `Trade.hpp`, `ValidationTrade.cpp` |
 | trade-use | 22k | `Trade.hpp`, `TradeRules.hpp`, `World.hpp`, `Body.hpp`, `TradeUse.cpp`, `TradeParts.cpp`, `TradeUseTests.cpp` |
 | customs | 24k | `Trade.hpp`, `TradeSettings.hpp`, `TradeRules.hpp`, `World.hpp`, `TradeCustoms.cpp`, `TradeCustomsTests.cpp` |
-| making | 21k | `Trade.hpp`, `TradeSettings.hpp`, `TradeRules.hpp`, `World.hpp`, `TradeMaking.cpp`, `TradeMakingTests.cpp` |
-| orders | 23k | `Trade.hpp`, `TradeSettings.hpp`, `TradeRules.hpp`, `World.hpp`, `TradeOrders.cpp`, `TradeOrdersTests.cpp` |
-| warehouses | 19k | `Trade.hpp`, `TradeSettings.hpp`, `TradeRules.hpp`, `World.hpp`, `TradeWarehouses.cpp`, `TradeExportsTests.cpp` |
+| making | 22k | `Trade.hpp`, `TradeSettings.hpp`, `TradeRules.hpp`, `World.hpp`, `TradeMaking.cpp`, `TradeMakingTests.cpp` |
+| orders | 24k | `Trade.hpp`, `TradeSettings.hpp`, `TradeRules.hpp`, `World.hpp`, `TradeOrders.cpp`, `TradeOrdersTests.cpp` |
+| warehouses | 20k | `Trade.hpp`, `TradeSettings.hpp`, `TradeRules.hpp`, `World.hpp`, `TradeWarehouses.cpp`, `TradeExportsTests.cpp` |
 | couriers | 21k | `Trade.hpp`, `TradeRules.hpp`, `World.hpp`, `TradeCouriers.cpp`, `TradeCouriersTests.cpp` |
 | saves | 20k | `Save.hpp`, `Save.cpp`, `Migrations.hpp`, `Migrations.cpp`, `SaveTests.cpp`, `SaveFixtureTests.cpp` |
 | settings | 20k | `Settings.hpp`, `CentreSettings.hpp`, `TradeSettings.hpp`, `Settings.cpp`, `SettingsTests.cpp` |
@@ -149,7 +151,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | graphics-settings | 9k | `GraphicsSettings.hpp`, `GraphicsSettings.cpp`, `GraphicsSettingsTests.cpp` |
 | updater | 22k | `Updater.hpp`, `Updater.cpp`, `UpdateFiles.hpp`, `UpdateApply.hpp`, `Process.hpp`, `main.cpp`, `UpdateVersionTests.cpp`, `UpdateFilesTests.cpp`, `UpdateApplyTests.cpp` |
 | ui-theme | 5k | `UiTheme.hpp`, `UiTheme.cpp`, `UiPanels.cpp` |
-| goods-pages | 6k | `GoodsLists.hpp`, `GoodsLists.cpp`, `InspectorGoods.cpp`, `InspectorInternal.hpp`, `GoodsListsTests.cpp` |
+| goods-pages | 7k | `GoodsLists.hpp`, `GoodsLists.cpp`, `InspectorGoods.cpp`, `InspectorInternal.hpp`, `GoodsListsTests.cpp` |
 | body-lists | 2k | `BodyLists.hpp`, `BodyLists.cpp`, `BodyListsTests.cpp` |
 | route-lists | 2k | `RouteLists.hpp`, `RouteLists.cpp`, `RouteListsTests.cpp` |
 | sockets | 1k | `Sockets.hpp`, `SocketsTests.cpp` |
@@ -173,7 +175,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | staged-crime | 6k | `Staged.hpp`, `StagedCrimeTests.cpp` |
 | staged-life | 5k | `Staged.hpp`, `StagedLifeTests.cpp` |
 | staged-city | 10k | `Staged.hpp`, `StagedCityTests.cpp` |
-| functional | 4k | `Functional.hpp`, `Functional.cpp`, `CityHousingClaims.cpp`, `MetroGrowthClaims.cpp` |
+| functional | 5k | `Functional.hpp`, `Functional.cpp`, `CityHousingClaims.cpp`, `MetroGrowthClaims.cpp`, `GoodsClaims.cpp` |
 | gang-lists | 5k | `GangLists.hpp`, `GangLists.cpp`, `GangListsTests.cpp` |
 | chronicle-lists | 9k | `ChronicleLists.hpp`, `ChronicleLists.cpp`, `ChronicleListsTests.cpp` |
 | chronicle | 20k | `Chronicle.hpp`, `Chronicle.cpp`, `ChronicleTests.cpp`, `StagedCityTests.cpp`, `World.hpp` |
@@ -358,6 +360,7 @@ anonymous namespace. `docs/MODULES.md` says which files to open for a task.
 | `InspectorLine.cpp` | The metro line page and the station page |
 | `InspectorSquare.cpp` | The square's visitors and music, on its pages (REQ-313) |
 | `InspectorGoods.cpp`, `GoodsLists.hpp/.cpp` | The goods in a room or a robot's hands and its deliveries, on its page (REQ-322, REQ-325) |
+| `StatisticsGoods.cpp` | The Goods tab of the statistics: a day's stock and trade, the kinds the city is short of, by-day plots (REQ-327) |
 | `CityDepots.cpp` | Metro depots: the shed on a depot building's roof and the curve into it (`FindDepot`, `AddDepot`), the old shed beyond the edge, `DepotWay` |
 | `CityMetroInternal.hpp` | Sizes and colors the metro's drawing shares |
 | `CityRobots.cpp` | Spots in rooms, ways out of rooms, `RobotPosition`, `FollowWalk` |

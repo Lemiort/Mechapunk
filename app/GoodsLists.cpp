@@ -57,6 +57,33 @@ std::string BatchText(const sim::Batch& batch, const sim::SimSettings& settings)
                        std::min<std::int64_t>(100, batch.minutesDone * 100 / sim::WorkOf(settings, batch)));
 }
 
+// REQ-327
+std::vector<KindRow> KindRows(const sim::Trade& trade) {
+    std::vector<KindRow> rows;
+    for (std::size_t at = 0; at != sim::kItemKindCount; ++at) {
+        const auto kind = static_cast<sim::ItemKind>(at);
+        const sim::GoodsCount& count = trade.yesterday.Of(kind);
+        const std::int64_t wanted = trade.wanted.at(at);
+        if (wanted == 0 && trade.stock.at(at) == 0 && count == sim::GoodsCount{}) {
+            continue;
+        }
+        std::optional<std::int64_t> percent;
+        if (wanted > 0) {
+            percent = trade.ready.at(at) * 100 / wanted;
+        }
+        rows.push_back({.name = NameOf(sim::Item{.kind = kind}),
+                        .made = count.made,
+                        .imported = count.imported,
+                        .gone = count.used + count.broken,
+                        .exported = count.exported,
+                        .stock = trade.stock.at(at),
+                        .readyPercent = percent,
+                        .isShort = percent && *percent < 50});
+    }
+    std::ranges::stable_sort(rows, {}, [](const KindRow& row) { return row.readyPercent.value_or(101); });
+    return rows;
+}
+
 // REQ-325
 std::vector<DeliveryRow> DeliveryRows(std::span<const sim::Delivery> deliveries) {
     std::vector<DeliveryRow> rows;

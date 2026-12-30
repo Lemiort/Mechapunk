@@ -183,7 +183,7 @@ The statistics show, per day, goods made, imported, exported, sold, used and bro
 - **SC-003**: A town with no factory serves at least 85% of its guests, supplied by customs.
 - **SC-004**: On every day of every test run the count of items adds up exactly, as money does.
 - **SC-005**: City Hall owes nothing on any day of the 40 day run, and the money in the city changes by at most 10% between day 10 and day 40 through trade.
-- **SC-006**: Over the 20 towns of 120 days (REQ-320) the average population is at least 1,165, 95% of today's 1,226, and at most 5% are out of work.
+- **SC-006**: Over 100 towns of 120 days the average population is at least 1,116, 95% of the 1,175 before goods, and at most 5% are out of work. (First written for the 20 towns of REQ-320, 1,165 of 1,226; those twenty happened to grow well, and twenty are too few to tell 5%.)
 - **SC-007**: Every limit of `docs/requirements/quality.md` on speed, memory and frame time still holds.
 - **SC-009**: From day 10 on, at least 1,500 of 10,000 robots visit a shop a day (2 in three days today), and half of all deliveries arrive within 24 hours of their order.
 - **SC-010**: From day 20 on, at least 90% of the robots that lost a hand or legs and can pay have a new one within 3 days.

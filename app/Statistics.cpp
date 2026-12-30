@@ -573,6 +573,10 @@ std::optional<InspectorRequest> DrawStatistics(StatisticsView& view, const World
                 DrawEconomy(history);
                 ImGui::EndTabItem();
             }
+            if (ImGui::BeginTabItem("Goods")) {
+                DrawGoodsTrade(history, frame);
+                ImGui::EndTabItem();
+            }
             if (ImGui::BeginTabItem("Society")) {
                 DrawSociety(history);
                 ImGui::EndTabItem();

@@ -4,6 +4,7 @@
 // REQ-322
 
 #include <cstdint>
+#include <optional>
 #include <span>
 #include <string>
 #include <vector>
@@ -45,6 +46,22 @@ struct CustomsRow {
     std::int64_t fee{};
 };
 [[nodiscard]] std::vector<CustomsRow> CustomsRows(const sim::StockCounts& shelf, const sim::SimSettings& settings);
+
+// A kind of goods in the statistics: what a day did to it, what there is, and
+// how much of what the city's rooms should have is there.
+// REQ-327
+struct KindRow {
+    std::string name;
+    std::int64_t made{};
+    std::int64_t imported{};
+    std::int64_t gone{};  // Used up or broken.
+    std::int64_t exported{};
+    std::int64_t stock{};
+    std::optional<std::int64_t> readyPercent;  // None if no room wants any.
+    bool isShort{};                            // Less than half of it.
+};
+// The shortest first; kinds that no room wants and nobody had are left out.
+[[nodiscard]] std::vector<KindRow> KindRows(const sim::Trade& trade);
 
 // A delivery on the page of a room or a courier.
 // REQ-325

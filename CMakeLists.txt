@@ -154,6 +154,7 @@ add_executable(mechapunk
     app/StatisticsChronicle.cpp
     app/StatisticsConstruction.cpp
     app/StatisticsTransport.cpp
+    app/StatisticsGoods.cpp
     app/Statistics.cpp
     app/Updater.cpp
     app/Rain.cpp

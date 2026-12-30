@@ -128,11 +128,39 @@ struct Delivery {
     bool operator==(const Delivery&) const = default;
 };
 
+// A finished day in the statistics: all kinds together.
+// REQ-327
+struct GoodsDay {
+    GoodsCount all;
+    std::int64_t stock{};  // When the day ended.
+    std::int64_t guestsServed{};
+    std::int64_t guestsUnserved{};
+    std::int64_t shoppers{};
+    std::int64_t importers{};
+    std::int64_t importCost{};  // With the fees.
+    std::int64_t customsFees{};
+    std::int64_t exportIncome{};
+    std::int64_t makerIncome{};
+    std::int64_t deliveries{};
+    std::int64_t deliveriesInTime{};
+    std::int64_t courierFees{};
+
+    bool operator==(const GoodsDay&) const = default;
+};
+// `stock`: what there was of each kind when the day of these books ended.
+[[nodiscard]] GoodsDay DayOf(const GoodsBooks& books, const StockCounts& stock);
+
 struct Trade {
     GoodsBooks today;
     GoodsBooks yesterday;
     // Units of each kind when `today` began.
     StockCounts stock{};
+    // What the rooms of the city, homes apart, should have had of each kind when
+    // `today` began, and how much of that was there: neither what another room
+    // has too much of nor a part in another style stands for it.
+    // REQ-327
+    StockCounts wanted{};
+    StockCounts ready{};
     // What customs has to sell. It is not the city's until it is bought.
     // REQ-323
     StockCounts customs{};

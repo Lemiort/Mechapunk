@@ -11,6 +11,7 @@ add_executable(sim_tests
     TradeMakingTests.cpp
     TradeOrdersTests.cpp
     TradeExportsTests.cpp
+    StatisticsGoodsTests.cpp
     TradeCouriersTests.cpp
     CourierFirmsTests.cpp
     WardrobeTests.cpp
@@ -229,6 +230,7 @@ add_executable(functional_tests
     functional/CentreClaims.cpp
     functional/CityHousingClaims.cpp
     functional/MetroGrowthClaims.cpp
+    functional/GoodsClaims.cpp
 )
 target_link_libraries(functional_tests PRIVATE mechapunk::sim GTest::gtest_main)
 gtest_discover_tests(functional_tests PROPERTIES LABELS functional DISCOVERY_TIMEOUT 60)

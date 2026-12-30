@@ -9,6 +9,7 @@
 
 #include "mechapunk/sim/GameTime.hpp"
 #include "mechapunk/sim/Ids.hpp"
+#include "mechapunk/sim/Trade.hpp"
 
 namespace mechapunk::sim {
 // The central bank's rate, in units of 1/10000 a night: it starts here and
@@ -264,6 +265,8 @@ struct DailyStats {
     std::int64_t priceIndex{1000};
     // Gangs and crime statistics.
     std::int64_t gangMembers{};
+    // Filled in last that night, when the books of goods are closed. REQ-327
+    GoodsDay goods;
 };
 
 struct Economy {

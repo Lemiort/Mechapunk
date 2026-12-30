@@ -1,7 +1,7 @@
 {
    "format": "mechapunk-save",
-   "version": 100,
-   "gameVersion": "0.100.0",
+   "version": 101,
+   "gameVersion": "0.101.0",
    "world": {
       "tick": 28440,
       "seed": 11,
@@ -33680,7 +33680,33 @@
             "openVenues": 8,
             "emptyUnits": 1,
             "priceIndex": 994,
-            "gangMembers": 1
+            "gangMembers": 1,
+            "goods": {
+               "all": {
+                  "brought": 0,
+                  "made": 204,
+                  "imported": 66,
+                  "delivered": 0,
+                  "exported": 16,
+                  "sold": 66,
+                  "used": 140,
+                  "broken": 0,
+                  "scrapped": 0,
+                  "writtenOff": 0
+               },
+               "stock": 3165,
+               "guestsServed": 5,
+               "guestsUnserved": 0,
+               "shoppers": 0,
+               "importers": 21,
+               "importCost": 405,
+               "customsFees": 74,
+               "exportIncome": 48,
+               "makerIncome": 0,
+               "deliveries": 1,
+               "deliveriesInTime": 1,
+               "courierFees": 8
+            }
          },
          {
             "day": 2,
@@ -33809,7 +33835,33 @@
             "openVenues": 8,
             "emptyUnits": 1,
             "priceIndex": 987,
-            "gangMembers": 1
+            "gangMembers": 1,
+            "goods": {
+               "all": {
+                  "brought": 0,
+                  "made": 0,
+                  "imported": 103,
+                  "delivered": 0,
+                  "exported": 24,
+                  "sold": 103,
+                  "used": 119,
+                  "broken": 0,
+                  "scrapped": 0,
+                  "writtenOff": 0
+               },
+               "stock": 3125,
+               "guestsServed": 6,
+               "guestsUnserved": 0,
+               "shoppers": 0,
+               "importers": 32,
+               "importCost": 731,
+               "customsFees": 132,
+               "exportIncome": 72,
+               "makerIncome": 0,
+               "deliveries": 0,
+               "deliveriesInTime": 0,
+               "courierFees": 0
+            }
          },
          {
             "day": 3,
@@ -33938,7 +33990,33 @@
             "openVenues": 8,
             "emptyUnits": 1,
             "priceIndex": 981,
-            "gangMembers": 1
+            "gangMembers": 1,
+            "goods": {
+               "all": {
+                  "brought": 0,
+                  "made": 40,
+                  "imported": 74,
+                  "delivered": 0,
+                  "exported": 20,
+                  "sold": 74,
+                  "used": 110,
+                  "broken": 0,
+                  "scrapped": 0,
+                  "writtenOff": 0
+               },
+               "stock": 3109,
+               "guestsServed": 20,
+               "guestsUnserved": 0,
+               "shoppers": 0,
+               "importers": 25,
+               "importCost": 381,
+               "customsFees": 74,
+               "exportIncome": 60,
+               "makerIncome": 0,
+               "deliveries": 1,
+               "deliveriesInTime": 1,
+               "courierFees": 10
+            }
          },
          {
             "day": 4,
@@ -34067,7 +34145,33 @@
             "openVenues": 8,
             "emptyUnits": 0,
             "priceIndex": 975,
-            "gangMembers": 1
+            "gangMembers": 1,
+            "goods": {
+               "all": {
+                  "brought": 0,
+                  "made": 0,
+                  "imported": 65,
+                  "delivered": 0,
+                  "exported": 24,
+                  "sold": 65,
+                  "used": 81,
+                  "broken": 0,
+                  "scrapped": 0,
+                  "writtenOff": 0
+               },
+               "stock": 3069,
+               "guestsServed": 15,
+               "guestsUnserved": 0,
+               "shoppers": 0,
+               "importers": 23,
+               "importCost": 271,
+               "customsFees": 52,
+               "exportIncome": 72,
+               "makerIncome": 0,
+               "deliveries": 1,
+               "deliveriesInTime": 1,
+               "courierFees": 11
+            }
          },
          {
             "day": 5,
@@ -34196,7 +34300,33 @@
             "openVenues": 8,
             "emptyUnits": 0,
             "priceIndex": 968,
-            "gangMembers": 1
+            "gangMembers": 1,
+            "goods": {
+               "all": {
+                  "brought": 0,
+                  "made": 4,
+                  "imported": 75,
+                  "delivered": 2,
+                  "exported": 24,
+                  "sold": 75,
+                  "used": 68,
+                  "broken": 0,
+                  "scrapped": 0,
+                  "writtenOff": 0
+               },
+               "stock": 3056,
+               "guestsServed": 9,
+               "guestsUnserved": 0,
+               "shoppers": 0,
+               "importers": 21,
+               "importCost": 507,
+               "customsFees": 92,
+               "exportIncome": 72,
+               "makerIncome": 90,
+               "deliveries": 1,
+               "deliveriesInTime": 1,
+               "courierFees": 12
+            }
          },
          {
             "day": 6,
@@ -34325,7 +34455,33 @@
             "openVenues": 8,
             "emptyUnits": 0,
             "priceIndex": 962,
-            "gangMembers": 2
+            "gangMembers": 2,
+            "goods": {
+               "all": {
+                  "brought": 0,
+                  "made": 40,
+                  "imported": 57,
+                  "delivered": 0,
+                  "exported": 24,
+                  "sold": 57,
+                  "used": 74,
+                  "broken": 0,
+                  "scrapped": 0,
+                  "writtenOff": 0
+               },
+               "stock": 3055,
+               "guestsServed": 25,
+               "guestsUnserved": 0,
+               "shoppers": 0,
+               "importers": 13,
+               "importCost": 173,
+               "customsFees": 35,
+               "exportIncome": 63,
+               "makerIncome": 0,
+               "deliveries": 1,
+               "deliveriesInTime": 1,
+               "courierFees": 13
+            }
          },
          {
             "day": 7,
@@ -34454,7 +34610,33 @@
             "openVenues": 8,
             "emptyUnits": 0,
             "priceIndex": 956,
-            "gangMembers": 2
+            "gangMembers": 2,
+            "goods": {
+               "all": {
+                  "brought": 0,
+                  "made": 0,
+                  "imported": 44,
+                  "delivered": 0,
+                  "exported": 24,
+                  "sold": 44,
+                  "used": 69,
+                  "broken": 0,
+                  "scrapped": 0,
+                  "writtenOff": 0
+               },
+               "stock": 3006,
+               "guestsServed": 27,
+               "guestsUnserved": 0,
+               "shoppers": 0,
+               "importers": 11,
+               "importCost": 345,
+               "customsFees": 63,
+               "exportIncome": 54,
+               "makerIncome": 0,
+               "deliveries": 0,
+               "deliveriesInTime": 0,
+               "courierFees": 0
+            }
          },
          {
             "day": 8,
@@ -34583,7 +34765,33 @@
             "openVenues": 8,
             "emptyUnits": 0,
             "priceIndex": 950,
-            "gangMembers": 2
+            "gangMembers": 2,
+            "goods": {
+               "all": {
+                  "brought": 0,
+                  "made": 4,
+                  "imported": 64,
+                  "delivered": 0,
+                  "exported": 24,
+                  "sold": 64,
+                  "used": 72,
+                  "broken": 1,
+                  "scrapped": 0,
+                  "writtenOff": 0
+               },
+               "stock": 2977,
+               "guestsServed": 29,
+               "guestsUnserved": 0,
+               "shoppers": 0,
+               "importers": 17,
+               "importCost": 192,
+               "customsFees": 37,
+               "exportIncome": 69,
+               "makerIncome": 0,
+               "deliveries": 1,
+               "deliveriesInTime": 1,
+               "courierFees": 15
+            }
          },
          {
             "day": 9,
@@ -34712,7 +34920,33 @@
             "openVenues": 8,
             "emptyUnits": 0,
             "priceIndex": 944,
-            "gangMembers": 2
+            "gangMembers": 2,
+            "goods": {
+               "all": {
+                  "brought": 0,
+                  "made": 0,
+                  "imported": 63,
+                  "delivered": 0,
+                  "exported": 18,
+                  "sold": 63,
+                  "used": 49,
+                  "broken": 0,
+                  "scrapped": 0,
+                  "writtenOff": 0
+               },
+               "stock": 2973,
+               "guestsServed": 17,
+               "guestsUnserved": 0,
+               "shoppers": 0,
+               "importers": 18,
+               "importCost": 264,
+               "customsFees": 51,
+               "exportIncome": 120,
+               "makerIncome": 0,
+               "deliveries": 1,
+               "deliveriesInTime": 1,
+               "courierFees": 16
+            }
          },
          {
             "day": 10,
@@ -34841,7 +35075,33 @@
             "openVenues": 8,
             "emptyUnits": 3,
             "priceIndex": 938,
-            "gangMembers": 2
+            "gangMembers": 2,
+            "goods": {
+               "all": {
+                  "brought": 0,
+                  "made": 80,
+                  "imported": 62,
+                  "delivered": 0,
+                  "exported": 24,
+                  "sold": 62,
+                  "used": 70,
+                  "broken": 0,
+                  "scrapped": 0,
+                  "writtenOff": 168
+               },
+               "stock": 2853,
+               "guestsServed": 44,
+               "guestsUnserved": 0,
+               "shoppers": 0,
+               "importers": 17,
+               "importCost": 191,
+               "customsFees": 39,
+               "exportIncome": 107,
+               "makerIncome": 0,
+               "deliveries": 1,
+               "deliveriesInTime": 1,
+               "courierFees": 17
+            }
          },
          {
             "day": 11,
@@ -34970,7 +35230,33 @@
             "openVenues": 8,
             "emptyUnits": 3,
             "priceIndex": 932,
-            "gangMembers": 3
+            "gangMembers": 3,
+            "goods": {
+               "all": {
+                  "brought": 0,
+                  "made": 0,
+                  "imported": 133,
+                  "delivered": 33,
+                  "exported": 20,
+                  "sold": 100,
+                  "used": 79,
+                  "broken": 0,
+                  "scrapped": 12,
+                  "writtenOff": 0
+               },
+               "stock": 2875,
+               "guestsServed": 19,
+               "guestsUnserved": 0,
+               "shoppers": 0,
+               "importers": 28,
+               "importCost": 548,
+               "customsFees": 102,
+               "exportIncome": 95,
+               "makerIncome": 0,
+               "deliveries": 1,
+               "deliveriesInTime": 1,
+               "courierFees": 18
+            }
          },
          {
             "day": 12,
@@ -35099,7 +35385,33 @@
             "openVenues": 8,
             "emptyUnits": 2,
             "priceIndex": 926,
-            "gangMembers": 3
+            "gangMembers": 3,
+            "goods": {
+               "all": {
+                  "brought": 16,
+                  "made": 0,
+                  "imported": 118,
+                  "delivered": 0,
+                  "exported": 0,
+                  "sold": 118,
+                  "used": 118,
+                  "broken": 0,
+                  "scrapped": 0,
+                  "writtenOff": 0
+               },
+               "stock": 2891,
+               "guestsServed": 22,
+               "guestsUnserved": 0,
+               "shoppers": 0,
+               "importers": 39,
+               "importCost": 386,
+               "customsFees": 83,
+               "exportIncome": 0,
+               "makerIncome": 0,
+               "deliveries": 0,
+               "deliveriesInTime": 0,
+               "courierFees": 0
+            }
          },
          {
             "day": 13,
@@ -35228,7 +35540,33 @@
             "openVenues": 8,
             "emptyUnits": 2,
             "priceIndex": 920,
-            "gangMembers": 3
+            "gangMembers": 3,
+            "goods": {
+               "all": {
+                  "brought": 0,
+                  "made": 0,
+                  "imported": 77,
+                  "delivered": 0,
+                  "exported": 0,
+                  "sold": 77,
+                  "used": 98,
+                  "broken": 1,
+                  "scrapped": 0,
+                  "writtenOff": 0
+               },
+               "stock": 2869,
+               "guestsServed": 24,
+               "guestsUnserved": 0,
+               "shoppers": 0,
+               "importers": 26,
+               "importCost": 252,
+               "customsFees": 53,
+               "exportIncome": 0,
+               "makerIncome": 0,
+               "deliveries": 0,
+               "deliveriesInTime": 0,
+               "courierFees": 0
+            }
          },
          {
             "day": 14,
@@ -35357,7 +35695,33 @@
             "openVenues": 8,
             "emptyUnits": 3,
             "priceIndex": 914,
-            "gangMembers": 6
+            "gangMembers": 6,
+            "goods": {
+               "all": {
+                  "brought": 0,
+                  "made": 0,
+                  "imported": 94,
+                  "delivered": 0,
+                  "exported": 0,
+                  "sold": 94,
+                  "used": 107,
+                  "broken": 0,
+                  "scrapped": 0,
+                  "writtenOff": 0
+               },
+               "stock": 2856,
+               "guestsServed": 27,
+               "guestsUnserved": 0,
+               "shoppers": 0,
+               "importers": 31,
+               "importCost": 446,
+               "customsFees": 88,
+               "exportIncome": 0,
+               "makerIncome": 0,
+               "deliveries": 0,
+               "deliveriesInTime": 0,
+               "courierFees": 0
+            }
          },
          {
             "day": 15,
@@ -35486,7 +35850,33 @@
             "openVenues": 8,
             "emptyUnits": 3,
             "priceIndex": 907,
-            "gangMembers": 6
+            "gangMembers": 6,
+            "goods": {
+               "all": {
+                  "brought": 0,
+                  "made": 0,
+                  "imported": 116,
+                  "delivered": 0,
+                  "exported": 0,
+                  "sold": 116,
+                  "used": 111,
+                  "broken": 0,
+                  "scrapped": 0,
+                  "writtenOff": 0
+               },
+               "stock": 2861,
+               "guestsServed": 37,
+               "guestsUnserved": 0,
+               "shoppers": 0,
+               "importers": 31,
+               "importCost": 448,
+               "customsFees": 89,
+               "exportIncome": 0,
+               "makerIncome": 0,
+               "deliveries": 0,
+               "deliveriesInTime": 0,
+               "courierFees": 0
+            }
          },
          {
             "day": 16,
@@ -35615,7 +36005,33 @@
             "openVenues": 8,
             "emptyUnits": 3,
             "priceIndex": 901,
-            "gangMembers": 7
+            "gangMembers": 7,
+            "goods": {
+               "all": {
+                  "brought": 0,
+                  "made": 0,
+                  "imported": 147,
+                  "delivered": 0,
+                  "exported": 0,
+                  "sold": 147,
+                  "used": 136,
+                  "broken": 1,
+                  "scrapped": 0,
+                  "writtenOff": 0
+               },
+               "stock": 2871,
+               "guestsServed": 40,
+               "guestsUnserved": 0,
+               "shoppers": 0,
+               "importers": 43,
+               "importCost": 567,
+               "customsFees": 112,
+               "exportIncome": 0,
+               "makerIncome": 0,
+               "deliveries": 0,
+               "deliveriesInTime": 0,
+               "courierFees": 0
+            }
          },
          {
             "day": 17,
@@ -35744,7 +36160,33 @@
             "openVenues": 8,
             "emptyUnits": 2,
             "priceIndex": 894,
-            "gangMembers": 8
+            "gangMembers": 8,
+            "goods": {
+               "all": {
+                  "brought": 0,
+                  "made": 0,
+                  "imported": 130,
+                  "delivered": 6,
+                  "exported": 0,
+                  "sold": 124,
+                  "used": 116,
+                  "broken": 0,
+                  "scrapped": 0,
+                  "writtenOff": 0
+               },
+               "stock": 2885,
+               "guestsServed": 31,
+               "guestsUnserved": 0,
+               "shoppers": 0,
+               "importers": 32,
+               "importCost": 681,
+               "customsFees": 129,
+               "exportIncome": 0,
+               "makerIncome": 0,
+               "deliveries": 2,
+               "deliveriesInTime": 2,
+               "courierFees": 48
+            }
          },
          {
             "day": 18,
@@ -35873,7 +36315,33 @@
             "openVenues": 8,
             "emptyUnits": 2,
             "priceIndex": 888,
-            "gangMembers": 9
+            "gangMembers": 9,
+            "goods": {
+               "all": {
+                  "brought": 0,
+                  "made": 0,
+                  "imported": 96,
+                  "delivered": 6,
+                  "exported": 0,
+                  "sold": 90,
+                  "used": 92,
+                  "broken": 0,
+                  "scrapped": 12,
+                  "writtenOff": 0
+               },
+               "stock": 2877,
+               "guestsServed": 35,
+               "guestsUnserved": 0,
+               "shoppers": 0,
+               "importers": 28,
+               "importCost": 474,
+               "customsFees": 91,
+               "exportIncome": 0,
+               "makerIncome": 0,
+               "deliveries": 2,
+               "deliveriesInTime": 2,
+               "courierFees": 50
+            }
          },
          {
             "day": 19,
@@ -36002,7 +36470,33 @@
             "openVenues": 9,
             "emptyUnits": 1,
             "priceIndex": 885,
-            "gangMembers": 10
+            "gangMembers": 10,
+            "goods": {
+               "all": {
+                  "brought": 19,
+                  "made": 0,
+                  "imported": 169,
+                  "delivered": 44,
+                  "exported": 0,
+                  "sold": 125,
+                  "used": 85,
+                  "broken": 0,
+                  "scrapped": 12,
+                  "writtenOff": 0
+               },
+               "stock": 2968,
+               "guestsServed": 21,
+               "guestsUnserved": 0,
+               "shoppers": 0,
+               "importers": 27,
+               "importCost": 853,
+               "customsFees": 153,
+               "exportIncome": 0,
+               "makerIncome": 0,
+               "deliveries": 3,
+               "deliveriesInTime": 3,
+               "courierFees": 78
+            }
          }
       ],
       "chronicle": [
@@ -70408,6 +70902,46 @@
             0,
             842,
             475
+         ],
+         "wanted": [
+            129,
+            133,
+            78,
+            267,
+            184,
+            253,
+            10,
+            18,
+            0,
+            15,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            16,
+            0
+         ],
+         "ready": [
+            29,
+            30,
+            63,
+            180,
+            0,
+            0,
+            0,
+            6,
+            0,
+            15,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            16,
+            0
          ],
          "customs": [
             2400,

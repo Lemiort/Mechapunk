@@ -8,6 +8,8 @@
 
 **As built in story 4**: a Delivery has `kind`, `design` and `quality` in place of a Good, and `returned` when the goods go back; the counter is `Trade::nextDelivery`. `Trade` also saves `courierFee` (follows the couriers' costs) and `lateNights`; the books have `exported` per kind and `deliveries`, `deliveriesInTime`, `courierFees` and `exportIncome`. There is no `Robot::delivery`: the delivery names its courier, and `Robot::patrol` the room it walks to. `customs.exportRobotsPerUnit` (25: a train takes one unit for so many robots) replaces `exportUnitsPerTrain`, so that a small town does not live on exports; `goods.reorderPercent` (50) and `delivery.handlingMinutes` (3) were added; the couriers' wage and hours are constants, as other shifts' are.
 
+**As built in story 5**: `DailyStats::goods` is a `GoodsDay`: all kinds together, the stock at the end of the day and the figures of guests, shoppers, deliveries and money. `Trade` saves `wanted` and `ready`, per item kind: what rooms but homes should have, and what of it was there last midnight.
+
 Saved unless marked. Every change of a step raises the save version by one (now 96). Lists are sorted by id.
 
 ## Trade (`WorldState::trade`, new, `Trade.hpp`)

@@ -31,6 +31,22 @@ std::expected<void, std::string> ValidateTrade(const WorldState& state) {
     if (std::ranges::any_of(state.trade.stock, [](std::int64_t count) { return count < 0; })) {
         return fail("The stock of a day is negative");
     }
+    // REQ-327
+    for (std::size_t kind = 0; kind != kItemKindCount; ++kind) {
+        if (state.trade.ready.at(kind) < 0 || state.trade.ready.at(kind) > state.trade.wanted.at(kind)) {
+            return fail("The rooms have more of what they want than they want");
+        }
+    }
+    for (const DailyStats& day : state.history) {
+        const GoodsDay& goods = day.goods;
+        const GoodsCount& all = goods.all;
+        if (std::min({all.brought, all.made, all.imported, all.delivered, all.exported, all.sold, all.used, all.broken, all.scrapped,
+                      all.writtenOff, goods.stock, goods.guestsServed, goods.guestsUnserved, goods.shoppers, goods.importers,
+                      goods.importCost, goods.customsFees, goods.exportIncome, goods.makerIncome, goods.deliveries,
+                      goods.deliveriesInTime, goods.courierFees}) < 0) {
+            return fail(std::format("The goods of day {} hold a negative count", day.day));
+        }
+    }
     // REQ-323
     if (std::ranges::any_of(state.trade.customs, [](std::int64_t count) { return count < 0; })) {
         return fail("Customs has less than nothing to sell");

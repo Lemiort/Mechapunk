@@ -8,6 +8,7 @@
 #include <expected>
 #include <format>
 #include <map>
+#include <numeric>
 #include <optional>
 #include <stdexcept>
 #include <string>
@@ -73,6 +74,35 @@ std::int64_t GiniPerMille(std::vector<std::int64_t> wealth) {
                                  (static_cast<long double>(count) * static_cast<long double>(total)) -
                              (static_cast<long double>(count + 1) / static_cast<long double>(count));
     return std::clamp<std::int64_t>(static_cast<std::int64_t>(gini * 1000.0L), 0, 1000);
+}
+
+// REQ-327
+GoodsDay DayOf(const GoodsBooks& books, const StockCounts& stock) {
+    GoodsDay day{.guestsServed = books.guestsServed,
+                 .guestsUnserved = books.guestsUnserved,
+                 .shoppers = books.shoppers,
+                 .importers = books.importers,
+                 .importCost = books.importCost,
+                 .customsFees = books.customsFees,
+                 .exportIncome = books.exportIncome,
+                 .makerIncome = books.makerIncome,
+                 .deliveries = books.deliveries,
+                 .deliveriesInTime = books.deliveriesInTime,
+                 .courierFees = books.courierFees};
+    for (const GoodsCount& count : books.kinds) {
+        day.all.brought += count.brought;
+        day.all.made += count.made;
+        day.all.imported += count.imported;
+        day.all.delivered += count.delivered;
+        day.all.exported += count.exported;
+        day.all.sold += count.sold;
+        day.all.used += count.used;
+        day.all.broken += count.broken;
+        day.all.scrapped += count.scrapped;
+        day.all.writtenOff += count.writtenOff;
+    }
+    day.stock = std::accumulate(stock.begin(), stock.end(), std::int64_t{0});
+    return day;
 }
 
 void World::RecordStatistics() {

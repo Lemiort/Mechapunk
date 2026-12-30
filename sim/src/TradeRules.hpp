@@ -128,6 +128,8 @@ public:
         std::int64_t have{};
     };
     [[nodiscard]] std::vector<Supply> Supplies();
+    // What rooms want and have by kind, for the statistics. REQ-327
+    void CountWants();
     // What a maker has of a good to sell: all but its own tools.
     [[nodiscard]] std::int64_t Spare(const Room& maker, const Good& good);
     // The room its goods take, of `goods.makerStorage`.

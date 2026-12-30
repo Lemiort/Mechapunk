@@ -108,4 +108,8 @@ void DrawConstruction(const std::vector<sim::DailyStats>& history,
 void DrawTransport(const std::vector<sim::DailyStats>& history, const WorldFrame& frame,
                    const CityView& city, std::optional<InspectorRequest>* request);
 
+// The Goods tab, drawn in StatisticsGoods.cpp.
+// REQ-327
+void DrawGoodsTrade(const std::vector<sim::DailyStats>& history, const WorldFrame& frame);
+
 }  // namespace mechapunk

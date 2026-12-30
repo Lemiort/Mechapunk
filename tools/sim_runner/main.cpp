@@ -409,24 +409,9 @@ void PrintSummary(std::uint64_t day, const sim::World& world,
         // REQ-322: the stock before the day, what came and went, and whether
         // that gives the stock there is.
         const sim::Trade& trade = world.State().trade;
-        sim::GoodsCount all;
-        std::int64_t before = 0;
-        std::int64_t after = 0;
-        for (std::size_t kind = 0; kind != sim::kItemKindCount; ++kind) {
-            const sim::GoodsCount& count = trade.yesterday.kinds.at(kind);
-            all.brought += count.brought;
-            all.made += count.made;
-            all.delivered += count.delivered;
-            all.imported += count.imported;
-            all.exported += count.exported;
-            all.sold += count.sold;
-            all.used += count.used;
-            all.broken += count.broken;
-            all.scrapped += count.scrapped;
-            all.writtenOff += count.writtenOff;
-            after += trade.stock.at(kind);
-        }
-        before = after - all.Change();
+        const sim::GoodsCount& all = day.goods.all;
+        const std::int64_t after = day.goods.stock;
+        const std::int64_t before = after - all.Change();
         std::println(
             "   goods: {} from {}; {} brought, {} made, {} imported, {} used, {} broken, {} scrapped, {} written off, {} exported; "
             "{} sold to {} shoppers; {} guests served, {} not",

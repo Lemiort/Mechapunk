@@ -130,6 +130,25 @@ std::vector<TradeRules::Supply> TradeRules::Supplies() {
     return supplies;
 }
 
+// REQ-327
+void TradeRules::CountWants() {
+    state_.trade.wanted = {};
+    state_.trade.ready = {};
+    for (const Building& building : state_.city.buildings) {
+        for (const Room& room : building.rooms) {
+            if (room.kind == RoomKind::Apartment) {
+                continue;
+            }
+            // Room by room: what one has too much of fills no other's shelf.
+            for (const GoodTarget& target : IsWarehouse(room) ? WarehouseTargets(room) : TargetsOf(state_.settings.items, room)) {
+                const auto kind = static_cast<std::size_t>(target.good.kind);
+                state_.trade.wanted.at(kind) += target.count;
+                state_.trade.ready.at(kind) += std::min(Count(room.id, target.good), target.count);
+            }
+        }
+    }
+}
+
 std::int64_t TradeRules::Spare(const Room& maker, const Good& good) {
     const std::int64_t own = ToolOf(maker) == good.kind ? static_cast<std::int64_t>(maker.capacity) : 0;
     return std::max<std::int64_t>(0, Count(maker.id, good) - own);

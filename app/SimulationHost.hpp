@@ -15,6 +15,7 @@
 #include <unordered_map>
 #include <vector>
 
+#include "GoodsLists.hpp"
 #include "PublishPolicy.hpp"
 #include "SimulationThread.hpp"
 #include "SnapshotBuffer.hpp"
@@ -110,6 +111,8 @@ struct EconomyFrame {
     std::int64_t supplyMarket{};
     sim::DayCounters today;
     std::shared_ptr<const std::vector<sim::DailyStats>> history;
+    // The goods of last midnight, kind by kind, for the statistics. REQ-327
+    std::vector<KindRow> kinds;
     // Owner of every room, by room id.
     std::shared_ptr<const std::unordered_map<std::uint64_t, sim::EntityId>> owners;
 

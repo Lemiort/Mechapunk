@@ -75,6 +75,31 @@ TEST(GoodsLists, CustomsListsWhatItSellsWithTheFee) {
     EXPECT_FALSE(std::ranges::contains(rows, "Pistol", &mechapunk::CustomsRow::name));
 }
 
+// REQ-327
+TEST(GoodsLists, TheShortestKindComesFirst) {
+    sim::Trade trade;
+    const auto at = [](sim::ItemKind kind) { return static_cast<std::size_t>(kind); };
+    trade.wanted.at(at(sim::ItemKind::Plate)) = 100;
+    trade.ready.at(at(sim::ItemKind::Plate)) = 50;
+    trade.wanted.at(at(sim::ItemKind::Meal)) = 100;
+    trade.ready.at(at(sim::ItemKind::Meal)) = 49;
+    trade.yesterday.Of(sim::ItemKind::Meal) = {.made = 7, .imported = 6, .exported = 1, .used = 5, .broken = 4};
+    trade.stock.at(at(sim::ItemKind::Pistol)) = 3;
+    const std::vector<mechapunk::KindRow> rows = mechapunk::KindRows(trade);
+    ASSERT_EQ(rows.size(), 3U);
+    EXPECT_EQ(rows[0].name, "Meal");
+    EXPECT_TRUE(rows[0].isShort);
+    EXPECT_EQ(rows[0].made, 7);
+    EXPECT_EQ(rows[0].imported, 6);
+    EXPECT_EQ(rows[0].gone, 9);
+    EXPECT_EQ(rows[0].exported, 1);
+    EXPECT_EQ(rows[1].name, "Plate");
+    EXPECT_FALSE(rows[1].isShort);
+    EXPECT_EQ(rows[2].name, "Pistol");
+    EXPECT_EQ(rows[2].stock, 3);
+    EXPECT_FALSE(rows[2].readyPercent.has_value()) << "no room wants any";
+}
+
 // REQ-325
 TEST(GoodsLists, DeliveriesOnTheirWayComeFirst) {
     const std::vector<sim::Delivery> deliveries{

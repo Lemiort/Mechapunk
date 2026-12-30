@@ -330,6 +330,11 @@ void TradeRules::Night() {
     }
     state_.trade.yesterday = std::exchange(state_.trade.today, {});
     StartBooks();
+    CountWants();
+    // REQ-327
+    if (!state_.history.empty() && state_.history.back().day == DayNumber(state_.tick - 1)) {
+        state_.history.back().goods = DayOf(state_.trade.yesterday, state_.trade.stock);
+    }
 }
 
 }  // namespace mechapunk::sim

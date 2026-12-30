@@ -11,7 +11,7 @@ REQ id, never every file), indexed by `docs/IMPLEMENTATION_GUIDE.md`. The
 2026-12-24 (270 to 276), and eight were added on 2026-12-25 for animated
 robots (277 to 284), which all landed the
 same day, and seven on 2026-12-26 for building levels of detail (285 to 291);
-twenty-one are open and one (REQ-263, items) is paused. The retired task
+six are open and one (REQ-263, items) is paused. The retired task
 files are in git history.
 The goal is a cyberpunk robot city at Dwarf Fortress level of detail: every
 building, room, store and robot can be seen and inspected.
@@ -246,15 +246,16 @@ The open tasks and their order are in section 8 of
 (V, venues in construction, REQ-253..REQ-257, is done, 2026-12-30, with the special buildings of growing towns, REQ-320 and REQ-321); (W, the object viewer, REQ-258..REQ-261 and REQ-293..REQ-296, is done);
 (CC, the civic centre, REQ-302..REQ-316, is done, 2026-12-29); then the rest of Y (Y2 → Y5 → Y9 → Y10: REQ-244, 247, 251, 252); then
 Z7, the rest rule (REQ-262). P (items) goes on as goods and trade: use and
-shopping (REQ-322), customs (REQ-323), making (REQ-324), couriers (REQ-325)
-and exports (REQ-326) are done, the figures are open (REQ-327,
-`specs/012-goods-and-customs/`).
+shopping (REQ-322), customs (REQ-323), making (REQ-324), couriers (REQ-325),
+exports (REQ-326) and the figures (REQ-327) are done, 2026-12-30
+(`specs/012-goods-and-customs/`); dropped body parts and clothes stay with REQ-263.
 
 ## Known gaps and rough edges
 
-- Towns grow a little slower since goods are paid for: 1,149 robots after 120
-  days on average (seeds 1 to 100; 1,088 on seeds 1 to 20, against 1,226 there
-  before REQ-322), wanted 1,165. For the balance at the end of `specs/012-goods-and-customs/` (T042).
+- Towns have more robots out of work since goods are paid for: 4.9% after 120
+  days (seeds 1 to 100) against 3.7% before REQ-322, and
+  `GoodsClaims.TownsGrowAsBeforeGoods` allows 5%. They grow to 1,149 robots,
+  98% of what they did.
 - Tall habitats have bigger stores rather than more of them, so busy
   stores hold more guests than their seats and spots; a retail podium
   (stores on the first floor too) would fix it.

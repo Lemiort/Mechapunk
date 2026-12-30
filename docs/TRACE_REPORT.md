@@ -5,9 +5,9 @@ The same tree gives the same report: no timestamps, every list sorted.
 
 ## 1. Project health
 
-- REQs in the registry: 327 (319 implemented rules, 7 open, 1 paused)
-- Code coverage: 297 of 297 rules with code of their own (100.0%) carry an implementation tag
-- Test coverage: 281 of 281 testable rules (100.0%) carry a test tag; 0 are genuine test gaps
+- REQs in the registry: 327 (320 implemented rules, 6 open, 1 paused)
+- Code coverage: 298 of 298 rules with code of their own (100.0%) carry an implementation tag
+- Test coverage: 282 of 282 testable rules (100.0%) carry a test tag; 0 are genuine test gaps
 - No test expected: 21 visual rules, checked by eye, 3 measured rules, checked by a script, and 14 retired-save or historical-proof rules
 
 ### Anomalies
@@ -36,7 +36,7 @@ The same tree gives the same report: no timestamps, every list sorted.
 - Measured rules that carry a test tag, so the marker is wrong (0): none
 - Testable rules with no test tag, the genuine test gaps (0): none
 - Code tags for REQs the registry does not know (0): none
-- Open or paused steps missing from the ROADMAP recommended order (1): REQ-327
+- Open or paused steps missing from the ROADMAP recommended order (0): none
 - Registry entries breaking the one-entry-per-line format (0): none
 - Alias markers naming something the registry does not list (0): none
 
@@ -53,7 +53,6 @@ In the order ROADMAP.md recommends ("Recommended next"):
 | REQ-252 | businesses-and-venues.md | Open | Y10 - Balance |
 | REQ-262 | robots-and-bodies.md | Open | Z7 - A robot rests its full six hours however long the way home was |
 | REQ-263 | robots-and-bodies.md | Paused | P - items (the plan to make a plan) |
-| REQ-327 | goods-and-trade.md | Open | The trade in figures |
 
 ## 3. Coverage by feature
 
@@ -70,7 +69,7 @@ Covered counts a rule with both a code tag and a test tag, plus the test-side ru
 | construction.md | 35 | 0 | 32 | 31 | 2 | 30/33 (91%) |
 | economy-and-banks.md | 5 | 0 | 5 | 5 | 0 | 5/5 (100%) |
 | gangs-and-crime.md | 12 | 0 | 12 | 11 | 1 | 11/11 (100%) |
-| goods-and-trade.md | 5 | 1 | 5 | 5 | 0 | 5/5 (100%) |
+| goods-and-trade.md | 6 | 0 | 6 | 6 | 0 | 6/6 (100%) |
 | graphics-settings.md | 6 | 0 | 6 | 6 | 0 | 6/6 (100%) |
 | metro.md | 26 | 0 | 24 | 24 | 1 | 24/25 (96%) |
 | quality.md | 4 | 0 | 4 | 1 | 3 | 1/1 (100%) |
@@ -82,7 +81,7 @@ Covered counts a rule with both a code tag and a test tag, plus the test-side ru
 | testing-and-tooling.md | 10 | 1 | 6 | 10 | 0 | 10/10 (100%) |
 | ui-and-chronicle.md | 15 | 0 | 15 | 10 | 5 | 10/10 (100%) |
 | walks-and-routes.md | 13 | 0 | 13 | 13 | 0 | 13/13 (100%) |
-| **All files** | 319 | 8 | 302 | 281 | 24 | 280/295 (95%) |
+| **All files** | 320 | 7 | 303 | 282 | 24 | 281/296 (95%) |
 
 ## 4. Traceability matrix
 
@@ -185,16 +184,16 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 
 | REQ | Status | Rule | Code | Tests |
 | --- | --- | --- | --- | --- |
-| REQ-183 | Implemented | Save format v83: Organization gains founder, foundedAt, closedAt, profitAverage and lossNights (after payPercent, before today/yesterday). | `sim/include/mechapunk/sim/Economy.hpp:80`, `sim/include/mechapunk/sim/Save.hpp:27` | `tests/SaveFixtureTests.cpp:48` |
+| REQ-183 | Implemented | Save format v83: Organization gains founder, foundedAt, closedAt, profitAverage and lossNights (after payPercent, before today/yesterday). | `sim/include/mechapunk/sim/Economy.hpp:81`, `sim/include/mechapunk/sim/Save.hpp:27` | `tests/SaveFixtureTests.cpp:48` |
 | REQ-184 | Implemented | Nightly profit: revenue minus wages, supplies, upkeep, rent and taxes, after city hall/tax and before the dividend step; profitAverage = (avg*6+profit… | `sim/src/Settlement.cpp:236` | `tests/EconomyTests.cpp:396` |
 | REQ-185 | Implemented | Every newly opened venue room goes to a founder robot; the fallback is the debt-free venue firm with the most spare credits, else the unit stays empty… | `sim/src/Founding.cpp:396`, `sim/src/VenueFirms.cpp:67` | `tests/VenueFirmsTests.cpp:55` |
 | REQ-186 | Implemented | A founder owning an open venue firm adds the new room to it; a new firm (junior, jobLevel 0) is founded only when the founder owns none; the RunsOwnVe… | `sim/src/VenueFirms.cpp:114` | `tests/VenueFirmsTests.cpp:145` |
 | REQ-187 | Implemented | One founder per venue room at the start: every affordable room of a new city gets a random robot founder; unaffordable rooms fall back to chains, else… | `sim/src/Founding.cpp:292` | `tests/VenueFirmsTests.cpp:400` |
 | REQ-188 | Implemented | Wind-up keeps the husk: a wound-up firm stays in economy.organizations with closedAt set, owners cleared and credits paid out; it is never erased. | `sim/src/VenueFirms.cpp:208` | `tests/VenueFirmsTests.cpp:352` |
-| REQ-189 | Implemented | IsOpen (closedAt == 0) and IsBusiness (Corporation of Venues or Industry) helpers; every organization-choice loop in the venue-firm code skips closed… | `sim/include/mechapunk/sim/Economy.hpp:99`, `sim/include/mechapunk/sim/Economy.hpp:102`, `sim/src/Economy.cpp:38`, `sim/src/Economy.cpp:43`, `sim/src/VenueFirms.cpp:158` | `tests/VenueFirmsTests.cpp:352` |
-| REQ-243 | Implemented | Y1 business records: landed in adjusted form as REQ-183 (the five saved fields), REQ-184 (the nightly profit) and REQ-189 (the IsOpen/IsBusiness helpe… | `sim/include/mechapunk/sim/Economy.hpp:80`, `sim/include/mechapunk/sim/Save.hpp:27`, `sim/src/Settlement.cpp:236`, `sim/include/mechapunk/sim/Economy.hpp:99`, `sim/include/mechapunk/sim/Economy.hpp:102` +3 more | `tests/SaveFixtureTests.cpp:48`, `tests/EconomyTests.cpp:396`, `tests/VenueFirmsTests.cpp:352` |
+| REQ-189 | Implemented | IsOpen (closedAt == 0) and IsBusiness (Corporation of Venues or Industry) helpers; every organization-choice loop in the venue-firm code skips closed… | `sim/include/mechapunk/sim/Economy.hpp:100`, `sim/include/mechapunk/sim/Economy.hpp:103`, `sim/src/Economy.cpp:38`, `sim/src/Economy.cpp:43`, `sim/src/VenueFirms.cpp:158` | `tests/VenueFirmsTests.cpp:352` |
+| REQ-243 | Implemented | Y1 business records: landed in adjusted form as REQ-183 (the five saved fields), REQ-184 (the nightly profit) and REQ-189 (the IsOpen/IsBusiness helpe… | `sim/include/mechapunk/sim/Economy.hpp:81`, `sim/include/mechapunk/sim/Save.hpp:27`, `sim/src/Settlement.cpp:236`, `sim/include/mechapunk/sim/Economy.hpp:100`, `sim/include/mechapunk/sim/Economy.hpp:103` +3 more | `tests/SaveFixtureTests.cpp:48`, `tests/EconomyTests.cpp:396`, `tests/VenueFirmsTests.cpp:352` |
 | REQ-245 | Implemented | Y3 a robot founds a business: landed on the venue side - Founding.cpp's capital and eligibility pass (REQ-185, REQ-187) and FoundVenueFirm (shares = c… | `sim/src/Founding.cpp:396`, `sim/src/VenueFirms.cpp:67`, `sim/src/Founding.cpp:292` | `tests/VenueFirmsTests.cpp:55`, `tests/VenueFirmsTests.cpp:400` |
-| REQ-246 | Implemented | Y4 who opens a venue: landed in adjusted form - OpenUnit's venue branch goes through ChooseVenueOwner (REQ-185), a founder owning an open venue firm e… | `sim/src/Founding.cpp:396`, `sim/src/VenueFirms.cpp:67`, `sim/src/VenueFirms.cpp:114`, `sim/include/mechapunk/sim/Economy.hpp:99`, `sim/include/mechapunk/sim/Economy.hpp:102` +3 more | `tests/VenueFirmsTests.cpp:55`, `tests/VenueFirmsTests.cpp:145`, `tests/VenueFirmsTests.cpp:352` |
+| REQ-246 | Implemented | Y4 who opens a venue: landed in adjusted form - OpenUnit's venue branch goes through ChooseVenueOwner (REQ-185), a founder owning an open venue firm e… | `sim/src/Founding.cpp:396`, `sim/src/VenueFirms.cpp:67`, `sim/src/VenueFirms.cpp:114`, `sim/include/mechapunk/sim/Economy.hpp:100`, `sim/include/mechapunk/sim/Economy.hpp:103` +3 more | `tests/VenueFirmsTests.cpp:55`, `tests/VenueFirmsTests.cpp:145`, `tests/VenueFirmsTests.cpp:352` |
 | REQ-248 | Implemented | Y6 wind-up: landed - WindUpVenueFirms (nightly, from the units review) pays or writes off the loan of a firm that runs no venue room, pays its credits… | `sim/src/VenueFirms.cpp:208` | `tests/VenueFirmsTests.cpp:352` |
 | REQ-249 | Implemented | Y7 owner-managers stay: the founder takes the room's job and runs the venue, and an owner can never be fired from it (both sites tagged // REQ-249; th… | `sim/src/Careers.cpp:140`, `sim/src/VenueFirms.cpp:145` | `tests/LifeRulesTests.cpp:290` |
 | REQ-250 | Implemented | Y8 independents at the start: landed per REQ-187 - one founder per venue room at the start, unaffordable rooms falling back per REQ-185; decision 9's… | `sim/src/Founding.cpp:292`, `sim/src/Founding.cpp:396`, `sim/src/VenueFirms.cpp:67` | `tests/VenueFirmsTests.cpp:400`, `tests/VenueFirmsTests.cpp:55` |
@@ -286,7 +285,7 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ-013 | Implemented | Rival gang members in one room lose 30 affinity and fight at 1%; gang outings concentrate near own or rival turf so rivals actually meet. | `sim/src/Gangs.cpp:363` | `tests/GangOfficerTests.cpp:479`, `tests/StagedCrimeTests.cpp:68`, `tests/StagedCrimeTests.cpp:349` |
 | REQ-014 | Implemented | [visual] The Statistics Crime tab plots robberies, robbed credits, arrests, fights and gang members, with a linked gang table. | `app/Statistics.cpp:426` | visual |
 | REQ-015 | Implemented | The gang inspector page shows colour, turf, relations, members, recent crimes and rivals in turf; a gang link opens the page and moves the camera to i… | `app/InspectorGang.cpp:90` | `tests/GangListsTests.cpp:83`, `tests/GangListsTests.cpp:112`, `tests/GangListsTests.cpp:210` |
-| REQ-016 | Implemented | Each robot's frame carries its gang's colour (`gangColor`, 0 for none) for the city view. Not shown for now: robots drawn from parts (REQ-284) have no… | `app/SimulationHost.cpp:471` | `tests/PlaceRulesTests.cpp:491` |
+| REQ-016 | Implemented | Each robot's frame carries its gang's colour (`gangColor`, 0 for none) for the city view. Not shown for now: robots drawn from parts (REQ-284) have no… | `app/SimulationHost.cpp:472` | `tests/PlaceRulesTests.cpp:491` |
 | REQ-017 | Implemented | Save format v20: arrests name the arresting officer - the chronicle reads "X arrested Y", the officer remembers "arrested <robber>" and the robber "ar… | `sim/src/Gangs.cpp:297` | `tests/GangOfficerTests.cpp:524`, `tests/SocialTests.cpp:70`, `tests/StagedCrimeTests.cpp:173`, `tests/WorldTests.cpp:388` |
 | REQ-018 | Implemented | Robots keep two memory shares (12 ordinary, 12 crime) so arrest memories outlive the card. | `sim/src/Social.cpp:27` | `tests/StagedCrimeTests.cpp:315` |
 
@@ -295,11 +294,11 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ | Status | Rule | Code | Tests |
 | --- | --- | --- | --- | --- |
 | REQ-322 | Implemented | Goods are used up and bought. A diner serves a meal on a plate, a bar a drink out of a bottle in a cup; plates and cups wear and break. A guest who fi… | `sim/include/mechapunk/sim/Trade.hpp:6`, `sim/include/mechapunk/sim/TradeSettings.hpp:5`, `sim/include/mechapunk/sim/TradeSettings.hpp:16`, `sim/include/mechapunk/sim/World.hpp:103`, `sim/include/mechapunk/sim/World.hpp:311` +19 more | `tests/LostGoods.hpp:5`, `tests/SimulationHostTests.cpp:337` |
-| REQ-323 | Implemented | Customs in City Hall. The first counters by the entrance are customs, staffed by City Hall's first clerks and open in their hours (8:00 to 16:00) whil… | `sim/include/mechapunk/sim/Economy.hpp:87`, `sim/include/mechapunk/sim/Trade.hpp:60`, `sim/include/mechapunk/sim/Trade.hpp:137`, `sim/include/mechapunk/sim/Trade.hpp:159`, `sim/include/mechapunk/sim/Trade.hpp:196` +23 more | `tests/CityRoomsTests.cpp:75`, `tests/GoodsListsTests.cpp:63` |
-| REQ-324 | Implemented | Factories make goods. The rooms of foundries (Smelting Bay), assembly lines (Assembly Cell) and factories (Production Line) make plates, cups, bottles… | `sim/include/mechapunk/sim/Trade.hpp:65`, `sim/include/mechapunk/sim/Trade.hpp:85`, `sim/include/mechapunk/sim/Trade.hpp:140`, `sim/include/mechapunk/sim/Trade.hpp:166`, `sim/include/mechapunk/sim/TradeSettings.hpp:88` +13 more | `tests/GoodsListsTests.cpp:36`, `tests/GoodsListsTests.cpp:52` |
-| REQ-325 | Implemented | Couriers and warehouses. Every hour each room that has half of what it should have or less orders the rest, the emptiest first, as far as its owner's… | `sim/include/mechapunk/sim/Settings.hpp:853`, `sim/include/mechapunk/sim/Trade.hpp:69`, `sim/include/mechapunk/sim/Trade.hpp:108`, `sim/include/mechapunk/sim/Trade.hpp:143`, `sim/include/mechapunk/sim/Trade.hpp:175` +26 more | `tests/GoodsListsTests.cpp:78` |
+| REQ-323 | Implemented | Customs in City Hall. The first counters by the entrance are customs, staffed by City Hall's first clerks and open in their hours (8:00 to 16:00) whil… | `sim/include/mechapunk/sim/Economy.hpp:88`, `sim/include/mechapunk/sim/Trade.hpp:60`, `sim/include/mechapunk/sim/Trade.hpp:165`, `sim/include/mechapunk/sim/Trade.hpp:187`, `sim/include/mechapunk/sim/Trade.hpp:224` +23 more | `tests/CityRoomsTests.cpp:75`, `tests/GoodsListsTests.cpp:63` |
+| REQ-324 | Implemented | Factories make goods. The rooms of foundries (Smelting Bay), assembly lines (Assembly Cell) and factories (Production Line) make plates, cups, bottles… | `sim/include/mechapunk/sim/Trade.hpp:65`, `sim/include/mechapunk/sim/Trade.hpp:85`, `sim/include/mechapunk/sim/Trade.hpp:168`, `sim/include/mechapunk/sim/Trade.hpp:194`, `sim/include/mechapunk/sim/TradeSettings.hpp:88` +13 more | `tests/GoodsListsTests.cpp:36`, `tests/GoodsListsTests.cpp:52` |
+| REQ-325 | Implemented | Couriers and warehouses. Every hour each room that has half of what it should have or less orders the rest, the emptiest first, as far as its owner's… | `sim/include/mechapunk/sim/Settings.hpp:853`, `sim/include/mechapunk/sim/Trade.hpp:69`, `sim/include/mechapunk/sim/Trade.hpp:108`, `sim/include/mechapunk/sim/Trade.hpp:171`, `sim/include/mechapunk/sim/Trade.hpp:203` +26 more | `tests/GoodsListsTests.cpp:103` |
 | REQ-326 | Implemented | Exports. A maker whose storage is three quarters full and a warehouse with more than twice what it should keep send goods the city has enough of to cu… | `sim/include/mechapunk/sim/Trade.hpp:74`, `sim/include/mechapunk/sim/TradeSettings.hpp:80`, `sim/src/TradeCustoms.cpp:5`, `sim/src/TradeCustoms.cpp:172`, `sim/src/TradeWarehouses.cpp:4` +1 more | `tests/TradeExportsTests.cpp:20` |
-| REQ-327 | Open | The trade in figures | — | — |
+| REQ-327 | Implemented | The trade in figures. Every finished day keeps, in the statistics, the units made, imported, brought, used up, broken, exported, scrapped, written off… | `sim/include/mechapunk/sim/Trade.hpp:132`, `sim/include/mechapunk/sim/Trade.hpp:161`, `sim/src/EconomyStatistics.cpp:79`, `sim/src/TradeMaking.cpp:133`, `sim/src/TradeStock.cpp:334` +5 more | `tests/GoodsListsTests.cpp:78`, `tests/functional/GoodsClaims.cpp:1` |
 
 ### graphics-settings.md
 
@@ -439,12 +438,12 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 
 | REQ | Status | Rule | Code | Tests |
 | --- | --- | --- | --- | --- |
-| REQ-270 | Implemented | `mechapunk-sim --speed` reports on standard error how long the simulated minutes took - ordinary ones, talks, half hours when shifts end, and midnight… | `tools/sim_runner/SpeedReport.cpp:28`, `tools/sim_runner/main.cpp:531` | `tests/SpeedReportTests.cpp:16`, `tests/SpeedReportTests.cpp:28`, `tests/SpeedReportTests.cpp:46`, `tests/SpeedReportTests.cpp:57` |
+| REQ-270 | Implemented | `mechapunk-sim --speed` reports on standard error how long the simulated minutes took - ordinary ones, talks, half hours when shifts end, and midnight… | `tools/sim_runner/SpeedReport.cpp:28`, `tools/sim_runner/main.cpp:516` | `tests/SpeedReportTests.cpp:16`, `tests/SpeedReportTests.cpp:28`, `tests/SpeedReportTests.cpp:46`, `tests/SpeedReportTests.cpp:57` |
 | REQ-271 | Implemented | `Timetable::Ride` finds the next train by binary search: each stop keeps, per run, the latest arrival of any run up to it, which never falls, so one v… | `sim/include/mechapunk/sim/Timetable.hpp:210`, `sim/src/Timetable.cpp:53` | `tests/TimetableRideTests.cpp:237`, `tests/TimetableRideTests.cpp:245`, `tests/TimetableRideTests.cpp:261`, `tests/TimetableRideTests.cpp:277`, `tests/TimetableRideTests.cpp:286` |
 | REQ-272 | Implemented | Robots that end a shift together ask the metro the same questions thousands of times a minute, so trip planning remembers its answers (`RideMemory`: 6… | `sim/include/mechapunk/sim/RideMemory.hpp:26`, `sim/include/mechapunk/sim/Trip.hpp:46`, `sim/src/Outings.cpp:165`, `sim/src/RideMemory.cpp:18`, `sim/src/Transit.cpp:57` | `tests/RideMemoryTests.cpp:65`, `tests/RideMemoryTests.cpp:80`, `tests/RideMemoryTests.cpp:97`, `tests/RideMemoryTests.cpp:112`, `tests/RideMemoryTests.cpp:129` +2 more |
 | REQ-273 | Implemented | Planning the metro's night asks for no timetable: how many trains a line has comes from that line's profile alone (`Timetable::TrainsFor`), where ever… | `sim/include/mechapunk/sim/Timetable.hpp:50`, `sim/include/mechapunk/sim/TrackLaying.hpp:94`, `sim/src/DepotTrack.cpp:244`, `sim/src/NetworkPlan.cpp:453`, `sim/src/Timetable.cpp:203` +1 more | `tests/DepotTrackTests.cpp:186`, `tests/MetroAuthorityTests.cpp:262`, `tests/TrackMarksTests.cpp:42`, `tests/TrackMarksTests.cpp:51`, `tests/TrackMarksTests.cpp:63` +1 more |
 | REQ-274 | Implemented | The night's reviews share what every robot used to work out for itself. Homes: `FreeHomes` lists the free ones dearest first, with the city's order am… | `sim/src/Careers.cpp:152`, `sim/src/CareersHomes.cpp:24`, `sim/src/FreeHomes.cpp:28`, `sim/src/FreeHomes.hpp:28`, `sim/src/Newcomers.cpp:133` +3 more | `tests/CareersHomesTests.cpp:75`, `tests/CareersHomesTests.cpp:123`, `tests/FreeHomesTests.cpp:91`, `tests/FreeHomesTests.cpp:100`, `tests/FreeHomesTests.cpp:120` +5 more |
-| REQ-275 | Implemented | The simulation host makes a `WorldFrame` only of a minute the game asked for by reading the last one (`PublishPolicy`), so fast-forward no longer copi… | `app/PublishPolicy.hpp:15`, `app/SimulationHost.cpp:110`, `app/SimulationHost.cpp:145`, `app/SimulationHost.cpp:285`, `app/SimulationHost.hpp:213` | `tests/PublishPolicyTests.cpp:11`, `tests/PublishPolicyTests.cpp:25`, `tests/PublishPolicyTests.cpp:35`, `tests/PublishPolicyTests.cpp:53`, `tests/PublishPolicyTests.cpp:69` +13 more |
+| REQ-275 | Implemented | The simulation host makes a `WorldFrame` only of a minute the game asked for by reading the last one (`PublishPolicy`), so fast-forward no longer copi… | `app/PublishPolicy.hpp:15`, `app/SimulationHost.cpp:110`, `app/SimulationHost.cpp:145`, `app/SimulationHost.cpp:285`, `app/SimulationHost.hpp:216` | `tests/PublishPolicyTests.cpp:11`, `tests/PublishPolicyTests.cpp:25`, `tests/PublishPolicyTests.cpp:35`, `tests/PublishPolicyTests.cpp:53`, `tests/PublishPolicyTests.cpp:69` +13 more |
 | REQ-276 | Implemented | Choosing where to go costs less per venue: an outing measures the streets once from where the robot stands and once from its home (`RoutePlanner::Dist… | `sim/include/mechapunk/sim/Trip.hpp:31`, `sim/include/mechapunk/sim/Trip.hpp:67`, `sim/include/mechapunk/sim/World.hpp:637`, `sim/src/Outings.cpp:60`, `sim/src/Transit.cpp:132` +1 more | `tests/VenueTests.cpp:176`, `tests/VenueTests.cpp:232`, `tests/VenueTests.cpp:252`, `tests/VenueTests.cpp:275`, `tests/VenueTests.cpp:298` |
 
 ### streets-and-lots.md

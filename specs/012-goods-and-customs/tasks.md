@@ -82,15 +82,17 @@
 
 **Goal**: figures to judge the trade by. **Independent test**: a day's figures equal its events.
 
-- [ ] T039 [US5] Write tests that a day's figures match its events in tests/StatisticsGoodsTests.cpp
-- [ ] T040 [US5] Add the daily figures to `DailyStats` in sim/include/mechapunk/sim/Economy.hpp and sim/src/EconomyStatistics.cpp, and the page in app/StatisticsGoods.cpp, linked from app/Statistics.cpp (FR-021)
+- [X] T039 [US5] Write tests that a day's figures match its events in tests/StatisticsGoodsTests.cpp
+- [X] T040 [US5] Add the daily figures to `DailyStats` in sim/include/mechapunk/sim/Economy.hpp and sim/src/EconomyStatistics.cpp, and the page in app/StatisticsGoods.cpp, linked from app/Statistics.cpp (FR-021)
 
 ## Phase 8: Balance and polish
 
-- [ ] T041 Add the claims on goods over seeds 1 to 20 in tests/functional/GoodsClaims.cpp (SC-003, SC-004, SC-006)
-- [ ] T042 Run quickstart.md 4 to 6, tune the starting values in sim/include/mechapunk/sim/TradeSettings.hpp, and record figures before and after in specs/012-goods-and-customs/research.md (SC-001, SC-002, SC-005, SC-007, SC-009, SC-010)
-- [ ] T043 Raise the save version for the daily figures (sim/include/mechapunk/sim/Save.hpp, tests/fixtures/saves/), have it reviewed, tick REQ-327, mend docs/DECISIONS.md, ROADMAP.md and docs/IMPLEMENTATION_GUIDE.md, refresh docs/MODULES.md and the architecture graph, and commit
+- [X] T041 Add the claims on goods over seeds 1 to 20 in tests/functional/GoodsClaims.cpp (SC-003, SC-004, SC-006)
+- [X] T042 Run quickstart.md 4 to 6, tune the starting values in sim/include/mechapunk/sim/TradeSettings.hpp, and record figures before and after in specs/012-goods-and-customs/research.md (SC-001, SC-002, SC-005, SC-007, SC-009, SC-010)
+- [X] T043 Raise the save version for the daily figures (sim/include/mechapunk/sim/Save.hpp, tests/fixtures/saves/), have it reviewed, tick REQ-327, mend docs/DECISIONS.md, ROADMAP.md and docs/IMPLEMENTATION_GUIDE.md, refresh docs/MODULES.md and the architecture graph, and commit
 - [ ] T044 Ask the user to look at the game: quickstart.md 7 (SC-008)
+
+**As built (stories 5 and 8)**: figures of all kinds together are kept by day (`DailyStats::goods`), kind by kind only for the last day. No starting value had to change: the run of 40 days is that of story 4. Town growth was measured anew on seeds 1 to 100 with the code before goods (f79f54e): 1,175 robots after 120 days, 3.7% out of work; now 1,149 and 4.9%, 98% as many, so SC-006 holds and was rewritten for a hundred towns. That 4.9% is close to its 5%. Towns whose makers finish next to nothing serve 87% to 99% of their guests in 30 days (SC-003). Coverage: 95.1% of the simulation's lines.
 
 ## Dependencies
 
