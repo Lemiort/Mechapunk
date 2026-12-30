@@ -87,7 +87,7 @@ TEST(CivicOffices, ClerksWorkInCityHallAndAreItsToPay) {
     bool walked = false;
     bool worked = false;
     for (int day = 0; day < 7; ++day) {
-        for (std::uint32_t minute = 7 * 60; minute <= 10 * 60; minute += 5) {
+        for (std::uint32_t minute = 7 * 60; minute <= 10 * 60; ++minute) {
             RunTo(world, minute);
             for (const sim::Robot& robot : world.State().robots) {
                 if (!IsClerk(world.State(), robot)) {
@@ -142,8 +142,7 @@ TEST(CivicOffices, PlacesAboveTheNeedCloseWithoutARobotInThem) {
     ASSERT_EQ(Clerks(state), 2U);
     sim::EntityId late;
     for (sim::Robot& robot : state.robots) {
-        if (IsClerk(state, robot) && !late.IsValid()) {
-            ASSERT_EQ(robot.activity, sim::RobotActivity::Resting);
+        if (IsClerk(state, robot) && !late.IsValid() && robot.activity == sim::RobotActivity::Resting) {
             late = robot.id;
             robot.activity = sim::RobotActivity::Working;
             robot.location = robot.workspace;

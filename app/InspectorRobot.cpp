@@ -505,6 +505,7 @@ std::optional<InspectorRequest> DrawRobot(const RobotFrame& robot,
     DrawWear(robot);
     DrawBody(robot, frame.settings.body);
     follow(DrawGoods(frame, city, robot.id, "Carries"));
+    follow(DrawDeliveries(frame, city, robot.id));
     ImGui::Text("Credits: %lld", static_cast<long long>(robot.credits));
     if (robot.rentOwed > 0) {
         ImGui::TextColored(kWarning, "Behind on rent: owes %lld cr",

@@ -33,6 +33,8 @@ Nothing else may add or remove an item. A test counts it every night.
 4. On unloading the buyer pays the seller the price and the courier company the fee. If it cannot pay both, the goods go back to the seller's stock.
 5. A courier always finishes what it carries, after its shift if need be.
 
+**As built in story 4**: orders are made on the hour only, by rooms at half of their target or less. An offer the buyer cannot pay for is passed over for the next nearest. Goods bought at customs are paid there at once and wait at the counter in the buyer's name; the train does not take them. In step 4 the courier walks the goods back. Exports go last: a courier takes one when no order of the city fits.
+
 ## The order of a night
 
 At the very end, after `ReviewConstruction`, so rooms opened or taken down that night count: sweep items of count 0, close the day's books, choose batches, make orders, review depots. All loops go by id.

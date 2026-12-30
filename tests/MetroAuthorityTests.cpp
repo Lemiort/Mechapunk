@@ -124,11 +124,14 @@ TEST(MetroAuthority, RaisesADepotOnTheLinesStreet) {
         return std::ranges::count_if(world.State().robots,
                                      [&](const sim::Robot& robot) { return robot.workspace == room; });
     };
-    const auto wanted = static_cast<std::ptrdiff_t>(3 * sim::StaffPerShift(*sim::RoomIndex(world.State().city).Find(room)->room));
-    for (int night = 0; night != 10 && drivers() != wanted; ++night) {
+    // More trains want more of them meanwhile.
+    const auto wanted = [&] {
+        return static_cast<std::ptrdiff_t>(3 * sim::StaffPerShift(*sim::RoomIndex(world.State().city).Find(room)->room));
+    };
+    for (int night = 0; night != 10 && drivers() != wanted(); ++night) {
         world.RunFor(sim::kMinutesPerDay);
     }
-    EXPECT_EQ(drivers(), wanted);
+    EXPECT_EQ(drivers(), wanted());
     EXPECT_TRUE(sim::ValidateWorldState(world.State()));
 }
 

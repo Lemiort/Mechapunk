@@ -850,6 +850,7 @@ struct SimSettings {
     ItemSettings items;
     CustomsSettings customs;
     GoodsSettings goods;
+    DeliverySettings delivery;  // REQ-325
 
     bool operator==(const SimSettings&) const = default;
 };

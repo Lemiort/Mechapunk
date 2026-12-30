@@ -1,7 +1,8 @@
 // Goods from abroad: customs in City Hall, its trains, what robots buy there
-// and what the owners of shops, venues and workplaces order by the hour
-// (specs/012-goods-and-customs/, FR-005 to FR-009 and FR-019).
+// and what the trains take abroad (specs/012-goods-and-customs/, FR-005 to
+// FR-009, FR-019 and FR-024).
 // REQ-323
+// REQ-326
 
 #include <algorithm>
 #include <cstddef>
@@ -64,6 +65,7 @@ std::int64_t ShelfOf(const SimSettings& settings, ItemKind kind) {
 }
 
 void TradeRules::OpenCustoms() {
+    state_.trade.courierFee = state_.settings.delivery.fee;  // REQ-325
     for (std::size_t kind = 0; kind != kItemKindCount; ++kind) {
         state_.trade.customs.at(kind) = ShelfOf(state_.settings, static_cast<ItemKind>(kind));
     }
@@ -79,6 +81,7 @@ void TradeRules::TrainAtCustoms() {
         std::int64_t& shelf = state_.trade.customs.at(at);
         shelf = std::max(shelf, std::min(shelf + UnitsOf(state_.settings, kind), ShelfOf(state_.settings, kind)));
     }
+    Export();
 }
 
 std::int64_t TradeRules::OnShelf(ItemKind kind) const {
@@ -108,8 +111,9 @@ void TradeRules::Minute() {
         return;
     }
     MakeGoods();  // REQ-324
-    const std::vector<RoomRef>& customs = world_.rooms_.RoomsOfKind(RoomKind::Customs);
-    Order(IsOpen(*FindVenueRules(RoomKind::Customs), minute) && (customs.empty() || ClerkAt(*customs.front().room)));
+    const Room* customs = CustomsRoom();
+    Order(IsOpen(*FindVenueRules(RoomKind::Customs), minute) && (customs == nullptr || ClerkAt(*customs)));
+    OrderExports();
 }
 
 bool TradeRules::InShops(const Good& good) {
@@ -154,92 +158,71 @@ void TradeRules::SetAside(EntityId owner, const Good& good) {
     }
 }
 
-void TradeRules::Order(bool abroad) {
-    const std::vector<Building>& buildings = state_.city.buildings;
-    const std::int64_t fee = state_.settings.customs.feePercent;
-    struct Bill {
-        std::int64_t made{};      // To makers, in all.
-        std::int64_t imports{};   // The price of what comes from abroad.
-        std::int64_t replaced{};  // What everything that came costs at customs.
-        std::int64_t lacking{};   // And what still lacks.
-    };
-    // By the owner's id, so that the bills are paid in a fixed order.
-    std::map<std::uint64_t, Bill> bills;
-    Sales sales;
-    const std::vector<const Room*> makers = Makers();
-    // Another building first each hour: there may not be enough for all.
-    const std::size_t first = buildings.empty() ? 0 : (state_.tick / kMinutesPerHour) % buildings.size();
-    for (std::size_t step = 0; step != buildings.size(); ++step) {
-        for (const Room& room : buildings[(first + step) % buildings.size()].rooms) {
-            if (room.kind == RoomKind::Apartment) {
-                continue;  // Most rooms: their robots shop.
-            }
-            const Organization* owner = world_.FindOrganization(room.owner);
-            if (owner == nullptr) {
-                continue;
-            }
-            for (const GoodTarget& target : TargetsOf(state_.settings.items, room)) {
-                const ItemKind kind = target.good.kind;
-                const std::int64_t wanted = target.count - Count(room.id, target.good);
-                if (wanted <= 0) {
-                    continue;
-                }
-                Bill& bill = bills[owner->id.value];
-                // Only with money it has.
-                const auto left = [&] { return owner->credits - bill.made - bill.imports - FeeOn(bill.imports, fee); };
-                // From the city first. REQ-324
-                bill.made += BuyMade(room, {target.good, wanted}, makers, left(), sales);
-                std::int64_t missing = std::max<std::int64_t>(0, target.count - Count(room.id, target.good));
-                std::int64_t onOrder = abroad ? std::min(missing, OnShelf(kind)) : 0;
-                while (onOrder > 0) {
-                    Item item = NewGoods(target.good, onOrder);
-                    const std::int64_t price = std::max<std::int64_t>(1, PriceOf(item));
-                    const std::int64_t means = PriceWithin(owner->credits - bill.made, fee) - bill.imports;
-                    const std::int64_t count = std::min<std::int64_t>(item.count, means / price);
-                    if (count <= 0) {
-                        break;
-                    }
-                    bill.imports += count * price;
-                    onOrder -= count;
-                    missing -= count;
-                    OffShelf(kind, count);
-                    Today(kind).imported += count;
-                    item.count = static_cast<std::uint32_t>(count);
-                    item.owner = room.owner;
-                    item.where = room.id;
-                    Put(std::move(item));
-                }
-                bill.replaced += (wanted - missing) * CostOf(kind);
-                bill.lacking += missing * CostOf(kind);
-            }
+const Room* TradeRules::CustomsRoom() const {
+    const std::vector<RoomRef>& customs = world_.rooms_.RoomsOfKind(RoomKind::Customs);
+    return customs.empty() ? nullptr : customs.front().room;
+}
+
+std::int64_t TradeRules::TrainTakes() const {
+    return (std::ssize(state_.robots) + state_.settings.customs.exportRobotsPerUnit - 1) / state_.settings.customs.exportRobotsPerUnit;
+}
+
+// What lies at customs and waits for no courier is sold abroad: the surplus,
+// and what a buyer did not take in the end.
+// REQ-326
+void TradeRules::Export() {
+    const Room* customs = CustomsRoom();
+    if (customs == nullptr) {
+        return;
+    }
+    // What was bought here and waits for a courier is its buyer's, not the
+    // like goods of somebody else that lie beside it.
+    std::map<std::tuple<std::uint64_t, ItemKind, std::string, Quality>, std::int64_t> waiting;
+    for (const Delivery& each : state_.trade.deliveries) {
+        if (each.from == customs->id && each.state != DeliveryState::Carrying) {
+            waiting[{each.seller.value, each.kind, each.design, each.quality}] += each.count;
         }
     }
-    PayMakers(sales);
-    std::int64_t price = 0;
-    for (const auto& [id, bill] : bills) {
-        if (bill.imports > 0) {
-            PayCustoms(EntityId{id}, bill.imports);
-            price += bill.imports;
+    std::int64_t space = TrainTakes();
+    std::int64_t total = 0;
+    std::map<std::uint64_t, std::int64_t> income;  // By the goods' owner.
+    // A copy: what is sold leaves the list.
+    const std::vector<std::uint32_t> there = At(customs->id);
+    for (const std::uint32_t at : there) {
+        Item& item = state_.items[at];
+        std::int64_t& kept = waiting[{item.owner.value, item.kind, item.design, item.quality}];
+        const std::int64_t held = std::min<std::int64_t>(kept, item.count);
+        kept -= held;
+        // One thing always fits, or a hand would lie in a small town for ever.
+        const std::int64_t count = std::min(item.count - held, std::max<std::int64_t>(space / SpaceOf(item.kind), total == 0 ? 1 : 0));
+        if (count <= 0) {
+            continue;
         }
-        Organization& buyer = *world_.MutableOrganization(EntityId{id});
-        const std::int64_t paid = bill.made + (bill.imports > 0 ? bill.imports + FeeOn(bill.imports, fee) : 0);
-        buyer.today.supplies += paid;
-        // No supplies are bought twice. What was set aside for goods stood for
-        // supplies already, at customs' price: the rest is put right, as far as
-        // it has not been taken off supplies yet.
-        const std::int64_t kept = std::min(buyer.goodsFund, bill.replaced);
-        buyer.goodsFund -= kept;
-        if (BuysSupplies(buyer.sector)) {
-            buyer.goodsPaid = std::max<std::int64_t>(0, buyer.goodsPaid + paid - kept);
+        const Organization* seller = world_.FindOrganization(item.owner);
+        const EntityId owner = seller != nullptr && IsOpen(*seller) ? item.owner : world_.cityHall_;
+        const std::int64_t price = PriceOf(item) * count * state_.settings.customs.exportPricePercent / 100;
+        income[owner.value] += price;
+        total += price;
+        space -= count * SpaceOf(item.kind);
+        Today(item.kind).exported += count;
+        if (count == item.count) {
+            Remove(item);
+        } else {
+            item.count -= static_cast<std::uint32_t>(count);
         }
     }
-    // Nobody keeps more than what it still lacks costs.
-    for (Organization& each : state_.economy.organizations) {
-        const auto bill = bills.find(each.id.value);
-        each.goodsFund = std::min(each.goodsFund, bill != bills.end() ? bill->second.lacking : 0);
+    if (total == 0) {
+        return;
     }
-    // In one sum: the log of the money supply keeps only so many entries.
-    PayAbroad(price);
+    // In one sum, as for imports; City Hall passes it on and keeps nothing.
+    world_.ChangeMoney(world_.cityHall_, total, EmissionReason::Export);
+    for (const auto& [owner, price] : income) {
+        if (EntityId{owner} != world_.cityHall_) {
+            world_.Pay(world_.cityHall_, EntityId{owner}, price);
+        }
+        world_.MutableOrganization(EntityId{owner})->today.revenue += price;
+    }
+    state_.trade.today.exportIncome += total;
 }
 
 std::int64_t TradeRules::CustomsWant(const Robot& robot) {

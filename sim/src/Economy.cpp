@@ -43,7 +43,8 @@ bool IsOpen(const Organization& organization) noexcept {
 // REQ-189
 bool IsBusiness(const Organization& organization) noexcept {
     return organization.kind == OrganizationKind::Corporation &&
-           (organization.sector == Sector::Venues || organization.sector == Sector::Industry);
+           (organization.sector == Sector::Venues || organization.sector == Sector::Industry ||
+            organization.sector == Sector::Delivery);
 }
 
 std::expected<void, std::string> ValidateEconomy(const WorldState& state) {

@@ -214,7 +214,7 @@ void World::SettleEconomy() {
     // Employers pay what they can afford: less while losing money, more
     // while earning it.
     for (Organization& employer : economy.organizations) {
-        if (employer.sector != Sector::Industry && employer.sector != Sector::Venues) {
+        if (!IsBusiness(employer)) {
             continue;
         }
         Organization* corporation = &employer;

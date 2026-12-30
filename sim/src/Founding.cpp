@@ -37,6 +37,9 @@ constexpr std::array<std::string_view, 8> kIndustryKinds{
 constexpr std::array<std::string_view, 6> kChainNames{
     "Neon", "Volt", "Rust", "Static", "Glow", "Byte"};
 
+constexpr std::array<std::string_view, 6> kCourierNames{
+    "Fleetfoot Couriers", "Last Mile", "Second Wind", "Swift Satchel", "Night Post", "Door to Door"};
+
 constexpr std::array<std::string_view, 3> kBankNames{
     "First Chrome Bank", "Ironside Savings", "Neon Credit Union"};
 
@@ -157,6 +160,22 @@ void World::FoundEconomy(std::uint64_t seed, bool founders) {
         }
     }
 
+    // A courier company for each depot the city starts with.
+    // REQ-325
+    std::size_t couriers = 0;
+    for (Building& building : state_.city.buildings) {
+        for (Room& room : building.rooms) {
+            if (room.kind == RoomKind::CourierDepot) {
+                const std::string_view name = kCourierNames.at(couriers % kCourierNames.size());
+                Organization& firm = found(couriers < kCourierNames.size() ? std::string{name} : std::format("{} {}", name, (couriers / kCourierNames.size()) + 1),
+                                           OrganizationKind::Corporation, Sector::Delivery);
+                firm.credits += CapitalFor(room, room.kind);
+                room.owner = firm.id;
+                ++couriers;
+            }
+        }
+    }
+
     // The city's housing office owns the dorms everyone starts in; the
     // trust owns every other apartment, to let or sell.
     const auto trustIt = std::ranges::find_if(
@@ -222,7 +241,7 @@ void World::FoundEconomy(std::uint64_t seed, bool founders) {
         return organization.kind == OrganizationKind::Bank ||
                (organization.kind == OrganizationKind::Corporation &&
                 (organization.sector == Sector::Industry ||
-                 organization.sector == Sector::Venues));
+                 organization.sector == Sector::Venues || organization.sector == Sector::Delivery));
     };
     if (seedTown) {
         for (Organization& organization : economy.organizations) {
@@ -328,13 +347,11 @@ void World::FoundEconomy(std::uint64_t seed, bool founders) {
                 static_cast<std::uint32_t>(std::max<std::int64_t>(1, capital / kCreditsPerShare));
             EntityId firm;
             if (foundNew) {
-                const VenueRules* rules = FindVenueRules(kind);
                 // The newest id is the highest, so the list stays sorted.
                 firm = state_.ids.Allocate();
                 economy.organizations.push_back(
                     {.id = firm,
-                     .name = std::format("{}'s {}", founder.name,
-                                         Title(rules != nullptr ? rules->label : "Venue")),
+                     .name = std::format("{}'s {}", founder.name, Title(FindVenueRules(kind)->label)),
                      .kind = OrganizationKind::Corporation,
                      .sector = Sector::Venues,
                      .owners = {{.owner = founder.id, .shares = shares}},

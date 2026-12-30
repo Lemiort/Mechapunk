@@ -41,6 +41,9 @@ void World::Act(Robot& robot) {
             Arrive(robot);
             break;
         case RobotActivity::Working: {
+            if (TradeRules(*this).Courier(robot)) {
+                break;  // REQ-325
+            }
             const Tick shiftEnd = robot.shiftStartsAt + ShiftOf(robot).lengthMinutes;
             if (state_.tick >= shiftEnd) {
                 robot.patrol = EntityId{};
@@ -101,6 +104,11 @@ void World::Arrive(Robot& robot) {
     if (robot.patrol.IsValid() && robot.location == robot.patrol) {
         // A patrol leg is over; the officer stays on the clock throughout.
         robot.activity = RobotActivity::Working;
+        if (TradeRules(*this).IsCourier(robot)) {
+            // It loads or unloads before it goes on. REQ-325
+            robot.nextActionAt = now + static_cast<Tick>(state_.settings.delivery.handlingMinutes);
+            return;
+        }
         const Tick shiftEnd = robot.shiftStartsAt + ShiftOf(robot).lengthMinutes;
         if (robot.location == robot.workspace) {
             // Back at the station, until the next hour's patrol.
@@ -125,6 +133,8 @@ void World::Arrive(Robot& robot) {
             // An officer wakes every hour to patrol, not only at shift end.
             robot.nextActionAt = std::min(
                 NextPatrolAt(robot), robot.shiftStartsAt + ShiftOf(robot).lengthMinutes);
+        } else if (workplace && workplace->room->kind == RoomKind::CourierDepot) {
+            robot.nextActionAt = std::max(robot.shiftStartsAt, now + 1);  // REQ-325
         } else {
             // A late robot still leaves at the regular end of its shift.
             robot.nextActionAt = std::max(

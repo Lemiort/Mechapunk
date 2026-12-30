@@ -46,4 +46,16 @@ struct CustomsRow {
 };
 [[nodiscard]] std::vector<CustomsRow> CustomsRows(const sim::StockCounts& shelf, const sim::SimSettings& settings);
 
+// A delivery on the page of a room or a courier.
+// REQ-325
+struct DeliveryRow {
+    std::string what;   // "12 x meal"
+    std::string state;  // "waits for a courier"
+    sim::EntityId from;
+    sim::EntityId to;
+    sim::EntityId courier;  // None while it waits.
+};
+// The ones on their way first, then those that wait, the oldest first.
+[[nodiscard]] std::vector<DeliveryRow> DeliveryRows(std::span<const sim::Delivery> deliveries);
+
 }  // namespace mechapunk

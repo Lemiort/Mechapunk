@@ -239,6 +239,8 @@ std::expected<void, std::string> ValidateWorldState(const WorldState& state) {
             return fail(std::format("Robot '{}' is in a missing room",
                                     robot.name));
         }
+        // REQ-325
+        const bool courier = job && job->room->kind == RoomKind::CourierDepot;
         const bool consistent = [&] {
             switch (robot.activity) {
                 case RobotActivity::Resting:
@@ -248,7 +250,7 @@ std::expected<void, std::string> ValidateWorldState(const WorldState& state) {
                     return robot.workspace.IsValid() &&
                            (robot.location == robot.workspace ||
                             (robot.patrol.IsValid() && robot.location == robot.patrol &&
-                             IsVenue(location->room->kind)));
+                             (IsVenue(location->room->kind) || courier)));
                 case RobotActivity::Visiting:
                     return CanVisit(location->room->kind);
                 case RobotActivity::Walking:
@@ -263,14 +265,13 @@ std::expected<void, std::string> ValidateWorldState(const WorldState& state) {
             return false;
         }();
         if (robot.patrol.IsValid()) {
-            const auto station = rooms.Find(robot.workspace);
             const bool walking = robot.activity == RobotActivity::Walking &&
                                  robot.destination == robot.patrol;
             const bool there = robot.activity == RobotActivity::Working &&
                                robot.location == robot.patrol;
-            if (!station || station->room->kind != RoomKind::PoliceStation ||
+            if (!job || (job->room->kind != RoomKind::PoliceStation && !courier) ||
                 (!walking && !there)) {
-                return fail(std::format("Robot '{}' patrols without being an officer on it",
+                return fail(std::format("Robot '{}' is out on the clock without being an officer or courier on its way",
                                         robot.name));
             }
         }

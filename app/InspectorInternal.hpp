@@ -39,6 +39,7 @@ inline std::string KindLabel(sim::RoomKind kind) {
         case sim::RoomKind::CivicOffice:   return "city office";
         case sim::RoomKind::StationHall:   return "station hall";
         case sim::RoomKind::Square:        return "square";
+        case sim::RoomKind::CourierDepot:  return "courier depot";
         default:                           return "workspace";
     }
 }
@@ -106,6 +107,10 @@ void DrawMaker(const WorldFrame& frame, const sim::Room& room);
 // What customs sells and for how much, on its page.
 // REQ-323
 void DrawCustoms(const WorldFrame& frame);
+// The deliveries of a room, a depot's couriers or a robot: what, between which
+// rooms and who carries it. The link clicked.
+// REQ-325
+[[nodiscard]] std::optional<InspectorRequest> DrawDeliveries(const WorldFrame& frame, const CityView& city, sim::EntityId place);
 
 // The gang's page in the inspector, in InspectorGang.cpp.
 [[nodiscard]] std::optional<InspectorRequest> DrawGangPage(

@@ -89,15 +89,17 @@ TEST(TradeStock, AWornCupBreaksAndTheNextOneIsWhole) {
 TEST(TradeStock, AnOrderFillsWhatWasUsed) {
     staged::Stage stage;
     const sim::EntityId diner = stage.Venue(sim::RoomKind::Diner, 10);
+    stage.State().settings.items.mealsPerSeat = 1;
     sim::World world = stage.Build();
     sim::TradeRules trade(world);
-    const std::int64_t full = world.State().settings.items.mealsPerSeat * 10;
-    ASSERT_EQ(trade.Count(diner, {sim::ItemKind::Meal}), full);
-    static_cast<void>(trade.TakeOne(diner, {sim::ItemKind::Meal}));
+    ASSERT_EQ(trade.Count(diner, {sim::ItemKind::Meal}), 10);
+    for (int n = 0; n != 5; ++n) {
+        static_cast<void>(trade.TakeOne(diner, {sim::ItemKind::Meal}));
+    }
     trade.Order(true);
-    EXPECT_EQ(trade.Count(diner, {sim::ItemKind::Meal}), full);
+    EXPECT_EQ(trade.Count(diner, {sim::ItemKind::Meal}), 10);
     trade.Night();
-    EXPECT_EQ(world.State().trade.yesterday.Of(sim::ItemKind::Meal).imported, 1);
+    EXPECT_EQ(world.State().trade.yesterday.Of(sim::ItemKind::Meal).imported, 5);
 }
 
 TEST(TradeStock, ThingsFollowTheirRobotAndClosedRoomsAreCleared) {

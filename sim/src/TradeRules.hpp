@@ -8,7 +8,9 @@
 #include <cstdint>
 #include <map>
 #include <optional>
+#include <string>
 #include <string_view>
+#include <tuple>
 #include <utility>
 #include <vector>
 
@@ -97,16 +99,17 @@ public:
     void OpenCustoms();
     // A train comes to a stand at this minute: customs' shelf is filled up.
     void TrainAtCustoms();
-    // The owners order what their rooms lack, as far as their money goes: from
-    // the city's makers, and what those have not, if `abroad`, at customs.
-    void Order(bool abroad);
+    // What the train takes, sold abroad.
+    void Export();
     // One of an owner's goods was sold, served or broken: what a new one costs
     // at customs is kept for it, in place of as much for supplies.
     void SetAside(EntityId owner, const Good& good);
     // Before the robots act: a train at customs, and on every hour the makers'
-    // work and the owners' orders; abroad only while customs is open with a
-    // clerk at the counter.
+    // work, the owners' orders and the surplus for export; abroad only while
+    // customs is open with a clerk at the counter.
     void Minute();
+    // Units of space one train takes abroad (REQ-326).
+    [[nodiscard]] std::int64_t TrainTakes() const;
     // How badly a robot needs what no shop has, customs has and it can pay: 0
     // to 100; 0 always when customs is closed.
     [[nodiscard]] std::int64_t CustomsWant(const Robot& robot);
@@ -130,12 +133,31 @@ public:
     // The room its goods take, of `goods.makerStorage`.
     [[nodiscard]] std::int64_t StorageUsed(const Room& maker);
 
-    // What buyers owe makers: by the owners' ids, buyer first.
-    using Sales = std::map<std::pair<std::uint64_t, std::uint64_t>, std::int64_t>;
-    // Brings a room what makers have of what it wants, for `money` at most;
-    // what it costs.
-    std::int64_t BuyMade(const Room& buyer, const GoodTarget& wanted, const std::vector<const Room*>& makers, std::int64_t money,
-                         Sales& sales);
+    // Orders and deliveries, in TradeOrders.cpp and TradeWarehouses.cpp.
+    // REQ-325
+    // The owners order what their rooms lack, the emptiest room first, as far
+    // as their money goes: from the nearest warehouse that has it, else the
+    // nearest maker, else, if `abroad`, at customs.
+    void Order(bool abroad);
+    // Makers with a full storage and warehouses with too much send a load to
+    // customs, for the next trains (REQ-326).
+    void OrderExports();
+    // What a warehouse should have, by the city's use.
+    [[nodiscard]] std::vector<GoodTarget> WarehouseTargets(const Room& warehouse);
+    // Midnight: orders of closed rooms lapse, those of sold ones change hands,
+    // the couriers' fee follows their costs.
+    void ReviewDeliveries();
+
+    // The courier's shift, in TradeCouriers.cpp.
+    // REQ-325
+    // A courier on the clock acts: loads, unloads, takes the next delivery or
+    // goes back to its depot. False when it is none, or its shift is over and
+    // its hands are empty.
+    bool Courier(Robot& robot);
+    // Whether its job is at a depot.
+    [[nodiscard]] bool IsCourier(const Robot& robot) const;
+    // A courier is gone: what it carried is back where it came from.
+    void DropLoad(const Robot& robot);
 
     // Parts, in TradeParts.cpp.
     // Whether a clinic or black market has this part for this robot.
@@ -163,13 +185,49 @@ private:
     // rent and the fare home, within the day's budget.
     [[nodiscard]] std::int64_t MeansAbroad(const Robot& robot) const;
     void Finish(const Room& maker, Batch& batch, std::uint8_t level);
-    // The makers that have something, the one that sells first in front.
-    [[nodiscard]] std::vector<const Room*> Makers();
-    void PayMakers(const Sales& sales);
+    // What a warehouse or maker can sell of a good: new, not its own tool and
+    // promised to nobody.
+    struct Offer {
+        const Room* room{};
+        bool warehouse{};
+        std::int64_t spare{};
+        std::int64_t price{};  // Of one.
+        Quality quality{};
+    };
+    // Goods that wait for a courier: where, what and how good.
+    using Waiting = std::map<std::tuple<std::uint64_t, ItemKind, std::string, Quality>, std::int64_t>;
+    [[nodiscard]] Waiting WaitingGoods() const;
+    using GoodKey = std::pair<ItemKind, std::string>;
+    using Offers = std::map<GoodKey, std::vector<Offer>>;
+    [[nodiscard]] Offers OffersNow();
+    // The nearest of them for a room with this much money, the cheapest there;
+    // none when nobody has any it can pay for.
+    [[nodiscard]] Offer* Nearest(std::vector<Offer>& offers, const Room& buyer, bool fromWarehouses, std::int64_t money);
+    // Metres along the streets between the doors of two rooms' buildings.
+    [[nodiscard]] std::int64_t MetersBetween(EntityId from, EntityId to) const;
+    Delivery& AddDelivery(const Good& good, std::int64_t count, EntityId from, EntityId to);
+    // What an owner has promised to pay for what is on its way.
+    [[nodiscard]] std::map<std::uint64_t, std::int64_t> Promised() const;
+    // The goods came: they stand for its supplies (REQ-323).
+    void BookGoods(Organization& buyer, std::int64_t paid, std::int64_t replaced);
+    // Moves the goods of a delivery, its seller's, to another place and owner;
+    // how many there were.
+    std::int64_t Shift(EntityId from, const Delivery& delivery, ItemPlace place, EntityId where, EntityId to);
+    bool Load(Robot& robot, Delivery& delivery);
+    // Whether the delivery is done; false: it goes back.
+    bool Unload(Robot& robot, Delivery& delivery);
+    void WriteOffLoad(const Robot& robot, const Delivery& delivery);
+    // The first delivery it can bring before its shift is over, with whatever
+    // else goes the same way; where to fetch it.
+    [[nodiscard]] EntityId TakeNext(Robot& robot, Tick shiftEnd);
+    // Goods whose room closed go to another place of their owner, else to a
+    // warehouse with room.
+    [[nodiscard]] const Room* PlaceFor(const Item& item);
     // City Hall gets price and fee from a buyer; what it keeps is the fee.
     void PayCustoms(EntityId buyer, std::int64_t price);
     // The price of goods leaves the city.
     void PayAbroad(std::int64_t price);
+    [[nodiscard]] const Room* CustomsRoom() const;
     [[nodiscard]] Good PartFor(const Robot& robot, BodyPart part);
     [[nodiscard]] std::int64_t Lacking(const Robot& robot, const GoodTarget& target);
     [[nodiscard]] std::vector<GoodTarget> Missing(const Robot& robot);

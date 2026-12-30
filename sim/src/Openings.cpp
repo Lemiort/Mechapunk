@@ -37,8 +37,9 @@ OpenJobs FindOpenJobs(const WorldState& state, const RoomIndex& rooms, EntityId 
             }
         }
     }
-    // Police stations and crew rooms: one slot per capacity, checked via JobKey.
-    for (const RoomKind kind : std::array{RoomKind::PoliceStation, RoomKind::CrewRoom}) {
+    // Police stations, crew rooms and courier depots: one slot per capacity,
+    // checked via JobKey.
+    for (const RoomKind kind : std::array{RoomKind::PoliceStation, RoomKind::CrewRoom, RoomKind::CourierDepot}) {
         for (const RoomRef& room : rooms.RoomsOfKind(kind)) {
             if (!onSite(room) && taken(*room.room) < StaffPerShift(*room.room)) {
                 open.jobs.push_back(room.room->id);

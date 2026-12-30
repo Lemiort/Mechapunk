@@ -246,16 +246,15 @@ The open tasks and their order are in section 8 of
 (V, venues in construction, REQ-253..REQ-257, is done, 2026-12-30, with the special buildings of growing towns, REQ-320 and REQ-321); (W, the object viewer, REQ-258..REQ-261 and REQ-293..REQ-296, is done);
 (CC, the civic centre, REQ-302..REQ-316, is done, 2026-12-29); then the rest of Y (Y2 → Y5 → Y9 → Y10: REQ-244, 247, 251, 252); then
 Z7, the rest rule (REQ-262). P (items) goes on as goods and trade: use and
-shopping (REQ-322), customs (REQ-323) and making (REQ-324) are done, couriers,
-exports and figures are open (REQ-325 to REQ-327, `specs/012-goods-and-customs/`).
+shopping (REQ-322), customs (REQ-323), making (REQ-324), couriers (REQ-325)
+and exports (REQ-326) are done, the figures are open (REQ-327,
+`specs/012-goods-and-customs/`).
 
 ## Known gaps and rough edges
 
-- Towns grow slower since goods are paid for: 1,078 robots after 120 days on
-  average (seeds 1 to 20) against 1,226 before REQ-322, and some 4% fewer at day
-  200 since the city makes its goods (REQ-324). Seed 1 has 2,910 robots after 290
-  days, so `CentreClaims.ATownOfThousandsKeepsItsCentre`, which wants 3,000,
-  fails. For the balance at the end of `specs/012-goods-and-customs/` (T042).
+- Towns grow a little slower since goods are paid for: 1,149 robots after 120
+  days on average (seeds 1 to 100; 1,088 on seeds 1 to 20, against 1,226 there
+  before REQ-322), wanted 1,165. For the balance at the end of `specs/012-goods-and-customs/` (T042).
 - Tall habitats have bigger stores rather than more of them, so busy
   stores hold more guests than their seats and spots; a retail podium
   (stores on the first floor too) would fix it.

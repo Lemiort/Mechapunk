@@ -69,7 +69,7 @@ struct glz::meta<mechapunk::sim::RoomKind> {
         Arcade, "shop", Shop, "clinic", Clinic, "blackMarket", BlackMarket, "cinema", Cinema, "theater", Theater, "vacantStore",
         VacantStore, "policeStation", PoliceStation, "crewRoom", CrewRoom,
         "siteOffice", SiteOffice, "civicOffice", CivicOffice, "stationHall",
-        StationHall, "square", Square, "customs", Customs);
+        StationHall, "square", Square, "customs", Customs, "courierDepot", CourierDepot);
 };
 template <>
 struct glz::meta<mechapunk::sim::ApartmentClass> {
@@ -101,7 +101,7 @@ template <>
 struct glz::meta<mechapunk::sim::HeldItem> {
     using enum mechapunk::sim::HeldItem;
     static constexpr auto value =
-        enumerate("shopping", Shopping, "parcel", Parcel, "baton", Baton, "tool", Tool);
+        enumerate("shopping", Shopping, "parcel", Parcel, "baton", Baton, "tool", Tool, "load", Load);
 };
 template <>
 struct glz::meta<mechapunk::sim::RobotActivity> {
@@ -163,7 +163,7 @@ struct glz::meta<mechapunk::sim::Sector> {
     static constexpr auto value =
         enumerate("industry", Industry, "venues", Venues, "housing", Housing, "utilities",
                   Utilities, "transit", Transit, "banking", Banking, "government",
-                  Government);
+                  Government, "delivery", Delivery);
 };
 template <>
 struct glz::meta<mechapunk::sim::EmissionReason> {
@@ -171,7 +171,13 @@ struct glz::meta<mechapunk::sim::EmissionReason> {
     static constexpr auto value =
         enumerate("founding", Founding, "newcomerSavings", NewcomerSavings, "bankRescue",
                   BankRescue, "repaid", Repaid, "interest", Interest,
-                  "import", Import);
+                  "import", Import, "export", Export);
+};
+// REQ-325
+template <>
+struct glz::meta<mechapunk::sim::DeliveryState> {
+    using enum mechapunk::sim::DeliveryState;
+    static constexpr auto value = enumerate("waiting", Waiting, "collecting", Collecting, "carrying", Carrying);
 };
 
 template <>

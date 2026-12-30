@@ -40,6 +40,7 @@ enum class Sector : std::uint8_t {
     Transit,    // The metro: paid fares.
     Banking,    // Banks and the central bank: paid back with interest.
     Government, // The city's housing office: dorm rents.
+    Delivery,   // Courier companies: paid for each delivery (REQ-325).
 };
 
 struct Share {
@@ -116,6 +117,7 @@ enum class EmissionReason : std::uint8_t {
     Repaid,           // A bank paid the central bank back (destroyed).
     Interest,         // Interest paid to the central bank (destroyed).
     Import,           // The price of goods from abroad, fee aside (destroyed).
+    Export,           // The price of goods sold abroad (REQ-326).
 };
 
 // A change to the amount of money in the city: positive when created,

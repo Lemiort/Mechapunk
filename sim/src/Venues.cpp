@@ -253,6 +253,14 @@ constexpr StaffRules kSiteStaff{.shiftStarts = {Hour(7)},
                                 .lengthMinutes = 480,
                                 .wage = 100,
                                 .guestsPerWorker = 1};
+// Couriers: one shift a day, a place for each. What they carry at its end they
+// still bring (TradeCouriers.cpp).
+// REQ-325
+constexpr StaffRules kCourierStaff{.shiftStarts = {Hour(7)},
+                                   .shifts = 1,
+                                   .lengthMinutes = 600,
+                                   .wage = 100,
+                                   .guestsPerWorker = 1};
 }  // namespace
 
 const VenueRules* FindVenueRules(RoomKind kind) noexcept {
@@ -303,6 +311,8 @@ const StaffRules* FindStaffRules(RoomKind kind) noexcept {
             return &kCrewStaff;
         case RoomKind::SiteOffice:
             return &kSiteStaff;
+        case RoomKind::CourierDepot:
+            return &kCourierStaff;
         default:
             return nullptr;
     }

@@ -19,8 +19,9 @@ enum class RoomKind : std::uint8_t;
 // REQ-056
 enum class BodyPart : std::uint8_t { Head, Torso, LeftHand, RightHand, Legs };
 
-// What a robot can carry in a hand: one item per working hand.
-enum class HeldItem : std::uint8_t { Shopping, Parcel, Baton, Tool };
+// What a robot can carry in a hand: one item per working hand. A courier's
+// load takes them all.
+enum class HeldItem : std::uint8_t { Shopping, Parcel, Baton, Tool, Load };
 
 // The condition of a part in perfect order.
 inline constexpr std::int32_t kWholePart = 1000;

@@ -12,12 +12,15 @@
 #include "mechapunk/sim/Centre.hpp"
 #include "mechapunk/sim/World.hpp"
 
+#include "TradeRules.hpp"
+
 namespace mechapunk::sim {
 
 void World::StartWalk(Robot& robot, EntityId destination, const std::optional<RouteStep>& alight) {
-    Trip trip = PlanTrip(robot.location, destination);
+    // Couriers go on foot (REQ-325); officers may ride to their patrol.
+    bool metroAllowed = !(destination == robot.patrol && TradeRules(*this).IsCourier(robot));
+    Trip trip = PlanTrip(robot.location, destination, metroAllowed);
     // A robot walks rather than miss tonight's rent for a fare.
-    bool metroAllowed = true;
     if (trip.metro && robot.credits - static_cast<std::int64_t>(kMetroFare) <
                           RentOf(robot) + robot.rentOwed) {
         trip = PlanTrip(robot.location, destination, false);

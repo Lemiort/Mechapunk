@@ -17,13 +17,14 @@ std::expected<void, std::string> ValidateTrade(const WorldState& state) {
     const auto fail = [](std::string message) { return std::unexpected(std::move(message)); };
     for (const GoodsBooks* books : {&state.trade.today, &state.trade.yesterday}) {
         for (const GoodsCount& count : books->kinds) {
-            if (std::min({count.brought, count.made, count.imported, count.delivered, count.sold, count.used, count.broken, count.scrapped,
+            if (std::min({count.brought, count.made, count.imported, count.delivered, count.exported, count.sold, count.used, count.broken, count.scrapped,
                           count.writtenOff}) < 0) {
                 return fail("The goods of a day hold a negative count");
             }
         }
         if (std::min({books->guestsServed, books->guestsUnserved, books->shoppers, books->importers, books->importCost,
-                      books->customsFees, books->makerIncome}) < 0) {
+                      books->customsFees, books->makerIncome, books->deliveries, books->deliveriesInTime, books->courierFees,
+                      books->exportIncome}) < 0) {
             return fail("The guests or imports of a day hold a negative count");
         }
     }
@@ -57,6 +58,39 @@ std::expected<void, std::string> ValidateTrade(const WorldState& state) {
             return fail(std::format("The batch in room {} cannot be made", batch.room.value));
         }
         before = &batch;
+    }
+    // REQ-325
+    if (state.trade.courierFee < 0 || state.trade.lateNights < 0) {
+        return fail("A delivery costs less than nothing");
+    }
+    std::uint64_t last = 0;
+    for (const Delivery& each : state.trade.deliveries) {
+        if (each.id.value <= last || each.id.value >= state.trade.nextDelivery || each.orderedAt > state.tick) {
+            return fail(std::format("Delivery {} is out of order", each.id.value));
+        }
+        last = each.id.value;
+        if (each.count <= 0 || each.price < 0 || each.from == each.to || WorkOf(each.kind) == 0) {
+            return fail(std::format("Delivery {} is of nothing", each.id.value));
+        }
+        const bool carried = each.state == DeliveryState::Carrying;
+        // What is carried may have lost the room it came from.
+        if (!rooms.contains(each.to.value) || (!carried && !rooms.contains(each.from.value))) {
+            return fail(std::format("Delivery {} is for a room that does not exist", each.id.value));
+        }
+        const auto courier = std::ranges::lower_bound(state.robots, each.courier, {}, &Robot::id);
+        const bool taken = courier != state.robots.end() && courier->id == each.courier;
+        if (each.state == DeliveryState::Waiting ? each.courier.IsValid() : !taken || !courier->patrol.IsValid()) {
+            return fail(std::format("Delivery {} has no courier, or one it does not wait for", each.id.value));
+        }
+        if (carried) {
+            std::int64_t held = 0;
+            for (const Item& item : state.items) {
+                held += item.place == ItemPlace::Held && item.where == each.courier && item.kind == each.kind && item.design == each.design ? item.count : 0;
+            }
+            if (held < each.count) {
+                return fail(std::format("Delivery {} is not in its courier's hands", each.id.value));
+            }
+        }
     }
     for (const Item& item : state.items) {
         if (item.count == 0) {

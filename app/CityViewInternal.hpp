@@ -79,15 +79,17 @@ inline vec3 StoreNeon(sim::RoomKind kind) {
             return {0.9F, 0.08F, 0.08F};
         case sim::RoomKind::PoliceStation:
             return {0.3F, 0.6F, 1.0F};
+        case sim::RoomKind::CourierDepot:
+            return {1.0F, 0.7F, 0.35F};
         default:
             return {1.0F, 1.0F, 1.0F};
     }
 }
 
 // A ground-floor sign that glows in its colour: every venue, plus the police
-// station (not a venue, but not "to let" either).
+// station and the courier depot (no venues, but not "to let" either).
 inline bool KindHasNeonSign(sim::RoomKind kind) {
-    return sim::IsVenue(kind) || kind == sim::RoomKind::PoliceStation;
+    return sim::IsVenue(kind) || kind == sim::RoomKind::PoliceStation || kind == sim::RoomKind::CourierDepot;
 }
 
 // Room lamps: warm at home and in venues, cool at work. Lamps beyond the

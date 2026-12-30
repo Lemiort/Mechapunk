@@ -418,6 +418,7 @@ void PrintSummary(std::uint64_t day, const sim::World& world,
             all.made += count.made;
             all.delivered += count.delivered;
             all.imported += count.imported;
+            all.exported += count.exported;
             all.sold += count.sold;
             all.used += count.used;
             all.broken += count.broken;
@@ -427,16 +428,25 @@ void PrintSummary(std::uint64_t day, const sim::World& world,
         }
         before = after - all.Change();
         std::println(
-            "   goods: {} from {}; {} brought, {} made, {} imported, {} used, {} broken, {} scrapped, {} written off; "
+            "   goods: {} from {}; {} brought, {} made, {} imported, {} used, {} broken, {} scrapped, {} written off, {} exported; "
             "{} sold to {} shoppers; {} guests served, {} not",
-            after, before, all.brought, all.made, all.imported, all.used, all.broken, all.scrapped, all.writtenOff, all.sold,
+            after, before, all.brought, all.made, all.imported, all.used, all.broken, all.scrapped, all.writtenOff, all.exported, all.sold,
             trade.yesterday.shoppers, trade.yesterday.guestsServed, trade.yesterday.guestsUnserved);
         // REQ-323
         std::println("   customs: {} robots bought; imports cost {} cr, {} cr of it fees",
                      trade.yesterday.importers, trade.yesterday.importCost, trade.yesterday.customsFees);
         // REQ-324
-        std::println("   makers: {} units sold in the city for {} cr, {}% of what was bought", all.delivered,
-                     trade.yesterday.makerIncome, 100 * all.delivered / std::max<std::int64_t>(1, all.delivered + all.imported));
+        std::println("   makers: sold for {} cr; {}% of what was used is not from abroad", trade.yesterday.makerIncome,
+                     100 - (100 * all.imported / std::max<std::int64_t>(1, all.used + all.broken)));
+        // REQ-325 REQ-326
+        std::int64_t waiting = 0;
+        std::int64_t taken = 0;
+        for (const sim::Delivery& each : trade.deliveries) {
+            ++(each.state == sim::DeliveryState::Waiting ? waiting : taken);
+        }
+        std::println("   couriers: {} deliveries of {} units, {} in time, for {} cr at {} each; {} depots; {} wait, {} on the way; exports brought {} cr",
+                     trade.yesterday.deliveries, all.delivered, trade.yesterday.deliveriesInTime, trade.yesterday.courierFees, trade.courierFee,
+                     world.Rooms().RoomsOfKind(sim::RoomKind::CourierDepot).size(), waiting, taken, trade.yesterday.exportIncome);
     }
 }
 

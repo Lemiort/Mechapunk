@@ -21,6 +21,7 @@ namespace mechapunk::sim {
 
 struct WorldState;
 struct SimSettings;
+struct DeliverySettings;
 struct Room;
 
 inline constexpr std::size_t kItemKindCount = static_cast<std::size_t>(ItemKind::Garment) + 1;
@@ -31,7 +32,8 @@ struct GoodsCount {
     std::int64_t brought{};     // A newcomer's.
     std::int64_t made{};        // Finished by a maker (REQ-324).
     std::int64_t imported{};    // Bought at customs (REQ-323).
-    std::int64_t delivered{};   // Got from a maker by another room: no change of stock.
+    std::int64_t delivered{};   // Carried from a room to its buyer: no change of stock.
+    std::int64_t exported{};    // Sold abroad (REQ-326).
     std::int64_t sold{};
     std::int64_t used{};        // Eaten, drunk, used up.
     std::int64_t broken{};      // Worn out, or taken off for a new part.
@@ -40,7 +42,7 @@ struct GoodsCount {
 
     // What the day changed in the city's stock.
     [[nodiscard]] std::int64_t Change() const noexcept {
-        return brought + made + imported - used - broken - scrapped - writtenOff;
+        return brought + made + imported - exported - used - broken - scrapped - writtenOff;
     }
     bool operator==(const GoodsCount&) const = default;
 };
@@ -62,6 +64,15 @@ struct GoodsBooks {
     // What makers were paid for their goods.
     // REQ-324
     std::int64_t makerIncome{};
+    // Deliveries that arrived, those of them within `delivery.lateHours` of
+    // their order, and what courier companies were paid for them.
+    // REQ-325
+    std::int64_t deliveries{};
+    std::int64_t deliveriesInTime{};
+    std::int64_t courierFees{};
+    // What the train paid for goods sold abroad.
+    // REQ-326
+    std::int64_t exportIncome{};
 
     [[nodiscard]] GoodsCount& Of(ItemKind kind) { return kinds.at(static_cast<std::size_t>(kind)); }
     [[nodiscard]] const GoodsCount& Of(ItemKind kind) const { return kinds.at(static_cast<std::size_t>(kind)); }
@@ -87,6 +98,36 @@ struct Batch {
     bool operator==(const Batch&) const = default;
 };
 
+enum class DeliveryState : std::uint8_t {
+    Waiting,     // For a courier. The goods are promised: nobody else gets them.
+    Collecting,  // A courier walks to them.
+    Carrying,    // They are in its hands.
+};
+
+// Goods on their way from one room to another.
+// REQ-325
+struct Delivery {
+    EntityId id;
+    Tick orderedAt{};
+    ItemKind kind{};
+    std::string design;
+    Quality quality{};
+    std::int64_t count{};
+    EntityId from;
+    EntityId to;
+    EntityId seller;
+    EntityId buyer;
+    // For all of them, paid on arrival; 0 between rooms of one owner, for what
+    // customs was paid already, for exports, and on the way back.
+    std::int64_t price{};
+    DeliveryState state{DeliveryState::Waiting};
+    EntityId courier;
+    // Not taken by the buyer: on the way back to where it came from.
+    bool returned{};
+
+    bool operator==(const Delivery&) const = default;
+};
+
 struct Trade {
     GoodsBooks today;
     GoodsBooks yesterday;
@@ -98,6 +139,14 @@ struct Trade {
     // One a maker that has worked, by room id.
     // REQ-324
     std::vector<Batch> batches;
+    // By id, which is the order they were made in and are served in.
+    // REQ-325
+    std::vector<Delivery> deliveries;
+    std::uint64_t nextDelivery{1};
+    // What a delivery costs its buyer: follows what the couriers' work costs.
+    std::int64_t courierFee{};
+    // Nights in a row on which too many deliveries had waited too long.
+    std::int64_t lateNights{};
 
     bool operator==(const Trade&) const = default;
 };
@@ -121,6 +170,18 @@ struct Trade {
 [[nodiscard]] std::int64_t WorkOf(ItemKind kind);
 // Minutes of work the units of a batch take, at least one.
 [[nodiscard]] std::int64_t WorkOf(const SimSettings& settings, const Batch& batch);
+
+// Whether a room is a warehouse: a workspace of pallet racks.
+// REQ-325
+[[nodiscard]] bool IsWarehouse(const Room& room);
+// The space a unit takes in a storage and in a courier's hands: 1, or 10 for
+// what does not stack.
+[[nodiscard]] std::int64_t SpaceOf(ItemKind kind);
+
+// The courier depots a city of so many robots starts with, and the places in
+// each of them.
+[[nodiscard]] std::int64_t DepotsFor(const DeliverySettings& settings, std::int64_t robots);
+[[nodiscard]] std::uint32_t PlacesOfDepot(const DeliverySettings& settings, std::int64_t robots, std::int64_t depots);
 
 // Where the items are, by the place they are in: positions in
 // `WorldState::items`, in order. A cache, never saved; `TradeRules` rebuilds it

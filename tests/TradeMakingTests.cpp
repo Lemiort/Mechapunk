@@ -184,58 +184,6 @@ TEST(TradeMaking, QualityFollowsTheJobLevel) {
     EXPECT_GT(better[1], 2 * better[0]);
 }
 
-// A thing too dear for the buyer does not hide a cheaper one behind it.
-TEST(TradeMaking, ADearThingHidesNoCheaperOne) {
-    Scene scene(0);
-    scene.stage.State().settings.items.platesPerSeat = 0;
-    sim::World world = scene.stage.Build();
-    sim::TradeRules trade(world);
-    const auto meal = [&](sim::Quality quality) {
-        return sim::Item{.kind = sim::ItemKind::Meal, .material = sim::Material::Synthfood, .quality = quality,
-                         .owner = In(world, scene.factory).owner, .place = sim::ItemPlace::Room, .where = scene.factory};
-    };
-    trade.Put(meal(sim::Quality::Masterwork));  // 25 credits.
-    trade.Put(meal(sim::Quality::Plain));       // 5.
-    sim::TradeRules::Sales sales;
-    EXPECT_EQ(trade.BuyMade(In(world, scene.diner), {{sim::ItemKind::Meal}, 2}, {&In(world, scene.factory)}, 9, sales), 5);
-    EXPECT_EQ(trade.Count(scene.factory, {sim::ItemKind::Meal}), 1);
-}
-
-// FR-008, FR-013: the city's goods before those from abroad, and the maker is
-// paid their price.
-TEST(TradeMaking, ABuyerPaysTheMakerBeforeCustoms) {
-    Scene scene(4);
-    scene.stage.State().settings.items.platesPerSeat = 0;
-    sim::World world = scene.stage.Build();
-    sim::TradeRules trade(world);
-    trade.MakeGoods();
-    trade.MakeGoods();
-    const std::int64_t made = Made(world);
-    ASSERT_GT(made, 10);
-    for (int n = 0; n != 10; ++n) {
-        ASSERT_TRUE(trade.TakeOne(scene.diner, {sim::ItemKind::Meal}));
-    }
-    const sim::EntityId seller = In(world, scene.factory).owner;
-    const sim::EntityId buyer = In(world, scene.diner).owner;
-    ASSERT_NE(seller, buyer);
-    const auto credits = [&](sim::EntityId id) {
-        return std::ranges::find(world.State().economy.organizations, id, &sim::Organization::id)->credits;
-    };
-    const std::int64_t sellerHad = credits(seller);
-    const std::int64_t buyerHad = credits(buyer);
-    trade.Order(true);
-    const sim::GoodsBooks& books = world.State().trade.today;
-    EXPECT_EQ(books.Of(sim::ItemKind::Meal).delivered, 10);
-    EXPECT_EQ(books.Of(sim::ItemKind::Meal).imported, 0);
-    EXPECT_GE(books.makerIncome, 10 * 5);
-    EXPECT_EQ(credits(seller) - sellerHad, books.makerIncome);
-    EXPECT_EQ(buyerHad - credits(buyer), books.makerIncome);
-    EXPECT_EQ(trade.Count(scene.factory, {sim::ItemKind::Meal}), made - 10);
-    // Its own goods still name the maker.
-    EXPECT_TRUE(std::ranges::any_of(trade.At(scene.diner),
-                                    [&](std::uint32_t at) { return world.State().items.at(at).maker == scene.factory; }));
-}
-
 // The maker's own tools are not for sale.
 TEST(TradeMaking, AMakerKeepsItsTools) {
     Scene scene(0);
@@ -249,6 +197,7 @@ TEST(TradeMaking, AMakerKeepsItsTools) {
     while (trade.TakeOne(other, {sim::ItemKind::Welder})) {
     }
     trade.Order(false);
+    EXPECT_TRUE(world.State().trade.deliveries.empty());
     EXPECT_EQ(trade.Count(other, {sim::ItemKind::Welder}), 0);
     const sim::Room& bay = In(world, scene.factory);
     EXPECT_EQ(trade.Count(bay.id, {sim::ItemKind::Welder}), bay.capacity);

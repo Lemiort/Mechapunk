@@ -7,9 +7,9 @@ current version is kept.
 
 | File            | Version | How it was made                                                           |
 | --------------- | ------- | ------------------------------------------------------------------------- |
-| `v99-city.json` | 99      | `mechapunk-sim --seed 11 --robots 100 --minutes 28440 --save v99-city.json` (game 0.99.0) |
+| `v100-city.json` | 100    | `mechapunk-sim --seed 11 --robots 100 --minutes 28440 --save v100-city.json` (game 0.100.0) |
 
-`v99-city.json` stops on the third Saturday (Day 20, 18:00) in a town of 100
+`v100-city.json` stops on the third Saturday (Day 20, 18:00) in a town of 100
 robots, with every system of the game running: City Hall collecting taxes,
 venues with prices and rents moved, apartment classes, police and metro
 staff, gangs, a chronicle that names accounts, every building's architectural style and the lot it stands on (task S, step
@@ -236,3 +236,5 @@ From version 97 the goods of the city are used up (REQ-322): the world saves `tr
 From version 98 City Hall has customs (REQ-323): its first counters are a room of kind `customs`; `trade` saves what customs has to sell (`customs`, per item kind), and its books `imported` in place of `restocked`, `importers`, `importCost` and `customsFees`; an organization saves `goodsPaid` and `goodsFund`; the settings have a group `customs` (`feePercent`, `unitsPerTrain`).
 
 From version 99 the city makes goods (REQ-324): `trade` saves a list `batches`, one a maker that has worked (`room`, `kind`, `design`, `units`, `minutesDone`, `madeToday`), and its books `made`, `delivered` and `makerIncome`; an item's `maker` and `madeAt` are filled in; the settings have a group `goods` (`workPercent`, `batchUnits`, `makerStorage`).
+
+From version 100 couriers bring the goods (REQ-325, REQ-326): `trade` saves a list `deliveries` (`id`, `orderedAt`, `kind`, `design`, `quality`, `count`, `from`, `to`, `seller`, `buyer`, `price`, `state`, `courier`, `returned`), `nextDelivery`, `courierFee` and `lateNights`, and its books `exported`, `deliveries`, `deliveriesInTime`, `courierFees` and `exportIncome`; rooms of kind `courierDepot` and organizations of sector `delivery` appear, and a robot may hold a `load`; the settings have a group `delivery` and more numbers in `customs` and `goods`.

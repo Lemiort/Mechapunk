@@ -74,6 +74,12 @@ struct CustomsSettings {
     // What an intercity train brings of each kind; of body parts a tenth.
     // The shelf holds what a day's trains bring.
     std::int64_t unitsPerTrain{400};
+    // What a train pays for the city's surplus, in percent of its price, and
+    // the robots of the city for each unit it takes; what does not stack
+    // counts ten.
+    // REQ-326
+    std::int64_t exportPricePercent{80};
+    std::int64_t exportRobotsPerUnit{25};
 
     bool operator==(const CustomsSettings&) const = default;
 };
@@ -90,7 +96,37 @@ struct GoodsSettings {
     // battery takes the room of ten.
     std::int64_t makerStorage{200};
 
+    // Units a warehouse has room for per place of its staff.
+    std::int64_t warehouseUnitsPerRack{200};
+    // What it asks above what it pays, in percent.
+    std::int64_t warehouseMarginPercent{10};
+    // For how many days of the city's use the warehouses keep goods; what is
+    // above twice that is sold abroad.
+    std::int64_t warehouseDays{3};
+    // Of what a room should have, in percent: at this much it orders more.
+    std::int64_t reorderPercent{50};
+
     bool operator==(const GoodsSettings&) const = default;
+};
+
+// Courier companies.
+// REQ-325
+struct DeliverySettings {
+    // Units a courier carries; what does not stack counts ten.
+    std::int64_t loadUnits{40};
+    // What a delivery costs the buyer at first. Every night it moves by one
+    // toward what the couriers cost, from a quarter to four times this.
+    std::int64_t fee{8};
+    // Robots of the city for each courier's place and for each depot.
+    std::int64_t robotsPerCourier{160};
+    std::int64_t robotsPerDepot{2500};
+    // A delivery that waited longer than this is late. After two nights with a
+    // quarter of those that wait late, another depot opens.
+    std::int64_t lateHours{24};
+    // Minutes to load or unload.
+    std::int64_t handlingMinutes{3};
+
+    bool operator==(const DeliverySettings&) const = default;
 };
 
 }  // namespace mechapunk::sim

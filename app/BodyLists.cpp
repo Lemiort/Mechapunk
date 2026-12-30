@@ -24,6 +24,8 @@ std::string ItemName(sim::HeldItem item) {
             return "a baton";
         case sim::HeldItem::Tool:
             return "a tool";
+        case sim::HeldItem::Load:
+            return "a delivery";
     }
     return "something";
 }

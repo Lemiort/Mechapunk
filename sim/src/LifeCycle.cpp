@@ -117,6 +117,7 @@ void World::Scrap(EntityId id) {
           .room = robot.apartment});
     ++state_.today.scrapped;
     Bequeath(robot);
+    TradeRules(*this).DropLoad(robot);  // REQ-325
     TradeRules(*this).Salvage(robot);  // REQ-279, REQ-322
     const auto departed = std::ranges::lower_bound(
         state_.departed, id, std::less{}, &DepartedRobot::id);

@@ -34,6 +34,7 @@ std::string_view SectorName(Sector sector) noexcept {
         case Sector::Transit: return "transit";
         case Sector::Banking: return "banking";
         case Sector::Government: return "government";
+        case Sector::Delivery: return "couriers";
     }
     return "";
 }
@@ -46,6 +47,7 @@ std::string_view EmissionReasonName(EmissionReason reason) noexcept {
         case EmissionReason::Repaid: return "repaid";
         case EmissionReason::Interest: return "interest";
         case EmissionReason::Import: return "goods from abroad";
+        case EmissionReason::Export: return "goods sold abroad";
     }
     return "";
 }

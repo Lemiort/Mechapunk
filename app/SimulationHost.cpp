@@ -5,6 +5,7 @@
 #include <cmath>
 #include <cstddef>
 #include <functional>
+#include <iterator>
 #include <mutex>
 #include <cstdint>
 #include <exception>
@@ -297,7 +298,14 @@ void SimulationHost::Publish(bool fresh) {
         if (const auto batch = std::ranges::find(batches, frame.goodsAt, &sim::Batch::room); batch != batches.end()) {
             frame.batch = *batch;
         }
+        // REQ-325
+        std::ranges::copy_if(world_.State().trade.deliveries, std::back_inserter(frame.deliveries), [&](const sim::Delivery& each) {
+            const sim::Robot* courier = world_.FindRobot(each.courier);
+            return each.from == frame.goodsAt || each.to == frame.goodsAt || each.courier == frame.goodsAt ||
+                   (courier != nullptr && courier->workspace == frame.goodsAt);
+        });
     }
+    frame.courierFee = world_.State().trade.courierFee;
     frame.customs = world_.State().trade.customs;
     frame.settings = world_.State().settings;
     if (copyShared) {

@@ -168,6 +168,11 @@ struct WorldFrame {
     // The work in the room `goodsAt`, if it makes goods and has begun.
     // REQ-324
     std::optional<sim::Batch> batch;
+    // The deliveries from or to `goodsAt`, those it carries if it is a robot,
+    // and those its couriers are at if it is their depot.
+    // REQ-325
+    std::vector<sim::Delivery> deliveries;
+    std::int64_t courierFee{};
 };
 
 // Runs a World on a SimulationThread. The world belongs to the worker while

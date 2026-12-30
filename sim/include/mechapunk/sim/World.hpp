@@ -532,6 +532,10 @@ private:
     // The capital of the units a firm opened tonight, its founder's included;
     // emptied every midnight, so it is no saved state.
     std::map<std::uint64_t, std::int64_t> promised_;
+    // Courier companies, in CourierFirms.cpp: the fee and the depots' places
+    // for tomorrow; how many depots the city lacks. REQ-325
+    std::int64_t ReviewDepots(const std::unordered_set<std::uint64_t>& busy);
+    [[nodiscard]] std::uint32_t DepotPlaces() const;
     [[nodiscard]] VenueOwner ChooseVenueOwner(const Room& room, RoomKind kind);
     EntityId FoundVenueFirm(EntityId founder, Room& room, std::int64_t capital);
     void WindUpVenueFirms();

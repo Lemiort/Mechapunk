@@ -224,6 +224,7 @@ struct CityParams {
     std::uint32_t residents{100};
     // How the city is laid out: floors, jobs, rents, stores and stations.
     CitySettings city{};
+    DeliverySettings delivery{};  // For its courier depots (REQ-325).
 };
 
 // Allocates entity ids; the counter is saved with the world.

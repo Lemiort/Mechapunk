@@ -42,7 +42,9 @@ struct Robot {
     EntityId location;
     // Room the robot is walking to; none unless walking.
     EntityId destination;
-    EntityId patrol;  // Venue an officer is patrolling, none at the station.
+    // Venue an officer is patrolling, none at the station; for a courier the
+    // room it walks to or is in on the clock (REQ-325).
+    EntityId patrol;
     // The place it visits had nothing left to serve it (REQ-322).
     bool unserved{false};
     Tick departedAt{};

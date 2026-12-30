@@ -65,16 +65,18 @@
 
 **Goal**: robots carry goods where they are needed. **Independent test**: goods in one factory reach one empty shop by way of a warehouse.
 
-- [ ] T029 [US4] Write tests for orders, sources, promised stock, payment, a buyer without money, closed and demolished rooms and straight sale in tests/TradeOrdersTests.cpp (FR-014 to FR-017)
-- [ ] T030 [P] [US4] Write tests for a courier's shift, its load, a scrapped courier, overtime and a save on the way in tests/TradeCouriersTests.cpp, and for firms and depots in tests/CourierFirmsTests.cpp (FR-020, FR-025, FR-026)
-- [ ] T031 [US4] Implement orders and payment in sim/src/TradeOrders.cpp, with goods of closed rooms from sim/src/Units.cpp and sim/src/ConstructionDemolition.cpp (contracts/goods-flow.md, A delivery)
-- [ ] T032 [US4] Add `Sector::Delivery` and `RoomKind::CourierDepot` in sim/include/mechapunk/sim/Economy.hpp and BuildingKinds.hpp, and found, open, staff and close them in sim/src/CourierFirms.cpp, called from sim/src/Units.cpp, sim/src/City.cpp, sim/src/Founding.cpp and sim/src/Openings.cpp
-- [ ] T033 [US4] Walk the courier's shift in sim/src/TradeCouriers.cpp, called from sim/src/Arrivals.cpp, and check it in sim/src/Validation.cpp (data-model.md Robot::delivery, HeldItem::Load, Delivery.courier)
-- [ ] T034 [US4] Buy, keep and sell with a margin in warehouses in sim/src/TradeOrders.cpp (research.md R8)
-- [ ] T035 [US4] Export the surplus by train in sim/src/TradeCustoms.cpp with tests in tests/TradeCustomsTests.cpp (FR-024; data-model.md EmissionReason::Export, GoodsBooks.exportIncome)
-- [ ] T036 [US4] Remove the nightly restock and nightly orders from sim/src/TradeStock.cpp
-- [ ] T037 [P] [US4] Show couriers with their load, depots, warehouses and the way of a delivery in app/InspectorGoods.cpp and app/InspectorRobot.cpp, and follow a courier as any robot
-- [ ] T038 [US4] Raise the save version and fixture (sim/include/mechapunk/sim/Save.hpp, tests/fixtures/saves/), run quickstart.md 1 to 4, have it reviewed, tick REQ-325 and REQ-326 and commit
+- [X] T029 [US4] Write tests for orders, sources, promised stock, payment, a buyer without money, closed and demolished rooms and straight sale in tests/TradeOrdersTests.cpp (FR-014 to FR-017)
+- [X] T030 [P] [US4] Write tests for a courier's shift, its load, a scrapped courier, overtime and a save on the way in tests/TradeCouriersTests.cpp, and for firms and depots in tests/CourierFirmsTests.cpp (FR-020, FR-025, FR-026)
+- [X] T031 [US4] Implement orders and payment in sim/src/TradeOrders.cpp, with goods of closed rooms from sim/src/Units.cpp and sim/src/ConstructionDemolition.cpp (contracts/goods-flow.md, A delivery)
+- [X] T032 [US4] Add `Sector::Delivery` and `RoomKind::CourierDepot` in sim/include/mechapunk/sim/Economy.hpp and BuildingKinds.hpp, and found, open, staff and close them in sim/src/CourierFirms.cpp, called from sim/src/Units.cpp, sim/src/City.cpp, sim/src/Founding.cpp and sim/src/Openings.cpp
+- [X] T033 [US4] Walk the courier's shift in sim/src/TradeCouriers.cpp, called from sim/src/Arrivals.cpp, and check it in sim/src/Validation.cpp (data-model.md Robot::delivery, HeldItem::Load, Delivery.courier)
+- [X] T034 [US4] Buy, keep and sell with a margin in warehouses in sim/src/TradeOrders.cpp (research.md R8)
+- [X] T035 [US4] Export the surplus by train in sim/src/TradeCustoms.cpp with tests in tests/TradeCustomsTests.cpp (FR-024; data-model.md EmissionReason::Export, GoodsBooks.exportIncome)
+- [X] T036 [US4] Remove the nightly restock and nightly orders from sim/src/TradeStock.cpp
+- [X] T037 [P] [US4] Show couriers with their load, depots, warehouses and the way of a delivery in app/InspectorGoods.cpp and app/InspectorRobot.cpp, and follow a courier as any robot
+- [X] T038 [US4] Raise the save version and fixture (sim/include/mechapunk/sim/Save.hpp, tests/fixtures/saves/), run quickstart.md 1 to 4, have it reviewed, tick REQ-325 and REQ-326 and commit
+
+**As built**: orders are made every hour, none at midnight; the nightly restock went with story 2 (T036). A courier has no field of its own: its leg is `Robot::patrol`, as an officer's, and the delivery names the courier. What cannot be paid is walked back. Warehouses and exports are in sim/src/TradeWarehouses.cpp, export tests in tests/TradeExportsTests.cpp. Every seed city starts with courier companies whose shares robots hold, and a seed town's dormitory has a depot. Measured with seed 1 at 10,000 robots over 40 days: 99.9% of guests served from day 10 on (SC-001), nothing imported (SC-002), 700 to 900 deliveries a day, all within 24 hours, and at least 1,772 shoppers a day (SC-009); exports bring in some 3,500 to 6,500 credits a day, the money grows by 5.3% from day 10 to 40 and City Hall owes nothing (SC-005). A city saved and loaded goes on the same. Twelve towns of 30 days serve 90% to 99% of their guests. SC-006 is all but met: 1,088 robots after 120 days on seeds 1 to 20 and 1,149 over seeds 1 to 100, wanted 1,165; twenty towns are too few to tell a difference of 5% (the mean of twenty is off by some 40 robots). The review found eight faults, all mended, among them a train that sold what a company had bought at customs. An older fault came up and was mended: a robot hired by the venue it was on its way to as a guest kept a guest's place there for ever, so that a loaded city went on differently.
 
 ## Phase 7: User Story 5 - The player sees the trade (P5), REQ-327
 

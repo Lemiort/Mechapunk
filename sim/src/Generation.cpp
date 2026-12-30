@@ -100,8 +100,9 @@ EntityId AssignJob(const RoomIndex& rooms, EntityId robot,
             }
         }
     }
-    // Police stations and crew rooms: one slot per capacity, checked via JobKey.
-    for (const RoomKind kind : std::array{RoomKind::PoliceStation, RoomKind::CrewRoom}) {
+    // Police stations, crew rooms and courier depots: one slot per capacity,
+    // checked via JobKey.
+    for (const RoomKind kind : std::array{RoomKind::PoliceStation, RoomKind::CrewRoom, RoomKind::CourierDepot}) {
         for (const RoomRef& room : rooms.RoomsOfKind(kind)) {
             if (staff[JobKey(*room.room, robot)] < StaffPerShift(*room.room)) {
                 venues.push_back(room.room);
@@ -185,7 +186,7 @@ World World::Generate(const WorldParams& params) {
     WorldState state;
     state.seed = params.seed;
     Pcg32 cityRandom = Pcg32::FromSeed(params.seed, kCityStream);
-    state.city = GenerateCity(CityParams{.residents = params.robots, .city = params.settings.city},
+    state.city = GenerateCity(CityParams{.residents = params.robots, .city = params.settings.city, .delivery = params.settings.delivery},
                               cityRandom, state.ids);
 
     SetClerkShift(state.city, params.settings.civic);

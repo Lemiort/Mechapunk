@@ -115,6 +115,14 @@ void World::OpenUnit(Room& room, RoomKind kind) {
     } else if (kind == RoomKind::PoliceStation) {
         room.name = "Police Station";
         room.capacity = 2;
+    } else if (kind == RoomKind::CourierDepot) {
+        room.capacity = DepotPlaces();
+        venueOwner = ChooseVenueOwner(room, kind);
+        if (!venueOwner.founder.IsValid() && !venueOwner.firm.IsValid()) {
+            room.capacity = was;
+            return;
+        }
+        room.name = "Courier Depot";
     } else if (const VenueRules* rules = FindVenueRules(kind)) {
         room.name = std::string{VenueNames(kind)[state_.random.UniformInt(
             0, static_cast<std::uint32_t>(VenueNames(kind).size() - 1))]};
@@ -170,6 +178,7 @@ void World::ReviewUnits() {
     // empty units as the city grows.
     std::int64_t stations = static_cast<std::int64_t>(rooms_.RoomsOfKind(RoomKind::PoliceStation).size());
     const std::int64_t unemployment = unemployed * 100 / population;
+    std::int64_t depots = ReviewDepots(busy);  // How many it lacks (REQ-325).
     // How much each kind of venue is in demand: its average price, and
     // whether the city has any.
     std::map<RoomKind, std::pair<std::int64_t, std::int64_t>> demand;
@@ -238,6 +247,11 @@ void World::ReviewUnits() {
                     // City Hall takes the unit before any venue opens.
                     OpenUnit(room, RoomKind::PoliceStation);
                     ++stations;
+                } else if (!forVisitors && depots > 0) {
+                    OpenUnit(room, RoomKind::CourierDepot);
+                    // Without a founder tonight there is none for the next unit.
+                    depots = room.kind == RoomKind::CourierDepot ? depots - 1 : 0;
+                    state_.trade.lateNights = room.kind == RoomKind::CourierDepot ? 0 : state_.trade.lateNights;
                 } else if (wanted) {
                     OpenUnit(room, *wanted);
                     if (room.kind == *wanted) {

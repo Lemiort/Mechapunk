@@ -126,7 +126,7 @@ void World::ReviewDemolition(Building& building, Project& project, bool& cityCha
         }
     }
     for (Room& room : building.rooms) {
-        if ((!IsVenue(room.kind) && room.kind != RoomKind::PoliceStation &&
+        if ((!IsVenue(room.kind) && room.kind != RoomKind::PoliceStation && room.kind != RoomKind::CourierDepot &&
              room.kind != RoomKind::Workspace) ||
             busy.contains(room.id.value) ||
             onPatrol.contains(room.id.value)) {

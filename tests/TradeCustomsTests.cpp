@@ -260,25 +260,35 @@ TEST(TradeCustoms, ACompanyOrdersWithItsOwnMoneyInPlaceOfSupplies) {
     const sim::Room& diner = *RoomOf(state, sim::RoomKind::Diner);
     const sim::EntityId room = diner.id;
     const sim::EntityId owner = diner.owner;
-    std::erase_if(state.items, [&](const sim::Item& item) { return item.where == room && item.kind == sim::ItemKind::Meal; });
+    // No meals in the city, and none on the way.
+    std::erase_if(state.items, [](const sim::Item& item) { return item.kind == sim::ItemKind::Meal; });
     state.trade.stock = {};
+    state.trade.deliveries.clear();
     sim::Organization& firm = *std::ranges::find(state.economy.organizations, owner, &sim::Organization::id);
-    // Enough for four meals and their fee.
-    state.economy.created += 24 - firm.credits;
-    firm.credits = 24;
+    // Enough for four meals, their fee and the courier.
+    const std::int64_t courier = state.trade.courierFee;
+    state.economy.created += 24 + courier - firm.credits;
+    firm.credits = 24 + courier;
     firm.goodsPaid = 0;
     firm.goodsFund = 12;
     sim::World world = Load(std::move(state));
     sim::TradeRules trade(world);
     ASSERT_EQ(sim::RulesOf(sim::ItemKind::Meal).basePrice, 5);
     trade.Order(true);
-    EXPECT_EQ(trade.Count(room, {sim::ItemKind::Meal}), 4);
+    // Bought, they wait at the counter for a courier. REQ-325
+    const sim::EntityId counter = CustomsOf(world.State()).id;
+    EXPECT_EQ(trade.Count(counter, {sim::ItemKind::Meal}), 4);
+    ASSERT_EQ(world.State().trade.deliveries.size(), 1U);
+    EXPECT_EQ(world.State().trade.deliveries.front().from, counter);
+    EXPECT_EQ(world.State().trade.deliveries.front().to, room);
+    EXPECT_EQ(world.State().trade.deliveries.front().price, 0) << "paid at customs";
     const sim::Organization& after = *std::ranges::find(world.State().economy.organizations, owner, &sim::Organization::id);
-    EXPECT_EQ(after.credits, 0);
+    EXPECT_EQ(after.credits, courier);
     EXPECT_EQ(after.goodsFund, 0);
     EXPECT_EQ(after.goodsPaid, 12) << "the part that was set aside stood for supplies already";
     trade.Order(true);
-    EXPECT_EQ(trade.Count(room, {sim::ItemKind::Meal}), 4) << "no money, no meals";
+    EXPECT_EQ(trade.Count(counter, {sim::ItemKind::Meal}), 4) << "no money, no meals";
+    trade.Put({.kind = sim::ItemKind::Meal, .count = 1, .owner = owner, .place = sim::ItemPlace::Room, .where = room});
     ASSERT_TRUE(trade.Serve(*RoomOf(world.State(), sim::RoomKind::Diner)));
     EXPECT_EQ(after.goodsFund, 6);
     EXPECT_TRUE(sim::ValidateWorldState(world.State()));

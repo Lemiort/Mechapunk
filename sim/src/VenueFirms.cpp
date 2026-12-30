@@ -25,10 +25,37 @@
 #include "EconomyInternal.hpp"
 
 namespace mechapunk::sim {
+namespace {
+
+// Rooms a robot founds a firm for, and the sector of that firm: a venue's, or
+// a courier depot's (REQ-325).
+bool IsFirmRoom(RoomKind kind) { return IsVenue(kind) || kind == RoomKind::CourierDepot; }
+Sector FirmSector(RoomKind kind) { return kind == RoomKind::CourierDepot ? Sector::Delivery : Sector::Venues; }
+std::string FirmName(const std::string& founder, RoomKind kind) {
+    const VenueRules* rules = FindVenueRules(kind);
+    return founder + "'s " + (rules != nullptr ? Title(rules->label) : "Couriers");
+}
+
+// The capital a venue needs: three days of its staff's base wages, as a new
+// corporation of industry asks (Corporations.cpp).
+constexpr std::int64_t kCapitalDays = 3;
+
+}  // namespace
+
+std::int64_t economy_detail::CapitalFor(const Room& room, RoomKind kind) {
+    const StaffRules* staff = FindStaffRules(kind);
+    if (staff == nullptr) {
+        return 0;
+    }
+    const std::int64_t perShift =
+        std::max<std::int64_t>(1, room.capacity / std::max<std::uint32_t>(1, staff->guestsPerWorker));
+    // Couriers are paid for each delivery at once: a day's wages do.
+    return (kind == RoomKind::CourierDepot ? 1 : kCapitalDays) * perShift * staff->shifts * staff->wage;
+}
 
 bool World::RunsOwnVenue(const Robot& robot) const {
     const auto job = rooms_.Find(robot.workspace);
-    if (!job || !IsVenue(job->room->kind)) {
+    if (!job || !IsFirmRoom(job->room->kind)) {
         return false;
     }
     const Organization* firm = FindOrganization(job->room->owner);
@@ -62,7 +89,7 @@ World::VenueOwner World::ChooseVenueOwner(const Room& room, RoomKind kind) {
     std::int64_t most = capital - 1;
     for (const Organization& organization : state_.economy.organizations) {
         if (!IsOpen(organization) || organization.kind != OrganizationKind::Corporation ||
-            organization.sector != Sector::Venues || LoanOf(organization.id) != nullptr) {
+            organization.sector != FirmSector(kind) || LoanOf(organization.id) != nullptr) {
             continue;
         }
         const auto promised = promised_.find(organization.id.value);
@@ -87,7 +114,7 @@ EntityId World::FoundVenueFirm(EntityId founderId, Room& room, std::int64_t capi
     // REQ-186
     for (Organization& organization : state_.economy.organizations) {
         if (!IsOpen(organization) || organization.kind != OrganizationKind::Corporation ||
-            organization.sector != Sector::Venues) {
+            organization.sector != FirmSector(room.kind)) {
             continue;
         }
         const auto owned = std::ranges::find(organization.owners, founderId, &Share::owner);
@@ -102,13 +129,12 @@ EntityId World::FoundVenueFirm(EntityId founderId, Room& room, std::int64_t capi
         return organization.id;
     }
     const EntityId id = state_.ids.Allocate();
-    const VenueRules* rules = FindVenueRules(room.kind);
     // The newest id is the highest, so the list stays sorted by id.
     state_.economy.organizations.push_back(
         {.id = id,
-         .name = std::format("{}'s {}", founder.name, Title(rules != nullptr ? rules->label : "Venue")),
+         .name = FirmName(founder.name, room.kind),
          .kind = OrganizationKind::Corporation,
-         .sector = Sector::Venues,
+         .sector = FirmSector(room.kind),
          .owners = {{.owner = founder.id, .shares = shares}},
          .bank = founder.bank});
     IndexEconomy();
@@ -132,12 +158,12 @@ void World::WindUpVenueFirms() {
     // REQ-189
     for (const Organization& organization : state_.economy.organizations) {
         if (!IsOpen(organization) || organization.kind != OrganizationKind::Corporation ||
-            organization.sector != Sector::Venues) {
+            (organization.sector != Sector::Venues && organization.sector != Sector::Delivery)) {
             continue;  // A husk is closed and never wound up again.
         }
         const bool runsOne = std::ranges::any_of(state_.city.buildings, [&](const Building& building) {
             return std::ranges::any_of(building.rooms, [&](const Room& room) {
-                return room.owner == organization.id && IsVenue(room.kind);
+                return room.owner == organization.id && IsFirmRoom(room.kind);
             });
         });
         if (!runsOne) {

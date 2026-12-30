@@ -57,6 +57,28 @@ std::string BatchText(const sim::Batch& batch, const sim::SimSettings& settings)
                        std::min<std::int64_t>(100, batch.minutesDone * 100 / sim::WorkOf(settings, batch)));
 }
 
+// REQ-325
+std::vector<DeliveryRow> DeliveryRows(std::span<const sim::Delivery> deliveries) {
+    std::vector<DeliveryRow> rows;
+    for (const sim::DeliveryState state : {sim::DeliveryState::Carrying, sim::DeliveryState::Collecting, sim::DeliveryState::Waiting}) {
+        for (const sim::Delivery& each : deliveries) {
+            if (each.state != state) {
+                continue;
+            }
+            const std::string_view name = each.design.empty() ? sim::RulesOf(each.kind).name : std::string_view{each.design};
+            rows.push_back({.what = std::format("{} x {}", each.count, name),
+                            .state = each.returned                                 ? "is taken back, it was not paid"
+                                     : state == sim::DeliveryState::Carrying   ? "is carried"
+                                     : state == sim::DeliveryState::Collecting ? "is being collected"
+                                                                               : "waits for a courier",
+                            .from = each.from,
+                            .to = each.to,
+                            .courier = each.courier});
+        }
+    }
+    return rows;
+}
+
 // REQ-323
 std::vector<CustomsRow> CustomsRows(const sim::StockCounts& shelf, const sim::SimSettings& settings) {
     std::vector<CustomsRow> rows;

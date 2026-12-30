@@ -42,6 +42,10 @@ add_library(mechapunk_sim STATIC
     src/TradeUse.cpp
     src/TradeCustoms.cpp
     src/TradeMaking.cpp
+    src/TradeOrders.cpp
+    src/TradeWarehouses.cpp
+    src/TradeCouriers.cpp
+    src/CourierFirms.cpp
     src/TradeParts.cpp
     src/ValidationTrade.cpp
     src/CityStyle.cpp

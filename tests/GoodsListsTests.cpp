@@ -75,4 +75,21 @@ TEST(GoodsLists, CustomsListsWhatItSellsWithTheFee) {
     EXPECT_FALSE(std::ranges::contains(rows, "Pistol", &mechapunk::CustomsRow::name));
 }
 
+// REQ-325
+TEST(GoodsLists, DeliveriesOnTheirWayComeFirst) {
+    const std::vector<sim::Delivery> deliveries{
+        {.kind = sim::ItemKind::Meal, .count = 12, .from = sim::EntityId{1}, .to = sim::EntityId{2}},
+        {.kind = sim::ItemKind::BodyPart, .design = "left hand", .count = 2, .state = sim::DeliveryState::Carrying, .courier = sim::EntityId{9}},
+        {.kind = sim::ItemKind::Cup, .count = 3, .state = sim::DeliveryState::Collecting, .courier = sim::EntityId{8}},
+    };
+    const std::vector<mechapunk::DeliveryRow> rows = mechapunk::DeliveryRows(deliveries);
+    ASSERT_EQ(rows.size(), 3U);
+    EXPECT_EQ(rows[0].what, "2 x left hand");
+    EXPECT_EQ(rows[0].courier, sim::EntityId{9});
+    EXPECT_EQ(rows[1].state, "is being collected");
+    EXPECT_EQ(rows[2].what, "12 x meal");
+    EXPECT_EQ(rows[2].to, sim::EntityId{2});
+    EXPECT_FALSE(rows[2].courier.IsValid());
+}
+
 }  // namespace

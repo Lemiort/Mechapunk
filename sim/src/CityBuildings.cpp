@@ -12,6 +12,7 @@
 
 #include "CityFitOut.hpp"
 #include "CityInternal.hpp"
+#include "mechapunk/sim/Trade.hpp"
 #include "mechapunk/sim/Venues.hpp"
 #include "mechapunk/sim/architect/BuildingPlan.hpp"
 #include "mechapunk/sim/architect/PlanRooms.hpp"
@@ -392,6 +393,12 @@ Building MakeSeedDormitory(const CityParams& params, Pcg32& random,
              .floor = 0,
              .capacity = random.UniformInt(rules.minCapacity, rules.maxCapacity)});
     }
+    // And its couriers. REQ-325
+    building.rooms.push_back({.id = ids.Allocate(),
+                              .name = "Courier Depot 1",
+                              .kind = RoomKind::CourierDepot,
+                              .floor = 0,
+                              .capacity = PlacesOfDepot(params.delivery, params.residents, 1)});
     // A new town's first block is a dormitory (task S5a); its beds are read
     // off the lab's dorm plan (S5b), which the building's own `Dorm` style
     // selects - the demand is the habitats', which a dorm's plan ignores. The

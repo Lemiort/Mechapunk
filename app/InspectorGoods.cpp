@@ -77,6 +77,70 @@ void DrawMaker(const WorldFrame& frame, const sim::Room& room) {
     ImGui::TextDisabled("What waits for a buyer is listed below, with its own tools.");
 }
 
+// REQ-325
+std::optional<InspectorRequest> DrawDeliveries(const WorldFrame& frame, const CityView& city, sim::EntityId place) {
+    std::optional<InspectorRequest> result;
+    const auto room = city.Rooms().Find(place);
+    const bool depot = room && room->room->kind == sim::RoomKind::CourierDepot;
+    if (depot) {
+        theme::Section("Couriers");
+        ImGui::TextWrapped("They carry goods between makers, warehouses, shops and customs, for %lld cr a delivery.",
+                           static_cast<long long>(frame.courierFee));
+    } else if (room && sim::IsWarehouse(*room->room)) {
+        theme::Section("Warehouse");
+        ImGui::TextWrapped("It buys from the city's makers and sells to whoever runs short, for %lld%% more.",
+                           static_cast<long long>(frame.settings.goods.warehouseMarginPercent));
+    }
+    if (frame.goodsAt != place || frame.deliveries.empty()) {
+        return result;
+    }
+    const std::vector<DeliveryRow> rows = DeliveryRows(frame.deliveries);
+    theme::Section("Deliveries");
+    // Customs has hundreds of them some days.
+    constexpr std::size_t kVisible = 6;
+    const bool many = rows.size() > kVisible;
+    const ImVec2 size{0.0F, many ? static_cast<float>(kVisible * 3) * ImGui::GetTextLineHeightWithSpacing() : 0.0F};
+    if (!ImGui::BeginTable("deliveries", 3, ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerV | (many ? ImGuiTableFlags_ScrollY : 0), size)) {
+        return result;
+    }
+    ImGui::TableSetupColumn("Goods");
+    ImGui::TableSetupColumn("From");
+    ImGui::TableSetupColumn("To");
+    ImGui::TableHeadersRow();
+    const auto roomCell = [&](sim::EntityId id, const char* which) {
+        ImGui::TableNextColumn();
+        if (id == place) {
+            ImGui::TextDisabled("here");
+        } else if (city.Rooms().Find(id)) {
+            ImGui::PushID(which);
+            if (auto link = RoomLink(city, id, "")) {
+                result = link;
+            }
+            ImGui::PopID();
+        } else {
+            ImGui::TextDisabled("a place that is gone");
+        }
+    };
+    int id = 0;
+    for (const DeliveryRow& row : rows) {
+        ImGui::PushID(id++);
+        ImGui::TableNextRow();
+        ImGui::TableNextColumn();
+        ImGui::TextUnformatted(row.what.c_str());
+        ImGui::TextDisabled("%s", row.state.c_str());
+        if (row.courier.IsValid() && row.courier != place) {
+            if (auto link = RobotLink(Name(frame, row.courier), ShowRobot(frame, city, row.courier))) {
+                result = link;
+            }
+        }
+        roomCell(row.from, "from");
+        roomCell(row.to, "to");
+        ImGui::PopID();
+    }
+    ImGui::EndTable();
+    return result;
+}
+
 // REQ-323
 void DrawCustoms(const WorldFrame& frame) {
     theme::Section("For sale from abroad");

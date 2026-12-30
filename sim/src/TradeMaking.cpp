@@ -1,4 +1,4 @@
-// What foundries, assembly lines and factories make, and who buys it from them
+// What foundries, assembly lines and factories make
 // (specs/012-goods-and-customs/, FR-010 to FR-013, research.md R6).
 // REQ-324
 
@@ -22,8 +22,6 @@ namespace {
 // Things that do not stack are big: ten times the room, a tenth of a batch.
 constexpr std::int64_t kBig = 10;
 
-std::int64_t SpaceOf(ItemKind kind) { return RulesOf(kind).stacks ? 1 : kBig; }
-
 std::int64_t BatchOf(const SimSettings& settings, ItemKind kind) {
     const std::int64_t units = settings.goods.batchUnits;
     return RulesOf(kind).stacks ? units : (units + kBig - 1) / kBig;
@@ -45,6 +43,8 @@ Quality QualityBy(std::uint8_t level, std::uint64_t roll) {
 }
 
 }  // namespace
+
+std::int64_t SpaceOf(ItemKind kind) { return RulesOf(kind).stacks ? 1 : kBig; }
 
 bool MakesGoods(const Room& room) {
     return room.kind == RoomKind::Workspace &&
@@ -97,7 +97,7 @@ std::vector<TradeRules::Supply> TradeRules::Supplies() {
             if (room.kind == RoomKind::Apartment) {
                 continue;
             }
-            const std::vector<GoodTarget> targets = TargetsOf(state_.settings.items, room);
+            const std::vector<GoodTarget> targets = IsWarehouse(room) ? WarehouseTargets(room) : TargetsOf(state_.settings.items, room);
             for (const GoodTarget& target : targets) {
                 const auto found = find(target.good.kind, target.good.design);
                 if (found != supplies.end()) {
@@ -106,7 +106,7 @@ std::vector<TradeRules::Supply> TradeRules::Supplies() {
                     supplies.push_back({.good = target.good, .target = target.count});
                 }
             }
-            if (!targets.empty() || MakesGoods(room)) {
+            if (!targets.empty() || MakesGoods(room) || IsWarehouse(room)) {
                 places.push_back(room.id);
             }
         }
@@ -224,84 +224,6 @@ void TradeRules::MakeGoods() {
                 Finish(*crew.room, *batch, crew.level);
             }
         }
-    }
-}
-
-std::vector<const Room*> TradeRules::Makers() {
-    std::vector<const Room*> makers;
-    for (const RoomRef& each : world_.rooms_.RoomsOfKind(RoomKind::Workspace)) {
-        if (MakesGoods(*each.room) && !At(each.room->id).empty()) {
-            makers.push_back(each.room);
-        }
-    }
-    if (!makers.empty()) {
-        // Another one sells first each hour.
-        std::ranges::rotate(makers, makers.begin() + static_cast<std::ptrdiff_t>((state_.tick / kMinutesPerHour) % makers.size()));
-    }
-    return makers;
-}
-
-std::int64_t TradeRules::BuyMade(const Room& buyer, const GoodTarget& wanted, const std::vector<const Room*>& makers, std::int64_t money, Sales& sales) {
-    std::int64_t missing = wanted.count;
-    std::int64_t paid = 0;
-    for (const Room* maker : makers) {
-        if (missing == 0) {
-            break;
-        }
-        if (maker->id == buyer.id) {
-            continue;
-        }
-        std::int64_t spare = std::min(missing, Spare(*maker, wanted.good));
-        while (spare > 0) {
-            // Between the rooms of one owner no money moves.
-            const auto priceOf = [&](const Item& each) {
-                return maker->owner == buyer.owner ? 0 : std::max<std::int64_t>(1, PriceOf(each));
-            };
-            // New ones only, a tool in use stays; and none that is too dear.
-            Item* found = nullptr;
-            for (const std::uint32_t at : At(maker->id)) {
-                Item& each = state_.items[at];
-                if (each.kind == wanted.good.kind && each.design == wanted.good.design && each.condition == 1000 &&
-                    priceOf(each) <= std::max<std::int64_t>(0, money - paid)) {
-                    found = &each;
-                    break;
-                }
-            }
-            if (found == nullptr) {
-                break;
-            }
-            const std::int64_t price = priceOf(*found);
-            std::int64_t count = std::min<std::int64_t>(spare, found->count);
-            if (price > 0) {
-                count = std::min(count, (money - paid) / price);
-            }
-            Item item = *found;
-            item.count = static_cast<std::uint32_t>(count);
-            item.where = buyer.id;
-            item.owner = buyer.owner;
-            if (found->count > item.count) {
-                found->count -= item.count;
-            } else {
-                Remove(*found);
-            }
-            Put(std::move(item));
-            Today(wanted.good.kind).delivered += count;
-            if (price > 0) {
-                sales[{buyer.owner.value, maker->owner.value}] += count * price;
-            }
-            paid += count * price;
-            spare -= count;
-            missing -= count;
-        }
-    }
-    return paid;
-}
-
-void TradeRules::PayMakers(const Sales& sales) {
-    for (const auto& [who, price] : sales) {
-        world_.Pay(EntityId{who.first}, EntityId{who.second}, price);
-        world_.MutableOrganization(EntityId{who.second})->today.revenue += price;
-        state_.trade.today.makerIncome += price;
     }
 }
 

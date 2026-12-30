@@ -82,6 +82,8 @@ enum class RoomKind : std::uint8_t {
     // City Hall's counter for goods from abroad (REQ-323): clerks work at it,
     // and robots come to buy.
     Customs,
+    // Where a courier company's robots wait for deliveries (REQ-325).
+    CourierDepot,
 };
 
 // Classes of apartment, from a government dorm room to a whole floor. Each

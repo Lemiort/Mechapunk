@@ -59,8 +59,8 @@ Code and tests carry bare tags (`// REQ-XXX` in C++, `# REQ-XXX` in scripts); `r
 | REQ-263 | P - items (the plan to make a plan) | Paused | robots-and-bodies.md |
 | REQ-323 | Customs in City Hall | Done | goods-and-trade.md |
 | REQ-324 | Factories make goods | Done | goods-and-trade.md |
-| REQ-325 | Couriers and warehouses | Open | goods-and-trade.md |
-| REQ-326 | Exports | Open | goods-and-trade.md |
+| REQ-325 | Couriers and warehouses | Done | goods-and-trade.md |
+| REQ-326 | Exports | Done | goods-and-trade.md |
 | REQ-327 | The trade in figures | Open | goods-and-trade.md |
 | REQ-280 | AR4 - All parts packed and in the repository, with credits | Implemented | animated-robots.md |
 | REQ-281 | AR5 - Loading the parts, and the crowds that draw them | Implemented | animated-robots.md |

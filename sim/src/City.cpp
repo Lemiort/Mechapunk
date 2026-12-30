@@ -6,6 +6,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <format>
+#include <map>
 #include <numbers>
 #include <optional>
 #include <span>
@@ -17,6 +18,7 @@
 #include "CityInternal.hpp"
 #include "mechapunk/sim/Land.hpp"
 #include "mechapunk/sim/Metro.hpp"
+#include "mechapunk/sim/Trade.hpp"
 #include "mechapunk/sim/TrackLaying.hpp"
 #include "mechapunk/sim/Venues.hpp"
 
@@ -192,6 +194,34 @@ City GenerateAt(const CityParams& params, Pcg32& random, EntityIdAllocator& ids,
             }
         }
     }
+
+    // The courier depots a city starts with, in empty units first, else in a
+    // store of each habitat from the last one back that is not the only one of
+    // its kind. A seed town's dormitory has its own.
+    // REQ-325
+    const std::int64_t courierDepots = seedTown ? 0 : DepotsFor(params.delivery, params.residents);
+    std::map<RoomKind, int> stores;
+    for (const Building& building : city.buildings) {
+        for (const Room& room : building.rooms) {
+            ++stores[room.kind];
+        }
+    }
+    std::int64_t opened = 0;
+    const auto turn = [&](Building& building, bool emptyOnly) {
+        for (Room& room : building.rooms) {
+            if (opened < courierDepots && building.kind == BuildingKind::Habitat && room.floor == 0 &&
+                (room.kind == RoomKind::VacantStore || (!emptyOnly && IsVenue(room.kind) && stores[room.kind] > 1))) {
+                --stores[room.kind];
+                room.kind = RoomKind::CourierDepot;
+                room.name = std::format("Courier Depot {}", ++opened);
+                room.capacity = PlacesOfDepot(params.delivery, params.residents, courierDepots);
+                return;
+            }
+        }
+    };
+    std::vector<Building>& standing = city.buildings;
+    std::ranges::for_each(standing, [&](Building& each) { turn(each, true); });
+    std::for_each(standing.rbegin(), standing.rend(), [&](Building& each) { turn(each, false); });
 
     std::array<std::uint32_t, kWorkplaceTypes.size()> typeCounts{};
     while (!seedTown && jobs < params.residents) {

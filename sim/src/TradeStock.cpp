@@ -279,13 +279,30 @@ void TradeRules::Night() {
         }
         const auto found = rooms.find(item.where.value);
         if (found == rooms.end() || !KeepsGoods(found->second->kind)) {
+            // Its owner has another use for it, or a warehouse takes it.
+            // REQ-325
+            if (const Room* place = PlaceFor(item)) {
+                // A warehouse sells what is new: the one in use is thrown away.
+                if (IsWarehouse(*place) && item.condition != 1000) {
+                    ++Today(item.kind).writtenOff;
+                    if (item.count == 1) {
+                        Remove(item);
+                        continue;
+                    }
+                    --item.count;
+                    item.condition = 1000;
+                    item.charge = 0;
+                }
+                Move(item, ItemPlace::Room, place->id, place->owner);
+                continue;
+            }
             Today(item.kind).writtenOff += item.count;
             Remove(item);
             continue;
         }
         const Room& room = *found->second;
-        if (item.owner == room.owner) {
-            continue;
+        if (item.owner == room.owner || room.kind == RoomKind::Customs) {
+            continue;  // At customs lies what others bought or sell.
         }
         // A robot's things follow it to its new home. What is left of a robot
         // that is gone, and of a business that sold, is the owner's of the room.
@@ -297,6 +314,7 @@ void TradeRules::Night() {
         }
     }
     std::erase_if(state_.items, [](const Item& item) { return item.count == 0; });
+    ReviewDeliveries();  // REQ-325
     // REQ-324
     std::erase_if(state_.trade.batches, [&](const Batch& batch) {
         const auto found = rooms.find(batch.room.value);

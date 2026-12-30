@@ -115,6 +115,9 @@ std::optional<InspectorRequest> DrawRoom(const Selection& selection,
     if (auto link = DrawGoods(frame, city, room.id, "Goods")) {
         result = link;
     }
+    if (auto link = DrawDeliveries(frame, city, room.id)) {
+        result = link;
+    }
 
     const auto occupants = Occupants(frame);
     const auto inside = occupants.find(room.id.value);

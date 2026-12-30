@@ -166,6 +166,9 @@ void World::ReviewJobs() {
             state_.random.UniformInt(0, static_cast<std::uint32_t>(open.jobs.size() - 1)));
         const EntityId job = open.crewRoom.IsValid() ? open.crewRoom : drawn;
         openings.Hire(robot.id, job);
+        if (robot.activity == RobotActivity::Walking && robot.destination == job && IsGuestTrip(robot, job)) {
+            --reserved_[job.value];  // It arrives there as staff: a guest's place is free again.
+        }
         robot.workspace = job;
         robot.jobLevel = 0;
         robot.performance = 0;

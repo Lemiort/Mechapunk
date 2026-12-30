@@ -6,6 +6,8 @@
 
 **As built in story 3**: `Batch` has `units` (0 between batches) and `madeToday` besides; the books have `made`, `delivered` (bought from makers) and `makerIncome`; `Item::maker` is the workspace's room, not its organization, and may be gone. A battery counts ten like tools and body parts. The warehouse settings of the group `goods` come with story 4.
 
+**As built in story 4**: a Delivery has `kind`, `design` and `quality` in place of a Good, and `returned` when the goods go back; the counter is `Trade::nextDelivery`. `Trade` also saves `courierFee` (follows the couriers' costs) and `lateNights`; the books have `exported` per kind and `deliveries`, `deliveriesInTime`, `courierFees` and `exportIncome`. There is no `Robot::delivery`: the delivery names its courier, and `Robot::patrol` the room it walks to. `customs.exportRobotsPerUnit` (25: a train takes one unit for so many robots) replaces `exportUnitsPerTrain`, so that a small town does not live on exports; `goods.reorderPercent` (50) and `delivery.handlingMinutes` (3) were added; the couriers' wage and hours are constants, as other shifts' are.
+
 Saved unless marked. Every change of a step raises the save version by one (now 96). Lists are sorted by id.
 
 ## Trade (`WorldState::trade`, new, `Trade.hpp`)
@@ -73,7 +75,7 @@ Diner: meals and plates; bar: bottles and cups; shop: snacks, coolant, plates, c
 | `items.shoppingUrge` | 200 | 0-1000 | appeal of a shop to an empty home |
 | `customs.feePercent` | 20 | 0-500 | |
 | `customs.unitsPerTrain` | 400 | 0-100000 | brought, of each kind; body parts a tenth |
-| `customs.exportUnitsPerTrain` | 400 | 0-100000 | taken, all kinds |
+| `customs.exportRobotsPerUnit` | 25 | 1-100000 | a train takes one unit for so many robots, all kinds |
 | `customs.exportPricePercent` | 80 | 0-100 | |
 | `goods.workPercent` | 100 | 1-10000 | scales every kind's minutes |
 | `goods.batchUnits` | 40 | 1-1000 | body parts and tools a tenth |
