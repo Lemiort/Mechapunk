@@ -78,4 +78,19 @@ struct CustomsSettings {
     bool operator==(const CustomsSettings&) const = default;
 };
 
+// What foundries, assembly lines and factories make.
+// REQ-324
+struct GoodsSettings {
+    // Scales the minutes of work every kind takes (`WorkOf`).
+    std::int64_t workPercent{100};
+    // Units a maker makes before it may change over; of body parts, tools and
+    // batteries a tenth.
+    std::int64_t batchUnits{40};
+    // Units a maker has room for beside its own tools; a body part, tool or
+    // battery takes the room of ten.
+    std::int64_t makerStorage{200};
+
+    bool operator==(const GoodsSettings&) const = default;
+};
+
 }  // namespace mechapunk::sim

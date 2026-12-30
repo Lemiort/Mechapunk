@@ -39,4 +39,4 @@ At the very end, after `ReviewConstruction`, so rooms opened or taken down that 
 
 ## The order of a minute
 
-`TradeRules::Minute` runs before robots act: trains at customs first, then on the hour orders. Finished batches are settled when a worker's shift ends and on the hour.
+`TradeRules::Minute` runs before robots act: trains at customs first, then on the hour orders. On the hour the makers' work comes before the orders (as built in story 3; not at shift ends).

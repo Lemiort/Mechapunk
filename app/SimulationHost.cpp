@@ -293,6 +293,10 @@ void SimulationHost::Publish(bool fresh) {
     frame.goodsAt = sim::EntityId{watched_.load()};
     if (frame.goodsAt.IsValid()) {
         frame.goods = world_.ItemsAt(frame.goodsAt);
+        const std::vector<sim::Batch>& batches = world_.State().trade.batches;
+        if (const auto batch = std::ranges::find(batches, frame.goodsAt, &sim::Batch::room); batch != batches.end()) {
+            frame.batch = *batch;
+        }
     }
     frame.customs = world_.State().trade.customs;
     frame.settings = world_.State().settings;

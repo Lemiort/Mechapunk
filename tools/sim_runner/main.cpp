@@ -415,6 +415,8 @@ void PrintSummary(std::uint64_t day, const sim::World& world,
         for (std::size_t kind = 0; kind != sim::kItemKindCount; ++kind) {
             const sim::GoodsCount& count = trade.yesterday.kinds.at(kind);
             all.brought += count.brought;
+            all.made += count.made;
+            all.delivered += count.delivered;
             all.imported += count.imported;
             all.sold += count.sold;
             all.used += count.used;
@@ -425,13 +427,16 @@ void PrintSummary(std::uint64_t day, const sim::World& world,
         }
         before = after - all.Change();
         std::println(
-            "   goods: {} from {}; {} brought, {} imported, {} used, {} broken, {} scrapped, {} written off; "
+            "   goods: {} from {}; {} brought, {} made, {} imported, {} used, {} broken, {} scrapped, {} written off; "
             "{} sold to {} shoppers; {} guests served, {} not",
-            after, before, all.brought, all.imported, all.used, all.broken, all.scrapped, all.writtenOff, all.sold,
+            after, before, all.brought, all.made, all.imported, all.used, all.broken, all.scrapped, all.writtenOff, all.sold,
             trade.yesterday.shoppers, trade.yesterday.guestsServed, trade.yesterday.guestsUnserved);
         // REQ-323
         std::println("   customs: {} robots bought; imports cost {} cr, {} cr of it fees",
                      trade.yesterday.importers, trade.yesterday.importCost, trade.yesterday.customsFees);
+        // REQ-324
+        std::println("   makers: {} units sold in the city for {} cr, {}% of what was bought", all.delivered,
+                     trade.yesterday.makerIncome, 100 * all.delivered / std::max<std::int64_t>(1, all.delivered + all.imported));
     }
 }
 

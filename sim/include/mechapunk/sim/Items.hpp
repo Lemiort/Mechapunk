@@ -92,7 +92,9 @@ enum class ItemPlace : std::uint8_t { Room, Held, Inside, Worn };
 // per mille and 1000 is full; a stack's is that of the one in use. `charge`
 // is a battery's stored charge (0 to `Needs::kMax` from Venues.hpp) or the
 // drinks left in an open bottle. `owner` is a robot or an organization;
-// `maker` and `madeAt` stay empty until task Q gives items a maker.
+// `maker` is the workspace that made it and `madeAt` when; empty for what came
+// from abroad or was there from the start. Those of a stack are the last
+// added thing's (REQ-324). The workspace may be gone.
 // REQ-102
 struct Item {
     EntityId id;

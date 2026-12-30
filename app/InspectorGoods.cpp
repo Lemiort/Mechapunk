@@ -2,33 +2,39 @@
 // The goods in a room, or in a robot's hands, on its page.
 
 #include <cstddef>
+#include <optional>
 #include <vector>
 
 #include <imgui.h>
 
 #include "GoodsLists.hpp"
 #include "InspectorInternal.hpp"
+#include "Links.hpp"
 #include "UiTheme.hpp"
 
 namespace mechapunk {
 
-void DrawGoods(const WorldFrame& frame, sim::EntityId place, const char* title) {
+std::optional<InspectorRequest> DrawGoods(const WorldFrame& frame, const CityView& city, sim::EntityId place, const char* title) {
+    std::optional<InspectorRequest> result;
     if (frame.goodsAt != place) {
-        return;  // The next frame has them.
+        return result;  // The next frame has them.
     }
     const std::vector<GoodsRow> rows = GoodsRows(frame.goods);
     if (rows.empty()) {
-        return;
+        return result;
     }
     theme::Section(title);
-    if (!ImGui::BeginTable("goods", 3, ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerV)) {
-        return;
+    if (!ImGui::BeginTable("goods", 4, ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerV)) {
+        return result;
     }
     ImGui::TableSetupColumn("Thing");
     ImGui::TableSetupColumn("Count", ImGuiTableColumnFlags_WidthFixed);
     ImGui::TableSetupColumn("Condition", ImGuiTableColumnFlags_WidthFixed);
+    ImGui::TableSetupColumn("Made by");
     ImGui::TableHeadersRow();
+    int id = 0;
     for (const GoodsRow& row : rows) {
+        ImGui::PushID(id++);
         ImGui::TableNextRow();
         ImGui::TableNextColumn();
         ImGui::TextUnformatted(row.name.c_str());
@@ -36,8 +42,39 @@ void DrawGoods(const WorldFrame& frame, sim::EntityId place, const char* title) 
         ImGui::Text("%lld", static_cast<long long>(row.count));
         ImGui::TableNextColumn();
         ImGui::Text("%d%%", static_cast<int>(row.condition / 10));
+        // REQ-324
+        ImGui::TableNextColumn();
+        if (!row.maker.IsValid()) {
+            ImGui::TextDisabled("-");
+        } else if (city.Rooms().Find(row.maker)) {
+            if (auto link = RoomLink(city, row.maker, "")) {
+                result = link;
+            }
+        } else {
+            ImGui::TextDisabled("a maker that is gone");
+        }
+        if (row.maker.IsValid()) {
+            ImGui::TextDisabled("%s", sim::FormatTime(row.madeAt).c_str());
+        }
+        ImGui::PopID();
     }
     ImGui::EndTable();
+    return result;
+}
+
+// REQ-324
+void DrawMaker(const WorldFrame& frame, const sim::Room& room) {
+    if (!sim::MakesGoods(room)) {
+        return;
+    }
+    theme::Section("Makes goods");
+    if (frame.goodsAt != room.id || !frame.batch) {
+        ImGui::TextDisabled("Nothing yet: the work begins with the first shift");
+        return;
+    }
+    ImGui::TextWrapped("Now: %s", BatchText(*frame.batch, frame.settings).c_str());
+    ImGui::Text("Made today: %lld", static_cast<long long>(frame.batch->madeToday));
+    ImGui::TextDisabled("What waits for a buyer is listed below, with its own tools.");
 }
 
 // REQ-323

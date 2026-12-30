@@ -165,6 +165,9 @@ struct WorldFrame {
     // What customs has to sell.
     // REQ-323
     sim::StockCounts customs{};
+    // The work in the room `goodsAt`, if it makes goods and has begun.
+    // REQ-324
+    std::optional<sim::Batch> batch;
 };
 
 // Runs a World on a SimulationThread. The world belongs to the worker while

@@ -271,13 +271,13 @@ TEST(TradeCustoms, ACompanyOrdersWithItsOwnMoneyInPlaceOfSupplies) {
     sim::World world = Load(std::move(state));
     sim::TradeRules trade(world);
     ASSERT_EQ(sim::RulesOf(sim::ItemKind::Meal).basePrice, 5);
-    trade.OrderAbroad();
+    trade.Order(true);
     EXPECT_EQ(trade.Count(room, {sim::ItemKind::Meal}), 4);
     const sim::Organization& after = *std::ranges::find(world.State().economy.organizations, owner, &sim::Organization::id);
     EXPECT_EQ(after.credits, 0);
     EXPECT_EQ(after.goodsFund, 0);
     EXPECT_EQ(after.goodsPaid, 12) << "the part that was set aside stood for supplies already";
-    trade.OrderAbroad();
+    trade.Order(true);
     EXPECT_EQ(trade.Count(room, {sim::ItemKind::Meal}), 4) << "no money, no meals";
     ASSERT_TRUE(trade.Serve(*RoomOf(world.State(), sim::RoomKind::Diner)));
     EXPECT_EQ(after.goodsFund, 6);
@@ -324,9 +324,11 @@ TEST(TradeCustoms, ABrokenPlateAtHomeIsNotTheLandlords) {
     }
 }
 
-// SC-003: a town with no factory is supplied by customs alone.
+// SC-003: a town whose workshop makes next to nothing is supplied by customs.
 TEST(TradeCustoms, ATownWithoutAFactoryServesItsGuests) {
-    sim::World town = sim::World::Generate({.seed = 1, .robots = 30, .settings = sim::TownSettings()});
+    sim::SimSettings settings = sim::TownSettings();
+    settings.goods.workPercent = 10000;
+    sim::World town = sim::World::Generate({.seed = 1, .robots = 30, .settings = settings});
     std::int64_t served = 0;
     std::int64_t unserved = 0;
     std::int64_t importers = 0;
@@ -335,9 +337,10 @@ TEST(TradeCustoms, ATownWithoutAFactoryServesItsGuests) {
         served += town.State().trade.yesterday.guestsServed;
         unserved += town.State().trade.yesterday.guestsUnserved;
         importers += town.State().trade.yesterday.importers;
-        // At midnight, for every owner: no credit against supplies piles up.
+        // At midnight, for every owner: no credit against supplies piles up;
+        // what there is was paid in the orders of this very minute.
         EXPECT_TRUE(std::ranges::all_of(town.State().economy.organizations,
-                                        [](const sim::Organization& each) { return each.goodsPaid == 0; }));
+                                        [](const sim::Organization& each) { return each.goodsPaid <= each.today.supplies; }));
     }
     EXPECT_GT(importers, 0);
     EXPECT_GE(served * 100, (served + unserved) * 85) << served << " served, " << unserved << " not";

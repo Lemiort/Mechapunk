@@ -6,8 +6,10 @@
 // REQ-322
 
 #include <cstdint>
+#include <map>
 #include <optional>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 #include "mechapunk/sim/Body.hpp"
@@ -95,20 +97,45 @@ public:
     void OpenCustoms();
     // A train comes to a stand at this minute: customs' shelf is filled up.
     void TrainAtCustoms();
-    // The owners order what their rooms lack, as far as their money goes.
-    void OrderAbroad();
+    // The owners order what their rooms lack, as far as their money goes: from
+    // the city's makers, and what those have not, if `abroad`, at customs.
+    void Order(bool abroad);
     // One of an owner's goods was sold, served or broken: what a new one costs
     // at customs is kept for it, in place of as much for supplies.
     void SetAside(EntityId owner, const Good& good);
-    // Before the robots act: a train at customs, and on every hour it is open
-    // with a clerk at the counter, the owners' orders. By day they have the
-    // day's takings; at midnight wages and loans have just been paid.
+    // Before the robots act: a train at customs, and on every hour the makers'
+    // work and the owners' orders; abroad only while customs is open with a
+    // clerk at the counter.
     void Minute();
     // How badly a robot needs what no shop has, customs has and it can pay: 0
     // to 100; 0 always when customs is closed.
     [[nodiscard]] std::int64_t CustomsWant(const Robot& robot);
     // Buys that for its home; the price is everything it paid.
     [[nodiscard]] Basket BuyAbroad(Robot& robot, const Room& customs);
+
+    // What the city makes, in TradeMaking.cpp.
+    // REQ-324
+    // An hour of work of everyone on shift at a maker goes into its batch.
+    void MakeGoods();
+    // What the city's rooms want of a good that can be made, and what they and
+    // the makers have or are making.
+    struct Supply {
+        Good good;
+        std::int64_t target{};
+        std::int64_t have{};
+    };
+    [[nodiscard]] std::vector<Supply> Supplies();
+    // What a maker has of a good to sell: all but its own tools.
+    [[nodiscard]] std::int64_t Spare(const Room& maker, const Good& good);
+    // The room its goods take, of `goods.makerStorage`.
+    [[nodiscard]] std::int64_t StorageUsed(const Room& maker);
+
+    // What buyers owe makers: by the owners' ids, buyer first.
+    using Sales = std::map<std::pair<std::uint64_t, std::uint64_t>, std::int64_t>;
+    // Brings a room what makers have of what it wants, for `money` at most;
+    // what it costs.
+    std::int64_t BuyMade(const Room& buyer, const GoodTarget& wanted, const std::vector<const Room*>& makers, std::int64_t money,
+                         Sales& sales);
 
     // Parts, in TradeParts.cpp.
     // Whether a clinic or black market has this part for this robot.
@@ -135,6 +162,10 @@ private:
     // What a robot may spend at customs: its pocket and savings, but for the
     // rent and the fare home, within the day's budget.
     [[nodiscard]] std::int64_t MeansAbroad(const Robot& robot) const;
+    void Finish(const Room& maker, Batch& batch, std::uint8_t level);
+    // The makers that have something, the one that sells first in front.
+    [[nodiscard]] std::vector<const Room*> Makers();
+    void PayMakers(const Sales& sales);
     // City Hall gets price and fee from a buyer; what it keeps is the fee.
     void PayCustoms(EntityId buyer, std::int64_t price);
     // The price of goods leaves the city.

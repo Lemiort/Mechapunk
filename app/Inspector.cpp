@@ -111,7 +111,10 @@ std::optional<InspectorRequest> DrawRoom(const Selection& selection,
     if (room.kind == sim::RoomKind::Customs) {
         DrawCustoms(frame);
     }
-    DrawGoods(frame, room.id, "Goods");
+    DrawMaker(frame, room);
+    if (auto link = DrawGoods(frame, city, room.id, "Goods")) {
+        result = link;
+    }
 
     const auto occupants = Occupants(frame);
     const auto inside = occupants.find(room.id.value);

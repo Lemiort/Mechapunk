@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <cctype>
 #include <cstddef>
+#include <format>
 #include <map>
 #include <tuple>
 
@@ -30,9 +31,13 @@ std::vector<GoodsRow> GoodsRows(std::span<const sim::Item> items) {
             continue;
         }
         const auto [row, isNew] =
-            rows.try_emplace({item.kind, item.quality, item.design}, GoodsRow{NameOf(item), 0, item.condition});
+            rows.try_emplace({item.kind, item.quality, item.design}, GoodsRow{.name = NameOf(item), .condition = item.condition});
         row->second.count += item.count;
         row->second.condition = std::min(row->second.condition, item.condition);
+        if (item.maker.IsValid() && item.madeAt >= row->second.madeAt) {
+            row->second.maker = item.maker;
+            row->second.madeAt = item.madeAt;
+        }
     }
     std::vector<GoodsRow> list;
     list.reserve(rows.size());
@@ -40,6 +45,16 @@ std::vector<GoodsRow> GoodsRows(std::span<const sim::Item> items) {
         list.push_back(std::move(row));
     }
     return list;
+}
+
+// REQ-324
+std::string BatchText(const sim::Batch& batch, const sim::SimSettings& settings) {
+    if (batch.units == 0) {
+        return "nothing, there is no room for more";
+    }
+    const std::string_view name = batch.design.empty() ? sim::RulesOf(batch.kind).name : std::string_view{batch.design};
+    return std::format("{} x {}, {}% done", batch.units, name,
+                       std::min<std::int64_t>(100, batch.minutesDone * 100 / sim::WorkOf(settings, batch)));
 }
 
 // REQ-323

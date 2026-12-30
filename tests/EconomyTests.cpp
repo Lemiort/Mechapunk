@@ -213,13 +213,18 @@ TEST(Economy, WagesAndSalesMoveBetweenAccounts) {
 // Every midnight adds a day of statistics.
 TEST(Economy, StatisticsAreKeptDaily) {
     sim::World world = sim::World::Generate({.seed = 3, .robots = 300});
-    world.RunFor(3 * sim::kMinutesPerDay);
+    // A robot may be scrapped in these days: every night counts who is there.
+    std::vector<std::size_t> robots;
+    for (int night = 0; night != 3; ++night) {
+        world.RunFor(sim::kMinutesPerDay);
+        robots.push_back(world.State().robots.size());
+    }
     const auto& history = world.State().history;
     ASSERT_EQ(history.size(), 3U);
     for (std::size_t index = 0; index < history.size(); ++index) {
         const sim::DailyStats& day = history[index];
         EXPECT_EQ(day.day, index + 1);
-        EXPECT_EQ(day.population, 300);
+        EXPECT_EQ(day.population, robots[index]);
         EXPECT_EQ(day.employed + day.unemployed, day.population);
         EXPECT_EQ(day.homeowners + day.tenants, day.population);
         EXPECT_GT(day.counted.walks, 0);

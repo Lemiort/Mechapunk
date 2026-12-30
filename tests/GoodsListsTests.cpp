@@ -33,6 +33,33 @@ TEST(GoodsLists, LikeThingsShareARowAndWornOnesHaveNone) {
     EXPECT_EQ(rows[3].name, "Left hand");
 }
 
+// REQ-324
+TEST(GoodsLists, ARowNamesTheMakerOfItsNewestThing) {
+    const std::vector<sim::Item> items{
+        {.kind = sim::ItemKind::Meal, .count = 3, .maker = sim::EntityId{7}, .madeAt = 100},
+        {.kind = sim::ItemKind::Meal, .count = 2, .maker = sim::EntityId{8}, .madeAt = 200},
+        {.kind = sim::ItemKind::Meal},
+        {.kind = sim::ItemKind::Plate},
+    };
+    const std::vector<mechapunk::GoodsRow> rows = mechapunk::GoodsRows(items);
+    ASSERT_EQ(rows.size(), 2U);
+    EXPECT_FALSE(rows[0].maker.IsValid());
+    EXPECT_EQ(rows[1].count, 6);
+    EXPECT_EQ(rows[1].maker, sim::EntityId{8});
+    EXPECT_EQ(rows[1].madeAt, 200U);
+}
+
+// REQ-324
+TEST(GoodsLists, ABatchSaysHowFarItIs) {
+    sim::SimSettings settings;
+    sim::Batch batch{.kind = sim::ItemKind::Meal, .units = 40, .minutesDone = 80};
+    EXPECT_EQ(mechapunk::BatchText(batch, settings), "40 x meal, 25% done");
+    settings.goods.workPercent = 200;
+    EXPECT_EQ(mechapunk::BatchText(batch, settings), "40 x meal, 12% done");
+    batch.units = 0;
+    EXPECT_TRUE(mechapunk::BatchText(batch, settings).starts_with("nothing"));
+}
+
 // REQ-323
 TEST(GoodsLists, CustomsListsWhatItSellsWithTheFee) {
     const sim::SimSettings settings;

@@ -53,11 +53,13 @@
 
 **Goal**: the city supplies itself. **Independent test**: one staffed maker, one day, units against hours.
 
-- [ ] T024 [US3] Write tests for units against hours, no workers no goods, the scarcest kind first, full storage, maker and quality in tests/TradeMakingTests.cpp (FR-010 to FR-013)
-- [ ] T025 [US3] Make batches in Smelting Bays, Assembly Cells and Production Lines in sim/src/TradeMaking.cpp, fed by shift ends in sim/src/Careers.cpp (research.md R6)
-- [ ] T026 [US3] Let the nightly orders buy from makers before customs in sim/src/TradeStock.cpp
-- [ ] T027 [P] [US3] Show batch, output and storage on a maker's page, and maker and time on an item's, in app/InspectorGoods.cpp (FR-012, FR-021)
-- [ ] T028 [US3] Raise the save version and fixture (sim/include/mechapunk/sim/Save.hpp, tests/fixtures/saves/), run quickstart.md 1 to 3, have it reviewed, tick REQ-324 and commit
+- [X] T024 [US3] Write tests for units against hours, no workers no goods, the scarcest kind first, full storage, maker and quality in tests/TradeMakingTests.cpp (FR-010 to FR-013)
+- [X] T025 [US3] Make batches in Smelting Bays, Assembly Cells and Production Lines in sim/src/TradeMaking.cpp, fed by shift ends in sim/src/Careers.cpp (research.md R6)
+- [X] T026 [US3] Let the nightly orders buy from makers before customs in sim/src/TradeStock.cpp
+- [X] T027 [P] [US3] Show batch, output and storage on a maker's page, and maker and time on an item's, in app/InspectorGoods.cpp (FR-012, FR-021)
+- [X] T028 [US3] Raise the save version and fixture (sim/include/mechapunk/sim/Save.hpp, tests/fixtures/saves/), run quickstart.md 1 to 3, have it reviewed, tick REQ-324 and commit
+
+**As built**: work is counted by the hour in `TradeRules::MakeGoods`, so sim/src/Careers.cpp is untouched; orders to makers and to customs are one (`Order` in sim/src/TradeCustoms.cpp), every hour of the day. Measured with seed 1 at 10,000 robots over 40 days: 91% of what owners bought from day 20 on was made in the city (SC-002), at most 1 guest a day unserved (SC-001), imports took 1.5% of the money out from day 10 to 40 (SC-005), at least 2,358 shoppers a day from day 10 on (first half of SC-009). Twelve towns of 30 days serve 99.4% to 100%. **Not met**: SC-006, towns of 120 days have 1,078 robots on average (seeds 1 to 20; 1,095 before this story, 1,226 before goods; wanted 1,165), and over 80 towns there are 4% fewer robots at day 200 than when nothing is made. For the balance in Phase 8.
 
 ## Phase 6: User Story 4 - Couriers, warehouses and exports (P4), REQ-325 and REQ-326
 

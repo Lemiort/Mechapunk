@@ -19,11 +19,21 @@ struct GoodsRow {
     std::string name;          // "Plate", "Fine plate", a body part's design.
     std::int64_t count{};
     std::int32_t condition{};  // Of the most worn of them, 0 to 1000.
+    // The workspace that made the newest of them and when; none for what came
+    // from abroad or was always there.
+    // REQ-324
+    sim::EntityId maker;
+    sim::Tick madeAt{};
 };
 
 // The things in `items` a robot does not wear, by kind, then quality, then
 // design; those of one row are counted together.
 [[nodiscard]] std::vector<GoodsRow> GoodsRows(std::span<const sim::Item> items);
+
+// What a maker is at: "40 meals, 35% done"; between batches, whether it has no
+// room for more.
+// REQ-324
+[[nodiscard]] std::string BatchText(const sim::Batch& batch, const sim::SimSettings& settings);
 
 // A kind of goods customs sells: what a buyer pays for one, the fee in it, and
 // how many are left. Sold out kinds are listed, those it never has are not.

@@ -9,6 +9,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <optional>
+#include <string>
 #include <unordered_map>
 #include <vector>
 
@@ -20,6 +21,7 @@ namespace mechapunk::sim {
 
 struct WorldState;
 struct SimSettings;
+struct Room;
 
 inline constexpr std::size_t kItemKindCount = static_cast<std::size_t>(ItemKind::Garment) + 1;
 
@@ -27,7 +29,9 @@ inline constexpr std::size_t kItemKindCount = static_cast<std::size_t>(ItemKind:
 // `sold` moves an item to a robot and changes no stock.
 struct GoodsCount {
     std::int64_t brought{};     // A newcomer's.
+    std::int64_t made{};        // Finished by a maker (REQ-324).
     std::int64_t imported{};    // Bought at customs (REQ-323).
+    std::int64_t delivered{};   // Got from a maker by another room: no change of stock.
     std::int64_t sold{};
     std::int64_t used{};        // Eaten, drunk, used up.
     std::int64_t broken{};      // Worn out, or taken off for a new part.
@@ -36,7 +40,7 @@ struct GoodsCount {
 
     // What the day changed in the city's stock.
     [[nodiscard]] std::int64_t Change() const noexcept {
-        return brought + imported - used - broken - scrapped - writtenOff;
+        return brought + made + imported - used - broken - scrapped - writtenOff;
     }
     bool operator==(const GoodsCount&) const = default;
 };
@@ -55,6 +59,9 @@ struct GoodsBooks {
     std::int64_t importers{};
     std::int64_t importCost{};
     std::int64_t customsFees{};
+    // What makers were paid for their goods.
+    // REQ-324
+    std::int64_t makerIncome{};
 
     [[nodiscard]] GoodsCount& Of(ItemKind kind) { return kinds.at(static_cast<std::size_t>(kind)); }
     [[nodiscard]] const GoodsCount& Of(ItemKind kind) const { return kinds.at(static_cast<std::size_t>(kind)); }
@@ -62,6 +69,23 @@ struct GoodsBooks {
 };
 
 using StockCounts = std::array<std::int64_t, kItemKindCount>;
+
+// A maker's work: a foundry's, an assembly line's or a factory's room.
+// REQ-324
+struct Batch {
+    EntityId room;
+    // What it makes now, for a body part its design, and how many at once; 0
+    // units: nothing, its storage is full or it has just begun.
+    ItemKind kind{};
+    std::string design;
+    std::int64_t units{};
+    // Work done on them, in minutes of a robot.
+    std::int64_t minutesDone{};
+    // Units finished since midnight.
+    std::int64_t madeToday{};
+
+    bool operator==(const Batch&) const = default;
+};
 
 struct Trade {
     GoodsBooks today;
@@ -71,6 +95,9 @@ struct Trade {
     // What customs has to sell. It is not the city's until it is bought.
     // REQ-323
     StockCounts customs{};
+    // One a maker that has worked, by room id.
+    // REQ-324
+    std::vector<Batch> batches;
 
     bool operator==(const Trade&) const = default;
 };
@@ -84,6 +111,16 @@ struct Trade {
 [[nodiscard]] std::int64_t ShelfOf(const SimSettings& settings, ItemKind kind);
 // City Hall's fee on imports of this price.
 [[nodiscard]] std::int64_t FeeOn(std::int64_t price, std::int64_t percent);
+
+// Whether a room makes goods: a workspace of a foundry, an assembly line or a
+// factory.
+// REQ-324
+[[nodiscard]] bool MakesGoods(const Room& room);
+// Minutes of a robot's work a unit of a kind takes before `workPercent`; 0 for
+// what is never made.
+[[nodiscard]] std::int64_t WorkOf(ItemKind kind);
+// Minutes of work the units of a batch take, at least one.
+[[nodiscard]] std::int64_t WorkOf(const SimSettings& settings, const Batch& batch);
 
 // Where the items are, by the place they are in: positions in
 // `WorldState::items`, in order. A cache, never saved; `TradeRules` rebuilds it

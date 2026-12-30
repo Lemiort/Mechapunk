@@ -4,6 +4,8 @@
 
 **As built in story 2**: `Trade::customs` is the shelf, per item kind (body parts of all designs together); the books have `imported` in place of `restocked`, `importers`, `importCost` (fee included) and `customsFees`. `Organization::goodsFund` was added: the part of its credits kept to replace what it sold. `customs.exportUnitsPerTrain` and `exportPricePercent` come with story 4, `Export` too. `items.mealsPerSeat` is 9.
 
+**As built in story 3**: `Batch` has `units` (0 between batches) and `madeToday` besides; the books have `made`, `delivered` (bought from makers) and `makerIncome`; `Item::maker` is the workspace's room, not its organization, and may be gone. A battery counts ten like tools and body parts. The warehouse settings of the group `goods` come with story 4.
+
 Saved unless marked. Every change of a step raises the save version by one (now 96). Lists are sorted by id.
 
 ## Trade (`WorldState::trade`, new, `Trade.hpp`)

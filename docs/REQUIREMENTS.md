@@ -58,7 +58,7 @@ Code and tests carry bare tags (`// REQ-XXX` in C++, `# REQ-XXX` in scripts); `r
 | REQ-262 | Z7 - A robot rests its full six hours however long the way home was | Open | robots-and-bodies.md |
 | REQ-263 | P - items (the plan to make a plan) | Paused | robots-and-bodies.md |
 | REQ-323 | Customs in City Hall | Done | goods-and-trade.md |
-| REQ-324 | Factories make goods | Open | goods-and-trade.md |
+| REQ-324 | Factories make goods | Done | goods-and-trade.md |
 | REQ-325 | Couriers and warehouses | Open | goods-and-trade.md |
 | REQ-326 | Exports | Open | goods-and-trade.md |
 | REQ-327 | The trade in figures | Open | goods-and-trade.md |

@@ -142,6 +142,8 @@ void TradeRules::Put(Item item) {
             if (stack.kind == item.kind && stack.material == item.material && stack.quality == item.quality &&
                 stack.owner == item.owner && stack.place == item.place) {
                 stack.count += item.count;
+                stack.maker = item.maker;  // The last one's. REQ-324
+                stack.madeAt = item.madeAt;
                 return;
             }
         }
@@ -295,6 +297,14 @@ void TradeRules::Night() {
         }
     }
     std::erase_if(state_.items, [](const Item& item) { return item.count == 0; });
+    // REQ-324
+    std::erase_if(state_.trade.batches, [&](const Batch& batch) {
+        const auto found = rooms.find(batch.room.value);
+        return found == rooms.end() || !MakesGoods(*found->second);
+    });
+    for (Batch& batch : state_.trade.batches) {
+        batch.madeToday = 0;
+    }
     // Goods stand for the supplies of the day they were paid on, no longer.
     // REQ-323
     for (Organization& each : state_.economy.organizations) {

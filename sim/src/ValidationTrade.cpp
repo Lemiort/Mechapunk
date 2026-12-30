@@ -17,13 +17,13 @@ std::expected<void, std::string> ValidateTrade(const WorldState& state) {
     const auto fail = [](std::string message) { return std::unexpected(std::move(message)); };
     for (const GoodsBooks* books : {&state.trade.today, &state.trade.yesterday}) {
         for (const GoodsCount& count : books->kinds) {
-            if (std::min({count.brought, count.imported, count.sold, count.used, count.broken, count.scrapped,
+            if (std::min({count.brought, count.made, count.imported, count.delivered, count.sold, count.used, count.broken, count.scrapped,
                           count.writtenOff}) < 0) {
                 return fail("The goods of a day hold a negative count");
             }
         }
         if (std::min({books->guestsServed, books->guestsUnserved, books->shoppers, books->importers, books->importCost,
-                      books->customsFees}) < 0) {
+                      books->customsFees, books->makerIncome}) < 0) {
             return fail("The guests or imports of a day hold a negative count");
         }
     }
@@ -38,14 +38,32 @@ std::expected<void, std::string> ValidateTrade(const WorldState& state) {
         return fail("An organization paid less than nothing for goods");
     }
     std::unordered_set<std::uint64_t> rooms;
+    std::unordered_set<std::uint64_t> makers;
     for (const Building& building : state.city.buildings) {
         for (const Room& room : building.rooms) {
             rooms.insert(room.id.value);
+            if (MakesGoods(room)) {
+                makers.insert(room.id.value);
+            }
         }
+    }
+    // REQ-324
+    const Batch* before = nullptr;
+    for (const Batch& batch : state.trade.batches) {
+        if (!makers.contains(batch.room.value) || (before != nullptr && before->room >= batch.room)) {
+            return fail(std::format("A batch lies in room {}, which makes nothing or has two", batch.room.value));
+        }
+        if (batch.units < 0 || batch.minutesDone < 0 || batch.madeToday < 0 || (batch.units > 0 && WorkOf(batch.kind) == 0)) {
+            return fail(std::format("The batch in room {} cannot be made", batch.room.value));
+        }
+        before = &batch;
     }
     for (const Item& item : state.items) {
         if (item.count == 0) {
             continue;  // Gone, until midnight sweeps it out.
+        }
+        if (item.madeAt > state.tick) {
+            return fail(std::format("Item {} is from the future", item.id.value));
         }
         if (item.place == ItemPlace::Room && !rooms.contains(item.where.value)) {
             return fail(std::format("Item {} lies in room {}, which does not exist", item.id.value, item.where.value));

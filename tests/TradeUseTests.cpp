@@ -190,7 +190,7 @@ TEST(TradeUse, AClinicFitsAHandItHas) {
     EXPECT_TRUE(trade.HasPart(RoomOf(world, clinic), robot, sim::BodyPart::RightHand));
     EXPECT_TRUE(sim::ValidateWorldState(world.State()));
     // The clinic orders another.
-    trade.OrderAbroad();
+    trade.Order(true);
     EXPECT_TRUE(trade.HasPart(RoomOf(world, clinic), robot, sim::BodyPart::LeftHand));
 }
 

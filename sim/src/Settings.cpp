@@ -289,6 +289,9 @@ const std::array kEntries{
     MECHAPUNK_SETTING(items, batteryCharge, 0, 1000),
     MECHAPUNK_SETTING(customs, feePercent, 0, 500),
     MECHAPUNK_SETTING(customs, unitsPerTrain, 0, 100000),
+    MECHAPUNK_SETTING(goods, workPercent, 1, 10000),
+    MECHAPUNK_SETTING(goods, batchUnits, 1, 1000),
+    MECHAPUNK_SETTING(goods, makerStorage, 1, 100000),
 };
 
 #undef MECHAPUNK_SETTING

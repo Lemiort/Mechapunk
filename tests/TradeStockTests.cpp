@@ -94,7 +94,7 @@ TEST(TradeStock, AnOrderFillsWhatWasUsed) {
     const std::int64_t full = world.State().settings.items.mealsPerSeat * 10;
     ASSERT_EQ(trade.Count(diner, {sim::ItemKind::Meal}), full);
     static_cast<void>(trade.TakeOne(diner, {sim::ItemKind::Meal}));
-    trade.OrderAbroad();
+    trade.Order(true);
     EXPECT_EQ(trade.Count(diner, {sim::ItemKind::Meal}), full);
     trade.Night();
     EXPECT_EQ(world.State().trade.yesterday.Of(sim::ItemKind::Meal).imported, 1);

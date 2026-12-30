@@ -849,6 +849,7 @@ struct SimSettings {
     BodySettings body;
     ItemSettings items;
     CustomsSettings customs;
+    GoodsSettings goods;
 
     bool operator==(const SimSettings&) const = default;
 };
