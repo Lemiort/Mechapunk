@@ -48,7 +48,7 @@ const std::filesystem::path kFixtureDirectory{MECHAPUNK_FIXTURE_DIR};
 // REQ-183
 TEST(Save, CurrentVersionFixtureLoadsAndRoundTrips) {
     const std::filesystem::path path =
-        kFixtureDirectory / "saves" / "v97-city.json";
+        kFixtureDirectory / "saves" / "v98-city.json";
     const std::string fixture = ReadText(path);
     ASSERT_FALSE(fixture.empty()) << "missing " << path.string();
 
@@ -364,6 +364,14 @@ TEST(Save, CurrentVersionFixtureLoadsAndRoundTrips) {
                 EXPECT_FALSE(item.design.empty()) << item.id.value;
                 continue;
             }
+            if (item.count == 0) {
+                continue;  // Used up since midnight, and nowhere. REQ-322
+            }
+            if (item.place == sim::ItemPlace::Held) {
+                // Shopping on its way home. REQ-323
+                EXPECT_TRUE(std::ranges::contains(state->robots, item.where, &sim::Robot::id)) << item.id.value;
+                continue;
+            }
             ASSERT_EQ(item.place, sim::ItemPlace::Room) << item.id.value;
             const auto where = rooms.Find(item.where);
             ASSERT_TRUE(where.has_value()) << item.id.value;
@@ -421,9 +429,10 @@ TEST(Save, ATownThatBuildsRoundTrips) {
     EXPECT_TRUE(std::ranges::any_of(state->history,
                                     [](const sim::DailyStats& day) { return day.buildersEmployed > 0; }));
     const sim::RoomIndex rooms(state->city);
-    // The room may have changed its trade since; the tools stay in it.
+    // The room may have changed its trade since; the tools stay in it. A site's
+    // wrenches come only if its owner has the money.
     EXPECT_TRUE(std::ranges::any_of(state->items, [&](const sim::Item& item) {
-        return item.kind == sim::ItemKind::Wrench && item.place == sim::ItemPlace::Room &&
+        return (item.kind == sim::ItemKind::Wrench || item.kind == sim::ItemKind::Scanner) && item.place == sim::ItemPlace::Room &&
                rooms.Find(item.where).has_value();
     }));
 }

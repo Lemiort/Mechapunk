@@ -160,6 +160,7 @@ void World::Step() {
     if (MinuteOfDay(state_.tick) == kTrainReviewMinute) {
         ReviewTrains();
     }
+    TradeRules(*this).Minute();  // REQ-323
     // REQ-309
     AdmitNewcomers();
     // Robots act in id order, so random draws happen in a fixed order.

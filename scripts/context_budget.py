@@ -155,6 +155,8 @@ MODULES = {
                     "sim/src/ValidationTrade.cpp", "tests/TradeStockTests.cpp", "tests/LostGoods.hpp"],
     "trade-use": [I + "Trade.hpp", "sim/src/TradeRules.hpp", I + "World.hpp", I + "Body.hpp", "sim/src/TradeUse.cpp",
                   "sim/src/TradeParts.cpp", "tests/TradeUseTests.cpp"],
+    "customs": [I + "Trade.hpp", I + "TradeSettings.hpp", "sim/src/TradeRules.hpp", I + "World.hpp", "sim/src/TradeCustoms.cpp",
+                "tests/TradeCustomsTests.cpp"],
     "saves": [I + "Save.hpp", "sim/src/Save.cpp", "sim/src/Migrations.hpp", "sim/src/Migrations.cpp",
               "tests/SaveTests.cpp", "tests/SaveFixtureTests.cpp"],
     "settings": [I + "Settings.hpp", I + "CentreSettings.hpp", I + "TradeSettings.hpp", "sim/src/Settings.cpp", "tests/SettingsTests.cpp"],

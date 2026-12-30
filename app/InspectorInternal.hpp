@@ -99,6 +99,9 @@ inline std::string SectorLabel(sim::Sector sector) {
 // nothing when there are none.
 // REQ-322
 void DrawGoods(const WorldFrame& frame, sim::EntityId place, const char* title);
+// What customs sells and for how much, on its page.
+// REQ-323
+void DrawCustoms(const WorldFrame& frame);
 
 // The gang's page in the inspector, in InspectorGang.cpp.
 [[nodiscard]] std::optional<InspectorRequest> DrawGangPage(

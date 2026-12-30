@@ -6,6 +6,7 @@
 #include <unordered_map>
 #include <vector>
 
+#include "mechapunk/sim/Venues.hpp"
 #include "mechapunk/sim/World.hpp"
 
 namespace mechapunk::sim {
@@ -26,7 +27,7 @@ std::vector<ClerkOffice> ClerkOffices(const City& city, const CivicSettings& set
     std::uint64_t wanted = std::max(static_cast<std::uint64_t>(settings.minClerks),
                                     population / static_cast<std::uint64_t>(settings.robotsPerClerk));
     for (const Room& room : hall->rooms) {
-        if (room.kind != RoomKind::CivicOffice) {
+        if (!IsClerksRoom(room.kind)) {
             continue;
         }
         const auto places = static_cast<std::uint32_t>(std::min<std::uint64_t>(wanted, room.capacity));

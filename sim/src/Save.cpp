@@ -69,7 +69,7 @@ struct glz::meta<mechapunk::sim::RoomKind> {
         Arcade, "shop", Shop, "clinic", Clinic, "blackMarket", BlackMarket, "cinema", Cinema, "theater", Theater, "vacantStore",
         VacantStore, "policeStation", PoliceStation, "crewRoom", CrewRoom,
         "siteOffice", SiteOffice, "civicOffice", CivicOffice, "stationHall",
-        StationHall, "square", Square);
+        StationHall, "square", Square, "customs", Customs);
 };
 template <>
 struct glz::meta<mechapunk::sim::ApartmentClass> {
@@ -170,7 +170,8 @@ struct glz::meta<mechapunk::sim::EmissionReason> {
     using enum mechapunk::sim::EmissionReason;
     static constexpr auto value =
         enumerate("founding", Founding, "newcomerSavings", NewcomerSavings, "bankRescue",
-                  BankRescue, "repaid", Repaid, "interest", Interest);
+                  BankRescue, "repaid", Repaid, "interest", Interest,
+                  "import", Import);
 };
 
 template <>

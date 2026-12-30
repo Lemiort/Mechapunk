@@ -42,4 +42,20 @@ std::vector<GoodsRow> GoodsRows(std::span<const sim::Item> items) {
     return list;
 }
 
+// REQ-323
+std::vector<CustomsRow> CustomsRows(const sim::StockCounts& shelf, const sim::SimSettings& settings) {
+    std::vector<CustomsRow> rows;
+    for (std::size_t at = 0; at != shelf.size(); ++at) {
+        const auto kind = static_cast<sim::ItemKind>(at);
+        if (shelf.at(at) == 0 && sim::ShelfOf(settings, kind) == 0) {
+            continue;
+        }
+        const sim::Item one{.kind = kind};
+        const std::int64_t price = sim::PriceOf(one);
+        const std::int64_t fee = sim::FeeOn(price, settings.customs.feePercent);
+        rows.push_back({.name = NameOf(one), .count = shelf.at(at), .price = price + fee, .fee = fee});
+    }
+    return rows;
+}
+
 }  // namespace mechapunk

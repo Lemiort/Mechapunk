@@ -31,7 +31,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | city-rooms | 6k | `City.hpp`, `Random.hpp`, `Venues.hpp`, `CityRoomsTests.cpp` |
 | metro-authority | 15k | `World.hpp`, `MetroAuthority.cpp`, `MetroAuthorityTests.cpp` |
 | streets | 7k | `City.hpp`, `Streets.cpp`, `StreetsTests.cpp` |
-| land | 13k | `City.hpp`, `Ids.hpp`, `Land.hpp`, `Land.cpp`, `LandTests.cpp` |
+| land | 14k | `City.hpp`, `Ids.hpp`, `Land.hpp`, `Land.cpp`, `LandTests.cpp` |
 | seed-town | 9k | `City.hpp`, `SeedTownTests.cpp` |
 | city-streets | 16k | `World.hpp`, `City.hpp`, `CityRouting.cpp`, `CityStreetTests.cpp` |
 | city-styles | 10k | `City.hpp`, `City.cpp`, `CityStyle.cpp`, `CityStyleTests.cpp` |
@@ -49,7 +49,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | venue-firms | 21k | `World.hpp`, `Economy.hpp`, `EconomyInternal.hpp`, `VenueFirms.cpp`, `VenueFirmsTests.cpp` |
 | statistics | 23k | `Economy.hpp`, `EconomyInternal.hpp`, `EconomyStatistics.cpp`, `Statistics.hpp`, `StatisticsInternal.hpp`, `Statistics.cpp`, `StatisticsChronicle.cpp`, `StatisticsConstruction.cpp` |
 | statistics-transport | 3k | `StatisticsInternal.hpp`, `StatisticsTransport.cpp`, `LineLists.hpp` |
-| careers | 22k | `World.hpp`, `Careers.hpp`, `Construction.hpp`, `Careers.cpp`, `Venues.hpp`, `Venues.cpp`, `CareersTests.cpp` |
+| careers | 23k | `World.hpp`, `Careers.hpp`, `Construction.hpp`, `Careers.cpp`, `Venues.hpp`, `Venues.cpp`, `CareersTests.cpp` |
 | careers-wages | 10k | `World.hpp`, `Careers.hpp`, `CareersWagesTests.cpp` |
 | careers-homes | 14k | `World.hpp`, `Careers.hpp`, `FreeHomes.hpp`, `CareersHomes.cpp`, `CareersHomesTests.cpp` |
 | free-homes | 3k | `FreeHomes.hpp`, `FreeHomes.cpp`, `FreeHomesTests.cpp` |
@@ -78,8 +78,9 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | dressing | 5k | `Wardrobe.hpp`, `Dressing.cpp`, `ValidationItems.cpp`, `WorldInternal.hpp`, `DressingTests.cpp` |
 | wardrobe | 10k | `Wardrobe.hpp`, `Wardrobe.cpp`, `WardrobeTests.cpp` |
 | stocking | 22k | `CityStocking.cpp`, `ItemTests.cpp`, `Items.hpp`, `Ids.hpp`, `Random.hpp`, `City.hpp`, `World.hpp`, `Save.hpp`, `CityWorkplaceTypes.hpp` |
-| trade-stock | 19k | `Trade.hpp`, `TradeRules.hpp`, `World.hpp`, `Items.hpp`, `TradeStock.cpp`, `ValidationTrade.cpp`, `TradeStockTests.cpp`, `LostGoods.hpp` |
-| trade-use | 18k | `Trade.hpp`, `TradeRules.hpp`, `World.hpp`, `Body.hpp`, `TradeUse.cpp`, `TradeParts.cpp`, `TradeUseTests.cpp` |
+| trade-stock | 21k | `Trade.hpp`, `TradeRules.hpp`, `World.hpp`, `Items.hpp`, `TradeStock.cpp`, `ValidationTrade.cpp`, `TradeStockTests.cpp`, `LostGoods.hpp` |
+| trade-use | 19k | `Trade.hpp`, `TradeRules.hpp`, `World.hpp`, `Body.hpp`, `TradeUse.cpp`, `TradeParts.cpp`, `TradeUseTests.cpp` |
+| customs | 20k | `Trade.hpp`, `TradeSettings.hpp`, `TradeRules.hpp`, `World.hpp`, `TradeCustoms.cpp`, `TradeCustomsTests.cpp` |
 | saves | 20k | `Save.hpp`, `Save.cpp`, `Migrations.hpp`, `Migrations.cpp`, `SaveTests.cpp`, `SaveFixtureTests.cpp` |
 | settings | 19k | `Settings.hpp`, `CentreSettings.hpp`, `TradeSettings.hpp`, `Settings.cpp`, `SettingsTests.cpp` |
 | basics | 4k | `GameTime.hpp`, `Ids.hpp`, `Random.hpp`, `Weather.hpp`, `GameTime.cpp`, `Random.cpp`, `Weather.cpp`, `RandomTests.cpp`, `WeatherTests.cpp` |
@@ -143,7 +144,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | graphics-settings | 9k | `GraphicsSettings.hpp`, `GraphicsSettings.cpp`, `GraphicsSettingsTests.cpp` |
 | updater | 22k | `Updater.hpp`, `Updater.cpp`, `UpdateFiles.hpp`, `UpdateApply.hpp`, `Process.hpp`, `main.cpp`, `UpdateVersionTests.cpp`, `UpdateFilesTests.cpp`, `UpdateApplyTests.cpp` |
 | ui-theme | 5k | `UiTheme.hpp`, `UiTheme.cpp`, `UiPanels.cpp` |
-| goods-pages | 3k | `GoodsLists.hpp`, `GoodsLists.cpp`, `InspectorGoods.cpp`, `InspectorInternal.hpp`, `GoodsListsTests.cpp` |
+| goods-pages | 4k | `GoodsLists.hpp`, `GoodsLists.cpp`, `InspectorGoods.cpp`, `InspectorInternal.hpp`, `GoodsListsTests.cpp` |
 | body-lists | 2k | `BodyLists.hpp`, `BodyLists.cpp`, `BodyListsTests.cpp` |
 | route-lists | 2k | `RouteLists.hpp`, `RouteLists.cpp`, `RouteListsTests.cpp` |
 | sockets | 1k | `Sockets.hpp`, `SocketsTests.cpp` |
@@ -319,7 +320,8 @@ anonymous namespace. `docs/MODULES.md` says which files to open for a task.
 | `Wardrobe.hpp/.cpp` | The wardrobe's tables - the 77 designs (`Design`), the 19 suits (`Suit`) and the 64 outfits (`Outfit`), of which 60 are for new robots - and the look a robot is drawn with: `FindOutfit` matches a set of designs, `ChooseLook` draws each robot's look from a generator of its own (animated robots, REQ-278) |
 | `CityStocking.cpp` | `StockCity`: the stream a city's stock is drawn from and the first stocking of a city, by the targets of `TradeStock.cpp` |
 | `Trade.hpp`, `TradeSettings.hpp` | The books of goods (`GoodsBooks`, `Trade`), the index of what lies where (`StockIndex`) and the settings of goods (REQ-322) |
-| `TradeRules.hpp`, `TradeStock.cpp`, `TradeUse.cpp`, `TradeParts.cpp` | `TradeRules`: what each room should have (`TargetsOf`, `ToolOf`), putting, taking and wearing things and the night's restock; serving, shopping and use at home; body parts from stock and from scrapped robots (REQ-322) |
+| `TradeCustoms.cpp` | `TradeRules` at customs: its trains and shelf, what robots buy there, what owners order by the hour, the fee and the money set aside for goods |
+| `TradeRules.hpp`, `TradeStock.cpp`, `TradeUse.cpp`, `TradeParts.cpp` | `TradeRules`: what each room should have (`TargetsOf`, `ToolOf`), putting, taking and wearing things and the first stock; serving, shopping and use at home; body parts from stock and from scrapped robots (REQ-322) |
 | `ValidationTrade.cpp` | `ValidateTrade`: goods lie in rooms that exist and the books are not negative |
 | `Route.hpp/.cpp` | A robot's trip as the steps the simulation plans and books (`StepKind`, `RouteStep`) and what a route answers: `ArrivalTick`, `StepAt`, `Continuous` (task O, step O1) |
 | `Weather.*`, `Random.*`, `GameTime.*`, `Ids.hpp` | As named |

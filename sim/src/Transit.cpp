@@ -142,7 +142,7 @@ TripEnd World::EndOf(const RoomRef& place) {
                                     : times.Minutes(place.building->floors, room.floor),
                 // The way from a room to its floor's core, as `PlanRoute` walks
                 // it; a ground-floor venue opens on the street.
-                .indoors = room.floor != 0 || !CanVisit(room.kind)};
+                .indoors = room.floor != 0 || !CanVisit(room.kind) || room.kind == RoomKind::Customs};
     if (!nearestStation_.empty()) {
         const std::uint32_t meters = metersToStation_.at(end.corner);
         end.station = nearestStation_.at(end.corner);

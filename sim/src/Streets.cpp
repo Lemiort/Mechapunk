@@ -112,25 +112,7 @@ bool World::LayStreetRing() {
     // The first ring of a town leaves the metro room to climb south of the
     // station (Centre.hpp). REQ-302
     gap = RingGapForCentre(city, rows.back()).value_or(gap);
-    // A lot on an edge street of the grid stands 11 m from its centre
-    // line and runs its depth further back, so it can reach past the
-    // grid's bounding box; the ring must stand clear of all of them (task
-    // X, step X7b). The gap is the drawn one, or the depth of the deepest
-    // such lot plus 23 m: the lot's 11 m stand-off from the line, half
-    // the ring street, and a metre.
-    std::uint32_t deepestOutside = 0;
-    for (const Building& building : city.buildings) {
-        if (!building.frontage.IsSet()) {
-            continue;
-        }
-        const LandRect rect = LotRect(city, building.frontage, building.lotWidth,
-                                      building.lotDepth);
-        if (rect.x0 < columns.front() || rect.x1 > columns.back() ||
-            rect.z0 < rows.front() || rect.z1 > rows.back()) {
-            deepestOutside = std::max(deepestOutside, building.lotDepth);
-        }
-    }
-    gap = std::max(gap, static_cast<std::int32_t>(deepestOutside) + 23);
+    gap = ClearRingGap(city, gap);
     const std::int32_t low = columns.front() - gap;
     const std::int32_t high = columns.back() + gap;
     const std::int32_t lowZ = rows.front() - gap;

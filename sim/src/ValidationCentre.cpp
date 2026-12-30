@@ -46,8 +46,13 @@ std::expected<void, std::string> ValidateCentre(const City& city) {
                                            building.id == city.centre->square);
         const bool rooms = std::ranges::all_of(building.rooms, [&](const Room& room) {
             return (room.kind == RoomKind::CivicOffice || room.kind == RoomKind::StationHall ||
-                    room.kind == RoomKind::Square) == civic;
+                    room.kind == RoomKind::Square || room.kind == RoomKind::Customs) == civic;
         });
+        // REQ-323
+        if (city.centre && building.id == city.centre->cityHall &&
+            std::ranges::count(building.rooms, RoomKind::Customs, &Room::kind) != 1) {
+            return fail("City Hall has no customs, or more than one");
+        }
         const bool dressed = building.style == BuildingStyle::CityHall ||
                              building.style == BuildingStyle::CentralStation ||
                              building.style == BuildingStyle::Square;

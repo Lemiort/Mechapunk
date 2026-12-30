@@ -40,4 +40,29 @@ void DrawGoods(const WorldFrame& frame, sim::EntityId place, const char* title) 
     ImGui::EndTable();
 }
 
+// REQ-323
+void DrawCustoms(const WorldFrame& frame) {
+    theme::Section("For sale from abroad");
+    ImGui::TextWrapped("City Hall takes a fee of %lld%% of the price. Trains fill the shelf.",
+                       static_cast<long long>(frame.settings.customs.feePercent));
+    if (!ImGui::BeginTable("customs", 4, ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerV)) {
+        return;
+    }
+    ImGui::TableSetupColumn("Thing");
+    ImGui::TableSetupColumn("Left", ImGuiTableColumnFlags_WidthFixed);
+    ImGui::TableSetupColumn("Cost", ImGuiTableColumnFlags_WidthFixed);
+    ImGui::TableSetupColumn("Fee in it", ImGuiTableColumnFlags_WidthFixed);
+    ImGui::TableHeadersRow();
+    for (const CustomsRow& row : CustomsRows(frame.customs, frame.settings)) {
+        ImGui::TableNextRow();
+        ImGui::TableNextColumn();
+        ImGui::TextUnformatted(row.name.c_str());
+        for (const std::int64_t number : {row.count, row.price, row.fee}) {
+            ImGui::TableNextColumn();
+            ImGui::Text("%lld", static_cast<long long>(number));
+        }
+    }
+    ImGui::EndTable();
+}
+
 }  // namespace mechapunk

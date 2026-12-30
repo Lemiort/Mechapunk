@@ -45,6 +45,7 @@ std::string_view EmissionReasonName(EmissionReason reason) noexcept {
         case EmissionReason::BankRescue: return "bank rescue";
         case EmissionReason::Repaid: return "repaid";
         case EmissionReason::Interest: return "interest";
+        case EmissionReason::Import: return "goods from abroad";
     }
     return "";
 }

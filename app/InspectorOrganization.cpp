@@ -67,6 +67,9 @@ const char* Doing(const RobotFrame& robot) {
 
 // A room's rent, or a venue's price for a visit.
 std::string PriceOf(const sim::Room& room) {
+    if (room.kind == sim::RoomKind::Customs) {
+        return "sells imports";  // REQ-323
+    }
     if (const sim::VenueRules* rules = sim::FindVenueRules(room.kind)) {
         const std::int64_t price = sim::PriceOfVisit(*rules, room.pricePercent);
         return price > 0 ? std::format("{} cr a visit", price) : "free";

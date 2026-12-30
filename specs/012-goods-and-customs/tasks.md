@@ -39,13 +39,15 @@
 
 **Goal**: goods come from abroad for a fee. **Independent test**: a town without makers is supplied by customs alone.
 
-- [ ] T017 [US2] Write tests for price and fee, no money no purchase, no clerk no sale, shops first, refill by train, no weapons in tests/TradeCustomsTests.cpp (FR-005 to FR-009)
-- [ ] T018 [US2] Make a counter of the hall the room Customs, staffed by the first clerks, in sim/src/architect/LabInteriorCivic.cpp, sim/src/CityCentre.cpp and sim/src/CivicOffices.cpp, checked in sim/src/ValidationCentre.cpp (data-model.md RoomKind::Customs)
-- [ ] T019 [US2] Import with `EmissionReason::Import`, the fee and the refill by train in sim/src/TradeCustoms.cpp (FR-006 to FR-009; data-model.md EmissionReason::Import, GoodsBooks.importCost)
-- [ ] T020 [US2] Send robots to customs for what no shop has in sim/src/Outings.cpp (FR-008)
-- [ ] T021 [US2] Turn the nightly restock into nightly orders at customs, paid by the buyers and taken off their supplies, in sim/src/TradeStock.cpp and sim/src/Money.cpp (FR-019; data-model.md Organization::goodsPaid)
-- [ ] T022 [P] [US2] Add the page of customs, its shelf, prices and fee, to app/InspectorGoods.cpp
-- [ ] T023 [US2] Raise the save version and fixture (sim/include/mechapunk/sim/Save.hpp, tests/fixtures/saves/), run quickstart.md 1 to 3 and a 40 day run for City Hall's books, have it reviewed, tick REQ-323 and commit
+- [X] T017 [US2] Write tests for price and fee, no money no purchase, no clerk no sale, shops first, refill by train, no weapons in tests/TradeCustomsTests.cpp (FR-005 to FR-009)
+- [X] T018 [US2] Make a counter of the hall the room Customs, staffed by the first clerks, in sim/src/architect/LabInteriorCivic.cpp, sim/src/CityCentre.cpp and sim/src/CivicOffices.cpp, checked in sim/src/ValidationCentre.cpp (data-model.md RoomKind::Customs)
+- [X] T019 [US2] Import with `EmissionReason::Import`, the fee and the refill by train in sim/src/TradeCustoms.cpp (FR-006 to FR-009; data-model.md EmissionReason::Import, GoodsBooks.importCost)
+- [X] T020 [US2] Send robots to customs for what no shop has in sim/src/Outings.cpp (FR-008)
+- [X] T021 [US2] Turn the nightly restock into nightly orders at customs, paid by the buyers and taken off their supplies, in sim/src/TradeStock.cpp and sim/src/Money.cpp (FR-019; data-model.md Organization::goodsPaid)
+- [X] T022 [P] [US2] Add the page of customs, its shelf, prices and fee, to app/InspectorGoods.cpp
+- [X] T023 [US2] Raise the save version and fixture (sim/include/mechapunk/sim/Save.hpp, tests/fixtures/saves/), run quickstart.md 1 to 3 and a 40 day run for City Hall's books, have it reviewed, tick REQ-323 and commit
+
+**As built**: T018 needed no change to the plan of the hall: its first counters become customs. T021 orders by the hour customs is open, not at night: at midnight the owners have no cash. The price of what is sold is set aside for a new one (`goodsFund`), and a diner stocks nine meals a seat. Measured with seed 1 at 10,000 robots over 40 days: 99.9% of guests served from day 10 on (SC-001), City Hall never in debt (SC-005, first half); imports cost 34106 credits a day and took 878,000 out of the city from day 10 to 40, 17% of its money, over the 10% of SC-005 until factories and exports come (T028, T038). Shoppers fall from 1,634 on day 10 to 1,213 on day 40, under the 1,500 of SC-009. Twelve towns of 30 days serve 91% to 100% of their guests (SC-003). A long town run also showed a ring of streets laid a metre too close to a deep lot, which made the save unloadable; mended (`ClearRingGap`, REQ-050).
 
 ## Phase 5: User Story 3 - Factories make goods (P3), REQ-324
 

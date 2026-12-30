@@ -85,7 +85,8 @@ TEST(TradeStock, AWornCupBreaksAndTheNextOneIsWhole) {
     EXPECT_FALSE(trade.WearOne(bar, sim::ItemKind::Cup));
 }
 
-TEST(TradeStock, TheNightFillsWhatWasUsed) {
+// With no City Hall the order is placed all the same.
+TEST(TradeStock, AnOrderFillsWhatWasUsed) {
     staged::Stage stage;
     const sim::EntityId diner = stage.Venue(sim::RoomKind::Diner, 10);
     sim::World world = stage.Build();
@@ -93,9 +94,10 @@ TEST(TradeStock, TheNightFillsWhatWasUsed) {
     const std::int64_t full = world.State().settings.items.mealsPerSeat * 10;
     ASSERT_EQ(trade.Count(diner, {sim::ItemKind::Meal}), full);
     static_cast<void>(trade.TakeOne(diner, {sim::ItemKind::Meal}));
-    trade.Night();
+    trade.OrderAbroad();
     EXPECT_EQ(trade.Count(diner, {sim::ItemKind::Meal}), full);
-    EXPECT_EQ(world.State().trade.yesterday.Of(sim::ItemKind::Meal).restocked, 1);
+    trade.Night();
+    EXPECT_EQ(world.State().trade.yesterday.Of(sim::ItemKind::Meal).imported, 1);
 }
 
 TEST(TradeStock, ThingsFollowTheirRobotAndClosedRoomsAreCleared) {

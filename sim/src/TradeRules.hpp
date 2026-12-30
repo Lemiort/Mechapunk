@@ -34,6 +34,8 @@ struct GoodTarget {
 [[nodiscard]] std::vector<GoodTarget> TargetsOf(const ItemSettings& settings, const Room& room);
 // What a home should hold for its sleepers.
 [[nodiscard]] std::vector<GoodTarget> HomeTargetsOf(const ItemSettings& settings, const Room& home);
+// The highest price whose fee at customs can be paid too with this much money.
+[[nodiscard]] std::int64_t PriceWithin(std::int64_t money, std::int64_t percent);
 // The tool of the work done in a room, if it needs one.
 [[nodiscard]] std::optional<ItemKind> ToolOf(const Room& room);
 
@@ -59,10 +61,11 @@ public:
     // A robot is gone: its hands and legs go to a black market, the rest of
     // what it wore and held with it.
     void Salvage(const Robot& robot);
-    // Fills every room but the homes up to its targets, out of nothing.
+    // A new city's first stock: fills every room but the homes up to its
+    // targets, out of nothing.
     void Restock();
     // After midnight's changes: goods of closed rooms, belongings of robots that
-    // moved, the restock, and the day's books.
+    // moved, and the day's books.
     void Night();
     // The stock as it is becomes the start of the day.
     void StartBooks();
@@ -86,6 +89,27 @@ public:
     // A shift is over: the workplace's tool has worn.
     void WearTool(const Robot& robot);
 
+    // Goods from abroad, in TradeCustoms.cpp.
+    // REQ-323
+    // A new city's customs has what a day's trains bring.
+    void OpenCustoms();
+    // A train comes to a stand at this minute: customs' shelf is filled up.
+    void TrainAtCustoms();
+    // The owners order what their rooms lack, as far as their money goes.
+    void OrderAbroad();
+    // One of an owner's goods was sold, served or broken: what a new one costs
+    // at customs is kept for it, in place of as much for supplies.
+    void SetAside(EntityId owner, const Good& good);
+    // Before the robots act: a train at customs, and on every hour it is open
+    // with a clerk at the counter, the owners' orders. By day they have the
+    // day's takings; at midnight wages and loans have just been paid.
+    void Minute();
+    // How badly a robot needs what no shop has, customs has and it can pay: 0
+    // to 100; 0 always when customs is closed.
+    [[nodiscard]] std::int64_t CustomsWant(const Robot& robot);
+    // Buys that for its home; the price is everything it paid.
+    [[nodiscard]] Basket BuyAbroad(Robot& robot, const Room& customs);
+
     // Parts, in TradeParts.cpp.
     // Whether a clinic or black market has this part for this robot.
     [[nodiscard]] bool HasPart(const Room& venue, const Robot& robot, BodyPart part);
@@ -98,6 +122,23 @@ private:
     // Out of the city: count 0 and nowhere, until midnight sweeps it out.
     void Remove(Item& item);
     void Move(Item& item, ItemPlace place, EntityId where, EntityId owner);
+    // New goods for a room: `count` of them, or one if they do not stack.
+    [[nodiscard]] Item NewGoods(const Good& good, std::int64_t count) const;
+    // What customs could sell of a kind, and that much less of it. A city with
+    // no City Hall buys abroad without a shelf.
+    [[nodiscard]] std::int64_t OnShelf(ItemKind kind) const;
+    void OffShelf(ItemKind kind, std::int64_t count);
+    // What one of a kind costs at customs, fee included.
+    [[nodiscard]] std::int64_t CostOf(ItemKind kind) const;
+    [[nodiscard]] bool ClerkAt(const Room& customs) const;
+    [[nodiscard]] bool InShops(const Good& good);
+    // What a robot may spend at customs: its pocket and savings, but for the
+    // rent and the fare home, within the day's budget.
+    [[nodiscard]] std::int64_t MeansAbroad(const Robot& robot) const;
+    // City Hall gets price and fee from a buyer; what it keeps is the fee.
+    void PayCustoms(EntityId buyer, std::int64_t price);
+    // The price of goods leaves the city.
+    void PayAbroad(std::int64_t price);
     [[nodiscard]] Good PartFor(const Robot& robot, BodyPart part);
     [[nodiscard]] std::int64_t Lacking(const Robot& robot, const GoodTarget& target);
     [[nodiscard]] std::vector<GoodTarget> Missing(const Robot& robot);

@@ -65,6 +65,9 @@ std::optional<std::int32_t> TradeRules::FitPart(const Room& venue, const Robot& 
         }
     }
     ++Today(ItemKind::BodyPart).sold;
+    if (venue.kind == RoomKind::Clinic) {  // A black market orders none.
+        SetAside(venue.owner, good);
+    }
     Move(*fresh, ItemPlace::Worn, robot.id, robot.id);
     return fresh->condition;
 }

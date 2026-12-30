@@ -36,6 +36,7 @@ bool TradeRules::Serve(const Room& venue) {
     if (venue.kind == RoomKind::Diner) {
         static_cast<void>(TakeOne(venue.id, {ItemKind::Meal}));
         ++Today(ItemKind::Meal).used;
+        SetAside(venue.owner, {ItemKind::Meal});
         WearOne(venue.id, ItemKind::Plate);
         return true;
     }
@@ -46,6 +47,7 @@ bool TradeRules::Serve(const Room& venue) {
     }
     if (--bottles.charge == 0) {
         ++Today(ItemKind::Bottle).used;
+        SetAside(venue.owner, {ItemKind::Bottle});
         if (bottles.count > 1) {
             --bottles.count;
         } else {
@@ -124,6 +126,7 @@ TradeRules::Basket TradeRules::FillBag(Robot& robot, const Room& shop) {
             item.where = robot.id;
             item.owner = robot.id;
             ++Today(item.kind).sold;
+            SetAside(shop.owner, want.good);
             Put(std::move(item));
             money -= price;
             basket.price += price;

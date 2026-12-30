@@ -194,8 +194,10 @@ void World::PayOrBorrow(Organization& payer, EntityId to, std::int64_t amount) {
         return;
     }
     const EntityId id = payer.id;
-    if (payer.credits < amount) {
-        Lend(payer.bank, id, amount - payer.credits);
+    // What it owes itself for goods stays (REQ-323).
+    const std::int64_t free = std::max<std::int64_t>(0, payer.credits - payer.goodsFund);
+    if (free < amount) {
+        Lend(payer.bank, id, amount - free);
     }
     Pay(id, to, amount);
 }
@@ -209,7 +211,12 @@ void World::PaySupplies(Organization& buyer, std::int64_t revenue) {
         case Sector::Housing: percent = static_cast<std::int64_t>(state_.settings.economy.housingSupplyPercent); break;
         default: return;
     }
-    const std::int64_t supplies = std::min(buyer.credits, revenue * percent / 100);
+    // Goods it bought itself stand for the same share of its supplies.
+    // REQ-323
+    const std::int64_t due = revenue * percent / 100;
+    const std::int64_t bought = std::min(due, buyer.goodsPaid);
+    buyer.goodsPaid -= bought;
+    const std::int64_t supplies = std::min(buyer.credits, due - bought);
     if (supplies <= 0) {
         return;
     }

@@ -82,6 +82,12 @@ struct Organization {
     Tick closedAt{};
     std::int64_t profitAverage{};
     std::uint32_t lossNights{};
+    // Paid for goods and not yet taken off what it pays for supplies.
+    // REQ-323
+    std::int64_t goodsPaid{};
+    // Of its credits, kept to replace the goods it sold: wages and other bills
+    // are borrowed for before they touch it. More than its credits means all.
+    std::int64_t goodsFund{};
     Books today;
     Books yesterday;
 };
@@ -109,6 +115,7 @@ enum class EmissionReason : std::uint8_t {
     BankRescue,       // Lent to a bank short of money to lend or pay out.
     Repaid,           // A bank paid the central bank back (destroyed).
     Interest,         // Interest paid to the central bank (destroyed).
+    Import,           // The price of goods from abroad, fee aside (destroyed).
 };
 
 // A change to the amount of money in the city: positive when created,

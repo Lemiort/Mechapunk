@@ -79,7 +79,7 @@ void Openings::Hire(EntityId robot, EntityId job) {
     const Room& room = *rooms_->Find(job)->room;
     const std::uint32_t holders = ++staff_[JobKey(room, robot)];
     std::uint32_t places = room.kind == RoomKind::Workspace ? room.capacity : StaffPerShift(room);
-    if (room.kind == RoomKind::CivicOffice) {
+    if (IsClerksRoom(room.kind)) {
         for (const ClerkOffice& office : ClerkOffices(state_->city, state_->settings.civic, state_->robots.size())) {
             places = office.room->id == job ? office.places : places;
         }

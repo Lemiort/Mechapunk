@@ -848,6 +848,7 @@ struct SimSettings {
     NavSettings nav;
     BodySettings body;
     ItemSettings items;
+    CustomsSettings customs;
 
     bool operator==(const SimSettings&) const = default;
 };

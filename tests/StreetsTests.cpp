@@ -3,9 +3,11 @@
 
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <cstdint>
 
 #include "mechapunk/sim/City.hpp"
+#include "mechapunk/sim/Land.hpp"
 #include "mechapunk/sim/Save.hpp"
 #include "mechapunk/sim/World.hpp"
 
@@ -43,6 +45,42 @@ TEST(Streets, ARingGrowsWhenPlotsRunOut) {
     // Nothing more is added while plots remain.
     made->RunFor(3 * sim::kMinutesPerDay);
     EXPECT_EQ(made->State().city.nodes.size(), 36U);
+}
+
+// The ring keeps clear of the deepest lot at the edge, by both streets' and
+// the lot's own clearance: a town whose ring came a metre too close could not
+// be loaded again.
+// REQ-050
+TEST(Streets, ARingKeepsClearOfTheDeepestLot) {
+    sim::City city = FullSeedTown(1).city;
+    const std::int32_t north = std::ranges::min(city.nodes, {}, &sim::CityNode::z).z;
+    const auto edge = std::ranges::find_if(city.edges, [&](const sim::CityEdge& each) {
+        return city.nodes[each.from.value].z == north && city.nodes[each.to.value].z == north && each.lengthMeters >= 130;
+    });
+    ASSERT_NE(edge, city.edges.end());
+    EXPECT_EQ(sim::ClearRingGap(city, 200), 200) << "a wide gap is kept";
+    sim::Building deep{.name = "Deep", .kind = sim::BuildingKind::Workplace, .style = sim::BuildingStyle::Warehouse};
+    deep.lotWidth = 100;
+    deep.lotDepth = 77;
+    deep.frontage = {.from = edge->from, .to = edge->to, .side = 1, .offset = 11};
+    if (sim::LotRect(city, deep.frontage, deep.lotWidth, deep.lotDepth).z0 > north) {
+        deep.frontage.side = -1;
+    }
+    const sim::LandRect lot = sim::LotRect(city, deep.frontage, deep.lotWidth, deep.lotDepth);
+    ASSERT_LT(lot.z0, north);
+    city.buildings.push_back(deep);
+    const std::int32_t ring = north - sim::ClearRingGap(city, 90);
+    // The new street north of the lot, as `LayStreetRing` lays it.
+    const auto node = [&](std::int32_t x) {
+        const sim::NodeId id{static_cast<std::uint32_t>(city.nodes.size())};
+        city.nodes.push_back({.id = id, .x = x, .z = ring});
+        return id;
+    };
+    const sim::NodeId from = node(lot.x0 - 50);
+    const sim::NodeId to = node(lot.x1 + 50);
+    city.edges.push_back({.from = from, .to = to, .lengthMeters = static_cast<std::uint32_t>(lot.x1 - lot.x0 + 100)});
+    city.centre.reset();  // Its own land is not asked here.
+    EXPECT_TRUE(sim::LandMap(city).Fits(lot));
 }
 
 // The free-plot count probes with a small lot; a workplace's or a habitat's

@@ -219,7 +219,7 @@ NewcomerRoom RoomForNewcomers(const WorldState& state, const RoomIndex& rooms) {
         for (const Room& place : building.rooms) {
             // City Hall has fewer clerks than desks: they are counted below. A
             // site has no work but its builders'.
-            if (place.kind != RoomKind::CivicOffice && (!site || place.kind == RoomKind::SiteOffice)) {
+            if (!IsClerksRoom(place.kind) && (!site || place.kind == RoomKind::SiteOffice)) {
                 open(place, JobsAt(place));
             }
         }

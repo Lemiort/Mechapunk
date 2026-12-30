@@ -40,6 +40,7 @@ add_library(mechapunk_sim STATIC
     src/CityStocking.cpp
     src/TradeStock.cpp
     src/TradeUse.cpp
+    src/TradeCustoms.cpp
     src/TradeParts.cpp
     src/ValidationTrade.cpp
     src/CityStyle.cpp

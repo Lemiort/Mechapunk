@@ -77,8 +77,8 @@ TEST(VenueFirms, ARobotWithSavingsFoundsAFirmAndRunsTheVenue) {
     const auto freeFloor0 = [&](const sim::Room& room) {
         return room.floor == 0 && !busy.contains(room.id.value) &&
                room.kind != sim::RoomKind::Apartment && room.kind != sim::RoomKind::PoliceStation &&
-               room.kind != sim::RoomKind::CrewRoom && room.kind != sim::RoomKind::CivicOffice &&
-               room.kind != sim::RoomKind::StationHall;
+               room.kind != sim::RoomKind::CrewRoom && !sim::IsClerksRoom(room.kind) &&
+               room.kind != sim::RoomKind::StationHall && room.kind != sim::RoomKind::Square;
     };
     bool vacated = false;
     for (sim::Building& building : state.city.buildings) {

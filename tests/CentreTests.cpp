@@ -289,7 +289,7 @@ TEST(Centre, CityHallStandsNorthOfTheSquareFromDayOne) {
         EXPECT_TRUE(hall->entrance == city.centre->corners[0] || hall->entrance == city.centre->corners[1]);
         EXPECT_GE(hall->rooms.size(), 7U);
         for (const sim::Room& room : hall->rooms) {
-            EXPECT_EQ(room.kind, sim::RoomKind::CivicOffice) << room.name;
+            EXPECT_TRUE(sim::IsClerksRoom(room.kind)) << room.name;
             EXPECT_GE(room.capacity, 2U) << room.name;
         }
         // REQ-308

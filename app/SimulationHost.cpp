@@ -294,6 +294,7 @@ void SimulationHost::Publish(bool fresh) {
     if (frame.goodsAt.IsValid()) {
         frame.goods = world_.ItemsAt(frame.goodsAt);
     }
+    frame.customs = world_.State().trade.customs;
     frame.settings = world_.State().settings;
     if (copyShared) {
         auto social = std::make_shared<std::vector<RobotSocial>>();

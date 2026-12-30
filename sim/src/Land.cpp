@@ -414,4 +414,20 @@ std::uint64_t FrontageMeters(const City& city) {
     return meters;
 }
 
+std::int32_t ClearRingGap(const City& city, std::int32_t drawn) {
+    const auto [west, east] = std::ranges::minmax(city.nodes, {}, &CityNode::x);
+    const auto [north, south] = std::ranges::minmax(city.nodes, {}, &CityNode::z);
+    std::uint32_t deepest = 0;
+    for (const Building& building : city.buildings) {
+        if (!building.frontage.IsSet()) {
+            continue;
+        }
+        const LandRect rect = LotRect(city, building.frontage, building.lotWidth, building.lotDepth);
+        if (rect.x0 < west.x || rect.x1 > east.x || rect.z0 < north.z || rect.z1 > south.z) {
+            deepest = std::max(deepest, building.lotDepth);
+        }
+    }
+    return std::max(drawn, static_cast<std::int32_t>(deepest) + (2 * (kStreetHalfMeters + kLotMarginMeters)));
+}
+
 }  // namespace mechapunk::sim

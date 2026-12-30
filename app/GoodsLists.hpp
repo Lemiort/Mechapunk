@@ -9,6 +9,8 @@
 #include <vector>
 
 #include "mechapunk/sim/Items.hpp"
+#include "mechapunk/sim/Settings.hpp"
+#include "mechapunk/sim/Trade.hpp"
 
 namespace mechapunk {
 
@@ -22,5 +24,16 @@ struct GoodsRow {
 // The things in `items` a robot does not wear, by kind, then quality, then
 // design; those of one row are counted together.
 [[nodiscard]] std::vector<GoodsRow> GoodsRows(std::span<const sim::Item> items);
+
+// A kind of goods customs sells: what a buyer pays for one, the fee in it, and
+// how many are left. Sold out kinds are listed, those it never has are not.
+// REQ-323
+struct CustomsRow {
+    std::string name;
+    std::int64_t count{};
+    std::int64_t price{};
+    std::int64_t fee{};
+};
+[[nodiscard]] std::vector<CustomsRow> CustomsRows(const sim::StockCounts& shelf, const sim::SimSettings& settings);
 
 }  // namespace mechapunk

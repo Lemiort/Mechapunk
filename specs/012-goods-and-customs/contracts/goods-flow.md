@@ -23,6 +23,8 @@ Nothing else may add or remove an item. A test counts it every night.
 2. Price: destroyed, reason `Import`. Fee: `price * feePercent / 100`, rounded up, paid to City Hall as revenue.
 3. A robot carries it off; for a company a delivery from customs is made.
 
+**As built in story 2**: a company orders on every hour customs is open with a clerk at the counter, and until couriers come the goods are in its room at once. All prices of an hour's orders leave the city in one emission by City Hall's account.
+
 ## A delivery
 
 1. Every hour, and at midnight, rooms below target order. The emptiest first (stock against target), ties by room id.

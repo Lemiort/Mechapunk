@@ -171,15 +171,32 @@ constexpr VenueRules kSquare{.label = "square",
                              .maxCapacity = kSquarePlaces,
                              .staff = {}};
 
+// Customs keeps the hours of City Hall's clerks, who run it. A visit is free
+// and pleases nobody: one comes for goods.
+// REQ-323
+constexpr VenueRules kCustoms{.label = "customs",
+                              .opensAt = Hour(8),
+                              .closesAt = Hour(16),
+                              .price = 0,
+                              .effects = {},
+                              .socialPerGuest = 0,
+                              .socialGuestCap = 0,
+                              .minVisitMinutes = 10,
+                              .maxVisitMinutes = 25,
+                              .minCapacity = 1,
+                              .maxCapacity = 12,
+                              .staff = {}};
+
 constexpr std::array kVenueKinds{RoomKind::Bar,         RoomKind::Diner,
                                  RoomKind::ChargingBay, RoomKind::RepairShop,
                                  RoomKind::Arcade,      RoomKind::Shop,
                                  RoomKind::Clinic,      RoomKind::BlackMarket,
                                  RoomKind::Cinema,      RoomKind::Theater};
 constexpr std::array kPlacesToVisit = [] {
-    std::array<RoomKind, kVenueKinds.size() + 1> places{};
+    std::array<RoomKind, kVenueKinds.size() + 2> places{};
     std::ranges::copy(kVenueKinds, places.begin());
-    places.back() = RoomKind::Square;
+    places[kVenueKinds.size()] = RoomKind::Square;
+    places.back() = RoomKind::Customs;
     return places;
 }();
 
@@ -262,6 +279,8 @@ const VenueRules* FindVenueRules(RoomKind kind) noexcept {
             return &kTheater;
         case RoomKind::Square:
             return &kSquare;
+        case RoomKind::Customs:
+            return &kCustoms;
         case RoomKind::Apartment:
         case RoomKind::Workspace:
         case RoomKind::VacantStore:
@@ -274,7 +293,7 @@ const VenueRules* FindVenueRules(RoomKind kind) noexcept {
 
 const StaffRules* FindStaffRules(RoomKind kind) noexcept {
     const VenueRules* venue = FindVenueRules(kind);
-    if (venue != nullptr && kind != RoomKind::Square) {
+    if (IsVenue(kind)) {
         return &venue->staff;
     }
     switch (kind) {
@@ -291,7 +310,7 @@ const StaffRules* FindStaffRules(RoomKind kind) noexcept {
 
 bool CanVisit(RoomKind kind) noexcept { return FindVenueRules(kind) != nullptr; }
 
-bool IsVenue(RoomKind kind) noexcept { return CanVisit(kind) && kind != RoomKind::Square; }
+bool IsVenue(RoomKind kind) noexcept { return CanVisit(kind) && kind != RoomKind::Square && kind != RoomKind::Customs; }
 
 bool IsHallKind(RoomKind kind) noexcept { return kind == RoomKind::Cinema || kind == RoomKind::Theater; }
 
@@ -359,6 +378,7 @@ std::span<const std::string_view> VenueNames(RoomKind kind) noexcept {
         case RoomKind::CivicOffice:
         case RoomKind::StationHall:
         case RoomKind::Square:
+        case RoomKind::Customs:
             return {};
     }
     return {};
@@ -374,7 +394,7 @@ std::uint32_t StaffPerShift(const Room& venue) noexcept {
 }
 
 std::uint32_t JobsAt(const Room& room) noexcept {
-    if (room.kind == RoomKind::Workspace || room.kind == RoomKind::CivicOffice) {
+    if (room.kind == RoomKind::Workspace || IsClerksRoom(room.kind)) {
         return room.capacity;
     }
     if (const StaffRules* staff = FindStaffRules(room.kind)) {

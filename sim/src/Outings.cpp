@@ -118,6 +118,12 @@ void World::Decide(Robot& robot) {
         if (handsFull && (kind == RoomKind::Shop || kind == RoomKind::BlackMarket)) {
             continue;
         }
+        // One goes to customs for what no shop has, and for nothing else.
+        // REQ-323
+        const std::int64_t customsWant = kind == RoomKind::Customs && !handsFull ? trade.CustomsWant(robot) : 0;
+        if (kind == RoomKind::Customs && customsWant == 0) {
+            continue;
+        }
         const VenueRules& rules = *FindVenueRules(kind);
         // Within what it can pay, and what it means to spend today. A worn
         // robot pays for repairs out of its savings, budget or not.
@@ -192,7 +198,7 @@ void World::Decide(Robot& robot) {
                               (means >= bodyRules.newPartPrice && hasLostPart(room))),
                          kind == RoomKind::BlackMarket && means >= bodyRules.usedPartPrice && hasLostPart(room),
                          worstLimb <= bodyRules.slowLegsCondition, bodyRules.bodyUrge) +
-                (kind == RoomKind::Shop && serves ? homeWant * state_.settings.items.shoppingUrge / 100 : 0) +
+                ((kind == RoomKind::Shop && serves ? homeWant : customsWant) * state_.settings.items.shoppingUrge / 100) +
                 state_.random.UniformInt(0, static_cast<std::uint32_t>(state_.settings.behaviour.maxWhim));
             if (score > bestScore) {
                 bestScore = score;

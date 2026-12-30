@@ -415,7 +415,7 @@ void PrintSummary(std::uint64_t day, const sim::World& world,
         for (std::size_t kind = 0; kind != sim::kItemKindCount; ++kind) {
             const sim::GoodsCount& count = trade.yesterday.kinds.at(kind);
             all.brought += count.brought;
-            all.restocked += count.restocked;
+            all.imported += count.imported;
             all.sold += count.sold;
             all.used += count.used;
             all.broken += count.broken;
@@ -425,10 +425,13 @@ void PrintSummary(std::uint64_t day, const sim::World& world,
         }
         before = after - all.Change();
         std::println(
-            "   goods: {} from {}; {} brought, {} restocked, {} used, {} broken, {} scrapped, {} written off; "
+            "   goods: {} from {}; {} brought, {} imported, {} used, {} broken, {} scrapped, {} written off; "
             "{} sold to {} shoppers; {} guests served, {} not",
-            after, before, all.brought, all.restocked, all.used, all.broken, all.scrapped, all.writtenOff, all.sold,
+            after, before, all.brought, all.imported, all.used, all.broken, all.scrapped, all.writtenOff, all.sold,
             trade.yesterday.shoppers, trade.yesterday.guestsServed, trade.yesterday.guestsUnserved);
+        // REQ-323
+        std::println("   customs: {} robots bought; imports cost {} cr, {} cr of it fees",
+                     trade.yesterday.importers, trade.yesterday.importCost, trade.yesterday.customsFees);
     }
 }
 

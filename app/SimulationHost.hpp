@@ -162,6 +162,9 @@ struct WorldFrame {
     // REQ-322
     sim::EntityId goodsAt;
     std::vector<sim::Item> goods;
+    // What customs has to sell.
+    // REQ-323
+    sim::StockCounts customs{};
 };
 
 // Runs a World on a SimulationThread. The world belongs to the worker while

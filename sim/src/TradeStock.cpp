@@ -200,6 +200,10 @@ bool TradeRules::WearOne(EntityId where, ItemKind kind) {
     item->condition -= WearOf(*item);
     if (item->condition <= 0) {
         ++Today(kind).broken;
+        // At home the residents buy the next one, not the landlord.
+        if (const auto room = world_.rooms_.Find(where); room && room->room->kind != RoomKind::Apartment) {
+            SetAside(room->room->owner, {kind});
+        }
         if (item->count > 1) {
             --item->count;
             item->condition = 1000;
@@ -227,29 +231,32 @@ void TradeRules::CountBrought(std::size_t from) {
 
 void TradeRules::StartBooks() { state_.trade.stock = CountStock(state_); }
 
+Item TradeRules::NewGoods(const Good& good, std::int64_t count) const {
+    const ItemRules& rules = RulesOf(good.kind);
+    Item item{.kind = good.kind,
+              .material = rules.materials[0],
+              .count = rules.stacks ? static_cast<std::uint32_t>(count) : 1U,
+              .place = ItemPlace::Room,
+              .design = std::string{good.design}};
+    // Every so many single things are finer, by the number of things there
+    // are: no draw.
+    if (!rules.stacks && state_.items.size() % static_cast<std::size_t>(state_.settings.items.fineEvery) == 0) {
+        item.quality = Quality::Fine;
+    }
+    return item;
+}
+
 void TradeRules::Restock() {
     for (const Building& building : state_.city.buildings) {
         for (const Room& room : building.rooms) {
             for (const GoodTarget& target : TargetsOf(state_.settings.items, room)) {
                 std::int64_t missing = target.count - Count(room.id, target.good);
-                const bool stacks = RulesOf(target.good.kind).stacks;
                 while (missing > 0) {
-                    const std::int64_t count = stacks ? missing : 1;
-                    Item item{.kind = target.good.kind,
-                              .material = RulesOf(target.good.kind).materials[0],
-                              .count = static_cast<std::uint32_t>(count),
-                              .owner = room.owner,
-                              .place = ItemPlace::Room,
-                              .where = room.id,
-                              .design = std::string{target.good.design}};
-                    // Every so many single things are finer, by the number of
-                    // things there were: no draw.
-                    if (!stacks && state_.items.size() % static_cast<std::size_t>(state_.settings.items.fineEvery) == 0) {
-                        item.quality = Quality::Fine;
-                    }
+                    Item item = NewGoods(target.good, missing);
+                    item.owner = room.owner;
+                    item.where = room.id;
+                    missing -= item.count;
                     Put(std::move(item));
-                    Today(target.good.kind).restocked += count;
-                    missing -= count;
                 }
             }
         }
@@ -287,8 +294,12 @@ void TradeRules::Night() {
             Move(item, ItemPlace::Room, owner->apartment, owner->id);
         }
     }
-    Restock();
     std::erase_if(state_.items, [](const Item& item) { return item.count == 0; });
+    // Goods stand for the supplies of the day they were paid on, no longer.
+    // REQ-323
+    for (Organization& each : state_.economy.organizations) {
+        each.goodsPaid = 0;
+    }
     state_.trade.yesterday = std::exchange(state_.trade.today, {});
     StartBooks();
 }

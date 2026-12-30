@@ -36,9 +36,9 @@ TEST(TradeUse, ADinerServesUntilItsMealsAreGone) {
     }
     EXPECT_FALSE(trade.CanServe(room));
     EXPECT_FALSE(trade.Serve(room));
-    EXPECT_EQ(world.State().trade.today.guestsServed, 3);
+    EXPECT_EQ(world.State().trade.today.guestsServed, world.State().settings.items.mealsPerSeat);
     EXPECT_EQ(world.State().trade.today.guestsUnserved, 1);
-    EXPECT_EQ(world.State().trade.today.Of(sim::ItemKind::Meal).used, 3);
+    EXPECT_EQ(world.State().trade.today.Of(sim::ItemKind::Meal).used, world.State().settings.items.mealsPerSeat);
 }
 
 TEST(TradeUse, ABottlePoursItsDrinks) {
@@ -189,8 +189,8 @@ TEST(TradeUse, AClinicFitsAHandItHas) {
     EXPECT_FALSE(trade.FitPart(RoomOf(world, clinic), robot, sim::BodyPart::LeftHand));
     EXPECT_TRUE(trade.HasPart(RoomOf(world, clinic), robot, sim::BodyPart::RightHand));
     EXPECT_TRUE(sim::ValidateWorldState(world.State()));
-    // The clinic has another in the morning.
-    trade.Night();
+    // The clinic orders another.
+    trade.OrderAbroad();
     EXPECT_TRUE(trade.HasPart(RoomOf(world, clinic), robot, sim::BodyPart::LeftHand));
 }
 

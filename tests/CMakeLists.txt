@@ -7,6 +7,7 @@ add_executable(sim_tests
     ItemTests.cpp
     TradeStockTests.cpp
     TradeUseTests.cpp
+    TradeCustomsTests.cpp
     WardrobeTests.cpp
     DressingTests.cpp
     TrackLayingTests.cpp

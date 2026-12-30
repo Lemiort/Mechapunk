@@ -261,7 +261,7 @@ void World::SetPrices() {
     for (Building& building : state_.city.buildings) {
         for (Room& room : building.rooms) {
             if (!IsVenue(room.kind)) {
-                if (room.kind == RoomKind::Square) {
+                if (CanVisit(room.kind)) {
                     room.visits = 0;  // Counted by the day, and nothing follows from it.
                 }
                 continue;

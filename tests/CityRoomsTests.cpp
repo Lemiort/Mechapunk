@@ -72,6 +72,10 @@ TEST(City, BuildingsHaveFloorsAndRooms) {
             } else if (depot) {
                 EXPECT_EQ(room.kind, sim::RoomKind::CrewRoom);
             } else if (building.kind == sim::BuildingKind::Civic) {
+                // REQ-323
+                if (building.style == sim::BuildingStyle::CityHall && room.kind == sim::RoomKind::Customs) {
+                    continue;
+                }
                 EXPECT_EQ(room.kind, building.style == sim::BuildingStyle::CentralStation ? sim::RoomKind::StationHall
                                      : building.style == sim::BuildingStyle::Square       ? sim::RoomKind::Square
                                                                                           : sim::RoomKind::CivicOffice)

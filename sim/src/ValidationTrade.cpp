@@ -17,17 +17,25 @@ std::expected<void, std::string> ValidateTrade(const WorldState& state) {
     const auto fail = [](std::string message) { return std::unexpected(std::move(message)); };
     for (const GoodsBooks* books : {&state.trade.today, &state.trade.yesterday}) {
         for (const GoodsCount& count : books->kinds) {
-            if (std::min({count.brought, count.restocked, count.sold, count.used, count.broken, count.scrapped,
+            if (std::min({count.brought, count.imported, count.sold, count.used, count.broken, count.scrapped,
                           count.writtenOff}) < 0) {
                 return fail("The goods of a day hold a negative count");
             }
         }
-        if (std::min({books->guestsServed, books->guestsUnserved, books->shoppers}) < 0) {
-            return fail("The guests of a day hold a negative count");
+        if (std::min({books->guestsServed, books->guestsUnserved, books->shoppers, books->importers, books->importCost,
+                      books->customsFees}) < 0) {
+            return fail("The guests or imports of a day hold a negative count");
         }
     }
     if (std::ranges::any_of(state.trade.stock, [](std::int64_t count) { return count < 0; })) {
         return fail("The stock of a day is negative");
+    }
+    // REQ-323
+    if (std::ranges::any_of(state.trade.customs, [](std::int64_t count) { return count < 0; })) {
+        return fail("Customs has less than nothing to sell");
+    }
+    if (std::ranges::any_of(state.economy.organizations, [](const Organization& each) { return std::min(each.goodsPaid, each.goodsFund) < 0; })) {
+        return fail("An organization paid less than nothing for goods");
     }
     std::unordered_set<std::uint64_t> rooms;
     for (const Building& building : state.city.buildings) {

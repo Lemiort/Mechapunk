@@ -16,6 +16,7 @@ WindowRoom WindowRoomOfKind(sim::RoomKind kind, sim::ApartmentClass apartment) {
         case RoomKind::CrewRoom:
         case RoomKind::SiteOffice:
         case RoomKind::CivicOffice:
+        case RoomKind::Customs:
             return WindowRoom::Office;
         case RoomKind::Shop:
         case RoomKind::RepairShop:

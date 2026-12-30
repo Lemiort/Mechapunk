@@ -119,10 +119,16 @@ TEST(MetroAuthority, RaisesADepotOnTheLinesStreet) {
     // everybody in the town already has a job: robots out of work and
     // newcomers take a place in a crew room first.
     const sim::EntityId room = depot()->rooms.front().id;
-    world.RunFor(10 * sim::kMinutesPerDay);
-    const auto drivers = std::ranges::count_if(
-        world.State().robots, [&](const sim::Robot& robot) { return robot.workspace == room; });
-    EXPECT_EQ(drivers, 3 * sim::StaffPerShift(*sim::RoomIndex(world.State().city).Find(room)->room));
+    // One may leave again before the tenth.
+    const auto drivers = [&] {
+        return std::ranges::count_if(world.State().robots,
+                                     [&](const sim::Robot& robot) { return robot.workspace == room; });
+    };
+    const auto wanted = static_cast<std::ptrdiff_t>(3 * sim::StaffPerShift(*sim::RoomIndex(world.State().city).Find(room)->room));
+    for (int night = 0; night != 10 && drivers() != wanted; ++night) {
+        world.RunFor(sim::kMinutesPerDay);
+    }
+    EXPECT_EQ(drivers(), wanted);
     EXPECT_TRUE(sim::ValidateWorldState(world.State()));
 }
 

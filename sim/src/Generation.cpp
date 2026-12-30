@@ -162,6 +162,7 @@ std::expected<World, std::string> World::Staged(WorldState state) {
         world.state_.trade.today = {};
     }
     DressUndressed(world.state_);  // REQ-279
+    TradeRules(world).OpenCustoms();  // REQ-323
     TradeRules(world).StartBooks();
     for (Robot& robot : world.state_.robots) {
         if (robot.nextActionAt == 0) {
@@ -274,6 +275,7 @@ World World::Generate(const WorldParams& params) {
     // REQ-107
     StockCity(world.state_, params.seed);
     DressUndressed(world.state_);  // REQ-279
+    TradeRules(world).OpenCustoms();  // REQ-323
     TradeRules(world).StartBooks();  // REQ-322
     return world;
 }

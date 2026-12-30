@@ -123,9 +123,13 @@ void RaiseCityHall(City& city, EntityIdAllocator& ids, std::uint32_t deskArea) {
         for (const std::size_t zone : WorkspaceZonesOfFloor(plan)) {
             const bool counters = plan.units[zone].kind == LabSpace::Counters;
             const std::uint32_t places = WorkspaceCapacity(plan.units[zone], deskArea);
+            // The counters of one side are customs; its clerks are the first.
+            // REQ-323
+            const bool customs = counters && !std::ranges::contains(hall.rooms, RoomKind::Customs, &Room::kind);
+            ++named;
             hall.rooms.push_back({.id = ids.Allocate(),
-                                  .name = std::format("City {} {}-{:02}", counters ? "Counters" : "Office", plan.floor, ++named),
-                                  .kind = RoomKind::CivicOffice,
+                                  .name = customs ? "Customs" : std::format("City {} {}-{:02}", counters ? "Counters" : "Office", plan.floor, named),
+                                  .kind = customs ? RoomKind::Customs : RoomKind::CivicOffice,
                                   .floor = plan.floor,
                                   .capacity = counters ? std::min(places, kCityHallCounters) : places,
                                   .unit = static_cast<std::uint32_t>(zone)});

@@ -149,4 +149,11 @@ private:
     std::uint32_t depth, std::uint32_t reach,
     const std::function<bool(const CityEdge&)>& street = {});
 
+// The gap from the edge of the grid to a new ring of streets: `drawn`, or what
+// clears the deepest lot that reaches past the grid's bounding box. Such a lot
+// stands 11 m from its street's centre line with its clearance
+// (`kLotMarginMeters`) before and behind, and the ring's street is as wide.
+// REQ-050
+[[nodiscard]] std::int32_t ClearRingGap(const City& city, std::int32_t drawn);
+
 }  // namespace mechapunk::sim

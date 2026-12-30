@@ -176,9 +176,15 @@ void World::Arrive(Robot& robot) {
     // Nothing served, nothing charged; a shop's price is that of the goods.
     // REQ-322
     std::int64_t price = PriceAt(*venue->room);
+    std::int64_t imports = 0;
     if (venue->room->kind == RoomKind::Shop) {
         const TradeRules::Basket basket = TradeRules(*this).FillBag(robot, *venue->room);
         price = basket.price;
+        robot.unserved = !basket.served;
+    } else if (venue->room->kind == RoomKind::Customs) {
+        // REQ-323
+        const TradeRules::Basket basket = TradeRules(*this).BuyAbroad(robot, *venue->room);
+        imports = basket.price;  // Paid there: customs is no business.
         robot.unserved = !basket.served;
     } else if (!TradeRules(*this).Serve(*venue->room)) {
         price = 0;
@@ -225,7 +231,7 @@ void World::Arrive(Robot& robot) {
           .robot = robot.id,
           .room = robot.location,
           .minutes = static_cast<std::uint32_t>(stay),
-          .credits = price,
+          .credits = price + imports,
           .others = others});
 }
 

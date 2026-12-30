@@ -21,9 +21,10 @@ struct ItemSettings {
     std::int64_t bottlesPerSeat{2};
     std::int64_t drinksPerBottle{5};
 
-    // Plates and meals a diner or noodle bar stocks per seat.
+    // Plates and meals a diner or noodle bar stocks per seat: enough meals for
+    // the days a small town's customs has no clerk (REQ-323).
     std::int64_t platesPerSeat{1};
-    std::int64_t mealsPerSeat{3};
+    std::int64_t mealsPerSeat{9};
 
     // Of each kind a shop stocks: snacks, coolant, plates and cups; of
     // batteries a tenth.
@@ -63,6 +64,18 @@ struct ItemSettings {
     std::int64_t batteryCharge{150};
 
     bool operator==(const ItemSettings&) const = default;
+};
+
+// Customs in City Hall: goods from abroad.
+// REQ-323
+struct CustomsSettings {
+    // City Hall's fee on an import, in percent of its price.
+    std::int64_t feePercent{20};
+    // What an intercity train brings of each kind; of body parts a tenth.
+    // The shelf holds what a day's trains bring.
+    std::int64_t unitsPerTrain{400};
+
+    bool operator==(const CustomsSettings&) const = default;
 };
 
 }  // namespace mechapunk::sim

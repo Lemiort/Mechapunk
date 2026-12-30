@@ -67,7 +67,12 @@ std::optional<InspectorRequest> DrawRoom(const Selection& selection,
     }
     if (const sim::VenueRules* rules = sim::FindVenueRules(room.kind)) {
         const auto price = static_cast<unsigned>(sim::PriceOfVisit(*rules, room.pricePercent));
-        if (price == 0) {
+        if (room.kind == sim::RoomKind::Customs) {
+            // REQ-323
+            ImGui::TextDisabled("Open %s-%s while a clerk is there, %u guests today",
+                                sim::FormatClock(rules->opensAt).c_str(),
+                                sim::FormatClock(rules->closesAt).c_str(), room.visits);
+        } else if (price == 0) {
             // The central square (REQ-311).
             ImGui::TextDisabled("Open around the clock, free, %u guests today", room.visits);
         } else if (rules->opensAt == rules->closesAt) {
@@ -103,6 +108,9 @@ std::optional<InspectorRequest> DrawRoom(const Selection& selection,
         }
     }
 
+    if (room.kind == sim::RoomKind::Customs) {
+        DrawCustoms(frame);
+    }
     DrawGoods(frame, room.id, "Goods");
 
     const auto occupants = Occupants(frame);
