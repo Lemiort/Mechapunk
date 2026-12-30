@@ -7,8 +7,9 @@
 # The repository's own .gitignore leaves out every build/ folder; this one is source.
 !/source/build/
 
-# Too large for GitHub (100 MB a file). Keep a backup of robot_rigged.blend.
+# Only the master model is kept, in Git LFS.
 *.blend
+!/robot_rigged.blend
 *.blend1
 
 # Made by the scripts.

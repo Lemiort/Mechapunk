@@ -2,7 +2,7 @@
 
 Written 2026-12-23 for Blender 5.3.1; moved into the game's repository on 2026-12-30.
 
-**Not everything here is in git.** `robot_rigged.blend` (200 MB, GitHub takes at most 100 MB a file) and `source/clips/` (Mixamo, may not be published) exist only on the developer's disk: keep a backup. In a fresh clone, `source/build/rebuild_model.py` and then `make_courier.py` make the model again.
+`robot_rigged.blend` (200 MB) is in Git LFS: if a clone has a small text file in its place, run `git lfs pull`. Every version pushed takes its full size of the LFS storage, so commit it when a change is finished, not at every save. **`source/clips/` is not in git** (Mixamo, may not be published) and exists only on the developer's disk; the exports need it.
 
 | Item | What it is |
 |---|---|

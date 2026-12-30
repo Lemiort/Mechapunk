@@ -1,2 +1,6 @@
 # Save fixtures are compared byte for byte; never convert their line endings.
 tests/fixtures/saves/*.json -text
+
+# The robots' master model is over GitHub's 100 MB a file. Only this file: each
+# version pushed takes its full size of the LFS storage.
+art/robots/robot_rigged.blend filter=lfs diff=lfs merge=lfs -text
