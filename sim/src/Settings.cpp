@@ -271,11 +271,22 @@ const std::array kEntries{
     MECHAPUNK_SETTING(items, bottlesPerSeat, 0, 100),
     MECHAPUNK_SETTING(items, platesPerSeat, 0, 100),
     MECHAPUNK_SETTING(items, mealsPerSeat, 0, 100),
-    MECHAPUNK_SETTING(items, shopGoods, 0, 100),
+    MECHAPUNK_SETTING(items, shopGoods, 0, 1000),
     MECHAPUNK_SETTING(items, homePlates, 0, 100),
     MECHAPUNK_SETTING(items, homeCups, 0, 100),
     MECHAPUNK_SETTING(items, drinksPerBottle, 1, 100),
     MECHAPUNK_SETTING(items, fineEvery, 1, 100),
+    MECHAPUNK_SETTING(items, homeSnacks, 0, 100),
+    MECHAPUNK_SETTING(items, homeCoolant, 0, 100),
+    MECHAPUNK_SETTING(items, homeBatteries, 0, 100),
+    MECHAPUNK_SETTING(items, partsPerClinic, 0, 20),
+    MECHAPUNK_SETTING(items, outOfStockPercent, 0, 100),
+    MECHAPUNK_SETTING(items, shoppingUrge, 0, 1000),
+    MECHAPUNK_SETTING(items, shopPercent, 0, 1000),
+    MECHAPUNK_SETTING(items, homeUseNeed, 0, 1000),
+    MECHAPUNK_SETTING(items, snackFun, 0, 1000),
+    MECHAPUNK_SETTING(items, coolantCondition, 0, 1000),
+    MECHAPUNK_SETTING(items, batteryCharge, 0, 1000),
 };
 
 #undef MECHAPUNK_SETTING

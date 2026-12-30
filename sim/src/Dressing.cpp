@@ -62,10 +62,4 @@ void DressUndressed(WorldState& state) {
     }
 }
 
-void UndressRobot(WorldState& state, EntityId robot) {
-    std::erase_if(state.items, [&](const Item& item) {
-        return item.place == ItemPlace::Worn && item.where == robot;
-    });
-}
-
 }  // namespace mechapunk::sim

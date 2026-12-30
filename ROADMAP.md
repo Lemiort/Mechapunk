@@ -245,7 +245,9 @@ The open tasks and their order are in section 8 of
 (REQ-242);
 (V, venues in construction, REQ-253..REQ-257, is done, 2026-12-30, with the special buildings of growing towns, REQ-320 and REQ-321); (W, the object viewer, REQ-258..REQ-261 and REQ-293..REQ-296, is done);
 (CC, the civic centre, REQ-302..REQ-316, is done, 2026-12-29); then the rest of Y (Y2 → Y5 → Y9 → Y10: REQ-244, 247, 251, 252); then
-Z7, the rest rule (REQ-262). P (items) is paused (REQ-263).
+Z7, the rest rule (REQ-262). P (items) goes on as goods and trade: use and
+shopping are done (REQ-322), customs, making, couriers, exports and figures
+are open (REQ-323 to REQ-327, `specs/012-goods-and-customs/`).
 
 ## Known gaps and rough edges
 

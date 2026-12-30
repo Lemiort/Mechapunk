@@ -85,9 +85,15 @@ TEST(World, EveningsAreSpentInOpenVenuesWithinCapacity) {
         ASSERT_NE(rules, nullptr);
         EXPECT_TRUE(sim::IsOpen(*rules, sim::MinuteOfDay(event.tick)))
             << world.Describe(event);
-        // The price the venue asks today, around the kind's base price.
+        // The price the venue asks today, around the kind's base price; a shop
+        // sells what the guest takes home, and who is not served pays nothing.
+        if (venue->room->kind == sim::RoomKind::Shop) {
+            EXPECT_GE(event.credits, 0);
+            ++visits[venue->room->kind];
+            return;
+        }
         EXPECT_EQ(event.credits,
-                  venue->room->kind == sim::RoomKind::Square
+                  venue->room->kind == sim::RoomKind::Square || world.FindRobot(event.robot)->unserved
                       ? 0
                       : std::max<std::int64_t>(1, std::int64_t{rules->price} *
                                                       venue->room->pricePercent / 100));

@@ -43,6 +43,8 @@ struct Robot {
     // Room the robot is walking to; none unless walking.
     EntityId destination;
     EntityId patrol;  // Venue an officer is patrolling, none at the station.
+    // The place it visits had nothing left to serve it (REQ-322).
+    bool unserved{false};
     Tick departedAt{};
     // Tick of the next scheduled change: leaving, arriving, ending a shift
     // or ending a visit.

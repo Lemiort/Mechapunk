@@ -406,6 +406,29 @@ void PrintSummary(std::uint64_t day, const sim::World& world,
             "   crime: {} robberies ({} cr stolen), {} arrests, {} gang fights; {} in gangs",
             counted.robberies, counted.robbedCredits, counted.arrests, counted.fights,
             day.gangMembers);
+        // REQ-322: the stock before the day, what came and went, and whether
+        // that gives the stock there is.
+        const sim::Trade& trade = world.State().trade;
+        sim::GoodsCount all;
+        std::int64_t before = 0;
+        std::int64_t after = 0;
+        for (std::size_t kind = 0; kind != sim::kItemKindCount; ++kind) {
+            const sim::GoodsCount& count = trade.yesterday.kinds.at(kind);
+            all.brought += count.brought;
+            all.restocked += count.restocked;
+            all.sold += count.sold;
+            all.used += count.used;
+            all.broken += count.broken;
+            all.scrapped += count.scrapped;
+            all.writtenOff += count.writtenOff;
+            after += trade.stock.at(kind);
+        }
+        before = after - all.Change();
+        std::println(
+            "   goods: {} from {}; {} brought, {} restocked, {} used, {} broken, {} scrapped, {} written off; "
+            "{} sold to {} shoppers; {} guests served, {} not",
+            after, before, all.brought, all.restocked, all.used, all.broken, all.scrapped, all.writtenOff, all.sold,
+            trade.yesterday.shoppers, trade.yesterday.guestsServed, trade.yesterday.guestsUnserved);
     }
 }
 

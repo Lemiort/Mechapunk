@@ -2,9 +2,11 @@
 // what the visit would relieve, what it costs in walking and money, and the
 // company there. Moved out of Behaviour.cpp to make room (task L, step L10).
 #include <algorithm>
+#include <array>
 #include <cstdint>
 #include <vector>
 
+#include "TradeRules.hpp"
 #include "WorldInternal.hpp"
 #include "mechapunk/sim/Body.hpp"
 #include "mechapunk/sim/Venues.hpp"
@@ -72,8 +74,15 @@ void World::Decide(Robot& robot) {
     // part to replace a lost one, or a mend for hands and legs that are going.
     const BodySettings& bodyRules = state_.settings.body;
     const std::int64_t means = robot.credits + robot.savings;
-    const bool lostHand = Part(robot.body, BodyPart::LeftHand).lost ||
-                          Part(robot.body, BodyPart::RightHand).lost;
+    // REQ-322
+    TradeRules trade(*this);
+    const std::int64_t homeWant = trade.HomeWant(robot);
+    const auto hasLostPart = [&](const Room& venue) {
+        return std::ranges::any_of(std::array{BodyPart::Legs, BodyPart::LeftHand, BodyPart::RightHand},
+                                   [&](BodyPart part) {
+                                       return Part(robot.body, part).lost && trade.HasPart(venue, robot, part);
+                                   });
+    };
     const bool wantsSurgery = robot.wear > bodyRules.surgeryWear && means >= bodyRules.surgeryPrice;
     std::int32_t worstLimb = kWholePart;
     for (const BodyPart part : {BodyPart::LeftHand, BodyPart::RightHand, BodyPart::Legs}) {
@@ -161,7 +170,11 @@ void World::Decide(Robot& robot) {
             if (reserved_[room.id.value] >= room.capacity) {
                 continue;
             }
-            const NeedEffects effects = VisitEffects(kind, rules, GuestsIn(room.id));
+            NeedEffects effects = VisitEffects(kind, rules, GuestsIn(room.id));
+            const bool serves = trade.CanServe(room);
+            if (!serves) {
+                effects = UnservedEffects(effects, state_.settings.items.outOfStockPercent);
+            }
             // REQ-090
             const auto periods = static_cast<std::int32_t>(
                 (rules.minVisitMinutes + rules.maxVisitMinutes) / 2 /
@@ -173,9 +186,13 @@ void World::Decide(Robot& robot) {
                 (kind == hereKind ? static_cast<std::int64_t>(state_.settings.behaviour.sameKindPenalty) : 0) +
                 (kind == RoomKind::Clinic ? robot.wear / static_cast<std::int64_t>(state_.settings.behaviour.wearPerClinicPoint) : 0) +
                 CompanyAt(robot, room.id) +
-                BodyUrge(kind, wantsSurgery || (lostHand && means >= bodyRules.newPartPrice),
-                         lostHand && means >= bodyRules.usedPartPrice, worstLimb <= bodyRules.slowLegsCondition,
-                         bodyRules.bodyUrge) +
+                BodyUrge(kind,
+                         kind == RoomKind::Clinic &&
+                             ((wantsSurgery && trade.HasPart(room, robot, BodyPart::Torso)) ||
+                              (means >= bodyRules.newPartPrice && hasLostPart(room))),
+                         kind == RoomKind::BlackMarket && means >= bodyRules.usedPartPrice && hasLostPart(room),
+                         worstLimb <= bodyRules.slowLegsCondition, bodyRules.bodyUrge) +
+                (kind == RoomKind::Shop && serves ? homeWant * state_.settings.items.shoppingUrge / 100 : 0) +
                 state_.random.UniformInt(0, static_cast<std::uint32_t>(state_.settings.behaviour.maxWhim));
             if (score > bestScore) {
                 bestScore = score;

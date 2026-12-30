@@ -46,7 +46,7 @@ REQ coverage: REQ-056..REQ-067, REQ-089..REQ-091, REQ-102..REQ-108, REQ-262 (ope
 
 #### REQ-263 (Paused): P - items (the plan to make a plan)
 
-- Status: Planned - paused; no steps to dispatch
+- Status: Planned - paused; no steps to dispatch. How items are made, brought and used is carried out by REQ-322 to REQ-327 (`goods-and-trade.md`) since 2026-12-30; dropped body parts and clothes are what is left here.
 - Module(s): items (module `items`: `sim/include/mechapunk/sim/Items.hpp`, `sim/src/Items.cpp`); the later plan will add more (the old plan named item-uses, item-lists, and pages)
 - Save change: no (planning only)
 - Depends on: nothing dispatchable; the re-plan waits for the city's buildings and rooms to settle - after task S, at least S7 (done).

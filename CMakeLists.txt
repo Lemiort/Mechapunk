@@ -33,6 +33,7 @@ target_link_libraries(mechapunk-sim PRIVATE mechapunk::sim)
 # Floor plans and prop models: geometry only, shared by the game and tests.
 add_library(mechapunk_layout STATIC
     app/BodyLists.cpp
+    app/GoodsLists.cpp
     app/RouteLists.cpp
     app/ChronicleLists.cpp
     app/GangLists.cpp
@@ -140,6 +141,7 @@ add_executable(mechapunk
     app/InspectorGang.cpp
     app/InspectorLine.cpp
     app/InspectorSquare.cpp
+    app/InspectorGoods.cpp
     app/InspectorHistory.cpp
     app/InspectorChronicle.cpp
     app/InspectorOrganization.cpp

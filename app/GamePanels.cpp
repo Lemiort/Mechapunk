@@ -160,6 +160,7 @@ void Game::DrawPanels(const WorldFrame* frame, double renderTick) {
         ApplySelection(picked->selection);
         jumpTo_ = picked->selection.robot;
     }
+    host_.Watch(selection_.robot.IsValid() ? selection_.robot : selection_.room);
     if (const auto next = DrawInspector(selection_, *frame, city_,
                                         host_, following_)) {
         ApplySelection(next->selection);

@@ -98,6 +98,9 @@ std::expected<void, std::string> ValidateItems(const WorldState& state) {
                                     item.id.value));
         }
         previous = item.id;
+        if (item.count == 0) {
+            continue;  // Gone, until midnight sweeps it out.
+        }
         const bool dress = item.kind == ItemKind::BodyPart ||
                            item.kind == ItemKind::Garment;
         const auto design = designs.find(item.design);

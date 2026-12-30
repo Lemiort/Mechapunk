@@ -22,6 +22,7 @@
 #include "CivicOffices.hpp"
 #include "Names.hpp"
 #include "Openings.hpp"
+#include "TradeRules.hpp"
 #include "WorldInternal.hpp"
 #include "mechapunk/sim/Body.hpp"
 #include "mechapunk/sim/Construction.hpp"
@@ -309,6 +310,7 @@ void World::Admit(Newcomer newcomer) {
     // the room's owner (task P, step P2c). The item ids come after every
     // item's already in the city, so `items` stays sorted.
     // REQ-107
+    const std::size_t itemsBefore = state_.items.size();
     if (const auto apartment = rooms_.Find(arrived.apartment)) {
         const ItemSettings& cfg = state_.settings.items;
         const std::uint64_t sleepers = Sleeps(apartment->room->apartmentClass);
@@ -332,6 +334,7 @@ void World::Admit(Newcomer newcomer) {
         addKit(ItemKind::Cup, static_cast<std::uint64_t>(cfg.homeCups) * sleepers);
     }
     DressRobot(state_, arrived.id);  // REQ-279
+    TradeRules(*this).CountBrought(itemsBefore);  // REQ-322
     ++state_.today.arrivals;
     // It brings its savings from outside: new money in the city.
     ChangeMoney(arrived.id, savings, EmissionReason::NewcomerSavings);

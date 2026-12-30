@@ -3,7 +3,9 @@
 // clinic mends while the robot stays.
 #include <algorithm>
 #include <cstdint>
+#include <optional>
 
+#include "TradeRules.hpp"
 #include "mechapunk/sim/Body.hpp"
 #include "mechapunk/sim/World.hpp"
 
@@ -28,7 +30,11 @@ std::uint32_t World::TendBody(Robot& robot, const Room& venue) {
         state_.today.venueSales += price;
     };
     std::uint32_t minimumStay = 0;
-    if (clinic && robot.wear > settings.surgeryWear && means() >= settings.surgeryPrice) {
+    // Only what the place has in stock, in the robot's own style, is fitted.
+    // REQ-322
+    TradeRules trade(*this);
+    if (clinic && robot.wear > settings.surgeryWear && means() >= settings.surgeryPrice &&
+        trade.FitPart(venue, robot, BodyPart::Torso)) {
         pay(settings.surgeryPrice);
         robot.wear = std::max<std::int32_t>(
             0, robot.wear - static_cast<std::int32_t>(settings.surgeryWearRemoved));
@@ -39,15 +45,15 @@ std::uint32_t World::TendBody(Robot& robot, const Room& venue) {
         ++state_.today.torsoSurgeries;
     }
     const std::int64_t price = clinic ? settings.newPartPrice : settings.usedPartPrice;
-    const std::int32_t condition =
-        clinic ? kWholePart
-               : std::max<std::int32_t>(1, kWholePart - static_cast<std::int32_t>(settings.usedPartWear));
     for (const BodyPart part : {BodyPart::Legs, BodyPart::LeftHand, BodyPart::RightHand}) {
         PartState& state = Part(robot.body, part);
-        if (state.lost && means() >= price) {
+        if (!state.lost || means() < price) {
+            continue;
+        }
+        if (const std::optional<std::int32_t> condition = trade.FitPart(venue, robot, part)) {
             pay(price);
             state.lost = false;
-            state.condition = condition;
+            state.condition = *condition;
             ++state_.today.partsFitted;
             break;  // One part a visit.
         }

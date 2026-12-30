@@ -12,6 +12,7 @@
 #include <unordered_set>
 #include <vector>
 
+#include "TradeRules.hpp"
 #include "mechapunk/sim/Body.hpp"
 #include "mechapunk/sim/Construction.hpp"
 #include "mechapunk/sim/Wardrobe.hpp"
@@ -116,7 +117,7 @@ void World::Scrap(EntityId id) {
           .room = robot.apartment});
     ++state_.today.scrapped;
     Bequeath(robot);
-    UndressRobot(state_, id);  // REQ-279
+    TradeRules(*this).Salvage(robot);  // REQ-279, REQ-322
     const auto departed = std::ranges::lower_bound(
         state_.departed, id, std::less{}, &DepartedRobot::id);
     state_.departed.insert(

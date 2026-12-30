@@ -22,6 +22,7 @@
 #include "mechapunk/sim/Venues.hpp"
 #include "mechapunk/sim/Wardrobe.hpp"
 
+#include "TradeRules.hpp"
 #include "WorldInternal.hpp"
 
 namespace mechapunk::sim {
@@ -154,7 +155,14 @@ std::expected<World, std::string> World::Staged(WorldState state) {
     world.FoundEconomy(world.state_.seed, false);
     world.IndexEconomy();
     world.CountResidents();
+    // A stage is stocked but for its homes, unless the test stocked it.
+    // REQ-322
+    if (world.state_.items.empty()) {
+        TradeRules(world).Restock();
+        world.state_.trade.today = {};
+    }
     DressUndressed(world.state_);  // REQ-279
+    TradeRules(world).StartBooks();
     for (Robot& robot : world.state_.robots) {
         if (robot.nextActionAt == 0) {
             world.ScheduleNextCommute(robot);
@@ -266,6 +274,7 @@ World World::Generate(const WorldParams& params) {
     // REQ-107
     StockCity(world.state_, params.seed);
     DressUndressed(world.state_);  // REQ-279
+    TradeRules(world).StartBooks();  // REQ-322
     return world;
 }
 

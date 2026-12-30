@@ -28,6 +28,7 @@
 #include <unordered_set>
 #include <vector>
 
+#include "LostGoods.hpp"
 #include "mechapunk/sim/Careers.hpp"
 #include "mechapunk/sim/City.hpp"
 #include "mechapunk/sim/Construction.hpp"
@@ -169,6 +170,7 @@ namespace {
             robot.location = robot.apartment;
         }
     }
+    DropGoodsOfLostRooms(state);
     return state;
 }
 

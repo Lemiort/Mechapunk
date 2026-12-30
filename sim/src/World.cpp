@@ -20,6 +20,7 @@
 #include "mechapunk/sim/Body.hpp"
 #include "mechapunk/sim/Venues.hpp"
 
+#include "TradeRules.hpp"
 #include "WorldInternal.hpp"
 
 namespace mechapunk::sim {
@@ -152,6 +153,7 @@ void World::Step() {
         ReviewTransit();
         ReviewMetroAuthority();
         ReviewConstruction();
+        TradeRules(*this).Night();  // REQ-322
     }
     // Service has ended and the depot runs have not begun: the one time a
     // line may change its trains without moving a run under a rider.
@@ -206,7 +208,10 @@ void World::UpdateNeeds() {
                         GuestsIn(robot.location) > 0
                             ? GuestsIn(robot.location) - 1
                             : 0;
-                    Apply(robot.needs, VisitEffects(venue->room->kind, *rules, others));
+                    const NeedEffects effects = VisitEffects(venue->room->kind, *rules, others);
+                    Apply(robot.needs, robot.unserved
+                                           ? UnservedEffects(effects, state_.settings.items.outOfStockPercent)
+                                           : effects);
                     // REQ-089
                     if (venue->room->kind == RoomKind::Clinic) {
                         const std::int32_t wearBefore = robot.wear;
@@ -229,6 +234,14 @@ void World::UpdateNeeds() {
         robot.needs.condition =
             std::min(robot.needs.condition, kMaxWear - robot.wear);
     }
+}
+
+std::vector<Item> World::ItemsAt(EntityId where) {
+    std::vector<Item> items;
+    for (const std::uint32_t at : TradeRules(*this).At(where)) {
+        items.push_back(state_.items[at]);
+    }
+    return items;
 }
 
 void World::Emit(const SimEvent& event) {

@@ -9,6 +9,7 @@
 
 #include "mechapunk/sim/Body.hpp"
 #include "mechapunk/sim/Save.hpp"
+#include "mechapunk/sim/Wardrobe.hpp"
 #include "mechapunk/sim/World.hpp"
 
 namespace sim = mechapunk::sim;
@@ -585,6 +586,20 @@ TEST(Body, TheBlackMarketSellsAUsedHand) {
         sim::SetCredits(state, robot, 5000);
         sim::Part(robot.body, sim::BodyPart::LeftHand).lost = true;
         sim::Part(robot.body, sim::BodyPart::LeftHand).condition = 0;
+        // A hand off a scrapped robot of its own style lies in the market.
+        const auto worn = std::ranges::find_if(state.items, [&](const sim::Item& item) {
+            const auto design = std::ranges::find(sim::Designs(), item.design, &sim::Design::name);
+            return item.where == robot.id && design != sim::Designs().end() &&
+                   design->slot == sim::WardrobeSlot::LeftHand;
+        });
+        ASSERT_NE(worn, state.items.end());
+        sim::Item used = *worn;
+        used.id = state.itemIds.Allocate();
+        used.place = sim::ItemPlace::Room;
+        used.where = robot.destination;
+        used.owner = {};
+        used.condition = 700;
+        state.items.push_back(used);
     });
     visit.world.RunFor(2);
     const sim::Robot* robot = visit.world.FindRobot(visit.robot);

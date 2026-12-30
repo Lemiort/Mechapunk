@@ -38,6 +38,10 @@ add_library(mechapunk_sim STATIC
     src/CityPlacement.cpp
     src/CityRouting.cpp
     src/CityStocking.cpp
+    src/TradeStock.cpp
+    src/TradeUse.cpp
+    src/TradeParts.cpp
+    src/ValidationTrade.cpp
     src/CityStyle.cpp
     src/GameTime.cpp
     src/Guideway.cpp

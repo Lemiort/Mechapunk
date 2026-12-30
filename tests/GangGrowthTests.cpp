@@ -54,6 +54,7 @@ TEST(GangGrowth, AGangThatLostItsTurfTakesAnother) {
     sim::WorldState state = TwoGangsOneTurfless(true);
     ASSERT_EQ(state.gangs.size(), 2U);
     const sim::EntityId kept = state.gangs[0].turf;
+    state.settings.crime.robotsPerGang = 100000;  // No third gang on the day.
     auto world = sim::World::FromState(std::move(state));
     ASSERT_TRUE(world.has_value()) << world.error();
     world->RunFor(sim::kMinutesPerDay);

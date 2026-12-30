@@ -103,6 +103,8 @@ std::optional<InspectorRequest> DrawRoom(const Selection& selection,
         }
     }
 
+    DrawGoods(frame, room.id, "Goods");
+
     const auto occupants = Occupants(frame);
     const auto inside = occupants.find(room.id.value);
     const std::size_t count =

@@ -33,6 +33,8 @@ public:
         flushDue_ = flushDue_ || paused;
     }
     void SpeedChanged() noexcept { flushDue_ = true; }
+    // The player looks at another place: no frame shows its goods yet.
+    void PlaceChanged() noexcept { behind_ = true; }
     // What the player chose; never the host's own short pause for a flush.
     [[nodiscard]] bool Paused() const noexcept { return paused_; }
 

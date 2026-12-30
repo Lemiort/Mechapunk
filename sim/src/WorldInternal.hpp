@@ -47,6 +47,15 @@ constexpr Tick kScoringPeriod = 10;
 constexpr NeedEffects kResting{.charge = 25, .condition = 0, .social = -3,
                                .fun = -2};
 
+// What is left of a visit's gains for a guest the place could not serve.
+// REQ-322
+constexpr NeedEffects UnservedEffects(NeedEffects effects, std::int64_t percent) {
+    for (std::int32_t* gain : {&effects.charge, &effects.condition, &effects.social, &effects.fun}) {
+        *gain = *gain > 0 ? static_cast<std::int32_t>(*gain * percent / 100) : *gain;
+    }
+    return effects;
+}
+
 }  // namespace world_detail
 using namespace world_detail;
 
@@ -56,4 +65,6 @@ using namespace world_detail;
 // What of a robot can be checked without the city: its days off, needs, body
 // and hands (ValidationRobot.cpp).
 [[nodiscard]] std::expected<void, std::string> ValidateRobotItself(const Robot& robot);
+// Goods, their books and where they are (ValidationTrade.cpp).
+[[nodiscard]] std::expected<void, std::string> ValidateTrade(const WorldState& state);
 }  // namespace mechapunk::sim

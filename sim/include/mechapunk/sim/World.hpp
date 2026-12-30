@@ -35,6 +35,7 @@
 #include "mechapunk/sim/Robot.hpp"
 #include "mechapunk/sim/Route.hpp"
 #include "mechapunk/sim/Social.hpp"
+#include "mechapunk/sim/Trade.hpp"
 #include "mechapunk/sim/Trip.hpp"
 #include "mechapunk/sim/Venues.hpp"
 #include "mechapunk/sim/Weather.hpp"
@@ -95,11 +96,11 @@ struct WorldState {
     std::vector<ChronicleEntry> chronicle;
     // Buildings under construction, sorted by building id.
     std::vector<Project> projects;
-    // The city's items (task P, step P2b): plates, cups, tools and weapons
-    // in rooms, in robots' hands and inside bags, sorted by id. `StockCity`
-    // in Items.cpp fills it; nothing reads it yet.
+    // The city's items in rooms, in hands and on robots, sorted by id; one of
+    // count 0 is gone and swept out at midnight.
     // REQ-105
     std::vector<Item> items;
+    Trade trade;  // REQ-322
 };
 
 struct WorldParams {
@@ -303,7 +304,11 @@ public:
     // "Neon Wok (noodle diner, Hab Block 3)" or "Apartment 4-02, Hab Block 3"
     [[nodiscard]] std::string DescribeRoom(EntityId room) const;
 
+    // The items in a room, or those a robot holds and wears.
+    [[nodiscard]] std::vector<Item> ItemsAt(EntityId where);
+
 private:
+    friend class TradeRules;  // REQ-322
     explicit World(WorldState state);
 
     void UpdateNeeds();
@@ -631,6 +636,7 @@ private:
     // Robots living in each apartment.
     std::unordered_map<std::uint64_t, std::uint32_t> residents_;
     std::uint64_t cityVersion_{};
+    StockIndex stock_;
     // The loan of each borrower, as an index into economy.loans.
     std::unordered_map<std::uint64_t, std::size_t> loanOf_;
     EntityId centralBank_;

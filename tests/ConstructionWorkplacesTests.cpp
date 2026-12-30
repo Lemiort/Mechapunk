@@ -15,6 +15,7 @@
 #include <format>
 #include <unordered_set>
 
+#include "LostGoods.hpp"
 #include "mechapunk/sim/Careers.hpp"
 #include "mechapunk/sim/City.hpp"
 #include "mechapunk/sim/Construction.hpp"
@@ -104,6 +105,7 @@ constexpr std::int64_t kUnemploymentPercent = 5;
             robot.location = robot.apartment;
         }
     }
+    DropGoodsOfLostRooms(state);
     return state;
 }
 
@@ -259,6 +261,7 @@ TEST(Construction, AStalledTownRaisesAWorkplace) {
                 }
             }
         }
+        DropGoodsOfLostRooms(state);
         auto world = sim::World::FromState(std::move(state));
         EXPECT_TRUE(world.has_value()) << world.error();
         world->RunFor(sim::kMinutesPerDay);

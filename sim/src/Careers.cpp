@@ -15,6 +15,7 @@
 #include <vector>
 
 #include "Openings.hpp"
+#include "TradeRules.hpp"
 #include "mechapunk/sim/World.hpp"
 
 namespace mechapunk::sim {
@@ -108,6 +109,7 @@ void World::ScoreArrivalAtWork(Robot& robot) {
 
 void World::EndShift(Robot& robot) {
     PutDown(robot, HeldItem::Baton, HeldItem::Tool);
+    TradeRules(*this).WearTool(robot);  // REQ-322
     // A shift wears the hands, the dominant one more (task L, step L5). A lost
     // hand has nothing left to wear.
     const std::int64_t wearPerShift = state_.settings.body.handWearPerShift;

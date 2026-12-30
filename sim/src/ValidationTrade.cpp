@@ -1,0 +1,60 @@
+// The rules on goods a loaded world keeps (specs/012-goods-and-customs/,
+// data-model.md).
+// REQ-322
+
+#include <algorithm>
+#include <expected>
+#include <format>
+#include <string>
+#include <unordered_set>
+
+#include "WorldInternal.hpp"
+#include "mechapunk/sim/Trade.hpp"
+
+namespace mechapunk::sim {
+
+std::expected<void, std::string> ValidateTrade(const WorldState& state) {
+    const auto fail = [](std::string message) { return std::unexpected(std::move(message)); };
+    for (const GoodsBooks* books : {&state.trade.today, &state.trade.yesterday}) {
+        for (const GoodsCount& count : books->kinds) {
+            if (std::min({count.brought, count.restocked, count.sold, count.used, count.broken, count.scrapped,
+                          count.writtenOff}) < 0) {
+                return fail("The goods of a day hold a negative count");
+            }
+        }
+        if (std::min({books->guestsServed, books->guestsUnserved, books->shoppers}) < 0) {
+            return fail("The guests of a day hold a negative count");
+        }
+    }
+    if (std::ranges::any_of(state.trade.stock, [](std::int64_t count) { return count < 0; })) {
+        return fail("The stock of a day is negative");
+    }
+    std::unordered_set<std::uint64_t> rooms;
+    for (const Building& building : state.city.buildings) {
+        for (const Room& room : building.rooms) {
+            rooms.insert(room.id.value);
+        }
+    }
+    for (const Item& item : state.items) {
+        if (item.count == 0) {
+            continue;  // Gone, until midnight sweeps it out.
+        }
+        if (item.place == ItemPlace::Room && !rooms.contains(item.where.value)) {
+            return fail(std::format("Item {} lies in room {}, which does not exist", item.id.value, item.where.value));
+        }
+        if (item.place == ItemPlace::Held) {
+            const auto robot = std::ranges::lower_bound(state.robots, item.where, {}, &Robot::id);
+            if (robot == state.robots.end() || robot->id != item.where) {
+                return fail(std::format("Item {} is held by {}, which is no robot", item.id.value, item.where.value));
+            }
+        }
+    }
+    for (const Robot& robot : state.robots) {
+        if (robot.unserved && robot.activity != RobotActivity::Visiting) {
+            return fail(std::format("Robot '{}' was not served but visits nothing", robot.name));
+        }
+    }
+    return {};
+}
+
+}  // namespace mechapunk::sim

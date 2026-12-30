@@ -95,6 +95,11 @@ inline std::string SectorLabel(sim::Sector sector) {
 // REQ-313
 [[nodiscard]] std::optional<InspectorRequest> DrawSquareLife(const WorldFrame& frame, const CityView& city);
 
+// The goods at `place`, a room or a robot's hands, in InspectorGoods.cpp;
+// nothing when there are none.
+// REQ-322
+void DrawGoods(const WorldFrame& frame, sim::EntityId place, const char* title);
+
 // The gang's page in the inspector, in InspectorGang.cpp.
 [[nodiscard]] std::optional<InspectorRequest> DrawGangPage(
     const Selection& selection, const WorldFrame& frame, const CityView& city);

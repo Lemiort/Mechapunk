@@ -152,10 +152,6 @@ void DressRobot(WorldState& state, EntityId robot);
 // REQ-279
 void DressUndressed(WorldState& state);
 
-// Removes what robot `robot` wears, when it is scrapped.
-// REQ-279
-void UndressRobot(WorldState& state, EntityId robot);
-
 // The rules on items a loaded or running world keeps (data-model.md "Rules
 // checked on load"); the robots must be sorted by id.
 // REQ-279

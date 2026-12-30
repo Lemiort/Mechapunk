@@ -27,11 +27,10 @@ void World::ReviewDemolition(Building& building, Project& project, bool& cityCha
                              NodeId* redevelopNode) {
     // One night of a demolition: the top floors of the building come down,
     // up to `demolishFloorsPerNight` of them, and the rooms of the floors
-    // that go go with them - along with the items whose place was one of
-    // those rooms (an item a robot holds stays with the robot; what lives in
-    // a building is task S7b-S7c's concern, and this step works on an empty
-    // building) and the memories that name those rooms (validation refuses a
-    // memory of a room that is gone). `floorDemand` is cut to the floors that
+    // that go go with them - along with the memories that name those rooms
+    // (validation refuses a memory of a room that is gone). What lay in them
+    // is written off, or follows its robot, at the end of this same night
+    // (`TradeRules::Night`, REQ-322). `floorDemand` is cut to the floors that
     // stand, sorted by
     // floor as the list keeps them. When the last floor comes down the
     // building is erased; no plot is inserted for it (task X, step X7c1) -
@@ -51,15 +50,11 @@ void World::ReviewDemolition(Building& building, Project& project, bool& cityCha
         if (!gone.empty()) {
             std::erase_if(building.rooms,
                           [standing](const Room& room) { return room.floor >= standing; });
-            std::erase_if(state_.items, [&](const Item& item) {
-                return item.place == ItemPlace::Room &&
-                       std::ranges::contains(gone, item.where);
-            });
             // A memory may name the room it happened in - an eviction from an
             // apartment, a robbery in a shop - and validation refuses a memory
             // of a room that is gone (ValidateSocial, Social.cpp). The rooms
             // come down here, so the memories that name them go with them, the
-            // way the items placed in them do; a robot holds no memory of a
+            // same night; a robot holds no memory of a
             // room it can no longer point to.
             for (Robot& robot : state_.robots) {
                 std::erase_if(robot.memories, [&](const Memory& memory) {

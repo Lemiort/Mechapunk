@@ -13,6 +13,7 @@
 #include <thread>
 #include <unordered_map>
 #include <utility>
+#include <vector>
 
 #include "SimulationHost.hpp"
 #include "mechapunk/sim/GameTime.hpp"
@@ -331,6 +332,29 @@ TEST(SimulationHost, AFrameSaysWhatEveryRobotWears) {
         // Head, body and at least three garments.
         EXPECT_GE(info->worn.size(), 11U) << info->name;
     }
+}
+
+// REQ-322: the goods of the place the player looks at, in a paused city too.
+TEST(SimulationHost, AFrameHasTheGoodsOfTheWatchedPlace) {
+    sim::World city = SmallCity();
+    const auto shops = city.Rooms().RoomsOfKind(sim::RoomKind::Shop);
+    ASSERT_GE(shops.size(), 1U);
+    const sim::EntityId shop = shops.front().room->id;
+    const sim::EntityId robot = city.State().robots.front().id;
+    const std::vector<sim::Item> onSale = city.ItemsAt(shop);
+    ASSERT_FALSE(onSale.empty());
+    SimulationHost host(std::move(city));
+    host.SetPaused(true);
+    EXPECT_TRUE(host.LatestFrame()->goods.empty());
+    host.Watch(shop);
+    const auto frame = DrawUntil(host, [&](const WorldFrame& each) { return each.goodsAt == shop; });
+    ASSERT_NE(frame, nullptr) << "the paused city showed no goods";
+    if (frame->tick == 0) {
+        EXPECT_EQ(frame->goods, onSale);
+    }
+    EXPECT_FALSE(frame->goods.empty());
+    host.Watch(robot);
+    EXPECT_NE(DrawUntil(host, [&](const WorldFrame& each) { return each.goodsAt == robot; }), nullptr);
 }
 
 }  // namespace

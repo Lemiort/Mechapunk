@@ -23,6 +23,7 @@
 #include "mechapunk/sim/Body.hpp"
 #include "mechapunk/sim/Venues.hpp"
 
+#include "TradeRules.hpp"
 #include "WorldInternal.hpp"
 
 namespace mechapunk::sim {
@@ -61,13 +62,12 @@ void World::Act(Robot& robot) {
             --reserved_[robot.location.value];
             --guests_[robot.location.value];
             TipPerformer(robot);
-            // What it bought is in its hands as it leaves (task L, step L10).
-            if (const auto shop = rooms_.Find(robot.location)) {
-                if (shop->room->kind == RoomKind::Shop) {
-                    PickUp(robot, HeldItem::Shopping, state_.settings.body);
-                } else if (shop->room->kind == RoomKind::BlackMarket) {
-                    PickUp(robot, HeldItem::Parcel, state_.settings.body);
-                }
+            robot.unserved = false;
+            // What it bought there is in its hands as it leaves (task L, step
+            // L10); a shop's goods are in its bag already.
+            if (const auto shop = rooms_.Find(robot.location);
+                shop && shop->room->kind == RoomKind::BlackMarket) {
+                PickUp(robot, HeldItem::Parcel, state_.settings.body);
             }
             Decide(robot);
             break;
@@ -153,6 +153,7 @@ void World::Arrive(Robot& robot) {
         return;
     }
     if (robot.location == robot.apartment) {
+        TradeRules(*this).ComeHome(robot);  // REQ-322
         PutDown(robot, HeldItem::Shopping, HeldItem::Parcel);
         robot.activity = RobotActivity::Resting;
         Emit({.tick = now,
@@ -172,7 +173,17 @@ void World::Arrive(Robot& robot) {
     const std::uint32_t others = GuestsIn(robot.location);
     robot.activity = RobotActivity::Visiting;
     ++guests_[robot.location.value];
-    const std::int64_t price = PriceAt(*venue->room);
+    // Nothing served, nothing charged; a shop's price is that of the goods.
+    // REQ-322
+    std::int64_t price = PriceAt(*venue->room);
+    if (venue->room->kind == RoomKind::Shop) {
+        const TradeRules::Basket basket = TradeRules(*this).FillBag(robot, *venue->room);
+        price = basket.price;
+        robot.unserved = !basket.served;
+    } else if (!TradeRules(*this).Serve(*venue->room)) {
+        price = 0;
+        robot.unserved = true;
+    }
     ++MutableRoom(venue->room->id).visits;
     const std::int64_t luxury = price > 0 ? LuxuryOf(robot, price) : 0;
     if (robot.credits < price) {

@@ -122,6 +122,13 @@ std::shared_ptr<const WorldFrame> SimulationHost::LatestFrame() {
     return {sample->current, &sample->current->value};
 }
 
+void SimulationHost::Watch(sim::EntityId place) {
+    if (watched_.exchange(place.value) != place.value) {
+        const std::scoped_lock lock(policyMutex_);
+        policy_.PlaceChanged();
+    }
+}
+
 double SimulationHost::RenderTick() const {
     if (thread_ == nullptr) {
         return static_cast<double>(world_.CurrentTick());
@@ -283,6 +290,10 @@ void SimulationHost::Publish(bool fresh) {
     sharedPeriod_ = frame.tick / kSharedPeriod;
     frame.rain = world_.State().weather.rain;
     frame.performance = world_.State().performance;
+    frame.goodsAt = sim::EntityId{watched_.load()};
+    if (frame.goodsAt.IsValid()) {
+        frame.goods = world_.ItemsAt(frame.goodsAt);
+    }
     frame.settings = world_.State().settings;
     if (copyShared) {
         auto social = std::make_shared<std::vector<RobotSocial>>();
@@ -306,7 +317,8 @@ void SimulationHost::Publish(bool fresh) {
             directory->emplace(robot.id.value,
                                RobotInfo{.name = robot.name, .departed = true});
         }
-        // REQ-282: items change only with the population.
+        // REQ-282: what is worn changes only with the population; a part
+        // fitted later has the design of the one it replaces.
         for (const sim::Item& item : world_.State().items) {
             if (item.place != sim::ItemPlace::Worn) {
                 continue;

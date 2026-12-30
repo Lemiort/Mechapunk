@@ -158,6 +158,10 @@ struct WorldFrame {
     // frames of a night share one copy; the page for a project and the lists
     // of its builders read this list rather than the world.
     std::shared_ptr<const std::vector<sim::Project>> projects;
+    // The things in the room or on the robot that `Watch` named.
+    // REQ-322
+    sim::EntityId goodsAt;
+    std::vector<sim::Item> goods;
 };
 
 // Runs a World on a SimulationThread. The world belongs to the worker while
@@ -197,6 +201,9 @@ public:
     // change of speed. It never waits for the simulation.
     // REQ-275
     [[nodiscard]] std::shared_ptr<const WorldFrame> LatestFrame();
+    // The room or robot whose goods the next frames carry; none for nobody's.
+    // From the thread that reads the frames.
+    void Watch(sim::EntityId place);
     // The part of `LatestFrame` that lets the city run on after a change of
     // speed: call it in its place while no pictures are drawn.
     void Settle();
@@ -247,6 +254,7 @@ private:
     mutable std::mutex policyMutex_;
     PublishPolicy policy_;  // Guarded by policyMutex_.
     std::atomic<std::uint64_t> framesMade_{};
+    std::atomic<std::uint64_t> watched_{};
     // Minute of the frame last read; only the reading thread uses it.
     sim::Tick shownTick_{};
     SnapshotBuffer<WorldFrame> frames_;

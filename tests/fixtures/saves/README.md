@@ -7,9 +7,9 @@ current version is kept.
 
 | File            | Version | How it was made                                                           |
 | --------------- | ------- | ------------------------------------------------------------------------- |
-| `v96-city.json` | 96      | `mechapunk-sim --seed 11 --robots 100 --minutes 28440 --save v96-city.json` (game 0.96.0) |
+| `v97-city.json` | 97      | `mechapunk-sim --seed 11 --robots 100 --minutes 28440 --save v97-city.json` (game 0.97.0) |
 
-`v96-city.json` stops on the third Saturday (Day 20, 18:00) in a town of 100
+`v97-city.json` stops on the third Saturday (Day 20, 18:00) in a town of 100
 robots, with every system of the game running: City Hall collecting taxes,
 venues with prices and rents moved, apartment classes, police and metro
 staff, gangs, a chronicle that names accounts, every building's architectural style and the lot it stands on (task S, step
@@ -230,3 +230,5 @@ From version 93 (REQ-312) the world saves the music on the central square while 
 From version 94 the metro runs below ground at the centre: track nodes there lie below the street, and a rider's station stairs name the square or the station they lead to (REQ-314).
 
 From version 95 the settings of a world have no number of newcomers a night: a growing town takes as many as it has room for (REQ-318).
+
+From version 97 the goods of the city are used up (REQ-322): the world saves `trade`, the books of today and yesterday and the stock of last midnight, each per item kind; a robot saves `unserved` while a visit found nothing to serve; `settings.items` has eleven more numbers. An item of count 0 is one used up since midnight.

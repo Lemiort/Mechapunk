@@ -5,6 +5,8 @@ add_executable(sim_tests
     BodyTests.cpp
     GuidewayTests.cpp
     ItemTests.cpp
+    TradeStockTests.cpp
+    TradeUseTests.cpp
     WardrobeTests.cpp
     DressingTests.cpp
     TrackLayingTests.cpp
@@ -103,6 +105,7 @@ gtest_discover_tests(sim_tests)
 add_executable(
     layout_tests
     BodyListsTests.cpp
+    GoodsListsTests.cpp
     RouteListsTests.cpp
     ChronicleListsTests.cpp
     ModelStoreTests.cpp

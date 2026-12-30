@@ -1,0 +1,87 @@
+# Data Model: Goods Made, Imported and Delivered
+
+**As built in story 1**: `Trade` holds `today`, `yesterday` and `stock` (the counts of last midnight, per item kind); batches, deliveries, their ids and the settings groups `goods`, `customs` and `delivery` come with the stories that use them. An item of count 0 may be saved: it lies nowhere, loads skip it, and midnight sweeps it out. The books have `restocked` until story 4, and are kept per item kind, not per design. More settings of the group `items` are in `TradeSettings.hpp`.
+
+Saved unless marked. Every change of a step raises the save version by one (now 96). Lists are sorted by id.
+
+## Trade (`WorldState::trade`, new, `Trade.hpp`)
+
+| Field | Meaning | Rule on load |
+|---|---|---|
+| `batches` | list of Batch, sorted by room | one a room at most |
+| `deliveries` | list of Delivery, sorted by id | see Delivery |
+| `deliveryIds` | the counter their ids come from | above every id |
+| `today`, `yesterday` | GoodsBooks | not negative |
+
+## Batch
+
+| Field | Meaning | Rule |
+|---|---|---|
+| `room` | the maker's workspace | exists and makes goods |
+| `good` | Good: item kind, and for a body part its design | in scope: no knife, pipe, pistol, bag, parcel, garment, head or arm |
+| `minutesDone` | work done | 0 to the batch's need |
+
+## Delivery
+
+| Field | Meaning | Rule |
+|---|---|---|
+| `id`, `orderedAt` | | id unique, time not in the future |
+| `good`, `count` | what and how much | count 1 to `delivery.loadUnits` |
+| `from`, `to` | rooms | exist and differ |
+| `seller`, `buyer` | organizations | open |
+| `price` | for the goods, set at the order | not negative |
+| `state` | Waiting, Collecting, Carrying | Waiting has no courier, the others one |
+| `courier` | a robot | its `delivery` names this delivery |
+
+States: Waiting -> Collecting (a courier takes it) -> Carrying (loaded) -> gone (delivered and paid). Collecting -> Waiting when the courier gives up. Carrying -> gone with the goods back at the seller when the buyer cannot pay, has closed, or the courier is scrapped. What waits is promised: a seller never sells the same units twice.
+
+## GoodsBooks (per Good)
+
+`made`, `imported`, `brought`, `used`, `broken`, `exported`, `scrapped`, `writtenOff`, `soldToRobots`; and in credits `importCost`, `exportIncome`, `customsFees`, `deliveryFees`; and `guestsServed`, `guestsUnserved`.
+
+Balance: stock tonight = stock last night + made + imported + brought - used - broken - exported - scrapped - writtenOff.
+
+## Changes to what exists
+
+| Type | Change | Rule |
+|---|---|---|
+| `Item` | `maker` and `madeAt` are filled in | maker is empty or a workspace's organization, living or closed |
+| `Item.count` | 0 only between use and midnight | swept at midnight |
+| `Robot::delivery` | the delivery a courier has | on shift at a depot, and the delivery names the robot |
+| `Robot::unserved` | the visit under way found nothing to serve | only while visiting |
+| `HeldItem::Load` | a courier's goods | only with a delivery being carried |
+| `Organization::goodsPaid` | paid for goods, not yet taken off supplies | not negative |
+| `Sector::Delivery` | courier companies | |
+| `RoomKind::CourierDepot`, `RoomKind::Customs` | | one Customs, in City Hall, if the city has a centre |
+| `EmissionReason::Import`, `Export` | | import negative, export positive |
+
+## Targets (not saved, worked out)
+
+Diner: meals and plates; bar: bottles and cups; shop: snacks, coolant, plates, cups, batteries; clinic: scanners and each hand, legs and torso in each style; workplaces, site offices and police stations: a tool a seat; home: plates, cups, snacks, coolant and a battery a sleeper; warehouse: its share of the city's use of some days; customs: by train.
+
+## Settings
+
+| Name | Start | Range | |
+|---|---|---|---|
+| `items.homeSnacks`, `homeCoolant` | 3, 2 | 0-100 | a sleeper |
+| `items.partsPerClinic` | 1 | 0-20 | of each part and style |
+| `items.outOfStockPercent` | 50 | 0-100 | effect of an unserved visit |
+| `items.shoppingUrge` | 200 | 0-1000 | appeal of a shop to an empty home |
+| `customs.feePercent` | 20 | 0-500 | |
+| `customs.unitsPerTrain` | 400 | 0-100000 | brought, of each kind; body parts a tenth |
+| `customs.exportUnitsPerTrain` | 400 | 0-100000 | taken, all kinds |
+| `customs.exportPricePercent` | 80 | 0-100 | |
+| `goods.workPercent` | 100 | 1-10000 | scales every kind's minutes |
+| `goods.batchUnits` | 40 | 1-1000 | body parts and tools a tenth |
+| `goods.makerStorage` | 200 | 1-100000 | units a workspace holds |
+| `goods.warehouseUnitsPerRack` | 200 | 0-100000 | a place of a pallet rack room |
+| `goods.warehouseMarginPercent` | 10 | 0-500 | |
+| `goods.warehouseDays` | 3 | 0-100 | days of use kept; above twice that is surplus |
+| `delivery.loadUnits` | 40 | 1-1000 | body parts and tools count ten |
+| `delivery.fee` | 8 | 0-10000 | credits a delivery |
+| `delivery.robotsPerCourier` | 160 | 1-100000 | |
+| `delivery.robotsPerDepot` | 2500 | 1-1000000 | at the start |
+| `delivery.lateHours` | 24 | 1-1000 | older than this for two nights opens a depot |
+| `delivery.wage`, `startMinute`, `shiftMinutes` | 100, 420, 600 | as other shifts | |
+
+Minutes of work a unit at 100%: snack 5, coolant 5, meal 8, plate 8, cup 8, bottle 10, wrench 60, baton 60, battery 90, welder 120, scanner 180, hand 240, legs 300, torso 480.

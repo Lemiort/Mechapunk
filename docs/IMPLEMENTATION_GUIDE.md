@@ -417,7 +417,8 @@ U2 is done), the rest of Y (the
 venue businesses are built, save 83; audited 2026-12-22 - REQ-243, 245, 246,
 248, 249 and 250 landed in adjusted form, what remains is REQ-244, 247, 251
 and 252), Z's
-last step (Z7 = REQ-262). P (items) is paused (REQ-263). **Done since
+last step (Z7 = REQ-262). P (items) goes on as goods and trade
+(REQ-322 done, REQ-323 to REQ-327 open; `specs/012-goods-and-customs/`). **Done since
 2026-12-07:** V (venues in construction, REQ-253..REQ-257, with GS), CC (the civic centre, REQ-302..REQ-316), S (the kit in the game, S0
 to S8), T, X, AA, AB, AC, AK and AL (simulation speed). E, F, G, H, J, M and Q were dropped as outdated
 (2026-12-07). Read a task's registry entry first: some were planned before

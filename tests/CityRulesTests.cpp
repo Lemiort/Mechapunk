@@ -364,8 +364,18 @@ TEST(CityRules, TheRedevelopmentDrawsBeginWhenJobsHaveBeenShortForTheStreak) {
             stats.unemployed = day + shortNights > streak ? stats.population / 2 : 0;
             state.history.push_back(stats);
         }
-        sim::World world = Load(std::move(state));
-        world.RunFor(sim::kMinutesPerDay);
+        sim::World day = Load(std::move(state));
+        day.RunFor(sim::kMinutesPerDay - 1);
+        // Nobody acts in the minute of midnight: what robots draw after the
+        // night's rules would count as the rules' own.
+        sim::WorldState evening = day.State();
+        for (sim::Robot& robot : evening.robots) {
+            if (robot.activity != sim::RobotActivity::Walking) {
+                robot.nextActionAt = std::max(robot.nextActionAt, evening.tick + 10);
+            }
+        }
+        sim::World world = Load(std::move(evening));
+        world.RunFor(1);
         return world.State().random;
     };
     // How many numbers after "from" the stream stands at "to".

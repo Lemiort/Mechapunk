@@ -28,8 +28,8 @@ On the development PC on 2026-12-29, with the civic centre (REQ-302 to REQ-317),
 
 | New city | Minutes a second | Worst minute | Made in | Peak memory |
 | --- | ---: | ---: | ---: | ---: |
-| 10000 robots, 3 days | 1912 | 43 ms | 1.4 s | 49 MB |
-| 30000 robots, 1 day | 242 | 410 ms | 14.3 s | 120 MB |
+| 10000 robots, 3 days | 1531 | 53 ms | 1.4 s | 54 MB |
+| 30000 robots, 1 day | 193 | 531 ms | 14.7 s | 135 MB |
 
 - The big city stands in for the grown city measured on 2026-12-28 (18.0, 21.3, 18.8 and 17.8 ms at noon), whose save no longer loads: `mechapunk-sim --seed 1 --robots 50000 --minutes 1920 --save FILE`, 1014 buildings. It is heavier than a grown one; before the centre the same command gave 28 to 32 ms at noon. A town of 1000 days (seed 1, 263 buildings, 2982 robots) takes 8.9 to 21.4 ms.
 - Another program that holds the graphics card, even an idle one with 11 GB of its memory, makes the pictures 10 to 20% slower: close it before measuring.

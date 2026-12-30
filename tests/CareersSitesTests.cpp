@@ -224,6 +224,9 @@ TEST(Careers, SitesGetBuildersAtTheOffice) {
     ASSERT_TRUE(site.IsValid());
     ASSERT_TRUE(employer.IsValid());
     Raise(state, site, employer, 60);  // Still going up all fortnight.
+    // This hand-made site has a finished ground floor, unlike a real one: no
+    // robot opens a venue of its own in a unit that falls empty there.
+    state.settings.venues.openUnitPercent = 0;
     const sim::EntityId office = AddOffice(state, site, employer);
     ASSERT_TRUE(office.IsValid());
     // Everyone whose job is a workspace is laid off, so the city looks hard
@@ -296,8 +299,9 @@ TEST(Careers, EvicteesSkipSiteHomes) {
     // A tenant of the housing trust, deep in debt, and the only debtor:
     // `CollectRent` has charged the others one night, under the five that
     // evict.
-    const auto index = FindIndex(state, [](const sim::Robot& robot) {
-        return robot.activity == sim::RobotActivity::Resting;
+    // At home until after midnight: a robot on its way moves another night.
+    const auto index = FindIndex(state, [&](const sim::Robot& robot) {
+        return robot.activity == sim::RobotActivity::Resting && robot.nextActionAt > state.tick + 61;
     });
     ASSERT_TRUE(index);
     sim::Robot& robot = state.robots[*index];
