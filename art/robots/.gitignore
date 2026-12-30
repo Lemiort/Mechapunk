@@ -1,0 +1,19 @@
+# The Mixamo clips may not be published as files of their own, and this
+# repository is public. Never remove these three lines.
+/source/clips/
+/export/
+/export_new/
+
+# The repository's own .gitignore leaves out every build/ folder; this one is source.
+!/source/build/
+
+# Too large for GitHub (100 MB a file). Keep a backup of robot_rigged.blend.
+*.blend
+*.blend1
+
+# Made by the scripts.
+/renders/
+/export_parts/Parts/
+/source/build/work/lod/
+/source/build/work/log/
+*.pkl

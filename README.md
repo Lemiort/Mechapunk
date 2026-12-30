@@ -101,7 +101,8 @@ someone works there.
 
 Furniture is built from boxes in `app/Props.cpp`, one catalog entry per kind,
 so each can later be replaced by a model. Robots are drawn from the body parts
-and clothes they wear, models in `assets/robots/`. Floor plans are
+and clothes they wear, models in `assets/robots/` (how they are made:
+`art/robots/README.md`). Floor plans are
 laid out in `app/Interior*.cpp`, with the way into every room and to every
 spot in it; `layout_tests` checks that none of them goes through a wall.
 

@@ -1,0 +1,2728 @@
+{
+ "controls_on_MP_Rig": {
+  "mood": {
+   "min": -2147483648,
+   "max": 2147483647,
+   "default": 0,
+   "description": "Mood shown by the eyes",
+   "items": [
+    [
+     "CALM",
+     "Calm"
+    ],
+    [
+     "HAPPY",
+     "Happy"
+    ],
+    [
+     "CURIOUS",
+     "Curious"
+    ],
+    [
+     "SAD",
+     "Sad"
+    ],
+    [
+     "SCARED",
+     "Scared"
+    ],
+    [
+     "ANGRY",
+     "Angry"
+    ],
+    [
+     "ASLEEP",
+     "Asleep"
+    ]
+   ]
+  },
+  "voice": {
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.0,
+   "description": "Jaw light level while talking",
+   "items": []
+  },
+  "scheme": {
+   "min": -2147483648,
+   "max": 2147483647,
+   "default": 0,
+   "description": "Metal colours of the whole robot",
+   "items": [
+    [
+     "STEEL",
+     "Steel"
+    ],
+    [
+     "COPPER",
+     "Copper"
+    ],
+    [
+     "BLACK",
+     "Blackened"
+    ],
+    [
+     "GOLD",
+     "Gold"
+    ],
+    [
+     "COBALT",
+     "Cobalt"
+    ],
+    [
+     "CRIMSON",
+     "Crimson"
+    ],
+    [
+     "HAZARD",
+     "Hazard"
+    ],
+    [
+     "OLIVE",
+     "Olive"
+    ],
+    [
+     "ROSE",
+     "Rose bronze"
+    ]
+   ]
+  },
+  "torso": {
+   "min": -2147483648,
+   "max": 2147483647,
+   "default": 0,
+   "description": "Torso build. Clothes adjust to it",
+   "items": [
+    [
+     "STANDARD",
+     "Standard"
+    ],
+    [
+     "HEAVY",
+     "Heavy"
+    ],
+    [
+     "LIGHT",
+     "Light"
+    ],
+    [
+     "FEMININE",
+     "Feminine"
+    ]
+   ]
+  },
+  "shoulders": {
+   "min": -2147483648,
+   "max": 2147483647,
+   "default": 0,
+   "description": "Shoulder build. Clothes adjust to it",
+   "items": [
+    [
+     "STANDARD",
+     "Standard"
+    ],
+    [
+     "HEAVY",
+     "Heavy"
+    ],
+    [
+     "LIGHT",
+     "Light"
+    ],
+    [
+     "DIVA",
+     "Diva"
+    ],
+    [
+     "FEMININE",
+     "Feminine"
+    ]
+   ]
+  },
+  "arms": {
+   "min": -2147483648,
+   "max": 2147483647,
+   "default": 0,
+   "description": "Arm build. Clothes adjust to it",
+   "items": [
+    [
+     "STANDARD",
+     "Standard"
+    ],
+    [
+     "HEAVY",
+     "Heavy"
+    ],
+    [
+     "LIGHT",
+     "Light"
+    ],
+    [
+     "DIVA",
+     "Diva"
+    ],
+    [
+     "FEMININE",
+     "Feminine"
+    ]
+   ]
+  },
+  "hips": {
+   "min": -2147483648,
+   "max": 2147483647,
+   "default": 0,
+   "description": "Hip build. Clothes adjust to it",
+   "items": [
+    [
+     "STANDARD",
+     "Standard"
+    ],
+    [
+     "HEAVY",
+     "Heavy"
+    ],
+    [
+     "LIGHT",
+     "Light"
+    ],
+    [
+     "FEMININE",
+     "Feminine"
+    ]
+   ]
+  },
+  "legs": {
+   "min": -2147483648,
+   "max": 2147483647,
+   "default": 0,
+   "description": "Leg build. Clothes adjust to it",
+   "items": [
+    [
+     "STANDARD",
+     "Standard"
+    ],
+    [
+     "HEAVY",
+     "Heavy"
+    ],
+    [
+     "LIGHT",
+     "Light"
+    ],
+    [
+     "DIVA",
+     "Diva"
+    ],
+    [
+     "FEMININE",
+     "Feminine"
+    ]
+   ]
+  },
+  "face": {
+   "min": -2147483648,
+   "max": 2147483647,
+   "default": 0,
+   "description": "",
+   "items": [
+    [
+     "CALM",
+     "Calm"
+    ],
+    [
+     "RAIDER",
+     "Raider"
+    ],
+    [
+     "LENS",
+     "Lens"
+    ],
+    [
+     "DIVA",
+     "Diva"
+    ]
+   ]
+  },
+  "jaw": {
+   "min": -2147483648,
+   "max": 2147483647,
+   "default": 0,
+   "description": "",
+   "items": [
+    [
+     "GRILLE",
+     "Grille"
+    ],
+    [
+     "TUSK",
+     "Tusk"
+    ],
+    [
+     "GUARD",
+     "Guard"
+    ],
+    [
+     "LIPS",
+     "Lips"
+    ]
+   ]
+  },
+  "hair": {
+   "min": -2147483648,
+   "max": 2147483647,
+   "default": 0,
+   "description": "",
+   "items": [
+    [
+     "NONE",
+     "None"
+    ],
+    [
+     "SLICK",
+     "Slick"
+    ],
+    [
+     "CABLES",
+     "Cables"
+    ],
+    [
+     "PANELS",
+     "Panels"
+    ],
+    [
+     "WAVES",
+     "Waves"
+    ]
+   ]
+  },
+  "ears": {
+   "min": -2147483648,
+   "max": 2147483647,
+   "default": 0,
+   "description": "",
+   "items": [
+    [
+     "ROUND",
+     "Round"
+    ],
+    [
+     "BLADE",
+     "Blade"
+    ]
+   ]
+  },
+  "wear Cat-ear headset": {
+   "min": null,
+   "max": null,
+   "default": false,
+   "description": "Slots: head",
+   "items": []
+  },
+  "wear Chest harness": {
+   "min": null,
+   "max": null,
+   "default": false,
+   "description": "Slots: none",
+   "items": []
+  },
+  "wear Clear raincoat": {
+   "min": null,
+   "max": null,
+   "default": false,
+   "description": "Slots: outer",
+   "items": []
+  },
+  "wear Corset": {
+   "min": null,
+   "max": null,
+   "default": false,
+   "description": "Slots: waist",
+   "items": []
+  },
+  "wear Evening gown": {
+   "min": null,
+   "max": null,
+   "default": false,
+   "description": "Slots: under, top, bottom",
+   "items": []
+  },
+  "wear Fishnet stockings": {
+   "min": null,
+   "max": null,
+   "default": false,
+   "description": "Slots: legs",
+   "items": []
+  },
+  "wear Glow choker": {
+   "min": null,
+   "max": null,
+   "default": false,
+   "description": "Slots: neck",
+   "items": []
+  },
+  "wear Halter crop top": {
+   "min": null,
+   "max": null,
+   "default": false,
+   "description": "Slots: under",
+   "items": []
+  },
+  "wear LED mask": {
+   "min": null,
+   "max": null,
+   "default": false,
+   "description": "Slots: face",
+   "items": []
+  },
+  "wear Monk cowl": {
+   "min": null,
+   "max": null,
+   "default": false,
+   "description": "Slots: neck",
+   "items": []
+  },
+  "wear Monk rope belt": {
+   "min": null,
+   "max": null,
+   "default": false,
+   "description": "Slots: waist",
+   "items": []
+  },
+  "wear Monk skirt": {
+   "min": null,
+   "max": null,
+   "default": false,
+   "description": "Slots: bottom",
+   "items": []
+  },
+  "wear Monk wrap": {
+   "min": null,
+   "max": null,
+   "default": false,
+   "description": "Slots: top",
+   "items": []
+  },
+  "wear Neon bomber jacket": {
+   "min": null,
+   "max": null,
+   "default": false,
+   "description": "Slots: outer",
+   "items": []
+  },
+  "wear Neon kasa hat": {
+   "min": null,
+   "max": null,
+   "default": false,
+   "description": "Slots: head",
+   "items": []
+  },
+  "wear Neon qipao": {
+   "min": null,
+   "max": null,
+   "default": false,
+   "description": "Slots: top, neck, bottom",
+   "items": []
+  },
+  "wear Neon visor": {
+   "min": null,
+   "max": null,
+   "default": false,
+   "description": "Slots: eyes",
+   "items": []
+  },
+  "wear Netrunner bodysuit": {
+   "min": null,
+   "max": null,
+   "default": false,
+   "description": "Slots: under, legs",
+   "items": []
+  },
+  "wear Opera gloves": {
+   "min": null,
+   "max": null,
+   "default": false,
+   "description": "Slots: gloves",
+   "items": []
+  },
+  "wear Platform boots": {
+   "min": null,
+   "max": null,
+   "default": false,
+   "description": "Slots: feet",
+   "items": []
+  },
+  "wear Pleated mini skirt": {
+   "min": null,
+   "max": null,
+   "default": false,
+   "description": "Slots: bottom",
+   "items": []
+  },
+  "wear Street beanie": {
+   "min": null,
+   "max": null,
+   "default": false,
+   "description": "Slots: head",
+   "items": []
+  },
+  "wear Street hoodie": {
+   "min": null,
+   "max": null,
+   "default": false,
+   "description": "Slots: top",
+   "items": []
+  },
+  "wear Street joggers": {
+   "min": null,
+   "max": null,
+   "default": false,
+   "description": "Slots: bottom",
+   "items": []
+  },
+  "wear Street sneakers": {
+   "min": null,
+   "max": null,
+   "default": false,
+   "description": "Slots: feet",
+   "items": []
+  },
+  "wear Techwear trousers": {
+   "min": null,
+   "max": null,
+   "default": false,
+   "description": "Slots: bottom",
+   "items": []
+  },
+  "wear Thigh holster": {
+   "min": null,
+   "max": null,
+   "default": false,
+   "description": "Slots: none",
+   "items": []
+  },
+  "wear Thigh-high stockings": {
+   "min": null,
+   "max": null,
+   "default": false,
+   "description": "Slots: legs",
+   "items": []
+  },
+  "wear Utility belt": {
+   "min": null,
+   "max": null,
+   "default": false,
+   "description": "Slots: waist",
+   "items": []
+  },
+  "swing": {
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.0,
+   "description": "0 = skirts and coats follow the legs, 1 = they use the baked swing",
+   "items": []
+  },
+  "wear Diva bodice": {
+   "min": null,
+   "max": null,
+   "default": false,
+   "description": "Slots: top",
+   "items": []
+  },
+  "wear Diva brooch": {
+   "min": null,
+   "max": null,
+   "default": false,
+   "description": "Slots: none",
+   "items": []
+  },
+  "wear Diva feather pin": {
+   "min": null,
+   "max": null,
+   "default": false,
+   "description": "Slots: head",
+   "items": []
+  },
+  "wear Diva heels": {
+   "min": null,
+   "max": null,
+   "default": false,
+   "description": "Slots: feet",
+   "items": []
+  },
+  "wear Diva petal overskirt": {
+   "min": null,
+   "max": null,
+   "default": false,
+   "description": "Slots: waist",
+   "items": []
+  },
+  "wear Diva pleated skirt": {
+   "min": null,
+   "max": null,
+   "default": false,
+   "description": "Slots: bottom",
+   "items": []
+  },
+  "lod shown": {
+   "min": -2147483648,
+   "max": 2147483647,
+   "default": 0,
+   "description": null,
+   "items": []
+  },
+  "wear Detective belt": {
+   "min": null,
+   "max": null,
+   "default": false,
+   "description": "Slots: waist",
+   "items": []
+  },
+  "wear Detective fedora": {
+   "min": null,
+   "max": null,
+   "default": false,
+   "description": "Slots: head",
+   "items": []
+  },
+  "wear Detective shirt": {
+   "min": null,
+   "max": null,
+   "default": false,
+   "description": "Slots: under",
+   "items": []
+  },
+  "wear Detective shoes": {
+   "min": null,
+   "max": null,
+   "default": false,
+   "description": "Slots: feet",
+   "items": []
+  },
+  "wear Detective tie": {
+   "min": null,
+   "max": null,
+   "default": false,
+   "description": "Slots: neck",
+   "items": []
+  },
+  "wear Detective trench coat": {
+   "min": null,
+   "max": null,
+   "default": false,
+   "description": "Slots: outer",
+   "items": []
+  },
+  "wear Detective trousers": {
+   "min": null,
+   "max": null,
+   "default": false,
+   "description": "Slots: bottom",
+   "items": []
+  },
+  "wear Detective waistcoat": {
+   "min": null,
+   "max": null,
+   "default": false,
+   "description": "Slots: top",
+   "items": []
+  }
+ },
+ "other_keys": [
+  "outfits",
+  "swing for"
+ ],
+ "garments": [
+  {
+   "label": "Cat-ear headset",
+   "object": "MP_Wear_CatHeadset",
+   "slots": "head",
+   "covers": "",
+   "replaces_body": false,
+   "materials": [
+    "MP_Cloth_LatexBlack",
+    "MP_Cloth_Synthetic",
+    "MP_Cloth_NeonPink"
+   ],
+   "triangles": 4528,
+   "shape_keys": 0
+  },
+  {
+   "label": "Chest harness",
+   "object": "MP_Wear_ChestHarness",
+   "slots": "",
+   "covers": "",
+   "replaces_body": false,
+   "materials": [
+    "MP_Cloth_Strap",
+    "MP_Steel",
+    "MP_Cloth_NeonPink"
+   ],
+   "triangles": 5476,
+   "shape_keys": 11
+  },
+  {
+   "label": "Clear raincoat",
+   "object": "MP_Wear_ClearRaincoat",
+   "slots": "outer",
+   "covers": "",
+   "replaces_body": false,
+   "materials": [
+    "MP_Cloth_ClearPVC",
+    "MP_Cloth_RainEdge"
+   ],
+   "triangles": 76172,
+   "shape_keys": 16
+  },
+  {
+   "label": "Corset",
+   "object": "MP_Wear_Corset",
+   "slots": "waist",
+   "covers": "waist",
+   "replaces_body": false,
+   "materials": [
+    "MP_Cloth_LatexBlack",
+    "MP_Cloth_SatinLining",
+    "MP_Cloth_Strap",
+    "MP_Cloth_SatinCrimson",
+    "MP_Cloth_Brass"
+   ],
+   "triangles": 23284,
+   "shape_keys": 13
+  },
+  {
+   "label": "Detective belt",
+   "object": "MP_Wear_DetectiveBelt",
+   "slots": "waist",
+   "covers": "",
+   "replaces_body": false,
+   "materials": [
+    "MP_Cloth_DetectiveLeather",
+    "MP_Cloth_Brass"
+   ],
+   "triangles": 2036,
+   "shape_keys": 8
+  },
+  {
+   "label": "Detective fedora",
+   "object": "MP_Wear_DetectiveFedora",
+   "slots": "head",
+   "covers": "hair",
+   "replaces_body": true,
+   "materials": [
+    "MP_Cloth_DetectiveCoat",
+    "MP_Cloth_DetectiveBand",
+    "MP_Cloth_Brass"
+   ],
+   "triangles": 3790,
+   "shape_keys": 0
+  },
+  {
+   "label": "Detective shirt",
+   "object": "MP_Wear_DetectiveShirt",
+   "slots": "under",
+   "covers": "chest, waist, shoulders, upperarms",
+   "replaces_body": true,
+   "materials": [
+    "MP_Cloth_DetectiveShirt"
+   ],
+   "triangles": 50944,
+   "shape_keys": 31
+  },
+  {
+   "label": "Detective shoes",
+   "object": "MP_Wear_DetectiveShoes",
+   "slots": "feet",
+   "covers": "feet",
+   "replaces_body": true,
+   "materials": [
+    "MP_Cloth_DetectiveLeather",
+    "MP_Cloth_DetectiveSole",
+    "MP_Cloth_Brass"
+   ],
+   "triangles": 31688,
+   "shape_keys": 4
+  },
+  {
+   "label": "Detective tie",
+   "object": "MP_Wear_DetectiveTie",
+   "slots": "neck",
+   "covers": "",
+   "replaces_body": false,
+   "materials": [
+    "MP_Cloth_DetectiveTie",
+    "MP_Cloth_DetectiveLeather",
+    "MP_Cloth_Brass"
+   ],
+   "triangles": 1660,
+   "shape_keys": 11
+  },
+  {
+   "label": "Detective trench coat",
+   "object": "MP_Wear_DetectiveTrench",
+   "slots": "outer",
+   "covers": "shoulders, upperarms",
+   "replaces_body": true,
+   "materials": [
+    "MP_Cloth_DetectiveCoat",
+    "MP_Cloth_DetectiveLining",
+    "MP_Cloth_DetectivePlate",
+    "MP_Cloth_DetectiveSole",
+    "MP_Cloth_Brass",
+    "MP_Cloth_DetectiveLeather",
+    "MP_Steel"
+   ],
+   "triangles": 83832,
+   "shape_keys": 16
+  },
+  {
+   "label": "Detective trousers",
+   "object": "MP_Wear_DetectiveTrousers",
+   "slots": "bottom",
+   "covers": "pelvis, thighs, knees, shins",
+   "replaces_body": true,
+   "materials": [
+    "MP_Cloth_DetectiveTrousers"
+   ],
+   "triangles": 50788,
+   "shape_keys": 15
+  },
+  {
+   "label": "Detective waistcoat",
+   "object": "MP_Wear_DetectiveWaistcoat",
+   "slots": "top",
+   "covers": "waist",
+   "replaces_body": true,
+   "materials": [
+    "MP_Cloth_DetectiveVest",
+    "MP_Cloth_DetectiveLining",
+    "MP_Cloth_Brass"
+   ],
+   "triangles": 30188,
+   "shape_keys": 16
+  },
+  {
+   "label": "Diva bodice",
+   "object": "MP_Wear_DivaBodice",
+   "slots": "top",
+   "covers": "chest",
+   "replaces_body": false,
+   "materials": [
+    "MP_Cloth_DivaBrocade",
+    "MP_Cloth_DivaLining",
+    "MP_Cloth_Brass",
+    "MP_Cloth_DivaRose"
+   ],
+   "triangles": 34572,
+   "shape_keys": 16
+  },
+  {
+   "label": "Diva brooch",
+   "object": "MP_Wear_DivaBrooch",
+   "slots": "",
+   "covers": "",
+   "replaces_body": false,
+   "materials": [
+    "MP_Cloth_DivaBlue",
+    "MP_Cloth_Brass",
+    "MP_Cloth_DivaGem"
+   ],
+   "triangles": 3752,
+   "shape_keys": 5
+  },
+  {
+   "label": "Diva feather pin",
+   "object": "MP_Wear_DivaFeatherPin",
+   "slots": "head",
+   "covers": "",
+   "replaces_body": false,
+   "materials": [
+    "MP_Cloth_DivaFeather",
+    "MP_Cloth_DivaRose",
+    "MP_Cloth_Brass",
+    "MP_Glow"
+   ],
+   "triangles": 3648,
+   "shape_keys": 6
+  },
+  {
+   "label": "Diva heels",
+   "object": "MP_Wear_DivaHeels",
+   "slots": "feet",
+   "covers": "feet",
+   "replaces_body": true,
+   "materials": [
+    "MP_Shell",
+    "MP_Accent",
+    "MP_ShellDark",
+    "MP_Glow",
+    "MP_Frame",
+    "MP_Steel"
+   ],
+   "triangles": 19224,
+   "shape_keys": 0
+  },
+  {
+   "label": "Diva petal overskirt",
+   "object": "MP_Wear_DivaPetals",
+   "slots": "waist",
+   "covers": "",
+   "replaces_body": false,
+   "materials": [
+    "MP_Cloth_DivaBrocade",
+    "MP_Cloth_DivaLining",
+    "MP_Cloth_DivaRose",
+    "MP_Cloth_Brass"
+   ],
+   "triangles": 96824,
+   "shape_keys": 16
+  },
+  {
+   "label": "Diva pleated skirt",
+   "object": "MP_Wear_DivaSkirt",
+   "slots": "bottom",
+   "covers": "pelvis",
+   "replaces_body": false,
+   "materials": [
+    "MP_Cloth_DivaBlue",
+    "MP_Cloth_DivaLining",
+    "MP_Cloth_DivaRose"
+   ],
+   "triangles": 44788,
+   "shape_keys": 15
+  },
+  {
+   "label": "Evening gown",
+   "object": "MP_Wear_EveningGown",
+   "slots": "under, top, bottom",
+   "covers": "pelvis",
+   "replaces_body": false,
+   "materials": [
+    "MP_Cloth_GownNight",
+    "MP_Cloth_SatinLining",
+    "MP_Cloth_Brass",
+    "MP_Cloth_NeonViolet"
+   ],
+   "triangles": 87472,
+   "shape_keys": 15
+  },
+  {
+   "label": "Fishnet stockings",
+   "object": "MP_Wear_Fishnets",
+   "slots": "legs",
+   "covers": "knees, shins",
+   "replaces_body": false,
+   "materials": [
+    "MP_Cloth_Fishnet",
+    "MP_Cloth_LatexBlack"
+   ],
+   "triangles": 39856,
+   "shape_keys": 16
+  },
+  {
+   "label": "Glow choker",
+   "object": "MP_Wear_Choker",
+   "slots": "neck",
+   "covers": "",
+   "replaces_body": false,
+   "materials": [
+    "MP_Cloth_LatexBlack",
+    "MP_Steel",
+    "MP_Cloth_NeonPink"
+   ],
+   "triangles": 2376,
+   "shape_keys": 0
+  },
+  {
+   "label": "Halter crop top",
+   "object": "MP_Wear_CropTop",
+   "slots": "under",
+   "covers": "chest",
+   "replaces_body": false,
+   "materials": [
+    "MP_Cloth_KnitPink",
+    "MP_Cloth_Synthetic",
+    "MP_Cloth_NeonCyan"
+   ],
+   "triangles": 18520,
+   "shape_keys": 18
+  },
+  {
+   "label": "LED mask",
+   "object": "MP_Wear_LedMask",
+   "slots": "face",
+   "covers": "",
+   "replaces_body": false,
+   "materials": [
+    "MP_Cloth_Synthetic",
+    "MP_Cloth_TechPlate",
+    "MP_Cloth_LatexBlack",
+    "MP_Cloth_NeonPink",
+    "MP_Voice"
+   ],
+   "triangles": 6344,
+   "shape_keys": 0
+  },
+  {
+   "label": "Monk cowl",
+   "object": "MP_Wear_MonkCowl",
+   "slots": "neck",
+   "covers": "shoulders",
+   "replaces_body": true,
+   "materials": [
+    "MP_Cloth_MonkCowl",
+    "MP_Cloth_MonkUnder",
+    "MP_Cloth_MonkTrim"
+   ],
+   "triangles": 21056,
+   "shape_keys": 13
+  },
+  {
+   "label": "Monk rope belt",
+   "object": "MP_Wear_MonkRope",
+   "slots": "waist",
+   "covers": "",
+   "replaces_body": false,
+   "materials": [
+    "MP_Cloth_MonkRope",
+    "MP_Cloth_MonkTrim"
+   ],
+   "triangles": 5964,
+   "shape_keys": 9
+  },
+  {
+   "label": "Monk skirt",
+   "object": "MP_Wear_MonkSkirt",
+   "slots": "bottom",
+   "covers": "pelvis, thighs, knees",
+   "replaces_body": true,
+   "materials": [
+    "MP_Cloth_MonkRobe",
+    "MP_Cloth_MonkUnder",
+    "MP_Cloth_MonkTrim"
+   ],
+   "triangles": 49600,
+   "shape_keys": 15
+  },
+  {
+   "label": "Monk wrap",
+   "object": "MP_Wear_MonkWrap",
+   "slots": "top",
+   "covers": "chest, waist",
+   "replaces_body": true,
+   "materials": [
+    "MP_Cloth_MonkUnder",
+    "MP_Cloth_MonkRobe",
+    "MP_Cloth_MonkTrim"
+   ],
+   "triangles": 31496,
+   "shape_keys": 20
+  },
+  {
+   "label": "Neon bomber jacket",
+   "object": "MP_Wear_NeonBomber",
+   "slots": "outer",
+   "covers": "shoulders, upperarms, forearms",
+   "replaces_body": true,
+   "materials": [
+    "MP_Cloth_Synthetic",
+    "MP_Cloth_Strap",
+    "MP_Cloth_NeonCyan",
+    "MP_Cloth_NeonPink",
+    "MP_Cloth_SyntheticPanel",
+    "MP_Steel"
+   ],
+   "triangles": 72132,
+   "shape_keys": 10
+  },
+  {
+   "label": "Neon kasa hat",
+   "object": "MP_Wear_NeonKasa",
+   "slots": "head",
+   "covers": "hair",
+   "replaces_body": true,
+   "materials": [
+    "MP_Cloth_Synthetic",
+    "MP_Cloth_NeonCyan",
+    "MP_Cloth_TechPlate",
+    "MP_Steel"
+   ],
+   "triangles": 9024,
+   "shape_keys": 0
+  },
+  {
+   "label": "Neon qipao",
+   "object": "MP_Wear_NeonQipao",
+   "slots": "top, neck, bottom",
+   "covers": "chest, waist, pelvis",
+   "replaces_body": true,
+   "materials": [
+    "MP_Cloth_SatinCrimson",
+    "MP_Cloth_SatinLining",
+    "MP_Cloth_NeonCyan",
+    "MP_Cloth_Brass",
+    "MP_Cloth_NeonPink"
+   ],
+   "triangles": 65612,
+   "shape_keys": 18
+  },
+  {
+   "label": "Neon visor",
+   "object": "MP_Wear_NeonVisor",
+   "slots": "eyes",
+   "covers": "",
+   "replaces_body": false,
+   "materials": [
+    "MP_Cloth_VisorGlass",
+    "MP_Cloth_LatexBlack",
+    "MP_Cloth_NeonCyan"
+   ],
+   "triangles": 2864,
+   "shape_keys": 0
+  },
+  {
+   "label": "Netrunner bodysuit",
+   "object": "MP_Wear_NetrunnerSuit",
+   "slots": "under, legs",
+   "covers": "chest, waist, shoulders, upperarms, forearms, pelvis, thighs, knees, shins",
+   "replaces_body": true,
+   "materials": [
+    "MP_Cloth_Bodysuit",
+    "MP_Cloth_BodysuitPanel",
+    "MP_Cloth_NeonViolet"
+   ],
+   "triangles": 98428,
+   "shape_keys": 36
+  },
+  {
+   "label": "Opera gloves",
+   "object": "MP_Wear_OperaGloves",
+   "slots": "gloves",
+   "covers": "forearms",
+   "replaces_body": true,
+   "materials": [
+    "MP_Cloth_LatexBlack",
+    "MP_Cloth_NeonPink"
+   ],
+   "triangles": 27144,
+   "shape_keys": 10
+  },
+  {
+   "label": "Platform boots",
+   "object": "MP_Wear_PlatformBoots",
+   "slots": "feet",
+   "covers": "feet",
+   "replaces_body": true,
+   "materials": [
+    "MP_Cloth_BootLeather",
+    "MP_Cloth_SatinLining",
+    "MP_Cloth_BootSole",
+    "MP_Cloth_NeonPink",
+    "MP_Cloth_Strap",
+    "MP_Steel",
+    "MP_Cloth_Synthetic"
+   ],
+   "triangles": 69680,
+   "shape_keys": 6
+  },
+  {
+   "label": "Pleated mini skirt",
+   "object": "MP_Wear_PleatedSkirt",
+   "slots": "bottom",
+   "covers": "pelvis",
+   "replaces_body": false,
+   "materials": [
+    "MP_Cloth_SkirtBlack",
+    "MP_Cloth_SatinLining",
+    "MP_Cloth_Strap",
+    "MP_Cloth_NeonPink"
+   ],
+   "triangles": 34952,
+   "shape_keys": 14
+  },
+  {
+   "label": "Street beanie",
+   "object": "MP_Wear_StreetBeanie",
+   "slots": "head",
+   "covers": "hair",
+   "replaces_body": true,
+   "materials": [
+    "MP_Cloth_StreetHoodie",
+    "MP_Cloth_StreetRib",
+    "MP_Cloth_StreetNeon"
+   ],
+   "triangles": 4234,
+   "shape_keys": 0
+  },
+  {
+   "label": "Street hoodie",
+   "object": "MP_Wear_StreetHoodie",
+   "slots": "top",
+   "covers": "chest, waist, shoulders, upperarms, forearms",
+   "replaces_body": true,
+   "materials": [
+    "MP_Cloth_StreetHoodie",
+    "MP_Cloth_StreetRib",
+    "MP_Cloth_StreetNeon",
+    "MP_Cloth_StreetWhite",
+    "MP_Steel"
+   ],
+   "triangles": 69600,
+   "shape_keys": 20
+  },
+  {
+   "label": "Street joggers",
+   "object": "MP_Wear_StreetJoggers",
+   "slots": "bottom",
+   "covers": "pelvis, thighs, knees, shins",
+   "replaces_body": true,
+   "materials": [
+    "MP_Cloth_StreetJoggers",
+    "MP_Cloth_StreetRib",
+    "MP_Cloth_StreetNeon",
+    "MP_Cloth_StreetWhite"
+   ],
+   "triangles": 71412,
+   "shape_keys": 15
+  },
+  {
+   "label": "Street sneakers",
+   "object": "MP_Wear_StreetSneakers",
+   "slots": "feet",
+   "covers": "feet",
+   "replaces_body": true,
+   "materials": [
+    "MP_Cloth_StreetShoe",
+    "MP_Cloth_StreetWhite",
+    "MP_Cloth_StreetNeon"
+   ],
+   "triangles": 40216,
+   "shape_keys": 4
+  },
+  {
+   "label": "Techwear trousers",
+   "object": "MP_Wear_TechTrousers",
+   "slots": "bottom",
+   "covers": "pelvis, thighs, knees, shins",
+   "replaces_body": true,
+   "materials": [
+    "MP_Cloth_Techwear",
+    "MP_Cloth_Strap",
+    "MP_Cloth_TechPlate",
+    "MP_Cloth_NeonCyan"
+   ],
+   "triangles": 67764,
+   "shape_keys": 16
+  },
+  {
+   "label": "Thigh holster",
+   "object": "MP_Wear_ThighHolster",
+   "slots": "",
+   "covers": "",
+   "replaces_body": false,
+   "materials": [
+    "MP_Cloth_Strap",
+    "MP_Cloth_TechPlate",
+    "MP_Cloth_LatexBlack",
+    "MP_Cloth_NeonCyan"
+   ],
+   "triangles": 4252,
+   "shape_keys": 6
+  },
+  {
+   "label": "Thigh-high stockings",
+   "object": "MP_Wear_Stockings",
+   "slots": "legs",
+   "covers": "knees, shins",
+   "replaces_body": true,
+   "materials": [
+    "MP_Cloth_Stocking",
+    "MP_Cloth_Synthetic",
+    "MP_Cloth_NeonPink"
+   ],
+   "triangles": 46528,
+   "shape_keys": 16
+  },
+  {
+   "label": "Utility belt",
+   "object": "MP_Wear_UtilityBelt",
+   "slots": "waist",
+   "covers": "",
+   "replaces_body": false,
+   "materials": [
+    "MP_Cloth_Strap",
+    "MP_Cloth_Techwear",
+    "MP_Cloth_TechPlate",
+    "MP_Steel",
+    "MP_Cloth_NeonCyan"
+   ],
+   "triangles": 5280,
+   "shape_keys": 8
+  }
+ ],
+ "outfits": {
+  "Detective": [
+   "Detective shirt",
+   "Detective tie",
+   "Detective waistcoat",
+   "Detective trousers",
+   "Detective belt",
+   "Detective shoes",
+   "Detective trench coat",
+   "Detective fedora"
+  ],
+  "Street": [
+   "Street hoodie",
+   "Street joggers",
+   "Street sneakers",
+   "Street beanie"
+  ],
+  "Monk": [
+   "Monk wrap",
+   "Monk cowl",
+   "Monk skirt",
+   "Monk rope belt"
+  ],
+  "Neon qipao": [
+   "Neon qipao",
+   "Opera gloves",
+   "Thigh-high stockings",
+   "Platform boots"
+  ],
+  "Arcade": [
+   "Halter crop top",
+   "Pleated mini skirt",
+   "Thigh-high stockings",
+   "Platform boots",
+   "Glow choker",
+   "Cat-ear headset",
+   "Opera gloves"
+  ],
+  "Gala": [
+   "Evening gown",
+   "Opera gloves",
+   "Glow choker"
+  ],
+  "Netrunner": [
+   "Netrunner bodysuit",
+   "Neon bomber jacket",
+   "Utility belt",
+   "Platform boots",
+   "Neon visor"
+  ],
+  "Rain runner": [
+   "Halter crop top",
+   "Techwear trousers",
+   "Clear raincoat",
+   "Chest harness",
+   "Platform boots",
+   "LED mask",
+   "Neon kasa hat"
+  ],
+  "Corset punk": [
+   "Detective shirt",
+   "Corset",
+   "Pleated mini skirt",
+   "Fishnet stockings",
+   "Platform boots",
+   "Thigh holster",
+   "Glow choker"
+  ],
+  "Diva": [
+   "Diva bodice",
+   "Diva petal overskirt",
+   "Diva pleated skirt",
+   "Diva brooch",
+   "Diva heels",
+   "Diva feather pin"
+  ]
+ },
+ "skeleton": {
+  "total": 234,
+  "deform": 157,
+  "mixamorig": 65,
+  "swing": 60,
+  "swing_helpers": 60,
+  "piston_helpers": 48,
+  "swing_names": [
+   "SWG_000_1",
+   "SWG_000_2",
+   "SWG_000_3",
+   "SWG_000_4",
+   "SWG_000_5",
+   "SWG_030_1",
+   "SWG_030_2",
+   "SWG_030_3",
+   "SWG_030_4",
+   "SWG_030_5",
+   "SWG_060_1",
+   "SWG_060_2",
+   "SWG_060_3",
+   "SWG_060_4",
+   "SWG_060_5",
+   "SWG_090_1",
+   "SWG_090_2",
+   "SWG_090_3",
+   "SWG_090_4",
+   "SWG_090_5",
+   "SWG_120_1",
+   "SWG_120_2",
+   "SWG_120_3",
+   "SWG_120_4",
+   "SWG_120_5",
+   "SWG_150_1",
+   "SWG_150_2",
+   "SWG_150_3",
+   "SWG_150_4",
+   "SWG_150_5",
+   "SWG_180_1",
+   "SWG_180_2",
+   "SWG_180_3",
+   "SWG_180_4",
+   "SWG_180_5",
+   "SWG_210_1",
+   "SWG_210_2",
+   "SWG_210_3",
+   "SWG_210_4",
+   "SWG_210_5",
+   "SWG_240_1",
+   "SWG_240_2",
+   "SWG_240_3",
+   "SWG_240_4",
+   "SWG_240_5",
+   "SWG_270_1",
+   "SWG_270_2",
+   "SWG_270_3",
+   "SWG_270_4",
+   "SWG_270_5",
+   "SWG_300_1",
+   "SWG_300_2",
+   "SWG_300_3",
+   "SWG_300_4",
+   "SWG_300_5",
+   "SWG_330_1",
+   "SWG_330_2",
+   "SWG_330_3",
+   "SWG_330_4",
+   "SWG_330_5"
+  ]
+ },
+ "parts": [
+  {
+   "object": "MP_ChestBack_A",
+   "part_slot": "torso",
+   "part_index": 0,
+   "part_scheme": 0,
+   "triangles": 2768
+  },
+  {
+   "object": "MP_ChestCore",
+   "part_scheme": 0,
+   "triangles": 2232
+  },
+  {
+   "object": "MP_ChestFront_A",
+   "part_slot": "torso",
+   "part_index": 0,
+   "part_scheme": 0,
+   "triangles": 4312
+  },
+  {
+   "object": "MP_Clavicle.L",
+   "part_scheme": 0,
+   "triangles": 2512
+  },
+  {
+   "object": "MP_Clavicle.R",
+   "part_scheme": 0,
+   "triangles": 2512
+  },
+  {
+   "object": "MP_Cranium",
+   "part_scheme": 0,
+   "triangles": 3804
+  },
+  {
+   "object": "MP_Cuff_A.L",
+   "part_slot": "arms",
+   "part_index": 0,
+   "part_scheme": 0,
+   "triangles": 4752
+  },
+  {
+   "object": "MP_Cuff_A.R",
+   "part_slot": "arms",
+   "part_index": 0,
+   "part_scheme": 0,
+   "triangles": 4752
+  },
+  {
+   "object": "MP_Ears",
+   "part_scheme": 0,
+   "triangles": 4088
+  },
+  {
+   "object": "MP_Ears_B_Blade",
+   "part_slot": "ears",
+   "part_index": 1,
+   "part_scheme": 0,
+   "triangles": 1448
+  },
+  {
+   "object": "MP_Face_A_Calm",
+   "part_slot": "face",
+   "part_index": 0,
+   "part_scheme": 0,
+   "triangles": 2628
+  },
+  {
+   "object": "MP_Face_B_Raider",
+   "part_slot": "face",
+   "part_index": 1,
+   "part_scheme": 0,
+   "triangles": 3972
+  },
+  {
+   "object": "MP_Face_C_Lens",
+   "part_slot": "face",
+   "part_index": 2,
+   "part_scheme": 0,
+   "triangles": 6120
+  },
+  {
+   "object": "MP_Face_D_Diva",
+   "part_slot": "face",
+   "part_index": 3,
+   "part_scheme": 0,
+   "triangles": 3936
+  },
+  {
+   "object": "MP_FootCore.L",
+   "part_scheme": 0,
+   "triangles": 1240
+  },
+  {
+   "object": "MP_FootCore.R",
+   "part_scheme": 0,
+   "triangles": 1240
+  },
+  {
+   "object": "MP_FootShell.L",
+   "part_scheme": 0,
+   "triangles": 260
+  },
+  {
+   "object": "MP_FootShell.R",
+   "part_scheme": 0,
+   "triangles": 260
+  },
+  {
+   "object": "MP_Forearm_B.L",
+   "part_slot": "arms",
+   "part_index": 1,
+   "part_scheme": 0,
+   "triangles": 6512
+  },
+  {
+   "object": "MP_Forearm_B.R",
+   "part_slot": "arms",
+   "part_index": 1,
+   "part_scheme": 0,
+   "triangles": 6512
+  },
+  {
+   "object": "MP_Forearm_C.L",
+   "part_slot": "arms",
+   "part_index": 2,
+   "part_scheme": 0,
+   "triangles": 6096
+  },
+  {
+   "object": "MP_Forearm_C.R",
+   "part_slot": "arms",
+   "part_index": 2,
+   "part_scheme": 0,
+   "triangles": 6096
+  },
+  {
+   "object": "MP_Forearm_D.L",
+   "part_slot": "arms",
+   "part_index": 3,
+   "part_scheme": 0,
+   "triangles": 11428
+  },
+  {
+   "object": "MP_Forearm_D.R",
+   "part_slot": "arms",
+   "part_index": 3,
+   "part_scheme": 0,
+   "triangles": 11428
+  },
+  {
+   "object": "MP_Forearm_F.L",
+   "part_slot": "arms",
+   "part_index": 4,
+   "part_scheme": 0,
+   "triangles": 5940
+  },
+  {
+   "object": "MP_Forearm_F.R",
+   "part_slot": "arms",
+   "part_index": 4,
+   "part_scheme": 0,
+   "triangles": 5940
+  },
+  {
+   "object": "MP_ForearmCore.L",
+   "part_scheme": 0,
+   "triangles": 1944
+  },
+  {
+   "object": "MP_ForearmCore.R",
+   "part_scheme": 0,
+   "triangles": 1944
+  },
+  {
+   "object": "MP_ForearmCore_A.L",
+   "part_slot": "arms",
+   "part_index": 0,
+   "part_scheme": 0,
+   "triangles": 2924
+  },
+  {
+   "object": "MP_ForearmCore_A.R",
+   "part_slot": "arms",
+   "part_index": 0,
+   "part_scheme": 0,
+   "triangles": 2924
+  },
+  {
+   "object": "MP_ForearmShell_A.L",
+   "part_slot": "arms",
+   "part_index": 0,
+   "part_scheme": 0,
+   "triangles": 2056
+  },
+  {
+   "object": "MP_ForearmShell_A.R",
+   "part_slot": "arms",
+   "part_index": 0,
+   "part_scheme": 0,
+   "triangles": 2056
+  },
+  {
+   "object": "MP_Hair_A_Slick",
+   "part_slot": "hair",
+   "part_index": 1,
+   "part_scheme": 0,
+   "triangles": 10940
+  },
+  {
+   "object": "MP_Hair_B_Cables",
+   "part_slot": "hair",
+   "part_index": 2,
+   "part_scheme": 0,
+   "triangles": 23212
+  },
+  {
+   "object": "MP_Hair_C_Panels",
+   "part_slot": "hair",
+   "part_index": 3,
+   "part_scheme": 0,
+   "triangles": 14816
+  },
+  {
+   "object": "MP_Hair_D_Waves",
+   "part_slot": "hair",
+   "part_index": 4,
+   "part_scheme": 0,
+   "triangles": 23996
+  },
+  {
+   "object": "MP_HandPlate.L",
+   "part_scheme": 0,
+   "triangles": 408
+  },
+  {
+   "object": "MP_HandPlate.R",
+   "part_scheme": 0,
+   "triangles": 408
+  },
+  {
+   "object": "MP_HipDisc.L",
+   "part_scheme": 0,
+   "triangles": 1200
+  },
+  {
+   "object": "MP_HipDisc.R",
+   "part_scheme": 0,
+   "triangles": 1200
+  },
+  {
+   "object": "MP_Index1.L",
+   "part_scheme": 0,
+   "triangles": 432
+  },
+  {
+   "object": "MP_Index1.R",
+   "part_scheme": 0,
+   "triangles": 432
+  },
+  {
+   "object": "MP_Index2.L",
+   "part_scheme": 0,
+   "triangles": 432
+  },
+  {
+   "object": "MP_Index2.R",
+   "part_scheme": 0,
+   "triangles": 432
+  },
+  {
+   "object": "MP_Index3.L",
+   "part_scheme": 0,
+   "triangles": 432
+  },
+  {
+   "object": "MP_Index3.R",
+   "part_scheme": 0,
+   "triangles": 432
+  },
+  {
+   "object": "MP_Jaw_A_Grille",
+   "part_slot": "jaw",
+   "part_index": 0,
+   "part_scheme": 0,
+   "triangles": 2380
+  },
+  {
+   "object": "MP_Jaw_B_Tusk",
+   "part_slot": "jaw",
+   "part_index": 1,
+   "part_scheme": 0,
+   "triangles": 1824
+  },
+  {
+   "object": "MP_Jaw_C_Guard",
+   "part_slot": "jaw",
+   "part_index": 2,
+   "part_scheme": 0,
+   "triangles": 3080
+  },
+  {
+   "object": "MP_Jaw_D_Lips",
+   "part_slot": "jaw",
+   "part_index": 3,
+   "part_scheme": 0,
+   "triangles": 17024
+  },
+  {
+   "object": "MP_Knee_A.L",
+   "part_slot": "legs",
+   "part_index": 0,
+   "part_scheme": 0,
+   "triangles": 752
+  },
+  {
+   "object": "MP_Knee_A.R",
+   "part_slot": "legs",
+   "part_index": 0,
+   "part_scheme": 0,
+   "triangles": 752
+  },
+  {
+   "object": "MP_Knee_B.L",
+   "part_slot": "legs",
+   "part_index": 1,
+   "part_scheme": 0,
+   "triangles": 896
+  },
+  {
+   "object": "MP_Knee_B.R",
+   "part_slot": "legs",
+   "part_index": 1,
+   "part_scheme": 0,
+   "triangles": 896
+  },
+  {
+   "object": "MP_Knee_C.L",
+   "part_slot": "legs",
+   "part_index": 2,
+   "part_scheme": 0,
+   "triangles": 924
+  },
+  {
+   "object": "MP_Knee_C.R",
+   "part_slot": "legs",
+   "part_index": 2,
+   "part_scheme": 0,
+   "triangles": 924
+  },
+  {
+   "object": "MP_Knee_D.L",
+   "part_slot": "legs",
+   "part_index": 3,
+   "part_scheme": 0,
+   "triangles": 932
+  },
+  {
+   "object": "MP_Knee_D.R",
+   "part_slot": "legs",
+   "part_index": 3,
+   "part_scheme": 0,
+   "triangles": 932
+  },
+  {
+   "object": "MP_Knee_F.L",
+   "part_slot": "legs",
+   "part_index": 4,
+   "part_scheme": 0,
+   "triangles": 708
+  },
+  {
+   "object": "MP_Knee_F.R",
+   "part_slot": "legs",
+   "part_index": 4,
+   "part_scheme": 0,
+   "triangles": 708
+  },
+  {
+   "object": "MP_Middle1.L",
+   "part_scheme": 0,
+   "triangles": 432
+  },
+  {
+   "object": "MP_Middle1.R",
+   "part_scheme": 0,
+   "triangles": 432
+  },
+  {
+   "object": "MP_Middle2.L",
+   "part_scheme": 0,
+   "triangles": 432
+  },
+  {
+   "object": "MP_Middle2.R",
+   "part_scheme": 0,
+   "triangles": 432
+  },
+  {
+   "object": "MP_Middle3.L",
+   "part_scheme": 0,
+   "triangles": 432
+  },
+  {
+   "object": "MP_Middle3.R",
+   "part_scheme": 0,
+   "triangles": 432
+  },
+  {
+   "object": "MP_Neck",
+   "part_scheme": 0,
+   "triangles": 10904
+  },
+  {
+   "object": "MP_Palm.L",
+   "part_scheme": 0,
+   "triangles": 184
+  },
+  {
+   "object": "MP_Palm.R",
+   "part_scheme": 0,
+   "triangles": 184
+  },
+  {
+   "object": "MP_Pelvis_B",
+   "part_slot": "hips",
+   "part_index": 1,
+   "part_scheme": 0,
+   "triangles": 5604
+  },
+  {
+   "object": "MP_Pelvis_C",
+   "part_slot": "hips",
+   "part_index": 2,
+   "part_scheme": 0,
+   "triangles": 1912
+  },
+  {
+   "object": "MP_Pelvis_F",
+   "part_slot": "hips",
+   "part_index": 3,
+   "part_scheme": 0,
+   "triangles": 4040
+  },
+  {
+   "object": "MP_PelvisCore",
+   "part_scheme": 0,
+   "triangles": 2028
+  },
+  {
+   "object": "MP_PelvisPlates_A",
+   "part_slot": "hips",
+   "part_index": 0,
+   "part_scheme": 0,
+   "triangles": 2540
+  },
+  {
+   "object": "MP_Pinky1.L",
+   "part_scheme": 0,
+   "triangles": 432
+  },
+  {
+   "object": "MP_Pinky1.R",
+   "part_scheme": 0,
+   "triangles": 432
+  },
+  {
+   "object": "MP_Pinky2.L",
+   "part_scheme": 0,
+   "triangles": 432
+  },
+  {
+   "object": "MP_Pinky2.R",
+   "part_scheme": 0,
+   "triangles": 432
+  },
+  {
+   "object": "MP_Pinky3.L",
+   "part_scheme": 0,
+   "triangles": 432
+  },
+  {
+   "object": "MP_Pinky3.R",
+   "part_scheme": 0,
+   "triangles": 432
+  },
+  {
+   "object": "MP_Ring1.L",
+   "part_scheme": 0,
+   "triangles": 432
+  },
+  {
+   "object": "MP_Ring1.R",
+   "part_scheme": 0,
+   "triangles": 432
+  },
+  {
+   "object": "MP_Ring2.L",
+   "part_scheme": 0,
+   "triangles": 432
+  },
+  {
+   "object": "MP_Ring2.R",
+   "part_scheme": 0,
+   "triangles": 432
+  },
+  {
+   "object": "MP_Ring3.L",
+   "part_scheme": 0,
+   "triangles": 432
+  },
+  {
+   "object": "MP_Ring3.R",
+   "part_scheme": 0,
+   "triangles": 432
+  },
+  {
+   "object": "MP_Shin_B.L",
+   "part_slot": "legs",
+   "part_index": 1,
+   "part_scheme": 0,
+   "triangles": 5652
+  },
+  {
+   "object": "MP_Shin_B.R",
+   "part_slot": "legs",
+   "part_index": 1,
+   "part_scheme": 0,
+   "triangles": 5652
+  },
+  {
+   "object": "MP_Shin_C.L",
+   "part_slot": "legs",
+   "part_index": 2,
+   "part_scheme": 0,
+   "triangles": 3100
+  },
+  {
+   "object": "MP_Shin_C.R",
+   "part_slot": "legs",
+   "part_index": 2,
+   "part_scheme": 0,
+   "triangles": 3100
+  },
+  {
+   "object": "MP_Shin_D.L",
+   "part_slot": "legs",
+   "part_index": 3,
+   "part_scheme": 0,
+   "triangles": 6176
+  },
+  {
+   "object": "MP_Shin_D.R",
+   "part_slot": "legs",
+   "part_index": 3,
+   "part_scheme": 0,
+   "triangles": 6176
+  },
+  {
+   "object": "MP_Shin_F.L",
+   "part_slot": "legs",
+   "part_index": 4,
+   "part_scheme": 0,
+   "triangles": 5928
+  },
+  {
+   "object": "MP_Shin_F.R",
+   "part_slot": "legs",
+   "part_index": 4,
+   "part_scheme": 0,
+   "triangles": 5928
+  },
+  {
+   "object": "MP_ShinCore.L",
+   "part_scheme": 0,
+   "triangles": 5032
+  },
+  {
+   "object": "MP_ShinCore.R",
+   "part_scheme": 0,
+   "triangles": 5032
+  },
+  {
+   "object": "MP_ShinShell_A.L",
+   "part_slot": "legs",
+   "part_index": 0,
+   "part_scheme": 0,
+   "triangles": 4540
+  },
+  {
+   "object": "MP_ShinShell_A.R",
+   "part_slot": "legs",
+   "part_index": 0,
+   "part_scheme": 0,
+   "triangles": 4540
+  },
+  {
+   "object": "MP_Shoulder_A.L",
+   "part_slot": "shoulders",
+   "part_index": 0,
+   "part_scheme": 0,
+   "triangles": 1992
+  },
+  {
+   "object": "MP_Shoulder_A.R",
+   "part_slot": "shoulders",
+   "part_index": 0,
+   "part_scheme": 0,
+   "triangles": 1992
+  },
+  {
+   "object": "MP_Shoulder_B.L",
+   "part_slot": "shoulders",
+   "part_index": 1,
+   "part_scheme": 0,
+   "triangles": 2264
+  },
+  {
+   "object": "MP_Shoulder_B.R",
+   "part_slot": "shoulders",
+   "part_index": 1,
+   "part_scheme": 0,
+   "triangles": 2264
+  },
+  {
+   "object": "MP_Shoulder_C.L",
+   "part_slot": "shoulders",
+   "part_index": 2,
+   "part_scheme": 0,
+   "triangles": 1620
+  },
+  {
+   "object": "MP_Shoulder_C.R",
+   "part_slot": "shoulders",
+   "part_index": 2,
+   "part_scheme": 0,
+   "triangles": 1620
+  },
+  {
+   "object": "MP_Shoulder_D.L",
+   "part_slot": "shoulders",
+   "part_index": 3,
+   "part_scheme": 0,
+   "triangles": 6708
+  },
+  {
+   "object": "MP_Shoulder_D.R",
+   "part_slot": "shoulders",
+   "part_index": 3,
+   "part_scheme": 0,
+   "triangles": 6708
+  },
+  {
+   "object": "MP_Shoulder_F.L",
+   "part_slot": "shoulders",
+   "part_index": 4,
+   "part_scheme": 0,
+   "triangles": 3084
+  },
+  {
+   "object": "MP_Shoulder_F.R",
+   "part_slot": "shoulders",
+   "part_index": 4,
+   "part_scheme": 0,
+   "triangles": 3084
+  },
+  {
+   "object": "MP_Skull",
+   "part_scheme": 0,
+   "triangles": 4212
+  },
+  {
+   "object": "MP_Sternum_A",
+   "part_slot": "torso",
+   "part_index": 0,
+   "part_scheme": 0,
+   "triangles": 748
+  },
+  {
+   "object": "MP_Thigh_B.L",
+   "part_slot": "legs",
+   "part_index": 1,
+   "part_scheme": 0,
+   "triangles": 5508
+  },
+  {
+   "object": "MP_Thigh_B.R",
+   "part_slot": "legs",
+   "part_index": 1,
+   "part_scheme": 0,
+   "triangles": 5508
+  },
+  {
+   "object": "MP_Thigh_C.L",
+   "part_slot": "legs",
+   "part_index": 2,
+   "part_scheme": 0,
+   "triangles": 3724
+  },
+  {
+   "object": "MP_Thigh_C.R",
+   "part_slot": "legs",
+   "part_index": 2,
+   "part_scheme": 0,
+   "triangles": 3724
+  },
+  {
+   "object": "MP_Thigh_D.L",
+   "part_slot": "legs",
+   "part_index": 3,
+   "part_scheme": 0,
+   "triangles": 4492
+  },
+  {
+   "object": "MP_Thigh_D.R",
+   "part_slot": "legs",
+   "part_index": 3,
+   "part_scheme": 0,
+   "triangles": 4492
+  },
+  {
+   "object": "MP_Thigh_F.L",
+   "part_slot": "legs",
+   "part_index": 4,
+   "part_scheme": 0,
+   "triangles": 7684
+  },
+  {
+   "object": "MP_Thigh_F.R",
+   "part_slot": "legs",
+   "part_index": 4,
+   "part_scheme": 0,
+   "triangles": 7684
+  },
+  {
+   "object": "MP_ThighCore.L",
+   "part_scheme": 0,
+   "triangles": 908
+  },
+  {
+   "object": "MP_ThighCore.R",
+   "part_scheme": 0,
+   "triangles": 908
+  },
+  {
+   "object": "MP_ThighPiston_A.L",
+   "part_slot": "legs",
+   "part_index": 0,
+   "part_scheme": 0,
+   "triangles": 1256
+  },
+  {
+   "object": "MP_ThighPiston_A.R",
+   "part_slot": "legs",
+   "part_index": 0,
+   "part_scheme": 0,
+   "triangles": 1256
+  },
+  {
+   "object": "MP_ThighPiston_C.L",
+   "part_slot": "legs",
+   "part_index": 2,
+   "part_scheme": 0,
+   "triangles": 1256
+  },
+  {
+   "object": "MP_ThighPiston_C.R",
+   "part_slot": "legs",
+   "part_index": 2,
+   "part_scheme": 0,
+   "triangles": 1256
+  },
+  {
+   "object": "MP_ThighShell_A.L",
+   "part_slot": "legs",
+   "part_index": 0,
+   "part_scheme": 0,
+   "triangles": 4848
+  },
+  {
+   "object": "MP_ThighShell_A.R",
+   "part_slot": "legs",
+   "part_index": 0,
+   "part_scheme": 0,
+   "triangles": 4848
+  },
+  {
+   "object": "MP_Thumb1.L",
+   "part_scheme": 0,
+   "triangles": 432
+  },
+  {
+   "object": "MP_Thumb1.R",
+   "part_scheme": 0,
+   "triangles": 432
+  },
+  {
+   "object": "MP_Thumb2.L",
+   "part_scheme": 0,
+   "triangles": 432
+  },
+  {
+   "object": "MP_Thumb2.R",
+   "part_scheme": 0,
+   "triangles": 432
+  },
+  {
+   "object": "MP_Thumb3.L",
+   "part_scheme": 0,
+   "triangles": 432
+  },
+  {
+   "object": "MP_Thumb3.R",
+   "part_scheme": 0,
+   "triangles": 432
+  },
+  {
+   "object": "MP_Toes.L",
+   "part_scheme": 0,
+   "triangles": 576
+  },
+  {
+   "object": "MP_Toes.R",
+   "part_scheme": 0,
+   "triangles": 576
+  },
+  {
+   "object": "MP_Torso_B",
+   "part_slot": "torso",
+   "part_index": 1,
+   "part_scheme": 0,
+   "triangles": 16680
+  },
+  {
+   "object": "MP_Torso_C",
+   "part_slot": "torso",
+   "part_index": 2,
+   "part_scheme": 0,
+   "triangles": 9460
+  },
+  {
+   "object": "MP_Torso_F",
+   "part_slot": "torso",
+   "part_index": 3,
+   "part_scheme": 0,
+   "triangles": 13272
+  },
+  {
+   "object": "MP_TorsoCore_A",
+   "part_slot": "torso",
+   "part_index": 0,
+   "part_scheme": 0,
+   "triangles": 2552
+  },
+  {
+   "object": "MP_UpperArm_B.L",
+   "part_slot": "arms",
+   "part_index": 1,
+   "part_scheme": 0,
+   "triangles": 3212
+  },
+  {
+   "object": "MP_UpperArm_B.R",
+   "part_slot": "arms",
+   "part_index": 1,
+   "part_scheme": 0,
+   "triangles": 3212
+  },
+  {
+   "object": "MP_UpperArm_C.L",
+   "part_slot": "arms",
+   "part_index": 2,
+   "part_scheme": 0,
+   "triangles": 3348
+  },
+  {
+   "object": "MP_UpperArm_C.R",
+   "part_slot": "arms",
+   "part_index": 2,
+   "part_scheme": 0,
+   "triangles": 3348
+  },
+  {
+   "object": "MP_UpperArm_D.L",
+   "part_slot": "arms",
+   "part_index": 3,
+   "part_scheme": 0,
+   "triangles": 2532
+  },
+  {
+   "object": "MP_UpperArm_D.R",
+   "part_slot": "arms",
+   "part_index": 3,
+   "part_scheme": 0,
+   "triangles": 2532
+  },
+  {
+   "object": "MP_UpperArm_F.L",
+   "part_slot": "arms",
+   "part_index": 4,
+   "part_scheme": 0,
+   "triangles": 3204
+  },
+  {
+   "object": "MP_UpperArm_F.R",
+   "part_slot": "arms",
+   "part_index": 4,
+   "part_scheme": 0,
+   "triangles": 3204
+  },
+  {
+   "object": "MP_UpperArmCore.L",
+   "part_scheme": 0,
+   "triangles": 1148
+  },
+  {
+   "object": "MP_UpperArmCore.R",
+   "part_scheme": 0,
+   "triangles": 1148
+  },
+  {
+   "object": "MP_UpperArmCore_A.L",
+   "part_slot": "arms",
+   "part_index": 0,
+   "part_scheme": 0,
+   "triangles": 1332
+  },
+  {
+   "object": "MP_UpperArmCore_A.R",
+   "part_slot": "arms",
+   "part_index": 0,
+   "part_scheme": 0,
+   "triangles": 1332
+  },
+  {
+   "object": "MP_UpperArmShell_A.L",
+   "part_slot": "arms",
+   "part_index": 0,
+   "part_scheme": 0,
+   "triangles": 2004
+  },
+  {
+   "object": "MP_UpperArmShell_A.R",
+   "part_slot": "arms",
+   "part_index": 0,
+   "part_scheme": 0,
+   "triangles": 2004
+  },
+  {
+   "object": "MP_Waist_B",
+   "part_slot": "hips",
+   "part_index": 1,
+   "part_scheme": 0,
+   "triangles": 1136
+  },
+  {
+   "object": "MP_Waist_C",
+   "part_slot": "hips",
+   "part_index": 2,
+   "part_scheme": 0,
+   "triangles": 896
+  },
+  {
+   "object": "MP_Waist_F",
+   "part_slot": "hips",
+   "part_index": 3,
+   "part_scheme": 0,
+   "triangles": 2972
+  },
+  {
+   "object": "MP_WaistCore",
+   "part_scheme": 0,
+   "triangles": 9824
+  },
+  {
+   "object": "MP_WaistPlates_A",
+   "part_slot": "hips",
+   "part_index": 0,
+   "part_scheme": 0,
+   "triangles": 1472
+  },
+  {
+   "object": "MP_Wrist.L",
+   "part_scheme": 0,
+   "triangles": 912
+  },
+  {
+   "object": "MP_Wrist.R",
+   "part_scheme": 0,
+   "triangles": 912
+  }
+ ],
+ "collections": [
+  "Collection",
+  "MP_Arm_A_Standard",
+  "MP_Arm_B_Gauntlet",
+  "MP_Arm_C_Blade",
+  "MP_Arm_D_Diva",
+  "MP_Arm_F_Feminine",
+  "MP_Clothes",
+  "MP_Ears_B_Blade",
+  "MP_Face_A_Calm",
+  "MP_Face_B_Raider",
+  "MP_Face_C_Lens",
+  "MP_Face_D_Diva",
+  "MP_Frame",
+  "MP_Hair_A_Slick",
+  "MP_Hair_B_Cables",
+  "MP_Hair_C_Panels",
+  "MP_Hair_D_Waves",
+  "MP_Hands",
+  "MP_Hips_A_Standard",
+  "MP_Hips_B_Belt",
+  "MP_Hips_C_Wing",
+  "MP_Hips_F_Feminine",
+  "MP_Jaw_A_Grille",
+  "MP_Jaw_B_Tusk",
+  "MP_Jaw_C_Guard",
+  "MP_Jaw_D_Lips",
+  "MP_Leg_A_Standard",
+  "MP_Leg_B_Armoured",
+  "MP_Leg_C_Runner",
+  "MP_Leg_D_Diva",
+  "MP_Leg_F_Feminine",
+  "MP_Rig",
+  "MP_Robot",
+  "MP_Shell",
+  "MP_Shoulder_A_Cap",
+  "MP_Shoulder_B_Pauldron",
+  "MP_Shoulder_C_Disc",
+  "MP_Shoulder_D_Diva",
+  "MP_Shoulder_F_Feminine",
+  "MP_Studio",
+  "MP_Swappable",
+  "MP_Torso_A_Standard",
+  "MP_Torso_B_Heavy",
+  "MP_Torso_C_Ribs",
+  "MP_Torso_F_Feminine",
+  "Robot"
+ ],
+ "texts": [
+  "mixamo_import.py",
+  "robot_wardrobe.py"
+ ],
+ "materials": [
+  "Dark",
+  "Floor",
+  "Material",
+  "MP_Accent",
+  "MP_Cable",
+  "MP_Cloth_Bodysuit",
+  "MP_Cloth_BodysuitPanel",
+  "MP_Cloth_BootLeather",
+  "MP_Cloth_BootSole",
+  "MP_Cloth_Brass",
+  "MP_Cloth_Brass 2s",
+  "MP_Cloth_ClearPVC",
+  "MP_Cloth_DetectiveBand",
+  "MP_Cloth_DetectiveCoat",
+  "MP_Cloth_DetectiveCoat 2s",
+  "MP_Cloth_DetectiveLeather",
+  "MP_Cloth_DetectiveLeather 2s",
+  "MP_Cloth_DetectiveLining",
+  "MP_Cloth_DetectiveLining 2s",
+  "MP_Cloth_DetectivePlate",
+  "MP_Cloth_DetectivePlate 2s",
+  "MP_Cloth_DetectiveShirt",
+  "MP_Cloth_DetectiveSole",
+  "MP_Cloth_DetectiveSole 2s",
+  "MP_Cloth_DetectiveTie",
+  "MP_Cloth_DetectiveTrousers",
+  "MP_Cloth_DetectiveVest",
+  "MP_Cloth_DivaBlue",
+  "MP_Cloth_DivaBlue 2s",
+  "MP_Cloth_DivaBrocade",
+  "MP_Cloth_DivaBrocade 2s",
+  "MP_Cloth_DivaFeather",
+  "MP_Cloth_DivaGem",
+  "MP_Cloth_DivaLining",
+  "MP_Cloth_DivaLining 2s",
+  "MP_Cloth_DivaRose",
+  "MP_Cloth_DivaRose 2s",
+  "MP_Cloth_Fishnet",
+  "MP_Cloth_GownNight",
+  "MP_Cloth_GownNight 2s",
+  "MP_Cloth_KnitPink",
+  "MP_Cloth_LatexBlack",
+  "MP_Cloth_MonkCowl",
+  "MP_Cloth_MonkRobe",
+  "MP_Cloth_MonkRobe 2s",
+  "MP_Cloth_MonkRope",
+  "MP_Cloth_MonkRope 2s",
+  "MP_Cloth_MonkTrim",
+  "MP_Cloth_MonkTrim 2s",
+  "MP_Cloth_MonkUnder",
+  "MP_Cloth_MonkUnder 2s",
+  "MP_Cloth_NeonCyan",
+  "MP_Cloth_NeonCyan 2s",
+  "MP_Cloth_NeonPink",
+  "MP_Cloth_NeonPink 2s",
+  "MP_Cloth_NeonViolet",
+  "MP_Cloth_NeonViolet 2s",
+  "MP_Cloth_RainEdge",
+  "MP_Cloth_RainEdge 2s",
+  "MP_Cloth_SatinCrimson",
+  "MP_Cloth_SatinCrimson 2s",
+  "MP_Cloth_SatinLining",
+  "MP_Cloth_SatinLining 2s",
+  "MP_Cloth_SkirtBlack",
+  "MP_Cloth_SkirtBlack 2s",
+  "MP_Cloth_Stocking",
+  "MP_Cloth_Strap",
+  "MP_Cloth_Strap 2s",
+  "MP_Cloth_StreetHoodie",
+  "MP_Cloth_StreetJoggers",
+  "MP_Cloth_StreetNeon",
+  "MP_Cloth_StreetRib",
+  "MP_Cloth_StreetShoe",
+  "MP_Cloth_StreetWhite",
+  "MP_Cloth_Synthetic",
+  "MP_Cloth_SyntheticPanel",
+  "MP_Cloth_TechPlate",
+  "MP_Cloth_Techwear",
+  "MP_Cloth_VisorGlass",
+  "MP_Eyes",
+  "MP_Frame",
+  "MP_Glow",
+  "MP_Hair",
+  "MP_Rubber",
+  "MP_Shell",
+  "MP_ShellDark",
+  "MP_Steel",
+  "MP_Steel 2s",
+  "MP_Voice",
+  "Neon Cyan",
+  "Neon Pink",
+  "Paint",
+  "Steel"
+ ],
+ "images": [
+  [
+   "MP_Accent_BaseColor",
+   [
+    1024,
+    1024
+   ]
+  ],
+  [
+   "MP_Accent_ORM",
+   [
+    1024,
+    1024
+   ]
+  ],
+  [
+   "MP_Blasted_Normal",
+   [
+    1024,
+    1024
+   ]
+  ],
+  [
+   "MP_Brushed_Normal",
+   [
+    1024,
+    1024
+   ]
+  ],
+  [
+   "MP_Cloth_Damask",
+   [
+    1024,
+    1024
+   ]
+  ],
+  [
+   "MP_Cloth_Knit_Normal",
+   [
+    1024,
+    1024
+   ]
+  ],
+  [
+   "MP_Cloth_Leather_Normal",
+   [
+    1024,
+    1024
+   ]
+  ],
+  [
+   "MP_Cloth_Mottle",
+   [
+    1024,
+    1024
+   ]
+  ],
+  [
+   "MP_Cloth_Net",
+   [
+    1024,
+    1024
+   ]
+  ],
+  [
+   "MP_Cloth_Twill_Normal",
+   [
+    1024,
+    1024
+   ]
+  ],
+  [
+   "MP_Cloth_Weave_Normal",
+   [
+    1024,
+    1024
+   ]
+  ],
+  [
+   "MP_Frame_BaseColor",
+   [
+    1024,
+    1024
+   ]
+  ],
+  [
+   "MP_Frame_ORM",
+   [
+    1024,
+    1024
+   ]
+  ],
+  [
+   "MP_Hair_BaseColor",
+   [
+    1024,
+    1024
+   ]
+  ],
+  [
+   "MP_Hair_ORM",
+   [
+    1024,
+    1024
+   ]
+  ],
+  [
+   "MP_Polished_Normal",
+   [
+    1024,
+    1024
+   ]
+  ],
+  [
+   "MP_Shell_BaseColor",
+   [
+    1024,
+    1024
+   ]
+  ],
+  [
+   "MP_Shell_ORM",
+   [
+    1024,
+    1024
+   ]
+  ],
+  [
+   "MP_ShellDark_BaseColor",
+   [
+    1024,
+    1024
+   ]
+  ],
+  [
+   "MP_ShellDark_ORM",
+   [
+    1024,
+    1024
+   ]
+  ],
+  [
+   "MP_Steel_BaseColor",
+   [
+    1024,
+    1024
+   ]
+  ],
+  [
+   "MP_Steel_ORM",
+   [
+    1024,
+    1024
+   ]
+  ],
+  [
+   "MP_StudioHDRI",
+   [
+    1024,
+    512
+   ]
+  ],
+  [
+   "Viewer Node",
+   [
+    256,
+    256
+   ]
+  ]
+ ],
+ "blender": "5.3.1",
+ "lod_levels": [
+  "(0.5, 0.7, 0, 0.0)",
+  "(1.5, 2.0, 9, 0.03)",
+  "(4.0, 3.8, 22, 0.08)",
+  "(9.0, 7.5, 45, 0.15)",
+  "(20.0, 15.0, 0.93, 0.2, 75)",
+  "(45.0, 36.0, 0.84, 0.25, 125)"
+ ]
+}
