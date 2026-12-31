@@ -72,8 +72,8 @@ void SelectionOutline::Draw(std::span<const InstanceGroupCommand> crowds, const 
     glClear(GL_DEPTH_BUFFER_BIT);
     maskShader_.Use();
     glUniformMatrix4fv(maskShader_.GetUniformLocation("gVC"), 1, GL_FALSE, glm::value_ptr(viewProjection));
-    renderer_.RenderGroups(crowds, maskBindings_, Frustum::FromViewProjection(viewProjection),
-                           LodSettings::FromCamera(camera, 1.0F), &maskShader_);
+    renderer_.RenderGroups(crowds, Frustum::FromViewProjection(viewProjection), LodSettings::FromCamera(camera, 1.0F),
+                           [this](const Material&) { return GroupShader{maskShader_, maskBindings_}; });
 
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
     glDepthMask(GL_FALSE);

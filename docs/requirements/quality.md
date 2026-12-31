@@ -31,7 +31,7 @@ On the development PC on 2026-12-29, with the civic centre (REQ-302 to REQ-317),
 | 10000 robots, 3 days | 1314 | 59 ms | 1.4 s | 54 MB |
 | 30000 robots, 1 day | 161 | 595 ms | 17.2 s | 135 MB |
 
-- On 2026-12-31 the street at noon took 21.0, 20.4, 19.1 and 19.6 ms in the new cities of seeds 1, 3, 4 and 6, half of it the shadows of robots. The city of seed 1 had shown a wall there before REQ-330 changed its layout. With NEE pull requests 110 and 111 it takes 15.4, 15.4, 14.9 and 14.9 ms.
+- On 2026-12-31 the street at noon took 21.0, 20.4, 19.1 and 19.6 ms in the new cities of seeds 1, 3, 4 and 6, half of it the shadows of robots. The city of seed 1 had shown a wall there before REQ-330 changed its layout. Since the engine culls all groups of robots together (NEE pull requests 110 and 111) it takes 15 to 16.8 ms by what else the machine does: the closest of the views to its limit.
 - The big city stands in for the grown city measured on 2026-12-28 (18.0, 21.3, 18.8 and 17.8 ms at noon), whose save no longer loads: `mechapunk-sim --seed 1 --robots 50000 --minutes 1920 --save FILE`, 1014 buildings. It is heavier than a grown one; before the centre the same command gave 28 to 32 ms at noon. A town of 1000 days (seed 1, 263 buildings, 2982 robots) takes 8.9 to 21.4 ms.
 - Another program that holds the graphics card, even an idle one with 11 GB of its memory, makes the pictures 10 to 20% slower: close it before measuring.
 - The first views timed after a start take up to twice as long (20 ms instead of 9), so the check draws a round of all views before it times.
