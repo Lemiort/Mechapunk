@@ -92,8 +92,8 @@ struct GoodsSettings {
     // Units a maker makes before it may change over; of body parts, tools and
     // batteries a tenth.
     std::int64_t batchUnits{40};
-    // Units a maker has room for beside its own tools; a body part, tool or
-    // battery takes the room of ten.
+    // Units a maker has room for, for every ten places it has, beside its own
+    // tools; a body part, tool or battery takes the room of ten.
     std::int64_t makerStorage{200};
 
     // Racks each robot of a warehouse looks after, and the units of space it

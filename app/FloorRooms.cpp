@@ -41,6 +41,7 @@ struct SpotForm {
     Pose pose{Pose::Standing};
     float lift{0.0F};
     bool counter{false};
+    bool before{false};  // Standing on the floor before its front, facing it.
 };
 
 // REQ-136
@@ -64,9 +65,10 @@ std::optional<SpotForm> FormOf(Ornament ornament) {
             return SpotForm{.pose = Pose::Sitting, .lift = 0.335F};
         // Standing at the piece: no working pose exists (Props.hpp:102).
         case Ornament::Desk:
+            return SpotForm{};
         case Ornament::Workbench:
         case Ornament::Machine:
-            return SpotForm{};
+            return SpotForm{.before = true};
         // The staff stand behind the counter, facing its front.
         case Ornament::ShopCounter:
         case Ornament::BarCounter:
@@ -214,14 +216,15 @@ void PatchRoom(RoomPlan& room, const sim::Room& source, const LabUnit& unit,
             continue;
         }
         Spot spot;
-        if (form->counter) {
+        if (form->counter || form->before) {
             // Behind the counter: past its box on the side its front does
-            // not face, facing the room the way the counter does.
+            // not face, facing the room the way the counter does. Before a
+            // machine: past its front, facing it.
             const glm::vec3 front = FrontOf(piece.facing);
             const float half = std::abs(front.x) > 0.5F
                                    ? (piece.maximum.x - piece.minimum.x) * 0.5F
                                    : (piece.maximum.z - piece.minimum.z) * 0.5F;
-            spot.position = centre - front * (half + 0.3F);
+            spot.position = centre + front * (form->before ? half + 0.3F : -(half + 0.3F));
         } else {
             spot.position = {centre.x, form->lift, centre.z};
         }
@@ -230,7 +233,13 @@ void PatchRoom(RoomPlan& room, const sim::Room& source, const LabUnit& unit,
         if (!OnFloor(plate, spot.position.x, spot.position.z)) {
             continue;
         }
-        spot.yawDegrees = YawFacing(piece.facing);
+        // No place at a machine whose front is taken: the free floor has more.
+        if (form->before && (AnyInside(walls, spot.position.x, spot.position.z) ||
+                             AnyInside(furniture, spot.position.x, spot.position.z) || spot.position.x <= rect.x0 ||
+                             spot.position.x >= rect.x1 || spot.position.z <= rect.z0 || spot.position.z >= rect.z1)) {
+            continue;
+        }
+        spot.yawDegrees = YawFacing(form->before ? static_cast<std::uint8_t>(piece.facing + 2U) : piece.facing);
         spot.pose = form->pose;
         spot.approach = {door, ByPiece(piece, door)};
         if (form->counter) {

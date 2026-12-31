@@ -17,16 +17,21 @@ namespace mechapunk::sim::city_build {
 void PlaceWorkspaces(Building& building, std::string_view workspace,
                      EntityIdAllocator& ids, std::uint32_t deskArea) {
     std::uint32_t named = 0;
+    std::uint32_t offices = 0;
     const LabInterior interior = PlanInterior(WorkplacePlanParams(building));
     // The plan holds the floors with rooms only (a machine floor's are not
     // there), so each plan carries the floor it stands on.
     for (const LabFloorPlan& plan : interior.floors) {
         for (const std::size_t zone : WorkspaceRoomsOfFloor(building, plan)) {
+            // A factory's lines stand in its machine hall, its offices make nothing.
+            // REQ-324
+            const bool office = building.style == BuildingStyle::Factory && plan.units[zone].kind != LabSpace::Production;
             building.rooms.push_back({.id = ids.Allocate(),
-                                      .name = std::format("{} {}", workspace, ++named),
+                                      .name = office ? std::format("Works Office {}", ++offices) : std::format("{} {}", workspace, ++named),
                                       .kind = RoomKind::Workspace,
                                       .floor = plan.floor,
-                                      .capacity = WorkspaceCapacity(plan.units[zone], deskArea)});
+                                      .capacity = WorkspaceCapacity(plan.units[zone], deskArea),
+                                      .unit = static_cast<std::uint32_t>(zone)});
         }
     }
 }

@@ -24,8 +24,8 @@ struct StoredGoods {
 };
 
 // The cartons on the floors of `building` with `floor` open. A building with a
-// machine hall has the goods of all its makers there, for a factory's rooms are
-// cut from the offices before the hall; in any other each room has its own.
+// machine hall has the goods of all its makers there: a factory's offices made
+// them in older cities (REQ-324). In any other each room has its own.
 // `rooms`: the open floor's (`RoomsOfFloor`); `massing`: for its doors.
 [[nodiscard]] CartonLoad CartonsInRooms(const sim::Building& building, const InteriorReplan& replan, std::span<const KitPiece> massing,
                                         std::span<const RoomPlan> rooms, std::uint32_t floor, const StoredGoods& goods);

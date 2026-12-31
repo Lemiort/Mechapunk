@@ -8,6 +8,8 @@
 
 #include <gtest/gtest.h>
 
+#include <algorithm>
+
 #include <optional>
 
 #include <array>
@@ -20,6 +22,7 @@
 #include "mechapunk/sim/City.hpp"
 #include "mechapunk/sim/Metro.hpp"
 #include "mechapunk/sim/Random.hpp"
+#include "mechapunk/sim/Trade.hpp"
 #include "mechapunk/sim/architect/PlanRooms.hpp"
 
 namespace sim = mechapunk::sim;
@@ -275,4 +278,33 @@ TEST(CityWorkplaces, AWorkplacesHeightIsTheLeastThatCovers) {
         }
     }
     EXPECT_GT(workplaces, 0U);
+}
+
+// REQ-324: a factory works at the machines of its hall, on the ground floor,
+// and its offices make nothing.
+TEST(City, FactoriesWorkInTheirMachineHall) {
+    int factories = 0;
+    for (const std::uint64_t seed : {1ULL, 9ULL}) {
+        for (const sim::Building& building : Generate(seed, 10000).buildings) {
+            if (building.style != sim::BuildingStyle::Factory) {
+                continue;
+            }
+            ++factories;
+            const auto interior = mechapunk::PlanInterior(mechapunk::WorkplacePlanParams(building));
+            EXPECT_EQ(std::ranges::count_if(building.rooms, sim::MakesGoods), 1) << building.name;
+            for (const sim::Room& room : building.rooms) {
+                const auto plan = std::ranges::find(interior.floors, room.floor, &mechapunk::LabFloorPlan::floor);
+                ASSERT_NE(plan, interior.floors.end());
+                ASSERT_LT(room.unit, plan->units.size());
+                const bool hall = plan->units[room.unit].kind == mechapunk::LabSpace::Production;
+                EXPECT_EQ(sim::MakesGoods(room), hall) << building.name << ", " << room.name;
+                EXPECT_EQ(room.name.starts_with("Works Office"), !hall) << room.name;
+                if (hall) {
+                    EXPECT_EQ(room.floor, 0U);
+                    EXPECT_GE(room.capacity, 20U) << building.name;
+                }
+            }
+        }
+    }
+    EXPECT_GT(factories, 3);
 }

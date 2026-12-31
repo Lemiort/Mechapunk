@@ -132,8 +132,7 @@ inline constexpr std::array kFilledTrades{"Smelting", "Assembly", "Service",
 // generation cuts them (`WorkspaceRoomsOfFloor`, a bar opened in the
 // ground floor's second), a habitat's ground-floor shops and the homes of
 // its floors (`HomesOfFloor`) - so every plan shape is laid out and walked,
-// whatever the test cities happen to hold. A workplace's rooms save no unit
-// (generation leaves it 0), a habitat's their own.
+// whatever the test cities happen to hold. Every room saves its unit.
 inline sim::Building Filled(sim::BuildingStyle style, sim::BuildingKind kind,
                             std::uint32_t floors) {
     sim::Building building;
@@ -165,13 +164,13 @@ inline sim::Building Filled(sim::BuildingStyle style, sim::BuildingKind kind,
         }
         if (kind == sim::BuildingKind::Workplace) {
             std::uint32_t index = 0;
-            for ([[maybe_unused]] const std::size_t zone :
+            for (const std::size_t zone :
                  WorkspaceRoomsOfFloor(building, floorPlan)) {
                 const bool bar = floor == 0 && index == 1;
                 add(floor, bar ? sim::RoomKind::Bar : sim::RoomKind::Workspace,
                     std::string(kFilledTrades.at((floor + index) % kFilledTrades.size())) +
                         " floor",
-                    6, sim::ApartmentClass::None, 0);
+                    6, sim::ApartmentClass::None, static_cast<std::uint32_t>(zone));
                 ++index;
             }
         } else if (floor == 0) {

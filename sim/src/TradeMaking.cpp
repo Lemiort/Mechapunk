@@ -154,6 +154,10 @@ std::int64_t TradeRules::Spare(const Room& maker, const Good& good) {
     return std::max<std::int64_t>(0, Count(maker.id, good) - own);
 }
 
+std::int64_t TradeRules::StorageOf(const Room& maker) const {
+    return state_.settings.goods.makerStorage * std::max<std::int64_t>(1, (static_cast<std::int64_t>(maker.capacity) + 9) / 10);
+}
+
 std::int64_t TradeRules::StorageUsed(const Room& maker) {
     std::int64_t used = 0;
     for (const std::uint32_t at : At(maker.id)) {
@@ -227,7 +231,7 @@ void TradeRules::MakeGoods() {
                     break;
                 }
                 const std::int64_t units = BatchOf(state_.settings, scarcest->good.kind);
-                if (used > 0 && used + (units * SpaceOf(scarcest->good.kind)) > state_.settings.goods.makerStorage) {
+                if (used > 0 && used + (units * SpaceOf(scarcest->good.kind)) > StorageOf(*crew.room)) {
                     break;  // Full: the rest of the hour is idle.
                 }
                 batch->kind = scarcest->good.kind;

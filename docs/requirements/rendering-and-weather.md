@@ -9,7 +9,7 @@ REQ coverage: REQ-133..REQ-139, REQ-202..REQ-209, REQ-213..REQ-218.
 - REQ-133 | Save format v73: a construction-raised building records the home demand each floor's plan read (a floor-to-demand list, empty for generated buildings); the v73 fixture loads and round-trips. | sim/include/mechapunk/sim/City.hpp, sim/src/ConstructionFloors.cpp
 - REQ-134 | [visual] Opening a building re-plans its interior as the sim cut it and draws the lab's cutaway - walls, doors and furniture at the cut height - replacing the old wall boxes. | app/CityInteriors.cpp
 - REQ-135 | Room picking tiles are the plan's unit rectangles; each saved home or store room's unit index matches its floor's re-planned units by class/shop. | app/CityInteriors.cpp, tests/InteriorCutTests.cpp
-- REQ-136 | Robots stand at the room's furniture: residents sleep on beds, sitters on sofas or chairs, workers at desks, workbenches or machines, staff behind counters. | app/FloorRooms.cpp
+- REQ-136 | Robots stand at the room's furniture: residents sleep on beds, sitters on sofas or chairs, workers at desks or before workbenches and machines, facing them, staff behind counters. | app/FloorRooms.cpp
 - REQ-137 | Every room's way runs from its spot through the unit door, floor openings, the core, the stair and the lobby out to the pavement, crossing no wall. | app/PlanWays.hpp
 - REQ-138 | [visual] The cutaway's massing walls, slab, lamps and lift cars are drawn from the kit pieces and the plan's shafts; the open floor's window glass is transparent. | app/CityInteriors.cpp
 - REQ-139 | [historical-proof] The old floor-plan pipeline (Interior*, Massing, Plates, PlanFloor) is deleted; rooms, spots, tiles and ways come from the re-planned units. | app/FloorRooms.cpp

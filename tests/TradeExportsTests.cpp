@@ -90,6 +90,8 @@ TEST(TradeExports, OnlyAFullMakerExports) {
                                             [](const sim::RoomRef& each) { return sim::MakesGoods(*each.room); });
     ASSERT_NE(maker, town.Rooms().RoomsOfKind(sim::RoomKind::Workspace).end());
     const sim::Room& room = *maker->room;
+    // Room for goods goes by its places: 200 units for every ten.
+    const std::int64_t storage = town.State().settings.goods.makerStorage * ((room.capacity + 9) / 10);
     const auto exports = [&] {
         return std::ranges::count_if(town.State().trade.deliveries, [&](const sim::Delivery& each) {
             return town.Rooms().Find(each.to)->room->kind == sim::RoomKind::Customs;
@@ -99,10 +101,10 @@ TEST(TradeExports, OnlyAFullMakerExports) {
         trade.Put({.kind = sim::ItemKind::Meal, .material = sim::Material::Synthfood, .count = count, .owner = room.owner,
                    .place = sim::ItemPlace::Room, .where = room.id});
     };
-    put(100);
+    put(static_cast<std::uint32_t>(storage / 2));
     trade.OrderExports();
     EXPECT_EQ(exports(), 0) << "it has room left";
-    put(60);
+    put(static_cast<std::uint32_t>(storage * 3 / 10));
     trade.OrderExports();
     EXPECT_EQ(exports(), 1);
     trade.OrderExports();

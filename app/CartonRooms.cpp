@@ -14,8 +14,8 @@ namespace {
 constexpr std::size_t kMostPallets = 40;
 
 // The machine hall of a building, where the goods of all its makers stand: a
-// factory's rooms are cut from the offices before its hall. None in a building
-// of offices alone, where each room keeps its own.
+// factory's offices made them in older cities (REQ-324). None in a building of
+// offices alone, where each room keeps its own.
 struct Hall {
     std::uint32_t floor{};
     RoomPlan plan;

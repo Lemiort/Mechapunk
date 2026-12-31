@@ -77,8 +77,15 @@ TEST(PlaceRules, RobotsTakeTheirPlacesAtTheFurniture) {
                     const KitPiece* at = nullptr;
                     for (const KitPiece* piece : furniture) {
                         const glm::vec3 middle = (piece->minimum + piece->maximum) * 0.5F;
-                        if (behindCounter) {
-                            const bool counter = piece->ornament == Ornament::ShopCounter ||
+                        const bool machine = piece->ornament == Ornament::Machine || piece->ornament == Ornament::Workbench;
+                        if (machine) {
+                            // Nobody stands in one: a robot works before it.
+                            const bool inside = spot.position.x > piece->minimum.x && spot.position.x < piece->maximum.x &&
+                                                spot.position.z > piece->minimum.z && spot.position.z < piece->maximum.z;
+                            EXPECT_FALSE(inside) << building.name;
+                        }
+                        if (behindCounter || machine) {
+                            const bool counter = machine || piece->ornament == Ornament::ShopCounter ||
                                                  piece->ornament == Ornament::BarCounter ||
                                                  piece->ornament == Ornament::FoodCounter;
                             // Its yaw is the way the counter faces: the counter is before it.
@@ -86,7 +93,7 @@ TEST(PlaceRules, RobotsTakeTheirPlacesAtTheFurniture) {
                             const glm::vec3 to = middle - spot.position;
                             const float ahead = (to.x * std::sin(yaw)) + (to.z * std::cos(yaw));
                             const float aside = (to.x * std::cos(yaw)) - (to.z * std::sin(yaw));
-                            if (counter && ahead > 0.0F && ahead < 2.0F && std::abs(aside) < 0.01F) {
+                            if (counter && machine != behindCounter && ahead > 0.0F && ahead < 2.0F && std::abs(aside) < 0.01F) {
                                 at = piece;
                             }
                         } else if (std::abs(middle.x - spot.position.x) < 0.001F &&

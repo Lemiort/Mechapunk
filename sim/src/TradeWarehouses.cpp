@@ -134,7 +134,7 @@ void TradeRules::OrderExports() {
                 }
                 const auto target = std::ranges::find(kept->second, supply.good, &GoodTarget::good);
                 spare -= 2 * (target != kept->second.end() ? target->count : 0);
-            } else if (StorageUsed(*offer.room) * 4 < state_.settings.goods.makerStorage * 3) {
+            } else if (StorageUsed(*offer.room) * 4 < StorageOf(*offer.room) * 3) {
                 continue;  // It has room to work on.
             }
             const std::int64_t count = std::min(spare, std::min(load, space) / SpaceOf(supply.good.kind));

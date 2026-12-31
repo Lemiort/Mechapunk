@@ -379,6 +379,8 @@ std::vector<std::size_t> WorkspaceRoomsOfFloor(const sim::Building& building,
     if (plan.floor >= building.floors) {
         return {};
     }
+    // A factory works at the machines of its hall before the offices. REQ-324
+    std::ranges::stable_partition(zones, [&](std::size_t zone) { return plan.units[zone].kind == LabSpace::Production; });
     const std::uint32_t frames = WorkspacesOnFloor(building, plan.floor);
     if (zones.size() > frames) {
         zones.resize(frames);
