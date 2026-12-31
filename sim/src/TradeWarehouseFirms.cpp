@@ -14,16 +14,9 @@
 namespace mechapunk::sim {
 namespace {
 
-// Averages run over about a week.
-constexpr std::int64_t kWindow = 7;
-// Nights a new warehouse has to fill its racks before it is judged.
-constexpr std::uint32_t kFirstNights = 14;
-// Nights a closing one has to sell what it holds.
-constexpr std::uint32_t kLastNights = 30;
-// Per cent of the trade past the warehouses that a new one counts on.
-constexpr std::int64_t kTradeCounted = 75;
-
-std::int64_t Averaged(std::int64_t average, std::int64_t today) { return ((average * (kWindow - 1)) + today) / kWindow; }
+std::int64_t Averaged(const GoodsSettings& goods, std::int64_t average, std::int64_t today) {
+    return ((average * (goods.warehouseAverageDays - 1)) + today) / goods.warehouseAverageDays;
+}
 
 bool HasRacks(const Building& building) { return std::ranges::any_of(building.rooms, IsWarehouse); }
 
@@ -79,11 +72,11 @@ void TradeRules::ReviewWarehouses() {
     WarehouseBooks* worst = nullptr;
     for (WarehouseBooks& each : trade.warehouses) {
         each.yesterday = std::exchange(each.today, {});
-        each.profitAverage = Averaged(each.profitAverage, each.yesterday.Profit());
+        each.profitAverage = Averaged(goods, each.profitAverage, each.yesterday.Profit());
         ++each.nights;
-        young = young || each.nights < kFirstNights;
+        young = young || each.nights < goods.warehouseFirstNights;
         closing = closing || each.closing;
-        each.lossNights = each.nights >= kFirstNights && each.profitAverage < 0 ? each.lossNights + 1 : 0;
+        each.lossNights = each.nights >= goods.warehouseFirstNights && each.profitAverage < 0 ? each.lossNights + 1 : 0;
         if (each.lossNights >= goods.warehouseCloseNights && (worst == nullptr || each.profitAverage < worst->profitAverage)) {
             worst = &each;
         }
@@ -96,7 +89,7 @@ void TradeRules::ReviewWarehouses() {
     for (const WarehouseBooks& each : trade.warehouses) {
         const Building& building = *standing(each.building);
         const bool empty = std::ranges::all_of(building.rooms, [&](const Room& room) { return At(room.id).empty(); });
-        if (each.closing && (empty || each.nights >= kLastNights)) {
+        if (each.closing && (empty || each.nights >= goods.warehouseLastNights)) {
             PullDown(building);
         }
     }
@@ -104,8 +97,8 @@ void TradeRules::ReviewWarehouses() {
     // What the city bought past its warehouses, as far as they had no hands for it.
     const std::int64_t missed = std::max<std::int64_t>(0, trade.missedUnits - idle);
     const std::int64_t income = trade.missedUnits > 0 ? trade.missedIncome * missed / trade.missedUnits : 0;
-    trade.missedUnitsAverage = Averaged(trade.missedUnitsAverage, missed);
-    trade.missedIncomeAverage = Averaged(trade.missedIncomeAverage, income);
+    trade.missedUnitsAverage = Averaged(goods, trade.missedUnitsAverage, missed);
+    trade.missedIncomeAverage = Averaged(goods, trade.missedIncomeAverage, income);
     trade.missedUnits = trade.missedIncome = 0;
     const std::optional<WarehousePlan> wanted = WarehouseWanted();
     const bool rising = std::ranges::contains(state_.projects, ProjectReason::WarehousePays, &Project::reason);
@@ -118,8 +111,8 @@ std::optional<WarehousePlan> TradeRules::WarehouseWanted() const {
     const std::int64_t margin = std::max<std::int64_t>(1, state_.settings.goods.warehouseMarginPercent);
     // With care: not all of that trade will come to it, and couriers that are
     // cheap today will ask the usual again.
-    const std::int64_t units = trade.missedUnitsAverage * kTradeCounted / 100;
-    const std::int64_t income = trade.missedIncomeAverage * kTradeCounted / 100;
+    const std::int64_t units = trade.missedUnitsAverage * state_.settings.goods.warehouseTradePercent / 100;
+    const std::int64_t income = trade.missedIncomeAverage * state_.settings.goods.warehouseTradePercent / 100;
     return BestWarehouse({.units = units,
                           .cost = income * 100 / margin,
                           .income = income - (units * std::max(trade.courierFee, state_.settings.delivery.fee) / load)},

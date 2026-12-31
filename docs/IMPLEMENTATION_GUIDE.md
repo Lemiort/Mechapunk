@@ -5,7 +5,7 @@ with a small context (about 57k tokens): everything is split so one step of
 one task needs only this guide, one feature file of `docs/requirements/`
 and one module.
 
-State as of 2026-12-29: save version 95, game version 0.95.0, 967 tests
+State as of 2026-12-31: save version 103, game version 0.103.0, 1,095 tests
 passing (`sim_tests`, `layout_tests` and `ContextBudget`; ctest counts them
 individually, the slowest is a settings sweep of about a minute).
 
@@ -475,7 +475,7 @@ later tasks changed the code they name, and say so.
 | OA. Open arrivals: a growing town takes as many newcomers as it has beds, jobs and train seats for (done 2026-12-29, save 95) | `specs/009-open-arrivals/`; REQ-318 | newcomers, life-cycle | yes |
 | HG. Hall glass: one painted hall behind the glass of City Hall, malls, cinemas and theaters (done 2026-12-29; the user was shown the pictures) | `specs/010-hall-glass/`; REQ-319 | hall-glass (new) | no |
 | GS. Special buildings in growing towns: malls, cinemas and theaters by population, workplaces of every kind (done 2026-12-30, save 96) | `specs/011-grown-specials/`; REQ-253, REQ-254, REQ-256, REQ-257, REQ-320, REQ-321 | construction-venues (new), city-fit-out (new), construction, units | yes |
-| P. Items (paused): P0-P2c done (items saved and stocked, nothing uses them); to be planned again later as items' production and distribution | git history: `docs/tasks/P-items.md`; paused: REQ-263 | items | - |
+| P. Items: made, brought, sold and used since 2026-12-30 (goods and customs, save 98 to 103); dropped body parts and clothes are left (REQ-263, paused) | `specs/012-goods-and-customs/`; REQ-322..REQ-330 | items, goods | yes, but REQ-263 |
 
 ## 9. Detail pages (the pattern from task A)
 

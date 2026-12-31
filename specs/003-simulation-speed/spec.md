@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-24
 
-**Status**: Draft
+**Status**: Implemented
 
 **Input**: User description: "Increase simulation speed: faster metro ride lookups, no repeated trip planning, midnight stall, frame publishing during fast-forward, venue scoring data layout; output-preserving (byte-identical saves)"
 

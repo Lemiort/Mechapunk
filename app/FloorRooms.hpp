@@ -25,10 +25,9 @@ struct RoomUnit {
 // The unit each room of `plan`'s floor stands in, in the building's room
 // order. A room's saved `unit` is kept when its space fits the room - a home
 // unit for an apartment, a shop or an open workspace zone for any other room
-// - and no earlier room of the floor holds it already. Every other room - a
-// workplace's workspaces, crew rooms and site offices save none, and a
-// ground-floor room keeps a stale index through the kind changes of
-// `CloseUnit`/`OpenUnit` - takes the floor's next free open zone
+// - and no earlier room of the floor holds it already. Every other room - crew
+// rooms and site offices save none, and a ground-floor room keeps a stale
+// index through the kind changes of `CloseUnit`/`OpenUnit` - takes the floor's next free open zone
 // (`WorkspaceZonesOfFloor`'s order), then its next free shop, in room order:
 // a workplace's workspaces stand in the zones `WorkspaceRoomsOfFloor` cut
 // them from, in order. An apartment takes no unit but its own. No save

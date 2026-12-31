@@ -124,6 +124,23 @@ TEST(TradeMaking, TheScarcestIsMadeFirst) {
     }
 }
 
+// A factory short of hands stays a factory; any other workspace closes.
+// REQ-324
+TEST(TradeMaking, AFactoryShortOfHandsKeepsItsHall) {
+    Scene scene(0);
+    scene.stage.State().settings.venues.closeAfterNights = 1;
+    scene.stage.State().settings.venues.lowUnemploymentPercent = 100;
+    scene.stage.State().settings.venues.openUnitPercent = 0;
+    const sim::EntityId home = scene.stage.Home(2);
+    scene.stage.Robot({.home = home, .job = scene.diner});
+    const sim::EntityId workshop = scene.stage.AddRoom(scene.factory, {.name = "Workshop", .kind = sim::RoomKind::Workspace, .capacity = 10});
+    sim::World world = scene.stage.Build();
+    world.RunFor(3 * sim::kMinutesPerDay);
+    EXPECT_EQ(In(world, workshop).kind, sim::RoomKind::VacantStore);
+    EXPECT_EQ(In(world, scene.factory).kind, sim::RoomKind::Workspace);
+    EXPECT_TRUE(sim::MakesGoods(In(world, scene.factory)));
+}
+
 // FR-013: a full maker stops, and goes on when something has left.
 TEST(TradeMaking, AFullMakerStops) {
     Scene scene(4);

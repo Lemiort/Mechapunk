@@ -92,9 +92,11 @@ struct GoodsSettings {
     // Units a maker makes before it may change over; of body parts, tools and
     // batteries a tenth.
     std::int64_t batchUnits{40};
-    // Units a maker has room for, for every ten places it has, beside its own
-    // tools; a body part, tool or battery takes the room of ten.
+    // Units a maker has room for, for every `makerStoragePlaces` places it has or
+    // part of them, beside its own tools; a body part, tool or battery takes the
+    // room of ten.
     std::int64_t makerStorage{200};
+    std::int64_t makerStoragePlaces{10};
 
     // Racks each robot of a warehouse looks after, and the units of space it
     // sends out in a day.
@@ -108,6 +110,22 @@ struct GoodsSettings {
     std::int64_t warehouseDays{7};
     // Nights in the red after which a warehouse closes.
     std::int64_t warehouseCloseNights{21};
+    // Nights a new one has to fill its racks before it is judged, and nights a
+    // closing one has to sell what it holds.
+    std::int64_t warehouseFirstNights{14};
+    std::int64_t warehouseLastNights{30};
+    // Days the averages of its profit and of the trade past the warehouses run
+    // over.
+    std::int64_t warehouseAverageDays{7};
+    // Of that trade, what a new warehouse counts on, in percent, and the days of
+    // it whose goods it buys at first.
+    std::int64_t warehouseTradePercent{75};
+    std::int64_t warehouseStartDays{2};
+    // What a new city expects before it has traded: the units of space 100
+    // robots use in a day, and the price of 100 units. Measured in cities of
+    // 10,000 robots.
+    std::int64_t unitsPer100Robots{110};
+    std::int64_t pricePer100Units{350};
     // Of what a room should have, in percent: at this much it orders more.
     std::int64_t reorderPercent{50};
 
@@ -125,6 +143,8 @@ struct DeliverySettings {
     // Robots of the city for each courier's place and for each depot.
     std::int64_t robotsPerCourier{160};
     std::int64_t robotsPerDepot{2500};
+    // Deliveries a day for each of its couriers at which a depot takes on more.
+    std::int64_t tripsForMore{8};
     // A delivery that waited longer than this is late. After two nights with a
     // quarter of those that wait late, another depot opens.
     std::int64_t lateHours{24};

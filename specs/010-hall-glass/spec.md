@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-29
 
-**Status**: Ready
+**Status**: Implemented
 
 **Input**: User description: "Special glass for panoramic windows that have no rooms behind them: painted halls for City Hall, malls, cinemas and theaters"
 

@@ -33,7 +33,7 @@ glm::vec3 LotShift(const KitParams& params) {
 
 // Generate lamps from the re-planned floor's units and corridor (task S6,
 // step S6e), in lot-centred plan metres the way `UnitRectOf` gives them: a
-// lamp over each unit's rect, its room the sim room that saves the unit, and
+// lamp over each unit's rect, its room the one that stands in the unit (`RoomUnitsOf`), and
 // corridor lamps with no room, always on. Nothing where the floor holds no
 // plan (a workplace's machine floor).
 std::vector<Lamp> GenerateInteriorLamps(const InteriorReplan& replan,
@@ -59,6 +59,7 @@ std::vector<Lamp> GenerateInteriorLamps(const InteriorReplan& replan,
     constexpr float kLampSpacing = 6.0F;
 
     // Lamps over each unit's rect.
+    const std::vector<RoomUnit> rooms = RoomUnitsOf(building, planFloor);
     for (std::size_t unit = 0; unit < planFloor.units.size(); ++unit) {
         const LabRect rect = UnitRectOf(replan, floor, static_cast<std::uint32_t>(unit));
         if (rect.x0 >= rect.x1 || rect.z0 >= rect.z1) {
@@ -68,13 +69,8 @@ std::vector<Lamp> GenerateInteriorLamps(const InteriorReplan& replan,
         const float depth = rect.z1 - rect.z0;
         const int columns = std::max(1, static_cast<int>(std::round(width / kLampSpacing)));
         const int rows = std::max(1, static_cast<int>(std::round(depth / kLampSpacing)));
-        sim::EntityId room;
-        for (const sim::Room& simRoom : building.rooms) {
-            if (simRoom.unit == unit) {
-                room = simRoom.id;
-                break;
-            }
-        }
+        const auto stands = std::ranges::find(rooms, unit, &RoomUnit::unit);
+        const sim::EntityId room = stands != rooms.end() ? stands->room : sim::EntityId{};
         for (int row = 0; row < rows; ++row) {
             for (int column = 0; column < columns; ++column) {
                 const vec3 position{rect.x0 + width * (static_cast<float>(column) + 0.5F) / static_cast<float>(columns),

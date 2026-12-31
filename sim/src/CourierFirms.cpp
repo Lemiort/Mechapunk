@@ -13,12 +13,6 @@
 #include "mechapunk/sim/World.hpp"
 
 namespace mechapunk::sim {
-namespace {
-
-// Deliveries a day for each of its couriers at which a depot takes on more.
-constexpr std::uint32_t kTripsForMore = 8;
-
-}  // namespace
 
 std::uint32_t PlacesOfDepot(const DeliverySettings& settings, std::int64_t robots, std::int64_t depots) {
     const std::int64_t couriers = (robots + settings.robotsPerCourier - 1) / settings.robotsPerCourier;
@@ -69,11 +63,11 @@ std::int64_t World::ReviewDepots(const std::unordered_set<std::uint64_t>& busy) 
     // each delivery would cost ever more (REQ-330).
     const bool busyCouriers = std::ranges::all_of(depots, [&](EntityId id) {
         const Room& depot = *rooms_.Find(id)->room;
-        return depot.visits >= depot.capacity * kTripsForMore;
+        return depot.visits >= depot.capacity * state_.settings.delivery.tripsForMore;
     });
     for (const EntityId id : depots) {
         Room& depot = MutableRoom(id);
-        if (depot.visits >= depot.capacity * kTripsForMore || state_.trade.lateNights > 0) {
+        if (depot.visits >= depot.capacity * state_.settings.delivery.tripsForMore || state_.trade.lateNights > 0) {
             depot.capacity = std::max(depot.capacity, places);
         }
         // One nobody needs closes, as a quiet venue does; never the last.

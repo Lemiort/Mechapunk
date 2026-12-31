@@ -227,6 +227,9 @@ void World::ReviewUnits() {
                 }
             } else if (IsWarehouse(room)) {
                 continue;  // Closes when it does not pay (REQ-330).
+            } else if (room.kind == RoomKind::Workspace && MakesGoods(room) &&
+                       std::ranges::count_if(building.rooms, MakesGoods) == 1) {
+                room.quietNights = 0;  // The hall is what a factory is for (REQ-324).
             } else if (room.kind == RoomKind::Workspace) {
                 room.quietNights = staff[room.id.value] * 2 < room.capacity ? room.quietNights + 1 : 0;
                 if (room.quietNights >= static_cast<std::uint32_t>(state_.settings.venues.closeAfterNights) && unemployment < static_cast<std::int64_t>(state_.settings.venues.lowUnemploymentPercent) &&

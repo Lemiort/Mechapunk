@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-29
 
-**Status**: Ready
+**Status**: Implemented
 
 **Input**: User description: "Newcomers without a nightly limit: a growing town takes as many newcomers as it has free dorm beds, free jobs and seats on the day's intercity trains"
 

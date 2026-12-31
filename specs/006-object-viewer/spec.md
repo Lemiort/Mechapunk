@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-27
 
-**Status**: Draft
+**Status**: Implemented
 
 **Input**: User description: "A viewer of the objects in the game, without running the game and waiting for the special conditions under which they appear. Objects as objects, not 3D models. Unused ones are marked as unused. With a switch for levels of detail. A robot can be viewed whole and its parts switched, a full character editor without saving. Robot parts are also seen as items, because it will be possible to drop them in a room or elsewhere, where they are drawn as separate objects: as they are, put on the ground by their bounding box."
 

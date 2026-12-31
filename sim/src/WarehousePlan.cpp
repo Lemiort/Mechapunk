@@ -13,12 +13,6 @@ namespace mechapunk::sim {
 namespace {
 
 constexpr std::int64_t kFloors = 2;
-constexpr std::int64_t kStockDays = 2;
-
-// What a robot uses in a day in units of space, times 100, and what a unit
-// costs, times 100: measured in cities of 10,000 robots.
-constexpr std::int64_t kUnitsPer100Robots = 110;
-constexpr std::int64_t kPricePer100Units = 350;
 
 }  // namespace
 
@@ -66,7 +60,7 @@ std::optional<WarehousePlan> BestWarehouse(const WarehouseMarket& market, const 
                 continue;
             }
             const std::int64_t sent = std::min(market.units, HandledBy(goods, plan.places));
-            plan.stock = kStockDays * market.cost * sent / market.units;
+            plan.stock = goods.warehouseStartDays * market.cost * sent / market.units;
             plan.profit = (market.income * sent / market.units) - (plan.places * placeCost);
             if (!best || rank(plan) < rank(*best)) {
                 best = plan;
@@ -81,10 +75,10 @@ std::optional<WarehousePlan> BestWarehouse(const WarehouseMarket& market, const 
 }
 
 WarehouseMarket ExpectedMarket(const GoodsSettings& goods, const DeliverySettings& delivery, std::int64_t robots) noexcept {
-    const std::int64_t units = robots * kUnitsPer100Robots / 100;
+    const std::int64_t units = robots * goods.unitsPer100Robots / 100;
     return {.units = units,
-            .cost = units * kPricePer100Units / 100,
-            .income = (units * kPricePer100Units * goods.warehouseMarginPercent / 10000) -
+            .cost = units * goods.pricePer100Units / 100,
+            .income = (units * goods.pricePer100Units * goods.warehouseMarginPercent / 10000) -
                       (units * delivery.fee / std::max<std::int64_t>(1, delivery.loadUnits))};
 }
 

@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-29
 
-**Status**: Ready
+**Status**: Implemented
 
 **Input**: User description: "I have seen no theater, cinema or mall in the real game, even in my last city with 10k habitat. Update specs etc so a growing city can get venues too"
 

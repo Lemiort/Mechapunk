@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-24
 
-**Status**: Draft
+**Status**: Implemented
 
 **Input**: User description: "Replace the box figures with animated robots put together from shared body parts and clothes, which are items of the city, with levels of detail"
 

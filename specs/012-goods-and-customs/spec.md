@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-30
 
-**Status**: Ready
+**Status**: Implemented; the user's look at the game (T044) is open
 
 **Input**: User description: "Let's add customs, that will be located in city hall. There robots and companies can buy items with some fee. We also need to start manufactoring items on factories. So they will be delivered to local warehouses, shops and distributed between robots."
 

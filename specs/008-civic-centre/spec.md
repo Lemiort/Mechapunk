@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-28
 
-**Status**: Draft
+**Status**: Implemented
 
 **Input**: User description: "Central square, central train station and city hall building. The game starts with City Hall on one side of the square, the central station on the opposite side, the starting dorm on the third and a workshop on the fourth. City Hall is a heavy, monumental block with a tall clock, visible from across the city. Intercity trains need a new train model and reuse the viaducts; the station is a dead end, so half of the city is free of intercity tracks. Metro lines can dive under ground and pass the square there. The square is a real destination: robots hang out and watch street performers."
 

@@ -155,7 +155,8 @@ std::int64_t TradeRules::Spare(const Room& maker, const Good& good) {
 }
 
 std::int64_t TradeRules::StorageOf(const Room& maker) const {
-    return state_.settings.goods.makerStorage * std::max<std::int64_t>(1, (static_cast<std::int64_t>(maker.capacity) + 9) / 10);
+    const std::int64_t places = state_.settings.goods.makerStoragePlaces;
+    return state_.settings.goods.makerStorage * std::max<std::int64_t>(1, (static_cast<std::int64_t>(maker.capacity) + places - 1) / places);
 }
 
 std::int64_t TradeRules::StorageUsed(const Room& maker) {

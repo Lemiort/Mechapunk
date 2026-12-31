@@ -131,7 +131,7 @@ public:
     void CountWants();
     // What a maker has of a good to sell: all but its own tools.
     [[nodiscard]] std::int64_t Spare(const Room& maker, const Good& good);
-    // How much room it has for goods: `goods.makerStorage` for every ten places.
+    // How much room it has for goods: `goods.makerStorage` for every `goods.makerStoragePlaces` places.
     [[nodiscard]] std::int64_t StorageOf(const Room& maker) const;
     // The room its goods take of that.
     [[nodiscard]] std::int64_t StorageUsed(const Room& maker);

@@ -81,17 +81,26 @@ Diner: meals and plates; bar: bottles and cups; shop: snacks, coolant, plates, c
 | `customs.exportPricePercent` | 80 | 0-100 | |
 | `goods.workPercent` | 100 | 1-10000 | scales every kind's minutes |
 | `goods.batchUnits` | 40 | 1-1000 | body parts and tools a tenth |
-| `goods.makerStorage` | 200 | 1-100000 | units a workspace holds |
+| `goods.makerStorage` | 200 | 1-100000 | units a maker holds for every `makerStoragePlaces` places or part of them |
+| `goods.makerStoragePlaces` | 10 | 1-1000 | see above |
 | `goods.racksPerWorker` | 4 | see `Settings.cpp` | racks one robot minds; a rack holds 48 cartons (REQ-330) |
 | `goods.warehouseUnitsPerWorker` | 300 | see `Settings.cpp` | units a robot sends out a day (REQ-330) |
 | `goods.warehouseCloseNights` | 21 | 1-1000 | nights in the red until a warehouse closes (REQ-330) |
+| `goods.warehouseFirstNights` | 14 | 0-1000 | nights before a new warehouse is judged (REQ-330) |
+| `goods.warehouseLastNights` | 30 | 0-1000 | nights a closing one has to sell its stock (REQ-330) |
+| `goods.warehouseAverageDays` | 7 | 1-100 | days its averages run over (REQ-330) |
+| `goods.warehouseTradePercent` | 75 | 0-100 | of the trade past the warehouses, what a new one counts on (REQ-330) |
+| `goods.warehouseStartDays` | 2 | 0-100 | days of trade whose goods it buys at first (REQ-330) |
+| `goods.unitsPer100Robots` | 110 | 0-10000 | units of space 100 robots use a day, for a new city's warehouses (REQ-330) |
+| `goods.pricePer100Units` | 350 | 0-10000 | what 100 of them cost (REQ-330) |
 | `goods.warehouseMarginPercent` | 20 | 0-500 | |
 | `goods.warehouseDays` | 7 | 0-100 | days of use kept; above twice that is surplus |
-| `delivery.loadUnits` | 40 | 1-1000 | body parts and tools count ten |
-| `delivery.fee` | 8 | 0-10000 | credits a delivery |
+| `delivery.loadUnits` | 40 | 10-1000 | body parts and tools count ten |
+| `delivery.fee` | 8 | 0-1000 | credits a delivery |
 | `delivery.robotsPerCourier` | 160 | 1-100000 | |
-| `delivery.robotsPerDepot` | 2500 | 1-1000000 | at the start |
-| `delivery.lateHours` | 24 | 1-1000 | older than this for two nights opens a depot |
+| `delivery.robotsPerDepot` | 2500 | 1-100000 | at the start |
+| `delivery.tripsForMore` | 8 | 1-1000 | deliveries a day for each courier at which a depot takes on more |
+| `delivery.lateHours` | 24 | 1-240 | older than this for two nights opens a depot |
 | `delivery.wage`, `startMinute`, `shiftMinutes` | 100, 420, 600 | as other shifts | |
 
 Minutes of work a unit at 100%: snack 5, coolant 5, meal 8, plate 8, cup 8, bottle 10, wrench 60, baton 60, battery 90, welder 120, scanner 180, hand 240, legs 300, torso 480.

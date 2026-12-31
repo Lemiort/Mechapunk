@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-23
 
-**Status**: Draft
+**Status**: Implemented
 
 **Input**: User description: "Pause menu and full-screen settings. Supersedes the floating Graphics Settings window of specs/001-graphics-settings-menu (its FR-001, FR-002, FR-010 and the store-on-change behaviour); the settings, ranges, defaults, file and isolation from the city save stay as they are. (1) Main menu: Settings opens a separate screen that replaces the menu buttons; Save stores and returns, Cancel or Esc discards and returns; Reset to defaults only changes the values being edited. (2) In game: Esc opens a pause menu that pauses the city, with Continue, Settings, Exit to main menu and Exit to desktop; Esc or Continue closes it and restores the earlier pause state; with something selected, Esc clears the selection first. (3) Both exits save the city first; if saving fails the game stays in the pause menu and shows the error; from the main menu the player can Continue, start a new city or quit, any number of times in one run. (4) In-game Settings is the same screen as in the main menu, previewing changes live; Save keeps them, Cancel restores the previous look; both return to the pause menu. (5) The pause menu and in-game settings are transparent with no dimming; city panels are hidden and city and camera input is blocked. (6) The floating window, the City panel's Graphics button and F2 are removed; closing the window while editing settings counts as Cancel."
 

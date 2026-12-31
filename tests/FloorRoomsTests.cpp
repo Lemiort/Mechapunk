@@ -327,6 +327,8 @@ TEST(FloorRooms, RoomsKeepTheirUnitsAndShareNone) {
                 ASSERT_NE(found, building.rooms.end());
                 const sim::Room* room = &*found;
                 ASSERT_NE(room, nullptr);
+                // The lamps go by it, too: never a room of another floor.
+                EXPECT_EQ(room->floor, floor) << building.name;
                 const mechapunk::LabUnit& lab = plan->units.at(*unit.unit);
                 if (room->kind == sim::RoomKind::Apartment) {
                     EXPECT_EQ(mechapunk::ClassOf(lab.kind), room->apartmentClass)
