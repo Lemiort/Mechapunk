@@ -26,6 +26,7 @@
 #include "mechapunk/sim/architect/KitPlan.hpp"
 #include "mechapunk/sim/architect/LabPlan.hpp"
 #include "mechapunk/sim/architect/PlanRooms.hpp"
+#include "mechapunk/sim/architect/RoomUnits.hpp"
 
 namespace sim = mechapunk::sim;
 
@@ -142,8 +143,9 @@ TEST(CityRules, ShopUnitsNobodyTookStandEmptyAndOwnerless) {
 }
 
 // A mall has one store for every shop and kiosk unit of its plan, each of a
-// size its kind may have; its jobs are the few its staff need, not its guests.
-// REQ-176
+// size its kind may have, and a supermarket in the hall at its end; its jobs
+// are the few its staff need, not its guests.
+// REQ-176 REQ-336
 TEST(CityRules, AMallOpensEveryShopAndKioskUnitAsAStore) {
     std::size_t malls = 0;
     for (std::uint64_t seed = 1; seed <= 12 && malls < 3; ++seed) {
@@ -154,12 +156,17 @@ TEST(CityRules, AMallOpensEveryShopAndKioskUnitAsAStore) {
             }
             ++malls;
             std::set<std::pair<std::uint32_t, std::uint32_t>> units;
+            std::pair<std::uint32_t, std::uint32_t> supermarket{99, 99};
             for (const mechapunk::LabFloorPlan& plan :
                  mechapunk::PlanInterior(mechapunk::WorkplacePlanParams(building)).floors) {
                 for (std::size_t unit = 0; unit < plan.units.size(); ++unit) {
                     const mechapunk::LabSpace space = plan.units[unit].kind;
                     if (mechapunk::IsShop(space) || space == mechapunk::LabSpace::Kiosk) {
                         units.emplace(plan.floor, static_cast<std::uint32_t>(unit));
+                    }
+                    if (mechapunk::IsSupermarket(plan.units[unit])) {
+                        supermarket = {plan.floor, static_cast<std::uint32_t>(unit)};
+                        units.insert(supermarket);
                     }
                 }
             }
@@ -169,9 +176,16 @@ TEST(CityRules, AMallOpensEveryShopAndKioskUnitAsAStore) {
                 const sim::VenueRules* rules = sim::FindVenueRules(room.kind);
                 ASSERT_NE(rules, nullptr) << room.name;
                 EXPECT_TRUE(stores.emplace(room.floor, room.unit).second) << room.name;
+                if (std::pair{room.floor, room.unit} == supermarket) {
+                    EXPECT_EQ(room.kind, sim::RoomKind::Shop);
+                    EXPECT_GT(room.capacity, rules->maxCapacity) << room.name;
+                    EXPECT_LE(room.capacity, 40U) << room.name;
+                    continue;
+                }
                 EXPECT_GE(room.capacity, rules->minCapacity) << room.name;
                 EXPECT_LE(room.capacity, rules->maxCapacity) << room.name;
             }
+            EXPECT_EQ(supermarket.first, 0U) << "no supermarket";
             EXPECT_EQ(stores, units);
         }
     }

@@ -142,8 +142,10 @@ void Market(Unit& unit) {
         for (float u = r.x0 + 2.5F; u + 1.5F < r.x1; u += 4.0F) {
             unit.Place(Ornament::ShopCounter, u, r.z0 + 3.0F, Face::Window);
         }
-        unit.Keep(r.x0, r.x1, r.z0, r.z0 + 4.2F);
-    } else if ((unit.Lab().facade & 8U) != 0) {
+        unit.PlaceShelves();
+        return;
+    }
+    if ((unit.Lab().facade & 8U) != 0) {
         for (float u = r.x0 + 2.5F; u + 1.5F < r.x1; u += 4.0F) {
             unit.Place(Ornament::ShopCounter, u, r.z1 - 3.0F, Face::Door);
         }
@@ -157,12 +159,16 @@ void Market(Unit& unit) {
     });
 }
 
-// Shelves back to back with an aisle between.
+// One row of shelves along a wall: what a shop's own shelves have no room for
+// is little, and nothing else is kept here.
+// REQ-336
 void Stock(Unit& unit) {
-    Grid(unit.Room(), 1.8F, 1.0F, 1.85F, 3.0F, [&](float u, float v, int, int) {
-        unit.Place(Ornament::ShopShelf, u, v - 0.26F, Face::Door);
-        unit.Place(Ornament::ShopShelf, u, v + 0.26F, Face::Window);
-    });
+    const LabRect& r = unit.Room();
+    // An open floor keeps a way along its edges and its windows clear.
+    const float off = unit.Lab().enclosure == LabEnclosure::Open ? 1.25F : 0.32F;
+    for (float u = r.x0 + 0.73F + off; u + 0.9F < r.x1; u += 1.85F) {
+        unit.Place(Ornament::ShopShelf, u, r.z1 - off, Face::Door);
+    }
 }
 
 // Rows of beds, their heads together down the middle of each row.

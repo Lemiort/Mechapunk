@@ -41,6 +41,11 @@ struct RoomUnit {
 // REQ-335
 void SetTrades(const sim::Building& building, LabFloorPlan& plan);
 
+// Whether a unit is a supermarket: the hall at the end of a mall's ground
+// floor, open to its street.
+// REQ-336
+[[nodiscard]] bool IsSupermarket(const LabUnit& unit);
+
 // Where a shop's shelves stand in its unit's frame (`FrameOf`), and where
 // their fronts look: to the door, away from it, or along the front.
 struct ShelfSpot {

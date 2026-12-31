@@ -349,6 +349,7 @@ TEST(SimulationHost, CouriersAreInUniformOnTheirShift) {
     std::size_t atDepot = 0;
     std::size_t out = 0;
     std::size_t offShift = 0;
+    city.RunFor(sim::kMinutesPerDay);  // On the first day little is short.
     for (int part = 0; part < 48; ++part) {
         city.RunFor(sim::kMinutesPerHour / 2);
         auto copy = sim::World::FromState(city.State());

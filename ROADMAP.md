@@ -259,6 +259,11 @@ exports (REQ-326) and the figures (REQ-327) are done, 2026-12-30
 - The street view at noon is right at its limit of 16.7 ms: 15 to 16.8 ms in the
   four cities of `scripts/speed_check.py`, by what else the machine does. Half
   a millisecond more would put it over for good.
+- A city of 30,000 robots is at its limits of speed (REQ-300) by its layout: the
+  more venues, the slower. Seeds 1 to 6 ran 115 to 186 minutes a second with
+  supermarkets and 150 to 177 before (limit 140), and the city
+  `scripts/speed_check.py` makes 139, its worst minute 859 ms (limit 800);
+  before it 154 and 766 ms. Robots who go out weigh every venue of the city.
 - Making a city of 30,000 robots takes from 18 to 54 seconds by its layout on a
   busy machine, nearly all of it the first commutes: each asks the timetable
   from midnight on. The city `scripts/speed_check.py` makes takes 21 s with

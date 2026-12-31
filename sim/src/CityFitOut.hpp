@@ -7,6 +7,7 @@
 
 #include <array>
 #include <cstdint>
+#include <optional>
 #include <string_view>
 #include <vector>
 
@@ -38,8 +39,15 @@ struct MallStore {
     std::uint32_t floor{};
     std::uint32_t unit{};
     RoomKind kind{};
+    // The guests a supermarket has room for; 0 for any other store.
+    // REQ-336
+    std::uint32_t places{};
 };
 [[nodiscard]] std::vector<MallStore> MallStoresOf(const Building& building);
+
+// The guests the mall's supermarket has room for, if `room` is it.
+// REQ-336
+[[nodiscard]] std::optional<std::uint32_t> SupermarketPlaces(const Building& building, const Room& room);
 
 // Opens them all, each named and sized by a draw within its kind's rules, as a
 // habitat's shopfront stores are.

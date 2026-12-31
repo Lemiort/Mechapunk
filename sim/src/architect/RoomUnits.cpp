@@ -53,7 +53,38 @@ LabSpace TradeOf(sim::RoomKind kind, LabSpace drawn) {
     }
 }
 
+// Gondolas of four shelves a side, back to back, behind the tills.
+// REQ-336
+std::vector<ShelfSpot> Gondolas(const LabRect& r) {
+    constexpr float kTills = 4.2F;
+    constexpr float kShelf = 1.85F;
+    constexpr float kPitchU = 9.4F;
+    constexpr float kPitchV = 3.3F;
+    constexpr float kAisle = 1.2F;
+    const float width = r.x1 - r.x0 - kAisle;
+    const float depth = r.z1 - r.z0 - kTills;
+    // As many whole gondolas as fit, and the aisles between them.
+    const int across = std::max(0, static_cast<int>(std::floor((width - (4.0F * kShelf)) / kPitchU)) + 1);
+    const int back = std::max(0, static_cast<int>(std::floor(depth / kPitchV)));
+    const float u0 = ((r.x0 + r.x1) * 0.5F) - (static_cast<float>(across - 1) * kPitchU * 0.5F);
+    const float v0 = r.z0 + kTills + ((depth - (static_cast<float>(back - 1) * kPitchV)) * 0.5F);
+    std::vector<ShelfSpot> spots;
+    for (int iv = 0; iv < back; ++iv) {
+        for (int iu = 0; iu < across; ++iu) {
+            const float v = v0 + (static_cast<float>(iv) * kPitchV);
+            for (const float shelf : {-1.5F, -0.5F, 0.5F, 1.5F}) {
+                const float u = u0 + (static_cast<float>(iu) * kPitchU) + (shelf * kShelf);
+                spots.push_back({.u = u, .v = v - 0.26F, .front = ShelfSpot::Front::Door});
+                spots.push_back({.u = u, .v = v + 0.26F, .front = ShelfSpot::Front::Window});
+            }
+        }
+    }
+    return spots;
+}
+
 }  // namespace
+
+bool IsSupermarket(const LabUnit& unit) { return unit.kind == LabSpace::Market && unit.enclosure == LabEnclosure::Boxed; }
 
 std::vector<RoomUnit> RoomUnitsOf(const sim::Building& building, const LabFloorPlan& plan) {
     std::vector<RoomUnit> units;
@@ -75,7 +106,7 @@ std::vector<RoomUnit> RoomUnitsOf(const sim::Building& building, const LabFloorP
         }
         // A mall opens a store in every shop unit and every kiosk of its
         // food court (task Z, step Z3; PlaceMallStores, CityBuildings.cpp).
-        return IsShop(space.kind) || space.kind == LabSpace::Kiosk ||
+        return IsShop(space.kind) || space.kind == LabSpace::Kiosk || IsSupermarket(space) ||
                (IsWorkspaceZone(space.kind) && space.enclosure == LabEnclosure::Open);
     };
     // The saved units that fit, first come first held.
@@ -149,6 +180,9 @@ void SetTrades(const sim::Building& building, LabFloorPlan& plan) {
 
 // REQ-335
 std::vector<ShelfSpot> ShelfSpotsOf(const LabUnit& unit) {
+    if (IsSupermarket(unit) && !unit.rooms.empty()) {
+        return Gondolas(unit.rooms.front().local);
+    }
     std::vector<ShelfSpot> spots;
     if ((unit.kind != LabSpace::Shop && unit.kind != LabSpace::Boutique) || unit.rooms.empty()) {
         return spots;

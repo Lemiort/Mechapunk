@@ -11,8 +11,18 @@
 #include "mechapunk/sim/Venues.hpp"
 #include "mechapunk/sim/architect/BuildingPlan.hpp"
 #include "mechapunk/sim/architect/PlanRooms.hpp"
+#include "mechapunk/sim/architect/RoomUnits.hpp"
 
 namespace mechapunk::sim::city_build {
+namespace {
+
+// A guest for every twelve square meters of a supermarket, so that it needs
+// the staff of a few shops and not of twenty.
+constexpr double kMetersPerGuest = 12.0;
+constexpr std::uint32_t kMinSupermarketPlaces = 14;
+constexpr std::uint32_t kMaxSupermarketPlaces = 40;
+
+}  // namespace
 
 void PlaceWorkspaces(Building& building, std::string_view workspace,
                      EntityIdAllocator& ids, std::uint32_t deskArea) {
@@ -46,14 +56,35 @@ std::vector<MallStore> MallStoresOf(const Building& building) {
                 stores.push_back({.floor = plan.floor,
                                   .unit = static_cast<std::uint32_t>(unit),
                                   .kind = kStoreOrder.at(rotation++ % kStoreOrder.size())});
+            } else if (IsSupermarket(plan.units[unit])) {
+                const LabRect& hall = plan.units[unit].rect;
+                const double guests = static_cast<double>(hall.Width()) * static_cast<double>(hall.Depth()) / kMetersPerGuest;
+                stores.push_back({.floor = plan.floor,
+                                  .unit = static_cast<std::uint32_t>(unit),
+                                  .kind = RoomKind::Shop,
+                                  .places = std::clamp(static_cast<std::uint32_t>(std::lround(guests)), kMinSupermarketPlaces, kMaxSupermarketPlaces)});
             }
         }
     }
     return stores;
 }
 
+std::optional<std::uint32_t> SupermarketPlaces(const Building& building, const Room& room) {
+    if (building.style != BuildingStyle::Mall || room.floor != 0) {
+        return std::nullopt;
+    }
+    const std::vector<MallStore> stores = MallStoresOf(building);
+    const auto store = std::ranges::find_if(stores, [&](const MallStore& each) { return each.places > 0 && each.floor == room.floor && each.unit == room.unit; });
+    return store != stores.end() ? std::optional{store->places} : std::nullopt;
+}
+
 void PlaceMallStores(Building& building, Pcg32& random, EntityIdAllocator& ids) {
     for (const MallStore& store : MallStoresOf(building)) {
+        if (store.places > 0) {
+            building.rooms.push_back({.id = ids.Allocate(), .name = std::format("{} Supermarket", building.name), .kind = store.kind,
+                                      .floor = store.floor, .capacity = store.places, .unit = store.unit});
+            continue;
+        }
         const VenueRules& rules = *FindVenueRules(store.kind);
         const auto names = VenueNames(store.kind);
         building.rooms.push_back(

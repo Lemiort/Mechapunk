@@ -151,10 +151,13 @@ TEST(ArrivalLimits, TheJoblessComeFirst) {
     ASSERT_GT(jobs, 0);
     // Police stations, crew rooms and City Hall's clerks among them.
     EXPECT_EQ(jobs, PlacesGivenOut(state) - Jobless(state));
-    // One who loses a job leaves a place and looks for one.
+    // One who loses a job leaves a place and looks for one. No clerk: the
+    // offices have places by the number of robots, which changes below.
+    const sim::RoomIndex rooms(state.city);
     int out = 0;
     for (sim::Robot& robot : state.robots) {
-        if (robot.workspace.IsValid() && robot.activity == sim::RobotActivity::Resting && out < 4) {
+        const auto job = rooms.Find(robot.workspace);
+        if (job && !sim::IsClerksRoom(job->room->kind) && robot.activity == sim::RobotActivity::Resting && out < 4) {
             LayOff(robot);
             ++out;
         }

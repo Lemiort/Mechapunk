@@ -19,6 +19,7 @@
 #include "mechapunk/sim/Economy.hpp"
 #include "mechapunk/sim/World.hpp"
 
+#include "CityFitOut.hpp"
 #include "EconomyInternal.hpp"
 
 namespace mechapunk::sim {
@@ -124,9 +125,13 @@ void World::OpenUnit(Room& room, RoomKind kind) {
         }
         room.name = "Courier Depot";
     } else if (const VenueRules* rules = FindVenueRules(kind)) {
-        room.name = std::string{VenueNames(kind)[state_.random.UniformInt(
-            0, static_cast<std::uint32_t>(VenueNames(kind).size() - 1))]};
-        room.capacity = state_.random.UniformInt(rules->minCapacity, rules->maxCapacity);
+        // REQ-336
+        const Building& building = *rooms_.Find(room.id)->building;
+        const std::optional<std::uint32_t> places = kind == RoomKind::Shop ? city_build::SupermarketPlaces(building, room) : std::nullopt;
+        room.name = places ? std::format("{} Supermarket", building.name)
+                           : std::string{VenueNames(kind)[state_.random.UniformInt(
+                                 0, static_cast<std::uint32_t>(VenueNames(kind).size() - 1))]};
+        room.capacity = places ? *places : state_.random.UniformInt(rules->minCapacity, rules->maxCapacity);
         venueOwner = ChooseVenueOwner(room, kind);
         if (!venueOwner.founder.IsValid() && !venueOwner.firm.IsValid()) {
             room.name = "Empty Unit";
@@ -213,8 +218,8 @@ void World::ReviewUnits() {
         // The empty units of a mall, a cinema or a theater open again on any
         // floor, as what the building is for.
         // REQ-254
-        const std::optional<RoomKind> hall = HallKindOf(building.style);
-        const bool forVisitors = hall || building.style == BuildingStyle::Mall;
+        const std::optional<RoomKind> screens = HallKindOf(building.style);
+        const bool forVisitors = screens || building.style == BuildingStyle::Mall;
         for (Room& room : building.rooms) {
             if (room.floor != 0 && !(forVisitors && room.kind == RoomKind::VacantStore)) {
                 continue;
@@ -241,6 +246,8 @@ void World::ReviewUnits() {
                 if (state_.random.UniformInt(1, 100) > static_cast<std::uint32_t>(state_.settings.venues.openUnitPercent) || busy.contains(room.id.value)) {
                     continue;
                 }
+                // A mall's supermarket opens as nothing else (REQ-336).
+                const std::optional<RoomKind> hall = city_build::SupermarketPlaces(building, room) ? RoomKind::Shop : screens;
                 // A hall waits for its kind to be worth its usual price again.
                 const std::optional<RoomKind> wanted = !hall                   ? mostWanted()
                                                        : scoreOf(*hall) >= 100 ? hall

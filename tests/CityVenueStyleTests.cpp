@@ -188,7 +188,8 @@ TEST(CityVenues, RobotsVisitAndStaffTheVenueBuildings) {
 // Halls stand only in cinemas and theaters: with every one of them empty, no
 // shop unit opens as one, and a hall that opens again is what it was, with the
 // seats it had. A mall's empty units open as venues, on any floor.
-// REQ-254
+// Its supermarket opens as a shop again, as big as it was.
+// REQ-254 REQ-336
 TEST(CityVenues, HallsAndMallUnitsReopenAsWhatTheyWere) {
     // The first city with a mall.
     sim::WorldState state;
@@ -198,6 +199,7 @@ TEST(CityVenues, HallsAndMallUnitsReopenAsWhatTheyWere) {
     }
     std::map<std::uint64_t, std::uint32_t> seats;
     std::map<std::uint64_t, std::uint32_t> units;
+    std::map<std::uint64_t, std::uint32_t> supermarkets;
     for (sim::Robot& robot : state.robots) {
         for (const sim::Building& building : state.city.buildings) {
             const bool emptied = building.kind == sim::BuildingKind::Venue || building.style == sim::BuildingStyle::Mall;
@@ -213,6 +215,9 @@ TEST(CityVenues, HallsAndMallUnitsReopenAsWhatTheyWere) {
             continue;
         }
         for (sim::Room& room : building.rooms) {
+            if (room.name.ends_with("Supermarket")) {
+                supermarkets[room.id.value] = room.capacity;
+            }
             room.kind = sim::RoomKind::VacantStore;
             (hall ? seats : units)[room.id.value] = room.capacity;
         }
@@ -231,6 +236,7 @@ TEST(CityVenues, HallsAndMallUnitsReopenAsWhatTheyWere) {
     world->RunFor(30 * sim::kMinutesPerDay);
     std::uint32_t halls = 0;
     std::uint32_t shopsUpstairs = 0;
+    std::uint32_t supermarketsOpen = 0;
     for (const sim::Building& building : world->State().city.buildings) {
         const auto kind = sim::HallKindOf(building.style);
         for (const sim::Room& room : building.rooms) {
@@ -246,8 +252,14 @@ TEST(CityVenues, HallsAndMallUnitsReopenAsWhatTheyWere) {
                 shopsUpstairs += room.floor > 0 ? 1U : 0U;
                 EXPECT_TRUE(sim::IsVenue(room.kind)) << room.name;
             }
+            if (supermarkets.contains(room.id.value) && room.kind != sim::RoomKind::VacantStore) {
+                EXPECT_EQ(room.kind, sim::RoomKind::Shop) << room.name;
+                EXPECT_EQ(room.capacity, supermarkets[room.id.value]) << room.name;
+                ++supermarketsOpen;
+            }
         }
     }
     EXPECT_GT(halls, 0U);
     EXPECT_GT(shopsUpstairs, 0U);
+    EXPECT_GT(supermarketsOpen, 0U);
 }
