@@ -97,7 +97,7 @@ std::vector<TradeRules::Supply> TradeRules::Supplies() {
             if (room.kind == RoomKind::Apartment) {
                 continue;
             }
-            const std::vector<GoodTarget> targets = IsWarehouse(room) ? WarehouseTargets(room) : TargetsOf(state_.settings.items, room);
+            const std::vector<GoodTarget> targets = TargetsIn(building, room);
             for (const GoodTarget& target : targets) {
                 const auto found = find(target.good.kind, target.good.design);
                 if (found != supplies.end()) {
@@ -140,7 +140,7 @@ void TradeRules::CountWants() {
                 continue;
             }
             // Room by room: what one has too much of fills no other's shelf.
-            for (const GoodTarget& target : IsWarehouse(room) ? WarehouseTargets(room) : TargetsOf(state_.settings.items, room)) {
+            for (const GoodTarget& target : TargetsIn(building, room)) {
                 const auto kind = static_cast<std::size_t>(target.good.kind);
                 state_.trade.wanted.at(kind) += target.count;
                 state_.trade.ready.at(kind) += std::min(Count(room.id, target.good), target.count);

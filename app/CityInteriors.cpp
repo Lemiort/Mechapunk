@@ -129,9 +129,16 @@ const InteriorReplan& CityView::ReplanOf(const sim::Building& building) {
 }
 
 void CityView::OpenInteriorOf(const sim::Building& building) {
+    // A shop that became a bar is furnished anew. REQ-335
+    std::vector<std::pair<sim::EntityId, sim::RoomKind>> trades;
+    for (const sim::Room& room : building.rooms) {
+        if (room.kind != sim::RoomKind::Apartment) {
+            trades.emplace_back(room.id, room.kind);
+        }
+    }
     if (interior_ && interior_->building == building.id.value &&
         interior_->floors == building.floors &&
-        interior_->demandCount == building.floorDemand.size()) {
+        interior_->demandCount == building.floorDemand.size() && interior_->trades == trades) {
         return;
     }
     const std::span<const sim::Project> projects =
@@ -141,6 +148,7 @@ void CityView::OpenInteriorOf(const sim::Building& building) {
     interior_ = OpenInterior{.building = building.id.value,
                              .floors = building.floors,
                              .demandCount = building.floorDemand.size(),
+                             .trades = std::move(trades),
                              .replan = ReplanInterior(building, projects),
                              .floor = std::numeric_limits<std::uint32_t>::max()};
     // The building's massing from the kit, with interiors off.

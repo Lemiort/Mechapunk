@@ -80,7 +80,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | dressing | 5k | `Wardrobe.hpp`, `Dressing.cpp`, `ValidationItems.cpp`, `WorldInternal.hpp`, `DressingTests.cpp` |
 | wardrobe | 11k | `Wardrobe.hpp`, `Wardrobe.cpp`, `WardrobeTests.cpp` |
 | stocking | 22k | `CityStocking.cpp`, `ItemTests.cpp`, `Items.hpp`, `Ids.hpp`, `Random.hpp`, `City.hpp`, `World.hpp`, `Save.hpp`, `CityWorkplaceTypes.hpp` |
-| trade-stock | 23k | `Trade.hpp`, `TradeRules.hpp`, `World.hpp`, `Items.hpp`, `TradeStock.cpp`, `TradeStockTests.cpp`, `LostGoods.hpp` |
+| trade-stock | 24k | `Trade.hpp`, `TradeRules.hpp`, `World.hpp`, `Items.hpp`, `TradeStock.cpp`, `TradeStockTests.cpp`, `LostGoods.hpp` |
 | trade-validation | 4k | `GoodsBooks.hpp`, `Trade.hpp`, `ValidationTrade.cpp` |
 | trade-use | 22k | `Trade.hpp`, `TradeRules.hpp`, `World.hpp`, `Body.hpp`, `TradeUse.cpp`, `TradeParts.cpp`, `TradeUseTests.cpp` |
 | customs | 24k | `Trade.hpp`, `TradeSettings.hpp`, `TradeRules.hpp`, `World.hpp`, `TradeCustoms.cpp`, `TradeCustomsTests.cpp` |
@@ -101,7 +101,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | site-style | 11k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `City.hpp`, `SiteStyleTests.cpp` |
 | view-robots | 19k | `CityView.hpp`, `CityViewInternal.hpp`, `CityRobots.cpp`, `Metro.hpp` |
 | view-drivers | 19k | `CityView.hpp`, `CityViewInternal.hpp`, `CityDrivers.cpp`, `Metro.hpp` |
-| floor-rooms | 24k | `FloorRooms.hpp`, `FloorRooms.cpp`, `FloorRoomsTests.cpp`, `Interior.hpp`, `InteriorCut.hpp`, `BuildingKit.hpp`, `LabPlan.hpp`, `Props.hpp`, `City.hpp` |
+| floor-rooms | 23k | `FloorRooms.hpp`, `FloorRooms.cpp`, `FloorRoomsTests.cpp`, `Interior.hpp`, `InteriorCut.hpp`, `BuildingKit.hpp`, `LabPlan.hpp`, `Props.hpp`, `City.hpp` |
 | plan-ways | 24k | `PlanWays.hpp`, `PlanWays.cpp`, `PlanWaysTests.cpp`, `PlanDetours.hpp`, `Interior.hpp`, `LabPlan.hpp`, `KitPlan.hpp` |
 | plan-detours | 10k | `PlanDetours.hpp`, `PlanDetours.cpp`, `PlanWays.hpp`, `LabPlan.hpp` |
 | view-metro | 20k | `CityView.hpp`, `CityViewInternal.hpp`, `CityMetroInternal.hpp`, `CityMetro.cpp`, `CityDepots.cpp`, `Metro.hpp` |
@@ -110,7 +110,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | view-routes | 18k | `CityView.hpp`, `CityViewInternal.hpp`, `CityMetroInternal.hpp`, `CityRoutes.cpp`, `Route.hpp`, `Interior.hpp` |
 | route-walks | 23k | `RouteWalks.hpp`, `CityViewInternal.hpp`, `CityMetroInternal.hpp`, `Interior.hpp`, `Route.hpp`, `RouteWalksTests.cpp`, `WaySources.hpp` |
 | underground | 15k | `Underground.hpp`, `Underground.cpp`, `MetroDraws.hpp`, `WalkPoint.hpp`, `CityMetroInternal.hpp`, `UndergroundTests.cpp` |
-| view-ground | 13k | `CityUnderground.cpp`, `Underground.hpp`, `CityView.hpp`, `CityViewInternal.hpp` |
+| view-ground | 14k | `CityUnderground.cpp`, `Underground.hpp`, `CityView.hpp`, `CityViewInternal.hpp` |
 | route-rides | 14k | `RouteWalks.hpp`, `Route.hpp`, `RouteRidesTests.cpp`, `WaySources.hpp` |
 | view-tracks | 18k | `CityView.hpp`, `CityViewInternal.hpp`, `CityMetroInternal.hpp`, `CityTracks.cpp`, `Guideway.hpp` |
 | view-interiors | 22k | `CityView.hpp`, `CityViewInternal.hpp`, `CityInteriors.cpp`, `Interior.hpp`, `InteriorCut.hpp`, `InteriorCut.cpp` |
@@ -156,7 +156,8 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | goods-pages | 8k | `GoodsLists.hpp`, `GoodsLists.cpp`, `InspectorGoods.cpp`, `InspectorInternal.hpp`, `GoodsListsTests.cpp` |
 | carton-rooms | 8k | `CartonRooms.hpp`, `CartonRooms.cpp`, `CityCartons.cpp`, `CartonShelves.hpp`, `FloorRooms.hpp`, `InteriorCut.hpp`, `CartonRoomsTests.cpp` |
 | carton-shelves | 12k | `CartonShelves.hpp`, `CartonShelves.cpp`, `CartonShelvesTests.cpp`, `KitLook.hpp`, `BuildingKit.hpp` |
-| business-rooms | 9k | `FloorRooms.hpp`, `InteriorCut.hpp`, `KitPlan.hpp`, `LabPlan.hpp`, `BusinessRoomsTests.cpp` |
+| business-rooms | 10k | `FloorRooms.hpp`, `InteriorCut.hpp`, `KitPlan.hpp`, `LabPlan.hpp`, `BusinessRoomsTests.cpp` |
+| shop-stock | 10k | `RoomUnits.hpp`, `RoomUnits.cpp`, `GoodTargets.hpp`, `LabPlan.hpp`, `ShopStockTests.cpp` |
 | shelf-goods | 5k | `ShelfGoods.hpp`, `ShelfGoods.cpp`, `CartonShelves.hpp`, `BuildingKit.hpp`, `ShelfGoodsTests.cpp` |
 | body-lists | 2k | `BodyLists.hpp`, `BodyLists.cpp`, `BodyListsTests.cpp` |
 | route-lists | 2k | `RouteLists.hpp`, `RouteLists.cpp`, `RouteListsTests.cpp` |
@@ -250,7 +251,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | life-rules | 15k | `Staged.hpp`, `World.hpp`, `LifeRulesTests.cpp` |
 | city-rules | 11k | `City.hpp`, `Land.hpp`, `CityRulesTests.cpp` |
 | facade-rules | 6k | `BuildingKit.hpp`, `SignAds.hpp`, `FacadeRulesTests.cpp` |
-| place-rules | 14k | `InteriorCut.hpp`, `FloorRooms.hpp`, `PlanWays.hpp`, `WaySources.hpp`, `PlaceRulesTests.cpp` |
+| place-rules | 13k | `InteriorCut.hpp`, `FloorRooms.hpp`, `PlanWays.hpp`, `WaySources.hpp`, `PlaceRulesTests.cpp` |
 | robot-trial | 6k | `main.cpp`, `Figures.hpp`, `Figures.cpp`, `RobotCrowds.hpp` |
 
 ### Simulation library (`sim/`, namespace `mechapunk::sim`)
@@ -341,7 +342,7 @@ anonymous namespace. `docs/MODULES.md` says which files to open for a task.
 | `WarehouseBooks.hpp`, `TradeWarehouseFirms.cpp` | What a warehouse takes in and pays out; the nightly review that closes one and asks for another (REQ-330) |
 | `TradeCouriers.cpp` | `TradeRules`: a courier's shift, loading, unloading and payment (REQ-325) |
 | `TradeMaking.cpp` | `TradeRules` of makers: which rooms make goods, the hour's work, what is scarcest, storage and quality |
-| `TradeRules.hpp`, `TradeStock.cpp`, `TradeUse.cpp`, `TradeParts.cpp` | `TradeRules`: what each room should have (`TargetsOf`, `ToolOf`), putting, taking and wearing things and the first stock; serving, shopping and use at home; body parts from stock and from scrapped robots (REQ-322) |
+| `TradeRules.hpp`, `TradeStock.cpp`, `TradeUse.cpp`, `TradeParts.cpp` | `TradeRules`: what each room should have (`TargetsIn`, `ToolOf`; `GoodTargets.hpp`), putting, taking and wearing things and the first stock; serving, shopping and use at home; body parts from stock and from scrapped robots (REQ-322) |
 | `ValidationTrade.cpp` | `ValidateTrade`: goods lie in rooms that exist and the books are not negative |
 | `Route.hpp/.cpp` | A robot's trip as the steps the simulation plans and books (`StepKind`, `RouteStep`) and what a route answers: `ArrivalTick`, `StepAt`, `Continuous` (task O, step O1) |
 | `Weather.*`, `Random.*`, `GameTime.*`, `Ids.hpp` | As named |
@@ -505,6 +506,7 @@ anonymous namespace. `docs/MODULES.md` says which files to open for a task.
 | The box round the selected room (REQ-331) | room-box | `RoomBox.hpp` |
 | Cartons: how many, their labels, their places on racks and on a floor (REQ-329) | carton-shelves | `CartonShelves.cpp` |
 | Goods on shop shelves and back bars (REQ-334) | shelf-goods | `ShelfGoods.cpp` |
+| How much a shop stocks: its shelves, and which unit each room stands in (REQ-335) | shop-stock | `RoomUnits.cpp`, `GoodTargets.hpp`, `TradeStock.cpp` |
 | A room of its own for every business (REQ-333) | business-rooms | `LabInteriorPlan.cpp`, `FloorRooms.cpp` |
 | Which rooms show goods as cartons: makers, customs, courier depots (REQ-329) | carton-rooms | `CartonRooms.cpp`, `CityCartons.cpp` |
 | The open floor's lamps over its units and corridor (task S6e) | view-lights | `CityInteriorsLights.cpp` |

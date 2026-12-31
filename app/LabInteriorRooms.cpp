@@ -161,12 +161,7 @@ void SharedKitchen(Unit& unit) {
 
 void Shop(Unit& unit) {
     const LabRect& r = unit.Room();
-    for (float u = r.x0 + 1.05F; u + 0.9F < r.x1; u += 1.9F) {
-        unit.Place(Ornament::ShopShelf, u, r.z1 - 0.32F, Face::Door);
-    }
-    for (float v = r.z0 + 2.6F; v + 1.0F < r.z1 - 0.8F; v += 1.9F) {
-        unit.Place(Ornament::ShopShelf, r.x0 + 0.32F, v, Face::East);
-    }
+    unit.PlaceShelves();
     unit.Place(Ornament::ShopCounter, r.x1 - 1.3F, r.z0 + 1.8F, Face::Door);
     unit.Place(Ornament::Plant, r.x0 + 0.45F, r.z0 + 0.45F, Face::Window);
 }

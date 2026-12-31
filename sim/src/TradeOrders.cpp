@@ -143,7 +143,10 @@ void TradeRules::BookGoods(Organization& buyer, std::int64_t paid, std::int64_t 
 }
 
 void TradeRules::Order(bool abroad) {
+    // Needs first, then big shops' extras, then warehouses. REQ-335
+    enum class Turn : std::uint8_t { Need, Extra, Warehouse };
     struct Want {
+        Turn turn{};
         const Room* room{};
         Good good;
         std::int64_t target{};
@@ -162,19 +165,30 @@ void TradeRules::Order(bool abroad) {
                 continue;  // The robots of a home shop.
             }
             const bool warehouse = IsWarehouse(room);
-            for (const GoodTarget& target : warehouse ? WarehouseTargets(room) : TargetsOf(state_.settings.items, room)) {
+            for (const GoodTarget& target : TargetsIn(building, room)) {
                 const std::int64_t there = Count(room.id, target.good);
                 if (there >= target.count) {
                     continue;
                 }
                 if (!warehouse) {
-                    lacking[room.owner.value] += (target.count - there) * CostOf(target.good.kind);
+                    lacking[room.owner.value] += std::max<std::int64_t>(0, target.least - there) * CostOf(target.good.kind);
                 }
                 const auto found = coming.empty() ? coming.end() : coming.find({room.id.value, {target.good.kind, std::string{target.good.design}}});
                 const std::int64_t have = there + (found != coming.end() ? found->second : 0);
                 // Not for every cup: a courier brings many at once.
-                if (have * 100 <= target.count * state_.settings.goods.reorderPercent) {
-                    wants.push_back({.room = &room, .good = target.good, .target = target.count, .have = have});
+                if (have * 100 > target.count * state_.settings.goods.reorderPercent) {
+                    continue;
+                }
+                const auto want = [&](Turn turn, std::int64_t from, std::int64_t to) {
+                    if (from < to) {
+                        wants.push_back({.turn = turn, .room = &room, .good = target.good, .target = to, .have = from});
+                    }
+                };
+                if (warehouse) {
+                    want(Turn::Warehouse, have, target.count);
+                } else {
+                    want(Turn::Need, have, target.least);
+                    want(Turn::Extra, std::max(have, target.least), target.count);
                 }
             }
         }
@@ -187,10 +201,10 @@ void TradeRules::Order(bool abroad) {
     if (wants.empty()) {
         return;
     }
-    // The emptiest first, then by room id; warehouses take what the others leave.
+    // The emptiest first, then by room id.
     std::ranges::stable_sort(wants, [](const Want& a, const Want& b) {
-        if (IsWarehouse(*a.room) != IsWarehouse(*b.room)) {
-            return IsWarehouse(*b.room);
+        if (a.turn != b.turn) {
+            return a.turn < b.turn;
         }
         const std::int64_t left = a.have * b.target;
         const std::int64_t right = b.have * a.target;
@@ -206,10 +220,10 @@ void TradeRules::Order(bool abroad) {
         const Organization& owner = *world_.FindOrganization(want.room->owner);
         const ItemKind kind = want.good.kind;
         const std::int64_t load = std::max<std::int64_t>(1, state_.settings.delivery.loadUnits / SpaceOf(kind));
-        const bool warehouse = IsWarehouse(*want.room);
+        const bool warehouse = want.turn == Turn::Warehouse;
         std::int64_t missing = want.target - want.have;
         // Stock is bought with what the owner does not need for its bills.
-        const std::int64_t kept = warehouse ? world_.ReserveOf(owner) : 0;
+        const std::int64_t kept = want.turn != Turn::Need ? world_.ReserveOf(owner) : 0;
         const auto means = [&] { return owner.credits - kept - promised[owner.id.value]; };
         const auto found = offers.find({kind, std::string{want.good.design}});
         while (missing > 0 && found != offers.end()) {
@@ -228,7 +242,11 @@ void TradeRules::Order(bool abroad) {
                 count = std::min(count, std::max<std::int64_t>(1, *offer->hands / space));
             }
             if (price > 0) {
-                count = std::min(count, (means() - fee) / price);  // Only with money it has.
+                const std::int64_t paid = (means() - fee) / price;  // Only with money it has.
+                if (paid < count && want.turn == Turn::Extra) {
+                    break;  // Not worth a courier.
+                }
+                count = std::min(count, paid);
             }
             Delivery& delivery = AddDelivery(want.good, count, offer->room->id, want.room->id);
             delivery.quality = offer->quality;
@@ -248,12 +266,12 @@ void TradeRules::Order(bool abroad) {
             }
         }
         // What nobody in the city has comes from abroad: paid at the counter,
-        // and carried from there.
-        while (abroad && !warehouse && missing > 0) {
+        // and carried from there. Needs only.
+        while (abroad && want.turn == Turn::Need && missing > 0) {
             const std::int64_t wanted = std::min({missing, load, OnShelf(kind)});
             std::int64_t count = 0;
             std::int64_t price = 0;
-            // One quality a load, so that the courier takes the right ones.
+            // One quality a load: the courier takes the right ones.
             const Quality quality = NewGoods(want.good, 1).quality;
             const std::int64_t money = PriceWithin(means() - (customs != nullptr ? fee : 0), state_.settings.customs.feePercent);
             while (count < wanted) {

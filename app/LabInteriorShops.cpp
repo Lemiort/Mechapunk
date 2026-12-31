@@ -32,15 +32,9 @@ void Rows(float u0, float u1, float v0, float v1, float pitchU, float pitchV, Pu
 // REQ-334
 void Boutique(Unit& unit) {
     const LabRect& r = unit.Room();
-    for (float u = r.x0 + 1.05F; u + 0.9F < r.x1; u += 1.9F) {
-        unit.Place(Ornament::ShopShelf, u, r.z1 - 0.32F, Face::Door);
-    }
+    unit.PlaceShelves();
     unit.Place(Ornament::ShopCounter, r.x1 - 1.4F, r.z1 - 2.0F, Face::Door) ||
         unit.Place(Ornament::ShopCounter, (r.x0 + r.x1) * 0.5F, r.z1 - 2.0F, Face::Door);
-    Rows(r.x0 + 0.6F, r.x1 - 0.6F, r.z0 + 1.6F, r.z1 - 2.6F, 3.0F, 2.4F, [&](float u, float v) {
-        unit.Place(Ornament::ShopShelf, u, v - 0.26F, Face::Door);
-        unit.Place(Ornament::ShopShelf, u, v + 0.26F, Face::Window);
-    });
     unit.Place(Ornament::Plant, r.x0 + 0.45F, r.z0 + 0.45F, Face::Window);
 }
 

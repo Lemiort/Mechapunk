@@ -10,6 +10,7 @@
 #include "LabInterior.hpp"
 #include "StreetFront.hpp"
 #include "mechapunk/sim/architect/BuildingPlan.hpp"
+#include "mechapunk/sim/architect/RoomUnits.hpp"
 
 namespace mechapunk {
 namespace {
@@ -52,6 +53,9 @@ InteriorReplan ReplanInterior(const sim::Building& building,
         InteriorRead read;
         read.params = params;
         read.interior = PlanInterior(params);
+        for (LabFloorPlan& plan : read.interior.floors) {
+            SetTrades(building, plan);  // REQ-335
+        }
         if (!withPieces) {
             replan.reads.push_back(std::move(read));
             return;

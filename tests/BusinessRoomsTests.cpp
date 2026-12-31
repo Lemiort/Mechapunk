@@ -10,6 +10,7 @@
 #include "FloorRooms.hpp"
 #include "Interior.hpp"
 #include "InteriorCut.hpp"
+#include "ShelfGoods.hpp"
 #include "mechapunk/sim/World.hpp"
 #include "mechapunk/sim/architect/BuildingPlan.hpp"
 #include "mechapunk/sim/architect/KitPlan.hpp"
@@ -102,6 +103,37 @@ TEST(BusinessRooms, AGalleryMakesAGroundFloorHomeAShop) {
     EXPECT_EQ(Shops(shop.floors.front()), 1);
     ASSERT_EQ(shop.floors.front().units.size(), homes.floors.front().units.size());
     EXPECT_EQ(shop.floors.back().units.size(), homes.floors.back().units.size());
+}
+
+// REQ-335
+TEST(BusinessRooms, TheSimulationCountsTheShelvesThatStandInAShop) {
+    int shops = 0;
+    int shelved = 0;
+    for (std::uint64_t seed = 1; seed <= 3; ++seed) {
+        const sim::World world = sim::World::Generate({.seed = seed, .robots = 4000});
+        for (const sim::Building& building : world.State().city.buildings) {
+            const auto counted = ShopShelvesOf(building);
+            if (counted.empty()) {
+                continue;
+            }
+            const InteriorReplan replan = ReplanInterior(building, {});
+            for (std::uint32_t floor = 0; floor < replan.floorRead.size(); ++floor) {
+                for (const RoomPlan& plan : RoomsOfFloor(building, replan, floor)) {
+                    const auto found = std::ranges::find(counted, plan.room, [](const auto& each) { return each.first; });
+                    if (found == counted.end()) {
+                        continue;
+                    }
+                    const LabRect rect{plan.minimum.x, plan.maximum.x, plan.minimum.z, plan.maximum.z};
+                    const auto places = ShelfPlaces(replan.reads.at(replan.floorRead.at(floor)).pieces, rect, floor);
+                    EXPECT_EQ(std::ssize(places), found->second * 12) << building.name << " floor " << floor;
+                    ++shops;
+                    shelved += found->second > 0 ? 1 : 0;
+                }
+            }
+        }
+    }
+    EXPECT_GT(shops, 30);
+    EXPECT_EQ(shelved, shops) << "a shop has shelves, whatever its unit was drawn as";
 }
 
 TEST(BusinessRooms, EveryBusinessOfANewCityAndANewTownHasARoomNobodyWalksThrough) {

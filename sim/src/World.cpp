@@ -74,6 +74,7 @@ World::World(WorldState state)
             }
         }
     }
+    TradeRules(*this).ReadShelves();  // REQ-335
 }
 
 std::expected<World, std::string> World::FromState(WorldState state) {

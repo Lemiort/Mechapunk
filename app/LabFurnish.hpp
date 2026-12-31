@@ -13,6 +13,7 @@
 
 #include "BuildingKit.hpp"
 #include "mechapunk/sim/architect/LabPlan.hpp"
+#include "mechapunk/sim/architect/RoomUnits.hpp"
 
 namespace mechapunk::furnish {
 
@@ -102,6 +103,15 @@ public:
         piece.index = static_cast<std::uint32_t>((pieces_.size() * 2654435761ULL) >> 7U) % 97U;
         pieces_.push_back(piece);
         return true;
+    }
+
+    // The shelves of a shop, where the simulation counts them too.
+    // REQ-335
+    void PlaceShelves() {
+        for (const ShelfSpot& spot : ShelfSpotsOf(unit_)) {
+            Place(Ornament::ShopShelf, spot.u, spot.v,
+                  spot.front == ShelfSpot::Front::Door ? Face::Door : spot.front == ShelfSpot::Front::Window ? Face::Window : Face::East);
+        }
     }
 
     // A plain box (a stage, a riser, a screen) at (u0..u1, v0..v1) from

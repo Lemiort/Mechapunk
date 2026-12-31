@@ -14,6 +14,7 @@
 #include <utility>
 #include <vector>
 
+#include "GoodTargets.hpp"
 #include "mechapunk/sim/Body.hpp"
 #include "mechapunk/sim/Trade.hpp"
 #include "mechapunk/sim/Warehouses.hpp"
@@ -21,32 +22,15 @@
 
 namespace mechapunk::sim {
 
-// What is stocked, made and sold: a kind, and for a body part which one (its
-// name in the wardrobe's table).
-struct Good {
-    ItemKind kind{};
-    std::string_view design{};
-
-    bool operator==(const Good&) const = default;
-};
-
-struct GoodTarget {
-    Good good;
-    std::int64_t count{};
-};
-
-// What a room that is no home should hold, in a fixed order (TradeStock.cpp).
-[[nodiscard]] std::vector<GoodTarget> TargetsOf(const ItemSettings& settings, const Room& room);
-// What a home should hold for its sleepers.
-[[nodiscard]] std::vector<GoodTarget> HomeTargetsOf(const ItemSettings& settings, const Room& home);
-// The highest price whose fee at customs can be paid too with this much money.
-[[nodiscard]] std::int64_t PriceWithin(std::int64_t money, std::int64_t percent);
-
 class TradeRules {
 public:
     explicit TradeRules(World& world) : world_(world), state_(world.state_) {}
 
     // Stock, in TradeStock.cpp.
+    // What a room should hold, a shop by its shelves. REQ-335
+    [[nodiscard]] std::vector<GoodTarget> TargetsIn(const Building& building, const Room& room);
+    // Reads the plans of all shops ahead of trade.
+    void ReadShelves();
     // The items at a place: a room, or a robot that holds or wears them.
     [[nodiscard]] const std::vector<std::uint32_t>& At(EntityId where);
     // Units lying in a room or held by a robot; what is worn does not count.
@@ -180,6 +164,7 @@ public:
     std::optional<std::int32_t> FitPart(const Room& venue, const Robot& robot, BodyPart part);
 
 private:
+    const std::vector<std::pair<EntityId, std::int64_t>>& ShelvesIn(const Building& building);
     [[nodiscard]] GoodsCount& Today(ItemKind kind) { return state_.trade.today.Of(kind); }
     [[nodiscard]] Item* First(EntityId where, const Good& good);
     // Out of the city: count 0 and nowhere, until midnight sweeps it out.

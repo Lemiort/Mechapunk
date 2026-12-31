@@ -565,6 +565,7 @@ private:
         std::uint64_t building{};
         std::uint32_t floors{};
         std::size_t demandCount{};
+        std::vector<std::pair<sim::EntityId, sim::RoomKind>> trades;  // The rooms that are no homes.
         InteriorReplan replan;
         std::uint32_t floor{};
         std::vector<MeshBatch> batches;

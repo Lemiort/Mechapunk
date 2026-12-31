@@ -12,28 +12,9 @@
 #include "Interior.hpp"
 #include "InteriorCut.hpp"
 #include "mechapunk/sim/City.hpp"
+#include "mechapunk/sim/architect/RoomUnits.hpp"
 
 namespace mechapunk {
-
-// The plan unit one room of a floor stands in (task S6, step S6f): none
-// where the floor holds no unit for it.
-struct RoomUnit {
-    sim::EntityId room;
-    std::optional<std::uint32_t> unit;
-};
-
-// The unit each room of `plan`'s floor stands in, in the building's room
-// order. A room's saved `unit` is kept when its space fits the room - a home
-// unit for an apartment, a shop or an open workspace zone for any other room
-// - and no earlier room of the floor holds it already. Every other room - crew
-// rooms and site offices save none, and a ground-floor room keeps a stale
-// index through the kind changes of `CloseUnit`/`OpenUnit` - takes the floor's next free open zone
-// (`WorkspaceZonesOfFloor`'s order), then its next free shop, in room order:
-// a workplace's workspaces stand in the zones `WorkspaceRoomsOfFloor` cut
-// them from, in order. An apartment takes no unit but its own. No save
-// change: everything is read off the saved rooms and the re-plan.
-[[nodiscard]] std::vector<RoomUnit> RoomUnitsOf(const sim::Building& building,
-                                                const LabFloorPlan& plan);
 
 // The rooms of `floor` of `building`, in the building's room order, read
 // off `replan`: each in the unit `RoomUnitsOf` gives it - its tile the

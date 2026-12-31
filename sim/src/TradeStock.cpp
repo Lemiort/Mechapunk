@@ -10,6 +10,7 @@
 
 #include "TradeRules.hpp"
 #include "mechapunk/sim/Wardrobe.hpp"
+#include "mechapunk/sim/architect/RoomUnits.hpp"
 
 namespace mechapunk::sim {
 namespace {
@@ -56,7 +57,7 @@ std::optional<ItemKind> ToolOf(const Room& room) {
     }
 }
 
-std::vector<GoodTarget> TargetsOf(const ItemSettings& settings, const Room& room) {
+std::vector<GoodTarget> TargetsOf(const ItemSettings& settings, const Room& room, std::int64_t shelves) {
     const auto seats = static_cast<std::int64_t>(room.capacity);
     std::vector<GoodTarget> targets;
     if (room.kind == RoomKind::Bar) {
@@ -66,7 +67,8 @@ std::vector<GoodTarget> TargetsOf(const ItemSettings& settings, const Room& room
     } else if (room.kind == RoomKind::Shop) {
         for (const ItemKind kind : {ItemKind::Snack, ItemKind::Coolant, ItemKind::Plate, ItemKind::Cup, ItemKind::Battery}) {
             // Batteries are dear and last: a tenth of the rest.
-            targets.push_back({{kind}, kind == ItemKind::Battery ? (settings.shopGoods + 9) / 10 : settings.shopGoods});
+            const std::int64_t least = kind == ItemKind::Battery ? (settings.shopGoods + 9) / 10 : settings.shopGoods;
+            targets.push_back({{kind}, least * std::max(shelves, kShelvesPerStock) / kShelvesPerStock, least});
         }
     }
     // One tool a shift seat.
@@ -92,6 +94,48 @@ std::vector<GoodTarget> HomeTargetsOf(const ItemSettings& settings, const Room& 
             {{ItemKind::Snack}, settings.homeSnacks * sleepers},
             {{ItemKind::Coolant}, settings.homeCoolant * sleepers},
             {{ItemKind::Battery}, settings.homeBatteries * sleepers}};
+}
+
+// REQ-335
+std::vector<GoodTarget> TradeRules::TargetsIn(const Building& building, const Room& room) {
+    if (IsWarehouse(room)) {
+        return WarehouseTargets(room);
+    }
+    if (room.kind != RoomKind::Shop) {
+        return TargetsOf(state_.settings.items, room);
+    }
+    const auto& shops = ShelvesIn(building);
+    const auto found = std::ranges::find(shops, room.id, [](const auto& each) { return each.first; });
+    return TargetsOf(state_.settings.items, room, found != shops.end() ? found->second : 0);
+}
+
+const std::vector<std::pair<EntityId, std::int64_t>>& TradeRules::ShelvesIn(const Building& building) {
+    // All the plan and its trades are read from.
+    std::uint64_t read = 14695981039346656037ULL;
+    const auto add = [&read](std::uint64_t value) { read = (read ^ value) * 1099511628211ULL; };
+    add(static_cast<std::uint64_t>(building.style));
+    add(building.floors);
+    add(building.floorDemand.size());
+    for (const Room& each : building.rooms) {
+        if (each.kind != RoomKind::Apartment) {
+            add(each.id.value);
+            add(static_cast<std::uint64_t>(each.kind));
+            add((static_cast<std::uint64_t>(each.floor) << 32U) | each.unit);
+        }
+    }
+    StockIndex::Shelves& known = world_.stock_.shelves[building.id.value];
+    if (known.shops.empty() || known.read != read) {
+        known = {.read = read, .shops = ShopShelvesOf(building)};
+    }
+    return known.shops;
+}
+
+void TradeRules::ReadShelves() {
+    for (const Building& building : state_.city.buildings) {
+        if (std::ranges::contains(building.rooms, RoomKind::Shop, &Room::kind)) {
+            ShelvesIn(building);
+        }
+    }
 }
 
 const std::vector<std::uint32_t>& TradeRules::At(EntityId where) {
@@ -251,7 +295,10 @@ Item TradeRules::NewGoods(const Good& good, std::int64_t count) const {
 void TradeRules::Restock() {
     for (const Building& building : state_.city.buildings) {
         for (const Room& room : building.rooms) {
-            for (const GoodTarget& target : TargetsOf(state_.settings.items, room)) {
+            if (IsWarehouse(room)) {
+                continue;  // It buys its own.
+            }
+            for (const GoodTarget& target : TargetsIn(building, room)) {
                 std::int64_t missing = target.count - Count(room.id, target.good);
                 while (missing > 0) {
                     Item item = NewGoods(target.good, missing);

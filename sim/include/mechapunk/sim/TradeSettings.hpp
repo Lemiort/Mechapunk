@@ -26,8 +26,9 @@ struct ItemSettings {
     std::int64_t platesPerSeat{1};
     std::int64_t mealsPerSeat{9};
 
-    // Of each kind a shop stocks: snacks, coolant, plates and cups; of
-    // batteries a tenth.
+    // Of each kind a shop stocks on every `kShelvesPerStock` shelves it has, and
+    // on fewer: snacks, coolant, plates and cups; of batteries a tenth.
+    // REQ-335
     std::int64_t shopGoods{100};
 
     // Plates and cups per sleeper of an apartment, owned by the apartment's

@@ -118,6 +118,7 @@ add_library(mechapunk_sim STATIC
     src/architect/LabInteriorMall.cpp
     src/architect/LabInteriorHomes.cpp
     src/architect/PlanRooms.cpp
+    src/architect/RoomUnits.cpp
 )
 add_library(mechapunk::sim ALIAS mechapunk_sim)
 target_include_directories(mechapunk_sim PUBLIC include)

@@ -186,6 +186,14 @@ struct StockIndex {
     // REQ-323
     std::optional<Tick> clerkTick;
     bool clerk{};
+    // The shelves of the shops of a building, by its id, and a hash of all they
+    // were read from.
+    // REQ-335
+    struct Shelves {
+        std::uint64_t read{};
+        std::vector<std::pair<EntityId, std::int64_t>> shops;
+    };
+    std::unordered_map<std::uint64_t, Shelves> shelves;
 };
 
 }  // namespace mechapunk::sim

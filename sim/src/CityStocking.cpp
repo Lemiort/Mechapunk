@@ -3,6 +3,7 @@
 
 #include "mechapunk/sim/Items.hpp"
 
+#include <algorithm>
 #include <cstdint>
 #include <unordered_map>
 #include <utility>
@@ -10,6 +11,7 @@
 #include "TradeRules.hpp"
 #include "mechapunk/sim/Random.hpp"
 #include "mechapunk/sim/World.hpp"
+#include "mechapunk/sim/architect/RoomUnits.hpp"
 
 namespace mechapunk::sim {
 namespace {
@@ -92,6 +94,7 @@ void StockCity(WorldState& state, std::uint64_t seed) {
         residents.try_emplace(robot.apartment.value, robot.id.value);
     }
     for (const Building& building : state.city.buildings) {
+        const auto shelves = ShopShelvesOf(building);
         for (const Room& room : building.rooms) {
             if (room.kind == RoomKind::Apartment) {
                 for (GoodTarget target : HomeTargetsOf(cfg, room)) {
@@ -110,7 +113,11 @@ void StockCity(WorldState& state, std::uint64_t seed) {
                 }
                 continue;
             }
-            for (const GoodTarget& target : TargetsOf(cfg, room)) {
+            const auto found = std::ranges::find(shelves, room.id, [](const auto& each) { return each.first; });
+            for (GoodTarget target : TargetsOf(cfg, room, found != shelves.end() ? found->second : 0)) {
+                // Big shops from half to full, by their ids, so they do not
+                // order all at once. REQ-335
+                target.count = target.least + ((target.count - target.least) * static_cast<std::int64_t>(50 + (room.id.value % 51)) / 100);
                 addAll(target, room);
             }
             if (room.kind == RoomKind::BlackMarket) {
