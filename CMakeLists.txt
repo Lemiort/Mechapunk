@@ -73,6 +73,7 @@ add_library(mechapunk_layout STATIC
     app/LabInteriorCivicRooms.cpp
     app/LabInteriorOfficeRooms.cpp
     app/LabInteriorWorkRooms.cpp
+    app/CartonRooms.cpp
     app/CartonShelves.cpp
     app/OrganizationLists.cpp
     app/ProjectLists.cpp
@@ -104,6 +105,7 @@ endif()
 add_executable(mechapunk
     app/CityView.cpp
     app/CityDrivers.cpp
+    app/CityCartons.cpp
     app/CityInteriors.cpp
     app/CityInteriorsLights.cpp
     app/CityLights.cpp
@@ -282,6 +284,7 @@ add_executable(mechapunk-building-trial
     tools/building_trial/Tiles.cpp
     app/CityView.cpp
     app/CityDrivers.cpp
+    app/CityCartons.cpp
     app/CityInteriors.cpp
     app/CityInteriorsLights.cpp
     app/CityLights.cpp
@@ -327,6 +330,7 @@ add_executable(mechapunk-facade-bake
     tools/building_trial/Buildings.cpp
     app/CityView.cpp
     app/CityDrivers.cpp
+    app/CityCartons.cpp
     app/CityInteriors.cpp
     app/CityInteriorsLights.cpp
     app/CityLights.cpp

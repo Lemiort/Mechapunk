@@ -6,6 +6,7 @@
 #include <cmath>
 #include <cstddef>
 #include <numeric>
+#include <optional>
 #include <ranges>
 
 #include <glm/trigonometric.hpp>
@@ -58,6 +59,70 @@ std::vector<LoadedPallet> PalletsOf(std::span<const KitPiece> pieces) {
     return pallets;
 }
 
+using Boxes = std::array<std::int64_t, sim::kItemKindCount>;
+
+Boxes BoxesOf(const sim::StockCounts& stock) {
+    Boxes boxes{};
+    for (std::size_t kind = 0; kind < boxes.size(); ++kind) {
+        boxes.at(kind) = CartonsOf(static_cast<sim::ItemKind>(kind), stock.at(kind));
+    }
+    return boxes;
+}
+
+// The pallets a load takes with so many boxes on each, every kind on its own.
+std::int64_t PalletsFor(const Boxes& boxes, std::int64_t each) {
+    return std::accumulate(boxes.begin(), boxes.end(), std::int64_t{0},
+                           [&](std::int64_t sum, std::int64_t some) { return sum + ((some + each - 1) / each); });
+}
+
+// Boxes of these kinds on the pallet that is the load's `at`th.
+void Stack(CartonLoad& load, const LoadedPallet& pallet, std::size_t at, std::span<const std::optional<sim::ItemKind>> kinds) {
+    load.pallets.push_back(pallet);
+    for (std::size_t box = 0; box < kinds.size(); ++box) {
+        // The front row first, where it is seen from the aisle.
+        const vec3 local{box % 2 == 0 ? -kStepAcross : kStepAcross, static_cast<float>(box / 4) * kCartonHeight,
+                         box % 4 < 2 ? kStepDeep : -kStepDeep};
+        // Nobody sets a box down quite straight.
+        const float askew = static_cast<float>(((at * 7) + (box * 5)) % 7) - 3.0F;
+        load.cartons.push_back({.position = pallet.top + Turned(local, pallet.yawDegrees),
+                                .yawDegrees = pallet.yawDegrees + askew,
+                                .floor = pallet.floor,
+                                .kind = kinds[box]});
+    }
+}
+
+CartonLoad LoadOn(std::span<const LoadedPallet> pallets, Boxes boxes, std::int64_t each) {
+    CartonLoad load;
+    const std::int64_t total = std::accumulate(boxes.begin(), boxes.end(), std::int64_t{0});
+    const std::int64_t count = std::ssize(pallets);
+    if (PalletsFor(boxes, each) > count && total <= count * kCartonsPerPallet) {
+        // No pallet for each kind, but room for all when they share.
+        std::vector<std::optional<sim::ItemKind>> kinds;
+        for (std::size_t kind = 0; kind < boxes.size(); ++kind) {
+            kinds.insert(kinds.end(), static_cast<std::size_t>(boxes.at(kind)), static_cast<sim::ItemKind>(kind));
+        }
+        for (std::size_t from = 0; from < kinds.size(); from += kCartonsPerPallet) {
+            const std::size_t at = from / kCartonsPerPallet;
+            Stack(load, pallets[at], at, std::span{kinds}.subspan(from, std::min<std::size_t>(kCartonsPerPallet, kinds.size() - from)));
+        }
+        return load;
+    }
+    if (PalletsFor(boxes, each) > count) {
+        // Too many: every kind keeps a pallet and its share of the others.
+        const std::int64_t shared = std::max<std::int64_t>(0, count - std::ranges::count_if(boxes, [](std::int64_t some) { return some > 0; }));
+        for (std::int64_t& some : boxes) {
+            some = std::min(some, (1 + (some * shared / total)) * kCartonsPerPallet);
+        }
+    }
+    std::size_t at = 0;
+    for (std::size_t kind = 0; kind < boxes.size(); ++kind) {
+        for (std::int64_t left = boxes.at(kind); left > 0 && at < pallets.size(); left -= each, ++at) {
+            Stack(load, pallets[at], at, std::vector<std::optional<sim::ItemKind>>(static_cast<std::size_t>(std::min(left, each)), static_cast<sim::ItemKind>(kind)));
+        }
+    }
+    return load;
+}
+
 }  // namespace
 
 std::int64_t CartonsOf(sim::ItemKind kind, std::int64_t units) {
@@ -90,51 +155,129 @@ vec3 LabelColor(sim::ItemKind kind) {
 
 CartonLoad CartonsOn(std::span<const KitPiece> pieces, const sim::StockCounts& stock) {
     const std::vector<LoadedPallet> pallets = PalletsOf(pieces);
-    if (pallets.empty()) {
-        return {};
-    }
-    std::array<std::int64_t, sim::kItemKindCount> cartons{};
-    for (std::size_t kind = 0; kind < cartons.size(); ++kind) {
-        cartons.at(kind) = CartonsOf(static_cast<sim::ItemKind>(kind), stock.at(kind));
-    }
-    const std::int64_t total = std::accumulate(cartons.begin(), cartons.end(), std::int64_t{0});
-    const auto count = static_cast<std::int64_t>(pallets.size());
-    // The pallets a load of `each` cartons takes, every kind on its own.
-    const auto taken = [&](std::int64_t each) {
-        return std::accumulate(cartons.begin(), cartons.end(), std::int64_t{0},
-                               [&](std::int64_t sum, std::int64_t some) { return sum + ((some + each - 1) / each); });
-    };
+    const Boxes boxes = BoxesOf(stock);
+    // Spread over the lowest level, the front row of each pallet first.
     std::int64_t each = kFrontRow;
-    while (each < kCartonsPerPallet && taken(each) > count / static_cast<std::int64_t>(kPalletTops.size())) {
+    while (each < kCartonsPerPallet && PalletsFor(boxes, each) > std::ssize(pallets) / std::ssize(kPalletTops)) {
         ++each;
     }
-    if (taken(each) > count) {
-        // Too many: every kind keeps a pallet and its share of the others.
-        const std::int64_t shared = std::max<std::int64_t>(0, count - std::ranges::count_if(cartons, [](std::int64_t some) { return some > 0; }));
-        for (std::int64_t& some : cartons) {
-            some = std::min(some, (1 + (some * shared / total)) * kCartonsPerPallet);
+    return LoadOn(pallets, boxes, each);
+}
+
+CartonLoad CartonsOnFloor(std::span<const LoadedPallet> pallets, const sim::StockCounts& stock) {
+    return LoadOn(pallets, BoxesOf(stock), kCartonsPerPallet);
+}
+
+CartonLoad EmptyCartons(std::span<const LoadedPallet> pallets, std::int64_t count) {
+    CartonLoad load;
+    for (std::size_t at = 0; at < pallets.size() && count > 0; ++at, count -= kCartonsPerPallet) {
+        Stack(load, pallets[at], at, std::vector<std::optional<sim::ItemKind>>(static_cast<std::size_t>(std::min(count, kCartonsPerPallet))));
+    }
+    return load;
+}
+
+std::vector<LoadedPallet> FloorPallets(const RoomPlan& room, std::size_t people, std::span<const KitPiece> pieces,
+                                       std::span<const NavPoint> way, std::span<const LabRect> drawn, std::uint32_t floor,
+                                       float y, std::size_t most) {
+    constexpr float kStep = 0.25F;
+    constexpr float kFromWall = 0.1F;
+    constexpr float kBetween = 0.15F;
+    constexpr float kPerson = 0.35F;
+    constexpr float kWayHalf = 0.7F;
+    constexpr float kReach = 1.2F;  // Of a robot over the floor: what is higher is in nobody's way.
+    const LabRect inside{.x0 = room.minimum.x + kFromWall, .x1 = room.maximum.x - kFromWall,
+                         .z0 = room.minimum.z + kFromWall, .z1 = room.maximum.z - kFromWall};
+    std::vector<LabRect> taken;
+    for (const KitPiece& piece : pieces) {
+        if (piece.floor == floor && (piece.door || piece.ornament == Ornament::DoorFrame || piece.ornament == Ornament::Door)) {
+            // Clear before and behind it; a street door more than one inside.
+            const float through = piece.door ? 1.5F : 0.9F;
+            const bool alongX = piece.maximum.x - piece.minimum.x >= piece.maximum.z - piece.minimum.z;
+            const float x = alongX ? 0.2F : through;
+            const float z = alongX ? through : 0.2F;
+            taken.push_back({.x0 = piece.minimum.x - x, .x1 = piece.maximum.x + x, .z0 = piece.minimum.z - z, .z1 = piece.maximum.z + z});
+            continue;
+        }
+        const bool solid = piece.kind == PieceKind::Furniture || piece.kind == PieceKind::Wall || piece.kind == PieceKind::Partition;
+        if (piece.floor == floor && solid && piece.maximum.y > y + 0.05F && piece.minimum.y < y + kReach) {
+            taken.push_back({.x0 = piece.minimum.x - kFromWall, .x1 = piece.maximum.x + kFromWall,
+                             .z0 = piece.minimum.z - kFromWall, .z1 = piece.maximum.z + kFromWall});
         }
     }
-    CartonLoad load;
-    std::size_t at = 0;
-    for (std::size_t kind = 0; kind < cartons.size(); ++kind) {
-        for (std::int64_t left = cartons.at(kind); left > 0 && at < pallets.size(); left -= each, ++at) {
-            const LoadedPallet& pallet = pallets[at];
-            load.pallets.push_back(pallet);
-            for (std::int64_t box = 0; box < std::min(left, each); ++box) {
-                // The front row first, where it is seen from the aisle.
-                const vec3 local{box % 2 == 0 ? -kStepAcross : kStepAcross, static_cast<float>(box / 4) * kCartonHeight,
-                                 box % 4 < 2 ? kStepDeep : -kStepDeep};
-                // Nobody sets a box down quite straight.
-                const float askew = static_cast<float>(((at * 7) + (static_cast<std::size_t>(box) * 5)) % 7) - 3.0F;
-                load.cartons.push_back({.position = pallet.top + Turned(local, pallet.yawDegrees),
-                                  .yawDegrees = pallet.yawDegrees + askew,
-                                  .floor = pallet.floor,
-                                  .kind = static_cast<sim::ItemKind>(kind)});
+    const auto keep = [&](const vec3& at, float half) {
+        taken.push_back({.x0 = at.x - half, .x1 = at.x + half, .z0 = at.z - half, .z1 = at.z + half});
+    };
+    for (std::size_t spot = 0; spot < room.spots.size(); ++spot) {
+        if (spot < people || spot + room.staffSpots >= room.spots.size()) {
+            keep(room.spots[spot].position, kPerson);
+        }
+    }
+    for (std::size_t at = 0; at < way.size(); ++at) {
+        if (way[at].floor != floor) {
+            break;  // Down the stairs.
+        }
+        // Its points may be metres apart.
+        const vec3 from = way[at > 0 ? at - 1 : 0].position;
+        const vec3 to = way[at].position;
+        const int steps = std::max(1, static_cast<int>(std::ceil(std::hypot(to.x - from.x, to.z - from.z) / kWayHalf)));
+        for (int step = 0; step <= steps; ++step) {
+            keep(from + ((to - from) * (static_cast<float>(step) / static_cast<float>(steps))), kWayHalf);
+        }
+    }
+    const auto overlap = [](const LabRect& a, const LabRect& b) { return a.x0 < b.x1 && b.x0 < a.x1 && a.z0 < b.z1 && b.z0 < a.z1; };
+    std::erase_if(taken, [&](const LabRect& each) { return !overlap(each, inside); });
+    const auto stands = [&](float x, float z) {
+        return drawn.empty() || std::ranges::any_of(drawn, [&](const LabRect& each) { return x >= each.x0 && x <= each.x1 && z >= each.z0 && z <= each.z1; });
+    };
+    struct Place {
+        LabRect rect;
+        float yaw;
+        bool middle;  // Not along a wall.
+    };
+    std::vector<Place> places;
+    for (const float yaw : {0.0F, 90.0F}) {
+        const float width = yaw == 0.0F ? kPalletSize.x : kPalletSize.z;
+        const float depth = yaw == 0.0F ? kPalletSize.z : kPalletSize.x;
+        const int across = static_cast<int>(std::floor((inside.Width() - width) / kStep));
+        const int along = static_cast<int>(std::floor((inside.Depth() - depth) / kStep));
+        for (int iz = 0; iz <= along; ++iz) {
+            for (int ix = 0; ix <= across; ++ix) {
+                const float x0 = inside.x0 + (static_cast<float>(ix) * kStep);
+                const float z0 = inside.z1 - depth - (static_cast<float>(iz) * kStep);
+                const LabRect rect{.x0 = x0, .x1 = x0 + width, .z0 = z0, .z1 = z0 + depth};
+                // Its long side to the wall it stands at.
+                const bool wall = yaw == 0.0F ? iz == 0 || iz == along : ix == 0 || ix == across;
+                if (!wall && yaw != 0.0F) {
+                    continue;
+                }
+                places.push_back({.rect = rect, .yaw = yaw, .middle = !wall});
             }
         }
     }
-    return load;
+    std::ranges::stable_sort(places, [](const Place& a, const Place& b) {
+        return a.middle != b.middle ? b.middle : a.rect.z1 > b.rect.z1 + 0.01F;
+    });
+    std::vector<LoadedPallet> pallets;
+    std::vector<LabRect> set;
+    for (const Place& place : places) {
+        if (pallets.size() >= most) {
+            break;
+        }
+        // Asked only until there are enough: a hall has thousands of places.
+        const LabRect& rect = place.rect;
+        const auto over = [&](const LabRect& each) { return overlap(each, rect); };
+        if (std::ranges::any_of(set, over) || std::ranges::any_of(taken, over) || !stands(rect.x0, rect.z0) ||
+            !stands(rect.x1, rect.z0) || !stands(rect.x0, rect.z1) || !stands(rect.x1, rect.z1)) {
+            continue;
+        }
+        // Rows in the middle leave an aisle between them.
+        const float gap = place.middle ? 1.1F : kBetween;
+        set.push_back({.x0 = place.rect.x0 - kBetween, .x1 = place.rect.x1 + kBetween, .z0 = place.rect.z0 - gap, .z1 = place.rect.z1 + gap});
+        pallets.push_back({.top = {(place.rect.x0 + place.rect.x1) * 0.5F, y + kPalletSize.y, (place.rect.z0 + place.rect.z1) * 0.5F},
+                           .yawDegrees = place.yaw,
+                           .floor = floor});
+    }
+    return pallets;
 }
 
 std::vector<KitDraw> CartonDraws(const CartonLoad& load) {
@@ -151,11 +294,13 @@ std::vector<KitDraw> CartonDraws(const CartonLoad& load) {
         const Transform transform{
             .position = carton.position, .rotationDegrees = {0.0F, carton.yawDegrees, 0.0F}, .scale = vec3(1.0F)};
         draws.push_back({.ornament = Ornament::Carton, .color = kCardboard, .transform = transform, .floor = carton.floor});
-        draws.push_back({.ornament = Ornament::Carton,
-                         .soft = true,
-                         .color = LabelColor(carton.kind),
-                         .transform = transform,
-                         .floor = carton.floor});
+        if (carton.kind) {
+            draws.push_back({.ornament = Ornament::Carton,
+                             .soft = true,
+                             .color = LabelColor(*carton.kind),
+                             .transform = transform,
+                             .floor = carton.floor});
+        }
     }
     return draws;
 }

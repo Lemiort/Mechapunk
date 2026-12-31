@@ -153,6 +153,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | updater | 22k | `Updater.hpp`, `Updater.cpp`, `UpdateFiles.hpp`, `UpdateApply.hpp`, `Process.hpp`, `main.cpp`, `UpdateVersionTests.cpp`, `UpdateFilesTests.cpp`, `UpdateApplyTests.cpp` |
 | ui-theme | 5k | `UiTheme.hpp`, `UiTheme.cpp`, `UiPanels.cpp` |
 | goods-pages | 8k | `GoodsLists.hpp`, `GoodsLists.cpp`, `InspectorGoods.cpp`, `InspectorInternal.hpp`, `GoodsListsTests.cpp` |
+| carton-rooms | 8k | `CartonRooms.hpp`, `CartonRooms.cpp`, `CityCartons.cpp`, `CartonShelves.hpp`, `FloorRooms.hpp`, `InteriorCut.hpp`, `CartonRoomsTests.cpp` |
 | carton-shelves | 8k | `CartonShelves.hpp`, `CartonShelves.cpp`, `CartonShelvesTests.cpp`, `KitLook.hpp`, `BuildingKit.hpp` |
 | body-lists | 2k | `BodyLists.hpp`, `BodyLists.cpp`, `BodyListsTests.cpp` |
 | route-lists | 2k | `RouteLists.hpp`, `RouteLists.cpp`, `RouteListsTests.cpp` |
@@ -498,7 +499,8 @@ anonymous namespace. `docs/MODULES.md` says which files to open for a task.
 | How the track and the trains on it are drawn | view-tracks | `CityTracks.cpp` |
 | The points of a robot's route: platforms, stairs, a car's places and doors | route-walks | `RouteWalks.hpp` |
 | Drawing the open floor of a building | view-interiors | `CityInteriors.cpp`, `InteriorCut.hpp`, `InteriorCut.cpp` |
-| The cartons on a warehouse's racks, their labels (REQ-329) | carton-shelves | `CartonShelves.cpp`, `CityInteriors.cpp` |
+| Cartons: how many, their labels, their places on racks and on a floor (REQ-329) | carton-shelves | `CartonShelves.cpp` |
+| Which rooms show goods as cartons: makers, customs, courier depots (REQ-329) | carton-rooms | `CartonRooms.cpp`, `CityCartons.cpp` |
 | The open floor's lamps over its units and corridor (task S6e) | view-lights | `CityInteriorsLights.cpp` |
 | The way out of a room as the view draws it (task S6d) | floor-ways | `LayoutTests.cpp`, `WaySources.hpp` |
 | Prop models, rain, renderer | rendering | `Props.cpp` |

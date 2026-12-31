@@ -261,8 +261,21 @@ void PatchRoom(RoomPlan& room, const sim::Room& source, const LabUnit& unit,
     room.staffSpots = counters.size();
 }
 
-// The rectangles of the kit's massing that hold `floor` - the floor the
-// cutaway draws (S6e) - in lot-centred metres.
+// The tile of a room no unit is left for: its floor's core, else the floor's
+// inside, in lot-centred metres; nothing where the floor holds no plan.
+LabRect UnitlessRectOf(const InteriorRead& read, const LabFloorPlan& plan) {
+    LabRect rect = plan.core.Width() >= 1.0F ? plan.core : plan.inside;
+    const float halfWidth = static_cast<float>(read.params.lotWidth) * 0.5F;
+    const float halfDepth = static_cast<float>(read.params.lotDepth) * 0.5F;
+    rect.x0 -= halfWidth;
+    rect.x1 -= halfWidth;
+    rect.z0 -= halfDepth;
+    rect.z1 -= halfDepth;
+    return rect;
+}
+
+}  // namespace
+
 std::vector<LabRect> DrawnFloorOf(const sim::Building& building, std::uint32_t floor) {
     const KitParams params = PlanParamsOf(building);
     const float halfWidth = static_cast<float>(params.lotWidth) * 0.5F;
@@ -278,21 +291,6 @@ std::vector<LabRect> DrawnFloorOf(const sim::Building& building, std::uint32_t f
     }
     return rects;
 }
-
-// The tile of a room no unit is left for: its floor's core, else the floor's
-// inside, in lot-centred metres; nothing where the floor holds no plan.
-LabRect UnitlessRectOf(const InteriorRead& read, const LabFloorPlan& plan) {
-    LabRect rect = plan.core.Width() >= 1.0F ? plan.core : plan.inside;
-    const float halfWidth = static_cast<float>(read.params.lotWidth) * 0.5F;
-    const float halfDepth = static_cast<float>(read.params.lotDepth) * 0.5F;
-    rect.x0 -= halfWidth;
-    rect.x1 -= halfWidth;
-    rect.z0 -= halfDepth;
-    rect.z1 -= halfDepth;
-    return rect;
-}
-
-}  // namespace
 
 std::vector<RoomUnit> RoomUnitsOf(const sim::Building& building, const LabFloorPlan& plan) {
     std::vector<RoomUnit> units;

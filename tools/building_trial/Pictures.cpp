@@ -247,7 +247,36 @@ void CompareOpened(Stage& stage) {
     }
 }
 
+// The open ground floor of the building the first room of a kind stands in.
+void ShowStore(Stage& stage, const char* name, const auto& isKind) {
+    for (const sim::Building& each : stage.host_->City().buildings) {
+        const auto room = std::ranges::find_if(each.rooms, [&](const sim::Room& one) { return one.floor == 0 && isKind(one); });
+        const auto building = std::ranges::find(stage.buildings_, each.id.value, &TrialBuilding::id);
+        if (room == each.rooms.end() || building == stage.buildings_.end()) {
+            continue;
+        }
+        const vec3 middle{(building->low.x + building->high.x) * 0.5F, building->low.y, (building->low.z + building->high.z) * 0.5F};
+        stage.open_ = each.id;
+        const float facing = 90.0F * static_cast<float>(building->shape.facing);
+        for (const auto& [view, yaw, pitch, distance] : {std::tuple{"above", facing + 20.0F, 60.0F, 80.0F}, std::tuple{"near", facing + 30.0F, 40.0F, 40.0F}}) {
+            const vec3 from = Direction(yaw, pitch);
+            const Camera camera(kWidth, kHeight, kFieldOfView, 0.02F, kFar, middle + (from * distance * kScale), -from, {0.0F, 1.0F, 0.0F});
+            for (int frame = 0; frame < 8; ++frame) {
+                stage.Frame(Draw::Levels, camera, kNoon, middle);
+            }
+            stage.Shot(std::format("store-{}-{}", name, view));
+        }
+        stage.open_ = {};
+        return;
+    }
+    std::println("no {}", name);
+}
+
 void ShowWarehouse(Stage& stage) {
+    ShowStore(stage, "factory", [](const sim::Room& room) { return room.name.starts_with("Production Line"); });
+    ShowStore(stage, "foundry", [](const sim::Room& room) { return room.name.starts_with("Smelting Bay"); });
+    ShowStore(stage, "customs", [](const sim::Room& room) { return room.kind == sim::RoomKind::Customs; });
+    ShowStore(stage, "depot", [](const sim::Room& room) { return room.kind == sim::RoomKind::CourierDepot; });
     const auto& stocks = *stage.frame_->warehouses;
     const auto units = [](const auto& entry) { return std::accumulate(entry.second.begin(), entry.second.end(), std::int64_t{0}); };
     const auto most = std::ranges::max_element(stocks, {}, units);

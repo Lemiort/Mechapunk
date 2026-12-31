@@ -397,6 +397,54 @@ TEST(SimulationHost, AFrameHasTheStockOfEveryWarehouse) {
     EXPECT_EQ(frame->warehouses->size(), expected.size());
 }
 
+// REQ-329: what stands on the floors of makers and of customs, and the couriers
+// whose empty cartons are at their depot.
+TEST(SimulationHost, AFrameHasTheStoresOfMakersAndCustomsAndTheCouriersWhoAreIn) {
+    sim::World city = sim::World::Generate({.seed = 5, .robots = 2000});
+    while (sim::MinuteOfDay(city.CurrentTick()) != 11 * 60) {
+        city.Step();
+    }
+    const sim::WorldState& state = city.State();
+    std::map<std::uint64_t, sim::StockCounts> expected;
+    std::map<std::uint64_t, std::int64_t> idle;
+    for (const sim::Building& building : state.city.buildings) {
+        for (const sim::Room& room : building.rooms) {
+            if (room.kind == sim::RoomKind::CourierDepot) {
+                idle[room.id.value] = std::ranges::count_if(state.robots, [&](const sim::Robot& robot) {
+                    return robot.workspace == room.id && std::ranges::none_of(state.trade.deliveries, [&](const sim::Delivery& each) {
+                               return each.courier == robot.id && each.state != sim::DeliveryState::Waiting;
+                           });
+                });
+            }
+            if (room.kind != sim::RoomKind::Customs && !sim::MakesGoods(room)) {
+                continue;
+            }
+            sim::StockCounts& stock = expected[room.id.value];
+            stock = room.kind == sim::RoomKind::Customs ? state.trade.customs : sim::StockCounts{};
+            for (const sim::Item& item : state.items) {
+                if (item.place == sim::ItemPlace::Room && item.where == room.id) {
+                    stock.at(static_cast<std::size_t>(item.kind)) += item.count;
+                }
+            }
+            if (const auto tool = sim::ToolOf(room)) {
+                std::int64_t& tools = stock.at(static_cast<std::size_t>(*tool));
+                tools = std::max<std::int64_t>(0, tools - room.capacity);
+            }
+        }
+    }
+    ASSERT_GT(expected.size(), 1U);
+    ASSERT_FALSE(idle.empty());
+    SimulationHost host(std::move(city));
+    host.SetPaused(true);
+    const auto frame = host.LatestFrame();
+    ASSERT_NE(frame->stores, nullptr);
+    ASSERT_NE(frame->idleCouriers, nullptr);
+    if (sim::MinuteOfDay(frame->tick) < (11 * 60) + 10) {
+        EXPECT_EQ(*frame->stores, expected);
+        EXPECT_EQ(*frame->idleCouriers, idle);
+    }
+}
+
 // REQ-322: the goods of the place the player looks at, in a paused city too.
 TEST(SimulationHost, AFrameHasTheGoodsOfTheWatchedPlace) {
     sim::World city = SmallCity();

@@ -1,4 +1,4 @@
-// REQ-329: goods in store as standard cartons on a warehouse's racks.
+// REQ-329: goods in store as standard cartons on racks and on the floor.
 #include <gtest/gtest.h>
 
 #include <algorithm>
@@ -143,4 +143,90 @@ TEST(CartonShelves, AWarehousesPlanHasRacksForItsStock) {
     KitParams params = DefaultsOf(LabStyle::Warehouse);
     params.interiors = true;
     EXPECT_EQ(CartonsOn(GenerateBuilding(Clamped(params)), Stock({{sim::ItemKind::Snack, 1200}})).cartons.size(), 120U);
+}
+
+namespace {
+
+struct Footprint {
+    float x0, x1, z0, z1;
+};
+
+Footprint FootprintOf(const LoadedPallet& pallet) {
+    const bool turned = pallet.yawDegrees != 0.0F;
+    const float x = turned ? 0.5F : 0.575F;
+    const float z = turned ? 0.575F : 0.5F;
+    return {pallet.top.x - x, pallet.top.x + x, pallet.top.z - z, pallet.top.z + z};
+}
+
+RoomPlan Hall(float width, float depth) {
+    return {.room = {}, .unit = {}, .minimum = {0.0F, 0.0F, 0.0F}, .maximum = {width, 3.0F, depth}, .spots = {}};
+}
+
+}  // namespace
+
+TEST(CartonShelves, PalletsOnTheFloorStandInTheirRoomClearOfThingsPeopleAndDoors) {
+    RoomPlan room = Hall(12.0F, 9.0F);
+    room.spots.push_back({.position = {6.0F, 0.0F, 8.3F}});
+    room.spots.push_back({.position = {2.0F, 0.0F, 8.3F}});  // Of nobody: the room has one place.
+    std::vector<KitPiece> pieces;
+    pieces.push_back({.minimum = {3.0F, kFoot, 3.0F}, .maximum = {5.0F, kFoot + 1.0F, 5.0F}, .kind = PieceKind::Furniture});
+    pieces.push_back({.minimum = {9.0F, kFoot, 8.9F}, .maximum = {10.0F, kFoot + 2.0F, 9.0F}, .kind = PieceKind::Wall});
+    pieces.back().door = true;
+    const std::vector<NavPoint> way{{.position = {0.0F, 0.0F, 6.0F}}, {.position = {12.0F, 0.0F, 6.0F}}};
+    const std::vector<LoadedPallet> pallets = FloorPallets(room, 1, pieces, way, {}, 0, kFoot, 100);
+    ASSERT_GT(pallets.size(), 10U);
+    EXPECT_GT(pallets.front().top.z, 8.0F);  // The street side first.
+    const auto clear = [](const Footprint& a, const Footprint& b) { return a.x1 <= b.x0 || b.x1 <= a.x0 || a.z1 <= b.z0 || b.z1 <= a.z0; };
+    for (std::size_t a = 0; a < pallets.size(); ++a) {
+        const Footprint at = FootprintOf(pallets[a]);
+        EXPECT_TRUE(at.x0 >= 0.0F && at.x1 <= 12.0F && at.z0 >= 0.0F && at.z1 <= 9.0F) << a;
+        EXPECT_TRUE(clear(at, {3.0F, 5.0F, 3.0F, 5.0F})) << a << " in the furniture";
+        EXPECT_TRUE(clear(at, {5.7F, 6.3F, 8.0F, 8.6F})) << a << " on a robot";
+        EXPECT_TRUE(clear(at, {9.0F, 10.0F, 7.6F, 9.0F})) << a << " before the door";
+        EXPECT_TRUE(clear(at, {0.0F, 12.0F, 5.5F, 6.5F})) << a << " in the way";
+        for (std::size_t b = a + 1; b < pallets.size(); ++b) {
+            EXPECT_TRUE(clear(at, FootprintOf(pallets[b]))) << a << ' ' << b;
+        }
+    }
+    EXPECT_EQ(FloorPallets(room, 1, pieces, way, {}, 0, kFoot, 3).size(), 3U);
+}
+
+TEST(CartonShelves, PalletsStandOnlyWhereThereIsAFloor) {
+    const std::vector<LabRect> drawn{{.x0 = 0.0F, .x1 = 6.0F, .z0 = 0.0F, .z1 = 9.0F}};
+    const std::vector<LoadedPallet> pallets = FloorPallets(Hall(12.0F, 9.0F), 0, {}, {}, drawn, 0, kFoot, 100);
+    ASSERT_FALSE(pallets.empty());
+    for (const LoadedPallet& pallet : pallets) {
+        EXPECT_LE(FootprintOf(pallet).x1, 6.0F);
+    }
+}
+
+TEST(CartonShelves, OnTheFloorEachPalletIsFilledBeforeTheNext) {
+    const std::vector<LoadedPallet> pallets = FloorPallets(Hall(12.0F, 9.0F), 0, {}, {}, {}, 0, kFoot, 6);
+    const CartonLoad load = CartonsOnFloor(pallets, Stock({{sim::ItemKind::Meal, 120}, {sim::ItemKind::BodyPart, 2}}));
+    EXPECT_EQ(load.pallets.size(), 3U);
+    EXPECT_EQ(Boxes(load.cartons, sim::ItemKind::Meal), 12);
+    EXPECT_EQ(Boxes(load.cartons, sim::ItemKind::BodyPart), 2);
+    // What customs has would fill a hall: some of every kind is seen.
+    const CartonLoad much = CartonsOnFloor(pallets, Stock({{sim::ItemKind::Meal, 2400}, {sim::ItemKind::Battery, 2400}}));
+    EXPECT_LE(much.pallets.size(), 6U);
+    EXPECT_GT(Boxes(much.cartons, sim::ItemKind::Meal), 0);
+    EXPECT_GT(Boxes(much.cartons, sim::ItemKind::Battery), Boxes(much.cartons, sim::ItemKind::Meal));
+}
+
+TEST(CartonShelves, KindsShareAPalletWhenThereAreTooFew) {
+    const std::vector<LoadedPallet> pallets = FloorPallets(Hall(12.0F, 9.0F), 0, {}, {}, {}, 0, kFoot, 2);
+    const CartonLoad load = CartonsOnFloor(
+        pallets, Stock({{sim::ItemKind::Meal, 40}, {sim::ItemKind::Snack, 40}, {sim::ItemKind::Cup, 40}, {sim::ItemKind::BodyPart, 3}}));
+    EXPECT_EQ(load.pallets.size(), 2U);
+    EXPECT_EQ(load.cartons.size(), 15U);
+    EXPECT_EQ(Boxes(load.cartons, sim::ItemKind::BodyPart), 3);
+}
+
+TEST(CartonShelves, EmptyCartonsHaveNoLabel) {
+    const std::vector<LoadedPallet> pallets = FloorPallets(Hall(12.0F, 9.0F), 0, {}, {}, {}, 0, kFoot, 6);
+    const CartonLoad load = EmptyCartons(pallets, 12);
+    EXPECT_EQ(load.cartons.size(), 12U);
+    EXPECT_EQ(load.pallets.size(), 2U);
+    EXPECT_TRUE(std::ranges::none_of(CartonDraws(load), &KitDraw::soft));
+    EXPECT_TRUE(EmptyCartons(pallets, 0).pallets.empty());
 }

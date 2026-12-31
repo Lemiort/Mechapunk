@@ -1,0 +1,62 @@
+// The goods in store of the open building, as cartons: a warehouse's on its
+// racks (CartonShelves.hpp), those of makers, customs and courier depots on
+// their floors (CartonRooms.hpp).
+// REQ-329
+
+#include <algorithm>
+#include <cstddef>
+#include <cstdint>
+#include <iterator>
+#include <utility>
+#include <vector>
+
+#include "CartonRooms.hpp"
+#include "CartonShelves.hpp"
+#include "CityViewInternal.hpp"
+
+namespace mechapunk {
+
+void CityView::SubmitCartons(RenderQueue& queue, const WorldFrame& frame, const BuildingShape& shape, std::uint32_t floor) {
+    const sim::Building* building = city_.FindBuilding(sim::EntityId{interior_->building});
+    if (building == nullptr || frame.warehouses == nullptr || frame.stores == nullptr || frame.idleCouriers == nullptr) {
+        return;
+    }
+    OpenInterior::Stored stored{.floor = floor, .racks = {}, .goods = {}};
+    if (const auto racks = frame.warehouses->find(interior_->building); racks != frame.warehouses->end()) {
+        stored.racks = racks->second;
+    }
+    for (const sim::Room& room : building->rooms) {
+        if (const auto store = frame.stores->find(room.id.value); store != frame.stores->end()) {
+            stored.goods.rooms.emplace_back(*store);
+        }
+        if (const auto idle = frame.idleCouriers->find(room.id.value); room.floor == floor && idle != frame.idleCouriers->end()) {
+            stored.goods.empties.emplace_back(room.id.value, idle->second * frame.settings.delivery.loadUnits / kCartonUnits);
+        }
+    }
+    if (interior_->stored != stored) {
+        const InteriorReplan& replan = interior_->replan;
+        std::vector<KitDraw> draws;
+        if (stored.racks) {
+            // All the building's racks share its stock; those above the open
+            // floor are not seen.
+            std::vector<KitPiece> racks;
+            for (std::size_t at = 0; at < replan.floorRead.size(); ++at) {
+                std::ranges::copy_if(replan.reads.at(replan.floorRead.at(at)).pieces, std::back_inserter(racks),
+                                     [&](const KitPiece& piece) { return piece.floor == at && piece.ornament == Ornament::Rack; });
+            }
+            draws = CartonDraws(CartonsOn(racks, *stored.racks));
+            std::erase_if(draws, [&](const KitDraw& draw) { return draw.floor > floor; });
+        }
+        if (stored.goods != StoredGoods{}) {
+            std::ranges::move(CartonDraws(CartonsInRooms(*building, replan, interior_->massing, RoomsOn(building->id, floor), floor, stored.goods)),
+                              std::back_inserter(draws));
+        }
+        interior_->cartons = InteriorBatches(draws, shape);
+        interior_->stored = std::move(stored);
+    }
+    for (const MeshBatch& batch : interior_->cartons) {
+        queue.SubmitOpaqueBatch(batch);
+    }
+}
+
+}  // namespace mechapunk

@@ -19,7 +19,6 @@
 #include <glm/trigonometric.hpp>
 #include "mechapunk/sim/Elevators.hpp"
 
-#include "CartonShelves.hpp"
 #include "CityViewInternal.hpp"
 #include "PlanWays.hpp"
 #include "mechapunk/sim/architect/BuildingPlan.hpp"
@@ -277,36 +276,6 @@ std::vector<MeshBatch> CityView::InteriorBatches(std::span<const KitDraw> draws,
         batches.emplace_back(*group.mesh, gsl_lite::not_null{group.material}, std::move(group.transforms));
     }
     return batches;
-}
-
-// REQ-329
-void CityView::SubmitCartons(RenderQueue& queue, const WorldFrame& frame, const BuildingShape& shape, std::uint32_t floor) {
-    if (frame.warehouses == nullptr) {
-        return;
-    }
-    const auto stock = frame.warehouses->find(interior_->building);
-    if (stock == frame.warehouses->end()) {
-        interior_->cartons.clear();
-        interior_->cartonsFloor.reset();
-        return;
-    }
-    if (interior_->cartonsFloor != floor || interior_->stock != stock->second) {
-        interior_->cartonsFloor = floor;
-        interior_->stock = stock->second;
-        // All the building's racks share its stock; those above the open floor
-        // are not seen.
-        std::vector<KitPiece> racks;
-        for (std::size_t at = 0; at < interior_->replan.floorRead.size(); ++at) {
-            std::ranges::copy_if(interior_->replan.reads.at(interior_->replan.floorRead.at(at)).pieces, std::back_inserter(racks),
-                                 [&](const KitPiece& piece) { return piece.floor == at && piece.ornament == Ornament::Rack; });
-        }
-        std::vector<KitDraw> draws = CartonDraws(CartonsOn(racks, interior_->stock));
-        std::erase_if(draws, [&](const KitDraw& draw) { return draw.floor > floor; });
-        interior_->cartons = InteriorBatches(draws, shape);
-    }
-    for (const MeshBatch& batch : interior_->cartons) {
-        queue.SubmitOpaqueBatch(batch);
-    }
 }
 
 void CityView::SubmitInterior(RenderQueue& queue, const WorldFrame& frame,

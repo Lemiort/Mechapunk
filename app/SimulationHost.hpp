@@ -187,6 +187,11 @@ struct WorldFrame {
     // id; counted every ten minutes and shared by the frames between.
     // REQ-329
     std::shared_ptr<const std::map<std::uint64_t, sim::StockCounts>> warehouses;
+    // The same by room id for what makers have made and what customs has: its
+    // own to sell and what was brought or bought there.
+    std::shared_ptr<const std::map<std::uint64_t, sim::StockCounts>> stores;
+    // The couriers of each depot, by room id, who are not out on a delivery.
+    std::shared_ptr<const std::map<std::uint64_t, std::int64_t>> idleCouriers;
 };
 
 // Runs a World on a SimulationThread. The world belongs to the worker while
@@ -293,6 +298,8 @@ private:
     std::shared_ptr<const std::vector<sim::DailyStats>> history_;
     std::shared_ptr<const std::vector<sim::Gang>> gangs_;
     std::shared_ptr<const std::map<std::uint64_t, sim::StockCounts>> warehouses_;
+    std::shared_ptr<const std::map<std::uint64_t, sim::StockCounts>> stores_;
+    std::shared_ptr<const std::map<std::uint64_t, std::int64_t>> idleCouriers_;
     std::shared_ptr<const std::vector<sim::ChronicleEntry>> chronicle_;
     // Size and newest tick of the chronicle chronicle_ was copied from: an
     // entry is appended only by a notable event, and the oldest leaves only

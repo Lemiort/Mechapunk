@@ -2,19 +2,24 @@
 
 // Goods in store are seen as cartons: one standard box for everything, ten
 // units of space each, with a label in the colour of what is inside. Here is
-// how many cartons a stock fills and where they stand on a warehouse's racks.
+// how many cartons a stock fills and where they stand: on a warehouse's racks,
+// or on pallets on the floor of a maker's room, of customs or of a depot.
 // REQ-329
 
+#include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <span>
 #include <vector>
 
 #include <glm/ext/vector_float3.hpp>
 
 #include "BuildingKit.hpp"
+#include "Interior.hpp"
 #include "KitLook.hpp"
 #include "mechapunk/sim/Items.hpp"
 #include "mechapunk/sim/Trade.hpp"
+#include "mechapunk/sim/architect/LabPlan.hpp"
 
 namespace mechapunk {
 
@@ -35,7 +40,7 @@ struct PlacedCarton {
     glm::vec3 position{0.0F};  // The middle of its bottom, in the pieces' metres.
     float yawDegrees{};
     std::uint32_t floor{};
-    sim::ItemKind kind{};
+    std::optional<sim::ItemKind> kind;  // None: empty, without a label.
 };
 
 // A pallet with cartons on it; the racks' other places are empty.
@@ -51,11 +56,27 @@ struct CartonLoad {
 };
 
 // The cartons of a stock on the racks among `pieces`, in their order: a kind
-// after the other, a pallet holding one kind, the lowest pallets first, from
+// after the other, a pallet holding one kind while there are enough, the lowest pallets first, from
 // the loading side. The
 // boxes are as many as the stock fills; only when the racks have no room for
 // them does each stand for several.
 [[nodiscard]] CartonLoad CartonsOn(std::span<const KitPiece> pieces, const sim::StockCounts& stock);
+
+// Where pallets fit on the floor of a room, at most `most`: along its walls
+// before its middle, the street side first, clear of the walls, doors and
+// furniture among `pieces`, of the first `people` places of the room and of the `way`
+// through it. `drawn`: the floor there is, all of it if none is given.
+// Lot-centred metres, the floor's top at `y`.
+[[nodiscard]] std::vector<LoadedPallet> FloorPallets(const RoomPlan& room, std::size_t people, std::span<const KitPiece> pieces,
+                                                     std::span<const NavPoint> way, std::span<const LabRect> drawn, std::uint32_t floor,
+                                                     float y, std::size_t most);
+
+// The cartons of a stock on such pallets, each filled before the next is begun;
+// a pallet holds one kind while there are enough. Without room for all each box
+// stands for several.
+[[nodiscard]] CartonLoad CartonsOnFloor(std::span<const LoadedPallet> pallets, const sim::StockCounts& stock);
+// So many empty cartons, as far as the pallets hold them.
+[[nodiscard]] CartonLoad EmptyCartons(std::span<const LoadedPallet> pallets, std::int64_t count);
 
 // The load as the kit's draws: pallets, boxes and labels.
 [[nodiscard]] std::vector<KitDraw> CartonDraws(const CartonLoad& load);

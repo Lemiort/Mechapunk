@@ -158,6 +158,9 @@ struct Trade {
 // Minutes of work the units of a batch take, at least one.
 [[nodiscard]] std::int64_t WorkOf(const SimSettings& settings, const Batch& batch);
 
+// The tool of the work done in a room, if it needs one; it keeps one a place.
+[[nodiscard]] std::optional<ItemKind> ToolOf(const Room& room);
+
 // Whether a room is a warehouse: a workspace of pallet racks.
 // REQ-325
 [[nodiscard]] bool IsWarehouse(const Room& room);

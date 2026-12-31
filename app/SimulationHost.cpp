@@ -12,6 +12,7 @@
 #include <expected>
 #include <filesystem>
 #include <memory>
+#include <set>
 #include <string>
 #include <string_view>
 #include <thread>
@@ -406,20 +407,50 @@ void SimulationHost::Publish(bool fresh) {
         gangs_ = std::make_shared<const std::vector<sim::Gang>>(world_.State().gangs);
         // REQ-329
         auto warehouses = std::make_shared<std::map<std::uint64_t, sim::StockCounts>>();
+        auto stores = std::make_shared<std::map<std::uint64_t, sim::StockCounts>>();
+        auto idle = std::make_shared<std::map<std::uint64_t, std::int64_t>>();
         for (const sim::Building& building : world_.State().city.buildings) {
             for (const sim::Room& room : building.rooms) {
-                if (!sim::IsWarehouse(room)) {
+                const bool warehouse = sim::IsWarehouse(room);
+                const bool customs = room.kind == sim::RoomKind::Customs;
+                if (room.kind == sim::RoomKind::CourierDepot) {
+                    idle->emplace(room.id.value, 0);
+                }
+                if (!warehouse && !customs && !sim::MakesGoods(room)) {
                     continue;
                 }
-                sim::StockCounts& stock = (*warehouses)[building.id.value];
+                sim::StockCounts& stock = warehouse ? (*warehouses)[building.id.value] : (*stores)[room.id.value];
+                if (customs) {
+                    stock = world_.State().trade.customs;
+                }
                 for (const sim::Item& item : world_.ItemsAt(room.id)) {
                     stock.at(static_cast<std::size_t>(item.kind)) += item.count;
                 }
+                // The tools a maker works with are in use, not in store.
+                if (const auto tool = sim::ToolOf(room); tool && !warehouse) {
+                    std::int64_t& tools = stock.at(static_cast<std::size_t>(*tool));
+                    tools = std::max<std::int64_t>(0, tools - static_cast<std::int64_t>(room.capacity));
+                }
+            }
+        }
+        std::set<std::uint64_t> out;
+        for (const sim::Delivery& each : world_.State().trade.deliveries) {
+            if (each.state != sim::DeliveryState::Waiting) {
+                out.insert(each.courier.value);
+            }
+        }
+        for (const sim::Robot& robot : world_.State().robots) {
+            if (const auto depot = idle->find(robot.workspace.value); depot != idle->end() && !out.contains(robot.id.value)) {
+                ++depot->second;
             }
         }
         warehouses_ = std::move(warehouses);
+        stores_ = std::move(stores);
+        idleCouriers_ = std::move(idle);
     }
     frame.warehouses = warehouses_;
+    frame.stores = stores_;
+    frame.idleCouriers = idleCouriers_;
     frame.gangs = gangs_;
     // The chronicle grows by one entry per notable event and drops the oldest
     // past kChronicleCap, so its size or newest tick changes exactly when an

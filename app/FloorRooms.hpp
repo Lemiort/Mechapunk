@@ -50,6 +50,10 @@ struct RoomUnit {
 [[nodiscard]] std::vector<RoomPlan> RoomsOfFloor(const sim::Building& building,
                                                  const InteriorReplan& replan, std::uint32_t floor);
 
+// The rectangles of the kit's massing that hold `floor` - the floor the
+// cutaway draws (S6e) - in lot-centred metres.
+[[nodiscard]] std::vector<LabRect> DrawnFloorOf(const sim::Building& building, std::uint32_t floor);
+
 // The way out of `room` on `floor` the view walks (task S6, steps S6d and
 // S6f), over `replan`: from spot `spot` of the room - a spot past the last,
 // its door - out of the unit it stands in (`WayOut`), or, where no unit is

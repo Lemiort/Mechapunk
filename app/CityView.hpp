@@ -17,6 +17,7 @@
 
 #include <glm/ext/vector_float3.hpp>
 
+#include "CartonRooms.hpp"
 #include "MetroDraws.hpp"
 #include "Sky.hpp"
 #include "BuildingBatches.hpp"
@@ -490,7 +491,9 @@ private:
                                                          const sim::Building* rooms = nullptr) const;
     void SubmitInterior(RenderQueue& queue, const WorldFrame& frame,
                         double renderTick, const Selection& selection);
-    // The cartons on the racks of an open warehouse, by its stock.
+    // The cartons in an open building: on a warehouse's racks, and on the open
+    // floor what makers and customs have and a depot's empty ones (CityCartons.cpp).
+    // REQ-329
     void SubmitCartons(RenderQueue& queue, const WorldFrame& frame, const BuildingShape& shape, std::uint32_t floor);
     // Robots on the open floor, in id order per room: their spots and their
     // walk between sofa and bed at bedtime (CityRobots.cpp).
@@ -568,11 +571,16 @@ private:
         std::vector<KitPiece> massing;
         std::vector<MeshBatch> walls;  // The massing, cut at the floor.
         std::vector<KitDraw> panes;    // The open floor's glass.
-        // The cartons on the racks up to the open floor, and the stock and
-        // the floor they were laid for. REQ-329
+        // The cartons up to the open floor, and what they were laid for.
+        // REQ-329
+        struct Stored {
+            std::uint32_t floor{};
+            std::optional<sim::StockCounts> racks;
+            StoredGoods goods;
+            bool operator==(const Stored&) const = default;
+        };
         std::vector<MeshBatch> cartons;
-        sim::StockCounts stock{};
-        std::optional<std::uint32_t> cartonsFloor;
+        std::optional<Stored> stored;
     };
     std::optional<OpenInterior> interior_;
     BuildingBatches buildings_;  // The finished buildings (REQ-286).

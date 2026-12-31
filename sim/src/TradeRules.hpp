@@ -41,8 +41,6 @@ struct GoodTarget {
 [[nodiscard]] std::vector<GoodTarget> HomeTargetsOf(const ItemSettings& settings, const Room& home);
 // The highest price whose fee at customs can be paid too with this much money.
 [[nodiscard]] std::int64_t PriceWithin(std::int64_t money, std::int64_t percent);
-// The tool of the work done in a room, if it needs one.
-[[nodiscard]] std::optional<ItemKind> ToolOf(const Room& room);
 
 class TradeRules {
 public:
