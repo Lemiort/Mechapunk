@@ -256,11 +256,15 @@ exports (REQ-326) and the figures (REQ-327) are done, 2026-12-30
   days (seeds 1 to 100; 4.4% over 400 towns, 4.1% before factories worked in their halls) against 3.7% before REQ-322, and
   `GoodsClaims.TownsGrowAsBeforeGoods` allows 5%. They grow to 1,153 robots,
   99% of what they did.
-- Making a city of 30,000 robots takes from 18 to 54 seconds by its layout, nearly
-  all of it the first commutes: each asks the timetable from midnight on. The
-  city `scripts/speed_check.py` makes was a quick one and is a slow one since
-  REQ-330, over its limit of 30 s; fourteen cities take as long as before on
-  average (33 and 37 s, on a busy machine).
+- The street view at noon takes 20 to 21 ms in cities whose streets run long
+  before the camera (limit 16.7; seeds 1, 3, 4 and 6, now all in
+  `scripts/speed_check.py`): the engine waits for the graphics card at every
+  group of robots in every shadow layer. NEE pull requests 110 and 111 bring it
+  to 15.4 ms; the game takes them with the branch `engine-batch-culling`.
+- Making a city of 30,000 robots takes from 18 to 54 seconds by its layout on a
+  busy machine, nearly all of it the first commutes: each asks the timetable
+  from midnight on. The city `scripts/speed_check.py` makes takes 21 s with
+  nothing else running (limit 30).
 - Tall habitats have bigger stores rather than more of them, so busy
   stores hold more guests than their seats and spots; a retail podium
   (stores on the first floor too) would fix it.

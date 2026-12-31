@@ -92,6 +92,8 @@ class Limits(unittest.TestCase):
     def test_pictures(self):
         for ms in self.limits["pictureMs"].values():
             self.assertIn(f"{ms} ms", self.rules["REQ-299"])
+        *seeds, last = self.limits["pictureSeeds"]
+        self.assertIn(f"seeds {', '.join(map(str, seeds))} and {last}", self.rules["REQ-299"])
 
     def test_simulation(self):
         for case in self.limits["simulation"]:

@@ -2,15 +2,16 @@
 # REQ-299 REQ-300 REQ-301
 """Checks the game's speed against the limits in scripts/quality_limits.json.
 
-Pictures: makes the city of seed 1 with 10000 robots at 08:00 of day 2 and
-times it in a hidden window of 1600x900, seen whole, from a district, low and
-from the street, at noon and at night. Simulation: times new cities with
+Pictures: makes cities of 10000 robots at 08:00 of day 2, one for each of the
+seeds in the limits, and times them in a hidden window of 1600x900, seen whole,
+from a district, low and from the street, at noon and at night. One city is not
+enough: whether the street view looks down a long street or at a wall is its luck. Simulation: times new cities with
 mechapunk-sim --speed. Each figure is the best of three runs, for other
 programs only ever make a run slower. The limits are for the development PC
 (Ryzen 5 7600, RTX 5070 Ti) with nothing else running, so this is not in ctest.
 
 Run it from the repository root, after the usual build:
-    python scripts/speed_check.py                # about two minutes
+    python scripts/speed_check.py                # about four minutes
     python scripts/speed_check.py --grown FILE   # also a grown city's save (a copy)
     python scripts/speed_check.py --no-pictures  # without a graphics card
 Ends with 1 when a limit is broken.
@@ -111,9 +112,10 @@ def main() -> int:
             print(f"  {figure:17} {value:7g}  (limit {case[figure]})")
         problems += [f"{name}, {problem}" for problem in slow_simulation(figures, case)]
     if not args.no_pictures:
-        city = OUT / "city.json"
-        run("mechapunk-sim", "--seed", 1, "--robots", 10000, "--days", 1, "--hours", 8, "--quiet", "--save", city)
-        problems += check_pictures("new city", city, limits["pictureMs"]["new city"])
+        for seed in limits["pictureSeeds"]:
+            city = OUT / f"city-{seed}.json"
+            run("mechapunk-sim", "--seed", seed, "--robots", 10000, "--days", 1, "--hours", 8, "--quiet", "--save", city)
+            problems += check_pictures(f"new city of seed {seed}", city, limits["pictureMs"]["new city"])
         if args.grown:
             problems += check_pictures("grown city", args.grown.resolve(), limits["pictureMs"]["grown city"])
     print("\n" + ("\n".join("PROBLEM " + problem for problem in problems) or "Every limit holds."))
