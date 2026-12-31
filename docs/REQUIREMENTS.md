@@ -67,6 +67,8 @@ Code and tests carry bare tags (`// REQ-XXX` in C++, `# REQ-XXX` in scripts); `r
 | REQ-330 | Warehouses are a business | Done | goods-and-trade.md |
 | REQ-331 | The selected room stands in a box | Done | ui-and-chronicle.md |
 | REQ-332 | A bed of its own for every sleeper | Done | rendering-and-weather.md |
+| REQ-333 | A room of its own for every business | Done | buildings-and-kit.md |
+| REQ-334 | What stands on a shelf is the room's own | Done | goods-and-trade.md |
 | REQ-280 | AR4 - All parts packed and in the repository, with credits | Implemented | animated-robots.md |
 | REQ-281 | AR5 - Loading the parts, and the crowds that draw them | Implemented | animated-robots.md |
 | REQ-282 | AR6 - The city shows them: streets, trains, floors, movement, selection | Implemented | animated-robots.md |

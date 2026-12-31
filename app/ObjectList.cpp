@@ -39,10 +39,10 @@ constexpr std::array<const char*, kOrnaments - 1> kOrnamentNames{
     "wall screen",    "shop shelf",      "shop counter",   "bench",          "potted plant",    "workbench",
     "machine",        "pallet rack",     "seat row",       "hospital bed",   "door frame",      "door",
     "clothes rack",   "cafe table",      "bar stool",      "bar counter",    "back bar",        "food counter",
-    "emblem",         "carton"};
+    "emblem",         "carton",         "bottle"};
 
 // Ornaments no generated building has; ObjectListTests holds this against them.
-constexpr std::array kUnusedOrnaments{Ornament::Spire, Ornament::Brace};
+constexpr std::array kUnusedOrnaments{Ornament::Spire, Ornament::Brace, Ornament::ClothesRack};
 
 // In the order of PropKind.
 constexpr std::array<const char*, kPropKinds> kProps{

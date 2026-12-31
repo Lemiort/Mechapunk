@@ -397,9 +397,9 @@ TEST(SimulationHost, AFrameHasTheStockOfEveryWarehouse) {
     EXPECT_EQ(frame->warehouses->size(), expected.size());
 }
 
-// REQ-329: what stands on the floors of makers and of customs, and the couriers
-// whose empty cartons are at their depot.
-TEST(SimulationHost, AFrameHasTheStoresOfMakersAndCustomsAndTheCouriersWhoAreIn) {
+// REQ-329, REQ-334: what every room but homes and warehouses has in store, and
+// the couriers whose empty cartons are at their depot.
+TEST(SimulationHost, AFrameHasTheStoresOfRoomsAndTheCouriersWhoAreIn) {
     sim::World city = sim::World::Generate({.seed = 5, .robots = 2000});
     while (sim::MinuteOfDay(city.CurrentTick()) != 11 * 60) {
         city.Step();
@@ -407,6 +407,7 @@ TEST(SimulationHost, AFrameHasTheStoresOfMakersAndCustomsAndTheCouriersWhoAreIn)
     const sim::WorldState& state = city.State();
     std::map<std::uint64_t, sim::StockCounts> expected;
     std::map<std::uint64_t, std::int64_t> idle;
+    int shops = 0;
     for (const sim::Building& building : state.city.buildings) {
         for (const sim::Room& room : building.rooms) {
             if (room.kind == sim::RoomKind::CourierDepot) {
@@ -416,11 +417,10 @@ TEST(SimulationHost, AFrameHasTheStoresOfMakersAndCustomsAndTheCouriersWhoAreIn)
                            });
                 });
             }
-            if (room.kind != sim::RoomKind::Customs && !sim::MakesGoods(room)) {
+            if (room.kind == sim::RoomKind::Apartment || room.kind == sim::RoomKind::VacantStore || sim::IsWarehouse(room)) {
                 continue;
             }
-            sim::StockCounts& stock = expected[room.id.value];
-            stock = room.kind == sim::RoomKind::Customs ? state.trade.customs : sim::StockCounts{};
+            sim::StockCounts stock = room.kind == sim::RoomKind::Customs ? state.trade.customs : sim::StockCounts{};
             for (const sim::Item& item : state.items) {
                 if (item.place == sim::ItemPlace::Room && item.where == room.id) {
                     stock.at(static_cast<std::size_t>(item.kind)) += item.count;
@@ -430,9 +430,13 @@ TEST(SimulationHost, AFrameHasTheStoresOfMakersAndCustomsAndTheCouriersWhoAreIn)
                 std::int64_t& tools = stock.at(static_cast<std::size_t>(*tool));
                 tools = std::max<std::int64_t>(0, tools - room.capacity);
             }
+            if (stock != sim::StockCounts{}) {
+                expected[room.id.value] = stock;
+                shops += room.kind == sim::RoomKind::Shop ? 1 : 0;
+            }
         }
     }
-    ASSERT_GT(expected.size(), 1U);
+    EXPECT_GT(shops, 0);
     ASSERT_FALSE(idle.empty());
     SimulationHost host(std::move(city));
     host.SetPaused(true);

@@ -85,7 +85,7 @@ enum class Ornament : std::uint8_t {
     Shower,         // a shower behind glass
     Washbasin,      // a vanity basin under a mirror
     WallScreen,     // a flat screen on a wall
-    ShopShelf,      // a stocked shop shelf
+    ShopShelf,      // a bare shop shelf; the room's goods go on it (ShelfGoods.hpp)
     ShopCounter,    // a shop counter with a till
     Bench,          // a lobby bench
     Plant,          // a potted plant
@@ -101,12 +101,13 @@ enum class Ornament : std::uint8_t {
     CafeTable,      // a small table on one pedestal
     Stool,          // a bar stool
     BarCounter,     // a bar counter with a foot rail
-    BarShelf,       // a back bar: a mirror and shelves of lit bottles
+    BarShelf,       // a back bar: a mirror and shelves for the bar's bottles
     FoodCounter,    // a kiosk's serving counter under a lit menu board
     Emblem,         // the city's emblem on a wall inside City Hall
     Carton,         // the standard box goods are stored in (CartonShelves.hpp)
+    Bottle,         // a bottle on a back bar (ShelfGoods.hpp)
 };
-inline constexpr int kOrnaments = 55;
+inline constexpr int kOrnaments = 56;
 // The mesh's file name without the extension ("" for None).
 [[nodiscard]] const char* OrnamentName(Ornament ornament);
 // The size a mesh was modelled at (m): width along x, height, depth along

@@ -1,7 +1,7 @@
 // The goods in store of the open building, as cartons: a warehouse's on its
-// racks (CartonShelves.hpp), those of makers, customs and courier depots on
-// their floors (CartonRooms.hpp).
-// REQ-329
+// racks (CartonShelves.hpp), those of its other rooms on their shelves and
+// floors (CartonRooms.hpp).
+// REQ-329 REQ-334
 
 #include <algorithm>
 #include <cstddef>
@@ -26,7 +26,9 @@ void CityView::SubmitCartons(RenderQueue& queue, const WorldFrame& frame, const 
         stored.racks = racks->second;
     }
     for (const sim::Room& room : building->rooms) {
-        if (const auto store = frame.stores->find(room.id.value); store != frame.stores->end()) {
+        // Of the other floors only makers' goods can be seen, in the hall.
+        const auto store = frame.stores->find(room.id.value);
+        if (store != frame.stores->end() && (room.floor == floor || room.kind == sim::RoomKind::Workspace)) {
             stored.goods.rooms.emplace_back(*store);
         }
         if (const auto idle = frame.idleCouriers->find(room.id.value); room.floor == floor && idle != frame.idleCouriers->end()) {

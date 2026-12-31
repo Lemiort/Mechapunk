@@ -220,6 +220,20 @@ public:
         }
     }
 
+    // Makes the first homes of the floor shops, as many as `count`: for a
+    // gallery, whose ground floor has none. REQ-333
+    void OpenShops(std::uint32_t count) {
+        for (LabUnit& unit : plan_.units) {
+            if (count > 0 && IsHome(unit.kind)) {
+                unit.kind = LabSpace::Shop;
+                unit.doorX = (unit.rect.x0 + unit.rect.x1) * 0.5F;
+                unit.rooms = {{LabRoomKind::Whole, {0.0F, unit.rect.Width(), 0.0F, unit.rect.Depth()}}};
+                unit.walls.clear();
+                --count;
+            }
+        }
+    }
+
     void Add(const Strip& strip, int from, int to, LabSpace kind) {
         LabUnit unit;
         unit.kind = kind;
@@ -512,6 +526,14 @@ LabInterior PlanInterior(const KitParams& p) {
         strips.push_back({0, core0, plan.inside.z0, backZ1, true, false});
         strips.push_back({core1, bays, plan.inside.z0, backZ1, true, false});
         const bool shopFloor = floor == 0 && shops && !deck;
+        // Shops parted from bigger ones, added last: the units before them keep
+        // their places in the plan, which saves name. REQ-333
+        struct Parted {
+            Strip strip;
+            int from;
+            int to;
+        };
+        std::vector<Parted> parted;
         if (shopFloor) {
             const Strip west{0, core0, plan.corridorZ1, plan.inside.z1, true, true};
             const Strip east{core1, bays, plan.corridorZ1, plan.inside.z1, true, true};
@@ -519,9 +541,26 @@ LabInterior PlanInterior(const KitParams& p) {
             // a cafe, a boutique, a bar.
             constexpr std::array kTrades{LabSpace::Shop, LabSpace::Cafe, LabSpace::Boutique, LabSpace::Bar};
             std::uint32_t trade = p.seed;
-            for (const Strip& strip : {west, east}) {
-                int line = strip.from;
-                for (const int size : ShopSizes(strip.to - strip.from)) {
+            std::array sizes{ShopSizes(core0), ShopSizes(bays - core1)};
+            std::size_t cut = sizes[0].size() + sizes[1].size();
+            std::array<int, 2> given{};  // Bays at the core's end of each side.
+            for (; cut < p.businesses; ++cut) {
+                const auto widest = [&](std::size_t side) { return sizes.at(side).empty() ? 0 : std::ranges::max(sizes.at(side)); };
+                const std::size_t side = widest(1) > widest(0) ? 1 : 0;
+                if (widest(side) < 2) {
+                    break;  // A bay is the least a shop takes.
+                }
+                int& size = *std::ranges::max_element(sizes.at(side));
+                const int part = size / 2;
+                size -= part;
+                const int end = side == 0 ? core0 - given.at(0) : core1 + given.at(1);
+                parted.push_back(side == 0 ? Parted{west, end - part, end} : Parted{east, end, end + part});
+                given.at(side) += part;
+            }
+            for (const std::size_t side : {0U, 1U}) {
+                const Strip& strip = side == 0 ? west : east;
+                int line = side == 0 ? strip.from : strip.from + given.at(1);
+                for (const int size : sizes.at(side)) {
                     trade = (trade * 1103515245U) + 12345U;
                     architect.Add(strip, line, line + size, kTrades.at((trade >> 16U) % kTrades.size()));
                     line += size;
@@ -538,6 +577,12 @@ LabInterior PlanInterior(const KitParams& p) {
             for (const Strip& strip : strips) {
                 architect.Place(strip, architect.Homes(strip, remaining));
             }
+        }
+        if (deck && floor == 0) {
+            architect.OpenShops(p.businesses);
+        }
+        for (const Parted& shop : parted) {
+            architect.Add(shop.strip, shop.from, shop.to, LabSpace::Shop);
         }
         interior.floors.push_back(plan);
     }

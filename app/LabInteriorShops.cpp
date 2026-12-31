@@ -1,7 +1,7 @@
 // The furniture of shops of every trade and of a mall's common parts
 // (LabInterior.hpp), laid out with the placer of LabFurnish.hpp in the
 // unit's frame: u across its front, v from the front (where it opens) to
-// its back wall. A boutique's rails of clothes; a cafe's counter before
+// its back wall. A boutique's shelves; a cafe's counter before
 // its back bar and small tables; a bar's stools along it; a food kiosk's
 // counter with the kitchen behind; the food court's tables; benches and
 // plants down a mall's street.
@@ -27,8 +27,9 @@ void Rows(float u0, float u1, float v0, float v1, float pitchU, float pitchV, Pu
     }
 }
 
-// Shelves along the back wall, a counter before them, rails of clothes on
-// the floor, a plant by the front.
+// Shelves along the back wall, a counter before them, more shelves back to
+// back on the floor, a plant by the front. What is on them is the shop's own.
+// REQ-334
 void Boutique(Unit& unit) {
     const LabRect& r = unit.Room();
     for (float u = r.x0 + 1.05F; u + 0.9F < r.x1; u += 1.9F) {
@@ -36,8 +37,10 @@ void Boutique(Unit& unit) {
     }
     unit.Place(Ornament::ShopCounter, r.x1 - 1.4F, r.z1 - 2.0F, Face::Door) ||
         unit.Place(Ornament::ShopCounter, (r.x0 + r.x1) * 0.5F, r.z1 - 2.0F, Face::Door);
-    Rows(r.x0 + 0.6F, r.x1 - 0.6F, r.z0 + 1.6F, r.z1 - 2.6F, 2.4F, 1.8F,
-         [&](float u, float v) { unit.Place(Ornament::ClothesRack, u, v, Face::Door); });
+    Rows(r.x0 + 0.6F, r.x1 - 0.6F, r.z0 + 1.6F, r.z1 - 2.6F, 3.0F, 2.4F, [&](float u, float v) {
+        unit.Place(Ornament::ShopShelf, u, v - 0.26F, Face::Door);
+        unit.Place(Ornament::ShopShelf, u, v + 0.26F, Face::Window);
+    });
     unit.Place(Ornament::Plant, r.x0 + 0.45F, r.z0 + 0.45F, Face::Window);
 }
 

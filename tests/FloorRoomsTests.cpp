@@ -341,7 +341,8 @@ TEST(FloorRooms, RoomsKeepTheirUnitsAndShareNone) {
                     EXPECT_TRUE(mechapunk::IsShop(lab.kind) || lab.kind == mechapunk::LabSpace::Kiosk ||
                                 mechapunk::IsWorkspaceZone(lab.kind) ||
                                 lab.kind == mechapunk::LabSpace::Cinema ||
-                                lab.kind == mechapunk::LabSpace::Auditorium)
+                                lab.kind == mechapunk::LabSpace::Auditorium ||
+                                (room->kind == sim::RoomKind::CrewRoom && lab.kind == mechapunk::LabSpace::Lobby))
                         << building.name << " " << room->name;
                 }
             }

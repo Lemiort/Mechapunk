@@ -32,12 +32,7 @@ constexpr vec3 kPalletSize{1.15F, 0.14F, 1.0F};
 
 constexpr vec3 kCardboard{0.44F, 0.33F, 0.21F};
 constexpr vec3 kPalletWood{0.30F, 0.21F, 0.12F};
-
-vec3 Turned(vec3 local, float yawDegrees) {
-    const float cosine = std::cos(glm::radians(yawDegrees));
-    const float sine = std::sin(glm::radians(yawDegrees));
-    return {(local.x * cosine) + (local.z * sine), local.y, (local.z * cosine) - (local.x * sine)};
-}
+constexpr vec3 kGlass{0.10F, 0.45F, 0.32F};
 
 // Every pallet of the racks, level by level, from the loading side, where the
 // last racks laid stand (Racks in LabInteriorWorkRooms.cpp).
@@ -52,7 +47,7 @@ std::vector<LoadedPallet> PalletsOf(std::span<const KitPiece> pieces) {
                             (piece.minimum.z + piece.maximum.z) * 0.5F};
             const float yaw = 90.0F * static_cast<float>(piece.facing);
             for (const float side : {-kPalletSide, kPalletSide}) {
-                pallets.push_back({.top = foot + Turned({side, top, 0.0F}, yaw), .yawDegrees = yaw, .floor = piece.floor});
+                pallets.push_back({.top = foot + TurnedBy({side, top, 0.0F}, yaw), .yawDegrees = yaw, .floor = piece.floor});
             }
         }
     }
@@ -84,7 +79,7 @@ void Stack(CartonLoad& load, const LoadedPallet& pallet, std::size_t at, std::sp
                          box % 4 < 2 ? kStepDeep : -kStepDeep};
         // Nobody sets a box down quite straight.
         const float askew = static_cast<float>(((at * 7) + (box * 5)) % 7) - 3.0F;
-        load.cartons.push_back({.position = pallet.top + Turned(local, pallet.yawDegrees),
+        load.cartons.push_back({.position = pallet.top + TurnedBy(local, pallet.yawDegrees),
                                 .yawDegrees = pallet.yawDegrees + askew,
                                 .floor = pallet.floor,
                                 .kind = kinds[box]});
@@ -124,6 +119,12 @@ CartonLoad LoadOn(std::span<const LoadedPallet> pallets, Boxes boxes, std::int64
 }
 
 }  // namespace
+
+vec3 TurnedBy(vec3 local, float yawDegrees) {
+    const float cosine = std::cos(glm::radians(yawDegrees));
+    const float sine = std::sin(glm::radians(yawDegrees));
+    return {(local.x * cosine) + (local.z * sine), local.y, (local.z * cosine) - (local.x * sine)};
+}
 
 std::int64_t CartonsOf(sim::ItemKind kind, std::int64_t units) {
     return ((units * sim::SpaceOf(kind)) + kCartonUnits - 1) / kCartonUnits;
@@ -301,6 +302,9 @@ std::vector<KitDraw> CartonDraws(const CartonLoad& load) {
                              .transform = transform,
                              .floor = carton.floor});
         }
+    }
+    for (const PlacedBottle& bottle : load.bottles) {
+        draws.push_back({.ornament = Ornament::Bottle, .color = kGlass, .glow = kGlass * 0.6F, .transform = {.position = bottle.position}, .floor = bottle.floor});
     }
     return draws;
 }

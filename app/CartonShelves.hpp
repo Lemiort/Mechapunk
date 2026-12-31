@@ -50,10 +50,19 @@ struct LoadedPallet {
     std::uint32_t floor{};
 };
 
+struct PlacedBottle {
+    glm::vec3 position{0.0F};  // The middle of its bottom.
+    std::uint32_t floor{};
+};
+
 struct CartonLoad {
     std::vector<PlacedCarton> cartons;
     std::vector<LoadedPallet> pallets;
+    std::vector<PlacedBottle> bottles;  // On a back bar (ShelfGoods.hpp).
 };
+
+// A place in a model's own metres, turned with the model.
+[[nodiscard]] glm::vec3 TurnedBy(glm::vec3 local, float yawDegrees);
 
 // The cartons of a stock on the racks among `pieces`, in their order: a kind
 // after the other, a pallet holding one kind while there are enough, the lowest pallets first, from

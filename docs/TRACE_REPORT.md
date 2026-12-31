@@ -5,9 +5,9 @@ The same tree gives the same report: no timestamps, every list sorted.
 
 ## 1. Project health
 
-- REQs in the registry: 332 (325 implemented rules, 6 open, 1 paused)
-- Code coverage: 303 of 303 rules with code of their own (100.0%) carry an implementation tag
-- Test coverage: 287 of 287 testable rules (100.0%) carry a test tag; 0 are genuine test gaps
+- REQs in the registry: 334 (327 implemented rules, 6 open, 1 paused)
+- Code coverage: 305 of 305 rules with code of their own (100.0%) carry an implementation tag
+- Test coverage: 289 of 289 testable rules (100.0%) carry a test tag; 0 are genuine test gaps
 - No test expected: 21 visual rules, checked by eye, 3 measured rules, checked by a script, and 14 retired-save or historical-proof rules
 
 ### Anomalies
@@ -63,13 +63,13 @@ Covered counts a rule with both a code tag and a test tag, plus the test-side ru
 | animated-robots.md | 8 | 0 | 8 | 8 | 0 | 8/8 (100%) |
 | building-lab.md | 8 | 0 | 7 | 7 | 0 | 7/8 (88%) |
 | building-levels.md | 7 | 0 | 6 | 6 | 0 | 6/7 (86%) |
-| buildings-and-kit.md | 50 | 0 | 45 | 43 | 0 | 43/50 (86%) |
+| buildings-and-kit.md | 51 | 0 | 46 | 44 | 0 | 44/51 (86%) |
 | businesses-and-venues.md | 13 | 4 | 13 | 13 | 0 | 13/13 (100%) |
 | civic-centre.md | 15 | 0 | 15 | 15 | 0 | 15/15 (100%) |
 | construction.md | 35 | 0 | 32 | 31 | 2 | 30/33 (91%) |
 | economy-and-banks.md | 5 | 0 | 5 | 5 | 0 | 5/5 (100%) |
 | gangs-and-crime.md | 12 | 0 | 12 | 11 | 1 | 11/11 (100%) |
-| goods-and-trade.md | 9 | 0 | 9 | 9 | 0 | 9/9 (100%) |
+| goods-and-trade.md | 10 | 0 | 10 | 10 | 0 | 10/10 (100%) |
 | graphics-settings.md | 6 | 0 | 6 | 6 | 0 | 6/6 (100%) |
 | metro.md | 26 | 0 | 24 | 24 | 1 | 24/25 (96%) |
 | quality.md | 4 | 0 | 4 | 1 | 3 | 1/1 (100%) |
@@ -81,7 +81,7 @@ Covered counts a rule with both a code tag and a test tag, plus the test-side ru
 | testing-and-tooling.md | 10 | 1 | 6 | 10 | 0 | 10/10 (100%) |
 | ui-and-chronicle.md | 16 | 0 | 16 | 11 | 5 | 11/11 (100%) |
 | walks-and-routes.md | 13 | 0 | 13 | 13 | 0 | 13/13 (100%) |
-| **All files** | 325 | 7 | 308 | 287 | 24 | 286/301 (95%) |
+| **All files** | 327 | 7 | 310 | 289 | 24 | 288/303 (95%) |
 
 ## 4. Traceability matrix
 
@@ -145,7 +145,7 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ-097 | Implemented | Exteriors come from plates: massing runs, style facades (ribbon, punched, curtain glass, fins, louvres) and roofs (parapets, terraces, machine rooms,… | `app/BuildingKitInternal.hpp:211`, `app/BuildingOrnaments.cpp:1` | `tests/FacadeRulesTests.cpp:102`, `tests/FacadeRulesTests.cpp:139` |
 | REQ-098 | Implemented | Interiors come from plates: core at its place, corridors, windows per bay aligned to the facade, homes per side, penthouses, galleries, plant floors;… | `app/FloorRooms.hpp:61` | `tests/PlaceRulesTests.cpp:356` |
 | REQ-099 | Implemented | The cutaway: opening a building draws the floors below as shells and the open floor's slab by its plate, nothing above; the city view draws no interio… | `app/CityInteriors.cpp:114`, `app/CityInteriors.cpp:292` | `tests/InteriorCutTests.cpp:45` |
-| REQ-100 | Implemented | [retired-save] Save format v64: plates and styles saved, kOldestSupportedSaveVersion 64, fixture v64-city.json; ApartmentsPerFloor replaced by HomesOn… | `sim/src/architect/PlanRooms.cpp:288` | — |
+| REQ-100 | Implemented | [retired-save] Save format v64: plates and styles saved, kOldestSupportedSaveVersion 64, fixture v64-city.json; ApartmentsPerFloor replaced by HomesOn… | `sim/src/architect/PlanRooms.cpp:291` | — |
 | REQ-101 | Implemented | A newcomer with population.newcomerInterests above the number of interests no longer loops forever. | `sim/src/Newcomers.cpp:170` | `tests/LifeRulesTests.cpp:189` |
 | REQ-109 | Implemented | [retired-save] The Stacked and Staggered building styles are removed; old saves stop loading (no migration, rule 3). | `sim/include/mechapunk/sim/Save.hpp:26` | — |
 | REQ-110 | Implemented | [retired-save] Save format v68: save version 68, kOldestSupportedSaveVersion 68, game version 0.68.0; fixture replaced. | `sim/include/mechapunk/sim/Save.hpp:26` | — |
@@ -179,6 +179,7 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ-297 | Implemented | A ground-floor shop's neon sign (or its "to let" board) hangs centred over the shop's own door, above the glass and before any canopy there, turned wi… | `app/CityMassing.cpp:97`, `app/ShopSigns.cpp:1`, `app/ShopSigns.hpp:3` | `tests/ShopSignsTests.cpp:25` |
 | REQ-317 | Implemented | An office floor is rooms, not one open hall: every open Office zone above a ground floor's street side keeps a way along its inner sides and is cut in… | `sim/src/architect/LabInteriorOffices.cpp:8`, `sim/src/architect/LabInteriorOffices.hpp:9`, `app/LabInteriorOfficeRooms.cpp:5`, `app/PlanDetours.cpp:67`, `app/PlanDetours.cpp:248` +1 more | `tests/OfficeFloorsTests.cpp:4` |
 | REQ-319 | Implemented | The glass before a space of several storeys looks into one painted hall, not a room a storey: City Hall's entrance (grand stair, emblem, galleries), t… | `app/BootAssets.cpp:178`, `app/GameRenderer.cpp:382`, `app/HallGlass.hpp:3`, `app/KitHalls.cpp:1`, `scripts/make_hall_atlas.py:1` +1 more | `tests/HallGlassTests.cpp:1` |
+| REQ-333 | Implemented | Every business has a room of its own, and nobody else's way leads through it (user, 2026-12-31). The plan of a ground floor is told how many businesse… | `app/FloorRooms.cpp:368` | `tests/BusinessRoomsTests.cpp:1` |
 
 ### businesses-and-venues.md
 
@@ -285,7 +286,7 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ-013 | Implemented | Rival gang members in one room lose 30 affinity and fight at 1%; gang outings concentrate near own or rival turf so rivals actually meet. | `sim/src/Gangs.cpp:363` | `tests/GangOfficerTests.cpp:479`, `tests/StagedCrimeTests.cpp:68`, `tests/StagedCrimeTests.cpp:349` |
 | REQ-014 | Implemented | [visual] The Statistics Crime tab plots robberies, robbed credits, arrests, fights and gang members, with a linked gang table. | `app/Statistics.cpp:426` | visual |
 | REQ-015 | Implemented | The gang inspector page shows colour, turf, relations, members, recent crimes and rivals in turf; a gang link opens the page and moves the camera to i… | `app/InspectorGang.cpp:90` | `tests/GangListsTests.cpp:83`, `tests/GangListsTests.cpp:112`, `tests/GangListsTests.cpp:210` |
-| REQ-016 | Implemented | Each robot's frame carries its gang's colour (`gangColor`, 0 for none) for the city view. Not shown for now: robots drawn from parts (REQ-284) have no… | `app/SimulationHost.cpp:536` | `tests/PlaceRulesTests.cpp:498` |
+| REQ-016 | Implemented | Each robot's frame carries its gang's colour (`gangColor`, 0 for none) for the city view. Not shown for now: robots drawn from parts (REQ-284) have no… | `app/SimulationHost.cpp:541` | `tests/PlaceRulesTests.cpp:498` |
 | REQ-017 | Implemented | Save format v20: arrests name the arresting officer - the chronicle reads "X arrested Y", the officer remembers "arrested <robber>" and the robber "ar… | `sim/src/Gangs.cpp:297` | `tests/GangOfficerTests.cpp:524`, `tests/SocialTests.cpp:70`, `tests/StagedCrimeTests.cpp:173`, `tests/WorldTests.cpp:388` |
 | REQ-018 | Implemented | Robots keep two memory shares (12 ordinary, 12 crime) so arrest memories outlive the card. | `sim/src/Social.cpp:27` | `tests/StagedCrimeTests.cpp:315` |
 
@@ -293,15 +294,16 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 
 | REQ | Status | Rule | Code | Tests |
 | --- | --- | --- | --- | --- |
-| REQ-322 | Implemented | Goods are used up and bought. A diner serves a meal on a plate, a bar a drink out of a bottle in a cup; plates and cups wear and break. A guest who fi… | `sim/include/mechapunk/sim/GoodsBooks.hpp:5`, `sim/include/mechapunk/sim/Trade.hpp:6`, `sim/include/mechapunk/sim/TradeSettings.hpp:5`, `sim/include/mechapunk/sim/TradeSettings.hpp:16`, `sim/include/mechapunk/sim/World.hpp:107` +20 more | `tests/LostGoods.hpp:5`, `tests/SimulationHostTests.cpp:448` |
+| REQ-322 | Implemented | Goods are used up and bought. A diner serves a meal on a plate, a bar a drink out of a bottle in a cup; plates and cups wear and break. A guest who fi… | `sim/include/mechapunk/sim/GoodsBooks.hpp:5`, `sim/include/mechapunk/sim/Trade.hpp:6`, `sim/include/mechapunk/sim/TradeSettings.hpp:5`, `sim/include/mechapunk/sim/TradeSettings.hpp:16`, `sim/include/mechapunk/sim/World.hpp:107` +20 more | `tests/LostGoods.hpp:5`, `tests/SimulationHostTests.cpp:452` |
 | REQ-323 | Implemented | Customs in City Hall. The first counters by the entrance are customs, staffed by City Hall's first clerks and open in their hours (8:00 to 16:00) whil… | `sim/include/mechapunk/sim/Economy.hpp:88`, `sim/include/mechapunk/sim/GoodsBooks.hpp:48`, `sim/include/mechapunk/sim/Trade.hpp:112`, `sim/include/mechapunk/sim/Trade.hpp:146`, `sim/include/mechapunk/sim/Trade.hpp:186` +25 more | `tests/CityRoomsTests.cpp:75`, `tests/CivicOfficesTests.cpp:152`, `tests/CivicOfficesTests.cpp:177`, `tests/GoodsListsTests.cpp:80` |
 | REQ-324 | Implemented | Factories make goods. The rooms of foundries (Smelting Bay), assembly lines (Assembly Cell) and factories (Production Line, one a factory: its machine… | `sim/include/mechapunk/sim/GoodsBooks.hpp:53`, `sim/include/mechapunk/sim/Trade.hpp:32`, `sim/include/mechapunk/sim/Trade.hpp:115`, `sim/include/mechapunk/sim/Trade.hpp:153`, `sim/include/mechapunk/sim/TradeSettings.hpp:88` +14 more | `tests/CityWorkplacesTests.cpp:283`, `tests/GoodsListsTests.cpp:37`, `tests/GoodsListsTests.cpp:53`, `tests/TradeMakingTests.cpp:128` |
 | REQ-325 | Implemented | Couriers and warehouses. Every hour each room that has half of what it should have or less orders the rest, the emptiest first, as far as its owner's… | `sim/include/mechapunk/sim/GoodsBooks.hpp:57`, `sim/include/mechapunk/sim/Settings.hpp:853`, `sim/include/mechapunk/sim/Trade.hpp:55`, `sim/include/mechapunk/sim/Trade.hpp:118`, `sim/include/mechapunk/sim/Trade.hpp:165` +28 more | `tests/CivicOfficesTests.cpp:152`, `tests/CivicOfficesTests.cpp:177`, `tests/GoodsListsTests.cpp:120` |
 | REQ-326 | Implemented | Exports. A maker whose storage is three quarters full and a warehouse with more than twice what it should keep send goods the city has enough of to cu… | `sim/include/mechapunk/sim/GoodsBooks.hpp:62`, `sim/include/mechapunk/sim/TradeSettings.hpp:80`, `sim/src/TradeCustoms.cpp:5`, `sim/src/TradeCustoms.cpp:172`, `sim/src/TradeWarehouses.cpp:4` +1 more | `tests/TradeExportsTests.cpp:20` |
 | REQ-327 | Implemented | The trade in figures. Every finished day keeps, in the statistics, the units made, imported, brought, used up, broken, exported, scrapped, written off… | `sim/include/mechapunk/sim/Trade.hpp:79`, `sim/include/mechapunk/sim/Trade.hpp:108`, `sim/src/EconomyStatistics.cpp:79`, `sim/src/TradeMaking.cpp:133`, `sim/src/TradeStock.cpp:334` +5 more | `tests/GoodsListsTests.cpp:95`, `tests/functional/GoodsClaims.cpp:1` |
 | REQ-328 | Implemented | The courier uniform (user, 2026-12-30). A courier at its depot on shift, or out on a delivery, also one that ends after the shift, is seen in an orang… | `sim/include/mechapunk/sim/Wardrobe.hpp:122`, `sim/include/mechapunk/sim/Wardrobe.hpp:127`, `app/GoodsLists.hpp:83`, `app/InspectorInternal.hpp:105`, `app/ObjectList.cpp:123` +3 more | `tests/GoodsListsTests.cpp:137`, `tests/RobotLookTests.cpp:265`, `tests/SimulationHostTests.cpp:339`, `tests/WardrobeTests.cpp:299` |
-| REQ-329 | Implemented | Goods in store are seen as cartons (user, 2026-12-30). One standard cardboard box stands for everything that is stored, carried or for sale; a thing i… | `app/CartonRooms.cpp:1`, `app/CartonRooms.hpp:5`, `app/CartonShelves.cpp:1`, `app/CartonShelves.hpp:7`, `app/CityCartons.cpp:4` +5 more | `tests/CartonRoomsTests.cpp:1`, `tests/CartonShelvesTests.cpp:1`, `tests/SimulationHostTests.cpp:374`, `tests/SimulationHostTests.cpp:400` |
+| REQ-329 | Implemented | Goods in store are seen as cartons (user, 2026-12-30). One standard cardboard box stands for everything that is stored, carried or for sale; a thing i… | `app/CartonRooms.cpp:1`, `app/CartonRooms.hpp:6`, `app/CartonShelves.cpp:1`, `app/CartonShelves.hpp:7`, `app/CityCartons.cpp:4` +5 more | `tests/CartonRoomsTests.cpp:1`, `tests/CartonShelvesTests.cpp:1`, `tests/SimulationHostTests.cpp:374`, `tests/SimulationHostTests.cpp:400` |
 | REQ-330 | Implemented | Warehouses are a business (user, 2026-12-30). A company builds a warehouse because it expects to earn from it, not for the number of robots, and of th… | `sim/include/mechapunk/sim/Trade.hpp:126`, `sim/include/mechapunk/sim/TradeSettings.hpp:103`, `sim/include/mechapunk/sim/WarehouseBooks.hpp:4`, `sim/include/mechapunk/sim/WarehouseBooks.hpp:17`, `sim/include/mechapunk/sim/WarehouseBooks.hpp:30` +15 more | `tests/CourierFirmsTests.cpp:85`, `tests/GoodsListsTests.cpp:64`, `tests/LabWorkInteriorTests.cpp:132` |
+| REQ-334 | Implemented | What stands on a shelf is the room's own (user, 2026-12-31: real storage, no mocks). Shop shelves and back bars are modelled bare; an open floor shows… | `app/CartonRooms.hpp:6`, `app/CityCartons.cpp:4`, `app/LabInteriorShops.cpp:32`, `app/ShelfGoods.cpp:1`, `app/ShelfGoods.hpp:6` +1 more | `tests/CartonRoomsTests.cpp:103`, `tests/ShelfGoodsTests.cpp:1`, `tests/SimulationHostTests.cpp:400` |
 
 ### graphics-settings.md
 
@@ -447,7 +449,7 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ-272 | Implemented | Robots that end a shift together ask the metro the same questions thousands of times a minute, so trip planning remembers its answers (`RideMemory`: 6… | `sim/include/mechapunk/sim/RideMemory.hpp:26`, `sim/include/mechapunk/sim/Trip.hpp:46`, `sim/src/Outings.cpp:165`, `sim/src/RideMemory.cpp:18`, `sim/src/Transit.cpp:57` | `tests/RideMemoryTests.cpp:65`, `tests/RideMemoryTests.cpp:80`, `tests/RideMemoryTests.cpp:97`, `tests/RideMemoryTests.cpp:112`, `tests/RideMemoryTests.cpp:129` +2 more |
 | REQ-273 | Implemented | Planning the metro's night asks for no timetable: how many trains a line has comes from that line's profile alone (`Timetable::TrainsFor`), where ever… | `sim/include/mechapunk/sim/Timetable.hpp:50`, `sim/include/mechapunk/sim/TrackLaying.hpp:94`, `sim/src/DepotTrack.cpp:244`, `sim/src/NetworkPlan.cpp:453`, `sim/src/Timetable.cpp:203` +1 more | `tests/DepotTrackTests.cpp:186`, `tests/MetroAuthorityTests.cpp:262`, `tests/TrackMarksTests.cpp:42`, `tests/TrackMarksTests.cpp:51`, `tests/TrackMarksTests.cpp:63` +1 more |
 | REQ-274 | Implemented | The night's reviews share what every robot used to work out for itself. Homes: `FreeHomes` lists the free ones dearest first, with the city's order am… | `sim/src/Careers.cpp:152`, `sim/src/CareersHomes.cpp:24`, `sim/src/FreeHomes.cpp:28`, `sim/src/FreeHomes.hpp:28`, `sim/src/Newcomers.cpp:133` +3 more | `tests/CareersHomesTests.cpp:75`, `tests/CareersHomesTests.cpp:123`, `tests/FreeHomesTests.cpp:91`, `tests/FreeHomesTests.cpp:100`, `tests/FreeHomesTests.cpp:120` +5 more |
-| REQ-275 | Implemented | The simulation host makes a `WorldFrame` only of a minute the game asked for by reading the last one (`PublishPolicy`), so fast-forward no longer copi… | `app/PublishPolicy.hpp:15`, `app/SimulationHost.cpp:121`, `app/SimulationHost.cpp:156`, `app/SimulationHost.cpp:296`, `app/SimulationHost.hpp:232` | `tests/PublishPolicyTests.cpp:11`, `tests/PublishPolicyTests.cpp:25`, `tests/PublishPolicyTests.cpp:35`, `tests/PublishPolicyTests.cpp:53`, `tests/PublishPolicyTests.cpp:69` +13 more |
+| REQ-275 | Implemented | The simulation host makes a `WorldFrame` only of a minute the game asked for by reading the last one (`PublishPolicy`), so fast-forward no longer copi… | `app/PublishPolicy.hpp:15`, `app/SimulationHost.cpp:121`, `app/SimulationHost.cpp:156`, `app/SimulationHost.cpp:296`, `app/SimulationHost.hpp:233` | `tests/PublishPolicyTests.cpp:11`, `tests/PublishPolicyTests.cpp:25`, `tests/PublishPolicyTests.cpp:35`, `tests/PublishPolicyTests.cpp:53`, `tests/PublishPolicyTests.cpp:69` +13 more |
 | REQ-276 | Implemented | Choosing where to go costs less per venue: an outing measures the streets once from where the robot stands and once from its home (`RoutePlanner::Dist… | `sim/include/mechapunk/sim/Trip.hpp:31`, `sim/include/mechapunk/sim/Trip.hpp:67`, `sim/include/mechapunk/sim/World.hpp:642`, `sim/src/Outings.cpp:60`, `sim/src/Transit.cpp:132` +1 more | `tests/VenueTests.cpp:176`, `tests/VenueTests.cpp:232`, `tests/VenueTests.cpp:252`, `tests/VenueTests.cpp:275`, `tests/VenueTests.cpp:298` |
 
 ### streets-and-lots.md
@@ -474,7 +476,7 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ | Status | Rule | Code | Tests |
 | --- | --- | --- | --- | --- |
 | REQ-173 | Implemented | A tower of homes always gets homes: if the core fits nowhere in shared tiles it is placed above the podium; it never falls back to offices. | `sim/src/architect/LabInteriorWork.cpp:317` | `tests/LabWorkInteriorTests.cpp:235` |
-| REQ-174 | Implemented | HomesOfFloor's frame cap is gone (rooms draw in their own plan unit, FloorRooms UnitRectOf). | `sim/src/architect/PlanRooms.cpp:289` | `tests/HousingTests.cpp:263` |
+| REQ-174 | Implemented | HomesOfFloor's frame cap is gone (rooms draw in their own plan unit, FloorRooms UnitRectOf). | `sim/src/architect/PlanRooms.cpp:292` | `tests/HousingTests.cpp:263` |
 | REQ-175 | Implemented | A tower whose two-lift core fits nowhere takes a one-lift core. | `sim/src/architect/LabInteriorWork.cpp:188` | `tests/CityRulesTests.cpp:279` |
 | REQ-176 | Implemented | Malls open every shop and kiosk unit as a store (PlaceMallStores); a mall's jobs are its venues' staff, not guest capacity. | `sim/src/CityFitOut.hpp:36` | `tests/CityRulesTests.cpp:146` |
 | REQ-177 | Implemented | Staged tests build a tiny 3x3 world by hand (tests/Staged.hpp) and run rules at 100% settings on seeds 1-10, seed-independent. | — | `tests/Staged.hpp:3` |

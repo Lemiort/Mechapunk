@@ -162,7 +162,9 @@ add_executable(
     LabWorkInteriorTests.cpp
     CartonRoomsTests.cpp
     RoomBoxTests.cpp
+    BusinessRoomsTests.cpp
     CartonShelvesTests.cpp
+    ShelfGoodsTests.cpp
     OrganizationListsTests.cpp
     ProjectListsTests.cpp
     RouteWalksTests.cpp

@@ -99,3 +99,32 @@ TEST(CartonRooms, AFactorysHallHasTheGoodsOfAllItsFloors) {
         EXPECT_TRUE(std::ranges::all_of(load.cartons, [](const PlacedCarton& each) { return each.floor == 0; }));
     }
 }
+
+// REQ-334: a bar that took over the hall of a shed whose other rooms still
+// make goods has its pallets beside theirs, not in them.
+TEST(CartonRooms, ABarInTheMakersHallStandsItsGoodsBesideTheirs) {
+    const sim::World world = sim::World::Generate({.seed = 1, .robots = 5000});
+    int checked = 0;
+    for (sim::Building building : world.State().city.buildings) {
+        const InteriorReplan replan = ReplanInterior(building, {});
+        const auto floor = RoomsOfFloor(building, replan, 0);
+        const auto maker = std::ranges::find_if(building.rooms, [](const sim::Room& room) { return room.floor == 0 && sim::MakesGoods(room); });
+        if (building.style != sim::BuildingStyle::Factory || maker == building.rooms.end()) {
+            continue;
+        }
+        const sim::EntityId bar = maker->id;
+        sim::Room second = *maker;
+        second.id = sim::EntityId{999999999};
+        second.floor = building.floors - 1;
+        maker->kind = sim::RoomKind::Bar;
+        building.rooms.push_back(second);
+        const CartonLoad load = Load(building, 0, {.rooms = {{bar.value, Full()}, {second.id.value, Full()}}, .empties = {}});
+        for (std::size_t a = 0; a < load.pallets.size(); ++a) {
+            for (std::size_t b = a + 1; b < load.pallets.size(); ++b) {
+                EXPECT_FALSE(load.pallets[a].top == load.pallets[b].top) << building.name;
+            }
+        }
+        checked += load.pallets.size() > 1 ? 1 : 0;
+    }
+    EXPECT_GT(checked, 0);
+}

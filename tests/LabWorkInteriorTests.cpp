@@ -349,7 +349,7 @@ TEST(LabWorkInterior, AMallIsAShoppingCentre) {
     const auto count = [&](Ornament ornament) { return std::ranges::count(pieces, ornament, &KitPiece::ornament); };
     EXPECT_GE(count(Ornament::FoodCounter), 2);
     EXPECT_GE(count(Ornament::BarCounter), 3);
-    EXPECT_GT(count(Ornament::ClothesRack), 20);
+    EXPECT_GT(count(Ornament::ShopShelf), 100);
     EXPECT_GT(count(Ornament::CafeTable), 30);
 }
 

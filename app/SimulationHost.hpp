@@ -187,8 +187,9 @@ struct WorldFrame {
     // id; counted every ten minutes and shared by the frames between.
     // REQ-329
     std::shared_ptr<const std::map<std::uint64_t, sim::StockCounts>> warehouses;
-    // The same by room id for what makers have made and what customs has: its
-    // own to sell and what was brought or bought there.
+    // The same by room id for every other room but homes: what it has to sell,
+    // serve or fit, has made, or was brought; not the tools it works with.
+    // REQ-334
     std::shared_ptr<const std::map<std::uint64_t, sim::StockCounts>> stores;
     // The couriers of each depot, by room id, who are not out on a delivery.
     std::shared_ptr<const std::map<std::uint64_t, std::int64_t>> idleCouriers;

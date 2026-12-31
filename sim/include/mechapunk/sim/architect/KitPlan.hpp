@@ -190,6 +190,8 @@ struct KitParams {
     // How many homes of each type are wanted: studio, one, two and three
     // bedrooms (LabInterior.hpp).
     std::array<std::uint16_t, 4> demand{30, 30, 12, 4};
+    // On the ground floor. REQ-333
+    std::uint32_t businesses{0};
     std::uint32_t dormPerShower{6};   // Dorm residents a shower serves.
     std::uint32_t dormPerKitchen{16};  // Dorm residents a shared kitchen serves.
 

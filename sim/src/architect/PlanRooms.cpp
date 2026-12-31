@@ -265,6 +265,9 @@ KitParams HabitatPlanParams(const sim::Building& building,
     KitParams params = PlanParamsOf(building);
     params.style = HabitatInteriorStyle(building);
     params.demand = demand;
+    params.businesses = static_cast<std::uint32_t>(std::ranges::count_if(building.rooms, [](const sim::Room& room) {
+        return room.floor == 0 && room.kind != sim::RoomKind::Apartment;
+    }));
     return Clamped(params);
 }
 

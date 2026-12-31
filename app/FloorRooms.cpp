@@ -364,6 +364,15 @@ std::vector<RoomUnit> RoomUnitsOf(const sim::Building& building, const LabFloorP
             free.push_back(static_cast<std::uint32_t>(unit));
         }
     }
+    // A metro depot's crew has a building to itself: its hall is their room.
+    // REQ-333
+    if (std::ranges::any_of(building.rooms, [&](const sim::Room& room) { return room.floor == plan.floor && room.kind == sim::RoomKind::CrewRoom; })) {
+        for (std::size_t unit = 0; unit < plan.units.size(); ++unit) {
+            if (plan.units[unit].kind == LabSpace::Lobby && plan.units[unit].enclosure == LabEnclosure::Open) {
+                free.push_back(static_cast<std::uint32_t>(unit));
+            }
+        }
+    }
     std::size_t next = 0;
     std::size_t index = 0;
     for (const sim::Room& room : building.rooms) {

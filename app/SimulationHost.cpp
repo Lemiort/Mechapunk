@@ -416,20 +416,25 @@ void SimulationHost::Publish(bool fresh) {
                 if (room.kind == sim::RoomKind::CourierDepot) {
                     idle->emplace(room.id.value, 0);
                 }
-                if (!warehouse && !customs && !sim::MakesGoods(room)) {
+                // A home's things are in its cupboards. REQ-334
+                if (room.kind == sim::RoomKind::Apartment || room.kind == sim::RoomKind::VacantStore) {
                     continue;
                 }
-                sim::StockCounts& stock = warehouse ? (*warehouses)[building.id.value] : (*stores)[room.id.value];
+                sim::StockCounts own{};
+                sim::StockCounts& stock = warehouse ? (*warehouses)[building.id.value] : own;
                 if (customs) {
                     stock = world_.State().trade.customs;
                 }
                 for (const sim::Item& item : world_.ItemsAt(room.id)) {
                     stock.at(static_cast<std::size_t>(item.kind)) += item.count;
                 }
-                // The tools a maker works with are in use, not in store.
+                // The tools a room works with are in use, not in store.
                 if (const auto tool = sim::ToolOf(room); tool && !warehouse) {
                     std::int64_t& tools = stock.at(static_cast<std::size_t>(*tool));
                     tools = std::max<std::int64_t>(0, tools - static_cast<std::int64_t>(room.capacity));
+                }
+                if (own != sim::StockCounts{}) {
+                    stores->emplace(room.id.value, own);
                 }
             }
         }

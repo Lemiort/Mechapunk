@@ -1,0 +1,5 @@
+# A bottle as it stands on a bar's shelf, 0.28 m high.
+# Y-up in the game's axes, base on y = 0, centred on x and z.
+bottle = box(0.075, 0.18, 0.075, at=(0, 0.09, 0))
+  | add(box(0.05, 0.03, 0.05, at=(0, 0.195, 0)))
+  | add(box(0.03, 0.07, 0.03, at=(0, 0.245, 0)))

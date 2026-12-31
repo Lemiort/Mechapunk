@@ -160,7 +160,8 @@ TEST(InteriorCut, RoomsStandInTheirReplannedUnits) {
                 EXPECT_TRUE(mechapunk::IsShop(unit.kind) || unit.kind == mechapunk::LabSpace::Kiosk ||
                             mechapunk::IsWorkspaceZone(unit.kind) ||
                             unit.kind == mechapunk::LabSpace::Cinema ||
-                            unit.kind == mechapunk::LabSpace::Auditorium)
+                            unit.kind == mechapunk::LabSpace::Auditorium ||
+                            (room.kind == sim::RoomKind::CrewRoom && unit.kind == mechapunk::LabSpace::Lobby))
                     << room.name;
             }
             const mechapunk::LabRect rect = mechapunk::UnitRectOf(replan, room.floor, unitIndex);
