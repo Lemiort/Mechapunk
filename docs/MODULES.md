@@ -114,6 +114,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | route-rides | 15k | `RouteWalks.hpp`, `Route.hpp`, `RouteRidesTests.cpp`, `WaySources.hpp` |
 | view-tracks | 18k | `CityView.hpp`, `CityViewInternal.hpp`, `CityMetroInternal.hpp`, `CityTracks.cpp`, `Guideway.hpp` |
 | view-interiors | 22k | `CityView.hpp`, `CityViewInternal.hpp`, `CityInteriors.cpp`, `Interior.hpp`, `InteriorCut.hpp`, `InteriorCut.cpp` |
+| room-box | 1k | `RoomBox.hpp`, `RoomBoxTests.cpp` |
 | floor-ways | 14k | `Interior.hpp`, `InteriorCut.hpp`, `FloorRooms.hpp`, `PlanWays.hpp`, `LayoutTests.cpp`, `WaySources.hpp`, `InteriorCutTests.cpp` |
 | building-kit | 24k | `BuildingKit.hpp`, `KitPlan.hpp`, `KitFloorplate.hpp`, `BuildingKitInternal.hpp`, `BuildingKit.cpp`, `Massing.hpp`, `BuildingStyles.cpp`, `BuildingKitTests.cpp` |
 | megatower | 6k | `KitPlan.hpp`, `Massing.hpp`, `MegaTower.cpp` |
@@ -499,6 +500,7 @@ anonymous namespace. `docs/MODULES.md` says which files to open for a task.
 | How the track and the trains on it are drawn | view-tracks | `CityTracks.cpp` |
 | The points of a robot's route: platforms, stairs, a car's places and doors | route-walks | `RouteWalks.hpp` |
 | Drawing the open floor of a building | view-interiors | `CityInteriors.cpp`, `InteriorCut.hpp`, `InteriorCut.cpp` |
+| The box round the selected room (REQ-331) | room-box | `RoomBox.hpp` |
 | Cartons: how many, their labels, their places on racks and on a floor (REQ-329) | carton-shelves | `CartonShelves.cpp` |
 | Which rooms show goods as cartons: makers, customs, courier depots (REQ-329) | carton-rooms | `CartonRooms.cpp`, `CityCartons.cpp` |
 | The open floor's lamps over its units and corridor (task S6e) | view-lights | `CityInteriorsLights.cpp` |

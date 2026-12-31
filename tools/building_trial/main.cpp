@@ -194,6 +194,9 @@ void Run(const Options& options) {
     if (wants('g')) {
         ShowWarehouse(stage);
     }
+    if (wants('r')) {
+        ShowRooms(stage);
+    }
     if (wants('v')) {
         CompareTracks(stage);
     }
@@ -205,7 +208,7 @@ int main(int argc, char** argv) {
     try {
         std::optional<Options> options = Parse(argc, argv);
         if (!options) {
-            std::println(stderr, "usage: mechapunk-building-trial --save FILE [--settings FILE] [--out DIR] [--parts tdwsnhfvcbig] [--samples SEED] [--draws FILE]");
+            std::println(stderr, "usage: mechapunk-building-trial --save FILE [--settings FILE] [--out DIR] [--parts tdwsnhfvcbigr] [--samples SEED] [--draws FILE]");
             return 2;
         }
         // The paths given are the caller's; the game's files sit beside the exe.

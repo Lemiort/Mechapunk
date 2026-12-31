@@ -91,6 +91,8 @@ public:
     RenderQueue queue_;
     Leave leave_;
     sim::EntityId open_;  // The building that is open.
+    sim::EntityId room_;  // The room of it that is selected, and its floor.
+    std::uint32_t floor_{};
     std::uint32_t station_{UINT32_MAX};  // The metro station that is chosen.
     std::optional<double> tick_;  // The minute the trains are drawn at, instead of the city's.
     std::function<void(Scene&)> tweak_;  // Runs before each picture is drawn.
@@ -106,6 +108,8 @@ void CompareOpened(Stage& stage);
 // The warehouse with the most on its racks, open, and the rooms of a factory,
 // of customs and of a courier depot with their cartons (REQ-329).
 void ShowWarehouse(Stage& stage);
+// Homes of two and a shop, selected, with whoever is in (REQ-331, REQ-332).
+void ShowRooms(Stage& stage);
 void Fly(Stage& stage);
 // The civic centre with its station and train (Centre.cpp).
 void ShowCentre(Stage& stage);

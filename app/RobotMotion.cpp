@@ -7,9 +7,8 @@
 namespace mechapunk {
 namespace {
 
-// Measured on the clips' first frame.
+// Measured on the clip's first frame.
 constexpr float kSeatShift = 0.28F;
-constexpr float kBedShift = -0.85F;
 // The most of a round the legs go on by in one picture.
 constexpr float kLargestStep = 0.25F;
 // The golden ratio's fraction spreads neighbouring ids far apart.
@@ -32,10 +31,7 @@ std::string_view RobotClipName(RobotAct act) {
 }
 
 float RobotClipShift(RobotAct act) {
-    if (act == RobotAct::Sitting) {
-        return kSeatShift;
-    }
-    return act == RobotAct::Lying ? kBedShift : 0.0F;
+    return act == RobotAct::Sitting ? kSeatShift : 0.0F;
 }
 
 float RobotWalkRounds(float metres, float stride, float seconds,

@@ -490,7 +490,7 @@ private:
     [[nodiscard]] std::vector<MeshBatch> InteriorBatches(std::span<const KitDraw> draws, const BuildingShape& shape,
                                                          const sim::Building* rooms = nullptr) const;
     void SubmitInterior(RenderQueue& queue, const WorldFrame& frame,
-                        double renderTick, const Selection& selection);
+                        double renderTick, const Selection& selection, glm::vec3 eye);
     // The cartons in an open building: on a warehouse's racks, and on the open
     // floor what makers and customs have and a depot's empty ones (CityCartons.cpp).
     // REQ-329

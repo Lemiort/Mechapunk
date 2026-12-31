@@ -2,9 +2,8 @@
 // and S6f). The spots a room's occupants take come from the unit's
 // furniture: every spot of a furnished home lies inside its unit's rectangle
 // and clear of every wall of its floor, and the spots the room's residents
-// take stand on the furniture - a room with a bed keeps the bed first, as
-// `homeWalk` and `SpotFor` read it, a studio whose bed placement failed keeps
-// its seats. Every room of every style's building has one plan, on the
+// take stand on the furniture - a bed and a place by day of its own for each
+// sleeper, as `homeWalk` and `SpotFor` read them. Every room of every style's building has one plan, on the
 // floor the cutaway draws (the kit's massing), with its ways out reaching the
 // pavement; the sign hangs on a whole street face of that massing. The
 // rooms in app/FloorRooms.cpp; the re-plan's alignment in
@@ -147,11 +146,9 @@ TEST(FloorRooms, HomeSpotsLieInsideTheirUnit) {
 
 // Residents asleep stand on beds: every lying spot of an apartment is on a
 // bed piece, above the floor, and a room whose unit holds a bed keeps the
-// order `homeWalk` and `SpotFor` read - the bed first. A studio whose bed
-// placement failed (the placer's fallbacks can all fail) keeps its seats
-// first instead; the spots come from the furniture that is there.
+// order `homeWalk` and `SpotFor` read - the bed first.
 TEST(FloorRooms, ApartmentSpotsLieOnTheirFurniture) {
-    const sim::City city = Generate(11, 250);
+    const sim::City city = Generate(1, 5000);
     std::size_t checked = 0;
     for (const sim::Building& building : city.buildings) {
         if (building.kind != sim::BuildingKind::Habitat) {
@@ -194,10 +191,15 @@ TEST(FloorRooms, ApartmentSpotsLieOnTheirFurniture) {
                     }
                     EXPECT_TRUE(onBed) << room.name;
                 }
-                if (bedFound) {
-                    EXPECT_EQ(roomPlan->spots.at(0).pose,
-                              mechapunk::Pose::Lying)
-                        << room.name;
+                // REQ-332: a bed and a place of its own by day for each
+                // who sleeps here, and no two in one place.
+                EXPECT_TRUE(bedFound) << room.name;
+                ASSERT_GE(roomPlan->spots.size(), 2U * room.capacity) << room.name;
+                for (std::size_t one = 0; one < 2U * room.capacity; ++one) {
+                    EXPECT_EQ(roomPlan->spots.at(one).pose == mechapunk::Pose::Lying, one % 2 == 0) << room.name << " " << one;
+                    for (std::size_t other = 0; other < one; ++other) {
+                        EXPECT_GT(glm::distance(roomPlan->spots.at(one).position, roomPlan->spots.at(other).position), 0.3F) << room.name;
+                    }
                 }
                 ++checked;
             }

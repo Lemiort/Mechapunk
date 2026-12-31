@@ -254,7 +254,21 @@ void PatchRoom(RoomPlan& room, const sim::Room& source, const LabUnit& unit,
     }
 
     std::vector<Spot> spots;
-    const std::size_t pairs = std::max(beds.size(), seats.size());
+    std::size_t pairs = std::max(beds.size(), seats.size());
+    if (room.home) {
+        // Every sleeper has a bed at 2i and a seat at 2i+1 of its own; short of
+        // seats it stands on the free floor, never at another's bed.
+        // REQ-332
+        const std::size_t sleepers = std::max<std::size_t>(beds.size(), source.capacity);
+        std::vector<Spot> standing;
+        FillFree(standing, rect, plate, walls, furniture, door, sleepers);
+        seats.insert(seats.begin() + static_cast<std::ptrdiff_t>(std::min(seats.size(), sleepers)), standing.begin(),
+                     standing.begin() + static_cast<std::ptrdiff_t>(std::min(standing.size(), sleepers - std::min(seats.size(), sleepers))));
+        for (std::size_t index = beds.size(); index < std::min(sleepers, seats.size()); ++index) {
+            beds.push_back(seats[index]);  // No bed was placed: it stays where it sits.
+        }
+        pairs = std::max(beds.size(), seats.size());
+    }
     for (std::size_t index = 0; index < pairs; ++index) {
         if (index < beds.size()) {
             spots.push_back(beds[index]);

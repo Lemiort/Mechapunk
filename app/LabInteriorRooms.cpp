@@ -229,9 +229,9 @@ void Furnish(const KitParams& p, const LabFloorPlan& plan, const LabUnit& lab, s
     for (const LabRoom& room : lab.rooms) {
         if (room.kind == LabRoomKind::Living) {
             unit.In(room.local);
-            // A studio sleeps in its room unless it has an alcove.
-            const bool alcove = std::ranges::any_of(lab.rooms, [](const LabRoom& other) { return other.kind == LabRoomKind::Bedroom; });
-            Living(unit, lab.kind == LabSpace::Studio && !alcove);
+            // A studio sleeps in its room unless its alcove had space for a bed.
+            // REQ-332
+            Living(unit, lab.kind == LabSpace::Studio && !unit.BedPlaced());
         }
     }
 }

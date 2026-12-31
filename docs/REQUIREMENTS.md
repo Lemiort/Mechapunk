@@ -25,8 +25,8 @@ Code and tests carry bare tags (`// REQ-XXX` in C++, `# REQ-XXX` in scripts); `r
 | `requirements/businesses-and-venues.md` | Venue business life-cycles: the founder robots and firms, and the open business steps. | REQ-183..189, 243..252 |
 | `requirements/gangs-and-crime.md` | Gangs, joining, robbery, arrests, officers, gang fights, crime statistics. | REQ-007..018 |
 | `requirements/robots-and-bodies.md` | Robot behaviour and needs, body parts and injuries, items, the tick rhythm. | REQ-056..067, 089..091, 102..108, 262, 263 |
-| `requirements/rendering-and-weather.md` | The inside cutaway, screen-space reflections, the wet look, noir weather, sign ads. | REQ-133..139, 202..209, 213..218 |
-| `requirements/ui-and-chronicle.md` | The inspector's organization pages, links and lists, and the chronicle. | REQ-001..006, 019..025, 257, 292 |
+| `requirements/rendering-and-weather.md` | The inside cutaway, screen-space reflections, the wet look, noir weather, sign ads. | REQ-133..139, 202..209, 213..218, 332 |
+| `requirements/ui-and-chronicle.md` | The inspector's organization pages, links and lists, and the chronicle. | REQ-001..006, 019..025, 257, 292, 331 |
 | `requirements/building-lab.md` | The object viewer: any object of the game in any of its states and levels of detail, without running a city. | REQ-258..261, 293..296 |
 | `requirements/shell-and-updater.md` | Startup, loading screen, main menu, async boot, the updater and releases, data paths. | REQ-196..201, 219..225, 232..241 |
 | `requirements/graphics-settings.md` | The Graphics Settings menu: stored player render settings, the settings screen and the pause menu. | REQ-264..269 |
@@ -65,6 +65,8 @@ Code and tests carry bare tags (`// REQ-XXX` in C++, `# REQ-XXX` in scripts); `r
 | REQ-328 | The courier uniform | Done | goods-and-trade.md |
 | REQ-329 | Goods in store are seen as cartons | Partly done | goods-and-trade.md |
 | REQ-330 | Warehouses are a business | Done | goods-and-trade.md |
+| REQ-331 | The selected room stands in a box | Done | ui-and-chronicle.md |
+| REQ-332 | A bed of its own for every sleeper | Done | rendering-and-weather.md |
 | REQ-280 | AR4 - All parts packed and in the repository, with credits | Implemented | animated-robots.md |
 | REQ-281 | AR5 - Loading the parts, and the crowds that draw them | Implemented | animated-robots.md |
 | REQ-282 | AR6 - The city shows them: streets, trains, floors, movement, selection | Implemented | animated-robots.md |

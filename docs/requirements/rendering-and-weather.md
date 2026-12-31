@@ -2,7 +2,7 @@
 
 How the city is drawn and feels: the inside cutaway, screen-space reflections, the wet look, noir weather and sign ads.
 
-REQ coverage: REQ-133..REQ-139, REQ-202..REQ-209, REQ-213..REQ-218.
+REQ coverage: REQ-133..REQ-139, REQ-202..REQ-209, REQ-213..REQ-218, REQ-332.
 
 ## Implemented rules
 
@@ -10,6 +10,7 @@ REQ coverage: REQ-133..REQ-139, REQ-202..REQ-209, REQ-213..REQ-218.
 - REQ-134 | [visual] Opening a building re-plans its interior as the sim cut it and draws the lab's cutaway - walls, doors and furniture at the cut height - replacing the old wall boxes. | app/CityInteriors.cpp
 - REQ-135 | Room picking tiles are the plan's unit rectangles; each saved home or store room's unit index matches its floor's re-planned units by class/shop. | app/CityInteriors.cpp, tests/InteriorCutTests.cpp
 - REQ-136 | Robots stand at the room's furniture: residents sleep on beds, sitters on sofas or chairs, workers at desks or before workbenches and machines, facing them, staff behind counters. | app/FloorRooms.cpp
+- REQ-332 | Everyone who sleeps in a home has a bed and a place by day of its own there, never another's, and lies in the middle of the bed; a studio whose alcove is too small for a bed has it in the room. | app/FloorRooms.cpp, app/LabInteriorRooms.cpp, app/RobotMotion.cpp, tests/FloorRoomsTests.cpp, tests/RobotMotionTests.cpp
 - REQ-137 | Every room's way runs from its spot through the unit door, floor openings, the core, the stair and the lobby out to the pavement, crossing no wall. | app/PlanWays.hpp
 - REQ-138 | [visual] The cutaway's massing walls, slab, lamps and lift cars are drawn from the kit pieces and the plan's shafts; the open floor's window glass is transparent. | app/CityInteriors.cpp
 - REQ-139 | [historical-proof] The old floor-plan pipeline (Interior*, Massing, Plates, PlanFloor) is deleted; rooms, spots, tiles and ways come from the re-planned units. | app/FloorRooms.cpp

@@ -14,9 +14,9 @@ enum class RobotAct : std::uint8_t { Walking, Standing, Sitting, Lying };
 [[nodiscard]] std::string_view RobotClipName(RobotAct act);
 
 // How far a clip's origin is moved along the robot's heading, in metres, so
-// that the body lands where a seat or a bed expects it: the seated clip's
-// hips are behind its origin, and the lying clip lies around its origin while
-// a bed's spot is at the sleeper's feet.
+// that the body lands where a seat expects it: the seated clip's hips are
+// behind its origin. The lying clip lies around its origin, and a bed's spot is
+// the middle of the bed (REQ-332).
 [[nodiscard]] float RobotClipShift(RobotAct act);
 
 // How many rounds of the walking clip a walker's legs go on by in one picture,

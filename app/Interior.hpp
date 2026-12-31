@@ -50,8 +50,8 @@ struct RoomPlan {
     std::optional<std::uint32_t> unit;
     glm::vec3 minimum{0.0F};
     glm::vec3 maximum{0.0F};
-    // Places for occupants, in the order they are used. In an apartment the
-    // first is the bed and the second the sofa.
+    // Places for occupants, in the order they are used. In an apartment
+    // they go in pairs, one for each sleeper: its bed, then its place by day.
     std::vector<Spot> spots;
     // The last staffSpots spots are for the venue's staff on shift: behind
     // the bar, at the till, by the lifts.

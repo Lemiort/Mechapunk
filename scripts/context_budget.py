@@ -221,6 +221,7 @@ MODULES = {
                     "app/CityTracks.cpp", I + "Guideway.hpp"],
     "view-interiors": ["app/CityView.hpp", "app/CityViewInternal.hpp", "app/CityInteriors.cpp",
                        "app/Interior.hpp", "app/InteriorCut.hpp", "app/InteriorCut.cpp"],
+    "room-box": ["app/RoomBox.hpp", "tests/RoomBoxTests.cpp"],
     "floor-ways": ["app/Interior.hpp", "app/InteriorCut.hpp",
                    "app/FloorRooms.hpp", "app/PlanWays.hpp", "tests/LayoutTests.cpp",
                    "tests/WaySources.hpp", "tests/InteriorCutTests.cpp"],

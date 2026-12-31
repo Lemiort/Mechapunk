@@ -42,9 +42,9 @@ struct RoomUnit {
 // floor's core. Its spots: lying on the unit's beds, sitting on its seats,
 // standing at its working furniture, the room's remaining occupants on the
 // unit's free floor 0.6 m apart, and the venue's staff behind its counters
-// (the last `staffSpots` spots); a bed first and a seat after, as
-// `homeWalk` and `SpotFor` read them, for a unit that holds a bed - a studio
-// whose bed placement failed keeps its seats. Every spot stands on the floor
+// (the last `staffSpots` spots); in a home a bed at 2i and a
+// seat at 2i+1 for its i-th sleeper, as `homeWalk` and `SpotFor` read them
+// (REQ-332). Every spot stands on the floor
 // the cutaway draws (the kit's massing). A replan read without pieces - a
 // building that is not open - gives no spots at all.
 [[nodiscard]] std::vector<RoomPlan> RoomsOfFloor(const sim::Building& building,

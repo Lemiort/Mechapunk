@@ -21,6 +21,7 @@
 
 #include "CityViewInternal.hpp"
 #include "PlanWays.hpp"
+#include "RoomBox.hpp"
 #include "mechapunk/sim/architect/BuildingPlan.hpp"
 #include "mechapunk/sim/architect/LabPlan.hpp"
 #include "ObjectDraws.hpp"
@@ -279,7 +280,7 @@ std::vector<MeshBatch> CityView::InteriorBatches(std::span<const KitDraw> draws,
 }
 
 void CityView::SubmitInterior(RenderQueue& queue, const WorldFrame& frame,
-                              double renderTick, const Selection& selection) {
+                              double renderTick, const Selection& selection, vec3 eye) {
     const BuildingShape& shape = shapes_.at(selection.building.value);
     const std::uint32_t current = std::min(selection.floor, shape.floors - 1);
     const float halfWidth = kFootprintWidthMeters * 0.5F;
@@ -428,6 +429,16 @@ void CityView::SubmitInterior(RenderQueue& queue, const WorldFrame& frame,
             queue.SubmitTransparentMesh(*assets_.cube, overlay,
                                         assets_.palette->Get(kSelected),
                                         kHighlightOpacity);
+            // REQ-331
+            const float distance = glm::distance(eye, (tileMinimum + tileMaximum) * 0.5F) / kS;
+            const auto white = assets_.palette->GetGlowing(kSelected, kSelected, Finish::Matte, Shelter::Indoors);
+            for (const BoxEdge& edge : BoxEdges(tileMinimum, tileMaximum, BoxEdgeThickness(distance) * kS)) {
+                queue.SubmitOpaqueMesh(*assets_.cube,
+                                       {.position = {(edge.minimum.x + edge.maximum.x) * 0.5F, edge.minimum.y, (edge.minimum.z + edge.maximum.z) * 0.5F},
+                                        .rotationDegrees = vec3(0.0F),
+                                        .scale = edge.maximum - edge.minimum},
+                                       white);
+            }
         }
     }
     // Robots inside, in id order per room (CityRobots.cpp).

@@ -160,6 +160,9 @@ void CityView::SubmitFloorRobots(RenderQueue& queue, const WorldFrame& frame,
             // other the same way.
             const Spot& first = room.spots[from];
             const Spot& second = room.spots[to];
+            if (first.position == second.position) {
+                return std::nullopt;  // No bed: it sleeps where it sits.
+            }
             std::vector<vec3> points{first.position};
             points.insert(points.end(), first.approach.rbegin(), first.approach.rend());
             points.insert(points.end(), second.approach.begin(), second.approach.end());

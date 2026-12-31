@@ -78,7 +78,8 @@ TEST(RobotMotion, EveryActHasItsClipAndShift) {
     EXPECT_EQ(RobotClipName(RobotAct::Sitting), "Sit");
     EXPECT_EQ(RobotClipName(RobotAct::Lying), "Lie");
     EXPECT_GT(RobotClipShift(RobotAct::Sitting), 0.0F);
-    EXPECT_LT(RobotClipShift(RobotAct::Lying), 0.0F);
+    // The middle of the bed is the middle of the sleeper (REQ-332).
+    EXPECT_FLOAT_EQ(RobotClipShift(RobotAct::Lying), 0.0F);
     EXPECT_EQ(RobotClipShift(RobotAct::Walking), 0.0F);
 }
 

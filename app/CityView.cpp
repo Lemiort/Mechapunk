@@ -597,7 +597,7 @@ void CityView::Submit(RenderQueue& queue, const WorldFrame& frame,
     PlaceTrains(renderTick);
     SubmitIntercity(queue, frame, cast, renderTick);
     if (open != shapes_.end()) {
-        SubmitInterior(queue, frame, renderTick, selection);
+        SubmitInterior(queue, frame, renderTick, selection, eye);
     }
 }
 

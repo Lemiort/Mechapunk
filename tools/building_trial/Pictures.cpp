@@ -272,6 +272,50 @@ void ShowStore(Stage& stage, const char* name, const auto& isKind) {
     std::println("no {}", name);
 }
 
+void ShowRooms(Stage& stage) {
+    int homes = 0;
+    int shops = 0;
+    for (const sim::Building& each : stage.host_->City().buildings) {
+        const auto building = std::ranges::find(stage.buildings_, each.id.value, &TrialBuilding::id);
+        const auto room = std::ranges::find_if(each.rooms, [&](const sim::Room& one) {
+            const auto in = std::ranges::count(stage.frame_->robots, one.id, &RobotFrame::location);
+            return one.kind == sim::RoomKind::Apartment ? homes < 3 && one.capacity > 1 && in > 1 : one.kind == sim::RoomKind::Shop && shops < 1;
+        });
+        if (room == each.rooms.end() || building == stage.buildings_.end()) {
+            continue;
+        }
+        const bool home = room->kind == sim::RoomKind::Apartment;
+        stage.open_ = each.id;
+        stage.room_ = room->id;
+        stage.floor_ = room->floor;
+        const vec3 middle = (building->low + building->high) * 0.5F;
+        const float facing = 90.0F * static_cast<float>(building->shape.facing);
+        vec3 target{middle.x, building->low.y + (static_cast<float>(room->floor) * CityView::kFloorHeight), middle.z};
+        for (const auto& [view, pitch, distance] : {std::tuple{"above", 60.0F, 60.0F}, std::tuple{"near", 55.0F, 16.0F}, std::tuple{"night", 70.0F, 20.0F}}) {
+            // Whoever is in goes to bed for the night picture.
+            const double tick = stage.host_->RenderTick();
+            if (std::string_view{view} == "night") {
+                stage.tick_ = tick - std::fmod(tick, 1440.0) + 1380.0;
+            }
+            const vec3 from = Direction(facing + 20.0F, pitch);
+            const Camera camera(kWidth, kHeight, kFieldOfView, 0.02F, kFar, target + (from * distance * kScale), -from, {0.0F, 1.0F, 0.0F});
+            for (int frame = 0; frame < 8; ++frame) {
+                stage.Frame(Draw::Levels, camera, kNoon, target);
+            }
+            stage.Shot(std::format("room-{}{}-{}", home ? "home" : "shop", home ? homes : shops, view));
+            // Closer, over somebody who is in.
+            const auto who = std::ranges::find(stage.frame_->robots, room->id, &RobotFrame::location);
+            if (who != stage.frame_->robots.end()) {
+                target = stage.city_->DrawnRobotPosition(who->id).value_or(target);
+            }
+        }
+        stage.tick_.reset();
+        (home ? homes : shops) += 1;
+    }
+    stage.open_ = stage.room_ = {};
+    stage.floor_ = 0;
+}
+
 void ShowWarehouse(Stage& stage) {
     ShowStore(stage, "factory", [](const sim::Room& room) { return room.name.starts_with("Production Line"); });
     ShowStore(stage, "foundry", [](const sim::Room& room) { return room.name.starts_with("Smelting Bay"); });

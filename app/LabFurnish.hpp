@@ -63,6 +63,7 @@ public:
     void In(const LabRect& room) { room_ = room; }
     [[nodiscard]] const LabRect& Room() const { return room_; }
     [[nodiscard]] bool TablePlaced() const { return table_; }
+    [[nodiscard]] bool BedPlaced() const { return bed_; }
 
     // A piece centred at (u, v) of the unit, its front toward `face`;
     // `stretch` widens it along its front (kitchens). False when it does not
@@ -89,6 +90,7 @@ public:
         }
         taken_.push_back(box);
         table_ = table_ || ornament == Ornament::Table;
+        bed_ = bed_ || ornament == Ornament::Bed || ornament == Ornament::BedSingle;
         const LabRect world = frame_.World({box.u0, box.u1, box.v0, box.v1});
         const float y = y0_ + size.lift + lift;
         KitPiece piece{.minimum = {world.x0, y, world.z0},
@@ -160,6 +162,7 @@ private:
     float y0_{};
     float windowV_{};
     bool table_{false};
+    bool bed_{false};
 };
 
 // The furniture of a workplace's or a venue's unit (LabInteriorWorkRooms.cpp).
