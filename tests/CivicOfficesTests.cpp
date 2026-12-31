@@ -132,6 +132,72 @@ TEST(CivicOffices, NewPlacesAreFilledThroughTheOpenings) {
     EXPECT_TRUE(sim::ValidateWorldState(world.State()));
 }
 
+// Robots with a job in the first room of a kind, those on their way to the city too.
+std::vector<const sim::Robot*> StaffOf(const sim::World& world, sim::RoomKind kind) {
+    const sim::EntityId room = world.Rooms().RoomsOfKind(kind).at(0).room->id;
+    std::vector<const sim::Robot*> staff;
+    for (const sim::Robot& robot : world.State().robots) {
+        if (robot.workspace == room) {
+            staff.push_back(&robot);
+        }
+    }
+    for (const sim::Newcomer& newcomer : world.State().expected) {
+        if (newcomer.robot.workspace == room) {
+            staff.push_back(&newcomer.robot);
+        }
+    }
+    return staff;
+}
+
+// REQ-323, REQ-325: with nobody at customs or the courier depot, the next
+// robots looking for work go there.
+TEST(CivicOffices, CustomsAndCouriersAreStaffedFirst) {
+    sim::World world = Town();
+    RunTo(world, 23 * 60 + 50);
+    sim::WorldState state = world.State();
+    state.settings.careers.hirePercent = 100;
+    for (sim::Robot& robot : state.robots) {
+        if (robot.workspace.IsValid() && robot.activity == sim::RobotActivity::Resting) {
+            robot.workspace = {};  // All out of work, and more places than robots.
+            robot.jobLevel = 0;
+            robot.performance = 0;
+            robot.commuteAt = sim::kNoCommute;
+        }
+    }
+    ASSERT_EQ(Clerks(state), 0U);
+    auto loaded = sim::World::FromState(std::move(state));
+    ASSERT_TRUE(loaded.has_value()) << loaded.error();
+    ASSERT_TRUE(StaffOf(*loaded, sim::RoomKind::Customs).empty());
+    ASSERT_TRUE(StaffOf(*loaded, sim::RoomKind::CourierDepot).empty());
+    loaded->RunFor(20);
+    EXPECT_EQ(StaffOf(*loaded, sim::RoomKind::Customs).size(), 2U);
+    EXPECT_EQ(StaffOf(*loaded, sim::RoomKind::CourierDepot).size(), 2U);
+}
+
+// REQ-323, REQ-325: neither is shut two days a week because its robots rest together.
+TEST(CivicOffices, CustomsAndCouriersAreNotAllOffTheSameDay) {
+    sim::World world = Town();
+    RunTo(world, 23 * 60 + 50);
+    sim::WorldState state = world.State();
+    constexpr std::uint8_t kWeekend = 0b1000001;
+    for (sim::Robot& robot : state.robots) {
+        robot.daysOff = kWeekend;
+    }
+    auto loaded = sim::World::FromState(std::move(state));
+    ASSERT_TRUE(loaded.has_value()) << loaded.error();
+    loaded->RunFor(20);
+    for (const sim::RoomKind kind : {sim::RoomKind::Customs, sim::RoomKind::CourierDepot}) {
+        const std::vector<const sim::Robot*> staff = StaffOf(*loaded, kind);
+        EXPECT_GE(staff.size(), 2U);
+        std::uint32_t allOff = 0b1111111;
+        for (const sim::Robot* robot : staff) {
+            allOff &= robot->daysOff;
+        }
+        EXPECT_EQ(allOff, 0U);
+    }
+    EXPECT_TRUE(sim::ValidateWorldState(loaded->State()));
+}
+
 // REQ-305: a place closes at night, but not under a robot that is in it.
 TEST(CivicOffices, PlacesAboveTheNeedCloseWithoutARobotInThem) {
     sim::World world = Town();

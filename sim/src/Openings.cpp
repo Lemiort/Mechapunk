@@ -25,6 +25,9 @@ OpenJobs FindOpenJobs(const WorldState& state, const RoomIndex& rooms, EntityId 
         const auto found = staff.find(JobKey(room, robot));
         return found != staff.end() ? found->second : 0U;
     };
+    const auto cannotWait = [&](const Room& room) {
+        return room.kind == RoomKind::CrewRoom || (OpensEveryDay(room.kind) && taken(room) < kStaffForEveryDay);
+    };
     for (const RoomRef& workspace : rooms.RoomsOfKind(RoomKind::Workspace)) {
         if (!onSite(workspace) && taken(*workspace.room) < workspace.room->capacity) {
             open.jobs.push_back(workspace.room->id);
@@ -43,8 +46,8 @@ OpenJobs FindOpenJobs(const WorldState& state, const RoomIndex& rooms, EntityId 
         for (const RoomRef& room : rooms.RoomsOfKind(kind)) {
             if (!onSite(room) && taken(*room.room) < StaffPerShift(*room.room)) {
                 open.jobs.push_back(room.room->id);
-                if (kind == RoomKind::CrewRoom && !open.crewRoom.IsValid()) {
-                    open.crewRoom = room.room->id;
+                if (cannotWait(*room.room) && !open.urgent.IsValid()) {
+                    open.urgent = room.room->id;
                 }
             }
         }
@@ -53,6 +56,9 @@ OpenJobs FindOpenJobs(const WorldState& state, const RoomIndex& rooms, EntityId 
     for (const ClerkOffice& office : ClerkOffices(state.city, state.settings.civic, state.robots.size())) {
         if (taken(*office.room) < office.places) {
             open.jobs.push_back(office.room->id);
+            if (cannotWait(*office.room) && !open.urgent.IsValid()) {
+                open.urgent = office.room->id;
+            }
         }
     }
     // Site offices: the builders' jobs, asked for the same way but without the
@@ -85,7 +91,7 @@ void Openings::Hire(EntityId robot, EntityId job) {
             places = office.room->id == job ? office.places : places;
         }
     }
-    if (holders >= places) {
+    if (holders >= places || (OpensEveryDay(room.kind) && holders == kStaffForEveryDay)) {
         for (List& list : lists_) {
             list.known = false;
         }

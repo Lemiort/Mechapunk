@@ -128,6 +128,7 @@ void World::Step() {
         ReviewHomes();
         ReviewClerks();
         ReviewJobs();
+        SpreadDaysOff();
         ReviewGangs();
         FadeBonds();
     }

@@ -160,11 +160,11 @@ void World::ReviewJobs() {
         if (open.jobs.empty()) {
             continue;  // Nothing on the shifts it could work.
         }
-        // The draw is made even when a crew room comes first, so the random
+        // The draw is made even when an urgent job comes first, so the random
         // stream does not move.
         const EntityId drawn = open.jobs.at(
             state_.random.UniformInt(0, static_cast<std::uint32_t>(open.jobs.size() - 1)));
-        const EntityId job = open.crewRoom.IsValid() ? open.crewRoom : drawn;
+        const EntityId job = open.urgent.IsValid() ? open.urgent : drawn;
         openings.Hire(robot.id, job);
         if (robot.activity == RobotActivity::Walking && robot.destination == job && IsGuestTrip(robot, job)) {
             --reserved_[job.value];  // It arrives there as staff: a guest's place is free again.

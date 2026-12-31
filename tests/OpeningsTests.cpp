@@ -37,7 +37,7 @@ TEST(Openings, EveryRobotReadsTheJobsItWouldFindItself) {
         const sim::OpenJobs& read = openings.For(robot);
         ASSERT_FALSE(own.jobs.empty());
         EXPECT_EQ(read.jobs, own.jobs) << "robot " << id;
-        EXPECT_EQ(read.crewRoom, own.crewRoom) << "robot " << id;
+        EXPECT_EQ(read.urgent, own.urgent) << "robot " << id;
     }
     // Made once for each kind of robot, not once for each robot.
     EXPECT_LE(openings.Made(), sim::Openings::kSlots);
@@ -55,13 +55,13 @@ TEST(Openings, AJobThatFillsIsOffEveryList) {
         const sim::OpenJobs own = sim::FindOpenJobs(world.State(), world.Rooms(), robot, staff);
         const sim::OpenJobs& read = openings.For(robot);
         ASSERT_EQ(read.jobs, own.jobs) << "robot " << id;
-        ASSERT_EQ(read.crewRoom, own.crewRoom) << "robot " << id;
+        ASSERT_EQ(read.urgent, own.urgent) << "robot " << id;
         if (own.jobs.empty()) {
             continue;
         }
         const sim::EntityId job =
-            own.crewRoom.IsValid()
-                ? own.crewRoom
+            own.urgent.IsValid()
+                ? own.urgent
                 : own.jobs[random.UniformInt(0, static_cast<std::uint32_t>(own.jobs.size()) - 1)];
         openings.Hire(robot, job);
         ++staff[sim::JobKey(*world.Rooms().Find(job)->room, robot)];
@@ -86,7 +86,7 @@ TEST(Openings, TheCrewRoomIsTheFirstAmongTheJobs) {
                 break;
             }
         }
-        EXPECT_EQ(open.crewRoom, first);
+        EXPECT_EQ(open.urgent, first);
         any = any || first.IsValid();
     }
     EXPECT_TRUE(any);

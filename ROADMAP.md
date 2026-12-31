@@ -261,10 +261,6 @@ exports (REQ-326) and the figures (REQ-327) are done, 2026-12-30
   city `scripts/speed_check.py` makes was a quick one and is a slow one since
   REQ-330, over its limit of 30 s; fourteen cities take as long as before on
   average (33 and 37 s, on a busy machine).
-- `GoodsClaims.CustomsFeedsATownWithoutAFactory` fails for 1 town of 20 (79%
-  of guests served, 85 wanted; 2 before factories worked in their halls). Of 200 towns 14 were below 85% then, 13 before
-  REQ-330 as well: the twenty were lucky. In such a town customs brings nothing
-  for days on end; why is not looked into.
 - Tall habitats have bigger stores rather than more of them, so busy
   stores hold more guests than their seats and spots; a retail podium
   (stores on the first floor too) would fix it.

@@ -18,11 +18,20 @@ namespace mechapunk::sim {
 // Robots holding each job, by JobKey.
 using StaffOfJobs = std::unordered_map<std::uint64_t, std::uint32_t>;
 
+// Rooms the goods of a whole town go through: customs and courier depots. With
+// fewer than two robots they are shut on somebody's days off.
+// REQ-323, REQ-325
+inline constexpr std::uint32_t kStaffForEveryDay = 2;
+[[nodiscard]] constexpr bool OpensEveryDay(RoomKind kind) noexcept {
+    return kind == RoomKind::Customs || kind == RoomKind::CourierDepot;
+}
+
 struct OpenJobs {
     std::vector<EntityId> jobs;
-    // The first crew room among them, if any. The trains need drivers: a place
-    // there comes before whatever a robot draws.
-    EntityId crewRoom;
+    // The one among them that cannot wait, if any, and comes before whatever a
+    // robot draws: the first crew room, for the trains need drivers, or else a
+    // courier depot or customs that cannot be open every day (REQ-323, REQ-325).
+    EntityId urgent;
 };
 
 // Jobs a robot could take now: workspaces with room, venues short of staff

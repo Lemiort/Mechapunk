@@ -133,10 +133,10 @@ void World::ExpectNewcomer(Offers& offers) {
     // REQ-274
     const OpenJobs& open = offers.openings.For(robot.id);
     robot.workspace = open.jobs.empty() ? EntityId{} : pick(open.jobs);
-    // The draw above is made even when a crew room comes first, so the random
+    // The draw above is made even when an urgent job comes first, so the random
     // stream does not move.
-    if (open.crewRoom.IsValid()) {
-        robot.workspace = open.crewRoom;
+    if (open.urgent.IsValid()) {
+        robot.workspace = open.urgent;
     }
     if (robot.workspace.IsValid()) {
         offers.openings.Hire(robot.id, robot.workspace);

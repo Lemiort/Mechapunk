@@ -2,10 +2,14 @@
 #include "CivicOffices.hpp"
 
 #include <algorithm>
+#include <array>
 #include <cstdint>
+#include <map>
 #include <unordered_map>
 #include <vector>
 
+#include "Openings.hpp"
+#include "mechapunk/sim/GameTime.hpp"
 #include "mechapunk/sim/Venues.hpp"
 #include "mechapunk/sim/World.hpp"
 
@@ -95,6 +99,56 @@ void World::ReviewClerks() {
             --office->second;
         } else {
             newcomer.robot.workspace = {};
+        }
+    }
+}
+
+// After the night's hiring: customs or a courier depot is shut on a day all its
+// robots are off, so the last of them by id takes the two days on which the
+// fewest others are.
+// REQ-323, REQ-325
+void World::SpreadDaysOff() {
+    struct Staff {
+        std::array<std::uint32_t, kDaysPerWeek> off{};
+        std::uint32_t robots{};
+        Robot* last{};
+    };
+    std::map<std::uint64_t, Staff> rooms;
+    for (const RoomKind kind : std::array{RoomKind::Customs, RoomKind::CourierDepot}) {
+        for (const RoomRef& each : rooms_.RoomsOfKind(kind)) {
+            rooms[each.room->id.value] = {};
+        }
+    }
+    for (Robot& robot : state_.robots) {
+        const auto found = rooms.find(robot.workspace.value);
+        if (found == rooms.end()) {
+            continue;
+        }
+        Staff& staff = found->second;
+        ++staff.robots;
+        staff.last = &robot;
+        for (std::uint32_t day = 0; day != kDaysPerWeek; ++day) {
+            staff.off.at(day) += (robot.daysOff >> day) & 1U;
+        }
+    }
+    for (auto& [id, staff] : rooms) {
+        if (staff.robots < kStaffForEveryDay || !std::ranges::contains(staff.off, staff.robots)) {
+            continue;
+        }
+        Robot& last = *staff.last;
+        for (std::uint32_t day = 0; day != kDaysPerWeek; ++day) {
+            staff.off.at(day) -= (last.daysOff >> day) & 1U;
+        }
+        const auto others = [&](std::uint32_t day) {
+            return staff.off.at(day) + staff.off.at((day + 1) % kDaysPerWeek);
+        };
+        std::uint32_t best = 0;
+        for (std::uint32_t day = 1; day != kDaysPerWeek; ++day) {
+            best = others(day) < others(best) ? day : best;
+        }
+        last.daysOff = static_cast<std::uint8_t>((1U << best) | (1U << ((best + 1) % kDaysPerWeek)));
+        if (last.activity == RobotActivity::Resting) {
+            ScheduleNextCommute(last);
         }
     }
 }

@@ -363,6 +363,7 @@ private:
     void EndShift(Robot& robot);
     // At night: robots out of work may be hired.
     void ReviewClerks();
+    void SpreadDaysOff();
     void ReviewJobs();
     // At night: evictions, and robots with savings moving to nicer places.
     void ReviewHomes();
