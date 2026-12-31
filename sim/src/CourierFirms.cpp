@@ -13,6 +13,12 @@
 #include "mechapunk/sim/World.hpp"
 
 namespace mechapunk::sim {
+namespace {
+
+// Deliveries a day for each of its couriers at which a depot takes on more.
+constexpr std::uint32_t kTripsForMore = 8;
+
+}  // namespace
 
 std::uint32_t PlacesOfDepot(const DeliverySettings& settings, std::int64_t robots, std::int64_t depots) {
     const std::int64_t couriers = (robots + settings.robotsPerCourier - 1) / settings.robotsPerCourier;
@@ -59,9 +65,17 @@ std::int64_t World::ReviewDepots(const std::unordered_set<std::uint64_t>& busy) 
         depots.push_back(each.room->id);
     }
     std::int64_t left = std::ssize(depots);
+    // Whether the couriers have their hands full: with more depots than work
+    // each delivery would cost ever more (REQ-330).
+    const bool busyCouriers = std::ranges::all_of(depots, [&](EntityId id) {
+        const Room& depot = *rooms_.Find(id)->room;
+        return depot.visits >= depot.capacity * kTripsForMore;
+    });
     for (const EntityId id : depots) {
         Room& depot = MutableRoom(id);
-        depot.capacity = std::max(depot.capacity, places);
+        if (depot.visits >= depot.capacity * kTripsForMore || state_.trade.lateNights > 0) {
+            depot.capacity = std::max(depot.capacity, places);
+        }
         // One nobody needs closes, as a quiet venue does; never the last.
         depot.quietNights = depot.visits < depot.capacity ? depot.quietNights + 1 : 0;
         depot.visits = 0;
@@ -72,10 +86,10 @@ std::int64_t World::ReviewDepots(const std::unordered_set<std::uint64_t>& busy) 
         }
     }
     // Another one when deliveries wait too long two nights running.
-    if (state_.trade.lateNights >= 2 && left >= wanted) {
-        return 1;  // Asked for until one opens (Units.cpp).
+    if (state_.trade.lateNights >= 2) {
+        return std::max<std::int64_t>(1, wanted - left);  // Asked for until one opens (Units.cpp).
     }
-    return std::max<std::int64_t>(0, wanted - left);
+    return left == 0 || busyCouriers ? std::max<std::int64_t>(0, wanted - left) : 0;
 }
 
 }  // namespace mechapunk::sim

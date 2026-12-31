@@ -224,6 +224,14 @@ City GenerateAt(const CityParams& params, Pcg32& random, EntityIdAllocator& ids,
     std::for_each(standing.rbegin(), standing.rend(), [&](Building& each) { turn(each, false); });
 
     std::array<std::uint32_t, kWorkplaceTypes.size()> typeCounts{};
+    if (!seedTown) {
+        for (Building& warehouse : MakeWarehouses(params, random, city, land, ids)) {
+            for (const Room& room : warehouse.rooms) {
+                jobs += room.capacity;
+            }
+            stand(std::move(warehouse));
+        }
+    }
     while (!seedTown && jobs < params.residents) {
         Building workplace =
             MakeWorkplace(params, random, city, land, ids, typeCounts);

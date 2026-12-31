@@ -12,6 +12,7 @@
 #include "CityWorkplaceTypes.hpp"
 #include "mechapunk/sim/Metro.hpp"
 #include "mechapunk/sim/Venues.hpp"
+#include "mechapunk/sim/Warehouses.hpp"
 
 namespace mechapunk::sim {
 namespace construction {
@@ -85,10 +86,11 @@ std::vector<SpecialSite> VenueSitesWanted(const WorldState& state, const RoomInd
 
 std::optional<SpecialSite> SpecialWorkplaceWanted(const WorldState& state, Pcg32& random) {
     // A mall's jobs are its shops', and it is raised for its visitors; a metro
-    // depot comes with its line.
+    // depot comes with its line, a warehouse when it pays (REQ-330).
     std::int64_t workplaces = 0;
     for (const Building& building : state.city.buildings) {
         workplaces += building.kind == BuildingKind::Workplace && building.style != BuildingStyle::Mall &&
+                              building.style != BuildingStyle::Warehouse &&
                               !IsDepot(building)
                           ? 1
                           : 0;
@@ -99,7 +101,7 @@ std::optional<SpecialSite> SpecialWorkplaceWanted(const WorldState& state, Pcg32
     std::vector<const WorkplaceType*> scarcest;
     std::int64_t specialTypes = 0;
     for (const WorkplaceType& type : kWorkplaceTypes) {
-        if (type.venue && type.venue->style == BuildingStyle::Mall) {
+        if (type.venue && (type.venue->style == BuildingStyle::Mall || type.venue->style == BuildingStyle::Warehouse)) {
             continue;
         }
         ++types;
@@ -144,6 +146,9 @@ void World::FinishSpecialSite(Building& building) {
     } else {
         city_build::PlaceWorkspaces(building, construction::TypeOf(building.style)->workspace, state_.ids,
                                     static_cast<std::uint32_t>(state_.settings.city.deskAreaSquareMeters));
+        if (building.style == BuildingStyle::Warehouse) {
+            StaffWarehouse(building, state_.settings.goods);
+        }
     }
     if (const auto* type = construction::TypeOf(building.style)) {
         building.shift = type->shift;

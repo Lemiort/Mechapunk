@@ -80,6 +80,34 @@ TEST(CourierFirms, LateDeliveriesOpenAnotherDepot) {
     }
 }
 
+// A city that has outgrown its depot gets the next one when its couriers have
+// their hands full or bring things late, not for its robots alone.
+// REQ-330
+TEST(CourierFirms, ABiggerCityGetsADepotForItsWork) {
+    struct Case {
+        std::uint32_t visits;
+        std::int64_t lateNights;
+        std::size_t depots;
+    };
+    for (const Case& each : {Case{.visits = 0, .lateNights = 0, .depots = 1}, Case{.visits = 100, .lateNights = 0, .depots = 2},
+                             Case{.visits = 3, .lateNights = 2, .depots = 2}}) {
+        Scene scene;
+        scene.stage.State().settings.delivery.robotsPerDepot = 1;
+        scene.stage.Robot({.name = "Second", .home = scene.home, .holdUntil = 3 * sim::kMinutesPerDay});
+        scene.stage.State().trade.lateNights = each.lateNights;
+        sim::WorldState state = scene.stage.Build().State();
+        for (sim::Building& building : state.city.buildings) {
+            for (sim::Room& room : building.rooms) {
+                room.visits = room.id == scene.depot ? each.visits : room.visits;
+            }
+        }
+        auto world = sim::World::FromState(std::move(state));
+        ASSERT_TRUE(world) << world.error();
+        world->Step();
+        EXPECT_EQ(world->Rooms().RoomsOfKind(sim::RoomKind::CourierDepot).size(), each.depots) << each.visits << " " << each.lateNights;
+    }
+}
+
 // Nobody could open one tonight: it is still wanted tomorrow.
 TEST(CourierFirms, ADepotIsAskedForUntilOneOpens) {
     Scene scene;

@@ -15,6 +15,7 @@
 
 #include "ConstructionRules.hpp"
 #include "ConstructionVenues.hpp"
+#include "TradeRules.hpp"
 #include "mechapunk/sim/City.hpp"
 #include "mechapunk/sim/Construction.hpp"
 #include "mechapunk/sim/Economy.hpp"
@@ -206,10 +207,10 @@ void World::ReviewConstruction() {
     // A site that finds no land lays a street ring and tries again on it.
     const auto startOnLand = [&](BuildingKind kind, EntityId owner, std::uint32_t floors,
                                  std::string_view prefix, ProjectReason reason,
-                                 std::optional<BuildingStyle> style = std::nullopt) {
-        bool started = StartSite(kind, owner, floors, prefix, reason, style);
+                                 std::optional<BuildingStyle> style = std::nullopt, const Lot* lot = nullptr) {
+        bool started = StartSite(kind, owner, floors, prefix, reason, style, lot);
         if (!started && state_.settings.city.freePlotsMin != 0 && LayStreetRing()) {
-            started = StartSite(kind, owner, floors, prefix, reason, style);
+            started = StartSite(kind, owner, floors, prefix, reason, style, lot);
         }
         if (started) {
             // The site's building shifted the list the room index points
@@ -255,6 +256,16 @@ void World::ReviewConstruction() {
             }
             cityChanged = true;
         }
+    }
+    // A warehouse, once one would have paid for long enough.
+    // REQ-330
+    freshIndex();
+    if (state_.trade.warehouseNights >= state_.settings.construction.streakNights) {
+        state_.trade.warehouseNights = 0;
+        const std::optional<WarehousePlan> plan = TradeRules(*this).WarehouseWanted();
+        const EntityId owner = plan ? TradeRules(*this).WarehouseOwner(plan->stock) : EntityId{};
+        cityChanged = (owner.IsValid() && startOnLand(BuildingKind::Workplace, owner, 1, "Warehouse", ProjectReason::WarehousePays,
+                                                      BuildingStyle::Warehouse, &plan->lot)) || cityChanged;
     }
     // Then a mall, a cinema or a theater, when the city is short of one.
     // REQ-256

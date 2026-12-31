@@ -75,6 +75,14 @@ std::expected<void, std::string> ValidateTrade(const WorldState& state) {
         }
         before = &batch;
     }
+    // REQ-330
+    if (std::ranges::adjacent_find(state.trade.warehouses, std::ranges::greater_equal{}, &WarehouseBooks::building) != state.trade.warehouses.end()) {
+        return fail("The books of the warehouses are out of order");
+    }
+    if (std::min({state.trade.missedUnits, state.trade.missedIncome, state.trade.missedUnitsAverage, state.trade.missedIncomeAverage,
+                  state.trade.warehouseNights}) < 0) {
+        return fail("The city bought less than nothing past its warehouses");
+    }
     // REQ-325
     if (state.trade.courierFee < 0 || state.trade.lateNights < 0) {
         return fail("A delivery costs less than nothing");

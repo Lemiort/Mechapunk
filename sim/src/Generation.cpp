@@ -186,7 +186,8 @@ World World::Generate(const WorldParams& params) {
     WorldState state;
     state.seed = params.seed;
     Pcg32 cityRandom = Pcg32::FromSeed(params.seed, kCityStream);
-    state.city = GenerateCity(CityParams{.residents = params.robots, .city = params.settings.city, .delivery = params.settings.delivery},
+    state.city = GenerateCity(CityParams{.residents = params.robots, .city = params.settings.city, .delivery = params.settings.delivery, .goods = params.settings.goods,
+                                         .workDaysPerWeek = static_cast<std::int64_t>(params.settings.economy.workDaysPerWeek)},
                               cityRandom, state.ids);
 
     SetClerkShift(state.city, params.settings.civic);

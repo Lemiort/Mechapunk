@@ -59,6 +59,11 @@ Building MakeHabitat(const CityParams& params, Pcg32& random, const City& city,
                      EntityIdAllocator& ids, std::uint32_t number,
                      std::uint32_t& storeRotation, bool dormitory);
 
+// The warehouses a city of this size can feed, of the sizes that pay: none in
+// a small one.
+// REQ-330
+std::vector<Building> MakeWarehouses(const CityParams& params, Pcg32& random, const City& city, LandMap& land, EntityIdAllocator& ids);
+
 Building MakeWorkplace(const CityParams& params, Pcg32& random, const City& city,
                        LandMap& land,
                        EntityIdAllocator& ids,

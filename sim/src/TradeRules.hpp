@@ -16,6 +16,7 @@
 
 #include "mechapunk/sim/Body.hpp"
 #include "mechapunk/sim/Trade.hpp"
+#include "mechapunk/sim/Warehouses.hpp"
 #include "mechapunk/sim/World.hpp"
 
 namespace mechapunk::sim {
@@ -146,6 +147,17 @@ public:
     void OrderExports();
     // What a warehouse should have, by the city's use.
     [[nodiscard]] std::vector<GoodTarget> WarehouseTargets(const Room& warehouse);
+    // The business of the warehouses, in TradeWarehouseFirms.cpp.
+    // REQ-330
+    // Midnight, before the city builds: closes their books, picks one to close
+    // and counts the nights on which another would pay.
+    void ReviewWarehouses();
+    // The warehouse that would earn most from what the city buys past those it
+    // has, if one would pay.
+    [[nodiscard]] std::optional<WarehousePlan> WarehouseWanted() const;
+    // The company of industry with the most money to spare, if that buys the
+    // first goods.
+    [[nodiscard]] EntityId WarehouseOwner(std::int64_t stock) const;
     // Midnight: orders of closed rooms lapse, those of sold ones change hands,
     // the couriers' fee follows their costs.
     void ReviewDeliveries();
@@ -191,6 +203,7 @@ private:
     // promised to nobody.
     struct Offer {
         const Room* room{};
+        std::int64_t* hands{};  // Units of space a warehouse can still send today.
         bool warehouse{};
         std::int64_t spare{};
         std::int64_t price{};  // Of one.
@@ -201,7 +214,13 @@ private:
     [[nodiscard]] Waiting WaitingGoods() const;
     using GoodKey = std::pair<ItemKind, std::string>;
     using Offers = std::map<GoodKey, std::vector<Offer>>;
-    [[nodiscard]] Offers OffersNow();
+    // With `hands` a warehouse sells only as much as its staff can send out.
+    using Hands = std::map<std::uint64_t, std::int64_t>;
+    [[nodiscard]] Offers OffersNow(Hands* hands = nullptr);
+    // What the staff of each warehouse can still send out today, by building.
+    [[nodiscard]] Hands WarehouseHands() const;
+    // Its building makes way for another workplace.
+    void PullDown(const Building& building);
     // The nearest of them for a room with this much money, the cheapest there;
     // none when nobody has any it can pay for.
     [[nodiscard]] Offer* Nearest(std::vector<Offer>& offers, const Room& buyer, bool fromWarehouses, std::int64_t money);

@@ -96,13 +96,18 @@ struct GoodsSettings {
     // battery takes the room of ten.
     std::int64_t makerStorage{200};
 
-    // Units a warehouse has room for per place of its staff.
-    std::int64_t warehouseUnitsPerRack{200};
-    // What it asks above what it pays, in percent.
-    std::int64_t warehouseMarginPercent{10};
-    // For how many days of the city's use the warehouses keep goods; what is
-    // above twice that is sold abroad.
-    std::int64_t warehouseDays{3};
+    // Racks each robot of a warehouse looks after, and the units of space it
+    // sends out in a day.
+    // REQ-330
+    std::int64_t racksPerWorker{4};
+    std::int64_t warehouseUnitsPerWorker{300};
+    // What a warehouse asks above what it pays, in percent.
+    std::int64_t warehouseMarginPercent{20};
+    // For how many days of the city's use the warehouses keep goods, as far as
+    // their racks go; what is above twice that is sold abroad.
+    std::int64_t warehouseDays{7};
+    // Nights in the red after which a warehouse closes.
+    std::int64_t warehouseCloseNights{21};
     // Of what a room should have, in percent: at this much it orders more.
     std::int64_t reorderPercent{50};
 

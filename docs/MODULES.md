@@ -27,7 +27,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | generation | 23k | `World.hpp`, `WorldInternal.hpp`, `Generation.cpp`, `City.hpp`, `City.cpp`, `Names.hpp`, `CityTests.cpp` |
 | centre | 20k | `City.hpp`, `Centre.hpp`, `CityCentre.cpp`, `ValidationCentre.cpp`, `CentreTests.cpp`, `CentreClaims.cpp` |
 | city-grid | 7k | `City.hpp`, `CityInternal.hpp`, `CityGrid.cpp` |
-| city-buildings | 22k | `City.hpp`, `CityInternal.hpp`, `CityApartments.cpp`, `CityBuildings.cpp`, `CityLookups.cpp`, `CityPlacement.cpp`, `HousingDemand.cpp`, `CityTests.cpp`, `CityHomesTests.cpp`, `CityWorkplacesTests.cpp`, `CityWorkplaceTypes.hpp` |
+| city-buildings | 23k | `City.hpp`, `CityInternal.hpp`, `CityApartments.cpp`, `CityBuildings.cpp`, `CityLookups.cpp`, `CityPlacement.cpp`, `HousingDemand.cpp`, `CityTests.cpp`, `CityHomesTests.cpp`, `CityWorkplacesTests.cpp`, `CityWorkplaceTypes.hpp` |
 | city-rooms | 6k | `City.hpp`, `Random.hpp`, `Venues.hpp`, `CityRoomsTests.cpp` |
 | metro-authority | 15k | `World.hpp`, `MetroAuthority.cpp`, `MetroAuthorityTests.cpp` |
 | streets | 7k | `City.hpp`, `Streets.cpp`, `StreetsTests.cpp` |
@@ -35,22 +35,22 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | seed-town | 9k | `City.hpp`, `SeedTownTests.cpp` |
 | city-streets | 16k | `World.hpp`, `City.hpp`, `CityRouting.cpp`, `CityStreetTests.cpp` |
 | city-styles | 10k | `City.hpp`, `City.cpp`, `CityStyle.cpp`, `CityStyleTests.cpp` |
-| city-venues | 17k | `City.hpp`, `Random.hpp`, `Venues.hpp`, `World.hpp`, `CityVenueStyleTests.cpp` |
+| city-venues | 18k | `City.hpp`, `Random.hpp`, `Venues.hpp`, `World.hpp`, `CityVenueStyleTests.cpp` |
 | validation | 21k | `World.hpp`, `Validation.cpp`, `Describe.cpp`, `ValidationTests.cpp` |
 | record-validation | 12k | `World.hpp`, `WorldInternal.hpp`, `ValidationRecords.cpp` |
 | robot-validation | 4k | `Robot.hpp`, `Body.hpp`, `WorldInternal.hpp`, `ValidationRobot.cpp` |
 | guideway-validation | 13k | `Guideway.hpp`, `TrackLaying.hpp`, `City.hpp`, `ValidationGuideway.cpp` |
 | route-validation | 19k | `World.hpp`, `Route.hpp`, `ValidationRoutes.cpp`, `ValidationRouteTests.cpp` |
 | money | 24k | `World.hpp`, `Economy.hpp`, `EconomyInternal.hpp`, `Economy.cpp`, `Money.cpp`, `EconomyTests.cpp` |
-| settlement | 17k | `World.hpp`, `Economy.hpp`, `EconomyInternal.hpp`, `Settlement.cpp` |
+| settlement | 18k | `World.hpp`, `Economy.hpp`, `EconomyInternal.hpp`, `Settlement.cpp`, `CentralBankTests.cpp` |
 | property | 20k | `World.hpp`, `Economy.hpp`, `EconomyInternal.hpp`, `Property.cpp`, `HousingTests.cpp` |
 | founding | 23k | `World.hpp`, `Economy.hpp`, `EconomyInternal.hpp`, `Founding.cpp`, `Banks.cpp`, `Corporations.cpp`, `BanksTests.cpp` |
-| units | 20k | `World.hpp`, `Economy.hpp`, `EconomyInternal.hpp`, `Units.cpp`, `VenueTests.cpp` |
+| units | 21k | `World.hpp`, `Economy.hpp`, `EconomyInternal.hpp`, `Units.cpp`, `VenueTests.cpp` |
 | venue-firms | 21k | `World.hpp`, `Economy.hpp`, `EconomyInternal.hpp`, `VenueFirms.cpp`, `VenueFirmsTests.cpp` |
-| courier-firms | 18k | `World.hpp`, `Trade.hpp`, `Economy.hpp`, `CourierFirms.cpp`, `CourierFirmsTests.cpp` |
+| courier-firms | 17k | `World.hpp`, `Trade.hpp`, `Economy.hpp`, `CourierFirms.cpp`, `CourierFirmsTests.cpp` |
 | statistics | 23k | `Economy.hpp`, `EconomyInternal.hpp`, `EconomyStatistics.cpp`, `Statistics.hpp`, `StatisticsInternal.hpp`, `Statistics.cpp`, `StatisticsChronicle.cpp`, `StatisticsConstruction.cpp` |
 | statistics-transport | 3k | `StatisticsInternal.hpp`, `StatisticsTransport.cpp`, `LineLists.hpp` |
-| statistics-goods | 7k | `StatisticsInternal.hpp`, `StatisticsGoods.cpp`, `GoodsLists.hpp`, `Trade.hpp`, `StatisticsGoodsTests.cpp` |
+| statistics-goods | 6k | `StatisticsInternal.hpp`, `StatisticsGoods.cpp`, `GoodsLists.hpp`, `Trade.hpp`, `StatisticsGoodsTests.cpp` |
 | careers | 23k | `World.hpp`, `Careers.hpp`, `Construction.hpp`, `Careers.cpp`, `Venues.hpp`, `Venues.cpp`, `CareersTests.cpp` |
 | careers-wages | 10k | `World.hpp`, `Careers.hpp`, `CareersWagesTests.cpp` |
 | careers-homes | 14k | `World.hpp`, `Careers.hpp`, `FreeHomes.hpp`, `CareersHomes.cpp`, `CareersHomesTests.cpp` |
@@ -81,11 +81,12 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | wardrobe | 11k | `Wardrobe.hpp`, `Wardrobe.cpp`, `WardrobeTests.cpp` |
 | stocking | 22k | `CityStocking.cpp`, `ItemTests.cpp`, `Items.hpp`, `Ids.hpp`, `Random.hpp`, `City.hpp`, `World.hpp`, `Save.hpp`, `CityWorkplaceTypes.hpp` |
 | trade-stock | 23k | `Trade.hpp`, `TradeRules.hpp`, `World.hpp`, `Items.hpp`, `TradeStock.cpp`, `TradeStockTests.cpp`, `LostGoods.hpp` |
-| trade-validation | 4k | `Trade.hpp`, `ValidationTrade.cpp` |
+| trade-validation | 4k | `GoodsBooks.hpp`, `Trade.hpp`, `ValidationTrade.cpp` |
 | trade-use | 22k | `Trade.hpp`, `TradeRules.hpp`, `World.hpp`, `Body.hpp`, `TradeUse.cpp`, `TradeParts.cpp`, `TradeUseTests.cpp` |
 | customs | 24k | `Trade.hpp`, `TradeSettings.hpp`, `TradeRules.hpp`, `World.hpp`, `TradeCustoms.cpp`, `TradeCustomsTests.cpp` |
 | making | 22k | `Trade.hpp`, `TradeSettings.hpp`, `TradeRules.hpp`, `World.hpp`, `TradeMaking.cpp`, `TradeMakingTests.cpp` |
 | orders | 24k | `Trade.hpp`, `TradeSettings.hpp`, `TradeRules.hpp`, `World.hpp`, `TradeOrders.cpp`, `TradeOrdersTests.cpp` |
+| warehouse-firms | 12k | `Warehouses.hpp`, `WarehouseBooks.hpp`, `TradeSettings.hpp`, `WarehousePlan.cpp`, `TradeRules.hpp`, `TradeWarehouseFirms.cpp`, `WarehousesTests.cpp` |
 | warehouses | 20k | `Trade.hpp`, `TradeSettings.hpp`, `TradeRules.hpp`, `World.hpp`, `TradeWarehouses.cpp`, `TradeExportsTests.cpp` |
 | couriers | 21k | `Trade.hpp`, `TradeRules.hpp`, `World.hpp`, `TradeCouriers.cpp`, `TradeCouriersTests.cpp` |
 | saves | 20k | `Save.hpp`, `Save.cpp`, `Migrations.hpp`, `Migrations.cpp`, `SaveTests.cpp`, `SaveFixtureTests.cpp` |
@@ -187,13 +188,13 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | construction-demand | 18k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `World.hpp`, `ConstructionDemandTests.cpp` |
 | site-office | 20k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `World.hpp`, `SiteOfficeTests.cpp` |
 | site-supplies | 19k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `World.hpp`, `SiteSuppliesTests.cpp` |
-| construction-counters | 18k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `World.hpp`, `ConstructionCountersTests.cpp` |
+| construction-counters | 19k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `World.hpp`, `ConstructionCountersTests.cpp` |
 | construction-workplaces | 20k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `World.hpp`, `ConstructionWorkplacesTests.cpp` |
 | construction-homes | 19k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `World.hpp`, `ConstructionHomesTests.cpp` |
 | construction-floors | 20k | `Construction.hpp`, `ConstructionFloors.cpp`, `ConstructionRules.hpp`, `World.hpp`, `ConstructionTests.cpp` |
 | construction-demolition | 24k | `Construction.hpp`, `ConstructionDemolition.cpp`, `ConstructionRules.hpp`, `World.hpp`, `StagedCityTests.cpp` |
 | construction-redevelopment | 23k | `Construction.hpp`, `ConstructionRedevelopment.cpp`, `ConstructionRules.hpp`, `World.hpp`, `ConstructionRedevelopmentTests.cpp` |
-| construction-venues | 16k | `Construction.hpp`, `World.hpp`, `ConstructionVenues.hpp`, `ConstructionVenues.cpp`, `ConstructionVenuesTests.cpp` |
+| construction-venues | 17k | `Construction.hpp`, `World.hpp`, `ConstructionVenues.hpp`, `ConstructionVenues.cpp`, `ConstructionVenuesTests.cpp` |
 | city-fit-out | 6k | `City.hpp`, `CityFitOut.hpp`, `CityFitOut.cpp`, `CityWorkplaceTypes.hpp` |
 | construction-sites | 17k | `Construction.hpp`, `ConstructionSites.cpp`, `ConstructionRules.hpp`, `World.hpp` |
 | construction-workplace-redevelopment | 24k | `Construction.hpp`, `ConstructionWorkplaceRedevelopment.cpp`, `ConstructionRules.hpp`, `World.hpp`, `ConstructionWorkplaceRedevelopmentTests.cpp` |
@@ -328,10 +329,12 @@ anonymous namespace. `docs/MODULES.md` says which files to open for a task.
 | `Items.hpp/.cpp` | Items as saved objects (`Item`, with the `design` a body part or a garment names, `ItemKind`, `Material`, `Quality`, `ItemPlace`), a kind's rules (`RulesOf`), wear, price and the name the game shows (`WearOf`, `PriceOf`, `ItemName`), and the `ItemIndex` cache of where the city's items are (task P, step P1; the designs and the worn place, REQ-278) |
 | `Wardrobe.hpp/.cpp` | The wardrobe's tables - the 79 designs (`Design`), the 20 suits (`Suit`) and the 68 outfits (`Outfit`), of which 60 are for new robots - and the look a robot is drawn with: `FindOutfit` matches a set of designs, `ChooseLook` draws each robot's look from a generator of its own (animated robots, REQ-278) |
 | `CityStocking.cpp` | `StockCity`: the stream a city's stock is drawn from and the first stocking of a city, by the targets of `TradeStock.cpp` |
-| `Trade.hpp`, `TradeSettings.hpp` | The books of goods (`GoodsBooks`, `Trade`), the index of what lies where (`StockIndex`) and the settings of goods (REQ-322) |
+| `GoodsBooks.hpp`, `Trade.hpp`, `TradeSettings.hpp` | The books of goods (`GoodsBooks`), the state of trade (`Trade`), the index of what lies where (`StockIndex`) and the settings of goods (REQ-322) |
 | `TradeCustoms.cpp` | `TradeRules` at customs: its trains and shelf, what robots buy there, what a train takes abroad (`Export`), the fee and the money set aside for goods |
 | `TradeOrders.cpp` | `TradeRules`: who orders what from whom every hour, what is promised, and the nightly review of deliveries (REQ-325) |
 | `TradeWarehouses.cpp` | `TradeRules`: what warehouses keep, where goods without a place go, and which surplus goes to customs (REQ-325, REQ-326) |
+| `Warehouses.hpp`, `WarehousePlan.cpp` | The racks and room of a warehouse by its lot, and the size that earns most (`BestWarehouse`) (REQ-330) |
+| `WarehouseBooks.hpp`, `TradeWarehouseFirms.cpp` | What a warehouse takes in and pays out; the nightly review that closes one and asks for another (REQ-330) |
 | `TradeCouriers.cpp` | `TradeRules`: a courier's shift, loading, unloading and payment (REQ-325) |
 | `TradeMaking.cpp` | `TradeRules` of makers: which rooms make goods, the hour's work, what is scarcest, storage and quality |
 | `TradeRules.hpp`, `TradeStock.cpp`, `TradeUse.cpp`, `TradeParts.cpp` | `TradeRules`: what each room should have (`TargetsOf`, `ToolOf`), putting, taking and wearing things and the first stock; serving, shopping and use at home; body parts from stock and from scrapped robots (REQ-322) |

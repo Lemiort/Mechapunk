@@ -53,7 +53,7 @@ constexpr std::array<StyleRules, kLabStyles> kRules{{
      .minFloors = 3, .maxFloors = 3, .kit = FacadeKit::Deco},
     {.name = "hospital", .minWidth = 50, .maxWidth = 90, .minDepth = 40, .maxDepth = 70,
      .minFloors = 4, .maxFloors = 12, .kit = FacadeKit::Deco},
-    {.name = "warehouse", .minWidth = 40, .maxWidth = 120, .minDepth = 40, .maxDepth = 90,
+    {.name = "warehouse", .minWidth = 24, .maxWidth = 120, .minDepth = 34, .maxDepth = 90,
      .minFloors = 2, .maxFloors = 3, .kit = FacadeKit::Ribbon},
     {.name = "factory", .minWidth = 40, .maxWidth = 100, .minDepth = 40, .maxDepth = 80,
      .minFloors = 2, .maxFloors = 4, .kit = FacadeKit::Ribbon},

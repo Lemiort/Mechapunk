@@ -10,6 +10,7 @@ add_executable(sim_tests
     TradeCustomsTests.cpp
     TradeMakingTests.cpp
     TradeOrdersTests.cpp
+    WarehousesTests.cpp
     TradeExportsTests.cpp
     StatisticsGoodsTests.cpp
     TradeCouriersTests.cpp
@@ -78,6 +79,7 @@ add_executable(sim_tests
     BanksTests.cpp
     GangGrowthTests.cpp
     EconomyTests.cpp
+    CentralBankTests.cpp
     HousingTests.cpp
     VenueTests.cpp
     VenueFirmsTests.cpp

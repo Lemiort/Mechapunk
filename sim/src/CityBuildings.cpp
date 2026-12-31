@@ -14,6 +14,7 @@
 #include "CityInternal.hpp"
 #include "mechapunk/sim/Trade.hpp"
 #include "mechapunk/sim/Venues.hpp"
+#include "mechapunk/sim/Warehouses.hpp"
 #include "mechapunk/sim/architect/BuildingPlan.hpp"
 #include "mechapunk/sim/architect/PlanRooms.hpp"
 
@@ -266,8 +267,9 @@ Building MakeWorkplace(const CityParams& params, Pcg32& random, const City& city
                        LandMap& land,
                        EntityIdAllocator& ids,
                        std::array<std::uint32_t, kWorkplaceTypes.size()>& counts) {
-    const std::uint32_t typeIndex = random.UniformInt(
-        0, static_cast<std::uint32_t>(kWorkplaceTypes.size() - 1));
+    // Any kind but a warehouse, which stands where it pays (REQ-330).
+    std::uint32_t typeIndex = random.UniformInt(0, static_cast<std::uint32_t>(kWorkplaceTypes.size() - 2));
+    typeIndex += kWorkplaceTypes.at(typeIndex).name == "Warehouse" ? 1 : 0;
     const WorkplaceType& type = kWorkplaceTypes.at(typeIndex);
     Building building{
         .id = ids.Allocate(),
@@ -328,6 +330,46 @@ Building MakeWorkplace(const CityParams& params, Pcg32& random, const City& city
                         static_cast<std::uint32_t>(params.city.deskAreaSquareMeters));
     }
     return building;
+}
+
+std::vector<Building> MakeWarehouses(const CityParams& params, Pcg32& random, const City& city, LandMap& land, EntityIdAllocator& ids) {
+    std::vector<Building> warehouses;
+    const auto type = std::ranges::find(kWorkplaceTypes, "Warehouse", &WorkplaceType::name);
+    WarehouseMarket left = ExpectedMarket(params.goods, params.delivery, params.residents);
+    const std::int64_t place = PlaceCostOf(params.workDaysPerWeek);
+    const ConstructionSettings rules;
+    while (const std::optional<WarehousePlan> best = BestWarehouse(left, params.goods, rules, place)) {
+        // Not every company reached for the whole trade: from two fifths of it up.
+        const std::int64_t reach = random.UniformInt(40, 100);
+        const WarehousePlan plan =
+            BestWarehouse({.units = left.units * reach / 100, .cost = left.cost * reach / 100, .income = left.income * reach / 100}, params.goods, rules, place).value_or(*best);
+        Building building{.id = ids.Allocate(),
+                          .name = std::format("Warehouse {}", warehouses.size() + 1),
+                          .kind = BuildingKind::Workplace,
+                          .floors = type->venue->minFloors,
+                          .style = BuildingStyle::Warehouse,
+                          .lotWidth = plan.lot.width,
+                          .lotDepth = plan.lot.depth,
+                          .shift = type->shift,
+                          .rooms = {}};
+        for (std::uint32_t pick = 0;; ++pick) {
+            if (pick == kPicksPerBuilding) {
+                throw OutOfLand{};
+            }
+            building.entrance = RandomNodeInColumns(params, random, params.gridSize / 2, params.gridSize - 1);
+            if (StandOnStreet(city, land, building, 2)) {
+                break;
+            }
+        }
+        PlaceWorkspaces(building, type->workspace, ids, static_cast<std::uint32_t>(params.city.deskAreaSquareMeters));
+        StaffWarehouse(building, params.goods);
+        warehouses.push_back(std::move(building));
+        const std::int64_t sent = std::min(left.units, HandledBy(params.goods, plan.places));
+        left.income -= left.income * sent / left.units;
+        left.cost -= left.cost * sent / left.units;
+        left.units -= sent;
+    }
+    return warehouses;
 }
 
 // A cinema or a theater standing on its own lot (task S8c). The venue's

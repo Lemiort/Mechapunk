@@ -152,6 +152,7 @@ void World::Step() {
         ReviewStreets();
         ReviewTransit();
         ReviewMetroAuthority();
+        TradeRules(*this).ReviewWarehouses();  // REQ-330
         ReviewConstruction();
         TradeRules(*this).Night();  // REQ-322
     }

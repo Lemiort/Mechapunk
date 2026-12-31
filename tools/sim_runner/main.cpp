@@ -25,6 +25,7 @@
 #include "mechapunk/sim/GameTime.hpp"
 #include "mechapunk/sim/Save.hpp"
 #include "mechapunk/sim/Venues.hpp"
+#include "mechapunk/sim/Warehouses.hpp"
 #include "mechapunk/sim/World.hpp"
 
 namespace sim = mechapunk::sim;
@@ -432,6 +433,25 @@ void PrintSummary(std::uint64_t day, const sim::World& world,
         std::println("   couriers: {} deliveries of {} units, {} in time, for {} cr at {} each; {} depots; {} wait, {} on the way; exports brought {} cr",
                      trade.yesterday.deliveries, all.delivered, trade.yesterday.deliveriesInTime, trade.yesterday.courierFees, trade.courierFee,
                      world.Rooms().RoomsOfKind(sim::RoomKind::CourierDepot).size(), waiting, taken, trade.yesterday.exportIncome);
+        // REQ-330
+        for (const sim::WarehouseBooks& each : trade.warehouses) {
+            std::int64_t places = 0;
+            std::int64_t held = 0;
+            for (const sim::RoomRef& room : world.Rooms().RoomsOfKind(sim::RoomKind::Workspace)) {
+                if (room.building->id != each.building) {
+                    continue;
+                }
+                places += room.room->capacity;
+                for (const sim::Item& item : world.State().items) {
+                    held += item.place == sim::ItemPlace::Room && item.where == room.room->id ? item.count * sim::SpaceOf(item.kind) : 0;
+                }
+            }
+            std::println("   warehouse {}: {} places, holds {} of {} units; earned {} cr, {} a day; {} nights, {} in the red{}; sent {} for {} cr, wages {}, couriers {}", each.building.value,
+                         places, held, places * world.State().settings.goods.racksPerWorker * sim::kUnitsPerRack, each.yesterday.Profit(), each.profitAverage,
+                         each.nights, each.lossNights, each.closing ? ", closing" : "", each.yesterday.sent, each.yesterday.income,
+                         each.yesterday.wages, each.yesterday.fees);
+        }
+        std::println("   past the warehouses: {} units worth {} cr a day", trade.missedUnitsAverage, trade.missedIncomeAverage);
     }
 }
 

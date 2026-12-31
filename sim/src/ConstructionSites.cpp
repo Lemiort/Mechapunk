@@ -78,7 +78,7 @@ std::vector<std::size_t> World::NodesInOrder(BuildingKind kind) const {
 // first node whose frontage is found is the one consumed.
 bool World::StartSite(BuildingKind kind, EntityId owner, std::uint32_t floors,
                       std::string_view prefix, ProjectReason reason,
-                      std::optional<BuildingStyle> given) {
+                      std::optional<BuildingStyle> given, const Lot* lot) {
     const std::vector<std::size_t> order = NodesInOrder(kind);
     if (order.empty()) {
         return false;
@@ -98,7 +98,7 @@ bool World::StartSite(BuildingKind kind, EntityId owner, std::uint32_t floors,
     // The lot the style's rules and a half-central corner give, as
     // generation gives its buildings (task S4a). The lot is read once and
     // does not move while the site rises.
-    const Lot siteLot =
+    const Lot siteLot = lot != nullptr ? *lot :
         LotFor(Building{.id = id, .name = std::string(prefix), .kind = kind, .style = style}, 0.5);
     const std::uint32_t width = siteLot.width;
     const std::uint32_t depth = siteLot.depth;

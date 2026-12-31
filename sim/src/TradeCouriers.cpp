@@ -88,6 +88,12 @@ bool TradeRules::Unload(Robot& robot, Delivery& delivery) {
         seller->today.revenue += delivery.price;
         if (const auto from = world_.rooms_.Find(delivery.from); from && MakesGoods(*from->room)) {
             state_.trade.today.makerIncome += delivery.price;
+        } else if (from && IsWarehouse(*from->room)) {
+            // REQ-330
+            const std::int64_t cost = delivery.count * std::max<std::int64_t>(1, PriceOf(Item{.kind = delivery.kind, .quality = delivery.quality}));
+            WarehouseDay& books = BooksOfWarehouse(state_.trade, from->building->id).today;
+            books.sales += delivery.price;
+            books.income += std::max<std::int64_t>(0, delivery.price - cost);
         }
     }
     // What was paid for already is brought for what its owner has.
@@ -96,6 +102,9 @@ bool TradeRules::Unload(Robot& robot, Delivery& delivery) {
         world_.Pay(delivery.buyer, depot->room->owner, fee);
         world_.MutableOrganization(depot->room->owner)->today.revenue += fee;
         state_.trade.today.courierFees += fee;
+        if (IsWarehouse(*place->room)) {
+            BooksOfWarehouse(state_.trade, place->building->id).today.fees += fee;
+        }
     }
     if (!abroad) {
         BookGoods(*buyer, delivery.price + fee, delivery.price > 0 ? delivery.count * CostOf(delivery.kind) : 0);

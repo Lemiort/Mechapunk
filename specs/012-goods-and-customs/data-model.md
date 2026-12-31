@@ -82,9 +82,11 @@ Diner: meals and plates; bar: bottles and cups; shop: snacks, coolant, plates, c
 | `goods.workPercent` | 100 | 1-10000 | scales every kind's minutes |
 | `goods.batchUnits` | 40 | 1-1000 | body parts and tools a tenth |
 | `goods.makerStorage` | 200 | 1-100000 | units a workspace holds |
-| `goods.warehouseUnitsPerRack` | 200 | 0-100000 | a place of a pallet rack room |
-| `goods.warehouseMarginPercent` | 10 | 0-500 | |
-| `goods.warehouseDays` | 3 | 0-100 | days of use kept; above twice that is surplus |
+| `goods.racksPerWorker` | 4 | see `Settings.cpp` | racks one robot minds; a rack holds 48 cartons (REQ-330) |
+| `goods.warehouseUnitsPerWorker` | 300 | see `Settings.cpp` | units a robot sends out a day (REQ-330) |
+| `goods.warehouseCloseNights` | 21 | 1-1000 | nights in the red until a warehouse closes (REQ-330) |
+| `goods.warehouseMarginPercent` | 20 | 0-500 | |
+| `goods.warehouseDays` | 7 | 0-100 | days of use kept; above twice that is surplus |
 | `delivery.loadUnits` | 40 | 1-1000 | body parts and tools count ten |
 | `delivery.fee` | 8 | 0-10000 | credits a delivery |
 | `delivery.robotsPerCourier` | 160 | 1-100000 | |

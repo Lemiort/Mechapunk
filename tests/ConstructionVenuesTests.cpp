@@ -164,13 +164,15 @@ TEST(ConstructionVenues, PackedHallsAskForOneMore) {
         const std::ptrdiff_t before = CountOf(state, Cinema);
         auto world = sim::World::FromState(std::move(state));
         ASSERT_TRUE(world.has_value()) << world.error();
-        world->RunFor(sim::kMinutesPerDay);
+        // A full city lays a street for it first.
+        world->RunFor(4 * sim::kMinutesPerDay);
         EXPECT_EQ(CountOf(world->State(), Cinema), before + (packed ? 1 : 0)) << (packed ? "packed" : "quiet");
     }
 }
 
 // A town short of jobs raises workplaces of every special kind in generation's
-// share, five in eleven, and each ends with its kind's rooms and hours.
+// share, four in ten, and each ends with its kind's rooms and hours. A warehouse
+// waits until it pays (REQ-330).
 // REQ-320
 TEST(ConstructionVenues, ATownShortOfJobsRaisesEveryKindOfWorkplace) {
     sim::SimSettings settings;
@@ -190,7 +192,7 @@ TEST(ConstructionVenues, ATownShortOfJobsRaisesEveryKindOfWorkplace) {
     }
     auto world = sim::World::FromState(std::move(state));
     ASSERT_TRUE(world.has_value()) << world.error();
-    const auto specials = {MiniMarket, PoliceStation, Hospital, Warehouse, Factory};
+    const auto specials = {MiniMarket, PoliceStation, Hospital, Factory};
     std::ptrdiff_t workplaces = 0;
     for (int night = 0; night < 60 && workplaces < 14; ++night) {
         world->RunFor(sim::kMinutesPerDay);
@@ -205,8 +207,9 @@ TEST(ConstructionVenues, ATownShortOfJobsRaisesEveryKindOfWorkplace) {
         EXPECT_GE(CountOf(world->State(), style), 1) << sim::StyleName(style);
         special += CountOf(world->State(), style);
     }
-    EXPECT_GE(special * 11, (workplaces - 2) * 5);
-    EXPECT_LE(special * 11, (workplaces + 2) * 5);
+    EXPECT_GE(special * 10, (workplaces - 2) * 4);
+    EXPECT_LE(special * 10, (workplaces + 2) * 4);
+    EXPECT_EQ(CountOf(world->State(), Warehouse), 0);
     // The sites end, and the hospital works its own hours in its wards.
     world->RunFor(8 * sim::kMinutesPerDay);
     const auto& buildings = world->State().city.buildings;

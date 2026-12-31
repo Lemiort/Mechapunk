@@ -881,7 +881,7 @@
          "y": 1792,
          "cellsAcross": 4,
          "cellsUp": 1,
-         "fingerprint": "5dce5f123b0d054b"
+         "fingerprint": "34b090de554e0a12"
       },
       {
          "name": "warehouse: blank, hall, no windows",
@@ -895,7 +895,7 @@
          "y": 1792,
          "cellsAcross": 4,
          "cellsUp": 2,
-         "fingerprint": "aae119a2f9a5e4e2"
+         "fingerprint": "bfb5df731e2aaf4a"
       },
       {
          "name": "factory: ribbon",

@@ -14,7 +14,9 @@
 #include <vector>
 
 #include "BuildingKit.hpp"
+#include "CartonShelves.hpp"
 #include "LabInterior.hpp"
+#include "mechapunk/sim/Warehouses.hpp"
 
 using mechapunk::KitParams;
 using mechapunk::KitPiece;
@@ -124,6 +126,27 @@ TEST(LabWorkInterior, EachBuildingIsFurnishedForWhatItDoes) {
     EXPECT_GT(count(LabStyle::Theater, Ornament::SeatRow), 20);
     const auto cinema = mechapunk::GenerateBuilding(mechapunk::DefaultsOf(LabStyle::Cinema));
     EXPECT_GT(std::ranges::count(cinema, PieceKind::Sign, &KitPiece::kind), 0);  // The screen.
+}
+
+// What a warehouse can hold is what is seen in it.
+// REQ-330
+TEST(LabWorkInterior, TheSimulationCountsTheRacksThatStandThere) {
+    const auto& rules = mechapunk::RulesOf(LabStyle::Warehouse);
+    for (int width = rules.minWidth; width <= rules.maxWidth; width += 7) {
+        for (int depth = rules.minDepth; depth <= rules.maxDepth; ++depth) {
+            KitParams p = mechapunk::DefaultsOf(LabStyle::Warehouse);
+            p.lotWidth = width;
+            p.lotDepth = depth;
+            p.seed = static_cast<std::uint64_t>(width * depth);
+            p = mechapunk::Clamped(p);
+            std::vector<KitPiece> pieces;
+            mechapunk::BuildInterior(p, mechapunk::PlanInterior(p), pieces);
+            const auto racks = std::ranges::count(pieces, Ornament::Rack, &KitPiece::ornament);
+            EXPECT_EQ(mechapunk::sim::RacksOfLot({.width = static_cast<std::uint32_t>(width), .depth = static_cast<std::uint32_t>(depth)}), racks)
+                << Name(p);
+        }
+    }
+    EXPECT_EQ(mechapunk::sim::kUnitsPerRack, mechapunk::kCartonUnits * mechapunk::kCartonsPerPallet * mechapunk::kPalletsPerRack);
 }
 
 TEST(LabWorkInterior, FurnitureStandsInItsRoomsApart) {

@@ -36,6 +36,10 @@ struct GoodsRow {
 // REQ-324
 [[nodiscard]] std::string BatchText(const sim::Batch& batch, const sim::SimSettings& settings);
 
+// What the page of a warehouse's room says of its size and its business.
+// REQ-330
+[[nodiscard]] std::vector<std::string> WarehouseLines(const sim::WarehouseBooks& books, const sim::Room& room, const sim::GoodsSettings& goods);
+
 // A kind of goods customs sells: what a buyer pays for one, the fee in it, and
 // how many are left. Sold out kinds are listed, those it never has are not.
 // REQ-323

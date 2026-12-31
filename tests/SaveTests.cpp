@@ -368,6 +368,7 @@ TEST(Save, SiteOfficeRoomKindRoundTrips) {
                 if (std::binary_search(used.begin(), used.end(), id) ||
                     room["kind"].as<std::string>() == "crewRoom" ||
                     room["kind"].as<std::string>() == "civicOffice" ||
+                    room["kind"].as<std::string>() == "customs" ||
                     room["kind"].as<std::string>() == "stationHall" ||
                     room["kind"].as<std::string>() == "square") {
                     continue;

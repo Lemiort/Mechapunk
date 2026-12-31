@@ -308,6 +308,13 @@ void SimulationHost::Publish(bool fresh) {
         if (const auto batch = std::ranges::find(batches, frame.goodsAt, &sim::Batch::room); batch != batches.end()) {
             frame.batch = *batch;
         }
+        // REQ-330
+        if (const auto room = world_.Rooms().Find(frame.goodsAt); room && sim::IsWarehouse(*room->room)) {
+            const std::vector<sim::WarehouseBooks>& books = world_.State().trade.warehouses;
+            if (const auto own = std::ranges::find(books, room->building->id, &sim::WarehouseBooks::building); own != books.end()) {
+                frame.warehouse = *own;
+            }
+        }
         // REQ-325
         std::ranges::copy_if(world_.State().trade.deliveries, std::back_inserter(frame.deliveries), [&](const sim::Delivery& each) {
             const sim::Robot* courier = world_.FindRobot(each.courier);

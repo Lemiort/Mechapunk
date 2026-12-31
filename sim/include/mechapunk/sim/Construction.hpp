@@ -20,7 +20,7 @@ namespace mechapunk::sim {
 // the game of that save never recorded. The save writes the names
 // ("unknown", "homesShort", "jobsShort", "redevelopment") the way it writes a
 // room's kind.
-enum class ProjectReason : std::uint8_t { Unknown, HomesShort, JobsShort, Redevelopment, VenuesShort };
+enum class ProjectReason : std::uint8_t { Unknown, HomesShort, JobsShort, Redevelopment, VenuesShort, WarehousePays };
 
 // What a project does to its building: `Build` raises it floor by floor from
 // the ground up, `Demolish` takes floors away until none stands and the

@@ -59,6 +59,8 @@ struct Scene {
         RoomIn(stage.State(), factory).name = "Production Line 1-01";
         RoomIn(stage.State(), racks).name = "Pallet Racks 1-01";
         stage.State().settings.items.platesPerSeat = 0;
+        // Someone sends out what the warehouse sells (REQ-330).
+        stage.Robot({.name = "Packer", .home = stage.Home(), .job = racks});
     }
     // Built, with `made` meals in the factory and `kept` in the warehouse.
     sim::World Build(std::uint32_t made, std::uint32_t kept, sim::Quality quality = sim::Quality::Plain) {
@@ -192,7 +194,7 @@ TEST(TradeOrders, AWarehouseStocksByTheCitysUse) {
     ASSERT_EQ(targets.size(), 1U);
     EXPECT_EQ(targets.front().count, 30 * world->State().settings.goods.warehouseDays);
     trade.Order(false);
-    EXPECT_EQ(Ordered(*world), 90);
+    EXPECT_EQ(Ordered(*world), 210);
     EXPECT_TRUE(std::ranges::all_of(world->State().trade.deliveries, [&](const sim::Delivery& each) {
         return each.from == scene.factory && each.to == scene.racks;
     }));

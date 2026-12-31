@@ -252,10 +252,19 @@ exports (REQ-326) and the figures (REQ-327) are done, 2026-12-30
 
 ## Known gaps and rough edges
 
-- Towns have more robots out of work since goods are paid for: 4.9% after 120
+- Towns have more robots out of work since goods are paid for: 4.0% after 120
   days (seeds 1 to 100) against 3.7% before REQ-322, and
-  `GoodsClaims.TownsGrowAsBeforeGoods` allows 5%. They grow to 1,149 robots,
-  98% of what they did.
+  `GoodsClaims.TownsGrowAsBeforeGoods` allows 5%. They grow to 1,160 robots,
+  99% of what they did.
+- Making a city of 30,000 robots takes from 18 to 54 seconds by its layout, nearly
+  all of it the first commutes: each asks the timetable from midnight on. The
+  city `scripts/speed_check.py` makes was a quick one and is a slow one since
+  REQ-330, over its limit of 30 s; fourteen cities take as long as before on
+  average (33 and 37 s, on a busy machine).
+- `GoodsClaims.CustomsFeedsATownWithoutAFactory` fails for 2 towns of 20 (79 and
+  82% of guests served, 85 wanted). Of 200 towns 14 are below 85%, 13 before
+  REQ-330 as well: the twenty were lucky. In such a town customs brings nothing
+  for days on end; why is not looked into.
 - Tall habitats have bigger stores rather than more of them, so busy
   stores hold more guests than their seats and spots; a retail podium
   (stores on the first floor too) would fix it.

@@ -176,6 +176,8 @@ struct WorldFrame {
     // The work in the room `goodsAt`, if it makes goods and has begun.
     // REQ-324
     std::optional<sim::Batch> batch;
+    // The books of the warehouse it is in. REQ-330
+    std::optional<sim::WarehouseBooks> warehouse;
     // The deliveries from or to `goodsAt`, those it carries if it is a robot,
     // and those its couriers are at if it is their depot.
     // REQ-325

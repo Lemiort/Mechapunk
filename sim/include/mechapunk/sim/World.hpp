@@ -40,6 +40,10 @@
 #include "mechapunk/sim/Venues.hpp"
 #include "mechapunk/sim/Weather.hpp"
 
+namespace mechapunk {
+struct Lot;  // architect/BuildingPlan.hpp
+}
+
 namespace mechapunk::sim {
 
 // A robot that was scrapped, kept while others still remember it.
@@ -549,7 +553,7 @@ private:
     // (ConstructionSites.cpp).
     bool StartSite(BuildingKind kind, EntityId owner, std::uint32_t floors,
                    std::string_view prefix, ProjectReason reason,
-                   std::optional<BuildingStyle> style = std::nullopt);
+                   std::optional<BuildingStyle> style = std::nullopt, const Lot* lot = nullptr);
     // The last night of a special building's site: its rooms (ConstructionVenues.cpp).
     void FinishSpecialSite(Building& building);
     // The Build sites of redevelopments whose demolition ended its nights: each

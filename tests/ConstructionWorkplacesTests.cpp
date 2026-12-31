@@ -17,6 +17,7 @@
 
 #include "LostGoods.hpp"
 #include "mechapunk/sim/Careers.hpp"
+#include "ConstructionVenues.hpp"
 #include "mechapunk/sim/City.hpp"
 #include "mechapunk/sim/Construction.hpp"
 #include "mechapunk/sim/Economy.hpp"
@@ -147,9 +148,13 @@ TEST(Construction, JobsShortRaisesAWorkplace) {
     // A city whose workspaces are gone: 76 per cent of its robots are out of
     // work, far over the 5 per cent the rule asks for, so it raises a workplace
     // owned by an industry corporation - and no habitat: the scene asks no
-    // homes to stand empty, so its dorm lodgers make homes short never. Half of
-    // this city's workplaces are special ones, so a plain one is due (REQ-320).
+    // homes to stand empty, so its dorm lodgers make homes short never. The
+    // first city whose next workplace is due to be a plain one (REQ-320).
     sim::WorldState jobsTaken = JobsTakenState(6, 1000);
+    for (std::uint64_t seed = 7; sim::construction::SpecialWorkplaceWanted(jobsTaken, jobsTaken.random).has_value(); ++seed) {
+        ASSERT_LE(seed, 30U);
+        jobsTaken = JobsTakenState(seed, 1000);
+    }
     jobsTaken.settings.construction.marketVacancyPercent = 0;
     auto made = sim::World::FromState(std::move(jobsTaken));
     ASSERT_TRUE(made.has_value()) << made.error();
@@ -284,7 +289,9 @@ TEST(Construction, JobsNotShortLeavesNoWorkplace) {
 
     int raisedWorkplaces = 0;
     for (const sim::Building& building : state.city.buildings) {
-        if (building.id.value > highestAtStart && building.kind == sim::BuildingKind::Workplace) {
+        // A warehouse goes up for its trade, not for jobs (REQ-330).
+        if (building.id.value > highestAtStart && building.kind == sim::BuildingKind::Workplace &&
+            building.style != sim::BuildingStyle::Warehouse) {
             ++raisedWorkplaces;
         }
     }

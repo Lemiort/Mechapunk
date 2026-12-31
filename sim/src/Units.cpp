@@ -225,6 +225,8 @@ void World::ReviewUnits() {
                 if (room.quietNights >= static_cast<std::uint32_t>(state_.settings.venues.closeAfterNights) && !busy.contains(room.id.value)) {
                     CloseUnit(room);
                 }
+            } else if (IsWarehouse(room)) {
+                continue;  // Closes when it does not pay (REQ-330).
             } else if (room.kind == RoomKind::Workspace) {
                 room.quietNights = staff[room.id.value] * 2 < room.capacity ? room.quietNights + 1 : 0;
                 if (room.quietNights >= static_cast<std::uint32_t>(state_.settings.venues.closeAfterNights) && unemployment < static_cast<std::int64_t>(state_.settings.venues.lowUnemploymentPercent) &&

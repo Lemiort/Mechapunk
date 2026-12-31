@@ -277,6 +277,9 @@ void World::PayWage(Robot& robot) {
     const std::int64_t wage = PayOf(robot);
     const std::int64_t tax = wage * static_cast<std::int64_t>(state_.settings.economy.wageTaxPercent) / 100;
     employer->today.wages += wage;
+    if (IsWarehouse(*workspace->room)) {
+        BooksOfWarehouse(state_.trade, workspace->building->id).today.wages += wage;  // REQ-330
+    }
     PayOrBorrow(*employer, robot.id, wage - tax);
     PayOrBorrow(*MutableOrganization(employer->id), cityHall_, tax);
     if (Organization* city = MutableOrganization(cityHall_)) {

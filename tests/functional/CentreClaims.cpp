@@ -211,8 +211,9 @@ TEST(CentreClaims, ATownOfThousandsKeepsItsCentre) {
         has(sim::BuildingStyle::Mall, robots / 1500);
         has(sim::BuildingStyle::Cinema, robots / 2500);
         has(sim::BuildingStyle::Theater, robots / 2500);
+        // Not a warehouse: that stands only while it pays (REQ-330).
         for (const auto style : {sim::BuildingStyle::MiniMarket, sim::BuildingStyle::PoliceStation, sim::BuildingStyle::Hospital,
-                                 sim::BuildingStyle::Warehouse, sim::BuildingStyle::Factory}) {
+                                 sim::BuildingStyle::Factory}) {
             has(style, 1);
         }
         return problems;

@@ -33,8 +33,8 @@ sim::World Load(sim::WorldState state) {
 
 // The minute after a midnight at which `count` robots wore out, so that as many
 // are expected.
-sim::WorldState WithNewcomers(std::size_t count, sim::SimSettings settings = {}) {
-    sim::World start = sim::World::Generate({.seed = 5, .robots = 400, .settings = settings});
+sim::WorldState WithNewcomers(std::size_t count, sim::SimSettings settings = {}, std::uint64_t seed = 5) {
+    sim::World start = sim::World::Generate({.seed = seed, .robots = 400, .settings = settings});
     start.RunFor((2 * sim::kMinutesPerDay) - 1);
     sim::WorldState state = start.State();
     for (std::size_t index = 0; index < count; ++index) {
@@ -216,20 +216,25 @@ TEST(Newcomers, AKeptHomeHoldsUpTheRents) {
 }
 
 TEST(Newcomers, KeptJobsKeepAWorkspaceOpen) {
-    sim::WorldState state = WithNewcomers(60);
-    for (sim::Newcomer& newcomer : state.expected) {
-        newcomer.robot.workspace = {};
-    }
+    // The first city with a workspace on its ground floor whose staff is at home;
+    // a warehouse closes by a rule of its own (REQ-330).
+    sim::WorldState state;
     sim::Room* shop = nullptr;
-    for (sim::Building& building : state.city.buildings) {
-        for (sim::Room& room : building.rooms) {
-            if (room.floor == 0 && room.kind == sim::RoomKind::Workspace && sim::JobsAt(room) <= state.expected.size() &&
-                std::ranges::none_of(state.robots, [&](const sim::Robot& robot) {
-                    return robot.workspace == room.id && robot.activity != sim::RobotActivity::Resting;
-                })) {
-                shop = &room;
+    for (std::uint64_t seed = 5; shop == nullptr && seed < 25; ++seed) {
+        state = WithNewcomers(60, {}, seed);
+        for (sim::Building& building : state.city.buildings) {
+            for (sim::Room& room : building.rooms) {
+                if (room.floor == 0 && room.kind == sim::RoomKind::Workspace && !sim::IsWarehouse(room) &&
+                    sim::JobsAt(room) <= state.expected.size() && std::ranges::none_of(state.robots, [&](const sim::Robot& robot) {
+                        return robot.workspace == room.id && robot.activity != sim::RobotActivity::Resting;
+                    })) {
+                    shop = &room;
+                }
             }
         }
+    }
+    for (sim::Newcomer& newcomer : state.expected) {
+        newcomer.robot.workspace = {};
     }
     ASSERT_NE(shop, nullptr);
     for (sim::Robot& robot : state.robots) {

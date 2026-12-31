@@ -7,6 +7,7 @@
 #include <vector>
 
 #include "GoodsLists.hpp"
+#include "mechapunk/sim/City.hpp"
 
 namespace {
 
@@ -58,6 +59,22 @@ TEST(GoodsLists, ABatchSaysHowFarItIs) {
     EXPECT_EQ(mechapunk::BatchText(batch, settings), "40 x meal, 12% done");
     batch.units = 0;
     EXPECT_TRUE(mechapunk::BatchText(batch, settings).starts_with("nothing"));
+}
+
+// REQ-330
+TEST(GoodsLists, AWarehouseSaysHowItsBusinessGoes) {
+    const sim::GoodsSettings goods;
+    sim::Room room;
+    room.capacity = 8;
+    sim::WarehouseBooks books{.yesterday = {.sales = 5400, .income = 900, .wages = 500, .fees = 100}, .profitAverage = 250};
+    ASSERT_EQ(mechapunk::WarehouseLines(books, room, goods).size(), 1U) << "nothing to say of its first day yet";
+    EXPECT_EQ(mechapunk::WarehouseLines(books, room, goods).front(), "32 racks, room for 1536 cartons");
+    books.nights = 3;
+    EXPECT_NE(mechapunk::WarehouseLines(books, room, goods).at(1).find("900 cr earned on 5400 cr of sales, 500 cr wages, 100 cr couriers"), std::string::npos);
+    books.lossNights = 4;
+    EXPECT_TRUE(mechapunk::WarehouseLines(books, room, goods).at(2).starts_with("Losing money for 4 of the 21 nights"));
+    books.closing = true;
+    EXPECT_TRUE(mechapunk::WarehouseLines(books, room, goods).at(2).starts_with("Closing"));
 }
 
 // REQ-323

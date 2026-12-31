@@ -94,6 +94,8 @@ std::string ReasonOf(const sim::Project& project, const sim::SimSettings& settin
                 "venues short: the city wants a mall for every {} robots and a "
                 "cinema and a theater for every {}, one more when they are packed",
                 settings.city.residentsPerMall, settings.city.residentsPerVenue);
+        case sim::ProjectReason::WarehousePays:
+            return "a warehouse would pay: the shops and venues buy more than the standing ones have hands for";
         default:
             return "not recorded: an older game started this site";
     }

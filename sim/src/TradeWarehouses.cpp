@@ -30,21 +30,29 @@ bool IsWarehouse(const Room& room) { return room.kind == RoomKind::Workspace && 
 
 std::vector<GoodTarget> TradeRules::WarehouseTargets(const Room& warehouse) {
     std::vector<GoodTarget> targets;
-    std::int64_t warehouses = 0;
-    std::int64_t place = 0;
+    // Racks in the city, and those before this one. One that closes buys nothing.
+    std::int64_t racks = 0;
+    std::int64_t before = 0;
+    bool open = false;
     for (const RoomRef& each : world_.rooms_.RoomsOfKind(RoomKind::Workspace)) {
-        if (IsWarehouse(*each.room)) {
-            place = each.room->id == warehouse.id ? warehouses : place;
-            ++warehouses;
+        if (!IsWarehouse(*each.room) || std::ranges::any_of(state_.trade.warehouses, [&](const WarehouseBooks& books) {
+                return books.closing && books.building == each.building->id;
+            })) {
+            continue;
         }
+        if (each.room->id == warehouse.id) {
+            open = true;
+            before = racks;
+        }
+        racks += each.room->capacity;
     }
-    if (warehouses == 0) {
+    if (!open) {
         return targets;
     }
-    // Its share of what the city used up yesterday, for so many days; what does
-    // not divide goes to the first ones.
+    // Its share, by its racks, of what the city used up yesterday, for so many
+    // days: the shares add up to the whole.
     const auto add = [&](const Good& good, std::int64_t wanted) {
-        const std::int64_t count = (wanted / warehouses) + (place < wanted % warehouses ? 1 : 0);
+        const std::int64_t count = (wanted * (before + warehouse.capacity) / racks) - (wanted * before / racks);
         if (count > 0) {
             targets.push_back({good, count});
         }
@@ -75,7 +83,7 @@ std::vector<GoodTarget> TradeRules::WarehouseTargets(const Room& warehouse) {
     for (const GoodTarget& each : targets) {
         space += each.count * SpaceOf(each.good.kind);
     }
-    const std::int64_t room = static_cast<std::int64_t>(warehouse.capacity) * state_.settings.goods.warehouseUnitsPerRack;
+    const std::int64_t room = RoomForGoods(state_.settings.goods, warehouse);
     if (space > room) {
         for (GoodTarget& each : targets) {
             each.count = each.count * room / space;
@@ -160,7 +168,7 @@ const Room* TradeRules::PlaceFor(const Item& item) {
             }
             if (racks && warehouse == nullptr &&
                 StorageUsed(room) + (item.count * SpaceOf(item.kind)) <=
-                    static_cast<std::int64_t>(room.capacity) * state_.settings.goods.warehouseUnitsPerRack) {
+                    RoomForGoods(state_.settings.goods, room)) {
                 warehouse = &room;
             }
         }

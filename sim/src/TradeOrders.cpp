@@ -50,7 +50,7 @@ TradeRules::Waiting TradeRules::WaitingGoods() const {
     return waiting;
 }
 
-TradeRules::Offers TradeRules::OffersNow() {
+TradeRules::Offers TradeRules::OffersNow(Hands* hands) {
     Offers offers;
     const Waiting waiting = WaitingGoods();
     for (const RoomRef& each : world_.rooms_.RoomsOfKind(RoomKind::Workspace)) {
@@ -68,7 +68,7 @@ TradeRules::Offers TradeRules::OffersNow() {
             }
             Offer& offer = here[{item.kind, item.design}][item.quality];
             if (offer.room == nullptr) {
-                offer = {.room = &room, .warehouse = warehouse, .spare = 0, .price = std::max<std::int64_t>(1, sim::PriceOf(item)), .quality = item.quality};
+                offer = {.room = &room, .hands = warehouse && hands != nullptr ? &hands->at(each.building->id.value) : nullptr, .warehouse = warehouse, .spare = 0, .price = std::max<std::int64_t>(1, sim::PriceOf(item)), .quality = item.quality};
                 if (warehouse) {
                     offer.price += FeeOn(offer.price, state_.settings.goods.warehouseMarginPercent);
                 }
@@ -96,7 +96,7 @@ TradeRules::Offer* TradeRules::Nearest(std::vector<Offer>& offers, const Room& b
     Offer* best = nullptr;
     std::int64_t meters = 0;
     for (Offer& each : offers) {
-        if (each.spare <= 0 || each.warehouse != fromWarehouses || each.room->id == buyer.id ||
+        if (each.spare <= 0 || (each.hands != nullptr && *each.hands <= 0) || each.warehouse != fromWarehouses || each.room->id == buyer.id ||
             (each.room->owner != buyer.owner && each.price > money)) {
             continue;
         }
@@ -187,13 +187,17 @@ void TradeRules::Order(bool abroad) {
     if (wants.empty()) {
         return;
     }
-    // The emptiest first, then by room id.
+    // The emptiest first, then by room id; warehouses take what the others leave.
     std::ranges::stable_sort(wants, [](const Want& a, const Want& b) {
+        if (IsWarehouse(*a.room) != IsWarehouse(*b.room)) {
+            return IsWarehouse(*b.room);
+        }
         const std::int64_t left = a.have * b.target;
         const std::int64_t right = b.have * a.target;
         return left != right ? left < right : a.room->id < b.room->id;
     });
-    Offers offers = OffersNow();
+    Hands hands = WarehouseHands();
+    Offers offers = OffersNow(&hands);
     std::map<std::uint64_t, std::int64_t> promised = Promised();
     const Room* customs = CustomsRoom();
     const std::int64_t fee = state_.trade.courierFee;
@@ -204,7 +208,9 @@ void TradeRules::Order(bool abroad) {
         const std::int64_t load = std::max<std::int64_t>(1, state_.settings.delivery.loadUnits / SpaceOf(kind));
         const bool warehouse = IsWarehouse(*want.room);
         std::int64_t missing = want.target - want.have;
-        const auto means = [&] { return owner.credits - promised[owner.id.value]; };
+        // Stock is bought with what the owner does not need for its bills.
+        const std::int64_t kept = warehouse ? world_.ReserveOf(owner) : 0;
+        const auto means = [&] { return owner.credits - kept - promised[owner.id.value]; };
         const auto found = offers.find({kind, std::string{want.good.design}});
         while (missing > 0 && found != offers.end()) {
             Offer* offer = warehouse ? nullptr : Nearest(found->second, *want.room, true, means() - fee);
@@ -217,6 +223,10 @@ void TradeRules::Order(bool abroad) {
             // Between the rooms of one owner no money moves.
             const std::int64_t price = offer->room->owner == owner.id ? 0 : offer->price;
             std::int64_t count = std::min({missing, offer->spare, load});
+            const std::int64_t space = SpaceOf(kind);
+            if (offer->hands != nullptr) {
+                count = std::min(count, std::max<std::int64_t>(1, *offer->hands / space));
+            }
             if (price > 0) {
                 count = std::min(count, (means() - fee) / price);  // Only with money it has.
             }
@@ -228,6 +238,14 @@ void TradeRules::Order(bool abroad) {
             promised[owner.id.value] += delivery.price + fee;
             offer->spare -= count;
             missing -= count;
+            // REQ-330
+            if (offer->hands != nullptr) {
+                *offer->hands -= count * space;
+                BooksOfWarehouse(state_.trade, world_.rooms_.Find(offer->room->id)->building->id).today.sent += count * space;
+            } else if (!warehouse) {
+                state_.trade.missedUnits += count * space;
+                state_.trade.missedIncome += FeeOn(offer->price, state_.settings.goods.warehouseMarginPercent) * count;
+            }
         }
         // What nobody in the city has comes from abroad: paid at the counter,
         // and carried from there.

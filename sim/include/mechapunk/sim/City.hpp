@@ -225,6 +225,8 @@ struct CityParams {
     // How the city is laid out: floors, jobs, rents, stores and stations.
     CitySettings city{};
     DeliverySettings delivery{};  // For its courier depots (REQ-325).
+    GoodsSettings goods{};        // For its warehouses (REQ-330).
+    std::int64_t workDaysPerWeek{5};
 };
 
 // Allocates entity ids; the counter is saved with the world.

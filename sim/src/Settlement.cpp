@@ -124,12 +124,24 @@ void World::SettleEconomy() {
     Economy& economy = state_.economy;
     // The supply market pays industry for the day's supplies, in proportion
     // to the wages each corporation paid.
+    // Warehouses live on what they sell: their wages buy no share. REQ-330
     std::int64_t wageBill = 0;
     std::vector<Organization*> industry;
+    std::map<std::uint64_t, std::int64_t> atWarehouses;
+    for (const WarehouseBooks& each : state_.trade.warehouses) {
+        const auto building = std::ranges::lower_bound(state_.city.buildings, each.building, {}, &Building::id);
+        if (building != state_.city.buildings.end() && building->id == each.building && !building->rooms.empty()) {
+            atWarehouses[building->rooms.front().owner.value] += each.today.wages;
+        }
+    }
+    const auto wagesOf = [&](const Organization& corporation) {
+        const auto found = atWarehouses.find(corporation.id.value);
+        return std::max<std::int64_t>(0, corporation.today.wages - (found != atWarehouses.end() ? found->second : 0));
+    };
     for (Organization& organization : economy.organizations) {
         if (organization.sector == Sector::Industry) {
             industry.push_back(&organization);
-            wageBill += organization.today.wages;
+            wageBill += wagesOf(organization);
         }
     }
     if (!industry.empty() && economy.supplyMarket > 0) {
@@ -139,7 +151,7 @@ void World::SettleEconomy() {
             const std::int64_t share =
                 index + 1 == industry.size()
                     ? left
-                    : (wageBill > 0 ? economy.supplyMarket * corporation.today.wages / wageBill
+                    : (wageBill > 0 ? economy.supplyMarket * wagesOf(corporation) / wageBill
                                     : economy.supplyMarket / static_cast<std::int64_t>(industry.size()));
             corporation.credits += share;
             corporation.today.revenue += share;
@@ -194,7 +206,7 @@ void World::SettleEconomy() {
         std::int64_t needed = 0;
         for (const Organization* corporation : industry) {
             revenue += corporation->today.revenue;
-            needed += corporation->today.wages;
+            needed += corporation->today.wages;  // Warehouses among it: their sales are in the revenue.
             if (const Loan* loan = LoanOf(corporation->id)) {
                 needed += loan->owed / 50;
             }

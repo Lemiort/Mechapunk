@@ -190,7 +190,12 @@ TEST(CityVenues, RobotsVisitAndStaffTheVenueBuildings) {
 // seats it had. A mall's empty units open as venues, on any floor.
 // REQ-254
 TEST(CityVenues, HallsAndMallUnitsReopenAsWhatTheyWere) {
-    sim::WorldState state = sim::World::Generate({.seed = 1, .robots = 2000}).State();
+    // The first city with a mall.
+    sim::WorldState state;
+    for (std::uint64_t seed = 1; !std::ranges::contains(state.city.buildings, sim::BuildingStyle::Mall, &sim::Building::style); ++seed) {
+        ASSERT_LE(seed, 20U);
+        state = sim::World::Generate({.seed = seed, .robots = 2000}).State();
+    }
     std::map<std::uint64_t, std::uint32_t> seats;
     std::map<std::uint64_t, std::uint32_t> units;
     for (sim::Robot& robot : state.robots) {

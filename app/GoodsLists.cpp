@@ -1,6 +1,9 @@
 // REQ-322
 #include "GoodsLists.hpp"
 
+#include "CartonShelves.hpp"
+#include "mechapunk/sim/Warehouses.hpp"
+
 #include <algorithm>
 #include <cctype>
 #include <cstddef>
@@ -55,6 +58,22 @@ std::string BatchText(const sim::Batch& batch, const sim::SimSettings& settings)
     const std::string_view name = batch.design.empty() ? sim::RulesOf(batch.kind).name : std::string_view{batch.design};
     return std::format("{} x {}, {}% done", batch.units, name,
                        std::min<std::int64_t>(100, batch.minutesDone * 100 / sim::WorkOf(settings, batch)));
+}
+
+// REQ-330
+std::vector<std::string> WarehouseLines(const sim::WarehouseBooks& books, const sim::Room& room, const sim::GoodsSettings& goods) {
+    const std::int64_t racks = static_cast<std::int64_t>(room.capacity) * goods.racksPerWorker;
+    std::vector<std::string> lines{std::format("{} racks, room for {} cartons", racks, sim::RoomForGoods(goods, room) / kCartonUnits)};
+    if (books.nights > 0) {
+        lines.push_back(std::format("The whole warehouse yesterday: {} cr earned on {} cr of sales, {} cr wages, {} cr couriers; about {} cr a day this week",
+                                    books.yesterday.income, books.yesterday.sales, books.yesterday.wages, books.yesterday.fees, books.profitAverage));
+    }
+    if (books.closing) {
+        lines.emplace_back("Closing: it sells what it has and buys nothing more");
+    } else if (books.lossNights > 0) {
+        lines.push_back(std::format("Losing money for {} of the {} nights after which it closes", books.lossNights, goods.warehouseCloseNights));
+    }
+    return lines;
 }
 
 // REQ-327

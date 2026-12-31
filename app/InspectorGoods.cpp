@@ -101,6 +101,11 @@ std::optional<InspectorRequest> DrawDeliveries(const WorldFrame& frame, const Ci
         theme::Section("Warehouse");
         ImGui::TextWrapped("It buys from the city's makers and sells to whoever runs short, for %lld%% more.",
                            static_cast<long long>(frame.settings.goods.warehouseMarginPercent));
+        if (frame.goodsAt == place && frame.warehouse) {
+            for (const std::string& line : WarehouseLines(*frame.warehouse, *room->room, frame.settings.goods)) {
+                ImGui::TextWrapped("%s", line.c_str());
+            }
+        }
     }
     if (frame.goodsAt != place || frame.deliveries.empty()) {
         return result;
