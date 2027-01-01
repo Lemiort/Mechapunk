@@ -160,6 +160,8 @@ struct Trade {
 
 // The tool of the work done in a room, if it needs one; it keeps one a place.
 [[nodiscard]] std::optional<ItemKind> ToolOf(const Room& room);
+// A company's office: it keeps supplies for its staff.
+[[nodiscard]] bool IsOffice(const Room& room);
 
 // Whether a room is a warehouse: a workspace of pallet racks.
 // REQ-325

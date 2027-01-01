@@ -46,13 +46,12 @@ std::int64_t UnitsOf(const SimSettings& settings, ItemKind kind) {
     return kind == ItemKind::BodyPart ? (units + 9) / 10 : units;
 }
 
-// Whether goods take the place of what this sector pays for supplies.
+}  // namespace
+
 bool BuysSupplies(Sector sector) {
     return sector == Sector::Venues || sector == Sector::Utilities || sector == Sector::Transit ||
            sector == Sector::Housing;
 }
-
-}  // namespace
 
 std::int64_t FeeOn(std::int64_t price, std::int64_t percent) { return ((price * percent) + 99) / 100; }
 

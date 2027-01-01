@@ -313,7 +313,7 @@ MODULES = {
     "business-rooms": ["app/FloorRooms.hpp", "app/InteriorCut.hpp", I + "architect/KitPlan.hpp",
                        I + "architect/LabPlan.hpp", "tests/BusinessRoomsTests.cpp"],
     "shop-stock": [I + "architect/RoomUnits.hpp", "sim/src/architect/RoomUnits.cpp", "sim/src/GoodTargets.hpp",
-                   I + "architect/LabPlan.hpp", "tests/ShopStockTests.cpp"],
+                   I + "architect/LabPlan.hpp", "tests/ShopStockTests.cpp", "tests/OfficeSuppliesTests.cpp"],
     "shelf-goods": ["app/ShelfGoods.hpp", "app/ShelfGoods.cpp", "app/CartonShelves.hpp", "app/BuildingKit.hpp",
                     "tests/ShelfGoodsTests.cpp"],
     "body-lists": ["app/BodyLists.hpp", "app/BodyLists.cpp", "tests/BodyListsTests.cpp"],

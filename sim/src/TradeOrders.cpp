@@ -1,7 +1,6 @@
 // Who orders what from whom: the rooms that run short, from the warehouses,
-// the makers and customs (specs/012-goods-and-customs/, FR-014 to FR-019,
-// research.md R8). What warehouses keep and what goes abroad is in
-// TradeWarehouses.cpp.
+// the makers and customs (specs/012-goods-and-customs/, FR-014 to FR-019).
+// Warehouses and exports: TradeWarehouses.cpp.
 // REQ-325
 
 #include <algorithm>
@@ -19,14 +18,8 @@
 namespace mechapunk::sim {
 namespace {
 
-// A tool in use is not for sale.
+// Tools in use are not for sale.
 constexpr std::int32_t kNew = 1000;
-
-// Whether goods take the place of what this sector pays for supplies.
-bool BuysSupplies(Sector sector) {
-    return sector == Sector::Venues || sector == Sector::Utilities || sector == Sector::Transit ||
-           sector == Sector::Housing;
-}
 
 }  // namespace
 
@@ -143,7 +136,7 @@ void TradeRules::BookGoods(Organization& buyer, std::int64_t paid, std::int64_t 
 }
 
 void TradeRules::Order(bool abroad) {
-    // Needs first, then big shops' extras, then warehouses. REQ-335
+    // In this order. REQ-335
     enum class Turn : std::uint8_t { Need, Extra, Warehouse };
     struct Want {
         Turn turn{};
@@ -175,7 +168,7 @@ void TradeRules::Order(bool abroad) {
                 }
                 const auto found = coming.empty() ? coming.end() : coming.find({room.id.value, {target.good.kind, std::string{target.good.design}}});
                 const std::int64_t have = there + (found != coming.end() ? found->second : 0);
-                // Not for every cup: a courier brings many at once.
+                // A courier brings many at once.
                 if (have * 100 > target.count * state_.settings.goods.reorderPercent) {
                     continue;
                 }
@@ -193,7 +186,7 @@ void TradeRules::Order(bool abroad) {
             }
         }
     }
-    // Nobody keeps more money for goods than what it lacks costs.
+    // No more money is kept than the lacking goods cost.
     for (Organization& each : state_.economy.organizations) {
         const auto found = lacking.find(each.id.value);
         each.goodsFund = std::min(each.goodsFund, found != lacking.end() ? found->second : 0);
@@ -201,7 +194,7 @@ void TradeRules::Order(bool abroad) {
     if (wants.empty()) {
         return;
     }
-    // The emptiest first, then by room id.
+    // The emptiest first, then by id.
     std::ranges::stable_sort(wants, [](const Want& a, const Want& b) {
         if (a.turn != b.turn) {
             return a.turn < b.turn;
@@ -222,11 +215,12 @@ void TradeRules::Order(bool abroad) {
         const std::int64_t load = std::max<std::int64_t>(1, state_.settings.delivery.loadUnits / SpaceOf(kind));
         const bool warehouse = want.turn == Turn::Warehouse;
         std::int64_t missing = want.target - want.have;
-        // Stock is bought with what the owner does not need for its bills.
+        // Stock is bought with what its bills leave.
         const std::int64_t kept = want.turn != Turn::Need ? world_.ReserveOf(owner) : 0;
         const auto means = [&] { return owner.credits - kept - promised[owner.id.value]; };
         const auto found = offers.find({kind, std::string{want.good.design}});
-        while (missing > 0 && found != offers.end()) {
+        // Its own goods cost the fee too.
+        while (missing > 0 && found != offers.end() && (want.turn != Turn::Extra || means() >= fee)) {
             Offer* offer = warehouse ? nullptr : Nearest(found->second, *want.room, true, means() - fee);
             if (offer == nullptr) {
                 offer = Nearest(found->second, *want.room, false, means() - fee);

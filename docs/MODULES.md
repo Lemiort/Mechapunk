@@ -85,7 +85,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | trade-use | 22k | `Trade.hpp`, `TradeRules.hpp`, `World.hpp`, `Body.hpp`, `TradeUse.cpp`, `TradeParts.cpp`, `TradeUseTests.cpp` |
 | customs | 24k | `Trade.hpp`, `TradeSettings.hpp`, `TradeRules.hpp`, `World.hpp`, `TradeCustoms.cpp`, `TradeCustomsTests.cpp` |
 | making | 23k | `Trade.hpp`, `TradeSettings.hpp`, `TradeRules.hpp`, `World.hpp`, `TradeMaking.cpp`, `TradeMakingTests.cpp` |
-| orders | 25k | `Trade.hpp`, `TradeSettings.hpp`, `TradeRules.hpp`, `World.hpp`, `TradeOrders.cpp`, `TradeOrdersTests.cpp` |
+| orders | 24k | `Trade.hpp`, `TradeSettings.hpp`, `TradeRules.hpp`, `World.hpp`, `TradeOrders.cpp`, `TradeOrdersTests.cpp` |
 | warehouse-firms | 14k | `Warehouses.hpp`, `WarehouseBooks.hpp`, `TradeSettings.hpp`, `WarehousePlan.cpp`, `TradeRules.hpp`, `TradeWarehouseFirms.cpp`, `WarehousesTests.cpp` |
 | warehouses | 20k | `Trade.hpp`, `TradeSettings.hpp`, `TradeRules.hpp`, `World.hpp`, `TradeWarehouses.cpp`, `TradeExportsTests.cpp` |
 | couriers | 21k | `Trade.hpp`, `TradeRules.hpp`, `World.hpp`, `TradeCouriers.cpp`, `TradeCouriersTests.cpp` |
@@ -132,7 +132,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | lab-plan | 15k | `KitPlan.hpp`, `KitFloorplate.hpp`, `LabPlan.hpp`, `LabInteriorPlan.cpp` |
 | lab-interior | 19k | `BuildingKit.hpp`, `KitPlan.hpp`, `LabInterior.hpp`, `LabPlan.hpp`, `LabInteriorWalls.cpp`, `LabInteriorTests.cpp` |
 | lab-rooms | 14k | `BuildingKit.hpp`, `KitPlan.hpp`, `LabPlan.hpp`, `LabFurnish.hpp`, `LabInteriorRooms.cpp` |
-| lab-work | 24k | `BuildingKit.hpp`, `KitPlan.hpp`, `KitFloorplate.hpp`, `LabInterior.hpp`, `LabPlan.hpp`, `LabWorkGrid.hpp`, `LabTowerHomes.hpp`, `LabMall.hpp`, `LabInteriorWork.cpp`, `LabInteriorCivic.hpp`, `LabWorkInteriorTests.cpp` |
+| lab-work | 25k | `BuildingKit.hpp`, `KitPlan.hpp`, `KitFloorplate.hpp`, `LabInterior.hpp`, `LabPlan.hpp`, `LabWorkGrid.hpp`, `LabTowerHomes.hpp`, `LabMall.hpp`, `LabInteriorWork.cpp`, `LabInteriorCivic.hpp`, `LabWorkInteriorTests.cpp` |
 | office-floors | 21k | `BuildingKit.hpp`, `LabPlan.hpp`, `LabInteriorOffices.hpp`, `LabInteriorOffices.cpp`, `LabFurnish.hpp`, `LabInteriorOfficeRooms.cpp`, `OfficeFloorsTests.cpp` |
 | city-hall-inside | 20k | `BuildingKit.hpp`, `KitPlan.hpp`, `LabPlan.hpp`, `CityHallPlan.hpp`, `LabInteriorCivic.hpp`, `LabInteriorCivic.cpp`, `LabFurnish.hpp`, `LabInteriorCivicRooms.cpp`, `CityHallInteriorTests.cpp` |
 | lab-mall | 14k | `BuildingKit.hpp`, `KitPlan.hpp`, `KitFloorplate.hpp`, `LabPlan.hpp`, `LabWorkGrid.hpp`, `LabMall.hpp`, `LabInteriorMall.cpp` |
@@ -157,7 +157,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | carton-rooms | 8k | `CartonRooms.hpp`, `CartonRooms.cpp`, `CityCartons.cpp`, `CartonShelves.hpp`, `FloorRooms.hpp`, `InteriorCut.hpp`, `CartonRoomsTests.cpp` |
 | carton-shelves | 12k | `CartonShelves.hpp`, `CartonShelves.cpp`, `CartonShelvesTests.cpp`, `KitLook.hpp`, `BuildingKit.hpp` |
 | business-rooms | 11k | `FloorRooms.hpp`, `InteriorCut.hpp`, `KitPlan.hpp`, `LabPlan.hpp`, `BusinessRoomsTests.cpp` |
-| shop-stock | 10k | `RoomUnits.hpp`, `RoomUnits.cpp`, `GoodTargets.hpp`, `LabPlan.hpp`, `ShopStockTests.cpp` |
+| shop-stock | 12k | `RoomUnits.hpp`, `RoomUnits.cpp`, `GoodTargets.hpp`, `LabPlan.hpp`, `ShopStockTests.cpp`, `OfficeSuppliesTests.cpp` |
 | shelf-goods | 5k | `ShelfGoods.hpp`, `ShelfGoods.cpp`, `CartonShelves.hpp`, `BuildingKit.hpp`, `ShelfGoodsTests.cpp` |
 | body-lists | 2k | `BodyLists.hpp`, `BodyLists.cpp`, `BodyListsTests.cpp` |
 | route-lists | 2k | `RouteLists.hpp`, `RouteLists.cpp`, `RouteListsTests.cpp` |

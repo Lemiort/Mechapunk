@@ -317,8 +317,9 @@ void ShowRooms(Stage& stage) {
 }
 
 void ShowWarehouse(Stage& stage) {
-    ShowStore(stage, "factory", [](const sim::Room& room) { return room.name.starts_with("Production Line"); });
-    ShowStore(stage, "foundry", [](const sim::Room& room) { return room.name.starts_with("Smelting Bay"); });
+    for (const char* name : {"Production Line", "Smelting Bay", "Office Floor", "Works Office"}) {
+        ShowStore(stage, name, [name](const sim::Room& room) { return room.name.starts_with(name); });
+    }
     ShowStore(stage, "mall", [](const sim::Room& room) { return room.name.ends_with("Supermarket"); });
     using enum sim::RoomKind;
     for (const auto& [name, kind] : {std::pair{"customs", Customs}, {"shop", Shop}, {"bar", Bar}, {"depot", CourierDepot}, {"arcade", Arcade},

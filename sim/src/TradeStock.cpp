@@ -57,6 +57,11 @@ std::optional<ItemKind> ToolOf(const Room& room) {
     }
 }
 
+// A corporation's offices and a factory's.
+bool IsOffice(const Room& room) {
+    return room.kind == RoomKind::Workspace && (room.name.starts_with("Office Floor") || room.name.starts_with("Works Office"));
+}
+
 std::vector<GoodTarget> TargetsOf(const ItemSettings& settings, const Room& room, std::int64_t shelves) {
     const auto seats = static_cast<std::int64_t>(room.capacity);
     std::vector<GoodTarget> targets;
@@ -70,6 +75,13 @@ std::vector<GoodTarget> TargetsOf(const ItemSettings& settings, const Room& room
             const std::int64_t least = kind == ItemKind::Battery ? (settings.shopGoods + 9) / 10 : settings.shopGoods;
             targets.push_back({{kind}, least * std::max(shelves, kShelvesPerStock) / kShelvesPerStock, least});
         }
+    }
+    // For each place what a home has for a sleeper; nobody needs it enough to
+    // buy it abroad. REQ-339
+    if (IsOffice(room)) {
+        targets = {{{ItemKind::Snack}, settings.homeSnacks * seats, 0},
+                   {{ItemKind::Coolant}, settings.homeCoolant * seats, 0},
+                   {{ItemKind::Cup}, settings.homeCups * seats, 0}};
     }
     // One tool a shift seat.
     if (const std::optional<ItemKind> tool = ToolOf(room)) {

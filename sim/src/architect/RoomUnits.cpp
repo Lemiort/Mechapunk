@@ -6,6 +6,7 @@
 #include <cstddef>
 
 #include "../ConstructionRules.hpp"
+#include "mechapunk/sim/Trade.hpp"
 #include "mechapunk/sim/architect/KitPlan.hpp"
 #include "mechapunk/sim/architect/PlanRooms.hpp"
 
@@ -177,9 +178,11 @@ void SetTrades(const sim::Building& building, LabFloorPlan& plan) {
             continue;
         }
         LabUnit& unit = plan.units.at(*each.unit);
+        const sim::Room& room = *std::ranges::find(building.rooms, each.room, &sim::Room::id);
         if (IsShop(unit.kind) || unit.kind == LabSpace::Kiosk) {
-            unit.kind = TradeOf(std::ranges::find(building.rooms, each.room, &sim::Room::id)->kind, unit.kind);
+            unit.kind = TradeOf(room.kind, unit.kind);
         }
+        unit.supplies = sim::IsOffice(room);  // REQ-339
     }
 }
 

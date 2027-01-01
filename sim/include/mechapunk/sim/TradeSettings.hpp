@@ -40,7 +40,8 @@ struct ItemSettings {
     // of plain.
     std::int64_t fineEvery{10};
 
-    // What a home wants for each sleeper besides, bought in shops.
+    // What a home wants for each sleeper besides, bought in shops; an office
+    // the same and cups for each place. REQ-339
     std::int64_t homeSnacks{3};
     std::int64_t homeCoolant{2};
     std::int64_t homeBatteries{1};

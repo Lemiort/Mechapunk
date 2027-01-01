@@ -6,6 +6,7 @@ add_executable(sim_tests
     GuidewayTests.cpp
     ItemTests.cpp
     TradeStockTests.cpp
+    OfficeSuppliesTests.cpp
     ShopStockTests.cpp
     TradeUseTests.cpp
     TradeCustomsTests.cpp

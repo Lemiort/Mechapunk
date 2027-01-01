@@ -159,7 +159,8 @@ const Room* TradeRules::PlaceFor(const Item& item) {
     for (const Building& building : state_.city.buildings) {
         for (const Room& room : building.rooms) {
             const bool racks = IsWarehouse(room);
-            if (room.kind == RoomKind::Apartment || room.id == item.where) {
+            // An office would take far more than it uses, and sells nothing.
+            if (room.kind == RoomKind::Apartment || room.id == item.where || IsOffice(room)) {
                 continue;
             }
             if (room.owner == item.owner &&

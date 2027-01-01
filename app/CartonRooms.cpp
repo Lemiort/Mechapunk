@@ -79,10 +79,11 @@ CartonLoad CartonsInRooms(const sim::Building& building, const InteriorReplan& r
         return FloorPallets(plan, people, pieces, way, DrawnFloorOf(building, at), at, top, most);
     };
     const auto roomOf = [&](std::uint64_t id) { return std::ranges::find(building.rooms, sim::EntityId{id}, &sim::Room::id); };
-    // Only makers' goods stand in the hall: a bar in a shed has its own.
+    // Only makers' goods stand in the hall: a bar in a shed has its own, and
+    // so has an office.
     const auto made = [&](std::uint64_t id) {
         const auto room = roomOf(id);
-        return room != building.rooms.end() && room->kind == sim::RoomKind::Workspace;
+        return room != building.rooms.end() && room->kind == sim::RoomKind::Workspace && !sim::IsOffice(*room);
     };
     const bool anyMade = std::ranges::any_of(goods.rooms, [&](const auto& each) { return made(each.first); });
     const std::optional<Hall> hall = anyMade ? HallOf(replan) : std::nullopt;

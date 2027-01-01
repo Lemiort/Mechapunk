@@ -149,9 +149,10 @@ TEST(TradeUse, AShiftWearsTheWorkplacesTool) {
     ASSERT_EQ(trade.Count(station, {sim::ItemKind::Baton}), 1);
     const std::int32_t wear = sim::WearOf(world.ItemsAt(station).front());
     ASSERT_GT(wear, 0);
+    sim::Robot robot = *world.FindRobot(id);
     for (int shift = 0; shift != (999 + wear) / wear; ++shift) {
         EXPECT_EQ(trade.Count(station, {sim::ItemKind::Baton}), 1);
-        trade.WearTool(*world.FindRobot(id));
+        trade.EndShift(robot);
     }
     EXPECT_EQ(trade.Count(station, {sim::ItemKind::Baton}), 0);
     EXPECT_EQ(world.State().trade.today.Of(sim::ItemKind::Baton).broken, 1);

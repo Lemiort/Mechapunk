@@ -12,6 +12,9 @@
 namespace mechapunk::furnish {
 namespace {
 
+// Of twelve cartons each: what the staff of a floor uses in a few days.
+constexpr int kPantryShelves = 3;
+
 class Room {
 public:
     Room(Unit& unit, const LabRect& r, const LabDoor& door, bool open) : unit_(unit), r_(r), alongX_(door.dv != 0.0F), low_(door.du + door.dv < 0.0F) {
@@ -113,6 +116,20 @@ void Meeting(Room& room) {
     room.Put(Ornament::WallScreen, 0.1F, b, Face::East, 0.0F, 1.0F);
 }
 
+// Shelves for the office's supplies, along the sides and the back, where
+// nothing else stands. REQ-339
+void Shelves(Room& room, int most) {
+    constexpr float kHalf = 0.9F;
+    constexpr float kOff = 0.32F;
+    for (float b = room.Deep() - kHalf - 0.1F; b > kHalf && most > 0; b -= 0.3F) {
+        most -= room.Put(Ornament::ShopShelf, room.Wide() - kOff, b, Face::West) ? 1 : 0;
+        most -= most > 0 && room.Put(Ornament::ShopShelf, kOff, b, Face::East) ? 1 : 0;
+    }
+    for (float a = kHalf + 0.1F; a < room.Wide() - kHalf && most > 0; a += 0.3F) {
+        most -= room.Put(Ornament::ShopShelf, a, room.Deep() - kOff, Face::Door) ? 1 : 0;
+    }
+}
+
 // A kitchen run and a fridge along the back, or along a side where the back
 // is windows; a table for four.
 void Pantry(Room& room) {
@@ -148,6 +165,27 @@ void Toilets(Room& room) {
 
 }  // namespace
 
+// REQ-339
+void SupplyShelf(Unit& unit) {
+    if (!unit.Lab().supplies) {
+        return;
+    }
+    // Beside the ways along the zone's inner sides, never at the windows.
+    const LabRect& r = unit.Room();
+    for (const float off : {0.35F, 1.2F}) {
+        for (float u = r.x0 + 1.0F; u + 0.9F < r.x1; u += 0.5F) {
+            if (unit.Place(Ornament::ShopShelf, u, r.z1 - off, Face::Door) || unit.Place(Ornament::ShopShelf, u, r.z0 + off, Face::Window)) {
+                return;
+            }
+        }
+        for (float v = r.z0 + 1.0F; v + 0.9F < r.z1; v += 0.5F) {
+            if (unit.Place(Ornament::ShopShelf, r.x1 - off, v, Face::West) || unit.Place(Ornament::ShopShelf, r.x0 + off, v, Face::East)) {
+                return;
+            }
+        }
+    }
+}
+
 void FurnishOfficeRoom(Unit& unit, const LabUnit& lab, const LabRoom& room) {
     const auto index = static_cast<int>(&room - lab.rooms.data());
     const auto door = std::ranges::find(lab.doors, index, &LabDoor::from);
@@ -155,11 +193,27 @@ void FurnishOfficeRoom(Unit& unit, const LabUnit& lab, const LabRoom& room) {
         return;
     }
     Room placer(unit, room.local, *door, room.kind == LabRoomKind::TeamBay);
+    // An office without a kitchen keeps its supplies by its desks.
+    const int byDesks = lab.supplies && !std::ranges::contains(lab.rooms, LabRoomKind::Pantry, &LabRoom::kind) ? 1 : 0;
     switch (room.kind) {
-        case LabRoomKind::TeamBay: Team(placer); break;
-        case LabRoomKind::Cabinet: Cabinet(placer); break;
-        case LabRoomKind::MeetingRoom: Meeting(placer); break;
-        case LabRoomKind::Pantry: Pantry(placer); break;
+        case LabRoomKind::TeamBay:
+            Team(placer);
+            Shelves(placer, byDesks);
+            break;
+        case LabRoomKind::Cabinet:
+            Cabinet(placer);
+            Shelves(placer, byDesks);
+            break;
+        case LabRoomKind::MeetingRoom:
+            Meeting(placer);
+            Shelves(placer, byDesks);
+            break;
+        case LabRoomKind::Pantry:
+            Pantry(placer);
+            if (lab.supplies) {
+                Shelves(placer, kPantryShelves);
+            }
+            break;
         case LabRoomKind::Toilets: Toilets(placer); break;
         default: break;
     }

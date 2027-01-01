@@ -155,28 +155,35 @@ void TradeRules::ComeHome(Robot& robot) {
             Put(std::move(item));
         }
     }
+    Refresh(robot, home);
+}
+
+void TradeRules::Refresh(Robot& robot, EntityId room) {
     const ItemSettings& settings = state_.settings.items;
     const auto low = [&](std::int32_t need) { return need < static_cast<std::int32_t>(settings.homeUseNeed); };
     const auto raise = [](std::int32_t& need, std::int64_t by, std::int32_t most) {
         need = std::max(need, std::min(need + static_cast<std::int32_t>(by), most));
     };
-    if (low(robot.needs.fun) && TakeOne(home, {ItemKind::Snack})) {
+    if (low(robot.needs.fun) && TakeOne(room, {ItemKind::Snack})) {
         ++Today(ItemKind::Snack).used;
-        WearOne(home, ItemKind::Plate);
+        WearOne(room, ItemKind::Plate);
         raise(robot.needs.fun, settings.snackFun, Needs::kMax);
     }
-    if (low(robot.needs.condition) && TakeOne(home, {ItemKind::Coolant})) {
+    if (low(robot.needs.condition) && TakeOne(room, {ItemKind::Coolant})) {
         ++Today(ItemKind::Coolant).used;
-        WearOne(home, ItemKind::Cup);
+        WearOne(room, ItemKind::Cup);
         raise(robot.needs.condition, settings.coolantCondition, kMaxWear - robot.wear);
     }
-    if (low(robot.needs.charge) && WearOne(home, ItemKind::Battery)) {
+    if (low(robot.needs.charge) && WearOne(room, ItemKind::Battery)) {
         raise(robot.needs.charge, settings.batteryCharge, Needs::kMax);
     }
 }
 
-void TradeRules::WearTool(const Robot& robot) {
+void TradeRules::EndShift(Robot& robot) {
     if (const auto workplace = world_.rooms_.Find(robot.workspace)) {
+        if (IsOffice(*workplace->room)) {
+            Refresh(robot, workplace->room->id);  // REQ-339
+        }
         if (const std::optional<ItemKind> tool = ToolOf(*workplace->room)) {
             WearOne(workplace->room->id, *tool);
         }

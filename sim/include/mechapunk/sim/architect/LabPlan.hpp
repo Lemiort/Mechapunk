@@ -177,9 +177,9 @@ struct LabUnit {
     std::uint8_t facade{};
     // A hall's clear height (0: one storey).
     float height{};
-    // The open zone before the core on a ground floor: a lobby's or a
-    // foyer's counter stands in it.
+    // The open zone before the core on a ground floor, with its counter.
     bool main{false};
+    bool supplies{};  // With shelves.
     LabRect rect;  // Between the lines of its walls.
     std::uint32_t bays{1};
     float doorX{};          // The middle of its door.

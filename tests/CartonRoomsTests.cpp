@@ -9,6 +9,7 @@
 
 #include "CartonRooms.hpp"
 #include "KitLook.hpp"
+#include "ShelfGoods.hpp"
 #include "mechapunk/sim/World.hpp"
 #include "mechapunk/sim/architect/BuildingPlan.hpp"
 #include "mechapunk/sim/architect/KitPlan.hpp"
@@ -127,4 +128,40 @@ TEST(CartonRooms, ABarInTheMakersHallStandsItsGoodsBesideTheirs) {
         checked += load.pallets.size() > 1 ? 1 : 0;
     }
     EXPECT_GT(checked, 0);
+}
+
+// REQ-339: a company's office has shelves for its supplies, and no other
+// office stands among bare ones.
+TEST(CartonRooms, AnOfficesSuppliesStandOnItsShelves) {
+    sim::World world = sim::World::Generate({.seed = 1, .robots = 10000});
+    int offices = 0;
+    int shelved = 0;
+    for (const sim::Building& building : world.State().city.buildings) {
+        const InteriorReplan replan = ReplanInterior(building, {});
+        for (const sim::Room& room : building.rooms) {
+            if (!sim::IsOffice(room) && room.kind != sim::RoomKind::CivicOffice) {
+                continue;
+            }
+            const auto plans = RoomsOfFloor(building, replan, room.floor);
+            const auto plan = std::ranges::find(plans, room.id, &RoomPlan::room);
+            ASSERT_NE(plan, plans.end()) << building.name << " " << room.name;
+            const auto& pieces = replan.reads.at(replan.floorRead.at(room.floor)).pieces;
+            const auto places = ShelfPlaces(pieces, {plan->minimum.x, plan->maximum.x, plan->minimum.z, plan->maximum.z}, room.floor);
+            if (!sim::IsOffice(room)) {
+                EXPECT_TRUE(places.empty()) << building.name << " " << room.name;
+                continue;
+            }
+            ++offices;
+            shelved += places.empty() ? 0 : 1;
+            sim::StockCounts stock{};
+            for (const sim::Item& item : world.ItemsAt(room.id)) {
+                stock.at(static_cast<std::size_t>(item.kind)) += item.count;
+            }
+            const CartonLoad load = Load(building, room.floor, {.rooms = {{room.id.value, stock}}, .empties = {}});
+            EXPECT_GT(load.cartons.size(), 0U) << building.name << " " << room.name;
+            EXPECT_TRUE(std::ranges::all_of(load.cartons, [&](const PlacedCarton& each) { return each.floor == room.floor; }));
+        }
+    }
+    EXPECT_GT(offices, 20);
+    EXPECT_GE(shelved * 100, offices * 90) << shelved << " of " << offices;
 }

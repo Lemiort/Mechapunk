@@ -159,6 +159,8 @@ TEST(ShopStock, ABigShopTakesWhatItNeedsAndLeavesTheRestToEmptierOnes) {
             } else if (sim::MakesGoods(room) && !made) {
                 put(room, 2 * least);
                 made = true;
+            } else if (sim::IsOffice(room)) {
+                put(room, 100000);  // REQ-339
             }
         }
     }

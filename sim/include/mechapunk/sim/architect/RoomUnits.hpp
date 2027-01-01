@@ -37,7 +37,8 @@ struct RoomUnit {
 
 // Fits the shops and kiosks of a floor out for the business that stands in
 // them: shelves for a shop, a bar for a bar, machines for an arcade. An empty
-// unit keeps what the plan drew for it. The units stay where they are.
+// unit keeps what the plan drew for it. A company's office gets shelves for
+// its supplies. The units stay where they are.
 // REQ-335
 void SetTrades(const sim::Building& building, LabFloorPlan& plan);
 

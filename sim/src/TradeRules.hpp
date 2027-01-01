@@ -1,8 +1,7 @@
 #pragma once
 
-// The rules of goods: how items are used, sold, worn out and replaced. Made
-// where it is needed from the world it works on; it holds nothing itself, the
-// state is `WorldState::items` and `WorldState::trade`.
+// The rules of goods: how items are used, sold, worn out and replaced. It
+// holds nothing itself: the state is `WorldState::items` and `trade`.
 // REQ-322
 
 #include <cstdint>
@@ -21,6 +20,9 @@
 #include "mechapunk/sim/World.hpp"
 
 namespace mechapunk::sim {
+
+// Whether goods take the place of what this sector pays for supplies.
+[[nodiscard]] bool BuysSupplies(Sector sector);
 
 class TradeRules {
 public:
@@ -71,10 +73,11 @@ public:
         bool served{true};
     };
     [[nodiscard]] Basket FillBag(Robot& robot, const Room& shop);
-    // Home again: the bag is unpacked and what is needed is used.
+    // Unpacks the bag and uses what is needed.
     void ComeHome(Robot& robot);
-    // A shift is over: the workplace's tool has worn.
-    void WearTool(const Robot& robot);
+    // The workplace's tool wears, an office's staff uses its supplies.
+    void EndShift(Robot& robot);
+    void Refresh(Robot& robot, EntityId room);  // With what is there.
 
     // Goods from abroad, in TradeCustoms.cpp.
     // REQ-323

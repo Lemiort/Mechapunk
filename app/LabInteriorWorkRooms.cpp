@@ -97,6 +97,7 @@ void DeskLine(Unit& unit) {
 
 // Pods of four desks, two facing two, a chair at each.
 void Office(Unit& unit) {
+    SupplyShelf(unit);
     if (std::min(unit.Room().Width(), unit.Room().Depth()) < 4.5F) {
         DeskLine(unit);
         return;
@@ -112,14 +113,14 @@ void Office(Unit& unit) {
         }
     });
     if (std::min(unit.Room().Width(), unit.Room().Depth()) < 8.5F) {
-        DeskLine(unit);  // A small zone's few pods and what fits by its windows.
+        DeskLine(unit);  // What fits by the windows.
     }
     const LabRect& r = unit.Room();
     unit.Place(Ornament::Plant, r.x0 + 1.2F, r.z0 + 1.2F, Face::Window);
     unit.Place(Ornament::Plant, r.x1 - 1.2F, r.z1 - 1.2F, Face::Door);
 }
 
-// A table for six and a screen on the far wall.
+// A table for six, a screen on the far wall.
 void Meeting(Unit& unit) {
     const LabRect& r = unit.Room();
     const float u = (r.x0 + r.x1) * 0.5F;

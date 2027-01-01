@@ -25,7 +25,7 @@ struct GoodTarget {
     Good good;
     std::int64_t count{};
     // Of a big shop's stock, what it buys at any cost, abroad too; the rest is
-    // for money to spare. Of anything else, all.
+    // for money to spare. Of an office's supplies nothing, of anything else all.
     std::int64_t least{count};
 };
 
