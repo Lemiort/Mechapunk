@@ -101,7 +101,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | site-style | 11k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `City.hpp`, `SiteStyleTests.cpp` |
 | view-robots | 21k | `CityView.hpp`, `CityViewInternal.hpp`, `CityRobots.cpp`, `Metro.hpp` |
 | view-drivers | 20k | `CityView.hpp`, `CityViewInternal.hpp`, `CityDrivers.cpp`, `DriverPlan.hpp`, `Metro.hpp` |
-| floor-rooms | 23k | `FloorRooms.hpp`, `FloorRooms.cpp`, `FloorRoomsTests.cpp`, `Interior.hpp`, `InteriorCut.hpp`, `BuildingKit.hpp`, `LabPlan.hpp`, `Props.hpp`, `City.hpp` |
+| floor-rooms | 24k | `FloorRooms.hpp`, `FloorRooms.cpp`, `FloorRoomsTests.cpp`, `Interior.hpp`, `InteriorCut.hpp`, `BuildingKit.hpp`, `LabPlan.hpp`, `Props.hpp`, `City.hpp` |
 | plan-ways | 24k | `PlanWays.hpp`, `PlanWays.cpp`, `PlanWaysTests.cpp`, `PlanDetours.hpp`, `LabPlan.hpp`, `KitPlan.hpp` |
 | plan-detours | 10k | `PlanDetours.hpp`, `PlanDetours.cpp`, `PlanWays.hpp`, `LabPlan.hpp` |
 | view-metro | 20k | `CityView.hpp`, `CityViewInternal.hpp`, `CityMetroInternal.hpp`, `CityMetro.cpp`, `CityDepots.cpp`, `Metro.hpp` |
@@ -238,7 +238,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | object-panels | 3k | `ObjectPanels.hpp`, `ObjectPanels.cpp`, `BuildingLab.hpp`, `ViewerMain.cpp` |
 | centre-look | 10k | `CentreLook.hpp`, `CentreLook.cpp`, `CentreLookTests.cpp`, `CityHallKitTests.cpp` |
 | square-spots | 14k | `SquareSpots.hpp`, `SquareSpots.cpp`, `SquareCrowd.hpp`, `SquareCrowd.cpp`, `CitySquare.cpp`, `SquareSpotsTests.cpp`, `SquareCrowdTests.cpp` |
-| room-spots | 9k | `RoomSpots.hpp`, `RoomSpots.cpp`, `Interior.hpp`, `SimulationHost.hpp`, `RoomSpotsTests.cpp` |
+| room-spots | 10k | `RoomSpots.hpp`, `RoomSpots.cpp`, `Interior.hpp`, `SimulationHost.hpp`, `RoomSpotsTests.cpp` |
 | square-life | 9k | `CentreSettings.hpp`, `Venues.hpp`, `Weather.hpp`, `Performance.hpp`, `SquareLife.cpp`, `SquareLifeTests.cpp`, `SquareMusicTests.cpp` |
 | intercity-train | 6k | `IntercityTrain.hpp`, `IntercityTrain.cpp`, `IntercityTrainTests.cpp`, `ModelBounds.hpp` |
 | intercity | 9k | `Intercity.hpp`, `CentreSettings.hpp`, `Guideway.hpp`, `Intercity.cpp`, `IntercityTests.cpp` |

@@ -57,7 +57,10 @@ struct RoomPlan {
     // the bar, at the till, by the lifts.
     std::size_t staffSpots{0};
     bool home{false};
-    std::size_t sought{0};  // So many first spots guests take before others. REQ-347
+    // So many first spots are the best: a shop's guests take them before
+    // others, in a workplace its workers. REQ-347 REQ-358
+    std::size_t sought{0};
+    bool workplace{false};
     // The stock room that is this room's too, as `minimum` and `maximum`.
     // REQ-356
     struct Store {

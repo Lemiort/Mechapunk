@@ -5,9 +5,9 @@ The same tree gives the same report: no timestamps, every list sorted.
 
 ## 1. Project health
 
-- REQs in the registry: 355 (348 implemented rules, 6 open, 1 paused)
-- Code coverage: 325 of 326 rules with code of their own (99.7%) carry an implementation tag
-- Test coverage: 310 of 310 testable rules (100.0%) carry a test tag; 0 are genuine test gaps
+- REQs in the registry: 356 (349 implemented rules, 6 open, 1 paused)
+- Code coverage: 326 of 327 rules with code of their own (99.7%) carry an implementation tag
+- Test coverage: 311 of 311 testable rules (100.0%) carry a test tag; 0 are genuine test gaps
 - No test expected: 21 visual rules, checked by eye, 3 measured rules, checked by a script, and 14 retired-save or historical-proof rules
 
 ### Anomalies
@@ -75,7 +75,7 @@ Covered counts a rule with both a code tag and a test tag, plus the test-side ru
 | graphics-settings.md | 6 | 0 | 6 | 6 | 0 | 6/6 (100%) |
 | metro.md | 28 | 0 | 26 | 26 | 1 | 26/27 (96%) |
 | quality.md | 4 | 0 | 4 | 1 | 3 | 1/1 (100%) |
-| rendering-and-weather.md | 22 | 0 | 22 | 12 | 9 | 12/13 (92%) |
+| rendering-and-weather.md | 23 | 0 | 23 | 13 | 9 | 13/14 (93%) |
 | robots-and-bodies.md | 22 | 2 | 22 | 22 | 0 | 22/22 (100%) |
 | shell-and-updater.md | 23 | 0 | 23 | 20 | 3 | 20/20 (100%) |
 | simulation-speed.md | 8 | 0 | 8 | 8 | 0 | 8/8 (100%) |
@@ -83,7 +83,7 @@ Covered counts a rule with both a code tag and a test tag, plus the test-side ru
 | testing-and-tooling.md | 10 | 1 | 6 | 10 | 0 | 10/10 (100%) |
 | ui-and-chronicle.md | 19 | 0 | 19 | 14 | 5 | 14/14 (100%) |
 | walks-and-routes.md | 19 | 0 | 18 | 19 | 0 | 18/19 (95%) |
-| **All files** | 348 | 7 | 330 | 310 | 24 | 308/324 (95%) |
+| **All files** | 349 | 7 | 331 | 311 | 24 | 309/325 (95%) |
 
 ## 4. Traceability matrix
 
@@ -307,13 +307,13 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ-329 | Implemented | Goods in store are seen as cartons (user, 2026-12-30). One standard cardboard box stands for everything that is stored, carried or for sale; a thing i… | `app/CartonRooms.cpp:1`, `app/CartonRooms.hpp:6`, `app/CartonShelves.cpp:1`, `app/CartonShelves.hpp:7`, `app/CityCartons.cpp:4` +5 more | `tests/CartonRoomsTests.cpp:1`, `tests/CartonShelvesTests.cpp:1`, `tests/SimulationHostTests.cpp:377`, `tests/SimulationHostTests.cpp:403` |
 | REQ-330 | Implemented | Warehouses are a business (user, 2026-12-30). A company builds a warehouse because it expects to earn from it, not for the number of robots, and of th… | `sim/include/mechapunk/sim/Trade.hpp:126`, `sim/include/mechapunk/sim/TradeSettings.hpp:105`, `sim/include/mechapunk/sim/WarehouseBooks.hpp:4`, `sim/include/mechapunk/sim/WarehouseBooks.hpp:17`, `sim/include/mechapunk/sim/WarehouseBooks.hpp:30` +15 more | `tests/CourierFirmsTests.cpp:85`, `tests/GoodsListsTests.cpp:64`, `tests/LabWorkInteriorTests.cpp:132` |
 | REQ-334 | Implemented | What stands on a shelf is the room's own (user, 2026-12-31: real storage, no mocks). Shop shelves and back bars are modelled bare; an open floor shows… | `app/CartonRooms.hpp:6`, `app/CityCartons.cpp:4`, `app/LabInteriorShops.cpp:33`, `app/ShelfGoods.cpp:1`, `app/ShelfGoods.hpp:6` +2 more | `tests/CartonRoomsTests.cpp:104`, `tests/ShelfGoodsTests.cpp:1`, `tests/SimulationHostTests.cpp:403` |
-| REQ-335 | Implemented | A shop stocks by its shelves (user, 2026-12-31). For every five shelves that stand in it (`kShelvesPerStock`) a shop wants `items.shopGoods` each of s… | `sim/include/mechapunk/sim/Trade.hpp:193`, `sim/include/mechapunk/sim/TradeSettings.hpp:31`, `sim/include/mechapunk/sim/architect/RoomUnits.hpp:42`, `sim/include/mechapunk/sim/architect/RoomUnits.hpp:59`, `sim/include/mechapunk/sim/architect/RoomUnits.hpp:64` +7 more | `tests/BusinessRoomsTests.cpp:110`, `tests/ShopStockTests.cpp:1` |
-| REQ-336 | Implemented | The hall at the end of a mall's ground floor is a supermarket (user, 2026-12-31): a shop with an owner, staff and stock of its own, called by its mall… | `sim/include/mechapunk/sim/architect/RoomUnits.hpp:47`, `sim/src/CityFitOut.hpp:43`, `sim/src/CityFitOut.hpp:49`, `sim/src/Units.cpp:128`, `sim/src/architect/RoomUnits.cpp:70` +1 more | `tests/BusinessRoomsTests.cpp:240`, `tests/CityRulesTests.cpp:148`, `tests/CityVenueStyleTests.cpp:192` |
-| REQ-338 | Implemented | Every business is furnished for its trade, and a mall's depth is its shops' (user, 2027-01-01). `SetTrades` gives an arcade rows of arcade machines, a… | `sim/src/architect/RoomUnits.cpp:60`, `app/LabInteriorShops.cpp:217` | `tests/BusinessRoomsTests.cpp:169`, `tests/BusinessRoomsTests.cpp:211` |
+| REQ-335 | Implemented | A shop stocks by its shelves (user, 2026-12-31). For every five shelves that stand in it (`kShelvesPerStock`) a shop wants `items.shopGoods` each of s… | `sim/include/mechapunk/sim/Trade.hpp:193`, `sim/include/mechapunk/sim/TradeSettings.hpp:31`, `sim/include/mechapunk/sim/architect/RoomUnits.hpp:42`, `sim/include/mechapunk/sim/architect/RoomUnits.hpp:59`, `sim/include/mechapunk/sim/architect/RoomUnits.hpp:64` +7 more | `tests/BusinessRoomsTests.cpp:111`, `tests/ShopStockTests.cpp:1` |
+| REQ-336 | Implemented | The hall at the end of a mall's ground floor is a supermarket (user, 2026-12-31): a shop with an owner, staff and stock of its own, called by its mall… | `sim/include/mechapunk/sim/architect/RoomUnits.hpp:47`, `sim/src/CityFitOut.hpp:43`, `sim/src/CityFitOut.hpp:49`, `sim/src/Units.cpp:128`, `sim/src/architect/RoomUnits.cpp:70` +1 more | `tests/BusinessRoomsTests.cpp:241`, `tests/CityRulesTests.cpp:148`, `tests/CityVenueStyleTests.cpp:192` |
+| REQ-338 | Implemented | Every business is furnished for its trade, and a mall's depth is its shops' (user, 2027-01-01). `SetTrades` gives an arcade rows of arcade machines, a… | `sim/src/architect/RoomUnits.cpp:60`, `app/LabInteriorShops.cpp:217` | `tests/BusinessRoomsTests.cpp:170`, `tests/BusinessRoomsTests.cpp:212` |
 | REQ-339 | Implemented | Offices keep supplies for their staff (user, 2027-01-01). Office floors and a factory's works offices (`IsOffice`) want for each of their places what… | `sim/src/TradeUse.cpp:185`, `sim/src/architect/RoomUnits.cpp:192`, `app/LabInteriorOfficeRooms.cpp:168` | `tests/CartonRoomsTests.cpp:133`, `tests/OfficeSuppliesTests.cpp:1`, `tests/ShopStockTests.cpp:163` |
-| REQ-347 | Implemented | Shopping is seen (user, 2027-01-01). Customers stand at a shop's shelves, facing them, two places to a shelf and no more than the shop takes guests; o… | `app/CityView.cpp:611`, `app/FloorRooms.cpp:48`, `app/FloorRooms.cpp:267`, `app/RobotCast.hpp:28`, `app/RobotHand.cpp:1` +3 more | `tests/RobotHandTests.cpp:1`, `tests/RoomSpotsTests.cpp:122` |
+| REQ-347 | Implemented | Shopping is seen (user, 2027-01-01). Customers stand at a shop's shelves, facing them, two places to a shelf and no more than the shop takes guests; o… | `app/CityView.cpp:611`, `app/FloorRooms.cpp:49`, `app/FloorRooms.cpp:295`, `app/RobotCast.hpp:28`, `app/RobotHand.cpp:1` +3 more | `tests/RobotHandTests.cpp:1`, `tests/RoomSpotsTests.cpp:180` |
 | REQ-348 | Implemented | A box that was begun stands open (user, 2027-01-01). Of each kind the carton that is not full has no lid and a low front, and a thing in it for each u… | `app/CartonShelves.cpp:134`, `app/CartonShelves.hpp:58`, `app/CartonShelves.hpp:65`, `app/CityCartons.cpp:27`, `app/SimulationHost.hpp:211` | `tests/CartonShelvesTests.cpp:235`, `tests/ShelfGoodsTests.cpp:82`, `tests/SimulationHostTests.cpp:455` |
-| REQ-356 | Implemented | A storeroom is somebody's (user, 2027-01-01). The plan names the unit each stock room belongs to (`LabUnit::storeOf`): in a mall the shop before it, w… | `sim/src/architect/LabInteriorCivic.cpp:34`, `sim/src/architect/LabInteriorMall.cpp:250`, `app/CartonRooms.cpp:135`, `app/CityInteriors.cpp:370`, `app/Interior.hpp:62` +1 more | `tests/BusinessRoomsTests.cpp:240`, `tests/CityHallInteriorTests.cpp:242` |
+| REQ-356 | Implemented | A storeroom is somebody's (user, 2027-01-01). The plan names the unit each stock room belongs to (`LabUnit::storeOf`): in a mall the shop before it, w… | `sim/src/architect/LabInteriorCivic.cpp:34`, `sim/src/architect/LabInteriorMall.cpp:250`, `app/CartonRooms.cpp:139`, `app/CityInteriors.cpp:370`, `app/Interior.hpp:65` +1 more | `tests/BusinessRoomsTests.cpp:241`, `tests/CityHallInteriorTests.cpp:242` |
 | REQ-357 | Implemented | Goods in store can be selected (user, 2027-01-01). A click on a box in the open building, or on a bottle on a back bar, selects it unless a robot, a t… | `app/CartonShelves.hpp:44`, `app/CityCartons.cpp:51`, `app/CityPicking.cpp:88`, `app/CityView.hpp:129`, `app/GoodsLists.cpp:79` +8 more | `tests/PauseMenuTests.cpp:148`, `tests/PickChoiceTests.cpp:38`, `tests/SimulationHostTests.cpp:475`, `tests/StoredBoxesTests.cpp:1` |
 
 ### graphics-settings.md
@@ -376,7 +376,7 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ-133 | Implemented | Save format v73: a construction-raised building records the home demand each floor's plan read (a floor-to-demand list, empty for generated buildings)… | `sim/include/mechapunk/sim/City.hpp:109`, `sim/src/ConstructionFloors.cpp:51` | `tests/SaveTests.cpp:117` |
 | REQ-134 | Implemented | [visual] Opening a building re-plans its interior as the sim cut it and draws the lab's cutaway - walls, doors and furniture at the cut height - repla… | `app/CityInteriors.cpp:276` | visual |
 | REQ-135 | Implemented | Room picking tiles are the plan's unit rectangles; each saved home or store room's unit index matches its floor's re-planned units by class/shop. | `app/CityInteriors.cpp:341` | `tests/InteriorCutTests.cpp:113` |
-| REQ-136 | Implemented | Robots stand at the room's furniture: residents sleep on beds, sitters on sofas or chairs, workers at desks or before workbenches and machines, facing… | `app/FloorRooms.cpp:48` | `tests/PlaceRulesTests.cpp:59` |
+| REQ-136 | Implemented | Robots stand at the room's furniture: residents sleep on beds, sitters on sofas or chairs, workers at desks or before workbenches and machines, facing… | `app/FloorRooms.cpp:49` | `tests/PlaceRulesTests.cpp:59` |
 | REQ-137 | Implemented | Every room's way runs from its spot through the unit door, floor openings, the core, the stair and the lobby out to the pavement, crossing no wall. | `app/PlanWays.hpp:68` | `tests/PlanWaysTests.cpp:59`, `tests/PlanWaysTests.cpp:199` |
 | REQ-138 | Implemented | [visual] The cutaway's massing walls, slab, lamps and lift cars are drawn from the kit pieces and the plan's shafts; the open floor's window glass is… | `app/CityInteriors.cpp:305` | visual |
 | REQ-139 | Implemented | [historical-proof] The old floor-plan pipeline (Interior*, Massing, Plates, PlanFloor) is deleted; rooms, spots, tiles and ways come from the re-plann… | `app/FloorRooms.cpp:1` | — |
@@ -394,7 +394,8 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ-216 | Implemented | The hospital's lit cross stays neon (its ad is cleared - the cross is the hospital's own sign). | `app/BuildingFeatures.cpp:292` | `tests/FacadeRulesTests.cpp:232` |
 | REQ-217 | Implemented | [visual] Posters are lit materials: emissive glows at night (SetGlow scales it), metallic 0, roughness 0.4, outdoors so rain wets them; a file that di… | `app/MaterialPalette.cpp:192` | visual |
 | REQ-218 | Implemented | Billboards stand on some roofs only: KitParams::billboardChance (default 0.1) rolls the building's seed, and ~10% of roofs carry one; dishes and anten… | `app/BuildingFeatures.cpp:160` | `tests/BuildingKitTests.cpp:313` |
-| REQ-332 | Implemented | Everyone who sleeps in a home has a bed and a place by day of its own there, never another's, and lies in the middle of the bed; a studio whose alcove… | `app/FloorRooms.cpp:281`, `app/LabInteriorRooms.cpp:228` | `tests/FloorRoomsTests.cpp:194` |
+| REQ-332 | Implemented | Everyone who sleeps in a home has a bed and a place by day of its own there, never another's, and lies in the middle of the bed; a studio whose alcove… | `app/FloorRooms.cpp:309`, `app/LabInteriorRooms.cpp:228` | `tests/FloorRoomsTests.cpp:194` |
+| REQ-358 | Implemented | Nobody stands in another (user, 2027-01-01: robots picked the same place in shops). Places in a room are at least 0.5 m apart, and 0.38 m where a full… | `app/FloorRooms.cpp:165`, `app/FloorRooms.cpp:177`, `app/FloorRooms.cpp:285`, `app/FloorRooms.cpp:335`, `app/RoomSpots.cpp:148` | `tests/BusinessRoomsTests.cpp:283`, `tests/RoomSpotsTests.cpp:122`, `tests/RoomSpotsTests.cpp:156` |
 
 ### robots-and-bodies.md
 
@@ -544,7 +545,7 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ-162 | Implemented | Cars serve the new floors of a building raised while they run; test Elevators.CarsFollowTheBuilding. | `sim/src/Construction.cpp:122` | `tests/ElevatorTests.cpp:223` |
 | REQ-340 | Implemented | The camera stays with a followed robot inside buildings (user, 2027-01-01: it stopped at the entrance until the robot had reached its room). `CityView… | `app/CityRobots.cpp:246`, `app/CityRoutes.cpp:47`, `app/GameSelection.cpp:142`, `app/Selection.hpp:115`, `app/WalkPoint.hpp:28` | `tests/SelectionTests.cpp:77`, `tests/SelectionTests.cpp:95`, `tests/SelectionTests.cpp:109` |
 | REQ-341 | Implemented | No leap at steps without time. The simulation gives no time to the way through a shop's street door and to some station stairs, so a robot vanished at… | `app/CityRoutes.cpp:249`, `app/StepSpan.hpp:26` | `tests/StepSpanTests.cpp:40`, `tests/StepSpanTests.cpp:48`, `tests/StepSpanTests.cpp:56`, `tests/StepSpanTests.cpp:65` |
-| REQ-352 | Implemented | Robots climb stairs (user, 2027-01-01: the walk was played on them, and the way dropped a whole storey on one flight). `StairPoints` gives the half la… | `app/CityRobots.cpp:358`, `app/CityViewInternal.hpp:50`, `app/Interior.hpp:76`, `app/LabInteriorWalls.cpp:353`, `app/PlanWays.cpp:72` +6 more | `tests/StairStepsTests.cpp:1` |
+| REQ-352 | Implemented | Robots climb stairs (user, 2027-01-01: the walk was played on them, and the way dropped a whole storey on one flight). `StairPoints` gives the half la… | `app/CityRobots.cpp:358`, `app/CityViewInternal.hpp:50`, `app/Interior.hpp:79`, `app/LabInteriorWalls.cpp:353`, `app/PlanWays.cpp:72` +6 more | `tests/StairStepsTests.cpp:1` |
 | REQ-353 | Implemented | Who is carried or waits stands (user, 2027-01-01: legs walked in a moving lift). `ActOnTheWay`: a robot without speed of its own - in a lift, at its d… | `app/RobotMotion.hpp:15` | `tests/StairStepsTests.cpp:2` |
 | REQ-354 | Implemented | To the lift a robot goes from the hall straight to the doors (user, 2027-01-01: it walked to the head of the stairs first). A way to or from a lift on… | `app/CityRoutes.cpp:172`, `app/RouteWalks.hpp:248`, `app/RouteWalks.hpp:313` | `tests/LiftTests.cpp:92` |
 | REQ-355 | Implemented | Elevators come when called (user, 2027-01-01). A robot calls when it has walked to the doors (30 s through the lobby, 6 s across an upper hall; `nav`… | `sim/include/mechapunk/sim/Elevators.hpp:3`, `sim/include/mechapunk/sim/Route.hpp:110`, `sim/include/mechapunk/sim/Settings.hpp:750`, `sim/include/mechapunk/sim/World.hpp:634`, `sim/src/Elevators.cpp:82` +12 more | `tests/ElevatorTests.cpp:71`, `tests/ElevatorTests.cpp:80`, `tests/ElevatorTests.cpp:96`, `tests/ElevatorTests.cpp:118`, `tests/ElevatorTests.cpp:144` +12 more |

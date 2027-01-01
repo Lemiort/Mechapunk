@@ -63,7 +63,11 @@ CartonLoad CartonsInRooms(const sim::Building& building, const InteriorReplan& r
         std::vector<KitPiece> pieces = read.pieces;
         std::ranges::copy_if(massing, std::back_inserter(pieces), &KitPiece::door);
         const float top = (static_cast<float>(at) * read.params.floorHeight) + read.params.slabThickness;
-        return FloorPallets(plan, people, pieces, way, DrawnFloorOf(building, at), at, top, most);
+        // Clear of every place; of the spare ones only where there is room, or
+        // the goods would not be seen at all. REQ-358
+        const std::vector<LabRect> drawn = DrawnFloorOf(building, at);
+        std::vector<LoadedPallet> clear = FloorPallets(plan, plan.spots.size(), pieces, way, drawn, at, top, most);
+        return clear.empty() ? FloorPallets(plan, people, pieces, way, drawn, at, top, most) : clear;
     };
     const auto roomOf = [&](std::uint64_t id) { return std::ranges::find(building.rooms, sim::EntityId{id}, &sim::Room::id); };
     // Only makers' goods stand in the hall: a bar in a shed has its own, and

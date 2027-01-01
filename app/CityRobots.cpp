@@ -111,7 +111,7 @@ std::size_t CityView::SpotFor(sim::EntityId robot, sim::EntityId room, bool home
         const std::size_t resident = found != residentIndex_.end() ? found->second : 0;
         return std::min<std::size_t>((2 * resident) + (night ? 0 : 1), count - 1);
     }
-    if (const auto found = spots_.Find(robot.value, room); found && *found >= first && *found < last) {
+    if (const auto found = spots_.Find(robot.value, room); found && *found < count) {
         return *found;
     }
     return first + (static_cast<std::size_t>((robot.value * 2654435761ULL) >> 11U) % (last - first));

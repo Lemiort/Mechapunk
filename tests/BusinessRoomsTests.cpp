@@ -12,6 +12,7 @@
 #include "FloorRooms.hpp"
 #include "Interior.hpp"
 #include "InteriorCut.hpp"
+#include "RoomSpots.hpp"
 #include "ShelfGoods.hpp"
 #include "mechapunk/sim/World.hpp"
 #include "mechapunk/sim/architect/BuildingPlan.hpp"
@@ -277,4 +278,61 @@ TEST(BusinessRooms, AMallsStockRoomsOpenIntoTheirShops) {
         }
     }
     EXPECT_GT(stores, 2);
+}
+
+// REQ-358
+TEST(BusinessRooms, NobodyStandsInAnother) {
+    sim::World world = sim::World::Generate({.seed = 2, .robots = 3000});
+    struct Floor {
+        std::vector<RoomPlan> rooms;
+        RoomSpots spots;
+    };
+    std::vector<Floor> floors;
+    for (const sim::Building& building : world.State().city.buildings) {
+        const InteriorReplan replan = ReplanInterior(building, {});
+        for (std::uint32_t floor = 0; floor < replan.floorRead.size(); ++floor) {
+            std::vector<RoomPlan> rooms = RoomsOfFloor(building, replan, floor);
+            std::erase_if(rooms, [](const RoomPlan& room) { return room.home || room.spots.empty(); });
+            if (!rooms.empty()) {
+                floors.push_back({.rooms = std::move(rooms), .spots = {}});
+            }
+        }
+    }
+    std::size_t met = 0;
+    for (int hour = 0; hour < 24; ++hour) {
+        world.RunFor(60);
+        std::vector<RobotFrame> robots;
+        for (const sim::Robot& robot : world.State().robots) {
+            RobotFrame frame;
+            frame.id = robot.id;
+            frame.activity = robot.activity;
+            frame.location = robot.location;
+            frame.destination = robot.destination;
+            frame.workspace = robot.workspace;
+            robots.push_back(frame);
+        }
+        for (Floor& floor : floors) {
+            std::vector<const RoomPlan*> seen;
+            for (const RoomPlan& room : floor.rooms) {
+                seen.push_back(&room);
+            }
+            floor.spots = AssignRoomSpots(RobotsNear(robots, seen, floor.spots), seen, {}, floor.spots);
+            for (const RoomPlan& room : floor.rooms) {
+                std::vector<glm::vec3> places;
+                for (const auto& [robot, taken] : floor.spots.taken) {
+                    if (taken.room == room.room) {
+                        places.push_back(room.spots.at(taken.spot).position);
+                    }
+                }
+                met += places.size();
+                for (std::size_t a = 0; a < places.size(); ++a) {
+                    for (std::size_t b = a + 1; b < places.size(); ++b) {
+                        EXPECT_GT(std::hypot(places[a].x - places[b].x, places[a].z - places[b].z), 0.37F)
+                            << "room " << room.room.value << " at " << hour;
+                    }
+                }
+            }
+        }
+    }
+    EXPECT_GT(met, 2000U);
 }

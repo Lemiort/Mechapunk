@@ -1,13 +1,29 @@
 #include "RoomSpots.hpp"
 
 #include <algorithm>
+#include <array>
 #include <cstddef>
-#include <functional>
 #include <unordered_set>
 
 #include "SquareSpots.hpp"
 
 namespace mechapunk {
+
+namespace {
+
+// The free spot of [from, to) at or after the robot's favourite, going round.
+std::optional<std::size_t> FreeSpot(const std::vector<bool>& taken, std::size_t from, std::size_t to,
+                                    std::size_t favourite) {
+    for (std::size_t step = 0; from < to && step < to - from; ++step) {
+        const std::size_t candidate = from + ((favourite + step) % (to - from));
+        if (!taken[candidate]) {
+            return candidate;
+        }
+    }
+    return std::nullopt;
+}
+
+}  // namespace
 
 std::optional<std::size_t> RoomSpots::Find(std::uint64_t robot, sim::EntityId room) const {
     for (const auto* spots : {&leaving, &taken}) {
@@ -60,12 +76,16 @@ RoomSpots AssignRoomSpots(std::span<const RobotFrame* const> robots, const std::
     std::unordered_map<std::uint64_t, std::size_t> spotCounts;
     std::unordered_map<std::uint64_t, std::size_t> staffCounts;
     std::unordered_map<std::uint64_t, std::size_t> sought;
+    std::unordered_set<std::uint64_t> workplaces;
     for (const RoomPlan* room : rooms) {
         if (!room->home && !room->spots.empty()) {
             visitors[room->room.value];
             spotCounts[room->room.value] = room->spots.size();
             staffCounts[room->room.value] = room->staffSpots;
             sought[room->room.value] = room->sought;
+            if (room->workplace) {
+                workplaces.insert(room->room.value);
+            }
         }
     }
     // Robots at, or on their way to, the venue they work at.
@@ -102,8 +122,7 @@ RoomSpots AssignRoomSpots(std::span<const RobotFrame* const> robots, const std::
         // Robots keep the spots they already had.
         for (const auto& [arrives, id] : guests) {
             const auto had = before.Find(id, room);
-            const auto [first, last] = SpotRange(count, staffSpots, staff.contains(id));
-            if (had && *had >= first && *had < last && !taken[*had]) {
+            if (had && *had < count && !taken[*had]) {
                 taken[*had] = true;
                 next.taken[id] = {.room = room, .spot = *had};
             } else {
@@ -121,26 +140,29 @@ RoomSpots AssignRoomSpots(std::span<const RobotFrame* const> robots, const std::
         }
         // Newcomers take their favourite free spot, or the next free one.
         for (const std::uint64_t id : newcomers) {
-            auto [first, last] = SpotRange(count, staffSpots, staff.contains(id));
-            // REQ-347
-            const std::size_t best = std::min(first + sought.at(roomValue), last);
-            if (!staff.contains(id) && std::any_of(taken.begin() + static_cast<std::ptrdiff_t>(first), taken.begin() + static_cast<std::ptrdiff_t>(best), std::logical_not{})) {
-                last = best;
-            }
-            const std::size_t range = last - first;
-            const std::size_t favourite =
-                static_cast<std::size_t>((id * 2654435761ULL) >> 11U) % range;
-            std::size_t spot = first + favourite;
-            for (std::size_t step = 0; step < range; ++step) {
-                const std::size_t candidate = first + ((favourite + step) % range);
-                if (!taken[candidate]) {
-                    spot = candidate;
+            const bool works = staff.contains(id);
+            const auto [first, last] = SpotRange(count, staffSpots, works);
+            // Their own places first; when those are full, whatever is free:
+            // at a shop's shelves guests before staff, at the machines and
+            // desks of a workplace its workers before couriers.
+            // REQ-347 REQ-358
+            const std::size_t counter = staffSpots < count ? count - staffSpots : count;
+            const std::size_t best = std::min(sought.at(roomValue), counter);
+            const std::pair bestSpots{std::size_t{0}, best};
+            const std::pair others{best, counter};
+            const bool itsBest = works == workplaces.contains(roomValue);
+            const std::array ranges{works ? std::pair{counter, count} : std::pair{count, count},
+                                    itsBest ? bestSpots : others, itsBest ? others : bestSpots,
+                                    std::pair{counter, count}};
+            const std::size_t favourite = static_cast<std::size_t>((id * 2654435761ULL) >> 11U);
+            std::size_t spot = first + (favourite % (last - first));
+            for (const auto& [from, to] : ranges) {
+                if (const auto free = FreeSpot(taken, from, to, favourite)) {
+                    spot = *free;
                     break;
                 }
             }
-            if (spot < count) {
-                taken[spot] = true;
-            }
+            taken[spot] = true;
             next.taken[id] = {.room = room, .spot = spot};
         }
     }

@@ -26,6 +26,7 @@
 
 #include "BuildingKit.hpp"
 #include "PlanWays.hpp"
+#include "mechapunk/sim/Venues.hpp"
 #include "mechapunk/sim/architect/BuildingPlan.hpp"
 #include "mechapunk/sim/architect/KitPlan.hpp"
 
@@ -156,33 +157,50 @@ bool OnFloor(std::span<const LabRect> rects, float x, float z) {
 // band is kept clear of furniture by the placer (LabFurnish.hpp).
 constexpr float kDoorInside = 0.6F;
 
+// Metres between two places, and in a full house.
+constexpr float kApart = 0.5F;
+constexpr float kShoulder = 0.38F;
+
+// Whether a robot at `at` would stand in one that has a place of `spots`.
+// REQ-358
+bool TooNear(std::span<const Spot> spots, const glm::vec3& at, float apart = kApart) {
+    return std::ranges::any_of(spots, [&](const Spot& other) {
+        return std::hypot(other.position.x - at.x, other.position.z - at.z) < apart;
+    });
+}
+
 // The unit's free floor holds the room's remaining occupants, standing 0.6 m
 // apart and facing the door: grid points inside the unit's rectangle and on
-// the drawn floor (`OnFloor`), clear of every wall and of every piece of the
-// floor.
+// the drawn floor (`OnFloor`), clear of every wall, of every piece of the
+// floor and of the places in `spots` and `others`. A full house fills the
+// gaps between them, and at last stands shoulder to shoulder.
+// REQ-358
 void FillFree(std::vector<Spot>& spots, const LabRect& rect,
               std::span<const LabRect> plate,
               std::span<const KitPiece* const> walls,
               std::span<const KitPiece* const> pieces, const glm::vec3& door,
-              std::size_t wanted) {
-    constexpr float kPitch = 0.6F;
+              std::size_t wanted, std::span<const Spot> others = {}) {
     constexpr float kInset = 0.35F;
     if (rect.Width() < 2.0F * kInset || rect.Depth() < 2.0F * kInset) {
         return;
     }
-    for (float z = rect.z0 + kInset;
-         z <= rect.z1 - kInset && spots.size() < wanted; z += kPitch) {
-        for (float x = rect.x0 + kInset;
-             x <= rect.x1 - kInset && spots.size() < wanted; x += kPitch) {
-            if (AnyInside(walls, x, z) || AnyInside(pieces, x, z) ||
-                !OnFloor(plate, x, z)) {
-                continue;
+    struct Pass {
+        float pitch;
+        float apart;
+    };
+    for (const Pass pass : {Pass{0.6F, kApart}, Pass{0.15F, kApart}, Pass{0.15F, kShoulder}}) {
+        for (float z = rect.z0 + kInset; z <= rect.z1 - kInset && spots.size() < wanted; z += pass.pitch) {
+            for (float x = rect.x0 + kInset; x <= rect.x1 - kInset && spots.size() < wanted; x += pass.pitch) {
+                const glm::vec3 at{x, 0.0F, z};
+                if (TooNear(spots, at, pass.apart) || TooNear(others, at, pass.apart) || AnyInside(walls, x, z) ||
+                    AnyInside(pieces, x, z) || !OnFloor(plate, x, z)) {
+                    continue;
+                }
+                spots.push_back({.position = at,
+                                 .yawDegrees = glm::degrees(std::atan2(door.x - x, door.z - z)),
+                                 .pose = Pose::Standing,
+                                 .approach = {door}});
             }
-            spots.push_back({.position = {x, 0.0F, z},
-                             .yawDegrees =
-                                 glm::degrees(std::atan2(door.x - x, door.z - z)),
-                             .pose = Pose::Standing,
-                             .approach = {door}});
         }
     }
 }
@@ -263,6 +281,16 @@ void PatchRoom(RoomPlan& room, const sim::Room& source, const LabUnit& unit,
             }
         }
     }
+    // Chairs stand at desks and shelves face each other: one place of two.
+    // REQ-358
+    std::vector<Spot> apart;
+    for (const Spot& spot : working) {
+        if (!TooNear(beds, spot.position) && !TooNear(seats, spot.position) && !TooNear(counters, spot.position) &&
+            !TooNear(apart, spot.position)) {
+            apart.push_back(spot);
+        }
+    }
+    working = std::move(apart);
     // Of a big store's shelves as many as it has guests, all over the store.
     // REQ-347
     const bool shop = source.kind == sim::RoomKind::Shop;
@@ -281,7 +309,9 @@ void PatchRoom(RoomPlan& room, const sim::Room& source, const LabUnit& unit,
         // REQ-332
         const std::size_t sleepers = std::max<std::size_t>(beds.size(), source.capacity);
         std::vector<Spot> standing;
-        FillFree(standing, rect, plate, walls, furniture, door, sleepers);
+        std::vector<Spot> others = beds;
+        others.insert(others.end(), seats.begin(), seats.end());
+        FillFree(standing, rect, plate, walls, furniture, door, sleepers, others);
         seats.insert(seats.begin() + static_cast<std::ptrdiff_t>(std::min(seats.size(), sleepers)), standing.begin(),
                      standing.begin() + static_cast<std::ptrdiff_t>(std::min(standing.size(), sleepers - std::min(seats.size(), sleepers))));
         for (std::size_t index = beds.size(); index < std::min(sleepers, seats.size()); ++index) {
@@ -299,7 +329,17 @@ void PatchRoom(RoomPlan& room, const sim::Room& source, const LabUnit& unit,
     }
     spots.insert(spots.end(), working.begin(), working.end());
     room.sought = shop ? spots.size() : 0;
-    FillFree(spots, rect, plate, walls, furniture, door, source.capacity);
+    FillFree(spots, rect, plate, walls, furniture, door, source.capacity, counters);
+    // Then for the staff past the counters' places, and in a workplace for
+    // couriers, who come whenever they like; its own robots come first.
+    // REQ-358
+    constexpr std::size_t kCouriers = 24;
+    const bool workplace = source.kind == sim::RoomKind::Workspace;
+    if (workplace) {
+        room.sought = spots.size();
+        room.workplace = true;
+    }
+    FillFree(spots, rect, plate, walls, furniture, door, source.capacity + (workplace ? kCouriers : sim::JobsAt(source)), counters);
     spots.insert(spots.end(), counters.begin(), counters.end());
     room.spots = std::move(spots);
     room.staffSpots = counters.size();
@@ -398,7 +438,7 @@ std::vector<RoomPlan> RoomsOfFloor(const sim::Building& building, const Interior
                 PatchRoom(plan, room, floorPlan->units.at(*plan.unit), walls, furniture, drawn, rect);
             } else {
                 const glm::vec3 middle{(rect.x0 + rect.x1) * 0.5F, 0.0F, (rect.z0 + rect.z1) * 0.5F};
-                FillFree(plan.spots, rect, drawn, walls, furniture, middle, room.capacity);
+                FillFree(plan.spots, rect, drawn, walls, furniture, middle, room.capacity + sim::JobsAt(room));
             }
         }
         rooms.push_back(std::move(plan));

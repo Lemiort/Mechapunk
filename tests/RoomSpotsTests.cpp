@@ -119,6 +119,64 @@ TEST(RoomSpots, OnlyThoseWhoComeStayOrLeaveAreLookedAt) {
 }
 
 
+// REQ-358
+TEST(RoomSpots, MoreStaffThanTheCounterHoldsStandOnTheFloor) {
+    RoomPlan shop = Room(kBar, 12);
+    shop.staffSpots = 1;
+    shop.sought = 4;
+    std::vector<RobotFrame> robots;
+    for (std::uint64_t id = 1; id <= 12; ++id) {
+        robots.push_back(Inside(id * 7, kBar));
+        if (id > 7) {
+            robots.back().workspace = kBar;
+        }
+    }
+    // Four of the staff first: nobody in a guest's place at a shelf.
+    std::vector<RobotFrame> staff(robots.begin() + 8, robots.end());
+    RoomSpots spots = Assign(staff, {&shop}, kSquareRoom, {});
+    std::set<std::size_t> taken;
+    for (const RobotFrame& robot : staff) {
+        taken.insert(spots.Find(robot.id.value, kBar).value());
+    }
+    EXPECT_EQ(taken.size(), 4U);
+    EXPECT_GE(*taken.begin(), 4U);
+    EXPECT_TRUE(taken.contains(11U)) << "one is behind the counter";
+    // Then all: as many as there are places, and who had one keeps it.
+    const RoomSpots all = Assign(robots, {&shop}, kSquareRoom, spots);
+    taken.clear();
+    for (const RobotFrame& robot : robots) {
+        taken.insert(all.Find(robot.id.value, kBar).value());
+    }
+    EXPECT_EQ(taken.size(), 12U);
+    for (const RobotFrame& robot : staff) {
+        EXPECT_EQ(all.Find(robot.id.value, kBar), spots.Find(robot.id.value, kBar));
+    }
+}
+
+// REQ-358
+TEST(RoomSpots, CouriersLeaveTheWorkersTheirPlaces) {
+    RoomPlan hall = Room(kBar, 10);
+    hall.sought = 4;
+    hall.workplace = true;
+    std::vector<RobotFrame> robots;
+    for (std::uint64_t id = 1; id <= 3; ++id) {
+        robots.push_back(Inside(id * 7, kBar));
+    }
+    const RoomSpots couriers = Assign(robots, {&hall}, kSquareRoom, {});
+    for (std::uint64_t id = 4; id <= 7; ++id) {
+        robots.push_back(Inside(id * 7, kBar));
+        robots.back().workspace = kBar;
+    }
+    const RoomSpots spots = Assign(robots, {&hall}, kSquareRoom, couriers);
+    std::set<std::size_t> taken;
+    for (std::size_t at = 0; at < robots.size(); ++at) {
+        const std::size_t spot = spots.Find(robots[at].id.value, kBar).value();
+        EXPECT_EQ(spot < 4, at >= 3);
+        taken.insert(spot);
+    }
+    EXPECT_EQ(taken.size(), 7U);
+}
+
 // REQ-347
 TEST(RoomSpots, GuestsTakeTheSoughtSpotsFirst) {
     RoomPlan shop = Room(kBar, 20);
