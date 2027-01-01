@@ -30,6 +30,7 @@ struct PropPart {
     bool glows{false};
     // Furniture is matte unless it says.
     Finish finish{Finish::Matte};
+    Pattern pattern{Pattern::None};
 };
 
 // A piece of furniture or equipment made of boxes, standing on y = 0 with

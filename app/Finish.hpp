@@ -70,6 +70,9 @@ enum class Pattern : std::uint8_t {
     Grass,         // parks and verges
     Floor,         // laminate floors inside
     Fabric,        // upholstery: cushions, mattresses, padded seats
+    Wood,          // furniture, pallets, benches: the grain along their width
+    WoodUpright,   // the same, the grain up: wardrobes, legs, tree trunks
+    Cardboard,     // boxes and paper bags, their flutes upright
     Count
 };
 inline constexpr std::size_t kPatterns = static_cast<std::size_t>(Pattern::Count);

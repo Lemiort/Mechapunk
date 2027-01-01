@@ -3,7 +3,8 @@
 // REQ-359
 // What furniture and goods are made of: the colours and the finish of each
 // mesh inside a building, so that a table is wood, a basin ceramic and a box
-// cardboard, and only glass and bare metal mirror the room.
+// cardboard, and only glass and bare metal mirror the room. Bare wood shows its
+// grain and cardboard its fibres; painted wood is plain (REQ-360).
 
 #include <cstdint>
 #include <optional>
@@ -18,6 +19,7 @@ namespace mechapunk {
 struct Made {
     glm::vec3 color{1.0F};
     Finish finish{Finish::Matte};
+    Pattern pattern{Pattern::None};
 };
 // The body of a piece of furniture or of a thing in store; `index` picks one
 // of its few colours. Nothing for what belongs to the building itself.

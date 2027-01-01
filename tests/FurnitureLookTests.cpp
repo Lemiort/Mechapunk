@@ -42,5 +42,19 @@ TEST(FurnitureLook, BoxesAreCardboardWithPaperLabels) {
         ASSERT_TRUE(MadeOf(box, 0));
         EXPECT_EQ(MadeOf(box, 0)->finish, Finish::Paper);
         EXPECT_EQ(PrintOf(box), Finish::Paper);
+        EXPECT_EQ(MadeOf(box, 0)->pattern, Pattern::Cardboard);
     }
+}
+
+// REQ-360
+TEST(FurnitureLook, BareWoodShowsItsGrainAndPaintDoesNot) {
+    for (std::uint32_t index = 0; index < 12; ++index) {
+        EXPECT_EQ(MadeOf(Ornament::Table, index)->pattern, Pattern::Wood);
+        EXPECT_EQ(MadeOf(Ornament::BarCounter, index)->pattern, Pattern::Wood);
+        EXPECT_EQ(MadeOf(Ornament::Rack, index)->pattern, Pattern::None);
+        EXPECT_EQ(MadeOf(Ornament::Chair, index)->pattern, Pattern::None);
+    }
+    // Oak, white paint, walnut, sage paint: the grain of a tall piece runs up.
+    EXPECT_EQ(MadeOf(Ornament::Wardrobe, 0)->pattern, Pattern::WoodUpright);
+    EXPECT_EQ(MadeOf(Ornament::Wardrobe, 1)->pattern, Pattern::None);
 }

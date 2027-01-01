@@ -135,6 +135,8 @@ constexpr std::array kPatternFiles{
     PatternFile{Pattern::Grass, 2.0F, 1.0F},
     PatternFile{Pattern::Floor, 1.7F, 1.0F},
     PatternFile{Pattern::Fabric, 0.28F, 0.0F},
+    PatternFile{Pattern::Wood, 1.0F, 0.5F},
+    PatternFile{Pattern::Cardboard, 0.5F, 1.0F},
 };
 static_assert(kPatternFiles.size() == kPatternStems.size(),
               "the pattern table has one row per prepared stem, in its order");
@@ -189,6 +191,8 @@ void LoadPatterns(MaterialPalette& palette, const BootAssets* prepared) {
         spdlog::warn("surface textures off: {}", error.what());
         return;
     }
+    // The same wood; the shader turns its grain up. REQ-360
+    patterns.at(static_cast<std::size_t>(Pattern::WoodUpright)) = patterns.at(static_cast<std::size_t>(Pattern::Wood));
     palette.SetPatterns(std::move(plain), std::move(textured), std::move(patterns));
 }
 

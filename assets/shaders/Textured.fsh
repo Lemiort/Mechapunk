@@ -20,7 +20,8 @@ uniform vec3 emissiveColor;
 uniform float exposureScale;
 // x: texture repeats per world unit; y: how much of the texture's own hue
 // shows (0: its lightness alone, as grain under the surface's colour);
-// z: 1 outdoors, where rain wets it, 0 indoors.
+// z: 1 outdoors, where rain wets it, 0 indoors; w: 1 turns the texture a
+// quarter, so that a grain along the width runs up instead (REQ-360).
 uniform vec4 tiling = vec4(1.0);
 // How wet the city is from rain, 0 dry to 1 soaked (MaterialPalette).
 uniform float wetness = 0.0;
@@ -41,9 +42,10 @@ void main() {
     vec3 weights = pow(abs(face), vec3(8.0));
     weights /= max(weights.x + weights.y + weights.z, 1e-5);
     vec3 p = localPos * tiling.x;
-    vec2 uvX = p.zy;
-    vec2 uvY = p.xz;
-    vec2 uvZ = p.xy;
+    bool turned = tiling.w > 0.5;
+    vec2 uvX = turned ? p.yz : p.zy;
+    vec2 uvY = turned ? p.zx : p.xz;
+    vec2 uvZ = turned ? p.yx : p.xy;
 
     vec3 color = texture(colTexSampler, uvX).rgb * weights.x + texture(colTexSampler, uvY).rgb * weights.y +
                  texture(colTexSampler, uvZ).rgb * weights.z;
@@ -58,6 +60,11 @@ void main() {
     vec3 tX = texture(normTexSampler, uvX).xyz * 2.0 - 1.0;
     vec3 tY = texture(normTexSampler, uvY).xyz * 2.0 - 1.0;
     vec3 tZ = texture(normTexSampler, uvZ).xyz * 2.0 - 1.0;
+    if (turned) {
+        tX = tX.yxz;
+        tY = tY.yxz;
+        tZ = tZ.yxz;
+    }
     tX = vec3(tX.xy + n.zy, abs(tX.z) * n.x);
     tY = vec3(tY.xy + n.xz, abs(tY.z) * n.y);
     tZ = vec3(tZ.xy + n.xy, abs(tZ.z) * n.z);

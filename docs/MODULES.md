@@ -99,7 +99,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | view-lights | 18k | `CityView.hpp`, `CityViewInternal.hpp`, `CityLights.cpp`, `CitySky.cpp`, `CityInteriorsLights.cpp`, `SkyLights.hpp` |
 | view-massing | 16k | `CityView.hpp`, `CityViewInternal.hpp`, `CityMassing.cpp`, `BuildingPlan.hpp`, `KitLook.hpp` |
 | site-style | 11k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `City.hpp`, `SiteStyleTests.cpp` |
-| view-robots | 21k | `CityView.hpp`, `CityViewInternal.hpp`, `CityRobots.cpp`, `Metro.hpp` |
+| view-robots | 20k | `CityView.hpp`, `CityViewInternal.hpp`, `CityRobots.cpp`, `Metro.hpp` |
 | view-drivers | 20k | `CityView.hpp`, `CityViewInternal.hpp`, `CityDrivers.cpp`, `DriverPlan.hpp`, `Metro.hpp` |
 | floor-rooms | 24k | `FloorRooms.hpp`, `FloorRooms.cpp`, `FloorRoomsTests.cpp`, `Interior.hpp`, `InteriorCut.hpp`, `BuildingKit.hpp`, `LabPlan.hpp`, `Props.hpp`, `City.hpp` |
 | plan-ways | 24k | `PlanWays.hpp`, `PlanWays.cpp`, `PlanWaysTests.cpp`, `PlanDetours.hpp`, `LabPlan.hpp`, `KitPlan.hpp` |
@@ -144,7 +144,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | boot-assets | 5k | `BootAssets.hpp`, `BootAssets.cpp`, `ModelStoreTests.cpp` |
 | rendering | 23k | `GameRenderer.hpp`, `GameRenderer.cpp`, `SelectionOutline.hpp`, `SelectionOutline.cpp`, `Finish.hpp`, `Props.hpp`, `Props.cpp`, `ModelSet.hpp`, `Rain.hpp`, `Rain.cpp`, `OrbitCamera.hpp` |
 | palette | 2k | `MaterialPalette.cpp` |
-| furniture-look | 2k | `Finish.hpp`, `FurnitureLook.hpp`, `FurnitureLook.cpp`, `FurnitureLookTests.cpp` |
+| furniture-look | 3k | `Finish.hpp`, `FurnitureLook.hpp`, `FurnitureLook.cpp`, `FurnitureLookTests.cpp` |
 | interior-windows | 16k | `InteriorWindows.hpp`, `InteriorWindows.cpp`, `InteriorWindowLook.hpp`, `InteriorWindowLook.cpp`, `InteriorWindowTests.cpp`, `InteriorWindow.vsh`, `InteriorWindow.fsh`, `make_interior_atlas.py` |
 | ui | 20k | `main.cpp`, `Game.hpp`, `GameWindow.cpp`, `GameSelection.cpp`, `GamePanels.cpp`, `GameLookAt.cpp`, `SimulationHost.hpp`, `Platform.hpp` |
 | simulation-host | 22k | `PublishPolicy.hpp`, `SimulationHost.hpp`, `SimulationHost.cpp`, `PublishPolicyTests.cpp`, `SimulationHostTests.cpp` |
@@ -159,7 +159,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | ui-theme | 5k | `UiTheme.hpp`, `UiTheme.cpp`, `UiPanels.cpp` |
 | goods-pages | 10k | `GoodsLists.hpp`, `GoodsLists.cpp`, `InspectorGoods.cpp`, `InspectorInternal.hpp`, `GoodsListsTests.cpp` |
 | carton-rooms | 9k | `CartonRooms.hpp`, `CartonRooms.cpp`, `CityCartons.cpp`, `CartonShelves.hpp`, `FloorRooms.hpp`, `InteriorCut.hpp`, `CartonRoomsTests.cpp` |
-| carton-shelves | 13k | `CartonShelves.hpp`, `CartonShelves.cpp`, `CartonShelvesTests.cpp`, `KitLook.hpp`, `BuildingKit.hpp` |
+| carton-shelves | 14k | `CartonShelves.hpp`, `CartonShelves.cpp`, `CartonShelvesTests.cpp`, `KitLook.hpp`, `BuildingKit.hpp` |
 | business-rooms | 12k | `FloorRooms.hpp`, `InteriorCut.hpp`, `KitPlan.hpp`, `LabPlan.hpp`, `BusinessRoomsTests.cpp` |
 | shop-stock | 12k | `RoomUnits.hpp`, `RoomUnits.cpp`, `GoodTargets.hpp`, `LabPlan.hpp`, `ShopStockTests.cpp`, `OfficeSuppliesTests.cpp` |
 | shelf-goods | 6k | `ShelfGoods.hpp`, `ShelfGoods.cpp`, `CartonShelves.hpp`, `BuildingKit.hpp`, `ShelfGoodsTests.cpp` |

@@ -49,7 +49,7 @@ std::optional<PaintLook> OwnLook(const KitPiece& piece, std::uint64_t seed) {
         return std::nullopt;
     }
     const std::optional<Made> made = MadeOf(piece.ornament, static_cast<std::uint32_t>((seed + piece.floor) % 60U));
-    return made ? std::optional{PaintLook{.color = made->color, .finish = made->finish}} : std::nullopt;
+    return made ? std::optional{PaintLook{.color = made->color, .finish = made->finish, .pattern = made->pattern}} : std::nullopt;
 }
 
 // Neon and lit signs shine this many times their colour, so they bloom.

@@ -50,7 +50,13 @@ bool Glows(vec3 color) {
 
 // A box with its base-center at (x, y, z) and the given width, height, depth.
 PropPart Box(float x, float y, float z, float w, float h, float d, vec3 color) {
-    return {.pivot = {x, y, z}, .size = {w, h, d}, .color = color, .glows = Glows(color)};
+    PropPart part{.pivot = {x, y, z}, .size = {w, h, d}, .color = color, .glows = Glows(color)};
+    // Wood shows its grain, along the longer side. REQ-360
+    if (color == kWood || color == kDarkWood) {
+        part.finish = Finish::Wood;
+        part.pattern = h > w ? Pattern::WoodUpright : Pattern::Wood;
+    }
+    return part;
 }
 PropPart Tinted(float x, float y, float z, float w, float h, float d) {
     PropPart part = Box(x, y, z, w, h, d, kWhite);

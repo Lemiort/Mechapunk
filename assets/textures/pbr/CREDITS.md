@@ -15,9 +15,16 @@ map (OpenGL), `<name>_arm.jpg` occlusion, roughness, metal. Drawn as patterns
 | roof | gravel_concrete_02 | 2.10 |
 | floor | laminate_floor_02 | 1.70 |
 | fabric | poly_wool_herringbone | 0.28 |
+| wood | teak_veneer | 1.00 |
 
 The concrete `_diff` and `_arm` carry a large-scale mottle composited by
 `scripts/make_concrete_mottle.py` over the pristine scan: the clean scan's only
 features average away at city distances and its walls rendered one flat colour.
 The script is rerunnable - it refetches the pristine scan when the local file
 has already been mottled.
+
+The `cardboard` set (0.50 m) is the game's own: `scripts/make_cardboard_textures.py`
+draws it.
+
+The wood `_diff` is the scan with its grain made stronger, so that it shows from
+the game's camera: `scripts/make_wood_textures.py`, rerunnable.

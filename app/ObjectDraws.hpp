@@ -53,6 +53,7 @@ struct PartLook {
     glm::vec3 glow{0.0F};
     bool glows{false};
     Finish finish{Finish::Matte};
+    Pattern pattern{Pattern::None};
 };
 [[nodiscard]] PartLook LookOfPart(const PropPart& part, glm::vec3 tint);
 

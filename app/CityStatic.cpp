@@ -313,7 +313,7 @@ std::shared_ptr<const Material> CityView::PartMaterial(const PropPart& part,
                                                        vec3 tint) const {
     const PartLook look = LookOfPart(part, tint);
     return look.glows ? assets_.palette->GetGlowing(look.color, look.glow, look.finish)
-                      : assets_.palette->Get(look.color, look.finish);
+                      : assets_.palette->Get(look.color, look.finish, look.pattern);
 }
 
 void CityView::AddStaticModel(const PropModel& model, vec3 origin,

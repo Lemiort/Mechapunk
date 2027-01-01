@@ -56,6 +56,7 @@ void AddProp(std::vector<ObjectDraw>& draws, PropKind kind, vec3 origin, float y
                          .color = look.color,
                          .glow = look.glow,
                          .finish = look.finish,
+                         .pattern = look.pattern,
                          .glass = part.glass,
                          .opacity = part.glass ? kGlassOpacity : 1.0F});
     });
@@ -92,7 +93,8 @@ PartLook LookOfPart(const PropPart& part, vec3 tint) {
     return {.color = color,
             .glow = part.glows ? color * kGlow : vec3(0.0F),
             .glows = part.glows,
-            .finish = part.glass ? Finish::Gloss : part.finish};
+            .finish = part.glass ? Finish::Gloss : part.finish,
+            .pattern = part.pattern};
 }
 
 std::vector<ObjectDraw> OrnamentDraws(Ornament ornament, const KitMeshes& meshes, std::uint32_t upholstery) {

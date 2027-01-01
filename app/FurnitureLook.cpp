@@ -3,6 +3,7 @@
 
 #include "FurnitureLook.hpp"
 
+#include <algorithm>
 #include <span>
 
 #include "KitLook.hpp"
@@ -89,6 +90,18 @@ std::optional<Kind> KindOf(Ornament ornament) {
     }
 }
 
+// REQ-360
+Pattern GrainOf(Ornament ornament, vec3 color, Finish finish) {
+    if (color == kCardboard) {
+        return Pattern::Cardboard;
+    }
+    const auto among = [&](std::span<const vec3> woods) { return std::ranges::find(woods, color) != woods.end(); };
+    if (finish != Finish::Wood || (!among(kWoods) && !among(kDarkWoods))) {
+        return Pattern::None;
+    }
+    return ornament == Ornament::Wardrobe ? Pattern::WoodUpright : Pattern::Wood;
+}
+
 }  // namespace
 
 std::optional<Made> MadeOf(Ornament ornament, std::uint32_t index) {
@@ -96,7 +109,8 @@ std::optional<Made> MadeOf(Ornament ornament, std::uint32_t index) {
     if (!kind) {
         return std::nullopt;
     }
-    return Made{.color = kind->colors[index % kind->colors.size()], .finish = kind->finish};
+    const vec3 color = kind->colors[index % kind->colors.size()];
+    return Made{.color = color, .finish = kind->finish, .pattern = GrainOf(ornament, color, kind->finish)};
 }
 
 std::optional<Finish> PrintOf(Ornament ornament) {

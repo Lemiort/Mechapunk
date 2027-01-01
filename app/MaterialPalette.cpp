@@ -81,7 +81,7 @@ void MaterialPalette::SetTiling(Material& material, Pattern pattern, Shelter she
     // Floors and upholstery are indoors: rain never wets them.
     const bool indoors = shelter == Shelter::Indoors || pattern == Pattern::Floor || pattern == Pattern::Fabric;
     const float outdoors = indoors ? 0.0F : 1.0F;
-    material.SetVector("tiling", glm::vec4{1.0F / (meters * unitsPerMeter_), hue, outdoors, 0.0F});
+    material.SetVector("tiling", glm::vec4{1.0F / (meters * unitsPerMeter_), hue, outdoors, pattern == Pattern::WoodUpright ? 1.0F : 0.0F});
 }
 
 void MaterialPalette::SetWetness(float wetness) const {

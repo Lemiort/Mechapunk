@@ -2,7 +2,7 @@
 
 How the city is drawn and feels: the inside cutaway, screen-space reflections, the wet look, noir weather and sign ads.
 
-REQ coverage: REQ-133..REQ-139, REQ-202..REQ-209, REQ-213..REQ-218, REQ-332, REQ-359.
+REQ coverage: REQ-133..REQ-139, REQ-202..REQ-209, REQ-213..REQ-218, REQ-332, REQ-359, REQ-360.
 
 ## Implemented rules
 
@@ -13,6 +13,7 @@ REQ coverage: REQ-133..REQ-139, REQ-202..REQ-209, REQ-213..REQ-218, REQ-332, REQ
 - REQ-332 | Everyone who sleeps in a home has a bed and a place by day of its own there, never another's, and lies in the middle of the bed; a studio whose alcove is too small for a bed has it in the room. | app/FloorRooms.cpp, app/LabInteriorRooms.cpp, app/RobotMotion.cpp, tests/FloorRoomsTests.cpp, tests/RobotMotionTests.cpp
 - REQ-358 | Nobody stands in another (user, 2027-01-01: robots picked the same place in shops). Places in a room are at least 0.5 m apart, and 0.38 m where a full house needs it; a desk with a chair or two facing shelves give one place. A room has a place for every guest, for all its staff past those behind the counter, and in a workplace for 24 couriers. Staff stand behind the counter first, then on the free floor, and at last wherever a place is free, as do guests; in a workplace its workers have the machines and desks before couriers. Pallets leave the places free where there is room; a robot keeps its place while it stays. | app/FloorRooms.cpp, app/RoomSpots.cpp, app/CityRobots.cpp, app/CartonRooms.cpp; tests/RoomSpotsTests.cpp, tests/BusinessRoomsTests.cpp
 - REQ-359 | Furniture and goods are made of something (user, 2027-01-01: boxes and shelves were glassy, like mirrors). Each mesh inside a building has a material of its own: cardboard, wood, painted steel, plastic, ceramic, fabric. None of them mirrors the room, in rain either: reflections are left to glass, polished metal, lacquer, car paint and wet surfaces outdoors. Lifts are painted steel. | app/Finish.hpp, app/FurnitureLook.cpp, app/KitLook.cpp, app/CartonShelves.cpp, app/CityLifts.cpp | tests/FurnitureLookTests.cpp, tests/GraphicsSettingsTests.cpp
+- REQ-360 | Wood shows its grain and cardboard its fibres (user, 2027-01-02). Bare wood - furniture, pallets, park benches, tree trunks - has the grain along its width, or up it on wardrobes and whatever is taller than wide; painted wood stays plain. Boxes and paper bags show flutes, fibres and blotches; labels stay plain print. The colours are the game's own. | app/Finish.hpp, app/FurnitureLook.cpp, app/CartonShelves.cpp, app/Props.cpp, assets/shaders/Textured.fsh, scripts/make_wood_textures.py, scripts/make_cardboard_textures.py | tests/FurnitureLookTests.cpp, tests/BootAssetsTests.cpp
 - REQ-137 | Every room's way runs from its spot through the unit door, floor openings, the core, the stair and the lobby out to the pavement, crossing no wall. | app/PlanWays.hpp
 - REQ-138 | [visual] The cutaway's massing walls, slab, lamps and lift cars are drawn from the kit pieces and the plan's shafts; the open floor's window glass is transparent. | app/CityInteriors.cpp
 - REQ-139 | [historical-proof] The old floor-plan pipeline (Interior*, Massing, Plates, PlanFloor) is deleted; rooms, spots, tiles and ways come from the re-planned units. | app/FloorRooms.cpp
