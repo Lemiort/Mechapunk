@@ -118,7 +118,60 @@ CartonLoad LoadOn(std::span<const LoadedPallet> pallets, Boxes boxes, std::int64
     return load;
 }
 
+// An open carton, from the middle of its bottom, its front toward +z.
+// REQ-348
+void DrawOpen(std::vector<KitDraw>& draws, const PlacedCarton& carton) {
+    constexpr float kWall = 0.014F;
+    constexpr float kFront = 0.13F;
+    constexpr vec3 kInside{0.36F, 0.27F, 0.17F};
+    constexpr vec3 kThing{0.085F, 0.2F, 0.13F};
+    constexpr int kInRow = 5;
+    const vec3 size{0.52F, kCartonHeight, 0.45F};
+    const auto box = [&](vec3 foot, vec3 scale, vec3 color) {
+        draws.push_back({.color = color,
+                         .transform = {.position = carton.position + TurnedBy(foot, carton.yawDegrees),
+                                       .rotationDegrees = {0.0F, carton.yawDegrees, 0.0F},
+                                       .scale = scale},
+                         .floor = carton.floor});
+    };
+    const float side = (size.x - kWall) * 0.5F;
+    const float front = (size.z - kWall) * 0.5F;
+    const vec3 label = carton.kind ? LabelColor(*carton.kind) : kInside;
+    box({}, {size.x - (2.0F * kWall), kWall, size.z - (2.0F * kWall)}, kInside);
+    box({0.0F, 0.0F, -front}, {size.x, size.y, kWall}, kCardboard);
+    box({-side, 0.0F, 0.0F}, {kWall, size.y, size.z}, kCardboard);
+    box({side, 0.0F, 0.0F}, {kWall, size.y, size.z}, kCardboard);
+    box({0.0F, 0.0F, front}, {size.x, kFront, kWall}, kCardboard);
+    box({0.0F, 0.03F, front + (kWall * 0.5F)}, {size.x * 0.5F, kFront * 0.5F, kWall}, label);
+    // The front row first: where a hand takes from last.
+    for (std::int64_t at = 0; at < carton.open; ++at) {
+        const auto column = static_cast<float>(at % kInRow) - (static_cast<float>(kInRow - 1) * 0.5F);
+        box({column * 0.096F, kWall, at < kInRow ? 0.1F : -0.08F}, kThing, label);
+    }
+}
+
 }  // namespace
+
+std::int64_t InCarton(sim::ItemKind kind) { return std::max<std::int64_t>(1, kCartonUnits / sim::SpaceOf(kind)); }
+
+void OpenTheBegun(std::vector<PlacedCarton>& cartons, const sim::StockCounts& stock) {
+    for (std::size_t index = 0; index < stock.size(); ++index) {
+        const auto kind = static_cast<sim::ItemKind>(index);
+        const std::int64_t begun = stock.at(index) % InCarton(kind);
+        if (begun <= 0 || std::ranges::count(cartons, kind, &PlacedCarton::kind) != CartonsOf(kind, stock.at(index))) {
+            continue;
+        }
+        const auto free = [&](const PlacedCarton& one) {
+            return one.kind == kind && std::ranges::none_of(cartons, [&](const PlacedCarton& other) {
+                       const vec3 up = other.position - one.position;
+                       return other.floor == one.floor && up.y > 0.01F && up.y < kCartonHeight + 0.01F && std::hypot(up.x, up.z) < 0.1F;
+                   });
+        };
+        if (const auto last = std::ranges::find_if(std::views::reverse(cartons), free); last != std::views::reverse(cartons).end()) {
+            last->open = begun;
+        }
+    }
+}
 
 vec3 TurnedBy(vec3 local, float yawDegrees) {
     const float cosine = std::cos(glm::radians(yawDegrees));
@@ -162,11 +215,15 @@ CartonLoad CartonsOn(std::span<const KitPiece> pieces, const sim::StockCounts& s
     while (each < kCartonsPerPallet && PalletsFor(boxes, each) > std::ssize(pallets) / std::ssize(kPalletTops)) {
         ++each;
     }
-    return LoadOn(pallets, boxes, each);
+    CartonLoad load = LoadOn(pallets, boxes, each);
+    OpenTheBegun(load.cartons, stock);
+    return load;
 }
 
 CartonLoad CartonsOnFloor(std::span<const LoadedPallet> pallets, const sim::StockCounts& stock) {
-    return LoadOn(pallets, BoxesOf(stock), kCartonsPerPallet);
+    CartonLoad load = LoadOn(pallets, BoxesOf(stock), kCartonsPerPallet);
+    OpenTheBegun(load.cartons, stock);
+    return load;
 }
 
 CartonLoad EmptyCartons(std::span<const LoadedPallet> pallets, std::int64_t count) {
@@ -292,6 +349,10 @@ std::vector<KitDraw> CartonDraws(const CartonLoad& load) {
                          .floor = pallet.floor});
     }
     for (const PlacedCarton& carton : load.cartons) {
+        if (carton.open > 0) {
+            DrawOpen(draws, carton);
+            continue;
+        }
         const Transform transform{
             .position = carton.position, .rotationDegrees = {0.0F, carton.yawDegrees, 0.0F}, .scale = vec3(1.0F)};
         draws.push_back({.ornament = Ornament::Carton, .color = kCardboard, .transform = transform, .floor = carton.floor});

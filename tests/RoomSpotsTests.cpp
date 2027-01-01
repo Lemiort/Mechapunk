@@ -117,3 +117,26 @@ TEST(RoomSpots, OnlyThoseWhoComeStayOrLeaveAreLookedAt) {
     EXPECT_EQ(ids(before), (std::vector<std::uint64_t>{2, 3, 4, 5, 6}));
     EXPECT_EQ(Assign(robots, {&square}, kSquareRoom, before).Find(6, kBar), 4U);
 }
+
+
+// REQ-347
+TEST(RoomSpots, GuestsTakeTheSoughtSpotsFirst) {
+    RoomPlan shop = Room(kBar, 20);
+    shop.staffSpots = 2;
+    shop.sought = 5;
+    std::vector<RobotFrame> robots;
+    for (std::uint64_t id = 1; id <= 8; ++id) {
+        robots.push_back(Inside(id * 7, kBar));
+    }
+    robots.push_back(Inside(1000, kBar));
+    robots.back().workspace = kBar;
+    const RoomSpots spots = Assign(robots, {&shop}, kSquareRoom, {});
+    std::set<std::size_t> taken;
+    for (std::size_t at = 0; at < 8; ++at) {
+        taken.insert(spots.Find(robots[at].id.value, kBar).value());
+    }
+    ASSERT_EQ(taken.size(), 8U);
+    EXPECT_EQ(*std::next(taken.begin(), 4), 4U) << "all five are taken";
+    EXPECT_LT(*taken.rbegin(), 18U) << "behind the counter stand the staff";
+    EXPECT_GE(spots.Find(1000, kBar).value(), 18U);
+}

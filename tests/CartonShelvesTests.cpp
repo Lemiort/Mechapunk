@@ -230,3 +230,27 @@ TEST(CartonShelves, EmptyCartonsHaveNoLabel) {
     EXPECT_TRUE(std::ranges::none_of(CartonDraws(load), &KitDraw::soft));
     EXPECT_TRUE(EmptyCartons(pallets, 0).pallets.empty());
 }
+
+
+// REQ-348: no box stands on one that is open.
+TEST(CartonShelves, OnAPalletTheBegunCartonIsOneOnTop) {
+    const std::vector<LoadedPallet> pallets{{.top = {0.0F, 0.14F, 0.0F}}};
+    sim::StockCounts stock{};
+    stock.at(static_cast<std::size_t>(sim::ItemKind::Snack)) = 33;
+    stock.at(static_cast<std::size_t>(sim::ItemKind::Coolant)) = 31;
+    const CartonLoad load = CartonsOnFloor(pallets, stock);
+    ASSERT_EQ(load.cartons.size(), 8U);
+    int open = 0;
+    for (const PlacedCarton& one : load.cartons) {
+        if (one.open == 0) {
+            continue;
+        }
+        ++open;
+        EXPECT_EQ(one.open, stock.at(static_cast<std::size_t>(one.kind.value())) % 10);
+        for (const PlacedCarton& other : load.cartons) {
+            const glm::vec3 up = other.position - one.position;
+            EXPECT_FALSE(up.y > 0.1F && std::abs(up.x) < 0.1F && std::abs(up.z) < 0.1F);
+        }
+    }
+    EXPECT_EQ(open, 1) << "the four below are under the other kind's";
+}

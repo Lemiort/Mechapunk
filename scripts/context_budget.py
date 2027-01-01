@@ -410,6 +410,7 @@ MODULES = {
     "robot-cast": ["app/RobotCast.hpp", "app/RobotCast.cpp"],
     "robot-look": ["app/RobotLook.hpp", "app/RobotLook.cpp",
                    "tests/RobotLookTests.cpp"],
+    "robot-hand": ["app/RobotHand.hpp", "app/RobotHand.cpp", "app/RobotMotion.hpp", "tests/RobotHandTests.cpp"],
     "robot-store": ["app/RobotStore.hpp", "app/RobotStore.cpp"],
     "robot-pictures": ["app/RobotPictures.hpp", "app/RobotPictures.cpp",
                        "tests/RobotPicturesTests.cpp"],

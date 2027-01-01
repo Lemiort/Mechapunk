@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <cstdint>
 #include <utility>
 #include <vector>
@@ -127,6 +128,14 @@ TEST(BusinessRooms, TheSimulationCountsTheShelvesThatStandInAShop) {
                     const LabRect rect{plan.minimum.x, plan.maximum.x, plan.minimum.z, plan.maximum.z};
                     const auto places = ShelfPlaces(replan.reads.at(replan.floorRead.at(floor)).pieces, rect, floor);
                     EXPECT_EQ(std::ssize(places), found->second * 12) << building.name << " floor " << floor;
+                    // Guests stand at the shelves, each in a place of its own. REQ-347
+                    EXPECT_GT(plan.sought, 0U) << building.name << " floor " << floor;
+                    for (std::size_t at = 0; at < plan.sought; ++at) {
+                        const glm::vec3 before = plan.spots.at(at).position;
+                        EXPECT_TRUE(std::ranges::any_of(places, [&](const PlacedCarton& box) {
+                            return std::hypot(box.position.x - before.x, box.position.z - before.z) < 0.9F;
+                        })) << building.name << " floor " << floor;
+                    }
                     ++shops;
                     shelved += found->second > 0 ? 1 : 0;
                 }

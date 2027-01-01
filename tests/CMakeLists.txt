@@ -214,6 +214,8 @@ add_executable(
     BootAssetsTests.cpp
     ../app/BootAssets.cpp
     ../app/KitPlans.cpp
+    RobotHandTests.cpp
+    ../app/RobotHand.cpp
     ../app/RobotStore.cpp
     ../app/MaterialPalette.cpp
 )

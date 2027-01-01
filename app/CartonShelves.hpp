@@ -32,6 +32,9 @@ inline constexpr std::int64_t kPalletsPerRack = 6;
 // The cartons so many units of a kind fill, the last one perhaps in part.
 [[nodiscard]] std::int64_t CartonsOf(sim::ItemKind kind, std::int64_t units);
 
+// The things of a kind a full carton holds.
+[[nodiscard]] std::int64_t InCarton(sim::ItemKind kind);
+
 // The colour of the label: food, drinks, dishes, tools, weapons, body parts,
 // clothes, and the rest.
 [[nodiscard]] glm::vec3 LabelColor(sim::ItemKind kind);
@@ -41,7 +44,15 @@ struct PlacedCarton {
     float yawDegrees{};
     std::uint32_t floor{};
     std::optional<sim::ItemKind> kind;  // None: empty, without a label.
+    // The things in a carton begun, which stands open; none in a closed one.
+    // REQ-348
+    std::int64_t open{};
 };
+
+// Opens the carton of each kind that is not full, if there is a box for every
+// carton of `stock`: the last one nothing stands on.
+// REQ-348
+void OpenTheBegun(std::vector<PlacedCarton>& cartons, const sim::StockCounts& stock);
 
 // A pallet with cartons on it; the racks' other places are empty.
 struct LoadedPallet {

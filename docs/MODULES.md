@@ -154,11 +154,11 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | updater | 22k | `Updater.hpp`, `Updater.cpp`, `UpdateFiles.hpp`, `UpdateApply.hpp`, `Process.hpp`, `main.cpp`, `UpdateVersionTests.cpp`, `UpdateFilesTests.cpp`, `UpdateApplyTests.cpp` |
 | ui-theme | 5k | `UiTheme.hpp`, `UiTheme.cpp`, `UiPanels.cpp` |
 | goods-pages | 9k | `GoodsLists.hpp`, `GoodsLists.cpp`, `InspectorGoods.cpp`, `InspectorInternal.hpp`, `GoodsListsTests.cpp` |
-| carton-rooms | 8k | `CartonRooms.hpp`, `CartonRooms.cpp`, `CityCartons.cpp`, `CartonShelves.hpp`, `FloorRooms.hpp`, `InteriorCut.hpp`, `CartonRoomsTests.cpp` |
-| carton-shelves | 12k | `CartonShelves.hpp`, `CartonShelves.cpp`, `CartonShelvesTests.cpp`, `KitLook.hpp`, `BuildingKit.hpp` |
+| carton-rooms | 9k | `CartonRooms.hpp`, `CartonRooms.cpp`, `CityCartons.cpp`, `CartonShelves.hpp`, `FloorRooms.hpp`, `InteriorCut.hpp`, `CartonRoomsTests.cpp` |
+| carton-shelves | 13k | `CartonShelves.hpp`, `CartonShelves.cpp`, `CartonShelvesTests.cpp`, `KitLook.hpp`, `BuildingKit.hpp` |
 | business-rooms | 11k | `FloorRooms.hpp`, `InteriorCut.hpp`, `KitPlan.hpp`, `LabPlan.hpp`, `BusinessRoomsTests.cpp` |
 | shop-stock | 12k | `RoomUnits.hpp`, `RoomUnits.cpp`, `GoodTargets.hpp`, `LabPlan.hpp`, `ShopStockTests.cpp`, `OfficeSuppliesTests.cpp` |
-| shelf-goods | 5k | `ShelfGoods.hpp`, `ShelfGoods.cpp`, `CartonShelves.hpp`, `BuildingKit.hpp`, `ShelfGoodsTests.cpp` |
+| shelf-goods | 6k | `ShelfGoods.hpp`, `ShelfGoods.cpp`, `CartonShelves.hpp`, `BuildingKit.hpp`, `ShelfGoodsTests.cpp` |
 | body-lists | 2k | `BodyLists.hpp`, `BodyLists.cpp`, `BodyListsTests.cpp` |
 | route-lists | 2k | `RouteLists.hpp`, `RouteLists.cpp`, `RouteListsTests.cpp` |
 | sockets | 1k | `Sockets.hpp`, `SocketsTests.cpp` |
@@ -207,9 +207,10 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | construction-workplace-redevelopment | 24k | `Construction.hpp`, `ConstructionWorkplaceRedevelopment.cpp`, `ConstructionRules.hpp`, `World.hpp`, `ConstructionWorkplaceRedevelopmentTests.cpp` |
 | robot-assets | 9k | `RobotAssets.hpp`, `RobotAssets.cpp`, `RobotAssetsTests.cpp` |
 | robot-motion | 1k | `RobotMotion.hpp`, `RobotMotion.cpp`, `RobotMotionTests.cpp` |
-| robot-cast | 1k | `RobotCast.hpp`, `RobotCast.cpp` |
+| robot-cast | 2k | `RobotCast.hpp`, `RobotCast.cpp` |
 | robot-look | 7k | `RobotLook.hpp`, `RobotLook.cpp`, `RobotLookTests.cpp` |
 | robot-store | 3k | `RobotStore.hpp`, `RobotStore.cpp` |
+| robot-hand | 2k | `RobotHand.hpp`, `RobotHand.cpp`, `RobotMotion.hpp`, `RobotHandTests.cpp` |
 | robot-pictures | 4k | `RobotPictures.hpp`, `RobotPictures.cpp`, `RobotPicturesTests.cpp` |
 | robot-crowds | 6k | `RobotCrowds.hpp`, `RobotCrowds.cpp`, `RobotCrowdsTests.cpp` |
 | robot-pack | 8k | `pack_robot_parts.py`, `make_robot_clips.py` |
@@ -232,7 +233,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | object-panels | 3k | `ObjectPanels.hpp`, `ObjectPanels.cpp`, `BuildingLab.hpp`, `ViewerMain.cpp` |
 | centre-look | 10k | `CentreLook.hpp`, `CentreLook.cpp`, `CentreLookTests.cpp`, `CityHallKitTests.cpp` |
 | square-spots | 14k | `SquareSpots.hpp`, `SquareSpots.cpp`, `SquareCrowd.hpp`, `SquareCrowd.cpp`, `CitySquare.cpp`, `SquareSpotsTests.cpp`, `SquareCrowdTests.cpp` |
-| room-spots | 8k | `RoomSpots.hpp`, `RoomSpots.cpp`, `Interior.hpp`, `SimulationHost.hpp`, `RoomSpotsTests.cpp` |
+| room-spots | 9k | `RoomSpots.hpp`, `RoomSpots.cpp`, `Interior.hpp`, `SimulationHost.hpp`, `RoomSpotsTests.cpp` |
 | square-life | 9k | `CentreSettings.hpp`, `Venues.hpp`, `Weather.hpp`, `Performance.hpp`, `SquareLife.cpp`, `SquareLifeTests.cpp`, `SquareMusicTests.cpp` |
 | intercity-train | 6k | `IntercityTrain.hpp`, `IntercityTrain.cpp`, `IntercityTrainTests.cpp`, `ModelBounds.hpp` |
 | intercity | 9k | `Intercity.hpp`, `CentreSettings.hpp`, `Guideway.hpp`, `Intercity.cpp`, `IntercityTests.cpp` |

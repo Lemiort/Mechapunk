@@ -77,3 +77,23 @@ TEST(ShelfGoods, ABackBarShowsABottleForEachOfTheBars) {
         EXPECT_LT(bottle.position.x, pieces[0].maximum.x);
     }
 }
+
+
+// REQ-348
+TEST(ShelfGoods, TheCartonBegunStandsOpenWithWhatIsLeft) {
+    const std::vector<PlacedCarton> places = ShelfPlaces(std::vector{Piece(Ornament::ShopShelf, 5.0F, 5.0F)}, kRoom, 0);
+    const auto load = [&](std::int64_t snacks) {
+        sim::StockCounts stock{};
+        Of(stock, sim::ItemKind::Snack) = snacks;
+        return FillShelves(places, stock);
+    };
+    const CartonLoad some = load(25);
+    ASSERT_EQ(some.cartons.size(), 3U);
+    EXPECT_EQ(some.cartons[0].open, 0);
+    EXPECT_EQ(some.cartons[1].open, 0);
+    EXPECT_EQ(some.cartons[2].open, 5);
+    EXPECT_EQ(std::ranges::count_if(load(30).cartons, [](const PlacedCarton& one) { return one.open > 0; }), 0);
+    EXPECT_EQ(CartonDraws(some).size(), CartonDraws(load(24)).size() + 1) << "a snack sold is a thing less in the box";
+    // More than the shelf holds: what stands there is full.
+    EXPECT_EQ(std::ranges::count_if(load(255).cartons, [](const PlacedCarton& one) { return one.open > 0; }), 0);
+}

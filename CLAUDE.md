@@ -43,5 +43,5 @@ Quick reference:
 <!-- SPECKIT START -->
 For additional context about technologies to be used, project structure,
 shell commands, and other important information, read the current plan
-at specs/014-intercity-cars-and-camera/plan.md
+at specs/015-visible-shopping/plan.md
 <!-- SPECKIT END -->

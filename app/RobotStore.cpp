@@ -14,6 +14,7 @@
 #include "ColorSpace.hpp"
 #include "GameRenderer.hpp"
 #include "Mesh.hpp"
+#include "RobotHand.hpp"
 
 namespace mechapunk {
 namespace {
@@ -199,6 +200,7 @@ bool RobotStore::Build(MaterialPalette& palette, std::size_t count) {
         for (const AnimationClip& clip : clips_->animations.clips) {
             clipSeconds_.push_back(clip.durationSeconds);
             clipNames_.push_back(clip.name);
+            fistWays_.push_back(JointWay(clips_->animations.skeleton, clip, kRobotFist));
         }
         crowds_ = std::make_unique<RobotCrowds>(
             std::make_shared<Material>(

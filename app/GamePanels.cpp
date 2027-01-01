@@ -159,6 +159,7 @@ void Game::DrawPanels(const WorldFrame* frame, double renderTick) {
         jumpTo_ = picked->selection.robot;
     }
     host_.Watch(selection_.robot.IsValid() ? selection_.robot : selection_.room);
+    host_.WatchBuilding(selection_.building);
     if (const auto next = DrawInspector(selection_, *frame, city_,
                                         host_, cameraLocked_)) {
         ApplySelection(next->selection);

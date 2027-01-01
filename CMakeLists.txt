@@ -136,6 +136,7 @@ add_executable(mechapunk
     app/RobotMotion.cpp
     app/RobotLook.cpp
     app/RobotPictures.cpp
+    app/RobotHand.cpp
     app/RobotStore.cpp
     app/GameRenderer.cpp
     app/SelectionOutline.cpp
@@ -242,6 +243,7 @@ add_executable(mechapunk-buildings
     app/RobotLook.cpp
     app/RobotMotion.cpp
     app/RobotPictures.cpp
+    app/RobotHand.cpp
     app/RobotStore.cpp
     app/CitySky.cpp
     app/LabLines.cpp
@@ -264,7 +266,9 @@ add_executable(mechapunk-robot-trial
     app/RobotAssets.cpp
     app/RobotCrowds.cpp
     app/RobotLook.cpp
+    app/RobotMotion.cpp
     app/RobotPictures.cpp
+    app/RobotHand.cpp
     app/RobotStore.cpp
     app/GameRenderer.cpp
     app/SelectionOutline.cpp
@@ -317,6 +321,7 @@ add_executable(mechapunk-building-trial
     app/RobotMotion.cpp
     app/RobotLook.cpp
     app/RobotPictures.cpp
+    app/RobotHand.cpp
     app/RobotStore.cpp
     app/GameRenderer.cpp
     app/SelectionOutline.cpp
@@ -363,6 +368,7 @@ add_executable(mechapunk-facade-bake
     app/RobotMotion.cpp
     app/RobotLook.cpp
     app/RobotPictures.cpp
+    app/RobotHand.cpp
     app/RobotStore.cpp
     app/GameRenderer.cpp
     app/SelectionOutline.cpp

@@ -82,7 +82,8 @@ TEST(ObjectList, GroupsFollowTheKind) {
                 break;
             case ObjectKind::Prop: {
                 const auto prop = static_cast<PropKind>(object.source);
-                const bool street = prop == PropKind::StreetLamp || prop == PropKind::Tree || prop == PropKind::Bench;
+                const bool street = prop == PropKind::StreetLamp || prop == PropKind::Tree || prop == PropKind::Bench ||
+                                    prop == PropKind::ShoppingBag;
                 EXPECT_EQ(object.group, street ? ObjectGroup::Street : ObjectGroup::OldProps) << object.name;
                 break;
             }

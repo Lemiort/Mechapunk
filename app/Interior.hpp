@@ -30,7 +30,7 @@ struct Spot {
     glm::vec3 position{0.0F};
     float yawDegrees{};
     Pose pose{Pose::Standing};
-    // Shown while the spot is taken: a drink on the table, a basket in hand.
+    // Shown while the spot is taken: a drink on the table, a meal before one.
     std::optional<PlacedProp> item;
     // Where a robot walks, after the room's entry, to reach the spot.
     std::vector<glm::vec3> approach;
@@ -57,6 +57,7 @@ struct RoomPlan {
     // the bar, at the till, by the lifts.
     std::size_t staffSpots{0};
     bool home{false};
+    std::size_t sought{0};  // So many first spots guests take before others. REQ-347
 };
 
 // A point on a robot's way through a building, in floor-plan meters.

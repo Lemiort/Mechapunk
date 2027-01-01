@@ -2,6 +2,7 @@
 
 #include <array>
 
+#include <chrono>
 #include <cstddef>
 #include <cstdint>
 #include <functional>
@@ -563,6 +564,7 @@ private:
         };
         std::vector<MeshBatch> cartons;
         std::optional<Stored> stored;
+        std::chrono::steady_clock::time_point laid;
     };
     std::optional<OpenInterior> interior_;
     BuildingBatches buildings_;  // The finished buildings (REQ-286).

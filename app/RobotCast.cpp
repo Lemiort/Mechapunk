@@ -1,6 +1,7 @@
 // REQ-282
 #include "RobotCast.hpp"
 
+#include <algorithm>
 #include <cmath>
 #include <utility>
 
@@ -8,11 +9,16 @@
 #include <glm/trigonometric.hpp>
 
 #include "MeshInstanceRenderer.hpp"
+#include "RobotHand.hpp"
 #include "RobotPictures.hpp"
 #include "RobotStore.hpp"
 #include "mechapunk/sim/Wardrobe.hpp"
 
 namespace mechapunk {
+RobotOutfit OutfitOf(const RobotFrame& robot) {
+    return {.uniform = robot.uniform, .bag = std::ranges::contains(robot.held, sim::HeldItem::Shopping)};
+}
+
 void RobotCast::Begin(float frameSeconds, bool paused,
                       std::shared_ptr<const RobotDirectory> directory) {
     // A paused city keeps its clock and every walker's step, so nobody moves.
@@ -28,16 +34,17 @@ void RobotCast::Begin(float frameSeconds, bool paused,
         directory_ = std::move(directory);
     }
     drawn_.clear();
+    bags_.clear();
     selected_.clear();
 }
 
 void RobotCast::Add(std::uint64_t id, RobotAct act, glm::vec3 position,
-                    float yawDegrees, float scale, bool selected, bool uniform) {
+                    float yawDegrees, float scale, bool selected, RobotOutfit outfit) {
     if (store_ == nullptr || store_->Crowds() == nullptr ||
         directory_ == nullptr) {
         return;
     }
-    auto& looks = uniform ? uniforms_ : looks_;
+    auto& looks = outfit.uniform ? uniforms_ : looks_;
     auto found = looks.find(id);
     if (found == looks.end()) {
         const auto info = directory_->find(id);
@@ -45,7 +52,7 @@ void RobotCast::Add(std::uint64_t id, RobotAct act, glm::vec3 position,
             return;
         }
         const auto& worn = info->second.worn;
-        found = looks.emplace(id, uniform ? store_->Looks()->LookOf(sim::InCourierUniform(worn))
+        found = looks.emplace(id, outfit.uniform ? store_->Looks()->LookOf(sim::InCourierUniform(worn))
                                           : store_->Looks()->LookOf(worn))
                     .first;
     }
@@ -78,6 +85,15 @@ void RobotCast::Add(std::uint64_t id, RobotAct act, glm::vec3 position,
                       .clip = static_cast<std::uint32_t>(*clip),
                       .clipSeconds = seconds,
                       .scale = scale});
+    // One that lies has put its bag away.
+    const auto& way = store_->FistWays()[*clip];
+    if (outfit.bag && act != RobotAct::Lying && !way.empty()) {
+        const glm::vec3 local = BagPlace(act, OnJointWay(way, seconds, clipSeconds), outfit.raised);
+        const glm::vec3 right{forward.z, 0.0F, -forward.x};
+        bags_.push_back({.position = drawn_.back().place + (((right * local.x) + (forward * local.z)) * scale) + glm::vec3{0.0F, local.y * scale, 0.0F},
+                         .yawDegrees = yawDegrees,
+                         .scale = scale});
+    }
     if (selected) {
         selected_.push_back(drawn_.back());
     }

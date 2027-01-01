@@ -126,6 +126,13 @@ struct EconomyFrame {
     [[nodiscard]] sim::EntityId OwnerOf(sim::EntityId room) const;
 };
 
+// What is in store: a warehouse's rooms together by building id, every other
+// room but homes by its own.
+struct StoreCounts {
+    std::map<std::uint64_t, sim::StockCounts> warehouses;
+    std::map<std::uint64_t, sim::StockCounts> rooms;
+};
+
 // Immutable copy of the world's visible state at one minute; `PublishPolicy`
 // says which minutes get one.
 struct WorldFrame {
@@ -191,6 +198,11 @@ struct WorldFrame {
     // serve or fit, has made, or was brought; not the tools it works with.
     // REQ-334
     std::shared_ptr<const std::map<std::uint64_t, sim::StockCounts>> stores;
+    // Both again for the building `WatchBuilding` named alone, of this very
+    // minute, so that a sale is seen when it is made.
+    // REQ-348
+    sim::EntityId openedBuilding;
+    StoreCounts opened;
     // The couriers of each depot, by room id, who are not out on a delivery.
     std::shared_ptr<const std::map<std::uint64_t, std::int64_t>> idleCouriers;
 };
@@ -235,6 +247,8 @@ public:
     // The room or robot whose goods the next frames carry; none for nobody's.
     // From the thread that reads the frames.
     void Watch(sim::EntityId place);
+    // The building whose stores they count every minute; none for no building.
+    void WatchBuilding(sim::EntityId building);
     // The part of `LatestFrame` that lets the city run on after a change of
     // speed: call it in its place while no pictures are drawn.
     void Settle();
@@ -286,6 +300,7 @@ private:
     PublishPolicy policy_;  // Guarded by policyMutex_.
     std::atomic<std::uint64_t> framesMade_{};
     std::atomic<std::uint64_t> watched_{};
+    std::atomic<std::uint64_t> watchedBuilding_{};
     // Minute of the frame last read; only the reading thread uses it.
     sim::Tick shownTick_{};
     SnapshotBuffer<WorldFrame> frames_;

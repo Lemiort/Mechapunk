@@ -590,7 +590,7 @@ void CityView::Submit(RenderQueue& queue, const WorldFrame& frame,
                              : placed->seated ? RobotAct::Sitting
                                               : RobotAct::Standing;
         if (cast != nullptr) {
-            cast->Add(robot.id.value, act, position, yaw, scale, selected, robot.uniform);
+            cast->Add(robot.id.value, act, position, yaw, scale, selected, OutfitOf(robot));
         }
         robotMarkers_.push_back(
             {.id = robot.id,
@@ -606,6 +606,15 @@ void CityView::Submit(RenderQueue& queue, const WorldFrame& frame,
                                          : 0.0;
     if (open != shapes_.end()) {
         SubmitInterior(queue, frame, renderTick, selection, eye);
+    }
+    // REQ-347
+    if (cast != nullptr) {
+        constexpr float kBagSeenMeters = 120.0F;
+        for (const CarriedBag& bag : cast->Bags()) {
+            if (glm::distance(bag.position, eye) < kBagSeenMeters * bag.scale) {
+                SubmitModel(queue, Prop(PropKind::ShoppingBag), bag.position, bag.yawDegrees, 0.0F, vec3(1.0F), bag.scale);
+            }
+        }
     }
 }
 

@@ -45,6 +45,34 @@ bool OnCourierShift(const sim::World& world, const sim::Robot& robot) {
     const auto job = world.Rooms().Find(robot.workspace);
     return job && job->room->kind == sim::RoomKind::CourierDepot;
 }
+
+// What the rooms of a building have in store, added to `counts`.
+// REQ-329 REQ-334
+void CountStores(sim::World& world, const sim::Building& building, StoreCounts& counts) {
+    for (const sim::Room& room : building.rooms) {
+        // A home's things are in its cupboards.
+        if (room.kind == sim::RoomKind::Apartment || room.kind == sim::RoomKind::VacantStore) {
+            continue;
+        }
+        const bool warehouse = sim::IsWarehouse(room);
+        sim::StockCounts own{};
+        sim::StockCounts& stock = warehouse ? counts.warehouses[building.id.value] : own;
+        if (room.kind == sim::RoomKind::Customs) {
+            stock = world.State().trade.customs;
+        }
+        for (const sim::Item& item : world.ItemsAt(room.id)) {
+            stock.at(static_cast<std::size_t>(item.kind)) += item.count;
+        }
+        // The tools a room works with are in use, not in store.
+        if (const auto tool = sim::ToolOf(room); tool && !warehouse) {
+            std::int64_t& tools = stock.at(static_cast<std::size_t>(*tool));
+            tools = std::max<std::int64_t>(0, tools - static_cast<std::int64_t>(room.capacity));
+        }
+        if (own != sim::StockCounts{}) {
+            counts.rooms.emplace(room.id.value, own);
+        }
+    }
+}
 }  // namespace
 
 SimulationHost::SimulationHost(sim::World world)
@@ -136,6 +164,13 @@ std::shared_ptr<const WorldFrame> SimulationHost::LatestFrame() {
 
 void SimulationHost::Watch(sim::EntityId place) {
     if (watched_.exchange(place.value) != place.value) {
+        const std::scoped_lock lock(policyMutex_);
+        policy_.PlaceChanged();
+    }
+}
+
+void SimulationHost::WatchBuilding(sim::EntityId building) {
+    if (watchedBuilding_.exchange(building.value) != building.value) {
         const std::scoped_lock lock(policyMutex_);
         policy_.PlaceChanged();
     }
@@ -406,35 +441,13 @@ void SimulationHost::Publish(bool fresh) {
     if (copyShared) {
         gangs_ = std::make_shared<const std::vector<sim::Gang>>(world_.State().gangs);
         // REQ-329
-        auto warehouses = std::make_shared<std::map<std::uint64_t, sim::StockCounts>>();
-        auto stores = std::make_shared<std::map<std::uint64_t, sim::StockCounts>>();
+        StoreCounts counts;
         auto idle = std::make_shared<std::map<std::uint64_t, std::int64_t>>();
         for (const sim::Building& building : world_.State().city.buildings) {
+            CountStores(world_, building, counts);
             for (const sim::Room& room : building.rooms) {
-                const bool warehouse = sim::IsWarehouse(room);
-                const bool customs = room.kind == sim::RoomKind::Customs;
                 if (room.kind == sim::RoomKind::CourierDepot) {
                     idle->emplace(room.id.value, 0);
-                }
-                // A home's things are in its cupboards. REQ-334
-                if (room.kind == sim::RoomKind::Apartment || room.kind == sim::RoomKind::VacantStore) {
-                    continue;
-                }
-                sim::StockCounts own{};
-                sim::StockCounts& stock = warehouse ? (*warehouses)[building.id.value] : own;
-                if (customs) {
-                    stock = world_.State().trade.customs;
-                }
-                for (const sim::Item& item : world_.ItemsAt(room.id)) {
-                    stock.at(static_cast<std::size_t>(item.kind)) += item.count;
-                }
-                // The tools a room works with are in use, not in store.
-                if (const auto tool = sim::ToolOf(room); tool && !warehouse) {
-                    std::int64_t& tools = stock.at(static_cast<std::size_t>(*tool));
-                    tools = std::max<std::int64_t>(0, tools - static_cast<std::int64_t>(room.capacity));
-                }
-                if (own != sim::StockCounts{}) {
-                    stores->emplace(room.id.value, own);
                 }
             }
         }
@@ -449,9 +462,15 @@ void SimulationHost::Publish(bool fresh) {
                 ++depot->second;
             }
         }
-        warehouses_ = std::move(warehouses);
-        stores_ = std::move(stores);
+        warehouses_ = std::make_shared<const std::map<std::uint64_t, sim::StockCounts>>(std::move(counts.warehouses));
+        stores_ = std::make_shared<const std::map<std::uint64_t, sim::StockCounts>>(std::move(counts.rooms));
         idleCouriers_ = std::move(idle);
+    }
+    if (const sim::EntityId open{watchedBuilding_.load()}; open.IsValid()) {
+        if (const sim::Building* building = world_.State().city.FindBuilding(open)) {
+            frame.openedBuilding = open;
+            CountStores(world_, *building, frame.opened);
+        }
     }
     frame.warehouses = warehouses_;
     frame.stores = stores_;

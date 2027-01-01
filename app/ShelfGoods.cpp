@@ -33,9 +33,6 @@ void EachIn(std::span<const KitPiece> pieces, Ornament ornament, const LabRect& 
     }
 }
 
-// What one carton holds of a kind.
-std::int64_t InCarton(sim::ItemKind kind) { return std::max<std::int64_t>(1, kCartonUnits / sim::SpaceOf(kind)); }
-
 }  // namespace
 
 std::vector<PlacedCarton> ShelfPlaces(std::span<const KitPiece> pieces, const LabRect& rect, std::uint32_t floor) {
@@ -62,6 +59,7 @@ CartonLoad FillShelves(std::span<const PlacedCarton> places, sim::StockCounts& s
         }
     }
     CartonLoad load;
+    const sim::StockCounts all = stock;
     std::size_t at = 0;
     for (std::size_t index = 0; index < boxes.size(); ++index) {
         const auto kind = static_cast<sim::ItemKind>(index);
@@ -71,6 +69,7 @@ CartonLoad FillShelves(std::span<const PlacedCarton> places, sim::StockCounts& s
             stock.at(index) = std::max<std::int64_t>(0, stock.at(index) - InCarton(kind));
         }
     }
+    OpenTheBegun(load.cartons, all);
     return load;
 }
 

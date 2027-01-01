@@ -4,6 +4,7 @@
 // REQ-329 REQ-334
 
 #include <algorithm>
+#include <chrono>
 #include <cstddef>
 #include <cstdint>
 #include <iterator>
@@ -22,20 +23,30 @@ void CityView::SubmitCartons(RenderQueue& queue, const WorldFrame& frame, const 
         return;
     }
     OpenInterior::Stored stored{.floor = floor, .racks = {}, .goods = {}};
-    if (const auto racks = frame.warehouses->find(interior_->building); racks != frame.warehouses->end()) {
+    // Of this minute if the player watches the building, else of the last ten.
+    // REQ-348
+    const bool now = frame.openedBuilding == building->id;
+    const auto& warehouses = now ? frame.opened.warehouses : *frame.warehouses;
+    const auto& stores = now ? frame.opened.rooms : *frame.stores;
+    if (const auto racks = warehouses.find(interior_->building); racks != warehouses.end()) {
         stored.racks = racks->second;
     }
     for (const sim::Room& room : building->rooms) {
         // Of the other floors only makers' goods can be seen, in the hall.
-        const auto store = frame.stores->find(room.id.value);
-        if (store != frame.stores->end() && (room.floor == floor || room.kind == sim::RoomKind::Workspace)) {
+        const auto store = stores.find(room.id.value);
+        if (store != stores.end() && (room.floor == floor || room.kind == sim::RoomKind::Workspace)) {
             stored.goods.rooms.emplace_back(*store);
         }
         if (const auto idle = frame.idleCouriers->find(room.id.value); room.floor == floor && idle != frame.idleCouriers->end()) {
             stored.goods.empties.emplace_back(room.id.value, idle->second * frame.settings.delivery.loadUnits / kCartonUnits);
         }
     }
-    if (interior_->stored != stored) {
+    // In a fast city the stock changes with every picture; five times a second is
+    // enough to see it, and laying the boxes takes a while.
+    const auto clock = std::chrono::steady_clock::now();
+    const bool sameFloor = interior_->stored && interior_->stored->floor == floor;
+    if (interior_->stored != stored && (!sameFloor || clock - interior_->laid >= std::chrono::milliseconds(200))) {
+        interior_->laid = clock;
         const InteriorReplan& replan = interior_->replan;
         std::vector<KitDraw> draws;
         if (stored.racks) {

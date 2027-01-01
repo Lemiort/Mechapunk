@@ -53,7 +53,7 @@ constexpr std::array<const char*, kPropKinds> kProps{
     "arcade cabinet", "goods shelf",    "checkout",       "furnace",        "conveyor",      "robot arm",
     "desk",           "server rack",    "prep table",     "stairs",         "elevator doors", "door",
     "ceiling lamp",   "street lamp",    "repair cradle",  "market stall",   "crate",         "tree",
-    "park bench",     "drink",          "meal",           "mug",            "basket"};
+    "park bench",     "drink",          "meal",           "mug",            "shopping bag"};
 
 std::string Lower(std::string_view text) {
     std::string lower(text);
@@ -96,8 +96,8 @@ std::vector<Object> MakeObjects() {
             }
         }
     }
-    // The three props the city draws stand in the street.
-    for (const PropKind kind : {PropKind::StreetLamp, PropKind::Tree, PropKind::Bench}) {
+    // The props the city draws are seen in the street.
+    for (const PropKind kind : {PropKind::StreetLamp, PropKind::Tree, PropKind::Bench, PropKind::ShoppingBag}) {
         add(ObjectGroup::Street, kProps.at(static_cast<std::size_t>(kind)), ObjectKind::Prop,
             static_cast<std::size_t>(kind));
     }
@@ -145,7 +145,7 @@ std::vector<Object> MakeObjects() {
     }
     for (std::size_t source = 0; source < kPropKinds; ++source) {
         const auto kind = static_cast<PropKind>(source);
-        if (kind != PropKind::StreetLamp && kind != PropKind::Tree && kind != PropKind::Bench) {
+        if (kind != PropKind::StreetLamp && kind != PropKind::Tree && kind != PropKind::Bench && kind != PropKind::ShoppingBag) {
             add(ObjectGroup::OldProps, kProps.at(source), ObjectKind::Prop, source, false);
         }
     }

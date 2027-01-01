@@ -14,6 +14,7 @@
 #include "FloorRooms.hpp"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstdint>
 #include <optional>
@@ -44,8 +45,8 @@ struct SpotForm {
     bool before{false};  // Standing on the floor before its front, facing it.
 };
 
-// REQ-136
-std::optional<SpotForm> FormOf(Ornament ornament) {
+// REQ-136 REQ-347
+std::optional<SpotForm> FormOf(Ornament ornament, sim::RoomKind room) {
     switch (ornament) {
         // Lying on the bed: the mattress top under the robot.
         case Ornament::Bed:
@@ -71,6 +72,9 @@ std::optional<SpotForm> FormOf(Ornament ornament) {
         case Ornament::ArcadeCabinet:
         case Ornament::Charger:
             return SpotForm{.before = true};
+        // Who shops stands at the shelf.
+        case Ornament::ShopShelf:
+            return room == sim::RoomKind::Shop ? std::optional{SpotForm{.before = true}} : std::nullopt;
         // The staff stand behind the counter, facing its front.
         case Ornament::ShopCounter:
         case Ornament::BarCounter:
@@ -208,7 +212,7 @@ void PatchRoom(RoomPlan& room, const sim::Room& source, const LabUnit& unit,
     std::vector<Spot> counters;
     for (const KitPiece* pointer : furniture) {
         const KitPiece& piece = *pointer;
-        const auto form = FormOf(piece.ornament);
+        const auto form = FormOf(piece.ornament, source.kind);
         if (!form) {
             continue;
         }
@@ -217,42 +221,56 @@ void PatchRoom(RoomPlan& room, const sim::Room& source, const LabUnit& unit,
             centre.z >= rect.z1) {
             continue;
         }
-        Spot spot;
-        if (form->counter || form->before) {
-            // Behind the counter: past its box on the side its front does
-            // not face, facing the room the way the counter does. Before a
-            // machine: past its front, facing it.
-            const glm::vec3 front = FrontOf(piece.facing);
-            const float half = std::abs(front.x) > 0.5F
-                                   ? (piece.maximum.x - piece.minimum.x) * 0.5F
-                                   : (piece.maximum.z - piece.minimum.z) * 0.5F;
-            spot.position = centre + front * (form->before ? half + 0.3F : -(half + 0.3F));
-        } else {
-            spot.position = {centre.x, form->lift, centre.z};
+        // Two robots find room before a shelf.
+        constexpr std::array kAlone{0.0F};
+        constexpr std::array kTwo{-0.45F, 0.45F};
+        for (const float aside : piece.ornament == Ornament::ShopShelf ? std::span<const float>{kTwo} : std::span<const float>{kAlone}) {
+            Spot spot;
+            if (form->counter || form->before) {
+                // Behind the counter: past its box on the side its front does
+                // not face, facing the room the way the counter does. Before a
+                // machine: past its front, facing it.
+                const glm::vec3 front = FrontOf(piece.facing);
+                const float half = std::abs(front.x) > 0.5F
+                                       ? (piece.maximum.x - piece.minimum.x) * 0.5F
+                                       : (piece.maximum.z - piece.minimum.z) * 0.5F;
+                spot.position = centre + front * (form->before ? half + 0.3F : -(half + 0.3F)) + glm::vec3{front.z, 0.0F, -front.x} * aside;
+            } else {
+                spot.position = {centre.x, form->lift, centre.z};
+            }
+            // A spot a piece gives can stand past the drawn floor (`OnFloor`):
+            // such a spot is left out, the order of the rest kept.
+            if (!OnFloor(plate, spot.position.x, spot.position.z)) {
+                continue;
+            }
+            // No place at a machine whose front is taken: the free floor has more.
+            if (form->before && (AnyInside(walls, spot.position.x, spot.position.z) ||
+                                 AnyInside(furniture, spot.position.x, spot.position.z) || spot.position.x <= rect.x0 ||
+                                 spot.position.x >= rect.x1 || spot.position.z <= rect.z0 || spot.position.z >= rect.z1)) {
+                continue;
+            }
+            spot.yawDegrees = YawFacing(form->before ? static_cast<std::uint8_t>(piece.facing + 2U) : piece.facing);
+            spot.pose = form->pose;
+            spot.approach = {door, ByPiece(piece, door)};
+            if (form->counter) {
+                counters.push_back(spot);
+            } else if (form->pose == Pose::Lying) {
+                beds.push_back(spot);
+            } else if (form->pose == Pose::Sitting) {
+                seats.push_back(spot);
+            } else {
+                working.push_back(spot);
+            }
         }
-        // A spot a piece gives can stand past the drawn floor (`OnFloor`):
-        // such a spot is left out, the order of the rest kept.
-        if (!OnFloor(plate, spot.position.x, spot.position.z)) {
-            continue;
+    }
+    // Of a big store's shelves as many as it has guests, all over the store.
+    // REQ-347
+    const bool shop = source.kind == sim::RoomKind::Shop;
+    if (shop && working.size() > source.capacity) {
+        for (std::size_t at = 0; at < source.capacity; ++at) {
+            working[at] = working[at * working.size() / source.capacity];
         }
-        // No place at a machine whose front is taken: the free floor has more.
-        if (form->before && (AnyInside(walls, spot.position.x, spot.position.z) ||
-                             AnyInside(furniture, spot.position.x, spot.position.z) || spot.position.x <= rect.x0 ||
-                             spot.position.x >= rect.x1 || spot.position.z <= rect.z0 || spot.position.z >= rect.z1)) {
-            continue;
-        }
-        spot.yawDegrees = YawFacing(form->before ? static_cast<std::uint8_t>(piece.facing + 2U) : piece.facing);
-        spot.pose = form->pose;
-        spot.approach = {door, ByPiece(piece, door)};
-        if (form->counter) {
-            counters.push_back(spot);
-        } else if (form->pose == Pose::Lying) {
-            beds.push_back(spot);
-        } else if (form->pose == Pose::Sitting) {
-            seats.push_back(spot);
-        } else {
-            working.push_back(spot);
-        }
+        working.resize(source.capacity);
     }
 
     std::vector<Spot> spots;
@@ -280,6 +298,7 @@ void PatchRoom(RoomPlan& room, const sim::Room& source, const LabUnit& unit,
         }
     }
     spots.insert(spots.end(), working.begin(), working.end());
+    room.sought = shop ? spots.size() : 0;
     FillFree(spots, rect, plate, walls, furniture, door, source.capacity);
     spots.insert(spots.end(), counters.begin(), counters.end());
     room.spots = std::move(spots);

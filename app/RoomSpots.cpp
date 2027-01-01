@@ -1,6 +1,8 @@
 #include "RoomSpots.hpp"
 
 #include <algorithm>
+#include <cstddef>
+#include <functional>
 #include <unordered_set>
 
 #include "SquareSpots.hpp"
@@ -57,11 +59,13 @@ RoomSpots AssignRoomSpots(std::span<const RobotFrame* const> robots, const std::
         visitors;
     std::unordered_map<std::uint64_t, std::size_t> spotCounts;
     std::unordered_map<std::uint64_t, std::size_t> staffCounts;
+    std::unordered_map<std::uint64_t, std::size_t> sought;
     for (const RoomPlan* room : rooms) {
         if (!room->home && !room->spots.empty()) {
             visitors[room->room.value];
             spotCounts[room->room.value] = room->spots.size();
             staffCounts[room->room.value] = room->staffSpots;
+            sought[room->room.value] = room->sought;
         }
     }
     // Robots at, or on their way to, the venue they work at.
@@ -117,7 +121,12 @@ RoomSpots AssignRoomSpots(std::span<const RobotFrame* const> robots, const std::
         }
         // Newcomers take their favourite free spot, or the next free one.
         for (const std::uint64_t id : newcomers) {
-            const auto [first, last] = SpotRange(count, staffSpots, staff.contains(id));
+            auto [first, last] = SpotRange(count, staffSpots, staff.contains(id));
+            // REQ-347
+            const std::size_t best = std::min(first + sought.at(roomValue), last);
+            if (!staff.contains(id) && std::any_of(taken.begin() + static_cast<std::ptrdiff_t>(first), taken.begin() + static_cast<std::ptrdiff_t>(best), std::logical_not{})) {
+                last = best;
+            }
             const std::size_t range = last - first;
             const std::size_t favourite =
                 static_cast<std::size_t>((id * 2654435761ULL) >> 11U) % range;

@@ -35,7 +35,7 @@ Code and tests carry bare tags (`// REQ-XXX` in C++, `# REQ-XXX` in scripts); `r
 | `requirements/building-levels.md` | Buildings drawn at three levels of detail by their distance, with shared facade tiles. | REQ-285..291 |
 | `requirements/testing-and-tooling.md` | Staged test worlds, population and functional methodology, the sanitized build. | REQ-173..182, 242 |
 | `requirements/quality.md` | How good the game must be: lines the tests run, pictures a second, speed and memory of the simulation, and the scripts that check it. | REQ-298..301 |
-| `requirements/goods-and-trade.md` | Goods made, imported, carried, sold, used up and broken: shops, venues' stock, body parts, customs, couriers. | REQ-322..330 |
+| `requirements/goods-and-trade.md` | Goods made, imported, carried, sold, used up and broken: shops, venues' stock, body parts, customs, couriers. | REQ-322..330, 334..336, 338, 339, 347, 348 |
 | `requirements/civic-centre.md` | The central square, City Hall, the intercity station and its newcomers, life on the square, the metro below it. | REQ-302..316, 344 |
 
 ## Open and paused
@@ -81,6 +81,8 @@ Code and tests carry bare tags (`// REQ-XXX` in C++, `# REQ-XXX` in scripts); `r
 | REQ-344 | A car of the intercity train can be selected, with a page | Done | civic-centre.md |
 | REQ-345 | Look at and Lock camera, the same rows for robots and cars | Done | ui-and-chronicle.md |
 | REQ-346 | The speed on the pages of robots and cars | Done | ui-and-chronicle.md |
+| REQ-347 | Shopping is seen: at the shelf, and a bag in the hand | Done | goods-and-trade.md |
+| REQ-348 | A box that was begun stands open | Done | goods-and-trade.md |
 | REQ-280 | AR4 - All parts packed and in the repository, with credits | Implemented | animated-robots.md |
 | REQ-281 | AR5 - Loading the parts, and the crowds that draw them | Implemented | animated-robots.md |
 | REQ-282 | AR6 - The city shows them: streets, trains, floors, movement, selection | Implemented | animated-robots.md |

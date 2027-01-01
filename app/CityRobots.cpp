@@ -196,7 +196,8 @@ void CityView::SubmitFloorRobots(RenderQueue& queue, const WorldFrame& frame,
                     glm::degrees(std::atan2(direction.x, direction.z));
                 // REQ-282
                 if (cast != nullptr) {
-                    cast->Add(robot.value, RobotAct::Walking, origin, yaw, kS, selected);
+                    cast->Add(robot.value, RobotAct::Walking, origin, yaw, kS, selected,
+                              robotFrame != nullptr ? OutfitOf(*robotFrame) : RobotOutfit{});
                 }
                 robotMarkers_.push_back({.id = robot,
                                          .position = origin + vec3{0.0F, 0.9F * kS, 0.0F},
@@ -215,8 +216,9 @@ void CityView::SubmitFloorRobots(RenderQueue& queue, const WorldFrame& frame,
                                  : spot.pose == Pose::Sitting ? RobotAct::Sitting
                                                               : RobotAct::Standing;
             if (cast != nullptr) {
-                cast->Add(robot.value, act, origin, spot.yawDegrees + yawOffset, kS, selected,
-                          robotFrame != nullptr && robotFrame->uniform);
+                RobotOutfit outfit = robotFrame != nullptr ? OutfitOf(*robotFrame) : RobotOutfit{};
+                outfit.raised = spot.position.y;
+                cast->Add(robot.value, act, origin, spot.yawDegrees + yawOffset, kS, selected, outfit);
             }
             if (spot.item) {
                 SubmitModel(queue, Prop(spot.item->kind),

@@ -450,6 +450,26 @@ TEST(SimulationHost, AFrameHasTheStoresOfRoomsAndTheCouriersWhoAreIn) {
     }
 }
 
+// REQ-348: the stores of the building the player opened, of the frame's minute.
+TEST(SimulationHost, AFrameCountsTheOpenedBuildingsStores) {
+    sim::World city = SmallCity();
+    const auto shops = city.Rooms().RoomsOfKind(sim::RoomKind::Shop);
+    ASSERT_GE(shops.size(), 1U);
+    const sim::EntityId shop = shops.front().room->id;
+    const sim::EntityId building = shops.front().building->id;
+    SimulationHost host(std::move(city));
+    host.SetPaused(true);
+    EXPECT_FALSE(host.LatestFrame()->openedBuilding.IsValid());
+    host.WatchBuilding(building);
+    const auto frame = DrawUntil(host, [&](const WorldFrame& each) { return each.openedBuilding == building; });
+    ASSERT_NE(frame, nullptr) << "the paused city showed no stores";
+    ASSERT_TRUE(frame->opened.rooms.contains(shop.value));
+    EXPECT_EQ(frame->opened.rooms.at(shop.value), frame->stores->at(shop.value)) << "a fresh frame counts both";
+    EXPECT_LT(frame->opened.rooms.size(), frame->stores->size());
+    host.WatchBuilding({});
+    EXPECT_NE(DrawUntil(host, [](const WorldFrame& each) { return !each.openedBuilding.IsValid(); }), nullptr);
+}
+
 // REQ-322: the goods of the place the player looks at, in a paused city too.
 TEST(SimulationHost, AFrameHasTheGoodsOfTheWatchedPlace) {
     sim::World city = SmallCity();

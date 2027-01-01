@@ -76,6 +76,10 @@ public:
         return clipSeconds_;
     }
 
+    // The right fist's way through each clip, in the same order.
+    // REQ-347
+    [[nodiscard]] const std::vector<std::vector<glm::vec3>>& FistWays() const noexcept { return fistWays_; }
+
 private:
     struct Loaded {
         std::optional<RobotPartFile> file;
@@ -94,6 +98,7 @@ private:
     std::vector<bool> built_;
     std::vector<float> clipSeconds_;
     std::vector<std::string> clipNames_;
+    std::vector<std::vector<glm::vec3>> fistWays_;
     std::unique_ptr<RobotCrowds> crowds_;
     std::optional<RobotLookBook> looks_;
     std::vector<RobotPicturePart> pictureParts_;
