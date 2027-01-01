@@ -46,21 +46,6 @@ LuminousIntensity WorldIntensity(float shown) {
     return LuminousIntensity{shown * kPaintGain * std::numbers::pi_v<float>};
 }
 
-// REQ-204
-FinishValues ValuesOf(Finish finish) {
-    switch (finish) {
-        case Finish::Matte: return {.metallic = 0.0F, .roughness = 0.85F};
-        case Finish::Satin: return {.metallic = 0.0F, .roughness = 0.5F};
-        case Finish::Gloss: return {.metallic = 0.0F, .roughness = 0.22F};
-        case Finish::Metal: return {.metallic = 1.0F, .roughness = 0.3F};
-        case Finish::Lacquer: return {.metallic = 0.0F, .roughness = 0.3F};
-        // NEE has no clearcoat: a share of metal stands in for it, lifting
-        // the reflection seen head-on from 4% to about a quarter.
-        case Finish::CarPaint: return {.metallic = 0.25F, .roughness = 0.2F};
-    }
-    return {};
-}
-
 MaterialPalette::MaterialPalette(std::shared_ptr<Shader> shader,
                                  std::shared_ptr<Texture2D> white,
                                  std::shared_ptr<Texture2D> flatNormal)
@@ -70,16 +55,16 @@ MaterialPalette::MaterialPalette(std::shared_ptr<Shader> shader,
 
 namespace {
 // Colors are shared at 8 bits per channel, and by finish.
-std::uint32_t ColorKey(glm::vec3 color, Finish finish = Finish::Matte) {
+std::uint64_t ColorKey(glm::vec3 color, Finish finish = Finish::Matte) {
     const auto channel = [](float value) {
         return static_cast<std::uint32_t>(std::clamp(value, 0.0F, 1.0F) * 255.0F);
     };
-    return (static_cast<std::uint32_t>(finish) << 24U) | (channel(color.r) << 16U) |
+    return (static_cast<std::uint64_t>(finish) << 24U) | (channel(color.r) << 16U) |
            (channel(color.g) << 8U) | channel(color.b);
 }
-// Bit 27, between the finish and the pattern.
-std::uint32_t ShelterKey(Shelter shelter) {
-    return shelter == Shelter::Indoors ? (1U << 27U) : 0U;
+// Bit 32, between the finish and the pattern.
+std::uint64_t ShelterKey(Shelter shelter) {
+    return shelter == Shelter::Indoors ? (std::uint64_t{1} << 32U) : 0U;
 }
 }  // namespace
 
@@ -144,8 +129,8 @@ std::shared_ptr<Material> MaterialPalette::Make(glm::vec3 color, Finish finish, 
 
 std::shared_ptr<const Material> MaterialPalette::Get(glm::vec3 color, Finish finish, Pattern pattern,
                                                      Shelter shelter) {
-    const std::uint32_t key = ColorKey(color, finish) | ShelterKey(shelter) |
-                              (static_cast<std::uint32_t>(pattern) << 28U);
+    const std::uint64_t key = ColorKey(color, finish) | ShelterKey(shelter) |
+                              (static_cast<std::uint64_t>(pattern) << 33U);
     auto found = cache_.find(key);
     if (found == cache_.end()) {
         found = cache_.emplace(key, Make(color, finish, pattern, shelter)).first;
@@ -161,7 +146,7 @@ std::shared_ptr<const Material> MaterialPalette::GetGlowing(glm::vec3 color,
     const float strength = std::max({emissive.r, emissive.g, emissive.b, 1.0F});
     const auto key = std::make_pair(ColorKey(color, finish) | ShelterKey(shelter),
                                     ColorKey(emissive / strength) ^
-                                        (static_cast<std::uint32_t>(strength * 16.0F) << 24U));
+                                        (static_cast<std::uint64_t>(strength * 16.0F) << 24U));
     auto found = glowing_.find(key);
     if (found == glowing_.end()) {
         Glowing glowing{.material = Make(color, finish, Pattern::None, shelter), .emissive = LinearColor(emissive)};

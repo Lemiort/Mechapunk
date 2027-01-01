@@ -13,6 +13,7 @@
 #include <algorithm>
 #include <cstdlib>
 
+#include "Finish.hpp"
 #include "RenderSettings.hpp"
 #include "UserData.hpp"
 
@@ -22,8 +23,8 @@ namespace mechapunk {
 // tone mapping and bloom) and the SSR starting values the mirror-street
 // testing settled on - a kilometre of reach, 128 steps at 12-pixel steps,
 // the march's thickness tightened to 0.05 for the long reach. The march's
-// roughness gate (full 0.45, none 0.75) and the bloom's threshold, soft
-// knee and radius stay at the engine's defaults.
+// roughness gate keeps the mirrors to glass and polished metal (Finish.hpp);
+// the bloom's threshold, soft knee and radius stay at the engine's defaults.
 // REQ-264
 [[nodiscard]] inline RenderSettings GameDefaultRenderSettings() {
     RenderSettings settings;
@@ -34,6 +35,8 @@ namespace mechapunk {
     settings.reflections.maxDistance = 1000.0F;
     settings.reflections.thickness = 0.05F;
     settings.reflections.stepScale = 12.0F;
+    settings.reflections.roughnessStart = kMirrorWhole;
+    settings.reflections.roughnessEnd = kMirrorNone;
     settings.bloom.strength = 0.4F;
     settings.toneMapping.op = ToneMapOperator::Aces;
     settings.toneMapping.exposure = 0.0F;
@@ -91,6 +94,9 @@ namespace mechapunk {
         ClampReach(settings.reflections.maxDistance);
     settings.reflections.stepScale = ClampStepScale(settings.reflections.stepScale);
     settings.reflections.maxSteps = ClampStepCount(settings.reflections.maxSteps);
+    // No control of its own, but files stored before hold an older one.
+    settings.reflections.roughnessStart = kMirrorWhole;
+    settings.reflections.roughnessEnd = kMirrorNone;
     settings.bloom.strength = ClampBloomStrength(settings.bloom.strength);
     settings.bloom.threshold = ClampBloomThreshold(settings.bloom.threshold);
     settings.bloom.radius = ClampBloomRadius(settings.bloom.radius);

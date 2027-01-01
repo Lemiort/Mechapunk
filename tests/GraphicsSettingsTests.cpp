@@ -24,14 +24,14 @@ using namespace mechapunk;
 TEST(GameDefaultRenderSettings, TheShippedCollection) {
     const RenderSettings settings = GameDefaultRenderSettings();
     // Reflections at the mirror-street testing's values; the roughness gate
-    // stays at the engine's defaults.
+    // keeps them to glass and polished metal. REQ-202
     EXPECT_TRUE(settings.reflections.enabled);
     EXPECT_EQ(settings.reflections.maxSteps, 128);
     EXPECT_FLOAT_EQ(settings.reflections.maxDistance, 1000.0F);
     EXPECT_FLOAT_EQ(settings.reflections.thickness, 0.05F);
     EXPECT_FLOAT_EQ(settings.reflections.stepScale, 12.0F);
-    EXPECT_FLOAT_EQ(settings.reflections.roughnessStart, 0.45F);
-    EXPECT_FLOAT_EQ(settings.reflections.roughnessEnd, 0.75F);
+    EXPECT_FLOAT_EQ(settings.reflections.roughnessStart, 0.3F);
+    EXPECT_FLOAT_EQ(settings.reflections.roughnessEnd, 0.45F);
     // Shadows at the boot's 4096 edge and 1024 point-light faces.
     EXPECT_EQ(settings.shadows.resolution, 4096);
     EXPECT_EQ(settings.shadows.pointResolution, 1024);
@@ -134,10 +134,11 @@ TEST(ClampRenderSettings, TheWholeCollectionClamped) {
     EXPECT_FLOAT_EQ(clamped.bloom.threshold, 0.0F);
     EXPECT_FLOAT_EQ(clamped.bloom.radius, 3.0F);
     EXPECT_FLOAT_EQ(clamped.toneMapping.exposure, 4.0F);
-    // The hidden constants pass through untouched.
+    // The hidden thickness passes through untouched; an older file's roughness
+    // gate, which made mirrors of paint and plastic, does not.
     EXPECT_FLOAT_EQ(clamped.reflections.thickness, wild.reflections.thickness);
-    EXPECT_FLOAT_EQ(clamped.reflections.roughnessStart, 0.45F);
-    EXPECT_FLOAT_EQ(clamped.reflections.roughnessEnd, 0.75F);
+    EXPECT_FLOAT_EQ(clamped.reflections.roughnessStart, 0.3F);
+    EXPECT_FLOAT_EQ(clamped.reflections.roughnessEnd, 0.45F);
     // The shipped collection is inside every range already: clamping it is
     // a no-op.
     const RenderSettings defaults = GameDefaultRenderSettings();

@@ -467,7 +467,7 @@ private:
     std::map<std::string, std::unique_ptr<Mesh>> namedMeshes_;
     std::vector<PlacedDraw> stationPanes_;
     float tunnelMouth_{};  // On z, in meters.
-    // Grass, trees and benches on a park's lot (task X, step X6b2).
+    // Grass, trees and benches on a park's lot.
     // REQ-168
     void AddPark(sim::LandRect lot, sim::Pcg32& random);
     void SubmitBox(RenderQueue& queue, glm::vec3 minimum, glm::vec3 maximum,
@@ -476,14 +476,14 @@ private:
                                                          const sim::Building* rooms = nullptr) const;
     void SubmitInterior(RenderQueue& queue, const WorldFrame& frame,
                         double renderTick, const Selection& selection, glm::vec3 eye);
-    // The lift cars and doors of an open floor (CityLifts.cpp).
+    // An open floor's lift cars and doors (CityLifts.cpp).
     void SubmitLifts(RenderQueue& queue, const sim::Building& building, const BuildingShape& shape, std::uint32_t floor, double renderTick);
-    // One ornament on its own, all its parts, at `place` in the world.
-    void SubmitOrnament(RenderQueue& queue, Ornament ornament, const Transform& place, const KitDraw& look, glm::vec3 soft) const;
+    // One ornament with all its parts.
+    void SubmitOrnament(RenderQueue& queue, Ornament ornament, const Transform& place, const KitDraw& look, glm::vec3 soft,
+                        Shelter shelter = Shelter::Outdoors) const;
     // CityCartons.cpp, REQ-329
     void SubmitCartons(RenderQueue& queue, const WorldFrame& frame, const BuildingShape& shape, std::uint32_t floor);
-    // Robots on the open floor, in id order per room: their spots and their
-    // walk between sofa and bed at bedtime (CityRobots.cpp).
+    // Robots on the open floor, in id order per room (CityRobots.cpp).
     void SubmitFloorRobots(RenderQueue& queue, const WorldFrame& frame,
                            double renderTick, const Selection& selection,
                            const BuildingShape& shape, std::uint32_t floor,

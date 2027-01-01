@@ -331,13 +331,15 @@ std::vector<GameRenderer::GlStep> GameRenderer::GlSteps() {
                  // missed - the settings screen exposes the step size and the
                  // step count (the shader stops the march at 128 steps), and at very
                  // high window resolutions the player raises them to restore
-                 // coverage. The roughness gate stays at the engine's defaults (full
-                 // at 0.45, none at 0.75), which keep matte surfaces out.
+                 // coverage. The roughness gate lets only glass, polished metal and
+                 // wet streets mirror (Finish.hpp).
                  // REQ-202
                  deferredPipeline_->SetScreenSpaceReflections(
                      ScreenSpaceReflectionSettings{.enabled = true,
                                                    .maxSteps = 128,
                                                    .maxDistance = 1000.0F,
+                                                   .roughnessStart = kMirrorWhole,
+                                                   .roughnessEnd = kMirrorNone,
                                                    .thickness = 0.05F,
                                                    .stepScale = 12.0F});
              }},

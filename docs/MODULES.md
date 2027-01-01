@@ -142,8 +142,9 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | lab-work-rooms | 14k | `BuildingKit.hpp`, `KitPlan.hpp`, `LabPlan.hpp`, `LabFurnish.hpp`, `LabInteriorWorkRooms.cpp` |
 | lab-homes | 7k | `LabPlan.hpp`, `LabInteriorHomes.cpp` |
 | boot-assets | 5k | `BootAssets.hpp`, `BootAssets.cpp`, `ModelStoreTests.cpp` |
-| rendering | 22k | `GameRenderer.hpp`, `GameRenderer.cpp`, `SelectionOutline.hpp`, `SelectionOutline.cpp`, `Finish.hpp`, `Props.hpp`, `Props.cpp`, `ModelSet.hpp`, `Rain.hpp`, `Rain.cpp`, `OrbitCamera.hpp` |
+| rendering | 23k | `GameRenderer.hpp`, `GameRenderer.cpp`, `SelectionOutline.hpp`, `SelectionOutline.cpp`, `Finish.hpp`, `Props.hpp`, `Props.cpp`, `ModelSet.hpp`, `Rain.hpp`, `Rain.cpp`, `OrbitCamera.hpp` |
 | palette | 2k | `MaterialPalette.cpp` |
+| furniture-look | 2k | `Finish.hpp`, `FurnitureLook.hpp`, `FurnitureLook.cpp`, `FurnitureLookTests.cpp` |
 | interior-windows | 16k | `InteriorWindows.hpp`, `InteriorWindows.cpp`, `InteriorWindowLook.hpp`, `InteriorWindowLook.cpp`, `InteriorWindowTests.cpp`, `InteriorWindow.vsh`, `InteriorWindow.fsh`, `make_interior_atlas.py` |
 | ui | 20k | `main.cpp`, `Game.hpp`, `GameWindow.cpp`, `GameSelection.cpp`, `GamePanels.cpp`, `GameLookAt.cpp`, `SimulationHost.hpp`, `Platform.hpp` |
 | simulation-host | 22k | `PublishPolicy.hpp`, `SimulationHost.hpp`, `SimulationHost.cpp`, `PublishPolicyTests.cpp`, `SimulationHostTests.cpp` |

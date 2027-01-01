@@ -284,6 +284,7 @@ MODULES = {
                   "app/SelectionOutline.cpp", "app/Finish.hpp", "app/Props.hpp",
                   "app/Props.cpp", "app/ModelSet.hpp", "app/Rain.hpp", "app/Rain.cpp", "app/OrbitCamera.hpp"],
     "palette": ["app/MaterialPalette.cpp"],
+    "furniture-look": ["app/Finish.hpp", "app/FurnitureLook.hpp", "app/FurnitureLook.cpp", "tests/FurnitureLookTests.cpp"],
     "interior-windows": ["app/InteriorWindows.hpp", "app/InteriorWindows.cpp", "app/InteriorWindowLook.hpp",
                          "app/InteriorWindowLook.cpp", "tests/InteriorWindowTests.cpp",
                          "assets/shaders/InteriorWindow.vsh", "assets/shaders/InteriorWindow.fsh",

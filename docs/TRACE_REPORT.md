@@ -5,9 +5,9 @@ The same tree gives the same report: no timestamps, every list sorted.
 
 ## 1. Project health
 
-- REQs in the registry: 356 (349 implemented rules, 6 open, 1 paused)
-- Code coverage: 326 of 327 rules with code of their own (99.7%) carry an implementation tag
-- Test coverage: 311 of 311 testable rules (100.0%) carry a test tag; 0 are genuine test gaps
+- REQs in the registry: 357 (350 implemented rules, 6 open, 1 paused)
+- Code coverage: 327 of 328 rules with code of their own (99.7%) carry an implementation tag
+- Test coverage: 312 of 312 testable rules (100.0%) carry a test tag; 0 are genuine test gaps
 - No test expected: 21 visual rules, checked by eye, 3 measured rules, checked by a script, and 14 retired-save or historical-proof rules
 
 ### Anomalies
@@ -39,7 +39,7 @@ The same tree gives the same report: no timestamps, every list sorted.
 - Testable rules with no test tag, the genuine test gaps (0): none
 - Code tags for REQs the registry does not know (2): REQ-349, REQ-350
 - Open or paused steps missing from the ROADMAP recommended order (0): none
-- Registry entries breaking the one-entry-per-line format (0): none
+- Registry entries breaking the one-entry-per-line format (1): REQ-359: the anchors column holds a pipe; the rule text was split at the wrong pipe
 - Alias markers naming something the registry does not list (0): none
 
 ## 2. Open and paused work
@@ -75,7 +75,7 @@ Covered counts a rule with both a code tag and a test tag, plus the test-side ru
 | graphics-settings.md | 6 | 0 | 6 | 6 | 0 | 6/6 (100%) |
 | metro.md | 28 | 0 | 26 | 26 | 1 | 26/27 (96%) |
 | quality.md | 4 | 0 | 4 | 1 | 3 | 1/1 (100%) |
-| rendering-and-weather.md | 23 | 0 | 23 | 13 | 9 | 13/14 (93%) |
+| rendering-and-weather.md | 24 | 0 | 24 | 14 | 9 | 14/15 (93%) |
 | robots-and-bodies.md | 22 | 2 | 22 | 22 | 0 | 22/22 (100%) |
 | shell-and-updater.md | 23 | 0 | 23 | 20 | 3 | 20/20 (100%) |
 | simulation-speed.md | 8 | 0 | 8 | 8 | 0 | 8/8 (100%) |
@@ -83,7 +83,7 @@ Covered counts a rule with both a code tag and a test tag, plus the test-side ru
 | testing-and-tooling.md | 10 | 1 | 6 | 10 | 0 | 10/10 (100%) |
 | ui-and-chronicle.md | 19 | 0 | 19 | 14 | 5 | 14/14 (100%) |
 | walks-and-routes.md | 19 | 0 | 18 | 19 | 0 | 18/19 (95%) |
-| **All files** | 349 | 7 | 331 | 311 | 24 | 309/325 (95%) |
+| **All files** | 350 | 7 | 332 | 312 | 24 | 310/326 (95%) |
 
 ## 4. Traceability matrix
 
@@ -111,7 +111,7 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ-260 | Implemented | The viewer shows one object at a time from the list, with a filter and "hide unused", its size in meters and its states: a building finished, open at… | `app/BuildingLab.cpp:1`, `app/BuildingLab.hpp:3`, `app/LabBuilding.cpp:1`, `app/LabBuilding.hpp:3`, `app/ModelCache.cpp:1` +12 more | `tests/ObjectViewTests.cpp:1` |
 | REQ-261 | Implemented | The metro's objects: the train of one or two cars with its doors, side, lamps and rolling wheels, lit at night; a station platform with its glass roof… | `app/CityMetro.cpp:111`, `app/MetroDraws.cpp:1`, `app/MetroDraws.hpp:3`, `app/TrainLights.hpp:3` | `tests/MetroDrawsTests.cpp:1` |
 | REQ-293 | Implemented | A robot put together part by part: from one of the 68 outfits, a random look or a city's seed and a robot's number; each slot (both arms are one) set… | `app/RobotEditor.cpp:1`, `app/RobotEditor.hpp:3`, `app/RobotLook.hpp:27`, `app/RobotLook.hpp:36`, `app/RobotLook.hpp:73` | `tests/RobotLookTests.cpp:130` |
-| REQ-294 | Implemented | The switch for levels of detail: "as in the game", which follows the game's rule at the camera's distance, or one level held at every distance; the ke… | `app/GameRenderer.cpp:443`, `app/GameRenderer.hpp:207`, `app/LabLevels.cpp:1`, `app/LabLevels.hpp:3`, `app/LevelInfo.hpp:3` +4 more | `tests/ObjectLevelsTests.cpp:1` |
+| REQ-294 | Implemented | The switch for levels of detail: "as in the game", which follows the game's rule at the camera's distance, or one level held at every distance; the ke… | `app/GameRenderer.cpp:445`, `app/GameRenderer.hpp:200`, `app/LabLevels.cpp:1`, `app/LabLevels.hpp:3`, `app/LevelInfo.hpp:3` +4 more | `tests/ObjectLevelsTests.cpp:1` |
 | REQ-295 | Implemented | Each of the 79 body parts and garments as a thing of its own: the file's vertices in the rest pose as a plain mesh, neither turned nor folded, the bot… | `app/LooseParts.cpp:1`, `app/LooseParts.hpp:3`, `app/ObjectView.cpp:246` | `tests/LoosePartsTests.cpp:1` |
 | REQ-296 | Implemented | [historical-proof] The viewer is part of the download and its updates, beside the game with its icon and without a menu entry, and runs without the de… | — | — |
 
@@ -158,7 +158,7 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ-115 | Implemented | Determinism: the same building gives the same kit pieces twice; no piece lies outside the 26 x 22 footprint by more than 2 m (blade signs hang 2 m out… | — | `tests/BuildingPlanTests.cpp:91` |
 | REQ-116 | Implemented | The city view draws closed buildings with the lab's kit pieces (GenerateBuilding replaces MassingBlocks/AddFacade/AddRoof), all of them only near the… | `app/KitPlans.cpp:29` | `tests/BuildingBatchesTests.cpp:93`, `tests/BuildingLevelTests.cpp:17` |
 | REQ-117 | Implemented | Piece colours, neon, lit windows and ornament fitting are shared by lab and view (KitLook); draws are instanced per mesh and material, built once per… | `app/KitLook.hpp:3` | `tests/BuildingPlanTests.cpp:122` |
-| REQ-118 | Implemented | Lit windows at night come from a hash of building, floor and piece index, as the old AddFacade did; the simple form lights the same windows through th… | `app/KitLook.cpp:141` | `tests/WindowMapTests.cpp:50`, `tests/WindowMapTests.cpp:94` |
+| REQ-118 | Implemented | Lit windows at night come from a hash of building, floor and piece index, as the old AddFacade did; the simple form lights the same windows through th… | `app/KitLook.cpp:139` | `tests/WindowMapTests.cpp:50`, `tests/WindowMapTests.cpp:94` |
 | REQ-119 | Implemented | The architect (style rules, massing, floor plans: PlanInterior, PlanWorkInterior, LabStyle, StyleRules, KitParams) lives in the sim library at sim/arc… | `sim/include/mechapunk/sim/architect/KitPlan.hpp:3`, `sim/include/mechapunk/sim/architect/LabPlan.hpp:3` | `tests/CityRulesTests.cpp:431` |
 | REQ-120 | Implemented | [historical-proof] Pure move, no behaviour change: the architect's piece output is byte-identical (SHA256 match, 18 styles, seeds 1-3) and the seed 7… | — | — |
 | REQ-125 | Implemented | The dormitory is a building style (saved "dorm", named "dormitory"); only the seed dormitory wears it and StyleOf never picks it. | `sim/include/mechapunk/sim/BuildingKinds.hpp:50`, `sim/src/CityBuildings.cpp:176` | `tests/CityTests.cpp:39` |
@@ -180,7 +180,7 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ-253 | Implemented | The halls of a cinema or a theater come from one function read by generation and by a finished site: the plan's screens or auditorium, a seat for ever… | `sim/src/CityFitOut.hpp:60` | `tests/CityVenueStyleTests.cpp:117` |
 | REQ-297 | Implemented | A ground-floor shop's neon sign (or its "to let" board) hangs centred over the shop's own door, above the glass and before any canopy there, turned wi… | `app/CityMassing.cpp:96`, `app/ShopSigns.cpp:1`, `app/ShopSigns.hpp:3` | `tests/ShopSignsTests.cpp:25` |
 | REQ-317 | Implemented | An office floor is rooms, not one open hall: every open Office zone above a ground floor's street side keeps a way along its inner sides and is cut in… | `sim/src/architect/LabInteriorOffices.cpp:8`, `sim/src/architect/LabInteriorOffices.hpp:9`, `app/LabInteriorOfficeRooms.cpp:5`, `app/PlanDetours.cpp:67`, `app/PlanDetours.cpp:248` +1 more | `tests/OfficeFloorsTests.cpp:4` |
-| REQ-319 | Implemented | The glass before a space of several storeys looks into one painted hall, not a room a storey: City Hall's entrance (grand stair, emblem, galleries), t… | `app/BootAssets.cpp:178`, `app/GameRenderer.cpp:382`, `app/HallGlass.hpp:3`, `app/KitHalls.cpp:1`, `scripts/make_hall_atlas.py:1` +1 more | `tests/HallGlassTests.cpp:1` |
+| REQ-319 | Implemented | The glass before a space of several storeys looks into one painted hall, not a room a storey: City Hall's entrance (grand stair, emblem, galleries), t… | `app/BootAssets.cpp:178`, `app/GameRenderer.cpp:384`, `app/HallGlass.hpp:3`, `app/KitHalls.cpp:1`, `scripts/make_hall_atlas.py:1` +1 more | `tests/HallGlassTests.cpp:1` |
 | REQ-333 | Implemented | Every business has a room of its own, and nobody else's way leads through it (user, 2026-12-31). The plan of a ground floor is told how many businesse… | `sim/src/architect/RoomUnits.cpp:152` | `tests/BusinessRoomsTests.cpp:1` |
 
 ### businesses-and-venues.md
@@ -312,7 +312,7 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ-338 | Implemented | Every business is furnished for its trade, and a mall's depth is its shops' (user, 2027-01-01). `SetTrades` gives an arcade rows of arcade machines, a… | `sim/src/architect/RoomUnits.cpp:60`, `app/LabInteriorShops.cpp:217` | `tests/BusinessRoomsTests.cpp:170`, `tests/BusinessRoomsTests.cpp:212` |
 | REQ-339 | Implemented | Offices keep supplies for their staff (user, 2027-01-01). Office floors and a factory's works offices (`IsOffice`) want for each of their places what… | `sim/src/TradeUse.cpp:185`, `sim/src/architect/RoomUnits.cpp:192`, `app/LabInteriorOfficeRooms.cpp:168` | `tests/CartonRoomsTests.cpp:133`, `tests/OfficeSuppliesTests.cpp:1`, `tests/ShopStockTests.cpp:163` |
 | REQ-347 | Implemented | Shopping is seen (user, 2027-01-01). Customers stand at a shop's shelves, facing them, two places to a shelf and no more than the shop takes guests; o… | `app/CityView.cpp:613`, `app/FloorRooms.cpp:49`, `app/FloorRooms.cpp:295`, `app/RobotCast.hpp:28`, `app/RobotHand.cpp:1` +3 more | `tests/RobotHandTests.cpp:1`, `tests/RoomSpotsTests.cpp:180` |
-| REQ-348 | Implemented | A box that was begun stands open (user, 2027-01-01). Of each kind the carton that is not full has no lid and a low front, and a thing in it for each u… | `app/CartonShelves.cpp:134`, `app/CartonShelves.hpp:58`, `app/CartonShelves.hpp:65`, `app/CityCartons.cpp:27`, `app/SimulationHost.hpp:211` | `tests/CartonShelvesTests.cpp:235`, `tests/ShelfGoodsTests.cpp:82`, `tests/SimulationHostTests.cpp:455` |
+| REQ-348 | Implemented | A box that was begun stands open (user, 2027-01-01). Of each kind the carton that is not full has no lid and a low front, and a thing in it for each u… | `app/CartonShelves.cpp:136`, `app/CartonShelves.hpp:58`, `app/CartonShelves.hpp:65`, `app/CityCartons.cpp:27`, `app/SimulationHost.hpp:211` | `tests/CartonShelvesTests.cpp:235`, `tests/ShelfGoodsTests.cpp:82`, `tests/SimulationHostTests.cpp:455` |
 | REQ-356 | Implemented | A storeroom is somebody's (user, 2027-01-01). The plan names the unit each stock room belongs to (`LabUnit::storeOf`): in a mall the shop before it, w… | `sim/src/architect/LabInteriorCivic.cpp:34`, `sim/src/architect/LabInteriorMall.cpp:250`, `app/CartonRooms.cpp:139`, `app/CityInteriors.cpp:370`, `app/Interior.hpp:65` +1 more | `tests/BusinessRoomsTests.cpp:241`, `tests/CityHallInteriorTests.cpp:242` |
 | REQ-357 | Implemented | Goods in store can be selected (user, 2027-01-01). A click on a box in the open building, or on a bottle on a back bar, selects it unless a robot, a t… | `app/CartonShelves.hpp:44`, `app/CityCartons.cpp:51`, `app/CityPicking.cpp:88`, `app/CityView.hpp:129`, `app/GoodsLists.cpp:79` +8 more | `tests/PauseMenuTests.cpp:148`, `tests/PickChoiceTests.cpp:38`, `tests/SimulationHostTests.cpp:475`, `tests/StoredBoxesTests.cpp:1` |
 
@@ -320,10 +320,10 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 
 | REQ | Status | Rule | Code | Tests |
 | --- | --- | --- | --- | --- |
-| REQ-264 | Implemented | The graphics settings are stored on Save (REQ-267) in render-settings.json under the user data directory; loading clamps every exposed value into its… | `app/GraphicsSettings.hpp:27`, `app/GraphicsSettings.hpp:46`, `app/GraphicsSettings.hpp:105`, `app/GraphicsSettings.hpp:117`, `app/UserData.hpp:44` +1 more | `tests/GraphicsSettingsTests.cpp:9`, `tests/GraphicsSettingsTests.cpp:23`, `tests/GraphicsSettingsTests.cpp:47`, `tests/GraphicsSettingsTests.cpp:70`, `tests/GraphicsSettingsTests.cpp:98` +7 more |
-| REQ-265 | Implemented | The settings screen exposes SSR on/off, reach, step size and count, shadow resolution (point resolution derived as resolution / 4), bloom and tone map… | `app/GameRenderer.cpp:432`, `app/GameRenderer.hpp:228`, `app/GraphicsSettings.cpp:10`, `app/GraphicsSettings.hpp:142` | `tests/GraphicsSettingsTests.cpp:9`, `tests/GraphicsSettingsTests.cpp:473` |
-| REQ-266 | Implemented | The main menu edits the same settings with no renderer, through its Settings button (REQ-267): what is saved there takes effect from the next game ses… | `app/MainMenu.cpp:182`, `app/MainMenu.hpp:150` | `tests/GraphicsSettingsTests.cpp:430` |
-| REQ-267 | Implemented | The settings screen edits a draft: Save clamps it, puts it in effect and stores it - a failed write is logged and the values hold for the run - Cancel… | `app/GraphicsSettings.cpp:10`, `app/GraphicsSettings.hpp:124`, `app/GraphicsSettings.hpp:130`, `app/GraphicsSettings.hpp:142`, `app/MainMenu.cpp:182` +2 more | `tests/GraphicsSettingsTests.cpp:412`, `tests/GraphicsSettingsTests.cpp:450`, `tests/GraphicsSettingsTests.cpp:463`, `tests/GraphicsSettingsTests.cpp:473`, `tests/GraphicsSettingsTests.cpp:492` +1 more |
+| REQ-264 | Implemented | The graphics settings are stored on Save (REQ-267) in render-settings.json under the user data directory; loading clamps every exposed value into its… | `app/GraphicsSettings.hpp:28`, `app/GraphicsSettings.hpp:49`, `app/GraphicsSettings.hpp:111`, `app/GraphicsSettings.hpp:123`, `app/UserData.hpp:44` +1 more | `tests/GraphicsSettingsTests.cpp:9`, `tests/GraphicsSettingsTests.cpp:23`, `tests/GraphicsSettingsTests.cpp:47`, `tests/GraphicsSettingsTests.cpp:70`, `tests/GraphicsSettingsTests.cpp:98` +7 more |
+| REQ-265 | Implemented | The settings screen exposes SSR on/off, reach, step size and count, shadow resolution (point resolution derived as resolution / 4), bloom and tone map… | `app/GameRenderer.cpp:434`, `app/GameRenderer.hpp:221`, `app/GraphicsSettings.cpp:10`, `app/GraphicsSettings.hpp:148` | `tests/GraphicsSettingsTests.cpp:9`, `tests/GraphicsSettingsTests.cpp:474` |
+| REQ-266 | Implemented | The main menu edits the same settings with no renderer, through its Settings button (REQ-267): what is saved there takes effect from the next game ses… | `app/MainMenu.cpp:182`, `app/MainMenu.hpp:150` | `tests/GraphicsSettingsTests.cpp:431` |
+| REQ-267 | Implemented | The settings screen edits a draft: Save clamps it, puts it in effect and stores it - a failed write is logged and the values hold for the run - Cancel… | `app/GraphicsSettings.cpp:10`, `app/GraphicsSettings.hpp:130`, `app/GraphicsSettings.hpp:136`, `app/GraphicsSettings.hpp:148`, `app/MainMenu.cpp:182` +2 more | `tests/GraphicsSettingsTests.cpp:413`, `tests/GraphicsSettingsTests.cpp:451`, `tests/GraphicsSettingsTests.cpp:464`, `tests/GraphicsSettingsTests.cpp:474`, `tests/GraphicsSettingsTests.cpp:493` +1 more |
 | REQ-268 | Implemented | In a running city Esc first clears any selection - the room or robot, then the building and every other page - and with nothing selected pauses the ci… | `app/GamePause.cpp:6`, `app/GameWindow.cpp:177`, `app/PauseMenu.cpp:5`, `app/PauseMenu.hpp:19`, `app/PauseMenu.hpp:23` +5 more | `tests/PauseMenuTests.cpp:7`, `tests/PauseMenuTests.cpp:17`, `tests/PauseMenuTests.cpp:25`, `tests/PauseMenuTests.cpp:37`, `tests/PauseMenuTests.cpp:46` +6 more |
 | REQ-269 | Implemented | The pause menu's Exit to main menu saves the city like the exit to the desktop and shows the main menu again, any number of times in one run; the menu… | `app/GameWindow.cpp:94`, `app/MainMenu.cpp:73`, `app/MainMenu.cpp:385`, `app/MainMenu.hpp:100`, `app/PauseMenu.hpp:23` +4 more | `tests/MenuTests.cpp:65`, `tests/MenuTests.cpp:80`, `tests/MenuTests.cpp:93`, `tests/PauseMenuTests.cpp:62` |
 
@@ -380,9 +380,9 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ-137 | Implemented | Every room's way runs from its spot through the unit door, floor openings, the core, the stair and the lobby out to the pavement, crossing no wall. | `app/PlanWays.hpp:68` | `tests/PlanWaysTests.cpp:59`, `tests/PlanWaysTests.cpp:199` |
 | REQ-138 | Implemented | [visual] The cutaway's massing walls, slab, lamps and lift cars are drawn from the kit pieces and the plan's shafts; the open floor's window glass is… | `app/CityInteriors.cpp:305` | visual |
 | REQ-139 | Implemented | [historical-proof] The old floor-plan pipeline (Interior*, Massing, Plates, PlanFloor) is deleted; rooms, spots, tiles and ways come from the re-plann… | `app/FloorRooms.cpp:1` | — |
-| REQ-202 | Implemented | [visual] Screen-space reflections run in the city renderer on the fresh NEE master: a deferred march at city scale (1 km reach, 128 steps at 12-pixel… | `app/GameRenderer.cpp:336`, `app/GameRenderer.cpp:486` | visual |
+| REQ-202 | Implemented | [visual] Screen-space reflections run in the city renderer on the fresh NEE master: a deferred march at city scale (1 km reach, 128 steps at 12-pixel… | `app/GameRenderer.cpp:336`, `app/GameRenderer.cpp:488` | visual |
 | REQ-203 | Implemented | [visual] While it rains, streets, walls and grounds mirror the city; wet surfaces reflect more than dry ones. | `assets/shaders/Plain.fsh:57`, `assets/shaders/Textured.fsh:81` | visual |
-| REQ-204 | Implemented | [visual] Glass (Gloss 0.22) and metal (1.0/0.3) reflect always, passing the gate with no material work. | `app/MaterialPalette.cpp:49` | visual |
+| REQ-204 | Implemented | [visual] Glass (Gloss 0.22) and metal (1.0/0.3) reflect always, passing the gate with no material work. | `app/Finish.hpp:32` | visual |
 | REQ-205 | Implemented | [visual] Rain splits a darkening soak from a water film that drops roughness toward 0.2: drizzle stays matte, a usual rain reflects at half weight, a… | `assets/shaders/Plain.fsh:58`, `assets/shaders/Textured.fsh:82` | visual |
 | REQ-206 | Implemented | [visual] The City panel's "Force rain" aid: a checkbox with slider (10-100, heavy at 80) overriding the weather's rain, to check the wet look without… | `app/Game.hpp:52`, `app/GamePanels.cpp:230` | visual |
 | REQ-207 | Implemented | Dry spells last 4-24 hours and rain spells 1-10 hours, so rain falls about a quarter of the time instead of a seventh. | `sim/src/Weather.cpp:13` | `tests/WeatherTests.cpp:24` |
@@ -392,10 +392,11 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ-214 | Implemented | [visual] Sixteen posters: four Ozon671 artworks (Brepsi standard and merch, Колхоз vodka, Тихий Дэн audiobook) in four shapes - blade 512x1024, panel… | `app/SignAds.cpp:15` | visual |
 | REQ-215 | Implemented | The poster pick is deterministic from the piece's face and the Hash of the building's seed and the sign's number: the same building wears the same ads… | `app/SignAds.cpp:25` | `tests/FacadeRulesTests.cpp:266` |
 | REQ-216 | Implemented | The hospital's lit cross stays neon (its ad is cleared - the cross is the hospital's own sign). | `app/BuildingFeatures.cpp:292` | `tests/FacadeRulesTests.cpp:232` |
-| REQ-217 | Implemented | [visual] Posters are lit materials: emissive glows at night (SetGlow scales it), metallic 0, roughness 0.4, outdoors so rain wets them; a file that di… | `app/MaterialPalette.cpp:192` | visual |
+| REQ-217 | Implemented | [visual] Posters are lit materials: emissive glows at night (SetGlow scales it), metallic 0, roughness 0.4, outdoors so rain wets them; a file that di… | `app/MaterialPalette.cpp:177` | visual |
 | REQ-218 | Implemented | Billboards stand on some roofs only: KitParams::billboardChance (default 0.1) rolls the building's seed, and ~10% of roofs carry one; dishes and anten… | `app/BuildingFeatures.cpp:160` | `tests/BuildingKitTests.cpp:313` |
 | REQ-332 | Implemented | Everyone who sleeps in a home has a bed and a place by day of its own there, never another's, and lies in the middle of the bed; a studio whose alcove… | `app/FloorRooms.cpp:309`, `app/LabInteriorRooms.cpp:228` | `tests/FloorRoomsTests.cpp:194` |
 | REQ-358 | Implemented | Nobody stands in another (user, 2027-01-01: robots picked the same place in shops). Places in a room are at least 0.5 m apart, and 0.38 m where a full… | `app/FloorRooms.cpp:165`, `app/FloorRooms.cpp:177`, `app/FloorRooms.cpp:285`, `app/FloorRooms.cpp:335`, `app/RoomSpots.cpp:148` | `tests/BusinessRoomsTests.cpp:283`, `tests/RoomSpotsTests.cpp:122`, `tests/RoomSpotsTests.cpp:156` |
+| REQ-359 | Implemented | Furniture and goods are made of something (user, 2027-01-01: boxes and shelves were glassy, like mirrors). Each mesh inside a building has a material… | `app/FurnitureLook.cpp:1`, `app/FurnitureLook.hpp:3` | `tests/FurnitureLookTests.cpp:1` |
 
 ### robots-and-bodies.md
 

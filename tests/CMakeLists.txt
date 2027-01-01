@@ -187,6 +187,7 @@ add_executable(
     HallGlassTests.cpp
     MenuTests.cpp
     PauseMenuTests.cpp
+    FurnitureLookTests.cpp
     GraphicsSettingsTests.cpp
     UserDataTests.cpp
     SavePickupTests.cpp

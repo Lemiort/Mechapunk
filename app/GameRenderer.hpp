@@ -58,13 +58,6 @@ struct BootAssets;
 // unit away show `shown`: the inverse square runs over world units.
 [[nodiscard]] LuminousIntensity WorldIntensity(float shown);
 
-// What a finish is in NEE's metallic-roughness model.
-struct FinishValues {
-    float metallic{0.0F};
-    float roughness{0.85F};
-};
-[[nodiscard]] FinishValues ValuesOf(Finish finish);
-
 // A pattern's textures (Finish.hpp) and how many meters one covers.
 struct PatternTextures {
     std::shared_ptr<Texture2D> base;    // sRGB
@@ -129,8 +122,8 @@ private:
     std::array<std::optional<PatternTextures>, kPatterns> patterns_{};
     std::vector<std::tuple<std::shared_ptr<Material>, Pattern, Shelter>> patterned_;
     float unitsPerMeter_{1.0F};
-    std::map<std::uint32_t, std::shared_ptr<Material>> cache_;
-    std::map<std::pair<std::uint32_t, std::uint32_t>, Glowing> glowing_;
+    std::map<std::uint64_t, std::shared_ptr<Material>> cache_;
+    std::map<std::pair<std::uint64_t, std::uint64_t>, Glowing> glowing_;
     std::vector<std::shared_ptr<Material>> posters_;
     float glow_{1.0F};
 };

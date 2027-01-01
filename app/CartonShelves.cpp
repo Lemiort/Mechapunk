@@ -11,6 +11,8 @@
 
 #include <glm/trigonometric.hpp>
 
+#include "FurnitureLook.hpp"
+
 namespace mechapunk {
 
 namespace {
@@ -145,15 +147,16 @@ void DrawOpen(std::vector<KitDraw>& draws, const PlacedCarton& carton) {
                          .finish = finish});
     };
     const vec3 label = carton.kind ? LabelColor(*carton.kind) : kCardboard;
-    draw(Ornament::CartonOpen, {}, 0.0F, kCardboard, false, Finish::Matte);
-    draw(Ornament::CartonOpen, {}, 0.0F, label, true, Finish::Matte);
+    draw(Ornament::CartonOpen, {}, 0.0F, kCardboard, false, Finish::Paper);
+    draw(Ornament::CartonOpen, {}, 0.0F, label, true, Finish::Paper);
     const Ornament thing = carton.kind ? ThingOf(*carton.kind) : Ornament::GoodsCase;
+    const Finish made = thing == Ornament::Bottle ? Finish::Gloss : MadeOf(thing, 0).value_or(Made{.finish = Finish::Satin}).finish;
     // The front row first: where a hand takes from last.
     for (std::int64_t at = 0; at < carton.open; ++at) {
         const auto column = static_cast<float>(at % kInRow) - (static_cast<float>(kInRow - 1) * 0.5F);
         // Nothing in a box stands quite straight.
         const float askew = static_cast<float>((at * 11) % 7) * 4.0F - 12.0F;
-        draw(thing, {column * 0.096F, 0.009F, at < kInRow ? 0.1F : -0.08F}, askew, label, false, Finish::Satin);
+        draw(thing, {column * 0.096F, 0.009F, at < kInRow ? 0.1F : -0.08F}, askew, label, false, made);
     }
 }
 

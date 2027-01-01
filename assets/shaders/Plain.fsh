@@ -52,13 +52,14 @@ void main() {
     // third on what faces the sky, a quarter of that on walls, less rain
     // landing on them head-on - and a water film turns every outdoor face
     // glossy, rain driving onto walls too. The film drops a wet wall under
-    // the screen-space reflections' gate (full weight at roughness 0.45)
+    // the screen-space reflections' gate (kMirrorWhole in app/Finish.hpp)
     // and mirrors the city; a drizzle stays near matte. Indoors stays dry.
     // REQ-203
     // REQ-205
     float sky = smoothstep(0.3, 0.9, normal.y);
     float wet = wetness * shelter.x * mix(0.25, 1.0, sky);
-    float film = wetness * shelter.x;
+    // A drizzle mirrors nothing, a usual rain about half, a heavy one all.
+    float film = pow(clamp(wetness * shelter.x / 0.62, 0.0, 1.0), 0.8);
     base *= 1.0 - 0.35 * wet * (1.0 - metallic);
     roughness = mix(roughness, min(roughness, 0.2), film);
 

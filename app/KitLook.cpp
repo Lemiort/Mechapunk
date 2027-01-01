@@ -8,6 +8,8 @@
 #include <glm/common.hpp>
 #include <glm/trigonometric.hpp>
 
+#include "FurnitureLook.hpp"
+
 namespace mechapunk {
 namespace {
 
@@ -25,8 +27,7 @@ constexpr std::array kNeon{vec3{1.0F, 0.15F, 0.6F}, vec3{0.1F, 0.9F, 1.0F}, vec3
                            vec3{0.6F, 0.25F, 1.0F}, vec3{0.3F, 1.0F, 0.4F}};
 
 // Furniture in a few dark finishes, one a piece.
-constexpr std::array kFinishes{vec3{1.0F}, vec3{1.6F, 0.7F, 0.7F}, vec3{0.6F, 1.1F, 1.2F},
-                               vec3{1.4F, 1.2F, 0.8F}, vec3{0.75F}};
+constexpr std::array kFinishes{vec3{0.75F}, vec3{0.7F, 0.6F, 0.48F}, vec3{0.5F, 0.56F, 0.62F}, vec3{0.55F}};
 
 // Upholstery, one a piece: charcoal, slate blue, olive, rust, teal, plum.
 constexpr std::array kUpholstery{vec3{0.16F, 0.16F, 0.17F}, vec3{0.2F, 0.26F, 0.36F}, vec3{0.3F, 0.32F, 0.18F},
@@ -40,18 +41,15 @@ constexpr std::array kPrints{vec3{0.55F, 0.05F, 0.07F}, vec3{0.28F, 0.07F, 0.50F
                              vec3{0.70F, 0.24F, 0.03F}, vec3{0.05F, 0.36F, 0.16F}};
 constexpr vec3 kStopRed{0.65F, 0.05F, 0.03F};
 constexpr vec3 kPrintTeal{0.03F, 0.36F, 0.42F};
-constexpr vec3 kSteel{0.50F, 0.52F, 0.55F};
 
-// Things with a look of their own, whatever furniture they stand among.
-std::optional<PaintLook> OwnLook(Ornament ornament) {
-    switch (ornament) {
-        case Ornament::Carton:
-        case Ornament::CartonOpen:
-        case Ornament::ShoppingBag: return PaintLook{.color = kCardboard};
-        case Ornament::LiftCar:
-        case Ornament::LiftDoor: return PaintLook{.color = kSteel, .finish = Finish::Metal};
-        default: return std::nullopt;
+// Furniture and goods by what they are made of; the same on a whole floor, so
+// that a table's chairs match. REQ-359
+std::optional<PaintLook> OwnLook(const KitPiece& piece, std::uint64_t seed) {
+    if (piece.paint != Paint::OfKind) {
+        return std::nullopt;
     }
+    const std::optional<Made> made = MadeOf(piece.ornament, static_cast<std::uint32_t>((seed + piece.floor) % 60U));
+    return made ? std::optional{PaintLook{.color = made->color, .finish = made->finish}} : std::nullopt;
 }
 
 // Neon and lit signs shine this many times their colour, so they bloom.
@@ -218,7 +216,7 @@ std::vector<KitDraw> LookOf(std::span<const KitPiece> pieces, std::uint64_t seed
             continue;
         }
         const Transform fitted = FitOrnament(*mesh, piece);
-        const PaintLook own = OwnLook(piece.ornament).value_or(look);
+        const PaintLook own = OwnLook(piece, seed).value_or(look);
         draws.push_back({.ornament = piece.ornament,
                          .color = own.color,
                          .glow = own.glow,
@@ -231,16 +229,16 @@ std::vector<KitDraw> LookOf(std::span<const KitPiece> pieces, std::uint64_t seed
                              .transform = fitted, .finish = Finish::Gloss});
         }
         if (meshes.soft.at(ornament)) {
-            const bool painted = piece.ornament >= Ornament::Carton;
+            const std::optional<Finish> print = PrintOf(piece.ornament);
             draws.push_back({.ornament = piece.ornament,
                              .soft = true,
                              .color = UpholsteryColor(piece.ornament, piece.index),
                              .transform = fitted,
-                             .finish = painted ? Finish::Satin : Finish::Matte,
-                             .pattern = painted ? Pattern::None : Pattern::Fabric});
+                             .finish = print.value_or(Finish::Matte),
+                             .pattern = print ? Pattern::None : Pattern::Fabric});
         }
         if (meshes.dark.at(ornament)) {
-            draws.push_back({.ornament = piece.ornament, .dark = true, .color = kDarkPart, .transform = fitted, .finish = Finish::Satin});
+            draws.push_back({.ornament = piece.ornament, .dark = true, .color = kDarkPart, .transform = fitted, .finish = Finish::Plastic});
         }
     }
     return draws;

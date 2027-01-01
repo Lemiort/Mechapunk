@@ -12,6 +12,7 @@
 
 #include "CityView.hpp"
 #include "CityViewInternal.hpp"
+#include "FurnitureLook.hpp"
 #include "LiftRide.hpp"
 #include "LiftShafts.hpp"
 #include "GameRenderer.hpp"
@@ -20,17 +21,18 @@ namespace mechapunk {
 
 using glm::vec3;
 
-void CityView::SubmitOrnament(RenderQueue& queue, Ornament ornament, const Transform& place, const KitDraw& look, vec3 soft) const {
+void CityView::SubmitOrnament(RenderQueue& queue, Ornament ornament, const Transform& place, const KitDraw& look, vec3 soft,
+                              Shelter shelter) const {
     const auto at = static_cast<std::size_t>(ornament);
     const auto submit = [&](const Mesh* mesh, const auto& material) {
         if (mesh != nullptr) {
             queue.SubmitOpaqueMesh(*mesh, place, material);
         }
     };
-    submit(kitMeshes_.at(at).get(), assets_.palette->Get(look.color, look.finish, look.pattern));
-    submit(kitSofts_.at(at).get(), assets_.palette->Get(soft, Finish::Matte, Pattern::None));
-    submit(kitDarks_.at(at).get(), assets_.palette->Get(kDarkPart, Finish::Satin, Pattern::None));
-    submit(kitAccents_.at(at).get(), assets_.palette->GetGlowing(look.glow, look.glow, Finish::Gloss));
+    submit(kitMeshes_.at(at).get(), assets_.palette->Get(look.color, look.finish, look.pattern, shelter));
+    submit(kitSofts_.at(at).get(), assets_.palette->Get(soft, PrintOf(ornament).value_or(Finish::Matte), Pattern::None, shelter));
+    submit(kitDarks_.at(at).get(), assets_.palette->Get(kDarkPart, Finish::Plastic, Pattern::None, shelter));
+    submit(kitAccents_.at(at).get(), assets_.palette->GetGlowing(look.glow, look.glow, Finish::Gloss, shelter));
 }
 
 void CityView::SubmitLifts(RenderQueue& queue, const sim::Building& building, const BuildingShape& shape, std::uint32_t floor,
@@ -54,7 +56,7 @@ void CityView::SubmitLifts(RenderQueue& queue, const sim::Building& building, co
                        {.position = ToWorld(shape, floor, foot - half),
                         .rotationDegrees = {0.0F, yaw + ShapeYawDegrees(shape), 0.0F},
                         .scale = scale * kS},
-                       steel, kSteel);
+                       steel, kSteel, Shelter::Indoors);
     };
     // The floor's covering over the height robots and props are placed at.
     const float top = read.params.slabThickness + 0.02F - kSlabMeters;
