@@ -18,6 +18,9 @@ struct InspectorRequest {
     bool jumpToRobot{false};
     // A train's Look at was pressed: the camera moves to its car once.
     std::optional<TrainCar> jumpToTrain;
+    // The robot's skip button was pressed: to its next event, or stop skipping.
+    // The selection stays as it is.
+    bool toggleSkip{false};
     // A station's Look at was pressed: the camera moves to its platforms.
     std::optional<std::uint32_t> jumpToStation;
 };

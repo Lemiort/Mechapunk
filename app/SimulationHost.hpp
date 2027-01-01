@@ -260,6 +260,14 @@ public:
     // What the player chose, whatever the worker is doing.
     [[nodiscard]] bool IsPaused() const;
     void RequestStep();
+    // Runs the city as fast as it goes until something happens to the robot - it
+    // sets off, arrives, begins or ends work, or has news of note - and stops in
+    // that minute; then the city is paused or runs as before. `SetPaused`,
+    // `Save` and `CancelSkip` end it early, and so do three days without an event.
+    // REQ-351
+    void SkipToNextEvent(sim::EntityId robot);
+    void CancelSkip();
+    [[nodiscard]] bool IsSkipping() const;
     // Simulated minutes per real second.
     // How many times faster than real time the city runs.
     void SetSpeed(double timeScale);
@@ -286,6 +294,16 @@ private:
     void Publish(bool fresh);
     void ApplyPause();
     void Record(const sim::SimEvent& event);
+    // Where a robot is in its day; a skip ends when it changes.
+    struct RobotStage {
+        sim::RobotActivity activity{};
+        sim::EntityId location;
+        sim::EntityId destination;
+        friend bool operator==(const RobotStage&, const RobotStage&) = default;
+    };
+    // Nothing for a robot that is no more. With worldMutex_ held.
+    [[nodiscard]] std::optional<RobotStage> StageOf(sim::EntityId robot) const;
+    [[nodiscard]] bool SkipIsOver() const;
 
     // Held by the worker for each step and by whoever else reads the world or
     // publishes. That the worker reports a pause is not enough: a step queued
@@ -301,6 +319,11 @@ private:
     std::atomic<std::uint64_t> framesMade_{};
     std::atomic<std::uint64_t> watched_{};
     std::atomic<std::uint64_t> watchedBuilding_{};
+    // The skip under way; but for the robot, guarded by worldMutex_.
+    std::atomic<std::uint64_t> skipRobot_{};
+    std::optional<RobotStage> skipFrom_;
+    sim::Tick skipUntil_{};
+    bool skipNews_{false};
     // Minute of the frame last read; only the reading thread uses it.
     sim::Tick shownTick_{};
     SnapshotBuffer<WorldFrame> frames_;

@@ -35,6 +35,14 @@ constexpr std::size_t kEventsPerRobot = 40;
 constexpr sim::Tick kSharedPeriod = 10;
 // Real seconds a minute lasts at least for a frame that is behind to be seen.
 constexpr double kLongMinuteSeconds = 0.1;
+// The longest a skip looks for an event.
+constexpr sim::Tick kLongestSkip = 3 * sim::kMinutesPerDay;
+
+// Small talk and the nightly rent are no reason to stop a skip.
+// REQ-351
+bool EndsSkip(sim::EventKind kind) {
+    return kind != sim::EventKind::Talked && kind != sim::EventKind::RentPaid;
+}
 
 // A leg of a delivery is walked on the clock, also after the shift's end.
 // REQ-328
@@ -132,6 +140,9 @@ std::vector<std::string> SimulationHost::RecentEvents(sim::EntityId robot,
 }
 
 void SimulationHost::Record(const sim::SimEvent& event) {
+    if (event.robot.IsValid() && event.robot.value == skipRobot_.load() && EndsSkip(event.kind)) {
+        skipNews_ = true;
+    }
     std::string text = world_.Describe(event);
     // The inspector already shows whose history this is.
     const std::string_view who = world_.NameOf(event.robot);
@@ -214,15 +225,59 @@ void SimulationHost::Settle() {
         return;
     }
     Publish(true);
+    bool startSkip = false;
     {
         const std::scoped_lock lock(policyMutex_);
         if (flush) {
             policy_.Flushed();
+            startSkip = policy_.StartSkip();
         } else {
             policy_.CaughtUp();
         }
     }
     ApplyPause();
+    if (startSkip) {
+        skipFrom_ = StageOf(sim::EntityId{skipRobot_.load()});
+        skipUntil_ = world_.CurrentTick() + kLongestSkip;
+        skipNews_ = false;
+        thread_->RequestSingleStep();  // `Step` asks for the next one.
+    }
+}
+
+// REQ-351
+void SimulationHost::SkipToNextEvent(sim::EntityId robot) {
+    if (thread_ == nullptr || !robot.IsValid() || IsSkipping()) {
+        return;
+    }
+    skipRobot_ = robot.value;
+    {
+        const std::scoped_lock lock(policyMutex_);
+        policy_.SkipRequested();
+    }
+    ApplyPause();  // `Settle` starts it once the worker stands still.
+}
+
+void SimulationHost::CancelSkip() {
+    const std::scoped_lock lock(policyMutex_);
+    policy_.EndSkip();  // `Settle` lets the city go on.
+}
+
+bool SimulationHost::IsSkipping() const {
+    const std::scoped_lock lock(policyMutex_);
+    return policy_.Skipping();
+}
+
+std::optional<SimulationHost::RobotStage> SimulationHost::StageOf(sim::EntityId robot) const {
+    const sim::Robot* found = world_.FindRobot(robot);
+    if (found == nullptr) {
+        return std::nullopt;
+    }
+    return RobotStage{.activity = found->activity, .location = found->location, .destination = found->destination};
+}
+
+bool SimulationHost::SkipIsOver() const {
+    const auto stage = StageOf(sim::EntityId{skipRobot_.load()});
+    return skipNews_ || !stage || stage != skipFrom_ || world_.CurrentTick() >= skipUntil_;
 }
 
 void SimulationHost::ApplyPause() {
@@ -252,7 +307,7 @@ bool SimulationHost::IsPaused() const {
 void SimulationHost::RequestStep() {
     // Only for a player who paused: the worker would also take a step while it
     // is held for a flush.
-    if (thread_ == nullptr || !IsPaused()) {
+    if (thread_ == nullptr || !IsPaused() || IsSkipping()) {
         return;
     }
     {
@@ -282,6 +337,8 @@ std::expected<void, std::string> SimulationHost::Save(
     if (thread_ == nullptr) {
         return sim::SaveWorldToFile(world_.State(), path);
     }
+    // A skip's steps follow each other too closely to get the world between them.
+    CancelSkip();
     thread_->SetPaused(true);
     // Once the worker reports the pause it takes no more minutes than were
     // already asked of it.
@@ -318,13 +375,21 @@ void SimulationHost::Step() {
     world_.Step();
     bool publish = false;
     bool stepped = false;  // The player looks at this very minute.
+    bool skipOn = false;
     {
         const std::scoped_lock lock(policyMutex_);
+        if (policy_.SkipRunning() && SkipIsOver()) {
+            policy_.EndSkip();
+        }
+        skipOn = policy_.SkipRunning();
         publish = policy_.MinutePassed();
-        stepped = policy_.Paused();
+        stepped = policy_.Paused() && !skipOn;
     }
     if (publish) {
         Publish(stepped);
+    }
+    if (skipOn) {
+        thread_->RequestSingleStep();
     }
 }
 

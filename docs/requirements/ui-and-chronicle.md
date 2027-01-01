@@ -2,7 +2,7 @@
 
 The inspector's organization pages, links and lists, and the saved chronicle of notable events with its pages.
 
-REQ coverage: REQ-001..REQ-006, REQ-019..REQ-025, REQ-257, REQ-292, REQ-331, REQ-345, REQ-346.
+REQ coverage: REQ-001..REQ-006, REQ-019..REQ-025, REQ-257, REQ-292, REQ-331, REQ-345, REQ-346, REQ-351.
 
 ## Implemented rules
 
@@ -24,6 +24,7 @@ REQ coverage: REQ-001..REQ-006, REQ-019..REQ-025, REQ-257, REQ-292, REQ-331, REQ
 - REQ-331 | The selected room of the open floor - a home, a shop, any room - stands in a white box: the twelve edges of the space it takes, thicker from far away, besides the tint on its floor. | app/RoomBox.hpp, app/CityInteriors.cpp, tests/RoomBoxTests.cpp
 - REQ-345 | The pages of a robot and of a train's car begin with the same rows, and "Look at" and "Lock camera" are two things (user, 2027-01-01): the first moves the camera there once, the second, also on F, keeps it there until it is switched off, the camera is moved or something that stands still is selected. | app/InspectorInternal.hpp, app/Selection.hpp, app/GamePanels.cpp, app/GameSelection.cpp, tests/SelectionTests.cpp
 - REQ-346 | Both pages show the present speed in km/h of game time: a walk's from its length and minutes, a train's and its riders' from where they are drawn 0.005 minutes before and after (user, 2027-01-01). | app/Speed.hpp, app/CityRobots.cpp, app/CityTrains.cpp, tests/TrainListsTests.cpp, tools/building_trial/Trains.cpp
+- REQ-351 | A robot's page has "Skip to next event" (key J; user, 2027-01-01): the city runs as fast as it goes until the robot sets off, arrives, begins or ends work or has news in its history, small talk and the nightly rent left out, and stops in that very minute; then it is paused or runs at the speed it had. Pressing again, any word on the pause, or a save stops the skip; so do three days without an event and the robot's end. The worker is held and takes the minutes as single steps, so no batch of minutes runs past the event, and the simulation itself is not touched. | app/PublishPolicy.hpp, app/SimulationHost.cpp, app/InspectorRobot.cpp, app/GameSelection.cpp, tests/SkipTests.cpp
 
 ## Open and paused steps
 

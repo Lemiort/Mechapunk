@@ -195,6 +195,7 @@ add_executable(
     PublishPolicyTests.cpp
     # The host stands apart from the window, so it is tested without one.
     SimulationHostTests.cpp
+    SkipTests.cpp
     ../app/SimulationHost.cpp
     # The robot assets are read without a graphics card.
     RobotAssetsTests.cpp

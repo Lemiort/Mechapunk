@@ -58,6 +58,7 @@ folder while the game exits, and the next start is the new version.
 | Space                          | Pause or resume                                 |
 | N                              | Step one minute while paused (hold to repeat)   |
 | 1 to 5                         | Game speed, from slowest to fastest             |
+| J                              | Skip to the selected robot's next event, or stop |
 | T                              | Statistics window                               |
 | F5                             | Save now                                        |
 | F12                            | Screenshot, saved in `screenshots/`             |

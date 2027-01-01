@@ -211,6 +211,8 @@ void Game::Key(int key, int action) {
             kSpeeds.at(static_cast<std::size_t>(key - GLFW_KEY_1)));
     } else if (key == GLFW_KEY_F) {
         cameraLocked_ = !cameraLocked_ && CanLockOn(selection_);
+    } else if (key == GLFW_KEY_J) {
+        ToggleSkip();
     } else if (key == GLFW_KEY_T) {
         statistics_.open = !statistics_.open;
     } else if (key == GLFW_KEY_F12) {

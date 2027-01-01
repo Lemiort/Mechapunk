@@ -295,6 +295,7 @@ MODULES = {
     "simulation-host": ["app/PublishPolicy.hpp", "app/SimulationHost.hpp",
                         "app/SimulationHost.cpp", "tests/PublishPolicyTests.cpp",
                         "tests/SimulationHostTests.cpp"],
+    "skip-tests": ["app/PublishPolicy.hpp", "app/SimulationHost.hpp", "tests/SkipTests.cpp"],
     "startup": ["app/Startup.hpp", "app/Startup.cpp", "app/UserData.hpp", "app/Platform.hpp",
                 "tests/UserDataTests.cpp"],
     "loading-screen": ["app/LoadingScreen.hpp", "app/LoadingScreen.cpp"],

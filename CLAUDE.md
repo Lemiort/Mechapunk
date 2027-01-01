@@ -43,5 +43,5 @@ Quick reference:
 <!-- SPECKIT START -->
 For additional context about technologies to be used, project structure,
 shell commands, and other important information, read the current plan
-at specs/016-lifts-and-props/plan.md
+at specs/017-skip-to-event/plan.md
 <!-- SPECKIT END -->

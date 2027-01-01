@@ -117,6 +117,15 @@ void Game::ApplySelection(const Selection& asked) {
         city_.FloorCenter(selection_.building, selection_.floor));
 }
 
+// REQ-351
+void Game::ToggleSkip() {
+    if (host_.IsSkipping()) {
+        host_.CancelSkip();
+    } else {
+        host_.SkipToNextEvent(selection_.robot);  // Nothing for no robot.
+    }
+}
+
 void Game::KeepLockedInView(const WorldFrame& frame, double renderTick) {
     if (const auto car = SelectedCar(selection_)) {
         // REQ-344

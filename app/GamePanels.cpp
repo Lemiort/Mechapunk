@@ -161,7 +161,10 @@ void Game::DrawPanels(const WorldFrame* frame, double renderTick) {
     host_.Watch(selection_.robot.IsValid() ? selection_.robot : selection_.room);
     host_.WatchBuilding(selection_.building);
     if (const auto next = DrawInspector(selection_, *frame, city_,
-                                        host_, cameraLocked_)) {
+                                        host_, cameraLocked_);
+        next && next->toggleSkip) {
+        ToggleSkip();
+    } else if (next) {
         ApplySelection(next->selection);
         if (next->jumpToTrain) {
             jumpToCar_ = next->jumpToTrain;
@@ -205,6 +208,9 @@ void Game::DrawStatusWindow(const WorldFrame* frame, double renderTick) {
             host_.RequestStep();
         }
         ImGui::EndDisabled();
+        if (host_.IsSkipping()) {
+            ImGui::TextColored(theme::kInfo, "Skipping to the robot's next event (J: stop)");
+        }
 
         for (std::size_t index = 0; index < kSpeeds.size(); ++index) {
             if (index > 0) {
@@ -280,6 +286,7 @@ void Game::DrawStatusWindow(const WorldFrame* frame, double renderTick) {
             ImGui::BulletText(
                 "Double-click a robot, its name or a train: look at it");
             ImGui::BulletText("F: lock the camera on the selected robot or train");
+            ImGui::BulletText("J: skip to the selected robot's next event");
             ImGui::BulletText("T: statistics");
             ImGui::BulletText("F5: save   F12: screenshot");
             ImGui::BulletText("Esc: close the selection, then the pause menu");

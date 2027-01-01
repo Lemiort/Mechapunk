@@ -112,6 +112,8 @@ class Game {
     // Adds the station to the selection of a car in its hall.
     void OpenStationOf(Selection& selection) const;
 
+    // Starts a skip to the selected robot's next event, or stops the one under way.
+    void ToggleSkip();
     // Opens the building and floor the robot or car the camera is locked on is
     // in, moving or not, or closes the open building while it is outdoors.
     void KeepLockedInView(const WorldFrame& frame, double renderTick);

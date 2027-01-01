@@ -394,6 +394,11 @@ std::optional<InspectorRequest> DrawRobot(const RobotFrame& robot,
         result = InspectorRequest{.selection = ShowRobot(frame, city, robot.id),
                                   .jumpToRobot = true};
     }
+    // REQ-351
+    if (ImGui::SmallButton(host.IsSkipping() ? "Stop skipping (J)###skip" : "Skip to next event (J)###skip")) {
+        result = InspectorRequest{.toggleSkip = true};
+    }
+    ImGui::SetItemTooltip("Run the city until this robot sets off, arrives, starts or ends work, or has news");
 
     switch (robot.activity) {
         case sim::RobotActivity::Resting: {

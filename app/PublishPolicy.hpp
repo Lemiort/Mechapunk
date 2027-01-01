@@ -2,6 +2,7 @@
 // for, and the current one whenever the city stops or changes its pace.
 #pragma once
 
+#include <cstdint>
 #include <utility>
 
 namespace mechapunk {
@@ -30,22 +31,49 @@ public:
     // minute may be long in coming, so the current one is due.
     void SetPaused(bool paused) noexcept {
         paused_ = paused;
-        flushDue_ = flushDue_ || paused;
+        flushDue_ = flushDue_ || paused || skip_ != Skip::None;
+        skip_ = Skip::None;
     }
     void SpeedChanged() noexcept { flushDue_ = true; }
+
+    // A skip to a robot's next event. The worker is held and takes minute after
+    // minute as single steps, so it stands in the very minute of the event; then
+    // the player's own pause or speed holds again. Any word on the pause ends it.
+    // REQ-351
+    void SkipRequested() noexcept {
+        skip_ = Skip::Due;
+        flushDue_ = true;
+    }
+    // The worker stands still and the minute it stands at is shown: true once,
+    // when the first step is to be asked for.
+    [[nodiscard]] bool StartSkip() noexcept {
+        if (skip_ != Skip::Due) {
+            return false;
+        }
+        skip_ = Skip::Running;
+        return true;
+    }
+    // The minute it ends at is due like that of a pause.
+    void EndSkip() noexcept {
+        flushDue_ = flushDue_ || skip_ != Skip::None;
+        skip_ = Skip::None;
+    }
+    [[nodiscard]] bool Skipping() const noexcept { return skip_ != Skip::None; }
+    [[nodiscard]] bool SkipRunning() const noexcept { return skip_ == Skip::Running; }
+
     // The player looks at another place: no frame shows its goods yet.
     void PlaceChanged() noexcept { behind_ = true; }
     // What the player chose; never the host's own short pause for a flush.
     [[nodiscard]] bool Paused() const noexcept { return paused_; }
 
     // Whether the worker has to stand still: for the player or for a flush.
-    [[nodiscard]] bool HoldWorker() const noexcept { return paused_ || flushDue_; }
+    [[nodiscard]] bool HoldWorker() const noexcept { return paused_ || flushDue_ || skip_ != Skip::None; }
     // Whether the current minute is wanted once the worker stands still.
     [[nodiscard]] bool FlushDue() const noexcept { return flushDue_; }
     // Whether the current minute is wanted right away, whatever the worker does:
     // minutes passed that no frame shows, and the next one is not coming soon.
     [[nodiscard]] bool CatchUpDue(bool minutesAreLong) const noexcept {
-        return behind_ && (paused_ || minutesAreLong);
+        return behind_ && skip_ == Skip::None && (paused_ || minutesAreLong);
     }
     // The current minute has been made a frame of; of a flush, while the worker
     // stood still.
@@ -56,10 +84,13 @@ public:
     }
 
 private:
+    enum class Skip : std::uint8_t { None, Due, Running };
+
     bool asked_{false};
     bool behind_{false};
     bool flushDue_{false};
     bool paused_{false};
+    Skip skip_{Skip::None};
 };
 
 }  // namespace mechapunk
