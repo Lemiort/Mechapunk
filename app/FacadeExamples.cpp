@@ -197,7 +197,7 @@ std::expected<std::string, std::string> FingerprintOf(const TileExample& example
         }
         if (piece.ornament != Ornament::None) {
             hasher.Add(OrnamentName(piece.ornament));
-            for (const char* part : {".obj", "_accent.obj", "_soft.obj"}) {
+            for (const char* part : {".obj", "_accent.obj", "_soft.obj", "_dark.obj"}) {
                 const auto file = assets / "models" / "deco" / (std::string(OrnamentName(piece.ornament)) + part);
                 if (std::filesystem::exists(file)) {
                     files.insert(file);

@@ -20,6 +20,7 @@
 #include "FloorRooms.hpp"
 #include "Interior.hpp"
 #include "InteriorCut.hpp"
+#include "LiftShafts.hpp"
 #include "PlanWays.hpp"
 #include "mechapunk/sim/City.hpp"
 #include "mechapunk/sim/Random.hpp"
@@ -266,8 +267,9 @@ TEST(PlanWays, EverySpotWayOutPassesWallsOnlyAtDoors) {
 // REQ-113
 TEST(PlanWays, LiftRidersGoRoundTheCore) {
     std::size_t lifts = 0;
+    std::size_t across = 0;
     for (const std::uint64_t seed : {3ULL, 11ULL, 12ULL}) {
-        const sim::City city = Generate(seed, 1000);
+        const sim::City city = Generate(seed, seed == 3 ? 8000 : 1000);
         for (const sim::Building& building : city.buildings) {
             if (!mechapunk::HasKit(building.style) || building.floors < 2) {
                 continue;
@@ -277,12 +279,16 @@ TEST(PlanWays, LiftRidersGoRoundTheCore) {
             const auto walls = ChestWallsOf(ground, 0);
             const glm::vec3 shift{static_cast<float>(ground.params.lotWidth) * 0.5F, 0.0F,
                                   static_cast<float>(ground.params.lotDepth) * 0.5F};
-            for (const mechapunk::NavPoint& door : mechapunk::LiftDoors(ground.params, ground.interior, 0)) {
+            for (const mechapunk::LiftShaft& shaft : mechapunk::LiftShaftsOf(ground.params, ground.interior, 0)) {
                 ++lifts;
+                across += shaft.free ? 1U : 0U;
                 for (std::uint32_t floor = 1; floor < building.floors; ++floor) {
-                    glm::vec3 at = door.position;
-                    const auto way = mechapunk::LiftWayOut(ground.params, ground.interior, floor);
+                    glm::vec3 at = shaft.Door();
+                    auto way = mechapunk::LiftWayOut(ground.params, ground.interior, floor);
                     EXPECT_FALSE(way.empty()) << building.name;
+                    if (const auto aside = shaft.Aside()) {
+                        way.insert(way.begin(), {.position = *aside, .floor = 0});
+                    }
                     for (const mechapunk::NavPoint& point : way) {
                         for (const mechapunk::KitPiece* wall : walls) {
                             EXPECT_FALSE(Crosses(at - shift, point.position - shift, wall->minimum, wall->maximum))
@@ -296,6 +302,7 @@ TEST(PlanWays, LiftRidersGoRoundTheCore) {
         }
     }
     EXPECT_GT(lifts, 20U);
+    EXPECT_GT(across, 5U) << "no second shafts across the hall";
 }
 
 // The way out from every unit's door of every upper floor of every style's

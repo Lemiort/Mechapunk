@@ -223,6 +223,8 @@ MODULES = {
                     "app/CityTracks.cpp", I + "Guideway.hpp"],
     "view-interiors": ["app/CityView.hpp", "app/CityViewInternal.hpp", "app/CityInteriors.cpp",
                        "app/Interior.hpp", "app/InteriorCut.hpp", "app/InteriorCut.cpp"],
+    "lifts": ["app/LiftShafts.hpp", "app/LiftShafts.cpp", "app/LiftRide.hpp", "app/CityLifts.cpp", "tests/LiftTests.cpp",
+              "app/CityViewInternal.hpp", I + "Elevators.hpp"],
     "room-box": ["app/RoomBox.hpp", "tests/RoomBoxTests.cpp"],
     "floor-ways": ["app/Interior.hpp", "app/InteriorCut.hpp",
                    "app/FloorRooms.hpp", "app/PlanWays.hpp", "tests/LayoutTests.cpp",

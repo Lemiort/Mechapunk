@@ -35,6 +35,24 @@ constexpr std::array kUpholstery{vec3{0.16F, 0.16F, 0.17F}, vec3{0.2F, 0.26F, 0.
 constexpr std::array kBedding{vec3{0.72F, 0.7F, 0.64F}, vec3{0.45F, 0.46F, 0.48F}, vec3{0.62F, 0.55F, 0.42F},
                               vec3{0.42F, 0.5F, 0.58F}};
 constexpr vec3 kHospitalLinen{0.78F, 0.82F, 0.82F};
+// The printed sides of arcade machines: red, violet, blue, orange, green.
+constexpr std::array kPrints{vec3{0.55F, 0.05F, 0.07F}, vec3{0.28F, 0.07F, 0.50F}, vec3{0.04F, 0.16F, 0.55F},
+                             vec3{0.70F, 0.24F, 0.03F}, vec3{0.05F, 0.36F, 0.16F}};
+constexpr vec3 kStopRed{0.65F, 0.05F, 0.03F};
+constexpr vec3 kPrintTeal{0.03F, 0.36F, 0.42F};
+constexpr vec3 kSteel{0.50F, 0.52F, 0.55F};
+
+// Things with a look of their own, whatever furniture they stand among.
+std::optional<PaintLook> OwnLook(Ornament ornament) {
+    switch (ornament) {
+        case Ornament::Carton:
+        case Ornament::CartonOpen:
+        case Ornament::ShoppingBag: return PaintLook{.color = kCardboard};
+        case Ornament::LiftCar:
+        case Ornament::LiftDoor: return PaintLook{.color = kSteel, .finish = Finish::Metal};
+        default: return std::nullopt;
+    }
+}
 
 // Neon and lit signs shine this many times their colour, so they bloom.
 constexpr float kShine = 3.0F;
@@ -98,6 +116,11 @@ vec3 UpholsteryColor(Ornament ornament, std::uint32_t index) {
         case Ornament::Bed:
         case Ornament::BedSingle: return kBedding.at(index % kBedding.size());
         case Ornament::HospitalBed: return kHospitalLinen;
+        case Ornament::ArcadeCabinet: return kPrints.at(index % kPrints.size());
+        case Ornament::Charger: return kStopRed;
+        case Ornament::Carton:
+        case Ornament::CartonOpen:
+        case Ornament::ShoppingBag: return kPrintTeal;
         default: return kUpholstery.at(index % kUpholstery.size());
     }
 }
@@ -195,23 +218,29 @@ std::vector<KitDraw> LookOf(std::span<const KitPiece> pieces, std::uint64_t seed
             continue;
         }
         const Transform fitted = FitOrnament(*mesh, piece);
+        const PaintLook own = OwnLook(piece.ornament).value_or(look);
         draws.push_back({.ornament = piece.ornament,
-                         .color = look.color,
-                         .glow = look.glow,
+                         .color = own.color,
+                         .glow = own.glow,
                          .ad = piece.ad,
                          .transform = fitted,
-                         .finish = look.finish,
-                         .pattern = look.pattern});
+                         .finish = own.finish,
+                         .pattern = own.pattern});
         if (meshes.accent.at(ornament)) {
             draws.push_back({.ornament = piece.ornament, .accent = true, .color = neon, .glow = neon * 2.0F,
                              .transform = fitted, .finish = Finish::Gloss});
         }
         if (meshes.soft.at(ornament)) {
+            const bool painted = piece.ornament >= Ornament::Carton;
             draws.push_back({.ornament = piece.ornament,
                              .soft = true,
                              .color = UpholsteryColor(piece.ornament, piece.index),
                              .transform = fitted,
-                             .pattern = Pattern::Fabric});
+                             .finish = painted ? Finish::Satin : Finish::Matte,
+                             .pattern = painted ? Pattern::None : Pattern::Fabric});
+        }
+        if (meshes.dark.at(ornament)) {
+            draws.push_back({.ornament = piece.ornament, .dark = true, .color = kDarkPart, .transform = fitted, .finish = Finish::Satin});
         }
     }
     return draws;

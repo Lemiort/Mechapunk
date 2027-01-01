@@ -612,7 +612,9 @@ void CityView::Submit(RenderQueue& queue, const WorldFrame& frame,
         constexpr float kBagSeenMeters = 120.0F;
         for (const CarriedBag& bag : cast->Bags()) {
             if (glm::distance(bag.position, eye) < kBagSeenMeters * bag.scale) {
-                SubmitModel(queue, Prop(PropKind::ShoppingBag), bag.position, bag.yawDegrees, 0.0F, vec3(1.0F), bag.scale);
+                SubmitOrnament(queue, Ornament::ShoppingBag,
+                               {.position = bag.position, .rotationDegrees = {0.0F, bag.yawDegrees, 0.0F}, .scale = vec3(bag.scale)},
+                               {.color = kCardboard}, UpholsteryColor(Ornament::ShoppingBag, 0));
             }
         }
     }

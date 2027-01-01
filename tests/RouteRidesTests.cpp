@@ -69,12 +69,17 @@ TEST(RouteWalks, AnElevatorStepWalksThroughItsShaft) {
     ASSERT_GE(ride.size(), 5U);
     // It begins where the step before ends (nothing before it: the street had
     // no way to walk), goes through the lobby from the pavement, into the car and
-    // up to the sixth floor, ending at the doors there.
+    // up to the sixth floor; the step after begins in the car and leads out of
+    // its doors there. REQ-349
     EXPECT_EQ(ride.front().position, inWay.back().position);
     EXPECT_TRUE(std::ranges::any_of(ride, [&](const WalkPoint& point) {
         return glm::distance(point.position, walk.insideTo.position) < 1e-3F;
     }));
-    EXPECT_LT(glm::distance(ride.back().position, walk.doorTo.position), 1e-3F);
+    EXPECT_LT(glm::distance(ride.back().position, walk.insideTo.position), 1e-3F);
+    const std::vector<WalkPoint> after = route::StepPoints(city, steps, frame, walks, 2U);
+    ASSERT_GE(after.size(), 2U);
+    EXPECT_LT(glm::distance(after[0].position, walk.insideTo.position), 1e-3F);
+    EXPECT_LT(glm::distance(after[1].position, walk.doorTo.position), 1e-3F);
     // Floors rise along the way: the car carries the robot up through them.
     for (std::size_t index = 1; index < ride.size(); ++index) {
         EXPECT_GE(ride[index].position.y + 1e-3F, ride[index - 1].position.y);

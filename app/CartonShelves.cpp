@@ -21,7 +21,7 @@ using glm::vec3;
 // the middle of its bottom.
 constexpr std::array kPalletTops{0.35F, 1.65F, 2.95F};
 constexpr float kPalletSide = 0.62F;
-// The carton (assets/forma/carton.forma) and its places on a pallet.
+// The carton (art/props/make_props.py) and its places on a pallet.
 constexpr float kCartonHeight = 0.408F;
 constexpr float kStepAcross = 0.28F;
 constexpr float kStepDeep = 0.24F;
@@ -30,7 +30,6 @@ constexpr float kStepDeep = 0.24F;
 constexpr std::int64_t kFrontRow = 2;
 constexpr vec3 kPalletSize{1.15F, 0.14F, 1.0F};
 
-constexpr vec3 kCardboard{0.44F, 0.33F, 0.21F};
 constexpr vec3 kPalletWood{0.30F, 0.21F, 0.12F};
 constexpr vec3 kGlass{0.10F, 0.45F, 0.32F};
 
@@ -118,35 +117,43 @@ CartonLoad LoadOn(std::span<const LoadedPallet> pallets, Boxes boxes, std::int64
     return load;
 }
 
+// What a unit of a kind looks like out of its box.
+Ornament ThingOf(sim::ItemKind kind) {
+    switch (kind) {
+        case sim::ItemKind::Meal:
+        case sim::ItemKind::Snack: return Ornament::GoodsPouch;
+        case sim::ItemKind::Coolant: return Ornament::GoodsCan;
+        case sim::ItemKind::Bottle: return Ornament::Bottle;
+        case sim::ItemKind::Plate:
+        case sim::ItemKind::Cup: return Ornament::GoodsCup;
+        default: return Ornament::GoodsCase;
+    }
+}
+
 // An open carton, from the middle of its bottom, its front toward +z.
 // REQ-348
 void DrawOpen(std::vector<KitDraw>& draws, const PlacedCarton& carton) {
-    constexpr float kWall = 0.014F;
-    constexpr float kFront = 0.13F;
-    constexpr vec3 kInside{0.36F, 0.27F, 0.17F};
-    constexpr vec3 kThing{0.085F, 0.2F, 0.13F};
     constexpr int kInRow = 5;
-    const vec3 size{0.52F, kCartonHeight, 0.45F};
-    const auto box = [&](vec3 foot, vec3 scale, vec3 color) {
-        draws.push_back({.color = color,
+    const auto draw = [&](Ornament ornament, vec3 foot, float yaw, vec3 color, bool soft, Finish finish) {
+        draws.push_back({.ornament = ornament,
+                         .soft = soft,
+                         .color = color,
                          .transform = {.position = carton.position + TurnedBy(foot, carton.yawDegrees),
-                                       .rotationDegrees = {0.0F, carton.yawDegrees, 0.0F},
-                                       .scale = scale},
-                         .floor = carton.floor});
+                                       .rotationDegrees = {0.0F, carton.yawDegrees + yaw, 0.0F},
+                                       .scale = vec3(1.0F)},
+                         .floor = carton.floor,
+                         .finish = finish});
     };
-    const float side = (size.x - kWall) * 0.5F;
-    const float front = (size.z - kWall) * 0.5F;
-    const vec3 label = carton.kind ? LabelColor(*carton.kind) : kInside;
-    box({}, {size.x - (2.0F * kWall), kWall, size.z - (2.0F * kWall)}, kInside);
-    box({0.0F, 0.0F, -front}, {size.x, size.y, kWall}, kCardboard);
-    box({-side, 0.0F, 0.0F}, {kWall, size.y, size.z}, kCardboard);
-    box({side, 0.0F, 0.0F}, {kWall, size.y, size.z}, kCardboard);
-    box({0.0F, 0.0F, front}, {size.x, kFront, kWall}, kCardboard);
-    box({0.0F, 0.03F, front + (kWall * 0.5F)}, {size.x * 0.5F, kFront * 0.5F, kWall}, label);
+    const vec3 label = carton.kind ? LabelColor(*carton.kind) : kCardboard;
+    draw(Ornament::CartonOpen, {}, 0.0F, kCardboard, false, Finish::Matte);
+    draw(Ornament::CartonOpen, {}, 0.0F, label, true, Finish::Matte);
+    const Ornament thing = carton.kind ? ThingOf(*carton.kind) : Ornament::GoodsCase;
     // The front row first: where a hand takes from last.
     for (std::int64_t at = 0; at < carton.open; ++at) {
         const auto column = static_cast<float>(at % kInRow) - (static_cast<float>(kInRow - 1) * 0.5F);
-        box({column * 0.096F, kWall, at < kInRow ? 0.1F : -0.08F}, kThing, label);
+        // Nothing in a box stands quite straight.
+        const float askew = static_cast<float>((at * 11) % 7) * 4.0F - 12.0F;
+        draw(thing, {column * 0.096F, 0.009F, at < kInRow ? 0.1F : -0.08F}, askew, label, false, Finish::Satin);
     }
 }
 

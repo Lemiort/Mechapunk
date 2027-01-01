@@ -45,50 +45,6 @@ glm::vec3 LotShift(const KitParams& params) {
             static_cast<float>(params.lotDepth) * 0.5F};
 }
 
-// The rects of the lift shafts on `floor`, in the plan's raw lot metres,
-// from the read's core the way `LiftDoors` places its doors (PlanWays.cpp):
-// the shafts stand at the core's east end, and a stair's landing and run
-// keep the first shaft's west wall off them. Nothing where the floor holds
-// no plan or no shaft fits.
-std::vector<LabRect> ComputeShaftRects(const InteriorRead& read, std::uint32_t floor) {
-    std::vector<LabRect> shaftRects;
-    const LabFloorPlan* found = nullptr;
-    for (const LabFloorPlan& candidate : read.interior.floors) {
-        if (candidate.floor == floor) {
-            found = &candidate;
-        }
-    }
-    if (found == nullptr) {
-        return shaftRects;
-    }
-    const LabFloorPlan& planFloor = *found;
-    const Stair stair = StairOf(read.params, read.interior);
-    constexpr float kShaft = 2.2F;
-    constexpr float kLanding = 1.2F;
-
-    const float xs = planFloor.core.x0 + 0.2F;
-    const float run = stair.x0 + stair.run - xs;
-    for (std::uint32_t lift = 0; lift < read.interior.lifts; ++lift) {
-        const float x1 = planFloor.core.x1 - 0.2F - (static_cast<float>(lift) * (kShaft + 0.2F));
-        const float x0 = x1 - kShaft;
-        if (x0 < xs + run + kLanding + 0.2F) {
-            break;
-        }
-        const float z0 = planFloor.core.z0 + 0.1F;
-        const float z1 = std::min(planFloor.core.z1 - 0.6F, z0 + kShaft);
-        LabRect shaft;
-        if (stair.flipped) {
-            const float sum = planFloor.core.z0 + planFloor.core.z1;
-            shaft = {x0, x1, sum - z1, sum - z0};
-        } else {
-            shaft = {x0, x1, z0, z1};
-        }
-        shaftRects.push_back(shaft);
-    }
-
-    return shaftRects;
-}
-
 }  // namespace
 
 vec3 CityView::ToWorld(const BuildingShape& shape, std::uint32_t floor,
@@ -259,6 +215,7 @@ std::vector<MeshBatch> CityView::InteriorBatches(std::span<const KitDraw> draws,
         const Mesh* mesh = draw.ornament == Ornament::None ? assets_.cube.get()
                            : draw.accent                   ? kitAccents_.at(ornament).get()
                            : draw.soft                     ? kitSofts_.at(ornament).get()
+                           : draw.dark                     ? kitDarks_.at(ornament).get()
                                                            : kitMeshes_.at(ornament).get();
         if (mesh == nullptr) {
             continue;  // A carton's or a label's model that did not load.
@@ -372,50 +329,8 @@ void CityView::SubmitInterior(RenderQueue& queue, const WorldFrame& frame,
         SubmitCartons(queue, frame, shape, current);
     }
     const std::vector<RoomPlan>& rooms = RoomsOn(selection.building, current);
-    // Lift cars in shaft-based boxes from the re-planned floor's core.
-    // REQ-138
-    std::vector<float> doorMiddles;
-    std::vector<LabRect> shaftRects;
-    glm::vec3 shift{0.0F, 0.0F, 0.0F};
-    if (building != nullptr && interior_ && interior_->building == building->id.value &&
-        current < interior_->replan.floorRead.size()) {
-        const InteriorRead& read = interior_->replan.reads.at(interior_->replan.floorRead.at(current));
-        shift = LotShift(read.params);
-        shaftRects = ComputeShaftRects(read, current);
-        for (const NavPoint& door : LiftDoors(read.params, read.interior, current)) {
-            // The doors stand in the plan's raw lot metres; the lot's
-            // half-extents come off them the way `UnitRectOf` takes its rects
-            // off, so the car's x matches the space `worldBox` reads.
-            doorMiddles.push_back(door.position.x - shift.x);
-        }
-    }
-    // As many cars as the simulation runs (`CarsOf`), each at its door - a
-    // car past the plan's shafts at the last one - or at the core's hall
-    // where the floor's core holds no shaft; none where the floor has no core.
-    const std::uint32_t cars =
-        building != nullptr ? sim::CarsOf(building->floors, sim::ElevatorRules{}) : 0U;
-    if (doorMiddles.empty() && building != nullptr && interior_ &&
-        current < interior_->replan.floorRead.size()) {
-        const InteriorRead& read = interior_->replan.reads.at(interior_->replan.floorRead.at(current));
-        if (const auto hall = CorePoint(read.params, read.interior, current)) {
-            doorMiddles.push_back(hall->position.x - shift.x);
-        }
-    }
-    for (std::uint32_t car = 0; car < cars && !doorMiddles.empty(); ++car) {
-        const double floor = sim::CarFloorAt(shape.floors, car, renderTick, sim::ElevatorRules{});
-        const float lift = static_cast<float>(floor - static_cast<double>(current)) * kFloorHeightMeters;
-        if (lift < -kFloorHeightMeters || lift > kFloorHeightMeters) continue;
-        // The car's x at its door, lot-centred, half the car's width each side.
-        const float middle = doorMiddles.at(std::min(car, static_cast<std::uint32_t>(doorMiddles.size()) - 1U));
-        const float half = cars == 1 ? 0.9F : 0.7F;
-        if (!shaftRects.empty()) {
-            // The car stands at its door's x, inside the shaft's z, the
-            // shifted shaft rect placing it on the open floor.
-            const LabRect& shaft = shaftRects.at(std::min(car, static_cast<std::uint32_t>(shaftRects.size()) - 1U));
-            const auto [minimum, maximum] = worldBox({middle - half, lift, shaft.z0 - shift.z},
-                                                     {middle + half, lift + 2.4F, shaft.z1 - shift.z});
-            SubmitBox(queue, minimum, maximum, vec3{0.55F, 0.58F, 0.62F}, false);
-        }
+    if (building != nullptr) {
+        SubmitLifts(queue, *building, shape, current, renderTick);
     }
     // Lamps over the floor's units and corridor (CityInteriorsLights.cpp).
     SubmitInteriorLamps(frame, renderTick, shape, current, building);

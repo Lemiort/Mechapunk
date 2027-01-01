@@ -238,6 +238,10 @@ struct ElevatorWalk {
     WalkPoint insideFrom{};
     WalkPoint insideTo{};
     WalkPoint doorTo{};
+    // Round the shaft's corner to and from its doors (`LiftShaft::Aside`).
+    // REQ-349
+    std::optional<WalkPoint> asideFrom{};
+    std::optional<WalkPoint> asideTo{};
     // On the ground floor, the way round what stands between the doors and the
     // street, from the doors out (`LiftWayOut`).
     std::vector<WalkPoint> past;
@@ -418,6 +422,32 @@ inline bool StandsOn(const sim::City& city, std::uint32_t platform) {
     return frame.middle + (frame.along * (along * kS)) + (frame.out * (across * kS));
 }
 
+// Out of the lift at the floor it has reached, and through the lobby to the
+// pavement on the ground floor: walked once the car stands there, so at the
+// start of the step after the ride.
+// REQ-349
+inline void LeaveLift(std::vector<WalkPoint>& walk, const sim::RouteStep& step, const RouteWalks& walks, const ElevatorWalk& car) {
+    PushPoint(walk, car.doorTo);
+    if (car.asideTo) {
+        PushPoint(walk, *car.asideTo);
+    }
+    if (step.toFloor != 0U) {
+        return;
+    }
+    PushWay(walk, car.past, 0U, car.past.size(), false);
+    if (step.fromFloor > 0U && walks.outWay.size() >= 2U) {
+        PushWay(walk, walks.outWay, walks.outWay.size() - 2U, walks.outWay.size() - 1U, false);
+    }
+}
+
+// The walk of the route's Elevator step at `index`, or null.
+inline const ElevatorWalk* LiftOf(const std::vector<sim::RouteStep>& route, const RouteWalks& walks, std::size_t index) {
+    const auto ordinal = static_cast<std::size_t>(std::count_if(
+        route.begin(), route.begin() + static_cast<std::ptrdiff_t>(index),
+        [](const sim::RouteStep& step) { return step.kind == sim::StepKind::Elevator; }));
+    return ordinal < walks.elevators.size() && walks.elevators[ordinal].valid ? &walks.elevators[ordinal] : nullptr;
+}
+
 // The step's own points, from where it begins to where it ends: which floor's
 // core an indoor step reaches, which platform a station step climbs and which
 // car a ride boards all come out of the step's own fields.
@@ -573,16 +603,11 @@ void OwnPoints(std::vector<WalkPoint>& walk, const sim::City& city,
             // up or down it, and out at the other floor: in from the pavement
             // through the lobby when it starts on the ground floor, and out to
             // the pavement through it when it ends there.
-            std::size_t ordinal = 0U;
-            for (std::size_t point = 0U; point < index; ++point) {
-                if (route[point].kind == sim::StepKind::Elevator) {
-                    ++ordinal;
-                }
-            }
-            if (ordinal >= walks.elevators.size() || !walks.elevators[ordinal].valid) {
+            const ElevatorWalk* lift = LiftOf(route, walks, index);
+            if (lift == nullptr) {
                 break;
             }
-            const ElevatorWalk& car = walks.elevators[ordinal];
+            const ElevatorWalk& car = *lift;
             if (step.fromFloor < step.toFloor && step.fromFloor == 0U &&
                 walks.inWay.size() >= 2U) {
                 PushWay(walk, walks.inWay, walks.inWay.size() - 2U,
@@ -591,17 +616,14 @@ void OwnPoints(std::vector<WalkPoint>& walk, const sim::City& city,
             if (step.fromFloor == 0U) {
                 PushWay(walk, car.past, 0U, car.past.size(), true);
             }
+            if (car.asideFrom) {
+                PushPoint(walk, *car.asideFrom);
+            }
             PushPoint(walk, car.doorFrom);
             PushPoint(walk, car.insideFrom);
             PushPoint(walk, car.insideTo);
-            PushPoint(walk, car.doorTo);
-            if (step.toFloor == 0U) {
-                PushWay(walk, car.past, 0U, car.past.size(), false);
-            }
-            if (step.fromFloor > step.toFloor && step.toFloor == 0U &&
-                walks.outWay.size() >= 2U) {
-                PushWay(walk, walks.outWay, walks.outWay.size() - 2U,
-                        walks.outWay.size() - 1U, false);
+            if (index + 1U == route.size()) {
+                LeaveLift(walk, step, walks, car);
             }
             break;
         }
@@ -626,6 +648,11 @@ void OwnPoints(std::vector<WalkPoint>& walk, const sim::City& city,
         const std::vector<WalkPoint> before = StepPoints(city, route, robot, walks, index - 1U);
         if (!before.empty()) {
             PushPoint(walk, before.back());
+        }
+        if (route[index - 1U].kind == sim::StepKind::Elevator) {
+            if (const ElevatorWalk* lift = LiftOf(route, walks, index - 1U)) {
+                LeaveLift(walk, route[index - 1U], walks, *lift);
+            }
         }
     }
     OwnPoints(walk, city, route, robot, walks, index);

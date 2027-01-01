@@ -38,7 +38,6 @@ constexpr vec3 kTailLight{1.0F, 0.08F, 0.05F};
 constexpr vec3 kBottle{0.12F, 0.45F, 0.22F};
 constexpr vec3 kAmber{0.85F, 0.55F, 0.15F};
 constexpr vec3 kFood{0.75F, 0.4F, 0.2F};
-constexpr vec3 kPaperBag{0.78F, 0.7F, 0.55F};
 constexpr std::array<vec3, 6> kGoods{
     vec3{0.85F, 0.2F, 0.2F}, vec3{0.2F, 0.5F, 0.9F}, vec3{0.95F, 0.8F, 0.2F},
     vec3{0.3F, 0.8F, 0.4F},  vec3{0.8F, 0.4F, 0.9F}, vec3{0.9F, 0.55F, 0.2F}};
@@ -245,15 +244,6 @@ PropModel Make(PropKind kind) {
         case PropKind::Mug:
             m = {Box(0, 0, 0, 0.09F, 0.11F, 0.09F, kNeonPink),
                  Box(0.06F, 0.03F, 0, 0.03F, 0.05F, 0.02F, kNeonPink)};
-            break;
-        case PropKind::ShoppingBag:
-            m = {Box(0, 0, 0, 0.15F, 0.34F, 0.3F, kPaperBag),
-                 Box(0, 0.1F, 0, 0.156F, 0.1F, 0.306F, kNeonCyan * 0.6F),
-                 Box(0, 0.34F, 0.07F, 0.11F, 0.05F, 0.1F, kGoods[0]),
-                 Box(0, 0.34F, -0.06F, 0.1F, 0.08F, 0.08F, kGoods[1]),
-                 Box(0, 0.34F, 0.13F, 0.015F, 0.12F, 0.015F, kPaperBag),
-                 Box(0, 0.34F, -0.13F, 0.015F, 0.12F, 0.015F, kPaperBag),
-                 Box(0, 0.445F, 0, 0.015F, 0.015F, 0.275F, kPaperBag)};
             break;
         case PropKind::Bench:
             m = {Box(0, 0.42F, 0, 1.6F, 0.06F, 0.45F, kWood),

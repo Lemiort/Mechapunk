@@ -134,7 +134,7 @@ LabBuild BuildLabBuilding(const KitParams& params, std::span<const KitPiece> pie
             // changed its kind's.
             vec3 color = draw.color;
             vec3 glow = draw.glow;
-            if (!draw.accent && !draw.soft) {
+            if (!draw.accent && !draw.soft && !draw.dark) {
                 if (piece.kind == PieceKind::Neon) {
                     if (!look.neonFromSeed) {
                         color = look.colors.at(kind);

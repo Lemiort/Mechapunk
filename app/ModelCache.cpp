@@ -45,14 +45,19 @@ const KitMeshes& ModelCache::Kit() {
         }
         KitMeshBounds bounds{.minimum = mesh->GetBounds().min, .maximum = mesh->GetBounds().max};
         kit_.accent.at(index) = std::filesystem::exists(path + "_accent.obj") && Get(path + "_accent") != nullptr;
-        // Padding, drawn in fabric; the piece is fitted to both meshes' box.
-        if (std::filesystem::exists(path + "_soft.obj")) {
-            if (const Mesh* soft = Get(path + "_soft"); soft != nullptr) {
-                bounds.minimum = glm::min(bounds.minimum, soft->GetBounds().min);
-                bounds.maximum = glm::max(bounds.maximum, soft->GetBounds().max);
-                kit_.soft.at(index) = true;
+        // Padding and dark parts; the piece is fitted to all its meshes' box.
+        const auto part = [&](const std::string& file, bool& has) {
+            if (!std::filesystem::exists(file + ".obj")) {
+                return;
             }
-        }
+            if (const Mesh* each = Get(file); each != nullptr) {
+                bounds.minimum = glm::min(bounds.minimum, each->GetBounds().min);
+                bounds.maximum = glm::max(bounds.maximum, each->GetBounds().max);
+                has = true;
+            }
+        };
+        part(path + "_soft", kit_.soft.at(index));
+        part(path + "_dark", kit_.dark.at(index));
         kit_.bounds.at(index) = bounds;
     }
     return kit_;
@@ -62,7 +67,7 @@ const Mesh* ModelCache::Of(const KitDraw& draw) {
     if (draw.ornament == Ornament::None) {
         return assets_.cube.get();
     }
-    return Get(PathOf(draw.ornament) + (draw.accent ? "_accent" : draw.soft ? "_soft" : ""));
+    return Get(PathOf(draw.ornament) + (draw.accent ? "_accent" : draw.soft ? "_soft" : draw.dark ? "_dark" : ""));
 }
 
 }  // namespace mechapunk

@@ -473,6 +473,10 @@ private:
                                                          const sim::Building* rooms = nullptr) const;
     void SubmitInterior(RenderQueue& queue, const WorldFrame& frame,
                         double renderTick, const Selection& selection, glm::vec3 eye);
+    // The lift cars and doors of an open floor (CityLifts.cpp).
+    void SubmitLifts(RenderQueue& queue, const sim::Building& building, const BuildingShape& shape, std::uint32_t floor, double renderTick);
+    // One ornament on its own, all its parts, at `place` in the world.
+    void SubmitOrnament(RenderQueue& queue, Ornament ornament, const Transform& place, const KitDraw& look, glm::vec3 soft) const;
     // The cartons in an open building: on a warehouse's racks, and on the open
     // floor what makers and customs have and a depot's empty ones (CityCartons.cpp).
     // REQ-329
@@ -505,12 +509,10 @@ private:
     // Groups statics_ into batches by building, or for the rest by area,
     // mesh and material.
     void BuildStaticBatches();
-    // Draws one building the view has not drawn yet (raised by a project, or
-    // being demolished): its block or scaffold, facade and signs, batched
-    // under the building. `site` is whether it is drawn as a scaffold.
+    // Draws a building new to the view: its block or scaffold (`site`), facade
+    // and signs, batched under the building.
     void AddBuilding(const sim::Building& building, bool site);
-    // Drops every static and sign of a building the view drew and the
-    // simulation no longer has.
+    // Drops the statics and signs of a building gone from the city.
     void RemoveBuilding(sim::EntityId building);
     // Appends the items just pushed into statics_ as batches owned by
     // `building`. statics_ is empty outside the constructor and one AddBuilding.
@@ -592,6 +594,7 @@ private:
     std::array<std::unique_ptr<Mesh>, kOrnaments> kitMeshes_{};
     std::array<std::unique_ptr<Mesh>, kOrnaments> kitAccents_{};
     std::array<std::unique_ptr<Mesh>, kOrnaments> kitSofts_{};
+    std::array<std::unique_ptr<Mesh>, kOrnaments> kitDarks_{};
     std::map<std::uint64_t, BuildingShape> shapes_;
     std::map<std::pair<std::uint64_t, std::uint32_t>, std::vector<RoomPlan>> floorRooms_;
     // The plans of buildings not open, for their rooms' ways: re-planned

@@ -66,27 +66,26 @@ void CityView::LoadKitMeshes() {
                 spdlog::warn("ornament {}_accent not loaded: {}", name, error.what());
             }
         }
-        // Padding, drawn in fabric; the piece is fitted to both meshes' box.
-        if (const ModelData* padding = PreparedModel(prepared_, name + "_soft.obj");
-            padding != nullptr) {
-            kitSofts_.at(at) = std::make_unique<Mesh>(gsl_lite::not_null{assets_.ground}, *padding);
-            const Bounds& soft = kitSofts_.at(at)->GetBounds();
-            KitMeshBounds& both = *kitMeshBounds_.bounds.at(at);
-            both.minimum = glm::min(both.minimum, soft.min);
-            both.maximum = glm::max(both.maximum, soft.max);
-            kitMeshBounds_.soft.at(at) = true;
-        } else if (prepared_ == nullptr && std::filesystem::exists(name + "_soft.obj")) {
-            try {
-                kitSofts_.at(at) = std::make_unique<Mesh>(gsl_lite::not_null{assets_.ground}, name + "_soft.obj");
-                const Bounds& soft = kitSofts_.at(at)->GetBounds();
-                KitMeshBounds& both = *kitMeshBounds_.bounds.at(at);
-                both.minimum = glm::min(both.minimum, soft.min);
-                both.maximum = glm::max(both.maximum, soft.max);
-                kitMeshBounds_.soft.at(at) = true;
-            } catch (const std::exception& error) {
-                spdlog::warn("ornament {}_soft not loaded: {}", name, error.what());
+        // Padding and dark parts; the piece is fitted to all its meshes' box.
+        const auto part = [&](const std::string& file, std::unique_ptr<Mesh>& mesh, bool& has) {
+            if (const ModelData* data = PreparedModel(prepared_, file); data != nullptr) {
+                mesh = std::make_unique<Mesh>(gsl_lite::not_null{assets_.ground}, *data);
+            } else if (prepared_ == nullptr && std::filesystem::exists(file)) {
+                try {
+                    mesh = std::make_unique<Mesh>(gsl_lite::not_null{assets_.ground}, file);
+                } catch (const std::exception& error) {
+                    spdlog::warn("ornament part {} not loaded: {}", file, error.what());
+                }
             }
-        }
+            if (mesh != nullptr) {
+                KitMeshBounds& all = *kitMeshBounds_.bounds.at(at);
+                all.minimum = glm::min(all.minimum, mesh->GetBounds().min);
+                all.maximum = glm::max(all.maximum, mesh->GetBounds().max);
+                has = true;
+            }
+        };
+        part(name + "_soft.obj", kitSofts_.at(at), kitMeshBounds_.soft.at(at));
+        part(name + "_dark.obj", kitDarks_.at(at), kitMeshBounds_.dark.at(at));
     }
 }
 
@@ -123,6 +122,7 @@ void CityView::AddKit(const sim::Building& building, const BuildingShape& shape)
             const Mesh* mesh = draw.ornament == Ornament::None ? assets_.cube.get()
                                : draw.accent                   ? kitAccents_.at(ornament).get()
                                : draw.soft                     ? kitSofts_.at(ornament).get()
+                               : draw.dark                     ? kitDarks_.at(ornament).get()
                                                                : kitMeshes_.at(ornament).get();
             const vec3 at = draw.transform.position;
             // A sign's poster when its texture loaded (task AG); else the pane or

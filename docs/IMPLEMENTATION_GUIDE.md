@@ -166,6 +166,10 @@ python scripts/speed_check.py                                                   
   sculta.exe eval --out cup.obj --render cup.png -`. Exports are checked
   watertight (`--strict`, the default; never pass `--no-strict`); look at the
   `--render` PNG before using a model. `sculta spec` lists every operation.
+- **Newer props are made in Blender** by a script without a window:
+  `blender -b --factory-startup --python art/props/make_props.py -- [--preview DIR] [names]`
+  writes `assets/models/deco/<name>.obj` and its `_soft`, `_dark` and `_accent`
+  parts; look at the preview before using a model (REQ-350).
 - **Do not drive or screenshot the game window unless the user says the
   machine is free.** `tools/drive-game.ps1` activates the window and clicks
   can land in other applications; a screen capture may show the user's

@@ -94,11 +94,9 @@ enum class PropKind : std::uint8_t {
     Drink,
     Meal,
     Mug,
-    // A full shopping bag its handle 0.46 m up, its broad side to +x.
-    ShoppingBag,
 };
 
-inline constexpr int kPropKinds = 47;
+inline constexpr int kPropKinds = 46;
 
 [[nodiscard]] const PropModel& Prop(PropKind kind);
 

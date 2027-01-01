@@ -99,12 +99,12 @@ std::vector<trial::Item> BuildingTrial::ItemsOf(CityView& view, const trial::Tri
     std::vector<trial::Item> items;
     const float turn = ShapeYawDegrees(building.shape);
     RenderAssets& assets = view.assets_;
-    // As CityView::KitItems.
     for (const KitDraw& draw : draws) {
         const auto ornament = static_cast<std::size_t>(draw.ornament);
         const Mesh* mesh = draw.ornament == Ornament::None ? assets.cube.get()
                            : draw.accent                   ? view.kitAccents_.at(ornament).get()
                            : draw.soft                     ? view.kitSofts_.at(ornament).get()
+                           : draw.dark                     ? view.kitDarks_.at(ornament).get()
                                                            : view.kitMeshes_.at(ornament).get();
         std::shared_ptr<const Material> material = draw.ad >= 0 ? assets.palette->GetPoster(draw.ad) : nullptr;
         if (material == nullptr) {

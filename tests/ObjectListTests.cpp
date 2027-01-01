@@ -82,8 +82,7 @@ TEST(ObjectList, GroupsFollowTheKind) {
                 break;
             case ObjectKind::Prop: {
                 const auto prop = static_cast<PropKind>(object.source);
-                const bool street = prop == PropKind::StreetLamp || prop == PropKind::Tree || prop == PropKind::Bench ||
-                                    prop == PropKind::ShoppingBag;
+                const bool street = prop == PropKind::StreetLamp || prop == PropKind::Tree || prop == PropKind::Bench;
                 EXPECT_EQ(object.group, street ? ObjectGroup::Street : ObjectGroup::OldProps) << object.name;
                 break;
             }
@@ -106,6 +105,10 @@ TEST(ObjectList, UnusedOrnamentsAreThoseNoBuildingHas) {
     // Cartons and bottles are drawn from the stock, not planned with the building
     // (REQ-329); arcades and charging bays are furnished by a city's businesses (REQ-338).
     std::set<Ornament> placed{Ornament::Carton, Ornament::Bottle, Ornament::ArcadeCabinet, Ornament::Charger};
+    // Nor are open cartons, what is in them, shopping bags and lifts (REQ-350).
+    for (auto own = static_cast<std::size_t>(Ornament::CartonOpen); own < kOrnaments; ++own) {
+        placed.insert(static_cast<Ornament>(own));
+    }
     const float floorHeight = PlanParamsOf(sim::Building{}).floorHeight;
     const auto missing = [&] {
         return std::ranges::any_of(OfKind(ObjectKind::Ornament), [&](const Object* object) {

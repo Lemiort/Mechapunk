@@ -9,6 +9,7 @@
 // invents a way any more, so the simulation, the inspector and the trains all
 // agree on where a robot stands.
 
+#include <cmath>
 #include <cstddef>
 #include <optional>
 #include <span>
@@ -22,6 +23,8 @@
 #include "StepSpan.hpp"
 #include "StationHall.hpp"
 #include "Interior.hpp"
+#include "LiftRide.hpp"
+#include "LiftShafts.hpp"
 #include "PlanWays.hpp"
 #include "mechapunk/sim/Elevators.hpp"
 #include "mechapunk/sim/Metro.hpp"
@@ -113,20 +116,33 @@ std::optional<CityView::Placement> CityView::FollowRoute(const RobotFrame& robot
             const InteriorReplan& replan = ReplanOf(*building);
             const auto point = [&](std::uint32_t floor, bool inside) {
                 NavPoint at{.floor = floor};
-                if (floor < replan.floorRead.size()) {
-                    const InteriorRead& read = replan.reads.at(replan.floorRead.at(floor));
-                    const std::vector<NavPoint> stops =
-                        inside ? LiftCars(read.params, read.interior, floor)
-                               : LiftDoors(read.params, read.interior, floor);
-                    if (!stops.empty()) {
-                        at = stops.at(std::min(step.car, static_cast<std::uint32_t>(stops.size()) - 1U));
-                    } else if (const auto hall = CorePoint(read.params, read.interior, floor)) {
-                        at = *hall;
+                // A floor without a core - a cinema's, a theater's hall - has
+                // the lift where the ride's other end has it, or at its middle.
+                const std::uint32_t other = floor == step.fromFloor ? step.toFloor : step.fromFloor;
+                for (const std::uint32_t from : {floor, other}) {
+                    if (from >= replan.floorRead.size()) {
+                        continue;
                     }
+                    const InteriorRead& read = replan.reads.at(replan.floorRead.at(from));
+                    const std::vector<NavPoint> stops = inside ? LiftCars(read.params, read.interior, from)
+                                                               : LiftDoors(read.params, read.interior, from);
+                    const auto hall = CorePoint(read.params, read.interior, from);
                     // The shafts stand in the plan's raw lot metres; the lot's
                     // half-extents come off them as off the ways' points.
-                    at.position -= glm::vec3{static_cast<float>(read.params.lotWidth) * 0.5F, 0.0F,
-                                             static_cast<float>(read.params.lotDepth) * 0.5F};
+                    const glm::vec3 half{static_cast<float>(read.params.lotWidth) * 0.5F, 0.0F, static_cast<float>(read.params.lotDepth) * 0.5F};
+                    if (!stops.empty()) {
+                        at.position = stops.at(std::min(step.car, static_cast<std::uint32_t>(stops.size()) - 1U)).position - half;
+                        if (inside) {
+                            // Two abreast and four deep, each at the place it booked.
+                            at.position.x += step.place % 2U == 0U ? -0.25F : 0.25F;
+                            at.position.z += (static_cast<float>((step.place / 2U) % 4U) - 1.5F) * 0.42F;
+                        }
+                        break;
+                    }
+                    if (hall) {
+                        at.position = hall->position - half;
+                        break;
+                    }
                 }
                 return WalkPoint{.position = ToWorld(shape->second, floor, at.position),
                                  .spread = 0.0F,
@@ -138,6 +154,24 @@ std::optional<CityView::Placement> CityView::FollowRoute(const RobotFrame& robot
                     .insideFrom = point(step.fromFloor, true),
                     .insideTo = point(step.toFloor, true),
                     .doorTo = point(step.toFloor, false)};
+            const auto aside = [&](std::uint32_t floor) -> std::optional<WalkPoint> {
+                if (floor >= replan.floorRead.size()) {
+                    return std::nullopt;
+                }
+                const InteriorRead& read = replan.reads.at(replan.floorRead.at(floor));
+                const std::vector<LiftShaft> shafts = LiftShaftsOf(read.params, read.interior, floor);
+                if (shafts.empty()) {
+                    return std::nullopt;
+                }
+                const auto at = shafts.at(std::min<std::size_t>(step.car, shafts.size() - 1U)).Aside();
+                if (!at) {
+                    return std::nullopt;
+                }
+                const glm::vec3 half{static_cast<float>(read.params.lotWidth) * 0.5F, 0.0F, static_cast<float>(read.params.lotDepth) * 0.5F};
+                return WalkPoint{.position = ToWorld(shape->second, floor, *at - half), .spread = 0.0F, .building = building->id, .floor = floor};
+            };
+            walk.asideFrom = aside(step.fromFloor);
+            walk.asideTo = aside(step.toFloor);
             const InteriorRead& ground = replan.reads.at(replan.floorRead.at(0));
             const std::uint32_t upper = std::max(step.fromFloor, step.toFloor);
             const auto [past, added] = liftWays_.try_emplace({building->id.value, upper});
@@ -213,21 +247,31 @@ std::optional<CityView::Placement> CityView::FollowRoute(const RobotFrame& robot
             ordinal += step->kind == sim::StepKind::Elevator ? 1U : 0U;
         }
         if (ordinal < elevators.size() && elevators[ordinal].valid) {
-            const double boards = std::clamp(
-                sim::BoardingMinute(*current, sim::ElevatorRules{}), current->starts,
-                current->ends);
-            const glm::vec3 door = elevators[ordinal].doorFrom.position;
-            std::size_t at = 0;
-            while (at + 1 < walk_.size() && glm::distance(walk_[at].position, door) > 1e-3F) {
-                ++at;
-            }
-            if (renderTick < boards) {
+            // REQ-349
+            const route_detail::ElevatorWalk& lift = elevators[ordinal];
+            const LiftRide ride = LiftRideAt(*current, renderTick, sim::ElevatorRules{});
+            if (renderTick < ride.opens) {
+                std::size_t at = 0;
+                while (at + 1 < walk_.size() && glm::distance(walk_[at].position, lift.doorFrom.position) > 1e-3F) {
+                    ++at;
+                }
                 walk_.resize(at + 1);
-                return FollowWalk(robot, current->starts,
-                                  std::min(boards, current->starts + 0.5), renderTick, false);
+                return FollowWalk(robot, current->starts, std::min(ride.opens, current->starts + 0.5), renderTick, false);
             }
-            walk_.erase(walk_.begin(), walk_.begin() + static_cast<std::ptrdiff_t>(at));
-            return FollowWalk(robot, boards, current->ends, renderTick, false);
+            // In the car, or stepping into it: as high as it is.
+            const double apart = static_cast<double>(current->toFloor) - static_cast<double>(current->fromFloor);
+            const auto way = static_cast<float>(apart == 0.0 ? 0.0 : (ride.floor - current->fromFloor) / apart);
+            const glm::vec3 inside = glm::mix(lift.insideFrom.position, lift.insideTo.position, way);
+            glm::vec3 out = lift.doorFrom.position;
+            out.y = inside.y;
+            // It walks in facing the back and turns to the doors.
+            const glm::vec3 facing = ride.in < 1.0F ? inside - out : out - inside;
+            return Placement{.position = glm::mix(out, inside, ride.in),
+                             .direction = glm::length(facing) > 1e-4F ? glm::normalize(facing) : glm::vec3{0.0F, 0.0F, 1.0F},
+                             .building = current->building,
+                             // The floor it is nearer to, as SubmitLifts draws the car.
+                             .floor = static_cast<std::uint32_t>(std::lround(ride.floor)),
+                             .speed = ride.in > 0.0F && ride.in < 1.0F ? glm::distance(out, inside) / 0.05F : 0.0F};
         }
     }
     double start = span.start;

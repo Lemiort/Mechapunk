@@ -2,10 +2,7 @@
 
 // The elemental pieces of the building lab's buildings
 // (mechapunk-buildings): the masses of a style (KitPlan.hpp) are built from
-// these - floor slabs and their edges, wall piers, sills and lintels,
-// recessed glass with mullions, fins, louvres, decks, parapets, signs and
-// roof gear - and the generator that puts them together. The game does not
-// use it yet.
+// these, and here is the generator that puts them together.
 //
 // Lot meters, as in KitPlan.hpp. Pieces come out centred on the lot.
 
@@ -44,9 +41,8 @@ inline constexpr int kPieceKinds = 18;
 // An axis-aligned block, in meters, centred on the lot. `floor` is the
 // floor it belongs to (a roof belongs to the floor under it), so a cutaway
 // can hide everything from a floor up; `index` tells window panes apart.
-// Ornaments modelled in Forma (`assets/forma/*.forma`, exported to
-// `assets/models/deco/<name>.obj`): a piece with one is that mesh fitted into
-// the piece's box, turned to face out of its wall.
+// Modelled ornaments (`assets/models/deco/<name>.obj`): a piece with one is
+// that mesh fitted into its box, turned to face out of its wall.
 enum class Ornament : std::uint8_t {
     None,
     Sunburst,       // a fan of rays over a door
@@ -108,8 +104,17 @@ enum class Ornament : std::uint8_t {
     Bottle,         // a bottle on a back bar (ShelfGoods.hpp)
     ArcadeCabinet,  // an arcade machine
     Charger,        // a charging post a robot stands at
+    // Drawn from what the city does, not by the kit. REQ-350
+    CartonOpen,
+    GoodsCan,
+    GoodsPouch,
+    GoodsCup,
+    GoodsCase,
+    ShoppingBag,
+    LiftCar,
+    LiftDoor,  // one leaf
 };
-inline constexpr int kOrnaments = 58;
+inline constexpr int kOrnaments = 66;
 // The mesh's file name without the extension ("" for None).
 [[nodiscard]] const char* OrnamentName(Ornament ornament);
 // The size a mesh was modelled at (m): width along x, height, depth along

@@ -61,16 +61,22 @@ struct KitMeshBounds {
 // The ornament meshes there are: those not loaded are drawn as boxes; an
 // ornament with a lit part has an accent mesh drawn glowing over it, and
 // furniture with padding a soft mesh (`<name>_soft.obj`) drawn in fabric;
-// the bounds are those of the mesh and its soft part together.
+// the bounds are those of the mesh, its soft and its dark part together.
 struct KitMeshes {
     std::array<std::optional<KitMeshBounds>, kOrnaments> bounds{};
     std::array<bool, kOrnaments> accent{};
     std::array<bool, kOrnaments> soft{};
+    std::array<bool, kOrnaments> dark{};  // black rubber and plastic (`<name>_dark.obj`)
 };
 
 // The fabric of a piece of furniture's soft part: bedding on beds, upholstery
 // in a few colours, one a piece, on the rest.
 [[nodiscard]] glm::vec3 UpholsteryColor(Ornament ornament, std::uint32_t index);
+
+// Black rubber and plastic: an ornament's dark part.
+inline constexpr glm::vec3 kDarkPart{0.018F, 0.018F, 0.021F};
+// Plain cardboard and wrapping paper.
+inline constexpr glm::vec3 kCardboard{0.44F, 0.33F, 0.21F};
 
 // A piece as drawn: the cube (Ornament::None) or an ornament's mesh or its
 // accent, in a colour, glowing when `glow` is not black.
@@ -78,6 +84,7 @@ struct KitDraw {
     Ornament ornament{Ornament::None};
     bool accent{false};
     bool soft{false};  // the ornament's soft part (KitMeshes::soft)
+    bool dark{false};  // its dark part (KitMeshes::dark)
     glm::vec3 color{0.0F};
     glm::vec3 glow{0.0F};
     int ad{-1};  // the sign's poster (KitPiece::ad)

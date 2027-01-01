@@ -216,7 +216,7 @@ void EnqueueBootAssets(AsyncAssetLoader& loader, BootAssets& assets) {
 
     // The city's models, optional per file (task AH4): every ornament the
     // kit's load names (kOrnaments, OrnamentName; index 0 is None, which
-    // loads no file) with its _accent and _soft variants when the file
+    // loads no file) with its _accent, _soft and _dark variants when the file
     // exists - the check the kit's load does today moves here, to where
     // the boot names the files - the metro infrastructure and the train
     // pieces. The consumers ask the store by these same
@@ -225,7 +225,7 @@ void EnqueueBootAssets(AsyncAssetLoader& loader, BootAssets& assets) {
     for (int index = 1; index < kOrnaments; ++index) {
         const std::string name{OrnamentName(static_cast<Ornament>(index))};
         enqueueModel(ModelPath("deco", name), false);
-        for (const char* variant : {"_accent", "_soft"}) {
+        for (const char* variant : {"_accent", "_soft", "_dark"}) {
             const std::string path{ModelPath("deco", name + variant)};
             if (std::filesystem::exists(path)) {
                 enqueueModel(path, false);

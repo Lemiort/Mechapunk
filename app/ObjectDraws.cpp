@@ -107,7 +107,7 @@ std::vector<ObjectDraw> OrnamentDraws(Ornament ornament, const KitMeshes& meshes
         std::string mesh;
         if (draw.ornament != Ornament::None) {
             mesh = std::string("models/deco/") + OrnamentName(draw.ornament) +
-                   (draw.accent ? "_accent" : draw.soft ? "_soft" : "");
+                   (draw.accent ? "_accent" : draw.soft ? "_soft" : draw.dark ? "_dark" : "");
         }
         draws.push_back({.mesh = std::move(mesh),
                          .transform = draw.transform,

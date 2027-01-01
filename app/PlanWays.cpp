@@ -2,6 +2,7 @@
 // See PlanWays.hpp.
 
 #include "PlanWays.hpp"
+#include "LiftShafts.hpp"
 #include "StreetFront.hpp"
 
 #include <algorithm>
@@ -18,9 +19,6 @@
 namespace mechapunk {
 namespace {
 
-// The core's own measures, as the cutaway draws them (LabInteriorWalls.cpp).
-constexpr float kLanding = 1.2F;
-constexpr float kShaft = 2.2F;
 // A unit's door: its width as `LayOut` cuts it (LabInteriorWalls.cpp), and
 // how far into the unit its point stands (FloorRooms.cpp's kDoorInside).
 constexpr float kDoorWidth = 0.9F;
@@ -69,49 +67,6 @@ glm::vec3 CoreHallOf(const LabFloorPlan& plan) {
     return {coreMiddle, 0.0F, corridorFront ? core.z1 - 0.6F : core.z0 + 0.6F};
 }
 
-// Each lift shaft of a floor and the point before its door, in the plan's
-// raw metres: the shafts at the core's east end, from its east wall in, a
-// stair's landing and run keeping the first shaft's west wall off them
-// (LabInteriorWalls.cpp `Core`).
-struct Shaft {
-    LabRect rect;
-    glm::vec3 door{0.0F};
-};
-
-std::vector<Shaft> ShaftsOf(const KitParams& params, const LabInterior& interior, std::uint32_t floor) {
-    std::vector<Shaft> shafts;
-    const auto found = std::ranges::find(interior.floors, floor, &LabFloorPlan::floor);
-    if (found == interior.floors.end() || found->core.Width() < 1.0F) {
-        return shafts;
-    }
-    const LabRect& core = found->core;
-    const Stair stair = StairOf(params, interior);
-    const float xs = core.x0 + 0.2F;
-    const float run = stair.x0 + stair.run - xs;
-    for (std::uint32_t lift = 0; lift < interior.lifts; ++lift) {
-        const float x1 = core.x1 - 0.2F - static_cast<float>(lift) * (kShaft + 0.2F);
-        const float x0 = x1 - kShaft;
-        if (x0 < xs + run + kLanding + 0.2F) {
-            break;
-        }
-        const float z0 = core.z0 + 0.1F;
-        const float z1 = std::min(core.z1 - 0.6F, z0 + kShaft);
-        // The door's gap stands in the shaft's wall toward the hall, and the
-        // point before it 0.7 m out. A core in front of its corridor turns
-        // its stair and lifts round (CoreAdd in LabInteriorWalls.cpp), door
-        // and all.
-        const float middle = (x0 + x1) * 0.5F;
-        Shaft shaft{.rect = {x0, x1, z0, z1}, .door = {middle, 0.0F, z1 + 0.7F}};
-        if (stair.flipped) {
-            const float sum = core.z0 + core.z1;
-            shaft.rect = {x0, x1, sum - z1, sum - z0};
-            shaft.door.z = sum - z1 - 0.7F;
-        }
-        shafts.push_back(shaft);
-    }
-    return shafts;
-}
-
 }  // namespace
 
 std::vector<NavPoint> StairPoints(const Stair& stair, std::uint32_t from, std::uint32_t to) {
@@ -153,8 +108,8 @@ std::vector<NavPoint> StairPoints(const Stair& stair, std::uint32_t from, std::u
 std::vector<NavPoint> LiftDoors(const KitParams& params, const LabInterior& interior,
                                 std::uint32_t floor) {
     std::vector<NavPoint> doors;
-    for (const Shaft& shaft : ShaftsOf(params, interior, floor)) {
-        doors.push_back({.position = shaft.door, .floor = floor, .outside = false});
+    for (const LiftShaft& shaft : LiftShaftsOf(params, interior, floor)) {
+        doors.push_back({.position = shaft.Door(), .floor = floor, .outside = false});
     }
     return doors;
 }
@@ -162,7 +117,7 @@ std::vector<NavPoint> LiftDoors(const KitParams& params, const LabInterior& inte
 std::vector<NavPoint> LiftCars(const KitParams& params, const LabInterior& interior,
                                std::uint32_t floor) {
     std::vector<NavPoint> cars;
-    for (const Shaft& shaft : ShaftsOf(params, interior, floor)) {
+    for (const LiftShaft& shaft : LiftShaftsOf(params, interior, floor)) {
         cars.push_back({.position = {(shaft.rect.x0 + shaft.rect.x1) * 0.5F, 0.0F,
                                      (shaft.rect.z0 + shaft.rect.z1) * 0.5F},
                         .floor = floor,

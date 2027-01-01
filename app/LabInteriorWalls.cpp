@@ -13,6 +13,7 @@
 
 #include "BuildingKit.hpp"
 #include "LabInterior.hpp"
+#include "LiftShafts.hpp"
 #include "mechapunk/sim/architect/LabPlan.hpp"
 
 namespace mechapunk {
@@ -26,7 +27,6 @@ constexpr float kPartition = 0.12F;
 constexpr float kPartyWall = 0.2F;
 constexpr float kTread = 0.28F;
 constexpr float kLanding = 1.2F;
-constexpr float kShaft = 2.2F;
 
 class Walls {
 public:
@@ -150,9 +150,7 @@ public:
         }
         // A core in front of its corridor turns its stair and lifts round.
         // (The same on every floor, with the stair, so the shafts stack.)
-        mirror_ = StairOf(p_, interior).flipped;
         Core(interior, core);
-        mirror_ = false;
     }
 
 private:
@@ -321,18 +319,6 @@ private:
     // (in the core all floors share) so it climbs the tower through the
     // wells in the slabs; the lifts in the east end, their doors toward the
     // hall.
-    // A piece of the core, turned round its middle across z when it faces -z.
-    void CoreAdd(const LabRect& core, vec3 a, vec3 b, PieceKind kind) {
-        if (mirror_) {
-            const float sum = core.z0 + core.z1;
-            const float za = sum - b.z;
-            const float zb = sum - a.z;
-            a.z = za;
-            b.z = zb;
-        }
-        Add(a, b, kind);
-    }
-
     void Core(const LabInterior& interior, const LabRect& core) {
         const Stair stair = StairOf(p_, interior);
         if (stair.flight > 0) {
@@ -365,23 +351,22 @@ private:
                 BalustradeZ(end, std::min(stair.z2, stair.z2 + stair.band), std::max(stair.z2, stair.z2 + stair.band), y0_);
             }
         }
-        const float xs = core.x0 + 0.2F;
-        const float run = stair.x0 + stair.run - xs;
-        for (std::uint32_t lift = 0; lift < interior.lifts; ++lift) {
-            const float x1 = core.x1 - 0.2F - (static_cast<float>(lift) * (kShaft + 0.2F));
-            const float x0 = x1 - kShaft;
-            if (x0 < xs + run + kLanding + 0.2F) {
-                break;
+        // REQ-349
+        for (const LiftShaft& shaft : LiftShaftsOf(p_, interior, core)) {
+            const LabRect& r = shaft.rect;
+            const auto wall = [&](float x0, float x1, float z0, float z1, float y) {
+                Add({x0, y, z0}, {x1, y1_, z1}, PieceKind::Partition);
+            };
+            wall(r.x0, r.x0 + 0.15F, r.z0, r.z1, y0_);
+            wall(r.x1 - 0.15F, r.x1, r.z0, r.z1, y0_);
+            const float z0 = shaft.toward > 0.0F ? r.z1 - 0.15F : r.z0;
+            wall(r.x0, shaft.Middle() - shaft.gap, z0, z0 + 0.15F, y0_);
+            wall(shaft.Middle() + shaft.gap, r.x1, z0, z0 + 0.15F, y0_);
+            wall(shaft.Middle() - shaft.gap, shaft.Middle() + shaft.gap, z0, z0 + 0.15F, y0_ + 2.1F);
+            if (shaft.free) {
+                const float back = shaft.toward > 0.0F ? r.z0 : r.z1 - 0.1F;
+                wall(r.x0, r.x1, back, back + 0.1F, y0_);
             }
-            const float z0 = core.z0 + 0.1F;
-            const float z1 = std::min(core.z1 - 0.6F, z0 + kShaft);
-            CoreAdd(core, {x0, y0_, z0}, {x0 + 0.15F, y1_, z1}, PieceKind::Partition);
-            CoreAdd(core, {x1 - 0.15F, y0_, z0}, {x1, y1_, z1}, PieceKind::Partition);
-            const float middle = (x0 + x1) * 0.5F;
-            CoreAdd(core, {x0, y0_, z1 - 0.15F}, {middle - 0.55F, y1_, z1}, PieceKind::Partition);
-            CoreAdd(core, {middle + 0.55F, y0_, z1 - 0.15F}, {x1, y1_, z1}, PieceKind::Partition);
-            CoreAdd(core, {middle - 0.55F, y0_ + 2.1F, z1 - 0.15F}, {middle + 0.55F, y1_, z1}, PieceKind::Partition);
-            CoreAdd(core, {middle - 0.55F, y0_, z1 - 0.1F}, {middle + 0.55F, y0_ + 2.1F, z1 - 0.05F}, PieceKind::Frame);
         }
     }
 
@@ -390,7 +375,6 @@ private:
     std::uint32_t floor_{};
     float y0_{};
     float y1_{};
-    bool mirror_{false};
     std::vector<vec3> doors_;  // The middles of this floor's doors.
     LabRect well_{};           // The stair's well in this floor.
 };

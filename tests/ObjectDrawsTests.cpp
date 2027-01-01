@@ -49,10 +49,13 @@ const KitMeshes& Meshes() {
             KitMeshBounds bounds{.minimum = own.minimum, .maximum = own.maximum};
             made.accent.at(index) = std::filesystem::exists(kAssets / (name + "_accent.obj"));
             made.soft.at(index) = std::filesystem::exists(kAssets / (name + "_soft.obj"));
-            if (made.soft.at(index)) {
-                const DrawBounds soft = ObjBounds(name + "_soft");
-                bounds.minimum = glm::min(bounds.minimum, soft.minimum);
-                bounds.maximum = glm::max(bounds.maximum, soft.maximum);
+            made.dark.at(index) = std::filesystem::exists(kAssets / (name + "_dark.obj"));
+            for (const auto& [has, part] : {std::pair{made.soft.at(index), "_soft"}, std::pair{made.dark.at(index), "_dark"}}) {
+                if (has) {
+                    const DrawBounds own = ObjBounds(name + part);
+                    bounds.minimum = glm::min(bounds.minimum, own.minimum);
+                    bounds.maximum = glm::max(bounds.maximum, own.maximum);
+                }
             }
             made.bounds.at(index) = bounds;
         }

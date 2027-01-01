@@ -1,5 +1,5 @@
 // REQ-285
-// The parts of the building trial that compare pictures. See Stage.hpp.
+// See Stage.hpp.
 
 #include <algorithm>
 #include <cmath>

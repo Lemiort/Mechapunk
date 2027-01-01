@@ -56,6 +56,7 @@ add_library(mechapunk_layout STATIC
     app/InteriorCut.cpp
     app/FloorRooms.cpp
     app/PlanWays.cpp
+    app/LiftShafts.cpp
     app/PlanDetours.cpp
     app/StreetDoor.cpp
     app/KitLook.cpp
@@ -109,6 +110,7 @@ add_executable(mechapunk
     app/CityDrivers.cpp
     app/CityCartons.cpp
     app/CityInteriors.cpp
+    app/CityLifts.cpp
     app/CityInteriorsLights.cpp
     app/CityLights.cpp
     app/CitySky.cpp
@@ -294,6 +296,7 @@ add_executable(mechapunk-building-trial
     app/CityDrivers.cpp
     app/CityCartons.cpp
     app/CityInteriors.cpp
+    app/CityLifts.cpp
     app/CityInteriorsLights.cpp
     app/CityLights.cpp
     app/CitySky.cpp
@@ -341,6 +344,7 @@ add_executable(mechapunk-facade-bake
     app/CityDrivers.cpp
     app/CityCartons.cpp
     app/CityInteriors.cpp
+    app/CityLifts.cpp
     app/CityInteriorsLights.cpp
     app/CityLights.cpp
     app/CitySky.cpp

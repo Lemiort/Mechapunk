@@ -1,8 +1,0 @@
-# A charging post: a foot plate to stand on, a pillar with a hood, a coiled lead on its hook; its light strips glow.
-# Y-up in the game's axes, front toward +z, back on z = 0, base on y = 0.
-charger = box(0.8, 0.08, 0.5, at=(0, 0.04, 0.25))
-  | add(box(0.56, 1.9, 0.26, at=(0, 1.03, 0.13)))
-  | add(box(0.7, 0.14, 0.42, at=(0, 2.03, 0.21)))
-  | add(box(0.1, 0.5, 0.06, at=(0.2, 1.05, 0.29)))
-  | add(box(0.16, 0.12, 0.1, at=(0.2, 1.36, 0.31)))
-  | add(box(0.3, 0.34, 0.04, at=(-0.08, 1.35, 0.28)))
