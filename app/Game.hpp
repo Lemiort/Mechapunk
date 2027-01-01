@@ -190,8 +190,8 @@ class Game {
     FollowedFloor followedFloor_;
     // Robot to move the camera to once it has been drawn.
     sim::EntityId jumpTo_;
-    // The train the camera follows (line, train), and whether to jump there.
-    std::optional<std::array<std::uint32_t, 2>> trainFollowed_;
+    // The train's car the camera follows, and whether to jump there.
+    std::optional<TrainCar> trainFollowed_;
     bool trainJump_{false};
     bool screenshotRequested_{false};
     // --look-at: the shots to take, the one being set up, and the lighting it

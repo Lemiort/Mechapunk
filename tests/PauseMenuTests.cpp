@@ -107,7 +107,7 @@ std::vector<Selection> OneOfEach() {
     const sim::EntityId id{7};
     return {{.building = id}, {.room = id}, {.robot = id},
             {.organization = id}, {.gang = id}, {.project = id},
-            {.line = 0}, {.station = 0}};
+            {.line = 0}, {.station = 0}, {.line = 0, .train = 0, .car = 1}};
 }
 
 }  // namespace

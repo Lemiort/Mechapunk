@@ -5,10 +5,21 @@
 
 #include <algorithm>
 #include <cstdint>
+#include <optional>
 
 #include "mechapunk/sim/City.hpp"
 
 namespace mechapunk {
+
+// One car of a metro train. Car 0 leads when the train leaves its depot, and
+// the numbers stay with the cars when the train turns round (TrainPick.hpp).
+// REQ-342
+struct TrainCar {
+    std::uint32_t line{};
+    std::uint32_t train{};
+    std::uint32_t car{};
+    bool operator==(const TrainCar&) const = default;
+};
 
 // What the player has opened and selected. Ids are none when unset.
 struct Selection {
@@ -30,7 +41,34 @@ struct Selection {
     // step N9); UINT32_MAX when none.
     std::uint32_t line{UINT32_MAX};
     std::uint32_t station{UINT32_MAX};
+    // A car of one of `line`'s trains: its page instead of the line's, and its
+    // outline. REQ-342
+    std::uint32_t train{UINT32_MAX};
+    std::uint32_t car{};
 };
+
+[[nodiscard]] inline Selection SelectionOf(const TrainCar& car) {
+    return {.line = car.line, .train = car.train, .car = car.car};
+}
+
+// The car that is selected; none when the line alone is.
+// REQ-342
+[[nodiscard]] inline std::optional<TrainCar> SelectedCar(const Selection& selection) {
+    if (selection.line == UINT32_MAX || selection.train == UINT32_MAX) {
+        return std::nullopt;
+    }
+    return TrainCar{.line = selection.line, .train = selection.train, .car = selection.car};
+}
+
+// The selection with its train let go.
+[[nodiscard]] inline Selection WithoutTrain(Selection selection) {
+    if (SelectedCar(selection)) {
+        selection.line = UINT32_MAX;
+        selection.train = UINT32_MAX;
+        selection.car = 0;
+    }
+    return selection;
+}
 
 // A floor of a building; no building outdoors.
 struct FloorPlace {
@@ -68,17 +106,20 @@ private:
     double openedAt_{};
 };
 
-// What a click hit: a robot, a room of the open building, or a building.
+// What a click hit: a robot, a car of a train, a room of the open building, or
+// a building.
 struct Pick {
     sim::EntityId building;
     sim::EntityId room;
     sim::EntityId robot;
+    std::optional<TrainCar> car;
 };
 
 // The selection after a click on a robot, a room or the open building itself.
 // Each closes the organization's page.
 // REQ-006
 [[nodiscard]] inline Selection AfterClick(Selection now, const Pick& pick) {
+    now = WithoutTrain(now);
     now.robot = pick.robot;
     now.room = pick.robot.IsValid() ? sim::EntityId{} : pick.room;
     now.organization = {};
@@ -92,6 +133,7 @@ struct Pick {
                                             std::uint32_t floors) {
     if (next.organization.IsValid() && !next.robot.IsValid() && !next.room.IsValid() &&
         !next.building.IsValid()) {
+        now = WithoutTrain(now);
         now.organization = next.organization;
         now.robot = {};
         now.room = {};

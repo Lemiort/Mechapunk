@@ -1,5 +1,5 @@
 // What the mouse picks in the city view: a ray against the robots'
-// markers, the open floor's room tiles and each building's lot box,
+// markers, the cars of the metro's trains, the open floor's room tiles and each building's lot box,
 // chosen by PickChoice.hpp (task S4a: buildings stand on their own lots, so the
 // pick box is the lot on the ground).
 
@@ -13,6 +13,7 @@
 
 #include "CityViewInternal.hpp"
 #include "PickChoice.hpp"
+#include "TrainPick.hpp"
 
 namespace mechapunk {
 
@@ -31,9 +32,19 @@ std::optional<Pick> CityView::PickAt(const Ray& ray) const {
     // Of robots close together, the one the ray passes nearest to the middle of.
     Nearest robots;
     float robotMiss = 0.0F;
+    std::optional<TrainCar> robotAboard;
+    Nearest cars;
     Nearest rooms;
     Nearest buildings;
 
+    const auto frameOf = [](const DrawnCar& drawn) {
+        return PropFrame{.origin = drawn.pose.position, .forward = drawn.pose.forward};
+    };
+    const auto carRound = [&](vec3 point) -> std::optional<TrainCar> {
+        const auto found = std::ranges::find_if(
+            drawnCars_, [&](const DrawnCar& drawn) { return InsideCar(point, frameOf(drawn), kS); });
+        return found != drawnCars_.end() ? std::optional{found->car} : std::nullopt;
+    };
     for (const Marker& marker : robotMarkers_) {
         const vec3 offset = ray.origin - marker.position;
         const float b = glm::dot(offset, ray.direction);
@@ -45,9 +56,28 @@ std::optional<Pick> CityView::PickAt(const Ray& ray) const {
             const float apart = robots.distance ? distance - *robots.distance : 0.0F;
             if (distance >= 0.0F && (!robots.distance || apart < -2.0F * marker.radius ||
                                      (apart < 2.0F * marker.radius && miss < robotMiss))) {
+                // Through a car's window the car is meant, until it or the
+                // robot in it is selected.
+                // REQ-342
+                const std::optional<TrainCar> aboard = carRound(marker.position);
+                if (aboard && aboard != selectedCar_ && marker.id != selectedRobot_) {
+                    continue;
+                }
+                robotAboard = aboard;
                 robots = {.distance = distance, .pick = {.robot = marker.id}};
                 robotMiss = miss;
             }
+        }
+    }
+    for (const DrawnCar& drawn : drawnCars_) {
+        // The robot's own car does not hide it.
+        if (robotAboard == drawn.car) {
+            continue;
+        }
+        // Cars are drawn a little way into a tunnel, where the street hides them.
+        if (const auto distance = EntryOfCar(ray, frameOf(drawn), kS);
+            distance && SeenBelow(underground_, ray.origin + (ray.direction * *distance), belowOpen_)) {
+            cars.Consider(*distance, {.car = drawn.car});
         }
     }
     for (const Tile& tile : roomTiles_) {
@@ -72,9 +102,11 @@ std::optional<Pick> CityView::PickAt(const Ray& ray) const {
             buildings.Consider(*distance + (0.01F * kS), {.building = sim::EntityId{id}});
         }
     }
-    switch (ChoosePick(robots.distance, rooms.distance, buildings.distance, 0.5F * kS)) {
+    switch (ChoosePick(robots.distance, cars.distance, rooms.distance, buildings.distance, 0.5F * kS)) {
         case PickKind::Robot:
             return robots.pick;
+        case PickKind::Train:
+            return cars.pick;
         case PickKind::Room:
             return rooms.pick;
         case PickKind::Building:

@@ -475,6 +475,9 @@ void CityView::Submit(RenderQueue& queue, const WorldFrame& frame,
     projects_ = frame.projects;
     SubmitUnitSigns(queue, selection.building);
     robotMarkers_.clear();
+    selectedCar_ = SelectedCar(selection);
+    selectedRobot_ = selection.robot;
+    drawnTick_ = renderTick;
     roomTiles_.clear();
     litLamps_.clear();
     openBuilding_ = selection.building;

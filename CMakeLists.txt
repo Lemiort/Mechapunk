@@ -38,6 +38,7 @@ add_library(mechapunk_layout STATIC
     app/ChronicleLists.cpp
     app/GangLists.cpp
     app/LineLists.cpp
+    app/TrainLists.cpp
     app/BuildingKit.cpp
     app/BuildingBatches.cpp
     app/BuildingDistricts.cpp
@@ -144,6 +145,7 @@ add_executable(mechapunk
     app/Inspector.cpp
     app/InspectorGang.cpp
     app/InspectorLine.cpp
+    app/InspectorTrain.cpp
     app/InspectorSquare.cpp
     app/InspectorGoods.cpp
     app/InspectorHistory.cpp
@@ -283,6 +285,7 @@ add_executable(mechapunk-building-trial
     tools/building_trial/Pictures.cpp
     tools/building_trial/Stage.cpp
     tools/building_trial/Tiles.cpp
+    tools/building_trial/Trains.cpp
     app/CityView.cpp
     app/CityDrivers.cpp
     app/CityCartons.cpp

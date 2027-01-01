@@ -35,6 +35,10 @@ std::optional<InspectorRequest> LineLink(std::uint32_t line, std::string_view pr
 std::optional<InspectorRequest> StationLink(const CityView& city, std::uint32_t station,
                                             std::string_view prefix);
 
+// A metro train's car under any `text` ("Train 2"); a click shows its page.
+// REQ-343
+std::optional<InspectorRequest> TrainLink(const TrainCar& car, std::string_view text);
+
 // A room's name with its building, so text reads as a place.
 std::string RoomLabel(const CityView& city, sim::EntityId room);
 

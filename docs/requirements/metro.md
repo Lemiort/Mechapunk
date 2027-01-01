@@ -2,7 +2,7 @@
 
 Guideway and track laying, timetables, trains, the metro authority and growth planner, stations and platform roofs, transit demand.
 
-REQ coverage: REQ-051, REQ-068..REQ-078, REQ-155..REQ-159, REQ-190..REQ-195, REQ-210..REQ-212.
+REQ coverage: REQ-051, REQ-068..REQ-078, REQ-155..REQ-159, REQ-190..REQ-195, REQ-210..REQ-212, REQ-342, REQ-343.
 
 ## Implemented rules
 
@@ -32,8 +32,12 @@ REQ coverage: REQ-051, REQ-068..REQ-078, REQ-155..REQ-159, REQ-190..REQ-195, REQ
 - REQ-210 | Each metro stop's canopy carries a semi-transparent glass panel over its whole width and length (box y 3.55-3.60, a pale blue-grey glass, brighter and denser than the trains' windows, opacity 0.5), keeping riders dry. | app/CityStationRoofs.cpp
 - REQ-211 | The panel is see-through from above: riders under the roof still show. | app/CityStationRoofs.cpp
 - REQ-212 | The panel is drawn every frame from PlatformFrameOf as a transparent mesh (no static transparent batch), stays upright to the axes, and follows the platform when a line grows a station. | app/CityStationRoofs.cpp
+- REQ-342 | A click on a car of a metro train selects that car and a white outline goes round it (user, 2027-01-01). The car is met by a box on its own axes; a robot or a building in front of it wins, and robots inside are meant only once their car is selected. A car keeps its number when the train turns round or leaves its depot backward. | app/TrainPick.hpp, app/PickChoice.hpp, app/CityPicking.cpp, app/CityTrains.cpp, app/TrainModels.cpp, app/SelectionOutline.cpp, tests/TrainPickTests.cpp, tests/PickChoiceTests.cpp, tests/SelectionTests.cpp
+- REQ-343 | The inspector's page of a metro car: its line, what the train does, the station it stands at, the next stop and its minute, front or rear car, the driver and the riders of the car by seat and standing place or at the doors, each a link; "Look at" rides along with the car. The line's page and a rider's page link to it. | app/TrainLists.cpp, app/InspectorTrain.cpp, app/Links.cpp, tests/TrainListsTests.cpp
 
 ## Pending user checks
+
+- User to click metro cars in the game, read a car's page and ride along with "Look at" (specs/013-metro-train-cars, T015).
 
 - User to check the guideway in the game: decks, rails, crossovers, columns, platform stairs and depot track.
 - User to check the detailed trains in the game, inside and out (painted body and tinted glass included).

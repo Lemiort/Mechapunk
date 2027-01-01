@@ -66,9 +66,13 @@ void TrainModels::Submit(RenderQueue& queue, const ShadowReach& reach, const Ren
     if (!loaded_) {
         Load(assets, prepared);
     }
-    const auto submit = [&](const Piece& piece, const Mesh* mesh, const Transform& transform) {
+    outlined_.Clear();
+    const auto submit = [&](const PosedCar& car, const Piece& piece, const Mesh* mesh, const Transform& transform) {
         if (mesh == nullptr) {
             return;
+        }
+        if (car.selected) {
+            outlined_.SubmitOpaqueMesh(*mesh, transform, piece.material);
         }
         if (piece.glass) {
             queue.SubmitTransparentMesh(*mesh, transform, piece.material, kTrainGlassOpacity);
@@ -88,7 +92,7 @@ void TrainModels::Submit(RenderQueue& queue, const ShadowReach& reach, const Ren
         for (const TrainPiece kind : {TrainPiece::Seat, TrainPiece::Door}) {
             if (kind == TrainPiece::Seat || closed) {
                 const Piece& piece = pieces_.at(static_cast<std::size_t>(kind));
-                submit(piece, piece.joined.get(), whole);
+                submit(car, piece, piece.joined.get(), whole);
             }
         }
         for (const TrainDraw& draw : CarDraws(car.position, car.forward, car.turned, car.slideLeft, car.slideRight,
@@ -97,7 +101,7 @@ void TrainModels::Submit(RenderQueue& queue, const ShadowReach& reach, const Ren
                 continue;
             }
             const Piece& piece = pieces_.at(static_cast<std::size_t>(draw.piece));
-            submit(piece, piece.mesh.get(), draw.transform);
+            submit(car, piece, piece.mesh.get(), draw.transform);
         }
     }
 }

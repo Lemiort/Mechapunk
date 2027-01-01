@@ -492,8 +492,9 @@ void GameRenderer::Render(const Scene& scene, const RenderQueue& queue,
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
 }
 
-void GameRenderer::Outline(std::span<const InstanceGroupCommand> crowds, const Camera& camera) {
-    outline_->Draw(crowds, camera, gBuffer_->GetDepthTexture(), gBuffer_->GetWidth(), gBuffer_->GetHeight());
+void GameRenderer::Outline(std::span<const InstanceGroupCommand> crowds, std::span<const MeshRenderCommand> meshes,
+                           const Camera& camera) {
+    outline_->Draw(crowds, meshes, camera, gBuffer_->GetDepthTexture(), gBuffer_->GetWidth(), gBuffer_->GetHeight());
 }
 
 }  // namespace mechapunk

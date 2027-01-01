@@ -51,6 +51,8 @@ void Game::Click(double cursorX, double cursorY) {
         }
         worldClickAt_ = glfwGetTime();
         selection_ = AfterClick(selection_, *pick);
+    } else if (pick->car) {
+        selection_ = SelectionOf(*pick->car);  // REQ-342
     } else if (pick->room.IsValid() || pick->building == selection_.building) {
         selection_ = AfterClick(selection_, *pick);
     } else {

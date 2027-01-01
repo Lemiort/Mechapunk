@@ -12,6 +12,7 @@ using mechapunk::AfterClick;
 using mechapunk::AfterRequest;
 using mechapunk::FloorBetween;
 using mechapunk::FollowedFloor;
+using mechapunk::SelectedCar;
 using mechapunk::Selection;
 using mechapunk::sim::EntityId;
 
@@ -115,4 +116,22 @@ TEST(Selection, ALiftPassesEveryFloor) {
     // A flight of stairs belongs to the floor it goes up from.
     EXPECT_EQ(FloorBetween(3, 4, 0.9F), 3U);
     EXPECT_EQ(FloorBetween(4, 3, 0.1F), 3U);
+}
+
+// REQ-342
+TEST(Selection, ACarOfATrainGivesWayToWhateverIsSelectedNext) {
+    const mechapunk::TrainCar car{.line = 1, .train = 2, .car = 1};
+    const Selection selected = mechapunk::SelectionOf(car);
+    EXPECT_EQ(SelectedCar(selected), car);
+    EXPECT_FALSE(SelectedCar({.line = 1})) << "a line alone is the line's page";
+    for (const Selection& next :
+         {AfterClick(selected, {.robot = kRobot}), AfterRequest(selected, {.organization = kFirm}, 0),
+          AfterRequest(selected, {.robot = kRobot}, 0), AfterRequest(selected, {.building = kBuilding}, 3),
+          AfterRequest(selected, {.station = 4}, 0)}) {
+        EXPECT_FALSE(SelectedCar(next));
+        EXPECT_EQ(next.line, UINT32_MAX);
+    }
+    const Selection inside{.building = kBuilding, .floor = 1, .robot = kRobot};
+    EXPECT_EQ(SelectedCar(AfterRequest(inside, selected, 0)), car);
+    EXPECT_FALSE(AfterRequest(inside, selected, 0).robot.IsValid());
 }

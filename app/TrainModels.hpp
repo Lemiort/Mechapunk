@@ -7,6 +7,7 @@
 
 #include <array>
 #include <memory>
+#include <span>
 #include <vector>
 
 #include <glm/ext/vector_float3.hpp>
@@ -29,6 +30,7 @@ struct PosedCar {
     float slideRight{0.0F};
     CarLamps lamps{CarLamps::None};
     float rolledMeters{0.0F};
+    bool selected{false};
 };
 
 class TrainModels {
@@ -39,6 +41,10 @@ public:
     // units to the meter.
     void Submit(RenderQueue& queue, const ShadowReach& reach, const RenderAssets& assets, const BootAssets* prepared,
                 float unit);
+    // The meshes of the selected car as last queued, glass and all, so that its
+    // outline goes round the whole car and not round its windows.
+    // REQ-342
+    [[nodiscard]] std::span<const MeshRenderCommand> Outlined() const { return outlined_.GetDepthMeshes(); }
 
 private:
     struct Piece {
@@ -51,6 +57,7 @@ private:
     void Load(const RenderAssets& assets, const BootAssets* prepared);
 
     std::vector<PosedCar> cars_;
+    RenderQueue outlined_;
     std::array<Piece, kTrainPieces> pieces_{};
     bool loaded_{false};
 };

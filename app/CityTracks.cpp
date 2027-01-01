@@ -5,6 +5,7 @@
 // its own so the cars follow a curve.
 
 #include "CityView.hpp"
+#include "TrainPick.hpp"
 
 #include <algorithm>
 #include <array>
@@ -254,11 +255,12 @@ CityView::TrainPose CityView::TrainPoseOf(const sim::TrainState& train) const {
 }
 
 
-std::optional<vec3> CityView::TrainPosition(std::uint32_t line, std::uint32_t train, double renderTick) const {
-    if (line >= metro_.Lines().size() || train >= metro_.Lines()[line].trains) {
+std::optional<vec3> CityView::TrainPosition(const TrainCar& car, double renderTick) const {
+    if (car.line >= metro_.Lines().size() || car.train >= metro_.Lines()[car.line].trains) {
         return std::nullopt;
     }
-    return TrainPoseOf(metro_.TrainAt(line, train, renderTick)).position;
+    const sim::TrainState state = metro_.TrainAt(car.line, car.train, renderTick);
+    return TrainPoseOf(state).cars.at(PosedIndex(car.car, AheadCar(city_, state))).position;
 }
 
 }  // namespace mechapunk

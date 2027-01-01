@@ -240,9 +240,10 @@ public:
     // framebuffer, which stays bound for UI drawn on top.
     void Render(const Scene& scene, const RenderQueue& queue,
                 const Camera& camera);
-    // Draws an outline round `crowds` over the picture Render has just made.
+    // Draws an outline round `crowds` and `meshes` over the picture Render has just made.
     // REQ-282
-    void Outline(std::span<const InstanceGroupCommand> crowds, const Camera& camera);
+    void Outline(std::span<const InstanceGroupCommand> crowds, std::span<const MeshRenderCommand> meshes,
+                 const Camera& camera);
 
 private:
     friend struct BuildingTrial;  // REQ-285: tools/building_trial

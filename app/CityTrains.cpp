@@ -5,6 +5,7 @@
 #include "CityView.hpp"
 #include "CityViewInternal.hpp"
 #include "TrainLook.hpp"
+#include "TrainPick.hpp"
 
 namespace mechapunk {
 namespace {
@@ -20,6 +21,7 @@ void CityView::SubmitTrains(RenderQueue& queue, const ShadowReach& reach) {
 
 void CityView::PlaceTrains(double renderTick) {
     trains_.Clear();
+    drawnCars_.clear();
     // The lights of this frame's cars, lit by UpdateLights (CityLights.cpp).
     trainBeams_.clear();
     trainSaloons_.clear();
@@ -47,6 +49,7 @@ void CityView::PlaceTrains(double renderTick) {
         const CarLamps front = !lit                    ? CarLamps::None
                                : state.cabAhead >= 0.0 ? CarLamps::Head
                                                        : CarLamps::Tail;
+        const std::uint32_t leading = AheadCar(city_, state);
         for (std::size_t index = 0; index < train.cars.size(); ++index) {
             const CarPose& car = train.cars.at(index);
             // Under the closed street, away from the mouths of the tunnels.
@@ -63,13 +66,16 @@ void CityView::PlaceTrains(double renderTick) {
                     trainBeams_.push_back(lights);
                 }
             }
+            const TrainCar number{.line = state.line, .train = state.train, .car = ahead ? leading : 1 - leading};
+            drawnCars_.push_back({.car = number, .pose = car});
             trains_.Add({.position = car.position,
                          .forward = car.forward,
                          .turned = !ahead,
                          .slideLeft = platformRight ? 0.0F : slide,
                          .slideRight = platformRight ? slide : 0.0F,
                          .lamps = lamps,
-                         .rolledMeters = static_cast<float>(rolled)});
+                         .rolledMeters = static_cast<float>(rolled),
+                         .selected = selectedCar_ == number});
         }
     }
 }

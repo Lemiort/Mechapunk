@@ -95,12 +95,12 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | runner | 17k | `World.hpp`, `main.cpp`, `SpeedReport.hpp` |
 | speed-report | 1k | `SpeedReport.hpp`, `SpeedReport.cpp`, `SpeedReportTests.cpp` |
 | view-core | 23k | `CityView.hpp`, `CityViewInternal.hpp`, `CityView.cpp`, `CityStatic.cpp` |
-| view-picking | 13k | `CityView.hpp`, `CityViewInternal.hpp`, `CityPicking.cpp`, `PickChoice.hpp`, `PickChoiceTests.cpp` |
+| view-picking | 14k | `CityView.hpp`, `CityViewInternal.hpp`, `CityPicking.cpp`, `PickChoice.hpp`, `TrainPick.hpp`, `PickChoiceTests.cpp` |
 | view-lights | 18k | `CityView.hpp`, `CityViewInternal.hpp`, `CityLights.cpp`, `CitySky.cpp`, `CityInteriorsLights.cpp`, `SkyLights.hpp` |
 | view-massing | 16k | `CityView.hpp`, `CityViewInternal.hpp`, `CityMassing.cpp`, `BuildingPlan.hpp`, `KitLook.hpp` |
 | site-style | 11k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `City.hpp`, `SiteStyleTests.cpp` |
 | view-robots | 20k | `CityView.hpp`, `CityViewInternal.hpp`, `CityRobots.cpp`, `Metro.hpp` |
-| view-drivers | 19k | `CityView.hpp`, `CityViewInternal.hpp`, `CityDrivers.cpp`, `Metro.hpp` |
+| view-drivers | 20k | `CityView.hpp`, `CityViewInternal.hpp`, `CityDrivers.cpp`, `Metro.hpp` |
 | floor-rooms | 23k | `FloorRooms.hpp`, `FloorRooms.cpp`, `FloorRoomsTests.cpp`, `Interior.hpp`, `InteriorCut.hpp`, `BuildingKit.hpp`, `LabPlan.hpp`, `Props.hpp`, `City.hpp` |
 | plan-ways | 24k | `PlanWays.hpp`, `PlanWays.cpp`, `PlanWaysTests.cpp`, `PlanDetours.hpp`, `Interior.hpp`, `LabPlan.hpp`, `KitPlan.hpp` |
 | plan-detours | 10k | `PlanDetours.hpp`, `PlanDetours.cpp`, `PlanWays.hpp`, `LabPlan.hpp` |
@@ -167,6 +167,8 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | metro-infra | 6k | `InfraLook.hpp`, `InfraLook.cpp`, `CityMetroInternal.hpp`, `ModelSet.hpp`, `InfraLookTests.cpp` |
 | metro-look | 10k | `TrainLook.hpp`, `TrainLook.cpp`, `CityTrains.cpp`, `Sockets.hpp`, `MetroModelTests.cpp` |
 | train-models | 5k | `TrainModels.hpp`, `TrainModels.cpp`, `JoinedCopies.hpp`, `JoinedCopies.cpp`, `TrainLook.hpp`, `JoinedCopiesTests.cpp` |
+| train-lists | 7k | `TrainLists.hpp`, `TrainLists.cpp`, `TrainPick.hpp`, `InspectorTrain.cpp`, `Selection.hpp`, `TrainListsTests.cpp` |
+| train-pick | 6k | `TrainPick.hpp`, `TrainPose.hpp`, `LotBox.hpp`, `Sockets.hpp`, `CityTrains.cpp`, `TrainPickTests.cpp`, `Trains.cpp` |
 | shadow-reach | 1k | `ShadowReach.hpp`, `ShadowReach.cpp`, `ShadowReachTests.cpp` |
 | line-lists | 2k | `LineLists.hpp`, `LineLists.cpp`, `LineListsTests.cpp` |
 | organization-lists | 3k | `OrganizationLists.hpp`, `OrganizationLists.cpp`, `OrganizationListsTests.cpp` |

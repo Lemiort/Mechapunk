@@ -1,8 +1,7 @@
 #pragma once
 
 // REQ-285
-// The trial's city with its light and its levels: what each part of the trial
-// draws and times (specs/005-building-lod/quickstart.md "The trial").
+// The trial's city with its light and levels: what each part of it draws and times (specs/005-building-lod/quickstart.md "The trial").
 
 #include <GLFW/glfw3.h>
 
@@ -91,10 +90,11 @@ public:
     RenderQueue queue_;
     Leave leave_;
     sim::EntityId open_;  // The building that is open.
-    sim::EntityId room_;  // The room of it that is selected, and its floor.
+    sim::EntityId room_;  // Its selected room, and its floor.
     std::uint32_t floor_{};
     std::uint32_t station_{UINT32_MAX};  // The metro station that is chosen.
-    std::optional<double> tick_;  // The minute the trains are drawn at, instead of the city's.
+    Selection car_;  // A selected metro car (REQ-342).
+    std::optional<double> tick_;  // The minute drawn, instead of the city's.
     std::function<void(Scene&)> tweak_;  // Runs before each picture is drawn.
 };
 
@@ -105,15 +105,16 @@ void CompareNights(Stage& stage);
 void CompareShadows(Stage& stage);
 void CompareHours(Stage& stage);
 void CompareOpened(Stage& stage);
-// The warehouse with the most on its racks, open, and the rooms of a factory,
-// of customs and of a courier depot with their cartons (REQ-329).
+// The fullest warehouse, open, and other rooms with their cartons (REQ-329).
 void ShowWarehouse(Stage& stage);
-// Homes of two and a shop, selected, with whoever is in (REQ-331, REQ-332).
+// Homes of two and a shop, selected (REQ-331, REQ-332).
 void ShowRooms(Stage& stage);
 void Fly(Stage& stage);
 // The civic centre with its station and train (Centre.cpp).
 void ShowCentre(Stage& stage);
-// What changes, flights and the opening of a city cost (Changes.cpp).
+// Metro cars clicked and selected (Trains.cpp, REQ-342).
+void ShowTrains(Stage& stage);
+// What changes and flights cost (Changes.cpp).
 void MeasureChanges(Stage& stage);
 // What a picture's time is spent on (Costs.cpp).
 void MeasureCosts(Stage& stage, const RenderSettings& settings);

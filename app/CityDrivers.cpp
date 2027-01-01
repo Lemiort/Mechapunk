@@ -187,6 +187,26 @@ bool CityView::DriverAway(const RobotFrame& robot, double renderTick) const {
     return plan && renderTick >= plan->leaves && renderTick < plan->back;
 }
 
+// REQ-343
+sim::EntityId CityView::DriverOf(const TrainCar& car, const WorldFrame& frame) const {
+    for (const RobotFrame& robot : frame.robots) {
+        if (!driverRank_.contains(robot.id.value)) {
+            continue;
+        }
+        const auto plan = PlanDriver(robot);
+        if (!plan || plan->line != car.line || plan->run.train != car.train) {
+            continue;
+        }
+        // As DriverPlacement walks it into the cab and out of it.
+        const double in = plan->fromShed >= 0.0 ? plan->onPlatform : plan->run.boards;
+        const double out = plan->intoShed >= 0.0 ? plan->intoShed : plan->run.alights + sim::kDwellMinutes;
+        if (drawnTick_ >= in && drawnTick_ < out) {
+            return robot.id;
+        }
+    }
+    return {};
+}
+
 vec3 CityView::CabOf(std::uint32_t line, const sim::TrainState& state) const {
     // Standing at the driving end, which moves to the other end while the
     // train reverses: the driver walks through it.

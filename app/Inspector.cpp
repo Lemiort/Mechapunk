@@ -380,6 +380,8 @@ std::optional<InspectorRequest> DrawInspector(const Selection& selection,
             clicked = DrawGangPage(selection, frame, city);
         } else if (selection.project.IsValid()) {
             clicked = DrawProject(selection, frame, city);
+        } else if (const auto car = SelectedCar(selection)) {
+            clicked = DrawTrainCar(*car, frame, city);
         } else if (selection.line != UINT32_MAX) {
             clicked = DrawLine(selection, city);
         } else if (selection.station != UINT32_MAX) {

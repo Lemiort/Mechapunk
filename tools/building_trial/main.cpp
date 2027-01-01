@@ -37,7 +37,7 @@ struct Options {
     fs::path out{"building-trial"};
     // Which parts to run, by their first letters: times, districts,
     // windows, styles, night, shadows, flight, viaduct, costs, building changes,
-    // the civic centre with its station (i), an open warehouse (g).
+    // the civic centre with its station (i), an open warehouse (g), metro cars (m).
     // l alone times the views as the game draws them, for scripts/speed_check.py.
     std::string parts{"tdwsnhfvcbig"};
     // Compare styles by buildings made with this seed instead of the city's.
@@ -190,6 +190,9 @@ void Run(const Options& options) {
     }
     if (wants('i')) {
         ShowCentre(stage);
+    }
+    if (wants('m')) {
+        ShowTrains(stage);
     }
     if (wants('g')) {
         ShowWarehouse(stage);

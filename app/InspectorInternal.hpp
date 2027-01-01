@@ -124,6 +124,10 @@ void DrawCustoms(const WorldFrame& frame);
 // A metro line's page and a station's page (InspectorLine.cpp, task N, N9).
 [[nodiscard]] std::optional<InspectorRequest> DrawLine(const Selection& selection,
                                                        const CityView& city);
+// The page of a car of a metro train, in InspectorTrain.cpp.
+// REQ-343
+[[nodiscard]] std::optional<InspectorRequest> DrawTrainCar(const TrainCar& car, const WorldFrame& frame,
+                                                           const CityView& city);
 [[nodiscard]] std::optional<InspectorRequest> DrawStation(const Selection& selection,
                                                           const CityView& city);
 [[nodiscard]] std::optional<InspectorRequest> DrawProject(

@@ -22,6 +22,7 @@
 #include "BodyLists.hpp"
 #include "Links.hpp"
 #include "RouteLists.hpp"
+#include "TrainLists.hpp"
 
 #include "mechapunk/sim/Careers.hpp"
 #include "mechapunk/sim/City.hpp"
@@ -476,9 +477,14 @@ std::optional<InspectorRequest> DrawRobot(const RobotFrame& robot,
             // On a train, or waiting for one: the camera can go to it.
             for (const sim::Leg& leg : legs) {
                 if (span && now >= span->boardsAt && now < leg.arrives) {
+                    // REQ-343
+                    const auto ridden = RiddenAt(*robot.route, city.City(), metro, now);
+                    if (ridden && ridden->aboard) {
+                        follow(TrainLink(ridden->car, CarName(ridden->car)));
+                    }
                     if (ImGui::SmallButton("Look at the train")) {
                         result = InspectorRequest{.selection = ShowRobot(frame, city, robot.id),
-                                                  .jumpToTrain = std::array<std::uint32_t, 2>{leg.line, leg.train}};
+                                                  .jumpToTrain = ridden ? ridden->car : TrainCar{.line = leg.line, .train = leg.train}};
                     }
                     ImGui::SetItemTooltip("Move the camera to the train and ride along until you move it");
                     break;

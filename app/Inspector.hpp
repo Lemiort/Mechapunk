@@ -16,9 +16,9 @@ struct InspectorRequest {
     // A robot's name was double-clicked, or Look at pressed: move the camera
     // to the selected robot.
     bool jumpToRobot{false};
-    // A train's Look at was pressed: the camera moves to train `[1]` of line
-    // `[0]` and rides along with it until the camera is moved.
-    std::optional<std::array<std::uint32_t, 2>> jumpToTrain;
+    // A train's Look at was pressed: the camera moves to its car and rides
+    // along with it until the camera is moved.
+    std::optional<TrainCar> jumpToTrain;
     // A station's Look at was pressed: the camera moves to its platforms.
     std::optional<std::uint32_t> jumpToStation;
 };

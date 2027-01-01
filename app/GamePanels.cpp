@@ -75,7 +75,7 @@ void Game::RenderFrame() {
         jumpTo_ = {};
     }
     if (trainFollowed_) {
-        if (const auto position = city_.TrainPosition((*trainFollowed_)[0], (*trainFollowed_)[1], renderTick)) {
+        if (const auto position = city_.TrainPosition(*trainFollowed_, renderTick)) {
             if (trainJump_) {
                 camera_.Focus(*position, kRobotViewDistance * 2.0F);
             } else {
@@ -126,7 +126,7 @@ void Game::RenderFrame() {
     renderer_.SetWetness(rain_->Level());
     renderer_.Render(scene_, queue_, camera_.MakeCamera(width_, height_));
     if (frame != nullptr) {
-        renderer_.Outline(cast_.Outlined(), camera_.MakeCamera(width_, height_));
+        renderer_.Outline(cast_.Outlined(), city_.OutlinedCar(), camera_.MakeCamera(width_, height_));
     }
     // The navigation debug lines, seen through everything.
     if (city_.showNavigation && !city_.NavigationLines().empty()) {

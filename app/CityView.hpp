@@ -50,6 +50,7 @@
 #include "Underground.hpp"
 #include "TrainLook.hpp"
 #include "TrainModels.hpp"
+#include "TrainPose.hpp"
 #include "Transform.hpp"
 #include "WalkPoint.hpp"
 #include "mechapunk/sim/City.hpp"
@@ -58,25 +59,6 @@
 #include "mechapunk/sim/Random.hpp"
 
 namespace mechapunk {
-
-// Plain geometry the view draws and the code that follows a robot's route
-// (RouteWalks.hpp) picks points from: where a train and its cars are, a
-// platform of the guideway and the stairs at one of its ends. Namespace types,
-// so both can share them without a CityView, which needs a renderer to exist.
-// Units are kUnitsPerMeter per meter, y up from the street.
-struct CarPose {
-    glm::vec3 position;
-    glm::vec3 forward;
-};
-
-struct TrainPose {
-    glm::vec3 position;
-    glm::vec3 forward;
-    // Each car's middle and the way it faces, in the order of kCarOffsets
-    // (the one behind the train's middle first): on a curve they follow
-    // the track rather than the train's middle.
-    std::array<CarPose, 2> cars{};
-};
 
 // Turns the simulated city into render commands at real-world scale: streets,
 // buildings with windows, robots walking outside, and the open building as a
@@ -134,16 +116,24 @@ public:
     // times life size so they stay visible from far away.
     // Navigation debug lines (CityNavigation.cpp), made while shown.
     bool showNavigation{false};
-    // The train the camera follows, line and train: the station below the
+    // The train's car the camera follows: the station below the
     // centre opens for it. REQ-315
-    std::optional<std::array<std::uint32_t, 2>> followedTrain;
+    std::optional<TrainCar> followedTrain;
     [[nodiscard]] const std::vector<LabVertex>& NavigationLines() const { return navLines_; }
     // `eye` is the camera, for how simply far things are drawn.
     void Submit(RenderQueue& queue, const WorldFrame& frame, double renderTick,
                 const Selection& selection, float streetFigureScale, glm::vec3 eye);
     // Queues the trains placed by Submit that the picture needs.
     void SubmitTrains(RenderQueue& queue, const ShadowReach& reach);
-    // The closest robot, room or building along `ray` in the last frame.
+    // The selected car's meshes, as SubmitTrains drew them, for its outline.
+    // REQ-342
+    [[nodiscard]] std::span<const MeshRenderCommand> OutlinedCar() const { return trains_.Outlined(); }
+    // The minute the last Submit drew.
+    [[nodiscard]] double DrawnTick() const noexcept { return drawnTick_; }
+    // The robot in the cab of a car's train; none when nobody drives it.
+    // REQ-343
+    [[nodiscard]] sim::EntityId DriverOf(const TrainCar& car, const WorldFrame& frame) const;
+    // The closest robot, train's car, room or building along `ray` in the last frame.
     [[nodiscard]] std::optional<Pick> PickAt(const Ray& ray) const;
     // Where a robot was drawn in the last frame; nothing when it was not
     // drawn, being inside a building that is not open.
@@ -163,9 +153,9 @@ public:
     // The middle of a station's platforms, up on the deck; the street there
     // while it has none.
     [[nodiscard]] glm::vec3 StationPosition(std::uint32_t station) const;
-    // Where train `train` of line `line` is drawn at `renderTick`: its middle.
-    [[nodiscard]] std::optional<glm::vec3> TrainPosition(std::uint32_t line, std::uint32_t train,
-                                                         double renderTick) const;
+    // Where the middle of a train's car is at `renderTick`; nothing when the
+    // line has no such train.
+    [[nodiscard]] std::optional<glm::vec3> TrainPosition(const TrainCar& car, double renderTick) const;
     [[nodiscard]] const sim::RoomIndex& Rooms() const noexcept {
         return rooms_;
     }
@@ -591,6 +581,12 @@ private:
     BuildingBatches buildings_;  // The finished buildings (REQ-286).
     TrackCells tracks_;          // Viaducts and rails (REQ-290).
     TrainModels trains_;
+    // The cars of the last picture, and what was selected in it, for PickAt.
+    // REQ-342
+    std::vector<DrawnCar> drawnCars_;
+    std::optional<TrainCar> selectedCar_;
+    sim::EntityId selectedRobot_;
+    double drawnTick_{};
     ModelSet<InfraPiece, kInfraPieces> infraMeshes_;
     void AddInfra(const InfraItem& item);  // A static infrastructure model.
     std::vector<LabVertex> navLines_;

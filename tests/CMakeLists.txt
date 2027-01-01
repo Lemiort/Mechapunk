@@ -123,6 +123,8 @@ add_executable(
     ModelStoreTests.cpp
     GangListsTests.cpp
     LineListsTests.cpp
+    TrainListsTests.cpp
+    TrainPickTests.cpp
     LayoutTests.cpp
     BuildingKitTests.cpp
     BuildingBatchesTests.cpp

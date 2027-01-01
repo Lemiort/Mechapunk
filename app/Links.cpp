@@ -87,6 +87,13 @@ std::optional<InspectorRequest> StationLink(const CityView& city, std::uint32_t 
     return std::nullopt;
 }
 
+std::optional<InspectorRequest> TrainLink(const TrainCar& car, std::string_view text) {
+    if (Link(std::format("{}##train{}-{}-{}", text, car.line, car.train, car.car))) {
+        return InspectorRequest{.selection = SelectionOf(car)};
+    }
+    return std::nullopt;
+}
+
 std::string RoomLabel(const CityView& city, sim::EntityId room) {
     const auto found = city.Rooms().Find(room);
     if (!found) {

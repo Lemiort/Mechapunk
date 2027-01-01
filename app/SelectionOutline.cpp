@@ -55,9 +55,9 @@ void SelectionOutline::Resize(int width, int height) {
     glNamedFramebufferTexture(framebuffer_, GL_DEPTH_ATTACHMENT, mask_, 0);
 }
 
-void SelectionOutline::Draw(std::span<const InstanceGroupCommand> crowds, const Camera& camera, GLuint sceneDepth,
-                            int width, int height) {
-    if (crowds.empty() || width <= 0 || height <= 0) {
+void SelectionOutline::Draw(std::span<const InstanceGroupCommand> crowds, std::span<const MeshRenderCommand> meshes,
+                            const Camera& camera, GLuint sceneDepth, int width, int height) {
+    if ((crowds.empty() && meshes.empty()) || width <= 0 || height <= 0) {
         return;
     }
     Resize(width, height);
@@ -72,7 +72,10 @@ void SelectionOutline::Draw(std::span<const InstanceGroupCommand> crowds, const 
     glClear(GL_DEPTH_BUFFER_BIT);
     maskShader_.Use();
     glUniformMatrix4fv(maskShader_.GetUniformLocation("gVC"), 1, GL_FALSE, glm::value_ptr(viewProjection));
-    renderer_.RenderGroups(crowds, Frustum::FromViewProjection(viewProjection), LodSettings::FromCamera(camera, 1.0F),
+    const Frustum frustum = Frustum::FromViewProjection(viewProjection);
+    const LodSettings lod = LodSettings::FromCamera(camera, 1.0F);
+    renderer_.Render(meshes, maskBindings_, frustum, lod, &maskShader_);
+    renderer_.RenderGroups(crowds, frustum, lod,
                            [this](const Material&) { return GroupShader{maskShader_, maskBindings_}; });
 
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
