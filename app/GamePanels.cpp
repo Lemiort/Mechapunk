@@ -41,15 +41,15 @@ void Game::RenderFrame() {
     if (frame != nullptr && selection_.robot.IsValid() &&
         SimulationHost::FindRobot(*frame, selection_.robot) == nullptr) {
         selection_.robot = {};
-        following_ = false;
+        cameraLocked_ = false;
     }
     if (frame != nullptr && frame->cityVersion != cityVersion_ && frame->city != nullptr) {
         city_.UpdateCity(*frame->city, frame->projects);  // Units opened or closed.
         cityVersion_ = frame->cityVersion;
     }
-    following_ = following_ && selection_.robot.IsValid();
-    if (following_ && frame != nullptr) {
-        KeepFollowedRobotInView(*frame, renderTick);
+    cameraLocked_ = cameraLocked_ && CanLockOn(selection_);
+    if (cameraLocked_ && frame != nullptr) {
+        KeepLockedInView(*frame, renderTick);
     }
 
     const double now = glfwGetTime();
@@ -63,30 +63,28 @@ void Game::RenderFrame() {
         // REQ-282
         cast_.Begin(frameSeconds, host_.IsPaused(),
                     frame->directory);
-        city_.followedTrain = trainFollowed_;
         city_.Submit(queue_, *frame, renderTick, selection_, figureScale,
                      camera_.MakeCamera(width_, height_).GetPos());
     }
-    // Robots are placed by Submit, so the camera moves to them after it.
+    // Robots are placed by Submit, so the camera moves to them after it: once,
+    // or with every picture while it is locked on one.
+    // REQ-345
     if (jumpTo_.IsValid()) {
         if (const auto position = city_.DrawnRobotPosition(jumpTo_)) {
             camera_.Focus(*position, kRobotViewDistance);
         }
         jumpTo_ = {};
     }
-    if (trainFollowed_) {
-        if (const auto position = city_.TrainPosition(*trainFollowed_, renderTick)) {
-            if (trainJump_) {
-                camera_.Focus(*position, kRobotViewDistance * 2.0F);
-            } else {
-                camera_.FocusTarget(*position);
-            }
+    if (jumpToCar_) {
+        if (const auto position = city_.TrainPosition(*jumpToCar_, renderTick)) {
+            camera_.Focus(*position, kRobotViewDistance * 2.0F);
         }
-        trainJump_ = false;
+        jumpToCar_.reset();
     }
-    if (following_) {
-        if (const auto position =
-                city_.DrawnRobotPosition(selection_.robot)) {
+    if (cameraLocked_) {
+        const auto car = SelectedCar(selection_);
+        if (const auto position = car ? city_.TrainPosition(*car, renderTick)
+                                      : city_.DrawnRobotPosition(selection_.robot)) {
             camera_.FocusTarget(*position);
         }
     }
@@ -162,15 +160,15 @@ void Game::DrawPanels(const WorldFrame* frame, double renderTick) {
     }
     host_.Watch(selection_.robot.IsValid() ? selection_.robot : selection_.room);
     if (const auto next = DrawInspector(selection_, *frame, city_,
-                                        host_, following_)) {
+                                        host_, cameraLocked_)) {
         ApplySelection(next->selection);
-        trainFollowed_ = next->jumpToTrain;
-        trainJump_ = next->jumpToTrain.has_value();
-        if (trainJump_) {
-            following_ = false;
+        if (next->jumpToTrain) {
+            jumpToCar_ = next->jumpToTrain;
+            // A look away from what it is locked on ends the lock.
+            cameraLocked_ = cameraLocked_ && SelectedCar(selection_) == jumpToCar_;
         }
         if (next->jumpToStation) {
-            following_ = false;
+            cameraLocked_ = false;
             camera_.Focus(city_.StationPosition(*next->jumpToStation), kRobotViewDistance * 2.0F);
         }
         if (next->jumpToRobot) {
@@ -279,8 +277,8 @@ void Game::DrawStatusWindow(const WorldFrame* frame, double renderTick) {
             ImGui::BulletText("Drag: orbit   Wheel: zoom   WASD: move");
             ImGui::BulletText("Space: pause   N: step   1-5: speed");
             ImGui::BulletText(
-                "Double-click a robot or its name: look at it");
-            ImGui::BulletText("F: follow the selected robot");
+                "Double-click a robot, its name or a train: look at it");
+            ImGui::BulletText("F: lock the camera on the selected robot or train");
             ImGui::BulletText("T: statistics");
             ImGui::BulletText("F5: save   F12: screenshot");
             ImGui::BulletText("Esc: close the selection, then the pause menu");

@@ -1,5 +1,5 @@
 // What the mouse picks in the city view: a ray against the robots'
-// markers, the cars of the metro's trains, the open floor's room tiles and each building's lot box,
+// markers, the cars of trains, the open floor's room tiles and each building's lot box,
 // chosen by PickChoice.hpp (task S4a: buildings stand on their own lots, so the
 // pick box is the lot on the ground).
 
@@ -42,7 +42,7 @@ std::optional<Pick> CityView::PickAt(const Ray& ray) const {
     };
     const auto carRound = [&](vec3 point) -> std::optional<TrainCar> {
         const auto found = std::ranges::find_if(
-            drawnCars_, [&](const DrawnCar& drawn) { return InsideCar(point, frameOf(drawn), kS); });
+            drawnCars_, [&](const DrawnCar& drawn) { return InsideCar(point, frameOf(drawn), kS, drawn.box); });
         return found != drawnCars_.end() ? std::optional{found->car} : std::nullopt;
     };
     for (const Marker& marker : robotMarkers_) {
@@ -75,9 +75,13 @@ std::optional<Pick> CityView::PickAt(const Ray& ray) const {
             continue;
         }
         // Cars are drawn a little way into a tunnel, where the street hides them.
-        if (const auto distance = EntryOfCar(ray, frameOf(drawn), kS);
-            distance && SeenBelow(underground_, ray.origin + (ray.direction * *distance), belowOpen_)) {
-            cars.Consider(*distance, {.car = drawn.car});
+        const auto distance = EntryOfCar(ray, frameOf(drawn), kS, drawn.box);
+        const vec3 at = ray.origin + (ray.direction * distance.value_or(0.0F));
+        const bool intercity = IsIntercity(drawn.car);
+        if (distance && (intercity ? at.z < tunnelMouth_ * kS : SeenBelow(underground_, at, belowOpen_))) {
+            // The open station stays open round its train. REQ-344
+            const bool inside = intercity && openBuilding_ == city_.centre->station;
+            cars.Consider(*distance, {.building = inside ? openBuilding_ : sim::EntityId{}, .car = drawn.car});
         }
     }
     for (const Tile& tile : roomTiles_) {

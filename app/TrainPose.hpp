@@ -26,11 +26,19 @@ struct TrainPose {
     std::array<CarPose, 2> cars{};
 };
 
+// The box a car's models fill, in its own axes, in meters from the middle of
+// its floor on the track; the metro's, when no other is given.
+struct CarBox {
+    glm::vec3 low{-1.45F, 0.0F, -6.55F};
+    glm::vec3 high{1.45F, 4.0F, 6.55F};
+};
+
 // A car of the last picture, for a click to meet.
 // REQ-342
 struct DrawnCar {
     TrainCar car;
     CarPose pose;
+    CarBox box{};
 };
 
 }  // namespace mechapunk

@@ -57,12 +57,12 @@ aside to `FILE.broken` instead of being overwritten.
 | Input             | Action                                         |
 | ----------------- | ---------------------------------------------- |
 | Click             | Open a building; select a room or robot inside |
-| Double-click a robot or its name | Move the camera to the robot  |
-| F                 | Follow the selected robot with the camera      |
+| Double-click a robot, its name or a train | Move the camera there once |
+| F                 | Lock the camera on the selected robot or train, or let go |
 | Q / E, PgDn / PgUp | Floor down / up in an open building          |
 | Drag (either button) | Orbit the camera                            |
 | Wheel             | Zoom                                           |
-| WASD / arrows     | Move the camera (stops following)              |
+| WASD / arrows     | Move the camera (ends the lock)              |
 | Space             | Pause or resume                                |
 | N                 | One minute forward while paused (hold to repeat) |
 | 1–5               | Speed x1, x2, x10, x100 or x1000; x1 is real time, a game minute per real minute |
@@ -153,10 +153,11 @@ When it rains, streaks of rain fall around where the camera looks, heavier
 the harder it rains, and the sun and sky dim. The **City** window shows the
 weather next to the time.
 
-The robot panel has **Look at** and **Follow**. Following keeps the camera
-on the robot: it opens the building and floor the robot is in and closes it
-again when the robot steps outside. Moving the camera with the keys, or
-deselecting the robot, stops following.
+The panels of a robot and of a train's car begin alike. **Look at** moves the
+camera there once; **Lock camera** keeps it there: it opens the building and
+floor the robot is in and closes it again when the robot steps outside. Moving
+the camera with the keys, or selecting something that stands still, ends the
+lock. Below them is the speed, in km/h of game time.
 
 The simulation steps once per game minute on its own thread and publishes a
 snapshot of a minute whenever the renderer has read the last one, so that
@@ -280,7 +281,7 @@ nearer door and on to its own place in one of the cars, which have glass
 roofs and windows. The train runs along the row and turns down the column
 to their stop, waits a minute while riders walk out to the platform and
 down the stairs, and slides away. The robot panel says which part of the
-trip they are on, and following one keeps the camera on it, in the train
+trip they are on, and the locked camera stays on it, in the train
 too.
 
 Robots don't jump between places: one keeps its seat or spot in a room for

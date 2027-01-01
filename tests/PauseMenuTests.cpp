@@ -144,3 +144,13 @@ TEST(EscSelection, TheRoomOrRobotGoesBeforeItsBuilding) {
     EXPECT_EQ(first.floor, 2U);
     EXPECT_FALSE(AnythingSelected(SteppedBack(first)));
 }
+
+// REQ-344
+TEST(EscSelection, TheTrainGoesBeforeItsStation) {
+    Selection inside = SelectionOf(TrainCar{.line = kIntercityLine, .train = 1, .car = 2});
+    inside.building = sim::EntityId{7};
+    const Selection first = SteppedBack(inside);
+    EXPECT_FALSE(SelectedCar(first));
+    EXPECT_EQ(first.building, inside.building);
+    EXPECT_FALSE(AnythingSelected(SteppedBack(first)));
+}

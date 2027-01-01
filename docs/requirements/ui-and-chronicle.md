@@ -2,7 +2,7 @@
 
 The inspector's organization pages, links and lists, and the saved chronicle of notable events with its pages.
 
-REQ coverage: REQ-001..REQ-006, REQ-019..REQ-025, REQ-257, REQ-292, REQ-331.
+REQ coverage: REQ-001..REQ-006, REQ-019..REQ-025, REQ-257, REQ-292, REQ-331, REQ-345, REQ-346.
 
 ## Implemented rules
 
@@ -22,6 +22,8 @@ REQ coverage: REQ-001..REQ-006, REQ-019..REQ-025, REQ-257, REQ-292, REQ-331.
 - REQ-025 | The organization page's History covers its rooms, its workers and emissions naming it as account. | app/InspectorChronicle.cpp, tests/ChronicleListsTests.cpp
 - REQ-292 | A click on a robot selects it, also on the open floor of a building: a robot wins over the room it stands in, of robots close together the one aimed at best is taken, and a robot behind another building is not. | app/PickChoice.hpp, app/CityPicking.cpp, tests/PickChoiceTests.cpp
 - REQ-331 | The selected room of the open floor - a home, a shop, any room - stands in a white box: the twelve edges of the space it takes, thicker from far away, besides the tint on its floor. | app/RoomBox.hpp, app/CityInteriors.cpp, tests/RoomBoxTests.cpp
+- REQ-345 | The pages of a robot and of a train's car begin with the same rows, and "Look at" and "Lock camera" are two things (user, 2027-01-01): the first moves the camera there once, the second, also on F, keeps it there until it is switched off, the camera is moved or something that stands still is selected. | app/InspectorInternal.hpp, app/Selection.hpp, app/GamePanels.cpp, app/GameSelection.cpp, tests/SelectionTests.cpp
+- REQ-346 | Both pages show the present speed in km/h of game time: a walk's from its length and minutes, a train's and its riders' from where they are drawn 0.005 minutes before and after (user, 2027-01-01). | app/Speed.hpp, app/CityRobots.cpp, app/CityTrains.cpp, tests/TrainListsTests.cpp, tools/building_trial/Trains.cpp
 
 ## Open and paused steps
 
@@ -29,3 +31,4 @@ REQ coverage: REQ-001..REQ-006, REQ-019..REQ-025, REQ-257, REQ-292, REQ-331.
 
 - User to check the inspector's pages, links and lists in the game.
 - User to check the chronicle pages in the game.
+- User to try "Look at", "Lock camera" and the speed on a robot, a metro car and an intercity car (specs/014-intercity-cars-and-camera, T013).

@@ -191,3 +191,32 @@ TEST(IntercityWay, ThePortalLetsBothTracksIn) {
         EXPECT_TRUE(clear);
     }
 }
+
+// REQ-344: a car keeps its number, so it never leaps along its train, and 0 is
+// the one at the buffers.
+TEST(IntercityWay, ACarKeepsItsNumberAsTheTrainLeavesBackward) {
+    const sim::IntercitySettings settings;
+    const auto last = static_cast<std::uint32_t>(kIntercityCars.size()) - 1U;
+    for (std::uint32_t car = 0; car <= last; ++car) {
+        std::optional<vec3> before;
+        bool left = false;
+        for (double minute = 415.0; minute < 460.0; minute += 0.005) {
+            const auto train = sim::IntercityTrainAt(*Town().intercity, settings, minute);
+            if (!train || train->train != 0) {
+                before.reset();
+                continue;
+            }
+            left = left || train->phase == sim::IntercityTrain::Phase::Leaving;
+            const IntercityPoses cars = PosesOf(*Town().intercity, *train, FarEnd());
+            const vec3 at = cars.at(IntercityCarNumber(*train, car)).position;
+            if (before) {
+                ASSERT_LT(glm::distance(at, *before), 6.0F) << "car " << car << " at " << minute;
+            }
+            before = at;
+            if (car > 0) {
+                ASSERT_GT(at.z, cars.at(IntercityCarNumber(*train, 0)).position.z) << minute;
+            }
+        }
+        EXPECT_TRUE(left);
+    }
+}

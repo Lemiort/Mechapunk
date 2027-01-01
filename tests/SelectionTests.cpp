@@ -135,3 +135,54 @@ TEST(Selection, ACarOfATrainGivesWayToWhateverIsSelectedNext) {
     EXPECT_EQ(SelectedCar(AfterRequest(inside, selected, 0)), car);
     EXPECT_FALSE(AfterRequest(inside, selected, 0).robot.IsValid());
 }
+
+// REQ-344
+TEST(Selection, TheStationStaysOpenRoundItsTrain) {
+    const mechapunk::TrainCar car{.line = mechapunk::kIntercityLine, .train = 2, .car = 3};
+    const Selection hall{.building = kBuilding, .floor = 0, .room = kRoom};
+    const Selection chosen = AfterClick(hall, {.building = kBuilding, .car = car});
+    EXPECT_EQ(chosen.building, kBuilding);
+    EXPECT_FALSE(chosen.room.IsValid());
+    EXPECT_EQ(SelectedCar(chosen), car);
+    // Out on the line, or from another building, nothing stays open.
+    EXPECT_FALSE(AfterClick(hall, {.car = car}).building.IsValid());
+    EXPECT_FALSE(AfterClick({.building = kOther}, {.building = kBuilding, .car = car}).building.IsValid());
+    // A link to it, with the station open and from elsewhere.
+    Selection asked = mechapunk::SelectionOf(car);
+    asked.building = kBuilding;
+    for (const Selection& now : {hall, Selection{.building = kOther, .floor = 4}, Selection{.robot = kRobot}}) {
+        const Selection next = AfterRequest(now, asked, 0);
+        EXPECT_EQ(SelectedCar(next), car);
+        EXPECT_EQ(next.building, kBuilding);
+        EXPECT_FALSE(next.robot.IsValid());
+    }
+    // A robot chosen in the hall lets the train go.
+    EXPECT_FALSE(SelectedCar(AfterClick(chosen, {.robot = kRobot})));
+    EXPECT_FALSE(SelectedCar(AfterRequest(chosen, {.building = kBuilding, .room = kRoom}, 0)));
+}
+
+// REQ-344
+TEST(Selection, TheStationOpensAsTheLockedCarComesIn) {
+    const mechapunk::TrainCar car{.line = mechapunk::kIntercityLine, .train = 1, .car = 2};
+    FollowedFloor follow;
+    Selection now = follow.After(mechapunk::SelectionOf(car), {}, 10.0);
+    EXPECT_FALSE(now.building.IsValid());
+    now = follow.After(now, {.building = kBuilding}, 11.0);
+    EXPECT_EQ(now.building, kBuilding);
+    EXPECT_EQ(SelectedCar(now), car);
+    now = follow.After(now, {}, 30.0);
+    EXPECT_FALSE(now.building.IsValid());
+    EXPECT_EQ(SelectedCar(now), car);
+}
+
+// REQ-345
+TEST(Selection, TheCameraLocksOnWhatMoves) {
+    using mechapunk::CanLockOn;
+    EXPECT_TRUE(CanLockOn({.robot = kRobot}));
+    EXPECT_TRUE(CanLockOn(mechapunk::SelectionOf(mechapunk::TrainCar{.line = 1})));
+    EXPECT_TRUE(CanLockOn(mechapunk::SelectionOf(mechapunk::TrainCar{.line = mechapunk::kIntercityLine})));
+    for (const Selection& still : {Selection{}, Selection{.building = kBuilding, .room = kRoom},
+                                   Selection{.line = 1}, Selection{.station = 2}, Selection{.organization = kFirm}}) {
+        EXPECT_FALSE(CanLockOn(still));
+    }
+}

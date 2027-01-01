@@ -17,6 +17,7 @@
 #include "mechapunk/sim/Careers.hpp"
 #include "mechapunk/sim/GameTime.hpp"
 #include "SimulationHost.hpp"
+#include "Speed.hpp"
 #include "UiTheme.hpp"
 
 namespace mechapunk {
@@ -74,6 +75,20 @@ inline void Title(const std::string& text) {
     ImGui::PopStyleColor();
 }
 
+// The first rows under the title of whatever moves, a robot or a train's car:
+// where the camera goes and how fast it is. True when the camera is to go
+// there once.
+// REQ-345, REQ-346
+[[nodiscard]] inline bool DrawCameraRows(const CityView& city, bool& cameraLocked) {
+    const bool lookAt = ImGui::SmallButton("Look at");
+    ImGui::SetItemTooltip("Move the camera here once");
+    ImGui::SameLine();
+    ImGui::Checkbox("Lock camera (F)", &cameraLocked);
+    ImGui::SetItemTooltip("Keep the camera here, wherever this goes, until you move the camera");
+    ImGui::Text("Speed: %s", SpeedText(city.SelectedSpeed()).c_str());
+    return lookAt;
+}
+
 // Two-column table row helper for ImGui tables with 2 columns.
 inline void Row(const char* label, const std::string& value) {
     ImGui::TableNextRow();
@@ -124,10 +139,12 @@ void DrawCustoms(const WorldFrame& frame);
 // A metro line's page and a station's page (InspectorLine.cpp, task N, N9).
 [[nodiscard]] std::optional<InspectorRequest> DrawLine(const Selection& selection,
                                                        const CityView& city);
-// The page of a car of a metro train, in InspectorTrain.cpp.
-// REQ-343
+// The page of a car of a metro or intercity train, and the day's trains on the
+// central station's page, in InspectorTrain.cpp.
+// REQ-343, REQ-344
 [[nodiscard]] std::optional<InspectorRequest> DrawTrainCar(const TrainCar& car, const WorldFrame& frame,
-                                                           const CityView& city);
+                                                           const CityView& city, bool& cameraLocked);
+[[nodiscard]] std::optional<InspectorRequest> DrawStationTrains(const WorldFrame& frame, const CityView& city);
 [[nodiscard]] std::optional<InspectorRequest> DrawStation(const Selection& selection,
                                                           const CityView& city);
 [[nodiscard]] std::optional<InspectorRequest> DrawProject(
@@ -135,11 +152,11 @@ void DrawCustoms(const WorldFrame& frame);
 
 // The robot's page in the inspector, in InspectorRobot.cpp: what it is doing
 // now, its needs, wear, money and gang, its home and work, the site it may be
-// building, the people it knows and what it remembers. `following` is the
-// camera's follow flag, which the page's "Follow (F)" checkbox writes.
+// building, the people it knows and what it remembers. `cameraLocked` is
+// what the page's "Lock camera (F)" checkbox writes.
 [[nodiscard]] std::optional<InspectorRequest> DrawRobot(
     const RobotFrame& robot, const WorldFrame& frame, const CityView& city,
-    const SimulationHost& host, bool& following);
+    const SimulationHost& host, bool& cameraLocked);
 
 // The "History" section of the robot page, in InspectorHistory.cpp: the
 // chronicle entries naming this robot, newest first, every entity in one a

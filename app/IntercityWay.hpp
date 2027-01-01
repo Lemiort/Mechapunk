@@ -37,6 +37,11 @@ inline constexpr float kPortalHalfMeters = 8.0F;
 // The cars of a train; one that is wholly inside the portal is hidden, and so
 // are those beyond.
 [[nodiscard]] IntercityPoses PosesOf(const sim::IntercityLine& line, const sim::IntercityTrain& train, float mouth);
+// The number of the car (TrainCar::car) posed at `index`, and the other way
+// round: 0 nearest the buffers, which a train comes to forward and leaves
+// backward.
+// REQ-344
+[[nodiscard]] std::uint32_t IntercityCarNumber(const sim::IntercityTrain& train, std::uint32_t index);
 // How the train is drawn: its doors open to the platform between the tracks,
 // and white lamps lead.
 [[nodiscard]] TrainChoice ChoiceOf(const sim::IntercityTrain& train);

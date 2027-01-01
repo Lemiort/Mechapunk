@@ -108,11 +108,13 @@ class Game {
     // jump; any concrete object clears it. The gang page is kept or cleared
     // the same way: a gang link names its turf to move the camera, and the
     // gang goes with it so the page does not turn into the building's.
-    void ApplySelection(const Selection& next);
+    void ApplySelection(const Selection& asked);
+    // Adds the station to the selection of a car in its hall.
+    void OpenStationOf(Selection& selection) const;
 
-    // Opens the building and floor the followed robot is in, walking or not,
-    // or closes the open building while it is outdoors.
-    void KeepFollowedRobotInView(const WorldFrame& frame, double renderTick);
+    // Opens the building and floor the robot or car the camera is locked on is
+    // in, moving or not, or closes the open building while it is outdoors.
+    void KeepLockedInView(const WorldFrame& frame, double renderTick);
 
     void RenderFrame();
 
@@ -185,14 +187,13 @@ class Game {
     sim::EntityId pickedRobot_;
     double pickedAt_{-1.0};
     double worldClickAt_{-1.0};
-    // The camera stays on the selected robot.
-    bool following_{false};
+    // The camera stays on the selected robot or car.
+    // REQ-345
+    bool cameraLocked_{false};
     FollowedFloor followedFloor_;
-    // Robot to move the camera to once it has been drawn.
+    // The robot or the car to move the camera to once it has been drawn.
     sim::EntityId jumpTo_;
-    // The train's car the camera follows, and whether to jump there.
-    std::optional<TrainCar> trainFollowed_;
-    bool trainJump_{false};
+    std::optional<TrainCar> jumpToCar_;
     bool screenshotRequested_{false};
     // --look-at: the shots to take, the one being set up, and the lighting it
     // overrides.

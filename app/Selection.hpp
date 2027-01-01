@@ -11,9 +11,14 @@
 
 namespace mechapunk {
 
-// One car of a metro train. Car 0 leads when the train leaves its depot, and
+// The line of an intercity train's cars, a number no metro line has.
+// REQ-344
+inline constexpr std::uint32_t kIntercityLine = UINT32_MAX - 1;
+
+// One car of a train. Of a metro train car 0 leads when the train leaves its depot, and
 // the numbers stay with the cars when the train turns round (TrainPick.hpp).
-// REQ-342
+// Of the intercity, `train` is the day's and car 0 the one nearest the buffers.
+// REQ-342, REQ-344
 struct TrainCar {
     std::uint32_t line{};
     std::uint32_t train{};
@@ -47,6 +52,8 @@ struct Selection {
     std::uint32_t car{};
 };
 
+[[nodiscard]] inline bool IsIntercity(const TrainCar& car) { return car.line == kIntercityLine; }
+
 [[nodiscard]] inline Selection SelectionOf(const TrainCar& car) {
     return {.line = car.line, .train = car.train, .car = car.car};
 }
@@ -58,6 +65,12 @@ struct Selection {
         return std::nullopt;
     }
     return TrainCar{.line = selection.line, .train = selection.train, .car = selection.car};
+}
+
+// Whether the camera can be locked on what is selected: a robot or a car.
+// REQ-345
+[[nodiscard]] inline bool CanLockOn(const Selection& selection) {
+    return selection.robot.IsValid() || SelectedCar(selection).has_value();
 }
 
 // The selection with its train let go.
@@ -76,9 +89,9 @@ struct FloorPlace {
     std::uint32_t floor{};
 };
 
-// Keeps the floor a followed robot is on open, and no building open while it is
-// outdoors.
-// REQ-340
+// Keeps the floor open on which the robot or the car is that the camera is
+// locked on, and no building while it is outdoors.
+// REQ-340, REQ-344
 class FollowedFloor {
 public:
     // A building opened has its furniture, and the ways round it put a walker at
@@ -98,7 +111,12 @@ public:
             opened_ = place.building;
             openedAt_ = tick;
         }
-        return {.building = place.building, .floor = place.floor, .robot = now.robot};
+        return {.building = place.building,
+                .floor = place.floor,
+                .robot = now.robot,
+                .line = now.line,
+                .train = now.train,
+                .car = now.car};
     }
 
 private:
@@ -115,10 +133,19 @@ struct Pick {
     std::optional<TrainCar> car;
 };
 
-// The selection after a click on a robot, a room or the open building itself.
-// Each closes the organization's page.
-// REQ-006
+// The selection after a click on a robot, a car, a room or the open building
+// itself. Each closes the organization's page. A car closes the open building
+// too, unless the pick names it: the station round its train.
+// REQ-006, REQ-344
 [[nodiscard]] inline Selection AfterClick(Selection now, const Pick& pick) {
+    if (pick.car) {
+        Selection next = SelectionOf(*pick.car);
+        if (pick.building.IsValid() && pick.building == now.building) {
+            next.building = now.building;
+            next.floor = now.floor;
+        }
+        return next;
+    }
     now = WithoutTrain(now);
     now.robot = pick.robot;
     now.room = pick.robot.IsValid() ? sim::EntityId{} : pick.room;
@@ -154,6 +181,9 @@ struct Pick {
     now.floor = std::min(next.floor, floors > 0 ? floors - 1 : 0);
     now.room = next.room;
     now.robot = next.robot;
+    now.line = next.line;
+    now.train = next.train;
+    now.car = next.car;
     now.organization = {};
     // A gang link names its turf to move the camera and the gang to choose the
     // page, and both must survive. A project link names its building and the

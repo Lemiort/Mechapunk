@@ -98,7 +98,7 @@ std::optional<std::uint32_t> CityView::CrewLineOf(sim::EntityId crewRoom) const 
     return found->second;
 }
 
-std::optional<CityView::DriverPlan> CityView::PlanDriver(const RobotFrame& robot) const {
+std::optional<DriverPlan> CityView::PlanDriver(const RobotFrame& robot) const {
     const auto rank = driverRank_.find(robot.id.value);
     if (rank == driverRank_.end()) {
         return std::nullopt;

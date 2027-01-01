@@ -15,6 +15,7 @@
 
 #include "MetroDraws.hpp"
 #include "ObjectDraws.hpp"
+#include "TrainPose.hpp"
 
 namespace mechapunk {
 
@@ -62,6 +63,9 @@ struct IntercityCar {
 // Front to back.
 inline constexpr std::array<IntercityCar, 4> kIntercityCars{
     {{28.5F, true, false}, {9.0F, false, false}, {-9.0F, false, false}, {-28.5F, true, true}}};
+// What a click on a car meets, its nose and all.
+// REQ-344
+[[nodiscard]] CarBox IntercityCarBox(std::size_t car);
 // Where a car stands: its middle over the track, and the way the train faces
 // there; not drawn while `hidden`.
 struct IntercityPose {

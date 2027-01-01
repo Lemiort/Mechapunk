@@ -68,7 +68,7 @@ Game::Game(GLFWwindow& window, const Options& options, BootResult boot,
     }
     if (options.follow != 0) {
         selection_.robot = sim::EntityId{options.follow};
-        following_ = true;
+        cameraLocked_ = true;
         jumpTo_ = selection_.robot;
     }
     glfwSetWindowUserPointer(&window_, this);
@@ -210,7 +210,7 @@ void Game::Key(int key, int action) {
         host_.SetSpeed(
             kSpeeds.at(static_cast<std::size_t>(key - GLFW_KEY_1)));
     } else if (key == GLFW_KEY_F) {
-        following_ = !following_ && selection_.robot.IsValid();
+        cameraLocked_ = !cameraLocked_ && CanLockOn(selection_);
     } else if (key == GLFW_KEY_T) {
         statistics_.open = !statistics_.open;
     } else if (key == GLFW_KEY_F12) {
@@ -245,8 +245,7 @@ void Game::HandleHeldInput(float seconds) {
     }
     if (right != 0.0F || forward != 0.0F) {
         camera_.Pan(right, forward);
-        following_ = false;  // Moving the camera away stops following.
-        trainFollowed_.reset();
+        cameraLocked_ = false;  // Moving the camera away ends the lock.
     }
 
     double x = 0.0;

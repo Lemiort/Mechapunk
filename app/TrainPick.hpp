@@ -13,14 +13,11 @@
 
 #include "LotBox.hpp"
 #include "Sockets.hpp"
+#include "TrainPose.hpp"
 #include "mechapunk/sim/City.hpp"
 #include "mechapunk/sim/Metro.hpp"
 
 namespace mechapunk {
-
-// The box a car's models fill, from the middle of its floor on the track.
-inline constexpr glm::vec3 kCarBoxLow{-1.45F, 0.0F, -6.55F};
-inline constexpr glm::vec3 kCarBoxHigh{1.45F, 4.0F, 6.55F};
 
 // A point of the world in a car's own axes, in meters.
 [[nodiscard]] inline glm::vec3 InCarAxes(glm::vec3 point, const PropFrame& car, float unit) {
@@ -28,18 +25,19 @@ inline constexpr glm::vec3 kCarBoxHigh{1.45F, 4.0F, 6.55F};
     return {glm::dot(offset, car.Side()), glm::dot(offset, car.Up()), glm::dot(offset, car.forward)};
 }
 
-[[nodiscard]] inline bool InsideCar(glm::vec3 point, const PropFrame& car, float unit) {
+[[nodiscard]] inline bool InsideCar(glm::vec3 point, const PropFrame& car, float unit, const CarBox& box = {}) {
     const glm::vec3 at = InCarAxes(point, car, unit);
-    return at.x >= kCarBoxLow.x && at.x <= kCarBoxHigh.x && at.y >= kCarBoxLow.y && at.y <= kCarBoxHigh.y &&
-           at.z >= kCarBoxLow.z && at.z <= kCarBoxHigh.z;
+    return at.x >= box.low.x && at.x <= box.high.x && at.y >= box.low.y && at.y <= box.high.y &&
+           at.z >= box.low.z && at.z <= box.high.z;
 }
 
 // How far along the ray, in world units, a car is met; none when it is missed.
-[[nodiscard]] inline std::optional<float> EntryOfCar(const Ray& ray, const PropFrame& car, float unit) {
+[[nodiscard]] inline std::optional<float> EntryOfCar(const Ray& ray, const PropFrame& car, float unit,
+                                                     const CarBox& box = {}) {
     const Ray turned{.origin = InCarAxes(ray.origin, car, unit),
                      .direction = {glm::dot(ray.direction, car.Side()), glm::dot(ray.direction, car.Up()),
                                    glm::dot(ray.direction, car.forward)}};
-    const std::optional<float> meters = EntryOf(turned, {.minimum = kCarBoxLow, .maximum = kCarBoxHigh});
+    const std::optional<float> meters = EntryOf(turned, {.minimum = box.low, .maximum = box.high});
     return meters ? std::optional{*meters * unit} : std::nullopt;
 }
 

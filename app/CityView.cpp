@@ -478,6 +478,7 @@ void CityView::Submit(RenderQueue& queue, const WorldFrame& frame,
     selectedCar_ = SelectedCar(selection);
     selectedRobot_ = selection.robot;
     drawnTick_ = renderTick;
+    intercityTimes_ = frame.settings.intercity;
     roomTiles_.clear();
     litLamps_.clear();
     openBuilding_ = selection.building;
@@ -599,6 +600,10 @@ void CityView::Submit(RenderQueue& queue, const WorldFrame& frame,
     SubmitSquareRobots(near, renderTick, selection);
     PlaceTrains(renderTick);
     SubmitIntercity(queue, frame, cast, renderTick);
+    const RobotFrame* selected = SimulationHost::FindRobot(frame, selection.robot);
+    selectedSpeed_ = selected != nullptr ? SpeedOf(*selected, renderTick)
+                     : selectedCar_      ? SpeedOf(*selectedCar_, renderTick)
+                                         : 0.0;
     if (open != shapes_.end()) {
         SubmitInterior(queue, frame, renderTick, selection, eye);
     }

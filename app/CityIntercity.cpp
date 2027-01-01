@@ -160,6 +160,28 @@ void CityView::AddIntercityTrack() {
     }
 }
 
+// REQ-344
+std::optional<vec3> CityView::IntercityPosition(const TrainCar& car, double renderTick) const {
+    if (!city_.intercity || car.car >= kIntercityCars.size()) {
+        return std::nullopt;
+    }
+    const auto train = sim::IntercityTrainAt(*city_.intercity, intercityTimes_,
+                                             std::fmod(renderTick, static_cast<double>(sim::kMinutesPerDay)));
+    if (!train || train->train != car.train) {
+        return std::nullopt;
+    }
+    return PosesOf(*city_.intercity, *train, tunnelMouth_).at(IntercityCarNumber(*train, car.car)).position * kS;
+}
+
+FloorPlace CityView::PlaceOf(const TrainCar& car, double renderTick) const {
+    const auto at = IsIntercity(car) ? IntercityPosition(car, renderTick) : std::nullopt;
+    const auto station = city_.centre ? shapes_.find(city_.centre->station.value) : shapes_.end();
+    if (!at || station == shapes_.end() || at->z > station->second.center.z + (kStationPlatformTo * kS)) {
+        return {};
+    }
+    return {.building = city_.centre->station};
+}
+
 void CityView::SubmitIntercity(RenderQueue& queue, const WorldFrame& frame, RobotCast* cast, double renderTick) {
     const auto submit = [&](const PlacedDraw& draw) {
         if (draw.opacity < 1.0F) {
@@ -168,6 +190,7 @@ void CityView::SubmitIntercity(RenderQueue& queue, const WorldFrame& frame, Robo
             queue.SubmitOpaqueMesh(*draw.item.mesh, draw.item.transform, draw.item.material);
         }
     };
+    intercityOutline_.Clear();
     const bool open = city_.centre && openBuilding_ == city_.centre->station;
     for (const PlacedDraw& pane : stationPanes_) {
         if (!open || !pane.vault) {
@@ -187,6 +210,29 @@ void CityView::SubmitIntercity(RenderQueue& queue, const WorldFrame& frame, Robo
     for (const ObjectDraw& draw : IntercityDraws(cars, choice)) {
         if (const std::optional<PlacedDraw> placed = PlacedOf(draw, vec3(0.0F))) {
             submit(*placed);
+        }
+    }
+    // For clicks, and the outline of the selected car.
+    // REQ-344
+    for (std::uint32_t index = 0; index < cars.size(); ++index) {
+        if (cars.at(index).hidden) {
+            continue;
+        }
+        const TrainCar car{.line = kIntercityLine, .train = train->train, .car = IntercityCarNumber(*train, index)};
+        drawnCars_.push_back({.car = car,
+                              .pose = {.position = cars.at(index).position * kS, .forward = cars.at(index).forward},
+                              .box = IntercityCarBox(index)});
+        if (car != selectedCar_) {
+            continue;
+        }
+        IntercityPoses alone = cars;
+        for (std::uint32_t other = 0; other < alone.size(); ++other) {
+            alone.at(other).hidden = other != index;
+        }
+        for (const ObjectDraw& draw : IntercityDraws(alone, choice)) {
+            if (const std::optional<PlacedDraw> placed = PlacedOf(draw, vec3(0.0F))) {
+                intercityOutline_.SubmitOpaqueMesh(*placed->item.mesh, placed->item.transform, placed->item.material);
+            }
         }
     }
     // Those still aboard: a frame of the minute before may be shown with the

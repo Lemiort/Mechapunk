@@ -256,6 +256,11 @@ CityView::TrainPose CityView::TrainPoseOf(const sim::TrainState& train) const {
 
 
 std::optional<vec3> CityView::TrainPosition(const TrainCar& car, double renderTick) const {
+    if (IsIntercity(car)) {
+        // Not past the tunnel's mouth. REQ-344
+        const auto at = IntercityPosition(car, renderTick);
+        return at && at->z < tunnelMouth_ * kS ? at : std::nullopt;
+    }
     if (car.line >= metro_.Lines().size() || car.train >= metro_.Lines()[car.line].trains) {
         return std::nullopt;
     }

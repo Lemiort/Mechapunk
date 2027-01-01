@@ -1,7 +1,7 @@
 #pragma once
 
 // REQ-343
-// What the page of a metro train's car shows: plain functions of the timetable
+// What the page of a train's car shows: plain functions of the timetable
 // and the robots' booked rides, so the page only draws what these return.
 
 #include <cstdint>
@@ -39,7 +39,7 @@ struct Rider {
     bool settled{};
 };
 
-// "Line 3, train 2, car 1".
+// "Line 3, train 2, car 1", or "Intercity train 2, car 1".
 [[nodiscard]] std::string CarName(const TrainCar& car);
 
 // Nothing when the line has no such train.
@@ -55,6 +55,23 @@ struct RiddenCar {
 };
 [[nodiscard]] std::optional<RiddenCar> RiddenAt(const std::vector<sim::RouteStep>& route, const sim::City& city,
                                                   const sim::Metro& metro, double time);
+
+// REQ-344
+// A train of the day's intercity timetable; its minutes are of the day.
+enum class IntercityDoing : std::uint8_t { Expected, Arriving, Standing, Leaving, Gone };
+struct IntercityFacts {
+    IntercityDoing doing{IntercityDoing::Expected};
+    std::uint32_t platform{};  // 0 east, 1 west.
+    std::uint32_t arrives{};
+    std::uint32_t leaves{};
+};
+// Nothing when the day has no such train.
+[[nodiscard]] std::optional<IntercityFacts> IntercityFactsOf(const sim::IntercityLine& line,
+                                                             const sim::IntercitySettings& settings,
+                                                             std::uint32_t train, double minuteOfDay);
+// The newcomers in an intercity car by seat, then the robots getting off it.
+[[nodiscard]] std::vector<Rider> NewcomersIn(const std::vector<NewcomerFrame>& expected,
+                                             const std::vector<RobotFrame>& robots, const TrainCar& car, double time);
 
 // Everyone in `car` by place, then those at its doors.
 [[nodiscard]] std::vector<Rider> RidersOf(const std::vector<RobotFrame>& robots, const sim::City& city,

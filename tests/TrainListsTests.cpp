@@ -10,8 +10,10 @@
 #include <set>
 #include <vector>
 
+#include "Speed.hpp"
 #include "TrainLists.hpp"
 #include "TrainPick.hpp"
+#include "mechapunk/sim/Intercity.hpp"
 #include "mechapunk/sim/Timetable.hpp"
 #include "mechapunk/sim/World.hpp"
 
@@ -113,4 +115,53 @@ TEST(TrainLists, ACarListsItsRidersByPlace) {
     EXPECT_EQ(waiting->car, rear);
     EXPECT_FALSE(waiting->aboard);
     EXPECT_FALSE(RiddenAt(*robots[1].route, town.city, town.metro, run.arrives[1] + 1.0));
+}
+
+// REQ-344: through a day each intercity train is expected, comes in, stands from
+// the minute its page names to the other, leaves and is gone.
+TEST(TrainLists, AnIntercityTrainKeepsTheMinutesItsPageNames) {
+    using mechapunk::IntercityDoing;
+    const Town town;
+    ASSERT_TRUE(town.city.intercity);
+    const sim::IntercitySettings settings;
+    const auto trains = static_cast<std::uint32_t>(sim::IntercityArrivals(settings).size());
+    for (std::uint32_t train = 0; train < trains; ++train) {
+        std::vector<IntercityDoing> order;
+        for (double minute = 0.0; minute < 1440.0; minute += 0.1) {
+            const auto facts = mechapunk::IntercityFactsOf(*town.city.intercity, settings, train, minute);
+            ASSERT_TRUE(facts);
+            if (order.empty() || order.back() != facts->doing) {
+                order.push_back(facts->doing);
+            }
+            if (minute > facts->arrives + 0.05 && minute < facts->leaves - 0.05) {
+                ASSERT_EQ(facts->doing, IntercityDoing::Standing) << train << " at " << minute;
+            }
+        }
+        ASSERT_GE(order.size(), 4U);
+        EXPECT_TRUE(std::ranges::is_sorted(order)) << train;
+    }
+    EXPECT_FALSE(mechapunk::IntercityFactsOf(*town.city.intercity, settings, trains, 500.0));
+}
+
+// REQ-344
+TEST(TrainLists, NewcomersSitInTheCarOfTheirDay) {
+    const TrainCar car{.line = mechapunk::kIntercityLine, .train = 1, .car = 2};
+    const std::vector<mechapunk::NewcomerFrame> expected{
+        {.id = sim::EntityId{1}, .day = 3, .train = 1, .car = 2, .place = 9},
+        {.id = sim::EntityId{2}, .day = 3, .train = 1, .car = 2, .place = 4},
+        {.id = sim::EntityId{3}, .day = 4, .train = 1, .car = 2, .place = 1},
+        {.id = sim::EntityId{4}, .day = 3, .train = 0, .car = 2, .place = 1},
+        {.id = sim::EntityId{5}, .day = 3, .train = 1, .car = 1, .place = 1}};
+    const auto riders = mechapunk::NewcomersIn(expected, {}, car, (2.0 * 1440.0) + 600.5);
+    ASSERT_EQ(riders.size(), 2U);
+    EXPECT_EQ(riders[0].robot, sim::EntityId{2});
+    EXPECT_EQ(riders[1].robot, sim::EntityId{1});
+}
+
+// REQ-346
+TEST(TrainLists, ASpeedReadsAsItWouldOnARoadSign) {
+    using mechapunk::SpeedText;
+    EXPECT_EQ(SpeedText(0.0), "0 km/h");
+    EXPECT_EQ(SpeedText(80.0), "4.8 km/h");
+    EXPECT_EQ(SpeedText(1000.0), "60 km/h");
 }

@@ -31,6 +31,7 @@
 #include "KitPlans.hpp"
 #include "NeonLights.hpp"
 #include "CentreLook.hpp"
+#include "DriverPlan.hpp"
 #include "ParkPlan.hpp"
 #include "LotBox.hpp"
 #include "MeshBatch.hpp"
@@ -116,9 +117,6 @@ public:
     // times life size so they stay visible from far away.
     // Navigation debug lines (CityNavigation.cpp), made while shown.
     bool showNavigation{false};
-    // The train's car the camera follows: the station below the
-    // centre opens for it. REQ-315
-    std::optional<TrainCar> followedTrain;
     [[nodiscard]] const std::vector<LabVertex>& NavigationLines() const { return navLines_; }
     // `eye` is the camera, for how simply far things are drawn.
     void Submit(RenderQueue& queue, const WorldFrame& frame, double renderTick,
@@ -127,9 +125,14 @@ public:
     void SubmitTrains(RenderQueue& queue, const ShadowReach& reach);
     // The selected car's meshes, as SubmitTrains drew them, for its outline.
     // REQ-342
-    [[nodiscard]] std::span<const MeshRenderCommand> OutlinedCar() const { return trains_.Outlined(); }
+    [[nodiscard]] std::span<const MeshRenderCommand> OutlinedCar() const {
+        return selectedCar_ && IsIntercity(*selectedCar_) ? intercityOutline_.GetDepthMeshes() : trains_.Outlined();
+    }
     // The minute the last Submit drew.
     [[nodiscard]] double DrawnTick() const noexcept { return drawnTick_; }
+    // How fast the selected robot or car moved in it, in meters a minute.
+    // REQ-346
+    [[nodiscard]] double SelectedSpeed() const noexcept { return selectedSpeed_; }
     // The robot in the cab of a car's train; none when nobody drives it.
     // REQ-343
     [[nodiscard]] sim::EntityId DriverOf(const TrainCar& car, const WorldFrame& frame) const;
@@ -143,6 +146,8 @@ public:
     // The floor a robot is on at `renderTick`, walking or not; no building
     // outdoors, and nothing when it cannot be told. REQ-340
     [[nodiscard]] std::optional<FloorPlace> PlaceOf(const RobotFrame& robot, double renderTick);
+    // The station while an intercity car is in its hall. REQ-344
+    [[nodiscard]] FloorPlace PlaceOf(const TrainCar& car, double renderTick) const;
 
     [[nodiscard]] const sim::City& City() const noexcept { return city_; }
     // Takes on rooms that opened, closed or changed hands, and the projects
@@ -154,7 +159,7 @@ public:
     // while it has none.
     [[nodiscard]] glm::vec3 StationPosition(std::uint32_t station) const;
     // Where the middle of a train's car is at `renderTick`; nothing when the
-    // line has no such train.
+    // line has no such train, or the intercity's is not in the city.
     [[nodiscard]] std::optional<glm::vec3> TrainPosition(const TrainCar& car, double renderTick) const;
     [[nodiscard]] const sim::RoomIndex& Rooms() const noexcept {
         return rooms_;
@@ -246,6 +251,7 @@ private:
         bool aboard{false};
         bool riding{false};
         bool seated{false};
+        float speed{};  // On its walk, in world units a minute.
     };
     // Where a train is: the middle of its two cars on the track, and the
     // way it faces. Namespace types shared with the route code.
@@ -335,29 +341,6 @@ private:
     // The glass roofs over the platforms' canopies, drawn every frame over
     // the metro's batches (CityStationRoofs.cpp).
     void SubmitStationRoofs(RenderQueue& queue) const;
-    // A metro driver's shift: crew room to its line's first platform, into
-    // the cab, driving until its last stop there before the shift ends, then
-    // back. Planned once per shift; nothing when it has no train.
-    struct DriverPlan {
-        std::uint32_t line{};
-        std::uint32_t station{};
-        std::uint32_t platform{};  // Its first stop's: the first station, up track.
-        sim::EntityId room;
-        sim::EntityId building;
-        double leaves{};      // Out of the crew room.
-        double onPlatform{};  // Waiting for the doors to open.
-        sim::DriverRun run;
-        double back{};        // In the crew room again.
-        // Takes its train out of the shed then (the day's first run), and puts
-        // it away, standing in its siding, then (the last); -1 for neither.
-        double fromShed{-1.0};
-        double intoShed{-1.0};
-    };
-    struct CachedDriverPlan {
-        double clockIn{};
-        std::uint32_t rank{};
-        std::optional<DriverPlan> plan;
-    };
     // The line a crew room's depot serves.
     [[nodiscard]] std::optional<std::uint32_t> CrewLineOf(sim::EntityId crewRoom) const;
     [[nodiscard]] std::optional<DriverPlan> PlanDriver(const RobotFrame& robot) const;
@@ -473,6 +456,10 @@ private:
     void AddIntercityTrack();
     // With the newcomers in their seats, if there is a cast.
     void SubmitIntercity(RenderQueue& queue, const WorldFrame& frame, RobotCast* cast, double renderTick);
+    // Where a car of it is, in the tunnel too.
+    [[nodiscard]] std::optional<glm::vec3> IntercityPosition(const TrainCar& car, double renderTick) const;
+    sim::IntercitySettings intercityTimes_;  // As of the last Submit.
+    RenderQueue intercityOutline_;
     std::map<std::string, std::unique_ptr<Mesh>> namedMeshes_;
     std::vector<PlacedDraw> stationPanes_;
     float tunnelMouth_{};  // On z, in meters.
@@ -587,6 +574,10 @@ private:
     std::optional<TrainCar> selectedCar_;
     sim::EntityId selectedRobot_;
     double drawnTick_{};
+    double selectedSpeed_{};
+    // In meters a minute. REQ-346
+    [[nodiscard]] double SpeedOf(const RobotFrame& robot, double renderTick);
+    [[nodiscard]] double SpeedOf(const TrainCar& car, double renderTick) const;
     ModelSet<InfraPiece, kInfraPieces> infraMeshes_;
     void AddInfra(const InfraItem& item);  // A static infrastructure model.
     std::vector<LabVertex> navLines_;

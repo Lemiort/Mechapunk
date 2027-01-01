@@ -91,12 +91,12 @@ private:
            selection.line != UINT32_MAX || selection.station != UINT32_MAX;
 }
 
-// The selection one Esc later: out of the room or the robot first, keeping
-// the building open around it, then out of the rest.
+// The selection one Esc later: out of the room, the robot or the car first,
+// keeping the building open around it, then out of the rest.
 // REQ-268
 [[nodiscard]] inline Selection SteppedBack(Selection selection) {
     if (!selection.robot.IsValid() && !selection.room.IsValid()) {
-        return {};
+        return {.building = SelectedCar(selection) ? selection.building : sim::EntityId{}, .floor = selection.floor};
     }
     selection.robot = {};
     selection.room = {};

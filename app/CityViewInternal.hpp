@@ -36,6 +36,9 @@ using glm::vec2;
 using glm::vec3;
 
 constexpr float kS = CityView::kUnitsPerMeter;
+// How long before and after a moment one that is carried is looked at for its
+// speed. REQ-346
+inline constexpr double kSpeedMinutes = 0.005;
 
 // REQ-163
 constexpr float kStreetWidth = static_cast<float>(sim::kStreetWidthMeters) * kS;

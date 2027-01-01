@@ -108,6 +108,11 @@ std::optional<InspectorRequest> DrawRoom(const Selection& selection,
         }
     }
 
+    if (room.kind == sim::RoomKind::StationHall) {
+        if (auto link = DrawStationTrains(frame, city)) {
+            result = link;
+        }
+    }
     if (room.kind == sim::RoomKind::Customs) {
         DrawCustoms(frame);
     }
@@ -276,6 +281,12 @@ std::optional<InspectorRequest> DrawBuilding(const Selection& selection,
         }
     }
 
+    if (building->rooms.size() == 1 && building->rooms.front().kind == sim::RoomKind::StationHall) {
+        if (auto link = DrawStationTrains(frame, city)) {
+            result = link;
+        }
+    }
+
     const auto occupants = Occupants(frame);
     if (ImGui::BeginTable("rooms", 3,
                           ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerV |
@@ -335,7 +346,7 @@ std::optional<InspectorRequest> DrawInspector(const Selection& selection,
                                               const WorldFrame& frame,
                                               const CityView& city,
                                               const SimulationHost& host,
-                                              bool& following) {
+                                              bool& cameraLocked) {
     // Nothing selected at all: no window. A gang alone is a page, even with
     // no building open, which is how a gang clicked in the Statistics window
     // opens one; a project alone is a page the same way.
@@ -370,7 +381,7 @@ std::optional<InspectorRequest> DrawInspector(const Selection& selection,
         if (selection.robot.IsValid()) {
             if (const RobotFrame* robot =
                     SimulationHost::FindRobot(frame, selection.robot)) {
-                clicked = DrawRobot(*robot, frame, city, host, following);
+                clicked = DrawRobot(*robot, frame, city, host, cameraLocked);
             }
         } else if (selection.room.IsValid()) {
             clicked = DrawRoom(selection, frame, city, host);
@@ -381,7 +392,7 @@ std::optional<InspectorRequest> DrawInspector(const Selection& selection,
         } else if (selection.project.IsValid()) {
             clicked = DrawProject(selection, frame, city);
         } else if (const auto car = SelectedCar(selection)) {
-            clicked = DrawTrainCar(*car, frame, city);
+            clicked = DrawTrainCar(*car, frame, city, cameraLocked);
         } else if (selection.line != UINT32_MAX) {
             clicked = DrawLine(selection, city);
         } else if (selection.station != UINT32_MAX) {

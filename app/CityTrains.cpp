@@ -3,6 +3,9 @@
 // stop, a seat at each drawn seated place and the lamps at the cabs.
 
 #include "CityView.hpp"
+
+#include <algorithm>
+
 #include "CityViewInternal.hpp"
 #include "TrainLook.hpp"
 #include "TrainPick.hpp"
@@ -14,6 +17,14 @@ namespace {
 constexpr float kCarSeenMeters = 20.0F;
 
 }  // namespace
+
+// REQ-346
+double CityView::SpeedOf(const TrainCar& car, double renderTick) const {
+    const auto at = [&](double tick) { return IsIntercity(car) ? IntercityPosition(car, tick) : TrainPosition(car, tick); };
+    const auto before = at(std::max(renderTick - kSpeedMinutes, 0.0));
+    const auto after = at(renderTick + kSpeedMinutes);
+    return before && after ? glm::distance(*before, *after) / (kS * 2.0 * kSpeedMinutes) : 0.0;
+}
 
 void CityView::SubmitTrains(RenderQueue& queue, const ShadowReach& reach) {
     trains_.Submit(queue, reach, assets_, prepared_, kS);

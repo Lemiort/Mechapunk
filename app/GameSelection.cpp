@@ -1,6 +1,6 @@
 // What the player selects and where the camera goes: the click's pick,
 // opening a building on its floors, the floor keys, a selection chosen in
-// the inspector, and keeping the followed robot in view.
+// the inspector, and keeping in view what the camera is locked on.
 #include <glad/gl.h>
 // glad goes first
 #include <GLFW/glfw3.h>
@@ -41,18 +41,26 @@ void Game::Click(double cursorX, double cursorY) {
                                               glm::vec3(nearPoint))};
 
     const auto pick = city_.PickAt(ray);
-    if (!pick) {
+    const bool quick = glfwGetTime() - worldClickAt_ < kWorldDoubleClickSeconds;
+    if (const auto car = SelectedCar(selection_); car && quick && pick && (pick->car == car || pick->robot.IsValid())) {
+        // The second of two quick clicks on a car, be it through a window on a
+        // rider, who can be met now: looks at the car. REQ-345
+        jumpToCar_ = car;
+        worldClickAt_ = glfwGetTime();
+    } else if (!pick) {
         selection_ = {};
     } else if (pick->robot.IsValid()) {
         // Clicking the selected robot again quickly looks at it.
-        if (pick->robot == selection_.robot &&
-            glfwGetTime() - worldClickAt_ < kWorldDoubleClickSeconds) {
+        if (pick->robot == selection_.robot && quick) {
             jumpTo_ = pick->robot;
         }
         worldClickAt_ = glfwGetTime();
         selection_ = AfterClick(selection_, *pick);
     } else if (pick->car) {
-        selection_ = SelectionOf(*pick->car);  // REQ-342
+        // REQ-342
+        worldClickAt_ = glfwGetTime();
+        selection_ = AfterClick(selection_, *pick);
+        OpenStationOf(selection_);
     } else if (pick->room.IsValid() || pick->building == selection_.building) {
         selection_ = AfterClick(selection_, *pick);
     } else {
@@ -86,8 +94,17 @@ void Game::ChangeFloor(int delta) {
         city_.FloorCenter(selection_.building, selection_.floor));
 }
 
+// REQ-344
+void Game::OpenStationOf(Selection& selection) const {
+    if (const auto car = SelectedCar(selection); car && !selection.building.IsValid()) {
+        selection.building = city_.PlaceOf(*car, city_.DrawnTick()).building;
+    }
+}
+
 // REQ-006
-void Game::ApplySelection(const Selection& next) {
+void Game::ApplySelection(const Selection& asked) {
+    Selection next = asked;
+    OpenStationOf(next);
     if (!next.building.IsValid()) {
         selection_ = AfterRequest(selection_, next, 0);
         return;
@@ -100,11 +117,16 @@ void Game::ApplySelection(const Selection& next) {
         city_.FloorCenter(selection_.building, selection_.floor));
 }
 
-void Game::KeepFollowedRobotInView(const WorldFrame& frame, double renderTick) {
+void Game::KeepLockedInView(const WorldFrame& frame, double renderTick) {
+    if (const auto car = SelectedCar(selection_)) {
+        // REQ-344
+        selection_ = followedFloor_.After(selection_, city_.PlaceOf(*car, renderTick), renderTick);
+        return;
+    }
     const RobotFrame* robot =
         SimulationHost::FindRobot(frame, selection_.robot);
     if (robot == nullptr) {
-        following_ = false;
+        cameraLocked_ = false;
         return;
     }
     // REQ-340

@@ -100,7 +100,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | view-massing | 16k | `CityView.hpp`, `CityViewInternal.hpp`, `CityMassing.cpp`, `BuildingPlan.hpp`, `KitLook.hpp` |
 | site-style | 11k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `City.hpp`, `SiteStyleTests.cpp` |
 | view-robots | 20k | `CityView.hpp`, `CityViewInternal.hpp`, `CityRobots.cpp`, `Metro.hpp` |
-| view-drivers | 20k | `CityView.hpp`, `CityViewInternal.hpp`, `CityDrivers.cpp`, `Metro.hpp` |
+| view-drivers | 20k | `CityView.hpp`, `CityViewInternal.hpp`, `CityDrivers.cpp`, `DriverPlan.hpp`, `Metro.hpp` |
 | floor-rooms | 23k | `FloorRooms.hpp`, `FloorRooms.cpp`, `FloorRoomsTests.cpp`, `Interior.hpp`, `InteriorCut.hpp`, `BuildingKit.hpp`, `LabPlan.hpp`, `Props.hpp`, `City.hpp` |
 | plan-ways | 24k | `PlanWays.hpp`, `PlanWays.cpp`, `PlanWaysTests.cpp`, `PlanDetours.hpp`, `Interior.hpp`, `LabPlan.hpp`, `KitPlan.hpp` |
 | plan-detours | 10k | `PlanDetours.hpp`, `PlanDetours.cpp`, `PlanWays.hpp`, `LabPlan.hpp` |
@@ -149,11 +149,11 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | startup | 9k | `Startup.hpp`, `Startup.cpp`, `UserData.hpp`, `Platform.hpp`, `UserDataTests.cpp` |
 | loading-screen | 1k | `LoadingScreen.hpp`, `LoadingScreen.cpp` |
 | menu | 7k | `Version.hpp`, `MainMenu.hpp`, `MainMenu.cpp`, `MenuTests.cpp` |
-| pause-menu | 3k | `PauseMenu.hpp`, `PauseMenu.cpp`, `GamePause.cpp`, `PauseMenuTests.cpp` |
+| pause-menu | 4k | `PauseMenu.hpp`, `PauseMenu.cpp`, `GamePause.cpp`, `PauseMenuTests.cpp` |
 | graphics-settings | 9k | `GraphicsSettings.hpp`, `GraphicsSettings.cpp`, `GraphicsSettingsTests.cpp` |
 | updater | 22k | `Updater.hpp`, `Updater.cpp`, `UpdateFiles.hpp`, `UpdateApply.hpp`, `Process.hpp`, `main.cpp`, `UpdateVersionTests.cpp`, `UpdateFilesTests.cpp`, `UpdateApplyTests.cpp` |
 | ui-theme | 5k | `UiTheme.hpp`, `UiTheme.cpp`, `UiPanels.cpp` |
-| goods-pages | 8k | `GoodsLists.hpp`, `GoodsLists.cpp`, `InspectorGoods.cpp`, `InspectorInternal.hpp`, `GoodsListsTests.cpp` |
+| goods-pages | 9k | `GoodsLists.hpp`, `GoodsLists.cpp`, `InspectorGoods.cpp`, `InspectorInternal.hpp`, `GoodsListsTests.cpp` |
 | carton-rooms | 8k | `CartonRooms.hpp`, `CartonRooms.cpp`, `CityCartons.cpp`, `CartonShelves.hpp`, `FloorRooms.hpp`, `InteriorCut.hpp`, `CartonRoomsTests.cpp` |
 | carton-shelves | 12k | `CartonShelves.hpp`, `CartonShelves.cpp`, `CartonShelvesTests.cpp`, `KitLook.hpp`, `BuildingKit.hpp` |
 | business-rooms | 11k | `FloorRooms.hpp`, `InteriorCut.hpp`, `KitPlan.hpp`, `LabPlan.hpp`, `BusinessRoomsTests.cpp` |
@@ -167,14 +167,14 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | metro-infra | 6k | `InfraLook.hpp`, `InfraLook.cpp`, `CityMetroInternal.hpp`, `ModelSet.hpp`, `InfraLookTests.cpp` |
 | metro-look | 10k | `TrainLook.hpp`, `TrainLook.cpp`, `CityTrains.cpp`, `Sockets.hpp`, `MetroModelTests.cpp` |
 | train-models | 5k | `TrainModels.hpp`, `TrainModels.cpp`, `JoinedCopies.hpp`, `JoinedCopies.cpp`, `TrainLook.hpp`, `JoinedCopiesTests.cpp` |
-| train-lists | 7k | `TrainLists.hpp`, `TrainLists.cpp`, `TrainPick.hpp`, `InspectorTrain.cpp`, `Selection.hpp`, `TrainListsTests.cpp` |
-| train-pick | 6k | `TrainPick.hpp`, `TrainPose.hpp`, `LotBox.hpp`, `Sockets.hpp`, `CityTrains.cpp`, `TrainPickTests.cpp`, `Trains.cpp` |
+| train-lists | 10k | `TrainLists.hpp`, `TrainLists.cpp`, `TrainPick.hpp`, `InspectorTrain.cpp`, `Selection.hpp`, `TrainListsTests.cpp` |
+| train-pick | 8k | `TrainPick.hpp`, `TrainPose.hpp`, `LotBox.hpp`, `Sockets.hpp`, `CityTrains.cpp`, `TrainPickTests.cpp`, `Trains.cpp` |
 | shadow-reach | 1k | `ShadowReach.hpp`, `ShadowReach.cpp`, `ShadowReachTests.cpp` |
 | line-lists | 2k | `LineLists.hpp`, `LineLists.cpp`, `LineListsTests.cpp` |
 | organization-lists | 3k | `OrganizationLists.hpp`, `OrganizationLists.cpp`, `OrganizationListsTests.cpp` |
 | project-lists | 5k | `ProjectLists.hpp`, `ProjectLists.cpp`, `ProjectListsTests.cpp` |
 | inspector | 21k | `Inspector.hpp`, `Inspector.cpp`, `Links.hpp`, `Links.cpp`, `InspectorInternal.hpp`, `InspectorOrganization.cpp`, `InspectorGang.cpp`, `InspectorSquare.cpp` |
-| line-pages | 5k | `InspectorLine.cpp`, `InspectorInternal.hpp`, `Links.hpp`, `LineLists.hpp`, `Inspector.hpp` |
+| line-pages | 6k | `InspectorLine.cpp`, `Speed.hpp`, `InspectorInternal.hpp`, `Links.hpp`, `LineLists.hpp`, `Inspector.hpp` |
 | robot-pages | 12k | `InspectorRobot.cpp`, `InspectorInternal.hpp`, `Links.hpp`, `Inspector.hpp` |
 | project-pages | 7k | `InspectorProject.cpp`, `InspectorInternal.hpp`, `Links.hpp`, `ProjectLists.hpp`, `Inspector.hpp` |
 | chronicle-pages | 9k | `InspectorHistory.cpp`, `InspectorChronicle.cpp`, `ChroniclePagesInternal.hpp`, `InspectorInternal.hpp`, `Links.hpp`, `ChronicleLists.hpp`, `Inspector.hpp` |
@@ -236,16 +236,16 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | square-life | 9k | `CentreSettings.hpp`, `Venues.hpp`, `Weather.hpp`, `Performance.hpp`, `SquareLife.cpp`, `SquareLifeTests.cpp`, `SquareMusicTests.cpp` |
 | intercity-train | 6k | `IntercityTrain.hpp`, `IntercityTrain.cpp`, `IntercityTrainTests.cpp`, `ModelBounds.hpp` |
 | intercity | 9k | `Intercity.hpp`, `CentreSettings.hpp`, `Guideway.hpp`, `Intercity.cpp`, `IntercityTests.cpp` |
-| intercity-view | 11k | `IntercityWay.hpp`, `IntercityWay.cpp`, `IntercityTrain.hpp`, `StationHall.hpp`, `CityIntercity.cpp`, `CityMetroInternal.hpp`, `Intercity.hpp`, `IntercityWayTests.cpp` |
+| intercity-view | 12k | `IntercityWay.hpp`, `IntercityWay.cpp`, `IntercityTrain.hpp`, `StationHall.hpp`, `CityIntercity.cpp`, `CityMetroInternal.hpp`, `Intercity.hpp`, `IntercityWayTests.cpp` |
 | station-hall | 5k | `StationHall.hpp`, `StationHall.cpp`, `StationHallTests.cpp` |
 | view-parks | 2k | `ParkPlan.hpp`, `ParkPlan.cpp`, `ParkPlanTests.cpp` |
 | kit-plans | 3k | `KitPlans.hpp`, `KitPlans.cpp`, `SimpleBuilding.hpp`, `KitLook.hpp` |
 | step-span | 3k | `StepSpan.hpp`, `Route.hpp`, `StepSpanTests.cpp` |
-| selection | 4k | `Selection.hpp`, `WalkPoint.hpp`, `GameSelection.cpp`, `SelectionTests.cpp` |
+| selection | 6k | `Selection.hpp`, `WalkPoint.hpp`, `GameSelection.cpp`, `SelectionTests.cpp` |
 | street-door | 12k | `StreetDoor.hpp`, `StreetDoor.cpp`, `PlanWays.hpp`, `InteriorCut.hpp`, `BuildingOrnaments.cpp` |
 | shop-signs | 2k | `ShopSigns.hpp`, `ShopSigns.cpp`, `ShopSignsTests.cpp` |
 | neon-lights | 0k | `NeonLights.hpp`, `NeonLightsTests.cpp` |
-| lot-box | 2k | `LotBox.hpp`, `CityPicking.cpp`, `LotBoxTests.cpp` |
+| lot-box | 3k | `LotBox.hpp`, `CityPicking.cpp`, `LotBoxTests.cpp` |
 | worker-load | 1k | `WorkerLoad.hpp`, `WorkerLoadTests.cpp` |
 | save-pickup | 1k | `SavePickup.hpp`, `SavePickupTests.cpp` |
 | boot-tests | 4k | `BootAssets.hpp`, `BootAssetsTests.cpp` |

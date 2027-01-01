@@ -115,6 +115,11 @@ IntercityPoses PosesOf(const sim::IntercityLine& line, const sim::IntercityTrain
     return cars;
 }
 
+std::uint32_t IntercityCarNumber(const sim::IntercityTrain& train, std::uint32_t index) {
+    const auto last = static_cast<std::uint32_t>(kIntercityCars.size()) - 1U;
+    return train.phase == sim::IntercityTrain::Phase::Leaving ? last - index : index;
+}
+
 TrainChoice ChoiceOf(const sim::IntercityTrain& train) {
     // It faces the buffers as it stands: the platform between the tracks is on
     // the left of the eastern one and on the right of the western.

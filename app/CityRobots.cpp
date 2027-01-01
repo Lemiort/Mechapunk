@@ -171,6 +171,9 @@ void CityView::SubmitFloorRobots(RenderQueue& queue, const WorldFrame& frame,
             for (std::size_t index = 1; index < points.size(); ++index) {
                 length += glm::distance(points[index - 1], points[index]);
             }
+            if (robot == selection.robot) {
+                selectedSpeed_ = length / kHomeWalkMinutes;
+            }
             float remaining = static_cast<float>(since / kHomeWalkMinutes) * length;
             for (std::size_t index = 1; index < points.size(); ++index) {
                 const float step = glm::distance(points[index - 1], points[index]);
@@ -252,6 +255,21 @@ std::optional<FloorPlace> CityView::PlaceOf(const RobotFrame& robot, double rend
         return FloorPlace{.building = room->building->id, .floor = room->room->floor};
     }
     return std::nullopt;
+}
+
+// REQ-346
+double CityView::SpeedOf(const RobotFrame& robot, double renderTick) {
+    if (robot.activity != sim::RobotActivity::Walking && !driverRank_.contains(robot.id.value)) {
+        return 0.0;
+    }
+    const auto now = RobotPosition(robot, renderTick);
+    if (!now || now->speed > 0.0F || !now->aboard) {
+        return now ? now->speed / kS : 0.0;
+    }
+    // Carried by a train.
+    const auto before = RobotPosition(robot, renderTick - kSpeedMinutes);
+    const auto after = RobotPosition(robot, renderTick + kSpeedMinutes);
+    return before && after ? glm::distance(before->position, after->position) / (kS * 2.0 * kSpeedMinutes) : 0.0;
 }
 
 std::optional<CityView::Placement> CityView::RobotPosition(const RobotFrame& robot,
@@ -340,6 +358,10 @@ std::optional<CityView::Placement> CityView::FollowWalk(const RobotFrame& robot,
             .floor = FloorBetween(a.floor, b.floor, t),
             .aboard = boarding};
     };
+    const auto moving = [](Placement placed, float speed) {
+        placed.speed = speed;
+        return placed;
+    };
     if (walk_.size() < 2) {
         return at(walk_.front(), walk_.front(), 0.0F);
     }
@@ -350,16 +372,18 @@ std::optional<CityView::Placement> CityView::FollowWalk(const RobotFrame& robot,
     for (std::size_t index = 1; index < walk_.size(); ++index) {
         total += glm::distance(walk_[index - 1].position, walk_[index].position);
     }
+    const bool under = renderTick >= start && renderTick < end;
+    const float speed = under ? total / static_cast<float>(duration) : 0.0F;
     float remaining = static_cast<float>(progress) * total;
     for (std::size_t index = 1; index < walk_.size(); ++index) {
         const float length =
             glm::distance(walk_[index - 1].position, walk_[index].position);
         if (remaining <= length && length > 0.0F) {
-            return at(walk_[index - 1], walk_[index], remaining / length);
+            return moving(at(walk_[index - 1], walk_[index], remaining / length), speed);
         }
         remaining -= length;
     }
-    return at(walk_[walk_.size() - 2], walk_.back(), 1.0F);
+    return moving(at(walk_[walk_.size() - 2], walk_.back(), 1.0F), speed);
 }
 
 }  // namespace mechapunk

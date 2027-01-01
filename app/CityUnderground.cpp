@@ -57,12 +57,12 @@ void CityView::DrawGround() {
 }
 
 // The station below the square is open while it is chosen, or while the robot or
-// the train that is followed is down there.
+// the car that is selected is down there.
 void CityView::LookBelow(const Selection& selection, double renderTick) {
     const bool chosen = city_.centre && selection.station < city_.stations.size() &&
                         city_.stations[selection.station].node == city_.centre->interchange;
-    const std::optional<vec3> train =
-        followedTrain ? TrainPosition(*followedTrain, renderTick) : std::nullopt;
+    const auto car = SelectedCar(selection);
+    const std::optional<vec3> train = car ? TrainPosition(*car, renderTick) : std::nullopt;
     const bool trainBelow = train && train->y < -1.0F * kS;
     const bool open = !underground_.station.empty() && (chosen || trainBelow || (selection.robot.IsValid() && followedBelow_));
     followedBelow_ = false;  // Until the robot is placed again.

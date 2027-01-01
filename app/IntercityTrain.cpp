@@ -153,6 +153,11 @@ const std::vector<float>& IntercityDoors() {
     return doors;
 }
 
+CarBox IntercityCarBox(std::size_t car) {
+    const float half = (kIntercityCars.at(car).cab ? kIntercityNoseMeters : kIntercityMiddleMeters) * 0.5F;
+    return {.low = {-kIntercityHalfWidthMeters, 0.0F, -half}, .high = {kIntercityHalfWidthMeters, 4.1F, half}};
+}
+
 IntercityPoses PosesOnStraight(vec3 origin, vec3 forward) {
     IntercityPoses cars;
     for (std::size_t index = 0; index < cars.size(); ++index) {

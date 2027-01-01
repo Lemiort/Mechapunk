@@ -1,6 +1,8 @@
 // REQ-343
-// The page of a car of a metro train: what the train does and where it stops
-// next, who drives it and who rides in the car. The facts come from TrainLists.
+// The page of a train's car. Of a metro car: what the train does and where it
+// stops next, who drives it and who rides in the car. Of an intercity car
+// (REQ-344): when the train comes and goes, and the newcomers in the car. The
+// facts come from TrainLists.
 
 #include "InspectorInternal.hpp"
 
@@ -17,6 +19,8 @@
 #include "RouteWalks.hpp"
 #include "TrainLists.hpp"
 #include "UiTheme.hpp"
+#include "mechapunk/sim/GameTime.hpp"
+#include "mechapunk/sim/Intercity.hpp"
 
 namespace mechapunk {
 namespace {
@@ -33,9 +37,111 @@ const char* DoingText(TrainDoing doing) {
     return "";
 }
 
+std::string DoingText(const IntercityFacts& facts) {
+    const char* platform = facts.platform == 0 ? "east" : "west";
+    switch (facts.doing) {
+        case IntercityDoing::Expected: return std::format("Comes at {}", sim::FormatClock(facts.arrives));
+        case IntercityDoing::Arriving:
+            return std::format("Coming in, at the {} platform at {}", platform, sim::FormatClock(facts.arrives));
+        case IntercityDoing::Standing:
+            return std::format("Standing at the {} platform until {}", platform, sim::FormatClock(facts.leaves));
+        case IntercityDoing::Leaving: return "Leaving the city";
+        case IntercityDoing::Gone:    return std::format("Left at {}", sim::FormatClock(facts.leaves));
+    }
+    return "";
+}
+
+// REQ-344
+std::optional<InspectorRequest> DrawIntercityCar(const TrainCar& car, const WorldFrame& frame, const CityView& city,
+                                                 bool& cameraLocked) {
+    std::optional<InspectorRequest> result;
+    const auto follow = [&](const std::optional<InspectorRequest>& link) {
+        if (link) {
+            result = link;
+        }
+    };
+    const double now = city.DrawnTick();
+    const auto& line = city.City().intercity;
+    const auto facts = line ? IntercityFactsOf(*line, frame.settings.intercity, car.train,
+                                               std::fmod(now, static_cast<double>(sim::kMinutesPerDay)))
+                            : std::nullopt;
+    if (!facts) {
+        ImGui::TextDisabled("This train is no more.");
+        return result;
+    }
+    Title(CarName(car));
+    follow(BuildingLink(city, city.City().centre->station, "Runs to "));
+    if (DrawCameraRows(city, cameraLocked)) {
+        result = InspectorRequest{.selection = SelectionOf(car), .jumpToTrain = car};
+    }
+    ImGui::TextUnformatted(DoingText(*facts).c_str());
+    ImGui::TextUnformatted("Cars, from the buffers:");
+    for (std::uint32_t number = 0; number < sim::kIntercitySeats.size(); ++number) {
+        ImGui::SameLine();
+        if (number == car.car) {
+            ImGui::Text("%u", number + 1);
+        } else {
+            follow(TrainLink({.line = car.line, .train = car.train, .car = number}, std::to_string(number + 1)));
+        }
+    }
+    theme::Section("Newcomers");
+    if (facts->doing == IntercityDoing::Leaving || facts->doing == IntercityDoing::Gone) {
+        ImGui::TextDisabled("all got off");
+        return result;
+    }
+    static const std::vector<NewcomerFrame> kNobody;
+    // Robots get off the train that stands, and no other.
+    static const std::vector<RobotFrame> kNoRobots;
+    const std::vector<Rider> riders =
+        NewcomersIn(frame.expected ? *frame.expected : kNobody,
+                    facts->doing == IntercityDoing::Standing ? frame.robots : kNoRobots, car, now);
+    ImGui::Text("%d seated in this car", static_cast<int>(std::ranges::count_if(riders, &Rider::settled)));
+    std::string heading;
+    for (const Rider& rider : riders) {
+        const std::string group = rider.settled ? "Seated" : "On their way out of it";
+        if (heading != group) {
+            heading = group;
+            ImGui::TextDisabled("%s", heading.c_str());
+        }
+        const std::string name = Name(frame, rider.robot);
+        if (rider.settled) {
+            ImGui::TextUnformatted(name.c_str());  // Has no page before it is in the city.
+        } else {
+            follow(RobotLink(name, ShowRobot(frame, city, rider.robot)));
+        }
+    }
+    return result;
+}
+
 }  // namespace
 
-std::optional<InspectorRequest> DrawTrainCar(const TrainCar& car, const WorldFrame& frame, const CityView& city) {
+// REQ-344
+std::optional<InspectorRequest> DrawStationTrains(const WorldFrame& frame, const CityView& city) {
+    std::optional<InspectorRequest> result;
+    const auto& line = city.City().intercity;
+    if (!line) {
+        return result;
+    }
+    theme::Section("Trains today");
+    const double minute = std::fmod(city.DrawnTick(), static_cast<double>(sim::kMinutesPerDay));
+    for (std::uint32_t train = 0;; ++train) {
+        const auto facts = IntercityFactsOf(*line, frame.settings.intercity, train, minute);
+        if (!facts) {
+            return result;
+        }
+        if (auto link = TrainLink({.line = kIntercityLine, .train = train}, std::format("Train {}", train + 1))) {
+            result = link;
+        }
+        ImGui::SameLine();
+        ImGui::TextDisabled("%s", DoingText(*facts).c_str());
+    }
+}
+
+std::optional<InspectorRequest> DrawTrainCar(const TrainCar& car, const WorldFrame& frame, const CityView& city,
+                                             bool& cameraLocked) {
+    if (IsIntercity(car)) {
+        return DrawIntercityCar(car, frame, city, cameraLocked);
+    }
     std::optional<InspectorRequest> result;
     const auto follow = [&](const std::optional<InspectorRequest>& link) {
         if (link) {
@@ -51,6 +157,9 @@ std::optional<InspectorRequest> DrawTrainCar(const TrainCar& car, const WorldFra
     }
     Title(CarName(car));
     follow(LineLink(car.line, "Runs on "));
+    if (DrawCameraRows(city, cameraLocked)) {
+        result = InspectorRequest{.selection = SelectionOf(car), .jumpToTrain = car};
+    }
     ImGui::TextUnformatted(DoingText(facts->doing));
     if (facts->station) {
         ImGui::SameLine();
@@ -67,10 +176,6 @@ std::optional<InspectorRequest> DrawTrainCar(const TrainCar& car, const WorldFra
     ImGui::SameLine();
     const TrainCar other{.line = car.line, .train = car.train, .car = 1 - car.car};
     follow(TrainLink(other, std::format("the other is car {}", other.car + 1)));
-    if (ImGui::SmallButton("Look at")) {
-        result = InspectorRequest{.selection = SelectionOf(car), .jumpToTrain = car};
-    }
-    ImGui::SetItemTooltip("Move the camera to this car and ride along until you move it");
 
     const auto robot = [&](sim::EntityId id) {
         follow(RobotLink(std::format("{}##rider{}", Name(frame, id), id.value), ShowRobot(frame, city, id)));

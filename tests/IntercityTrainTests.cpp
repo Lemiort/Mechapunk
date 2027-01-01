@@ -113,3 +113,22 @@ TEST(IntercityTrain, EveryDoorStandsInAnOpeningOfItsCar) {
     }
     EXPECT_EQ(next, IntercityDoors().size());
 }
+
+// REQ-344: the box of every car holds all that is drawn of it, and little more.
+TEST(IntercityTrain, AClickMeetsTheWholeCar) {
+    const IntercityPoses train = PosesOnStraight(glm::vec3(0.0F), kAhead);
+    for (std::size_t car = 0; car < train.size(); ++car) {
+        IntercityPoses alone = train;
+        for (std::size_t other = 0; other < alone.size(); ++other) {
+            alone.at(other).hidden = other != car;
+        }
+        const DrawBounds bounds = BoundsOf(IntercityDraws(alone, {}), BoundsOfModel);
+        const CarBox box = IntercityCarBox(car);
+        const float middle = train.at(car).position.z;
+        EXPECT_NEAR(bounds.minimum.x, box.low.x, 0.1F) << car;
+        EXPECT_NEAR(bounds.maximum.x, box.high.x, 0.1F) << car;
+        EXPECT_NEAR(bounds.maximum.y, box.high.y, 0.1F) << car;
+        EXPECT_NEAR(bounds.minimum.z - middle, box.low.z, 0.7F) << car;
+        EXPECT_NEAR(bounds.maximum.z - middle, box.high.z, 0.7F) << car;
+    }
+}

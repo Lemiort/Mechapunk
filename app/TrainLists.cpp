@@ -10,6 +10,8 @@
 
 #include "LineLists.hpp"
 #include "TrainPick.hpp"
+#include "mechapunk/sim/GameTime.hpp"
+#include "mechapunk/sim/Intercity.hpp"
 #include "mechapunk/sim/Timetable.hpp"
 
 namespace mechapunk {
@@ -32,6 +34,9 @@ TrainCar CarBooked(const sim::RouteStep& ride, const sim::City& city, const sim:
 }  // namespace
 
 std::string CarName(const TrainCar& car) {
+    if (IsIntercity(car)) {
+        return std::format("Intercity train {}, car {}", car.train + 1, car.car + 1);
+    }
     return std::format("{}, train {}, car {}", LineName(car.line), car.train + 1, car.car + 1);
 }
 
@@ -86,6 +91,50 @@ std::optional<TrainFacts> TrainFactsOf(const sim::City& city, const sim::Metro& 
         }
     }
     return facts;
+}
+
+std::optional<IntercityFacts> IntercityFactsOf(const sim::IntercityLine& line, const sim::IntercitySettings& settings,
+                                               std::uint32_t train, double minuteOfDay) {
+    const std::vector<std::uint32_t> arrivals = sim::IntercityArrivals(settings);
+    if (train >= arrivals.size()) {
+        return std::nullopt;
+    }
+    IntercityFacts facts{.platform = train % 2,
+                         .arrives = arrivals[train],
+                         .leaves = arrivals[train] + static_cast<std::uint32_t>(settings.standMinutes)};
+    const auto now = sim::IntercityTrainAt(line, settings, minuteOfDay);
+    if (!now || now->train != train) {
+        facts.doing = minuteOfDay < facts.arrives ? IntercityDoing::Expected : IntercityDoing::Gone;
+        return facts;
+    }
+    using Phase = sim::IntercityTrain::Phase;
+    facts.platform = now->platform;
+    facts.doing = now->phase == Phase::Arriving   ? IntercityDoing::Arriving
+                  : now->phase == Phase::Standing ? IntercityDoing::Standing
+                                                  : IntercityDoing::Leaving;
+    return facts;
+}
+
+std::vector<Rider> NewcomersIn(const std::vector<NewcomerFrame>& expected, const std::vector<RobotFrame>& robots,
+                               const TrainCar& car, double time) {
+    std::vector<Rider> riders;
+    const sim::Tick day = sim::DayNumber(static_cast<sim::Tick>(time));
+    for (const NewcomerFrame& newcomer : expected) {
+        if (newcomer.day == day && newcomer.train == car.train && newcomer.car == car.car) {
+            riders.push_back({.robot = newcomer.id, .place = newcomer.place, .settled = true});
+        }
+    }
+    for (const RobotFrame& robot : robots) {
+        if (!robot.route || robot.route->empty()) {
+            continue;
+        }
+        const sim::RouteStep& first = robot.route->front();
+        if (first.kind == sim::StepKind::Alight && first.car == car.car && time >= first.starts && time < first.ends) {
+            riders.push_back({.robot = robot.id, .place = first.place});
+        }
+    }
+    std::ranges::sort(riders, {}, [](const Rider& rider) { return std::pair{!rider.settled, rider.place}; });
+    return riders;
 }
 
 std::optional<RiddenCar> RiddenAt(const std::vector<sim::RouteStep>& route, const sim::City& city,

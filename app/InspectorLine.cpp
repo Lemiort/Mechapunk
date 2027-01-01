@@ -65,10 +65,9 @@ std::optional<InspectorRequest> DrawLine(const Selection& selection, const CityV
         follow(TrainLink(car, std::format("Train {}", train + 1)));
         ImGui::SameLine();
         if (ImGui::SmallButton(std::format("Look at##train{}", train).c_str())) {
-            result = InspectorRequest{.selection = selection,
-                                      .jumpToTrain = car};
+            result = InspectorRequest{.selection = SelectionOf(car), .jumpToTrain = car};
         }
-        ImGui::SetItemTooltip("Move the camera to this train and ride along until you move it");
+        ImGui::SetItemTooltip("Select this train and move the camera to it once");
     }
     theme::Section("Stations");
     for (std::size_t index = 0; index < facts.stations.size(); ++index) {

@@ -378,7 +378,7 @@ std::optional<InspectorRequest> DrawRobot(const RobotFrame& robot,
                                           const WorldFrame& frame,
                                           const CityView& city,
                                           const SimulationHost& host,
-                                          bool& following) {
+                                          bool& cameraLocked) {
     std::optional<InspectorRequest> result;
     const auto follow = [&](const std::optional<InspectorRequest>& link) {
         if (link) {
@@ -390,13 +390,10 @@ std::optional<InspectorRequest> DrawRobot(const RobotFrame& robot,
         ImGui::TextDisabled("Likes %s",
                             sim::InterestList(info->interests).c_str());
     }
-    if (ImGui::SmallButton("Look at")) {
+    if (DrawCameraRows(city, cameraLocked)) {
         result = InspectorRequest{.selection = ShowRobot(frame, city, robot.id),
                                   .jumpToRobot = true};
     }
-    ImGui::SameLine();
-    ImGui::Checkbox("Follow (F)", &following);
-    ImGui::SetItemTooltip("Keep the camera on this robot wherever it goes");
 
     switch (robot.activity) {
         case sim::RobotActivity::Resting: {
@@ -486,7 +483,7 @@ std::optional<InspectorRequest> DrawRobot(const RobotFrame& robot,
                         result = InspectorRequest{.selection = ShowRobot(frame, city, robot.id),
                                                   .jumpToTrain = ridden ? ridden->car : TrainCar{.line = leg.line, .train = leg.train}};
                     }
-                    ImGui::SetItemTooltip("Move the camera to the train and ride along until you move it");
+                    ImGui::SetItemTooltip("Move the camera to the train once");
                     break;
                 }
             }

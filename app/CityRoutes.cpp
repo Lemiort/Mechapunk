@@ -250,6 +250,7 @@ std::optional<CityView::Placement> CityView::FollowRoute(const RobotFrame& robot
             if (waiting) {
                 waiting->riding = true;
                 waiting->seated = true;
+                waiting->speed = 0.0F;
                 waiting->direction = SeatAtPlatform(current->platform, current->car, current->place).facing;
             }
             return waiting;
