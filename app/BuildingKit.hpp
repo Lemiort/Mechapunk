@@ -130,8 +130,8 @@ struct ModelSize {
 // A paint of its own, over the look of the piece's kind.
 enum class Paint : std::uint8_t {
     OfKind,
-    Panel,       // dark blue steel panels
-    PanelLight,  // the same, a shade lighter
+    Panel,       // dark blue steel
+    PanelLight,  // a shade lighter
     Dark,        // near black: grilles, the ground behind lights
     Red,
     Gold,
@@ -160,6 +160,7 @@ struct KitPiece {
     std::int8_t outward{};
     // Part of a door on the street: the cutaway shows it whole.
     bool door{false};
+    bool stair{false};  // Whole too. REQ-352
     // Where a street door stands in this pane, from its low end; none at 0, 0.
     float doorFrom{};
     float doorTo{};

@@ -137,8 +137,9 @@ std::vector<KitPiece> CutPieces(std::span<const KitPiece> pieces, std::uint32_t 
         const auto ornament = static_cast<std::size_t>(piece.ornament);
         const bool loaded = meshes.bounds.at(ornament).has_value();
         // An ornament cannot be cut: it goes with its floor, but the open
-        // floor keeps its furniture, and its street doors in their frames.
-        const bool whole = piece.kind == PieceKind::Furniture || piece.door;
+        // floor keeps its furniture, its street doors in their frames and its
+        // stair.
+        const bool whole = piece.kind == PieceKind::Furniture || piece.door || piece.stair;
         if (loaded && (piece.floor > open ||
                        (piece.floor == open && !whole))) {
             continue;

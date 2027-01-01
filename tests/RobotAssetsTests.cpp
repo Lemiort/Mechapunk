@@ -330,7 +330,8 @@ TEST(ShippedRobotAssets, EveryOutfitsFitsExist) {
     }
 }
 
-// The clips are the four baked from the CC0 libraries; the model folder's own
+// The clips are the four baked from the CC0 libraries and the two on stairs made
+// from their walk; the model folder's own
 // clips are named Anim_*.
 TEST(ShippedRobotAssets, HasNoClipOfTheModelFolder) {
     const SkinnedModelData clips =
@@ -341,7 +342,7 @@ TEST(ShippedRobotAssets, HasNoClipOfTheModelFolder) {
     }
     std::ranges::sort(names);
     EXPECT_EQ(names,
-              (std::vector<std::string>{"Lie", "Sit", "Stand", "Walk"}));
+              (std::vector<std::string>{"Lie", "Sit", "StairsDown", "StairsUp", "Stand", "Walk"}));
     for (const auto& entry : fs::recursive_directory_iterator(kFolder)) {
         EXPECT_FALSE(entry.path().filename().string().starts_with("Anim_"))
             << entry.path();

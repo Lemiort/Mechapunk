@@ -355,7 +355,7 @@ MetroPieces BelowPlatformPieces(const PlatformFrame& frame) {
         const Stairs stairs = StairsBeside(frame, end);
         // From the platform (`top`, though here it is below) up to the street.
         const vec3 rise = stairs.bottom - stairs.top;
-        const int steps = std::max(1, static_cast<int>(std::ceil(rise.y / (0.22F * kS))));
+        const int steps = stairs.steps;
         const vec3 width = frame.out * ((kStairsHalf - 0.05F) * kS);
         for (int step = 0; step < steps; ++step) {
             const vec3 from = stairs.top + (rise * (static_cast<float>(step) / static_cast<float>(steps))) - width;

@@ -65,6 +65,9 @@ struct NavPoint {
     glm::vec3 position{0.0F};
     std::uint32_t floor{};
     bool outside{false};  // On the pavement in front of the building.
+    // So many steps up the flight it is on; less than 0 off the stairs.
+    // REQ-352
+    float steps{-1.0F};
 };
 
 }  // namespace mechapunk

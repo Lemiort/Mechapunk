@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
+#include <span>
 #include <utility>
 #include <vector>
 
@@ -328,6 +329,7 @@ private:
             const float inner2 = stair.flipped ? stair.z2 + stair.band : stair.z2;
             const float zLow = std::min(stair.z1, stair.z2);
             const float zHigh = std::max(stair.z1, stair.z2) + stair.band;
+            const std::size_t first = pieces_.size();
             for (int step = 0; step < stair.flight; ++step) {
                 const float x = stair.x0 + (static_cast<float>(step) * kTread);
                 const float top = y0_ + (static_cast<float>(step + 1) * stair.rise);
@@ -344,6 +346,10 @@ private:
             Add({end, landing - 0.3F, zLow}, {end + kLanding, landing, zHigh}, PieceKind::Slab);
             Balustrade(end, end + kLanding, hall, landing);
             BalustradeZ(end + kLanding, zLow, zHigh, landing);
+            // REQ-352
+            for (KitPiece& piece : std::span{pieces_}.subspan(first)) {
+                piece.stair = true;
+            }
             // Round the well the stair comes up through: along its open side
             // and across its far end.
             if (well_.Width() > 0.0F) {

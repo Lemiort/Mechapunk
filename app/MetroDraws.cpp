@@ -283,9 +283,11 @@ Stairs StairsBeside(const PlatformFrame& frame, float end) {
     const float height = frame.middle.y;
     const vec3 base = vec3{frame.middle.x, 0.0F, frame.middle.z} + (frame.out * (kStairsAcross - (kTrackOffset * kS)));
     const vec3 top = base + (frame.along * (end * kPlatformHalfLength * kS)) + vec3{0.0F, height, 0.0F};
-    return {.top = top,
-            .bottom = base + (frame.along * (end * ((kPlatformHalfLength * kS) + (1.5F * std::abs(height))))) +
-                      vec3{0.0F, kStreetHeight, 0.0F}};
+    const vec3 bottom = base + (frame.along * (end * ((kPlatformHalfLength * kS) + (1.5F * std::abs(height))))) +
+                        vec3{0.0F, kStreetHeight, 0.0F};
+    // Steps a robot can climb. REQ-352
+    constexpr float kRise = 0.2F * kS;
+    return {.top = top, .bottom = bottom, .steps = std::max(1, static_cast<int>(std::ceil(std::abs(top.y - bottom.y) / kRise)))};
 }
 
 MetroPieces StationPieces(const PlatformFrame& frame) {
@@ -334,7 +336,6 @@ MetroPieces StationPieces(const PlatformFrame& frame) {
         const Stairs stairs = StairsBeside(frame, end);
         const vec3 run = vec3{stairs.top.x - stairs.bottom.x, 0.0F, stairs.top.z - stairs.bottom.z};
         const vec3 width = across * (0.8F * kS);
-        constexpr int kSteps = 16;
         // A stringer and a handrail on posts at each side.
         for (const float side : {-0.85F, 0.85F}) {
             const vec3 aside = across * (side * kS);
@@ -343,17 +344,17 @@ MetroPieces StationPieces(const PlatformFrame& frame) {
             const vec3 rail{0.0F, 0.9F * kS, 0.0F};
             Beam(pieces, stairs.bottom + aside + rail, stairs.top + aside + rail, 0.05F * kS, 0.05F * kS,
                           kRail);
-            for (int post = 0; post <= kSteps; post += 4) {
-                const vec3 foot = glm::mix(stairs.bottom, stairs.top, static_cast<float>(post) / kSteps) + aside;
+            for (int post = 0; post <= 4; ++post) {
+                const vec3 foot = glm::mix(stairs.bottom, stairs.top, static_cast<float>(post) / 4.0F) + aside;
                 Box(pieces, foot - vec3{0.025F * kS, 0.0F, 0.025F * kS},
                              foot + vec3{0.025F * kS, 0.9F * kS, 0.025F * kS}, kRail);
             }
         }
-        for (int step = 0; step < kSteps; ++step) {
-            const float t = static_cast<float>(step + 1) / static_cast<float>(kSteps);
+        for (int step = 0; step < stairs.steps; ++step) {
+            const float t = static_cast<float>(step + 1) / static_cast<float>(stairs.steps);
             const vec3 at = glm::mix(stairs.bottom, stairs.top, t);
             const vec3 a = at - width;
-            const vec3 b = at + (run / static_cast<float>(kSteps)) + width;
+            const vec3 b = at + (run / static_cast<float>(stairs.steps)) + width;
             Box(pieces, vec3{std::min(a.x, b.x), stairs.bottom.y, std::min(a.z, b.z)},
                          vec3{std::max(a.x, b.x), at.y, std::max(a.z, b.z)}, kTrackSteel);
         }

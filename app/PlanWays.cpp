@@ -69,17 +69,23 @@ glm::vec3 CoreHallOf(const LabFloorPlan& plan) {
 
 }  // namespace
 
+// REQ-352
 std::vector<NavPoint> StairPoints(const Stair& stair, std::uint32_t from, std::uint32_t to) {
     std::vector<NavPoint> way;
     if (stair.flight <= 0 || from == to) {
         return way;
     }
-    const auto add = [&](float x, float z, std::uint32_t level) {
-        way.push_back({.position = {x, 0.0F, z}, .floor = level, .outside = false});
+    const auto flight = static_cast<float>(stair.flight);
+    const float half = flight * stair.rise;
+    const auto add = [&](float x, float z, std::uint32_t level, float y, float steps) {
+        way.push_back({.position = {x, y, z}, .floor = level, .outside = false, .steps = steps});
     };
     // The stair's two ends: its foot at x0, where a flight starts and ends
     // on a floor, and its head at the run's east end, where the half landing
-    // stands; each flight's middle across its band.
+    // stands; each flight's middle across its band. A walker is as high as
+    // a step over its middle.
+    constexpr float kTurn = 0.5F;  // Out on a landing, to turn round.
+    const float tread = stair.run / flight * 0.5F;
     const float foot = stair.x0;
     const float head = stair.x0 + stair.run;
     const float zBand1 = stair.z1 + stair.band * 0.5F;
@@ -87,16 +93,19 @@ std::vector<NavPoint> StairPoints(const Stair& stair, std::uint32_t from, std::u
     const std::uint32_t top = std::max(from, to);
     const std::uint32_t bottom = std::min(from, to);
     // Down: onto the stair at each floor, down its flights to the half
-    // landing east and back to the floor below: its landing, each flight
-    // and the half landing in sequence, the half landing's points kept at the bottom floor
-    // because the way down crosses it. Up is the same points the other way.
-    add(foot, zBand2, top);
+    // landing east and back to the floor below, whose points they are. Up is
+    // the same the other way.
+    add(foot + tread, zBand2, top, 0.0F, 2.0F * flight);
     for (std::uint32_t level = top; level-- > bottom;) {
-        add(head, zBand2, level);
-        add(head, zBand1, level);
-        add(foot, zBand1, level);
+        add(head + tread, zBand2, level, half, flight);
+        add(head + kTurn, zBand2, level, half, -1.0F);
+        add(head + kTurn, zBand1, level, half, -1.0F);
+        add(head - tread, zBand1, level, half, flight);
+        add(foot - tread, zBand1, level, 0.0F, 0.0F);
         if (level > bottom) {
-            add(foot, zBand2, level);
+            add(foot - kTurn, zBand1, level, 0.0F, -1.0F);
+            add(foot - kTurn, zBand2, level, 0.0F, -1.0F);
+            add(foot + tread, zBand2, level, 0.0F, 2.0F * flight);
         }
     }
     if (from < to) {
@@ -250,9 +259,11 @@ void GrandStairDown(std::vector<NavPoint>& stops, const KitParams& params) {
     const LabRect& flight = kGrandStair.flight;
     const float x = (flight.x0 + flight.x1) * 0.5F;
     stops.push_back({.position = {x, 0.0F, kGrandStair.landing.z0}, .floor = 1});
-    stops.push_back({.position = {x, 0.0F, flight.z0}, .floor = 1});
-    stops.push_back({.position = {x, params.floorHeight, flight.z0}, .floor = 0});
-    stops.push_back({.position = {x, 0.0F, flight.z1}, .floor = 0});
+    // Half a tread before the steps, as in `StairPoints`.
+    const float half = kGrandStair.tread * 0.5F;
+    stops.push_back({.position = {x, 0.0F, flight.z0 + half}, .floor = 1});
+    stops.push_back({.position = {x, params.floorHeight, flight.z0 + half}, .floor = 0, .steps = static_cast<float>(kGrandStair.risers)});
+    stops.push_back({.position = {x, 0.0F, flight.z1 + half}, .floor = 0, .steps = 0.0F});
 }
 
 // The rest of a way from the core's hall of `floor`: down the stair to the
@@ -337,16 +348,22 @@ void LeaveCore(std::vector<NavPoint>& stops, const KitParams& params, const LabI
 // The way's points from the stops: each leg split so no step is kMaxStep or
 // longer, every point shifted from the plan's raw metres to lot-centred ones.
 // A leg's floor and its `outside` land on the leg's last point; a leg that
-// changes floor (a stair) keeps its start's floor until it arrives.
-std::vector<NavPoint> SubdivideWay(const std::vector<NavPoint>& stops, const glm::vec3& shift) {
+// changes floor keeps its start's floor until it arrives, but a flight of stairs
+// belongs to the floor below, and its points stand as high over that one.
+std::vector<NavPoint> SubdivideWay(const std::vector<NavPoint>& stops, const glm::vec3& shift, float floorHeight) {
     std::vector<NavPoint> way;
     for (std::size_t index = 0; index < stops.size(); ++index) {
         if (index == 0) {
-            way.push_back({.position = stops[0].position - shift, .floor = stops[0].floor, .outside = stops[0].outside});
+            way.push_back({.position = stops[0].position - shift, .floor = stops[0].floor, .outside = stops[0].outside, .steps = stops[0].steps});
             continue;
         }
-        const NavPoint& from = stops[index - 1];
+        NavPoint from = stops[index - 1];
         const NavPoint& to = stops[index];
+        const bool climbs = from.steps >= 0.0F && to.steps >= 0.0F;
+        if (climbs && from.floor > to.floor) {
+            from.position.y += static_cast<float>(from.floor - to.floor) * floorHeight;
+            from.floor = to.floor;
+        }
         const glm::vec3 delta = to.position - from.position;
         const float length = std::sqrt((delta.x * delta.x) + (delta.z * delta.z));
         const int pieces = length >= kMaxStep ? static_cast<int>(std::floor(length / (kMaxStep * 0.5F))) + 1 : 1;
@@ -354,7 +371,10 @@ std::vector<NavPoint> SubdivideWay(const std::vector<NavPoint>& stops, const glm
             const float t = static_cast<float>(piece) / static_cast<float>(pieces);
             way.push_back({.position = (from.position + (delta * t)) - shift,
                            .floor = piece == pieces ? to.floor : from.floor,
-                           .outside = to.outside && piece == pieces});
+                           .outside = to.outside && piece == pieces,
+                           .steps = piece == pieces ? to.steps
+                                    : climbs        ? std::lerp(from.steps, to.steps, t)
+                                                    : -1.0F});
         }
     }
     return way;
@@ -422,7 +442,7 @@ std::vector<NavPoint> WayOut(const KitParams& params, const LabInterior& interio
     const bool streetShop = IsShop(unit.kind) && floor == 0 && plan.corridor;
     if (streetShop) {
         StepOut(stops, params, plan, StreetSpotFor(params, unit.doorX, kDoorHalf));
-        return SubdivideWay(stops, shift);
+        return SubdivideWay(stops, shift, params.floorHeight);
     }
 
     // The pavement, out of a door of the unit's own.
@@ -481,7 +501,7 @@ std::vector<NavPoint> WayOut(const KitParams& params, const LabInterior& interio
                     }
                 }
                 pavement(start.x);
-                return SubdivideWay(stops, shift);
+                return SubdivideWay(stops, shift, params.floorHeight);
             }
             const glm::vec3 before{coreMiddle, 0.0F, core.z1 + 0.8F};
             const glm::vec3 turn{open ? start.x : unit.doorX, 0.0F, before.z};
@@ -510,7 +530,7 @@ std::vector<NavPoint> WayOut(const KitParams& params, const LabInterior& interio
             add(CoreHallOf(plan), floor);
             LeaveCore(stops, params, interior, plan, floor);
         }
-        return SubdivideWay(stops, shift);
+        return SubdivideWay(stops, shift, params.floorHeight);
     }
 
     // A corridor floor: the unit's door onto the corridor, the corridor (and a
@@ -623,7 +643,7 @@ std::vector<NavPoint> WayOut(const KitParams& params, const LabInterior& interio
         }
     }
     LeaveCore(stops, params, interior, plan, floor);
-    return SubdivideWay(stops, shift);
+    return SubdivideWay(stops, shift, params.floorHeight);
 }
 
 std::optional<float> StreetDoorOf(const KitParams& params, const LabInterior& interior) {
@@ -669,11 +689,11 @@ std::vector<NavPoint> WayFromCore(const KitParams& params, const LabInterior& in
         const float middle = (inside.x0 + inside.x1) * 0.5F;
         stops.push_back({.position = {middle, 0.0F, (inside.z0 + inside.z1) * 0.5F}, .floor = floor});
         StepOut(stops, params, plan, StreetSpotFor(params, middle, kDoorHalf));
-        return SubdivideWay(stops, LotShift(params));
+        return SubdivideWay(stops, LotShift(params), params.floorHeight);
     }
     stops.push_back({.position = CoreHallOf(plan), .floor = floor});
     LeaveCore(stops, params, interior, plan, floor);
-    return SubdivideWay(stops, LotShift(params));
+    return SubdivideWay(stops, LotShift(params), params.floorHeight);
 }
 
 }  // namespace mechapunk

@@ -51,10 +51,11 @@ public:
     // A robot at `position`, facing `yawDegrees` about +Y, `scale` world
     // units a metre. A walker's legs follow how far it has moved since the
     // last picture. One that has no look or clip is not drawn. In uniform
-    // it is dressed as a courier, else in its own clothes.
-    // REQ-284, REQ-328
+    // it is dressed as a courier, else in its own clothes. On stairs it is
+    // `steps` up them.
+    // REQ-284, REQ-328, REQ-352
     void Add(std::uint64_t id, RobotAct act, glm::vec3 position,
-             float yawDegrees, float scale, bool selected, RobotOutfit outfit = {});
+             float yawDegrees, float scale, bool selected, RobotOutfit outfit = {}, float steps = 0.0F);
     // The bags of those added since `Begin`.
     [[nodiscard]] const std::vector<CarriedBag>& Bags() const noexcept { return bags_; }
     // Queues those added since `Begin` that a picture from `camera` needs.

@@ -18,6 +18,9 @@ struct WalkPoint {
     float spread;  // How far robots fan out across the street, 0 to 1.
     sim::EntityId building;  // None outdoors.
     std::uint32_t floor;
+    // So many steps up the flight it is on; less than 0 off the stairs.
+    // REQ-352
+    float steps{-1.0F};
 };
 
 // The floor of a robot `t` of the way from a point on floor `from` to one on

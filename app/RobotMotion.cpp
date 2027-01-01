@@ -26,6 +26,10 @@ std::string_view RobotClipName(RobotAct act) {
             return "Sit";
         case RobotAct::Lying:
             return "Lie";
+        case RobotAct::ClimbingUp:
+            return "StairsUp";
+        case RobotAct::ClimbingDown:
+            return "StairsDown";
     }
     return "Stand";
 }
@@ -46,6 +50,10 @@ float RobotWalkRounds(float metres, float stride, float seconds,
 float RobotClipTime(RobotAct act, std::uint64_t id, const RobotTime& time) {
     if (time.clipSeconds <= 0.0F) {
         return 0.0F;
+    }
+    if (act == RobotAct::ClimbingUp || act == RobotAct::ClimbingDown) {
+        const float rounds = time.steps * (act == RobotAct::ClimbingUp ? 0.5F : -0.5F);
+        return (rounds - std::floor(rounds)) * time.clipSeconds;
     }
     const double rounds = act == RobotAct::Walking
                               ? time.rounds

@@ -414,6 +414,8 @@ MODULES = {
     "robot-look": ["app/RobotLook.hpp", "app/RobotLook.cpp",
                    "tests/RobotLookTests.cpp"],
     "robot-hand": ["app/RobotHand.hpp", "app/RobotHand.cpp", "app/RobotMotion.hpp", "tests/RobotHandTests.cpp"],
+    "stair-steps": ["app/RobotMotion.hpp", "app/RobotHand.hpp", "app/WalkPoint.hpp", "app/PlanWays.hpp",
+                    "scripts/robot_stair_clips.py", "tests/StairStepsTests.cpp"],
     "robot-store": ["app/RobotStore.hpp", "app/RobotStore.cpp"],
     "robot-pictures": ["app/RobotPictures.hpp", "app/RobotPictures.cpp",
                        "tests/RobotPicturesTests.cpp"],

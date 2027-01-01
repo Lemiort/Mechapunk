@@ -1,14 +1,16 @@
 # REQ-277
-"""Puts the four movements of the CC0 libraries onto the robots' skeleton and
-writes clips.glb, as specs/004-animated-robots/contracts/robot-assets.md
+"""Puts the four movements of the CC0 libraries onto the robots' skeleton, makes
+those on stairs from the walk (robot_stair_clips.py) and writes clips.glb, as specs/004-animated-robots/contracts/robot-assets.md
 describes. Runs in Blender on the master model, which is only read:
 
     blender -b <model>/robot_rigged.blend --python scripts/make_robot_clips.py
         -- <model> <UAL1_Standard.glb> <UAL1_Standard_RM.glb>
-           <UAL2_Standard.glb> <out> [--check]
+           <UAL2_Standard.glb> <out> [--check] [--stairs]
 
 <out> holds the catalogue.json of pack_robot_parts.py, which gets the walk's
 stride. --check also renders each clip on the four bodies into <out>/../check.
+--stairs makes only those on stairs anew and puts them into the clips.glb that
+is there: the skirts of the others would come out a little different.
 The model's own scripts (<model>/source/export) do the retargeting, the
 pistons and the skirt bones.
 """
@@ -22,16 +24,19 @@ from mathutils import Matrix, Quaternion, Vector
 
 ARGS = sys.argv[sys.argv.index("--") + 1:]
 CHECK = "--check" in ARGS
+STAIRS_ONLY = "--stairs" in ARGS
 MODEL, UAL1, UAL1_RM, UAL2, OUT = [os.path.abspath(a) for a in ARGS
-                                   if a != "--check"]
+                                   if a not in ("--check", "--stairs")]
 EXPORT = os.path.join(MODEL, "source", "export")
 if os.path.commonpath([OUT, MODEL]) == MODEL:
     sys.exit("the output must not be inside the model folder")
 sys.path.insert(0, EXPORT)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import explib  # noqa: E402  (the model's own helpers)
 from explib import *  # noqa: E402,F401,F403
 from pokefix import patch_swing  # noqa: E402
+from robot_stair_clips import climb  # noqa: E402
 
 CLIPS = (("Walk", UAL1, "Walk_Loop"), ("Stand", UAL1, "Idle_Loop"),
          ("Sit", UAL1, "Sitting_Idle_Loop"), ("Lie", UAL2, "LayToIdle"))
@@ -128,7 +133,7 @@ def stride():
     return Vector((travel.x, travel.y, 0)).length * scale
 
 
-# ---------- one clips.glb from the four exports ----------
+# ---------- one clips.glb from the exports ----------
 def read_glb(path):
     with open(path, "rb") as file:
         data = file.read()
@@ -224,6 +229,20 @@ def write_clips(paths, out):
     for path in paths[1:]:
         merge_clip(gltf, binary, path)
     add_stand_in(gltf, binary)
+    write_glb(gltf, binary, out)
+
+
+def replace_clips(names, paths, out):
+    """Puts these clips into `out` in place of its own of the same names."""
+    gltf, binary = read_glb(out)
+    gltf["animations"] = [a for a in gltf["animations"]
+                          if a["name"] not in names]
+    for path in paths:
+        merge_clip(gltf, binary, path)
+    write_glb(gltf, binary, out)
+
+
+def write_glb(gltf, binary, out):
     while len(binary) % 4:
         binary.append(0)
     gltf["buffers"] = [{"byteLength": len(binary)}]
@@ -294,6 +313,10 @@ def main():
     actions = {name: retargeted(name, path, want)
                for name, path, want in CLIPS}
     hold_first_frame(actions["Lie"])
+    for name, up in (("StairsUp", True), ("StairsDown", False)):
+        actions[name] = climb(explib.rig, explib.play, actions["Walk"], name, up)
+    if STAIRS_ONLY:
+        actions = {n: a for n, a in actions.items() if n.startswith("Stairs")}
     walk_stride = stride()
 
     # The bake of one clip is the model's own, as export_animations.py has it.
@@ -314,11 +337,18 @@ def main():
         paths.append(f"{parts}/{name}.glb")
         # Lying, the simulated cloth is thrown up; it follows the hips.
         space["bake_clip"](name, action, paths[-1], name != "Lie")
-    write_clips(paths, os.path.join(OUT, "clips.glb"))
+    clips = os.path.join(OUT, "clips.glb")
+    if STAIRS_ONLY:
+        replace_clips(list(actions), paths, clips)
+    else:
+        write_clips(paths, clips)
     for path in paths:
         os.remove(path)
     os.rmdir(parts)
 
+    if STAIRS_ONLY:
+        print("## clips done", flush=True)
+        return
     catalogue = os.path.join(OUT, "catalogue.json")
     with open(catalogue, encoding="utf-8") as file:
         listing = json.load(file)

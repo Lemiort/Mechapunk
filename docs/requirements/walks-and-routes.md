@@ -2,7 +2,7 @@
 
 How robots get around: booked routes, walks, boarding, elevators and the route view.
 
-REQ coverage: REQ-079..REQ-088, REQ-160..REQ-162, REQ-340, REQ-341, REQ-349.
+REQ coverage: REQ-079..REQ-088, REQ-160..REQ-162, REQ-340, REQ-341, REQ-349, REQ-352, REQ-353.
 
 ## Implemented rules
 
@@ -22,6 +22,8 @@ REQ coverage: REQ-079..REQ-088, REQ-160..REQ-162, REQ-340, REQ-341, REQ-349.
 - REQ-340 | The camera stays with a followed robot inside buildings (user, 2027-01-01: it stopped at the entrance until the robot had reached its room). `CityView::PlaceOf` tells the building and floor a robot is on, walking or not; `FollowedFloor` opens that floor, goes on to the next with the robot and closes the building when it is outdoors. In a lift a robot is on each floor it passes, not on the lower of the two. A building opened has furniture to walk round, which can put a walker at the door back outside, so one just opened stays open for 0.1 minutes. Tried on 240 trips of two cities, 60 pictures a minute: the robot was drawn in every one, and opening a building took 6 to 7 ms on average, 97 at most. | app/Selection.hpp, app/GameSelection.cpp, app/CityRobots.cpp, app/WalkPoint.hpp, tests/SelectionTests.cpp
 - REQ-341 | No leap at steps without time. The simulation gives no time to the way through a shop's street door and to some station stairs, so a robot vanished at the street corner and stood in the shop, up to 105 m on. `SpanOf` walks such steps together with the step on foot before them, else with the next that has time; those left after the last ride have until the robot arrives. Only the drawing: the saved routes and their times are as they were. | app/StepSpan.hpp, app/CityRoutes.cpp, tests/StepSpanTests.cpp
 - REQ-349 | Lifts are seen, and riders go with them (user, 2027-01-01: a robot in a dormitory rose by itself). Every floor with a core in a building with lifts has a shaft (`LiftShaftsOf`, used by the walls, the ways and the cars): 2.2 m wide, or as wide as the core leaves beside its stair, at least 1.3 m; a building planned with one lift but run with two cars has the second shaft across the hall where that leaves 2 m, else the cars share one. A rider waits at the doors, steps in while they stand open and is as high as its car (`LiftRideAt`, `sim::CarFloorAt`) until it steps out, round the shaft's walls. The cars and sliding doors are drawn on the open floor. Floors without a core have no shaft: cinemas, and the halls of theaters and City Hall.
+- REQ-352 | Robots climb stairs (user, 2027-01-01: the walk was played on them, and the way dropped a whole storey on one flight). `StairPoints` gives the half landing its true height and every flight its count of steps, and over the middle of a step a walker is as high as the step; a platform's stairs (`PushStairs`) have steps of 20 cm at most and are walked likewise. Going up or down steps a robot plays `StairsUp` or `StairsDown` (`RobotAct::ClimbingUp`, `ClimbingDown`); the time into the clip is the count of steps, two a round, so its feet stand on them. Steps nobody counted (the central station) are taken as 18 cm high. The open floor shows its stair whole past the cut (`KitPiece::stair`). Robots indoors stand on the floor's covering, 0.32 m over the storey's bottom; they stood 12 cm in it. | Done
+- REQ-353 | Who is carried or waits stands (user, 2027-01-01: legs walked in a moving lift). `ActOnTheWay`: a robot without speed of its own - in a lift, at its doors, on a platform - stands; getting in and out it walks. | Done
 
 ## Pending user checks
 

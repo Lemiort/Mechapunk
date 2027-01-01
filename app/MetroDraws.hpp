@@ -48,6 +48,7 @@ struct PlatformFrame {
 struct Stairs {
     glm::vec3 top;
     glm::vec3 bottom;
+    int steps{1};
 };
 
 // On a roof, in meters across the line from its middle: the lead track on to

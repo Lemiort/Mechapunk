@@ -253,6 +253,8 @@ private:
         bool riding{false};
         bool seated{false};
         float speed{};  // On its walk, in world units a minute.
+        int climb{0};   // 1 up stairs, -1 down; `steps` up them. REQ-352
+        float steps{};
     };
     // Where a train is: the middle of its two cars on the track, and the
     // way it faces. Namespace types shared with the route code.

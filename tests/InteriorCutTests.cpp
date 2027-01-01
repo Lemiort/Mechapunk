@@ -70,6 +70,12 @@ TEST(InteriorCut, TheCutKeepsTheOpenFloorAtOrUnderTheCut) {
     EXPECT_EQ(shown[2].kind, mechapunk::PieceKind::Furniture);
     EXPECT_EQ(shown[2].maximum.y, 2.0F);
 
+    // The stair stays whole for those who climb it. REQ-352
+    const std::vector<mechapunk::KitPiece> step{{.minimum = {0.0F, cut + 1.0F, 0.0F}, .maximum = {1.0F, cut + 1.3F, 1.0F},
+                                                 .kind = mechapunk::PieceKind::Slab, .floor = 1, .stair = true}};
+    EXPECT_EQ(mechapunk::CutPieces(step, open, params, mechapunk::KitMeshes{}).size(), 1U);
+    EXPECT_TRUE(mechapunk::CutPieces(step, 0, params, mechapunk::KitMeshes{}).empty());
+
     // An ornament with a loaded mesh cannot be cut: it goes with its floor,
     // but the open floor keeps its furniture.
     mechapunk::KitMeshes meshes;

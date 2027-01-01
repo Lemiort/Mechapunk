@@ -86,6 +86,8 @@ Code and tests carry bare tags (`// REQ-XXX` in C++, `# REQ-XXX` in scripts); `r
 | REQ-349 | Lifts are seen, and riders go with them | Done | walks-and-routes.md |
 | REQ-350 | Props look like what they are | Done | goods-and-trade.md |
 | REQ-351 | Skip to a robot's next event | Done | ui-and-chronicle.md |
+| REQ-352 | Robots climb stairs, their feet on the steps | Done | walks-and-routes.md |
+| REQ-353 | Who is carried or waits stands | Done | walks-and-routes.md |
 | REQ-280 | AR4 - All parts packed and in the repository, with credits | Implemented | animated-robots.md |
 | REQ-281 | AR5 - Loading the parts, and the crowds that draw them | Implemented | animated-robots.md |
 | REQ-282 | AR6 - The city shows them: streets, trains, floors, movement, selection | Implemented | animated-robots.md |

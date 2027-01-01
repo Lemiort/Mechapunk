@@ -217,6 +217,7 @@ add_executable(
     ../app/BootAssets.cpp
     ../app/KitPlans.cpp
     RobotHandTests.cpp
+    StairStepsTests.cpp
     ../app/RobotHand.cpp
     ../app/RobotStore.cpp
     ../app/MaterialPalette.cpp

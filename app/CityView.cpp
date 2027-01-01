@@ -586,11 +586,9 @@ void CityView::Submit(RenderQueue& queue, const WorldFrame& frame,
         const bool selected = robot.id == selection.robot;
         const float yaw = glm::degrees(std::atan2(direction.x, direction.z));
         // REQ-282
-        const RobotAct act = !placed->riding   ? RobotAct::Walking
-                             : placed->seated ? RobotAct::Sitting
-                                              : RobotAct::Standing;
+        const RobotAct act = ActOnTheWay(placed->seated, placed->riding, placed->speed, placed->climb);
         if (cast != nullptr) {
-            cast->Add(robot.id.value, act, position, yaw, scale, selected, OutfitOf(robot));
+            cast->Add(robot.id.value, act, position, yaw, scale, selected, OutfitOf(robot), placed->steps);
         }
         robotMarkers_.push_back(
             {.id = robot.id,

@@ -25,6 +25,7 @@
 // track to the platform, which is the side its stairs stand on.
 
 #include <algorithm>
+#include <array>
 #include <cstdint>
 #include <cstring>
 #include <optional>
@@ -307,6 +308,7 @@ inline std::size_t LandingOf(const std::span<const WalkPoint>& way,
 inline void PushPoint(std::vector<WalkPoint>& walk, WalkPoint point) {
     if (!walk.empty() &&
         glm::distance(walk.back().position, point.position) < 1e-3F) {
+        walk.back().steps = std::max(walk.back().steps, point.steps);
         return;
     }
     walk.push_back(point);
@@ -321,11 +323,34 @@ inline void PushNode(std::vector<WalkPoint>& walk, glm::vec3 position) {
 }
 
 // A point walked exactly: inside a building, on a platform, in a car.
-inline void PushDeck(std::vector<WalkPoint>& walk, glm::vec3 position) {
+inline void PushDeck(std::vector<WalkPoint>& walk, glm::vec3 position, float steps = -1.0F) {
     PushPoint(walk, {.position = position,
                      .spread = 0.0F,
                      .building = sim::EntityId{},
-                     .floor = 0U});
+                     .floor = 0U,
+                     .steps = steps});
+}
+
+// A platform's stairs, to the platform or from it. Over the middle of a step a
+// walker is as high as the step, so at either end the first is half a tread in.
+// REQ-352
+inline void PushStairs(std::vector<WalkPoint>& walk, const Stairs& stairs, bool toPlatform) {
+    const auto steps = static_cast<float>(stairs.steps);
+    const bool above = stairs.top.y > stairs.bottom.y;
+    const glm::vec3 step = (stairs.top - stairs.bottom) / steps;
+    const glm::vec3 half{step.x * 0.5F, 0.0F, step.z * 0.5F};
+    std::array<std::pair<glm::vec3, float>, 4> points{{
+        {stairs.bottom, -1.0F},
+        {stairs.bottom + half, above ? 0.0F : steps},
+        {stairs.top - half - glm::vec3{0.0F, step.y, 0.0F}, above ? steps - 1.0F : 1.0F},
+        {stairs.top, above ? steps : 0.0F},
+    }};
+    if (!toPlatform) {
+        std::ranges::reverse(points);
+    }
+    for (const auto& [position, at] : points) {
+        PushDeck(walk, position, at);
+    }
 }
 
 // The points of `way` from one index to the other, both ends walked, out of
@@ -534,13 +559,7 @@ void OwnPoints(std::vector<WalkPoint>& walk, const sim::City& city,
             }
             const Stairs stairs =
                 StairsOf(city, step.platform, step.end == 1U ? 1.0F : -1.0F);
-            if (step.up) {
-                PushDeck(walk, stairs.bottom);
-                PushDeck(walk, stairs.top);
-            } else {
-                PushDeck(walk, stairs.top);
-                PushDeck(walk, stairs.bottom);
-            }
+            PushStairs(walk, stairs, step.up);
             break;
         }
         case sim::StepKind::Wait: {
@@ -586,15 +605,14 @@ void OwnPoints(std::vector<WalkPoint>& walk, const sim::City& city,
                 const Stairs down =
                     StairsOf(city, PlatformOf(city, route[index - 1U], false),
                              AlightingEndOf(route, index - 1U));
-                PushDeck(walk, down.bottom);
+                PushStairs(walk, down, false);
             }
             if (index + 1U < route.size() &&
                 route[index + 1U].kind == sim::StepKind::Ride) {
                 const Stairs up =
                     StairsOf(city, PlatformOf(city, route[index + 1U], true),
                              BoardingEndOf(route, index + 1U));
-                PushDeck(walk, up.bottom);
-                PushDeck(walk, up.top);
+                PushStairs(walk, up, true);
             }
             break;
         }

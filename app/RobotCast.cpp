@@ -39,7 +39,7 @@ void RobotCast::Begin(float frameSeconds, bool paused,
 }
 
 void RobotCast::Add(std::uint64_t id, RobotAct act, glm::vec3 position,
-                    float yawDegrees, float scale, bool selected, RobotOutfit outfit) {
+                    float yawDegrees, float scale, bool selected, RobotOutfit outfit, float steps) {
     if (store_ == nullptr || store_->Crowds() == nullptr ||
         directory_ == nullptr) {
         return;
@@ -77,7 +77,8 @@ void RobotCast::Add(std::uint64_t id, RobotAct act, glm::vec3 position,
         act, id,
         {.rounds = gait.rounds,
          .seconds = seconds_,
-         .clipSeconds = clipSeconds});
+         .clipSeconds = clipSeconds,
+         .steps = steps});
     drawn_.push_back({.id = id,
                       .look = found->second,
                       .place = position + (forward * (RobotClipShift(act) * scale)),

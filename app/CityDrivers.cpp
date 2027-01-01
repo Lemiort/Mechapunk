@@ -26,6 +26,7 @@
 #include "mechapunk/sim/Venues.hpp"
 
 #include "CityViewInternal.hpp"
+#include "RouteWalks.hpp"
 #include "Sockets.hpp"
 
 namespace mechapunk {
@@ -254,8 +255,7 @@ std::optional<CityView::Placement> CityView::DriverPlacement(const RobotFrame& r
                              .building = {},
                              .floor = 0});
         }
-        exact(stairs.bottom);
-        exact(stairs.top);
+        route_detail::PushStairs(walk_, stairs, true);
         exact(platform);
     };
     // Through the front door of the train standing at the platform, to the cab.
@@ -289,10 +289,18 @@ std::optional<CityView::Placement> CityView::DriverPlacement(const RobotFrame& r
         // and walking back through the train to the other cab, facing the
         // way it walks; seated again there once the train is turned.
         if (!state.turned && state.cabAhead < 1.0) {
+            // It stands while the train brakes, then goes from cab to cab.
+            sim::TrainState from = state;
+            sim::TrainState to = state;
+            from.cabAhead = 1.0;
+            to.cabAhead = -1.0;
+            const double before = metro_.TrainAt(plan->line, run.train, time - kSpeedMinutes).cabAhead;
+            const auto pace = static_cast<float>(std::abs(state.cabAhead - before) / (2.0 * kSpeedMinutes));
             return Placement{.position = CabOf(plan->line, state),
                              .direction = -forward,
                              .building = {},
-                             .aboard = true};
+                             .aboard = true,
+                             .speed = glm::distance(CabOf(plan->line, from), CabOf(plan->line, to)) * pace};
         }
         return Placement{.position = CabOf(plan->line, state),
                          .direction = forward * (state.cabAhead >= 0.0 ? 1.0F : -1.0F),

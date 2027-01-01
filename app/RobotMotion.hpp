@@ -8,7 +8,20 @@
 
 namespace mechapunk {
 
-enum class RobotAct : std::uint8_t { Walking, Standing, Sitting, Lying };
+enum class RobotAct : std::uint8_t { Walking, Standing, Sitting, Lying, ClimbingUp, ClimbingDown };
+
+// What a robot on its way does. One that is carried or waits - in a lift, at its
+// doors, for a train - stands. `climb`: 1 up stairs, -1 down.
+// REQ-352, REQ-353
+[[nodiscard]] constexpr RobotAct ActOnTheWay(bool seated, bool riding, float speed, int climb) {
+    if (seated) {
+        return RobotAct::Sitting;
+    }
+    if (riding || speed <= 0.0F) {
+        return RobotAct::Standing;
+    }
+    return climb > 0 ? RobotAct::ClimbingUp : climb < 0 ? RobotAct::ClimbingDown : RobotAct::Walking;
+}
 
 // The clip's name in clips.glb.
 [[nodiscard]] std::string_view RobotClipName(RobotAct act);
@@ -33,10 +46,14 @@ struct RobotTime {
     // Real seconds the city has run, standing still while it is paused.
     double seconds{};
     float clipSeconds{};
+    // So many steps up the stairs it is on.
+    float steps{};
 };
 
 // The time into the clip: walkers by their rounds, the others by the clock.
-// Robots differ by their id.
+// Robots differ by their id. On stairs the steps alone tell it, two a round, so
+// that the feet are on them: the left one on the even, the right one on the odd.
+// REQ-352
 [[nodiscard]] float RobotClipTime(RobotAct act, std::uint64_t id,
                                   const RobotTime& time);
 

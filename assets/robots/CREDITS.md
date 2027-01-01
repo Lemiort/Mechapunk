@@ -18,4 +18,7 @@ Changed by `scripts/make_robot_clips.py`: retargeted to the robot's skeleton,
 cut to `Walk`, `Stand`, `Sit` and `Lie`, and the skirt and coat bones baked
 for all but `Lie`.
 
+`StairsUp` and `StairsDown` are made from `Walk` by
+`scripts/robot_stair_clips.py`: its arms and back, with the legs set on steps.
+
 No Mixamo clip is included. The skeleton's bone names follow Mixamo's naming.

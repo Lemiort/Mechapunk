@@ -99,7 +99,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | view-lights | 18k | `CityView.hpp`, `CityViewInternal.hpp`, `CityLights.cpp`, `CitySky.cpp`, `CityInteriorsLights.cpp`, `SkyLights.hpp` |
 | view-massing | 16k | `CityView.hpp`, `CityViewInternal.hpp`, `CityMassing.cpp`, `BuildingPlan.hpp`, `KitLook.hpp` |
 | site-style | 11k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `City.hpp`, `SiteStyleTests.cpp` |
-| view-robots | 20k | `CityView.hpp`, `CityViewInternal.hpp`, `CityRobots.cpp`, `Metro.hpp` |
+| view-robots | 21k | `CityView.hpp`, `CityViewInternal.hpp`, `CityRobots.cpp`, `Metro.hpp` |
 | view-drivers | 20k | `CityView.hpp`, `CityViewInternal.hpp`, `CityDrivers.cpp`, `DriverPlan.hpp`, `Metro.hpp` |
 | floor-rooms | 23k | `FloorRooms.hpp`, `FloorRooms.cpp`, `FloorRoomsTests.cpp`, `Interior.hpp`, `InteriorCut.hpp`, `BuildingKit.hpp`, `LabPlan.hpp`, `Props.hpp`, `City.hpp` |
 | plan-ways | 24k | `PlanWays.hpp`, `PlanWays.cpp`, `PlanWaysTests.cpp`, `PlanDetours.hpp`, `Interior.hpp`, `LabPlan.hpp`, `KitPlan.hpp` |
@@ -148,6 +148,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | ui | 20k | `main.cpp`, `Game.hpp`, `GameWindow.cpp`, `GameSelection.cpp`, `GamePanels.cpp`, `GameLookAt.cpp`, `SimulationHost.hpp`, `Platform.hpp` |
 | simulation-host | 21k | `PublishPolicy.hpp`, `SimulationHost.hpp`, `SimulationHost.cpp`, `PublishPolicyTests.cpp`, `SimulationHostTests.cpp` |
 | skip-tests | 7k | `PublishPolicy.hpp`, `SimulationHost.hpp`, `SkipTests.cpp` |
+| stair-steps | 6k | `RobotMotion.hpp`, `RobotHand.hpp`, `WalkPoint.hpp`, `PlanWays.hpp`, `robot_stair_clips.py`, `StairStepsTests.cpp` |
 | startup | 9k | `Startup.hpp`, `Startup.cpp`, `UserData.hpp`, `Platform.hpp`, `UserDataTests.cpp` |
 | loading-screen | 1k | `LoadingScreen.hpp`, `LoadingScreen.cpp` |
 | menu | 7k | `Version.hpp`, `MainMenu.hpp`, `MainMenu.cpp`, `MenuTests.cpp` |
@@ -208,14 +209,14 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | construction-sites | 17k | `Construction.hpp`, `ConstructionSites.cpp`, `ConstructionRules.hpp`, `World.hpp` |
 | construction-workplace-redevelopment | 24k | `Construction.hpp`, `ConstructionWorkplaceRedevelopment.cpp`, `ConstructionRules.hpp`, `World.hpp`, `ConstructionWorkplaceRedevelopmentTests.cpp` |
 | robot-assets | 9k | `RobotAssets.hpp`, `RobotAssets.cpp`, `RobotAssetsTests.cpp` |
-| robot-motion | 1k | `RobotMotion.hpp`, `RobotMotion.cpp`, `RobotMotionTests.cpp` |
+| robot-motion | 2k | `RobotMotion.hpp`, `RobotMotion.cpp`, `RobotMotionTests.cpp` |
 | robot-cast | 2k | `RobotCast.hpp`, `RobotCast.cpp` |
 | robot-look | 7k | `RobotLook.hpp`, `RobotLook.cpp`, `RobotLookTests.cpp` |
 | robot-store | 3k | `RobotStore.hpp`, `RobotStore.cpp` |
 | robot-hand | 2k | `RobotHand.hpp`, `RobotHand.cpp`, `RobotMotion.hpp`, `RobotHandTests.cpp` |
 | robot-pictures | 4k | `RobotPictures.hpp`, `RobotPictures.cpp`, `RobotPicturesTests.cpp` |
 | robot-crowds | 6k | `RobotCrowds.hpp`, `RobotCrowds.cpp`, `RobotCrowdsTests.cpp` |
-| robot-pack | 8k | `pack_robot_parts.py`, `make_robot_clips.py` |
+| robot-pack | 9k | `pack_robot_parts.py`, `make_robot_clips.py` |
 | quality | 5k | `quality_limits.json`, `coverage.py`, `speed_check.py`, `quality_scripts_test.py` |
 | building-levels | 6k | `BuildingLevel.hpp`, `BuildingLevel.cpp`, `BuildingBatches.hpp`, `BuildingBatches.cpp`, `TrackCells.hpp`, `TrackCells.cpp`, `BuildingLevelTests.cpp`, `BuildingBatchesTests.cpp` |
 | facade-kinds | 5k | `FacadeKinds.hpp`, `FacadeKinds.cpp`, `FacadeKindsTests.cpp` |

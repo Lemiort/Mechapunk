@@ -82,7 +82,8 @@ const CityView::RoomWays* CityView::WaysOf(sim::EntityId room) {
                 {.position = ToWorld(shape->second, point.floor, point.position),
                  .spread = 0.0F,
                  .building = point.outside ? sim::EntityId{} : ref->building->id,
-                 .floor = point.floor});
+                 .floor = point.floor,
+                 .steps = point.steps});
         }
         return walk;
     };
@@ -352,13 +353,28 @@ std::optional<CityView::Placement> CityView::FollowWalk(const RobotFrame& robot,
         const bool indoors = a.building.IsValid() && a.building == b.building;
         const vec3 segment = b.position - a.position;
         const float length = glm::length(segment);
+        // Steps nobody counted, as in the central station, are as high as those
+        // of the buildings.
+        // REQ-352
+        constexpr float kStepMeters = 0.18F;
+        constexpr float kLeastClimb = 0.5F * kS;
+        float from = a.steps;
+        float to = b.steps;
+        if ((from < 0.0F || to < 0.0F) && std::abs(segment.y) > kLeastClimb &&
+            std::abs(segment.y) > 0.35F * glm::length(vec3{segment.x, 0.0F, segment.z})) {
+            from = a.position.y / (kStepMeters * kS);
+            to = b.position.y / (kStepMeters * kS);
+        }
+        const bool climbs = a.steps >= 0.0F && b.steps >= 0.0F ? from != to : from != a.steps;
         return Placement{
             .position = glm::mix(a.position, b.position, t) +
                         (spread * glm::mix(a.spread, b.spread, t)),
             .direction = length > 0.0F ? segment / length : vec3{0.0F, 0.0F, 1.0F},
             .building = indoors ? a.building : sim::EntityId{},
             .floor = FloorBetween(a.floor, b.floor, t),
-            .aboard = boarding};
+            .aboard = boarding,
+            .climb = !climbs ? 0 : to > from ? 1 : -1,
+            .steps = climbs ? glm::mix(from, to, t) : 0.0F};
     };
     const auto moving = [](Placement placed, float speed) {
         placed.speed = speed;
