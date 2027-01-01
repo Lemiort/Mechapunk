@@ -72,6 +72,7 @@ Code and tests carry bare tags (`// REQ-XXX` in C++, `# REQ-XXX` in scripts); `r
 | REQ-335 | A shop stocks by its shelves | Done | goods-and-trade.md |
 | REQ-336 | A mall's largest hall is a supermarket | Done | goods-and-trade.md |
 | REQ-337 | Hopeless venues are passed over | Done | simulation-speed.md |
+| REQ-338 | Businesses are furnished for their trade, malls give their depth to shops | Done | goods-and-trade.md |
 | REQ-280 | AR4 - All parts packed and in the repository, with credits | Implemented | animated-robots.md |
 | REQ-281 | AR5 - Loading the parts, and the crowds that draw them | Implemented | animated-robots.md |
 | REQ-282 | AR6 - The city shows them: streets, trains, floors, movement, selection | Implemented | animated-robots.md |

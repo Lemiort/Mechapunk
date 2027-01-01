@@ -319,10 +319,12 @@ void ShowRooms(Stage& stage) {
 void ShowWarehouse(Stage& stage) {
     ShowStore(stage, "factory", [](const sim::Room& room) { return room.name.starts_with("Production Line"); });
     ShowStore(stage, "foundry", [](const sim::Room& room) { return room.name.starts_with("Smelting Bay"); });
-    ShowStore(stage, "customs", [](const sim::Room& room) { return room.kind == sim::RoomKind::Customs; });
-    ShowStore(stage, "shop", [](const sim::Room& room) { return room.kind == sim::RoomKind::Shop; });
-    ShowStore(stage, "bar", [](const sim::Room& room) { return room.kind == sim::RoomKind::Bar; });
-    ShowStore(stage, "depot", [](const sim::Room& room) { return room.kind == sim::RoomKind::CourierDepot; });
+    ShowStore(stage, "mall", [](const sim::Room& room) { return room.name.ends_with("Supermarket"); });
+    using enum sim::RoomKind;
+    for (const auto& [name, kind] : {std::pair{"customs", Customs}, {"shop", Shop}, {"bar", Bar}, {"depot", CourierDepot}, {"arcade", Arcade},
+                                     {"repairs", RepairShop}, {"clinic", Clinic}, {"charging", ChargingBay}}) {
+        ShowStore(stage, name, [kind](const sim::Room& room) { return room.kind == kind; });
+    }
     const auto& stocks = *stage.frame_->warehouses;
     const auto units = [](const auto& entry) { return std::accumulate(entry.second.begin(), entry.second.end(), std::int64_t{0}); };
     const auto most = std::ranges::max_element(stocks, {}, units);

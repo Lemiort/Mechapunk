@@ -245,7 +245,10 @@ void Cinema(Unit& unit) {
     const float inset = r.Width() * 0.1F;
     const float top = std::min(height - 0.8F, 1.6F + ((r.Width() - (2.0F * inset)) * 0.42F));
     unit.Block(r.x0 + inset, r.x1 - inset, r.z0 + 0.05F, r.z0 + 0.15F, 1.6F, top, PieceKind::Sign);
-    Seats(unit, std::max(5.0F, r.Width() * 0.35F), 0.2F);
+    // The back row still sits under the ceiling, however deep the room.
+    const float first = std::max(5.0F, r.Width() * 0.35F);
+    const float rows = std::max(1.0F, (r.Depth() - first - 1.2F) / 1.05F);
+    Seats(unit, first, std::min(0.2F, (height - 2.0F) / rows));
 }
 
 void Foyer(Unit& unit) {

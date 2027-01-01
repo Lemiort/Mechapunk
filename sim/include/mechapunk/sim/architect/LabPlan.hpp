@@ -46,44 +46,49 @@ enum class LabSpace : std::uint8_t {
     Lobby,
     Shop,
     DormRoom,
-    Studio,         // one room with a kitchenette and a bed, and a bathroom
-    OneBed,         // a living room, a bedroom, a kitchen, a bathroom
+    Studio,         // one room with a kitchenette, a bathroom
+    OneBed,         // living room, bedroom, kitchen, bathroom
     TwoBed,
     ThreeBed,
-    SharedKitchen,  // a dorm's kitchen for its floor
-    ShowerRoom,     // a dorm's showers, toilets and basins for its floor
+    SharedKitchen,  // a dorm floor's kitchen
+    ShowerRoom,     // a dorm floor's showers, toilets and basins
     // Workplaces and venues.
     Office,         // open plan: pods of desks
     Meeting,        // a table, chairs and a screen
-    Restroom,       // toilet cubicles and basins
-    Market,         // aisles of shelves, tills by the street
+    Restroom,       // cubicles and basins
+    Market,         // aisles of shelves, tills
     Stock,          // shelves of goods
     Ward,           // hospital beds in rows
-    Treatment,      // a bed, a basin and a desk
+    Treatment,      // a bed, a basin, a desk
     Cell,           // a bunk and a toilet behind bars
-    Plant,          // machines of a machine floor
-    Workshop,       // workbenches and machines
-    Production,     // lines of machines with benches
-    Racks,          // pallet racking in aisles
-    Cinema,         // a screen and rows of seats rising from it
-    Auditorium,     // rows of seats rising from a stage
+    Plant,          // machines
+    Workshop,       // workbenches, machines
+    Production,     // lines of machines
+    Racks,          // pallet racking
+    Cinema,         // a screen, seats rising from it
+    Auditorium,     // seats rising from a stage
     Stage,          // a raised stage
-    Foyer,          // a counter, benches, plants
+    Foyer,          // benches, plants
     // Trades of a shop on the street or in a mall.
-    Boutique,       // rails of clothes, shelves round the walls, a counter
-    Cafe,           // a counter before a back bar, small tables
-    Bar,            // a long bar with stools, a few tables
-    Kiosk,          // a food court's counter with a kitchen behind
-    FoodCourt,      // tables and chairs before the kiosks
+    Boutique,       // shelves, a counter
+    Cafe,           // a counter, small tables
+    Bar,            // a bar with stools, a few tables
+    Kiosk,          // a food court's counter and kitchen
+    FoodCourt,      // tables before the kiosks
     Concourse,      // a mall's street and atrium: benches, plants
     // City Hall.
-    PublicHall,      // the entrance hall with the grand stair
-    CouncilChamber,  // the council's dais and rows of seats rising from it
-    CeremonyHall,    // a stage, seats either side of a wide aisle, banners
+    PublicHall,      // the entrance, its grand stair
+    CouncilChamber,  // a dais, seats rising from it
+    CeremonyHall,    // a stage, seats either side of an aisle
     MayorOffice,
-    Counters,        // clerks behind counters, benches for those who wait
+    Counters,        // clerks behind counters, benches
+    // Trades only `SetTrades` gives a shop.
+    Arcade,
+    RepairShop,
+    Clinic,
+    ChargingBay,
 };
-inline constexpr int kLabSpaces = 36;
+inline constexpr int kLabSpaces = 40;
 [[nodiscard]] const char* LabSpaceName(LabSpace space);
 // The types of home a demand is given for, Studio to ThreeBed.
 [[nodiscard]] constexpr LabSpace HomeType(int index) {
@@ -91,7 +96,8 @@ inline constexpr int kLabSpaces = 36;
 }
 // A shop of some trade: it opens on the street (or a mall's) with a counter.
 [[nodiscard]] constexpr bool IsShop(LabSpace space) {
-    return space == LabSpace::Shop || space == LabSpace::Boutique || space == LabSpace::Cafe || space == LabSpace::Bar;
+    return space == LabSpace::Shop || space == LabSpace::Boutique || space == LabSpace::Cafe || space == LabSpace::Bar ||
+           (space >= LabSpace::Arcade && space <= LabSpace::ChargingBay);
 }
 [[nodiscard]] constexpr bool IsHome(LabSpace space) {
     return space == LabSpace::DormRoom || (space >= LabSpace::Studio && space <= LabSpace::ThreeBed);

@@ -39,7 +39,7 @@ constexpr std::array<const char*, kOrnaments - 1> kOrnamentNames{
     "wall screen",    "shop shelf",      "shop counter",   "bench",          "potted plant",    "workbench",
     "machine",        "pallet rack",     "seat row",       "hospital bed",   "door frame",      "door",
     "clothes rack",   "cafe table",      "bar stool",      "bar counter",    "back bar",        "food counter",
-    "emblem",         "carton",         "bottle"};
+    "emblem",         "carton",         "bottle",         "arcade machine", "charging post"};
 
 // Ornaments no generated building has; ObjectListTests holds this against them.
 constexpr std::array kUnusedOrnaments{Ornament::Spire, Ornament::Brace, Ornament::ClothesRack};

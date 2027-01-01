@@ -49,6 +49,11 @@ LabSpace TradeOf(sim::RoomKind kind, LabSpace drawn) {
         case sim::RoomKind::CourierDepot: return drawn == LabSpace::Shop ? LabSpace::Shop : LabSpace::Boutique;
         case sim::RoomKind::Bar: return drawn == LabSpace::Kiosk ? LabSpace::Kiosk : LabSpace::Bar;
         case sim::RoomKind::Diner: return drawn == LabSpace::Kiosk ? LabSpace::Kiosk : LabSpace::Cafe;
+        // REQ-338
+        case sim::RoomKind::Arcade: return LabSpace::Arcade;
+        case sim::RoomKind::RepairShop: return LabSpace::RepairShop;
+        case sim::RoomKind::Clinic: return LabSpace::Clinic;
+        case sim::RoomKind::ChargingBay: return LabSpace::ChargingBay;
         default: return drawn;
     }
 }

@@ -3,6 +3,7 @@
 #include <gtest/gtest.h>
 
 #include <algorithm>
+#include <array>
 #include <cstdint>
 #include <utility>
 #include <vector>
@@ -154,4 +155,75 @@ TEST(BusinessRooms, EveryBusinessOfANewCityAndANewTownHasARoomNobodyWalksThrough
         }
     }
     EXPECT_GE(depots, 6);
+}
+
+// REQ-338
+TEST(BusinessRooms, ArcadesRepairShopsClinicsAndChargingBaysAreFurnishedForTheirTrade) {
+    constexpr std::array kTrades{std::pair{sim::RoomKind::Arcade, Ornament::ArcadeCabinet}, std::pair{sim::RoomKind::RepairShop, Ornament::Workbench},
+                                 std::pair{sim::RoomKind::Clinic, Ornament::HospitalBed}, std::pair{sim::RoomKind::ChargingBay, Ornament::Charger}};
+    std::array<int, kTrades.size()> seen{};
+    for (std::uint64_t seed = 1; seed <= 3; ++seed) {
+        const sim::World world = sim::World::Generate({.seed = seed, .robots = 4000});
+        for (const sim::Building& building : world.State().city.buildings) {
+            const auto trade = [&](const sim::Room& room) { return std::ranges::find(kTrades, room.kind, [](const auto& each) { return each.first; }); };
+            if (std::ranges::none_of(building.rooms, [&](const sim::Room& room) { return trade(room) != kTrades.end(); })) {
+                continue;
+            }
+            const InteriorReplan replan = ReplanInterior(building, {});
+            for (std::uint32_t floor = 0; floor < replan.floorRead.size(); ++floor) {
+                for (const RoomPlan& plan : RoomsOfFloor(building, replan, floor)) {
+                    const sim::Room& room = *std::ranges::find(building.rooms, plan.room, &sim::Room::id);
+                    const auto wanted = trade(room);
+                    if (wanted == kTrades.end()) {
+                        continue;
+                    }
+                    const auto count = [&](Ornament ornament) {
+                        return std::ranges::count_if(replan.reads.at(replan.floorRead.at(floor)).pieces, [&](const KitPiece& piece) {
+                            return piece.floor == floor && piece.ornament == ornament && piece.minimum.x >= plan.minimum.x && piece.maximum.x <= plan.maximum.x &&
+                                   piece.minimum.z >= plan.minimum.z && piece.maximum.z <= plan.maximum.z;
+                        });
+                    };
+                    EXPECT_GT(count(wanted->second), 0) << building.name << ": " << room.name;
+                    // Shelves only where the clinic's parts go.
+                    EXPECT_LE(count(Ornament::ShopShelf), room.kind == sim::RoomKind::Clinic ? 3 : 0) << building.name << ": " << room.name;
+                    EXPECT_GT(plan.staffSpots, 0U) << building.name << ": " << room.name;
+                    // A busy one is as full as its floor lets it be.
+                    EXPECT_GE(plan.spots.size(), std::min(room.capacity, 40U)) << building.name << ": " << room.name;
+                    ++seen.at(static_cast<std::size_t>(wanted - kTrades.begin()));
+                }
+            }
+        }
+    }
+    for (const int rooms : seen) {
+        EXPECT_GT(rooms, 20);
+    }
+}
+
+// REQ-338
+TEST(BusinessRooms, TheShopsOfAMallReachBackToItsDeliveryStrip) {
+    for (const int depth : {42, 49, 58, 66, 73}) {
+        KitParams params = DefaultsOf(LabStyle::Mall);
+        params.lotWidth = depth * 3 / 2;
+        params.lotDepth = depth;
+        params = Clamped(params);
+        // The back row of its screens sits under the ceiling.
+        for (const KitPiece& piece : GenerateBuilding(params)) {
+            if (piece.ornament == Ornament::SeatRow) {
+                EXPECT_LT(piece.maximum.y, (static_cast<float>(piece.floor + 1) * params.floorHeight)) << "depth " << params.lotDepth;
+            }
+        }
+        for (const LabFloorPlan& plan : PlanInterior(params).floors) {
+            float all = 0.0F;
+            float stores = 0.0F;
+            float strips = 0.0F;
+            for (const LabUnit& unit : plan.units) {
+                const float area = unit.rect.Width() * unit.rect.Depth();
+                all += area;
+                stores += unit.kind == LabSpace::Stock ? area : 0.0F;
+                strips = std::max(strips, unit.kind == LabSpace::Stock && unit.enclosure == LabEnclosure::Open ? std::min(unit.rect.Width(), unit.rect.Depth()) : 0.0F);
+            }
+            EXPECT_LT(stores, all * 0.25F) << "depth " << params.lotDepth << " floor " << plan.floor;
+            EXPECT_LE(strips, 19.0F) << "depth " << params.lotDepth << " floor " << plan.floor;
+        }
+    }
 }

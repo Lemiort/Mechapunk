@@ -106,8 +106,10 @@ enum class Ornament : std::uint8_t {
     Emblem,         // the city's emblem on a wall inside City Hall
     Carton,         // the standard box goods are stored in (CartonShelves.hpp)
     Bottle,         // a bottle on a back bar (ShelfGoods.hpp)
+    ArcadeCabinet,  // an arcade machine
+    Charger,        // a charging post a robot stands at
 };
-inline constexpr int kOrnaments = 56;
+inline constexpr int kOrnaments = 58;
 // The mesh's file name without the extension ("" for None).
 [[nodiscard]] const char* OrnamentName(Ornament ornament);
 // The size a mesh was modelled at (m): width along x, height, depth along

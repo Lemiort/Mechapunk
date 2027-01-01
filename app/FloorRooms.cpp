@@ -68,6 +68,8 @@ std::optional<SpotForm> FormOf(Ornament ornament) {
             return SpotForm{};
         case Ornament::Workbench:
         case Ornament::Machine:
+        case Ornament::ArcadeCabinet:
+        case Ornament::Charger:
             return SpotForm{.before = true};
         // The staff stand behind the counter, facing its front.
         case Ornament::ShopCounter:

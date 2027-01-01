@@ -9,7 +9,9 @@
 // cinema's foyer with its screens behind), at the east end of the top floor
 // a food court (kiosks along the back, tables before them), and between
 // shops about 10 m wide, 14 m deep with their stock rooms behind and the
-// centre's back of house (stores, loading) behind those. A shop's
+// centre's back of house, a strip to deliver along, behind those. The shops,
+// the food court and the screens take what depth a mall has (REQ-338); behind
+// the core are the centre's storeroom and its plant room. A shop's
 // trade comes from the lot's seed: boutiques, cafes, corner shops, and on
 // the top floor bars.
 
@@ -31,17 +33,22 @@ using kit::Rect;
 
 constexpr int kFront = 12;   // The front shops' depth.
 constexpr int kStreet = 6;   // The street's width.
-constexpr int kShop = 14;    // A back shop's depth before its stock room.
+constexpr int kShop = 14;    // A back shop's depth before its stock room, at least.
 constexpr int kShopWide = 10;
 constexpr int kStockDeep = 8;  // A shop's stock room's depth at most.
 constexpr int kFrontWide = 8;
 constexpr int kRestroom = 4;
 constexpr int kScreen = 12;  // A cinema screen's width ...
-constexpr int kScreenDeep = 22;  // ... and depth.
+constexpr int kScreenDeep = 22;  // ... and depth at least.
 constexpr int kFoyer = 6;
 constexpr int kKiosk = 6;
 constexpr int kKioskDeep = 5;
-constexpr int kTables = 12;  // The food court's depth before the kiosks.
+constexpr int kTables = 12;  // The food court's depth before the kiosks at least.
+constexpr int kCourtStore = 8;  // The store behind the kiosks, at most.
+constexpr int kKioskDeepest = 12;
+constexpr int kService = 4;  // The strip along the back wall, at most.
+constexpr int kCoreStore = 12;  // The store behind the core, the plant room behind it.
+constexpr int kPlantLeast = 8;
 
 }  // namespace
 
@@ -154,6 +161,7 @@ void MallFloors::Floor(std::uint32_t floor, const Rect& core, LabFloorPlan& plan
         shops(r.x0, r.x1, r.z0, r.z1, kFrontWide, false);
     }
     // The core with restrooms either side, back of house behind.
+    Rect plant{0, 0, bounds_.z0, bounds_.z0};
     int bar0 = bounds_.x0 + ((bounds_.x1 - bounds_.x0) / 2);
     int bar1 = bar0;
     if (core.x1 > core.x0) {
@@ -170,7 +178,13 @@ void MallFloors::Floor(std::uint32_t floor, const Rect& core, LabFloorPlan& plan
             add(east, LabSpace::Restroom, LabEnclosure::Boxed, true);
             bar1 = east.x1;
         }
-        add({bar0, bar1, bounds_.z0, core.z0}, LabSpace::Stock, LabEnclosure::Open, true);
+        plant.z1 = core.z0 - kCoreStore;
+        if (plant.z1 - plant.z0 < kPlantLeast) {
+            plant.z1 = plant.z0;
+        }
+        plant.x0 = bar0;
+        plant.x1 = bar1;
+        add({bar0, bar1, plant.z1, core.z0}, LabSpace::Stock, LabEnclosure::Open, true);
     }
     // The back half either side of the bar.
     const int back0 = bounds_.z0;
@@ -188,7 +202,7 @@ void MallFloors::Floor(std::uint32_t floor, const Rect& core, LabFloorPlan& plan
             const Rect slot{x0, x0 + anchor, back0, s0};
             if (top) {
                 add({slot.x0, slot.x1, s0 - kFoyer, s0}, LabSpace::Foyer, LabEnclosure::Open, true);
-                const int screens0 = std::max(back0, s0 - kFoyer - kScreenDeep);
+                const int screens0 = std::min(std::max(back0, s0 - kFoyer - kScreenDeep), back0 + kService);
                 const int count = std::max(1, anchor / kScreen);
                 for (int i = 0; i < count; ++i) {
                     add({slot.x0 + ((anchor * i) / count), slot.x0 + ((anchor * (i + 1)) / count), screens0, s0 - kFoyer}, LabSpace::Cinema,
@@ -202,9 +216,10 @@ void MallFloors::Floor(std::uint32_t floor, const Rect& core, LabFloorPlan& plan
         } else if (top) {
             // The food court at the east end.
             const int court = std::min(x1 - x0, std::clamp(width / 4, 18, 26));
-            const int tables = std::min(kTables, s0 - back0);
+            const int kiosks0 = std::min(std::max(back0, s0 - kTables - kKioskDeep), back0 + kCourtStore);
+            const int kiosks = std::clamp((s0 - kiosks0) / 3, kKioskDeep, kKioskDeepest);
+            const int tables = std::min(std::max(kTables, s0 - kiosks0 - kiosks), s0 - back0);
             add({x1 - court, x1, s0 - tables, s0}, LabSpace::FoodCourt, LabEnclosure::Open, true);
-            const int kiosks0 = std::max(back0, s0 - tables - kKioskDeep);
             const int count = std::max(1, court / kKiosk);
             for (int i = 0; i < count && s0 - tables > kiosks0; ++i) {
                 add({x1 - court + ((court * i) / count), x1 - court + ((court * (i + 1)) / count), kiosks0, s0 - tables}, LabSpace::Kiosk,
@@ -217,8 +232,11 @@ void MallFloors::Floor(std::uint32_t floor, const Rect& core, LabFloorPlan& plan
             continue;
         }
         // Shops between, their stock rooms behind, back of house behind those.
-        const int front0 = std::max(back0, s0 - kShop);
-        const int stock0 = std::max(back0, front0 - kStockDeep);
+        // Whether each is there goes by the least depths, as it always has:
+        // saves name a store by its unit's place in the plan.
+        const int least = std::max(back0, s0 - kShop);
+        const int stock0 = std::min(std::max(back0, least - kStockDeep), back0 + kService);
+        const int front0 = std::min(least, stock0 + kStockDeep);
         add({x0, x1, back0, stock0}, LabSpace::Stock, LabEnclosure::Open, true);
         const int count = std::max(1, static_cast<int>(std::lround(static_cast<float>(x1 - x0) / static_cast<float>(kShopWide))));
         for (int i = 0; i < count; ++i) {
@@ -231,6 +249,8 @@ void MallFloors::Floor(std::uint32_t floor, const Rect& core, LabFloorPlan& plan
             }
         }
     }
+    // Last, so that the units before it keep their places.
+    add(plant, LabSpace::Plant, LabEnclosure::Open, true);
 }
 
 }  // namespace mechapunk

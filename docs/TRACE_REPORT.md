@@ -5,9 +5,9 @@ The same tree gives the same report: no timestamps, every list sorted.
 
 ## 1. Project health
 
-- REQs in the registry: 337 (330 implemented rules, 6 open, 1 paused)
-- Code coverage: 308 of 308 rules with code of their own (100.0%) carry an implementation tag
-- Test coverage: 292 of 292 testable rules (100.0%) carry a test tag; 0 are genuine test gaps
+- REQs in the registry: 338 (331 implemented rules, 6 open, 1 paused)
+- Code coverage: 309 of 309 rules with code of their own (100.0%) carry an implementation tag
+- Test coverage: 293 of 293 testable rules (100.0%) carry a test tag; 0 are genuine test gaps
 - No test expected: 21 visual rules, checked by eye, 3 measured rules, checked by a script, and 14 retired-save or historical-proof rules
 
 ### Anomalies
@@ -69,7 +69,7 @@ Covered counts a rule with both a code tag and a test tag, plus the test-side ru
 | construction.md | 35 | 0 | 32 | 31 | 2 | 30/33 (91%) |
 | economy-and-banks.md | 5 | 0 | 5 | 5 | 0 | 5/5 (100%) |
 | gangs-and-crime.md | 12 | 0 | 12 | 11 | 1 | 11/11 (100%) |
-| goods-and-trade.md | 12 | 0 | 12 | 12 | 0 | 12/12 (100%) |
+| goods-and-trade.md | 13 | 0 | 13 | 13 | 0 | 13/13 (100%) |
 | graphics-settings.md | 6 | 0 | 6 | 6 | 0 | 6/6 (100%) |
 | metro.md | 26 | 0 | 24 | 24 | 1 | 24/25 (96%) |
 | quality.md | 4 | 0 | 4 | 1 | 3 | 1/1 (100%) |
@@ -81,7 +81,7 @@ Covered counts a rule with both a code tag and a test tag, plus the test-side ru
 | testing-and-tooling.md | 10 | 1 | 6 | 10 | 0 | 10/10 (100%) |
 | ui-and-chronicle.md | 16 | 0 | 16 | 11 | 5 | 11/11 (100%) |
 | walks-and-routes.md | 13 | 0 | 13 | 13 | 0 | 13/13 (100%) |
-| **All files** | 330 | 7 | 313 | 292 | 24 | 291/306 (95%) |
+| **All files** | 331 | 7 | 314 | 293 | 24 | 292/307 (95%) |
 
 ## 4. Traceability matrix
 
@@ -179,7 +179,7 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ-297 | Implemented | A ground-floor shop's neon sign (or its "to let" board) hangs centred over the shop's own door, above the glass and before any canopy there, turned wi… | `app/CityMassing.cpp:97`, `app/ShopSigns.cpp:1`, `app/ShopSigns.hpp:3` | `tests/ShopSignsTests.cpp:25` |
 | REQ-317 | Implemented | An office floor is rooms, not one open hall: every open Office zone above a ground floor's street side keeps a way along its inner sides and is cut in… | `sim/src/architect/LabInteriorOffices.cpp:8`, `sim/src/architect/LabInteriorOffices.hpp:9`, `app/LabInteriorOfficeRooms.cpp:5`, `app/PlanDetours.cpp:67`, `app/PlanDetours.cpp:248` +1 more | `tests/OfficeFloorsTests.cpp:4` |
 | REQ-319 | Implemented | The glass before a space of several storeys looks into one painted hall, not a room a storey: City Hall's entrance (grand stair, emblem, galleries), t… | `app/BootAssets.cpp:178`, `app/GameRenderer.cpp:382`, `app/HallGlass.hpp:3`, `app/KitHalls.cpp:1`, `scripts/make_hall_atlas.py:1` +1 more | `tests/HallGlassTests.cpp:1` |
-| REQ-333 | Implemented | Every business has a room of its own, and nobody else's way leads through it (user, 2026-12-31). The plan of a ground floor is told how many businesse… | `sim/src/architect/RoomUnits.cpp:139` | `tests/BusinessRoomsTests.cpp:1` |
+| REQ-333 | Implemented | Every business has a room of its own, and nobody else's way leads through it (user, 2026-12-31). The plan of a ground floor is told how many businesse… | `sim/src/architect/RoomUnits.cpp:144` | `tests/BusinessRoomsTests.cpp:1` |
 
 ### businesses-and-venues.md
 
@@ -303,9 +303,10 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ-328 | Implemented | The courier uniform (user, 2026-12-30). A courier at its depot on shift, or out on a delivery, also one that ends after the shift, is seen in an orang… | `sim/include/mechapunk/sim/Wardrobe.hpp:122`, `sim/include/mechapunk/sim/Wardrobe.hpp:127`, `app/GoodsLists.hpp:83`, `app/InspectorInternal.hpp:105`, `app/ObjectList.cpp:123` +3 more | `tests/GoodsListsTests.cpp:137`, `tests/RobotLookTests.cpp:265`, `tests/SimulationHostTests.cpp:339`, `tests/WardrobeTests.cpp:299` |
 | REQ-329 | Implemented | Goods in store are seen as cartons (user, 2026-12-30). One standard cardboard box stands for everything that is stored, carried or for sale; a thing i… | `app/CartonRooms.cpp:1`, `app/CartonRooms.hpp:6`, `app/CartonShelves.cpp:1`, `app/CartonShelves.hpp:7`, `app/CityCartons.cpp:4` +5 more | `tests/CartonRoomsTests.cpp:1`, `tests/CartonShelvesTests.cpp:1`, `tests/SimulationHostTests.cpp:375`, `tests/SimulationHostTests.cpp:401` |
 | REQ-330 | Implemented | Warehouses are a business (user, 2026-12-30). A company builds a warehouse because it expects to earn from it, not for the number of robots, and of th… | `sim/include/mechapunk/sim/Trade.hpp:126`, `sim/include/mechapunk/sim/TradeSettings.hpp:104`, `sim/include/mechapunk/sim/WarehouseBooks.hpp:4`, `sim/include/mechapunk/sim/WarehouseBooks.hpp:17`, `sim/include/mechapunk/sim/WarehouseBooks.hpp:30` +15 more | `tests/CourierFirmsTests.cpp:85`, `tests/GoodsListsTests.cpp:64`, `tests/LabWorkInteriorTests.cpp:132` |
-| REQ-334 | Implemented | What stands on a shelf is the room's own (user, 2026-12-31: real storage, no mocks). Shop shelves and back bars are modelled bare; an open floor shows… | `app/CartonRooms.hpp:6`, `app/CityCartons.cpp:4`, `app/LabInteriorShops.cpp:32`, `app/ShelfGoods.cpp:1`, `app/ShelfGoods.hpp:6` +1 more | `tests/CartonRoomsTests.cpp:103`, `tests/ShelfGoodsTests.cpp:1`, `tests/SimulationHostTests.cpp:401` |
-| REQ-335 | Implemented | A shop stocks by its shelves (user, 2026-12-31). For every five shelves that stand in it (`kShelvesPerStock`) a shop wants `items.shopGoods` each of s… | `sim/include/mechapunk/sim/Trade.hpp:191`, `sim/include/mechapunk/sim/TradeSettings.hpp:31`, `sim/include/mechapunk/sim/architect/RoomUnits.hpp:41`, `sim/include/mechapunk/sim/architect/RoomUnits.hpp:58`, `sim/include/mechapunk/sim/architect/RoomUnits.hpp:63` +7 more | `tests/BusinessRoomsTests.cpp:108`, `tests/ShopStockTests.cpp:1` |
-| REQ-336 | Implemented | The hall at the end of a mall's ground floor is a supermarket (user, 2026-12-31): a shop with an owner, staff and stock of its own, called by its mall… | `sim/include/mechapunk/sim/architect/RoomUnits.hpp:46`, `sim/src/CityFitOut.hpp:43`, `sim/src/CityFitOut.hpp:49`, `sim/src/Units.cpp:128`, `sim/src/architect/RoomUnits.cpp:57` +1 more | `tests/CityRulesTests.cpp:148`, `tests/CityVenueStyleTests.cpp:192`, `tests/LabWorkInteriorTests.cpp:350` |
+| REQ-334 | Implemented | What stands on a shelf is the room's own (user, 2026-12-31: real storage, no mocks). Shop shelves and back bars are modelled bare; an open floor shows… | `app/CartonRooms.hpp:6`, `app/CityCartons.cpp:4`, `app/LabInteriorShops.cpp:33`, `app/ShelfGoods.cpp:1`, `app/ShelfGoods.hpp:6` +1 more | `tests/CartonRoomsTests.cpp:103`, `tests/ShelfGoodsTests.cpp:1`, `tests/SimulationHostTests.cpp:401` |
+| REQ-335 | Implemented | A shop stocks by its shelves (user, 2026-12-31). For every five shelves that stand in it (`kShelvesPerStock`) a shop wants `items.shopGoods` each of s… | `sim/include/mechapunk/sim/Trade.hpp:191`, `sim/include/mechapunk/sim/TradeSettings.hpp:31`, `sim/include/mechapunk/sim/architect/RoomUnits.hpp:41`, `sim/include/mechapunk/sim/architect/RoomUnits.hpp:58`, `sim/include/mechapunk/sim/architect/RoomUnits.hpp:63` +7 more | `tests/BusinessRoomsTests.cpp:109`, `tests/ShopStockTests.cpp:1` |
+| REQ-336 | Implemented | The hall at the end of a mall's ground floor is a supermarket (user, 2026-12-31): a shop with an owner, staff and stock of its own, called by its mall… | `sim/include/mechapunk/sim/architect/RoomUnits.hpp:46`, `sim/src/CityFitOut.hpp:43`, `sim/src/CityFitOut.hpp:49`, `sim/src/Units.cpp:128`, `sim/src/architect/RoomUnits.cpp:62` +1 more | `tests/CityRulesTests.cpp:148`, `tests/CityVenueStyleTests.cpp:192`, `tests/LabWorkInteriorTests.cpp:350` |
+| REQ-338 | Implemented | Every business is furnished for its trade, and a mall's depth is its shops' (user, 2027-01-01). `SetTrades` gives an arcade rows of arcade machines, a… | `sim/src/architect/RoomUnits.cpp:52`, `app/LabInteriorShops.cpp:217` | `tests/BusinessRoomsTests.cpp:160`, `tests/BusinessRoomsTests.cpp:202` |
 
 ### graphics-settings.md
 
@@ -383,7 +384,7 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ-216 | Implemented | The hospital's lit cross stays neon (its ad is cleared - the cross is the hospital's own sign). | `app/BuildingFeatures.cpp:292` | `tests/FacadeRulesTests.cpp:232` |
 | REQ-217 | Implemented | [visual] Posters are lit materials: emissive glows at night (SetGlow scales it), metallic 0, roughness 0.4, outdoors so rain wets them; a file that di… | `app/MaterialPalette.cpp:192` | visual |
 | REQ-218 | Implemented | Billboards stand on some roofs only: KitParams::billboardChance (default 0.1) rolls the building's seed, and ~10% of roofs carry one; dishes and anten… | `app/BuildingFeatures.cpp:160` | `tests/BuildingKitTests.cpp:313` |
-| REQ-332 | Implemented | Everyone who sleeps in a home has a bed and a place by day of its own there, never another's, and lies in the middle of the bed; a studio whose alcove… | `app/FloorRooms.cpp:261`, `app/LabInteriorRooms.cpp:228` | `tests/FloorRoomsTests.cpp:194` |
+| REQ-332 | Implemented | Everyone who sleeps in a home has a bed and a place by day of its own there, never another's, and lies in the middle of the bed; a studio whose alcove… | `app/FloorRooms.cpp:263`, `app/LabInteriorRooms.cpp:228` | `tests/FloorRoomsTests.cpp:194` |
 
 ### robots-and-bodies.md
 

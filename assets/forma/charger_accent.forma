@@ -1,0 +1,5 @@
+# The lit parts of charger.forma: a strip up either side, the display and the hood's lamp.
+charger_accent = box(0.04, 1.6, 0.02, at=(-0.25, 1.0, 0.27))
+  | add(box(0.04, 1.6, 0.02, at=(0.25, 1.0, 0.27)))
+  | add(box(0.24, 0.26, 0.02, at=(-0.08, 1.35, 0.305)))
+  | add(box(0.5, 0.02, 0.2, at=(0, 1.955, 0.3)))
