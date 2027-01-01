@@ -4,11 +4,13 @@
 #include <filesystem>
 #include <fstream>
 #include <limits>
+#include <map>
 #include <sstream>
 #include <string>
 #include <vector>
 
 #include <glm/common.hpp>
+#include <glm/geometric.hpp>
 #include <gtest/gtest.h>
 
 #include "ObjectDraws.hpp"
@@ -34,6 +36,55 @@ DrawBounds ObjBounds(const std::string& mesh) {
         }
     }
     return bounds;
+}
+
+// The sides of triangles that have no neighbour running the other way: at a
+// hole, or where a part is turned inside out.
+int LooseSides(const std::string& mesh) {
+    std::ifstream in(kAssets / (mesh + ".obj"));
+    std::map<std::pair<int, int>, int> sides;
+    for (std::string line; std::getline(in, line);) {
+        if (!line.starts_with("f ")) {
+            continue;
+        }
+        std::istringstream words(line.substr(2));
+        std::vector<int> corners;
+        for (std::string word; words >> word;) {
+            corners.push_back(std::stoi(word));
+        }
+        for (std::size_t k = 0; k < corners.size(); ++k) {
+            ++sides[{corners[k], corners[(k + 1) % corners.size()]}];
+        }
+    }
+    EXPECT_FALSE(sides.empty()) << mesh;
+    return static_cast<int>(std::ranges::count_if(sides, [&](const auto& side) {
+        const auto other = sides.find({side.first.second, side.first.first});
+        return side.second != 1 || other == sides.end();
+    }));
+}
+
+// The space inside: less than nothing when the outside faces in.
+float SpaceInside(const std::string& mesh) {
+    std::ifstream in(kAssets / (mesh + ".obj"));
+    std::vector<glm::vec3> points;
+    float space = 0.0F;
+    for (std::string line; std::getline(in, line);) {
+        std::istringstream words(line.substr(std::min<std::size_t>(line.size(), 2)));
+        if (line.starts_with("v ")) {
+            glm::vec3 at;
+            words >> at.x >> at.y >> at.z;
+            points.push_back(at);
+        } else if (line.starts_with("f ")) {
+            std::vector<glm::vec3> corners;
+            for (std::string word; words >> word;) {
+                corners.push_back(points.at(static_cast<std::size_t>(std::stoi(word)) - 1));
+            }
+            for (std::size_t k = 2; k < corners.size(); ++k) {
+                space += glm::dot(corners[0], glm::cross(corners[k - 1], corners[k])) / 6.0F;
+            }
+        }
+    }
+    return space;
 }
 
 // The meshes as the city view loads them.
@@ -116,6 +167,15 @@ TEST(ObjectDraws, APropsColorsAreThoseOfItsParts) {
     const PartLook look = LookOfPart(part, glm::vec3(1.0F));
     EXPECT_EQ(look.finish, Finish::Gloss);
     EXPECT_GT(look.glow.x, 1.0F);
+}
+
+// REQ-350: the food pouch had one half inside out.
+TEST(ObjectDraws, SmallGoodsAreClosedWithTheirOutsideOut) {
+    for (const Ornament goods : {Ornament::GoodsCan, Ornament::GoodsPouch, Ornament::GoodsCup, Ornament::GoodsCase}) {
+        const std::string mesh = std::string("models/deco/") + OrnamentName(goods);
+        EXPECT_EQ(LooseSides(mesh), 0) << mesh;
+        EXPECT_GT(SpaceInside(mesh), 0.0F) << mesh;
+    }
 }
 
 TEST(ObjectDraws, GlassIsSeeThrough) {

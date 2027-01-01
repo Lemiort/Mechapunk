@@ -37,7 +37,7 @@ The same tree gives the same report: no timestamps, every list sorted.
   REQ-298, REQ-299, REQ-300
 - Measured rules that carry a test tag, so the marker is wrong (0): none
 - Testable rules with no test tag, the genuine test gaps (0): none
-- Code tags for REQs the registry does not know (1): REQ-349
+- Code tags for REQs the registry does not know (2): REQ-349, REQ-350
 - Open or paused steps missing from the ROADMAP recommended order (0): none
 - Registry entries breaking the one-entry-per-line format (0): none
 - Alias markers naming something the registry does not list (0): none

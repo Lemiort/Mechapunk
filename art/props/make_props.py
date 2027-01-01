@@ -359,20 +359,22 @@ def goods_can():
 
 def goods_pouch():
     m = Model()
-    # A pillow bag: fat in the middle, flat and crimped at both ends.
-    for s in (-1, 1):
-        rows = []
-        for j in range(8):
-            v = j / 7
-            z = 0.150 * v
-            full = math.sin(math.pi * min(1, max(0, (v - 0.08) / 0.84))) ** 0.6
-            row = []
-            for i in range(7):
+    # A pillow bag: fat in the middle, flat and crimped at both ends. Each row
+    # goes all round and the two sides meet at the ends, so the bag is closed:
+    # of two loose sheets Blender cannot tell the outside.
+    rows = []
+    for j in range(8):
+        v = j / 7
+        full = math.sin(math.pi * min(1, max(0, (v - 0.08) / 0.84))) ** 0.6
+        apart = 0.0008 if 0 < j < 7 else 0
+        ring = []
+        for s, across in ((-1, range(7)), (1, range(6, -1, -1))):
+            for i in across:
                 u = i / 6 * 2 - 1
                 wave = 0.0016 * math.sin(i * 2.4) * (1 - full)
-                row.append((u * (0.042 - 0.005 * full), s * (0.040 * full * (1 - u * u) ** 0.55 + 0.0008) + wave, z))
-            rows.append(row)
-        m.grid("main", rows)
+                ring.append((u * (0.042 - 0.005 * full), s * (0.040 * full * max(0, 1 - u * u) ** 0.55 + apart) + wave, 0.150 * v))
+        rows.append(ring + ring[:1])
+    m.grid("main", rows)
     # The crimped seals.
     for z in (0.0, 0.006, 0.137, 0.143):
         m.box("main", (0.082, 0.006, 0.0035), (0, 0, z), 0.001, 1)
