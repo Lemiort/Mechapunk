@@ -6,6 +6,8 @@
 // (the guide's recipe 1.6: whole functions moved by topic into a new file, in
 // its own module `route-validation`).
 
+#include <cmath>
+#include <cstdlib>
 #include <expected>
 #include <format>
 #include <optional>
@@ -40,6 +42,31 @@ std::expected<void, std::string> ValidateRoutes(const WorldState& state) {
     const City& city = state.city;
     const RoomIndex rooms(city);
     std::optional<Timetable> timetable{};
+    // REQ-355
+    const ElevatorRules rules = RulesOf(state.settings.nav);
+    for (std::size_t at = 0; at != state.lifts.size(); ++at) {
+        const Lift& lift = state.lifts[at];
+        const Building* building = city.FindBuilding(lift.building);
+        if (building == nullptr || lift.car >= CarsOf(building->floors, rules) || lift.floor >= building->floors ||
+            std::abs(lift.heading) > 1 || !std::isfinite(lift.at)) {
+            return fail(std::format("Lift {} of building {} stands nowhere", lift.car, lift.building.value));
+        }
+        // It has been run a minute ahead, and no floor or stop takes it longer
+        // than one more.
+        const double latest = static_cast<double>(state.tick) + 3.0;
+        bool drawn = lift.state == LiftState::Idle || lift.at <= latest;
+        for (std::size_t leg = 0; leg != lift.legs.size(); ++leg) {
+            const LiftLeg& each = lift.legs[leg];
+            drawn = drawn && each.starts <= each.ends && each.ends <= latest && each.from < building->floors && each.to < building->floors &&
+                    (leg == 0 || lift.legs[leg - 1].ends <= each.starts);
+        }
+        if (!drawn) {
+            return fail(std::format("Lift {} of building {} moves at no possible minute", lift.car, lift.building.value));
+        }
+        if (at > 0 && std::pair{state.lifts[at - 1].building.value, state.lifts[at - 1].car} >= std::pair{lift.building.value, lift.car}) {
+            return fail("The lifts are not sorted by building and car");
+        }
+    }
     for (const Robot& robot : state.robots) {
         if (robot.activity != RobotActivity::Walking) {
             // Nobody follows a finished trip: `Arrive` clears the steps when
@@ -158,6 +185,11 @@ std::expected<void, std::string> ValidateRoutes(const WorldState& state) {
                             "{} of a building with {} floors",
                             robot.name, step, part.fromFloor, part.toFloor,
                             owned->floors));
+                    }
+                    // REQ-355
+                    if (part.kind == StepKind::Elevator &&
+                        (part.fromFloor == part.toFloor || part.place >= 64 || !std::isfinite(part.boards) || part.boards < 0.0)) {
+                        return fail(std::format("Robot '{}'s step {} takes no possible lift", robot.name, step));
                     }
                     break;
                 }

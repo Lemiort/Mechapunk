@@ -31,9 +31,9 @@ std::uint32_t WalkMinutes(std::uint32_t meters, double indoorBefore, double indo
 }
 
 // Minutes to change `floors` floors in a building of `buildingFloors`: the
-// stairs, or where the building has an elevator, half a pass's wait (a car
-// passes a floor once a cycle in each direction, and two cars halve that) and
-// the ride, if that is quicker. An estimate: the route books the real one.
+// stairs, or the elevator at its worst where that is usually quicker, so nobody
+// plans on a car that may not come in time.
+// REQ-355
 std::uint32_t WorkOutFloorMinutes(const NavSettings& nav, std::uint32_t buildingFloors,
                                   std::uint32_t floors) {
     const auto perMinute = static_cast<std::uint32_t>(nav.stairFloorsPerMinute);
@@ -43,12 +43,8 @@ std::uint32_t WorkOutFloorMinutes(const NavSettings& nav, std::uint32_t building
     if (floors == 0 || cars == 0) {
         return stairs;
     }
-    const double perFloor = 1.0 / static_cast<double>(rules.floorsPerMinute) +
-                            static_cast<double>(rules.stopSeconds) / 60.0;
-    const double ride = CycleMinutes(buildingFloors, rules) /
-                            (2.0 * static_cast<double>(cars)) +
-                        static_cast<double>(floors) * perFloor;
-    return std::min(stairs, static_cast<std::uint32_t>(std::ceil(ride)));
+    const LiftMinutes lift = LiftMinutesFor(buildingFloors, floors, rules);
+    return lift.usual < static_cast<double>(floors) / perMinute ? static_cast<std::uint32_t>(std::ceil(lift.worst)) : stairs;
 }
 // Buildings below this many floors have a place in the table of floor minutes.
 constexpr std::uint32_t kTableFloors = 128;

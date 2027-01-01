@@ -157,7 +157,7 @@ TEST(CivicOffices, CustomsAndCouriersAreStaffedFirst) {
     sim::WorldState state = world.State();
     state.settings.careers.hirePercent = 100;
     for (sim::Robot& robot : state.robots) {
-        if (robot.workspace.IsValid() && robot.activity == sim::RobotActivity::Resting) {
+        if (robot.workspace.IsValid() && robot.activity != sim::RobotActivity::Working && robot.destination != robot.workspace) {
             robot.workspace = {};  // All out of work, and more places than robots.
             robot.jobLevel = 0;
             robot.performance = 0;

@@ -7,9 +7,9 @@ current version is kept.
 
 | File            | Version | How it was made                                                           |
 | --------------- | ------- | ------------------------------------------------------------------------- |
-| `v103-city.json` | 103    | `mechapunk-sim --seed 11 --robots 100 --minutes 28440 --save v103-city.json` (game 0.103.0) |
+| `v104-city.json` | 104    | `mechapunk-sim --seed 11 --robots 100 --minutes 28440 --save v104-city.json` (game 0.104.0) |
 
-`v103-city.json` stops on the third Saturday (Day 20, 18:00) in a town of 100
+`v104-city.json` stops on the third Saturday (Day 20, 18:00) in a town of 100
 robots, with every system of the game running: City Hall collecting taxes,
 venues with prices and rents moved, apartment classes, police and metro
 staff, gangs, a chronicle that names accounts, every building's architectural style and the lot it stands on (task S, step
@@ -244,3 +244,5 @@ From version 101 the statistics keep the trade of every day (REQ-327): a day of 
 From version 102 warehouses are a business (REQ-330): `trade` saves a list `warehouses`, one a warehouse's building (`building`, `today` and `yesterday` with `sales`, `income`, `wages`, `fees` and `sent`, `profitAverage`, `nights`, `lossNights`, `closing`), and `missedUnits`, `missedIncome`, their averages and `warehouseNights`; a project's reason may be `warehousePays`; the settings `goods` have `racksPerWorker`, `warehouseUnitsPerWorker` and `warehouseCloseNights` in place of `warehouseUnitsPerRack`.
 
 From version 103 the numbers of the warehouses, couriers and makers that stood in the code are settings (REQ-324, REQ-325, REQ-330): `goods` has `makerStoragePlaces`, `warehouseFirstNights`, `warehouseLastNights`, `warehouseAverageDays`, `warehouseTradePercent`, `warehouseStartDays`, `unitsPer100Robots` and `pricePer100Units`, and `delivery` has `tripsForMore`.
+
+From version 104 elevators come when called (REQ-355): the world saves `lifts`, the cars that ever moved (`building`, `car`, `floor`, `heading`, `state`, `at`, and `legs`, what it does this minute), and an elevator step saves `boards`, the minute its doors shut behind the robot, 0 while it waits.

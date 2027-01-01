@@ -243,6 +243,11 @@ struct ElevatorWalk {
     // REQ-349
     std::optional<WalkPoint> asideFrom{};
     std::optional<WalkPoint> asideTo{};
+    // The halls of the cores of both floors: a way to or from the lift leaves
+    // the way to the stairs there.
+    // REQ-354
+    std::optional<WalkPoint> hallFrom{};
+    std::optional<WalkPoint> hallTo{};
     // On the ground floor, the way round what stands between the doors and the
     // street, from the doors out (`LiftWayOut`).
     std::vector<WalkPoint> past;
@@ -301,6 +306,22 @@ inline std::size_t LandingOf(const std::span<const WalkPoint>& way,
         }
     }
     return last;
+}
+
+// Where a way on `floor` is left for the lift, or come back to from it: in the
+// hall of the core, not at the head of the stairs.
+// REQ-354
+inline std::size_t LiftHallOf(const std::span<const WalkPoint>& way, std::uint32_t floor, const std::optional<WalkPoint>& hall) {
+    std::size_t best = LandingOf(way, floor);
+    float nearest = kS;
+    for (std::size_t point = 0U; hall && point < way.size(); ++point) {
+        const float apart = glm::distance(way[point].position, hall->position);
+        if (way[point].floor == floor && apart < nearest) {
+            nearest = apart;
+            best = point;
+        }
+    }
+    return best;
 }
 
 // Adds a point to a walk, skipping one where the walk already stands, so a
@@ -495,7 +516,8 @@ void OwnPoints(std::vector<WalkPoint>& walk, const sim::City& city,
                                    route[index - 1U].kind == sim::StepKind::Elevator)
                         ? route[index - 1U].toFloor
                         : 0U;
-                PushWay(walk, walks.inWay, LandingOf(walks.inWay, floor), 0U, true);
+                const ElevatorWalk* lift = floor > 0U && route[index - 1U].kind == sim::StepKind::Elevator ? LiftOf(route, walks, index - 1U) : nullptr;
+                PushWay(walk, walks.inWay, lift != nullptr ? LiftHallOf(walks.inWay, floor, lift->hallTo) : LandingOf(walks.inWay, floor), 0U, true);
             } else {
                 const std::uint32_t floor =
                     index + 1U < route.size() &&
@@ -503,7 +525,8 @@ void OwnPoints(std::vector<WalkPoint>& walk, const sim::City& city,
                      route[index + 1U].kind == sim::StepKind::Elevator)
                         ? route[index + 1U].fromFloor
                         : 0U;
-                PushWay(walk, walks.outWay, 0U, LandingOf(walks.outWay, floor), false);
+                const ElevatorWalk* lift = floor > 0U && route[index + 1U].kind == sim::StepKind::Elevator ? LiftOf(route, walks, index + 1U) : nullptr;
+                PushWay(walk, walks.outWay, 0U, lift != nullptr ? LiftHallOf(walks.outWay, floor, lift->hallFrom) : LandingOf(walks.outWay, floor), false);
             }
             break;
         }

@@ -19,9 +19,9 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | arrivals | 19k | `World.hpp`, `WorldInternal.hpp`, `Arrivals.cpp`, `WorldTests.cpp` |
 | outings | 15k | `World.hpp`, `WorldInternal.hpp`, `Outings.cpp`, `OutingTests.cpp` |
 | officer-patrols | 17k | `World.hpp`, `WorldInternal.hpp`, `BehaviourPatrols.cpp`, `WorldTests.cpp` |
-| walks | 22k | `World.hpp`, `Trip.hpp`, `WorldInternal.hpp`, `Walks.cpp`, `Transit.cpp`, `TransitTests.cpp` |
-| routes | 5k | `Ids.hpp`, `Route.hpp`, `Route.cpp`, `RouteTests.cpp` |
-| elevators | 16k | `City.hpp`, `Route.hpp`, `Elevators.hpp`, `Elevators.cpp`, `ElevatorTests.cpp`, `NavigationTests.cpp` |
+| walks | 23k | `World.hpp`, `Trip.hpp`, `WorldInternal.hpp`, `Walks.cpp`, `Transit.cpp`, `TransitTests.cpp` |
+| routes | 6k | `Ids.hpp`, `Route.hpp`, `Route.cpp`, `RouteTests.cpp` |
+| elevators | 20k | `City.hpp`, `Route.hpp`, `Elevators.hpp`, `Elevators.cpp`, `ElevatorTests.cpp`, `NavigationTests.cpp` |
 | boarding | 11k | `Timetable.hpp`, `Route.hpp`, `Boarding.hpp`, `Boarding.cpp`, `BoardingTests.cpp` |
 | building-kinds | 3k | `BuildingKinds.hpp`, `CityStyle.cpp` |
 | generation | 23k | `World.hpp`, `WorldInternal.hpp`, `Generation.cpp`, `City.hpp`, `City.cpp`, `Names.hpp`, `CityTests.cpp` |
@@ -107,15 +107,15 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | view-metro | 20k | `CityView.hpp`, `CityViewInternal.hpp`, `CityMetroInternal.hpp`, `CityMetro.cpp`, `CityDepots.cpp`, `Metro.hpp` |
 | station-roofs | 12k | `CityStationRoofs.cpp`, `CityView.hpp`, `CityViewInternal.hpp`, `CityMetroInternal.hpp` |
 | sign-ads | 4k | `SignAds.hpp`, `SignAds.cpp`, `make_ad_textures.py` |
-| view-routes | 19k | `CityView.hpp`, `CityViewInternal.hpp`, `CityMetroInternal.hpp`, `CityRoutes.cpp`, `Route.hpp`, `Interior.hpp` |
-| route-walks | 23k | `RouteWalks.hpp`, `CityViewInternal.hpp`, `CityMetroInternal.hpp`, `Interior.hpp`, `Route.hpp`, `RouteWalksTests.cpp`, `WaySources.hpp` |
+| view-routes | 20k | `CityView.hpp`, `CityViewInternal.hpp`, `CityMetroInternal.hpp`, `CityRoutes.cpp`, `Route.hpp`, `Interior.hpp` |
+| route-walks | 24k | `RouteWalks.hpp`, `CityViewInternal.hpp`, `CityMetroInternal.hpp`, `Interior.hpp`, `Route.hpp`, `RouteWalksTests.cpp`, `WaySources.hpp` |
 | underground | 15k | `Underground.hpp`, `Underground.cpp`, `MetroDraws.hpp`, `WalkPoint.hpp`, `CityMetroInternal.hpp`, `UndergroundTests.cpp` |
 | view-ground | 14k | `CityUnderground.cpp`, `Underground.hpp`, `CityView.hpp`, `CityViewInternal.hpp` |
-| route-rides | 15k | `RouteWalks.hpp`, `Route.hpp`, `RouteRidesTests.cpp`, `WaySources.hpp` |
+| route-rides | 16k | `RouteWalks.hpp`, `Route.hpp`, `RouteRidesTests.cpp`, `WaySources.hpp` |
 | view-tracks | 19k | `CityView.hpp`, `CityViewInternal.hpp`, `CityMetroInternal.hpp`, `CityTracks.cpp`, `Guideway.hpp` |
 | view-interiors | 21k | `CityView.hpp`, `CityViewInternal.hpp`, `CityInteriors.cpp`, `Interior.hpp`, `InteriorCut.hpp`, `InteriorCut.cpp` |
 | room-box | 0k | `RoomBox.hpp`, `RoomBoxTests.cpp` |
-| lifts | 8k | `LiftShafts.hpp`, `LiftShafts.cpp`, `LiftRide.hpp`, `CityLifts.cpp`, `LiftTests.cpp`, `CityViewInternal.hpp`, `Elevators.hpp` |
+| lifts | 10k | `LiftShafts.hpp`, `LiftShafts.cpp`, `LiftRide.hpp`, `CityLifts.cpp`, `LiftTests.cpp`, `CityViewInternal.hpp`, `Elevators.hpp` |
 | floor-ways | 14k | `Interior.hpp`, `InteriorCut.hpp`, `FloorRooms.hpp`, `PlanWays.hpp`, `LayoutTests.cpp`, `WaySources.hpp`, `InteriorCutTests.cpp` |
 | building-kit | 24k | `BuildingKit.hpp`, `KitPlan.hpp`, `KitFloorplate.hpp`, `BuildingKitInternal.hpp`, `BuildingKit.cpp`, `Massing.hpp`, `BuildingStyles.cpp`, `BuildingKitTests.cpp` |
 | megatower | 6k | `KitPlan.hpp`, `Massing.hpp`, `MegaTower.cpp` |
@@ -489,7 +489,7 @@ anonymous namespace. `docs/MODULES.md` says which files to open for a task.
 | Which jobs are open to a robot; who hears of them at night | openings | `Openings.hpp`, `Openings.cpp` (private) |
 | Which homes stand free at night, by rent | free-homes | `FreeHomes.hpp`, `FreeHomes.cpp` (private) |
 | A robot's trip as steps: its car, place, doors and platform end | routes | `Route.hpp`, `Route.cpp` |
-| Elevator cars, their sweep and their booked places | elevators | `Elevators.hpp`, `Elevators.cpp` |
+| Elevator cars, who calls them and where they go | elevators | `Elevators.hpp`, `Elevators.cpp` |
 | Places in a train's cars: points, doors, booked places | boarding | `Boarding.hpp`, `Boarding.cpp` |
 | Any change to saved state (new version, migration, fixture) | saves | `Save.cpp` (`kMigrations`, enum names) |
 | The headless runner's report | runner | `tools/sim_runner/main.cpp` |

@@ -7,6 +7,7 @@
 #include <map>
 #include <optional>
 #include <set>
+#include <span>
 #include <string>
 #include <string_view>
 #include <unordered_map>
@@ -53,24 +54,17 @@ struct DepartedRobot {
     Tick scrappedAt{};
 };
 
-// Item ids start far above any entity id (task P, step P2c): the city's
-// items get their own counter, `WorldState::itemIds`, so that stocking a
-// city never shifts the ids of the entities allocated after it - building
-// styles, floor plates and hands are read off entity ids, and a shifted id
-// re-dresses the city and moves its story. 2^48 entities is far more than
-// any city holds, so an item id can never meet an entity id.
+// Items have their own id counter, `WorldState::itemIds`, far above any entity
+// id: building styles, floor plates and hands are read off entity ids, so
+// stocking a city must not shift those allocated after it.
 inline constexpr std::uint64_t kItemIdsBase = 1ULL << 48;
 
-// Everything that defines a running world. This is exactly what a save
-// contains; caches such as routes and room lookups are rebuilt after
-// loading. Robots are kept sorted by id.
+// Everything that defines a running world, and exactly what a save contains;
+// caches are rebuilt after loading. Robots are kept sorted by id.
 struct WorldState {
     Tick tick{};
     std::uint64_t seed{};
     EntityIdAllocator ids;
-    // The item ids, from their own counter at kItemIdsBase so they never
-    // collide with entity ids and never shift them; saved with the world,
-    // so a load keeps the counter (task P, step P2c).
     // REQ-108
     EntityIdAllocator itemIds{kItemIdsBase};
     Pcg32 random;
@@ -105,6 +99,8 @@ struct WorldState {
     // REQ-105
     std::vector<Item> items;
     Trade trade;  // REQ-322
+    // By building and car. REQ-355
+    std::vector<Lift> lifts;
 };
 
 struct WorldParams {
@@ -236,7 +232,11 @@ public:
     [[nodiscard]] static std::expected<World, std::string> Staged(WorldState state);
     // The settings this world runs with: part of its state, so saved.
     [[nodiscard]] const SimSettings& Settings() const noexcept { return state_.settings; }
-    void SetSettings(const SimSettings& settings) noexcept { state_.settings = settings; }
+    void SetSettings(const SimSettings& settings) {
+        state_.settings = settings;
+        Elevators::Tidy(state_.lifts, state_.city, RulesOf(settings.nav));
+        elevators_.Rebuild(state_.robots, RulesOf(settings.nav), state_.tick);
+    }
 
     // Derived lookups point into the state, so a World can be moved but not
     // copied.
@@ -273,7 +273,7 @@ public:
     [[nodiscard]] Trip PlanTrip(EntityId fromRoom, EntityId toRoom,
                                 bool metroAllowed = true);
     [[nodiscard]] Trip PlanTrip(const RoomRef& from, const RoomRef& to, bool metroAllowed = true);
-    // Minutes door to door between two rooms, the fastest way.
+    // Minutes door to door, the fastest way.
     [[nodiscard]] std::uint32_t TravelMinutes(EntityId fromRoom,
                                               EntityId toRoom);
     // The same for this robot's legs; strict: broken legs give kCannotTravel.
@@ -282,13 +282,14 @@ public:
     [[nodiscard]] std::uint32_t TravelMinutesFor(const Robot& robot, const RoomRef& from,
                                                  const RoomRef& to, bool strict = true);
     // The robot's trip as the steps it will take, by the metro if `PlanTrip`
-    // found it worth taking; it may arrive later than that estimate. Places
-    // in elevators and trains stay booked until `ReleaseRoute`.
+    // found it worth taking; it may arrive later. Places in trains stay
+    // booked until `ReleaseRoute`. `begun` are steps it has
+    // behind it: off an intercity train, or down an elevator.
     [[nodiscard]] std::vector<RouteStep> PlanRoute(const Robot& robot, EntityId fromRoom,
                                                    EntityId toRoom, bool metroAllowed = true,
-                                                   const std::optional<RouteStep>& alight = {});
-
-    void ReleaseRoute(const std::vector<RouteStep>& route);
+                                                   std::vector<RouteStep> begun = {});
+    // Gives the places in trains back.
+    void ReleaseRoute(std::span<const RouteStep> route);
 
     // The venue, or home, a robot with time off would go to; `within`, if
     // any: only these, in order of id. REQ-337
@@ -626,8 +627,12 @@ private:
     RoutePlanner routes_;
     RoomIndex rooms_;
     Metro metro_;
-    // The places booked in the elevators: a cache of the saved routes.
-    ElevatorBookings elevators_;
+    // A cache of the saved routes.
+    Elevators elevators_;
+    // A robot is out of an elevator, or waits longer than planned: the rest of
+    // its way moves with that.
+    // REQ-355
+    void LiftEnded(Robot& robot, std::size_t step, double planned);
     // The places booked in train cars: a cache of the saved routes too.
     TrainBookings trains_;
     // Robots in or heading to each venue room, for capacity checks.

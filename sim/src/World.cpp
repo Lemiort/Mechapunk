@@ -60,7 +60,7 @@ World::World(WorldState state)
       metro_(state_.city) {
     IndexEconomy();
     CountResidents();
-    elevators_.Rebuild(state_.robots, state_.city, RulesOf(state_.settings.nav));
+    elevators_.Rebuild(state_.robots, RulesOf(state_.settings.nav), state_.tick);
     trains_.Rebuild(state_.robots, state_.city, [this](const RouteStep& step) {
         return metro_.ServiceDayOf(step.line, step.run, step.fromStop, step.starts);
     });
@@ -173,6 +173,14 @@ void World::Step() {
         }
     }
     PlayMusic();
+    // Last of all, for every call of the minute to come is known by now.
+    // REQ-355
+    const ElevatorRules lifts = RulesOf(state_.settings.nav);
+    if (MinuteOfDay(state_.tick) == 0) {
+        Elevators::Tidy(state_.lifts, state_.city, lifts);
+    }
+    elevators_.Run(state_.lifts, state_.robots, state_.city, lifts, state_.tick,
+                   [this](Robot& robot, std::size_t step, double planned) { LiftEnded(robot, step, planned); });
 }
 
 void World::RunFor(Tick minutes) {

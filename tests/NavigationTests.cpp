@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <map>
 #include <set>
+#include <tuple>
 #include <utility>
 #include <vector>
 
@@ -100,49 +101,31 @@ TEST(Navigation, BrokenLegsTakeTheElevator) {
     EXPECT_GT(tried, 0U);
 }
 
-// Nine robots leaving one room at the same minute: no two hold the same place
-// of the same car's pass.
+// Through a morning no two robots hold the same place of a car at once.
 // REQ-081
-TEST(Navigation, ACarHoldsEightRidersAtOnce) {
+TEST(Navigation, NoTwoRidersShareAPlaceInACar) {
     sim::World world = sim::World::Generate({.seed = 3, .robots = 1000});
-    const sim::Robot& robot = world.State().robots.front();
-    const std::vector<sim::RoomRef> rooms = AllRooms(world);
-    const sim::EntityId elsewhere = rooms.front().room->id;
-    // A room whose first trip rides: from some floors the stairs are quicker at
-    // this minute.
-    const sim::RoomRef* tall = nullptr;
-    for (const sim::RoomRef& room : rooms) {
-        if (room.building == rooms.front().building || room.building->floors < 10 ||
-            room.room->floor < 8) {
-            continue;
-        }
-        const auto route = world.PlanRoute(robot, room.room->id, elsewhere, false);
-        world.ReleaseRoute(route);
-        if (HasStep(route, sim::StepKind::Elevator)) {
-            tall = &room;
-            break;
-        }
-    }
-    ASSERT_NE(tall, nullptr);
-    std::set<std::pair<std::uint32_t, std::pair<double, std::uint32_t>>> held;
+    world.RunFor(6 * 60);
     std::uint32_t rides = 0;
-    for (int rider = 0; rider < 20; ++rider) {
-        for (const sim::RouteStep& step :
-             world.PlanRoute(robot, tall->room->id, elsewhere, false)) {
-            if (step.kind != sim::StepKind::Elevator) {
-                continue;
+    for (int minute = 0; minute < 4 * 60; ++minute) {
+        world.Step();
+        const auto now = static_cast<double>(world.State().tick);
+        std::set<std::tuple<std::uint64_t, std::uint32_t, std::uint32_t>> held;
+        for (const sim::Robot& robot : world.State().robots) {
+            for (const sim::RouteStep& step : robot.route) {
+                if (step.kind == sim::StepKind::Elevator && step.boards > 0.0 && step.boards <= now && step.ends > now) {
+                    ++rides;
+                    EXPECT_TRUE(held.insert({step.building.value, step.car, step.place}).second);
+                    EXPECT_LT(step.place, 8U);
+                }
             }
-            ++rides;
-            EXPECT_TRUE(held.insert({step.car, {step.ends, step.place}}).second)
-                << "a place was booked twice";
-            EXPECT_LT(step.place, 8U);
         }
     }
     EXPECT_GT(rides, 0U);
 }
 
 // A world saved and loaded at 08:00 runs a day on exactly like the one that
-// was not: the elevator bookings are a cache of the saved routes.
+// was not: who waits for an elevator is read from the saved routes.
 // REQ-080
 TEST(Navigation, ASavedWorldRunsOnLikeTheOneThatWasNot) {
     sim::World world = sim::World::Generate({.seed = 3, .robots = 600});

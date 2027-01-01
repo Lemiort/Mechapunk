@@ -734,7 +734,7 @@ struct MetroSettings {
 
 // How a robot's body parts wear and what they cost (task L).
 // How robots move inside buildings (task O, step O5): the stairs, the
-// elevators' sweep and the indoor walk between a room and its core.
+// elevators and the indoor walk between a room and its core.
 struct NavSettings {
     // A building of at least this many floors has an elevator car, and from
     // `floorsPerElevator` + 1 floors up it has two.
@@ -745,6 +745,11 @@ struct NavSettings {
     // A car's speed, and how long its doors stay open at every floor.
     std::int64_t elevatorFloorsPerMinute{20};
     std::int64_t elevatorStopSeconds{6};
+    // Seconds a robot walks to the elevator's doors before it calls: through
+    // the lobby from the street, and across the hall of an upper floor.
+    // REQ-355
+    std::int64_t elevatorLobbySeconds{30};
+    std::int64_t elevatorHallSeconds{6};
     // Floors a robot climbs a minute on foot (before its legs' factor).
     std::int64_t stairFloorsPerMinute{3};
     // Seconds from a room to the core of its floor, or back.

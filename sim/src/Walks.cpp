@@ -2,14 +2,18 @@
 // route it books, and the counters and event that record it leaving its room.
 // Moved out of Behaviour.cpp to make room (task O, step O0); `Arrive`, which
 // ends the trip, stays with `Act` there. `PlanRoute` cuts the trip into route
-// steps for the robot to follow and books its places in elevator cars.
+// steps for the robot to follow, and `LiftEnded` moves them once its elevator has come.
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
+#include <span>
 #include <stdexcept>
+#include <utility>
+#include <vector>
 
 #include "mechapunk/sim/Body.hpp"
 #include "mechapunk/sim/Centre.hpp"
+#include "mechapunk/sim/Venues.hpp"
 #include "mechapunk/sim/World.hpp"
 
 #include "TradeRules.hpp"
@@ -31,7 +35,8 @@ void World::StartWalk(Robot& robot, EntityId destination, const std::optional<Ro
     robot.departedAt = state_.tick;
     // The route is the trip: its arrival is its own, which a full elevator
     // or a missed train may put later than the estimate that chose it.
-    robot.route = PlanRoute(robot, robot.location, destination, metroAllowed, alight);
+    robot.route = PlanRoute(robot, robot.location, destination, metroAllowed, alight ? std::vector{*alight} : std::vector<RouteStep>{});
+    elevators_.Expect(robot, RulesOf(state_.settings.nav));
     robot.nextActionAt = ArrivalTick(robot.route);
     const bool byMetro = RideOf(robot.route).has_value();
     std::int64_t fare = 0;
@@ -61,31 +66,62 @@ void World::StartWalk(Robot& robot, EntityId destination, const std::optional<Ro
           .toStation = byMetro ? trip.toStation : 0});
 }
 
-void World::ReleaseRoute(const std::vector<RouteStep>& route) {
-    const ElevatorRules rules = RulesOf(state_.settings.nav);
+void World::ReleaseRoute(std::span<const RouteStep> route) {
     for (const RouteStep& step : route) {
         if (step.kind == StepKind::Ride && step.line < state_.city.lines.size()) {
             trains_.Release(
                 step, metro_.ServiceDayOf(step.line, step.run, step.fromStop, step.starts),
                 static_cast<std::uint32_t>(state_.city.lines[step.line].stops.size()));
-        } else if (step.kind == StepKind::Elevator) {
-            if (const Building* building = state_.city.FindBuilding(step.building)) {
-                elevators_.Release(step, building->floors, rules);
-            }
         }
     }
 }
 
-// The trip of this robot as steps, the elevator places booked. Indoors steps
+// REQ-355
+void World::LiftEnded(Robot& robot, std::size_t step, double planned) {
+    std::vector<RouteStep>& route = robot.route;
+    const std::span<const RouteStep> rest = std::span{route}.subspan(step + 1);
+    const double late = route[step].ends - planned;
+    const bool rides = std::ranges::any_of(rest, [](const RouteStep& each) { return each.kind == StepKind::Ride; });
+    if (rides && (late > 0.0 || late < -1.0)) {
+        // The train it planned on would be gone, or there is one before it.
+        // Its ticket is paid, even if no train has a place and it walks.
+        ReleaseRoute(rest);
+        std::vector<RouteStep> begun(route.begin(), route.begin() + static_cast<std::ptrdiff_t>(step) + 1);
+        route = PlanRoute(robot, robot.location, robot.destination, true, std::move(begun));
+    } else {
+        for (std::size_t next = step + 1; next < route.size(); ++next) {
+            const double minutes = route[next].ends - route[next].starts;
+            route[next].starts = route[next - 1].ends;
+            if (route[next].kind == StepKind::Wait) {
+                break;  // For the same train, only longer.
+            }
+            route[next].ends = route[next].starts + minutes;
+        }
+    }
+    Tick arrival = std::max(ArrivalTick(route), state_.tick + 1);
+    // Nobody is let in before the place opens.
+    if (const auto room = rooms_.Find(robot.destination);
+        arrival < robot.nextActionAt && room && IsGuestTrip(robot, robot.destination) &&
+        !IsOpen(*FindVenueRules(room->room->kind), MinuteOfDay(arrival))) {
+        arrival = robot.nextActionAt;
+    }
+    if (arrival != ArrivalTick(route)) {
+        route.back().ends = static_cast<double>(arrival);
+    }
+    robot.nextActionAt = arrival;
+    elevators_.Expect(robot, RulesOf(state_.settings.nav));
+}
+
+// The trip of this robot as steps. Indoors steps
 // take `nav.indoorSeconds` (none from a ground floor venue, which has a street
 // door); a floor change is the stairs at `nav.stairFloorsPerMinute` scaled by
-// the legs, or the building's elevator at its booked wait and ride, whichever
-// arrives first (a robot with broken legs takes the elevator whenever there is
-// one); streets are walked at 75 metres a minute scaled by the legs; the metro
+// the legs, or the building's elevator, whichever is usually quicker (a robot
+// with broken legs takes the elevator whenever there is one), reckoned at its
+// worst until it has come (`LiftEnded`); streets are walked at 75 metres a minute scaled by the legs; the metro
 // is asked for its legs at the minute the robot reaches the platform.
 std::vector<RouteStep> World::PlanRoute(const Robot& robot, EntityId fromRoomId,
                                         EntityId toRoomId, bool metroAllowed,
-                                        const std::optional<RouteStep>& alight) {
+                                        std::vector<RouteStep> begun) {
     const Trip estimate = PlanTrip(fromRoomId, toRoomId, metroAllowed);
     const auto from = rooms_.Find(fromRoomId);
     const auto to = rooms_.Find(toRoomId);
@@ -97,12 +133,9 @@ std::vector<RouteStep> World::PlanRoute(const Robot& robot, EntityId fromRoomId,
     const bool brokenLegs =
         !bodyLegs.lost && bodyLegs.condition <= state_.settings.body.brokenLegsCondition;
 
-    std::vector<RouteStep> route;
-    double t = static_cast<double>(state_.tick);
-    if (alight) {
-        route.push_back(*alight);
-        t = alight->ends;
-    }
+    std::vector<RouteStep> route = begun;
+    double t = begun.empty() ? static_cast<double>(state_.tick) : begun.back().ends;
+    const bool outside = !begun.empty() && begun.back().kind == StepKind::Elevator;
     const auto indoor = [&](const Building& building, const RoomRef& ref) {
         const bool streetDoor = ref.room->floor == 0 && IsVenue(ref.room->kind);
         RouteStep step;
@@ -129,7 +162,8 @@ std::vector<RouteStep> World::PlanRoute(const Robot& robot, EntityId fromRoomId,
         route.push_back(step);
         t = step.ends;
     };
-    // The stairs or the elevator, whichever arrives first.
+    // The stairs or the elevator, whichever is usually quicker.
+    // REQ-355
     const auto change = [&](const Building& building, std::uint32_t fromFloor,
                             std::uint32_t toFloor) {
         if (fromFloor == toFloor) {
@@ -139,30 +173,14 @@ std::vector<RouteStep> World::PlanRoute(const Robot& robot, EntityId fromRoomId,
             fromFloor > toFloor ? fromFloor - toFloor : toFloor - fromFloor;
         const double stairs = static_cast<double>(floors) /
                               static_cast<double>(nav.stairFloorsPerMinute) * factor;
-        const auto ride = elevators_.Book(building.id, building.floors, fromFloor,
-                                          toFloor, t, rules);
-        const bool elevator =
-            ride && (brokenLegs || ride->arrivesAt < t + stairs - 1e-9);
+        const LiftMinutes lift = LiftMinutesFor(building.floors, floors, rules);
+        const bool elevator = CarsOf(building.floors, rules) != 0 && (brokenLegs || lift.usual < stairs);
         RouteStep step;
+        step.kind = elevator ? StepKind::Elevator : StepKind::Stairs;
         step.starts = t;
-        if (ride) {
-            step.kind = StepKind::Elevator;
-            step.ends = ride->arrivesAt;
+        step.ends = t + (elevator ? lift.worst : stairs);
+        if (elevator) {
             step.building = building.id;
-            step.car = ride->car;
-            step.place = ride->place;
-            // Release finds the place by its floors.
-            step.fromFloor = fromFloor;
-            step.toFloor = toFloor;
-            if (!elevator) {
-                elevators_.Release(step, building.floors, rules);
-            }
-        }
-        if (!elevator) {
-            step = RouteStep{};
-            step.kind = StepKind::Stairs;
-            step.starts = t;
-            step.ends = t + stairs;
         }
         step.fromFloor = fromFloor;
         step.toFloor = toFloor;
@@ -174,7 +192,7 @@ std::vector<RouteStep> World::PlanRoute(const Robot& robot, EntityId fromRoomId,
     // ends before it: a route that is quicker than the estimate lingers in its
     // last room. Even next door takes a minute.
     const Tick earliest =
-        static_cast<Tick>(std::ceil(t)) +
+        outside ? 0 : static_cast<Tick>(std::ceil(t)) +
         ScaledForLegs(estimate, WalkFactorPercent(robot.body, state_.settings.body)).minutes;
     const auto finish = [&]() {
         if (ArrivalTick(route) < earliest) {
@@ -186,14 +204,18 @@ std::vector<RouteStep> World::PlanRoute(const Robot& robot, EntityId fromRoomId,
     const Building& toBuilding = *to->building;
     const std::uint32_t outFloor = from->room->floor;
     const std::uint32_t inFloor = to->room->floor;
-    indoor(fromBuilding, *from);
+    if (!outside) {
+        indoor(fromBuilding, *from);
+    }
     if (from->building == to->building) {
         change(fromBuilding, outFloor, inFloor);
         indoor(toBuilding, *to);
         finish();
         return route;
     }
-    change(fromBuilding, outFloor, 0);
+    if (!outside) {
+        change(fromBuilding, outFloor, 0);
+    }
     const NodeId start = fromBuilding.entrance;
     const NodeId end = toBuilding.entrance;
     if (!estimate.metro) {
@@ -275,8 +297,11 @@ std::vector<RouteStep> World::PlanRoute(const Robot& robot, EntityId fromRoomId,
             }
             // Full: the robot lets this train go and takes the next of the
             // line. The legs after it are asked again from that minute.
-            ++state_.today.leftOnPlatform;
-            ++state_.city.lines.at(ride.line).crowdedToday;
+            // Counted once a trip, not again when its elevator was late.
+            if (!outside) {
+                ++state_.today.leftOnPlatform;
+                ++state_.city.lines.at(ride.line).crowdedToday;
+            }
             if (waited + 1 > static_cast<std::uint32_t>(metroSettings.maxRunsWaited)) {
                 giveUp = true;
                 break;
@@ -295,8 +320,7 @@ std::vector<RouteStep> World::PlanRoute(const Robot& robot, EntityId fromRoomId,
         // No train to take at that minute, or none with a place: walk, and
         // give back everything booked for the way by metro.
         ReleaseRoute(rides);
-        ReleaseRoute(route);
-        return PlanRoute(robot, fromRoomId, toRoomId, false, alight);
+        return PlanRoute(robot, fromRoomId, toRoomId, false, std::move(begun));
     }
     const std::uint32_t boardPlatform = platformOfStop(legs.front().line, legs.front().fromStop);
     const std::uint8_t enterEnd =

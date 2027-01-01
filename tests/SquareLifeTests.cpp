@@ -215,6 +215,13 @@ TEST(SquareLife, VisitorsWalkAwayWhenRainBegins) {
     ASSERT_GT(world.State().weather.rain, 0U);
     ASSERT_FALSE(there.empty());
     std::set<std::uint64_t> left;
+    // Some go the very minute it begins.
+    for (const std::uint64_t id : there) {
+        const sim::Robot& robot = *world.FindRobot(sim::EntityId{id});
+        if (robot.location == square && robot.activity == sim::RobotActivity::Walking) {
+            left.insert(id);
+        }
+    }
     for (int minute = 0; minute < 10; ++minute) {
         world.Step();
         for (const std::uint64_t id : there) {

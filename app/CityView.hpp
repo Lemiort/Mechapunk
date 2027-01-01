@@ -599,8 +599,7 @@ private:
     std::array<std::unique_ptr<Mesh>, kOrnaments> kitDarks_{};
     std::map<std::uint64_t, BuildingShape> shapes_;
     std::map<std::pair<std::uint64_t, std::uint32_t>, std::vector<RoomPlan>> floorRooms_;
-    // The plans of buildings not open, for their rooms' ways: re-planned
-    // without pieces, kept while the height and the recorded demands stay.
+    // The plans of buildings not open, for their rooms' ways, without pieces.
     struct ClosedReplan {
         std::uint32_t floors{};
         std::size_t demandCount{};
@@ -620,6 +619,7 @@ private:
     std::map<std::uint64_t, RoomWays> roomWays_;
     // By building and upper floor: the ground floor's way from the lifts.
     std::map<std::pair<std::uint64_t, std::uint32_t>, Walk> liftWays_;
+    std::shared_ptr<const LiftMotion> lifts_;  // Of the last frame drawn.
     // Spots of robots in, heading to or just leaving the rooms of the open
     // floor, by robot. A robot keeps its spot while it stays, and starts
     // its walk out from it.

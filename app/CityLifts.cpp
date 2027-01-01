@@ -1,6 +1,6 @@
 // The lifts of an open floor: each car where the simulation has it, and the
 // doors on this floor, which stand open while it is here.
-// REQ-349
+// REQ-349, REQ-355
 
 #include <algorithm>
 #include <cmath>
@@ -35,6 +35,9 @@ void CityView::SubmitOrnament(RenderQueue& queue, Ornament ornament, const Trans
 
 void CityView::SubmitLifts(RenderQueue& queue, const sim::Building& building, const BuildingShape& shape, std::uint32_t floor,
                            double renderTick) {
+    if (lifts_ == nullptr) {
+        return;
+    }
     const InteriorReplan& replan = ReplanOf(building);
     const std::uint32_t cars = sim::CarsOf(building.floors, sim::ElevatorRules{});
     if (floor >= replan.floorRead.size()) {
@@ -71,8 +74,8 @@ void CityView::SubmitLifts(RenderQueue& queue, const sim::Building& building, co
             if (std::min<std::size_t>(car, shafts.size() - 1) != own) {
                 break;
             }
-            open = std::max(open, LiftDoorsOpen(building.floors, car, floor, renderTick, sim::ElevatorRules{}));
-            const float up = (static_cast<float>(sim::CarFloorAt(building.floors, car, renderTick, sim::ElevatorRules{})) -
+            open = std::max(open, lifts_->DoorsOpen(building.id, car, floor, renderTick));
+            const float up = (static_cast<float>(lifts_->FloorAt(building.id, car, renderTick)) -
                               static_cast<float>(floor)) *
                              kFloorHeightMeters;
             // On the floor it is nearer to, where its riders are drawn, and

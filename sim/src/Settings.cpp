@@ -227,6 +227,8 @@ const std::array kEntries{
     MECHAPUNK_SETTING(nav, elevatorPlaces, 1, 64),
     MECHAPUNK_SETTING(nav, elevatorFloorsPerMinute, 1, 200),
     MECHAPUNK_SETTING(nav, elevatorStopSeconds, 0, 60),
+    MECHAPUNK_SETTING(nav, elevatorLobbySeconds, 0, 120),
+    MECHAPUNK_SETTING(nav, elevatorHallSeconds, 0, 120),
     MECHAPUNK_SETTING(nav, stairFloorsPerMinute, 1, 30),
     MECHAPUNK_SETTING(nav, indoorSeconds, 0, 300),
     MECHAPUNK_SETTING(body, legWearPerHundredMinutes, 0, 1000),

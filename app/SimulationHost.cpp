@@ -19,6 +19,7 @@
 #include <utility>
 
 #include "FixedStepClock.hpp"
+#include "LiftRide.hpp"
 #include "SimulationThread.hpp"
 #include "mechapunk/sim/Save.hpp"
 #include "mechapunk/sim/Wardrobe.hpp"
@@ -572,6 +573,7 @@ void SimulationHost::Publish(bool fresh) {
     }
     frame.city = cityFrame_;
     frame.cityVersion = cityVersion_;
+    frame.lifts = std::make_shared<const LiftMotion>(LiftMotion{.cars = world_.State().lifts, .rules = sim::RulesOf(world_.State().settings.nav)});
     frame.robots.reserve(world_.State().robots.size());
     for (const sim::Robot& robot : world_.State().robots) {
         RobotFrame robotFrame{.id = robot.id,
@@ -633,14 +635,13 @@ void SimulationHost::Publish(bool fresh) {
             }
         }
         // The steps of the walk, as the robot saved them when it set off (task
-        // O, step O3a). They do not change until the robot sets off again, so
-        // one copy is made per walk and every frame of that walk shares it
-        // (step O3c1); a robot that is not walking has none.
+        // O, step O3a). They change only when its elevator has come, so the
+        // frames between share one copy (step O3c1); a robot that is not walking has none.
         if (!robot.route.empty()) {
             auto& entry = routes_[robot.id.value];
-            if (entry.departedAt != robot.departedAt) {
+            if (entry.steps == nullptr || *entry.steps != robot.route) {
                 auto steps = std::make_shared<std::vector<sim::RouteStep>>(robot.route);
-                entry = CachedRoute{.departedAt = robot.departedAt, .steps = std::move(steps)};
+                entry = CachedRoute{.steps = std::move(steps)};
             }
             robotFrame.route = entry.steps;
         }

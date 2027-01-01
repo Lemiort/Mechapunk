@@ -1,16 +1,73 @@
 #pragma once
 
-// A robot's ride in a lift, minute by minute: it waits at the doors, steps in
-// while they stand open, and goes up or down with the car, stopping where the
-// car stops.
-// REQ-349
+// A robot's ride in a lift, minute by minute: it waits at the doors until the
+// car it called has come, steps in while they stand open, and goes up or down
+// with the car, stopping where the car stops.
+// REQ-349, REQ-355
 
 #include <algorithm>
 #include <cmath>
+#include <cstdint>
+#include <limits>
+#include <numeric>
+#include <utility>
+#include <vector>
 
 #include "mechapunk/sim/Elevators.hpp"
 
 namespace mechapunk {
+
+// Every car of the city as one frame shows it.
+struct LiftMotion {
+    std::vector<sim::Lift> cars;  // Sorted by building and car.
+    sim::ElevatorRules rules{};
+
+    // One that never moved stands on the ground floor, its doors shut.
+    [[nodiscard]] const sim::Lift& CarOf(sim::EntityId building, std::uint32_t car) const {
+        static const sim::Lift kNeverMoved;
+        const auto found = std::ranges::lower_bound(cars, std::pair{building.value, car}, {},
+                                                    [](const sim::Lift& lift) { return std::pair{lift.building.value, lift.car}; });
+        return found != cars.end() && found->building == building && found->car == car ? *found : kNeverMoved;
+    }
+
+    // Floors above the ground floor, fractional while it moves.
+    [[nodiscard]] double FloorAt(sim::EntityId building, std::uint32_t car, double minute) const {
+        return sim::CarFloorAt(CarOf(building, car), minute);
+    }
+
+    // How far its doors stand open on `floor`, 0 to 1: they open as it comes
+    // to rest and close in the last moments before it leaves.
+    [[nodiscard]] float DoorsOpen(sim::EntityId building, std::uint32_t car, std::uint32_t floor, double minute) const {
+        constexpr double kSliding = 0.015;
+        double open = 0.0;
+        for (const sim::LiftLeg& leg : CarOf(building, car).legs) {
+            if (leg.from == floor && leg.to == floor) {
+                open = std::max(open, std::min(minute - leg.starts, leg.ends - minute) / kSliding);
+            }
+        }
+        return static_cast<float>(std::min(1.0, open));
+    }
+};
+
+// A robot's way to the doors. Which car comes is known from the minute it calls
+// in: until then it walks to the first one's doors, and then over to its own.
+struct LiftApproach {
+    double told{};
+    double there{};  // At the doors, where it calls.
+    double settled{};  // Before its own car.
+};
+
+[[nodiscard]] inline LiftApproach LiftApproachOf(const sim::RouteStep& step, const sim::ElevatorRules& rules) {
+    const double there = step.starts + sim::ReachMinutes(step, rules);
+    LiftApproach way{.told = std::floor(there), .there = there, .settled = there};
+    if (step.car != 0) {
+        way.settled = std::max(there, way.told + 0.1);
+        if (step.boards > 0.0) {
+            way.settled = std::max(there, std::min(way.settled, std::midpoint(there, step.boards)));
+        }
+    }
+    return way;
+}
 
 struct LiftRide {
     double opens{};  // When it steps in; before that it waits at the doors.
@@ -18,34 +75,20 @@ struct LiftRide {
     double floor{};  // Floors above the ground, as the car's.
 };
 
-[[nodiscard]] inline LiftRide LiftRideAt(const sim::RouteStep& step, double minute, const sim::ElevatorRules& rules) {
+[[nodiscard]] inline LiftRide LiftRideAt(const sim::RouteStep& step, double minute, const LiftMotion& lifts) {
     constexpr double kBefore = 0.08;
     constexpr double kStepIn = 0.05;
-    const double boards = std::clamp(sim::BoardingMinute(step, rules), step.starts, step.ends);
-    // Whoever comes as the doors close hurries: first to them, then in.
-    LiftRide ride{.opens = std::max(boards - kBefore, step.starts + (0.6 * (boards - step.starts)))};
-    const double takes = std::clamp(boards - ride.opens, 1e-6, kStepIn);
+    if (step.boards <= 0.0) {
+        return {.opens = std::numeric_limits<double>::infinity(), .floor = static_cast<double>(step.fromFloor)};
+    }
+    // Not before it is at the doors.
+    LiftRide ride{.opens = std::min(step.boards, std::max(step.boards - kBefore, LiftApproachOf(step, lifts.rules).settled))};
+    const double takes = std::clamp(step.boards - ride.opens, 1e-6, kStepIn);
     ride.in = static_cast<float>(std::clamp((minute - ride.opens) / takes, 0.0, 1.0));
-    const double move = 1.0 / std::max(1U, rules.floorsPerMinute);
-    const double leg = move + (rules.stopSeconds / 60.0);
-    const double since = std::max(0.0, minute - boards);
-    const double passed = std::floor(since / leg);
-    const double gone = passed + std::min(1.0, (since - (passed * leg)) / move);
-    const double from = step.fromFloor;
-    const double to = step.toFloor;
-    ride.floor = from < to ? std::min(to, from + gone) : std::max(to, from - gone);
+    const auto [low, high] = std::minmax(step.fromFloor, step.toFloor);
+    ride.floor = minute < step.boards ? static_cast<double>(step.fromFloor)
+                                      : std::clamp(lifts.FloorAt(step.building, step.car, minute), static_cast<double>(low), static_cast<double>(high));
     return ride;
-}
-
-// How far a lift's doors stand open on `floor`, 0 to 1: they close in the last
-// moments before the car leaves and open as it comes to rest.
-[[nodiscard]] inline float LiftDoorsOpen(std::uint32_t floors, std::uint32_t car, std::uint32_t floor, double minute,
-                                         const sim::ElevatorRules& rules) {
-    constexpr double kMoving = 0.015;
-    const auto away = [&](double at) { return std::abs(sim::CarFloorAt(floors, car, at, rules) - floor); };
-    const double whole = kMoving * std::max(1U, rules.floorsPerMinute);
-    const double shut = std::max(away(minute - kMoving), away(minute + kMoving)) / whole;
-    return away(minute) > 1e-6 ? 0.0F : static_cast<float>(1.0 - std::min(1.0, shut));
 }
 
 }  // namespace mechapunk

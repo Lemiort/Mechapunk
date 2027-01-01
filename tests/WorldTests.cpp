@@ -1,5 +1,6 @@
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <bit>
 #include <cstdint>
 #include <map>
@@ -328,7 +329,11 @@ TEST(World, WalkMatchesTheLastDeparture) {
             EXPECT_EQ(walk->departedAt, departure.tick);
             EXPECT_EQ(walk->from, departure.room);
             EXPECT_EQ(walk->to, departure.otherRoom);
-            EXPECT_EQ(walk->arrivesAt - walk->departedAt, departure.minutes);
+            // The minutes it reckoned with at the door, until its elevator has come.
+            // REQ-355
+            if (!std::ranges::contains(robot.route, sim::StepKind::Elevator, &sim::RouteStep::kind)) {
+                EXPECT_EQ(walk->arrivesAt - walk->departedAt, departure.minutes);
+            }
         }
     }
     EXPECT_GT(walking, 0U);

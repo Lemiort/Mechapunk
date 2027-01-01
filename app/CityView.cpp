@@ -473,6 +473,7 @@ void CityView::Submit(RenderQueue& queue, const WorldFrame& frame,
                       float streetFigureScale, vec3 eye) {
     IndexResidents(frame);
     projects_ = frame.projects;
+    lifts_ = frame.lifts;
     SubmitUnitSigns(queue, selection.building);
     robotMarkers_.clear();
     selectedCar_ = SelectedCar(selection);

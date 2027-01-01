@@ -110,6 +110,11 @@ struct glz::meta<mechapunk::sim::RobotActivity> {
         enumerate("resting", Resting, "walking", Walking, "working", Working,
                   "visiting", Visiting);
 };
+template <>
+struct glz::meta<mechapunk::sim::LiftState> {
+    using enum mechapunk::sim::LiftState;
+    static constexpr auto value = enumerate("idle", Idle, "standing", Standing, "moving", Moving);
+};
 // REQ-088
 template <>
 struct glz::meta<mechapunk::sim::StepKind> {

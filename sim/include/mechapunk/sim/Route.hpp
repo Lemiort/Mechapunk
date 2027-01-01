@@ -105,6 +105,10 @@ struct RouteStep {
     std::uint32_t place{};
     std::uint32_t door{};
     std::uint32_t alightDoor{};
+    // Elevator: the minute the doors shut behind it; 0 while it waits. The car is
+    // the one that took its call, and the step ends as planned until it gets out.
+    // REQ-355
+    double boards{};
 
     bool operator==(const RouteStep&) const = default;
 };

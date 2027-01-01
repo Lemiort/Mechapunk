@@ -100,10 +100,7 @@ std::optional<CityView::Placement> CityView::FollowRoute(const RobotFrame& robot
     // The shaft points of every Elevator step: the doors of the car it books on
     // both floors and the place inside, as floor-plan points of the building.
     std::vector<route_detail::ElevatorWalk> elevators;
-    for (const sim::RouteStep& step : steps) {
-        if (step.kind != sim::StepKind::Elevator) {
-            continue;
-        }
+    const auto walkOf = [&](const sim::RouteStep& step) {
         route_detail::ElevatorWalk walk;
         const sim::Building* building = city_.FindBuilding(step.building);
         const auto shape = shapes_.find(step.building.value);
@@ -172,6 +169,21 @@ std::optional<CityView::Placement> CityView::FollowRoute(const RobotFrame& robot
             };
             walk.asideFrom = aside(step.fromFloor);
             walk.asideTo = aside(step.toFloor);
+            // REQ-354
+            const auto hall = [&](std::uint32_t floor) -> std::optional<WalkPoint> {
+                if (floor >= replan.floorRead.size()) {
+                    return std::nullopt;
+                }
+                const InteriorRead& read = replan.reads.at(replan.floorRead.at(floor));
+                const auto core = CorePoint(read.params, read.interior, floor);
+                if (!core) {
+                    return std::nullopt;
+                }
+                const glm::vec3 half{static_cast<float>(read.params.lotWidth) * 0.5F, 0.0F, static_cast<float>(read.params.lotDepth) * 0.5F};
+                return WalkPoint{.position = ToWorld(shape->second, floor, core->position - half), .spread = 0.0F, .building = building->id, .floor = floor};
+            };
+            walk.hallFrom = hall(step.fromFloor);
+            walk.hallTo = hall(step.toFloor);
             const InteriorRead& ground = replan.reads.at(replan.floorRead.at(0));
             const std::uint32_t upper = std::max(step.fromFloor, step.toFloor);
             const auto [past, added] = liftWays_.try_emplace({building->id.value, upper});
@@ -187,7 +199,12 @@ std::optional<CityView::Placement> CityView::FollowRoute(const RobotFrame& robot
             }
             walk.past = past->second;
         }
-        elevators.push_back(walk);
+        return walk;
+    };
+    for (const sim::RouteStep& step : steps) {
+        if (step.kind == sim::StepKind::Elevator) {
+            elevators.push_back(walkOf(step));
+        }
     }
     // The car of the ride the robot is on: the last ride of the route whose
     // start this minute has reached, posed as the view draws its train.
@@ -231,12 +248,15 @@ std::optional<CityView::Placement> CityView::FollowRoute(const RobotFrame& robot
                                          .hall = hall};
     // REQ-341
     const StepSpan span = SpanOf(steps, static_cast<std::size_t>(current - steps.data()), static_cast<double>(robot.arrivesAt));
-    walk_.clear();
-    for (std::size_t step = span.first; step <= span.last; ++step) {
-        for (const WalkPoint& point : route_detail::StepPoints(city_, steps, robot, walks, step)) {
-            route_detail::PushPoint(walk_, point);
+    const auto lay = [&] {
+        walk_.clear();
+        for (std::size_t step = span.first; step <= span.last; ++step) {
+            for (const WalkPoint& point : route_detail::StepPoints(city_, steps, robot, walks, step)) {
+                route_detail::PushPoint(walk_, point);
+            }
         }
-    }
+    };
+    lay();
     if (walk_.empty()) {
         return std::nullopt;
     }
@@ -246,17 +266,42 @@ std::optional<CityView::Placement> CityView::FollowRoute(const RobotFrame& robot
         for (const sim::RouteStep* step = steps.data(); step != current; ++step) {
             ordinal += step->kind == sim::StepKind::Elevator ? 1U : 0U;
         }
-        if (ordinal < elevators.size() && elevators[ordinal].valid) {
+        if (lifts_ != nullptr && ordinal < elevators.size() && elevators[ordinal].valid) {
             // REQ-349
             const route_detail::ElevatorWalk& lift = elevators[ordinal];
-            const LiftRide ride = LiftRideAt(*current, renderTick, sim::ElevatorRules{});
+            const LiftRide ride = LiftRideAt(*current, renderTick, *lifts_);
             if (renderTick < ride.opens) {
-                std::size_t at = 0;
-                while (at + 1 < walk_.size() && glm::distance(walk_[at].position, lift.doorFrom.position) > 1e-3F) {
-                    ++at;
+                // REQ-355
+                const LiftApproach way = LiftApproachOf(*current, lifts_->rules);
+                const auto toDoors = [&] {
+                    const glm::vec3 doors = elevators[ordinal].doorFrom.position;
+                    std::size_t at = 0;
+                    while (at + 1 < walk_.size() && glm::distance(walk_[at].position, doors) > 1e-3F) {
+                        ++at;
+                    }
+                    walk_.resize(at + 1);
+                    return FollowWalk(robot, current->starts, way.there, renderTick, false);
+                };
+                const auto own = toDoors();
+                if (current->car == 0 || renderTick >= way.settled) {
+                    return own;
                 }
-                walk_.resize(at + 1);
-                return FollowWalk(robot, current->starts, std::min(ride.opens, current->starts + 0.5), renderTick, false);
+                sim::RouteStep first = *current;
+                first.car = 0;
+                elevators[ordinal] = walkOf(first);
+                lay();
+                auto placed = toDoors();
+                if (!own || !placed || renderTick <= way.told) {
+                    return placed;
+                }
+                const glm::vec3 over = own->position - placed->position;
+                const double takes = way.settled - way.told;
+                placed->position += over * static_cast<float>((renderTick - way.told) / takes);
+                if (renderTick >= way.there && glm::length(over) > 1e-3F) {
+                    placed->direction = glm::normalize(over);
+                    placed->speed = glm::length(over) / static_cast<float>(takes);
+                }
+                return placed;
             }
             // In the car, or stepping into it: as high as it is.
             const double apart = static_cast<double>(current->toFloor) - static_cast<double>(current->fromFloor);

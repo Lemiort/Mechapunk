@@ -52,8 +52,12 @@ std::vector<RouteRow> RouteRows(const RobotFrame& robot, const sim::City& city, 
                 break;
             case sim::StepKind::Elevator:
                 row.building = step.building;
-                row.text = std::format("Elevator {}, floor {} to {}, place {}, {}", step.car + 1,
-                                       step.fromFloor, step.toFloor, step.place + 1, span);
+                // Which car, and how long it takes, is known once it has come.
+                // REQ-355
+                row.text = step.boards > 0.0
+                               ? std::format("Elevator {}, floor {} to {}, place {}, {}", step.car + 1,
+                                             step.fromFloor, step.toFloor, step.place + 1, span)
+                               : std::format("Elevator, floor {} to {}, {} at most", step.fromFloor, step.toFloor, span);
                 break;
             case sim::StepKind::Street:
                 row.text = std::format("Along the streets, {}", span);

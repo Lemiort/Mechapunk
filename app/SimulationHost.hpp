@@ -31,6 +31,8 @@
 namespace mechapunk {
 
 // What the renderer needs to know about one robot after a step.
+struct LiftMotion;
+
 struct RobotFrame {
     sim::EntityId id;
     sim::RobotActivity activity{};
@@ -205,6 +207,9 @@ struct WorldFrame {
     StoreCounts opened;
     // The couriers of each depot, by room id, who are not out on a delivery.
     std::shared_ptr<const std::map<std::uint64_t, std::int64_t>> idleCouriers;
+    // The elevators through the minute after `tick`.
+    // REQ-355
+    std::shared_ptr<const LiftMotion> lifts;
 };
 
 // Runs a World on a SimulationThread. The world belongs to the worker while
@@ -355,12 +360,11 @@ private:
     // changes exactly when the day does.
     sim::Tick projectsDay_{};
     // The steps of a robot's current walk, shared by the frames of that walk:
-    // a route is written when the robot sets off and cleared when it arrives,
-    // so `departedAt` says exactly when the steps have to be copied again
-    // (task O, step O3c). Nothing is read for a robot that is not walking, and
+    // a route is written when the robot sets off, moves when its elevator has
+    // come and is cleared when it arrives, so the steps are copied again only
+    // where they differ. Nothing is read for a robot that is not walking, and
     // one entry per robot is all the table ever grows to.
     struct CachedRoute {
-        sim::Tick departedAt{};
         std::shared_ptr<const std::vector<sim::RouteStep>> steps;
     };
     std::unordered_map<std::uint64_t, CachedRoute> routes_;
