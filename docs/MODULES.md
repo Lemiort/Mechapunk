@@ -17,7 +17,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 |---|---:|---|
 | world | 23k | `World.hpp`, `Robot.hpp`, `WorldInternal.hpp`, `World.cpp`, `Behaviour.cpp`, `Residents.cpp`, `WorldTests.cpp` |
 | arrivals | 19k | `World.hpp`, `WorldInternal.hpp`, `Arrivals.cpp`, `WorldTests.cpp` |
-| outings | 19k | `World.hpp`, `WorldInternal.hpp`, `Outings.cpp`, `WorldTests.cpp` |
+| outings | 15k | `World.hpp`, `WorldInternal.hpp`, `Outings.cpp`, `OutingTests.cpp` |
 | officer-patrols | 17k | `World.hpp`, `WorldInternal.hpp`, `BehaviourPatrols.cpp`, `WorldTests.cpp` |
 | walks | 22k | `World.hpp`, `Trip.hpp`, `WorldInternal.hpp`, `Walks.cpp`, `Transit.cpp`, `TransitTests.cpp` |
 | routes | 5k | `Ids.hpp`, `Route.hpp`, `Route.cpp`, `RouteTests.cpp` |
@@ -40,7 +40,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | record-validation | 12k | `World.hpp`, `WorldInternal.hpp`, `ValidationRecords.cpp` |
 | robot-validation | 4k | `Robot.hpp`, `Body.hpp`, `WorldInternal.hpp`, `ValidationRobot.cpp` |
 | guideway-validation | 13k | `Guideway.hpp`, `TrackLaying.hpp`, `City.hpp`, `ValidationGuideway.cpp` |
-| route-validation | 19k | `World.hpp`, `Route.hpp`, `ValidationRoutes.cpp`, `ValidationRouteTests.cpp` |
+| route-validation | 20k | `World.hpp`, `Route.hpp`, `ValidationRoutes.cpp`, `ValidationRouteTests.cpp` |
 | money | 24k | `World.hpp`, `Economy.hpp`, `EconomyInternal.hpp`, `Economy.cpp`, `Money.cpp`, `EconomyTests.cpp` |
 | settlement | 18k | `World.hpp`, `Economy.hpp`, `EconomyInternal.hpp`, `Settlement.cpp`, `CentralBankTests.cpp` |
 | property | 20k | `World.hpp`, `Economy.hpp`, `EconomyInternal.hpp`, `Property.cpp`, `HousingTests.cpp` |
@@ -85,7 +85,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | trade-use | 22k | `Trade.hpp`, `TradeRules.hpp`, `World.hpp`, `Body.hpp`, `TradeUse.cpp`, `TradeParts.cpp`, `TradeUseTests.cpp` |
 | customs | 24k | `Trade.hpp`, `TradeSettings.hpp`, `TradeRules.hpp`, `World.hpp`, `TradeCustoms.cpp`, `TradeCustomsTests.cpp` |
 | making | 23k | `Trade.hpp`, `TradeSettings.hpp`, `TradeRules.hpp`, `World.hpp`, `TradeMaking.cpp`, `TradeMakingTests.cpp` |
-| orders | 24k | `Trade.hpp`, `TradeSettings.hpp`, `TradeRules.hpp`, `World.hpp`, `TradeOrders.cpp`, `TradeOrdersTests.cpp` |
+| orders | 25k | `Trade.hpp`, `TradeSettings.hpp`, `TradeRules.hpp`, `World.hpp`, `TradeOrders.cpp`, `TradeOrdersTests.cpp` |
 | warehouse-firms | 14k | `Warehouses.hpp`, `WarehouseBooks.hpp`, `TradeSettings.hpp`, `WarehousePlan.cpp`, `TradeRules.hpp`, `TradeWarehouseFirms.cpp`, `WarehousesTests.cpp` |
 | warehouses | 20k | `Trade.hpp`, `TradeSettings.hpp`, `TradeRules.hpp`, `World.hpp`, `TradeWarehouses.cpp`, `TradeExportsTests.cpp` |
 | couriers | 21k | `Trade.hpp`, `TradeRules.hpp`, `World.hpp`, `TradeCouriers.cpp`, `TradeCouriersTests.cpp` |

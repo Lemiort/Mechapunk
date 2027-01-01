@@ -28,7 +28,7 @@ MODULES = {
     "arrivals": [I + "World.hpp", "sim/src/WorldInternal.hpp",
                  "sim/src/Arrivals.cpp", "tests/WorldTests.cpp"],
     "outings": [I + "World.hpp", "sim/src/WorldInternal.hpp", "sim/src/Outings.cpp",
-                "tests/WorldTests.cpp"],
+                "tests/OutingTests.cpp"],
     "officer-patrols": [I + "World.hpp", "sim/src/WorldInternal.hpp",
                         "sim/src/BehaviourPatrols.cpp", "tests/WorldTests.cpp"],
     "walks": [I + "World.hpp", I + "Trip.hpp", "sim/src/WorldInternal.hpp", "sim/src/Walks.cpp",

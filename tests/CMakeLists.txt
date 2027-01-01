@@ -82,6 +82,7 @@ add_executable(sim_tests
     EconomyTests.cpp
     CentralBankTests.cpp
     HousingTests.cpp
+    OutingTests.cpp
     VenueTests.cpp
     VenueFirmsTests.cpp
     LifeCycleTests.cpp

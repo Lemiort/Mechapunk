@@ -260,17 +260,16 @@ public:
     // Changes whenever a room changes kind, so views of the city can update.
     [[nodiscard]] std::uint64_t CityVersion() const noexcept { return cityVersion_; }
     [[nodiscard]] const Organization* FindOrganization(EntityId id) const noexcept;
-    // What a robot or organization owes, or nothing.
+    // What somebody owes, or nothing.
     [[nodiscard]] const Loan* LoanOf(EntityId borrower) const noexcept;
     // Name of a robot, a remembered robot or an organization.
     [[nodiscard]] std::string_view AccountName(EntityId account) const;
-    // Robots in a venue right now, not counting those still on their way.
+    // Robots in a venue now, without those still on their way.
     [[nodiscard]] std::uint32_t GuestsIn(EntityId room) const;
 
     // The walk a robot is on; nothing unless it is walking.
     [[nodiscard]] static std::optional<Walk> WalkOf(const Robot& robot);
-    // The fastest way between two rooms: walking, or walking to a station,
-    // riding the metro and walking on. Includes stairs.
+    // The fastest way between two rooms, on foot or by metro, with the stairs.
     [[nodiscard]] Trip PlanTrip(EntityId fromRoom, EntityId toRoom,
                                 bool metroAllowed = true);
     [[nodiscard]] Trip PlanTrip(const RoomRef& from, const RoomRef& to, bool metroAllowed = true);
@@ -282,18 +281,19 @@ public:
                                                  EntityId toRoom, bool strict = true);
     [[nodiscard]] std::uint32_t TravelMinutesFor(const Robot& robot, const RoomRef& from,
                                                  const RoomRef& to, bool strict = true);
-    // The robot's trip as the steps it will take, booked: indoors, the
-    // stairs or a place in an elevator car (whichever arrives first), the
-    // streets, the station's stairs, the wait and the rides on the metro
-    // `PlanTrip` found worth taking. Its arrival is its own, which may be
-    // later than the estimate. The elevator places stay booked until
-    // `ReleaseRoute` gives them back (task O, step O5).
+    // The robot's trip as the steps it will take, by the metro if `PlanTrip`
+    // found it worth taking; it may arrive later than that estimate. Places
+    // in elevators and trains stay booked until `ReleaseRoute`.
     [[nodiscard]] std::vector<RouteStep> PlanRoute(const Robot& robot, EntityId fromRoom,
                                                    EntityId toRoom, bool metroAllowed = true,
                                                    const std::optional<RouteStep>& alight = {});
 
-    // Gives back the elevator and train places a route holds.
     void ReleaseRoute(const std::vector<RouteStep>& route);
+
+    // The venue, or home, a robot with time off would go to; `within`, if
+    // any: only these, in order of id. REQ-337
+    [[nodiscard]] EntityId ChooseOuting(const Robot& robot, const std::vector<EntityId>& within,
+                                        std::uint32_t whims, bool weighEveryVenue = false);
 
     // Receives every event produced by later steps.
     void SetEventSink(EventSink sink) { sink_ = std::move(sink); }
@@ -347,13 +347,16 @@ private:
     void IndexStations();
     // After rooms were added, removed or changed kind.
     void IndexRooms();
-    // The ends of a trip, the first for one room, the second for all venues of
-    // a kind in the order of `RoomsOfKind`, kept until rooms, stations or
-    // settings change; `meters` lie between their corners.
+    // The ends of a trip: of one room, and of all venues of a kind in the order
+    // of `RoomsOfKind`, kept until rooms, stations or settings change;
+    // `meters` lie between their corners.
     [[nodiscard]] TripEnd EndOf(const RoomRef& place);
     [[nodiscard]] const std::vector<TripEnd>& VenueEnds(RoomKind kind);
     [[nodiscard]] Trip PlanTrip(const TripEnd& from, const TripEnd& to, std::uint32_t meters,
                                 bool metroAllowed = true);
+    // No trip takes less on these legs. REQ-337
+    [[nodiscard]] std::uint32_t LeastMinutes(const TripEnd& from, const TripEnd& to, std::uint32_t meters,
+                                             const Legs& legs);
     [[nodiscard]] RoomRef KnownRoom(EntityId room) const;
     // Work and money, in Careers.cpp.
     [[nodiscard]] std::uint32_t WageOf(const Robot& robot) const;
@@ -370,10 +373,9 @@ private:
     // Robots aging and wearing out, in LifeCycle.cpp.
     void AgeRobots();
     void Scrap(EntityId id);
-    // Newcomers, in Newcomers.cpp: at midnight those who replace scrapped robots
-    // are chosen, and all whom a growing town has room for; those whose train
-    // opens its doors this minute come into the city. What a city has to offer
-    // is looked up once a night.
+    // Newcomers, in Newcomers.cpp: chosen at midnight, to replace scrapped
+    // robots or as a growing town has room; they come when their train opens
+    // its doors. What a city has to offer is looked up once a night.
     struct Offers;
     [[nodiscard]] Offers OffersTonight() const;
     void ExpectNewcomers(std::size_t replacements);
@@ -391,9 +393,8 @@ private:
     void UpdateBondLevel(Robot& robot, Bond& bond, EntityId room);
     void Remember(Robot& robot, MemoryKind kind, EntityId other, EntityId room);
     void FadeBonds();
-    // How much friends at a venue draw the robot there, rivals keep it away.
-    [[nodiscard]] std::int64_t CompanyAt(const Robot& robot,
-                                         EntityId venue) const;
+    // Where its friends and rivals are out now.
+    [[nodiscard]] std::vector<Company> CompanyOf(const Robot& robot) const;
     // Sets when a robot at home next acts: an outing on a free day, or
     // leaving for work.
     void PlanAtHome(Robot& robot);

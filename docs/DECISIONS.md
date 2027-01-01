@@ -121,6 +121,8 @@ Loading screen and boot (AB, AC, AH):
 - **The world load runs on a worker thread** while the main thread keeps the loading screen alive and responsive; the renderer and city view stay on the main thread (GL-bound), so backgrounding keeps the window moving but does not shorten the wall-clock start (REQ-198..REQ-201).
 - **Boot assets load async** through NEE's `AsyncAssetLoader`; out of scope by design: moving CityView's massing off the main thread (it builds GL meshes), async UI fonts, and Cancel/re-pick (REQ-219..REQ-225).
 
+- **Hopeless venues are skipped by a bound, not by distance (2027-01-01).** A robot going out skips the venues whose best possible score cannot win, so its choice is exactly the one full weighing gives. Weighing only near venues would be cheaper still, but would change how cities play out. The price was one change of the random draws: the same seed makes the same city as before, whose robots then live other days (REQ-337).
+
 ## Testing & tooling
 
 - **Staged, seed-independent test methodology (Z).** Staged tests build a tiny 3x3 world by hand and run rules at 100% settings on seeds 1-10, seed-independent; population tests run several seeds and check totals, so one unlucky town cannot fail them and one lucky town cannot hide a broken rule; the functional suite holds generation and growth claims on seeds 1-20, each needing 20 of 20 (REQ-177, REQ-179, REQ-182).

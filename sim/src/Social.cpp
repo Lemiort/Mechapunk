@@ -498,8 +498,8 @@ void World::FadeBonds() {
     }
 }
 
-std::int64_t World::CompanyAt(const Robot& robot, EntityId venue) const {
-    std::int64_t pull = 0;
+std::vector<Company> World::CompanyOf(const Robot& robot) const {
+    std::vector<Company> company;
     for (const Bond& bond : robot.bonds) {
         if (bond.level == BondLevel::Acquaintance) {
             continue;
@@ -509,29 +509,30 @@ std::int64_t World::CompanyAt(const Robot& robot, EntityId venue) const {
             continue;
         }
         // There now, or on the way.
-        const bool there =
-            (other->activity == RobotActivity::Visiting &&
-             other->location == venue) ||
-            (other->activity == RobotActivity::Walking &&
-             other->destination == venue);
-        if (!there) {
+        EntityId place;
+        if (other->activity == RobotActivity::Visiting) {
+            place = other->location;
+        } else if (other->activity == RobotActivity::Walking) {
+            place = other->destination;
+        } else {
             continue;
         }
-        switch (bond.level) {
-            case BondLevel::Friend:
-                pull += static_cast<std::int64_t>(state_.settings.social.friendPull);
-                break;
-            case BondLevel::CloseFriend:
-                pull += static_cast<std::int64_t>(state_.settings.social.closeFriendPull);
-                break;
-            case BondLevel::Rival:
-                pull -= static_cast<std::int64_t>(state_.settings.social.rivalPush);
-                break;
-            case BondLevel::Acquaintance:
-                break;
+        const std::int64_t pull = bond.level == BondLevel::Friend        ? state_.settings.social.friendPull
+                                  : bond.level == BondLevel::CloseFriend ? state_.settings.social.closeFriendPull
+                                                                         : -state_.settings.social.rivalPush;
+        const auto known = std::ranges::find(company, place, &Company::place);
+        if (known != company.end()) {
+            known->pull += pull;
+        } else {
+            company.push_back({.place = place, .pull = pull});
         }
     }
-    return pull;
+    return company;
+}
+
+std::int64_t CompanyAt(const std::vector<Company>& company, EntityId venue) {
+    const auto found = std::ranges::find(company, venue, &Company::place);
+    return found != company.end() ? found->pull : 0;
 }
 
 std::expected<void, std::string> ValidateSocial(const WorldState& state) {

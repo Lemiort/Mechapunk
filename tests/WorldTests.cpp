@@ -86,8 +86,9 @@ TEST(World, EveningsAreSpentInOpenVenuesWithinCapacity) {
         EXPECT_TRUE(sim::IsOpen(*rules, sim::MinuteOfDay(event.tick)))
             << world.Describe(event);
         // The price the venue asks today, around the kind's base price; a shop
-        // sells what the guest takes home, and who is not served pays nothing.
-        if (venue->room->kind == sim::RoomKind::Shop) {
+        // and customs sell what the guest takes home, and who is not served
+        // pays nothing.
+        if (venue->room->kind == sim::RoomKind::Shop || venue->room->kind == sim::RoomKind::Customs) {
             EXPECT_GE(event.credits, 0);
             ++visits[venue->room->kind];
             return;

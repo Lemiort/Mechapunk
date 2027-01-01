@@ -197,6 +197,16 @@ Trip World::PlanTrip(const TripEnd& from, const TripEnd& to, std::uint32_t meter
     return trip;
 }
 
+// REQ-337
+std::uint32_t World::LeastMinutes(const TripEnd& from, const TripEnd& to, std::uint32_t meters, const Legs& legs) {
+    const std::uint32_t onFoot = legs.Minutes(PlanTrip(from, to, meters, false), false);
+    if (nearestStation_.empty() || from.station == to.station || from.building == to.building) {
+        return onFoot;
+    }
+    // As if the train stood waiting and took no time.
+    return std::min(onFoot, legs.Minutes({.minutes = from.toStation + to.fromStation, .metro = true}, false));
+}
+
 std::uint32_t World::TravelMinutes(EntityId fromRoom, EntityId toRoom) {
     return PlanTrip(fromRoom, toRoom).minutes;
 }

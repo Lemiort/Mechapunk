@@ -5,6 +5,7 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <vector>
 
 #include "mechapunk/sim/GameTime.hpp"
 #include "mechapunk/sim/Ids.hpp"
@@ -111,5 +112,13 @@ struct WorldState;
 // Checks every robot's bonds and memories; part of ValidateWorldState.
 [[nodiscard]] std::expected<void, std::string> ValidateSocial(
     const WorldState& state);
+
+// How much a robot's friends who are out draw it to a place, its rivals keep it away.
+// REQ-337
+struct Company {
+    EntityId place;
+    std::int64_t pull{};
+};
+[[nodiscard]] std::int64_t CompanyAt(const std::vector<Company>& company, EntityId venue);
 
 }  // namespace mechapunk::sim

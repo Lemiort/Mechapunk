@@ -47,9 +47,36 @@ std::int64_t Relief(const Needs& needs, const NeedEffects& effects,
            relief(needs.fun, effects.fun);
 }
 
+// A robot's whim for a venue on one outing, 0 to `most`: mixed from the
+// outing's one draw and the venue, so that venues nobody needs to weigh can be
+// passed over and the others' whims stay what they were (SplitMix64).
+// REQ-337
+std::int64_t Whim(std::uint32_t whims, EntityId venue, std::int64_t most) {
+    std::uint64_t mixed = (static_cast<std::uint64_t>(whims) << 32U) ^ venue.value;
+    mixed += 0x9e3779b97f4a7c15ULL;
+    mixed = (mixed ^ (mixed >> 30U)) * 0xbf58476d1ce4e5b9ULL;
+    mixed = (mixed ^ (mixed >> 27U)) * 0x94d049bb133111ebULL;
+    mixed ^= mixed >> 31U;
+    return static_cast<std::int64_t>(mixed % static_cast<std::uint64_t>(most + 1));
+}
+
 }  // namespace
 
 void World::Decide(Robot& robot) {
+    // Where this outing may go at all: on a gang outing, the venues round one
+    // gang's turf (`GangOuting`, in Gangs.cpp); empty means the whole city,
+    // as it always was.
+    const std::vector<EntityId> gangOuting = GangOuting(robot);
+    const EntityId best = ChooseOuting(robot, gangOuting, state_.random.NextU32());
+    if (best == robot.location) {
+        PlanAtHome(robot);  // Already home and staying in.
+        return;
+    }
+    StartWalk(robot, best);
+}
+
+EntityId World::ChooseOuting(const Robot& robot, const std::vector<EntityId>& within, std::uint32_t whims,
+                             bool weighEveryVenue) {
     const Tick now = state_.tick;
     const Tick latestHome = LatestHomeTick(robot);
     const RoomRef here = KnownRoom(robot.location);
@@ -106,10 +133,14 @@ void World::Decide(Robot& robot) {
         (loan != nullptr ? std::min(loan->owed, PocketOf(robot)) : 0);
     const std::int64_t budget = BudgetOf(robot);
     const RoomKind hereKind = here.room->kind;
-    // Where this outing may go at all: on a gang outing, the venues round one
-    // gang's turf (`GangOuting`, in Gangs.cpp); empty means the whole city,
-    // as it always was.
-    const std::vector<EntityId> gangOuting = GangOuting(robot);
+    const BehaviourSettings& behaviour = state_.settings.behaviour;
+    const std::vector<Company> company = CompanyOf(robot);
+    std::int64_t bestCompany = 0;
+    for (const Company& friends : company) {
+        bestCompany = std::max(bestCompany, friends.pull);
+    }
+    const bool lostPart = std::ranges::any_of(std::array{BodyPart::Legs, BodyPart::LeftHand, BodyPart::RightHand},
+                                              [&](BodyPart part) { return Part(robot.body, part).lost; });
     for (const RoomKind kind : PlacesToVisit()) {
         if (crawling && kind != RoomKind::Clinic) {
             continue;
@@ -131,16 +162,46 @@ void World::Decide(Robot& robot) {
                                  robot.needs.condition < static_cast<std::int32_t>(state_.settings.behaviour.repairUrgentCondition);
         const std::vector<RoomRef>& venues = rooms_.RoomsOfKind(kind);
         const std::vector<TripEnd>& ends = VenueEnds(kind);
+        // REQ-090
+        const auto periods = static_cast<std::int32_t>(
+            (rules.minVisitMinutes + rules.maxVisitMinutes) / 2 /
+            kScoringPeriod);
+        // What every venue of the kind has alike.
+        const std::int64_t alike =
+            (kind == RoomKind::Clinic ? robot.wear / behaviour.wearPerClinicPoint : 0) -
+            (kind == hereKind ? behaviour.sameKindPenalty : 0);
+        // What the best venue of the kind could score next door, for nothing,
+        // as full of guests as makes a difference and with all it might have
+        // for this robot. Less the way there, it is more than a venue can
+        // reach; one that cannot win by it needs no weighing.
+        // REQ-337
+        const std::int64_t ceiling =
+            Relief(robot.needs, VisitEffects(kind, rules, static_cast<std::uint32_t>(rules.socialGuestCap)), periods) +
+            alike +
+            BodyUrge(kind, wantsSurgery || (means >= bodyRules.newPartPrice && lostPart),
+                     means >= bodyRules.usedPartPrice && lostPart, worstLimb <= bodyRules.slowLegsCondition,
+                     bodyRules.bodyUrge) +
+            ((kind == RoomKind::Shop ? homeWant : customsWant) * state_.settings.items.shoppingUrge / 100);
         for (std::size_t place = 0; place != venues.size(); ++place) {
-            const Room& room = *venues[place].room;
             const TripEnd& venueEnd = ends[place];
+            const std::int64_t reach =
+                ceiling - (behaviour.walkCostPerMinute *
+                           LeastMinutes(hereEnd, venueEnd, fromHere[venueEnd.corner], legs));
+            if (!weighEveryVenue && reach + bestCompany + behaviour.maxWhim <= bestScore) {
+                continue;
+            }
+            const Room& room = *venues[place].room;
+            const std::int64_t liking = CompanyAt(company, room.id) + Whim(whims, room.id, behaviour.maxWhim);
             // A gang outing only goes to the neighbourhood it was drawn to.
-            if (!gangOuting.empty() &&
-                !std::binary_search(gangOuting.cbegin(), gangOuting.cend(),
+            if (!within.empty() &&
+                !std::binary_search(within.cbegin(), within.cend(),
                                     room.id)) {
                 continue;
             }
-            const std::int64_t price = PriceAt(room);
+            const std::int64_t price = PriceOfVisit(rules, room.pricePercent);
+            if (!weighEveryVenue && reach + liking - (behaviour.priceCostPerCredit * price) <= bestScore) {
+                continue;
+            }
             // What costs nothing is open to those who have nothing.
             // REQ-311
             if (price > 0 &&
@@ -181,36 +242,26 @@ void World::Decide(Robot& robot) {
             if (!serves) {
                 effects = UnservedEffects(effects, state_.settings.items.outOfStockPercent);
             }
-            // REQ-090
-            const auto periods = static_cast<std::int32_t>(
-                (rules.minVisitMinutes + rules.maxVisitMinutes) / 2 /
-                kScoringPeriod);
             const std::int64_t score =
                 Relief(robot.needs, effects, periods) -
-                (static_cast<std::int64_t>(state_.settings.behaviour.walkCostPerMinute) * walk) -
-                (static_cast<std::int64_t>(state_.settings.behaviour.priceCostPerCredit) * price) -
-                (kind == hereKind ? static_cast<std::int64_t>(state_.settings.behaviour.sameKindPenalty) : 0) +
-                (kind == RoomKind::Clinic ? robot.wear / static_cast<std::int64_t>(state_.settings.behaviour.wearPerClinicPoint) : 0) +
-                CompanyAt(robot, room.id) +
+                (behaviour.walkCostPerMinute * walk) -
+                (behaviour.priceCostPerCredit * price) +
+                alike +
+                liking +
                 BodyUrge(kind,
                          kind == RoomKind::Clinic &&
                              ((wantsSurgery && trade.HasPart(room, robot, BodyPart::Torso)) ||
                               (means >= bodyRules.newPartPrice && hasLostPart(room))),
                          kind == RoomKind::BlackMarket && means >= bodyRules.usedPartPrice && hasLostPart(room),
                          worstLimb <= bodyRules.slowLegsCondition, bodyRules.bodyUrge) +
-                ((kind == RoomKind::Shop && serves ? homeWant : customsWant) * state_.settings.items.shoppingUrge / 100) +
-                state_.random.UniformInt(0, static_cast<std::uint32_t>(state_.settings.behaviour.maxWhim));
+                ((kind == RoomKind::Shop && serves ? homeWant : customsWant) * state_.settings.items.shoppingUrge / 100);
             if (score > bestScore) {
                 bestScore = score;
                 best = room.id;
             }
         }
     }
-    if (best == robot.location) {
-        PlanAtHome(robot);  // Already home and staying in.
-        return;
-    }
-    StartWalk(robot, best);
+    return best;
 }
 
 }  // namespace mechapunk::sim
