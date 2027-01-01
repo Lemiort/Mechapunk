@@ -27,7 +27,7 @@ void ShowCentre(Stage& stage) {
         vec3 from;
         vec3 at;
         double tick;  // The minute of the day the trains are drawn at.
-        bool open{false};  // With the station open, as when it is chosen.
+        bool open{false};  // With the station, or the square, chosen.
     };
     // In meters, x east and z south.
     const Look looks[]{
@@ -100,6 +100,7 @@ void ShowCentre(Stage& stage) {
     // REQ-311: the square's visitors, as the save left them.
     const Look visitors[]{
         {"visitors", {x + 34.0F, 24.0F, square + 46.0F}, {x, 0.0F, square}, now},
+        {"chosen", {x + 34.0F, 24.0F, square + 46.0F}, {x, 0.0F, square}, now, true},
         {"talking", {x + 14.0F, 5.0F, square + 24.0F}, {x - 4.0F, 0.5F, square + 8.0F}, now},
         {"benches", {x - 24.0F, 4.0F, square - 8.0F}, {x - 38.0F, 0.5F, square - 22.0F}, now},
         {"above", {x + 1.0F, 125.0F, square + 1.0F}, {x, 0.0F, square}, now},
@@ -111,6 +112,7 @@ void ShowCentre(Stage& stage) {
         {"crowd", {x + 1.0F, 32.0F, square + 47.0F}, {x, 0.0F, square + 30.0F}, now},
     };
     for (const Look& look : visitors) {
+        stage.open_ = look.open ? city.centre->square : sim::EntityId{};
         const vec3 way = glm::normalize(look.at - look.from);
         const Camera camera(kWidth, kHeight, 50.0F, 0.02F, 500.0F, look.from * kScale, way, {0.0F, 1.0F, 0.0F});
         for (const bool night : {false, true}) {

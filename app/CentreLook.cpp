@@ -135,6 +135,10 @@ const char* CentrePieceName(CentrePiece piece) {
     return "";
 }
 
+sim::EntityId OpenedUp(const sim::City& city, sim::EntityId chosen) {
+    return city.centre && chosen == city.centre->square ? sim::EntityId{} : chosen;
+}
+
 const SquareShape& ShapeOfSquare() {
     static const SquareShape square = MakeSquare();
     return square;

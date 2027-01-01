@@ -299,3 +299,13 @@ TEST(CentreLook, NothingHidesTheClockOrTheEmblem) {
         EXPECT_TRUE(hangs) << "no wall behind the sign at " << sign.at.x << ", " << sign.at.z;
     }
 }
+
+TEST(CentreLook, TheSquareStaysAsItIsWhenChosen) {
+    const sim::World world = sim::World::Generate({.seed = 1, .robots = 500});
+    const sim::City& city = world.State().city;
+    ASSERT_TRUE(city.centre);
+    EXPECT_FALSE(OpenedUp(city, city.centre->square).IsValid());
+    EXPECT_EQ(OpenedUp(city, city.centre->cityHall), city.centre->cityHall);
+    EXPECT_EQ(OpenedUp(city, city.centre->station), city.centre->station);
+    EXPECT_FALSE(OpenedUp(city, {}).IsValid());
+}

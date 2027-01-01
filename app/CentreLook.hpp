@@ -15,8 +15,13 @@
 
 #include "ObjectDraws.hpp"
 #include "Props.hpp"
+#include "mechapunk/sim/City.hpp"
 
 namespace mechapunk {
+
+// The building whose outside goes when `chosen` is opened: none for the
+// square, which has no inside and stays as it is.
+[[nodiscard]] sim::EntityId OpenedUp(const sim::City& city, sim::EntityId chosen);
 
 // The centre's models, in models/centre/.
 enum class CentrePiece : std::uint8_t { MonumentPlinth, MonumentFigure, ClockFace, ClockRim, Emblem, Count };

@@ -95,7 +95,12 @@ std::optional<InspectorRequest> DrawBox(const BoxId& box, const WorldFrame& fram
     }
     const std::int64_t full = InCarton(box.kind);
     if (!bottle && seen->units > full) {
-        ImGui::TextWrapped("Stands for %lld things: there are more than the boxes here can show.", static_cast<long long>(seen->units));
+        const std::string name{sim::RulesOf(box.kind).name};
+        const std::string many = box.kind == sim::ItemKind::Coolant ? "units of coolant"
+                                 : name.ends_with('y')              ? name.substr(0, name.size() - 1) + "ies"
+                                                                    : name + "s";
+        ImGui::TextWrapped("This box stands for %lld %s. The room has too many goods to draw every box.",
+                           static_cast<long long>(seen->units), many.c_str());
     } else if (!bottle) {
         ImGui::Text("%lld of %lld inside%s", static_cast<long long>(seen->units), static_cast<long long>(full),
                     seen->ornament == Ornament::CartonOpen ? ", opened" : "");

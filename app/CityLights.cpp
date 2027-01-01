@@ -24,6 +24,7 @@
 #include "mechapunk/sim/Random.hpp"
 #include "mechapunk/sim/Venues.hpp"
 
+#include "CentreLook.hpp"
 #include "CityViewInternal.hpp"
 #include "SkyLights.hpp"
 #include "StreetLamp.hpp"
@@ -158,7 +159,7 @@ void CityView::UpdateLights(Scene& scene, double minuteOfDay,
         const SkySettings sky = SkyAt(minuteOfDay, overcast);
         LightBySky(directional[0], directional[1], minuteOfDay, overcast);
         // Brighter at night, when the sky no longer lights the rooms.
-        directional[2].SetColor(selection.building.IsValid()
+        directional[2].SetColor(OpenedUp(city_, selection.building).IsValid()
                                     ? LinearColor(kInspectionLight) * (2.0F - daylight)
                                     : vec3(0.0F));
     }

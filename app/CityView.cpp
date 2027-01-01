@@ -26,6 +26,7 @@
 #include "mechapunk/sim/Venues.hpp"
 #include "mechapunk/sim/architect/BuildingPlan.hpp"
 
+#include "CentreLook.hpp"
 #include "CityViewInternal.hpp"
 #include "FacadeLook.hpp"
 #include "RobotCast.hpp"
@@ -517,8 +518,9 @@ void CityView::Submit(RenderQueue& queue, const WorldFrame& frame,
         AddNavigation(selection.building, openFloor);
     }
     LookBelow(selection, renderTick);
+    const std::uint64_t openedUp = OpenedUp(city_, selection.building).value;
     for (const StaticBatch& part : staticBatches_) {
-        if (part.building == 0 || part.building != selection.building.value) {
+        if (part.building == 0 || part.building != openedUp) {
             queue.SubmitOpaqueBatch(part.batch);
         }
     }
