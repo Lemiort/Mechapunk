@@ -1,5 +1,6 @@
 #pragma once
 
+#include <algorithm>
 #include <cstdint>
 
 #include <glm/ext/vector_float3.hpp>
@@ -18,5 +19,18 @@ struct WalkPoint {
     sim::EntityId building;  // None outdoors.
     std::uint32_t floor;
 };
+
+// The floor of a robot `t` of the way from a point on floor `from` to one on
+// `to`: on a flight of stairs the one below it, in a lift each floor it passes.
+// REQ-340
+[[nodiscard]] inline std::uint32_t FloorBetween(std::uint32_t from, std::uint32_t to, float t) {
+    const auto low = static_cast<float>(std::min(from, to));
+    const auto high = static_cast<float>(std::max(from, to));
+    if (high - low <= 1.0F) {
+        return std::min(from, to);
+    }
+    const float up = from < to ? t : 1.0F - t;
+    return static_cast<std::uint32_t>(std::clamp(low + ((high - low) * up), low, high));
+}
 
 }  // namespace mechapunk

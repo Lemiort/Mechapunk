@@ -49,7 +49,7 @@ void Game::RenderFrame() {
     }
     following_ = following_ && selection_.robot.IsValid();
     if (following_ && frame != nullptr) {
-        KeepFollowedRobotInView(*frame);
+        KeepFollowedRobotInView(*frame, renderTick);
     }
 
     const double now = glfwGetTime();

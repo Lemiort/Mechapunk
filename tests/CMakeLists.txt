@@ -149,6 +149,7 @@ add_executable(
     ObjectViewTests.cpp
     PickChoiceTests.cpp
     SelectionTests.cpp
+    StepSpanTests.cpp
     WorkerLoadTests.cpp
     LotBoxTests.cpp
     NeonLightsTests.cpp

@@ -98,25 +98,16 @@ void Game::ApplySelection(const Selection& next) {
         city_.FloorCenter(selection_.building, selection_.floor));
 }
 
-void Game::KeepFollowedRobotInView(const WorldFrame& frame) {
+void Game::KeepFollowedRobotInView(const WorldFrame& frame, double renderTick) {
     const RobotFrame* robot =
         SimulationHost::FindRobot(frame, selection_.robot);
     if (robot == nullptr) {
         following_ = false;
         return;
     }
-    if (robot->activity == sim::RobotActivity::Walking) {
-        if (selection_.building.IsValid()) {
-            selection_ = {.robot = selection_.robot};
-        }
-        return;
-    }
-    const auto room = city_.Rooms().Find(robot->location);
-    if (room && (selection_.building != room->building->id ||
-                 selection_.floor != room->room->floor)) {
-        selection_ = {.building = room->building->id,
-                      .floor = room->room->floor,
-                      .robot = selection_.robot};
+    // REQ-340
+    if (const auto place = city_.PlaceOf(*robot, renderTick)) {
+        selection_ = followedFloor_.After(selection_, *place, renderTick);
     }
 }
 

@@ -3,10 +3,15 @@
 
 #include <gtest/gtest.h>
 
+#include <utility>
+
 #include "Selection.hpp"
+#include "WalkPoint.hpp"
 
 using mechapunk::AfterClick;
 using mechapunk::AfterRequest;
+using mechapunk::FloorBetween;
+using mechapunk::FollowedFloor;
 using mechapunk::Selection;
 using mechapunk::sim::EntityId;
 
@@ -66,4 +71,48 @@ TEST(Selection, ALinkStaysOnTheBuildingsFloorsAndKeepsItsGangAndProject) {
     EXPECT_EQ(after.floor, 5U);
     EXPECT_EQ(after.gang, EntityId{51});
     EXPECT_EQ(after.project, kBuilding);
+}
+
+// REQ-340
+TEST(Selection, TheFloorOfAFollowedRobotIsOpenAllTheWay) {
+    FollowedFloor follow;
+    Selection now{.robot = kRobot};
+    // In at the door, up two floors and into its room, where it stays.
+    for (const auto& [floor, tick] : {std::pair{0U, 10.0}, {1U, 10.2}, {2U, 10.4}, {2U, 11.0}}) {
+        now = follow.After(now, {.building = kBuilding, .floor = floor}, tick);
+        EXPECT_EQ(now.building, kBuilding);
+        EXPECT_EQ(now.floor, floor);
+        EXPECT_EQ(now.robot, kRobot);
+    }
+    // Out, and into the next building.
+    now = follow.After(now, {}, 20.0);
+    EXPECT_FALSE(now.building.IsValid());
+    EXPECT_EQ(now.robot, kRobot);
+    EXPECT_EQ(follow.After(now, {.building = kOther, .floor = 0}, 20.01).building, kOther);
+}
+
+// REQ-340
+TEST(Selection, ABuildingDoesNotFlickerAtItsDoor) {
+    FollowedFloor follow;
+    Selection now = follow.After({.robot = kRobot}, {.building = kBuilding}, 10.0);
+    // Its furniture puts the robot back outside for a moment.
+    now = follow.After(now, {}, 10.0);
+    EXPECT_EQ(now.building, kBuilding);
+    now = follow.After(now, {}, 10.0 + FollowedFloor::kHoldMinutes);
+    EXPECT_FALSE(now.building.IsValid());
+    // Whoever goes in is seen at once.
+    now = follow.After(now, {.building = kBuilding}, 10.0 + FollowedFloor::kHoldMinutes);
+    EXPECT_EQ(now.building, kBuilding);
+}
+
+// REQ-340
+TEST(Selection, ALiftPassesEveryFloor) {
+    EXPECT_EQ(FloorBetween(0, 8, 0.0F), 0U);
+    EXPECT_EQ(FloorBetween(0, 8, 0.5F), 4U);
+    EXPECT_EQ(FloorBetween(0, 8, 1.0F), 8U);
+    EXPECT_EQ(FloorBetween(8, 2, 0.0F), 8U);
+    EXPECT_EQ(FloorBetween(8, 2, 1.0F), 2U);
+    // A flight of stairs belongs to the floor it goes up from.
+    EXPECT_EQ(FloorBetween(3, 4, 0.9F), 3U);
+    EXPECT_EQ(FloorBetween(4, 3, 0.1F), 3U);
 }

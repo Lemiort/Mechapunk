@@ -99,7 +99,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | view-lights | 18k | `CityView.hpp`, `CityViewInternal.hpp`, `CityLights.cpp`, `CitySky.cpp`, `CityInteriorsLights.cpp`, `SkyLights.hpp` |
 | view-massing | 16k | `CityView.hpp`, `CityViewInternal.hpp`, `CityMassing.cpp`, `BuildingPlan.hpp`, `KitLook.hpp` |
 | site-style | 11k | `Construction.hpp`, `Construction.cpp`, `ConstructionRules.hpp`, `City.hpp`, `SiteStyleTests.cpp` |
-| view-robots | 19k | `CityView.hpp`, `CityViewInternal.hpp`, `CityRobots.cpp`, `Metro.hpp` |
+| view-robots | 20k | `CityView.hpp`, `CityViewInternal.hpp`, `CityRobots.cpp`, `Metro.hpp` |
 | view-drivers | 19k | `CityView.hpp`, `CityViewInternal.hpp`, `CityDrivers.cpp`, `Metro.hpp` |
 | floor-rooms | 23k | `FloorRooms.hpp`, `FloorRooms.cpp`, `FloorRoomsTests.cpp`, `Interior.hpp`, `InteriorCut.hpp`, `BuildingKit.hpp`, `LabPlan.hpp`, `Props.hpp`, `City.hpp` |
 | plan-ways | 24k | `PlanWays.hpp`, `PlanWays.cpp`, `PlanWaysTests.cpp`, `PlanDetours.hpp`, `Interior.hpp`, `LabPlan.hpp`, `KitPlan.hpp` |
@@ -238,7 +238,8 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | station-hall | 5k | `StationHall.hpp`, `StationHall.cpp`, `StationHallTests.cpp` |
 | view-parks | 2k | `ParkPlan.hpp`, `ParkPlan.cpp`, `ParkPlanTests.cpp` |
 | kit-plans | 3k | `KitPlans.hpp`, `KitPlans.cpp`, `SimpleBuilding.hpp`, `KitLook.hpp` |
-| selection | 2k | `Selection.hpp`, `GameSelection.cpp`, `SelectionTests.cpp` |
+| step-span | 3k | `StepSpan.hpp`, `Route.hpp`, `StepSpanTests.cpp` |
+| selection | 4k | `Selection.hpp`, `WalkPoint.hpp`, `GameSelection.cpp`, `SelectionTests.cpp` |
 | street-door | 12k | `StreetDoor.hpp`, `StreetDoor.cpp`, `PlanWays.hpp`, `InteriorCut.hpp`, `BuildingOrnaments.cpp` |
 | shop-signs | 2k | `ShopSigns.hpp`, `ShopSigns.cpp`, `ShopSignsTests.cpp` |
 | neon-lights | 0k | `NeonLights.hpp`, `NeonLightsTests.cpp` |
@@ -364,6 +365,7 @@ anonymous namespace. `docs/MODULES.md` says which files to open for a task.
 | `Underground.hpp`/`.cpp` | The metro below the centre over plain data: where the ground is open, the walls of ramps, tunnels and the station's box, platforms below the street, who is seen down there, and the pavements robots keep to past a ramp |
 | `CityUnderground.cpp` | The ground and the centre's streets drawn round their openings, the station opened under glass when it is chosen, the lamps over its platforms |
 | `WalkPoint.hpp` | A point of a robot's walk |
+| `StepSpan.hpp` | `SpanOf`: which steps of a route are walked together, so that none without time is a leap |
 | `RouteWalks.hpp` | The points of a robot's route from the guideway and a train's cars, over plain data: `PlatformFrameOf`, `StairsOf`, `NearerEnd`, `PlatformSpot`, `RiderCar`, `PlaceAboard`, `DoorFor` |
 | `LineLists.hpp/.cpp` | Rows of the line and station pages: `FactsOf`, `PlatformsAt`, `LinesAt`, `LineName` |
 | `InspectorLine.cpp` | The metro line page and the station page |

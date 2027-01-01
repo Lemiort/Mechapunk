@@ -2,7 +2,7 @@
 
 How robots get around: booked routes, walks, boarding, elevators and the route view.
 
-REQ coverage: REQ-079..REQ-088, REQ-160..REQ-162.
+REQ coverage: REQ-079..REQ-088, REQ-160..REQ-162, REQ-340, REQ-341.
 
 ## Implemented rules
 
@@ -19,6 +19,8 @@ REQ coverage: REQ-079..REQ-088, REQ-160..REQ-162.
 - REQ-160 | Elevator passes are forgotten nightly (ElevatorBookings::Forget, called in SettleEconomy): passes older than the current minute go, so a normally completed ride no longer holds its place forever. | sim/src/Elevators.cpp, sim/src/Settlement.cpp
 - REQ-161 | A ride booked before a building raise gives its place back: the booked pass (masks, lastArrival) is kept on the step so Release needs no recomputation. | sim/src/Elevators.cpp
 - REQ-162 | Elevator floor masks survive a building raise (heap-corruption fix); test Elevators.APassBookedBeforeARaiseServesTheNewFloors. | sim/src/Elevators.cpp, sim/src/Construction.cpp, tests/ElevatorTests.cpp
+- REQ-340 | The camera stays with a followed robot inside buildings (user, 2027-01-01: it stopped at the entrance until the robot had reached its room). `CityView::PlaceOf` tells the building and floor a robot is on, walking or not; `FollowedFloor` opens that floor, goes on to the next with the robot and closes the building when it is outdoors. In a lift a robot is on each floor it passes, not on the lower of the two. A building opened has furniture to walk round, which can put a walker at the door back outside, so one just opened stays open for 0.1 minutes. Tried on 240 trips of two cities, 60 pictures a minute: the robot was drawn in every one, and opening a building took 6 to 7 ms on average, 97 at most. | app/Selection.hpp, app/GameSelection.cpp, app/CityRobots.cpp, app/WalkPoint.hpp, tests/SelectionTests.cpp
+- REQ-341 | No leap at steps without time. The simulation gives no time to the way through a shop's street door and to some station stairs, so a robot vanished at the street corner and stood in the shop, up to 105 m on. `SpanOf` walks such steps together with the step on foot before them, else with the next that has time; those left after the last ride have until the robot arrives. Only the drawing: the saved routes and their times are as they were. | app/StepSpan.hpp, app/CityRoutes.cpp, tests/StepSpanTests.cpp
 
 ## Pending user checks
 

@@ -32,6 +32,42 @@ struct Selection {
     std::uint32_t station{UINT32_MAX};
 };
 
+// A floor of a building; no building outdoors.
+struct FloorPlace {
+    sim::EntityId building;
+    std::uint32_t floor{};
+};
+
+// Keeps the floor a followed robot is on open, and no building open while it is
+// outdoors.
+// REQ-340
+class FollowedFloor {
+public:
+    // A building opened has its furniture, and the ways round it put a walker at
+    // the door a little further in or out than the closed one's. So a building
+    // just opened for a walker stays open for this many minutes.
+    static constexpr double kHoldMinutes = 0.1;
+
+    [[nodiscard]] Selection After(const Selection& now, const FloorPlace& place, double tick) {
+        if (place.building == now.building && (!place.building.IsValid() || place.floor == now.floor)) {
+            return now;
+        }
+        if (place.building != now.building) {
+            const bool justOpened = now.building == opened_ && tick >= openedAt_ && tick < openedAt_ + kHoldMinutes;
+            if (!place.building.IsValid() && justOpened) {
+                return now;
+            }
+            opened_ = place.building;
+            openedAt_ = tick;
+        }
+        return {.building = place.building, .floor = place.floor, .robot = now.robot};
+    }
+
+private:
+    sim::EntityId opened_;  // The building opened last, and when.
+    double openedAt_{};
+};
+
 // What a click hit: a robot, a room of the open building, or a building.
 struct Pick {
     sim::EntityId building;

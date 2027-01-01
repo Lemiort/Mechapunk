@@ -20,7 +20,7 @@ Code and tests carry bare tags (`// REQ-XXX` in C++, `# REQ-XXX` in scripts); `r
 | `requirements/buildings-and-kit.md` | Building styles, massing, floor plates, the kit, the architect in the sim, rooms from plans, venue styles. | REQ-036..043, 092..101, 109..120, 125..132, 147..154, 253, 297, 317, 319 |
 | `requirements/construction.md` | Construction projects and sites, supplies, demolition and redevelopment, a city that grows. | REQ-026..035, 044, 045, 048..050, 055, 140..146, 226..231, 254..256, 318 |
 | `requirements/metro.md` | Guideway and track, timetables, trains, the metro authority and planner, stations, platform roofs. | REQ-051, 068..078, 155..159, 190..195, 210..212 |
-| `requirements/walks-and-routes.md` | Booked routes, walks, boarding, elevators and the route view. | REQ-079..088, 160..162 |
+| `requirements/walks-and-routes.md` | Booked routes, walks, boarding, elevators and the route view. | REQ-079..088, 160..162, 340, 341 |
 | `requirements/economy-and-banks.md` | Money, newcomers' savings, founding, banks, the price index and the policy rate. | REQ-046, 047, 052..054 |
 | `requirements/businesses-and-venues.md` | Venue business life-cycles: the founder robots and firms, and the open business steps. | REQ-183..189, 243..252 |
 | `requirements/gangs-and-crime.md` | Gangs, joining, robbery, arrests, officers, gang fights, crime statistics. | REQ-007..018 |
@@ -74,6 +74,8 @@ Code and tests carry bare tags (`// REQ-XXX` in C++, `# REQ-XXX` in scripts); `r
 | REQ-337 | Hopeless venues are passed over | Done | simulation-speed.md |
 | REQ-338 | Businesses are furnished for their trade, malls give their depth to shops | Done | goods-and-trade.md |
 | REQ-339 | Offices keep supplies for their staff | Done | goods-and-trade.md |
+| REQ-340 | The camera stays with a followed robot inside buildings | Done | walks-and-routes.md |
+| REQ-341 | No leap at steps without time | Done | walks-and-routes.md |
 | REQ-280 | AR4 - All parts packed and in the repository, with credits | Implemented | animated-robots.md |
 | REQ-281 | AR5 - Loading the parts, and the crowds that draw them | Implemented | animated-robots.md |
 | REQ-282 | AR6 - The city shows them: streets, trains, floors, movement, selection | Implemented | animated-robots.md |

@@ -150,6 +150,10 @@ public:
     [[nodiscard]] std::optional<glm::vec3> DrawnRobotPosition(
         sim::EntityId robot) const;
 
+    // The floor a robot is on at `renderTick`, walking or not; no building
+    // outdoors, and nothing when it cannot be told. REQ-340
+    [[nodiscard]] std::optional<FloorPlace> PlaceOf(const RobotFrame& robot, double renderTick);
+
     [[nodiscard]] const sim::City& City() const noexcept { return city_; }
     // Takes on rooms that opened, closed or changed hands, and the projects
     // (a building a Demolish project names is drawn as a scaffold, task S7).

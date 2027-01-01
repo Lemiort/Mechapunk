@@ -237,6 +237,23 @@ std::optional<vec3> CityView::DrawnRobotPosition(sim::EntityId robot) const {
     return std::nullopt;
 }
 
+// REQ-340
+std::optional<FloorPlace> CityView::PlaceOf(const RobotFrame& robot, double renderTick) {
+    const bool walking = robot.activity == sim::RobotActivity::Walking;
+    if (walking || driverRank_.contains(robot.id.value)) {
+        if (const auto placed = RobotPosition(robot, renderTick)) {
+            return FloorPlace{.building = placed->building, .floor = placed->building.IsValid() ? placed->floor : 0U};
+        }
+        if (walking) {
+            return std::nullopt;
+        }
+    }
+    if (const auto room = rooms_.Find(robot.location)) {
+        return FloorPlace{.building = room->building->id, .floor = room->room->floor};
+    }
+    return std::nullopt;
+}
+
 std::optional<CityView::Placement> CityView::RobotPosition(const RobotFrame& robot,
                                                            double renderTick) {
     walk_.clear();
@@ -320,7 +337,7 @@ std::optional<CityView::Placement> CityView::FollowWalk(const RobotFrame& robot,
                         (spread * glm::mix(a.spread, b.spread, t)),
             .direction = length > 0.0F ? segment / length : vec3{0.0F, 0.0F, 1.0F},
             .building = indoors ? a.building : sim::EntityId{},
-            .floor = std::min(a.floor, b.floor),
+            .floor = FloorBetween(a.floor, b.floor, t),
             .aboard = boarding};
     };
     if (walk_.size() < 2) {

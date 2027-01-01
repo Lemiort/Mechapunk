@@ -110,9 +110,9 @@ class Game {
     // gang goes with it so the page does not turn into the building's.
     void ApplySelection(const Selection& next);
 
-    // Opens the building and floor the followed robot is in, or closes the
-    // open building while it walks the streets.
-    void KeepFollowedRobotInView(const WorldFrame& frame);
+    // Opens the building and floor the followed robot is in, walking or not,
+    // or closes the open building while it is outdoors.
+    void KeepFollowedRobotInView(const WorldFrame& frame, double renderTick);
 
     void RenderFrame();
 
@@ -187,6 +187,7 @@ class Game {
     double worldClickAt_{-1.0};
     // The camera stays on the selected robot.
     bool following_{false};
+    FollowedFloor followedFloor_;
     // Robot to move the camera to once it has been drawn.
     sim::EntityId jumpTo_;
     // The train the camera follows (line, train), and whether to jump there.

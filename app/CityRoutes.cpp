@@ -19,6 +19,7 @@
 
 #include "CityView.hpp"
 #include "RouteWalks.hpp"
+#include "StepSpan.hpp"
 #include "StationHall.hpp"
 #include "Interior.hpp"
 #include "PlanWays.hpp"
@@ -37,6 +38,21 @@ std::optional<CityView::Placement> CityView::FollowRoute(const RobotFrame& robot
     const sim::RouteStep* current = sim::StepAt(steps, renderTick);
     if (current == nullptr) {
         return std::nullopt;
+    }
+    // The plans of every building on the way first: making one drops the ways
+    // read off the old one, which are borrowed below.
+    // REQ-340
+    for (const sim::EntityId room : {robot.location, robot.destination}) {
+        const auto ref = rooms_.Find(room);
+        if (ref && ref->room->kind != sim::RoomKind::Square && shapes_.contains(ref->building->id.value)) {
+            ReplanOf(*ref->building);
+        }
+    }
+    for (const sim::RouteStep& step : steps) {
+        const sim::Building* building = step.kind == sim::StepKind::Elevator ? city_.FindBuilding(step.building) : nullptr;
+        if (building != nullptr && shapes_.contains(building->id.value)) {
+            ReplanOf(*building);
+        }
     }
     // The ways out of the room the robot left and of the one it is going to,
     // each from the spot it takes there: the same ways the open floor draws,
@@ -172,15 +188,21 @@ std::optional<CityView::Placement> CityView::FollowRoute(const RobotFrame& robot
     // Across the square, life size like those who sit there.
     // REQ-311
     const bool onSquare = current->kind == sim::StepKind::Indoors && squarePlan_.room.IsValid() && current->room == squarePlan_.room;
-    walk_ = route_detail::StepPoints(city_, steps, robot,
-                                     route_detail::RouteWalks{.outWay = outWay,
-                                                             .inWay = inWay,
-                                                             .streets = streets,
-                                                             .car = car,
-                                                             .elevators = elevators,
-                                                             .alight = alight,
-                                                             .hall = hall},
-                                     static_cast<std::size_t>(current - steps.data()));
+    const route_detail::RouteWalks walks{.outWay = outWay,
+                                         .inWay = inWay,
+                                         .streets = streets,
+                                         .car = car,
+                                         .elevators = elevators,
+                                         .alight = alight,
+                                         .hall = hall};
+    // REQ-341
+    const StepSpan span = SpanOf(steps, static_cast<std::size_t>(current - steps.data()), static_cast<double>(robot.arrivesAt));
+    walk_.clear();
+    for (std::size_t step = span.first; step <= span.last; ++step) {
+        for (const WalkPoint& point : route_detail::StepPoints(city_, steps, robot, walks, step)) {
+            route_detail::PushPoint(walk_, point);
+        }
+    }
     if (walk_.empty()) {
         return std::nullopt;
     }
@@ -208,8 +230,8 @@ std::optional<CityView::Placement> CityView::FollowRoute(const RobotFrame& robot
             return FollowWalk(robot, boards, current->ends, renderTick, false);
         }
     }
-    double start = current->starts;
-    double end = current->ends;
+    double start = span.start;
+    double end = span.end;
     if (current->kind == sim::StepKind::Ride && car) {
         // Boarding, riding at its place, or alighting (RideLegAt): never
         // walking between a platform and a car that has left it.
