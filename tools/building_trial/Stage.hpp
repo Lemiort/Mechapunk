@@ -93,6 +93,7 @@ public:
     sim::EntityId room_;  // Its selected room, and its floor.
     std::uint32_t floor_{};
     std::uint32_t station_{UINT32_MAX};  // The metro station that is chosen.
+    std::optional<BoxId> box_;  // A selected box of goods (REQ-357).
     Selection car_;  // A selected metro car (REQ-342).
     std::optional<double> tick_;  // The minute drawn, instead of the city's.
     std::function<void(Scene&)> tweak_;  // Runs before each picture is drawn.
@@ -112,6 +113,8 @@ void ShowRooms(Stage& stage);
 void Fly(Stage& stage);
 // The civic centre with its station and train (Centre.cpp).
 void ShowCentre(Stage& stage);
+// Boxes of goods clicked along `way` on the open floor round `middle` (Boxes.cpp, REQ-357).
+void ClickBoxes(Stage& stage, const char* name, glm::vec3 middle, glm::vec3 way);
 // Metro cars clicked and selected (Trains.cpp, REQ-342).
 void ShowTrains(Stage& stage);
 // What changes and flights cost (Changes.cpp).

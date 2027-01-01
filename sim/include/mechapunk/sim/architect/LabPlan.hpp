@@ -10,14 +10,12 @@
 // shower rooms for as many residents as the floor gets. Then the homes,
 // against the demand for each type (`KitParams::demand`): each strip of bays
 // between the corridor and the outside wall is a bounded knapsack, homes as
-// items of a whole number of bays, each worth one while its type is still
-// wanted, so as many wanted homes as fit are cut, floor after floor, until
-// the demand is met. A home type is a set of rooms (`LabRoomKind`), each
-// with a least width and area, so how many bays a type needs depends on how
-// deep the floor is: a deep tier fits bigger homes than a shallow one. Bays
-// left over make homes bigger; the biggest homes take the corners, and the
-// top floor favours big flats. Party walls stand on the facade's bay lines,
-// between two windows.
+// items of a whole number of bays, each worth one while its type is wanted,
+// floor after floor, until the demand is met. A home type is a set of rooms
+// (`LabRoomKind`), each with a least width and area, so a deep floor needs
+// fewer bays for it. Bays left over make homes bigger; the biggest take the
+// corners, and the top floor favours big flats. Party walls stand on the
+// facade's bay lines, between two windows.
 //
 // Workplaces and venues (offices, mall, market, police station, hospital,
 // sheds, factory, warehouse, cinema, theater; LabInteriorWork.cpp) are
@@ -27,15 +25,15 @@
 // floor is open zones furnished by what the building does. A hall (a shed,
 // an auditorium) is one room the height of its mass.
 //
-// The walls and furniture that turn a plan into pieces stay in the app
-// (LabInterior.hpp); this is the plan alone, which lives in the sim (task
-// S3), so the sim can take it.
+// The walls and furniture that turn a plan into pieces are in the app
+// (LabInterior.hpp).
 //
 // Lot meters, as in KitPlan.hpp (x along the street, z from the back of the
 // lot to the street, y up), not centred.
 
 #include <array>
 #include <cstdint>
+#include <optional>
 #include <vector>
 
 #include "mechapunk/sim/architect/KitPlan.hpp"
@@ -195,6 +193,10 @@ struct LabUnit {
     // across the floor go round it.
     LabRect block{};
     std::vector<LabDoor> doors;
+    // A stock room: whose goods it keeps, by place in the plan. REQ-356
+    std::optional<std::uint32_t> storeOf;
+    // A shop's door to its stock room, in the far wall, as `doorX`.
+    std::optional<float> backDoorX;
 };
 
 // A unit's frame: from its local u, v to lot x, z (a turned unit's u runs

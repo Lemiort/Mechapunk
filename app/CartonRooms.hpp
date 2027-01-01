@@ -1,7 +1,7 @@
 #pragma once
 
 // Which rooms of a building show their goods, and where: on their own shelves
-// (ShelfGoods.hpp), in the floor's storeroom, or on pallets on their floor
+// (ShelfGoods.hpp), in the stock room that is theirs, or on pallets on their floor
 // (CartonShelves.hpp has the boxes). A courier depot shows empty cartons.
 // REQ-329 REQ-334
 

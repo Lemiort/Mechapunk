@@ -47,6 +47,15 @@ void CityView::SubmitCartons(RenderQueue& queue, const WorldFrame& frame, const 
     const bool sameFloor = interior_->stored && interior_->stored->floor == floor;
     if (interior_->stored != stored && (!sameFloor || clock - interior_->laid >= std::chrono::milliseconds(200))) {
         interior_->laid = clock;
+        interior_->boxes.clear();
+        // REQ-357
+        const auto seen = [&](const CartonLoad& load) {
+            for (SeenBox& box : SeenBoxesOf(load, floor)) {
+                box.position = ShapeToWorld(shape, box.position);
+                box.yawDegrees += ShapeYawDegrees(shape);
+                interior_->boxes.push_back(box);
+            }
+        };
         const InteriorReplan& replan = interior_->replan;
         std::vector<KitDraw> draws;
         if (stored.racks) {
@@ -57,12 +66,17 @@ void CityView::SubmitCartons(RenderQueue& queue, const WorldFrame& frame, const 
                 std::ranges::copy_if(replan.reads.at(replan.floorRead.at(at)).pieces, std::back_inserter(racks),
                                      [&](const KitPiece& piece) { return piece.floor == at && piece.ornament == Ornament::Rack; });
             }
-            draws = CartonDraws(CartonsOn(racks, *stored.racks));
-            std::erase_if(draws, [&](const KitDraw& draw) { return draw.floor > floor; });
+            CartonLoad load = CartonsOn(racks, *stored.racks);
+            NumberBoxes(load, building->id, *stored.racks);
+            std::erase_if(load.cartons, [&](const PlacedCarton& carton) { return carton.floor > floor; });
+            std::erase_if(load.pallets, [&](const LoadedPallet& pallet) { return pallet.floor > floor; });
+            seen(load);
+            draws = CartonDraws(load);
         }
         if (stored.goods != StoredGoods{}) {
-            std::ranges::move(CartonDraws(CartonsInRooms(*building, replan, interior_->massing, RoomsOn(building->id, floor), floor, stored.goods)),
-                              std::back_inserter(draws));
+            const CartonLoad load = CartonsInRooms(*building, replan, interior_->massing, RoomsOn(building->id, floor), floor, stored.goods);
+            seen(load);
+            std::ranges::move(CartonDraws(load), std::back_inserter(draws));
         }
         interior_->cartons = InteriorBatches(draws, shape);
         interior_->stored = std::move(stored);
@@ -70,6 +84,25 @@ void CityView::SubmitCartons(RenderQueue& queue, const WorldFrame& frame, const 
     for (const MeshBatch& batch : interior_->cartons) {
         queue.SubmitOpaqueBatch(batch);
     }
+    // Drawn once more for its outline alone.
+    const SeenBox* box = selectedBox_ ? FindBox(*selectedBox_) : nullptr;
+    const Mesh* mesh = box != nullptr ? kitMeshes_.at(static_cast<std::size_t>(box->ornament)).get() : nullptr;
+    if (mesh != nullptr) {
+        outline_.SubmitOpaqueMesh(*mesh, {.position = box->position, .rotationDegrees = {0.0F, box->yawDegrees, 0.0F}, .scale = glm::vec3(kS)},
+                                  assets_.palette->Get(glm::vec3(1.0F)));
+    }
+}
+
+std::span<const MeshRenderCommand> CityView::Outlined() const {
+    return selectedCar_ && !IsIntercity(*selectedCar_) ? trains_.Outlined() : outline_.GetDepthMeshes();
+}
+
+const SeenBox* CityView::FindBox(const BoxId& box) const {
+    if (!interior_) {
+        return nullptr;
+    }
+    const auto found = std::ranges::find(interior_->boxes, box, &SeenBox::id);
+    return found != interior_->boxes.end() ? &*found : nullptr;
 }
 
 }  // namespace mechapunk

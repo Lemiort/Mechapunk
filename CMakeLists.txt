@@ -78,6 +78,7 @@ add_library(mechapunk_layout STATIC
     app/CartonRooms.cpp
     app/CartonShelves.cpp
     app/ShelfGoods.cpp
+    app/StoredBoxes.cpp
     app/OrganizationLists.cpp
     app/ProjectLists.cpp
     app/Props.cpp
@@ -283,6 +284,7 @@ target_link_libraries(mechapunk-robot-trial PRIVATE mechapunk_layout nee::nee me
 # window and compares its pictures.
 add_executable(mechapunk-building-trial
     tools/building_trial/main.cpp
+    tools/building_trial/Boxes.cpp
     tools/building_trial/Buildings.cpp
     tools/building_trial/Changes.cpp
     tools/building_trial/Costs.cpp

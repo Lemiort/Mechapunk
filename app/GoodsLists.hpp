@@ -68,6 +68,11 @@ struct KindRow {
 [[nodiscard]] std::vector<KindRow> KindRows(const sim::Trade& trade);
 
 // A delivery on the page of a room or a courier.
+// The things of a box: `units` of all that `stored` has, from the `first` on.
+// Fewer when the store has no more.
+// REQ-357
+[[nodiscard]] std::vector<sim::Item> ThingsIn(std::span<const sim::Item> stored, std::int64_t first, std::int64_t units);
+
 // REQ-325
 struct DeliveryRow {
     std::string what;   // "12 x meal"

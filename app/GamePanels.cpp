@@ -124,7 +124,7 @@ void Game::RenderFrame() {
     renderer_.SetWetness(rain_->Level());
     renderer_.Render(scene_, queue_, camera_.MakeCamera(width_, height_));
     if (frame != nullptr) {
-        renderer_.Outline(cast_.Outlined(), city_.OutlinedCar(), camera_.MakeCamera(width_, height_));
+        renderer_.Outline(cast_.Outlined(), city_.Outlined(), camera_.MakeCamera(width_, height_));
     }
     // The navigation debug lines, seen through everything.
     if (city_.showNavigation && !city_.NavigationLines().empty()) {
@@ -160,6 +160,7 @@ void Game::DrawPanels(const WorldFrame* frame, double renderTick) {
     }
     host_.Watch(selection_.robot.IsValid() ? selection_.robot : selection_.room);
     host_.WatchBuilding(selection_.building);
+    host_.WatchBox(selection_.box);
     if (const auto next = DrawInspector(selection_, *frame, city_,
                                         host_, cameraLocked_);
         next && next->toggleSkip) {

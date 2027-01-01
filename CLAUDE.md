@@ -43,5 +43,5 @@ Quick reference:
 <!-- SPECKIT START -->
 For additional context about technologies to be used, project structure,
 shell commands, and other important information, read the current plan
-at specs/019-lifts-by-call/plan.md
+at specs/020-stores-and-boxes/plan.md
 <!-- SPECKIT END -->

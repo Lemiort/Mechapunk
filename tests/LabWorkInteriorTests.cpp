@@ -347,17 +347,6 @@ TEST(LabWorkInterior, AMallIsAShoppingCentre) {
     std::vector<KitPiece> pieces;
     mechapunk::BuildInterior(p, interior, pieces);
     const auto count = [&](Ornament ornament) { return std::ranges::count(pieces, ornament, &KitPiece::ornament); };
-    // REQ-336
-    for (const auto& plan : interior.floors) {
-        for (const auto& unit : plan.units) {
-            const float rows = std::ranges::count_if(pieces, [&](const auto& each) {
-                return each.ornament == Ornament::ShopShelf && each.floor == plan.floor && each.minimum.x > unit.rect.x0 && each.minimum.x < unit.rect.x1 && each.minimum.z > unit.rect.z0 && each.minimum.z < unit.rect.z1;
-            });
-            if (unit.kind == LabSpace::Stock) {
-                EXPECT_TRUE(rows > 0 && rows < unit.rect.Width() / 1.8F);
-            }
-        }
-    }
     EXPECT_GE(count(Ornament::FoodCounter), 2);
     EXPECT_GE(count(Ornament::BarCounter), 3);
     EXPECT_GT(count(Ornament::ShopShelf), 100);

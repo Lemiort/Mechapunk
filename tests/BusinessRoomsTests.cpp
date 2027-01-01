@@ -236,3 +236,45 @@ TEST(BusinessRooms, TheShopsOfAMallReachBackToItsDeliveryStrip) {
         }
     }
 }
+
+// REQ-336 REQ-356: a stock room belongs to the shop before it and is entered
+// from it; what is nobody's has no shelves.
+TEST(BusinessRooms, AMallsStockRoomsOpenIntoTheirShops) {
+    const KitParams params = Clamped(DefaultsOf(LabStyle::Mall));
+    const LabInterior interior = PlanInterior(params);
+    std::vector<KitPiece> pieces;
+    BuildInterior(params, interior, pieces);
+    int stores = 0;
+    for (const LabFloorPlan& plan : interior.floors) {
+        const float ground = static_cast<float>(plan.floor) * params.floorHeight;
+        for (const LabUnit& unit : plan.units) {
+            if (unit.kind != LabSpace::Stock) {
+                continue;
+            }
+            const auto shelves = std::ranges::count_if(pieces, [&](const KitPiece& each) {
+                return each.ornament == Ornament::ShopShelf && each.floor == plan.floor && each.minimum.x > unit.rect.x0 && each.minimum.x < unit.rect.x1 &&
+                       each.minimum.z > unit.rect.z0 && each.minimum.z < unit.rect.z1;
+            });
+            if (!unit.storeOf) {
+                EXPECT_EQ(shelves, 0);
+                continue;
+            }
+            ++stores;
+            EXPECT_GT(shelves, 0);
+            EXPECT_LT(static_cast<float>(shelves), unit.rect.Width() / 1.8F);
+            const LabUnit& shop = plan.units.at(*unit.storeOf);
+            ASSERT_TRUE(shop.backDoorX);
+            EXPECT_EQ(*shop.backDoorX, unit.doorX);
+            EXPECT_TRUE(unit.doorX > shop.rect.x0 && unit.doorX < shop.rect.x1);
+            const float z = unit.doorOnPlusZ ? unit.rect.z1 : unit.rect.z0;
+            for (const KitPiece& each : pieces) {
+                const bool door = each.ornament == Ornament::Door || each.ornament == Ornament::DoorFrame;
+                const bool high = each.minimum.y > ground + 2.1F || each.maximum.y < ground + 0.5F;
+                EXPECT_TRUE(door || high || each.floor != plan.floor || each.minimum.x > unit.doorX + 0.3F || each.maximum.x < unit.doorX - 0.3F ||
+                            each.minimum.z > z + 0.6F || each.maximum.z < z - 0.6F)
+                    << "in the way at " << unit.doorX << ", " << z << ": " << each.minimum.x << " to " << each.maximum.x;
+            }
+        }
+    }
+    EXPECT_GT(stores, 2);
+}

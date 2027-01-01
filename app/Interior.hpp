@@ -58,6 +58,13 @@ struct RoomPlan {
     std::size_t staffSpots{0};
     bool home{false};
     std::size_t sought{0};  // So many first spots guests take before others. REQ-347
+    // The stock room that is this room's too, as `minimum` and `maximum`.
+    // REQ-356
+    struct Store {
+        glm::vec3 minimum{0.0F};
+        glm::vec3 maximum{0.0F};
+    };
+    std::optional<Store> store;
 };
 
 // A point on a robot's way through a building, in floor-plan meters.

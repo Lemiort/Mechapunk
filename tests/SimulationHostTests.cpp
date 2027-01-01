@@ -8,8 +8,10 @@
 #include <cstddef>
 #include <cstdint>
 #include <filesystem>
+#include <functional>
 #include <map>
 #include <memory>
+#include <optional>
 #include <set>
 #include <string>
 #include <thread>
@@ -468,6 +470,66 @@ TEST(SimulationHost, AFrameCountsTheOpenedBuildingsStores) {
     EXPECT_LT(frame->opened.rooms.size(), frame->stores->size());
     host.WatchBuilding({});
     EXPECT_NE(DrawUntil(host, [](const WorldFrame& each) { return !each.openedBuilding.IsValid(); }), nullptr);
+}
+
+// REQ-357: the things of a box are those the boxes were counted from, in a room
+// and where the rooms of a building store together; tools in use are in neither.
+TEST(SimulationHost, AFrameHasTheThingsTheBoxesStandFor) {
+    sim::World city = sim::World::Generate({.seed = 3, .robots = 5000});
+    city.RunFor(sim::kMinutesPerDay / 2);  // The makers have begun.
+    SimulationHost host(std::move(city));
+    host.SetPaused(true);
+    int rooms = 0;
+    int pooled = 0;
+    const auto check = [&](sim::EntityId place, const sim::StockCounts& stock) {
+        for (std::size_t kind = 0; kind < stock.size(); ++kind) {
+            if (stock.at(kind) == 0) {
+                continue;
+            }
+            const mechapunk::BoxId box{.place = place, .kind = static_cast<sim::ItemKind>(kind), .number = 3};
+            host.WatchBox(box);
+            const auto frame = DrawUntil(host, [&](const WorldFrame& each) { return each.box && each.box->place == place && each.box->kind == box.kind; });
+            ASSERT_NE(frame, nullptr);
+            std::int64_t count = 0;
+            for (const sim::Item& item : frame->boxed) {
+                EXPECT_EQ(item.kind, box.kind);
+                count += item.count;
+            }
+            EXPECT_EQ(count, stock.at(kind)) << place.value << " kind " << kind;
+        }
+    };
+    for (const sim::Building& building : host.City().buildings) {
+        const auto made = [](const sim::Room& room) { return sim::MakesGoods(room); };
+        const bool shop = rooms < 3 && std::ranges::any_of(building.rooms, [](const sim::Room& room) { return room.kind == sim::RoomKind::Shop; });
+        const bool store = pooled < 4 && std::ranges::any_of(building.rooms, [&](const sim::Room& room) { return made(room) || sim::IsWarehouse(room); });
+        if (!shop && !store) {
+            continue;
+        }
+        host.WatchBuilding(building.id);
+        const auto frame = DrawUntil(host, [&](const WorldFrame& each) { return each.openedBuilding == building.id; });
+        ASSERT_NE(frame, nullptr);
+        sim::StockCounts all{};
+        for (const auto& [id, stock] : frame->opened.rooms) {
+            const auto room = std::ranges::find(building.rooms, sim::EntityId{id}, &sim::Room::id);
+            if (made(*room)) {
+                std::ranges::transform(all, stock, all.begin(), std::plus{});
+            } else if (room->kind != sim::RoomKind::Customs) {
+                check(room->id, stock);
+                ++rooms;
+            }
+        }
+        for (const auto& [id, stock] : frame->opened.warehouses) {
+            std::ranges::transform(all, stock, all.begin(), std::plus{});
+        }
+        if (store) {
+            check(building.id, all);
+            pooled += all != sim::StockCounts{} ? 1 : 0;
+        }
+    }
+    EXPECT_GT(rooms, 0);
+    EXPECT_GT(pooled, 0);
+    host.WatchBox(std::nullopt);
+    EXPECT_NE(DrawUntil(host, [](const WorldFrame& each) { return !each.box && each.boxed.empty(); }), nullptr);
 }
 
 // REQ-322: the goods of the place the player looks at, in a paused city too.

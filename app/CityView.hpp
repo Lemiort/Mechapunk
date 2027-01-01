@@ -43,6 +43,7 @@
 #include "Scene.hpp"
 #include "SquareCrowd.hpp"
 #include "Selection.hpp"
+#include "StoredBoxes.hpp"
 #include "SimulationHost.hpp"
 #include "InfraLook.hpp"
 #include "StreetLamp.hpp"
@@ -124,11 +125,11 @@ public:
                 const Selection& selection, float streetFigureScale, glm::vec3 eye);
     // Queues the trains placed by Submit that the picture needs.
     void SubmitTrains(RenderQueue& queue, const ShadowReach& reach);
-    // The selected car's meshes, as SubmitTrains drew them, for its outline.
-    // REQ-342
-    [[nodiscard]] std::span<const MeshRenderCommand> OutlinedCar() const {
-        return selectedCar_ && IsIntercity(*selectedCar_) ? intercityOutline_.GetDepthMeshes() : trains_.Outlined();
-    }
+    // The meshes of the selected car or box, for its outline.
+    // REQ-342, REQ-357
+    [[nodiscard]] std::span<const MeshRenderCommand> Outlined() const;
+    // A box of the open building; null when it is not there. REQ-357
+    [[nodiscard]] const SeenBox* FindBox(const BoxId& box) const;
     // The minute the last Submit drew.
     [[nodiscard]] double DrawnTick() const noexcept { return drawnTick_; }
     // How fast the selected robot or car moved in it, in meters a minute.
@@ -462,7 +463,7 @@ private:
     // Where a car of it is, in the tunnel too.
     [[nodiscard]] std::optional<glm::vec3> IntercityPosition(const TrainCar& car, double renderTick) const;
     sim::IntercitySettings intercityTimes_;  // As of the last Submit.
-    RenderQueue intercityOutline_;
+    RenderQueue outline_;
     std::map<std::string, std::unique_ptr<Mesh>> namedMeshes_;
     std::vector<PlacedDraw> stationPanes_;
     float tunnelMouth_{};  // On z, in meters.
@@ -479,9 +480,7 @@ private:
     void SubmitLifts(RenderQueue& queue, const sim::Building& building, const BuildingShape& shape, std::uint32_t floor, double renderTick);
     // One ornament on its own, all its parts, at `place` in the world.
     void SubmitOrnament(RenderQueue& queue, Ornament ornament, const Transform& place, const KitDraw& look, glm::vec3 soft) const;
-    // The cartons in an open building: on a warehouse's racks, and on the open
-    // floor what makers and customs have and a depot's empty ones (CityCartons.cpp).
-    // REQ-329
+    // CityCartons.cpp, REQ-329
     void SubmitCartons(RenderQueue& queue, const WorldFrame& frame, const BuildingShape& shape, std::uint32_t floor);
     // Robots on the open floor, in id order per room: their spots and their
     // walk between sofa and bed at bedtime (CityRobots.cpp).
@@ -567,6 +566,7 @@ private:
             bool operator==(const Stored&) const = default;
         };
         std::vector<MeshBatch> cartons;
+        std::vector<SeenBox> boxes;  // Those of them to click, in the world. REQ-357
         std::optional<Stored> stored;
         std::chrono::steady_clock::time_point laid;
     };
@@ -578,6 +578,7 @@ private:
     // REQ-342
     std::vector<DrawnCar> drawnCars_;
     std::optional<TrainCar> selectedCar_;
+    std::optional<BoxId> selectedBox_;
     sim::EntityId selectedRobot_;
     double drawnTick_{};
     double selectedSpeed_{};

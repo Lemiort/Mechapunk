@@ -102,7 +102,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | view-robots | 21k | `CityView.hpp`, `CityViewInternal.hpp`, `CityRobots.cpp`, `Metro.hpp` |
 | view-drivers | 20k | `CityView.hpp`, `CityViewInternal.hpp`, `CityDrivers.cpp`, `DriverPlan.hpp`, `Metro.hpp` |
 | floor-rooms | 23k | `FloorRooms.hpp`, `FloorRooms.cpp`, `FloorRoomsTests.cpp`, `Interior.hpp`, `InteriorCut.hpp`, `BuildingKit.hpp`, `LabPlan.hpp`, `Props.hpp`, `City.hpp` |
-| plan-ways | 24k | `PlanWays.hpp`, `PlanWays.cpp`, `PlanWaysTests.cpp`, `PlanDetours.hpp`, `Interior.hpp`, `LabPlan.hpp`, `KitPlan.hpp` |
+| plan-ways | 24k | `PlanWays.hpp`, `PlanWays.cpp`, `PlanWaysTests.cpp`, `PlanDetours.hpp`, `LabPlan.hpp`, `KitPlan.hpp` |
 | plan-detours | 10k | `PlanDetours.hpp`, `PlanDetours.cpp`, `PlanWays.hpp`, `LabPlan.hpp` |
 | view-metro | 20k | `CityView.hpp`, `CityViewInternal.hpp`, `CityMetroInternal.hpp`, `CityMetro.cpp`, `CityDepots.cpp`, `Metro.hpp` |
 | station-roofs | 12k | `CityStationRoofs.cpp`, `CityView.hpp`, `CityViewInternal.hpp`, `CityMetroInternal.hpp` |
@@ -135,7 +135,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | lab-rooms | 14k | `BuildingKit.hpp`, `KitPlan.hpp`, `LabPlan.hpp`, `LabFurnish.hpp`, `LabInteriorRooms.cpp` |
 | lab-work | 24k | `BuildingKit.hpp`, `KitPlan.hpp`, `KitFloorplate.hpp`, `LabInterior.hpp`, `LabPlan.hpp`, `LabWorkGrid.hpp`, `LabTowerHomes.hpp`, `LabMall.hpp`, `LabInteriorWork.cpp`, `LabInteriorCivic.hpp`, `LabWorkInteriorTests.cpp` |
 | office-floors | 21k | `BuildingKit.hpp`, `LabPlan.hpp`, `LabInteriorOffices.hpp`, `LabInteriorOffices.cpp`, `LabFurnish.hpp`, `LabInteriorOfficeRooms.cpp`, `OfficeFloorsTests.cpp` |
-| city-hall-inside | 20k | `BuildingKit.hpp`, `KitPlan.hpp`, `LabPlan.hpp`, `CityHallPlan.hpp`, `LabInteriorCivic.hpp`, `LabInteriorCivic.cpp`, `LabFurnish.hpp`, `LabInteriorCivicRooms.cpp`, `CityHallInteriorTests.cpp` |
+| city-hall-inside | 21k | `BuildingKit.hpp`, `KitPlan.hpp`, `LabPlan.hpp`, `CityHallPlan.hpp`, `LabInteriorCivic.hpp`, `LabInteriorCivic.cpp`, `LabFurnish.hpp`, `LabInteriorCivicRooms.cpp`, `CityHallInteriorTests.cpp` |
 | lab-mall | 14k | `BuildingKit.hpp`, `KitPlan.hpp`, `KitFloorplate.hpp`, `LabPlan.hpp`, `LabWorkGrid.hpp`, `LabMall.hpp`, `LabInteriorMall.cpp` |
 | lab-shops | 14k | `BuildingKit.hpp`, `KitPlan.hpp`, `LabPlan.hpp`, `LabFurnish.hpp`, `LabInteriorShops.cpp` |
 | lab-tower | 15k | `BuildingKit.hpp`, `KitPlan.hpp`, `KitFloorplate.hpp`, `LabPlan.hpp`, `LabWorkGrid.hpp`, `LabTowerHomes.hpp`, `LabInteriorTower.cpp` |
@@ -146,7 +146,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | palette | 2k | `MaterialPalette.cpp` |
 | interior-windows | 16k | `InteriorWindows.hpp`, `InteriorWindows.cpp`, `InteriorWindowLook.hpp`, `InteriorWindowLook.cpp`, `InteriorWindowTests.cpp`, `InteriorWindow.vsh`, `InteriorWindow.fsh`, `make_interior_atlas.py` |
 | ui | 20k | `main.cpp`, `Game.hpp`, `GameWindow.cpp`, `GameSelection.cpp`, `GamePanels.cpp`, `GameLookAt.cpp`, `SimulationHost.hpp`, `Platform.hpp` |
-| simulation-host | 21k | `PublishPolicy.hpp`, `SimulationHost.hpp`, `SimulationHost.cpp`, `PublishPolicyTests.cpp`, `SimulationHostTests.cpp` |
+| simulation-host | 22k | `PublishPolicy.hpp`, `SimulationHost.hpp`, `SimulationHost.cpp`, `PublishPolicyTests.cpp`, `SimulationHostTests.cpp` |
 | skip-tests | 7k | `PublishPolicy.hpp`, `SimulationHost.hpp`, `SkipTests.cpp` |
 | stair-steps | 6k | `RobotMotion.hpp`, `RobotHand.hpp`, `WalkPoint.hpp`, `PlanWays.hpp`, `robot_stair_clips.py`, `StairStepsTests.cpp` |
 | startup | 9k | `Startup.hpp`, `Startup.cpp`, `UserData.hpp`, `Platform.hpp`, `UserDataTests.cpp` |
@@ -156,12 +156,13 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | graphics-settings | 9k | `GraphicsSettings.hpp`, `GraphicsSettings.cpp`, `GraphicsSettingsTests.cpp` |
 | updater | 22k | `Updater.hpp`, `Updater.cpp`, `UpdateFiles.hpp`, `UpdateApply.hpp`, `Process.hpp`, `main.cpp`, `UpdateVersionTests.cpp`, `UpdateFilesTests.cpp`, `UpdateApplyTests.cpp` |
 | ui-theme | 5k | `UiTheme.hpp`, `UiTheme.cpp`, `UiPanels.cpp` |
-| goods-pages | 9k | `GoodsLists.hpp`, `GoodsLists.cpp`, `InspectorGoods.cpp`, `InspectorInternal.hpp`, `GoodsListsTests.cpp` |
+| goods-pages | 10k | `GoodsLists.hpp`, `GoodsLists.cpp`, `InspectorGoods.cpp`, `InspectorInternal.hpp`, `GoodsListsTests.cpp` |
 | carton-rooms | 9k | `CartonRooms.hpp`, `CartonRooms.cpp`, `CityCartons.cpp`, `CartonShelves.hpp`, `FloorRooms.hpp`, `InteriorCut.hpp`, `CartonRoomsTests.cpp` |
 | carton-shelves | 13k | `CartonShelves.hpp`, `CartonShelves.cpp`, `CartonShelvesTests.cpp`, `KitLook.hpp`, `BuildingKit.hpp` |
-| business-rooms | 11k | `FloorRooms.hpp`, `InteriorCut.hpp`, `KitPlan.hpp`, `LabPlan.hpp`, `BusinessRoomsTests.cpp` |
+| business-rooms | 12k | `FloorRooms.hpp`, `InteriorCut.hpp`, `KitPlan.hpp`, `LabPlan.hpp`, `BusinessRoomsTests.cpp` |
 | shop-stock | 12k | `RoomUnits.hpp`, `RoomUnits.cpp`, `GoodTargets.hpp`, `LabPlan.hpp`, `ShopStockTests.cpp`, `OfficeSuppliesTests.cpp` |
 | shelf-goods | 6k | `ShelfGoods.hpp`, `ShelfGoods.cpp`, `CartonShelves.hpp`, `BuildingKit.hpp`, `ShelfGoodsTests.cpp` |
+| stored-boxes | 7k | `StoredBoxes.hpp`, `StoredBoxes.cpp`, `CartonShelves.hpp`, `Selection.hpp`, `LotBox.hpp`, `StoredBoxesTests.cpp`, `Boxes.cpp` |
 | body-lists | 2k | `BodyLists.hpp`, `BodyLists.cpp`, `BodyListsTests.cpp` |
 | route-lists | 2k | `RouteLists.hpp`, `RouteLists.cpp`, `RouteListsTests.cpp` |
 | sockets | 1k | `Sockets.hpp`, `SocketsTests.cpp` |
@@ -178,8 +179,8 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | project-lists | 5k | `ProjectLists.hpp`, `ProjectLists.cpp`, `ProjectListsTests.cpp` |
 | inspector | 21k | `Inspector.hpp`, `Inspector.cpp`, `Links.hpp`, `Links.cpp`, `InspectorInternal.hpp`, `InspectorOrganization.cpp`, `InspectorGang.cpp`, `InspectorSquare.cpp` |
 | line-pages | 6k | `InspectorLine.cpp`, `Speed.hpp`, `InspectorInternal.hpp`, `Links.hpp`, `LineLists.hpp`, `Inspector.hpp` |
-| robot-pages | 12k | `InspectorRobot.cpp`, `InspectorInternal.hpp`, `Links.hpp`, `Inspector.hpp` |
-| project-pages | 7k | `InspectorProject.cpp`, `InspectorInternal.hpp`, `Links.hpp`, `ProjectLists.hpp`, `Inspector.hpp` |
+| robot-pages | 13k | `InspectorRobot.cpp`, `InspectorInternal.hpp`, `Links.hpp`, `Inspector.hpp` |
+| project-pages | 8k | `InspectorProject.cpp`, `InspectorInternal.hpp`, `Links.hpp`, `ProjectLists.hpp`, `Inspector.hpp` |
 | chronicle-pages | 9k | `InspectorHistory.cpp`, `InspectorChronicle.cpp`, `ChroniclePagesInternal.hpp`, `InspectorInternal.hpp`, `Links.hpp`, `ChronicleLists.hpp`, `Inspector.hpp` |
 | gangs | 19k | `Gangs.hpp`, `Gangs.cpp`, `GangFounding.cpp`, `GangRosterTests.cpp`, `GangCrimeTests.cpp`, `GangGrowthTests.cpp` |
 | gang-officer | 7k | `Gangs.hpp`, `GangOfficerTests.cpp` |
@@ -224,7 +225,8 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | simple-buildings | 9k | `SimpleBuilding.hpp`, `SimpleBuilding.cpp`, `SimpleBuildingTests.cpp`, `WindowMap.hpp`, `WindowMap.cpp`, `WindowMapTests.cpp` |
 | building-districts | 7k | `BuildingDistricts.hpp`, `BuildingDistricts.cpp`, `FacadeLook.hpp`, `FacadeLook.cpp`, `BuildingDistrictsTests.cpp` |
 | facade-bake | 6k | `main.cpp`, `Photograph.hpp`, `Photograph.cpp` |
-| building-trial | 25k | `main.cpp`, `Stage.hpp`, `Stage.cpp`, `Buildings.hpp`, `Buildings.cpp`, `Tiles.hpp`, `Tiles.cpp`, `Pictures.cpp`, `Costs.cpp`, `Changes.cpp`, `Centre.cpp`, `Draws.cpp` |
+| building-trial | 22k | `main.cpp`, `Stage.hpp`, `Stage.cpp`, `Buildings.hpp`, `Buildings.cpp`, `Tiles.hpp`, `Tiles.cpp`, `Pictures.cpp`, `Costs.cpp`, `Changes.cpp`, `Draws.cpp` |
+| trial-centre | 3k | `Stage.hpp`, `Centre.cpp` |
 | object-list | 6k | `ObjectList.hpp`, `ObjectList.cpp`, `ObjectListTests.cpp` |
 | metro-draws | 10k | `MetroDraws.hpp`, `MetroDraws.cpp`, `MetroDrawsTests.cpp` |
 | object-draws | 7k | `ObjectDraws.hpp`, `ObjectDraws.cpp`, `ObjectDrawsTests.cpp` |
@@ -515,6 +517,7 @@ anonymous namespace. `docs/MODULES.md` says which files to open for a task.
 | The box round the selected room (REQ-331) | room-box | `RoomBox.hpp` |
 | Cartons: how many, their labels, their places on racks and on a floor (REQ-329) | carton-shelves | `CartonShelves.cpp` |
 | Goods on shop shelves and back bars (REQ-334) | shelf-goods | `ShelfGoods.cpp` |
+| Selecting a box of goods, its page and outline (REQ-357) | stored-boxes | `StoredBoxes.cpp`, `CityCartons.cpp`, `InspectorGoods.cpp` |
 | How much a shop stocks: its shelves, and which unit each room stands in (REQ-335) | shop-stock | `RoomUnits.cpp`, `GoodTargets.hpp`, `TradeStock.cpp` |
 | A room of its own for every business (REQ-333) | business-rooms | `LabInteriorPlan.cpp`, `FloorRooms.cpp` |
 | Which rooms show goods as cartons: makers, customs, courier depots (REQ-329) | carton-rooms | `CartonRooms.cpp`, `CityCartons.cpp` |

@@ -76,6 +76,22 @@ std::vector<std::string> WarehouseLines(const sim::WarehouseBooks& books, const 
     return lines;
 }
 
+// REQ-357
+std::vector<sim::Item> ThingsIn(std::span<const sim::Item> stored, std::int64_t first, std::int64_t units) {
+    std::vector<sim::Item> things;
+    std::int64_t at = 0;
+    for (const sim::Item& item : stored) {
+        const std::int64_t from = std::max(at, first);
+        at += item.count;
+        const std::int64_t count = std::min(at, first + units) - from;
+        if (count > 0) {
+            things.push_back(item);
+            things.back().count = static_cast<std::uint32_t>(count);
+        }
+    }
+    return things;
+}
+
 // REQ-327
 std::vector<KindRow> KindRows(const sim::Trade& trade) {
     std::vector<KindRow> rows;

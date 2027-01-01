@@ -35,7 +35,7 @@ Code and tests carry bare tags (`// REQ-XXX` in C++, `# REQ-XXX` in scripts); `r
 | `requirements/building-levels.md` | Buildings drawn at three levels of detail by their distance, with shared facade tiles. | REQ-285..291 |
 | `requirements/testing-and-tooling.md` | Staged test worlds, population and functional methodology, the sanitized build. | REQ-173..182, 242 |
 | `requirements/quality.md` | How good the game must be: lines the tests run, pictures a second, speed and memory of the simulation, and the scripts that check it. | REQ-298..301 |
-| `requirements/goods-and-trade.md` | Goods made, imported, carried, sold, used up and broken: shops, venues' stock, body parts, customs, couriers. | REQ-322..330, 334..336, 338, 339, 347, 348 |
+| `requirements/goods-and-trade.md` | Goods made, imported, carried, sold, used up and broken: shops, venues' stock, body parts, customs, couriers. | REQ-322..330, 334..336, 338, 339, 347, 348, 350, 356, 357 |
 | `requirements/civic-centre.md` | The central square, City Hall, the intercity station and its newcomers, life on the square, the metro below it. | REQ-302..316, 344 |
 
 ## Open and paused
@@ -90,6 +90,8 @@ Code and tests carry bare tags (`// REQ-XXX` in C++, `# REQ-XXX` in scripts); `r
 | REQ-353 | Who is carried or waits stands | Done | walks-and-routes.md |
 | REQ-354 | To the lift from the hall, not by way of the stairs | Done | walks-and-routes.md |
 | REQ-355 | Elevators come when called | Done | walks-and-routes.md |
+| REQ-356 | A storeroom is somebody's | Done | goods-and-trade.md |
+| REQ-357 | Goods in store can be selected | Done | goods-and-trade.md |
 | REQ-280 | AR4 - All parts packed and in the repository, with credits | Implemented | animated-robots.md |
 | REQ-281 | AR5 - Loading the parts, and the crowds that draw them | Implemented | animated-robots.md |
 | REQ-282 | AR6 - The city shows them: streets, trains, floors, movement, selection | Implemented | animated-robots.md |

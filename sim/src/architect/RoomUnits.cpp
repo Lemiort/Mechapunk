@@ -36,6 +36,13 @@ bool Fits(const LabUnit& unit, const LabFrame& frame, const LabRect& room, const
     if (box.x0 < door + kDoorHalf - kTouch && box.x1 > door - kDoorHalf + kTouch && box.z0 < kDoorDepth - kTouch) {
         return false;
     }
+    // The way to its stock room. REQ-356
+    if (unit.backDoorX) {
+        const float back = frame.DoorU(*unit.backDoorX);
+        if (box.x0 < back + kDoorHalf - kTouch && box.x1 > back - kDoorHalf + kTouch && box.z1 > frame.depth - kDoorDepth + kTouch) {
+            return false;
+        }
+    }
     if (unit.enclosure == LabEnclosure::Boxed) {
         return true;
     }

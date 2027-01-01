@@ -145,6 +145,15 @@ TEST(EscSelection, TheRoomOrRobotGoesBeforeItsBuilding) {
     EXPECT_FALSE(AnythingSelected(SteppedBack(first)));
 }
 
+// REQ-357
+TEST(EscSelection, TheBoxGoesBeforeItsBuilding) {
+    const Selection inside{.building = sim::EntityId{7}, .floor = 2, .box = BoxId{.place = sim::EntityId{8}, .kind = sim::ItemKind::Snack, .number = 3}};
+    const Selection first = SteppedBack(inside);
+    EXPECT_FALSE(first.box);
+    EXPECT_EQ(first.building, inside.building);
+    EXPECT_EQ(first.floor, 2U);
+}
+
 // REQ-344
 TEST(EscSelection, TheTrainGoesBeforeItsStation) {
     Selection inside = SelectionOf(TrainCar{.line = kIntercityLine, .train = 1, .car = 2});

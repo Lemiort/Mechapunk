@@ -160,15 +160,27 @@ void Market(Unit& unit) {
     });
 }
 
-// One row of shelves along a wall: what a shop's own shelves have no room for
-// is little, and nothing else is kept here.
-// REQ-336
+// A shop's stock room has one row of shelves along its far wall: what the
+// shop's own have no room for is little. Customs', a hall, has rows of them
+// back to back. A storeroom that is nobody's has none.
+// REQ-336 REQ-356
 void Stock(Unit& unit) {
+    if (!unit.Lab().storeOf) {
+        return;
+    }
     const LabRect& r = unit.Room();
-    // An open floor keeps a way along its edges and its windows clear.
-    const float off = unit.Lab().enclosure == LabEnclosure::Open ? 1.25F : 0.32F;
-    for (float u = r.x0 + 0.73F + off; u + 0.9F < r.x1; u += 1.85F) {
-        unit.Place(Ornament::ShopShelf, u, r.z1 - off, Face::Door);
+    if (unit.Lab().enclosure == LabEnclosure::Open) {
+        unit.Keep(r.x0, r.x1, r.z1 - 2.0F, r.z1);
+        Grid(r, 7.4F, 1.0F, 8.9F, 2.6F, [&](float u, float v, int, int) {
+            for (float du = -2.775F; du < 2.8F; du += 1.85F) {
+                unit.Place(Ornament::ShopShelf, u + du, v - 0.26F, Face::Door);
+                unit.Place(Ornament::ShopShelf, u + du, v + 0.26F, Face::Window);
+            }
+        });
+        return;
+    }
+    for (float u = r.x0 + 1.05F; u + 0.9F < r.x1; u += 1.85F) {
+        unit.Place(Ornament::ShopShelf, u, r.z1 - 0.32F, Face::Door);
     }
 }
 

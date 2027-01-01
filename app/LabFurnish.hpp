@@ -51,6 +51,10 @@ public:
         // Keep every way in clear: the unit's door and each door inside.
         const float door = frame_.DoorU(unit.doorX);
         taken_.push_back({door - 0.6F, door + 0.6F, 0.0F, 1.1F});
+        if (unit.backDoorX) {
+            const float back = frame_.DoorU(*unit.backDoorX);
+            taken_.push_back({back - 0.6F, back + 0.6F, frame_.depth - 1.1F, frame_.depth});
+        }
         for (const LabWall& wall : unit.walls) {
             if (!wall.lintel) {
                 continue;

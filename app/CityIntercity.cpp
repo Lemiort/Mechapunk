@@ -190,7 +190,6 @@ void CityView::SubmitIntercity(RenderQueue& queue, const WorldFrame& frame, Robo
             queue.SubmitOpaqueMesh(*draw.item.mesh, draw.item.transform, draw.item.material);
         }
     };
-    intercityOutline_.Clear();
     const bool open = city_.centre && openBuilding_ == city_.centre->station;
     for (const PlacedDraw& pane : stationPanes_) {
         if (!open || !pane.vault) {
@@ -231,7 +230,7 @@ void CityView::SubmitIntercity(RenderQueue& queue, const WorldFrame& frame, Robo
         }
         for (const ObjectDraw& draw : IntercityDraws(alone, choice)) {
             if (const std::optional<PlacedDraw> placed = PlacedOf(draw, vec3(0.0F))) {
-                intercityOutline_.SubmitOpaqueMesh(*placed->item.mesh, placed->item.transform, placed->item.material);
+                outline_.SubmitOpaqueMesh(*placed->item.mesh, placed->item.transform, placed->item.material);
             }
         }
     }

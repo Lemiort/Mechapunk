@@ -243,9 +243,15 @@ void MallFloors::Floor(std::uint32_t floor, const Rect& core, LabFloorPlan& plan
             const int a = x0 + (((x1 - x0) * i) / count);
             const int b = x0 + (((x1 - x0) * (i + 1)) / count);
             const bool stock = front0 - back0 >= 3;
+            const std::size_t shop = plan.units.size();
             add({a, b, stock ? front0 : back0, s0}, trade(), LabEnclosure::Boxed, true);
             if (stock) {
                 add({a, b, stock0, front0}, LabSpace::Stock, LabEnclosure::Boxed, true);
+                // REQ-356
+                if (plan.units.size() == shop + 2) {
+                    plan.units.back().storeOf = static_cast<std::uint32_t>(shop);
+                    plan.units[shop].backDoorX = plan.units.back().doorX;
+                }
             }
         }
     }

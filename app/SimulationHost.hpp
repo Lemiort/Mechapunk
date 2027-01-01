@@ -18,6 +18,7 @@
 
 #include "GoodsLists.hpp"
 #include "PublishPolicy.hpp"
+#include "Selection.hpp"
 #include "SimulationThread.hpp"
 #include "SnapshotBuffer.hpp"
 #include "mechapunk/sim/City.hpp"
@@ -179,6 +180,11 @@ struct WorldFrame {
     // REQ-322
     sim::EntityId goodsAt;
     std::vector<sim::Item> goods;
+    // The place and kind of the box `WatchBox` named, and every such thing the
+    // place has in store, in the order its boxes stand for them (StoredBoxes.hpp).
+    // REQ-357
+    std::optional<BoxId> box;
+    std::vector<sim::Item> boxed;
     // What customs has to sell.
     // REQ-323
     sim::StockCounts customs{};
@@ -252,6 +258,8 @@ public:
     // The room or robot whose goods the next frames carry; none for nobody's.
     // From the thread that reads the frames.
     void Watch(sim::EntityId place);
+    // The box whose place's goods they carry; none for no box. REQ-357
+    void WatchBox(const std::optional<BoxId>& box);
     // The building whose stores they count every minute; none for no building.
     void WatchBuilding(sim::EntityId building);
     // The part of `LatestFrame` that lets the city run on after a change of
@@ -324,6 +332,7 @@ private:
     std::atomic<std::uint64_t> framesMade_{};
     std::atomic<std::uint64_t> watched_{};
     std::atomic<std::uint64_t> watchedBuilding_{};
+    std::optional<BoxId> watchedBox_;  // Under policyMutex_; number 0.
     // The skip under way; but for the robot, guarded by worldMutex_.
     std::atomic<std::uint64_t> skipRobot_{};
     std::optional<RobotStage> skipFrom_;

@@ -1,5 +1,5 @@
 // What the mouse picks in the city view: a ray against the robots'
-// markers, the cars of trains, the open floor's room tiles and each building's lot box,
+// markers, the cars of trains, the open floor's boxes of goods and room tiles and each building's lot box,
 // chosen by PickChoice.hpp (task S4a: buildings stand on their own lots, so the
 // pick box is the lot on the ground).
 
@@ -34,6 +34,7 @@ std::optional<Pick> CityView::PickAt(const Ray& ray) const {
     float robotMiss = 0.0F;
     std::optional<TrainCar> robotAboard;
     Nearest cars;
+    Nearest boxes;
     Nearest rooms;
     Nearest buildings;
 
@@ -84,6 +85,14 @@ std::optional<Pick> CityView::PickAt(const Ray& ray) const {
             cars.Consider(*distance, {.building = inside ? openBuilding_ : sim::EntityId{}, .car = drawn.car});
         }
     }
+    // REQ-357
+    if (interior_ && interior_->building == openBuilding_.value) {
+        for (const SeenBox& box : interior_->boxes) {
+            if (const auto distance = EntryOfBox(ray, box, kS)) {
+                boxes.Consider(*distance, {.building = openBuilding_, .box = box.id});
+            }
+        }
+    }
     for (const Tile& tile : roomTiles_) {
         if (const auto distance = EntryOf(ray, tile.box)) {
             const auto room = rooms_.Find(tile.room);
@@ -106,11 +115,13 @@ std::optional<Pick> CityView::PickAt(const Ray& ray) const {
             buildings.Consider(*distance + (0.01F * kS), {.building = sim::EntityId{id}});
         }
     }
-    switch (ChoosePick(robots.distance, cars.distance, rooms.distance, buildings.distance, 0.5F * kS)) {
+    switch (ChoosePick(robots.distance, cars.distance, boxes.distance, rooms.distance, buildings.distance, 0.5F * kS)) {
         case PickKind::Robot:
             return robots.pick;
         case PickKind::Train:
             return cars.pick;
+        case PickKind::Box:
+            return boxes.pick;
         case PickKind::Room:
             return rooms.pick;
         case PickKind::Building:

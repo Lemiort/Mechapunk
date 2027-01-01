@@ -119,6 +119,8 @@ inline std::string SectorLabel(sim::Sector sector) {
 // What a courier on its shift has in its backpack, and how full it is.
 // REQ-328
 [[nodiscard]] std::optional<InspectorRequest> DrawBackpack(const WorldFrame& frame, const CityView& city, sim::EntityId courier);
+// The page of a box of goods in the open building. REQ-357
+[[nodiscard]] std::optional<InspectorRequest> DrawBox(const BoxId& box, const WorldFrame& frame, const CityView& city);
 // What a foundry's, assembly line's or factory's room is making, on its page.
 // REQ-324
 void DrawMaker(const WorldFrame& frame, const sim::Room& room);

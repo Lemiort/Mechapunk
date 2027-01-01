@@ -477,6 +477,8 @@ void CityView::Submit(RenderQueue& queue, const WorldFrame& frame,
     SubmitUnitSigns(queue, selection.building);
     robotMarkers_.clear();
     selectedCar_ = SelectedCar(selection);
+    selectedBox_ = selection.box;
+    outline_.Clear();
     selectedRobot_ = selection.robot;
     drawnTick_ = renderTick;
     intercityTimes_ = frame.settings.intercity;

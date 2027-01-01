@@ -69,7 +69,9 @@ std::vector<Lamp> GenerateInteriorLamps(const InteriorReplan& replan,
         const float depth = rect.z1 - rect.z0;
         const int columns = std::max(1, static_cast<int>(std::round(width / kLampSpacing)));
         const int rows = std::max(1, static_cast<int>(std::round(depth / kLampSpacing)));
-        const auto stands = std::ranges::find(rooms, unit, &RoomUnit::unit);
+        // A stock room is lit with the room it is part of. REQ-356
+        const std::uint32_t lit = planFloor.units[unit].storeOf.value_or(static_cast<std::uint32_t>(unit));
+        const auto stands = std::ranges::find(rooms, lit, &RoomUnit::unit);
         const sim::EntityId room = stands != rooms.end() ? stands->room : sim::EntityId{};
         for (int row = 0; row < rows; ++row) {
             for (int column = 0; column < columns; ++column) {

@@ -172,6 +172,7 @@ add_executable(
     BusinessRoomsTests.cpp
     CartonShelvesTests.cpp
     ShelfGoodsTests.cpp
+    StoredBoxesTests.cpp
     OrganizationListsTests.cpp
     ProjectListsTests.cpp
     RouteWalksTests.cpp

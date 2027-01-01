@@ -386,6 +386,12 @@ std::vector<RoomPlan> RoomsOfFloor(const sim::Building& building, const Interior
         }
         plan.minimum = {rect.x0, 0.0F, rect.z0};
         plan.maximum = {rect.x1, kWallHeightMeters, rect.z1};
+        for (std::uint32_t unit = 0; plan.unit && unit < floorPlan->units.size(); ++unit) {
+            if (floorPlan->units[unit].storeOf == plan.unit) {
+                const LabRect store = UnitRectOf(replan, floor, unit);
+                plan.store = {.minimum = {store.x0, 0.0F, store.z0}, .maximum = {store.x1, kWallHeightMeters, store.z1}};
+            }
+        }
         // The square has its own (SquareSpots.hpp).
         if (spotted && room.kind != sim::RoomKind::Square && rect.x0 < rect.x1 && rect.z0 < rect.z1) {
             if (plan.unit.has_value()) {

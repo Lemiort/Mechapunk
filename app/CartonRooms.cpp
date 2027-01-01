@@ -10,6 +10,7 @@
 #include <glm/geometric.hpp>
 
 #include "ShelfGoods.hpp"
+#include "StoredBoxes.hpp"
 #include "mechapunk/sim/Venues.hpp"
 
 namespace mechapunk {
@@ -47,20 +48,6 @@ std::optional<Hall> HallOf(const InteriorReplan& replan) {
     return std::nullopt;
 }
 
-// The shelves of the floor's storerooms, a mall's behind its stores: units no
-// room of the building stands in.
-std::vector<PlacedCarton> StoreroomPlaces(const InteriorReplan& replan, std::span<const RoomPlan> rooms, std::uint32_t floor) {
-    std::vector<PlacedCarton> places;
-    const LabFloorPlan* plan = FloorPlanOf(replan, floor);
-    for (std::uint32_t unit = 0; plan != nullptr && unit < plan->units.size(); ++unit) {
-        if (plan->units[unit].kind == LabSpace::Stock && std::ranges::none_of(rooms, [&](const RoomPlan& room) { return room.unit == unit; })) {
-            std::ranges::move(ShelfPlaces(replan.reads.at(replan.floorRead.at(floor)).pieces, UnitRectOf(replan, floor, unit), floor),
-                              std::back_inserter(places));
-        }
-    }
-    return places;
-}
-
 }  // namespace
 
 CartonLoad CartonsInRooms(const sim::Building& building, const InteriorReplan& replan, std::span<const KitPiece> massing,
@@ -83,7 +70,7 @@ CartonLoad CartonsInRooms(const sim::Building& building, const InteriorReplan& r
     // so has an office.
     const auto made = [&](std::uint64_t id) {
         const auto room = roomOf(id);
-        return room != building.rooms.end() && room->kind == sim::RoomKind::Workspace && !sim::IsOffice(*room);
+        return room != building.rooms.end() && SharesStore(*room);
     };
     const bool anyMade = std::ranges::any_of(goods.rooms, [&](const auto& each) { return made(each.first); });
     const std::optional<Hall> hall = anyMade ? HallOf(replan) : std::nullopt;
@@ -97,15 +84,16 @@ CartonLoad CartonsInRooms(const sim::Building& building, const InteriorReplan& r
         // A shed is its hall: its robots work there.
         const auto inside = std::ranges::find_if(rooms, [&](const RoomPlan& each) { return hall->floor == floor && each.unit == hall->plan.unit; });
         const auto room = inside != rooms.end() ? std::ranges::find(building.rooms, inside->room, &sim::Room::id) : building.rooms.end();
-        add(CartonsOnFloor(room != building.rooms.end()
-                               ? lay(*inside, room->capacity, floor, WayOutOf(replan, floor, *inside, inside->spots.size()), kMostPallets)
-                               : lay(hall->plan, 0, hall->floor, {}, kMostPallets),
-                           all));
+        CartonLoad pooled = CartonsOnFloor(room != building.rooms.end()
+                                               ? lay(*inside, room->capacity, floor, WayOutOf(replan, floor, *inside, inside->spots.size()), kMostPallets)
+                                               : lay(hall->plan, 0, hall->floor, {}, kMostPallets),
+                                           all);
+        NumberBoxes(pooled, building.id, all);
+        add(std::move(pooled));
     }
     if (floor >= replan.floorRead.size()) {
         return load;
     }
-    std::vector<PlacedCarton> storeroom = StoreroomPlaces(replan, rooms, floor);
     for (const RoomPlan& plan : rooms) {
         const auto room = roomOf(plan.room.value);
         const auto store = std::ranges::find(goods.rooms, plan.room.value, [](const auto& each) { return each.first; });
@@ -141,18 +129,26 @@ CartonLoad CartonsInRooms(const sim::Building& building, const InteriorReplan& r
         if (!own) {
             continue;
         }
-        // On the room's own shelves first, then in the floor's storeroom; only
-        // what is left stands on pallets.
+        // On the room's own shelves first, then in its stock room; only in a
+        // room without one does what is left stand on pallets. What finds no
+        // place is in the boxes that did: each stands for several then.
+        // REQ-356
         sim::StockCounts left = store->second;
-        add(FillBackBars(pieces, rect, floor, left));
-        add(FillShelves(shelves, left));
-        const CartonLoad stored = FillShelves(storeroom, left);
-        storeroom.erase(storeroom.begin(), storeroom.begin() + std::ssize(stored.cartons));
-        add(stored);
-        if (std::ranges::any_of(left, [](std::int64_t units) { return units > 0; })) {
+        CartonLoad mine = FillBackBars(pieces, rect, floor, left);
+        const auto put = [&](CartonLoad more) {
+            std::ranges::move(more.cartons, std::back_inserter(mine.cartons));
+            std::ranges::move(more.pallets, std::back_inserter(mine.pallets));
+        };
+        put(FillShelves(shelves, left));
+        if (plan.store) {
+            const LabRect stock{plan.store->minimum.x, plan.store->maximum.x, plan.store->minimum.z, plan.store->maximum.z};
+            put(FillShelves(ShelfPlaces(pieces, stock, floor), left));
+        } else if (std::ranges::any_of(left, [](std::int64_t units) { return units > 0; })) {
             const bool sells = sim::IsVenue(room->kind);
-            add(CartonsOnFloor(pallets(sells ? kSellersPallets : kMostPallets), left));
+            put(CartonsOnFloor(pallets(sells ? kSellersPallets : kMostPallets), left));
         }
+        NumberBoxes(mine, room->id, store->second);
+        add(std::move(mine));
     }
     return load;
 }

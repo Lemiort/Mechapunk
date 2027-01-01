@@ -8,6 +8,8 @@
 #include <optional>
 
 #include "mechapunk/sim/City.hpp"
+#include "mechapunk/sim/Items.hpp"
+#include "mechapunk/sim/Trade.hpp"
 
 namespace mechapunk {
 
@@ -25,6 +27,23 @@ struct TrainCar {
     std::uint32_t car{};
     bool operator==(const TrainCar&) const = default;
 };
+
+// A box of goods in store, or a bottle on a back bar: the `number`th of its kind
+// in its place, a room or, where the rooms of a building store together, the
+// building (StoredBoxes.hpp).
+// REQ-357
+struct BoxId {
+    sim::EntityId place;
+    sim::ItemKind kind{};
+    std::int64_t number{};
+    bool operator==(const BoxId&) const = default;
+};
+
+// Whether the goods of a workplace stand with those of its building's others: on
+// the racks, or in the hall. In a building without either each has its own.
+[[nodiscard]] inline bool SharesStore(const sim::Room& room) {
+    return room.kind == sim::RoomKind::Workspace && !sim::IsOffice(room);
+}
 
 // What the player has opened and selected. Ids are none when unset.
 struct Selection {
@@ -50,6 +69,8 @@ struct Selection {
     // outline. REQ-342
     std::uint32_t train{UINT32_MAX};
     std::uint32_t car{};
+    // A box in the open building. REQ-357
+    std::optional<BoxId> box{};
 };
 
 [[nodiscard]] inline bool IsIntercity(const TrainCar& car) { return car.line == kIntercityLine; }
@@ -124,13 +145,14 @@ private:
     double openedAt_{};
 };
 
-// What a click hit: a robot, a car of a train, a room of the open building, or
-// a building.
+// What a click hit: a robot, a car of a train, a box of goods or a room of the
+// open building, or a building.
 struct Pick {
     sim::EntityId building;
     sim::EntityId room;
     sim::EntityId robot;
     std::optional<TrainCar> car;
+    std::optional<BoxId> box{};
 };
 
 // The selection after a click on a robot, a car, a room or the open building
@@ -149,6 +171,7 @@ struct Pick {
     now = WithoutTrain(now);
     now.robot = pick.robot;
     now.room = pick.robot.IsValid() ? sim::EntityId{} : pick.room;
+    now.box = pick.box;
     now.organization = {};
     return now;
 }
@@ -164,6 +187,7 @@ struct Pick {
         now.organization = next.organization;
         now.robot = {};
         now.room = {};
+        now.box = {};
         // A page selected in place names no gang and no project, so neither
         // page is what the player is looking at any more.
         now.gang = {};
@@ -184,6 +208,7 @@ struct Pick {
     now.line = next.line;
     now.train = next.train;
     now.car = next.car;
+    now.box = next.box;
     now.organization = {};
     // A gang link names its turf to move the camera and the gang to choose the
     // page, and both must survive. A project link names its building and the

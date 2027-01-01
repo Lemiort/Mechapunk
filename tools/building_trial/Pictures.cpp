@@ -266,6 +266,7 @@ void ShowStore(Stage& stage, const char* name, const auto& isKind) {
             }
             stage.Shot(std::format("store-{}-{}", name, view));
         }
+        ClickBoxes(stage, name, middle, -Direction(facing + 30.0F, 40.0F));
         stage.open_ = {};
         return;
     }

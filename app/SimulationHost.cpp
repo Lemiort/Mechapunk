@@ -82,6 +82,38 @@ void CountStores(sim::World& world, const sim::Building& building, StoreCounts& 
         }
     }
 }
+
+// The things a box's place has in store of its kind, as `CountStores` counts
+// them: a room's, or those of all the rooms that store together in a building.
+// What customs has from abroad is no item, only a count.
+// REQ-357
+std::vector<sim::Item> BoxedGoods(sim::World& world, const BoxId& box) {
+    std::vector<sim::Item> goods;
+    const auto add = [&](const sim::Room& room) {
+        std::uint32_t inUse = !sim::IsWarehouse(room) && sim::ToolOf(room) == box.kind ? room.capacity : 0;
+        for (const sim::Item& item : world.ItemsAt(room.id)) {
+            if (item.kind != box.kind) {
+                continue;
+            }
+            const std::uint32_t used = std::min(inUse, item.count);
+            inUse -= used;
+            if (item.count > used) {
+                goods.push_back(item);
+                goods.back().count = item.count - used;
+            }
+        }
+    };
+    if (const auto room = world.Rooms().Find(box.place)) {
+        add(*room->room);
+    } else if (const sim::Building* building = world.State().city.FindBuilding(box.place)) {
+        for (const sim::Room& each : building->rooms) {
+            if (SharesStore(each)) {
+                add(each);
+            }
+        }
+    }
+    return goods;
+}
 }  // namespace
 
 SimulationHost::SimulationHost(sim::World world)
@@ -184,6 +216,18 @@ void SimulationHost::Watch(sim::EntityId place) {
 void SimulationHost::WatchBuilding(sim::EntityId building) {
     if (watchedBuilding_.exchange(building.value) != building.value) {
         const std::scoped_lock lock(policyMutex_);
+        policy_.PlaceChanged();
+    }
+}
+
+void SimulationHost::WatchBox(const std::optional<BoxId>& box) {
+    std::optional<BoxId> watched = box;
+    if (watched) {
+        watched->number = 0;
+    }
+    const std::scoped_lock lock(policyMutex_);
+    if (watchedBox_ != watched) {
+        watchedBox_ = watched;
         policy_.PlaceChanged();
     }
 }
@@ -423,6 +467,13 @@ void SimulationHost::Publish(bool fresh) {
             return each.from == frame.goodsAt || each.to == frame.goodsAt || each.courier == frame.goodsAt ||
                    (courier != nullptr && courier->workspace == frame.goodsAt);
         });
+    }
+    {
+        const std::scoped_lock lock(policyMutex_);
+        frame.box = watchedBox_;
+    }
+    if (frame.box) {
+        frame.boxed = BoxedGoods(world_, *frame.box);
     }
     frame.courierFee = world_.State().trade.courierFee;
     frame.customs = world_.State().trade.customs;

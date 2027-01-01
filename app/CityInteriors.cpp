@@ -334,12 +334,12 @@ void CityView::SubmitInterior(RenderQueue& queue, const WorldFrame& frame,
     }
     // Lamps over the floor's units and corridor (CityInteriorsLights.cpp).
     SubmitInteriorLamps(frame, renderTick, shape, current, building);
-    for (const RoomPlan& room : rooms) {
+    const auto tile = [&](const RoomPlan& room, vec3 minimum, vec3 maximum) {
         // The tile a room is picked by (task S6, steps S6b and S6f): the
         // rectangle of the unit the room stands in on the re-planned floor,
         // or its floor's core where no unit is left for it (`RoomsOfFloor`).
         // REQ-135
-        const auto [tileMinimum, tileMaximum] = worldBox(room.minimum, room.maximum);
+        const auto [tileMinimum, tileMaximum] = worldBox(minimum, maximum);
         roomTiles_.push_back({.room = room.room, .box = {tileMinimum, tileMaximum}});
         if (room.room == selection.room) {
             const Transform overlay{
@@ -362,6 +362,12 @@ void CityView::SubmitInterior(RenderQueue& queue, const WorldFrame& frame,
                                         .scale = edge.maximum - edge.minimum},
                                        white);
             }
+        }
+    };
+    for (const RoomPlan& room : rooms) {
+        tile(room, room.minimum, room.maximum);
+        if (room.store) {
+            tile(room, room.store->minimum, room.store->maximum);  // REQ-356
         }
     }
     // Robots inside, in id order per room (CityRobots.cpp).

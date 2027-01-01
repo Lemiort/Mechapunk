@@ -90,6 +90,7 @@ void Game::ChangeFloor(int delta) {
     selection_.floor = static_cast<std::uint32_t>(floor);
     // The selected room may be on another floor now.
     selection_.room = {};
+    selection_.box = {};
     camera_.FocusTarget(
         city_.FloorCenter(selection_.building, selection_.floor));
 }

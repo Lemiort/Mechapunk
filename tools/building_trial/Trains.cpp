@@ -79,7 +79,7 @@ void ClickIntercity(Stage& stage, const Camera& above) {
                 const vec3 way = glm::normalize(vec3{0.02F, -1.0F, 0.01F});
                 const auto pick = stage.city_->PickAt({.origin = middle - (way * 20.0F), .direction = way});
                 ++clicks;
-                if (pick && pick->car == car && !stage.city_->OutlinedCar().empty()) {
+                if (pick && pick->car == car && !stage.city_->Outlined().empty()) {
                     ++met;
                 } else if (clicks - met < 8) {
                     std::println("  missed intercity train {} car {} at {:.2f}, z {:.0f} m, {}", train, number, tick,

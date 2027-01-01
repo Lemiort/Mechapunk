@@ -238,3 +238,41 @@ TEST(CityHallInterior, ALiftRiderGoesRoundTheGrandStair) {
         }
     }
 }
+
+// REQ-356
+TEST(CityHallInterior, CustomsKeepsItsGoodsInAWalledRoomOfItsOwn) {
+    const KitParams p = Params();
+    const LabInterior interior = mechapunk::PlanInterior(p);
+    const LabFloorPlan& ground = interior.floors.front();
+    ASSERT_EQ(ground.floor, 0U);
+    const auto store = std::ranges::find(ground.units, LabSpace::Stock, &LabUnit::kind);
+    ASSERT_NE(store, ground.units.end());
+    EXPECT_EQ(std::ranges::count(ground.units, LabSpace::Stock, &LabUnit::kind), 1);
+    const auto counters = std::ranges::find(ground.units, LabSpace::Counters, &LabUnit::kind);
+    ASSERT_TRUE(store->storeOf);
+    EXPECT_EQ(*store->storeOf, counters - ground.units.begin()) << "the first counters are customs'";
+    EXPECT_EQ(std::ranges::count(store->walls, true, &mechapunk::LabWall::lintel), 1) << "one door";
+
+    const auto pieces = mechapunk::GenerateBuilding(p);
+    const float halfW = static_cast<float>(p.lotWidth) * 0.5F;
+    const float halfD = static_cast<float>(p.lotDepth) * 0.5F;
+    int shelves = 0;
+    int others = 0;
+    for (const KitPiece& piece : pieces) {
+        if (piece.ornament != mechapunk::Ornament::ShopShelf || piece.floor != 0) {
+            continue;
+        }
+        const auto& r = store->rect;
+        const bool inside = piece.minimum.x + halfW > r.x0 && piece.maximum.x + halfW < r.x1 && piece.minimum.z + halfD > r.z0 && piece.maximum.z + halfD < r.z1;
+        ++(inside ? shelves : others);
+    }
+    EXPECT_GT(shelves, 100);
+    EXPECT_EQ(others, 0);
+
+    // Nobody's way to the street or the lifts leads through it.
+    for (const std::uint32_t floor : {0U, 1U}) {
+        for (const NavPoint& point : mechapunk::WayFromCore(p, interior, floor)) {
+            EXPECT_FALSE(point.floor == 0 && point.position.x + halfW < store->rect.x1 && point.position.z + halfD < store->rect.z1);
+        }
+    }
+}

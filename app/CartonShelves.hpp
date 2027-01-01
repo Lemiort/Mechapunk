@@ -39,6 +39,16 @@ inline constexpr std::int64_t kPalletsPerRack = 6;
 // clothes, and the rest.
 [[nodiscard]] glm::vec3 LabelColor(sim::ItemKind kind);
 
+// Which things a box stands for, of those of its kind in its place
+// (StoredBoxes.hpp): the `number`th box has `units` of them from `first` on.
+// REQ-357
+struct BoxShare {
+    sim::EntityId place;  // None: nobody can select it.
+    std::int64_t number{};
+    std::int64_t first{};
+    std::int64_t units{};
+};
+
 struct PlacedCarton {
     glm::vec3 position{0.0F};  // The middle of its bottom, in the pieces' metres.
     float yawDegrees{};
@@ -47,6 +57,7 @@ struct PlacedCarton {
     // The things in a carton begun, which stands open; none in a closed one.
     // REQ-348
     std::int64_t open{};
+    BoxShare share{};
 };
 
 // Opens the carton of each kind that is not full, if there is a box for every
@@ -64,6 +75,7 @@ struct LoadedPallet {
 struct PlacedBottle {
     glm::vec3 position{0.0F};  // The middle of its bottom.
     std::uint32_t floor{};
+    BoxShare share{};
 };
 
 struct CartonLoad {

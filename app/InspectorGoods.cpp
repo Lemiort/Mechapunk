@@ -3,6 +3,12 @@
 
 #include <cstddef>
 #include <optional>
+#include <algorithm>
+#include <cstdint>
+#include <format>
+#include <numeric>
+#include <span>
+#include <string>
 #include <vector>
 
 #include <imgui.h>
@@ -14,18 +20,10 @@
 
 namespace mechapunk {
 
-std::optional<InspectorRequest> DrawGoods(const WorldFrame& frame, const CityView& city, sim::EntityId place, const char* title) {
+namespace {
+
+std::optional<InspectorRequest> DrawRows(const CityView& city, std::span<const GoodsRow> rows) {
     std::optional<InspectorRequest> result;
-    if (frame.goodsAt != place) {
-        return result;  // The next frame has them.
-    }
-    const std::vector<GoodsRow> rows = GoodsRows(frame.goods);
-    if (rows.empty()) {
-        return result;
-    }
-    if (title != nullptr) {
-        theme::Section(title);
-    }
     if (!ImGui::BeginTable("goods", 4, ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerV)) {
         return result;
     }
@@ -61,6 +59,65 @@ std::optional<InspectorRequest> DrawGoods(const WorldFrame& frame, const CityVie
         ImGui::PopID();
     }
     ImGui::EndTable();
+    return result;
+}
+
+}  // namespace
+
+std::optional<InspectorRequest> DrawGoods(const WorldFrame& frame, const CityView& city, sim::EntityId place, const char* title) {
+    if (frame.goodsAt != place) {
+        return std::nullopt;  // The next frame has them.
+    }
+    const std::vector<GoodsRow> rows = GoodsRows(frame.goods);
+    if (rows.empty()) {
+        return std::nullopt;
+    }
+    if (title != nullptr) {
+        theme::Section(title);
+    }
+    return DrawRows(city, rows);
+}
+
+// REQ-357
+std::optional<InspectorRequest> DrawBox(const BoxId& box, const WorldFrame& frame, const CityView& city) {
+    std::optional<InspectorRequest> result;
+    const SeenBox* seen = city.FindBox(box);
+    const bool bottle = seen != nullptr && seen->ornament == Ornament::Bottle;
+    Title(bottle ? std::string{"Bottle"} : std::format("Box: {}", sim::RulesOf(box.kind).name));
+    ImGui::TextUnformatted("In");
+    ImGui::SameLine();
+    if (auto link = city.Rooms().Find(box.place) ? RoomLink(city, box.place, "") : BuildingLink(city, box.place, "")) {
+        result = link;
+    }
+    if (seen == nullptr) {
+        ImGui::TextWrapped("This box is gone: what was in it has been sold, used or taken away.");
+        return result;
+    }
+    const std::int64_t full = InCarton(box.kind);
+    if (!bottle && seen->units > full) {
+        ImGui::TextWrapped("Stands for %lld things: there are more than the boxes here can show.", static_cast<long long>(seen->units));
+    } else if (!bottle) {
+        ImGui::Text("%lld of %lld inside%s", static_cast<long long>(seen->units), static_cast<long long>(full),
+                    seen->ornament == Ornament::CartonOpen ? ", opened" : "");
+    }
+    if (!frame.box || frame.box->place != box.place || frame.box->kind != box.kind) {
+        return result;  // The next frame has them.
+    }
+    const std::vector<sim::Item> things = ThingsIn(frame.boxed, seen->first, seen->units);
+    const auto known = std::accumulate(things.begin(), things.end(), std::int64_t{0}, [](std::int64_t sum, const sim::Item& item) { return sum + item.count; });
+    const auto worth = std::accumulate(things.begin(), things.end(), std::int64_t{0},
+                                       [](std::int64_t sum, const sim::Item& item) { return sum + (sim::PriceOf(item) * item.count); });
+    if (!things.empty()) {
+        theme::Section("Inside");
+        if (auto link = DrawRows(city, GoodsRows(things))) {
+            result = link;
+        }
+        ImGui::Text("Worth %lld cr", static_cast<long long>(worth));
+    }
+    const auto room = city.Rooms().Find(box.place);
+    if (const std::int64_t abroad = seen->units - known; abroad > 0 && room && room->room->kind == sim::RoomKind::Customs) {
+        ImGui::Text("%lld from abroad, for sale", static_cast<long long>(abroad));
+    }
     return result;
 }
 

@@ -29,6 +29,27 @@ void Doored(LabUnit& unit, bool alongX, float line, float length, float door, fl
     add(door + half, length, false);
 }
 
+// The storeroom behind the customs counters: a wall to them, with a door, and
+// one to the foyer.
+// REQ-356
+void WallCustomsStore(LabFloorPlan& plan) {
+    const auto store = std::ranges::find_if(plan.units, [&](const LabUnit& unit) { return plan.floor == 0 && unit.kind == LabSpace::Stock; });
+    if (store == plan.units.end()) {
+        return;
+    }
+    const auto counters = std::ranges::find_if(plan.units, [&](const LabUnit& unit) {
+        return unit.kind == LabSpace::Counters && unit.rect.x0 < store->rect.x1 && unit.rect.x1 > store->rect.x0;
+    });
+    if (counters == plan.units.end()) {
+        return;
+    }
+    store->storeOf = static_cast<std::uint32_t>(counters - plan.units.begin());
+    const float width = store->rect.Width();
+    const float depth = store->rect.Depth();
+    Doored(*store, true, depth - kWall, width, width * 0.5F, 0.6F, 0.0F);
+    store->walls.push_back({{width - kWall, width, 0.0F, depth - kWall}, false, 0.0F});
+}
+
 }  // namespace
 
 void KeepCoreBehindTheStair(const KitParams& p, std::vector<char>& shared) {
@@ -53,8 +74,12 @@ LabSpace SpaceOf(const KitParams& p, std::uint32_t floor, const kit::Rect& zone)
         if (floor > 0) {
             return LabSpace::Office;
         }
-        // The city's papers lie behind the counters.
-        return zone.z0 >= p.lotDepth / 2 ? LabSpace::Counters : LabSpace::Stock;
+        if (zone.z0 >= p.lotDepth / 2) {
+            return LabSpace::Counters;
+        }
+        // Customs, at the west counters, keeps its goods behind them (REQ-356);
+        // behind the city's own there is room to wait.
+        return zone.x1 <= west ? LabSpace::Stock : LabSpace::Foyer;
     }
     const bool front = zone.z0 >= kEntranceBack;
     const bool back = zone.z1 < kEntranceBack && zone.z0 < p.lotDepth / 4 && zone.x1 - zone.x0 > 10;
@@ -81,6 +106,7 @@ LabSpace HallOf(const KitParams& p, const Mass& mass) {
 
 void WallRooms(const KitParams& p, LabInterior& interior) {
     for (LabFloorPlan& plan : interior.floors) {
+        WallCustomsStore(plan);
         // The doors stand before the core, where the foyer is.
         const float door = (plan.core.z1 + kCityHallEntrance.z0) * 0.5F;
         for (LabUnit& unit : plan.units) {

@@ -47,7 +47,7 @@ public:
                 for (const LabWall& wall : unit.walls) {
                     const LabRect box = frame.World(wall.local);
                     Add({box.x0, wall.lintel ? y0_ + kDoorTop : y0_, box.z0}, {box.x1, wall.height > 0.0F ? y0_ + wall.height : y1_, box.z1}, PieceKind::Partition);
-                    if (wall.lintel && unit.block.Width() > 0.0F) {  // An office's door.
+                    if (wall.lintel && (unit.block.Width() > 0.0F || unit.storeOf)) {  // An office's door, a storeroom's.
                         const bool alongX = box.Width() > box.Depth();
                         Doorway(alongX ? box.x0 : box.z0, alongX ? box.x1 : box.z1, alongX ? (box.z0 + box.z1) * 0.5F : (box.x0 + box.x1) * 0.5F,
                                 alongX, alongX ? box.Depth() : box.Width());
@@ -202,7 +202,11 @@ private:
         // No wall of its own against an outside wall.
         const auto outside = [&](std::uint8_t side) { return (unit.facade & side) != 0; };
         if (!outside(unit.doorOnPlusZ ? 4U : 8U)) {
-            AlongX(otherZ, r.x0, r.x1, kPartition, {});
+            std::vector<std::pair<float, float>> gaps;
+            if (unit.backDoorX) {  // To its stock room. REQ-356
+                gaps.emplace_back(*unit.backDoorX - (kDoorWidth * 0.5F), *unit.backDoorX + (kDoorWidth * 0.5F));
+            }
+            AlongX(otherZ, r.x0, r.x1, kPartition, std::move(gaps));
         }
         // A shop, a kiosk, a mall's anchor: open right across its front.
         const bool front = IsShop(unit.kind) || unit.kind == LabSpace::Kiosk || unit.kind == LabSpace::Market;

@@ -368,12 +368,13 @@ std::optional<InspectorRequest> DrawInspector(const Selection& selection,
     bool open = true;
     std::optional<InspectorRequest> result;
     if (theme::BeginPanel("Inspector", &open)) {
-        if ((selection.robot.IsValid() || selection.room.IsValid()) &&
+        if ((selection.robot.IsValid() || selection.room.IsValid() || selection.box) &&
             selection.building.IsValid()) {
             if (ImGui::SmallButton("< Back to floor")) {
                 Selection next = selection;
                 next.robot = {};
                 next.room = {};
+                next.box = {};
                 result = InspectorRequest{.selection = next};
             }
         }
@@ -383,6 +384,8 @@ std::optional<InspectorRequest> DrawInspector(const Selection& selection,
                     SimulationHost::FindRobot(frame, selection.robot)) {
                 clicked = DrawRobot(*robot, frame, city, host, cameraLocked);
             }
+        } else if (selection.box) {
+            clicked = DrawBox(*selection.box, frame, city);
         } else if (selection.room.IsValid()) {
             clicked = DrawRoom(selection, frame, city, host);
         } else if (selection.organization.IsValid()) {
