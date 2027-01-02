@@ -63,6 +63,15 @@ class Speed(unittest.TestCase):
         with self.assertRaises(ValueError):
             speed_check.read_views(views("waking"))
 
+    def test_reads_the_rush_hour(self):  # REQ-363
+        text = "".join(f"{case:>16} {view:>8}: {ms:6.1f} ms (placing 1.0)\n" for case, ms in (("rush", 40.0), ("no-walkers", 20.0))
+                       for view in ("city", "district", "low", "street"))
+        read = speed_check.read_rush(text)
+        self.assertEqual(len(read), 4)
+        self.assertEqual(set(read.values()), {40.0})
+        with self.assertRaises(ValueError):
+            speed_check.read_rush("")
+
     def test_takes_the_best_of_the_runs(self):
         self.assertEqual(speed_check.best([{"minutesPerSecond": 5, "madeSeconds": 2}, {"minutesPerSecond": 7, "madeSeconds": 3}]),
                          {"minutesPerSecond": 7, "madeSeconds": 2})

@@ -58,6 +58,8 @@ add_library(mechapunk_layout STATIC
     app/PlanWays.cpp
     app/LiftShafts.cpp
     app/LiftQueue.cpp
+    app/StepWays.cpp
+    app/RobotPace.cpp
     app/PlanDetours.cpp
     app/StreetDoor.cpp
     app/KitLook.cpp
@@ -297,6 +299,7 @@ add_executable(mechapunk-building-trial
     tools/building_trial/Stage.cpp
     tools/building_trial/Tiles.cpp
     tools/building_trial/Trains.cpp
+    tools/building_trial/Rush.cpp
     app/CityView.cpp
     app/CityDrivers.cpp
     app/CityCartons.cpp

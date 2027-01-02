@@ -29,15 +29,15 @@ Each story ends with the gates of the constitution: build, unit and game-start t
 
 **Goal**: 33.3 ms with 23,000 robots at 06:30. **Independent test**: SC-003. Needs the PC free for timing.
 
-- [ ] T011 [US3] A rush-hour case in tools/building_trial/Rush.cpp: the views with the city's clock running, the time split into placing robots, handing them on and drawing, and the same without robots, without shadows and without reflections
-- [ ] T012 [US3] Measure and write the findings into specs/021-crowds-in-place/research.md (R3). **Stop and plan again if walking robots are not the cause**
-- [ ] T013 [P] [US3] Tests in tests/StepWaysTests.cpp: kept points equal points built anew at every minute of a route, and are dropped when the route, the building or the lift changes
-- [ ] T014 [US3] Keep the points of a step in app/StepWays.hpp and app/StepWays.cpp, used by app/CityRoutes.cpp
-- [ ] T015 [US3] Leave out robots whose step is out of sight and casts no shadow into sight, in app/CityView.cpp; the selected robot and drivers always stay
-- [ ] T016 [US3] Only if the limit still breaks: place robots a few pixels high every few pictures, in app/CityView.cpp
-- [ ] T017 [US3] Compare pictures before and after: the same robots in the same places
-- [ ] T018 [US3] The rush hour in scripts/speed_check.py and scripts/quality_limits.json, with tests/quality_scripts_test.py and docs/requirements/quality.md
-- [ ] T019 [US3] Full speed check, gates, docs, commit and push
+- [x] T011 [US3] A rush-hour case in tools/building_trial/Rush.cpp: the views with the city's clock running, the time split into placing robots, handing them on and drawing, and the same without robots, without shadows and without reflections
+- [x] T012 [US3] Measure and write the findings into specs/021-crowds-in-place/research.md (R3). **Stop and plan again if walking robots are not the cause**
+- [x] T013 [P] [US3] Tests in tests/StepWaysTests.cpp: kept points equal points built anew at every minute of a route, and are dropped when the route, the building or the lift changes
+- [x] T014 [US3] Keep the points of a step in app/StepWays.hpp and app/StepWays.cpp, used by app/CityRoutes.cpp
+- [x] T015 [US3] Leave out what cannot be seen: robots out of sight between their turns, and those at lift doors in buildings not open, in app/CityView.cpp
+- [x] T016 [US3] Place far robots every few pictures (app/RobotPace.cpp) and carry them on in between
+- [x] T017 [US3] The same robots in the same places: compared as numbers on the user's city (research.md, R3a)
+- [x] T018 [US3] The rush hour in scripts/speed_check.py and scripts/quality_limits.json, with tests/quality_scripts_test.py and docs/requirements/quality.md
+- [x] T019 [US3] Full speed check, gates, docs, commit and push. The limit is not met in three rush-hour views: REQ-363 stays open (research.md, R3a)
 
 ## Phase 5: User Story 4 - Robots step aside (P3)
 

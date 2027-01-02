@@ -47,61 +47,55 @@ std::optional<CityView::Placement> CityView::FollowRoute(const RobotFrame& robot
     if (current == nullptr) {
         return std::nullopt;
     }
-    // The plans of every building on the way first: making one drops the ways
-    // read off the old one, which are borrowed below.
-    // REQ-340
-    for (const sim::EntityId room : {robot.location, robot.destination}) {
-        const auto ref = rooms_.Find(room);
-        if (ref && ref->room->kind != sim::RoomKind::Square && shapes_.contains(ref->building->id.value)) {
-            ReplanOf(*ref->building);
-        }
+    // Midway through a ride it is at its place in the car, standing - or sitting
+    // on its seat, facing the aisle (task T, step T4): nothing of the walk is
+    // needed for that. REQ-363
+    if (current->kind == sim::StepKind::Ride && current->line < metro_.Lines().size() &&
+        renderTick - current->starts > sim::kDwellMinutes && current->ends - renderTick > sim::kDwellMinutes) {
+        const TrainPose& train = pace_.Train(current->line, current->run, renderTick, [&] {
+            return TrainPoseOf(metro_.TrainAt(current->line, metro_.TrainOfRun(current->line, current->run), renderTick));
+        });
+        const CarPose car = route_detail::BookedCar(current->car, train);
+        const auto facing = route_detail::SeatedFacing(current->place, car);
+        walk_.assign(1, {.position = route_detail::PlaceAboardAt(current->place, car), .spread = 0.0F, .building = {}, .floor = 0});
+        return Placement{.position = walk_.front().position,
+                         .direction = facing ? *facing : car.forward,
+                         .building = {},
+                         .aboard = true,
+                         .riding = true,
+                         .seated = facing.has_value()};
     }
-    for (const sim::RouteStep& step : steps) {
-        const sim::Building* building = step.kind == sim::StepKind::Elevator ? city_.FindBuilding(step.building) : nullptr;
-        if (building != nullptr && shapes_.contains(building->id.value)) {
-            ReplanOf(*building);
-        }
+    // REQ-341
+    const auto index = static_cast<std::size_t>(current - steps.data());
+    const StepSpan span = SpanOf(steps, index, static_cast<double>(robot.arrivesAt));
+    // What changes within a step is built anew for each picture: a ride's car,
+    // the square's crowd, and a rider going over to the other car. The rest is
+    // kept while the step lasts. REQ-363
+    const auto* crowd = robot.location == squarePlan_.room ? crowd_.OutWay(robot.id.value) : nullptr;
+    const bool rides = std::ranges::contains(std::span{steps}.subspan(span.first, span.last - span.first + 1), sim::StepKind::Ride, &sim::RouteStep::kind);
+    const bool crosses = current->kind == sim::StepKind::Elevator && current->car != 0 && lifts_ != nullptr &&
+                         renderTick < LiftApproachOf(*current, lifts_->rules).settled;
+    const bool keeps = crowd == nullptr && !rides && !crosses;
+    const auto spotOf = [&](const KeptSpot& kept, sim::Tick at) {
+        return SpotFor(robot.id, kept.room, kept.home, kept.count, static_cast<double>(at), kept.staffSpots, robot.workspace == kept.room);
+    };
+    const KeptWay* entry = keeps ? stepWays_.Find(robot.id, steps, index, robot.departedAt, robot.arrivesAt) : nullptr;
+    if (entry != nullptr && ((entry->out.known && spotOf(entry->out, robot.departedAt) != entry->out.spot) ||
+                             (entry->in.known && spotOf(entry->in, robot.arrivesAt) != entry->in.spot))) {
+        entry = nullptr;
     }
-    // The ways out of the room the robot left and of the one it is going to,
-    // each from the spot it takes there: the same ways the open floor draws,
-    // planned once and cached.
+    KeptSpot out;
+    KeptSpot in;
     std::span<const WalkPoint> outWay;
-    if (const RoomWays* ways = WaysOf(robot.location)) {
-        const std::size_t spot =
-            SpotFor(robot.id, robot.location, ways->home, ways->fromSpot.size(),
-                    static_cast<double>(robot.departedAt), ways->staffSpots,
-                    robot.workspace == robot.location);
-        outWay = ways->fromSpot.empty() ? std::span<const WalkPoint>{ways->fromDoor}
-                                        : std::span<const WalkPoint>{ways->fromSpot[spot]};
-    }
-    // One who leaves the square from among the crowd starts there.
-    // REQ-313
-    Walk fromCrowd;
-    if (const auto* way = robot.location == squarePlan_.room ? crowd_.OutWay(robot.id.value) : nullptr) {
-        const glm::vec3 middle = SquareMiddle();
-        for (const glm::vec3& point : *way) {
-            fromCrowd.push_back({.position = middle + (point * kS), .spread = 0.0F, .building = {}, .floor = 0});
-        }
-        outWay = fromCrowd;
-    }
     std::span<const WalkPoint> inWay;
-    if (const RoomWays* ways = WaysOf(robot.destination)) {
-        const std::size_t spot =
-            SpotFor(robot.id, robot.destination, ways->home, ways->fromSpot.size(),
-                    static_cast<double>(robot.arrivesAt), ways->staffSpots,
-                    robot.workspace == robot.destination);
-        inWay = ways->fromSpot.empty() ? std::span<const WalkPoint>{ways->fromDoor}
-                                       : std::span<const WalkPoint>{ways->fromSpot[spot]};
-    }
-    // One street way per Street step, in the route's order: the intersections
-    // walked between the step's two nodes, borrowed from the per-node-pair cache
-    // the view keeps for the whole city.
+    Walk fromCrowd;
     std::vector<std::span<const glm::vec3>> streets;
-    for (const sim::RouteStep& step : steps) {
-        if (step.kind == sim::StepKind::Street) {
-            streets.push_back(NodesBetween(step.fromNode, step.toNode));
-        }
-    }
+    std::optional<CarPose> car;
+    Walk alight;
+    Walk hall;
+    // REQ-310
+    const auto station = steps.front().kind == sim::StepKind::Alight ? shapes_.find(steps.front().building.value) : shapes_.end();
+    const bool alights = station != shapes_.end();
     // The shaft points of every Elevator step: the doors of the car it books on
     // both floors and the place inside, as floor-plan points of the building.
     std::vector<route_detail::ElevatorWalk> elevators;
@@ -206,40 +200,6 @@ std::optional<CityView::Placement> CityView::FollowRoute(const RobotFrame& robot
         }
         return walk;
     };
-    for (const sim::RouteStep& step : steps) {
-        if (step.kind == sim::StepKind::Elevator) {
-            elevators.push_back(walkOf(step));
-        }
-    }
-    // The car of the ride the robot is on: the last ride of the route whose
-    // start this minute has reached, posed as the view draws its train.
-    std::optional<CarPose> car;
-    for (const sim::RouteStep& step : steps) {
-        if (step.kind == sim::StepKind::Ride && step.starts <= renderTick &&
-            step.line < metro_.Lines().size()) {
-            const TrainPose pose =
-                TrainPoseOf(metro_.TrainAt(step.line,
-                                          metro_.TrainOfRun(step.line, step.run),
-                                          renderTick));
-            car = route_detail::BookedCar(step.car, pose);
-        }
-    }
-    // Off an intercity train and through the station's hall.
-    // REQ-310
-    Walk alight;
-    Walk hall;
-    const sim::RouteStep& first = steps.front();
-    const auto station = first.kind == sim::StepKind::Alight ? shapes_.find(first.building.value) : shapes_.end();
-    const bool alights = station != shapes_.end();
-    if (alights) {
-        const auto toWorld = [&](const std::vector<glm::vec3>& points, Walk& way) {
-            for (const glm::vec3& point : points) {
-                way.push_back({.position = station->second.center + (point * kS), .spread = 0.0F, .building = {}, .floor = 0});
-            }
-        };
-        toWorld(AlightWay(first.platform, first.car, first.place, first.alightDoor), alight);
-        toWorld(HallWay(first.platform, first.place), hall);
-    }
     const bool inHall = alights && current - steps.data() < 2;
     // Across the square, life size like those who sit there.
     // REQ-311
@@ -251,9 +211,14 @@ std::optional<CityView::Placement> CityView::FollowRoute(const RobotFrame& robot
                                          .elevators = elevators,
                                          .alight = alight,
                                          .hall = hall};
-    // REQ-341
-    const StepSpan span = SpanOf(steps, static_cast<std::size_t>(current - steps.data()), static_cast<double>(robot.arrivesAt));
     const auto lay = [&] {
+        const route_detail::RouteWalks walks{.outWay = outWay,
+                                             .inWay = inWay,
+                                             .streets = streets,
+                                             .car = car,
+                                             .elevators = elevators,
+                                             .alight = alight,
+                                             .hall = hall};
         walk_.clear();
         for (std::size_t step = span.first; step <= span.last; ++step) {
             for (const WalkPoint& point : route_detail::StepPoints(city_, steps, robot, walks, step)) {
@@ -261,25 +226,127 @@ std::optional<CityView::Placement> CityView::FollowRoute(const RobotFrame& robot
             }
         }
     };
-    lay();
+    std::optional<KeptLift> lift;
+    std::size_t ordinal = 0;
+    const auto build = [&] {
+        // The plans of every building on the way first: making one drops the ways
+        // read off the old one, which are borrowed below.
+        // REQ-340
+        for (const sim::EntityId room : {robot.location, robot.destination}) {
+            const auto ref = rooms_.Find(room);
+            if (ref && ref->room->kind != sim::RoomKind::Square && shapes_.contains(ref->building->id.value)) {
+                ReplanOf(*ref->building);
+            }
+        }
+        for (const sim::RouteStep& step : steps) {
+            const sim::Building* building = step.kind == sim::StepKind::Elevator ? city_.FindBuilding(step.building) : nullptr;
+            if (building != nullptr && shapes_.contains(building->id.value)) {
+                ReplanOf(*building);
+            }
+        }
+        // The ways out of the room the robot left and of the one it is going to,
+        // each from the spot it takes there: the same ways the open floor draws,
+        // planned once and cached.
+        if (const RoomWays* ways = WaysOf(robot.location)) {
+            out = {.room = robot.location, .count = ways->fromSpot.size(), .staffSpots = ways->staffSpots, .home = ways->home, .known = true};
+            out.spot = spotOf(out, robot.departedAt);
+            const std::size_t spot = out.spot;
+            outWay = ways->fromSpot.empty() ? std::span<const WalkPoint>{ways->fromDoor}
+                                            : std::span<const WalkPoint>{ways->fromSpot[spot]};
+        }
+        // One who leaves the square from among the crowd starts there.
+        // REQ-313
+        if (const auto* way = crowd) {
+            const glm::vec3 middle = SquareMiddle();
+            for (const glm::vec3& point : *way) {
+                fromCrowd.push_back({.position = middle + (point * kS), .spread = 0.0F, .building = {}, .floor = 0});
+            }
+            outWay = fromCrowd;
+        }
+        if (const RoomWays* ways = WaysOf(robot.destination)) {
+            in = {.room = robot.destination, .count = ways->fromSpot.size(), .staffSpots = ways->staffSpots, .home = ways->home, .known = true};
+            in.spot = spotOf(in, robot.arrivesAt);
+            const std::size_t spot = in.spot;
+            inWay = ways->fromSpot.empty() ? std::span<const WalkPoint>{ways->fromDoor}
+                                           : std::span<const WalkPoint>{ways->fromSpot[spot]};
+        }
+        // One street way per Street step, in the route's order: the intersections
+        // walked between the step's two nodes, borrowed from the per-node-pair cache
+        // the view keeps for the whole city.
+        for (const sim::RouteStep& step : steps) {
+            if (step.kind == sim::StepKind::Street) {
+                streets.push_back(NodesBetween(step.fromNode, step.toNode));
+            }
+        }
+        // The car of the ride the robot is on: the last ride of the route whose
+        // start this minute has reached, posed as the view draws its train.
+        for (const sim::RouteStep& step : steps) {
+            if (step.kind == sim::StepKind::Ride && step.starts <= renderTick &&
+                step.line < metro_.Lines().size()) {
+                const TrainPose& pose = pace_.Train(step.line, step.run, renderTick, [&] {
+                    return TrainPoseOf(metro_.TrainAt(step.line, metro_.TrainOfRun(step.line, step.run), renderTick));
+                });
+                car = route_detail::BookedCar(step.car, pose);
+            }
+        }
+        // Off an intercity train and through the station's hall.
+        // REQ-310
+        const sim::RouteStep& first = steps.front();
+        if (alights) {
+            const auto toWorld = [&](const std::vector<glm::vec3>& points, Walk& way) {
+                for (const glm::vec3& point : points) {
+                    way.push_back({.position = station->second.center + (point * kS), .spread = 0.0F, .building = {}, .floor = 0});
+                }
+            };
+            toWorld(AlightWay(first.platform, first.car, first.place, first.alightDoor), alight);
+            toWorld(HallWay(first.platform, first.place), hall);
+        }
+        for (const sim::RouteStep& step : steps) {
+            if (step.kind == sim::StepKind::Elevator) {
+                elevators.push_back(walkOf(step));
+            }
+        }
+        lay();
+        for (std::size_t step = 0; step < index; ++step) {
+            ordinal += steps[step].kind == sim::StepKind::Elevator ? 1U : 0U;
+        }
+        if (current->kind == sim::StepKind::Elevator && ordinal < elevators.size() && elevators[ordinal].valid) {
+            const route_detail::ElevatorWalk& shaft = elevators[ordinal];
+            lift = KeptLift{.door = shaft.doorFrom, .insideFrom = shaft.insideFrom, .insideTo = shaft.insideTo};
+        }
+    };
+    if (entry != nullptr) {
+        walk_ = entry->walk;
+        lift = entry->lift;
+    } else {
+        build();
+        if (keeps && !walk_.empty()) {
+            KeptWay way{.route = steps, .step = index, .departs = robot.departedAt, .arrives = robot.arrivesAt, .out = out, .in = in, .walk = walk_, .lift = lift};
+            for (const sim::EntityId room : {robot.location, robot.destination}) {
+                if (const auto ref = rooms_.Find(room)) {
+                    way.buildings.push_back(ref->building->id);
+                }
+            }
+            for (const sim::RouteStep& step : steps) {
+                if (step.kind == sim::StepKind::Elevator) {
+                    way.buildings.push_back(step.building);
+                }
+            }
+            stepWays_.Keep(robot.id, std::move(way));
+        }
+    }
     if (walk_.empty()) {
         return std::nullopt;
     }
     if (current->kind == sim::StepKind::Elevator) {
         // At the car's doors until they close, then up or down the shaft.
-        std::size_t ordinal = 0;
-        for (const sim::RouteStep* step = steps.data(); step != current; ++step) {
-            ordinal += step->kind == sim::StepKind::Elevator ? 1U : 0U;
-        }
-        if (lifts_ != nullptr && ordinal < elevators.size() && elevators[ordinal].valid) {
+        if (lifts_ != nullptr && lift) {
             // REQ-349
-            const route_detail::ElevatorWalk& lift = elevators[ordinal];
             const LiftRide ride = LiftRideAt(*current, renderTick, *lifts_);
             if (renderTick < ride.opens) {
                 // REQ-355
                 const LiftApproach way = LiftApproachOf(*current, lifts_->rules);
-                const auto toDoors = [&] {
-                    const glm::vec3 doors = elevators[ordinal].doorFrom.position;
+                const auto toDoors = [&](const glm::vec3& doors) {
                     std::size_t at = 0;
                     while (at + 1 < walk_.size() && glm::distance(walk_[at].position, doors) > 1e-3F) {
                         ++at;
@@ -287,10 +354,10 @@ std::optional<CityView::Placement> CityView::FollowRoute(const RobotFrame& robot
                     walk_.resize(at + 1);
                     return FollowWalk(robot, current->starts, way.there, renderTick, false);
                 };
-                auto own = toDoors();
+                auto own = toDoors(lift->door.position);
                 if (own && renderTick >= way.settled) {
                     // Aside to its place before the doors. REQ-362
-                    const glm::vec3 aside = LiftPlaceOf(robot.id.value, *current, lift.doorFrom.position) - lift.doorFrom.position;
+                    const glm::vec3 aside = LiftPlaceOf(robot.id.value, *current, lift->door.position) - lift->door.position;
                     const LiftStand stand = WaitingAt(own->position, own->position + aside, way.settled, renderTick, kLiftWalk);
                     if (glm::length(stand.direction) > 0.0F) {
                         own->position = stand.position;
@@ -305,7 +372,7 @@ std::optional<CityView::Placement> CityView::FollowRoute(const RobotFrame& robot
                 first.car = 0;
                 elevators[ordinal] = walkOf(first);
                 lay();
-                auto placed = toDoors();
+                auto placed = toDoors(elevators[ordinal].doorFrom.position);
                 if (!own || !placed || renderTick <= way.told) {
                     return placed;
                 }
@@ -321,8 +388,8 @@ std::optional<CityView::Placement> CityView::FollowRoute(const RobotFrame& robot
             // In the car, or stepping into it: as high as it is.
             const double apart = static_cast<double>(current->toFloor) - static_cast<double>(current->fromFloor);
             const auto way = static_cast<float>(apart == 0.0 ? 0.0 : (ride.floor - current->fromFloor) / apart);
-            const glm::vec3 inside = glm::mix(lift.insideFrom.position, lift.insideTo.position, way);
-            glm::vec3 out = lift.doorFrom.position;
+            const glm::vec3 inside = glm::mix(lift->insideFrom.position, lift->insideTo.position, way);
+            glm::vec3 out = lift->door.position;
             // From its place, where it waited for one. REQ-362
             const double settled = LiftApproachOf(*current, lifts_->rules).settled;
             // Kept until it has got in, which is by the car's leaving.
@@ -365,22 +432,7 @@ std::optional<CityView::Placement> CityView::FollowRoute(const RobotFrame& robot
             return waiting;
         }
     }
-    auto placed = FollowWalk(robot, start, end, renderTick, inHall || onSquare || current->kind == sim::StepKind::Ride);
-    if (placed && current->kind == sim::StepKind::Ride &&
-        renderTick - current->starts > sim::kDwellMinutes &&
-        current->ends - renderTick > sim::kDwellMinutes) {
-        // Midway through the ride: at its own place in the car, standing - or
-        // sitting on its seat, facing the aisle (task T, step T4).
-        placed->riding = true;
-        if (car) {
-            placed->direction = car->forward;
-            if (const auto facing = route_detail::SeatedFacing(current->place, *car)) {
-                placed->seated = true;
-                placed->direction = *facing;
-            }
-        }
-    }
-    return placed;
+    return FollowWalk(robot, start, end, renderTick, inHall || onSquare || current->kind == sim::StepKind::Ride);
 }
 
 }  // namespace mechapunk

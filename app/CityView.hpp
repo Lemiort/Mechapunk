@@ -26,6 +26,9 @@
 #include "FloorRooms.hpp"
 #include "InteriorCut.hpp"
 #include "LiftQueue.hpp"
+#include "Placement.hpp"
+#include "RobotPace.hpp"
+#include "StepWays.hpp"
 #include "KitLook.hpp"
 #include "Light.hpp"
 #include "Material.hpp"
@@ -41,6 +44,7 @@
 #include "RenderQueue.hpp"
 #include "RoomSpots.hpp"
 #include "Scene.hpp"
+#include "ShadowReach.hpp"
 #include "SquareCrowd.hpp"
 #include "Selection.hpp"
 #include "StoredBoxes.hpp"
@@ -125,6 +129,8 @@ public:
                 const Selection& selection, float streetFigureScale, glm::vec3 eye);
     // Queues the trains placed by Submit that the picture needs.
     void SubmitTrains(RenderQueue& queue, const ShadowReach& reach);
+    // What this picture can show: robots elsewhere are placed less often.
+    std::optional<ShadowReach> robotReach;
     // The meshes of the selected car or box, for its outline.
     // REQ-342, REQ-357
     [[nodiscard]] std::span<const MeshRenderCommand> Outlined() const;
@@ -243,20 +249,7 @@ private:
         Walk fromDoor;  // For a room without spots.
     };
     // Where a robot is this frame; inside a building, on which floor.
-    struct Placement {
-        glm::vec3 position;
-        glm::vec3 direction;
-        sim::EntityId building;  // None outdoors.
-        std::uint32_t floor{};
-        // Boarding or riding a train: drawn life size, standing once aboard -
-        // or sitting, on a seat or in the cab (task T, step T4).
-        bool aboard{false};
-        bool riding{false};
-        bool seated{false};
-        float speed{};  // On its walk, in world units a minute.
-        int climb{0};   // 1 up stairs, -1 down; `steps` up them. REQ-352
-        float steps{};
-    };
+    using Placement = RobotPlacement;
     // Where a train is: the middle of its two cars on the track, and the
     // way it faces. Namespace types shared with the route code.
     using CarPose = mechapunk::CarPose;
@@ -619,6 +612,8 @@ private:
     std::map<std::pair<std::uint64_t, std::uint32_t>, Walk> liftWays_;
     std::shared_ptr<const LiftMotion> lifts_;  // Last frame's.
     LiftQueue liftQueue_;
+    StepWays stepWays_;
+    RobotPace pace_;
     [[nodiscard]] glm::vec3 LiftPlaceOf(std::uint64_t, const sim::RouteStep&, const glm::vec3&);
     // Spots of robots in, heading to or just leaving the rooms of the open
     // floor, by robot. A robot keeps its spot while it stays, and starts

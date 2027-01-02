@@ -1,4 +1,5 @@
 #include "CityView.hpp"
+#include "LiftRide.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -341,6 +342,8 @@ void CityView::UpdateCity(const sim::City& city,
     }
     rooms_ = sim::RoomIndex(city_);
     floorRooms_.clear();
+    stepWays_.Clear();
+    pace_.Clear();
     roomWays_.clear();
     liftWays_.clear();
     // The square's visitors stay where they are (REQ-311).
@@ -559,6 +562,14 @@ void CityView::Submit(RenderQueue& queue, const WorldFrame& frame,
             driverRank_[robot.id.value] = rankOf.at(robot.id.value);
         }
     }
+    pace_.NewPicture(renderTick, selection.building, openFloor);
+    // A robot nearer than this is more than a few pixels high.
+    const float close = 250.0F * kS * std::max(1.0F, streetFigureScale);
+    // Whether it, or its shadow, can be on the picture.
+    const auto sight = [&](const vec3& at) {
+        const float around = 3.0F * figureScale;
+        return !robotReach || robotReach->Needs({.min = at - vec3{around, 0.0F, around}, .max = at + vec3{around}});
+    };
     for (const RobotFrame& robot : frame.robots) {
         // Drivers on shift are drawn too, although they are not walking.
         const bool driver = driverRank_.contains(robot.id.value);
@@ -567,11 +578,51 @@ void CityView::Submit(RenderQueue& queue, const WorldFrame& frame,
              !robot.from.IsValid())) {
             continue;
         }
-        const auto placed = RobotPosition(robot, renderTick);
+        // Near and in sight it is placed now; else every few pictures, and
+        // carried on in between. REQ-363
+        const bool chosen = driver || robot.id == selection.robot || showNavigation;
+        const RobotPace::Seen* known = chosen || pace_.Due(robot.id) ? nullptr : pace_.Recall(robot.id);
+        const sim::RouteStep* step = robot.route != nullptr ? sim::StepAt(*robot.route, renderTick) : nullptr;
+        // At a lift's doors or in its car, in a building that is not open.
+        if (!chosen && step != nullptr && step->kind == sim::StepKind::Elevator && step->building != selection.building &&
+            lifts_ != nullptr &&
+            renderTick >= std::min(LiftApproachOf(*step, lifts_->rules).settled, LiftRideAt(*step, renderTick, *lifts_).opens)) {
+            continue;
+        }
+        // Placed anew: one on another step by now, and one inside the open
+        // building, as a place before a lift is held only while it is asked for.
+        if (known != nullptr && (step == nullptr || known->since != step->starts ||
+                                 (!known->gone && known->placed.building.IsValid()))) {
+            known = nullptr;
+        }
+        if (known != nullptr && known->gone) {
+            continue;
+        }
+        std::optional<Placement> placed;
+        if (known != nullptr) {
+            placed = pace_.Carried(*known);
+            if (!sight(placed->position)) {
+                continue;
+            }
+            if (glm::distance(placed->position, eye) < close) {
+                placed = RobotPosition(robot, renderTick);
+                known = nullptr;
+            }
+        } else {
+            placed = RobotPosition(robot, renderTick);
+        }
         // On the train, or inside a building where it cannot be seen.
         const bool indoors = placed && placed->building.IsValid();
-        if (!placed || (indoors && (placed->building != selection.building ||
-                                    placed->floor != openFloor))) {
+        const bool gone = !placed || (indoors && (placed->building != selection.building || placed->floor != openFloor));
+        // One on another floor of the open building is asked for at the next
+        // picture too: its place before a lift is held.
+        const bool here = indoors && placed->building == selection.building;
+        if (known == nullptr) {
+            const bool steady = step != nullptr && (step->kind == sim::StepKind::Street || step->kind == sim::StepKind::StationStairs ||
+                                                    step->kind == sim::StepKind::Wait || step->kind == sim::StepKind::Transfer);
+            pace_.Note(robot.id, gone && !here ? nullptr : &*placed, !here && steady, step != nullptr ? step->starts : 0.0);
+        }
+        if (gone || (!chosen && !sight(placed->position))) {
             continue;
         }
         if (showNavigation) {

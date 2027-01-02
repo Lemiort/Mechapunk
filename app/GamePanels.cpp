@@ -63,6 +63,14 @@ void Game::RenderFrame() {
         // REQ-282
         cast_.Begin(frameSeconds, host_.IsPaused(),
                     frame->directory);
+        // Robots out of this sight are not placed; none is left out when the
+        // camera is about to jump. REQ-363
+        city_.robotReach.reset();
+        if (!jumpTo_.IsValid() && !jumpToCar_ && !cameraLocked_) {
+            const Camera seeing = camera_.MakeCamera(width_, height_);
+            const double minute = dayMinuteOverride_.value_or(std::fmod(renderTick, static_cast<double>(sim::kMinutesPerDay)));
+            city_.robotReach.emplace(seeing.GetViewProjectionMatrix(), CityView::SunWay(minute));
+        }
         city_.Submit(queue_, *frame, renderTick, selection_, figureScale,
                      camera_.MakeCamera(width_, height_).GetPos());
     }

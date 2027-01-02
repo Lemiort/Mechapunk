@@ -116,6 +116,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | view-interiors | 21k | `CityView.hpp`, `CityViewInternal.hpp`, `CityInteriors.cpp`, `Interior.hpp`, `InteriorCut.hpp`, `InteriorCut.cpp` |
 | room-box | 0k | `RoomBox.hpp`, `RoomBoxTests.cpp` |
 | lifts | 10k | `LiftShafts.hpp`, `LiftShafts.cpp`, `LiftRide.hpp`, `CityLifts.cpp`, `LiftTests.cpp`, `CityViewInternal.hpp`, `Elevators.hpp` |
+| step-ways | 17k | `StepWays.hpp`, `StepWays.cpp`, `RobotPace.hpp`, `RobotPace.cpp`, `Placement.hpp`, `CityView.hpp`, `WalkPoint.hpp`, `ShadowReach.hpp`, `Rush.cpp`, `StepWaysTests.cpp`, `RobotPaceTests.cpp` |
 | lift-queue | 19k | `LiftQueue.hpp`, `LiftQueue.cpp`, `CityLiftQueue.cpp`, `CityView.hpp`, `LiftShafts.hpp`, `InteriorCut.hpp`, `LiftQueueTests.cpp` |
 | floor-ways | 14k | `Interior.hpp`, `InteriorCut.hpp`, `FloorRooms.hpp`, `PlanWays.hpp`, `LayoutTests.cpp`, `WaySources.hpp`, `InteriorCutTests.cpp` |
 | building-kit | 24k | `BuildingKit.hpp`, `KitPlan.hpp`, `KitFloorplate.hpp`, `BuildingKitInternal.hpp`, `BuildingKit.cpp`, `Massing.hpp`, `BuildingStyles.cpp`, `BuildingKitTests.cpp` |
@@ -227,7 +228,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | simple-buildings | 9k | `SimpleBuilding.hpp`, `SimpleBuilding.cpp`, `SimpleBuildingTests.cpp`, `WindowMap.hpp`, `WindowMap.cpp`, `WindowMapTests.cpp` |
 | building-districts | 7k | `BuildingDistricts.hpp`, `BuildingDistricts.cpp`, `FacadeLook.hpp`, `FacadeLook.cpp`, `BuildingDistrictsTests.cpp` |
 | facade-bake | 6k | `main.cpp`, `Photograph.hpp`, `Photograph.cpp` |
-| building-trial | 22k | `main.cpp`, `Stage.hpp`, `Stage.cpp`, `Buildings.hpp`, `Buildings.cpp`, `Tiles.hpp`, `Tiles.cpp`, `Pictures.cpp`, `Costs.cpp`, `Changes.cpp`, `Draws.cpp` |
+| building-trial | 22k | `main.cpp`, `Stage.hpp`, `Stage.cpp`, `Buildings.hpp`, `Buildings.cpp`, `Tiles.hpp`, `Tiles.cpp`, `Pictures.cpp`, `Costs.cpp`, `Changes.cpp`, `Draws.cpp`, `Rush.cpp` |
 | trial-centre | 3k | `Stage.hpp`, `Centre.cpp` |
 | object-list | 6k | `ObjectList.hpp`, `ObjectList.cpp`, `ObjectListTests.cpp` |
 | metro-draws | 10k | `MetroDraws.hpp`, `MetroDraws.cpp`, `MetroDrawsTests.cpp` |
@@ -507,6 +508,7 @@ anonymous namespace. `docs/MODULES.md` says which files to open for a task.
 | A floor's rooms: their units, tiles, spots on the furniture and ways out (tasks S6c, S6f) | floor-rooms | `FloorRooms.cpp` |
 | The plan's stair points and lift doors (task S6d) | plan-ways | `PlanWays.cpp` |
 | Where lift shafts are, riders going with their car, cars and doors drawn | lifts | `LiftShafts.cpp`, `LiftRide.hpp`, `CityLifts.cpp` |
+| Which robots are placed each picture, and the walks kept for them (REQ-363) | step-ways | `RobotPace.cpp`, `StepWays.cpp` |
 | Where robots wait for a lift, and their walk to it and into the car (REQ-362) | lift-queue | `LiftQueue.cpp`, `CityLiftQueue.cpp` |
 | A way's detours round a floor's walls (task S6f) | plan-detours | `PlanDetours.cpp` |
 | Metro lines, stations, depots | view-metro, metro-draws | `CityMetro.cpp`, `CityDepots.cpp`, `MetroDraws.cpp` |

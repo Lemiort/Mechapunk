@@ -42,6 +42,7 @@ On the development PC on 2026-12-29, with the civic centre (REQ-302 to REQ-317),
 #### REQ-363 (Open): A smooth picture in the rush hour
 
 - Status: Open (specs/021-crowds-in-place)
-- Module(s): app/StepWays.cpp, app/CityView.cpp, scripts/speed_check.py
+- Module(s): app/StepWays.cpp, app/RobotPace.cpp, app/CityView.cpp, scripts/speed_check.py
 - Save change: no
 - A city of 23,000 robots at 06:30 takes at most 33.3 ms a picture in every view of the speed check at 1600x900.
+- Met so far: placing the robots (walks kept while a step lasts, far ones placed every few pictures, hidden ones not at all). Not met: on the user's city the district, low and street views take 43-48 ms, as the sun's shadows of the whole city take about 20 ms of it (specs/021-crowds-in-place/research.md, R3a).

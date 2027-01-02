@@ -119,6 +119,8 @@ void ClickBoxes(Stage& stage, const char* name, glm::vec3 middle, glm::vec3 way)
 void ShowTrains(Stage& stage);
 // What changes and flights cost (Changes.cpp).
 void MeasureChanges(Stage& stage);
+// The rush hour, its clock running (Rush.cpp, REQ-363).
+void MeasureRush(Stage& stage, const RenderSettings& settings);
 // What a picture's time is spent on (Costs.cpp).
 void MeasureCosts(Stage& stage, const RenderSettings& settings);
 

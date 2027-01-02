@@ -27,6 +27,41 @@ Read from the code on 2027-01-02. Nothing was measured.
 - **Rejected for now**: work on several processor threads, which needs the view's caches made safe first; fewer shadow layers or lower SSR quality, which change the picture.
 - **Reflections**: one pass over the picture, whatever the number of robots. The measurement has a case without them, so this is settled too.
 
+## R3a. Measured (2027-01-02)
+
+The user's city, day 1128 at 06:30: 22,987 robots, 8,310 walking; 1600x900,
+milliseconds a picture (`mechapunk-building-trial --parts u`).
+
+| Case | Whole city | District | Low | Street |
+| --- | ---: | ---: | ---: | ---: |
+| As the game draws it | 84 | 98 | 104 | 105 |
+| Nobody walking | 16 | 28 | 27 | 26 |
+| Walkers placed, not handed on | 81 | 93 | 92 | 91 |
+| No sun shadows | 80 | 80 | 81 | 80 |
+| No reflections | 84 | 97 | 104 | 104 |
+
+- **Walking robots are the cause.** Placing them takes 68 ms of processor
+  time in every view, about 8 µs a walker. Handing them on takes 2 to 3 ms.
+- Their drawing adds up to 11 ms of graphics card time, most of it shadows.
+- A new city of 23,000 robots had only 764 walking at 06:30: the rush hour
+  of a grown city cannot be made from a seed alone.
+
+After keeping walks and placing far robots less often (the same city):
+
+| Case | Whole city | District | Low | Street |
+| --- | ---: | ---: | ---: | ---: |
+| As the game draws it | 28 | 43 | 48 | 47 |
+| Nobody walking | 17 | 31 | 30 | 30 |
+| No sun shadows | 22 | 21 | 21 | 20 |
+
+- Placing takes 10 ms, 2 of them with nobody walking.
+- Checked on this city: 4.7 million kept walks equal walks built anew; 788,000
+  riders placed directly stand where the long way put them; 99.7% of carried
+  robots are within 4 m of where they would have been placed.
+- **The limit is not met** in three views. The sun's shadows of the city cost
+  about 20 ms, walkers or none, and the shadow map's size makes no difference:
+  it is the geometry drawn four times. Cheaper shadows are work in NEE.
+
 ## R4. How to step aside
 
 - **Decision**: a shift worked out from the robots near by and nothing else: to the right of its way, growing smoothly as another comes within about 1.2 m, at most 0.35 m, zero when alone. With no memory there is nothing to jump or to get out of step at high game speeds. Two that walk the same way are parted by id.

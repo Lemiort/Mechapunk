@@ -226,6 +226,8 @@ MODULES = {
               "app/CityViewInternal.hpp", I + "Elevators.hpp"],
     "lift-queue": ["app/LiftQueue.hpp", "app/LiftQueue.cpp", "app/CityLiftQueue.cpp", "app/CityView.hpp",
                    "app/LiftShafts.hpp", "app/InteriorCut.hpp", "tests/LiftQueueTests.cpp"],
+    "step-ways": ["app/StepWays.hpp", "app/StepWays.cpp", "app/RobotPace.hpp", "app/RobotPace.cpp", "app/Placement.hpp", "app/CityView.hpp",
+                  "app/WalkPoint.hpp", "app/ShadowReach.hpp", "tools/building_trial/Rush.cpp", "tests/StepWaysTests.cpp", "tests/RobotPaceTests.cpp"],
     "room-box": ["app/RoomBox.hpp", "tests/RoomBoxTests.cpp"],
     "floor-ways": ["app/Interior.hpp", "app/InteriorCut.hpp",
                    "app/FloorRooms.hpp", "app/PlanWays.hpp", "tests/LayoutTests.cpp",

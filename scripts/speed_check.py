@@ -12,7 +12,7 @@ programs only ever make a run slower. The limits are for the development PC
 
 Run it from the repository root, after the usual build:
     python scripts/speed_check.py                # about four minutes
-    python scripts/speed_check.py --grown FILE   # also a grown city's save (a copy)
+    python scripts/speed_check.py --grown FILE   # also a grown city's save (a copy), best taken at 06:30
     python scripts/speed_check.py --no-pictures  # without a graphics card
 Ends with 1 when a limit is broken.
 """
@@ -33,6 +33,8 @@ VIEWS = 8  # Four places, noon and night.
 
 VIEW_RE = re.compile(r"^\s*levels\s+(\w+)\s+(noon|night):\s+([\d.]+) ms", re.M)
 SPEED_RE = re.compile(r"= (\d+) minutes/s")
+RUSH_RE = re.compile(r"^\s*rush\s+(\w+):\s+([\d.]+) ms", re.M)
+RUSH_VIEWS = 4
 WORST_RE = re.compile(r"worst ([\d.]+) ms")
 MADE_RE = re.compile(r"made or loaded in ([\d.]+) s; peak memory (\d+) MB")
 
@@ -42,6 +44,14 @@ def read_views(text: str) -> dict:
     views = {f"{place} {time}": float(ms) for place, time, ms in VIEW_RE.findall(text)}
     if len(views) != VIEWS:
         raise ValueError(f"{len(views)} views were timed instead of {VIEWS}")
+    return views
+
+
+def read_rush(text: str) -> dict:
+    """{view: milliseconds a picture} of the building trial's part u."""
+    views = {f"{place} rush hour": float(ms) for place, ms in RUSH_RE.findall(text)}
+    if len(views) != RUSH_VIEWS:
+        raise ValueError(f"{len(views)} views were timed instead of {RUSH_VIEWS}")
     return views
 
 
@@ -86,8 +96,8 @@ def run(program: str, *arguments) -> str:
     return done.stdout + "\n" + done.stderr
 
 
-def check_pictures(name: str, save: pathlib.Path, limit: float) -> list:
-    views = best([read_views(run("mechapunk-building-trial", "--save", save, "--out", OUT / "trial", "--parts", "l"))
+def check_pictures(name: str, save: pathlib.Path, limit: float, part: str = "l", read=read_views) -> list:
+    views = best([read(run("mechapunk-building-trial", "--save", save, "--out", OUT / "trial", "--parts", part))
                   for _ in range(RUNS)])
     print(f"{name}, at most {limit} ms a picture ({1000 / limit:.0f} fps):")
     for view, ms in views.items():
@@ -118,6 +128,8 @@ def main() -> int:
             problems += check_pictures(f"new city of seed {seed}", city, limits["pictureMs"]["new city"])
         if args.grown:
             problems += check_pictures("grown city", args.grown.resolve(), limits["pictureMs"]["grown city"])
+            # The clock running, for a save taken at a rush hour. REQ-363
+            problems += check_pictures("grown city, clock running", args.grown.resolve(), limits["pictureMs"]["rush hour"], "u", read_rush)
     print("\n" + ("\n".join("PROBLEM " + problem for problem in problems) or "Every limit holds."))
     return 1 if problems else 0
 
