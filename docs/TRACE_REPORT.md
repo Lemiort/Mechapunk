@@ -5,9 +5,9 @@ The same tree gives the same report: no timestamps, every list sorted.
 
 ## 1. Project health
 
-- REQs in the registry: 362 (353 implemented rules, 8 open, 1 paused)
-- Code coverage: 330 of 331 rules with code of their own (99.7%) carry an implementation tag
-- Test coverage: 315 of 315 testable rules (100.0%) carry a test tag; 0 are genuine test gaps
+- REQs in the registry: 366 (354 implemented rules, 11 open, 1 paused)
+- Code coverage: 331 of 332 rules with code of their own (99.7%) carry an implementation tag
+- Test coverage: 316 of 316 testable rules (100.0%) carry a test tag; 0 are genuine test gaps
 - No test expected: 21 visual rules, checked by eye, 3 measured rules, checked by a script, and 14 retired-save or historical-proof rules
 
 ### Anomalies
@@ -38,7 +38,7 @@ The same tree gives the same report: no timestamps, every list sorted.
 - Measured rules that carry a test tag, so the marker is wrong (0): none
 - Testable rules with no test tag, the genuine test gaps (0): none
 - Code tags for REQs the registry does not know (2): REQ-349, REQ-350
-- Open or paused steps missing from the ROADMAP recommended order (2): REQ-363, REQ-364
+- Open or paused steps missing from the ROADMAP recommended order (5): REQ-363, REQ-364, REQ-366, REQ-367, REQ-368
 - Registry entries breaking the one-entry-per-line format (2): REQ-359: the anchors column holds a pipe; the rule text was split at the wrong pipe; REQ-360: the anchors column holds a pipe; the rule text was split at the wrong pipe
 - Alias markers naming something the registry does not list (0): none
 
@@ -57,6 +57,9 @@ In the order ROADMAP.md recommends ("Recommended next"):
 | REQ-263 | robots-and-bodies.md | Paused | P - items (the plan to make a plan) |
 | REQ-363 | quality.md | Open | A smooth picture in the rush hour |
 | REQ-364 | walks-and-routes.md | Open | Robots step aside for each other |
+| REQ-366 | animated-robots.md | Open | Robots at work do their work |
+| REQ-367 | animated-robots.md | Open | Guests enjoy themselves |
+| REQ-368 | animated-robots.md | Open | No crowd stands alike |
 
 ## 3. Coverage by feature
 
@@ -64,7 +67,7 @@ Covered counts a rule with both a code tag and a test tag, plus the test-side ru
 
 | Feature file | Implemented | Open/Paused | Code tagged | Test tagged | Visual or measured | Covered |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
-| animated-robots.md | 8 | 0 | 8 | 8 | 0 | 8/8 (100%) |
+| animated-robots.md | 9 | 3 | 9 | 9 | 0 | 9/9 (100%) |
 | building-lab.md | 8 | 0 | 7 | 7 | 0 | 7/8 (88%) |
 | building-levels.md | 7 | 0 | 6 | 6 | 0 | 6/7 (86%) |
 | buildings-and-kit.md | 51 | 0 | 46 | 44 | 0 | 44/51 (86%) |
@@ -85,7 +88,7 @@ Covered counts a rule with both a code tag and a test tag, plus the test-side ru
 | testing-and-tooling.md | 10 | 1 | 6 | 10 | 0 | 10/10 (100%) |
 | ui-and-chronicle.md | 19 | 0 | 19 | 14 | 5 | 14/14 (100%) |
 | walks-and-routes.md | 20 | 1 | 19 | 20 | 0 | 19/20 (95%) |
-| **All files** | 353 | 9 | 335 | 315 | 24 | 313/329 (95%) |
+| **All files** | 354 | 12 | 336 | 316 | 24 | 314/330 (95%) |
 
 ## 4. Traceability matrix
 
@@ -101,8 +104,12 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ-280 | Implemented | All parts, clips and pictures are in `assets/robots/` (103 parts, 64 outfits, 197 MB in 790 files, largest 18.7 MB; with the courier uniform of REQ-32… | `scripts/pack_robot_parts.py:1` | `tests/RobotAssetsTests.cpp:233` |
 | REQ-281 | Implemented | The robot parts are loaded at the start and each robot's look comes from its items. `RobotLook` picks parts and fits through the outfit table; a missi… | `app/BootAssets.cpp:214`, `app/RobotLook.cpp:1`, `app/RobotStore.cpp:1`, `app/Startup.cpp:364` | `tests/RobotLookTests.cpp:1` |
 | REQ-282 | Implemented | The city draws its robots from their parts: walkers, riders and the robots of the open floor, standing, sitting, lying and walking, with today's place… | `app/CityRobots.cpp:198`, `app/CityRobots.cpp:215`, `app/CityView.cpp:645`, `app/CityView.hpp:76`, `app/Game.hpp:173` +10 more | `tests/RobotCrowdsTests.cpp:93`, `tests/RobotMotionTests.cpp:1`, `tests/ShadowReachTests.cpp:2`, `tests/SimulationHostTests.cpp:329` |
-| REQ-283 | Implemented | Parts of robots seen up close get their full-size pictures. A part wants them once the tallest robot in view that wears it is 300 pixels high, and unt… | `app/RobotCast.cpp:119`, `app/RobotPictures.cpp:1` | `tests/RobotPicturesTests.cpp:1` |
-| REQ-284 | Implemented | Robots are drawn only from their parts. The box figure, its models (`assets/models/robot`, `assets/forma/robot_*.forma`) and its tests are gone, and s… | `app/RobotCast.hpp:56` | `tests/PlaceRulesTests.cpp:526` |
+| REQ-283 | Implemented | Parts of robots seen up close get their full-size pictures. A part wants them once the tallest robot in view that wears it is 300 pixels high, and unt… | `app/RobotCast.cpp:126`, `app/RobotPictures.cpp:1` | `tests/RobotPicturesTests.cpp:1` |
+| REQ-284 | Implemented | Robots are drawn only from their parts. The box figure, its models (`assets/models/robot`, `assets/forma/robot_*.forma`) and its tests are gone, and s… | `app/RobotCast.hpp:59` | `tests/PlaceRulesTests.cpp:526` |
+| REQ-365 | Implemented | Robots that talk look like it (user, 2027-01-02: "make robots that are in view not just stay statically when they work or talk"). The host publishes e… | `app/RobotCast.cpp:62`, `app/RobotTalks.cpp:1`, `app/RobotTalks.hpp:6`, `app/SimulationHost.cpp:179`, `tools/building_trial/Talks.cpp:1` | `tests/RobotTalksTests.cpp:2`, `tests/SimulationHostTests.cpp:560` |
+| REQ-366 | Open | Robots at work do their work | — | — |
+| REQ-367 | Open | Guests enjoy themselves | — | — |
+| REQ-368 | Open | No crowd stands alike | — | — |
 
 ### building-lab.md
 
@@ -291,7 +298,7 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ-013 | Implemented | Rival gang members in one room lose 30 affinity and fight at 1%; gang outings concentrate near own or rival turf so rivals actually meet. | `sim/src/Gangs.cpp:363` | `tests/GangOfficerTests.cpp:479`, `tests/StagedCrimeTests.cpp:68`, `tests/StagedCrimeTests.cpp:349` |
 | REQ-014 | Implemented | [visual] The Statistics Crime tab plots robberies, robbed credits, arrests, fights and gang members, with a linked gang table. | `app/Statistics.cpp:426` | visual |
 | REQ-015 | Implemented | The gang inspector page shows colour, turf, relations, members, recent crimes and rivals in turf; a gang link opens the page and moves the camera to i… | `app/InspectorGang.cpp:90` | `tests/GangListsTests.cpp:83`, `tests/GangListsTests.cpp:112`, `tests/GangListsTests.cpp:210` |
-| REQ-016 | Implemented | Each robot's frame carries its gang's colour (`gangColor`, 0 for none) for the city view. Not shown for now: robots drawn from parts (REQ-284) have no… | `app/SimulationHost.cpp:678` | `tests/PlaceRulesTests.cpp:498` |
+| REQ-016 | Implemented | Each robot's frame carries its gang's colour (`gangColor`, 0 for none) for the city view. Not shown for now: robots drawn from parts (REQ-284) have no… | `app/SimulationHost.cpp:694` | `tests/PlaceRulesTests.cpp:498` |
 | REQ-017 | Implemented | Save format v20: arrests name the arresting officer - the chronicle reads "X arrested Y", the officer remembers "arrested <robber>" and the robber "ar… | `sim/src/Gangs.cpp:297` | `tests/GangOfficerTests.cpp:524`, `tests/SocialTests.cpp:70`, `tests/StagedCrimeTests.cpp:173`, `tests/WorldTests.cpp:394` |
 | REQ-018 | Implemented | Robots keep two memory shares (12 ordinary, 12 crime) so arrest memories outlive the card. | `sim/src/Social.cpp:27` | `tests/StagedCrimeTests.cpp:315` |
 
@@ -313,8 +320,8 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ-336 | Implemented | The hall at the end of a mall's ground floor is a supermarket (user, 2026-12-31): a shop with an owner, staff and stock of its own, called by its mall… | `sim/include/mechapunk/sim/architect/RoomUnits.hpp:47`, `sim/src/CityFitOut.hpp:43`, `sim/src/CityFitOut.hpp:49`, `sim/src/Units.cpp:128`, `sim/src/architect/RoomUnits.cpp:70` +1 more | `tests/BusinessRoomsTests.cpp:255`, `tests/CityRulesTests.cpp:148`, `tests/CityVenueStyleTests.cpp:192` |
 | REQ-338 | Implemented | Every business is furnished for its trade, and a mall's depth is its shops' (user, 2027-01-01). `SetTrades` gives an arcade rows of arcade machines, a… | `sim/src/architect/RoomUnits.cpp:60`, `app/LabInteriorShops.cpp:217` | `tests/BusinessRoomsTests.cpp:184`, `tests/BusinessRoomsTests.cpp:226` |
 | REQ-339 | Implemented | Offices keep supplies for their staff (user, 2027-01-01). Office floors and a factory's works offices (`IsOffice`) want for each of their places what… | `sim/src/TradeUse.cpp:185`, `sim/src/architect/RoomUnits.cpp:192`, `app/LabInteriorOfficeRooms.cpp:168` | `tests/CartonRoomsTests.cpp:133`, `tests/OfficeSuppliesTests.cpp:1`, `tests/ShopStockTests.cpp:163` |
-| REQ-347 | Implemented | Shopping is seen (user, 2027-01-01). Customers stand at a shop's shelves, facing them, two places to a shelf and no more than the shop takes guests; o… | `app/CityView.cpp:665`, `app/FloorRooms.cpp:46`, `app/FloorRooms.cpp:295`, `app/RobotCast.hpp:28`, `app/RobotHand.cpp:1` +3 more | `tests/RobotHandTests.cpp:1`, `tests/RoomSpotsTests.cpp:180` |
-| REQ-348 | Implemented | A box that was begun stands open (user, 2027-01-01). Of each kind the carton that is not full has no lid and a low front, and a thing in it for each u… | `app/CartonShelves.cpp:136`, `app/CartonShelves.hpp:58`, `app/CartonShelves.hpp:65`, `app/CityCartons.cpp:27`, `app/SimulationHost.hpp:211` | `tests/CartonShelvesTests.cpp:235`, `tests/ShelfGoodsTests.cpp:82`, `tests/SimulationHostTests.cpp:455` |
+| REQ-347 | Implemented | Shopping is seen (user, 2027-01-01). Customers stand at a shop's shelves, facing them, two places to a shelf and no more than the shop takes guests; o… | `app/CityView.cpp:665`, `app/FloorRooms.cpp:46`, `app/FloorRooms.cpp:295`, `app/RobotCast.hpp:29`, `app/RobotHand.cpp:1` +3 more | `tests/RobotHandTests.cpp:1`, `tests/RoomSpotsTests.cpp:180` |
+| REQ-348 | Implemented | A box that was begun stands open (user, 2027-01-01). Of each kind the carton that is not full has no lid and a low front, and a thing in it for each u… | `app/CartonShelves.cpp:136`, `app/CartonShelves.hpp:58`, `app/CartonShelves.hpp:65`, `app/CityCartons.cpp:27`, `app/SimulationHost.hpp:214` | `tests/CartonShelvesTests.cpp:235`, `tests/ShelfGoodsTests.cpp:82`, `tests/SimulationHostTests.cpp:455` |
 | REQ-356 | Implemented | A storeroom is somebody's (user, 2027-01-01). The plan names the unit each stock room belongs to (`LabUnit::storeOf`): in a mall the shop before it, w… | `sim/src/architect/LabInteriorCivic.cpp:34`, `sim/src/architect/LabInteriorMall.cpp:250`, `app/CartonRooms.cpp:139`, `app/CityInteriors.cpp:373`, `app/Interior.hpp:65` +1 more | `tests/BusinessRoomsTests.cpp:255`, `tests/CityHallInteriorTests.cpp:242` |
 | REQ-357 | Implemented | Goods in store can be selected (user, 2027-01-01). A click on a box in the open building, or on a bottle on a back bar, selects it unless a robot, a t… | `app/CartonShelves.hpp:44`, `app/CityCartons.cpp:51`, `app/CityPicking.cpp:88`, `app/CityView.hpp:135`, `app/GoodsLists.cpp:79` +8 more | `tests/PauseMenuTests.cpp:148`, `tests/PickChoiceTests.cpp:38`, `tests/SimulationHostTests.cpp:475`, `tests/StoredBoxesTests.cpp:1` |
 
@@ -469,7 +476,7 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ-272 | Implemented | Robots that end a shift together ask the metro the same questions thousands of times a minute, so trip planning remembers its answers (`RideMemory`: 6… | `sim/include/mechapunk/sim/RideMemory.hpp:26`, `sim/include/mechapunk/sim/Trip.hpp:46`, `sim/src/Outings.cpp:226`, `sim/src/RideMemory.cpp:18`, `sim/src/Transit.cpp:53` | `tests/RideMemoryTests.cpp:65`, `tests/RideMemoryTests.cpp:80`, `tests/RideMemoryTests.cpp:97`, `tests/RideMemoryTests.cpp:112`, `tests/RideMemoryTests.cpp:129` +2 more |
 | REQ-273 | Implemented | Planning the metro's night asks for no timetable: how many trains a line has comes from that line's profile alone (`Timetable::TrainsFor`), where ever… | `sim/include/mechapunk/sim/Timetable.hpp:50`, `sim/include/mechapunk/sim/TrackLaying.hpp:94`, `sim/src/DepotTrack.cpp:244`, `sim/src/NetworkPlan.cpp:453`, `sim/src/Timetable.cpp:203` +1 more | `tests/DepotTrackTests.cpp:186`, `tests/MetroAuthorityTests.cpp:262`, `tests/TrackMarksTests.cpp:42`, `tests/TrackMarksTests.cpp:51`, `tests/TrackMarksTests.cpp:63` +1 more |
 | REQ-274 | Implemented | The night's reviews share what every robot used to work out for itself. Homes: `FreeHomes` lists the free ones dearest first, with the city's order am… | `sim/src/Careers.cpp:152`, `sim/src/CareersHomes.cpp:24`, `sim/src/FreeHomes.cpp:28`, `sim/src/FreeHomes.hpp:28`, `sim/src/Newcomers.cpp:133` +3 more | `tests/CareersHomesTests.cpp:75`, `tests/CareersHomesTests.cpp:123`, `tests/FreeHomesTests.cpp:91`, `tests/FreeHomesTests.cpp:100`, `tests/FreeHomesTests.cpp:120` +5 more |
-| REQ-275 | Implemented | The simulation host makes a `WorldFrame` only of a minute the game asked for by reading the last one (`PublishPolicy`), so fast-forward no longer copi… | `app/PublishPolicy.hpp:16`, `app/SimulationHost.cpp:193`, `app/SimulationHost.cpp:247`, `app/SimulationHost.cpp:441`, `app/SimulationHost.hpp:256` | `tests/PublishPolicyTests.cpp:11`, `tests/PublishPolicyTests.cpp:25`, `tests/PublishPolicyTests.cpp:35`, `tests/PublishPolicyTests.cpp:53`, `tests/PublishPolicyTests.cpp:69` +13 more |
+| REQ-275 | Implemented | The simulation host makes a `WorldFrame` only of a minute the game asked for by reading the last one (`PublishPolicy`), so fast-forward no longer copi… | `app/PublishPolicy.hpp:16`, `app/SimulationHost.cpp:205`, `app/SimulationHost.cpp:259`, `app/SimulationHost.cpp:453`, `app/SimulationHost.hpp:259` | `tests/PublishPolicyTests.cpp:11`, `tests/PublishPolicyTests.cpp:25`, `tests/PublishPolicyTests.cpp:35`, `tests/PublishPolicyTests.cpp:53`, `tests/PublishPolicyTests.cpp:69` +13 more |
 | REQ-276 | Implemented | Choosing where to go costs less per venue: an outing measures the streets once from where the robot stands and once from its home (`RoutePlanner::Dist… | `sim/include/mechapunk/sim/Trip.hpp:31`, `sim/include/mechapunk/sim/Trip.hpp:67`, `sim/include/mechapunk/sim/World.hpp:648`, `sim/src/Outings.cpp:87`, `sim/src/Transit.cpp:128` +1 more | `tests/VenueTests.cpp:176`, `tests/VenueTests.cpp:232`, `tests/VenueTests.cpp:252`, `tests/VenueTests.cpp:275`, `tests/VenueTests.cpp:298` |
 | REQ-337 | Implemented | A robot going out passes over every venue that cannot win. `World::ChooseOuting` works out once per kind the most such a venue could score next door a… | `sim/include/mechapunk/sim/Social.hpp:117`, `sim/src/Outings.cpp:53`, `sim/src/Outings.cpp:177`, `sim/src/Transit.cpp:196` | `tests/OutingTests.cpp:50` |
 
@@ -530,7 +537,7 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ-331 | Implemented | The selected room of the open floor - a home, a shop, any room - stands in a white box: the twelve edges of the space it takes, thicker from far away,… | `app/CityInteriors.cpp:358`, `app/RoomBox.hpp:3` | `tests/RoomBoxTests.cpp:1` |
 | REQ-345 | Implemented | The pages of a robot and of a train's car begin with the same rows, and "Look at" and "Lock camera" are two things (user, 2027-01-01): the first moves… | `app/Game.hpp:193`, `app/GamePanels.cpp:79`, `app/InspectorInternal.hpp:81`, `app/Selection.hpp:92` | `tests/SelectionTests.cpp:178` |
 | REQ-346 | Implemented | Both pages show the present speed in km/h of game time: a walk's from its length and minutes, a train's and its riders' from where they are drawn 0.00… | `app/CityRobots.cpp:263`, `app/CityTrains.cpp:21`, `app/CityView.hpp:142`, `app/InspectorInternal.hpp:81`, `app/Speed.hpp:3` | `tests/TrainListsTests.cpp:161` |
-| REQ-351 | Implemented | A robot's page has "Skip to next event" (key J; user, 2027-01-01): the city runs as fast as it goes until the robot sets off, arrives, begins or ends… | `app/GameSelection.cpp:121`, `app/InspectorRobot.cpp:397`, `app/PublishPolicy.hpp:42`, `app/SimulationHost.cpp:43`, `app/SimulationHost.cpp:292` +1 more | `tests/SkipTests.cpp:3` |
+| REQ-351 | Implemented | A robot's page has "Skip to next event" (key J; user, 2027-01-01): the city runs as fast as it goes until the robot sets off, arrives, begins or ends… | `app/GameSelection.cpp:121`, `app/InspectorRobot.cpp:397`, `app/PublishPolicy.hpp:42`, `app/SimulationHost.cpp:43`, `app/SimulationHost.cpp:304` +1 more | `tests/SkipTests.cpp:3` |
 
 ### walks-and-routes.md
 
@@ -552,7 +559,7 @@ Every REQ of the registry, grouped by feature file. Code and Tests list the `fil
 | REQ-340 | Implemented | The camera stays with a followed robot inside buildings (user, 2027-01-01: it stopped at the entrance until the robot had reached its room). `CityView… | `app/CityRobots.cpp:246`, `app/CityRoutes.cpp:234`, `app/GameSelection.cpp:142`, `app/Selection.hpp:115`, `app/WalkPoint.hpp:28` | `tests/SelectionTests.cpp:77`, `tests/SelectionTests.cpp:95`, `tests/SelectionTests.cpp:109` |
 | REQ-341 | Implemented | No leap at steps without time. The simulation gives no time to the way through a shop's street door and to some station stairs, so a robot vanished at… | `app/CityRoutes.cpp:68`, `app/StepSpan.hpp:26` | `tests/StepSpanTests.cpp:40`, `tests/StepSpanTests.cpp:48`, `tests/StepSpanTests.cpp:56`, `tests/StepSpanTests.cpp:65` |
 | REQ-352 | Implemented | Robots climb stairs (user, 2027-01-01: the walk was played on them, and the way dropped a whole storey on one flight). `StairPoints` gives the half la… | `app/CityRobots.cpp:358`, `app/CityViewInternal.hpp:50`, `app/Interior.hpp:79`, `app/LabInteriorWalls.cpp:353`, `app/PlanWays.cpp:72` +6 more | `tests/StairStepsTests.cpp:1` |
-| REQ-353 | Implemented | Who is carried or waits stands (user, 2027-01-01: legs walked in a moving lift). `ActOnTheWay`: a robot without speed of its own - in a lift, at its d… | `app/RobotMotion.hpp:15` | `tests/StairStepsTests.cpp:2` |
+| REQ-353 | Implemented | Who is carried or waits stands (user, 2027-01-01: legs walked in a moving lift). `ActOnTheWay`: a robot without speed of its own - in a lift, at its d… | `app/RobotMotion.hpp:16` | `tests/StairStepsTests.cpp:2` |
 | REQ-354 | Implemented | To the lift a robot goes from the hall straight to the doors (user, 2027-01-01: it walked to the head of the stairs first). A way to or from a lift on… | `app/CityRoutes.cpp:171`, `app/RouteWalks.hpp:248`, `app/RouteWalks.hpp:313` | `tests/LiftTests.cpp:92` |
 | REQ-355 | Implemented | Elevators come when called (user, 2027-01-01). A robot calls when it has walked to the doors (30 s through the lobby, 6 s across an upper hall; `nav`… | `sim/include/mechapunk/sim/Elevators.hpp:3`, `sim/include/mechapunk/sim/Route.hpp:110`, `sim/include/mechapunk/sim/Settings.hpp:750`, `sim/include/mechapunk/sim/World.hpp:634`, `sim/src/Elevators.cpp:82` +12 more | `tests/ElevatorTests.cpp:71`, `tests/ElevatorTests.cpp:80`, `tests/ElevatorTests.cpp:96`, `tests/ElevatorTests.cpp:118`, `tests/ElevatorTests.cpp:144` +12 more |
 | REQ-362 | Implemented | A place for each robot that waits for a lift (user, 2027-01-02: "robots intersect while waiting for elevator"). The view keeps the places, in rows bes… | `app/CityLiftQueue.cpp:1`, `app/LiftQueue.cpp:1`, `app/LiftQueue.hpp:6` | `tests/LiftQueueTests.cpp:4` |

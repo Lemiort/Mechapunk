@@ -16,6 +16,7 @@
 #include "RenderQueue.hpp"
 #include "RobotCrowds.hpp"
 #include "RobotMotion.hpp"
+#include "RobotTalks.hpp"
 #include "ShadowReach.hpp"
 #include "SimulationHost.hpp"
 
@@ -46,8 +47,10 @@ public:
     explicit RobotCast(const RobotStore* store) : store_(store) {}
 
     // Before the city's robots are added.
+    // `talks` are those of minute `tick`. REQ-365
     void Begin(float frameSeconds, bool paused,
-               std::shared_ptr<const RobotDirectory> directory);
+               std::shared_ptr<const RobotDirectory> directory,
+               std::shared_ptr<const RobotTalkMap> talks = nullptr, double tick = 0.0);
     // A robot at `position`, facing `yawDegrees` about +Y, `scale` world
     // units a metre. A walker's legs follow how far it has moved since the
     // last picture. One that has no look or clip is not drawn. In uniform
@@ -84,6 +87,7 @@ private:
     // By part.
     std::vector<float> heights_;
     double seconds_{};
+    RobotTalks talks_;
     float frameSeconds_{};
 };
 

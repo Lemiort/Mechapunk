@@ -152,7 +152,7 @@ void Stage::SubmitBuildings(Draw draw, const Camera& camera) {
 
 void Stage::Frame(Draw draw, const Camera& camera, double minute, glm::vec3 focus) {
     queue_.Clear();
-    cast_->Begin(1.0F / 60.0F, true, frame_->directory);
+    cast_->Begin(passing_ > 0.0F ? passing_ : 1.0F / 60.0F, passing_ <= 0.0F, frame_->directory, frame_->talks, tick_.value_or(host_->RenderTick()));
     if (!leave_.rest) {
         city_->robotReach.emplace(camera.GetViewProjectionMatrix(), CityView::SunWay(minute));
         city_->Submit(queue_, *frame_, tick_.value_or(host_->RenderTick()), SelectedCar(car_) ? car_ : Selection{.building = open_, .floor = floor_, .room = room_, .station = station_, .box = box_}, 1.0F, camera.GetPos());

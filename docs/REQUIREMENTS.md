@@ -31,7 +31,7 @@ Code and tests carry bare tags (`// REQ-XXX` in C++, `# REQ-XXX` in scripts); `r
 | `requirements/shell-and-updater.md` | Startup, loading screen, main menu, async boot, the updater and releases, data paths. | REQ-196..201, 219..225, 232..241 |
 | `requirements/graphics-settings.md` | The Graphics Settings menu: stored player render settings, the settings screen and the pause menu. | REQ-264..269 |
 | `requirements/simulation-speed.md` | How fast the city runs, how it is measured, and the data kept to make it fast. | REQ-270..276, 337 |
-| `requirements/animated-robots.md` | Robots drawn from body parts and clothes that are items of the city, with animation and levels of detail. | REQ-277..284 |
+| `requirements/animated-robots.md` | Robots drawn from body parts and clothes that are items of the city, with animation and levels of detail. | REQ-277..284, REQ-365..368 |
 | `requirements/building-levels.md` | Buildings drawn at three levels of detail by their distance, with shared facade tiles. | REQ-285..291 |
 | `requirements/testing-and-tooling.md` | Staged test worlds, population and functional methodology, the sanitized build. | REQ-173..182, 242 |
 | `requirements/quality.md` | How good the game must be: lines the tests run, pictures a second, speed and memory of the simulation, and the scripts that check it. | REQ-298..301 |
@@ -57,6 +57,9 @@ Code and tests carry bare tags (`// REQ-XXX` in C++, `# REQ-XXX` in scripts); `r
 | REQ-296 | W8 - The viewer in the download | Implemented | building-lab.md |
 | REQ-363 | A smooth picture in the rush hour | Open | quality.md |
 | REQ-364 | Robots step aside for each other | Open | walks-and-routes.md |
+| REQ-366 | Robots at work do their work | Open | animated-robots.md |
+| REQ-367 | Guests enjoy themselves | Open | animated-robots.md |
+| REQ-368 | No crowd stands alike | Open | animated-robots.md |
 | REQ-262 | Z7 - A robot rests its full six hours however long the way home was | Open | robots-and-bodies.md |
 | REQ-263 | P - items (the plan to make a plan) | Paused | robots-and-bodies.md |
 | REQ-323 | Customs in City Hall | Done | goods-and-trade.md |
@@ -99,6 +102,7 @@ Code and tests carry bare tags (`// REQ-XXX` in C++, `# REQ-XXX` in scripts); `r
 | REQ-360 | Wood shows its grain | Done | rendering-and-weather.md |
 | REQ-361 | Hospital staff on their feet | Done | rendering-and-weather.md |
 | REQ-362 | A place for each robot that waits for a lift | Done | walks-and-routes.md |
+| REQ-365 | Robots that talk look like it | Done | animated-robots.md |
 | REQ-280 | AR4 - All parts packed and in the repository, with credits | Implemented | animated-robots.md |
 | REQ-281 | AR5 - Loading the parts, and the crowds that draw them | Implemented | animated-robots.md |
 | REQ-282 | AR6 - The city shows them: streets, trains, floors, movement, selection | Implemented | animated-robots.md |

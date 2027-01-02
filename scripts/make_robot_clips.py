@@ -1,16 +1,17 @@
 # REQ-277
-"""Puts the four movements of the CC0 libraries onto the robots' skeleton, makes
+"""Puts the movements of the CC0 libraries onto the robots' skeleton, makes
 those on stairs from the walk (robot_stair_clips.py) and writes clips.glb, as specs/004-animated-robots/contracts/robot-assets.md
 describes. Runs in Blender on the master model, which is only read:
 
     blender -b <model>/robot_rigged.blend --python scripts/make_robot_clips.py
         -- <model> <UAL1_Standard.glb> <UAL1_Standard_RM.glb>
-           <UAL2_Standard.glb> <out> [--check] [--stairs]
+           <UAL2_Standard.glb> <out> [--check] [--stairs] [--only Name,Name]
 
 <out> holds the catalogue.json of pack_robot_parts.py, which gets the walk's
 stride. --check also renders each clip on the four bodies into <out>/../check.
 --stairs makes only those on stairs anew and puts them into the clips.glb that
-is there: the skirts of the others would come out a little different.
+is there: the skirts of the others would come out a little different. --only does
+the same for the movements named.
 The model's own scripts (<model>/source/export) do the retargeting, the
 pistons and the skirt bones.
 """
@@ -25,6 +26,10 @@ from mathutils import Matrix, Quaternion, Vector
 ARGS = sys.argv[sys.argv.index("--") + 1:]
 CHECK = "--check" in ARGS
 STAIRS_ONLY = "--stairs" in ARGS
+ONLY = set()
+if "--only" in ARGS:
+    ONLY = set(ARGS.pop(ARGS.index("--only") + 1).split(","))
+    ARGS.remove("--only")
 MODEL, UAL1, UAL1_RM, UAL2, OUT = [os.path.abspath(a) for a in ARGS
                                    if a not in ("--check", "--stairs")]
 EXPORT = os.path.join(MODEL, "source", "export")
@@ -39,7 +44,11 @@ from pokefix import patch_swing  # noqa: E402
 from robot_stair_clips import climb  # noqa: E402
 
 CLIPS = (("Walk", UAL1, "Walk_Loop"), ("Stand", UAL1, "Idle_Loop"),
-         ("Sit", UAL1, "Sitting_Idle_Loop"), ("Lie", UAL2, "LayToIdle"))
+         ("Sit", UAL1, "Sitting_Idle_Loop"), ("Lie", UAL2, "LayToIdle"),
+         # Robots that talk: who speaks, and how the other answers. REQ-365
+         ("Talk", UAL1, "Idle_Talking_Loop"),
+         ("SitTalk", UAL1, "Sitting_Talking_Loop"),
+         ("Nod", UAL2, "Yes"), ("Shake", UAL2, "Idle_No_Loop"))
 
 
 def mixamo_names():
@@ -107,6 +116,53 @@ def hold_first_frame(action):
                     curve.update()
     action.use_frame_range = True
     action.frame_start, action.frame_end = 1, 2
+
+
+def eased(action, rest, rounds=2, ease=10):
+    """`rounds` rounds of a loop that begin and end in the first pose of `rest`,
+    `ease` frames long each: the game changes movements without blending."""
+    def curves(of):
+        return {(c.data_path, c.array_index): c for layer in of.layers
+                for strip in layer.strips for bag in strip.channelbags
+                for c in bag.fcurves}
+
+    first, last = (int(round(x)) for x in action.frame_range)
+    length = last - first
+    still = {key: c.evaluate(rest.frame_range[0])
+             for key, c in curves(rest).items()}
+    own = curves(action)
+    frames = range(rounds * length + 1)
+    bones = {}
+    for (path, index), curve in own.items():
+        bones.setdefault(path, {})[index] = [
+            curve.evaluate(first + f % length) for f in frames]
+    for path, channels in bones.items():
+        base = {i: still.get((path, i), values[0])
+                for i, values in channels.items()}
+        turn = path.endswith("rotation_quaternion")
+        for f in frames:
+            x = min(1.0, f / ease, (frames[-1] - f) / ease)
+            x = x * x * (3 - 2 * x)
+            sign = 1.0
+            if turn and sum(base[i] * channels[i][f] for i in channels) < 0:
+                sign = -1.0
+            mixed = {i: base[i] + (sign * channels[i][f] - base[i]) * x
+                     for i in channels}
+            size = 1.0
+            if turn and len(mixed) == 4:
+                size = sum(v * v for v in mixed.values()) ** 0.5
+            for i in channels:
+                channels[i][f] = mixed[i] / size
+        for index, values in channels.items():
+            points = own[path, index].keyframe_points
+            points.clear()
+            points.add(len(values))
+            for f, value in enumerate(values):
+                points[f].co = (first + f, value)
+                points[f].interpolation = "LINEAR"
+            own[path, index].update()
+    action.use_frame_range = True
+    action.frame_start, action.frame_end = first, first + rounds * length
 
 
 def stride():
@@ -283,7 +339,7 @@ def check_pictures(actions, characters, folder):
         if not lie:
             explib.WD["swing_bake"](0.5)
         frame = 1 if lie else (scene.frame_start + scene.frame_end) // 2
-        chair.hide_render = name != "Sit"
+        chair.hide_render = not name.startswith("Sit")
         eye, height = ((3.0, -1.6, 2.6), 0.2) if lie else (
             (3.4, -2.4, 1.6), 0.85)
         for style in ("Standard", "Heavy", "Light", "Feminine"):
@@ -300,6 +356,56 @@ def check_pictures(actions, characters, folder):
             explib.WD["swing_clear"]()
     drop([chair, floor])
 
+def ease_cloth(path, movements, seconds=1 / 3):
+    """The simulated cloth of each movement begins and ends as the first
+    picture of its rest has it: its bones are baked after `eased`."""
+    with open(path, "rb") as file:
+        data = bytearray(file.read())
+    size = struct.unpack_from("<I", data, 12)[0]
+    gltf = json.loads(data[20:20 + size])
+
+    def place(index):
+        accessor = gltf["accessors"][index]
+        view = gltf["bufferViews"][accessor["bufferView"]]
+        width = {"SCALAR": 1, "VEC3": 3, "VEC4": 4}[accessor["type"]]
+        assert accessor["componentType"] == 5126 and "byteStride" not in view
+        start = 28 + size + view.get("byteOffset", 0) + accessor.get("byteOffset", 0)
+        return start, width, accessor["count"]
+
+    def read(index):
+        start, width, count = place(index)
+        flat = struct.unpack_from(f"<{width * count}f", data, start)
+        return [flat[i:i + width] for i in range(0, len(flat), width)]
+
+    def turns(name):
+        animation = next(a for a in gltf["animations"] if a["name"] == name)
+        return {gltf["nodes"][c["target"]["node"]]["name"]: animation["samplers"][c["sampler"]]
+                for c in animation["channels"] if c["target"]["path"] == "rotation"}
+
+    for name, rest in movements:
+        still = turns(rest)
+        for bone, sampler in turns(name).items():
+            if not bone.startswith("SWG") or bone not in still:
+                continue
+            base = read(still[bone]["output"])[0]
+            times = [t[0] for t in read(sampler["input"])]
+            values = []
+            for time, value in zip(times, read(sampler["output"])):
+                x = min(1.0, (time - times[0]) / seconds, (times[-1] - time) / seconds)
+                x = x * x * (3 - 2 * x)
+                sign = -1.0 if sum(a * b for a, b in zip(base, value)) < 0 else 1.0
+                mixed = [a + (sign * b - a) * x for a, b in zip(base, value)]
+                length = sum(v * v for v in mixed) ** 0.5
+                values += [v / length for v in mixed]
+            struct.pack_into(f"<{len(values)}f", data, place(sampler["output"])[0], *values)
+    with open(path, "wb") as file:
+        file.write(data)
+
+
+# What each gesture begins and ends in.
+RESTS = [("Talk", "Stand"), ("SitTalk", "Sit"), ("Nod", "Stand"), ("Shake", "Stand")]
+
+
 def main():
     explib.LIST = os.path.join(EXPORT, "characters_list.py")
     with open(explib.LIST, encoding="utf-8") as file:
@@ -313,10 +419,16 @@ def main():
     actions = {name: retargeted(name, path, want)
                for name, path, want in CLIPS}
     hold_first_frame(actions["Lie"])
+    eased(actions["Talk"], actions["Stand"])
+    eased(actions["SitTalk"], actions["Sit"])
     for name, up in (("StairsUp", True), ("StairsDown", False)):
         actions[name] = climb(explib.rig, explib.play, actions["Walk"], name, up)
     if STAIRS_ONLY:
         actions = {n: a for n, a in actions.items() if n.startswith("Stairs")}
+    if ONLY:
+        if ONLY - set(actions):
+            sys.exit(f"no such movements: {sorted(ONLY - set(actions))}")
+        actions = {n: a for n, a in actions.items() if n in ONLY}
     walk_stride = stride()
 
     # The bake of one clip is the model's own, as export_animations.py has it.
@@ -338,15 +450,18 @@ def main():
         # Lying, the simulated cloth is thrown up; it follows the hips.
         space["bake_clip"](name, action, paths[-1], name != "Lie")
     clips = os.path.join(OUT, "clips.glb")
-    if STAIRS_ONLY:
+    if STAIRS_ONLY or ONLY:
         replace_clips(list(actions), paths, clips)
     else:
         write_clips(paths, clips)
+    ease_cloth(clips, [(name, rest) for name, rest in RESTS if name in actions])
     for path in paths:
         os.remove(path)
     os.rmdir(parts)
 
-    if STAIRS_ONLY:
+    if STAIRS_ONLY or ONLY:
+        if CHECK:
+            check_pictures(actions, all_characters, os.path.join(os.path.dirname(OUT), "robot-check"))
         print("## clips done", flush=True)
         return
     catalogue = os.path.join(OUT, "catalogue.json")

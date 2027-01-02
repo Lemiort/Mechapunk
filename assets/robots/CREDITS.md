@@ -5,7 +5,7 @@ robot model, packed by `scripts/pack_robot_parts.py`.
 
 ## Movements
 
-The four movements in `clips.glb` come from two libraries by Quaternius, both
+The movements in `clips.glb` come from two libraries by Quaternius, both
 CC0 1.0 (public domain dedication,
 https://creativecommons.org/publicdomain/zero/1.0/):
 
@@ -15,7 +15,8 @@ https://creativecommons.org/publicdomain/zero/1.0/):
   https://quaternius.com/packs/universalanimationlibrary2.html
 
 Changed by `scripts/make_robot_clips.py`: retargeted to the robot's skeleton,
-cut to `Walk`, `Stand`, `Sit` and `Lie`, and the skirt and coat bones baked
+cut to `Walk`, `Stand`, `Sit`, `Lie`, `Talk`, `SitTalk`, `Nod` and `Shake`
+(the two that talk eased into the resting pose at both ends), and the skirt and coat bones baked
 for all but `Lie`.
 
 `StairsUp` and `StairsDown` are made from `Walk` by

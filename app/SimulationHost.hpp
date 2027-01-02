@@ -18,6 +18,7 @@
 
 #include "GoodsLists.hpp"
 #include "PublishPolicy.hpp"
+#include "RobotTalks.hpp"
 #include "Selection.hpp"
 #include "SimulationThread.hpp"
 #include "SnapshotBuffer.hpp"
@@ -160,6 +161,8 @@ struct WorldFrame {
     // Every living robot, every remembered scrapped one and those on their way; shared by frames
     // until the population changes.
     std::shared_ptr<const RobotDirectory> directory;
+    // The talks of the last ten minutes that had any. REQ-365
+    std::shared_ptr<const RobotTalkMap> talks;
     std::shared_ptr<const EconomyFrame> economy;
     // The city as it is now, shared by frames until a room opens, closes or
     // changes; cityVersion counts those changes since the world was loaded.
@@ -377,6 +380,10 @@ private:
         std::shared_ptr<const std::vector<sim::RouteStep>> steps;
     };
     std::unordered_map<std::uint64_t, CachedRoute> routes_;
+    // The worker's: the talks it is told of, and the copy its frames share.
+    RobotTalkMap heard_;
+    sim::Tick heardAt_{};
+    std::shared_ptr<const RobotTalkMap> talks_;
     // Written by the worker in its event sink, read by the render thread.
     mutable std::mutex logMutex_;
     std::unordered_map<std::uint64_t, std::deque<std::string>> log_;

@@ -214,7 +214,9 @@ add_executable(
     LoosePartsTests.cpp
     ../app/LooseParts.cpp
     RobotMotionTests.cpp
+    RobotTalksTests.cpp
     ../app/RobotMotion.cpp
+    ../app/RobotTalks.cpp
     RobotPicturesTests.cpp
     ../app/RobotPictures.cpp
     # The boot's files are read without a graphics card too.

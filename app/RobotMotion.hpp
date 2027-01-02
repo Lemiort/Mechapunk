@@ -8,7 +8,8 @@
 
 namespace mechapunk {
 
-enum class RobotAct : std::uint8_t { Walking, Standing, Sitting, Lying, ClimbingUp, ClimbingDown };
+enum class RobotAct : std::uint8_t { Walking, Standing, Sitting, Lying, ClimbingUp, ClimbingDown,
+                                     Talking, TalkingSeated, Agreeing, Refusing };
 
 // What a robot on its way does. One that is carried or waits - in a lift, at its
 // doors, for a train - stands. `climb`: 1 up stairs, -1 down.

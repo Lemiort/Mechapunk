@@ -62,7 +62,7 @@ void Game::RenderFrame() {
                        kMaxFigureScale);
         // REQ-282
         cast_.Begin(frameSeconds, host_.IsPaused(),
-                    frame->directory);
+                    frame->directory, frame->talks, renderTick);
         // Robots out of this sight are not placed; none is left out when the
         // camera is about to jump. REQ-363
         city_.robotReach.reset();

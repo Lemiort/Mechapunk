@@ -8,6 +8,7 @@
 #include <glm/geometric.hpp>
 #include <glm/trigonometric.hpp>
 
+#include "CityView.hpp"
 #include "MeshInstanceRenderer.hpp"
 #include "RobotHand.hpp"
 #include "RobotPictures.hpp"
@@ -20,7 +21,8 @@ RobotOutfit OutfitOf(const RobotFrame& robot) {
 }
 
 void RobotCast::Begin(float frameSeconds, bool paused,
-                      std::shared_ptr<const RobotDirectory> directory) {
+                      std::shared_ptr<const RobotDirectory> directory,
+                      std::shared_ptr<const RobotTalkMap> talks, double tick) {
     // A paused city keeps its clock and every walker's step, so nobody moves.
     paused_ = paused;
     frameSeconds_ = frameSeconds;
@@ -28,6 +30,7 @@ void RobotCast::Begin(float frameSeconds, bool paused,
         seconds_ += frameSeconds;
     }
     ++picture_;
+    talks_.NewPicture(seconds_, tick, std::move(talks));
     if (directory != directory_) {
         looks_.clear();
         uniforms_.clear();
@@ -56,6 +59,10 @@ void RobotCast::Add(std::uint64_t id, RobotAct act, glm::vec3 position,
                                           : store_->Looks()->LookOf(worn))
                     .first;
     }
+    // REQ-365
+    const RobotTalks::Seen seen = talks_.Show(id, act, position / CityView::kUnitsPerMeter, yawDegrees);
+    act = seen.act;
+    yawDegrees = seen.yawDegrees;
     const auto clip = store_->ClipIndex(RobotClipName(act));
     if (found->second.empty() || !clip) {
         return;
@@ -73,7 +80,7 @@ void RobotCast::Add(std::uint64_t id, RobotAct act, glm::vec3 position,
     }
     gait.place = position;
     gait.picture = picture_;
-    const float seconds = RobotClipTime(
+    const float seconds = seen.at ? std::min(*seen.at, clipSeconds) : RobotClipTime(
         act, id,
         {.rounds = gait.rounds,
          .seconds = seconds_,

@@ -176,6 +176,18 @@ void SimulationHost::Record(const sim::SimEvent& event) {
     if (event.robot.IsValid() && event.robot.value == skipRobot_.load() && EndsSkip(event.kind)) {
         skipNews_ = true;
     }
+    // REQ-365
+    if (event.kind == sim::EventKind::Talked) {
+        if (event.tick != heardAt_) {
+            heard_.clear();
+            heardAt_ = event.tick;
+        }
+        talks_.reset();
+        heard_.insert_or_assign(event.robot.value, RobotTalk{.other = event.otherRobot.value,
+                                                             .since = static_cast<double>(event.tick),
+                                                             .first = !heard_.contains(event.otherRobot.value),
+                                                             .well = event.change >= 0});
+    }
     std::string text = world_.Describe(event);
     // The inspector already shows whose history this is.
     const std::string_view who = world_.NameOf(event.robot);
@@ -487,6 +499,10 @@ void SimulationHost::Publish(bool fresh) {
         social_ = std::move(social);
     }
     frame.social = social_;
+    if (talks_ == nullptr) {
+        talks_ = std::make_shared<const RobotTalkMap>(heard_);
+    }
+    frame.talks = talks_;
     if (directory_ == nullptr ||
         directoryVersion_ != world_.PopulationVersion()) {
         auto directory = std::make_shared<RobotDirectory>();

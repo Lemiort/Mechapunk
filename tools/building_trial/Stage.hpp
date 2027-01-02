@@ -96,6 +96,7 @@ public:
     std::optional<BoxId> box_;  // A selected box of goods (REQ-357).
     Selection car_;  // A selected metro car (REQ-342).
     std::optional<double> tick_;  // The minute drawn, instead of the city's.
+    float passing_{};  // Seconds from picture to picture; 0 in a city that stands still.
     std::function<void(Scene&)> tweak_;  // Runs before each picture is drawn.
 };
 
@@ -117,6 +118,8 @@ void ShowCentre(Stage& stage);
 void ClickBoxes(Stage& stage, const char* name, glm::vec3 middle, glm::vec3 way);
 // Metro cars clicked and selected (Trains.cpp, REQ-342).
 void ShowTrains(Stage& stage);
+// Robots that talk, over some seconds (Talks.cpp, REQ-365).
+void ShowTalks(Stage& stage);
 // What changes and flights cost (Changes.cpp).
 void MeasureChanges(Stage& stage);
 // The rush hour, its clock running (Rush.cpp, REQ-363).

@@ -30,12 +30,20 @@ std::string_view RobotClipName(RobotAct act) {
             return "StairsUp";
         case RobotAct::ClimbingDown:
             return "StairsDown";
+        case RobotAct::Talking:
+            return "Talk";
+        case RobotAct::TalkingSeated:
+            return "SitTalk";
+        case RobotAct::Agreeing:
+            return "Nod";
+        case RobotAct::Refusing:
+            return "Shake";
     }
     return "Stand";
 }
 
 float RobotClipShift(RobotAct act) {
-    return act == RobotAct::Sitting ? kSeatShift : 0.0F;
+    return act == RobotAct::Sitting || act == RobotAct::TalkingSeated ? kSeatShift : 0.0F;
 }
 
 float RobotWalkRounds(float metres, float stride, float seconds,

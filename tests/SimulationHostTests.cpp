@@ -556,3 +556,19 @@ TEST(SimulationHost, AFrameHasTheGoodsOfTheWatchedPlace) {
 }
 
 }  // namespace
+
+// REQ-365
+TEST(SimulationHost, AFrameSaysWhoTalksToWhom) {
+    SimulationHost host(SmallCity());
+    host.SetSpeed(kFastest);
+    const auto frame = DrawUntil(host, [](const WorldFrame& each) { return each.talks != nullptr && each.talks->size() >= 4; });
+    ASSERT_NE(frame, nullptr);
+    for (const auto& [robot, talk] : *frame->talks) {
+        const auto other = frame->talks->find(talk.other);
+        ASSERT_NE(other, frame->talks->end());
+        EXPECT_EQ(other->second.other, robot);
+        EXPECT_NE(other->second.first, talk.first) << "one of them began";
+        EXPECT_EQ(other->second.well, talk.well);
+        EXPECT_LE(talk.since, static_cast<double>(frame->tick));
+    }
+}
