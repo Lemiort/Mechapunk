@@ -136,8 +136,7 @@ Ornament ThingOf(sim::ItemKind kind) {
 // REQ-348
 void DrawOpen(std::vector<KitDraw>& draws, const PlacedCarton& carton) {
     constexpr int kInRow = 5;
-    const auto draw = [&](Ornament ornament, vec3 foot, float yaw, vec3 color, bool soft, Finish finish,
-                          Pattern pattern = Pattern::None) {
+    const auto draw = [&](Ornament ornament, vec3 foot, float yaw, vec3 color, bool soft, Finish finish) {
         draws.push_back({.ornament = ornament,
                          .soft = soft,
                          .color = color,
@@ -145,11 +144,10 @@ void DrawOpen(std::vector<KitDraw>& draws, const PlacedCarton& carton) {
                                        .rotationDegrees = {0.0F, carton.yawDegrees + yaw, 0.0F},
                                        .scale = vec3(1.0F)},
                          .floor = carton.floor,
-                         .finish = finish,
-                         .pattern = pattern});
+                         .finish = finish});
     };
     const vec3 label = carton.kind ? LabelColor(*carton.kind) : kCardboard;
-    draw(Ornament::CartonOpen, {}, 0.0F, kCardboard, false, Finish::Paper, Pattern::Cardboard);
+    draw(Ornament::CartonOpen, {}, 0.0F, kCardboard, false, Finish::Paper);
     draw(Ornament::CartonOpen, {}, 0.0F, label, true, Finish::Paper);
     const Ornament thing = carton.kind ? ThingOf(*carton.kind) : Ornament::GoodsCase;
     const Finish made = thing == Ornament::Bottle ? Finish::Gloss : MadeOf(thing, 0).value_or(Made{.finish = Finish::Satin}).finish;
@@ -370,7 +368,7 @@ std::vector<KitDraw> CartonDraws(const CartonLoad& load) {
         const Transform transform{
             .position = carton.position, .rotationDegrees = {0.0F, carton.yawDegrees, 0.0F}, .scale = vec3(1.0F)};
         draws.push_back({.ornament = Ornament::Carton, .color = kCardboard, .transform = transform, .floor = carton.floor,
-                         .finish = Finish::Paper, .pattern = Pattern::Cardboard});
+                         .finish = Finish::Paper});
         if (carton.kind) {
             draws.push_back({.ornament = Ornament::Carton,
                              .soft = true,

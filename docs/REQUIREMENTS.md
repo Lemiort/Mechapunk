@@ -94,7 +94,7 @@ Code and tests carry bare tags (`// REQ-XXX` in C++, `# REQ-XXX` in scripts); `r
 | REQ-357 | Goods in store can be selected | Done | goods-and-trade.md |
 | REQ-358 | Nobody stands in another | Done | rendering-and-weather.md |
 | REQ-359 | Furniture and goods are made of something | Done | rendering-and-weather.md |
-| REQ-360 | Wood shows its grain and cardboard its fibres | Done | rendering-and-weather.md |
+| REQ-360 | Wood shows its grain | Done | rendering-and-weather.md |
 | REQ-280 | AR4 - All parts packed and in the repository, with credits | Implemented | animated-robots.md |
 | REQ-281 | AR5 - Loading the parts, and the crowds that draw them | Implemented | animated-robots.md |
 | REQ-282 | AR6 - The city shows them: streets, trains, floors, movement, selection | Implemented | animated-robots.md |

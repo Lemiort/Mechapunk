@@ -43,16 +43,16 @@ inline constexpr std::array<const char*, 7> kSurfaceTextures{
 // The flat normal map every surface leans on. Required like the surfaces.
 inline constexpr const char* kFlatNormal = "textures/normal_up.jpg";
 
-// The stems of the ten pattern sets (assets/textures/pbr, scans from Poly
+// The stems of the nine pattern sets (assets/textures/pbr, scans from Poly
 // Haven, CC0): each set's maps are "<stem>_diff.jpg" (sRGB colour),
 // "<stem>_nor_gl.jpg" (GL normal) and "<stem>_arm.jpg" (packed occlusion,
 // roughness and metallic), as the renderer loads them today. Optional per
 // map: a set with a missing map leaves its pattern plain. The meters each
 // set covers and how much of its hue shows stay with the renderer's
 // pattern table.
-inline constexpr std::array<const char*, 10> kPatternStems{
+inline constexpr std::array<const char*, 9> kPatternStems{
     "concrete", "brick", "roof", "asphalt", "paving", "grass", "floor",
-    "fabric", "wood", "cardboard",
+    "fabric", "wood",
 };
 
 // The directory of the sixteen posters, joined with SignAdName's file
@@ -118,7 +118,7 @@ struct BootAssets {
     std::map<std::string, DecodedImage> surfaces;
     // The flat normal map (kFlatNormal): required.
     std::optional<DecodedImage> flatNormal;
-    // The ten pattern sets, by stem (kPatternStems): optional per map.
+    // The nine pattern sets, by stem (kPatternStems): optional per map.
     std::map<std::string, PatternImages> patterns;
     // The sixteen posters, by poster index: optional, each the file
     // kPosterDirectory joined with SignAdName(index).

@@ -92,9 +92,6 @@ std::optional<Kind> KindOf(Ornament ornament) {
 
 // REQ-360
 Pattern GrainOf(Ornament ornament, vec3 color, Finish finish) {
-    if (color == kCardboard) {
-        return Pattern::Cardboard;
-    }
     const auto among = [&](std::span<const vec3> woods) { return std::ranges::find(woods, color) != woods.end(); };
     if (finish != Finish::Wood || (!among(kWoods) && !among(kDarkWoods))) {
         return Pattern::None;

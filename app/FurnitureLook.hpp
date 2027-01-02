@@ -4,7 +4,7 @@
 // What furniture and goods are made of: the colours and the finish of each
 // mesh inside a building, so that a table is wood, a basin ceramic and a box
 // cardboard, and only glass and bare metal mirror the room. Bare wood shows its
-// grain and cardboard its fibres; painted wood is plain (REQ-360).
+// grain; painted wood and cardboard are plain (REQ-360).
 
 #include <cstdint>
 #include <optional>

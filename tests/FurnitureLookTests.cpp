@@ -42,7 +42,8 @@ TEST(FurnitureLook, BoxesAreCardboardWithPaperLabels) {
         ASSERT_TRUE(MadeOf(box, 0));
         EXPECT_EQ(MadeOf(box, 0)->finish, Finish::Paper);
         EXPECT_EQ(PrintOf(box), Finish::Paper);
-        EXPECT_EQ(MadeOf(box, 0)->pattern, Pattern::Cardboard);
+        // Smooth, as a box is outside: no flutes, no blotches (REQ-360).
+        EXPECT_EQ(MadeOf(box, 0)->pattern, Pattern::None);
     }
 }
 

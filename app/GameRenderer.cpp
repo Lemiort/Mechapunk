@@ -136,7 +136,6 @@ constexpr std::array kPatternFiles{
     PatternFile{Pattern::Floor, 1.7F, 1.0F},
     PatternFile{Pattern::Fabric, 0.28F, 0.0F},
     PatternFile{Pattern::Wood, 1.0F, 0.5F},
-    PatternFile{Pattern::Cardboard, 0.5F, 1.0F},
 };
 static_assert(kPatternFiles.size() == kPatternStems.size(),
               "the pattern table has one row per prepared stem, in its order");
