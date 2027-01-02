@@ -645,7 +645,12 @@ void CityView::Submit(RenderQueue& queue, const WorldFrame& frame,
         // REQ-282
         const RobotAct act = ActOnTheWay(placed->seated, placed->riding, placed->speed, placed->climb);
         if (cast != nullptr) {
-            cast->Add(robot.id.value, act, position, yaw, scale, selected, OutfitOf(robot), placed->steps);
+            RobotOutfit outfit = OutfitOf(robot);
+            if (step != nullptr && act == RobotAct::Standing && lifts_ != nullptr) {
+                outfit.task = RobotTask::Idle;  // Until then. REQ-368
+                outfit.leavesAt = WaitsUntil(*step, renderTick, *lifts_);
+            }
+            cast->Add(robot.id.value, act, position, yaw, scale, selected, outfit, placed->steps);
         }
         robotMarkers_.push_back(
             {.id = robot.id,

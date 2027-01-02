@@ -10,7 +10,8 @@ namespace mechapunk {
 
 enum class RobotAct : std::uint8_t { Walking, Standing, Sitting, Lying, ClimbingUp, ClimbingDown,
                                      Talking, TalkingSeated, Agreeing, Refusing,
-                                     Using, Reaching, Fixing, Typing };
+                                     Using, Reaching, Fixing, Typing,
+                                     Playing, Drinking, Dancing, Folding, Phoning, Looking };
 
 // What a robot on its way does. One that is carried or waits - in a lift, at its
 // doors, for a train - stands. `climb`: 1 up stairs, -1 down.
@@ -27,6 +28,9 @@ enum class RobotAct : std::uint8_t { Walking, Standing, Sitting, Lying, Climbing
 
 // The clip's name in clips.glb.
 [[nodiscard]] std::string_view RobotClipName(RobotAct act);
+
+// Whether it does that on a seat.
+[[nodiscard]] bool IsSeated(RobotAct act);
 
 // How far a clip's origin is moved along the robot's heading, in metres, so
 // that the body lands where a seat expects it: the seated clip's hips are

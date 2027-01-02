@@ -57,9 +57,10 @@ public:
 
     // How `robot` is seen that stands or sits at `place` (in metres), facing
     // `yawDegrees`. One that walks off turns to its way; any other act is left
-    // as it is. One at its `task` works while it does not talk. REQ-366
+    // as it is. While it does not talk it does what its `task`
+    // asks, if it can end that by minute `leavesAt`. REQ-366 REQ-367 REQ-368
     [[nodiscard]] Seen Show(std::uint64_t robot, RobotAct act, const glm::vec3& place, float yawDegrees,
-                            RobotTask task = RobotTask::None);
+                            RobotTask task = RobotTask::None, double leavesAt = 0.0);
 
 private:
     struct Figure {
@@ -96,6 +97,7 @@ private:
     std::unordered_map<std::uint64_t, Pair> pairs_;  // By who began.
     double seconds_{};
     double passed_{};  // Since the last picture.
+    double pace_{};    // Game minutes a second.
     double tick_{};
     bool tooFast_{};
     double fastFor_{};  // Seconds.

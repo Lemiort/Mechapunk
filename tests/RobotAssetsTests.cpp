@@ -342,7 +342,8 @@ TEST(ShippedRobotAssets, HasNoClipOfTheModelFolder) {
     }
     std::ranges::sort(names);
     EXPECT_EQ(names,
-              (std::vector<std::string>{"Fix", "Lie", "Nod", "Reach", "Shake", "Sit", "SitTalk", "StairsDown", "StairsUp", "Stand", "Talk", "Type", "Use", "Walk"}));
+              (std::vector<std::string>{"Dance", "Drink", "Fix", "Fold", "Lie", "Look", "Nod", "Phone", "Play", "Reach", "Shake", "Sit", "SitTalk",
+                                        "StairsDown", "StairsUp", "Stand", "Talk", "Type", "Use", "Walk"}));
     for (const auto& entry : fs::recursive_directory_iterator(kFolder)) {
         EXPECT_FALSE(entry.path().filename().string().starts_with("Anim_"))
             << entry.path();

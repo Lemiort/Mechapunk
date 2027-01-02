@@ -40,6 +40,7 @@ struct SquareFigure {
     float yawDegrees{};
     bool seated{false};
     bool walking{false};
+    bool performs{false};
 };
 
 class SquareCrowd {

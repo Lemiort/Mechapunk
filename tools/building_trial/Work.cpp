@@ -1,6 +1,6 @@
-// REQ-366
-// Robots at work (Stage.hpp): on floors of the city at ten in the morning, how
-// many robots make each movement, and some pictures of each.
+// REQ-366 REQ-367 REQ-368
+// Robots at work at ten in the morning, and guests at eight in the evening
+// (Stage.hpp): how many make each movement, and some pictures of each.
 
 #include "RobotStore.hpp"
 #include "Stage.hpp"
@@ -18,7 +18,9 @@
 
 namespace mechapunk::trial {
 
-void ShowWork(Stage& stage) {
+namespace {
+
+void ShowHour(Stage& stage, double from, bool guests) {
     using glm::vec3;
     SimulationHost& host = *stage.host_;
     host.SetSpeed(20000.0);
@@ -26,7 +28,7 @@ void ShowWork(Stage& stage) {
     for (;;) {
         stage.frame_ = host.LatestFrame();
         const double hour = std::fmod(static_cast<double>(stage.frame_->tick), 1440.0) / 60.0;
-        if (hour > 10.0 && hour < 11.0) {
+        if (hour > from && hour < from + 1.0) {
             break;
         }
         std::this_thread::sleep_for(std::chrono::milliseconds(5));
@@ -47,7 +49,8 @@ void ShowWork(Stage& stage) {
         const auto place = std::ranges::find(stage.buildings_, building.id.value, &TrialBuilding::id);
         const auto work = std::ranges::find_if(building.rooms, [&](const sim::Room& room) {
             return std::ranges::any_of(frame.robots, [&](const RobotFrame& robot) {
-                return robot.location == room.id && robot.workspace == room.id && robot.activity == sim::RobotActivity::Working;
+                return robot.location == room.id && (guests ? robot.activity == sim::RobotActivity::Visiting && room.kind != sim::RoomKind::Workspace
+                                                           : robot.workspace == room.id && robot.activity == sim::RobotActivity::Working);
             });
         });
         if (place == stage.buildings_.end() || work == building.rooms.end()) {
@@ -72,7 +75,7 @@ void ShowWork(Stage& stage) {
             if (!inside) {
                 continue;
             }
-            for (const char* name : {"Stand", "Sit", "Use", "Reach", "Fix", "Type"}) {
+            for (const char* name : {"Stand", "Sit", "Use", "Reach", "Fix", "Type", "Play", "Drink", "Dance", "Fold", "Phone", "Look"}) {
                 if (store.ClipIndex(name) == robot.clip) {
                     ++made[name];
                     // About the middle of the movement.
@@ -95,9 +98,10 @@ void ShowWork(Stage& stage) {
                 stage.Frame(Draw::Levels, camera, kNoon, target);
             }
             stage.passing_ = kPassing;
-            stage.Shot(std::format("work-{}-{}", name, shots[name]++));
+            stage.Shot(std::format("{}-{}-{}", guests ? "guest" : "work", name, shots[name]++));
         }
     }
+    std::println("{}:", guests ? "evening" : "morning");
     for (const auto& [name, count] : made) {
         std::println("{:>6}: {} robots", name, count);
     }
@@ -105,6 +109,13 @@ void ShowWork(Stage& stage) {
     stage.floor_ = 0;
     stage.tick_.reset();
     stage.passing_ = 0.0F;
+}
+
+}  // namespace
+
+void ShowWork(Stage& stage) {
+    ShowHour(stage, 10.0, false);
+    ShowHour(stage, 20.0, true);
 }
 
 }  // namespace mechapunk::trial

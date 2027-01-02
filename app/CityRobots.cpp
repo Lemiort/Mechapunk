@@ -139,6 +139,10 @@ void CityView::SubmitFloorRobots(RenderQueue& queue, const WorldFrame& frame,
         if (inside == occupants.end() || room.spots.empty()) {
             continue;
         }
+        const sim::Building* building = city_.FindBuilding(selection.building);
+        const bool bar = building != nullptr && std::ranges::any_of(building->rooms, [&](const sim::Room& each) {
+            return each.id == room.room && each.kind == sim::RoomKind::Bar;
+        });
         // At bedtime robots at home walk from the sofa to the bed, and back
         // when they get up.
         const auto homeWalk = [&](sim::EntityId robot) -> std::optional<std::pair<vec3, vec3>> {
@@ -219,8 +223,16 @@ void CityView::SubmitFloorRobots(RenderQueue& queue, const WorldFrame& frame,
             if (cast != nullptr) {
                 RobotOutfit outfit = robotFrame != nullptr ? OutfitOf(*robotFrame) : RobotOutfit{};
                 outfit.raised = spot.position.y;
-                // REQ-366
-                outfit.task = working && robotFrame->activity == sim::RobotActivity::Working ? spot.task : RobotTask::None;
+                // REQ-366 REQ-367 REQ-368
+                if (robotFrame != nullptr && !lying) {
+                    outfit.task = TaskOf(room.home ? RobotTask::None : spot.task, working && robotFrame->activity == sim::RobotActivity::Working,
+                                         robotFrame->activity == sim::RobotActivity::Visiting,
+                                         act == RobotAct::Standing, bar, minute, robot.value);
+                    outfit.leavesAt = static_cast<double>(robotFrame->nextActionAt);
+                    if (room.home && minute < kBedtime) {
+                        outfit.leavesAt = std::min(outfit.leavesAt, renderTick - minute + kBedtime);
+                    }
+                }
                 cast->Add(robot.value, act, origin, spot.yawDegrees + yawOffset, kS, selected, outfit);
             }
             if (spot.item) {

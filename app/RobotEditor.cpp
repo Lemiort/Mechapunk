@@ -25,11 +25,14 @@ namespace {
 constexpr std::array<const char*, kRobotSlots> kSlotNames{"face",      "jaw",        "ears", "torso", "arms",
                                                           "left hand", "right hand", "legs", "hair"};
 constexpr std::array<const char*, 4> kStyleNames{"Standard", "Heavy", "Light", "Feminine"};
-constexpr std::array<const char*, 12> kActNames{"stand", "walk",  "sit",    "lie", "talk",  "talk seated",
-                                                "agree", "refuse", "use", "reach", "fix",  "type"};
+constexpr std::array<const char*, 18> kActNames{"stand", "walk",  "sit",    "lie", "talk",  "talk seated",
+                                                "agree", "refuse", "use", "reach", "fix",  "type",
+                                                "play",  "drink", "dance", "fold arms", "phone", "look"};
 constexpr std::array kActs{RobotAct::Standing, RobotAct::Walking,       RobotAct::Sitting,  RobotAct::Lying,
                            RobotAct::Talking,  RobotAct::TalkingSeated, RobotAct::Agreeing, RobotAct::Refusing,
-                           RobotAct::Using,    RobotAct::Reaching,      RobotAct::Fixing,   RobotAct::Typing};
+                           RobotAct::Using,    RobotAct::Reaching,      RobotAct::Fixing,   RobotAct::Typing,
+                           RobotAct::Playing,  RobotAct::Drinking,      RobotAct::Dancing,  RobotAct::Folding,
+                           RobotAct::Phoning,  RobotAct::Looking};
 
 // The design of that name in `slot`, or the empty one.
 std::string_view HeadDesign(const RobotCatalogueOutfit& outfit, sim::WardrobeSlot slot) {

@@ -91,4 +91,14 @@ struct LiftRide {
     return ride;
 }
 
+// The minute until which one in this step stands waiting, for a lift or a
+// train, as far as it is known; 0 if it does not wait.
+// REQ-368
+[[nodiscard]] inline double WaitsUntil(const sim::RouteStep& step, double minute, const LiftMotion& lifts) {
+    const double until = step.kind == sim::StepKind::Elevator ? LiftRideAt(step, minute, lifts).opens
+                         : step.kind == sim::StepKind::Wait   ? step.ends
+                                                              : 0.0;
+    return minute < until ? until : 0.0;
+}
+
 }  // namespace mechapunk

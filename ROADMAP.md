@@ -291,6 +291,10 @@ exports (REQ-326) and the figures (REQ-327) are done, 2026-12-30
   365-day run reached a price index of 1582 with the central bank stuck at
   its maximum rate (`docs/requirements/economy-and-banks.md`). The
   Statistics window (T) shows it all.
+- Robots at one table seldom talk to each other: the simulation knows no
+  tables and picks partners from the whole room. Small groups that come, sit
+  and talk together would fix it and need a new save version; put off by the
+  user (2027-01-02).
 - From above, the upper deck of a station hides the lower level's trains.
 - Gang crime works in a running city (task B14, REQ-012, REQ-013); the
   residue is rare rival meetings next to the day's talks, and few

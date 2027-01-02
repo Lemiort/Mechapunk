@@ -161,7 +161,12 @@ void SquareCrowd::Update(std::span<const SquareGuest> guests, std::span<const Sq
 
 std::optional<SquareFigure> SquareCrowd::Where(std::uint64_t robot, double now) const {
     const auto found = guests_.find(robot);
-    return found != guests_.end() ? std::optional{FigureOf(found->second, now)} : std::nullopt;
+    if (found == guests_.end()) {
+        return std::nullopt;
+    }
+    SquareFigure figure = FigureOf(found->second, now);
+    figure.performs = found->second.place == 0U;
+    return figure;
 }
 
 const std::vector<glm::vec3>* SquareCrowd::OutWay(std::uint64_t robot) const {

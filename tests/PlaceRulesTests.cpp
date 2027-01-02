@@ -61,6 +61,7 @@ TEST(PlaceRules, RobotsTakeTheirPlacesAtTheFurniture) {
     std::map<Ornament, std::size_t> used;
     std::size_t staff = 0;
     std::size_t typists = 0;
+    std::map<mechapunk::RobotTask, std::size_t> tasks;
     const sim::World world = sim::World::Generate({.seed = 11, .robots = 500});
     for (const sim::Building& building : world.State().city.buildings) {
         const mechapunk::InteriorReplan replan = mechapunk::ReplanInterior(building, {});
@@ -75,11 +76,12 @@ TEST(PlaceRules, RobotsTakeTheirPlacesAtTheFurniture) {
                 for (std::size_t index = 0; index < room.spots.size(); ++index) {
                     const mechapunk::Spot& spot = room.spots[index];
                     const bool behindCounter = index + room.staffSpots >= room.spots.size();
+                    ++tasks[spot.task];
                     const KitPiece* at = nullptr;
                     for (const KitPiece* piece : furniture) {
                         const glm::vec3 middle = (piece->minimum + piece->maximum) * 0.5F;
                         const bool machine = piece->ornament == Ornament::Machine || piece->ornament == Ornament::Workbench;
-                        if (machine) {
+                        if (machine || piece->ornament == Ornament::Desk) {
                             // Nobody stands in one: a robot works before it.
                             const bool inside = spot.position.x > piece->minimum.x && spot.position.x < piece->maximum.x &&
                                                 spot.position.z > piece->minimum.z && spot.position.z < piece->maximum.z;
@@ -112,9 +114,13 @@ TEST(PlaceRules, RobotsTakeTheirPlacesAtTheFurniture) {
                         continue;
                     }
                     if (at == nullptr) {
-                        // Free floor, or by a ward's bed: nobody lies or sits there.
+                        // Free floor, or by a shelf, an arcade machine or a ward's bed:
+                        // nobody lies or sits there.
                         EXPECT_EQ(spot.pose, mechapunk::Pose::Standing) << building.name;
-                        EXPECT_TRUE(spot.task == mechapunk::RobotTask::None || spot.task == mechapunk::RobotTask::Bed) << building.name;
+                        EXPECT_NE(spot.task, mechapunk::RobotTask::Machine) << building.name;
+                        EXPECT_NE(spot.task, mechapunk::RobotTask::Bench) << building.name;
+                        EXPECT_NE(spot.task, mechapunk::RobotTask::Counter) << building.name;
+                        EXPECT_FALSE(IsSeated(spot.task)) << building.name;
                         continue;
                     }
                     ++used[at->ornament];
@@ -147,10 +153,13 @@ TEST(PlaceRules, RobotsTakeTheirPlacesAtTheFurniture) {
     EXPECT_GT(staff, 0U);
     EXPECT_GT(used[Ornament::BedSingle] + used[Ornament::Bed], 0U);
     EXPECT_GT(used[Ornament::Chair] + used[Ornament::Sofa], 0U);
-    EXPECT_GT(used[Ornament::Desk], 0U);
     EXPECT_GT(used[Ornament::Workbench], 0U);
     EXPECT_GT(used[Ornament::Machine], 0U);
     EXPECT_GT(typists, 0U);
+    // REQ-367
+    EXPECT_GT(tasks[mechapunk::RobotTask::Table], 0U);
+    EXPECT_GT(tasks[mechapunk::RobotTask::Shelf], 0U);
+    EXPECT_GT(tasks[mechapunk::RobotTask::Arcade], 0U);
 }
 
 // The street door stands where the plan asks for it, and in the middle of the

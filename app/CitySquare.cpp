@@ -105,7 +105,11 @@ void CityView::SubmitSquareRobots(std::span<const RobotFrame* const> near, doubl
             const RobotAct act = figure->walking ? RobotAct::Walking
                                  : figure->seated ? RobotAct::Sitting
                                                   : RobotAct::Standing;
-            cast->Add(robot.id.value, act, origin, figure->yawDegrees, kS, robot.id == selection.robot, OutfitOf(robot));
+            // REQ-368: who plays music there does nothing else.
+            RobotOutfit outfit = OutfitOf(robot);
+            outfit.task = act == RobotAct::Standing && !figure->performs ? RobotTask::Idle : RobotTask::None;
+            outfit.leavesAt = static_cast<double>(robot.nextActionAt);
+            cast->Add(robot.id.value, act, origin, figure->yawDegrees, kS, robot.id == selection.robot, outfit);
         }
         robotMarkers_.push_back(
             {.id = robot.id, .position = origin + glm::vec3{0.0F, 0.9F * kS, 0.0F}, .radius = 0.6F * kS});

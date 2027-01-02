@@ -35,7 +35,7 @@ struct Spot {
     std::optional<PlacedProp> item;
     // Where a robot walks, after the room's entry, to reach the spot.
     std::vector<glm::vec3> approach;
-    RobotTask task{RobotTask::None};  // For who works there. REQ-366
+    RobotTask task{RobotTask::None};  // What it is before. REQ-366
 };
 
 // A ceiling lamp. Lamps of a sim room light up while the room is in use;

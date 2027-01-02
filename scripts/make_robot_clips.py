@@ -42,7 +42,7 @@ import explib  # noqa: E402  (the model's own helpers)
 from explib import *  # noqa: E402,F401,F403
 from pokefix import patch_swing  # noqa: E402
 from robot_stair_clips import climb  # noqa: E402
-from robot_work_clips import typing  # noqa: E402
+from robot_work_clips import PANEL, drinking, looking, typing  # noqa: E402
 
 CLIPS = (("Walk", UAL1, "Walk_Loop"), ("Stand", UAL1, "Idle_Loop"),
          ("Sit", UAL1, "Sitting_Idle_Loop"), ("Lie", UAL2, "LayToIdle"),
@@ -52,7 +52,11 @@ CLIPS = (("Walk", UAL1, "Walk_Loop"), ("Stand", UAL1, "Idle_Loop"),
          ("Nod", UAL2, "Yes"), ("Shake", UAL2, "Idle_No_Loop"),
          # Robots at work; "Type" is made from the seated rest. REQ-366
          ("Use", UAL1, "Interact"), ("Reach", UAL1, "PickUp_Table"),
-         ("Fix", UAL1, "Fixing_Kneeling"))
+         ("Fix", UAL1, "Fixing_Kneeling"),
+         # Guests and who stands about; "Drink", "Play" and "Look" are made from
+         # the rests. REQ-367, REQ-368
+         ("Dance", UAL1, "Dance_Loop"), ("Fold", UAL2, "Idle_FoldArms_Loop"),
+         ("Phone", UAL2, "Idle_TalkingPhone_Loop"))
 
 
 def mixamo_names():
@@ -421,7 +425,8 @@ def ease_cloth(path, movements, seconds=1 / 3):
 
 # What each gesture begins and ends in.
 RESTS = [("Talk", "Stand"), ("SitTalk", "Sit"), ("Nod", "Stand"), ("Shake", "Stand"), ("Use", "Stand"), ("Reach", "Stand"), ("Fix", "Stand"),
-         ("Type", "Sit")]
+         ("Type", "Sit"), ("Drink", "Sit"), ("Play", "Stand"), ("Look", "Stand"),
+         ("Dance", "Stand"), ("Fold", "Stand"), ("Phone", "Stand")]
 
 
 def main():
@@ -444,6 +449,14 @@ def main():
         eased(actions[name], actions["Stand"], rounds=1)
     actions["Type"] = typing(explib.rig, explib.play, actions["Sit"])
     eased(actions["Type"], actions["Sit"], rounds=1, ease=14)
+    for name, rounds in (("Dance", 8), ("Fold", 3), ("Phone", 3)):
+        eased(actions[name], actions["Stand"], rounds=rounds, ease=14)
+    actions["Play"] = typing(explib.rig, explib.play, actions["Stand"], "Play", PANEL)
+    eased(actions["Play"], actions["Stand"], rounds=1, ease=14)
+    actions["Drink"] = drinking(explib.rig, explib.play, actions["Sit"])
+    eased(actions["Drink"], actions["Sit"], rounds=1)
+    actions["Look"] = looking(explib.rig, explib.play, actions["Stand"])
+    eased(actions["Look"], actions["Stand"], rounds=1)
     for name, up in (("StairsUp", True), ("StairsDown", False)):
         actions[name] = climb(explib.rig, explib.play, actions["Walk"], name, up)
     if STAIRS_ONLY:

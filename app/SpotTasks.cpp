@@ -1,4 +1,4 @@
-// REQ-366
+// REQ-366 REQ-367
 // See SpotTasks.hpp.
 #include "SpotTasks.hpp"
 
@@ -11,7 +11,9 @@ namespace {
 
 RobotTask TaskAt(Ornament ornament, Pose pose) {
     if (pose == Pose::Sitting) {
-        return ornament == Ornament::Desk ? RobotTask::Desk : RobotTask::None;
+        return ornament == Ornament::Desk                                                  ? RobotTask::Desk
+               : ornament == Ornament::CafeTable || ornament == Ornament::BarCounter ? RobotTask::Table
+                                                                                      : RobotTask::None;
     }
     switch (ornament) {
         case Ornament::Machine:
@@ -26,6 +28,10 @@ RobotTask TaskAt(Ornament ornament, Pose pose) {
         case Ornament::BedSingle:
         case Ornament::HospitalBed:
             return RobotTask::Bed;
+        case Ornament::ArcadeCabinet:
+            return RobotTask::Arcade;
+        case Ornament::ShopShelf:
+            return RobotTask::Shelf;
         default:
             return RobotTask::None;
     }

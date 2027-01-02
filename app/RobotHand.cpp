@@ -47,7 +47,7 @@ glm::vec3 OnJointWay(std::span<const glm::vec3> way, float seconds, float clipSe
 }
 
 glm::vec3 BagPlace(RobotAct act, glm::vec3 fist, float raised) {
-    if (act == RobotAct::Sitting || act == RobotAct::TalkingSeated || act == RobotAct::Typing) {
+    if (IsSeated(act)) {
         return {-0.42F, -raised, 0.1F - RobotClipShift(act)};
     }
     return fist - glm::vec3{kBagAside, kBagDrop, 0.0F};

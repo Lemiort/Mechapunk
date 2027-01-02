@@ -143,6 +143,22 @@ TEST(Lifts, ARiderLeavesTheHallForTheLift) {
     EXPECT_GT(shorter, ways / 2);
 }
 
+// REQ-368
+TEST(Lifts, OneWaitsUntilTheDoorsOpenOrTheTrainComes) {
+    const mechapunk::LiftMotion lifts;
+    sim::RouteStep lift{.kind = sim::StepKind::Elevator, .starts = 7.0, .ends = 12.0, .fromFloor = 0, .toFloor = 3};
+    EXPECT_GT(mechapunk::WaitsUntil(lift, 8.0, lifts), 1000.0) << "no car is known yet";
+    lift.boards = 10.0;
+    const double opens = mechapunk::WaitsUntil(lift, 8.0, lifts);
+    EXPECT_GT(opens, 9.0);
+    EXPECT_LE(opens, 10.0);
+    EXPECT_EQ(mechapunk::WaitsUntil(lift, 11.0, lifts), 0.0) << "it rides";
+    const sim::RouteStep platform{.kind = sim::StepKind::Wait, .starts = 7.0, .ends = 9.0};
+    EXPECT_EQ(mechapunk::WaitsUntil(platform, 8.0, lifts), 9.0);
+    const sim::RouteStep street{.kind = sim::StepKind::Street, .starts = 7.0, .ends = 9.0};
+    EXPECT_EQ(mechapunk::WaitsUntil(street, 8.0, lifts), 0.0);
+}
+
 // It is at the doors before it steps in, at the pace it set out with, and has
 // not moved on before.
 // REQ-355

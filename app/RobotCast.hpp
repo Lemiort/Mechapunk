@@ -31,7 +31,8 @@ struct RobotOutfit {
     bool uniform{};
     bool bag{};
     float raised{};  // Of the place it sits at over the floor: a stool's.
-    RobotTask task{RobotTask::None};  // What it works at now. REQ-366
+    RobotTask task{RobotTask::None};  // What it is at now. REQ-366
+    double leavesAt{};                // The minute it goes on, if it has a task.
 };
 [[nodiscard]] RobotOutfit OutfitOf(const RobotFrame& robot);
 

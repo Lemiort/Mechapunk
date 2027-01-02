@@ -54,9 +54,8 @@ std::optional<SpotForm> FormOf(Ornament ornament, sim::RoomKind room) {
                 return SpotForm{.before = true};
             }
             return SpotForm{.pose = Pose::Lying, .lift = ornament == Ornament::HospitalBed ? 0.88F : 0.67F};
-        // Sitting on the seat: the seat top at the robot's hip. A cafe table
-        // takes no spot of its own - a chair is always furnished beside it
-        // (LabInteriorShops.cpp), and the chair is the place.
+        // Sitting on the seat: the seat top at the robot's hip. A table or a
+        // desk takes no spot of its own: the chair beside it is the place.
         case Ornament::Sofa:
         case Ornament::Chair:
         case Ornament::SeatRow:
@@ -64,8 +63,6 @@ std::optional<SpotForm> FormOf(Ornament ornament, sim::RoomKind room) {
             return SpotForm{.pose = Pose::Sitting};
         case Ornament::Stool:
             return SpotForm{.pose = Pose::Sitting, .lift = 0.335F};
-        case Ornament::Desk:
-            return SpotForm{};
         case Ornament::Workbench:
         case Ornament::Machine:
         case Ornament::ArcadeCabinet:
