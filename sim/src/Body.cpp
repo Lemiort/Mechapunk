@@ -116,7 +116,7 @@ void PutDown(Robot& robot, HeldItem first, HeldItem second) {
 }
 
 void MendParts(Robot& robot, RoomKind venue, std::int32_t amount) noexcept {
-    if (venue == RoomKind::RepairWard) {
+    if (IsWard(venue)) {
         PartState* worst = nullptr;
         for (const BodyPart part : {BodyPart::LeftHand, BodyPart::RightHand, BodyPart::Legs}) {
             PartState& state = Part(robot.body, part);
@@ -127,7 +127,8 @@ void MendParts(Robot& robot, RoomKind venue, std::int32_t amount) noexcept {
         if (worst != nullptr) {
             worst->condition = std::min(kWholePart, worst->condition + amount);
         }
-    } else if (venue == RoomKind::Ward) {
+    }
+    if (venue == RoomKind::Ward) {
         const std::int32_t cap = std::max<std::int32_t>(0, kMaxWear - robot.wear);
         for (const BodyPart part : kCappedParts) {
             PartState& state = Part(robot.body, part);

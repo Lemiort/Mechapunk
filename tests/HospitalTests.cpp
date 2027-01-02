@@ -9,6 +9,7 @@
 #include <vector>
 
 #include "../sim/src/CityFitOut.hpp"
+#include "mechapunk/sim/Body.hpp"
 #include "mechapunk/sim/City.hpp"
 #include "mechapunk/sim/GameTime.hpp"
 #include "mechapunk/sim/Venues.hpp"
@@ -63,6 +64,27 @@ TEST(Hospitals, ACityGetsTheBedsItsRobotsNeed) {
             }
         }
     }
+}
+
+// One stay in a treatment ward mends the whole body; the small repair only hands
+// and legs.
+// REQ-065 REQ-369
+TEST(Hospitals, ATreatmentMendsTheWholeBody) {
+    const auto after = [](sim::RoomKind ward) {
+        sim::Robot robot;
+        for (const sim::BodyPart part : {sim::BodyPart::Head, sim::BodyPart::Torso, sim::BodyPart::LeftHand, sim::BodyPart::RightHand, sim::BodyPart::Legs}) {
+            sim::Part(robot.body, part).condition = part == sim::BodyPart::Legs ? 400 : 500;
+        }
+        sim::MendParts(robot, ward, 20);
+        return robot.body;
+    };
+    sim::Body treated = after(sim::RoomKind::Ward);
+    sim::Body small = after(sim::RoomKind::RepairWard);
+    EXPECT_EQ(sim::Part(treated, sim::BodyPart::Head).condition, 520);
+    EXPECT_EQ(sim::Part(treated, sim::BodyPart::Torso).condition, 520);
+    EXPECT_EQ(sim::Part(treated, sim::BodyPart::Legs).condition, 420);
+    EXPECT_EQ(sim::Part(small, sim::BodyPart::Head).condition, 500);
+    EXPECT_EQ(sim::Part(small, sim::BodyPart::Legs).condition, 420);
 }
 
 // However small the city is.

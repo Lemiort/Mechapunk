@@ -17,11 +17,11 @@ namespace {
 
 // What a robot's body adds to its liking for a venue: a treatment ward for
 // surgery or a new part, a clinic to have a part fitted, the black market for a
-// used one, an outpatient ward for tired limbs.
+// used one, either ward for tired limbs.
 std::int64_t BodyUrge(RoomKind kind, bool wardWork, bool fitting, bool usedPart, bool tiredLimbs, std::int64_t urge) {
     const bool wanted = (kind == RoomKind::Ward && wardWork) || (kind == RoomKind::Clinic && fitting) ||
                         (kind == RoomKind::BlackMarket && usedPart) ||
-                        (kind == RoomKind::RepairWard && tiredLimbs);
+                        (IsWard(kind) && tiredLimbs);
     return wanted ? urge : 0;
 }
 

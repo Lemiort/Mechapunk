@@ -805,8 +805,8 @@ struct BodySettings {
     std::int64_t torsoDrainDivisor{10};
 
     // Repairs, replacement parts and torso surgery (step L12). Every ten
-    // minutes in an outpatient ward the worst of the hands and legs gains
-    // mendPerPeriod condition; in a treatment ward the head and the torso do, up to
+    // minutes in a hospital's ward the worst of the hands and legs gains
+    // mendPerPeriod condition; in a treatment ward the head and the torso do too, up to
     // what the robot's wear allows.
     std::int64_t mendPerPeriod{20};
 

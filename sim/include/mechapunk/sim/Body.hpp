@@ -92,9 +92,9 @@ void PickUp(Robot& robot, HeldItem item, const BodySettings& settings);
 // Puts down everything the robot holds of these two kinds.
 void PutDown(Robot& robot, HeldItem first, HeldItem second);
 
-// What a stay of ten minutes at a venue of this kind mends (step L12): at an
-// outpatient ward the worst of the hands and legs, in a treatment ward the
-// head and the torso, up to what the robot's wear allows.
+// What a stay of ten minutes at a venue of this kind mends (step L12): in
+// either ward of a hospital the worst of the hands and legs, in a treatment
+// ward the head and the torso too, up to what the robot's wear allows.
 void MendParts(Robot& robot, RoomKind venue, std::int32_t amount) noexcept;
 
 // What a walk costs for these legs, in percent of the minutes a healthy robot
