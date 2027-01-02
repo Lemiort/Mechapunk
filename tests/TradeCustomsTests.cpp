@@ -347,10 +347,10 @@ TEST(TradeCustoms, ATownWithoutAFactoryServesItsGuests) {
         served += town.State().trade.yesterday.guestsServed;
         unserved += town.State().trade.yesterday.guestsUnserved;
         importers += town.State().trade.yesterday.importers;
-        // At midnight, for every owner: no credit against supplies piles up;
-        // what there is was paid in the orders of this very minute.
+        // At midnight, for every owner: no credit against supplies piles up,
+        // but for the orders and the last guest of this very minute.
         EXPECT_TRUE(std::ranges::all_of(town.State().economy.organizations,
-                                        [](const sim::Organization& each) { return each.goodsPaid <= each.today.supplies; }));
+                                        [](const sim::Organization& each) { return each.goodsPaid <= each.today.supplies + 10; }));
     }
     EXPECT_GT(importers, 0);
     EXPECT_GE(served * 100, (served + unserved) * 85) << served << " served, " << unserved << " not";

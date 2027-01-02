@@ -84,7 +84,11 @@ namespace {
     const sim::WorldState& state) {
     for (const sim::Building& building : state.city.buildings) {
         for (const sim::Room& room : building.rooms) {
-            if (room.kind == sim::RoomKind::Workspace) {
+            // A plain one: a hospital or a market going up gets its rooms anew.
+            const bool special = building.style == sim::BuildingStyle::Hospital || building.style == sim::BuildingStyle::MiniMarket ||
+                                 building.style == sim::BuildingStyle::PoliceStation || building.style == sim::BuildingStyle::Factory ||
+                                 building.style == sim::BuildingStyle::Warehouse;
+            if (room.kind == sim::RoomKind::Workspace && !special) {
                 return {building.id, room.owner};
             }
         }
@@ -196,7 +200,7 @@ TEST(SiteOffice, FinishedSiteOfficeBecomesAVacantUnit) {
     // when the project's nights are used up, the builders are laid off as
     // `CloseUnit` (Units.cpp) does it and the office becomes an ordinary
     // empty unit (step D3d), which `ReviewUnits` may then reopen.
-    sim::World start = sim::World::Generate({.seed = 7, .robots = 200});
+    sim::World start = sim::World::Generate({.seed = 7, .robots = 600});
     sim::WorldState state = start.State();
     const auto [site, employer] = WorkplaceAndOwner(state);
     ASSERT_TRUE(site.IsValid());

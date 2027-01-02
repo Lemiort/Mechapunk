@@ -37,9 +37,13 @@ std::uint32_t Count(const sim::City& city, sim::RoomKind kind) {
 }  // namespace
 
 // REQ-044
-TEST(SeedTown, IsOneDormitoryAndOneWorkshop) {
+// REQ-369
+TEST(SeedTown, IsOneDormitoryOneWorkshopAndOneHospital) {
     const sim::City city = SeedTown(1);
-    ASSERT_EQ(sim::BuildingsButCivic(city), 2U);
+    ASSERT_EQ(sim::BuildingsButCivic(city), 3U);
+    EXPECT_EQ(std::ranges::count(city.buildings, sim::BuildingStyle::Hospital, &sim::Building::style), 1);
+    EXPECT_EQ(Count(city, sim::RoomKind::RepairWard), 1U);
+    EXPECT_EQ(Count(city, sim::RoomKind::Ward), 1U);
     EXPECT_EQ(std::ranges::count_if(city.buildings, [](const sim::Building& building) {
                   return building.kind == sim::BuildingKind::Habitat;
               }),
@@ -47,7 +51,7 @@ TEST(SeedTown, IsOneDormitoryAndOneWorkshop) {
     EXPECT_EQ(std::ranges::count_if(city.buildings, [](const sim::Building& building) {
                   return building.kind == sim::BuildingKind::Workplace;
               }),
-              1);
+              2);
     EXPECT_TRUE(city.stations.empty());
     EXPECT_EQ(city.nodes.size(), 16U);
 }
@@ -85,7 +89,7 @@ TEST(SeedTown, HasTheRoomsAskedFor) {
     // together hold at least three times the smallest size. A room's
     // capacity is its zone's places over the desk area (2 to 40), no longer
     // a drawn size.
-    const sim::Building& workshop = city.buildings.back();
+    const sim::Building& workshop = city.buildings.at(4);
     ASSERT_EQ(workshop.kind, sim::BuildingKind::Workplace);
     std::uint32_t places = 0;
     for (const sim::Room& room : workshop.rooms) {
@@ -112,11 +116,11 @@ TEST(SeedTown, HasTheRoomsAskedFor) {
 TEST(SeedTown, ItsBuildingsStandOnTheLandAndTheRestStaysFree) {
     const sim::City city = SeedTown(3);
     // Generation writes no plots (task X, step X7c2): the land decides what
-    // is free. City Hall, the station and the square come first; the town's two buildings stand on the street - each on a
+    // is free. City Hall, the station and the square come first; the town's three buildings stand on the street - each on a
     // frontage, at a different node, the dormitory in the middle and the
     // workshop next to it - and the land near a node no building stands on
     // stays free for the town's growth.
-    ASSERT_EQ(city.buildings.size(), 5U);
+    ASSERT_EQ(city.buildings.size(), 6U);
     for (const sim::Building& building : city.buildings) {
         EXPECT_TRUE(building.frontage.IsSet()) << building.name;
     }
@@ -143,7 +147,7 @@ TEST(SeedTown, AFullCityIsStillTheDefault) {
     sim::Pcg32 random = sim::Pcg32::FromSeed(5);
     sim::EntityIdAllocator ids;
     const sim::City city = sim::GenerateCity({.residents = 100}, random, ids);
-    EXPECT_GT(sim::BuildingsButCivic(city), 2U);
+    EXPECT_GT(sim::BuildingsButCivic(city), 3U);
     EXPECT_FALSE(city.stations.empty());
 }
 

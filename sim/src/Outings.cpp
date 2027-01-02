@@ -15,12 +15,13 @@
 namespace mechapunk::sim {
 namespace {
 
-// What a robot's body adds to its liking for a venue: a clinic for surgery or
-// a new part, the black market for a used one, a repair shop for tired limbs.
-std::int64_t BodyUrge(RoomKind kind, bool clinicWork, bool usedPart, bool tiredLimbs, std::int64_t urge) {
-    const bool wanted = (kind == RoomKind::Clinic && clinicWork) ||
+// What a robot's body adds to its liking for a venue: a treatment ward for
+// surgery or a new part, a clinic to have a part fitted, the black market for a
+// used one, an outpatient ward for tired limbs.
+std::int64_t BodyUrge(RoomKind kind, bool wardWork, bool fitting, bool usedPart, bool tiredLimbs, std::int64_t urge) {
+    const bool wanted = (kind == RoomKind::Ward && wardWork) || (kind == RoomKind::Clinic && fitting) ||
                         (kind == RoomKind::BlackMarket && usedPart) ||
-                        (kind == RoomKind::RepairShop && tiredLimbs);
+                        (kind == RoomKind::RepairWard && tiredLimbs);
     return wanted ? urge : 0;
 }
 
@@ -92,8 +93,8 @@ EntityId World::ChooseOuting(const Robot& robot, const std::vector<EntityId>& wi
     const Legs legs(robot.body, state_.settings.body);
     const std::uint32_t walkHome =
         legs.Minutes(PlanTrip(hereEnd, homeEnd, fromHere[homeEnd.corner]), false);
-    // Legs that are lost carry a robot to a clinic and nowhere else (task L,
-    // step L8); legs too broken to walk far keep it off the venues the metro
+    // Legs that are lost carry a robot to a hospital or a clinic and nowhere
+    // else (task L, step L8); legs too broken to walk far keep it off the venues the metro
     // does not reach.
     const bool crawling = Part(robot.body, BodyPart::Legs).lost;
     const bool handsFull = FreeHands(robot, state_.settings.body) == 0;
@@ -105,10 +106,9 @@ EntityId World::ChooseOuting(const Robot& robot, const std::vector<EntityId>& wi
     TradeRules trade(*this);
     const std::int64_t homeWant = trade.HomeWant(robot);
     const auto hasLostPart = [&](const Room& venue) {
-        return std::ranges::any_of(std::array{BodyPart::Legs, BodyPart::LeftHand, BodyPart::RightHand},
-                                   [&](BodyPart part) {
-                                       return Part(robot.body, part).lost && trade.HasPart(venue, robot, part);
-                                   });
+        return std::ranges::any_of(kLimbs, [&](BodyPart part) {
+            return Part(robot.body, part).lost && (venue.kind == RoomKind::Ward || !trade.Keeps(robot, part)) && trade.HasPart(venue, robot, part);
+        });
     };
     const bool wantsSurgery = robot.wear > bodyRules.surgeryWear && means >= bodyRules.surgeryPrice;
     std::int32_t worstLimb = kWholePart;
@@ -139,14 +139,26 @@ EntityId World::ChooseOuting(const Robot& robot, const std::vector<EntityId>& wi
     for (const Company& friends : company) {
         bestCompany = std::max(bestCompany, friends.pull);
     }
-    const bool lostPart = std::ranges::any_of(std::array{BodyPart::Legs, BodyPart::LeftHand, BodyPart::RightHand},
-                                              [&](BodyPart part) { return Part(robot.body, part).lost; });
+    // Lost, and with none to replace it in its keeping; and with one.
+    // REQ-370
+    bool lostPart = false;
+    bool carriesPart = false;
+    for (const BodyPart part : kLimbs) {
+        if (Part(robot.body, part).lost) {
+            (trade.Keeps(robot, part) ? carriesPart : lostPart) = true;
+        }
+    }
     for (const RoomKind kind : PlacesToVisit()) {
-        if (crawling && kind != RoomKind::Clinic) {
+        if (crawling && kind != RoomKind::Ward && kind != RoomKind::Clinic) {
+            continue;
+        }
+        // A clinic does nothing but fit parts.
+        if (kind == RoomKind::Clinic && !carriesPart && !(lostPart && means >= bodyRules.reservePartPrice)) {
             continue;
         }
         // Nothing to carry shopping or a parcel in, until it has been home.
-        if (handsFull && (kind == RoomKind::Shop || kind == RoomKind::BlackMarket)) {
+        // A part goes in no hand.
+        if (handsFull && (kind == RoomKind::Shop || (kind == RoomKind::BlackMarket && !lostPart))) {
             continue;
         }
         // One goes to customs for what no shop has, and for nothing else.
@@ -158,8 +170,10 @@ EntityId World::ChooseOuting(const Robot& robot, const std::vector<EntityId>& wi
         const VenueRules& rules = *FindVenueRules(kind);
         // Within what it can pay, and what it means to spend today. A worn
         // robot pays for repairs out of its savings, budget or not.
-        const bool needsRepair = (kind == RoomKind::Clinic || kind == RoomKind::RepairShop) &&
-                                 robot.needs.condition < static_cast<std::int32_t>(state_.settings.behaviour.repairUrgentCondition);
+        const bool needsRepair = kind == RoomKind::Clinic ||
+                                 (kind == RoomKind::Ward && lostPart && means >= rules.price + bodyRules.newPartPrice) ||
+                                 (IsWard(kind) &&
+                                  robot.needs.condition < static_cast<std::int32_t>(state_.settings.behaviour.repairUrgentCondition));
         const std::vector<RoomRef>& venues = rooms_.RoomsOfKind(kind);
         const std::vector<TripEnd>& ends = VenueEnds(kind);
         // REQ-090
@@ -168,7 +182,7 @@ EntityId World::ChooseOuting(const Robot& robot, const std::vector<EntityId>& wi
             kScoringPeriod);
         // What every venue of the kind has alike.
         const std::int64_t alike =
-            (kind == RoomKind::Clinic ? robot.wear / behaviour.wearPerClinicPoint : 0) -
+            (kind == RoomKind::Ward ? robot.wear / behaviour.wearPerWardPoint : 0) -
             (kind == hereKind ? behaviour.sameKindPenalty : 0);
         // What the best venue of the kind could score next door, for nothing,
         // as full of guests as makes a difference and with all it might have
@@ -178,7 +192,7 @@ EntityId World::ChooseOuting(const Robot& robot, const std::vector<EntityId>& wi
         const std::int64_t ceiling =
             Relief(robot.needs, VisitEffects(kind, rules, static_cast<std::uint32_t>(rules.socialGuestCap)), periods) +
             alike +
-            BodyUrge(kind, wantsSurgery || (means >= bodyRules.newPartPrice && lostPart),
+            BodyUrge(kind, wantsSurgery || (means >= bodyRules.newPartPrice && lostPart), carriesPart || lostPart,
                      means >= bodyRules.usedPartPrice && lostPart, worstLimb <= bodyRules.slowLegsCondition,
                      bodyRules.bodyUrge) +
             ((kind == RoomKind::Shop ? homeWant : customsWant) * state_.settings.items.shoppingUrge / 100);
@@ -237,6 +251,9 @@ EntityId World::ChooseOuting(const Robot& robot, const std::vector<EntityId>& wi
             if (reserved_[room.id.value] >= room.capacity) {
                 continue;
             }
+            if (kind == RoomKind::Clinic && !trade.ClinicPart(room, robot, means - price)) {
+                continue;
+            }
             NeedEffects effects = VisitEffects(kind, rules, GuestsIn(room.id));
             const bool serves = trade.CanServe(room);
             if (!serves) {
@@ -249,9 +266,10 @@ EntityId World::ChooseOuting(const Robot& robot, const std::vector<EntityId>& wi
                 alike +
                 liking +
                 BodyUrge(kind,
-                         kind == RoomKind::Clinic &&
+                         kind == RoomKind::Ward &&
                              ((wantsSurgery && trade.HasPart(room, robot, BodyPart::Torso)) ||
                               (means >= bodyRules.newPartPrice && hasLostPart(room))),
+                         kind == RoomKind::Clinic,
                          kind == RoomKind::BlackMarket && means >= bodyRules.usedPartPrice && hasLostPart(room),
                          worstLimb <= bodyRules.slowLegsCondition, bodyRules.bodyUrge) +
                 ((kind == RoomKind::Shop && serves ? homeWant : customsWant) * state_.settings.items.shoppingUrge / 100);

@@ -82,7 +82,7 @@ struct Robot {
     std::int32_t performance{};
     // Days since the robot was built.
     std::uint32_t age{};
-    // Lasting damage from 0 to kMaxWear; clinics take some of it away.
+    // Lasting damage from 0 to kMaxWear; hospitals take some of it away.
     std::int32_t wear{};
     // Its five body parts (Body.hpp): head, torso, hands and legs, new when
     // the robot is built, and capped by its wear there (step L3 caps it again

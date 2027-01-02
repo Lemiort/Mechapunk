@@ -46,6 +46,31 @@ void PlaceWorkspaces(Building& building, std::string_view workspace,
     }
 }
 
+std::vector<RoomKind> HospitalRooms(std::size_t count) {
+    std::vector<RoomKind> kinds(count, RoomKind::Workspace);
+    const std::size_t wards = std::min(count, std::max<std::size_t>(2, ((count * 5) + 6) / 7));
+    // Spread over the building, so that its lifts share the patients.
+    for (std::size_t ward = 0; ward < wards; ++ward) {
+        kinds[ward * count / wards] = ward % 3 == 1 ? RoomKind::RepairWard : RoomKind::Ward;
+    }
+    return kinds;
+}
+
+std::string WardName(RoomKind kind, std::size_t number) {
+    return std::format("{} {}", kind == RoomKind::RepairWard ? "Outpatients" : "Treatment Ward", number);
+}
+
+// REQ-369
+void PlaceWards(Building& building) {
+    const std::vector<RoomKind> kinds = HospitalRooms(building.rooms.size());
+    for (std::size_t index = 0; index < kinds.size(); ++index) {
+        if (IsWard(kinds[index])) {
+            building.rooms[index].kind = kinds[index];
+            building.rooms[index].name = WardName(kinds[index], index + 1);
+        }
+    }
+}
+
 std::vector<MallStore> MallStoresOf(const Building& building) {
     std::vector<MallStore> stores;
     std::size_t rotation = static_cast<std::size_t>(building.id.value % kStoreOrder.size());

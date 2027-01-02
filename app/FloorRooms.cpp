@@ -1,6 +1,6 @@
 // REQ-139
 // A floor's rooms read off the re-plan: each
-// sim room stands in the unit `RoomUnitsOf` gives it, its tile the unit's
+// sim room stands in the unit `RoomUnitsOf` gives it, its tile its
 // rectangle, and its spots come from the pieces `FurnishInterior` laid in
 // the unit - reached through the unit's rectangle, for `KitPiece::index` is
 // a mesh-variant hash, not the unit's: lying on the beds, sitting on the
@@ -34,7 +34,7 @@
 namespace mechapunk {
 namespace {
 
-// How a spot takes a piece; `lift` is the bed or seat top over the floor.
+// `lift`: the bed or seat top over the floor.
 struct SpotForm {
     Pose pose{Pose::Standing};
     float lift{0.0F};
@@ -45,8 +45,7 @@ struct SpotForm {
 // REQ-136 REQ-347
 std::optional<SpotForm> FormOf(Ornament ornament, sim::RoomKind room) {
     switch (ornament) {
-        // Lying on the mattress, but a workspace's beds are stood at.
-        // REQ-361
+        // A workspace's beds are stood at. REQ-361
         case Ornament::Bed:
         case Ornament::BedSingle:
         case Ornament::HospitalBed:
@@ -54,8 +53,7 @@ std::optional<SpotForm> FormOf(Ornament ornament, sim::RoomKind room) {
                 return SpotForm{.before = true};
             }
             return SpotForm{.pose = Pose::Lying, .lift = ornament == Ornament::HospitalBed ? 0.88F : 0.67F};
-        // Sitting on the seat: the seat top at the robot's hip. A table or a
-        // desk takes no spot of its own: the chair beside it is the place.
+        // The seat top at the robot's hip. A table or desk takes no spot itself.
         case Ornament::Sofa:
         case Ornament::Chair:
         case Ornament::SeatRow:
@@ -147,26 +145,22 @@ bool OnFloor(std::span<const LabRect> rects, float x, float z) {
     });
 }
 
-// The way in, inside the door wall.
 constexpr float kDoorInside = 0.6F;
 
-// Metres between two places, and in a full house.
+// Between two places, and in a full house.
 constexpr float kApart = 0.5F;
 constexpr float kShoulder = 0.38F;
 
-// Whether a robot at `at` would stand in one that has a place of `spots`.
-// REQ-358
+// Whether `at` is in a robot at one of `spots`. REQ-358
 bool TooNear(std::span<const Spot> spots, const glm::vec3& at, float apart = kApart) {
     return std::ranges::any_of(spots, [&](const Spot& other) {
         return std::hypot(other.position.x - at.x, other.position.z - at.z) < apart;
     });
 }
 
-// The unit's free floor holds the room's remaining occupants, standing 0.6 m
-// apart and facing the door: grid points inside the unit's rectangle and on
-// the drawn floor (`OnFloor`), clear of every wall, of every piece of the
-// floor and of the places in `spots` and `others`. A full house fills the
-// gaps between them, and at last stands shoulder to shoulder.
+// The unit's free floor holds the room's other occupants, facing the door: grid
+// points on the drawn floor, clear of walls, furniture and the places in `spots`
+// and `others`. A full house at last stands shoulder to shoulder.
 // REQ-358
 void FillFree(std::vector<Spot>& spots, const LabRect& rect,
               std::span<const LabRect> plate,
@@ -232,8 +226,7 @@ void PatchRoom(RoomPlan& room, const sim::Room& source, const LabUnit& unit,
             centre.z >= rect.z1) {
             continue;
         }
-        // Two robots find room before a shelf; who runs a machine stands at
-        // its panel, an arm away.
+        // Two robots fit before a shelf; a machine is run from its panel.
         constexpr std::array kAlone{0.0F};
         constexpr std::array kPanel{0.7F};
         const bool machine = piece.ornament == Ornament::Machine;
@@ -252,8 +245,7 @@ void PatchRoom(RoomPlan& room, const sim::Room& source, const LabUnit& unit,
             } else {
                 spot.position = {centre.x, form->lift, centre.z};
             }
-            // A spot a piece gives can stand past the drawn floor (`OnFloor`):
-            // such a spot is left out, the order of the rest kept.
+            // No spot past the drawn floor.
             if (!OnFloor(plate, spot.position.x, spot.position.z)) {
                 continue;
             }
@@ -277,6 +269,19 @@ void PatchRoom(RoomPlan& room, const sim::Room& source, const LabUnit& unit,
             }
         }
     }
+    // A ward's staff, two shifts when they change, stand by beds. REQ-369
+    for (std::size_t at = 0; sim::IsWard(source.kind) && at < beds.size() && counters.size() < 2 * sim::StaffPerShift(source); at += 5) {
+        Spot spot = beds[at];
+        const float yaw = glm::radians(spot.yawDegrees);
+        spot.position = {spot.position.x + (std::cos(yaw) * 0.85F), 0.0F, spot.position.z - (std::sin(yaw) * 0.85F)};
+        spot.yawDegrees -= 90.0F;
+        spot.pose = Pose::Standing;
+        const float x = spot.position.x;
+        const float z = spot.position.z;
+        if (OnFloor(plate, x, z) && !AnyInside(furniture, x, z) && !AnyInside(walls, x, z)) {
+            counters.push_back(spot);
+        }
+    }
     // Chairs stand at desks and shelves face each other: one place of two.
     // REQ-358
     std::vector<Spot> apart;
@@ -290,8 +295,7 @@ void PatchRoom(RoomPlan& room, const sim::Room& source, const LabUnit& unit,
     for (std::vector<Spot>* own : {&working, &seats, &counters}) {
         FindTasks(*own, furniture);
     }
-    // Of a big store's shelves as many as it has guests, all over the store.
-    // REQ-347
+    // Of a big store's shelves as many as it has guests. REQ-347
     const bool shop = source.kind == sim::RoomKind::Shop;
     if (shop && working.size() > source.capacity) {
         for (std::size_t at = 0; at < source.capacity; ++at) {

@@ -7,9 +7,9 @@ current version is kept.
 
 | File            | Version | How it was made                                                           |
 | --------------- | ------- | ------------------------------------------------------------------------- |
-| `v104-city.json` | 104    | `mechapunk-sim --seed 11 --robots 100 --minutes 28440 --save v104-city.json` (game 0.104.0) |
+| `v105-city.json` | 105    | `mechapunk-sim --seed 11 --robots 100 --minutes 28440 --save v105-city.json` (game 0.105.0) |
 
-`v104-city.json` stops on the third Saturday (Day 20, 18:00) in a town of 100
+`v105-city.json` stops on the third Saturday (Day 20, 18:00) in a town of 100
 robots, with every system of the game running: City Hall collecting taxes,
 venues with prices and rents moved, apartment classes, police and metro
 staff, gangs, a chronicle that names accounts, every building's architectural style and the lot it stands on (task S, step
@@ -246,3 +246,5 @@ From version 102 warehouses are a business (REQ-330): `trade` saves a list `ware
 From version 103 the numbers of the warehouses, couriers and makers that stood in the code are settings (REQ-324, REQ-325, REQ-330): `goods` has `makerStoragePlaces`, `warehouseFirstNights`, `warehouseLastNights`, `warehouseAverageDays`, `warehouseTradePercent`, `warehouseStartDays`, `unitsPer100Robots` and `pricePer100Units`, and `delivery` has `tripsForMore`.
 
 From version 104 elevators come when called (REQ-355): the world saves `lifts`, the cars that ever moved (`building`, `car`, `floor`, `heading`, `state`, `at`, and `legs`, what it does this minute), and an elevator step saves `boards`, the minute its doors shut behind the robot, 0 while it waits.
+
+From version 105 hospitals do the repairs (REQ-369, REQ-370): the room kind `repairShop` is gone, `repairWard` and `ward` are a hospital's rooms for patients, an item may be `kept` by a robot (a bought part, until a clinic fits it), and the settings have `body.reservePartPrice` and `items.partsPerWard`, with `wearPerWardPoint` and `wardWearRepair` in place of the clinic's.

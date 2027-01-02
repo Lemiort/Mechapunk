@@ -4,8 +4,7 @@
 // its back wall. A boutique's shelves; a cafe's counter before
 // its back bar and small tables; a bar's stools along it; a food kiosk's
 // counter with the kitchen behind; the food court's tables; benches and
-// plants down a mall's street; an arcade's machines, a repair shop's
-// workbenches, a clinic's beds and a charging bay's posts.
+// plants down a mall's street; an arcade's machines, a clinic's beds and a charging bay's posts.
 
 #include <cmath>
 
@@ -165,23 +164,6 @@ void RowsOf(Unit& unit, Ornament ornament, float pitch, int row) {
     unit.Place(Ornament::Plant, r.x0 + 0.45F, r.z0 + 0.45F, Face::Window);
 }
 
-// Benches to wait on by the counter, workbenches in rows behind, every third
-// place a machine.
-void RepairShop(Unit& unit) {
-    const LabRect& r = unit.Room();
-    FrontDesk(unit);
-    if (Shallow(r)) {
-        AlongBack(unit, Ornament::Workbench, 2.1F, r.x1);
-        return;
-    }
-    unit.Place(Ornament::Bench, r.x0 + 0.35F, r.z0 + 2.2F, Face::East);
-    int at = 0;
-    Rows(r.x0 + 0.3F, r.x1 - 0.3F, r.z0 + 3.2F, r.z1 - 0.1F, 2.6F, 2.8F, [&](float u, float v) {
-        unit.Place(at++ % 3 == 2 ? Ornament::Machine : Ornament::Workbench, u, v, Face::Door);
-    });
-    unit.Place(Ornament::Plant, r.x0 + 0.45F, r.z0 + 0.45F, Face::Window);
-}
-
 // A desk and benches at the front, shelves for the clinic's parts and a basin
 // along the back wall, beds down the sides between.
 void Clinic(Unit& unit) {
@@ -217,7 +199,6 @@ bool FurnishTrade(Unit& unit, const LabUnit& lab) {
         // REQ-338
         case LabSpace::Arcade: RowsOf(unit, Ornament::ArcadeCabinet, 0.85F, 4); return true;
         case LabSpace::ChargingBay: RowsOf(unit, Ornament::Charger, 1.2F, 3); return true;
-        case LabSpace::RepairShop: RepairShop(unit); return true;
         case LabSpace::Clinic: Clinic(unit); return true;
         default: return false;
     }

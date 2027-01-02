@@ -9,6 +9,7 @@
 #include <vector>
 
 #include "TradeRules.hpp"
+#include "mechapunk/sim/Venues.hpp"
 #include "mechapunk/sim/Wardrobe.hpp"
 #include "mechapunk/sim/architect/RoomUnits.hpp"
 
@@ -39,6 +40,7 @@ StockCounts CountStock(const WorldState& state) {
 // Server Hall scanners.
 std::optional<ItemKind> ToolOf(const Room& room) {
     switch (room.kind) {
+        case RoomKind::Ward:
         case RoomKind::Clinic: return ItemKind::Scanner;
         case RoomKind::SiteOffice: return ItemKind::Wrench;
         case RoomKind::PoliceStation: return ItemKind::Baton;
@@ -85,14 +87,15 @@ std::vector<GoodTarget> TargetsOf(const ItemSettings& settings, const Room& room
     }
     // One tool a shift seat.
     if (const std::optional<ItemKind> tool = ToolOf(room)) {
-        targets.push_back({{*tool}, seats});
+        targets.push_back({{*tool}, room.kind == RoomKind::Ward ? static_cast<std::int64_t>(StaffPerShift(room)) : seats});
     }
-    if (room.kind == RoomKind::Clinic) {
+    if (room.kind == RoomKind::Ward || room.kind == RoomKind::Clinic) {
         // The parts a robot can get new, in every style.
+        const std::int64_t each = room.kind == RoomKind::Ward ? settings.partsPerWard : settings.partsPerClinic;
         for (const Design& design : Designs()) {
             if (design.slot == WardrobeSlot::Torso || design.slot == WardrobeSlot::LeftHand ||
                 design.slot == WardrobeSlot::RightHand || design.slot == WardrobeSlot::Legs) {
-                targets.push_back({{ItemKind::BodyPart, design.name}, settings.partsPerClinic});
+                targets.push_back({{ItemKind::BodyPart, design.name}, each});
             }
         }
     }

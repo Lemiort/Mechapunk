@@ -196,6 +196,10 @@ void World::Arrive(Robot& robot) {
         const TradeRules::Basket basket = TradeRules(*this).BuyAbroad(robot, *venue->room);
         imports = basket.price;  // Paid there: customs is no business.
         robot.unserved = !basket.served;
+    } else if (venue->room->kind == RoomKind::Clinic &&
+               !TradeRules(*this).ClinicPart(*venue->room, robot, robot.credits + robot.savings - price)) {
+        price = 0;  // Another was faster: nothing to fit. REQ-370
+        robot.unserved = true;
     } else if (!TradeRules(*this).Serve(*venue->room)) {
         price = 0;
         robot.unserved = true;

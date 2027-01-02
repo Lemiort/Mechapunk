@@ -56,9 +56,10 @@ constexpr VenueRules kChargingBay{.label = "charging bay",
                                   .minCapacity = 6,
                                   .maxCapacity = 16,
     .staff = {.shiftStarts = {Hour(6), Hour(14), Hour(22)}, .shifts = 3, .lengthMinutes = 480, .wage = 85, .guestsPerWorker = 16}};
-constexpr VenueRules kRepairShop{.label = "repair shop",
-                                 .opensAt = Hour(7),
-                                 .closesAt = Hour(21),
+// A hospital never closes. REQ-369
+constexpr VenueRules kRepairWard{.label = "outpatient ward",
+                                 .opensAt = 0,
+                                 .closesAt = 0,
                                  .price = 30,
                                  .effects = {.charge = 0, .condition = 70,
                                              .social = 3, .fun = 0},
@@ -68,7 +69,7 @@ constexpr VenueRules kRepairShop{.label = "repair shop",
                                  .maxVisitMinutes = 60,
                                  .minCapacity = 6,
                                  .maxCapacity = 12,
-    .staff = {.shiftStarts = {Hour(7), Hour(13)}, .shifts = 2, .lengthMinutes = 480, .wage = 120, .guestsPerWorker = 6}};
+    .staff = {.shiftStarts = {Hour(6), Hour(14), Hour(22)}, .shifts = 3, .lengthMinutes = 480, .wage = 110, .guestsPerWorker = 10}};
 constexpr VenueRules kArcade{.label = "arcade",
                              .opensAt = Hour(10),
                              .closesAt = Hour(4),
@@ -96,19 +97,33 @@ constexpr VenueRules kShop{.label = "parts shop",
                            .maxCapacity = 14,
     .staff = {.shiftStarts = {Hour(9), Hour(13)}, .shifts = 2, .lengthMinutes = 480, .wage = 95, .guestsPerWorker = 10}};
 
-constexpr VenueRules kClinic{.label = "repair clinic",
+constexpr VenueRules kWard{.label = "treatment ward",
+                           .opensAt = 0,
+                           .closesAt = 0,
+                           .price = 100,
+                           .effects = {.charge = 0, .condition = 150,
+                                       .social = 2, .fun = -2},
+                           .socialPerGuest = 0,
+                           .socialGuestCap = 0,
+                           .minVisitMinutes = 60,
+                           .maxVisitMinutes = 120,
+                           .minCapacity = 6,
+                           .maxCapacity = 40,
+    .staff = {.shiftStarts = {Hour(6), Hour(14), Hour(22)}, .shifts = 3, .lengthMinutes = 480, .wage = 140, .guestsPerWorker = 8}};
+// The price is the fee for fitting a part. REQ-370
+constexpr VenueRules kClinic{.label = "parts clinic",
                              .opensAt = Hour(8),
                              .closesAt = Hour(20),
-                             .price = 100,
-                             .effects = {.charge = 0, .condition = 150,
+                             .price = 40,
+                             .effects = {.charge = 0, .condition = 0,
                                          .social = 2, .fun = -2},
                              .socialPerGuest = 0,
                              .socialGuestCap = 0,
-                             .minVisitMinutes = 60,
-                             .maxVisitMinutes = 120,
+                             .minVisitMinutes = 30,
+                             .maxVisitMinutes = 60,
                              .minCapacity = 6,
                              .maxCapacity = 12,
-    .staff = {.shiftStarts = {Hour(8)}, .shifts = 1, .lengthMinutes = 720, .wage = 150, .guestsPerWorker = 4}};
+    .staff = {.shiftStarts = {Hour(8)}, .shifts = 1, .lengthMinutes = 720, .wage = 140, .guestsPerWorker = 12}};
 constexpr VenueRules kBlackMarket{.label = "black market",
                                   .opensAt = Hour(22),
                                   .closesAt = Hour(5),
@@ -188,7 +203,7 @@ constexpr VenueRules kCustoms{.label = "customs",
                               .staff = {}};
 
 constexpr std::array kVenueKinds{RoomKind::Bar,         RoomKind::Diner,
-                                 RoomKind::ChargingBay, RoomKind::RepairShop,
+                                 RoomKind::ChargingBay, RoomKind::RepairWard, RoomKind::Ward,
                                  RoomKind::Arcade,      RoomKind::Shop,
                                  RoomKind::Clinic,      RoomKind::BlackMarket,
                                  RoomKind::Cinema,      RoomKind::Theater};
@@ -209,15 +224,17 @@ constexpr std::array<std::string_view, 6> kDinerNames{
 constexpr std::array<std::string_view, 5> kChargingNames{
     "Volt Station", "Juice Bay", "Amp Dock", "Live Wire", "Spark Lot"};
 constexpr std::array<std::string_view, 5> kRepairNames{
-    "Fix-It Clinic", "Servo Surgeons", "Bolt & Patch", "Joint Works",
+    "Outpatients", "Servo Ward", "Joint Ward", "Quick Repairs",
     "Steady Hands"};
+constexpr std::array<std::string_view, 4> kWardNames{
+    "Chassis Ward", "Mercy Ward", "St. Solder's Ward", "Overhaul Ward"};
 constexpr std::array<std::string_view, 5> kArcadeNames{
     "Pixel Den", "Glitch Arcade", "Retro Grid", "High Score", "Bit Pit"};
 constexpr std::array<std::string_view, 5> kShopNames{
     "Parts Bazaar", "Chrome Goods", "Circuit Mart", "Spare Me",
     "Gear Exchange"};
 constexpr std::array<std::string_view, 4> kClinicNames{
-    "Chassis General", "Mercy Mechanics", "St. Solder's", "Overhaul Ward"};
+    "Fix-It Clinic", "Servo Surgeons", "Bolt & Patch", "Spare Limbs"};
 constexpr std::array<std::string_view, 4> kBlackMarketNames{
     "The Back Door", "Grey Parts", "Under the Bridge", "No Questions"};
 constexpr std::array<std::string_view, 4> kCinemaNames{
@@ -271,8 +288,10 @@ const VenueRules* FindVenueRules(RoomKind kind) noexcept {
             return &kDiner;
         case RoomKind::ChargingBay:
             return &kChargingBay;
-        case RoomKind::RepairShop:
-            return &kRepairShop;
+        case RoomKind::RepairWard:
+            return &kRepairWard;
+        case RoomKind::Ward:
+            return &kWard;
         case RoomKind::Arcade:
             return &kArcade;
         case RoomKind::Shop:
@@ -322,7 +341,9 @@ bool CanVisit(RoomKind kind) noexcept { return FindVenueRules(kind) != nullptr; 
 
 bool IsVenue(RoomKind kind) noexcept { return CanVisit(kind) && kind != RoomKind::Square && kind != RoomKind::Customs; }
 
-bool IsHallKind(RoomKind kind) noexcept { return kind == RoomKind::Cinema || kind == RoomKind::Theater; }
+bool IsHallKind(RoomKind kind) noexcept { return kind == RoomKind::Cinema || kind == RoomKind::Theater || IsWard(kind); }
+
+bool IsWard(RoomKind kind) noexcept { return kind == RoomKind::RepairWard || kind == RoomKind::Ward; }
 
 std::optional<RoomKind> HallKindOf(BuildingStyle style) noexcept {
     switch (style) {
@@ -368,8 +389,10 @@ std::span<const std::string_view> VenueNames(RoomKind kind) noexcept {
             return kDinerNames;
         case RoomKind::ChargingBay:
             return kChargingNames;
-        case RoomKind::RepairShop:
+        case RoomKind::RepairWard:
             return kRepairNames;
+        case RoomKind::Ward:
+            return kWardNames;
         case RoomKind::Arcade:
             return kArcadeNames;
         case RoomKind::Shop:

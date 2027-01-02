@@ -15,7 +15,7 @@ struct Needs {
     static constexpr std::int32_t kMax = 1000;
 
     std::int32_t charge{800};     // Battery.
-    std::int32_t condition{800};  // Wear and tear; repaired at repair shops.
+    std::int32_t condition{800};  // Wear and tear; repaired at hospitals.
     std::int32_t social{800};     // Company of other robots.
     std::int32_t fun{800};        // Entertainment.
 };
@@ -70,8 +70,11 @@ struct VenueRules {
 }
 // Whether it is a business: prices, firms, closing and founding ask this.
 [[nodiscard]] bool IsVenue(RoomKind kind) noexcept;
-// Whether it is a hall of a venue building, a cinema's or a theater's, which
-// stands nowhere else; and the hall kind of a building's style, if it has one.
+// A hospital's rooms for patients.
+// REQ-369
+[[nodiscard]] bool IsWard(RoomKind kind) noexcept;
+// Whether it is a hall of a venue building, a cinema's or a theater's, or a
+// ward, which stand nowhere else; and the hall kind of a building's style, if it has one.
 // REQ-254
 [[nodiscard]] bool IsHallKind(RoomKind kind) noexcept;
 [[nodiscard]] std::optional<RoomKind> HallKindOf(BuildingStyle style) noexcept;

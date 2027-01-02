@@ -196,10 +196,10 @@ TEST(StagedLife, WorkersClockInOnTimeAndRestBeforeEveryShift) {
 
 // A robot low on one need gets it back. Charge fills at home while it
 // rests; the others need their venue, and a visit there ends with more of the
-// need than it began with: a repair shop for condition, a bar for company, an
+// need than it began with: an outpatient ward for condition, a bar for company, an
 // arcade for fun. While the venue is open the need never runs out. Each case
-// runs from its venue's opening to its closing (the charging bay never
-// closes); a robot whose only company is a bar is alone the rest of the day.
+// runs from its venue's opening to its closing (the charging bay and the
+// ward never close); a robot whose only company is a bar is alone the rest of the day.
 TEST(StagedLife, ARobotLowOnANeedGetsItBack) {
     struct Case {
         sim::RoomKind venue;
@@ -209,7 +209,7 @@ TEST(StagedLife, ARobotLowOnANeedGetsItBack) {
         sim::Tick open;   // Hours.
     };
     const Case cases[] = {{sim::RoomKind::ChargingBay, &sim::Needs::charge, false, 7, 24},
-                          {sim::RoomKind::RepairShop, &sim::Needs::condition, true, 7, 14},
+                          {sim::RoomKind::RepairWard, &sim::Needs::condition, true, 7, 24},
                           {sim::RoomKind::Bar, &sim::Needs::social, true, 17, 10},
                           {sim::RoomKind::Arcade, &sim::Needs::fun, true, 10, 18}};
     staged::ForEachSeed(10, [&](std::uint64_t seed) {

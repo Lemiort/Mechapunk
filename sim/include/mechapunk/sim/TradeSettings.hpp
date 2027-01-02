@@ -46,7 +46,9 @@ struct ItemSettings {
     std::int64_t homeCoolant{2};
     std::int64_t homeBatteries{1};
 
-    // Of each hand, legs and torso in each style, what a clinic keeps.
+    // Of each hand, legs and torso in each style, what a treatment ward keeps,
+    // and a clinic in reserve.
+    std::int64_t partsPerWard{1};
     std::int64_t partsPerClinic{1};
 
     // What a visit does for a guest who found nothing left, in percent.

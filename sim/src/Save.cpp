@@ -65,7 +65,7 @@ struct glz::meta<mechapunk::sim::RoomKind> {
     using enum mechapunk::sim::RoomKind;
     static constexpr auto value = enumerate(
         "apartment", Apartment, "workspace", Workspace, "bar", Bar, "diner",
-        Diner, "chargingBay", ChargingBay, "repairShop", RepairShop, "arcade",
+        Diner, "chargingBay", ChargingBay, "repairWard", RepairWard, "ward", Ward, "arcade",
         Arcade, "shop", Shop, "clinic", Clinic, "blackMarket", BlackMarket, "cinema", Cinema, "theater", Theater, "vacantStore",
         VacantStore, "policeStation", PoliceStation, "crewRoom", CrewRoom,
         "siteOffice", SiteOffice, "civicOffice", CivicOffice, "stationHall",
@@ -244,7 +244,7 @@ template <>
 struct glz::meta<mechapunk::sim::ItemPlace> {
     using enum mechapunk::sim::ItemPlace;
     static constexpr auto value =
-        enumerate("room", Room, "held", Held, "inside", Inside, "worn", Worn);
+        enumerate("room", Room, "held", Held, "inside", Inside, "worn", Worn, "kept", Kept);
 };
 namespace mechapunk::sim {
 

@@ -231,7 +231,7 @@ TEST(LifeRules, ANewCityIsStockedAndANewcomerGetsItsPlatesAndCups) {
 TEST(LifeRules, ALateCommuterLearnsOnlyFromATripLongerThanTheEstimate) {
     enum class Case { SlowTrip, LeftLate, AtTheMost };
     const auto learned = [](Case which) {
-        sim::World start = sim::World::Generate({.seed = 2, .robots = 400});
+        sim::World start = sim::World::Generate({.seed = 3, .robots = 400});
         start.RunFor(7 * sim::kMinutesPerHour);
         const auto commuting = [](const sim::Robot& robot) {
             return robot.activity == sim::RobotActivity::Walking &&

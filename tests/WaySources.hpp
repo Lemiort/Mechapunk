@@ -121,7 +121,7 @@ inline const sim::Room* SimRoomOf(const sim::Building& building, const RoomPlan&
 
 inline constexpr std::array kFilledStores{
     sim::RoomKind::Bar,        sim::RoomKind::Diner,  sim::RoomKind::Shop,
-    sim::RoomKind::ChargingBay, sim::RoomKind::RepairShop, sim::RoomKind::Arcade,
+    sim::RoomKind::ChargingBay, sim::RoomKind::Arcade,
     sim::RoomKind::Clinic,     sim::RoomKind::BlackMarket, sim::RoomKind::VacantStore};
 
 inline constexpr std::array kFilledTrades{"Smelting", "Assembly", "Service",

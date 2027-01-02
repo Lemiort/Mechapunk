@@ -90,6 +90,8 @@ TEST(City, BuildingsHaveFloorsAndRooms) {
                 // A mall's shop and kiosk units are venues (task Z, step Z3).
                 EXPECT_TRUE(sim::IsVenue(room.kind)) << room.name;
                 venueKinds.insert(room.kind);
+            } else if (building.style == sim::BuildingStyle::Hospital && sim::IsWard(room.kind)) {
+                venueKinds.insert(room.kind);  // REQ-369
             } else {
                 EXPECT_EQ(room.kind, sim::RoomKind::Workspace);
             }

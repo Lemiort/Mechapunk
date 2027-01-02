@@ -225,13 +225,13 @@ void World::UpdateNeeds() {
                                            ? UnservedEffects(effects, state_.settings.items.outOfStockPercent)
                                            : effects);
                     // REQ-089
-                    if (venue->room->kind == RoomKind::Clinic) {
+                    if (venue->room->kind == RoomKind::Ward) {
                         const std::int32_t wearBefore = robot.wear;
-                        robot.wear = std::max(robot.wear - static_cast<std::int32_t>(state_.settings.behaviour.clinicWearRepair) * kPeriodScale, 0);
-                        // The head and the torso follow the wear the clinic
+                        robot.wear = std::max(robot.wear - static_cast<std::int32_t>(state_.settings.behaviour.wardWearRepair) * kPeriodScale, 0);
+                        // The head and the torso follow the wear the ward
                         // takes away: a dodgy part that pushed wear to
                         // `kMaxWear` one morning must not leave a destroyed
-                        // head behind once the clinic has repaired that wear,
+                        // head behind once the ward has repaired that wear,
                         // so the robot still dies when and only when its wear
                         // is all used up (task L, step L3a).
                         MendBody(robot, wearBefore - robot.wear);

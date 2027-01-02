@@ -55,7 +55,7 @@ std::vector<std::string> BodySentences(const RobotFrame& robot, const sim::BodyS
     std::vector<std::string> said;
     const sim::PartState& legs = sim::Part(robot.body, sim::BodyPart::Legs);
     if (legs.lost) {
-        said.emplace_back("has no legs: crawls, five times slower, and only to a clinic");
+        said.emplace_back("has no legs: crawls, five times slower, and only to a hospital or a clinic");
     } else if (legs.condition <= body.brokenLegsCondition) {
         said.emplace_back("legs are broken: only the metro and short walks");
     }

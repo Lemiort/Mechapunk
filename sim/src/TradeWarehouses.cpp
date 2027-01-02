@@ -18,7 +18,7 @@
 namespace mechapunk::sim {
 namespace {
 
-// The parts clinics fit.
+// The parts hospitals and clinics fit.
 bool IsFitted(const Design& design) {
     return design.slot == WardrobeSlot::Torso || design.slot == WardrobeSlot::LeftHand ||
            design.slot == WardrobeSlot::RightHand || design.slot == WardrobeSlot::Legs;

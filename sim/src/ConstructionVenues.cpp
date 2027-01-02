@@ -86,14 +86,27 @@ std::vector<SpecialSite> VenueSitesWanted(const WorldState& state, const RoomInd
 
 std::optional<SpecialSite> SpecialWorkplaceWanted(const WorldState& state, Pcg32& random) {
     // A mall's jobs are its shops', and it is raised for its visitors; a metro
-    // depot comes with its line, a warehouse when it pays (REQ-330).
+    // depot comes with its line, a warehouse when it pays (REQ-330), a hospital
+    // when the robots are short of beds (REQ-369).
+    const auto apart = [](BuildingStyle style) {
+        return style == BuildingStyle::Mall || style == BuildingStyle::Warehouse || style == BuildingStyle::Hospital;
+    };
     std::int64_t workplaces = 0;
+    std::int64_t beds = 0;
+    bool hospitalSite = false;
     for (const Building& building : state.city.buildings) {
-        workplaces += building.kind == BuildingKind::Workplace && building.style != BuildingStyle::Mall &&
-                              building.style != BuildingStyle::Warehouse &&
-                              !IsDepot(building)
-                          ? 1
-                          : 0;
+        workplaces += building.kind == BuildingKind::Workplace && !apart(building.style) && !IsDepot(building) ? 1 : 0;
+        std::int64_t here = 0;
+        for (const Room& room : building.rooms) {
+            // An empty room of a hospital opens as a ward when it is wanted.
+            const bool empty = building.style == BuildingStyle::Hospital && room.kind == RoomKind::VacantStore;
+            here += IsWard(room.kind) || empty ? room.capacity : 0;
+        }
+        beds += here;
+        hospitalSite = hospitalSite || (building.style == BuildingStyle::Hospital && here == 0);
+    }
+    if (!hospitalSite && beds * city_build::kResidentsPerBed < std::ssize(state.robots)) {
+        return SiteOf(*TypeOf(BuildingStyle::Hospital), state.settings.construction);
     }
     std::int64_t types = 0;
     std::int64_t special = 0;
@@ -101,7 +114,7 @@ std::optional<SpecialSite> SpecialWorkplaceWanted(const WorldState& state, Pcg32
     std::vector<const WorkplaceType*> scarcest;
     std::int64_t specialTypes = 0;
     for (const WorkplaceType& type : kWorkplaceTypes) {
-        if (type.venue && (type.venue->style == BuildingStyle::Mall || type.venue->style == BuildingStyle::Warehouse)) {
+        if (type.venue && apart(type.venue->style)) {
             continue;
         }
         ++types;
@@ -149,6 +162,9 @@ void World::FinishSpecialSite(Building& building) {
         if (building.style == BuildingStyle::Warehouse) {
             StaffWarehouse(building, state_.settings.goods);
         }
+        if (building.style == BuildingStyle::Hospital) {
+            opening = city_build::HospitalRooms(building.rooms.size());
+        }
     }
     if (const auto* type = construction::TypeOf(building.style)) {
         building.shift = type->shift;
@@ -157,9 +173,10 @@ void World::FinishSpecialSite(Building& building) {
         building.rooms.push_back(office);  // A corner shop's plan may cut no workspace.
     }
     building.rooms.front().id = office.id;
-    for (Room& room : building.rooms) {
+    for (std::size_t index = 0; index < building.rooms.size(); ++index) {
+        Room& room = building.rooms[index];
         room.owner = office.owner;
-        if (!opening.empty()) {
+        if (index < opening.size() && opening[index] != RoomKind::Workspace) {
             room.kind = RoomKind::VacantStore;
             room.name = office.name;
         }
@@ -167,7 +184,9 @@ void World::FinishSpecialSite(Building& building) {
     IndexRooms();
     // A hall or a shop nobody can pay for stays empty; `ReviewUnits` tries again.
     for (std::size_t index = 0; index < opening.size(); ++index) {
-        OpenUnit(building.rooms[index], opening[index]);
+        if (opening[index] != RoomKind::Workspace) {
+            OpenUnit(building.rooms[index], opening[index]);
+        }
     }
 }
 

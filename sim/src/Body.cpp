@@ -1,6 +1,6 @@
 // The parts of a robot's body: how to name one, the cap that ties the head
 // and the torso to the robot's lasting damage, and the mend that follows the
-// wear a clinic takes away.
+// wear a hospital takes away.
 #include "mechapunk/sim/Body.hpp"
 
 #include <algorithm>
@@ -48,7 +48,7 @@ void CapBody(Robot& robot) noexcept {
 void MendBody(Robot& robot, std::int32_t wearTaken) noexcept {
     // The cap the wear now allows, then as much of the taken wear back as
     // reaches it: a part damaged beyond what the wear explains is mended only
-    // by the amount the clinic actually worked.
+    // by the amount the ward actually worked.
     const std::int32_t cap = std::max<std::int32_t>(0, kMaxWear - robot.wear);
     for (const BodyPart part : kCappedParts) {
         PartState& state = Part(robot.body, part);
@@ -116,7 +116,7 @@ void PutDown(Robot& robot, HeldItem first, HeldItem second) {
 }
 
 void MendParts(Robot& robot, RoomKind venue, std::int32_t amount) noexcept {
-    if (venue == RoomKind::RepairShop) {
+    if (venue == RoomKind::RepairWard) {
         PartState* worst = nullptr;
         for (const BodyPart part : {BodyPart::LeftHand, BodyPart::RightHand, BodyPart::Legs}) {
             PartState& state = Part(robot.body, part);
@@ -127,7 +127,7 @@ void MendParts(Robot& robot, RoomKind venue, std::int32_t amount) noexcept {
         if (worst != nullptr) {
             worst->condition = std::min(kWholePart, worst->condition + amount);
         }
-    } else if (venue == RoomKind::Clinic) {
+    } else if (venue == RoomKind::Ward) {
         const std::int32_t cap = std::max<std::int32_t>(0, kMaxWear - robot.wear);
         for (const BodyPart part : kCappedParts) {
             PartState& state = Part(robot.body, part);

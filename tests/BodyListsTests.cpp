@@ -85,5 +85,5 @@ TEST(BodyLists, TheSentencesSayWhatTheBodyMeans) {
     const RobotFrame crawling = FrameOf(settings, [](RobotFrame& robot) {
         sim::Part(robot.body, sim::BodyPart::Legs).lost = true;
     });
-    EXPECT_TRUE(Says(BodySentences(crawling, settings.body), "only to a clinic"));
+    EXPECT_TRUE(Says(BodySentences(crawling, settings.body), "only to a hospital or a clinic"));
 }

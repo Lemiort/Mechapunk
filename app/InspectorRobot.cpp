@@ -215,7 +215,7 @@ void DrawWear(const RobotFrame& robot) {
         ImGui::PopStyleColor();
     }
     ImGui::SetItemTooltip(
-        "Lasting damage. Condition can't go above %d; clinics take some wear "
+        "Lasting damage. Condition can't go above %d; hospitals take some wear "
         "away, and at %d the robot is scrapped.",
         sim::kMaxWear - robot.wear, sim::kMaxWear);
 }

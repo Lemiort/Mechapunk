@@ -15,6 +15,7 @@
 #include <utility>
 #include <vector>
 
+#include "CityFitOut.hpp"
 #include "CityInternal.hpp"
 #include "mechapunk/sim/Land.hpp"
 #include "mechapunk/sim/Metro.hpp"
@@ -143,6 +144,7 @@ City GenerateAt(const CityParams& params, Pcg32& random, EntityIdAllocator& ids,
             MakeSeedDormitory(params, random, city, land, ids, middle));
         city.buildings.push_back(MakeSeedWorkshop(params, random, city, land,
                                                   ids, NodeId{middle.value + 1}));
+        city.buildings.push_back(MakeSeedHospital(params, city, land, ids, middle));
         ++habitats;
     }
     std::uint64_t dormBeds = 0;
@@ -195,17 +197,52 @@ City GenerateAt(const CityParams& params, Pcg32& random, EntityIdAllocator& ids,
         }
     }
 
-    // The courier depots a city starts with, in empty units first, else in a
-    // store of each habitat from the last one back that is not the only one of
-    // its kind. A seed town's dormitory has its own.
-    // REQ-325
-    const std::int64_t courierDepots = seedTown ? 0 : DepotsFor(params.delivery, params.residents);
+    // A clinic for every 2500 robots and at least one, each in the store of a
+    // habitat that is not the only one of its kind. A seed town opens its own.
+    // REQ-370
     std::map<RoomKind, int> stores;
     for (const Building& building : city.buildings) {
         for (const Room& room : building.rooms) {
             ++stores[room.kind];
         }
     }
+    const auto makeClinic = [&](Room& room) {
+        --stores[room.kind];
+        ++stores[RoomKind::Clinic];
+        const VenueRules& rules = *FindVenueRules(RoomKind::Clinic);
+        const auto names = VenueNames(RoomKind::Clinic);
+        room.kind = RoomKind::Clinic;
+        room.name = std::string{names[random.UniformInt(0, static_cast<std::uint32_t>(names.size() - 1))]};
+        room.capacity = random.UniformInt(rules.minCapacity, rules.maxCapacity);
+    };
+    std::uint32_t clinics = seedTown ? 0 : std::max<std::uint32_t>(1, params.residents / 2500);
+    for (Building& building : city.buildings) {
+        for (Room& room : building.rooms) {
+            if (clinics > 0 && building.kind == BuildingKind::Habitat && room.floor == 0 && IsVenue(room.kind) && stores[room.kind] > 1) {
+                --clinics;
+                makeClinic(room);
+                break;
+            }
+        }
+    }
+
+    // With no store to spare the first one takes an empty unit, else any store.
+    for (const bool vacant : {true, false}) {
+        for (Building& building : city.buildings) {
+            for (Room& room : building.rooms) {
+                if (!seedTown && stores[RoomKind::Clinic] == 0 && building.kind == BuildingKind::Habitat && room.floor == 0 &&
+                    (vacant ? room.kind == RoomKind::VacantStore : IsVenue(room.kind))) {
+                    makeClinic(room);
+                }
+            }
+        }
+    }
+
+    // The courier depots a city starts with, in empty units first, else in a
+    // store of each habitat from the last one back that is not the only one of
+    // its kind. A seed town's dormitory has its own.
+    // REQ-325
+    const std::int64_t courierDepots = seedTown ? 0 : DepotsFor(params.delivery, params.residents);
     std::int64_t opened = 0;
     const auto turn = [&](Building& building, bool emptyOnly) {
         for (Room& room : building.rooms) {
@@ -232,9 +269,19 @@ City GenerateAt(const CityParams& params, Pcg32& random, EntityIdAllocator& ids,
             stand(std::move(warehouse));
         }
     }
-    while (!seedTown && jobs < params.residents) {
-        Building workplace =
-            MakeWorkplace(params, random, city, land, ids, typeCounts);
+    // The hospitals come first, one and then as many as give every
+    // `kResidentsPerBed` robots a bed.
+    // REQ-369
+    std::uint32_t beds = 0;
+    const std::uint32_t bedsWanted = std::max(1U, params.residents / kResidentsPerBed);
+    while (!seedTown && (beds < bedsWanted || jobs < params.residents)) {
+        Building workplace = MakeWorkplace(params, random, city, land, ids, typeCounts,
+                                           beds < bedsWanted ? std::optional{BuildingStyle::Hospital} : std::nullopt);
+        for (const Room& room : workplace.rooms) {
+            beds += IsWard(room.kind) ? room.capacity : 0;
+        }
+        // A small town's hospital leaves half of the jobs to other trades.
+        const std::uint32_t others = jobs;
         for (const Room& room : workplace.rooms) {
             // A venue's jobs are its staff, a shift's worth for every
             // `guestsPerWorker` places (task Z, step Z3), not its guests.
@@ -243,6 +290,9 @@ City GenerateAt(const CityParams& params, Pcg32& random, EntityIdAllocator& ids,
                         ? staff->shifts * std::max<std::uint32_t>(
                                               1, room.capacity / staff->guestsPerWorker)
                         : room.capacity;
+        }
+        if (workplace.style == BuildingStyle::Hospital) {
+            jobs = std::max(others, std::min(jobs, params.residents / 2));
         }
         measure();
         stand(std::move(workplace));

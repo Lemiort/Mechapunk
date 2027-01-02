@@ -6,8 +6,10 @@
 // construction site on its last night (ConstructionVenues.cpp).
 
 #include <array>
+#include <cstddef>
 #include <cstdint>
 #include <optional>
+#include <string>
 #include <string_view>
 #include <vector>
 
@@ -17,11 +19,10 @@
 namespace mechapunk::sim::city_build {
 
 // Store kinds in the order habitats get them, the ones robots cannot do
-// without first, so even a small city can repair and charge its robots.
+// without first, so even a small city can charge its robots.
 inline constexpr std::array kStoreOrder{
-    RoomKind::RepairShop, RoomKind::ChargingBay, RoomKind::Diner,
-    RoomKind::Clinic,     RoomKind::Bar,         RoomKind::Arcade,
-    RoomKind::Shop,       RoomKind::BlackMarket};
+    RoomKind::ChargingBay, RoomKind::Diner, RoomKind::Bar,
+    RoomKind::Arcade,      RoomKind::Shop,  RoomKind::BlackMarket};
 
 // Puts the workspaces on the plan's open zones (task S5c): one room per
 // zone, in plan order, of the zone's capacity - and only as many zones per
@@ -30,6 +31,23 @@ inline constexpr std::array kStoreOrder{
 // rooms together cover what generation asked.
 void PlaceWorkspaces(Building& building, std::string_view workspace,
                      EntityIdAllocator& ids, std::uint32_t deskArea);
+
+// The robots a hospital bed serves: at two or three turns a day it is busy and
+// not overrun.
+// REQ-369
+inline constexpr std::uint32_t kResidentsPerBed = 7;
+
+// What each of a hospital's `count` rooms is for: five in seven are patients'
+// wards, every third of them for outpatients and the others for treatment, at
+// least one of each; the rest are workspaces.
+// REQ-369
+[[nodiscard]] std::vector<RoomKind> HospitalRooms(std::size_t count);
+
+// Turns a hospital's workspaces into what `HospitalRooms` says.
+void PlaceWards(Building& building);
+
+// The name of the ward in the building's room `number`, counted from 1.
+[[nodiscard]] std::string WardName(RoomKind kind, std::size_t number);
 
 // A place for a store in a mall: every shop unit of its plan and every kiosk of
 // its food court (task Z, step Z3), the kinds taken in `kStoreOrder` from a

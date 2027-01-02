@@ -18,9 +18,10 @@ WindowRoom WindowRoomOfKind(sim::RoomKind kind, sim::ApartmentClass apartment) {
         case RoomKind::CivicOffice:
         case RoomKind::Customs:
         case RoomKind::CourierDepot:
+        case RoomKind::RepairWard:  // A hospital is lit alike all over.
+        case RoomKind::Ward:
             return WindowRoom::Office;
         case RoomKind::Shop:
-        case RoomKind::RepairShop:
         case RoomKind::Clinic:
         case RoomKind::BlackMarket:
             return WindowRoom::Shop;

@@ -304,10 +304,10 @@ TEST(Body, HurtBodyHurtsOnePartPickedWithoutADraw) {
     EXPECT_FALSE(sim::Part(head.body, sim::BodyPart::Head).lost);
 }
 
-// A robot with lost legs crawls to a clinic and goes nowhere else for its
+// A robot with lost legs crawls to a hospital or a clinic and goes nowhere else for its
 // outings (step L8); a town of healthy robots visits every kind of venue.
 // REQ-061
-TEST(Body, RobotsWithoutLegsOnlyGoToClinics) {
+TEST(Body, RobotsWithoutLegsOnlyGoWhereTheyGetNewOnes) {
     sim::WorldState state = sim::World::Generate({.seed = 5, .robots = 1000}).State();
     for (sim::Robot& robot : state.robots) {
         sim::PartState& legs = sim::Part(robot.body, sim::BodyPart::Legs);
@@ -327,7 +327,7 @@ TEST(Body, RobotsWithoutLegsOnlyGoToClinics) {
         }
         const auto room = crawling->Rooms().Find(event.room);
         ASSERT_TRUE(room.has_value());
-        ++(room->room->kind == sim::RoomKind::Clinic ? clinicVisits : otherVisits);
+        ++(room->room->kind == sim::RoomKind::Clinic || room->room->kind == sim::RoomKind::Ward ? clinicVisits : otherVisits);
     });
     crawling->RunFor(3 * sim::kMinutesPerDay);
     EXPECT_EQ(otherVisits, 0U);
@@ -560,11 +560,11 @@ Visit AtAVenue(sim::RoomKind kind, const std::function<void(sim::WorldState&, si
 }
 }  // namespace
 
-// A clinic fits a lost hand as good as new, for the price (step L12), and the
+// A hospital fits a lost hand as good as new, for the price (step L12), and the
 // money adds up.
-// REQ-065
-TEST(Body, AClinicFitsANewHand) {
-    Visit visit = AtAVenue(sim::RoomKind::Clinic, [](sim::WorldState& state, sim::Robot& robot) {
+// REQ-065 REQ-369
+TEST(Body, AHospitalFitsANewHand) {
+    Visit visit = AtAVenue(sim::RoomKind::Ward, [](sim::WorldState& state, sim::Robot& robot) {
         sim::SetCredits(state, robot, 5000);
         sim::Part(robot.body, sim::BodyPart::RightHand).lost = true;
         sim::Part(robot.body, sim::BodyPart::RightHand).condition = 0;
@@ -580,8 +580,10 @@ TEST(Body, AClinicFitsANewHand) {
     EXPECT_TRUE(sim::ValidateEconomy(visit.world.State()));
 }
 
-// The black market sells a used part: cheaper, and worn from the start.
-TEST(Body, TheBlackMarketSellsAUsedHand) {
+// The black market sells a used part, cheaper and worn from the start, and a
+// clinic fits it for its fee.
+// REQ-370
+TEST(Body, AClinicFitsTheHandBoughtAtTheBlackMarket) {
     Visit visit = AtAVenue(sim::RoomKind::BlackMarket, [](sim::WorldState& state, sim::Robot& robot) {
         sim::SetCredits(state, robot, 5000);
         sim::Part(robot.body, sim::BodyPart::LeftHand).lost = true;
@@ -604,16 +606,64 @@ TEST(Body, TheBlackMarketSellsAUsedHand) {
     visit.world.RunFor(2);
     const sim::Robot* robot = visit.world.FindRobot(visit.robot);
     ASSERT_TRUE(robot != nullptr);
-    EXPECT_FALSE(sim::Part(robot->body, sim::BodyPart::LeftHand).lost);
-    EXPECT_EQ(Condition(*robot, sim::BodyPart::LeftHand), 700);
+    EXPECT_TRUE(sim::Part(robot->body, sim::BodyPart::LeftHand).lost) << "the market fits nothing";
+    const auto kept = [](const sim::World& world) {
+        return std::ranges::count(world.State().items, sim::ItemPlace::Kept, &sim::Item::place);
+    };
+    EXPECT_EQ(kept(visit.world), 1);
     EXPECT_TRUE(sim::ValidateEconomy(visit.world.State()));
+    EXPECT_TRUE(sim::ValidateWorldState(visit.world.State()));
+
+    sim::WorldState state = visit.world.State();
+    sim::Robot& patient = *std::ranges::find(state.robots, visit.robot, &sim::Robot::id);
+    const sim::Room& clinic = *visit.world.Rooms().RoomsOfKind(sim::RoomKind::Clinic).front().room;
+    patient.activity = sim::RobotActivity::Walking;
+    patient.destination = clinic.id;
+    patient.departedAt = state.tick;
+    patient.nextActionAt = state.tick + 1;
+    WalksForAWhile(patient, state.city);
+    const std::int64_t before = patient.credits + patient.savings;
+    auto world = sim::World::FromState(std::move(state));
+    ASSERT_TRUE(world.has_value()) << world.error();
+    world->RunFor(2);
+    const sim::Robot& fitted = *world->FindRobot(visit.robot);
+    EXPECT_FALSE(sim::Part(fitted.body, sim::BodyPart::LeftHand).lost);
+    EXPECT_EQ(Condition(fitted, sim::BodyPart::LeftHand), 700);
+    EXPECT_EQ(kept(*world), 0);
+    EXPECT_LT(before - fitted.credits - fitted.savings, sim::BodySettings{}.newPartPrice) << "only the fee";
+    EXPECT_TRUE(sim::ValidateEconomy(world->State()));
+    EXPECT_TRUE(sim::ValidateWorldState(world->State()));
+}
+
+// Without a part of its own the robot gets one of the clinic's few, for more
+// than a new one costs in a hospital; a whole robot gets nothing and pays
+// nothing.
+// REQ-370
+TEST(Body, AClinicSellsFromItsReserve) {
+    EXPECT_GT(sim::BodySettings{}.reservePartPrice, sim::BodySettings{}.newPartPrice);
+    for (const bool lost : {true, false}) {
+        std::int64_t before = 0;
+        Visit visit = AtAVenue(sim::RoomKind::Clinic, [&](sim::WorldState& state, sim::Robot& robot) {
+            sim::SetCredits(state, robot, 5000);
+            sim::Part(robot.body, sim::BodyPart::LeftHand) = {.condition = lost ? 0 : 900, .lost = lost};
+            before = robot.credits + robot.savings;
+        });
+        visit.world.RunFor(2);
+        const sim::Robot& robot = *visit.world.FindRobot(visit.robot);
+        const std::int64_t paid = before - robot.credits - robot.savings;
+        EXPECT_FALSE(sim::Part(robot.body, sim::BodyPart::LeftHand).lost);
+        EXPECT_EQ(visit.world.State().today.partsFitted, lost ? 1 : 0);
+        EXPECT_EQ(paid > sim::BodySettings{}.reservePartPrice, lost) << paid;
+        EXPECT_EQ(paid == 0, !lost) << paid;
+        EXPECT_TRUE(sim::ValidateEconomy(visit.world.State()));
+    }
 }
 
 // A worn robot that can pay has its torso exchanged: wear falls by what the
 // surgery removes, the torso is as good as the new wear allows, the head keeps
 // its condition, and the visit takes the surgery's minutes.
 TEST(Body, TorsoSurgeryGivesANewTorso) {
-    Visit visit = AtAVenue(sim::RoomKind::Clinic, [](sim::WorldState& state, sim::Robot& robot) {
+    Visit visit = AtAVenue(sim::RoomKind::Ward, [](sim::WorldState& state, sim::Robot& robot) {
         sim::SetCredits(state, robot, 5000);
         robot.wear = 800;
         sim::CapBody(robot);
@@ -630,10 +680,10 @@ TEST(Body, TorsoSurgeryGivesANewTorso) {
     EXPECT_TRUE(sim::ValidateWorldState(visit.world.State()));
 }
 
-// A repair shop mends the worst of the hands and the legs while the robot stays.
+// An outpatient ward mends the worst of the hands and the legs while the robot stays.
 // REQ-065
-TEST(Body, ARepairShopMendsTheWorstLimb) {
-    Visit visit = AtAVenue(sim::RoomKind::RepairShop, [](sim::WorldState& state, sim::Robot& robot) {
+TEST(Body, AnOutpatientWardMendsTheWorstLimb) {
+    Visit visit = AtAVenue(sim::RoomKind::RepairWard, [](sim::WorldState& state, sim::Robot& robot) {
         sim::SetCredits(state, robot, 5000);
         sim::Part(robot.body, sim::BodyPart::Legs).condition = 300;
         sim::Part(robot.body, sim::BodyPart::LeftHand).condition = 800;

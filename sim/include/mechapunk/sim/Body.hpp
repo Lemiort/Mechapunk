@@ -19,6 +19,9 @@ enum class RoomKind : std::uint8_t;
 // REQ-056
 enum class BodyPart : std::uint8_t { Head, Torso, LeftHand, RightHand, Legs };
 
+// The parts that can be lost and replaced, the most wanted first.
+inline constexpr std::array kLimbs{BodyPart::Legs, BodyPart::LeftHand, BodyPart::RightHand};
+
 // What a robot can carry in a hand: one item per working hand. A courier's
 // load takes them all.
 enum class HeldItem : std::uint8_t { Shopping, Parcel, Baton, Tool, Load };
@@ -58,12 +61,12 @@ struct Body {
 // already worse than the cap stays worse.
 void CapBody(Robot& robot) noexcept;
 
-// A clinic that takes lasting damage away gives the head and the torso back
+// A ward that takes lasting damage away gives the head and the torso back
 // the same amount of condition, never more than the cap allows: the basic
-// parts follow wear in both directions, while damage the clinic has not reached
+// parts follow wear in both directions, while damage the ward has not reached
 // stays. Without this the head would remember the worst wear a robot ever
 // reached, and a robot whose dodgy part pushed wear to `kMaxWear` one morning
-// would die the night a clinic had already repaired that wear - the day the
+// would die the night a ward had already repaired that wear - the day the
 // wear rule let it live (task L, step L3a). Repairing a hand or a leg is
 // step L12's rule and gives nothing back here.
 void MendBody(Robot& robot, std::int32_t wearTaken) noexcept;
@@ -89,9 +92,9 @@ void PickUp(Robot& robot, HeldItem item, const BodySettings& settings);
 // Puts down everything the robot holds of these two kinds.
 void PutDown(Robot& robot, HeldItem first, HeldItem second);
 
-// What a stay of ten minutes at a venue of this kind mends (step L12): at a
-// repair shop the worst of the hands and legs, at a clinic the head and the
-// torso, up to what the robot's wear allows.
+// What a stay of ten minutes at a venue of this kind mends (step L12): at an
+// outpatient ward the worst of the hands and legs, in a treatment ward the
+// head and the torso, up to what the robot's wear allows.
 void MendParts(Robot& robot, RoomKind venue, std::int32_t amount) noexcept;
 
 // What a walk costs for these legs, in percent of the minutes a healthy robot

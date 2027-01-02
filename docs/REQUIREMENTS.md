@@ -24,7 +24,7 @@ Code and tests carry bare tags (`// REQ-XXX` in C++, `# REQ-XXX` in scripts); `r
 | `requirements/economy-and-banks.md` | Money, newcomers' savings, founding, banks, the price index and the policy rate. | REQ-046, 047, 052..054 |
 | `requirements/businesses-and-venues.md` | Venue business life-cycles: the founder robots and firms, and the open business steps. | REQ-183..189, 243..252 |
 | `requirements/gangs-and-crime.md` | Gangs, joining, robbery, arrests, officers, gang fights, crime statistics. | REQ-007..018 |
-| `requirements/robots-and-bodies.md` | Robot behaviour and needs, body parts and injuries, items, the tick rhythm. | REQ-056..067, 089..091, 102..108, 262, 263 |
+| `requirements/robots-and-bodies.md` | Robot behaviour and needs, body parts and injuries, items, the tick rhythm. | REQ-056..067, 089..091, 102..108, 262, 263, 369, 370 |
 | `requirements/rendering-and-weather.md` | The inside cutaway, screen-space reflections, the wet look, noir weather, sign ads. | REQ-133..139, 202..209, 213..218, 332 |
 | `requirements/ui-and-chronicle.md` | The inspector's organization pages, links and lists, and the chronicle. | REQ-001..006, 019..025, 257, 292, 331, 345, 346, 351 |
 | `requirements/building-lab.md` | The object viewer: any object of the game in any of its states and levels of detail, without running a city. | REQ-258..261, 293..296 |
@@ -103,6 +103,8 @@ Code and tests carry bare tags (`// REQ-XXX` in C++, `# REQ-XXX` in scripts); `r
 | REQ-366 | Robots at work do their work | Done | animated-robots.md |
 | REQ-367 | Guests enjoy themselves | Done | animated-robots.md |
 | REQ-368 | No crowd stands alike | Done | animated-robots.md |
+| REQ-369 | Hospitals do the repairs | Done | robots-and-bodies.md |
+| REQ-370 | Clinics fit parts, the black market sells them | Done | robots-and-bodies.md |
 | REQ-280 | AR4 - All parts packed and in the repository, with credits | Implemented | animated-robots.md |
 | REQ-281 | AR5 - Loading the parts, and the crowds that draw them | Implemented | animated-robots.md |
 | REQ-282 | AR6 - The city shows them: streets, trains, floors, movement, selection | Implemented | animated-robots.md |

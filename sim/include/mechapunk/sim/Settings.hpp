@@ -38,7 +38,7 @@ struct CrimeSettings {
     std::int64_t fightPercent{1};
 
     // L6: what a fight between rival gang members costs each fighter: lasting
-    // wear, condition of the upkeep need (the one repair shops restore), and
+    // wear, condition of the upkeep need (the one hospitals restore), and
     // condition of one body part.
     std::int64_t fightWear{20};
 
@@ -214,7 +214,7 @@ struct BehaviourSettings {
     // An outing needs at least this long before the robot must be back.
     std::int64_t minOutingMinutes{60};
 
-    std::int64_t wearPerClinicPoint{3};
+    std::int64_t wearPerWardPoint{3};
 
     // Chance in percent that a black market part turns out dodgy, and the wear
     // it causes.
@@ -247,9 +247,9 @@ struct BehaviourSettings {
     // Below this condition a robot pays for repairs from its savings.
     std::int64_t repairUrgentCondition{400};
 
-    // A robot at a clinic loses this much wear every ten minutes, and values a
-    // clinic visit by a third of its wear.
-    std::int64_t clinicWearRepair{2};
+    // A robot in a treatment ward loses this much wear every ten minutes, and
+    // values a visit there by a third of its wear.
+    std::int64_t wardWearRepair{2};
 
     bool operator==(const BehaviourSettings&) const = default;
 };
@@ -379,8 +379,8 @@ struct CitySettings {
     // generated grid of lines.
     std::int64_t plannedMetro{0};
 
-    // 1 generates a seed town instead of a full city: one dormitory and one
-    // workshop on a small grid, with no metro. It grows on its own (task K).
+    // 1 generates a seed town instead of a full city: a dormitory, a
+    // workshop and a hospital on a small grid, with no metro. It grows on its own (task K).
     std::int64_t seedTown{0};
 
     // Intersections per side of a seed town's grid: the square is its middle
@@ -805,22 +805,26 @@ struct BodySettings {
     std::int64_t torsoDrainDivisor{10};
 
     // Repairs, replacement parts and torso surgery (step L12). Every ten
-    // minutes at a repair shop the worst of the hands and legs gains
-    // mendPerPeriod condition; at a clinic the head and the torso do, up to
+    // minutes in an outpatient ward the worst of the hands and legs gains
+    // mendPerPeriod condition; in a treatment ward the head and the torso do, up to
     // what the robot's wear allows.
     std::int64_t mendPerPeriod{20};
 
-    // A lost hand or lost legs are replaced at a clinic for newPartPrice, or at
-    // the black market for usedPartPrice, a part that starts with usedPartWear
-    // condition lost (and may be dodgy, behaviour.badPartPercent).
+    // A lost hand or lost legs are replaced in a hospital for newPartPrice, or
+    // at a clinic: with a part the robot brings, bought at the black market for
+    // usedPartPrice, which starts with usedPartWear condition lost, or with one
+    // of the clinic's few for reservePartPrice.
+    // REQ-370
     std::int64_t newPartPrice{300};
+
+    std::int64_t reservePartPrice{450};
 
     std::int64_t usedPartPrice{80};
 
     std::int64_t usedPartWear{300};
 
     // A torso exchange: once wear passes surgeryWear and the robot can pay
-    // surgeryPrice, a clinic visit of surgeryMinutes takes surgeryWearRemoved
+    // surgeryPrice, a hospital visit of surgeryMinutes takes surgeryWearRemoved
     // wear away and gives a new torso, as good as the wear allows.
     std::int64_t surgeryWear{700};
 

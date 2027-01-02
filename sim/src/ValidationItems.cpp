@@ -111,11 +111,11 @@ std::expected<void, std::string> ValidateItems(const WorldState& state) {
                                     item.id.value, ItemKindName(item.kind),
                                     item.design));
         }
-        if (item.place != ItemPlace::Worn) {
+        if (item.place != ItemPlace::Worn && item.place != ItemPlace::Kept) {
             continue;
         }
         if (!dress) {
-            return fail(std::format("Item {}, a {}, is worn, which only body "
+            return fail(std::format("Item {}, a {}, is worn or kept, which only body "
                                     "parts and garments are",
                                     item.id.value, ItemKindName(item.kind)));
         }
@@ -124,6 +124,9 @@ std::expected<void, std::string> ValidateItems(const WorldState& state) {
         if (robot == state.robots.end() || robot->id != item.where) {
             return fail(std::format("Item {} is worn by {}, which is no robot",
                                     item.id.value, item.where.value));
+        }
+        if (item.place == ItemPlace::Kept) {
+            continue;  // REQ-370
         }
         worn[static_cast<std::size_t>(robot - state.robots.begin())].push_back(
             design->second);

@@ -68,7 +68,8 @@ std::optional<std::pair<std::size_t, std::size_t>> EmptyVenue(const sim::WorldSt
     for (std::size_t b = 0; b < state.city.buildings.size(); ++b) {
         const auto& rooms = state.city.buildings[b].rooms;
         for (std::size_t r = 0; r < rooms.size(); ++r) {
-            if (sim::IsVenue(rooms[r].kind) && !busy.contains(rooms[r].id.value)) {
+            // The last clinic and the last wards stay (REQ-369, REQ-370).
+            if (sim::IsVenue(rooms[r].kind) && !sim::IsWard(rooms[r].kind) && rooms[r].kind != sim::RoomKind::Clinic && !busy.contains(rooms[r].id.value)) {
                 return std::pair{b, r};
             }
         }

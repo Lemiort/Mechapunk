@@ -172,11 +172,11 @@ The simulation advances in steps of one game minute and models the city
 down to single rooms:
 
 - Habitats have stores on the ground floor (bars, noodle diners, charging
-  bays, repair shops, repair clinics, arcades, parts shops and black
-  markets, each with a name, opening hours, capacity and prices) and
+  bays, parts clinics, arcades, parts shops and black markets, each with a name, opening hours, capacity and prices) and
   apartments above.
 - Workplaces are split into workspaces over their floors and pay a wage per
-  shift.
+  shift. Hospitals also have wards, open day and night, where robots are
+  repaired.
 - Buildings grow toward the middle of a big city: from 500 robots up the
   middle rises, and from 6000 it reaches full height. Tall habitats get a
   fourth store and bigger stores, so there is as much room in venues for
@@ -188,9 +188,9 @@ down to single rooms:
   don't react to rain yet.
 - Every robot has its own apartment and, unless it is out of work, a
   workspace, and is always in a known room or walking between two.
-- Habitats get their stores in a fixed order: repair shops, charging bays,
-  diners and clinics first, so even a small city can keep its robots
-  running.
+- Habitats get their stores in a fixed order: charging bays and
+  diners first, so even a small city can keep its robots running. Every city
+  has a hospital and a clinic.
 
 Robots have four needs from 0 to 1000: charge, condition, social and fun.
 They change every ten minutes with what the robot is doing, and venues
@@ -289,15 +289,17 @@ Robots don't jump between places: one keeps its seat or spot in a room for
 as long as it stays, walks out from it, and at home walks from the sofa to
 bed at bedtime and back in the morning.
 
-### Aging, clinics and newcomers
+### Aging, hospitals and newcomers
 
 Robots age a day every night and gather wear, lasting damage from 0 to 1000:
 2 a night, a little more every 300 days of age, and 5 more for a robot left
 in poor condition. A robot's condition can never be better than 1000 minus
-its wear, so old robots run down sooner. Repair clinics (open 08:00-20:00,
-100 cr) repair condition quickly and take wear away while the robot stays,
-and robots value them more the more worn they are. Black markets (open
-22:00-05:00, 12 cr) are cheap repairs and good company, but one part in
+its wear, so old robots run down sooner. Hospitals repair: outpatient wards
+(30 cr) restore condition and mend hands and legs, treatment wards (100 cr)
+also take wear away while the robot stays, and robots value them more the
+more worn they are. A clinic (open 08:00-20:00) only fits a part for a lost
+one: the part a robot brings, or one of its few. Black markets (open
+22:00-05:00, 12 cr) sell used parts to take to a clinic, and are cheap repairs and good company, but one part in
 ten is dodgy and adds 60 wear.
 
 A robot whose wear reaches 1000 breaks down for good that night and is
@@ -306,7 +308,7 @@ city to take its place: a young robot with a free apartment and, if there
 is an opening, a job. Scrapped robots are kept by name only while someone
 still remembers them. The robot panel shows age and wear. In a city of 300,
 a few robots are scrapped each week at first, fewer once the oldest are
-gone; robots that can afford clinics live long.
+gone; robots that can afford treatment live long.
 
 Runs are deterministic: the same save or seed always produces the same
 states and events, on every platform. All simulation state is integral, and
@@ -323,7 +325,7 @@ Try it from the build directory:
 A followed robot's evening reads like this:
 
 ```text
-Day 1 18:00  LU-775 Lumen left Service Bay 2, Repair Shop 1 for Spark Lot (charging bay, Hab Block 4) (4 min walk)
+Day 1 18:00  LU-775 Lumen left Service Bay 2, Service Depot 1 for Spark Lot (charging bay, Hab Block 4) (4 min walk)
 Day 1 18:04  LU-775 Lumen arrived at Spark Lot (charging bay, Hab Block 4), paid 6 cr, 6 others there, staying 47 min
 Day 1 19:50  LU-775 Lumen arrived at The Overclock (bar, Hab Block 6), paid 15 cr, 12 others there, staying 132 min
 ```

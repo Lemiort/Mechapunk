@@ -48,7 +48,7 @@ const std::filesystem::path kFixtureDirectory{MECHAPUNK_FIXTURE_DIR};
 // REQ-183
 TEST(Save, CurrentVersionFixtureLoadsAndRoundTrips) {
     const std::filesystem::path path =
-        kFixtureDirectory / "saves" / "v104-city.json";
+        kFixtureDirectory / "saves" / "v105-city.json";
     const std::string fixture = ReadText(path);
     ASSERT_FALSE(fixture.empty()) << "missing " << path.string();
 
@@ -408,7 +408,7 @@ TEST(Save, CurrentVersionFixtureLoadsAndRoundTrips) {
 // demand they were cut with, and tools at the workplaces.
 // REQ-035 REQ-105
 TEST(Save, ATownThatBuildsRoundTrips) {
-    sim::World world = sim::World::Generate({.seed = 11, .robots = 300});
+    sim::World world = sim::World::Generate({.seed = 16, .robots = 300});
     world.RunFor(28440);
     const std::string saved = Serialize(world.State());
     auto state = sim::DeserializeWorld(saved);

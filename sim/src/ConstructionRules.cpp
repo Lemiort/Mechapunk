@@ -130,7 +130,7 @@ bool GrowthStalled(const WorldState& state, const RoomIndex& rooms) {
     }
     const DailyStats& last = state.history.back();
     const std::int64_t before = state.history[state.history.size() - 1 - streak].population;
-    if ((last.population - before) * 100 >= before) {
+    if ((last.population - before) * 100 >= 4 * before) {
         return false;
     }
     const std::int64_t beds = DormBeds(state, rooms);

@@ -28,7 +28,7 @@ namespace mechapunk::sim {
 namespace world_detail {
 
 // Needs change every this many minutes (task E, step E2). Every need effect
-// in the game (activities, venues, clinic wear, mending) is written per ten
+// in the game (activities, venues, ward wear, mending) is written per ten
 // minutes; an update applies `kPeriodScale` times that, so a day's totals
 // stay what they were.
 // REQ-089

@@ -210,6 +210,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | construction-redevelopment | 23k | `Construction.hpp`, `ConstructionRedevelopment.cpp`, `ConstructionRules.hpp`, `World.hpp`, `ConstructionRedevelopmentTests.cpp` |
 | construction-venues | 17k | `Construction.hpp`, `World.hpp`, `ConstructionVenues.hpp`, `ConstructionVenues.cpp`, `ConstructionVenuesTests.cpp` |
 | city-fit-out | 6k | `City.hpp`, `CityFitOut.hpp`, `CityFitOut.cpp`, `CityWorkplaceTypes.hpp` |
+| hospitals | 8k | `City.hpp`, `CityFitOut.hpp`, `CityFitOut.cpp`, `HospitalTests.cpp` |
 | construction-sites | 17k | `Construction.hpp`, `ConstructionSites.cpp`, `ConstructionRules.hpp`, `World.hpp` |
 | construction-workplace-redevelopment | 24k | `Construction.hpp`, `ConstructionWorkplaceRedevelopment.cpp`, `ConstructionRules.hpp`, `World.hpp`, `ConstructionWorkplaceRedevelopmentTests.cpp` |
 | robot-assets | 9k | `RobotAssets.hpp`, `RobotAssets.cpp`, `RobotAssetsTests.cpp` |
@@ -415,7 +416,7 @@ anonymous namespace. `docs/MODULES.md` says which files to open for a task.
 | `LabInteriorCivicRooms.cpp` | City Hall's furniture: counters, the council chamber, the ceremony hall, the mayor's office, the grand stair with its emblem and the rails of the galleries |
 | `LabInteriorOfficeRooms.cpp` | The furniture of an office floor's rooms: team bays, private offices, meeting rooms, kitchens, toilets |
 | `sim/include/mechapunk/sim/architect/LabMall.hpp`, `sim/src/architect/LabInteriorMall.cpp` | A shopping centre's floors: a street behind the shops on the front, the atrium joining it to the doors, the core and restrooms on it, the anchors (supermarket, department store, cinema with foyer and screens), the food court with its kiosks, shops of a trade with stock rooms and back of house behind |
-| `LabInteriorShops.cpp` | The furniture of shops of a trade (a boutique's shelves, an arcade's machines, a clinic's beds, a repair shop's workbenches, a charging bay's posts, a cafe's or bar's counter, back bar, stools and tables, a kiosk's counter and kitchen) and of a mall's food court and street |
+| `LabInteriorShops.cpp` | The furniture of shops of a trade (a boutique's shelves, an arcade's machines, a clinic's beds, a charging bay's posts, a cafe's or bar's counter, back bar, stools and tables, a kiosk's counter and kitchen) and of a mall's food court and street |
 | `sim/include/mechapunk/sim/architect/LabWorkGrid.hpp` | A lab floor's tiles: which sides of a rectangle stand on an outside wall, the rectangle inside those walls |
 | `sim/include/mechapunk/sim/architect/LabTowerHomes.hpp`, `sim/src/architect/LabInteriorTower.cpp` | The floors of a tower of homes: the core where the floors lay out best, corridors searched at every depth before and behind it (a spur from the core, a link beside it), homes cut out to the windows by `CutHomes`, wings with a corridor down the middle and turned homes, tenants' store rooms where no window is |
 | `LabInteriorWorkRooms.cpp` | Workplaces' and venues' furniture on grids: desk pods, meeting tables, shelf gondolas and tills, wards, cells, workbenches and machines, racking with cross aisles, seat rows rising from a screen or stage with aisles |

@@ -85,6 +85,7 @@ add_executable(sim_tests
     HousingTests.cpp
     OutingTests.cpp
     VenueTests.cpp
+    HospitalTests.cpp
     VenueFirmsTests.cpp
     LifeCycleTests.cpp
     ArrivalLimitsTests.cpp

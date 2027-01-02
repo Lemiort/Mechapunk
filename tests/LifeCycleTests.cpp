@@ -106,8 +106,9 @@ TEST(LifeCycle, WearGrowsWithAgeAndCapsCondition) {
     }
 }
 
-// A robot staying at a clinic loses wear while it is there.
-TEST(LifeCycle, ClinicsTakeWearAway) {
+// A robot staying in a treatment ward loses wear while it is there.
+// REQ-369
+TEST(LifeCycle, TreatmentWardsTakeWearAway) {
     sim::World world = sim::World::Generate({.seed = 9, .robots = 300});
     world.RunFor(sim::kMinutesPerDay + (8 * 60));  // Day 2, 08:00.
     std::optional<std::size_t> patient;
@@ -117,13 +118,13 @@ TEST(LifeCycle, ClinicsTakeWearAway) {
         for (std::size_t index = 0; index < robots.size(); ++index) {
             const auto room = world.Rooms().Find(robots[index].location);
             if (robots[index].activity == sim::RobotActivity::Visiting &&
-                room && room->room->kind == sim::RoomKind::Clinic) {
+                room && room->room->kind == sim::RoomKind::Ward) {
                 patient = index;
                 break;
             }
         }
     }
-    ASSERT_TRUE(patient) << "nobody visited a clinic";
+    ASSERT_TRUE(patient) << "nobody visited a treatment ward";
     sim::WorldState state = world.State();
     sim::Robot& robot = state.robots[*patient];
     robot.wear = 500;
@@ -148,14 +149,14 @@ TEST(LifeCycle, ClinicsTakeWearAway) {
     const sim::Robot* patientRobot = clinic.FindRobot(id);
     ASSERT_TRUE(patientRobot != nullptr);
     const std::int32_t wearTaken = 500 - patientRobot->wear;
-    EXPECT_GT(wearTaken, 0) << "the clinic took no wear";
+    EXPECT_GT(wearTaken, 0) << "the ward took no wear";
     EXPECT_LE(sim::Part(patientRobot->body, sim::BodyPart::Head).condition,
               sim::kMaxWear - patientRobot->wear)
         << "the mend went above the cap";
     EXPECT_EQ(sim::Part(patientRobot->body, sim::BodyPart::Head).condition, 100 + wearTaken)
-        << "the head did not follow the wear the clinic took away";
+        << "the head did not follow the wear the ward took away";
     EXPECT_EQ(sim::Part(patientRobot->body, sim::BodyPart::Legs).condition, 300)
-        << "a clinic mended a part it does not mend";
+        << "a ward mended a part it does not mend";
 }
 
 // A robot worn out completely is scrapped at night: it leaves the city,
@@ -365,8 +366,9 @@ TEST(LifeCycle, TheCityRenewsItself) {
         EXPECT_EQ(world.State().robots.size() + world.State().expected.size(), 300U);
         EXPECT_TRUE(sim::ValidateWorldState(world.State()));
     }
-    // About 20 in this city; the exact count moves with the random stream.
-    EXPECT_GT(scrapped, 12U);
+    // About ten in this city, half of what it was before hospitals did the
+    // repairs; the exact count moves with the random stream.
+    EXPECT_GT(scrapped, 4U);
     EXPECT_EQ(arrived + world.State().expected.size(), scrapped);
     EXPECT_GT(badParts, 0U);
 

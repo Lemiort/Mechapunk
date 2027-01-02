@@ -1,5 +1,5 @@
-// Body parts as goods: a clinic or black market fits one it has, in the
-// robot's own style, and a scrapped robot's hands and legs are sold on
+// Body parts as goods: a hospital or clinic fits one it has or the robot
+// carries, in the robot's own style, the black market sells them to take away, and a scrapped robot's hands and legs are sold on
 // (specs/012-goods-and-customs/, FR-023).
 
 #include <algorithm>
@@ -56,20 +56,60 @@ std::optional<std::int32_t> TradeRules::FitPart(const Room& venue, const Robot& 
     if (fresh == nullptr) {
         return std::nullopt;
     }
+    ++Today(ItemKind::BodyPart).sold;
+    SetAside(venue.owner, good);
+    return PutOn(*fresh, robot);
+}
+
+Item* TradeRules::Kept(const Robot& robot, BodyPart part) {
+    const Good good = PartFor(robot, part);
+    for (const std::uint32_t at : At(robot.id)) {
+        Item& item = state_.items[at];
+        if (item.count > 0 && item.place == ItemPlace::Kept && item.design == good.design) {
+            return &item;
+        }
+    }
+    return nullptr;
+}
+
+bool TradeRules::BuyPart(const Room& market, const Robot& robot, BodyPart part) {
+    Item* used = First(market.id, PartFor(robot, part));
+    if (used == nullptr) {
+        return false;
+    }
+    ++Today(ItemKind::BodyPart).sold;
+    Move(*used, ItemPlace::Kept, robot.id, robot.id);
+    return true;
+}
+
+std::optional<std::int32_t> TradeRules::FitKept(const Robot& robot, BodyPart part) {
+    Item* brought = Kept(robot, part);
+    return brought != nullptr ? std::optional{PutOn(*brought, robot)} : std::nullopt;
+}
+
+std::optional<BodyPart> TradeRules::ClinicPart(const Room& clinic, const Robot& robot, std::int64_t means) {
+    for (const bool brought : {true, false}) {
+        for (const BodyPart part : kLimbs) {
+            if (Part(robot.body, part).lost &&
+                (brought ? Keeps(robot, part) : means >= state_.settings.body.reservePartPrice && HasPart(clinic, robot, part))) {
+                return part;
+            }
+        }
+    }
+    return std::nullopt;
+}
+
+std::int32_t TradeRules::PutOn(Item& fresh, const Robot& robot) {
     for (const std::uint32_t at : At(robot.id)) {
         Item& old = state_.items[at];
-        if (old.place == ItemPlace::Worn && old.kind == ItemKind::BodyPart && old.design == good.design) {
+        if (old.place == ItemPlace::Worn && old.kind == ItemKind::BodyPart && old.design == fresh.design) {
             ++Today(ItemKind::BodyPart).broken;
             Remove(old);
             break;
         }
     }
-    ++Today(ItemKind::BodyPart).sold;
-    if (venue.kind == RoomKind::Clinic) {  // A black market orders none.
-        SetAside(venue.owner, good);
-    }
-    Move(*fresh, ItemPlace::Worn, robot.id, robot.id);
-    return fresh->condition;
+    Move(fresh, ItemPlace::Worn, robot.id, robot.id);
+    return fresh.condition;
 }
 
 void TradeRules::Salvage(const Robot& robot) {
@@ -92,7 +132,11 @@ void TradeRules::Salvage(const Robot& robot) {
     for (const std::uint32_t at : all) {
         Item& item = state_.items[at];
         const Design* design = item.kind == ItemKind::BodyPart ? FindDesign(item.design) : nullptr;
-        bool sold = false;
+        bool sold = market != nullptr && item.place == ItemPlace::Kept;
+        if (sold) {
+            Move(item, ItemPlace::Room, market->id, market->owner);  // Never fitted.
+            continue;
+        }
         for (const BodyPart part : {BodyPart::LeftHand, BodyPart::RightHand, BodyPart::Legs}) {
             const PartState& state = Part(robot.body, part);
             if (market != nullptr && design != nullptr && design->slot == SlotOf(part) && !state.lost &&

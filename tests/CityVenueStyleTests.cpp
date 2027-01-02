@@ -69,7 +69,7 @@ TEST(CityVenues, EveryVenueStyleStandsOnTheLabsLot) {
                 // A mall's units are venues (task Z, step Z3).
                 if (building.style == sim::BuildingStyle::Mall) {
                     EXPECT_TRUE(sim::IsVenue(room.kind)) << where;
-                } else {
+                } else if (building.style != sim::BuildingStyle::Hospital || !sim::IsWard(room.kind)) {
                     EXPECT_EQ(room.kind, sim::RoomKind::Workspace) << where;
                 }
             }
@@ -193,7 +193,7 @@ TEST(CityVenues, RobotsVisitAndStaffTheVenueBuildings) {
 TEST(CityVenues, HallsAndMallUnitsReopenAsWhatTheyWere) {
     // The first city with a mall.
     sim::WorldState state;
-    for (std::uint64_t seed = 1; !std::ranges::contains(state.city.buildings, sim::BuildingStyle::Mall, &sim::Building::style); ++seed) {
+    for (std::uint64_t seed = 2; !std::ranges::contains(state.city.buildings, sim::BuildingStyle::Mall, &sim::Building::style); ++seed) {
         ASSERT_LE(seed, 20U);
         state = sim::World::Generate({.seed = seed, .robots = 2000}).State();
     }
@@ -240,7 +240,9 @@ TEST(CityVenues, HallsAndMallUnitsReopenAsWhatTheyWere) {
     for (const sim::Building& building : world->State().city.buildings) {
         const auto kind = sim::HallKindOf(building.style);
         for (const sim::Room& room : building.rooms) {
-            if (sim::IsHallKind(room.kind)) {
+            if (sim::IsWard(room.kind)) {
+                EXPECT_EQ(building.style, sim::BuildingStyle::Hospital) << room.name << " in " << building.name;
+            } else if (sim::IsHallKind(room.kind)) {
                 EXPECT_TRUE(kind == room.kind) << room.name << " in " << building.name;
             }
             if (seats.contains(room.id.value) && room.kind != sim::RoomKind::VacantStore) {

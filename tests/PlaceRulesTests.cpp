@@ -27,6 +27,7 @@
 #include "StreetDoor.hpp"
 #include "StreetFront.hpp"
 #include "WaySources.hpp"
+#include "mechapunk/sim/Venues.hpp"
 #include "mechapunk/sim/World.hpp"
 #include "mechapunk/sim/architect/BuildingPlan.hpp"
 #include "mechapunk/sim/architect/CityHallPlan.hpp"
@@ -60,6 +61,7 @@ const KitPiece* PortalOf(const std::vector<KitPiece>& pieces) {
 TEST(PlaceRules, RobotsTakeTheirPlacesAtTheFurniture) {
     std::map<Ornament, std::size_t> used;
     std::size_t staff = 0;
+    std::size_t wardStaff = 0;
     std::size_t typists = 0;
     std::map<mechapunk::RobotTask, std::size_t> tasks;
     const sim::World world = sim::World::Generate({.seed = 11, .robots = 500});
@@ -107,6 +109,13 @@ TEST(PlaceRules, RobotsTakeTheirPlacesAtTheFurniture) {
                             at = piece;
                         }
                     }
+                    if (behindCounter && sim::IsWard(std::ranges::find(building.rooms, room.room, &sim::Room::id)->kind)) {
+                        // REQ-369
+                        EXPECT_EQ(spot.task, mechapunk::RobotTask::Bed) << building.name;
+                        EXPECT_EQ(spot.pose, mechapunk::Pose::Standing) << building.name;
+                        ++wardStaff;
+                        continue;
+                    }
                     if (behindCounter) {
                         ASSERT_NE(at, nullptr) << building.name << ": staff at no counter";
                         EXPECT_EQ(spot.task, mechapunk::RobotTask::Counter) << building.name;
@@ -151,6 +160,7 @@ TEST(PlaceRules, RobotsTakeTheirPlacesAtTheFurniture) {
         }
     }
     EXPECT_GT(staff, 0U);
+    EXPECT_GT(wardStaff, 0U);
     EXPECT_GT(used[Ornament::BedSingle] + used[Ornament::Bed], 0U);
     EXPECT_GT(used[Ornament::Chair] + used[Ornament::Sofa], 0U);
     EXPECT_GT(used[Ornament::Workbench], 0U);

@@ -64,10 +64,13 @@ Building MakeHabitat(const CityParams& params, Pcg32& random, const City& city,
 // REQ-330
 std::vector<Building> MakeWarehouses(const CityParams& params, Pcg32& random, const City& city, LandMap& land, EntityIdAllocator& ids);
 
+// A workplace of a random type, or of `style`'s: warehouses stand where they pay
+// (REQ-330) and hospitals as the robots need beds (REQ-369), so neither is drawn.
 Building MakeWorkplace(const CityParams& params, Pcg32& random, const City& city,
                        LandMap& land,
                        EntityIdAllocator& ids,
-                       std::array<std::uint32_t, kWorkplaceTypes.size()>& counts);
+                       std::array<std::uint32_t, kWorkplaceTypes.size()>& counts,
+                       std::optional<BuildingStyle> style = {});
 
 // The name of the station with this index: the list of names, then the list again
 // numbered, as generation has always named them; a town names new stations the same way.
@@ -85,5 +88,10 @@ Building MakeSeedDormitory(const CityParams& params, Pcg32& random,
 Building MakeSeedWorkshop(const CityParams& params, Pcg32& random,
                           const City& city, LandMap& land,
                           EntityIdAllocator& ids, NodeId node);
+
+// The seed town's hospital, near the square: a small ward of each kind and the
+// laboratories, the other wards empty until the town needs them.
+// REQ-369
+Building MakeSeedHospital(const CityParams& params, const City& city, LandMap& land, EntityIdAllocator& ids, NodeId node);
 
 }  // namespace mechapunk::sim::city_build

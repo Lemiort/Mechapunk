@@ -94,7 +94,8 @@ bool InBuilding(const sim::WorldState& state, sim::EntityId building, sim::Entit
 std::pair<sim::EntityId, sim::EntityId> WorkplaceAndOwner(const sim::WorldState& state) {
     for (const sim::Building& building : state.city.buildings) {
         for (const sim::Room& room : building.rooms) {
-            if (room.kind == sim::RoomKind::Workspace) {
+            // A hospital's wards would be openings of their own.
+            if (room.kind == sim::RoomKind::Workspace && building.style != sim::BuildingStyle::Hospital) {
                 return {building.id, room.owner};
             }
         }

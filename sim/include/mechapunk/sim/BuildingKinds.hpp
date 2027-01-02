@@ -58,11 +58,13 @@ enum class RoomKind : std::uint8_t {
     Bar,
     Diner,
     ChargingBay,
-    RepairShop,
+    // Patients' rooms of a hospital, the only places that repair. REQ-369
+    RepairWard,  // Outpatients: small repairs, hands and legs.
+    Ward,        // Treatment: undoes wear, mends head and torso, fits new parts.
     Arcade,
     Shop,
-    Clinic,       // Major repairs; also undoes wear.
-    BlackMarket,  // Cheap repairs at night, sometimes with a dodgy part.
+    Clinic,       // Fits the part a robot brings, or one of its few. REQ-370
+    BlackMarket,  // Used parts to take away, and quick patches, some dodgy.
     Cinema,       // A screen of a cinema building (task S8c).
     Theater,      // The auditorium of a theater building (task S8c).
     // A ground-floor unit standing empty: a venue that closed, or a

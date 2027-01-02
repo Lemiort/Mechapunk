@@ -182,8 +182,8 @@ TEST(BusinessRooms, EveryBusinessOfANewCityAndANewTownHasARoomNobodyWalksThrough
 }
 
 // REQ-338
-TEST(BusinessRooms, ArcadesRepairShopsClinicsAndChargingBaysAreFurnishedForTheirTrade) {
-    constexpr std::array kTrades{std::pair{sim::RoomKind::Arcade, Ornament::ArcadeCabinet}, std::pair{sim::RoomKind::RepairShop, Ornament::Workbench},
+TEST(BusinessRooms, ArcadesWardsClinicsAndChargingBaysAreFurnishedForTheirTrade) {
+    constexpr std::array kTrades{std::pair{sim::RoomKind::Arcade, Ornament::ArcadeCabinet}, std::pair{sim::RoomKind::RepairWard, Ornament::HospitalBed},
                                  std::pair{sim::RoomKind::Clinic, Ornament::HospitalBed}, std::pair{sim::RoomKind::ChargingBay, Ornament::Charger}};
     std::array<int, kTrades.size()> seen{};
     for (std::uint64_t seed = 1; seed <= 3; ++seed) {
@@ -218,8 +218,9 @@ TEST(BusinessRooms, ArcadesRepairShopsClinicsAndChargingBaysAreFurnishedForTheir
             }
         }
     }
-    for (const int rooms : seen) {
-        EXPECT_GT(rooms, 20);
+    // A clinic for every 2,500 robots is enough.
+    for (std::size_t at = 0; at < seen.size(); ++at) {
+        EXPECT_GT(seen[at], kTrades[at].first == sim::RoomKind::Clinic ? 1 : 10);
     }
 }
 

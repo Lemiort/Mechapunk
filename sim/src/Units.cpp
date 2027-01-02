@@ -112,7 +112,7 @@ void World::OpenUnit(Room& room, RoomKind kind) {
         if (!venueOwner.founder.IsValid() && !venueOwner.firm.IsValid()) {
             return;
         }
-        room.name = std::format("{} Hall {}", building.name, number);
+        room.name = IsWard(kind) ? city_build::WardName(kind, static_cast<std::size_t>(number)) : std::format("{} Hall {}", building.name, number);
     } else if (kind == RoomKind::PoliceStation) {
         room.name = "Police Station";
         room.capacity = 2;
@@ -138,6 +138,8 @@ void World::OpenUnit(Room& room, RoomKind kind) {
             room.capacity = was;
             return;
         }
+    } else if (const Building& building = *rooms_.Find(room.id)->building; building.style == BuildingStyle::Hospital) {
+        room.name = std::format("Laboratory {}", std::ranges::find(building.rooms, room.id, &Room::id) - building.rooms.begin() + 1);
     } else {
         room.name = "Workshop";
         room.capacity = state_.random.UniformInt(static_cast<std::uint32_t>(state_.settings.venues.minWorkspaceStaff), static_cast<std::uint32_t>(state_.settings.venues.maxWorkspaceStaff));
@@ -220,14 +222,25 @@ void World::ReviewUnits() {
         // REQ-254
         const std::optional<RoomKind> screens = HallKindOf(building.style);
         const bool forVisitors = screens || building.style == BuildingStyle::Mall;
+        // So do a hospital's, as wards or workspaces, and its wards close on any.
+        // REQ-369
+        const bool hospital = building.style == BuildingStyle::Hospital;
         for (Room& room : building.rooms) {
-            if (room.floor != 0 && !(forVisitors && room.kind == RoomKind::VacantStore)) {
+            if (room.floor != 0 && !((forVisitors || hospital) && room.kind == RoomKind::VacantStore) && !(hospital && IsWard(room.kind))) {
                 continue;
             }
             if (IsVenue(room.kind)) {
                 const bool quiet = room.visits * 2 < room.capacity && room.pricePercent <= static_cast<std::uint32_t>(state_.settings.venues.quietPricePercent);
                 room.quietNights = quiet ? room.quietNights + 1 : 0;
                 if (room.quietNights >= static_cast<std::uint32_t>(state_.settings.venues.closeAfterNights) && !busy.contains(room.id.value)) {
+                    // The city keeps its last ward of each kind and its last clinic.
+                    // REQ-369 REQ-370
+                    std::int64_t& open = demand[room.kind].second;
+                    if ((IsWard(room.kind) || room.kind == RoomKind::Clinic) && open <= 1) {
+                        continue;
+                    }
+                    demand[room.kind].first -= room.pricePercent;
+                    --open;
                     CloseUnit(room);
                 }
             } else if (IsWarehouse(room)) {
@@ -244,6 +257,19 @@ void World::ReviewUnits() {
             } else if (room.kind == RoomKind::VacantStore) {
                 ++room.quietNights;
                 if (state_.random.UniformInt(1, 100) > static_cast<std::uint32_t>(state_.settings.venues.openUnitPercent) || busy.contains(room.id.value)) {
+                    continue;
+                }
+                if (hospital) {
+                    const RoomKind ward = scoreOf(RoomKind::Ward) >= scoreOf(RoomKind::RepairWard) ? RoomKind::Ward : RoomKind::RepairWard;
+                    if (scoreOf(ward) >= static_cast<std::int64_t>(state_.settings.venues.inDemandPercent)) {
+                        OpenUnit(room, ward);
+                        if (room.kind == ward) {
+                            demand[ward].first += 100;
+                            ++demand[ward].second;
+                        }
+                    } else if (unemployment >= static_cast<std::int64_t>(state_.settings.venues.highUnemploymentPercent)) {
+                        OpenUnit(room, RoomKind::Workspace);
+                    }
                     continue;
                 }
                 // A mall's supermarket opens as nothing else (REQ-336).

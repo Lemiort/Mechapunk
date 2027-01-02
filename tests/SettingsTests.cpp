@@ -187,7 +187,7 @@ TEST(Settings, TheTownSettingsAreValidAndRunATown) {
     EXPECT_NE(town, sim::SimSettings{});
     sim::World world = sim::World::Generate(
         {.seed = 3, .robots = sim::kTownRobots, .settings = town});
-    EXPECT_EQ(sim::BuildingsButCivic(world.State().city), 2U);
+    EXPECT_EQ(sim::BuildingsButCivic(world.State().city), 3U);
     world.RunFor(60 * sim::kMinutesPerDay);
     EXPECT_GT(world.State().robots.size(), sim::kTownRobots);
     EXPECT_TRUE(sim::ValidateWorldState(world.State()));

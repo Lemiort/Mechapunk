@@ -86,7 +86,9 @@ enum class Quality : std::uint8_t {
 // bag or parcel it sits inside (Inside). An item is never in two places.
 // REQ-278 adds Worn: a body part or garment sits on the robot it dresses,
 // and `where` is that robot.
-enum class ItemPlace : std::uint8_t { Room, Held, Inside, Worn };
+// REQ-370 adds Kept: a part a robot has bought and carries, in no hand, until
+// a clinic fits it; `where` is that robot.
+enum class ItemPlace : std::uint8_t { Room, Held, Inside, Worn, Kept };
 
 // One thing, or one stack of identical things, in the city. `condition` is
 // per mille and 1000 is full; a stack's is that of the one in use. `charge`

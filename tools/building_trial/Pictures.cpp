@@ -324,7 +324,7 @@ void ShowWarehouse(Stage& stage) {
     ShowStore(stage, "mall", [](const sim::Room& room) { return room.name.ends_with("Supermarket"); });
     using enum sim::RoomKind;
     for (const auto& [name, kind] : {std::pair{"customs", Customs}, {"shop", Shop}, {"bar", Bar}, {"depot", CourierDepot}, {"arcade", Arcade},
-                                     {"repairs", RepairShop}, {"clinic", Clinic}, {"charging", ChargingBay}}) {
+                                     {"clinic", Clinic}, {"charging", ChargingBay}}) {
         ShowStore(stage, name, [kind](const sim::Room& room) { return room.kind == kind; });
     }
     const auto& stocks = *stage.frame_->warehouses;

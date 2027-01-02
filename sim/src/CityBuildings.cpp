@@ -266,10 +266,17 @@ Building MakeHabitat(const CityParams& params, Pcg32& random, const City& city,
 Building MakeWorkplace(const CityParams& params, Pcg32& random, const City& city,
                        LandMap& land,
                        EntityIdAllocator& ids,
-                       std::array<std::uint32_t, kWorkplaceTypes.size()>& counts) {
-    // Any kind but a warehouse, which stands where it pays (REQ-330).
-    std::uint32_t typeIndex = random.UniformInt(0, static_cast<std::uint32_t>(kWorkplaceTypes.size() - 2));
-    typeIndex += kWorkplaceTypes.at(typeIndex).name == "Warehouse" ? 1 : 0;
+                       std::array<std::uint32_t, kWorkplaceTypes.size()>& counts,
+                       std::optional<BuildingStyle> style) {
+    std::vector<std::uint32_t> types;
+    for (std::uint32_t index = 0; index < kWorkplaceTypes.size(); ++index) {
+        const std::optional<VenueLook>& look = kWorkplaceTypes.at(index).venue;
+        if (style ? look && look->style == *style
+                  : !look || (look->style != BuildingStyle::Warehouse && look->style != BuildingStyle::Hospital)) {
+            types.push_back(index);
+        }
+    }
+    const std::uint32_t typeIndex = types.at(random.UniformInt(0, static_cast<std::uint32_t>(types.size() - 1)));
     const WorkplaceType& type = kWorkplaceTypes.at(typeIndex);
     Building building{
         .id = ids.Allocate(),
@@ -328,6 +335,9 @@ Building MakeWorkplace(const CityParams& params, Pcg32& random, const City& city
     } else {
         PlaceWorkspaces(building, type.workspace, ids,
                         static_cast<std::uint32_t>(params.city.deskAreaSquareMeters));
+        if (building.style == BuildingStyle::Hospital) {
+            PlaceWards(building);
+        }
     }
     return building;
 }
@@ -508,6 +518,41 @@ Building MakeSeedWorkshop(const CityParams& params, Pcg32& random,
         building.frontage = *frontage;
         land.Take(LotRect(city, building.frontage, building.lotWidth,
                           building.lotDepth));
+    }
+    return building;
+}
+
+Building MakeSeedHospital(const CityParams& params, const City& city, LandMap& land, EntityIdAllocator& ids, NodeId node) {
+    const WorkplaceType& type = *std::ranges::find(kWorkplaceTypes, "Hospital", &WorkplaceType::name);
+    Building building{.id = ids.Allocate(),
+                      .name = "Hospital 1",
+                      .kind = BuildingKind::Workplace,
+                      .floors = type.venue->minFloors,
+                      .style = BuildingStyle::Hospital,
+                      .shift = type.shift,
+                      .rooms = {}};
+    const Lot lot = LotFor(building, 0.0);
+    building.lotWidth = lot.width;
+    building.lotDepth = lot.depth;
+    // Near the square, else wherever the town has the land.
+    bool stands = false;
+    for (std::uint32_t at = 0; at <= city.nodes.size() && !stands; ++at) {
+        building.entrance = at == 0 ? node : NodeId{at - 1};
+        stands = StandOnStreet(city, land, building, 2);
+    }
+    if (!stands) {
+        throw OutOfLand{};
+    }
+    PlaceWorkspaces(building, type.workspace, ids, static_cast<std::uint32_t>(params.city.deskAreaSquareMeters));
+    PlaceWards(building);
+    std::array<bool, 2> placed{};
+    for (Room& room : building.rooms) {
+        if (IsWard(room.kind) && !std::exchange(placed.at(room.kind == RoomKind::Ward ? 1 : 0), true)) {
+            room.capacity = std::min(room.capacity, std::max(FindVenueRules(room.kind)->minCapacity, params.residents / 20));
+        } else if (IsWard(room.kind)) {
+            room.kind = RoomKind::VacantStore;
+            room.name = "Empty Unit";
+        }
     }
     return building;
 }

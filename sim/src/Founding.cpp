@@ -48,7 +48,8 @@ std::string_view ChainKind(RoomKind kind) {
         case RoomKind::Bar: return "Taps";
         case RoomKind::Diner: return "Noodle Co.";
         case RoomKind::ChargingBay: return "Charge";
-        case RoomKind::RepairShop: return "Repairs";
+        case RoomKind::RepairWard: return "Repairs";
+        case RoomKind::Ward: return "Hospitals";
         case RoomKind::Arcade: return "Arcades";
         case RoomKind::Shop: return "Goods";
         case RoomKind::Clinic: return "Clinics";

@@ -82,11 +82,10 @@ enum class LabSpace : std::uint8_t {
     Counters,        // clerks behind counters, benches
     // Trades only `SetTrades` gives a shop.
     Arcade,
-    RepairShop,
     Clinic,
     ChargingBay,
 };
-inline constexpr int kLabSpaces = 40;
+inline constexpr int kLabSpaces = 39;
 [[nodiscard]] const char* LabSpaceName(LabSpace space);
 // The types of home a demand is given for, Studio to ThreeBed.
 [[nodiscard]] constexpr LabSpace HomeType(int index) {

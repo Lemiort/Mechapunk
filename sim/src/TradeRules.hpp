@@ -31,32 +31,26 @@ public:
     // Stock, in TradeStock.cpp.
     // What a room should hold, a shop by its shelves. REQ-335
     [[nodiscard]] std::vector<GoodTarget> TargetsIn(const Building& building, const Room& room);
-    // Reads the plans of all shops ahead of trade.
+    // Reads all shops' plans ahead.
     void ReadShelves();
-    // The items at a place: a room, or a robot that holds or wears them.
+    // The items at a place: a room or a robot.
     [[nodiscard]] const std::vector<std::uint32_t>& At(EntityId where);
-    // Units lying in a room or held by a robot; what is worn does not count.
+    // Units in a room or held by a robot, not worn.
     [[nodiscard]] std::int64_t Count(EntityId where, const Good& good);
-    // Adds an item to its place, to a stack of its like if there is one.
+    // Adds an item to its place, stacked if it can be.
     void Put(Item item);
-    // Takes one unit out of a place.
     [[nodiscard]] std::optional<Item> TakeOne(EntityId where, const Good& good);
-    // One use of the first item of a kind at a place; it may break. Whether
-    // there was one.
+    // One use of the first item of a kind there; it may break. Whether there was one.
     bool WearOne(EntityId where, ItemKind kind);
-    // Counts what was added behind the rules' back from this position on: a
-    // newcomer's things.
+    // Counts what was added from this position on: a newcomer's things.
     void CountBrought(std::size_t from);
-    // A robot is gone: its hands and legs go to a black market, the rest of
-    // what it wore and held with it.
+    // A robot is gone: its hands and legs go to a black market, the rest with it.
     void Salvage(const Robot& robot);
-    // A new city's first stock: fills every room but the homes up to its
-    // targets, out of nothing.
+    // A new city's first stock: every room but the homes has its targets.
     void Restock();
-    // After midnight's changes: goods of closed rooms, belongings of robots that
-    // moved, and the day's books.
+    // After midnight: goods of closed rooms, belongings that moved, the books.
     void Night();
-    // The stock as it is becomes the start of the day.
+    // The stock now is the start of the day.
     void StartBooks();
 
     // Use, in TradeUse.cpp.
@@ -66,8 +60,8 @@ public:
     bool Serve(const Room& venue);
     // What a robot's home lacks, 0 to 100: how badly it needs a shop.
     [[nodiscard]] std::int64_t HomeWant(const Robot& robot);
-    // Fills a bag at a shop with what the home lacks, within the robot's
-    // means; the price of it, and whether the shelves had anything it wanted.
+    // Fills a bag with what the home lacks and the robot can pay; its price, and
+    // whether the shelves had anything it wanted.
     struct Basket {
         std::int64_t price{};
         bool served{true};
@@ -87,12 +81,11 @@ public:
     void TrainAtCustoms();
     // What the train takes, sold abroad.
     void Export();
-    // One of an owner's goods was sold, served or broken: what a new one costs
-    // at customs is kept for it, in place of as much for supplies.
+    // One of an owner's goods was sold, served or broken: the price of a new one
+    // is kept for it, in place of as much for supplies.
     void SetAside(EntityId owner, const Good& good);
-    // Before the robots act: a train at customs, and on every hour the makers'
-    // work, the owners' orders and the surplus for export; abroad only while
-    // customs is open with a clerk at the counter.
+    // Before the robots act: a train at customs, and every hour the makers' work,
+    // the orders and the export; abroad only while customs is staffed.
     void Minute();
     // Units of space one train takes abroad (REQ-326).
     [[nodiscard]] std::int64_t TrainTakes() const;
@@ -118,9 +111,8 @@ public:
     void CountWants();
     // What a maker has of a good to sell: all but its own tools.
     [[nodiscard]] std::int64_t Spare(const Room& maker, const Good& good);
-    // How much room it has for goods: `goods.makerStorage` for every `goods.makerStoragePlaces` places.
+    // How much room it has for goods, and how much they take.
     [[nodiscard]] std::int64_t StorageOf(const Room& maker) const;
-    // The room its goods take of that.
     [[nodiscard]] std::int64_t StorageUsed(const Room& maker);
 
     // Orders and deliveries, in TradeOrders.cpp and TradeWarehouses.cpp.
@@ -136,14 +128,10 @@ public:
     [[nodiscard]] std::vector<GoodTarget> WarehouseTargets(const Room& warehouse);
     // The business of the warehouses, in TradeWarehouseFirms.cpp.
     // REQ-330
-    // Midnight, before the city builds: closes their books, picks one to close
-    // and counts the nights on which another would pay.
+    // Midnight: closes their books and counts the nights another would pay.
     void ReviewWarehouses();
-    // The warehouse that would earn most from what the city buys past those it
-    // has, if one would pay.
     [[nodiscard]] std::optional<WarehousePlan> WarehouseWanted() const;
-    // The company of industry with the most money to spare, if that buys the
-    // first goods.
+    // The industry company with the most to spare, if that buys the first goods.
     [[nodiscard]] EntityId WarehouseOwner(std::int64_t stock) const;
     // Midnight: orders of closed rooms lapse, those of sold ones change hands,
     // the couriers' fee follows their costs.
@@ -151,9 +139,8 @@ public:
 
     // The courier's shift, in TradeCouriers.cpp.
     // REQ-325
-    // A courier on the clock acts: loads, unloads, takes the next delivery or
-    // goes back to its depot. False when it is none, or its shift is over and
-    // its hands are empty.
+    // A courier on the clock acts. False when it is none, or its shift is over
+    // and its hands are empty.
     bool Courier(Robot& robot);
     // Whether its job is at a depot.
     [[nodiscard]] bool IsCourier(const Robot& robot) const;
@@ -161,15 +148,23 @@ public:
     void DropLoad(const Robot& robot);
 
     // Parts, in TradeParts.cpp.
-    // Whether a clinic or black market has this part for this robot.
+    // Whether a ward, clinic or black market has this part for this robot.
     [[nodiscard]] bool HasPart(const Room& venue, const Robot& robot, BodyPart part);
     // Fits it in place of the old one; its condition, or nothing without one.
     std::optional<std::int32_t> FitPart(const Room& venue, const Robot& robot, BodyPart part);
+    // One the robot bought and carries until a clinic fits it. REQ-370
+    [[nodiscard]] bool Keeps(const Robot& robot, BodyPart part) { return Kept(robot, part) != nullptr; }
+    bool BuyPart(const Room& market, const Robot& robot, BodyPart part);
+    std::optional<std::int32_t> FitKept(const Robot& robot, BodyPart part);
+    // The lost part this clinic can replace, with one brought or its own.
+    [[nodiscard]] std::optional<BodyPart> ClinicPart(const Room& clinic, const Robot& robot, std::int64_t means);
 
 private:
     const std::vector<std::pair<EntityId, std::int64_t>>& ShelvesIn(const Building& building);
     [[nodiscard]] GoodsCount& Today(ItemKind kind) { return state_.trade.today.Of(kind); }
     [[nodiscard]] Item* First(EntityId where, const Good& good);
+    [[nodiscard]] Item* Kept(const Robot& robot, BodyPart part);
+    std::int32_t PutOn(Item& fresh, const Robot& robot);
     // Out of the city: count 0 and nowhere, until midnight sweeps it out.
     void Remove(Item& item);
     void Move(Item& item, ItemPlace place, EntityId where, EntityId owner);

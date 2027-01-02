@@ -1,4 +1,4 @@
-// Robots age and wear out. Clinics undo some of the wear, and the head and
+// Robots age and wear out. Hospitals undo some of the wear, and the head and
 // the torso follow it both ways (task L, step L3a); a robot whose head or
 // torso is destroyed is scrapped, its friends remember losing it, and a
 // newcomer is chosen to take its place (Newcomers.cpp).

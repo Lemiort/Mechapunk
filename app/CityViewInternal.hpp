@@ -73,7 +73,8 @@ inline vec3 StoreNeon(sim::RoomKind kind) {
             return {1.0F, 0.5F, 0.1F};
         case sim::RoomKind::ChargingBay:
             return {0.2F, 1.0F, 0.4F};
-        case sim::RoomKind::RepairShop:
+        case sim::RoomKind::RepairWard:
+        case sim::RoomKind::Ward:
             return {0.25F, 0.5F, 1.0F};
         case sim::RoomKind::Arcade:
             return {0.7F, 0.2F, 1.0F};

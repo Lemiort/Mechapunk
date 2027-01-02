@@ -60,7 +60,7 @@ void PrintUsage() {
         "Usage: mechapunk-sim [options]\n"
         "  --seed N      world seed for a new city (default 1)\n"
         "  --robots N    population of a new city (default 100)\n"
-        "  --town        start a seed town that grows: one dormitory and one workshop, newcomers,\n"
+        "  --town        start a seed town that grows: a dormitory, a workshop and a hospital, newcomers,\n"
         "                streets, metro, banks, corporations and gangs (30 robots unless --robots)\n"
         "  --load FILE   continue a saved world instead of generating one\n"
         "  --days N      days to simulate (default 1 if no duration given)\n"

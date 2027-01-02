@@ -406,6 +406,8 @@ MODULES = {
                             "tests/ConstructionVenuesTests.cpp"],
     "city-fit-out": [I + "City.hpp", "sim/src/CityFitOut.hpp", "sim/src/CityFitOut.cpp",
                      "sim/src/CityWorkplaceTypes.hpp"],
+    "hospitals": [I + "City.hpp", "sim/src/CityFitOut.hpp", "sim/src/CityFitOut.cpp",
+                  "tests/HospitalTests.cpp"],
     "construction-sites": [I + "Construction.hpp", "sim/src/ConstructionSites.cpp",
                            "sim/src/ConstructionRules.hpp", I + "World.hpp"],
     "construction-workplace-redevelopment": [I + "Construction.hpp",
