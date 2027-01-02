@@ -42,13 +42,17 @@ import explib  # noqa: E402  (the model's own helpers)
 from explib import *  # noqa: E402,F401,F403
 from pokefix import patch_swing  # noqa: E402
 from robot_stair_clips import climb  # noqa: E402
+from robot_work_clips import typing  # noqa: E402
 
 CLIPS = (("Walk", UAL1, "Walk_Loop"), ("Stand", UAL1, "Idle_Loop"),
          ("Sit", UAL1, "Sitting_Idle_Loop"), ("Lie", UAL2, "LayToIdle"),
          # Robots that talk: who speaks, and how the other answers. REQ-365
          ("Talk", UAL1, "Idle_Talking_Loop"),
          ("SitTalk", UAL1, "Sitting_Talking_Loop"),
-         ("Nod", UAL2, "Yes"), ("Shake", UAL2, "Idle_No_Loop"))
+         ("Nod", UAL2, "Yes"), ("Shake", UAL2, "Idle_No_Loop"),
+         # Robots at work; "Type" is made from the seated rest. REQ-366
+         ("Use", UAL1, "Interact"), ("Reach", UAL1, "PickUp_Table"),
+         ("Fix", UAL1, "Fixing_Kneeling"))
 
 
 def mixamo_names():
@@ -116,6 +120,19 @@ def hold_first_frame(action):
                     curve.update()
     action.use_frame_range = True
     action.frame_start, action.frame_end = 1, 2
+
+
+def slowed(action, times):
+    """It takes so many times as long."""
+    for layer in action.layers:
+        for strip in layer.strips:
+            for bag in strip.channelbags:
+                for curve in bag.fcurves:
+                    for point in curve.keyframe_points:
+                        for at in (point.handle_left, point.co, point.handle_right):
+                            at.x = 1 + (at.x - 1) * times
+                    curve.update()
+    action.use_frame_range = False
 
 
 def eased(action, rest, rounds=2, ease=10):
@@ -403,7 +420,8 @@ def ease_cloth(path, movements, seconds=1 / 3):
 
 
 # What each gesture begins and ends in.
-RESTS = [("Talk", "Stand"), ("SitTalk", "Sit"), ("Nod", "Stand"), ("Shake", "Stand")]
+RESTS = [("Talk", "Stand"), ("SitTalk", "Sit"), ("Nod", "Stand"), ("Shake", "Stand"), ("Use", "Stand"), ("Reach", "Stand"), ("Fix", "Stand"),
+         ("Type", "Sit")]
 
 
 def main():
@@ -421,6 +439,11 @@ def main():
     hold_first_frame(actions["Lie"])
     eased(actions["Talk"], actions["Stand"])
     eased(actions["SitTalk"], actions["Sit"])
+    slowed(actions["Reach"], 3)
+    for name in ("Use", "Reach", "Fix"):
+        eased(actions[name], actions["Stand"], rounds=1)
+    actions["Type"] = typing(explib.rig, explib.play, actions["Sit"])
+    eased(actions["Type"], actions["Sit"], rounds=1, ease=14)
     for name, up in (("StairsUp", True), ("StairsDown", False)):
         actions[name] = climb(explib.rig, explib.play, actions["Walk"], name, up)
     if STAIRS_ONLY:

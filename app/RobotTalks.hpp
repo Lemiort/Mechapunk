@@ -2,7 +2,7 @@
 
 // Two robots that talk, as they are seen: they turn to each other, take turns
 // to speak with gestures, and answer. Who talks to whom is the simulation's;
-// this only plays it. Pure.
+// this only plays it, and what robots at work do in between. Pure.
 // REQ-365
 
 #include <cstdint>
@@ -13,6 +13,7 @@
 #include <glm/ext/vector_float3.hpp>
 
 #include "RobotMotion.hpp"
+#include "RobotWork.hpp"
 
 namespace mechapunk {
 
@@ -35,8 +36,8 @@ public:
     static constexpr float kBefore = 70.0F;
     // The gestures of one who speaks last this long (Talk in clips.glb), an
     // answer that long, in seconds.
-    static constexpr double kSpeech = 5.87;
-    static constexpr double kAnswer = 2.5;
+    static constexpr double kSpeech = GestureSeconds(RobotAct::Talking);
+    static constexpr double kAnswer = GestureSeconds(RobotAct::Agreeing);
     // A round of how one rests, standing and seated. Gestures begin where it does.
     static constexpr double kStandingRest = 2.5;
     static constexpr double kSeatedRest = 5.0 / 3.0;
@@ -56,8 +57,9 @@ public:
 
     // How `robot` is seen that stands or sits at `place` (in metres), facing
     // `yawDegrees`. One that walks off turns to its way; any other act is left
-    // as it is.
-    [[nodiscard]] Seen Show(std::uint64_t robot, RobotAct act, const glm::vec3& place, float yawDegrees);
+    // as it is. One at its `task` works while it does not talk. REQ-366
+    [[nodiscard]] Seen Show(std::uint64_t robot, RobotAct act, const glm::vec3& place, float yawDegrees,
+                            RobotTask task = RobotTask::None);
 
 private:
     struct Figure {

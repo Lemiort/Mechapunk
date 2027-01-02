@@ -92,5 +92,7 @@ Robots with nothing to do fold their arms, talk on the phone, look around or lea
 
 - The simulation pairs robots of one room, however far apart the view has placed them. In the user's city (2027-01-02, 20:20) 22% of the pairs in bars stand within 3 m and 45% within 5 m; in cinemas 3% and 16%. Those further apart than 3 m, and seated ones without the other before them, are not shown to talk: of 103 seated pairs within 5 m only 6 face each other.
 - Only robots of open floors, the square and platforms are close enough for this; walkers are not touched.
+- Most workers of a full workplace have no furniture of their own and stand on the free floor; Story 4 is for them. Carrying cartons is left out: workers do not walk about in their room.
+- Table groups in the simulation, so that neighbours at a table talk to each other, were put off by the user (2027-01-02).
 - The libraries have no typing movement: Story 2 makes one from the seated one.
 - Sounds, speech bubbles and faces are out of scope.

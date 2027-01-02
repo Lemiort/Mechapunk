@@ -120,6 +120,8 @@ void ClickBoxes(Stage& stage, const char* name, glm::vec3 middle, glm::vec3 way)
 void ShowTrains(Stage& stage);
 // Robots that talk, over some seconds (Talks.cpp, REQ-365).
 void ShowTalks(Stage& stage);
+// Robots at work (Work.cpp, REQ-366).
+void ShowWork(Stage& stage);
 // What changes and flights cost (Changes.cpp).
 void MeasureChanges(Stage& stage);
 // The rush hour, its clock running (Rush.cpp, REQ-363).

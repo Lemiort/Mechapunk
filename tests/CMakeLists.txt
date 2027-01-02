@@ -215,7 +215,9 @@ add_executable(
     ../app/LooseParts.cpp
     RobotMotionTests.cpp
     RobotTalksTests.cpp
+    RobotWorkTests.cpp
     ../app/RobotMotion.cpp
+    ../app/RobotWork.cpp
     ../app/RobotTalks.cpp
     RobotPicturesTests.cpp
     ../app/RobotPictures.cpp

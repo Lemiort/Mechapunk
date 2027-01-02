@@ -57,7 +57,6 @@ Code and tests carry bare tags (`// REQ-XXX` in C++, `# REQ-XXX` in scripts); `r
 | REQ-296 | W8 - The viewer in the download | Implemented | building-lab.md |
 | REQ-363 | A smooth picture in the rush hour | Open | quality.md |
 | REQ-364 | Robots step aside for each other | Open | walks-and-routes.md |
-| REQ-366 | Robots at work do their work | Open | animated-robots.md |
 | REQ-367 | Guests enjoy themselves | Open | animated-robots.md |
 | REQ-368 | No crowd stands alike | Open | animated-robots.md |
 | REQ-262 | Z7 - A robot rests its full six hours however long the way home was | Open | robots-and-bodies.md |
@@ -103,6 +102,7 @@ Code and tests carry bare tags (`// REQ-XXX` in C++, `# REQ-XXX` in scripts); `r
 | REQ-361 | Hospital staff on their feet | Done | rendering-and-weather.md |
 | REQ-362 | A place for each robot that waits for a lift | Done | walks-and-routes.md |
 | REQ-365 | Robots that talk look like it | Done | animated-robots.md |
+| REQ-366 | Robots at work do their work | Done | animated-robots.md |
 | REQ-280 | AR4 - All parts packed and in the repository, with credits | Implemented | animated-robots.md |
 | REQ-281 | AR5 - Loading the parts, and the crowds that draw them | Implemented | animated-robots.md |
 | REQ-282 | AR6 - The city shows them: streets, trains, floors, movement, selection | Implemented | animated-robots.md |

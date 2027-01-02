@@ -60,6 +60,7 @@ const KitPiece* PortalOf(const std::vector<KitPiece>& pieces) {
 TEST(PlaceRules, RobotsTakeTheirPlacesAtTheFurniture) {
     std::map<Ornament, std::size_t> used;
     std::size_t staff = 0;
+    std::size_t typists = 0;
     const sim::World world = sim::World::Generate({.seed = 11, .robots = 500});
     for (const sim::Building& building : world.State().city.buildings) {
         const mechapunk::InteriorReplan replan = mechapunk::ReplanInterior(building, {});
@@ -93,7 +94,10 @@ TEST(PlaceRules, RobotsTakeTheirPlacesAtTheFurniture) {
                             const glm::vec3 to = middle - spot.position;
                             const float ahead = (to.x * std::sin(yaw)) + (to.z * std::cos(yaw));
                             const float aside = (to.x * std::cos(yaw)) - (to.z * std::sin(yaw));
-                            if (counter && machine != behindCounter && ahead > 0.0F && ahead < 2.0F && std::abs(aside) < 0.01F) {
+                            // An arm before its panel; a bench at a step.
+                            const bool panel = piece->ornament == Ornament::Machine;
+                            const bool reached = !machine || (panel ? ahead > 1.0F : ahead < 1.0F);
+                            if (counter && reached && machine != behindCounter && ahead > 0.0F && ahead < 2.0F && std::abs(std::abs(aside) - (panel ? 0.7F : 0.0F)) < 0.01F) {
                                 at = piece;
                             }
                         } else if (std::abs(middle.x - spot.position.x) < 0.001F &&
@@ -103,15 +107,23 @@ TEST(PlaceRules, RobotsTakeTheirPlacesAtTheFurniture) {
                     }
                     if (behindCounter) {
                         ASSERT_NE(at, nullptr) << building.name << ": staff at no counter";
+                        EXPECT_EQ(spot.task, mechapunk::RobotTask::Counter) << building.name;
                         ++staff;
                         continue;
                     }
                     if (at == nullptr) {
-                        // Free floor: nobody lies or sits on it.
+                        // Free floor, or by a ward's bed: nobody lies or sits there.
                         EXPECT_EQ(spot.pose, mechapunk::Pose::Standing) << building.name;
+                        EXPECT_TRUE(spot.task == mechapunk::RobotTask::None || spot.task == mechapunk::RobotTask::Bed) << building.name;
                         continue;
                     }
                     ++used[at->ornament];
+                    typists += spot.task == mechapunk::RobotTask::Desk ? 1U : 0U;
+                    // REQ-366
+                    if (at->ornament == Ornament::Machine || at->ornament == Ornament::Workbench) {
+                        EXPECT_EQ(spot.task, at->ornament == Ornament::Machine ? mechapunk::RobotTask::Machine : mechapunk::RobotTask::Bench)
+                            << building.name;
+                    }
                     switch (at->ornament) {
                         case Ornament::Bed:
                         case Ornament::BedSingle:
@@ -136,7 +148,9 @@ TEST(PlaceRules, RobotsTakeTheirPlacesAtTheFurniture) {
     EXPECT_GT(used[Ornament::BedSingle] + used[Ornament::Bed], 0U);
     EXPECT_GT(used[Ornament::Chair] + used[Ornament::Sofa], 0U);
     EXPECT_GT(used[Ornament::Desk], 0U);
-    EXPECT_GT(used[Ornament::Workbench] + used[Ornament::Machine], 0U);
+    EXPECT_GT(used[Ornament::Workbench], 0U);
+    EXPECT_GT(used[Ornament::Machine], 0U);
+    EXPECT_GT(typists, 0U);
 }
 
 // The street door stands where the plan asks for it, and in the middle of the

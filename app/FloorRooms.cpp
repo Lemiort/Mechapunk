@@ -1,5 +1,5 @@
 // REQ-139
-// A floor's rooms read off the re-plan (task S6, steps S6c and S6f): each
+// A floor's rooms read off the re-plan: each
 // sim room stands in the unit `RoomUnitsOf` gives it, its tile the unit's
 // rectangle, and its spots come from the pieces `FurnishInterior` laid in
 // the unit - reached through the unit's rectangle, for `KitPiece::index` is
@@ -26,6 +26,7 @@
 
 #include "BuildingKit.hpp"
 #include "PlanWays.hpp"
+#include "SpotTasks.hpp"
 #include "mechapunk/sim/Venues.hpp"
 #include "mechapunk/sim/architect/BuildingPlan.hpp"
 #include "mechapunk/sim/architect/KitPlan.hpp"
@@ -33,9 +34,7 @@
 namespace mechapunk {
 namespace {
 
-// The pose and the height above the floor a spot takes on a piece, and
-// whether the room's staff stand behind it. The heights are the bed and seat
-// tops the poses are drawn at.
+// How a spot takes a piece; `lift` is the bed or seat top over the floor.
 struct SpotForm {
     Pose pose{Pose::Standing};
     float lift{0.0F};
@@ -65,7 +64,6 @@ std::optional<SpotForm> FormOf(Ornament ornament, sim::RoomKind room) {
             return SpotForm{.pose = Pose::Sitting};
         case Ornament::Stool:
             return SpotForm{.pose = Pose::Sitting, .lift = 0.335F};
-        // Standing at the piece: no working pose exists (Props.hpp:102).
         case Ornament::Desk:
             return SpotForm{};
         case Ornament::Workbench:
@@ -86,7 +84,7 @@ std::optional<SpotForm> FormOf(Ornament ornament, sim::RoomKind room) {
     }
 }
 
-// The piece's front by its quarter turn: 0 +z, 1 +x, 2 -z, 3 -x.
+// By its quarter turn.
 glm::vec3 FrontOf(std::uint8_t facing) {
     switch (facing % 4U) {
         case 1U: return {1.0F, 0.0F, 0.0F};
@@ -110,8 +108,7 @@ bool Inside(const KitPiece& box, float x, float z) {
            z < box.maximum.z;
 }
 
-// A point on the floor by the piece, on the side its door stands on: the
-// robot's way in, past the piece's box.
+// On the floor by the piece, on the door's side.
 glm::vec3 ByPiece(const KitPiece& piece, const glm::vec3& door) {
     const glm::vec3 centre = CentreOf(piece);
     glm::vec3 to = door - centre;
@@ -153,8 +150,7 @@ bool OnFloor(std::span<const LabRect> rects, float x, float z) {
     });
 }
 
-// How far inside the unit's door wall the way in stands (meters): the door's
-// band is kept clear of furniture by the placer (LabFurnish.hpp).
+// The way in, inside the door wall.
 constexpr float kDoorInside = 0.6F;
 
 // Metres between two places, and in a full house.
@@ -239,10 +235,13 @@ void PatchRoom(RoomPlan& room, const sim::Room& source, const LabUnit& unit,
             centre.z >= rect.z1) {
             continue;
         }
-        // Two robots find room before a shelf.
+        // Two robots find room before a shelf; who runs a machine stands at
+        // its panel, an arm away.
         constexpr std::array kAlone{0.0F};
+        constexpr std::array kPanel{0.7F};
+        const bool machine = piece.ornament == Ornament::Machine;
         constexpr std::array kTwo{-0.45F, 0.45F};
-        for (const float aside : piece.ornament == Ornament::ShopShelf ? std::span<const float>{kTwo} : std::span<const float>{kAlone}) {
+        for (const float aside : piece.ornament == Ornament::ShopShelf ? std::span<const float>{kTwo} : std::span<const float>{machine ? kPanel : kAlone}) {
             Spot spot;
             if (form->counter || form->before) {
                 // Behind the counter: past its box on the side its front does
@@ -252,7 +251,7 @@ void PatchRoom(RoomPlan& room, const sim::Room& source, const LabUnit& unit,
                 const float half = std::abs(front.x) > 0.5F
                                        ? (piece.maximum.x - piece.minimum.x) * 0.5F
                                        : (piece.maximum.z - piece.minimum.z) * 0.5F;
-                spot.position = centre + front * (form->before ? half + 0.3F : -(half + 0.3F)) + glm::vec3{front.z, 0.0F, -front.x} * aside;
+                spot.position = centre + front * (form->before ? half + (machine ? 0.68F : 0.3F) : -(half + 0.3F)) + glm::vec3{front.z, 0.0F, -front.x} * aside;
             } else {
                 spot.position = {centre.x, form->lift, centre.z};
             }
@@ -291,6 +290,9 @@ void PatchRoom(RoomPlan& room, const sim::Room& source, const LabUnit& unit,
         }
     }
     working = std::move(apart);
+    for (std::vector<Spot>* own : {&working, &seats, &counters}) {
+        FindTasks(*own, furniture);
+    }
     // Of a big store's shelves as many as it has guests, all over the store.
     // REQ-347
     const bool shop = source.kind == sim::RoomKind::Shop;

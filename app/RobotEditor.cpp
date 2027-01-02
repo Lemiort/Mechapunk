@@ -25,9 +25,11 @@ namespace {
 constexpr std::array<const char*, kRobotSlots> kSlotNames{"face",      "jaw",        "ears", "torso", "arms",
                                                           "left hand", "right hand", "legs", "hair"};
 constexpr std::array<const char*, 4> kStyleNames{"Standard", "Heavy", "Light", "Feminine"};
-constexpr std::array<const char*, 8> kActNames{"stand", "walk", "sit", "lie", "talk", "talk seated", "agree", "refuse"};
+constexpr std::array<const char*, 12> kActNames{"stand", "walk",  "sit",    "lie", "talk",  "talk seated",
+                                                "agree", "refuse", "use", "reach", "fix",  "type"};
 constexpr std::array kActs{RobotAct::Standing, RobotAct::Walking,       RobotAct::Sitting,  RobotAct::Lying,
-                           RobotAct::Talking,  RobotAct::TalkingSeated, RobotAct::Agreeing, RobotAct::Refusing};
+                           RobotAct::Talking,  RobotAct::TalkingSeated, RobotAct::Agreeing, RobotAct::Refusing,
+                           RobotAct::Using,    RobotAct::Reaching,      RobotAct::Fixing,   RobotAct::Typing};
 
 // The design of that name in `slot`, or the empty one.
 std::string_view HeadDesign(const RobotCatalogueOutfit& outfit, sim::WardrobeSlot slot) {
@@ -320,7 +322,7 @@ bool RobotEditor::Panel(RobotState& state) {
 
     int act = static_cast<int>(std::ranges::find(kActs, state.act) - kActs.begin());
     for (int index = 0; index < static_cast<int>(kActs.size()); ++index) {
-        if (index > 0) {
+        if (index % 6 != 0) {
             ImGui::SameLine();
         }
         if (ImGui::RadioButton(kActNames.at(static_cast<std::size_t>(index)), &act, index)) {

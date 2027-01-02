@@ -55,6 +55,7 @@ add_library(mechapunk_layout STATIC
     app/KitCorners.cpp
     app/InteriorCut.cpp
     app/FloorRooms.cpp
+    app/SpotTasks.cpp
     app/PlanWays.cpp
     app/LiftShafts.cpp
     app/LiftQueue.cpp
@@ -142,6 +143,7 @@ add_executable(mechapunk
     app/RobotCast.cpp
     app/RobotCrowds.cpp
     app/RobotMotion.cpp
+    app/RobotWork.cpp
     app/RobotTalks.cpp
     app/RobotLook.cpp
     app/RobotPictures.cpp
@@ -251,6 +253,7 @@ add_executable(mechapunk-buildings
     app/RobotCrowds.cpp
     app/RobotLook.cpp
     app/RobotMotion.cpp
+    app/RobotWork.cpp
     app/RobotTalks.cpp
     app/RobotPictures.cpp
     app/RobotHand.cpp
@@ -277,6 +280,7 @@ add_executable(mechapunk-robot-trial
     app/RobotCrowds.cpp
     app/RobotLook.cpp
     app/RobotMotion.cpp
+    app/RobotWork.cpp
     app/RobotTalks.cpp
     app/RobotPictures.cpp
     app/RobotHand.cpp
@@ -304,6 +308,7 @@ add_executable(mechapunk-building-trial
     tools/building_trial/Trains.cpp
     tools/building_trial/Rush.cpp
     tools/building_trial/Talks.cpp
+    tools/building_trial/Work.cpp
     app/CityView.cpp
     app/CityDrivers.cpp
     app/CityCartons.cpp
@@ -335,6 +340,7 @@ add_executable(mechapunk-building-trial
     app/RobotCast.cpp
     app/RobotCrowds.cpp
     app/RobotMotion.cpp
+    app/RobotWork.cpp
     app/RobotTalks.cpp
     app/RobotLook.cpp
     app/RobotPictures.cpp
@@ -385,6 +391,7 @@ add_executable(mechapunk-facade-bake
     app/RobotCast.cpp
     app/RobotCrowds.cpp
     app/RobotMotion.cpp
+    app/RobotWork.cpp
     app/RobotTalks.cpp
     app/RobotLook.cpp
     app/RobotPictures.cpp

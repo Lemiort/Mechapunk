@@ -8,6 +8,7 @@
 #include <glm/ext/vector_float3.hpp>
 
 #include "Props.hpp"
+#include "RobotWork.hpp"
 #include "mechapunk/sim/City.hpp"
 
 namespace mechapunk {
@@ -34,6 +35,7 @@ struct Spot {
     std::optional<PlacedProp> item;
     // Where a robot walks, after the room's entry, to reach the spot.
     std::vector<glm::vec3> approach;
+    RobotTask task{RobotTask::None};  // For who works there. REQ-366
 };
 
 // A ceiling lamp. Lamps of a sim room light up while the room is in use;

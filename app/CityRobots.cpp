@@ -219,6 +219,8 @@ void CityView::SubmitFloorRobots(RenderQueue& queue, const WorldFrame& frame,
             if (cast != nullptr) {
                 RobotOutfit outfit = robotFrame != nullptr ? OutfitOf(*robotFrame) : RobotOutfit{};
                 outfit.raised = spot.position.y;
+                // REQ-366
+                outfit.task = working && robotFrame->activity == sim::RobotActivity::Working ? spot.task : RobotTask::None;
                 cast->Add(robot.value, act, origin, spot.yawDegrees + yawOffset, kS, selected, outfit);
             }
             if (spot.item) {

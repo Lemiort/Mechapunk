@@ -138,7 +138,7 @@ bool RobotTalks::RestBegins(std::uint64_t robot, const Figure& figure) const {
     return passed_ > 0.0 && at(seconds_) < at(seconds_ - passed_);
 }
 
-RobotTalks::Seen RobotTalks::Show(std::uint64_t robot, RobotAct act, const glm::vec3& place, float yawDegrees) {
+RobotTalks::Seen RobotTalks::Show(std::uint64_t robot, RobotAct act, const glm::vec3& place, float yawDegrees, RobotTask task) {
     Seen seen{.act = act, .yawDegrees = yawDegrees};
     const float most = kTurning * static_cast<float>(passed_);
     if (act != RobotAct::Standing && act != RobotAct::Sitting) {
@@ -168,25 +168,32 @@ RobotTalks::Seen RobotTalks::Show(std::uint64_t robot, RobotAct act, const glm::
         Begin(robot);
     }
     // A gesture is made to its end, and the rest goes on from its beginning.
+    bool ended = false;
     if (figure.gesture != RobotAct::Standing) {
-        const double length = figure.gesture == RobotAct::Talking || figure.gesture == RobotAct::TalkingSeated ? kSpeech : kAnswer;
+        const double length = GestureSeconds(figure.gesture);
         if (seconds_ - figure.gestureAt >= length) {
             figure.restsSince = figure.gestureAt + length;
             figure.gesture = RobotAct::Standing;
+            ended = true;
         }
     }
     float turn = 0.0F;
     if (const auto found = pairs_.find(figure.pair); figure.pair != 0 && found != pairs_.end()) {
-        const Pair& pair = found->second;
+        Pair& pair = found->second;
         const bool first = robot == figure.pair;
         const std::uint64_t other = first ? pair.second : figure.pair;
         const bool together = Together(robot, other);
+        // Who is at work finishes what it does, and only then they talk.
+        const bool busy = IsWork(figure.gesture);
+        if (busy) {
+            pair.turnAt = seconds_;
+        }
         const glm::vec3 way = figures_.at(other).place - place;
         // Left alone, it ends what it says and turns back.
-        if (!seated && (together || figure.gesture != RobotAct::Standing) && std::hypot(way.x, way.z) > 0.05F) {
+        if (!seated && !busy && (together || figure.gesture != RobotAct::Standing) && std::hypot(way.x, way.z) > 0.05F) {
             turn = Turned(glm::degrees(std::atan2(way.x, way.z)) - yawDegrees);
         }
-        if (figure.turnsAtOnce) {
+        if (figure.turnsAtOnce && !busy) {
             figure.turned = turn;
             figure.turnsAtOnce = false;
         }
@@ -196,11 +203,19 @@ RobotTalks::Seen RobotTalks::Show(std::uint64_t robot, RobotAct act, const glm::
         const bool answers = !speaks && !seated && Mixed(figure.pair, pair.turn) % 5U < 2U && since >= kSpeech - kAnswer &&
                              since < kSpeech;
         if (together && figure.gesture == RobotAct::Standing && figure.spokeIn != pair.turn && (answers || (speaks && since < kStandingRest + 0.1)) &&
-            RestBegins(robot, figure)) {
+            (ended || RestBegins(robot, figure))) {
             figure.gesture = speaks ? (seated ? RobotAct::TalkingSeated : RobotAct::Talking)
                                     : (pair.well ? RobotAct::Agreeing : RobotAct::Refusing);
             figure.gestureAt = seconds_;
             figure.spokeIn = pair.turn;
+        }
+    }
+    // REQ-366
+    if (figure.pair == 0 && figure.gesture == RobotAct::Standing && std::abs(figure.turned) < 1.0F && !tooFast_ &&
+        seated == (task == RobotTask::Desk) && RestBegins(robot, figure)) {
+        if (const auto work = NextWork(task, robot, static_cast<std::uint64_t>(seconds_))) {
+            figure.gesture = *work;
+            figure.gestureAt = seconds_;
         }
     }
     if (figure.gesture != RobotAct::Standing) {

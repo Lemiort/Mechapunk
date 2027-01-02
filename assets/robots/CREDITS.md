@@ -15,8 +15,9 @@ https://creativecommons.org/publicdomain/zero/1.0/):
   https://quaternius.com/packs/universalanimationlibrary2.html
 
 Changed by `scripts/make_robot_clips.py`: retargeted to the robot's skeleton,
-cut to `Walk`, `Stand`, `Sit`, `Lie`, `Talk`, `SitTalk`, `Nod` and `Shake`
-(the two that talk eased into the resting pose at both ends), and the skirt and coat bones baked
+cut to `Walk`, `Stand`, `Sit`, `Lie`, `Talk`, `SitTalk`, `Nod`, `Shake`,
+`Use`, `Reach` and `Fix` (the gestures eased into the resting pose at both ends; `Type` is made from `Sit` by
+`scripts/robot_work_clips.py`), and the skirt and coat bones baked
 for all but `Lie`.
 
 `StairsUp` and `StairsDown` are made from `Walk` by

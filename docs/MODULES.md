@@ -218,6 +218,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | robot-look | 7k | `RobotLook.hpp`, `RobotLook.cpp`, `RobotLookTests.cpp` |
 | robot-store | 3k | `RobotStore.hpp`, `RobotStore.cpp` |
 | robot-talks | 7k | `RobotTalks.hpp`, `RobotTalks.cpp`, `RobotMotion.hpp`, `RobotTalksTests.cpp`, `tools/building_trial/Talks.cpp` |
+| robot-work | 8k | `RobotWork.hpp`, `RobotWork.cpp`, `SpotTasks.hpp`, `SpotTasks.cpp`, `RobotMotion.hpp`, `Interior.hpp`, `robot_work_clips.py`, `RobotWorkTests.cpp`, `tools/building_trial/Work.cpp` |
 | robot-hand | 2k | `RobotHand.hpp`, `RobotHand.cpp`, `RobotMotion.hpp`, `RobotHandTests.cpp` |
 | robot-pictures | 4k | `RobotPictures.hpp`, `RobotPictures.cpp`, `RobotPicturesTests.cpp` |
 | robot-crowds | 6k | `RobotCrowds.hpp`, `RobotCrowds.cpp`, `RobotCrowdsTests.cpp` |

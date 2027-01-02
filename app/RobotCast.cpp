@@ -60,7 +60,9 @@ void RobotCast::Add(std::uint64_t id, RobotAct act, glm::vec3 position,
                     .first;
     }
     // REQ-365
-    const RobotTalks::Seen seen = talks_.Show(id, act, position / CityView::kUnitsPerMeter, yawDegrees);
+    const RobotTalks::Seen seen = talks_.Show(id, act, position / CityView::kUnitsPerMeter, yawDegrees,
+                                               // With a bag in its hand it does not work.
+                                               outfit.bag ? RobotTask::None : outfit.task);
     act = seen.act;
     yawDegrees = seen.yawDegrees;
     const auto clip = store_->ClipIndex(RobotClipName(act));

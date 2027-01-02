@@ -38,7 +38,7 @@ struct Options {
     // Which parts to run, by their first letters: times, districts,
     // windows, styles, night, shadows, flight, viaduct, costs, building changes,
     // the civic centre with its station (i), an open warehouse (g), metro cars (m).
-    // u alone times the rush hour; k shows robots that talk.
+    // u alone times the rush hour; k shows robots that talk, j at work.
     // l alone times the views as the game draws them, for scripts/speed_check.py.
     std::string parts{"tdwsnhfvcbig"};
     // Compare styles by buildings made with this seed instead of the city's.
@@ -205,6 +205,9 @@ void Run(const Options& options) {
     if (wants('r')) {
         ShowRooms(stage);
     }
+    if (wants('j')) {
+        ShowWork(stage);
+    }
     if (wants('k')) {
         ShowTalks(stage);
     }
@@ -219,7 +222,7 @@ int main(int argc, char** argv) {
     try {
         std::optional<Options> options = Parse(argc, argv);
         if (!options) {
-            std::println(stderr, "usage: mechapunk-building-trial --save FILE [--settings FILE] [--out DIR] [--parts tdwsnhfvcbigruk] [--samples SEED] [--draws FILE]");
+            std::println(stderr, "usage: mechapunk-building-trial --save FILE [--settings FILE] [--out DIR] [--parts tdwsnhfvcbigrukj] [--samples SEED] [--draws FILE]");
             return 2;
         }
         // The paths given are the caller's; the game's files sit beside the exe.
