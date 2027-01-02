@@ -100,6 +100,7 @@ void CityView::OpenInteriorOf(const sim::Building& building) {
     const std::span<const sim::Project> projects =
         projects_ != nullptr ? std::span<const sim::Project>{*projects_}
                              : std::span<const sim::Project>{};
+    liftQueue_.Clear();  // Places at lifts were read off the old plan.
     // The batches are rebuilt for whichever floor is open next.
     interior_ = OpenInterior{.building = building.id.value,
                              .floors = building.floors,

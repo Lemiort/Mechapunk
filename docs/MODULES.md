@@ -116,6 +116,7 @@ as `ContextBudget`): every source file belongs to a module, no file is over
 | view-interiors | 21k | `CityView.hpp`, `CityViewInternal.hpp`, `CityInteriors.cpp`, `Interior.hpp`, `InteriorCut.hpp`, `InteriorCut.cpp` |
 | room-box | 0k | `RoomBox.hpp`, `RoomBoxTests.cpp` |
 | lifts | 10k | `LiftShafts.hpp`, `LiftShafts.cpp`, `LiftRide.hpp`, `CityLifts.cpp`, `LiftTests.cpp`, `CityViewInternal.hpp`, `Elevators.hpp` |
+| lift-queue | 19k | `LiftQueue.hpp`, `LiftQueue.cpp`, `CityLiftQueue.cpp`, `CityView.hpp`, `LiftShafts.hpp`, `InteriorCut.hpp`, `LiftQueueTests.cpp` |
 | floor-ways | 14k | `Interior.hpp`, `InteriorCut.hpp`, `FloorRooms.hpp`, `PlanWays.hpp`, `LayoutTests.cpp`, `WaySources.hpp`, `InteriorCutTests.cpp` |
 | building-kit | 24k | `BuildingKit.hpp`, `KitPlan.hpp`, `KitFloorplate.hpp`, `BuildingKitInternal.hpp`, `BuildingKit.cpp`, `Massing.hpp`, `BuildingStyles.cpp`, `BuildingKitTests.cpp` |
 | megatower | 6k | `KitPlan.hpp`, `Massing.hpp`, `MegaTower.cpp` |
@@ -506,6 +507,7 @@ anonymous namespace. `docs/MODULES.md` says which files to open for a task.
 | A floor's rooms: their units, tiles, spots on the furniture and ways out (tasks S6c, S6f) | floor-rooms | `FloorRooms.cpp` |
 | The plan's stair points and lift doors (task S6d) | plan-ways | `PlanWays.cpp` |
 | Where lift shafts are, riders going with their car, cars and doors drawn | lifts | `LiftShafts.cpp`, `LiftRide.hpp`, `CityLifts.cpp` |
+| Where robots wait for a lift, and their walk to it and into the car (REQ-362) | lift-queue | `LiftQueue.cpp`, `CityLiftQueue.cpp` |
 | A way's detours round a floor's walls (task S6f) | plan-detours | `PlanDetours.cpp` |
 | Metro lines, stations, depots | view-metro, metro-draws | `CityMetro.cpp`, `CityDepots.cpp`, `MetroDraws.cpp` |
 | How a train looks and is drawn | metro-look | `TrainLook.cpp`, `CityTrains.cpp` |

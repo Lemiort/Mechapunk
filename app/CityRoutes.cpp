@@ -32,6 +32,11 @@
 
 namespace mechapunk {
 
+namespace {
+// 80 m a minute, as robots go to and from their places at a lift.
+constexpr float kLiftWalk = 80.0F * CityView::kUnitsPerMeter;
+}  // namespace
+
 std::optional<CityView::Placement> CityView::FollowRoute(const RobotFrame& robot,
                                                          double renderTick) {
     if (robot.route == nullptr || robot.route->empty()) {
@@ -282,7 +287,17 @@ std::optional<CityView::Placement> CityView::FollowRoute(const RobotFrame& robot
                     walk_.resize(at + 1);
                     return FollowWalk(robot, current->starts, way.there, renderTick, false);
                 };
-                const auto own = toDoors();
+                auto own = toDoors();
+                if (own && renderTick >= way.settled) {
+                    // Aside to its place before the doors. REQ-362
+                    const glm::vec3 aside = LiftPlaceOf(robot.id.value, *current, lift.doorFrom.position) - lift.doorFrom.position;
+                    const LiftStand stand = WaitingAt(own->position, own->position + aside, way.settled, renderTick, kLiftWalk);
+                    if (glm::length(stand.direction) > 0.0F) {
+                        own->position = stand.position;
+                        own->direction = stand.direction;
+                        own->speed = stand.speed;
+                    }
+                }
                 if (current->car == 0 || renderTick >= way.settled) {
                     return own;
                 }
@@ -308,15 +323,20 @@ std::optional<CityView::Placement> CityView::FollowRoute(const RobotFrame& robot
             const auto way = static_cast<float>(apart == 0.0 ? 0.0 : (ride.floor - current->fromFloor) / apart);
             const glm::vec3 inside = glm::mix(lift.insideFrom.position, lift.insideTo.position, way);
             glm::vec3 out = lift.doorFrom.position;
+            // From its place, where it waited for one. REQ-362
+            const double settled = LiftApproachOf(*current, lifts_->rules).settled;
+            // Kept until it has got in, which is by the car's leaving.
+            const bool keeps = ride.opens > settled && renderTick < current->boards;
+            const glm::vec3 place = keeps ? LiftPlaceOf(robot.id.value, *current, out) : out;
             out.y = inside.y;
-            // It walks in facing the back and turns to the doors.
-            const glm::vec3 facing = ride.in < 1.0F ? inside - out : out - inside;
-            return Placement{.position = glm::mix(out, inside, ride.in),
-                             .direction = glm::length(facing) > 1e-4F ? glm::normalize(facing) : glm::vec3{0.0F, 0.0F, 1.0F},
+            const LiftStand step = SteppingIn(out, {place.x, inside.y, place.z}, inside, settled, ride.opens,
+                                              std::max(ride.opens, current->boards), renderTick, kLiftWalk);
+            return Placement{.position = step.position,
+                             .direction = step.direction,
                              .building = current->building,
                              // The floor it is nearer to, as SubmitLifts draws the car.
                              .floor = static_cast<std::uint32_t>(std::lround(ride.floor)),
-                             .speed = ride.in > 0.0F && ride.in < 1.0F ? glm::distance(out, inside) / 0.05F : 0.0F};
+                             .speed = step.speed};
         }
     }
     double start = span.start;

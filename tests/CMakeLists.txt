@@ -165,6 +165,7 @@ add_executable(
     FloorRoomsTests.cpp
     PlanWaysTests.cpp
     LiftTests.cpp
+    LiftQueueTests.cpp
     LabInteriorTests.cpp
     LabWorkInteriorTests.cpp
     CartonRoomsTests.cpp

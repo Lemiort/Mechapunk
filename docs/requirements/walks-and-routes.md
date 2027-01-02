@@ -2,7 +2,7 @@
 
 How robots get around: booked routes, walks, boarding, elevators and the route view.
 
-REQ coverage: REQ-079..REQ-088, REQ-160..REQ-162, REQ-340, REQ-341, REQ-349, REQ-352..REQ-355.
+REQ coverage: REQ-079..REQ-088, REQ-160..REQ-162, REQ-340, REQ-341, REQ-349, REQ-352..REQ-355, REQ-362.
 
 ## Implemented rules
 
@@ -26,19 +26,13 @@ REQ coverage: REQ-079..REQ-088, REQ-160..REQ-162, REQ-340, REQ-341, REQ-349, REQ
 - REQ-353 | Who is carried or waits stands (user, 2027-01-01: legs walked in a moving lift). `ActOnTheWay`: a robot without speed of its own - in a lift, at its doors, on a platform - stands; getting in and out it walks. | Done
 - REQ-354 | To the lift a robot goes from the hall straight to the doors (user, 2027-01-01: it walked to the head of the stairs first). A way to or from a lift on an upper floor is cut at the point nearest the core's hall (`LiftHallOf`), not at the stair's landing. | app/RouteWalks.hpp, app/CityRoutes.cpp, tests/LiftTests.cpp
 - REQ-355 | Elevators come when called (user, 2027-01-01). A robot calls when it has walked to the doors (30 s through the lobby, 6 s across an upper hall; `nav` settings). A car stands where it was left; the one that can be there first answers a call, goes on its way while anyone on board or ahead needs it, takes those going its way and then turns (`Elevators::Run`, saved as `WorldState::lifts`). Each tick runs the minute after it. A trip is planned with a whole round of the car as the wait (`LiftMinutes::worst`); when the robot gets out, the rest of its route moves to that minute (`World::LiftEnded`), and it takes the train it can catch then. Whoever still waits when its plan runs out is put off minute by minute. Nobody arrives at a venue before it opens. The view draws the cars' real movement. | sim/src/Elevators.cpp, sim/src/Walks.cpp, app/LiftRide.hpp, tests/ElevatorTests.cpp, tests/LiftTests.cpp
+- REQ-362 | A place for each robot that waits for a lift (user, 2027-01-02: "robots intersect while waiting for elevator"). The view keeps the places, in rows beside the doors, off the way out of every shaft and clear of walls, furniture and the stair, at least 0.38 m apart while the hall has room. A robot takes the nearest free one once it is at its car's doors, keeps it until it has got in, and walks there and back by the doors at 80 m a minute. | app/LiftQueue.cpp, app/CityLiftQueue.cpp, app/CityRoutes.cpp; tests/LiftQueueTests.cpp
 
 ## Pending user checks
 
 - User to check elevator rides, booked boarding and the route table in the game (most view steps not yet seen).
 
 ## Open and paused steps
-
-#### REQ-362 (Open): A place for each robot that waits for a lift
-
-- Status: Open (specs/021-crowds-in-place)
-- Module(s): app/LiftQueue.cpp, app/CityRoutes.cpp
-- Save change: no
-- Robots waiting at the same lift doors each have a place of their own, at least 0.38 m apart while the hall has room, the way out of the doors free; they walk to it and from it.
 
 #### REQ-364 (Open): Robots step aside for each other
 

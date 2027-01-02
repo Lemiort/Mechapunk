@@ -1,7 +1,6 @@
 #pragma once
 
 #include <array>
-
 #include <chrono>
 #include <cstddef>
 #include <cstdint>
@@ -26,6 +25,7 @@
 #include "Interior.hpp"
 #include "FloorRooms.hpp"
 #include "InteriorCut.hpp"
+#include "LiftQueue.hpp"
 #include "KitLook.hpp"
 #include "Light.hpp"
 #include "Material.hpp"
@@ -369,16 +369,13 @@ private:
                                                          double renderTick);
     // The ways out of a room, made once; nothing for an unknown room.
     const RoomWays* WaysOf(sim::EntityId room);
-    // The spot a robot takes in `room`, which has `count` spots, at
-    // `tick`: at home the bed by night and the sofa by day, elsewhere the
-    // one it was given in that room on the open floor, else its favourite.
     [[nodiscard]] bool UnitIsVenue(sim::EntityId room) const;
     [[nodiscard]] glm::vec3 UnitColor(sim::EntityId room) const;
     void SubmitUnitSigns(RenderQueue& queue, sim::EntityId open) const;
     // Numbers flatmates 0, 1, 2 by id for the frame, for their beds and seats.
     void IndexResidents(const WorldFrame& frame);
-    // Staff working in the room take its last staffSpots spots; guests the
-    // others.
+    // A resident's bed or sofa by the hour, else its spot on the open floor;
+    // staff take the last staffSpots.
     [[nodiscard]] std::size_t SpotFor(sim::EntityId robot, sim::EntityId room,
                                       bool home, std::size_t count, double tick,
                                       std::size_t staffSpots, bool staff) const;
@@ -618,9 +615,11 @@ private:
     std::map<std::pair<std::uint64_t, std::uint32_t>, std::vector<glm::vec3>>
         stationRoutes_;
     std::map<std::uint64_t, RoomWays> roomWays_;
-    // By building and upper floor: the ground floor's way from the lifts.
+    // Ground floor ways from the lifts, by building and upper floor.
     std::map<std::pair<std::uint64_t, std::uint32_t>, Walk> liftWays_;
-    std::shared_ptr<const LiftMotion> lifts_;  // Of the last frame drawn.
+    std::shared_ptr<const LiftMotion> lifts_;  // Last frame's.
+    LiftQueue liftQueue_;
+    [[nodiscard]] glm::vec3 LiftPlaceOf(std::uint64_t, const sim::RouteStep&, const glm::vec3&);
     // Spots of robots in, heading to or just leaving the rooms of the open
     // floor, by robot. A robot keeps its spot while it stays, and starts
     // its walk out from it.

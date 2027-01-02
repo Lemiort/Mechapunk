@@ -19,11 +19,11 @@ Each story ends with the gates of the constitution: build, unit and game-start t
 
 **Goal**: no two share a place before the lift doors. **Independent test**: SC-002.
 
-- [ ] T006 [P] [US2] Tests in tests/LiftQueueTests.cpp: places apart and off the doors' middle, kept while others come and go, clear of walls, a full hall, a building without a shaft
-- [ ] T007 [US2] Places and who has them in app/LiftQueue.hpp and app/LiftQueue.cpp, with a module in scripts/context_budget.py and the CMake lists
-- [ ] T008 [US2] The walk to the place, the wait there, the way in, and the way over to the second car in app/CityRoutes.cpp and app/RouteWalks.hpp
-- [ ] T009 [US2] Test in tests/LiftTests.cpp: a robot followed through its wait in small steps never moves faster than it walks; a morning in two cities for SC-002
-- [ ] T010 [US2] Gates, docs, pictures of a full hall, commit and push
+- [x] T006 [P] [US2] Tests in tests/LiftQueueTests.cpp: places apart and off the doors' middle, kept while others come and go, clear of walls, a full hall, a building without a shaft
+- [x] T007 [US2] Places and who has them in app/LiftQueue.hpp and app/LiftQueue.cpp, with a module in scripts/context_budget.py and the CMake lists
+- [x] T008 [US2] The walk to the place, the wait there, the way in, and the way over to the second car in app/CityRoutes.cpp and app/RouteWalks.hpp
+- [x] T009 [US2] Test in tests/LiftQueueTests.cpp: a robot followed through its wait in small steps never moves faster than it walks; a morning in two cities for SC-002
+- [x] T010 [US2] Gates, docs, pictures of a full hall, commit and push
 
 ## Phase 4: User Story 3 - A smooth picture in the rush hour (P2)
 
