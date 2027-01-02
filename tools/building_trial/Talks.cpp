@@ -3,6 +3,7 @@
 // bar, workspace, arcade and diner with the most talking robots are drawn over
 // some seconds.
 
+#include "RobotStore.hpp"
 #include "Stage.hpp"
 
 #include <algorithm>
@@ -12,6 +13,7 @@
 #include <functional>
 #include <map>
 #include <print>
+#include <string>
 #include <thread>
 #include <unordered_map>
 #include <utility>
@@ -49,6 +51,9 @@ void CountPairs(Stage& stage) {
     }
     std::map<int, std::vector<float>> apart;
     std::map<int, int> rooms;
+    // Of the pairs near enough to be seen: by how they sit and whether each has
+    // the other before it.
+    std::map<std::string, int> ways;
     const Camera camera(kWidth, kHeight, 45.0F, 0.02F, 500.0F, stage.city_->Center() + vec3{0.0F, 50.0F, 0.0F}, {0.0F, -1.0F, 0.0F}, {0.0F, 0.0F, 1.0F});
     for (const sim::Building& building : stage.host_->City().buildings) {
         for (const sim::Room& room : building.rooms) {
@@ -60,7 +65,31 @@ void CountPairs(Stage& stage) {
             stage.cast_->Begin(1.0F, true, frame.directory);
             stage.city_->robotReach.reset();
             stage.city_->Submit(stage.queue_, frame, static_cast<double>(frame.tick), {.building = building.id, .floor = room.floor}, 1.0F, camera.GetPos());
+            std::unordered_map<std::uint64_t, const RobotToDraw*> drawn;
+            for (const RobotToDraw& each : stage.cast_->Drawn()) {
+                drawn.emplace(each.id, &each);
+            }
+            const auto sits = [&](std::uint64_t id) {
+                const auto clip = stage.assets_.robots->ClipIndex("Sit");
+                const auto talk = stage.assets_.robots->ClipIndex("SitTalk");
+                return drawn.at(id)->clip == clip || drawn.at(id)->clip == talk;
+            };
+            const auto sees = [&](std::uint64_t id, std::uint64_t whom) {
+                const vec3 way = drawn.at(whom)->place - drawn.at(id)->place;
+                const vec3 ahead{std::sin(drawn.at(id)->heading), 0.0F, std::cos(drawn.at(id)->heading)};
+                return glm::dot(way, ahead) > 0.34F * glm::length(way);  // Within 70 degrees.
+            };
             for (const std::uint64_t robot : here->second) {
+                const std::uint64_t other = frame.talks->at(robot).other;
+                if (drawn.contains(robot) && drawn.contains(other)) {
+                    const float far = glm::distance(drawn.at(robot)->place, drawn.at(other)->place) / kScale;
+                    if (far <= 5.0F) {
+                        const int seated = (sits(robot) ? 1 : 0) + (sits(other) ? 1 : 0);
+                        // One that stands turns to the other.
+                        const int blind = (sits(robot) && !sees(robot, other) ? 1 : 0) + (sits(other) && !sees(other, robot) ? 1 : 0);
+                        ++ways[std::format("{} seated, {} of them facing away, {}", seated, blind, far <= RobotTalks::kNear ? "near enough" : "within 5 m")];
+                    }
+                }
                 const auto one = stage.city_->DrawnRobotPosition(sim::EntityId{robot});
                 const auto two = stage.city_->DrawnRobotPosition(sim::EntityId{frame.talks->at(robot).other});
                 if (one && two) {
@@ -68,6 +97,9 @@ void CountPairs(Stage& stage) {
                 }
             }
         }
+    }
+    for (const auto& [way, count] : ways) {
+        std::println("{:>5} pairs: {}", count, way);
     }
     for (auto& [kind, far] : apart) {
         const auto within = [&](float metres) { return std::ranges::count_if(far, [&](float each) { return each <= metres; }); };

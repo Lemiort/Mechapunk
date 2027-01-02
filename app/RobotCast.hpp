@@ -63,6 +63,8 @@ public:
     [[nodiscard]] const std::vector<CarriedBag>& Bags() const noexcept { return bags_; }
     // Queues those added since `Begin` that a picture from `camera` needs.
     void Submit(RenderQueue& queue, const Camera& camera, const ShadowReach& reach);
+    // Those added since `Begin`, as they stand.
+    [[nodiscard]] const std::vector<RobotToDraw>& Drawn() const noexcept { return drawn_; }
     // The selected robot of the last `Submit`, for GameRenderer::Outline.
     [[nodiscard]] std::vector<InstanceGroupCommand> Outlined() const;
 

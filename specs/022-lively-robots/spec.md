@@ -83,14 +83,14 @@ Robots with nothing to do fold their arms, talk on the phone, look around or lea
 
 ## Success Criteria *(mandatory)*
 
-- **SC-001**: In a busy bar at speed 1, every pair that talks within 5 m of each other is seen to do so.
+- **SC-001**: In a busy bar at speed 1, every pair that talks within 3 m of each other, seated ones face to face, is seen to do so.
 - **SC-002**: Every limit of the speed check that holds today still holds.
 - **SC-003**: The same city saves byte for byte the same before and after.
 - **SC-004**: The user finds each story good in the game.
 
 ## Assumptions
 
-- The simulation pairs robots of one room, however far apart the view has placed them. In the user's city (2027-01-02, 20:20) 22% of the pairs in bars stand within 3 m and 45% within 5 m; in cinemas 3% and 16%. Those further apart are not shown to talk.
+- The simulation pairs robots of one room, however far apart the view has placed them. In the user's city (2027-01-02, 20:20) 22% of the pairs in bars stand within 3 m and 45% within 5 m; in cinemas 3% and 16%. Those further apart than 3 m, and seated ones without the other before them, are not shown to talk: of 103 seated pairs within 5 m only 6 face each other.
 - Only robots of open floors, the square and platforms are close enough for this; walkers are not touched.
 - The libraries have no typing movement: Story 2 makes one from the seated one.
 - Sounds, speech bubbles and faces are out of scope.

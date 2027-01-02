@@ -43,8 +43,17 @@ bool RobotTalks::SeenNow(std::uint64_t robot) const {
     return found != figures_.end() && found->second.picture + 1U >= picture_;
 }
 
-bool RobotTalks::Near(std::uint64_t one, std::uint64_t other) const {
-    return SeenNow(one) && SeenNow(other) && glm::distance(figures_.at(one).place, figures_.at(other).place) <= kNear;
+bool RobotTalks::Together(std::uint64_t one, std::uint64_t other) const {
+    if (!SeenNow(one) || !SeenNow(other)) {
+        return false;
+    }
+    const Figure& first = figures_.at(one);
+    const Figure& second = figures_.at(other);
+    const auto sees = [](const Figure& from, const Figure& to) {
+        const glm::vec3 way = to.place - from.place;
+        return !from.seated || std::abs(Turned(glm::degrees(std::atan2(way.x, way.z)) - from.faces)) <= kBefore;
+    };
+    return glm::distance(first.place, second.place) <= kNear && sees(first, second) && sees(second, first);
 }
 
 void RobotTalks::NewPicture(double seconds, double tick, std::shared_ptr<const RobotTalkMap> talks) {
@@ -69,7 +78,7 @@ void RobotTalks::NewPicture(double seconds, double tick, std::shared_ptr<const R
         if (seconds_ - pair.turnAt < TurnSeconds(first, pair.turn)) {
             return false;
         }
-        if (tick_ < pair.until && !tooFast_ && Near(first, pair.second)) {
+        if (tick_ < pair.until && !tooFast_ && Together(first, pair.second)) {
             ++pair.turn;
             pair.turnAt = seconds_;
             return false;
@@ -98,7 +107,7 @@ void RobotTalks::Begin(std::uint64_t robot) {
     const std::uint64_t other = talk->second.other;
     const std::uint64_t first = talk->second.first ? robot : other;
     const double until = talk->second.since + TalkMinutes(first);
-    if (tick_ >= until || !Near(robot, other) || figures_.at(other).pair != 0) {
+    if (tick_ >= until || !Together(robot, other) || figures_.at(other).pair != 0) {
         return;
     }
     Figure& one = figures_.at(robot);
@@ -153,6 +162,7 @@ RobotTalks::Seen RobotTalks::Show(std::uint64_t robot, RobotAct act, const glm::
     }
     figure.place = place;
     figure.seated = seated;
+    figure.faces = yawDegrees;
     figure.picture = picture_;
     if (figure.pair == 0) {
         Begin(robot);
@@ -169,8 +179,11 @@ RobotTalks::Seen RobotTalks::Show(std::uint64_t robot, RobotAct act, const glm::
     if (const auto found = pairs_.find(figure.pair); figure.pair != 0 && found != pairs_.end()) {
         const Pair& pair = found->second;
         const bool first = robot == figure.pair;
-        const glm::vec3 way = figures_.at(first ? pair.second : figure.pair).place - place;
-        if (!seated && std::hypot(way.x, way.z) > 0.05F) {
+        const std::uint64_t other = first ? pair.second : figure.pair;
+        const bool together = Together(robot, other);
+        const glm::vec3 way = figures_.at(other).place - place;
+        // Left alone, it ends what it says and turns back.
+        if (!seated && (together || figure.gesture != RobotAct::Standing) && std::hypot(way.x, way.z) > 0.05F) {
             turn = Turned(glm::degrees(std::atan2(way.x, way.z)) - yawDegrees);
         }
         if (figure.turnsAtOnce) {
@@ -182,7 +195,7 @@ RobotTalks::Seen RobotTalks::Show(std::uint64_t robot, RobotAct act, const glm::
         // Two speeches in five are answered, by one that stands, near their end.
         const bool answers = !speaks && !seated && Mixed(figure.pair, pair.turn) % 5U < 2U && since >= kSpeech - kAnswer &&
                              since < kSpeech;
-        if (figure.gesture == RobotAct::Standing && figure.spokeIn != pair.turn && (answers || (speaks && since < kStandingRest + 0.1)) &&
+        if (together && figure.gesture == RobotAct::Standing && figure.spokeIn != pair.turn && (answers || (speaks && since < kStandingRest + 0.1)) &&
             RestBegins(robot, figure)) {
             figure.gesture = speaks ? (seated ? RobotAct::TalkingSeated : RobotAct::Talking)
                                     : (pair.well ? RobotAct::Agreeing : RobotAct::Refusing);

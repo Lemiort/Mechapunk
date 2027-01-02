@@ -30,6 +30,8 @@ struct Room {
     double tick{100.0};
     float apart{1.5F};
     RobotAct act{RobotAct::Standing};
+    float oneFaces{0.0F};
+    float twoFaces{0.0F};
     RobotTalks::Seen one;
     std::optional<RobotTalks::Seen> two;
     bool twoThere{true};
@@ -38,8 +40,8 @@ struct Room {
         seconds += step;
         tick += step * speed / kMinute;
         talks.NewPicture(seconds, tick, map);
-        one = talks.Show(1, act, {0.0F, 0.0F, 0.0F}, 0.0F);
-        two = twoThere ? std::optional{talks.Show(2, act, {apart, 0.0F, 0.0F}, 0.0F)} : std::nullopt;
+        one = talks.Show(1, act, {0.0F, 0.0F, 0.0F}, oneFaces);
+        two = twoThere ? std::optional{talks.Show(2, act, {apart, 0.0F, 0.0F}, twoFaces)} : std::nullopt;
     }
     void Run(double length, double speed = 1.0) {
         for (double past = 0.0; past < length; past += kPicture) {
@@ -91,6 +93,11 @@ TEST(RobotTalks, NobodyTurnsOrChangesItsPoseInAJump) {
     for (const RobotAct act : {RobotAct::Standing, RobotAct::Sitting}) {
         Room room;
         room.act = act;
+        if (act == RobotAct::Sitting) {
+            room.oneFaces = 90.0F;
+            room.twoFaces = -90.0F;
+        }
+        const float faces = room.oneFaces;
         const double rest = act == RobotAct::Sitting ? RobotTalks::kSeatedRest : RobotTalks::kStandingRest;
         // How far the two are into their movements, and how long those are.
         const auto at = [&](const RobotTalks::Seen& seen) {
@@ -125,7 +132,7 @@ TEST(RobotTalks, NobodyTurnsOrChangesItsPoseInAJump) {
         EXPECT_GT(gestures, 4);
         // The talk is over after some minutes: it is as its place has it.
         EXPECT_EQ(room.one.act, act);
-        EXPECT_NEAR(room.one.yawDegrees, 0.0F, 0.1F);
+        EXPECT_NEAR(room.one.yawDegrees, faces, 0.1F);
     }
 }
 
@@ -157,9 +164,11 @@ TEST(RobotTalks, OnAnOpenedFloorATalkIsUnderWay) {
 TEST(RobotTalks, OneThatSitsSpeaksInItsSeat) {
     Room room;
     room.act = RobotAct::Sitting;
+    room.oneFaces = 60.0F;
+    room.twoFaces = -90.0F;
     room.Run(RobotTalks::kSeatedRest + 0.1);
     EXPECT_EQ(room.one.act, RobotAct::TalkingSeated);
-    EXPECT_FLOAT_EQ(room.one.yawDegrees, 0.0F);
+    EXPECT_FLOAT_EQ(room.one.yawDegrees, 60.0F);
     EXPECT_EQ(room.two->act, RobotAct::Sitting);
 }
 
@@ -177,6 +186,33 @@ TEST(RobotTalks, OnlyThoseNearEachOtherAreSeenToTalk) {
     alone.twoThere = false;
     alone.Run(3.0);
     EXPECT_EQ(alone.one.act, RobotAct::Standing);
+}
+
+// One of them has its back to the other: it would seem to talk to nobody.
+TEST(RobotTalks, SeatedOnesTalkOnlyToWhomTheyHaveBeforeThem) {
+    for (const auto& [one, two] : {std::pair{-90.0F, -90.0F}, std::pair{90.0F, 90.0F}, std::pair{0.0F, -90.0F}}) {
+        Room room;
+        room.act = RobotAct::Sitting;
+        room.oneFaces = one;
+        room.twoFaces = two;
+        for (int picture = 0; picture < 60 * 30; ++picture) {
+            room.Picture();
+            EXPECT_EQ(room.one.act, RobotAct::Sitting);
+            EXPECT_EQ(room.two->act, RobotAct::Sitting);
+        }
+    }
+}
+
+TEST(RobotTalks, NobodyBeginsToSpeakToOneThatHasLeft) {
+    Room room;
+    room.Run(0.5);
+    ASSERT_EQ(room.one.act, RobotAct::Standing);
+    room.twoThere = false;
+    for (int picture = 0; picture < 60 * 30; ++picture) {
+        room.Picture();
+        EXPECT_EQ(room.one.act, RobotAct::Standing);
+    }
+    EXPECT_NEAR(room.one.yawDegrees, 0.0F, 0.1F);
 }
 
 TEST(RobotTalks, OneLeftAloneEndsItsSpeechAndTurnsBack) {

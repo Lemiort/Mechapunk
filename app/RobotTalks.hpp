@@ -27,10 +27,12 @@ using RobotTalkMap = std::unordered_map<std::uint64_t, RobotTalk>;
 
 class RobotTalks {
 public:
-    // Further apart robots do not show that they talk, in metres: across a
-    // table or two. Their places are the view's, and half of those that talk in
-    // a bar are further apart (tools/building_trial/Talks.cpp counts them).
-    static constexpr float kNear = 5.0F;
+    // Further apart robots do not show that they talk, in metres, nor one that
+    // sits and has the other more than so many degrees off its front: either
+    // would seem to talk to nobody. Their places are the view's, so that is
+    // most pairs (tools/building_trial/Talks.cpp counts them).
+    static constexpr float kNear = 3.0F;
+    static constexpr float kBefore = 70.0F;
     // The gestures of one who speaks last this long (Talk in clips.glb), an
     // answer that long, in seconds.
     static constexpr double kSpeech = 5.87;
@@ -62,6 +64,7 @@ private:
         bool turnsAtOnce{};  // To the one it talks with.
         glm::vec3 place{};
         bool seated{};
+        float faces{};   // The way its place faces, in degrees.
         float turned{};  // Off the way its place faces, in degrees.
         std::uint64_t picture{};  // Last seen, and since when without a break.
         std::uint64_t appeared{};
@@ -80,7 +83,8 @@ private:
     };
 
     [[nodiscard]] bool SeenNow(std::uint64_t robot) const;
-    [[nodiscard]] bool Near(std::uint64_t one, std::uint64_t other) const;
+    // Near enough, and whoever sits has the other before it.
+    [[nodiscard]] bool Together(std::uint64_t one, std::uint64_t other) const;
     void Begin(std::uint64_t robot);
     // Whether its rest begins a new round in this picture.
     [[nodiscard]] bool RestBegins(std::uint64_t robot, const Figure& figure) const;
