@@ -4,12 +4,13 @@
 
 **Created**: 2027-01-02
 
-**Status**: Draft: to be planned after 022-lively-robots
+**Status**: Planned ([plan.md](plan.md)), not built
 
 **Input**: User description: "I want to reconsider hospitals and malls placement so they built on demand." Decided by the user on 2027-01-02:
 
 - Hospitals do **repairs**, with real patients. They fit parts too, but **only new ones**.
 - Small clinics are **only for the replacement of parts**. A clinic installs **whatever the patient brings**, so it is the only way to have a part from the black market fitted. It also keeps a **small reserve of parts, at an extra cost**.
+- Hospitals **replace the repair shops** as well: all repairs are theirs.
 - A mall is built **when it would pay**, its size following the demand.
 - Both are built **near the robots who need them**.
 
@@ -75,6 +76,7 @@ A company builds a mall when crowded and dear shops, diners and the like in reac
 ## Requirements *(mandatory)*
 
 - **FR-001**: Hospitals MUST repair wear and condition and MUST fit only new parts.
+- **FR-009**: No repair shop MUST be founded, opened or left in a city.
 - **FR-002**: Clinics MUST NOT repair; they MUST fit any fitting part the patient brings, and sell from a small reserve at an extra cost.
 - **FR-003**: The black market MUST sell parts and MUST NOT fit them.
 - **FR-004**: A hospital MUST be raised by unmet need for repairs, and not by a lack of jobs or a number of robots.
@@ -92,6 +94,6 @@ A company builds a mall when crowded and dear shops, diners and the like in reac
 
 ## Assumptions
 
-- **To confirm**: repair shops stay as they are, for the everyday mending of hands and legs. Hospitals take over what clinics mend today: wear, head and torso, torso surgery.
+- Repair shops are gone (user, 2027-01-02). Hospitals mend hands and legs, head, torso and wear, and do torso surgery.
 - Saves get a new version; old ones are not migrated.
 - The long run at 10,000 robots is part of the gates, as this changes the balance.
