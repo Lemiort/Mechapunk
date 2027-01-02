@@ -4,16 +4,16 @@ Each story ends with the gates of the constitution: build, unit and game-start t
 
 ## Phase 1: Setup
 
-- [ ] T001 Register REQ-361 to REQ-364 as open steps in docs/REQUIREMENTS.md, docs/requirements/rendering-and-weather.md, docs/requirements/walks-and-routes.md and docs/requirements/quality.md
+- [x] T001 Register REQ-361 to REQ-364 as open steps in docs/REQUIREMENTS.md, docs/requirements/rendering-and-weather.md, docs/requirements/walks-and-routes.md and docs/requirements/quality.md
 
 ## Phase 2: User Story 1 - Hospital staff on their feet (P1)
 
 **Goal**: nobody lies down at work. **Independent test**: SC-001.
 
-- [ ] T002 [US1] Test in tests/FloorRoomsTests.cpp: beds in a workspace give standing places that face them, beds in a clinic and a home lying ones; bring tests/PlaceRulesTests.cpp in line
-- [ ] T003 [US1] The rule in `FormOf` in app/FloorRooms.cpp
-- [ ] T004 [US1] Test over two cities and a day in tests/BusinessRoomsTests.cpp: no worker lies down, no two share a place; pictures of a ward, a clinic and a precinct with tools/building_trial
-- [ ] T005 [US1] Gates, docs, commit and push
+- [x] T002 [US1] Test in tests/FloorRoomsTests.cpp: beds in a workspace give standing places that face them, beds in a clinic and a home lying ones; bring tests/PlaceRulesTests.cpp in line
+- [x] T003 [US1] The rule in `FormOf` in app/FloorRooms.cpp
+- [x] T004 [US1] Test over two cities and a day in tests/BusinessRoomsTests.cpp: no worker lies down, no two share a place; pictures of a ward, a clinic and a precinct with tools/building_trial
+- [x] T005 [US1] Gates, docs, commit and push
 
 ## Phase 3: User Story 2 - A place for each robot that waits (P1)
 

@@ -13,6 +13,7 @@
 
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <set>
@@ -27,6 +28,7 @@
 #include "WaySources.hpp"
 #include "mechapunk/sim/City.hpp"
 #include "mechapunk/sim/Random.hpp"
+#include "mechapunk/sim/World.hpp"
 #include "mechapunk/sim/architect/BuildingPlan.hpp"
 #include "mechapunk/sim/architect/KitPlan.hpp"
 #include "mechapunk/sim/architect/PlanRooms.hpp"
@@ -90,6 +92,18 @@ constexpr std::array kStyles{
     sim::BuildingStyle::Gallery,
     sim::BuildingStyle::PointTower, sim::BuildingStyle::Skyscraper, sim::BuildingStyle::TwinTowers,
     sim::BuildingStyle::Shed};
+
+// Whether a standing spot is just past the front of a bed, turned to it.
+bool FacesABed(const mechapunk::InteriorRead& read, std::uint32_t floor, const mechapunk::Spot& spot) {
+    const float yaw = spot.yawDegrees * 3.14159265F / 180.0F;
+    const float x = spot.position.x + (std::sin(yaw) * 0.45F);
+    const float z = spot.position.z + (std::cos(yaw) * 0.45F);
+    return spot.pose == mechapunk::Pose::Standing && std::ranges::any_of(read.pieces, [&](const mechapunk::KitPiece& piece) {
+               return piece.floor == floor && piece.kind == mechapunk::PieceKind::Furniture &&
+                      (piece.ornament == mechapunk::Ornament::HospitalBed || piece.ornament == mechapunk::Ornament::BedSingle) &&
+                      Inside(piece, x, z);
+           });
+}
 
 }  // namespace
 
@@ -375,4 +389,37 @@ TEST(FloorRooms, TheSignHangsOnAWholeStreetFace) {
             })) << static_cast<int>(style) << " " << floors;
         }
     }
+}
+
+// A workplace's beds are stood at, facing them; guests and residents lie in
+// theirs.
+// REQ-361
+TEST(FloorRooms, WorkersStandAtTheBedsAndOnlyGuestsAndResidentsLie) {
+    std::size_t facing = 0;
+    std::size_t guestBeds = 0;
+    std::size_t homeBeds = 0;
+    const sim::World world = sim::World::Generate({.seed = 1, .robots = 4000});
+    for (const sim::Building& building : world.State().city.buildings) {
+        const mechapunk::InteriorReplan replan = mechapunk::ReplanInterior(building, {});
+        for (std::uint32_t floor = 0; floor < replan.floorRead.size(); ++floor) {
+            const mechapunk::InteriorRead& read = replan.reads.at(replan.floorRead.at(floor));
+            for (const mechapunk::RoomPlan& plan : mechapunk::RoomsOfFloor(building, replan, floor)) {
+                const sim::Room& room = *std::ranges::find(building.rooms, plan.room, &sim::Room::id);
+                for (const mechapunk::Spot& spot : plan.spots) {
+                    const bool lies = spot.pose == mechapunk::Pose::Lying;
+                    if (room.kind == sim::RoomKind::Workspace) {
+                        EXPECT_FALSE(lies) << building.name << ": " << room.name;
+                        facing += FacesABed(read, floor, spot) ? 1U : 0U;
+                    } else if (room.kind == sim::RoomKind::Clinic) {
+                        guestBeds += lies ? 1U : 0U;
+                    } else if (room.kind == sim::RoomKind::Apartment) {
+                        homeBeds += lies ? 1U : 0U;
+                    }
+                }
+            }
+        }
+    }
+    EXPECT_GT(facing, 20U);
+    EXPECT_GT(guestBeds, 0U);
+    EXPECT_GT(homeBeds, 0U);
 }

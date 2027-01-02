@@ -68,6 +68,20 @@ void ExpectOwnRooms(const sim::Building& building) {
     }
 }
 
+std::vector<RobotFrame> FramesOf(const sim::World& world) {
+    std::vector<RobotFrame> robots;
+    for (const sim::Robot& robot : world.State().robots) {
+        RobotFrame frame;
+        frame.id = robot.id;
+        frame.activity = robot.activity;
+        frame.location = robot.location;
+        frame.destination = robot.destination;
+        frame.workspace = robot.workspace;
+        robots.push_back(frame);
+    }
+    return robots;
+}
+
 }  // namespace
 
 TEST(BusinessRooms, ADormitoryDividesAShopForAThirdBusiness) {
@@ -301,16 +315,7 @@ TEST(BusinessRooms, NobodyStandsInAnother) {
     std::size_t met = 0;
     for (int hour = 0; hour < 24; ++hour) {
         world.RunFor(60);
-        std::vector<RobotFrame> robots;
-        for (const sim::Robot& robot : world.State().robots) {
-            RobotFrame frame;
-            frame.id = robot.id;
-            frame.activity = robot.activity;
-            frame.location = robot.location;
-            frame.destination = robot.destination;
-            frame.workspace = robot.workspace;
-            robots.push_back(frame);
-        }
+        const std::vector<RobotFrame> robots = FramesOf(world);
         for (Floor& floor : floors) {
             std::vector<const RoomPlan*> seen;
             for (const RoomPlan& room : floor.rooms) {
@@ -335,4 +340,48 @@ TEST(BusinessRooms, NobodyStandsInAnother) {
         }
     }
     EXPECT_GT(met, 2000U);
+}
+
+// Over a day nobody lies down at work: not in a ward, and not a clinic's staff
+// past the places behind its counter.
+// REQ-361
+TEST(BusinessRooms, NoWorkerLiesDown) {
+    std::size_t atWork = 0;
+    std::size_t lying = 0;
+    for (const std::uint64_t seed : {1U, 2U}) {
+        sim::World world = sim::World::Generate({.seed = seed, .robots = 6000});
+        std::vector<std::pair<std::vector<RoomPlan>, RoomSpots>> floors;
+        for (const sim::Building& building : world.State().city.buildings) {
+            const InteriorReplan replan = ReplanInterior(building, {});
+            for (std::uint32_t floor = 0; floor < replan.floorRead.size(); ++floor) {
+                std::vector<RoomPlan> rooms = RoomsOfFloor(building, replan, floor);
+                std::erase_if(rooms, [](const RoomPlan& room) { return room.home || room.spots.empty(); });
+                if (!rooms.empty()) {
+                    floors.emplace_back(std::move(rooms), RoomSpots{});
+                }
+            }
+        }
+        for (int hour = 0; hour < 24; ++hour) {
+            world.RunFor(60);
+            const std::vector<RobotFrame> robots = FramesOf(world);
+            for (auto& [rooms, spots] : floors) {
+                std::vector<const RoomPlan*> seen;
+                for (const RoomPlan& room : rooms) {
+                    seen.push_back(&room);
+                }
+                spots = AssignRoomSpots(RobotsNear(robots, seen, spots), seen, {}, spots);
+                for (const auto& [id, taken] : spots.taken) {
+                    const auto robot = std::ranges::find(robots, id, [](const RobotFrame& each) { return each.id.value; });
+                    const auto room = std::ranges::find(rooms, taken.room, &RoomPlan::room);
+                    if (robot->workspace != taken.room) {
+                        continue;
+                    }
+                    ++atWork;
+                    lying += room->spots.at(taken.spot).pose == Pose::Lying ? 1U : 0U;
+                }
+            }
+        }
+    }
+    EXPECT_EQ(lying, 0U);
+    EXPECT_GT(atWork, 2000U);
 }

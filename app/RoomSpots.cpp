@@ -77,9 +77,11 @@ RoomSpots AssignRoomSpots(std::span<const RobotFrame* const> robots, const std::
     std::unordered_map<std::uint64_t, std::size_t> staffCounts;
     std::unordered_map<std::uint64_t, std::size_t> sought;
     std::unordered_set<std::uint64_t> workplaces;
+    std::unordered_map<std::uint64_t, const RoomPlan*> plans;
     for (const RoomPlan* room : rooms) {
         if (!room->home && !room->spots.empty()) {
             visitors[room->room.value];
+            plans[room->room.value] = room;
             spotCounts[room->room.value] = room->spots.size();
             staffCounts[room->room.value] = room->staffSpots;
             sought[room->room.value] = room->sought;
@@ -156,8 +158,22 @@ RoomSpots AssignRoomSpots(std::span<const RobotFrame* const> robots, const std::
                                     std::pair{counter, count}};
             const std::size_t favourite = static_cast<std::size_t>((id * 2654435761ULL) >> 11U);
             std::size_t spot = first + (favourite % (last - first));
+            // Who works here never lies down: a bed is a guest's. REQ-361
+            std::vector<bool> closed = taken;
+            if (works) {
+                const std::vector<Spot>& places = plans.at(roomValue)->spots;
+                for (std::size_t at = 0; at < count; ++at) {
+                    if (places[at].pose == Pose::Lying) {
+                        closed[at] = true;
+                    }
+                }
+                // With every other place taken, it shares one it may stand at.
+                for (std::size_t step = 0; step < count && places[spot].pose == Pose::Lying; ++step) {
+                    spot = (spot + 1) % count;
+                }
+            }
             for (const auto& [from, to] : ranges) {
-                if (const auto free = FreeSpot(taken, from, to, favourite)) {
+                if (const auto free = FreeSpot(closed, from, to, favourite)) {
                     spot = *free;
                     break;
                 }

@@ -35,10 +35,7 @@ namespace {
 
 // The pose and the height above the floor a spot takes on a piece, and
 // whether the room's staff stand behind it. The heights are the bed and seat
-// tops the poses are drawn at, as the plate layouts calibrated them
-// (the bed at 0.67, the stool at 0.31);
-// `ModelSizeOf`'s lift is 0 for every piece below, so the piece's own y adds
-// nothing to them.
+// tops the poses are drawn at.
 struct SpotForm {
     Pose pose{Pose::Standing};
     float lift{0.0F};
@@ -49,12 +46,15 @@ struct SpotForm {
 // REQ-136 REQ-347
 std::optional<SpotForm> FormOf(Ornament ornament, sim::RoomKind room) {
     switch (ornament) {
-        // Lying on the bed: the mattress top under the robot.
+        // Lying on the mattress, but a workspace's beds are stood at.
+        // REQ-361
         case Ornament::Bed:
         case Ornament::BedSingle:
-            return SpotForm{.pose = Pose::Lying, .lift = 0.67F};
         case Ornament::HospitalBed:
-            return SpotForm{.pose = Pose::Lying, .lift = 0.88F};
+            if (room == sim::RoomKind::Workspace) {
+                return SpotForm{.before = true};
+            }
+            return SpotForm{.pose = Pose::Lying, .lift = ornament == Ornament::HospitalBed ? 0.88F : 0.67F};
         // Sitting on the seat: the seat top at the robot's hip. A cafe table
         // takes no spot of its own - a chair is always furnished beside it
         // (LabInteriorShops.cpp), and the chair is the place.

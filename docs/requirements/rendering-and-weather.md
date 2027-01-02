@@ -2,7 +2,7 @@
 
 How the city is drawn and feels: the inside cutaway, screen-space reflections, the wet look, noir weather and sign ads.
 
-REQ coverage: REQ-133..REQ-139, REQ-202..REQ-209, REQ-213..REQ-218, REQ-332, REQ-359, REQ-360.
+REQ coverage: REQ-133..REQ-139, REQ-202..REQ-209, REQ-213..REQ-218, REQ-332, REQ-359..REQ-361.
 
 ## Implemented rules
 
@@ -14,6 +14,7 @@ REQ coverage: REQ-133..REQ-139, REQ-202..REQ-209, REQ-213..REQ-218, REQ-332, REQ
 - REQ-358 | Nobody stands in another (user, 2027-01-01: robots picked the same place in shops). Places in a room are at least 0.5 m apart, and 0.38 m where a full house needs it; a desk with a chair or two facing shelves give one place. A room has a place for every guest, for all its staff past those behind the counter, and in a workplace for 24 couriers. Staff stand behind the counter first, then on the free floor, and at last wherever a place is free, as do guests; in a workplace its workers have the machines and desks before couriers. Pallets leave the places free where there is room; a robot keeps its place while it stays. | app/FloorRooms.cpp, app/RoomSpots.cpp, app/CityRobots.cpp, app/CartonRooms.cpp; tests/RoomSpotsTests.cpp, tests/BusinessRoomsTests.cpp
 - REQ-359 | Furniture and goods are made of something (user, 2027-01-01: boxes and shelves were glassy, like mirrors). Each mesh inside a building has a material of its own: cardboard, wood, painted steel, plastic, ceramic, fabric. None of them mirrors the room, in rain either: reflections are left to glass, polished metal, lacquer, car paint and wet surfaces outdoors. Lifts are painted steel. | app/Finish.hpp, app/FurnitureLook.cpp, app/KitLook.cpp, app/CartonShelves.cpp, app/CityLifts.cpp | tests/FurnitureLookTests.cpp, tests/GraphicsSettingsTests.cpp
 - REQ-360 | Wood shows its grain (user, 2027-01-02). Bare wood - furniture, pallets, park benches, tree trunks - has the grain along its width, or up it on wardrobes and whatever is taller than wide; painted wood stays plain. Boxes and paper bags stay a plain, smooth colour: a texture of flutes and blotches was tried and refused (user, 2027-01-02: a real box is smooth outside). The colours are the game's own. | app/Finish.hpp, app/FurnitureLook.cpp, app/CartonShelves.cpp, app/Props.cpp, assets/shaders/Textured.fsh, scripts/make_wood_textures.py | tests/FurnitureLookTests.cpp, tests/BootAssetsTests.cpp
+- REQ-361 | Hospital staff stand (user, 2027-01-02: "being sick in hospital counts as a job?" - the robots in the ward's beds were its workers). A bed or a bunk in a workspace is stood at, before its front and facing it, as a machine is; whoever works in a room with beds never takes one, in a clinic too. Clinic guests and residents at home lie as before. | app/FloorRooms.cpp, app/RoomSpots.cpp; tests/FloorRoomsTests.cpp, tests/BusinessRoomsTests.cpp
 - REQ-137 | Every room's way runs from its spot through the unit door, floor openings, the core, the stair and the lobby out to the pavement, crossing no wall. | app/PlanWays.hpp
 - REQ-138 | [visual] The cutaway's massing walls, slab, lamps and lift cars are drawn from the kit pieces and the plan's shafts; the open floor's window glass is transparent. | app/CityInteriors.cpp
 - REQ-139 | [historical-proof] The old floor-plan pipeline (Interior*, Massing, Plates, PlanFloor) is deleted; rooms, spots, tiles and ways come from the re-planned units. | app/FloorRooms.cpp
@@ -37,3 +38,4 @@ REQ coverage: REQ-133..REQ-139, REQ-202..REQ-209, REQ-213..REQ-218, REQ-332, REQ
 - User to look at the cutaway in the game; check the workplaces' ground floors first (known soft spot: a room without a valid saved unit gets the next free one in room order, which after kind changes can put a robot in the next unit).
 - User to check the noir rain in the game (checked with the Force-rain aid).
 - User to check the sign ads in the game: every sign kind wears a poster in its own shape, the hospital's cross stays neon, a poster glows at night and wets in the rain, and the same building wears the same ads every session.
+

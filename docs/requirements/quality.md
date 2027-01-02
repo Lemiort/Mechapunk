@@ -36,3 +36,12 @@ On the development PC on 2026-12-29, with the civic centre (REQ-302 to REQ-317),
 - Another program that holds the graphics card, even an idle one with 11 GB of its memory, makes the pictures 10 to 20% slower: close it before measuring.
 - The first views timed after a start take up to twice as long (20 ms instead of 9), so the check draws a round of all views before it times.
 - Peak memory was 40 MB and 86 MB when REQ-276 was measured (`simulation-speed.md`); what took the rest since has not been looked into.
+
+## Open and paused steps
+
+#### REQ-363 (Open): A smooth picture in the rush hour
+
+- Status: Open (specs/021-crowds-in-place)
+- Module(s): app/StepWays.cpp, app/CityView.cpp, scripts/speed_check.py
+- Save change: no
+- A city of 23,000 robots at 06:30 takes at most 33.3 ms a picture in every view of the speed check at 1600x900.

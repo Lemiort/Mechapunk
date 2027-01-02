@@ -30,3 +30,19 @@ REQ coverage: REQ-079..REQ-088, REQ-160..REQ-162, REQ-340, REQ-341, REQ-349, REQ
 ## Pending user checks
 
 - User to check elevator rides, booked boarding and the route table in the game (most view steps not yet seen).
+
+## Open and paused steps
+
+#### REQ-362 (Open): A place for each robot that waits for a lift
+
+- Status: Open (specs/021-crowds-in-place)
+- Module(s): app/LiftQueue.cpp, app/CityRoutes.cpp
+- Save change: no
+- Robots waiting at the same lift doors each have a place of their own, at least 0.38 m apart while the hall has room, the way out of the doors free; they walk to it and from it.
+
+#### REQ-364 (Open): Robots step aside for each other
+
+- Status: Open (specs/021-crowds-in-place)
+- Module(s): app/StepAside.cpp, app/CityView.cpp
+- Save change: no
+- Walkers near the camera pass beside each other where there is room, without changing when they arrive.
